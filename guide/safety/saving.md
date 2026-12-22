@@ -1,7 +1,7 @@
 ---
 title: Save, back up and restore
 description: Save your edits, find the backups Galaxy Forge keeps, and put the original save back.
-aliases: [save, save as, backup, bak, restore, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running]
+aliases: [save, save as, backup, bak, restore, original save, undo save, revert, overwrite, changed on disk, reload, edited in another editor, vs code, keep my changes, stellaris running, game running, broken link, save refused, save as a copy, links disagree]
 ---
 # Save, back up and restore
 
@@ -24,6 +24,31 @@ When the map has [issues](issues.md), Save asks "Save this map?" first.
 "Save anyway" saves the map as it is. "View issues" opens the Issues tab
 and pauses the save. The tab then shows its own "Save anyway" button.
 Cancel writes nothing.
+
+## When Save finds a broken link
+
+Before Galaxy Forge replaces your save, it checks that the parts of the
+edited save that name each other still agree, such as a colony and its
+planet. Only links that your edits broke count. Problems the save already
+had when you opened it never stop a save.
+
+- "Broken link in the save" means the save could crash Stellaris or break
+  a wormhole. Galaxy Forge doesn't write it, and your edits stay open.
+  "Save as a copy" writes the edited save to another file, so you can send
+  it with a bug report. Don't play the copy.
+- "Links in the save disagree" means the game may cope, or part of it may
+  stop working. "Save anyway" writes the save and keeps a backup as usual.
+  Galaxy Forge doesn't ask about the same links again until you open the
+  save again.
+
+Cancel writes nothing. Either way, the
+[Issues tab](issues.md#links-inside-the-save) lists the links until the
+next save.
+
+Both are bugs in Galaxy Forge, so please
+[report them](../reference/troubleshooting.md#report-a-bug). To save
+without them, undo your edits one at a time and save after each, until the
+save goes through.
 
 ## Save while Stellaris is running
 

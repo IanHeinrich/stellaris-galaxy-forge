@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use super::{OpResult, Session};
-use crate::document::{Document, SaveOutcome};
+use crate::document::{self, Document, SaveOutcome};
 use crate::entity::address;
 use crate::entity::views::{EntityAddr, EntityKind};
 use crate::library;
@@ -9,7 +9,7 @@ use crate::ops::Subject;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{BypassLink, Wayline, Waystation};
 use crate::views::{
-    Capabilities, EditResult, GalaxyDelta, GalaxyView, OpenResult, SaveResult, SgfError,
+    Capabilities, EditResult, GalaxyDelta, GalaxyView, OpenResult, SaveReply, SaveResult, SgfError,
 };
 
 impl Session {
@@ -52,7 +52,25 @@ impl Session {
         }
     }
 
-    /// What `save` and `save_as` report to the app.
+    /// What `save` and `save_as` report to the app. A save its findings held back is an answer,
+    /// because the player has a question to settle.
+    pub fn save_reply(
+        &self,
+        saved: Result<SaveOutcome, document::Error>,
+    ) -> Result<SaveReply, SgfError> {
+        match saved {
+            Ok(outcome) => Ok(SaveReply::Saved(self.save_result(outcome))),
+            Err(document::Error::LinksBroken { findings, .. }) => {
+                Ok(SaveReply::LinksBroken { findings })
+            }
+            Err(document::Error::LinksDisagree { findings, .. }) => {
+                Ok(SaveReply::LinksDisagree { findings })
+            }
+            Err(e) => Err(e.into()),
+        }
+    }
+
+    /// What `save_copy` reports to the app, and the part of a [`SaveReply`] a landed save fills.
     pub fn save_result(&self, outcome: SaveOutcome) -> SaveResult {
         SaveResult {
             path: outcome.path.to_string_lossy().into_owned(),

@@ -6,7 +6,7 @@ use sgf_core::session::Session;
 
 use crate::common;
 use crate::ops_set_system_owner::{assert_fresh, block, country_text, hand, listed, value};
-use common::diff::round_trip_step;
+use common::diff::consistent_step;
 use common::edit::{insert_after, replace_once};
 use common::{entity_text, open, open_edited, text, warm};
 
@@ -57,7 +57,7 @@ fn a_garrisons_commander_leaves_the_army_and_stays_with_the_empire() {
             replace_once(gamestate, &leader, &posted);
         })
     };
-    round_trip_step(&mut commanded(), "a commanded garrison", hand(718, 1));
+    consistent_step(&mut commanded(), "a commanded garrison", hand(718, 1));
     let mut session = commanded();
     session.apply(hand(718, 1)).expect("hand over");
     let after = text(&session);
@@ -141,7 +141,7 @@ fn an_occupied_colony_goes_to_the_receiver_whole() {
     for (receiver, others) in [(3, vec![]), (15, vec![3])] {
         let mut session = warm(occupied());
         let armies = text(&session).matches("\n\t\towner=3\n").count();
-        round_trip_step(&mut session, "an occupied colony", hand(137, receiver));
+        consistent_step(&mut session, "an occupied colony", hand(137, receiver));
         assert_fresh(&session, "an occupied colony");
         let after = text(&session);
         let planet = block(&after, &["planets", "planet", "217"]);

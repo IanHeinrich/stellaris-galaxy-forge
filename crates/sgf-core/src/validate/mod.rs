@@ -118,8 +118,8 @@ pub enum IssueCode {
     /// A cross-reference no longer holds in a way seen to crash the game or to break a
     /// wormhole: see [`references`].
     ReferenceBroken,
-    /// A cross-reference no longer holds, and no test in game has shown it to do harm: see
-    /// [`references`].
+    /// A cross-reference no longer holds in a way not known to break the game. The game copes
+    /// with most, and some cost an empire a colony, a starbase or a fleet: see [`references`].
     ReferenceMismatch,
 }
 

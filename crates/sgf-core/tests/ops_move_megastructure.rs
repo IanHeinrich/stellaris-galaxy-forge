@@ -9,7 +9,7 @@ use sgf_core::projections::galaxy::BypassLink;
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{round_trip, round_trip_step, snapshot_step};
+use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{
     HALL_FLAGS, base_marks, galactic_hall, insert_after, megastructure_row, open_4_5_edited,
     structure_at_colony,
@@ -261,7 +261,7 @@ fn a_key_naming_no_row_takes_the_moved_row() {
 #[test]
 fn a_row_the_session_added_moves_too() {
     let mut session = save_4_5_with_added_megastructure();
-    let result = round_trip_step(&mut session, "added", to_body(ADDED_MEGASTRUCTURE, 7));
+    let result = consistent_step(&mut session, "added", to_body(ADDED_MEGASTRUCTURE, 7));
     assert_eq!(
         result.entry.description.to_string(),
         "Moved megastructure #16 (think_tank_3) in Alari system #169 from planet #6 to planet #7"
@@ -281,7 +281,7 @@ fn a_row_the_session_added_moves_too() {
 fn a_row_tied_to_a_planet_stands_at_a_point_of_its_own_and_back() {
     let mut session = save_4_5_with_added_megastructure();
     let opened = entity_text(&session, EntityKind::Planet, 6);
-    let result = round_trip_step(
+    let result = consistent_step(
         &mut session,
         "beside",
         beside(ADDED_MEGASTRUCTURE, 6, 40.0, -30.0),
@@ -311,7 +311,7 @@ fn a_row_tied_to_a_planet_stands_at_a_point_of_its_own_and_back() {
         "the planet stays as it was"
     );
 
-    let back = round_trip_step(&mut session, "back", to_body(ADDED_MEGASTRUCTURE, 6));
+    let back = consistent_step(&mut session, "back", to_body(ADDED_MEGASTRUCTURE, 6));
     assert_eq!(
         back.entry.description.to_string(),
         "Moved megastructure #16 (think_tank_3) in Alari system #169 back to planet #6"
@@ -351,7 +351,7 @@ fn trimmed(v: f64) -> String {
 #[test]
 fn a_row_dropped_on_another_planet_at_its_own_point_takes_it_as_its_planet() {
     let mut session = save_4_5_with_added_megastructure();
-    round_trip_step(
+    consistent_step(
         &mut session,
         "rehomed",
         beside(ADDED_MEGASTRUCTURE, 7, 40.0, -30.0),
@@ -457,7 +457,7 @@ fn think_tank(text: &mut String) {
 #[test]
 fn a_planet_that_has_a_megastructure_takes_another() {
     let mut session = furnace(think_tank);
-    round_trip_step(&mut session, "shared", to_body(16, 516));
+    consistent_step(&mut session, "shared", to_body(16, 516));
     let planet = entity_text(&session, EntityKind::Planet, 516);
     assert!(planet.contains("\tmegastructure=16\n"), "{planet}");
     assert!(planet.contains("has_arc_furnace=62808000"), "{planet}");
@@ -479,7 +479,7 @@ fn a_planet_the_game_counts_a_megastructure_at_takes_one() {
             },
         })
         .expect("the add");
-    round_trip_step(&mut session, "flagged", to_body(ADDED_MEGASTRUCTURE, 6267));
+    consistent_step(&mut session, "flagged", to_body(ADDED_MEGASTRUCTURE, 6267));
     let planet = entity_text(&session, EntityKind::Planet, 6267);
     assert!(planet.contains("megastructure=16"), "{planet}");
 }
@@ -513,7 +513,7 @@ fn an_arc_furnace_moves_onto_a_star_and_back_to_a_planet() {
     }
     round_trip(furnace(|_| {}), to_body(16, 511));
 
-    round_trip_step(&mut session, "back to a planet", to_body(16, 516));
+    consistent_step(&mut session, "back to a planet", to_body(16, 516));
     let planet = entity_text(&session, EntityKind::Planet, 516);
     for moved in [
         "megastructure=16",
@@ -607,12 +607,12 @@ fn a_hall_moves_off_a_habitat_and_back() {
     let mut session = open_4_5_edited(|text| {
         structure_at_colony(text, "galactic_halls_0_militarist", "pc_habitat", &flags);
     });
-    round_trip_step(&mut session, "off the habitat", to_body(16, 516));
+    consistent_step(&mut session, "off the habitat", to_body(16, 516));
     let habitat = entity_text(&session, EntityKind::Planet, 517);
     assert!(habitat.contains("colony=18"), "{habitat}");
     assert!(habitat.contains("\thabitat=62808000"), "{habitat}");
     assert!(!habitat.contains("megastructure"), "{habitat}");
-    round_trip_step(&mut session, "back to the habitat", to_body(16, 517));
+    consistent_step(&mut session, "back to the habitat", to_body(16, 517));
     let habitat = entity_text(&session, EntityKind::Planet, 517);
     for flag in flags {
         assert!(habitat.contains(&format!("\t{flag}=62808000")), "{habitat}");

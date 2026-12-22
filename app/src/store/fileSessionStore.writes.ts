@@ -2,22 +2,26 @@ import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { isSgfError } from "../api/errors";
 import { onProgress } from "../api/events";
 import * as ipc from "../api/ipc";
-import type { SaveResult } from "../generated/SaveResult";
+import type { Issue } from "../generated/Issue";
+import type { SaveReply } from "../generated/SaveReply";
 import { documentCapabilities } from "../lib/capabilities";
 import { DOCUMENT_KINDS, isPaintTarget } from "../lib/documentKinds";
 import { t } from "../lib/i18n";
 import { paintLayer, scenarioHeaderName } from "../lib/paint";
-import { fileName, isUnder, joinPath } from "../lib/paths";
+import { copyPath, fileName, isUnder, joinPath } from "../lib/paths";
 import type { FileSessionState } from "./fileSessionStore";
 import {
   askChangedOnDisk,
   checkSave,
   confirmCloudWrite,
+  confirmCopy,
+  confirmDisagreeingLinks,
   confirmGameRunning,
   confirmIssues,
   type SessionApi,
 } from "./fileSessionStore.saveGate";
 import { useGalaxyStore } from "./galaxyStore";
+import { useIssuesStore } from "./issuesStore";
 import { paintScenariosDir, standingProfile, usePaintModStore } from "./paintModStore";
 
 export const SAVE_FILTER = DOCUMENT_KINDS.save.fileFilter;
@@ -64,18 +68,11 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
   ): Promise<void> {
     const picked = await checkSave(session, async () => {
       if (!(await confirmIssues(session, () => saveTo(defaultPath, filter)))) return null;
-      const chosen = await saveDialog({ defaultPath, filters: [filter] });
-      if (chosen === null) return null;
-      const cloud = await ipc.isCloudSave(chosen).catch(() => false);
-      if (cloud && !(await confirmCloudWrite(session, chosen))) return null;
-      return (await confirmGameRunning(session)) ? chosen : null;
+      const chosen = await pickPath(session, defaultPath, filter);
+      return chosen !== null && (await confirmGameRunning(session)) ? chosen : null;
     });
     if (picked === null) return;
-    const saved = await writeOwnFile(
-      session,
-      () => ipc.saveAs(picked),
-      () => ipc.saveAs(picked, true),
-    );
+    const saved = await writeOwnFile(session, (...consent) => ipc.saveAs(picked, ...consent));
     if (saved) noteSavedIntoPaintMod(session);
   }
 
@@ -95,11 +92,7 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
           (await confirmGameRunning(session)),
       );
       if (!write) return;
-      await writeOwnFile(
-        session,
-        () => ipc.save(),
-        () => ipc.save(true),
-      );
+      await writeOwnFile(session, (...consent) => ipc.save(...consent));
     },
 
     async saveAs(defaultPath) {
@@ -150,6 +143,18 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
   };
 }
 
+/** Asks where a file goes, starting at `defaultPath`, and again when Steam Cloud may overwrite it; null when the user cancelled either. */
+async function pickPath(
+  session: SessionApi,
+  defaultPath: string | undefined,
+  filter: { name: string; extensions: string[] },
+): Promise<string | null> {
+  const chosen = await saveDialog({ defaultPath, filters: [filter] });
+  if (chosen === null) return null;
+  const cloud = await ipc.isCloudSave(chosen).catch(() => false);
+  return !cloud || (await confirmCloudWrite(session, chosen)) ? chosen : null;
+}
+
 /** What a document with no file of its own is offered as a name. */
 function defaultName(title: string | null, extension: string): string | undefined {
   return title === null ? undefined : `${title}.${extension}`;
@@ -176,66 +181,109 @@ function noteSavedIntoPaintMod({ getState }: SessionApi): void {
 }
 
 /**
- * How a write ended: it landed, it failed with the error shown, or it was refused because
+ * How a write that did not land ended: it failed with the error shown, or it was refused because
  * something else wrote the session's file since, which is left to the caller to ask about.
  */
-type WriteOutcome = "written" | "failed" | "changed_on_disk";
+type WriteFailure = "failed" | "changed_on_disk";
 
 /**
  * Runs `write`, reporting its progress until it settles; `settle` says what its result changes.
- * Resolves "written" once the write landed, so a caller can act on a save that actually happened.
+ * Resolves the result once `write` answered, so a caller can act on a save that actually happened.
  */
-async function runWrite<T>(
+async function runWrite<T extends object>(
   { getState, setState }: SessionApi,
   write: () => Promise<T>,
   settle: (result: T) => Partial<FileSessionState>,
-): Promise<WriteOutcome> {
+): Promise<T | WriteFailure> {
   setState({ saving: true });
   let unlisten: (() => void) | null = null;
-  let outcome: WriteOutcome = "failed";
   try {
     unlisten = await onProgress((progress) => {
       if (getState().saving) setState({ progress });
     });
     const result = await write();
     setState({ ...settle(result), error: null, errorKind: null });
-    outcome = "written";
+    return result;
   } catch (e) {
-    if (isSgfError(e) && e.kind === "changed_on_disk") outcome = "changed_on_disk";
-    else setState({ error: ipc.errorMessage(e), errorKind: isSgfError(e) ? e.kind : null });
+    if (isSgfError(e) && e.kind === "changed_on_disk") return "changed_on_disk";
+    setState({ error: ipc.errorMessage(e), errorKind: isSgfError(e) ? e.kind : null });
+    return "failed";
   } finally {
     unlisten?.();
     setState({ saving: false, progress: null });
   }
-  return outcome;
 }
 
+/** What the user has agreed to for a save, as `ipc.save` takes it after its own arguments. */
+type Consent = [force?: boolean, acceptMismatches?: boolean];
+
 /**
- * Writes the session to its own file with `write`. When something else wrote that file since it
- * was opened or last saved, asks first: `overwrite` writes over it, or Save As picks elsewhere.
+ * Writes the session to its own file with `write`, and asks before it writes again with more
+ * agreed to. When something else wrote that file since it was opened or last saved, the user can
+ * write over it or pick another with Save As. Links the edits left disagreeing are written once
+ * the user agrees; ones known to break the game never are, and the user can save a copy instead.
  * Resolves true once a write landed here.
  */
 async function writeOwnFile(
   session: SessionApi,
-  write: () => Promise<SaveResult>,
-  overwrite: () => Promise<SaveResult>,
+  write: (...consent: Consent) => Promise<SaveReply>,
+  consent: Consent = [],
 ): Promise<boolean> {
-  const outcome = await writeSave(session, write);
-  if (outcome !== "changed_on_disk") return outcome === "written";
-  const answer = await askChangedOnDisk(session);
-  if (answer === "overwrite") return (await writeSave(session, overwrite)) === "written";
-  if (answer === "save_as") await session.getState().saveAs();
-  return false;
+  const [force = false, ...accepted] = consent;
+  const reply = await writeSave(session, () => write(...consent));
+  if (reply === "failed") return false;
+  if (reply === "changed_on_disk") {
+    const answer = await askChangedOnDisk(session);
+    if (answer === "overwrite") return writeOwnFile(session, write, [true, ...accepted]);
+    if (answer === "save_as") await session.getState().saveAs();
+    return false;
+  }
+  const { setLinks } = useIssuesStore.getState();
+  switch (reply.outcome) {
+    case "saved":
+      if (accepted[0] !== true) setLinks([]);
+      return true;
+    case "links_disagree":
+      setLinks(reply.findings);
+      if (!(await checkSave(session, () => confirmDisagreeingLinks(reply.findings)))) return false;
+      return writeOwnFile(session, write, [force, true]);
+    case "links_broken":
+      setLinks(reply.findings);
+      await offerCopy(session, reply.findings);
+      return false;
+  }
 }
 
 /** Writes the session to its own file: where it lands becomes the session's path. */
-function writeSave(session: SessionApi, write: () => Promise<SaveResult>): Promise<WriteOutcome> {
-  return runWrite(session, write, (result) => ({
-    lastSave: result,
-    path: result.path,
-    cloud: result.cloud,
-    dirty: result.dirty,
-    savedAt: Date.now(),
-    pausedSave: null,
-  }));
+function writeSave(
+  session: SessionApi,
+  write: () => Promise<SaveReply>,
+): Promise<SaveReply | WriteFailure> {
+  return runWrite(session, write, (reply) =>
+    reply.outcome === "saved"
+      ? {
+          lastSave: reply,
+          path: reply.path,
+          cloud: reply.cloud,
+          dirty: reply.dirty,
+          savedAt: Date.now(),
+          pausedSave: null,
+        }
+      : {},
+  );
+}
+
+/** Offers a copy of a save refused for `findings`; the session keeps its own file and its edits. */
+async function offerCopy(session: SessionApi, findings: Issue[]): Promise<void> {
+  const { path } = session.getState();
+  const picked = await checkSave(session, async () => {
+    if (!(await confirmCopy(findings))) return null;
+    return pickPath(session, path === null ? undefined : copyPath(path), SAVE_FILTER);
+  });
+  if (picked === null) return;
+  await runWrite(
+    session,
+    () => ipc.saveCopy(picked),
+    (result) => ({ notice: t("status.links_broken.copied", { path: result.path }) }),
+  );
 }

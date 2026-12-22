@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../api/ipc");
 vi.mock("../api/events");
 
-import type { SaveResult } from "../generated/SaveResult";
+import type { SaveReply } from "../generated/SaveReply";
 import { duplicateNameNote, reservedSpawnsNote } from "../lib/issues";
 import { paintModView } from "../test/builders";
 import { type ChangedOnDiskAnswer, type SaveIssuesAnswer } from "./fileSessionStore";
@@ -64,8 +64,8 @@ describe("save", () => {
     await edit();
 
     listen.progress = null;
-    let finish!: (r: SaveResult) => void;
-    mockedIpc.save.mockReturnValueOnce(new Promise<SaveResult>((r) => (finish = r)));
+    let finish!: (r: SaveReply) => void;
+    mockedIpc.save.mockReturnValueOnce(new Promise<SaveReply>((r) => (finish = r)));
     const p = session().save();
     await until(() => expect(listen.progress).not.toBeNull());
     expect(session().saving).toBe(true);

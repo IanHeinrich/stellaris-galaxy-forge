@@ -7,7 +7,7 @@ use sgf_core::validate::IssueCode;
 use sgf_core::views::OrbitPlacement;
 
 use crate::common;
-use common::diff::{round_trip, round_trip_step, snapshot_step};
+use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{insert_after, replace_once};
 use common::spec::{SAMPLES, small};
 use common::{
@@ -91,14 +91,14 @@ fn a_save_holding_a_removed_system_takes_and_gives_back_added_ones() {
     let second = add(&session, "Sgf_Second", 1, 238);
     round_trip(session.clone(), first.clone());
 
-    round_trip_step(&mut session, "first", first);
+    consistent_step(&mut session, "first", first);
     assert!(session.system(NEXT).is_some());
-    round_trip_step(&mut session, "second", second);
+    consistent_step(&mut session, "second", second);
     assert_eq!(session.graph().order.last(), Some(&(NEXT + 1)));
     let both = current(&session);
 
     let remove = Op::RemoveSystem { system: NEXT };
-    let removed = round_trip_step(&mut session, "remove the first", remove);
+    let removed = consistent_step(&mut session, "remove the first", remove);
     assert_eq!(removed.renumbered, [(NEXT, None), (NEXT + 1, Some(NEXT))]);
     let back = session
         .apply_inverse(removed.inverse)
@@ -111,7 +111,7 @@ fn a_save_holding_a_removed_system_takes_and_gives_back_added_ones() {
     let remove = Op::RemoveSystems {
         systems: vec![NEXT, NEXT + 1],
     };
-    round_trip_step(&mut session, "remove both", remove);
+    consistent_step(&mut session, "remove both", remove);
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -141,7 +141,7 @@ fn a_save_with_a_gap_in_its_system_ids_still_takes_none() {
 fn a_nebula_drops_a_removed_member() {
     let mut session = open_4_6_edited(|text| tombstone(text, "galactic_object", "\t", IN_NEBULA));
     assert_eq!(nebulae(&session)[1], [136, 488, 502]);
-    round_trip_step(
+    consistent_step(
         &mut session,
         "turbulent",
         Op::SetNebulaTurbulent {
@@ -195,7 +195,7 @@ fn a_crossroads_leaves_every_neighbour() {
         .map(|lane| lane.to)
         .collect();
     assert_eq!(neighbours.len(), 5);
-    let result = round_trip_step(&mut session, "five lanes", delete(CROSSROADS));
+    let result = consistent_step(&mut session, "five lanes", delete(CROSSROADS));
     assert_eq!(
         result.entry.description.to_string(),
         "Deleted Witzen #533 and 5 lanes"
@@ -215,7 +215,7 @@ fn a_crossroads_leaves_every_neighbour() {
 #[test]
 fn a_neighbour_left_with_no_lane_is_isolated() {
     let mut session = open_4_6();
-    let result = round_trip_step(&mut session, "delete", delete(BESIDE));
+    let result = consistent_step(&mut session, "delete", delete(BESIDE));
     let isolated = common::coded(&result.issues, IssueCode::SystemIsolated);
     assert!(isolated.iter().any(|issue| issue.systems == [OCCIDAN]));
     let text = common::edit::system_text(&session, OCCIDAN);
@@ -230,7 +230,7 @@ fn a_deleted_nebula_member_leaves_and_comes_back() {
     let before = nebulae(&session);
     let nebula = session.graph().systems[&IN_NEBULA].nebula;
     assert_eq!(nebula, Some(1));
-    let deleted = round_trip_step(&mut session, "delete", delete(IN_NEBULA));
+    let deleted = consistent_step(&mut session, "delete", delete(IN_NEBULA));
     assert_eq!(nebulae(&session)[1], [136, 488, 502]);
     assert!(common::text(&session).contains("\tgalactic_object=547\n"));
     let edit = session.edit_result(deleted.clone());
@@ -241,9 +241,9 @@ fn a_deleted_nebula_member_leaves_and_comes_back() {
         nebula: 1,
         turbulent: true,
     };
-    round_trip_step(&mut session, "turbulent", turbulent);
+    consistent_step(&mut session, "turbulent", turbulent);
     session.undo().expect("undo").expect("the turbulence");
-    round_trip_step(&mut session, "remove", Op::RemoveNebula { index: 1 });
+    consistent_step(&mut session, "remove", Op::RemoveNebula { index: 1 });
     session.undo().expect("undo").expect("the removal");
 
     let undone = session.undo().expect("undo").expect("the deletion");
@@ -306,9 +306,9 @@ fn a_deleted_system_is_gone_for_the_next_edit() {
 #[test]
 fn two_deletions_undo_one_at_a_time() {
     let mut session = open_4_6();
-    round_trip_step(&mut session, "first", delete(OCCIDAN));
+    consistent_step(&mut session, "first", delete(OCCIDAN));
     let one = current(&session);
-    round_trip_step(&mut session, "second", delete(BESIDE));
+    consistent_step(&mut session, "second", delete(BESIDE));
     session.undo().expect("undo").expect("the second");
     assert_eq!(current(&session), one);
     assert!(session.system(BESIDE).is_some() && session.system(OCCIDAN).is_none());
@@ -331,7 +331,7 @@ fn an_add_after_a_deletion_takes_the_id_past_the_last() {
     session.apply(delete(OCCIDAN)).expect("delete");
     let deleted = current(&session);
     let op = add(&session, "Sgf_First", 0, BESIDE);
-    round_trip_step(&mut session, "add", op);
+    consistent_step(&mut session, "add", op);
     assert!(session.system(NEXT).is_some() && session.system(OCCIDAN).is_none());
     assert_eq!(
         planet_ids(&session, NEXT),
@@ -339,7 +339,7 @@ fn an_add_after_a_deletion_takes_the_id_past_the_last() {
     );
 
     let remove = Op::RemoveSystem { system: NEXT };
-    round_trip_step(&mut session, "remove", remove);
+    consistent_step(&mut session, "remove", remove);
     assert_eq!(current(&session), deleted);
     while session.undo().expect("undo").is_some() {}
     assert_eq!(current(&session), session.doc().original());
@@ -370,7 +370,7 @@ fn a_body_added_this_session_goes_with_its_system() {
     let body = added.created.planets[0];
     assert!(planet_ids(&session, OCCIDAN).contains(&body));
     let with_body = current(&session);
-    let deleted = round_trip_step(&mut session, "delete", delete(OCCIDAN));
+    let deleted = consistent_step(&mut session, "delete", delete(OCCIDAN));
     assert!(common::text(&session).contains(&format!("\n\t\t{body}=none\n")));
     session.apply_inverse(deleted.inverse).expect("the inverse");
     assert_eq!(current(&session), with_body);
@@ -389,7 +389,7 @@ fn an_added_system_is_removed() {
             .expect("add the spike");
         let removed = session.check_op(&Op::RemoveSystem { system: sample.id });
         assert_eq!(removed, None);
-        round_trip_step(&mut session, sample.label, delete(sample.id));
+        consistent_step(&mut session, sample.label, delete(sample.id));
         assert_eq!(current(&session), session.doc().original());
     }
 }

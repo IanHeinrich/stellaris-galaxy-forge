@@ -91,9 +91,20 @@ fn a_colony_on_a_planet_that_names_no_colony_is_a_mismatch() {
         added(&doc),
         [finding(
             MISMATCH,
-            "colony 0: carrier.reference names planets.planet 1, which has no colony.",
+            "colony 0 stands on planets.planet 1, which names no colony. In the game the stability of colony 0 collapses and it stops working.",
             &[169]
         )]
+    );
+}
+
+#[test]
+fn a_colony_on_a_planet_that_names_another_colony_is_a_mismatch() {
+    let mut doc = common::load_4_5();
+    let planet = entity(&doc, "planets", Some("planet"), 2);
+    patch(&mut doc, planet, "\tcolony=0\n", "\tcolony=1\n");
+    assert_eq!(
+        coded(&doc, MISMATCH)[0],
+        "colony 0 stands on planets.planet 2, which names colony 1 instead."
     );
 }
 
@@ -162,6 +173,68 @@ fn an_id_held_twice_or_two_live_ids_in_one_slot_are_mismatches() {
             ),
         ]
     );
+}
+
+/// A second live entry one generation on, in the slot of entity `id`.
+fn share_slot(doc: &mut Document, table: &str, inner: Option<&str>, id: u64) {
+    let first = entity(doc, table, inner, id);
+    let text = String::from_utf8(doc.current(first).expect("bytes").to_vec()).expect("utf-8");
+    let second = text.replacen(&format!("{id}="), &format!("{}=", id + (1 << 24)), 1);
+    doc.replace(first, format!("{text}\n\t{second}").into_bytes())
+        .expect("replace");
+}
+
+#[test]
+fn two_live_ids_in_one_slot_are_broken_in_the_tables_the_game_crashed_on() {
+    for (table, inner, id, broken) in [
+        ("deposit", None, 440, true),
+        ("planets", Some("planet"), 2, true),
+        ("megastructures", None, 1, true),
+        ("natural_wormholes", None, 1, false),
+        ("ambient_object", None, 65, false),
+    ] {
+        let mut doc = common::load_4_5();
+        share_slot(&mut doc, table, inner, id);
+        let path = inner.map_or(table.to_owned(), |inner| format!("{table}.{inner}"));
+        let expected = format!(
+            "{path} holds the live ids {id} and {}, which share one slot.",
+            id + (1 << 24)
+        );
+        let (with, without) = if broken {
+            (BROKEN, MISMATCH)
+        } else {
+            (MISMATCH, BROKEN)
+        };
+        assert!(coded(&doc, with).contains(&expected), "{table}");
+        assert!(!coded(&doc, without).contains(&expected), "{table}");
+    }
+}
+
+/// Mining station fleet 362 has one ship, 2044.
+#[test]
+fn a_fleet_whose_every_ship_is_gone_is_broken() {
+    let mut doc = common::load_4_5();
+    let ship = entity(&doc, "ships", None, 2044);
+    doc.replace(ship, b"2044=none".to_vec()).expect("replace");
+    assert_eq!(
+        added(&doc),
+        [finding(
+            BROKEN,
+            "fleet 362 has no ship left. It names ships 2044, which the save does not hold.",
+            &[169]
+        )]
+    );
+}
+
+#[test]
+fn a_fleet_that_names_no_ship_is_not_broken() {
+    let mut doc = common::load_4_5();
+    let fleet = entity(&doc, "fleet", None, 362);
+    let text = String::from_utf8(doc.current(fleet).expect("bytes").to_vec()).expect("utf-8");
+    let listed = &text[text.find("\t\tships=").expect("ships")..];
+    let listed = &listed[..=listed.find('}').expect("a brace")];
+    patch(&mut doc, fleet, listed, "\t\tships={ }");
+    assert_eq!(coded(&doc, BROKEN), Vec::<String>::new());
 }
 
 #[test]

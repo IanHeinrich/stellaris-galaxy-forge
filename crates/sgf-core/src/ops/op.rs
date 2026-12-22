@@ -219,7 +219,9 @@ pub enum Op {
     /// too; each station; each starbase with its station ship, fleet and queues, out of waystation
     /// networks; every other fleet in it with its ships, its template, the armies and colonies
     /// aboard them and the leaders of ships and armies, who leave `owned_leaders` and any council
-    /// seat; each fleet out of its owner's `owned_fleets` and `sensor_range_fleets`; each
+    /// seat; each fleet out of its owner's `owned_fleets` and `sensor_range_fleets`,
+    /// and out of a system elsewhere it stands in, or whose body, starbase place or astral rift
+    /// it is the station of, as [`Op::DeleteFleet`] takes it; each
     /// megastructure row as [`Op::DeleteMegastructure`] takes one;
     /// each natural wormhole with its other end, and a shroud tunnel's one end, their rows
     /// emptied; each dig site on its planets, astral rift in it and psionic aura it is the

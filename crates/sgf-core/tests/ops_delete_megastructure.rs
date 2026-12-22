@@ -11,7 +11,7 @@ use sgf_core::projections::galaxy::BypassLink;
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{round_trip, round_trip_step, snapshot_step};
+use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{
     HALL_FLAGS, galactic_hall, insert_after, megastructure_row, open_4_5_edited,
     structure_at_colony,
@@ -132,7 +132,7 @@ fn a_colony_stays_whatever_its_planet_is() {
     ] {
         let opened = at_colony(kind, class, flags);
         let mut session = at_colony(kind, class, flags);
-        let result = round_trip_step(&mut session, kind, delete(16));
+        let result = consistent_step(&mut session, kind, delete(16));
         assert_eq!(
             result.entry.description.to_string(),
             format!("Deleted megastructure #16 ({kind}) in Vinh #174")

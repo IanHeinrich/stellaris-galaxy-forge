@@ -7,7 +7,7 @@ use sgf_core::session::Session;
 
 use crate::common;
 use crate::ops_delete_system::{delete, open_4_6_edited};
-use common::diff::{round_trip, round_trip_step, snapshot_step};
+use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{insert_after, system_text};
 use common::spec::small;
 use common::{
@@ -25,7 +25,7 @@ pub(crate) const AMOEBAS: u32 = 175;
 pub(crate) const ARMADA: u32 = 3;
 pub(crate) const HOME: u32 = 459;
 /// The home system's neighbour, whose star is 5110.
-const NEXT_DOOR: u32 = 484;
+pub(crate) const NEXT_DOOR: u32 = 484;
 /// The fleet of an outpost at system 402.
 pub(crate) const OUTPOST: u32 = 15;
 
@@ -67,7 +67,7 @@ fn a_fleet_moves_within_its_system() {
         "within",
         go(DRAKE, DRAKES_LAIR, (50.0, 0.0), None),
     );
-    let parked = round_trip_step(
+    let parked = consistent_step(
         &mut session,
         "parked",
         go(DRAKE, DRAKES_LAIR, (50.0, 0.0), Some(692)),
@@ -104,7 +104,7 @@ fn an_order_a_patrol_and_a_path_go() {
             })
             .expect("its fleet");
         assert!(fleet_text(&session, fleet).contains(key), "{fleet} {key}");
-        let result = round_trip_step(&mut session, key, go(fleet, 169, (33.0, 44.0), None));
+        let result = consistent_step(&mut session, key, go(fleet, 169, (33.0, 44.0), None));
         assert!(!fleet_text(&session, fleet).contains(key), "{result:?}");
     }
 }
@@ -120,7 +120,7 @@ fn a_missing_fleet_comes_back() {
 #[test]
 fn it_leaves_its_dig_site_and_its_rift() {
     let mut session = at_work(ARMADA);
-    round_trip_step(
+    consistent_step(
         &mut session,
         "sites",
         go(ARMADA, NEXT_DOOR, (20.0, 20.0), None),
@@ -149,7 +149,7 @@ pub(crate) fn at_work(fleet: u32) -> Session {
 #[test]
 fn an_arkships_colony_moves_with_it() {
     let mut session = open_4_5();
-    round_trip_step(&mut session, "arkship", go(331, 216, (20.0, 20.0), None));
+    consistent_step(&mut session, "arkship", go(331, 216, (20.0, 20.0), None));
     let listed = |colony: u32| format!("\t\tship_colonies=\n\t\t{{\n\t\t\t{colony} \n\t\t}}\n");
     assert!(system_text(&session, 239).contains(&listed(29)));
     assert!(system_text(&session, 216).contains(&listed(28)));
@@ -184,7 +184,7 @@ fn it_can_be_edited_again() {
         ),
         ("into the added one", go(DRAKE, 600, (30.0, 0.0), None)),
     ] {
-        round_trip_step(&mut session, label, op);
+        consistent_step(&mut session, label, op);
     }
     assert!(common::text(&session).contains("\n\t3=none\n"));
     assert_refusals(
@@ -194,12 +194,12 @@ fn it_can_be_edited_again() {
             "system 600 holds fleet 170 from the save; move or delete it first",
         )],
     );
-    round_trip_step(
+    consistent_step(
         &mut session,
         "out of the added one",
         go(DRAKE, DRAKES_LAIR, (50.0, 0.0), None),
     );
-    round_trip_step(&mut session, "removed", Op::RemoveSystem { system: 600 });
+    consistent_step(&mut session, "removed", Op::RemoveSystem { system: 600 });
     while session.undo().expect("undo").is_some() {}
     assert_eq!(current(&session), opened);
 }
@@ -289,7 +289,7 @@ fn refusals() {
             ),
         ],
     );
-    round_trip_step(&mut session, "parked", parked(None));
+    consistent_step(&mut session, "parked", parked(None));
     assert_refusals(
         &mut session,
         [(parked(None), "fleet 170 is already parked there")],

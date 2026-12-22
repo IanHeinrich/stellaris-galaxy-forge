@@ -404,6 +404,11 @@ for planets or deposits.
   `slot | generation<<24`, and the table is sorted by slot. A dead slot
   keeps its old id as `<id>=none`. When the game reuses a dead slot, it
   raises the generation by one.
+- Two live entries in one slot crash the game while it loads. It reads the
+  second entry's `{` as a malformed token and stops reading the table
+  there. Tested on 4.6.2 with deposits, planets and megastructures, one
+  added a generation on beside a live one. Bypasses do the same on 4.5.2.
+  Other slot tables are untested.
 - System ids have no generation and no gaps. A gap crashes the game on
   load, so a new system takes `last_created_system`+1.
 - A removed system's `<id>=none` is not a gap. Its id must leave every
@@ -469,6 +474,10 @@ for planets or deposits.
 - A planet deleted with its colony still standing crashes the game on
   load. The colony's `carrier` and its pop groups reach the dead planet
   (4.5.1).
+- A colony whose planet has lost its `colony` key loads, and the game
+  doesn't put the key back. The colony has no amenities or free housing,
+  and its stability fell from 97 to 8 in three months (4.6.2). I haven't
+  tried a planet whose `colony` names a different colony.
 - `destroy_colony` keeps the planet. It loses `owner`, `controller`,
   `colonize_date` and `orbital_defence`. The pop groups, jobs and
   defence armies go, the colony leaves the system's `colonies` and the
@@ -1956,6 +1965,10 @@ Id-keyed tables cross-reference each other, often in both directions.
 - Primitives and fallen empires write `"null"` for every entry past the
   ones they use, as in
   `{ "red_orange" "black" "null" "null" "null" "null" }`.
+- A fleet whose `ships` names only ships that are gone crashes the game
+  within a day of play (4.6.2). A gone ship's id beside a live one does no
+  harm and stays in the list. A fleet with no `ships` whose ship still
+  names it is deleted within three months.
 - **Fleets have no owner field.** Ownership is in
   `country.<id>.fleets_manager.owned_fleets={ { fleet=N } ... }`.
 - Leviathans are countries whose `type` is `guardian_dragon`,

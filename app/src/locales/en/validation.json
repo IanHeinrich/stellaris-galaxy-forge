@@ -62,10 +62,13 @@
     "other": "The player's seat is on {n} systems: the player starts on only one."
   },
   "validation.position_range": "system {system} position was a range and will be fixed on move",
+  "validation.references.colony_other": "{colony} stands on {planet}, which names {other} instead.",
+  "validation.references.colony_unnamed": "{colony} stands on {planet}, which names no colony. In the game the stability of {colony} collapses and it stops working.",
   "validation.references.counter": "last_created_system is {counter}, below the highest system id, {highest}.",
   "validation.references.disagree": "{holder}: {key} names {target}, whose {back} names {other}.",
   "validation.references.disagree_none": "{holder}: {key} names {target}, which has no {back}.",
   "validation.references.duplicate_id": "{table} holds id {id} more than once.",
+  "validation.references.fleet_ships_gone": "{fleet} has no ship left. It names {ships}, which the save does not hold.",
   "validation.references.listed_twice": "{target} is listed in {list} by {holders}.",
   "validation.references.missing": "{holder}: {key} names {target}, which the save does not hold.",
   "validation.references.orphan": "No {table} entry lists {target} in {list}.",

@@ -11,7 +11,7 @@ use sgf_core::session::Session;
 use sgf_core::views::details::Bounds;
 
 use crate::common;
-use common::diff::{report, round_trip_step};
+use common::diff::{consistent_step, report};
 use common::spec::{SAMPLE_4_5, SAMPLES, belted, body, mura, star};
 use common::{findings, open_4_5, text};
 
@@ -323,9 +323,9 @@ fn belted_systems_take_different_asteroid_names() {
         let spec = belted((sample.spike)());
         let other = beside(&spec, id);
         let twin = another(&spec, &spec.name, sample.spots[1], vec![id]);
-        round_trip_step(&mut session, "first", add(spec));
-        round_trip_step(&mut session, "other", add(other));
-        round_trip_step(&mut session, "twin", add(twin));
+        consistent_step(&mut session, "first", add(spec));
+        consistent_step(&mut session, "other", add(other));
+        consistent_step(&mut session, "twin", add(twin));
         let asteroids = |system: u32| -> BTreeSet<String> {
             body_names(&session, system)
                 .into_iter()

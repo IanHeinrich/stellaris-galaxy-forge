@@ -11,13 +11,15 @@
 //! left with no fleet, a guardian's country and the saved event targets naming the fleet stay:
 //! the game removes such a country itself and lets the targets stand.
 
+use std::collections::BTreeMap;
+
 use crate::NULL_ID;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows, rows_where};
-use crate::format::save::galaxy::fleets::position;
+use crate::format::save::planet_system;
 use crate::format::save::write::fleet_teardown::{
-    FleetTeardown, leave_networks, leave_sites, networks,
+    FleetTeardown, leave_networks, leave_sites, leave_systems, networks, ships_of,
 };
 use crate::format::save::write::fleets::named_fleet;
 use crate::format::save::write::id_list::{Emptied, items, unlist};
@@ -27,7 +29,6 @@ use crate::format::save::write::restore::{
 };
 use crate::format::save::write::system_kept::{CAPITAL, carries_capital};
 use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records, some_id};
-use crate::format::save::{planet_system, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::with_parts;
@@ -54,23 +55,20 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
         Some(starbase) => starbase.dead.clone(),
         None => fleet_records(doc, fleet)?,
     };
-    let ships: Vec<u32> = dead
-        .iter()
-        .filter(|(table, _, _)| *table == SavedTable::Ship)
-        .map(|&(_, id, _)| id)
-        .collect();
-    let going = FleetTeardown::read(s, &[fleet], ships, &[])?;
+    let going = FleetTeardown::read(s, &[fleet], ships_of(&dead), &[])?;
 
     let mut saved = Saved::default();
     tombstone_all(plan, doc, &mut saved, &dead)?;
     going.write(plan, s, &mut saved)?;
     leave_sites(plan, s, &mut saved, fleet)?;
-    leave_system(plan, s, &mut saved, fleet, &going)?;
-    leave_bodies(plan, doc, &mut saved, fleet)?;
-    leave_rifts(plan, doc, &mut saved, fleet)?;
+    let aboard = (going.ships.as_slice(), &*going.colonies());
+    leave_systems(plan, s, &mut saved, &[fleet], aboard, None)?;
+    leave_bodies(plan, doc, &mut saved, &[fleet], &[])?;
+    leave_rifts(plan, doc, &mut saved, &[fleet])?;
     if let Some(starbase) = &starbase {
         let ids = [starbase.starbase];
-        leave_starbases(plan, doc, &mut saved, ids[0], going.owner(fleet))?;
+        let owned = BTreeMap::from([(starbase.starbase, going.owner(fleet))]);
+        leave_starbases(plan, doc, &mut saved, &owned, None)?;
         leave_networks(plan, doc, &mut saved, &networks(doc, &ids)?, &ids)?;
     }
 
@@ -93,62 +91,35 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
     })
 }
 
-/// Take the fleet, its ships and the colonies aboard out of the lists of the system the fleet
-/// stands in.
-fn leave_system(
-    plan: &mut Plan,
-    s: &Session,
-    saved: &mut Saved,
-    fleet: u32,
-    going: &FleetTeardown,
-) -> Result<(), OpError> {
-    let doc = &s.doc;
-    let Some((system, _)) = position(doc, fleet) else {
-        return Ok(());
-    };
-    let Some(anchor) = system_statement(doc, system) else {
-        return Ok(());
-    };
-    saved.keep(doc, SavedTable::System, system, anchor)?;
-    let edit = plan.edit(doc, system)?;
-    unlist(edit, keys::FLEET_PRESENCE, &[fleet], Emptied::Drop)?;
-    unlist(edit, keys::AURA_PRESENCE, &going.ships, Emptied::Drop)?;
-    unlist(
-        edit,
-        keys::FTL_INHIBITOR_PRESENCE,
-        &going.ships,
-        Emptied::Drop,
-    )?;
-    unlist(edit, keys::SHIP_COLONIES, &going.colonies(), Emptied::Drop)?;
-    Ok(())
-}
-
-/// Take the fleet's name off each body it is the starbase or the station of, wherever the
-/// fleet stands now, and the controller it gave the body.
-fn leave_bodies(
+/// Take the names of `fleets` off each body one is the starbase or the station of, wherever the
+/// fleet stands now, and the controller it gave the body. The bodies of `but` are left to a
+/// caller that deletes them.
+pub(crate) fn leave_bodies(
     plan: &mut Plan,
     doc: &Document,
     saved: &mut Saved,
-    fleet: u32,
+    fleets: &[u32],
+    but: &[u32],
 ) -> Result<(), OpError> {
     const STATIONS: [&str; 2] = [keys::ORBITAL_DEFENCE, keys::SHIPCLASS_ORBITAL_STATION];
-    let lines = STATIONS.map(|key| IdLines::new(key, &[fleet]));
+    let goes = |station: Option<u32>| station.is_some_and(|id| fleets.contains(&id));
+    let lines = STATIONS.map(|key| IdLines::new(key, fleets));
     let bodies = rows_where(doc, Table::Entity(EntityKind::Planet), |bytes| {
         lines.iter().any(|lines| lines.found_in(bytes))
     })?;
     for body in bodies {
         let stations = STATIONS.map(|key| some_id(&body.node, key, body.src));
-        if !stations.contains(&Some(fleet)) {
+        if but.contains(&body.id) || !stations.into_iter().any(goes) {
             continue;
         }
         let system = planet_system(&body.node, body.src, body.id)?;
         let kept = some_id(&body.node, keys::OWNER, body.src).is_some()
-            || stations.into_iter().flatten().any(|id| id != fleet);
+            || stations.into_iter().flatten().any(|id| !goes(Some(id)));
         let controller = some_id(&body.node, keys::CONTROLLER, body.src).filter(|_| !kept);
         saved.keep(doc, SavedTable::Planet, body.id, body.anchor)?;
         let edit = plan.edit_planet(doc, body.id, system)?;
         for (key, station) in STATIONS.into_iter().zip(stations) {
-            if station == Some(fleet) {
+            if goes(station) {
                 remove(edit, key)?;
             }
         }
@@ -163,23 +134,23 @@ fn leave_bodies(
     Ok(())
 }
 
-/// Leave each astral rift the fleet is the station of with no station and no owner, who holds
-/// a rift only through its station.
-fn leave_rifts(
+/// Leave each astral rift one of `fleets` is the station of with no station and no owner, who
+/// holds a rift only through its station.
+pub(crate) fn leave_rifts(
     plan: &mut Plan,
     doc: &Document,
     saved: &mut Saved,
-    fleet: u32,
+    fleets: &[u32],
 ) -> Result<(), OpError> {
     const STATION: &str = keys::SHIPCLASS_ORBITAL_STATION;
-    let lines = IdLines::new(STATION, &[fleet]);
+    let lines = IdLines::new(STATION, fleets);
     let rifts = live_where(
         doc,
         SavedTable::AstralRift,
         doc.inner_index(keys::ASTRAL_RIFTS)?,
         keys::RIFTS,
         |bytes| lines.found_in(bytes),
-        |rift, src| some_id(rift, STATION, src) == Some(fleet),
+        |rift, src| some_id(rift, STATION, src).is_some_and(|id| fleets.contains(&id)),
     )?;
     for (id, rift) in rifts {
         saved.keep(doc, SavedTable::AstralRift, id, rift.anchor)?;
@@ -197,35 +168,46 @@ fn remove(edit: &mut Edit, key: &str) -> Result<(), OpError> {
     Ok(())
 }
 
-/// Take starbase `starbase`, owned by `owner`, out of each system listing it. The first place
-/// of a system's `starbases` is its owner's, held by the null id when it has none, so the
-/// starbase standing there leaves the null id and the system its `previous_owner`.
-fn leave_starbases(
+/// Take the starbases `owned` holds, each with its owner, out of each system listing one but
+/// `but`, which a caller deletes. The first place of a system's `starbases` is its owner's,
+/// held by the null id when it has none, so the starbase standing there leaves the null id and
+/// the system its `previous_owner`.
+pub(crate) fn leave_starbases(
     plan: &mut Plan,
     doc: &Document,
     saved: &mut Saved,
-    starbase: u32,
-    owner: Option<u32>,
+    owned: &BTreeMap<u32, Option<u32>>,
+    but: Option<u32>,
 ) -> Result<(), OpError> {
+    if owned.is_empty() {
+        return Ok(());
+    }
     for system in rows(doc, Table::Entity(EntityKind::System))? {
         let starbases = read::ids(&system.node, keys::STARBASES, system.src);
-        if !starbases.contains(&starbase) {
+        let (first, rest) = match starbases.split_first() {
+            Some((first, rest)) => (owned.get(first), rest),
+            None => continue,
+        };
+        let rest: Vec<u32> = rest
+            .iter()
+            .copied()
+            .filter(|id| owned.contains_key(id))
+            .collect();
+        if Some(system.id) == but || (first.is_none() && rest.is_empty()) {
             continue;
         }
         saved.keep(doc, SavedTable::System, system.id, system.anchor)?;
         let edit = plan.edit(doc, system.id)?;
-        if starbases.first() != Some(&starbase) {
-            unlist(edit, keys::STARBASES, &[starbase], Emptied::Null)?;
-            continue;
-        }
-        let first = edit
+        unlist(edit, keys::STARBASES, &rest, Emptied::Keep)?;
+        let Some(owner) = first else { continue };
+        let place = edit
             .entity()?
             .find(keys::STARBASES, &edit.buf)
             .and_then(|list| items(edit, list).first().map(|&(_, span)| span));
-        if let Some(span) = first {
+        if let Some(span) = place {
             edit.replace_span(span, NULL_ID.to_string());
         }
-        let Some(owner) = owner else { continue };
+        let Some(owner) = *owner else { continue };
         let previous = edit.entity()?.find(keys::PREVIOUS_OWNER, &edit.buf);
         match previous.is_some() {
             true => edit.set_scalar(&[keys::PREVIOUS_OWNER], owner.to_string())?,

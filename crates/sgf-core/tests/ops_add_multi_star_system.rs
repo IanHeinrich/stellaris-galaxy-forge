@@ -17,7 +17,7 @@ use sgf_core::views::details::BodyRole;
 use crate::common;
 use crate::ops_add_special_system::{add, named, opened};
 use common::current;
-use common::diff::{report, round_trip_step};
+use common::diff::{consistent_step, report};
 use common::spec::{SAMPLE_4_4, SAMPLE_4_5, SAMPLES, body, rerolled, star};
 use common::{open, planet_ids, planets};
 
@@ -286,7 +286,7 @@ fn alpha_centauris_shape_is_written_as_the_game_wrote_alpha_centauri() {
         .expect("a save")
         .add_systems_op(vec![system], &[], true, None)
         .expect("the op");
-    let result = round_trip_step(&mut session, "alpha centauri", op);
+    let result = consistent_step(&mut session, "alpha centauri", op);
     let written = report(&session, &result);
     common::snapshot("add_alpha_centauri_4_4", &written);
     // Proxima c at 60 about Proxima at 240.
@@ -411,14 +411,14 @@ fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
         for sample in &SAMPLES {
             let (mut session, at, id) = opened(sample);
             let spec = shape(&at);
-            round_trip_step(&mut session, "add", add(spec.clone()));
+            consistent_step(&mut session, "add", add(spec.clone()));
             let added = current(&session);
             let counted = initializer_counts(session.doc());
             let plain = SystemSpec {
                 name: spec.name.clone(),
                 ..rerolled(at.clone())
             };
-            let result = round_trip_step(
+            let result = consistent_step(
                 &mut session,
                 "reroll plain",
                 Op::ReplaceSystemFromSpec {
@@ -437,7 +437,7 @@ fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
                 },
                 "{label} on {id}"
             );
-            round_trip_step(&mut session, "reroll back", result.inverse);
+            consistent_step(&mut session, "reroll back", result.inverse);
             assert_eq!(current(&session), added, "{label} on {id}: the inverse");
 
             session
@@ -453,7 +453,7 @@ fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
                 "{label} on {id}"
             );
 
-            let result = round_trip_step(&mut session, "remove", Op::RemoveSystem { system: id });
+            let result = consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
             assert_eq!(
                 current(&session),
                 session.doc().original(),
