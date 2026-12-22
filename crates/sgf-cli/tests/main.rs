@@ -7,6 +7,7 @@ mod add_body;
 mod add_megastructure;
 mod add_system;
 mod apply;
+mod check;
 mod details;
 mod export;
 mod gamedata;

@@ -64,6 +64,20 @@ pub enum Command {
     },
     /// Check a save or scenario and print every issue; exits 1 if any is an error.
     Validate { doc: PathBuf },
+    /// Check that a save is sound: it writes back byte for byte, `validate` finds no error and
+    /// its cross-references hold.
+    ///
+    /// Exits 0 when it is, warnings allowed, 1 on a failed round trip or an error, and 2 when
+    /// a file can't be read as a save.
+    Check {
+        sav: PathBuf,
+        /// Report only the findings this save, such as the one before an edit, doesn't have.
+        #[arg(long, value_name = "ORIGINAL")]
+        against: Option<PathBuf>,
+        /// Print the report as JSON, each issue as the app gets it.
+        #[arg(long)]
+        json: bool,
+    },
     /// Print a system's planets, deposits, starbase and fleet presence, and exit 1 if it is
     /// unknown. Without an id, print one line per system that has anything to show.
     Details { sav: PathBuf, id: Option<u32> },
