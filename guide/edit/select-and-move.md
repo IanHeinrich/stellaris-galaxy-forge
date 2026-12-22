@@ -25,7 +25,7 @@ Inspector's Overview tab.
 A moved system keeps its hyperlanes, and their lengths are updated. Its
 planets and fleets move with it.
 
-![A system's Overview tab in the Inspector, with its Position fields, Height slider, hyperlanes and planets](../images/edit/system-inspector.png)
+![A system's Overview tab in the Inspector, with its Owner field, Position fields and Height slider above the survey and precursor sections](../images/edit/system-inspector.png)
 
 You can move a system past the galaxy edge, as far out as you like. To
 add systems out there, see
