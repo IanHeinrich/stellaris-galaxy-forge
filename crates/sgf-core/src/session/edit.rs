@@ -11,9 +11,13 @@ impl Session {
     /// Apply `op`, record it for undo and validate. The document is unchanged on error, and
     /// an op the document's kind does not take is refused before its format sees it. Built
     /// details are brought up to date before validating, so a finding that reads them (an
-    /// overlap) is current. An op that is only an inverse is refused, alone or in a batch.
+    /// overlap) is current. An op that is only an inverse is refused, alone or in a batch, and
+    /// so is one [`Self::set_op_switches`] turned off.
     pub fn apply(&mut self, op: Op) -> Result<OpResult, OpError> {
         op.check_sendable()?;
+        if let Some(error) = self.turned_off(&op) {
+            return Err(error);
+        }
         self.apply_inverse(op)
     }
 

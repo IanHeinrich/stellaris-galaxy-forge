@@ -28,6 +28,7 @@ use crate::format::{self, Format};
 use crate::message::Message;
 pub use crate::ops::Created;
 use crate::ops::history::History;
+use crate::ops::switches::{OpSwitches, Versions};
 use crate::ops::{Op, OpError, Subject, SystemRadii};
 use crate::projections::galaxy::{
     BypassLink, GalaxyGraph, ProjectionError, StarClasses, SystemNode, Wayline, Waystation,
@@ -127,6 +128,10 @@ pub struct Session {
     /// Which megastructure types the loaded install makes ring worlds of; empty, and read by
     /// their keys, until the shell sets the install's.
     ring_world_types: Arc<RingWorldTypes>,
+    /// The edits known to be broken; none until the shell sets them.
+    switches: Arc<OpSwitches>,
+    /// What `switches` is matched against.
+    versions: Versions,
 }
 
 impl Session {
