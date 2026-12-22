@@ -42,7 +42,7 @@ a new name, level or age, or change their traits. The page also shows where
 they are posted and when they were hired.
 
 With your Stellaris install loaded, the page shows the leader's portrait.
-Your own ruler and the paragons look as they do in the game. The save
+The ruler you designed and the paragons look as they do in the game. The save
 doesn't say which face any other leader has, so the page shows one their
 species can have. Point at the portrait to see whether it may differ.
 
