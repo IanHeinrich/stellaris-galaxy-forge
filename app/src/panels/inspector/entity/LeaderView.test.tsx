@@ -70,6 +70,7 @@ const trait = (
   replaces: [],
   opposites: [],
   dlcs: [],
+  effects: [],
   gain_effect: false,
   icon: `leader_trait:leader_trait_${key}`,
   source: null,
@@ -78,6 +79,28 @@ const trait = (
 const RESILIENT = trait("resilient", "Resilient", {
   description: "This leader is seldom ill.",
   kind: "veteran",
+  classes: ["scientist", "official"],
+  effects: [
+    {
+      heading: "This Leader",
+      when: null,
+      classes: ["scientist", "official"],
+      lines: ["+20 Leader Lifespan"],
+    },
+    {
+      heading: "Planet Governor Effects",
+      when: null,
+      classes: ["official"],
+      lines: ["+1 Stability"],
+    },
+    {
+      heading: "Council Effects",
+      when: "gestalt",
+      classes: ["scientist"],
+      lines: ["Unity: §G+5%§!"],
+    },
+    { heading: null, when: "ruler", classes: ["scientist"], lines: ["+1 Envoy"] },
+  ],
 });
 const TRAITS = [
   RESILIENT,
@@ -421,13 +444,18 @@ describe("a leader's page", () => {
     expect(block(empirePage())).toContain("Haghonon Councilor research · Ship Level 7 · age 43");
   });
 
-  it("describes a trait in the hover card, by its kind and the game's text", async () => {
+  it("describes a trait in the hover card, by its kind, what it does for their class and the game's text", async () => {
     await reads(LEADERS);
     hover.shown = true;
     pageOf(COUNCILLOR.id);
     expect(lastDrawn((el) => el.type === HoverCard, "the trait's card").item).toMatchObject({
       label: "Resilient",
       category: "Veteran trait",
+      sections: [
+        { heading: "This Leader", lines: ["+20 Leader Lifespan"] },
+        { heading: "Council Effects · For gestalt empires", lines: ["Unity: §G+5%§!"] },
+        { heading: "As ruler", lines: ["+1 Envoy"] },
+      ],
       description: "This leader is seldom ill.",
     });
   });

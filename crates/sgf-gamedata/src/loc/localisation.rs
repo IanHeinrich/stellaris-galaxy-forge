@@ -197,6 +197,11 @@ impl Localisation {
         Some(base(&resolved).into_owned())
     }
 
+    /// `text` with its references substituted and markup intact, in its plain variant.
+    pub(super) fn resolve_text(&self, text: &str) -> String {
+        base(&self.substitute(text, &mut Vec::new()).0).into_owned()
+    }
+
     /// `key`'s entry as [`Self::get`] shows it, with every grammatical variant and tag kept for
     /// [`choose`](super::grammar::choose).
     pub(crate) fn entry(&self, key: &str) -> Option<String> {
@@ -340,7 +345,7 @@ pub(crate) fn strip_markup(text: &str, scopes: Scopes) -> String {
 }
 
 /// [`strip_markup`], leaving `£icon£` and `§X` … `§!` in the text when `keep` is set.
-fn markup(text: &str, scopes: Scopes, keep: bool) -> String {
+pub(super) fn markup(text: &str, scopes: Scopes, keep: bool) -> String {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.char_indices().peekable();
     while let Some((i, c)) = chars.next() {

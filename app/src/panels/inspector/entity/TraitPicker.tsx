@@ -67,7 +67,7 @@ export const TRAIT_PICKER: PickerKind<
   onAdd: (row) => void useTraitPickerStore.getState().add(row),
   useCard: (row) =>
     row && {
-      ...traitCard(row.view),
+      ...traitCard(row.view, row.leaderClass),
       effects: row.facts,
       note: row.view.gain_effect ? t("entity.trait_picker.gain_effect") : undefined,
     },

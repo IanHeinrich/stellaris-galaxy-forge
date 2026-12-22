@@ -24,6 +24,10 @@ pub struct LeaderClassDef {
     pub backgrounds: Backgrounds,
     /// `can_have_traits`, which an envoy class writes `no` for.
     pub traited: bool,
+    /// `can_research_tech`, whose assignment the game's texts call a science ship.
+    pub researches: bool,
+    /// `can_crew_cultural_envoy`.
+    pub crews_envoys: bool,
     /// The definition file it was read from.
     pub source: PathBuf,
 }
@@ -53,6 +57,8 @@ pub(crate) fn load(
                 icon_frame: def.number("icon").map_or(1, whole),
                 backgrounds: backgrounds(&key, &def, selectors),
                 traited: def.scalar("can_have_traits") != Some("no"),
+                researches: def.flag("can_research_tech"),
+                crews_envoys: def.flag("can_crew_cultural_envoy"),
                 source: def.file,
             };
             (key, class)

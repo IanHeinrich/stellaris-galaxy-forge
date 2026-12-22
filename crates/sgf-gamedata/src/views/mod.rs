@@ -11,6 +11,7 @@ mod playset;
 mod resources;
 mod roll;
 mod summary;
+mod trait_effects;
 
 pub use bodies::{
     DepositView, PlanetClassView, ResourceIcon, StarClassModifier, StarClassView,
@@ -30,6 +31,7 @@ pub use playset::{ModView, PaintModView, WorkshopLinks};
 pub use resources::StrategicResourceView;
 pub use roll::{PlaceholderBody, RolledBody, RolledStructure, SystemRoll};
 pub use summary::{BeltKindView, DiagnosticView, GameDataChanged, GameDataSummary, WatchView};
+pub use trait_effects::{TraitCondition, TraitEffectsView};
 
 fn hex(rgb: [u8; 3]) -> String {
     format!("#{:02x}{:02x}{:02x}", rgb[0], rgb[1], rgb[2])

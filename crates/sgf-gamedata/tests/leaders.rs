@@ -263,6 +263,7 @@ fn traits_are_read_through_their_scripts_with_names_and_descriptions_from_the_lo
         replaces: Vec::new(),
         opposites: Vec::new(),
         dlcs: Vec::new(),
+        effects: Vec::new(),
         gain_effect: false,
         icon: Some("leader_trait:leader_trait_wrecker".to_owned()),
         source: None,
