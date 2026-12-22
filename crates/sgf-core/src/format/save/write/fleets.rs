@@ -64,14 +64,8 @@ pub(crate) fn fleet_owners(s: &Session, fleets: &[u32]) -> Result<HashMap<u32, u
         lines.found_in(bytes)
     })?;
     for country in countries {
-        let owned = country
-            .node
-            .find(keys::FLEETS_MANAGER, country.src)
-            .and_then(|manager| manager.find(keys::OWNED_FLEETS, country.src));
-        for entry in owned.map(Node::children).into_iter().flatten() {
-            if let Some(fleet) = read::scalar_u32(entry, keys::FLEET, country.src)
-                && fleets.contains(&fleet)
-            {
+        for fleet in read::owned_fleets(&country.node, country.src) {
+            if fleets.contains(&fleet) {
                 owners.insert(fleet, country.id);
             }
         }

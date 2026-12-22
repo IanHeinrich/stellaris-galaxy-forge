@@ -91,6 +91,21 @@ impl Weight {
         Some(weight)
     }
 
+    /// The least and the most the weight could be for `subject`, a modifier whose conditions it
+    /// cannot settle taken as it lowers or raises it.
+    pub(crate) fn range(&self, subject: &dyn Subject) -> (f64, f64) {
+        let mut range = (self.base * self.factor, self.base * self.factor);
+        for modifier in &self.modifiers {
+            let applied = (modifier.apply(range.0), modifier.apply(range.1));
+            match modifier.when.evaluate(subject) {
+                Some(true) => range = applied,
+                Some(false) => {}
+                None => range = (range.0.min(applied.0), range.1.max(applied.1)),
+            }
+        }
+        range
+    }
+
     /// Whether some subject like `subject` could draw a weight above zero: every modifier
     /// whose conditions could hold adds, and only those that surely hold multiply or set it.
     pub fn could_be_positive(&self, subject: &dyn Subject) -> bool {

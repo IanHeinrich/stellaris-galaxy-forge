@@ -14,12 +14,13 @@
 use std::collections::BTreeMap;
 
 use crate::NULL_ID;
+use crate::Span;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows, rows_where};
 use crate::format::save::planet_system;
 use crate::format::save::write::fleet_teardown::{
-    FleetTeardown, leave_networks, leave_sites, leave_systems, networks, ships_of,
+    Dead, FleetTeardown, leave_networks, leave_sites, leave_systems, networks, ships_of,
 };
 use crate::format::save::write::fleets::named_fleet;
 use crate::format::save::write::id_list::{Emptied, items, unlist};
@@ -42,40 +43,26 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
         table: SavedTable::Fleet,
         id: fleet,
     })?;
-    let starbase = StarbaseTeardown::of_fleet(doc, fleet)?;
-    if let Some(starbase) = &starbase
-        && carries_capital(doc, starbase)?
-    {
-        return Err(OpError::FleetKept {
-            fleet,
-            reason: Message::new(CAPITAL),
-        });
+    let gone = GoneFleets::read(s, vec![fleet], &[])?;
+    for (starbase, _) in &gone.starbases {
+        if carries_capital(doc, starbase)? {
+            return Err(OpError::FleetKept {
+                fleet,
+                reason: Message::new(CAPITAL),
+            });
+        }
     }
-    let dead = match &starbase {
-        Some(starbase) => starbase.dead.clone(),
-        None => fleet_records(doc, fleet)?,
-    };
-    let going = FleetTeardown::read(s, &[fleet], ships_of(&dead), &[])?;
+    let going = &gone.going;
 
     let mut saved = Saved::default();
-    tombstone_all(plan, doc, &mut saved, &dead)?;
-    going.write(plan, s, &mut saved)?;
-    leave_sites(plan, s, &mut saved, fleet)?;
     let aboard = (going.ships.as_slice(), &*going.colonies());
     leave_systems(plan, s, &mut saved, &[fleet], aboard, None)?;
-    leave_bodies(plan, doc, &mut saved, &[fleet], &[])?;
-    leave_rifts(plan, doc, &mut saved, &[fleet])?;
-    if let Some(starbase) = &starbase {
-        let ids = [starbase.starbase];
-        let owned = BTreeMap::from([(starbase.starbase, going.owner(fleet))]);
-        leave_starbases(plan, doc, &mut saved, &owned, None)?;
-        leave_networks(plan, doc, &mut saved, &networks(doc, &ids)?, &ids)?;
-    }
+    gone.write(plan, s, &mut saved, None)?;
 
     let named = named_fleet(&found.node, found.src, fleet);
     let ships = going.ships.len();
     let parts: Vec<Message> = [
-        (usize::from(starbase.is_some()), "counts.starbase"),
+        (gone.starbases.len(), "counts.starbase"),
         (if ships > 1 { ships } else { 0 }, "counts.ship"),
         (going.colony_count(), "counts.colony"),
         (going.army_count(), "counts.army"),
@@ -89,6 +76,76 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
         description: with_parts(Message::new("ops.deleted").arg("what", &named), parts),
         inverse: saved.inverse(Message::new("ops.restored").arg("what", named)),
     })
+}
+
+/// Fleets that go, with the starbases whose stations are among their ships.
+pub(crate) struct GoneFleets {
+    pub(crate) fleets: Vec<u32>,
+    /// Each starbase with the fleet of its station.
+    starbases: Vec<(StarbaseTeardown, u32)>,
+    /// The starbases, the fleets and their ships.
+    dead: Vec<Dead>,
+    pub(crate) going: FleetTeardown,
+}
+
+impl GoneFleets {
+    /// What goes with `fleets`, but the armies of `colonies_armies`, which go with their
+    /// colonies.
+    pub(crate) fn read(
+        s: &Session,
+        fleets: Vec<u32>,
+        colonies_armies: &[u32],
+    ) -> Result<Self, OpError> {
+        let doc = &s.doc;
+        let mut starbases = Vec::new();
+        let mut dead = Vec::new();
+        for &fleet in &fleets {
+            match StarbaseTeardown::of_fleet(doc, fleet)? {
+                Some(starbase) => {
+                    dead.extend(starbase.dead.iter().copied());
+                    starbases.push((starbase, fleet));
+                }
+                None => dead.extend(fleet_records(doc, fleet)?),
+            }
+        }
+        let going = FleetTeardown::read(s, &fleets, ships_of(&dead), colonies_armies)?;
+        Ok(Self {
+            fleets,
+            starbases,
+            dead,
+            going,
+        })
+    }
+
+    /// Write the removal but for the lists of the systems the fleets stand in. The system of a
+    /// starbase keeps its owner as `previous_owner`, unless that is `country`, which goes too.
+    pub(crate) fn write(
+        &self,
+        plan: &mut Plan,
+        s: &Session,
+        saved: &mut Saved,
+        country: Option<u32>,
+    ) -> Result<(), OpError> {
+        let doc = &s.doc;
+        tombstone_all(plan, doc, saved, &self.dead)?;
+        self.going.write(plan, s, saved)?;
+        for &fleet in &self.fleets {
+            leave_sites(plan, s, saved, fleet)?;
+        }
+        leave_bodies(plan, doc, saved, &self.fleets, &[])?;
+        leave_rifts(plan, doc, saved, &self.fleets)?;
+        let owned: BTreeMap<u32, Option<u32>> = self
+            .starbases
+            .iter()
+            .map(|(starbase, fleet)| {
+                let owner = self.going.owner(*fleet).filter(|&id| Some(id) != country);
+                (starbase.starbase, owner)
+            })
+            .collect();
+        leave_starbases(plan, doc, saved, &owned, None)?;
+        let ids: Vec<u32> = owned.into_keys().collect();
+        leave_networks(plan, doc, saved, &networks(doc, &ids)?, &ids)
+    }
 }
 
 /// Take the names of `fleets` off each body one is the starbase or the station of, wherever the
@@ -161,8 +218,15 @@ pub(crate) fn leave_rifts(
     Ok(())
 }
 
+/// Take the statement `key` out, unless an earlier writer of the plan has: a colony's planet
+/// loses its `orbital_defence` with the colony.
 fn remove(edit: &mut Edit, key: &str) -> Result<(), OpError> {
-    if let Some(span) = edit.entity()?.find(key, &edit.buf).map(|node| node.span()) {
+    let span = edit.entity()?.find(key, &edit.buf).map(|node| node.span());
+    let taken = |span: &Span| {
+        let mut ranges = edit.splices.iter().map(|(range, _)| range);
+        ranges.any(|range| range.start <= span.start && span.end <= range.end)
+    };
+    if let Some(span) = span.filter(|span| !taken(span)) {
         edit.bytes().remove_statement(span);
     }
     Ok(())

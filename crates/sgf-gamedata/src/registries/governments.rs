@@ -1,48 +1,79 @@
-//! `common/governments`: the types of government, in definition order, with the civics alone
-//! that make an AI country's government one.
+//! `common/governments`: the types of government, in definition order, with what each asks of a
+//! country and how much it weighs.
 
+use crate::condition::{Condition, Subject};
 use crate::install::script::Def;
 use crate::registries::registry::{FromDef, InOrder};
+use crate::weight::Weight;
 
 pub type Governments = InOrder<GovernmentDef>;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct GovernmentDef {
     pub key: String,
-    /// The civics its `possible` asks for, where it asks an AI country for civics and nothing
-    /// else; empty for any other type.
-    pub civics: Vec<String>,
+    /// What it asks of a country; `None` when it asks nothing.
+    pub possible: Option<Condition>,
+    pub weight: Weight,
 }
 
 impl FromDef for GovernmentDef {
     const DIR: &'static str = "common/governments";
 
+    /// The folder also holds the civics, authorities and council seats, which have no `weight`.
+    fn skip(def: &Def) -> bool {
+        def.node.find("weight", &def.src).is_none()
+    }
+
     fn read(key: String, def: &Def) -> Self {
-        let asked = def.node.find("possible", &def.src).map(|possible| {
-            possible
-                .children()
-                .iter()
-                .map(|line| (line.key_str(&def.src), line.scalar_str(&def.src)))
-                .filter(|asked| *asked != (Some("is_ai"), Some("yes")))
-                .map(|(key, value)| match key {
-                    Some("has_valid_civic") => value.map(str::to_owned),
-                    _ => None,
-                })
-                .collect::<Option<Vec<String>>>()
-        });
+        let possible = def.node.find("possible", &def.src);
         Self {
             key,
-            civics: asked.flatten().unwrap_or_default(),
+            possible: possible.map(|possible| Condition::of_def(possible, def)),
+            weight: Weight::read(&def.node, "weight", def, 0.0)
+                .unwrap_or_else(|| Weight::fixed(0.0)),
         }
     }
 }
 
+/// The type of government the game gives a country.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Assigned<'a> {
+    Type(&'a GovernmentDef),
+    /// This one could be it: what it asks or weighs cannot be judged.
+    Unsure(&'a GovernmentDef),
+    /// The country can have none.
+    None,
+}
+
 impl Governments {
-    /// The first type an AI country's `civics` alone make its government, as the game picks
-    /// the first of those it can have.
-    pub fn of_civics(&self, civics: &[String]) -> Option<&GovernmentDef> {
-        self.iter().find(|def| {
-            !def.civics.is_empty() && def.civics.iter().all(|civic| civics.contains(civic))
-        })
+    /// The type the game gives the country `subject` judges: the heaviest of those it can have,
+    /// the first of them when several weigh the same.
+    pub(crate) fn assigned(&self, subject: &dyn Subject) -> Assigned<'_> {
+        let mut open = Vec::new();
+        for (at, def) in self.iter().enumerate() {
+            let possible = match &def.possible {
+                Some(possible) => possible.evaluate(subject),
+                None => Some(true),
+            };
+            if possible != Some(false) {
+                open.push((at, def, possible, def.weight.range(subject)));
+            }
+        }
+        let mut best: Option<(usize, &GovernmentDef, f64)> = None;
+        for &(at, def, possible, (least, _)) in &open {
+            if possible == Some(true) && best.is_none_or(|(_, _, weight)| least > weight) {
+                best = Some((at, def, least));
+            }
+        }
+        let rival = open.iter().find(|&&(at, _, _, (_, most))| {
+            best.is_none_or(|(first, _, weight)| {
+                at != first && (most > weight || (most == weight && at < first))
+            })
+        });
+        match (rival, best) {
+            (Some(&(_, def, ..)), _) => Assigned::Unsure(def),
+            (None, Some((_, def, _))) => Assigned::Type(def),
+            (None, None) => Assigned::None,
+        }
     }
 }

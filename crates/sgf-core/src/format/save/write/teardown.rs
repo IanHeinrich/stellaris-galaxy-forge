@@ -1,6 +1,8 @@
 //! A colony taken down as the game's `destroy_colony` takes it, and a station at a deleted
 //! body taken with it.
 
+use std::collections::BTreeMap;
+
 use crate::NULL_ID;
 use crate::Span;
 use crate::cst::Node;
@@ -331,68 +333,34 @@ impl Teardown {
         with_parts(edit, parts)
     }
 
-    /// Write the removal; with `keep_planet`, the planet's own keys too, which a deletion
-    /// leaves to the planet's tombstone. What a colony aboard a ship stands on is its caller's.
-    pub(crate) fn write(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-        keep_planet: bool,
-    ) -> Result<(), OpError> {
-        let doc = &s.doc;
-        let Carrier::Planet { system, .. } = self.carrier else {
-            return self.write_dependents(plan, s, saved);
-        };
-        let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
-        saved.keep(doc, SavedTable::System, system, anchor)?;
-        let edit = plan.edit(doc, system)?;
-        unlist(edit, keys::COLONIES, &[self.colony], Emptied::Drop)?;
-        if let Some((starbase, fleet)) = self.ring {
-            unlist(edit, keys::STARBASES, &[starbase], Emptied::Null)?;
-            unlist(edit, keys::FLEET_PRESENCE, &[fleet], Emptied::Drop)?;
-            let ships = ships_of(&self.dead);
-            leave_systems(plan, s, saved, &[fleet], (&ships, &[]), Some(system))?;
-        }
-        self.write_unlisted(plan, s, saved, keep_planet)
-    }
-
-    /// [`Self::write`] but for the system's `colonies`, `starbases` and `fleet_presence`,
-    /// which a caller tearing down several colonies of one system takes them out of at once.
-    pub(crate) fn write_unlisted(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-        keep_planet: bool,
-    ) -> Result<(), OpError> {
+    /// Write the removal but for the system's lists, the planet's own keys with it.
+    fn write(&self, plan: &mut Plan, s: &Session, saved: &mut Saved) -> Result<(), OpError> {
         let doc = &s.doc;
         self.write_dependents(plan, s, saved)?;
-        if let Carrier::Planet { planet, system } = self.carrier
-            && keep_planet
-        {
-            let anchor = planet_statement(doc, planet)?.ok_or(OpError::UnknownPlanet(planet))?;
-            saved.keep(doc, SavedTable::Planet, planet, anchor)?;
-            let edit = plan.edit_planet(doc, planet, system)?;
-            let entity = edit.entity()?;
-            let spans: Vec<Span> = [
-                keys::COLONY,
-                keys::OWNER,
-                keys::CONTROLLER,
-                keys::COLONIZE_DATE,
-                keys::ORBITAL_DEFENCE,
-            ]
-            .into_iter()
-            .flat_map(|key| {
-                entity
-                    .find_all(key, &edit.buf)
-                    .map(Node::span)
-                    .collect::<Vec<_>>()
-            })
-            .collect();
-            for span in spans {
-                edit.bytes().remove_statement(span);
-            }
+        let Carrier::Planet { planet, system } = self.carrier else {
+            return Ok(());
+        };
+        let anchor = planet_statement(doc, planet)?.ok_or(OpError::UnknownPlanet(planet))?;
+        saved.keep(doc, SavedTable::Planet, planet, anchor)?;
+        let edit = plan.edit_planet(doc, planet, system)?;
+        let entity = edit.entity()?;
+        let spans: Vec<Span> = [
+            keys::COLONY,
+            keys::OWNER,
+            keys::CONTROLLER,
+            keys::COLONIZE_DATE,
+            keys::ORBITAL_DEFENCE,
+        ]
+        .into_iter()
+        .flat_map(|key| {
+            entity
+                .find_all(key, &edit.buf)
+                .map(Node::span)
+                .collect::<Vec<_>>()
+        })
+        .collect();
+        for span in spans {
+            edit.bytes().remove_statement(span);
         }
         Ok(())
     }
@@ -430,6 +398,44 @@ impl Teardown {
         }
         Ok(())
     }
+}
+
+/// Write the removal of `colonies`, whose planets stay, and take them, their orbital rings and
+/// `fleets`, which go too with the ships and colonies `aboard` them, out of their systems' lists:
+/// each list once, so that one left with none goes as the game writes it.
+pub(crate) fn remove_colonies(
+    plan: &mut Plan,
+    s: &Session,
+    saved: &mut Saved,
+    colonies: &[Teardown],
+    fleets: &[u32],
+    (ships, aboard): (&[u32], &[u32]),
+) -> Result<(), OpError> {
+    let doc = &s.doc;
+    let mut standing: BTreeMap<u32, Vec<&Teardown>> = BTreeMap::new();
+    for colony in colonies {
+        if let Carrier::Planet { system, .. } = colony.carrier {
+            standing.entry(system).or_default().push(colony);
+        }
+    }
+    for (system, colonies) in standing {
+        let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
+        saved.keep(doc, SavedTable::System, system, anchor)?;
+        let edit = plan.edit(doc, system)?;
+        let ids: Vec<u32> = colonies.iter().map(|t| t.colony).collect();
+        unlist(edit, keys::COLONIES, &ids, Emptied::Drop)?;
+        let rings: Vec<u32> = colonies.iter().filter_map(|t| Some(t.ring?.0)).collect();
+        unlist(edit, keys::STARBASES, &rings, Emptied::Null)?;
+    }
+    let rings = colonies.iter().filter_map(|t| Some(t.ring?.1));
+    let fleets: Vec<u32> = rings.chain(fleets.iter().copied()).collect();
+    let mut gone = ships_of(colonies.iter().flat_map(|t| &t.dead));
+    gone.extend(ships);
+    leave_systems(plan, s, saved, &fleets, (&gone, aboard), None)?;
+    for colony in colonies {
+        colony.write(plan, s, saved)?;
+    }
+    Ok(())
 }
 
 /// A starbase taken down whole: its entry, its station's fleet and ships, and its

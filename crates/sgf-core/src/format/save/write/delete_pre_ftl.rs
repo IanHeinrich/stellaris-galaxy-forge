@@ -1,10 +1,13 @@
-//! `DeletePreFtl`: a pre-FTL country taken out with its colony, its planet left as it was or
-//! as the tomb world the game's `nuke_pre_ftls_effect` makes. The colony goes as
-//! [`super::remove_planet`] takes one and the country as [`super::delete_system`] does.
+//! `DeletePreFtl`: a pre-FTL country taken out with its colonies and its fleets, its homeworld
+//! left as it was or as the tomb world the game's `nuke_pre_ftls_effect` makes. A colony goes as
+//! [`super::remove_planet`] takes one, a fleet as [`super::delete_fleet`] does and the country
+//! as [`super::delete_system`] does. Other countries' observation posts stay.
 
+use crate::NULL_ID;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows_where};
+use crate::format::save::write::delete_fleet::GoneFleets;
 use crate::format::save::write::deposits;
 use crate::format::save::write::flags::{add_flags, today};
 use crate::format::save::write::place;
@@ -14,7 +17,7 @@ use crate::format::save::write::pre_ftl::{drop_dependents, tombstone_country};
 use crate::format::save::write::remove_planet::check_planet;
 use crate::format::save::write::restore::{IdLines, Saved, live};
 use crate::format::save::write::system_kept::PRIMITIVE;
-use crate::format::save::write::teardown::{Teardown, some_id, some_ids};
+use crate::format::save::write::teardown::{Teardown, remove_colonies, some_id, some_ids};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
@@ -42,7 +45,7 @@ pub(crate) fn plan_delete(
         .or(colonies.first())
         .map(|&(_, planet)| planet);
 
-    let mut saved = Saved::default();
+    let mut teardowns = Vec::new();
     for &(_, planet) in &colonies {
         let PlanetEntry { node, src, system } = PlanetEntry::open(s, planet)?;
         let teardown = Teardown::read(s, planet, system, &node, src)?;
@@ -51,8 +54,18 @@ pub(crate) fn plan_delete(
             reason,
         };
         check_planet(s, planet, &node, src, refuse)?;
-        teardown.write(plan, s, &mut saved, true)?;
+        teardowns.push(teardown);
     }
+    let rings: Vec<u32> = teardowns.iter().filter_map(|t| Some(t.ring?.1)).collect();
+    let mut fleets = read::owned_fleets(&found.node, found.src);
+    fleets.retain(|fleet| *fleet != NULL_ID && !rings.contains(fleet));
+    let armies: Vec<u32> = teardowns.iter().flat_map(|t| t.armies.clone()).collect();
+    let gone = GoneFleets::read(s, fleets, &armies)?;
+
+    let mut saved = Saved::default();
+    let aboard = (gone.going.ships.as_slice(), &*gone.going.colonies());
+    remove_colonies(plan, s, &mut saved, &teardowns, &gone.fleets, aboard)?;
+    gone.write(plan, s, &mut saved, Some(country))?;
     let ruined = match (leave, homeworld) {
         (PreFtlRemains::TombWorld(world), Some(planet)) => Some((world, planet)),
         _ => None,
@@ -61,7 +74,7 @@ pub(crate) fn plan_delete(
         Some((world, planet)) => ruin(plan, s, planet, world)?,
         None => Vec::new(),
     };
-    drop_dependents(plan, s, &mut saved, country)?;
+    drop_dependents(plan, s, &mut saved, country, &gone.going)?;
     tombstone_country(plan, doc, &mut saved, country)?;
 
     let named = named_country(&s.graph, country);

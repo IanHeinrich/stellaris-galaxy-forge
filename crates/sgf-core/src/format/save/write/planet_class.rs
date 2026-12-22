@@ -28,11 +28,43 @@ pub(crate) fn write_own_look(
     src: &[u8],
     to: &PlanetClassRule,
 ) -> Result<(), OpError> {
-    write_class(edit, &to.class, None)?;
-    if read::scalar_u32(node, keys::ENTITY, src).is_some_and(|entity| entity >= to.models) {
-        edit.set_scalar(&[keys::ENTITY], "0")?;
+    let held = look_of(node, src);
+    write_look(edit, to, &held, &own_look(&held, to))
+}
+
+/// The model and landscape planet `node` has.
+fn look_of(node: &Node, src: &[u8]) -> PlanetLook {
+    PlanetLook {
+        entity: read::scalar_u32(node, keys::ENTITY, src),
+        entity_name: read::scalar(node, keys::ENTITY_NAME, src).map(str::to_owned),
+        picture: read::scalar(node, keys::PICTURE, src).map(str::to_owned),
     }
-    write_entity_name(edit, None)
+}
+
+/// What a planet that looked as `held` says takes with class `to`.
+fn own_look(held: &PlanetLook, to: &PlanetClassRule) -> PlanetLook {
+    PlanetLook {
+        entity: held.entity.map(|e| if e < to.models { e } else { 0 }),
+        entity_name: None,
+        picture: None,
+    }
+}
+
+/// Write class `to` and the look `wanted` over the look `held`.
+fn write_look(
+    edit: &mut Edit,
+    to: &PlanetClassRule,
+    held: &PlanetLook,
+    wanted: &PlanetLook,
+) -> Result<(), OpError> {
+    write_class(edit, &to.class, wanted.picture.as_deref())?;
+    if let Some(entity) = wanted.entity.filter(|&e| held.entity != Some(e)) {
+        edit.set_scalar(&[keys::ENTITY], entity.to_string())?;
+    }
+    if held.entity_name != wanted.entity_name {
+        write_entity_name(edit, wanted.entity_name.as_deref())?;
+    }
+    Ok(())
 }
 
 pub(crate) fn plan_set(
@@ -80,11 +112,7 @@ pub(crate) fn plan_set(
         });
     }
 
-    let held = PlanetLook {
-        entity: read::scalar_u32(&node, keys::ENTITY, src),
-        entity_name: read::scalar(&node, keys::ENTITY_NAME, src).map(str::to_owned),
-        picture: read::scalar(&node, keys::PICTURE, src).map(str::to_owned),
-    };
+    let held = look_of(&node, src);
     let wanted = match look {
         Some(look) => {
             if let Some(name) = &look.entity_name {
@@ -95,11 +123,7 @@ pub(crate) fn plan_set(
             }
             look.clone()
         }
-        None => PlanetLook {
-            entity: held.entity.map(|e| if e < to.models { e } else { 0 }),
-            entity_name: None,
-            picture: None,
-        },
+        None => own_look(&held, to),
     };
     let entity = wanted.entity.filter(|&e| held.entity != Some(e));
     if let Some(entity) = entity.filter(|&e| look.is_some() && e >= to.models) {
@@ -111,13 +135,7 @@ pub(crate) fn plan_set(
         });
     }
     let edit = plan.edit_planet(&s.doc, id, system)?;
-    write_class(edit, &to.class, wanted.picture.as_deref())?;
-    if let Some(entity) = entity {
-        edit.set_scalar(&[keys::ENTITY], entity.to_string())?;
-    }
-    if held.entity_name != wanted.entity_name {
-        write_entity_name(edit, wanted.entity_name.as_deref())?;
-    }
+    write_look(edit, to, &held, &wanted)?;
     Ok(Planned {
         description: Message::new("ops.set_body_class")
             .arg("body", named_planet(s, id)?)

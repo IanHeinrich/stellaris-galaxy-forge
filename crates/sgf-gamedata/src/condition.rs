@@ -17,13 +17,14 @@ use crate::registries::scripted_triggers::ScriptedTriggers;
 pub(crate) const MAX_DEPTH: usize = 16;
 
 /// The checks of a leader and its empire that are read as a [`Condition::Is`].
-const NAMED: [&str; 7] = [
+const NAMED: [&str; 8] = [
     "has_trait",
     "has_ethic",
     "has_authority",
     "has_origin",
     "has_civic",
     "has_valid_civic",
+    "has_country_flag",
     "is_scope_type",
 ];
 

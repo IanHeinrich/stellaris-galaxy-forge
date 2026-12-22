@@ -7,6 +7,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows_where};
+use crate::format::save::write::fleet_teardown::FleetTeardown;
 use crate::format::save::write::id_list::{drop_statements_naming, statements_naming};
 use crate::format::save::write::leaders::{drop_leaders, leaders};
 use crate::format::save::write::restore::{
@@ -21,16 +22,20 @@ use crate::scan::Index;
 use crate::session::Session;
 
 /// Take out what goes with country `country`, a pre-FTL country whose homeworld is gone: its
-/// leaders, situations and spy networks, and the other countries' relations with it.
+/// leaders but those `going` takes with their fleets, its situations and spy networks, and the
+/// other countries' relations with it.
 pub(crate) fn drop_dependents(
     plan: &mut Plan,
     s: &Session,
     saved: &mut Saved,
     country: u32,
+    going: &FleetTeardown,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
     let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
-    let led = leaders(doc, &read::ids(&found.node, keys::OWNED_LEADERS, found.src))?;
+    let mut owned = read::ids(&found.node, keys::OWNED_LEADERS, found.src);
+    owned.retain(|&leader| !going.takes_leader(leader));
+    let led = leaders(doc, &owned)?;
     drop_leaders(plan, s, saved, &led)?;
     let mut dead = naming(
         doc,

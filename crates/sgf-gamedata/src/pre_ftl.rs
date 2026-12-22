@@ -23,8 +23,10 @@ use crate::GameData;
 use crate::condition::{Condition, Subject};
 use crate::install::script::Names;
 use crate::install::walk::{self, Branch, Flow, Script, Statement, Visitor};
+use crate::registries::governments::Assigned;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::scripted_triggers::ScriptedTriggers;
+use crate::requirements::{Empire, Holding};
 
 /// The scripted effect that sets a pre-FTL country's age.
 const SET_AGE: &str = "set_pre_ftl_age_effect";
@@ -60,13 +62,32 @@ impl GameData {
         replay.age = Some(age.to_owned());
         let call = format!("{SET_AGE} = {{ {AGE} = {age} }}");
         replay.run(SET_AGE, &call, Scope::Country);
-        let mut left_out = replay.left_out;
+        let mut left_out = std::mem::take(&mut replay.left_out);
         if replay.start.government.is_none() && replay.start.flag.is_none() {
             left_out.push(format!("{SET_AGE} gives no government or flag for {age}"));
         }
-        if let Some(government) = &mut replay.start.government {
-            let kind = self.governments.of_civics(&government.civics);
-            government.kind = kind.map(|def| def.key.clone());
+        if let Some(mut government) = replay.start.government.take() {
+            let civics = government.civics.join(" and ");
+            match replay.assigned(&government, s.graph().player_country) {
+                Assigned::Type(def) => government.kind = Some(def.key.clone()),
+                Assigned::Unsure(def) => left_out.push(format!(
+                    "a new government type: {} may fit {civics}",
+                    def.key
+                )),
+                Assigned::None => {
+                    left_out.push(format!("a new government type: {civics} fit none"));
+                }
+            }
+            replay.start.government = Some(government);
+        }
+        if !s
+            .save("errors.doing.change_pre_ftl")
+            .and_then(|save| save.progresses(country))
+            .unwrap_or(false)
+        {
+            left_out.push(format!(
+                "start_situation {TECH_PROGRESS_SITUATION}: the country has none, so it stays at {age}"
+            ));
         }
         let mut start = replay.start;
         start.flags.retain(|flag| flag != age);
@@ -203,6 +224,22 @@ impl<'a> Replay<'a> {
             .is_some_and(|c| c.flags.iter().any(|held| held.name == flag));
         let cleared = of_age || self.start.cleared_flags.iter().any(|f| f == flag);
         self.start.flags.iter().any(|f| f == flag) || (held && !cleared)
+    }
+
+    /// The type the country has once governed as `new` says; it is an AI's unless it is `player`.
+    fn assigned(&self, new: &PreFtlGovernment, player: Option<u32>) -> Assigned<'a> {
+        let (Some(country), Some(held)) = (self.country, self.government.clone()) else {
+            return Assigned::None;
+        };
+        self.gd.governments.assigned(&Ruled {
+            replay: self,
+            government: EmpireGovernment {
+                authority: new.authority.clone().or(held.authority),
+                civics: new.civics.clone(),
+                ..held
+            },
+            ai: player != Some(country.id),
+        })
     }
 
     /// Walk the case of a `switch` the country's flags or the age pick, or its `default`.
@@ -352,13 +389,13 @@ impl Subject for Judged<'_, '_> {
     fn leaf(&self, leaf: &Condition) -> Option<bool> {
         let replay = self.replay;
         match (self.scope, leaf) {
+            (Scope::Country, Condition::Is(key, flag)) if key == "has_country_flag" => {
+                Some(replay.holds(flag))
+            }
             (Scope::Country, Condition::Is(key, value)) => {
-                let government = replay.government.as_ref()?;
-                match key.as_str() {
-                    "has_ethic" => Some(government.ethics.contains(value)),
-                    "has_authority" => Some(government.authority.as_ref() == Some(value)),
-                    _ => None,
-                }
+                let gd = replay.gd;
+                Empire::new(replay.government.as_ref()?, &gd.species_classes)
+                    .meets(&gd.civics, key, value)
             }
             (Scope::Country, Condition::CountryType(kind)) => {
                 Some(&replay.country?.country_type == kind)
@@ -367,6 +404,31 @@ impl Subject for Judged<'_, '_> {
                 Some(replay.class?.artificial == *want)
             }
             (Scope::Homeworld, Condition::PlanetClass(key)) => Some(&replay.class?.key == key),
+            _ => None,
+        }
+    }
+
+    fn triggers(&self) -> Option<&ScriptedTriggers> {
+        Some(&self.replay.gd.scripted_triggers)
+    }
+}
+
+/// A country with the government an age gives it, as a type of government judges one.
+struct Ruled<'a, 'r> {
+    replay: &'r Replay<'a>,
+    government: EmpireGovernment,
+    ai: bool,
+}
+
+impl Subject for Ruled<'_, '_> {
+    fn leaf(&self, leaf: &Condition) -> Option<bool> {
+        let gd = self.replay.gd;
+        let empire = Empire::new(&self.government, &gd.species_classes);
+        match leaf {
+            Condition::Is(key, flag) if key == "has_country_flag" => Some(self.replay.holds(flag)),
+            Condition::Is(key, value) => empire.meets(&gd.civics, key, value),
+            Condition::CountryType(kind) => empire.holds(Holding::CountryType, kind),
+            Condition::Call(name, want) if name == "is_ai" => Some(self.ai == *want),
             _ => None,
         }
     }

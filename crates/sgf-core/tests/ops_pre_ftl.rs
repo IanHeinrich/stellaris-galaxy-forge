@@ -2,19 +2,22 @@
 //! snapshotted, it leaves every link in the save standing, and the inverse and undo write the
 //! original bytes back.
 
+use sgf_core::entity::views::EntityKind;
 use sgf_core::entity::{get_government, get_planet_page};
 use sgf_core::ops::{
     ClassChange, EmpireFlag, FlagHolder, Op, PlanetClassRule, PreFtlAgeStart, PreFtlGovernment,
     PreFtlRemains, TombWorld,
 };
 use sgf_core::projections::galaxy::CountryNode;
-use sgf_core::session::Session;
+use sgf_core::session::{OpResult, Session};
 use sgf_core::views::GalaxyView;
 
 use crate::common;
 use common::diff::{consistent_step, snapshot_step};
 use common::references::assert_consistent;
-use common::{holds, names, open, open_3_4, open_4_5, open_4_6};
+use common::{
+    SAMPLE_4_5, entity_text, holds, names, open, open_3_4, open_4_5, open_4_6, open_edited_sample,
+};
 
 /// Of the 4.4 sample: an industrial country and one still in the Stone Age.
 const INDUSTRIAL_4_4: u32 = 41;
@@ -26,6 +29,10 @@ const ATOMIC_4_5: (u32, u32) = (37, 1417);
 const RING_4_5: (u32, u32) = (42, 2447);
 /// Of the 4.6 sample.
 const STEAM_4_6: (u32, u32) = (234_881_050, 1170);
+/// Of the 4.5 sample, in the early space age: the country, its homeworld and their system; and
+/// the fleet and ship of the station [`with_station`] gives it.
+const SPACE_4_5: (u32, u32, u32) = (44, 5386, 504);
+const STATION: (u32, u32) = (83_886_600, 2309);
 /// The player empire in every sample.
 const PLAYER: u32 = 0;
 
@@ -122,6 +129,12 @@ fn ages_held(node: &CountryNode) -> Vec<&str> {
 fn change(session: Session, name: &str, op: Op, description: &str) -> Session {
     let mut session = common::warm(session);
     let result = snapshot_step(&mut session, name, op);
+    settled(session, name, result, description)
+}
+
+/// Check what [`change`] does of `session`, just edited with `result`, whose details are built.
+#[track_caller]
+fn settled(session: Session, name: &str, result: OpResult, description: &str) -> Session {
     assert_eq!(result.entry.description.to_string(), description);
     let mut fresh = common::reopened(&mut session.clone());
     assert_eq!(
@@ -316,6 +329,119 @@ fn a_nuked_civilisation_leaves_a_tomb_world() {
     assert_eq!(page.class, "pc_nuked");
     assert!(page.colony.is_none());
     assert_eq!(kinds(&session), wanted);
+}
+
+/// `gamestate` with the early space age country of the 4.5 sample given the station in orbit
+/// the game gives such a country.
+fn with_station(gamestate: &mut String) {
+    let (country, planet, system) = SPACE_4_5;
+    let (fleet, ship) = STATION;
+    let mut put = |after: &str, find: &str, insert: &str| {
+        let from = gamestate.find(after).expect(after);
+        let at = from + gamestate[from..].find(find).expect(find);
+        gamestate.insert_str(at, insert);
+    };
+    let at = |indent: &str| {
+        format!(
+            "{indent}coordinate=\n{indent}{{\n{indent}\tx=20\n{indent}\ty=30\n{indent}\torigin={system}\n{indent}}}\n"
+        )
+    };
+    put(
+        "\nfleet=\n{",
+        "\n}",
+        &format!(
+            "\n\t{fleet}=\n\t{{\n\t\tname=\n\t\t{{\n\t\t\tkey=\"NAME_ISS\"\n\t\t}}\n\t\tships=\n\t\t{{\n\t\t\t{ship} \n\t\t}}\n\t\tship_class=shipclass_military_station\n\t\tmovement_manager=\n\t\t{{\n{}\t\t\torbit=\n\t\t\t{{\n\t\t\t\torbitable=\n\t\t\t\t{{\n\t\t\t\t\tplanet={planet}\n\t\t\t\t}}\n\t\t\t\tindex=0\n\t\t\t}}\n\t\t}}\n\t\tproperties=\n\t\t{{\n\t\t\tstation=yes\n\t\t}}\n\t}}",
+            at("\t\t\t")
+        ),
+    );
+    put(
+        "\nships=\n{",
+        "\n}",
+        &format!(
+            "\n\t{ship}=\n\t{{\n\t\tfleet={fleet}\n\t\tname=\n\t\t{{\n\t\t\tkey=\"NAME_ISS\"\n\t\t}}\n{}\t}}",
+            at("\t\t")
+        ),
+    );
+    let system = format!("\n\t{system}=\n\t{{\n\t\tcoordinate=");
+    put(
+        &system,
+        "\t\tcolonies=",
+        &format!("\t\tfleet_presence=\n\t\t{{\n\t\t\t{fleet} \n\t\t}}\n"),
+    );
+    let country = format!("\n\t{country}=\n\t{{\n\t\thas_advisor=");
+    let owned = gamestate[gamestate.find(&country).expect("the country")..]
+        .find("\t\tfleets_manager=\n\t\t{\n")
+        .expect("its manager");
+    let at = gamestate.find(&country).expect("the country")
+        + owned
+        + "\t\tfleets_manager=\n\t\t{\n".len();
+    gamestate.insert_str(
+        at,
+        &format!("\t\t\towned_fleets=\n\t\t\t{{\n\t\t\t\t\n\t\t\t\t{{\n\t\t\t\t\tfleet={fleet}\n\t\t\t\t}}\n \n\t\t\t}}\n"),
+    );
+}
+
+/// Whether row `id` of the save's `section` is a tombstone.
+fn is_dead(session: &Session, section: &str, id: u32) -> bool {
+    let text = common::text(session);
+    let from = text.find(&format!("\n{section}=\n{{")).expect(section);
+    let rows = &text[from..];
+    let rows = &rows[..rows.find("\n}").expect("its end")];
+    rows.contains(&format!("\n\t{id}=none"))
+}
+
+/// A civilisation of the early space age can have a station in orbit: it goes, its system's
+/// `fleet_presence` with it.
+#[test]
+fn a_civilisations_own_station_goes_with_it() {
+    let session = open_edited_sample(SAMPLE_4_5, |gamestate, _| with_station(gamestate));
+    let mut session = common::warm(session);
+    let result = consistent_step(&mut session, "station", remove(SPACE_4_5.0));
+    let session = settled(session, "station", result, "Removed empire #44");
+    assert!(is_dead(&session, "fleet", STATION.0));
+    assert!(is_dead(&session, "ships", STATION.1));
+    let system = entity_text(&session, EntityKind::System, SPACE_4_5.2);
+    assert!(!system.contains("fleet_presence"), "{system}");
+    assert!(!system.contains("colonies"), "{system}");
+}
+
+/// A civilisation can hold several colonies of a system and a fleet of led ships, a starbase
+/// and mining stations. A sample's empire stands in for one.
+#[test]
+fn a_civilisation_of_several_colonies_leaves_no_empty_list() {
+    const EMPIRE: u32 = 53;
+    const SYSTEM: u32 = 592;
+    const FLEETS: [u32; 13] = [
+        361, 476, 477, 478, 479, 480, 482, 496, 506, 16_777_714, 33_554_918, 33_554_952, 50_332_158,
+    ];
+    let session = open_edited_sample(SAMPLE_4_5, |gamestate, _| {
+        let countries = gamestate.find("\ncountry=\n{").expect("the countries");
+        let row = gamestate[countries..].find(&format!("\n\t{EMPIRE}=\n\t{{"));
+        let from = countries + row.expect("the empire");
+        let kind = "\n\t\ttype=\"default\"";
+        let at = from + gamestate[from..].find(kind).expect("its type");
+        gamestate.replace_range(at..at + kind.len(), "\n\t\ttype=\"primitive\"");
+    });
+    let mut session = common::warm(session);
+    let result = consistent_step(&mut session, "several colonies", remove(EMPIRE));
+    let session = settled(
+        session,
+        "several colonies",
+        result,
+        "Removed The Chosen #53",
+    );
+    let system = entity_text(&session, EntityKind::System, SYSTEM);
+    for list in [
+        "colonies",
+        "fleet_presence",
+        "aura_presence",
+        "previous_owner",
+    ] {
+        assert!(!system.contains(list), "{list}: {system}");
+    }
+    for fleet in FLEETS {
+        assert!(is_dead(&session, "fleet", fleet), "{fleet}");
+    }
 }
 
 /// Every pre-FTL country of the samples goes and changes age without breaking a reference.

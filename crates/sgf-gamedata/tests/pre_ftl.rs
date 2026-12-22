@@ -8,7 +8,7 @@ use sgf_gamedata::GameData;
 use sgf_gamedata::pre_ftl::PreFtlEdit;
 
 use crate::common;
-use common::open_4_5;
+use common::{open_4_5, open_4_5_edited};
 
 /// Of the 4.5 sample: a hive mind in the Stone Age, a country in the Atomic Age, and one on a
 /// segment of a shattered ring.
@@ -94,12 +94,23 @@ nuke_pre_ftls_effect = {
 }
 "#;
 
+/// Among the types a country can have the heaviest is its own, and the first of two that weigh
+/// the same.
 const GOVERNMENTS: &str = r#"
-gov_players = { possible = { has_valid_civic = civic_fire is_ai = no } }
-gov_of_fire_and_ice = { possible = { is_ai = yes has_valid_civic = civic_fire has_valid_civic = civic_ice } }
-gov_tribe = { possible = { is_ai = yes has_valid_civic = civic_fire has_valid_civic = civic_wheel } }
-gov_later = { possible = { is_ai = yes has_valid_civic = civic_fire } }
+gov_players = { possible = { has_valid_civic = civic_fire is_ai = no } weight = { base = @heavy } }
+gov_light = { possible = { is_ai = yes has_valid_civic = civic_fire } weight = { base = 5 } }
+gov_of_fire_and_ice = { possible = { has_valid_civic = civic_fire has_valid_civic = civic_ice } weight = { base = @heavy } }
+gov_tribe = {
+	possible = { is_ai = yes has_valid_civic = civic_fire has_valid_civic = civic_wheel }
+	weight = { base = 10 modifier = { factor = 2 has_valid_civic = civic_wheel } }
+}
+gov_later = { possible = { is_ai = yes has_valid_civic = civic_fire } weight = { base = 20 } }
+gov_coal = { possible = { has_valid_civic = civic_coal } weight = { base = 20 } }
+gov_coal_barons = { possible = { has_valid_civic = civic_coal has_technology = tech_coal } weight = { base = 21 } }
+gov_wheel_barons = { possible = { has_valid_civic = civic_wheel has_technology = tech_coal } weight = { base = 19 } }
 "#;
+
+const CIVICS: &str = "civic_fire = { }\ncivic_wheel = { }\ncivic_ice = { }\ncivic_coal = { }\ncivic_hive_coal = { }\n";
 
 fn install() -> (tempfile::TempDir, GameData) {
     common::hand_written(&[
@@ -113,6 +124,11 @@ fn install() -> (tempfile::TempDir, GameData) {
             "is_gestalt = { has_ethic = ethic_gestalt_consciousness }\n",
         ),
         ("common/governments/00_governments.txt", GOVERNMENTS),
+        ("common/governments/civics/00_civics.txt", CIVICS),
+        (
+            "common/scripted_variables/00_variables.txt",
+            "@heavy = 100\n",
+        ),
         (
             "common/planet_classes/00_classes.txt",
             "pc_ash = { }\npc_ocean = { }\npc_shattered_ring_habitable = { is_artificial_planet = yes }\n",
@@ -177,12 +193,16 @@ fn an_age_brings_its_government_flag_and_the_type_its_civics_ask_for() {
     assert_eq!(edit.op, op);
 }
 
-/// A gestalt takes the other branch, with deposits, and civics no type asks for keep the type.
+/// A gestalt takes the other branch, with deposits, and civics that fit no type keep the
+/// country's, which is said.
 #[test]
 fn a_hive_mind_takes_its_own_branch() {
     let (_dir, gd) = install();
     let (start, left_out) = age(&gd, &open_4_5(), HIVE, "coal_age");
-    assert_eq!(left_out, Vec::<String>::new());
+    assert_eq!(
+        left_out,
+        ["a new government type: civic_hive_coal fit none"]
+    );
     assert_eq!(start.deposits, ["d_burrows", "d_failing"]);
     let government = start.government.expect("a government");
     assert_eq!((government.kind, government.authority), (None, None));
@@ -190,17 +210,40 @@ fn a_hive_mind_takes_its_own_branch() {
 }
 
 /// What an age does that the op cannot write, or does only behind a condition it cannot judge,
-/// is said, but for buildings.
+/// is said, but for buildings. So is the type, when one it cannot judge outweighs those it can.
 #[test]
 fn what_the_op_cannot_write_is_said() {
     let (_dir, gd) = install();
     let (start, left_out) = age(&gd, &open_4_5(), ATOMIC, "coal_age");
     let government = start.government.expect("a government");
     assert_eq!(government.authority.as_deref(), Some("auth_coal"));
+    assert_eq!(government.kind, None);
     assert_eq!(start.deposits, Vec::<String>::new());
     assert_eq!(
         left_out,
-        ["add_modifier", "add_deposit d_maybe behind a condition"]
+        [
+            "add_modifier",
+            "add_deposit d_maybe behind a condition",
+            "a new government type: gov_coal_barons may fit civic_coal",
+        ]
+    );
+}
+
+/// A civilisation without the situation that moves it on takes the age and stays there.
+#[test]
+fn a_civilisation_that_does_not_progress_is_said() {
+    let (_dir, gd) = install();
+    let s = open_4_5_edited(|gamestate| {
+        *gamestate = gamestate.replace("pre_ftl_tech_progress_situation", "another_situation");
+    });
+    let (start, left_out) = age(&gd, &s, ATOMIC, "stone_age");
+    assert_eq!(start, age(&gd, &open_4_5(), ATOMIC, "stone_age").0);
+    assert_eq!(
+        left_out,
+        [
+            "start_situation pre_ftl_tech_progress_situation: the country has none, so it stays \
+             at stone_age"
+        ]
     );
 }
 
@@ -278,7 +321,7 @@ fn the_installed_games_scripts_are_read_whole() {
         ("atomic_age", "gov_fragmented_nation_states"),
         ("early_space_age", "gov_fragmented_nation_states"),
     ] {
-        for (country, kind) in [(ATOMIC, Some(kind)), (HIVE, None)] {
+        for (country, kind) in [(ATOMIC, Some(kind)), (HIVE, Some("gov_hive_mind"))] {
             let edit = gd.set_pre_ftl_age(&s, country, age);
             assert_eq!(edit.left_out, Vec::<String>::new(), "{country} {age}");
             let Op::SetPreFtlAge { name, start, .. } = &edit.op else {
