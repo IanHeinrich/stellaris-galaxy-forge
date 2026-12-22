@@ -549,6 +549,13 @@
   height: 100%;
 }
 
+.emblem {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  object-fit: contain;
+}
+
 .combo-field {
   position: relative;
   display: flex;
@@ -585,6 +592,15 @@
 
 .combo-option.active {
   background: var(--bg-panel);
+}
+
+.combo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  margin-right: 6px;
+  vertical-align: middle;
 }
 
 .combo-detail {

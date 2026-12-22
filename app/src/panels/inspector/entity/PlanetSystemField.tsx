@@ -16,8 +16,7 @@ import {
   usePlanetTargets,
   type TargetsRead,
 } from "../../../store/planetMoveStore";
-import { ComboField, type ComboItem } from "../../ComboField";
-import { EditRow } from "../../EditField";
+import { ComboEditRow, type ComboItem } from "../../ComboField";
 import { useWarningNames } from "../../useCut";
 import { messageText } from "../../../lib/i18n";
 
@@ -111,21 +110,19 @@ export function SystemChoice({
     return shown === null ? null : <span title={shown.all}>⚠ {shown.line}</span>;
   };
   return (
-    <EditRow label={t("core.field.system")}>
-      <ComboField
-        label={t("core.field.system")}
-        value={systemName(system)}
-        items={items}
-        disabledReason={disabledReason}
-        title={t("entity.system_field.find_hint")}
-        more={t("entity.system_field.more")}
-        empty={t("entity.system_field.empty")}
-        note={note}
-        onPick={(key) => {
-          const to = Number(key);
-          void movePlanet(id, to, byId.get(to)?.warnings ?? []);
-        }}
-      />
-    </EditRow>
+    <ComboEditRow
+      label={t("core.field.system")}
+      value={systemName(system)}
+      items={items}
+      disabledReason={disabledReason}
+      title={t("entity.system_field.find_hint")}
+      more={t("entity.system_field.more")}
+      empty={t("entity.system_field.empty")}
+      note={note}
+      onPick={(key) => {
+        const to = Number(key);
+        void movePlanet(id, to, byId.get(to)?.warnings ?? []);
+      }}
+    />
   );
 }
