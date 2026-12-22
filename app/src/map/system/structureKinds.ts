@@ -11,7 +11,7 @@ import { AmbientObjectDrag, MegastructureDrag } from "./drags";
 import type { SceneTarget } from "./picking";
 import type { StructureKind } from "./structures";
 
-/** What the scene does with a megastructure, a starbase or an ambient object. */
+/** What the scene does with a megastructure, a starbase, an ambient object or a fleet. */
 interface StructureKindRow {
   /** The Inspector page a click opens, named `label`. */
   entry(system: number, id: number, label: string): Entry;
@@ -56,9 +56,16 @@ export const STRUCTURE_KINDS: Readonly<Record<StructureKind, StructureKindRow>> 
     drag: (frame, id, from) => AmbientObjectDrag.start(frame, id, from),
     tips: false,
   },
+  fleet: {
+    entry: (_system, id, label) => ({ ref: { kind: "fleet", id }, label }),
+    pageNeeds: () => capabilityFor("fleet"),
+    menu: () => null,
+    drag: () => null,
+    tips: false,
+  },
 };
 
-/** Whether `target` names a megastructure or a starbase. */
+/** Whether `target` names a structure. */
 export function isStructure(
   target: SceneTarget | null,
 ): target is { readonly kind: StructureKind; readonly id: number } {

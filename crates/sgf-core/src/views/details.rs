@@ -903,6 +903,29 @@ pub struct FleetSummary {
     /// naming it as `shipclass_orbital_station` produce, in deposit order without repeats.
     /// Filled when the system is resolved; empty for any other fleet.
     pub works: Vec<String>,
+    /// `movement_manager.coordinate` x/y, relative to the system's centre. `None` when the
+    /// save writes none, or puts the fleet in another system or between two.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub at: Option<(f64, f64)>,
+    /// Where a fleet on its way is going next in this system: the first point of its `path`
+    /// here, which is the system's edge for one that is leaving, else its target. `None` for a
+    /// fleet that stands still.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub heading: Option<(f64, f64)>,
+    /// `settings.is_boss`: a guardian.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub boss: bool,
+    /// The fleet is a station: a starbase, an orbital ring, or a mining or research station.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[ts(optional, as = "Option<bool>")]
+    pub station: bool,
+    /// The body it is in orbit of: `movement_manager.orbit.orbitable.planet`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub orbits: Option<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

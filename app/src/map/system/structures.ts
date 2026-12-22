@@ -1,3 +1,4 @@
+import type { FleetSummary } from "../../generated/FleetSummary";
 import type { MegastructurePlace } from "../../generated/MegastructurePlace";
 import { ambientObjectName } from "../../lib/ambientObjectAdd";
 import {
@@ -10,6 +11,7 @@ import type { MegastructureView } from "../../generated/MegastructureView";
 import type { StarbaseSummary } from "../../generated/StarbaseSummary";
 import type { StructureSpawn } from "../../generated/StructureSpawn";
 import type { SystemRoll } from "../../generated/SystemRoll";
+import { fleetIconKeys } from "../../lib/details/fleets";
 import { MEGASTRUCTURE_ICON_KEY } from "../../lib/details/icons";
 import {
   megastructureName,
@@ -33,14 +35,22 @@ import {
   starbaseLook,
   type StructureLook,
 } from "../../lib/details/structures";
+import type { Pt } from "../../lib/geometry/pt";
+import { ownerSwatch } from "../../lib/ownership";
 import type { SceneBody } from "./context";
+import { fleetFan } from "./fleetFan";
 import type { SystemSources } from "./sources";
 
 /**
- * What a structure the scene draws is: a megastructure row, a starbase, or an ambient object a
- * scenario system's own block places, by its own id.
+ * What a structure the scene draws is: a megastructure row, a starbase, an ambient object a
+ * scenario system's own block places, or a fleet that is no station, by its own id.
  */
-export type StructureKind = "megastructure" | "starbase" | "ambient_object";
+export type StructureKind = "megastructure" | "starbase" | "ambient_object" | "fleet";
+
+/** How wide a structure's map icon is drawn, in screen pixels, whatever the zoom. */
+export const STRUCTURE_ICON_PX = 22;
+/** How wide a guardian's is. */
+export const GUARDIAN_ICON_PX = 32;
 
 /** What a scenario leaves to chance about a megastructure or a starbase; a save leaves nothing. */
 export interface StructureChance {
@@ -59,6 +69,10 @@ export interface StructureArt {
   readonly modelKey: string | null;
   /** The map icon drawn in place of a model the game data does not know or that cannot be baked. */
   readonly iconKeys: readonly string[];
+  /** How wide that icon is drawn, in screen pixels. */
+  readonly iconPx: number;
+  /** The colour of the owner's mark at its icon's corner; null for a structure that shows none. */
+  readonly swatch: number | null;
   /** What its source leaves to chance, each drawn as a marker. */
   readonly chance: StructureChance;
 }
@@ -67,6 +81,8 @@ export interface StructureArt {
 export interface StructurePlate {
   /** What its tooltip and its name plate call it. */
   readonly name: string;
+  /** Whether its name shows on a plate as well as in its tooltip. */
+  readonly named: boolean;
   /**
    * The body it stands on, under whose plate its own goes; null where it stands alone or is drawn
    * off its body.
@@ -97,7 +113,20 @@ export interface SceneStructure extends StructureArt, StructurePlate {
   readonly move: MegastructureMove | null;
   /** The fewest screen pixels across its model is drawn; 0 for one drawn at its own size alone. */
   readonly minPx: number;
+  /**
+   * How far off its point it is drawn, in screen pixels right and down, where it shares the point
+   * with others of its kind; `drawnPoint` gives where that is.
+   */
+  readonly fan: Pt;
+  /** Where a fleet on its way is heading, in save units; null for one that stands still. */
+  readonly heading: Pt | null;
 }
+
+const PLAIN_ICON = { iconPx: STRUCTURE_ICON_PX, swatch: null } as const;
+const AT_ITS_POINT: Pick<SceneStructure, "fan" | "heading"> = {
+  fan: Object.freeze({ x: 0, y: 0 }),
+  heading: null,
+};
 
 /**
  * The fewest screen pixels across an ambient object's model is drawn: a derelict ship's model is a
@@ -117,6 +146,9 @@ export const STRUCTURE_KEYS = [
   "resourceIcons",
   "templateName",
   "scales",
+  "shipSizes",
+  "mapColors",
+  "ownership",
 ] as const;
 
 /** What the scene places its structures from. */
@@ -147,6 +179,8 @@ const keptPlate = new WeakMap<object, StructurePlate>();
 function sameArt(a: StructureArt, b: StructureArt): boolean {
   return (
     a.modelKey === b.modelKey &&
+    a.iconPx === b.iconPx &&
+    a.swatch === b.swatch &&
     a.chance.mayNotSpawn === b.chance.mayNotSpawn &&
     a.chance.random === b.chance.random &&
     a.iconKeys.length === b.iconKeys.length &&
@@ -155,7 +189,7 @@ function sameArt(a: StructureArt, b: StructureArt): boolean {
 }
 
 function samePlate(a: StructurePlate, b: StructurePlate): boolean {
-  return a.name === b.name && a.on === b.on && a.resources === b.resources;
+  return a.name === b.name && a.named === b.named && a.on === b.on && a.resources === b.resources;
 }
 
 /** `fresh`, or the object kept for `row` while it holds what `fresh` does. */
@@ -281,6 +315,7 @@ function megastructure(
     {
       modelKey: look.kind === "model" ? modelKey(row.culture, look.entity, yaw) : null,
       iconKeys: [MEGASTRUCTURE_ICON_KEY],
+      ...PLAIN_ICON,
       chance,
     },
     sameArt,
@@ -290,6 +325,7 @@ function megastructure(
     row,
     {
       name: chance.random ? randomlyPlacedLabel(name) : name,
+      named: true,
       // One drawn off its body, as a Strategic Coordination Center beside its star, has its own plate.
       // A held one keeps its own plate, so the labels lay out once at pickup, not at each body it crosses.
       on: moved === undefined ? on : null,
@@ -308,6 +344,7 @@ function megastructure(
     level: null,
     move: editing.megastructures ? megastructureMove(row, type, home) : null,
     minPx: 0,
+    ...AT_ITS_POINT,
   };
 }
 
@@ -350,6 +387,7 @@ function starbase(
     {
       modelKey: look.kind === "model" ? modelKey(station.culture, look.entity) : null,
       iconKeys: starbaseKeys(station.level, src.starbaseLevels, owner),
+      ...PLAIN_ICON,
       chance: structureChance(station.spawn),
     },
     sameArt,
@@ -359,6 +397,7 @@ function starbase(
     station,
     {
       name: src.templateName(station) || label,
+      named: true,
       on: body?.placement.id ?? null,
       resources: NOTHING,
     },
@@ -375,6 +414,7 @@ function starbase(
     level: label,
     move: null,
     minPx: 0,
+    ...AT_ITS_POINT,
   };
 }
 
@@ -396,7 +436,12 @@ function ambientObjects({ src, base, editing, movedObjects }: StructureScene): S
     const art = stable(
       keptArt,
       object,
-      { modelKey: view?.portrait ?? null, iconKeys: NOTHING, chance: NO_STRUCTURE_CHANCE },
+      {
+        modelKey: view?.portrait ?? null,
+        iconKeys: NOTHING,
+        ...PLAIN_ICON,
+        chance: NO_STRUCTURE_CHANCE,
+      },
       sameArt,
     );
     const plate = stable(
@@ -404,6 +449,7 @@ function ambientObjects({ src, base, editing, movedObjects }: StructureScene): S
       object,
       {
         name: ambientObjectName(object.kind, src.ambientObjectTypes),
+        named: true,
         on: null,
         resources: NOTHING,
       },
@@ -423,14 +469,72 @@ function ambientObjects({ src, base, editing, movedObjects }: StructureScene): S
         level: null,
         move: editing.ambientObjects.has(id) ? FREE : null,
         minPx: AMBIENT_OBJECT_MIN_PX,
+        ...AT_ITS_POINT,
       },
     ];
   });
 }
 
+/** Whether `f` is drawn as a fleet: it stands in the system, and is no station but a guardian. */
+function drawnAsFleet(f: FleetSummary): f is FleetSummary & { at: [number, number] } {
+  return f.at !== undefined && (f.station !== true || f.boss === true);
+}
+
+/**
+ * Each fleet of the system at its point, as its ship size's icon with its owner's colour; one in
+ * orbit goes with the body a preview moves. A guardian is larger, with its name on a plate.
+ */
+function fleets({ src, bodyById, base }: StructureScene): SceneStructure[] {
+  const shown = src.details?.fleets_present.filter(drawnAsFleet) ?? NOTHING;
+  const fan = fleetFan(shown);
+  return shown.map((fleet) => {
+    const boss = fleet.boss === true;
+    const body = fleet.orbits === undefined ? undefined : bodyById.get(fleet.orbits);
+    const was = body && base.bodies.find((b) => b.id === body.placement.id);
+    const [x, y] = (body && drifted(fleet.at, body.placement, was)) ?? fleet.at;
+    const art = stable(
+      keptArt,
+      fleet,
+      {
+        modelKey: null,
+        iconKeys: fleetIconKeys(fleet, src.shipSizes, src.resourceIcons),
+        iconPx: boss ? GUARDIAN_ICON_PX : STRUCTURE_ICON_PX,
+        swatch:
+          fleet.owner === null
+            ? null
+            : ownerSwatch(fleet.owner, src.ownership, src.countries, src.mapColors),
+        chance: NO_STRUCTURE_CHANCE,
+      },
+      sameArt,
+    );
+    const plate = stable(
+      keptPlate,
+      fleet,
+      { name: src.templateName(fleet), named: boss, on: null, resources: NOTHING },
+      samePlate,
+    );
+    return {
+      kind: "fleet",
+      id: fleet.id,
+      x,
+      y,
+      scale: 1,
+      ...art,
+      ...plate,
+      art,
+      plate,
+      level: null,
+      move: null,
+      minPx: 0,
+      fan: fan.get(fleet.id) ?? AT_ITS_POINT.fan,
+      heading: fleet.heading ? { x: fleet.heading[0], y: fleet.heading[1] } : null,
+    };
+  });
+}
+
 const FREE: MegastructureMove = Object.freeze({ place: "free" });
 
-/** Each megastructure, starbase and placed ambient object of the system. */
+/** Each megastructure, starbase, placed ambient object and fleet, with the fleets on top. */
 export function sceneStructures(scene: StructureScene): SceneStructure[] {
   const { details } = scene.src;
   if (details === null) return NOTHING;
@@ -439,6 +543,7 @@ export function sceneStructures(scene: StructureScene): SceneStructure[] {
     ...details.megastructures.map((row) => megastructure(scene, row, scene.moved?.get(row.id))),
     ...stations.map((station) => starbase(scene, station)),
     ...ambientObjects(scene),
+    ...fleets(scene),
   ].filter((s): s is SceneStructure => s !== null);
 }
 

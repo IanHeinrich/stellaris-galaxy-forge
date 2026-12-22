@@ -666,6 +666,8 @@
   "details.fleets.disabled": "disabled",
   "details.fleets.power": "power {power}",
   "details.fleets.neutral": "Neutral fleets",
+  "details.fleets.guardian": "Guardian",
+  "details.fleets.monster": "Monster",
   "details.icons.pre_ftl": "Pre-FTL civilisation",
   "details.modifier.permanent": "permanent",
   "details.modifier.days_left": {

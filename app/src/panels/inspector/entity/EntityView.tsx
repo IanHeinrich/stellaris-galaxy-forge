@@ -23,13 +23,24 @@ function changedPaths(view: EntityViewData): Set<string> {
   return new Set(view.nodes.filter((node) => node.changed).map((node) => node.path.join("/")));
 }
 
-function Head({ label, addr, view }: { label: string; addr: EntityAddr; view?: EntityViewData }) {
+function Head({
+  label,
+  addr,
+  view,
+  chips,
+}: {
+  label: string;
+  addr: EntityAddr;
+  view?: EntityViewData;
+  chips?: ReactNode;
+}) {
   const t = useT();
   return (
     <>
       <div className="ins-head">
         <span className="name">{label}</span>
         <span className="muted mono">#{addr.id}</span>
+        {chips}
         {view?.dirty === true && <ChangedBadge title={t("entity.view.rewritten")} />}
       </div>
       <div className="ins-sub muted">{kindWords(addr.kind)}</div>
@@ -140,12 +151,14 @@ function EntityBody({
   addr,
   label,
   system,
+  chips,
   fields,
   hidden,
 }: {
   addr: EntityAddr;
   label: string;
   system?: number;
+  chips?: ReactNode;
   fields?: ReactNode;
   hidden?: readonly string[];
 }) {
@@ -170,7 +183,7 @@ function EntityBody({
   }
   return (
     <>
-      <Head label={label} addr={addr} view={view} />
+      <Head label={label} addr={addr} view={view} chips={chips} />
       {fields}
       {error !== undefined ? (
         <Empty>{t(ENTITY_MESSAGES.unreadable[addr.kind], { error })}</Empty>
@@ -188,16 +201,19 @@ function EntityBody({
 /**
  * One entity, whatever its kind: the curated Overview, what it contains, every field the save
  * wrote and its own text. A list inside it opens as a level of its own, so nothing nests. A
- * page's editable `fields` go above its Overview.
+ * page's own `fields` go above its Overview.
  */
 export function EntityView({
   entry,
+  chips,
   fields,
   hidden,
 }: {
   entry: Entry;
+  /** What the page says of the entity beside its name. */
+  chips?: ReactNode;
   fields?: ReactNode;
-  /** The Overview facts the page's `fields` edit, by their path joined with `/`, left out. */
+  /** The Overview facts the page's `fields` show themselves, by their path joined with `/`, left out. */
   hidden?: readonly string[];
 }) {
   const t = useT();
@@ -220,6 +236,13 @@ export function EntityView({
   }
   const system = ref.kind === "body" ? ref.system : undefined;
   return (
-    <EntityBody addr={addr} label={entry.label} system={system} fields={fields} hidden={hidden} />
+    <EntityBody
+      addr={addr}
+      label={entry.label}
+      system={system}
+      chips={chips}
+      fields={fields}
+      hidden={hidden}
+    />
   );
 }

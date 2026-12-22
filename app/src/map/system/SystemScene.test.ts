@@ -23,6 +23,7 @@ import { useSceneStore } from "../../store/sceneStore";
 import { applyGeometry } from "../../store/systemGeometry";
 import {
   byId,
+  fleetSummary,
   megastructureSummary,
   name,
   placedNode,
@@ -326,6 +327,48 @@ describe("a megastructure clicked in the system scene", () => {
     const refs = useInspectorStore.getState().stack.map((entry) => entry.ref.kind);
     expect(refs).not.toContain("megastructure");
     expect(useSceneStore.getState().bodySelection).toBeNull();
+  });
+});
+
+describe("a fleet in the system scene", () => {
+  it("names itself, its owner and its power on hover, and opens its page on a click", () => {
+    const drake = fleetSummary({
+      id: 21,
+      name: name("Ether Drake"),
+      name_key: "Ether Drake",
+      owner: 3,
+      boss: true,
+      military_power: 8019,
+      at: [-90, 0],
+    });
+    const details = systemDetails({
+      id: SYSTEM,
+      inner_radius: 400,
+      planets: [SUN, NAMED_EARTH],
+      fleets_present: [drake],
+    });
+    useDetailsStore.setState({ details: new Map([[SYSTEM, details]]) });
+    const canvas = recordingCanvas();
+    const shown = entered(canvas);
+    shown.cam.scale = 4;
+    shown.cam.x = -90;
+    shown.cam.rev++;
+    shown.tick();
+    const at = shown.cam.worldToScreen(-90, 0);
+    canvas.fire("pointermove", at.x, at.y);
+    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+      title: "Ether Drake",
+      lines: ["Guardian", "#3", "power 8,019"],
+    });
+
+    canvas.fire("pointerdown", at.x, at.y);
+    canvas.fire("pointerup", at.x, at.y);
+    const { stack } = useInspectorStore.getState();
+    expect(stack[stack.length - 1]).toEqual({
+      ref: { kind: "fleet", id: 21 },
+      label: "Ether Drake",
+    });
+    useInspectorStore.setState(useInspectorStore.getInitialState());
   });
 });
 

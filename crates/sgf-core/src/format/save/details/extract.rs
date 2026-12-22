@@ -488,10 +488,10 @@ pub(super) fn sites(
     Ok(())
 }
 
-/// A fleet the system lists but the `fleet` table lacks is still present, as an empty one.
+/// A fleet system `system` lists but the `fleet` table lacks is still present, as an empty one.
 fn fleet_summary(
-    index: &Index,
-    src: &[u8],
+    doc: &Document,
+    system: u32,
     fleet: u32,
     owner: Option<u32>,
     ship_sizes: &HashMap<u32, String>,
@@ -509,14 +509,22 @@ fn fleet_summary(
         ship_sizes: Vec::new(),
         order: None,
         works: Vec::new(),
+        at: None,
+        heading: None,
+        boss: false,
+        station: false,
+        orbits: None,
     };
-    let Some(entity) = index.entity(keys::FLEET, u64::from(fleet)) else {
+    let Some(anchor) = fleets::record(doc, keys::FLEET, fleet) else {
         return Ok(summary);
     };
-    let Some(node) = read::entity_node(entity, src, keys::FLEET)? else {
+    let Some((node, src)) = current_entity(doc, keys::FLEET, u64::from(fleet), anchor)? else {
         return Ok(summary);
     };
+    place(&mut summary, fleets::movement(&node, src, system));
     let facts = facts::fleet::read(&node, src);
+    summary.boss = facts.boss;
+    summary.station = facts.station;
     summary.name = facts.name;
     summary.name_key = facts.name_key;
     summary.military = facts.military;
@@ -537,9 +545,32 @@ fn fleet_summary(
     if summary.military_power == 0.0 {
         summary.planet_killer = ships
             .iter()
-            .any(|&ship| carries_planet_killer(index, src, ship));
+            .any(|&ship| carries_planet_killer(doc.index(), doc.original(), ship));
     }
     Ok(summary)
+}
+
+fn place(summary: &mut FleetSummary, movement: fleets::Movement) {
+    summary.at = movement.at;
+    summary.heading = movement.heading;
+    summary.orbits = movement.orbits;
+}
+
+/// Read again where each of system `id`'s fleets stands, from the bytes now standing for it.
+pub(super) fn refresh_fleets(
+    doc: &Document,
+    id: u32,
+    details: &mut RawSystemDetails,
+) -> Result<(), ProjectionError> {
+    for fleet in &mut details.fleets {
+        let Some(anchor) = fleets::record(doc, keys::FLEET, fleet.id) else {
+            continue;
+        };
+        if let Some((node, src)) = current_entity(doc, keys::FLEET, u64::from(fleet.id), anchor)? {
+            place(fleet, fleets::movement(&node, src, id));
+        }
+    }
+    Ok(())
 }
 
 /// Whether the ship entity's text names a `PLANET_KILLER` component slot.
@@ -561,8 +592,8 @@ pub(super) fn present(
     ship_sizes: &HashMap<u32, String>,
     by_system: &mut HashMap<u32, RawSystemDetails>,
 ) -> Result<(), ProjectionError> {
-    // Ops write only fleet and ship positions, never the fields read here, so these tables
-    // are read from the original bytes even when a system's own entry has moved to the overlay.
+    // Ops write only a ship's position, never the fields read here, so its table is read from
+    // the original bytes even when a system's own entry has moved to the overlay.
     let src = doc.original();
     let index = doc.index();
     let stations = read::stations(doc)?;
@@ -628,7 +659,7 @@ pub(super) fn present(
             let owner = countries.fleet_owner.get(&fleet).copied();
             details
                 .fleets
-                .push(fleet_summary(index, src, fleet, owner, ship_sizes)?);
+                .push(fleet_summary(doc, id, fleet, owner, ship_sizes)?);
         }
     }
     Ok(())

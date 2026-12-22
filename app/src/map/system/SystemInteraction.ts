@@ -1,4 +1,5 @@
 import { documentCapabilities, supports } from "../../lib/capabilities";
+import { FLEET_KINDS, fleetPowerClause } from "../../lib/details/fleets";
 import { beltLabel, shownBodyName } from "../../lib/details/labels";
 import { DRAG_HINTS, GEOMETRY_REASONS, type GeometryIntent } from "../../lib/details/orbitIntent";
 import type { Pt } from "../../lib/geometry/pt";
@@ -112,7 +113,22 @@ function tipFor(
       const hint = moveHint(shown.move);
       return { title: shown.name, lines: hint === null ? lines : [...lines, hint] };
     }
+    case "fleet": {
+      const shown = ctx.structures.find((s) => s.kind === "fleet" && s.id === target.id);
+      return shown ? { title: shown.name, lines: fleetTip(ctx, shown.id) } : null;
+    }
   }
+}
+
+/** What a fleet's tooltip says under its name: what it is, whose, and its power where it fights. */
+function fleetTip(ctx: SystemContext, id: number): string[] {
+  const fleet = ctx.details?.fleets_present.find((f) => f.id === id);
+  if (!fleet) return [];
+  return [
+    ...(fleet.boss === true ? [t(FLEET_KINDS.guardian)] : []),
+    ...(fleet.owner === null ? [] : [ctx.countryName(fleet.owner)]),
+    ...(fleet.military ? [fleetPowerClause(fleet)] : []),
+  ];
 }
 
 /** What a megastructure's tooltip says of moving it: how, or why it stays; null where it says nothing. */
@@ -151,6 +167,7 @@ function movable(ctx: SystemContext, target: SceneTarget | null): boolean {
     }
     case "exit":
     case "starbase":
+    case "fleet":
       return false;
   }
 }
@@ -362,7 +379,7 @@ export class SystemInteraction {
     useInspectorStore.getState().openFromMap(wormholeEntry(system, id, hole.plateName));
   }
 
-  /** A click on a megastructure or starbase selects it alone and opens its page, where it has one. */
+  /** A click on a megastructure, starbase or fleet selects it alone and opens its page, where it has one. */
   private openStructure(system: number, kind: StructureKind, id: number): void {
     const ctx = this.scene.context();
     const shown = ctx.structures.find((s) => s.kind === kind && s.id === id);

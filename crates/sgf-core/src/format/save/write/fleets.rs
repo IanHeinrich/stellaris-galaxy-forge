@@ -7,16 +7,13 @@ use crate::cst::Node;
 use crate::emit::coord;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows_containing, rows_where};
-use crate::format::save::galaxy::fleets::{position, record};
+use crate::format::save::galaxy::fleets::{IDLE, position, record};
 use crate::format::save::write::restore::IdLines;
 use crate::format::save::{entity, entity_at, system_statement};
 use crate::keys;
 use crate::ops::{Edit, OpError, Plan, Subject};
 use crate::projections::read;
 use crate::session::Session;
-
-/// The `movement_manager.state` of a fleet that stands still.
-const IDLE: &str = "move_idle";
 
 /// Whether fleet `fleet` is a fleet of the save standing in system `from`: its
 /// `movement_manager.coordinate` names `from`. A station fleet that is gone, or stands

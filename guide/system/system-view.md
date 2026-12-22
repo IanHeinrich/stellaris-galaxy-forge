@@ -1,7 +1,7 @@
 ---
 title: System view
 description: Open one system to see its star, planets, moons and belts laid out as in the game, and get back to the galaxy.
-aliases: [open system, system map, planets view, orbits, orbit radii, roll again, inside a system, back to galaxy, may not spawn, star list, rolled value, initializer facts, script text, script at game start, angle dial, source tab, scenario megastructures, scenario starbase]
+aliases: [open system, system map, planets view, orbits, orbit radii, roll again, inside a system, back to galaxy, may not spawn, star list, rolled value, initializer facts, script text, script at game start, angle dial, source tab, scenario megastructures, scenario starbase, fleet, fleets, fleet position, guardian, guardians, leviathan, space monster]
 ---
 # System view <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -229,6 +229,30 @@ to the fallen empire, as they do in a new game.
 You can't open the page of a scenario's megastructure or starbase, and
 you can't edit them. The system's page lists them in its Megastructures
 and Station sections.
+
+## Fleets and guardians <Badge type="tip" text="Save" />
+
+Each fleet in a system shows as an icon at the point where it is, with a
+dot in its owner's colour. A moving fleet has a short line towards the
+point it is heading for, which is the edge of the system when it is
+leaving. Fleets at the same point sit side by side.
+
+A guardian, such as the Ether Drake, has a larger icon and its name on a
+plate. Where plates are crowded, zoom in to see it.
+
+Hover over a fleet to see its name, its owner and its power. Click it to
+open its page in the Inspector. The page shows the fleet's owner, its
+distance and angle from the centre, its ships, its order and its stance.
+It also says when the fleet is a guardian or a monster. A fleet on its
+own can't be moved or edited.
+
+Mining and research stations have no icon of their own here. They are in
+the Inspector, on the system's page. Press <kbd>7</kbd> to hide fleets
+together with the megastructures and starbases.
+
+On the galaxy map, a system with a guardian has an icon for it beside its
+name when System details is on and you zoom in. You can also
+[search](../map/search.md#find-a-system-empire-or-planet) for "guardian".
 
 ## Names and layers in a system
 
