@@ -301,6 +301,60 @@ pub(crate) mod country {
         before: &[keys::SHIP_DESIGN_COLLECTION, keys::TRADITION_CATEGORIES],
         last: false,
     };
+    pub(crate) const SENSOR_RANGE_FLEETS: Place = Place {
+        key: keys::SENSOR_RANGE_FLEETS,
+        after: &[keys::TRADE_CONVERSIONS],
+        before: &[],
+        last: true,
+    };
+    pub(crate) const CAPITAL: Place = Place {
+        key: keys::CAPITAL,
+        after: &[],
+        before: &[keys::FOUNDER_SPECIES_REF],
+        last: true,
+    };
+    pub(crate) const OWNED_ARMIES: Place = Place {
+        key: keys::OWNED_ARMIES,
+        after: &[],
+        before: &[
+            keys::OWNED_PLANETS,
+            keys::RESTRICTED_SYSTEMS,
+            keys::CONTROLLED_COLONIES,
+            keys::CONTROLLED_PLANETS,
+            keys::SHIP_DESIGN_COLLECTION,
+        ],
+        last: true,
+    };
+    pub(crate) const OWNED_PLANETS: Place = Place {
+        key: keys::OWNED_PLANETS,
+        after: &[],
+        before: &[
+            keys::RESTRICTED_SYSTEMS,
+            keys::CONTROLLED_COLONIES,
+            keys::CONTROLLED_PLANETS,
+            keys::SHIP_DESIGN_COLLECTION,
+        ],
+        last: true,
+    };
+    pub(crate) const CONTROLLED_COLONIES: Place = Place {
+        key: keys::CONTROLLED_COLONIES,
+        after: &[],
+        before: &[keys::CONTROLLED_PLANETS, keys::SHIP_DESIGN_COLLECTION],
+        last: true,
+    };
+    pub(crate) const CONTROLLED_PLANETS: Place = Place {
+        key: keys::CONTROLLED_PLANETS,
+        after: &[],
+        before: &[keys::SHIP_DESIGN_COLLECTION],
+        last: true,
+    };
+    /// Inside the country's `fleets_manager`, which holds nothing else.
+    pub(crate) const OWNED_FLEETS: Place = Place {
+        key: keys::OWNED_FLEETS,
+        after: &[],
+        before: &[],
+        last: true,
+    };
 }
 
 /// The keys of a `bypasses` row.

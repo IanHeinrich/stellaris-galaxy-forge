@@ -90,9 +90,8 @@ position_range: boolean,
  */
 flags: Array<Flag>, 
 /**
- * Owning country id: the owner of the system's `sector`, or else the owner of its first
- * starbase (marauder systems have a null sector but a marauder starbase). `None` when
- * neither resolves.
+ * Owning country id: the owner of the system's first starbase, or else the owner of its
+ * `sector`. `None` when neither resolves.
  */
 owner: number | null, 
 /**

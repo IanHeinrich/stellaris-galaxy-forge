@@ -15,9 +15,10 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useInspectorStore } from "../../store/inspectorStore";
 import { useT, useTextMemo } from "../../store/languageStore";
 import { useOwnership } from "../../store/ownership";
+import { Emblem } from "../Emblem";
 import { Chip, SourceChip } from "../parts";
 import { useCollapse } from "./collapse";
-import { Action, Emblem, Eye, Group, NoAction, Row } from "./rows";
+import { Action, Eye, Group, NoAction, Row } from "./rows";
 
 function EmpireLine({
   row,

@@ -363,7 +363,7 @@ pub(crate) fn queue_index(doc: &Document) -> Option<Index> {
 }
 
 /// `construction.item_mgr`, scanned so that its `items` expose their entities.
-fn item_index(doc: &Document) -> Option<Index> {
+pub(crate) fn item_index(doc: &Document) -> Option<Index> {
     construction_part(doc, keys::ITEM_MGR)
 }
 

@@ -265,13 +265,6 @@
   flex: none;
 }
 
-.browser-emblem {
-  width: 14px;
-  height: 14px;
-  flex: none;
-  object-fit: contain;
-}
-
 .browser-dot {
   flex: none;
   width: 6px;

@@ -1,58 +1,113 @@
 //! Who runs each starbase: `starbase_mgr.starbases.<id>.station` → `ships.<id>.fleet` →
 //! `country.fleets_manager.owned_fleets`. Shared by the save's galaxy reader (a system
-//! with no sector is still owned by whoever holds its starbase) and its details
-//! projection.
+//! belongs to whoever holds its first starbase) and its details projection.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
+use crate::cst::Node;
 use crate::document::Document;
+use crate::entity::views::EntityKind;
+use crate::format::save::added::{Table, row};
+use crate::format::save::galaxy::fleets::record;
+use crate::format::save::galaxy::systems::sector_owners;
+use crate::format::save::records_in;
 use crate::keys;
-use crate::projections::galaxy::ProjectionError;
+use crate::ops::Subject;
+use crate::overlay::Anchor;
+use crate::projections::galaxy::{Owners, ProjectionError, Station};
 use crate::projections::read::{self, RawCountry};
-use crate::scan::Index;
 
-/// Fleet id → country id, from every country's `fleets_manager.owned_fleets`.
-pub(crate) fn fleet_owners(countries: &[RawCountry]) -> HashMap<u32, u32> {
-    countries
+/// Ship `ship`, a starbase's `station`, as its entity now stands, with its bytes; `None`
+/// when the save holds no such ship.
+pub(crate) fn station_ship(
+    doc: &Document,
+    ship: u32,
+) -> Result<Option<(Node, &[u8])>, ProjectionError> {
+    match record(doc, keys::SHIPS, ship) {
+        Some(anchor) => read::current_entity(doc, keys::SHIPS, u64::from(ship), anchor),
+        None => Ok(None),
+    }
+}
+
+/// The station that ship `ship` is.
+fn station_of(doc: &Document, ship: u32) -> Result<Station, ProjectionError> {
+    let fleet =
+        station_ship(doc, ship)?.and_then(|(node, src)| read::scalar_u32(&node, keys::FLEET, src));
+    Ok(Station { ship, fleet })
+}
+
+/// Starbase `starbase`'s station as its entry now names it.
+pub(crate) fn station(doc: &Document, starbase: u32) -> Result<Option<Station>, ProjectionError> {
+    let ship = row(doc, Table::Entity(EntityKind::Starbase), starbase)?
+        .and_then(|row| read::scalar_u32(&row.node, keys::STATION, row.src));
+    ship.map(|ship| station_of(doc, ship)).transpose()
+}
+
+/// Everything a save's owners resolve through, as the document stands.
+pub(super) fn owners(doc: &Document, countries: &[RawCountry]) -> Result<Owners, ProjectionError> {
+    let fleets = countries
         .iter()
-        .flat_map(|c| c.owned_fleets.iter().map(move |&fleet| (fleet, c.id)))
+        .map(|c| (c.id, c.owned_fleets.clone()))
+        .collect();
+    let mut stations = HashMap::new();
+    for (starbase, raw) in read::stations(doc)? {
+        if let Some(ship) = raw.ship {
+            stations.insert(starbase, station_of(doc, ship)?);
+        }
+    }
+    Ok(Owners::new(sector_owners(doc)?, fleets, stations))
+}
+
+/// Read again the sectors and stations among `touched`, whose countries' fleets are already
+/// in `owners`, and who runs each starbase when a country or a station is among them. Only
+/// the `sectors` table is read whole, being small.
+pub(super) fn refresh_owners(
+    owners: &mut Owners,
+    doc: &Document,
+    touched: &[Subject],
+) -> Result<(), ProjectionError> {
+    if records_in(doc, touched, keys::SECTORS).next().is_some() {
+        owners.sectors = sector_owners(doc)?;
+    }
+    let mut stale = ids_in(doc, touched, keys::STARBASE_MGR);
+    let ships = ids_in(doc, touched, keys::SHIPS);
+    stale.extend(
+        owners
+            .stations
+            .iter()
+            .filter(|(_, station)| ships.contains(&station.ship))
+            .map(|(&starbase, _)| starbase),
+    );
+    for &starbase in &stale {
+        match station(doc, starbase)? {
+            Some(station) => owners.stations.insert(starbase, station),
+            None => owners.stations.remove(&starbase),
+        };
+    }
+    if !stale.is_empty() || touched.iter().any(|s| matches!(s, Subject::Country(_))) {
+        owners.derive_starbases();
+    }
+    Ok(())
+}
+
+/// The ids of the records of `section` among `touched`, as loaded and as they now stand: a
+/// tombstone's slot can be written over with an entity of another id.
+fn ids_in(doc: &Document, touched: &[Subject], section: &str) -> BTreeSet<u32> {
+    records_in(doc, touched, section)
+        .flat_map(|anchor| {
+            let loaded = match anchor {
+                Anchor::Original(span) => Some(span.slice(doc.original())),
+                Anchor::Inserted { .. } => None,
+            };
+            [loaded, doc.current(anchor).ok()]
+        })
+        .flatten()
+        .filter_map(entry_id)
         .collect()
 }
 
-/// The fleet a station ship belongs to.
-pub(crate) fn station_fleet(
-    index: &Index,
-    src: &[u8],
-    ship: u32,
-) -> Result<Option<u32>, ProjectionError> {
-    let Some(entity) = index.entity(keys::SHIPS, u64::from(ship)) else {
-        return Ok(None);
-    };
-    let Some(node) = read::entity_node(entity, src, keys::SHIPS)? else {
-        return Ok(None);
-    };
-    Ok(read::scalar_u32(&node, keys::FLEET, src))
-}
-
-/// Starbase id → the country running it; starbases with no station, fleet or owner are
-/// left out.
-pub(crate) fn starbase_owners(
-    doc: &Document,
-    fleet_owner: &HashMap<u32, u32>,
-) -> Result<HashMap<u32, u32>, ProjectionError> {
-    let src = doc.original();
-    let index = doc.index();
-    let mut owners = HashMap::new();
-    for (starbase, station) in read::stations(doc)? {
-        let Some(ship) = station.ship else {
-            continue;
-        };
-        let Some(fleet) = station_fleet(index, src, ship)? else {
-            continue;
-        };
-        if let Some(&country) = fleet_owner.get(&fleet) {
-            owners.insert(starbase, country);
-        }
-    }
-    Ok(owners)
+/// The id the `<id>=` entry `bytes` hold opens with.
+fn entry_id(bytes: &[u8]) -> Option<u32> {
+    let id = bytes.split(|&b| b == b'=').next()?;
+    std::str::from_utf8(id).ok()?.trim().parse().ok()
 }

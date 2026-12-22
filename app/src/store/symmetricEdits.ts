@@ -347,6 +347,7 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   RemoveSystem: (op) => remove(op, [op.system]),
   RemoveSystems: (op) => remove(op, op.systems),
   DeleteSystem: null,
+  SetSystemOwner: null,
   SetInitializer: (op) =>
     entriesOp(op, [[op.system, op.initializer]], initializers, "ops.set_initializer_of"),
   SetSpawnWeight: (op) => entriesOp(op, [[op.system, op.base]], weights, "ops.set_spawn_weights"),
