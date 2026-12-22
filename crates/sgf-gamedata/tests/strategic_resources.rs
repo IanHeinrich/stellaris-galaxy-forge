@@ -6,7 +6,7 @@ use sgf_gamedata::views::StrategicResourceView;
 use crate::common;
 
 #[test]
-fn resources_keep_their_place_when_a_mod_redefines_one_and_name_the_mod() {
+fn resources_name_the_mod_that_adds_them_and_keep_their_place_when_one_redefines_them() {
     let (_dir, gd) = common::hand_written_with_mods(
         &[
             (
@@ -44,13 +44,7 @@ fn resources_keep_their_place_when_a_mod_redefines_one_and_name_the_mod() {
     assert_eq!(
         gd.strategic_resource_views(),
         [
-            view(
-                "energy",
-                "Energy Credits",
-                None,
-                Some(50_000.0),
-                Some("more")
-            ),
+            view("energy", "Energy Credits", None, Some(50_000.0), None),
             view("minerals", "Minerals", None, Some(15_000.0), None),
             view("physics_research", "Physics Research", physics, None, None),
             view("dilithium", "Dilithium", None, Some(10.0), Some("more")),

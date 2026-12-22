@@ -177,11 +177,7 @@ describe("the Add resource picker", () => {
   });
 });
 
-const MODDED = [
-  ...DEFINED.filter((def) => def.key !== "minerals"),
-  define("minerals", "Minerals", 15000, "Overhaul"),
-  define("aether", "Aether", null, "Arcana"),
-];
+const MODDED = [...DEFINED, define("aether", "Aether", null, "Arcana")];
 
 /** The block alone, keeping its state from one draw to the next, with `held` already read. */
 async function blockWith(held: ResourceAmount[]) {
@@ -205,7 +201,7 @@ const manyHeld = many.map((def) => ({ resource: def.key, amount: 1 }));
 describe("resources from mods", () => {
   beforeEach(() => useGameDataStore.setState({ strategicResources: MODDED }));
 
-  it("are folded under the base game's, a usual one a mod redefines staying on top", async () => {
+  it("are folded under the base game's", async () => {
     const draw = await blockWith([...HELD, { resource: "dilithium", amount: 2 }]);
     const html = draw();
     expect(html).toContain('aria-label="Minerals"');

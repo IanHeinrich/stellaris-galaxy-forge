@@ -42,7 +42,7 @@ describe("the rows of an empire's stored resources", () => {
 describe("the sections of an empire's stored resources", () => {
   const defs = [
     define("energy"),
-    define("minerals", "Overhaul"),
+    define("minerals"),
     define("nanites"),
     define("zinc", "Metals"),
     define("aether", "Arcana"),
@@ -58,7 +58,7 @@ describe("the sections of an empire's stored resources", () => {
     };
   };
 
-  it("pin the base game's and the usual ones, and group the rest by mod", () => {
+  it("pin the base game's, and group the rest by mod", () => {
     expect(sections(["zinc", "gone", "aether", "nanites", "tin"])).toEqual({
       base: ["energy", "minerals", "nanites"],
       fromMods: 4,

@@ -77,7 +77,7 @@ use registries::registry::FromDef;
 use registries::star_classes::StarClass;
 use registries::{
     ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, leader_traits,
-    planet_lists, registry, section_templates, star_names, starbase_levels,
+    planet_lists, registry, section_templates, star_names, starbase_levels, strategic_resources,
 };
 use sgf_core::library::IgnoredGameDataPath;
 use sgf_core::message::Message;
@@ -555,7 +555,7 @@ impl GameData {
         meter.step("precursors");
         let precursors = PrecursorCivilizations::load(&layout, &mut diagnostics);
         meter.step("strategic_resources");
-        let strategic_resources = registry::load_in_order(&layout, &vars, &mut diagnostics);
+        let strategic_resources = strategic_resources::load(&layout, &vars, &mut diagnostics);
         meter.step("leaders");
         let leader_classes = leader_classes::load(&layout, &vars, &mut diagnostics);
         let leader_tiers = registry::load_in_order(&layout, &vars, &mut diagnostics);

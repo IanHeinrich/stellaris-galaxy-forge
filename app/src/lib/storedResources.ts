@@ -28,7 +28,7 @@ export interface StoredRow extends ResourceAmountView {
   /** How much an empire can store before what raises it; `null` for no limit, or one not known. */
   max: number | null;
   /**
-   * The mod that defines it; `null` for the base game, and for every row without game data.
+   * The mod that adds it; `null` for the base game, and for every row without game data.
    * `undefined` where the game data doesn't define it.
    */
   source: string | null | undefined;
@@ -72,9 +72,9 @@ function modSections<R extends { source: string | null | undefined }>(
     .map((mod) => ({ title: mod, rows: rows.filter((row) => row.source === mod) }));
 }
 
-/** Whether a row folds away with the resources mods add. A usual one stays up, redefined or not. */
+/** Whether a row folds away with the resources mods add. */
 export function fromMod(row: StoredRow): boolean {
-  return row.source !== null && !ALWAYS_SHOWN.includes(row.resource);
+  return row.source !== null;
 }
 
 export function matchesStored(row: StoredRow, query: string): boolean {
@@ -115,7 +115,7 @@ export function setStoredResourceOp(
 
 /** One resource the picker offers. */
 export interface ResourcePickRow extends PickRow, ResourceAmountView {
-  /** The mod that defines it; `null` for the base game. */
+  /** The mod that adds it; `null` for the base game. */
   source: string | null;
 }
 
