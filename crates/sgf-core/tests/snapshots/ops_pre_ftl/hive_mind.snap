@@ -1,0 +1,126 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set empire #36 to the Machine Age
+inverse: Batch "Undid: Set empire #36 to the Machine Age"
+  RemoveDeposit { deposit: 16777217 }
+  RemoveDeposit { deposit: 16777216 }
+  RestoreEntities "Undid: Set empire #36 to the Machine Age"
+    Country 36 (19493 bytes)
+    Situation 2 (452 bytes)
+
+--- gamestate
++++ gamestate
+@@ -151055,7 +151055,7 @@
+ 			entity=0
+ 			deposits=
+ 			{
+-				1342 1343 1344 1345 1346 1347 1348 1349 1350 
++				1342 1343 1344 1345 1346 1347 1348 1349 1350 16777216 16777217 
+ 			}
+ 		}
+ 		1384=
+@@ -595368,7 +595368,7 @@
+ 			icon=
+ 			{
+ 				category="pre_ftl"
+-				file="preftl_stone_age.dds"
++				file="preftl_machine_age.dds"
+ 			}
+ 			background=
+ 			{
+@@ -595377,8 +595377,8 @@
+ 			}
+ 			colors=
+ 			{
+-				"turquoise"
+-				"green"
++				"dark_teal"
++				"indigo"
+ 				"null"
+ 				"null"
+ 				"null"
+@@ -595780,8 +595780,8 @@
+ 			authority="auth_hive_mind"
+ 			civics=
+ 			{
+-				"civic_hive_secret_of_fire"
+-				"civic_hive_the_wheel"
++				"civic_hive_centralized_consciousness"
++				"civic_hive_atmospheric_pollution"
+ 			}
+ 			origin="origin_default_pre_ftl"
+ 			council_positions=
+@@ -595844,7 +595844,8 @@
+ 				flag_date=62808000
+ 				flag_days=12156
+ 			}
+-			stone_age=62808000
++			machine_age=62818656
++			recently_advanced=62818656
+ 		}
+ 		trade_conversions=
+ 		{
+@@ -596089,7 +596090,7 @@
+ 		{
+ 		}
+ 		customization="hive_minds"
+-		preftl_age="stone_age"
++		preftl_age="machine_age"
+ 		last_changed_country_type=		"2200.01.01"
+ 		usable_bypasses=
+ 		{
+@@ -1076220,8 +1076221,24 @@
+ }
+ deposit=
+ {
+-	0=none
+-	1=none
++	16777216=
++	{
++		type="d_collapsed_burrows"
++		deposit_holder=
++		{
++			type=0
++			id=1383
++		}
++	}
++	16777217=
++	{
++		type="d_failing_infrastructure"
++		deposit_holder=
++		{
++			type=0
++			id=1383
++		}
++	}
+ 	2=none
+ 	3=none
+ 	4=none
+@@ -1406637,8 +1406654,8 @@
+ 				opener_id=4294967295
+ 			}
+ 			type="pre_ftl_tech_progress_situation"
+-			progress=1837.5
+-			last_month_progress=0.5
++			progress=0
++			last_month_progress=0
+ 			approach="approach_revolt_do_nothing"
+ 			stage_durations=
+ 			{
+@@ -1406651,14 +1406668,6 @@
+ 			stage_flags=
+ 			{
+ 				yes 
+-			}
+-			flags=
+-			{
+-				had_recent_observation_event=
+-				{
+-					flag_date=62812320
+-					flag_days=1536
+-				}
+ 			}
+ 			stage=0
+ 		}

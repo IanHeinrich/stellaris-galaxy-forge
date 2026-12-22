@@ -33,7 +33,9 @@ use crate::format::save::write::planet_entry::{
 };
 use crate::format::save::write::planet_entry::{is_star, role, star_refused};
 use crate::format::save::write::restore::{Saved, country_edit, tombstone_planets};
-use crate::format::save::write::teardown::{Stationed, Teardown, fleet_records, some_id};
+use crate::format::save::write::teardown::{
+    Stationed, Teardown, fleet_records, remove_colonies, some_id,
+};
 use crate::format::save::write::{add_body, anomaly};
 use crate::format::save::{entity_at, planet_entity, planet_statement, system_statement};
 use crate::keys;
@@ -61,7 +63,8 @@ pub(crate) fn plan_remove_colony(
     };
     check_planet(s, planet, &node, src, refuse)?;
     let mut saved = Saved::default();
-    teardown.write(plan, s, &mut saved, true)?;
+    let colonies = std::slice::from_ref(&teardown);
+    remove_colonies(plan, s, &mut saved, colonies, &[], (&[], &[]))?;
     let named = named_planet(s, planet)?;
     let description = teardown.what(
         Message::new("ops.removed_colony")

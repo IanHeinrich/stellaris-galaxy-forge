@@ -14,7 +14,7 @@ use crate::condition::{Condition, Subject, is_empire_scope};
 use crate::layouts::SaveFacts;
 use crate::registries::leader_traits::{LeaderTraitDef, LeaderTraitKind, TraitClasses};
 use crate::registries::scripted_triggers::ScriptedTriggers;
-use crate::requirements::{Empire, Fit, Holding, judge};
+use crate::requirements::{Empire, Holding};
 use crate::rng::Rng;
 
 /// The DLC that brings veteran classes and destiny traits, as `host_has_dlc` names it.
@@ -130,19 +130,6 @@ impl<'a> Candidate<'a> {
         Empire::new(&self.government, &self.gd.species_classes)
     }
 
-    /// Whether the empire has `civic` and meets what it asks; the game leaves one inactive that
-    /// it does not. `None` where the install does not define it or the save does not say.
-    fn active(&self, civic: &str) -> Option<bool> {
-        if !self.empire().holds(Holding::Civics, civic)? {
-            return Some(false);
-        }
-        match judge(&self.gd.civics.get(civic)?.requirements, &self.empire()) {
-            Fit::Fits => Some(true),
-            Fit::Fails(_) => Some(false),
-            Fit::Unknown => None,
-        }
-    }
-
     fn has(&self, kind: LeaderTraitKind) -> bool {
         let held = &self.leader.traits;
         held.iter()
@@ -206,20 +193,14 @@ fn draw(rng: &mut Rng, mut open: Vec<(&LeaderTraitDef, f64)>, count: usize) -> V
 /// leader is, since no condition reads the same key of both.
 impl Subject for Candidate<'_> {
     fn leaf(&self, leaf: &Condition) -> Option<bool> {
-        let held = |what, key: &str| self.empire().holds(what, key);
         match leaf {
             Condition::HostDlc(dlc) => Some(self.dlcs.contains(dlc)),
-            Condition::CountryType(kind) => held(Holding::CountryType, kind),
+            Condition::CountryType(kind) => self.empire().holds(Holding::CountryType, kind),
             Condition::Exists(scope) if is_empire_scope(scope) => Some(true),
             Condition::Is(key, value) => match key.as_str() {
                 "has_trait" => Some(self.holds(value)),
-                "has_ethic" => held(Holding::Ethics, value),
-                "has_authority" => held(Holding::Authority, value),
-                "has_origin" => held(Holding::Origin, value),
-                "has_civic" => held(Holding::Civics, value),
-                "has_valid_civic" => self.active(value),
                 "is_scope_type" if value == "country" => Some(true),
-                _ => None,
+                _ => self.empire().meets(&self.gd.civics, key, value),
             },
             Condition::Call(name, want) => {
                 let holds = match name.as_str() {

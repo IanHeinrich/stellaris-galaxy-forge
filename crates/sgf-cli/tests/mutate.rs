@@ -1,4 +1,5 @@
-//! The edits that read the install: `nebula add` and `planet-class`.
+//! The edits that read the install: `nebula add`, `planet-class`, `pre-ftl-age` and
+//! `remove-pre-ftl`.
 use crate::common::{SAMPLE, SAMPLE_4_5, edited, ok, sgf, stdout, without_install};
 
 #[test]
@@ -80,4 +81,44 @@ fn planet_class_writes_the_new_class() {
         "{text}"
     );
     assert_eq!(sgf(&["validate", out_str]).status.code(), Some(0));
+}
+
+/// A Stone Age hive mind moved to the Machine Age with what the install's scripts bring, then
+/// taken out with its planet left a tomb world.
+#[test]
+fn a_pre_ftl_civilisation_changes_age_and_goes() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = |name: &str| dir.path().join(name).to_str().unwrap().to_owned();
+    let (aged, removed) = (path("aged.sav"), path("removed.sav"));
+    let out = sgf(&[
+        "pre-ftl-age",
+        SAMPLE_4_5,
+        "36",
+        "machine_age",
+        "--no-mods",
+        "-o",
+        &aged,
+    ]);
+    if without_install(&out) {
+        return;
+    }
+    ok(&out);
+    let text = stdout(&out);
+    assert!(text.contains("empire #36 to the Machine Age"), "{text}");
+    assert!(!text.contains("left out"), "{text}");
+    let out = sgf(&[
+        "remove-pre-ftl",
+        &aged,
+        "36",
+        "--tomb-world",
+        "--no-mods",
+        "-o",
+        &removed,
+    ]);
+    ok(&out);
+    let text = stdout(&out);
+    assert!(text.contains("empire #36 and left a tomb world"), "{text}");
+    for sav in [&aged, &removed] {
+        assert_eq!(sgf(&["validate", sav]).status.code(), Some(0));
+    }
 }

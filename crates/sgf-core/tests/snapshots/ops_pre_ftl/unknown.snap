@@ -1,0 +1,41 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set empire #43 to the pre-FTL age a_mods_own_age
+inverse: RestoreEntities "Undid: Set empire #43 to the pre-FTL age a_mods_own_age"
+  Country 43 (20043 bytes)
+  Situation 3 (344 bytes)
+
+--- gamestate
++++ gamestate
+@@ -834574,8 +834574,8 @@
+ 				flag_date=62808000
+ 				flag_days=10125
+ 			}
+-			stone_age=62808000
+ 			official_level_up=62832480
++			a_mods_own_age=62867400
+ 		}
+ 		trade_conversions=
+ 		{
+@@ -834724,7 +834724,7 @@
+ 		{
+ 		}
+ 		customization="default"
+-		preftl_age="stone_age"
++		preftl_age="a_mods_own_age"
+ 		last_changed_country_type=		"2200.01.01"
+ 		usable_bypasses=
+ 		{
+@@ -1818324,8 +1818324,8 @@
+ 				opener_id=4294967295
+ 			}
+ 			type="pre_ftl_tech_progress_situation"
+-			progress=1025.875
+-			last_month_progress=0.5
++			progress=0
++			last_month_progress=0
+ 			approach="approach_revolt_do_nothing"
+ 			stage_durations=
+ 			{
