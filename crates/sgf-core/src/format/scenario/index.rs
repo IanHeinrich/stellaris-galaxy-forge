@@ -17,7 +17,7 @@ use crate::lexer::{self, Mode};
 use crate::message::Message;
 use crate::overlay::{Anchor, Overlay, OverlayError};
 use crate::projections::galaxy::HeaderField;
-use crate::scan::{self, Index, Value};
+use crate::scan::{self, Index, Section, Value};
 
 /// The sign each axis is read with: a scenario's `position` runs the same way as a
 /// save's `coordinate`, checked in-game (`docs/adr/0004-scenario-documents.md`). This is
@@ -30,6 +30,9 @@ pub(crate) fn index(doc: &Document) -> &ScenarioIndex {
     doc.scenario()
         .expect("a scenario document holds a scenario index")
 }
+
+/// What a variable's name starts with where the file defines or uses it.
+pub(crate) const VARIABLE: char = '@';
 
 /// What a statement is indented with when the file holds none to copy.
 pub(crate) const DEFAULT_INDENT: &[u8] = b"\t";
@@ -167,6 +170,16 @@ pub(crate) struct Changes {
     pub lanes: BTreeSet<u32>,
     /// A `nebula` statement was rewritten, added or removed.
     pub nebulae: bool,
+    /// A variable changed, so any system or nebula can stand elsewhere without its own
+    /// statement changing.
+    pub variables: bool,
+}
+
+/// An `@name = value` scalar's value and where it stands.
+#[derive(Clone, Debug, PartialEq)]
+struct Variable {
+    anchor: Anchor,
+    value: String,
 }
 
 #[derive(Clone, Debug)]
@@ -186,6 +199,11 @@ pub struct ScenarioIndex {
     nebulae: Vec<Anchor>,
     /// The hyperlane statements naming each system at either end.
     lanes_of: HashMap<u32, BTreeSet<Anchor>>,
+    /// The `@name = value` scalars outside the block, `@` stripped.
+    file_variables: Vec<(String, Variable)>,
+    /// Every variable the file defines, outside the block and in it: the first of a repeated
+    /// name, which is the one the game keeps.
+    variables: BTreeMap<String, Variable>,
     /// Where each line of the file as opened ends, ascending.
     line_ends: Vec<usize>,
 }
@@ -200,10 +218,14 @@ impl ScenarioIndex {
     /// the file as a document does not scan it a second time.
     pub fn build_indexed(bytes: &[u8]) -> Result<(Self, Index), Error> {
         let index = scan::scan_range_with(bytes, 0..bytes.len(), Mode::Script)?;
-        let section = match index.sections() {
+        let (variables, statements): (Vec<&Section>, Vec<&Section>) = index
+            .sections()
+            .iter()
+            .partition(|s| scan::key_name(bytes, s).starts_with(VARIABLE));
+        let section = match statements[..] {
             [one] => one,
             [] => return Err(Error::NotAScenario),
-            many => return Err(Error::NotOneStatement { count: many.len() }),
+            ref many => return Err(Error::NotOneStatement { count: many.len() }),
         };
         match scan::key_name(bytes, section).as_ref() {
             keys::STATIC_GALAXY_SCENARIO => {}
@@ -225,6 +247,8 @@ impl ScenarioIndex {
             order: Vec::new(),
             nebulae: Vec::new(),
             lanes_of: HashMap::new(),
+            file_variables: file_variables(bytes, &variables),
+            variables: BTreeMap::new(),
             line_ends: memchr::memchr_iter(b'\n', bytes).collect(),
         };
         let overlay = Overlay::new();
@@ -303,7 +327,13 @@ impl ScenarioIndex {
             self.list_nebulae();
         }
         if header {
+            let variables = std::mem::take(&mut self.variables);
             self.list_header(original);
+            if self.variables != variables {
+                changes.systems.extend(&self.order);
+                changes.nebulae = true;
+                changes.variables = true;
+            }
         } else {
             self.header.insert_at = self.first_entity(original);
         }
@@ -395,6 +425,14 @@ impl ScenarioIndex {
             .into_iter()
             .flatten()
             .filter_map(|&anchor| lane_stmt(anchor, self.stmts.get(&anchor)?))
+    }
+
+    /// The value of the variable `name`, `@` stripped, to the statement at `by`: the game
+    /// reads the file once, so one defined below its use gives nothing. A name the file does
+    /// not define can stand in `common/scripted_variables`, which a document does not read.
+    pub fn variable(&self, name: &str, by: Anchor) -> Option<&str> {
+        let variable = self.variables.get(name)?;
+        (variable.anchor < by).then_some(variable.value.as_str())
     }
 
     /// What the statement at `anchor` now reads as; `None` when it is gone or empty.
@@ -529,6 +567,18 @@ impl ScenarioIndex {
             }
         }
         read_scalars(&mut header);
+        self.variables.clear();
+        let block = header.statements.iter().filter_map(|stmt| {
+            let name = stmt.field.key.strip_prefix(VARIABLE)?;
+            let value = lexer::scalar_text(stmt.field.value.as_bytes()).into_owned();
+            let anchor = stmt.anchor;
+            Some((name.to_owned(), Variable { anchor, value }))
+        });
+        let mut defined: Vec<_> = self.file_variables.iter().cloned().chain(block).collect();
+        defined.sort_by_key(|(_, variable)| variable.anchor);
+        for (name, variable) in defined {
+            self.variables.entry(name).or_insert(variable);
+        }
         self.header = header;
     }
 
@@ -542,6 +592,23 @@ impl ScenarioIndex {
                 cst::line_start(original, anchor.start().min(original.len()))
             })
     }
+}
+
+/// The name, `@` stripped, and value of each of `sections` that is a scalar.
+fn file_variables(bytes: &[u8], sections: &[&Section]) -> Vec<(String, Variable)> {
+    sections
+        .iter()
+        .filter_map(|section| {
+            let key = scan::key_name(bytes, section);
+            let name = key.strip_prefix(VARIABLE)?;
+            let Value::Scalar(value) = section.value else {
+                return None;
+            };
+            let value = lexer::scalar_text(value.slice(bytes)).into_owned();
+            let anchor = Anchor::Original(section.stmt);
+            Some((name.to_owned(), Variable { anchor, value }))
+        })
+        .collect()
 }
 
 fn lane_stmt(anchor: Anchor, stmt: &Stmt) -> Option<LaneStmt> {

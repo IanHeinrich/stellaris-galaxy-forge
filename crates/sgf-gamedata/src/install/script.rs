@@ -8,9 +8,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-pub(crate) use sgf_core::cst::written;
 use sgf_core::cst::{self, Node, Value};
 pub use sgf_core::cst::{continuation, statement_span};
+pub(crate) use sgf_core::cst::{written, written_key};
 
 use crate::install::inline_script::{self, ScriptFiles};
 use crate::install::layers::Layout;
@@ -206,15 +206,6 @@ impl Names {
             .map(|own| own.value.as_str())
             .or_else(|| self.globals.get(name))
     }
-}
-
-/// The scalar value of the first child of `node` named `key`, as [`written`] reads it.
-pub(crate) fn written_key<'a>(node: &Node, key: &str, src: &'a [u8]) -> Option<Cow<'a, str>> {
-    let children = node.children();
-    let at = children
-        .iter()
-        .position(|child| child.key_str(src) == Some(key))?;
-    written(children, at, src)
 }
 
 /// Stellaris inline maths: numbers, variable names with or without `@`, `+ - * /`,

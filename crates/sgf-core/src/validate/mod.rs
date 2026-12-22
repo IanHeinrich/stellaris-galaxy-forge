@@ -54,6 +54,9 @@ pub enum IssueCode {
     /// A scenario system writes an axis as a range the generator picks in; the map plots
     /// the midpoint and a move fixes the axis to a point.
     PositionRange,
+    /// A scenario system or nebula writes an axis the editor gets no number from, such as a
+    /// variable the file does not define, so the map plots that axis at 0.
+    PositionUnread,
     /// A scenario system holds two or more `effect` blocks, and the game runs only the
     /// last.
     DuplicateSystemEffect,
@@ -137,6 +140,7 @@ impl IssueCode {
             | Self::NebulaMembership
             | Self::CoordinateTransform
             | Self::PositionRange
+            | Self::PositionUnread
             | Self::DuplicateSystemEffect
             | Self::ExportDropped
             | Self::HomeInitializer
@@ -184,6 +188,7 @@ impl IssueCode {
             Self::NebulaMembership => "nebula_membership",
             Self::CoordinateTransform => "coordinate_transform",
             Self::PositionRange => "position_range",
+            Self::PositionUnread => "position_unread",
             Self::DuplicateSystemEffect => "duplicate_system_effect",
             Self::ExportDropped => "export_dropped",
             Self::HomeInitializer => "home_initializer",
@@ -467,6 +472,7 @@ pub(crate) fn scenario_rules(g: &GalaxyGraph) -> Vec<Issue> {
     scenario::marauders(g, &mut issues);
     scenario::rolled_near_seats(g, &mut issues);
     scenario::duplicate_effects(g, &mut issues);
+    scenario::unread_positions(g, &mut issues);
     issues
 }
 

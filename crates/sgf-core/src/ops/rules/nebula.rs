@@ -143,6 +143,7 @@ pub(crate) fn decide_add(
         radius,
         systems: Vec::new(),
         turbulence: None,
+        unread: None,
     }));
     let changes = decide_membership(graph, &prospective, &all_systems(graph))?;
     let members = changes

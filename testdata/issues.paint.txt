@@ -1436,5 +1436,5 @@ static_galaxy_scenario = {
 	nebula = { name = "Nythran_Expanse" position = { x = -338.98 y = -66.62 } radius = 30 }
 	nebula = { name = "Bok_Globule_Badlands" position = { x = 87.53 y = -288.04 } radius = 20 }
 	nebula = { name = "Void_Sea_Nebula" position = { x = 259.3 y = 174.5 } radius = 20 }
-	nebula = { name = "Zhakira_Patch" position = { x = -370.03 y = 68.34 } radius = 25 }
+	nebula = { name = "Zhakira_Patch" position = { x = -370.03 y = 68.34 } radius = @zhakira_radius }
 }

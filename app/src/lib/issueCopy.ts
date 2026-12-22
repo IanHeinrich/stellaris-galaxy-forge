@@ -82,6 +82,12 @@ const COPY: Record<AppIssueCode, IssueKeys> = {
     fix: "issues.position_range.fix",
     detail: false,
   },
+  position_unread: {
+    title: "issues.position_unread.title",
+    why: "issues.position_unread.why",
+    fix: "issues.position_unread.fix",
+    detail: true,
+  },
   duplicate_system_effect: {
     title: "issues.duplicate_system_effect.title",
     why: "issues.duplicate_system_effect.why",
