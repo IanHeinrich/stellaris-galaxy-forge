@@ -31,7 +31,7 @@ use crate::registries::star_classes::StarClass;
 use crate::registries::static_modifiers::StaticModifierDef;
 use crate::registries::{
     ambient_objects, colors, flags, galaxy_shapes, gfx, precursors, registry, section_templates,
-    star_names, starbase_levels, terraform_links,
+    star_names, starbase_levels, strategic_resources, terraform_links,
 };
 use crate::scripts::{ScriptIndex, index};
 use crate::textures::{self, MODELS_DIR, WORLDGFX};
@@ -118,6 +118,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (DEFINES_DIR, RegistryKind::Definitions),
     (star_names::DIR, RegistryKind::Definitions),
     (precursors::DIR, RegistryKind::Definitions),
+    (strategic_resources::DIR, RegistryKind::Definitions),
     (terraform_links::TERRAFORM_DIR, RegistryKind::Definitions),
     (terraform_links::GAME_RULES_DIR, RegistryKind::Definitions),
     (galaxy_shapes::DIR, RegistryKind::GalaxyOptions),

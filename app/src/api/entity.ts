@@ -13,6 +13,7 @@ import type { Op } from "../generated/Op";
 import type { OrbitPlacement } from "../generated/OrbitPlacement";
 import type { PlanetMoveCheck } from "../generated/PlanetMoveCheck";
 import type { PlanetMoveTargets } from "../generated/PlanetMoveTargets";
+import type { ResourceAmount } from "../generated/ResourceAmount";
 import type { SystemDetails } from "../generated/SystemDetails";
 import type { PlanetPage } from "../generated/PlanetPage";
 import type { SearchResult } from "../generated/SearchResult";
@@ -44,6 +45,14 @@ export function getEntitySource(addr: EntityAddr): Promise<EntitySource> {
 /** A save body's own Overview. Rejects with `not_found` on a scenario or for an absent planet. */
 export function getPlanetPage(id: number): Promise<PlanetPage> {
   return invoke<PlanetPage>("get_planet_page", { id });
+}
+
+/**
+ * What save country `id` has of each resource, in file order; `null` for a country that keeps none.
+ * Rejects as `get_stored_resources` does.
+ */
+export function getStoredResources(id: number): Promise<ResourceAmount[] | null> {
+  return invoke<ResourceAmount[] | null>("get_stored_resources", { id });
 }
 
 /**

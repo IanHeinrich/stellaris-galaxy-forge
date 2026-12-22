@@ -11,7 +11,7 @@ use sgf_core::message::Message;
 use sgf_core::ops::{NewBody, Op};
 use sgf_core::projections::galaxy::GalaxyGraph;
 use sgf_core::session::SessionError;
-use sgf_core::views::details::SystemDetails;
+use sgf_core::views::details::{ResourceAmount, SystemDetails};
 use sgf_core::views::{
     OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SearchResult, SgfError, SystemDetail,
 };
@@ -65,6 +65,19 @@ pub async fn get_planet_page<R: Runtime>(
 ) -> Result<PlanetPage, SgfError> {
     with_open(app, move |session| {
         Ok(entity::get_planet_page(session.doc(), id)?)
+    })
+    .await
+}
+
+/// What save country `id` has of each resource, in file order, or `None` for a country that
+/// keeps none; `not_found` on a scenario.
+#[tauri::command]
+pub async fn get_stored_resources<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+) -> Result<Option<Vec<ResourceAmount>>, SgfError> {
+    with_open(app, move |session| {
+        Ok(entity::get_stored_resources(session.doc(), id)?)
     })
     .await
 }

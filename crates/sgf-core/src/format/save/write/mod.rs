@@ -71,6 +71,7 @@ pub(crate) mod set_megastructure_type;
 pub(crate) mod shared;
 pub(crate) mod spawned_planet;
 pub(crate) mod star_class;
+pub(crate) mod stored_resources;
 pub(crate) mod surveys;
 pub(crate) mod swap_system;
 pub(crate) mod system_height;

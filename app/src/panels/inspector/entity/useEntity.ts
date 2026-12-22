@@ -6,6 +6,7 @@ import type { EntitySource } from "../../../generated/EntitySource";
 import type { EntityView } from "../../../generated/EntityView";
 import type { FieldSchema } from "../../../generated/FieldSchema";
 import type { PlanetPage } from "../../../generated/PlanetPage";
+import type { ResourceAmount } from "../../../generated/ResourceAmount";
 import { addrKey, planetPageKey, useEntityStore, viewKey } from "../../../store/entityStore";
 import { openPlanet, refFor, useInspectorStore } from "../../../store/inspectorStore";
 
@@ -73,6 +74,17 @@ export function usePlanetPage(id: number): Read<PlanetPage> {
   const version = useEntityStore((s) => s.version);
   useEffect(() => request(id), [request, id, version]);
   return { value, error };
+}
+
+/**
+ * What save country `id` has of each resource, `null` for one that keeps none: asked for the first
+ * time it is shown and again once an edit, undo or redo to the country has made it stale.
+ */
+export function useStoredResources(id: number): ResourceAmount[] | null | undefined {
+  const request = useEntityStore((s) => s.requestStored);
+  const version = useEntityStore((s) => s.version);
+  useEffect(() => request(id), [request, id, version]);
+  return useEntityStore((s) => s.stored.get(id));
 }
 
 /** A kind's schema, which crosses IPC once and then answers every entity of that kind. */

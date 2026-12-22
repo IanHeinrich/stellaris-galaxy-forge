@@ -309,6 +309,7 @@
   },
   "ops.set_star_class": "Set the star class of {system} from {old} to {new}",
   "ops.set_star_classes": "Set the star class of {systems} to {class}",
+  "ops.set_stored_resource": "Set {empire}'s {resource} from {old} to {new}",
   "ops.set_wormhole_pairs": "Set the wormhole pair of {systems}",
   "ops.spread": "Spread {systems}",
   "ops.standing_at": "{edit}, standing at {at}",

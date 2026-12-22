@@ -486,6 +486,26 @@ pub enum Op {
         #[ts(optional, as = "Option<bool>")]
         custom_name: bool,
     },
+    /// What an empire has of one resource: the `<resource>=<amount>` line of its
+    /// `modules.standard_economy_module.resources`, written to five decimals. An `amount` of 0
+    /// takes the line out, and the block with its last line, as the game writes neither. A line
+    /// the block lacks goes after the last one it holds of `after`, else first, and a module with
+    /// no block gets one. A country without the module, such as a pre-FTL civilisation, an amount
+    /// that is not finite, a resource that is not an identifier and the amount it has already are
+    /// refused. An amount below 0 or over the empire's storage and a resource the install does not
+    /// know are not, because the game loads them. The inverse is the same op with the old amount and, for a line taken out, the
+    /// lines before it; or the [`Op::RestoreEntities`] that writes the country back, where this op
+    /// would not write the old bytes the same. Save documents only.
+    SetStoredResource {
+        country: u32,
+        resource: String,
+        amount: f64,
+        /// The resources the game lists before `resource`; filled from the install's definition
+        /// order, and by the inverse from the block.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(optional, as = "Option<Vec<String>>")]
+        after: Vec<String>,
+    },
     /// A new save system with its bodies, their deposits and its lanes, written as the
     /// game writes a system it spawns by script. It takes `last_created_system + 1`, which
     /// must be the number of systems the save holds, and takes that number when the counter
@@ -1536,6 +1556,7 @@ impl Op {
             | Self::SetEmpireMapColors { .. }
             | Self::SetEmpireFlag { .. }
             | Self::RenameEmpire { .. }
+            | Self::SetStoredResource { .. }
             | Self::SetSystemHeights { .. }
             | Self::AddPrecursor { .. }
             | Self::RemovePrecursor { .. } => self.precursor_reach(),

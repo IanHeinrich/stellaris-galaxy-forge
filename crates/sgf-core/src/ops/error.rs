@@ -117,6 +117,7 @@ pub enum OpError {
     AnomalyAbsent(u32),
     UnknownCountry(u32),
     NoMapColors(u32),
+    NoStoredResources(u32),
     VersionTooOld(String),
     VersionBefore {
         needed: (u32, u32),
@@ -376,6 +377,7 @@ impl OpError {
             | Self::AnomalyPresent { .. }
             | Self::AnomalyAbsent { .. }
             | Self::NoMapColors { .. }
+            | Self::NoStoredResources { .. }
             | Self::VersionTooOld { .. }
             | Self::VersionBefore { .. }
             | Self::UnknownVersion { .. }
@@ -614,6 +616,9 @@ impl OpError {
             }
             Self::NoMapColors(country) => {
                 Message::new("errors.op.no_map_colors").arg("country", id(country))
+            }
+            Self::NoStoredResources(country) => {
+                Message::new("errors.op.no_stored_resources").arg("country", id(country))
             }
             Self::VersionTooOld(version) => {
                 Message::new("errors.op.version_too_old").arg("version", version)

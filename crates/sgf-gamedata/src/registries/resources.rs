@@ -6,6 +6,7 @@
 use std::collections::BTreeSet;
 
 use crate::GameData;
+use crate::textures::TextureKey;
 use crate::views::ResourceIcon;
 
 impl GameData {
@@ -28,6 +29,12 @@ impl GameData {
         ]
         .into_iter()
         .find(|name| self.sprites.get(name).is_some())
+    }
+
+    /// The `sprite:` texture key of `resource`'s icon, as [`Self::resource_icon`] finds it.
+    pub(crate) fn resource_icon_key(&self, resource: &str) -> Option<String> {
+        let sprite = self.resource_icon(resource)?;
+        Some(TextureKey::sprite(&sprite, None)?.to_string())
     }
 
     /// One entry per resource any deposit produces, sorted by resource;

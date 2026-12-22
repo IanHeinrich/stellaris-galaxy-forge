@@ -392,6 +392,7 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   SetEmpireMapColors: null,
   SetEmpireFlag: null,
   RenameEmpire: null,
+  SetStoredResource: null,
   AddSystemFromSpec: null,
   AddDeposit: null,
   RemoveDeposit: null,

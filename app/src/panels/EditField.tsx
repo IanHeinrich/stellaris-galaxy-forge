@@ -23,6 +23,8 @@ type TextFieldProps = FieldBase & {
   placeholder?: string;
   /** What the field shows until it is focused, when that differs from the text it edits. */
   display?: string;
+  /** Takes the focus as it is first drawn, for a field the player has just asked for. */
+  autoFocus?: boolean;
   /** Called once the field is done with: after a commit, and when Escape abandons the edit. */
   onDone?: () => void;
 } & (
@@ -72,6 +74,7 @@ export function TextField(props: TextFieldProps) {
         aria-label={props.label}
         placeholder={props.placeholder}
         disabled={disabled}
+        autoFocus={props.autoFocus}
         value={draft ?? props.display ?? shown}
         onFocus={() => {
           if (props.display !== undefined) startDraft();
@@ -235,11 +238,23 @@ export function EditBlock({
   );
 }
 
-/** One row of an edit block: what the field is, then the field. */
-export function EditRow({ label, children }: { label: string; children: ReactNode }) {
+/** One row of an edit block: what the field is, after its icon where it has one, then the field. */
+export function EditRow({
+  label,
+  lead,
+  children,
+}: {
+  label: string;
+  /** Drawn before the label, such as an icon. */
+  lead?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <>
-      <span className="edit-label">{label}</span>
+      <span className={classes("edit-label", lead !== undefined && "led")}>
+        {lead}
+        {label}
+      </span>
       <span className="edit-cell">{children}</span>
     </>
   );

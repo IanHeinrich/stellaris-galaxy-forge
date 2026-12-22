@@ -7,6 +7,7 @@ import type { EntitySchema } from "../generated/EntitySchema";
 import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
 import type { PlanetPage } from "../generated/PlanetPage";
+import type { ResourceAmount } from "../generated/ResourceAmount";
 import type { SystemDetails } from "../generated/SystemDetails";
 import { keyedReads, type KeyedReads } from "./reads";
 
@@ -35,7 +36,12 @@ export function unlistedKey(id: number): string {
   return `unlisted/${addrKey({ kind: "planet", id })}`;
 }
 
-const READ_PREFIX = /^(source|page|unlisted)\//;
+/** A save country's stored resources, which are one read of their own. */
+function storedKey(id: number): string {
+  return `stored/${addrKey({ kind: "country", id })}`;
+}
+
+const READ_PREFIX = /^(source|page|unlisted|stored)\//;
 
 /** The entity a key belongs to: the read it names, without its kind of read or its path. */
 function ownerOf(key: string): string {
@@ -61,6 +67,10 @@ export interface EntityState {
   unlisted: Map<number, SystemDetails | null>;
   /** The bodies read alone that an edit made stale, kept until their fresh read lands, as pages are. */
   staleUnlisted: Set<number>;
+  /** What each save country has of each resource, by country id; `null` for one that keeps none. */
+  stored: Map<number, ResourceAmount[] | null>;
+  /** The countries' resources that an edit made stale, kept until their fresh read lands, as pages are. */
+  staleStored: Set<number>;
   /** Reads asked for and not yet answered, by the key of what was asked for. */
   pending: Set<string>;
   /** What a refused read said, by the same key; a refused read is not asked for again. */
@@ -74,6 +84,7 @@ export interface EntityState {
   requestPlanetPage(id: number): void;
   /** Reads save body `id` alone, in the system it names, else `system`. */
   requestUnlisted(id: number, system: number): void;
+  requestStored(id: number): void;
   /**
    * What an applied edit, undo or redo leaves behind: every entity it rewrote is stale, and so
    * is the page of every planet listing a rewritten moon. A touched or removed system also
@@ -147,12 +158,23 @@ const unlistedReads = entityReads(
   },
 );
 
+const storedReads = entityReads(
+  (id: number) => ipc.getStoredResources(id),
+  storedKey,
+  (id, held) => {
+    const staleStored = new Set(useEntityStore.getState().staleStored);
+    staleStored.delete(id);
+    return { stored: new Map(useEntityStore.getState().stored).set(id, held), staleStored };
+  },
+);
+
 const ALL_READS: Omit<KeyedReads<never, string>, "read">[] = [
   viewReads,
   sourceReads,
   schemaReads,
   pageReads,
   unlistedReads,
+  storedReads,
 ];
 
 function pendingNow(): Set<string> {
@@ -167,6 +189,8 @@ export const useEntityStore = create<EntityState>((set, get) => ({
   stalePages: new Set(),
   unlisted: new Map(),
   staleUnlisted: new Set(),
+  stored: new Map(),
+  staleStored: new Set(),
   pending: new Set(),
   errors: new Map(),
   version: 0,
@@ -192,6 +216,11 @@ export const useEntityStore = create<EntityState>((set, get) => ({
   requestUnlisted(id, system) {
     const cached = get().unlisted.has(id) && !get().staleUnlisted.has(id);
     begin(unlistedReads, { id, system }, unlistedKey(id), cached);
+  },
+
+  requestStored(id) {
+    const cached = get().stored.has(id) && !get().staleStored.has(id);
+    begin(storedReads, id, storedKey(id), cached);
   },
 
   noteEdit(result) {
@@ -227,6 +256,8 @@ export const useEntityStore = create<EntityState>((set, get) => ({
     for (const id of get().pages.keys()) if (stale(planetPageKey(id))) stalePages.add(id);
     const staleUnlisted = new Set(get().staleUnlisted);
     for (const id of get().unlisted.keys()) if (stale(unlistedKey(id))) staleUnlisted.add(id);
+    const staleStored = new Set(get().staleStored);
+    for (const id of get().stored.keys()) if (stale(storedKey(id))) staleStored.add(id);
     const errors = new Map([...get().errors].filter(([key]) => !stale(key)));
     // A read already out would land on the pre-edit bytes: it is dropped, not cached.
     for (const reads of ALL_READS) reads.drop([...reads.pending()].filter(stale));
@@ -235,6 +266,7 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       sources,
       stalePages,
       staleUnlisted,
+      staleStored,
       errors,
       pending: pendingNow(),
       version: get().version + 1,
@@ -251,6 +283,8 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       stalePages: new Set(),
       unlisted: new Map(),
       staleUnlisted: new Set(),
+      stored: new Map(),
+      staleStored: new Set(),
       pending: new Set(),
       errors: new Map(),
       version: get().version + 1,

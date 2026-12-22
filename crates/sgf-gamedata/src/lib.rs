@@ -112,6 +112,7 @@ pub use registries::ship_sizes::ShipSizes;
 pub use registries::star_classes::{StarClasses, StarLists};
 pub use registries::starbase_levels::StarbaseLevels;
 pub use registries::static_modifiers::StaticModifiers;
+pub use registries::strategic_resources::StrategicResources;
 pub use registries::terraform_links::TerraformLinks;
 pub use reload::RegistryKind;
 pub use resolver::{export_resolvers, resolver};
@@ -175,6 +176,8 @@ pub struct GameData {
     pub galaxy_sizes: Arc<GalaxySizes>,
     /// `common/precursor_civilizations`: the star flags that mark each precursor's region.
     pub precursors: Arc<PrecursorCivilizations>,
+    /// `common/strategic_resources`: what an empire can store, in definition order.
+    pub strategic_resources: Arc<StrategicResources>,
     /// Every flag the scripts set, test or remove, by level and name.
     pub flag_catalogue: Arc<FlagCatalogue>,
     pub border: Arc<GraphicsDefines>,
@@ -518,6 +521,8 @@ impl GameData {
         let galaxy_sizes = GalaxySizes::load(&layout, &mut diagnostics);
         meter.step("precursors");
         let precursors = PrecursorCivilizations::load(&layout, &mut diagnostics);
+        meter.step("strategic_resources");
+        let strategic_resources = StrategicResources::load(&layout, &vars, &mut diagnostics);
         meter.step("flag_catalogue");
         let flag_catalogue = FlagCatalogue::load(&layout, &vars, &precursors, meter);
         meter.step("sprites");
@@ -572,6 +577,7 @@ impl GameData {
             galaxy_shapes: Arc::new(galaxy_shapes),
             galaxy_sizes: Arc::new(galaxy_sizes),
             precursors: Arc::new(precursors),
+            strategic_resources: Arc::new(strategic_resources),
             flag_catalogue: Arc::new(flag_catalogue),
             border: Arc::new(border),
             deposit_defines: Arc::new(deposit_defines),

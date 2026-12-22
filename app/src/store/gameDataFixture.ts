@@ -195,6 +195,7 @@ function armGameDataCommands(): void {
       leviathan: false,
     },
   ]);
+  mockedIpc.getStrategicResources.mockResolvedValue([]);
   mockedIpc.getLgateOutcomeMods.mockResolvedValue([]);
 }
 

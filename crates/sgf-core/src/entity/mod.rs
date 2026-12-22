@@ -16,12 +16,14 @@ use crate::cst::{CstError, Node};
 use crate::document::Document;
 use crate::entity::node::Baseline;
 use crate::format;
+use crate::format::save::write::stored_resources;
 use crate::keys;
 use crate::message::Message;
 use crate::overlay::OverlayError;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::name::NameTemplate;
 use crate::span::Span;
+use crate::views::details::ResourceAmount;
 use crate::views::{ErrorKind, SgfError};
 
 pub(crate) use address::{address, inner_sections};
@@ -165,6 +167,23 @@ pub fn get_planet_page(doc: &Document, id: u32) -> Result<PlanetPage, EntityErro
         return Err(EntityError::NotFound(addr));
     }
     Ok(facts::planet::page(doc, id, statement, current))
+}
+
+/// What save country `id` has of each resource, in file order, read from its current bytes;
+/// `None` for a country that keeps no resources, such as a pre-FTL civilisation. A scenario
+/// holds no countries, so there every id is [`EntityError::NotFound`].
+pub fn get_stored_resources(
+    doc: &Document,
+    id: u32,
+) -> Result<Option<Vec<ResourceAmount>>, EntityError> {
+    let addr = EntityAddr::new(EntityKind::Country, id);
+    let located = address::locate(doc, addr)?;
+    let current = doc.current(located.anchor)?;
+    let root = parse(doc, addr, current)?;
+    Ok(stored_resources::read(
+        first_statement(addr, &root)?,
+        current,
+    ))
 }
 
 /// The entity's current bytes as text, with the ranges an op changed.

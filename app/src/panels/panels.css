@@ -322,6 +322,12 @@
   color: var(--fg-muted);
 }
 
+.edit-label.led {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* Every field takes the rest of its row, and gives way rather than run past the block. */
 .edit-cell {
   display: flex;

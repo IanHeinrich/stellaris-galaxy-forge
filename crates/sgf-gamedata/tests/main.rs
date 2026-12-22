@@ -101,6 +101,7 @@ mod special_megastructures;
 mod special_menu;
 mod star_discs;
 mod star_placeholders;
+mod strategic_resources;
 mod system_modifier_choices;
 mod system_names;
 mod system_radii;

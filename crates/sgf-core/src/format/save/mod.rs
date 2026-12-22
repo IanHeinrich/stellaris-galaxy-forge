@@ -32,7 +32,8 @@ use crate::format::save::write::{
     move_megastructure, move_planet, move_system, nebula, planet_class, planet_entity,
     planet_modifier, planet_ring, planet_size, precursor, remove_planet, remove_system,
     rename_planet, rename_system, replace_system, restore, set_date, set_megastructure_type,
-    spawned_planet, star_class, swap_system, system_height, wormhole, wormhole_pair,
+    spawned_planet, star_class, stored_resources, swap_system, system_height, wormhole,
+    wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -296,6 +297,12 @@ impl Format for Save {
                 value,
                 custom_name,
             } => empire_name::plan_rename(plan, s, *country, name, value.as_deref(), *custom_name),
+            Op::SetStoredResource {
+                country,
+                resource,
+                amount,
+                after,
+            } => stored_resources::plan_set(plan, s, *country, resource, *amount, after),
             Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
             Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
             Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),

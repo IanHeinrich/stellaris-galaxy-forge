@@ -25,7 +25,8 @@ use sgf_gamedata::textures::TextureView;
 use sgf_gamedata::views::{
     CountryTypeView, DepositView, FlagParts, GalaxyShapeView, GameDataSummary,
     InitializerDefinition, InitializerView, MapColor, PaintModView, PlanetClassView, PrecursorView,
-    ResourceIcon, ShipSizeView, StarClassView, StarbaseLevelView, TerraformCandidateView,
+    ResourceIcon, ShipSizeView, StarClassView, StarbaseLevelView, StrategicResourceView,
+    TerraformCandidateView,
 };
 use sgf_gamedata::{GameData, LoadOptions, Meter, Phase, Reading};
 use tauri::{AppHandle, Manager, Runtime, State};
@@ -505,6 +506,14 @@ pub fn get_country_types(game_data: State<'_, GameDataState>) -> Vec<CountryType
     game_data
         .loaded()
         .map_or_else(Vec::new, |gd| gd.country_type_views())
+}
+
+/// Every resource an empire can store, in definition order.
+#[tauri::command(async)]
+pub fn get_strategic_resources(game_data: State<'_, GameDataState>) -> Vec<StrategicResourceView> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.strategic_resource_views())
 }
 
 #[tauri::command(async)]

@@ -41,6 +41,7 @@ import type { ResourceIcon } from "../generated/ResourceIcon";
 import type { ShipSizeView } from "../generated/ShipSizeView";
 import type { StarClassView } from "../generated/StarClassView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
+import type { StrategicResourceView } from "../generated/StrategicResourceView";
 import type { TerraformCandidateView } from "../generated/TerraformCandidateView";
 import type { TextureView } from "../generated/TextureView";
 import type { WorkshopLinks } from "../generated/WorkshopLinks";
@@ -335,6 +336,11 @@ export function getShipSizes(): Promise<ShipSizeView[]> {
 /** Every country type of the loaded game data, sorted by name; empty without it. */
 export function getCountryTypes(): Promise<CountryTypeView[]> {
   return invoke<CountryTypeView[]>("get_country_types");
+}
+
+/** Every resource an empire can store, in definition order; empty without game data. */
+export function getStrategicResources(): Promise<StrategicResourceView[]> {
+  return invoke<StrategicResourceView[]>("get_strategic_resources");
 }
 
 export function getResourceIcons(): Promise<ResourceIcon[]> {

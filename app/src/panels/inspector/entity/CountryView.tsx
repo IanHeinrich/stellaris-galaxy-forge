@@ -42,6 +42,7 @@ import { Icon } from "../../parts";
 import { LinkRow, LockedRow, Properties, PropertyRow } from "../parts";
 import { EntityView } from "./EntityView";
 import { PrecursorBlock } from "./PrecursorBlock";
+import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "./entity.css";
 import { useEntityView } from "./useEntity";
 
@@ -362,6 +363,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
         <span className="muted mono">#{country.id}</span>
       </div>
       <NameFields country={country} />
+      <StoredResourcesBlock key={country.id} country={country.id} />
       <PrecursorBlock country={country} />
       <FlagFields country={country} />
       <MapColorFields country={country} />

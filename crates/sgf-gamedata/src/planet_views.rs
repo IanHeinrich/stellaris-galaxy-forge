@@ -247,10 +247,7 @@ impl GameData {
                 resource: resource.clone(),
                 amount: *amount,
                 name: self.name_of(resource),
-                icon: self
-                    .resource_icon(resource)
-                    .and_then(|sprite| TextureKey::sprite(&sprite, None))
-                    .map(|key| key.to_string()),
+                icon: self.resource_icon_key(resource),
             })
             .collect()
     }

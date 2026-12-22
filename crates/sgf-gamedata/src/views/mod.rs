@@ -6,6 +6,7 @@ mod countries;
 mod galaxy;
 mod initializers;
 mod playset;
+mod resources;
 mod roll;
 mod summary;
 
@@ -17,6 +18,7 @@ pub use countries::{CountryTypeView, FlagParts, MapColor, ShipSizeView, Starbase
 pub use galaxy::{GalaxyShapeView, GalaxySizeView, PrecursorView};
 pub use initializers::{InitPlanetView, InitializerDefinition, InitializerView, InlineScriptCall};
 pub use playset::{ModView, PaintModView, WorkshopLinks};
+pub use resources::StrategicResourceView;
 pub use roll::{PlaceholderBody, RolledBody, RolledStructure, SystemRoll};
 pub use summary::{BeltKindView, DiagnosticView, GameDataChanged, GameDataSummary, WatchView};
 

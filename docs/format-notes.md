@@ -1322,6 +1322,21 @@ for planets or deposits.
 - The station ship's `graphical_culture` is the starbase's culture.
   Every station ship in both 4.x samples names one.
 
+## Stored resources
+
+- A country keeps what it has stored in
+  `modules/standard_economy_module/resources`, one `<resource>=<amount>`
+  line each, in the order of the install's `common/strategic_resources`.
+  Nothing else in the save repeats the amounts.
+- Zeros are never written. A country with nothing stored has the module
+  and no `resources` block.
+- Pre-FTL civilisations, marauders and most enclaves have no
+  `standard_economy_module`.
+- The storage limit isn't in the save. In 4.6.2 an amount over it loads,
+  and at the end of the month the game cuts it to the limit and sells or
+  loses the rest. A negative amount loads too, and the next income is
+  added to it.
+
 ## Flags
 
 - The galaxy, a system, a planet and a country each keep their flags in

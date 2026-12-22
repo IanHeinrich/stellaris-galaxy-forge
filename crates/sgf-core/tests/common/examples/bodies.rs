@@ -94,6 +94,12 @@ pub(super) fn examples() -> Vec<Example> {
             value: None,
             custom_name: true,
         }),
+        Example::save(Op::SetStoredResource {
+            country: 0,
+            resource: "energy".to_owned(),
+            amount: 500.0,
+            after: Vec::new(),
+        }),
         Example::save(Op::AddSystemFromSpec {
             spec: crate::common::spec::dorellion(),
         }),

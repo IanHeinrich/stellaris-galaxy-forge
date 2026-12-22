@@ -262,6 +262,7 @@ save_keys! {
     SPECIES_DB = "species_db",
     SPECIES_INFORMATION = "species_information",
     SPY_NETWORKS = "spy_networks",
+    STANDARD_ECONOMY_MODULE = "standard_economy_module",
     STARBASES = "starbases",
     STARBASE_MGR = "starbase_mgr",
     STAR_CLASS = "star_class",

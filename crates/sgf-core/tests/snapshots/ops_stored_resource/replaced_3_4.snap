@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set empire #0's unity from 80.13 to 1,000.25
+inverse: SetStoredResource { country: 0, resource: "unity", amount: 80.13, after: [] }
+
+--- gamestate
++++ gamestate
+@@ -598050,7 +598050,7 @@
+ 					society_research=64.992
+ 					engineering_research=73.992
+ 					influence=109.79998
+-					unity=80.13
++					unity=1000.25
+ 					consumer_goods=108.538
+ 					alloys=139.8265
+ 				}
