@@ -1,0 +1,20 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Changed Test Empire #0's ethics from ethic_egalitarian, ethic_xenophobe and ethic_materialist to ethic_materialist and ethic_fanatic_xenophobe
+inverse: SetEmpireEthics { country: 0, ethics: ["ethic_egalitarian", "ethic_xenophobe", "ethic_materialist"] }
+
+--- gamestate
++++ gamestate
+@@ -417405,9 +417405,8 @@
+ 		{
+ 			ethics=
+ 			{
+-				"ethic_egalitarian"
+-				"ethic_xenophobe"
+ 				"ethic_materialist"
++				"ethic_fanatic_xenophobe"
+ 			}
+ 		}
+ 		fleet_template_manager=

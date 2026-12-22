@@ -1,0 +1,63 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Removed the civic civic_fanatic_purifiers and its council seat from empire #1
+inverse: RestoreEntities "Undid: Removed the civic civic_fanatic_purifiers and its council seat from empire #1"
+  Country 1 (28216 bytes)
+  Leader 100 (865 bytes)
+  CouncilPosition 100663307 (83 bytes)
+
+--- gamestate
++++ gamestate
+@@ -394469,13 +394469,12 @@
+ 			authority="auth_democratic"
+ 			civics=
+ 			{
+-				"civic_fanatic_purifiers"
+ 				"civic_galactic_curators"
+ 			}
+ 			origin="origin_default"
+ 			council_positions=
+ 			{
+-				100663305 100663306 100663307 
++				100663305 100663306 
+ 			}
+ 			council_agenda="agenda_arkship_engineering_civilian"
+ 			council_agenda_progress=3500
+@@ -394484,7 +394483,6 @@
+ 			{
+ 				"councilor_defense_nomadic"
+ 				"councilor_research_nomadic"
+-				"councilor_fanatic_purifiers"
+ 			}
+ 		}
+ 		personality="fanatic_purifiers"
+@@ -442767,13 +442765,6 @@
+ 		creator=1
+ 		class="commander"
+ 		tier="leader_tier_default"
+-		council_location=
+-		{
+-			type=council_position
+-			assignment=none
+-			id=100663307
+-			position=0
+-		}
+ 		date=		"2200.01.01"
+ 		recruitment_date=		"2200.01.01"
+ 		age=32
+@@ -1043676,12 +1043667,7 @@
+ 			type="councilor_research_nomadic"
+ 			leader=100663316
+ 		}
+-		100663307=
+-		{
+-			country=1
+-			type="councilor_fanatic_purifiers"
+-			leader=100
+-		}
++		100663307=none
+ 	}
+ }
+ automation_resources=

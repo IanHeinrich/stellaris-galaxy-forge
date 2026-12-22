@@ -5,6 +5,7 @@ import type { EntitySchema } from "../../../generated/EntitySchema";
 import type { EntitySource } from "../../../generated/EntitySource";
 import type { EntityView } from "../../../generated/EntityView";
 import type { FieldSchema } from "../../../generated/FieldSchema";
+import type { GovernmentView } from "../../../generated/GovernmentView";
 import type { LeaderView } from "../../../generated/LeaderView";
 import type { PlanetPage } from "../../../generated/PlanetPage";
 import type { ResourceAmount } from "../../../generated/ResourceAmount";
@@ -102,6 +103,17 @@ export function useLeaders(country: number): Read<LeaderView[]> {
   const error = useEntityStore((s) => s.errors.get(leadersKey(country)));
   useEffect(() => request(country), [request, country, version]);
   return { value, error };
+}
+
+/**
+ * Save country `country`'s government, `null` for one without any: asked for again as its stored
+ * resources are, and when the game data changes.
+ */
+export function useGovernment(country: number): GovernmentView | null | undefined {
+  const request = useEntityStore((s) => s.requestGovernment);
+  const version = useEntityStore((s) => s.version);
+  useEffect(() => request(country), [request, country, version]);
+  return useEntityStore((s) => s.governments.get(country));
 }
 
 /** A kind's schema, which crosses IPC once and then answers every entity of that kind. */

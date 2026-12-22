@@ -6,6 +6,8 @@ export interface RemoveAction {
   title: string;
   label: string;
   run: () => void;
+  /** It can't be taken off now; `title` says why. */
+  disabled?: boolean;
   /** The id of what describes the row, while it shows. */
   describedBy?: string;
 }
@@ -19,6 +21,7 @@ export function RemoveButton({ remove, className }: { remove: RemoveAction; clas
       title={remove.title}
       aria-label={remove.label}
       aria-describedby={remove.describedBy}
+      disabled={remove.disabled}
       onClick={remove.run}
     >
       ✕

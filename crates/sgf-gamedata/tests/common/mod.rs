@@ -27,6 +27,10 @@ pub const SAMPLE_4_5: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../testdata/4.5-day-one.sav"
 );
+pub const SAMPLE_4_6: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../testdata/4.6-day-one.sav"
+);
 
 /// Free ground beside the player's home system 169, where the spike's system stood.
 pub const SPOT: (f64, f64) = (-292.23404, -137.62265);
@@ -37,6 +41,8 @@ static SAMPLE_DOCUMENT: LazyLock<Document> =
     LazyLock::new(|| Document::load(SAMPLE).expect("load the 4.4 sample"));
 static SAMPLE_4_5_DOCUMENT: LazyLock<Document> =
     LazyLock::new(|| Document::load(SAMPLE_4_5).expect("load the 4.5 sample"));
+static SAMPLE_4_6_DOCUMENT: LazyLock<Document> =
+    LazyLock::new(|| Document::load(SAMPLE_4_6).expect("load the 4.6 sample"));
 
 /// The 4.4 sample, read and indexed once per binary. Each call gets a session of its own.
 pub fn open_4_4() -> Session {
@@ -48,6 +54,12 @@ pub fn open_4_4() -> Session {
 pub fn open_4_5() -> Session {
     Session::from_document(Some(PathBuf::from(SAMPLE_4_5)), SAMPLE_4_5_DOCUMENT.clone())
         .expect("open the 4.5 sample")
+}
+
+/// The 4.6 sample, read and indexed once per binary. Each call gets a session of its own.
+pub fn open_4_6() -> Session {
+    Session::from_document(Some(PathBuf::from(SAMPLE_4_6)), SAMPLE_4_6_DOCUMENT.clone())
+        .expect("open the 4.6 sample")
 }
 
 /// The 4.5 sample with `edit` applied to its gamestate, as a session with no path.

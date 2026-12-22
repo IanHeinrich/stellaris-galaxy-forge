@@ -89,6 +89,28 @@ fn a_scope_placeholder_reads_as_what_it_names() {
     );
 }
 
+/// The game's texts link words to a tooltip, by the words written or by the name of the thing.
+#[test]
+fn a_tooltip_link_in_a_description_reads_as_its_words() {
+    let (_dir, gd) = common::hand_written(&[
+        ("common/scripted_variables/00_fx.txt", ""),
+        (
+            "localisation/english/fx_l_english.yml",
+            "l_english:\n\
+         governor:0 \"Governor\"\n\
+         concept_governor:0 \"$governor$\"\n\
+         trait_aquatic:0 \"Aquatic\"\n\
+         fx_links:0 \"A ['concept_governor'] may ['concept_governor', Govern] with the §Y['trait:trait_aquatic']§! trait\"\n",
+        ),
+    ]);
+    let plain = "A Governor may Govern with the Aquatic trait";
+    assert_eq!(gd.loc.description("fx_links").as_deref(), Some(plain));
+    assert_eq!(
+        gd.loc.rich("fx_links").as_deref(),
+        Some("A Governor may Govern with the §YAquatic§! trait")
+    );
+}
+
 #[test]
 fn later_layers_win_and_replace_files_win_over_all() {
     let gd = common::cached_fixture_with_mods();

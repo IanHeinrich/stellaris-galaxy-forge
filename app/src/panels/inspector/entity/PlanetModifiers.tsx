@@ -12,11 +12,10 @@ import { useT } from "../../../store/languageStore";
 import { Section } from "../parts";
 import { ModifierArt } from "./ModifierArt";
 import { MODIFIER_PICKER } from "./ModifierPicker";
-import { PickedRow } from "./PickedRow";
+import { PickedCardRow } from "./PickedCardRow";
 import type { Spread } from "./RowParts";
 import { modifierCard } from "./modifierCard";
-import { EffectSummary, HoverCard } from "../HoverCard";
-import { useHoverCard } from "../useHoverCard";
+import { EffectSummary } from "../HoverCard";
 import { PlanetPicker } from "./PlanetPicker";
 import type { PlanetSectionProps } from "./planetSection";
 import { FeaturePool, PoolLines } from "./Pools";
@@ -24,9 +23,8 @@ import { useFeatureNamer } from "./useFeatureNamer";
 
 /**
  * A modifier's row: its first two effects and how long it lasts, its card while the pointer or
- * the focus is on it, and where editable its remove button. A row without the button takes the
- * focus itself, and whichever has the focus names the card as its description. With `spread`,
- * the row stands for several planets and says who has it.
+ * the focus is on it, and where editable its remove button. With `spread`, the row stands for
+ * several planets and says who has it.
  */
 export function ModifierRowView({
   row,
@@ -43,9 +41,6 @@ export function ModifierRowView({
   const t = useT();
   const view = row.view;
   const card = modifierCard(row);
-  const name = card.label;
-  const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
-  const focusable = onRemove === null;
   const line =
     card.effects.length === 0 ? (
       card.note
@@ -56,37 +51,25 @@ export function ModifierRowView({
       </>
     );
   return (
-    <div
-      id={id}
-      role={focusable ? "group" : undefined}
-      aria-label={focusable ? name : undefined}
-      tabIndex={focusable ? 0 : undefined}
-      aria-describedby={focusable ? describedBy : undefined}
-      {...hover}
-      {...focus}
-    >
-      <PickedRow
-        art={<ModifierArt icon={view?.icon} frame={view?.icon_frame} />}
-        name={name}
-        mono={view === undefined}
-        mark={mark}
-        lines={line === undefined ? [] : [{ className: "l2", text: line }]}
-        spread={spread}
-        remove={
-          onRemove === null
-            ? null
-            : {
-                title: row.feature
-                  ? t("entity.modifiers.remove_feature")
-                  : t("entity.modifiers.remove"),
-                label: t("entity.common.remove_named", { name }),
-                run: onRemove,
-                describedBy,
-              }
-        }
-      />
-      {shown && <HoverCard id={cardId} item={card} rowId={id} />}
-    </div>
+    <PickedCardRow
+      card={card}
+      art={<ModifierArt icon={view?.icon} frame={view?.icon_frame} />}
+      mono={view === undefined}
+      mark={mark}
+      lines={line === undefined ? [] : [{ className: "l2", text: line }]}
+      spread={spread}
+      remove={
+        onRemove === null
+          ? null
+          : {
+              title: row.feature
+                ? t("entity.modifiers.remove_feature")
+                : t("entity.modifiers.remove"),
+              label: t("entity.common.remove_named", { name: card.label }),
+              run: onRemove,
+            }
+      }
+    />
   );
 }
 

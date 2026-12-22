@@ -8,6 +8,7 @@
 //! on open and, later, [`GalaxyDelta`]s naming the systems an op re-projected.
 
 pub mod details;
+pub mod government;
 pub mod leaders;
 
 use serde::{Deserialize, Serialize};
