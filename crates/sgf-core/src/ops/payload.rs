@@ -11,6 +11,49 @@ use crate::projections::galaxy::SpawnScript;
 use crate::projections::name::NameTemplate;
 use crate::views::{Flag, OrbitPlacement};
 
+/// One setting of a save's `galaxy` block and its new value in [`Op::SetGalaxySetting`], the
+/// tag being the key the save writes.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "key", content = "value", rename_all = "snake_case")]
+pub enum GalaxySetting {
+    Difficulty(String),
+    /// `scaling_off` and its like, or the `no` and `yes` of a 3.4 save.
+    Scaling(String),
+    Aggressiveness(String),
+    CrisisType(String),
+    /// The crisis strength multiplier.
+    #[serde(rename = "crises")]
+    CrisisStrength(f64),
+    /// Years after 2200, as are the end-game and victory years.
+    MidGameStart(u32),
+    EndGameStart(u32),
+    VictoryYear(u32),
+    CosmicStormEarlyGameSpawnChanceScale(f64),
+    CosmicStormMidGameSpawnChanceScale(f64),
+    CosmicStormLateGameSpawnChanceScale(f64),
+    CosmicStormEarlyGameSpawnMaxCap(u32),
+    CosmicStormMidGameSpawnMaxCap(u32),
+    CosmicStormLateGameSpawnMaxCap(u32),
+    CosmicStormSpawnCooldownScale(f64),
+    CosmicStormDevastation(f64),
+    VoidwormsScaling(f64),
+    CutholoidsScaling(f64),
+    FallenEmpireStrengthScale(f64),
+    Technology(f64),
+    Traditions(f64),
+    TechnologyDifficultyScale(String),
+    NavalCapacityMult(f64),
+    CommandLimitGalaxyMult(f64),
+    /// What a 3.x save holds in place of `logistic_ceiling_v2`.
+    LogisticCeiling(f64),
+    LogisticCeilingV2(f64),
+    GrowthScale(f64),
+    LogisticsFleetUpkeepCosts(f64),
+    LogisticsPlanetDeficitCosts(f64),
+    IdeologyReachScaling(f64),
+}
+
 /// One star body's new planet class in [`Op::SetStarClass`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]

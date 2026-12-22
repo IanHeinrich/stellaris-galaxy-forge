@@ -1,9 +1,10 @@
 //! The examples of the ops on stars, bodies, empires, belts and wormholes, and the batch.
 use sgf_core::format::scenario::placed::{STAR_BODY, ambient_object_id, ruin_id};
+use sgf_core::message::Message;
 use sgf_core::ops::{
-    ClassChange, EmpireFlag, EventTargetOf, FlagHolder, MapColorPair, MegastructurePlace,
-    NebulaFootprint, NewBypass, NewMegastructure, NewName, NewPlanet, Op, Parent, PlanetClassRule,
-    SavedEntity, SavedTable, StarBody, SystemHeight,
+    ClassChange, EmpireFlag, EventTargetOf, FlagHolder, GalaxySetting, MapColorPair,
+    MegastructurePlace, NebulaFootprint, NewBypass, NewMegastructure, NewName, NewPlanet, Op,
+    Parent, PlanetClassRule, SavedEntity, SavedTable, StarBody, SystemHeight,
 };
 use sgf_core::projections::galaxy::LGateOutcome;
 
@@ -36,6 +37,16 @@ pub(super) fn examples() -> Vec<Example> {
     vec![
         Example::save(Op::SetLGateOutcome {
             outcome: LGateOutcome::LDrakes,
+        }),
+        Example::save(Op::SetGalaxySetting {
+            setting: GalaxySetting::Difficulty("cadet".to_owned()),
+        }),
+        Example::save(Op::RestoreGalaxySetting {
+            description: Message::new("ops.set_galaxy_setting")
+                .arg("setting", Message::new("ops.galaxy_setting.crises"))
+                .arg("value", "2"),
+            key: "crises".to_owned(),
+            text: Some("2.00".to_owned()),
         }),
         Example::save(Op::SetStarClass {
             system: 1,

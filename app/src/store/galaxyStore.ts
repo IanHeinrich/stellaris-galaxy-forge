@@ -3,6 +3,7 @@ import type { BypassLink } from "../generated/BypassLink";
 import type { CountryNode } from "../generated/CountryNode";
 import type { Flag } from "../generated/Flag";
 import type { GalaxyDelta } from "../generated/GalaxyDelta";
+import type { GalaxySettings } from "../generated/GalaxySettings";
 import type { GalaxyView } from "../generated/GalaxyView";
 import type { HeaderField } from "../generated/HeaderField";
 import type { LGate } from "../generated/LGate";
@@ -31,6 +32,8 @@ export interface GalaxyState {
   bypasses: BypassLink[];
   /** A save's L-Gate outcome as it now reads, on its own so an edit of it leaves `galaxy` alone. */
   lgate: LGate | null;
+  /** A save's settings as they now read, on their own so an edit of one leaves `galaxy` alone. */
+  settings: GalaxySettings | null;
   /** The save's global flags as they now read; empty for a scenario. */
   globalFlags: readonly Flag[];
   /** Current nodes by id, in file order. The truth for positions after deltas. */
@@ -78,6 +81,7 @@ function empty() {
     waylines: [],
     bypasses: [],
     lgate: null,
+    settings: null,
     globalFlags: [] as readonly Flag[],
     systems: new Map(),
     nebulae: [],
@@ -107,6 +111,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
       waylines: view.waylines,
       bypasses: view.bypasses,
       lgate: view.lgate,
+      settings: view.settings,
       globalFlags: view.global_flags,
       systems,
       nebulae: view.nebulae,
@@ -144,6 +149,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
     const waylines = delta.waylines ?? get().waylines;
     const bypasses = delta.bypasses ?? get().bypasses;
     const lgate = delta.lgate ?? get().lgate;
+    const settings = delta.settings ?? get().settings;
     const globalFlags = delta.global_flags ?? get().globalFlags;
     const countries = withCountries(get().countries, delta.countries);
     set({
@@ -153,6 +159,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
       waylines,
       bypasses,
       lgate,
+      settings,
       globalFlags,
       countries,
       lastDelta: delta,

@@ -39,6 +39,21 @@ export const RING_WORLD_SLACK = 5;
 /** How a save dates a flag: the hour count of year 0's first day, and the days in each of the game's months and years. */
 export const FLAG_DATES = { origin: 43800000, month_days: 30, year_days: 360 } as const;
 
+/** The first year of every game; a save writes its mid-game, end-game and victory years as years after it. */
+export const START_YEAR = 2200;
+
+/** The words each galaxy setting takes, in the setup screen's order. */
+export const SETTING_WORDS = {
+  difficulty: ["civilian", "cadet", "ensign", "captain", "commodore", "admiral", "grand_admiral"],
+  scaling: ["scaling_off", "scaling_mid", "scaling_late"],
+  aggressiveness: ["low", "normal", "high"],
+  crisis_type: ["any", "all", "prethoryn", "unbidden", "contingency", "synth_queen"],
+  technology_difficulty_scale: ["scaling_off", "scaling_low", "scaling_normal", "scaling_high", "scaling_extreme"],
+} as const;
+
+/** How a 3.4 save writes its difficulty scaling: off, then on. */
+export const OLD_SCALING_WORDS = ["no", "yes"] as const;
+
 /** The bypass types a megastructure the editor adds or moves may stand for. */
 export const MEGASTRUCTURE_BYPASS_KINDS = ["gateway", "relay_bypass", "lgate"] as const;
 

@@ -629,6 +629,9 @@ pub struct GalaxyDelta {
     /// The global flags as they now read, present only when an op rewrote them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub global_flags: Option<Vec<Flag>>,
+    /// The save's settings as they now read, present only when an op rewrote one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub settings: Option<archive::GalaxySettings>,
     /// Countries re-projected by an op; the app replaces its copy of each.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub countries: Vec<CountryNode>,

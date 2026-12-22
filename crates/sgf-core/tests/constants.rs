@@ -8,7 +8,8 @@ use sgf_core::emit::DEFAULT_SYSTEM_HEIGHT;
 use sgf_core::export::policy::LCLUSTER_PREFIX;
 use sgf_core::format::save::ring_world::{RING_SLACK, ROW_TYPE_PREFIXES, SEGMENT_CLASS_PREFIXES};
 use sgf_core::format::save::{
-    BYPASS_KINDS, FLAG_ORIGIN, MONTH_DAYS, WHOLE_ENTRIES_FROM_MAJOR, YEAR_DAYS,
+    BYPASS_KINDS, FLAG_ORIGIN, MONTH_DAYS, OLD_SCALING_WORDS, SETTING_WORDS, START_YEAR,
+    WHOLE_ENTRIES_FROM_MAJOR, YEAR_DAYS,
 };
 use sgf_core::format::scenario::ScenarioProfile;
 use sgf_core::format::scenario::fe_zone::{
@@ -137,6 +138,29 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         format!(
             "{{ origin: {FLAG_ORIGIN}, month_days: {MONTH_DAYS}, year_days: {YEAR_DAYS} }} as const"
         ),
+    );
+    constant(
+        "The first year of every game; a save writes its mid-game, end-game and victory years as years after it.",
+        "START_YEAR",
+        START_YEAR.to_string(),
+    );
+    let words = |words: &[&str]| {
+        let quoted: Vec<String> = words.iter().map(|w| format!("{w:?}")).collect();
+        format!("[{}]", quoted.join(", "))
+    };
+    let settings: Vec<String> = SETTING_WORDS
+        .iter()
+        .map(|(key, choices)| format!("  {key}: {},", words(choices)))
+        .collect();
+    constant(
+        "The words each galaxy setting takes, in the setup screen's order.",
+        "SETTING_WORDS",
+        format!("{{\n{}\n}} as const", settings.join("\n")),
+    );
+    constant(
+        "How a 3.4 save writes its difficulty scaling: off, then on.",
+        "OLD_SCALING_WORDS",
+        format!("{} as const", words(&OLD_SCALING_WORDS)),
     );
     let bypass_kinds: Vec<String> = BYPASS_KINDS.iter().map(|k| format!("{k:?}")).collect();
     constant(

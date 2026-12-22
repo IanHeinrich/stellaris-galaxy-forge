@@ -12,4 +12,12 @@ crises: number | null, mid_game_start: number | null, end_game_start: number | n
 /**
  * Years after 2200, as are `mid_game_start` and `end_game_start`.
  */
-victory_year: number | null, cosmic_storm_early_game_spawn_chance_scale: number | null, cosmic_storm_mid_game_spawn_chance_scale: number | null, cosmic_storm_late_game_spawn_chance_scale: number | null, cosmic_storm_early_game_spawn_max_cap: number | null, cosmic_storm_mid_game_spawn_max_cap: number | null, cosmic_storm_late_game_spawn_max_cap: number | null, cosmic_storm_spawn_cooldown_scale: number | null, cosmic_storm_devastation: number | null, voidworms_scaling: number | null, cutholoids_scaling: number | null, fallen_empire_strength_scale: number | null, ironman: boolean | null, core_radius: number | null, };
+victory_year: number | null, cosmic_storm_early_game_spawn_chance_scale: number | null, cosmic_storm_mid_game_spawn_chance_scale: number | null, cosmic_storm_late_game_spawn_chance_scale: number | null, cosmic_storm_early_game_spawn_max_cap: number | null, cosmic_storm_mid_game_spawn_max_cap: number | null, cosmic_storm_late_game_spawn_max_cap: number | null, cosmic_storm_spawn_cooldown_scale: number | null, cosmic_storm_devastation: number | null, voidworms_scaling: number | null, cutholoids_scaling: number | null, fallen_empire_strength_scale: number | null, 
+/**
+ * `low`, `normal` or `high`: how aggressive the AI empires are.
+ */
+aggressiveness: string | null, technology: number | null, traditions: number | null, technology_difficulty_scale: string | null, naval_capacity_mult: number | null, command_limit_galaxy_mult: number | null, 
+/**
+ * What a 3.x save writes; a 4.x save writes `logistic_ceiling_v2`.
+ */
+logistic_ceiling: number | null, logistic_ceiling_v2: number | null, growth_scale: number | null, logistics_fleet_upkeep_costs: number | null, logistics_planet_deficit_costs: number | null, ideology_reach_scaling: number | null, ironman: boolean | null, core_radius: number | null, };

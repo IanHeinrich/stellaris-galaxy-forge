@@ -1,7 +1,9 @@
 //! `common/defines`: the `NGraphics` constants the map uses to draw territory
 //! borders, their names and moons, `NCamera`'s spread of a system's space, and the `NGameplay`
-//! ones that set how many deposits a new body rolls and how far out a system's inner and outer
-//! radii lie.
+//! ones that set how many deposits a new body rolls, how far out a system's inner and outer
+//! radii lie and what the setup screen's sliders run between.
+
+use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use sgf_core::cst::Node;
@@ -127,6 +129,88 @@ pub(crate) fn system_radii(files: &ParsedDir) -> SystemRadii {
         }
     }
     out
+}
+
+/// The lowest and highest value the game's setup screen offers for a setting.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SettingRange {
+    pub min: f64,
+    pub max: f64,
+}
+
+/// Each setting of a save's `galaxy` block with a slider, and what its `NGameplay` defines
+/// start with.
+const RANGED_SETTINGS: [(&str, &str); 23] = [
+    ("mid_game_start", "MID_GAME_START"),
+    ("end_game_start", "END_GAME_START"),
+    ("victory_year", "VICTORY_YEAR"),
+    (
+        "cosmic_storm_early_game_spawn_chance_scale",
+        "COSMIC_STORM_SPAWN_CHANCE_SCALE",
+    ),
+    (
+        "cosmic_storm_mid_game_spawn_chance_scale",
+        "COSMIC_STORM_SPAWN_CHANCE_SCALE",
+    ),
+    (
+        "cosmic_storm_late_game_spawn_chance_scale",
+        "COSMIC_STORM_SPAWN_CHANCE_SCALE",
+    ),
+    (
+        "cosmic_storm_early_game_spawn_max_cap",
+        "COSMIC_STORM_SPAWN_MAX_CAP",
+    ),
+    (
+        "cosmic_storm_mid_game_spawn_max_cap",
+        "COSMIC_STORM_SPAWN_MAX_CAP",
+    ),
+    (
+        "cosmic_storm_late_game_spawn_max_cap",
+        "COSMIC_STORM_SPAWN_MAX_CAP",
+    ),
+    (
+        "cosmic_storm_spawn_cooldown_scale",
+        "COSMIC_STORM_SPAWN_COOLDOWN_SCALE",
+    ),
+    ("cosmic_storm_devastation", "COSMIC_STORM_DEVASTATION"),
+    ("voidworms_scaling", "VOIDWORMS_SCALING"),
+    ("cutholoids_scaling", "CUTHOLOIDS_SCALING"),
+    (
+        "fallen_empire_strength_scale",
+        "FALLEN_EMPIRE_STRENGTH_SCALE",
+    ),
+    ("technology", "TECH_COST"),
+    ("traditions", "TRADITION_COST"),
+    ("naval_capacity_mult", "NAVAL_CAPACITY_MULT"),
+    ("command_limit_galaxy_mult", "COMMAND_LIMIT_MULT"),
+    ("logistic_ceiling_v2", "LOGISTIC_CEILING"),
+    ("growth_scale", "GROWTH_SCALE"),
+    ("logistics_fleet_upkeep_costs", "LOGISTICS_FLEET_UPKEEP"),
+    ("logistics_planet_deficit_costs", "LOGISTICS_PLANET_DEFICIT"),
+    ("ideology_reach_scaling", "IDEOLOGIES_SCALING"),
+];
+
+/// Each setting's range by the key a save writes it under, from `NGameplay`'s `*_MIN` and
+/// `*_MAX`, a later value replacing an earlier one. One whose range no file gives has none.
+pub(crate) fn setting_ranges(files: &ParsedDir) -> BTreeMap<String, SettingRange> {
+    let last = |key: &str| {
+        files
+            .roots()
+            .flat_map(|(root, src)| {
+                root.find_all("NGameplay", src)
+                    .filter_map(move |gameplay| field(gameplay, key, src))
+            })
+            .last()
+    };
+    RANGED_SETTINGS
+        .iter()
+        .filter_map(|(setting, prefix)| {
+            let min = last(&format!("{prefix}_MIN"))?;
+            let max = last(&format!("{prefix}_MAX"))?;
+            Some(((*setting).to_owned(), SettingRange { min, max }))
+        })
+        .collect()
 }
 
 fn field(node: &Node, key: &str, src: &[u8]) -> Option<f64> {

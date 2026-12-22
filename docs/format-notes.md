@@ -161,6 +161,29 @@ for planets or deposits.
   those signs.
 - `galaxy_radius=499.9288` sits at top level.
   `galaxy={ core_radius=112.5 ... }` holds the generation settings.
+- The template, shape, empire counts and other generation settings in the
+  `galaxy` block are read once, when the galaxy is made. Others are read
+  while the save is played. The saves hold no copy of the difficulty
+  modifiers, so the game applies them from `difficulty`, and scripts read
+  `crisis_type`, `crises` (the crisis strength) and the stage and victory
+  years when they need them. The editor treats `scaling`,
+  `aggressiveness` and the storm, void worm, cutholoid, fallen empire,
+  cost, logistics, capacity, growth and ideology numbers the same way. I
+  have not checked in game that a change to those takes effect.
+- `mid_game_start`, `end_game_start` and `victory_year` count years from
+  2200. A victory year already reached loads. The end-of-game screen comes
+  on the next day played, and Continue works (4.6.2, with
+  `victory_year=1` in 2201). With `mid_game_start=1` the
+  `mid_game_years_passed` trigger counts from 2201.
+  `difficulty=grand_admiral`, `crisis_type=contingency` and `crises=0.25`
+  written into a running game are still in the block when the game saves
+  again (4.6.2).
+- The block differs by version. 3.4 writes `scaling=no`, where later saves
+  write `scaling_off`, and `logistic_ceiling`, where 4.x writes
+  `logistic_ceiling_v2`. 3.4 has no storm, void worm, cutholoid, tradition
+  or naval keys, and 4.6 adds `ideologies_enabled` and
+  `ideology_reach_scaling`. In 3.4 and 4.4 the block also holds the
+  `design={ ... }` entries, after its settings.
 - Everything inside a system has `coordinate={ x y origin=<system id> }`,
   relative to the star at (0,0). That covers planets, fleets, ambient
   objects, wormhole endpoints and megastructures. Only

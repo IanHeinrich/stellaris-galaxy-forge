@@ -92,7 +92,7 @@ pub use registries::bypasses::Bypasses;
 pub use registries::colony_types::ColonyTypes;
 pub use registries::colors::Colors;
 pub use registries::country_types::CountryTypes;
-pub use registries::defines::{DepositDefines, GraphicsDefines};
+pub use registries::defines::{DepositDefines, GraphicsDefines, SettingRange};
 pub use registries::deposit_categories::DepositCategories;
 pub use registries::deposits::Deposits;
 pub use registries::dig_site_types::DigSiteTypes;
@@ -182,6 +182,8 @@ pub struct GameData {
     pub deposit_defines: Arc<DepositDefines>,
     /// `NGameplay`'s rules for how far out a system's inner and outer radii lie.
     pub system_radii: SystemRadii,
+    /// `NGameplay`'s range for each galaxy setting with a slider, by the key a save writes.
+    pub setting_ranges: Arc<BTreeMap<String, SettingRange>>,
     /// `common/scripted_triggers`, which a deposit's `potential` and `drop_weight` call.
     pub scripted_triggers: Arc<ScriptedTriggers>,
     pub loc: Arc<Localisation>,
@@ -531,6 +533,7 @@ impl GameData {
         let border = GraphicsDefines::load(&define_files);
         let deposit_defines = DepositDefines::load(&define_files);
         let system_radii = registries::defines::system_radii(&define_files);
+        let setting_ranges = registries::defines::setting_ranges(&define_files);
         meter.step("models");
         let models = textures::Assets::read(&layout, &mut diagnostics, meter);
         let planet_classes = Arc::new(planet_classes);
@@ -576,6 +579,7 @@ impl GameData {
             border: Arc::new(border),
             deposit_defines: Arc::new(deposit_defines),
             system_radii,
+            setting_ranges: Arc::new(setting_ranges),
             scripted_triggers: Arc::new(scripted_triggers),
             loc: Arc::default(),
             diagnostics,
