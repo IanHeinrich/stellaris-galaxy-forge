@@ -88,6 +88,22 @@ export function fleetSides(
   return { empire, fauna };
 }
 
+/** Whether `f` stands in its system on its own: it is no station, or it is a guardian. */
+export function standsAlone(f: FleetSummary): boolean {
+  return f.station !== true || f.boss === true;
+}
+
+/** The system whose cached details list fleet `id` as one that stands alone, or null while none do. */
+export function systemOfFleet(
+  details: ReadonlyMap<number, SystemDetails>,
+  id: number,
+): number | null {
+  for (const system of details.values()) {
+    if (system.fleets_present.some((f) => f.id === id && standsAlone(f))) return system.id;
+  }
+  return null;
+}
+
 /** What a guardian and a monster are called, on their pages and wherever one is named. */
 export const FLEET_KINDS = {
   guardian: "details.fleets.guardian",

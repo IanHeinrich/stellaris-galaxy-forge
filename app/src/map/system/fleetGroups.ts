@@ -227,11 +227,11 @@ function sameMark(a: SceneStructure, b: SceneStructure): boolean {
 
 /**
  * `ctx`'s structures with its fleets grouped as they are drawn at camera scale `scale`, clear of
- * its stars and starbases. The groups hold through the zoom step the scale is in, and the answer is
- * `last` again where it draws the same.
+ * its stars and starbases, and one being dragged on its own at its point. The groups hold through
+ * the zoom step the scale is in, and the answer is `last` again where it draws the same.
  */
 export function groupFleets(
-  ctx: Pick<SystemContext, "structures" | "bodies" | "details">,
+  ctx: Pick<SystemContext, "structures" | "bodies" | "details" | "drag">,
   scale: number,
   last: readonly SceneStructure[] = ctx.structures,
 ): readonly SceneStructure[] {
@@ -239,10 +239,13 @@ export function groupFleets(
   if (fleets.length === 0 || scale <= 0) return ctx.structures;
   const step = zoomStep(scale);
   const summaries = new Map(ctx.details?.fleets_present.map((f) => [f.id, f]));
-  const groups = groupsOf(fleets, summaries, obstaclesOf(ctx, step), step);
+  const isHeld = (s: SceneStructure) => s.id === ctx.drag?.fleet;
+  const parked = fleets.filter((s) => !isHeld(s));
+  const groups = groupsOf(parked, summaries, obstaclesOf(ctx, step), step);
   const next = [
     ...ctx.structures.filter((s) => s.kind !== "fleet"),
     ...groups.flatMap((group) => group.marks),
+    ...fleets.filter(isHeld),
   ];
   const same = next.length === last.length && next.every((s, i) => sameMark(s, last[i]));
   return same ? last : next;

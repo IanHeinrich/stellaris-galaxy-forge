@@ -85,7 +85,7 @@ function pointerOf(input: SystemInput): DragPointer {
   return { wx, wy, shift, ctrl, scale };
 }
 
-/** The menu a right-click opens: a body's, a belt's, a megastructure's, or the space's. */
+/** The menu a right-click opens: a body's, a belt's, a megastructure's, a fleet's, or the space's. */
 function menuTarget(system: number, { target, wx, wy }: SystemInput): ContextTarget {
   if (target?.kind === "body") return { kind: "body", system, id: target.id };
   const menu = isStructure(target) ? STRUCTURE_KINDS[target.kind].menu(system, target.id) : null;

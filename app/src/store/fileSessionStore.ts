@@ -244,8 +244,13 @@ export interface FileSessionState {
   resumePausedSave(): Promise<void>;
   /** Drops the paused save, writing nothing and agreeing to nothing. */
   dismissPausedSave(): void;
-  /** What an edit reported about the file it belongs to. */
-  noteEdit(patch: { issues: Issue[]; dirty: boolean; title?: string }): void;
+  /** What an edit left of the session; `meta` is null for a document without any. */
+  noteEdit(patch: {
+    issues: Issue[];
+    dirty: boolean;
+    title?: string;
+    meta?: SaveMeta | null;
+  }): void;
   setError(message: string | null): void;
   setNotice(message: string | null): void;
 }
@@ -401,8 +406,14 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
     });
   },
 
-  noteEdit({ issues, dirty, title }) {
-    set({ dirty, error: null, errorKind: null, ...(title === undefined ? {} : { title }) });
+  noteEdit({ issues, dirty, title, meta }) {
+    set({
+      dirty,
+      error: null,
+      errorKind: null,
+      ...(title === undefined ? {} : { title }),
+      ...(meta == null ? {} : { meta }),
+    });
     useIssuesStore.getState().setFindings(issues);
   },
 

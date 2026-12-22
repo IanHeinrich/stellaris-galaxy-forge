@@ -387,10 +387,6 @@
     "text": "星系",
     "from": "9b81c035"
   },
-  "galaxy.view.meta_line": {
-    "text": "{date} · {version}",
-    "from": "581a7a67"
-  },
   "galaxy.view.open_a_save": {
     "text": "打开一个存档即可查看其星系。",
     "from": "5a39fcff"

@@ -52,13 +52,14 @@ export interface Read<T> {
   error: string | undefined;
 }
 
-/** One level of an entity, asked for the first time it is shown. */
+/** One level of an entity, asked for the first time it is shown and again once an edit has dropped it. */
 export function useEntityView(addr: EntityAddr, path: readonly string[]): Read<EntityView> {
   const key = viewKey(addr, path);
   const request = useEntityStore((s) => s.request);
   const value = useEntityStore((s) => s.views.get(key));
   const error = useEntityStore((s) => s.errors.get(key));
-  useEffect(() => request(addr, path), [request, addr, path]);
+  const version = useEntityStore((s) => s.version);
+  useEffect(() => request(addr, path), [request, addr, path, version]);
   return { value, error };
 }
 
@@ -67,7 +68,8 @@ export function useEntitySource(addr: EntityAddr): Read<EntitySource> {
   const request = useEntityStore((s) => s.requestSource);
   const value = useEntityStore((s) => s.sources.get(key));
   const error = useEntityStore((s) => s.errors.get(`source/${key}`));
-  useEffect(() => request(addr), [request, addr]);
+  const version = useEntityStore((s) => s.version);
+  useEffect(() => request(addr), [request, addr, version]);
   return { value, error };
 }
 

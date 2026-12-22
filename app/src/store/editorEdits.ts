@@ -62,13 +62,15 @@ export function editPipeline(
 ): EditPipeline {
   function applyEdit(result: EditResult): void {
     useGalaxyStore.getState().applyDelta(result.delta);
-    useFileSessionStore
-      .getState()
-      .noteEdit({ issues: result.issues, dirty: result.dirty, title: result.title });
+    const { issues, dirty, title, meta } = result;
+    const { meta: held, noteEdit } = useFileSessionStore.getState();
+    const redated = meta !== null && meta.date !== held?.date;
+    noteEdit({ issues, dirty, title, meta });
     set({ history: result.history });
     const touched = touchedSystems(result);
     useScriptsStore.getState().invalidate([...touched]);
-    useEntityStore.getState().noteEdit(result);
+    if (redated) useEntityStore.getState().invalidateAll();
+    else useEntityStore.getState().noteEdit(result);
     useEmpirePrecursorStore.getState().noteEdit(result);
     const before = get().selection;
     const pairs = renumbering(result.delta);

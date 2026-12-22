@@ -12,6 +12,10 @@
   "galaxy.counts.radius": "Radius",
   "galaxy.counts.systems": "Systems",
   "galaxy.counts.title": "Galaxy",
+  "galaxy.date.title": "Campaign",
+  "galaxy.date.label": "Date",
+  "galaxy.date.hint": "Ages and timers keep their time left",
+  "galaxy.date.not_a_date": "That isn't a date. Type it as year.month.day, such as 2250.01.01.",
   "galaxy.file.cloud_warning": "This save sits in Steam Cloud; Steam may overwrite it with its cloud copy.",
   "galaxy.file.not_saved": "not saved yet",
   "galaxy.file.path": "Path",
@@ -126,6 +130,5 @@
   "galaxy.shapes.title": "The shapes the header names. The new-game screen lists a static map as a galaxy size and then offers no shape, so this changes nothing there. Elliptical is the safe choice, and the Paint a Galaxy mod asks for a vanilla shape.",
   "galaxy.shapes.unknown": "(not in loaded game data)",
   "galaxy.view.default_title": "Galaxy",
-  "galaxy.view.meta_line": "{date} · {version}",
   "galaxy.view.open_a_save": "Open a save to look at its galaxy."
 }
