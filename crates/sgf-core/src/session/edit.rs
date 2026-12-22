@@ -4,7 +4,7 @@ use super::game_data::draw_rolled_stars;
 use super::{Created, OpResult, Session};
 use crate::format::Format;
 use crate::ops::{self, Applied, DetailsReach, Op, OpError, Subject};
-use crate::projections::galaxy::{BypassLink, GalaxyGraph, Wayline};
+use crate::projections::galaxy::{BypassLink, GalaxyGraph, Wayline, Waystation};
 use crate::views::HistoryEntry;
 
 impl Session {
@@ -111,6 +111,7 @@ impl Session {
 /// The lists the graph derives whole after an edit, as they stood before it, so a result
 /// reports each only when the edit changed it.
 struct Derived {
+    waystations: Vec<Waystation>,
     waylines: Vec<Wayline>,
     bypasses: Vec<BypassLink>,
 }
@@ -118,6 +119,7 @@ struct Derived {
 impl Derived {
     fn of(graph: &GalaxyGraph) -> Self {
         Self {
+            waystations: graph.waystations.clone(),
             waylines: graph.waylines.clone(),
             bypasses: graph.bypasses.clone(),
         }
@@ -169,6 +171,7 @@ fn result(
         inverse: applied.inverse.clone(),
         subjects: applied.touched.clone(),
         touched,
+        waystations: (graph.waystations != before.waystations).then(|| graph.waystations.clone()),
         waylines: (graph.waylines != before.waylines).then(|| graph.waylines.clone()),
         bypasses: (graph.bypasses != before.bypasses).then(|| graph.bypasses.clone()),
         renumbered,

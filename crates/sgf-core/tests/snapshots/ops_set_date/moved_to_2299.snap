@@ -1,0 +1,49 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+    4  ambient_object/#/flags/<flag>  62808000 -> 63671280
+    1  colony/#/manual_designation_changed_date  "2200.01.01" -> "2299.12.01"
+   76  country/#/flags/<flag>  62808000 -> 63671280
+   44  country/#/flags/<flag>/flag_date  62808000 -> 63671280
+   45  country/#/government_date  "2220.07.21" -> "2320.06.21"
+   45  country/#/last_changed_country_type  "2200.01.01" -> "2299.12.01"
+   45  country/#/last_date_at_war  "2200.01.01" -> "2299.12.01"
+   16  country/#/next_election  "2220.01.01" -> "2319.12.01"
+   65  country/#/timeline_events/_/date  "2200.01.01" -> "2299.12.01"
+    1  date  "2200.01.01" -> "2299.12.01"
+    3  exhibits/#/specimen/date_added  "2200.01.01" -> "2299.12.01"
+    3  exhibits/#/specimen/exhibition_date  "2200.01.01" -> "2299.12.01"
+    6  flags/<flag>  62808000 -> 63671280
+    2  flags/<flag>/flag_date  62808000 -> 63671280
+   86  fleet/#/flags/<flag>  62808000 -> 63671280
+ 1713  galactic_object/#/flags/<flag>  62808000 -> 63671280
+  113  leaders/#/date  "2200.01.01" -> "2299.12.01"
+   33  leaders/#/date_added  "2200.01.01" -> "2299.12.01"
+    8  leaders/#/flags/<flag>  62808000 -> 63671280
+   80  leaders/#/recruitment_date  "2200.01.01" -> "2299.12.01"
+    1  megastructures/#/flags/<flag>  62808000 -> 63671280
+    1  message/date  "2200.01.01" -> "2299.12.01"
+    1  message/end  "2200.04.01" -> "2300.03.01"
+   16  patron_relations/#/patron_relation_start_date  "2200.01.01" -> "2299.12.01"
+   21  planets/planet/#/colonize_date  "2016.05.09" -> "2116.04.09"
+  262  planets/planet/#/flags/<flag>  62808000 -> 63671280
+   22  planets/planet/#/flags/<flag>/flag_date  62808000 -> 63671280
+    1  ships/#/colonize_date  "2016.05.09" -> "2116.04.09"
+ 1984  ships/#/construction_date  "2200.01.01" -> "2299.12.01"
+   12  ships/#/flags/<flag>  62808000 -> 63671280
+    3  ships/#/flags/<flag>/flag_date  62808000 -> 63671280
+  866  ships/#/maturation_date  "2200.01.01" -> "2299.12.01"
+    6  species_db/#/flags/<flag>  62808000 -> 63671280
+
+--- meta
++++ meta
+@@ -1,7 +1,7 @@
+ version="Corona Borealis v4.6.0"
+ version_control_revision=44
+ name="Red Giant Empire"
+-date="2200.01.01"
++date="2299.12.01"
+ required_dlcs=
+ {
+ 	"Ancient Relics Story Pack"

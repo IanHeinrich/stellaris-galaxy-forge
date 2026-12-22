@@ -8,12 +8,12 @@ use crate::format::save::added::{Table, row, rows_containing, rows_where};
 use crate::format::save::galaxy::bypasses::{NATURAL, natural_wormholes};
 use crate::format::save::write::fleets::present_fleets;
 use crate::format::save::write::megastructure_links::MEGASTRUCTURES;
-use crate::format::save::write::restore::IdLines;
+use crate::format::save::write::restore::{IdLines, live};
 use crate::format::save::write::teardown::{StarbaseTeardown, some_id, some_ids};
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::{OpError, Subject};
+use crate::ops::{OpError, SavedTable, Subject};
 use crate::projections::read;
 use crate::scan::{self, Value};
 use crate::session::Session;
@@ -21,7 +21,7 @@ use crate::session::Session;
 /// The `type` of a pre-FTL country, which goes with its homeworld.
 pub(crate) const PRIMITIVE: &str = "primitive";
 
-const CAPITAL: &str = "errors.reason.holds_capital";
+pub(crate) const CAPITAL: &str = "errors.reason.holds_capital";
 const ADDED_WORMHOLE: &str = "errors.reason.holds_added_wormhole";
 const ADDED_MEGASTRUCTURE: &str = "errors.reason.holds_added_megastructure";
 const START: &str = "errors.reason.starting_system";
@@ -93,9 +93,32 @@ fn holds_capital_arkship(s: &Session, system: u32, starbases: &[u32]) -> Result<
     for fleet in present_fleets(s, system)? {
         found.extend(StarbaseTeardown::of_fleet(doc, fleet)?);
     }
-    Ok(found
-        .iter()
-        .any(|starbase| starbase.kind == CAPITAL_ARKSHIP))
+    for starbase in &found {
+        if carries_capital(doc, starbase)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Whether starbase `starbase` is a capital arkship, or has an empire's capital aboard.
+pub(crate) fn carries_capital(
+    doc: &Document,
+    starbase: &StarbaseTeardown,
+) -> Result<bool, OpError> {
+    if starbase.kind == CAPITAL_ARKSHIP {
+        return Ok(true);
+    }
+    let mut colonies = Vec::new();
+    for &(table, id, _) in &starbase.dead {
+        if table == SavedTable::Ship
+            && let Some(ship) = live(doc, SavedTable::Ship, id)?
+        {
+            colonies.extend(some_id(&ship.node, keys::COLONY, ship.src));
+        }
+    }
+    let capitals = capitals(doc, &colonies)?;
+    Ok(capitals.iter().any(|&(_, primitive)| !primitive))
 }
 
 /// The colonies on `planets`.
