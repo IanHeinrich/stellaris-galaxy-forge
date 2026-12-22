@@ -280,9 +280,6 @@ To move a fleet to another system:
 The fleet keeps its distance and angle from the centre. In a smaller
 system it stands at the inner radius instead.
 
-A fleet in hyperspace or missing in action is in no system. To bring it
-back, pick a system on its page.
-
 A moved fleet drops its orders. A guardian or a monster drops its patrol
 too, so it stays where you put it.
 
