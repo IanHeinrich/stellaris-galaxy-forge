@@ -118,6 +118,18 @@ export async function confirmTurnedOff(session: SessionApi): Promise<boolean> {
   return ok;
 }
 
+/**
+ * Resolves true when the document may be saved over its own file: no crash may have left it half
+ * changed, or the user agrees now.
+ */
+export async function confirmEditCrashed(session: SessionApi): Promise<boolean> {
+  if (!(await ipc.editCrashed().catch(() => false))) return true;
+  return askSaveAnyway(session, {
+    title: "status.edit_crashed.title",
+    question: "status.edit_crashed.question",
+  });
+}
+
 /** Resolves true when `path` may be written: already acknowledged this session, or the user agreed now. */
 export async function confirmCloudWrite(session: SessionApi, path: string): Promise<boolean> {
   const { getState, setState } = session;

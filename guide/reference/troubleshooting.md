@@ -79,19 +79,44 @@ The Issues tab lists problems on the map, errors first. The
 [Issues](../safety/issues.md) page explains each one, what it does in
 game and how to fix it.
 
+## A part of Galaxy Forge stopped working
+
+Click "Try again" where the message is. The rest of the window still
+works, so you can save. If the message comes back, click "Report a
+problem".
+
+"Galaxy Forge hit a problem" means something went wrong and the app
+carried on. If the message says your last change may be incomplete, save
+a copy with "Save as…" in the File menu and keep the original file.
+Save asks before it writes over that file.
+
 ## Report a bug
 
-Open an issue on
-[GitHub](https://github.com/IanHeinrich/stellaris-galaxy-forge/issues)
-and attach the save or scenario if you can. That makes the problem much
-easier to reproduce. If you don't have a GitHub account, leave a comment
-on the
-[Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137)
-instead.
+1. Choose "Report a problem" in the Help menu.
+2. Read the report, then click "Copy and open Steam". Galaxy Forge copies
+   the report and opens the
+   [bug reports](https://steamcommunity.com/workshop/filedetails/discussion/3805578137/362140865547843122/)
+   on the Workshop page.
+3. Paste the report into a reply.
+4. Say what you did, what you expected and what happened instead.
 
-These help me find the problem:
+If you have a GitHub account, click "Use GitHub instead". It copies the
+report and opens a new issue to paste it into. On GitHub you can also
+attach files:
 
-- The Galaxy Forge version, from the Help menu
-- The Stellaris version and your operating system
-- The mods in your playset
-- What you did, what you expected and what happened instead
+- The save or scenario. That makes the problem much easier to reproduce.
+- The two newest log files, because each start of Galaxy Forge begins a
+  new one. "Open log folder" shows where they are.
+
+If the app won't start, write in the bug reports on the Workshop page
+yourself.
+
+### What the report contains
+
+The report lists the versions of Galaxy Forge, Stellaris and your
+operating system, your mods and the last lines of the log. The log lists
+the files you opened and saved, your edits and any errors. Names from your
+save, such as systems, empires and leaders, can appear in it. Read the
+report before you post it.
+
+The log stays on your PC. Galaxy Forge never sends it anywhere.

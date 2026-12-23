@@ -69,6 +69,8 @@ mod multi_star;
 mod multi_star_builder;
 mod naming;
 mod orbitals;
+mod paragon_events;
+mod paragon_gray;
 mod paragon_refusals;
 mod paragon_stories;
 mod paragons;

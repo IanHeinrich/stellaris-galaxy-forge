@@ -41,6 +41,7 @@ import { useGalaxyStore } from "./galaxyStore";
 import { chosenFolders, useGameDataStore } from "./gameDataStore";
 import { issuesDocument, useIssuesStore } from "./issuesStore";
 import { useKnownProblemsStore } from "./knownProblemsStore";
+import { useUnfamiliarSaveStore } from "./unfamiliarSaveStore";
 import { standingProfile, usePaintModStore } from "./paintModStore";
 import { recentText, useRecentsStore } from "./recentsStore";
 
@@ -598,6 +599,9 @@ async function openDocument(
         if (mine === opens && getState().status === "ready") {
           getState().setError(ipc.errorMessage(e));
         }
+      })
+      .finally(() => {
+        if (opened === issuesDocument()) void useUnfamiliarSaveStore.getState().read();
       });
     return true;
   } catch (e) {

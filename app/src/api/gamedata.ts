@@ -4,7 +4,7 @@
  * `app/src-tauri/src/commands/gamedata.rs`, except the editor, open and link commands, which are
  * in `commands/editors.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { AnomalyChoice } from "../generated/AnomalyChoice";
 import type { AuthorityView } from "../generated/AuthorityView";
 import type { BypassView } from "../generated/BypassView";

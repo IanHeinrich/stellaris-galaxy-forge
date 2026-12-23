@@ -255,6 +255,24 @@ impl OpSwitches {
         &self.skipped
     }
 
+    /// How many entries were read.
+    pub fn count(&self) -> usize {
+        self.entries.len()
+    }
+
+    /// The level and title of each entry in force for the Stellaris version `installed` and the
+    /// Galaxy Forge version `app` with no document open, so without those about a save's version.
+    pub fn in_force_without_a_document(
+        &self,
+        installed: Option<&str>,
+        app: &str,
+    ) -> Vec<(Level, &str)> {
+        self.ranked(&Versions::read(installed, "", app))
+            .into_iter()
+            .map(|entry| (entry.level, entry.title.as_str()))
+            .collect()
+    }
+
     /// The entries in force that have an op a document of `kind` takes, the one that answers for
     /// an op before the others that name it.
     pub(crate) fn in_force(&self, versions: &Versions, kind: DocumentKind) -> Vec<KnownProblem> {

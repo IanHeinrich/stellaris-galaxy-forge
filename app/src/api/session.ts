@@ -2,7 +2,7 @@
  * The open document's lifecycle: opening, saving, undoing and applying edits.
  * Command and argument names match `app/src-tauri/src/commands/session.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { DocumentChanged } from "../generated/DocumentChanged";
 import type { DocumentKind } from "../generated/DocumentKind";
 import type { EditResult } from "../generated/EditResult";
@@ -68,6 +68,11 @@ export function getIssues(): Promise<Issue[]> {
 /** Build the details projection so search also finds planets and fleets. */
 export function warmDetails(): Promise<Issue[]> {
   return invoke<Issue[]>("warm_details");
+}
+
+/** Whether the open save has parts in a shape the editor doesn't know; the log says which. */
+export function saveIsUnfamiliar(): Promise<boolean> {
+  return invoke<boolean>("save_is_unfamiliar");
 }
 
 /** Every megastructure, starbase and planet of the open save, with what picks its model. */

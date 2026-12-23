@@ -2,7 +2,7 @@
  * Reading one system, entity or planet of the open document, and searching it.
  * Command and argument names match `app/src-tauri/src/commands/entity.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { EntityAddr } from "../generated/EntityAddr";
 import type { EntityKind } from "../generated/EntityKind";
 import type { EntitySchema } from "../generated/EntitySchema";
@@ -113,11 +113,11 @@ export function getLeaderCandidates(id: number): Promise<LeaderCandidates> {
 }
 
 /**
- * Every paragon the install and its mods define, as the open save has them; none without game
- * data. See `get_paragons`.
+ * Every paragon the install and its mods define, as the open save has them and save country
+ * `country` can take them; none without game data. See `get_paragons`.
  */
-export function getParagons(): Promise<ParagonChoice[]> {
-  return invoke<ParagonChoice[]>("get_paragons");
+export function getParagons(country: number): Promise<ParagonChoice[]> {
+  return invoke<ParagonChoice[]>("get_paragons", { country });
 }
 
 /**

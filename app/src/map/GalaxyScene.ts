@@ -9,6 +9,7 @@ import { InteractionController } from "./interaction/InteractionController";
 import { HighlightsLayer } from "./layers/HighlightsLayer";
 import type { MapLayer } from "./layers/MapLayer";
 import { layersFor } from "./layers/registry";
+import { runEach } from "./mapFailure";
 import { EMPTY_CONTEXT, renderContext, sameContext, type RenderContext } from "./RenderContext";
 import type { Scene } from "./Scene";
 import { selectionFrame, type Frame } from "./selectionFrame";
@@ -42,25 +43,30 @@ export class GalaxyScene implements Scene, MapView {
     private readonly renderer: Renderer,
     canvas: HTMLCanvasElement,
   ) {
-    this.syncLayers();
-    this.cam.setViewport(renderer.width, renderer.height);
+    try {
+      this.syncLayers();
+      this.cam.setViewport(renderer.width, renderer.height);
 
-    this.rebuild();
-    this.fit();
-    this.interaction = new InteractionController(
-      canvas,
-      this.cam,
-      this.highlights,
-      this.layers,
-      this.drawn,
-    );
-    this.cleanups.push(() => this.interaction.dispose());
-    this.cleanups.push(
-      this.drawn.onChange((change) => {
-        for (const layer of this.layers) layer.onDrawn?.(change);
-      }),
-    );
-    this.cleanups.push(bindViewState(this));
+      this.rebuild();
+      this.fit();
+      this.interaction = new InteractionController(
+        canvas,
+        this.cam,
+        this.highlights,
+        this.layers,
+        this.drawn,
+      );
+      this.cleanups.push(() => this.interaction.dispose());
+      this.cleanups.push(
+        this.drawn.onChange((change) => {
+          for (const layer of this.layers) layer.onDrawn?.(change);
+        }),
+      );
+      this.cleanups.push(bindViewState(this));
+    } catch (error) {
+      this.dispose();
+      throw error;
+    }
   }
 
   activate(): void {
@@ -72,10 +78,14 @@ export class GalaxyScene implements Scene, MapView {
     this.interaction.deactivate();
   }
 
+  /** Lets go of everything, of a scene only partly made too: the highlights join the layers last. */
   dispose(): void {
-    for (const c of this.cleanups.splice(0)) c();
-    for (const layer of this.layers.splice(0)) layer.destroy();
-    this.root.destroy();
+    const layers = new Set([...this.layers.splice(0), this.highlights]);
+    runEach([
+      ...this.cleanups.splice(0),
+      ...[...layers].map((layer) => () => layer.destroy()),
+      () => this.root.destroy(),
+    ]);
   }
 
   /** Instantiates the layers the open document can answer for, leaving the set alone when it stands. */

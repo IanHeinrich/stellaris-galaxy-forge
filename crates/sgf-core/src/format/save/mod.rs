@@ -5,9 +5,11 @@ pub(crate) mod added;
 pub(crate) mod alloc;
 pub mod details;
 pub(crate) mod dig_sites;
+pub(crate) mod event_chains;
 pub(crate) mod event_targets;
 pub(crate) mod galaxy;
 pub(crate) mod orbital_lines;
+pub(crate) mod pending_events;
 pub(crate) mod planet_extras;
 pub(crate) mod read_spec;
 pub mod ring_world;
@@ -29,13 +31,13 @@ use crate::entity::views::EntityKind;
 use crate::format::save::write::{
     add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
     bulk, delete_fleet, delete_megastructure, delete_pre_ftl, delete_ring_world, delete_system,
-    deposits, dig_site, empire_name, event_target, flag, flags, galaxy_setting, government, lanes,
-    leader_edits, leader_roster, lgate, map_colors, move_fleet, move_megastructure, move_planet,
-    move_system, nebula, paragon, planet_class, planet_entity, planet_landscape, planet_modifier,
-    planet_ring, planet_size, pre_ftl_age, precursor, remove_planet, remove_system, rename_planet,
-    rename_system, replace_system, restore, set_date, set_megastructure_type, spawned_planet,
-    star_class, stored_resources, surveys, swap_system, system_height, system_owner, visited,
-    wormhole, wormhole_pair,
+    deposits, dig_site, empire_name, event_target, flag, flags, galaxy_setting, government, gray,
+    lanes, leader_edits, leader_roster, lgate, map_colors, move_fleet, move_megastructure,
+    move_planet, move_system, nebula, paragon, planet_class, planet_entity, planet_landscape,
+    planet_modifier, planet_ring, planet_size, pre_ftl_age, precursor, remove_planet,
+    remove_system, rename_planet, rename_system, replace_system, restore, set_date,
+    set_megastructure_type, spawned_planet, star_class, stored_resources, surveys, swap_system,
+    system_height, system_owner, visited, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -46,7 +48,7 @@ use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
 use crate::projections::read;
 use crate::scan::{self, Index, ScanError, Value};
 use crate::session::Session;
-use crate::validate::{self, Issue, references};
+use crate::validate::{self, Issue, references, unfamiliar};
 use crate::views::{Capabilities, DocumentKind, FlagLevels, MegastructureAdds, SaveMeta};
 
 pub(crate) struct Save;
@@ -374,6 +376,7 @@ impl Format for Save {
             Op::RecruitLeader { leader } => leader_roster::plan_recruit(plan, s, *leader),
             Op::AddLeader { country, leader } => leader_roster::plan_add(plan, s, *country, leader),
             Op::AddParagon { country, paragon } => paragon::plan_add(plan, s, *country, paragon),
+            Op::AddGray { country } => gray::plan_add(plan, s, *country),
             Op::RemoveLeader { leader } => leader_roster::plan_remove(plan, s, *leader),
             Op::SetLeaderEmpire { leader, country } => {
                 leader_roster::plan_set_empire(plan, s, *leader, *country)
@@ -632,6 +635,17 @@ impl Format for Save {
 
     fn references(&self, bytes: &[u8], index: &Index) -> Option<Vec<Issue>> {
         references::check(bytes, index).ok()
+    }
+
+    fn unfamiliar(&self, doc: &Document, links: Option<&[Issue]>) -> Vec<String> {
+        let (src, index) = (doc.original(), doc.index());
+        let read = match links {
+            Some(links) => Ok(links),
+            None => Err(references::check(src, index)
+                .err()
+                .map_or_else(String::new, |e| e.to_string())),
+        };
+        unfamiliar::unfamiliar(src, index, read)
     }
 
     fn title(&self, doc: &Document) -> String {

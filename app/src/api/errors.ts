@@ -23,3 +23,12 @@ export function errorRef(e: unknown): MessageRef {
 export function errorMessage(e: unknown): string {
   return messageText(errorRef(e));
 }
+
+/** What the log keeps of `error`: what it says, and where it came from when it knows. */
+export function errorText(error: unknown): string {
+  if (!(error instanceof Error)) return errorMessage(error);
+  const { stack, message } = error;
+  if (!stack) return String(error);
+  // WebKit's stacks leave the message out.
+  return stack.includes(message) ? stack : `${String(error)}\n${stack}`;
+}

@@ -106,6 +106,13 @@ pub(crate) trait Format: Sync {
         None
     }
 
+    /// What of the document as opened is in a shape the editor doesn't know, in English for the
+    /// log. `links` is what [`Self::references`] found in it. Nothing for a format that doesn't
+    /// tell.
+    fn unfamiliar(&self, _doc: &Document, _links: Option<&[Issue]>) -> Vec<String> {
+        Vec::new()
+    }
+
     /// Whether the document holds the planets, stations and fleets the details
     /// projection is built from.
     fn has_details(&self, doc: &Document) -> bool {

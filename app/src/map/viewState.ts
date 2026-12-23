@@ -29,10 +29,11 @@ import {
 } from "../store/prepareStore";
 import { useToolStore } from "../store/toolStore";
 import { useWatchlistStore } from "../store/watchlistStore";
-import { follows, type Binding, type Store } from "./follows";
+import { bindAll, follows, type Binding, type Store } from "./follows";
 import type { HighlightsLayer } from "./layers/HighlightsLayer";
 import type { MapLayer } from "./layers/MapLayer";
 import { layerShown } from "./layerVisibility";
+import { guarded } from "./mapFailure";
 import { matchingSystems } from "./matchingSystems";
 
 const EMPTY_MATCH: ReadonlySet<number> = new Set();
@@ -82,10 +83,12 @@ const BINDINGS: Array<Binding<MapView, Applied>> = [
   {
     when: "change",
     subscribe: (view) =>
-      onTextChange(() => {
-        view.refreshContext();
-        view.invalidate();
-      }),
+      onTextChange(() =>
+        guarded(() => {
+          view.refreshContext();
+          view.invalidate();
+        }),
+      ),
   },
 
   follows(
@@ -263,13 +266,7 @@ const BINDINGS: Array<Binding<MapView, Applied>> = [
 
 /** Subscribes the map to every field it follows and applies the ones standing now. */
 export function bindViewState(view: MapView): () => void {
-  const offs = BINDINGS.map((binding) => {
-    if (binding.when !== "change") binding.apply?.(view);
-    return binding.subscribe(view);
-  });
-  return () => {
-    for (const off of offs) off();
-  };
+  return bindAll(BINDINGS, view, (when) => when !== "change");
 }
 
 /** Hands a freshly made set of layers the view state the standing ones hold. */
@@ -286,7 +283,7 @@ function watches<S>(
 ): Binding<MapView, Applied> {
   return {
     when: "change",
-    subscribe: (view) => store.subscribe((state, prev) => listen(state, prev, view)),
+    subscribe: (view) => store.subscribe((state, prev) => guarded(() => listen(state, prev, view))),
   };
 }
 

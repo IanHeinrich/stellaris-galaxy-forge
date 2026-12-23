@@ -27,7 +27,7 @@ use sgf_gamedata::special::{self, SpecialKind};
 use sgf_gamedata::views::GovernmentView;
 use tauri::{AppHandle, Manager, Runtime};
 
-use super::{game_data, io_error, opened, with_open, with_session};
+use super::{blocking, game_data, opened, with_open, with_session};
 use crate::state::{GameDataState, SpecialLabels};
 
 #[tauri::command]
@@ -196,19 +196,24 @@ pub async fn get_leader_candidates<R: Runtime>(
     .await
 }
 
-/// Every paragon the install and its mods define, as the open save has them: see
-/// `GameData::paragon_choices`. None without game data; a scenario has none of them.
+/// Every paragon the install and its mods define, as the open save has them and country
+/// `country` can take them: see `GameData::paragon_choices`. None without game data; a scenario
+/// has none of them.
 #[tauri::command]
-pub async fn get_paragons<R: Runtime>(app: AppHandle<R>) -> Result<Vec<ParagonChoice>, SgfError> {
+pub async fn get_paragons<R: Runtime>(
+    app: AppHandle<R>,
+    country: u32,
+) -> Result<Vec<ParagonChoice>, SgfError> {
     let Some(gd) = app.state::<GameDataState>().loaded() else {
         return Ok(Vec::new());
     };
     // The first call reads scripts, which no other command should wait on the session for.
     let reading = Arc::clone(&gd);
-    let views = tauri::async_runtime::spawn_blocking(move || reading.paragon_views())
-        .await
-        .map_err(io_error)?;
-    with_open(app, move |session| Ok(gd.paragon_choices(views, session)?)).await
+    let views = blocking(move || reading.paragon_views()).await?;
+    with_open(app, move |session| {
+        Ok(gd.paragon_choices(views, session, country)?)
+    })
+    .await
 }
 
 /// The op that surveys every body of `systems` for save country `country`, or takes its survey

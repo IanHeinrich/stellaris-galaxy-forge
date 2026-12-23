@@ -146,6 +146,11 @@
   {"q": "paragon", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "add paragon", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "legendary leader", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
+  {"q": "gray", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
+  {"q": "add gray", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
+  {"q": "seralune", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
+  {"q": "sero", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
+  {"q": "paragon story", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "rename system", "expect": "edit/add-systems#rename-a-system"},
   {"q": "nebula", "expect": "edit/nebulae"},
   {"q": "turbulent nebula", "expect": "edit/nebulae#make-a-nebula-turbulent-or-calm"},
@@ -276,6 +281,11 @@
   {"q": "plain scenario warning", "expect": "reference/troubleshooting#open-warns-that-a-scenario-isn-t-for-paint-a-galaxy"},
   {"q": "edits gone", "expect": "reference/troubleshooting#my-edits-are-gone-when-i-load-the-save"},
   {"q": "report bug", "expect": "reference/troubleshooting#report-a-bug"},
+  {"q": "report a problem", "expect": "reference/troubleshooting#report-a-bug"},
+  {"q": "log folder", "expect": "reference/troubleshooting#report-a-bug"},
+  {"q": "what does the report contain", "expect": "reference/troubleshooting#what-the-report-contains"},
+  {"q": "stopped working", "expect": "reference/troubleshooting#a-part-of-galaxy-forge-stopped-working"},
+  {"q": "galaxy forge hit a problem", "expect": "reference/troubleshooting#a-part-of-galaxy-forge-stopped-working"},
   {"q": "plain stars", "expect": "reference/troubleshooting#stars-look-plain-and-names-look-wrong"},
   {"q": "game data", "expect": "start/game-data"},
   {"q": "locate stellaris", "expect": "start/game-data#point-it-at-stellaris"},
@@ -551,5 +561,7 @@
   {"q": "stone age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
   {"q": "remove pre-ftl civilisation", "expect": "edit/empires#remove-a-pre-ftl-civilisation"},
   {"q": "primitives", "expect": "edit/empires"},
-  {"q": "turn a pre-ftl planet into a tomb world", "expect": "edit/empires#remove-a-pre-ftl-civilisation"}
+  {"q": "turn a pre-ftl planet into a tomb world", "expect": "edit/empires#remove-a-pre-ftl-civilisation"},
+  {"q": "doesn't recognise parts of this save", "expect": "reference/versions#galaxy-forge-doesn-t-recognise-parts-of-a-save"},
+  {"q": "save not recognised after game update", "expect": "reference/versions"}
 ]

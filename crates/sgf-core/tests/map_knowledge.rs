@@ -188,8 +188,11 @@ fn surveying_systems_takes_every_body_they_list() {
 }
 
 #[test]
-fn the_galaxy_names_its_player() {
-    assert_eq!(GalaxyView::from(open_4_5().graph()).player_country, Some(0));
-    let scenario = common::examples::scenario();
-    assert_eq!(GalaxyView::from(scenario.graph()).player_country, None);
+fn the_galaxy_names_its_players() {
+    let galaxy = GalaxyView::from(open_4_5().graph());
+    assert_eq!(galaxy.player_country, Some(0));
+    assert_eq!(galaxy.player_countries, [0]);
+    let galaxy = GalaxyView::from(common::examples::scenario().graph());
+    assert_eq!(galaxy.player_country, None);
+    assert!(galaxy.player_countries.is_empty());
 }

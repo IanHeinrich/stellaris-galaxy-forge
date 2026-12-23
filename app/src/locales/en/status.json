@@ -20,6 +20,8 @@
   "status.discard.question": "Discard unsaved changes?",
   "status.disk.gone": "{file} was moved or deleted. Save writes it again.",
   "status.disk.reloaded": "Reloaded {file} after it changed on disk.",
+  "status.edit_crashed.question": "Galaxy Forge hit a problem while making it. To leave this file as it is, click Cancel and save a copy with \"Save as…\". Save anyway?",
+  "status.edit_crashed.title": "One of your changes may be incomplete",
   "status.fe_zones.needs_system": "Add a system first. A fallen empire zone belongs to one of your systems.",
   "status.fe_zones.nothing_to_fit": "The automatic fallen empire zones already stand as asked.",
   "status.flag_picker.added": "Added {name}",

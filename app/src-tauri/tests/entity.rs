@@ -361,7 +361,9 @@ country_event = {
 #[test]
 fn paragons_read_as_an_edit_left_them() {
     let w = opened(SAMPLE_45);
-    let read = || -> Vec<ParagonChoice> { invoke(&w, "get_paragons", json!({})).expect("reads") };
+    let read = || -> Vec<ParagonChoice> {
+        invoke(&w, "get_paragons", json!({ "country": 0 })).expect("reads")
+    };
     assert!(read().is_empty(), "without game data");
 
     let dir = tempfile::tempdir().expect("tempdir");
@@ -396,9 +398,13 @@ fn paragons_read_as_an_edit_left_them() {
         (read().into_iter())
             .map(|choice| {
                 let state = match choice.state {
-                    ParagonState::Alive { country, leader } => {
+                    ParagonState::Alive {
+                        country, leader, ..
+                    } => {
                         format!("{} of {country}", leader.class)
                     }
+                    ParagonState::Joined { country } => format!("joined {country:?}"),
+                    ParagonState::OnTheWay { country } => format!("on the way to {country}"),
                     ParagonState::Gone => "gone".to_owned(),
                     ParagonState::Absent => "absent".to_owned(),
                 };

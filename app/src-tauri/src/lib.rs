@@ -4,16 +4,18 @@ pub mod commands;
 pub mod editors;
 pub mod game;
 pub mod known_problems;
+pub mod log;
 pub mod state;
 pub mod views;
 pub mod watch;
 
 use sgf_gamedata::textures::Textures;
-use tauri::{Builder, Manager, RunEvent, Runtime};
+use tauri::{AppHandle, Builder, Manager, RunEvent, Runtime};
 
 /// Register state and commands. `run()` and the tests build the same app from this.
 pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
     builder
+        .manage(log::Log::default())
         .manage(state::AppState::default())
         .manage(state::GameDataState::default())
         .manage(state::BackupRecords::default())
@@ -46,6 +48,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_issues,
             commands::search,
             commands::warm_details,
+            commands::save_is_unfamiliar,
             commands::get_model_uses,
             commands::apply_op,
             commands::delete_megastructure,
@@ -196,6 +199,13 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::check_for_update,
             commands::install_update,
             commands::allow_known_problems,
+            commands::log_failure,
+            commands::log_app_error,
+            commands::problem_report,
+            commands::crashed_last_time,
+            commands::edit_crashed,
+            commands::open_log_folder,
+            commands::open_new_issue,
         ])
 }
 
@@ -206,6 +216,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
+    log::start(app.handle());
+    log::catch_panics(app.handle());
     // Not in a setup hook, which runs once the window is up and may already have sent a command.
     if let Some(origin) = known_problems::Origin::of_build(app.handle()) {
         app.state::<known_problems::KnownProblemsState>()
@@ -217,7 +229,13 @@ pub fn run() {
     }
     app.run(|app, event| {
         if let RunEvent::Exit = event {
-            app.state::<state::BackupRecords>().flushed();
+            closing(app);
         }
     });
+}
+
+/// What the app does last, whether it exits or an installer ends it.
+pub fn closing<R: Runtime>(app: &AppHandle<R>) {
+    app.state::<state::BackupRecords>().flushed();
+    app.state::<log::Log>().close();
 }

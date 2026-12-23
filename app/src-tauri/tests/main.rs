@@ -31,6 +31,7 @@ mod paint;
 mod pre_ftl;
 mod precursor;
 mod prepare;
+mod problem_report;
 mod remove_planet;
 mod save_links;
 mod scenario;

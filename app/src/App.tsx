@@ -5,20 +5,18 @@ import { documentName } from "./lib/backups";
 import { isEditableTarget } from "./lib/keys";
 import { barShows } from "./lib/visual/barMode";
 import { MapCanvas } from "./map/MapCanvas";
-import { ContextMenu } from "./panels/overlays/ContextMenu";
-import { LoadingOverlay } from "./panels/overlays/LoadingOverlay";
-import { InitializerBrowser } from "./panels/initializers/Browser";
-import { SpecialPicker } from "./panels/specialPicker/SpecialPicker";
-import { StarBuilder } from "./panels/starBuilder/StarBuilder";
-import { StarPicker } from "./panels/starPicker/StarPicker";
+import { Loading, Overlays } from "./panels/overlays/Overlays";
+import { AreaBoundary } from "./panels/Boundary";
 import { browseInitializers } from "./panels/initializerEntry";
 import { CopyNotice } from "./panels/chrome/CopyNotice";
+import { CrashNotice } from "./panels/chrome/CrashNotice";
 import { DiskChangeNotice } from "./panels/chrome/DiskChangeNotice";
 import { Dock } from "./panels/chrome/Dock";
 import { EditMenu } from "./panels/chrome/EditMenu";
 import { FileMenu } from "./panels/chrome/FileMenu";
 import { PaintBadge } from "./panels/chrome/PaintBadge";
 import { KnownProblemsNotice } from "./panels/chrome/KnownProblemsNotice";
+import { UnfamiliarSaveNotice } from "./panels/chrome/UnfamiliarSaveNotice";
 import { PaintNotice } from "./panels/chrome/PaintNotice";
 import { SceneCrumb } from "./panels/chrome/SceneCrumb";
 import { CutBar } from "./panels/chrome/CutBar";
@@ -27,24 +25,8 @@ import { TiltControl } from "./panels/chrome/TiltControl";
 import { HelpMenu } from "./panels/chrome/HelpMenu";
 import { LayersMenu } from "./panels/chrome/LayersMenu";
 import { LayerToggles } from "./panels/chrome/LayerToggles";
-import { ExportDialog } from "./panels/file/ExportDialog";
 import { Launch } from "./panels/file/Launch";
-import { NewScenarioDialog } from "./panels/file/NewScenarioDialog";
-import { OpenModeDialog } from "./panels/file/OpenModeDialog";
-import { OpenScenarioDialog } from "./panels/file/OpenScenarioDialog";
-import { MapTooltip } from "./panels/overlays/MapTooltip";
-import { FeZoneFitDialog } from "./panels/overlays/FeZoneFitDialog";
-import { AddMegastructureDialog } from "./panels/overlays/AddMegastructureDialog";
-import { AddAmbientObjectDialog } from "./panels/overlays/AddAmbientObjectDialog";
-import { SaveIssuesDialog } from "./panels/overlays/SaveIssuesDialog";
-import { ChangedOnDiskDialog } from "./panels/overlays/ChangedOnDiskDialog";
-import { KnownProblemDialog } from "./panels/overlays/KnownProblemDialog";
-import { KnownProblemsDialog } from "./panels/overlays/KnownProblemsDialog";
-import { SaveAnywayDialog } from "./panels/overlays/SaveAnywayDialog";
-import { EditorChooser } from "./panels/overlays/EditorChooser";
 import { UpdateBadge } from "./panels/chrome/UpdateBadge";
-import { UpdateDialog } from "./panels/overlays/UpdateDialog";
-import { OpenSave } from "./panels/file/OpenSave";
 import { SEARCH_INPUT_ID, Search } from "./panels/search/Search";
 import { StatusBar } from "./panels/chrome/StatusBar";
 import { ToolOptions } from "./panels/chrome/ToolOptions";
@@ -57,6 +39,7 @@ import { useGameDataStore } from "./store/gameDataStore";
 import { useT } from "./store/languageStore";
 import { useLayoutStore } from "./store/layoutStore";
 import { usePaintModStore } from "./store/paintModStore";
+import { useProblemReportStore } from "./store/problemReportStore";
 import { useBarMode, useSceneSystem } from "./store/sceneStore";
 import { useUpdateStore } from "./store/updateStore";
 
@@ -104,17 +87,21 @@ function TopBar() {
       <TrafficLightInset />
       <img className="app-icon" src="/app-icon.png" alt="" data-tauri-drag-region />
       <nav className="menu-bar" aria-label={t("chrome.top_bar.menus")} data-tauri-drag-region>
-        <FileMenu />
-        <EditMenu />
-        <ViewMenu />
-        <HelpMenu />
+        <AreaBoundary place="bar">
+          <FileMenu />
+          <EditMenu />
+          <ViewMenu />
+          <HelpMenu />
+        </AreaBoundary>
       </nav>
-      {ready && <FileState />}
-      <Search />
-      <span className="spacer" data-tauri-drag-region />
-      <LayerToggles />
-      <LayersMenu />
-      <UpdateBadge />
+      <AreaBoundary place="bar">
+        {ready && <FileState />}
+        <Search />
+        <span className="spacer" data-tauri-drag-region />
+        <LayerToggles />
+        <LayersMenu />
+        <UpdateBadge />
+      </AreaBoundary>
       <WindowControls />
     </header>
   );
@@ -131,7 +118,6 @@ function App() {
   const barMode = useBarMode();
   const rail = barShows(barMode, "rail");
   const tools = barShows(barMode, "tools");
-  const openDialog = useLayoutStore((s) => s.openDialog);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -173,6 +159,10 @@ function App() {
   }, []);
 
   useEffect(() => {
+    void useProblemReportStore.getState().start();
+  }, []);
+
+  useEffect(() => {
     void usePaintModStore.getState().refresh();
   }, []);
 
@@ -195,46 +185,48 @@ function App() {
   return (
     <div className="app">
       <TopBar />
-      <CopyNotice />
-      <PaintNotice />
-      <DiskChangeNotice />
-      <KnownProblemsNotice />
+      <AreaBoundary place="row">
+        <CrashNotice />
+        <CopyNotice />
+        <PaintNotice />
+        <DiskChangeNotice />
+        <KnownProblemsNotice />
+        <UnfamiliarSaveNotice />
+      </AreaBoundary>
       <div className="main">
-        {status === "ready" && rail && <ToolRail />}
+        {status === "ready" && rail && (
+          <AreaBoundary place="rail">
+            <ToolRail />
+          </AreaBoundary>
+        )}
         <div className="map-area">
-          <MapCanvas />
-          {status === "ready" && tools && <ToolOptions />}
-          {status === "ready" && shown !== null && <SceneCrumb system={shown} />}
-          {status === "ready" && <CutBar />}
-          {status === "ready" && <PrepareLegend />}
-          <TiltControl />
-          <ContextMenu />
-          <MapTooltip />
-          {status !== "ready" && <Launch />}
-          {status === "ready" && openDialog && <OpenSave modal />}
-          <NewScenarioDialog />
-          <FeZoneFitDialog />
-          <AddMegastructureDialog />
-          <AddAmbientObjectDialog />
-          <SaveIssuesDialog />
-          <ChangedOnDiskDialog />
-          <SaveAnywayDialog />
-          <KnownProblemDialog />
-          <KnownProblemsDialog />
-          <OpenModeDialog />
-          <OpenScenarioDialog />
-          <UpdateDialog />
-          <ExportDialog />
-          <InitializerBrowser />
-          <SpecialPicker />
-          <StarBuilder />
-          <StarPicker />
-          <EditorChooser />
+          <AreaBoundary place="map">
+            <MapCanvas />
+          </AreaBoundary>
+          <AreaBoundary place="map-top">
+            {status === "ready" && tools && <ToolOptions />}
+            {status === "ready" && shown !== null && <SceneCrumb system={shown} />}
+            {status === "ready" && <CutBar />}
+            {status === "ready" && <PrepareLegend />}
+            <TiltControl />
+          </AreaBoundary>
+          {status !== "ready" && (
+            <AreaBoundary place="map">
+              <Launch />
+            </AreaBoundary>
+          )}
+          <Overlays />
         </div>
-        {status === "ready" && <Dock />}
+        {status === "ready" && (
+          <AreaBoundary place="dock">
+            <Dock />
+          </AreaBoundary>
+        )}
       </div>
-      <StatusBar />
-      <LoadingOverlay />
+      <AreaBoundary place="row">
+        <StatusBar />
+      </AreaBoundary>
+      <Loading />
     </div>
   );
 }

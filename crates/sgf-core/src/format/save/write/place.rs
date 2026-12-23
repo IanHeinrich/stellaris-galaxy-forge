@@ -308,6 +308,14 @@ pub(crate) mod country {
         ],
         last: true,
     };
+    /// Inside the `standard_event_module` of the country's `modules`, for one that holds nothing
+    /// else.
+    pub(crate) const DELAYED_EVENT: Place = Place {
+        key: keys::DELAYED_EVENT,
+        after: &[],
+        before: &[],
+        last: true,
+    };
     /// After its `timed_modifier`, else its planet automation settings, and before the
     /// variables, counters and lists the game writes next.
     pub(crate) const FLAGS: Place = Place {

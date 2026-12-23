@@ -115,6 +115,7 @@ fn corpus_round_trips_within_budget() {
         let validate_ms = t.elapsed().as_millis();
 
         let refs_ms = assert_holds_every_reference(&name, &raw.gamestate);
+        assert_eq!(session.unfamiliar(), [""; 0], "{name}: a shape we know");
 
         let t = Instant::now();
         session.details().expect("details");

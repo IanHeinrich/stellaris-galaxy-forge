@@ -10,7 +10,7 @@ use tauri_plugin_updater::UpdaterExt;
 
 use super::io_error;
 use crate::known_problems;
-use crate::state::{BackupRecords, UpdateState};
+use crate::state::UpdateState;
 use crate::views::{InstallKind, UpdateCheck, UpdateProgress, UpdateView};
 
 pub const UPDATE_PROGRESS_EVENT: &str = "sgf://update-progress";
@@ -19,6 +19,9 @@ pub const RELEASES_URL: &str =
 pub const GUIDE_URL: &str = "https://ianheinrich.github.io/stellaris-galaxy-forge/";
 /// The app's own Steam Workshop page, where a player can rate it.
 pub const WORKSHOP_URL: &str = "https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137";
+/// The discussion on that page where a player posts a bug.
+pub const BUG_REPORTS_URL: &str =
+    "https://steamcommunity.com/workshop/filedetails/discussion/3805578137/362140865547843122/";
 
 /// The folder of one language's app text on GitHub, where a player can correct a translation.
 pub const LOCALES_URL: &str =
@@ -110,7 +113,7 @@ pub async fn install_update<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfErro
                     },
                 );
                 // The Windows installer ends this process without the app's exit event.
-                finished.state::<BackupRecords>().flushed();
+                crate::closing(&finished);
             },
         )
         .await;

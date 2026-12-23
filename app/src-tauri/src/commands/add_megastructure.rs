@@ -27,17 +27,17 @@ pub async fn add_megastructure<R: Runtime>(
 ) -> Result<AddedMegastructure, SgfError> {
     let gd = game_data(&app, "errors.action.add_megastructure");
     with_session(app, move |mut guard| {
-        let session = require(
+        let mut session = require(
             guard.as_mut(),
             |c| c.add_megastructures != MegastructureAdds::None,
             NO_MEGASTRUCTURES,
         )?;
         let gd = gd?;
         let planned =
-            generate::megastructure_op(&gd, session, system, &kind, place, keep_planet, moons)?;
+            generate::megastructure_op(&gd, &session, system, &kind, place, keep_planet, moons)?;
         let result = session.apply(planned.op)?;
         Ok(AddedMegastructure {
-            added: Added::of(session, result),
+            added: Added::of(&session, result),
             unsure: planned.unsure,
             unwritten: planned.unwritten,
         })

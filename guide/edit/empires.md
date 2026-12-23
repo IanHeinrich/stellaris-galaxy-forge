@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
 description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, paragon, legendary leader, renowned leader, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, pre-ftl age, primitive, primitives, stone age, early space age, tomb world, remove civilisation, l-gate, lgate, gray tempest, l-cluster outcome]
+aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, paragon, legendary leader, renowned leader, gray, nanite, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, pre-ftl age, primitive, primitives, stone age, early space age, tomb world, remove civilisation, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -105,11 +105,40 @@ Add, and they join with their own portrait, level and traits. One who died
 or left can be added again. When a paragon already serves another empire,
 click Move here to bring them over.
 
-Some paragons start a story when the game hires them. You can add them, but
-their story won't start, and their row says so before you click Add. The
-game can still bring a second Zadigal or Captain Ness through their own
-stories. If an empire has already found Keides's capsule, leave him to the
-game, because adding him stops his story there.
+Some paragons start a story when the game hires them. Adding Sero or
+Seralune starts theirs:
+
+- Sero: pre-sapients appear on the capital a day into play.
+- Seralune: her story starts about two years into play. The game won't let
+  you dismiss her until it ends.
+
+Neither story starts in an empire without a capital, and Seralune's doesn't
+start where it is already under way or finished, or where she has died.
+
+If you dismiss them here before their story starts, the story goes too. If
+you move them, it moves with them when it can start in the new empire. Their
+row says when it can't. Once Seralune's story has started, leave her where
+she is until it ends. If you move or dismiss her here, the story can't be
+finished as the game meant.
+
+You can add the other paragons with a story, but it won't start, and their
+row says so before you click Add. The game can still bring a second Zadigal
+or Captain Ness through their own stories. If an empire has already found
+Keides's capsule, leave him to the game, because adding him stops his story
+there.
+
+Gray turns into a ship or an army, so the game has to make them itself.
+Open your own empire's page and click Add on Gray's row. Save, load the save
+in Stellaris and play for a day. The game shows no message when Gray
+arrives. Press F10 to open Contacts, talk to Gray and pick a form: official,
+warship or ground unit. You can change the form there later. This was
+tested in Stellaris 4.6.2.
+
+A galaxy has room for one Gray. A second one stops the first from changing
+form, so Gray's row is greyed once a save has them or they are on the way.
+It is also greyed on every other empire's page, because empires run by the
+computer didn't pick a form. If the L-Cluster turns out to be empty, the
+game can still bring a second Gray later.
 
 A greyed paragon can't be added, and its row says why. Most of those come
 with a ship of their own. Point at a paragon to read their biography, or at

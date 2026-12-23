@@ -19,8 +19,8 @@ pub async fn add_nebula<R: Runtime>(
     radius: f64,
 ) -> Result<EditResult, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
-    with_open_mut(app, move |session| {
-        let name = naming::nebula_name(session, gd.as_deref(), seed);
+    with_open_mut(app, move |mut session| {
+        let name = naming::nebula_name(&session, gd.as_deref(), seed);
         let result = session.apply(Op::AddNebula {
             x,
             y,

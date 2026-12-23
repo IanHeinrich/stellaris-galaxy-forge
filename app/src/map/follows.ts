@@ -1,3 +1,5 @@
+import { guarded, runEach } from "./mapFailure";
+
 /** A zustand store as a scene reads and follows it. */
 export interface Store<S> {
   getState(): S;
@@ -24,9 +26,32 @@ export function follows<S, V, W extends string = never>(
     apply: (view) => apply(store.getState(), view),
     subscribe: (view) =>
       store.subscribe((state, prev) => {
-        if (fields.some((field) => field(state) !== field(prev))) apply(state, view);
+        if (fields.some((field) => field(state) !== field(prev))) guarded(() => apply(state, view));
       }),
   };
+}
+
+/**
+ * Binds each of `bindings` to `view`, applying first those `applies` picks, and returns what lets
+ * go of them all. When one fails, the ones already bound are let go of.
+ */
+export function bindAll<V, W extends string>(
+  bindings: ReadonlyArray<Binding<V, W>>,
+  view: V,
+  applies: (when: W | "change") => boolean,
+): () => void {
+  const offs: (() => void)[] = [];
+  const release = () => runEach(offs.splice(0));
+  try {
+    for (const binding of bindings) {
+      if (applies(binding.when)) binding.apply?.(view);
+      offs.push(binding.subscribe(view));
+    }
+  } catch (error) {
+    release();
+    throw error;
+  }
+  return release;
 }
 
 /** The fields of `T` a snapshot may compare: every one that is not a function. */

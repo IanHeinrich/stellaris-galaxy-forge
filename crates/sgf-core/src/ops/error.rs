@@ -117,6 +117,7 @@ pub enum OpError {
         reason: Message,
     },
     NoOwnedLeaders(u32),
+    NoEventModule(u32),
     UnknownSpecies(u32),
     NoEthics,
     ModifierPresent(u32, String),
@@ -402,6 +403,7 @@ impl OpError {
             | Self::ZeroLeaderLevel { .. }
             | Self::LeaderKept { .. }
             | Self::NoOwnedLeaders { .. }
+            | Self::NoEventModule { .. }
             | Self::NoEthics
             | Self::ModifierPresent { .. }
             | Self::ModifierAbsent { .. }
@@ -646,6 +648,9 @@ impl OpError {
                 .arg("reason", reason.clone()),
             Self::NoOwnedLeaders(country) => {
                 Message::new("errors.op.no_owned_leaders").arg("country", id(country))
+            }
+            Self::NoEventModule(country) => {
+                Message::new("errors.op.no_event_module").arg("country", id(country))
             }
             Self::UnknownSpecies(species) => {
                 Message::new("errors.op.unknown_species").arg("species", id(species))

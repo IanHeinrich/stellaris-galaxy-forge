@@ -2,7 +2,7 @@
  * Saves, campaigns and scenarios on disk, read without a session.
  * Command and argument names match `app/src-tauri/src/commands/listing.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { CampaignListing } from "../generated/CampaignListing";
 import type { GalaxySettings } from "../generated/GalaxySettings";
 import type { SaveFile } from "../generated/SaveFile";

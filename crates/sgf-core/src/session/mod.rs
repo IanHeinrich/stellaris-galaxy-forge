@@ -128,8 +128,7 @@ pub struct Session {
     history: History,
     /// What the next save changes in the file as opened or last saved.
     journal: Journal,
-    /// The links that disagreed in the file as opened, read at the first save that finds any
-    /// in what it wrote; `None` inside when they could not be read.
+    /// The links that disagreed in the file as opened, read when first asked for; `None` inside when they could not be read.
     opened_links: OnceCell<Option<Vec<Issue>>>,
     /// The disagreeing links the player agreed to save, which no later save asks about.
     agreed_links: Vec<Issue>,

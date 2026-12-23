@@ -3,8 +3,9 @@
 
 use std::collections::BTreeMap;
 
+use sgf_core::entity::GRAY;
 use sgf_core::projections::name::NameTemplate;
-use sgf_core::views::leader_roster::{NewParagon, ParagonSpecies};
+use sgf_core::views::leader_roster::{NewParagon, ParagonSpecies, ParagonStory};
 use sgf_gamedata::GameData;
 use sgf_gamedata::paragons::{ParagonOffer, ParagonRefusal, ParagonVersion, ParagonView};
 
@@ -212,13 +213,13 @@ pub(crate) fn added(version: &ParagonVersion) -> (&NewParagon, bool, &[String]) 
             left_out,
             ..
         } => (paragon, *minds_ethics, left_out),
-        ParagonOffer::Refused { reason } => panic!("refused: {reason:?}"),
+        offer => panic!("{offer:?}"),
     }
 }
 
 pub(crate) fn refusal(version: &ParagonVersion) -> Option<ParagonRefusal> {
     match version.offer {
-        ParagonOffer::Add { .. } => None,
+        ParagonOffer::Add { .. } | ParagonOffer::Gray => None,
         ParagonOffer::Refused { reason } => Some(reason),
     }
 }
@@ -277,6 +278,7 @@ fn a_leader_made_by_a_scripted_effect_is_read_whole() {
             event_target: text("ada_target"),
             global_flags: texts(&["ada_met", "ada_hired"]),
             country_flags: Vec::new(),
+            events: Vec::new(),
         }
     );
     assert!(!minds_ethics);
@@ -520,10 +522,9 @@ fn the_installs_paragons_are_all_judged() {
         "ouwron",
         "zulyn",
     ];
-    use ParagonRefusal::{ChangesForm, LooksVary, Ship, State, Unreadable};
-    const REFUSED: [(&str, ParagonRefusal); 14] = [
+    use ParagonRefusal::{LooksVary, Ship, State, Unreadable};
+    const REFUSED: [(&str, ParagonRefusal); 13] = [
         ("NAME_Astrocreator_Azaryn", Ship),
-        ("NAME_Gray", ChangesForm),
         ("NAME_PrimalHunter", Ship),
         ("NAME_PrimalRancher", Ship),
         ("NAME_Reth_Unddol", Ship),
@@ -540,11 +541,13 @@ fn the_installs_paragons_are_all_judged() {
     let expected: BTreeMap<&str, Option<ParagonRefusal>> = (ADDED.into_iter())
         .chain(MIND_ETHICS)
         .chain(STORIES)
+        .chain([GRAY.name])
         .map(|key| (key, None))
         .chain(REFUSED.map(|(key, reason)| (key, Some(reason))))
         .collect();
 
     let views = gd.paragon_views();
+    assert_eq!(only(&views, GRAY.name).offer, ParagonOffer::Gray);
     let mut judged = BTreeMap::new();
     let mut mind_ethics = Vec::new();
     let mut stories = BTreeMap::new();
@@ -573,8 +576,8 @@ fn the_installs_paragons_are_all_judged() {
                 if *minds_ethics {
                     mind_ethics.push(view.key.as_str());
                 }
-                if *story {
-                    stories.insert(view.key.as_str(), (*does_more, *rolls_traits));
+                if *story != ParagonStory::None {
+                    stories.insert(view.key.as_str(), (*story, *does_more, *rolls_traits));
                 }
             }
         }
@@ -582,13 +585,14 @@ fn the_installs_paragons_are_all_judged() {
     assert_eq!(judged, expected);
     mind_ethics.sort_unstable();
     assert_eq!(mind_ethics, MIND_ETHICS);
-    // What else their rows say: more than the story is left out, and traits are rolled.
+    // Which starts with an add, whether more than it is left out, and whether traits are rolled.
+    use ParagonStory::{NotStarted, Seralune, Sero};
     let notes = [
-        (true, false),
-        (true, true),
-        (true, false),
-        (true, false),
-        (false, false),
+        (NotStarted, true, false),
+        (NotStarted, true, true),
+        (NotStarted, true, false),
+        (Sero, true, false),
+        (Seralune, false, false),
     ];
     assert_eq!(stories, STORIES.into_iter().zip(notes).collect());
     let sidni = &paragon(&views, "NAME_leader_sidni").versions;

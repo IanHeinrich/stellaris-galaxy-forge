@@ -50,6 +50,8 @@ pub struct GalaxyView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub player_country: Option<u32>,
+    /// The country of every human player, the first player's first; empty for a scenario.
+    pub player_countries: Vec<u32>,
     pub galaxy_radius: f64,
     pub core_radius: f64,
     /// Connected components over lanes at load.
@@ -72,7 +74,7 @@ impl GalaxyView {
     pub fn new(
         galaxy: &Galaxy,
         countries: &[CountryNode],
-        player_country: Option<u32>,
+        player_countries: &[u32],
         components: usize,
     ) -> Self {
         Self {
@@ -86,7 +88,8 @@ impl GalaxyView {
             waystations: galaxy.waystations.clone(),
             waylines: galaxy.waylines.clone(),
             countries: countries.to_vec(),
-            player_country,
+            player_country: player_countries.first().copied(),
+            player_countries: player_countries.to_vec(),
             galaxy_radius: galaxy.galaxy_radius,
             core_radius: galaxy.core_radius,
             components,
@@ -101,7 +104,7 @@ impl GalaxyView {
 
 impl From<&GalaxyGraph> for GalaxyView {
     fn from(g: &GalaxyGraph) -> Self {
-        Self::new(g, &g.countries, g.player_country, g.baseline_components)
+        Self::new(g, &g.countries, &g.player_countries, g.baseline_components)
     }
 }
 

@@ -5,9 +5,9 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use sgf_app_lib::commands::{
-    DOCUMENT_CHANGED_EVENT, GAME_DATA_CHANGED_EVENT, GUIDE_URL, ISSUES_URL,
-    KNOWN_PROBLEMS_CHANGED_EVENT, LOCALES_URL, PROGRESS_EVENT, RELEASES_URL, UPDATE_PROGRESS_EVENT,
-    WORKSHOP_URL,
+    BUG_REPORTS_URL, CRASHED_EVENT, DOCUMENT_CHANGED_EVENT, GAME_DATA_CHANGED_EVENT, GUIDE_URL,
+    ISSUES_URL, KNOWN_PROBLEMS_CHANGED_EVENT, LOCALES_URL, PROGRESS_EVENT, RELEASES_URL,
+    UPDATE_PROGRESS_EVENT, WORKSHOP_URL,
 };
 
 fn export_dir() -> PathBuf {
@@ -44,6 +44,11 @@ fn the_names_the_app_shares_are_exported_as_constants() {
             KNOWN_PROBLEMS_CHANGED_EVENT,
         ),
         (
+            "Emitted when something in the shell crashes and the app lives on.",
+            "CRASHED_EVENT",
+            CRASHED_EVENT,
+        ),
+        (
             "Emitted while an update downloads.",
             "UPDATE_PROGRESS_EVENT",
             UPDATE_PROGRESS_EVENT,
@@ -57,6 +62,11 @@ fn the_names_the_app_shares_are_exported_as_constants() {
             "The app's own Steam Workshop page, where a player can rate it.",
             "WORKSHOP_URL",
             WORKSHOP_URL,
+        ),
+        (
+            "The discussion on that page where a player posts a bug.",
+            "BUG_REPORTS_URL",
+            BUG_REPORTS_URL,
         ),
         (
             "The user guide's front page, which the Help menu opens and the guide's pages are opened under.",

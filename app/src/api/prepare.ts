@@ -2,7 +2,7 @@
  * Preparing the open scenario for a new game.
  * Command and argument names match `app/src-tauri/src/commands/prepare.rs`.
  */
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./invoke";
 import type { PreparedEdit } from "../generated/PreparedEdit";
 import type { PrepareOptions } from "../generated/PrepareOptions";
 import type { PreparePreview } from "../generated/PreparePreview";

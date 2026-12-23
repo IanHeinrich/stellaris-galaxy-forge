@@ -4,9 +4,9 @@
 //! One is a leader some option tagged `hire_leader` takes on, made at a tier above the first
 //! with a fixed name and a biography. That leaves out the roles a rolled leader fills and the
 //! leaders of enemies, neither of whom such an option offers. A leader who takes turns with a
-//! ship or an army has no such option and is listed too. Who can be added is judged by what the
-//! hiring does besides, and an effect nothing here knows is said beside the leader rather than
-//! kept from the player.
+//! ship or an army has no such option and is listed too, and one of them, Gray, the game can be
+//! left to make. Who can be added is judged by what the hiring does besides, and an effect
+//! nothing here knows is said beside the leader rather than kept from the player.
 
 mod choices;
 mod gate;
@@ -16,16 +16,16 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
-use sgf_core::entity::trait_story;
+use sgf_core::entity::{GRAY, event_story, trait_story};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::rng::{GOLDEN, mix};
-use sgf_core::views::leader_roster::{NewParagon, ParagonHints, ParagonSpecies};
+use sgf_core::views::leader_roster::{NewParagon, ParagonHints, ParagonSpecies, ParagonStory};
 use ts_rs::TS;
 
 use crate::GameData;
 use crate::install::walk::once;
 use crate::rng::Rng;
-use read::Offered;
+use read::{Hire, Offered};
 
 pub use choices::{ParagonChoice, ParagonState};
 pub(crate) use read::HIRE;
@@ -71,9 +71,8 @@ pub struct ParagonVersion {
 pub enum ParagonOffer {
     Add {
         paragon: Box<NewParagon>,
-        /// Hiring them starts a story, which adding them does not: an event, a chain of them, a
-        /// situation or a project.
-        story: bool,
+        /// What hiring them starts: an event, a chain of them, a situation or a project.
+        story: ParagonStory,
         /// They lose heart or leave when the empire's ethics change.
         minds_ethics: bool,
         /// What hiring them does in the game that adding them does not, said as the script says
@@ -85,6 +84,9 @@ pub enum ParagonOffer {
         /// The game gives them traits it rolls, beside those they are added with.
         rolls_traits: bool,
     },
+    /// Gray, whom the game makes itself from the event
+    /// [`Op::AddGray`](sgf_core::ops::Op::AddGray) leaves waiting on an empire.
+    Gray,
     Refused {
         reason: ParagonRefusal,
     },
@@ -180,7 +182,10 @@ impl GameData {
             match same {
                 Some(same) => {
                     let short = |offer: &ParagonOffer| match offer {
-                        ParagonOffer::Add { story, .. } => u8::from(*story),
+                        ParagonOffer::Add { story, .. } => {
+                            u8::from(*story == ParagonStory::NotStarted)
+                        }
+                        ParagonOffer::Gray => 0,
                         ParagonOffer::Refused { .. } => 2,
                     };
                     if short(&version.offer) < short(&same.offer) {
@@ -210,15 +215,21 @@ impl GameData {
             _ => None,
         };
         let offer = match self.new_paragon(name, offered) {
-            Ok(paragon) => ParagonOffer::Add {
-                minds_ethics: paragon.flags.iter().any(|flag| minding.contains(flag)),
-                paragon: Box::new(paragon),
-                story: offered.hire.story,
-                left_out: offered.hire.left_out.clone(),
-                does_more: (offered.hire.left_out.iter())
-                    .any(|line| !offered.hire.story || !read::is_story_flag(line)),
-                rolls_traits: made.rolled,
-            },
+            Ok(mut paragon) => {
+                let hire = &offered.hire;
+                let mut left_out = hire.left_out.clone();
+                let story = self.start_story(&mut paragon, hire, &mut left_out);
+                ParagonOffer::Add {
+                    minds_ethics: paragon.flags.iter().any(|flag| minding.contains(flag)),
+                    story,
+                    does_more: (left_out.iter())
+                        .any(|line| !hire.story || !read::is_story_flag(line)),
+                    left_out,
+                    rolls_traits: made.rolled,
+                    paragon: Box::new(paragon),
+                }
+            }
+            Err(ParagonRefusal::ChangesForm) if self.makes_gray(name) => ParagonOffer::Gray,
             Err(reason) => ParagonOffer::Refused { reason },
         };
         Some(Version {
@@ -234,6 +245,42 @@ impl GameData {
             catch_phrase: made.catch_phrase.clone(),
             offer,
         })
+    }
+
+    /// Have `paragon` start the story `hire` starts, where it is one of those
+    /// [`event_story`] knows: with the event the hire leaves waiting and the flag it sets beside
+    /// it, both as the script says them, and the flag out of `left_out`.
+    fn start_story(
+        &self,
+        paragon: &mut NewParagon,
+        hire: &Hire,
+        left_out: &mut Vec<String>,
+    ) -> ParagonStory {
+        if !hire.story {
+            return ParagonStory::None;
+        }
+        let known = event_story(&paragon.flags).and_then(|story| {
+            let event = hire.waiting.iter().find(|e| e.event == story.event)?;
+            let flag = hire
+                .country_flags
+                .iter()
+                .find(|f| *f == story.country_flag)?;
+            self.scripts.event(story.event)?;
+            Some((story.story, event, flag))
+        });
+        let Some((story, event, flag)) = known else {
+            return ParagonStory::NotStarted;
+        };
+        paragon.events.push(event.clone());
+        once(&mut paragon.country_flags, flag.clone());
+        let line = read::country_flag_line(flag);
+        left_out.retain(|left| *left != line);
+        story
+    }
+
+    /// Whether `name` is Gray and the install has the event that makes them.
+    fn makes_gray(&self, name: &str) -> bool {
+        name == GRAY.name && self.scripts.event(GRAY.event).is_some()
     }
 
     fn new_paragon(&self, name: &str, offered: &Offered) -> Result<NewParagon, ParagonRefusal> {
@@ -296,6 +343,7 @@ impl GameData {
             event_target: made.target.clone(),
             global_flags,
             country_flags,
+            events: Vec::new(),
         })
     }
 

@@ -4,4 +4,9 @@ import type { LeaderView } from "./LeaderView";
 /**
  * Where the open save has a paragon.
  */
-export type ParagonState = { "kind": "alive", country: number, leader: LeaderView, } | { "kind": "gone" } | { "kind": "absent" };
+export type ParagonState = { "kind": "alive", country: number, leader: LeaderView, 
+/**
+ * Their story waits there and can't start in the empire that asks, so moving them to it
+ * ends it.
+ */
+leaves_story: boolean, } | { "kind": "joined", country: number | null, } | { "kind": "on_the_way", country: number, } | { "kind": "gone" } | { "kind": "absent" };

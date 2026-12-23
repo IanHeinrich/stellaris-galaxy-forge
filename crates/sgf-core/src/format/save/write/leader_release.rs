@@ -10,12 +10,15 @@ use memchr::memmem;
 use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
+use crate::entity::facts::paragon::{EventStory, stories_leaving};
+use crate::format::save::write::flags;
 use crate::format::save::write::fleet_teardown::{explored, stop_exploring};
 use crate::format::save::write::id_list::{
     Emptied, drop_statements_naming, items, own_id, unlist, unlist_in,
 };
 use crate::format::save::write::leaders::{Leave, unassign};
 use crate::format::save::write::move_fleet::bring_back;
+use crate::format::save::write::pending_event;
 use crate::format::save::write::restore::{
     Found, IdLines, Saved, country_edit, live_where, locate,
 };
@@ -66,7 +69,11 @@ pub(crate) fn release(
     for country in countries {
         let theirs = leaders.iter().filter(|&&(_, c)| c == Some(country));
         let theirs: Vec<u32> = theirs.map(|&(id, _)| id).collect();
-        leave_country(country_edit(plan, doc, saved, country)?, &theirs)?;
+        let edit = country_edit(plan, doc, saved, country)?;
+        leave_country(edit, &theirs)?;
+        for story in stories_leaving(doc, country, &theirs) {
+            leave_story(edit, story)?;
+        }
     }
     let leave = Leave {
         posting: going == Going::Alone,
@@ -120,6 +127,16 @@ fn leave_country(edit: &mut Edit, leaders: &[u32]) -> Result<(), OpError> {
     drop_statements_naming(edit, &country, keys::RULER, leaders, own_id);
     if let Some(government) = country.find(keys::GOVERNMENT, &edit.buf) {
         drop_statements_naming(edit, government, keys::HEIR, leaders, own_id);
+    }
+    Ok(())
+}
+
+/// Take the event that starts `story` off the country while it waits, as it would fire for someone
+/// who is gone, with the flag the hire set beside it. A story under way loses the flag alone, when
+/// the game would take it off for a leader who died.
+fn leave_story(edit: &mut Edit, story: &EventStory) -> Result<(), OpError> {
+    if pending_event::take_out(edit, story.event)? || story.flag_ends_with_them {
+        flags::drop_flags(edit, |flag| flag == story.country_flag)?;
     }
     Ok(())
 }

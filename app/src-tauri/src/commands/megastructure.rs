@@ -21,7 +21,7 @@ pub async fn delete_megastructure<R: Runtime>(
 ) -> Result<EditResult, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
     with_session(app, move |mut guard| {
-        let session = guard.as_mut().ok_or_else(SgfError::no_session)?;
+        let mut session = guard.as_mut().ok_or_else(SgfError::no_session)?;
         let dismantle = gd.as_ref().and_then(|gd| {
             let kind = session
                 .save("errors.doing.read_megastructure_type")
@@ -35,7 +35,8 @@ pub async fn delete_megastructure<R: Runtime>(
             dismantle,
             marks: BodyMarks::default(),
         };
-        let result = session.apply(with_body_marks(gd.as_deref(), session, op))?;
+        let op = with_body_marks(gd.as_deref(), &session, op);
+        let result = session.apply(op)?;
         Ok(session.edit_result(result))
     })
     .await
@@ -54,7 +55,7 @@ pub async fn delete_ring_world<R: Runtime>(
         .loaded()
         .map(|gd| gd.ring_flags().to_vec());
     with_session(app, move |mut guard| {
-        let session = guard.as_mut().ok_or_else(SgfError::no_session)?;
+        let mut session = guard.as_mut().ok_or_else(SgfError::no_session)?;
         let result = session.apply(Op::DeleteRingWorld {
             system,
             radius: None,
