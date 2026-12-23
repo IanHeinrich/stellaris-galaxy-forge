@@ -599,9 +599,10 @@ async function openDocument(
         if (mine === opens && getState().status === "ready") {
           getState().setError(ipc.errorMessage(e));
         }
+      })
+      .finally(() => {
+        if (opened === issuesDocument()) void useUnfamiliarSaveStore.getState().read();
       });
-    // Asked after the details, which the player waits for.
-    void useUnfamiliarSaveStore.getState().read();
     return true;
   } catch (e) {
     // A failed open leaves the previous session alive on the Rust side.

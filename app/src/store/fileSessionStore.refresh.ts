@@ -175,7 +175,8 @@ export function keepView({ setState }: SessionApi, result: OpenResult): void {
       if (opened === issuesDocument()) useIssuesStore.getState().warmed(findings);
       return useGameDataStore.getState().refreshSpecial();
     })
-    .catch(() => undefined);
-  // Asked after the details, which the player waits for.
-  void useUnfamiliarSaveStore.getState().read();
+    .catch(() => undefined)
+    .finally(() => {
+      if (opened === issuesDocument()) void useUnfamiliarSaveStore.getState().read();
+    });
 }

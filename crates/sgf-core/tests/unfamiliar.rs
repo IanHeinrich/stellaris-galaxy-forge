@@ -73,6 +73,21 @@ fn a_table_that_came_with_a_later_version_is_not_missed() {
     assert_eq!(session.unfamiliar(), [""; 0]);
 }
 
+/// The sectors are empty in a game that starts with nobody but a nomad.
+#[test]
+fn an_empty_table_is_not_a_missing_one() {
+    let session = open_edited_sample(SAMPLE_4_6, |gamestate, _| {
+        let at = gamestate.find("\nsectors=").expect("the sectors") + 1;
+        let end = at + gamestate[at..].find("\n}").expect("their end") + 2;
+        gamestate.replace_range(at..end, "sectors=\n{\n}");
+    });
+    let lines = session.unfamiliar();
+    assert!(
+        !lines.iter().any(|line| line.contains("sectors")),
+        "{lines:?}"
+    );
+}
+
 #[test]
 fn an_edit_changes_nothing_of_what_the_file_was_as_opened() {
     let mut session = renamed(SAMPLE_4_6, "star_class=", "class=");

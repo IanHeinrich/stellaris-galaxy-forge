@@ -500,6 +500,8 @@ fn a_save_in_an_unknown_shape_is_told_of_and_the_log_says_what() {
     assert!(unfamiliar());
     let entries = app.entries("Unfamiliar save: no galactic_object has star_class");
     assert_eq!(entries.len(), 1, "{}", app.log());
+    let fact = "- Not recognised in it: no galactic_object has star_class\n";
+    assert!(app.report().contains(fact), "{}", app.report());
 }
 
 #[test]

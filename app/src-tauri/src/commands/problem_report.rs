@@ -135,8 +135,11 @@ fn compose<R: Runtime>(app: &AppHandle<R>, language: &str) -> String {
             facts.push(format!("Language: {language}"));
         }
     }
-    let (document, problems) = open_document_facts(app);
+    let (document, problems, unfamiliar) = open_document_facts(app);
     facts.push(format!("Document: {document}"));
+    if !unfamiliar.is_empty() {
+        facts.push(format!("Not recognised in it: {unfamiliar}"));
+    }
     facts.push(format!("Known problems: {problems}"));
 
     let mut report = String::new();
@@ -157,14 +160,22 @@ fn compose<R: Runtime>(app: &AppHandle<R>, language: &str) -> String {
     report + &quoted(&log.recent(), left)
 }
 
-/// The open document, and the known problems in force for it.
-fn open_document_facts<R: Runtime>(app: &AppHandle<R>) -> (String, String) {
+/// The open document, the known problems in force for it and what of it the editor doesn't know.
+fn open_document_facts<R: Runtime>(app: &AppHandle<R>) -> (String, String, String) {
     let Some(held) = held_within(app, DOCUMENT_WAIT) else {
-        return ("busy".to_owned(), known_problems::in_force(app));
+        return (
+            "busy".to_owned(),
+            known_problems::in_force(app),
+            String::new(),
+        );
     };
     let Some(session) = held.as_ref() else {
         drop(held);
-        return ("none open".to_owned(), known_problems::in_force(app));
+        return (
+            "none open".to_owned(),
+            known_problems::in_force(app),
+            String::new(),
+        );
     };
     let kind = session.kind();
     let name = session
@@ -183,6 +194,7 @@ fn open_document_facts<R: Runtime>(app: &AppHandle<R>) -> (String, String) {
     (
         format!("{kind}, {name}, {edits}{crashed}"),
         log::in_force(problems),
+        session.unfamiliar().join("; "),
     )
 }
 

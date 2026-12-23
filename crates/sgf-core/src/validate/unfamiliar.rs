@@ -22,12 +22,14 @@ const DISAGREEING_LINKS: usize = 25;
 const ENOUGH_ENTRIES: usize = 20;
 
 /// A table of a save and the keys the editor reads from it, each of which some entry has in
-/// every one of those saves. A dot steps into a block.
+/// every one of those saves. What a galaxy may do without, such as mining stations, is left
+/// out. A dot steps into a block.
 struct Expected {
     section: &'static str,
     /// The table inside `section` that holds the entries, as `planets` holds `planet`.
     inner: Option<&'static str>,
-    /// Whether every save has the table: `colony` came with 4.0.
+    /// Whether every save has the table, be it empty as the sectors are in a game that starts
+    /// with nobody but a nomad: `colony` came with 4.0.
     always: bool,
     keys: &'static [&'static str],
 }
@@ -65,9 +67,6 @@ const EXPECTED: &[Expected] = &[
             "moon_of",
             "moons",
             "deposits",
-            "owner",
-            "controller",
-            "shipclass_orbital_station",
         ],
     },
     Expected {
@@ -143,12 +142,16 @@ const EXPECTED: &[Expected] = &[
 
 /// What of the save `src`, indexed as `index`, is in a shape the editor doesn't know, a line
 /// each for the log; none for a save it knows. `links` is what [`super::references::check`]
-/// found in it, `None` when it could not be read.
-pub(crate) fn unfamiliar(src: &[u8], index: &Index, links: Option<&[Issue]>) -> Vec<String> {
+/// found in it, or why it could not be read.
+pub(crate) fn unfamiliar(
+    src: &[u8],
+    index: &Index,
+    links: Result<&[Issue], String>,
+) -> Vec<String> {
     let mut lines = Vec::new();
     match links {
-        None => lines.push("the links could not be read".to_owned()),
-        Some(links) => {
+        Err(reason) => lines.push(format!("the links could not be read: {reason}")),
+        Ok(links) => {
             let mut disagree = links.iter().filter(|link| link.severity != Severity::Info);
             let count = disagree.clone().count();
             if count > DISAGREEING_LINKS
@@ -170,25 +173,32 @@ pub(crate) fn unfamiliar(src: &[u8], index: &Index, links: Option<&[Issue]>) -> 
 /// The keys of `table` that none of its entries has, or that the table itself is missing.
 fn missing(src: &[u8], index: &Index, table: &Expected) -> Vec<String> {
     let scanned;
-    let (entries, name): (&[Entity], String) = match table.inner {
-        None => (index.entities(table.section), table.section.to_owned()),
+    let (entries, name, there): (&[Entity], String, bool) = match table.inner {
+        None => (
+            index.entities(table.section),
+            table.section.to_owned(),
+            index.section(table.section).is_some(),
+        ),
         Some(inner) => {
             scanned = scan_inner(index, src, table.section).ok().flatten();
-            let entries = scanned.as_ref().map_or(&[][..], |i| i.entities(inner));
-            (entries, format!("{}.{inner}", table.section))
+            let scanned = scanned.as_ref();
+            (
+                scanned.map_or(&[][..], |i| i.entities(inner)),
+                format!("{}.{inner}", table.section),
+                scanned.is_some_and(|i| i.section(inner).is_some()),
+            )
         }
     };
+    if table.always && !there {
+        return vec![format!("no {name}")];
+    }
     let live = || {
         entries.iter().filter_map(|entity| match entity.value {
             Value::Block { open, close } => Some(open + 1..close),
             Value::Scalar(_) => None,
         })
     };
-    let count = live().take(ENOUGH_ENTRIES).count();
-    if count == 0 && table.always {
-        return vec![format!("no {name}")];
-    }
-    if count < ENOUGH_ENTRIES {
+    if live().take(ENOUGH_ENTRIES).count() < ENOUGH_ENTRIES {
         return Vec::new();
     }
     let mut unseen = table.keys.to_vec();
