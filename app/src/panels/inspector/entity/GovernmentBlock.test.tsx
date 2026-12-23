@@ -101,6 +101,7 @@ const { held: HELD } = governmentView({
 
 const VIEW: GovernmentView = {
   held: HELD,
+  kind: null,
   ethic_points: 3,
   civics: [
     fits("civic_beacon", { seat: { kind: "picked", seat: "councilor_beacon" } }),

@@ -11,7 +11,7 @@ use super::{
 use crate::GameData;
 use crate::Portraits;
 use crate::registries::gfx::Sprites;
-use crate::registries::leader_traits::IconLayer;
+use crate::registries::traits::IconLayer;
 
 /// A flag colour by its `flags/colors.txt` name.
 pub(crate) type ColourLookup<'a> = &'a dyn Fn(&str) -> Option<[u8; 3]>;
@@ -46,7 +46,7 @@ pub(crate) type CultureLookup<'a> = &'a dyn Fn(&str) -> Vec<String>;
 /// The install's `gfx/worldgfx` settings, read the first time a star disc asks for them.
 pub(crate) type WorldsLookup<'a> = &'a dyn Fn() -> &'a Worlds;
 
-/// The layers of a leader trait's icon, by the trait's key.
+/// The layers of a leader's or a species' trait's icon, by the trait's key.
 pub(crate) type TraitLookup<'a> = &'a dyn Fn(&str) -> Option<&'a [IconLayer]>;
 
 /// How a key's names are looked up in the install.
@@ -100,7 +100,10 @@ impl GameData {
             cultures: &cultures,
             models: &self.models,
             worlds: &|| self.worlds(),
-            leader_trait: &|key| Some(&self.leader_traits.get(key)?.icon),
+            leader_trait: &|key| {
+                let leaders = self.leader_traits.get(key).map(|def| def.icon.as_slice());
+                leaders.or_else(|| Some(self.species_traits.get(key)?.icon.as_slice()))
+            },
             portraits: &self.portraits,
         })
     }

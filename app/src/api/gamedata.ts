@@ -47,6 +47,7 @@ import type { PlanetModelChoice } from "../generated/PlanetModelChoice";
 import type { PrecursorView } from "../generated/PrecursorView";
 import type { ResourceIcon } from "../generated/ResourceIcon";
 import type { ShipSizeView } from "../generated/ShipSizeView";
+import type { SpeciesTraitView } from "../generated/SpeciesTraitView";
 import type { StarClassView } from "../generated/StarClassView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import type { StrategicResourceView } from "../generated/StrategicResourceView";
@@ -369,6 +370,11 @@ export function getLeaderClasses(): Promise<LeaderClassView[]> {
 /** Every trait a leader can have, in definition order; empty without game data. */
 export function getLeaderTraits(): Promise<LeaderTraitView[]> {
   return invoke<LeaderTraitView[]>("get_leader_traits");
+}
+
+/** Every trait a species can have, in definition order; empty without game data. */
+export function getSpeciesTraits(): Promise<SpeciesTraitView[]> {
+  return invoke<SpeciesTraitView[]>("get_species_traits");
 }
 
 /** Every leader tier, in definition order, whose first is a new leader's; empty without game data. */

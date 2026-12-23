@@ -1,8 +1,6 @@
 //! A new leader for an empire, rolled as the game rolls one: their name, age, background and
 //! first trait. What the game's modifiers add to a leader's age or level is not in the save.
 
-use std::collections::BTreeMap;
-
 use sgf_core::entity::{EntityError, get_new_leader_origin};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
@@ -10,10 +8,8 @@ use sgf_core::views::leader_roster::{LeaderBackground, NewLeader, NewLeaderOrigi
 use sgf_core::views::leaders::LeaderView;
 
 use crate::GameData;
-use crate::install::script;
 use crate::leader_offer::Candidate;
 use crate::registries::background_weights::{self, BackgroundWeightsByKey};
-use crate::registries::leader_traits;
 use crate::registries::name_lists::{self, FEMALE, MALE, NameLists};
 use crate::registries::species_classes::LeaderAges;
 use crate::rng::Rng;
@@ -30,8 +26,6 @@ pub(crate) struct Recruits {
     name_lists: NameLists,
     jobs: BackgroundWeightsByKey,
     strata: BackgroundWeightsByKey,
-    /// The ages the species traits that set any give a new leader, by trait.
-    trait_ages: BTreeMap<String, LeaderAges>,
 }
 
 /// A leader of `class` for country `country` to add, the same each time for the same `seed`;
@@ -186,7 +180,7 @@ impl GameData {
         let mut traits = traits.iter();
         class
             .and_then(|class| self.species_classes.get(class)?.leader_ages)
-            .or_else(|| traits.find_map(|key| self.recruits().trait_ages.get(key).copied()))
+            .or_else(|| traits.find_map(|key| self.species_traits.get(key)?.leader_ages))
             .unwrap_or(self.leader_ages)
     }
 
@@ -197,15 +191,10 @@ impl GameData {
             let mut weights = |dir| background_weights::load(layout, dir, vars, &mut unreported);
             let jobs = weights(background_weights::JOBS_DIR);
             let strata = weights(background_weights::STRATA_DIR);
-            let traits = script::parse_dir(layout, leader_traits::DIR, vars, &mut unreported);
             Recruits {
                 name_lists: name_lists::load(layout, vars, &mut unreported),
                 jobs,
                 strata,
-                trait_ages: traits
-                    .into_iter()
-                    .filter_map(|(key, def)| Some((key, LeaderAges::read(&def)?)))
-                    .collect(),
             }
         })
     }

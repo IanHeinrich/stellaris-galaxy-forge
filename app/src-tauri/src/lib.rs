@@ -186,6 +186,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_strategic_resources,
             commands::get_leader_classes,
             commands::get_leader_traits,
+            commands::get_species_traits,
             commands::get_leader_tiers,
             commands::get_council_positions,
             commands::get_ethics,

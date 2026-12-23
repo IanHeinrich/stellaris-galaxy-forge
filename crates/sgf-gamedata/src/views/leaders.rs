@@ -10,8 +10,9 @@ use crate::registries::council_positions::CouncilPositionDef;
 use crate::registries::leader_classes::LeaderClassDef;
 use crate::registries::leader_tiers::LeaderTierDef;
 use crate::registries::leader_traits::{LeaderTraitDef, LeaderTraitKind, TraitClasses};
+use crate::registries::traits::IconLayer;
 use crate::textures::TextureKey;
-use crate::views::trait_effects::{Headings, TraitEffectsView};
+use crate::views::trait_effects::{Headings, TraitEffectsView, TraitEmpireEffects};
 
 const CLASS_ICONS: &str = "GFX_leader_icons_medium";
 const CIVIC_ICONS: &str = "gfx/interface/icons/governments/civics";
@@ -70,6 +71,9 @@ pub struct LeaderTraitView {
     /// The leader classes it has effects for that `effects` leaves out, because they depend on
     /// more of the empire or the game than is judged.
     pub unlisted: Vec<String>,
+    /// What stands in for `effects` and `unlisted` in the kinds of empire where they differ, but
+    /// for a kind that does not settle which of `effects` hold.
+    pub per_empire: Vec<TraitEmpireEffects>,
     /// Whether the game runs an effect when a leader gains it, such as adding to their age.
     pub gain_effect: bool,
     /// A `leader_trait:` texture key, whose image is the finished icon; `None` when the
@@ -167,7 +171,8 @@ impl GameData {
     fn leader_trait_view(&self, def: &LeaderTraitDef, headings: &Headings) -> LeaderTraitView {
         let chain = self.leader_traits.chain(&def.key);
         let tier = self.leader_traits.tier(def);
-        let (effects, unlisted) = self.trait_effects(def, headings);
+        let (effects, unlisted) = self.trait_effects(def, headings, None);
+        let per_empire = self.trait_empire_effects(def, headings, (&effects, &unlisted));
         let desc = |def: &&LeaderTraitDef| self.loc.description(&format!("{}_desc", def.key));
         LeaderTraitView {
             key: def.key.clone(),
@@ -194,8 +199,9 @@ impl GameData {
             dlcs: def.dlcs.clone(),
             effects,
             unlisted,
+            per_empire,
             gain_effect: def.gain_effect,
-            icon: self.leader_trait_icon(def),
+            icon: self.trait_icon(&def.key, &def.icon),
             source: self.layout.mod_of(&def.source),
         }
     }
@@ -220,13 +226,14 @@ impl GameData {
         }
     }
 
-    fn leader_trait_icon(&self, def: &LeaderTraitDef) -> Option<String> {
+    /// The texture key of the icon of the trait `key`, when the install has all its layers.
+    pub(super) fn trait_icon(&self, key: &str, layers: &[IconLayer]) -> Option<String> {
         let there = |texture: &str| match texture.starts_with("GFX_") {
             true => self.sprites.resolve(texture, None).is_some(),
             false => self.layout.resolve_file(texture).is_some(),
         };
-        let whole = !def.icon.is_empty() && def.icon.iter().all(|layer| there(&layer.texture));
-        let key = TextureKey::leader_trait(&def.key).filter(|_| whole)?;
+        let whole = !layers.is_empty() && layers.iter().all(|layer| there(&layer.texture));
+        let key = TextureKey::leader_trait(key).filter(|_| whole)?;
         Some(key.to_string())
     }
 
