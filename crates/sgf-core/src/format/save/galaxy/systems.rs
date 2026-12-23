@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, rows};
+use crate::format::save::added::{Table, read_rows};
 use crate::format::scenario::FeLinkFlags;
 use crate::format::scenario::marauder;
 use crate::projections::galaxy::{Lane, Owners, ProjectionError, SystemNode};
@@ -96,8 +96,7 @@ pub(crate) fn timed_modifiers<'a>(node: &'a Node, src: &'a [u8]) -> impl Iterato
 
 /// Sector id → owning country id, from the top-level `sectors` section as it now stands.
 pub(super) fn sector_owners(doc: &Document) -> Result<HashMap<u32, u32>, ProjectionError> {
-    Ok(rows(doc, Table::Entity(EntityKind::Sector))?
-        .iter()
-        .filter_map(|row| Some((row.id, read::scalar_u32(&row.node, keys::OWNER, row.src)?)))
-        .collect())
+    read_rows(doc, Table::Entity(EntityKind::Sector), |row| {
+        read::scalar_u32(&row.node, keys::OWNER, row.src)
+    })
 }

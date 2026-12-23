@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use crate::cst;
 use crate::date::GameDate;
 use crate::document;
 use crate::format::save::write::planet_modifier::MAX_MODIFIER_COPIES;
@@ -609,10 +610,15 @@ impl OpError {
             Self::DuplicateLane(a, b) => Message::new("errors.op.duplicate_lane")
                 .arg("a", id(a))
                 .arg("b", id(b)),
-            Self::Parse { at, offset, reason } => Message::new("errors.op.parse")
-                .arg("at", at.message())
-                .arg("reason", reason)
-                .arg("offset", offset.to_string()),
+            Self::Parse { at, offset, reason } => match cst::past_limit(reason) {
+                Some(why) => Message::new("errors.entity.parse")
+                    .arg("addr", at.message())
+                    .arg("error", why),
+                None => Message::new("errors.op.parse")
+                    .arg("at", at.message())
+                    .arg("reason", reason)
+                    .arg("offset", offset.to_string()),
+            },
             Self::Unchanged(message) => message.clone(),
             Self::StarRefused { name, edit, .. } => {
                 let key = match edit {

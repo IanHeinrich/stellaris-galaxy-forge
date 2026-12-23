@@ -38,9 +38,11 @@ pub struct CstError {
 impl CstError {
     /// Text that could not be read, as the player reads it; `Display` is its English.
     pub fn message(&self) -> Message {
-        Message::new("errors.at_byte")
-            .arg("reason", self.reason)
-            .arg("offset", self.offset.to_string())
+        past_limit(self.reason).unwrap_or_else(|| {
+            Message::new("errors.at_byte")
+                .arg("reason", self.reason)
+                .arg("offset", self.offset.to_string())
+        })
     }
 }
 
@@ -52,6 +54,28 @@ impl std::fmt::Display for CstError {
 
 /// The reason of the error raised when the input ends inside an open block.
 const UNCLOSED: &str = "unclosed '{'";
+
+/// The most nodes one tree may hold, at 80 to 200 bytes each. The most seen in one entity of a
+/// save is 1.4 million.
+const MOST_NODES: usize = 16_000_000;
+
+/// The deepest blocks may nest. A tree is dropped, cloned and read by recursion, and one about
+/// 10,000 deep overflows the stack. The deepest a save has been seen to nest is 1,562.
+const MOST_DEPTH: usize = 4_000;
+
+/// The reasons of the errors raised past [`MOST_NODES`] and [`MOST_DEPTH`].
+const TOO_MANY: &str = "too many statements";
+const TOO_DEEP: &str = "nested too deeply";
+
+/// What the player reads when an error's `reason` is that a text went past a limit, where the
+/// offset says nothing; `None` for any other reason.
+pub(crate) fn past_limit(reason: &str) -> Option<Message> {
+    match reason {
+        TOO_MANY => Some(Message::new("errors.too_many_statements")),
+        TOO_DEEP => Some(Message::new("errors.nested_too_deeply")),
+        _ => None,
+    }
+}
 
 impl CstError {
     /// Whether the input ended inside a block it never closed.
@@ -67,7 +91,12 @@ impl CstError {
 /// whose children are the top-level statements. Input wrapped in its own
 /// braces therefore yields a root with one anonymous block child.
 pub fn parse(bytes: &[u8], base: usize) -> Result<Node, CstError> {
-    parse_with(bytes, base, Mode::Save)
+    parse_within(bytes, base, MOST_NODES)
+}
+
+/// [`parse`], refusing `bytes` once the tree would hold more than `most` nodes.
+pub fn parse_within(bytes: &[u8], base: usize, most: usize) -> Result<Node, CstError> {
+    parse_with(bytes, base, Mode::Save, most)
 }
 
 /// Parse a Paradox script file (`common/**/*.txt`, `interface/*.gfx`,
@@ -80,10 +109,10 @@ pub fn parse(bytes: &[u8], base: usize) -> Result<Node, CstError> {
 /// of `key = `, the result is `key = { <that node> }` with a synthetic
 /// (empty) outer block span, matching how the game reads it.
 pub fn parse_script(bytes: &[u8], base: usize) -> Result<Node, CstError> {
-    parse_with(bytes, base, Mode::Script)
+    parse_with(bytes, base, Mode::Script, MOST_NODES)
 }
 
-fn parse_with(bytes: &[u8], base: usize, mode: Mode) -> Result<Node, CstError> {
+fn parse_with(bytes: &[u8], base: usize, mode: Mode, most: usize) -> Result<Node, CstError> {
     let mut parser = Parser {
         stack: vec![Frame {
             key: None,
@@ -93,12 +122,16 @@ fn parse_with(bytes: &[u8], base: usize, mode: Mode) -> Result<Node, CstError> {
         }],
         pending: Pending::None,
         mode,
+        nodes: 0,
+        most,
     };
     for token in lexer::tokens_with(bytes, base, mode) {
         parser.push(token)?;
+        parser.check_size(token.span.start)?;
     }
     let end = base + bytes.len();
     parser.flush_pending();
+    parser.check_size(end)?;
     if parser.stack.len() > 1 {
         let open = parser.stack.last().map_or(base, |f| f.open.start);
         return Err(CstError {
@@ -155,10 +188,27 @@ struct Parser {
     stack: Vec<Frame>,
     pending: Pending,
     mode: Mode,
+    /// How many nodes were made, and how many may be.
+    nodes: usize,
+    most: usize,
 }
 
 impl Parser {
+    /// Refuse a tree past the limits, as of the token at `offset`.
+    fn check_size(&self, offset: usize) -> Result<(), CstError> {
+        let blocks_open = self.stack.len() - 1;
+        let reason = if self.nodes > self.most {
+            TOO_MANY
+        } else if blocks_open > MOST_DEPTH {
+            TOO_DEEP
+        } else {
+            return Ok(());
+        };
+        Err(CstError { offset, reason })
+    }
+
     fn emit(&mut self, node: Node) {
+        self.nodes += 1;
         if let Some(frame) = self.stack.last_mut() {
             frame.children.push(node);
         }

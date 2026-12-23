@@ -8,7 +8,7 @@
 //! bytes cannot say, the construction an added megastructure row was written with, is kept
 //! beside its slot.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 use crate::cst::Node;
 use crate::document::Document;
@@ -293,6 +293,22 @@ pub(crate) fn rows_where(
         rows.extend(row_at(doc, table, id, anchor)?);
     }
     Ok(rows)
+}
+
+/// What `read` makes of each of [`rows`] by id, one row parsed at a time: all of a table's
+/// trees together can take many times the memory of the save.
+pub(crate) fn read_rows<T>(
+    doc: &Document,
+    table: Table,
+    read: impl Fn(&Row<'_>) -> Option<T>,
+) -> Result<HashMap<u32, T>, ProjectionError> {
+    let mut found = HashMap::new();
+    for (id, anchor) in statements(doc, table)? {
+        if let Some(made) = row_at(doc, table, id, anchor)?.as_ref().and_then(&read) {
+            found.insert(id, made);
+        }
+    }
+    Ok(found)
 }
 
 /// The id and anchor of each statement of `table` in file order, unparsed: each one loaded

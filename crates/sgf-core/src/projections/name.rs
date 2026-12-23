@@ -35,6 +35,10 @@ pub fn looks_like_key(text: &str) -> bool {
     identifier && (text.contains('_') || !text.contains(|c: char| c.is_ascii_lowercase()))
 }
 
+/// How many names deep a name is read. A name is shown, copied and sent by recursion, so one
+/// nested thousands deep overflows the stack. The deepest a save has been seen to hold is 17.
+const DEEPEST_NAME: usize = 100;
+
 impl NameTemplate {
     /// The name as a description shows it: a literal as written, a key that reads as a name
     /// shortened, else its variables' names in order. Empty when no word reads as a name.
@@ -56,7 +60,12 @@ impl NameTemplate {
     }
 
     /// `name` is the `name=` node: a `{ key=… literal=… variables={…} }` block or a scalar.
+    /// The variables of a name past [`DEEPEST_NAME`] are left out.
     pub fn parse(name: &Node, src: &[u8]) -> Self {
+        Self::parse_to(name, src, DEEPEST_NAME)
+    }
+
+    fn parse_to(name: &Node, src: &[u8], deeper: usize) -> Self {
         let key = name
             .find(keys::KEY, src)
             .and_then(|k| k.text(src))
@@ -69,6 +78,7 @@ impl NameTemplate {
             .is_some_and(|s| s == "yes");
         let variables = name
             .find(keys::VARIABLES, src)
+            .filter(|_| deeper > 0)
             .map(|vars| {
                 vars.children()
                     .iter()
@@ -80,7 +90,7 @@ impl NameTemplate {
                                 .and_then(|k| k.text(src))
                                 .unwrap_or_default()
                                 .into_owned(),
-                            value: Self::parse(value, src),
+                            value: Self::parse_to(value, src, deeper - 1),
                         })
                     })
                     .collect()
