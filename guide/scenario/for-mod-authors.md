@@ -172,7 +172,7 @@ Other limits:
 The [Roadmap](../reference/roadmap.md) has the next scenario work, such
 as initializer editing and galaxies that don't need Paint a Galaxy.
 
-## Report a problem
+## Report a bug
 
 If a save changes lines you didn't edit, that's a bug.
 [Report it](../reference/troubleshooting.md#report-a-bug) with the

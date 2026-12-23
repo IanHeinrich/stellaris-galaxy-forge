@@ -101,7 +101,7 @@ guide in your browser. "Check for updates…" looks for a new release, and
 start" looks for one each time the app starts, and also lets the app
 download a short list of edits known to be broken. See
 [Install and update](install-and-update.md#update-the-app). "Report a
-problem" shows a report you can copy when something goes wrong. See
+bug" sends me a report when something goes wrong. See
 [Report a bug](../reference/troubleshooting.md#report-a-bug).
 
 Under "Script files", the Help menu shows which editor opens script

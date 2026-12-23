@@ -87,7 +87,7 @@ fn started(logs: &Path, home: &Path) -> WebviewWindow<MockRuntime> {
 }
 
 fn report(w: &WebviewWindow<MockRuntime>) -> String {
-    invoke(w, "problem_report", json!({ "language": "en" })).expect("a report")
+    invoke(w, "bug_report", json!({ "language": "en" })).expect("a report")
 }
 
 fn crashed_last_time(w: &WebviewWindow<MockRuntime>) -> bool {
@@ -334,7 +334,7 @@ fn a_crash_in_an_edit_leaves_its_place_and_the_app_goes_on() {
         log.contains("Crash: the galaxy fell over\n    at "),
         "{log}"
     );
-    assert!(log.contains("problem_report.rs:"), "{log}");
+    assert!(log.contains("bug_report.rs:"), "{log}");
     assert!(
         log.contains("crash_an_edit"),
         "the trace names its frames: {log}"

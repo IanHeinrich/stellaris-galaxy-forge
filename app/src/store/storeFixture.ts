@@ -21,7 +21,7 @@ import { resetOpenScreen } from "./openScreenStore";
 import { usePaintModStore } from "./paintModStore";
 import { usePlanetDataStore } from "./planetDataStore";
 import { usePlanetMoveStore } from "./planetMoveStore";
-import { useProblemReportStore } from "./problemReportStore";
+import { useBugReportStore } from "./bugReportStore";
 import { useRecentsStore } from "./recentsStore";
 import { DOCUMENT_SCOPED, GAME_DATA_SCOPED } from "./resetScopes";
 import { useSceneStore } from "./sceneStore";
@@ -52,7 +52,7 @@ const STORES: StoreApi<object>[] = [
   usePaintModStore,
   usePlanetDataStore,
   usePlanetMoveStore,
-  useProblemReportStore,
+  useBugReportStore,
   useRecentsStore,
   useSceneStore,
   useScriptsStore,

@@ -1,17 +1,20 @@
-//! What the player sends when something went wrong: the web view's side of the log, the report
-//! they copy, and the places they send it. Nothing here sends anything.
+//! What the player sends when something went wrong: the web view's side of the log, the report,
+//! the form that sends it, and the places they can post it themselves.
 
-use std::time::Duration;
+use std::path::PathBuf;
 
 use sgf_core::views::SgfError;
 use sgf_gamedata::install::discovery::find_install;
 use tauri::{AppHandle, Manager, Runtime, State, Url};
 
+use super::listing::listed_user_dir;
 use super::update::ISSUES_URL;
 use super::{blocking, file_name, io_error, with_session};
+use crate::bug_report::{self, BugReportState, DOCUMENT_WAIT};
 use crate::known_problems;
 use crate::log::{self, Log};
 use crate::state::{GameDataState, held_within};
+use crate::views::{BugReportFile, BugReportForm, BugReportOutcome};
 
 /// The longest report, in characters, and the most of it that each part may take. All at their
 /// most, they leave room for a crash of this run.
@@ -24,8 +27,6 @@ const MAX_QUOTE: usize = 500;
 const MAX_CRASH_QUOTE: usize = 2_000;
 /// The most of an error in the web view, which can hold a whole component's trace.
 const MAX_APP_ERROR: usize = 4_000;
-/// How long the report waits for the open document, which a command that hangs never lets go.
-const DOCUMENT_WAIT: Duration = Duration::from_secs(2);
 
 /// Log that `command` answered the app with `error`.
 #[tauri::command(async)]
@@ -88,7 +89,7 @@ pub fn new_issue_url<R: Runtime>(app: &AppHandle<R>) -> String {
         "### What happened\n\n\n\
          ### What you did before it\n\n\n\
          ### Report\n\n\
-         Paste the report from Help > Report a problem here, and attach the two newest log files.\n\n\n\
+         Paste the report from Help > Report a bug here, and attach the two newest log files.\n\n\n\
          ### Versions\n\n{}\n{game}\n",
         log::app_version(app)
     );
@@ -105,11 +106,54 @@ pub fn new_issue_url<R: Runtime>(app: &AppHandle<R>) -> String {
 /// after that of the last run when it crashed. The log is indented as Markdown wants it, so it
 /// keeps its lines on Reddit too.
 #[tauri::command]
-pub async fn problem_report<R: Runtime>(
+pub async fn bug_report<R: Runtime>(
     app: AppHandle<R>,
     language: String,
 ) -> Result<String, SgfError> {
     blocking(move || compose(&app, &language)).await
+}
+
+/// The files the player can send with the report, Stellaris's `error.log` among them. The user
+/// folder it is in is the one `save_dirs` finds.
+#[tauri::command]
+pub async fn bug_report_files<R: Runtime>(
+    app: AppHandle<R>,
+    install_path: Option<String>,
+    user_dir: Option<String>,
+) -> Result<Vec<BugReportFile>, SgfError> {
+    blocking(move || {
+        let game_log = game_log(&app, install_path, user_dir);
+        bug_report::list_files(&app, game_log)
+    })
+    .await
+}
+
+/// Send the bug report in `form` and wait for how it ended, emitting `sgf://bug-report` as it
+/// goes. A report still on its way is cancelled.
+#[tauri::command]
+pub async fn send_bug_report<R: Runtime>(
+    app: AppHandle<R>,
+    form: BugReportForm,
+    install_path: Option<String>,
+    user_dir: Option<String>,
+) -> Result<BugReportOutcome, SgfError> {
+    bug_report::send(&app, form, |app| game_log(app, install_path, user_dir)).await
+}
+
+/// Stop the bug report on its way. `send_bug_report` answers with what the server has.
+#[tauri::command]
+pub fn cancel_bug_report(state: State<'_, BugReportState>) {
+    state.cancel();
+}
+
+/// Where Stellaris writes what went wrong in it.
+fn game_log<R: Runtime>(
+    app: &AppHandle<R>,
+    install_path: Option<String>,
+    user_dir: Option<String>,
+) -> Option<PathBuf> {
+    let user_dir = listed_user_dir(app, install_path, user_dir)?;
+    Some(user_dir.join("logs").join("error.log"))
 }
 
 fn compose<R: Runtime>(app: &AppHandle<R>, language: &str) -> String {

@@ -27,7 +27,7 @@ export * from "./paint";
 export * from "./preFtl";
 export * from "./precursor";
 export * from "./prepare";
-export * from "./problemReport";
+export * from "./bugReport";
 export * from "./scenario";
 export * from "./session";
 export * from "./update";

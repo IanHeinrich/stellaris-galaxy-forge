@@ -41,6 +41,12 @@ pub fn prune(folder: &Path) {
     }
 }
 
+/// The newest log in `folder` other than `own`.
+pub fn newest_but(folder: &Path, own: Option<&Path>) -> Option<PathBuf> {
+    let logs = ours(folder, LOG).into_iter();
+    logs.filter(|path| Some(path.as_path()) != own).max()
+}
+
 pub fn mark_of(log: &Path) -> PathBuf {
     log.with_extension(CRASHED)
 }

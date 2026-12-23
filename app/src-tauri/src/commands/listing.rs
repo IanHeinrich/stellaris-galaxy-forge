@@ -58,7 +58,7 @@ pub async fn list_campaigns<R: Runtime>(
 
 /// The user folder a listing reads: `user_dir` when given, else the loaded game data's, else
 /// the one the launcher settings of the install (`install_path`, else discovered) name.
-fn listed_user_dir<R: Runtime>(
+pub(super) fn listed_user_dir<R: Runtime>(
     app: &AppHandle<R>,
     install_path: Option<String>,
     user_dir: Option<String>,

@@ -1,13 +1,14 @@
 use std::collections::HashMap;
 use std::ops::{Deref, DerefMut};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::{Duration, Instant};
 
-use sgf_core::backup::Unrecorded;
+use sgf_core::backup::{BackupCause, Unrecorded};
 use sgf_core::document::SaveOutcome;
+use sgf_core::paths;
 use sgf_core::session::Session;
 use sgf_core::views::HistoryView;
 use sgf_gamedata::GameData;
@@ -27,6 +28,9 @@ struct Open {
     session: Option<Session>,
     /// A panic ended an edit of `session`, which may be half made.
     edit_crashed: bool,
+    /// The backup the first save since `session` read its file left, `None` inside when that
+    /// save left none that holds the file as it was read.
+    first_backup: Option<Option<PathBuf>>,
 }
 
 /// The open document, locked. Letting it go writes the edits, undos and redos made meanwhile to
@@ -81,12 +85,43 @@ impl<'a> Held<'a> {
         self.before = None;
         self.open.session = session;
         self.open.edit_crashed = false;
+        self.open.first_backup = None;
     }
 
     /// The session has read its file again, so nothing of an edit is left in it.
     pub fn reread(&mut self) {
         self.before = None;
         self.open.edit_crashed = false;
+        self.open.first_backup = None;
+    }
+
+    /// The session has been saved with `outcome`.
+    pub fn saved(&mut self, outcome: &SaveOutcome) {
+        if !outcome.written {
+            return;
+        }
+        self.open
+            .first_backup
+            .get_or_insert_with(|| match outcome.cause {
+                BackupCause::Edits => outcome.backup.clone(),
+                // Over another file, or over what another program wrote meanwhile.
+                _ => None,
+            });
+    }
+
+    /// The backup with the document's file as it was before the edits made since it was opened;
+    /// `None` until they are saved over it.
+    pub fn before_edits(&self) -> Option<&Path> {
+        self.open.first_backup.as_ref()?.as_deref()
+    }
+
+    /// The backup at `from` is now at `to`.
+    pub fn backup_renamed(&mut self, from: &Path, to: &Path) {
+        if let Some(Some(backup)) = &mut self.open.first_backup
+            && paths::same_file(backup, from)
+        {
+            *backup = to.to_path_buf();
+        }
     }
 
     /// Whether an edit of the open document crashed, so it may be half made.

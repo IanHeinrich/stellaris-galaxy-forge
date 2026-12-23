@@ -1,10 +1,12 @@
 /** Events the Rust side emits; their names come from `src/generated/shell.ts`. */
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { BugReportPhase } from "../generated/BugReportPhase";
 import type { DocumentChanged } from "../generated/DocumentChanged";
 import type { GameDataChanged } from "../generated/GameDataChanged";
 import type { Progress } from "../generated/Progress";
 import type { UpdateProgress } from "../generated/UpdateProgress";
 import {
+  BUG_REPORT_EVENT,
   CRASHED_EVENT,
   DOCUMENT_CHANGED_EVENT,
   GAME_DATA_CHANGED_EVENT,
@@ -45,4 +47,9 @@ export function onCrashed(handler: () => void): Promise<UnlistenFn> {
 /** Subscribe to the download an install drives; resolves to the unsubscribe function. */
 export function onUpdateProgress(handler: (p: UpdateProgress) => void): Promise<UnlistenFn> {
   return listen<UpdateProgress>(UPDATE_PROGRESS_EVENT, (e) => handler(e.payload));
+}
+
+/** Subscribe to how far a bug report on its way has got; resolves to the unsubscribe function. */
+export function onBugReportPhase(handler: (phase: BugReportPhase) => void): Promise<UnlistenFn> {
+  return listen<BugReportPhase>(BUG_REPORT_EVENT, (e) => handler(e.payload));
 }

@@ -8,6 +8,7 @@ pub mod add_ring_world;
 pub mod add_system;
 pub mod ambient_object;
 pub mod backup;
+pub mod bug_report;
 pub mod editors;
 pub mod entity;
 pub mod gamedata;
@@ -19,7 +20,6 @@ pub mod paint;
 pub mod pre_ftl;
 pub mod precursor;
 pub mod prepare;
-pub mod problem_report;
 pub mod scenario;
 pub mod session;
 pub mod update;
@@ -31,6 +31,7 @@ pub use add_ring_world::*;
 pub use add_system::*;
 pub use ambient_object::*;
 pub use backup::*;
+pub use bug_report::*;
 pub use editors::*;
 pub use entity::*;
 pub use gamedata::*;
@@ -42,7 +43,6 @@ pub use paint::*;
 pub use pre_ftl::*;
 pub use precursor::*;
 pub use prepare::*;
-pub use problem_report::*;
 pub use scenario::*;
 pub use session::*;
 pub use update::*;
@@ -68,6 +68,7 @@ pub const GAME_DATA_CHANGED_EVENT: &str = "sgf://gamedata-changed";
 pub const DOCUMENT_CHANGED_EVENT: &str = "sgf://document-changed";
 pub const KNOWN_PROBLEMS_CHANGED_EVENT: &str = "sgf://known-problems-changed";
 pub const CRASHED_EVENT: &str = "sgf://crashed";
+pub const BUG_REPORT_EVENT: &str = "sgf://bug-report";
 
 /// Progress fractions: `START` and `DONE` bracket every job, and an open validates from
 /// `VALIDATE_AT`. A game data load reports its own fractions.
@@ -133,7 +134,7 @@ async fn with_scenario<R: Runtime, T: Send + 'static>(
 
 /// Run `f` on the blocking pool. A panic in it, which the log holds, answers the caller with the
 /// one message for them all.
-async fn blocking<T: Send + 'static>(
+pub(crate) async fn blocking<T: Send + 'static>(
     f: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, SgfError> {
     tauri::async_runtime::spawn_blocking(f)
