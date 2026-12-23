@@ -27,13 +27,15 @@ expression: pinned
             ethic: Some(
                 "ethic_gestalt_consciousness",
             ),
-            species: ParagonSpecies {
-                class: "AI",
-                name_list: None,
-                traits: [
-                    "trait_enduring",
-                ],
-            },
+            species: New(
+                NewSpecies {
+                    class: "AI",
+                    name_list: None,
+                    traits: [
+                        "trait_enduring",
+                    ],
+                },
+            ),
             custom_description: Some(
                 "caretaker_leader_desc",
             ),
@@ -49,6 +51,8 @@ expression: pinned
             event_target: None,
             global_flags: [],
             country_flags: [],
+            variables: [],
+            capital_deposits: [],
             events: [],
         },
         false,
@@ -81,16 +85,18 @@ expression: pinned
             ethic: Some(
                 "ethic_xenophile",
             ),
-            species: ParagonSpecies {
-                class: "FUN",
-                name_list: None,
-                traits: [
-                    "trait_repugnant",
-                    "trait_solitary",
-                    "trait_venerable",
-                    "trait_nomadic",
-                ],
-            },
+            species: New(
+                NewSpecies {
+                    class: "FUN",
+                    name_list: None,
+                    traits: [
+                        "trait_repugnant",
+                        "trait_solitary",
+                        "trait_venerable",
+                        "trait_nomadic",
+                    ],
+                },
+            ),
             custom_description: Some(
                 "Mercedes_DESC",
             ),
@@ -106,6 +112,61 @@ expression: pinned
             event_target: None,
             global_flags: [],
             country_flags: [],
+            variables: [],
+            capital_deposits: [],
+            events: [],
+        },
+        false,
+        [],
+    ),
+    (
+        NewParagon {
+            class: "commander",
+            tier: "leader_tier_renowned",
+            portrait: "mol15",
+            name: NameTemplate {
+                key: "NAME_Tuborek",
+                literal: false,
+                variables: [],
+            },
+            age: 65,
+            level: 10,
+            gender: None,
+            traits: [
+                "subclass_commander_admiral",
+                "leader_trait_master_gunner",
+                "leader_trait_aggressive",
+                "leader_trait_wrecker_2",
+                "leader_trait_commanding_presence_2",
+                "leader_trait_resilient",
+            ],
+            ethic: Some(
+                "ethic_xenophobe",
+            ),
+            species: New(
+                NewSpecies {
+                    class: "MOL",
+                    name_list: None,
+                    traits: [],
+                },
+            ),
+            custom_description: Some(
+                "tuborek_leader_desc",
+            ),
+            custom_catch_phrase: Some(
+                "galactic_features.304.c.response",
+            ),
+            immortal: false,
+            event_leader: true,
+            hide_age: false,
+            flags: [
+                "is_in_recruit_window",
+            ],
+            event_target: None,
+            global_flags: [],
+            country_flags: [],
+            variables: [],
+            capital_deposits: [],
             events: [],
         },
         false,
@@ -139,11 +200,13 @@ expression: pinned
             ethic: Some(
                 "ethic_gestalt_consciousness",
             ),
-            species: ParagonSpecies {
-                class: "MACHINE",
-                name_list: None,
-                traits: [],
-            },
+            species: New(
+                NewSpecies {
+                    class: "MACHINE",
+                    name_list: None,
+                    traits: [],
+                },
+            ),
             custom_description: Some(
                 "official_sidni_desc",
             ),
@@ -157,6 +220,8 @@ expression: pinned
             event_target: None,
             global_flags: [],
             country_flags: [],
+            variables: [],
+            capital_deposits: [],
             events: [],
         },
         false,
@@ -190,11 +255,13 @@ expression: pinned
             ethic: Some(
                 "ethic_gestalt_consciousness",
             ),
-            species: ParagonSpecies {
-                class: "MACHINE",
-                name_list: None,
-                traits: [],
-            },
+            species: New(
+                NewSpecies {
+                    class: "MACHINE",
+                    name_list: None,
+                    traits: [],
+                },
+            ),
             custom_description: Some(
                 "commander_sidni_desc",
             ),
@@ -208,6 +275,274 @@ expression: pinned
             event_target: None,
             global_flags: [],
             country_flags: [],
+            variables: [],
+            capital_deposits: [],
+            events: [],
+        },
+        false,
+        [],
+    ),
+    (
+        NewParagon {
+            class: "official",
+            tier: "leader_tier_renowned",
+            portrait: "par_renown_22",
+            name: NameTemplate {
+                key: "NAME_nomadic_caregiver",
+                literal: false,
+                variables: [],
+            },
+            age: 35,
+            level: 4,
+            gender: Some(
+                "male",
+            ),
+            traits: [
+                "subclass_official_governor",
+                "leader_trait_pop_focused",
+                "leader_trait_righteous",
+                "leader_trait_bureaucrat",
+                "leader_trait_procrastinator",
+                "leader_trait_nomadic_caregiver",
+                "leader_trait_synthetic",
+            ],
+            ethic: Some(
+                "ethic_spiritualist",
+            ),
+            species: New(
+                NewSpecies {
+                    class: "AI",
+                    name_list: None,
+                    traits: [
+                        "trait_enduring",
+                    ],
+                },
+            ),
+            custom_description: Some(
+                "DESC_nomadic_caregiver",
+            ),
+            custom_catch_phrase: Some(
+                "catch_phrase_nomadic_caregiver",
+            ),
+            immortal: false,
+            event_leader: false,
+            hide_age: false,
+            flags: [
+                "is_in_recruit_window",
+                "nomadic_caregiver",
+            ],
+            event_target: Some(
+                "nomadic_caregiver",
+            ),
+            global_flags: [
+                "nomadic_caregiver",
+                "hired_nomadic_paragon_4",
+            ],
+            country_flags: [
+                "hired_nomadic_caregiver",
+            ],
+            variables: [
+                ScriptVariable {
+                    name: "caregiver_contracts_completed",
+                    value: 0.0,
+                },
+            ],
+            capital_deposits: [],
+            events: [],
+        },
+        false,
+        [],
+    ),
+    (
+        NewParagon {
+            class: "commander",
+            tier: "leader_tier_renowned",
+            portrait: "par_renown_21",
+            name: NameTemplate {
+                key: "NAME_nomadic_champion",
+                literal: false,
+                variables: [],
+            },
+            age: 24,
+            level: 4,
+            gender: Some(
+                "male",
+            ),
+            traits: [
+                "subclass_commander_general",
+                "leader_trait_aggressive",
+                "leader_trait_dreaded",
+                "leader_trait_hardy",
+                "leader_trait_victory_or_death",
+                "leader_trait_nomadic_champion",
+            ],
+            ethic: Some(
+                "ethic_authoritarian",
+            ),
+            species: New(
+                NewSpecies {
+                    class: "AI",
+                    name_list: None,
+                    traits: [
+                        "trait_enduring",
+                    ],
+                },
+            ),
+            custom_description: Some(
+                "DESC_nomadic_champion",
+            ),
+            custom_catch_phrase: Some(
+                "catch_phrase_nomadic_champion",
+            ),
+            immortal: false,
+            event_leader: false,
+            hide_age: false,
+            flags: [
+                "is_in_recruit_window",
+                "nomadic_champion",
+            ],
+            event_target: Some(
+                "nomadic_champion",
+            ),
+            global_flags: [
+                "nomadic_champion",
+                "hired_nomadic_paragon_5",
+            ],
+            country_flags: [
+                "hired_nomadic_champion",
+            ],
+            variables: [
+                ScriptVariable {
+                    name: "champion_trophies_collected",
+                    value: 0.0,
+                },
+            ],
+            capital_deposits: [
+                "d_trophy_hall",
+            ],
+            events: [],
+        },
+        false,
+        [],
+    ),
+    (
+        NewParagon {
+            class: "commander",
+            tier: "leader_tier_renowned",
+            portrait: "par_renown_17",
+            name: NameTemplate {
+                key: "NAME_nomadic_revenant",
+                literal: false,
+                variables: [],
+            },
+            age: 42,
+            level: 4,
+            gender: Some(
+                "indeterminable",
+            ),
+            traits: [
+                "subclass_commander_admiral",
+                "leader_trait_unyielding",
+                "leader_trait_artillerist",
+                "leader_trait_volatile",
+                "leader_trait_adaptable",
+                "leader_trait_nomadic_revenant",
+            ],
+            ethic: Some(
+                "ethic_egalitarian",
+            ),
+            species: New(
+                NewSpecies {
+                    class: "MOL",
+                    name_list: None,
+                    traits: [
+                        "trait_enduring",
+                    ],
+                },
+            ),
+            custom_description: Some(
+                "DESC_nomadic_revenant",
+            ),
+            custom_catch_phrase: Some(
+                "catch_phrase_nomadic_revenant",
+            ),
+            immortal: false,
+            event_leader: false,
+            hide_age: false,
+            flags: [
+                "is_in_recruit_window",
+                "nomadic_revenant",
+            ],
+            event_target: Some(
+                "nomadic_revenant",
+            ),
+            global_flags: [
+                "nomadic_revenant",
+                "hired_nomadic_paragon_1",
+            ],
+            country_flags: [
+                "hired_nomadic_revenant",
+            ],
+            variables: [
+                ScriptVariable {
+                    name: "revenant_oath",
+                    value: 1.0,
+                },
+            ],
+            capital_deposits: [],
+            events: [],
+        },
+        false,
+        [],
+    ),
+    (
+        NewParagon {
+            class: "scientist",
+            tier: "leader_tier_renowned",
+            portrait: "art14",
+            name: NameTemplate {
+                key: "NAME_survivalist_scru",
+                literal: false,
+                variables: [],
+            },
+            age: 40,
+            level: 8,
+            gender: Some(
+                "female",
+            ),
+            traits: [
+                "subclass_scientist_explorer",
+                "leader_trait_roamer_2",
+                "leader_trait_carefree",
+                "leader_trait_prospector_2",
+                "leader_trait_expertise_new_worlds_2",
+                "leader_trait_slippery",
+                "leader_trait_hardened_survivalist",
+                "leader_trait_gullible",
+            ],
+            ethic: Some(
+                "ethic_materialist",
+            ),
+            species: New(
+                NewSpecies {
+                    class: "ART",
+                    name_list: None,
+                    traits: [],
+                },
+            ),
+            custom_description: Some(
+                "survivalist_scru_desc",
+            ),
+            custom_catch_phrase: None,
+            immortal: false,
+            event_leader: true,
+            hide_age: false,
+            flags: [],
+            event_target: None,
+            global_flags: [],
+            country_flags: [],
+            variables: [],
+            capital_deposits: [],
             events: [],
         },
         false,
@@ -237,13 +572,15 @@ expression: pinned
             ethic: Some(
                 "ethic_militarist",
             ),
-            species: ParagonSpecies {
-                class: "ART",
-                name_list: None,
-                traits: [
-                    "trait_enduring",
-                ],
-            },
+            species: New(
+                NewSpecies {
+                    class: "ART",
+                    name_list: None,
+                    traits: [
+                        "trait_enduring",
+                    ],
+                },
+            ),
             custom_description: Some(
                 "tahqeq_desc",
             ),
@@ -265,6 +602,8 @@ expression: pinned
                 "willpower_militarist_leader",
             ],
             country_flags: [],
+            variables: [],
+            capital_deposits: [],
             events: [],
         },
         true,
@@ -298,13 +637,15 @@ expression: pinned
             ethic: Some(
                 "ethic_militarist",
             ),
-            species: ParagonSpecies {
-                class: "PARAGON",
-                name_list: Some(
-                    "PRT1",
-                ),
-                traits: [],
-            },
+            species: New(
+                NewSpecies {
+                    class: "PARAGON",
+                    name_list: Some(
+                        "PRT1",
+                    ),
+                    traits: [],
+                },
+            ),
             custom_description: Some(
                 "captain_ness_leader_desc",
             ),
@@ -321,6 +662,8 @@ expression: pinned
             event_target: None,
             global_flags: [],
             country_flags: [],
+            variables: [],
+            capital_deposits: [],
             events: [],
         },
         false,
@@ -350,17 +693,19 @@ expression: pinned
                 "leader_trait_legendary_far_from_home",
             ],
             ethic: None,
-            species: ParagonSpecies {
-                class: "HUM",
-                name_list: Some(
-                    "PRT1",
-                ),
-                traits: [
-                    "trait_enduring",
-                    "trait_quick_learners",
-                    "trait_erudite",
-                ],
-            },
+            species: New(
+                NewSpecies {
+                    class: "HUM",
+                    name_list: Some(
+                        "PRT1",
+                    ),
+                    traits: [
+                        "trait_enduring",
+                        "trait_quick_learners",
+                        "trait_erudite",
+                    ],
+                },
+            ),
             custom_description: Some(
                 "desc_exakeides",
             ),
@@ -385,6 +730,8 @@ expression: pinned
                 "leader_visited_2nd_system",
                 "leader_visited_3rd_system",
             ],
+            variables: [],
+            capital_deposits: [],
             events: [],
         },
         false,
@@ -426,15 +773,17 @@ expression: pinned
             ethic: Some(
                 "ethic_xenophile",
             ),
-            species: ParagonSpecies {
-                class: "EXD",
-                name_list: Some(
-                    "Extradimensional",
-                ),
-                traits: [
-                    "trait_enduring",
-                ],
-            },
+            species: New(
+                NewSpecies {
+                    class: "EXD",
+                    name_list: Some(
+                        "Extradimensional",
+                    ),
+                    traits: [
+                        "trait_enduring",
+                    ],
+                },
+            ),
             custom_description: Some(
                 "formless_leader_desc",
             ),
@@ -453,6 +802,8 @@ expression: pinned
             ),
             global_flags: [],
             country_flags: [],
+            variables: [],
+            capital_deposits: [],
             events: [],
         },
         false,
@@ -489,13 +840,15 @@ expression: pinned
             ethic: Some(
                 "ethic_materialist",
             ),
-            species: ParagonSpecies {
-                class: "AVI",
-                name_list: None,
-                traits: [
-                    "trait_enduring",
-                ],
-            },
+            species: New(
+                NewSpecies {
+                    class: "AVI",
+                    name_list: None,
+                    traits: [
+                        "trait_enduring",
+                    ],
+                },
+            ),
             custom_description: Some(
                 "DESC_nomadic_naturalist",
             ),
@@ -519,6 +872,8 @@ expression: pinned
             country_flags: [
                 "hired_nomadic_naturalist",
             ],
+            variables: [],
+            capital_deposits: [],
             events: [
                 PendingEvent {
                     event: "nomads.1522",
@@ -557,13 +912,15 @@ expression: pinned
             ethic: Some(
                 "ethic_xenophile",
             ),
-            species: ParagonSpecies {
-                class: "FUN",
-                name_list: None,
-                traits: [
-                    "trait_enduring",
-                ],
-            },
+            species: New(
+                NewSpecies {
+                    class: "FUN",
+                    name_list: None,
+                    traits: [
+                        "trait_enduring",
+                    ],
+                },
+            ),
             custom_description: Some(
                 "DESC_nomadic_princess",
             ),
@@ -587,6 +944,8 @@ expression: pinned
             country_flags: [
                 "hired_nomadic_princess",
             ],
+            variables: [],
+            capital_deposits: [],
             events: [
                 PendingEvent {
                     event: "nomads.1585",

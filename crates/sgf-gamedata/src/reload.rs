@@ -28,6 +28,7 @@ use crate::registries::megastructures::MegastructureDef;
 use crate::registries::named_colors::NamedColor;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::planet_modifiers::PlanetModifierDef;
+use crate::registries::portrait_sets::PortraitSetDef;
 use crate::registries::pre_ftl_ages::PreFtlAgeDef;
 use crate::registries::registry::FromDef;
 use crate::registries::scripted_triggers::ScriptedTrigger;
@@ -135,6 +136,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (leader_classes::DIR, RegistryKind::Definitions),
     (portraits::DIR, RegistryKind::Definitions),
     (portraits::SELECTORS_DIR, RegistryKind::Definitions),
+    (PortraitSetDef::DIR, RegistryKind::Definitions),
     (LeaderTierDef::DIR, RegistryKind::Definitions),
     (traits::DIR, RegistryKind::Definitions),
     (name_lists::DIR, RegistryKind::Definitions),

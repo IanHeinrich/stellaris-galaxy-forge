@@ -12,7 +12,7 @@ use crate::common;
 use common::diff::snapshot_step;
 use common::fixture::GRAMMAR;
 use common::{
-    assert_refusals, current, holds, jariden, new_leader, open, open_4_5, open_4_6, text,
+    assert_refusals, current, holds, jariden, made_for, new_leader, open, open_4_5, open_4_6, text,
 };
 
 const PLAYER: u32 = 0;
@@ -499,15 +499,15 @@ fn what_the_save_cannot_take_is_refused() {
             (with(|p| p.tier.clear()), "empty text for: a leader tier"),
             (with(|p| p.name.key.clear()), "empty text for: a name"),
             (
-                with(|p| p.species.class.clear()),
+                with(|p| made_for(p).class.clear()),
                 "empty text for: a species class",
             ),
             (
-                with(|p| p.species.name_list = Some(String::new())),
+                with(|p| made_for(p).name_list = Some(String::new())),
                 "empty text for: a species' name list",
             ),
             (
-                with(|p| p.species.traits.push(String::new())),
+                with(|p| made_for(p).traits.push(String::new())),
                 "empty text for: a species' trait",
             ),
             (
@@ -527,9 +527,9 @@ fn what_the_save_cannot_take_is_refused() {
     for (unsafe_text, shown) in [("a\"b", "a\"b"), ("a}b", "a}b"), ("a\nb", "a\nb")] {
         let owned = || unsafe_text.to_owned();
         let mut class = jariden();
-        class.species.class = owned();
+        made_for(&mut class).class = owned();
         let mut species_trait = jariden();
-        species_trait.species.traits.push(owned());
+        made_for(&mut species_trait).traits.push(owned());
         let mut target = jariden();
         target.event_target = Some(owned());
         let mut flag = jariden();

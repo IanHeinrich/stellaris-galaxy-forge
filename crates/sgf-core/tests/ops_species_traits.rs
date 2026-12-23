@@ -8,7 +8,9 @@ use sgf_core::session::Session;
 
 use crate::common;
 use common::diff::snapshot_step;
-use common::{Refused, current, holds, jariden, open, open_3_4, open_4_5, open_4_6, reopened};
+use common::{
+    Refused, current, holds, jariden, made_for, open, open_3_4, open_4_5, open_4_6, reopened,
+};
 
 /// The player's species in the 4.4 sample.
 const HUMANS: u32 = 2_868_903_937;
@@ -94,7 +96,7 @@ fn with_block(block: &str) -> Session {
 /// with none has no `traits` block.
 fn with_paragon(traits: &[&str]) -> Session {
     let mut paragon = jariden();
-    paragon.species.traits = traits.iter().map(|&key| key.to_owned()).collect();
+    made_for(&mut paragon).traits = traits.iter().map(|&key| key.to_owned()).collect();
     let mut session = open_4_6();
     session
         .apply(Op::AddParagon {

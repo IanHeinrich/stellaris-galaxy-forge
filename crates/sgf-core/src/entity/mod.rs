@@ -29,7 +29,7 @@ use crate::views::leader_roster::{
     LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, ParagonHints, ParagonPresence,
 };
 use crate::views::leaders::{LeaderEmpire, LeaderView};
-use crate::views::species::{EmpireSpecies, SpeciesView};
+use crate::views::species::{EmpireSpecies, SpeciesLook, SpeciesView};
 use crate::views::{ErrorKind, SgfError};
 
 pub(crate) use address::{address, inner_sections};
@@ -261,6 +261,12 @@ pub fn get_species(doc: &Document, id: u32) -> Result<SpeciesView, EntityError> 
         facts::species::view(doc, id, node, src)
     })?;
     Ok(species?)
+}
+
+/// The species the save's global event target `name` names. A scenario has no such targets, so
+/// there it is always `None`.
+pub fn get_target_species(doc: &Document, name: &str) -> Option<SpeciesLook> {
+    facts::species::named_by_target(doc, name)
 }
 
 /// The species among the pops of save country `id`: its founder species, then the others by their

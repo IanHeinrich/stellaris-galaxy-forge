@@ -15,6 +15,7 @@ use crate::emit::system::{DepositEntry, PLANET_HOLDER, deposit_entry};
 use crate::entity::facts::planet::{self, PlanetFacts};
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, SlotTable};
+use crate::format::save::write::delete_pre_ftl::capital_planet;
 use crate::format::save::write::id_list::{Emptied, append, unlist_in};
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::named_planet;
@@ -78,6 +79,29 @@ pub(crate) fn add_all<T: AsRef<str>>(
         &ids,
     )?;
     Ok(ids)
+}
+
+/// Add a deposit of each of `kinds` the capital of country `country` has none of to it, as
+/// [`add_all`] does, returning their ids; none for an empire without a planet for a capital.
+pub(crate) fn add_to_capital<T: AsRef<str>>(
+    plan: &mut Plan,
+    doc: &Document,
+    country: u32,
+    kinds: &[T],
+) -> Result<Vec<u32>, OpError> {
+    if kinds.is_empty() {
+        return Ok(Vec::new());
+    }
+    let Some(capital) = capital_planet(doc, country)? else {
+        return Ok(Vec::new());
+    };
+    let mut missing = Vec::new();
+    for kind in kinds {
+        if last_of_kind(doc, capital, kind.as_ref())?.is_none() {
+            missing.push(kind);
+        }
+    }
+    add_all(plan, doc, capital, &missing)
 }
 
 /// The inverse of an edit that added the deposits `added` beside what `rest` undoes: each

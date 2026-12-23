@@ -43,7 +43,7 @@ fn a_story_is_told_and_any_refusal_wins_over_it() {
         ),
         hiring(
             "counting",
-            &format!("{tale} set_variable = {{ which = tally value = 1 }}"),
+            &format!("{tale} change_variable = {{ which = tally value = 1 }}"),
         ),
         window(
             "fx.rolled",

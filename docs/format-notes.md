@@ -1242,7 +1242,12 @@ for planets or deposits.
 - A country's `variables` lists one `name=value` line per variable,
   sorted by name in all 301 blocks of a 4.5.2 late-game save. The block
   stands after `flags` and before `next_transport_fleet_number` or
-  `trade_conversions`; country 16 of the 4.5 sample has none. The Arc
+  `trade_conversions`; country 16 of the 4.5 sample has none. In 4.6.2
+  `set_variable` writes the same form and a variable at 0 keeps its line.
+  Variables written by hand in a block the save already had all loaded,
+  and `change_variable` raised them from there, before and after another
+  save. On an empire without the variable it starts from 0. A block
+  written into an empire that had none has not been tried in game. The Arc
   Furnace raises `arc_furnace_counter` in its first stage's
   `on_build_start`, not when it is finished. Its stage modifiers and
   deposits come from the events its stages fire, each removing the
@@ -1659,6 +1664,19 @@ for planets or deposits.
   it off and sets `princess_can_die`. Her death (`nomads.1630`) does the
   same, but only in an empire without `princess_can_die`. Nothing takes off
   Sero's.
+- Hiring Orun Veyth, Unit Solace or Th'aal Hask'Guron (leader traits
+  `leader_trait_nomadic_revenant`, `_caregiver` and `_champion`) sets
+  `hired_nomadic_revenant`, `_caregiver` or `_champion` and a variable:
+  `revenant_oath` at 1, `caregiver_contracts_completed` or
+  `champion_trophies_collected` at 0. Orun's and Th'aal's rise only while
+  the empire has their flag. The first two multiply effects of the
+  leader's trait. The trophies multiply those of the deposit
+  `d_trophy_hall`, which hiring Th'aal adds to the capital, and nothing
+  of the trait's.
+- Tuborek's species is the one the global event target `fallen_4_species`
+  names, which the script of a fallen empire saves. The 4.5 and 4.6 samples
+  have it and the 4.4 one doesn't. Scru's is of one of eight classes, never
+  that of the empire's own species.
 - The places in Seralune's story are picked by their distance from the
   capital. An empire with the country flag `princess_poi_every_memory` has
   been to the last of them, or has taken option `nomads.1600.b` at her first

@@ -17,6 +17,8 @@ pub(crate) struct EventTarget {
     pub target: Option<EventTargetOf>,
     /// The leader it names, when it names one, as those of paragons do.
     pub leader: Option<u32>,
+    /// The species it names, when it names one.
+    pub species: Option<u32>,
 }
 
 /// Whether `bytes` open a `saved_event_target=` statement, which is how a save tells the
@@ -67,10 +69,12 @@ pub(crate) fn targets(doc: &Document) -> Vec<(Anchor, EventTarget)> {
                 _ => None,
             };
             let leader = id.filter(|_| kind == Some(keys::LEADER));
+            let species = id.filter(|_| kind == Some(keys::SPECIES));
             let found = EventTarget {
                 name,
                 target,
                 leader,
+                species,
             };
             Some((anchor, found))
         })

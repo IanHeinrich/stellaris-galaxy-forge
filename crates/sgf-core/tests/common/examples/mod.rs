@@ -3,7 +3,7 @@
 use sgf_core::ops::{
     EventTargetOf, HabitatPlacement, LanePair, NewBody, NewHabitat, NewMegastructure,
     NewMegastructurePlace, NewPlanet, NewRingWorld, Op, RingQuadrant, RingRow, RingSegment,
-    RingVariable, SystemMove, TimedModifier,
+    ScriptVariable, SystemMove, TimedModifier,
 };
 use sgf_core::projections::galaxy::{PaintSpawnKind, SpawnScript};
 use sgf_core::session::Session;
@@ -530,7 +530,7 @@ pub fn titanic_ring() -> NewRingWorld {
         ]
         .map(str::to_owned)
         .to_vec(),
-        system_variables: vec![RingVariable {
+        system_variables: vec![ScriptVariable {
             name: "t_ring_segments".to_owned(),
             value: 0.0,
         }],

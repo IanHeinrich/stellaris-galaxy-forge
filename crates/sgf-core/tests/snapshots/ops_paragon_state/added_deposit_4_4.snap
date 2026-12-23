@@ -1,0 +1,196 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added the paragon militarist1 #16777394 to empire #0
+inverse: Batch "Undid: Added the paragon militarist1 #16777394 to empire #0"
+  RemoveDeposit { deposit: 16777216 }
+  RestoreEntities "Undid: Added the paragon militarist1 #16777394 to empire #0"
+    Country 0 (89103 bytes)
+    Leader 16777394 (0 bytes)
+    LastCreatedLeader 0 (23 bytes)
+    Species 70 (0 bytes)
+    GlobalFlags 0 (510 bytes)
+    EventTarget 89 (0 bytes)
+
+--- gamestate
++++ gamestate
+@@ -3241,6 +3241,43 @@
+ 		name_data="pallyrian"
+ 		gender=not_set
+ 	}
++	70=
++	{
++		name_list="AQUATIC2"
++		name=
++		{
++			key="UNKNOWN"
++		}
++		adjective=
++		{
++			key="%ADJECTIVE%"
++			variables=
++			{
++				
++				{
++					key="adjective"
++					value=
++					{
++						key="UNKNOWN"
++					}
++				}
++ 
++			}
++		}
++		class="AQUATIC"
++		portrait="par_renown_01"
++		traits=
++		{
++			trait="trait_enduring"
++			trait="trait_pc_arctic_preference"
++		}
++		home_planet=
++		{
++			type=planet
++			reference=4294967295
++		}
++		gender=not_set
++	}
+ }
+ dummy_species=0
+ spy_networks=
+@@ -93605,7 +93642,7 @@
+ 			entity_name="continental_planet_earth_entity"
+ 			deposits=
+ 			{
+-				594 595 596 597 598 599 600 601 602 603 
++				594 595 596 597 598 599 600 601 602 603 16777216 
+ 			}
+ 		}
+ 		4=
+@@ -537344,7 +537381,7 @@
+ 		starting_system=217
+ 		owned_leaders=
+ 		{
+-			671088662 654311444 654311443 654311442 687865873 822083600 190 
++			671088662 654311444 654311443 654311442 687865873 822083600 190 16777394 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -963430,7 +963467,67 @@
+ 		level=1
+ 		bonus_skill_level=0
+ 	}
+-	178=none
++	16777394=
++	{
++		name=
++		{
++			full_names=
++			{
++				key="NAME_militarist1"
++			}
++			use_full_regnal_name=yes
++		}
++		species=70
++		portrait="par_renown_01"
++		gender=male
++		country=0
++		creator=0
++		class="commander"
++		tier="leader_tier_renowned"
++		date=		"2206.11.16"
++		recruitment_date=		"2206.11.16"
++		age=45
++		flags=
++		{
++			renowned_militarist1=62867400
++		}
++		variables=
++		{
++			leader_pending_negative_traits_unmodified=1
++		}
++		ethic="ethic_militarist"
++		background_planet=
++		{
++			type=planet
++			reference=4294967295
++		}
++		custom_description="militarist1"
++		custom_catch_phrase="militarist1_catch_phrase"
++		design=
++		{
++			gender=male
++			name=
++			{
++				full_names=
++				{
++					key="NAME_militarist1"
++				}
++				use_full_regnal_name=yes
++			}
++			portrait="par_renown_01"
++			texture=0
++			attachment=0
++			clothes=0
++			leader_class="commander"
++		}
++		traits="subclass_commander_councilor"
++		traits="leader_trait_military_overseer"
++		traits="leader_trait_fleet_organizer"
++		traits="leader_trait_artillerist"
++		traits="leader_trait_melancholic"
++		level=4
++		bonus_skill_level=0
++	}
+ 	179=none
+ 	180=none
+ 	181=none
+@@ -1450994,7 +1451091,7 @@
+ }
+ last_created_fleet=808
+ last_created_ship=2877
+-last_created_leader=634
++last_created_leader=16777394
+ last_created_army=468
+ last_created_design=16777316
+ army=
+@@ -1466966,7 +1467063,15 @@
+ }
+ deposit=
+ {
+-	0=none
++	16777216=
++	{
++		type="d_trophy_hall"
++		deposit_holder=
++		{
++			type=0
++			id=3
++		}
++	}
+ 	1=none
+ 	2=none
+ 	3=none
+@@ -1567067,6 +1567172,7 @@
+ 		flag_days=1125
+ 	}
+ 	kaleidoscope_will_spawn=62808000
++	militarist_leader_1=62867400
+ }
+ saved_event_target=
+ {
+@@ -1567691,6 +1567797,13 @@
+ 	opener_id=4294967295
+ 	name="cutholoid_system_for16777223"
+ }
++saved_event_target=
++{
++	type=leader
++	id=16777394
++	opener_id=4294967295
++	name="renowned_militarist1"
++}
+ ship_design=
+ {
+ 	0=

@@ -1,5 +1,6 @@
 //! An entity's `variables` block, which the game keeps sorted by name: a ring world sets a
-//! system's, a construction raises its owner's, and taking either back lowers them again.
+//! system's, a construction raises its owner's, and taking either back lowers them again. A
+//! paragon brings an empire those it lacks.
 
 use crate::cst::Node;
 use crate::emit::{Lines, coord, inline};
@@ -7,7 +8,9 @@ use crate::format::save::entity_in;
 use crate::format::save::write::place::{self, Place, insert_key};
 use crate::format::save::write::restore::live;
 use crate::keys;
-use crate::ops::{Edit, OpError, Plan, RingVariable, SavedTable, VariableStep};
+use crate::ops::rules::modifiers::listed_once;
+use crate::ops::rules::{Form, check_text};
+use crate::ops::{Edit, OpError, Plan, SavedTable, ScriptVariable, VariableStep};
 use crate::overlay::Anchor;
 use crate::session::Session;
 use crate::span::Span;
@@ -22,7 +25,7 @@ pub(crate) type Held = Vec<(String, Option<String>)>;
 pub(crate) fn set(
     edit: &mut Edit,
     place: &Place,
-    variables: &[RingVariable],
+    variables: &[ScriptVariable],
 ) -> Result<(Held, bool), OpError> {
     if variables.is_empty() {
         return Ok((Vec::new(), false));
@@ -30,6 +33,31 @@ pub(crate) fn set(
     let names: Vec<&str> = variables.iter().map(|v| v.name.as_str()).collect();
     let value = |i: usize| coord(variables[i].value);
     write(edit, place, &names, value, |i, _| Some(value(i)))
+}
+
+/// Set each of `variables` that country `edit` holds none of, as [`set`] does; a held one keeps
+/// its value.
+pub(crate) fn add_missing(edit: &mut Edit, variables: &[ScriptVariable]) -> Result<(), OpError> {
+    if variables.is_empty() {
+        return Ok(());
+    }
+    let names: Vec<&str> = variables.iter().map(|v| v.name.as_str()).collect();
+    let fresh = |i: usize| coord(variables[i].value);
+    let held = |_, held: &str| Some(held.to_owned());
+    write(edit, &place::country::VARIABLES, &names, fresh, held)?;
+    Ok(())
+}
+
+/// Refuse a variable with a name or a value a save cannot hold, and one listed twice.
+pub(crate) fn check(variables: &[ScriptVariable]) -> Result<(), OpError> {
+    for variable in variables {
+        check_text("errors.what.variable", &variable.name, Form::Bare)?;
+        if !variable.value.is_finite() {
+            return Err(OpError::NotFinite);
+        }
+    }
+    let names: Vec<&str> = variables.iter().map(|v| v.name.as_str()).collect();
+    listed_once("errors.what.variable", &names, |name| (*name).to_owned())
 }
 
 /// Raise each of `steps`: a held one to its sum, a new one written as the step.

@@ -2,10 +2,11 @@
 import type { NameTemplate } from "./NameTemplate";
 import type { ParagonSpecies } from "./ParagonSpecies";
 import type { PendingEvent } from "./PendingEvent";
+import type { ScriptVariable } from "./ScriptVariable";
 
 /**
  * The paragon [`Op::AddParagon`](crate::ops::Op::AddParagon) writes: a leader the game's scripts
- * make once, with the species made for them. Keys are the game's, written as given.
+ * make once, with their species. Keys are the game's, written as given.
  */
 export type NewParagon = { class: string, tier: string, portrait: string, name: NameTemplate, 
 /**
@@ -46,9 +47,17 @@ event_target?: string,
 global_flags?: Array<string>, 
 /**
  * Flags set on the empire: those that keep the game from starting a story about them by
- * halves, and the one the hire sets beside one of `events`.
+ * halves, and those the hire sets beside one of `events` or of `variables`.
  */
 country_flags?: Array<string>, 
+/**
+ * Variables the hire sets on the empire, by which their traits and events count.
+ */
+variables?: Array<ScriptVariable>, 
+/**
+ * Types of deposit the hire adds to the empire's capital.
+ */
+capital_deposits?: Array<string>, 
 /**
  * Events left waiting on the empire, which start their story.
  */

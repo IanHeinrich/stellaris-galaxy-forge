@@ -30,7 +30,7 @@ use sgf_core::session::{OpResult, Session};
 use sgf_core::validate::{Issue, IssueCode};
 use sgf_core::views::DocumentKind;
 use sgf_core::views::details::WormholeSummary;
-use sgf_core::views::leader_roster::{NewLeader, NewParagon, ParagonSpecies};
+use sgf_core::views::leader_roster::{NewLeader, NewParagon, NewSpecies, ParagonSpecies};
 
 pub const SAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
 /// A Stellaris 4.5.0 save on its first day, whose player empire set independent map colours.
@@ -574,11 +574,11 @@ pub fn jariden() -> NewParagon {
             "leader_trait_melancholic",
         ]),
         ethic: text("ethic_militarist"),
-        species: ParagonSpecies {
+        species: ParagonSpecies::New(NewSpecies {
             class: "AQUATIC".to_owned(),
             name_list: text("AQUATIC2"),
             traits: list(&["trait_enduring", "trait_pc_arctic_preference"]),
-        },
+        }),
         custom_description: text("militarist1"),
         custom_catch_phrase: text("militarist1_catch_phrase"),
         immortal: false,
@@ -588,7 +588,17 @@ pub fn jariden() -> NewParagon {
         event_target: text("renowned_militarist1"),
         global_flags: list(&["militarist_leader_1"]),
         country_flags: Vec::new(),
+        variables: Vec::new(),
+        capital_deposits: Vec::new(),
         events: Vec::new(),
+    }
+}
+
+/// The species made for `paragon`.
+pub fn made_for(paragon: &mut NewParagon) -> &mut NewSpecies {
+    match &mut paragon.species {
+        ParagonSpecies::New(species) => species,
+        ParagonSpecies::Held { .. } => panic!("a species of the save"),
     }
 }
 

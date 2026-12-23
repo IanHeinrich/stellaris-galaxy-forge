@@ -10,13 +10,16 @@ use crate::entity::facts::leader::{owned_text, row};
 use crate::entity::facts::reference;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::rows_containing;
+use crate::format::save::event_targets;
 use crate::keys;
 use crate::ops::SavedTable;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
-use crate::views::species::{EmpireSpecies, SpeciesEmpire, SpeciesRelative, SpeciesView};
+use crate::views::species::{
+    EmpireSpecies, SpeciesEmpire, SpeciesLook, SpeciesRelative, SpeciesView,
+};
 
 /// The nameless row every save opens `species_db` with, which is no species.
 const NOBODY: u32 = 0;
@@ -25,6 +28,19 @@ const NOBODY: u32 = 0;
 pub(crate) fn species_row(doc: &Document, id: u32) -> Option<(Node, &[u8])> {
     let found = row(doc, SavedTable::Species, id)?;
     Some((found.node, found.src))
+}
+
+/// The species the global event target `name` names; `None` when the save has no such target, or
+/// not the species.
+pub(crate) fn named_by_target(doc: &Document, name: &str) -> Option<SpeciesLook> {
+    let id = event_targets::find(doc, name)?.1.species?;
+    let (row, src) = species_row(doc, id)?;
+    Some(SpeciesLook {
+        id,
+        class: owned_text(&row, keys::CLASS, src),
+        portrait: read::text(&row, keys::PORTRAIT, src),
+        gender: owned_text(&row, keys::GENDER, src),
+    })
 }
 
 /// The name of species `id`, empty when the save has no such row.

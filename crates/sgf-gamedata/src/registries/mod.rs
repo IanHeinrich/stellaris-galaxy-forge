@@ -35,6 +35,7 @@ pub mod named_colors;
 pub mod planet_classes;
 pub mod planet_lists;
 pub mod planet_modifiers;
+pub mod portrait_sets;
 pub mod portraits;
 pub mod pre_ftl_ages;
 pub mod precursors;

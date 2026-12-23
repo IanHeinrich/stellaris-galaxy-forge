@@ -207,17 +207,17 @@ pub struct NewRingWorld {
     /// The system variables the chain leaves: Gigastructural Engineering's count of finished
     /// sections, `ring_segments`.
     #[serde(default)]
-    pub system_variables: Vec<RingVariable>,
+    pub system_variables: Vec<ScriptVariable>,
     /// The planet flags the chain leaves on the star: `has_megastructure` under
     /// Gigastructural Engineering, none in the base game.
     #[serde(default)]
     pub star_flags: Vec<String>,
 }
 
-/// A system variable a [`NewRingWorld`] leaves, and its value.
+/// A script variable of a system or an empire, and its value.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
-pub struct RingVariable {
+pub struct ScriptVariable {
     pub name: String,
     pub value: f64,
 }

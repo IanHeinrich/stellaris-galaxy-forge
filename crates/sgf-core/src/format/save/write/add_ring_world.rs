@@ -27,7 +27,7 @@ use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::bodies::check_placement;
-use crate::ops::rules::modifiers::{check_flags, listed_once};
+use crate::ops::rules::modifiers::check_flags;
 use crate::ops::rules::{Form, check_text, listed, named, with_parts};
 use crate::ops::{
     AddedKind, BodyMarks, MegastructureRefusal, NewRingWorld, Op, OpError, Plan, Planned,
@@ -480,18 +480,7 @@ fn check(ring: &NewRingWorld) -> Result<(), OpError> {
     }
     check_flags("errors.what.system_flag", &ring.system_flags)?;
     check_flags("errors.what.planet_flag", &ring.star_flags)?;
-    for variable in &ring.system_variables {
-        check_text("errors.what.variable", &variable.name, Form::Bare)?;
-        if !variable.value.is_finite() {
-            return Err(OpError::NotFinite);
-        }
-    }
-    let names: Vec<&str> = ring
-        .system_variables
-        .iter()
-        .map(|v| v.name.as_str())
-        .collect();
-    listed_once("errors.what.variable", &names, |name| (*name).to_owned())
+    variables::check(&ring.system_variables)
 }
 
 fn check_row(row: &RingRow) -> Result<(), OpError> {

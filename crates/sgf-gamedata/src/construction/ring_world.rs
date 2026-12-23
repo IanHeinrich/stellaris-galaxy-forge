@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 use sgf_core::format::save::ring_world::RingWorldTypes;
 use sgf_core::message::Message;
-use sgf_core::ops::{NewRingWorld, RingFlags, RingQuadrant, RingRow, RingSegment, RingVariable};
+use sgf_core::ops::{NewRingWorld, RingFlags, RingQuadrant, RingRow, RingSegment, ScriptVariable};
 use sgf_core::views::OrbitPlacement;
 use ts_rs::TS;
 
@@ -313,7 +313,7 @@ fn of_layout(
         system_variables: laid
             .system_variables
             .iter()
-            .map(|(name, value)| RingVariable {
+            .map(|(name, value)| ScriptVariable {
                 name: name.clone(),
                 value: *value,
             })

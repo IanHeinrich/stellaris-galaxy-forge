@@ -25,12 +25,42 @@ country_event = {
 	immediate = {
 		random_list = {
 			50 = { sgf_beasts = { SPECIES = NOR NAME = either } }
-			50 = { sgf_beasts = { SPECIES = HID NAME = either } }
+			50 = {
+				create_species = {
+					class = HID
+					portrait = other
+					effect = { save_event_target_as = beast_species }
+				}
+				create_leader = {
+					class = commander
+					tier = tier_known
+					species = event_target:beast_species
+					name = either
+					custom_description = either_desc
+					randomize_traits = no
+					set_age = 39
+					effect = { save_global_event_target_as = either_target }
+				}
+			}
 		}
 	}
 	option = {
 		tag = hire_leader
 		event_target:either_target = { set_owner = root }
+	}
+}
+country_event = {
+	id = fx.torn
+	immediate = {
+		if = {
+			limit = { is_ai = yes }
+			sgf_beasts = { SPECIES = NOR NAME = torn }
+		}
+		else = { sgf_beasts = { SPECIES = HID NAME = torn } }
+	}
+	option = {
+		tag = hire_leader
+		event_target:torn_target = { set_owner = root }
 	}
 }
 country_event = {
@@ -51,27 +81,41 @@ country_event = {
 }
 ";
     let events = [
-        hiring("counting", "set_variable = { which = tally value = 1 }"),
         hiring("adding", "change_variable = { which = tally value = 1 }"),
+        hiring(
+            "copying",
+            "set_variable = { which = tally value = value:other }",
+        ),
+        hiring(
+            "maybe",
+            "if = { limit = { is_ai = no } set_variable = { which = tally value = 1 } }",
+        ),
         hiring("digging", "random_owned_planet = { add_deposit = d_pit }"),
+        hiring(
+            "homely",
+            "random_owned_planet = { limit = { is_capital = no } add_deposit = d_pit }",
+        ),
         window("fx.rolled", "rolled", PLAIN, "add_trait = random_trait", ""),
         beast.to_owned(),
     ];
     let (_dir, gd) = install(&events.concat());
     let views = gd.paragon_views();
     for (key, reason) in [
-        ("counting", ParagonRefusal::State),
         ("adding", ParagonRefusal::State),
+        ("copying", ParagonRefusal::State),
+        ("maybe", ParagonRefusal::State),
         ("digging", ParagonRefusal::State),
+        ("homely", ParagonRefusal::State),
         ("rolled", ParagonRefusal::Unreadable),
         ("beast", ParagonRefusal::Ship),
         ("either", ParagonRefusal::LooksVary),
+        ("torn", ParagonRefusal::LooksVary),
         ("guest", ParagonRefusal::Unreadable),
         ("turncoat", ParagonRefusal::ChangesForm),
     ] {
         assert_eq!(refusal(only(&views, key)), Some(reason), "{key}");
     }
-    assert_eq!(views.len(), 8);
+    assert_eq!(views.len(), 11);
 }
 
 #[test]

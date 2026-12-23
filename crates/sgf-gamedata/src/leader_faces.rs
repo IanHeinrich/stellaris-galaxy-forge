@@ -11,6 +11,7 @@ use crate::GameData;
 use crate::condition::{Condition, Subject};
 use crate::registries::portraits::{AssetSelector, PortraitGroup, Wardrobe};
 use crate::registries::scripted_triggers::ScriptedTriggers;
+use crate::rng::Rng;
 use crate::textures::TextureKey;
 
 /// The trigger that dresses a commander of armies apart from an admiral.
@@ -18,7 +19,7 @@ const GENERAL_UNIFORM: &str = "leader_should_wear_general_uniform";
 /// The gender of a leader whose species has none, for whom a save writes no `gender`.
 const NO_GENDER: &str = "indeterminable";
 /// The gender a save writes for a species that has both.
-const BOTH_GENDERS: &str = "not_set";
+pub(crate) const BOTH_GENDERS: &str = "not_set";
 
 /// A choice the leader's id settles, each drawn apart from the others.
 #[derive(Clone, Copy)]
@@ -180,6 +181,27 @@ impl<'a> Picking<'a> {
     }
 }
 
+/// A leader of species `id` who holds no office, and an empire that has them.
+fn unattached(
+    id: u32,
+    portrait: String,
+    class: Option<String>,
+    gender: Option<String>,
+) -> (LeaderView, LeaderEmpire) {
+    let one = LeaderView {
+        id,
+        portrait,
+        gender,
+        species: Some(id),
+        ..LeaderView::default()
+    };
+    let empire = LeaderEmpire {
+        species_classes: class.map(|class| (id, class)).into_iter().collect(),
+        ..LeaderEmpire::default()
+    };
+    (one, empire)
+}
+
 impl GameData {
     /// Gives each of `leaders`, those of `empire`, the portrait to draw them with. One whose
     /// portrait this install lacks, or draws as a flat picture, keeps none.
@@ -198,18 +220,29 @@ impl GameData {
         class: Option<String>,
         gender: Option<String>,
     ) -> Option<LeaderFace> {
-        let one = LeaderView {
-            id: species,
-            portrait,
-            gender: gender.filter(|gender| gender != BOTH_GENDERS),
-            species: Some(species),
-            ..LeaderView::default()
-        };
-        let empire = LeaderEmpire {
-            species_classes: class.map(|class| (species, class)).into_iter().collect(),
-            ..LeaderEmpire::default()
-        };
+        let gender = gender.filter(|gender| gender != BOTH_GENDERS);
+        let (one, empire) = unattached(species, portrait, class, gender);
         self.leader_face(&one, &empire)
+    }
+
+    /// The portrait of a leader of a species of class `class` with portrait `name`: that one, or
+    /// for a group one of its members they can have. `None` when the install has none to draw.
+    pub(crate) fn drawn_portrait(
+        &self,
+        name: &str,
+        class: Option<&str>,
+        gender: Option<&str>,
+        rng: &mut Rng,
+    ) -> Option<String> {
+        let drawn = |name: &str| (self.portraits.get(name)).is_some_and(|p| p.entity.is_some());
+        let Some(group) = self.portraits.group(name) else {
+            return drawn(name).then(|| name.to_owned());
+        };
+        let id = rng.next_u64() as u32;
+        let owned = |text: Option<&str>| text.map(str::to_owned);
+        let (one, empire) = unattached(id, name.to_owned(), owned(class), owned(gender));
+        let member = Picking::new(&one, &empire, self).member(group, drawn);
+        member.map(str::to_owned)
     }
 
     fn leader_face(&self, leader: &LeaderView, empire: &LeaderEmpire) -> Option<LeaderFace> {

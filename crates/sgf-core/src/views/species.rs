@@ -29,6 +29,17 @@ pub struct SpeciesView {
     pub relatives: Vec<SpeciesRelative>,
 }
 
+/// What the leaders of a species of the save look like.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpeciesLook {
+    pub id: u32,
+    pub class: Option<String>,
+    /// As [`SpeciesView::portrait`].
+    pub portrait: String,
+    /// As [`SpeciesView::gender`].
+    pub gender: Option<String>,
+}
+
 /// The pops of a species in one empire.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]

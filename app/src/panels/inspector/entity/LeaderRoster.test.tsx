@@ -282,7 +282,7 @@ describe("the paragons in the Add leader picker", () => {
     age: 61,
     level: 4,
     traits: ["leader_trait_warlike"],
-    species: { class: "HUM" },
+    species: { kind: "new", class: "HUM" },
     immortal: false,
     event_leader: false,
     hide_age: false,
