@@ -70,6 +70,11 @@ export function warmDetails(): Promise<Issue[]> {
   return invoke<Issue[]>("warm_details");
 }
 
+/** Whether the open save has parts in a shape the editor doesn't know; the log says which. */
+export function saveIsUnfamiliar(): Promise<boolean> {
+  return invoke<boolean>("save_is_unfamiliar");
+}
+
 /** Every megastructure, starbase and planet of the open save, with what picks its model. */
 export function getModelUses(): Promise<ModelUse[]> {
   return invoke<ModelUse[]>("get_model_uses");

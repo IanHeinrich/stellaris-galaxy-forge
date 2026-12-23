@@ -16,6 +16,7 @@ import { EditMenu } from "./panels/chrome/EditMenu";
 import { FileMenu } from "./panels/chrome/FileMenu";
 import { PaintBadge } from "./panels/chrome/PaintBadge";
 import { KnownProblemsNotice } from "./panels/chrome/KnownProblemsNotice";
+import { UnfamiliarSaveNotice } from "./panels/chrome/UnfamiliarSaveNotice";
 import { PaintNotice } from "./panels/chrome/PaintNotice";
 import { SceneCrumb } from "./panels/chrome/SceneCrumb";
 import { CutBar } from "./panels/chrome/CutBar";
@@ -190,6 +191,7 @@ function App() {
         <PaintNotice />
         <DiskChangeNotice />
         <KnownProblemsNotice />
+        <UnfamiliarSaveNotice />
       </AreaBoundary>
       <div className="main">
         {status === "ready" && rail && (

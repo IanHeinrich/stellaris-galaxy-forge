@@ -5,6 +5,7 @@ pub(crate) mod bypasses;
 mod paint;
 pub mod references;
 mod scenario;
+pub(crate) mod unfamiliar;
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt;

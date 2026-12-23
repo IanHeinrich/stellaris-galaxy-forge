@@ -240,13 +240,27 @@ impl Session {
         if written.is_empty() {
             return written;
         }
-        let opened = self
-            .opened_links
-            .get_or_init(|| format.references(self.doc.original(), self.doc.index()));
-        let Some(opened) = opened else {
+        let Some(opened) = self.opened_links() else {
             return Vec::new();
         };
         validate::added(&self.agreed_links, validate::added(opened, written))
+    }
+
+    /// The links that disagree in the file as opened; `None` when they cannot be read.
+    fn opened_links(&self) -> Option<&[Issue]> {
+        self.opened_links
+            .get_or_init(|| {
+                self.format()
+                    .references(self.doc.original(), self.doc.index())
+            })
+            .as_deref()
+    }
+
+    /// What of the file as opened is in a shape the editor doesn't know, a line each in English
+    /// for the log: a game update or another tool may have changed it, so edits may miss. None
+    /// for one it knows.
+    pub fn unfamiliar(&self) -> Vec<String> {
+        self.format().unfamiliar(&self.doc, self.opened_links())
     }
 
     /// How the session's own file stands against the stamp taken when it was opened or last

@@ -88,6 +88,7 @@ export function armSession(): void {
   });
   mockedIpc.closeDocument.mockResolvedValue();
   mockedIpc.warmDetails.mockResolvedValue([]);
+  mockedIpc.saveIsUnfamiliar.mockResolvedValue(false);
   mockedIpc.getIssues.mockResolvedValue(OPEN_RESULT.issues);
   mockedIpc.confirm.mockResolvedValue(true);
   mockedIpc.checkOp.mockResolvedValue(null);

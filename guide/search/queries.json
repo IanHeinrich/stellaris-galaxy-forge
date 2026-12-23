@@ -561,5 +561,7 @@
   {"q": "stone age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
   {"q": "remove pre-ftl civilisation", "expect": "edit/empires#remove-a-pre-ftl-civilisation"},
   {"q": "primitives", "expect": "edit/empires"},
-  {"q": "turn a pre-ftl planet into a tomb world", "expect": "edit/empires#remove-a-pre-ftl-civilisation"}
+  {"q": "turn a pre-ftl planet into a tomb world", "expect": "edit/empires#remove-a-pre-ftl-civilisation"},
+  {"q": "doesn't recognise parts of this save", "expect": "reference/versions#galaxy-forge-doesn-t-recognise-parts-of-a-save"},
+  {"q": "save not recognised after game update", "expect": "reference/versions"}
 ]
