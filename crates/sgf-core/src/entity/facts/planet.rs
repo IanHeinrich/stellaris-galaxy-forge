@@ -425,7 +425,7 @@ fn districts(doc: &Document, ids: &[u32], colony: &mut PlanetPageColony) {
                 level,
             }),
         }
-        for zone in read::ids(&node, keys::ZONES, src) {
+        for zone in zones(doc, &node, src) {
             let Some((zone, src)) = table_entry(doc, keys::ZONES, zone) else {
                 continue;
             };
@@ -442,6 +442,21 @@ fn districts(doc: &Document, ids: &[u32], colony: &mut PlanetPageColony) {
             }
         }
     }
+}
+
+/// The zones a district holds: through its `zone_slots` from 4.6, where an empty slot names no
+/// zone, and in its own list before that.
+fn zones(doc: &Document, district: &Node, src: &[u8]) -> Vec<u32> {
+    if district.find(keys::ZONE_SLOTS, src).is_none() {
+        return read::ids(district, keys::ZONES, src);
+    }
+    read::ids(district, keys::ZONE_SLOTS, src)
+        .into_iter()
+        .filter_map(|slot| {
+            let (slot, src) = table_entry(doc, keys::ZONE_SLOTS, slot)?;
+            read::scalar_u32(&slot, keys::ZONE, src)
+        })
+        .collect()
 }
 
 /// Entry `id` of the top-level table `section`; `None` for the null id or a tombstone.

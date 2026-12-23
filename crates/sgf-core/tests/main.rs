@@ -4,6 +4,7 @@ mod common;
 
 mod archive;
 mod cepheus;
+mod colony_buildings;
 mod constants;
 mod cst;
 mod cst_lookup;
