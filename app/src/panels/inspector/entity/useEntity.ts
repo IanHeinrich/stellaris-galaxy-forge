@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import type { EmpireKind } from "../../../generated/EmpireKind";
 import type { EntityAddr } from "../../../generated/EntityAddr";
 import type { EntityKind } from "../../../generated/EntityKind";
 import type { EntitySchema } from "../../../generated/EntitySchema";
@@ -118,6 +119,11 @@ export function useGovernment(country: number): GovernmentView | null | undefine
   const version = useEntityStore((s) => s.version);
   useEffect(() => request(country), [request, country, version]);
   return useEntityStore((s) => s.governments.get(country));
+}
+
+/** The kind of empire save country `country` is; `null` until it is read, and where it can't be told. */
+export function useEmpireKind(country: number): EmpireKind | null {
+  return useGovernment(country)?.kind ?? null;
 }
 
 /**

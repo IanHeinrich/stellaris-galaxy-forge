@@ -1,10 +1,10 @@
 //! What a leader trait does, under the headings the game's tooltip gives it and in its order.
 //!
 //! The game shows a triggered modifier only while its condition holds. A condition is judged here
-//! for a usual leader, one with no other trait who neither rules nor is at war, of each kind of
-//! empire. A block that needs a ruler or another kind of empire says so, one that needs anything
-//! else is left out unless the game has a text for its condition, and the view says for which
-//! classes something was left out.
+//! for a usual leader, one with no other trait who neither rules nor is at war, of every kind of
+//! empire at once, and again of each kind alone. A block that needs a ruler or another kind of
+//! empire says so, one that needs anything else is left out unless the game has a text for its
+//! condition, and the view says for which classes something was left out.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -16,6 +16,7 @@ use crate::registries::leader_classes::LeaderClassDef;
 use crate::registries::leader_traits::{LeaderTraitDef, TraitClasses};
 use crate::registries::scripted_triggers::ScriptedTriggers;
 use crate::registries::trait_effects::{EffectScope, Scale, TraitEffects, TraitModifier};
+use crate::views::empire_kind::EmpireKind;
 
 /// Effects of a trait that apply in one place.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -36,6 +37,16 @@ pub struct TraitEffectsView {
     pub lines: Vec<String>,
 }
 
+/// What a trait does for some kinds of empire alone, whose groups name no empires.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TraitEmpireEffects {
+    pub empires: Vec<EmpireKind>,
+    pub effects: Vec<TraitEffectsView>,
+    /// The leader classes with effects that `effects` leaves out.
+    pub unlisted: Vec<String>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 #[ts(export)]
@@ -53,42 +64,29 @@ pub enum TraitAudience {
     Nomadic,
 }
 
-/// The kinds of empire a condition tells apart.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Empire {
-    Regular,
-    Nomadic,
-    IndividualMachine,
-    Hive,
-    Wilderness,
-    Machine,
-}
-
-impl Empire {
-    const ALL: [Self; 6] = [
-        Self::Regular,
-        Self::Nomadic,
-        Self::IndividualMachine,
-        Self::Hive,
-        Self::Wilderness,
-        Self::Machine,
-    ];
-
-    fn gestalt(self) -> bool {
-        matches!(self, Self::Hive | Self::Wilderness | Self::Machine)
-    }
-}
+/// The kinds of empire the headings tell apart. A nomadic gestalt or machine has the lines of two.
+const TOLD_APART: [EmpireKind; 6] = [
+    EmpireKind::Regular,
+    EmpireKind::Nomadic,
+    EmpireKind::IndividualMachine,
+    EmpireKind::HiveMind,
+    EmpireKind::Wilderness,
+    EmpireKind::MachineIntelligence,
+];
 
 /// Some of the kinds of empire, a bit each.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Empires(u8);
 
 impl Empires {
-    const GESTALTS: Self =
-        Self(1 << Empire::Hive as u8 | 1 << Empire::Wilderness as u8 | 1 << Empire::Machine as u8);
+    const GESTALTS: Self = Self(
+        1 << EmpireKind::HiveMind as u8
+            | 1 << EmpireKind::Wilderness as u8
+            | 1 << EmpireKind::MachineIntelligence as u8,
+    );
 
-    fn those(holds: impl Fn(Empire) -> bool) -> Self {
-        let kinds = Empire::ALL.into_iter().filter(|&empire| holds(empire));
+    fn those(holds: impl Fn(EmpireKind) -> bool) -> Self {
+        let kinds = TOLD_APART.into_iter().filter(|&empire| holds(empire));
         Self(kinds.fold(0, |all, empire| all | 1 << empire as u8))
     }
 
@@ -96,7 +94,7 @@ impl Empires {
         Self::those(|_| true)
     }
 
-    fn has(self, empire: Empire) -> bool {
+    fn has(self, empire: EmpireKind) -> bool {
         self.meets(Self(1 << empire as u8))
     }
 
@@ -122,24 +120,29 @@ const CALLED: [(TraitAudience, Empires); 7] = [
     (TraitAudience::Gestalt, Empires::GESTALTS),
     (
         TraitAudience::Machine,
-        Empires(1 << Empire::Machine as u8 | 1 << Empire::IndividualMachine as u8),
+        Empires(
+            1 << EmpireKind::MachineIntelligence as u8 | 1 << EmpireKind::IndividualMachine as u8,
+        ),
     ),
     (
         TraitAudience::HiveMind,
-        Empires(1 << Empire::Hive as u8 | 1 << Empire::Wilderness as u8),
+        Empires(1 << EmpireKind::HiveMind as u8 | 1 << EmpireKind::Wilderness as u8),
     ),
     (
         TraitAudience::MachineIntelligence,
-        Empires(1 << Empire::Machine as u8),
+        Empires(1 << EmpireKind::MachineIntelligence as u8),
     ),
     (
         TraitAudience::Wilderness,
-        Empires(1 << Empire::Wilderness as u8),
+        Empires(1 << EmpireKind::Wilderness as u8),
     ),
-    (TraitAudience::Nomadic, Empires(1 << Empire::Nomadic as u8)),
+    (
+        TraitAudience::Nomadic,
+        Empires(1 << EmpireKind::Nomadic as u8),
+    ),
     (
         TraitAudience::IndividualMachine,
-        Empires(1 << Empire::IndividualMachine as u8),
+        Empires(1 << EmpireKind::IndividualMachine as u8),
     ),
 ];
 
@@ -151,7 +154,7 @@ struct Leader<'a> {
     owned: bool,
     ruler: bool,
     councillor: bool,
-    empire: Empire,
+    empire: EmpireKind,
     triggers: &'a ScriptedTriggers,
 }
 
@@ -174,14 +177,8 @@ impl Subject for Leader<'_> {
             Condition::Is(key, value) => match (key.as_str(), value.as_str()) {
                 ("leader_class", class) => class == self.class,
                 ("is_scope_type", scope) => scope == "country",
-                ("has_authority", "auth_hive_mind") => {
-                    matches!(self.empire, Empire::Hive | Empire::Wilderness)
-                }
-                ("has_authority", "auth_machine_intelligence") => self.empire == Empire::Machine,
-                ("has_ethic", "ethic_gestalt_consciousness") => self.empire.gestalt(),
-                ("has_origin", "origin_wilderness") => self.empire == Empire::Wilderness,
                 ("gender" | "is_species_class", _) => return None,
-                _ => false,
+                (key, value) => self.empire.holds(key, value).unwrap_or(false),
             },
             // A planet's owner compared with the leader's, for their own home planet.
             Condition::Unknown(key) if key == "is_same_value" => true,
@@ -205,24 +202,22 @@ impl Subject for Leader<'_> {
         Some(match name {
             "is_ruler" => self.ruler,
             "is_councilor" => self.councillor || self.ruler,
-            "is_gestalt" => self.empire.gestalt(),
-            "is_nomadic" => self.empire == Empire::Nomadic,
             "is_galactic_community_member" => true,
             "is_heir" | "is_immortal" | "is_at_war" | "is_leader_in_storm" => false,
-            "is_individual_machine" => self.empire == Empire::IndividualMachine,
             "country_uses_consumer_goods" => !self.empire.gestalt(),
             "country_uses_food" => {
-                !matches!(self.empire, Empire::Machine | Empire::IndividualMachine)
+                !self.empire.machine_intelligence() && !self.empire.individual_machine()
             }
             "country_uses_bio_ships" => false,
-            _ => return None,
+            _ => return self.empire.meets(name),
         })
     }
 }
 
-/// Any leader of `class` in an empire, usual or not.
+/// Any leader of `class` in an empire, usual or not, of the kind `empire` or of any.
 struct Anyone<'a> {
     class: &'a str,
+    empire: Option<EmpireKind>,
     councillor: bool,
     triggers: &'a ScriptedTriggers,
 }
@@ -232,6 +227,7 @@ impl Subject for Anyone<'_> {
         match leaf {
             Condition::HostDlc(_) | Condition::Exists(_) => Some(true),
             Condition::Is(key, class) if key == "leader_class" => Some(class == self.class),
+            Condition::Is(key, value) => self.empire?.holds(key, value),
             _ => None,
         }
     }
@@ -245,7 +241,10 @@ impl Subject for Anyone<'_> {
     }
 
     fn known_trigger(&self, name: &str) -> Option<bool> {
-        (name == "is_councilor" && self.councillor).then_some(true)
+        match name {
+            "is_councilor" => self.councillor.then_some(true),
+            _ => self.empire?.meets(name),
+        }
     }
 }
 
@@ -270,14 +269,16 @@ impl Audience {
 
     /// Whether it is for the usual leader of a regular empire.
     fn usual(self) -> bool {
-        !self.ruler && self.empires.has(Empire::Regular)
+        !self.ruler && self.empires.has(EmpireKind::Regular)
     }
 
-    /// `None` for a block that takes more to tell of, or is for none of the class.
+    /// `None` for a block that takes more to tell of, or is for none of the class. With `only`,
+    /// every empire is taken to be of that kind, so the block is for all of them or for none.
     fn of(
         when: Option<&Condition>,
         class: &str,
         scope: EffectScope,
+        only: Option<EmpireKind>,
         triggers: &ScriptedTriggers,
     ) -> Option<Self> {
         let Some(when) = when else {
@@ -290,14 +291,14 @@ impl Audience {
                     owned: true,
                     ruler,
                     councillor: scope == EffectScope::Council,
-                    empire,
+                    empire: only.unwrap_or(empire),
                     triggers,
                 };
                 when.evaluate(&leader) == Some(true)
             })
         };
         let (others, rulers) = (holds(false), holds(true));
-        let regular = |empires: Empires| empires.has(Empire::Regular);
+        let regular = |empires: Empires| empires.has(EmpireKind::Regular);
         let ruler = !regular(others) && (regular(rulers) || others == Empires(0));
         let empires = if ruler { rulers } else { others };
         (empires != Empires(0)).then_some(Self {
@@ -310,16 +311,21 @@ impl Audience {
     /// What its kinds of empire are called, and every kind the word covers; no word for the
     /// regular one.
     fn called(self) -> (Option<TraitAudience>, Empires) {
-        if self.empires.has(Empire::Regular) {
+        if self.empires.has(EmpireKind::Regular) {
             return (None, Empires::all());
         }
-        let both = Empires::those(|empire| matches!(empire, Empire::Hive | Empire::Machine));
+        let both = Empires::those(|empire| {
+            matches!(
+                empire,
+                EmpireKind::HiveMind | EmpireKind::MachineIntelligence
+            )
+        });
         CALLED
             .into_iter()
             .find(|(called, empires)| match called {
                 TraitAudience::Gestalt => self.empires.covers(both),
                 TraitAudience::Machine => self.empires.covers(*empires),
-                TraitAudience::HiveMind => self.empires.has(Empire::Hive),
+                TraitAudience::HiveMind => self.empires.has(EmpireKind::HiveMind),
                 _ => self.empires.meets(*empires),
             })
             .map_or((None, Empires::all()), |(called, empires)| {
@@ -455,7 +461,7 @@ impl Group {
         let missing = self.audience.called().1.without(self.audience.empires);
         let told = beside()
             .filter(|group| group.audience.ruler == self.audience.ruler)
-            .filter(|group| !group.audience.empires.has(Empire::Regular))
+            .filter(|group| !group.audience.empires.has(EmpireKind::Regular))
             .fold(Empires(0), |all, group| all.and(group.audience.empires));
         let mut out = Vec::new();
         if self.audience.not_ruler && beside().any(|group| group.audience.ruler) {
@@ -588,22 +594,77 @@ impl GameData {
         }
     }
 
+    /// What `def` does for each kind of empire that settles it, where that is something else than
+    /// `every`, what `trait_effects` gives for all of them.
+    pub(super) fn trait_empire_effects(
+        &self,
+        def: &LeaderTraitDef,
+        headings: &Headings,
+        every: (&[TraitEffectsView], &[String]),
+    ) -> Vec<TraitEmpireEffects> {
+        let mut out: Vec<TraitEmpireEffects> = Vec::new();
+        for kind in EmpireKind::ALL {
+            if !self.settles(def, kind) {
+                continue;
+            }
+            let (effects, unlisted) = self.trait_effects(def, headings, Some(kind));
+            if (effects.as_slice(), unlisted.as_slice()) == every {
+                continue;
+            }
+            let same =
+                (out.iter_mut()).find(|each| each.effects == effects && each.unlisted == unlisted);
+            match same {
+                Some(each) => each.empires.push(kind),
+                None => out.push(TraitEmpireEffects {
+                    empires: vec![kind],
+                    effects,
+                    unlisted,
+                }),
+            }
+        }
+        out
+    }
+
+    /// Whether being of `kind` rules out every effect of `def` that is listed for some empires and
+    /// not for a usual one of that kind. What an empire spends or a flag it has may still bring one.
+    fn settles(&self, def: &LeaderTraitDef, kind: EmpireKind) -> bool {
+        let effects = &def.effects;
+        let settled = |when: Option<&Condition>, scope, listed: fn(Audience) -> bool| {
+            self.trait_classes(def).into_iter().all(|class| {
+                let lists = |only| {
+                    Audience::of(when, class, scope, only, &self.scripted_triggers)
+                        .is_some_and(listed)
+                };
+                !lists(None)
+                    || lists(Some(kind))
+                    || !self.can_hold(when, (class, Some(kind)), scope)
+            })
+        };
+        let mut blocks = (effects.modifiers.iter()).filter(|_| effects.tooltip.is_none());
+        blocks.all(|block| settled(block.when.as_ref(), block.scope, |_| true))
+            && (effects.descriptions.iter())
+                .all(|each| settled(each.when.as_ref(), EffectScope::Leader, Audience::usual))
+    }
+
+    fn trait_classes<'a>(&'a self, def: &'a LeaderTraitDef) -> Vec<&'a str> {
+        match &def.classes {
+            TraitClasses::All => self.leader_classes.iter().map(|c| c.key.as_str()).collect(),
+            TraitClasses::Only(classes) => classes.iter().map(String::as_str).collect(),
+        }
+    }
+
     /// What `def` does for each class that can have it, what is the same for several once, and
-    /// the classes it does more for than is listed.
+    /// the classes it does more for than is listed: in every kind of empire, or in `only` one.
     pub(super) fn trait_effects(
         &self,
         def: &LeaderTraitDef,
         headings: &Headings,
+        only: Option<EmpireKind>,
     ) -> (Vec<TraitEffectsView>, Vec<String>) {
-        let all = self.leader_classes.iter().map(|class| class.key.as_str());
-        let classes: Vec<&str> = match &def.classes {
-            TraitClasses::All => all.collect(),
-            TraitClasses::Only(classes) => classes.iter().map(String::as_str).collect(),
-        };
         let mut views: Vec<TraitEffectsView> = Vec::new();
         let mut unlisted = Vec::new();
-        for class in classes {
-            let told = self.class_effects(&def.effects, class, headings);
+        for class in self.trait_classes(def) {
+            let told = self.class_effects(&def.effects, class, headings, only);
             if told.unlisted {
                 unlisted.push(class.to_owned());
             }
@@ -636,11 +697,23 @@ impl GameData {
         (views, unlisted)
     }
 
-    fn class_effects(&self, def: &TraitEffects, class: &str, headings: &Headings) -> Told {
+    fn class_effects(
+        &self,
+        def: &TraitEffects,
+        class: &str,
+        headings: &Headings,
+        only: Option<EmpireKind>,
+    ) -> Told {
         let mut told = Told::default();
         let shown = |when: Option<&Condition>| {
-            Audience::of(when, class, EffectScope::Leader, &self.scripted_triggers)
-                .is_some_and(Audience::usual)
+            Audience::of(
+                when,
+                class,
+                EffectScope::Leader,
+                only,
+                &self.scripted_triggers,
+            )
+            .is_some_and(Audience::usual)
         };
         let exclusive = def.descriptions.iter().filter(|each| each.exclusive);
         if let Some(only) = exclusive.into_iter().find(|each| shown(each.when.as_ref())) {
@@ -651,7 +724,7 @@ impl GameData {
             Some(tooltip) => told.text(self.trait_text(tooltip), headings),
             None => {
                 for block in &def.modifiers {
-                    self.add_block(block, &def.modifiers, class, headings, &mut told);
+                    self.add_block(block, &def.modifiers, (class, only), headings, &mut told);
                 }
             }
         }
@@ -663,7 +736,8 @@ impl GameData {
             if shown(each.when.as_ref()) {
                 told.text(self.trait_text(&each.text), headings);
             } else {
-                told.unlisted |= self.can_hold(each.when.as_ref(), class, EffectScope::Leader);
+                told.unlisted |=
+                    self.can_hold(each.when.as_ref(), (class, only), EffectScope::Leader);
             }
         }
         told
@@ -687,10 +761,16 @@ impl GameData {
         }
     }
 
-    /// Whether some leader of `class` in an empire meets `when`.
-    fn can_hold(&self, when: Option<&Condition>, class: &str, scope: EffectScope) -> bool {
+    /// Whether some leader of `class` in an empire, of the kind `empire` where given, meets `when`.
+    fn can_hold(
+        &self,
+        when: Option<&Condition>,
+        (class, empire): (&str, Option<EmpireKind>),
+        scope: EffectScope,
+    ) -> bool {
         let anyone = Anyone {
             class,
+            empire,
             councillor: scope == EffectScope::Council,
             triggers: &self.scripted_triggers,
         };
@@ -704,11 +784,11 @@ impl GameData {
             owned: false,
             ruler: false,
             councillor: block.scope == EffectScope::Council,
-            empire: Empire::Regular,
+            empire: EmpireKind::Regular,
             triggers: &self.scripted_triggers,
         };
         (block.when.as_ref()).is_some_and(|when| when.evaluate(&leader) == Some(true))
-            && !self.can_hold(block.when.as_ref(), class, block.scope)
+            && !self.can_hold(block.when.as_ref(), (class, None), block.scope)
     }
 
     /// Adds `block`, one of the trait's `blocks`.
@@ -716,7 +796,7 @@ impl GameData {
         &self,
         block: &TraitModifier,
         blocks: &[TraitModifier],
-        class: &str,
+        (class, only): (&str, Option<EmpireKind>),
         headings: &Headings,
         told: &mut Told,
     ) {
@@ -724,14 +804,18 @@ impl GameData {
         let in_words = block.condition_text.is_some()
             || block.unmet_text.is_some()
             || (block.always_shown && block.line_text.is_some());
-        let audience = Audience::of(when, class, block.scope, &self.scripted_triggers)
-            .or_else(|| in_words.then(Audience::everyone));
+        let can_hold = || self.can_hold(when, (class, only), block.scope);
+        let audience = Audience::of(when, class, block.scope, only, &self.scripted_triggers)
+            .or_else(|| (in_words && (only.is_none() || can_hold())).then(Audience::everyone));
         let Some(audience) = audience else {
-            told.unlisted |= self.can_hold(when, class, block.scope);
+            told.unlisted |= can_hold();
             return;
         };
         let mut per_level = false;
-        let lines = match (&block.line_text, self.scale(&block.scale, class, audience)) {
+        let lines = match (
+            &block.line_text,
+            self.scale(&block.scale, (class, only), audience),
+        ) {
             // The text of a line says what it is multiplied by.
             (Some(_), _) => self.block_lines(block, 1.0, told),
             (None, Some(by)) => self.block_lines(block, by, told),
@@ -807,7 +891,12 @@ impl GameData {
         self.loc.tooltip(text, &fill)
     }
 
-    fn scale(&self, scale: &Scale, class: &str, audience: Audience) -> Option<f64> {
+    fn scale(
+        &self,
+        scale: &Scale,
+        (class, only): (&str, Option<EmpireKind>),
+        audience: Audience,
+    ) -> Option<f64> {
         match scale {
             Scale::By(by) => Some(*by),
             Scale::Value(name) => self
@@ -820,7 +909,7 @@ impl GameData {
                     owned: true,
                     ruler: audience.ruler,
                     councillor: false,
-                    empire: Empire::Regular,
+                    empire: only.unwrap_or(EmpireKind::Regular),
                     triggers: &self.scripted_triggers,
                 }),
             Scale::Skill | Scale::Unknown => None,

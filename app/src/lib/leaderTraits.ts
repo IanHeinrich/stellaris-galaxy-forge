@@ -1,4 +1,5 @@
 /** A leader's traits: the ops that add and remove one, and the rows of the picker that adds them. */
+import type { EmpireKind } from "../generated/EmpireKind";
 import type { LeaderClassView } from "../generated/LeaderClassView";
 import type { LeaderTraitKind } from "../generated/LeaderTraitKind";
 import type { LeaderTraitView } from "../generated/LeaderTraitView";
@@ -88,6 +89,8 @@ export interface TraitPickRow extends PickRow {
   view: LeaderTraitView;
   /** The class of the leader it is offered to. */
   leaderClass: string;
+  /** The kind of empire they work for, `null` where it can't be told. */
+  empire: EmpireKind | null;
   /** The heading it stands under: its mod, else the leader's class or the others. */
   group: string;
   /** What stands under its name: another class's, what it replaces, what the leader has against it. */
@@ -100,6 +103,7 @@ export interface TraitPickRow extends PickRow {
 export function traitPickRows(
   defs: readonly LeaderTraitView[],
   leader: Pick<LeaderView, "class" | "traits">,
+  empire: EmpireKind | null,
   classes: ReadonlyMap<string, LeaderClassView>,
 ): TraitPickRow[] {
   const views: TraitViews = new Map(defs.map((view) => [view.key, view]));
@@ -133,6 +137,7 @@ export function traitPickRows(
       return {
         view,
         leaderClass: leader.class,
+        empire,
         group: view.source ?? (usual ? own : t("entity.trait_picker.other_classes")),
         label: view.name,
         usual,

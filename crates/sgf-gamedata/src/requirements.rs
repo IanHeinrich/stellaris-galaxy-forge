@@ -100,6 +100,10 @@ impl<'a> Empire<'a> {
         }
     }
 
+    pub(crate) fn nomadic(&self) -> bool {
+        self.government.nomadic
+    }
+
     /// Whether the trigger `key = value` holds for the empire, its key one that names an ethic,
     /// an authority, an origin or a civic; `None` for any other, or where the save or the
     /// install does not say. The game leaves a civic whose own requirements the empire does not

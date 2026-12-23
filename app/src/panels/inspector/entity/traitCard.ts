@@ -1,3 +1,4 @@
+import type { EmpireKind } from "../../../generated/EmpireKind";
 import type { LeaderTraitView } from "../../../generated/LeaderTraitView";
 import type { TraitEffectsView } from "../../../generated/TraitEffectsView";
 import { t } from "../../../lib/i18n";
@@ -17,20 +18,35 @@ function effectsHeading({ heading, who, except, per_level }: TraitEffectsView): 
 
 /**
  * What a trait's card says on the leader's page and in the pickers, with what it does for a leader
- * of `leaderClass`, or for the first class that can have it where that one can't.
+ * of `leaderClass`, or for the first class that can have it where that one can't, in an `empire` of
+ * that kind, or in every kind where it is `null`.
  */
-export function traitCard(view: LeaderTraitView, leaderClass: string): CardItem {
+export function traitCard(
+  view: LeaderTraitView,
+  leaderClass: string,
+  empire: EmpireKind | null,
+): CardItem {
   const kind = t(TRAIT_KINDS[view.kind]);
   const { tier } = view;
   const shownClass = view.classes.includes(leaderClass) ? leaderClass : view.classes[0];
+  const shown = ({ effects, unlisted }: Pick<LeaderTraitView, "effects" | "unlisted">) => ({
+    groups: effects.filter(({ classes }) => classes.includes(shownClass)),
+    more: unlisted.includes(shownClass),
+  });
+  const every = shown(view);
+  const own = view.per_empire.find(({ empires }) => empire !== null && empires.includes(empire));
+  const { groups, more } = own === undefined ? every : shown(own);
+  const none = groups.length === 0 && (every.groups.length > 0 || every.more);
   return {
     label: view.name,
-    sections: view.effects
-      .filter(({ classes }) => classes.includes(shownClass))
-      .map((group) => ({ heading: effectsHeading(group), lines: group.lines })),
+    sections: groups.map((group) => ({ heading: effectsHeading(group), lines: group.lines })),
     effects: [],
     category: tier === null ? kind : t("entity.leader.trait_level", { kind, level: String(tier) }),
-    note: view.unlisted.includes(shownClass) ? t("entity.leader.trait_unlisted") : undefined,
+    note: more
+      ? t("entity.leader.trait_unlisted")
+      : none
+        ? t("entity.leader.trait_other_empires")
+        : undefined,
     description: view.description ?? undefined,
   };
 }
