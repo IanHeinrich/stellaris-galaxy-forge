@@ -281,6 +281,7 @@
   "entity.leader.trait_except.nomadic": "Except for nomadic empires",
   "entity.leader.trait_per_level": "For each leader level",
   "entity.leader.trait_unlisted": "Has other effects that depend on the empire or the game.",
+  "entity.leader.trait_other_empires": "Has effects only for other kinds of empire.",
   "entity.leader.trait_place_and_when": "{place} · {when}",
   "entity.leader.posting": "Posting",
   "entity.leader.no_posting": "No posting",

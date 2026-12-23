@@ -8,7 +8,7 @@ use sgf_core::views::government::{EmpireGovernment, FounderSpecies};
 use sgf_gamedata::GameData;
 use sgf_gamedata::layouts::SaveFacts;
 use sgf_gamedata::views::{
-    CivicFit, CivicFitView, CivicReason, CivicSeat, CivicView, GovernmentView,
+    CivicFit, CivicFitView, CivicReason, CivicSeat, CivicView, EmpireKind, GovernmentView,
 };
 
 use crate::common;
@@ -465,6 +465,79 @@ fn a_civic_of_dlc_the_save_lacks_says_which() {
     assert_eq!(of(&view, "civic_vapour").fit, CivicFit::Fits, "it has it");
 }
 
+#[test]
+fn an_empire_is_of_the_kind_the_games_triggers_make_it() {
+    let (_dir, gd) = install();
+    let kind = |held: EmpireGovernment| gd.government_view(held, &every_dlc()).kind;
+    let founded_by = |class: &str| {
+        Some(FounderSpecies {
+            class: class.to_owned(),
+            traits: Vec::new(),
+        })
+    };
+    let gestalt = |authority: &str, origin: &str| EmpireGovernment {
+        authority: Some(authority.to_owned()),
+        ethics: strings(&["ethic_gestalt_consciousness"]),
+        gestalt: true,
+        origin: Some(origin.to_owned()),
+        ..empire()
+    };
+    let machine = || EmpireGovernment {
+        founder: founded_by("ROB"),
+        ..empire()
+    };
+    let hive = || gestalt("auth_hive_mind", "origin_other");
+    let intelligence = || gestalt("auth_machine_intelligence", "origin_other");
+    let nomadic = |held: EmpireGovernment| EmpireGovernment {
+        nomadic: true,
+        ..held
+    };
+    for (held, expected) in [
+        (empire(), EmpireKind::Regular),
+        (machine(), EmpireKind::IndividualMachine),
+        (hive(), EmpireKind::HiveMind),
+        (intelligence(), EmpireKind::MachineIntelligence),
+        (
+            gestalt("auth_hive_mind", "origin_wilderness"),
+            EmpireKind::Wilderness,
+        ),
+        (nomadic(empire()), EmpireKind::Nomadic),
+        (nomadic(machine()), EmpireKind::NomadicIndividualMachine),
+        (nomadic(hive()), EmpireKind::NomadicHiveMind),
+        (
+            nomadic(intelligence()),
+            EmpireKind::NomadicMachineIntelligence,
+        ),
+    ] {
+        assert_eq!(kind(held.clone()), Some(expected), "{held:?}");
+    }
+
+    let unsure = [
+        gestalt("auth_of_a_mod", "origin_other"),
+        gestalt("auth_machine_intelligence", "origin_wilderness"),
+        EmpireGovernment {
+            authority: Some("auth_hive_mind".to_owned()),
+            ..empire()
+        },
+        EmpireGovernment {
+            founder: founded_by("CLASS_OF_A_MOD"),
+            ..empire()
+        },
+        EmpireGovernment {
+            founder: None,
+            ..empire()
+        },
+        EmpireGovernment {
+            country_type: "fallen_empire".to_owned(),
+            ..empire()
+        },
+    ];
+    for held in unsure {
+        assert_eq!(kind(held.clone()), None, "{held:?}");
+    }
+    assert_eq!(GovernmentView::without_game_data(empire()).kind, None);
+}
+
 /// The empires of `session` that may hold civics the game picked for them.
 fn governments(session: &Session) -> Vec<(u32, EmpireGovernment)> {
     let countries = session.graph().countries.iter();
@@ -488,6 +561,7 @@ fn the_real_install_finds_every_civic_the_game_picked_fits() {
         let save = SaveFacts::read(&session);
         for (id, held) in governments(&session) {
             let view = gd.government_view(held, &save);
+            assert!(view.kind.is_some(), "empire {id}: {:?}", view.held);
             for civic in &view.held.civics {
                 let found = of(&view, civic);
                 assert_eq!(found.fit, CivicFit::Fits, "empire {id}: {found:?}");

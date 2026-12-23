@@ -19,6 +19,7 @@ import type { PickerButton, PickerItem, PickerPart } from "./PickerMenu";
 import type { PickerKind } from "./PlanetPicker";
 import { traitCard } from "./traitCard";
 import { TraitIcon } from "./TraitIcon";
+import { useEmpireKind } from "./useEntity";
 
 /** What a row's button says, and says of the leader it is for. */
 const ADD = ["entity.picker.add", "entity.picker.add_named"] as const;
@@ -72,7 +73,7 @@ function traitParts(row: LeaderPickRow): PickerPart[] {
     .map((view) => ({
       key: view.key,
       art: <TraitIcon view={view} lazy />,
-      card: traitCard(view, row.class),
+      card: traitCard(view, row.class, row.empire),
     }));
 }
 
@@ -140,6 +141,7 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefi
     useIsOpen: (target) => useLeaderPickerStore((s) => s.target?.key === target.key),
     open: (target) => useLeaderPickerStore.getState().open(target),
     useRows(choices, { country }) {
+      const empire = useEmpireKind(country);
       const paragons = useLeaderPickerStore((s) => s.paragons);
       const countries = useGalaxyStore((s) => s.countries);
       const players = useGalaxyStore((s) => s.galaxy?.player_countries ?? NO_PLAYERS);
@@ -151,14 +153,14 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefi
         () => {
           if (choices === null) return null;
           const empireName = (id: number) => countryNameIn(countries, id);
-          const place = { country, empireName, players, lCluster };
+          const place = { country, empire, empireName, players, lCluster };
           return [
-            ...leaderPickRows(choices.list, classes, traits),
+            ...leaderPickRows(choices.list, empire, classes, traits),
             ...paragonPickRows(paragons ?? [], place, classes, traits),
           ];
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps -- a candidate's name lands in `names`
-        [choices, paragons, country, countries, players, lCluster, classes, traits, names],
+        [choices, paragons, country, empire, countries, players, lCluster, classes, traits, names],
       );
     },
     sections: leaderPickSections,

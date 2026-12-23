@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { TOP_LEADER_LEVEL } from "../../../generated/constants";
+import type { EmpireKind } from "../../../generated/EmpireKind";
 import type { LeaderView as LeaderData } from "../../../generated/LeaderView";
 import type { Op } from "../../../generated/Op";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
@@ -43,7 +44,7 @@ import { RemovalAction } from "./PlanetRemoval";
 import { TraitIcon } from "./TraitIcon";
 import { TRAIT_PICKER } from "./TraitPicker";
 import { traitCard } from "./traitCard";
-import { useLeaders } from "./useEntity";
+import { useEmpireKind, useLeaders } from "./useEntity";
 import { useLeaderData } from "./useLeaderData";
 import "./entity.css";
 
@@ -186,10 +187,12 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
 function TraitRow({
   trait,
   leaderClass,
+  empire,
   onRemove,
 }: {
   trait: string;
   leaderClass: string;
+  empire: EmpireKind | null;
   onRemove: (() => void) | null;
 }) {
   const t = useT();
@@ -219,17 +222,21 @@ function TraitRow({
         lines={[]}
         remove={remove && { ...remove, describedBy }}
       />
-      {shown && <HoverCard id={cardId} item={traitCard(view, leaderClass)} rowId={id} />}
+      {shown && <HoverCard id={cardId} item={traitCard(view, leaderClass, empire)} rowId={id} />}
     </div>
   );
 }
 
 /** A leader's traits; where the save takes trait edits, each with its remove button, and Add trait. */
-function Traits({ leader }: { leader: LeaderData }) {
+function Traits({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
   const applyOp = useApplyOp();
   const editable = useCanEdit("leader_traits");
-  const target = useMemo((): TraitTarget => ({ key: `traits:${leader.id}`, leader }), [leader]);
+  const empire = useEmpireKind(country);
+  const target = useMemo(
+    (): TraitTarget => ({ key: `traits:${leader.id}`, leader, country }),
+    [leader, country],
+  );
   const { id, traits } = leader;
   return (
     <>
@@ -240,6 +247,7 @@ function Traits({ leader }: { leader: LeaderData }) {
           key={`${trait}-${i}`}
           trait={trait}
           leaderClass={leader.class}
+          empire={empire}
           onRemove={editable ? () => applyOp(removeLeaderTraitOp(id, trait)) : null}
         />
       ))}
@@ -286,7 +294,7 @@ function LeaderOverview({ leader, country }: { leader: LeaderData; country: numb
     <>
       <Head leader={leader} />
       <Fields leader={leader} country={country} />
-      {!isEnvoy(leader) && <Traits leader={leader} />}
+      {!isEnvoy(leader) && <Traits leader={leader} country={country} />}
       <About leader={leader} country={country} />
       {dismissable && <RemovalAction target={{ kind: "leader", leader, country, empire }} />}
       <EditKey />

@@ -14,6 +14,7 @@ import type { PickerItem } from "./PickerMenu";
 import type { PickerKind } from "./PlanetPicker";
 import { TraitIcon } from "./TraitIcon";
 import { traitCard } from "./traitCard";
+import { useEmpireKind } from "./useEntity";
 
 function traitItem(row: TraitPickRow): PickerItem {
   const add = t("entity.picker.add_named", { name: row.label });
@@ -55,11 +56,12 @@ export const TRAIT_PICKER: PickerKind<
   idPrefix: (target) => `trait-pick-${target.key}`,
   useIsOpen: (target) => useTraitPickerStore((s) => s.target?.key === target.key),
   open: (target) => useTraitPickerStore.getState().open(target),
-  useRows(choices, { leader }) {
+  useRows(choices, { leader, country }) {
+    const empire = useEmpireKind(country);
     const classes = useGameDataStore((s) => s.leaderClasses);
     return useTextMemo(
-      () => (choices === null ? null : traitPickRows(choices.list, leader, classes)),
-      [choices, leader, classes],
+      () => (choices === null ? null : traitPickRows(choices.list, leader, empire, classes)),
+      [choices, leader, empire, classes],
     );
   },
   sections: traitPickSections,
@@ -67,7 +69,7 @@ export const TRAIT_PICKER: PickerKind<
   onAdd: (row) => void useTraitPickerStore.getState().add(row),
   useCard: (row) => {
     if (row === undefined) return undefined;
-    const card = traitCard(row.view, row.leaderClass);
+    const card = traitCard(row.view, row.leaderClass, row.empire);
     const gain = row.view.gain_effect ? t("entity.trait_picker.gain_effect") : undefined;
     const notes = [card.note, gain].filter((note) => note !== undefined);
     return {

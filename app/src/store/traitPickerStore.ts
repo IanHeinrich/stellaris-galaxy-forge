@@ -11,6 +11,8 @@ import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
 /** The leader a picked trait goes to. */
 export interface TraitTarget extends PickTarget {
   leader: LeaderView;
+  /** The empire they work for. */
+  country: number;
 }
 
 /** The trait picker on a leader's page. */

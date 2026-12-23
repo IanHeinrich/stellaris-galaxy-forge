@@ -1,4 +1,5 @@
 /** Leaders coming and going: the rows of the picker that hires or adds one, and dismissing one. */
+import type { EmpireKind } from "../generated/EmpireKind";
 import type { LeaderClassView } from "../generated/LeaderClassView";
 import type { LeaderTraitView } from "../generated/LeaderTraitView";
 import type { LeaderView } from "../generated/LeaderView";
@@ -78,6 +79,8 @@ export type LeaderPickRow = PickRow & {
   standing: string;
   /** The keys of the traits a candidate or a paragon has. */
   traits: readonly string[];
+  /** The kind of empire they would join, `null` where it can't be told. */
+  empire: EmpireKind | null;
 };
 
 /** The heading each kind of pick stands under, in their order. */
@@ -139,6 +142,8 @@ const PARAGON_RANKS: Readonly<Record<ParagonPick["act"]["kind"], number>> = {
 export interface ParagonPlace {
   /** The empire they would join. */
   country: number;
+  /** The kind of it, `null` where it can't be told. */
+  empire: EmpireKind | null;
   empireName: (id: number) => string;
   /** The empires players run. */
   players: readonly number[];
@@ -242,6 +247,7 @@ export function paragonPickRows(
       class: choice.state.kind === "alive" ? choice.state.leader.class : choice.version.class,
       label: choice.name,
       usual: true,
+      empire: place.empire,
       ...words,
       search: searchText([choice.name, words.standing, ...traitNames(words.traits, traits)]),
     };
@@ -254,6 +260,7 @@ export function paragonPickRows(
 /** A new leader of each class but envoys, by name, then the `candidates` in the order given. */
 export function leaderPickRows(
   candidates: readonly LeaderView[],
+  empire: EmpireKind | null,
   classes: LeaderClasses,
   traits: LeaderTraits,
 ): LeaderPickRow[] {
@@ -265,6 +272,7 @@ export function leaderPickRows(
       class: leader.class,
       label,
       usual: true,
+      empire,
       ...words,
       search: searchText([label, words.standing, ...traitNames(words.traits, traits)]),
     };
@@ -277,6 +285,7 @@ export function leaderPickRows(
     usual: true,
     standing: "",
     traits: [],
+    empire,
     search: searchText([view.name, view.key]),
   }));
   return [...byLabel(added), ...hires];
