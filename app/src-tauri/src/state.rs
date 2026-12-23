@@ -346,19 +346,47 @@ impl BackupRecords {
 /// The on-disk PNG cache, created once for the app's lifetime.
 pub struct TextureState(pub Textures);
 
+/// An update a check found, with its bytes once they are downloaded and their signature checked.
+#[derive(Clone)]
+pub struct ParkedUpdate {
+    pub update: Update,
+    pub bytes: Option<Arc<[u8]>>,
+}
+
 /// The plugin's `Update` is the only thing that can install, and it does not cross
-/// IPC, so it is parked here between the two update commands.
+/// IPC, so it is parked here between the update commands.
 #[derive(Default)]
-pub struct UpdateState(Mutex<Option<Update>>);
+pub struct UpdateState(Mutex<Option<ParkedUpdate>>);
 
 impl UpdateState {
+    /// Park what a check found. Bytes already downloaded stay only for the same release.
     pub fn put(&self, update: Option<Update>) {
-        *relock(&self.0) = update;
+        let mut parked = relock(&self.0);
+        let old = parked.take();
+        *parked = update.map(|update| ParkedUpdate {
+            bytes: old
+                .filter(|p| same_release(&p.update, &update))
+                .and_then(|p| p.bytes),
+            update,
+        });
     }
 
-    pub fn take(&self) -> Option<Update> {
-        relock(&self.0).take()
+    pub fn get(&self) -> Option<ParkedUpdate> {
+        relock(&self.0).clone()
     }
+
+    /// Keep the bytes downloaded for `update`, unless a check parked another release meanwhile.
+    pub fn keep_bytes(&self, update: &Update, bytes: Vec<u8>) {
+        if let Some(parked) = relock(&self.0).as_mut()
+            && same_release(&parked.update, update)
+        {
+            parked.bytes = Some(bytes.into());
+        }
+    }
+}
+
+fn same_release(a: &Update, b: &Update) -> bool {
+    a.version == b.version && a.signature == b.signature
 }
 
 /// [`relock`], or `None` when `mutex` is still held after `wait`.

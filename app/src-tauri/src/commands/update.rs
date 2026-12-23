@@ -48,7 +48,7 @@ pub fn is_issue_url(url: &str) -> bool {
         .is_some_and(|issue| !issue.is_empty() && issue.chars().all(|c| c.is_ascii_digit()))
 }
 
-/// Ask the endpoint what it offers, and park what it answers for `install_update`.
+/// Ask the endpoint what it offers, and park what it answers for `download_update`.
 #[tauri::command]
 pub async fn check_for_update<R: Runtime>(app: AppHandle<R>) -> Result<UpdateCheck, SgfError> {
     let current = app.package_info().version.to_string();
@@ -76,21 +76,26 @@ pub async fn check_for_update<R: Runtime>(app: AppHandle<R>) -> Result<UpdateChe
     })
 }
 
-/// Download and run the parked update. On Windows the installer ends this process
-/// itself; elsewhere the app restarts.
+fn no_update() -> SgfError {
+    SgfError::new(ErrorKind::NotFound, Message::new("errors.app.no_update"))
+}
+
+/// Download the parked update and keep its bytes beside it, once the plugin has checked their
+/// signature. An update already downloaded is not downloaded again.
 #[tauri::command]
-pub async fn install_update<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfError> {
-    let update = app
-        .state::<UpdateState>()
-        .take()
-        .ok_or_else(|| SgfError::new(ErrorKind::NotFound, Message::new("errors.app.no_update")))?;
+pub async fn download_update<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfError> {
+    let parked = app.state::<UpdateState>().get().ok_or_else(no_update)?;
+    if parked.bytes.is_some() {
+        return Ok(());
+    }
 
     let downloaded = Arc::new(AtomicU64::new(0));
     let counted = Arc::clone(&downloaded);
     let chunked = app.clone();
     let finished = app.clone();
-    let installed = update
-        .download_and_install(
+    let bytes = parked
+        .update
+        .download(
             move |chunk, total| {
                 let chunk = chunk as u64;
                 let downloaded = counted.fetch_add(chunk, Ordering::Relaxed) + chunk;
@@ -112,16 +117,23 @@ pub async fn install_update<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfErro
                         done: true,
                     },
                 );
-                // The Windows installer ends this process without the app's exit event.
-                crate::closing(&finished);
             },
         )
-        .await;
-    if let Err(e) = installed {
-        // A failed install is retried from the same check.
-        app.state::<UpdateState>().put(Some(update));
-        return Err(io_error(e));
-    }
+        .await
+        .map_err(io_error)?;
+    app.state::<UpdateState>().keep_bytes(&parked.update, bytes);
+    Ok(())
+}
+
+/// Run the downloaded update, which stays parked for a retry if it fails. On Windows the
+/// installer ends this process itself; elsewhere the app restarts.
+#[tauri::command]
+pub async fn install_update<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfError> {
+    let parked = app.state::<UpdateState>().get().ok_or_else(no_update)?;
+    let bytes = parked.bytes.ok_or_else(no_update)?;
+    // The Windows installer ends this process without the app's exit event.
+    crate::closing(&app);
+    parked.update.install(bytes).map_err(io_error)?;
     app.restart()
 }
 
