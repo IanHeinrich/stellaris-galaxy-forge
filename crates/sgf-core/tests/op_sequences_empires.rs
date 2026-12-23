@@ -5,7 +5,7 @@ use sgf_core::entity::{
 };
 use sgf_core::ops::{Op, PreFtlAgeStart, PreFtlRemains, TombWorld};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::NewParagon;
+use sgf_core::views::leader_roster::{NewParagon, PendingEvent};
 
 use crate::common::{jariden, new_leader};
 use crate::op_sequences::{Kind, Step, pick};
@@ -163,19 +163,34 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
         Kind::AddParagon => {
             // Few enough people that one who left is added again.
             let person = format!("sgf_fuzz_paragon_{}", b % 3);
+            let storied = b % 3 == 0;
             Op::AddParagon {
                 country: *pick(&empires(), a)?,
                 paragon: Box::new(NewParagon {
                     immortal: b / 3 % 2 == 0,
                     custom_description: Some(person.clone()),
-                    flags: vec![person.clone()],
+                    flags: (storied.then(|| "nomadic_princess".to_owned()).into_iter())
+                        .chain([person.clone()])
+                        .collect(),
                     event_target: (b / 6 % 4 > 0).then_some(person.clone()),
                     global_flags: vec![person.clone()],
-                    country_flags: vec![person],
+                    country_flags: (storied.then(|| "hired_nomadic_princess".to_owned()))
+                        .into_iter()
+                        .chain([person])
+                        .collect(),
+                    events: (storied.then(|| PendingEvent {
+                        event: "nomads.1585".to_owned(),
+                        days: 720,
+                    }))
+                    .into_iter()
+                    .collect(),
                     ..jariden()
                 }),
             }
         }
+        Kind::AddGray => Op::AddGray {
+            country: *pick(&empires(), a)?,
+        },
         Kind::RemoveLeader => Op::RemoveLeader {
             leader: leader()?.id,
         },

@@ -25,12 +25,15 @@ const ADD = ["entity.picker.add", "entity.picker.add_named"] as const;
 const HIRE = ["entity.leader_picker.hire", "entity.leader_picker.hire_named"] as const;
 const MOVE = ["entity.leader_picker.move_here", "entity.leader_picker.move_named"] as const;
 
+const NO_PLAYERS: readonly number[] = [];
+
 /** The button for `pick`; `null` for a paragon the empire has or can't take. */
 function buttonWords(pick: LeaderPick) {
   if (pick.kind === "candidate") return HIRE;
   if (pick.kind === "new") return ADD;
   switch (pick.act.kind) {
     case "add":
+    case "gray":
       return ADD;
     case "move":
       return MOVE;
@@ -92,9 +95,7 @@ function leaderItem(row: LeaderPickRow): PickerItem {
       <span className="leader-pick-lines">
         <span className="muted dp-line">{standing}</span>
         {paragon?.notes.map((note) => (
-          <span key={note} className="dp-line">
-            {note}
-          </span>
+          <span key={note}>{note}</span>
         ))}
       </span>
     ),
@@ -141,6 +142,8 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefi
     useRows(choices, { country }) {
       const paragons = useLeaderPickerStore((s) => s.paragons);
       const countries = useGalaxyStore((s) => s.countries);
+      const players = useGalaxyStore((s) => s.galaxy?.player_countries ?? NO_PLAYERS);
+      const lCluster = useGalaxyStore((s) => s.lgate != null);
       const classes = useGameDataStore((s) => s.leaderClasses);
       const traits = useGameDataStore((s) => s.leaderTraits);
       const names = useGameDataStore((s) => s.names);
@@ -148,13 +151,14 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefi
         () => {
           if (choices === null) return null;
           const empireName = (id: number) => countryNameIn(countries, id);
+          const place = { country, empireName, players, lCluster };
           return [
             ...leaderPickRows(choices.list, classes, traits),
-            ...paragonPickRows(paragons ?? [], country, empireName, classes, traits),
+            ...paragonPickRows(paragons ?? [], place, classes, traits),
           ];
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps -- a candidate's name lands in `names`
-        [choices, paragons, country, countries, classes, traits, names],
+        [choices, paragons, country, countries, players, lCluster, classes, traits, names],
       );
     },
     sections: leaderPickSections,

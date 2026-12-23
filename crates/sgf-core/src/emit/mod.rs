@@ -7,6 +7,7 @@
 pub(crate) mod leader;
 pub mod megastructure;
 pub(crate) mod outpost;
+pub(crate) mod scope;
 pub mod system;
 
 use crate::keys;

@@ -10,7 +10,7 @@ use crate::format::save::write::leader_roster::{Leader, check_new, write_new};
 use crate::format::save::write::place;
 use crate::format::save::write::restore::Saved;
 use crate::format::save::write::shared::write_slot;
-use crate::format::save::write::{event_target, flags};
+use crate::format::save::write::{event_target, flags, pending_event};
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
 use crate::ops::{Emitted, FlagHolder, OpError, Plan, Planned, SavedTable};
@@ -61,6 +61,7 @@ pub(crate) fn plan_add(
         let edit = plan.edit_country(doc, country)?;
         flags::add_missing(edit, new, &place::country::FLAGS)?;
     }
+    pending_event::add(plan.edit_country(doc, country)?, country, &paragon.events)?;
 
     let description = Message::new("ops.added_paragon")
         .arg("leader", named_leader(&s.graph.names, &paragon.name, id))
@@ -125,7 +126,7 @@ fn check_rest(paragon: &NewParagon) -> Result<(), OpError> {
     for flag in paragon.global_flags.iter().chain(&paragon.country_flags) {
         check_text("errors.what.flag", flag, Form::Bare)?;
     }
-    Ok(())
+    paragon.events.iter().try_for_each(pending_event::check)
 }
 
 /// Refuse a paragon some empire has, as one event target cannot name them both.

@@ -73,6 +73,7 @@ export const OPEN_RESULT: OpenResult & { path: string } = {
     waylines: [],
     bypasses: [{ type: "gateway", system: 4, active: true }],
     countries: [],
+    player_countries: [],
     galaxy_radius: 60,
     core_radius: 15,
     header: [],

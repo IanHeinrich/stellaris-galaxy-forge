@@ -8,30 +8,31 @@ use crate::emit::leader::{ParagonLines, leader_entry};
 use crate::emit::quoted;
 use crate::entity::facts::leader::{died, leader_name};
 use crate::entity::facts::leader_roster::{pool, species_row};
-use crate::entity::facts::paragon::trait_story;
+use crate::entity::facts::paragon::{event_story, stories_leaving, story_can_start, trait_story};
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, Counter, SLOT_MASK, SlotTable};
-use crate::format::save::event_targets;
 use crate::format::save::write::flags::{self, today};
 use crate::format::save::write::id_list::{Emptied, append_in, items, own_id, unlist_in};
 use crate::format::save::write::leader_edits::{check_fits, check_trait};
 use crate::format::save::write::leader_release::{Going, forget_saved, release};
 use crate::format::save::write::leaders::is_post;
+use crate::format::save::write::pending_event;
 use crate::format::save::write::place;
 use crate::format::save::write::restore::{
     Found, Saved, country_edit, live, take_out, tombstone_all,
 };
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::teardown::{some_id, some_ids};
+use crate::format::save::{event_targets, pending_events};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
 use crate::ops::{Edit, Emitted, Op, OpError, Plan, Planned, SavedTable};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
-use crate::projections::read::flag_value;
+use crate::projections::read::{self, flag_value};
 use crate::session::Session;
-use crate::views::leader_roster::{LeaderBackground, NewLeader};
+use crate::views::leader_roster::{LeaderBackground, NewLeader, PendingEvent};
 
 pub(crate) fn plan_recruit(plan: &mut Plan, s: &Session, leader: u32) -> Result<Planned, OpError> {
     let doc = &s.doc;
@@ -70,11 +71,22 @@ pub(crate) fn plan_add(
     check_new(leader)?;
     check_origin(&s.doc, leader)?;
     let id = write_new(plan, &s.doc, country, leader, None)?;
+    let description = Message::new("ops.added_leader")
+        .arg("leader", named_leader(&s.graph.names, &leader.name, id))
+        .arg("empire", named_country(&s.graph, country));
+    // Dismissing them could take a story with it that was there before them.
+    let inverse = if event_story(&leader.flags).is_some() {
+        let mut saved = Saved::default();
+        saved.keep_held(&s.doc, SavedTable::Country, country)?;
+        saved.keep_held(&s.doc, SavedTable::LastCreatedLeader, 0)?;
+        saved.absent(SavedTable::Leader, id);
+        saved.undoing(&description)
+    } else {
+        Op::RemoveLeader { leader: id }
+    };
     Ok(Planned {
-        description: Message::new("ops.added_leader")
-            .arg("leader", named_leader(&s.graph.names, &leader.name, id))
-            .arg("empire", named_country(&s.graph, country)),
-        inverse: Op::RemoveLeader { leader: id },
+        description,
+        inverse,
     })
 }
 
@@ -157,14 +169,27 @@ pub(crate) fn plan_set_empire(
     let held: Vec<&str> = (node.find_all(keys::TRAITS, src))
         .filter_map(|line| line.scalar_str(src))
         .collect();
-    if let Some(story) = trait_story(&held)
-        && let Some(old) = live(doc, SavedTable::Country, from)?
-        && let Some(block) = old.node.find(keys::FLAGS, old.src)
-    {
-        let carried = (story.country_flags.iter())
-            .filter_map(|&flag| Some((flag, flag_value(block.find(flag, old.src)?, old.src))))
-            .collect();
-        flags::add_missing(edit, carried, &place::country::FLAGS)?;
+    let mut carried: Vec<&str> = Vec::new();
+    carried.extend(trait_story(&held).iter().flat_map(|s| s.country_flags));
+    let waits = (stories_leaving(doc, from, &[leader]).into_iter())
+        .find(|story| story_can_start(doc, country, story));
+    if let Some(old) = live(doc, SavedTable::Country, from)? {
+        if let Some(story) = waits
+            && let Some(event) = pending_events::waiting(&old.node, old.src, story.event).next()
+        {
+            let event = PendingEvent {
+                event: story.event.to_owned(),
+                days: read::scalar_u32(event, keys::DAYS, old.src).unwrap_or_default(),
+            };
+            pending_event::add(edit, country, &[event])?;
+            carried.push(story.country_flag);
+        }
+        if let Some(block) = old.node.find(keys::FLAGS, old.src) {
+            let carried = (carried.into_iter())
+                .filter_map(|flag| Some((flag, flag_value(block.find(flag, old.src)?, old.src))))
+                .collect();
+            flags::add_missing(edit, carried, &place::country::FLAGS)?;
+        }
     }
     saved.keep(doc, SavedTable::Leader, leader, *anchor)?;
     let edit = plan.edit_record(doc, *anchor)?;

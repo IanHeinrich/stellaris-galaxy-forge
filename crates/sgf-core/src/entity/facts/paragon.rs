@@ -8,12 +8,13 @@ use crate::entity::facts::leader::{died, owned_text, row};
 use crate::entity::facts::reference;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::rows;
-use crate::format::save::event_targets;
+use crate::format::save::write::restore::Found;
+use crate::format::save::{event_chains, event_targets, pending_events};
 use crate::keys;
 use crate::ops::SavedTable;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
-use crate::views::leader_roster::{ParagonHints, ParagonPresence};
+use crate::views::leader_roster::{ParagonHints, ParagonPresence, ParagonStory};
 
 /// The type of the hidden country a script makes a template in, which no empire has.
 const HIDDEN: &str = "faction";
@@ -45,6 +46,103 @@ pub fn trait_story<T: AsRef<str>>(traits: &[T]) -> Option<&'static TraitStory> {
     TRAIT_STORIES
         .iter()
         .find(|story| traits.iter().any(|key| key.as_ref() == story.trait_key))
+}
+
+/// A story the hire starts by an event it leaves waiting on the empire.
+pub struct EventStory {
+    pub story: ParagonStory,
+    /// The leader flag its scripts find the leader by.
+    pub leader_flag: &'static str,
+    pub event: &'static str,
+    /// The flag the hire sets on the empire beside the event.
+    pub country_flag: &'static str,
+    /// The game takes that flag off the empire when the leader dies.
+    pub flag_ends_with_them: bool,
+    /// The flags of an empire that has had the story. A next one would never end, or leave
+    /// `country_flag` behind when the leader dies.
+    pub told_flags: &'static [&'static str],
+    /// The event chain it opens. A second one would mark the same places again.
+    pub chain: Option<&'static str>,
+}
+
+/// The stories an add starts. Their events need the leader's flag and target, the empire's flag
+/// and its capital and nothing else the hire makes, which cannot be told from a script.
+const EVENT_STORIES: [EventStory; 2] = [
+    EventStory {
+        story: ParagonStory::Sero,
+        leader_flag: "nomadic_naturalist",
+        event: "nomads.1522",
+        country_flag: "hired_nomadic_naturalist",
+        flag_ends_with_them: false,
+        told_flags: &[],
+        chain: None,
+    },
+    EventStory {
+        story: ParagonStory::Seralune,
+        leader_flag: "nomadic_princess",
+        event: "nomads.1585",
+        country_flag: "hired_nomadic_princess",
+        flag_ends_with_them: true,
+        told_flags: &["princess_poi_every_memory", "princess_can_die"],
+        chain: Some("nomadic_princess_chain"),
+    },
+];
+
+/// The story an add can start of a leader with the leader flags `flags`.
+pub fn event_story<T: AsRef<str>>(flags: &[T]) -> Option<&'static EventStory> {
+    EVENT_STORIES
+        .iter()
+        .find(|story| flags.iter().any(|flag| flag.as_ref() == story.leader_flag))
+}
+
+/// Whether `story` can start for country `id`. The events of both act on the capital, and without
+/// one Seralune's would never end.
+pub fn story_can_start(doc: &Document, id: u32, story: &EventStory) -> bool {
+    let Some(country) = row(doc, SavedTable::Country, id) else {
+        return false;
+    };
+    let (node, src) = (&country.node, country.src);
+    let told = read::flags(node, src).any(|flag| story.told_flags.contains(&flag));
+    let open = (story.chain).is_some_and(|chain| event_chains::is_open(node, src, chain));
+    pending_events::module(node, src).is_some()
+        && reference(node, keys::CAPITAL, src)
+            .is_some_and(|capital| row(doc, SavedTable::Colony, capital).is_some())
+        && !told
+        && !open
+}
+
+/// The stories of the leaders `leaving` country `id` that no leader who stays there shares.
+pub(crate) fn stories_leaving(
+    doc: &Document,
+    id: u32,
+    leaving: &[u32],
+) -> Vec<&'static EventStory> {
+    let flagged = |leader: u32, story: &EventStory| {
+        row(doc, SavedTable::Leader, leader)
+            .is_some_and(|l| read::flags(&l.node, l.src).any(|flag| flag == story.leader_flag))
+    };
+    let shared = |ids: &[u32], story| ids.iter().any(|&leader| flagged(leader, story));
+    let theirs = EVENT_STORIES.iter().filter(|s| shared(leaving, s));
+    let owned = |country: Found| read::ids(&country.node, keys::OWNED_LEADERS, country.src);
+    let mut staying = (row(doc, SavedTable::Country, id).map(owned)).unwrap_or_default();
+    staying.retain(|leader| !leaving.contains(leader));
+    theirs.filter(|story| !shared(&staying, story)).collect()
+}
+
+/// Whether moving leader `leader` from country `from` to `to` ends a story that waits for them,
+/// because it can't start there.
+pub fn move_leaves_story(doc: &Document, leader: u32, from: u32, to: u32) -> bool {
+    let Some(old) = row(doc, SavedTable::Country, from).filter(|_| from != to) else {
+        return false;
+    };
+    let waits = |event| {
+        pending_events::waiting(&old.node, old.src, event)
+            .next()
+            .is_some()
+    };
+    stories_leaving(doc, from, &[leader])
+        .into_iter()
+        .any(|story| waits(story.event) && !story_can_start(doc, to, story))
 }
 
 /// Where the save has the paragon each of `hints` tells.

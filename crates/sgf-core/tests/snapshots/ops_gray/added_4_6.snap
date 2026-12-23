@@ -1,0 +1,38 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added Gray to Red Giant Empire #0, arriving a day into play
+inverse: RestoreEntities "Undid: Added Gray to Red Giant Empire #0, arriving a day into play"
+  Country 0 (30468 bytes)
+
+--- gamestate
++++ gamestate
+@@ -393367,6 +393367,27 @@
+ 						}
+ 					}
+ 				}
++				delayed_event=
++				{
++					event="graygoo.499"
++					days=1
++					scope=
++					{
++						type=country
++						id=0
++						opener_id=4294967295
++						random={ 0 3926413510 }
++						random_allowed=yes
++						from=
++						{
++							type=country
++							id=0
++							opener_id=4294967295
++							random={ 0 1150170284 }
++							random_allowed=yes
++						}
++					}
++				}
+ 			}
+ 			standard_economy_module=
+ 			{

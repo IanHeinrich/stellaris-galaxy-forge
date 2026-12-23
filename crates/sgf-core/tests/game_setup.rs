@@ -4,7 +4,7 @@ use sgf_core::archive::GalaxySettings;
 use sgf_core::ops::Op;
 use sgf_core::projections::galaxy::{GameSetup, LGate, LGateOutcome};
 use sgf_core::session::Session;
-use sgf_core::views::FlagValue;
+use sgf_core::views::{FlagValue, GalaxyView};
 
 use crate::common;
 use common::edit::{insert_after, open_4_5_edited};
@@ -48,6 +48,7 @@ fn a_multiplayer_save_lists_every_player_country_in_order() {
     let g = session.graph();
     assert_eq!(g.player_countries, [0, 1]);
     assert_eq!(g.player_country, Some(0));
+    assert_eq!(GalaxyView::from(g).player_countries, [0, 1]);
 }
 
 /// The settings the game keeps reading after day one, as `settings` holds them.

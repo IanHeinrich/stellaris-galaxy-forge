@@ -3,10 +3,11 @@
 //! read from the install by sgf-gamedata and reaches the op as its payload. What it places on
 //! the planet surveyed is written by [`super::precursor_planet`].
 
-use crate::NULL_ID;
 use crate::Span;
 use crate::cst::{self, Node};
+use crate::emit::scope::country_scope;
 use crate::emit::{Lines, inline, quoted};
+use crate::format::save::event_chains::chain_of;
 use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::flags::{
     self, add_flags, add_values, drop_flags, flag_text, today,
@@ -21,8 +22,7 @@ use crate::ops::{
     Edit, EventTargetOf, FlagHolder, Op, OpError, ParseAt, PlacedFlag, PlacedRecord, Plan, Planned,
     PrecursorMarked, PrecursorRemoved, PrecursorStart, PrecursorTaker,
 };
-use crate::projections::read::{self, flag_value};
-use crate::rng;
+use crate::projections::read::flag_value;
 use crate::session::Session;
 use crate::views::{Capabilities, Flag, FlagValue};
 
@@ -386,15 +386,6 @@ fn checked(s: &Session, p: &Precursor, op: &'static str) -> Result<Message, OpEr
     target_named(s, EventTargetOf::Country { country: p.country })
 }
 
-/// The chain an `event_chain` record of a country's `events` names; `None` for any other
-/// statement.
-fn chain_of(statement: &Node, src: &[u8]) -> Option<String> {
-    if statement.key_str(src) != Some(keys::EVENT_CHAIN) {
-        return None;
-    }
-    read::scalar(statement, keys::EVENT_CHAIN, src).map(unquoted)
-}
-
 /// The country's flags, and its event chains begun and completed.
 struct Held {
     flags: Vec<String>,
@@ -558,27 +549,10 @@ fn chain_record(indent: &[u8], country: u32, chain: &str) -> Vec<u8> {
     w.open(0, keys::EVENT_CHAIN);
     w.pair(1, keys::EVENT_CHAIN, &quoted(chain));
     w.open(1, keys::SCOPE);
-    w.pair(2, keys::TYPE, keys::COUNTRY);
-    w.pair(2, keys::ID, &country.to_string());
-    w.pair(2, keys::OPENER_ID, &NULL_ID.to_string());
-    w.pair(
-        2,
-        keys::RANDOM,
-        &format!("{{ 0 {} }}", seed(country, chain)),
-    );
-    w.pair(2, keys::RANDOM_ALLOWED, "yes");
+    country_scope(&mut w, 2, country, chain);
     w.close(1);
     w.close(0);
     w.into_bytes()
-}
-
-/// The scope's random seed, which the game draws afresh for each scope it saves: one fixed
-/// by the country and the chain, so the op writes the same bytes each time.
-fn seed(country: u32, chain: &str) -> u32 {
-    let folded = chain.bytes().fold(u64::from(country), |acc, byte| {
-        rng::mix(acc ^ u64::from(byte))
-    });
-    (rng::mix(folded) >> 32) as u32
 }
 
 /// Write back each statement that stood at one of `indices` in `block`, in that order, as

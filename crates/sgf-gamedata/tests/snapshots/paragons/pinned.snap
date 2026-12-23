@@ -49,6 +49,7 @@ expression: pinned
             event_target: None,
             global_flags: [],
             country_flags: [],
+            events: [],
         },
         false,
         [
@@ -105,6 +106,7 @@ expression: pinned
             event_target: None,
             global_flags: [],
             country_flags: [],
+            events: [],
         },
         false,
         [],
@@ -155,6 +157,7 @@ expression: pinned
             event_target: None,
             global_flags: [],
             country_flags: [],
+            events: [],
         },
         false,
         [],
@@ -205,6 +208,7 @@ expression: pinned
             event_target: None,
             global_flags: [],
             country_flags: [],
+            events: [],
         },
         false,
         [],
@@ -261,6 +265,7 @@ expression: pinned
                 "willpower_militarist_leader",
             ],
             country_flags: [],
+            events: [],
         },
         true,
         [],
@@ -316,6 +321,7 @@ expression: pinned
             event_target: None,
             global_flags: [],
             country_flags: [],
+            events: [],
         },
         false,
         [
@@ -379,6 +385,7 @@ expression: pinned
                 "leader_visited_2nd_system",
                 "leader_visited_3rd_system",
             ],
+            events: [],
         },
         false,
         [
@@ -446,6 +453,7 @@ expression: pinned
             ),
             global_flags: [],
             country_flags: [],
+            events: [],
         },
         false,
         [
@@ -508,13 +516,20 @@ expression: pinned
                 "nomadic_naturalist",
                 "hired_nomadic_paragon_3",
             ],
-            country_flags: [],
+            country_flags: [
+                "hired_nomadic_naturalist",
+            ],
+            events: [
+                PendingEvent {
+                    event: "nomads.1522",
+                    days: 1,
+                },
+            ],
         },
         false,
         [
             "add_research_option tech_alien_life_studies behind a condition",
             "add_tech_progress behind a condition",
-            "set_country_flag hired_nomadic_naturalist",
         ],
     ),
     (
@@ -569,11 +584,17 @@ expression: pinned
                 "nomadic_princess",
                 "hired_nomadic_paragon_6",
             ],
-            country_flags: [],
+            country_flags: [
+                "hired_nomadic_princess",
+            ],
+            events: [
+                PendingEvent {
+                    event: "nomads.1585",
+                    days: 720,
+                },
+            ],
         },
         false,
-        [
-            "set_country_flag hired_nomadic_princess",
-        ],
+        [],
     ),
 ]

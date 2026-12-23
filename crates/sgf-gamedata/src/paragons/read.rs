@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use sgf_core::cst::Node;
+use sgf_core::views::leader_roster::PendingEvent;
 
 use super::gate::Offer;
 use crate::GameData;
@@ -217,6 +218,8 @@ pub(crate) struct Hire {
     /// situation or a project.
     pub story: bool,
     fired: Vec<Fired>,
+    /// The events it always fires for the empire some days later.
+    pub waiting: Vec<PendingEvent>,
     /// It sets a variable or adds a deposit.
     pub state: bool,
     /// The global flags to write, which keep the leader from being offered again.
@@ -225,7 +228,7 @@ pub(crate) struct Hire {
     set: Vec<(String, bool)>,
     /// The global flags it takes back that it did not set, and whether only on a condition.
     cleared: Vec<(String, bool)>,
-    country_flags: Vec<String>,
+    pub country_flags: Vec<String>,
     /// What else it does, said as the script says it, each once.
     pub left_out: Vec<String>,
 }
@@ -423,10 +426,7 @@ fn hired(
     let mut hire = reader.hire?;
     hire.state |= made.variables;
     for flag in &hire.country_flags {
-        once(
-            &mut hire.left_out,
-            said("set_country_flag", Some(flag.as_str())),
-        );
+        once(&mut hire.left_out, country_flag_line(flag));
     }
     for line in &made.left_out {
         once(&mut hire.left_out, line.clone());
@@ -637,6 +637,11 @@ fn when(line: String, conditional: bool) -> String {
         true => line + " behind a condition",
         false => line,
     }
+}
+
+/// The line of [`Hire::left_out`] that says the hire sets `flag` on the empire.
+pub(super) fn country_flag_line(flag: &str) -> String {
+    said("set_country_flag", Some(flag))
 }
 
 /// Whether `line` of [`Hire::left_out`] is a flag of the empire or the galaxy.
@@ -1155,6 +1160,7 @@ impl<'a> Reader<'a> {
                 let id = script
                     .field(node, "id")
                     .or_else(|| value.map(str::to_owned));
+                let days = script.number(node, "days");
                 let later = script.field(node, "days").is_some();
                 let Some(id) = id else {
                     return true;
@@ -1169,6 +1175,16 @@ impl<'a> Reader<'a> {
                         Scope::Leader(leader) => Some(leader),
                         _ => None,
                     };
+                    if let Some(days) = days
+                        && key == "country_event"
+                        && at.scope == Scope::Empire
+                        && !at.conditional()
+                    {
+                        hire.waiting.push(PendingEvent {
+                            event: id.clone(),
+                            days: whole(days),
+                        });
+                    }
                     hire.fired.push(Fired { id, leader, later });
                 }
             }

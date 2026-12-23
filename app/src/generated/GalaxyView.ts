@@ -21,7 +21,11 @@ systems: Array<SystemNode>, nebulae: Array<Nebula>, bypasses: Array<BypassLink>,
 /**
  * The country of the save's first player; absent for a scenario or a save with none.
  */
-player_country?: number, galaxy_radius: number, core_radius: number, 
+player_country?: number, 
+/**
+ * The country of every human player, the first player's first; empty for a scenario.
+ */
+player_countries: Array<number>, galaxy_radius: number, core_radius: number, 
 /**
  * Connected components over lanes at load.
  */

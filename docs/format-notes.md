@@ -1640,6 +1640,32 @@ for planets or deposits.
   portraits and traits. Those with their leader flag got their stories. One
   who had died was added again under a new id, and their old target, pointed
   at that id, found them.
+- Gray is made by the event `graygoo.499`: a country with `type="gray"`
+  named `NAME_Gray`, whose leader they are until they take a form, and the
+  global targets `gray_country` and `gray_owner`. In 4.6.2 the event, left
+  waiting on an empire, made them within a day, and the player picked a
+  form in Contacts. Seven empires the computer runs picked none in five
+  days. A second Gray took over both targets, and the first could no longer
+  change form. See [Pending events](#pending-events).
+- Hiring Sero (leader flag `nomadic_naturalist`) sets the country flag
+  `hired_nomadic_naturalist` and leaves `nomads.1522` waiting for a day,
+  which puts a pre-sapient species on the capital. Hiring Seralune
+  (`nomadic_princess`) sets `hired_nomadic_princess` and leaves
+  `nomads.1585` waiting for 720 days and up to 120 more, which marks three
+  places to visit. Both events fired in 4.6.2 from a save written by hand.
+- The nomads offer an empire no other paragon while it has a
+  `hired_nomadic_*` country flag. `hired_nomadic_princess` also keeps
+  Seralune from being dismissed. The end of her story (`nomads.1625`) takes
+  it off and sets `princess_can_die`. Her death (`nomads.1630`) does the
+  same, but only in an empire without `princess_can_die`. Nothing takes off
+  Sero's.
+- The places in Seralune's story are picked by their distance from the
+  capital. An empire with the country flag `princess_poi_every_memory` has
+  been to the last of them, or has taken option `nomads.1600.b` at her first
+  memory, and a second story there would never end.
+- While her story is under way the country's `events` hold an `event_chain`
+  block with `event_chain="nomadic_princess_chain"` and a `scope` naming the
+  country. The country's three points of interest name the chain too.
 - An empire has a fixed number of envoys. In 4.6.2 the game put it right
   within a day: an envoy more and an idle one went, the added one where the
   rest were busy, and each envoy dismissed or moved away got a replacement.
@@ -1809,6 +1835,46 @@ for planets or deposits.
   removing and setting these flags.
 - The 4.5 sample rolled the Gray Tempest, and its two flags close the
   block. The 4.4 sample has L-Gates and none of the outcome flags.
+
+## Pending events
+
+- An event waiting to fire for a country is a `delayed_event` in the
+  `standard_event_module` that opens its `modules`. Those stand first in
+  the module, ahead of its `accumulated_anomaly_spawn_chance`, and a module
+  with neither is an empty block:
+
+  ```
+  delayed_event=
+  {
+  \tevent="graygoo.499"
+  \tdays=1
+  \tscope=
+  \t{
+  \t\ttype=country
+  \t\tid=0
+  \t\topener_id=4294967295
+  \t\trandom={ 0 3926413510 }
+  \t\trandom_allowed=yes
+  \t\tfrom=
+  \t\t{
+  \t\t\ttype=country
+  \t\t\tid=0
+  \t\t\topener_id=4294967295
+  \t\t\trandom={ 0 1150170284 }
+  \t\t\trandom_allowed=yes
+  \t\t}
+  \t}
+  }
+  ```
+
+- In saves from 3.4.5 to 4.6.2 every empire has the module, fallen empires
+  included. Space creatures and hidden countries may have none. 3.4 writes
+  no `opener_id`.
+- In 4.6.2 an event written by hand fired on the day due, whether it went
+  first, last or into an empty module. It needs a `scope` with `type` and
+  `id`: without one the game drops it and logs that it was fired on
+  `no_scope`. `days`, `random` and `from` may be left out, and any 32-bit
+  number does for `random`.
 
 ## Precursor intros
 

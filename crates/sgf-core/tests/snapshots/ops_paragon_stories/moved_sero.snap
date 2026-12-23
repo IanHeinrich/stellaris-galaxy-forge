@@ -1,0 +1,111 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved militarist1 #113 from Red Giant Empire #0 to empire #1
+inverse: RestoreEntities "Undid: Moved militarist1 #113 from Red Giant Empire #0 to empire #1"
+  Country 0 (30860 bytes)
+  Country 1 (28216 bytes)
+  Leader 113 (1055 bytes)
+
+--- gamestate
++++ gamestate
+@@ -393060,7 +393060,6 @@
+ 			preferred_defense_armor=62808000
+ 			preferred_starbase_defense_armor=62808000
+ 			preferred_platform_defense_armor=62808000
+-			hired_nomadic_naturalist=62808000
+ 		}
+ 		variables=
+ 		{
+@@ -393291,7 +393290,7 @@
+ 		starting_system=459
+ 		owned_leaders=
+ 		{
+-			318767134 67108892 67108891 67108890 67108889 86 113 
++			318767134 67108892 67108891 67108890 67108889 86 
+ 		}
+ 		owned_armies=
+ 		{
+@@ -393405,27 +393404,6 @@
+ 						}
+ 					}
+ 				}
+-				delayed_event=
+-				{
+-					event="nomads.1522"
+-					days=1
+-					scope=
+-					{
+-						type=country
+-						id=0
+-						opener_id=4294967295
+-						random={ 0 1410774109 }
+-						random_allowed=yes
+-						from=
+-						{
+-							type=country
+-							id=0
+-							opener_id=4294967295
+-							random={ 0 1289691544 }
+-							random_allowed=yes
+-						}
+-					}
+-				}
+ 			}
+ 			standard_economy_module=
+ 			{
+@@ -394803,6 +394781,7 @@
+ 			starting_civilian_arkship=62808000
+ 			preferred_fleet_doctrine_spearhead=62808000
+ 			preferred_weapon_kinetic=62808000
++			hired_nomadic_naturalist=62808000
+ 		}
+ 		variables=
+ 		{
+@@ -395018,7 +394997,7 @@
+ 		starting_system=349
+ 		owned_leaders=
+ 		{
+-			83886104 83886103 100663318 83886101 100663316 99 100 
++			83886104 83886103 100663318 83886101 100663316 99 100 113 
+ 		}
+ 		owned_planets=
+ 		{
+@@ -395069,6 +395048,27 @@
+ 						}
+ 					}
+ 				}
++				delayed_event=
++				{
++					event="nomads.1522"
++					days=1
++					scope=
++					{
++						type=country
++						id=1
++						opener_id=4294967295
++						random={ 0 258666228 }
++						random_allowed=yes
++						from=
++						{
++							type=country
++							id=1
++							opener_id=4294967295
++							random={ 0 502014525 }
++							random_allowed=yes
++						}
++					}
++				}
+ 			}
+ 			standard_economy_module=
+ 			{
+@@ -443529,7 +443529,7 @@
+ 		species=58
+ 		portrait="par_renown_01"
+ 		gender=male
+-		country=0
++		country=1
+ 		creator=0
+ 		class="commander"
+ 		tier="leader_tier_renowned"

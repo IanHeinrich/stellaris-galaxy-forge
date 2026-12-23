@@ -818,7 +818,9 @@ pub enum Op {
     /// their id. Everything written is in `leader`, whose keys are written as given: only an empty
     /// one or one that cannot be written, a level of 0, a number past 32 bits with a sign, and a
     /// species, planet or ship the save does not hold are refused, and so is a country without
-    /// `owned_leaders`. The inverse is [`Op::RemoveLeader`]. Stellaris 4.x save documents only.
+    /// `owned_leaders`. The inverse is [`Op::RemoveLeader`], or for a leader with a flag of an
+    /// [`event_story`](crate::entity::event_story) the [`Op::RestoreEntities`] that leaves that
+    /// story alone. Stellaris 4.x save documents only.
     AddLeader {
         country: u32,
         leader: Box<NewLeader>,
@@ -829,11 +831,12 @@ pub enum Op {
     /// the highest. The global `saved_event_target` named `event_target` names them: the save's
     /// one when it has it, as after they died, else a new one. Each of `global_flags` the save
     /// lacks is set on its date, and so is each of `country_flags` the country lacks, in its
-    /// `flags`. `last_created_species_ref` stays, as the game numbers its next
+    /// `flags`. Each of `events` not waiting on the country already is left there as
+    /// [`Op::AddGray`] leaves one. `last_created_species_ref` stays, as the game numbers its next
     /// species past the row. An empire at its leader cap is not refused, and neither is a paragon
     /// who died or left. Refused are what [`Op::AddLeader`] refuses in a leader or a country, a
-    /// word of the species, the target or a flag that is empty or cannot be written, and a
-    /// paragon [`get_paragon_presence`](crate::entity::get_paragon_presence) finds alive. One with
+    /// word of the species, the target, a flag or an event that is empty or cannot be written,
+    /// `events` for a country without a `standard_event_module`, and a paragon [`get_paragon_presence`](crate::entity::get_paragon_presence) finds alive. One with
     /// `global_flags` is refused too in a save without a top-level `flags` block, as
     /// [`Op::AddFlag`] is, though every save the game writes has one. The inverse is the
     /// [`Op::RestoreEntities`] that takes both rows out and writes back what this rewrote.
@@ -841,6 +844,19 @@ pub enum Op {
     AddParagon {
         country: u32,
         paragon: Box<NewParagon>,
+    },
+    /// Gray, the leader who turns into a ship or an army, on their way to an empire: the event the
+    /// game's own story makes them with, left waiting on the country to fire on the next day
+    /// played. The game then makes Gray's country and leader and has the empire meet them, and
+    /// the player picks a form. The event goes after the last `delayed_event` of the country's
+    /// `standard_event_module`, or first in a module without any, in the shape the game writes
+    /// one. An empire no player runs is not refused, though the game was not seen to pick a form
+    /// for one. Refused are a country the save does not hold, one without that module, and a
+    /// second Gray, on their way or made already, because the game keeps track of the last alone.
+    /// The inverse is the [`Op::RestoreEntities`] that writes the country back. Stellaris 4.x
+    /// save documents only.
+    AddGray {
+        country: u32,
     },
     /// A leader an empire owns dismissed. Their entry becomes a tombstone, and they leave
     /// `owned_leaders`, their council seat, and the ship, army or colony they lead; an empire
@@ -854,9 +870,14 @@ pub enum Op {
     /// to the centre of the system nearest to where it is missing. The top-level `saved_leaders`
     /// get the null id for them. What else names them is left, as the game leaves it for a leader
     /// who dies: saved event targets, the scopes of events under way, finished rifts, dig sites
-    /// and first contacts, and a country's own `saved_leaders`. A leader the save does not hold or
-    /// keeps as dead and one no empire owns, such as a candidate, are refused. The inverse is the
-    /// [`Op::RestoreEntities`] that writes back every entity it rewrote.
+    /// and first contacts, and a country's own `saved_leaders`. An event still waiting on the
+    /// empire to start their story goes, for the paragons whose story
+    /// [`event_story`](crate::entity::event_story) knows, and so does the flag the hire set
+    /// beside it. That flag goes from a story under way too when the game takes it off for a
+    /// leader who dies. Both stay while another of the empire's leaders has the leader flag the
+    /// story goes by. A leader the save does not hold or keeps as dead and one no empire owns,
+    /// such as a candidate, are refused. The inverse is the [`Op::RestoreEntities`] that writes
+    /// back every entity it rewrote.
     ///
     /// A leader [`Op::AddLeader`] added since the file was opened gives their slot back: a dead
     /// one they took gets its tombstone back, and one past the end of the table goes with them
@@ -872,10 +893,12 @@ pub enum Op {
     /// empire's `owned_leaders`, posted nowhere, with its id as their `country`. Their `creator`,
     /// species, traits and flags stay. When the game starts a story from one of their traits, as
     /// it does from Keides', the new empire also gets each flag that stops it which the old one
-    /// holds, with its value, and the old one keeps them. A leader the save does not hold or keeps as dead, one no
-    /// empire owns, a country without `owned_leaders` and the empire that has them already are
-    /// refused. The inverse is the [`Op::RestoreEntities`] that writes back every entity it
-    /// rewrote. Stellaris 4.x save documents only.
+    /// holds, with its value, and the old one keeps them. An event [`Op::RemoveLeader`] would take
+    /// goes over with the days it has left, and its flag with it, where
+    /// [`story_can_start`](crate::entity::story_can_start). A leader the save does not hold or
+    /// keeps as dead, one no empire owns, a country without `owned_leaders` and the empire that
+    /// has them already are refused. The inverse is the [`Op::RestoreEntities`] that writes back
+    /// every entity it rewrote. Stellaris 4.x save documents only.
     SetLeaderEmpire {
         leader: u32,
         country: u32,
@@ -1356,7 +1379,8 @@ pub enum Op {
     /// [`Op::RemoveColony`], [`Op::DeleteBody`], [`Op::DeleteMegastructure`],
     /// [`Op::MoveMegastructure`], [`Op::DeleteRingWorld`], [`Op::DeleteSystem`],
     /// [`Op::DeletePreFtl`], [`Op::SetPreFtlAge`], [`Op::MoveFleet`], [`Op::DeleteFleet`],
-    /// [`Op::RemoveLeader`], [`Op::SetLeaderEmpire`] and [`Op::AddParagon`] invert to.
+    /// [`Op::RemoveLeader`], [`Op::SetLeaderEmpire`], [`Op::AddParagon`] and [`Op::AddGray`]
+    /// invert to.
     /// Each text must be one statement keyed by its id, the entity or its tombstone. Only an inverse: the session
     /// refuses it from [`crate::session::Session::apply`], and undo reaches it through the
     /// bytes. The inverse carries the texts displaced. In a scenario, each entity is a whole
@@ -1976,6 +2000,7 @@ impl Op {
             | Self::RecruitLeader { .. }
             | Self::AddLeader { .. }
             | Self::AddParagon { .. }
+            | Self::AddGray { .. }
             | Self::RemoveLeader { .. }
             | Self::SetLeaderEmpire { .. } => OpReach::of(SAVE).whole_entries(),
             Self::RemoveEventTarget { .. } => OpReach::of(SAVE).whole_entries().inverse_only(),

@@ -5,6 +5,7 @@ import type { ParagonChoice } from "../generated/ParagonChoice";
 import type { PickTarget } from "../lib/details/picker";
 import { t } from "../lib/i18n";
 import {
+  addGrayOp,
   hireLeaderOp,
   moveLeaderOp,
   type LeaderPick,
@@ -30,12 +31,12 @@ export interface LeaderTarget extends PickTarget {
  * are read beside them, because the first read of the game's scripts takes longer.
  */
 export interface LeaderPickerState extends PickerState<string, LeaderView, LeaderTarget> {
-  /** Every paragon as the save has them, whichever empire asks; `null` until read. */
+  /** Every paragon as the save has them and the target's empire can take them; `null` until read. */
   paragons: ParagonChoice[] | null;
   open(target: LeaderTarget): void;
   /**
-   * Hires `row`'s candidate and stays open, or takes the leader it adds or moves here and opens
-   * their page. Does nothing while another add runs, or until what it left is read.
+   * Hires `row`'s candidate or sends for Gray and stays open, or takes the leader it adds or moves
+   * here and opens their page. Does nothing while another add runs, or until what it left is read.
    */
   add(row: LeaderPickRow): Promise<void>;
 }
@@ -43,8 +44,10 @@ export interface LeaderPickerState extends PickerState<string, LeaderView, Leade
 /** Whether an add runs, or the candidates it left are still being read. */
 let adding = false;
 const paragonReads = latest();
-/** The game data and edit count the paragons were last asked for, and whether they have come. */
+/** The game data, empire and edit count the paragons were last asked for, and whether they came. */
 let paragonsAsked = { of: "", landed: false };
+/** The edit count of the add `added` tells of, which any other undoes or follows. */
+let addedAt = 0;
 
 /** Takes the leader `pick` adds or moves to country `country`, or null when that was refused. */
 async function take(
@@ -60,6 +63,7 @@ async function take(
       const { leader } = pick.act;
       return (await applyOp(moveLeaderOp(leader.id, country))) ? leader : null;
     }
+    case "gray":
     case "here":
     case "refused":
       return null;
@@ -74,14 +78,14 @@ export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
     addTakesRow: true,
   });
 
-  /** Reads the paragons as `edits` left them; with `keep`, those held stay up until then. */
-  async function loadParagons(edits: number, keep: boolean): Promise<void> {
-    const of = `${useGameDataStore.getState().version}|${edits}`;
+  /** Reads the paragons `target` is offered; with `keep`, those held stay up until then. */
+  async function loadParagons({ country, edits }: LeaderTarget, keep: boolean): Promise<void> {
+    const of = `${useGameDataStore.getState().version}|${country}|${edits}`;
     if (paragonsAsked.of === of) return;
     const mine = paragonReads.next();
     paragonsAsked = { of, landed: false };
     if (!keep) set({ paragons: null });
-    const paragons = await ipc.getParagons().catch((e: unknown): ParagonChoice[] => {
+    const paragons = await ipc.getParagons(country).catch((e: unknown): ParagonChoice[] => {
       console.warn("paragons", ipc.errorMessage(e));
       return [];
     });
@@ -97,10 +101,11 @@ export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
     open(target) {
       const keep = stillOn(get(), target);
       get().openOn(target);
+      if (keep && target.edits !== addedAt) set({ added: null });
       get()
         .load(target)
         .catch(() => undefined);
-      void loadParagons(target.edits, keep);
+      void loadParagons(target, keep);
     },
 
     reset() {
@@ -115,15 +120,27 @@ export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
       if (target === null || adding) return;
       if (pick.kind === "paragon" && !paragonsAsked.landed) return;
       const { applyOp } = useEditorStore.getState();
+      const stayOpen = async (added: string) => {
+        if (!stillOn(get(), target)) return;
+        const left = { ...target, edits: useOpCheckStore.getState().edits };
+        addedAt = left.edits;
+        set({ added });
+        const paragons = loadParagons(left, true);
+        await get()
+          .load(left)
+          .catch(() => undefined);
+        await paragons;
+      };
       adding = true;
       try {
         if (pick.kind === "candidate") {
-          if (!(await applyOp(hireLeaderOp(pick.leader.id))) || !stillOn(get(), target)) return;
-          set({ added: t("entity.leader_picker.hired", { name: label }) });
-          const { edits } = useOpCheckStore.getState();
-          await get()
-            .load({ ...target, edits })
-            .catch(() => undefined);
+          if (!(await applyOp(hireLeaderOp(pick.leader.id)))) return;
+          await stayOpen(t("entity.leader_picker.hired", { name: label }));
+          return;
+        }
+        if (pick.kind === "paragon" && pick.act.kind === "gray") {
+          if (!(await applyOp(addGrayOp(target.country)))) return;
+          await stayOpen(t("entity.leader_picker.gray_added", { name: label }));
           return;
         }
         const added = await take(pick, target.country);

@@ -18,11 +18,11 @@ use common::{
 const PLAYER: u32 = 0;
 const OTHER: u32 = 1;
 /// The leader and the species an add makes in the 4.6 sample.
-const ADDED: u32 = 113;
+pub(crate) const ADDED: u32 = 113;
 const SPECIES: u32 = 58;
 const NEXT_GENERATION: u32 = 1 << 24;
 
-fn add(country: u32, paragon: NewParagon) -> Op {
+pub(crate) fn add(country: u32, paragon: NewParagon) -> Op {
     let paragon = Box::new(paragon);
     Op::AddParagon { country, paragon }
 }
@@ -62,7 +62,7 @@ fn with_leaders(leaders: &[(u32, &str)]) -> Session {
 /// [`snapshot_step`] `op` on `session`, and check that its inverse writes the original bytes and
 /// the inverse of that the edited ones. Returns the session as edited.
 #[track_caller]
-fn step(mut session: Session, op: Op, snapshot: &str) -> Session {
+pub(crate) fn step(mut session: Session, op: Op, snapshot: &str) -> Session {
     let inverse = snapshot_step(&mut session, snapshot, op).inverse;
     assert!(matches!(inverse, Op::RestoreEntities { .. }));
     let edited = session.clone();
