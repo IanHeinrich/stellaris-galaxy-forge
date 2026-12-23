@@ -20,6 +20,7 @@ export const ENTITY_MESSAGES = {
     deposit: "core.entity.deposit",
     wormhole: "core.entity.wormhole",
     leader: "core.entity.leader",
+    species: "core.entity.species",
   },
   unreadable: {
     system: "entity.data.unreadable.system",
@@ -35,6 +36,7 @@ export const ENTITY_MESSAGES = {
     deposit: "entity.data.unreadable.deposit",
     wormhole: "entity.data.unreadable.wormhole",
     leader: "entity.data.unreadable.leader",
+    species: "entity.data.unreadable.species",
   },
   reading: {
     system: "entity.data.reading.system",
@@ -50,6 +52,7 @@ export const ENTITY_MESSAGES = {
     deposit: "entity.data.reading.deposit",
     wormhole: "entity.data.reading.wormhole",
     leader: "entity.data.reading.leader",
+    species: "entity.data.reading.species",
   },
   open: {
     system: "entity.view.open_kind.system",
@@ -65,6 +68,7 @@ export const ENTITY_MESSAGES = {
     deposit: "entity.view.open_kind.deposit",
     wormhole: "entity.view.open_kind.wormhole",
     leader: "entity.view.open_kind.leader",
+    species: "entity.view.open_kind.species",
   },
   noOverview: {
     system: "entity.view.no_overview.system",
@@ -80,6 +84,7 @@ export const ENTITY_MESSAGES = {
     deposit: "entity.view.no_overview.deposit",
     wormhole: "entity.view.no_overview.wormhole",
     leader: "entity.view.no_overview.leader",
+    species: "entity.view.no_overview.species",
   },
   listsNothing: {
     system: "entity.view.lists_nothing.system",
@@ -95,6 +100,7 @@ export const ENTITY_MESSAGES = {
     deposit: "entity.view.lists_nothing.deposit",
     wormhole: "entity.view.lists_nothing.wormhole",
     leader: "entity.view.lists_nothing.leader",
+    species: "entity.view.lists_nothing.species",
   },
   textUnreadable: {
     system: "entity.source.unreadable.system",
@@ -110,6 +116,7 @@ export const ENTITY_MESSAGES = {
     deposit: "entity.source.unreadable.deposit",
     wormhole: "entity.source.unreadable.wormhole",
     leader: "entity.source.unreadable.leader",
+    species: "entity.source.unreadable.species",
   },
   textReading: {
     system: "entity.source.reading.system",
@@ -125,6 +132,7 @@ export const ENTITY_MESSAGES = {
     deposit: "entity.source.reading.deposit",
     wormhole: "entity.source.reading.wormhole",
     leader: "entity.source.reading.leader",
+    species: "entity.source.reading.species",
   },
   textTruncated: {
     system: "entity.source.truncated.system",
@@ -140,5 +148,6 @@ export const ENTITY_MESSAGES = {
     deposit: "entity.source.truncated.deposit",
     wormhole: "entity.source.truncated.wormhole",
     leader: "entity.source.truncated.leader",
+    species: "entity.source.truncated.species",
   },
 } as const satisfies Record<string, Readonly<Record<EntityKind, MessageKey>>>;

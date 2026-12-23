@@ -28,11 +28,13 @@ pub enum EntityKind {
     /// A `natural_wormholes` row: a natural wormhole or a shroud tunnel.
     Wormhole,
     Leader,
+    /// A `species_db` row.
+    Species,
 }
 
 impl EntityKind {
     /// Every kind, in address-table order.
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::System,
         Self::Planet,
         Self::Colony,
@@ -46,6 +48,7 @@ impl EntityKind {
         Self::Deposit,
         Self::Wormhole,
         Self::Leader,
+        Self::Species,
     ];
 
     /// The wire name, as `serde` writes it.
@@ -64,6 +67,7 @@ impl EntityKind {
             Self::Deposit => "deposit",
             Self::Wormhole => "wormhole",
             Self::Leader => "leader",
+            Self::Species => "species",
         }
     }
 }
@@ -103,6 +107,7 @@ impl EntityAddr {
             EntityKind::Deposit => "core.entity.deposit",
             EntityKind::Wormhole => "core.entity.wormhole",
             EntityKind::Leader => "core.entity.leader",
+            EntityKind::Species => "core.entity.species",
         };
         Message::new(key).arg("id", self.id.to_string())
     }
@@ -123,6 +128,7 @@ impl EntityAddr {
             EntityKind::Deposit => "core.entity_hash.deposit",
             EntityKind::Wormhole => "core.entity_hash.wormhole",
             EntityKind::Leader => "core.entity_hash.leader",
+            EntityKind::Species => "core.entity_hash.species",
         };
         Message::new(key).arg("id", self.id.to_string())
     }

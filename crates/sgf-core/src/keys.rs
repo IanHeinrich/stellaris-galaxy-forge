@@ -47,6 +47,8 @@ save_keys! {
     BACKGROUND = "background",
     BACKGROUND_PLANET = "background_planet",
     BACKGROUND_STRATUM = "background_stratum",
+    /// The species a species was made from.
+    BASE_REF = "base_ref",
     BINARY_FLAGS = "binary_flags",
     BLACK_HOLE_NAMES = "black_hole_names",
     BOMBARDMENT_DAMAGE = "bombardment_damage",
@@ -315,6 +317,8 @@ save_keys! {
     PLANET_ORBITALS = "planet_orbitals",
     PLANET_SIZE = "planet_size",
     PLAYER = "player",
+    /// The pops of a save before Stellaris 4.0, a row each.
+    POP = "pop",
     POPS = "pops",
     POP_GROUP = "pop_group",
     POP_GROUPS = "pop_groups",
@@ -503,6 +507,8 @@ pub(crate) const OPTIONAL: &[&str] = &[
     // the 4.6 sample has none of.
     ACTION_INITIALIZED,
     ORDER,
+    // The pops of a save before 4.0; a 4.4 save writes the table empty and 4.5 leaves it out.
+    POP,
     // Written on a fleet missing in action, which only the 4.4 sample has.
     MIA,
     RETURN_DATE,

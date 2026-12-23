@@ -11,6 +11,7 @@ pub mod details;
 pub mod government;
 pub mod leader_roster;
 pub mod leaders;
+pub mod species;
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -201,6 +202,8 @@ pub struct Capabilities {
     pub reveal_systems: bool,
     /// A leader's traits can be added and removed.
     pub leader_traits: bool,
+    /// A species' traits can be added and removed.
+    pub species_traits: bool,
     /// A system's orbit lines can be added and removed.
     pub orbit_lines: bool,
     /// What adding a megastructure to a system writes, if anything.

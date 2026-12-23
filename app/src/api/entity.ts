@@ -3,6 +3,7 @@
  * Command and argument names match `app/src-tauri/src/commands/entity.rs`.
  */
 import { invoke } from "./invoke";
+import type { EmpireSpecies } from "../generated/EmpireSpecies";
 import type { EntityAddr } from "../generated/EntityAddr";
 import type { EntityKind } from "../generated/EntityKind";
 import type { EntitySchema } from "../generated/EntitySchema";
@@ -23,6 +24,7 @@ import type { ResourceAmount } from "../generated/ResourceAmount";
 import type { SystemDetails } from "../generated/SystemDetails";
 import type { PlanetPage } from "../generated/PlanetPage";
 import type { SearchResult } from "../generated/SearchResult";
+import type { SpeciesView } from "../generated/SpeciesView";
 import type { SystemDetail } from "../generated/SystemDetail";
 
 /** One system with its neighbours resolved. Rejects with `SgfError` when no save is open or `id` is unknown. */
@@ -193,6 +195,16 @@ export function pasteBodiesOp(
  */
 export function renumberWormholeOp(a: number, b: number): Promise<Op> {
   return invoke<Op>("renumber_wormhole_op", { a, b });
+}
+
+/** Species `id`: its traits, where its pops live and the other species of its family. */
+export function getSpecies(id: number): Promise<SpeciesView> {
+  return invoke<SpeciesView>("get_species", { id });
+}
+
+/** The species with pops in country `id`, its founder species first. */
+export function getEmpireSpecies(id: number): Promise<EmpireSpecies[]> {
+  return invoke<EmpireSpecies[]>("get_empire_species", { id });
 }
 
 /** The labelled fields of a kind; keys outside it render raw. */

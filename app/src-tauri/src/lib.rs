@@ -112,6 +112,8 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_planet_page,
             commands::get_stored_resources,
             commands::get_leaders,
+            commands::get_species,
+            commands::get_empire_species,
             commands::get_government,
             commands::leader_level_op,
             commands::get_map_knowledge,

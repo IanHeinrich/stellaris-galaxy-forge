@@ -36,8 +36,8 @@ use crate::format::save::write::{
     move_planet, move_system, nebula, paragon, planet_class, planet_entity, planet_landscape,
     planet_modifier, planet_ring, planet_size, pre_ftl_age, precursor, remove_planet,
     remove_system, rename_planet, rename_system, replace_system, restore, set_date,
-    set_megastructure_type, spawned_planet, star_class, stored_resources, surveys, swap_system,
-    system_height, system_owner, visited, wormhole, wormhole_pair,
+    set_megastructure_type, spawned_planet, species_traits, star_class, stored_resources, surveys,
+    swap_system, system_height, system_owner, visited, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -372,6 +372,12 @@ impl Format for Save {
             } => leader_edits::plan_add_trait(plan, s, *leader, r#trait, replaces),
             Op::RemoveLeaderTrait { leader, r#trait } => {
                 leader_edits::plan_remove_trait(plan, s, *leader, r#trait)
+            }
+            Op::AddSpeciesTrait { species, r#trait } => {
+                species_traits::plan_add(plan, s, *species, r#trait)
+            }
+            Op::RemoveSpeciesTrait { species, r#trait } => {
+                species_traits::plan_remove(plan, s, *species, r#trait)
             }
             Op::RecruitLeader { leader } => leader_roster::plan_recruit(plan, s, *leader),
             Op::AddLeader { country, leader } => leader_roster::plan_add(plan, s, *country, leader),
@@ -721,6 +727,7 @@ impl Format for Save {
             surveys: surveys::check_list(doc).is_ok(),
             reveal_systems: true,
             leader_traits: whole_entries,
+            species_traits: true,
             orbit_lines: doc.index().section(keys::ORBITAL_LINE).is_some(),
             add_megastructures: if whole_entries {
                 MegastructureAdds::Rows

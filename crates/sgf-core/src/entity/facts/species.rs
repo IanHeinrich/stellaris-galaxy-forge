@@ -1,0 +1,191 @@
+//! What a save says of a species: its `species_db` row, where its pops live and which other
+//! species it shares a base with.
+
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+use crate::cst::Node;
+use crate::document::Document;
+use crate::entity::facts::leader::{owned_text, row};
+use crate::entity::facts::reference;
+use crate::entity::views::EntityKind;
+use crate::format::save::added::{rows, rows_containing};
+use crate::keys;
+use crate::ops::SavedTable;
+use crate::overlay::Anchor;
+use crate::projections::galaxy::ProjectionError;
+use crate::projections::name::NameTemplate;
+use crate::projections::read;
+use crate::views::species::{EmpireSpecies, SpeciesEmpire, SpeciesRelative, SpeciesView};
+
+/// Row `id` of `species_db`.
+pub(crate) fn species_row(doc: &Document, id: u32) -> Option<(Node, &[u8])> {
+    let found = row(doc, SavedTable::Species, id)?;
+    Some((found.node, found.src))
+}
+
+/// The name of species `id`, empty when the save has no such row.
+pub(crate) fn species_name(doc: &Document, id: u32) -> NameTemplate {
+    species_row(doc, id)
+        .map(|(node, src)| read::name(&node, src))
+        .unwrap_or_default()
+}
+
+/// The traits of the `species_db` row `node`, in file order.
+pub(crate) fn species_traits(node: &Node, src: &[u8]) -> Vec<String> {
+    node.find(keys::TRAITS, src)
+        .into_iter()
+        .flat_map(|traits| traits.find_all(keys::TRAIT, src))
+        .filter_map(|line| Some(line.scalar_str(src)?.to_owned()))
+        .collect()
+}
+
+/// The page of species `id`, `node` being its row.
+pub(crate) fn view(
+    doc: &Document,
+    id: u32,
+    node: &Node,
+    src: &[u8],
+) -> Result<SpeciesView, ProjectionError> {
+    let homes = homes(doc)?;
+    let owners = owners(doc)?;
+    let mut totals: HashMap<u32, u32> = HashMap::new();
+    let mut empires: BTreeMap<u32, u32> = BTreeMap::new();
+    for ((species, home), pops) in homes {
+        *totals.entry(species).or_default() += pops;
+        if let Some(&country) = owners.get(&home).filter(|_| species == id) {
+            *empires.entry(country).or_default() += pops;
+        }
+    }
+    let pops = |species: u32| totals.get(&species).copied().unwrap_or_default();
+    let mut empires: Vec<SpeciesEmpire> = empires
+        .into_iter()
+        .map(|(country, pops)| SpeciesEmpire { country, pops })
+        .collect();
+    empires.sort_by_key(|empire| Reverse(empire.pops));
+    let (base, family) = family(doc, id)?;
+    let mut relatives: Vec<SpeciesRelative> = family
+        .into_iter()
+        .map(|(id, name)| SpeciesRelative {
+            id,
+            name,
+            pops: pops(id),
+        })
+        .collect();
+    relatives.sort_by_key(|relative| (Reverse(relative.pops), relative.id));
+    Ok(SpeciesView {
+        id,
+        name: read::name(node, src),
+        class: owned_text(node, keys::CLASS, src),
+        portrait: read::text(node, keys::PORTRAIT, src),
+        gender: owned_text(node, keys::GENDER, src),
+        traits: species_traits(node, src),
+        pops: pops(id),
+        empires,
+        base: (base != id).then_some(base),
+        relatives,
+    })
+}
+
+/// The species with pops in the country `node`, and its founder species with or without them.
+pub(crate) fn of_country(
+    doc: &Document,
+    node: &Node,
+    src: &[u8],
+) -> Result<Vec<EmpireSpecies>, ProjectionError> {
+    let owned: HashSet<u32> = read::ids(node, keys::OWNED_PLANETS, src)
+        .into_iter()
+        .collect();
+    let founder = reference(node, keys::FOUNDER_SPECIES_REF, src)
+        .filter(|&id| species_row(doc, id).is_some());
+    let mut held: BTreeMap<u32, u32> = founder.into_iter().map(|id| (id, 0)).collect();
+    for ((species, home), pops) in homes(doc)? {
+        if owned.contains(&home) {
+            *held.entry(species).or_default() += pops;
+        }
+    }
+    let mut species: Vec<EmpireSpecies> = held
+        .into_iter()
+        .map(|(id, pops)| EmpireSpecies {
+            id,
+            name: species_name(doc, id),
+            pops,
+            founder: founder == Some(id),
+        })
+        .collect();
+    species.sort_by_key(|each| (!each.founder, Reverse(each.pops)));
+    Ok(species)
+}
+
+/// The pops of each species in each home, `(species, home)`: a colony in a 4.x save, whose
+/// groups have a `size`, and a planet in an older one, where each pop is a row. A colony's
+/// `species_information` is no guide, because one that lost its pops keeps it.
+fn homes(doc: &Document) -> Result<HashMap<(u32, u32), u32>, ProjectionError> {
+    let mut homes = HashMap::new();
+    for section in [keys::POP_GROUPS, keys::POP] {
+        for entity in doc.index().entities(section) {
+            let anchor = Anchor::Original(entity.stmt);
+            let Some((node, src)) = read::current_entity(doc, section, entity.id, anchor)? else {
+                continue;
+            };
+            let (key, pops) = match node.find(keys::KEY, src) {
+                Some(key) => (key, read::scalar_u32(&node, keys::SIZE, src).unwrap_or(0)),
+                None => (&node, 1),
+            };
+            let species = reference(key, keys::SPECIES, src);
+            let home = reference(&node, keys::PLANET, src);
+            if let (Some(species), Some(home), 1..) = (species, home, pops) {
+                *homes.entry((species, home)).or_default() += pops;
+            }
+        }
+    }
+    Ok(homes)
+}
+
+/// The country that lists each home in its `owned_planets`. A planet's own `owner` would miss
+/// the colonies aboard arkships.
+fn owners(doc: &Document) -> Result<HashMap<u32, u32>, ProjectionError> {
+    let mut owners = HashMap::new();
+    for country in rows(doc, EntityKind::Country.into())? {
+        for home in read::ids(&country.node, keys::OWNED_PLANETS, country.src) {
+            owners.insert(home, country.id);
+        }
+    }
+    Ok(owners)
+}
+
+/// The species the family of species `id` comes from, itself when it is that one, and the id and
+/// name of every other species of the family the save holds.
+fn family(doc: &Document, id: u32) -> Result<(u32, Vec<(u32, NameTemplate)>), ProjectionError> {
+    let rows = rows_containing(doc, EntityKind::Species.into(), keys::BASE_REF.as_bytes())?;
+    let bases: HashMap<u32, u32> = rows
+        .iter()
+        .filter_map(|row| Some((row.id, reference(&row.node, keys::BASE_REF, row.src)?)))
+        .collect();
+    let base = first_base(&bases, id);
+    let mut family: BTreeMap<u32, NameTemplate> = rows
+        .iter()
+        .filter(|row| first_base(&bases, row.id) == base)
+        .map(|row| (row.id, read::name(&row.node, row.src)))
+        .collect();
+    if let Some((node, src)) = species_row(doc, base) {
+        family.entry(base).or_insert_with(|| read::name(&node, src));
+    }
+    family.remove(&id);
+    Ok((base, family.into_iter().collect()))
+}
+
+/// The species reached from `id` through each `base_ref` in turn. A 4.4 save has a species that
+/// is its own base, so a ring of them ends at its lowest id.
+fn first_base(bases: &HashMap<u32, u32>, id: u32) -> u32 {
+    let mut passed = vec![id];
+    let mut at = id;
+    while let Some(&base) = bases.get(&at) {
+        if let Some(from) = passed.iter().position(|&species| species == base) {
+            return passed[from..].iter().copied().min().unwrap_or(base);
+        }
+        passed.push(base);
+        at = base;
+    }
+    at
+}

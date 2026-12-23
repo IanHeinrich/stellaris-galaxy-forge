@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Gave species #1 Intelligent
+inverse: RemoveSpeciesTrait { species: 1, trait: "trait_intelligent" }
+
+--- gamestate
++++ gamestate
+@@ -67,6 +67,7 @@
+ 			trait="trait_nomadic"
+ 			trait="trait_wasteful"
+ 			trait="trait_pc_continental_preference"
++			trait="trait_intelligent"
+ 		}
+ 		home_planet=3
+ 		gender=not_set

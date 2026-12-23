@@ -64,6 +64,7 @@ const KIND_WORDS: Readonly<Record<EntityKind, MessageKey>> = {
   deposit: "entity.kind.deposit",
   wormhole: "entity.kind.wormhole",
   leader: "entity.kind.leader",
+  species: "entity.kind.species",
 };
 
 /** `pop_group` → `pop group`: a kind in words, for a row the save gives no name. */

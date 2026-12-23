@@ -14,6 +14,7 @@ pub(crate) mod leader_roster;
 pub(crate) mod megastructure;
 pub(crate) mod paragon;
 pub(crate) mod planet;
+pub(crate) mod species;
 pub(crate) mod starbase;
 pub(crate) mod system;
 pub(crate) mod wormhole;
@@ -157,8 +158,8 @@ fn owned(path: &[&str]) -> Vec<String> {
 }
 
 /// The Overview and Contents of `addr`'s root level, empty for a kind with no curated
-/// view of its own (country, colony, ship, pop group, sector, deposit, leader), which open on
-/// Data.
+/// view of its own (country, colony, ship, pop group, sector, deposit, leader, species), which
+/// open on Data.
 pub(crate) fn sheet(doc: &Document, addr: EntityAddr, node: &Node, src: &[u8]) -> Sheet {
     match addr.kind {
         EntityKind::System => system::sheet(&system::read(node, src)),

@@ -1,7 +1,8 @@
 //! The edits of empires, their leaders and pre-FTL civilisations that `op_sequences` draws.
 
 use sgf_core::entity::{
-    get_government, get_leader_candidates, get_leaders, get_new_leader_defaults,
+    get_empire_species, get_government, get_leader_candidates, get_leaders,
+    get_new_leader_defaults, get_species,
 };
 use sgf_core::ops::{Op, PreFtlAgeStart, PreFtlRemains, TombWorld};
 use sgf_core::session::Session;
@@ -26,6 +27,7 @@ const TRAITS: [&str; 4] = [
     "leader_trait_resilient_3",
     "subclass_scientist_explorer",
 ];
+const SPECIES_TRAITS: [&str; 3] = ["trait_organic", "trait_slow_breeders", "trait_sgf_fuzz"];
 const AGES: [&str; 3] = ["stone_age", "steam_age", "sgf_fuzz_age"];
 
 /// The op `step`, one of a country or a leader, makes of what `session` holds now, or `None` when
@@ -45,6 +47,10 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
     let leader = || {
         let leaders = get_leaders(session.doc(), graph, *pick(&empires(), a)?).ok()?;
         pick(&leaders, a / 64).cloned()
+    };
+    let species = || {
+        let held = get_empire_species(session.doc(), *pick(&empires(), a)?).ok()?;
+        get_species(session.doc(), pick(&held, a / 64)?.id).ok()
     };
     Some(match kind {
         Kind::RenameEmpire => Op::RenameEmpire {
@@ -123,6 +129,17 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
             Op::RemoveLeaderTrait {
                 leader: leader.id,
                 r#trait: pick(&leader.traits, b)?.clone(),
+            }
+        }
+        Kind::AddSpeciesTrait => Op::AddSpeciesTrait {
+            species: species()?.id,
+            r#trait: (*pick(&SPECIES_TRAITS, b)?).to_owned(),
+        },
+        Kind::RemoveSpeciesTrait => {
+            let species = species()?;
+            Op::RemoveSpeciesTrait {
+                species: species.id,
+                r#trait: pick(&species.traits, b)?.clone(),
             }
         }
         Kind::SetPreFtlAge => Op::SetPreFtlAge {

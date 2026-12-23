@@ -170,6 +170,10 @@ reveal_systems: boolean,
  */
 leader_traits: boolean, 
 /**
+ * A species' traits can be added and removed.
+ */
+species_traits: boolean, 
+/**
  * A system's orbit lines can be added and removed.
  */
 orbit_lines: boolean, 

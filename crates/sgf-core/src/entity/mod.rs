@@ -29,6 +29,7 @@ use crate::views::leader_roster::{
     LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, ParagonHints, ParagonPresence,
 };
 use crate::views::leaders::{LeaderEmpire, LeaderView};
+use crate::views::species::{EmpireSpecies, SpeciesView};
 use crate::views::{ErrorKind, SgfError};
 
 pub(crate) use address::{address, inner_sections};
@@ -251,13 +252,42 @@ pub fn get_gray_presence(doc: &Document, graph: &GalaxyGraph) -> Result<GrayPres
     Ok(facts::gray::presence(doc, graph)?)
 }
 
+/// The page of species `id`, a row of `species_db`: its traits, the empires its pops live in and
+/// the other species of its family. A scenario holds no species, so there every id is
+/// [`EntityError::NotFound`].
+pub fn get_species(doc: &Document, id: u32) -> Result<SpeciesView, EntityError> {
+    let addr = EntityAddr::new(EntityKind::Species, id);
+    let species = read_entity(doc, addr, |node, src| {
+        facts::species::view(doc, id, node, src)
+    })?;
+    Ok(species?)
+}
+
+/// The species among the pops of save country `id`: its founder species, then the others by their
+/// pops, most first. A scenario holds no countries, so there every id is
+/// [`EntityError::NotFound`].
+pub fn get_empire_species(doc: &Document, id: u32) -> Result<Vec<EmpireSpecies>, EntityError> {
+    let species = read_country(doc, id, |node, src| {
+        facts::species::of_country(doc, node, src)
+    })?;
+    Ok(species?)
+}
+
 /// What `read` makes of save country `id`'s living entity.
 fn read_country<T>(
     doc: &Document,
     id: u32,
     read: impl FnOnce(&Node, &[u8]) -> T,
 ) -> Result<T, EntityError> {
-    let addr = EntityAddr::new(EntityKind::Country, id);
+    read_entity(doc, EntityAddr::new(EntityKind::Country, id), read)
+}
+
+/// What `read` makes of the living entity `addr`.
+fn read_entity<T>(
+    doc: &Document,
+    addr: EntityAddr,
+    read: impl FnOnce(&Node, &[u8]) -> T,
+) -> Result<T, EntityError> {
     let located = address::locate(doc, addr)?;
     let current = doc.current(located.anchor)?;
     let root = parse(doc, addr, current)?;

@@ -137,7 +137,7 @@ impl Session {
 }
 
 /// The entities an edit rewrote, as the app addresses them: its `systems`, then the planets,
-/// countries, megastructure rows, leaders, fleets and ships among its `subjects`.
+/// countries, megastructure rows, leaders, species, fleets and ships among its `subjects`.
 fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Vec<EntityAddr> {
     let systems = systems
         .iter()
@@ -148,6 +148,7 @@ fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Ve
         Subject::Record(anchor) => [
             EntityKind::Megastructure,
             EntityKind::Leader,
+            EntityKind::Species,
             EntityKind::Fleet,
             EntityKind::Ship,
         ]
