@@ -44,4 +44,5 @@ ts-rs = "12"
 windows-registry = "0.6"
 
 [dev-dependencies]
+strum = "0.27"
 tauri = { version = "2", features = ["test"] }
