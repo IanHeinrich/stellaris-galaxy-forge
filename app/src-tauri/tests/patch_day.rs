@@ -4,6 +4,7 @@
 
 mod empires;
 mod kept;
+mod leaders;
 mod map;
 mod planets;
 mod run;
@@ -154,26 +155,26 @@ const ROWS: &[Row] = &[
     tried("DeletePreFtl", COLONIES, empires::delete_pre_ftl),
     tried("RenameEmpire", EMPIRES, empires::rename_empire),
     tried("SetStoredResource", RESOURCES, empires::set_stored_resource),
-    tried("SetLeaderLevel", LEADERS, empires::set_leader_level),
-    tried("SetLeaderAge", LEADERS, empires::set_leader_age),
-    tried("RenameLeader", LEADERS, empires::rename_leader),
+    tried("SetLeaderLevel", LEADERS, leaders::set_leader_level),
+    tried("SetLeaderAge", LEADERS, leaders::set_leader_age),
+    tried("RenameLeader", LEADERS, leaders::rename_leader),
     tried("SetEmpireEthics", GOVERNMENT, empires::set_ethics),
     tried("AddCivic", GOVERNMENT, empires::add_civic),
     tried("RemoveCivic", GOVERNMENT, empires::remove_civic),
-    tried("AddLeaderTrait", LEADERS, empires::add_leader_trait),
-    tried("RemoveLeaderTrait", LEADERS, empires::remove_leader_trait),
-    tried("AddSpeciesTrait", COLONIES, empires::add_species_trait),
+    tried("AddLeaderTrait", LEADERS, leaders::add_leader_trait),
+    tried("RemoveLeaderTrait", LEADERS, leaders::remove_leader_trait),
+    tried("AddSpeciesTrait", COLONIES, leaders::add_species_trait),
     tried(
         "RemoveSpeciesTrait",
         COLONIES,
-        empires::remove_species_trait,
+        leaders::remove_species_trait,
     ),
-    tried("RecruitLeader", LEADERS, empires::recruit_leader),
-    tried("AddLeader", LEADERS, empires::add_leader),
-    tried("AddParagon", LEADERS, empires::add_paragon),
-    tried("AddGray", LEADERS, empires::add_gray),
-    tried("RemoveLeader", LEADERS, empires::remove_leader),
-    tried("SetLeaderEmpire", LEADERS, empires::set_leader_empire),
+    tried("RecruitLeader", LEADERS, leaders::recruit_leader),
+    tried("AddLeader", LEADERS, leaders::add_leader),
+    tried("AddParagon", LEADERS, leaders::add_paragon),
+    tried("AddGray", LEADERS, leaders::add_gray),
+    tried("RemoveLeader", LEADERS, leaders::remove_leader),
+    tried("SetLeaderEmpire", LEADERS, leaders::set_leader_empire),
     tried("AddSystemFromSpec", SYSTEMS, map::add_random_system),
     tried("AddDeposit", RESOURCES, planets::add_deposit),
     tried("RemoveDeposit", RESOURCES, planets::remove_deposit),
