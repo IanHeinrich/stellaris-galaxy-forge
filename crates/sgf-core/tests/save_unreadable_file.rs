@@ -58,8 +58,48 @@ fn files(dir: &Path) -> BTreeMap<OsString, Vec<u8>> {
         .collect()
 }
 
+/// Takes the rights to `path`'s details away.
+fn deny_details(path: &Path) -> impl FnOnce() + use<> {
+    let mut denied = Denied::new();
+    denied.deny(path, "RA");
+    denied.deny(path.parent().expect("a folder"), "RD");
+    move || drop(denied)
+}
+
+/// Puts a link to itself in `path`'s place, which nobody can look up, an administrator included.
+fn link_to_itself(path: &Path) -> impl FnOnce() + use<> {
+    let path = path.to_path_buf();
+    let aside = tempfile::tempdir().expect("a temp dir");
+    let kept = aside.path().join("kept.sav");
+    std::fs::rename(&path, &kept).expect("move the file aside");
+    std::os::windows::fs::symlink_file(&path, &path).expect("link the file to itself");
+    move || {
+        let there = std::fs::symlink_metadata(&path).expect("the link");
+        assert!(there.is_symlink(), "the refused save replaced the link");
+        std::fs::remove_file(&path).expect("remove the link");
+        std::fs::rename(&kept, &path).expect("put the file back");
+        drop(aside);
+    }
+}
+
+/// An administrator, as CI's user is, reads the details whatever the rights say, and only an
+/// administrator can be sure to make a link. So each kind of user has a way of its own.
 #[test]
 fn a_file_whose_details_are_refused_is_not_written_over() {
+    let dir = tempfile::tempdir().expect("a temp dir");
+    let denied = dir.path().join("probe");
+    std::fs::write(&denied, "probe").expect("write the probe");
+    let give_back = deny_details(&denied);
+    let rights_count = std::fs::metadata(&denied).is_err();
+    give_back();
+    if rights_count {
+        refused_save(deny_details);
+    } else {
+        refused_save(link_to_itself);
+    }
+}
+
+fn refused_save<Undo: FnOnce()>(refuse: impl FnOnce(&Path) -> Undo) {
     let dir = tempfile::tempdir().expect("a temp dir");
     let path = dir.path().join("game.sav");
     std::fs::copy(SAMPLE_4_5, &path).expect("copy the sample");
@@ -74,20 +114,18 @@ fn a_file_whose_details_are_refused_is_not_written_over() {
     session.apply(moved).expect("move a system");
     let before = files(dir.path());
 
-    let mut denied = Denied::new();
-    denied.deny(&path, "RA");
-    denied.deny(dir.path(), "RD");
+    let give_back = refuse(&path);
     let details = std::fs::metadata(&path).expect_err("the file's details are refused");
-    assert_eq!(details.kind(), io::ErrorKind::PermissionDenied);
+    assert_ne!(details.kind(), io::ErrorKind::NotFound);
     let saved = session.save_to(None);
     let new_name = dir.path().join("new-name.sav");
     let saved_as = session.clone().save_as(&new_name);
-    drop(denied);
+    give_back();
 
     match saved {
         Err(document::Error::Archive(archive::Error::Io { path: at, source })) => {
             assert_eq!(at, path);
-            assert_eq!(source.kind(), io::ErrorKind::PermissionDenied);
+            assert_eq!(source.kind(), details.kind());
         }
         other => panic!("the save was not refused: {other:?}"),
     }
