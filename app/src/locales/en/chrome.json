@@ -86,6 +86,8 @@
   "chrome.known_problems.see_label": "See the problem on GitHub: {title}",
   "chrome.known_problems.unchecked_game": "Galaxy Forge hasn't been checked with Stellaris {version} yet. Your edits may still work.",
   "chrome.known_problems.dismiss": "Dismiss",
+  "chrome.unfamiliar_save.text": "Galaxy Forge doesn't recognise parts of this save. Check your edits in the game before you play on.",
+  "chrome.unfamiliar_save.dismiss": "Dismiss",
   "chrome.report.open": "Report a problem",
   "chrome.report.nothing_sent": "Galaxy Forge sends nothing by itself. Read the report, then post it yourself. It can contain names from your save.",
   "chrome.report.text": "Report",

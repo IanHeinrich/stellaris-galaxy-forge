@@ -48,6 +48,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_issues,
             commands::search,
             commands::warm_details,
+            commands::save_is_unfamiliar,
             commands::get_model_uses,
             commands::apply_op,
             commands::delete_megastructure,

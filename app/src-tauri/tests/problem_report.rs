@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Value, json};
 use sgf_app_lib::commands::{CRASHED_EVENT, PROGRESS_EVENT, new_issue_url, with_open_mut};
 use sgf_app_lib::log::{KEPT_FILES, Log, MAX_FILE, catch_panics, note, start_in};
+use sgf_core::archive;
 use sgf_core::message::Message;
 use sgf_core::views::{EditResult, ErrorKind, OpenResult, SaveReply, SaveResult, SgfError};
 use tauri::test::MockRuntime;
@@ -482,6 +483,23 @@ fn a_report_says_what_is_open_and_stays_short() {
     let length = report.chars().count();
     assert!((8_000..=10_000).contains(&length), "{length} long");
     assert!(report.contains("entry 59") && !report.contains("entry 10 "));
+}
+
+#[test]
+fn a_save_in_an_unknown_shape_is_told_of_and_the_log_says_what() {
+    let (app, path) = App::with_open(SAMPLE_45, "mine.sav");
+    let unfamiliar = || invoke::<bool>(&app.w, "save_is_unfamiliar", json!({})).expect("asked");
+    assert!(!unfamiliar());
+    assert!(app.entries("Unfamiliar").is_empty());
+
+    let save = archive::read_sav(&path).expect("read");
+    let text = String::from_utf8(save.gamestate).expect("text");
+    let renamed = text.replace("star_class=", "class=");
+    archive::write_sav(&path, [renamed.as_bytes()].into_iter(), &save.meta).expect("write");
+    open(&app.w, &path);
+    assert!(unfamiliar());
+    let entries = app.entries("Unfamiliar save: no galactic_object has star_class");
+    assert_eq!(entries.len(), 1, "{}", app.log());
 }
 
 #[test]

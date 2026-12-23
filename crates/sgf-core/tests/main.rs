@@ -178,6 +178,7 @@ mod scenario_provenance;
 mod scenario_variables;
 mod search;
 mod system_owner;
+mod unfamiliar;
 mod user_dir;
 mod validator;
 mod waylines;

@@ -28,6 +28,7 @@ import {
   useSystemModifierPickerStore,
 } from "./systemModifierPickerStore";
 import { useTraitPickerStore } from "./traitPickerStore";
+import { useUnfamiliarSaveStore } from "./unfamiliarSaveStore";
 
 /** The pages' pickers: what each read and where each is open. */
 export const PICKERS: readonly (() => void)[] = [
@@ -63,6 +64,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useStarPickerStore.getState().close(),
   () => useOpCheckStore.getState().reset(),
   () => useKnownProblemsStore.getState().reset(),
+  () => useUnfamiliarSaveStore.getState().reset(),
   () => useClassRollsStore.getState().clear(),
   forgetReclassify,
   forgetPlanetOpens,

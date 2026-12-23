@@ -84,6 +84,18 @@ work.
 If you made an edit before it was turned off, Save asks before it writes
 the edit to your file. Pick Cancel and undo the edit to leave it out.
 
+## Galaxy Forge doesn't recognise parts of a save
+
+This notice means the save isn't written the way Galaxy Forge expects. A
+game update can cause it, and so can a mod or another save editor. You can
+still edit and save. An edit may miss something, so check it in the game
+before you play on. [The backup](../safety/saving.md#find-the-backups) holds the save as it
+was.
+
+"Report a problem" in the notice helps me add support. The report lists
+the parts Galaxy Forge didn't recognise. See
+[Report a bug](troubleshooting.md#report-a-bug).
+
 ## Use mods
 
 Galaxy Forge reads the mods in your playset, so modded systems show with

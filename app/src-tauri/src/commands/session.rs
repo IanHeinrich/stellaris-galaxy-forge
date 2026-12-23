@@ -23,6 +23,7 @@ use super::{
     DONE, START, VALIDATE_AT, blocking, file_name, fit_to_game_data, io_error, progress, require,
     timed, with_open, with_open_mut, with_open_without_edits, with_session,
 };
+use crate::log;
 use crate::state::{BackupRecords, GameDataState};
 use crate::views::DocumentChanged;
 use crate::watch::document as watched;
@@ -300,6 +301,17 @@ pub async fn warm_details<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Issue>, S
         Ok(session.warm_details().map_err(SessionError::from)?)
     })
     .await
+}
+
+/// Whether the open save has parts in a shape the editor doesn't know. Which ones goes in the
+/// log, for a problem report.
+#[tauri::command]
+pub async fn save_is_unfamiliar<R: Runtime>(app: AppHandle<R>) -> Result<bool, SgfError> {
+    let found = with_open(app.clone(), |session| Ok(session.unfamiliar())).await?;
+    if !found.is_empty() {
+        log::note(&app, &format!("Unfamiliar save: {}", found.join("; ")));
+    }
+    Ok(!found.is_empty())
 }
 
 /// Every megastructure row, starbase and planet of the open save, with what picks the model

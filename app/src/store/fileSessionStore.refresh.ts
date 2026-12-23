@@ -15,6 +15,7 @@ import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { issuesDocument, useIssuesStore } from "./issuesStore";
 import { useKnownProblemsStore } from "./knownProblemsStore";
+import { useUnfamiliarSaveStore } from "./unfamiliarSaveStore";
 import { FILE_SCOPED } from "./resetScopes.file";
 import { useSceneStore } from "./sceneStore";
 
@@ -175,4 +176,6 @@ export function keepView({ setState }: SessionApi, result: OpenResult): void {
       return useGameDataStore.getState().refreshSpecial();
     })
     .catch(() => undefined);
+  // Asked after the details, which the player waits for.
+  void useUnfamiliarSaveStore.getState().read();
 }

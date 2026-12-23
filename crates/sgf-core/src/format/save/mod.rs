@@ -46,7 +46,7 @@ use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
 use crate::projections::read;
 use crate::scan::{self, Index, ScanError, Value};
 use crate::session::Session;
-use crate::validate::{self, Issue, references};
+use crate::validate::{self, Issue, references, unfamiliar};
 use crate::views::{Capabilities, DocumentKind, FlagLevels, MegastructureAdds, SaveMeta};
 
 pub(crate) struct Save;
@@ -632,6 +632,10 @@ impl Format for Save {
 
     fn references(&self, bytes: &[u8], index: &Index) -> Option<Vec<Issue>> {
         references::check(bytes, index).ok()
+    }
+
+    fn unfamiliar(&self, doc: &Document, links: Option<&[Issue]>) -> Vec<String> {
+        unfamiliar::unfamiliar(doc.original(), doc.index(), links)
     }
 
     fn title(&self, doc: &Document) -> String {
