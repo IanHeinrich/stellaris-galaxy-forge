@@ -21,7 +21,7 @@ pub(super) mod starbases;
 pub(crate) mod systems;
 mod waylines;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::archive;
 use crate::cst::Node;
@@ -49,6 +49,9 @@ impl Galaxy {
         let mut systems = HashMap::new();
         let mut order = Vec::new();
         let mut starbase_system: HashMap<u32, u32> = HashMap::new();
+        // A planet stands in one system. Read again for each line that names it, one with a
+        // long class would take memory without end.
+        let mut placed = HashSet::new();
         for entity in index.entities(keys::GALACTIC_OBJECT) {
             let Some(node) = read::entity_node(entity, src, keys::GALACTIC_OBJECT)? else {
                 continue;
@@ -67,6 +70,7 @@ impl Galaxy {
             system.bodies = Some(
                 bodies::planet_ids(&node, src)
                     .into_iter()
+                    .filter(|&planet| placed.insert(planet))
                     .filter_map(|planet| planets.and_then(|p| bodies::planet(p, planet)))
                     .map(|entity| bodies::body(entity.stmt.slice(src)))
                     .collect(),
@@ -208,7 +212,11 @@ impl GalaxyGraph {
     ) -> Result<(), ProjectionError> {
         let entity = system_entity(id, node, src)?;
         let mut read = Vec::new();
+        let mut placed = HashSet::new();
         for planet in bodies::planet_ids(entity, src) {
+            if !placed.insert(planet) {
+                continue;
+            }
             let Some(anchor) = planet_statement(doc, planet)? else {
                 continue;
             };

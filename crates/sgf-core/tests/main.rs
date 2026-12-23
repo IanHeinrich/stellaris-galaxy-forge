@@ -37,6 +37,7 @@ mod guards;
 mod header_counts;
 mod header_list;
 mod index;
+mod index_limits;
 mod issues;
 mod known_problems;
 mod leader_roster;

@@ -12,6 +12,14 @@ use crate::Span;
 use crate::lexer::{Mode, closing_quote};
 use crate::message::Message;
 
+/// The most statements one [`Index`] records, at 130 to 300 bytes each. A list of the shortest
+/// statements would otherwise index to forty times its size. The most seen in a save is
+/// 290,000, and a `gamestate` of 2 GB as dense as that one would hold under 3 million.
+const MOST_STATEMENTS: usize = 4_000_000;
+
+/// The reason of the error raised past the most statements a scan may record.
+const TOO_MANY: &str = "too many statements";
+
 /// The value side of a `key=value` statement.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Value {
@@ -50,6 +58,9 @@ pub struct ScanError {
 impl ScanError {
     /// Text that could not be read, as the player reads it; `Display` is its English.
     pub fn message(&self) -> Message {
+        if self.reason == TOO_MANY {
+            return Message::new("errors.too_many_statements");
+        }
         Message::new("errors.at_byte")
             .arg("reason", self.reason)
             .arg("offset", self.offset.to_string())
@@ -146,6 +157,16 @@ pub fn scan(bytes: &[u8]) -> Result<Index, ScanError> {
     scan_range(bytes, 0..bytes.len())
 }
 
+/// [`scan`], refusing `bytes` once the index would record more than `most` statements.
+pub fn scan_within(bytes: &[u8], most: usize) -> Result<Index, ScanError> {
+    let mut scanner = Scanner {
+        most,
+        ..Scanner::new(bytes, 0, Mode::Save)
+    };
+    scanner.run()?;
+    Ok(scanner.index)
+}
+
 /// Index `bytes[range]` as if it were a whole file, so a block body such as the inside of
 /// `planets={ ... }` yields its own statements as sections with their id-keyed entities.
 /// Every span and error offset is absolute into `bytes`; `coverage_gaps` assumes a
@@ -158,14 +179,7 @@ pub fn scan_range(bytes: &[u8], range: Range<usize>) -> Result<Index, ScanError>
 /// comment that runs to the next `\n` (or end of input); comment bytes are skipped and never
 /// become part of a key, value or statement span.
 pub fn scan_range_with(bytes: &[u8], range: Range<usize>, mode: Mode) -> Result<Index, ScanError> {
-    let mut scanner = Scanner {
-        bytes: &bytes[..range.end],
-        pos: range.start,
-        index: Index::default(),
-        record: true,
-        mode,
-        hash: None,
-    };
+    let mut scanner = Scanner::new(&bytes[..range.end], range.start, mode);
     scanner.run()?;
     Ok(scanner.index)
 }
@@ -173,12 +187,8 @@ pub fn scan_range_with(bytes: &[u8], range: Range<usize>, mode: Mode) -> Result<
 /// Whether [`scan`] would accept `bytes`, without building the index.
 pub fn check(bytes: &[u8]) -> Result<(), ScanError> {
     let mut scanner = Scanner {
-        bytes,
-        pos: 0,
-        index: Index::default(),
         record: false,
-        mode: Mode::Save,
-        hash: None,
+        ..Scanner::new(bytes, 0, Mode::Save)
     };
     scanner.run()
 }
@@ -203,6 +213,9 @@ struct Scanner<'a> {
     index: Index,
     /// Whether sections and entities go into `index`; [`check`] only walks them.
     record: bool,
+    /// How many statements were recorded, or would have been, and how many may be.
+    recorded: usize,
+    most: usize,
     mode: Mode,
     /// The last search for a `#`: where it started and what it found. Without it a file
     /// with no comments is searched to its end once per block.
@@ -220,7 +233,32 @@ enum Stmt {
     Bare,
 }
 
-impl Scanner<'_> {
+impl<'a> Scanner<'a> {
+    fn new(bytes: &'a [u8], pos: usize, mode: Mode) -> Self {
+        Self {
+            bytes,
+            pos,
+            index: Index::default(),
+            record: true,
+            recorded: 0,
+            most: MOST_STATEMENTS,
+            mode,
+            hash: None,
+        }
+    }
+
+    /// Count the statement at `stmt` against the most this scan may record.
+    fn count(&mut self, stmt: Span) -> Result<(), ScanError> {
+        self.recorded += 1;
+        if self.recorded > self.most {
+            return Err(ScanError {
+                offset: stmt.start,
+                reason: TOO_MANY,
+            });
+        }
+        Ok(())
+    }
+
     fn run(&mut self) -> Result<(), ScanError> {
         loop {
             self.skip_ws();
@@ -230,9 +268,11 @@ impl Scanner<'_> {
             if self.bytes[self.pos] == b'}' {
                 return Err(self.err("unexpected `}` at top level"));
             }
-            if let Stmt::Keyed { key, value, stmt } = self.statement(0)?
-                && self.record
-            {
+            if let Stmt::Keyed { key, value, stmt } = self.statement(0)? {
+                self.count(stmt)?;
+                if !self.record {
+                    continue;
+                }
                 let name = String::from_utf8_lossy(unquote(key.slice(self.bytes))).into_owned();
                 let i = self.index.sections.len();
                 self.index.sections.push(Section { key, stmt, value });
@@ -306,11 +346,13 @@ impl Scanner<'_> {
                 Some(b'}') => break self.pos,
                 Some(_) => {
                     if let Stmt::Keyed { key, value, stmt } = self.statement(1)?
-                        && self.record
                         && let Some(id) = parse_id(key.slice(self.bytes))
                     {
-                        by_id.entry(id).or_insert(entities.len());
-                        entities.push(Entity { id, stmt, value });
+                        self.count(stmt)?;
+                        if self.record {
+                            by_id.entry(id).or_insert(entities.len());
+                            entities.push(Entity { id, stmt, value });
+                        }
                     }
                 }
             }

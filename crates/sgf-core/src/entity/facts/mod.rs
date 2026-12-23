@@ -189,7 +189,7 @@ pub(super) fn other(doc: &Document, addr: EntityAddr) -> Option<(Node, &[u8])> {
 /// tombstone.
 fn statement_at(doc: &Document, anchor: Anchor) -> Option<(Node, &[u8])> {
     let bytes = doc.current(anchor).ok()?;
-    let statement = cst::parse(bytes, 0).ok()?.children().first()?.clone();
+    let statement = cst::parse(bytes, 0).ok()?.into_first_child()?;
     statement
         .scalar_span()
         .is_none()

@@ -53,12 +53,13 @@ pub fn key_paths(bytes: &[u8]) -> Result<BTreeMap<String, usize>, Error> {
     let mut paths = BTreeMap::new();
     let mut path = String::new();
     for section in index.sections() {
-        let root = cst::parse(section.stmt.slice(bytes), section.stmt.start).map_err(|source| {
-            Error::Section {
+        // A whole section of a late save, such as its pops, holds nearly as many nodes as an
+        // entity may, so none is refused for its size.
+        let root = cst::parse_within(section.stmt.slice(bytes), section.stmt.start, usize::MAX)
+            .map_err(|source| Error::Section {
                 section: scan::key_name(bytes, section).into_owned(),
                 source,
-            }
-        })?;
+            })?;
         walk(&root, bytes, &mut path, 0, &mut paths);
     }
     Ok(paths)

@@ -319,8 +319,9 @@ fn block(meta: &[u8], index: &scan::Index, key: &str) -> Option<Node> {
     let Value::Block { open, close } = index.section(key)?.value else {
         return None;
     };
-    let root = cst::parse(&meta[open..=close], open).ok()?;
-    root.children().first().cloned()
+    cst::parse(&meta[open..=close], open)
+        .ok()?
+        .into_first_child()
 }
 
 /// The bare scalar items of a list block, in file order.

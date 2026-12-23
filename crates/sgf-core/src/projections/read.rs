@@ -10,7 +10,7 @@ use std::str::FromStr;
 use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Row, Table, row, rows};
+use crate::format::save::added::{Row, Table, read_rows, row};
 use crate::format::save::entity_at;
 use crate::keys;
 use crate::overlay::Anchor;
@@ -206,9 +206,7 @@ pub(crate) fn entity_node(
             source,
         }
     })?;
-    root.children()
-        .first()
-        .cloned()
+    root.into_first_child()
         .map(Some)
         .ok_or_else(|| ProjectionError::EntityField {
             section,
@@ -400,11 +398,9 @@ pub(crate) struct RawStation {
 
 /// Starbase id → its entry as it now stands, from `starbase_mgr.starbases`.
 pub(crate) fn stations(doc: &Document) -> Result<HashMap<u32, RawStation>, ProjectionError> {
-    let mut stations = HashMap::new();
-    for row in rows(doc, Table::Entity(EntityKind::Starbase))? {
-        stations.insert(row.id, raw_station(&row));
-    }
-    Ok(stations)
+    read_rows(doc, Table::Entity(EntityKind::Starbase), |row| {
+        Some(raw_station(row))
+    })
 }
 
 /// Starbase `id`'s entry as it now stands; `None` when the save holds no such starbase.
