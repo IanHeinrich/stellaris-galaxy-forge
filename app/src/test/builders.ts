@@ -31,6 +31,7 @@ import type { MegastructureSwap } from "../generated/MegastructureSwap";
 import type { MegastructureView } from "../generated/MegastructureView";
 import type { InitializerView } from "../generated/InitializerView";
 import type { KnownProblem } from "../generated/KnownProblem";
+import type { LeaderTraitView } from "../generated/LeaderTraitView";
 import type { LeaderView } from "../generated/LeaderView";
 import type { NameTemplate } from "../generated/NameTemplate";
 import type { PaintModView } from "../generated/PaintModView";
@@ -916,6 +917,32 @@ export function leaderView(over: Partial<LeaderView> = {}): LeaderView {
   };
 }
 
+/** The trait `leader_trait_<key>`, a scientist's that does nothing. */
+export function leaderTraitView(
+  key: string,
+  label: string,
+  over: Partial<LeaderTraitView> = {},
+): LeaderTraitView {
+  return {
+    key: `leader_trait_${key}`,
+    name: label,
+    description: null,
+    classes: ["scientist"],
+    kind: "basic",
+    tier: null,
+    replaces: [],
+    opposites: [],
+    dlcs: [],
+    effects: [],
+    unlisted: [],
+    per_empire: [],
+    gain_effect: false,
+    icon: `leader_trait:leader_trait_${key}`,
+    source: null,
+    ...over,
+  };
+}
+
 /** The one `PlanetPage` builder: an unowned, unsurveyed world with nothing on or around it. */
 export function planetPage(over: Partial<PlanetPage> = {}): PlanetPage {
   return {
@@ -1205,6 +1232,7 @@ export function governmentView(over: Partial<EmpireGovernment> = {}): Government
       founder: null,
       ...over,
     },
+    kind: null,
     ethic_points: 3,
     civics: [],
   };

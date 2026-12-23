@@ -9,6 +9,7 @@ use crate::registries::civics::CivicDef;
 use crate::registries::defines::VANILLA_ETHIC_POINTS;
 use crate::registries::ethics::EthicDef;
 use crate::requirements::{Empire, Fit, Holding, Keys, Reason, judge};
+use crate::views::empire_kind::EmpireKind;
 
 const ETHIC_ICONS: &str = "gfx/interface/icons/ethics";
 const AUTHORITY_ICONS: &str = "gfx/interface/icons/governments/authorities";
@@ -79,6 +80,8 @@ pub struct CivicView {
 #[ts(export)]
 pub struct GovernmentView {
     pub held: EmpireGovernment,
+    /// `None` where it can't be told, as without game data.
+    pub kind: Option<EmpireKind>,
     /// The points of ethics an empire has.
     pub ethic_points: u32,
     /// Every civic of the install in definition order, origins left out, then those the empire
@@ -150,6 +153,7 @@ impl GovernmentView {
                 .iter()
                 .map(|civic| CivicFitView::undefined(civic, &held, |_| false))
                 .collect(),
+            kind: None,
             held,
         }
     }
@@ -286,6 +290,7 @@ impl GameData {
             .chain(unheard.map(|civic| CivicFitView::undefined(civic, &held, defined)))
             .collect();
         GovernmentView {
+            kind: EmpireKind::of(&empire),
             ethic_points: self.ethic_points,
             civics,
             held,

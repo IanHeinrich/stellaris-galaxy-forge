@@ -2,7 +2,7 @@
 //! Stellaris install when this machine has one.
 
 use sgf_gamedata::GameData;
-use sgf_gamedata::views::{LeaderTraitView, TraitAudience, TraitEffectsView};
+use sgf_gamedata::views::{EmpireKind, LeaderTraitView, TraitAudience, TraitEffectsView};
 
 use crate::common;
 
@@ -69,7 +69,11 @@ fn read(traits: &str) -> (tempfile::TempDir, GameData) {
         ("common/scripted_loc/00.txt", SCRIPTED_LOC),
         (
             "common/scripted_triggers/00.txt",
-            "rules_calm = { hidden_trigger = { owner? = { is_nomadic = no } } is_ruler = no }\n",
+            "rules_calm = { hidden_trigger = { owner? = { is_nomadic = no } } is_ruler = no }\n\
+             is_synthetic_empire = { OR = {\n\
+                 has_country_flag = synthetic_empire\n\
+                 is_individual_machine = yes\n\
+             } }\n",
         ),
         ("common/traits/00.txt", traits),
     ])
@@ -84,6 +88,15 @@ fn view(body: &str) -> LeaderTraitView {
 /// The effects of the only trait, as `heading (whom for) [classes]: line; line`.
 fn card(body: &str) -> Vec<String> {
     view(body).effects.iter().map(shown).collect()
+}
+
+/// What `view` lists in an empire of `kind`, and the classes it leaves something out for.
+fn within(view: &LeaderTraitView, kind: EmpireKind) -> (Vec<String>, &[String]) {
+    let own = (view.per_empire.iter()).find(|each| each.empires.contains(&kind));
+    let (effects, unlisted) = own.map_or((&view.effects, &view.unlisted), |own| {
+        (&own.effects, &own.unlisted)
+    });
+    (effects.iter().map(shown).collect(), unlisted)
 }
 
 fn shown(group: &TraitEffectsView) -> String {
@@ -210,6 +223,151 @@ fn a_triggered_modifier_says_who_it_is_for_or_is_left_out() {
     }
     assert_eq!(block("owner = { has_civic = civic_one }"), [""; 0]);
     assert_eq!(block("some_number > 3"), [""; 0]);
+}
+
+#[test]
+fn an_empire_of_one_kind_has_only_its_own_effects() {
+    let view = view(
+        "leader_class = { official }
+        planet_modifier = { planet_stability_add = 1 }
+        triggered_planet_modifier = { potential = { owner = { is_gestalt = no } } planet_crime_add = 1 }
+        triggered_planet_modifier = { potential = { owner = { is_gestalt = yes } } planet_crime_add = 2 }
+        triggered_planet_modifier = {
+            potential = { is_ruler = yes owner = { is_gestalt = yes } }
+            planet_crime_add = 3
+        }
+        triggered_planet_modifier = { potential = { owner = { is_nomadic = yes } } planet_crime_add = 4 }
+        triggered_planet_modifier = {
+            potential = { owner = { has_authority = auth_hive_mind } }
+            trigger_true_key_override = in_war
+            planet_crime_add = 5
+        }",
+    );
+    let own = |kind| {
+        let (effects, unlisted) = within(&view, kind);
+        assert_eq!(unlisted, [""; 0]);
+        effects
+    };
+    assert_eq!(
+        own(EmpireKind::Regular),
+        ["Governor Effects [official]: +1 Stability; +1 Crime"]
+    );
+    assert_eq!(
+        own(EmpireKind::Nomadic),
+        ["Governor Effects [official]: +1 Stability; +1 Crime; +4 Crime"]
+    );
+    assert_eq!(
+        own(EmpireKind::MachineIntelligence),
+        [
+            "Governor Effects [official]: +1 Stability; +2 Crime",
+            "Governor Effects (Ruler) [official]: +3 Crime",
+        ]
+    );
+    assert_eq!(
+        own(EmpireKind::NomadicHiveMind),
+        [
+            "Governor Effects [official]: +1 Stability; +2 Crime; +4 Crime; While at war:; +5 Crime",
+            "Governor Effects (Ruler) [official]: +3 Crime",
+        ]
+    );
+}
+
+#[test]
+fn a_ruler_keeps_their_own_version_within_one_kind_of_empire() {
+    let view = view(
+        "leader_class = { official }
+        triggered_planet_modifier = {
+            potential = { is_ruler = no owner = { is_gestalt = yes } }
+            planet_crime_add = 1
+        }
+        triggered_planet_modifier = {
+            potential = { is_ruler = yes owner = { is_gestalt = yes } }
+            planet_crime_add = 2
+        }",
+    );
+    assert_eq!(
+        within(&view, EmpireKind::HiveMind).0,
+        [
+            "Governor Effects (not Ruler) [official]: +1 Crime",
+            "Governor Effects (Ruler) [official]: +2 Crime",
+        ]
+    );
+    let none: (Vec<String>, &[String]) = (Vec::new(), &[]);
+    assert_eq!(within(&view, EmpireKind::Regular), none);
+}
+
+#[test]
+fn what_goes_by_more_than_the_kind_of_empire_stays_unlisted() {
+    let view = view(
+        "leader_class = { official }
+        triggered_planet_modifier = {
+            potential = { owner = { is_gestalt = yes has_civic = civic_one } }
+            planet_crime_add = 1
+        }",
+    );
+    assert_eq!(within(&view, EmpireKind::HiveMind).1, ["official"]);
+    assert_eq!(within(&view, EmpireKind::Regular).1, [""; 0]);
+}
+
+#[test]
+fn a_kind_of_empire_rules_out_the_authorities_ethics_and_origins_of_others() {
+    for (potential, kind) in [
+        ("has_authority = auth_democratic", EmpireKind::HiveMind),
+        (
+            "has_ethic = ethic_militarist",
+            EmpireKind::MachineIntelligence,
+        ),
+        ("has_origin = origin_lost", EmpireKind::Wilderness),
+    ] {
+        let view = view(&format!(
+            "leader_class = {{ official }}
+            triggered_planet_modifier = {{
+                potential = {{ owner = {{ {potential} }} }}
+                planet_crime_add = 1
+            }}"
+        ));
+        assert_eq!(within(&view, kind).1, [""; 0], "{potential}");
+        assert_eq!(within(&view, EmpireKind::Regular).1, ["official"]);
+    }
+}
+
+#[test]
+fn a_version_the_kind_of_empire_does_not_settle_keeps_its_heading_beside_the_other() {
+    let two = |trigger: &str| {
+        view(&format!(
+            "leader_class = {{ official }}
+            triggered_planet_modifier = {{
+                potential = {{ owner = {{ {trigger} = yes }} }}
+                planet_crime_add = 1
+            }}
+            triggered_planet_modifier = {{
+                potential = {{ owner = {{ {trigger} = no }} }}
+                planet_crime_add = 2
+            }}"
+        ))
+    };
+    for (trigger, kinds) in [
+        (
+            "country_uses_food",
+            &[EmpireKind::Regular, EmpireKind::MachineIntelligence][..],
+        ),
+        (
+            "country_uses_consumer_goods",
+            &[EmpireKind::Regular, EmpireKind::HiveMind],
+        ),
+        ("is_synthetic_empire", &[EmpireKind::Regular]),
+    ] {
+        let view = two(trigger);
+        assert_eq!(view.effects.len(), 2, "{trigger}");
+        for &kind in kinds {
+            let general: Vec<String> = view.effects.iter().map(shown).collect();
+            assert_eq!(within(&view, kind).0, general, "{trigger} {kind:?}");
+        }
+    }
+    assert_eq!(
+        within(&two("is_synthetic_empire"), EmpireKind::IndividualMachine).0,
+        ["Governor Effects [official]: +1 Crime"]
+    );
 }
 
 #[test]
@@ -418,6 +576,50 @@ fn the_real_install_shows_no_raw_key_in_a_trait_and_leaves_few_without_effects()
         }
     }
     assert!(without.len() < 10, "{without:?}");
+}
+
+#[test]
+fn the_real_install_gives_each_kind_of_empire_its_own_cards() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let views = gd.leader_trait_views();
+    for own in views.iter().flat_map(|view| &view.per_empire) {
+        for group in &own.effects {
+            let mut told = group.who.iter().chain(&group.except);
+            assert!(told.all(|who| *who == TraitAudience::Ruler), "{group:?}");
+        }
+    }
+    let card = |key: &str, kind: EmpireKind| -> Vec<String> {
+        let view = (views.iter().find(|view| view.key == key)).expect("the trait");
+        within(view, kind).0
+    };
+    let arbiter = |kind| card("leader_trait_arbiter", kind).join("\n");
+    for (kind, growth) in [
+        (EmpireKind::Regular, "Pop Growth Speed"),
+        (
+            EmpireKind::IndividualMachine,
+            "Mechanical Pop Assembly Speed",
+        ),
+        (
+            EmpireKind::NomadicIndividualMachine,
+            "Mechanical Pop Assembly Speed",
+        ),
+    ] {
+        let text = arbiter(kind);
+        assert_eq!(text.matches(" Speed").count(), 2, "{text}");
+        assert_eq!(text.matches(growth).count(), 2, "{text}");
+    }
+    for (key, both) in [
+        ("leader_trait_taskmaster", ["+0.5 ", "+0.75 "]),
+        ("trait_ruler_fertility_preacher", ["Growth", "Assembly"]),
+    ] {
+        let text = card(key, EmpireKind::Regular).join("\n");
+        assert!(both.iter().all(|each| text.contains(each)), "{key}: {text}");
+    }
+    let home = |kind| card("leader_trait_homesteader", kind).remove(0);
+    assert!(home(EmpireKind::Regular).ends_with(": +200 Farmer Jobs"));
+    assert!(home(EmpireKind::HiveMind).ends_with(": +200 Agri-Drone Jobs"));
 }
 
 #[test]

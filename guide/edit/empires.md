@@ -67,10 +67,13 @@ You can rename an envoy and change their age, but not their level.
 
 ### Leader traits
 
-Point at a trait to see what it does. The list of effects says where each one
-applies, such as on the council or while governing a planet, and which
-empires get it when not all do. Some effects depend on more of the empire or
-the game than the card can show, and the card says when a trait has any.
+Point at a trait to see what it does in this leader's empire. The list of
+effects says where each one applies, such as on the council or while governing
+a planet. An effect that only hive minds get, for example, is on the card only
+for a leader of a hive mind. When the app can't tell the kind of empire, as
+with a fallen empire, the card lists every effect and says which empires get
+it. Some effects depend on more of the empire or the game than the card can
+show, and the card says when a trait has any.
 
 To remove a trait, click the ✕ beside it. To add one, click Add trait and
 pick it from the list. Traits for the leader's class come first, then the

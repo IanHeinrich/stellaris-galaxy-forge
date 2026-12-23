@@ -14,7 +14,6 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 vi.mock("../useHoverCard", () => import("../../../test/hoverCard"));
 
 import type { LeaderClassView } from "../../../generated/LeaderClassView";
-import type { LeaderTraitView } from "../../../generated/LeaderTraitView";
 import type { LeaderView } from "../../../generated/LeaderView";
 import { bindStores } from "../../../store/bindStores";
 import { useEditorStore } from "../../../store/editorStore";
@@ -25,7 +24,7 @@ import { leaderEntry, useInspectorStore, type Entry } from "../../../store/inspe
 import { armSession, resetStores } from "../../../store/storeFixture";
 import { useTraitPickerStore } from "../../../store/traitPickerStore";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
-import { leaderView, name } from "../../../test/builders";
+import { leaderTraitView as trait, leaderView, name } from "../../../test/builders";
 import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../../test/drawn";
 import { shown } from "../../../test/elements";
 import { hover } from "../../../test/hoverCard";
@@ -55,27 +54,6 @@ const leaderClass = (key: string, label: string): LeaderClassView => ({
     { flag: "legendary_keides", background: "sprite:bg_keides" },
   ],
   source: null,
-});
-const trait = (
-  key: string,
-  label: string,
-  over: Partial<LeaderTraitView> = {},
-): LeaderTraitView => ({
-  key: `leader_trait_${key}`,
-  name: label,
-  description: null,
-  classes: ["scientist"],
-  kind: "basic",
-  tier: null,
-  replaces: [],
-  opposites: [],
-  dlcs: [],
-  effects: [],
-  unlisted: [],
-  gain_effect: false,
-  icon: `leader_trait:leader_trait_${key}`,
-  source: null,
-  ...over,
 });
 const RESILIENT = trait("resilient", "Resilient", {
   description: "This leader is seldom ill.",

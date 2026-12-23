@@ -3,6 +3,7 @@
 
 mod bodies;
 mod countries;
+mod empire_kind;
 mod galaxy;
 mod governments;
 mod initializers;
@@ -18,6 +19,7 @@ pub use bodies::{
     TerraformCandidateView,
 };
 pub use countries::{CountryTypeView, FlagParts, MapColor, ShipSizeView, StarbaseLevelView};
+pub use empire_kind::EmpireKind;
 pub use galaxy::{GalaxyShapeView, GalaxySizeView, PrecursorView};
 pub use governments::{
     AuthorityView, CivicFit, CivicFitView, CivicReason, CivicSeat, CivicView, EthicView,
@@ -31,7 +33,7 @@ pub use playset::{ModView, PaintModView, WorkshopLinks};
 pub use resources::StrategicResourceView;
 pub use roll::{PlaceholderBody, RolledBody, RolledStructure, SystemRoll};
 pub use summary::{BeltKindView, DiagnosticView, GameDataChanged, GameDataSummary, WatchView};
-pub use trait_effects::{TraitAudience, TraitEffectsView};
+pub use trait_effects::{TraitAudience, TraitEffectsView, TraitEmpireEffects};
 
 fn hex(rgb: [u8; 3]) -> String {
     format!("#{:02x}{:02x}{:02x}", rgb[0], rgb[1], rgb[2])
