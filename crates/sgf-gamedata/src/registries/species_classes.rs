@@ -10,6 +10,8 @@ pub type SpeciesClasses = Registry<SpeciesClassDef>;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpeciesClassDef {
     pub archetype: Option<String>,
+    /// `trait`: the one each of its species has, which the game puts back on a species without it.
+    pub own_trait: Option<String>,
     pub leader_ages: Option<LeaderAges>,
     /// False for a class that writes `gender = no`.
     pub gendered: bool,
@@ -48,6 +50,7 @@ impl FromDef for SpeciesClassDef {
     fn read(_key: String, def: &Def) -> Self {
         Self {
             archetype: def.scalar("archetype").map(str::to_owned),
+            own_trait: def.scalar("trait").map(str::to_owned),
             leader_ages: LeaderAges::read(def),
             gendered: def.scalar("gender") != Some("no"),
             randomized: ["playable", "randomized"].iter().all(|key| {

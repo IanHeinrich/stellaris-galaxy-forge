@@ -42,6 +42,7 @@ import type { PlanetPageColony } from "../generated/PlanetPageColony";
 import type { PlanetSummary } from "../generated/PlanetSummary";
 import type { SaveMeta } from "../generated/SaveMeta";
 import type { ScenarioSummary } from "../generated/ScenarioSummary";
+import type { SpeciesTraitView } from "../generated/SpeciesTraitView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import type { StarbaseSummary } from "../generated/StarbaseSummary";
 import type { StarClassView } from "../generated/StarClassView";
@@ -938,6 +939,31 @@ export function leaderTraitView(
     per_empire: [],
     gain_effect: false,
     icon: `leader_trait:leader_trait_${key}`,
+    source: null,
+    ...over,
+  };
+}
+
+/** The trait `trait_<key>`, a free one of any species that does nothing. */
+export function speciesTraitView(
+  key: string,
+  label: string,
+  over: Partial<SpeciesTraitView> = {},
+): SpeciesTraitView {
+  return {
+    key: `trait_${key}`,
+    name: label,
+    description: null,
+    kind: "other",
+    cost: 0,
+    hidden: false,
+    opposites: [],
+    barred_classes: [],
+    portraits: [],
+    put_back_for: [],
+    effects: [],
+    unlisted: false,
+    icon: `leader_trait:trait_${key}`,
     source: null,
     ...over,
   };

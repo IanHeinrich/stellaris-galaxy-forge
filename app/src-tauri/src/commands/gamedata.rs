@@ -28,7 +28,7 @@ use sgf_gamedata::views::{
     AuthorityView, CivicView, CouncilPositionView, CountryTypeView, DepositView, EthicView,
     FlagParts, GalaxyShapeView, GameDataSummary, InitializerDefinition, InitializerView,
     LeaderClassView, LeaderTierView, LeaderTraitView, MapColor, PaintModView, PlanetClassView,
-    PrecursorView, ResourceIcon, ShipSizeView, StarClassView, StarbaseLevelView,
+    PrecursorView, ResourceIcon, ShipSizeView, SpeciesTraitView, StarClassView, StarbaseLevelView,
     StrategicResourceView, TerraformCandidateView,
 };
 use sgf_gamedata::{GameData, LoadOptions, Meter, Phase, Reading};
@@ -563,6 +563,14 @@ pub fn get_leader_traits(game_data: State<'_, GameDataState>) -> Vec<LeaderTrait
     game_data
         .loaded()
         .map_or_else(Vec::new, |gd| gd.leader_trait_views())
+}
+
+/// Every trait a species can have, in definition order.
+#[tauri::command(async)]
+pub fn get_species_traits(game_data: State<'_, GameDataState>) -> Vec<SpeciesTraitView> {
+    game_data
+        .loaded()
+        .map_or_else(Vec::new, |gd| gd.species_trait_views())
 }
 
 /// Every leader tier, in definition order, whose first is a new leader's.

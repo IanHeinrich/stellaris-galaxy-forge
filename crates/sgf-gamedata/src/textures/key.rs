@@ -77,7 +77,7 @@ pub enum TextureKey {
         tilt: Option<u8>,
         px: Option<u32>,
     },
-    /// A leader trait's icon, its layers stacked and tinted, by the trait's key.
+    /// A leader's or a species' trait's icon, its layers stacked and tinted, by the trait's key.
     LeaderTrait {
         trait_key: String,
     },
@@ -119,7 +119,7 @@ impl TextureKey {
         })
     }
 
-    /// A leader trait's finished icon; `None` for a key the key grammar refuses.
+    /// A leader's or a species' trait's finished icon; `None` for a key the key grammar refuses.
     pub fn leader_trait(key: &str) -> Option<Self> {
         component(key).map(|trait_key| Self::LeaderTrait { trait_key })
     }

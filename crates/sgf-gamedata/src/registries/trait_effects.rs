@@ -96,6 +96,8 @@ pub enum EffectScope {
     /// The empire whose ideology the leader advocates.
     Advocate,
     Empire,
+    /// The species that has the trait.
+    Species,
 }
 
 impl EffectScope {
@@ -209,7 +211,7 @@ impl TraitEffects {
 }
 
 impl TraitModifier {
-    fn read(scope: EffectScope, triggered: bool, block: &Node, def: &Def) -> Self {
+    pub(super) fn read(scope: EffectScope, triggered: bool, block: &Node, def: &Def) -> Self {
         let src = &def.src;
         let text = |key: &str| Some(block.find(key, src)?.scalar_str(src)?.to_owned());
         let tooltips = scalars(block, "custom_tooltip", src);

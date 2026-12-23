@@ -36,6 +36,7 @@ import type { LeaderTierView } from "../generated/LeaderTierView";
 import type { LeaderTraitView } from "../generated/LeaderTraitView";
 import type { FlagParts } from "../generated/FlagParts";
 import type { ShipSizeView } from "../generated/ShipSizeView";
+import type { SpeciesTraitView } from "../generated/SpeciesTraitView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import type { StrategicResourceView } from "../generated/StrategicResourceView";
 import { VANILLA_BODY_SCALES, type BodyScales } from "../lib/details/discs";
@@ -110,6 +111,7 @@ export interface GameDataState {
   strategicResources: StrategicResourceView[];
   leaderClasses: Map<string, LeaderClassView>;
   leaderTraits: Map<string, LeaderTraitView>;
+  speciesTraits: Map<string, SpeciesTraitView>;
   /** Every leader tier, in definition order, whose first is a new leader's. */
   leaderTiers: LeaderTierView[];
   /** Council seat type → its name and icon. */
@@ -247,6 +249,7 @@ const UNLOADED = {
   strategicResources: [] as StrategicResourceView[],
   leaderClasses: new Map<string, LeaderClassView>(),
   leaderTraits: new Map<string, LeaderTraitView>(),
+  speciesTraits: new Map<string, SpeciesTraitView>(),
   leaderTiers: [] as LeaderTierView[],
   councilPositions: new Map<string, CouncilPositionView>(),
   ethics: new Map<string, EthicView>(),
@@ -721,6 +724,7 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     strategicResources,
     leaderClasses,
     leaderTraits,
+    speciesTraits,
     leaderTiers,
     councilPositions,
     ethics,
@@ -745,6 +749,7 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     ipc.getStrategicResources(),
     ipc.getLeaderClasses(),
     ipc.getLeaderTraits(),
+    ipc.getSpeciesTraits(),
     ipc.getLeaderTiers(),
     ipc.getCouncilPositions(),
     ipc.getEthics(),
@@ -771,6 +776,7 @@ async function loadRegistries(alive?: () => boolean): Promise<void> {
     strategicResources,
     leaderClasses: new Map(leaderClasses.map((c) => [c.key, c])),
     leaderTraits: new Map(leaderTraits.map((t) => [t.key, t])),
+    speciesTraits: new Map(speciesTraits.map((t) => [t.key, t])),
     leaderTiers,
     councilPositions: new Map(councilPositions.map((c) => [c.key, c])),
     ethics: new Map(ethics.map((e) => [e.key, e])),

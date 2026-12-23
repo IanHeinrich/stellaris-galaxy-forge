@@ -111,6 +111,7 @@ mod special_layout_bodies;
 mod special_layouts;
 mod special_megastructures;
 mod special_menu;
+mod species_traits;
 mod star_discs;
 mod star_placeholders;
 mod strategic_resources;

@@ -10,6 +10,7 @@ use crate::registries::council_positions::CouncilPositionDef;
 use crate::registries::leader_classes::LeaderClassDef;
 use crate::registries::leader_tiers::LeaderTierDef;
 use crate::registries::leader_traits::{LeaderTraitDef, LeaderTraitKind, TraitClasses};
+use crate::registries::traits::IconLayer;
 use crate::textures::TextureKey;
 use crate::views::trait_effects::{Headings, TraitEffectsView, TraitEmpireEffects};
 
@@ -200,7 +201,7 @@ impl GameData {
             unlisted,
             per_empire,
             gain_effect: def.gain_effect,
-            icon: self.leader_trait_icon(def),
+            icon: self.trait_icon(&def.key, &def.icon),
             source: self.layout.mod_of(&def.source),
         }
     }
@@ -225,13 +226,14 @@ impl GameData {
         }
     }
 
-    fn leader_trait_icon(&self, def: &LeaderTraitDef) -> Option<String> {
+    /// The texture key of the icon of the trait `key`, when the install has all its layers.
+    pub(super) fn trait_icon(&self, key: &str, layers: &[IconLayer]) -> Option<String> {
         let there = |texture: &str| match texture.starts_with("GFX_") {
             true => self.sprites.resolve(texture, None).is_some(),
             false => self.layout.resolve_file(texture).is_some(),
         };
-        let whole = !def.icon.is_empty() && def.icon.iter().all(|layer| there(&layer.texture));
-        let key = TextureKey::leader_trait(&def.key).filter(|_| whole)?;
+        let whole = !layers.is_empty() && layers.iter().all(|layer| there(&layer.texture));
+        let key = TextureKey::leader_trait(key).filter(|_| whole)?;
         Some(key.to_string())
     }
 

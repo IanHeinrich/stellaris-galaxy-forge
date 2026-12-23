@@ -560,10 +560,10 @@ impl Groups {
 
 /// What a trait does for one class, as it is gathered.
 #[derive(Default)]
-struct Told {
+pub(super) struct Told {
     groups: Groups,
     /// Whether something it does was left out.
-    unlisted: bool,
+    pub(super) unlisted: bool,
 }
 
 impl Told {
@@ -578,7 +578,7 @@ impl Told {
         self.groups.text(lines, headings);
     }
 
-    fn strings(&mut self, text: Tooltip) -> Vec<String> {
+    pub(super) fn strings(&mut self, text: Tooltip) -> Vec<String> {
         let lines = self.read(text);
         lines.into_iter().map(|line| line.text).collect()
     }
@@ -857,7 +857,12 @@ impl GameData {
     }
 
     /// The modifiers of `block` that have a name and a value, multiplied by `by`.
-    fn block_lines(&self, block: &TraitModifier, by: f64, told: &mut Told) -> Vec<String> {
+    pub(super) fn block_lines(
+        &self,
+        block: &TraitModifier,
+        by: f64,
+        told: &mut Told,
+    ) -> Vec<String> {
         told.unlisted |= block.unread;
         let mut lines = Vec::new();
         for (key, value) in &block.lines {
@@ -917,7 +922,7 @@ impl GameData {
     }
 
     /// A text of a trait, with the script variables and organisations it names.
-    fn trait_text(&self, key: &str) -> Tooltip {
+    pub(super) fn trait_text(&self, key: &str) -> Tooltip {
         let fill = |name: &str, format: &str| match name {
             "GALCOM_NAME" => self.loc.name("GALACTIC_COMMUNITY"),
             "FEDERATION_NAME" => self.loc.name("FEDERATION"),
