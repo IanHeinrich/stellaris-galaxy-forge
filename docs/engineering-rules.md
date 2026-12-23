@@ -131,6 +131,8 @@ format sees it.
 - `guide/`: the user guide, published with each release. The tests in
   `app/src/guide/` fail when a key, layer or issue kind is missing from it.
 - `workshop/`: the Steam Workshop page and its uploader.
+- `server/reports/`: the server that takes players' bug reports, a workspace
+  of its own so the app's build doesn't include it.
 
 ## Commands
 

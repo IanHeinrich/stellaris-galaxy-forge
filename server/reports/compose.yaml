@@ -1,0 +1,37 @@
+name: forge-reports
+
+services:
+  reports:
+    image: ghcr.io/ianheinrich/forge-reports:${FORGE_REPORTS_TAG:?set it in .env}
+    env_file: .env
+    volumes:
+      - /srv/data/forge-reports:/data
+    networks:
+      edge:
+        aliases:
+          - forge-reports
+    restart: unless-stopped
+    mem_limit: 96m
+    memswap_limit: 96m
+    cpus: 0.25
+    pids_limit: 64
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "/forge-reports", "health"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  edge:
+    external: true
