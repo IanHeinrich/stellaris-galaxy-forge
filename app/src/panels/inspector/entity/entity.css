@@ -91,6 +91,7 @@
 }
 
 .pl-head .pi {
+  align-self: center;
   display: inline-flex;
   flex: none;
   width: 24px;
