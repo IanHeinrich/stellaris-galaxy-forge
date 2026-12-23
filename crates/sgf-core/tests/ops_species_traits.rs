@@ -8,7 +8,7 @@ use sgf_core::session::Session;
 
 use crate::common;
 use common::diff::snapshot_step;
-use common::{Refused, current, holds, open, open_3_4, open_4_5, open_4_6, reopened};
+use common::{Refused, current, holds, jariden, open, open_3_4, open_4_5, open_4_6, reopened};
 
 /// The player's species in the 4.4 sample.
 const HUMANS: u32 = 2_868_903_937;
@@ -17,6 +17,8 @@ const KORINTH_4_5: u32 = 1_627_389_953;
 const BEBAKI_4_6: u32 = 1_090_519_041;
 /// The nameless row every save opens its table with, whose `traits` is empty.
 const NOBODY: u32 = 0;
+/// The species [`with_paragon`] makes.
+const PARAGONS: u32 = 58;
 
 const ORGANIC: &str = "trait_organic";
 const ADAPTIVE: &str = "trait_adaptive";
@@ -86,6 +88,21 @@ fn with_block(block: &str) -> Session {
         let end = key + gamestate[key..].find("\n\t\t}\n").expect("its end") + 4;
         gamestate.replace_range(key..end, block);
     })
+}
+
+/// The 4.6 sample with a paragon added, whose species has the traits `traits`. The row of one
+/// with none has no `traits` block.
+fn with_paragon(traits: &[&str]) -> Session {
+    let mut paragon = jariden();
+    paragon.species.traits = traits.iter().map(|&key| key.to_owned()).collect();
+    let mut session = open_4_6();
+    session
+        .apply(Op::AddParagon {
+            country: 0,
+            paragon: Box::new(paragon),
+        })
+        .expect("add the paragon");
+    session
 }
 
 #[test]
@@ -213,6 +230,68 @@ fn a_trait_listed_twice_goes_with_both_lines() {
     );
     let refused = with_block(block).apply(add(HUMANS, NOMADIC)).unwrap_err();
     assert!(matches!(refused, OpError::Unchanged(_)), "{refused:?}");
+}
+
+#[test]
+fn a_species_with_no_block_gets_one() {
+    let session = with_paragon(&[]);
+    assert!(traits(&session, PARAGONS).is_empty());
+    let refused = session.clone().apply(remove(PARAGONS, ORGANIC));
+    assert!(matches!(refused, Err(OpError::Unchanged(_))), "{refused:?}");
+    // The block stands where a paragon who has the trait from the start has it.
+    let mut given = session.clone();
+    given.apply(add(PARAGONS, ORGANIC)).expect("the trait");
+    assert!(holds(&given, &current(&with_paragon(&[ORGANIC]))));
+    change(
+        session,
+        add(PARAGONS, ORGANIC),
+        PARAGONS,
+        &[ORGANIC],
+        None,
+        None,
+    );
+    let without = common::open_edited(|gamestate| {
+        let row = gamestate.find(&format!("\n\t{HUMANS}=\n")).expect("a row");
+        let start = row + gamestate[row..].find("\t\ttraits=\n").expect("traits");
+        let end = start + gamestate[start..].find("\n\t\t}\n").expect("its end") + 5;
+        gamestate.replace_range(start..end, "");
+    });
+    change(
+        without,
+        add(HUMANS, ORGANIC),
+        HUMANS,
+        &[ORGANIC],
+        None,
+        Some("added_block"),
+    );
+}
+
+/// The row an op wrote takes the edits a row of the file does.
+#[test]
+fn a_species_an_op_added_gains_and_loses_traits() {
+    let original = current(&open_4_6());
+    let own: [&[&str]; 2] = [&["trait_enduring", "trait_pc_arctic_preference"], &[]];
+    for own in own {
+        let mut session = with_paragon(own);
+        let gained = [own, &[NOMADIC]].concat();
+        session.apply(add(PARAGONS, NOMADIC)).expect("the first");
+        assert_eq!(traits(&session, PARAGONS), gained);
+        session.apply(add(PARAGONS, ORGANIC)).expect("the second");
+        session.apply(remove(PARAGONS, NOMADIC)).expect("remove");
+        let left = [own, &[ORGANIC]].concat();
+        assert_eq!(traits(&session, PARAGONS), left);
+        assert_eq!(traits(&reopened(&mut session), PARAGONS), left);
+        let edited = current(&session);
+
+        for _ in 0..4 {
+            session.undo().expect("undo").expect("something to undo");
+        }
+        assert!(holds(&session, &original), "{own:?}: undo");
+        for _ in 0..4 {
+            session.redo().expect("redo").expect("something to redo");
+        }
+        assert!(holds(&session, &edited), "{own:?}: redo");
+    }
 }
 
 /// The game keeps opposites, two climates, no climate and a trait of another archetype.

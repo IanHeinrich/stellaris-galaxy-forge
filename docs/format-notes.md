@@ -1724,7 +1724,7 @@ for planets or deposits.
   in `traits={ }`, the same from 3.4 to 4.6. A species with a new trait is
   a row of its own, so a trait there is every pop's in every empire. Row
   `0` has no name and an empty `traits`.
-- `base_ref=<id>` names the species a row was made from. Most rows of a
+- `base_ref=<id>` names the species a row was made from. Many rows of a
   late save have one. In `4.4-early.sav` species 21 names itself.
 - The game keeps the list as written, with opposites, two climates or the
   same trait twice, and the pops' output and habitability follow within a

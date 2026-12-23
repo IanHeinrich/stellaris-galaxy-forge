@@ -1,7 +1,7 @@
 //! `AddSpeciesTrait` and `RemoveSpeciesTrait`: the `traits` block of one `species_db` row.
 
 use crate::document::Document;
-use crate::emit::quoted;
+use crate::emit::{Lines, inline, quoted};
 use crate::entity::{EntityAddr, EntityKind};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::restore::{exact_inverse, live};
@@ -91,12 +91,22 @@ fn check_trait(key: &str) -> Result<(), OpError> {
     check_text("errors.what.species_trait", key, Form::Bare)
 }
 
-/// Write trait `added` last in the species' `traits`.
+/// Write trait `added` last in the species' `traits`, and the block where the row has none, as
+/// the species of a paragon whose script gives it no traits.
 fn write_trait(edit: &mut Edit, species: u32, added: &str) -> Result<(), OpError> {
     let held = traits::trait_lines(edit, &[keys::TRAITS], keys::TRAIT)?;
     if held.iter().any(|each| each.key == added) {
         let how = "errors.unchanged.species_trait_present";
         return Err(unchanged_trait(how, species, added));
+    }
+    if edit.entity()?.find(keys::TRAITS, &edit.buf).is_none() {
+        return insert_key(edit, &[], &place::species::TRAITS, |indent| {
+            let mut w = Lines::new(indent);
+            w.open(0, keys::TRAITS);
+            w.pair(1, keys::TRAIT, &quoted(added));
+            w.close(0);
+            inline(indent, &w.into_bytes())
+        });
     }
     insert_key(edit, &[keys::TRAITS], &place::species::TRAIT, |_| {
         format!("{}={}", keys::TRAIT, quoted(added))

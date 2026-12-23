@@ -9,7 +9,7 @@ use crate::document::Document;
 use crate::entity::facts::leader::{owned_text, row};
 use crate::entity::facts::reference;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{rows, rows_containing};
+use crate::format::save::added::rows_containing;
 use crate::keys;
 use crate::ops::SavedTable;
 use crate::overlay::Anchor;
@@ -17,6 +17,9 @@ use crate::projections::galaxy::ProjectionError;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::views::species::{EmpireSpecies, SpeciesEmpire, SpeciesRelative, SpeciesView};
+
+/// The nameless row every save opens `species_db` with, which is no species.
+const NOBODY: u32 = 0;
 
 /// Row `id` of `species_db`.
 pub(crate) fn species_row(doc: &Document, id: u32) -> Option<(Node, &[u8])> {
@@ -123,21 +126,17 @@ pub(crate) fn of_country(
 fn homes(doc: &Document) -> Result<HashMap<(u32, u32), u32>, ProjectionError> {
     let mut homes = HashMap::new();
     for section in [keys::POP_GROUPS, keys::POP] {
-        for entity in doc.index().entities(section) {
-            let anchor = Anchor::Original(entity.stmt);
-            let Some((node, src)) = read::current_entity(doc, section, entity.id, anchor)? else {
-                continue;
-            };
+        each_row(doc, section, |_, node, src| {
             let (key, pops) = match node.find(keys::KEY, src) {
-                Some(key) => (key, read::scalar_u32(&node, keys::SIZE, src).unwrap_or(0)),
-                None => (&node, 1),
+                Some(key) => (key, read::scalar_u32(node, keys::SIZE, src).unwrap_or(0)),
+                None => (node, 1),
             };
             let species = reference(key, keys::SPECIES, src);
-            let home = reference(&node, keys::PLANET, src);
+            let home = reference(node, keys::PLANET, src);
             if let (Some(species), Some(home), 1..) = (species, home, pops) {
                 *homes.entry((species, home)).or_default() += pops;
             }
-        }
+        })?;
     }
     Ok(homes)
 }
@@ -146,12 +145,29 @@ fn homes(doc: &Document) -> Result<HashMap<(u32, u32), u32>, ProjectionError> {
 /// the colonies aboard arkships.
 fn owners(doc: &Document) -> Result<HashMap<u32, u32>, ProjectionError> {
     let mut owners = HashMap::new();
-    for country in rows(doc, EntityKind::Country.into())? {
-        for home in read::ids(&country.node, keys::OWNED_PLANETS, country.src) {
-            owners.insert(home, country.id);
+    each_row(doc, keys::COUNTRY, |country, node, src| {
+        for home in read::ids(node, keys::OWNED_PLANETS, src) {
+            owners.insert(home, country);
+        }
+    })?;
+    Ok(owners)
+}
+
+/// Call `read` with the id, node and bytes of each living row of `section` as it now stands, one
+/// parsed row at a time, because the countries of a late save are large.
+fn each_row(
+    doc: &Document,
+    section: &'static str,
+    mut read: impl FnMut(u32, &Node, &[u8]),
+) -> Result<(), ProjectionError> {
+    for entity in doc.index().entities(section) {
+        let anchor = Anchor::Original(entity.stmt);
+        let current = read::current_entity(doc, section, entity.id, anchor)?;
+        if let (Some((node, src)), Ok(id)) = (current, u32::try_from(entity.id)) {
+            read(id, &node, src);
         }
     }
-    Ok(owners)
+    Ok(())
 }
 
 /// The species the family of species `id` comes from, itself when it is that one, and the id and
@@ -161,6 +177,7 @@ fn family(doc: &Document, id: u32) -> Result<(u32, Vec<(u32, NameTemplate)>), Pr
     let bases: HashMap<u32, u32> = rows
         .iter()
         .filter_map(|row| Some((row.id, reference(&row.node, keys::BASE_REF, row.src)?)))
+        .filter(|&(_, base)| base != NOBODY)
         .collect();
     let base = first_base(&bases, id);
     let mut family: BTreeMap<u32, NameTemplate> = rows

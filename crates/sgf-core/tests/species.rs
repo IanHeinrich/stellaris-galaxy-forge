@@ -185,6 +185,27 @@ fn a_family_reads_whatever_its_base_refs_name() {
     assert_eq!(relatives(&species(&ring, 19)), [(15, 0)]);
 }
 
+/// Row 0 is no species, so one that names it was made from none.
+#[test]
+fn the_nameless_row_is_no_base() {
+    let session = open_4_5_edited(|gamestate| {
+        let of = |id: u32, base: u32| format!("\n\t{id}=\n\t{{\n\t\tbase_ref={base}\n");
+        replace_once(gamestate, &of(27, 14), &of(27, 0));
+        replace_once(gamestate, &of(29, 28), &of(29, 0));
+        replace_once(gamestate, &of(30, 14), &of(30, 27));
+    });
+    for id in [0, 29] {
+        let view = species(&session, id);
+        assert!(
+            view.base.is_none() && view.relatives.is_empty(),
+            "{id}: {view:?}"
+        );
+    }
+    assert_eq!(species(&session, 27).base, None);
+    assert_eq!(relatives(&species(&session, 27)), [(30, 0)]);
+    assert_eq!(species(&session, 30).base, Some(27));
+}
+
 #[test]
 fn pops_nobody_owns_count_in_the_total_alone() {
     let session = open_4_5_edited(|gamestate| {

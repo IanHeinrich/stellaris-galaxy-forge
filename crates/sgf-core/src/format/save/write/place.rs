@@ -459,6 +459,12 @@ pub(crate) mod leader {
 pub(crate) mod species {
     use super::{Place, keys};
 
+    pub(crate) const TRAITS: Place = Place {
+        key: keys::TRAITS,
+        after: &[keys::PORTRAIT, keys::CLASS],
+        before: &[keys::HOME_PLANET, keys::GENDER],
+        last: true,
+    };
     /// One of the lines in its `traits`.
     pub(crate) const TRAIT: Place = Place {
         key: keys::TRAIT,

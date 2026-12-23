@@ -13,7 +13,7 @@ pub(crate) struct TraitLine {
 }
 
 /// The `key` lines of the block at `path` below the entity (the entity itself for none), each
-/// naming a trait, in file order.
+/// naming a trait, in file order; none where the entity has no such block.
 pub(crate) fn trait_lines(
     edit: &Edit,
     path: &[&str],
@@ -21,9 +21,10 @@ pub(crate) fn trait_lines(
 ) -> Result<Vec<TraitLine>, OpError> {
     let mut block = edit.entity()?;
     for name in path {
-        block = block
-            .find(name, &edit.buf)
-            .ok_or_else(|| edit.parse_error(0, format!("missing {name}")))?;
+        let Some(found) = block.find(name, &edit.buf) else {
+            return Ok(Vec::new());
+        };
+        block = found;
     }
     let read = |line: &Node| {
         Some(TraitLine {
