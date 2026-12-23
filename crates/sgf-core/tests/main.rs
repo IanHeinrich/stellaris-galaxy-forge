@@ -175,6 +175,7 @@ mod prepare_zones;
 mod references;
 mod references_links;
 mod save_queries;
+mod save_unreadable_file;
 mod save_write;
 mod scenario;
 mod scenario_files;
