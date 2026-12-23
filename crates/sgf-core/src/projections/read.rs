@@ -4,7 +4,7 @@
 //! the entity readers ([`countries`], [`stations`]) walk a whole table so that the field
 //! extraction for an entity kind exists once.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
 
 use crate::cst::{self, Node};
@@ -98,12 +98,13 @@ pub(crate) fn entity_flags(node: &Node, src: &[u8]) -> Vec<Flag> {
 /// The flags `block`, a `flags` block, holds, in file order: each name once, with the value
 /// of its first line.
 pub(crate) fn flag_list(block: &Node, src: &[u8]) -> Vec<Flag> {
-    let mut flags: Vec<Flag> = Vec::new();
+    let mut flags = Vec::new();
+    let mut seen = HashSet::new();
     for line in block.children() {
         let Some(name) = line.key_str(src) else {
             continue;
         };
-        if flags.iter().any(|flag| flag.name == name) {
+        if !seen.insert(name) {
             continue;
         }
         flags.push(Flag {
