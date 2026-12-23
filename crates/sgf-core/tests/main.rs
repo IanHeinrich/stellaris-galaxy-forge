@@ -4,6 +4,7 @@ mod common;
 
 mod archive;
 mod cepheus;
+mod colony_buildings;
 mod constants;
 mod cst;
 mod cst_lookup;
@@ -135,6 +136,7 @@ mod placements;
 mod planet_page;
 mod prepare_zones;
 mod save_queries;
+mod save_unreadable_file;
 mod scenario;
 mod scenario_files;
 mod scenario_paint;

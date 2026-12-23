@@ -3,11 +3,14 @@ import { onUpdateProgress } from "../api/events";
 import * as ipc from "../api/ipc";
 import type { UpdateProgress } from "../generated/UpdateProgress";
 import type { UpdateView } from "../generated/UpdateView";
+import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, isString, prefField } from "./prefs";
 
-export type UpdateStatus = "idle" | "checking" | "current" | "available" | "installing" | "failed";
+/** `installing` runs from the question about unsaved changes until the app closes. */
+export type UpdateStatus =
+  "idle" | "checking" | "current" | "available" | "downloading" | "installing" | "failed";
 
 export interface UpdateState {
   status: UpdateStatus;
@@ -33,7 +36,7 @@ export interface UpdateState {
   dismissDialog(): void;
   /** Takes this version off the badge for good. */
   skip(): void;
-  /** Downloads the update and hands over to it; the app does not come back from this. */
+  /** Downloads the update, asks about unsaved changes and hands over; a no leaves it to be tried again. */
   install(): Promise<void>;
   openReleases(): Promise<void>;
   /** Opens the app's Workshop page, where a player can rate it. */
@@ -45,9 +48,41 @@ export interface UpdateState {
 export const updateReady = (s: UpdateState) =>
   s.status === "available" && s.update !== null && s.update.version !== s.skipped;
 
+/** Whether an install is under way, from the click until the app closes. */
+export const updateBusy = (status: UpdateStatus) =>
+  status === "downloading" || status === "installing";
+
 const SKIPPED = prefField(PREF_KEYS.skippedUpdate, "", isString);
 const NOTICED = prefField(PREF_KEYS.noticedUpdate, "", isString);
 const CHECK_AT_START = prefField(PREF_KEYS.checkAtStart, true, isBoolean);
+
+/** Resolves once no write of the open document is in flight. */
+function saveSettled(): Promise<void> {
+  return new Promise((resolve) => {
+    if (!useFileSessionStore.getState().saving) {
+      resolve();
+      return;
+    }
+    const unsubscribe = useFileSessionStore.subscribe((s) => {
+      if (s.saving) return;
+      unsubscribe();
+      resolve();
+    });
+  });
+}
+
+/** Whether the session as it stands can go: every edit and save has landed, and any changes left may be discarded. */
+async function readyToClose(): Promise<boolean> {
+  // The dialog has to mount first: it takes the focus, and a field that loses it commits its text.
+  await new Promise((resolve) => setTimeout(resolve));
+  // An edit that builds no op changes nothing, and lands after every edit queued before it.
+  await useEditorStore.getState().applyOp(() => null);
+  do {
+    await saveSettled();
+    if (!(await useFileSessionStore.getState().confirmDiscard())) return false;
+  } while (useFileSessionStore.getState().saving);
+  return true;
+}
 
 /** Opens `url` in the user's browser; a refusal shows in the dialog. */
 async function openPage(url: string): Promise<void> {
@@ -82,6 +117,10 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   },
 
   async check(manual) {
+    if (updateBusy(get().status)) {
+      if (manual) get().showDialog();
+      return;
+    }
     set({ status: "checking", error: null });
     try {
       const result = await ipc.checkForUpdate();
@@ -114,31 +153,30 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
   },
 
   dismissDialog() {
+    if (get().status === "installing") return;
     set({ dialog: false });
   },
 
   skip() {
-    const { update } = get();
-    if (update === null) return;
+    const { update, status } = get();
+    if (update === null || updateBusy(status)) return;
     SKIPPED.save(update.version);
     set({ skipped: update.version, dialog: false });
   },
 
   async install() {
-    // Claimed before the confirm, so a second click while that dialog is up finds nothing to do.
     if (get().status !== "available") return;
-    set({ status: "installing", progress: null, error: null });
-    const session = useFileSessionStore.getState();
-    // On Windows the installer ends this process from inside the command: a write in flight would
-    // be cut mid-file, and the window's close hook never runs, so this is where discarding is asked.
-    if (session.saving || !(await session.confirmDiscard())) {
-      set({ status: "available" });
-      return;
-    }
+    set({ status: "downloading", progress: null, error: null });
     let unlisten: (() => void) | null = null;
     try {
       unlisten = await onUpdateProgress((progress) => set({ progress }));
-      await ipc.installUpdate();
+      await ipc.downloadUpdate();
+      // On Windows the installer ends this process from inside the command and the window's close
+      // hook never runs, so this is where discarding is asked. The dialog holds the whole window
+      // from here, so nothing can be edited after the answer.
+      set({ status: "installing", dialog: true });
+      if (await readyToClose()) await ipc.installUpdate();
+      else set({ status: "available" });
     } catch (e) {
       // The backend keeps the update parked, so the dialog comes back with the error over a retry.
       set({ status: "available", error: ipc.errorMessage(e), dialog: true });

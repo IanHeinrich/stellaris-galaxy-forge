@@ -281,7 +281,9 @@ save_keys! {
     WAYSTATION_NETWORKS = "waystation_networks",
     X = "x",
     Y = "y",
+    ZONE = "zone",
     ZONES = "zones",
+    ZONE_SLOTS = "zone_slots",
 }
 
 /// Save keys a save may lack. The test asks only that some sample save writes each.
@@ -317,6 +319,9 @@ pub(crate) const OPTIONAL: &[&str] = &[
     PICTURE,
     RUINED_ORBITAL_RING_PLANET,
     SAVE_ON_DEATH,
+    // Written from 4.6, where a district names its zones through its slots.
+    ZONE,
+    ZONE_SLOTS,
 ];
 
 /// Written in a country's `events` once one of its event chains completes, which no sample

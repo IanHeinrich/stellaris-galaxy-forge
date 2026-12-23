@@ -10,6 +10,7 @@ vi.mock("../api/events");
 import { confirm } from "@tauri-apps/plugin-dialog";
 import { onUpdateProgress } from "../api/events";
 import * as ipc from "../api/ipc";
+import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { PREF_KEYS } from "./prefKeys";
 import { readPref } from "./prefs";
@@ -19,6 +20,7 @@ import { detail } from "../test/builders";
 
 const mocked = {
   checkForUpdate: vi.mocked(ipc.checkForUpdate),
+  downloadUpdate: vi.mocked(ipc.downloadUpdate),
   installUpdate: vi.mocked(ipc.installUpdate),
   appVersion: vi.mocked(ipc.appVersion),
   openUrl: vi.mocked(ipc.openUrl),
@@ -183,95 +185,192 @@ describe("a check the user asked for", () => {
 });
 
 describe("installing", () => {
+  const session = useFileSessionStore;
+
+  /** Starts an install whose download runs until the answer it returns is called. */
+  async function downloading() {
+    let land: () => void = () => undefined;
+    mocked.downloadUpdate.mockReturnValueOnce(new Promise<void>((resolve) => (land = resolve)));
+    const installing = update().install();
+    await until(() => expect(mocked.downloadUpdate).toHaveBeenCalled());
+    return { installing, land: () => land() };
+  }
+
+  /** Holds the next question open until the answer it returns is called. */
+  function asked() {
+    let answer: (ok: boolean) => void = () => undefined;
+    mocked.confirm.mockReturnValueOnce(new Promise<boolean>((resolve) => (answer = resolve)));
+    return (ok: boolean) => answer(ok);
+  }
+
   beforeEach(async () => {
     mocked.checkForUpdate.mockResolvedValue(OFFERED);
+    mocked.downloadUpdate.mockResolvedValue();
+    mocked.installUpdate.mockResolvedValue();
     await update().check(false);
   });
 
-  it("downloads nothing when the unsaved changes are not to be discarded", async () => {
-    useFileSessionStore.setState({ dirty: true });
+  it("asks about edits made while the update downloaded, and a no keeps them", async () => {
+    const { installing, land } = await downloading();
+    expect(mocked.confirm).not.toHaveBeenCalled();
+    session.setState({ dirty: true });
     mocked.confirm.mockResolvedValueOnce(false);
 
-    await update().install();
+    land();
+    await installing;
 
+    expect(mocked.confirm).toHaveBeenCalledTimes(1);
     expect(mocked.installUpdate).not.toHaveBeenCalled();
-    expect(mocked.onUpdateProgress).not.toHaveBeenCalled();
-    expect(update().status).toBe("available");
+    expect(session.getState().dirty).toBe(true);
+    expect(update()).toMatchObject({ status: "available", dialog: true, error: null });
+
+    await update().install();
+    expect(mocked.confirm).toHaveBeenCalledTimes(2);
+    expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
   });
 
-  it("reports the download it drives, and lets go of the event once it is over", async () => {
-    let settle: (() => void) | null = null;
-    mocked.installUpdate.mockReturnValueOnce(
-      new Promise<void>((resolve) => {
-        settle = resolve;
-      }),
-    );
-
-    const installing = update().install();
-    await until(() => expect(progressHandler).not.toBeNull());
-    expect(update().status).toBe("installing");
+  it("installs a clean session without a question, once the download is done", async () => {
+    const { installing, land } = await downloading();
+    expect(update().status).toBe("downloading");
+    expect(mocked.installUpdate).not.toHaveBeenCalled();
 
     progressHandler!({ downloaded: 512, total: 2048, done: false });
     expect(update().progress).toEqual({ downloaded: 512, total: 2048, done: false });
 
-    settle!();
+    land();
     await installing;
 
+    expect(mocked.confirm).not.toHaveBeenCalled();
     expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
     expect(unlisten).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the update on a failure, with the reason over the buttons that retry it", async () => {
-    mocked.installUpdate.mockRejectedValueOnce({
-      kind: "io",
-      message: detail("signature mismatch"),
-    });
+  it("opens the closed dialog again for the question, and holds it open from there", async () => {
+    const { installing, land } = await downloading();
+    update().dismissDialog();
+    expect(update().dialog).toBe(false);
+    session.setState({ dirty: true });
+    const answer = asked();
 
-    await update().install();
+    land();
+    await until(() => expect(mocked.confirm).toHaveBeenCalled());
+    expect(update()).toMatchObject({ status: "installing", dialog: true });
+    update().dismissDialog();
+    update().skip();
+    expect(update()).toMatchObject({ dialog: true, skipped: "" });
 
-    expect(update().status).toBe("available");
-    expect(update().update).toEqual(UPDATE);
-    expect(update().error).toBe("signature mismatch");
+    answer(true);
+    await installing;
+    expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
+    update().dismissDialog();
     expect(update().dialog).toBe(true);
-    expect(unlisten).toHaveBeenCalledTimes(1);
   });
 
-  it("downloads again when the user retries after a failure", async () => {
-    mocked.installUpdate.mockRejectedValueOnce({ kind: "io", message: detail("connection reset") });
-    await update().install();
+  it("waits for a save in flight, and asks nothing once it has landed", async () => {
+    session.setState({ dirty: true, saving: true });
 
-    mocked.installUpdate.mockResolvedValueOnce();
-    await update().install();
-
-    expect(mocked.installUpdate).toHaveBeenCalledTimes(2);
-    expect(update().error).toBeNull();
-  });
-
-  it("refuses while the open document is being written", async () => {
-    useFileSessionStore.setState({ saving: true });
-
-    await update().install();
-
+    const installing = update().install();
+    await until(() => expect(update().status).toBe("installing"));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(mocked.confirm).not.toHaveBeenCalled();
     expect(mocked.installUpdate).not.toHaveBeenCalled();
-    expect(update().status).toBe("available");
+
+    session.setState({ dirty: false, saving: false });
+    await installing;
+    expect(mocked.confirm).not.toHaveBeenCalled();
+    expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
   });
 
-  it("ignores a second click while the first is still asking about unsaved changes", async () => {
-    useFileSessionStore.setState({ dirty: true });
-    let answer: ((ok: boolean) => void) | null = null;
-    mocked.confirm.mockReturnValueOnce(
-      new Promise<boolean>((resolve) => {
-        answer = resolve;
-      }),
-    );
-    mocked.installUpdate.mockResolvedValueOnce();
+  it("waits for a save that started while the question was up", async () => {
+    session.setState({ dirty: true });
+    const answer = asked();
+    const installing = update().install();
+    await until(() => expect(mocked.confirm).toHaveBeenCalled());
 
-    const first = update().install();
-    await update().install();
+    session.setState({ saving: true });
+    answer(true);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(mocked.installUpdate).not.toHaveBeenCalled();
+
+    session.setState({ dirty: false, saving: false });
+    await installing;
+    expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks about an edit that was still on its way when the download ended", async () => {
+    let applied: () => void = () => undefined;
+    void useEditorStore.getState().applyOp(async () => {
+      await new Promise<void>((resolve) => (applied = resolve));
+      session.setState({ dirty: true });
+      return null;
+    });
+    mocked.confirm.mockResolvedValueOnce(false);
+
+    const installing = update().install();
+    await until(() => expect(update().status).toBe("installing"));
+    applied();
+    await installing;
+
     expect(mocked.confirm).toHaveBeenCalledTimes(1);
+    expect(mocked.installUpdate).not.toHaveBeenCalled();
+  });
 
-    answer!(true);
-    await first;
+  it("asks about a field's text that lands as the dialog takes the focus", async () => {
+    // The dialog mounts in a microtask of its own, and the field it takes the focus from commits.
+    const unsubscribe = useUpdateStore.subscribe((s) => {
+      if (s.status !== "installing") return;
+      unsubscribe();
+      queueMicrotask(
+        () =>
+          void useEditorStore.getState().applyOp(async () => {
+            await new Promise((resolve) => setTimeout(resolve));
+            session.setState({ dirty: true });
+            return null;
+          }),
+      );
+    });
+    mocked.confirm.mockResolvedValueOnce(false);
+
+    await update().install();
+
+    expect(mocked.confirm).toHaveBeenCalledTimes(1);
+    expect(mocked.installUpdate).not.toHaveBeenCalled();
+  });
+
+  it.each(["downloadUpdate", "installUpdate"] as const)(
+    "keeps the update when %s fails, with the reason over the buttons that retry it",
+    async (step) => {
+      mocked[step].mockRejectedValueOnce({ kind: "io", message: detail("it broke") });
+
+      await update().install();
+
+      expect(update()).toMatchObject({
+        status: "available",
+        update: UPDATE,
+        error: "it broke",
+        dialog: true,
+      });
+      expect(unlisten).toHaveBeenCalledTimes(1);
+
+      mocked.installUpdate.mockClear();
+      await update().install();
+      expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
+      expect(update().error).toBeNull();
+    },
+  );
+
+  it("ignores a second click, and a check brings the dialog back instead of asking", async () => {
+    const { installing, land } = await downloading();
+    update().dismissDialog();
+    await update().install();
+    await update().check(true);
+
+    expect(mocked.downloadUpdate).toHaveBeenCalledTimes(1);
+    expect(mocked.checkForUpdate).toHaveBeenCalledTimes(1);
+    expect(update()).toMatchObject({ status: "downloading", dialog: true });
+
+    land();
+    await installing;
     expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
   });
 });

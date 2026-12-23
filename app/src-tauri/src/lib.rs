@@ -161,6 +161,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_system_roll,
             commands::get_class_rolls,
             commands::check_for_update,
+            commands::download_update,
             commands::install_update,
         ])
 }
