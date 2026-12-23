@@ -30,6 +30,7 @@ mod megastructure_fits;
 mod move_planet;
 mod nebula;
 mod paint;
+mod patch_day;
 mod pre_ftl;
 mod precursor;
 mod prepare;

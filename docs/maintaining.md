@@ -52,6 +52,12 @@ Each of these is skipped when its variable is unset.
   own over the base game. It resolves every initializer as the scenario
   view does, fails on a panic, a parse error or an unreadable file, and
   prints one line per source.
+- `SGF_PATCH_DAY_SAVE=<save> SGF_PATCH_DAY_OUT=<empty folder> cargo test
+  -p sgf-app patch_day -- --nocapture` makes one edit of every kind on that
+  save, with the installed game's own definitions. The folder gets a save
+  for each edit, saves that hold about ten edits each, and `edits.json`,
+  which lists what each save holds and what could not be made. The save
+  itself is only read.
 
 ## CI
 
@@ -101,8 +107,14 @@ Each of these is skipped when its variable is unset.
    them from the install, so a change there fails nothing.
 4. Add a save from a new major or minor version to `testdata/` under LFS,
    so the tests cover it from then on.
-5. Run the in-game checks in `.github/pull_request_template.md`.
-6. Update the version claims in `README.md`,
+5. Make one edit of every kind on the day-one save and on an older
+   campaign, with the `patch_day` run above. Load the group saves in the
+   game, and the single ones where a group crashes, logs an error or has
+   lost an edit. Look for the edits themselves too, because the game skips
+   a key it no longer knows, often without an error. Turn a broken edit off
+   as `compat/README.md` says.
+6. Run the in-game checks in `.github/pull_request_template.md`.
+7. Update the version claims in `README.md`,
    `guide/reference/versions.md` and `docs/game-data-notes.md`.
 
 ## The version
