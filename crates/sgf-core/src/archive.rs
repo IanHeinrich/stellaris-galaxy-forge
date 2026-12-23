@@ -550,10 +550,12 @@ fn temp_beside(path: &Path) -> Result<NamedTempFile, Error> {
 /// Rename any file at `path` out of the way, then move `tmp` into its place. A `tmp` that
 /// already matches the file byte for byte is dropped instead, leaving the file untouched.
 fn persist(path: &Path, tmp: NamedTempFile) -> Result<Option<PathBuf>, Error> {
-    if path.exists() && same_bytes(path, &tmp).unwrap_or(false) {
+    // Not `exists()`, which also says no to a file the system will not give the details of.
+    let exists = path.try_exists().map_err(|source| io_err(path, source))?;
+    if exists && same_bytes(path, &tmp).unwrap_or(false) {
         return Ok(None);
     }
-    let backup = if path.exists() {
+    let backup = if exists {
         let backup = backup::path_for(path);
         fs::rename(path, &backup).map_err(|source| io_err(path, source))?;
         Some(backup)
