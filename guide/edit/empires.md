@@ -130,6 +130,11 @@ or Captain Ness through their own stories. If an empire has already found
 Keides's capsule, leave him to the game, because adding him stops his story
 there.
 
+Adding Th'aal Hask'Guron also puts a Trophy Hall on the empire's capital, if
+the capital is on a planet. When you move Th'aal, the new empire's capital
+gets one too. Orun Veyth, Unit Solace and Th'aal keep their progress when you
+move them to another empire.
+
 Gray turns into a ship or an army, so the game has to make them itself.
 Open your own empire's page and click Add on Gray's row. Save, load the save
 in Stellaris and play for a day. The game shows no message when Gray

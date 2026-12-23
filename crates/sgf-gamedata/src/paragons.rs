@@ -10,6 +10,7 @@
 
 mod choices;
 mod gate;
+mod looks;
 mod read;
 
 use std::collections::HashSet;
@@ -18,21 +19,16 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 use sgf_core::entity::{GRAY, event_story, trait_story};
 use sgf_core::projections::name::NameTemplate;
-use sgf_core::rng::{GOLDEN, mix};
 use sgf_core::views::leader_roster::{NewParagon, ParagonHints, ParagonSpecies, ParagonStory};
 use ts_rs::TS;
 
 use crate::GameData;
 use crate::install::walk::once;
-use crate::rng::Rng;
+use looks::{Looks, rolls};
 use read::{Hire, Offered};
 
 pub use choices::{ParagonChoice, ParagonState};
 pub(crate) use read::HIRE;
-
-/// The classes the game rolls that leave out machines, for which any normal one does.
-const ROLLED_CLASSES: [&str; 2] = ["random_non_machine", "random"];
-const NORMAL: &str = "BIOLOGICAL";
 
 /// A named leader the scripts make once in a galaxy.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -62,6 +58,10 @@ pub struct ParagonVersion {
     /// What tells them from the other leaders of a save, as far as the script says it.
     pub hints: ParagonHints,
     pub offer: ParagonOffer,
+    /// What settles their species and portrait, which `offer` gives as they are without a save.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub(crate) looks: Looks,
 }
 
 /// Whether a paragon can be added.
@@ -101,9 +101,10 @@ pub enum ParagonRefusal {
     ChangesForm,
     /// They come with a ship.
     Ship,
-    /// Hiring them sets a variable or adds a deposit, for their traits or stories to read.
+    /// Hiring them changes a variable, or adds a deposit somewhere other than the capital, for
+    /// their traits or stories to read.
     State,
-    /// Their species or portrait depends on the game.
+    /// Their species or portrait depends on more of the game than an add can tell.
     LooksVary,
     /// The scripts do not say all of who they are, such as traits that are all rolled or a
     /// species that is not their own.
@@ -127,6 +128,7 @@ struct Version {
     catch_phrase: Option<String>,
     hints: ParagonHints,
     offer: ParagonOffer,
+    looks: Looks,
 }
 
 impl GameData {
@@ -151,6 +153,7 @@ impl GameData {
                         catch_phrase: version.catch_phrase.as_ref().and_then(text),
                         hints: version.hints.clone(),
                         offer: version.offer.clone(),
+                        looks: version.looks.clone(),
                     })
                     .collect(),
                 source: self.layout.mod_of(&paragon.file),
@@ -210,15 +213,13 @@ impl GameData {
         let tier = made.tier.clone()?;
         let above_first = self.leader_tiers.get(&tier)?.tier > 1;
         let description = made.description.clone().filter(|_| above_first)?;
-        let portrait = match made.looks().as_slice() {
-            [(_, portrait)] => portrait.map(str::to_owned),
-            _ => None,
-        };
-        let offer = match self.new_paragon(name, offered) {
+        let looks = Looks::of(made);
+        let offer = match self.new_paragon(name, offered, looks.clone()) {
             Ok(mut paragon) => {
                 let hire = &offered.hire;
                 let mut left_out = hire.left_out.clone();
                 let story = self.start_story(&mut paragon, hire, &mut left_out);
+                set_flags_beside_variables(&mut paragon, hire, &mut left_out);
                 ParagonOffer::Add {
                     minds_ethics: paragon.flags.iter().any(|flag| minding.contains(flag)),
                     story,
@@ -235,7 +236,7 @@ impl GameData {
         Some(Version {
             class: (self.leader_classes.current(&class)).map_or(class, |known| known.key.clone()),
             tier,
-            portrait,
+            portrait: made.portrait().map(str::to_owned),
             hints: ParagonHints {
                 event_target: made.target.clone(),
                 flags: made.flags.clone(),
@@ -244,6 +245,7 @@ impl GameData {
             description,
             catch_phrase: made.catch_phrase.clone(),
             offer,
+            looks: looks.unwrap_or_default(),
         })
     }
 
@@ -261,10 +263,8 @@ impl GameData {
         }
         let known = event_story(&paragon.flags).and_then(|story| {
             let event = hire.waiting.iter().find(|e| e.event == story.event)?;
-            let flag = hire
-                .country_flags
-                .iter()
-                .find(|f| *f == story.country_flag)?;
+            let mut flags = hire.country_flags.iter().map(|(flag, _)| flag);
+            let flag = flags.find(|f| *f == story.country_flag)?;
             self.scripts.event(story.event)?;
             Some((story.story, event, flag))
         });
@@ -283,7 +283,12 @@ impl GameData {
         name == GRAY.name && self.scripts.event(GRAY.event).is_some()
     }
 
-    fn new_paragon(&self, name: &str, offered: &Offered) -> Result<NewParagon, ParagonRefusal> {
+    fn new_paragon(
+        &self,
+        name: &str,
+        offered: &Offered,
+        looks: Result<Looks, ParagonRefusal>,
+    ) -> Result<NewParagon, ParagonRefusal> {
         let Offered { made, hire, .. } = offered;
         if offered.takes_turns {
             return Err(ParagonRefusal::ChangesForm);
@@ -294,24 +299,16 @@ impl GameData {
         if hire.state {
             return Err(ParagonRefusal::State);
         }
-        let species = made.species.first().ok_or(ParagonRefusal::Unreadable)?;
-        let portrait = match made.looks().as_slice() {
-            [(_, Some(portrait))] => (*portrait).to_owned(),
-            _ => return Err(ParagonRefusal::LooksVary),
-        };
+        let looks = looks?;
+        let made_of = made.species.first().ok_or(ParagonRefusal::Unreadable)?;
         let class = made.class.as_ref().filter(|_| !made.unsure);
         let class = class
             .and_then(|class| self.leader_classes.current(class))
             .ok_or(ParagonRefusal::Unreadable)?;
-        // One name draws the same class and age each time.
-        let mut rng = Rng::new((name.bytes()).fold(GOLDEN, |seed, b| mix(seed ^ u64::from(b))));
-        let species = ParagonSpecies {
-            class: self
-                .settled_class(species.class.as_deref(), &mut rng)
-                .ok_or(ParagonRefusal::Unreadable)?,
-            name_list: species.name_list.clone(),
-            traits: species.traits.clone(),
-        };
+        // One name draws the same look and age each time.
+        let mut rng = rolls(name);
+        let (species, portrait) =
+            self.new_look(&looks, made_of, made.gender.as_deref(), &mut rng)?;
         let age = made
             .ages
             .unwrap_or_else(|| self.new_leader_ages(Some(&species.class), &species.traits))
@@ -333,7 +330,7 @@ impl GameData {
             gender: made.gender.clone(),
             traits: made.traits.clone(),
             ethic: made.ethic.clone(),
-            species,
+            species: ParagonSpecies::New(species),
             custom_description: made.description.clone(),
             custom_catch_phrase: made.catch_phrase.clone(),
             immortal: made.immortal,
@@ -343,27 +340,24 @@ impl GameData {
             event_target: made.target.clone(),
             global_flags,
             country_flags,
+            variables: hire.variables.set.clone(),
+            capital_deposits: hire.deposits.clone(),
             events: Vec::new(),
         })
     }
+}
 
-    /// `class`, or for one the game rolls a normal class any game can roll.
-    fn settled_class(&self, class: Option<&str>, rng: &mut Rng) -> Option<String> {
-        let class = class?;
-        if !class.starts_with("random") {
-            return Some(class.to_owned());
+/// Have `paragon` set the flags the hire always sets on the empire, where it sets a variable
+/// beside them: what counts by the variable looks for the flag. One a story goes by stays out.
+fn set_flags_beside_variables(paragon: &mut NewParagon, hire: &Hire, left_out: &mut Vec<String>) {
+    if hire.story || hire.variables.set.is_empty() {
+        return;
+    }
+    for (flag, conditional) in &hire.country_flags {
+        if !conditional {
+            once(&mut paragon.country_flags, flag.clone());
+            let line = read::country_flag_line(flag);
+            left_out.retain(|left| *left != line);
         }
-        if !ROLLED_CLASSES.contains(&class) {
-            return None;
-        }
-        let normal: Vec<&str> = self
-            .species_classes
-            .entries()
-            .filter(|(_, def)| {
-                def.randomized && def.gendered && def.archetype.as_deref() == Some(NORMAL)
-            })
-            .map(|(key, _)| key)
-            .collect();
-        rng.pick(&normal).map(|class| (*class).to_owned())
     }
 }

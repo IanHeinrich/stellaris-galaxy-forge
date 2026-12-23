@@ -1,21 +1,25 @@
-//! `AddParagon`: a named leader the game's scripts make once, with the species, the event target
-//! and the flags that go beside them.
+//! `AddParagon`: a named leader the game's scripts make once, with the species, the event target,
+//! the flags, the variables and the deposits that go beside them.
 
 use std::slice;
 
+use crate::document::Document;
 use crate::emit::leader::{ParagonLines, species_entry};
 use crate::entity::facts::paragon::presence;
+use crate::entity::facts::species::species_row;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::write::leader_roster::{Leader, check_new, write_new};
 use crate::format::save::write::place;
 use crate::format::save::write::restore::Saved;
 use crate::format::save::write::shared::write_slot;
-use crate::format::save::write::{event_target, flags, pending_event};
+use crate::format::save::write::{deposits, event_target, flags, pending_event, variables};
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
 use crate::ops::{Emitted, FlagHolder, OpError, Plan, Planned, SavedTable};
 use crate::session::Session;
-use crate::views::leader_roster::{NewLeader, NewParagon, ParagonHints, ParagonPresence};
+use crate::views::leader_roster::{
+    NewLeader, NewParagon, ParagonHints, ParagonPresence, ParagonSpecies,
+};
 use crate::views::leaders::LeaderDesign;
 
 pub(crate) fn plan_add(
@@ -27,21 +31,25 @@ pub(crate) fn plan_add(
     let doc = &s.doc;
     let mut species = SlotTable::species(doc)?;
     let slot = species.append();
-    let leader = leader(paragon, slot.id());
+    let own = match &paragon.species {
+        ParagonSpecies::New(_) => slot.id(),
+        &ParagonSpecies::Held { species } => species,
+    };
+    let leader = leader(paragon, own);
     check_new(&leader)?;
-    check_rest(paragon)?;
+    check_rest(doc, paragon)?;
     check_absent(s, paragon)?;
 
     let id = write_new(plan, doc, country, &leader, Some(lines(paragon)))?;
-    let entry =
-        |indent: &[u8]| species_entry(indent, slot.id(), &paragon.species, &paragon.portrait);
-    write_slot(plan, doc, slot, &mut species, Emitted::Record, entry)?;
-
     let mut saved = Saved::default();
+    if let ParagonSpecies::New(new) = &paragon.species {
+        saved.absent(SavedTable::Species, slot.id());
+        let entry = |indent: &[u8]| species_entry(indent, slot.id(), new, &paragon.portrait);
+        write_slot(plan, doc, slot, &mut species, Emitted::Record, entry)?;
+    }
     saved.keep_held(doc, SavedTable::Country, country)?;
     saved.keep_held(doc, SavedTable::LastCreatedLeader, 0)?;
     saved.absent(SavedTable::Leader, id);
-    saved.absent(SavedTable::Species, slot.id());
     if let Some(name) = &paragon.event_target {
         event_target::name_leader(plan, s, &mut saved, name, id)?;
     }
@@ -61,13 +69,17 @@ pub(crate) fn plan_add(
         let edit = plan.edit_country(doc, country)?;
         flags::add_missing(edit, new, &place::country::FLAGS)?;
     }
-    pending_event::add(plan.edit_country(doc, country)?, country, &paragon.events)?;
+    let edit = plan.edit_country(doc, country)?;
+    variables::add_missing(edit, &paragon.variables)?;
+    pending_event::add(edit, country, &paragon.events)?;
+    let deposits = deposits::add_to_capital(plan, doc, country, &paragon.capital_deposits)?;
 
     let description = Message::new("ops.added_paragon")
         .arg("leader", named_leader(&s.graph.names, &paragon.name, id))
         .arg("empire", named_country(&s.graph, country));
+    let undone = Message::new("ops.undid").arg("edit", description.clone());
     Ok(Planned {
-        inverse: saved.undoing(&description),
+        inverse: deposits::with_removals(&deposits, vec![saved.undoing(&description)], undone),
         description,
     })
 }
@@ -110,21 +122,32 @@ fn lines(paragon: &NewParagon) -> ParagonLines {
     }
 }
 
-/// Refuse the words of `paragon` a leader has no place for, when a save cannot hold them.
-fn check_rest(paragon: &NewParagon) -> Result<(), OpError> {
-    let species = &paragon.species;
-    check_text("errors.what.species_class", &species.class, Form::Bare)?;
-    if let Some(list) = &species.name_list {
-        check_text("errors.what.species_name_list", list, Form::Bare)?;
-    }
-    for key in &species.traits {
-        check_text("errors.what.species_trait", key, Form::Bare)?;
+/// Refuse what of `paragon` a leader has no place for, when a save cannot hold it, and a species
+/// the save does not hold.
+fn check_rest(doc: &Document, paragon: &NewParagon) -> Result<(), OpError> {
+    match &paragon.species {
+        ParagonSpecies::New(species) => {
+            check_text("errors.what.species_class", &species.class, Form::Bare)?;
+            if let Some(list) = &species.name_list {
+                check_text("errors.what.species_name_list", list, Form::Bare)?;
+            }
+            for key in &species.traits {
+                check_text("errors.what.species_trait", key, Form::Bare)?;
+            }
+        }
+        &ParagonSpecies::Held { species } => {
+            species_row(doc, species).ok_or(OpError::UnknownSpecies(species))?;
+        }
     }
     if let Some(name) = &paragon.event_target {
         check_text("errors.what.event_target_name", name, Form::Bare)?;
     }
     for flag in paragon.global_flags.iter().chain(&paragon.country_flags) {
         check_text("errors.what.flag", flag, Form::Bare)?;
+    }
+    variables::check(&paragon.variables)?;
+    for kind in &paragon.capital_deposits {
+        deposits::check_deposit_kind(kind)?;
     }
     paragon.events.iter().try_for_each(pending_event::check)
 }

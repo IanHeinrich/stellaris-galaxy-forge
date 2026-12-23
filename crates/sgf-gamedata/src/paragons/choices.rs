@@ -2,8 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 use sgf_core::entity::{
-    EntityError, GRAY, GrayPresence, event_story, get_gray_presence, get_leader_empire,
-    get_leaders, get_paragon_presence, move_leaves_story, story_can_start,
+    EntityError, GRAY, GrayPresence, event_story, get_government, get_gray_presence,
+    get_leader_empire, get_leaders, get_paragon_presence, move_leaves_story, story_can_start,
 };
 use sgf_core::session::Session;
 use sgf_core::views::leader_roster::{ParagonHints, ParagonPresence, ParagonStory};
@@ -82,6 +82,8 @@ impl GameData {
         let hints: Vec<ParagonHints> = (views.iter())
             .flat_map(|view| view.versions.iter().map(|version| version.hints.clone()))
             .collect();
+        let founder = get_government(session.doc(), country).ok().flatten();
+        let own = founder.and_then(|government| Some(government.founder?.class));
         let mut found = get_paragon_presence(session.doc(), &hints)?.into_iter();
         let mut choices = Vec::new();
         for view in views {
@@ -96,6 +98,7 @@ impl GameData {
             };
             let absent = |mut version: ParagonVersion, state| {
                 leave_out_stuck_story(&mut version.offer, session, country);
+                self.settle_look(&view.key, &mut version, session, own.as_deref());
                 let face = self.paragon_face(version.portrait.as_deref());
                 choice(version, face, state)
             };
@@ -148,6 +151,27 @@ impl GameData {
             choices.extend(versions.map(|(version, _)| absent(version, state.clone())));
         }
         Ok(choices)
+    }
+
+    /// Give `version` of paragon `name` the look they have in the save, in an empire whose own
+    /// species is of class `own`.
+    fn settle_look(
+        &self,
+        name: &str,
+        version: &mut ParagonVersion,
+        session: &Session,
+        own: Option<&str>,
+    ) {
+        let ParagonOffer::Add { paragon, .. } = &mut version.offer else {
+            return;
+        };
+        let gender = paragon.gender.as_deref();
+        if let Some(look) = self.look_in(name, &version.looks, session, own, gender) {
+            paragon.species = look.species;
+            paragon.portrait = look.portrait;
+            paragon.gender = look.gender;
+        }
+        version.portrait = Some(paragon.portrait.clone());
     }
 
     /// Leader `id` of country `country`, with the portrait to draw them with.

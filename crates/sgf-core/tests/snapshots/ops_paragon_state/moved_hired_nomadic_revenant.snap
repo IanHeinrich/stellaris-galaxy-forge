@@ -1,0 +1,55 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved militarist1 #113 from Red Giant Empire #0 to empire #1
+inverse: RestoreEntities "Undid: Moved militarist1 #113 from Red Giant Empire #0 to empire #1"
+  Country 0 (30537 bytes)
+  Country 1 (28216 bytes)
+  Leader 113 (904 bytes)
+
+--- gamestate
++++ gamestate
+@@ -393293,7 +393293,7 @@
+ 		starting_system=459
+ 		owned_leaders=
+ 		{
+-			318767134 67108892 67108891 67108890 67108889 86 113 
++			318767134 67108892 67108891 67108890 67108889 86 
+ 		}
+ 		owned_armies=
+ 		{
+@@ -394784,6 +394784,7 @@
+ 			starting_civilian_arkship=62808000
+ 			preferred_fleet_doctrine_spearhead=62808000
+ 			preferred_weapon_kinetic=62808000
++			hired_nomadic_revenant=62808000
+ 		}
+ 		variables=
+ 		{
+@@ -394804,6 +394805,7 @@
+ 			level_5_official=0
+ 			level_5_scientist=0
+ 			paragon_chance_negative=0
++			revenant_oath=3
+ 			visited_systems_nomad=1
+ 		}
+ 		trade_conversions=
+@@ -394999,7 +395001,7 @@
+ 		starting_system=349
+ 		owned_leaders=
+ 		{
+-			83886104 83886103 100663318 83886101 100663316 99 100 
++			83886104 83886103 100663318 83886101 100663316 99 100 113 
+ 		}
+ 		owned_planets=
+ 		{
+@@ -443510,7 +443512,7 @@
+ 		species=58
+ 		portrait="par_renown_01"
+ 		gender=male
+-		country=0
++		country=1
+ 		creator=0
+ 		class="commander"
+ 		tier="leader_tier_renowned"

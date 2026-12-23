@@ -5,7 +5,7 @@ use super::{Lines, quoted};
 use crate::date::GameDate;
 use crate::keys;
 use crate::projections::name::{NameTemplate, NameVariable};
-use crate::views::leader_roster::{LeaderBackground, NewLeader, ParagonSpecies};
+use crate::views::leader_roster::{LeaderBackground, NewLeader, NewSpecies};
 use crate::views::leaders::LeaderDesign;
 
 const DEFAULT_TIER: &str = "leader_tier_default";
@@ -105,7 +105,7 @@ pub(crate) fn leader_entry(
 pub(crate) fn species_entry(
     indent: &[u8],
     id: u32,
-    species: &ParagonSpecies,
+    species: &NewSpecies,
     portrait: &str,
 ) -> Vec<u8> {
     let named = |key: &str| NameTemplate {

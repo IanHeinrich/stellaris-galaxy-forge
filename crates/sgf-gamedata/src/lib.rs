@@ -121,6 +121,7 @@ pub use registries::megastructures::MegastructureTypes;
 pub use registries::planet_classes::PlanetClasses;
 pub use registries::planet_lists::PlanetLists;
 pub use registries::planet_modifiers::PlanetModifiers;
+pub use registries::portrait_sets::PortraitSets;
 pub use registries::portraits::Portraits;
 pub use registries::pre_ftl_ages::PreFtlAges;
 pub use registries::precursors::PrecursorCivilizations;
@@ -213,6 +214,8 @@ pub struct GameData {
     pub species_traits: Arc<SpeciesTraits>,
     /// `gfx/portraits`: the portraits, their groups and what their asset selectors dress them in.
     pub portraits: Arc<Portraits>,
+    /// `common/portrait_sets`: the portraits a species of each class can have.
+    pub portrait_sets: Arc<PortraitSets>,
     /// `common/governments/councilors`: the seats of a council, in definition order.
     pub council_positions: Arc<CouncilPositions>,
     /// `common/ethics`, in definition order.
@@ -607,6 +610,7 @@ impl GameData {
         let authorities = registry::load_in_order(&layout, &vars, &mut diagnostics);
         let governments = registry::load_in_order(&layout, &vars, &mut diagnostics);
         let civics = civics::load(&layout, &vars);
+        let portrait_sets = registry::load(&layout, &vars, &mut diagnostics);
         let species_archetypes = registry::load(&layout, &vars, &mut diagnostics);
         let species_classes = registry::load(&layout, &vars, &mut diagnostics);
         meter.step("flag_catalogue");
@@ -679,6 +683,7 @@ impl GameData {
             authorities: Arc::new(authorities),
             governments: Arc::new(governments),
             civics: Arc::new(civics),
+            portrait_sets: Arc::new(portrait_sets),
             species_archetypes: Arc::new(species_archetypes),
             species_classes: Arc::new(species_classes),
             ethic_points,

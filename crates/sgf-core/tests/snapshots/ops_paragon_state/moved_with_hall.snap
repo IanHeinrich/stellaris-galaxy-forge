@@ -1,0 +1,78 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved militarist1 #113 from Red Giant Empire #0 to empire #251658242
+inverse: Batch "Undid: Moved militarist1 #113 from Red Giant Empire #0 to empire #251658242"
+  RemoveDeposit { deposit: 2904 }
+  RestoreEntities "Undid: Moved militarist1 #113 from Red Giant Empire #0 to empire #251658242"
+    Country 0 (30551 bytes)
+    Country 251658242 (91834 bytes)
+    Leader 113 (904 bytes)
+
+--- gamestate
++++ gamestate
+@@ -67848,7 +67848,7 @@
+ 			entity=0
+ 			deposits=
+ 			{
+-				70 71 73 74 75 76 77 78 79 80 81 83 
++				70 71 73 74 75 76 77 78 79 80 81 83 2904 
+ 			}
+ 		}
+ 		72=
+@@ -393293,7 +393293,7 @@
+ 		starting_system=459
+ 		owned_leaders=
+ 		{
+-			318767134 67108892 67108891 67108890 67108889 86 113 
++			318767134 67108892 67108891 67108890 67108889 86 
+ 		}
+ 		owned_armies=
+ 		{
+@@ -399446,9 +399446,11 @@
+ 			official_level_up=62808000
+ 			veteran_commander=62808000
+ 			commander_level_4=62808000
++			hired_nomadic_champion=62808000
+ 		}
+ 		variables=
+ 		{
++			champion_trophies_collected=3
+ 			level_5_commander=3
+ 			level_5_scientist=1
+ 		}
+@@ -399626,7 +399628,7 @@
+ 		}
+ 		owned_leaders=
+ 		{
+-			301989907 67108882 67108881 67108880 301989903 83886094 100663309 
++			301989907 67108882 67108881 67108880 301989903 83886094 100663309 113 
+ 		}
+ 		owned_armies=
+ 		{
+@@ -443510,7 +443512,7 @@
+ 		species=58
+ 		portrait="par_renown_01"
+ 		gender=male
+-		country=0
++		country=251658242
+ 		creator=0
+ 		class="commander"
+ 		tier="leader_tier_renowned"
+@@ -760022,6 +760024,15 @@
+ 			id=3
+ 		}
+ 	}
++	2904=
++	{
++		type="d_trophy_hall"
++		deposit_holder=
++		{
++			type=0
++			id=71
++		}
++	}
+ }
+ ground_combat=
+ {

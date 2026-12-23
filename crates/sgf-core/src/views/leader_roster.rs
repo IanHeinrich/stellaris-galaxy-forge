@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::date::GameDate;
+use crate::ops::ScriptVariable;
 use crate::projections::name::NameTemplate;
 use crate::views::leaders::{LeaderDesign, LeaderView};
 
@@ -77,7 +78,7 @@ pub struct NewLeader {
 }
 
 /// The paragon [`Op::AddParagon`](crate::ops::Op::AddParagon) writes: a leader the game's scripts
-/// make once, with the species made for them. Keys are the game's, written as given.
+/// make once, with their species. Keys are the game's, written as given.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct NewParagon {
@@ -128,10 +129,18 @@ pub struct NewParagon {
     #[ts(optional, as = "Option<Vec<String>>")]
     pub global_flags: Vec<String>,
     /// Flags set on the empire: those that keep the game from starting a story about them by
-    /// halves, and the one the hire sets beside one of `events`.
+    /// halves, and those the hire sets beside one of `events` or of `variables`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<String>>")]
     pub country_flags: Vec<String>,
+    /// Variables the hire sets on the empire, by which their traits and events count.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<ScriptVariable>>")]
+    pub variables: Vec<ScriptVariable>,
+    /// Types of deposit the hire adds to the empire's capital.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub capital_deposits: Vec<String>,
     /// Events left waiting on the empire, which start their story.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(optional, as = "Option<Vec<PendingEvent>>")]
@@ -160,10 +169,27 @@ pub enum ParagonStory {
     Seralune,
 }
 
+/// The species of a paragon.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ParagonSpecies {
+    /// One made for them.
+    New(NewSpecies),
+    /// Row `species` of the save's `species_db`.
+    Held { species: u32 },
+}
+
+impl Default for ParagonSpecies {
+    fn default() -> Self {
+        Self::New(NewSpecies::default())
+    }
+}
+
 /// The row of `species_db` made for a paragon.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
-pub struct ParagonSpecies {
+pub struct NewSpecies {
     pub class: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]

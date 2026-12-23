@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use sgf_core::entity::GRAY;
 use sgf_core::projections::name::NameTemplate;
-use sgf_core::views::leader_roster::{NewParagon, ParagonSpecies, ParagonStory};
+use sgf_core::views::leader_roster::{NewParagon, NewSpecies, ParagonSpecies, ParagonStory};
 use sgf_gamedata::GameData;
 use sgf_gamedata::paragons::{ParagonOffer, ParagonRefusal, ParagonVersion, ParagonView};
 
@@ -217,6 +217,14 @@ pub(crate) fn added(version: &ParagonVersion) -> (&NewParagon, bool, &[String]) 
     }
 }
 
+/// The species made for `paragon`.
+pub(crate) fn species(paragon: &NewParagon) -> &NewSpecies {
+    match &paragon.species {
+        ParagonSpecies::New(species) => species,
+        held => panic!("{held:?}"),
+    }
+}
+
 pub(crate) fn refusal(version: &ParagonVersion) -> Option<ParagonRefusal> {
     match version.offer {
         ParagonOffer::Add { .. } | ParagonOffer::Gray => None,
@@ -264,11 +272,11 @@ fn a_leader_made_by_a_scripted_effect_is_read_whole() {
             gender: text("female"),
             traits: texts(&["governor", "kindly"]),
             ethic: text("ethic_pacifist"),
-            species: ParagonSpecies {
+            species: ParagonSpecies::New(NewSpecies {
                 class: "NOR".to_owned(),
                 name_list: None,
                 traits: texts(&["trait_enduring"]),
-            },
+            }),
             custom_description: text("ada_desc"),
             custom_catch_phrase: text("ada_says"),
             immortal: false,
@@ -278,6 +286,8 @@ fn a_leader_made_by_a_scripted_effect_is_read_whole() {
             event_target: text("ada_target"),
             global_flags: texts(&["ada_met", "ada_hired"]),
             country_flags: Vec::new(),
+            variables: Vec::new(),
+            capital_deposits: Vec::new(),
             events: Vec::new(),
         }
     );
@@ -356,7 +366,7 @@ country_event = {
     assert_eq!(read.traits, ["careful"]);
     assert!((50..=52).contains(&read.age), "{}", read.age);
     assert!(read.event_leader);
-    assert!(read.species.traits.is_empty());
+    assert!(species(read).traits.is_empty());
     assert_eq!(read.flags, ["found_one"]);
     assert_eq!(read.event_target.as_deref(), Some("found_one"));
     assert!(left_out.is_empty(), "{left_out:?}");
@@ -492,12 +502,13 @@ fn the_installs_paragons_are_all_judged() {
         "NAME_nomadic_naturalist",
         "NAME_nomadic_princess",
     ];
-    const ADDED: [&str; 28] = [
+    const ADDED: [&str; 33] = [
         "NAME_Apostate",
         "NAME_Baol_leader",
         "NAME_Caretaker",
         "NAME_Mercedes",
         "NAME_Oracle",
+        "NAME_Tuborek",
         "NAME_authoritarian1",
         "NAME_authoritarian2",
         "NAME_egalitarian1",
@@ -507,11 +518,15 @@ fn the_installs_paragons_are_all_judged() {
         "NAME_materialist2",
         "NAME_militarist1",
         "NAME_militarist2",
+        "NAME_nomadic_caregiver",
+        "NAME_nomadic_champion",
+        "NAME_nomadic_revenant",
         "NAME_nomadic_sage",
         "NAME_pacifist1",
         "NAME_pacifist2",
         "NAME_spiritualist1",
         "NAME_spiritualist2",
+        "NAME_survivalist_scru",
         "NAME_xenophile2",
         "NAME_xenophobe1",
         "NAME_xenophobe2",
@@ -522,8 +537,8 @@ fn the_installs_paragons_are_all_judged() {
         "ouwron",
         "zulyn",
     ];
-    use ParagonRefusal::{LooksVary, Ship, State, Unreadable};
-    const REFUSED: [(&str, ParagonRefusal); 13] = [
+    use ParagonRefusal::Ship;
+    const REFUSED: [(&str, ParagonRefusal); 8] = [
         ("NAME_Astrocreator_Azaryn", Ship),
         ("NAME_PrimalHunter", Ship),
         ("NAME_PrimalRancher", Ship),
@@ -531,11 +546,6 @@ fn the_installs_paragons_are_all_judged() {
         ("NAME_S8751", Ship),
         ("NAME_Skrand_Sharpbeak", Ship),
         ("NAME_The_Beholder", Ship),
-        ("NAME_Tuborek", Unreadable),
-        ("NAME_nomadic_caregiver", State),
-        ("NAME_nomadic_champion", State),
-        ("NAME_nomadic_revenant", State),
-        ("NAME_survivalist_scru", LooksVary),
         ("NAME_xenophile1", Ship),
     ];
     let expected: BTreeMap<&str, Option<ParagonRefusal>> = (ADDED.into_iter())
@@ -571,7 +581,7 @@ fn the_installs_paragons_are_all_judged() {
                     "{}",
                     view.key
                 );
-                assert!(gd.species_classes.get(&paragon.species.class).is_some());
+                assert!(gd.species_classes.get(&species(paragon).class).is_some());
                 assert!(!paragon.traits.is_empty(), "{}", view.key);
                 if *minds_ethics {
                     mind_ethics.push(view.key.as_str());
@@ -602,7 +612,12 @@ fn the_installs_paragons_are_all_judged() {
     let pinned: Vec<_> = [
         "NAME_Caretaker",
         "NAME_Mercedes",
+        "NAME_Tuborek",
         "NAME_leader_sidni",
+        "NAME_nomadic_caregiver",
+        "NAME_nomadic_champion",
+        "NAME_nomadic_revenant",
+        "NAME_survivalist_scru",
         "NAME_tahqeq",
     ]
     .iter()

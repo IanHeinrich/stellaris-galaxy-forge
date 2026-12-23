@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use sgf_core::cst::Node;
+use sgf_core::ops::ScriptVariable;
 use sgf_core::views::leader_roster::PendingEvent;
 
 use super::gate::Offer;
@@ -17,7 +18,7 @@ use crate::install::walk::{self, Branch, Flow, Scan, Script, Statement, Visitor,
 use crate::precursor_intros::{GRANTS, named_by_scope};
 use crate::registries::leader_traits::LeaderTraitKind;
 use crate::registries::species_classes::LeaderAges;
-use crate::scripts::index::ParsedScript;
+use crate::scripts::index::{FALLEN_EMPIRES_DIR, ParsedScript, SiteKind};
 use crate::scripts::scope::{SAVES_TARGET, is_guard, keeps_scope};
 
 /// The tag of the option that hires the leader a window offers, and of the one that turns them
@@ -85,6 +86,17 @@ const STARTS: [&str; 3] = [
     "start_situation",
 ];
 
+/// What names the empire's own species from the event that offers a leader.
+const OWN_SPECIES: &str = "owner_main_species";
+
+/// The scopes that name the capital when they are limited to it.
+const OWNED_WORLDS: [&str; 4] = [
+    "every_owned_colony",
+    "every_owned_planet",
+    "random_owned_colony",
+    "random_owned_planet",
+];
+
 /// What opens another scope, beside the `random_`, `every_` and `ordered_` ones and any reached
 /// through a dot.
 const SCOPES: [&str; 16] = [
@@ -106,16 +118,76 @@ const SCOPES: [&str; 16] = [
     "solar_system",
 ];
 
+/// The portrait of a species a script makes.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) enum Portrait {
+    /// One the game rolls among those of its class.
+    #[default]
+    Rolled,
+    Fixed(String),
+    /// Taken from elsewhere as the script runs.
+    Elsewhere,
+}
+
+impl Portrait {
+    fn read(value: Option<String>) -> Self {
+        match value {
+            Some(name) if named_by_scope(&name) => Self::Elsewhere,
+            value => fixed(value).map_or(Self::Rolled, Self::Fixed),
+        }
+    }
+
+    fn fixed(&self) -> Option<&str> {
+        match self {
+            Self::Fixed(name) => Some(name),
+            Self::Rolled | Self::Elsewhere => None,
+        }
+    }
+}
+
 /// A species a script makes.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct Species {
     pub class: Option<String>,
-    pub portrait: Option<String>,
+    pub portrait: Portrait,
     pub name_list: Option<String>,
     pub traits: Vec<String>,
     immortal: bool,
     /// The [`At::branch`] it is made in.
     branch: usize,
+    /// The case that branch is, where a roll alone decides that it is taken.
+    pub case: Option<Case>,
+}
+
+/// A case of a random list that nothing but the roll and `barred` decides on.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Case {
+    /// The branch of the list.
+    pub list: usize,
+    /// The classes of the empire's own species that rule it out.
+    pub barred: Vec<String>,
+}
+
+impl Species {
+    /// Whether `other` is this same species but for its class, and for where it is made.
+    pub fn differs_in_class(&self, other: &Self) -> bool {
+        self.any_class() == other.any_class()
+    }
+
+    fn any_class(&self) -> Self {
+        Self {
+            class: None,
+            ..self.unplaced()
+        }
+    }
+
+    fn unplaced(&self) -> Self {
+        Self {
+            branch: 0,
+            case: None,
+            ..self.clone()
+        }
+    }
 }
 
 /// A leader a script makes, with what it sets on them afterwards.
@@ -128,6 +200,9 @@ pub(crate) struct Made {
     /// The species they may be of: none when it is not made for them, several when which one
     /// depends on the game.
     pub species: Vec<Species>,
+    /// The global event target that names their species, where some script makes it for that
+    /// target and none of those followed does: `species` then has it as made there.
+    pub species_target: Option<String>,
     pub level: u32,
     pub gender: Option<String>,
     /// `None` too when which one depends on the game.
@@ -171,28 +246,28 @@ impl Made {
     /// Whether `other` is this same leader, whatever branches the two are made in and whatever
     /// nothing here reads.
     fn alike(&self, other: &Self) -> bool {
-        let unplaced = |made: &Self| {
-            let mut made = made.clone();
-            made.branch = 0;
-            made.left_out.clear();
-            made.species
-                .iter_mut()
-                .for_each(|species| species.branch = 0);
-            made
-        };
-        unplaced(self) == unplaced(other)
+        self.compared_by(Species::unplaced) == other.compared_by(Species::unplaced)
     }
 
-    /// The class and portrait of each species they may be of, each once.
-    pub fn looks(&self) -> Vec<(Option<&str>, Option<&str>)> {
-        let mut looks = Vec::new();
-        for species in &self.species {
-            let look = (species.class.as_deref(), species.portrait.as_deref());
-            if !looks.contains(&look) {
-                looks.push(look);
-            }
+    /// [`Self::alike`], but for the class of their species.
+    fn alike_in_any_class(&self, other: &Self) -> bool {
+        self.compared_by(Species::any_class) == other.compared_by(Species::any_class)
+    }
+
+    fn compared_by(&self, species: impl Fn(&Species) -> Species) -> Self {
+        Self {
+            branch: 0,
+            left_out: Vec::new(),
+            species: self.species.iter().map(species).collect(),
+            ..self.clone()
         }
-        looks
+    }
+
+    /// The portrait of every species they may be of, `None` when the script fixes no one.
+    pub fn portrait(&self) -> Option<&str> {
+        let first = &self.species.first()?.portrait;
+        let same = self.species.iter().all(|each| each.portrait == *first);
+        first.fixed().filter(|_| same)
     }
 }
 
@@ -220,17 +295,53 @@ pub(crate) struct Hire {
     fired: Vec<Fired>,
     /// The events it always fires for the empire some days later.
     pub waiting: Vec<PendingEvent>,
-    /// It sets a variable or adds a deposit.
+    /// It leaves something to count by that `variables` and `deposits` have no place for.
     pub state: bool,
+    /// What it does to the variables of the empire, the window that offers the leader included.
+    pub variables: Variables,
+    /// The types of deposit it always adds to the capital.
+    pub deposits: Vec<String>,
     /// The global flags to write, which keep the leader from being offered again.
     pub global_flags: Vec<String>,
     /// The global flags it sets, and whether that, or taking one back, depends on a condition.
     set: Vec<(String, bool)>,
     /// The global flags it takes back that it did not set, and whether only on a condition.
     cleared: Vec<(String, bool)>,
-    pub country_flags: Vec<String>,
+    /// The flags it sets on the empire, and whether only on a condition.
+    pub country_flags: Vec<(String, bool)>,
     /// What else it does, said as the script says it, each once.
     pub left_out: Vec<String>,
+}
+
+/// What a script does to the variables of an empire.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct Variables {
+    /// Those it always sets, each to a number it says outright.
+    pub set: Vec<ScriptVariable>,
+    /// It changes one in some other way, which depends on the game.
+    changed: bool,
+}
+
+impl Variables {
+    /// Note what effect `key`, one that changes a variable, does as `node`, which only some games
+    /// run when it is `conditional`.
+    fn read(&mut self, script: &Script<'_>, key: &str, node: &Node, conditional: bool) {
+        let which = || script.field(node, "which");
+        if is_one_of(
+            &COUNTERS,
+            which().or_else(|| script.field(node, "variable")),
+        ) {
+            return;
+        }
+        let name = which().filter(|name| key == "set_variable" && !named_by_scope(name));
+        match (name, script.number(node, "value")) {
+            (Some(name), Some(value)) if !conditional => {
+                self.set.retain(|held| held.name != name);
+                self.set.push(ScriptVariable { name, value });
+            }
+            _ => self.changed = true,
+        }
+    }
 }
 
 /// A leader a window offers for hire, or one who takes turns with a ship or an army.
@@ -405,7 +516,10 @@ fn hired(
         reader.offered = reader.world.leaders.clone();
         // Who is hired is still read when making them ran out.
         reader.statements = 0;
-        reader.hire = Some(Hire::default());
+        reader.hire = Some(Hire {
+            variables: std::mem::take(&mut reader.window),
+            ..Hire::default()
+        });
         walk::block(&mut reader, &script, &at, option);
         reader.blocks(&script, &at, event, &["after"]);
         reader.follow_fired();
@@ -417,6 +531,11 @@ fn hired(
         reader = run(maker(gd, walks, parsed, id, &wanted)?);
     }
     let mut made = reader.hired()?;
+    if made.species.is_empty()
+        && let Some(target) = &made.species_target
+    {
+        made.species.extend(species_made_for(gd, target));
+    }
     made.unsure |= reader.world.lost;
     let fixes_none = |traits: &[String]| {
         let kind = |key| gd.leader_traits.get(key).map(|def| def.kind);
@@ -424,14 +543,50 @@ fn hired(
     };
     made.unsure |= made.rolled && fixes_none(&made.traits);
     let mut hire = reader.hire?;
-    hire.state |= made.variables;
-    for flag in &hire.country_flags {
+    hire.state |= made.variables || hire.variables.changed;
+    for (flag, _) in &hire.country_flags {
         once(&mut hire.left_out, country_flag_line(flag));
     }
     for line in &made.left_out {
         once(&mut hire.left_out, line.clone());
     }
     Some((made, hire))
+}
+
+/// The species a script makes and saves as global event target `target`, such as that of a fallen
+/// empire.
+fn species_made_for(gd: &GameData, target: &str) -> Option<Species> {
+    let scripts = &gd.scripts;
+    let named = scripts
+        .references(target)
+        .iter()
+        .filter_map(|site| match site.kind {
+            SiteKind::Event => Some(scripts.event(&site.owner)?.file.clone()),
+            SiteKind::ScriptedEffect => Some(scripts.effect(&site.owner)?.file.clone()),
+            SiteKind::Initializer | SiteKind::OnAction => None,
+        });
+    let files = gd.layout.files_in(FALLEN_EMPIRES_DIR).into_iter();
+    files.chain(named).find_map(|file| {
+        let parsed = scripts.parsed(&file)?;
+        let src = &parsed.src;
+        let mut makes = Vec::new();
+        find_deep(&parsed.root, "create_species", src, &mut makes);
+        let node = makes.into_iter().find(|node| {
+            let effect = node.find("effect", src);
+            let mut saves = effect
+                .into_iter()
+                .flat_map(|effect| effect.find_all(SAVES_TARGET[0], src));
+            saves.any(|name| name.scalar_str(src) == Some(target))
+        })?;
+        let mut reader = Reader::new(gd, World::default());
+        let at = At {
+            scope: Scope::Other,
+            root: Scope::Other,
+            branch: 0,
+        };
+        reader.create_species(&script_of(gd, &parsed), &at, node);
+        reader.world.species.into_iter().next()
+    })
 }
 
 /// What an event that makes the leader one of `wanted` names left: the events that lead to
@@ -555,6 +710,8 @@ struct World {
     last_leader: Option<usize>,
     /// How many branches were walked.
     branches: usize,
+    /// The branches that are a random list or a case of one, where a roll alone decides.
+    cases: HashMap<usize, Case>,
     /// More than [`STATEMENTS`] were met, so not all of them were read.
     lost: bool,
 }
@@ -563,6 +720,8 @@ struct World {
 enum Scope {
     /// The empire the event is for.
     Empire,
+    /// The capital of that empire.
+    Capital,
     Species(usize),
     Leader(usize),
     Other,
@@ -612,6 +771,8 @@ struct Reader<'a> {
     hire: Option<Hire>,
     /// The leaders made as they stood before that option.
     offered: Vec<Made>,
+    /// What the window does to the variables of the empire before that option.
+    window: Variables,
     /// A ship or an army was put away.
     put_away: bool,
     /// The leader being made, whose own `effect` is read.
@@ -639,6 +800,30 @@ fn when(line: String, conditional: bool) -> String {
     }
 }
 
+/// The classes of the empire's own species that take the last chance from `case`, one of a random
+/// list, with `modifier = { factor = 0 owner_main_species = { is_species_class = … } }`; `None`
+/// when it has a modifier of any other kind.
+fn barred(script: &Script<'_>, case: &Node) -> Option<Vec<String>> {
+    let modifiers = fields(script, case).into_iter();
+    let modifiers = modifiers.filter(|(key, ..)| key == "modifier");
+    modifiers
+        .map(|(_, _, modifier)| {
+            let none = script.number(modifier, "factor") == Some(0.0);
+            let mut guards = fields(script, modifier);
+            guards.retain(|(key, ..)| key != "factor");
+            let [(key, _, own)] = guards.as_slice() else {
+                return None;
+            };
+            match fields(script, own).as_slice() {
+                [(is, class, _)] if none && key == OWN_SPECIES && is == "is_species_class" => {
+                    class.clone()
+                }
+                _ => None,
+            }
+        })
+        .collect()
+}
+
 /// The line of [`Hire::left_out`] that says the hire sets `flag` on the empire.
 pub(super) fn country_flag_line(flag: &str) -> String {
     said("set_country_flag", Some(flag))
@@ -653,6 +838,16 @@ pub(super) fn is_story_flag(line: &str) -> bool {
 
 fn is_one_of(known: &[&str], name: Option<String>) -> bool {
     name.is_some_and(|name| known.contains(&name.as_str()))
+}
+
+/// Whether scope `key = node` is that of the empire's world which is its capital, and no other.
+fn is_capital(script: &Script<'_>, key: &str, node: &Node) -> bool {
+    let limits = node.find("limit", script.src());
+    let limits = limits
+        .map(|limit| fields(script, limit))
+        .unwrap_or_default();
+    OWNED_WORLDS.contains(&key)
+        && matches!(limits.as_slice(), [(limit, Some(yes), _)] if limit == "is_capital" && yes == "yes")
 }
 
 /// The event target `value` names, as `event_target:name`.
@@ -670,6 +865,7 @@ impl<'a> Reader<'a> {
             world,
             hire: None,
             offered: Vec::new(),
+            window: Variables::default(),
             put_away: false,
             making: None,
             calls: Vec::new(),
@@ -713,7 +909,9 @@ impl<'a> Reader<'a> {
                 self.event(&fired.id, fired.leader, true);
                 let does = self.hire.take().unwrap_or_default();
                 hire.ship |= does.ship;
-                hire.state |= does.state;
+                hire.state |= does.state
+                    || does.variables != Variables::default()
+                    || !does.deposits.is_empty();
                 next.extend(does.fired.into_iter().filter(|fired| !fired.later));
             }
             let after = &mut self.world.leaders[index];
@@ -766,15 +964,31 @@ impl<'a> Reader<'a> {
     fn hired(&self) -> Option<Made> {
         let index = self.hire.as_ref()?.leader?;
         let mut made = self.world.leaders[index].clone();
-        if let Some(offered) = self.offered.get(index) {
-            let others = self.offered.iter();
-            for other in others.filter(|other| other.name == offered.name && !other.alike(offered))
-            {
-                made.unsure = true;
-                made.species.extend(other.species.iter().cloned());
-            }
+        let Some(offered) = self.offered.get(index) else {
+            return Some(made);
+        };
+        let same_name = || (self.offered.iter()).filter(|other| other.name == offered.name);
+        if same_name().all(|other| other.alike(offered)) {
+            return Some(made);
+        }
+        let unchanged = made.species == offered.species;
+        made.species = (same_name().flat_map(|other| other.species.iter()))
+            .cloned()
+            .collect();
+        // One made in a case of a random list for each class is a roll of the class.
+        let own = |other: &Made| (other.species.iter()).all(|each| each.branch == other.branch);
+        let rolled =
+            same_name().all(|other| own(other) && other.alike_in_any_class(offered)) && unchanged;
+        if !rolled {
+            made.unsure = true;
+            made.species.iter_mut().for_each(|each| each.case = None);
         }
         Some(made)
+    }
+
+    /// Whether effect `key` changes a variable of the scope it stands in.
+    fn changes_variable(&self, key: &str) -> bool {
+        key.contains("variable") && self.gd.scripts.effect(key).is_none()
     }
 
     /// The scope `key` leads to, `None` when it names none.
@@ -795,6 +1009,7 @@ impl<'a> Reader<'a> {
             "root" => at.root,
             "root.owner" => Scope::Empire,
             "owner" if at.scope != Scope::Other || at.root == Scope::Other => Scope::Empire,
+            "capital_scope" if at.scope == Scope::Empire => Scope::Capital,
             "last_created_leader" => (self.world.last_leader).map_or(Scope::Other, Scope::Leader),
             "last_created_species" => {
                 let last = self.world.last_species.last();
@@ -815,6 +1030,7 @@ impl<'a> Reader<'a> {
     fn create_species(&mut self, script: &Script<'_>, at: &At, node: &Node) {
         let mut made = Species {
             branch: at.branch,
+            case: self.world.cases.get(&at.branch).cloned(),
             ..Species::default()
         };
         let mut effect = None;
@@ -822,7 +1038,7 @@ impl<'a> Reader<'a> {
             match key.as_str() {
                 // A class to roll is kept as written, for a normal one to be taken instead.
                 "class" => made.class = value.filter(|class| !named_by_scope(class)),
-                "portrait" => made.portrait = fixed(value),
+                "portrait" => made.portrait = Portrait::read(value),
                 "name_list" | "namelist" => made.name_list = fixed(value),
                 "immortal" => made.immortal = value.as_deref() == Some("yes"),
                 "traits" => {
@@ -872,7 +1088,12 @@ impl<'a> Reader<'a> {
                 "class" => made.class = fixed(value),
                 "tier" => made.tier = fixed(value),
                 "species" => {
-                    let indices = self.species_of(at, value.as_deref().unwrap_or_default());
+                    let name = value.as_deref().unwrap_or_default();
+                    let indices = self.species_of(at, name);
+                    made.species_target = target_name(name)
+                        .map(|target| target.trim_end_matches('?'))
+                        .filter(|target| !self.world.targets.contains_key(*target))
+                        .map(str::to_owned);
                     made.species = indices
                         .iter()
                         .map(|index| self.world.species[*index].clone())
@@ -1053,8 +1274,9 @@ impl<'a> Reader<'a> {
             "set_immortal" if sure => made.immortal = value == Some("yes"),
             "remove_all_traits" if sure => made.traits.clear(),
             "change_leader_portrait" if sure => {
+                let portrait = Portrait::read(value.map(str::to_owned));
                 for species in &mut made.species {
-                    species.portrait.clone_from(&fixed);
+                    species.portrait.clone_from(&portrait);
                 }
             }
             "set_gender" if sure => made.gender = fixed,
@@ -1084,6 +1306,8 @@ impl<'a> Reader<'a> {
                 }
                 _ => return false,
             },
+            // The scripts mark a leader for a day to get a trait past a restriction.
+            "set_timed_leader_flag" if script.number(node, "days").is_some_and(|d| d <= 1.0) => {}
             "remove_leader_flag" => made.flags.retain(|held| Some(held.as_str()) != value),
             "set_variable" | "change_variable" => {
                 if script.field(node, "which").as_deref() != Some(NEW_LEADER) {
@@ -1122,9 +1346,16 @@ impl<'a> Reader<'a> {
             "create_fleet" | "create_ship" => {
                 hire.ship = true;
             }
-            "add_deposit" => hire.state = true,
+            "add_deposit" => match plain {
+                Some(kind) if at.scope == Scope::Capital && !at.conditional() => {
+                    hire.deposits.push(kind.to_owned());
+                }
+                _ => hire.state = true,
+            },
             "change_variable" if is_one_of(&COUNTERS, script.field(node, "which")) => {}
-            "set_variable" | "change_variable" if at.scope == Scope::Empire => hire.state = true,
+            _ if at.scope == Scope::Empire && self.changes_variable(key) => {
+                hire.variables.read(script, key, node, at.conditional());
+            }
             "set_timed_country_flag" if is_one_of(&OFFER_FLAGS, script.field(node, "flag")) => {}
             "clear_global_event_target"
                 if value.is_some_and(|name| {
@@ -1149,12 +1380,18 @@ impl<'a> Reader<'a> {
                 None => return false,
             },
             "set_country_flag" if at.scope == Scope::Empire => match plain {
-                Some(flag) => once(&mut hire.country_flags, flag.to_owned()),
+                Some(flag) => {
+                    let mut held = hire.country_flags.iter_mut();
+                    match held.find(|(held, _)| held == flag) {
+                        Some((_, conditional)) => *conditional &= at.conditional(),
+                        None => hire.country_flags.push((flag.to_owned(), at.conditional())),
+                    }
+                }
                 None => return false,
             },
             "remove_country_flag" => hire
                 .country_flags
-                .retain(|held| Some(held.as_str()) != value),
+                .retain(|(held, _)| Some(held.as_str()) != value),
             _ if STARTS.contains(&key) => hire.story = true,
             _ if key.ends_with("_event") => {
                 let id = script
@@ -1298,7 +1535,20 @@ impl Visitor for Reader<'_> {
             "hidden_effect" => {
                 walk::block(self, script, at, node);
             }
-            "random_list" | "locked_random_list" | "random" | "while" => {
+            "random_list" | "locked_random_list" => {
+                let within = self.world.cases.get(&at.branch).cloned();
+                let at_list = self.sometimes(at);
+                let own = Case {
+                    list: at_list.branch,
+                    barred: Vec::new(),
+                };
+                let alone = within.or_else(|| (!at.conditional()).then_some(own));
+                self.world
+                    .cases
+                    .extend(alone.map(|case| (at_list.branch, case)));
+                walk::block(self, script, &at_list, node);
+            }
+            "random" | "while" => {
                 let at = self.sometimes(at);
                 walk::block(self, script, &at, node);
             }
@@ -1313,7 +1563,12 @@ impl Visitor for Reader<'_> {
             _ if TOLD.contains(&key) => {}
             // One case of a random list.
             _ if key.parse::<f64>().is_ok() => {
+                let list = self.world.cases.get(&at.branch).cloned();
                 let at = self.sometimes(at);
+                if let (Some(mut case), Some(barred)) = (list, barred(script, node)) {
+                    case.barred.extend(barred);
+                    self.world.cases.insert(at.branch, case);
+                }
                 walk::block(self, script, &at, node);
             }
             "create_species" => self.create_species(script, at, node),
@@ -1362,7 +1617,14 @@ impl Reader<'_> {
                 return;
             }
         }
-        if let Some(scope) = self.scope_of(at, key) {
+        if self.hire.is_none() && at.scope == Scope::Empire && self.changes_variable(key) {
+            self.window.read(script, key, node, at.conditional());
+            return;
+        }
+        if let Some(mut scope) = self.scope_of(at, key) {
+            if at.scope == Scope::Empire && is_capital(script, key, node) {
+                scope = Scope::Capital;
+            }
             if node.scalar_span().is_none() {
                 let hands_over =
                     scope == Scope::Other && node.find("set_owner", script.src()).is_some();

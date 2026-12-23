@@ -8,10 +8,13 @@ use crate::emit::leader::{ParagonLines, leader_entry};
 use crate::emit::quoted;
 use crate::entity::facts::leader::{died, leader_name};
 use crate::entity::facts::leader_roster::pool;
-use crate::entity::facts::paragon::{event_story, stories_leaving, story_can_start, trait_story};
+use crate::entity::facts::paragon::{
+    event_story, stories_leaving, story_can_start, trait_progress, trait_story,
+};
 use crate::entity::facts::species::species_row;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, Counter, SLOT_MASK, SlotTable};
+use crate::format::save::write::deposits;
 use crate::format::save::write::flags::{self, today};
 use crate::format::save::write::id_list::{Emptied, append_in, items, own_id, unlist_in};
 use crate::format::save::write::leader_edits::{check_fits, check_trait};
@@ -24,11 +27,12 @@ use crate::format::save::write::restore::{
 };
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::teardown::{some_id, some_ids};
+use crate::format::save::write::variables;
 use crate::format::save::{event_targets, pending_events};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
-use crate::ops::{Edit, Emitted, Op, OpError, Plan, Planned, SavedTable};
+use crate::ops::{Edit, Emitted, Op, OpError, Plan, Planned, SavedTable, ScriptVariable};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
 use crate::projections::read::{self, flag_value};
@@ -172,6 +176,8 @@ pub(crate) fn plan_set_empire(
         .collect();
     let mut carried: Vec<&str> = Vec::new();
     carried.extend(trait_story(&held).iter().flat_map(|s| s.country_flags));
+    let progress = trait_progress(&held);
+    carried.extend(progress.map(|progress| progress.country_flag));
     let waits = (stories_leaving(doc, from, &[leader]).into_iter())
         .find(|story| story_can_start(doc, country, story));
     if let Some(old) = live(doc, SavedTable::Country, from)? {
@@ -185,6 +191,14 @@ pub(crate) fn plan_set_empire(
             pending_event::add(edit, country, &[event])?;
             carried.push(story.country_flag);
         }
+        let counted = progress.and_then(|progress| {
+            let block = old.node.find(keys::VARIABLES, old.src)?;
+            Some(ScriptVariable {
+                name: progress.variable.to_owned(),
+                value: read::scalar_f64(block, progress.variable, old.src)?,
+            })
+        });
+        variables::add_missing(edit, counted.as_slice())?;
         if let Some(block) = old.node.find(keys::FLAGS, old.src) {
             let carried = (carried.into_iter())
                 .filter_map(|flag| Some((flag, flag_value(block.find(flag, old.src)?, old.src))))
@@ -203,12 +217,16 @@ pub(crate) fn plan_set_empire(
         edit.bytes().remove_statement(location.span());
     }
 
+    let counts_on = progress.and_then(|progress| progress.capital_deposit);
+    let deposits = deposits::add_to_capital(plan, doc, country, counts_on.as_slice())?;
+
     let description = Message::new("ops.moved_leader")
         .arg("leader", moved.named)
         .arg("from", named_country(&s.graph, from))
         .arg("to", named_country(&s.graph, country));
+    let undone = Message::new("ops.undid").arg("edit", description.clone());
     Ok(Planned {
-        inverse: saved.undoing(&description),
+        inverse: deposits::with_removals(&deposits, vec![saved.undoing(&description)], undone),
         description,
     })
 }

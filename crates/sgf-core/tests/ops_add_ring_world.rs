@@ -3,7 +3,7 @@
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::ops::{
-    NewMegastructure, NewMegastructurePlace, NewRingWorld, Op, RingQuadrant, RingVariable,
+    NewMegastructure, NewMegastructurePlace, NewRingWorld, Op, RingQuadrant, ScriptVariable,
     TimedModifier,
 };
 use sgf_core::session::Session;
@@ -370,7 +370,7 @@ fn clearing_a_planet_a_megastructure_stands_on() {
 
 fn counted(value: f64) -> NewRingWorld {
     NewRingWorld {
-        system_variables: vec![RingVariable {
+        system_variables: vec![ScriptVariable {
             name: "ring_segments".to_owned(),
             value,
         }],

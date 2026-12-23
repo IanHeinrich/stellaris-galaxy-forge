@@ -1,0 +1,123 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Added the paragon militarist1 #469762053 to Test Empire #0
+inverse: RestoreEntities "Undid: Added the paragon militarist1 #469762053 to Test Empire #0"
+  Country 0 (76817 bytes)
+  Leader 469762053 (0 bytes)
+  LastCreatedLeader 0 (28 bytes)
+  GlobalFlags 0 (459 bytes)
+  EventTarget 90 (0 bytes)
+
+--- gamestate
++++ gamestate
+@@ -417928,7 +417928,7 @@
+ 		starting_system=169
+ 		owned_leaders=
+ 		{
+-			587202589 385875995 452984858 452984857 452984856 154 
++			587202589 385875995 452984858 452984857 452984856 154 469762053 
+ 		}
+ 		owned_armies=
+ 		{
+@@ -692226,7 +692226,67 @@
+ 		level=1
+ 		bonus_skill_level=0
+ 	}
+-	452984837=none
++	469762053=
++	{
++		name=
++		{
++			full_names=
++			{
++				key="NAME_militarist1"
++			}
++			use_full_regnal_name=yes
++		}
++		species=13
++		portrait="aqu9"
++		gender=male
++		country=0
++		creator=0
++		class="commander"
++		tier="leader_tier_renowned"
++		date=		"2201.03.25"
++		recruitment_date=		"2201.03.25"
++		age=45
++		flags=
++		{
++			renowned_militarist1=62818656
++		}
++		variables=
++		{
++			leader_pending_negative_traits_unmodified=1
++		}
++		ethic="ethic_militarist"
++		background_planet=
++		{
++			type=planet
++			reference=4294967295
++		}
++		custom_description="militarist1"
++		custom_catch_phrase="militarist1_catch_phrase"
++		design=
++		{
++			gender=male
++			name=
++			{
++				full_names=
++				{
++					key="NAME_militarist1"
++				}
++				use_full_regnal_name=yes
++			}
++			portrait="aqu9"
++			texture=0
++			attachment=0
++			clothes=0
++			leader_class="commander"
++		}
++		traits="subclass_commander_councilor"
++		traits="leader_trait_military_overseer"
++		traits="leader_trait_fleet_organizer"
++		traits="leader_trait_artillerist"
++		traits="leader_trait_melancholic"
++		level=4
++		bonus_skill_level=0
++	}
+ 	469762054=
+ 	{
+ 		name=
+@@ -1062283,7 +1062343,7 @@
+ }
+ last_created_fleet=524
+ last_created_ship=2308
+-last_created_leader=16777267
++last_created_leader=469762053
+ last_created_army=390
+ last_created_design=16779694
+ army=
+@@ -1140248,6 +1140308,7 @@
+ 	}
+ 	gray_goo_crisis_set=62808000
+ 	active_gray_goo=62808000
++	militarist_leader_1=62818656
+ }
+ saved_event_target=
+ {
+@@ -1140879,6 +1140940,13 @@
+ 	opener_id=4294967295
+ 	name="fotd_seperatist_planet16777220"
+ }
++saved_event_target=
++{
++	type=leader
++	id=469762053
++	opener_id=4294967295
++	name="renowned_militarist1"
++}
+ ship_design=
+ {
+ 	0=none

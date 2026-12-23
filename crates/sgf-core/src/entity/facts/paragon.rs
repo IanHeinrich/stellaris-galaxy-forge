@@ -48,6 +48,46 @@ pub fn trait_story<T: AsRef<str>>(traits: &[T]) -> Option<&'static TraitStory> {
         .find(|story| traits.iter().any(|key| key.as_ref() == story.trait_key))
 }
 
+/// How far a leader with a trait has come, which the empire they serve holds.
+pub(crate) struct TraitProgress {
+    trait_key: &'static str,
+    /// The flag the hire sets, which the events that count further can ask for.
+    pub country_flag: &'static str,
+    /// The variable that counts.
+    pub variable: &'static str,
+    /// The deposit on the empire's capital whose effects grow by the count, where the trait's own
+    /// don't.
+    pub capital_deposit: Option<&'static str>,
+}
+
+const TRAIT_PROGRESS: [TraitProgress; 3] = [
+    TraitProgress {
+        trait_key: "leader_trait_nomadic_revenant",
+        country_flag: "hired_nomadic_revenant",
+        variable: "revenant_oath",
+        capital_deposit: None,
+    },
+    TraitProgress {
+        trait_key: "leader_trait_nomadic_caregiver",
+        country_flag: "hired_nomadic_caregiver",
+        variable: "caregiver_contracts_completed",
+        capital_deposit: None,
+    },
+    TraitProgress {
+        trait_key: "leader_trait_nomadic_champion",
+        country_flag: "hired_nomadic_champion",
+        variable: "champion_trophies_collected",
+        capital_deposit: Some("d_trophy_hall"),
+    },
+];
+
+/// What the empire of a leader with the traits `traits` holds of how far they have come.
+pub(crate) fn trait_progress(traits: &[&str]) -> Option<&'static TraitProgress> {
+    TRAIT_PROGRESS
+        .iter()
+        .find(|progress| traits.contains(&progress.trait_key))
+}
+
 /// A story the hire starts by an event it leaves waiting on the empire.
 pub struct EventStory {
     pub story: ParagonStory,

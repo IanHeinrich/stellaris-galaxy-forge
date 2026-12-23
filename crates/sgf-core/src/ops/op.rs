@@ -847,22 +847,29 @@ pub enum Op {
         country: u32,
         leader: Box<NewLeader>,
     },
-    /// A paragon, a named leader the game's scripts make once, last in an empire's
-    /// `owned_leaders`. The leader is written as [`Op::AddLeader`] writes one, with the lines a
-    /// paragon's entry has beside them, and as a species of their own, a `species_db` row past
-    /// the highest. The global `saved_event_target` named `event_target` names them: the save's
-    /// one when it has it, as after they died, else a new one. Each of `global_flags` the save
-    /// lacks is set on its date, and so is each of `country_flags` the country lacks, in its
-    /// `flags`. Each of `events` not waiting on the country already is left there as
-    /// [`Op::AddGray`] leaves one. `last_created_species_ref` stays, as the game numbers its next
-    /// species past the row. An empire at its leader cap is not refused, and neither is a paragon
-    /// who died or left. Refused are what [`Op::AddLeader`] refuses in a leader or a country, a
-    /// word of the species, the target, a flag or an event that is empty or cannot be written,
-    /// `events` for a country without a `standard_event_module`, and a paragon [`get_paragon_presence`](crate::entity::get_paragon_presence) finds alive. One with
+    /// A paragon, a named leader the game's scripts make once, last in an empire's `owned_leaders`.
+    /// The leader is written as [`Op::AddLeader`] writes one, with the lines a paragon's entry has
+    /// beside them, and as a species of their own, a `species_db` row past the highest, or as the
+    /// species of the save `species` names. The global `saved_event_target` named `event_target`
+    /// names them: the save's one when it has it, as after they died, else a new one. Each of
+    /// `global_flags` the save lacks is set on its date, and so is each of `country_flags` the
+    /// country lacks, in its `flags`. Each of `variables` the country lacks goes in its place by
+    /// name in the country's `variables`, and one it has keeps its value. Each of
+    /// `capital_deposits` the planet of the country's capital has none of is added to it as
+    /// [`Op::AddDeposit`] adds one, and a country without such a planet gets none. Each of `events`
+    /// not waiting on the country already is left there as [`Op::AddGray`] leaves one.
+    /// `last_created_species_ref` stays, as the game numbers its next species past the row. An
+    /// empire at its leader cap is not refused, and neither is a paragon who died or left. Refused
+    /// are what [`Op::AddLeader`] refuses in a leader or a country, a word of the species, the
+    /// target, a flag, a variable, a deposit or an event that is empty or cannot be written, a
+    /// variable listed twice or with a value that is no finite number, a species the save does not
+    /// hold, `events` for a country without a `standard_event_module`, and a paragon
+    /// [`get_paragon_presence`](crate::entity::get_paragon_presence) finds alive. One with
     /// `global_flags` is refused too in a save without a top-level `flags` block, as
     /// [`Op::AddFlag`] is, though every save the game writes has one. The inverse is the
-    /// [`Op::RestoreEntities`] that takes both rows out and writes back what this rewrote.
-    /// Stellaris 4.x save documents only.
+    /// [`Op::RestoreEntities`] that takes the rows out and writes back what this rewrote, in a
+    /// batch after an [`Op::RemoveDeposit`] for each deposit added. Stellaris 4.x save documents
+    /// only.
     AddParagon {
         country: u32,
         paragon: Box<NewParagon>,
@@ -913,14 +920,19 @@ pub enum Op {
     /// A leader an empire owns moved to `country`, ruler and heir included: they leave what
     /// [`Op::RemoveLeader`] takes a leader from, but `saved_leaders`, and go last in the new
     /// empire's `owned_leaders`, posted nowhere, with its id as their `country`. Their `creator`,
-    /// species, traits and flags stay. When the game starts a story from one of their traits, as
-    /// it does from Keides', the new empire also gets each flag that stops it which the old one
-    /// holds, with its value, and the old one keeps them. An event [`Op::RemoveLeader`] would take
-    /// goes over with the days it has left, and its flag with it, where
+    /// species, traits and flags stay. When the game starts a story from one of their traits, as it
+    /// does from Keides', the new empire also gets each flag that stops it which the old one holds,
+    /// with its value, and the old one keeps them. When the old empire counts how far a leader with
+    /// one of their traits has come, as it does for Orun Veyth, the new one gets the count and the
+    /// flag beside it in the same way, unless it has its own. The deposit that count works through,
+    /// as Th'aal Hask'Guron's does, is added to the new empire's capital as [`Op::AddParagon`] adds
+    /// one, and the old capital keeps its own. An event [`Op::RemoveLeader`] would take goes over
+    /// with the days it has left, and its flag with it, where
     /// [`story_can_start`](crate::entity::story_can_start). A leader the save does not hold or
-    /// keeps as dead, one no empire owns, a country without `owned_leaders` and the empire that
-    /// has them already are refused. The inverse is the [`Op::RestoreEntities`] that writes back
-    /// every entity it rewrote. Stellaris 4.x save documents only.
+    /// keeps as dead, one no empire owns, a country without `owned_leaders` and the empire that has
+    /// them already are refused. The inverse is the [`Op::RestoreEntities`] that writes back every
+    /// entity it rewrote, in a batch after an [`Op::RemoveDeposit`] for a deposit added. Stellaris
+    /// 4.x save documents only.
     SetLeaderEmpire {
         leader: u32,
         country: u32,
