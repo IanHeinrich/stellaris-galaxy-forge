@@ -410,6 +410,48 @@ fn a_doubled_dollar_is_not_a_placeholder() {
     assert_eq!(loc.resolve_template(&seq), "$2ORD$");
 }
 
+#[test]
+fn a_part_of_a_name_keeps_the_spaces_at_its_ends() {
+    let (_dir, gd) = common::hand_written(&[
+        ("common/scripted_variables/00_fx.txt", ""),
+        (
+            "localisation/english/a_l_english.yml",
+            "\u{feff}l_english:\n High_:0 \"High \"\n _Prime:0 \" Prime\"\n SPEC_Ven:0 \"Ven\"\n SPEC_Ven_pl:0 \"Vens\"\n\
+         fleet:0 \"$name$'s Fleet\"\n pair:0 \"$1$ $2$\"\n adj_NNn:0 \"*nish $1$\"\n legion:0 \" $C$.\u{a0}Legion\"\n",
+        ),
+    ]);
+    let name = |template: NameTemplate| gd.loc.resolve_template(&template);
+    let high = |base: &str| {
+        template(
+            "$affix$$base$",
+            vec![("base", plain(base)), ("affix", plain("High_"))],
+        )
+    };
+    assert_eq!(name(high("SPEC_Ven")), "High Ven");
+    assert_eq!(name(high("SPEC_Ven_pl")), "High Vens");
+    assert_eq!(
+        name(template(
+            "%ADJECTIVE%",
+            vec![("adjective", high("SPEC_Ven")), ("1", literal("Hegemony"))]
+        )),
+        "High Venish Hegemony"
+    );
+    let prime = template(
+        "$1$$2$",
+        vec![("1", high("SPEC_Ven")), ("2", plain("_Prime"))],
+    );
+    assert_eq!(name(prime), "High Ven Prime");
+    // The whole name has none, nor does a part whose last slot nothing fills.
+    assert_eq!(name(plain("High_")), "High");
+    let half = template("pair", vec![("1", plain("SPEC_Ven"))]);
+    assert_eq!(name(template("fleet", vec![("name", half)])), "Ven's Fleet");
+    let legion = template(
+        "%SEQ%",
+        vec![("fmt", plain("legion")), ("num", literal("2"))],
+    );
+    assert_eq!(name(legion), "2.\u{a0}Legion");
+}
+
 fn adjective_of(loc: &Localisation, noun: NameTemplate) -> String {
     loc.resolve_template(&template(
         "%ADJECTIVE%",

@@ -45,10 +45,15 @@ impl Localisation {
     /// placeholder consumed appended in order. Without game data the caller shows
     /// [`NameTemplate::stand_in`] instead.
     pub fn resolve_template(&self, name: &NameTemplate) -> String {
-        self.resolve(name, &[], 0).text
+        let text = self.resolve(name, &[], 0).text;
+        match name.literal {
+            true => text,
+            false => text.trim().to_owned(),
+        }
     }
 
     /// `template` in the form its place in a longer name asks for with `context`, such as `gen`.
+    /// It has a space at each end where its entry has one, as `High ` in `$affix$$base$` does.
     fn resolve(&self, template: &NameTemplate, context: &[String], depth: usize) -> Named {
         if template.literal {
             return Named::plain(template.key.clone());
@@ -128,16 +133,21 @@ impl Localisation {
                 None => String::new(),
             }
         });
+        let starts = entry.text.starts_with(char::is_whitespace);
+        let mut ends = entry.text.ends_with(char::is_whitespace);
         let mut parts = vec![filled];
         for v in &template.variables {
             if !consumed.contains(&v.name.as_str()) {
                 let named = self.resolve(&v.value, context, depth + 1);
                 pass_on(&v.name, &named);
                 parts.push(named.text);
+                ends = false;
             }
         }
+        let edge = |spaced| if spaced { " " } else { "" };
+        let text = collapse(&parts.join(" "));
         Named {
-            text: collapse(&parts.join(" ")),
+            text: format!("{}{text}{}", edge(starts), edge(ends)),
             tags,
         }
     }
@@ -149,12 +159,12 @@ impl Localisation {
         if !noun.literal && noun.variables.is_empty() {
             let explicit = self
                 .entry(&format!("{}_adj", noun.key))
-                .filter(|text| !text.is_empty());
+                .filter(|text| !text.trim().is_empty());
             if let Some(text) = explicit {
-                return self.with_adjective_slot(choose(&text, tags).text, tags);
+                return self.with_adjective_slot(choose(text.trim(), tags).text, tags);
             }
         }
-        self.adjectivize(&self.resolve(noun, &[], depth).text, tags)
+        self.adjectivize(self.resolve(noun, &[], depth).text.trim(), tags)
     }
 
     /// The pattern for the noun's last two letters, else its last letter, else the

@@ -228,10 +228,10 @@ impl Localisation {
     }
 
     /// `key`'s entry as [`Self::get`] shows it, with every grammatical variant and tag kept for
-    /// [`choose`](super::grammar::choose).
+    /// [`choose`](super::grammar::choose), and the spaces at its ends for the name it is part of.
     pub(crate) fn entry(&self, key: &str) -> Option<String> {
         let resolved = self.resolve_key(key, &mut Vec::new())?;
-        Some(strip_markup(&resolved, Scopes::Drop).trim().to_owned())
+        Some(strip_markup(&resolved, Scopes::Drop))
     }
 
     /// `key`'s entry with references substituted. A reference to a key on
