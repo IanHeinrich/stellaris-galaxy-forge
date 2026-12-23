@@ -1,5 +1,6 @@
 //! Saves made to take far more memory, or stack, than their size once they are read.
 use std::path::Path;
+use std::time::{Duration, Instant};
 
 use sgf_core::cst;
 use sgf_core::document::{self, Document};
@@ -7,6 +8,7 @@ use sgf_core::entity::{EntityAddr, EntityKind, get_entity};
 use sgf_core::ops::Op;
 use sgf_core::scan::{self, Value};
 use sgf_core::session::{Session, SessionError};
+use sgf_core::views::FlagValue;
 
 use crate::common::SAMPLE;
 
@@ -125,6 +127,23 @@ fn a_planet_a_system_lists_again_is_read_once() {
     };
     // The first planet system 0 lists.
     assert_eq!(bodies(&"planet=636 ".repeat(1_000)), bodies(""));
+}
+
+#[test]
+fn hundreds_of_thousands_of_flags_are_read_at_once_each_with_its_first_value() {
+    const FLAGS: usize = 300_000;
+    let names: String = (0..FLAGS).map(|i| format!("made_{i}=1 ")).collect();
+    let doc = sample_with("galactic_object", &format!("flags={{ {names} made_0=2 }} "));
+    let started = Instant::now();
+    let session = Session::from_document(None, doc).expect("open");
+    let took = started.elapsed();
+    let flags = &session.graph().systems[&0].flags;
+    assert_eq!(flags.len(), FLAGS);
+    assert_eq!(flags[0].name, "made_0");
+    assert_eq!(flags[0].value, FlagValue::Plain { date: 1 });
+    // Under a second when each flag is looked up once, over a minute when it is compared with
+    // every flag before it.
+    assert!(took < Duration::from_secs(15), "took {took:?}");
 }
 
 #[test]
