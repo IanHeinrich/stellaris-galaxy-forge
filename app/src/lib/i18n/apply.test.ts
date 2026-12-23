@@ -7,7 +7,8 @@ import { main } from "../../../scripts/l10n.mjs";
 
 const MOONS = { one: "{n} moon", other: "{n} moons" };
 
-describe("the apply command", () => {
+// These pass 5 seconds on a machine that is compiling.
+describe("the apply command", { timeout: 20_000 }, () => {
   let dir: string;
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "l10n-"));
