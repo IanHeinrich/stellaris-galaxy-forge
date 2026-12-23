@@ -41,6 +41,12 @@
   align-items: center;
 }
 
+.ins-head.pl-head,
+.ins-head.ins-star-head {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
 .ins-head-action {
   margin-left: auto;
   white-space: nowrap;
