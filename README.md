@@ -399,13 +399,14 @@ current approach holds up across game updates, and what people ask for.
 
 ## Bugs and requests
 
-If you find a bug or want to request something, open an issue on
-[GitHub](https://github.com/IanHeinrich/stellaris-galaxy-forge/issues).
-[CONTRIBUTING.md](CONTRIBUTING.md) says what helps in a report. If you
-don't have a GitHub account, leave a comment on the
-[Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137)
-instead. If possible, attach the save or scenario file where the problem
-occurred. That makes it much easier to investigate.
+Found a bug? [Report it from inside Galaxy Forge](https://ianheinrich.github.io/stellaris-galaxy-forge/reference/report-a-bug).
+You don't need an account. Your save or scenario goes with the report
+unless you untick it, and it makes the bug much easier to find.
+
+To request something, open an issue on
+[GitHub](https://github.com/IanHeinrich/stellaris-galaxy-forge/issues) or
+leave a comment on the
+[Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137).
 
 ## Installing
 
