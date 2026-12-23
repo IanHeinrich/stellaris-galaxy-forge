@@ -24,12 +24,13 @@ use tokio::time::{sleep, timeout};
 
 use crate::commands::{BUG_REPORT_EVENT, blocking};
 use crate::log::{self, Log};
+use crate::shared_folder::SharedFolder;
 use crate::state::relock;
 use crate::views::{
     BugPlace, BugReportFailure, BugReportFile, BugReportFileKind, BugReportForm, BugReportOutcome,
     BugReportPhase, MissingFile, MissingReason,
 };
-use files::{Attachment, Folder, Found};
+use files::{Attachment, Found};
 use server::{Server, Ticket, Trouble, own_page, segment};
 
 const URL: &str = "https://forge-reports.heinrich.dev";
@@ -82,8 +83,9 @@ fn base_url(debug: bool, other: Option<String>) -> Url {
 pub struct BugReportState {
     /// Unset, nothing is ever sent.
     origin: OnceLock<Origin>,
-    /// Unset, no file is ever sent.
-    folder: OnceLock<Folder>,
+    /// Where the copies on their way are. An app that ends while it sends leaves its copies
+    /// behind, for the next start to delete. Unset, no file is ever sent.
+    folder: OnceLock<SharedFolder>,
     /// Held while a report is on its way. Dropping it cancels.
     going_on: Mutex<Option<watch::Sender<()>>>,
     unanswered: Mutex<Option<Unanswered>>,
@@ -114,7 +116,8 @@ impl BugReportState {
     /// Keep the copies of files on their way in `folder`, set once, and delete what an earlier
     /// run left there.
     pub fn copy_to(&self, folder: PathBuf) {
-        self.folder.get_or_init(|| Folder::at(folder));
+        self.folder
+            .get_or_init(|| SharedFolder::at(folder, |_| true));
     }
 
     /// The ticket of the last report, if its answer never came and it was the same report.

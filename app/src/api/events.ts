@@ -11,6 +11,7 @@ import {
   DOCUMENT_CHANGED_EVENT,
   GAME_DATA_CHANGED_EVENT,
   KNOWN_PROBLEMS_CHANGED_EVENT,
+  LINK_EVENT,
   PROGRESS_EVENT,
   UPDATE_PROGRESS_EVENT,
 } from "../generated/shell";
@@ -42,6 +43,11 @@ export function onKnownProblemsChanged(handler: () => void): Promise<UnlistenFn>
 /** Subscribe to the shell crashing in a way the app lives on from. */
 export function onCrashed(handler: () => void): Promise<UnlistenFn> {
   return listen(CRASHED_EVENT, () => handler());
+}
+
+/** Subscribe to a `galaxyforge://` link being opened, which `takeLink` then takes. */
+export function onLink(handler: () => void): Promise<UnlistenFn> {
+  return listen(LINK_EVENT, () => handler());
 }
 
 /** Subscribe to the download an install drives; resolves to the unsubscribe function. */

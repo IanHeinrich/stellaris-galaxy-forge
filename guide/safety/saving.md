@@ -46,7 +46,7 @@ Cancel writes nothing. Either way, the
 next save.
 
 Both are bugs in Galaxy Forge, so please
-[report them](../reference/troubleshooting.md#report-a-bug). To save
+[report them](../reference/report-a-bug.md). To save
 without them, undo your edits one at a time and save after each, until the
 save goes through.
 

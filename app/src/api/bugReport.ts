@@ -31,6 +31,11 @@ export function cancelBugReport(): Promise<void> {
   return invoke<void>("cancel_bug_report");
 }
 
+/** Whether a `galaxyforge://` link asks for the bug report form: true once for each. */
+export function takeLink(): Promise<boolean> {
+  return invoke<boolean>("take_link");
+}
+
 /** Whether the previous run crashed; true only the first time it is asked. */
 export function crashedLastTime(): Promise<boolean> {
   return invoke<boolean>("crashed_last_time");

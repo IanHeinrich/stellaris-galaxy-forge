@@ -24,6 +24,7 @@ mod flags;
 mod gamedata;
 mod handlers;
 mod known_problems;
+mod link;
 mod listing;
 mod megastructure_fits;
 mod move_planet;

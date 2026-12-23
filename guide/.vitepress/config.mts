@@ -172,6 +172,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'FAQ', link: '/reference/faq' },
       { text: 'Troubleshooting', link: '/reference/troubleshooting' },
+      { text: 'Report a bug', link: '/reference/report-a-bug' },
       { text: 'Glossary', link: '/reference/glossary' },
       { text: 'Keyboard shortcuts', link: '/reference/keys' },
       { text: 'Supported game versions', link: '/reference/versions' },
@@ -224,7 +225,7 @@ export default defineConfig({
     nav: [
       { text: 'Download', link: '/start/install-and-update' },
       { text: 'Roadmap', link: '/reference/roadmap' },
-      { text: 'Report a bug', link: `${repo}/issues` },
+      { text: 'Report a bug', link: '/reference/report-a-bug' },
       { text: 'Workshop', link: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137' },
       { component: 'GuideVersion', props: { text: `Guide for ${version}` } }
     ],

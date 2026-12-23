@@ -101,7 +101,7 @@ through. Galaxy Forge doesn't write a save with this problem over your
 own. If you saved it as a copy, don't play the copy. The save skips a system's number, names something that is not there,
 or has two parts that disagree, in a way that can crash the game or break
 a wormhole. If you didn't expect it,
-[report a bug](../reference/troubleshooting.md#report-a-bug) with the save
+[report a bug](../reference/report-a-bug.md) with the save
 you opened.
 
 ### Links in the save disagree
@@ -112,7 +112,7 @@ This is rare in saves Stellaris wrote, and the game may cope with it.
 Some of these do harm: a colony on a planet that names no colony loses
 its stability and stops working.
 If you didn't expect this,
-[report a bug](../reference/troubleshooting.md#report-a-bug) with that
+[report a bug](../reference/report-a-bug.md) with that
 save and the issue's text.
 
 ## Positions and space

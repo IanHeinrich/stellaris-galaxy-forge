@@ -175,5 +175,5 @@ as initializer editing and galaxies that don't need Paint a Galaxy.
 ## Report a bug
 
 If a save changes lines you didn't edit, that's a bug.
-[Report it](../reference/troubleshooting.md#report-a-bug) with the
+[Report it](../reference/report-a-bug.md) with the
 scenario, or the smallest part of it that shows the problem.

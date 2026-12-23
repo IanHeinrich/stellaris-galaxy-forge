@@ -183,8 +183,11 @@ The Tauri 2 shell, `sgf-app`.
 | `src/known_problems.rs` | Downloading the list of edits known to be broken (`compat/known-problems.json`), keeping its last good copy, and matching it to the installed Stellaris version for the open session |
 | `src/bug_report/` | Sending a bug report. `mod.rs` takes it through its steps, `server.rs` asks the report server and reads its answers, and `files.rs` finds the files and copies what is sent |
 | `src/web.rs` | The set-up of the HTTP client that the two above share |
+| `src/link/` | The `galaxyforge://report-a-bug` link. `mod.rs` reads it and gives it to the web view, and `handover.rs` passes it to a copy of the app that already runs |
+| `src/shared_folder.rs` | A folder the running copies of the app share, and whether another copy runs |
 | `src/views.rs` | The shell's own IPC types: the answers of the adds, Prepare's preview and edit, the updater, the bug report, and the document watcher's report |
-| `src/watch/` | Watches the install and mod roots game data was read from (`mod.rs`, `guard.rs`), and the open document's file (`document.rs`). `file.rs` watches one file for the document and for the install's version |
+| `src/watch/` | Watches the install and mod roots game data was read from (`mod.rs`, `guard.rs`), and the open document's file (`document.rs`). `file.rs` watches one file for the document and for the install's version, and a folder for links |
+| `linux.desktop` | The desktop entry of the Linux packages: Tauri's own with `%u`, without which no link reaches the app |
 | `tests/` | The commands end to end on the sample save. `constants.rs` writes `app/src/generated/shell.ts`: the event names and the releases and guide URLs |
 
 ### `app/src`
@@ -443,6 +446,25 @@ the app runs.
 `Held::before_edits` in `state.rs` knows the backup with the file as it was
 before this session's edits. A debug build sends to the address in
 `SGF_REPORTS_URL` when it is set.
+
+`galaxyforge://report-a-bug` opens the form. The installers register the
+scheme from `plugins.deep-link` in `tauri.conf.json`, which the Tauri
+bundler reads. The app itself registers nothing, so the no-install zip has
+no link. Any web page can open a link, so it takes no parameters, and any
+other link of the scheme only brings the app up.
+
+On Windows and Linux a link starts the app. If another copy runs, `run`
+hands the link over before it opens a window: it leaves a file in the
+`links` folder of the app's cache and waits up to four seconds. The running
+copy's web view answers with `take_link`, so a copy that hangs or is closing
+never takes a link, and the launch then opens it itself. An ordinary launch
+hands nothing over, so two copies can still run side by side. macOS gives
+the link to the running copy as an event.
+
+`bugReportStore` opens the form over any dialog that is up and leaves that
+dialog as it was. It waits for a document that is loading or saving and for
+an update that is installing. The link is lost if the update ends the app,
+because a form opened sooner would close with what the player had typed.
 
 ## Ownership
 
