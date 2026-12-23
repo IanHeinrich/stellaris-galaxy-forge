@@ -1,5 +1,6 @@
 //! Tauri shell: the commands in [`commands`] are the whole IPC surface.
 
+pub mod bug_report;
 pub mod commands;
 pub mod editors;
 pub mod game;
@@ -8,6 +9,7 @@ pub mod log;
 pub mod state;
 pub mod views;
 pub mod watch;
+pub mod web;
 
 use sgf_gamedata::textures::Textures;
 use tauri::{AppHandle, Builder, Manager, RunEvent, Runtime};
@@ -24,6 +26,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         .manage(watch::document::DocumentWatchState::default())
         .manage(state::UpdateState::default())
         .manage(known_problems::KnownProblemsState::default())
+        .manage(bug_report::BugReportState::default())
         .manage(editors::PickedProgramFile::default())
         .manage(editors::PendingProgram::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -201,7 +204,10 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::allow_known_problems,
             commands::log_failure,
             commands::log_app_error,
-            commands::problem_report,
+            commands::bug_report,
+            commands::bug_report_files,
+            commands::send_bug_report,
+            commands::cancel_bug_report,
             commands::crashed_last_time,
             commands::edit_crashed,
             commands::open_log_folder,
@@ -222,6 +228,11 @@ pub fn run() {
     if let Some(origin) = known_problems::Origin::of_build(app.handle()) {
         app.state::<known_problems::KnownProblemsState>()
             .read_from(origin);
+    }
+    let bug_reports = app.state::<bug_report::BugReportState>();
+    bug_reports.send_to(bug_report::Origin::of_build());
+    if let Ok(dir) = app.path().app_cache_dir() {
+        bug_reports.copy_to(dir.join("bug-report"));
     }
     if let Ok(dir) = app.path().app_local_data_dir() {
         app.state::<state::BackupRecords>()

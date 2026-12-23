@@ -271,7 +271,7 @@ fn a_list_in_force_is_logged_with_what_it_turns_off_and_what_was_skipped() {
         "{log:?}"
     );
     let report: String =
-        invoke(&app.w, "problem_report", json!({ "language": "en" })).expect("a report");
+        invoke(&app.w, "bug_report", json!({ "language": "en" })).expect("a report");
     assert!(
         report.contains("- Known problems: off: Moving a system\n"),
         "{report}"

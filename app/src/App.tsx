@@ -39,7 +39,7 @@ import { useGameDataStore } from "./store/gameDataStore";
 import { useT } from "./store/languageStore";
 import { useLayoutStore } from "./store/layoutStore";
 import { usePaintModStore } from "./store/paintModStore";
-import { useProblemReportStore } from "./store/problemReportStore";
+import { useBugReportStore } from "./store/bugReportStore";
 import { useBarMode, useSceneSystem } from "./store/sceneStore";
 import { useUpdateStore } from "./store/updateStore";
 
@@ -159,7 +159,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    void useProblemReportStore.getState().start();
+    void useBugReportStore.getState().start();
   }, []);
 
   useEffect(() => {
@@ -177,7 +177,10 @@ function App() {
 
   useEffect(() => {
     const unlisten = getCurrentWindow().onCloseRequested(async (e) => {
-      if (!(await useFileSessionStore.getState().confirmDiscard())) e.preventDefault();
+      const stay =
+        !(await useBugReportStore.getState().confirmLeave()) ||
+        !(await useFileSessionStore.getState().confirmDiscard());
+      if (stay) e.preventDefault();
     });
     return () => void unlisten.then((f) => f());
   }, []);

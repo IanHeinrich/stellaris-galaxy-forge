@@ -7,7 +7,7 @@ import { useKnownProblemsStore } from "../../store/knownProblemsStore";
 import { useLayoutStore } from "../../store/layoutStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
-import { useProblemReportStore } from "../../store/problemReportStore";
+import { useBugReportStore } from "../../store/bugReportStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
 import { useSpecialPickerStore } from "../../store/specialPickerStore";
 import { useStarBuilderStore } from "../../store/starBuilderStore";
@@ -32,7 +32,7 @@ import { FeZoneFitDialog } from "./FeZoneFitDialog";
 import { KnownProblemDialog } from "./KnownProblemDialog";
 import { KnownProblemsDialog } from "./KnownProblemsDialog";
 import { MapTooltip } from "./MapTooltip";
-import { ProblemReportDialog } from "./ProblemReportDialog";
+import { BugReportDialog } from "./BugReportDialog";
 import { SaveAnywayDialog } from "./SaveAnywayDialog";
 import { SaveIssuesDialog } from "./SaveIssuesDialog";
 import { UpdateDialog } from "./UpdateDialog";
@@ -50,7 +50,7 @@ export interface Overlay {
 
 const file = () => useFileSessionStore.getState();
 const layout = () => useLayoutStore.getState();
-const report = () => useProblemReportStore.getState();
+const report = () => useBugReportStore.getState();
 
 /** Every dialog, menu and tooltip over the map, each above the ones before it. */
 export const OVERLAYS: readonly Overlay[] = [
@@ -162,13 +162,13 @@ export const OVERLAYS: readonly Overlay[] = [
   },
   {
     Shown: CrashDialog,
-    useOpen: () => useProblemReportStore((s) => s.crash),
+    useOpen: () => useBugReportStore((s) => s.crash),
     close: () => report().closeCrash(),
     quiet: true,
   },
   {
-    Shown: ProblemReportDialog,
-    useOpen: () => useProblemReportStore((s) => s.open),
+    Shown: BugReportDialog,
+    useOpen: () => useBugReportStore((s) => s.open),
     close: () => report().closeReport(),
     quiet: true,
   },

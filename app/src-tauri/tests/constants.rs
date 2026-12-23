@@ -5,9 +5,9 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use sgf_app_lib::commands::{
-    BUG_REPORTS_URL, CRASHED_EVENT, DOCUMENT_CHANGED_EVENT, GAME_DATA_CHANGED_EVENT, GUIDE_URL,
-    ISSUES_URL, KNOWN_PROBLEMS_CHANGED_EVENT, LOCALES_URL, PROGRESS_EVENT, RELEASES_URL,
-    UPDATE_PROGRESS_EVENT, WORKSHOP_URL,
+    BUG_REPORT_EVENT, BUG_REPORTS_URL, CRASHED_EVENT, DOCUMENT_CHANGED_EVENT,
+    GAME_DATA_CHANGED_EVENT, GUIDE_URL, ISSUES_URL, KNOWN_PROBLEMS_CHANGED_EVENT, LOCALES_URL,
+    PROGRESS_EVENT, RELEASES_URL, UPDATE_PROGRESS_EVENT, WORKSHOP_URL,
 };
 
 fn export_dir() -> PathBuf {
@@ -47,6 +47,11 @@ fn the_names_the_app_shares_are_exported_as_constants() {
             "Emitted when something in the shell crashes and the app lives on.",
             "CRASHED_EVENT",
             CRASHED_EVENT,
+        ),
+        (
+            "Emitted while a bug report is sent.",
+            "BUG_REPORT_EVENT",
+            BUG_REPORT_EVENT,
         ),
         (
             "Emitted while an update downloads.",

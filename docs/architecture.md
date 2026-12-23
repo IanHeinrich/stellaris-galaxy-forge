@@ -176,11 +176,14 @@ The Tauri 2 shell, `sgf-app`.
 | `src/commands/prepare.rs` | Preparing the open scenario for a new game |
 | `src/commands/paint.rs` | A Paint a Galaxy scenario's fallen empire zones and header counts |
 | `src/commands/editors.rs` | Opening script files in the user's editor, and the app's links in the browser |
+| `src/commands/bug_report.rs` | The bug report the player reads and sends, its files, and what the web view logs |
 | `src/commands/update.rs` | The updater, and the setting that also lets the list of broken edits be downloaded |
 | `src/editors/` | Which text editors this machine has, and how each opens a file at a line |
 | `src/state.rs` | The open session, game data and texture cache behind mutexes. Game data carries a generation that counts every load and accepted rebuild. `BackupRecords` writes what each save changed on a thread of its own, in order, and `flushed` waits for it |
 | `src/known_problems.rs` | Downloading the list of edits known to be broken (`compat/known-problems.json`), keeping its last good copy, and matching it to the installed Stellaris version for the open session |
-| `src/views.rs` | The shell's own IPC types: the answers of the adds, Prepare's preview and edit, the updater, and the document watcher's report |
+| `src/bug_report/` | Sending a bug report. `mod.rs` takes it through its steps, `server.rs` asks the report server and reads its answers, and `files.rs` finds the files and copies what is sent |
+| `src/web.rs` | The set-up of the HTTP client that the two above share |
+| `src/views.rs` | The shell's own IPC types: the answers of the adds, Prepare's preview and edit, the updater, the bug report, and the document watcher's report |
 | `src/watch/` | Watches the install and mod roots game data was read from (`mod.rs`, `guard.rs`), and the open document's file (`document.rs`). `file.rs` watches one file for the document and for the install's version |
 | `tests/` | The commands end to end on the sample save. `constants.rs` writes `app/src/generated/shell.ts`: the event names and the releases and guide URLs |
 
@@ -203,7 +206,7 @@ layer imports only from the layers below it. `lib/README.md` and
 | `store/editorEdits.ts` | The queue every edit runs through. `symmetricEdits.ts` widens an edit under symmetry |
 | `store/fileSessionStore.*.ts` | `saveGate.ts` asks the questions before a save. `writes.ts` writes the files, and `restore.ts` puts a backup back |
 | `store/knownProblemsStore.ts` | The edits known to be broken for the open document, and which notices about them were dismissed |
-| `store/problemReportStore.ts` | The problem report, and the crashes the player is told of |
+| `store/bugReportStore.ts` | The bug report form, how far a report being sent has got, and the crashes the player is told of |
 | `store/openScreenStore.backups.ts` | The backups of the file the Open screen shows |
 | `store/planetEditAdapter.ts` | Chooses the row of body edits for the document's kind and applies it to a body. `planetEditAdapter.save.ts` holds the save's row, the ops a save body's page sends. `systemGeometry.ts` applies a system's geometry edits, and `resetScopes.ts` says which stores a closed document or reloaded game data resets |
 | `store/megastructureAdd.ts`, `megastructureRemoval.ts`, `ringWorldRemoval.ts`, `prepareStore.ts`, `modelPrewarm.ts` | The megastructure adds and deletions, and the Prepare flow. `modelPrewarm.ts` asks for the models of a document's structures in the background once the save and the game data are both in, so the system view finds them baked |
@@ -405,7 +408,7 @@ off now.
 ## When something fails
 
 Nothing in the log or the report leaves the PC unless the player copies
-it. `api/invoke.ts` is the only file that calls Tauri's `invoke`, so
+or sends it. `api/invoke.ts` is the only file that calls Tauri's `invoke`, so
 every refused or failed command reaches the log from there, and
 `api/appErrors.ts` sends the errors and rejected promises nothing else
 took.
@@ -418,9 +421,28 @@ leaves a save waiting for its answer. `map/mountMap.ts` takes the canvas
 and its listeners down when the map can't start, draw a frame or follow
 a store.
 
-`problemReportStore` holds the report, the notice after a crash and the
+`bugReportStore` holds the report, the notice after a crash and the
 dialog for a crash the app lives on from. If the shell crashed while
 changing the open document, Save asks before it writes over the file.
+
+## Sending a bug report
+
+`src/bug_report/` in the shell sends the form in Help > "Report a bug" to
+the report server. The web view only follows the `sgf://bug-report` event.
+The server's address and routes can't change once a release has them, so an
+unknown error code goes by its status and unknown fields are ignored.
+
+A report starts with a ticket. If the server asks for a robot check, its
+page opens in the browser and the shell waits until it is done. The page
+has to be on the server's own host. The text goes next, and once the
+server has it the report counts, whatever happens to the files. Each file
+is copied before it is sent, so a save can replace it meanwhile. The copies
+are in the app's cache folder, which a start empties when no other copy of
+the app runs.
+
+`Held::before_edits` in `state.rs` knows the backup with the file as it was
+before this session's edits. A debug build sends to the address in
+`SGF_REPORTS_URL` when it is set.
 
 ## Ownership
 
