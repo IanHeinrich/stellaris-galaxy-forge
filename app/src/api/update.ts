@@ -8,15 +8,22 @@ import type { UpdateCheck } from "../generated/UpdateCheck";
 
 export { GUIDE_URL, RELEASES_URL, WORKSHOP_URL } from "../generated/shell";
 
-/** Ask the endpoint what it offers, and park what it answers for `installUpdate`. */
+/** Ask the endpoint what it offers, and park what it answers for `downloadUpdate`. */
 export function checkForUpdate(): Promise<UpdateCheck> {
   return invoke<UpdateCheck>("check_for_update");
 }
 
 /**
- * Download the parked update and run it, emitting `sgf://update-progress` as it goes. The
- * installer ends this process on Windows and the app restarts elsewhere, so it normally
- * never resolves; it rejects when the download or the handover fails.
+ * Download the parked update and check its signature, emitting `sgf://update-progress` as it
+ * goes. The backend keeps what it downloaded, so asking again for the same version resolves at once.
+ */
+export function downloadUpdate(): Promise<void> {
+  return invoke<void>("download_update");
+}
+
+/**
+ * Run the downloaded update. The installer ends this process on Windows and the app restarts
+ * elsewhere, so it normally never resolves; it rejects when the handover fails.
  */
 export function installUpdate(): Promise<void> {
   return invoke<void>("install_update");

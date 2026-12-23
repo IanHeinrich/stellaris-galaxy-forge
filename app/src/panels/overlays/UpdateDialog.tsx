@@ -1,9 +1,10 @@
+import type { CSSProperties } from "react";
 import type { UpdateProgress } from "../../generated/UpdateProgress";
 import type { UpdateView } from "../../generated/UpdateView";
 import { t } from "../../lib/i18n";
 import { notesSince, type NoteSpan } from "../../lib/releaseNotes";
 import { useT } from "../../store/languageStore";
-import { useUpdateStore, type UpdateStatus } from "../../store/updateStore";
+import { updateBusy, useUpdateStore, type UpdateStatus } from "../../store/updateStore";
 import { formatSize, formatWhen } from "../../lib/text";
 import { Dialog } from "../Dialog";
 import "./loading.css";
@@ -91,8 +92,14 @@ function ReleaseNotes({ notes, running }: { notes: string; running: string | nul
   );
 }
 
-function DownloadState({ progress }: { progress: UpdateProgress | null }) {
-  const total = progress?.total ?? null;
+function DownloadState({
+  progress,
+  downloaded,
+}: {
+  progress: UpdateProgress | null;
+  downloaded: boolean;
+}) {
+  const total = downloaded ? null : (progress?.total ?? null);
   const fraction = total === null || total === 0 ? null : (progress?.downloaded ?? 0) / total;
   return (
     <div className="update-download">
@@ -109,7 +116,9 @@ function DownloadState({ progress }: { progress: UpdateProgress | null }) {
           <div className="progress-fill" style={{ width: `${Math.round(fraction * 100)}%` }} />
         </div>
       )}
-      <div className="muted">{downloadLabel(progress)}</div>
+      <div className="muted">
+        {downloaded ? t("overlays.update.download_done") : downloadLabel(progress)}
+      </div>
       <div className="muted">{t("overlays.update.installer_note")}</div>
     </div>
   );
@@ -162,6 +171,7 @@ export function UpdateBody({
     );
   }
 
+  const busy = updateBusy(status);
   const installing = status === "installing";
   const installs = update.install === "app";
   return (
@@ -187,11 +197,11 @@ export function UpdateBody({
         </p>
       )}
       {update.install === "manual" && <p>{t("overlays.update.manual")}</p>}
-      {installing && <DownloadState progress={progress} />}
+      {busy && <DownloadState progress={progress} downloaded={installing} />}
       {error !== null && <p className="warn">{error}</p>}
       <div className="notice-actions">
         {installs && (
-          <button type="button" className="primary" disabled={installing} onClick={onInstall}>
+          <button type="button" className="primary" disabled={busy} onClick={onInstall}>
             {t("overlays.update.install")}
           </button>
         )}
@@ -204,16 +214,18 @@ export function UpdateBody({
             {t("overlays.update.releases")}
           </button>
         )}
-        <button type="button" onClick={onSkip}>
+        <button type="button" disabled={busy} onClick={onSkip}>
           {t("overlays.update.skip")}
         </button>
-        <button type="button" onClick={onClose}>
+        <button type="button" disabled={installing} onClick={onClose}>
           {t("overlays.update.later")}
         </button>
       </div>
     </>
   );
 }
+
+const COVERS_WINDOW: CSSProperties = { position: "fixed", zIndex: 10 };
 
 /** What a check found, and what can be done about it. */
 export function UpdateDialog() {
@@ -231,12 +243,13 @@ export function UpdateDialog() {
   const shown = useUpdateStore((s) => s.dialog);
   if (!shown) return null;
 
-  return (
+  const installing = status === "installing";
+  const dialog = (
     <Dialog
       className="notice-dialog update-dialog"
       label={t("overlays.update.label")}
       onClose={dismissDialog}
-      onDismiss={dismissDialog}
+      onDismiss={installing ? undefined : dismissDialog}
     >
       <UpdateBody
         status={status}
@@ -251,5 +264,13 @@ export function UpdateDialog() {
         onClose={dismissDialog}
       />
     </Dialog>
+  );
+  if (!installing) return dialog;
+  // `launch` alone covers only the map, and the dock and menus can edit too. The new parent also
+  // mounts the dialog afresh, so it takes the focus from any field outside it.
+  return (
+    <div className="launch" style={COVERS_WINDOW}>
+      {dialog}
+    </div>
   );
 }
