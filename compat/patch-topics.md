@@ -58,6 +58,7 @@ owned. A colony is linked to many parts of a save, so an edit that removes or
 moves one can crash the game.
 
 - Removing a colony: `RemoveColony`
+- A species' traits: `AddSpeciesTrait`, `RemoveSpeciesTrait`
 - Removing a pre-FTL civilisation, with its colonies: `DeletePreFtl`
 - Deleting a planet or moon: `DeleteBody`
 - Deleting a system: `DeleteSystem`

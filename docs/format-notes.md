@@ -1718,6 +1718,27 @@ for planets or deposits.
   they are empty. In 409 saves from 3.4 to 4.6, no government had an empty
   `civics` list or lacked one.
 
+## Species
+
+- A species is a row of `species_db`. Its traits are `trait="<key>"` lines
+  in `traits={ }`, the same from 3.4 to 4.6. A species with a new trait is
+  a row of its own, so a trait there is every pop's in every empire. Row
+  `0` has no name and an empty `traits`.
+- `base_ref=<id>` names the species a row was made from. Many rows of a
+  late save have one. In `4.4-early.sav` species 21 names itself.
+- The game keeps the list as written, with opposites, two climates or the
+  same trait twice, and the pops' output and habitability follow within a
+  month. It puts a missing `trait_organic` back at the end, and drops a
+  trait it does not know with an error in the log (4.6.2).
+- A trait written on a base species stays on that row. The species made
+  from it keep their own lists (4.6.2).
+- 4.x counts pops as `pop_groups.<id>.size`, with the species in
+  `key.species`. Up to 3.14 each pop is a row of `pop` with its own
+  `species`, and its `planet` is the planet's id.
+- An empire's pops are those on the ids in `country.owned_planets`:
+  colonies in 4.x and planets before it. A colony aboard an arkship has no
+  planet, so only that list gives its owner.
+
 ## Pre-FTL civilisations
 
 - A pre-FTL civilisation is a country with `type="primitive"`, and its age
@@ -2201,7 +2222,8 @@ Id-keyed tables cross-reference each other, often in both directions.
   `colony.buildings_cache` into `buildings`.
 - A planet's pop count is `colony.<id>.num_sapient_pops`, the sum of
   its `pop_groups` sizes. `colony.<id>.species_information` has an
-  entry per species with its `num_pops`, and the species' name is
+  entry per species with its `num_pops`, which stays as it was on a
+  colony that lost its pops, and the species' name is
   `species_db.<id>.name`.
 - `colony.<id>.final_designation` is the designation the colony has.
   `designation` is written too only when the player chose one by hand.

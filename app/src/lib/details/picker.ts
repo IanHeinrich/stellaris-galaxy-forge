@@ -89,11 +89,16 @@ export function chipLabel<C extends string>(chips: readonly ChipItem<C>[], chip:
 /** How many effects a row names before it counts the rest. */
 export const ROW_EFFECTS = 2;
 
+/** `line` with `effect` after it, a comma between them unless `line` ends as a sentence. */
+function joined(line: string, effect: string): string {
+  return /[.。]$/.test(line) ? `${line} ${effect}` : listed([line, effect], "comma");
+}
+
 /** A row's effects: the first two, joined, and "+N more" for the rest; empty for none. */
 export function effectSummary(effects: readonly string[]): { shown: string; more: string | null } {
   const rest = effects.length - ROW_EFFECTS;
   return {
-    shown: listed(effects.slice(0, ROW_EFFECTS), "comma"),
+    shown: effects.length === 0 ? "" : effects.slice(0, ROW_EFFECTS).reduce(joined),
     more: rest > 0 ? t("details.picker.more_effects", { n: String(rest) }) : null,
   };
 }

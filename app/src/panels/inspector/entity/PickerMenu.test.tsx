@@ -13,10 +13,13 @@ vi.mock("react", async () => ({
 import type { PickTarget } from "../../../lib/details/picker";
 import { useDepositPickerStore } from "../../../store/depositPickerStore";
 import { useLeaderPickerStore } from "../../../store/leaderPickerStore";
+import { useSpeciesTraitPickerStore, useTraitPickerStore } from "../../../store/traitPickerStore";
 import { drawnBy, lastDrawn } from "../../../test/drawn";
 import { hookHost } from "../../../test/hookHost";
 import { DEPOSIT_PICKERS } from "./DepositPicker";
 import { LEADER_PICKER } from "./LeaderPicker";
+import { SPECIES_TRAIT_PICKER } from "./SpeciesTraitPicker";
+import { TRAIT_PICKER } from "./TraitPicker";
 import { PickerMenu, type PickerHook, type PickerItem } from "./PickerMenu";
 import type { PickerKind } from "./PlanetPicker";
 
@@ -45,6 +48,11 @@ const LEADERS = { store: useLeaderPickerStore as unknown as Hook, words: LEADER_
 const DEPOSITS = {
   store: useDepositPickerStore as unknown as Hook,
   words: DEPOSIT_PICKERS.deposits.words,
+};
+const LEADER_TRAITS = { store: useTraitPickerStore as unknown as Hook, words: TRAIT_PICKER.words };
+const SPECIES_TRAITS = {
+  store: useSpeciesTraitPickerStore as unknown as Hook,
+  words: SPECIES_TRAIT_PICKER.words,
 };
 
 const button = { text: "Add", label: "Add", title: "Add" };
@@ -132,9 +140,11 @@ it("leaves the focus on a button whose row stays, and where the player moved it"
 });
 
 it.each([
-  ["once where an add takes its row away", LEADERS, 1],
-  ["each time where the row stays", DEPOSITS, 3],
-])("adds for a held Enter %s", (_, of, adds) => {
+  ["leader once, as an add takes its row away", LEADERS, 1],
+  ["leader's trait once", LEADER_TRAITS, 1],
+  ["species' trait once", SPECIES_TRAITS, 1],
+  ["deposit each time, as its row stays", DEPOSITS, 3],
+])("adds for a held Enter a %s", (_, of, adds) => {
   const menu = menuOf(of);
   menu.enter(false);
   menu.enter(true);

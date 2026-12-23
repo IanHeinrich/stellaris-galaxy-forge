@@ -1,8 +1,10 @@
 import type { EmpireKind } from "../../../generated/EmpireKind";
 import type { LeaderTraitView } from "../../../generated/LeaderTraitView";
+import type { SpeciesTraitView } from "../../../generated/SpeciesTraitView";
 import type { TraitEffectsView } from "../../../generated/TraitEffectsView";
 import { t } from "../../../lib/i18n";
 import { TRAIT_EXCEPT, TRAIT_KINDS, TRAIT_WHO } from "../../../lib/leaderTraits";
+import { SPECIES_TRAIT_KINDS } from "../../../lib/speciesTraits";
 import type { CardItem } from "../HoverCard";
 
 function effectsHeading({ heading, who, except, per_level }: TraitEffectsView): string | null {
@@ -14,6 +16,28 @@ function effectsHeading({ heading, who, except, per_level }: TraitEffectsView): 
   ];
   if (parts.length === 0) return null;
   return parts.reduce((place, when) => t("entity.leader.trait_place_and_when", { place, when }));
+}
+
+function card(
+  view: Pick<LeaderTraitView, "name" | "description">,
+  category: string,
+  groups: readonly TraitEffectsView[],
+  note: string | undefined,
+): CardItem {
+  return {
+    label: view.name,
+    sections: groups.map((group) => ({ heading: effectsHeading(group), lines: group.lines })),
+    effects: [],
+    category,
+    note,
+    description: view.description ?? undefined,
+  };
+}
+
+/** What a trait's card says on a species' page and in its picker. */
+export function speciesTraitCard(view: SpeciesTraitView): CardItem {
+  const note = view.unlisted ? t("entity.species.trait_unlisted") : undefined;
+  return card(view, t(SPECIES_TRAIT_KINDS[view.kind]), view.effects, note);
 }
 
 /**
@@ -37,16 +61,14 @@ export function traitCard(
   const own = view.per_empire.find(({ empires }) => empire !== null && empires.includes(empire));
   const { groups, more } = own === undefined ? every : shown(own);
   const none = groups.length === 0 && (every.groups.length > 0 || every.more);
-  return {
-    label: view.name,
-    sections: groups.map((group) => ({ heading: effectsHeading(group), lines: group.lines })),
-    effects: [],
-    category: tier === null ? kind : t("entity.leader.trait_level", { kind, level: String(tier) }),
-    note: more
+  return card(
+    view,
+    tier === null ? kind : t("entity.leader.trait_level", { kind, level: String(tier) }),
+    groups,
+    more
       ? t("entity.leader.trait_unlisted")
       : none
         ? t("entity.leader.trait_other_empires")
         : undefined,
-    description: view.description ?? undefined,
-  };
+  );
 }

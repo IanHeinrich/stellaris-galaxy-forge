@@ -5,7 +5,8 @@ use sgf_core::entity::PlanetPage;
 use sgf_core::ops::Op;
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
 use sgf_core::views::leader_roster::{LeaderCandidates, NewLeader};
-use sgf_core::views::leaders::LeaderView;
+use sgf_core::views::leaders::{LeaderFace, LeaderView};
+use sgf_core::views::species::{EmpireSpecies, SpeciesView};
 use sgf_core::views::{ErrorKind, MapKnowledge, SearchHit, SearchKind, SearchResult};
 use sgf_gamedata::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, ParagonState};
 use sgf_gamedata::views::{CivicFit, GovernmentView};
@@ -147,6 +148,47 @@ fn leaders_read_as_an_edit_left_them() {
     assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
     open(&w, SCENARIO);
     assert_eq!(kind(read(0)), ErrorKind::NotFound);
+}
+
+/// A species reads as its last edit left it, by itself and among an empire's, and a scenario
+/// holds none.
+#[test]
+fn a_species_reads_as_an_edit_left_it() {
+    let w = opened(SAMPLE_45);
+    let read = |id: u32| invoke::<SpeciesView>(&w, "get_species", json!({ "id": id }));
+    let of_empire =
+        |id: u32| invoke::<Vec<EmpireSpecies>>(&w, "get_empire_species", json!({ "id": id }));
+    let founder = of_empire(0).expect("the player").remove(0);
+    assert!(founder.founder);
+    let species = read(founder.id).expect("the species");
+    assert_eq!((species.name, species.pops), (founder.name, 5266));
+    assert_eq!(species.empires.len(), 1);
+    let drawn = json!({
+        "id": species.id,
+        "portrait": species.portrait,
+        "class": species.class,
+        "gender": species.gender,
+    });
+    let face = invoke::<Option<LeaderFace>>(&w, "get_species_face", drawn);
+    assert_eq!(face, Ok(None), "no game data is loaded");
+    let op = json!({
+        "type": "RemoveSpeciesTrait",
+        "species": founder.id,
+        "trait": "trait_communal",
+    });
+    let edit: serde_json::Value = invoke(&w, "apply_op", json!({ "op": op })).expect("remove");
+    assert_eq!(
+        edit["touched_entities"],
+        json!([{ "kind": "species", "id": founder.id }])
+    );
+    let left = read(founder.id).expect("the species").traits;
+    assert_eq!(left.len(), species.traits.len() - 1);
+    assert!(!left.contains(&"trait_communal".to_owned()));
+    assert_eq!(kind(read(999_999)), ErrorKind::NotFound);
+    assert_eq!(kind(of_empire(999_999)), ErrorKind::NotFound);
+    open(&w, SCENARIO);
+    assert_eq!(kind(read(founder.id)), ErrorKind::NotFound);
+    assert_eq!(kind(of_empire(0)), ErrorKind::NotFound);
 }
 
 /// What an empire knows of the map follows the edit that surveys whole systems, whose op the

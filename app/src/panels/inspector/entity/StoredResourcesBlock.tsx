@@ -23,6 +23,9 @@ import { useStoredResources } from "./useEntity";
 
 const MOD_GROUP = "country.mod_resources";
 
+/** An amount as the game's top bar shows it; the save keeps a fraction. */
+const whole = (amount: number) => Math.round(amount) || 0;
+
 /** Opens the fold of the mods' resources, which `Group` starts shut. */
 function openModGroup(country: number) {
   const { groups, toggleGroup } = useInspectorStore.getState();
@@ -57,8 +60,9 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
     }),
     [country, rows, defs],
   );
-  const set = (row: StoredRow, amount: number) => {
-    if (amount !== row.amount) {
+  const set = (row: StoredRow, typed: number) => {
+    const amount = whole(typed);
+    if (amount !== whole(row.amount)) {
       applyOp(setStoredResourceOp(country, row.resource, amount, defs));
     }
   };
@@ -68,8 +72,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
         kind="number"
         label={row.name}
         title={t("entity.stored.hint")}
-        value={row.amount}
-        display={row.amount.toFixed(1)}
+        value={whole(row.amount)}
         autoFocus={row.resource === asked}
         onDone={() => setAsked(null)}
         onCommit={(amount) => set(row, amount)}

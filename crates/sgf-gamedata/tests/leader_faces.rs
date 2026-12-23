@@ -446,6 +446,21 @@ fn a_group_gives_each_leader_a_member_its_triggers_allow_and_keeps_it() {
 }
 
 #[test]
+fn a_species_has_the_face_of_a_leader_of_it() {
+    let (_dir, gd) = common::hand_written_bytes(&files());
+    let drawn = |portrait: &str, gender: Option<&str>| {
+        let class = Some("FAE".to_owned());
+        let face = gd.species_face(9, portrait.to_owned(), class, gender.map(str::to_owned));
+        Some(face?.key)
+    };
+    let of = |gender| drawn("elf", gender).expect("a face");
+    assert!(of(Some("male")).starts_with("portrait:elf_male"));
+    assert!(of(Some("female")).starts_with("portrait:elf_female"));
+    assert_eq!(of(Some("not_set")), of(None), "either gender's");
+    assert_eq!(drawn("flat", None).or(drawn("", None)), None);
+}
+
+#[test]
 fn clothes_and_hair_follow_the_class_the_posting_and_the_government() {
     let (_dir, gd) = common::hand_written_bytes(&files());
     let empire = empire("gov_junta", "auth_dictatorial");

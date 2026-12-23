@@ -181,6 +181,14 @@ pub(super) fn examples() -> Vec<Example> {
             leader: 687_865_873,
             r#trait: "leader_trait_roamer".to_owned(),
         }),
+        Example::save(Op::AddSpeciesTrait {
+            species: 2_868_903_937,
+            r#trait: "trait_intelligent".to_owned(),
+        }),
+        Example::save(Op::RemoveSpeciesTrait {
+            species: 2_868_903_937,
+            r#trait: "trait_nomadic".to_owned(),
+        }),
         Example::save(Op::RecruitLeader { leader: 16_777_268 }),
         Example::save(Op::AddLeader {
             country: 0,

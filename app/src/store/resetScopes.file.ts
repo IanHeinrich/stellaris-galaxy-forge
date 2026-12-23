@@ -27,7 +27,7 @@ import {
   forgetShownSystemModifiers,
   useSystemModifierPickerStore,
 } from "./systemModifierPickerStore";
-import { useTraitPickerStore } from "./traitPickerStore";
+import { useSpeciesTraitPickerStore, useTraitPickerStore } from "./traitPickerStore";
 import { useUnfamiliarSaveStore } from "./unfamiliarSaveStore";
 
 /** The pages' pickers: what each read and where each is open. */
@@ -41,6 +41,7 @@ export const PICKERS: readonly (() => void)[] = [
   () => useLeaderPickerStore.getState().reset(),
   () => useModifierPickerStore.getState().reset(),
   () => useResourcePickerStore.getState().reset(),
+  () => useSpeciesTraitPickerStore.getState().reset(),
   () => useSystemModifierPickerStore.getState().reset(),
   () => useTraitPickerStore.getState().reset(),
 ];

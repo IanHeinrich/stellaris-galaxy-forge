@@ -407,6 +407,8 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   RemoveCivic: null,
   AddLeaderTrait: null,
   RemoveLeaderTrait: null,
+  AddSpeciesTrait: null,
+  RemoveSpeciesTrait: null,
   RecruitLeader: null,
   AddLeader: null,
   AddParagon: null,

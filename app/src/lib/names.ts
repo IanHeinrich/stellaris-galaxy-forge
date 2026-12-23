@@ -149,6 +149,20 @@ export function leaderName({ id, name }: { id: number; name: NameTemplate }): st
   return text || leaderStandIn(name) || t("entity.leader.unnamed", { id: String(id) });
 }
 
+/** A species' name, or its id where the save gives it none. */
+export function speciesName({ id, name }: { id: number; name: NameTemplate }): string {
+  if (name.key === "") return t("entity.colony.species_fallback", { id: String(id) });
+  return templateName({ name, name_key: name.key });
+}
+
+/** The names that more than one species of `list` has, whose ids tell them apart. */
+export function sharedNames(
+  list: readonly { id: number; name: NameTemplate }[],
+): ReadonlySet<string> {
+  const names = list.map(speciesName);
+  return new Set(names.filter((name, i) => names.indexOf(name) !== i));
+}
+
 /** The game's sequential name: `fmt` is the key of the number format, and localisation has it. */
 const SEQUENTIAL_KEY = "%SEQ%";
 

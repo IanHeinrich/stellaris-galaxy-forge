@@ -9,7 +9,7 @@ use crate::loc::localisation::{Scopes, markup, strip_markup};
 /// The engine flags percentage modifiers in code, not in the script files; these are the
 /// endings and beginnings of the ones it shows as a percentage.
 const PERCENT_PREFIXES: [&str; 1] = ["habitability_"];
-const PERCENT_SUFFIXES: [&str; 18] = [
+const PERCENT_SUFFIXES: [&str; 19] = [
     "_mult",
     "_perc",
     "_speed",
@@ -25,6 +25,7 @@ const PERCENT_SUFFIXES: [&str; 18] = [
     "_hardening_add",
     "_attraction",
     "_political_power",
+    "_habitability",
     "trust_growth",
     "army_health",
     "army_morale",
@@ -306,21 +307,27 @@ pub(crate) fn filled(text: &str, fill: &dyn Fn(&str, &str) -> Option<String>) ->
 }
 
 /// `value` as the format of a `$@variable|format$` prints it: `0%` a whole percentage, `1` one
-/// decimal, `=+` signed. `None` for a format that is none of these.
+/// decimal, `=+` signed. `*` shortens a number of a thousand or more in a way that is not known.
+/// `None` for one of those, and for a format that is none of these.
 pub(crate) fn formatted(value: f64, format: &str) -> Option<String> {
     let mut decimals = None;
     let mut percent = false;
     let mut signed = false;
+    let mut shortened = false;
     for c in format.chars() {
         match c {
             '0'..='9' => decimals = c.to_digit(10),
             '%' => percent = true,
             '+' => signed = true,
+            '*' => shortened = true,
             '=' | 'A'..='Z' | 'a'..='z' => {}
             _ => return None,
         }
     }
     let shown = if percent { value * 100.0 } else { value };
+    if shortened && shown.abs() >= 1000.0 {
+        return None;
+    }
     let digits = match decimals {
         Some(decimals) => format!("{shown:.*}", decimals as usize),
         None => trimmed(shown),

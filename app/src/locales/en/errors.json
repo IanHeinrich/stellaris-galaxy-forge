@@ -580,6 +580,8 @@
   },
   "errors.unchanged.ruin_on_star": "megastructure {kind} in {system} stands on the star already",
   "errors.unchanged.ruin_there": "megastructure {kind} in {system} stands there already",
+  "errors.unchanged.species_trait_absent": "species {species} does not have trait {trait}",
+  "errors.unchanged.species_trait_present": "species {species} already has trait {trait}",
   "errors.unchanged.star_class": "system {system} is already {class} with those star bodies",
   "errors.unchanged.stored_resource": "country {country} already has that much {resource}",
   "errors.unchanged.surveyed": "{empire} has already surveyed {body}",

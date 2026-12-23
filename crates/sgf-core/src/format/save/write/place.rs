@@ -455,6 +455,25 @@ pub(crate) mod leader {
     };
 }
 
+/// The keys of a `species_db` row.
+pub(crate) mod species {
+    use super::{Place, keys};
+
+    pub(crate) const TRAITS: Place = Place {
+        key: keys::TRAITS,
+        after: &[keys::PORTRAIT, keys::CLASS],
+        before: &[keys::HOME_PLANET, keys::GENDER],
+        last: true,
+    };
+    /// One of the lines in its `traits`.
+    pub(crate) const TRAIT: Place = Place {
+        key: keys::TRAIT,
+        after: &[],
+        before: &[],
+        last: true,
+    };
+}
+
 /// The keys of a `bypasses` row.
 pub(crate) mod bypass {
     use super::{Place, keys};

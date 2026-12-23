@@ -67,7 +67,12 @@
   white-space: nowrap;
 }
 
-/* A leader's level and age, at the end of their row on the empire's page. */
+/* A row of pops: whose they are, then how many. */
+.ins-prow.ins-pops {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* A leader's level and age, or a species' pops, at the end of their row. */
 .ins-leader-level {
   font-size: var(--text-hint);
   font-variant-numeric: tabular-nums;
@@ -227,6 +232,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+.pl-species {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
 
 .pl-yield .res {
@@ -584,6 +595,10 @@
   margin-top: 1px;
   font-size: var(--text-small);
   color: var(--fg-soft);
+}
+
+.pl-mod .l2.warn {
+  color: var(--warn);
 }
 
 .pl-anomaly-desc {

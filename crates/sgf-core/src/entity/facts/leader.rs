@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use crate::cst::Node;
 use crate::date::{GameDate, YEAR_DAYS};
 use crate::document::Document;
-use crate::entity::facts::leader_roster::species_row;
+use crate::entity::facts::species::species_row;
 use crate::entity::facts::{other, reference};
 use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::write::flags::today;

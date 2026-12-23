@@ -81,9 +81,9 @@ use registries::registry::FromDef;
 use registries::species_classes::LeaderAges;
 use registries::star_classes::StarClass;
 use registries::{
-    ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, leader_traits,
-    planet_lists, portraits, pre_ftl_ages, registry, section_templates, star_names,
-    starbase_levels, strategic_resources,
+    ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, planet_lists,
+    portraits, pre_ftl_ages, registry, section_templates, star_names, starbase_levels,
+    strategic_resources, traits,
 };
 use sgf_core::library::IgnoredGameDataPath;
 use sgf_core::message::Message;
@@ -128,7 +128,9 @@ pub use registries::registry::Registry;
 pub use registries::scripted_triggers::ScriptedTriggers;
 pub use registries::section_templates::SectionTemplates;
 pub use registries::ship_sizes::ShipSizes;
+pub use registries::species_archetypes::SpeciesArchetypes;
 pub use registries::species_classes::SpeciesClasses;
+pub use registries::species_traits::SpeciesTraits;
 pub use registries::star_classes::{StarClasses, StarLists};
 pub use registries::starbase_levels::StarbaseLevels;
 pub use registries::static_modifiers::StaticModifiers;
@@ -207,6 +209,8 @@ pub struct GameData {
     pub leader_tiers: Arc<LeaderTiers>,
     /// The traits of `common/traits` a leader can have, in definition order.
     pub leader_traits: Arc<LeaderTraits>,
+    /// The other traits of `common/traits`, a species', in definition order.
+    pub species_traits: Arc<SpeciesTraits>,
     /// `gfx/portraits`: the portraits, their groups and what their asset selectors dress them in.
     pub portraits: Arc<Portraits>,
     /// `common/governments/councilors`: the seats of a council, in definition order.
@@ -219,6 +223,8 @@ pub struct GameData {
     pub governments: Arc<Governments>,
     /// `common/governments/civics`: the civics and the origins, in definition order.
     pub civics: Arc<Civics>,
+    /// `common/species_archetypes`: the archetypes that take the traits of others.
+    pub species_archetypes: Arc<SpeciesArchetypes>,
     /// `common/species_classes`: the archetype each class of species is of.
     pub species_classes: Arc<SpeciesClasses>,
     /// `NGameplay.ETHOS_MAX_POINTS`: the points an empire's ethics take together.
@@ -587,7 +593,7 @@ impl GameData {
         let portraits = Portraits::load(&layout, &selectors, &mut diagnostics);
         let leader_tiers = registry::load_in_order(&layout, &vars, &mut diagnostics);
         let named_colors = registry::load(&layout, &vars, &mut diagnostics);
-        let leader_traits = leader_traits::load(
+        let (leader_traits, species_traits) = traits::load(
             &layout,
             &vars,
             &scripted_triggers,
@@ -601,6 +607,7 @@ impl GameData {
         let authorities = registry::load_in_order(&layout, &vars, &mut diagnostics);
         let governments = registry::load_in_order(&layout, &vars, &mut diagnostics);
         let civics = civics::load(&layout, &vars);
+        let species_archetypes = registry::load(&layout, &vars, &mut diagnostics);
         let species_classes = registry::load(&layout, &vars, &mut diagnostics);
         meter.step("flag_catalogue");
         let flag_catalogue = FlagCatalogue::load(&layout, &vars, &precursors, meter);
@@ -665,12 +672,14 @@ impl GameData {
             leader_classes: Arc::new(leader_classes),
             leader_tiers: Arc::new(leader_tiers),
             leader_traits: Arc::new(leader_traits),
+            species_traits: Arc::new(species_traits),
             portraits: Arc::new(portraits),
             council_positions: Arc::new(council_positions),
             ethics: Arc::new(ethics),
             authorities: Arc::new(authorities),
             governments: Arc::new(governments),
             civics: Arc::new(civics),
+            species_archetypes: Arc::new(species_archetypes),
             species_classes: Arc::new(species_classes),
             ethic_points,
             flag_catalogue: Arc::new(flag_catalogue),

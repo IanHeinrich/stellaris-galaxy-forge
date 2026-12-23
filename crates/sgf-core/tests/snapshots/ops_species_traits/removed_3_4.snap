@@ -1,0 +1,18 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Removed Adaptive from species #1
+inverse: RestoreEntities "Undid: Removed Adaptive from species #1"
+  Species 1 (407 bytes)
+
+--- gamestate
++++ gamestate
+@@ -63,7 +63,6 @@
+ 		class="HUM"
+ 		portrait="human"
+ 		traits={
+-			trait="trait_adaptive"
+ 			trait="trait_nomadic"
+ 			trait="trait_wasteful"
+ 			trait="trait_pc_continental_preference"

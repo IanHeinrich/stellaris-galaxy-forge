@@ -32,6 +32,7 @@ use crate::registries::pre_ftl_ages::PreFtlAgeDef;
 use crate::registries::registry::FromDef;
 use crate::registries::scripted_triggers::ScriptedTrigger;
 use crate::registries::ship_sizes::ShipSizeDef;
+use crate::registries::species_archetypes::SpeciesArchetypeDef;
 use crate::registries::species_classes::SpeciesClassDef;
 use crate::registries::star_classes::StarClass;
 use crate::registries::static_modifiers::StaticModifierDef;
@@ -39,8 +40,8 @@ use crate::registries::strategic_resources::StrategicResourceDef;
 use crate::registries::trait_effects::ScriptValueDef;
 use crate::registries::{
     ambient_objects, background_weights, colors, council_positions, flags, galaxy_shapes, gfx,
-    leader_classes, leader_traits, name_lists, portraits, precursors, registry, section_templates,
-    star_names, starbase_levels, terraform_links,
+    leader_classes, name_lists, portraits, precursors, registry, section_templates, star_names,
+    starbase_levels, terraform_links, traits,
 };
 use crate::scripts::{ScriptIndex, index};
 use crate::textures::{self, MODELS_DIR, WORLDGFX};
@@ -135,7 +136,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (portraits::DIR, RegistryKind::Definitions),
     (portraits::SELECTORS_DIR, RegistryKind::Definitions),
     (LeaderTierDef::DIR, RegistryKind::Definitions),
-    (leader_traits::DIR, RegistryKind::Definitions),
+    (traits::DIR, RegistryKind::Definitions),
     (name_lists::DIR, RegistryKind::Definitions),
     (background_weights::JOBS_DIR, RegistryKind::Definitions),
     (background_weights::STRATA_DIR, RegistryKind::Definitions),
@@ -143,6 +144,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (council_positions::CIVICS_DIR, RegistryKind::Definitions),
     (EthicDef::DIR, RegistryKind::Definitions),
     (AuthorityDef::DIR, RegistryKind::Definitions),
+    (SpeciesArchetypeDef::DIR, RegistryKind::Definitions),
     (SpeciesClassDef::DIR, RegistryKind::Definitions),
     (terraform_links::TERRAFORM_DIR, RegistryKind::Definitions),
     (terraform_links::GAME_RULES_DIR, RegistryKind::Definitions),

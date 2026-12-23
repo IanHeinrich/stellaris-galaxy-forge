@@ -6,14 +6,21 @@ import type { CountryNode } from "../../generated/CountryNode";
 import type { LeaderView } from "../../generated/LeaderView";
 import type { PlanetPage } from "../../generated/PlanetPage";
 import { bodyName } from "../../lib/details/labels";
-import { laneLabel, leaderName, nebulaNameIn, templateName, type Names } from "../../lib/names";
+import {
+  laneLabel,
+  leaderName,
+  nebulaNameIn,
+  speciesName,
+  templateName,
+  type Names,
+} from "../../lib/names";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT, useTextMemo } from "../../store/languageStore";
 import { useSceneStore } from "../../store/sceneStore";
-import { useEntityStore, viewKey } from "../../store/entityStore";
+import { useEntityStore, viewKey, type SpeciesRead } from "../../store/entityStore";
 import {
   entityAddr,
   GALAXY_ENTRY,
@@ -40,22 +47,23 @@ const TAB_LABELS: Record<InspectorTab, MessageKey> = {
   source: "inspector.tabs.source",
 };
 
-/** What a crumb reads its name from: the galaxy's countries, the save bodies' pages and the leaders as read. */
+/** What a crumb reads its name from: the galaxy's countries, the save bodies' pages, and the leaders and species as read. */
 interface CrumbNames {
   selectedBodies: number;
   countries: ReadonlyMap<number, CountryNode>;
   pages: ReadonlyMap<number, PlanetPage>;
   leaders: ReadonlyMap<number, readonly LeaderView[]>;
+  species: ReadonlyMap<number, SpeciesRead>;
   names: Names;
 }
 
 /**
- * What a crumb reads: a country's, a save body's or a leader's name as it stands now, since a rename happens
- * with its page open, how many bodies are selected, and any other page's label as it was opened.
+ * What a crumb reads: a country's, a save body's, a leader's or a species' name as it stands now, since a
+ * rename happens with its page open, how many bodies are selected, and any other page's label as it was opened.
  */
 function crumbLabel(
   entry: Entry,
-  { countries, pages, leaders, names, selectedBodies }: CrumbNames,
+  { countries, pages, leaders, species, names, selectedBodies }: CrumbNames,
 ): string {
   if (entry.ref.kind === "bodies" && selectedBodies > 0) {
     return t("inspector.crumbs.n_selected", { n: selectedBodies });
@@ -72,6 +80,10 @@ function crumbLabel(
     const { country, id } = entry.ref;
     const leader = leaders.get(country)?.find((each) => each.id === id);
     return leader === undefined ? entry.label : leaderName(leader);
+  }
+  if (entry.ref.kind === "species") {
+    const read = species.get(entry.ref.id);
+    return read === undefined ? entry.label : speciesName(read);
   }
   return entry.label;
 }
@@ -127,9 +139,10 @@ export function Breadcrumb({ siblings }: { siblings?: Siblings }) {
   const countries = useGalaxyStore((s) => s.countries);
   const pages = useEntityStore((s) => s.pages);
   const leaders = useEntityStore((s) => s.leaders);
+  const species = useEntityStore((s) => s.species);
   const names = useGameDataStore((s) => s.names);
   const selectedBodies = useSceneStore((s) => s.bodySelection?.ids.length ?? 0);
-  const named: CrumbNames = { countries, pages, leaders, names, selectedBodies };
+  const named: CrumbNames = { countries, pages, leaders, species, names, selectedBodies };
   const popTo = useInspectorStore((s) => s.popTo);
   const home = useInspectorStore((s) => s.home);
   const back = useInspectorStore((s) => s.back);

@@ -17,6 +17,8 @@ use crate::textures::TextureKey;
 const GENERAL_UNIFORM: &str = "leader_should_wear_general_uniform";
 /// The gender of a leader whose species has none, for whom a save writes no `gender`.
 const NO_GENDER: &str = "indeterminable";
+/// The gender a save writes for a species that has both.
+const BOTH_GENDERS: &str = "not_set";
 
 /// A choice the leader's id settles, each drawn apart from the others.
 #[derive(Clone, Copy)]
@@ -185,6 +187,29 @@ impl GameData {
         for leader in leaders {
             leader.face = self.leader_face(leader, empire);
         }
+    }
+
+    /// The portrait to draw `species` with: that of a leader of it who holds no office. `None`
+    /// where a leader would have none.
+    pub fn species_face(
+        &self,
+        species: u32,
+        portrait: String,
+        class: Option<String>,
+        gender: Option<String>,
+    ) -> Option<LeaderFace> {
+        let one = LeaderView {
+            id: species,
+            portrait,
+            gender: gender.filter(|gender| gender != BOTH_GENDERS),
+            species: Some(species),
+            ..LeaderView::default()
+        };
+        let empire = LeaderEmpire {
+            species_classes: class.map(|class| (species, class)).into_iter().collect(),
+            ..LeaderEmpire::default()
+        };
+        self.leader_face(&one, &empire)
     }
 
     fn leader_face(&self, leader: &LeaderView, empire: &LeaderEmpire) -> Option<LeaderFace> {

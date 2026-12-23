@@ -21,6 +21,7 @@ use std::collections::BTreeSet;
 
 use crate::cst::{self, Node};
 use crate::emit::coord;
+use crate::entity::views::{EntityAddr, EntityKind};
 use crate::keys;
 use crate::lexer::closing_quote;
 use crate::message::{Message, MessageArg, MessageList};
@@ -273,16 +274,24 @@ pub(crate) fn shown_name(names: &LocalisedNames, name: &NameTemplate) -> String 
 /// What a description calls leader `leader` named `name`: its name as `names` gives it and its
 /// id ("Wen Wan #587202589"), or "leader #587202589" when no word of it reads as a name.
 pub(crate) fn named_leader(names: &LocalisedNames, name: &NameTemplate, leader: u32) -> Message {
+    named_entity(names, name, EntityAddr::new(EntityKind::Leader, leader))
+}
+
+/// What a description calls entity `addr` named `name`: its name as `names` gives it and its id,
+/// or its kind and id when no word of it reads as a name.
+pub(crate) fn named_entity(
+    names: &LocalisedNames,
+    name: &NameTemplate,
+    addr: EntityAddr,
+) -> Message {
     match shown_name(names, name) {
-        shown if shown.is_empty() => {
-            Message::new("core.entity_hash.leader").arg("id", leader.to_string())
-        }
-        shown => name_and_id(shown, leader),
+        shown if shown.is_empty() => addr.heading(),
+        shown => name_and_id(shown, addr.id),
     }
 }
 
-/// What a description calls leader trait `key`: its name as `names` gives it, or its key made
-/// readable ("Spark of genius").
+/// What a description calls the leader or species trait `key`: its name as `names` gives it, or
+/// its key made readable ("Spark of genius").
 pub(crate) fn named_trait(names: &LocalisedNames, key: &str) -> String {
     let named = names
         .get(key)

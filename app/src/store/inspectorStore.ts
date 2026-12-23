@@ -44,6 +44,7 @@ export type EntityRef =
   | { kind: "deposit"; id: number }
   /** A leader, read from the list of the country that owns them. */
   | { kind: "leader"; country: number; id: number }
+  | { kind: "species"; id: number }
   /** A natural wormhole or shroud tunnel, keyed by its own id; the map focuses its system. */
   | { kind: "wormhole"; system: number; id: number }
   /** A body, by the id its system's details give it: a save's planet id, or a scenario's own. */
@@ -178,6 +179,7 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
   sector: entity(),
   deposit: entity(),
   leader: { ...entity<RefOf<"leader">>(), tabs: "leaf" },
+  species: entity(),
   wormhole: inSystem<RefOf<"wormhole">>(byId, addrOf, "leaf"),
   body: inSystem(
     (ref) => `body:${ref.system}:${ref.id}`,

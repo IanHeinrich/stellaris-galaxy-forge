@@ -1,0 +1,26 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+species 2868903937 at []
+label: PRESCRIPTED_species_name_humans1
+bytes: 492 dirty: false span: 800..1292
+  name_list = Quoted HUMAN1 @17..35
+  name = block[1] @38..93
+  name.key = Quoted PRESCRIPTED_species_name_humans1 @51..89
+  plural = block[1] @96..155
+  plural.key = Quoted PRESCRIPTED_species_plural_humans1 @111..151
+  adjective = block[1] @158..223
+  adjective.key = Quoted PRESCRIPTED_species_adjective_humans1 @176..219
+  class = Quoted HUM @226..237
+  portrait = Quoted human @240..256
+  traits = block[5] @259..419
+  traits.trait.1 = Quoted trait_organic @274..295
+  traits.trait.2 = Quoted trait_adaptive @299..321
+  traits.trait.3 = Quoted trait_nomadic @325..346
+  traits.trait.4 = Quoted trait_wasteful @350..372
+  traits.trait.5 = Quoted trait_pc_continental_preference @376..415
+  home_planet = block[2] @422..472
+  home_planet.type = Ident planet @442..453
+  home_planet.reference = Int 3 @457..468
+  gender = Ident not_set @475..489

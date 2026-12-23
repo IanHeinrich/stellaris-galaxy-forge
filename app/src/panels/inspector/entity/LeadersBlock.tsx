@@ -16,8 +16,8 @@ import type { LeaderTarget } from "../../../store/leaderPickerStore";
 import { useOpCheckStore } from "../../../store/opCheckStore";
 import { EditBlock } from "../../EditField";
 import { FILTER_MIN, FilterField, Icon } from "../../parts";
-import { DrillRow, Empty, Group, MoreButton } from "../parts";
-import { LIST_LIMIT } from "../rows";
+import { DrillRow, Empty, Group } from "../parts";
+import { FoldedRows } from "./FoldedRows";
 import { LEADER_PICKER } from "./LeaderPicker";
 import { PlanetPicker } from "./PlanetPicker";
 import { useLeaders } from "./useEntity";
@@ -72,11 +72,9 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
   const data = useLeaderData();
   const editable = useCanEdit("leader_roster");
   const [query, setQuery] = useState("");
-  const [all, setAll] = useState(false);
   const listed = matchingLeaders(leaders, query, data);
   const envoys = listed.filter(isEnvoy);
   const others = listed.filter((leader) => !isEnvoy(leader));
-  const shown = all ? others : others.slice(0, LIST_LIMIT);
   const order = leaders.map((leader) => leader.id);
   const filtered = query.trim() !== "";
   const row = (leader: LeaderView) => (
@@ -91,10 +89,7 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
         {leaders.length > 0 && listed.length === 0 && (
           <Empty>{t("entity.leaders.none_match")}</Empty>
         )}
-        {shown.map(row)}
-        {shown.length < others.length && (
-          <MoreButton count={others.length - shown.length} onClick={() => setAll(true)} />
-        )}
+        <FoldedRows list={others} row={row} />
         {filtered && envoys.map(row)}
         {!filtered && envoys.length > 0 && (
           <Group

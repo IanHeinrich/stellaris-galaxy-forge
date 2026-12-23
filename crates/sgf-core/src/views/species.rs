@@ -1,0 +1,60 @@
+//! A species as its own page and an empire's page show it.
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::projections::name::NameTemplate;
+
+/// One row of `species_db`. Its class, portrait and traits are the save's own keys.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SpeciesView {
+    pub id: u32,
+    pub name: NameTemplate,
+    pub class: Option<String>,
+    /// A portrait or a group of them, as a leader's `portrait` is; empty when the row has none.
+    pub portrait: String,
+    /// `male`, `female`, `indeterminable`, or `not_set` for a species with both genders.
+    pub gender: Option<String>,
+    /// In file order, a trait listed twice included twice.
+    pub traits: Vec<String>,
+    /// Its pops in the whole galaxy, those on planets nobody owns included.
+    pub pops: u32,
+    /// The empires with pops of it, most first.
+    pub empires: Vec<SpeciesEmpire>,
+    /// The species this one was made from, first of its family, which the save may hold no row
+    /// for; `None` for a species made from no other.
+    pub base: Option<u32>,
+    /// The other species of its family, most pops first, those without pops included.
+    pub relatives: Vec<SpeciesRelative>,
+}
+
+/// The pops of a species in one empire.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SpeciesEmpire {
+    pub country: u32,
+    pub pops: u32,
+}
+
+/// Another species of the same family.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SpeciesRelative {
+    pub id: u32,
+    pub name: NameTemplate,
+    /// Its pops in the whole galaxy.
+    pub pops: u32,
+}
+
+/// One species among an empire's pops.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct EmpireSpecies {
+    pub id: u32,
+    pub name: NameTemplate,
+    /// Its pops in the empire, 0 for a founder species with none left there.
+    pub pops: u32,
+    /// Whether it is the empire's founder species.
+    pub founder: bool,
+}

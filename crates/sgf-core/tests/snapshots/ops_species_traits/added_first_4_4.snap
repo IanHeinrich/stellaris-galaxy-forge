@@ -1,0 +1,17 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Gave species #0 Organic
+inverse: RemoveSpeciesTrait { species: 0, trait: "trait_organic" }
+
+--- gamestate
++++ gamestate
+@@ -45,6 +45,7 @@
+ 	{
+ 		traits=
+ 		{
++			trait="trait_organic"
+ 		}
+ 		home_planet=
+ 		{

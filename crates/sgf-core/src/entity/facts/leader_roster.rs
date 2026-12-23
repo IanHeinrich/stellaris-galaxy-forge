@@ -5,6 +5,7 @@ use std::collections::HashSet;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::facts::leader::{PLANET, SHIP, carrier, date, died, owned_text, row, view};
+use crate::entity::facts::species::{species_row, species_traits};
 use crate::entity::facts::{other, reference, table_entry};
 use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::write::flags::today;
@@ -73,22 +74,10 @@ fn background(doc: &Document, colony: u32) -> Option<LeaderBackground> {
     }
 }
 
-/// Row `id` of `species_db`.
-pub(crate) fn species_row(doc: &Document, id: u32) -> Option<(Node, &[u8])> {
-    let found = row(doc, SavedTable::Species, id)?;
-    Some((found.node, found.src))
-}
-
 /// Where a new leader of the country `node` comes from; `None` where it has no [`defaults`].
 pub(crate) fn origin(doc: &Document, node: &Node, src: &[u8]) -> Option<NewLeaderOrigin> {
     let defaults = defaults(doc, node, src)?;
     let (row, text) = species_row(doc, defaults.species)?;
-    let traits = row.find(keys::TRAITS, text);
-    let species_traits = traits
-        .into_iter()
-        .flat_map(|traits| traits.find_all(keys::TRAIT, text))
-        .filter_map(|line| Some(line.scalar_str(text)?.to_owned()))
-        .collect();
     let controlled: HashSet<u32> = read::ids(node, keys::CONTROLLED_COLONIES, src)
         .into_iter()
         .collect();
@@ -100,7 +89,7 @@ pub(crate) fn origin(doc: &Document, node: &Node, src: &[u8]) -> Option<NewLeade
         .collect();
     Some(NewLeaderOrigin {
         species_class: owned_text(&row, keys::CLASS, text),
-        species_traits,
+        species_traits: species_traits(&row, text),
         pops,
         defaults,
     })

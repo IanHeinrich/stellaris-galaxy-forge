@@ -41,7 +41,10 @@ pub(crate) fn choose(entry: &str, tags: &[String]) -> Chosen {
                 .then_some(text)
         })
         .unwrap_or(parts[0]);
-    untagged(chosen.trim_start())
+    untagged(match parts.len() {
+        1 => chosen,
+        _ => chosen.trim_start(),
+    })
 }
 
 /// The text of `entry` with no tags to select a variant by, and its own tags taken off.

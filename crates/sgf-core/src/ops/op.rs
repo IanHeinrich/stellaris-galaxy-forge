@@ -803,6 +803,28 @@ pub enum Op {
         leader: u32,
         r#trait: String,
     },
+    /// A trait a species gains, written last in the `traits` of its `species_db` row. Every pop of
+    /// that species has it, in every empire, and no other species of its family does. The game
+    /// keeps the list as written and works out what its pops make and where they can live again
+    /// within a month. Whether the species could have the trait in the game is not asked, because
+    /// the game keeps opposites, a trait of another archetype, any number of traits and any number
+    /// of climate preferences. A trait it has already, a key that is not an identifier and a
+    /// species the save does not hold are refused. The inverse is [`Op::RemoveSpeciesTrait`] where
+    /// that writes the old bytes, else the [`Op::RestoreEntities`] that writes the row back. Save
+    /// documents only.
+    AddSpeciesTrait {
+        species: u32,
+        r#trait: String,
+    },
+    /// A trait a species loses, with every line that names it, since a save may list one twice.
+    /// The game puts back the `trait_organic` of an organic species that lacks it. A trait it does
+    /// not have, a key that is not an identifier and a species the save does not hold are refused.
+    /// The inverse is [`Op::AddSpeciesTrait`] where that writes the old bytes, as for the last
+    /// trait, else the [`Op::RestoreEntities`] that writes the row back. Save documents only.
+    RemoveSpeciesTrait {
+        species: u32,
+        r#trait: String,
+    },
     /// A candidate hired: out of the pool of the empire that has them as one, whose last
     /// candidate takes the place left, onto the end of its `owned_leaders`, with the save's date
     /// as `recruitment_date`, as the game hires one. An empire at its leader cap is not refused,
@@ -1993,7 +2015,9 @@ impl Op {
                 }
             },
             Self::RestoreGalaxySetting { .. } => OpReach::of(SAVE).inverse_only(),
-            Self::SetBodyLandscape { .. } => OpReach::of(SAVE),
+            Self::SetBodyLandscape { .. }
+            | Self::AddSpeciesTrait { .. }
+            | Self::RemoveSpeciesTrait { .. } => OpReach::of(SAVE),
             Self::AddEventTarget { .. }
             | Self::AddLeaderTrait { .. }
             | Self::RemoveLeaderTrait { .. }

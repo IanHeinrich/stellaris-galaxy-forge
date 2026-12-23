@@ -13,7 +13,8 @@ use sgf_core::projections::galaxy::GalaxyGraph;
 use sgf_core::session::{Session, SessionError};
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
 use sgf_core::views::leader_roster::{LeaderCandidates, NewLeader};
-use sgf_core::views::leaders::LeaderView;
+use sgf_core::views::leaders::{LeaderFace, LeaderView};
+use sgf_core::views::species::{EmpireSpecies, SpeciesView};
 use sgf_core::views::{
     MapKnowledge, OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SearchResult, SgfError,
     SystemDetail,
@@ -25,7 +26,7 @@ use sgf_gamedata::leader_roll;
 use sgf_gamedata::paragons::ParagonChoice;
 use sgf_gamedata::special::{self, SpecialKind};
 use sgf_gamedata::views::GovernmentView;
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Manager, Runtime, State};
 
 use super::{blocking, game_data, opened, with_open, with_session};
 use crate::state::{GameDataState, SpecialLabels};
@@ -117,6 +118,43 @@ fn with_faces<R: Runtime>(
         let empire = entity::get_leader_empire(session.doc(), id, leaders);
         gd.resolve_leader_faces(leaders, &empire);
     }
+}
+
+/// The page of save species `id`: its traits, its pops by empire and the other species of its
+/// family; `not_found` on a scenario.
+#[tauri::command]
+pub async fn get_species<R: Runtime>(app: AppHandle<R>, id: u32) -> Result<SpeciesView, SgfError> {
+    with_open(app, move |session| {
+        Ok(entity::get_species(session.doc(), id)?)
+    })
+    .await
+}
+
+/// The portrait to draw a species with, by what `get_species` answered of it; `None` without game
+/// data, and for a species with no portrait to draw.
+#[tauri::command(async)]
+pub fn get_species_face(
+    game_data: State<'_, GameDataState>,
+    id: u32,
+    portrait: String,
+    class: Option<String>,
+    gender: Option<String>,
+) -> Option<LeaderFace> {
+    let gd = game_data.loaded()?;
+    gd.species_face(id, portrait, class, gender)
+}
+
+/// The species among save country `id`'s pops, its founder species first and then most pops first;
+/// `not_found` on a scenario.
+#[tauri::command]
+pub async fn get_empire_species<R: Runtime>(
+    app: AppHandle<R>,
+    id: u32,
+) -> Result<Vec<EmpireSpecies>, SgfError> {
+    with_open(app, move |session| {
+        Ok(entity::get_empire_species(session.doc(), id)?)
+    })
+    .await
 }
 
 /// The government and ethics of save country `id`, with whether it meets what each civic asks

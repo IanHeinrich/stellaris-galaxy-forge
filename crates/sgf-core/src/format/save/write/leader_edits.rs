@@ -13,6 +13,7 @@ use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::restore::{exact_inverse, live};
 use crate::format::save::write::set_date::is_never;
 use crate::format::save::write::teardown::some_id;
+use crate::format::save::write::traits::{self, TraitLine, trait_lines};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{
@@ -21,7 +22,6 @@ use crate::ops::rules::{
 use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable, Subject};
 use crate::projections::read;
 use crate::session::Session;
-use crate::span::Span;
 
 pub(crate) fn plan_level(
     plan: &mut Plan,
@@ -258,7 +258,7 @@ fn write_picks(
     offer: &[String],
 ) -> Result<Vec<String>, OpError> {
     let (old, level) = (old.min(TOP_LEADER_LEVEL), level.min(TOP_LEADER_LEVEL));
-    let offered = trait_lines(edit, keys::AVAILABLE_TRAIT)?;
+    let offered = trait_lines(edit, &[], keys::AVAILABLE_TRAIT)?;
     let queued = match edit
         .entity()?
         .find(keys::AVAILABLE_TRAIT_SELECTIONS, &edit.buf)
@@ -387,26 +387,6 @@ pub(crate) fn check_trait(key: &str) -> Result<(), OpError> {
     check_text("errors.what.leader_trait", key, Form::Bare)
 }
 
-/// A `traits="<key>"` or `available_trait="<key>"` line of a leader.
-struct TraitLine {
-    key: String,
-    line: Span,
-    value: Span,
-}
-
-/// The leader's `key` lines, each naming a trait, in file order.
-fn trait_lines(edit: &Edit, key: &str) -> Result<Vec<TraitLine>, OpError> {
-    let read = |line: &Node| {
-        Some(TraitLine {
-            key: line.scalar_str(&edit.buf)?.to_owned(),
-            line: line.span(),
-            value: line.scalar_span()?,
-        })
-    };
-    let lines = edit.entity()?.find_all(key, &edit.buf);
-    Ok(lines.filter_map(read).collect())
-}
-
 /// Write trait `added` in the place of the first of `replaces` the leader has, taking the others
 /// out, else after its last trait. Returns the traits it took out, in file order.
 fn write_trait(
@@ -415,7 +395,7 @@ fn write_trait(
     added: &str,
     replaces: &[String],
 ) -> Result<Vec<String>, OpError> {
-    let held = trait_lines(edit, keys::TRAITS)?;
+    let held = trait_lines(edit, &[], keys::TRAITS)?;
     if held.iter().any(|each| each.key == added) {
         return Err(unchanged_trait(
             "errors.unchanged.leader_trait_present",
@@ -444,19 +424,14 @@ fn write_trait(
 
 /// Take every line naming trait `removed` out of the leader.
 fn drop_trait(edit: &mut Edit, leader: u32, removed: &str) -> Result<(), OpError> {
-    let mut held = trait_lines(edit, keys::TRAITS)?;
-    held.retain(|each| each.key == removed);
-    if held.is_empty() {
-        return Err(unchanged_trait(
+    match traits::drop_trait(edit, &[], keys::TRAITS, removed)? {
+        true => Ok(()),
+        false => Err(unchanged_trait(
             "errors.unchanged.leader_trait_absent",
             leader,
             removed,
-        ));
+        )),
     }
-    for each in held {
-        edit.bytes().remove_statement(each.line);
-    }
-    Ok(())
 }
 
 fn unchanged_trait(how: &'static str, leader: u32, key: &str) -> OpError {

@@ -316,7 +316,7 @@ pub(crate) fn locate(
         SavedTable::AstralRift => return inner_entry(doc, keys::ASTRAL_RIFTS, keys::RIFTS, id),
         SavedTable::DeadMegastructures => return Ok(whole(doc, keys::DEAD_MEGA_STRUCTURE)),
         SavedTable::Clusters => return Ok(whole(doc, keys::CLUSTERS)),
-        SavedTable::Species => return locate_appended(doc, Table::Species, id),
+        SavedTable::Species => return locate_appended(doc, EntityKind::Species.into(), id),
         SavedTable::GlobalFlags => return Ok(whole(doc, keys::FLAGS)),
         SavedTable::EventTarget => {
             return Ok(event_targets::statements(doc).get(id as usize).copied());
@@ -354,7 +354,7 @@ impl AddedRows {
             SavedTable::Starbase => EntityKind::Starbase.into(),
             SavedTable::ConstructionQueue => Table::ConstructionQueue,
             SavedTable::Leader => EntityKind::Leader.into(),
-            SavedTable::Species => Table::Species,
+            SavedTable::Species => EntityKind::Species.into(),
             SavedTable::EventTarget => return Some(Self::EventTargets),
             _ => return None,
         }))

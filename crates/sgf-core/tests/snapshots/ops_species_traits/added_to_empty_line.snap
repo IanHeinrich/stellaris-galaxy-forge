@@ -1,0 +1,22 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Gave species #2868903937 Organic
+inverse: RestoreEntities "Undid: Gave species #2868903937 Organic"
+  Species 2868903937 (342 bytes)
+
+--- gamestate
++++ gamestate
+@@ -70,7 +70,10 @@
+ 		}
+ 		class="HUM"
+ 		portrait="human"
+-		traits={ }
++		traits=
++		{
++			trait="trait_organic"
++		}
+ 		home_planet=
+ 		{
+ 			type=planet
