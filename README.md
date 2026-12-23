@@ -338,8 +338,8 @@ restore the original.
 ## Limits
 
 Galaxy Forge edits the galaxy map, the systems and planets in it, their
-megastructures, and empires' names, flags, colours and leaders. Fleets,
-pops and techs can't be changed.
+megastructures, and empires' names, flags, colours and leaders. Pops and
+techs can't be changed, and fleets can only be moved or deleted.
 The [Roadmap](https://ianheinrich.github.io/stellaris-galaxy-forge/reference/roadmap)
 lists what's planned next.
 
