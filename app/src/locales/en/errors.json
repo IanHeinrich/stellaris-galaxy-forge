@@ -49,6 +49,7 @@
   "errors.archive.meta_field": "meta: `{field}` is missing or not a scalar",
   "errors.archive.missing_member": "{path}: archive has no `{member}` member",
   "errors.archive.read_back": "it read back differently from what was written",
+  "errors.archive.too_large": "{path} can't be opened. It unpacks to far more data than a Stellaris save holds, so it may be damaged or made to crash the app.",
   "errors.archive.unverified": "{path} was not saved because the new file failed its check ({detail}). Nothing there was changed. Please report this.",
   "errors.archive.zip": "{path}: {detail}",
   "errors.at.flags": "global flags",

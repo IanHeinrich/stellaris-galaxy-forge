@@ -39,6 +39,28 @@ const PREALLOC_CAP: usize = 512 << 20;
 /// The sink a writer body pours the document's pieces into.
 type Sink<'w> = dyn FnMut(&mut dyn Write) -> Result<(), Error> + 'w;
 
+/// The most bytes [`read_galaxy_settings`] collects of the `galaxy` block, whose tree takes
+/// many times its size. The largest seen holds 140 KB.
+const GALAXY_BLOCK_LIMIT: usize = 16 << 20;
+
+/// The most bytes each member of a `.sav` may inflate to. Deflate packs a thousand bytes into
+/// one, so a small crafted file could otherwise inflate to more than the memory holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct UnpackLimits {
+    pub gamestate: u64,
+    pub meta: u64,
+}
+
+impl Default for UnpackLimits {
+    /// Far above any real save: the largest seen holds 272 MB of `gamestate` and 4 KB of `meta`.
+    fn default() -> Self {
+        Self {
+            gamestate: 2 << 30,
+            meta: 16 << 20,
+        }
+    }
+}
+
 /// The two members of a `.sav`, inflated.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RawSave {
@@ -159,6 +181,12 @@ pub enum Error {
         path: PathBuf,
         member: &'static str,
     },
+    /// `member` inflates past its [`UnpackLimits`], or says it does, or the block read from it
+    /// is far larger than the game writes.
+    TooLarge {
+        path: PathBuf,
+        member: &'static str,
+    },
     /// The file written beside `path` did not read back as written, or failed the format's
     /// check, so it replaced nothing.
     Unverified {
@@ -187,6 +215,9 @@ impl Error {
             Self::MissingMember { path, member } => Message::new("errors.archive.missing_member")
                 .arg("path", path.display().to_string())
                 .arg("member", *member),
+            Self::TooLarge { path, .. } => {
+                Message::new("errors.archive.too_large").arg("path", path.display().to_string())
+            }
             Self::Unverified { path, detail } => Message::new("errors.archive.unverified")
                 .arg("path", path.display().to_string())
                 .arg("detail", detail),
@@ -209,29 +240,40 @@ impl std::fmt::Display for Error {
 
 /// Read and inflate both members of a `.sav`.
 pub fn read_sav(path: impl AsRef<Path>) -> Result<RawSave, Error> {
+    read_sav_within(path, UnpackLimits::default())
+}
+
+/// [`read_sav`], refusing a member that inflates past `limits` with [`Error::TooLarge`].
+pub fn read_sav_within(path: impl AsRef<Path>, limits: UnpackLimits) -> Result<RawSave, Error> {
     let path = path.as_ref();
-    read_members(&mut open(path)?, path)
+    read_members(&mut open(path)?, path, limits)
 }
 
 /// [`read_sav`] on the bytes of the file at `path`, already read.
 pub(crate) fn read_sav_bytes(bytes: &[u8], path: &Path) -> Result<RawSave, Error> {
-    read_members(&mut open_bytes(bytes, path)?, path)
+    read_members(&mut open_bytes(bytes, path)?, path, UnpackLimits::default())
 }
 
 /// Inflate both members of the `.sav` in `bytes`, the file at `path`, keeping neither: what is
 /// read to its end has passed its CRC.
 pub(crate) fn check_sav_bytes(bytes: &[u8], path: &Path) -> Result<(), Error> {
     let mut archive = open_bytes(bytes, path)?;
-    for name in ["gamestate", "meta"] {
-        io::copy(&mut member(&mut archive, path, name)?, &mut io::sink())
-            .map_err(|source| io_err(path, source))?;
+    let limits = UnpackLimits::default();
+    for (name, limit) in [("gamestate", limits.gamestate), ("meta", limits.meta)] {
+        inflate(&mut archive, path, name, limit, |entry, _| {
+            io::copy(entry, &mut io::sink())
+        })?;
     }
     Ok(())
 }
 
-fn read_members(archive: &mut ZipArchive<impl Read + Seek>, path: &Path) -> Result<RawSave, Error> {
-    let gamestate = read_member(archive, path, "gamestate")?;
-    let meta = read_member(archive, path, "meta")?;
+fn read_members(
+    archive: &mut ZipArchive<impl Read + Seek>,
+    path: &Path,
+    limits: UnpackLimits,
+) -> Result<RawSave, Error> {
+    let gamestate = read_member(archive, path, "gamestate", limits.gamestate)?;
+    let meta = read_member(archive, path, "meta", limits.meta)?;
     Ok(RawSave { gamestate, meta })
 }
 
@@ -239,7 +281,7 @@ fn read_members(archive: &mut ZipArchive<impl Read + Seek>, path: &Path) -> Resu
 pub fn read_meta_only(path: impl AsRef<Path>) -> Result<SaveMeta, Error> {
     let path = path.as_ref();
     let mut archive = open(path)?;
-    let meta = read_member(&mut archive, path, "meta")?;
+    let meta = read_member(&mut archive, path, "meta", UnpackLimits::default().meta)?;
     parse_meta(&meta)
 }
 
@@ -314,12 +356,24 @@ fn meta_flag(meta: &[u8], index: &scan::Index) -> Option<MetaFlag> {
 /// The setup screen `path` was started with, inflating `gamestate` only as far as the end
 /// of its top-level `galaxy` block; all `None` when the save holds none.
 pub fn read_galaxy_settings(path: impl AsRef<Path>) -> Result<GalaxySettings, Error> {
+    read_galaxy_settings_within(path, UnpackLimits::default())
+}
+
+/// [`read_galaxy_settings`], refusing with [`Error::TooLarge`] a `gamestate` that inflates past
+/// `limits` by the time the block is found.
+pub fn read_galaxy_settings_within(
+    path: impl AsRef<Path>,
+    limits: UnpackLimits,
+) -> Result<GalaxySettings, Error> {
     let path = path.as_ref();
-    let mut archive = open(path)?;
-    let entry = member(&mut archive, path, "gamestate")?;
-    let Some(block) =
-        top_level_block(entry, keys::GALAXY.as_bytes()).map_err(|source| io_err(path, source))?
-    else {
+    let block = inflate(
+        &mut open(path)?,
+        path,
+        "gamestate",
+        limits.gamestate,
+        |entry, _| top_level_block(entry, keys::GALAXY.as_bytes()),
+    )?;
+    let Some(block) = block else {
         return Ok(GalaxySettings::default());
     };
     let root = cst::parse(&block, 0).map_err(|source| Error::Galaxy {
@@ -409,7 +463,7 @@ enum Seen {
 
 /// The first depth-0 `key={ … }` in `reader`'s text, braces included, reading no further
 /// than its closing brace; `None` when the text ends without one. Braces inside quotes do
-/// not count.
+/// not count. A block past [`GALAXY_BLOCK_LIMIT`] fails as [`io::ErrorKind::FileTooLarge`].
 fn top_level_block(mut reader: impl Read, key: &[u8]) -> io::Result<Option<Vec<u8>>> {
     let mut buf = vec![0u8; 1 << 16];
     let mut depth = 0usize;
@@ -502,6 +556,9 @@ fn top_level_block(mut reader: impl Read, key: &[u8]) -> io::Result<Option<Vec<u
         }
         if let Some(block) = block.as_mut() {
             block.extend_from_slice(&chunk[kept_from..]);
+            if block.len() > GALAXY_BLOCK_LIMIT {
+                return Err(io::ErrorKind::FileTooLarge.into());
+            }
         }
     }
 }
@@ -848,14 +905,44 @@ fn read_member(
     archive: &mut ZipArchive<impl Read + Seek>,
     path: &Path,
     name: &'static str,
+    limit: u64,
 ) -> Result<Vec<u8>, Error> {
-    let mut entry = member(archive, path, name)?;
-    let cap = usize::try_from(entry.size()).unwrap_or(0).min(PREALLOC_CAP);
-    let mut buf = Vec::with_capacity(cap);
-    entry
-        .read_to_end(&mut buf)
-        .map_err(|source| io_err(path, source))?;
-    Ok(buf)
+    inflate(archive, path, name, limit, |entry, size| {
+        let cap = usize::try_from(size).unwrap_or(0).min(PREALLOC_CAP);
+        let mut buf = Vec::with_capacity(cap);
+        entry.read_to_end(&mut buf)?;
+        Ok(buf)
+    })
+}
+
+/// What `read` makes of the inflated member `name`, given its declared size, refused once it
+/// has read past `limit` or fails as [`io::ErrorKind::FileTooLarge`]. The declared size can
+/// lie, so it only refuses early.
+fn inflate<T>(
+    archive: &mut ZipArchive<impl Read + Seek>,
+    path: &Path,
+    name: &'static str,
+    limit: u64,
+    read: impl FnOnce(&mut dyn Read, u64) -> io::Result<T>,
+) -> Result<T, Error> {
+    let too_large = || Error::TooLarge {
+        path: path.to_path_buf(),
+        member: name,
+    };
+    let entry = member(archive, path, name)?;
+    let declared = entry.size();
+    if declared > limit {
+        return Err(too_large());
+    }
+    let mut entry = entry.take(limit + 1);
+    let made = read(&mut entry, declared);
+    if entry.limit() == 0 {
+        return Err(too_large());
+    }
+    made.map_err(|source| match source.kind() {
+        io::ErrorKind::FileTooLarge => too_large(),
+        _ => io_err(path, source),
+    })
 }
 
 fn io_err(path: &Path, source: io::Error) -> Error {
