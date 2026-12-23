@@ -1,7 +1,7 @@
 ---
 title: Empires and the L-Gate
-description: Rename an empire, change its stored resources, leaders, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
-aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, paragon, legendary leader, renowned leader, gray, nanite, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, pre-ftl age, primitive, primitives, stone age, early space age, tomb world, remove civilisation, l-gate, lgate, gray tempest, l-cluster outcome]
+description: Rename an empire, change its stored resources, leaders, species traits, ethics, civics, flag and map colours, give one or several systems to another empire or make them unowned, change or remove a pre-FTL civilisation, and read or change the L-Gate outcome.
+aliases: [empire name, rename empire, stockpile, leaders, leader traits, leader portrait, leader face, paragon, legendary leader, renowned leader, gray, nanite, hire leader, recruit, candidate, dismiss leader, fire leader, scientist, commander, official, envoy, ruler, councillor, species, species traits, subspecies, founder species, climate preference, habitability, pops, government, ethics, ethic, civics, civic, reform, flag, emblem, colour, color, map color, map colour, border colour, independent map color, territory, territory tool, peace deal, system owner, change owner, give system, transfer system, unowned system, remove owner, unclaim system, claim system, pre-ftl, pre-ftl age, primitive, primitives, stone age, early space age, tomb world, remove civilisation, l-gate, lgate, gray tempest, l-cluster outcome]
 ---
 # Empires and the L-Gate <Badge type="tip" text="Save" />
 
@@ -20,8 +20,8 @@ Renaming your own empire also renames the save on the load game screen.
 ## Change stored resources
 
 In the Stored resources section of an empire's page, type a new amount of
-energy, alloys, influence or another resource. Click into a field to see
-the exact amount. Set it to 0 to take the resource away.
+energy, alloys, influence or another resource. Amounts are whole numbers,
+as in the game's top bar. Set one to 0 to take the resource away.
 
 To add a resource that isn't listed, click Add resource, pick it and type
 an amount. Resources from your mods are grouped under each mod's name.
@@ -155,6 +155,39 @@ heir takes over, or Stellaris makes a new ruler.
 
 You can't add, dismiss or move an envoy. Stellaris gives each empire a set
 number of them, and puts the number right within a day of loading the save.
+
+## Species traits
+
+The Species section of an empire's page lists the species of its pops, with
+the founder species first. Click a species to open its page. A species' name
+in the Pops row of a colony opens it too.
+
+To remove a trait, click the ✕ beside it. To add one, click Add trait and
+pick it from the list. Traits the game doesn't offer this species come last,
+under their own heading, and you can add those too. Point at a trait to see
+what it does.
+
+A trait with no ✕ is one the game gives back to the species, such as
+Organic or Machine Unit.
+
+Every pop of the species changes, in every empire that has it. The page
+lists those empires, and says so when there is more than one. Subspecies,
+the other versions of a species, keep their own traits. The page links to
+each subspecies that has pops under Other versions.
+
+A note under a trait tells you when the game doesn't offer it with another
+trait the species has, or when the species has more than one climate
+preference. In saves from Stellaris 3.13 on, the page also says when the
+species has no climate preference, because it then has lower habitability on
+most planets. You can keep any of these. Stellaris 4.6.2 kept them too.
+
+Habitability and what the pops produce catch up after a month in the game,
+as seen in Stellaris 4.6.2.
+
+Two changes can cost some empires pops. In a test of one month in Stellaris
+4.6.2, Machine Intelligence empires lost pops of a species that gained Hive
+Mind, and one empire out of eight lost half its robots after they lost
+Mechanical. The other empires kept theirs.
 
 ## Government, ethics and civics
 

@@ -10,8 +10,10 @@ import { bindStores } from "../../../store/bindStores";
 import { editResult, planetPage, starClassView } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useInspectorStore } from "../../../store/inspectorStore";
 import { open, resetStores } from "../inspectorFixture";
-import { drawnBy, drawnField } from "../../../test/drawn";
+import { drawnBy, drawnField, lastDrawn } from "../../../test/drawn";
+import { shown } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
 import { TextField } from "../../EditField";
 import {
@@ -23,7 +25,7 @@ import {
   NEKKAR_COLONY,
   armColonyData,
 } from "./bodyPageFixture";
-import { detail } from "../../../test/builders";
+import { detail, name } from "../../../test/builders";
 
 bindStores();
 
@@ -86,7 +88,7 @@ describe("a colony's page", () => {
     expect(html).toContain("Ti Zru Conservers");
     expect(html).toContain("Fallen Empire Colony");
     expect(html).toContain("2200.01.01");
-    expect(html).toContain("1,600 · Ti-Zru 800 · Synthetic 800");
+    expect(shown(html)).toContain("Pops 1,600 Ti-Zru › 800 Synthetic › 800 Colony");
     expect(html).toContain('title="Open the colony&#x27;s page"');
     expect(html).toContain("#29");
     for (const left of ["Stability", "Housing", "Amenities", "Habitab"]) {
@@ -96,6 +98,36 @@ describe("a colony's page", () => {
     expect(html).not.toContain("Controller");
     expect(html.indexOf("Deposits")).toBeLessThan(html.indexOf("Colonised"));
     expect(html.indexOf("Colonised")).toBeLessThan(html.indexOf("About"));
+  });
+});
+
+describe("a colony's species", () => {
+  it("each open their page, those of one name told apart by id", async () => {
+    await open("save");
+    useGalaxyStore.setState({ countries: new Map([[EMPIRE, EMPIRE_NODE]]) });
+    const { colony } = NEKKAR_COLONY;
+    if (colony === null) throw new Error("a colony");
+    const species = [
+      { id: 7, name: name("SPEC_Korinth"), pops: 1500 },
+      { id: 9, name: name("SPEC_Korinth"), pops: 60 },
+      { id: 12, name: name(""), pops: 40 },
+    ];
+    await landPage({ ...NEKKAR_COLONY, colony: { ...colony, species } });
+
+    const html = drawnBy(() => render(WORLD));
+    expect(shown(html)).toContain("Pops 1,600 Korinth › #7 1,500 Korinth › #9 60 Species #12 › 40");
+    (
+      lastDrawn(
+        ({ props }) => props.title === "Open the species' page" && "onOpen" in props,
+        "a species",
+      ) as {
+        onOpen(): void;
+      }
+    ).onOpen();
+    expect(useInspectorStore.getState().stack.at(-1)).toEqual({
+      ref: { kind: "species", id: 12 },
+      label: "Species #12",
+    });
   });
 });
 

@@ -11,24 +11,42 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { useTextMemo } from "../../../store/languageStore";
 import { useTraitPickerStore, type TraitTarget } from "../../../store/traitPickerStore";
 import type { PickerItem } from "./PickerMenu";
-import type { PickerKind } from "./PlanetPicker";
+import type { PickerKind, PickerWords } from "./PlanetPicker";
 import { TraitIcon } from "./TraitIcon";
 import { traitCard } from "./traitCard";
 import { useEmpireKind } from "./useEntity";
 
-function traitItem(row: TraitPickRow): PickerItem {
+/** A trait's row in a picker, its icon and Add button; what stands under its name is the picker's own. */
+export function traitItem(row: {
+  label: string;
+  view: Pick<LeaderTraitView, "key" | "description" | "icon">;
+}): PickerItem {
   const add = t("entity.picker.add_named", { name: row.label });
   return {
     key: row.view.key,
     label: row.label,
     effects: [],
     description: row.view.description,
-    line: <span className="muted">{row.line}</span>,
     artClass: "pl-mod-icon",
     art: <TraitIcon view={row.view} lazy />,
     buttons: [{ text: t("entity.picker.add"), label: add, title: add }],
   };
 }
+
+/** What an Add trait picker says. */
+export const TRAIT_WORDS: PickerWords = {
+  name: "entity.trait_picker.name",
+  searchName: "entity.trait_picker.search_name",
+  placeholder: "entity.trait_picker.placeholder",
+  chipsName: "entity.trait_picker.chips_name",
+  reading: "entity.trait_picker.reading",
+  noneMatch: "entity.trait_picker.none_match",
+  opener: {
+    label: "entity.trait_picker.opener_label",
+    title: "entity.trait_picker.opener_title",
+    needsGameData: "entity.trait_picker.opener_needs_game_data",
+  },
+};
 
 /** The Add trait picker: every trait a leader can be given, their class's first. */
 export const TRAIT_PICKER: PickerKind<
@@ -39,19 +57,7 @@ export const TRAIT_PICKER: PickerKind<
   TraitTarget
 > = {
   store: useTraitPickerStore,
-  words: {
-    name: "entity.trait_picker.name",
-    searchName: "entity.trait_picker.search_name",
-    placeholder: "entity.trait_picker.placeholder",
-    chipsName: "entity.trait_picker.chips_name",
-    reading: "entity.trait_picker.reading",
-    noneMatch: "entity.trait_picker.none_match",
-    opener: {
-      label: "entity.trait_picker.opener_label",
-      title: "entity.trait_picker.opener_title",
-      needsGameData: "entity.trait_picker.opener_needs_game_data",
-    },
-  },
+  words: TRAIT_WORDS,
   chips: TRAIT_CHIPS,
   idPrefix: (target) => `trait-pick-${target.key}`,
   useIsOpen: (target) => useTraitPickerStore((s) => s.target?.key === target.key),
@@ -65,7 +71,7 @@ export const TRAIT_PICKER: PickerKind<
     );
   },
   sections: traitPickSections,
-  item: traitItem,
+  item: (row) => ({ ...traitItem(row), line: <span className="muted">{row.line}</span> }),
   onAdd: (row) => void useTraitPickerStore.getState().add(row),
   useCard: (row) => {
     if (row === undefined) return undefined;

@@ -5,7 +5,7 @@ use sgf_core::entity::PlanetPage;
 use sgf_core::ops::Op;
 use sgf_core::views::details::{ResourceAmount, SystemDetails};
 use sgf_core::views::leader_roster::{LeaderCandidates, NewLeader};
-use sgf_core::views::leaders::LeaderView;
+use sgf_core::views::leaders::{LeaderFace, LeaderView};
 use sgf_core::views::species::{EmpireSpecies, SpeciesView};
 use sgf_core::views::{ErrorKind, MapKnowledge, SearchHit, SearchKind, SearchResult};
 use sgf_gamedata::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, ParagonState};
@@ -163,6 +163,14 @@ fn a_species_reads_as_an_edit_left_it() {
     let species = read(founder.id).expect("the species");
     assert_eq!((species.name, species.pops), (founder.name, 5266));
     assert_eq!(species.empires.len(), 1);
+    let drawn = json!({
+        "id": species.id,
+        "portrait": species.portrait,
+        "class": species.class,
+        "gender": species.gender,
+    });
+    let face = invoke::<Option<LeaderFace>>(&w, "get_species_face", drawn);
+    assert_eq!(face, Ok(None), "no game data is loaded");
     let op = json!({
         "type": "RemoveSpeciesTrait",
         "species": founder.id,

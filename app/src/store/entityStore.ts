@@ -1,16 +1,19 @@
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
 import type { EditResult } from "../generated/EditResult";
+import type { EmpireSpecies } from "../generated/EmpireSpecies";
 import type { EntityAddr } from "../generated/EntityAddr";
 import type { EntityKind } from "../generated/EntityKind";
 import type { EntitySchema } from "../generated/EntitySchema";
 import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
 import type { GovernmentView } from "../generated/GovernmentView";
+import type { LeaderFace } from "../generated/LeaderFace";
 import type { LeaderView } from "../generated/LeaderView";
 import type { MapKnowledge } from "../generated/MapKnowledge";
 import type { PlanetPage } from "../generated/PlanetPage";
 import type { ResourceAmount } from "../generated/ResourceAmount";
+import type { SpeciesView } from "../generated/SpeciesView";
 import type { SystemDetails } from "../generated/SystemDetails";
 import { keyedReads, type KeyedReads } from "./reads";
 
@@ -54,6 +57,16 @@ export function governmentKey(id: number): string {
   return `government/${addrKey({ kind: "country", id })}`;
 }
 
+/** A save species' page, which is one read of its own. */
+export function speciesKey(id: number): string {
+  return `species/${addrKey({ kind: "species", id })}`;
+}
+
+/** The species of a save country's pops, which are one read of their own. */
+function empireSpeciesKey(id: number): string {
+  return `peoples/${addrKey({ kind: "country", id })}`;
+}
+
 const KNOWLEDGE_PREFIX = "knowledge/";
 
 /** What a save country knows of the galaxy, or of `systems` alone, each one read of its own. */
@@ -69,7 +82,7 @@ function schemaKey(kind: EntityKind): string {
   return `${SCHEMA_PREFIX}${kind}`;
 }
 
-const READ_PREFIX = /^(source|page|unlisted|stored|leaders|government|knowledge)\//;
+const READ_PREFIX = /^(source|page|unlisted|stored|leaders|government|species|peoples|knowledge)\//;
 
 /** The entity a key belongs to: the read it names, without its kind of read or its path. */
 function ownerOf(key: string): string {
@@ -77,6 +90,18 @@ function ownerOf(key: string): string {
   const cut = body.indexOf("/");
   return cut === -1 ? body : body.slice(0, cut);
 }
+
+/** A save species, with the portrait it is drawn with. */
+export type SpeciesRead = SpeciesView & { face: LeaderFace | null };
+
+/** What an edit to can move pops, or change whose they are. */
+const HOLDS_POPS: ReadonlySet<EntityKind> = new Set([
+  "species",
+  "pop_group",
+  "colony",
+  "planet",
+  "country",
+]);
 
 export interface EntityState {
   /** Views by `viewKey`: one entry per level, so a drill keeps the level above it. */
@@ -107,6 +132,14 @@ export interface EntityState {
   governments: Map<number, GovernmentView | null>;
   /** The governments that an edit made stale, kept until their fresh read lands, as pages are. */
   staleGovernments: Set<number>;
+  /** The save species read, by id. */
+  species: Map<number, SpeciesRead>;
+  /** The species that an edit made stale, kept until their fresh read lands, as pages are. */
+  staleSpecies: Set<number>;
+  /** The species of each save country's pops, by country id, its founder species first. */
+  empireSpecies: Map<number, EmpireSpecies[]>;
+  /** The countries' species that an edit made stale, kept until their fresh read lands, as pages are. */
+  staleEmpireSpecies: Set<number>;
   /**
    * What each save country knows of the galaxy, and what one knows of the systems last asked for,
    * by `knowledgeKey`.
@@ -131,6 +164,9 @@ export interface EntityState {
   /** Reads the leaders country `country` owns. */
   requestLeaders(country: number): void;
   requestGovernment(country: number): void;
+  requestSpecies(id: number): void;
+  /** Reads the species of country `country`'s pops. */
+  requestEmpireSpecies(country: number): void;
   /** Reads what `country` knows of the galaxy, or of `systems` alone. */
   requestKnowledge(country: number, systems: readonly number[] | null): void;
   /**
@@ -141,9 +177,11 @@ export interface EntityState {
    * stales the wormhole reads and every country's knowledge of the map, and drops the page reads
    * in flight. A rewritten country stales every planet's page, since its lists say which bodies
    * it surveyed and whose anomalies it found, and the edit names no planet for them.
+   * An edit that can move pops stales every species read, and one to a species every government,
+   * since its founder species' traits say which civics an empire can use.
    */
   noteEdit(result: EditResult): void;
-  /** Game data loaded, reloaded or went away: leaders' faces and order were read with the old. */
+  /** Game data loaded, reloaded or went away: faces and the leaders' order were read with the old. */
   noteGameData(): void;
   /** Drops every level and the source of each entity, so the next request reads it again. */
   invalidate(addrs: readonly EntityAddr[]): void;
@@ -272,6 +310,34 @@ const governmentReads = entityReads(
   },
 );
 
+const speciesReads = entityReads(
+  async (id: number): Promise<SpeciesRead> => {
+    const species = await ipc.getSpecies(id);
+    return { ...species, face: await ipc.getSpeciesFace(species).catch(() => null) };
+  },
+  speciesKey,
+  (id, read) => {
+    const state = useEntityStore.getState();
+    const [species, staleSpecies] = fresh(state.species, state.staleSpecies, id, read);
+    return { species, staleSpecies };
+  },
+);
+
+const empireSpeciesReads = entityReads(
+  (country: number) => ipc.getEmpireSpecies(country),
+  empireSpeciesKey,
+  (country, list) => {
+    const state = useEntityStore.getState();
+    const [empireSpecies, staleEmpireSpecies] = fresh(
+      state.empireSpecies,
+      state.staleEmpireSpecies,
+      country,
+      list,
+    );
+    return { empireSpecies, staleEmpireSpecies };
+  },
+);
+
 interface KnowledgeAsk {
   country: number;
   systems: readonly number[] | null;
@@ -304,6 +370,8 @@ const ALL_READS: Omit<KeyedReads<never, string>, "read">[] = [
   storedReads,
   leaderReads,
   governmentReads,
+  speciesReads,
+  empireSpeciesReads,
   knowledgeReads,
 ];
 
@@ -325,6 +393,10 @@ export const useEntityStore = create<EntityState>((set, get) => ({
   staleLeaders: new Set(),
   governments: new Map(),
   staleGovernments: new Set(),
+  species: new Map(),
+  staleSpecies: new Set(),
+  empireSpecies: new Map(),
+  staleEmpireSpecies: new Set(),
   knowledge: new Map(),
   staleKnowledge: new Set(),
   pending: new Set(),
@@ -367,6 +439,16 @@ export const useEntityStore = create<EntityState>((set, get) => ({
   requestGovernment(country) {
     const cached = get().governments.has(country) && !get().staleGovernments.has(country);
     begin(governmentReads, country, governmentKey(country), cached);
+  },
+
+  requestSpecies(id) {
+    const cached = get().species.has(id) && !get().staleSpecies.has(id);
+    begin(speciesReads, id, speciesKey(id), cached);
+  },
+
+  requestEmpireSpecies(country) {
+    const cached = get().empireSpecies.has(country) && !get().staleEmpireSpecies.has(country);
+    begin(empireSpeciesReads, country, empireSpeciesKey(country), cached);
   },
 
   requestKnowledge(country, systems) {
@@ -420,6 +502,13 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       const countries = result.touched_entities.filter((addr) => addr.kind === "country");
       set({ staleLeaders: new Set([...get().staleLeaders, ...countries.map((addr) => addr.id)]) });
     }
+    const removed = (result.delta.removed ?? []).length > 0;
+    if (removed || result.touched_entities.some((addr) => HOLDS_POPS.has(addr.kind))) {
+      staleEverySpecies();
+    }
+    if (result.touched_entities.some((addr) => addr.kind === "species")) {
+      get().staleAllGovernments();
+    }
   },
 
   noteGameData() {
@@ -430,6 +519,7 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       pending: pendingNow(),
       version: version + 1,
     });
+    staleEverySpecies();
   },
 
   invalidate(addrs) {
@@ -468,6 +558,10 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       staleLeaders: new Set(),
       governments: new Map(),
       staleGovernments: new Set(),
+      species: new Map(),
+      staleSpecies: new Set(),
+      empireSpecies: new Map(),
+      staleEmpireSpecies: new Set(),
       knowledge: new Map(),
       staleKnowledge: new Set(),
       pending: new Set(),
@@ -489,6 +583,12 @@ function dropReads(stale: (key: string) => boolean): void {
   const staleStored = staled(stored, state.staleStored, staleRead(storedKey));
   const staleLeaders = staled(leaders, state.staleLeaders, staleRead(leadersKey));
   const staleGovernments = staled(governments, state.staleGovernments, staleRead(governmentKey));
+  const staleSpecies = staled(state.species, state.staleSpecies, staleRead(speciesKey));
+  const staleEmpireSpecies = staled(
+    state.empireSpecies,
+    state.staleEmpireSpecies,
+    staleRead(empireSpeciesKey),
+  );
   const staleKnowledge = staled(knowledge, state.staleKnowledge, stale);
   const errors = new Map([...state.errors].filter(([key]) => !stale(key)));
   // A read already out would land on the pre-edit bytes: it is dropped, not cached.
@@ -501,6 +601,8 @@ function dropReads(stale: (key: string) => boolean): void {
     staleStored,
     staleLeaders,
     staleGovernments,
+    staleSpecies,
+    staleEmpireSpecies,
     staleKnowledge,
     errors,
     pending: pendingNow(),
@@ -564,6 +666,20 @@ function staleEveryPage(): void {
   pageReads.drop(pageReads.pending());
   useEntityStore.setState({
     stalePages: new Set(pages.keys()),
+    pending: pendingNow(),
+    version: version + 1,
+  });
+}
+
+/** Marks every species and every country's species stale, and drops the reads of them out. */
+function staleEverySpecies(): void {
+  const { species, empireSpecies, errors, version } = useEntityStore.getState();
+  speciesReads.drop(speciesReads.pending());
+  empireSpeciesReads.drop(empireSpeciesReads.pending());
+  useEntityStore.setState({
+    staleSpecies: new Set(species.keys()),
+    staleEmpireSpecies: new Set(empireSpecies.keys()),
+    errors: new Map([...errors].filter(([key]) => !/^(species|peoples)\//.test(key))),
     pending: pendingNow(),
     version: version + 1,
   });

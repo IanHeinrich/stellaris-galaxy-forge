@@ -33,7 +33,7 @@ pub use leaders::{
 pub use playset::{ModView, PaintModView, WorkshopLinks};
 pub use resources::StrategicResourceView;
 pub use roll::{PlaceholderBody, RolledBody, RolledStructure, SystemRoll};
-pub use species_traits::{SpeciesTraitKind, SpeciesTraitView};
+pub use species_traits::{ClimateTrait, SpeciesTraitKind, SpeciesTraitView};
 pub use summary::{BeltKindView, DiagnosticView, GameDataChanged, GameDataSummary, WatchView};
 pub use trait_effects::{TraitAudience, TraitEffectsView, TraitEmpireEffects};
 

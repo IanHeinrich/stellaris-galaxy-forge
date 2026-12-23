@@ -3,7 +3,7 @@
 
 use sgf_gamedata::GameData;
 use sgf_gamedata::textures::TextureView;
-use sgf_gamedata::views::{SpeciesTraitKind, SpeciesTraitView};
+use sgf_gamedata::views::{ClimateTrait, SpeciesTraitKind, SpeciesTraitView};
 
 use crate::common;
 
@@ -74,6 +74,15 @@ fn read(traits: &str) -> (tempfile::TempDir, GameData) {
     common::hand_written(&files)
 }
 
+/// The traits of an install, with those `traits` a mod adds or replaces in its file `at`.
+fn modded(base: &str, at: &str, traits: &str) -> Vec<SpeciesTraitView> {
+    let files = install(base);
+    let files: Vec<(&str, &str)> = files.iter().map(|(at, text)| (*at, &**text)).collect();
+    let added = [(at, traits)];
+    let (_dir, gd) = common::hand_written_with_mods(&files, &[("a_mod", &added)]);
+    gd.species_trait_views()
+}
+
 fn views(traits: &str) -> Vec<SpeciesTraitView> {
     read(traits).1.species_trait_views()
 }
@@ -137,11 +146,11 @@ fn every_trait_with_no_leader_class_is_a_species_trait() {
 
 #[test]
 fn a_mods_trait_names_its_mod() {
-    let files = install("trait_clever = { cost = 2 }");
-    let files: Vec<(&str, &str)> = files.iter().map(|(at, text)| (*at, &**text)).collect();
-    let added = [("common/traits/zz.txt", "trait_added = { cost = 1 }")];
-    let (_dir, gd) = common::hand_written_with_mods(&files, &[("a_mod", &added)]);
-    let views = gd.species_trait_views();
+    let views = modded(
+        "trait_clever = { cost = 2 }",
+        "common/traits/zz.txt",
+        "trait_added = { cost = 1 }",
+    );
     assert_eq!(get(&views, "trait_clever").source, None);
     let source = get(&views, "trait_added").source.as_deref();
     assert_eq!(source, Some("a_mod"));
@@ -168,15 +177,100 @@ fn what_a_trait_costs_sorts_it() {
         (Positive, Some(4.0))
     );
     for climate in [
-        "cost = 1 ideal_planet_class = pc_dry",
+        "cost = 0 ideal_planet_class = pc_dry",
         "bound_to_planet_classes = { pc_dry }",
         "auto_mod_habitability = yes",
     ] {
         assert_eq!(sorted(climate).0, Climate, "{climate}");
     }
+    assert_eq!(
+        sorted("cost = 1 bound_to_planet_classes = { pc_dry }").0,
+        Positive
+    );
     let views = views("trait_pc_dry_preference = { } trait_pc_nowhere_preference = { }");
     assert_eq!(views[0].kind, Climate);
     assert_eq!(views[1].kind, Other);
+}
+
+/// Whose species are expected to have a preference, whichever trait it is of `views` that says so.
+fn expected(views: &[SpeciesTraitView]) -> Vec<&str> {
+    let mut out: Vec<&str> = (views.iter())
+        .filter_map(|view| match view.climate.as_ref()? {
+            ClimateTrait::Preference { expected_of } => Some(expected_of),
+            ClimateTrait::Beside => None,
+        })
+        .flatten()
+        .map(String::as_str)
+        .collect();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+#[test]
+fn a_climate_trait_is_a_preference_or_stands_beside_one() {
+    let sort = |body: &str| view(body).climate;
+    let open = || {
+        Some(ClimateTrait::Preference {
+            expected_of: vec![],
+        })
+    };
+    assert_eq!(sort("bound_to_planet_classes = { pc_dry }"), open());
+    assert_eq!(sort("ideal_planet_class = pc_dry"), open());
+    for beside in [
+        "auto_mod_habitability = yes",
+        "cost = 1 auto_mod_habitability = yes",
+        "hidden = yes bound_to_planet_classes = { pc_dry }",
+    ] {
+        assert_eq!(sort(beside), Some(ClimateTrait::Beside), "{beside}");
+    }
+    assert_eq!(sort("cost = 1 bound_to_planet_classes = { pc_dry }"), None);
+    assert_eq!(sort("hidden = yes"), None);
+    let views = views("trait_pc_dry_preference = { cost = 1 }");
+    assert_eq!(views[0].climate, open());
+}
+
+#[test]
+fn a_class_is_expected_to_have_a_preference_the_game_offers_it_and_not_every_class() {
+    let of = |allows: &str| {
+        let traits = format!("trait_pc_dry_preference = {{ {allows} }}");
+        expected(&views(&traits)).join(" ")
+    };
+    assert_eq!(
+        of("allowed_archetypes = { BIOLOGICAL }"),
+        "CHIMERA MAM PLANT"
+    );
+    assert_eq!(of("species_class = { ODD SHIPS }"), "ODD SHIPS");
+    // Nothing settles it: open to every class, or to an archetype no file defines.
+    assert_eq!(of(""), "");
+    assert_eq!(of("allowed_archetypes = { NOWHERE }"), "");
+    assert_eq!(
+        of("allowed_archetypes = { BIOLOGICAL } archetype_override = { is_ai = yes }"),
+        ""
+    );
+    assert_eq!(of("hidden = yes allowed_archetypes = { BIOLOGICAL }"), "");
+}
+
+#[test]
+fn a_mods_climate_traits_count_as_the_games_do() {
+    let base = "trait_pc_dry_preference = { allowed_archetypes = { BIOLOGICAL } }
+        trait_auto = { auto_mod_habitability = yes allowed_archetypes = { BIOLOGICAL } }";
+    let organic = ["CHIMERA", "MAM", "PLANT"];
+    // One file more, and a file in place of the game's, which leaves only the mod's traits.
+    let added = modded(
+        base,
+        "common/traits/zz.txt",
+        "trait_metal_preference = { bound_to_planet_classes = { pc_dry }
+            allowed_archetypes = { ROBOT } }
+        trait_mod_auto = { auto_mod_habitability = yes allowed_archetypes = { LITHOID } }",
+    );
+    assert_eq!(expected(&added), ["CHIMERA", "MAM", "PLANT", "ROBOT"]);
+    let auto = get(&added, "trait_mod_auto");
+    assert_eq!(auto.climate, Some(ClimateTrait::Beside));
+    assert_eq!(auto.source.as_deref(), Some("a_mod"));
+    let replaced = modded(base, "common/traits/00.txt", base);
+    assert!((replaced.iter()).all(|view| view.source.as_deref() == Some("a_mod")));
+    assert_eq!(expected(&replaced), organic);
 }
 
 #[test]
@@ -248,8 +342,8 @@ fn a_card_lists_what_the_games_tooltip_does() {
             infertile = yes
             improves_leaders = yes
             immortal_leaders = no
-            resources = { category = planet_pops_traits upkeep = { food = 1 } }
-            triggered_pop_group_modifier = { pop_happiness = 5 }"
+            sapient = yes
+            resources = { category = planet_pops_traits upkeep = { food = 1 } }"
         ),
         (
             vec![
@@ -307,6 +401,9 @@ fn a_card_says_when_it_leaves_something_out() {
         "triggered_planet_pop_group_modifier_for_species = { pop_happiness = 0.05 }",
         "country_modifier = { pop_happiness = 0.05 }",
         "resources = { category = planet_pops_traits upkeep = { food = 1 } }",
+        "forced_integration = { species = other }",
+        "sapient = no",
+        "triggered_desc = { exclusive_trigger = { exists = from } text = only }",
         "triggered_desc = { trigger = { exists = from } text = only }",
         "modifier = { unread_add = 1 }",
         "modifier = { pop_happiness = @missing }",
@@ -316,6 +413,31 @@ fn a_card_says_when_it_leaves_something_out() {
     ] {
         assert_eq!(card(untold), (none(), true), "{untold}");
     }
+    // The trait's own text says what its pops eat, not what else it changes.
+    for (more, unlisted) in [
+        ("resources = { upkeep = { food = 1 } }", false),
+        ("triggered_pop_group_modifier = { pop_happiness = 5 }", true),
+        ("sapient = no", true),
+    ] {
+        for text in ["custom_tooltip", "custom_tooltip_with_modifiers"] {
+            let shown = card(&format!("{text} = only {more}"));
+            assert_eq!(shown, (vec!["Only this".to_owned()], unlisted), "{more}");
+        }
+    }
+}
+
+#[test]
+fn a_text_that_shuts_out_the_others_is_all_a_card_says() {
+    let with = |when: &str| {
+        card(&format!(
+            "modifier = {{ pop_happiness = 0.1 }}
+            triggered_desc = {{ exclusive_trigger = {{ {when} }} text = only }}"
+        ))
+    };
+    let happy = || vec!["+10% Happiness".to_owned()];
+    assert_eq!(with("always = yes"), (vec!["Only this".to_owned()], false));
+    assert_eq!(with("always = no"), (happy(), false));
+    assert_eq!(with("exists = from"), (happy(), true));
 }
 
 #[test]
@@ -422,6 +544,22 @@ fn the_real_install_gives_these_species_traits() {
     assert_eq!((tundra.0, tundra.1), ("Tundra Preference", Climate));
     assert_eq!(tundra.2[0], "+80% Tundra Habitability");
     assert_eq!(told("trait_slow_breeders").1, Negative);
+    for (key, unlisted) in [
+        ("trait_organic", false),
+        ("trait_lithoid", true),
+        ("trait_presapient_stage", true),
+    ] {
+        assert_eq!(get(&views, key).unlisted, unlisted, "{key}");
+    }
+    let adjusted = get(&views, "trait_cyborg_climate_adjustment_dry");
+    assert_eq!((adjusted.kind, &adjusted.climate), (Positive, &None));
+    let auto = get(&views, "trait_auto_hab_preference");
+    assert_eq!(auto.climate, Some(ClimateTrait::Beside));
+    let expected = expected(&views);
+    for class in ["MAM", "LITHOID", "ROBOT", "MACHINE"] {
+        assert!(expected.contains(&class), "{class}");
+    }
+    assert!(!expected.contains(&"SWARM"));
     let cybernetic = get(&views, "trait_cybernetic");
     assert!(cybernetic.unlisted);
     assert!(

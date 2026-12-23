@@ -11,6 +11,7 @@ import type { EntitySource } from "../generated/EntitySource";
 import type { EntityView } from "../generated/EntityView";
 import type { GovernmentView } from "../generated/GovernmentView";
 import type { LeaderCandidates } from "../generated/LeaderCandidates";
+import type { LeaderFace } from "../generated/LeaderFace";
 import type { LeaderView } from "../generated/LeaderView";
 import type { MapKnowledge } from "../generated/MapKnowledge";
 import type { NewBody } from "../generated/NewBody";
@@ -200,6 +201,16 @@ export function renumberWormholeOp(a: number, b: number): Promise<Op> {
 /** Species `id`: its traits, where its pops live and the other species of its family. */
 export function getSpecies(id: number): Promise<SpeciesView> {
   return invoke<SpeciesView>("get_species", { id });
+}
+
+/** The portrait to draw a species with; `null` for none, and without game data. */
+export function getSpeciesFace({
+  id,
+  portrait,
+  class: of,
+  gender,
+}: SpeciesView): Promise<LeaderFace | null> {
+  return invoke<LeaderFace | null>("get_species_face", { id, portrait, class: of, gender });
 }
 
 /** The species with pops in country `id`, its founder species first. */

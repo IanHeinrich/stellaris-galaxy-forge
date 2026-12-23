@@ -7,7 +7,7 @@ import { bindStores } from "./bindStores";
 import { addrKey, useEntityStore, viewKey } from "./entityStore";
 import { editResult, entityAddrOf, entitySchema, entitySource, entityView } from "./fixture";
 import { useFileSessionStore } from "./fileSessionStore";
-import { planetSummary, systemDetails } from "../test/builders";
+import { planetSummary, speciesView, systemDetails } from "../test/builders";
 import { until } from "../test/wait";
 import { detail } from "../test/builders";
 
@@ -208,4 +208,52 @@ it("keeps an empire's unread leaders stale when game data loads", async () => {
   );
   entities().noteGameData();
   expect([...entities().staleLeaders].sort()).toEqual([1, 2]);
+});
+
+describe("the species read", () => {
+  const COUNTRY = 1;
+  const KORINTH = 5;
+  const read = async () => {
+    entities().requestSpecies(KORINTH);
+    entities().requestEmpireSpecies(COUNTRY);
+    entities().requestGovernment(COUNTRY);
+    await until(() => expect(entities().pending.size).toBe(0));
+  };
+  const stale = () => ({
+    species: [...entities().staleSpecies],
+    empires: [...entities().staleEmpireSpecies],
+    governments: [...entities().staleGovernments],
+  });
+  const FRESH = { species: [], empires: [], governments: [] };
+
+  beforeEach(async () => {
+    vi.mocked(ipc.getSpecies).mockImplementation(async (id) => speciesView({ id }));
+    vi.mocked(ipc.getSpeciesFace).mockResolvedValue({ key: "portrait:human", exact: false });
+    vi.mocked(ipc.getEmpireSpecies).mockResolvedValue([]);
+    vi.mocked(ipc.getGovernment).mockResolvedValue(null);
+    await read();
+  });
+
+  it("come with the face, and without one where it can't be read", async () => {
+    expect(entities().species.get(KORINTH)?.face?.key).toBe("portrait:human");
+    expect(ipc.getSpeciesFace).toHaveBeenLastCalledWith(speciesView({ id: KORINTH }));
+    vi.mocked(ipc.getSpeciesFace).mockRejectedValue(new Error("no art"));
+    entities().noteGameData();
+    expect(stale().species).toEqual([KORINTH]);
+    await read();
+    expect(entities().species.get(KORINTH)?.face).toBeNull();
+    expect(stale()).toEqual(FRESH);
+  });
+
+  it("go stale with every government when an edit touches another species", () => {
+    entities().noteEdit(editResult({ touched_entities: [{ kind: "species", id: 9 }] }));
+    expect(stale()).toEqual({ species: [KORINTH], empires: [COUNTRY], governments: [COUNTRY] });
+  });
+
+  it("go stale when pops may move, and stay for an edit to anything else", () => {
+    entities().noteEdit(editResult({ touched_entities: [{ kind: "fleet", id: 9 }] }));
+    expect(stale()).toEqual(FRESH);
+    entities().noteEdit(editResult({ touched_entities: [{ kind: "planet", id: 9 }] }));
+    expect(stale()).toEqual({ ...FRESH, species: [KORINTH], empires: [COUNTRY] });
+  });
 });

@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { TOP_LEADER_LEVEL } from "../../../generated/constants";
-import type { EmpireKind } from "../../../generated/EmpireKind";
 import type { LeaderView as LeaderData } from "../../../generated/LeaderView";
 import type { Op } from "../../../generated/Op";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
@@ -17,7 +16,7 @@ import {
   picksNote,
 } from "../../../lib/leaders";
 import { moveLeaderOp } from "../../../lib/leaderRoster";
-import { removeLeaderTraitOp, traitWords } from "../../../lib/leaderTraits";
+import { removeLeaderTraitOp } from "../../../lib/leaderTraits";
 import { leaderName } from "../../../lib/names";
 import { useCountryName } from "../../../store/browserRows";
 import { openCountry } from "../../../store/commands";
@@ -33,17 +32,14 @@ import { Chip, Icon } from "../../parts";
 import { useApplyOp } from "../../useApplyOp";
 import { useOpCheck } from "../../useOpCheck";
 import { EmpireField } from "../EmpireField";
-import { HoverCard } from "../HoverCard";
 import { Empty, LinkRow, PageHead, Properties, PropertyRow } from "../parts";
 import { useEmpireChoice, useEveryEmpire } from "../useEmpireChoices";
-import { useHoverCard } from "../useHoverCard";
 import { EntityView } from "./EntityView";
-import { PickedRow } from "./PickedRow";
 import { PlanetPicker } from "./PlanetPicker";
 import { RemovalAction } from "./PlanetRemoval";
-import { TraitIcon } from "./TraitIcon";
 import { TRAIT_PICKER } from "./TraitPicker";
 import { traitCard } from "./traitCard";
+import { TraitRow } from "./TraitRow";
 import { useEmpireKind, useLeaders } from "./useEntity";
 import { useLeaderData } from "./useLeaderData";
 import "./entity.css";
@@ -180,59 +176,13 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
   );
 }
 
-/**
- * One trait: its icon and name, with its kind and the game's text in a card on hover or focus, and
- * its remove button where `onRemove` is given. A row without the button takes the focus itself.
- */
-function TraitRow({
-  trait,
-  leaderClass,
-  empire,
-  onRemove,
-}: {
-  trait: string;
-  leaderClass: string;
-  empire: EmpireKind | null;
-  onRemove: (() => void) | null;
-}) {
-  const t = useT();
-  const view = useGameDataStore((s) => s.leaderTraits.get(trait));
-  const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
-  const name = view?.name ?? traitWords(trait);
-  const remove = onRemove && {
-    title: t("entity.leader.remove_trait"),
-    label: t("entity.common.remove_named", { name }),
-    run: onRemove,
-  };
-  if (view === undefined) return <PickedRow art={null} name={name} lines={[]} remove={remove} />;
-  const focusable = remove === null;
-  return (
-    <div
-      id={id}
-      role={focusable ? "group" : undefined}
-      aria-label={focusable ? name : undefined}
-      tabIndex={focusable ? 0 : undefined}
-      aria-describedby={focusable ? describedBy : undefined}
-      {...hover}
-      {...focus}
-    >
-      <PickedRow
-        art={<TraitIcon view={view} />}
-        name={name}
-        lines={[]}
-        remove={remove && { ...remove, describedBy }}
-      />
-      {shown && <HoverCard id={cardId} item={traitCard(view, leaderClass, empire)} rowId={id} />}
-    </div>
-  );
-}
-
 /** A leader's traits; where the save takes trait edits, each with its remove button, and Add trait. */
 function Traits({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
   const applyOp = useApplyOp();
   const editable = useCanEdit("leader_traits");
   const empire = useEmpireKind(country);
+  const views = useGameDataStore((s) => s.leaderTraits);
   const target = useMemo(
     (): TraitTarget => ({ key: `traits:${leader.id}`, leader, country }),
     [leader, country],
@@ -242,15 +192,19 @@ function Traits({ leader, country }: { leader: LeaderData; country: number }) {
     <>
       <div className="edit-block-title ins-about">{t("entity.leader.traits")}</div>
       {traits.length === 0 && <Empty>{t("entity.leader.no_traits")}</Empty>}
-      {traits.map((trait, i) => (
-        <TraitRow
-          key={`${trait}-${i}`}
-          trait={trait}
-          leaderClass={leader.class}
-          empire={empire}
-          onRemove={editable ? () => applyOp(removeLeaderTraitOp(id, trait)) : null}
-        />
-      ))}
+      {traits.map((trait, i) => {
+        const view = views.get(trait);
+        return (
+          <TraitRow
+            key={`${trait}-${i}`}
+            trait={trait}
+            known={
+              view === undefined ? null : { view, card: traitCard(view, leader.class, empire) }
+            }
+            onRemove={editable ? () => applyOp(removeLeaderTraitOp(id, trait)) : null}
+          />
+        );
+      })}
       {editable && <PlanetPicker kind={TRAIT_PICKER} target={target} />}
     </>
   );

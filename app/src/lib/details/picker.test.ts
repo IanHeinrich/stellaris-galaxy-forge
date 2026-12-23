@@ -68,6 +68,12 @@ describe("a picker row's effects", () => {
     );
   });
 
+  it("puts no comma after one that ends as a sentence", () => {
+    expect(effectSummary(["Grows on its own.", "+1 Colony"]).shown).toBe(
+      "Grows on its own. +1 Colony",
+    );
+  });
+
   it("counts nothing more for two or one, and shows nothing for none", () => {
     expect(effectSummary(["+5 Alloys", "+3 Exotic Gases"])).toEqual({
       shown: "+5 Alloys, +3 Exotic Gases",

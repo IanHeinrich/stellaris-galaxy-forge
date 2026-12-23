@@ -43,6 +43,7 @@ import type { PlanetSummary } from "../generated/PlanetSummary";
 import type { SaveMeta } from "../generated/SaveMeta";
 import type { ScenarioSummary } from "../generated/ScenarioSummary";
 import type { SpeciesTraitView } from "../generated/SpeciesTraitView";
+import type { SpeciesView } from "../generated/SpeciesView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import type { StarbaseSummary } from "../generated/StarbaseSummary";
 import type { StarClassView } from "../generated/StarClassView";
@@ -955,6 +956,7 @@ export function speciesTraitView(
     name: label,
     description: null,
     kind: "other",
+    climate: null,
     cost: 0,
     hidden: false,
     opposites: [],
@@ -965,6 +967,23 @@ export function speciesTraitView(
     unlisted: false,
     icon: `leader_trait:trait_${key}`,
     source: null,
+    ...over,
+  };
+}
+
+/** A humanoid species of no family that nobody has pops of. */
+export function speciesView(over: Partial<SpeciesView> = {}): SpeciesView {
+  return {
+    id: 5,
+    name: name("SPEC_Korinth"),
+    class: "HUM",
+    portrait: "human",
+    gender: "not_set",
+    traits: [],
+    pops: 0,
+    empires: [],
+    base: null,
+    relatives: [],
     ...over,
   };
 }

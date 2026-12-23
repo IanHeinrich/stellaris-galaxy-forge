@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import type { EmpireKind } from "../../../generated/EmpireKind";
+import type { EmpireSpecies } from "../../../generated/EmpireSpecies";
 import type { EntityAddr } from "../../../generated/EntityAddr";
 import type { EntityKind } from "../../../generated/EntityKind";
 import type { EntitySchema } from "../../../generated/EntitySchema";
@@ -16,8 +17,10 @@ import {
   knowledgeKey,
   leadersKey,
   planetPageKey,
+  speciesKey,
   useEntityStore,
   viewKey,
+  type SpeciesRead,
 } from "../../../store/entityStore";
 import { openPlanet, refFor, useInspectorStore } from "../../../store/inspectorStore";
 
@@ -124,6 +127,24 @@ export function useGovernment(country: number): GovernmentView | null | undefine
 /** The kind of empire save country `country` is; `null` until it is read, and where it can't be told. */
 export function useEmpireKind(country: number): EmpireKind | null {
   return useGovernment(country)?.kind ?? null;
+}
+
+/** Save species `id`, asked for again after any edit that can change it or its pops. */
+export function useSpecies(id: number): Read<SpeciesRead> {
+  const request = useEntityStore((s) => s.requestSpecies);
+  const version = useEntityStore((s) => s.version);
+  const value = useEntityStore((s) => s.species.get(id));
+  const error = useEntityStore((s) => s.errors.get(speciesKey(id)));
+  useEffect(() => request(id), [request, id, version]);
+  return { value, error };
+}
+
+/** The species of save country `country`'s pops, asked for again as a species is. */
+export function useEmpireSpecies(country: number): EmpireSpecies[] | undefined {
+  const request = useEntityStore((s) => s.requestEmpireSpecies);
+  const version = useEntityStore((s) => s.version);
+  useEffect(() => request(country), [request, country, version]);
+  return useEntityStore((s) => s.empireSpecies.get(country));
 }
 
 /**

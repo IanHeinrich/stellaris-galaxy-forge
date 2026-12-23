@@ -25,6 +25,8 @@ pub struct SpeciesTraitDef {
     pub cost: Option<f64>,
     /// Whether its definition says which planets suit the species.
     pub climate: bool,
+    /// `auto_mod_habitability = yes`: the game picks a climate for the species by it.
+    pub auto_climate: bool,
     /// `hidden = yes`: the game does not list it on a species.
     pub hidden: bool,
     /// `opposites`: the traits a species cannot have beside it.
@@ -55,8 +57,11 @@ pub struct SpeciesTraitEffects {
     pub forced_happiness: bool,
     /// `improves_leaders = yes`.
     pub improves_leaders: bool,
-    /// Whether it changes something the game's tooltip lists only in a text the trait has for it,
-    /// such as what a pop eats.
+    /// Whether it changes what a pop eats or makes, which the game's tooltip leaves to a text of
+    /// the trait's own.
+    pub resources: bool,
+    /// Whether it does something the game's tooltip never lists, such as a modifier of the planet
+    /// its pops are on.
     pub silent: bool,
 }
 
@@ -77,6 +82,7 @@ pub(super) fn read(
             false => list_items(node, key, src),
         }
     };
+    let auto_climate = def.flag("auto_mod_habitability");
     let mut icon = layers(&def, triggers, colours);
     if icon.is_empty() {
         icon.push(IconLayer {
@@ -88,9 +94,10 @@ pub(super) fn read(
         cost: def
             .number("cost")
             .or_else(|| def.number_in(node.find("cost", src)?, "base")),
-        climate: def.flag("auto_mod_habitability")
+        climate: auto_climate
             || def.scalar("ideal_planet_class").is_some()
             || !list_items(node, "bound_to_planet_classes", src).is_empty(),
+        auto_climate,
         hidden: def.flag("hidden"),
         opposites: list_items(node, "opposites", src),
         archetypes: unless("archetype_override", "allowed_archetypes"),
@@ -108,7 +115,8 @@ impl SpeciesTraitEffects {
     fn read(def: &Def) -> Self {
         let (node, src) = (&def.node, &def.src);
         let mut modifiers = Vec::new();
-        let mut silent = false;
+        let mut resources = false;
+        let mut silent = def.scalar("sapient") == Some("no");
         for block in node.children() {
             match block.key_str(src) {
                 Some("modifier") => {
@@ -117,7 +125,8 @@ impl SpeciesTraitEffects {
                 Some("triggered_species_modifier") => {
                     modifiers.push(TraitModifier::read(EffectScope::Species, true, block, def));
                 }
-                Some(key) if key == "resources" || key.contains("modifier") => {
+                Some("resources") => resources |= !block.children().is_empty(),
+                Some(key) if key == "forced_integration" || key.contains("modifier") => {
                     silent |= !block.children().is_empty();
                 }
                 _ => {}
@@ -131,6 +140,7 @@ impl SpeciesTraitEffects {
             infertile: def.flag("infertile"),
             forced_happiness: def.flag("forced_happiness"),
             improves_leaders: def.flag("improves_leaders"),
+            resources,
             silent,
         }
     }

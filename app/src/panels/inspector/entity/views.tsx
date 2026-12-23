@@ -11,6 +11,7 @@ import { LaneEntry, NebulaEntry, SystemEntry } from "./entries";
 import { LeaderView } from "./LeaderView";
 import { MegastructureView } from "./MegastructureView";
 import { PlanetView } from "./PlanetView";
+import { SpeciesView } from "./SpeciesView";
 import { WormholeView } from "./WormholeView";
 import { GalaxyView } from "../galaxy/GalaxyView";
 import { BodySelectionView } from "../selection/BodySelectionView";
@@ -49,7 +50,7 @@ export const INSPECTOR_VIEWS: Record<EntityRef["kind"], InspectorView> = {
   sector: entity("sector"),
   deposit: entity("deposit"),
   leader: entity("leader", LeaderView),
-  species: entity("species"),
+  species: entity("species", SpeciesView),
   wormhole: entity("wormhole", WormholeView),
   body: { component: PlanetView },
   ambient_object: {

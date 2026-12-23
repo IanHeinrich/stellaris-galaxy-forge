@@ -7,15 +7,17 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 import { useEntityStore } from "../../../store/entityStore";
 import { editResult } from "../../../store/fixture";
 import type { EntityAddr } from "../../../generated/EntityAddr";
-import { governmentView, leaderView, name, planetPage } from "../../../test/builders";
+import { governmentView, leaderView, name, planetPage, speciesView } from "../../../test/builders";
 import { hookHost } from "../../../test/hookHost";
 import { mockedIpc } from "../../../test/ipc";
 import { until } from "../../../test/wait";
 import {
+  useEmpireSpecies,
   useGovernment,
   useLeaders,
   useMapKnowledge,
   usePlanetPage,
+  useSpecies,
   useStoredResources,
 } from "./useEntity";
 
@@ -86,6 +88,35 @@ describe("an empire's government", () => {
     useEntityStore.getState().staleAllGovernments();
     expect(host.render()).toEqual(governmentView());
     expect(mockedIpc.getGovernment).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("a species' pops", () => {
+  it.each([
+    [
+      "on its own page",
+      mockedIpc.getSpecies as unknown as typeof mockedIpc.getEmpireSpecies,
+      () => useSpecies(5).value?.pops,
+      (pops: number) => speciesView({ pops }) as never,
+    ],
+    [
+      "on an empire's",
+      mockedIpc.getEmpireSpecies,
+      () => useEmpireSpecies(EMPIRE)?.[0].pops,
+      (pops: number) => [{ id: 5, name: name("SPEC_Korinth"), pops, founder: true }],
+    ],
+  ])("%s are read when it opens and again after an edit", async (_, command, hook, answer) => {
+    mockedIpc.getSpeciesFace.mockResolvedValue(null);
+    const host = hookHost(hook);
+    command.mockResolvedValueOnce(answer(100));
+    expect(host.render()).toBeUndefined();
+    await until(() => expect(host.render()).toBe(100));
+
+    command.mockResolvedValueOnce(answer(5));
+    touch({ kind: "species", id: 5 });
+    expect(host.render()).toBe(100);
+    await until(() => expect(host.render()).toBe(5));
+    expect(command).toHaveBeenCalledTimes(2);
   });
 });
 

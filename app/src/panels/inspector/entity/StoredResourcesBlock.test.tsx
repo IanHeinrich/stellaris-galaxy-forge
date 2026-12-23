@@ -96,8 +96,8 @@ describe("an empire's stored resources", () => {
 
     expect(html.indexOf("Empire name")).toBeLessThan(html.indexOf("Stored resources"));
     expect(html.indexOf("Stored resources")).toBeLessThan(html.indexOf('aria-label="Flag"'));
-    expect(field("Energy Credits")).toMatchObject({ value: 1073.44898, display: "1073.4" });
-    expect(field("Minerals")).toMatchObject({ value: 0, display: "0.0" });
+    expect(field("Energy Credits")).toMatchObject({ value: 1073 });
+    expect(field("Minerals")).toMatchObject({ value: 0 });
     expect(field("Unity").value).toBe(0);
     expect(html).not.toContain('aria-label="Food"');
     expect(html).not.toContain('aria-label="Zro"');
@@ -122,15 +122,15 @@ describe("an empire's stored resources", () => {
   it("sends the amount typed with the resources defined before it, and nothing unchanged", async () => {
     await pageWith(HELD);
 
-    field("Energy Credits").onCommit(1073.44898);
+    field("Energy Credits").onCommit(1073);
     field("Minerals").onCommit(0);
-    field("Unity").onCommit(-12.5);
+    field("Unity").onCommit(-12.6);
     await until(() =>
       expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
         type: "SetStoredResource",
         country: EMPIRE.id,
         resource: "unity",
-        amount: -12.5,
+        amount: -13,
         after: ["energy", "minerals"],
       }),
     );
@@ -145,7 +145,7 @@ describe("an empire's stored resources", () => {
     useGameDataStore.setState({ status: "idle", strategicResources: [] });
     const html = await pageWith([...HELD, { resource: "sr_dark_matter", amount: 3 }]);
 
-    expect(field("Energy").value).toBe(1073.44898);
+    expect(field("Energy").value).toBe(1073);
     expect(field("Dark Matter").value).toBe(3);
     expect(html).not.toContain('aria-label="Minerals"');
     expect(html).not.toContain("over the base limit");

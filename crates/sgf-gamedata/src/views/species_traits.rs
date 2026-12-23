@@ -19,10 +19,25 @@ pub enum SpeciesTraitKind {
     Positive,
     /// It gives trait points.
     Negative,
-    /// It says which planets suit the species.
+    /// It is free or has no price, and says which planets suit the species.
     Climate,
     /// It is free or has no price: what a species is made of, or what an event gave it.
     Other,
+}
+
+/// What a trait that says which planets suit a species is to it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "type", rename_all = "snake_case")]
+#[ts(export)]
+pub enum ClimateTrait {
+    /// A climate preference, of which a species usually has one.
+    Preference {
+        /// The species classes the game surely offers it to while keeping it from others, whose
+        /// species are expected to have a preference. One open to every class tells nothing.
+        expected_of: Vec<String>,
+    },
+    /// One the game sets beside a preference.
+    Beside,
 }
 
 /// A trait a species can have.
@@ -35,6 +50,8 @@ pub struct SpeciesTraitView {
     /// Its flavour text; `None` when the install has none.
     pub description: Option<String>,
     pub kind: SpeciesTraitKind,
+    /// `None` for a trait that isn't of a climate, and for one that adjusts it for trait points.
+    pub climate: Option<ClimateTrait>,
     /// The trait points it takes, or gives when below 0; `None` for one the game sets no price
     /// for.
     pub cost: Option<f64>,
@@ -42,8 +59,8 @@ pub struct SpeciesTraitView {
     pub hidden: bool,
     /// The species traits a species cannot have beside it, whichever of the two says so.
     pub opposites: Vec<String>,
-    /// The species classes the game refuses it. A class that is not here may have it, or is one
-    /// that nothing in the install settles.
+    /// The species classes the game does not offer it to when a species is made or modified; its
+    /// own scripts may give it to them anyway. A class nothing in the install settles is left out.
     pub barred_classes: Vec<String>,
     /// The portraits it is open to in every class.
     pub portraits: Vec<String>,
@@ -51,7 +68,7 @@ pub struct SpeciesTraitView {
     pub put_back_for: Vec<String>,
     /// What it does, as the game's tooltip lists it: none, or one group without a heading.
     pub effects: Vec<TraitEffectsView>,
-    /// Whether it does more than `effects` lists.
+    /// Whether it may do more than `effects` lists.
     pub unlisted: bool,
     /// A `leader_trait:` texture key, whose image is the finished icon; `None` when the
     /// install lacks a part of it.
@@ -87,10 +104,11 @@ impl GameData {
             }),
             description: self.loc.description(&format!("{key}_desc")),
             kind: self.species_trait_kind(def),
+            climate: self.climate_trait(def),
             cost: def.cost,
             hidden: def.hidden,
             opposites: self.species_trait_opposites(def),
-            barred_classes: self.classes_that(|class| self.bars(def, class)),
+            barred_classes: self.classes_that(|class| self.offers(def, class) == Some(false)),
             portraits: def.portraits.clone(),
             put_back_for: self.classes_that(|(_, class)| class.own_trait.as_deref() == Some(key)),
             effects: Some(group)
@@ -104,16 +122,38 @@ impl GameData {
     }
 
     fn species_trait_kind(&self, def: &SpeciesTraitDef) -> SpeciesTraitKind {
-        // The game reads the planet class a preference is for from the trait's name.
-        let named = (def.key.strip_prefix("trait_"))
-            .and_then(|name| name.strip_suffix("_preference"))
-            .is_some_and(|class| self.planet_classes.get(class).is_some());
         match def.cost {
-            _ if def.climate || named => SpeciesTraitKind::Climate,
             Some(cost) if cost > 0.0 => SpeciesTraitKind::Positive,
             Some(cost) if cost < 0.0 => SpeciesTraitKind::Negative,
+            _ if def.climate || self.names_climate(def) => SpeciesTraitKind::Climate,
             _ => SpeciesTraitKind::Other,
         }
+    }
+
+    /// Whether it is named for a planet class, which is where the game reads the one a preference
+    /// is for.
+    fn names_climate(&self, def: &SpeciesTraitDef) -> bool {
+        (def.key.strip_prefix("trait_"))
+            .and_then(|name| name.strip_suffix("_preference"))
+            .is_some_and(|class| self.planet_classes.get(class).is_some())
+    }
+
+    fn climate_trait(&self, def: &SpeciesTraitDef) -> Option<ClimateTrait> {
+        let climate = self.names_climate(def)
+            || def.auto_climate
+            || self.species_trait_kind(def) == SpeciesTraitKind::Climate;
+        if !climate {
+            return None;
+        }
+        if def.auto_climate || def.hidden {
+            return Some(ClimateTrait::Beside);
+        }
+        let that = |offered| self.classes_that(|class| self.offers(def, class) == Some(offered));
+        let expected_of = match that(false).is_empty() {
+            true => Vec::new(),
+            false => that(true),
+        };
+        Some(ClimateTrait::Preference { expected_of })
     }
 
     fn species_trait_opposites(&self, def: &SpeciesTraitDef) -> Vec<String> {
@@ -137,25 +177,39 @@ impl GameData {
             .collect()
     }
 
-    /// Whether the game surely refuses `def` to a species of `class`. An archetype no file
-    /// defines settles nothing.
-    fn bars(&self, def: &SpeciesTraitDef, (key, class): (&str, &SpeciesClassDef)) -> bool {
+    /// Whether the game offers `def` to a species of `class`; `None` where only an archetype no
+    /// file defines would settle it.
+    fn offers(
+        &self,
+        def: &SpeciesTraitDef,
+        (key, class): (&str, &SpeciesClassDef),
+    ) -> Option<bool> {
         let listed = |list: &[String], key: &str| list.iter().any(|each| each == key);
-        let by_archetype = || {
-            let name = class.archetype.as_deref()?;
-            let archetype = self.species_archetypes.get(name)?;
-            let mut takes = std::iter::once(name).chain(archetype.inherits.iter().map(|s| &**s));
-            Some(!takes.any(|each| listed(&def.archetypes, each)))
-        };
-        (!def.classes.is_empty() && !listed(&def.classes, key))
-            || (!def.archetypes.is_empty() && by_archetype() == Some(true))
+        if !def.classes.is_empty() && !listed(&def.classes, key) {
+            return Some(false);
+        }
+        if def.archetypes.is_empty() {
+            return Some(true);
+        }
+        let name = class.archetype.as_deref()?;
+        let archetype = self.species_archetypes.get(name)?;
+        let mut takes = std::iter::once(name).chain(archetype.inherits.iter().map(|s| &**s));
+        Some(takes.any(|each| listed(&def.archetypes, each)))
     }
 
     /// The lines of the game's tooltip, and whether the trait does more.
     fn species_trait_lines(&self, def: &SpeciesTraitEffects) -> (Vec<String>, bool) {
-        let mut told = Told::default();
-        let mut lines = Vec::new();
         let texts = &def.told;
+        let exclusive = || texts.descriptions.iter().filter(|each| each.exclusive);
+        let mut told = Told::default();
+        told.unlisted =
+            def.silent || exclusive().any(|each| self.holds_for_any(each.when.as_ref()).is_none());
+        if let Some(only) =
+            exclusive().find(|each| self.holds_for_any(each.when.as_ref()) == Some(true))
+        {
+            return (told.strings(self.trait_text(&only.text)), told.unlisted);
+        }
+        let mut lines = Vec::new();
         match &texts.tooltip {
             Some(own) => lines.extend(told.strings(self.trait_text(own))),
             None => {
@@ -183,7 +237,7 @@ impl GameData {
             }
         }
         let has_own_text = texts.tooltip.is_some() || !texts.added_tooltips.is_empty();
-        told.unlisted |= def.silent && !has_own_text;
+        told.unlisted |= def.resources && !has_own_text;
         let mut once: Vec<String> = Vec::new();
         for line in lines {
             if !once.contains(&line) {

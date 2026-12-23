@@ -1,6 +1,6 @@
 import { bodyName } from "../../../lib/details/labels";
 import { capabilityFor } from "../../../lib/entities";
-import { templateName } from "../../../lib/names";
+import { sharedNames } from "../../../lib/names";
 import { useCountryLabel } from "../../../store/browserRows";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
@@ -9,6 +9,7 @@ import { Icon } from "../../parts";
 import { DrillLink, LinkRow, Properties, PropertyRow, Section, Swatch } from "../parts";
 import type { PlanetSectionProps } from "./planetSection";
 import { RemovalAction } from "./PlanetRemoval";
+import { ColonySpecies } from "./SpeciesRow";
 import { useOpenEntity } from "./useEntity";
 
 /** A row naming a country, whose name opens its page. */
@@ -59,15 +60,7 @@ export function PlanetColony({ read, offers }: PlanetSectionProps) {
   const civilisation = offers.removeCivilisation && read.summary.pre_ftl && read.summary.capital;
   const designation = colony.final_designation ?? colony.designation;
   const type = designation === null ? undefined : colonyTypes.get(designation);
-  const split = colony.species.map((s) =>
-    t("entity.colony.species_pops", {
-      name:
-        s.name.key === ""
-          ? t("entity.colony.species_fallback", { id: String(s.id) })
-          : templateName({ name: s.name, name_key: s.name.key }),
-      pops: s.pops,
-    }),
-  );
+  const shared = sharedNames(colony.species);
   return (
     <Section id="planet.colony" title={t("entity.colony.title")}>
       <Properties>
@@ -84,7 +77,10 @@ export function PlanetColony({ read, offers }: PlanetSectionProps) {
           <PropertyRow label={t("core.field.colonised")}>{colony.colonised}</PropertyRow>
         )}
         <PropertyRow label={t("core.field.pops")}>
-          {[t("entity.colony.pop_count", { pops: colony.pops }), ...split].join(" · ")}
+          {t("entity.colony.pop_count", { pops: colony.pops })}
+          {colony.species.map((species) => (
+            <ColonySpecies key={species.id} species={species} shared={shared} />
+          ))}
         </PropertyRow>
         <LinkRow
           label={t("entity.colony.title")}
