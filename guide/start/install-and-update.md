@@ -32,7 +32,7 @@ If your browser says the file isn't commonly downloaded, choose Keep.
 
 If your antivirus reports the file as malware, check the file against
 `SHA256SUMS` on the Releases page. It lists a checksum for every file. If
-the checksum matches, [report it](../reference/troubleshooting.md#report-a-bug)
+the checksum matches, [report it](../reference/report-a-bug.md)
 with the name of the detection.
 
 ## Install on a Mac

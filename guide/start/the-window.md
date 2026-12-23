@@ -102,7 +102,7 @@ start" looks for one each time the app starts, and also lets the app
 download a short list of edits known to be broken. See
 [Install and update](install-and-update.md#update-the-app). "Report a
 bug" sends me a report when something goes wrong. See
-[Report a bug](../reference/troubleshooting.md#report-a-bug).
+[Report a bug](../reference/report-a-bug.md).
 
 Under "Script files", the Help menu shows which editor opens script
 files. "Change editor…" picks another one, and "Forget editor" makes

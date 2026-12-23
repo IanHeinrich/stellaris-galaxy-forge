@@ -94,7 +94,7 @@ was.
 
 "Report a bug" in the notice helps me add support. The report lists
 the parts Galaxy Forge didn't recognise. See
-[Report a bug](troubleshooting.md#report-a-bug).
+[Report a bug](report-a-bug.md).
 
 ## Use mods
 

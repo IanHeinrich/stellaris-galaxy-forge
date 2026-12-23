@@ -12,7 +12,7 @@ use sgf_gamedata::{GameData, LoadOptions};
 use tauri::ipc::{CallbackFn, InvokeBody, InvokeResponseBody};
 use tauri::test::{INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder};
 use tauri::webview::InvokeRequest;
-use tauri::{Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{App, Builder, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 pub const SAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
 /// The Stellaris 3.4 sample, whose saves take none of the whole-entry ops.
@@ -37,10 +37,15 @@ pub const PAINTED: &str = concat!(
     "/../../testdata/paint_a_galaxy.txt"
 );
 
-pub fn webview() -> WebviewWindow<MockRuntime> {
-    let app = sgf_app_lib::configure(mock_builder())
+/// Build the app from `builder`. On macOS a program can use `generate_context!` only once.
+pub fn build(builder: Builder<MockRuntime>) -> App<MockRuntime> {
+    builder
         .build(tauri::generate_context!())
-        .expect("build app");
+        .expect("build app")
+}
+
+pub fn webview() -> WebviewWindow<MockRuntime> {
+    let app = build(sgf_app_lib::configure(mock_builder()));
     WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
         .build()
         .expect("build webview")

@@ -1,5 +1,6 @@
 //! What the player sends when something went wrong: the web view's side of the log, the report,
-//! the form that sends it, and the places they can post it themselves.
+//! the form that sends it, the link that opens the form, and the places they can post it
+//! themselves.
 
 use std::path::PathBuf;
 
@@ -12,6 +13,7 @@ use super::update::ISSUES_URL;
 use super::{blocking, file_name, io_error, with_session};
 use crate::bug_report::{self, BugReportState, DOCUMENT_WAIT};
 use crate::known_problems;
+use crate::link::{self, Link};
 use crate::log::{self, Log};
 use crate::state::{GameDataState, held_within};
 use crate::views::{BugReportFile, BugReportForm, BugReportOutcome};
@@ -144,6 +146,13 @@ pub async fn send_bug_report<R: Runtime>(
 #[tauri::command]
 pub fn cancel_bug_report(state: State<'_, BugReportState>) {
     state.cancel();
+}
+
+/// Whether a `galaxyforge://` link asks for the bug report form: true once for each. The window
+/// comes to the front for any link.
+#[tauri::command(async)]
+pub fn take_link<R: Runtime>(app: AppHandle<R>) -> bool {
+    link::take(&app) == Some(Link::ReportABug)
 }
 
 /// Where Stellaris writes what went wrong in it.

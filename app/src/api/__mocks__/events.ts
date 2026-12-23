@@ -20,3 +20,6 @@ export const onCrashed = vi.fn(async () => () => undefined);
 
 /** The same shape: a test that sends a bug report captures the handler. */
 export const onBugReportPhase = vi.fn(async () => () => undefined);
+
+/** The same shape: a test that opens a link captures the handler. */
+export const onLink = vi.fn(async () => () => undefined);

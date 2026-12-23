@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../api/ipc");
 vi.mock("../api/events");
 
-import { onCrashed } from "../api/events";
+import { onCrashed, onLink } from "../api/events";
+import { flush } from "../test/flush";
 import { mockedIpc } from "../test/ipc";
 import { later, until } from "../test/wait";
 import { OPEN_RESULT, saveResult } from "./fixture";
 import { useBugReportStore } from "./bugReportStore";
 import { answers, asked, edit, resetSession, session, withIssues, wording } from "./sessionFixture";
+import { useUpdateStore } from "./updateStore";
 
 const report = () => useBugReportStore.getState();
 
@@ -54,6 +56,123 @@ describe("a crash the app lives on from", () => {
     land(true);
     await promise;
     expect(report().crash).toBeNull();
+  });
+});
+
+describe("a link to the form", () => {
+  /** Starts the store, with or without a link that started the app, and returns what opens one. */
+  async function started(byLink: boolean): Promise<() => Promise<void>> {
+    let told: () => void = () => undefined;
+    vi.mocked(onCrashed).mockResolvedValue(() => undefined);
+    vi.mocked(onLink).mockImplementation(async (handler) => {
+      told = handler;
+      return () => undefined;
+    });
+    mockedIpc.crashedLastTime.mockResolvedValue(false);
+    mockedIpc.bugReport.mockResolvedValue("- Galaxy Forge\n");
+    mockedIpc.bugReportFiles.mockResolvedValue([]);
+    mockedIpc.takeLink.mockResolvedValue(byLink);
+    await report().start();
+    return async () => {
+      mockedIpc.takeLink.mockResolvedValueOnce(true);
+      told();
+      await flush();
+    };
+  }
+
+  it("opens it at the start, once, and leaves an ordinary start alone", async () => {
+    await started(true);
+    expect(report()).toMatchObject({ open: true, report: "- Galaxy Forge\n" });
+    report().closeReport();
+    await started(false);
+    expect(report().open).toBe(false);
+  });
+
+  it("opens it while the app runs, and only when the shell says the link asks for it", async () => {
+    const open = await started(false);
+    mockedIpc.takeLink.mockResolvedValueOnce(false);
+    vi.mocked(onLink).mock.calls[0][0]();
+    await flush();
+    expect(report().open).toBe(false);
+    await open();
+    expect(report().open).toBe(true);
+  });
+
+  it("changes nothing in a form that is open, a report on its way or one that is sent", async () => {
+    const open = await started(false);
+    await report().openReport();
+    report().fill({ what: "It broke" });
+    for (const stage of [
+      { at: "form", stopped: "cancelled" },
+      { at: "sending", phase: { phase: "connecting" }, cancelling: false },
+      { at: "sent", number: "GF-1", missing: [] },
+    ] as const) {
+      useBugReportStore.setState({ stage });
+      const before = report();
+      await open();
+      expect(report()).toBe(before);
+    }
+    expect(mockedIpc.bugReport).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps what the player typed before closing the form", async () => {
+    const open = await started(false);
+    report().fill({ what: "It broke" });
+    await open();
+    expect(report()).toMatchObject({ open: true, form: { what: "It broke" } });
+  });
+
+  it("leaves a crash the player has yet to read under the form", async () => {
+    const open = await started(false);
+    useBugReportStore.setState({ crash: { editIncomplete: true } });
+    await open();
+    expect(report()).toMatchObject({ open: true, crash: { editIncomplete: true } });
+  });
+
+  it("answers the notice after a crash, as the button on it does", async () => {
+    const open = await started(false);
+    useBugReportStore.setState({ crashedLastTime: true });
+    await open();
+    expect(report()).toMatchObject({ open: true, crashedLastTime: false });
+  });
+
+  it("leaves a question the player has yet to answer under the form", async () => {
+    const open = await started(false);
+    await session().openSave(OPEN_RESULT.path);
+    await edit();
+    withIssues([]);
+    answers.saveAnyway = null;
+    mockedIpc.editCrashed.mockResolvedValue(true);
+    mockedIpc.save.mockResolvedValue(saveResult());
+    const saving = session().save();
+    await until(() => expect(session().saveAnywayPrompt).not.toBeNull());
+    await open();
+    expect(report().open).toBe(true);
+    session().answerSaveAnyway(true);
+    await saving;
+    expect(mockedIpc.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for a save that is loading, so the report has it", async () => {
+    const open = await started(false);
+    const { promise, land } = later<typeof OPEN_RESULT>();
+    mockedIpc.openDocument.mockReturnValueOnce(promise);
+    const opening = session().openSave(OPEN_RESULT.path);
+    await until(() => expect(mockedIpc.openDocument).toHaveBeenCalled());
+    await open();
+    expect(report().open).toBe(false);
+    land(OPEN_RESULT);
+    await opening;
+    await until(() => expect(report().open).toBe(true));
+  });
+
+  it("waits for an update that is installing, which would end the app under it", async () => {
+    const open = await started(false);
+    useUpdateStore.setState({ status: "installing" });
+    await open();
+    expect(report().open).toBe(false);
+    useUpdateStore.setState({ status: "failed" });
+    await until(() => expect(report().open).toBe(true));
   });
 });
 

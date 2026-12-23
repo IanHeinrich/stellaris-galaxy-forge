@@ -1,6 +1,6 @@
 import { confirm } from "@tauri-apps/plugin-dialog";
-import { create } from "zustand";
-import { onBugReportPhase, onCrashed } from "../api/events";
+import { create, type StoreApi } from "zustand";
+import { onBugReportPhase, onCrashed, onLink } from "../api/events";
 import * as ipc from "../api/ipc";
 import type { BugPlace } from "../generated/BugPlace";
 import type { BugReportFailure } from "../generated/BugReportFailure";
@@ -12,9 +12,11 @@ import type { MissingFile } from "../generated/MissingFile";
 import { postedReport } from "../lib/bugReportCopy";
 import { t } from "../lib/i18n";
 import { useFileSessionStore } from "./fileSessionStore";
+import { documentLoading } from "./fileSessionStore.saveGate";
 import { chosenFolders } from "./gameDataStore";
 import { useLanguageStore } from "./languageStore";
 import { latest } from "./reads";
+import { useUpdateStore } from "./updateStore";
 
 /** What the player fills in. */
 export interface BugForm {
@@ -54,7 +56,10 @@ export interface BugReportState {
   /** Whether the notice that the previous run crashed is up. */
   crashedLastTime: boolean;
 
-  /** Follows the shell's crashes, and asks once whether the previous run crashed. */
+  /**
+   * Follows the shell's crashes and the links opened, and asks once whether the previous run
+   * crashed and whether a link started this one.
+   */
   start(): Promise<void>;
   /** Tells the player of a crash, and whether it may have cut a change to the open document short. */
   noteCrash(): Promise<void>;
@@ -103,6 +108,17 @@ export const missingAnswer = ({ form }: Pick<BugReportState, "form">): "what" | 
 export const offeredFiles = ({ files, form }: Pick<BugReportState, "files" | "form">) =>
   (files ?? []).filter((file) => file.kind !== "game-log" || form.place === "game");
 
+/** Resolves once `holds` is true of `store`. */
+const until = <T>(store: StoreApi<T>, holds: (state: T) => boolean) =>
+  new Promise<void>((resolve) => {
+    if (holds(store.getState())) return resolve();
+    const stop = store.subscribe((state) => {
+      if (!holds(state)) return;
+      stop();
+      resolve();
+    });
+  });
+
 /** What the dialog shows once sending ended with `outcome`. */
 function stageAfter(outcome: BugReportOutcome): BugReportStage {
   switch (outcome.outcome) {
@@ -141,6 +157,24 @@ export const useBugReportStore = create<BugReportState>((set, get) => {
       await openPage();
     });
 
+  /** Opens the form when a link asks for it, over whatever else is open. */
+  const followLink = async () => {
+    if (!(await ipc.takeLink().catch(() => false))) return;
+    // An update ends the app, and with it what the player typed.
+    await until(useUpdateStore, (s) => s.status !== "installing");
+    // The report needs the document, which these keep from it.
+    await until(
+      useFileSessionStore,
+      (s) => !(documentLoading(s) || s.settling || s.rereading || s.saving),
+    );
+    const { open, crash } = get();
+    if (open) return;
+    const opening = get().openReport();
+    // The player didn't come from its dialog, so it waits under the form.
+    set({ crash });
+    await opening;
+  };
+
   return {
     open: false,
     form: EMPTY_FORM,
@@ -160,6 +194,8 @@ export const useBugReportStore = create<BugReportState>((set, get) => {
       } catch {
         // The Help menu's report still works.
       }
+      await onLink(() => void followLink()).catch(() => undefined);
+      await followLink();
     },
 
     async noteCrash() {

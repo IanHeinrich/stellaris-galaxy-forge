@@ -18,6 +18,9 @@ export const CRASHED_EVENT = "sgf://crashed";
 /** Emitted while a bug report is sent. */
 export const BUG_REPORT_EVENT = "sgf://bug-report";
 
+/** Emitted when a `galaxyforge://` link is there to take. */
+export const LINK_EVENT = "sgf://link";
+
 /** Emitted while an update downloads. */
 export const UPDATE_PROGRESS_EVENT = "sgf://update-progress";
 

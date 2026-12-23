@@ -2,7 +2,7 @@
 
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom, Write};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::pin::Pin;
 use std::task::{Context, Poll};
 
@@ -14,6 +14,7 @@ use tokio::sync::mpsc;
 
 use super::DOCUMENT_WAIT;
 use crate::log::Log;
+use crate::shared_folder::SharedFolder;
 use crate::state::held_within;
 use crate::views::{BugReportFile, BugReportFileKind as Kind};
 
@@ -22,43 +23,6 @@ const MAX_LOG: u64 = 2_000_000;
 /// How much of a file is read at a time, and how many such pieces wait to be sent.
 const PIECE: usize = 64 * 1024;
 const WAITING: usize = 2;
-
-/// Where the copies on their way are. An app that ends while it sends leaves its copies behind,
-/// for the next start to delete.
-pub struct Folder {
-    path: PathBuf,
-    /// Each running app holds a share of the lock, so that none deletes the copies of another.
-    _lock: Option<File>,
-}
-
-impl Folder {
-    const LOCK: &str = "lock";
-
-    /// Use `path`, a folder for nothing else, and empty it when no other app runs.
-    pub fn at(path: PathBuf) -> Self {
-        let lock = std::fs::create_dir_all(&path).and_then(|()| {
-            let lock = File::create(path.join(Self::LOCK))?;
-            if lock.try_lock().is_ok() {
-                Self::empty(&path);
-                lock.unlock()?;
-            }
-            lock.lock_shared()?;
-            Ok(lock)
-        });
-        Self {
-            path,
-            _lock: lock.ok(),
-        }
-    }
-
-    fn empty(path: &Path) {
-        for left in std::fs::read_dir(path).into_iter().flatten().flatten() {
-            if left.file_name() != Self::LOCK {
-                let _ = std::fs::remove_file(left.path());
-            }
-        }
-    }
-}
 
 /// A file there is to send.
 pub struct Found {
@@ -109,9 +73,9 @@ impl Found {
 
     /// Copy the file to a temporary one in `folder`. An upload can take minutes, and Windows would not let
     /// a save replace a file that is open all that time.
-    pub fn copy(&self, folder: &Folder, log: &Log) -> io::Result<Attachment> {
+    pub fn copy(&self, folder: &SharedFolder, log: &Log) -> io::Result<Attachment> {
         let mut file = File::open(&self.path)?;
-        let mut copy = NamedTempFile::new_in(&folder.path)?;
+        let mut copy = NamedTempFile::new_in(folder.path())?;
         match self.kind {
             Kind::Document | Kind::Backup => {
                 io::copy(&mut file, &mut copy)?;

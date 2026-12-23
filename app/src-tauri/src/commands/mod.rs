@@ -69,6 +69,7 @@ pub const DOCUMENT_CHANGED_EVENT: &str = "sgf://document-changed";
 pub const KNOWN_PROBLEMS_CHANGED_EVENT: &str = "sgf://known-problems-changed";
 pub const CRASHED_EVENT: &str = "sgf://crashed";
 pub const BUG_REPORT_EVENT: &str = "sgf://bug-report";
+pub const LINK_EVENT: &str = "sgf://link";
 
 /// Progress fractions: `START` and `DONE` bracket every job, and an open validates from
 /// `VALIDATE_AT`. A game data load reports its own fractions.

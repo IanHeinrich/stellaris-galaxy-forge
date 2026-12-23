@@ -5,14 +5,16 @@ pub mod commands;
 pub mod editors;
 pub mod game;
 pub mod known_problems;
+pub mod link;
 pub mod log;
+pub mod shared_folder;
 pub mod state;
 pub mod views;
 pub mod watch;
 pub mod web;
 
 use sgf_gamedata::textures::Textures;
-use tauri::{AppHandle, Builder, Manager, RunEvent, Runtime};
+use tauri::{AppHandle, Builder, Env, Manager, RunEvent, Runtime};
 
 /// Register state and commands. `run()` and the tests build the same app from this.
 pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
@@ -27,6 +29,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
         .manage(state::UpdateState::default())
         .manage(known_problems::KnownProblemsState::default())
         .manage(bug_report::BugReportState::default())
+        .manage(link::LinkState::default())
         .manage(editors::PickedProgramFile::default())
         .manage(editors::PendingProgram::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -212,6 +215,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::bug_report_files,
             commands::send_bug_report,
             commands::cancel_bug_report,
+            commands::take_link,
             commands::crashed_last_time,
             commands::edit_crashed,
             commands::open_log_folder,
@@ -221,11 +225,23 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let mut env = Env::default();
+    let link = link::Link::take_from(&mut env.args_os);
     let app = configure(tauri::Builder::default())
+        // In place of Tauri's own, whose arguments the app gets again when it restarts for an
+        // update.
+        .manage(env)
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
+    let links = app.path().app_cache_dir().map(|dir| dir.join("links"));
+    // Before the log, which would take this launch for a run of the app.
+    if let (Some(link), Ok(folder)) = (link, &links)
+        && link::hand_over(folder, link, link::WAIT)
+    {
+        return;
+    }
     log::start(app.handle());
     log::catch_panics(app.handle());
     // Not in a setup hook, which runs once the window is up and may already have sent a command.
@@ -242,10 +258,24 @@ pub fn run() {
         app.state::<state::BackupRecords>()
             .keep_in(dir.join("backup-records.json"));
     }
-    app.run(|app, event| {
-        if let RunEvent::Exit = event {
-            closing(app);
+    if let Some(link) = link {
+        link::open(app.handle(), link);
+    }
+    if let Ok(folder) = links {
+        link::take_over_from(app.handle(), folder);
+    }
+    app.run(|app, event| match event {
+        RunEvent::Exit => closing(app),
+        #[cfg(target_os = "macos")]
+        RunEvent::Opened { urls } => {
+            for link in urls
+                .iter()
+                .filter_map(|url| link::Link::parse(url.as_str()))
+            {
+                link::open(app, link);
+            }
         }
+        _ => {}
     });
 }
 

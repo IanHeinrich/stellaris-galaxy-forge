@@ -130,5 +130,5 @@ No. You can change a star's class and size. See [Stars](../edit/stars.md).
 
 ## Something went wrong. Where do I report it?
 
-Open an issue on GitHub and attach the save or scenario if you can. See
-[Troubleshooting](troubleshooting.md#report-a-bug).
+Choose "Report a bug" in the Help menu. You don't need an account. See
+[Report a bug](report-a-bug.md).
