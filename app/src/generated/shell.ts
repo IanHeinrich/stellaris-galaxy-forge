@@ -15,6 +15,9 @@ export const KNOWN_PROBLEMS_CHANGED_EVENT = "sgf://known-problems-changed";
 /** Emitted when something in the shell crashes and the app lives on. */
 export const CRASHED_EVENT = "sgf://crashed";
 
+/** Emitted while a bug report is sent. */
+export const BUG_REPORT_EVENT = "sgf://bug-report";
+
 /** Emitted while an update downloads. */
 export const UPDATE_PROGRESS_EVENT = "sgf://update-progress";
 

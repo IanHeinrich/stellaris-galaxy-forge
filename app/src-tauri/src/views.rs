@@ -168,6 +168,137 @@ pub struct UpdateProgress {
     pub done: bool,
 }
 
+/// Where a bug showed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum BugPlace {
+    App,
+    /// In Stellaris, with a file the app wrote.
+    Game,
+}
+
+/// A file a bug report can take along, named as the report server names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "kebab-case")]
+pub enum BugReportFileKind {
+    /// This run's log.
+    Log,
+    /// The log of the run before.
+    PreviousLog,
+    /// The open document's file, as it is on disk.
+    Document,
+    /// The backup with that file as it was before the edits.
+    Backup,
+    /// Stellaris's `error.log`.
+    GameLog,
+}
+
+/// A file there is to send with a bug report, as the player sees it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct BugReportFile {
+    pub kind: BugReportFileKind,
+    pub name: String,
+    /// In bytes, as much of it as would be sent.
+    #[ts(type = "number")]
+    pub size: u64,
+}
+
+/// What the player filled in. It holds a contact detail, so it has no `Debug` to log it by.
+#[derive(Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct BugReportForm {
+    pub what: String,
+    pub before: String,
+    pub place: BugPlace,
+    pub contact: String,
+    /// The report the player was shown.
+    pub report: String,
+    /// The language tag of the app's text.
+    pub language: String,
+    /// The files left ticked.
+    pub files: Vec<BugReportFileKind>,
+}
+
+/// How far a bug report on its way has got.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "phase", rename_all = "snake_case")]
+pub enum BugReportPhase {
+    Connecting,
+    /// The server asked for a check that the player does in the browser.
+    WaitingForCheck,
+    Sending {
+        #[ts(type = "number")]
+        sent: u64,
+        #[ts(type = "number")]
+        total: u64,
+    },
+}
+
+/// How sending a bug report ended.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "outcome", rename_all = "snake_case")]
+pub enum BugReportOutcome {
+    /// The server has the report, and every ticked file but the `missing` ones.
+    Sent {
+        number: String,
+        missing: Vec<MissingFile>,
+    },
+    /// The player cancelled before the server had the report.
+    Cancelled,
+    NotSent {
+        failure: BugReportFailure,
+    },
+}
+
+/// Why the server has no report. `retry_after` is in seconds, `None` when the server didn't say.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "reason", rename_all = "snake_case")]
+pub enum BugReportFailure {
+    NoConnection,
+    /// Reports are turned off.
+    Closed,
+    /// Over the limit for this player's connection.
+    TooManyReports {
+        retry_after: Option<u32>,
+    },
+    /// Nothing is taken from anyone for now.
+    Unavailable {
+        retry_after: Option<u32>,
+    },
+    /// The player didn't finish the check in the browser in time.
+    CheckNotFinished,
+    /// Anything else the server answered.
+    ServerError,
+}
+
+/// A ticked file the server doesn't have.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct MissingFile {
+    pub kind: BugReportFileKind,
+    pub reason: MissingReason,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum MissingReason {
+    /// Larger than the server could take, so it wasn't sent or was refused.
+    TooLarge,
+    /// The server has no room for files.
+    ServerFull,
+    /// The player cancelled before it was through.
+    Cancelled,
+    /// It couldn't be read, or didn't get through in two tries.
+    Failed,
+}
+
 /// What happened to the open document's file since it was opened or last saved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]

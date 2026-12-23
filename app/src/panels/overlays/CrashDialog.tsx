@@ -1,5 +1,5 @@
 import { useT } from "../../store/languageStore";
-import { useProblemReportStore } from "../../store/problemReportStore";
+import { useBugReportStore } from "../../store/bugReportStore";
 import { Dialog } from "../Dialog";
 import { dropRepeat } from "../keys";
 import "./overlays.css";
@@ -7,9 +7,9 @@ import "./overlays.css";
 /** Says something in the app crashed and the app goes on, and whether the last change may be cut short. */
 export function CrashDialog() {
   const t = useT();
-  const crash = useProblemReportStore((s) => s.crash);
-  const openReport = useProblemReportStore((s) => s.openReport);
-  const close = useProblemReportStore((s) => s.closeCrash);
+  const crash = useBugReportStore((s) => s.crash);
+  const openReport = useBugReportStore((s) => s.openReport);
+  const close = useBugReportStore((s) => s.closeCrash);
   if (crash === null) return null;
   const title = t("chrome.crash.title");
 

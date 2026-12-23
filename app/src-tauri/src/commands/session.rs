@@ -20,8 +20,8 @@ use sgf_gamedata::construction::body_marks::with_body_marks;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{
-    DONE, START, VALIDATE_AT, blocking, file_name, fit_to_game_data, io_error, progress, require,
-    timed, with_open, with_open_mut, with_open_without_edits, with_session,
+    DONE, START, VALIDATE_AT, blocking, file_name, fit_to_game_data, io_error, opened, progress,
+    require, timed, with_open, with_open_mut, with_open_without_edits, with_session,
 };
 use crate::log;
 use crate::state::{BackupRecords, GameDataState};
@@ -304,7 +304,7 @@ pub async fn warm_details<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Issue>, S
 }
 
 /// Whether the open save has parts in a shape the editor doesn't know. Which ones goes in the
-/// log, for a problem report.
+/// log, for a bug report.
 #[tauri::command]
 pub async fn save_is_unfamiliar<R: Runtime>(app: AppHandle<R>) -> Result<bool, SgfError> {
     let found = with_open(app.clone(), |session| Ok(session.unfamiliar())).await?;
@@ -484,13 +484,17 @@ async fn save_to<R: Runtime>(
         }
     };
     let task_app = app.clone();
-    let work = with_open_without_edits(app.clone(), move |session| {
+    let work = with_session(app.clone(), move |mut guard| {
         let report = |fraction| progress(&task_app, ProgressPhase::Write, fraction);
-        let saved = session.save_to_with(path.as_deref().map(Path::new), consent, report);
+        let saved = guard
+            .as_mut_without_edits()
+            .ok_or_else(SgfError::no_session)?
+            .save_to_with(path.as_deref().map(Path::new), consent, report);
         if let Ok(outcome) = &saved {
             task_app.state::<BackupRecords>().record(outcome);
+            guard.saved(outcome);
         }
-        session.save_reply(saved)
+        opened(&guard)?.save_reply(saved)
     });
     let reply = timed(&app, what, work, save_outcome).await?;
     if let SaveReply::Saved(result) = &reply {

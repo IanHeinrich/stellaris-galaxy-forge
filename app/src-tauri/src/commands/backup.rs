@@ -94,8 +94,10 @@ pub async fn keep_backup<R: Runtime>(
     backup: String,
     keep: bool,
 ) -> Result<String, SgfError> {
-    with_session(app, move |_held| {
-        let renamed = backup::keep(Path::new(&backup), keep)?;
+    with_session(app, move |mut held| {
+        let backup = Path::new(&backup);
+        let renamed = backup::keep(backup, keep)?;
+        held.backup_renamed(backup, &renamed);
         Ok(renamed.to_string_lossy().into_owned())
     })
     .await

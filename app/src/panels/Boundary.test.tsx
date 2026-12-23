@@ -10,7 +10,7 @@ vi.mock("zustand", () => import("../test/zustandSnapshot"));
 import { logAppError } from "../api/invoke";
 import { useFileSessionStore } from "../store/fileSessionStore";
 import { askSaveAnyway } from "../store/fileSessionStore.saveGate";
-import { useProblemReportStore } from "../store/problemReportStore";
+import { useBugReportStore } from "../store/bugReportStore";
 import { armSession, resetStores } from "../store/storeFixture";
 import { buttonIn, buttons, shown } from "../test/elements";
 import { mockedIpc } from "../test/ipc";
@@ -75,16 +75,16 @@ describe("a part of the window that fails", () => {
   });
 
   it("leaves a message with Try again and the report", async () => {
-    mockedIpc.problemReport.mockResolvedValue("report");
+    mockedIpc.bugReport.mockResolvedValue("report");
     const retry = vi.fn();
     const message = <AreaFailed place="dock" onRetry={retry} />;
     const html = renderToStaticMarkup(message);
     expect(shown(html)).toContain("This part of Galaxy Forge stopped working.");
-    expect(buttons(html)).toEqual(["Try again", "Report a problem"]);
+    expect(buttons(html)).toEqual(["Try again", "Report a bug"]);
     buttonIn(message, "Try again")!.props.onClick();
     expect(retry).toHaveBeenCalledTimes(1);
-    buttonIn(message, "Report a problem")!.props.onClick();
-    expect(useProblemReportStore.getState().open).toBe(true);
+    buttonIn(message, "Report a bug")!.props.onClick();
+    expect(useBugReportStore.getState().open).toBe(true);
   });
 });
 
@@ -99,11 +99,11 @@ describe("a dialog that fails", () => {
     closeFailed(overlay(SaveAnywayDialog));
     expect(await answer).toBe(false);
     expect(useFileSessionStore.getState().saveAnywayPrompt).toBeNull();
-    expect(useProblemReportStore.getState().crash).not.toBeNull();
+    expect(useBugReportStore.getState().crash).not.toBeNull();
   });
 
   it("is only logged when it is a tooltip", () => {
     closeFailed(overlay(MapTooltip));
-    expect(useProblemReportStore.getState().crash).toBeNull();
+    expect(useBugReportStore.getState().crash).toBeNull();
   });
 });

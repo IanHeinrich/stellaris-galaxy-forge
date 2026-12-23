@@ -768,23 +768,89 @@
   padding: 0;
 }
 
-.report-dialog {
-  width: min(720px, 100%);
+.dialog.report-dialog {
+  width: min(640px, 100%);
+  max-height: min(88vh, 780px);
 }
 
-.report-dialog .notice-actions .link {
-  margin-right: auto;
+.dialog-body.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
 }
 
-.report-dialog textarea {
-  height: min(50vh, 420px);
+/* A scrolling column would squeeze its textareas first. */
+.report-form > * {
+  flex: none;
+  margin: 0;
+}
+
+.report-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-form [role="status"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-form [role="status"] p {
+  margin: 0;
+}
+
+.report-form .radio-choice > .muted {
+  color: inherit;
+}
+
+.report-form textarea {
   resize: vertical;
-  padding: 8px;
-  font: var(--text-note) / 1.5 var(--font-mono);
+}
+
+.report-form :is(textarea, input[type="text"]) {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  font: inherit;
   color: var(--fg);
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 4px;
+}
+
+.report-form textarea.report-text {
+  height: 260px;
+  margin-top: 6px;
+  font: var(--text-note) / 1.5 var(--font-mono);
+}
+
+.report-form summary {
+  cursor: pointer;
+}
+
+.report-form ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.report-form .editor-chooser-row {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.report-number {
+  user-select: all;
+}
+
+.report-yourself {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-size: var(--text-control);
 }
 
 .notice-actions {

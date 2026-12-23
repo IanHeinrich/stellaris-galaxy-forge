@@ -22,7 +22,7 @@ describe("the notice for a save in a shape the editor doesn't know", () => {
     await session().openSave(OPEN_RESULT.path);
     await until(() =>
       expect(notice()).toBe(
-        "Galaxy Forge doesn't recognise parts of this save. Check your edits in the game before you play on. Report a problem Dismiss",
+        "Galaxy Forge doesn't recognise parts of this save. Check your edits in the game before you play on. Report a bug Dismiss",
       ),
     );
     buttonIn(<UnfamiliarSaveNotice />, "Dismiss")!.props.onClick();

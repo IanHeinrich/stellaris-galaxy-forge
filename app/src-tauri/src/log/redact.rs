@@ -63,7 +63,8 @@ impl Redactor {
         out
     }
 
-    fn redact(&self, text: &str) -> String {
+    /// `text` without the player's name in a path.
+    pub fn redact(&self, text: &str) -> String {
         let text: Vec<char> = text.chars().collect();
         let mut out = String::with_capacity(text.len());
         let mut at = 0;

@@ -1,5 +1,5 @@
 import { useT } from "../../store/languageStore";
-import { useProblemReportStore } from "../../store/problemReportStore";
+import { useBugReportStore } from "../../store/bugReportStore";
 import { useUnfamiliarSaveStore } from "../../store/unfamiliarSaveStore";
 import { NoticeBar } from "./NoticeBar";
 
@@ -8,7 +8,7 @@ export function UnfamiliarSaveNotice() {
   const t = useT();
   const shown = useUnfamiliarSaveStore((s) => s.shown);
   const dismiss = useUnfamiliarSaveStore((s) => s.dismiss);
-  const openReport = useProblemReportStore((s) => s.openReport);
+  const openReport = useBugReportStore((s) => s.openReport);
   if (!shown) return null;
 
   return (

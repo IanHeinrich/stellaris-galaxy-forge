@@ -82,8 +82,7 @@ game and how to fix it.
 ## A part of Galaxy Forge stopped working
 
 Click "Try again" where the message is. The rest of the window still
-works, so you can save. If the message comes back, click "Report a
-problem".
+works, so you can save. If the message comes back, click "Report a bug".
 
 "Galaxy Forge hit a problem" means something went wrong and the app
 carried on. If the message says your last change may be incomplete, save
@@ -92,31 +91,73 @@ Save asks before it writes over that file.
 
 ## Report a bug
 
-1. Choose "Report a problem" in the Help menu.
-2. Read the report, then click "Copy and open Steam". Galaxy Forge copies
-   the report and opens the
-   [bug reports](https://steamcommunity.com/workshop/filedetails/discussion/3805578137/362140865547843122/)
-   on the Workshop page.
-3. Paste the report into a reply.
-4. Say what you did, what you expected and what happened instead.
+Tell me about a bug or a problem from inside Galaxy Forge. You don't need
+an account.
 
-If you have a GitHub account, click "Use GitHub instead". It copies the
-report and opens a new issue to paste it into. On GitHub you can also
-attach files:
+1. Choose "Report a bug" in the Help menu.
+2. Say what went wrong and what you did just before.
+3. Pick "In Galaxy Forge", or "In Stellaris afterwards" if you only saw
+   the bug in the game.
+4. Leave your email, Reddit or Steam name if you'd like an answer.
+5. Untick any file you don't want to send, then click "Send".
 
-- The save or scenario. That makes the problem much easier to reproduce.
-- The two newest log files, because each start of Galaxy Forge begins a
-  new one. "Open log folder" shows where they are.
+You then get a report number, like GF-ACDEFG. Quote it if you write to me
+about the bug.
 
-If the app won't start, write in the bug reports on the Workshop page
-yourself.
+If your browser opens a page with a check, finish it there. The report is
+sent after that.
+
+### Post the report yourself
+
+If sending fails, or you'd rather post in public, use the buttons at the
+bottom of the same window:
+
+- "Copy and open Steam" copies the report and opens the
+  [bug reports](https://steamcommunity.com/workshop/filedetails/discussion/3805578137/362140865547843122/)
+  on the Workshop page. Paste it into a reply.
+- "Copy and open GitHub" copies the report and opens a new issue to paste
+  it into. You need a GitHub account.
+
+The copy has what you typed, but not how to reach you. On GitHub you can
+also attach the save or scenario and the two newest log files. "Open log
+folder" shows where the logs are.
+
+If the app won't start, write in the bug reports on the Workshop page.
 
 ### What the report contains
 
-The report lists the versions of Galaxy Forge, Stellaris and your
-operating system, your mods and the last lines of the log. The log lists
-the files you opened and saved, your edits and any errors. Names from your
-save, such as systems, empires and leaders, can appear in it. Read the
-report before you post it.
+Click "Always sent: your versions, your mods and the end of the log" to
+read the report before you send it. It lists the versions of Galaxy Forge,
+Stellaris and your operating system, your mods and the last lines of the
+log. The log lists the files you opened and saved, your edits and any
+errors. Names from your save, such as systems, empires and leaders, can
+appear in it.
 
-The log stays on your PC. Galaxy Forge never sends it anywhere.
+These files go with the report unless you untick them:
+
+- The two newest log files. Each start of Galaxy Forge begins a new one.
+- The save or scenario you have open, as it was last saved. Save first if
+  the bug is in an edit you haven't saved.
+- The backup from before your edits, if you've saved them.
+- Stellaris's error log, if you saw the bug in Stellaris.
+
+If the files are too large together, the backup is left out first and then
+the save. Galaxy Forge tells you which file wasn't sent.
+
+### Who sees your report
+
+Galaxy Forge sends nothing until you press "Send". Only I can see what you
+send.
+
+- The files and your contact detail go to a server of mine and are deleted
+  after 90 days.
+- What you typed and the report go into a private list on GitHub too. They
+  stay there until the bug is dealt with or you ask me to delete them.
+
+To have all of it deleted sooner, quote your report number in a
+[GitHub issue](https://github.com/IanHeinrich/stellaris-galaxy-forge/issues)
+or a comment on the
+[Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137).
+
+If a check opens in your browser, it comes from Cloudflare, which tells
+people from robots.
