@@ -5,9 +5,11 @@ import { buttonIn } from "../../test/elements";
 
 vi.mock("../../api/ipc");
 vi.mock("../../api/events");
+vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { UpdateView } from "../../generated/UpdateView";
-import { UpdateBody, type UpdateBodyProps } from "./UpdateDialog";
+import { useUpdateStore, type UpdateStatus } from "../../store/updateStore";
+import { UpdateBody, UpdateDialog, type UpdateBodyProps } from "./UpdateDialog";
 
 const UPDATE: UpdateView = {
   version: "0.6.0",
@@ -125,7 +127,7 @@ describe("an update the app can install itself", () => {
 
   it("says how far the download has got, and does not offer to start it twice", () => {
     const tree = body({
-      status: "installing",
+      status: "downloading",
       progress: { downloaded: 1 << 20, total: 4 << 20, done: false },
     });
 
@@ -134,6 +136,27 @@ describe("an update the app can install itself", () => {
     expect(html).toContain("The app closes while the installer runs");
     expect(html).toContain('style="width:25%"');
     expect(buttonIn(tree, "Install and restart")!.props).toMatchObject({ disabled: true });
+    expect(buttonIn(tree, "Skip this version")!.props).toMatchObject({ disabled: true });
+    expect(buttonIn(tree, "Later")!.props).toMatchObject({ disabled: false });
+  });
+
+  it("cannot be closed while it hands over to the installer", () => {
+    const tree = body({ status: "installing" });
+
+    expect(renderToStaticMarkup(tree)).toContain("Downloaded · starting the installer");
+    for (const label of ["Install and restart", "Skip this version", "Later"]) {
+      expect(buttonIn(tree, label)!.props).toMatchObject({ disabled: true });
+    }
+  });
+
+  it("covers the whole window from the question until the app closes", () => {
+    const shown = (status: UpdateStatus) => {
+      useUpdateStore.setState({ status, update: UPDATE, dialog: true });
+      return renderToStaticMarkup(<UpdateDialog />);
+    };
+
+    expect(shown("downloading")).not.toContain("position:fixed");
+    expect(shown("installing")).toContain("position:fixed");
   });
 });
 

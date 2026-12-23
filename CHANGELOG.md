@@ -8,6 +8,24 @@ a release is made.
 
 ## [Unreleased]
 
+## [0.31.3] - 2026-12-23
+
+### Before you update
+
+- Save first, and don't edit while this update downloads. In 0.31.2 and
+  earlier, edits made during the download are lost. This version fixes that
+  for the updates after it.
+
+### Fixed
+
+- You can keep editing while an update downloads. Galaxy Forge asks about
+  unsaved changes just before it installs.
+- On Stellaris 4.6 saves, removing a colony or deleting its planet tells you
+  how many buildings go with it. Removing a deposit warns you if a zone or
+  building there needs it.
+- If Windows refuses access to a file, saving stops. Before, the file could
+  be replaced without a backup.
+
 ## [0.31.2] - 2026-12-21
 
 ### Added

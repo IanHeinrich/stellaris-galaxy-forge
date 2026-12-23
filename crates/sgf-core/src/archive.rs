@@ -784,7 +784,8 @@ fn temp_beside(path: &Path) -> Result<NamedTempFile, Error> {
 /// byte for byte is dropped instead, leaving the file untouched. The backups are then pruned,
 /// all but the new one and those in `spare`.
 fn persist(path: &Path, tmp: NamedTempFile, spare: &[&Path]) -> Result<Option<PathBuf>, Error> {
-    let exists = path.exists();
+    // Not `exists()`, which also says no to a file the system will not give the details of.
+    let exists = path.try_exists().map_err(|source| io_err(path, source))?;
     if exists && same_bytes(path, &tmp).unwrap_or(false) {
         return Ok(None);
     }
