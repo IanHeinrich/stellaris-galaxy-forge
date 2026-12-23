@@ -13,7 +13,7 @@ use sgf_app_lib::shared_folder::SharedFolder;
 use tauri::test::{MockRuntime, mock_builder};
 use tauri::{Env, Listener, Manager, WebviewWindow};
 
-use crate::common::{invoke, webview};
+use crate::common::{self, invoke, webview};
 
 /// Longer than any copy that answers takes.
 const LONG: Duration = Duration::from_secs(20);
@@ -83,10 +83,7 @@ fn a_link_is_taken_out_of_the_arguments_the_app_restarts_with() {
     let mut env = Env::default();
     env.args_os = args(&["app.exe", "--one", "galaxyforge://report-a-bug", "two"]);
     assert_eq!(Link::take_from(&mut env.args_os), Some(Link::ReportABug));
-    let app = sgf_app_lib::configure(mock_builder())
-        .manage(env)
-        .build(tauri::generate_context!())
-        .expect("build app");
+    let app = common::build(sgf_app_lib::configure(mock_builder()).manage(env));
     assert_eq!(app.env().args_os, args(&["app.exe", "--one", "two"]));
 
     let mut plain = args(&["app.exe", "--one"]);
