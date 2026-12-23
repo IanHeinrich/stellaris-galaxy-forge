@@ -2,7 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { errorText } from "../api/errors";
 import { logAppError } from "../api/invoke";
 import { useT } from "../store/languageStore";
-import { useProblemReportStore } from "../store/problemReportStore";
+import { useBugReportStore } from "../store/bugReportStore";
 import "./panels.css";
 
 interface BoundaryProps {
@@ -65,7 +65,7 @@ export function AreaBoundary({
 /** What stands in a failed area's place. */
 export function AreaFailed({ place, onRetry }: { place: AreaPlace; onRetry: () => void }) {
   const t = useT();
-  const openReport = useProblemReportStore((s) => s.openReport);
+  const openReport = useBugReportStore((s) => s.openReport);
   return (
     <div className={`area-failed at-${place}`} role="alert">
       <span>{t("chrome.crash.area")}</span>

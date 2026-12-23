@@ -1,6 +1,6 @@
-//! The log a player can attach to a problem report: one text file per run in the app's log
-//! folder, which never leaves the PC by itself. It starts once `run` names the folder; until
-//! then nothing is kept.
+//! The log a player can send with a bug report: one text file per run in the app's log
+//! folder, which leaves the PC only when the player sends it. It starts once `run` names the
+//! folder; until then nothing is kept.
 //!
 //! The writer's lock is always the last one taken, so any code may write a line. A failure to
 //! write is dropped, because a command must not fail over its log.
@@ -109,6 +109,15 @@ impl Log {
         self.0.get().map(|running| running.folder.as_path())
     }
 
+    /// The file of this run, then the newest of the other runs'.
+    pub fn newest_files(&self) -> (Option<PathBuf>, Option<PathBuf>) {
+        let Some(running) = self.0.get() else {
+            return (None, None);
+        };
+        let other = files::newest_but(&running.folder, running.path.as_deref());
+        (running.path.clone(), other)
+    }
+
     /// Whether the last run crashed: true once.
     pub fn take_crashed(&self) -> bool {
         let running = self.0.get();
@@ -134,6 +143,14 @@ impl Log {
         match self.0.get() {
             Some(running) => running.redactor.clean(text, max),
             None => Redactor::default().clean(text, max),
+        }
+    }
+
+    /// `text`, however many lines, without the player's name in a path.
+    pub fn redact(&self, text: &str) -> String {
+        match self.0.get() {
+            Some(running) => running.redactor.redact(text),
+            None => Redactor::default().redact(text),
         }
     }
 

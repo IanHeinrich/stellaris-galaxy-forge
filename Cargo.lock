@@ -3783,6 +3783,9 @@ dependencies = [
 name = "sgf-app"
 version = "0.31.2"
 dependencies = [
+ "bytes",
+ "futures-util",
+ "http-body",
  "notify-debouncer-mini",
  "reqwest",
  "rustls",

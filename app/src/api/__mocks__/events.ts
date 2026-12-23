@@ -17,3 +17,6 @@ export const onUpdateProgress = vi.fn(async () => () => undefined);
 
 /** The same shape: a test that crashes the shell captures the handler. */
 export const onCrashed = vi.fn(async () => () => undefined);
+
+/** The same shape: a test that sends a bug report captures the handler. */
+export const onBugReportPhase = vi.fn(async () => () => undefined);

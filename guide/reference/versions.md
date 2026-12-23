@@ -92,7 +92,7 @@ still edit and save. An edit may miss something, so check it in the game
 before you play on. [The backup](../safety/saving.md#find-the-backups) holds the save as it
 was.
 
-"Report a problem" in the notice helps me add support. The report lists
+"Report a bug" in the notice helps me add support. The report lists
 the parts Galaxy Forge didn't recognise. See
 [Report a bug](troubleshooting.md#report-a-bug).
 

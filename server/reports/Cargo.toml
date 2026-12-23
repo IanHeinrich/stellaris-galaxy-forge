@@ -1,0 +1,30 @@
+[workspace]
+
+[package]
+name = "forge-reports"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Receives bug reports from Stellaris Galaxy Forge."
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["form", "http1", "json"] }
+fs4 = "1"
+getrandom = "0.4"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["service", "tokio"] }
+reqwest = { version = "0.13", default-features = false, features = ["form", "json", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt", "signal", "sync", "time"] }
+
+[dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["query", "tokio"] }
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"

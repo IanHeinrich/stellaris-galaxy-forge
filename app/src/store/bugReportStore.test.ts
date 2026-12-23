@@ -7,10 +7,10 @@ import { onCrashed } from "../api/events";
 import { mockedIpc } from "../test/ipc";
 import { later, until } from "../test/wait";
 import { OPEN_RESULT, saveResult } from "./fixture";
-import { useProblemReportStore } from "./problemReportStore";
+import { useBugReportStore } from "./bugReportStore";
 import { answers, asked, edit, resetSession, session, withIssues, wording } from "./sessionFixture";
 
-const report = () => useProblemReportStore.getState();
+const report = () => useBugReportStore.getState();
 
 beforeEach(resetSession);
 
@@ -60,13 +60,14 @@ describe("a crash the app lives on from", () => {
 describe("the report", () => {
   it("is asked for in the language shown, and drops one that lands after it closed", async () => {
     const { promise, land } = later<string>();
-    mockedIpc.problemReport.mockReturnValueOnce(promise);
+    mockedIpc.bugReport.mockReturnValueOnce(promise);
+    mockedIpc.bugReportFiles.mockResolvedValue([{ kind: "log", name: "a.log", size: 1 }]);
     const opening = report().openReport();
-    expect(mockedIpc.problemReport).toHaveBeenCalledWith("en");
+    expect(mockedIpc.bugReport).toHaveBeenCalledWith("en");
     report().closeReport();
     land("old");
     await opening;
-    expect(report()).toMatchObject({ open: false, report: null });
+    expect(report()).toMatchObject({ open: false, report: null, files: null });
   });
 });
 

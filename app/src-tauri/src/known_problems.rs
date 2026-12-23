@@ -23,9 +23,9 @@ use crate::commands::KNOWN_PROBLEMS_CHANGED_EVENT;
 use crate::log;
 use crate::state::{GameDataState, held, relock};
 use crate::watch::file::FileWatch;
+use crate::web;
 
 const URL: &str = "https://raw.githubusercontent.com/IanHeinrich/stellaris-galaxy-forge/main/compat/known-problems.json";
-const USER_AGENT: &str = "stellaris-galaxy-forge";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 /// How long the worker waits between two downloads when nothing wakes it.
 const INTERVAL: Duration = Duration::from_secs(60 * 60);
@@ -416,15 +416,7 @@ async fn download(source: &dyn Source) -> Result<String, Failed> {
 }
 
 fn client() -> reqwest::Result<reqwest::Client> {
-    // As the updater does: without a provider, building the client panics.
-    if rustls::crypto::CryptoProvider::get_default().is_none() {
-        let _ = rustls::crypto::ring::default_provider().install_default();
-    }
-    reqwest::Client::builder()
-        .user_agent(USER_AGENT)
-        .https_only(true)
-        .timeout(REQUEST_TIMEOUT)
-        .build()
+    web::client().timeout(REQUEST_TIMEOUT).build()
 }
 
 struct Web;

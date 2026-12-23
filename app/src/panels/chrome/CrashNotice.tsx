@@ -1,13 +1,13 @@
 import { useT } from "../../store/languageStore";
-import { useProblemReportStore } from "../../store/problemReportStore";
+import { useBugReportStore } from "../../store/bugReportStore";
 import { NoticeBar } from "./NoticeBar";
 
 /** Says the previous run crashed, whether or not a document is open, until the player answers. */
 export function CrashNotice() {
   const t = useT();
-  const shown = useProblemReportStore((s) => s.crashedLastTime);
-  const openReport = useProblemReportStore((s) => s.openReport);
-  const dismiss = useProblemReportStore((s) => s.dismissCrashedLastTime);
+  const shown = useBugReportStore((s) => s.crashedLastTime);
+  const openReport = useBugReportStore((s) => s.openReport);
+  const dismiss = useBugReportStore((s) => s.dismissCrashedLastTime);
   if (!shown) return null;
 
   return (
