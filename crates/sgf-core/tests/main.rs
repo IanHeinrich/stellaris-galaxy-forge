@@ -9,6 +9,7 @@ mod backup_keep;
 mod backup_records;
 mod backups;
 mod cepheus;
+mod colony_buildings;
 mod constants;
 mod cst;
 mod cst_lookup;
