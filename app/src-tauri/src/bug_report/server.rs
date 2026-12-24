@@ -94,8 +94,9 @@ impl Trouble {
         matches!(self, Self::Refused { status: 401, .. })
     }
 
-    /// How long to wait before asking the same again after `tries`; `None` when that is no use.
-    pub fn pause(&self, tries: u32) -> Option<Duration> {
+    /// How many seconds to wait before asking the same again after `tries`; `None` when that is no
+    /// use.
+    pub fn pause(&self, tries: u32) -> Option<u32> {
         let (most, wait) = match self {
             Self::NoAnswer => (TRIES, 1),
             Self::Refused {
@@ -109,7 +110,7 @@ impl Trouble {
             },
             _ => return None,
         };
-        (tries < most && wait <= MAX_PAUSE).then(|| Duration::from_secs(wait.into()))
+        (tries < most && wait <= MAX_PAUSE).then_some(wait)
     }
 
     /// How the report ended, when this kept it back.
@@ -340,7 +341,7 @@ mod tests {
                 code: code.to_owned(),
                 retry_after,
             };
-            [1, 2, 3].map(|tries| trouble.pause(tries).map(|pause| pause.as_secs()))
+            [1, 2, 3].map(|tries| trouble.pause(tries))
         };
         assert_eq!(pauses(502, "", None), [Some(1), None, None]);
         assert_eq!(pauses(503, "busy", Some(5)), [Some(5), Some(5), None]);

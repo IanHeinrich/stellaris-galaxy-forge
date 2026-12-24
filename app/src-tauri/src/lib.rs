@@ -266,7 +266,9 @@ pub fn run() {
         link::take_over_from(app.handle(), folder);
     }
     app.run(|app, event| match event {
-        RunEvent::Exit => closing(app),
+        RunEvent::Exit => {
+            closing(app);
+        }
         #[cfg(target_os = "macos")]
         RunEvent::Opened { urls } => {
             for link in urls
@@ -280,8 +282,9 @@ pub fn run() {
     });
 }
 
-/// What the app does last, whether it exits or an installer ends it.
-pub fn closing<R: Runtime>(app: &AppHandle<R>) {
+/// What the app does last, whether it exits or an installer ends it. Returns whether this run had
+/// crashed, for [`log::Log::reopen`] when it goes on after all.
+pub fn closing<R: Runtime>(app: &AppHandle<R>) -> bool {
     app.state::<state::BackupRecords>().flushed();
-    app.state::<log::Log>().close();
+    app.state::<log::Log>().close()
 }

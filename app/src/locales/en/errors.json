@@ -43,6 +43,7 @@
   "errors.app.not_prepared": "this document is not prepared for a new game",
   "errors.app.not_rolled": "this document's bodies are not rolled",
   "errors.app.unsaved_changes": "the document has unsaved changes",
+  "errors.app.update_no_answer": "The update server stopped answering. Check your internet connection and try again.",
   "errors.archive.damaged": "{path} can't be opened. This save is damaged or incomplete.",
   "errors.archive.empty": "the gamestate is empty",
   "errors.archive.galaxy": "{path}: the `galaxy` block: {error}",

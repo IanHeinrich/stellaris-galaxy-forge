@@ -39,8 +39,8 @@ const OTHER_URL: &str = "SGF_REPORTS_URL";
 
 /// How long to wait for the open document, which a command that hangs never lets go.
 pub(crate) const DOCUMENT_WAIT: Duration = Duration::from_secs(2);
-/// How often the server is asked whether the robot check is done.
-const CHECK_EVERY: Duration = Duration::from_secs(2);
+/// How often the server is asked whether the robot check is done, in seconds.
+const CHECK_EVERY: u32 = 2;
 /// How long an upload may go without a byte sent, or without an answer after the last one.
 const IDLE: Duration = Duration::from_secs(90);
 /// How long a cancelled report whose text is on its way may still arrive.
@@ -60,6 +60,8 @@ const MAX_TAG: usize = 40;
 pub struct Origin {
     pub base: Url,
     pub browse: Box<dyn Fn(&str) -> bool + Send + Sync>,
+    /// How long a second of the waits between two requests lasts, which a test cuts short.
+    pub second: Duration,
 }
 
 impl Origin {
@@ -67,6 +69,7 @@ impl Origin {
         Self {
             base: base_url(cfg!(debug_assertions), std::env::var(OTHER_URL).ok()),
             browse: Box::new(|url| tauri_plugin_opener::open_url(url, None::<&str>).is_ok()),
+            second: Duration::from_secs(1),
         }
     }
 }
@@ -339,6 +342,9 @@ impl Sending<'_> {
 
     /// Once the text is out, cancelling may be too late, so its answer still gets a moment.
     async fn post_text_once(&self, ticket: &Ticket) -> Result<String, Trouble> {
+        if self.cancel.has_changed().is_err() {
+            return Err(Trouble::Cancelled);
+        }
         let answer = pin!(self.server.report(ticket, &self.text));
         match select(pin!(self.cancelled()), answer).await {
             Either::Right((answer, _)) => answer,
@@ -360,7 +366,7 @@ impl Sending<'_> {
             return Err(Trouble::NoBrowser);
         }
         while ticket.is_fresh() {
-            sleep(CHECK_EVERY).await;
+            sleep(self.origin.second * CHECK_EVERY).await;
             match self.server.is_ready(ticket).await {
                 Ok(true) => return Ok(()),
                 Err(trouble) if trouble.is_lost_ticket() && ticket.is_fresh() => {
@@ -456,7 +462,7 @@ impl Sending<'_> {
                 return Err(trouble);
             };
             self.unless_cancelled(async {
-                sleep(pause).await;
+                sleep(self.origin.second * pause).await;
                 Ok(())
             })
             .await?;

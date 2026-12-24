@@ -5,7 +5,9 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use sgf_app_lib::commands::{CRASHED_EVENT, PROGRESS_EVENT, new_issue_url, with_open_mut};
+use sgf_app_lib::commands::{
+    CRASHED_EVENT, PROGRESS_EVENT, close_for, new_issue_url, with_open_mut,
+};
 use sgf_app_lib::log::{KEPT_FILES, Log, MAX_FILE, catch_panics, note, start_in};
 use sgf_core::archive;
 use sgf_core::message::Message;
@@ -512,6 +514,34 @@ fn a_run_that_ended_in_a_crash_is_told_of_once_and_reported() {
         !crashed_last_time(&started(&left, &app.home)),
         "closed as it should"
     );
+}
+
+#[test]
+fn an_update_that_fails_to_install_leaves_the_run_as_it_was() {
+    let (app, _) = App::with_open(SAMPLE, "a.sav");
+    let fails = || {
+        Err(SgfError::new(
+            ErrorKind::Io,
+            Message::new("errors.app.no_file"),
+        ))
+    };
+    let last_line = || app.log().lines().last().unwrap().to_owned();
+    let went_on = "Not closed: the update wasn't installed, so this run goes on";
+    let crashed = || crashed_last_time(&started(&as_left(&app), &app.home));
+    let _turn = crashing(&app);
+
+    close_for(app.w.app_handle(), fails).expect_err("the installer didn't start");
+    assert!(last_line().ends_with(went_on), "{}", last_line());
+    assert!(!crashed(), "nothing crashed");
+
+    app.crash_an_edit();
+    close_for(app.w.app_handle(), fails).expect_err("the installer didn't start");
+    assert!(last_line().ends_with(went_on), "{}", last_line());
+    assert!(crashed(), "the crash before the install");
+
+    sgf_app_lib::closing(app.w.app_handle());
+    assert!(last_line().ends_with("Closed"), "{}", last_line());
+    assert!(!crashed(), "closed as it should");
 }
 
 #[test]

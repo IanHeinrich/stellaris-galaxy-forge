@@ -67,6 +67,7 @@ function ReportForm({ stopped }: Pick<Extract<BugReportStage, { at: "form" }>, "
   const send = useBugReportStore((s) => s.send);
   const close = useBugReportStore((s) => s.closeReport);
   const incomplete = useBugReportStore((s) => s.incomplete);
+  const openFileUnread = useBugReportStore((s) => s.openFileUnread);
   const missing = missingAnswer({ form });
   const what = useRef<HTMLTextAreaElement>(null);
   const place = useRef<HTMLDivElement>(null);
@@ -148,6 +149,7 @@ function ReportForm({ stopped }: Pick<Extract<BugReportStage, { at: "form" }>, "
         <span className="muted">{t("chrome.report.contact_use")}</span>
       </Field>
       <FileList />
+      {openFileUnread && <p className="warn">{t("chrome.report.open_file_unread")}</p>}
       <details>
         <summary>{t("chrome.report.text")}</summary>
         <textarea

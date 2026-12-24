@@ -32,6 +32,9 @@ pub const DOCUMENT: &str = "PUT /v1/report/files/document";
 pub const BACKUP: &str = "PUT /v1/report/files/backup";
 pub const EVERY_FILE: [&str; 5] = ["log", "previous-log", "game-log", "document", "backup"];
 
+/// The second of a wait between two requests.
+pub const SHORT: Duration = Duration::from_millis(10);
+
 pub enum Answer {
     /// `{base}` in it stands for the server's own address.
     Json(u16, Value),
@@ -208,6 +211,14 @@ pub struct App {
 
 impl App {
     pub fn new(script: impl Fn(&str, usize) -> Option<Answer> + Send + Sync + 'static) -> Self {
+        Self::waiting(SHORT, script)
+    }
+
+    /// An app whose waits between two requests are as long as `second` makes them.
+    pub fn waiting(
+        second: Duration,
+        script: impl Fn(&str, usize) -> Option<Answer> + Send + Sync + 'static,
+    ) -> Self {
         let server = Server::start(Arc::new(script));
         let dir = tempfile::tempdir().unwrap();
         let home = dir.path().join("Ann Lee");
@@ -227,6 +238,7 @@ impl App {
                 pages.lock().unwrap().push(page.to_owned());
                 true
             }),
+            second,
         };
         let state = w.app_handle().state::<BugReportState>();
         state.send_to(origin);
@@ -327,12 +339,15 @@ impl App {
     }
 }
 
-pub fn send(w: &WebviewWindow<MockRuntime>, user: &Path, what: &str, files: &[&str]) -> Value {
-    let form = json!({
+pub fn form(what: &str, files: &[&str]) -> Value {
+    json!({
         "what": what, "before": " ", "place": "game", "contact": CONTACT,
         "report": "- Galaxy Forge 1.0\n", "language": "en", "files": files,
-    });
-    let args = json!({ "form": form, "userDir": user });
+    })
+}
+
+pub fn send(w: &WebviewWindow<MockRuntime>, user: &Path, what: &str, files: &[&str]) -> Value {
+    let args = json!({ "form": form(what, files), "userDir": user });
     invoke(w, "send_bug_report", args).expect("an outcome")
 }
 

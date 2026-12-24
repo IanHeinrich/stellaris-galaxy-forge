@@ -13,6 +13,8 @@ import type { BugReportOutcome } from "../../generated/BugReportOutcome";
 import type { BugReportPhase } from "../../generated/BugReportPhase";
 import { BUG_REPORTS_URL } from "../../generated/shell";
 import { useBugReportStore } from "../../store/bugReportStore";
+import { useFileSessionStore } from "../../store/fileSessionStore";
+import { OPEN_RESULT } from "../../store/fixture";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { detail } from "../../test/builders";
 import { buttonIn, buttons, elements, menuItem, shown } from "../../test/elements";
@@ -139,6 +141,18 @@ describe("the bug report form", () => {
     fillIn("In Stellaris afterwards");
     expect(ticks()).toHaveLength(5);
     expect(shown(dialog())).toContain("Stellaris's error log error.log");
+  });
+
+  it("says when the open file couldn't be read", async () => {
+    const unread = "Galaxy Forge can't read the open file right now, so it won't be sent.";
+    await useFileSessionStore.getState().openSave(OPEN_RESULT.path);
+    await state().openReport();
+    expect(shown(dialog())).not.toContain(unread);
+    for (const files of [FILES.slice(0, 2), []]) {
+      mockedIpc.bugReportFiles.mockResolvedValue(files);
+      await state().openReport();
+      expect(shown(dialog())).toContain(unread);
+    }
   });
 
   it("sends what is typed, ticked and shown, and forgets it once it is sent", async () => {

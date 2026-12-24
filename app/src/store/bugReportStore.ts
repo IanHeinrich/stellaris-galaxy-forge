@@ -45,6 +45,8 @@ export interface BugReportState {
   incomplete: boolean;
   /** The files there are to send; null until the shell has looked. */
   files: readonly BugReportFile[] | null;
+  /** Whether a file is open that the shell couldn't read, so the report goes without it. */
+  openFileUnread: boolean;
   /** The report as it is shown and sent; null until the shell has written it. */
   report: string | null;
   /** Why the report, or one of the dialog's buttons, failed. */
@@ -181,6 +183,7 @@ export const useBugReportStore = create<BugReportState>((set, get) => {
     stage: UNSENT,
     incomplete: false,
     files: null,
+    openFileUnread: false,
     report: null,
     error: null,
     copied: false,
@@ -222,6 +225,7 @@ export const useBugReportStore = create<BugReportState>((set, get) => {
         stage: UNSENT,
         incomplete: false,
         files: null,
+        openFileUnread: false,
         report: null,
         error: null,
         copied: false,
@@ -229,7 +233,10 @@ export const useBugReportStore = create<BugReportState>((set, get) => {
       const readFiles = async () => {
         // The report can go without files.
         const files = await ipc.bugReportFiles(chosenFolders()).catch(() => []);
-        if (reads.is(mine)) set({ files });
+        const { status, path } = useFileSessionStore.getState();
+        const isOpen = status === "ready" && path !== null;
+        const openFileUnread = isOpen && !files.some((file) => file.kind === "document");
+        if (reads.is(mine)) set({ files, openFileUnread });
       };
       const reading = readFiles();
       try {
@@ -278,6 +285,12 @@ export const useBugReportStore = create<BugReportState>((set, get) => {
           const { stage } = get();
           if (stage.at === "sending") set({ stage: { ...stage, phase } });
         });
+        // The shell had nothing to cancel yet.
+        const { stage } = get();
+        if (stage.at === "sending" && stage.cancelling) {
+          set({ stage: stageAfter({ outcome: "cancelled" }) });
+          return;
+        }
         const outcome = await ipc.sendBugReport(
           {
             ...typed,

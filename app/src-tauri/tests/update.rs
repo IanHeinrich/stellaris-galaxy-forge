@@ -3,17 +3,18 @@
 //! and one that downloaded is never installed, because that would replace the test binary.
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, mpsc};
+use std::time::Duration;
 
 use serde_json::json;
-use sgf_app_lib::commands::UPDATE_PROGRESS_EVENT;
+use sgf_app_lib::commands::{UPDATE_PROGRESS_EVENT, UpdateLimits, find_update, updater_within};
 use sgf_app_lib::log::{Log, start_in};
 use sgf_app_lib::state::UpdateState;
 use sgf_app_lib::views::UpdateProgress;
-use sgf_core::views::ErrorKind;
+use sgf_core::views::{ErrorKind, SgfError};
 use tauri::test::MockRuntime;
 use tauri::{Listener, Manager, WebviewWindow};
-use tauri_plugin_updater::UpdaterExt;
+use tauri_plugin_updater::{Update, UpdaterExt};
 
 use crate::common;
 use common::{invoke, kind, webview};
@@ -174,4 +175,116 @@ fn a_run_goes_on_after_its_update_has_downloaded() {
     let (log, _) = w.state::<Log>().newest_files();
     let log = std::fs::read_to_string(log.expect("a log")).expect("the log reads");
     assert!(log.contains("Closed"), "{log}");
+}
+
+const LIMITS: UpdateLimits = UpdateLimits {
+    check: Duration::from_secs(1),
+    idle: Duration::from_secs(1),
+};
+
+/// How a stand-in answers a request it has read.
+type Reply = fn(&mut TcpStream, &str);
+
+/// A server that answers `check` for the manifest and `bundle` for the download.
+fn stand_in(check: Reply, bundle: Reply) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind a local port");
+    let origin = format!("http://{}", listener.local_addr().expect("local address"));
+    let at = origin.clone();
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let at = at.clone();
+            std::thread::spawn(move || {
+                let _ = stream.set_nodelay(true);
+                let mut request = String::new();
+                let mut lines = BufReader::new(stream.try_clone().expect("clone the stream"));
+                while lines.read_line(&mut request).is_ok_and(|n| n > 2) {}
+                match request.starts_with("GET /bundle") {
+                    true => bundle(&mut stream, &at),
+                    false => check(&mut stream, &at),
+                }
+            });
+        }
+    });
+    origin
+}
+
+fn head(stream: &mut TcpStream, length: usize) {
+    let head = format!("HTTP/1.1 200 OK\r\nContent-Length: {length}\r\n\r\n");
+    let _ = stream.write_all(head.as_bytes());
+}
+
+fn offers(stream: &mut TcpStream, origin: &str) {
+    let manifest = json!({
+        "version": "99.0.0", "url": format!("{origin}/bundle"), "signature": SIGNATURE,
+    });
+    let manifest = manifest.to_string();
+    head(stream, manifest.len());
+    let _ = stream.write_all(manifest.as_bytes());
+}
+
+fn never_answers(_: &mut TcpStream, _: &str) {
+    std::thread::sleep(Duration::from_secs(60));
+}
+
+fn stops_halfway(stream: &mut TcpStream, origin: &str) {
+    head(stream, BUNDLE.len());
+    let _ = stream.write_all(&BUNDLE[..4]);
+    never_answers(stream, origin);
+}
+
+/// Longer than either of [`LIMITS`] in all, and never that long without a byte.
+fn trickles(stream: &mut TcpStream, _: &str) {
+    head(stream, BUNDLE.len());
+    for byte in BUNDLE {
+        std::thread::sleep(Duration::from_millis(200));
+        let _ = stream.write_all(&[*byte]);
+    }
+}
+
+/// What `work` comes to, which must not take ten seconds.
+fn in_time<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
+    let (done, result) = mpsc::channel();
+    std::thread::spawn(move || done.send(work()));
+    result
+        .recv_timeout(Duration::from_secs(10))
+        .expect("it gives up on a dead connection")
+}
+
+fn check_within_limits(
+    w: &WebviewWindow<MockRuntime>,
+    origin: &str,
+) -> Result<Option<Update>, SgfError> {
+    let updater = updater_within(w.app_handle(), LIMITS)
+        .pubkey(PUBKEY)
+        .endpoints(vec![origin.parse().expect("a URL")])
+        .expect("a local endpoint")
+        .no_proxy();
+    in_time(move || tauri::async_runtime::block_on(find_update(updater)))
+}
+
+fn no_answer(error: SgfError) {
+    assert_eq!(error.kind, ErrorKind::Io);
+    assert_eq!(error.message.key, "errors.app.update_no_answer");
+}
+
+#[test]
+fn a_check_the_server_never_answers_gives_up() {
+    let origin = stand_in(never_answers, never_answers);
+    let found = check_within_limits(&webview(), &origin);
+    no_answer(found.err().expect("no answer"));
+}
+
+#[test]
+fn a_download_that_stops_gives_up_and_a_slow_one_does_not() {
+    let w = webview();
+    for bundle in [never_answers, stops_halfway] {
+        let found = check_within_limits(&w, &stand_in(offers, bundle)).expect("an answer");
+        w.app_handle().state::<UpdateState>().put(found);
+        let window = w.clone();
+        no_answer(in_time(move || download(&window)).expect_err("no answer"));
+    }
+
+    let found = check_within_limits(&w, &stand_in(offers, trickles)).expect("an answer");
+    w.app_handle().state::<UpdateState>().put(found);
+    download(&w).expect("a slow download arrives");
 }

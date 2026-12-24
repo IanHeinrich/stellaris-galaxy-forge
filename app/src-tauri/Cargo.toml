@@ -35,7 +35,7 @@ sysinfo = { version = "0.37.2", default-features = false, features = ["system"] 
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
-tauri-plugin-updater = "2"
+tauri-plugin-updater = "~2.12"
 tempfile = "3.27.0"
 tokio = { version = "1.53.1", features = ["sync", "time"] }
 ts-rs = "12"
