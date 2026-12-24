@@ -17,6 +17,7 @@ use crate::install::walk::{self, Branch, Called, Flow, Followed, Script, Stateme
 use crate::planet_views::ModifierView;
 use crate::registries::static_modifiers::StaticModifierDef;
 use crate::scripts::ScriptIndex;
+use crate::scripts::scope::{FlagVerb, planet_flag};
 
 const PLANET_MODIFIER_ICONS: &str = "gfx/interface/icons/planet_modifiers/";
 /// The `icon_frame`s that mark a modifier positive (green) and negative (red).
@@ -212,7 +213,9 @@ impl Visitor for Markers<'_> {
     fn statement(&mut self, script: &Script<'_>, _: &(), statement: Statement<'_>) -> Flow {
         let Statement { key, value, node } = statement;
         match key {
-            "set_planet_flag" => self.open.flags.extend(value.map(str::to_owned)),
+            _ if planet_flag(key) == Some(FlagVerb::Set) => {
+                self.open.flags.extend(value.map(str::to_owned));
+            }
             "add_modifier" => self.open.modifiers.extend(script.field(node, "modifier")),
             _ => match walk::call_once(Some(self.scripts), script, key, node, &mut self.followed) {
                 Called::First(effect, inner) => self.within(&inner, &effect.node),

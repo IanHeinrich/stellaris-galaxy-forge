@@ -115,12 +115,7 @@ impl Construction {
         changes_planet: bool,
     ) -> Built {
         let mut unwritten: Vec<String> = Vec::new();
-        let mut unsure: Vec<String> = self
-            .unfollowed
-            .iter()
-            .filter(|unfollowed| has_owner || !unfollowed.owned)
-            .map(|unfollowed| unfollowed.what.clone())
-            .collect();
+        let mut unsure: Vec<String> = Vec::new();
         let mut bodies: Vec<Body<'_>> = site
             .bodies
             .iter()
@@ -139,7 +134,26 @@ impl Construction {
         let mut variables: BTreeMap<String, f64> = BTreeMap::new();
         let mut days: BTreeMap<(ModifierHost, String), i32> = BTreeMap::new();
 
-        for step in self.steps.iter().filter(|step| has_owner || !step.owned) {
+        let list = |after: usize,
+                    bodies: &[Body<'_>],
+                    unsure: &mut Vec<String>,
+                    unwritten: &mut Vec<String>| {
+            for line in &self.unfollowed {
+                if line.after != after || (line.owned && !has_owner) {
+                    continue;
+                }
+                match stands(&line.behind, bodies, host) {
+                    Some(false) => {}
+                    Some(true) if line.runs => once(unwritten, line.what.clone()),
+                    _ => once(unsure, line.what.clone()),
+                }
+            }
+        };
+        for (at, step) in self.steps.iter().enumerate() {
+            list(at, &bodies, &mut unsure, &mut unwritten);
+            if step.owned && !has_owner {
+                continue;
+            }
             match &step.on {
                 Target::Owner => {
                     if let Effect::ChangeVariable { variable, by } = &step.effect {
@@ -202,6 +216,9 @@ impl Construction {
             }
         }
 
+        list(self.steps.len(), &bodies, &mut unsure, &mut unwritten);
+        unsure.retain(|line| !unwritten.contains(line));
+
         let mut built = MegastructureConstruction::default();
         added_modifiers(
             &site.modifiers,
@@ -254,6 +271,38 @@ impl Construction {
             unwritten,
         }
     }
+}
+
+/// Whether each of `behind` holds for a body of the system, `None` when that cannot be judged.
+fn stands(behind: &[Target], bodies: &[Body<'_>], host: Option<u32>) -> Option<bool> {
+    let mut sure = true;
+    for on in behind {
+        let (guard, only) = match on {
+            Target::Host(guard) => (guard, Some(host)),
+            Target::Planets(guard) => (guard, None),
+            Target::System | Target::Owner => continue,
+        };
+        let mut holds = Some(false);
+        for body in bodies {
+            if only.is_some_and(|host| host != Some(body.site.id)) {
+                continue;
+            }
+            match guard.evaluate(body) {
+                Some(true) => {
+                    holds = Some(true);
+                    break;
+                }
+                Some(false) => {}
+                None => holds = None,
+            }
+        }
+        match holds {
+            Some(true) => {}
+            Some(false) => return Some(false),
+            None => sure = false,
+        }
+    }
+    sure.then_some(true)
 }
 
 fn apply(body: &mut Body<'_>, effect: &Effect, days: &mut BTreeMap<(ModifierHost, String), i32>) {

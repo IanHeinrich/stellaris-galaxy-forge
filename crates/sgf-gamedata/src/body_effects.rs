@@ -17,7 +17,10 @@ use crate::condition::{Condition, Subject};
 use crate::deposit_roll::{self, Kind, RandomDeposit, RollBody};
 use crate::install::script::Def;
 use crate::rng::Rng;
-use crate::scripts::scope::{is_guard, keeps_scope};
+use crate::scripts::scope::{
+    CHANCE_FIELDS, FlagVerb, PLANET_HOLDERS, Wrapper, fires_event, flag_word, is_guard,
+    keeps_scope, opens_scope, planet_flag, wrapper,
+};
 
 /// One statement of a body's `init_effect`, run on the body once its deposits are rolled.
 #[derive(Debug, Clone, PartialEq)]
@@ -63,13 +66,10 @@ pub enum BodyEffect {
     Branch(Vec<(Option<Condition>, Vec<BodyEffect>)>),
 }
 
-/// Effects dropped with the script: local event targets, events, ambient objects and
-/// logging. Flags are matched by [`dropped`].
-const DROPPED: [&str; 13] = [
+/// Effects dropped with the script: local event targets, ambient objects and logging. Events
+/// and flags are matched by [`dropped`].
+const DROPPED: [&str; 10] = [
     "save_event_target_as",
-    "country_event",
-    "fleet_event",
-    "planet_event",
     "fire_on_action",
     "create_ambient_object",
     "set_ambient_object_flag",
@@ -81,34 +81,12 @@ const DROPPED: [&str; 13] = [
     "log",
 ];
 /// Effects the generator plants on the body that runs them, read as [`BodyEffect`]s. In a
-/// scope or chance it does not follow they are dropped with the script.
-const COLLECTED: [&str; 5] = [
+/// scope or chance it does not follow they are dropped with the script. Those that set a planet
+/// flag are matched by [`collected`].
+const COLLECTED: [&str; 3] = [
     "add_anomaly",
     "create_archaeological_site",
     "save_global_event_target_as",
-    "set_planet_flag",
-    "set_carrier_flag",
-];
-/// Keys inside an effect block that hold its parameters beside its guards.
-const PARAMETERS: [&str; 2] = ["modifier", "count"];
-/// The blocks whose effects run on the same body, as if written beside them: the ones that
-/// keep the scope they are written in and are no branch, loop or chance.
-const SAME_SCOPE: [&str; 4] = ["hidden_effect", "immediate", "after", "init_effect"];
-/// Blocks that run their effects by chance or in turn.
-const CHANCE: [&str; 3] = ["random_list", "IF", "effect"];
-/// Scopes by name.
-const SCOPES: [&str; 11] = [
-    "prev",
-    "prevprev",
-    "root",
-    "from",
-    "fromfrom",
-    "owner",
-    "solar_system",
-    "star",
-    "capital_scope",
-    "orbit",
-    "this",
 ];
 
 /// The words of an effect or scope that makes or acts on a country, species, pop, colony,
@@ -155,36 +133,37 @@ pub(crate) fn pre_ftl(key: &str) -> bool {
 }
 
 /// Flags on any scope but a country's, which only a spawned country would have, and a
-/// planet's, which [`COLLECTED`] keeps.
+/// planet's, which [`collected`] keeps.
 fn dropped(key: &str, dropping: Dropping) -> bool {
     DROPPED.contains(&key)
-        || (key.starts_with("set_")
-            && key.ends_with("_flag")
-            && !matches!(
-                key,
-                "set_country_flag" | "set_planet_flag" | "set_carrier_flag"
-            ))
+        || fires_event(key)
+        || match flag_word(key) {
+            Some((FlagVerb::SetTimed, _)) => true,
+            Some((FlagVerb::Set, holder)) => {
+                holder != "country" && !PLANET_HOLDERS.contains(&holder)
+            }
+            _ => false,
+        }
         || key == "remove_global_flag"
         || (dropping == Dropping::Converted && owned(key))
+}
+
+fn collected(key: &str) -> bool {
+    COLLECTED.contains(&key) || planet_flag(key) == Some(FlagVerb::Set)
+}
+
+/// Blocks that run their effects by chance or in turn.
+fn by_chance(key: &str) -> bool {
+    wrapper(key) == Some(Wrapper::Chance) || matches!(key, "IF" | "effect")
 }
 
 fn owned(key: &str) -> bool {
     HOME_EFFECTS.contains(&key) || pre_ftl(key) || key.split('_').any(|word| OWNED.contains(&word))
 }
 
-fn scope(key: &str) -> bool {
-    SCOPES.contains(&key)
-        || key.starts_with("event_target:")
-        || key.starts_with("last_created_")
-        || (key != "random_deposit"
-            && ["every_", "random_", "ordered_", "any_"]
-                .iter()
-                .any(|prefix| key.starts_with(prefix)))
-}
-
 /// A key that holds a block's conditions or parameters rather than an effect.
 fn condition_key(key: &str) -> bool {
-    is_guard(key) || PARAMETERS.contains(&key)
+    is_guard(key) || CHANCE_FIELDS.contains(&key)
 }
 
 fn nested(node: &Node, def: &Def) -> bool {
@@ -204,10 +183,7 @@ pub(crate) fn undropped(
         let Some(key) = child.key_str(&def.src) else {
             continue;
         };
-        if condition_key(key)
-            || dropped(key, dropping)
-            || COLLECTED.contains(&key)
-            || written.contains(&key)
+        if condition_key(key) || dropped(key, dropping) || collected(key) || written.contains(&key)
         {
             continue;
         }
@@ -221,7 +197,7 @@ pub(crate) fn undropped(
                 false => continue,
             }
         }
-        let walkable = keeps_scope(key) || CHANCE.contains(&key) || scope(key);
+        let walkable = keeps_scope(key) || by_chance(key) || opens_scope(key);
         if nested(child, def) && walkable {
             match undropped(child, def, dropping, written) {
                 Some(found) => return Some(found),
@@ -304,9 +280,8 @@ fn read_block(
             continue;
         }
         let scalar = child.scalar_str(src);
-        if matches!(key, "set_planet_flag" | "set_carrier_flag")
-            && scalar.is_some_and(|flag| flag.contains('@'))
-        {
+        let sets_flag = planet_flag(key) == Some(FlagVerb::Set);
+        if sets_flag && scalar.is_some_and(|flag| flag.contains('@')) {
             // The game's dynamic form, named from a scope at run time: no fixed flag to write.
             continue;
         }
@@ -347,9 +322,7 @@ fn read_block(
                 }
             }
             "add_modifier" => field("modifier").map(|m| BodyEffect::Modifier(m.to_owned())),
-            "set_planet_flag" | "set_carrier_flag" => {
-                scalar.map(|f| BodyEffect::Flag(f.to_owned()))
-            }
+            _ if sets_flag => scalar.map(|f| BodyEffect::Flag(f.to_owned())),
             "add_anomaly" => field("category").map(|c| BodyEffect::Anomaly(c.to_owned())),
             "create_archaeological_site" => scalar.map(|s| BodyEffect::DigSite(s.to_owned())),
             "save_global_event_target_as" => scalar.map(|t| BodyEffect::EventTarget(t.to_owned())),
@@ -369,11 +342,11 @@ fn read_block(
                 }
                 Some(BodyEffect::Branch(arms))
             }
-            _ if SAME_SCOPE.contains(&key) && nested(child, def) => {
+            _ if wrapper(key) == Some(Wrapper::Same) && nested(child, def) => {
                 read_block(child, def, dropping, out, unwritten);
                 continue;
             }
-            _ if nested(child, def) && (CHANCE.contains(&key) || scope(key)) => {
+            _ if nested(child, def) && (by_chance(key) || opens_scope(key)) => {
                 if let Some(found) = undropped(child, def, dropping, &[]) {
                     unwritten.get_or_insert(found);
                 }
@@ -405,16 +378,21 @@ fn removes_any(node: &Node, def: &Def) -> bool {
     removes
 }
 
+/// How many turns a `while` the generator follows takes: its plain `count`, with no `limit`.
+fn turns(node: &Node, def: &Def) -> Option<f64> {
+    if node.key_str(&def.src) != Some("while") || node.find("limit", &def.src).is_some() {
+        return None;
+    }
+    def.number_in(node, "count")
+}
+
 fn repeat(
     node: &Node,
     def: &Def,
     dropping: Dropping,
     unwritten: &mut Option<String>,
 ) -> Option<BodyEffect> {
-    if node.find("limit", &def.src).is_some() {
-        return None;
-    }
-    let count = def.number_in(node, "count")?;
+    let count = turns(node, def)?;
     let mut inner = Vec::new();
     read_block(node, def, dropping, &mut inner, unwritten);
     Some(BodyEffect::Repeat(count.max(0.0).round() as u32, inner))
@@ -683,7 +661,8 @@ fn collect_left_out(block: &Node, def: &Def, unfollowed: bool, out: &mut Vec<Lef
             out.push(left);
         }
         if nested(child, def) {
-            let inside = unfollowed || CHANCE.contains(&key) || scope(key);
+            let chance = by_chance(key) && turns(child, def).is_none();
+            let inside = unfollowed || chance || opens_scope(key);
             collect_left_out(child, def, inside, out);
         }
     }
