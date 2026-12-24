@@ -141,9 +141,10 @@ fn common_ops(session: &Session) -> Vec<(&'static str, Vec<Op>)> {
         .graph()
         .systems
         .values()
-        .find(|s| s.spawn_weight.is_none() && s.spawn_script.is_none())
-        .expect("a system with no spawn weight")
-        .id;
+        .filter(|s| s.spawn_weight.is_none() && s.spawn_script.is_none())
+        .map(|s| s.id)
+        .min()
+        .expect("a system with no spawn weight");
     vec![
         (
             "add and remove a system",

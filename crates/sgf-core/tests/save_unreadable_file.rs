@@ -104,7 +104,7 @@ fn refused_save<Undo: FnOnce()>(refuse: impl FnOnce(&Path) -> Undo) {
     let path = dir.path().join("game.sav");
     std::fs::copy(SAMPLE_4_5, &path).expect("copy the sample");
     let mut session = Session::open(&path).expect("open the copy");
-    let system = *session.graph().systems.keys().next().expect("a system");
+    let system = *session.graph().systems.keys().min().expect("a system");
     let node = &session.graph().systems[&system];
     let moved = Op::MoveSystem {
         system,
