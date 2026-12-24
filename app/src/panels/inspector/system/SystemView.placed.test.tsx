@@ -19,9 +19,12 @@ import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { useInspectorStore } from "../../../store/inspectorStore";
 import { megastructureSummary, rowOrigin, structureSpawn } from "../../../test/builders";
+import { elements } from "../../../test/elements";
 import { systemSpawn } from "../../../test/spawn";
 import { details, land, open, overview, resetStores, sections } from "../inspectorFixture";
+import { AmbientObjectSection } from "./sections/scenario/AmbientObjects";
 
 bindStores();
 
@@ -152,4 +155,24 @@ describe("the Megastructures and Ambient objects sections", () => {
     expect(html).not.toContain(t(ORIGIN_MARK_TEXT.initializer));
     expect(html).not.toContain(t(ORIGIN_MARK_TEXT.file));
   });
+});
+
+it("opens the planet from its link on an ambient object's row, and not the object above it", async () => {
+  await open("scenario");
+  const placed = object({ place: { place: "body", body: 100 }, origin: rowOrigin(5) });
+  const all = elements(<AmbientObjectSection system={0} objects={[placed]} />);
+  type Click = { stopPropagation(): void };
+  type Clicked = { props: { role?: string; onClick?(e: Click): void } };
+  const tree = all as unknown as Clicked[];
+  // The row, and what in it answers a click, down to the link.
+  const row = tree.slice(tree.findIndex((e) => e.props.role === "button"));
+  const answering = row.filter((e) => e.props.onClick !== undefined);
+  expect(answering[answering.length - 1]).toMatchObject({ type: "button" });
+
+  let stopped = false;
+  for (const { props } of answering.reverse()) {
+    if (!stopped) props.onClick?.({ stopPropagation: () => (stopped = true) });
+  }
+  const { stack } = useInspectorStore.getState();
+  expect(stack[stack.length - 1].ref).toEqual({ kind: "body", system: 0, id: 100 });
 });

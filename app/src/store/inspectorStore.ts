@@ -6,7 +6,13 @@ import { documentCapabilities } from "../lib/capabilities";
 import { renumberedId, renumberedLane, type Renumbering } from "../lib/renumber";
 import { useClassRollsStore } from "./classRollsStore";
 import { useDetailsStore } from "./detailsStore";
-import { planetPageKey, useEntityStore, type EntityState } from "./entityStore";
+import {
+  planetPageKey,
+  speciesKey,
+  useEntityStore,
+  viewKey,
+  type EntityState,
+} from "./entityStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useLayoutStore, type DockTab } from "./layoutStore";
@@ -97,6 +103,32 @@ export type RefHome =
   | { listedIn: "fleets_present" | "megastructures"; id: number }
   | null;
 
+/** A read a page stands on: the page closes once it has landed and reading it again is refused. */
+export interface PageRead {
+  /** Its key among the entity store's errors. */
+  key: string;
+  /** Whether `state` holds an answer to it, stale or not. */
+  held(state: EntityState): boolean;
+  /**
+   * Reads it again where an edit made its answer stale, though another page is on top; null where
+   * only the page itself does, as it is shown.
+   */
+  ask: ((state: EntityState) => void) | null;
+}
+
+/** What closes a page of one kind, besides the system its ref names going, which `renumber` says. */
+interface Closing<R extends EntityRef> {
+  /** Whether a deletion's `gone` names it. */
+  gone(ref: R, gone: GonePages): boolean;
+  /**
+   * The read whose refusal closes it. Null for a page that goes only with its system or the
+   * selection, and for one `bindStores` closes from another answer: an empire's leaders, the
+   * galaxy's countries, or a system's details. A wormhole's Overview reads those details in place
+   * of its view, so either closes it.
+   */
+  read(ref: R): PageRead | null;
+}
+
 /** What the inspector does with a ref of one kind. */
 interface RefKind<R extends EntityRef> {
   key(ref: R): string;
@@ -106,6 +138,7 @@ interface RefKind<R extends EntityRef> {
   /** The ref with the system ids it names moved as `pairs` move them; null when its system is gone. */
   renumber(ref: R, pairs: Renumbering): R | null;
   home(ref: R): RefHome;
+  closes: Closing<R>;
 }
 
 const unmoved = <R extends EntityRef>(ref: R) => ref;
@@ -116,9 +149,36 @@ const addrOf = (ref: { kind: EntityKind; id: number }): EntityAddr => ({
   id: ref.id,
 });
 
+const unnamed = () => false;
+
+/** Closes with the system its ref names, or with the selection where it names none. */
+const WITH_ITS_PLACE = { gone: unnamed, read: nothing };
+
+/** Whether a deletion names a page's id in its list `list`. */
+function namedIn(list: Exclude<keyof GonePages, "bodies">) {
+  return (ref: { id: number }, gone: GonePages) => gone[list]?.includes(ref.id) === true;
+}
+
+/** The view of `addr` at `path`, as the read a page stands on. */
+function viewRead(addr: EntityAddr, path: readonly string[] = []): PageRead {
+  const key = viewKey(addr, path);
+  return {
+    key,
+    held: (state) => state.views.has(key),
+    ask: (state) => state.request(addr, path),
+  };
+}
+
 /** A ref that only the map knows about, with no system to follow. */
 function mapOnly<R extends EntityRef>(key: (ref: R) => string): RefKind<R> {
-  return { key, addr: nothing, tabs: "overview", renumber: unmoved, home: nothing };
+  return {
+    key,
+    addr: nothing,
+    tabs: "overview",
+    renumber: unmoved,
+    home: nothing,
+    closes: WITH_ITS_PLACE,
+  };
 }
 
 /** A ref in a system it names, whose page goes when the system goes. */
@@ -126,6 +186,7 @@ function inSystem<R extends EntityRef & { system: number }>(
   key: (ref: R) => string,
   addr: (ref: R) => EntityAddr | null,
   tabs: TabPlan,
+  closes: Closing<R>,
 ): RefKind<R> {
   return {
     key,
@@ -136,27 +197,31 @@ function inSystem<R extends EntityRef & { system: number }>(
       return system === null ? null : system === ref.system ? ref : { ...ref, system };
     },
     home: (ref) => ({ systems: [ref.system] }),
+    closes,
   };
 }
 
-/** An entity read by its id, whose page no renumbering moves. */
+/** An entity read by its id, whose page no renumbering moves and its own view's refusal closes. */
 function entity<R extends EntityRef & { kind: EntityKind; id: number }>(
+  gone: (ref: { id: number }, gone: GonePages) => boolean,
   home: (ref: R) => RefHome = nothing,
 ): RefKind<R> {
-  return { key: byId, addr: addrOf, tabs: "entity", renumber: unmoved, home };
+  const closes = { gone, read: (ref: R) => viewRead(addrOf(ref)) };
+  return { key: byId, addr: addrOf, tabs: "entity", renumber: unmoved, home, closes };
 }
 
 /** Every kind of ref, so a new kind fails to compile until its row is written. */
 const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
   galaxy: mapOnly(() => "galaxy"),
   selection: mapOnly(() => "selection"),
-  bodies: inSystem((ref) => `bodies:${ref.system}`, nothing, "overview"),
+  bodies: inSystem((ref) => `bodies:${ref.system}`, nothing, "overview", WITH_ITS_PLACE),
   lane: {
     key: (ref) => `lane:${ref.a}-${ref.b}`,
     addr: nothing,
     tabs: "overview",
     renumber: (ref, pairs) => renumberedLane(pairs, ref),
     home: (ref) => ({ systems: [ref.a, ref.b] }),
+    closes: WITH_ITS_PLACE,
   },
   nebula: mapOnly((ref) => `nebula:${ref.index}`),
   system: {
@@ -168,25 +233,73 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
       return next === null ? null : next === ref.id ? ref : { ...ref, id: next };
     },
     home: (ref) => ({ systems: [ref.id] }),
+    closes: WITH_ITS_PLACE,
   },
-  colony: entity(),
-  fleet: entity((ref) => ({ listedIn: "fleets_present", id: ref.id })),
-  ship: entity(),
-  starbase: inSystem<RefOf<"starbase">>(byId, addrOf, "entity"),
-  megastructure: entity((ref) => ({ listedIn: "megastructures", id: ref.id })),
-  country: entity(),
-  pop_group: entity(),
-  sector: entity(),
-  deposit: entity(),
-  leader: { ...entity<RefOf<"leader">>(), tabs: "leaf" },
-  species: entity(),
-  wormhole: inSystem<RefOf<"wormhole">>(byId, addrOf, "leaf"),
+  colony: entity(namedIn("colonies")),
+  fleet: entity(namedIn("fleets"), (ref) => ({ listedIn: "fleets_present", id: ref.id })),
+  ship: entity(unnamed),
+  starbase: inSystem<RefOf<"starbase">>(byId, addrOf, "entity", {
+    gone: unnamed,
+    read: (ref) => viewRead(addrOf(ref)),
+  }),
+  megastructure: entity(namedIn("megastructures"), (ref) => ({
+    listedIn: "megastructures",
+    id: ref.id,
+  })),
+  country: {
+    ...entity<RefOf<"country">>(unnamed),
+    closes: { gone: namedIn("countries"), read: nothing },
+  },
+  pop_group: entity(unnamed),
+  sector: entity(unnamed),
+  deposit: entity(unnamed),
+  leader: {
+    ...entity<RefOf<"leader">>(unnamed),
+    tabs: "leaf",
+    closes: { gone: namedIn("leaders"), read: nothing },
+  },
+  species: {
+    ...entity<RefOf<"species">>(unnamed),
+    closes: {
+      gone: unnamed,
+      read: ({ id }) => ({
+        key: speciesKey(id),
+        held: (state) => state.species.has(id),
+        ask: null,
+      }),
+    },
+  },
+  wormhole: inSystem<RefOf<"wormhole">>(byId, addrOf, "leaf", {
+    gone: unnamed,
+    read: (ref) => viewRead(addrOf(ref)),
+  }),
   body: inSystem(
     (ref) => `body:${ref.system}:${ref.id}`,
     (ref) => (planetPages() ? { kind: "planet", id: ref.id } : null),
     "body",
+    {
+      gone(ref, gone) {
+        const inSystem = gone.bodies === true || gone.bodies?.includes(ref.system) === true;
+        return (inSystem && !planetPages()) || gone.planets?.includes(ref.id) === true;
+      },
+      read: ({ id }) =>
+        planetPages()
+          ? {
+              key: planetPageKey(id),
+              held: (state) => state.pages.has(id),
+              ask(state) {
+                if (state.stalePages.has(id)) state.requestPlanetPage(id);
+              },
+            }
+          : null,
+    },
   ),
-  ambient_object: inSystem((ref) => `ambient_object:${ref.id}`, nothing, "overview"),
+  ambient_object: inSystem<RefOf<"ambient_object">>(
+    (ref) => `ambient_object:${ref.id}`,
+    nothing,
+    "overview",
+    { gone: namedIn("ambientObjects"), read: nothing },
+  ),
   nodelist: {
     key: (ref) => `nodelist:${ref.parent.kind}:${ref.parent.id}/${ref.path.join("/")}`,
     addr: (ref) => ref.parent,
@@ -198,6 +311,7 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
       return parent === ref.parent.id ? ref : { ...ref, parent: { ...ref.parent, id: parent } };
     },
     home: nothing,
+    closes: { gone: unnamed, read: (ref) => viewRead(ref.parent, ref.path) },
   },
 };
 
@@ -223,6 +337,11 @@ export function entityAddr(ref: EntityRef): EntityAddr | null {
 /** Where `ref`'s page lives, as an edit asks whether it touched it. */
 export function refHome(ref: EntityRef): RefHome {
   return kindOf(ref).home(ref);
+}
+
+/** The read whose refusal closes `ref`'s page, or null for a page no read closes. */
+export function pageRead(ref: EntityRef): PageRead | null {
+  return kindOf(ref).closes.read(ref);
 }
 
 /** Whether the open document has planets the entity reader reads, rather than bodies it rolls. */
@@ -404,6 +523,8 @@ export interface InspectorState {
    * on one of them restarts on `root`.
    */
   dropPages(gone: GonePages, root?: Entry): void;
+  /** Closes the page on each of `refs`, as `dropPages` does. */
+  closePages(refs: readonly EntityRef[]): void;
   /**
    * The Galaxy crumb: pops a stack that stands on the galaxy back to it, and says so. A stack
    * rooted on a selection says false, and clearing the selection restarts it instead.
@@ -502,19 +623,14 @@ function tabFor(ref: EntityRef, tab: InspectorTab): InspectorTab {
   return tabs.includes(tab) ? tab : tabs[0];
 }
 
-/** Whether `gone` names the page `ref` shows; `rolled` says its bodies are the document's own rolls. */
-function isGone(ref: EntityRef, gone: GonePages, rolled: boolean): boolean {
-  if (ref.kind === "body") {
-    const inSystem = gone.bodies === true || gone.bodies?.includes(ref.system) === true;
-    return (rolled && inSystem) || gone.planets?.includes(ref.id) === true;
-  }
-  if (ref.kind === "megastructure") return gone.megastructures?.includes(ref.id) === true;
-  if (ref.kind === "colony") return gone.colonies?.includes(ref.id) === true;
-  if (ref.kind === "fleet") return gone.fleets?.includes(ref.id) === true;
-  if (ref.kind === "country") return gone.countries?.includes(ref.id) === true;
-  if (ref.kind === "leader") return gone.leaders?.includes(ref.id) === true;
-  if (ref.kind === "ambient_object") return gone.ambientObjects?.includes(ref.id) === true;
-  return false;
+/**
+ * `stack` up to its first page `closing` picks out, or `root` alone where that is the first of all;
+ * the same stack where it picks none.
+ */
+function stackWithout(stack: Entry[], closing: (ref: EntityRef) => boolean, root: Entry): Entry[] {
+  const at = stack.findIndex(({ ref }) => closing(ref));
+  if (at < 0) return stack;
+  return at === 0 ? [root] : stack.slice(0, at);
 }
 
 /** The inspector on `stack`, with the tab its top page offers and no section sought. */
@@ -635,11 +751,15 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
 
   dropPages(gone, root = GALAXY_ENTRY) {
     const { stack, tab } = get();
-    const rolled = gone.bodies !== undefined && !planetPages();
-    const at = stack.findIndex(({ ref }) => isGone(ref, gone, rolled));
-    if (at < 0) return;
-    const next = at === 0 ? [root] : stack.slice(0, at);
-    set(goTo(next, tab));
+    const next = stackWithout(stack, (ref) => kindOf(ref).closes.gone(ref, gone), root);
+    if (next !== stack) set(goTo(next, tab));
+  },
+
+  closePages(refs) {
+    const { stack, tab } = get();
+    const keys = new Set(refs.map(refKey));
+    const next = stackWithout(stack, (ref) => keys.has(refKey(ref)), GALAXY_ENTRY);
+    if (next !== stack) set(goTo(next, tab));
   },
 
   home() {

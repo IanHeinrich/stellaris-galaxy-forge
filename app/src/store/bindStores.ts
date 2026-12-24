@@ -10,13 +10,13 @@ import { renumbering } from "../lib/renumber";
 import { initializerNameKey } from "../lib/visual/specialStyle";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
-import { leadersKey, useEntityStore, viewKey } from "./entityStore";
+import { leadersKey, useEntityStore } from "./entityStore";
 import { getPaintLayer, redrawStars, useFileSessionStore } from "./fileSessionStore";
 import { documentLoading } from "./fileSessionStore.saveGate";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useHeightPreviewStore } from "./heightPreviewStore";
-import { useInspectorStore, type Entry } from "./inspectorStore";
+import { pageRead, useInspectorStore, type Entry } from "./inspectorStore";
 import {
   noteDuplicateNames,
   noteGalaxySize,
@@ -84,8 +84,8 @@ export function bindStores(): void {
   followBodySelectionPage();
   followBodyPages();
   followLeaderPages();
-  followReadPages("fleet", "fleets");
-  followReadPages("colony", "colonies");
+  followReadPages();
+  followWormholePages();
   followCountryPages();
   followLeaderFaces();
   followHeightPreview();
@@ -283,16 +283,15 @@ function followBodySelectionPage(): void {
 }
 
 // A save body's page says which system its planet is in. A move, or the undo or redo of one,
-// stales the page; it is read again, and every inspector page on the planet follows that system.
+// stales the page; `followReadPages` reads it again, and every inspector page on the planet follows that system.
 function followBodyPages(): void {
   useEntityStore.subscribe((state, previous) => {
-    if (state.pages === previous.pages && state.stalePages === previous.stalePages) return;
+    if (state.pages === previous.pages) return;
     for (const { ref } of useInspectorStore.getState().stack) {
       if (ref.kind !== "body") continue;
       const page = state.pages.get(ref.id);
-      if (page === undefined) continue;
-      if (state.stalePages.has(ref.id)) useEntityStore.getState().requestPlanetPage(ref.id);
-      else if (page.system !== null && page.system !== ref.system) {
+      if (page === undefined || state.stalePages.has(ref.id)) continue;
+      if (page.system !== null && page.system !== ref.system) {
         useInspectorStore.getState().moveBodies([ref.id], page.system);
       }
     }
@@ -323,7 +322,7 @@ function followLeaderPages(): void {
       if (typeof country === "number") useInspectorStore.getState().moveLeader(ref.id, country);
       return country === null;
     });
-    closePages("leaders", leaders);
+    closePages(leaders);
   });
 }
 
@@ -341,22 +340,36 @@ function empireOfLeader(id: number): number | null | undefined {
   return unread.length > 0 ? undefined : null;
 }
 
-// An edit, undo or redo can take a fleet or a colony out of the save too, so a page on one that has
-// been read closes once its fresh read is refused. One whose first read is refused stays, to say
-// why. As with leaders, one under the page on top is read again too.
-function followReadPages(kind: "fleet" | "colony", gone: "fleets" | "colonies"): void {
-  let read = new Set<number>();
+// An edit, undo or redo can take what a page shows out of the save, so a page whose entity has been
+// read closes once its fresh read is refused. One whose first read is refused stays, to say why. As
+// with leaders, one under the page on top is read again too, but for a species.
+function followReadPages(): void {
+  let read = new Set<string>();
   useEntityStore.subscribe((state, previous) => {
-    if (state.views === previous.views && state.errors === previous.errors) return;
-    const pages = pagesOn(kind);
-    const has = ({ views }: typeof state, { id }: { id: number }) =>
-      views.has(viewKey({ kind, id }));
-    const known = pages.filter((ref) => read.has(ref.id) || has(previous, ref) || has(state, ref));
-    read = new Set(known.map((ref) => ref.id));
-    const refused = known.filter(({ id }) => state.errors.has(viewKey({ kind, id })));
-    closePages(gone, refused);
+    if (state.version === previous.version) return;
+    const known = useInspectorStore.getState().stack.flatMap(({ ref }) => {
+      const page = pageRead(ref);
+      if (page === null) return [];
+      const seen = read.has(page.key) || page.held(previous) || page.held(state);
+      return seen ? [{ ref, page }] : [];
+    });
+    read = new Set(known.map(({ page }) => page.key));
+    closePages(known.filter(({ page }) => state.errors.has(page.key)).map(({ ref }) => ref));
     if (useFileSessionStore.getState().status !== "ready") return;
-    for (const { id } of known) useEntityStore.getState().request({ kind, id });
+    for (const { page } of known) page.ask?.(useEntityStore.getState());
+  });
+}
+
+// A wormhole's page is drawn from its system's details, so it closes once a fresh read of them no
+// longer lists it, as after the undo of an added pair.
+function followWormholePages(): void {
+  useDetailsStore.subscribe((state, previous) => {
+    if (state.details === previous.details) return;
+    const listed = ({ details }: typeof state, ref: { system: number; id: number }) =>
+      details.get(ref.system)?.wormholes.some((w) => w.id === ref.id);
+    closePages(
+      pagesOn("wormhole").filter((ref) => listed(previous, ref) && listed(state, ref) === false),
+    );
   });
 }
 
@@ -365,10 +378,7 @@ function followCountryPages(): void {
   useGalaxyStore.subscribe((state, previous) => {
     const removed = state.lastDelta?.removed_countries;
     if (state.lastDelta === previous.lastDelta || removed === undefined) return;
-    closePages(
-      "countries",
-      pagesOn("country").filter(({ id }) => removed.includes(id)),
-    );
+    closePages(pagesOn("country").filter(({ id }) => removed.includes(id)));
   });
 }
 
@@ -379,14 +389,9 @@ function pagesOn<K extends Entry["ref"]["kind"]>(kind: K): Extract<Entry["ref"],
   return refs.filter((ref): ref is Ref => ref.kind === kind);
 }
 
-/** Closes the pages on `refs`, of the sort `gone` names. */
-function closePages(
-  gone: "leaders" | "fleets" | "colonies" | "countries",
-  refs: readonly { id: number }[],
-): void {
-  if (refs.length > 0) {
-    useInspectorStore.getState().dropPages({ [gone]: refs.map((ref) => ref.id) });
-  }
+/** Closes the pages on `refs`. */
+function closePages(refs: readonly Entry["ref"][]): void {
+  if (refs.length > 0) useInspectorStore.getState().closePages(refs);
 }
 
 // Leaders are read with the portraits the install gives them, so game data that loads, reloads or

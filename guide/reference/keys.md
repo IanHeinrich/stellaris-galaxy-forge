@@ -43,7 +43,7 @@ for clicks and drags too. <kbd>Option</kbd> is <kbd>Alt</kbd>.
 | <kbd>1</kbd> to <kbd>9</kbd> | Switch the main layers |
 | <kbd>0</kbd> | All Initializers layers, in a scenario |
 | <kbd>&#96;</kbd>, <kbd>~</kbd> | All Scripts layers, in a scenario |
-| <kbd>Tab</kbd> | Hide or show the dock |
+| <kbd>Ctrl+B</kbd> | Hide or show the dock |
 
 ## Tools
 

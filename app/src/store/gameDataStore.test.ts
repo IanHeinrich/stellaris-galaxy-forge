@@ -508,3 +508,34 @@ describe("scenario owners", () => {
     expect(useGalaxyStore.getState().systems.get(1)?.owner).toBe(TERRITORY.id);
   });
 });
+
+describe("an install picked while another load is out", () => {
+  const PICKED = "D:/Stellaris";
+  const { load } = useGameDataStore.getState();
+
+  it.each([
+    { name: "lands", end: (out: { land(s: typeof SUMMARY): void }) => out.land(SUMMARY) },
+    { name: "fails", end: (_: unknown, fail: () => void) => fail() },
+  ])("is loaded and remembered once that load $name", async ({ end }) => {
+    let land: (summary: typeof SUMMARY) => void = () => undefined;
+    let fail: () => void = () => undefined;
+    mockedIpc.loadGameData.mockReturnValueOnce(
+      new Promise((resolve, reject) => {
+        land = resolve;
+        fail = () => reject(new Error("no install"));
+      }),
+    );
+    const first = load();
+    await until(() => expect(mockedIpc.loadGameData).toHaveBeenCalledTimes(1));
+    await load(PICKED);
+    expect(mockedIpc.loadGameData).toHaveBeenCalledTimes(1);
+
+    end({ land }, fail);
+    await first;
+    expect(mockedIpc.loadGameData.mock.calls.map(([install]) => install)).toEqual([
+      undefined,
+      PICKED,
+    ]);
+    expect(useGameDataStore.getState()).toMatchObject({ status: "ready", installPath: PICKED });
+  });
+});

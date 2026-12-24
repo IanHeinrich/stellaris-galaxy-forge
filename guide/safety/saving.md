@@ -20,6 +20,9 @@ If the file has changed on disk since you opened or last saved it,
 Galaxy Forge asks before overwriting it. See
 [Save says the file changed on disk](../reference/troubleshooting.md#save-says-the-file-changed-on-disk).
 
+If a save fails, the status bar says why until a save works. See
+[The last save failed](../reference/troubleshooting.md#the-last-save-failed).
+
 When the map has [issues](issues.md), Save asks "Save this map?" first.
 "Save anyway" saves the map as it is. "View issues" opens the Issues tab
 and pauses the save. The tab then shows its own "Save anyway" button.
@@ -121,7 +124,8 @@ its box until you untick it.
 1. With the file open, choose File → "Backups…". For any other file,
    choose File → Open… and select the file. The backups are at the bottom
    of the details on the right. In a narrow window, click Details to see
-   them.
+   them. For a file that didn't open, click "Show backups" on the Open
+   screen.
 2. Find the version you want. Each backup shows when it was replaced, the
    in-game date it holds, and the edits you saved over it. Click
    "2 edits" to see every one of them.

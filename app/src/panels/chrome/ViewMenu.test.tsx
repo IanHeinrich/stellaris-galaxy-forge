@@ -36,7 +36,7 @@ describe("the View menu", () => {
   it("shows each command's key beside it", () => {
     expect(html("Fit all")).toContain("<kbd>Home</kbd>");
     expect(html("Fit selection")).toContain("<kbd>Shift+F</kbd>");
-    expect(html("Hide dock")).toContain("<kbd>Tab</kbd>");
+    expect(html("Hide dock")).toContain("<kbd>Ctrl+B</kbd>");
   });
 
   it("frames the selection only while there is one", () => {

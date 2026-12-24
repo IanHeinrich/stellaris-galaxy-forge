@@ -184,7 +184,10 @@ export interface GameDataState {
    * another language is loaded again in this one.
    */
   chooseLanguage(pick: LanguagePick | null): Promise<void>;
-  /** Loads from `installPath`, the remembered one, or the discovered install. */
+  /**
+   * Loads from `installPath`, the remembered one, or the discovered install. An `installPath` given
+   * while a load is out is loaded once that one ends.
+   */
   load(installPath?: string): Promise<void>;
   /** Adopts game data the backend already holds, as after a page reload. */
   sync(): Promise<void>;
@@ -351,6 +354,9 @@ const USER_DIR = pathPref(PREF_KEYS.userDir);
 /** The latest choice of user folder, so a slow check of an earlier pick lands nowhere. */
 const userDirPicks = latest();
 
+/** The install the user picked while a load was out, which is loaded next. */
+let pickedMeanwhile: string | null = null;
+
 export const useGameDataStore = create<GameDataState>((set, get) => ({
   ...UNLOADED,
   ...NO_DOCUMENT,
@@ -426,7 +432,11 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
   },
 
   async load(installPath) {
-    if (get().status === "loading") return;
+    if (get().status === "loading") {
+      if (installPath !== undefined) pickedMeanwhile = installPath;
+      return;
+    }
+    pickedMeanwhile = null;
     abandonTail();
     set({ status: "loading", error: null, progress: null, userDirRefusal: null });
     let unlisten: (() => void) | null = null;
@@ -457,12 +467,14 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
       watchChanges();
       clearTextures();
       void refreshMapFont();
-      await refetch(claimTail());
+      if (pickedMeanwhile === null) await refetch(claimTail());
     } catch (e) {
       set({ ...unloaded(), status: "error", error: ipc.errorMessage(e) });
     } finally {
       unlisten?.();
     }
+    const picked = pickedMeanwhile;
+    if (picked !== null && get().status !== "loading") return get().load(picked);
     // Compared with what was asked rather than what was loaded, so an answer naming the language
     // otherwise can't load again and again.
     const chosen = useLanguageStore.getState().language;

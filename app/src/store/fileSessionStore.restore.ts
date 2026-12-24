@@ -8,7 +8,7 @@ import { fileName, samePath } from "../lib/paths";
 import { CLOUD_TITLE } from "../lib/sessionCopy";
 import { dropWaitingEdits } from "./editorEdits";
 import { enqueue } from "./editQueue";
-import { useFileSessionStore, type FileSessionState } from "./fileSessionStore";
+import { forgetFailedOpen, useFileSessionStore, type FileSessionState } from "./fileSessionStore";
 import { keepView } from "./fileSessionStore.refresh";
 import {
   askSaveAnyway,
@@ -33,8 +33,8 @@ export interface RestoreNote {
  * Puts `backup` back as the file at `path` once the player agrees. The open document follows
  * when that file is its own, its view kept; any other is left alone. It runs in the edit queue,
  * so an edit asked for before it is made to the document it replaces, and one asked for during it
- * is dropped. Resolves null when nothing was tried: the player cancelled, a save, an open or another restore was under way, or
- * another document was opened while it waited for an edit.
+ * is dropped. Resolves null when nothing was tried: the player cancelled, a save, an open or
+ * another restore was under way, or another document was opened while it waited for an edit.
  */
 export async function restoreBackup(path: string, backup: BackupRow): Promise<RestoreNote | null> {
   const session = useFileSessionStore;
@@ -63,6 +63,7 @@ export async function restoreBackup(path: string, backup: BackupRow): Promise<Re
     );
     if (restored === null) return null;
     const { written, opened } = restored;
+    if (written) forgetFailedOpen(path);
     const { restate } = useRecentsStore.getState();
     if (opened !== null) {
       const { kind, title, galaxy } = opened;

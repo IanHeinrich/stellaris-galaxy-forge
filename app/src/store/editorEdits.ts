@@ -33,8 +33,8 @@ import { useWatchlistStore } from "./watchlistStore";
 
 /**
  * Runs one edit command through the queue and applies its result, resolving to it; null when
- * the edit was refused, dropped or sent nothing. An edit that reads the session to build its op reads it
- * inside `edit`, after every edit queued before it; one that answers null sent nothing.
+ * the edit was refused, dropped or sent nothing. An edit that reads the session to build its op
+ * reads it inside `edit`, after every edit queued before it; one that answers null sent nothing.
  */
 export type RunEdit = (edit: () => Promise<EditResult | null>) => Promise<EditResult | null>;
 
@@ -196,7 +196,10 @@ export function editPipeline(
     }
   }
 
-  /** Repeats `step` until `done`, or until a step is dropped or leaves the history unchanged; the run re-classifies once. */
+  /**
+   * Repeats `step` until `done`, or until a step is dropped or leaves the history unchanged; the
+   * run re-classifies once.
+   */
   async function stepHistory(
     step: () => Promise<EditResult | null>,
     done: () => boolean,

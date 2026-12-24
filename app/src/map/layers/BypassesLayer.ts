@@ -7,6 +7,7 @@ import { bypassName } from "../../lib/details/labels";
 import { labelTier } from "../../lib/visual/labels";
 import { badgeGeometry, badgeSide } from "../../lib/visual/specialStyle";
 import { WORMHOLE_COLOR } from "../../lib/visual/style";
+import { onTextures } from "../../lib/visual/textures";
 import { useLGateStore } from "../../store/lgateStore";
 import { OwnedTooltip } from "../ownedTooltip";
 import { lgateOutcomeLine } from "../../lib/lgate";
@@ -108,6 +109,7 @@ export class BypassesLayer implements MapLayer {
   private readonly badgeTip = new OwnedTooltip();
   private readonly markerTip = new OwnedTooltip();
   private readonly unsubscribeText = onTextChange(() => this.placeBadges());
+  private readonly unsubscribeTextures = onTextures((keys) => this.onTexturesLanded(keys));
 
   constructor(private readonly drawn: DrawnPositions) {
     this.container.addChild(this.lines, this.markerLayer, this.badgeLayer);
@@ -131,6 +133,8 @@ export class BypassesLayer implements MapLayer {
     this.badges.length = 0;
     this.hovered = null;
     this.hoveredMarker = null;
+    this.badgeTip.hide();
+    this.markerTip.hide();
     this.wormholes = [];
     const slots = new Map<number, number>();
     for (const link of ctx.bypasses) {
@@ -192,6 +196,7 @@ export class BypassesLayer implements MapLayer {
 
   destroy(): void {
     this.unsubscribeText();
+    this.unsubscribeTextures();
     this.container.destroy({ children: true });
   }
 
@@ -230,6 +235,13 @@ export class BypassesLayer implements MapLayer {
     );
     this.badgeLayer.addChild(badge.root);
     return badge;
+  }
+
+  private onTexturesLanded(keys: string[]): void {
+    const settled = new Set(keys);
+    if (this.badges.some(({ style }) => style.icon !== null && settled.has(style.icon))) {
+      this.placeBadges();
+    }
   }
 
   private placeBadges(): void {

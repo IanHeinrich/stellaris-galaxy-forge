@@ -53,14 +53,19 @@ describe("save", () => {
     expect(state.error).toBeNull();
   });
 
-  it("save failure leaves dirty true and sets error", async () => {
+  it("save failure leaves dirty true and says so until a save works", async () => {
     await edit();
     mockedIpc.save.mockRejectedValueOnce({ kind: "io", message: detail("disk full") });
     await session().save();
+    expect(session().dirty).toBe(true);
+    expect(session().saveError).toBe("The last save failed: disk full");
 
-    const state = session();
-    expect(state.dirty).toBe(true);
-    expect(state.error).toBe("disk full");
+    await edit();
+    expect(session().saveError).toBe("The last save failed: disk full");
+
+    mockedIpc.save.mockResolvedValueOnce(saveResult());
+    await session().save();
+    expect(session().saveError).toBeNull();
   });
 
   it("save reports progress while writing and clears it after", async () => {
@@ -127,7 +132,7 @@ describe("save", () => {
     await session().saveAs();
 
     const state = session();
-    expect(state.error).toBe("access denied");
+    expect(state.saveError).toBe("The last save failed: access denied");
     expect(state.dirty).toBe(true);
     expect(state.saving).toBe(false);
     expect(state.path).toBe(OPEN_RESULT.path);

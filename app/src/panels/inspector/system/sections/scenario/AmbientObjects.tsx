@@ -27,12 +27,15 @@ function AtBody({ system, body }: { system: number; body: number }) {
     <span className="l2">
       {richMessage("system.ambient.at", {
         body: (
-          <DrillLink
-            title={t("system.ambient.open_body")}
-            onOpen={() => openBody(system, body, name)}
-          >
-            {name}
-          </DrillLink>
+          // The row around it opens the object's page, so its click stops here.
+          <span onClick={(e) => e.stopPropagation()}>
+            <DrillLink
+              title={t("system.ambient.open_body")}
+              onOpen={() => openBody(system, body, name)}
+            >
+              {name}
+            </DrillLink>
+          </span>
         ),
       })}
     </span>

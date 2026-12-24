@@ -84,6 +84,7 @@
   "status.restore.ok": "Restore",
   "status.restore.question": "{file} goes back to the version replaced {when}.",
   "status.restore.title": "Restore this backup?",
+  "status.save.failed": "The last save failed: {why}",
   "status.save_anyway.cancel": "Cancel",
   "status.save_anyway.ok": "Save anyway",
   "status.turned_off.crash": {

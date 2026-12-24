@@ -257,3 +257,33 @@ describe("the species read", () => {
     expect(stale()).toEqual({ ...FRESH, species: [KORINTH], empires: [COUNTRY] });
   });
 });
+
+describe("game data that loads", () => {
+  const REFUSED = { kind: "parse", message: detail("no") };
+
+  it("has a body read alone read again, and drops the read of one still out", async () => {
+    const get = vi.mocked(ipc.getUnlistedBody).mockResolvedValue(null);
+    entities().requestUnlisted(77, 0);
+    await until(() => expect(entities().unlisted.has(77)).toBe(true));
+    entities().requestUnlisted(78, 0);
+
+    entities().noteGameData();
+    expect([...entities().staleUnlisted]).toEqual([77]);
+    entities().requestUnlisted(77, 0);
+    entities().requestUnlisted(78, 0);
+    expect(get).toHaveBeenCalledTimes(4);
+    await until(() => expect(entities().pending.size).toBe(0));
+  });
+
+  it("has refused leaders and a refused government asked for again", async () => {
+    vi.mocked(ipc.getLeaders).mockRejectedValue(REFUSED);
+    vi.mocked(ipc.getGovernment).mockRejectedValue(REFUSED);
+    entities().requestLeaders(1);
+    entities().requestGovernment(1);
+    await until(() => expect(entities().errors.size).toBe(2));
+
+    entities().noteGameData();
+    entities().staleAllGovernments();
+    expect(entities().errors.size).toBe(0);
+  });
+});

@@ -11,6 +11,8 @@ import { DEFAULT_LAYERS } from "../../lib/visual/layerIds";
 import { ACCENT_COLOR, REFUSED_COLOR } from "../../lib/visual/style";
 import { run } from "../../store/commands";
 import { useEditorStore } from "../../store/editorStore";
+import { OPEN_RESULT } from "../../store/fixture";
+import { useGalaxyStore } from "../../store/galaxyStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useToolStore } from "../../store/toolStore";
 import { strokes } from "../layers/fixture";
@@ -331,5 +333,36 @@ describe("a deactivated controller", () => {
     surface.fire("pointerdown", star.x, star.y);
     surface.fire("pointerup", star.x, star.y);
     expect(useEditorStore.getState().selection).toEqual([1]);
+  });
+});
+
+describe("a system drag whose document goes", () => {
+  const reopened = {
+    ...OPEN_RESULT.galaxy,
+    systems: [systemNode({ id: 1, x: 200 })],
+    nebulae: [],
+  };
+
+  it.each([
+    ["is replaced by another", () => useGalaxyStore.getState().load(reopened)],
+    ["is closed", () => useGalaxyStore.getState().clear()],
+  ])("ends when it %s, and moves nothing on release", (_, go) => {
+    const applyOp = vi.fn(async () => true);
+    useEditorStore.setState({ applyOp });
+    const drags: Array<DragState | null> = [];
+    const layer = { setDragState: (d: DragState | null) => drags.push(d) } as unknown as MapLayer;
+    const { cam, surface } = mapOver([systemNode({ id: 1 })], [layer]);
+    const from = cam.worldToScreen(0, 0);
+    surface.fire("pointerdown", from.x, from.y);
+    surface.fire("pointermove", from.x + 20, from.y, { buttons: 1 });
+    expect(drags.at(-1)?.byId.has(1)).toBe(true);
+
+    go();
+    expect(drags.at(-1)).toBeNull();
+
+    surface.fire("pointermove", from.x + 30, from.y, { buttons: 1 });
+    surface.fire("pointerup", from.x + 30, from.y);
+    expect(drags.at(-1)).toBeNull();
+    expect(applyOp).not.toHaveBeenCalled();
   });
 });

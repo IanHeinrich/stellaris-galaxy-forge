@@ -164,22 +164,44 @@ function start(route: Route, blank: Blank): void {
   }
 }
 
-export function RouteFoot({ route, blank }: { route: Route; blank: Blank }) {
+function RouteFoot({ route, blank }: { route: Route; blank: Blank }) {
   const t = useT();
   return (
     <>
       <button type="button" onClick={() => useLayoutStore.getState().hideScenarioDialog()}>
         {t("file.new_scenario.cancel")}
       </button>
-      <button
-        type="button"
-        className="primary"
-        disabled={route === "blank" && blank.name === ""}
-        onClick={() => start(route, blank)}
-      >
+      <button type="submit" className="primary" disabled={route === "blank" && blank.name === ""}>
         {t(ROUTES.find((r) => r.id === route)?.primary ?? "file.new_scenario.blank_primary")}
       </button>
     </>
+  );
+}
+
+/** The dialog's title, body and buttons, as a form that takes the chosen route. */
+export function ScenarioFrame({
+  route,
+  blank,
+  children,
+}: {
+  route: Route;
+  blank: Blank;
+  children: ReactNode;
+}) {
+  const t = useT();
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    start(route, blank);
+  };
+  return (
+    <DialogFrame
+      title={t("file.new_scenario.title")}
+      aside={<HelpLink place="newScenario" topic={t("file.new_scenario.help_topic")} />}
+      onSubmit={submit}
+      actions={<RouteFoot route={route} blank={blank} />}
+    >
+      {children}
+    </DialogFrame>
   );
 }
 
@@ -210,19 +232,9 @@ function NewScenarioForm() {
     profile: paint ? "paint_a_galaxy" : "plain",
   };
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    start(route, blank);
-  };
-
   return (
     <Dialog className="dialog" label={t("file.new_scenario.title")} onClose={hide} onDismiss={hide}>
-      <DialogFrame
-        title={t("file.new_scenario.title")}
-        aside={<HelpLink place="newScenario" topic={t("file.new_scenario.help_topic")} />}
-        onSubmit={submit}
-        actions={<RouteFoot route={route} blank={blank} />}
-      >
+      <ScenarioFrame route={route} blank={blank}>
         <RouteCards route={route} onRoute={setRoute} />
         {route === "blank" ? (
           <>
@@ -274,7 +286,7 @@ function NewScenarioForm() {
         ) : (
           <RouteHelp />
         )}
-      </DialogFrame>
+      </ScenarioFrame>
     </Dialog>
   );
 }

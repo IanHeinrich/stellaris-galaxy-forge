@@ -181,7 +181,10 @@ export interface EntityState {
    * since its founder species' traits say which civics an empire can use.
    */
   noteEdit(result: EditResult): void;
-  /** Game data loaded, reloaded or went away: faces and the leaders' order were read with the old. */
+  /**
+   * Game data loaded, reloaded or went away: faces, the leaders' order and the bodies read alone
+   * were read with the old.
+   */
   noteGameData(): void;
   /** Drops every level and the source of each entity, so the next request reads it again. */
   invalidate(addrs: readonly EntityAddr[]): void;
@@ -512,10 +515,13 @@ export const useEntityStore = create<EntityState>((set, get) => ({
   },
 
   noteGameData() {
-    const { leaders, staleLeaders, version } = get();
-    leaderReads.drop([...leaderReads.pending()]);
+    const { leaders, staleLeaders, unlisted, version } = get();
+    leaderReads.drop(leaderReads.pending());
+    unlistedReads.drop(unlistedReads.pending());
     set({
       staleLeaders: new Set([...staleLeaders, ...leaders.keys()]),
+      staleUnlisted: new Set(unlisted.keys()),
+      errors: errorsWithout(/^(leaders|unlisted)\//),
       pending: pendingNow(),
       version: version + 1,
     });
@@ -537,6 +543,7 @@ export const useEntityStore = create<EntityState>((set, get) => ({
     governmentReads.drop(governmentReads.pending());
     set({
       staleGovernments: new Set(governments.keys()),
+      errors: errorsWithout(/^government\//),
       pending: pendingNow(),
       version: version + 1,
     });
@@ -660,12 +667,18 @@ function dropPendingPages(): void {
   useEntityStore.setState({ pending: pendingNow(), version: version + 1 });
 }
 
+/** The refusals held, without those of the reads `stale` picks out, which can then be asked again. */
+function errorsWithout(stale: RegExp): Map<string, string> {
+  return new Map([...useEntityStore.getState().errors].filter(([key]) => !stale.test(key)));
+}
+
 /** Marks every planet's page stale, and drops the page reads out. */
 function staleEveryPage(): void {
   const { pages, version } = useEntityStore.getState();
   pageReads.drop(pageReads.pending());
   useEntityStore.setState({
     stalePages: new Set(pages.keys()),
+    errors: errorsWithout(/^page\//),
     pending: pendingNow(),
     version: version + 1,
   });
@@ -673,13 +686,13 @@ function staleEveryPage(): void {
 
 /** Marks every species and every country's species stale, and drops the reads of them out. */
 function staleEverySpecies(): void {
-  const { species, empireSpecies, errors, version } = useEntityStore.getState();
+  const { species, empireSpecies, version } = useEntityStore.getState();
   speciesReads.drop(speciesReads.pending());
   empireSpeciesReads.drop(empireSpeciesReads.pending());
   useEntityStore.setState({
     staleSpecies: new Set(species.keys()),
     staleEmpireSpecies: new Set(empireSpecies.keys()),
-    errors: new Map([...errors].filter(([key]) => !/^(species|peoples)\//.test(key))),
+    errors: errorsWithout(/^(species|peoples)\//),
     pending: pendingNow(),
     version: version + 1,
   });
@@ -690,11 +703,11 @@ function staleEverySpecies(): void {
  * knows of some systems goes when the edit `moved` ids, which may now be other systems'.
  */
 function staleEveryKnowledge(moved: boolean): void {
-  const { knowledge: held, errors, version } = useEntityStore.getState();
+  const { knowledge: held, version } = useEntityStore.getState();
   const knowledge = new Map([...held].filter(([key]) => !moved || ofGalaxy(key)));
   knowledgeReads.drop(knowledgeReads.pending());
   useEntityStore.setState({
-    errors: new Map([...errors].filter(([key]) => !key.startsWith(KNOWLEDGE_PREFIX))),
+    errors: errorsWithout(/^knowledge\//),
     knowledge,
     staleKnowledge: new Set(knowledge.keys()),
     pending: pendingNow(),

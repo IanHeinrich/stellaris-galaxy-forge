@@ -303,7 +303,7 @@ export function DrillRow({
       title={title}
       onClick={onOpen}
       onKeyDown={(e) => {
-        if (e.key !== ENTER && e.key !== SPACE) return;
+        if (e.target !== e.currentTarget || (e.key !== ENTER && e.key !== SPACE)) return;
         e.preventDefault();
         onOpen();
       }}
