@@ -1,14 +1,35 @@
 ---
 title: Roadmap
-description: The features planned for Galaxy Forge, roughly in order, and what version 1.0 means.
-aliases: [roadmap, planned, plans, future, upcoming, coming soon, next version, version 1.0, 1.0, feature request, initializer editor, without paint a galaxy]
+description: The features planned for Galaxy Forge, roughly in order, and what versions 1.0 and 2.0 mean.
+aliases: [roadmap, planned, plans, future, upcoming, coming soon, next version, version 1.0, 1.0, version 2.0, 2.0, my systems, feature request, initializer editor, without paint a galaxy]
 ---
 # Roadmap
 
 These are the features planned next, roughly in order. The order can
 change, and none has a date yet.
 
-## Next for scenarios
+## Version 1.0
+
+Version 1.0 completes save editing. These are built and being tested:
+
+- Give systems to another empire, or make them unowned.
+- Change an empire's stored resources, ethics and civics.
+- Edit leaders: rename them, change their level, age and traits, hire new
+  ones, or move them to another empire.
+- Change a species' traits.
+- Move and delete fleets.
+- Change a save's date and its game setup settings, such as difficulty.
+- Go back to a backup without leaving the app. Saving also checks the new
+  file before it replaces your save.
+
+## After 1.0
+
+- Reuse your own systems. Save a system you have edited to a list in the
+  app, then add it to any other save. You can export a system to share it.
+
+## Version 2.0
+
+Version 2.0 is for scenarios. It is ready when these are done:
 
 - Save shows where a map goes: your own mod, the Paint a Galaxy mod or
   a plain file. A map in a Workshop mod or the game folder opens
@@ -25,18 +46,16 @@ change, and none has a date yet.
 - Play a galaxy without Paint a Galaxy. Galaxy Forge writes a small
   mod for your map with the scripts it needs. It starts as an opt-in
   preview. Paint a Galaxy maps stay supported.
+- Edit a scenario's start. Place colonies, deposits, fleets and
+  starbases in a scenario, and they appear when a game starts on it.
+
+## Later for scenarios
+
 - Keep every system as it is. Turn a save into a galaxy that keeps
   every planet, or convert a Paint a Galaxy map so it no longer needs
   the mod.
-- Edit a scenario's start. Place colonies, deposits, fleets and
-  starbases in a scenario, and they appear when a game starts on it.
 - Lay out the L-Cluster. Place the Distant Stars L-Cluster where you
   want it on your map.
-
-## Version 1.0
-
-Galaxy Forge reaches 1.0 when initializer editing, galaxies without
-Paint a Galaxy and editing a scenario's start are done.
 
 ## Ask for a feature
 
