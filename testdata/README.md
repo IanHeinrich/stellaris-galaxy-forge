@@ -29,7 +29,7 @@ from a script that shares no code with the editor, because a reader that
 finds nothing in a new version would otherwise agree with itself.
 
 1. Put the save in `testdata/` and count it with the others:
-   `python scripts/sample_counts.py testdata/*.sav`. Leave out `issues.sav`.
+   `python scripts/sample_counts.py testdata/[0-9]*.sav`.
 2. Compare its column with the last version's. Look up every row that fell
    to 0 in the save's text: `sgf shape <save> --diff <other>` lists the keys
    that moved. If the list moved, the script needs the new place, and

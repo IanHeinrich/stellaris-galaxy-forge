@@ -130,6 +130,7 @@ def count(save):
     out["ambient objects"] = total(items(s.get("ambient_object")) for s in systems)
     out["system flags"] = total(items(s.get("flags")) for s in systems)
     nebulae = save.all("nebula")
+    out["systems in a sector"] = sum(named(s, "sector") for s in systems)
     out["nebulae"] = len(nebulae)
     out["nebula members"] = total(n.all("galactic_object") for n in nebulae)
 
@@ -332,7 +333,6 @@ def leader_traits(leader):
 def count_empires(out, save, countries):
     out["countries"] = len(countries)
     out["colonies owned"] = total(ids(c.get("owned_planets")) for c in countries)
-    out["sectors"] = len(rows(save.get("sectors")))
     out["country flags"] = total(items(c.get("flags")) for c in countries)
     out["global flags"] = len(items(save.get("flags")))
     # 4.5 writes one `ethics` list where earlier saves repeat `ethic`.

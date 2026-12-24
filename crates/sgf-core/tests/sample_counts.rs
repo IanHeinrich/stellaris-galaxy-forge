@@ -36,6 +36,7 @@ belts                       | 327          | 482          | 343          | 356
 orbit lines                 | 0            | 0            | 2            | 11
 ambient objects             | 202          | 1068         | 361          | 268
 system flags                | 1033         | 1368         | 1815         | 1713
+systems in a sector         | 30           | 100          | 31           | 1
 nebulae                     | 6            | 9            | 9            | 7
 nebula members              | 24           | 30           | 31           | 24
 bodies the systems list     | 6112         | 8403         | 6374         | 6348
@@ -92,7 +93,6 @@ natural wormholes           | 13           | 13           | 15           | 5
 waystations                 | 0            | 0            | 3            | 0
 countries                   | 52           | 57           | 56           | 45
 colonies owned              | 37           | 42           | 35           | 22
-sectors                     | 13           | 20           | 11           | 1
 country flags               | 234          | 643          | 269          | 120
 global flags                | 8            | 13           | 12           | 8
 countries with ethics       | 35           | 33           | 33           | 22
@@ -206,14 +206,6 @@ fn how_many<T>(items: &[T], of: impl Fn(&T) -> bool) -> u64 {
     items.iter().filter(|item| of(item)).count() as u64
 }
 
-/// The ids of the living rows of the save's `section`.
-fn live(session: &Session, section: &str, kind: EntityKind) -> Vec<u32> {
-    let rows = session.doc().index().entities(section).iter();
-    rows.map(|row| u32::try_from(row.id).expect("an id"))
-        .filter(|&id| get_entity(session.doc(), EntityAddr::new(kind, id), &[]).is_ok())
-        .collect()
-}
-
 /// What we read of each row of [`COUNTS`], in its order.
 fn read(mut session: Session) -> Vec<(&'static str, u64)> {
     session.warm_details().expect("build details");
@@ -230,9 +222,16 @@ fn systems(session: &Session) -> Vec<(&'static str, u64)> {
     let systems: Vec<_> = graph.systems.values().collect();
     let details = session.details().expect("details");
     let raw: Vec<_> = systems.iter().filter_map(|s| details.raw(s.id)).collect();
-    let ambient = |id: u32| {
+    let page = |id: u32| {
         let system = get_entity(session.doc(), EntityAddr::new(EntityKind::System, id), &[]);
-        let contents = system.expect("a system").contents;
+        system.expect("a system")
+    };
+    let in_sector = |id: u32| {
+        let mut links = page(id).overview.into_iter().filter_map(|fact| fact.link);
+        links.any(|link| link.kind == EntityKind::Sector)
+    };
+    let ambient = |id: u32| {
+        let contents = page(id).contents;
         let row = contents.iter().find(|row| row.label == "Ambient objects");
         row.map_or(0, |row| row.count as usize)
     };
@@ -247,6 +246,10 @@ fn systems(session: &Session) -> Vec<(&'static str, u64)> {
         ("orbit lines", total(&raw, |s| s.orbit_lines.len())),
         ("ambient objects", total(&systems, |s| ambient(s.id))),
         ("system flags", total(&systems, |s| s.flags.len())),
+        (
+            "systems in a sector",
+            how_many(&systems, |s| in_sector(s.id)),
+        ),
         ("nebulae", graph.nebulae.len() as u64),
         ("nebula members", total(&graph.nebulae, |n| n.systems.len())),
         (
@@ -469,19 +472,15 @@ fn empires(session: &Session) -> Vec<(&'static str, u64)> {
         .iter()
         .flat_map(|c| get_leaders(doc, graph, c.id).expect("a country"))
         .collect();
-    let species: Vec<_> = live(session, "species_db", EntityKind::Species)
-        .into_iter()
-        .map(|id| get_species(doc, id).expect("a species"))
+    let species = doc.index().entities("species_db").iter();
+    let species: Vec<_> = species
+        .filter_map(|row| get_species(doc, u32::try_from(row.id).expect("an id")).ok())
         .collect();
     vec![
         ("countries", countries.len() as u64),
         (
             "colonies owned",
             total(countries, |c| c.colony_count as usize),
-        ),
-        (
-            "sectors",
-            live(session, "sectors", EntityKind::Sector).len() as u64,
         ),
         ("country flags", total(countries, |c| c.flags.len())),
         ("global flags", graph.global_flags.len() as u64),

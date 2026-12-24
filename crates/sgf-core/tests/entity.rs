@@ -273,10 +273,10 @@ fn the_schema_matches_the_bytes_it_labels() {
 
 /// A key that has left the save would leave the schema's label unused without a word.
 #[test]
-fn some_sample_writes_every_key_the_schema_labels() {
+fn every_4_x_sample_writes_every_key_the_schema_labels() {
     let samples = [common::load(), common::load_4_5(), common::load_4_6()]
         .map(|doc| shape::key_paths(doc.original()).expect("read the sample's keys"));
-    let mut unwritten = Vec::new();
+    let mut unwritten = [(); 3].map(|()| Vec::new());
     for (kind, rows) in [
         (EntityKind::System, "galactic_object"),
         (EntityKind::Planet, "planets/planet"),
@@ -287,11 +287,13 @@ fn some_sample_writes_every_key_the_schema_labels() {
     ] {
         let fields = get_entity_schema(kind).fields;
         assert!(!fields.is_empty(), "{kind} has a schema");
-        let paths = fields.iter().map(|f| format!("{rows}/#/{}", f.key));
-        unwritten.extend(paths.filter(|path| samples.iter().all(|keys| !keys.contains_key(path))));
+        for (keys, unwritten) in samples.iter().zip(&mut unwritten) {
+            let paths = fields.iter().map(|f| format!("{rows}/#/{}", f.key));
+            unwritten.extend(paths.filter(|path| !keys.contains_key(path)));
+        }
     }
     // A known fault: no save writes a starbase's owner, which is its system's.
-    assert_eq!(unwritten, ["starbase_mgr/starbases/#/owner"]);
+    assert_eq!(unwritten, [["starbase_mgr/starbases/#/owner"]; 3]);
 }
 
 /// The Data tab opens a reference as the schema's kind at the id the node holds. Nekkar
