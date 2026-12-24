@@ -28,6 +28,7 @@ use looks::{Looks, rolls};
 use read::{Hire, Offered};
 
 pub use choices::{ParagonChoice, ParagonState};
+pub use read::COUNTERS;
 pub(crate) use read::HIRE;
 
 /// A named leader the scripts make once in a galaxy.

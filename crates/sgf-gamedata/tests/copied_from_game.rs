@@ -13,6 +13,7 @@ use std::sync::{Arc, LazyLock};
 use sgf_core::cst::Node;
 use sgf_core::emit::{DEFAULT_TIER, OUTPOST_LEVEL, PENDING_TRAITS};
 use sgf_core::entity::{event_story, trait_progress, trait_story};
+use sgf_core::format::save::ring_world::BASE_RING;
 use sgf_core::format::save::{
     BODY_FLAGS, BYPASS_KINDS, CAPITAL_ARKSHIP, DELETED_BYPASS_KINDS, DISCOVERY_DAYS, HABITAT,
     HALL_FLAGS, HAS_HABITAT, ORBITAL_RING_LEVEL, ORBITAL_TYPES, OUTPOST_SIZE, SHROUD_TUNNEL,
@@ -25,14 +26,16 @@ use sgf_core::views::government::{RULER_SEAT, STANDARD_SEATS, standard_seat};
 use sgf_core::views::leader_roster::NewParagon;
 use sgf_gamedata::GameData;
 use sgf_gamedata::body_effects::HOME_EFFECTS;
+use sgf_gamedata::construction::layout::CLEARING_NOOPS;
 use sgf_gamedata::install::discovery::find_install;
 use sgf_gamedata::install::script::{find_deep, parse_file};
 use sgf_gamedata::leader_roll::FIRST_TRAITS;
-use sgf_gamedata::paragons::ParagonOffer;
+use sgf_gamedata::paragons::{COUNTERS, ParagonOffer};
 use sgf_gamedata::registries::civics::START_ONLY;
 use sgf_gamedata::registries::defines::{
     DepositDefines, GraphicsDefines, LeaderPicks, VANILLA_ETHIC_POINTS, VANILLA_SPACE_SCALE_MULT,
 };
+use sgf_gamedata::scenario_megastructure_fits::SHROUD_SEAL;
 
 use crate::common;
 
@@ -56,6 +59,9 @@ const STORY_SEATS: [&str; 8] = [
 ];
 /// What a civic could write in 3.x and none does in 4.6.
 const OLD_CIVIC_KEYS: [&str; 1] = ["homeworld"];
+/// What a leader the editor refuses writes when they are hired: Azaryn's stands on herself, so
+/// she takes it with her and needs no row.
+const REFUSED_VARIABLES: [&str; 1] = ["azaryn_nuclei_variable"];
 
 /// A script file of the install, `path` being its place in it with forward slashes.
 pub(crate) struct Script {
@@ -378,11 +384,12 @@ fn the_names_an_edit_writes_or_looks_for_are_the_games() {
         HAS_HABITAT,
         written(&["set_star_flag"], HAS_HABITAT),
     );
-    needs(
-        "a variable of a new leader:",
-        PENDING_TRAITS,
-        written(&["which"], PENDING_TRAITS),
-    );
+    for variable in COUNTERS.into_iter().chain([PENDING_TRAITS]) {
+        let holds = written(&["which"], variable);
+        needs("a variable of a new leader:", variable, holds);
+    }
+    let seal = written(&[SHROUD_SEAL], "yes");
+    needs("a key of a megastructure:", SHROUD_SEAL, seal);
     for kind in BYPASS_KINDS
         .into_iter()
         .chain(DELETED_BYPASS_KINDS)
@@ -397,7 +404,7 @@ fn the_names_an_edit_writes_or_looks_for_are_the_games() {
             gd.megastructures.get(kind).is_some(),
         );
     }
-    for effect in HOME_EFFECTS {
+    for effect in HOME_EFFECTS.into_iter().chain(CLEARING_NOOPS) {
         needs(
             "a scripted effect:",
             effect,
@@ -451,6 +458,24 @@ fn the_names_an_edit_writes_or_looks_for_are_the_games() {
 }
 
 #[test]
+fn the_ring_world_the_editor_knows_is_the_one_the_games_chain_builds() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let (radius, flags) = BASE_RING;
+    let rings: Vec<f64> = gd.ring_flags().iter().map(|ring| ring.radius).collect();
+    assert_eq!(rings, [radius]);
+    // The last section takes the section flags off, so they are only in the script.
+    let chain = scripts("common/megastructures").into_iter();
+    let mut chain = chain.filter(|script| script.path.ends_with("/00_ring_world.txt"));
+    let chain = chain.next().expect("the ring world's chain");
+    let sets = set(values(&chain.root, "set_star_flag", &chain.src));
+    let mut found = Differences::of("BASE_RING");
+    found.sets("the system flags", &set(flags), &sets);
+    found.none();
+}
+
+#[test]
 fn the_council_seats_no_civic_brings_are_the_games() {
     let Some(gd) = common::INSTALL.as_ref() else {
         return;
@@ -487,6 +512,57 @@ fn offered(gd: &GameData) -> Vec<(String, NewParagon)> {
             }
         }
     }
+    out
+}
+
+/// The variables `node` writes, and those of the scripted effects it runs and, where `fires`, of
+/// the events it fires.
+fn writes(
+    gd: &GameData,
+    (node, src): (&Node, &[u8]),
+    fires: bool,
+    seen: &mut BTreeSet<String>,
+    out: &mut BTreeSet<String>,
+) {
+    for child in node.children() {
+        let key = child.key_str(src).unwrap_or_default();
+        if key.ends_with("_variable") && key != "check_variable" {
+            let name = child.find("which", src).and_then(|n| n.scalar_str(src));
+            out.extend(name.map(str::to_owned));
+        }
+        if let Some(effect) = gd.scripts.effect(key)
+            && seen.insert(key.to_owned())
+        {
+            writes(gd, (&effect.node, &effect.src), fires, seen, out);
+        }
+        let id = child.find("id", src).filter(|_| key.ends_with("_event"));
+        if let Some(id) = id.and_then(|id| id.scalar_str(src))
+            && fires
+            && let Some(at) = gd.scripts.event(id)
+            && let Some(parsed) = gd.scripts.parsed(&at.file)
+            && let Some(event) = parsed.at(at.offset)
+        {
+            writes(gd, (event, &parsed.src), false, seen, out);
+        }
+        writes(gd, (child, src), fires, seen, out);
+    }
+}
+
+/// The variables every window that offers a leader writes, a refused one's too, but for those
+/// any new leader can have.
+fn written_on_hire(gd: &GameData) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for script in scripts("events") {
+        for event in script.root.children() {
+            let mut options = event.find_all("option", &script.src);
+            if options.any(|option| values(option, "tag", &script.src) == ["hire_leader"]) {
+                let window = (event, &script.src[..]);
+                writes(gd, window, true, &mut BTreeSet::new(), &mut out);
+            }
+        }
+    }
+    let any = |name: &String| COUNTERS.contains(&name.as_str()) || name == PENDING_TRAITS;
+    out.retain(|name| !any(name));
     out
 }
 
@@ -543,6 +619,8 @@ fn a_paragon_who_counts_has_the_games_names_for_it() {
         }
     }
     found.same("rows the game has a leader for", &3, &counting.len());
+    let ours = set(counting.into_iter().chain(REFUSED_VARIABLES));
+    found.sets("what hiring writes", &ours, &written_on_hire(gd));
     found.none();
 }
 

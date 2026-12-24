@@ -10,6 +10,7 @@ mod header;
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
+pub use fallen::FE_KINDS;
 pub(super) use header::{HeaderCounts, header};
 
 use crate::as_u32;

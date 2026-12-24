@@ -41,7 +41,7 @@ fn is_silent(key: &str) -> bool {
 
 /// Effects on a planet that leave nothing behind when the same `every_system_planet`
 /// removes it.
-const CLEARING_NOOPS: [&str; 1] = ["clear_consecration_effect"];
+pub const CLEARING_NOOPS: [&str; 1] = ["clear_consecration_effect"];
 /// What a block written where a number belongs shows as in the unfollowed list.
 const BLOCK: &str = "{ … }";
 /// The keys of `spawn_megastructure` the walk reads.

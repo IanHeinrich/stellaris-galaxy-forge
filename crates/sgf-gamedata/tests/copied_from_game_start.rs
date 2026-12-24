@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use sgf_core::cst::{Node, parse_script};
+use sgf_core::export::FE_KINDS;
 use sgf_core::export::policy::{
     Category, ENCLAVE_FLAG, FALLEN_EMPIRE_PREFIX, GENERIC_INITIALIZER_PREFIXES, GUARDIAN_FLAG,
     HOME_FLAG, LANDMARK_FLAG, LCLUSTER_PREFIX, MARAUDER_FLAG, builds_gateway, builds_lgate,
@@ -14,14 +15,16 @@ use sgf_core::format::save::{
     CALM_KINDS, CLASS_A, FIRST_CONTACT, KALEIDOSCOPE_FLAG, NEBULA_MODIFIERS, OCEAN_PARADISE,
     OPENED_FLAG, TURBULENT_KINDS, flags_of, turbulent_of,
 };
+use sgf_core::format::scenario::fe_zone::FeKind;
 use sgf_core::format::scenario::marauder::{self, CLANS};
 use sgf_core::format::scenario::paint::{EMPIRE_CLUSTER, SOL_INITIALIZER, random_empire_start};
 use sgf_core::format::scenario::{HOME_SYSTEM_EFFECT, SEAT_INITIALIZERS, VANILLA_SHAPES};
 use sgf_core::prepare::PRE_FTL_SOL;
 use sgf_core::projections::galaxy::LGateOutcome;
 use sgf_gamedata::GameData;
+use sgf_gamedata::generate::DEPOSIT_EFFECTS;
 use sgf_gamedata::initializers::Initializer;
-use sgf_gamedata::install::script::find_deep;
+use sgf_gamedata::install::script::{Def, find_deep};
 use sgf_gamedata::layouts::EMPIRE_START_FLAGS;
 use sgf_gamedata::scripts::lgate::{FLAGS, GATE_OPENING, ROLL};
 
@@ -447,5 +450,126 @@ fn the_home_system_effect_a_scenario_writes_names_what_the_game_has() {
     if !written(&[resources], "yes") {
         found.add(format!("the game never runs {resources}"));
     }
+    found.none();
+}
+
+/// The kind of the one fallen empire `node` creates, by its authority or its ethic.
+fn created_kind(node: &Node, src: &[u8]) -> Option<FeKind> {
+    let is = [
+        ("auth_machine_intelligence", FeKind::Machine),
+        ("auth_hive_mind", FeKind::Hive),
+        ("ethic_fanatic_materialist", FeKind::Materialist),
+        ("ethic_fanatic_spiritualist", FeKind::Spiritualist),
+        ("ethic_fanatic_xenophile", FeKind::Xenophile),
+        ("ethic_fanatic_xenophobe", FeKind::Xenophobe),
+    ];
+    let mut countries = Vec::new();
+    find_deep(node, "create_country", src, &mut countries);
+    countries
+        .retain(|c| c.find("type", src).and_then(|t| t.scalar_str(src)) == Some("fallen_empire"));
+    let [country] = countries[..] else {
+        return None;
+    };
+    let mut says = values(country, "authority", src);
+    says.extend(values(country, "ethic", src));
+    let kinds = is.iter().filter(|(word, _)| says.iter().any(|s| s == word));
+    kinds.map(|(_, kind)| *kind).next()
+}
+
+/// A fallen empire of 4.6 starts at an initializer its template names, or at one that hands its
+/// capital to the empire a scripted effect made.
+#[test]
+fn the_kinds_of_fallen_empire_capitals_are_the_games() {
+    if common::INSTALL.is_none() {
+        return;
+    }
+    let mut at: BTreeMap<String, Option<FeKind>> = BTreeMap::new();
+    for script in scripts("common/fallen_empires") {
+        for template in script.root.children() {
+            let start = template.find("initializer", &script.src);
+            let start = start.and_then(|start| start.scalar_str(&script.src));
+            if let Some(start) = start {
+                at.insert(start.to_owned(), created_kind(template, &script.src));
+            }
+        }
+    }
+    let mut made: BTreeMap<String, Option<FeKind>> = BTreeMap::new();
+    for script in scripts("common/scripted_effects") {
+        for effect in script.root.children() {
+            if let Some(kind) = created_kind(effect, &script.src) {
+                for target in values(effect, "save_global_event_target_as", &script.src) {
+                    made.insert(format!("event_target:{target}"), Some(kind));
+                }
+            }
+        }
+    }
+    let mut game: BTreeMap<String, Option<FeKind>> = BTreeMap::new();
+    for script in scripts("common/solar_system_initializers") {
+        for start in script.root.children() {
+            let mut effects = Vec::new();
+            find_deep(start, "init_effect", &script.src, &mut effects);
+            effects.retain(|effect| {
+                values(effect, "set_planet_flag", &script.src)
+                    .iter()
+                    .any(|flag| flag == "fallen_empire_capital")
+                    && effect.find("set_capital", &script.src).is_some()
+            });
+            let key = start.key_str(&script.src).unwrap_or_default();
+            for effect in effects {
+                let owner = effect.find("set_owner", &script.src);
+                let owner = owner.and_then(|owner| owner.scalar_str(&script.src));
+                let kind = owner.and_then(|owner| made.get(owner)).or(at.get(key));
+                game.insert(key.to_owned(), kind.copied().flatten());
+            }
+        }
+    }
+    let mut found = Differences::of("FE_KINDS");
+    let row = |key: &str| FE_KINDS.iter().find(|(prefix, _)| key.starts_with(prefix));
+    let ours = game
+        .keys()
+        .map(|key| (key.clone(), row(key).map(|(_, kind)| *kind)));
+    found.maps("the kind of", &ours.collect(), &game);
+    let used = game
+        .keys()
+        .filter_map(|key| row(key))
+        .map(|(prefix, _)| prefix);
+    let ours = set(FE_KINDS.map(|(prefix, _)| prefix));
+    found.sets("the capitals", &ours, &set(used));
+    found.none();
+}
+
+/// The effects an initializer sets the deposits of a class the game never spawns with.
+#[test]
+fn the_classes_an_effect_gives_its_deposits_are_the_games() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let mut game = BTreeSet::new();
+    for script in scripts("common/solar_system_initializers") {
+        let mut bodies = Vec::new();
+        for key in ["planet", "moon"] {
+            find_deep(&script.root, key, &script.src, &mut bodies);
+        }
+        for body in bodies {
+            let class = body.find("class", &script.src);
+            let class = class.and_then(|class| class.scalar_str(&script.src));
+            let class = class.and_then(|class| gd.planet_classes.get(class));
+            let Some(class) = class.filter(|class| class.spawn_odds == 0.0) else {
+                continue;
+            };
+            for effect in body.find_all("init_effect", &script.src) {
+                for call in effect.children() {
+                    let key = call.key_str(&script.src).unwrap_or_default();
+                    let adds = |def: &Def| !values(&def.node, "add_deposit", &def.src).is_empty();
+                    if gd.scripts.effect(key).is_some_and(adds) {
+                        game.insert(format!("{} by {key}", class.key));
+                    }
+                }
+            }
+        }
+    }
+    let ours = set(DEPOSIT_EFFECTS.map(|(class, effect)| format!("{class} by {effect}")));
+    let mut found = Differences::of("DEPOSIT_EFFECTS");
+    found.sets("deposits", &ours, &game);
     found.none();
 }

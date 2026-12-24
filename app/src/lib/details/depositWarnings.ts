@@ -35,8 +35,8 @@ const HABITATS = new Set(["pc_habitat", "pc_crystal_habitat", "pc_warden_guardia
 /**
  * The zones and buildings that need one of a set of deposits, as the game's own triggers
  * check for them: `has_rare_crystals_deposit` and its siblings, the Betharian zone script,
- * the destroy triggers of the Xeno Zoo and the Shroud observatories, and the Sky Mountain and
- * volcanic gas zones.
+ * the destroy triggers of the Xeno Zoo and the Shroud observatories, the Sky Mountain and
+ * volcanic gas zones, and the buildings of a crashed slaver ship.
  */
 const NEEDS: readonly {
   deposits: readonly string[];
@@ -121,6 +121,19 @@ const NEEDS: readonly {
       "building_shroud_observatory_2",
       "building_shroud_observatory_3",
     ],
+  },
+  {
+    deposits: ["d_crashed_slaver_ship"],
+    needed: [
+      "building_low_tech_farm",
+      "building_low_tech_power_plant",
+      "building_low_tech_research_lab",
+      "building_low_tech_scrap_refinery",
+    ],
+  },
+  {
+    deposits: ["d_crashed_slaver_ship", "d_crashed_slaver_ship_memorial"],
+    needed: ["building_low_tech_admin_hub", "building_low_tech_capital"],
   },
 ];
 

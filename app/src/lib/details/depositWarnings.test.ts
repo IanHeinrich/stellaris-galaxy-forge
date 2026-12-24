@@ -22,6 +22,7 @@ const VIEWS = new Map(
     }),
     depositTypeView("d_crystal_forest", { name: "Crystal Forest" }),
     depositTypeView("d_crystalline_caverns", { name: "Crystalline Caverns" }),
+    depositTypeView("d_crashed_slaver_ship", { name: "Crashed Slaver Ship" }),
     depositTypeView("d_alien_pets_deposit", { name: "Alien Pets" }),
   ].map((v) => [v.key, v]),
 );
@@ -31,6 +32,7 @@ const NAMES = new Map([
   ["building_crystal_mines", "Crystal Mines"],
   ["zone_rare_crystals", "Rare Crystals Zone"],
   ["building_xeno_zoo", "Xeno Zoo"],
+  ["building_low_tech_farm", "Makeshift Farms"],
   ["energy", "Energy Credits"],
   ["minerals", "Minerals"],
 ]);
@@ -160,6 +162,11 @@ describe("what a deposit edit on a colony costs", () => {
       "Xeno Zoo needs Alien Pets. The game removes it within a month.",
     ]);
     expect(removing(colonyPage(["d_alien_pets_deposit"]), 1)).toEqual([]);
+    const wreck = colony({ buildings: ["building_low_tech_capital", "building_low_tech_farm"] });
+    const ship = ["d_crashed_slaver_ship", "d_crashed_slaver_ship_memorial"];
+    expect(removing(colonyPage(ship, { colony: wreck }), 1)).toEqual([
+      "Makeshift Farms needs Crashed Slaver Ship. The game removes it within a month.",
+    ]);
     // A habitat's rare crystals come from its system's mining stations, not its own deposits.
     const habitat = colonyPage(["d_crystal_forest"], { class: "pc_habitat", colony: built });
     expect(removing(habitat, 1)).toEqual([]);

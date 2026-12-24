@@ -39,6 +39,7 @@ use crate::projections::name::NameTemplate;
 use crate::search::NameResolver;
 use crate::session::{Session, SessionError};
 use crate::views::DocumentKind;
+pub use paint::FE_KINDS;
 use policy::Category;
 pub use report::{
     CategoryCount, DroppedBypasses, ExportReport, FallenEmpireReport, HomeInitializer,
@@ -93,7 +94,7 @@ pub fn scenario_text(
         ScenarioProfile::Plain => mark_home_systems(&mut draft),
         ScenarioProfile::PaintAGalaxy => {
             paint::decorate(&mut draft, &mut report, options, graph, resolve);
-            report.finish(&draft);
+            report.finish(graph, &draft);
         }
     }
     let mut text = match &options.exported_from {
@@ -187,7 +188,7 @@ pub fn draft(
         lanes: lane_pairs(galaxy, &omitted),
         nebulae,
     };
-    report.finish(&draft);
+    report.finish(graph, &draft);
     (draft, report)
 }
 

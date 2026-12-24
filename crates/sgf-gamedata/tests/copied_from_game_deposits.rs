@@ -10,7 +10,7 @@ use sgf_core::cst::Node;
 use sgf_gamedata::install::script::{find_deep, list_items};
 
 use crate::common;
-use crate::copied_from_game::{Differences, Script, named, scripts};
+use crate::copied_from_game::{Differences, Script, named, scripts, set};
 
 const SOURCE: &str = "app/src/lib/details/depositWarnings.ts";
 const TRIGGERS: &str = "common/scripted_triggers";
@@ -19,16 +19,11 @@ const RESOURCE_TRIGGERS: [&str; 3] = [
     "has_volatile_motes_deposit",
     "has_exotic_gases_deposit",
 ];
-/// Buildings whose `potential` alone asks for the deposit. Whether the game takes one away when
-/// the deposit goes has not been seen, so no warning says it does.
-const POTENTIAL_ONLY: [&str; 6] = [
-    "building_low_tech_admin_hub",
-    "building_low_tech_capital",
-    "building_low_tech_farm",
-    "building_low_tech_power_plant",
-    "building_low_tech_research_lab",
-    "building_low_tech_scrap_refinery",
-];
+/// Districts whose `potential` asks for a deposit. What the game does with one when the deposit
+/// goes has not been seen, and its `convert_to` may make it another, so no warning names it.
+const UNSEEN_DISTRICTS: [&str; 1] = ["district_crashed_slaver_ship"];
+/// A flag for mods in the trigger, which the editor doesn't read.
+const MODDERS_FLAG: (&str, &str) = ("has_carrier_flag", "uncapped_generator_districts");
 /// Zones only a habitat takes, where the trigger looks at the system and not at the deposits.
 const HABITAT_ZONES: &str = "zone_habitat_";
 
@@ -135,8 +130,6 @@ fn resource_triggers() -> BTreeMap<String, Need> {
 /// A zone or building as its file and the shared zone script it takes in say it.
 struct Placed {
     need: Need,
-    /// Whether a trigger of its own takes it away.
-    destroyed: bool,
     sets: Vec<String>,
     admits_all: bool,
     excluded: Vec<String>,
@@ -164,7 +157,6 @@ fn placed(dir: &str, sets: &str, triggers: &BTreeMap<String, Need>) -> BTreeMap<
             }
             let mut of = Placed {
                 need: Need::default(),
-                destroyed: false,
                 sets: Vec::new(),
                 admits_all: false,
                 excluded: Vec::new(),
@@ -176,7 +168,6 @@ fn placed(dir: &str, sets: &str, triggers: &BTreeMap<String, Need>) -> BTreeMap<
                 for destroy in node.find_all("destroy_trigger", src) {
                     let mut need = Need::default();
                     asked(destroy, src, triggers, (false, false), &mut need);
-                    of.destroyed |= !need.0.is_empty();
                     of.need.0.extend(need.0);
                     of.need.1 |= need.1;
                 }
@@ -202,14 +193,7 @@ fn the_games_needs() -> BTreeMap<String, Need> {
     let mut out = BTreeMap::new();
     for (key, building) in &buildings {
         if !building.need.0.is_empty() {
-            let known = POTENTIAL_ONLY.contains(&key.as_str());
-            assert!(
-                !known || !building.destroyed,
-                "{key} has a destroy_trigger now"
-            );
-            if !known {
-                out.insert(key.clone(), building.need.clone());
-            }
+            out.insert(key.clone(), building.need.clone());
             continue;
         }
         let takes = |zone: &&Placed| {
@@ -244,6 +228,11 @@ fn the_deposits_zones_and_buildings_need_are_the_games() {
     let game = the_games_needs();
     let mut found = Differences::of(SOURCE);
     found.maps("NEEDS", &ours, &game);
+    let triggers = resource_triggers();
+    let districts = placed("common/districts", "included_building_sets", &triggers);
+    let asking = districts.iter().filter(|(_, d)| !d.need.0.is_empty());
+    let asking = set(asking.map(|(key, _)| key));
+    found.sets("UNSEEN_DISTRICTS", &set(UNSEEN_DISTRICTS), &asking);
     found.none();
 }
 
@@ -292,6 +281,19 @@ fn the_caps_and_classes_the_deposit_warnings_treat_apart_are_the_games() {
         values.map(str::to_owned).collect()
     };
     let uncapped = "is_generator_district_uncapped";
+    let (script, node) = named(&triggers, uncapped).expect("a trigger");
+    let any = node.find("OR", &script.src).expect("its conditions");
+    assert_eq!(node.children().len(), 1, "{uncapped} is one list");
+    let conditions: Vec<(&str, &str)> = (any.children().iter())
+        .map(|n| (n.key_str(&script.src), n.scalar_str(&script.src)))
+        .map(|(key, value)| (key.expect("a key"), value.expect("a value")))
+        .collect();
+    let known = [
+        ("is_planet_class", "pc_volcanic"),
+        ("uses_district_set", "shattered_ring_world"),
+        MODDERS_FLAG,
+    ];
+    found.same(uncapped, &known.to_vec(), &conditions);
     let mut classes = with_district_set(&looked_for(uncapped, "uses_district_set"));
     classes.extend(looked_for(uncapped, "is_planet_class"));
     let ours = our_classes(&source, "UNCAPPED_GENERATORS");
