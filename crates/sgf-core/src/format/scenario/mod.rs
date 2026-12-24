@@ -20,6 +20,7 @@ pub(crate) mod spawn;
 pub mod summary;
 pub(crate) mod write;
 
+pub use emit::VANILLA_SHAPES;
 pub use fe_link::FeLinkFlags;
 pub use fe_zone::{FeDirection, FeKind, FeZone};
 pub use marauder::MarauderRole;
@@ -99,7 +100,7 @@ pub(crate) use crate::rng::unit;
 /// inside a scenario effect comes out the same on every system, so the size is fixed. The
 /// second statement is guarded, because an origin whose own start system replaces the
 /// seat's has done both already.
-pub(crate) const HOME_SYSTEM_EFFECT: [&str; 2] = [
+pub const HOME_SYSTEM_EFFECT: [&str; 2] = [
     "set_star_flag = empire_home_system",
     concat!(
         "if = { limit = { NOT = { any_system_planet = { has_planet_flag = starting_deposit } } } ",

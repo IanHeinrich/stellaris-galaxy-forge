@@ -35,7 +35,8 @@ use crate::views::{ErrorKind, SgfError};
 pub(crate) use address::{address, inner_sections};
 pub use facts::gray::{GRAY, GrayPresence, GrayScript};
 pub use facts::paragon::{
-    EventStory, TraitStory, event_story, move_leaves_story, story_can_start, trait_story,
+    EventStory, TraitProgress, TraitStory, event_story, move_leaves_story, story_can_start,
+    trait_progress, trait_story,
 };
 pub use schema::{EntitySchema, FieldSchema, FieldType};
 pub use views::{

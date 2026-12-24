@@ -111,7 +111,7 @@ const OWNED: [&str; 17] = [
     "fleets",
 ];
 /// Effects that make a body an empire's home.
-pub(crate) const HOME_EFFECTS: [&str; 2] = [
+pub const HOME_EFFECTS: [&str; 2] = [
     "generate_home_system_resources",
     "generate_empire_home_planet",
 ];

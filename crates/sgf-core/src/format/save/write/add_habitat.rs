@@ -34,16 +34,16 @@ use crate::projections::read;
 use crate::session::Session;
 
 /// The planet flag a habitat has, and what its host's flag for it starts with.
-pub(crate) const HABITAT: &str = "habitat";
+pub const HABITAT: &str = "habitat";
 
 /// The system flag the game sets when a habitat is built there.
-pub(crate) const HAS_HABITAT: &str = "has_habitat";
+pub const HAS_HABITAT: &str = "has_habitat";
 
 /// The class of a habitat.
 const PC_HABITAT: &str = "pc_habitat";
 
 /// The types `spawn_orbital_effect` spawns, one of which a restored complex leaves.
-const ORBITAL_TYPES: [&str; 2] = ["habitat_major_orbital", "habitat_minor_orbital"];
+pub const ORBITAL_TYPES: [&str; 2] = ["habitat_major_orbital", "habitat_minor_orbital"];
 
 pub(crate) fn plan_add(
     plan: &mut Plan,

@@ -7,15 +7,15 @@ use sgf_core::VERSION;
 use sgf_core::export::{self, DroppedBypasses, ScenarioProfile};
 use sgf_core::format::scenario::header_counts::{SeatCounts, seat_counts};
 use sgf_core::format::scenario::paint::random_empire_start;
-use sgf_core::projections::galaxy::{BypassLink, Galaxy, PaintSpawnKind, SpawnScript};
+use sgf_core::projections::galaxy::{BypassLink, Galaxy, GalaxyGraph, PaintSpawnKind, SpawnScript};
 use sgf_core::session::Session;
 use sgf_core::validate::{IssueCode, Severity};
 
 use crate::common;
 use common::coded;
 use common::export::{
-    NAME, Painted, SAVE_FILE, default_capitals, exported_as, find, home_systems, no_names,
-    no_sources, painted, seated,
+    NAME, PLAIN_EXPORT, Painted, SAVE_FILE, default_capitals, exported_as, exported_graph_as, find,
+    home_systems, no_names, no_sources, painted, seated,
 };
 use common::fixture::from_scenario_text;
 use common::paint::left_out;
@@ -462,4 +462,59 @@ fn the_paint_a_galaxy_profile_writes_no_base_weight_on_a_home_that_is_no_capital
     let reopened = from_scenario_text(paint);
     assert_eq!(reopened.graph().systems[&home].spawn_weight, None);
     assert_eq!(reopened.graph().systems[&home].spawn_script, None);
+}
+
+/// An overlord's capital builds a gateway, and so may an empire on an L-Gate system. The plain
+/// profile keeps those starts, and Paint a Galaxy writes a generic one over them. It also leaves
+/// out the systems a fallen empire owns.
+#[test]
+fn a_bypass_is_left_out_when_the_export_writes_no_initializer_that_builds_it() {
+    let mut graph = common::open().graph().clone();
+    let capitals: Vec<u32> = default_capitals(&graph).into_iter().collect();
+    let player = graph.player_country;
+    let players = (graph.countries.iter())
+        .find(|c| Some(c.id) == player)
+        .and_then(|c| c.capital_system);
+    let [overlord, lgate] = *(capitals.iter().filter(|id| Some(**id) != players))
+        .copied()
+        .take(2)
+        .collect::<Vec<_>>()
+    else {
+        panic!("two capitals besides the player's");
+    };
+    let kept = painted().reopened;
+    let kept = &kept.graph().systems;
+    let plain = from_scenario_text(String::from_utf8(PLAIN_EXPORT.0.clone()).expect("utf-8"));
+    let generic = |id: &u32| graph.systems[id].initializer.starts_with("basic_init");
+    let colony = *(kept.keys())
+        .find(|id| graph.systems.contains_key(id) && generic(id))
+        .expect("an ordinary system the export keeps");
+    let fallen = *(plain.graph().systems.keys())
+        .find(|id| !kept.contains_key(id) && graph.systems[id].owner.is_some())
+        .expect("a system of a fallen empire");
+    for (system, initializer) in [
+        (overlord, "overlord_system_init"),
+        (colony, "overlord_system_8_init"),
+        (fallen, "abandoned_gateways_01"),
+        (lgate, "distantstars_init_00"),
+    ] {
+        initializer.clone_into(&mut graph.systems.get_mut(&system).expect("it").initializer);
+    }
+    let dropped = |graph: &GalaxyGraph, profile| exported_graph_as(graph, NAME, profile).1.dropped;
+    let plain = dropped(&graph, ScenarioProfile::Plain);
+    let paint = dropped(&graph, ScenarioProfile::PaintAGalaxy);
+    for system in [overlord, colony, fallen] {
+        let active = true;
+        graph.bypasses.push(BypassLink::Gateway { system, active });
+    }
+    graph.bypasses.push(BypassLink::LGate { system: lgate });
+    assert_eq!(dropped(&graph, ScenarioProfile::Plain), plain);
+    assert_eq!(
+        dropped(&graph, ScenarioProfile::PaintAGalaxy),
+        DroppedBypasses {
+            gateways: paint.gateways + 2,
+            lgates: paint.lgates + 1,
+            ..paint
+        }
+    );
 }

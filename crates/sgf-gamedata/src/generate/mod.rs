@@ -52,7 +52,7 @@ const BELT_STREAM: u64 = 0x6265_6C74;
 /// The classes the game never spawns, each with the scripted effect that sets its deposits
 /// wherever the game makes one (`common/scripted_effects/archaeology_event_effects.txt`). A
 /// class of no spawn odds that is not listed gets no deposits.
-const DEPOSIT_EFFECTS: [(&str, &str); 1] = [("pc_relic", "relic_world_deposits")];
+pub const DEPOSIT_EFFECTS: [(&str, &str); 1] = [("pc_relic", "relic_world_deposits")];
 /// The `class` of the star classes the game names from its black hole names.
 const BLACK_HOLE: &str = "black_hole";
 

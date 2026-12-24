@@ -67,7 +67,7 @@ const OF_THE_OFFER: [&str; 2] = ["create_message", "optimize_memory"];
 
 /// The variables of an empire that count the leaders it hired: one spaces the offers, and the
 /// other is what the memory vaults multiply.
-const COUNTERS: [&str; 2] = ["paragon_chance_negative", "paragon_memory_vault"];
+pub const COUNTERS: [&str; 2] = ["paragon_chance_negative", "paragon_memory_vault"];
 
 /// The flags every hire leaves on an empire: one spaces the offers, and the other marks an
 /// empire with a scientist of level four.

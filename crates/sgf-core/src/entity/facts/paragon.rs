@@ -49,7 +49,7 @@ pub fn trait_story<T: AsRef<str>>(traits: &[T]) -> Option<&'static TraitStory> {
 }
 
 /// How far a leader with a trait has come, which the empire they serve holds.
-pub(crate) struct TraitProgress {
+pub struct TraitProgress {
     trait_key: &'static str,
     /// The flag the hire sets, which the events that count further can ask for.
     pub country_flag: &'static str,
@@ -82,7 +82,7 @@ const TRAIT_PROGRESS: [TraitProgress; 3] = [
 ];
 
 /// What the empire of a leader with the traits `traits` holds of how far they have come.
-pub(crate) fn trait_progress(traits: &[&str]) -> Option<&'static TraitProgress> {
+pub fn trait_progress(traits: &[&str]) -> Option<&'static TraitProgress> {
     TRAIT_PROGRESS
         .iter()
         .find(|progress| traits.contains(&progress.trait_key))

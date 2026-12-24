@@ -78,7 +78,7 @@ impl Converted {
 
 /// The game's start-system star flags (`has_special_star_flag_trigger`), which a system no
 /// empire starts in does not carry: origins look for them near a capital.
-const EMPIRE_START_FLAGS: [&str; 6] = [
+pub const EMPIRE_START_FLAGS: [&str; 6] = [
     "empire_home_system",
     "empire_cluster",
     "neighbor_t1",

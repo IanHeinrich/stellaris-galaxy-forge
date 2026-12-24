@@ -79,9 +79,9 @@ pub(crate) const AUTOMATIC_INITIALIZER_FLAG: &str = "painted_galaxy_automatic_in
 /// The star flag both ends of the n-th wormhole pair carry, `n` appended.
 pub(crate) const WORMHOLE_FLAG_PREFIX: &str = "painted_galaxy_wormhole_";
 /// The star flag beside it that keeps an empire from spawning on the pair.
-pub(crate) const EMPIRE_CLUSTER: &str = "empire_cluster";
+pub const EMPIRE_CLUSTER: &str = "empire_cluster";
 /// The game's own initializer for Sol, the one a Sol seat is meant to stand on.
-pub(crate) const SOL_INITIALIZER: &str = "sol_system_initializer";
+pub const SOL_INITIALIZER: &str = "sol_system_initializer";
 /// The mod's Steam Workshop item.
 pub const WORKSHOP_ID: &str = "3532904115";
 

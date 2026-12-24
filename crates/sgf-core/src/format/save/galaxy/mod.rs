@@ -406,7 +406,7 @@ fn game_setup(node: &Node, src: &[u8]) -> GameSetup {
 
 /// Set by `situation.1999` on day one, three games in ten with Nemesis, for the Kaleidoscope
 /// to come.
-const KALEIDOSCOPE_FLAG: &str = "kaleidoscope_will_spawn";
+pub const KALEIDOSCOPE_FLAG: &str = "kaleidoscope_will_spawn";
 
 fn kaleidoscope(flags: &[Flag]) -> bool {
     flags.iter().any(|flag| flag.name == KALEIDOSCOPE_FLAG)
