@@ -1,8 +1,10 @@
 use std::sync::Arc;
 
 use super::game_data::draw_rolled_stars;
+use super::report::rows_written;
 use super::{Created, OpResult, Session};
-use crate::format::Format;
+use crate::document::Document;
+use crate::format::{self, Format};
 use crate::ops::switches::Level;
 use crate::ops::{self, Applied, DetailsReach, Op, OpError, Subject};
 use crate::projections::galaxy::{BypassLink, GalaxyGraph, Wayline, Waystation};
@@ -34,7 +36,7 @@ impl Session {
         let applied = ops::apply(self, op)?;
         self.draw_stars();
         let result = result(
-            self.format(),
+            &self.doc,
             &self.graph,
             self.history.undo_len() + 1,
             &applied,
@@ -52,13 +54,12 @@ impl Session {
     pub fn undo(&mut self) -> Result<Option<OpResult>, OpError> {
         let seq = self.history.undo_len();
         let before = Derived::of(&self.graph);
-        let format = self.format();
         let rolled = self.rolls_stars();
         let Some(applied) = self.history.undo(&mut self.doc, &mut self.graph)? else {
             return Ok(None);
         };
         draw_rolled_stars(rolled, &mut self.graph, &self.stars);
-        let result = result(format, &self.graph, seq, applied, &before, true);
+        let result = result(&self.doc, &self.graph, seq, applied, &before, true);
         self.journal.undid(seq - 1, &applied.description);
         let reach = applied.op.reach().details;
         Ok(Some(self.finish(result, reach)))
@@ -69,13 +70,12 @@ impl Session {
     pub fn redo(&mut self) -> Result<Option<OpResult>, OpError> {
         let seq = self.history.undo_len() + 1;
         let before = Derived::of(&self.graph);
-        let format = self.format();
         let rolled = self.rolls_stars();
         let Some(applied) = self.history.redo(&mut self.doc, &mut self.graph)? else {
             return Ok(None);
         };
         draw_rolled_stars(rolled, &mut self.graph, &self.stars);
-        let result = result(format, &self.graph, seq, applied, &before, false);
+        let result = result(&self.doc, &self.graph, seq, applied, &before, false);
         self.journal.redid();
         let reach = applied.op.reach().details;
         Ok(Some(self.finish(result, reach)))
@@ -157,13 +157,14 @@ impl Derived {
 /// What `applied` did, or what undoing it did when `undone`. Its issues are left for
 /// [`Session::finish`] to fill.
 fn result(
-    format: &dyn Format,
+    doc: &Document,
     graph: &GalaxyGraph,
     seq: usize,
     applied: &Applied,
     before: &Derived,
     undone: bool,
 ) -> OpResult {
+    let format = format::of(doc.kind());
     let mut touched: Vec<u32> = applied.touched.iter().flat_map(|s| s.systems()).collect();
     touched.sort_unstable();
     touched.dedup();
@@ -199,6 +200,7 @@ fn result(
         inverse: applied.inverse.clone(),
         subjects: applied.touched.clone(),
         touched,
+        rows: rows_written(doc, applied),
         waystations: (graph.waystations != before.waystations).then(|| graph.waystations.clone()),
         waylines: (graph.waylines != before.waylines).then(|| graph.waylines.clone()),
         bypasses: (graph.bypasses != before.bypasses).then(|| graph.bypasses.clone()),

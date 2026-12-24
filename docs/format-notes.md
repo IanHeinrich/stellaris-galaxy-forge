@@ -357,7 +357,10 @@ for planets or deposits.
   fleet 557 is one.
 - A system's `aura_presence` and `ftl_inhibitor_presence` list ships, not
   fleets: those in it with an aura, and the starbases' that stop a fleet
-  passing. Both follow `fleet_presence` and are absent when empty.
+  passing. Both follow `fleet_presence` and are absent when empty. On load
+  4.6.2 drops the ids of ships that are gone, and the key with its last id.
+- A fleet that follows or merges into a fleet that is gone drops the order
+  within a day, as it does when the game destroys that fleet (4.6.2).
 - A mobile fleet names its row of the top-level `fleet_template` table in
   its own `fleet_template`, and the row names it back in `fleet`. The
   owner lists the row in `fleet_template_manager={ fleet_template={ } }`,
@@ -521,11 +524,14 @@ for planets or deposits.
   owner's `owned_planets` and `controlled_colonies`, and the planet
   leaves `controlled_planets`. The colony entry itself becomes a
   tombstone at the next month, and the planet's `colony` keeps the id
-  (4.6.2). The owner's queues at the planet get
+  (4.6.2). A later colony takes the slot one generation on, and then the
+  kept id has no row at all. 8 of 98 local saves have such an id, and none
+  has a standing colony that names a district without a row. The owner's
+  queues at the planet get
   `owner=4294967295`. The orbital ring's starbase and its `build_queue`
   become `=none`, and an event then places a ruined ring. When the
   editor removes a colony, it also tombstones the colony, its districts,
-  zones and buildings, the ring's ship and fleet, and the construction
+  zone slots (4.6), zones and buildings, the ring's ship and fleet, and the construction
   items in the ring's queues, whose `items` list them. It takes the
   planet's `colony` key and the ring out of the system's `starbases` and
   `fleet_presence` and the owner's `owned_fleets`. It writes no ruin. A
@@ -536,6 +542,32 @@ for planets or deposits.
   are left to the game. After its own removal the game dropped the first
   two within a month; left by the editor, they have not been tried in
   game.
+- A colony's `districts` name rows of the top-level `districts`, and its
+  buildings hang off those. Up to 4.5 a district lists its zones in
+  `zones={ }`. From 4.6 it lists `zone_slots={ }`, rows of a top-level
+  `zone_slots` table, and each slot names one zone, as in
+  `340={ zone_slot="slot_city_government" zone=243 }`. An empty slot has
+  no `zone`. A zone lists its buildings in `buildings={ }` in every
+  version.
+- `destroy_colony` on two colonies of a late 4.6.2 save turned most of
+  their slots, zones and buildings to `<id>=none` within a day. The
+  capital district's `slot_city_government` slot and its `zone_default`
+  zone were still live after a month, and so were three buildings of one
+  colony. No live slot named a dead zone, before or after. That save also
+  had 47 live slots that no district names and six live districts that no
+  colony holds, so the game leaves some rows behind.
+- When the game destroys a colony, its governor stays alive with no
+  `location`, and the AI posts them again within a month. A governor whose
+  `location` still names the dead colony counts as unassigned at once: the
+  leader window offers them a post, and the AI gives them one within a day.
+  A general whose army is gone counts as unassigned too. I haven't checked
+  whether the AI posts such a general again. If a sector's `local_capital`
+  names the dead colony on load, the log gets `Invalid context switch
+  [sector_capital]` and the game removes the sector within a day (4.6.2).
+- A colony with an Orbital Ring doesn't take the ring along when only its
+  planet changes system. After a month the ring's fleet, ship and starbase
+  were still in the old system, and the colony kept the ring's housing,
+  stability and amenities (4.6.2).
 - A country's `capital` is a colony id. A colony names what it builds in
   `construction.item_mgr.items` by `planet=<colony>` inside the item's
   `buildable_*` block, and its queues are the planet's `build_queue` and
@@ -1246,8 +1278,9 @@ for planets or deposits.
   `set_variable` writes the same form and a variable at 0 keeps its line.
   Variables written by hand in a block the save already had all loaded,
   and `change_variable` raised them from there, before and after another
-  save. On an empire without the variable it starts from 0. A block
-  written into an empire that had none has not been tried in game. The Arc
+  save. On an empire without the variable it starts from 0. A block of two
+  counters, written into an empire that had none, was unchanged on load and
+  after two days of play (4.6.2). The Arc
   Furnace raises `arc_furnace_counter` in its first stage's
   `on_build_start`, not when it is finished. Its stage modifiers and
   deposits come from the events its stages fire, each removing the
@@ -2318,9 +2351,9 @@ Id-keyed tables cross-reference each other, often in both directions.
 ## 4.5 (Cygnus)
 
 These are the shape changes seen in the 4.5 sample save
-(`testdata/4.5-day-one.sav`), besides the flag colours above. The core
-reads only `station` among them. The save loads, validates and round-trips
-byte-identically with no change to the reader.
+(`testdata/4.5-day-one.sav`), besides the flag colours above. The save
+loads, validates and round-trips byte-identically with no change to the
+reader.
 
 - `galactic_object.<id>.arm=<0..2>` names the system's spiral arm. 590
   of the sample's 601 systems have it. It comes after `hyperlane` and
@@ -2332,6 +2365,34 @@ byte-identically with no change to the reader.
   `properties` block. `is_boss`, `garrison` and `spawn_debris` stay in
   `settings`. 3.4 has `station` on the fleet itself.
 - `pop_groups` is restructured.
+
+## 4.6 (Willpower)
+
+These are the shape changes in the 4.6 sample save
+(`testdata/4.6-day-one.sav`).
+
+- A district lists `zone_slots` in place of `zones`, and the slots are a
+  new top-level table. See the colony notes under [Galaxy](#galaxy).
+- 39 of the sample's 101 districts hold only `type`, `level` and `killed`,
+  and no colony lists them.
+- Most coordinates end with `randomized=no`. In 4.4 and 4.5 the key is only
+  on those that say `yes`.
+- A planet lists its structures in `megastructures={ }` in place of
+  `megastructure=<id>`.
+- A starbase has `design_required_components=<n>`.
+- A leader has `background_stratum`.
+- `ideologies={ ideologies={ } }` is a new top-level table, empty on day
+  one. Its rows name their leaders in `advocates`. The `galaxy` block has
+  `ideologies_enabled` and `ideology_reach_scaling`.
+
+The game reads some keys wherever they stand in their entry. With
+`megastructures`, `colonies` and `timed_modifier` moved to the end of every
+system, and `moons` and `deposits` to the end of every planet, a late save
+read the same, and the game wrote each key back in its usual place (4.6.2).
+Keys that repeat, such as `planet`, were not tried.
+
+Two systems 4 units apart load and play for a month. Their names overlap on
+the map and both can be clicked (4.6.2).
 
 ## Save locations
 

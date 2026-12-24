@@ -243,6 +243,16 @@ describe("what day one rolled and set up", () => {
     await openWith(OPEN_RESULT);
     expect(galaxy()).not.toContain(">Kaleidoscope<");
   });
+
+  it("stops saying so once an edit removes the flag, and says it again after undo", async () => {
+    await openWith(OPEN_RESULT, { galaxy: { kaleidoscope: true } });
+    const { applyDelta } = useGalaxyStore.getState();
+    applyDelta({ systems: [], global_flags: [], kaleidoscope: false });
+    expect(galaxy()).not.toContain(">Kaleidoscope<");
+
+    applyDelta({ systems: [], kaleidoscope: true });
+    expect(galaxy()).toContain(">Kaleidoscope<");
+  });
 });
 
 describe("the Prepare section", () => {

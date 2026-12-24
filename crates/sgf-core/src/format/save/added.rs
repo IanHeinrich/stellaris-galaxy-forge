@@ -14,8 +14,8 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::address;
 use crate::entity::views::EntityKind;
-use crate::format::save::alloc::{Appended, read_appended};
-use crate::format::save::{entity_at, entity_in};
+use crate::format::save::alloc::{Appended, entity_id, read_appended};
+use crate::format::save::entity_at;
 use crate::keys;
 use crate::ops::{MegastructureConstruction, Op};
 use crate::overlay::{Anchor, Overlay};
@@ -244,11 +244,6 @@ fn table_at(original: &[u8], index: &Index, at: usize) -> Option<Table> {
     let i = sections.partition_point(|s| s.stmt.end <= at);
     let section = sections.get(i).filter(|s| s.stmt.start <= at)?;
     Table::of_section(&scan::key_name(original, section))
-}
-
-/// The id of the `<id>={ … }` entity `bytes` hold; `None` for a tombstone or anything else.
-fn entity_id(bytes: &[u8]) -> Option<u32> {
-    entity_in(bytes).ok()??.key_str(bytes)?.parse().ok()
 }
 
 /// One row of a keyed table as the bytes now standing for it hold it.

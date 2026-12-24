@@ -116,6 +116,7 @@ impl Galaxy {
             })
             .unwrap_or_default();
         let player_country = player_countries.first().copied();
+        let global_flags = global_flags_of_index(index, src)?;
 
         let mut galaxy = Self {
             systems,
@@ -133,8 +134,8 @@ impl Galaxy {
             player_country,
             player_countries,
             lgate,
-            kaleidoscope: kaleidoscope(index, src)?,
-            global_flags: global_flags_of_index(index, src)?,
+            kaleidoscope: kaleidoscope(&global_flags),
+            global_flags,
             settings,
             names: Default::default(),
         };
@@ -266,10 +267,12 @@ impl GalaxyGraph {
         Ok(())
     }
 
-    /// Re-read the global flags, and the L-Gate, from `flags`, the `flags=` block as it now
-    /// stands. A galaxy with no L-Gate keeps none, whatever the flags say.
+    /// Re-read the global flags, and what they say of the Kaleidoscope and the L-Gate, from
+    /// `flags`, the `flags=` block as it now stands. A galaxy with no L-Gate keeps none,
+    /// whatever the flags say.
     pub fn refresh_lgate(&mut self, flags: &Node, src: &[u8]) {
         self.global_flags = read::flag_list(flags, src);
+        self.kaleidoscope = kaleidoscope(&self.global_flags);
         if self.lgate.is_some() {
             self.lgate = Some(lgate::read_flags(flags, src));
         }
@@ -405,12 +408,8 @@ fn game_setup(node: &Node, src: &[u8]) -> GameSetup {
 /// to come.
 const KALEIDOSCOPE_FLAG: &str = "kaleidoscope_will_spawn";
 
-fn kaleidoscope(index: &Index, src: &[u8]) -> Result<bool, ProjectionError> {
-    let Some(section) = index.section(keys::FLAGS) else {
-        return Ok(false);
-    };
-    let flags = read::section_node(keys::FLAGS, section, src)?;
-    Ok(flags.find(KALEIDOSCOPE_FLAG, src).is_some())
+fn kaleidoscope(flags: &[Flag]) -> bool {
+    flags.iter().any(|flag| flag.name == KALEIDOSCOPE_FLAG)
 }
 
 fn global_flags_of_index(index: &Index, src: &[u8]) -> Result<Vec<Flag>, ProjectionError> {

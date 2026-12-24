@@ -690,6 +690,9 @@ pub struct GalaxyDelta {
     /// The global flags as they now read, present only when an op rewrote them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub global_flags: Option<Vec<Flag>>,
+    /// Whether the Kaleidoscope is to come, present only when an op rewrote the global flags.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kaleidoscope: Option<bool>,
     /// The save's settings as they now read, present only when an op rewrote one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub settings: Option<archive::GalaxySettings>,
