@@ -21,6 +21,7 @@ pub mod trigger;
 pub mod view;
 
 pub use index::{CreatedCountry, FallenEmpire, Prescripted, RefSite, ScriptIndex, SiteKind};
+pub use scope::fires_event;
 pub use view::{
     BypassKind, BypassSource, LGateModTouch, LGateTouchKind, OwnerIdentity, OwnerTier,
     ROW_KIND_ORDER, ROW_LIMIT, ReferenceVia, SITE_LIMIT, ScenarioBypass, ScenarioBypasses,

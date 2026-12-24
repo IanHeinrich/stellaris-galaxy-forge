@@ -155,11 +155,10 @@ struct SystemModifiers<'a> {
 }
 
 impl SystemModifiers<'_> {
-    /// The scope `key`'s block runs in. `switch` and its cases, `random` and `this` keep the
-    /// scope here, which the shared rules leave to each walk.
+    /// The scope `key`'s block runs in.
     fn inside(&self, at: &Scopes<Scope>, key: &str) -> Scopes<Scope> {
         match key {
-            "random" | "this" => at.clone(),
+            "this" => at.clone(),
             "root" => at.entered(self.root),
             _ => at.descend(key, || opens(key)),
         }

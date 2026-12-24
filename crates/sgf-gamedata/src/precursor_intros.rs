@@ -31,6 +31,10 @@ use crate::GameData;
 use crate::install::script::{Names, Variables};
 use crate::install::walk::{self, Branch, Flow, Scan, Script, Statement, Visitor};
 use crate::scripts::ScriptIndex;
+use crate::scripts::scope::{
+    CHANCE_FIELDS, FlagVerb, PLANET_HOLDERS, Wrapper, fires_event, flag_word, is_guard,
+    planet_flag, wrapper,
+};
 
 /// The on_action whose `random_events` hold the intros.
 pub const SURVEY_ON_ACTION: &str = "on_survey_planet";
@@ -52,23 +56,10 @@ const HAS_EVENT_CHAIN: &str = "has_event_chain";
 /// The blocks of an event that run its effects.
 const EFFECT_BLOCKS: [&str; 3] = ["immediate", "option", "after"];
 
-/// The keys that fire an event.
-const EVENT_KEYS: [&str; 5] = [
-    "country_event",
-    "ship_event",
-    "planet_event",
-    "fleet_event",
-    "event",
-];
-
-/// The keys of an option that are not effects.
-const OPTION_FIELDS: [&str; 11] = [
-    "chance",
-    "modifier",
+/// The keys of an option that are not effects, beside its trigger, its tooltips and
+/// [`CHANCE_FIELDS`].
+const OPTION_FIELDS: [&str; 6] = [
     "name",
-    "custom_tooltip",
-    "tooltip",
-    "trigger",
     "allow",
     "ai_chance",
     "response_text",
@@ -294,7 +285,7 @@ fn replay(gd: &GameData, id: &str) -> Option<IntroReplay> {
     let script = Script::of_file(src, names);
     let scope = match event.key_str(src) {
         Some("ship_event") => Scope::Ship,
-        Some("planet_event") => Scope::Planet,
+        Some("planet_event" | "carrier_event") => Scope::Planet,
         Some("country_event") => Scope::Country,
         _ => Scope::Other("the event's scope".to_owned()),
     };
@@ -473,8 +464,7 @@ fn set_flags(
                         }
                         Scan::Skip
                     }
-                    "limit" | "trigger" => Scan::Skip,
-                    key if EVENT_KEYS.contains(&key) => Scan::Skip,
+                    key if is_guard(key) || fires_event(key) => Scan::Skip,
                     _ => Scan::Enter,
                 },
             );
@@ -613,10 +603,12 @@ impl Reader<'_> {
     /// A flag set on the owner, the planet surveyed or its system by `key`, its name ending
     /// in the id of the scope that follows its `@`.
     fn flag(&mut self, at: &At, key: &str, value: Option<String>) {
-        let holder = match (key, &at.scope) {
-            ("set_country_flag", Scope::Country) => PrecursorScope::Country,
-            ("set_planet_flag", Scope::Planet) => PrecursorScope::Planet,
-            ("set_star_flag", Scope::System) => PrecursorScope::System,
+        let holder = match (flag_word(key), &at.scope) {
+            (Some((_, "country")), Scope::Country) => PrecursorScope::Country,
+            (Some((_, held)), Scope::Planet) if PLANET_HOLDERS.contains(&held) => {
+                PrecursorScope::Planet
+            }
+            (Some((_, "star")), Scope::System) => PrecursorScope::System,
             _ => return self.unknown(at, &format!("{key} on {}", at.scope.said())),
         };
         let Some(flag) = value else {
@@ -735,9 +727,10 @@ impl Reader<'_> {
         let delayed = DELAYS
             .iter()
             .any(|delay| node.find(delay, script.src()).is_some());
-        match delayed {
-            true => self.skip(format!("{key} {id}, delayed")),
-            false => self.unknown(at, &format!("{key} {id}")),
+        match at.scope {
+            _ if delayed => self.skip(format!("{key} {id}, delayed")),
+            Scope::Ship | Scope::Planet => self.skip(format!("{key} {id} on {}", at.scope.said())),
+            _ => self.unknown(at, &format!("{key} {id}")),
         }
     }
 }
@@ -784,22 +777,24 @@ impl Visitor for Reader<'_> {
     fn statement(&mut self, script: &Script<'_>, at: &At, statement: Statement<'_>) -> Flow {
         let Statement { key, value, node } = statement;
         let value = value.map(str::to_owned);
-        match key {
-            "limit" | "tooltip" => {}
-            _ if OPTION_FIELDS.contains(&key) => {}
-            "hidden_effect" => {
+        match wrapper(key) {
+            Some(Wrapper::Guard | Wrapper::Text) => return Flow::Go,
+            Some(Wrapper::Same) => {
                 walk::block(self, script, at, node);
+                return Flow::Go;
             }
-            "random_list" | "locked_random_list" | "random" => {
+            Some(Wrapper::Chance) => {
                 let inner = At {
                     conditional: true,
                     ..at.clone()
                 };
                 walk::block(self, script, &inner, node);
+                return Flow::Go;
             }
-            _ if key.parse::<f64>().is_ok() => {
-                walk::block(self, script, at, node);
-            }
+            Some(Wrapper::Branch) | None => {}
+        }
+        match key {
+            _ if OPTION_FIELDS.contains(&key) || CHANCE_FIELDS.contains(&key) => {}
             "set_global_flag" if value.as_deref().is_some_and(named_by_scope) => {
                 let flag = value.unwrap_or_default();
                 self.unknown(at, &format!("{key} {flag}, named by its scope"));
@@ -807,7 +802,9 @@ impl Visitor for Reader<'_> {
             "set_country_flag" if value.as_deref().is_some_and(named_by_scope) => {
                 self.flag(at, key, value);
             }
-            "set_planet_flag" | "set_star_flag" => self.flag(at, key, value),
+            _ if key == "set_star_flag" || planet_flag(key) == Some(FlagVerb::Set) => {
+                self.flag(at, key, value);
+            }
             "create_archaeological_site" | "add_deposit" | "add_anomaly" | "prevent_anomaly" => {
                 self.place(script, at, key, value, node);
             }
@@ -835,7 +832,7 @@ impl Visitor for Reader<'_> {
                 }
             }
             _ if GRANTS.contains(&key) => self.skip(key.to_owned()),
-            _ if EVENT_KEYS.contains(&key) => self.event(script, at, key, node),
+            _ if fires_event(key) => self.event(script, at, key, node),
             _ => {
                 if let Some(scope) = at.scope_of(key) {
                     if node.scalar_span().is_none() {

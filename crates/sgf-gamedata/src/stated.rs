@@ -15,7 +15,7 @@ use sgf_core::views::details::{
 
 use crate::initializers::{Origin, source_line};
 use crate::install::script::{self, Def, Range};
-use crate::scripts::scope::{is_guard, keeps_scope, keeps_system_scope};
+use crate::scripts::scope::{FlagVerb, is_guard, keeps_scope, keeps_system_scope, planet_flag};
 
 /// The keys of a `planet` or `moon` block the reader models.
 const BODY_KEYS: [&str; 19] = [
@@ -63,8 +63,9 @@ const SYSTEM_KEYS: [&str; 18] = [
     "namelist",
 ];
 
-/// The statements of a body's `init_effect` the reader models.
-const BODY_EFFECTS: [&str; 18] = [
+/// The statements of a body's `init_effect` the reader models, beside those that set a planet
+/// flag.
+const BODY_EFFECTS: [&str; 17] = [
     "add_deposit",
     "set_deposit",
     "clear_deposits",
@@ -76,7 +77,6 @@ const BODY_EFFECTS: [&str; 18] = [
     "set_planet_entity",
     "change_pc",
     "set_planet_size",
-    "set_planet_flag",
     "set_star_flag",
     "prevent_anomaly",
     "add_anomaly",
@@ -195,13 +195,15 @@ pub(crate) fn body(node: &Node, def: &Def, origin: &Origin) -> StatedBody {
         let scalar = child.scalar_str(src);
         if BODY_KEYS.contains(&key) && !readable(node, at, key, def) {
             out.unread_ring |= key == "has_ring";
-            out.other_keys.push(raw(node, at, key, src, origin, &[]));
+            out.other_keys
+                .push(raw(node, at, key, src, origin, |_| false));
             continue;
         }
         match key {
             "satellite_naming_policy" => {
                 out.satellite_naming = scalar.map(str::to_owned);
-                out.other_keys.push(raw(node, at, key, src, origin, &[]));
+                out.other_keys
+                    .push(raw(node, at, key, src, origin, |_| false));
             }
             "flags" => out.flags.extend(items(child, src)),
             "deposit_blockers" => out.no_blockers = scalar == Some("none"),
@@ -213,7 +215,9 @@ pub(crate) fn body(node: &Node, def: &Def, origin: &Origin) -> StatedBody {
             "home_planet" => out.home_planet = scalar == Some("yes"),
             "init_effect" => body_effects(child, def, origin, &mut out),
             _ if BODY_KEYS.contains(&key) => {}
-            _ => out.other_keys.push(raw(node, at, key, src, origin, &[])),
+            _ => out
+                .other_keys
+                .push(raw(node, at, key, src, origin, |_| false)),
         }
     }
     out
@@ -227,12 +231,12 @@ fn body_effects(block: &Node, def: &Def, origin: &Origin, out: &mut StatedBody) 
         };
         if !body_effect(block, at, key, def, out) {
             if keeps_scope(key) {
-                out.class_by_script |= within(child, src, &["change_pc"]) > 0;
+                out.class_by_script |= within(child, src, |key| key == "change_pc") > 0;
                 out.ambient_objects
                     .extend(ambient_objects(child, src, true));
             }
             out.script
-                .push(raw(block, at, key, src, origin, &BODY_EFFECTS));
+                .push(raw(block, at, key, src, origin, models_on_body));
         }
     }
 }
@@ -343,7 +347,7 @@ fn body_effect(block: &Node, at: usize, key: &str, def: &Def, out: &mut StatedBo
             };
             out.changed_size = Some(script::whole(size));
         }
-        "set_planet_flag" | "set_star_flag" => {
+        _ if key == "set_star_flag" || planet_flag(key) == Some(FlagVerb::Set) => {
             let Some(flag) = owned(scalar) else {
                 return false;
             };
@@ -407,7 +411,8 @@ pub(crate) fn system(node: &Node, def: &Def, origin: &Origin) -> StatedSystem {
         let scalar = child.scalar_str(src);
         let number = || def.number_at(node, at);
         if SYSTEM_KEYS.contains(&key) && !readable(node, at, key, def) {
-            out.other_keys.push(raw(node, at, key, src, origin, &[]));
+            out.other_keys
+                .push(raw(node, at, key, src, origin, |_| false));
             continue;
         }
         match key {
@@ -422,7 +427,9 @@ pub(crate) fn system(node: &Node, def: &Def, origin: &Origin) -> StatedSystem {
             "neighbor_system" => out.neighbors.extend(neighbor(child, def)),
             "init_effect" => system_effects(child, src, origin, starbase, &mut out),
             _ if SYSTEM_KEYS.contains(&key) => {}
-            _ => out.other_keys.push(raw(node, at, key, src, origin, &[])),
+            _ => out
+                .other_keys
+                .push(raw(node, at, key, src, origin, |_| false)),
         }
     }
     out
@@ -460,8 +467,9 @@ fn system_effects(
             _ => false,
         };
         if !modelled {
-            out.script
-                .push(raw(block, at, key, src, origin, &SYSTEM_EFFECTS));
+            out.script.push(raw(block, at, key, src, origin, |key| {
+                SYSTEM_EFFECTS.contains(&key)
+            }));
         }
     }
 }
@@ -535,27 +543,32 @@ fn collect_ambient(node: &Node, src: &[u8], same_scope: bool, out: &mut Vec<Stri
     }
 }
 
-/// How many statements keyed one of `keys` lie below `node`, through blocks that keep the
+fn models_on_body(key: &str) -> bool {
+    BODY_EFFECTS.contains(&key) || planet_flag(key) == Some(FlagVerb::Set)
+}
+
+/// How many statements whose key `counts` lie below `node`, through blocks that keep the
 /// system scope they are written in.
-fn within(node: &Node, src: &[u8], keys: &[&str]) -> u32 {
+fn within(node: &Node, src: &[u8], counts: fn(&str) -> bool) -> u32 {
     node.children()
         .iter()
         .map(|child| match child.key_str(src) {
-            Some(key) if keys.contains(&key) => 1,
-            Some(key) if keeps_system_scope(key) && !is_guard(key) => within(child, src, keys),
+            Some(key) if counts(key) => 1,
+            Some(key) if keeps_system_scope(key) && !is_guard(key) => within(child, src, counts),
             _ => 0,
         })
         .sum()
 }
 
-/// `node`, keyed `key`, as written, with the statements keyed one of `modelled` inside it.
+/// `node`, keyed `key`, as written, with a count of the statements inside it whose key is
+/// `modelled`.
 fn raw(
     parent: &Node,
     at: usize,
     key: &str,
     src: &[u8],
     origin: &Origin,
-    modelled: &[&str],
+    modelled: fn(&str) -> bool,
 ) -> RawStatement {
     let node = &parent.children()[at];
     let inside = match keeps_system_scope(key) {

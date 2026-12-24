@@ -12,6 +12,7 @@ use sgf_core::cst::Node;
 use crate::install::script::{Def, written};
 use crate::install::walk::Script;
 use crate::registries::scripted_triggers::ScriptedTriggers;
+use crate::scripts::scope::{FlagVerb, planet_flag};
 
 /// How deep scripted triggers may call each other before the answer is unknown.
 pub(crate) const MAX_DEPTH: usize = 16;
@@ -85,7 +86,7 @@ pub enum Condition {
     HasDeposit(String),
     /// `has_modifier = …`: a timed or permanent modifier of the subject.
     HasModifier(String),
-    /// `has_planet_flag = …`.
+    /// `has_planet_flag = …`, or `has_carrier_flag = …`.
     PlanetFlag(String),
     /// `has_deposit_for = …`: a deposit worked by that station class.
     DepositFor(String),
@@ -512,7 +513,7 @@ impl Compiler<'_> {
             "has_climate" => named(Condition::Climate),
             "has_deposit" => named(Condition::HasDeposit),
             "has_modifier" => named(Condition::HasModifier),
-            "has_planet_flag" => named(Condition::PlanetFlag),
+            _ if planet_flag(key) == Some(FlagVerb::Has) => named(Condition::PlanetFlag),
             "has_deposit_for" => named(Condition::DepositFor),
             "is_star" => flag(Condition::Star),
             "is_primary_star" => flag(Condition::PrimaryStar),

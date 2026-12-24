@@ -27,6 +27,7 @@ use crate::registries::governments::Assigned;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::scripted_triggers::ScriptedTriggers;
 use crate::requirements::{Empire, Holding};
+use crate::scripts::scope::{CHANCE_FIELDS, FlagVerb, Wrapper, planet_flag, wrapper};
 
 /// The scripted effect that sets a pre-FTL country's age.
 const SET_AGE: &str = "set_pre_ftl_age_effect";
@@ -37,13 +38,12 @@ const NUKE: &str = "nuke_pre_ftls_effect";
 
 /// What the replays leave out on purpose: the buildings, which stay as they are; the colony,
 /// which the op itself takes; and the roll of a planet's features.
-const SKIPPED: [&str; 6] = [
+const SKIPPED: [&str; 5] = [
     "add_building",
     "remove_all_buildings",
     "remove_building",
     "destroy_colony",
     "reroll_planet",
-    "custom_tooltip",
 ];
 
 /// An edit of a pre-FTL civilisation, and what the game's scripts would do that it leaves out.
@@ -332,8 +332,10 @@ impl<'a> Replay<'a> {
         };
         match (key, value) {
             ("add_deposit", Some(kind)) => deposits.push(kind.to_owned()),
-            ("set_planet_flag" | "set_carrier_flag", Some(flag))
-                if nuked && !flag.contains(['@', '$', '[']) =>
+            (_, Some(flag))
+                if nuked
+                    && planet_flag(key) == Some(FlagVerb::Set)
+                    && !flag.contains(['@', '$', '[']) =>
             {
                 push(&mut self.world.flags, flag);
             }
@@ -468,12 +470,24 @@ impl Visitor for Replay<'_> {
     fn statement(&mut self, script: &Script<'_>, at: &At, statement: Statement<'_>) -> Flow {
         let Statement { key, value, node } = statement;
         let gd = self.gd;
-        match key {
-            "limit" => {}
-            _ if SKIPPED.contains(&key) => {}
-            "hidden_effect" => {
+        match wrapper(key) {
+            Some(Wrapper::Guard | Wrapper::Text) => return Flow::Go,
+            Some(Wrapper::Same) => {
                 walk::block(self, script, at, node);
+                return Flow::Go;
             }
+            Some(Wrapper::Chance) => {
+                let inner = At {
+                    conditional: true,
+                    ..*at
+                };
+                walk::block(self, script, &inner, node);
+                return Flow::Go;
+            }
+            Some(Wrapper::Branch) | None => {}
+        }
+        match key {
+            _ if SKIPPED.contains(&key) || CHANCE_FIELDS.contains(&key) => {}
             "switch" => self.switch(script, at, node),
             "capital_scope" if at.scope == Scope::Country => {
                 let inner = At {

@@ -10,8 +10,9 @@
 //! planet flag set or removed, and a planet's class or size changed. They are kept on the
 //! scope they run in: the system, the body the structure is built at, every system planet
 //! passing a `limit`, or the owner. Anything else a construction does, such as a planet's
-//! model, an event chain or a country modifier, is not written, and a kept effect the walk
-//! cannot place is listed as unfollowed rather than guessed. Of the class and size changes,
+//! model, an event chain or a country modifier, is not written. A kept effect the walk cannot
+//! place is listed as unfollowed rather than guessed, and so is a block that is neither a
+//! scope nor one of [`UNLISTED`], such as `create_nebula`. Of the class and size changes,
 //! only those of the structure's own body are written, and only when the caller asks.
 //!
 //! What a finished structure does to the shape of its system, the rows and planets it
@@ -37,22 +38,54 @@ use crate::condition::Condition;
 use crate::install::script::{Def, Names};
 use crate::install::walk::{self, Branch, Flow, Script, Statement, Visitor};
 use crate::scripts::ScriptIndex;
+use crate::scripts::scope::{
+    CHANCE_FIELDS, FlagVerb, Wrapper, fires_event, flag_word, opens_scope, planet_flag, wrapper,
+};
 
 /// How many events deep the walk follows, from the type's own hooks.
 const MAX_EVENTS: usize = 1;
 /// The hooks of a stage that run as it is built, in the order they run.
 const HOOKS: [&str; 2] = ["on_build_start", "on_build_complete"];
-/// The keys that fire an event in the scope they stand in.
-const EVENT_KEYS: [&str; 6] = [
-    "country_event",
-    "planet_event",
-    "ship_event",
-    "fleet_event",
-    "pop_event",
-    "event",
-];
 /// The blocks an event runs when it fires.
 const EVENT_BLOCKS: [&str; 2] = ["immediate", "after"];
+/// Effects whose blocks are not listed as left out: a message, the empire's own affairs, a
+/// name, a model or a place, and the rows, planets and belts [`layout`] lays out.
+const UNLISTED: [&str; 22] = [
+    "abort_special_project",
+    "add_emitter_to_ideology",
+    "add_event_chain_counter",
+    "add_opinion_modifier",
+    "add_resource",
+    "add_tech_progress",
+    "add_threat",
+    "add_timeline_event",
+    "add_victory_score",
+    "begin_event_chain",
+    "complete_special_project",
+    "create_message",
+    "get_galaxy_setup_value",
+    "give_technology",
+    "remove_opinion_modifier",
+    "set_asteroid_belt",
+    "set_location",
+    "set_name",
+    "set_planet_entity",
+    "set_saved_date",
+    "set_surveyed",
+    "spawn_planet",
+];
+
+/// Whether `key`'s block, for which the walk knows no scope, moves to another all the same.
+/// `owner ?= { … }` is read as a bare `owner` and then the key `?`.
+fn other_scope(key: &str) -> bool {
+    key == "?" || opens_scope(&key.to_ascii_lowercase())
+}
+
+/// Whether `key`'s block, no scope, is an effect to list as left out.
+fn unknown_effect(key: &str) -> bool {
+    !UNLISTED.contains(&key) && !key.contains("_variable") && flag_word(key).is_none()
+}
+
 /// The `exists` a resolved guard asks when it asks that the structure has an owner.
 const OWNER_EXISTS: &str = "from";
 
@@ -94,6 +127,13 @@ pub struct Unfollowed {
     pub reshapes: bool,
     /// It stands in a `spawn_planet`, which [`layout`] walks as the planet it spawns.
     pub spawned: bool,
+    /// It is an effect the editor cannot write, and it runs wherever `behind` holds.
+    pub runs: bool,
+    /// The bodies it stands behind, as [`Construction::steps`] finds them: it runs only when
+    /// each of these holds for one of them.
+    pub behind: Vec<Target>,
+    /// How many of the steps come before it.
+    pub after: usize,
 }
 
 /// Where a step runs.
@@ -380,12 +420,7 @@ pub(crate) fn read(stages: &[&Def], scripts: &ScriptIndex) -> Construction {
             for record in record(stage, hook, scripts, MAX_EVENTS) {
                 match record {
                     Record::Effect(met) => keep(met, &mut out),
-                    Record::Note {
-                        what,
-                        owned,
-                        reshapes,
-                        spawned,
-                    } => note(what, owned, reshapes, spawned, &mut out),
+                    Record::Note(line) => note(line, &mut out),
                 }
             }
         }
@@ -411,9 +446,11 @@ pub(crate) fn record(def: &Def, hook: &str, scripts: &ScriptIndex, events: usize
                 Scope::Other("fromfromfrom".to_owned()),
             ],
             doubt: None,
+            behind: Vec::new(),
             owned: false,
             owner: false,
             spawned: false,
+            fields: Fields::None,
             events: 0,
             origin: def.node.key_str(&def.src).unwrap_or_default().to_owned(),
         };
@@ -427,15 +464,7 @@ pub(crate) fn record(def: &Def, hook: &str, scripts: &ScriptIndex, events: usize
 pub(crate) enum Record {
     Effect(Met),
     /// What the walk cannot read or follow, said as the script says it.
-    Note {
-        what: String,
-        /// It would run only when the structure has an owner.
-        owned: bool,
-        /// It would change a planet's class or size.
-        reshapes: bool,
-        /// It stands in a `spawn_planet`.
-        spawned: bool,
-    },
+    Note(Unfollowed),
 }
 
 /// An effect the walk read, and where it stood.
@@ -466,6 +495,15 @@ fn keep(met: Met, out: &mut Construction) {
         origin,
         ..
     } = met;
+    let unplaced = |what: String| Unfollowed {
+        what: walk::line(&origin, &what),
+        owned,
+        reshapes: effect.reshapes(),
+        spawned,
+        runs: false,
+        behind: Vec::new(),
+        after: 0,
+    };
     let target = match (&scope, &effect) {
         (Scope::Owner, Effect::ChangeVariable { .. } | Effect::CountryFlag { .. }) => Target::Owner,
         (Scope::System, Effect::StarFlag { .. }) => Target::System,
@@ -473,16 +511,13 @@ fn keep(met: Met, out: &mut Construction) {
         (Scope::Owner | Scope::Megastructure | Scope::Other(_), _)
         | (_, Effect::ChangeVariable { .. }) => {
             if effect.written() {
-                let what = format!("{effect:?} on {}", scope.name());
-                let line = walk::line(&origin, &what);
-                note(line, owned, effect.reshapes(), spawned, out);
+                note(unplaced(format!("{effect:?} on {}", scope.name())), out);
             }
             return;
         }
         (Scope::System, Effect::SetFlag(_) | Effect::RemoveFlag(_)) => return,
         (Scope::System, effect) if effect.reshapes() => {
-            let what = format!("{effect:?} on the system");
-            note(walk::line(&origin, &what), owned, true, spawned, out);
+            note(unplaced(format!("{effect:?} on the system")), out);
             return;
         }
         (Scope::System, _) => Target::System,
@@ -491,9 +526,7 @@ fn keep(met: Met, out: &mut Construction) {
     };
     if let Some(doubt) = doubt {
         if effect.written() {
-            let what = format!("{effect:?} {doubt}");
-            let line = walk::line(&origin, &what);
-            note(line, owned, effect.reshapes(), spawned, out);
+            note(unplaced(format!("{effect:?} {doubt}")), out);
         }
         return;
     }
@@ -505,21 +538,24 @@ fn keep(met: Met, out: &mut Construction) {
     });
 }
 
-/// List `what` as unfollowed once, owned only when every path to it is, in a `spawn_planet`
-/// only when every path to it is, and marked when any would change a planet's class or size.
-fn note(what: String, owned: bool, reshapes: bool, spawned: bool, out: &mut Construction) {
-    match out.unfollowed.iter_mut().find(|line| line.what == what) {
-        Some(line) => {
-            line.owned &= owned;
-            line.spawned &= spawned;
-            line.reshapes |= reshapes;
+/// List `line` as unfollowed once for each place it stands in, owned only when every path to it
+/// is, in a `spawn_planet` only when every path to it is, and marked when any would change a
+/// planet's class or size.
+fn note(line: Unfollowed, out: &mut Construction) {
+    let after = out.steps.len();
+    let same = |seen: &&mut Unfollowed| {
+        seen.what == line.what
+            && seen.runs == line.runs
+            && seen.behind == line.behind
+            && (line.behind.is_empty() || seen.after == after)
+    };
+    match out.unfollowed.iter_mut().find(same) {
+        Some(seen) => {
+            seen.owned &= line.owned;
+            seen.spawned &= line.spawned;
+            seen.reshapes |= line.reshapes;
         }
-        None => out.unfollowed.push(Unfollowed {
-            what,
-            owned,
-            reshapes,
-            spawned,
-        }),
+        None => out.unfollowed.push(Unfollowed { after, ..line }),
     }
 }
 
@@ -531,6 +567,16 @@ struct Recorder<'a> {
     records: Vec<Record>,
 }
 
+/// Whether the keys of a block name effects.
+#[derive(Clone, Copy, PartialEq)]
+enum Fields {
+    None,
+    /// They are the cases of a `switch`, whose own keys do.
+    Cases,
+    /// They are the parameters of an effect, down to the next scope the walk knows.
+    Effect,
+}
+
 /// Where the recorded walk stands.
 #[derive(Clone)]
 struct At {
@@ -539,6 +585,8 @@ struct At {
     frame: [Scope; 4],
     /// Why the effects here may not run, when a condition the walk cannot judge guards them.
     doubt: Option<String>,
+    /// The body scopes the walk left to stand here, with what guarded them.
+    behind: Vec<Target>,
     /// The effects here run only when the structure has an owner: they stand in the
     /// owner's scope, or behind a guard asking that it exists.
     owned: bool,
@@ -546,6 +594,7 @@ struct At {
     owner: bool,
     /// The effects here stand in a `spawn_planet`.
     spawned: bool,
+    fields: Fields,
     events: usize,
     /// The stage or event the walk is in, for what it lists as unfollowed.
     origin: String,
@@ -590,10 +639,20 @@ impl Visitor for Recorder<'_> {
         let Statement { key, value, node } = statement;
         let value = value.map(str::to_owned);
         match key {
-            "limit" | "custom_tooltip" | "tooltip" => {}
-            "hidden_effect" | "AND" => {
+            "AND" => {
                 walk::block(self, script, at, node);
             }
+            _ if let Some(wrapper) = wrapper(key) => match wrapper {
+                Wrapper::Guard | Wrapper::Text => {}
+                Wrapper::Same | Wrapper::Branch => {
+                    walk::block(self, script, at, node);
+                }
+                Wrapper::Chance if node.scalar_span().is_some() => {}
+                Wrapper::Chance => {
+                    walk::block(self, script, &at.by_chance(key), node);
+                }
+            },
+            _ if CHANCE_FIELDS.contains(&key) => {}
             "add_modifier" => {
                 let effect = match value {
                     Some(modifier) => Some(Effect::AddModifier { modifier, days: -1 }),
@@ -607,8 +666,14 @@ impl Visitor for Recorder<'_> {
             "remove_modifier" => self.keep_named(at, value, Effect::RemoveModifier, key),
             "add_deposit" => self.keep_named(at, value, Effect::AddDeposit, key),
             "remove_deposit" => self.keep_named(at, value, Effect::RemoveDeposit, key),
-            "set_planet_flag" => self.keep_named(at, value, Effect::SetFlag, key),
-            "remove_planet_flag" => self.keep_named(at, value, Effect::RemoveFlag, key),
+            _ if let Some(verb) = planet_flag(key) => match verb {
+                FlagVerb::Set => self.keep_named(at, value, Effect::SetFlag, key),
+                FlagVerb::SetTimed => {
+                    self.keep_named(at, script.field(node, "flag"), Effect::SetFlag, key);
+                }
+                FlagVerb::Remove => self.keep_named(at, value, Effect::RemoveFlag, key),
+                FlagVerb::Has => {}
+            },
             "set_star_flag" => {
                 self.keep_named(at, value, |flag| Effect::StarFlag { flag, set: true }, key)
             }
@@ -637,7 +702,7 @@ impl Visitor for Recorder<'_> {
                 None => self.unfollowed(at, &format!("{key} with a value that is not a number")),
             },
             "fire_on_action" => self.unfollowed(at, "fire_on_action"),
-            _ if EVENT_KEYS.contains(&key) => self.event(script, at, node),
+            _ if fires_event(key) => self.event(script, at, node),
             _ => {
                 if let Some(scope) = at.scope_of(key) {
                     if node.scalar_span().is_none() {
@@ -650,6 +715,18 @@ impl Visitor for Recorder<'_> {
                     && node.scalar_span().is_none()
                 {
                     let mut other = at.entering(Scope::Other(key.to_owned()), node, script);
+                    other.fields = match at.fields {
+                        _ if key == "switch" => Fields::Cases,
+                        Fields::Cases => Fields::None,
+                        Fields::None if other_scope(key) => Fields::None,
+                        Fields::None => {
+                            if unknown_effect(key) {
+                                self.unwritten(at, key);
+                            }
+                            Fields::Effect
+                        }
+                        Fields::Effect => Fields::Effect,
+                    };
                     other.spawned |= key == "spawn_planet";
                     walk::block(self, script, &other, node);
                 }
@@ -687,12 +764,15 @@ impl Recorder<'_> {
             return;
         };
         let mut inner = at.clone();
-        inner.frame = [
-            at.scope.clone(),
-            at.frame[0].clone(),
-            at.frame[1].clone(),
-            at.frame[2].clone(),
-        ];
+        inner.frame = match self.fired_from(script, at, node) {
+            Ok(frame) => frame,
+            Err(named) => {
+                let what = format!("event {id}, fired with {named}, which the walk cannot follow");
+                self.unfollowed(at, &what);
+                return;
+            }
+        };
+        inner.fields = Fields::None;
         inner.events += 1;
         inner.origin = id;
         let names = Names::of_file(
@@ -710,6 +790,40 @@ impl Recorder<'_> {
                 walk::block(self, &text, &inner, effects);
             }
         }
+    }
+
+    /// The `root`, `from`, `fromfrom` and `fromfromfrom` of the event `node` fires from `at`:
+    /// where it stands and what `at` came from, or what its `scopes` names, a scope past the
+    /// ones named being unknown. `Err` with the entry of `scopes` that names no scope the walk
+    /// knows.
+    fn fired_from(&self, script: &Script<'_>, at: &At, node: &Node) -> Result<[Scope; 4], String> {
+        let [root, from, fromfrom, _] = at.frame.clone();
+        let Some(scopes) = node.find("scopes", script.src()) else {
+            return Ok([at.scope.clone(), root, from, fromfrom]);
+        };
+        let mut frame = [
+            at.scope.clone(),
+            Scope::Other("from".to_owned()),
+            Scope::Other("fromfrom".to_owned()),
+            Scope::Other("fromfromfrom".to_owned()),
+        ];
+        for entry in scopes.children() {
+            let Some(key) = entry.key_str(script.src()) else {
+                continue;
+            };
+            let value = script.value(entry).unwrap_or_default();
+            let slot = match key.to_ascii_lowercase().as_str() {
+                "from" => 1,
+                "fromfrom" => 2,
+                "fromfromfrom" => 3,
+                _ => return Err(format!("{key} = {value}")),
+            };
+            frame[slot] = match at.scope_of(&value.to_ascii_lowercase()) {
+                Some(scope) if !matches!(scope, Scope::Other(_)) => scope,
+                _ => return Err(format!("{key} = {value}")),
+            };
+        }
+        Ok(frame)
     }
 
     /// `change_pc = class`, or the block form with its `class`. The block form that keeps the
@@ -759,16 +873,49 @@ impl Recorder<'_> {
     }
 
     fn note(&mut self, at: &At, what: &str, reshapes: bool) {
-        self.records.push(Record::Note {
-            what: walk::line(&at.origin, what),
-            owned: at.owned,
+        self.records.push(Record::Note(Unfollowed {
             reshapes,
-            spawned: at.spawned,
-        });
+            ..at.line(what)
+        }));
+    }
+
+    /// List effect `key`, which the walk reads and the editor cannot write.
+    fn unwritten(&mut self, at: &At, key: &str) {
+        self.records.push(Record::Note(Unfollowed {
+            runs: at.doubt.is_none(),
+            ..at.line(key)
+        }));
     }
 }
 
 impl At {
+    /// `what` as a line of what the walk could not place here.
+    fn line(&self, what: &str) -> Unfollowed {
+        Unfollowed {
+            what: walk::line(&self.origin, what),
+            owned: self.owned,
+            reshapes: false,
+            spawned: self.spawned,
+            runs: false,
+            behind: self.bodies(),
+            after: 0,
+        }
+    }
+
+    /// The bodies the effects here stand behind: the ones the walk left, and its own scope's.
+    fn bodies(&self) -> Vec<Target> {
+        let mut bodies = self.behind.clone();
+        let own = match &self.scope {
+            Scope::Host(guard) => Target::Host(guard.clone()),
+            Scope::Planets(guard) => Target::Planets(guard.clone()),
+            _ => return bodies,
+        };
+        if !bodies.contains(&own) {
+            bodies.push(own);
+        }
+        bodies
+    }
+
     /// The walk with `condition` guarding what follows: folded into a body scope's
     /// condition, marking what follows as owned when it only asks that the owner exists,
     /// and otherwise a doubt.
@@ -794,6 +941,13 @@ impl At {
                 }
             },
         }
+        at
+    }
+
+    /// The walk in the block of `key`, whose effects run by chance or a number of times.
+    fn by_chance(&self, key: &str) -> Self {
+        let mut at = self.clone();
+        at.doubt.get_or_insert_with(|| format!("in a {key}"));
         at
     }
 
@@ -824,6 +978,11 @@ impl At {
     /// The scope a key such as `from`, `fromfrom.planet` or `every_system_planet` leads to,
     /// `None` when it is no scope this walk knows.
     fn scope_of(&self, key: &str) -> Option<Scope> {
+        // `root.from` is `from`, which no link before it moves.
+        let key = match key.strip_prefix("root.") {
+            Some(rest) if rest.starts_with("from") => rest,
+            _ => key,
+        };
         let mut scope = self.scope.clone();
         for (i, link) in key.split('.').enumerate() {
             scope = match (link, &scope) {
@@ -849,10 +1008,14 @@ impl At {
     /// The walk inside a block that moves to `scope`, its own `limit` folded in.
     fn entering(&self, scope: Scope, node: &Node, script: &Script<'_>) -> Self {
         let mut at = self.clone();
+        if !matches!(scope, Scope::Other(_)) {
+            at.fields = Fields::None;
+        }
         if scope == Scope::Owner {
             at.owned = true;
             at.owner = true;
         }
+        at.behind = self.bodies();
         at.scope = scope;
         match node.find("limit", script.src()) {
             Some(limit) => at.guarded(Condition::in_walk(limit, script)),

@@ -16,7 +16,7 @@ use crate::install::layers::Layout;
 use crate::install::script;
 use crate::scripts::index::{ON_ACTIONS_DIR, ScriptIndex};
 use crate::scripts::scope::{
-    SAVES_TARGET, Scopes, country_flag, is_call, is_country_scope, is_guard,
+    SAVES_TARGET, Scopes, country_flag, fires_event, is_call, is_country_scope, is_guard,
 };
 use crate::scripts::view::BypassKind;
 
@@ -321,17 +321,13 @@ fn edges(event: &Node, src: &[u8]) -> Vec<(String, u32)> {
 fn calls(node: &Node, src: &[u8], out: &mut Vec<(String, u32)>) {
     for child in node.children() {
         if let Some(key) = child.key_str(src)
-            && is_event_call(key)
+            && fires_event(key)
             && let Some(id) = child.find("id", src).and_then(|n| n.scalar_str(src))
         {
             out.push((id.to_owned(), days(child, src)));
         }
         calls(child, src, out);
     }
-}
-
-fn is_event_call(key: &str) -> bool {
-    key == "event" || key.ends_with("_event")
 }
 
 /// A `days = { min max }` range fires at its earliest.

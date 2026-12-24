@@ -14,6 +14,7 @@ use sgf_core::cst::Node;
 
 use crate::construction::{Construction, PlanetChange};
 use crate::scripts::ScriptIndex;
+use crate::scripts::scope::{FlagVerb, planet_flag};
 use crate::{Meter, dismantle};
 
 use crate::install::inline_script::{self, ScriptFiles};
@@ -582,13 +583,20 @@ fn sets_furnace_model(host: &Node, src: &[u8]) -> bool {
     })
 }
 
+/// The statements below `node` that set a planet flag, in file order.
+fn flag_setters<'n>(node: &'n Node, src: &[u8], out: &mut Vec<&'n Node>) {
+    for child in node.children() {
+        if child.key_str(src).and_then(planet_flag) == Some(FlagVerb::Set) {
+            out.push(child);
+        }
+        flag_setters(child, src, out);
+    }
+}
+
 /// The planet and carrier flags `host`, a `fromfrom.planet` block, sets, in file order.
 fn set_flags(host: &Node, src: &[u8]) -> Vec<String> {
     let mut flags = Vec::new();
-    for key in FLAG_SETTERS {
-        script::find_deep(host, key, src, &mut flags);
-    }
-    flags.sort_by_key(|flag| flag.span().start);
+    flag_setters(host, src, &mut flags);
     flags
         .iter()
         .filter_map(|flag| flag.scalar_str(src))
@@ -606,9 +614,7 @@ fn sets_has_megastructure(def: &Def) -> bool {
 /// The planet and carrier flag setters below `node` set `has_megastructure`.
 fn sets_flag_below(node: &Node, src: &[u8]) -> bool {
     let mut found = Vec::new();
-    for key in FLAG_SETTERS {
-        script::find_deep(node, key, src, &mut found);
-    }
+    flag_setters(node, src, &mut found);
     found
         .iter()
         .any(|flag| flag.scalar_str(src) == Some(HAS_MEGASTRUCTURE))
@@ -617,10 +623,9 @@ fn sets_flag_below(node: &Node, src: &[u8]) -> bool {
 /// The statement sets the planet flag `has_megastructure`, as Gigastructural Engineering's
 /// `giga_set_has_mega_flag` does on a stage's body.
 pub(crate) fn flags_megastructure(statement: &Statement<'_>) -> bool {
-    FLAG_SETTERS.contains(&statement.key) && statement.value == Some(HAS_MEGASTRUCTURE)
+    planet_flag(statement.key) == Some(FlagVerb::Set) && statement.value == Some(HAS_MEGASTRUCTURE)
 }
 
-const FLAG_SETTERS: [&str; 2] = ["set_planet_flag", "set_carrier_flag"];
 const HAS_MEGASTRUCTURE: &str = "has_megastructure";
 /// The planet flag of a body that has an orbital, which the orbital's own completion sets.
 pub(crate) const ORBITAL_FLAG: &str = "has_orbital";

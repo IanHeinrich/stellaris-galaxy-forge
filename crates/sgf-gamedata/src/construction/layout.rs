@@ -16,13 +16,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use sgf_core::cst::Node;
 use sgf_core::placements::editor_angle;
 
-use super::{EVENT_KEYS, HOOKS};
+use super::HOOKS;
 use crate::GameData;
 use crate::condition::{Condition, Subject};
 use crate::install::script::{Def, find_deep, whole};
 use crate::install::walk::{self, Branch, Flow, Script, Statement, Visitor};
 use crate::registries::megastructure_families::variant_stem;
 use crate::registries::megastructures::{MegastructureDef, is_ruin};
+use crate::scripts::scope::{FlagVerb, Wrapper, fires_event, planet_flag, wrapper};
 
 /// The scripted effect the game ruins a megastructure row with, run in the row's scope.
 const RUIN_EFFECT: &str = "set_ruined_megastructure";
@@ -30,14 +31,14 @@ const RUIN_EFFECT: &str = "set_ruined_megastructure";
 /// the same working type.
 const RUINED: &str = "_ruined";
 /// Effects that change nothing an added structure writes.
-const SILENT: [&str; 6] = [
-    "limit",
-    "custom_tooltip",
-    "tooltip",
-    "set_surveyed",
-    "set_all_comms_surveyed",
-    "clear_blockers",
-];
+const SILENT: [&str; 3] = ["set_surveyed", "set_all_comms_surveyed", "clear_blockers"];
+
+/// Whether `key` changes nothing an added structure writes: one of [`SILENT`], or a block that
+/// holds a condition or a tooltip.
+fn is_silent(key: &str) -> bool {
+    SILENT.contains(&key) || matches!(wrapper(key), Some(Wrapper::Guard | Wrapper::Text))
+}
+
 /// Effects on a planet that leave nothing behind when the same `every_system_planet`
 /// removes it.
 const CLEARING_NOOPS: [&str; 1] = ["clear_consecration_effect"];
@@ -685,8 +686,9 @@ impl<'w, 's> Walk<'w, 's> {
         child: &Node,
     ) -> Flow {
         match key {
-            _ if SILENT.contains(&key) => Flow::Go,
-            "hidden_effect" | "AND" => self.block(st, child),
+            _ if is_silent(key) => Flow::Go,
+            "AND" => self.block(st, child),
+            _ if wrapper(key) == Some(Wrapper::Same) => self.block(st, child),
             "break" if value.as_deref() == Some("yes") => Flow::Break,
             "save_event_target_as" | "save_global_event_target_as" => {
                 self.save_target(st, key, value);
@@ -822,8 +824,8 @@ impl<'w, 's> Walk<'w, 's> {
                     st.system_flags.retain(|f| *f != flag);
                 }
             }
-            "set_planet_flag" | "set_carrier_flag" | "remove_planet_flag" => {
-                self.planet_flag(st, key, value);
+            _ if let Some(verb @ (FlagVerb::Set | FlagVerb::Remove)) = planet_flag(key) => {
+                self.planet_flag(st, key, verb, value);
             }
             "set_name" => self.name(st, node),
             "add_modifier" if matches!(this, Scope::Planet(_)) => self.modifier(st, value, node),
@@ -855,9 +857,7 @@ impl<'w, 's> Walk<'w, 's> {
             "set_variable" | "change_variable" if this == Scope::System => {
                 self.variable(st, key, node);
             }
-            _ if EVENT_KEYS.contains(&key) => {
-                self.note(st, &format!("{key} on {}", self.scope_name()))
-            }
+            _ if fires_event(key) => self.note(st, &format!("{key} on {}", self.scope_name())),
             _ => {
                 if let Some(scope) = self.scope_of(st, key) {
                     if node.scalar_span().is_none() {
@@ -1113,7 +1113,7 @@ impl<'w, 's> Walk<'w, 's> {
                 for child in node.children() {
                     if let Some(key) = child.key_str(src)
                         && key != "remove_planet"
-                        && !SILENT.contains(&key)
+                        && !is_silent(key)
                         && !CLEARING_NOOPS.contains(&key)
                     {
                         self.note(st, &format!("every_system_planet's {key}"));
@@ -1137,7 +1137,7 @@ impl<'w, 's> Walk<'w, 's> {
         )
     }
 
-    fn planet_flag(&self, st: &mut State<'_>, key: &str, value: Option<String>) {
+    fn planet_flag(&self, st: &mut State<'_>, key: &str, verb: FlagVerb, value: Option<String>) {
         let Some(value) = value else {
             return self.note(st, &format!("{key} with no plain value"));
         };
@@ -1158,7 +1158,7 @@ impl<'w, 's> Walk<'w, 's> {
             Scope::Host => &mut st.host_flags,
             _ => return self.note(st, &format!("{key} on {}", self.scope_name())),
         };
-        if key == "remove_planet_flag" {
+        if verb == FlagVerb::Remove {
             flags.retain(|f| f.flag != flag.flag);
         } else if !flags.contains(&flag) {
             flags.push(flag);
@@ -1253,7 +1253,7 @@ impl<'w, 's> Walk<'w, 's> {
         let flagged = node.find("limit", src).is_some_and(|limit| {
             matches!(
                 limit.children(),
-                [test] if matches!(test.key_str(src), Some("has_planet_flag" | "has_carrier_flag"))
+                [test] if test.key_str(src).and_then(planet_flag) == Some(FlagVerb::Has)
             )
         });
         restores && flagged && self.this() == Scope::System && self.at.frame[2] == Scope::Row(0)
