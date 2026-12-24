@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use sgf_core::ops::{EventTargetOf, Op};
+use sgf_core::ops::{EventTargetOf, Op, OpError};
 use sgf_core::views::Capabilities;
 
 use crate::common;
@@ -14,7 +14,7 @@ use crate::ops_delete_system::{
 };
 use common::diff::round_trip;
 use common::edit::{insert_after, replace_once};
-use common::{SAMPLE_4_6, assert_refusals, open_4_5, open_4_6, open_edited_sample};
+use common::{SAMPLE_4_6, assert_refusals, holds, open_4_5, open_4_6, open_edited_sample};
 
 /// The sample with `insert` written after the last of `anchors` takes [`OCCIDAN`]'s deletion
 /// and its undo.
@@ -182,6 +182,30 @@ fn a_rift_or_an_aura_takes_the_deletion() {
         &["\npsionic_auras=\n{\n\tpsionic_auras=\n\t{\n"],
         "\t\t0=\n\t\t{\n\t\t\tcountry=0\n\t\t\tsystem=516\n\t\t}\n\t\t1=none\n",
     );
+}
+
+/// A rift the system lists whose row can't be read stops the deletion.
+#[test]
+fn an_unreadable_rift_stops_the_deletion() {
+    let mut session = open_4_6_edited(|text| {
+        insert_after(
+            text,
+            &["\nastral_rifts=\n{\n\trifts=\n\t{\n"],
+            "\t\t0=\n\t\t{\n\t\t\ttype= =\n\t\t}\n",
+        );
+        insert_after(
+            text,
+            &[
+                "\ngalactic_object=\n",
+                "\n\t516=\n",
+                "\t\touter_radius=350\n",
+            ],
+            "\t\tastral_rifts=\n\t\t{\n\t\t\t0 \n\t\t}\n",
+        );
+    });
+    let refusal = session.apply(delete(OCCIDAN)).expect_err("refused");
+    assert!(matches!(refusal, OpError::Parse { .. }), "{refusal}");
+    assert!(holds(&session, session.doc().original()));
 }
 
 /// What names the system or a planet in it from outside, a dig site, a saved event target or

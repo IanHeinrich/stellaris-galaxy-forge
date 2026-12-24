@@ -6,10 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use sgf_core::ops::{
-    BodyMarks, MegastructureConstruction, MegastructureLeaves, MegastructureMarks,
-    MegastructurePlace, Op,
-};
+use sgf_core::ops::{BodyMarks, MegastructureLeaves, MegastructureMarks, MegastructurePlace, Op};
 use sgf_core::session::{MegastructureStanding, Session};
 use sgf_core::views::details::ConstructionSite;
 
@@ -168,7 +165,7 @@ fn linked_types(gd: &GameData, kind: &str) -> Vec<String> {
 /// The [`Op::SetMegastructureType`] that gives save row `megastructure` type `kind`, with the
 /// types it may become, the marks of the types on its body and what its old and new type leave,
 /// each replayed against its system as though the system held none of the modifiers either
-/// type's chain adds or removes. `None` for a row the save does not hold. A row whose type the
+/// type's chain adds or removes, nor the deposits it adds. `None` for a row the save does not hold. A row whose type the
 /// install does not define gets only `kind` as the types, and a `kind` the install does not
 /// define only the row's linked types, for the op to refuse.
 pub fn type_change(gd: &GameData, session: &Session, megastructure: u32, kind: &str) -> Option<Op> {
@@ -230,19 +227,16 @@ fn leaves(
         },
         system_flags,
         country_flags,
-        construction: MegastructureConstruction {
-            deposits: Vec::new(),
-            ..built.construction
-        },
+        construction: built.construction,
     }
 }
 
-/// `site` without the timed modifiers any of `defs`' chains adds or removes, so that a replay
+/// `site` without the timed modifiers any of `defs`' chains adds or removes and the deposits
+/// they add, so that a replay
 /// gives what each chain leaves rather than what it would add to the system as it stands.
 fn bare(site: &ConstructionSite, defs: &[&MegastructureDef]) -> ConstructionSite {
-    let named: BTreeSet<&str> = defs
-        .iter()
-        .flat_map(|def| &def.construction.steps)
+    let steps = || defs.iter().flat_map(|def| &def.construction.steps);
+    let named: BTreeSet<&str> = steps()
         .filter_map(|step| match &step.effect {
             Effect::AddModifier { modifier, .. } | Effect::RemoveModifier(modifier) => {
                 Some(modifier.as_str())
@@ -250,10 +244,17 @@ fn bare(site: &ConstructionSite, defs: &[&MegastructureDef]) -> ConstructionSite
             _ => None,
         })
         .collect();
+    let given: BTreeSet<&str> = steps()
+        .filter_map(|step| match &step.effect {
+            Effect::AddDeposit(kind) => Some(kind.as_str()),
+            _ => None,
+        })
+        .collect();
     let mut site = site.clone();
     site.modifiers.retain(|held| !named.contains(held.as_str()));
     for body in &mut site.bodies {
         body.modifiers.retain(|held| !named.contains(held.as_str()));
+        body.deposits.retain(|held| !given.contains(held.as_str()));
     }
     site
 }

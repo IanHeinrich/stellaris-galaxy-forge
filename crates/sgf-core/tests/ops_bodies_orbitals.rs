@@ -38,7 +38,7 @@ fn ship_at(session: &Session, id: u32) -> (f64, f64) {
 }
 
 /// Where fleet `fleet` stands from body `body` of system `system`.
-fn from_body(session: &Session, system: u32, fleet: u32, body: u32) -> (f64, f64) {
+pub(crate) fn from_body(session: &Session, system: u32, fleet: u32, body: u32) -> (f64, f64) {
     let (fx, fy) = fleet_at(session, fleet);
     let (bx, by) = at(session, system, body);
     (fx - bx, fy - by)

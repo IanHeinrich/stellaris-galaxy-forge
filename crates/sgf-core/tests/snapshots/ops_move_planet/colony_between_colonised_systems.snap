@@ -2,8 +2,8 @@
 source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
-Moved planet Sky Temple #318 from Gindix #400 to Linkirk #449, at orbit 216; set the inner radius of Linkirk #449 from 215 to 246
-inverse: Batch { description: "Undo of \"Moved planet Sky Temple #318 from Gindix #400 to Linkirk #449, at orbit 216; set the inner radius of Linkirk #449 from 215 to 246\"", ops: [MoveBodyToSystem { body: 318, to: 400, at: Some(OrbitPlacement { radius: 100.077195429, angle: 340.222476642 }) }, SetInnerRadius { system: 449, radius: 215.0 }] }
+Moved planet Sky Temple #318 from Gindix #400 to Linkirk #449, at orbit 216, with 1 starbase; set the inner radius of Linkirk #449 from 215 to 246
+inverse: Batch { description: "Undo of \"Moved planet Sky Temple #318 from Gindix #400 to Linkirk #449, at orbit 216, with 1 starbase; set the inner radius of Linkirk #449 from 215 to 246\"", ops: [MoveBodyToSystem { body: 318, to: 400, at: Some(OrbitPlacement { radius: 100.077195429, angle: 340.222476642 }) }, SetInnerRadius { system: 449, radius: 215.0 }] }
 
 --- gamestate
 +++ gamestate
@@ -15,7 +15,32 @@ inverse: Batch { description: "Undo of \"Moved planet Sky Temple #318 from Gindi
  		planet=319
  		planet=320
  		planet=321
-@@ -57308,7 +57307,7 @@
+@@ -57287,28 +57286,28 @@
+ 		initializer="fallen_2"
+ 		fleet_presence=
+ 		{
+-			38 41 42 43 44 45 46 47 418 419 420 424 16777551 522 523 
++			38 41 42 43 44 45 47 418 419 420 424 16777551 522 523 
+ 		}
+ 		aura_presence=
+ 		{
+-			54 113 126 
++			54 126 
+ 		}
+ 		ftl_inhibitor_presence=
+ 		{
+-			54 113 126 
++			54 126 
+ 		}
+ 		inner_radius=270
+ 		outer_radius=370
+ 		has_access_to_relay_network=yes
+ 		starbases=
+ 		{
+-			12 10 11 
++			12 10 
+ 		}
+ 		sector=9
  		index=11
  		colonies=
  		{
@@ -32,9 +57,22 @@ inverse: Batch { description: "Undo of \"Moved planet Sky Temple #318 from Gindi
  		star_class="sc_m"
  		hyperlane=
  		{
-@@ -60781,8 +60781,8 @@
+@@ -60771,27 +60771,27 @@
+ 		init_parent=576
+ 		fleet_presence=
  		{
- 			148 
+-			51 413 414 415 416 417 422 423 16777723 
++			51 413 414 415 416 417 422 423 16777723 46 
+ 		}
+ 		aura_presence=
+ 		{
+-			148 
++			148 113 
+ 		}
+ 		ftl_inhibitor_presence=
+ 		{
+-			148 
++			148 113 
  		}
 -		inner_radius=215
 -		outer_radius=315
@@ -42,8 +80,10 @@ inverse: Batch { description: "Undo of \"Moved planet Sky Temple #318 from Gindi
 +		outer_radius=346
  		starbases=
  		{
- 			16 
-@@ -60791,7 +60791,7 @@
+-			16 
++			16 11 
+ 		}
+ 		sector=9
  		index=10
  		colonies=
  		{
@@ -68,3 +108,311 @@ inverse: Batch { description: "Undo of \"Moved planet Sky Temple #318 from Gindi
  			last_bombardment=			"0.01.01"
  			owner=16777226
  			original_owner=16777226
+@@ -725772,15 +725772,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=113.134
+-			y=-52.823
+-			origin=400
++			x=222.21893
++			y=-92.04766
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=113.134
+-			y=-52.823
+-			origin=400
++			x=222.21893
++			y=-92.04766
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=94014.4
+@@ -725950,15 +725950,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=117.39696
+-			y=-48.56185
+-			origin=400
++			x=226.48189
++			y=-87.78651
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=117.39696
+-			y=-48.56185
+-			origin=400
++			x=226.48189
++			y=-87.78651
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -726126,15 +726126,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=108.872
+-			y=-48.56097
+-			origin=400
++			x=217.95693
++			y=-87.78563
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=108.872
+-			y=-48.56097
+-			origin=400
++			x=217.95693
++			y=-87.78563
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -726302,15 +726302,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=108.87286
+-			y=-57.0858
+-			origin=400
++			x=217.95779
++			y=-96.31046
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=108.87286
+-			y=-57.0858
+-			origin=400
++			x=217.95779
++			y=-96.31046
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -726478,15 +726478,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=117.39765
+-			y=-57.08329
+-			origin=400
++			x=226.48258
++			y=-96.30795
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=117.39765
+-			y=-57.08329
+-			origin=400
++			x=226.48258
++			y=-96.30795
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -726654,15 +726654,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=113.13528
+-			y=-40.8218
+-			origin=400
++			x=222.22021
++			y=-80.04646
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=113.13528
+-			y=-40.8218
+-			origin=400
++			x=222.22021
++			y=-80.04646
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -726830,15 +726830,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=104.61
+-			y=-44.29894
+-			origin=400
++			x=213.69493
++			y=-83.5236
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=104.61
+-			y=-44.29894
+-			origin=400
++			x=213.69493
++			y=-83.5236
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -727006,15 +727006,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=101.1328
+-			y=-52.8241
+-			origin=400
++			x=210.21773
++			y=-92.04876
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=101.1328
+-			y=-52.8241
+-			origin=400
++			x=210.21773
++			y=-92.04876
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -727182,15 +727182,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=104.61172
+-			y=-61.34861
+-			origin=400
++			x=213.69665
++			y=-100.57327
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=104.61172
+-			y=-61.34861
+-			origin=400
++			x=213.69665
++			y=-100.57327
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -727358,15 +727358,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=113.13748
+-			y=-64.82421
+-			origin=400
++			x=222.22241
++			y=-104.04887
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=113.13748
+-			y=-64.82421
+-			origin=400
++			x=222.22241
++			y=-104.04887
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -727534,15 +727534,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=121.66131
+-			y=-61.34358
+-			origin=400
++			x=230.74624
++			y=-100.56824
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=121.66131
+-			y=-61.34358
+-			origin=400
++			x=230.74624
++			y=-100.56824
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -727710,15 +727710,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=125.1352
+-			y=-52.81698
+-			origin=400
++			x=234.22013
++			y=-92.04164
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=125.1352
+-			y=-52.81698
+-			origin=400
++			x=234.22013
++			y=-92.04164
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -727886,15 +727886,15 @@
+ 		}
+ 		coordinate=
+ 		{
+-			x=121.65288
+-			y=-44.29399
+-			origin=400
++			x=230.73781
++			y=-83.51865
++			origin=449
+ 		}
+ 		target_coordinate=
+ 		{
+-			x=121.65288
+-			y=-44.29399
+-			origin=400
++			x=230.73781
++			y=-83.51865
++			origin=449
+ 		}
+ 		post_move_angle=0.78519
+ 		hitpoints=32627.7
+@@ -963896,7 +963896,7 @@
+ 			{
+ 				x=0
+ 				y=0
+-				origin=400
++				origin=449
+ 			}
+ 			formation_pos=
+ 			{
+@@ -963948,9 +963948,9 @@
+ 			}
+ 			coordinate=
+ 			{
+-				x=113.134
+-				y=-52.823
+-				origin=400
++				x=222.21893
++				y=-92.04766
++				origin=449
+ 			}
+ 			target=
+ 			{

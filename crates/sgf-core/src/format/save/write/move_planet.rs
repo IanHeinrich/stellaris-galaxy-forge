@@ -3,9 +3,12 @@
 //! `coordinate` takes the new `origin`. A moon moved on its own leaves its parent's `moons`
 //! and becomes a planet. The colony of each colonised body moves between
 //! the two systems' `colonies`, and the station fleet of each body with one moves between
-//! their `fleet_presence`, its ships with it. The game re-anchors no fleet on load. No
-//! other fleet is touched. The orbit lines drawn about a moved body move with it, and so
-//! does a planet's line at its old orbit, as [`super::bodies`] carries one.
+//! their `fleet_presence`, its ships with it. So does each fleet parked in orbit of a moved
+//! body or docked at a starbase that moves, and the starbase of an Orbital Ring's fleet
+//! between their `starbases`. The game re-anchors no fleet on load. No other fleet moves, but
+//! an order to build a megastructure at a moved body takes its new point. The orbit lines drawn about a
+//! moved body move with it, and so does a planet's line at its old orbit, as
+//! [`super::bodies`] carries one.
 
 use crate::cst::Node;
 use crate::emit::coord;
@@ -13,7 +16,9 @@ use crate::emit::system::MOON_FLAG;
 use crate::format::save::read_spec::{bodies as listed, written_angle};
 use crate::format::save::write::belts;
 use crate::format::save::write::bodies::{Stored, frame, frame_bodies, grow};
-use crate::format::save::write::fleets::{move_fleet, stationed};
+use crate::format::save::write::fleets::{
+    Orbiting, carry_build_orders, move_fleets, move_starbases, orbiting, stationed,
+};
 use crate::format::save::write::id_list::{Emptied, append, list_planets, unlist, unlist_planets};
 use crate::format::save::write::megastructure_links::names_holder;
 use crate::format::save::write::move_system::splice_coordinate;
@@ -72,6 +77,7 @@ pub(crate) fn plan_move(
         moved,
         colonies,
         stations,
+        orbiting: Orbiting { fleets, starbases },
         ..
     } = leaving(s, planet, from)?;
     if listed(&s.doc, to)?.is_empty() {
@@ -106,20 +112,12 @@ pub(crate) fn plan_move(
         Emptied::Drop,
     )?;
     append(plan.edit(&s.doc, to)?, &place::system::COLONIES, &colonies)?;
-    unlist(
-        plan.edit(&s.doc, from)?,
-        keys::FLEET_PRESENCE,
-        &stations,
-        Emptied::Drop,
-    )?;
-    append(
-        plan.edit(&s.doc, to)?,
-        &place::system::FLEET_PRESENCE,
-        &stations,
-    )?;
-    for &station in &stations {
-        move_fleet(plan, s, station, [from, to], Some(step))?;
-    }
+    let going = [&stations[..], &fleets].concat();
+    move_fleets(plan, s, &going, [from, to], step)?;
+    let starbases: Vec<u32> = starbases.iter().map(|starbase| starbase.id).collect();
+    move_starbases(plan, s, &starbases, [from, to])?;
+    let steps: Vec<(u32, (f64, f64))> = moved.iter().map(|&id| (id, step)).collect();
+    carry_build_orders(plan, s, [from, to], &steps)?;
     if let Some(parent) = body.parent.filter(|&p| source.iter().any(|b| b.id == p)) {
         unlist_moon(plan.edit_planet(&s.doc, parent, from)?, planet)?;
     }
@@ -189,7 +187,14 @@ pub(crate) fn plan_move(
             .arg("from", named(&s.graph, from))
             .arg("to", named(&s.graph, to))
             .arg("orbit", coord(orbit)),
-        counted_stations.into_iter().collect(),
+        [
+            counted_stations,
+            counted("counts.starbase", starbases.len()),
+            counted("counts.fleet", fleets.len() - starbases.len()),
+        ]
+        .into_iter()
+        .flatten()
+        .collect(),
     );
     let radius = drawn_radius(body.at, (0.0, 0.0), Some(body.orbit));
     let was = OrbitPlacement {
@@ -204,6 +209,11 @@ pub(crate) fn plan_move(
         at: Some(was),
     };
     grow(plan, s, to, &before, reach, description, inverse)
+}
+
+/// `n` of what the message `key` counts, or nothing for none.
+fn counted(key: &'static str, n: usize) -> Option<Message> {
+    (n > 0).then(|| Message::new(key).count(n))
 }
 
 /// Where the planets of `planets` may move together: see [`PlanetMoveTargets`].
@@ -280,7 +290,8 @@ fn handed_over(claims: &[Claim], holder: Option<u32>) -> Vec<PlanetMoveWarning> 
         .collect()
 }
 
-/// A moved body's colony, or the station through which a country controls it.
+/// A moved body's colony, the station through which a country controls it, or the starbase in
+/// orbit of it.
 struct Claim {
     planet: u32,
     kind: PlanetMoveWarningKind,
@@ -399,6 +410,7 @@ struct Leaving {
     moved: Vec<u32>,
     colonies: Vec<u32>,
     stations: Vec<u32>,
+    orbiting: Orbiting,
     claims: Vec<Claim>,
 }
 
@@ -451,6 +463,16 @@ fn leaving(s: &Session, planet: u32, from: u32) -> Result<Leaving, OpError> {
         }
         stations.extend(station);
     }
+    let orbiting = orbiting(s, from, &moved, &stations)?;
+    for starbase in &orbiting.starbases {
+        if let Some(owner) = s.graph.starbase_owner(from, starbase.id) {
+            claims.push(Claim {
+                planet: starbase.body,
+                kind: PlanetMoveWarningKind::Station,
+                owner,
+            });
+        }
+    }
     Ok(Leaving {
         body,
         moon,
@@ -459,6 +481,7 @@ fn leaving(s: &Session, planet: u32, from: u32) -> Result<Leaving, OpError> {
         moved,
         colonies,
         stations,
+        orbiting,
         claims,
     })
 }

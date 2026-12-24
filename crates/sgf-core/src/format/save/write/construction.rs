@@ -13,9 +13,10 @@ use crate::emit::system::{DepositEntry, deposit_entry};
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row};
 use crate::format::save::alloc::SlotTable;
-use crate::format::save::write::id_list::{Emptied, append_in, statement, unlist_in};
+use crate::format::save::write::id_list::{Emptied, append, items, statement, unlist};
 use crate::format::save::write::megastructure_links;
-use crate::format::save::write::place::{self, Place, insert_key};
+use crate::format::save::write::place::{self, Place};
+use crate::format::save::write::restore::tombstoned;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::timed_modifiers::{End, ItemEdit, set_items};
 use crate::format::save::write::variables;
@@ -26,7 +27,7 @@ use crate::ops::rules::modifiers::{check_timed, listed_once};
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{
     ConstructionDeposit, ConstructionModifier, Edit, Emitted, MegastructureConstruction,
-    ModifierHost, OpError, Plan, RefusedStructure,
+    ModifierHost, OpError, Plan, RefusedStructure, Subject, VariableStep,
 };
 use crate::overlay::Anchor;
 use crate::projections::read;
@@ -142,6 +143,15 @@ fn held_modifiers(edit: &Edit) -> Result<Vec<String>, OpError> {
         .collect())
 }
 
+/// `item` as an edit adding it last.
+fn added(item: &ConstructionModifier) -> (&str, ItemEdit) {
+    let add = ItemEdit::Add {
+        at: End::Last,
+        days: item.timed.written_days(),
+    };
+    (item.timed.modifier.as_str(), add)
+}
+
 /// Write `construction`'s modifiers on the system and its bodies; a body's go before
 /// anything else the add writes there, as the game writes `timed_modifier` ahead of
 /// `flags`.
@@ -169,54 +179,133 @@ pub(crate) fn write_modifiers(
                 kind.to_owned(),
             ))(held.arg("modifier", &item.timed.modifier)));
         }
-        let adding: Vec<(&str, ItemEdit)> = items
-            .iter()
-            .map(|item| {
-                let add = ItemEdit::Add {
-                    at: End::Last,
-                    days: item.timed.written_days(),
-                };
-                (item.timed.modifier.as_str(), add)
-            })
-            .collect();
+        let adding: Vec<(&str, ItemEdit)> = items.into_iter().map(added).collect();
         set_items(edit, timed_place(host), &adding)?;
     }
     Ok(())
 }
 
-/// `construction` without the modifiers whose entity has them already, or whose body has left
-/// `system`.
-pub(crate) fn unheld(
+/// Change what the build of one type leaves in `system` and on `owner` for what another's
+/// leaves: take back `going`, its deposits whoever wrote them, and write `coming`. A modifier
+/// or deposit in both stays as it is, and a variable in both changes by the difference.
+/// Returns what went and what came.
+pub(crate) fn change(
     plan: &mut Plan,
     s: &Session,
     system: u32,
-    construction: &MegastructureConstruction,
-) -> Result<MegastructureConstruction, OpError> {
-    let mut wanted = Vec::new();
-    for (host, items) in by_host(construction) {
-        if let ModifierHost::Body { body } = host
+    owner: Option<u32>,
+    [going, coming]: [&MegastructureConstruction; 2],
+) -> Result<[MegastructureConstruction; 2], OpError> {
+    let stays = |item: &ConstructionModifier| {
+        coming
+            .modifiers
+            .iter()
+            .any(|new| new.on == item.on && new.timed.modifier == item.timed.modifier)
+    };
+    let mut took = held_there(plan, s, system, &going.modifiers, true)?;
+    took.retain(|item| !stays(item));
+    let wrote = held_there(plan, s, system, &coming.modifiers, false)?;
+    swap_modifiers(plan, s, system, [&took, &wrote])?;
+    let going_deposits = besides(&going.deposits, &coming.deposits);
+    let coming_deposits = besides(&coming.deposits, &going.deposits);
+    let taking = find_deposits(s, system, &going_deposits, Written::Ever)?;
+    swap_deposits(plan, s, system, &taking, &coming_deposits)?;
+    let mut lowered = Vec::new();
+    let mut raised = Vec::new();
+    if let Some(owner) = owner {
+        let lowering = beyond(&going.variables, &coming.variables);
+        raised = beyond(&coming.variables, &going.variables);
+        if !lowering.is_empty() || !raised.is_empty() {
+            lowered = variables::change(plan, s, owner, [&lowering, &raised])?;
+        }
+    }
+    Ok([
+        MegastructureConstruction {
+            modifiers: took,
+            deposits: taking.into_iter().map(|(d, _, _)| d.clone()).collect(),
+            variables: lowered,
+        },
+        MegastructureConstruction {
+            modifiers: wrote,
+            deposits: coming_deposits,
+            variables: raised,
+        },
+    ])
+}
+
+/// `deposits` without one for each alike in `others`.
+fn besides(
+    deposits: &[ConstructionDeposit],
+    others: &[ConstructionDeposit],
+) -> Vec<ConstructionDeposit> {
+    let mut left = deposits.to_vec();
+    for other in others {
+        if let Some(at) = left.iter().position(|deposit| deposit == other) {
+            left.remove(at);
+        }
+    }
+    left
+}
+
+/// Take the modifiers `going` off their entities and put `coming` on, each entity's in one edit.
+fn swap_modifiers(
+    plan: &mut Plan,
+    s: &Session,
+    system: u32,
+    [going, coming]: [&[ConstructionModifier]; 2],
+) -> Result<(), OpError> {
+    let mut hosts: BTreeMap<ModifierHost, Vec<(&str, ItemEdit)>> = BTreeMap::new();
+    for item in going {
+        let edit = (item.timed.modifier.as_str(), ItemEdit::Remove);
+        hosts.entry(item.on).or_default().push(edit);
+    }
+    for item in coming {
+        hosts.entry(item.on).or_default().push(added(item));
+    }
+    for (host, items) in hosts {
+        set_items(host_edit(plan, s, system, host)?, timed_place(host), &items)?;
+    }
+    Ok(())
+}
+
+/// Those of `modifiers` whose entity holds them now, or holds them not, as `held` says. One
+/// whose body has left `system` is left out.
+fn held_there(
+    plan: &mut Plan,
+    s: &Session,
+    system: u32,
+    modifiers: &[ConstructionModifier],
+    held: bool,
+) -> Result<Vec<ConstructionModifier>, OpError> {
+    let mut there = Vec::new();
+    for item in modifiers {
+        if let ModifierHost::Body { body } = item.on
             && !still_in(s, system, body)?
         {
             continue;
         }
-        let held = held_modifiers(host_edit(plan, s, system, host)?)?;
-        wanted.extend(
-            items
-                .into_iter()
-                .filter(|item| !held.contains(&item.timed.modifier))
-                .cloned(),
-        );
+        let holds = held_modifiers(host_edit(plan, s, system, item.on)?)?;
+        if holds.contains(&item.timed.modifier) == held {
+            there.push(item.clone());
+        }
     }
-    wanted.sort_by_key(|item| {
-        construction
-            .modifiers
-            .iter()
-            .position(|listed| listed == item)
-    });
-    Ok(MegastructureConstruction {
-        modifiers: wanted,
-        ..construction.clone()
-    })
+    Ok(there)
+}
+
+/// What `steps` raises each variable by past what `others` does.
+fn beyond(steps: &[VariableStep], others: &[VariableStep]) -> Vec<VariableStep> {
+    let by = |name: &str| -> u32 {
+        let of = others.iter().filter(|other| other.variable == name);
+        of.map(|other| other.by).sum()
+    };
+    steps
+        .iter()
+        .map(|step| VariableStep {
+            variable: step.variable.clone(),
+            by: step.by.saturating_sub(by(&step.variable)),
+        })
+        .filter(|step| step.by > 0)
+        .collect()
 }
 
 /// Write `construction`'s deposits and raise its variables on `owner`.
@@ -227,28 +316,7 @@ pub(crate) fn write_rest(
     owner: Option<u32>,
     construction: &MegastructureConstruction,
 ) -> Result<(), OpError> {
-    if !construction.deposits.is_empty() {
-        let mut table = SlotTable::deposits(&s.doc)?;
-        let mut listed: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
-        for deposit in &construction.deposits {
-            let slot = table.take();
-            let id = slot.id();
-            let entry = DepositEntry {
-                id,
-                kind: &deposit.kind,
-                holder: deposit.body,
-            };
-            write_slot(plan, &s.doc, slot, &mut table, Emitted::Record, |indent| {
-                deposit_entry(indent, &entry)
-            })?;
-            listed.entry(deposit.body).or_default().push(id);
-        }
-        for (body, ids) in listed {
-            if !deleted(s, body)? {
-                list(plan.edit_planet(&s.doc, body, system)?, &ids)?;
-            }
-        }
-    }
+    swap_deposits(plan, s, system, &[], &construction.deposits)?;
     if let Some(owner) = owner
         && !construction.variables.is_empty()
     {
@@ -257,14 +325,71 @@ pub(crate) fn write_rest(
     Ok(())
 }
 
-/// Put `ids` last in the planet's `deposits`, writing the list when it has none.
-fn list(edit: &mut Edit, ids: &[u32]) -> Result<(), OpError> {
-    match edit.entity()?.find(keys::DEPOSITS, &edit.buf).cloned() {
-        Some(block) => append_in(edit, &block, keys::DEPOSITS, ids),
-        None => insert_key(edit, &[], &place::planet::DEPOSITS, |indent| {
-            statement(indent, keys::DEPOSITS, ids)
-        }),
+/// Take the deposits `going` out of the save and write `coming`, each planet's list changed in
+/// one edit. An added deposit gives its slot back, and one of the file's leaves a tombstone.
+fn swap_deposits(
+    plan: &mut Plan,
+    s: &Session,
+    system: u32,
+    going: &[(&ConstructionDeposit, u32, Anchor)],
+    coming: &[ConstructionDeposit],
+) -> Result<(), OpError> {
+    if going.is_empty() && coming.is_empty() {
+        return Ok(());
     }
+    let doc = &s.doc;
+    let mut table = SlotTable::deposits(doc)?;
+    let mut lists: BTreeMap<u32, [Vec<u32>; 2]> = BTreeMap::new();
+    let mut freed = false;
+    for &(deposit, id, anchor) in going.iter().rev() {
+        let subject = Subject::Record(anchor);
+        if doc.added().get(EntityKind::Deposit, id).is_some() {
+            table.free(plan, doc, subject, id, anchor)?;
+            freed = true;
+        } else {
+            plan.replace(doc, subject, anchor, tombstoned(doc, anchor, id)?)?;
+        }
+        if still_in(s, system, deposit.body)? {
+            lists.entry(deposit.body).or_default()[0].push(id);
+        }
+    }
+    for deposit in coming {
+        let slot = table.take();
+        let id = slot.id();
+        let entry = DepositEntry {
+            id,
+            kind: &deposit.kind,
+            holder: deposit.body,
+        };
+        write_slot(plan, doc, slot, &mut table, Emitted::Record, |indent| {
+            deposit_entry(indent, &entry)
+        })?;
+        if !deleted(s, deposit.body)? {
+            lists.entry(deposit.body).or_default()[1].push(id);
+        }
+    }
+    if freed {
+        table.settle(plan, doc)?;
+    }
+    for (body, [out, into]) in lists {
+        relist(plan.edit_planet(doc, body, system)?, &out, &into)?;
+    }
+    Ok(())
+}
+
+/// Take `out` out of the planet's `deposits` and put `into` last there.
+fn relist(edit: &mut Edit, out: &[u32], into: &[u32]) -> Result<(), OpError> {
+    let block = edit.entity()?.find(keys::DEPOSITS, &edit.buf).cloned();
+    let Some(block) = block.filter(|_| !out.is_empty() && !into.is_empty()) else {
+        unlist(edit, keys::DEPOSITS, out, Emptied::Drop)?;
+        return append(edit, &place::planet::DEPOSITS, into);
+    };
+    let mut ids: Vec<u32> = items(edit, &block).into_iter().map(|(id, _)| id).collect();
+    ids.retain(|id| !out.contains(id));
+    ids.extend(into);
+    let text = statement(&edit.indent(block.span().start), keys::DEPOSITS, &ids);
+    edit.bytes().replace_statement(block.span(), &text);
+    Ok(())
 }
 
 /// Take back what `construction` wrote in `system` and on `owner`, as much of it as is still
@@ -276,59 +401,14 @@ pub(crate) fn take_back(
     owner: Option<u32>,
     construction: &MegastructureConstruction,
 ) -> Result<MegastructureConstruction, OpError> {
-    let mut kept = MegastructureConstruction::default();
-    for (host, items) in by_host(construction) {
-        if let ModifierHost::Body { body } = host
-            && !still_in(s, system, body)?
-        {
-            continue;
-        }
-        let edit = host_edit(plan, s, system, host)?;
-        let held = held_modifiers(edit)?;
-        let going: Vec<&ConstructionModifier> = items
-            .into_iter()
-            .filter(|item| held.contains(&item.timed.modifier))
-            .collect();
-        let removing: Vec<(&str, ItemEdit)> = going
-            .iter()
-            .map(|item| (item.timed.modifier.as_str(), ItemEdit::Remove))
-            .collect();
-        set_items(edit, timed_place(host), &removing)?;
-        kept.modifiers.extend(going.into_iter().cloned());
-    }
-    kept.modifiers.sort_by_key(|item| {
-        construction
-            .modifiers
-            .iter()
-            .position(|listed| listed == item)
-    });
-
-    let deposits = added_deposits(s, system, &construction.deposits)?;
-    if !deposits.is_empty() {
-        let mut table = SlotTable::deposits(&s.doc)?;
-        let mut unlisted: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
-        for (deposit, id, anchor) in deposits.iter().rev() {
-            table.free(
-                plan,
-                &s.doc,
-                crate::ops::Subject::Record(*anchor),
-                *id,
-                *anchor,
-            )?;
-            unlisted.entry(deposit.body).or_default().push(*id);
-        }
-        table.settle(plan, &s.doc)?;
-        for (body, ids) in unlisted {
-            if !still_in(s, system, body)? {
-                continue;
-            }
-            let edit = plan.edit_planet(&s.doc, body, system)?;
-            if let Some(block) = edit.entity()?.find(keys::DEPOSITS, &edit.buf).cloned() {
-                unlist_in(edit, &block, &ids, Emptied::Drop);
-            }
-        }
-        kept.deposits = deposits.into_iter().map(|(d, _, _)| d.clone()).collect();
-    }
+    let mut kept = MegastructureConstruction {
+        modifiers: held_there(plan, s, system, &construction.modifiers, true)?,
+        ..MegastructureConstruction::default()
+    };
+    swap_modifiers(plan, s, system, [&kept.modifiers, &[]])?;
+    let deposits = find_deposits(s, system, &construction.deposits, Written::ThisSession)?;
+    swap_deposits(plan, s, system, &deposits, &[])?;
+    kept.deposits = deposits.into_iter().map(|(d, _, _)| d.clone()).collect();
 
     if let Some(owner) = owner
         && !construction.variables.is_empty()
@@ -338,13 +418,21 @@ pub(crate) fn take_back(
     Ok(kept)
 }
 
-/// For each of `deposits`, an added deposit of its type on its body, latest first taken,
-/// with its id and slot; one no longer there is left out. A body deleted since leaves its
-/// deposits behind, so they are found by the holder they name.
-fn added_deposits<'c>(
+/// Which deposits [`find_deposits`] looks among.
+#[derive(Clone, Copy, PartialEq)]
+enum Written {
+    ThisSession,
+    Ever,
+}
+
+/// For each of `deposits`, a deposit of its type on its body, latest first taken, with its id
+/// and slot; one no longer there is left out. A body deleted since leaves its added deposits
+/// behind, so they are found by the holder they name.
+fn find_deposits<'c>(
     s: &Session,
     system: u32,
     deposits: &'c [ConstructionDeposit],
+    written: Written,
 ) -> Result<Vec<(&'c ConstructionDeposit, u32, Anchor)>, OpError> {
     let table = Table::Entity(EntityKind::Deposit);
     let mut taken: Vec<u32> = Vec::new();
@@ -358,7 +446,8 @@ fn added_deposits<'c>(
         };
         let mut pick = None;
         for id in ids.into_iter().rev() {
-            if taken.contains(&id) || s.doc.added().get(table, id).is_none() {
+            let added = s.doc.added().get(table, id).is_some();
+            if taken.contains(&id) || (written == Written::ThisSession && !added) {
                 continue;
             }
             let Some(entry) = row(&s.doc, table, id)? else {

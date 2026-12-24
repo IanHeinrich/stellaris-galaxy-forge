@@ -1047,12 +1047,14 @@ pub enum Op {
     /// same step with its own `orbit` kept. Each fleet parked in orbit of a body that moves,
     /// one in the system's `fleet_presence` whose `movement_manager` is `move_idle` and
     /// names the body, moves by the body's step with its ships: stations, an Orbital Ring's
-    /// station fleet and fleets parked there alike. So does each `megastructures` row tied
+    /// station fleet and fleets parked there alike, with those docked at a starbase that
+    /// moves. So does each `megastructures` row tied
     /// to a body that moves, and each orbit line drawn about one. An orbit line at the body's
     /// old orbit about what it orbits takes its new orbit, unless another body shares the old
     /// one or a line stands at the new one; the inverse is then a [`Op::Batch`] that also
-    /// writes those lines back by id where they stood. A fleet on its way stays where it is. `system` must be the body's own. A body at
-    /// the system's centre and a ring world segment are refused. When
+    /// writes those lines back by id where they stood. A fleet on its way stays where it is.
+    /// `system` must be the body's own. A body at the system's centre and a ring world segment
+    /// are refused. When
     /// the body now reaches further than the system did, or outside its `inner_radius`,
     /// that radius grows to the body's reach plus its margin, and the inverse is a
     /// [`Op::Batch`] that also puts it back. Stellaris 4.x save documents only.
@@ -1223,15 +1225,19 @@ pub enum Op {
     /// `moons` and loses `moon_of` and the moon bit. The colony of each colonised body
     /// moves between the two systems' `colonies`, and the station fleet of each body with
     /// one between their `fleet_presence`, it and its ships taking the new `origin`, their
-    /// points shifted with the body. No other fleet is touched. Each orbit line drawn about a
-    /// moved body leaves the old system's `orbital_line` for the new one's, taking `to` as its
-    /// `origin` and its point shifted with the body. A planet's line at its old orbit about
-    /// the centre moves to the new system at its new orbit, by [`Op::MoveBody`]'s rule, the
-    /// new system's lines standing for the old one's. A star, a system with no
-    /// bodies to join, a ring world segment and a planet or moon with a megastructure are
-    /// refused, and so is an owned planet or moon another country controls. The
-    /// inverse moves it back to its old point, batched with the old inner radius when it
-    /// grew. Stellaris 4.x save documents only.
+    /// points shifted with the body. So does each fleet parked in orbit of a moved body, with
+    /// the starbase of an Orbital Ring or a citadel among them, which goes last in the new
+    /// system's `starbases`, and each fleet docked at such a starbase. The first of the old
+    /// system's `starbases` owns it and stays, as every other fleet does. A construction ship's
+    /// order to build a megastructure at a moved body has its `coordinate` carried the same way.
+    /// Each orbit line drawn about a moved body leaves the old system's `orbital_line` for the new
+    /// one's, taking `to` as its `origin` and its point shifted with the body. A planet's line at
+    /// its old orbit about the centre moves to the new system at its new orbit, by
+    /// [`Op::MoveBody`]'s rule, the new system's lines standing for the old one's. A star, a
+    /// system with no bodies to join, a ring world segment and a planet or moon with a
+    /// megastructure are refused, and so is an owned planet or moon another country controls. The
+    /// inverse moves it back to its old point, batched with the old inner radius when it grew.
+    /// Stellaris 4.x save documents only.
     MoveBodyToSystem {
         body: u32,
         to: u32,
@@ -1847,17 +1853,18 @@ pub enum Op {
     /// leaves it; each of its star flags, unless another row in the system does; each of its
     /// owner's flags, unless another row of the owner does; each `timed_modifier` item of the
     /// system and its bodies naming one of its modifiers, unless another row on that body, or
-    /// in the system for the system's, leaves it; and each owner variable it raises, lowered as
-    /// far as it stays at 0 or above. What `to` says the new type's build leaves is
-    /// then written: each flag the body, the system or the owner lacks, dated the save's date,
-    /// each modifier its entity lacks, as [`Op::AddMegastructure`] writes its construction, and
-    /// each owner variable raised. Deposits, the body's class and model, and what the new
-    /// type's build does to other bodies stay as they are. A row with no system, a ring world's
+    /// in the system for the system's, leaves it; each deposit of a type it gives a body, the
+    /// save's own too; and each owner variable it raises, lowered as far as it stays at 0 or
+    /// above. What `to` says the new type's build leaves is then written: each flag the body,
+    /// the system or the owner lacks, dated the save's date, each modifier its entity lacks and
+    /// each deposit, as [`Op::AddMegastructure`] writes its construction, and each owner
+    /// variable raised. The body's class and model stay as they are, and so does a deposit the new
+    /// type's build removes that the old type's didn't give. A row with no system, a ring world's
     /// row, the type it has already, no `kinds`, `kinds` without the row's own type, a type
-    /// `kinds` does not hold, a type, flag, modifier or
-    /// variable that is not an identifier and a modifier on a body outside the system are
-    /// refused. The inverse is the same op with the old type, `from` holding what this one
-    /// wrote and `to` what it took off. Stellaris 4.x save documents only.
+    /// `kinds` does not hold, a type, flag, modifier or variable that is not an identifier and a
+    /// modifier on a body outside the system are refused. The inverse is the same op with the old
+    /// type, `from` holding what this one wrote and `to` what it took off. Stellaris 4.x save
+    /// documents only.
     SetMegastructureType {
         megastructure: u32,
         kind: String,
