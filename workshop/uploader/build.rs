@@ -11,7 +11,14 @@ fn main() {
         return;
     }
     let out_dir = PathBuf::from(std::env::var("OUT_DIR").unwrap_or_default());
-    let Some(profile_dir) = out_dir.ancestors().nth(3) else {
+    // <profile>/build/<package>-<hash>/out, or <profile>/build/<package>/<hash>/out from the
+    // cargo that comes with newer Rust.
+    let build_dir = out_dir
+        .ancestors()
+        .skip(2)
+        .take(2)
+        .find(|dir| dir.file_name().is_some_and(|name| name == "build"));
+    let Some(profile_dir) = build_dir.and_then(Path::parent) else {
         fail(&format!(
             "OUT_DIR {} is not under target/",
             out_dir.display()
@@ -51,18 +58,20 @@ fn build_dirs(profile_dir: &Path) -> Vec<PathBuf> {
 }
 
 fn newest_steam_dll(build_dir: &Path) -> Option<PathBuf> {
-    fs::read_dir(build_dir)
-        .ok()?
-        .filter_map(|entry| entry.ok())
-        .filter(|entry| {
-            entry
-                .file_name()
-                .to_string_lossy()
-                .starts_with("steamworks-sys-")
-        })
-        .map(|entry| entry.path().join("out").join("steam_api64.dll"))
+    let hashed = folders(build_dir).filter(|dir| {
+        let name = dir.file_name().unwrap_or_default();
+        name.to_string_lossy().starts_with("steamworks-sys-")
+    });
+    hashed
+        .chain(folders(&build_dir.join("steamworks-sys")))
+        .map(|dir| dir.join("out").join("steam_api64.dll"))
         .filter(|dll| dll.is_file())
         .max_by_key(|dll| dll.metadata().and_then(|m| m.modified()).ok())
+}
+
+fn folders(dir: &Path) -> impl Iterator<Item = PathBuf> {
+    let entries = fs::read_dir(dir).into_iter().flatten();
+    entries.filter_map(|entry| Some(entry.ok()?.path()))
 }
 
 fn fail(message: &str) -> ! {
