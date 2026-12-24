@@ -1,43 +1,12 @@
 //! `sgf check`.
-use std::path::PathBuf;
-
 use sgf_core::document::Document;
-use tempfile::TempDir;
 
-use crate::common::{SAMPLE, SAMPLE_4_5, SCENARIO, sgf, stdout};
+use crate::common::{SAMPLE, SAMPLE_4_5, SCENARIO, SampleCopy, broken, sgf, stdout};
 
 const ISSUES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/issues.sav");
 
-/// A save in a temporary folder of its own.
-struct Copy {
-    path: PathBuf,
-    _dir: TempDir,
-}
-
-impl Copy {
-    fn path(&self) -> &str {
-        self.path.to_str().expect("a UTF-8 path")
-    }
-}
-
-/// A copy of the 4.5 sample with, in each named top-level section, the one `from` made `to`.
-fn broken(patches: &[(&str, &str, &str)]) -> Copy {
-    let mut doc = Document::load(SAMPLE_4_5).expect("load the sample");
-    for &(section, from, to) in patches {
-        let span = doc.index().section(section).expect("the section").stmt;
-        let text = String::from_utf8(span.slice(doc.original()).to_vec()).expect("utf-8");
-        assert_eq!(text.matches(from).count(), 1, "{from:?} once");
-        doc.replace(span, text.replacen(from, to, 1).into_bytes())
-            .expect("replace");
-    }
-    let dir = tempfile::tempdir().expect("a temporary folder");
-    let path = dir.path().join("copy.sav");
-    doc.save_as(&path).expect("save the copy");
-    Copy { path, _dir: dir }
-}
-
 /// The sample with cluster 3 naming a system that is not there.
-fn broken_cluster() -> Copy {
+fn broken_cluster() -> SampleCopy {
     broken(&[(
         "clusters",
         "\t\t\t12 27 42 43 45",
@@ -58,6 +27,39 @@ fn check(args: &[&str], code: i32) -> String {
     text
 }
 
+/// A copy of the 4.5 sample with `from` made `to` throughout one top-level section.
+fn renamed(section: &str, from: &str, to: &str) -> SampleCopy {
+    let mut doc = Document::load(SAMPLE_4_5).expect("load the sample");
+    let span = doc.index().section(section).expect("the section").stmt;
+    let text = String::from_utf8(span.slice(doc.original()).to_vec()).expect("utf-8");
+    doc.replace(span, text.replace(from, to).into_bytes())
+        .expect("replace");
+    SampleCopy::of(&doc)
+}
+
+#[test]
+fn check_lists_a_required_key_the_save_lacks() {
+    let copy = renamed("galactic_object", "star_class=", "star_klass=");
+    let line = "\nunfamiliar: the editor does not know this shape\n  \
+                no galactic_object has star_class\ncheck: ";
+    let out = sgf(&["check", copy.path()]);
+    assert!(stdout(&out).contains(line), "{}", stdout(&out));
+
+    let out = sgf(&["check", copy.path(), "--json"]);
+    let report: serde_json::Value = serde_json::from_slice(&out.stdout).expect("JSON");
+    assert_eq!(
+        report["unfamiliar"],
+        serde_json::json!(["no galactic_object has star_class"])
+    );
+
+    let out = sgf(&["check", copy.path(), "--against", copy.path()]);
+    assert!(
+        stdout(&out).contains("\nunfamiliar: none\n"),
+        "{}",
+        stdout(&out)
+    );
+}
+
 #[test]
 fn check_passes_a_vanilla_save_and_its_warnings() {
     let text = check(&[SAMPLE], 0);
@@ -66,7 +68,7 @@ fn check_passes_a_vanilla_save_and_its_warnings() {
         "\nvalidate: 1 warning(s), 0 error(s), 2 note(s) (",
         "\n  warning system_isolated: system 790",
         "\nreferences: 0 warning(s), 0 error(s), 0 note(s) from ",
-        "\ncheck: passed\n",
+        "\nunfamiliar: none\ncheck: passed\n",
     ] {
         assert!(text.contains(line), "{line:?} in {text}");
     }

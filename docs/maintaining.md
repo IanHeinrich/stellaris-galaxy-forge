@@ -93,11 +93,19 @@ Each of these is skipped when its variable is unset.
 ## When the game updates
 
 1. Save a day-one game on the new version and run `bash
-   scripts/game-update.sh <save>`. It builds `sgf`, checks the install
-   parses, and checks the save loads, validates, round-trips byte for
-   byte and exports. Then it runs the workspace tests with the install
-   required.
-2. Read the shape diff it prints for the sections the core reads.
+   scripts/game-update.sh <save> --late <late save>`, with a late-game
+   save of the new version too. No late save is in the repository;
+   `SGF_LATE_SAVE` can name it in place of `--late`, and without one the
+   script says so and skips those checks. It builds `sgf`, checks the
+   install parses, and checks each save loads, passes `sgf check`,
+   round-trips byte for byte and exports. `sgf check` also lists what of a
+   save the editor doesn't know, such as a key every save should have.
+   Then the script runs the workspace tests with the install required.
+2. Read what it prints for each save. The key paths are the ones no 4.x
+   sample has, and the ones every sample has that the save lacks, each at
+   the highest point where it differs. Look there for the sections the
+   core reads. The days and hours are the numbers that read as a date:
+   one that `SetDate` doesn't move may be a new dated field.
    `crates/sgf-core/src/keys.rs` names every key and
    `docs/format-notes.md` records the shape.
    `crates/sgf-core/src/keys/paths.rs` lists where a save holds each key
@@ -105,12 +113,12 @@ Each of these is skipped when its variable is unset.
    (step 4), its tests name every path the save lacks. Give such a row an
    `until`, or make it `rare` with the reason, and add a row for a key's
    new place. The snapshot beside them lists the `rare` paths the newest
-   sample lacks: read what it gains before accepting it.
-3. Compare the start event `game_start.50` and the define
-   `SPAWN_SYSTEM_BUFFER_DISTANCE` with the copies in
-   `crates/sgf-core/src/format/save/write/game_tables.rs`
-   (`docs/game-data-notes.md` lists what they hold). The tests don't read
-   them from the install, so a change there fails nothing.
+   sample lacks: read what it gains before accepting it. A test in
+   `crates/sgf-cli/tests/shape.rs` names each path new in the newest
+   sample that nothing reads: read it, or list it there with the reason.
+3. What the editor copies by hand from the game's files is compared with
+   the install by `crates/sgf-gamedata/tests/copied_from_game*.rs`, which
+   step 1 runs. Fix what they name.
 4. Add a save from a new major or minor version to `testdata/` under LFS,
    so the tests cover it from then on.
 5. Make one edit of every kind on the day-one save and on an older
@@ -119,7 +127,13 @@ Each of these is skipped when its variable is unset.
    lost an edit. Look for the edits themselves too, because the game skips
    a key it no longer knows, often without an error. Turn a broken edit off
    as `compat/README.md` says.
-6. Run the in-game checks in `.github/pull_request_template.md`.
+6. Check in the game what step 5 can't see, using the lines of
+   `.github/pull_request_template.md` for each:
+   - an edited scenario, started as a new game;
+   - how things are drawn: stars, planet sizes and looks, nebulae, flags,
+     borders and map colours;
+   - what a player does next with an edit, such as surveying, colonising
+     or building at an added body, or flying through an added wormhole.
 7. Update the version claims in `README.md`,
    `guide/reference/versions.md` and `docs/game-data-notes.md`.
 
