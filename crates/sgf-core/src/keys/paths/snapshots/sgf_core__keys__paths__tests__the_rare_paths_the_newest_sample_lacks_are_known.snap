@@ -33,6 +33,11 @@ dead_mega_structure/objects/#/type
 federation/#/federation_progression/envoy
 first_contacts/contacts/#/leader
 first_contacts/contacts/#/status
+fleet/#/current_order/*/deposit_holder
+fleet/#/current_order/*/deposit_holder/id
+fleet/#/current_order/*/deposit_holder/type
+fleet/#/current_order/*/target/reference
+fleet/#/current_order/*/target/type
 fleet/#/movement_manager/coordinate/visual_height
 fleet/#/movement_manager/last_ftl_jump/to
 fleet/#/order

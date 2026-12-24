@@ -1,10 +1,15 @@
 //! `common/governments`: the types of government, in definition order, with what each asks of a
 //! country and how much it weighs.
 
+use std::path::Path;
+
 use crate::condition::{Condition, Subject};
 use crate::install::script::Def;
 use crate::registries::registry::{FromDef, InOrder};
 use crate::weight::Weight;
+
+/// The folder whose own files define the types, below `common/`.
+const TYPES_FOLDER: &str = "governments";
 
 pub type Governments = InOrder<GovernmentDef>;
 
@@ -19,9 +24,10 @@ pub struct GovernmentDef {
 impl FromDef for GovernmentDef {
     const DIR: &'static str = "common/governments";
 
-    /// The folder also holds the civics, authorities and council seats, which have no `weight`.
+    /// The folders below it hold the civics, authorities and council seats.
     fn skip(def: &Def) -> bool {
-        def.node.find("weight", &def.src).is_none()
+        let folder = def.file.parent().and_then(Path::file_name);
+        !folder.is_some_and(|name| name.eq_ignore_ascii_case(TYPES_FOLDER))
     }
 
     fn read(key: String, def: &Def) -> Self {

@@ -2,7 +2,7 @@
 //! worth a look, the bypasses a scenario cannot state, and where the initializers come
 //! from. The file carries it as comment lines, the caller as issues.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -175,13 +175,47 @@ impl ExportReport {
         issues
     }
 
-    /// Count the statements of `draft`, which the file is rendered from, and word the
-    /// bypasses it could not state.
-    pub(super) fn finish(&mut self, draft: &Draft) {
+    /// Count the statements of `draft`, which the file is rendered from, and the gateways and
+    /// L-Gates of `graph` its initializers don't build, and word the bypasses it could not
+    /// state.
+    pub(super) fn finish(&mut self, graph: &GalaxyGraph, draft: &Draft) {
+        self.count_gates(graph, draft);
         self.dropped_summary = self.dropped.summary();
         self.systems = Some(as_u32(draft.systems.len()));
         self.hyperlanes = Some(as_u32(draft.lanes.len()));
         self.nebulae = Some(as_u32(draft.nebulae.len()));
+    }
+
+    /// A gateway or L-Gate is dropped when the initializer `draft` writes for its system does
+    /// not build it. A system of the L-Cluster, which the game adds by itself, is judged by the
+    /// save's own.
+    fn count_gates(&mut self, graph: &GalaxyGraph, draft: &Draft) {
+        let categories = categories(graph);
+        let written: HashMap<u32, &str> = draft
+            .systems
+            .iter()
+            .filter_map(|system| Some((system.id, system.initializer.as_deref()?)))
+            .collect();
+        let dropped = |system: &u32, builds: fn(&str) -> bool| {
+            let initializer = match categories.get(system) {
+                Some(Category::LCluster) => Some(graph.systems[system].initializer.as_str()),
+                _ => written.get(system).copied(),
+            };
+            u32::from(!initializer.is_some_and(builds))
+        };
+        self.dropped.gateways = 0;
+        self.dropped.lgates = 0;
+        for link in &graph.bypasses {
+            match link {
+                BypassLink::Gateway { system, .. } => {
+                    self.dropped.gateways += dropped(system, builds_gateway);
+                }
+                BypassLink::LGate { system } => {
+                    self.dropped.lgates += dropped(system, builds_lgate);
+                }
+                BypassLink::Wormhole { .. } | BypassLink::Other { .. } => {}
+            }
+        }
     }
 
     /// `9 L-Cluster systems`, or `None` when nothing was left out.
@@ -291,7 +325,10 @@ pub(super) fn build(
     ExportReport {
         seats: by_category.get(&Category::Home).copied().unwrap_or(0),
         home_initializers,
-        dropped: dropped(graph),
+        dropped: DroppedBypasses {
+            wormhole_pairs: wormhole_pairs(graph),
+            ..DroppedBypasses::default()
+        },
         dropped_summary: None,
         by_category: by_category
             .into_iter()
@@ -313,35 +350,15 @@ pub(super) fn build(
     }
 }
 
-/// Wormhole pairs once each; a gateway or L-Gate only when its system's initializer
-/// does not put it back.
-fn dropped(graph: &GalaxyGraph) -> DroppedBypasses {
-    let rebuilt = |system: &u32, builds: fn(&str) -> bool| {
-        graph
-            .systems
-            .get(system)
-            .is_some_and(|s| builds(&s.initializer))
-    };
-    let mut pairs = BTreeSet::new();
-    let mut dropped = DroppedBypasses::default();
-    for link in &graph.bypasses {
-        match link {
-            BypassLink::Wormhole { a, b } => {
-                pairs.insert((a.min(b), a.max(b)));
-            }
-            BypassLink::Gateway { system, .. } => {
-                if !rebuilt(system, builds_gateway) {
-                    dropped.gateways += 1;
-                }
-            }
-            BypassLink::LGate { system } => {
-                if !rebuilt(system, builds_lgate) {
-                    dropped.lgates += 1;
-                }
-            }
-            BypassLink::Other { .. } => {}
-        }
-    }
-    dropped.wormhole_pairs = as_u32(pairs.len());
-    dropped
+/// How many pairs of systems a wormhole joins.
+fn wormhole_pairs(graph: &GalaxyGraph) -> u32 {
+    let pairs: BTreeSet<(u32, u32)> = graph
+        .bypasses
+        .iter()
+        .filter_map(|link| match *link {
+            BypassLink::Wormhole { a, b } => Some((a.min(b), a.max(b))),
+            _ => None,
+        })
+        .collect();
+    as_u32(pairs.len())
 }

@@ -66,6 +66,13 @@ fn a_megastructure_is_added_and_undone() {
 
     let undone: EditResult = invoke(&w, "undo", json!({})).expect("undo");
     assert_eq!(undone.history.undo.len(), 1);
+    assert!(
+        undone
+            .touched_entities
+            .contains(&EntityAddr::new(EntityKind::Megastructure, 17)),
+        "the undo names the relay's page: {:?}",
+        undone.touched_entities
+    );
     let links = undone.delta.bypasses.expect("the bypass links");
     assert!(
         !links

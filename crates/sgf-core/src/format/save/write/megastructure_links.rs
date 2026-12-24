@@ -41,7 +41,7 @@ pub(crate) const MEGASTRUCTURES: Table = Table::Entity(EntityKind::Megastructure
 pub const BYPASS_KINDS: [&str; 3] = [GATEWAY, RELAY, LGATE];
 /// The bypass types a row the editor deletes may stand for: those whose row links nothing
 /// but the row, or a gateway's or relay's partners.
-pub(crate) const DELETED_BYPASS_KINDS: [&str; 4] = [GATEWAY, RELAY, LGATE, QUANTUM_CATAPULT];
+pub const DELETED_BYPASS_KINDS: [&str; 4] = [GATEWAY, RELAY, LGATE, QUANTUM_CATAPULT];
 pub(crate) const GATEWAY: &str = "gateway";
 pub(crate) const RELAY: &str = "relay_bypass";
 pub(crate) const LGATE: &str = "lgate";
@@ -69,7 +69,7 @@ pub(crate) fn body_takes_orbital(doc: &Document, body: u32) -> Result<bool, OpEr
 }
 
 /// The planet flags a built or ruined megastructure leaves on its body.
-pub(crate) const BODY_FLAGS: [&str; 4] = [
+pub const BODY_FLAGS: [&str; 4] = [
     keys::HAS_MEGASTRUCTURE,
     keys::HAS_ARC_FURNACE,
     keys::RUINED_ORBITAL_RING_PLANET,
@@ -78,7 +78,7 @@ pub(crate) const BODY_FLAGS: [&str; 4] = [
 
 /// The planet flags the game sets with `has_megastructure` on the body under a Galactic Hall,
 /// and takes off with the Hall.
-const HALL_FLAGS: [&str; 2] = [keys::MEGASTRUCTURE, keys::HAS_GALACTIC_HALL];
+pub const HALL_FLAGS: [&str; 2] = [keys::MEGASTRUCTURE, keys::HAS_GALACTIC_HALL];
 
 /// What refuses an add of `kind`, for the reason it is given.
 pub(crate) fn refuse(kind: RefusedStructure) -> impl Fn(Message) -> OpError {

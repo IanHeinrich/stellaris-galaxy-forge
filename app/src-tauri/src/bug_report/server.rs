@@ -1,10 +1,16 @@
 //! What the report server is asked, and what it can answer. The server may grow, so an answer's
 //! unknown fields are passed over and an unknown code goes by its status.
 
-use std::fmt;
+use std::pin::Pin;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::task::{Context, Poll};
 use std::time::{Duration, Instant};
+use std::{fmt, io};
 
-use reqwest::header::RETRY_AFTER;
+use bytes::Bytes;
+use http_body::{Frame, SizeHint};
+use reqwest::header::{CONTENT_TYPE, RETRY_AFTER};
 use reqwest::{Body, Method, RequestBuilder};
 use serde_json::{Value, json};
 use tauri::Url;
@@ -94,8 +100,9 @@ impl Trouble {
         matches!(self, Self::Refused { status: 401, .. })
     }
 
-    /// How long to wait before asking the same again after `tries`; `None` when that is no use.
-    pub fn pause(&self, tries: u32) -> Option<Duration> {
+    /// How many seconds to wait before asking the same again after `tries`; `None` when that is no
+    /// use.
+    pub fn pause(&self, tries: u32) -> Option<u32> {
         let (most, wait) = match self {
             Self::NoAnswer => (TRIES, 1),
             Self::Refused {
@@ -109,7 +116,7 @@ impl Trouble {
             },
             _ => return None,
         };
-        (tries < most && wait <= MAX_PAUSE).then(|| Duration::from_secs(wait.into()))
+        (tries < most && wait <= MAX_PAUSE).then_some(wait)
     }
 
     /// How the report ended, when this kept it back.
@@ -195,9 +202,14 @@ impl Server {
 
     /// Send the report's text and return its number. Asked again with the same ticket, the server
     /// keeps the report it has.
-    pub async fn report(&self, ticket: &Ticket, text: &str) -> Result<String, Trouble> {
+    pub async fn report(&self, ticket: &Ticket, text: Text) -> Result<String, Trouble> {
         let request = self.request(Method::POST, "v1/report");
-        let answer = short(request.bearer_auth(&ticket.id), text.to_owned()).await?;
+        let request = request
+            .bearer_auth(&ticket.id)
+            .header(CONTENT_TYPE, "application/json")
+            .body(Body::wrap(text))
+            .timeout(REQUEST_TIMEOUT);
+        let answer = answer(request).await?;
         let number = answer["number"].as_str().ok_or(Trouble::Unreadable)?;
         Ok(number.to_owned())
     }
@@ -222,6 +234,55 @@ impl Server {
         let mut url = self.base.clone();
         url.set_path(path);
         self.client.request(method, url)
+    }
+}
+
+/// Leave for a text to go out, which only the first to ask for it gets: the connection, once it
+/// is open, or a cancel.
+#[derive(Clone, Default)]
+pub struct Leave(Arc<AtomicBool>);
+
+impl Leave {
+    pub fn take(&self) -> bool {
+        !self.0.swap(true, Ordering::SeqCst)
+    }
+}
+
+/// The report's text as a request's body, which goes out only with its [`Leave`].
+pub struct Text {
+    text: Option<Bytes>,
+    leave: Leave,
+}
+
+impl Text {
+    pub fn new(text: &str, leave: Leave) -> Self {
+        Self {
+            text: Some(Bytes::copy_from_slice(text.as_bytes())),
+            leave,
+        }
+    }
+}
+
+impl http_body::Body for Text {
+    type Data = Bytes;
+    type Error = io::Error;
+
+    fn poll_frame(
+        mut self: Pin<&mut Self>,
+        _: &mut Context<'_>,
+    ) -> Poll<Option<io::Result<Frame<Bytes>>>> {
+        Poll::Ready(self.text.take().map(|text| match self.leave.take() {
+            true => Ok(Frame::data(text)),
+            false => Err(io::Error::other("cancelled")),
+        }))
+    }
+
+    fn is_end_stream(&self) -> bool {
+        self.text.is_none()
+    }
+
+    fn size_hint(&self) -> SizeHint {
+        SizeHint::with_exact(self.text.as_ref().map_or(0, |text| text.len() as u64))
     }
 }
 
@@ -251,9 +312,7 @@ async fn short(request: RequestBuilder, body: impl Into<String>) -> Result<Value
     let body = body.into();
     let request = match body.is_empty() {
         true => request,
-        false => request
-            .header(reqwest::header::CONTENT_TYPE, "application/json")
-            .body(body),
+        false => request.header(CONTENT_TYPE, "application/json").body(body),
     };
     answer(request.timeout(REQUEST_TIMEOUT)).await
 }
@@ -340,7 +399,7 @@ mod tests {
                 code: code.to_owned(),
                 retry_after,
             };
-            [1, 2, 3].map(|tries| trouble.pause(tries).map(|pause| pause.as_secs()))
+            [1, 2, 3].map(|tries| trouble.pause(tries))
         };
         assert_eq!(pauses(502, "", None), [Some(1), None, None]);
         assert_eq!(pauses(503, "busy", Some(5)), [Some(5), Some(5), None]);

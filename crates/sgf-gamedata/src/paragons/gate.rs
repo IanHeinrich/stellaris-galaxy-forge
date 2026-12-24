@@ -9,7 +9,9 @@ use super::read::{HIRE, MAKERS, STATEMENTS, fields, script_of, tagged};
 use crate::GameData;
 use crate::condition::Condition;
 use crate::install::script::find_deep;
-use crate::install::walk::Script;
+use crate::install::walk::{Script, once};
+use crate::registries::anomalies::AnomalyCategoryDef;
+use crate::registries::registry::FromDef;
 use crate::scripts::index::ParsedScript;
 
 /// The blocks that say when what stands beside them happens.
@@ -34,20 +36,46 @@ impl Offer<'_> {
     /// Whether `flag` is looked for not to be set by the hiring event, by the option, or on the
     /// way to that event in one that leads to it.
     pub(super) fn closed_by(&self, flag: &Condition) -> bool {
-        let gd = self.gd;
-        let mut search = Search {
-            gd,
-            flag,
-            calls: Vec::new(),
-            statements: 0,
-        };
-        let script = script_of(gd, self.parsed);
-        if [self.event, self.option]
+        let mut search = Search::new(self.gd, Some(flag));
+        let script = script_of(self.gd, self.parsed);
+        [self.event, self.option]
             .iter()
             .any(|node| search.guarded(&script, node))
-        {
-            return true;
-        }
+            || self.leads_past(&mut search)
+    }
+
+    /// The global flags the events that lead to the hiring event set as they lead on.
+    pub(super) fn flags_on_the_way(&self) -> Vec<String> {
+        let mut search = Search::new(self.gd, None);
+        self.leads_past(&mut search);
+        search.passed
+    }
+
+    /// Whether global event target `target` is looked for not to exist before the leader is
+    /// offered, by an anomaly or as [`Self::closed_by`] says.
+    pub(super) fn waits_on_target(&self, target: &str) -> bool {
+        let gd = self.gd;
+        let exists = Condition::Exists(format!("event_target:{target}"));
+        let files = gd.layout.files_in(AnomalyCategoryDef::DIR);
+        let mut parsed = files.iter().filter_map(|file| gd.scripts.parsed(file));
+        parsed.any(|parsed| {
+            let script = script_of(gd, &parsed);
+            let mut chances = Vec::new();
+            find_deep(&parsed.root, "spawn_chance", &parsed.src, &mut chances);
+            let mut modifiers =
+                (chances.iter()).flat_map(|chance| chance.find_all("modifier", &parsed.src));
+            modifiers.any(|modifier| {
+                let none = script.number(modifier, "factor") == Some(0.0);
+                let when = Condition::in_walk(modifier, &script);
+                when.looks_for(&exists, none, &gd.scripted_triggers)
+            })
+        }) || self.closed_by(&exists)
+    }
+
+    /// Whether one of the events that lead to the hiring event looks for the flag of `search` not
+    /// to be set on the way there.
+    fn leads_past(&self, search: &mut Search<'_>) -> bool {
+        let gd = self.gd;
         let mut seen = HashSet::from([self.id.to_owned()]);
         let mut next = VecDeque::from([self.id.to_owned()]);
         while let Some(fired) = next.pop_front() {
@@ -107,13 +135,26 @@ impl Offer<'_> {
 
 struct Search<'a> {
     gd: &'a GameData,
-    flag: &'a Condition,
+    /// `None` to follow the way without looking for one.
+    flag: Option<&'a Condition>,
+    /// The global flags set on the way.
+    passed: Vec<String>,
     /// The scripted effects being read, the outermost first.
     calls: Vec<String>,
     statements: usize,
 }
 
-impl Search<'_> {
+impl<'a> Search<'a> {
+    fn new(gd: &'a GameData, flag: Option<&'a Condition>) -> Self {
+        Self {
+            gd,
+            flag,
+            passed: Vec::new(),
+            calls: Vec::new(),
+            statements: 0,
+        }
+    }
+
     /// Whether a guard on the way through `node` to where it names event `id` looks for the flag
     /// not to be set; `None` when it does not name it.
     fn leads(&mut self, script: &Script<'_>, node: &Node, id: &str) -> Option<bool> {
@@ -135,7 +176,13 @@ impl Search<'_> {
                 found = Some(closed || found == Some(true));
             }
         }
-        found.map(|closed| closed || self.guarded(script, node))
+        let closed = found?;
+        for (key, value, _) in fields(script, node) {
+            if let ("set_global_flag", Some(flag)) = (key.as_str(), value) {
+                once(&mut self.passed, flag);
+            }
+        }
+        Some(closed || self.guarded(script, node))
     }
 
     /// [`Self::leads`] through the scripted effect `key` names.
@@ -153,12 +200,15 @@ impl Search<'_> {
 
     /// Whether a condition directly in `node` stops it once the flag is set.
     fn guarded(&self, script: &Script<'_>, node: &Node) -> bool {
+        let Some(flag) = self.flag else {
+            return false;
+        };
         fields(script, node).iter().any(|(key, _, guard)| {
             // A weight of 0 is no chance at all, so its conditions are those that must not hold.
             let holding = key == "modifier" && script.number(guard, "factor") == Some(0.0);
             (holding || GUARDS.contains(&key.as_str()))
                 && Condition::in_walk(guard, script).looks_for(
-                    self.flag,
+                    flag,
                     holding,
                     &self.gd.scripted_triggers,
                 )

@@ -326,6 +326,7 @@ pub(crate) fn locate(
         SavedTable::PopGroup => keys::POP_GROUPS,
         SavedTable::PopJob => keys::POP_JOBS,
         SavedTable::District => keys::DISTRICTS,
+        SavedTable::ZoneSlot => keys::ZONE_SLOTS,
         SavedTable::Zone => keys::ZONES,
         SavedTable::Building => keys::BUILDINGS,
         SavedTable::Army => keys::ARMY,

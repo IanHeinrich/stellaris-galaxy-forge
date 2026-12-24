@@ -8,7 +8,9 @@ use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows};
 use crate::format::save::read_spec::{bodies as listed, written_angle};
 use crate::format::save::write::belts;
-use crate::format::save::write::fleets::{carry_build_orders, move_fleet, parked};
+use crate::format::save::write::fleets::{
+    carry_build_orders, docked, move_fleet, parked, starbases_at,
+};
 use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::orbital_lines::{carry_lines, system_lines};
 use crate::format::save::write::planet_entry::{
@@ -299,7 +301,9 @@ fn write_points(
         let (was, new) = moved_to(body);
         (new.at.0 - was.0, new.at.1 - was.1)
     };
-    for (fleet, body) in parked(s, system, &ids)? {
+    let mut fleets = parked(s, system, &ids)?;
+    fleets.extend(docked(s, system, &starbases_at(s, system, &fleets)?)?);
+    for (fleet, body) in fleets {
         move_fleet(plan, s, fleet, [system, system], Some(step_of(body)))?;
     }
     for (row, body) in tied_megastructures(s, system, &ids)? {
@@ -322,7 +326,7 @@ fn write_points(
         splice_coordinate(edit, x + step.0, y + step.1)?;
     }
     let steps: Vec<_> = ids.iter().map(|&body| (body, step_of(body))).collect();
-    carry_build_orders(plan, s, system, &steps)
+    carry_build_orders(plan, s, [system, system], &steps)
 }
 
 /// The `megastructures` rows of system `system` tied to a body of `bodies` by their `planet`,

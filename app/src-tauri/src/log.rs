@@ -124,17 +124,32 @@ impl Log {
         running.is_some_and(|running| running.unasked.swap(false, Ordering::Relaxed))
     }
 
-    /// The run ends as it should, so the next one has no crash to tell of.
-    pub fn close(&self) {
+    /// The run ends as it should, so the next one has no crash to tell of. Returns whether this
+    /// run had crashed, for [`Log::reopen`].
+    pub fn close(&self) -> bool {
+        let Some(running) = self.0.get() else {
+            return false;
+        };
+        running.write("Closed", MAX_ENTRY, false);
+        let Some(mark) = relock(&running.mark).take() else {
+            return false;
+        };
+        drop(mark);
+        if let Some(path) = &running.path {
+            let _ = std::fs::remove_file(files::mark_of(path));
+        }
+        true
+    }
+
+    /// The run goes on after [`Log::close`], for the reason `why`. `crashed` is what that
+    /// returned.
+    pub fn reopen(&self, crashed: bool, why: &str) {
         let Some(running) = self.0.get() else {
             return;
         };
-        running.write("Closed", MAX_ENTRY, false);
-        if let Some(mark) = relock(&running.mark).take() {
-            drop(mark);
-            if let Some(path) = &running.path {
-                let _ = std::fs::remove_file(files::mark_of(path));
-            }
+        running.write(&format!("Not closed: {why}"), MAX_ENTRY, false);
+        if crashed {
+            running.mark_crashed();
         }
     }
 

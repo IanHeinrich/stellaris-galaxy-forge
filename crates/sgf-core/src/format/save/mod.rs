@@ -17,14 +17,24 @@ pub mod site;
 pub mod system_spec;
 pub(crate) mod write;
 
+pub use galaxy::KALEIDOSCOPE_FLAG;
+pub use galaxy::lgate::{OPENED_FLAG, flags_of};
 pub use galaxy::systems::NEBULA_MODIFIERS;
+pub use write::add_habitat::{HABITAT, HAS_HABITAT, ORBITAL_TYPES};
+pub use write::delete_system::SHROUD_TUNNEL;
+pub use write::dig_site::DISCOVERY_DAYS;
 pub use write::galaxy_setting::{OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR};
-pub use write::megastructure_links::BYPASS_KINDS;
+pub use write::game_tables::{
+    CALM_KINDS, CLASS_A, FIRST_CONTACT, OCEAN_PARADISE, TURBULENT_KINDS, turbulent_of,
+};
+pub use write::megastructure_links::{BODY_FLAGS, BYPASS_KINDS, DELETED_BYPASS_KINDS, HALL_FLAGS};
+pub use write::outpost::OUTPOST_SIZE;
+pub use write::system_kept::CAPITAL_ARKSHIP;
+pub use write::teardown::ORBITAL_RING_LEVEL;
 
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
 
-use crate::archive;
+use crate::archive::{self, Place, Written};
 use crate::cst::{self, CstError, Node};
 use crate::document::{self, Document, Review};
 use crate::entity::views::EntityKind;
@@ -612,11 +622,10 @@ impl Format for Save {
     fn save(
         &self,
         doc: &Document,
-        path: &Path,
-        spare: Option<&Path>,
+        place: &Place<'_>,
         review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
-    ) -> Result<Option<PathBuf>, document::Error> {
+    ) -> Result<Written, document::Error> {
         let mut held = Vec::new();
         let check = |gamestate: &[u8], meta: &[u8]| {
             check_meta(meta)?;
@@ -631,10 +640,9 @@ impl Format for Save {
                 false => Err(Message::text("held")),
             }
         };
-        let written =
-            archive::write_sav_with(path, doc.pieces(), doc.meta(), spare, check, progress);
+        let written = archive::write_sav_with(place, doc.pieces(), doc.meta(), check, progress);
         if !held.is_empty() {
-            return Err(document::Error::held(path, held));
+            return Err(document::Error::held(place.path(), held));
         }
         Ok(written?)
     }

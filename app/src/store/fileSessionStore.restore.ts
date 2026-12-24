@@ -6,7 +6,9 @@ import { t, type MessageKey } from "../lib/i18n";
 import { backupMeta } from "../lib/openRows";
 import { fileName, samePath } from "../lib/paths";
 import { CLOUD_TITLE } from "../lib/sessionCopy";
-import { useFileSessionStore, type FileSessionState } from "./fileSessionStore";
+import { dropWaitingEdits } from "./editorEdits";
+import { enqueue } from "./editQueue";
+import { forgetFailedOpen, useFileSessionStore, type FileSessionState } from "./fileSessionStore";
 import { keepView } from "./fileSessionStore.refresh";
 import {
   askSaveAnyway,
@@ -16,6 +18,7 @@ import {
   type SessionApi,
 } from "./fileSessionStore.saveGate";
 import { whileSaving } from "./fileSessionStore.writes";
+import { issuesDocument } from "./issuesStore";
 import { useLayoutStore } from "./layoutStore";
 import { recentText, useRecentsStore } from "./recentsStore";
 
@@ -28,8 +31,10 @@ export interface RestoreNote {
 
 /**
  * Puts `backup` back as the file at `path` once the player agrees. The open document follows
- * when that file is its own, its view kept; any other is left alone. Resolves null when nothing
- * was tried: the player cancelled, or a save, an open or another restore was under way.
+ * when that file is its own, its view kept; any other is left alone. It runs in the edit queue,
+ * so an edit asked for before it is made to the document it replaces, and one asked for during it
+ * is dropped. Resolves null when nothing was tried: the player cancelled, a save, an open or
+ * another restore was under way, or another document was opened while it waited for an edit.
  */
 export async function restoreBackup(path: string, backup: BackupRow): Promise<RestoreNote | null> {
   const session = useFileSessionStore;
@@ -40,17 +45,25 @@ export async function restoreBackup(path: string, backup: BackupRow): Promise<Re
   if (!agreed || writing(session.getState())) return null;
   const file = fileName(path);
   const meta = backupMeta(backup);
+  const mine = issuesDocument();
   try {
-    const { written, opened } = await whileSaving(session, async () => {
-      const restored = await ipc.restoreBackup(path, backup.path, discard);
-      // Another document may have started opening meanwhile, and it is the one to show.
-      const now = session.getState();
-      if (restored.opened !== null && now.status === "ready" && now.path === open) {
-        keepView(session, restored.opened);
-        session.setState({ lastSave: null, savedAt: null, pausedSave: null, notice: null });
-      }
-      return restored;
-    });
+    const restored = await whileSaving(session, () =>
+      enqueue(async () => {
+        if (mine !== issuesDocument() || documentLoading(session.getState())) return null;
+        const answer = await ipc.restoreBackup(path, backup.path, discard);
+        // Another document may have started opening meanwhile, and it is the one to show.
+        const now = session.getState();
+        if (answer.opened !== null && now.status === "ready" && now.path === open) {
+          dropWaitingEdits();
+          keepView(session, answer.opened);
+          session.setState({ lastSave: null, savedAt: null, pausedSave: null, notice: null });
+        }
+        return answer;
+      }),
+    );
+    if (restored === null) return null;
+    const { written, opened } = restored;
+    if (written) forgetFailedOpen(path);
     const { restate } = useRecentsStore.getState();
     if (opened !== null) {
       const { kind, title, galaxy } = opened;
@@ -97,7 +110,10 @@ function writing(state: FileSessionState): boolean {
   return state.saving || documentLoading(state);
 }
 
-/** Asks before a restore, saying what goes back, what is lost, and what else can write the file. */
+/**
+ * Asks before a restore, saying what goes back, what is lost, what else can write the file, and
+ * which checks for these failed.
+ */
 async function confirmRestore(
   session: SessionApi,
   path: string,
@@ -105,14 +121,17 @@ async function confirmRestore(
   discard: boolean,
 ): Promise<boolean> {
   const [missing, pid, cloud] = await Promise.all([
-    ipc.missingPaths([path]).catch(() => []),
-    backupMeta(backup) !== null ? ipc.stellarisPid().catch(() => null) : null,
-    ipc.isCloudSave(path).catch(() => false),
+    ipc.missingPaths([path]).catch(() => null),
+    backupMeta(backup) !== null ? ipc.stellarisPid().catch(() => undefined) : null,
+    ipc.isCloudSave(path).catch(() => null),
   ]);
   const more: MessageKey[] = [
-    ...(missing.length === 0 ? (["status.restore.keeps_current"] as const) : []),
+    ...(missing === null ? (["status.restore.missing_unchecked"] as const) : []),
+    ...(missing?.length === 0 ? (["status.restore.keeps_current"] as const) : []),
     ...(discard ? (["status.restore.loses_edits"] as const) : []),
-    ...(pid !== null ? (["status.restore.game_running"] as const) : []),
+    ...(pid === undefined ? (["status.restore.game_unchecked"] as const) : []),
+    ...(typeof pid === "number" ? (["status.restore.game_running"] as const) : []),
+    ...(cloud === null ? (["status.restore.cloud_unchecked"] as const) : []),
     ...(cloud ? [CLOUD_TITLE] : []),
   ];
   return askSaveAnyway(session, {

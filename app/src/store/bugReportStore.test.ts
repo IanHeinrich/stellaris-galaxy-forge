@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../api/ipc");
 vi.mock("../api/events");
 
-import { onCrashed, onLink } from "../api/events";
+import { onBugReportPhase, onCrashed, onLink } from "../api/events";
 import { flush } from "../test/flush";
 import { mockedIpc } from "../test/ipc";
 import { later, until } from "../test/wait";
@@ -187,6 +187,53 @@ describe("the report", () => {
     land("old");
     await opening;
     expect(report()).toMatchObject({ open: false, report: null, files: null });
+  });
+});
+
+describe("the open file", () => {
+  const LOG = { kind: "log", name: "a.log", size: 1 } as const;
+  const SAVE = { kind: "document", name: "a.sav", size: 1 } as const;
+
+  beforeEach(() => {
+    mockedIpc.bugReport.mockResolvedValue("- Galaxy Forge\n");
+    mockedIpc.bugReportFiles.mockResolvedValue([LOG]);
+  });
+
+  it("is missed when the shell couldn't read it, until it can", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    await report().openReport();
+    expect(report().openFileUnread).toBe(true);
+    report().closeReport();
+    mockedIpc.bugReportFiles.mockResolvedValue([LOG, SAVE]);
+    await report().openReport();
+    expect(report().openFileUnread).toBe(false);
+  });
+
+  it("is not missed when nothing is open", async () => {
+    await report().openReport();
+    expect(report().openFileUnread).toBe(false);
+  });
+});
+
+describe("a report cancelled before the shell has it", () => {
+  it("is never handed over", async () => {
+    mockedIpc.bugReport.mockResolvedValue("- Galaxy Forge\n");
+    mockedIpc.bugReportFiles.mockResolvedValue([]);
+    mockedIpc.cancelBugReport.mockResolvedValue();
+    mockedIpc.sendBugReport.mockResolvedValue({ outcome: "sent", number: "GF-1", missing: [] });
+    const { promise, land } = later<() => void>();
+    vi.mocked(onBugReportPhase).mockReturnValueOnce(promise);
+    await report().openReport();
+    report().fill({ what: "It broke", place: "app" });
+    const sending = report().send();
+    await report().cancelSend();
+    const stop = vi.fn<() => void>();
+    land(stop);
+    await sending;
+    expect(mockedIpc.sendBugReport).not.toHaveBeenCalled();
+    expect(report().stage).toEqual({ at: "form", stopped: "cancelled" });
+    expect(report().form.what).toBe("It broke");
+    expect(stop).toHaveBeenCalledTimes(1);
   });
 });
 

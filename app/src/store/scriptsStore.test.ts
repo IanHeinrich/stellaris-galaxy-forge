@@ -107,3 +107,22 @@ describe("scriptsStore", () => {
     expect(getSystemScripts).toHaveBeenCalledTimes(2);
   });
 });
+
+it("drops a reading an edit overtook and asks again", async () => {
+  let landOld: (scripts: typeof SYSTEM_SCRIPTS) => void = () => undefined;
+  getSystemScripts.mockReturnValueOnce(new Promise((resolve) => (landOld = resolve)));
+  const store = () => useScriptsStore.getState();
+  store().request(1);
+  const before = store().version;
+  store().invalidate([1]);
+  expect(store().pending.size).toBe(0);
+  expect(store().version).toBe(before + 1);
+
+  landOld({ ...SYSTEM_SCRIPTS });
+  await flush();
+  expect(store().scripts.has(1)).toBe(false);
+
+  store().request(1);
+  await until(() => expect(store().scripts.get(1)).toBe(SYSTEM_SCRIPTS));
+  expect(getSystemScripts).toHaveBeenCalledTimes(2);
+});

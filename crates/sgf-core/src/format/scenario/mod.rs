@@ -20,6 +20,7 @@ pub(crate) mod spawn;
 pub mod summary;
 pub(crate) mod write;
 
+pub use emit::VANILLA_SHAPES;
 pub use fe_link::FeLinkFlags;
 pub use fe_zone::{FeDirection, FeKind, FeZone};
 pub use marauder::MarauderRole;
@@ -27,9 +28,8 @@ pub use paint::is_painted;
 pub use profile::ScenarioProfile;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::{Path, PathBuf};
 
-use crate::archive;
+use crate::archive::{self, Place, Written};
 use crate::cst::{self, CstError, Node};
 use crate::document::{self, Document, Review};
 use crate::format::scenario::index::{
@@ -100,7 +100,7 @@ pub(crate) use crate::rng::unit;
 /// inside a scenario effect comes out the same on every system, so the size is fixed. The
 /// second statement is guarded, because an origin whose own start system replaces the
 /// seat's has done both already.
-pub(crate) const HOME_SYSTEM_EFFECT: [&str; 2] = [
+pub const HOME_SYSTEM_EFFECT: [&str; 2] = [
     "set_star_flag = empire_home_system",
     concat!(
         "if = { limit = { NOT = { any_system_planet = { has_planet_flag = starting_deposit } } } ",
@@ -218,18 +218,16 @@ impl Format for Scenario {
     fn save(
         &self,
         doc: &Document,
-        path: &Path,
-        spare: Option<&Path>,
+        place: &Place<'_>,
         _review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
-    ) -> Result<Option<PathBuf>, document::Error> {
+    ) -> Result<Written, document::Error> {
         let (dropped, head) = provenance::stamp(doc);
         let pieces =
             std::iter::once(head.as_slice()).chain(provenance::skip(doc.pieces(), dropped));
         Ok(archive::write_text_with(
-            path,
+            place,
             pieces,
-            spare,
             check_written,
             progress,
         )?)

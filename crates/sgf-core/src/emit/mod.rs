@@ -10,6 +10,9 @@ pub(crate) mod outpost;
 pub(crate) mod scope;
 pub mod system;
 
+pub use leader::{DEFAULT_TIER, PENDING_TRAITS};
+pub use outpost::OUTPOST_LEVEL;
+
 use crate::keys;
 
 /// Decimals the game writes a coordinate with.

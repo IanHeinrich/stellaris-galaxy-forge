@@ -27,27 +27,161 @@ pub(crate) fn country_flag<'s>(node: &Node, src: &'s [u8]) -> Option<&'s str> {
         .scalar_str(src)
 }
 
+/// What a flag word does: `has_planet_flag`'s verb.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FlagVerb {
+    Set,
+    /// `set_timed_*_flag`, whose block gives the flag and how long it lasts.
+    SetTimed,
+    Has,
+    Remove,
+}
+
+/// The holders whose flags a save writes in a planet's `flags`. A carrier is the body a colony
+/// is on.
+pub(crate) const PLANET_HOLDERS: [&str; 2] = ["planet", "carrier"];
+
+/// A `*_flag` key as what it does and the holder it names: `set_timed_star_flag` is
+/// [`FlagVerb::SetTimed`] and `star`.
+pub(crate) fn flag_word(key: &str) -> Option<(FlagVerb, &str)> {
+    let rest = key.strip_suffix("_flag")?;
+    [
+        ("set_timed_", FlagVerb::SetTimed),
+        ("set_", FlagVerb::Set),
+        ("has_", FlagVerb::Has),
+        ("remove_", FlagVerb::Remove),
+    ]
+    .into_iter()
+    .find_map(|(prefix, verb)| Some((verb, rest.strip_prefix(prefix)?)))
+}
+
+/// What `key` does with a planet's flags, when it is a word for them.
+pub(crate) fn planet_flag(key: &str) -> Option<FlagVerb> {
+    let (verb, holder) = flag_word(key)?;
+    PLANET_HOLDERS.contains(&holder).then_some(verb)
+}
+
+/// The flag a `*_flag` statement names: its value, or its block's `flag`.
+pub(crate) fn flag_named<'s>(node: &Node, src: &'s [u8]) -> Option<&'s str> {
+    node.scalar_str(src)
+        .or_else(|| node.find("flag", src)?.scalar_str(src))
+}
+
+/// The keys that open an event and fire one. A mod may still write the pops' of before 4.0.
+const EVENTS: [&str; 24] = [
+    "event",
+    "agreement_event",
+    "astral_rift_event",
+    "bypass_event",
+    "carrier_event",
+    "colony_event",
+    "cosmic_storm_event",
+    "cosmic_storm_influence_field_event",
+    "country_event",
+    "espionage_operation_event",
+    "first_contact_event",
+    "fleet_event",
+    "leader_event",
+    "observer_event",
+    "planet_event",
+    "pop_event",
+    "pop_faction_event",
+    "pop_group_event",
+    "ship_event",
+    "situation_event",
+    "starbase_event",
+    "storm_event",
+    "storm_influence_event",
+    "system_event",
+];
+
+/// Whether `key` fires an event, or defines one in `events/`. The `_event` ending does not say
+/// so, because scripted effects such as `pop_lcluster_event` have it too.
+pub fn fires_event(key: &str) -> bool {
+    EVENTS.iter().any(|event| key.eq_ignore_ascii_case(event))
+}
+
+/// What a block that opens no scope of its own does with its body.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Wrapper {
+    /// Its body runs as if written beside it.
+    Same,
+    /// Its body runs when its `limit` holds, or no earlier branch's did.
+    Branch,
+    /// Its body runs by chance, or a number of times the script counts.
+    Chance,
+    /// Its body is a condition.
+    Guard,
+    /// Its body is only shown in the tooltip.
+    Text,
+}
+
+/// What `key`'s block does with its body; `None` where it opens a scope of its own, or is no
+/// block that wraps others. A `random_list` weight is its own key, so a number is a chance.
+pub(crate) fn wrapper(key: &str) -> Option<Wrapper> {
+    Some(match key {
+        "immediate" | "after" | "init_effect" | "hidden_effect" => Wrapper::Same,
+        "if" | "else_if" | "else" => Wrapper::Branch,
+        "random" | "random_list" | "locked_random_list" | "while" => Wrapper::Chance,
+        "limit" | "trigger" => Wrapper::Guard,
+        "custom_tooltip" | "tooltip" => Wrapper::Text,
+        _ if key.parse::<f64>().is_ok() => Wrapper::Chance,
+        _ => return None,
+    })
+}
+
+/// What a [`Wrapper::Chance`] block states of its odds and turns, beside the effects it runs.
+pub(crate) const CHANCE_FIELDS: [&str; 3] = ["chance", "count", "modifier"];
+
 /// A guard is read as true, so its body says nothing about what the effect does.
 pub(crate) fn is_guard(key: &str) -> bool {
-    matches!(key, "limit" | "trigger")
+    wrapper(key) == Some(Wrapper::Guard)
 }
 
 /// Blocks whose body still runs where the block itself does; every other
-/// block opens a scope of its own. A `random_list` weight is its own key,
-/// so a numeric key is a branch.
+/// block opens a scope of its own.
 pub(crate) fn keeps_scope(key: &str) -> bool {
     matches!(
-        key,
-        "immediate"
-            | "after"
-            | "init_effect"
-            | "hidden_effect"
-            | "if"
-            | "else"
-            | "else_if"
-            | "while"
-            | "random_list"
-    ) || key.parse::<f64>().is_ok()
+        wrapper(key),
+        Some(Wrapper::Same | Wrapper::Branch | Wrapper::Chance)
+    )
+}
+
+/// The blocks that move to a scope of their own, by name.
+const LINKS: [&str; 21] = [
+    "prev",
+    "prevprev",
+    "root",
+    "from",
+    "fromfrom",
+    "owner",
+    "solar_system",
+    "star",
+    "capital_scope",
+    "orbit",
+    "this",
+    "controller",
+    "fleet",
+    "leader",
+    "orbital_station",
+    "planet",
+    "planet_owner",
+    "ship",
+    "space_owner",
+    "species",
+    "starbase",
+];
+
+/// Whether `key`'s block moves to another scope and runs its body there, rather than being an
+/// effect with parameters of its own.
+pub(crate) fn opens_scope(key: &str) -> bool {
+    LINKS.contains(&key)
+        || key.starts_with("event_target:")
+        || key.starts_with("last_created_")
+        || (key != "random_deposit"
+            && ["every_", "random_", "ordered_", "any_"]
+                .iter()
+                .any(|prefix| key.starts_with(prefix)))
 }
 
 /// Bodies that still describe this system, the branches every script walk
@@ -80,10 +214,7 @@ pub(crate) fn keeps_system_scope(key: &str) -> bool {
 /// Blocks whose body runs whenever the block is reached: they keep the scope and are no branch,
 /// loop or chance.
 pub(crate) fn runs_always(key: &str) -> bool {
-    matches!(
-        key,
-        "immediate" | "after" | "init_effect" | "hidden_effect" | "solar_system"
-    )
+    wrapper(key) == Some(Wrapper::Same) || key == "solar_system"
 }
 
 /// A scripted effect is called as `key = yes` or `key = { … }`.

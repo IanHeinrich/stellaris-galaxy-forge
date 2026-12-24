@@ -55,7 +55,7 @@ above it, the tool strip is on the left and the dock is on the right.
 11. The Game data button shows the game version and how many mods
     Galaxy Forge loaded. See [Game data and mods](game-data.md).
 
-Press <kbd>Tab</kbd> to hide the dock and give the map the whole width.
+Press <kbd>Ctrl+B</kbd> to hide the dock and give the map the whole width.
 Press it again to bring the dock back.
 
 On a Mac, read <kbd>Cmd</kbd> wherever this guide says <kbd>Ctrl</kbd>.

@@ -67,7 +67,7 @@ const OF_THE_OFFER: [&str; 2] = ["create_message", "optimize_memory"];
 
 /// The variables of an empire that count the leaders it hired: one spaces the offers, and the
 /// other is what the memory vaults multiply.
-const COUNTERS: [&str; 2] = ["paragon_chance_negative", "paragon_memory_vault"];
+pub const COUNTERS: [&str; 2] = ["paragon_chance_negative", "paragon_memory_vault"];
 
 /// The flags every hire leaves on an empire: one spaces the offers, and the other marks an
 /// empire with a scientist of level four.
@@ -84,6 +84,15 @@ const STARTS: [&str; 3] = [
     "begin_event_chain",
     "enable_special_project",
     "start_situation",
+];
+
+/// What an event before the hire does that a save keeps, beside the variables.
+const KEPT: [&str; 5] = [
+    "add_deposit",
+    "remove_country_flag",
+    "remove_global_flag",
+    "set_country_flag",
+    "set_global_flag",
 ];
 
 /// What names the empire's own species from the event that offers a leader.
@@ -222,6 +231,9 @@ pub(crate) struct Made {
     hired_flags: Vec<String>,
     /// The global event target that names them.
     pub target: Option<String>,
+    /// The one that names whom they are a copy of, where a script looks for it before it offers
+    /// them.
+    pub template_target: Option<String>,
     /// The [`At::branch`] they are made in.
     branch: usize,
     /// Something about them is rolled, or depends on a condition.
@@ -281,7 +293,7 @@ struct Fired {
     later: bool,
 }
 
-/// What the option that hires a leader does.
+/// What the option that hires a leader does, and the events that make and offer them do before it.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Hire {
     leader: Option<usize>,
@@ -305,6 +317,8 @@ pub(crate) struct Hire {
     pub global_flags: Vec<String>,
     /// The global flags it sets, and whether that, or taking one back, depends on a condition.
     set: Vec<(String, bool)>,
+    /// Those it always takes back after setting them.
+    undone: Vec<String>,
     /// The global flags it takes back that it did not set, and whether only on a condition.
     cleared: Vec<(String, bool)>,
     /// The flags it sets on the empire, and whether only on a condition.
@@ -320,6 +334,21 @@ pub(crate) struct Variables {
     pub set: Vec<ScriptVariable>,
     /// It changes one in some other way, which depends on the game.
     changed: bool,
+}
+
+impl Hire {
+    /// This, with each global flag it sets only on a condition said instead.
+    fn always(mut self) -> Self {
+        for (flag, conditional) in std::mem::take(&mut self.set) {
+            if conditional {
+                let line = said("set_global_flag", Some(&flag));
+                once(&mut self.left_out, when(line, true));
+            } else {
+                self.set.push((flag, false));
+            }
+        }
+        self
+    }
 }
 
 impl Variables {
@@ -382,7 +411,20 @@ pub(crate) fn offered(gd: &GameData) -> Vec<Offered> {
                     continue;
                 };
                 made.unsure |= unsure_flags;
+                let offer = Offer {
+                    gd,
+                    parsed: &parsed,
+                    id,
+                    event,
+                    option,
+                };
                 let mut flags = offer_flags.clone();
+                for flag in offer.flags_on_the_way() {
+                    if offer.closed_by(&Condition::GlobalFlag(flag.clone())) {
+                        once(&mut flags, flag);
+                    }
+                }
+                flags.retain(|flag| !hire.undone.contains(flag));
                 for (flag, conditional) in std::mem::take(&mut hire.cleared) {
                     match flags.iter().position(|held| *held == flag) {
                         Some(at) => {
@@ -395,13 +437,6 @@ pub(crate) fn offered(gd: &GameData) -> Vec<Offered> {
                         }
                     }
                 }
-                let offer = Offer {
-                    gd,
-                    parsed: &parsed,
-                    id,
-                    event,
-                    option,
-                };
                 for (flag, conditional) in std::mem::take(&mut hire.set) {
                     let known = flags.contains(&flag);
                     if known || !hire.story || offer.closed_by(&Condition::GlobalFlag(flag.clone()))
@@ -414,6 +449,8 @@ pub(crate) fn offered(gd: &GameData) -> Vec<Offered> {
                     }
                 }
                 hire.global_flags = flags;
+                made.template_target =
+                    (made.template_target.take()).filter(|target| offer.waits_on_target(target));
                 for flag in std::mem::take(&mut made.hired_flags) {
                     let read = Condition::Is("has_leader_flag".to_owned(), flag.clone());
                     let theirs = !hire.story
@@ -516,10 +553,7 @@ fn hired(
         reader.offered = reader.world.leaders.clone();
         // Who is hired is still read when making them ran out.
         reader.statements = 0;
-        reader.hire = Some(Hire {
-            variables: std::mem::take(&mut reader.window),
-            ..Hire::default()
-        });
+        reader.hire = Some(std::mem::take(&mut reader.world.before).always());
         walk::block(&mut reader, &script, &at, option);
         reader.blocks(&script, &at, event, &["after"]);
         reader.follow_fired();
@@ -712,6 +746,8 @@ struct World {
     branches: usize,
     /// The branches that are a random list or a case of one, where a roll alone decides.
     cases: HashMap<usize, Case>,
+    /// What was done before the hire that a save keeps.
+    before: Hire,
     /// More than [`STATEMENTS`] were met, so not all of them were read.
     lost: bool,
 }
@@ -771,8 +807,6 @@ struct Reader<'a> {
     hire: Option<Hire>,
     /// The leaders made as they stood before that option.
     offered: Vec<Made>,
-    /// What the window does to the variables of the empire before that option.
-    window: Variables,
     /// A ship or an army was put away.
     put_away: bool,
     /// The leader being made, whose own `effect` is read.
@@ -865,7 +899,6 @@ impl<'a> Reader<'a> {
             world,
             hire: None,
             offered: Vec::new(),
-            window: Variables::default(),
             put_away: false,
             making: None,
             calls: Vec::new(),
@@ -1172,7 +1205,7 @@ impl<'a> Reader<'a> {
             return;
         };
         let made = &mut self.world.leaders[leader];
-        made.target = None;
+        made.template_target = made.target.take();
         if let Some(tier) = fixed(script.field(node, "tier"))
             && made.tier.as_ref() != Some(&tier)
         {
@@ -1372,9 +1405,7 @@ impl<'a> Reader<'a> {
             "remove_global_flag" => match plain {
                 Some(flag) => match hire.set.iter().position(|(held, _)| held == flag) {
                     Some(set) if at.conditional() => hire.set[set].1 = true,
-                    Some(set) => {
-                        hire.set.remove(set);
-                    }
+                    Some(set) => hire.undone.push(hire.set.remove(set).0),
                     None => hire.cleared.push((flag.to_owned(), at.conditional())),
                 },
                 None => return false,
@@ -1429,6 +1460,20 @@ impl<'a> Reader<'a> {
             _ => return false,
         }
         true
+    }
+
+    /// Note what a statement before the hire leaves in the save, or say what an add can't write.
+    fn before_hire(&mut self, script: &Script<'_>, at: &At, statement: &Statement<'_>) {
+        let Statement { key, value, .. } = *statement;
+        let mut before = std::mem::take(&mut self.world.before);
+        let elsewhere = key == "add_deposit" && (at.scope != Scope::Capital || at.conditional());
+        if elsewhere || !self.on_hire(script, at, statement, &mut before) {
+            once(
+                &mut before.left_out,
+                when(said(key, value), at.conditional()),
+            );
+        }
+        self.world.before = before;
     }
 
     /// The country flags event `id` sets and removes that not every hire does, said as the
@@ -1617,8 +1662,9 @@ impl Reader<'_> {
                 return;
             }
         }
-        if self.hire.is_none() && at.scope == Scope::Empire && self.changes_variable(key) {
-            self.window.read(script, key, node, at.conditional());
+        let counts = at.scope == Scope::Empire && self.changes_variable(key);
+        if self.hire.is_none() && (counts || KEPT.contains(&key)) {
+            self.before_hire(script, at, statement);
             return;
         }
         if let Some(mut scope) = self.scope_of(at, key) {

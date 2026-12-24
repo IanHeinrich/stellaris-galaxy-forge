@@ -2,15 +2,18 @@
 //! renamed or moved something would be. An edit to such a save may miss what it should change,
 //! so the player is told. Nothing is refused over it.
 //!
-//! Two signs count: links that disagree in numbers no save the game wrote has shown, and a key
-//! the editor reads that no entry of a table has, of those [`KEY_PATHS`] says every save of its
-//! version has. The second is for what no link shows, such as the lanes and the star class of a
-//! system.
+//! Three signs count: links that disagree in numbers no save the game wrote has shown, a colony
+//! or a district that is named and has no row, and a key the editor reads that no entry of a table
+//! has, of those [`KEY_PATHS`] says every save of its version has. The last is for what no link
+//! shows, such as the lanes and the star class of a system.
 
+use std::collections::HashSet;
 use std::ops::Range;
 
+use crate::NULL_ID;
 use crate::document::Document;
 use crate::format::save;
+use crate::format::save::alloc::SLOT_MASK;
 use crate::keys;
 use crate::keys::paths::{KEY_PATHS, Version};
 use crate::scan::{self, Entity, Index, Value};
@@ -48,6 +51,7 @@ pub(crate) fn unfamiliar(doc: &Document, links: Result<&[Issue], String>) -> Vec
             }
         }
     }
+    lines.extend(without_a_row(doc));
     let version = version(src, index).or_else(|| numbers(&save::version(doc)));
     if version.is_none() {
         lines.push("the version could not be read".to_owned());
@@ -65,6 +69,62 @@ pub(crate) fn unfamiliar(doc: &Document, links: Result<&[Issue], String>) -> Vec
         lines.extend(missing(src, index, table, keys));
     }
     lines
+}
+
+/// The districts that colonies name and the colonies that planets name with no row for them. The
+/// newest saves of 98 campaigns had none.
+fn without_a_row(doc: &Document) -> Option<String> {
+    let (src, index) = (doc.original(), doc.index());
+    let mut lacking = Vec::new();
+    let colonies = index.entities(keys::COLONY);
+    if index.section(keys::DISTRICTS).is_some() {
+        for colony in colonies {
+            for id in ids(src, colony, keys::DISTRICTS) {
+                if index.entity(keys::DISTRICTS, u64::from(id)).is_none() {
+                    lacking.push(format!("colony {} names district {id}", colony.id));
+                }
+            }
+        }
+    }
+    // A destroyed colony's planet keeps its id, which has no row once a later colony takes the
+    // slot, so only a slot no colony has had counts.
+    let slot = |id: u64| id & u64::from(SLOT_MASK);
+    let slots: HashSet<u64> = colonies.iter().map(|colony| slot(colony.id)).collect();
+    let planets = doc.inner_index(keys::PLANETS).ok().flatten();
+    if let Some(planets) = planets.filter(|_| index.section(keys::COLONY).is_some()) {
+        for planet in planets.entities(keys::PLANET) {
+            for id in ids(src, planet, keys::COLONY) {
+                if !slots.contains(&slot(u64::from(id))) {
+                    lacking.push(format!("planet {} names colony {id}", planet.id));
+                }
+            }
+        }
+    }
+    let first = lacking.first()?;
+    Some(match lacking.len() {
+        1 => format!("1 id has no row, the first: {first}"),
+        count => format!("{count} ids have no row, the first: {first}"),
+    })
+}
+
+/// The ids `row` has under `key`, one or a list of them, the null id left out.
+fn ids(src: &[u8], row: &Entity, key: &str) -> Vec<u32> {
+    let Value::Block { open, close } = row.value else {
+        return Vec::new();
+    };
+    let Ok(fields) = scan::scan_range(src, open + 1..close) else {
+        return Vec::new();
+    };
+    let text = match fields.section(key).map(|field| field.value) {
+        Some(Value::Scalar(text)) => text.slice(src),
+        Some(Value::Block { open, close }) => &src[open + 1..close],
+        None => return Vec::new(),
+    };
+    String::from_utf8_lossy(text)
+        .split_ascii_whitespace()
+        .filter_map(|id| id.parse().ok())
+        .filter(|&id| id != NULL_ID)
+        .collect()
 }
 
 /// The version the `gamestate` names, by which the paths it should have are chosen.

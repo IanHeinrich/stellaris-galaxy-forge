@@ -49,7 +49,7 @@ pub struct ScenarioMegastructureFit {
 /// The `common/megastructures` flag of the Shroud seal, which the game ties to the Shroud's
 /// storms and scripts rather than to a spot. Vanilla's seal is always owned, so this guards a
 /// mod's initializer that spawns one without an owner.
-const SHROUD_SEAL: &str = "is_shroud_seal";
+pub const SHROUD_SEAL: &str = "is_shroud_seal";
 
 /// Each ruin a scenario system can be given, in key order, with where it goes at `spot`. In
 /// empty space a type that stands at its own point goes there, and any other only on the star.

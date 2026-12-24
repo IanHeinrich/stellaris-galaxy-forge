@@ -9,7 +9,7 @@ use crate::keys;
 use crate::projections::name::{self, NameTemplate};
 
 /// The outpost's `level` in `starbase_mgr`.
-pub(crate) const OUTPOST_LEVEL: &str = "starbase_level_outpost";
+pub const OUTPOST_LEVEL: &str = "starbase_level_outpost";
 
 const FLEET_NAME: &str = "shipclass_starbase_name";
 const SHIP_NAME: &str = "STARBASE_STATION_NAME_FORMAT_NON_PRIMARY";

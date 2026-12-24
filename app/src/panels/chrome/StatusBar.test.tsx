@@ -30,6 +30,7 @@ import { armSession, resetStores } from "../../store/storeFixture";
 import {
   OPEN_RESULT,
   SCENARIO_RESULT,
+  editResult,
   exportReport,
   name,
   planetSummary,
@@ -147,8 +148,48 @@ describe("the notice", () => {
 
     useFileSessionStore.setState({ error: "something went wrong" });
     const html = bar();
-    expect(html).toContain('<span class="warn">something went wrong</span>');
+    expect(html).toContain('<span class="warn" role="alert" title="something went wrong">');
     expect(html).not.toContain("Saved into the Paint a Galaxy mod.");
+  });
+});
+
+describe("a failure", () => {
+  beforeEach(() => {
+    resetStores();
+    armSession();
+  });
+
+  it("says why a file didn't open, with nothing open", async () => {
+    mockedIpc.openDocument.mockRejectedValueOnce(new Error("truncated archive"));
+    await useFileSessionStore.getState().openSave("C:/bad.sav");
+
+    expect(bar()).toContain("No save open");
+    expect(bar()).toContain('role="alert" title="truncated archive">truncated archive<');
+  });
+
+  it("keeps saying a save failed after the next edit", async () => {
+    await openWith(OPEN_RESULT, { issues: [] });
+    mockedIpc.turnedOffEdits.mockResolvedValue([]);
+    mockedIpc.editCrashed.mockResolvedValue(false);
+    mockedIpc.stellarisPid.mockResolvedValue(null);
+    mockedIpc.save.mockRejectedValueOnce(new Error("disk full"));
+    await useFileSessionStore.getState().save();
+    expect(bar()).toContain(">The last save failed: disk full<");
+
+    mockedIpc.applyOp.mockResolvedValueOnce(editResult());
+    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    expect(bar()).toContain(">The last save failed: disk full<");
+  });
+
+  it("gives way to the file having gone", async () => {
+    await openWith(OPEN_RESULT);
+    useFileSessionStore.getState().setError("a refusal");
+    await useFileSessionStore
+      .getState()
+      .noteDiskChange({ path: OPEN_RESULT.path, change: "gone", dirty: false });
+
+    expect(bar()).toContain("was moved or deleted. Save writes it again.");
+    expect(bar()).not.toContain("a refusal");
   });
 });
 

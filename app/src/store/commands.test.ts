@@ -58,11 +58,18 @@ describe("a key press the window hears", () => {
   };
   afterEach(() => vi.unstubAllGlobals());
 
-  it("toggles the dock on Tab from the map", () => {
+  it("toggles the dock on Ctrl+B", () => {
     page(false);
     useLayoutStore.setState({ collapsed: false });
-    expect(pressKey(press("Tab"), effects)).toBe(true);
+    expect(pressKey({ ...press("b"), ctrlKey: true }, effects)).toBe(true);
     expect(useLayoutStore.getState().collapsed).toBe(true);
+  });
+
+  it("leaves Tab to move focus", () => {
+    page(false);
+    useLayoutStore.setState({ collapsed: false });
+    expect(pressKey(press("Tab"), effects)).toBe(false);
+    expect(useLayoutStore.getState().collapsed).toBe(false);
   });
 
   it("runs no shortcut while a modal dialog is open", () => {
@@ -70,7 +77,7 @@ describe("a key press the window hears", () => {
     useLayoutStore.setState({ collapsed: false });
     const focusSearch = vi.fn();
     const held = { ...effects, focusSearch };
-    expect(pressKey(press("Tab"), held)).toBe(false);
+    expect(pressKey({ ...press("b"), ctrlKey: true }, held)).toBe(false);
     expect(pressKey(press("/"), held)).toBe(false);
     expect(useLayoutStore.getState().collapsed).toBe(false);
     expect(focusSearch).not.toHaveBeenCalled();

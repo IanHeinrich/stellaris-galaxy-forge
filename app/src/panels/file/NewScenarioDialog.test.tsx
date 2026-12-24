@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { buttonIn, elements } from "../../test/elements";
+import { elements } from "../../test/elements";
 import { stubPrefs } from "../../test/prefs";
 
 vi.mock("../../api/ipc");
@@ -12,7 +12,7 @@ import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useLayoutStore } from "../../store/layoutStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import { PAINT_CHECK } from "../../lib/paintCopy";
-import { NewScenarioDialog, RouteCards, RouteFoot, RouteHelp } from "./NewScenarioDialog";
+import { NewScenarioDialog, RouteCards, RouteHelp, ScenarioFrame } from "./NewScenarioDialog";
 import { t } from "../../lib/i18n";
 
 const BLANK = { name: "new_galaxy", radius: 400, coreRadius: 100, profile: "plain" as const };
@@ -39,6 +39,19 @@ const checked = (tree: ReactNode) =>
   elements(tree)
     .filter((el) => el.type === "button")
     .map((el) => (el.props as { "aria-checked": boolean })["aria-checked"]);
+
+type Submit = ReactElement<{ onSubmit: (e: unknown) => void }>;
+
+const frameOf = (route: "blank" | "game", blank: Parameters<typeof ScenarioFrame>[0]["blank"]) => (
+  <ScenarioFrame route={route} blank={blank}>
+    {null}
+  </ScenarioFrame>
+);
+
+function submit(tree: ReactNode): void {
+  const form = elements(tree).find((el): el is Submit => el.type === "form");
+  form!.props.onSubmit({ preventDefault: vi.fn() });
+}
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -85,10 +98,15 @@ describe("the blank canvas", () => {
     const newScenario = vi.fn();
     useFileSessionStore.setState({ newScenario });
 
-    buttonIn(<RouteFoot route="blank" blank={BLANK} />, "Create")!.props.onClick();
+    submit(frameOf("blank", BLANK));
 
     expect(newScenario).toHaveBeenCalledWith(BLANK.name, BLANK.radius, BLANK.coreRadius, "plain");
     expect(useLayoutStore.getState().scenarioDialog).toBe(false);
+  });
+
+  it("has a submit button, so Enter in a field creates it", () => {
+    const html = renderToStaticMarkup(<NewScenarioDialog />);
+    expect(html).toMatch(/<form.*<button type="submit" class="primary">Create<\/button>.*<\/form>/);
   });
 
   it("offers the Paint a Galaxy choice", () => {
@@ -100,7 +118,7 @@ describe("the blank canvas", () => {
     useFileSessionStore.setState({ newScenario });
 
     const blank = { ...BLANK, profile: "paint_a_galaxy" as const };
-    buttonIn(<RouteFoot route="blank" blank={blank} />, "Create")!.props.onClick();
+    submit(frameOf("blank", blank));
 
     expect(newScenario).toHaveBeenCalledWith(
       BLANK.name,
@@ -116,9 +134,9 @@ describe("a galaxy from the game", () => {
     const pickAndOpen = vi.fn();
     useFileSessionStore.setState({ pickAndOpen });
 
-    const foot = <RouteFoot route="game" blank={BLANK} />;
-    expect(renderToStaticMarkup(foot)).toContain("Open a save…");
-    buttonIn(foot, "Open a save…")!.props.onClick();
+    const frame = frameOf("game", BLANK);
+    expect(renderToStaticMarkup(frame)).toContain("Open a save…");
+    submit(frame);
 
     expect(pickAndOpen).toHaveBeenCalledWith("scenario", "plain");
     expect(useLayoutStore.getState().scenarioDialog).toBe(false);
@@ -129,7 +147,7 @@ describe("a galaxy from the game", () => {
     useFileSessionStore.setState({ pickAndOpen });
 
     const blank = { ...BLANK, profile: "paint_a_galaxy" as const };
-    buttonIn(<RouteFoot route="game" blank={blank} />, "Open a save…")!.props.onClick();
+    submit(frameOf("game", blank));
 
     expect(pickAndOpen).toHaveBeenCalledWith("scenario", "paint_a_galaxy");
   });

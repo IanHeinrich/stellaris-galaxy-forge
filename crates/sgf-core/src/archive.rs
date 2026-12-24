@@ -1,26 +1,28 @@
 //! `.sav` container I/O: a zip with two deflated members, `gamestate` then `meta`.
 
-use std::fs::{self, File};
+mod replace;
+
+use std::fs::File;
 use std::io::{self, BufReader, BufWriter, Cursor, Read, Seek, Write};
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
-use tempfile::NamedTempFile;
 use ts_rs::TS;
 use zip::read::ZipFile;
+use zip::result::ZipError;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, DateTime, ZipArchive, ZipWriter};
 
-use crate::backup;
 use crate::cst::{self, CstError, Node};
 use crate::keys;
 use crate::lexer;
 use crate::message::Message;
-use crate::paths::folder_of;
 use crate::projections::galaxy::FlagRef;
 use crate::projections::read;
 use crate::scan::{self, ScanError, Value};
+pub(crate) use replace::{DiskStamp, clear_left_behind, not_saved};
+pub use replace::{Place, Written};
+use replace::{persist, temp_beside};
 
 /// How often write progress is reported, in bytes.
 const STEP: usize = 1 << 20;
@@ -167,19 +169,34 @@ pub struct GalaxySettings {
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    /// The file at `path` could not be read.
     Io {
         path: PathBuf,
         #[source]
         source: io::Error,
     },
-    Zip {
+    /// The system stopped the write, so what is at `path` was not touched.
+    NotSaved {
         path: PathBuf,
+        stopped: Stopped,
         #[source]
-        source: zip::result::ZipError,
+        source: io::Error,
+        /// Whether the file there was found as it was before the write.
+        stands: bool,
+        /// Whether a session holds unsaved edits.
+        edits: bool,
     },
-    MissingMember {
+    /// Something else wrote the file at `path` during the write, so it was left alone.
+    ChangedOnDisk {
         path: PathBuf,
-        member: &'static str,
+        /// As in [`Self::NotSaved`].
+        edits: bool,
+    },
+    /// The file at `path` was read, and is not a whole save. The message carries `detail` as an
+    /// argument its text leaves out: it is for the log.
+    Damaged {
+        path: PathBuf,
+        detail: Message,
     },
     /// `member` inflates past its [`UnpackLimits`], or says it does, or the block read from it
     /// is far larger than the game writes.
@@ -202,19 +219,74 @@ pub enum Error {
     },
 }
 
+/// What kept a file from being written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Stopped {
+    InUse,
+    /// The file written to take the old one's place is what another program has open.
+    NewFileInUse,
+    ReadOnly,
+    NoRoom,
+    FolderMissing,
+    /// Anything else, told in the system's own words.
+    Other,
+}
+
+impl Stopped {
+    fn message(self) -> Message {
+        Message::new(match self {
+            Self::InUse => "errors.archive.not_saved.in_use",
+            Self::NewFileInUse => "errors.archive.not_saved.new_file_in_use",
+            Self::ReadOnly => "errors.archive.not_saved.read_only",
+            Self::NoRoom => "errors.archive.not_saved.no_room",
+            Self::FolderMissing => "errors.archive.not_saved.folder_missing",
+            Self::Other => "errors.archive.not_saved.other",
+        })
+    }
+}
+
+/// What a write that failed left, as the sentence that ends its message.
+fn left(stands: bool, edits: bool) -> Message {
+    Message::new(match (stands, edits) {
+        (true, true) => "errors.archive.left.file_and_edits",
+        (true, false) => "errors.archive.left.file",
+        (false, true) => "errors.archive.left.edits",
+        (false, false) => "errors.archive.left.nothing",
+    })
+}
+
 impl Error {
+    /// This failure, of a session that holds unsaved edits.
+    pub(crate) fn with_edits_open(mut self) -> Self {
+        if let Self::NotSaved { edits, .. } | Self::ChangedOnDisk { edits, .. } = &mut self {
+            *edits = true;
+        }
+        self
+    }
+
     /// The failure as the player reads it; `Display` is its English.
     pub fn message(&self) -> Message {
         match self {
             Self::Io { path, source } => Message::new("errors.archive.io")
                 .arg("path", path.display().to_string())
                 .arg("detail", source.to_string()),
-            Self::Zip { path, source } => Message::new("errors.archive.zip")
+            Self::NotSaved {
+                path,
+                stopped,
+                source,
+                stands,
+                edits,
+            } => stopped
+                .message()
                 .arg("path", path.display().to_string())
-                .arg("detail", source.to_string()),
-            Self::MissingMember { path, member } => Message::new("errors.archive.missing_member")
+                .arg("detail", source.to_string())
+                .arg("left", left(*stands, *edits)),
+            Self::ChangedOnDisk { path, edits } => Message::new("errors.archive.not_saved.changed")
                 .arg("path", path.display().to_string())
-                .arg("member", *member),
+                .arg("left", left(false, *edits)),
+            Self::Damaged { path, detail } => Message::new("errors.archive.damaged")
+                .arg("path", path.display().to_string())
+                .arg("detail", detail),
             Self::TooLarge { path, .. } => {
                 Message::new("errors.archive.too_large").arg("path", path.display().to_string())
             }
@@ -564,120 +636,151 @@ fn top_level_block(mut reader: impl Read, key: &[u8]) -> io::Result<Option<Vec<u
     }
 }
 
-/// [`write_sav_with`] with no progress, checking only that the file reads back as written.
+/// [`write_sav_with`] with no progress, checking only that the file reads back as written;
+/// returns the new backup's path.
 pub fn write_sav<'a>(
     path: impl AsRef<Path>,
     pieces: impl Iterator<Item = &'a [u8]>,
     meta: &[u8],
 ) -> Result<Option<PathBuf>, Error> {
-    write_sav_with(path, pieces, meta, None, |_, _| Ok(()), |_| {})
+    let place = Place::new(path.as_ref())?;
+    let written = write_sav_with(&place, pieces, meta, |_, _| Ok(()), |_| {})?;
+    Ok(written.backup)
 }
 
 /// Write a `.sav` from `pieces` (concatenated into `gamestate`) and `meta`.
 ///
-/// The archive is built in a temp file beside `path` and read back from disk: both members
+/// The archive is built in a temp file beside `place` and read back from disk: both members
 /// must inflate to exactly the bytes meant, and `check` must pass the `gamestate` and `meta`
-/// read back. Only then is a file already at `path` copied to
-/// `<file name>.bak-YYYYmmdd-HHMMSS` and replaced by the temp file in one step. Making room for
-/// that backup leaves the one at `spare`. Returns the new backup's path.
+/// read back. Only then is a file already there copied to
+/// `<file name>.bak-YYYYmmdd-HHMMSS` and replaced by the temp file in one step.
 ///
 /// `progress` gets the fraction done about once per megabyte, writing taking the first three
 /// quarters and reading back most of the rest, then `1.0` once the file is in place.
 pub fn write_sav_with<'a>(
-    path: impl AsRef<Path>,
+    place: &Place<'_>,
     pieces: impl Iterator<Item = &'a [u8]>,
     meta: &[u8],
-    spare: Option<&Path>,
     check: impl FnOnce(&[u8], &[u8]) -> Result<(), Message>,
     progress: impl FnMut(f64),
-) -> Result<Option<PathBuf>, Error> {
-    let path = path.as_ref();
+) -> Result<Written, Error> {
+    let path = place.path;
     let body = |file: &File, gamestate: &mut Sink<'_>| {
         let mut zip = ZipWriter::new(BufWriter::new(file));
         let options = SimpleFileOptions::default()
             .compression_method(CompressionMethod::Deflated)
             .last_modified_time(DateTime::default());
         zip.start_file("gamestate", options)
-            .map_err(|source| zip_err(path, source))?;
+            .map_err(|source| not_saved(path, zip_io(source)))?;
         gamestate(&mut zip)?;
         zip.start_file("meta", options)
-            .map_err(|source| zip_err(path, source))?;
-        zip.write_all(meta).map_err(|source| io_err(path, source))?;
-        let mut out = zip.finish().map_err(|source| zip_err(path, source))?;
-        out.flush().map_err(|source| io_err(path, source))
+            .map_err(|source| not_saved(path, zip_io(source)))?;
+        zip.write_all(meta)
+            .map_err(|source| not_saved(path, source))?;
+        let mut out = zip
+            .finish()
+            .map_err(|source| not_saved(path, zip_io(source)))?;
+        out.flush().map_err(|source| not_saved(path, source))
     };
     let verify = |file: File, pieces: &[&[u8]], progress: &mut dyn FnMut(f64)| {
-        let said = |source: zip::result::ZipError| Message::text(source.to_string());
+        let said = |source: ZipError| Wrong::of(zip_io(source));
         let mut zip = ZipArchive::new(BufReader::new(file)).map_err(said)?;
         let gamestate = read_back(zip.by_name("gamestate").map_err(said)?, pieces, progress)?;
         let written_meta = read_back(zip.by_name("meta").map_err(said)?, &[meta], &mut |_| {})?;
-        check(&gamestate, &written_meta)
+        check(&gamestate, &written_meta).map_err(Wrong::Contents)
     };
-    streamed(path, pieces, spare.as_slice(), progress, body, verify)
+    streamed(place, pieces, progress, body, verify)
 }
 
 /// Write a scenario script from `pieces` as plain text.
 ///
-/// The text is built in a temp file beside `path`, read back, and put in place under the
-/// same rule as [`write_sav_with`], `spare` with it, `check` taking the text read back.
-/// Returns the backup path.
+/// The text is built in a temp file beside `place`, read back, and put in place under the
+/// same rule as [`write_sav_with`], `check` taking the text read back.
 pub fn write_text_with<'a>(
-    path: impl AsRef<Path>,
+    place: &Place<'_>,
     pieces: impl Iterator<Item = &'a [u8]>,
-    spare: Option<&Path>,
     check: impl FnOnce(&[u8]) -> Result<(), Message>,
     progress: impl FnMut(f64),
-) -> Result<Option<PathBuf>, Error> {
-    let path = path.as_ref();
+) -> Result<Written, Error> {
+    let path = place.path;
     let body = |file: &File, text: &mut Sink<'_>| {
         let mut out = BufWriter::new(file);
         text(&mut out)?;
-        out.flush().map_err(|source| io_err(path, source))
+        out.flush().map_err(|source| not_saved(path, source))
     };
     let verify = |file: File, pieces: &[&[u8]], progress: &mut dyn FnMut(f64)| {
-        check(&read_back(file, pieces, progress)?)
+        check(&read_back(file, pieces, progress)?).map_err(Wrong::Contents)
     };
-    streamed(path, pieces, spare.as_slice(), progress, body, verify)
+    streamed(place, pieces, progress, body, verify)
 }
 
-/// Write `bytes` to `path` as they are, under the same rule as [`write_sav_with`]: what is read
-/// back must be `bytes`, and making room for the new backup leaves those in `spare`.
+/// Write `bytes` as they are, under the same rule as [`write_sav_with`]: what is read back must
+/// be `bytes`.
 pub(crate) fn write_bytes_with(
-    path: &Path,
+    place: &Place<'_>,
     bytes: &[u8],
-    spare: &[&Path],
     progress: impl FnMut(f64),
-) -> Result<Option<PathBuf>, Error> {
+) -> Result<Written, Error> {
     let body = |mut file: &File, contents: &mut Sink<'_>| contents(&mut file);
     let verify = |file: File, pieces: &[&[u8]], progress: &mut dyn FnMut(f64)| {
         read_back(file, pieces, progress).map(drop)
     };
     let pieces = std::iter::once(bytes);
-    streamed(path, pieces, spare, progress, body, verify)
+    streamed(place, pieces, progress, body, verify)
 }
 
-/// Build the file in a temp file beside `path`, read it back with `verify`, and only then
-/// put it in place under the backup rule, `spare` as [`persist`] takes it. `body` wraps the
+/// What stopped a new file from being read back as it was meant.
+enum Wrong {
+    /// The system would not read it, which says nothing of what it holds.
+    System(io::Error),
+    Contents(Message),
+}
+
+impl Wrong {
+    /// A read that failed: the system's failures carry its code, and any other is the file's own.
+    fn of(source: io::Error) -> Self {
+        match source.raw_os_error() {
+            Some(_) => Self::System(source),
+            None => Self::Contents(Message::text(source.to_string())),
+        }
+    }
+}
+
+/// [`built`], whose failure says what stands at `place` then.
+fn streamed<'a>(
+    place: &Place<'_>,
+    pieces: impl Iterator<Item = &'a [u8]>,
+    progress: impl FnMut(f64),
+    body: impl FnOnce(&File, &mut Sink<'_>) -> Result<(), Error>,
+    verify: impl FnOnce(File, &[&[u8]], &mut dyn FnMut(f64)) -> Result<(), Wrong>,
+) -> Result<Written, Error> {
+    built(place, pieces, progress, body, verify).map_err(|e| place.looked_at(e))
+}
+
+/// Build the file in a temp file beside `place`, read it back with `verify`, and only then
+/// put it in place under the backup rule, as [`persist`] does. `body` wraps the
 /// temp file in whatever the format needs and calls the sink it is handed to pour `pieces`
 /// in; `verify` reads the temp file reopened from disk and says what is wrong with it. A file
-/// that fails replaces nothing and is deleted.
-fn streamed<'a>(
-    path: &Path,
+/// that fails replaces nothing and is deleted, as is one whose place something else wrote
+/// meanwhile.
+fn built<'a>(
+    place: &Place<'_>,
     pieces: impl Iterator<Item = &'a [u8]>,
-    spare: &[&Path],
     mut progress: impl FnMut(f64),
     body: impl FnOnce(&File, &mut Sink<'_>) -> Result<(), Error>,
-    verify: impl FnOnce(File, &[&[u8]], &mut dyn FnMut(f64)) -> Result<(), Message>,
-) -> Result<Option<PathBuf>, Error> {
+    verify: impl FnOnce(File, &[&[u8]], &mut dyn FnMut(f64)) -> Result<(), Wrong>,
+) -> Result<Written, Error> {
+    let path = place.path;
+    clear_left_behind(path);
     let pieces: Vec<&[u8]> = pieces.collect();
     let total: usize = pieces.iter().map(|p| p.len()).sum();
-    let tmp = temp_beside(path)?;
+    let tmp = temp_beside(path).map_err(|source| not_saved(path, source))?;
     let mut written = 0usize;
     let mut reported = 0usize;
     let mut pour = |out: &mut dyn Write| -> Result<(), Error> {
         for chunk in pieces.iter().flat_map(|piece| piece.chunks(STEP)) {
             out.write_all(chunk)
-                .map_err(|source| io_err(path, source))?;
+                .map_err(|source| not_saved(path, source))?;
             written += chunk.len();
             if written - reported >= STEP {
                 reported = written;
@@ -690,19 +793,22 @@ fn streamed<'a>(
     // Durable before the replace, so a crash can't leave a truncated file at the save's name.
     tmp.as_file()
         .sync_all()
-        .map_err(|source| io_err(path, source))?;
+        .map_err(|source| not_saved(path, source))?;
     progress(WRITE_SHARE);
-    let written = tmp.reopen().map_err(|source| io_err(path, source))?;
+    let written = tmp.reopen().map_err(|source| not_saved(path, source))?;
     let mut reading = |f: f64| {
         progress(WRITE_SHARE + f.min(1.0) * (READ_BACK_END - WRITE_SHARE));
     };
-    verify(written, &pieces, &mut reading).map_err(|detail| Error::Unverified {
-        path: path.to_path_buf(),
-        detail,
+    verify(written, &pieces, &mut reading).map_err(|wrong| match wrong {
+        Wrong::System(source) => not_saved(path, source),
+        Wrong::Contents(detail) => Error::Unverified {
+            path: path.to_path_buf(),
+            detail,
+        },
     })?;
-    let backup = persist(path, tmp, spare)?;
+    let written = persist(place, tmp)?;
     progress(1.0);
-    Ok(backup)
+    Ok(written)
 }
 
 /// `from` read to its end, refused as soon as it strays from `pieces` one after another.
@@ -711,26 +817,27 @@ fn read_back(
     mut from: impl Read,
     pieces: &[&[u8]],
     progress: &mut dyn FnMut(f64),
-) -> Result<Vec<u8>, Message> {
+) -> Result<Vec<u8>, Wrong> {
     let total: usize = pieces.iter().map(|p| p.len()).sum();
     let mut expected = Expected { pieces, at: 0 };
+    let differs = || Wrong::Contents(Message::new("errors.archive.read_back"));
     let mut bytes = Vec::with_capacity(total);
     loop {
         let start = bytes.len();
         let n = (&mut from)
             .take(STEP as u64)
             .read_to_end(&mut bytes)
-            .map_err(|source| Message::text(source.to_string()))?;
+            .map_err(Wrong::of)?;
         if n == 0 {
             break;
         }
         if !expected.next_is(&bytes[start..]) {
-            return Err(Message::new("errors.archive.read_back"));
+            return Err(differs());
         }
         progress(bytes.len() as f64 / total.max(1) as f64);
     }
     if !expected.is_done() {
-        return Err(Message::new("errors.archive.read_back"));
+        return Err(differs());
     }
     Ok(bytes)
 }
@@ -775,117 +882,13 @@ impl Expected<'_> {
     }
 }
 
-fn temp_beside(path: &Path) -> Result<NamedTempFile, Error> {
-    NamedTempFile::new_in(folder_of(path)).map_err(|source| io_err(path, source))
-}
-
-/// Copy any file at `path` to a backup, then move `tmp` over it in one step, so `path`
-/// holds the old file or the new one whatever fails. A `tmp` that already matches the file
-/// byte for byte is dropped instead, leaving the file untouched. The backups are then pruned,
-/// all but the new one and those in `spare`.
-fn persist(path: &Path, tmp: NamedTempFile, spare: &[&Path]) -> Result<Option<PathBuf>, Error> {
-    // Not `exists()`, which also says no to a file the system will not give the details of.
-    let exists = path.try_exists().map_err(|source| io_err(path, source))?;
-    if exists && same_bytes(path, &tmp).unwrap_or(false) {
-        return Ok(None);
-    }
-    let backup = if exists {
-        Some(back_up(path).map_err(|source| io_err(path, source))?)
-    } else {
-        None
-    };
-    if let Err(e) = tmp.persist(path) {
-        if let Some(backup) = &backup {
-            let _ = fs::remove_file(backup);
-        }
-        return Err(io_err(path, e.error));
-    }
-    sync_folder(path);
-    if let Some(made) = &backup {
-        let spared = [spare, &[made.as_path()]].concat();
-        backup::prune(path, &spared);
-    }
-    Ok(backup)
-}
-
-/// Copy `from` to a new backup beside it, with `from`'s modified time. A copy rather than a
-/// hard link, because a synced folder may upload a link as the same file.
-fn back_up(from: &Path) -> io::Result<PathBuf> {
-    let mut source = File::open(from)?;
-    let modified = source.metadata().and_then(|m| m.modified()).ok();
-    back_up_from(from, &mut source, modified)
-}
-
-/// [`back_up`], reading the bytes of `from` from `source`. The copy is whole and on disk before
-/// it takes a backup's name, because a crash part way would leave a cut-off file that is kept
-/// as the original for good.
-fn back_up_from(
-    from: &Path,
-    source: &mut impl Read,
-    modified: Option<SystemTime>,
-) -> io::Result<PathBuf> {
-    let mut copy = NamedTempFile::new_in(folder_of(from))?;
-    copy_into(source, modified, copy.as_file())?;
-    loop {
-        let to = backup::path_for(from);
-        // Another writer may take the name between the check and the rename.
-        match copy.persist_noclobber(&to) {
-            Ok(_) => return Ok(to),
-            Err(e) if e.error.kind() == io::ErrorKind::AlreadyExists => copy = e.file,
-            Err(e) => return Err(e.error),
-        }
-    }
-}
-
-fn copy_into(source: &mut impl Read, modified: Option<SystemTime>, copy: &File) -> io::Result<()> {
-    let mut out = BufWriter::with_capacity(STEP, copy);
-    io::copy(source, &mut out)?;
-    out.flush()?;
-    if let Some(modified) = modified {
-        let _ = copy.set_modified(modified);
-    }
-    copy.sync_all()
-}
-
-/// Flush the folder entry the replace changed, as unix needs for the rename to survive a
-/// crash; best effort.
-#[cfg(unix)]
-fn sync_folder(path: &Path) {
-    if let Ok(folder) = File::open(folder_of(path)) {
-        let _ = folder.sync_all();
-    }
-}
-
-#[cfg(not(unix))]
-fn sync_folder(_path: &Path) {}
-
-fn same_bytes(path: &Path, tmp: &NamedTempFile) -> io::Result<bool> {
-    let mut existing = File::open(path)?;
-    let mut fresh = tmp.reopen()?;
-    if existing.metadata()?.len() != fresh.metadata()?.len() {
-        return Ok(false);
-    }
-    let mut left = vec![0u8; STEP];
-    let mut right = vec![0u8; STEP];
-    loop {
-        let n = existing.read(&mut left)?;
-        if n == 0 {
-            return Ok(true);
-        }
-        fresh.read_exact(&mut right[..n])?;
-        if left[..n] != right[..n] {
-            return Ok(false);
-        }
-    }
-}
-
 fn open(path: &Path) -> Result<ZipArchive<BufReader<File>>, Error> {
     let file = File::open(path).map_err(|source| io_err(path, source))?;
-    ZipArchive::new(BufReader::new(file)).map_err(|source| zip_err(path, source))
+    ZipArchive::new(BufReader::new(file)).map_err(|source| read_err(path, zip_io(source)))
 }
 
 fn open_bytes<'b>(bytes: &'b [u8], path: &Path) -> Result<ZipArchive<Cursor<&'b [u8]>>, Error> {
-    ZipArchive::new(Cursor::new(bytes)).map_err(|source| zip_err(path, source))
+    ZipArchive::new(Cursor::new(bytes)).map_err(|source| read_err(path, zip_io(source)))
 }
 
 fn member<'a, R: Read + Seek>(
@@ -895,11 +898,13 @@ fn member<'a, R: Read + Seek>(
 ) -> Result<ZipFile<'a, R>, Error> {
     match archive.by_name(member) {
         Ok(entry) => Ok(entry),
-        Err(zip::result::ZipError::FileNotFound) => Err(Error::MissingMember {
-            path: path.to_path_buf(),
-            member,
-        }),
-        Err(source) => Err(zip_err(path, source)),
+        Err(ZipError::FileNotFound) => {
+            let missing = Message::new("errors.archive.missing_member")
+                .arg("path", path.display().to_string())
+                .arg("member", member);
+            Err(damaged(path, missing))
+        }
+        Err(source) => Err(read_err(path, zip_io(source))),
     }
 }
 
@@ -943,7 +948,7 @@ fn inflate<T>(
     }
     made.map_err(|source| match source.kind() {
         io::ErrorKind::FileTooLarge => too_large(),
-        _ => io_err(path, source),
+        _ => read_err(path, source),
     })
 }
 
@@ -954,20 +959,35 @@ fn io_err(path: &Path, source: io::Error) -> Error {
     }
 }
 
-fn zip_err(path: &Path, source: zip::result::ZipError) -> Error {
-    Error::Zip {
+/// The refusal of the file at `path`, which could be read and is no whole save.
+pub(crate) fn damaged(path: &Path, detail: Message) -> Error {
+    Error::Damaged {
         path: path.to_path_buf(),
-        source,
+        detail,
+    }
+}
+
+/// A read of the `.sav` at `path` that failed: the system's failures carry its code, and any
+/// other is the file's own.
+fn read_err(path: &Path, source: io::Error) -> Error {
+    match source.raw_os_error() {
+        Some(_) => io_err(path, source),
+        None => damaged(path, Message::text(source.to_string())),
+    }
+}
+
+fn zip_io(source: ZipError) -> io::Error {
+    match source {
+        ZipError::Io(source) => source,
+        other => io::Error::other(other),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
     use std::io::{self, Read};
-    use std::path::Path;
 
-    use super::{back_up, back_up_from, top_level_block};
+    use super::top_level_block;
 
     /// Hands out one byte per read, so every state crosses a chunk boundary.
     struct Trickle<'a>(&'a [u8]);
@@ -1008,60 +1028,5 @@ mod tests {
         );
         assert_eq!(galaxy("other={ galaxy={ y=2 } }"), None);
         assert_eq!(galaxy("galaxy={ x=1"), None);
-    }
-
-    fn names(dir: &Path) -> Vec<String> {
-        let entries = fs::read_dir(dir).unwrap();
-        entries
-            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
-            .collect()
-    }
-
-    /// Gives a little, then fails, noting at every read what stands in `dir`.
-    struct CutOff<'a> {
-        dir: &'a Path,
-        left: usize,
-        seen: Vec<Vec<String>>,
-    }
-
-    impl Read for CutOff<'_> {
-        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-            self.seen.push(names(self.dir));
-            if self.left == 0 {
-                return Err(io::Error::other("cut off"));
-            }
-            self.left -= 1;
-            buf.fill(b'x');
-            Ok(buf.len())
-        }
-    }
-
-    #[test]
-    fn a_backup_takes_its_name_only_once_its_copy_is_whole() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("game.sav");
-        fs::write(&path, b"old").unwrap();
-        let mut source = CutOff {
-            dir: dir.path(),
-            left: 2,
-            seen: Vec::new(),
-        };
-
-        back_up_from(&path, &mut source, None).expect_err("the copy is cut off");
-
-        assert_eq!(source.seen.len(), 3);
-        for seen in &source.seen {
-            let copy: Vec<_> = seen.iter().filter(|name| *name != "game.sav").collect();
-            assert_eq!(copy.len(), 1, "{seen:?}");
-            assert!(
-                !copy[0].contains(".bak-") && !copy[0].ends_with(".sav"),
-                "a crash here leaves {copy:?}"
-            );
-        }
-        assert_eq!(names(dir.path()), ["game.sav"]);
-
-        let made = back_up(&path).expect("back up");
-        assert_eq!(fs::read(made).unwrap(), b"old");
-        assert_eq!(names(dir.path()).len(), 2);
     }
 }

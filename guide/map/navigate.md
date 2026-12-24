@@ -27,7 +27,7 @@ shows, use [Layers](layers.md).
 
 The dock on the right has the Inspector, Empires, Points of interest,
 Pinned searches, Issues and Changes tabs. With nothing selected, the
-Inspector shows the whole galaxy. <kbd>Tab</kbd> hides or shows the dock.
+Inspector shows the whole galaxy. <kbd>Ctrl+B</kbd> hides or shows the dock.
 
 ## Star art and names
 

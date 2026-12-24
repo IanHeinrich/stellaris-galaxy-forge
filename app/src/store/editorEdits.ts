@@ -5,6 +5,7 @@ import type { GalaxyDelta } from "../generated/GalaxyDelta";
 import type { Op } from "../generated/Op";
 import type { SearchHit } from "../generated/SearchHit";
 import type { SystemNode } from "../generated/SystemNode";
+import { t } from "../lib/i18n";
 import {
   renumberedId,
   renumberedIds,
@@ -32,8 +33,8 @@ import { useWatchlistStore } from "./watchlistStore";
 
 /**
  * Runs one edit command through the queue and applies its result, resolving to it; null when
- * the edit was refused or sent nothing. An edit that reads the session to build its op reads it
- * inside `edit`, after every edit queued before it; one that answers null sent nothing.
+ * the edit was refused, dropped or sent nothing. An edit that reads the session to build its op
+ * reads it inside `edit`, after every edit queued before it; one that answers null sent nothing.
  */
 export type RunEdit = (edit: () => Promise<EditResult | null>) => Promise<EditResult | null>;
 
@@ -43,6 +44,32 @@ export type RunEdit = (edit: () => Promise<EditResult | null>) => Promise<EditRe
  * null sends nothing, and one that throws shows its error and sends nothing.
  */
 export type OpSource = Op | (() => Op | null | Promise<Op | null>);
+
+/** How many restores have put another version in place of the open document. */
+let restores = 0;
+
+/** Drops the edits still waiting: a restored version takes the place of what they were asked on. */
+export function dropWaitingEdits(): void {
+  restores++;
+}
+
+/**
+ * Runs `run` in the edit queue. Answers null without running it when a restore or an open
+ * replaced the document it was asked on first, where an id may be another thing's, and says so.
+ */
+function inDocument<T>(run: () => Promise<T>): Promise<T | null> {
+  const mine = restores;
+  let left = false;
+  const unsubscribe = useFileSessionStore.subscribe((state, before) => {
+    left ||= before.status === "ready" && state.status !== "ready";
+  });
+  return enqueue(async () => {
+    unsubscribe();
+    if (!left && mine === restores) return run();
+    useFileSessionStore.getState().setNotice(t("status.edit_dropped"));
+    return null;
+  });
+}
 
 async function built(source: OpSource): Promise<Op | null> {
   return typeof source === "function" ? source() : source;
@@ -136,7 +163,7 @@ export function editPipeline(
   }
 
   const runEdit: RunEdit = async (edit) => {
-    const result = await enqueue(async () => {
+    const result = await inDocument(async () => {
       try {
         const answer = await edit();
         if (answer !== null) applyEdit(answer);
@@ -169,7 +196,10 @@ export function editPipeline(
     }
   }
 
-  /** Repeats `step` until `done`, or until a step leaves the history unchanged; the run re-classifies once. */
+  /**
+   * Repeats `step` until `done`, or until a step is dropped or leaves the history unchanged; the
+   * run re-classifies once.
+   */
   async function stepHistory(
     step: () => Promise<EditResult | null>,
     done: () => boolean,
@@ -177,8 +207,9 @@ export function editPipeline(
     let reclassifies = false;
     while (!done()) {
       const before = get().history;
-      if (await enqueue(() => stepEdit(step))) reclassifies = true;
-      if (get().history === before) break;
+      const stepped = await inDocument(() => stepEdit(step));
+      if (stepped) reclassifies = true;
+      if (stepped === null || get().history === before) break;
     }
     if (reclassifies) await reclassify();
   }
@@ -207,11 +238,11 @@ export function editPipeline(
     },
 
     async undo() {
-      if (await enqueue(() => stepEdit(ipc.undo))) await reclassify();
+      if (await inDocument(() => stepEdit(ipc.undo))) await reclassify();
     },
 
     async redo() {
-      if (await enqueue(() => stepEdit(ipc.redo))) await reclassify();
+      if (await inDocument(() => stepEdit(ipc.redo))) await reclassify();
     },
 
     async undoTo(seq) {

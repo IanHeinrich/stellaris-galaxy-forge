@@ -59,6 +59,10 @@ lgate?: LGate | null,
  */
 global_flags?: Array<Flag> | null, 
 /**
+ * Whether the Kaleidoscope is to come, present only when an op rewrote the global flags.
+ */
+kaleidoscope?: boolean | null, 
+/**
  * The save's settings as they now read, present only when an op rewrote one.
  */
 settings?: GalaxySettings | null, 

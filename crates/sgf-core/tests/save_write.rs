@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use sgf_core::archive::{self, RawSave};
+use sgf_core::archive::{self, Place, RawSave};
 use sgf_core::document::{self, Document};
 use sgf_core::message::Message;
 use sgf_core::ops::Op;
@@ -61,10 +61,9 @@ fn a_save_its_check_refuses_leaves_the_file_on_disk_as_it_was() {
     let mut checked = None;
 
     let refused = archive::write_sav_with(
-        &path,
+        &Place::new(&path).unwrap(),
         [b"edited=yes\n".as_slice(), &gamestate].into_iter(),
         &meta,
-        None,
         |written, written_meta| {
             checked = Some((written.len(), written_meta == meta));
             Err(Message::text("refused"))

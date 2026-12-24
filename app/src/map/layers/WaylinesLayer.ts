@@ -129,6 +129,7 @@ export class WaylinesLayer implements MapLayer {
     this.badges.length = 0;
     this.counts.clear();
     this.hovered = null;
+    this.tip.hide();
     for (const station of this.stations.values()) {
       this.counts.set(station.network, (this.counts.get(station.network) ?? 0) + 1);
       this.badges.push({ station, badge: this.makeBadge(station) });

@@ -27,6 +27,9 @@ beforeEach(() => {
   });
 });
 
+/** Long enough for an edit that is not held back to reach the shell. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+
 function changed(over: Partial<DocumentChanged> = {}): DocumentChanged {
   return { path: SCENARIO_RESULT.path, change: "changed", dirty: false, ...over };
 }
@@ -104,6 +107,38 @@ describe("a scenario with no unsaved changes", () => {
 
     expect(diskChangeShown(session())).toBe("banner");
     expect(session().error).toBeNull();
+  });
+
+  it("runs an edit made while the file is being read after it, and keeps it", async () => {
+    const reading = later<typeof REREAD>();
+    mockedIpc.reloadDocument.mockReturnValueOnce(reading.promise);
+    const noted = session().noteDiskChange(changed());
+    await until(() => expect(mockedIpc.reloadDocument).toHaveBeenCalledTimes(1));
+
+    const editing = edit();
+    await settle();
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+
+    reading.land(REREAD);
+    await Promise.all([noted, editing]);
+
+    expect(useGalaxyStore.getState().systems.has(3)).toBe(false);
+    expect(session()).toMatchObject({ dirty: true, rereading: false });
+    expect(useEditorStore.getState().history.undo).toHaveLength(1);
+  });
+
+  it("asks instead when an edit was still being applied as the file changed", async () => {
+    const applied = later<EditResult>();
+    mockedIpc.applyOp.mockReturnValueOnce(applied.promise);
+    const move = { type: "MoveSystem", system: 0, x: 1, y: 1 } as const;
+    const editing = useEditorStore.getState().applyOp(move);
+    const noted = session().noteDiskChange(changed());
+    applied.land(editResult());
+    await Promise.all([editing, noted]);
+
+    expect(mockedIpc.reloadDocument).not.toHaveBeenCalled();
+    expect(diskChangeShown(session())).toBe("banner");
+    expect(session()).toMatchObject({ dirty: true, rereading: false });
   });
 
   it("says when the file was moved or deleted, and reads nothing", async () => {

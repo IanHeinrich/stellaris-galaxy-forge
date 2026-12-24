@@ -140,7 +140,17 @@ pub(crate) fn install(events: &str) -> (tempfile::TempDir, GameData) {
 
 /// [`install`], with `effects` beside [`EFFECTS`].
 pub(crate) fn install_with(events: &str, effects: &str) -> (tempfile::TempDir, GameData) {
+    install_all(events, effects, "")
+}
+
+/// [`install`], with the anomaly categories `anomalies`.
+pub(crate) fn install_anomalies(events: &str, anomalies: &str) -> (tempfile::TempDir, GameData) {
+    install_all(events, "", anomalies)
+}
+
+fn install_all(events: &str, effects: &str, anomalies: &str) -> (tempfile::TempDir, GameData) {
     common::hand_written(&[
+        ("common/anomalies/00_anomalies.txt", anomalies),
         ("localisation/english/fx_l_english.yml", LOC),
         ("common/leader_classes/00_classes.txt", CLASSES),
         ("common/leader_tiers/00_tiers.txt", TIERS),

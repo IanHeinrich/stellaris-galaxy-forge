@@ -156,7 +156,7 @@ export function saveCopy(path: string): Promise<SaveResult> {
   return invoke<SaveResult>("save_copy", { path });
 }
 
-/** The process id of the running Stellaris, which can save over the file being saved; null when it isn't running. */
+/** The process id of the running Stellaris, which can save over the file being saved; null when it isn't running. Rejects when that can't be told. */
 export function stellarisPid(): Promise<number | null> {
   return invoke<number | null>("stellaris_pid");
 }

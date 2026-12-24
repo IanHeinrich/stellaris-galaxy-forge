@@ -80,6 +80,7 @@ export class SpecialLayer implements MapLayer {
       this.iconKeys.clear();
       this.landmarks.clear();
       this.hovered = null;
+      this.tip.hide();
       for (const s of ctx.systems.values()) this.place(s);
       return;
     }

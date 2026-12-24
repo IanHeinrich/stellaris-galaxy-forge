@@ -47,6 +47,9 @@ The details also list the file's backups, once it has any. See
 [Restore a backup](../safety/saving.md#restore-a-backup). In a narrow
 window, click Details to see them.
 
+If a file doesn't open, the Open screen says why and offers its backups.
+See [A save or scenario won't open](../reference/troubleshooting.md#a-save-or-scenario-won-t-open).
+
 ## Reopen a recent file
 
 The Recent list holds the last 10 files you opened, or saved under a new

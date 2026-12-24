@@ -463,10 +463,10 @@ pub async fn save_copy<R: Runtime>(
 }
 
 /// The process id of the running Stellaris, which can save over the file being saved; `None`
-/// when the game is not running or the process list can't be read.
+/// when the game is not running. Fails when the process list can't be read.
 #[tauri::command(async)]
-pub fn stellaris_pid() -> Option<u32> {
-    crate::game::running_pid()
+pub fn stellaris_pid() -> Result<Option<u32>, SgfError> {
+    crate::game::running_pid().map_err(io_error)
 }
 
 async fn save_to<R: Runtime>(

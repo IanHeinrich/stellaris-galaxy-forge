@@ -7,9 +7,14 @@ vi.mock("../../api/gamedata", () => import("../../test/textures"));
 import { BitmapText, type Container } from "pixi.js";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import { DETAILS_MIN_SCALE } from "../../lib/details/layout";
+import type { BypassKinds } from "../../lib/details/icons";
+import { showText, t } from "../../lib/i18n";
+import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
+import { PSEUDO } from "../../lib/i18n/pseudo";
 import { clearTextures } from "../../lib/visual/textures";
+import { useMapChromeStore } from "../../store/mapChromeStore";
 import { megastructureSummary, planetSummary, systemDetails } from "../../test/builders";
-import { resetTextureFetch, textureFetch } from "../../test/textures";
+import { getTextures, resetTextureFetch, textureFetch } from "../../test/textures";
 import { DetailsLayer } from "./DetailsLayer";
 import { mapContext, stubTextMeasurement, mapNode, viewport } from "./fixture";
 
@@ -26,7 +31,13 @@ const CLOSE = DETAILS_MIN_SCALE;
 
 const DETAILS = new Map(NODES.map((s) => [s.id, systemDetails({ id: s.id })]));
 
+/** Every text a row draws under `c`. */
+function texts(c: Container): BitmapText[] {
+  return [...(c instanceof BitmapText && c.visible ? [c] : []), ...c.children.flatMap(texts)];
+}
+
 afterEach(() => {
+  showText(ENGLISH_TAG, null);
   resetTextureFetch();
   clearTextures();
   vi.restoreAllMocks();
@@ -109,10 +120,6 @@ describe("the details layer's rows", () => {
     const layer = new DetailsLayer(new DrawnPositions());
     layer.rebuild(mapContext(NODES, { details: new Map([[SOL.id, sol]]), detailsVersion: 1 }));
     viewport(layer, CLOSE);
-    const texts = (c: Container): BitmapText[] => [
-      ...(c instanceof BitmapText && c.visible ? [c] : []),
-      ...c.children.flatMap(texts),
-    ];
     const glyphs = () =>
       texts(layer.container)
         .filter((t) => t.text !== "Sol")
@@ -122,6 +129,55 @@ describe("the details layer's rows", () => {
       viewport(layer, CLOSE);
       expect(glyphs()).toEqual(["◈", "⚱", "☗"]);
     });
+    layer.destroy();
+  });
+});
+
+describe("a row's bypass icon", () => {
+  const gated = mapContext([{ ...SOL, bypass_ids: [1] }], {
+    details: DETAILS,
+    detailsVersion: 1,
+    bypasses: [{ type: "gateway", system: SOL.id, active: false }],
+  });
+
+  it("reads in the language shown as soon as it changes", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    textureFetch.mode = "views";
+    textureFetch.fails = () => true;
+    const layer = new DetailsLayer(new DrawnPositions());
+    layer.rebuild(gated);
+    viewport(layer, CLOSE);
+    const title = () => {
+      const glyph = texts(layer.container).find((c) => c.text === "◎");
+      glyph?.emit("pointerover", { global: { x: 4, y: 6 } } as never);
+      return useMapChromeStore.getState().tooltip?.title;
+    };
+    const english = t("details.bypass.gateway_inactive");
+    await until(() => expect(title()).toBe(english));
+
+    showText(PSEUDO, null);
+    expect(t("details.bypass.gateway_inactive")).not.toBe(english);
+    await until(() => expect(title()).toBe(t("details.bypass.gateway_inactive")));
+    layer.destroy();
+  });
+
+  it("wears the install's own frame once the game data lands", async () => {
+    textureFetch.mode = "views";
+    textureFetch.fails = () => true;
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const kinds: BypassKinds = new Map([
+      [
+        "gateway",
+        { key: "gateway", icon_frame: 91, always_active: false, scripted_connection: false },
+      ],
+    ]);
+    const layer = new DetailsLayer(new DrawnPositions());
+    layer.rebuild(gated);
+    viewport(layer, CLOSE);
+    layer.rebuild({ ...gated, bypassKinds: kinds });
+    await until(() =>
+      expect(vi.mocked(getTextures).mock.calls.flat(2)).toContain("sprite:GFX_ship_class_small#91"),
+    );
     layer.destroy();
   });
 });

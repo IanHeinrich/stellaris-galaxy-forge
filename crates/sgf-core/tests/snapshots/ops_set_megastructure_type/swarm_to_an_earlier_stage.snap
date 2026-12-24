@@ -1,0 +1,38 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Changed megastructure #16 (dyson_swarm_3) in Alari system #169 to dyson_swarm_2
+inverse: SetMegastructureType { megastructure: 16, kind: "dyson_swarm_3", kinds: ["dyson_swarm_1", "dyson_swarm_2", "dyson_swarm_3", "dyson_sphere_0", "dyson_sphere_1", "dyson_sphere_2", "dyson_sphere_3", "dyson_sphere_4", "dyson_sphere_5"], marks: BodyMarks({"dyson_sphere_2": MegastructureMarks { flags: [], furnace_model: false, system_flags: [], country_flags: [], modifiers: [] }, "dyson_swarm_3": MegastructureMarks { flags: ["has_megastructure"], furnace_model: false, system_flags: ["conduit_excluded"], country_flags: ["built_dyson_sphere_swarm"], modifiers: ["dyson_swarm_3_mod"] }}), from: MegastructureLeaves { body_flags: [], system_flags: ["conduit_excluded"], country_flags: [], construction: MegastructureConstruction { modifiers: [ConstructionModifier { on: Body { body: 0 }, timed: TimedModifier { modifier: "dyson_swarm_2_mod", days: None } }], deposits: [], variables: [] } }, to: MegastructureLeaves { body_flags: [], system_flags: [], country_flags: [], construction: MegastructureConstruction { modifiers: [ConstructionModifier { on: Body { body: 0 }, timed: TimedModifier { modifier: "dyson_swarm_3_mod", days: None } }], deposits: [], variables: [] } } }
+
+--- gamestate
++++ gamestate
+@@ -41052,6 +41052,7 @@
+ 			empire_cluster=62808000
+ 			precursor_adakkaria=62808000
+ 			resource_region_not_resource_rich=62808000
++			conduit_excluded=62818656
+ 		}
+ 		initializer="random_empire_init_04"
+ 		fleet_presence=
+@@ -80031,9 +80032,10 @@
+ 				items=
+ 				{
+ 					{
+-						modifier="dyson_swarm_3_mod"
++						modifier="dyson_swarm_2_mod"
+ 						days=-1
+ 					}
++ 
+ 				}
+ 			}
+ 			flags=
+@@ -1400897,7 +1400899,7 @@
+ 	16777231=none
+ 	16=
+ 	{
+-		type="dyson_swarm_3"
++		type="dyson_swarm_2"
+ 		coordinate=
+ 		{
+ 			x=10

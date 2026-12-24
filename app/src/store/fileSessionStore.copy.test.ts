@@ -229,7 +229,7 @@ describe("saving a copy", () => {
       "status.game_running.title",
     ]);
     expect(session()).toMatchObject({ path: null, dirty: true });
-    expect(session().error).toBe("Pick a name that isn't a backup's.");
+    expect(session().saveError).toBe("The last save failed: Pick a name that isn't a backup's.");
     expect(session().copy).not.toBeNull();
     expect(recents()).toEqual([]);
   });
@@ -297,6 +297,22 @@ describe("Restore this version…", () => {
     await restoreCopy();
     expect(wording(asked[0]).question).not.toContain("becomes a backup");
     expect(session().path).toBe(FILE);
+  });
+
+  it("says which checks failed, and promises no backup then", async () => {
+    await openCopy();
+    const why = new Error("no access");
+    mockedIpc.missingPaths.mockRejectedValue(why);
+    mockedIpc.stellarisPid.mockRejectedValue(why);
+    mockedIpc.isCloudSave.mockRejectedValue(why);
+    answers.saveAnyway = false;
+    await restoreCopy();
+    const [, ...more] = wording(asked[0]).question.split("\n\n");
+    expect(more).toEqual([
+      "Galaxy Forge couldn't check whether the file is still there. If it is, it becomes a backup, so you can restore it again.",
+      "Galaxy Forge couldn't check whether Stellaris is running. Stellaris can save over this file while it runs.",
+      "Galaxy Forge couldn't check whether this file is in Steam's cloud folder. Steam can overwrite a file there.",
+    ]);
   });
 
   it("keeps the copy open and says how to keep it when its backup is gone", async () => {

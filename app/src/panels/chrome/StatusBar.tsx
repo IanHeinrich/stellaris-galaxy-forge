@@ -378,11 +378,22 @@ function Hint() {
   return <span className="muted">{idleHint()}</span>;
 }
 
+/** A failure, read out as it appears. */
+function Failure({ text }: { text: string | null }) {
+  if (text === null) return null;
+  return (
+    <span className="warn" role="alert" title={text}>
+      {text}
+    </span>
+  );
+}
+
 /** Save counts and issues on the left, the selection and its gesture hint in the centre, the file's state and the game data on the right. */
 export function StatusBar() {
   const t = useT();
   const status = useFileSessionStore((s) => s.status);
   const error = useFileSessionStore((s) => s.error);
+  const saveError = useFileSessionStore((s) => s.saveError);
   const notice = useFileSessionStore((s) => s.notice);
   const dirty = useFileSessionStore((s) => s.dirty);
   const lastSave = useFileSessionStore((s) => s.lastSave);
@@ -399,6 +410,7 @@ export function StatusBar() {
         <span className="muted">
           {t(status === "loading" ? "chrome.status.opening" : "chrome.status.no_save")}
         </span>
+        <Failure text={error} />
         <AutoReloadBadge />
         <span className="spacer" />
         <span className="muted status-hint">{idleHint()}</span>
@@ -413,7 +425,8 @@ export function StatusBar() {
       <IssueBadge />
       <AutoReloadBadge />
       <DiskChangeBadge />
-      {error && <span className="warn">{error}</span>}
+      <Failure text={saveError} />
+      <Failure text={error} />
       {!error && notice && <span className="muted">{notice}</span>}
       <span className="spacer" />
       <HeldRings />

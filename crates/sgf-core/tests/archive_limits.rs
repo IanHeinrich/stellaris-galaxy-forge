@@ -119,7 +119,7 @@ fn a_member_exactly_at_its_limit_still_has_its_checksum_checked() {
 
     patch_headers(&path, "gamestate", CRC, 0);
     let read = archive::read_sav_within(&path, exact);
-    assert!(matches!(&read, Err(Error::Io { .. })), "{read:?}");
+    assert!(matches!(&read, Err(Error::Damaged { .. })), "{read:?}");
 }
 
 #[test]

@@ -26,7 +26,7 @@ use crate::projections::read;
 use crate::session::Session;
 
 /// The level every orbital ring's starbase has, whatever its tier.
-const ORBITAL_RING_LEVEL: &str = "starbase_level_orbital_ring";
+pub const ORBITAL_RING_LEVEL: &str = "starbase_level_orbital_ring";
 
 /// Fleet `fleet` and its ships, as tombstones to write.
 pub(crate) fn fleet_records(
@@ -252,9 +252,14 @@ impl Teardown {
         };
         let pops = found(SavedTable::PopGroup, &some_ids(col, keys::POP_GROUPS, csrc))?.len();
         found(SavedTable::PopJob, &some_ids(col, keys::POP_JOBS, csrc))?;
+        let mut slots = Vec::new();
         let mut zones = Vec::new();
         for district in found(SavedTable::District, &some_ids(col, keys::DISTRICTS, csrc))? {
+            slots.extend(some_ids(&district.node, keys::ZONE_SLOTS, district.src));
             zones.extend(some_ids(&district.node, keys::ZONES, district.src));
+        }
+        for slot in found(SavedTable::ZoneSlot, &slots)? {
+            zones.extend(some_id(&slot.node, keys::ZONE, slot.src));
         }
         let mut buildings = Vec::new();
         for zone in found(SavedTable::Zone, &zones)? {

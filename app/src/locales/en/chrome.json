@@ -107,6 +107,7 @@
   "chrome.report.file.document": "The open file, as last saved",
   "chrome.report.file.backup": "Its backup from before your edits",
   "chrome.report.file.game_log": "Stellaris's error log",
+  "chrome.report.open_file_unread": "Galaxy Forge can't read the open file right now, so it won't be sent.",
   "chrome.report.text": "Always sent: your versions, your mods and the end of the log",
   "chrome.report.reading": "Preparing the report…",
   "chrome.report.send": "Send",

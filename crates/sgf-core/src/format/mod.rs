@@ -9,9 +9,7 @@
 pub mod save;
 pub mod scenario;
 
-use std::path::{Path, PathBuf};
-
-use crate::archive;
+use crate::archive::{self, Place, Written};
 use crate::cst::{CstError, Node};
 use crate::document::{self, Document, Review};
 use crate::message::Message;
@@ -73,18 +71,16 @@ pub(crate) trait Format: Sync {
         Ok(None)
     }
 
-    /// Write the document's current bytes to `path`, returning the backup it displaced; making
-    /// room for that one leaves the backup at `spare`. What
+    /// Write the document's current bytes to `place`. What
     /// `review` finds in the file read back holds it from replacing anything; a format without
     /// [`Self::references`] asks it nothing.
     fn save(
         &self,
         doc: &Document,
-        path: &Path,
-        spare: Option<&Path>,
+        place: &Place<'_>,
         review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
-    ) -> Result<Option<PathBuf>, document::Error>;
+    ) -> Result<Written, document::Error>;
 
     /// What the document calls itself: the empire name, or the scenario's `name`.
     fn title(&self, doc: &Document) -> String;

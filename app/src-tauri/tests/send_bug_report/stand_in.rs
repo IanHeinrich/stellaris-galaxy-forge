@@ -1,9 +1,11 @@
 //! The stand-in for the report server, and the app of a player who sends it a report.
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
@@ -31,6 +33,9 @@ pub const GAME_LOG: &str = "PUT /v1/report/files/game-log";
 pub const DOCUMENT: &str = "PUT /v1/report/files/document";
 pub const BACKUP: &str = "PUT /v1/report/files/backup";
 pub const EVERY_FILE: [&str; 5] = ["log", "previous-log", "game-log", "document", "backup"];
+
+/// The second of a wait between two requests.
+pub const SHORT: Duration = Duration::from_millis(10);
 
 pub enum Answer {
     /// `{base}` in it stands for the server's own address.
@@ -70,24 +75,58 @@ pub type Script = dyn Fn(&str, usize) -> Option<Answer> + Send + Sync;
 pub struct Server {
     pub base: Url,
     pub requests: Arc<Mutex<Vec<Request>>>,
+    script: Arc<Script>,
+    address: SocketAddr,
+    accepting: Mutex<Option<Accepting>>,
+}
+
+struct Accepting {
+    stop: Arc<AtomicBool>,
+    thread: JoinHandle<()>,
 }
 
 impl Server {
     pub fn start(script: Arc<Script>) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").expect("a port");
-        let base = format!("http://{}", listener.local_addr().unwrap());
-        let requests = Arc::new(Mutex::new(Vec::new()));
-        let seen = Arc::clone(&requests);
-        std::thread::spawn(move || {
+        let address = listener.local_addr().unwrap();
+        let server = Self {
+            base: Url::parse(&format!("http://{address}")).unwrap(),
+            requests: Arc::default(),
+            script,
+            address,
+            accepting: Mutex::default(),
+        };
+        server.accept_on(listener);
+        server
+    }
+
+    fn accept_on(&self, listener: TcpListener) {
+        let (script, seen) = (Arc::clone(&self.script), Arc::clone(&self.requests));
+        let stop = Arc::new(AtomicBool::new(false));
+        let stopped = Arc::clone(&stop);
+        let thread = std::thread::spawn(move || {
             for stream in listener.incoming().flatten() {
+                if stopped.load(Ordering::SeqCst) {
+                    return;
+                }
                 let (script, seen) = (Arc::clone(&script), Arc::clone(&seen));
                 std::thread::spawn(move || serve(stream, &*script, &seen));
             }
         });
-        Self {
-            base: Url::parse(&base).unwrap(),
-            requests,
-        }
+        *self.accepting.lock().unwrap() = Some(Accepting { stop, thread });
+    }
+
+    /// Take no connection until [`Self::accept_again`]. On Windows one asked for meanwhile keeps
+    /// trying for two seconds; elsewhere it is refused.
+    pub fn stop_accepting(&self) {
+        let accepting = self.accepting.lock().unwrap().take().expect("accepting");
+        accepting.stop.store(true, Ordering::SeqCst);
+        TcpStream::connect(self.address).expect("wake the listener");
+        accepting.thread.join().unwrap();
+    }
+
+    pub fn accept_again(&self) {
+        self.accept_on(TcpListener::bind(self.address).expect("the same port"));
     }
 
     pub fn routes(&self) -> Vec<String> {
@@ -208,6 +247,14 @@ pub struct App {
 
 impl App {
     pub fn new(script: impl Fn(&str, usize) -> Option<Answer> + Send + Sync + 'static) -> Self {
+        Self::waiting(SHORT, script)
+    }
+
+    /// An app whose waits between two requests are as long as `second` makes them.
+    pub fn waiting(
+        second: Duration,
+        script: impl Fn(&str, usize) -> Option<Answer> + Send + Sync + 'static,
+    ) -> Self {
         let server = Server::start(Arc::new(script));
         let dir = tempfile::tempdir().unwrap();
         let home = dir.path().join("Ann Lee");
@@ -227,6 +274,7 @@ impl App {
                 pages.lock().unwrap().push(page.to_owned());
                 true
             }),
+            second,
         };
         let state = w.app_handle().state::<BugReportState>();
         state.send_to(origin);
@@ -327,12 +375,15 @@ impl App {
     }
 }
 
-pub fn send(w: &WebviewWindow<MockRuntime>, user: &Path, what: &str, files: &[&str]) -> Value {
-    let form = json!({
+pub fn form(what: &str, files: &[&str]) -> Value {
+    json!({
         "what": what, "before": " ", "place": "game", "contact": CONTACT,
         "report": "- Galaxy Forge 1.0\n", "language": "en", "files": files,
-    });
-    let args = json!({ "form": form, "userDir": user });
+    })
+}
+
+pub fn send(w: &WebviewWindow<MockRuntime>, user: &Path, what: &str, files: &[&str]) -> Value {
+    let args = json!({ "form": form(what, files), "userDir": user });
     invoke(w, "send_bug_report", args).expect("an outcome")
 }
 

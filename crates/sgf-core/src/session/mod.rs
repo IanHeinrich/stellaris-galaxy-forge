@@ -24,6 +24,7 @@ use std::sync::Arc;
 
 use crate::backup;
 use crate::document::{self, Document};
+use crate::entity::EntityAddr;
 use crate::format::save::details::DetailsProjection;
 use crate::format::save::ring_world::RingWorldTypes;
 use crate::format::{self, Format};
@@ -83,6 +84,9 @@ pub struct OpResult {
     pub subjects: Vec<Subject>,
     /// The systems among [`Self::subjects`], ascending.
     pub touched: Vec<u32>,
+    /// The rows of a save the op added, rewrote or emptied, in file order, each by the id it had
+    /// while it stood.
+    pub rows: Vec<EntityAddr>,
     /// The systems whose details the op left stale, ascending.
     pub details_stale: Vec<u32>,
     /// Their bodies stand as they were: see [`crate::ops::DetailsReach::Placements`].

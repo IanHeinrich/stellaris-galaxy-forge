@@ -105,6 +105,11 @@ button:disabled {
   cursor: default;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 /* A row of buttons whose pressed, checked or selected one is on. */
 .segmented {
   display: flex;

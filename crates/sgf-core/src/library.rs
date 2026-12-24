@@ -2,9 +2,9 @@
 //! each campaign folder. Reading a `.sav` itself is [`crate::archive`]'s job; this only
 //! finds the files and opens as few of them as a listing needs.
 
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
+use std::{fs, io, slice};
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -390,23 +390,78 @@ pub fn find_cloud_save_dirs() -> Vec<PathBuf> {
 
 /// `userdata/<account>/281990/remote/save games` under each Steam install in `roots`.
 pub fn cloud_dirs_under(roots: &[PathBuf]) -> Vec<PathBuf> {
-    const TAIL: [&str; 3] = [STELLARIS_APP_ID, "remote", SAVE_GAMES];
-    roots
-        .iter()
-        .flat_map(|root| {
-            fs::read_dir(root.join("userdata"))
-                .into_iter()
-                .flatten()
-                .flatten()
-        })
-        .map(|account| TAIL.iter().fold(account.path(), |p, part| p.join(part)))
-        .filter(|p| p.is_dir())
-        .collect()
+    look_for_cloud_dirs(roots).0
 }
 
-/// Whether `path` lies under a Steam Cloud save directory of this machine.
+/// [`cloud_dirs_under`], and each folder that is there but couldn't be looked through.
+fn look_for_cloud_dirs(roots: &[PathBuf]) -> (Vec<PathBuf>, Vec<(PathBuf, io::Error)>) {
+    const TAIL: [&str; 3] = [STELLARIS_APP_ID, "remote", SAVE_GAMES];
+    let mut found = Vec::new();
+    let mut unread = Vec::new();
+    for root in roots {
+        let userdata = root.join("userdata");
+        let accounts = match fs::read_dir(&userdata) {
+            Ok(accounts) => accounts,
+            Err(e) => {
+                if !is_absent(&e) {
+                    unread.push((userdata, e));
+                }
+                continue;
+            }
+        };
+        for account in accounts {
+            let account = match account {
+                Ok(account) => account.path(),
+                Err(e) => {
+                    unread.push((userdata.clone(), e));
+                    continue;
+                }
+            };
+            let dir = TAIL.iter().fold(account.clone(), |p, part| p.join(part));
+            match fs::metadata(&dir) {
+                Ok(meta) if meta.is_dir() => found.push(dir),
+                Err(e) if !is_absent(&e) => unread.push((account, e)),
+                _ => {}
+            }
+        }
+    }
+    (found, unread)
+}
+
+/// Whether `e` says that nothing is there, rather than that it couldn't be looked at.
+fn is_absent(e: &io::Error) -> bool {
+    matches!(
+        e.kind(),
+        io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+    )
+}
+
+/// Whether a file is at `path`; fails when that couldn't be looked at.
+pub fn is_file(path: &Path) -> io::Result<bool> {
+    match fs::metadata(path) {
+        Ok(meta) => Ok(meta.is_file()),
+        Err(e) if is_absent(&e) => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+/// Whether `path` lies under a Steam Cloud save directory of this machine, as far as they can be
+/// read.
 pub fn is_cloud_save(path: &Path) -> bool {
     is_cloud_save_in(path, &find_cloud_save_dirs())
+}
+
+/// [`is_cloud_save`], but fails when `path` lies under a Steam folder that couldn't be read.
+pub fn check_cloud_save(path: &Path) -> io::Result<bool> {
+    let (found, unread) = look_for_cloud_dirs(&steam_roots());
+    if is_cloud_save_in(path, &found) {
+        return Ok(true);
+    }
+    let over = |(dir, _): &(PathBuf, io::Error)| is_cloud_save_in(path, slice::from_ref(dir));
+    match unread.into_iter().find(over) {
+        Some((_, e)) => Err(e),
+        None => Ok(false),
+    }
 }
 
 /// Whether `path` lies under one of `cloud_dirs`. Paths are canonicalised when they exist

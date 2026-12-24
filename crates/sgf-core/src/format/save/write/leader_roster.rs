@@ -198,7 +198,13 @@ pub(crate) fn plan_set_empire(
                 value: read::scalar_f64(block, progress.variable, old.src)?,
             })
         });
-        variables::add_missing(edit, counted.as_slice())?;
+        if let Some(counted) = counted {
+            let block = edit.entity()?.find(keys::VARIABLES, &edit.buf);
+            let held = block.and_then(|b| read::scalar_f64(b, &counted.name, &edit.buf));
+            if held.is_none_or(|held| held < counted.value) {
+                variables::set(edit, &place::country::VARIABLES, &[counted])?;
+            }
+        }
         if let Some(block) = old.node.find(keys::FLAGS, old.src) {
             let carried = (carried.into_iter())
                 .filter_map(|flag| Some((flag, flag_value(block.find(flag, old.src)?, old.src))))

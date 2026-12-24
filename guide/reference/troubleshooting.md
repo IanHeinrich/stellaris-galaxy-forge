@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting
 description: What to do when an edit goes missing, Save or Open warns you, the map looks plain, or you find a bug.
-aliases: [troubleshooting, problem, problems, not working, broken, error, bug, crash, report, edits gone, changed on disk, overwrite, mod not enabled, playset, plain scenario, warning, plain stars, no art, restore, failed its check, not saved, access denied, read-only]
+aliases: [troubleshooting, problem, problems, not working, broken, error, bug, crash, report, edits gone, changed on disk, overwrite, mod not enabled, playset, plain scenario, warning, plain stars, no art, restore, failed its check, not saved, save failed, won't open, couldn't open, damaged save, corrupt save, access denied, read-only]
 ---
 # Troubleshooting
 
@@ -11,6 +11,18 @@ First check that you loaded the file you edited. If it's a cloud save,
 Steam Cloud may have put the original back over your edited copy. Before
 you play an edited cloud save, close Steam or turn off Steam Cloud for
 Stellaris. See [Steam Cloud](../safety/steam-cloud.md).
+
+## A save or scenario won't open
+
+The Open screen says "Couldn't open", with the file's name and the
+reason. The save may be damaged or corrupt, or the file moved or deleted.
+
+If the file has backups, click "Show backups" beside the message. Then
+click "Restore…" under the version you want, or "Open a copy" to look at
+it first. See [Restore a backup](../safety/saving.md#restore-a-backup).
+
+If there is no "Show backups" button, the file has no backup that can be
+read. For a save, try an earlier one from the same campaign.
 
 ## Save says the file changed on disk
 
@@ -24,9 +36,8 @@ Pick one of the dialog's three choices:
 
 The file has changed on disk since you opened or last saved it, often
 because Stellaris saved over it. You see this after choosing "Keep my
-changes" when the file changed. You also see it when Galaxy Forge
-couldn't tell whether the file changed, as can happen on a network
-drive.
+changes" when the file changed. You also see it when the file changes
+while Galaxy Forge is saving.
 
 ## Save says the new file failed its check
 
@@ -34,10 +45,26 @@ Galaxy Forge didn't save, and your file is as it was. Your edits are
 still open. Undo the last edit and save again, then
 [report a bug](report-a-bug.md) and say which edit it was.
 
+## The last save failed
+
+The status bar says "The last save failed" and why. The message stays
+until a save works, even if you go on editing. Your edits are still open,
+so fix the cause and save again, or choose "Save as…" to save somewhere
+else.
+
 ## Save says access is denied
 
-The file may be read-only. In File Explorer, right-click the file,
-select Properties and untick Read-only, then save again.
+Windows didn't let Galaxy Forge replace the file. Your file is as it was
+and your edits are still open. Choose File → "Save as…" and pick another
+folder.
+
+Save can also stop for one of these reasons. Fix it and save again:
+
+- The file is read-only. In File Explorer, right-click the file, select
+  Properties and untick Read-only.
+- Another program is using the file. Close that program.
+- The disk is full. Free some space on that drive.
+- The folder is missing. Put it back, or use "Save as…".
 
 ## Open warns that Paint a Galaxy isn't enabled
 

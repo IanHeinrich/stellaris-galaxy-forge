@@ -197,6 +197,11 @@ export class InteractionController {
     this.cleanups.push(trackGalaxy(this.index));
     this.cleanups.push(this.shapes.watch());
     this.cleanups.push(
+      useGalaxyStore.subscribe((state, previous) => {
+        if (state.galaxy !== previous.galaxy) this.cancelDrag();
+      }),
+    );
+    this.cleanups.push(
       this.drawn.onChange(({ moved, leaned }) => {
         if (leaned) this.index.build(useGalaxyStore.getState().systems);
         else this.index.moved(moved);
@@ -345,6 +350,12 @@ export class InteractionController {
     this.pointer.drop();
     this.laneFrom = null;
     this.model.reset(this.intent);
+  }
+
+  /** Drops the drag with the pointer still over the canvas, so the cursor follows. */
+  private cancelDrag(): void {
+    this.dropDrag();
+    this.canvas.style.cursor = this.model.cursor();
   }
 
   activate(): void {
@@ -530,8 +541,7 @@ export class InteractionController {
       if (e.key === "Alt") this.altChanged(true);
       if (e.key !== "Escape" || isEditableTarget(e.target) || modalDialogOpen()) return;
       if (this.model.busy()) e.stopImmediatePropagation();
-      this.dropDrag();
-      this.canvas.style.cursor = this.model.cursor();
+      this.cancelDrag();
     };
     const up = (e: KeyboardEvent) => {
       if (e.key === "Alt") this.altChanged(false);

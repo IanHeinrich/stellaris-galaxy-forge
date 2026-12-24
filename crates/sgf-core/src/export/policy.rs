@@ -10,7 +10,7 @@ use crate::format::scenario::paint::SOL_INITIALIZER;
 pub use crate::format::scenario::profile::{is_generic_home, is_random_empire_start};
 
 /// Initializer prefixes of the game's standard generated systems.
-const GENERIC_INITIALIZER_PREFIXES: [&str; 16] = [
+pub const GENERIC_INITIALIZER_PREFIXES: [&str; 16] = [
     "basic_init",
     "binary_init",
     "trinary_init",
@@ -29,7 +29,7 @@ const GENERIC_INITIALIZER_PREFIXES: [&str; 16] = [
     "empire_init",
 ];
 
-const FALLEN_EMPIRE_PREFIX: &str = "fallen_";
+pub const FALLEN_EMPIRE_PREFIX: &str = "fallen_";
 /// Vanilla initializers that `spawn_megastructure` an `lgate_base` besides those named
 /// after it (`distant_stars_initializers.txt`).
 const LGATE_INITIALIZERS: [&str; 3] = [
@@ -37,7 +37,12 @@ const LGATE_INITIALIZERS: [&str; 3] = [
     "distantstars_init_01",
     "distantstars_init_06",
 ];
-const GUARANTEED_COLONY_SUFFIXES: [&str; 2] = ["_first_colony", "_second_colony"];
+/// Vanilla initializers that build a gateway besides those named after it: the overlord's
+/// systems of Imperial Fiefdom.
+const GATEWAY_INITIALIZERS: [&str; 2] = ["overlord_system_init", "overlord_system_8_init"];
+/// How the initializers of guaranteed colonies end; `_first_inf_colony` is the Infernals'.
+const GUARANTEED_COLONY_SUFFIXES: [&str; 3] =
+    ["_first_colony", "_first_inf_colony", "_second_colony"];
 /// The star flags that say what a system is, for the export, Prepare and the special-system
 /// list alike.
 pub const HOME_FLAG: &str = "empire_home_system";
@@ -172,7 +177,7 @@ pub fn builds_lgate(initializer: &str) -> bool {
 
 /// An initializer that builds the gateway the save had in its system.
 pub fn builds_gateway(initializer: &str) -> bool {
-    initializer.starts_with("abandoned_gateways")
+    initializer.starts_with("abandoned_gateways") || GATEWAY_INITIALIZERS.contains(&initializer)
 }
 
 #[cfg(test)]

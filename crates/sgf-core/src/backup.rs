@@ -16,7 +16,7 @@ use time::macros::format_description;
 use time::{Date, Duration, Month, OffsetDateTime, PrimitiveDateTime, Time};
 use ts_rs::TS;
 
-use crate::archive::{self, SaveMeta};
+use crate::archive::{self, Place, SaveMeta};
 use crate::document::{self, SaveOutcome};
 use crate::message::Message;
 use crate::paths::{self, Case};
@@ -272,10 +272,9 @@ impl BackupFile {
         };
         let progress = |f| progress(READ_SHARE + f * (1.0 - READ_SHARE));
         let spare: Vec<&Path> = spare.into_iter().chain([self.path.as_path()]).collect();
-        let outcome = SaveOutcome::of(path, cause, || {
-            archive::write_bytes_with(path, &self.bytes, &spare, progress)
-        })?;
-        Ok(outcome)
+        let place = Place::new(path)?.sparing(&spare);
+        let written = archive::write_bytes_with(&place, &self.bytes, progress)?;
+        Ok(SaveOutcome::of(path, cause, written))
     }
 }
 

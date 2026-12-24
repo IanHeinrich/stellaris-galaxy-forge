@@ -28,6 +28,7 @@ use looks::{Looks, rolls};
 use read::{Hire, Offered};
 
 pub use choices::{ParagonChoice, ParagonState};
+pub use read::COUNTERS;
 pub(crate) use read::HIRE;
 
 /// A named leader the scripts make once in a galaxy.
@@ -337,7 +338,7 @@ impl GameData {
             event_leader: made.event_leader,
             hide_age: made.hide_age,
             flags: made.flags.clone(),
-            event_target: made.target.clone(),
+            event_target: (made.target.clone()).or_else(|| made.template_target.clone()),
             global_flags,
             country_flags,
             variables: hire.variables.set.clone(),

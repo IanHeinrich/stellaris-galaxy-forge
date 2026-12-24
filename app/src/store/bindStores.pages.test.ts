@@ -1,0 +1,139 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../api/ipc");
+vi.mock("../api/events");
+
+import type { EntityAddr } from "../generated/EntityAddr";
+import type { EntityKind } from "../generated/EntityKind";
+import type { WormholeSummary } from "../generated/WormholeSummary";
+import { detail, planetPage, speciesView, systemDetails } from "../test/builders";
+import { flush } from "../test/flush";
+import { mockedIpc } from "../test/ipc";
+import { useDetailsStore } from "./detailsStore";
+import { editor, openFixtureSave } from "./editorFixture";
+import { useEntityStore } from "./entityStore";
+import { editResult, entityView } from "./fixture";
+import {
+  bodyEntry,
+  fleetEntry,
+  megastructureEntry,
+  useInspectorStore,
+  wormholeEntry,
+  type Entry,
+} from "./inspectorStore";
+
+const SYSTEM = 1;
+const ROOT: Entry = { ref: { kind: "system", id: SYSTEM }, label: "Alpha Centauri" };
+const GONE = { kind: "not_found", message: detail("gone") };
+
+const entities = () => useEntityStore.getState();
+const stack = () => useInspectorStore.getState().stack;
+const show = (...above: Entry[]) => useInspectorStore.setState({ stack: [ROOT, ...above] });
+
+/**
+ * Undoes an edit that wrote `addrs`, and lets what it stales be read again. The core names systems,
+ * planets, countries, megastructures, leaders, species, fleets and ships, and no other kind.
+ */
+async function undo(...addrs: EntityAddr[]): Promise<void> {
+  mockedIpc.undo.mockResolvedValueOnce(editResult({ touched_entities: addrs }));
+  await editor().undo();
+  await flush();
+}
+
+beforeEach(async () => {
+  vi.clearAllMocks();
+  await openFixtureSave();
+  entities().clear();
+});
+
+describe("a page on something undo took out of the save", () => {
+  it.each<[EntityKind, Entry]>([
+    ["megastructure", megastructureEntry(16, "Science Nexus")],
+    ["fleet", fleetEntry(16, "Ether Drake")],
+    ["ship", { ref: { kind: "ship", id: 16 }, label: "Ether Drake" }],
+  ])("closes for a %s, with what was opened from it", async (kind, page) => {
+    const addr = { kind, id: 16 };
+    const list: Entry = {
+      ref: { kind: "nodelist", parent: addr, path: ["flags"], of: null },
+      label: "Flags",
+    };
+    show(page, list);
+    mockedIpc.getEntity.mockResolvedValue(entityView(kind, { addr }));
+    entities().request(addr);
+    await flush();
+    expect(stack()).toEqual([ROOT, page, list]);
+
+    mockedIpc.getEntity.mockRejectedValue(GONE);
+    await undo(addr);
+    expect(stack()).toEqual([ROOT]);
+  });
+
+  it("closes for a planet, and stays while the planet is still there", async () => {
+    const planet = bodyEntry(SYSTEM, 99, "New world");
+    show(planet);
+    mockedIpc.getPlanetPage.mockResolvedValue(planetPage({ id: 99, system: SYSTEM }));
+    entities().requestPlanetPage(99);
+    await flush();
+    await undo({ kind: "planet", id: 99 });
+    expect(stack()).toEqual([ROOT, planet]);
+
+    mockedIpc.getPlanetPage.mockRejectedValue(GONE);
+    await undo({ kind: "planet", id: 99 });
+    expect(stack()).toEqual([ROOT]);
+  });
+
+  it("stays on a planet whose first read is refused, to say why", async () => {
+    const planet = bodyEntry(SYSTEM, 99, "New world");
+    show(planet);
+    mockedIpc.getPlanetPage.mockRejectedValue(GONE);
+    entities().requestPlanetPage(99);
+    await flush();
+    expect(stack()).toEqual([ROOT, planet]);
+  });
+
+  it("closes for a species", async () => {
+    const species: Entry = { ref: { kind: "species", id: 5 }, label: "Korinth" };
+    show(species);
+    mockedIpc.getSpecies.mockResolvedValue(speciesView({ id: 5 }));
+    mockedIpc.getSpeciesFace.mockResolvedValue(null);
+    entities().requestSpecies(5);
+    await flush();
+    mockedIpc.getSpecies.mockRejectedValue(GONE);
+    await undo({ kind: "species", id: 5 });
+    // The page asks again as it is shown.
+    entities().requestSpecies(5);
+    await flush();
+    expect(stack()).toEqual([ROOT]);
+  });
+
+  it("closes for a wormhole once its system no longer lists it, and only then", () => {
+    const hole = { id: 7 } as WormholeSummary;
+    const read = (wormholes: WormholeSummary[]) =>
+      useDetailsStore.setState({
+        details: new Map([[SYSTEM, systemDetails({ id: SYSTEM, wormholes })]]),
+      });
+    const page = wormholeEntry(SYSTEM, 7, "Wormhole");
+    read([hole]);
+    show(page);
+    read([{ ...hole }]);
+    expect(stack()).toEqual([ROOT, page]);
+    read([]);
+    expect(stack()).toEqual([ROOT]);
+  });
+
+  it("closes for a wormhole on its Data and Source tabs, which read no details", async () => {
+    const addr = { kind: "wormhole", id: 7 } as const;
+    const page = wormholeEntry(SYSTEM, 7, "Wormhole");
+    show(page);
+    useInspectorStore.setState({ tab: "data" });
+    mockedIpc.getEntity.mockResolvedValue(entityView("wormhole", { addr }));
+    entities().request(addr);
+    await flush();
+    await undo({ kind: "system", id: 0 });
+    expect(stack()).toEqual([ROOT, page]);
+
+    mockedIpc.getEntity.mockRejectedValue(GONE);
+    await undo({ kind: "system", id: 0 }, { kind: "system", id: SYSTEM });
+    expect(stack()).toEqual([ROOT]);
+  });
+});

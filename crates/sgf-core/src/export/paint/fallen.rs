@@ -31,7 +31,7 @@ const ANCHOR_CLEARANCE: f64 = 20.0;
 const FALLBACK_REACH: f64 = 200.0;
 /// The mod's own table (`events/painted_galaxy_fe.txt`): a capital's initializer prefix
 /// names the fallen empire's kind.
-const FE_KINDS: [(&str, FeKind); 6] = [
+pub const FE_KINDS: [(&str, FeKind); 6] = [
     ("fallen_machine", FeKind::Machine),
     ("fallen_hive", FeKind::Hive),
     ("fallen_1", FeKind::Materialist),

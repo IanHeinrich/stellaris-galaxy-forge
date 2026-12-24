@@ -20,14 +20,14 @@ import "./overlays.css";
 const EDGE_PX = 8;
 
 /**
- * The gesture model's right-click menu (ADR 0003), anchored in `.map-area` pixels and moved up
- * where it would run past the bottom of the map area.
+ * The gesture model's right-click menu (ADR 0003), anchored in `.map-area` pixels and moved in
+ * where it would run past the right or the bottom of the map area.
  */
 export function ContextMenu() {
   const contextMenu = useMapChromeStore((s) => s.contextMenu);
   const closeContextMenu = useMapChromeStore((s) => s.closeContextMenu);
   const ref = useRef<HTMLDivElement>(null);
-  const [raised, setRaised] = useState<{ menu: MenuAt; top: number } | null>(null);
+  const [moved, setMoved] = useState<{ menu: MenuAt; left: number; top: number } | null>(null);
 
   useOutsidePress(contextMenu !== null, closeContextMenu, ref);
   useEffect(() => {
@@ -37,9 +37,15 @@ export function ContextMenu() {
     const el = ref.current;
     const area = el?.parentElement;
     if (!contextMenu || !el || !area) return;
+    const { x, y } = contextMenu;
+    const rightmost = area.clientWidth - EDGE_PX - el.offsetWidth;
     const lowest = area.clientHeight - EDGE_PX - el.offsetHeight;
-    if (contextMenu.y > lowest) {
-      setRaised({ menu: contextMenu, top: Math.max(EDGE_PX, lowest) });
+    if (x > rightmost || y > lowest) {
+      setMoved({
+        menu: contextMenu,
+        left: x > rightmost ? Math.max(EDGE_PX, rightmost) : x,
+        top: y > lowest ? Math.max(EDGE_PX, lowest) : y,
+      });
     }
   }, [contextMenu]);
 
@@ -49,8 +55,10 @@ export function ContextMenu() {
 
   if (!contextMenu) return null;
   const { target } = contextMenu;
-  const top = raised?.menu === contextMenu ? raised.top : contextMenu.y;
-  const frame: Frame = { ref, onKeyDown, style: { left: contextMenu.x, top } };
+  const { left, top } =
+    moved?.menu === contextMenu ? moved : { left: contextMenu.x, top: contextMenu.y };
+  // Its own width, or the edge squeezes it narrow before it can be measured.
+  const frame: Frame = { ref, onKeyDown, style: { left, top, width: "max-content" } };
   switch (target.kind) {
     case "space":
       return <SpaceMenu target={target} frame={frame} />;

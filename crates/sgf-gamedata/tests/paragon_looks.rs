@@ -7,8 +7,8 @@ use sgf_core::entity::get_target_species;
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use sgf_core::views::leader_roster::{NewParagon, ParagonSpecies};
-use sgf_gamedata::GameData;
 use sgf_gamedata::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, ParagonState};
+use sgf_gamedata::{Diagnostic, GameData};
 
 use crate::common;
 use crate::paragons::{added, only, refusal, species};
@@ -106,6 +106,60 @@ fn install(makes: &str) -> (tempfile::TempDir, GameData) {
         ("gfx/portraits/portraits/00.txt", PORTRAITS),
         ("events/fx.txt", &event),
     ])
+}
+
+/// Without them no portrait can be rolled, so the player is told why a paragon is refused.
+#[test]
+fn portrait_sets_that_cannot_be_read_are_told_of() {
+    let unreadable = |files: &[(&str, &str)]| -> Vec<(String, String)> {
+        let (_dir, gd) = common::hand_written(files);
+        (gd.diagnostics.iter())
+            .filter_map(|diagnostic| match diagnostic {
+                Diagnostic::Unreadable { file, reason } => {
+                    let file = file
+                        .strip_prefix(&gd.layout.install)
+                        .expect("in the install");
+                    let file = file.to_string_lossy().replace('\\', "/");
+                    Some((file, reason.clone()))
+                }
+                _ => None,
+            })
+            .collect()
+    };
+    let one = |file: &str, reason: &str| vec![(file.to_owned(), reason.to_owned())];
+    let classes = ("common/species_classes/00.txt", CLASSES);
+    assert_eq!(
+        unreadable(&[classes]),
+        one("common/portrait_sets", "no portrait sets found")
+    );
+    let own = "AAA = { portraits = { \"a_rat\" } }\n";
+    assert_eq!(
+        unreadable(&[("common/species_classes/00.txt", own)]),
+        [],
+        "the class lists its own"
+    );
+    let set = "lost = { portraits = { \"a\" } }\n";
+    assert_eq!(
+        unreadable(&[classes, ("common/portrait_sets/00.txt", set)]),
+        one(
+            "common/portrait_sets/00.txt",
+            "portrait set lost has no species_class"
+        )
+    );
+    assert_eq!(
+        unreadable(&[classes, ("common/portrait_sets/00.txt", SETS)]),
+        []
+    );
+}
+
+#[test]
+fn the_installs_portrait_sets_all_have_a_class() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let sets = gd.portrait_sets.iter();
+    let without = sets.filter(|set| set.species_class.is_none()).count();
+    assert_eq!((gd.portrait_sets.is_empty(), without), (false, 0));
 }
 
 /// A species of class `class` made for Ada.

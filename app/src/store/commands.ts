@@ -331,11 +331,6 @@ function escape(inInput: boolean): void {
   }
 }
 
-function focusOnMap(): boolean {
-  const active = document.activeElement;
-  return !(active instanceof Element) || active === document.body || !!active.closest(".map-area");
-}
-
 // Menus and dialogs render inside `.map-area` too, and Enter on one of them is its own.
 function mapHasFocus(): boolean {
   const active = document.activeElement;
@@ -394,7 +389,6 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
       effects.focusSearch();
       return true;
     case "toggleDock":
-      if (!focusOnMap()) return false;
       layout.toggleDock();
       return true;
     case "issuesTab":

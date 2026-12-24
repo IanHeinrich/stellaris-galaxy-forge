@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
 use crate::Span;
-use crate::archive::{self, RawSave};
+use crate::archive::{self, DiskStamp, Place, RawSave, Written};
 use crate::backup::{self, BackupCause};
 use crate::entity::inner_sections;
 use crate::format;
@@ -158,26 +158,22 @@ pub struct SaveOutcome {
     /// What a session's save changed since the session was opened or last saved, in the order
     /// it was done; none for a write no session made.
     pub changes: Vec<Message>,
+    /// The file as this write left it.
+    pub(crate) stamp: Option<DiskStamp>,
 }
 
 impl SaveOutcome {
-    /// What `write` did to `path`: it writes the file under the backup rule and returns the
-    /// backup it displaced.
-    pub(crate) fn of<E>(
-        path: &Path,
-        cause: BackupCause,
-        write: impl FnOnce() -> Result<Option<PathBuf>, E>,
-    ) -> Result<Self, E> {
-        let stood = path.exists();
-        let backup = write()?;
-        Ok(Self {
+    /// What `written` did to `path`.
+    pub(crate) fn of(path: &Path, cause: BackupCause, written: Written) -> Self {
+        Self {
             path: path.to_path_buf(),
-            written: backup.is_some() || !stood,
-            backup,
+            backup: written.backup,
+            written: written.written,
             findings: Vec::new(),
             cause,
             changes: Vec::new(),
-        })
+            stamp: written.stamp,
+        }
     }
 }
 
@@ -240,6 +236,15 @@ pub(crate) fn check_file_bytes(bytes: &[u8], path: &Path, save: bool) -> Result<
         ScenarioIndex::build_indexed(bytes)?;
     }
     Ok(())
+}
+
+/// Whether `bytes`, which open with nothing a save does, are those of a damaged save: the file
+/// at `path` or the one it is a backup of is named as a save, and nothing in them is a scenario.
+fn was_a_save(bytes: &[u8], path: &Path) -> bool {
+    let name = backup::name_of(path).to_ascii_lowercase();
+    let named = name.ends_with(".sav") || name.contains(".sav.bak-");
+    let block = keys::scenario::STATIC_GALAXY_SCENARIO.as_bytes();
+    named && memchr::memmem::find(bytes, block).is_none()
 }
 
 /// What each kind keeps about its bytes beyond the index, read again by its format's
@@ -327,16 +332,13 @@ impl Document {
     pub fn load(path: impl AsRef<Path>) -> Result<Self, Error> {
         let path = path.as_ref();
         match sniff(path) {
-            DocumentKind::Save => {
-                let RawSave { gamestate, meta } = archive::read_sav(path)?;
-                Self::from_bytes(gamestate, meta)
-            }
+            DocumentKind::Save => Self::from_save(archive::read_sav(path)?, path),
             DocumentKind::Scenario => {
                 let text = std::fs::read(path).map_err(|source| Error::Io {
                     path: path.to_path_buf(),
                     source,
                 })?;
-                Self::from_scenario_bytes(text)
+                Self::from_text(text, path)
             }
         }
     }
@@ -344,10 +346,30 @@ impl Document {
     /// [`Self::load`] on the bytes of the file at `path`, already read.
     pub(crate) fn from_file_bytes(bytes: &[u8], path: &Path) -> Result<Self, Error> {
         if bytes.starts_with(&ZIP_MAGIC) {
-            let RawSave { gamestate, meta } = archive::read_sav_bytes(bytes, path)?;
-            return Self::from_bytes(gamestate, meta);
+            return Self::from_save(archive::read_sav_bytes(bytes, path)?, path);
         }
-        Self::from_scenario_bytes(bytes.to_vec())
+        Self::from_text(bytes.to_vec(), path)
+    }
+
+    /// The save at `path`, inflated. A member that cannot be indexed, or a gamestate that holds
+    /// nothing, is no whole save's.
+    fn from_save(raw: RawSave, path: &Path) -> Result<Self, Error> {
+        scan::check(&raw.meta)
+            .map_err(|e| archive::damaged(path, archive::Error::from(e).message()))?;
+        let doc = Self::from_bytes(raw.gamestate, raw.meta)
+            .map_err(|e| archive::damaged(path, e.message()))?;
+        if doc.index.sections().is_empty() {
+            return Err(archive::damaged(path, Message::new("errors.archive.empty")).into());
+        }
+        Ok(doc)
+    }
+
+    fn from_text(text: Vec<u8>, path: &Path) -> Result<Self, Error> {
+        let was_a_save = was_a_save(&text, path);
+        Self::from_scenario_bytes(text).map_err(|e| match was_a_save {
+            true => archive::damaged(path, e.message()).into(),
+            false => e,
+        })
     }
 
     pub fn from_bytes(gamestate: Vec<u8>, meta: Vec<u8>) -> Result<Self, Error> {
@@ -634,23 +656,20 @@ impl Document {
         path: impl AsRef<Path>,
         progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, Error> {
-        self.save_reviewed(path, None, None, progress)
+        self.save_reviewed(&Place::new(path.as_ref())?, None, progress)
     }
 
-    /// [`Self::save_as_with`], held back by whatever `review` finds in the file it wrote. Making
-    /// room for the new backup leaves the one at `spare`.
+    /// [`Self::save_as_with`], held back by whatever `review` finds in the file it wrote.
     pub(crate) fn save_reviewed(
         &self,
-        path: impl AsRef<Path>,
-        spare: Option<&Path>,
+        place: &Place<'_>,
         review: Option<Box<Review<'_>>>,
         mut progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, Error> {
-        let path = path.as_ref();
-        backup::check_name(path)?;
-        SaveOutcome::of(path, BackupCause::SaveAs { from: None }, || {
-            format::of(self.kind()).save(self, path, spare, review, &mut progress)
-        })
+        backup::check_name(place.path())?;
+        let written = format::of(self.kind()).save(self, place, review, &mut progress)?;
+        let cause = BackupCause::SaveAs { from: None };
+        Ok(SaveOutcome::of(place.path(), cause, written))
     }
 
     /// Bytes per top-level key (duplicates summed), largest first.
