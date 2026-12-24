@@ -369,6 +369,30 @@ fn a_report_sent_again_and_cancelled_while_its_files_are_copied_stays_here() {
 }
 
 #[test]
+fn a_report_sent_again_and_cancelled_while_it_connects_stays_here() {
+    let app = App::waiting(Duration::from_secs(1), |route, _| match route {
+        REPORT => Some(Answer::HangUp),
+        _ => None,
+    });
+    let failure = json!({ "reason": "no_connection" });
+    assert_eq!(app.send(&["log"]), not_sent(failure));
+    let before = [TICKETS, REPORT, REPORT];
+    assert_eq!(app.server.routes(), before);
+
+    app.server.stop_accepting();
+    let started = app.phases("sending").len();
+    let (w, user) = (app.w.clone(), app.user.clone());
+    let sending = std::thread::spawn(move || send(&w, &user, WHAT, &["log"]));
+    app.wait_for("text", |app| app.phases("sending").len() > started);
+    std::thread::sleep(Duration::from_millis(100));
+    invoke::<()>(&app.w, "cancel_bug_report", json!({})).expect("cancel");
+    app.server.accept_again();
+    assert_eq!(sending.join().unwrap(), json!({ "outcome": "cancelled" }));
+    std::thread::sleep(Duration::from_secs(1));
+    assert_eq!(app.server.routes(), before, "nothing went out");
+}
+
+#[test]
 fn a_backup_that_does_not_hold_the_file_as_it_was_opened_is_not_offered() {
     let app = App::new(|_, _| None);
     let backups = || {

@@ -7,7 +7,7 @@ use sgf_core::views::{ErrorKind, SgfError};
 use tauri::utils::config::BundleType;
 use tauri::utils::platform::bundle_type;
 use tauri::{AppHandle, Emitter, Manager, Runtime};
-use tauri_plugin_updater::{Error, Update, UpdaterBuilder, UpdaterExt};
+use tauri_plugin_updater::{Error, Update, UpdaterExt};
 
 use super::io_error;
 use crate::known_problems;
@@ -50,7 +50,8 @@ pub fn is_issue_url(url: &str) -> bool {
         .is_some_and(|issue| !issue.is_empty() && issue.chars().all(|c| c.is_ascii_digit()))
 }
 
-/// How long an update may keep the player waiting for a server that says nothing.
+/// How long an update may keep the player waiting for a server that says nothing: the default,
+/// or what the app manages.
 #[derive(Clone, Copy)]
 pub struct UpdateLimits {
     /// How long a whole check may take.
@@ -59,23 +60,25 @@ pub struct UpdateLimits {
     pub idle: Duration,
 }
 
-const LIMITS: UpdateLimits = UpdateLimits {
-    check: Duration::from_secs(30),
-    idle: Duration::from_secs(60),
-};
-
-/// The app's updater. An [`Update`] it finds keeps the idle limit, and has none on the whole
-/// download.
-pub fn updater_within<R: Runtime>(app: &AppHandle<R>, limits: UpdateLimits) -> UpdaterBuilder {
-    app.updater_builder()
-        .timeout(limits.check)
-        .configure_client(move |client| client.read_timeout(limits.idle))
+impl Default for UpdateLimits {
+    fn default() -> Self {
+        Self {
+            check: Duration::from_secs(30),
+            idle: Duration::from_secs(60),
+        }
+    }
 }
 
-/// What `updater` offers.
-pub async fn find_update(updater: UpdaterBuilder) -> Result<Option<Update>, SgfError> {
-    let updater = updater.build().map_err(update_error)?;
-    updater.check().await.map_err(update_error)
+/// What the endpoint offers. The update keeps the idle limit, and has none on the whole download.
+async fn find_update<R: Runtime>(app: &AppHandle<R>) -> Result<Option<Update>, Error> {
+    let managed = app.try_state::<UpdateLimits>();
+    let UpdateLimits { check, idle } = managed.map(|limits| *limits).unwrap_or_default();
+    app.updater_builder()
+        .timeout(check)
+        .configure_client(move |client| client.read_timeout(idle))
+        .build()?
+        .check()
+        .await
 }
 
 fn update_error(error: Error) -> SgfError {
@@ -91,7 +94,7 @@ fn update_error(error: Error) -> SgfError {
 #[tauri::command]
 pub async fn check_for_update<R: Runtime>(app: AppHandle<R>) -> Result<UpdateCheck, SgfError> {
     let current = app.package_info().version.to_string();
-    let found = find_update(updater_within(&app, LIMITS)).await?;
+    let found = find_update(&app).await.map_err(update_error)?;
     let update = found.as_ref().map(|u| UpdateView {
         version: u.version.clone(),
         notes: u.body.clone().unwrap_or_default(),

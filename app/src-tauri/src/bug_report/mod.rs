@@ -31,7 +31,7 @@ use crate::views::{
     BugReportPhase, MissingFile, MissingReason,
 };
 use files::{Attachment, Found};
-use server::{Server, Ticket, Trouble, own_page, segment};
+use server::{Leave, Server, Text, Ticket, Trouble, own_page, segment};
 
 const URL: &str = "https://forge-reports.heinrich.dev";
 /// In a debug build, the address of another report server.
@@ -342,12 +342,12 @@ impl Sending<'_> {
 
     /// Once the text is out, cancelling may be too late, so its answer still gets a moment.
     async fn post_text_once(&self, ticket: &Ticket) -> Result<String, Trouble> {
-        if self.cancel.has_changed().is_err() {
-            return Err(Trouble::Cancelled);
-        }
-        let answer = pin!(self.server.report(ticket, &self.text));
+        let leave = Leave::default();
+        let text = Text::new(&self.text, leave.clone());
+        let answer = pin!(self.server.report(ticket, text));
         match select(pin!(self.cancelled()), answer).await {
             Either::Right((answer, _)) => answer,
+            Either::Left(_) if leave.take() => Err(Trouble::Cancelled),
             Either::Left(((), answer)) => match timeout(CANCEL_GRACE, answer).await {
                 Ok(Ok(number)) => Ok(number),
                 _ => Err(Trouble::Cancelled),

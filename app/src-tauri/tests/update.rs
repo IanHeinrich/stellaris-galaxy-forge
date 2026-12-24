@@ -1,20 +1,20 @@
-//! The updater IPC commands. `check_for_update` is never invoked from tests: it would
-//! make a real request from CI. An update to download is parked from a server on this machine,
+//! The updater IPC commands. `check_for_update` is only invoked in an app from [`updating_from`]:
+//! in any other it would make a real request from CI. An update to download is parked from a server on this machine,
 //! and one that downloaded is never installed, because that would replace the test binary.
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
 
-use serde_json::json;
-use sgf_app_lib::commands::{UPDATE_PROGRESS_EVENT, UpdateLimits, find_update, updater_within};
+use serde_json::{Value, json};
+use sgf_app_lib::commands::{UPDATE_PROGRESS_EVENT, UpdateLimits};
 use sgf_app_lib::log::{Log, start_in};
 use sgf_app_lib::state::UpdateState;
 use sgf_app_lib::views::UpdateProgress;
 use sgf_core::views::{ErrorKind, SgfError};
-use tauri::test::MockRuntime;
-use tauri::{Listener, Manager, WebviewWindow};
-use tauri_plugin_updater::{Update, UpdaterExt};
+use tauri::test::{MockRuntime, mock_builder, mock_context, noop_assets};
+use tauri::{Listener, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri_plugin_updater::UpdaterExt;
 
 use crate::common;
 use common::{invoke, kind, webview};
@@ -177,11 +177,6 @@ fn a_run_goes_on_after_its_update_has_downloaded() {
     assert!(log.contains("Closed"), "{log}");
 }
 
-const LIMITS: UpdateLimits = UpdateLimits {
-    check: Duration::from_secs(1),
-    idle: Duration::from_secs(1),
-};
-
 /// How a stand-in answers a request it has read.
 type Reply = fn(&mut TcpStream, &str);
 
@@ -232,59 +227,75 @@ fn stops_halfway(stream: &mut TcpStream, origin: &str) {
     never_answers(stream, origin);
 }
 
-/// Longer than either of [`LIMITS`] in all, and never that long without a byte.
+/// Takes more than three seconds in all, and a third of one for each byte.
 fn trickles(stream: &mut TcpStream, _: &str) {
     head(stream, BUNDLE.len());
     for byte in BUNDLE {
-        std::thread::sleep(Duration::from_millis(200));
+        std::thread::sleep(Duration::from_millis(350));
         let _ = stream.write_all(&[*byte]);
     }
 }
 
-/// What `work` comes to, which must not take ten seconds.
-fn in_time<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
+/// An app whose updates come from `origin`, with limits of `check` and `idle` seconds.
+fn updating_from(origin: &str, check: u64, idle: u64) -> WebviewWindow<MockRuntime> {
+    let mut context = mock_context(noop_assets());
+    let updater = json!({
+        "pubkey": PUBKEY, "endpoints": [origin], "dangerousInsecureTransportProtocol": true,
+    });
+    let plugins = &mut context.config_mut().plugins.0;
+    plugins.insert("updater".to_owned(), updater);
+    let app = sgf_app_lib::configure(mock_builder())
+        .manage(UpdateLimits {
+            check: Duration::from_secs(check),
+            idle: Duration::from_secs(idle),
+        })
+        .build(context)
+        .expect("build app");
+    WebviewWindowBuilder::new(&app, "main", WebviewUrl::default())
+        .build()
+        .expect("build webview")
+}
+
+/// What `command` answers, which must not take half a minute.
+fn in_time(w: &WebviewWindow<MockRuntime>, command: &'static str) -> Result<Value, SgfError> {
     let (done, result) = mpsc::channel();
-    std::thread::spawn(move || done.send(work()));
+    let w = w.clone();
+    std::thread::spawn(move || done.send(invoke::<Value>(&w, command, json!({}))));
     result
-        .recv_timeout(Duration::from_secs(10))
+        .recv_timeout(Duration::from_secs(20))
         .expect("it gives up on a dead connection")
 }
 
-fn check_within_limits(
-    w: &WebviewWindow<MockRuntime>,
-    origin: &str,
-) -> Result<Option<Update>, SgfError> {
-    let updater = updater_within(w.app_handle(), LIMITS)
-        .pubkey(PUBKEY)
-        .endpoints(vec![origin.parse().expect("a URL")])
-        .expect("a local endpoint")
-        .no_proxy();
-    in_time(move || tauri::async_runtime::block_on(find_update(updater)))
-}
-
-fn no_answer(error: SgfError) {
+fn no_answer(result: Result<Value, SgfError>) {
+    let error = result.expect_err("no answer");
     assert_eq!(error.kind, ErrorKind::Io);
     assert_eq!(error.message.key, "errors.app.update_no_answer");
 }
 
 #[test]
-fn a_check_the_server_never_answers_gives_up() {
-    let origin = stand_in(never_answers, never_answers);
-    let found = check_within_limits(&webview(), &origin);
-    no_answer(found.err().expect("no answer"));
+fn an_update_waits_half_a_minute_for_a_check_and_a_minute_for_a_byte() {
+    let UpdateLimits { check, idle } = UpdateLimits::default();
+    assert_eq!((check.as_secs(), idle.as_secs()), (30, 60));
 }
 
 #[test]
-fn a_download_that_stops_gives_up_and_a_slow_one_does_not() {
-    let w = webview();
-    for bundle in [never_answers, stops_halfway] {
-        let found = check_within_limits(&w, &stand_in(offers, bundle)).expect("an answer");
-        w.app_handle().state::<UpdateState>().put(found);
-        let window = w.clone();
-        no_answer(in_time(move || download(&window)).expect_err("no answer"));
-    }
+fn a_check_the_server_never_answers_gives_up() {
+    let w = updating_from(&stand_in(never_answers, never_answers), 1, 3600);
+    no_answer(in_time(&w, "check_for_update"));
+}
 
-    let found = check_within_limits(&w, &stand_in(offers, trickles)).expect("an answer");
-    w.app_handle().state::<UpdateState>().put(found);
-    download(&w).expect("a slow download arrives");
+#[test]
+fn a_download_that_stops_gives_up() {
+    for bundle in [never_answers, stops_halfway] {
+        let w = updating_from(&stand_in(offers, bundle), 3600, 1);
+        in_time(&w, "check_for_update").expect("an answer");
+        no_answer(in_time(&w, "download_update"));
+    }
+}
+
+#[test]
+fn a_slow_download_that_goes_on_arrives() {
+    let w = updating_from(&stand_in(offers, trickles), 3, 3);
+    in_time(&w, "check_for_update").expect("an answer");
+    in_time(&w, "download_update").expect("the update");
 }
