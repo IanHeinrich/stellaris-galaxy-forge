@@ -150,6 +150,7 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
         session,
         () => ipc.exportScenario(picked, profile),
         (result) => ({ lastExport: result, exportedAt: Date.now() }),
+        writeFailed,
       );
     },
   };
@@ -216,14 +217,27 @@ export async function whileSaving<T>(
   }
 }
 
+/** Puts why a save didn't land on the session, where it stays until one does. */
+function saveFailed(e: unknown): Partial<FileSessionState> {
+  const saveError = t("status.save.failed", { why: ipc.errorMessage(e) });
+  return { saveError, error: null, errorKind: null };
+}
+
+/** Puts why any other write didn't land on the session. */
+function writeFailed(e: unknown): Partial<FileSessionState> {
+  return { error: ipc.errorMessage(e), errorKind: isSgfError(e) ? e.kind : null };
+}
+
 /**
- * Runs `write` as `whileSaving` does; `settle` says what its result changes. Resolves the result
- * once `write` answered, so a caller can act on a save that actually happened.
+ * Runs `write` as `whileSaving` does; `settle` says what its result changes, and `failed` what a
+ * failure does. Resolves the result once `write` answered, so a caller can act on a save that
+ * actually happened.
  */
 async function runWrite<T extends object>(
   session: SessionApi,
   write: () => Promise<T>,
   settle: (result: T) => Partial<FileSessionState>,
+  failed: (e: unknown) => Partial<FileSessionState>,
 ): Promise<T | WriteFailure> {
   try {
     return await whileSaving(session, async () => {
@@ -233,7 +247,7 @@ async function runWrite<T extends object>(
     });
   } catch (e) {
     if (isSgfError(e) && e.kind === "changed_on_disk") return "changed_on_disk";
-    session.setState({ error: ipc.errorMessage(e), errorKind: isSgfError(e) ? e.kind : null });
+    session.setState(failed(e));
     return "failed";
   }
 }
@@ -279,10 +293,16 @@ async function writeOwnFile(
   }
 }
 
-/** Lists the open document's file in Recent as just opened. */
+/** Lists the open document's file in Recent as just opened, or the file that didn't open. */
 export function noteOpenInRecents({ getState }: SessionApi): void {
-  const { path, kind, title, meta } = getState();
-  if (path === null || kind === null) return;
+  const { path, kind, title, meta, failedOpen } = getState();
+  if (path === null) return;
+  if (failedOpen !== null) {
+    const text = recentText(failedOpen.kind, fileName(path), null);
+    useRecentsStore.getState().noteOpened({ kind: failedOpen.kind, path, ...text });
+    return;
+  }
+  if (kind === null) return;
   const { systems } = useGalaxyStore.getState();
   useRecentsStore
     .getState()
@@ -298,18 +318,23 @@ async function writeSave(
   write: () => Promise<SaveReply>,
 ): Promise<SaveReply | WriteFailure> {
   const before = session.getState().path;
-  const reply = await runWrite(session, write, (reply) =>
-    reply.outcome === "saved"
-      ? {
-          lastSave: reply,
-          path: reply.path,
-          copy: null,
-          cloud: reply.cloud,
-          dirty: reply.dirty,
-          savedAt: Date.now(),
-          pausedSave: null,
-        }
-      : {},
+  const reply = await runWrite(
+    session,
+    write,
+    (reply) =>
+      reply.outcome === "saved"
+        ? {
+            lastSave: reply,
+            path: reply.path,
+            copy: null,
+            cloud: reply.cloud,
+            dirty: reply.dirty,
+            savedAt: Date.now(),
+            pausedSave: null,
+            saveError: null,
+          }
+        : {},
+    saveFailed,
   );
   if (session.getState().path !== before) noteOpenInRecents(session);
   return reply;
@@ -326,6 +351,10 @@ async function offerCopy(session: SessionApi, findings: Issue[]): Promise<void> 
   await runWrite(
     session,
     () => ipc.saveCopy(picked),
-    (result) => ({ notice: t("status.links_broken.copied", { path: result.path }) }),
+    (result) => ({
+      notice: t("status.links_broken.copied", { path: result.path }),
+      saveError: null,
+    }),
+    saveFailed,
   );
 }

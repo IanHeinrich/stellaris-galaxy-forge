@@ -122,6 +122,7 @@ async function readRows(level: FlagLevel, chip: FlagChip, text: string): Promise
 }
 
 const groupReads = latest();
+const rowReads = latest();
 
 export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
   const slice = pickerSlice<FlagChip, FlagRow, FlagPickTarget>(set, get, {
@@ -132,11 +133,12 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
   const reload = () => {
     const target = get().target;
     if (target === null) return;
+    const token = rowReads.next();
     void get()
       .load(target)
       .then(
         (list) => {
-          if (stillOn(get(), target)) set({ shown: list });
+          if (rowReads.is(token) && stillOn(get(), target)) set({ shown: list });
         },
         () => undefined,
       );

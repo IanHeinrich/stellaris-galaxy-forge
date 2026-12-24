@@ -94,6 +94,7 @@ export class DetailsLayer implements MapLayer {
       }),
       onTextChange(() => {
         this.layoutRev++;
+        this.readBypasses();
         this.scheduleRefresh();
       }),
     );
@@ -108,12 +109,9 @@ export class DetailsLayer implements MapLayer {
     }
     this.systems = ctx.systems;
     this.grid = ctx.grid;
-    if (ctx.galaxy !== prev.galaxy || ctx.bypasses !== prev.bypasses) {
-      this.bypassesOf = new Map();
-      for (const s of ctx.systems.values()) {
-        if (s.bypass_ids.length > 0)
-          this.bypassesOf.set(s.id, bypassIcons(ctx.bypasses, s.id, ctx.bypassKinds));
-      }
+    const relinked = ctx.galaxy !== prev.galaxy || ctx.bypasses !== prev.bypasses;
+    if (relinked || ctx.bypassKinds !== prev.bypassKinds) this.readBypasses();
+    if (relinked) {
       this.releaseAll();
       this.scheduleRefresh();
       return;
@@ -124,6 +122,8 @@ export class DetailsLayer implements MapLayer {
       ctx.planetClasses !== prev.planetClasses ||
       ctx.starbaseLevels !== prev.starbaseLevels ||
       ctx.shipSizes !== prev.shipSizes ||
+      ctx.bypassKinds !== prev.bypassKinds ||
+      ctx.countryTypes !== prev.countryTypes ||
       ctx.mapColors !== prev.mapColors ||
       ctx.names !== prev.names ||
       ctx.coloniesShown !== prev.coloniesShown ||
@@ -181,6 +181,16 @@ export class DetailsLayer implements MapLayer {
   destroy(): void {
     for (const off of this.unsubscribe.splice(0)) off();
     this.container.destroy({ children: true });
+  }
+
+  /** Each system's bypass icons, named in the language shown and framed as the install says. */
+  private readBypasses(): void {
+    const { bypasses, bypassKinds } = this.ctx;
+    this.bypassesOf = new Map();
+    for (const s of this.systems.values()) {
+      if (s.bypass_ids.length > 0)
+        this.bypassesOf.set(s.id, bypassIcons(bypasses, s.id, bypassKinds));
+    }
   }
 
   private scheduleRefresh(): void {

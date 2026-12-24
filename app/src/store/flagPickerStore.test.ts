@@ -4,7 +4,10 @@ vi.mock("../api/ipc");
 vi.mock("../api/events");
 
 import { flagPickRows } from "../lib/flagPicker";
+import type { FlagRow } from "../generated/FlagRow";
+import { flush } from "../test/flush";
 import { mockedIpc } from "../test/ipc";
+import { later } from "../test/wait";
 import { openFixtureSave } from "./editorFixture";
 import { editResult } from "./fixture";
 import {
@@ -111,5 +114,41 @@ describe("the flag picker choosing for the Flag brush", () => {
       remove: null,
     });
     expect(nameRefusal(PAGE, "Unchanged", undefined)).toBe("Unchanged");
+  });
+});
+
+describe("the flag picker's rows", () => {
+  const rows = (name: string) => [{ name } as FlagRow];
+
+  it("are never an older search's that lands late", async () => {
+    const older = later<FlagRow[]>();
+    const newer = later<FlagRow[]>();
+    picker().open(PAGE);
+    await flush();
+    mockedIpc.searchFlags.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
+    picker().setQuery("g");
+    picker().setQuery("gu");
+
+    older.land(rows("galaxy"));
+    await flush();
+    expect(picker().shown).toEqual([]);
+
+    newer.land(rows("guardian"));
+    await flush();
+    expect(picker().shown).toEqual(rows("guardian"));
+  });
+
+  it("are read again when the picker opens again after a read that failed", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    mockedIpc.searchFlags.mockRejectedValueOnce(new Error("busy"));
+    picker().open(PAGE);
+    await flush();
+    expect(picker().choices).toMatchObject({ list: [], failed: true });
+
+    picker().close();
+    mockedIpc.searchFlags.mockResolvedValue(rows("guardian"));
+    picker().open(PAGE);
+    await flush();
+    expect(picker().choices?.list).toEqual(rows("guardian"));
   });
 });

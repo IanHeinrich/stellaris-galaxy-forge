@@ -50,8 +50,15 @@ export const useScriptsStore = create<ScriptsState>((set, get) => ({
     let dropped = false;
     for (const id of ids) {
       if (scripts.delete(id) || missing.delete(id) || failed.delete(id)) dropped = true;
+      // A read already out would land the text from before the edit: it is dropped and asked again.
+      if (scriptReads.asked(id)) {
+        scriptReads.drop([id]);
+        dropped = true;
+      }
     }
-    if (dropped) set({ scripts, missing, failed, version: get().version + 1 });
+    if (!dropped) return;
+    const pending = scriptReads.pending();
+    set({ scripts, pending, missing, failed, version: get().version + 1 });
   },
 
   clear() {

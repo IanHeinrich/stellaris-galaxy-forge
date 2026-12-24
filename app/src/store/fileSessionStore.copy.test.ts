@@ -229,7 +229,7 @@ describe("saving a copy", () => {
       "status.game_running.title",
     ]);
     expect(session()).toMatchObject({ path: null, dirty: true });
-    expect(session().error).toBe("Pick a name that isn't a backup's.");
+    expect(session().saveError).toBe("The last save failed: Pick a name that isn't a backup's.");
     expect(session().copy).not.toBeNull();
     expect(recents()).toEqual([]);
   });

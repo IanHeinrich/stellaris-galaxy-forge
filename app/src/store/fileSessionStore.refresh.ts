@@ -7,7 +7,7 @@ import type { OpenResult } from "../generated/OpenResult";
 import { DOCUMENT_KINDS } from "../lib/documentKinds";
 import { t } from "../lib/i18n";
 import { fileName } from "../lib/paths";
-import { editsSettled } from "./editQueue";
+import { enqueue } from "./editQueue";
 import { selectSystems, useEditorStore } from "./editorStore";
 import type { FileSessionState } from "./fileSessionStore";
 import { documentLoading, type SessionApi } from "./fileSessionStore.saveGate";
@@ -52,8 +52,26 @@ export function refreshActions(session: SessionApi): RefreshActions {
     set({ diskChange: { change: "changed", kept: false, at: Date.now() }, notice: null });
   };
 
-  const reread = async (discard: boolean) => {
+  /**
+   * Runs `read` in the edit queue, so an edit is either in the document it finds or made to the
+   * one it leaves. Does nothing when another document was opened while it waited.
+   */
+  const inTurn = async (read: () => Promise<void>) => {
+    const mine = issuesDocument();
     set({ rereading: true });
+    try {
+      await enqueue(async () => {
+        const { status } = get();
+        if (mine === issuesDocument() && status === "ready" && !documentLoading(get())) {
+          await read();
+        }
+      });
+    } finally {
+      set({ rereading: false });
+    }
+  };
+
+  const reread = async (discard: boolean) => {
     try {
       const result = await ipc.reloadDocument(discard);
       keepView(session, result);
@@ -61,8 +79,6 @@ export function refreshActions(session: SessionApi): RefreshActions {
     } catch (e) {
       if (!discard && isSgfError(e) && e.kind === "op") ask();
       else set({ error: ipc.errorMessage(e) });
-    } finally {
-      set({ rereading: false });
     }
   };
 
@@ -77,6 +93,8 @@ export function refreshActions(session: SessionApi): RefreshActions {
         set({
           diskChange: { change: "gone", kept: false, at: Date.now() },
           notice: t("status.disk.gone", { file: fileName(path) }),
+          error: null,
+          errorKind: null,
         });
         return;
       }
@@ -85,7 +103,10 @@ export function refreshActions(session: SessionApi): RefreshActions {
         ask();
         return;
       }
-      await reread(false);
+      await inTurn(async () => {
+        if (get().dirty) ask();
+        else await reread(false);
+      });
     },
 
     async answerDiskChange(answer) {
@@ -98,11 +119,9 @@ export function refreshActions(session: SessionApi): RefreshActions {
       // The bar says what Reload drops only once an edit has landed, so one still being applied
       // lands first and, if the bar hadn't warned of any, the user answers again.
       const warned = get().dirty;
-      set({ rereading: true });
-      await editsSettled();
-      const answered = get().diskChange === note && (warned || !get().dirty);
-      if (answered) await reread(true);
-      else set({ rereading: false });
+      await inTurn(async () => {
+        if (get().diskChange === note && (warned || !get().dirty)) await reread(true);
+      });
     },
 
     async checkDisk() {
@@ -154,6 +173,7 @@ export function keepView({ setState }: SessionApi, result: OpenResult): void {
     dirty: false,
     error: null,
     errorKind: null,
+    saveError: null,
     diskChange: null,
     saveAnywayPrompt: null,
     turnedOffAcknowledged: null,

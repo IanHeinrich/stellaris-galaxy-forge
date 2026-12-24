@@ -101,7 +101,7 @@ const BINDINGS: readonly Binding[] = [
   { key: "Enter", action: "enterSystem" },
   { key: "Delete", action: "deleteSelection" },
   { key: "Backspace", action: "deleteSelection" },
-  { key: "Tab", shift: false, action: "toggleDock" },
+  { key: "b", mod: true, shift: false, action: "toggleDock" },
   { key: "i", shift: false, action: "issuesTab" },
   { key: "i", shift: true, action: "browseInitializers" },
   ...TOOLS.map((t): Binding => ({ key: t.key, shift: false, action: toolAction(t.id) })),

@@ -4,7 +4,7 @@ import {
   Graphics,
   Sprite,
   type FederatedPointerEvent,
-  type Texture,
+  Texture,
   TextStyle,
 } from "pixi.js";
 import type { Pt } from "../../lib/geometry/pt";
@@ -116,8 +116,8 @@ export class Badge {
   setIcon(texture: Texture | null, size: number, color: number): void {
     this.hasIcon = texture !== null;
     this.showParts();
+    this.icon.texture = texture ?? Texture.EMPTY;
     if (texture) {
-      this.icon.texture = texture;
       const k = size / Math.max(texture.width, texture.height, 1);
       this.icon.scale.set(k);
     } else {

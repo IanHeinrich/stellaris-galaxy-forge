@@ -1,6 +1,6 @@
 import { DrawnPositions } from "../drawnPositions";
-import { Container, Graphics } from "pixi.js";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Container, Graphics, Sprite, Texture } from "pixi.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
 vi.mock("../../lib/visual/textures", async (importOriginal) => {
@@ -10,9 +10,11 @@ vi.mock("../../lib/visual/textures", async (importOriginal) => {
 
 import type { BypassLink } from "../../generated/BypassLink";
 import type { BypassKinds } from "../../lib/details/icons";
-import { requestTextures } from "../../lib/visual/textures";
+import { clearTextures, requestTextures, setTextureDecoder } from "../../lib/visual/textures";
 import { useLGateStore } from "../../store/lgateStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
+import { resetTextureFetch, textureFetch } from "../../test/textures";
+import { until } from "../../test/wait";
 import { BypassesLayer } from "./BypassesLayer";
 import {
   childByLabel,
@@ -221,5 +223,69 @@ describe("the bypasses layer", () => {
     expect(vi.mocked(requestTextures).mock.calls.flat(2)).toContain(
       "sprite:GFX_ship_class_small#91",
     );
+  });
+});
+
+describe("a bypass under the pointer that goes", () => {
+  it("takes the badge's tooltip down with it", () => {
+    const layer = drawn([{ type: "gateway", system: 0, active: true }]);
+    plate(badges(layer)[0]).emit("pointerover", { global: { x: 4, y: 6 } } as never);
+    expect(useMapChromeStore.getState().tooltip).toMatchObject({ title: "Gateway" });
+
+    layer.rebuild(mapContext(SYSTEMS));
+    expect(useMapChromeStore.getState().tooltip).toBeNull();
+  });
+
+  it("takes the marker's tooltip down with it", () => {
+    const layer = drawn([{ type: "other", system: 1, kind: "quantum_catapult" }]);
+    markers(layer)[0].emit("pointerover", { global: { x: 4, y: 6 } } as never);
+    expect(useMapChromeStore.getState().tooltip).toMatchObject({ title: "Quantum Catapult" });
+
+    layer.rebuild(mapContext(SYSTEMS));
+    expect(useMapChromeStore.getState().tooltip).toBeNull();
+  });
+});
+
+describe("a bypass badge's icon", () => {
+  let layer: BypassesLayer | null = null;
+  beforeEach(() => {
+    clearTextures();
+    textureFetch.mode = "views";
+    setTextureDecoder(() => Promise.resolve(new Texture({ source: new Texture().source })));
+  });
+  afterEach(() => {
+    layer?.destroy();
+    layer = null;
+    clearTextures();
+    setTextureDecoder(null);
+    resetTextureFetch();
+  });
+
+  /** The badge's icon, and whether it or the dot standing in for it shows. */
+  function shown(): { icon: Sprite; draws: "icon" | "dot" } {
+    const [root] = badges(layer as BypassesLayer);
+    const icon = root.children.find((c): c is Sprite => c instanceof Sprite);
+    if (!icon) throw new Error("badge has no icon");
+    return { icon, draws: icon.visible ? "icon" : "dot" };
+  }
+
+  it("replaces the dot as soon as its art lands", async () => {
+    layer = drawn([{ type: "gateway", system: 0, active: true }]);
+    expect(shown().draws).toBe("dot");
+    await until(() => expect(shown().draws).toBe("icon"));
+  });
+
+  it("lets go of art the cache drops before it is destroyed, and draws it again once it lands", async () => {
+    layer = drawn([{ type: "gateway", system: 0, active: true }]);
+    await until(() => expect(shown().draws).toBe("icon"));
+    const dropped = shown().icon.texture;
+
+    clearTextures();
+    expect(shown().draws).toBe("dot");
+    expect(shown().icon.texture).not.toBe(dropped);
+
+    await until(() => expect(shown().draws).toBe("icon"));
+    expect(dropped.destroyed).toBe(true);
+    expect(shown().icon.texture.destroyed).toBe(false);
   });
 });

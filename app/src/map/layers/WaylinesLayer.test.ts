@@ -193,6 +193,16 @@ describe("the waylines layer", () => {
     expect(useMapChromeStore.getState().tooltip).toBeNull();
   });
 
+  it("takes the tooltip down when the station under the pointer goes", () => {
+    const layer = drawn(LINES, STATIONS, { details: DETAILS });
+    const [badge] = badges(layer);
+    plate(badge).emit("pointerover", { global: { x: 4, y: 6 } } as never);
+    expect(useMapChromeStore.getState().tooltip).toMatchObject({ title: "Wayport" });
+
+    layer.rebuild(context([], []));
+    expect(useMapChromeStore.getState().tooltip).toBeNull();
+  });
+
   it("hands bands and badges to the one switch, so nothing shows with the layer off", () => {
     const layer = drawn();
     layer.setVisible(false);

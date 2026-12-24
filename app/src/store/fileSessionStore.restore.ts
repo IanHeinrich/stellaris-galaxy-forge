@@ -6,7 +6,7 @@ import { t, type MessageKey } from "../lib/i18n";
 import { backupMeta } from "../lib/openRows";
 import { fileName, samePath } from "../lib/paths";
 import { CLOUD_TITLE } from "../lib/sessionCopy";
-import { useFileSessionStore, type FileSessionState } from "./fileSessionStore";
+import { forgetFailedOpen, useFileSessionStore, type FileSessionState } from "./fileSessionStore";
 import { keepView } from "./fileSessionStore.refresh";
 import {
   askSaveAnyway,
@@ -51,6 +51,7 @@ export async function restoreBackup(path: string, backup: BackupRow): Promise<Re
       }
       return restored;
     });
+    if (written) forgetFailedOpen(path);
     const { restate } = useRecentsStore.getState();
     if (opened !== null) {
       const { kind, title, galaxy } = opened;

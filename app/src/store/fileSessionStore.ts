@@ -27,7 +27,7 @@ import {
   type ScenarioOpenPrompt,
 } from "../lib/paint";
 import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
-import { fileName } from "../lib/paths";
+import { fileName, samePath } from "../lib/paths";
 import { editsSettled } from "./editQueue";
 import {
   followDiskChanges,
@@ -52,6 +52,17 @@ export type OpenMode = "save" | "scenario";
 
 /** How an open the user asked for ended: the document opened, it failed, or nothing happened. */
 export type OpenOutcome = "opened" | "failed" | "cancelled";
+
+/** A document that didn't open, as the Open screen tells of it. */
+export interface FailedOpen {
+  /** What the document goes by; null when nothing named it. */
+  name: string | null;
+  why: string;
+  /** What its file's name says it holds. */
+  kind: DocumentKind;
+  /** The file has backups that can be restored or opened as a copy. */
+  backups: boolean;
+}
 
 /** What the caller knows of a file it asks to open, beyond its path. */
 export interface OpenRequest {
@@ -128,6 +139,10 @@ export interface FileSessionState {
   error: string | null;
   /** The error's kind, alongside its message; null whenever `error` is. */
   errorKind: ErrorKind | null;
+  /** Why the last save didn't land, which an edit leaves standing; null once a save works. */
+  saveError: string | null;
+  /** The open that failed, while `status` is "error"; null for any other, and once its file is restored. */
+  failedOpen: FailedOpen | null;
   /** A plain status message, such as what a save into the Paint a Galaxy mod says to do next. */
   notice: string | null;
   path: string | null;
@@ -288,6 +303,8 @@ const INITIAL = {
   settling: false,
   error: null as string | null,
   errorKind: null as ErrorKind | null,
+  saveError: null as string | null,
+  failedOpen: null as FailedOpen | null,
   notice: null as string | null,
   path: null as string | null,
   copy: null as BackupCopy | null,
@@ -341,6 +358,7 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
     return openDocument(null, () => ipc.openAsScenario(path, profile), {
       name: fileName(path),
       profile,
+      source: path,
       fromSave: true,
     });
   },
@@ -481,6 +499,16 @@ export function reportFailure(promise: Promise<unknown>): void {
   promise.catch((e: unknown) => useFileSessionStore.getState().setError(ipc.errorMessage(e)));
 }
 
+/** Takes down why the file at `path` didn't open, once a backup has replaced it. */
+export function forgetFailedOpen(path: string): void {
+  const { failedOpen, error, path: file } = useFileSessionStore.getState();
+  if (failedOpen === null || file === null || !samePath(file, path)) return;
+  useFileSessionStore.setState({
+    failedOpen: null,
+    ...(error === failedOpen.why ? { error: null, errorKind: null } : {}),
+  });
+}
+
 /** Whether the open document supports `cap`, as `documentCapabilities` reads it. */
 export function canEdit(cap: CapabilityFlag): boolean {
   return supports(documentCapabilities(useFileSessionStore.getState()), cap);
@@ -528,6 +556,8 @@ interface OpenOptions {
   name?: string;
   /** What the document is written under; left out, the layer follows its bytes alone. */
   profile?: ScenarioProfile;
+  /** The file it is read from, when the document doesn't keep that as its own path. */
+  source?: string;
   /** The document is a scenario just taken from a save. */
   fromSave?: boolean;
   /** The document is a copy of a backup. */
@@ -541,13 +571,14 @@ interface OpenOptions {
 async function openDocument(
   path: string | null,
   load: () => Promise<OpenResult>,
-  { name, profile, fromSave = false, copy = null }: OpenOptions = {},
+  { name, profile, source, fromSave = false, copy = null }: OpenOptions = {},
 ): Promise<boolean> {
   const { getState, setState } = useFileSessionStore;
   // One document opens at a time: a second ask is refused rather than queued behind it.
   if (documentLoading(getState())) return false;
   const mine = ++opens;
-  setState({ ...INITIAL, status: "loading", path, loadingName: name ?? (fileName(path) || null) });
+  const loadingName = name ?? (fileName(path) || null);
+  setState({ ...INITIAL, status: "loading", path, loadingName });
   try {
     const result = await reportingProgress(load);
     // What the document supports settles before the galaxy lands: the map reads it as it loads.
@@ -607,15 +638,29 @@ async function openDocument(
   } catch (e) {
     // A failed open leaves the previous session alive on the Rust side.
     await ipc.closeDocument().catch(() => undefined);
+    const file = path ?? source ?? null;
+    const why = ipc.errorMessage(e);
+    const kind = file === null || !isSavePath(file) ? "scenario" : "save";
     setState({
       ...INITIAL,
       status: "error",
-      error: ipc.errorMessage(e),
+      error: why,
       errorKind: isSgfError(e) ? e.kind : null,
-      path,
+      failedOpen: { name: loadingName, why, kind, backups: false },
+      path: file,
     });
+    if (file !== null) void findBackups(file, mine);
     return false;
   }
+}
+
+/** Offers the backups of `file`, which open `mine` failed on, when one of them can be read. */
+async function findBackups(file: string, mine: number): Promise<void> {
+  const rows = await ipc.listBackups(file).catch(() => []);
+  const { failedOpen } = useFileSessionStore.getState();
+  if (mine !== opens || failedOpen === null) return;
+  if (rows.every((row) => row.holds.kind === "unreadable")) return;
+  useFileSessionStore.setState({ failedOpen: { ...failedOpen, backups: true } });
 }
 
 /**

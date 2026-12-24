@@ -131,6 +131,43 @@ describe("a restore the player refuses or that has to wait", () => {
   });
 });
 
+describe("restoring a file that didn't open", () => {
+  const failed = { error: "Damaged.", failedOpen: { why: "Damaged." } };
+
+  beforeEach(async () => {
+    mockedIpc.openDocument.mockRejectedValueOnce({ kind: "format", message: detail("Damaged.") });
+    await session().openSave(FILE);
+    expect(session()).toMatchObject(failed);
+  });
+
+  it("takes the failure down once the file is written", async () => {
+    await screen().showBackups(FILE);
+    mockedIpc.restoreBackup.mockResolvedValueOnce({ written: true, opened: null });
+    await screen().restore(BACKUP);
+
+    expect(session()).toMatchObject({ error: null, errorKind: null, failedOpen: null });
+  });
+
+  it("leaves it when the restore fails or changes nothing", async () => {
+    await screen().showBackups(FILE);
+    mockedIpc.restoreBackup.mockRejectedValueOnce({ kind: "io", message: detail("In use.") });
+    await screen().restore(BACKUP);
+    expect(session()).toMatchObject(failed);
+
+    mockedIpc.restoreBackup.mockResolvedValueOnce({ written: false, opened: null });
+    await screen().restore(BACKUP);
+    expect(session()).toMatchObject(failed);
+  });
+
+  it("leaves it when another file is restored", async () => {
+    await screen().showBackups(OTHER);
+    mockedIpc.restoreBackup.mockResolvedValueOnce({ written: true, opened: null });
+    await screen().restore(BACKUP);
+
+    expect(session()).toMatchObject(failed);
+  });
+});
+
 describe("a backup that can't be restored", () => {
   beforeEach(() => screen().showBackups(FILE));
 

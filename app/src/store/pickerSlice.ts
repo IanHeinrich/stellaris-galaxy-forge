@@ -28,7 +28,10 @@ export interface PickerState<C extends string, T, G extends PickTarget = PickerT
   reading: string | null;
   setQuery(query: string): void;
   setChip(chip: C): void;
-  /** Opens on `target`, keeping the search and chip when it is the one already open. */
+  /**
+   * Opens on `target`, keeping the search and chip when it is the one already open. Opening on
+   * another forgets a list that couldn't be read, so it is read again.
+   */
   openOn(target: G): void;
   /**
    * Reads the list for `key` at game data `version` with `read`, unless it is held or asked, and
@@ -83,9 +86,10 @@ export function pickerSlice<C extends string, T, G extends PickTarget = PickerTa
     setChip: (chip: C) => set({ chip }),
 
     openOn(target: G) {
-      const was = get().target;
-      if (was?.key !== target.key) set({ ...closed, target });
-      else if (was !== target) set({ target });
+      const { target: was, choices } = get();
+      if (was?.key !== target.key) {
+        set({ ...closed, target, choices: choices?.failed === true ? null : choices });
+      } else if (was !== target) set({ target });
     },
 
     choicesFor(key: string, version: number, read: () => Promise<T[]>, keepList = false) {
