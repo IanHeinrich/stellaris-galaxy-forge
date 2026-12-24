@@ -27,9 +27,8 @@ pub use paint::is_painted;
 pub use profile::ScenarioProfile;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::{Path, PathBuf};
 
-use crate::archive;
+use crate::archive::{self, Place, Written};
 use crate::cst::{self, CstError, Node};
 use crate::document::{self, Document, Review};
 use crate::format::scenario::index::{
@@ -218,18 +217,16 @@ impl Format for Scenario {
     fn save(
         &self,
         doc: &Document,
-        path: &Path,
-        spare: Option<&Path>,
+        place: &Place<'_>,
         _review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
-    ) -> Result<Option<PathBuf>, document::Error> {
+    ) -> Result<Written, document::Error> {
         let (dropped, head) = provenance::stamp(doc);
         let pieces =
             std::iter::once(head.as_slice()).chain(provenance::skip(doc.pieces(), dropped));
         Ok(archive::write_text_with(
-            path,
+            place,
             pieces,
-            spare,
             check_written,
             progress,
         )?)

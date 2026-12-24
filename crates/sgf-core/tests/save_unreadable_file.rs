@@ -10,7 +10,7 @@ use std::process::Command;
 use sgf_core::archive;
 use sgf_core::document;
 use sgf_core::ops::Op;
-use sgf_core::session::Session;
+use sgf_core::session::{DiskChange, Session};
 
 use crate::common::SAMPLE_4_5;
 
@@ -117,13 +117,17 @@ fn refused_save<Undo: FnOnce()>(refuse: impl FnOnce(&Path) -> Undo) {
     let give_back = refuse(&path);
     let details = std::fs::metadata(&path).expect_err("the file's details are refused");
     assert_ne!(details.kind(), io::ErrorKind::NotFound);
+    let change = session.disk_change();
     let saved = session.save_to(None);
     let new_name = dir.path().join("new-name.sav");
     let saved_as = session.clone().save_as(&new_name);
     give_back();
 
+    assert_eq!(change, DiskChange::Unchanged, "nobody said it is gone");
     match saved {
-        Err(document::Error::Archive(archive::Error::Io { path: at, source })) => {
+        Err(document::Error::Archive(archive::Error::NotSaved {
+            path: at, source, ..
+        })) => {
             assert_eq!(at, path);
             assert_eq!(source.kind(), details.kind());
         }

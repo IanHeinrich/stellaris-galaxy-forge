@@ -1,4 +1,6 @@
 //! `sgf inspect`.
+use sgf_core::archive;
+
 use crate::common::{SAMPLE, SCENARIO, ok, sgf, stdout};
 
 #[test]
@@ -47,6 +49,26 @@ fn inspect_galaxy_summarises_systems_and_lanes() {
     assert!(line("lane-less:").contains("789, 790"), "{text}");
     assert!(line("nebulae:").contains('9'), "{text}");
     assert!(line("radius:").contains("499.9288"), "{text}");
+}
+
+#[test]
+fn a_damaged_save_is_refused_with_what_is_wrong_in_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let cut = dir.path().join("cut.sav");
+    let gamestate: [&[u8]; 1] = [b"galaxy={ a=1"];
+    archive::write_sav(&cut, gamestate.into_iter(), b"").unwrap();
+
+    for command in ["inspect", "validate"] {
+        let out = sgf(&[command, cut.to_str().unwrap()]);
+        assert_eq!(out.status.code(), Some(1));
+        assert_eq!(
+            String::from_utf8_lossy(&out.stderr).trim_end(),
+            format!(
+                "error: {} can't be opened. This save is damaged or incomplete. (gamestate: unterminated block at byte 7)",
+                cut.display()
+            )
+        );
+    }
 }
 
 #[test]
