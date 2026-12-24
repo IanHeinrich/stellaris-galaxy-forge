@@ -64,6 +64,12 @@ change the save, and it runs three checks:
 - `references` checks that the parts of the save that name each other
   agree, such as a colony and its planet.
 
+The `unfamiliar` part lists what Galaxy Forge doesn't recognise in the
+save, such as something it expects and can't find. A game update or
+another tool can cause this, and an edit may then miss what it should
+change. It doesn't fail the check, so the exit code can still be 0.
+`unfamiliar: none` means nothing was listed.
+
 If you edited the save, add `--against <original.sav>` with the save
 from before the edit. The report then lists only the problems that the
 original doesn't have. `--json` prints the report as data for a script,

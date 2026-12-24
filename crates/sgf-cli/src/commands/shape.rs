@@ -181,6 +181,12 @@ fn print_dates(gamestate: &[u8], sections: &[String]) -> Result<(), Box<dyn std:
         "numbers that read as a day or an hour from {} to {today}",
         GameDate::START
     );
+    if today == GameDate::START {
+        println!(
+            "the save is on the first day of the game, so only that day is looked for: a later \
+             save says more"
+        );
+    }
     for (moved, heading) in [(false, "not moved by SetDate"), (true, "moved by SetDate")] {
         println!("{heading}:");
         let mut listed = found

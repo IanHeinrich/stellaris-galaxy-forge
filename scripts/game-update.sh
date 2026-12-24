@@ -11,10 +11,14 @@ usage: scripts/game-update.sh <save> [--late <sav>] [--against <sav>]...
   version and on a late one: the save loads, passes `sgf check` (which
   also lists what of it the editor doesn't know), round-trips byte for
   byte and exports. Its key paths are compared with every 4.x and later
-  sample save (or the ones --against names), and its numbers that read as
-  a day or an hour are listed. The install must parse and the workspace
-  tests must pass with it required. The playset report is printed and
-  never fails. One PASS/FAIL line per step; exits 1 if any failed.
+  sample save (or the ones --against names), then with the newest of
+  them alone, and its numbers that read as a day or an hour are listed.
+  The install must parse and the workspace tests must pass with it
+  required. The playset report is printed and never fails.
+
+  One PASS, FAIL, LOOK or SKIP line per step. LOOK is a save that passes
+  `sgf check` with warnings, or with something the editor doesn't know.
+  Exits 1 if a step failed, else 3 if one says LOOK.
 
   The late save comes from --late or SGF_LATE_SAVE. It isn't in the
   repository, and without one its checks are skipped.
@@ -64,17 +68,20 @@ for sample in "${against[@]}"; do
 	need_file "$sample"
 	diff_args+=(--diff "$sample")
 done
+newest="$(printf '%s\n' "${against[@]}" | sort -V | tail -n 1)"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 failed=0
+looked=0
 results=()
 
 result() {
 	results+=("$1  $2")
 	printf '%s  %s\n' "$1" "$2"
 	[ "$1" != FAIL ] || failed=1
+	[ "$1" != LOOK ] || looked=1
 }
 
 # On success the log lines matching the pattern are shown, on failure its tail.
@@ -88,6 +95,26 @@ step() {
 		result FAIL "$name"
 		tail -n 20 "$log" | sed 's/^/      /'
 	fi
+}
+
+check_step() {
+	local name="$1" log="$tmp/check.log" verdict=PASS
+	if ! "$sgf" check "$2" >"$log" 2>&1; then
+		result FAIL "$name"
+		tail -n 20 "$log" | sed 's/^/      /'
+		return
+	fi
+	! grep -qE '^(validate|references): [1-9][0-9]* warning|^unfamiliar: the editor' "$log" ||
+		verdict=LOOK
+	result "$verdict" "$name"
+	grep -E '^(validate|references|unfamiliar|check):|^  (no |the |[0-9]+ (links|ids?) )' "$log" |
+		sed 's/^/      /'
+}
+
+# What the newest sample has and the save lacks, such as a key the last version brought, which
+# a comparison with every sample can't show.
+lacks() {
+	"$sgf" shape "$1" --diff "$newest" | sed -n '/^- /p'
 }
 
 # All of what a command says, for a person to read; it fails only if the command does.
@@ -111,10 +138,11 @@ export_validates() {
 save_checks() {
 	local label="$1" sav="$2"
 	step "$label save loads" "^version:" "$sgf" inspect "$sav"
-	step "$label save checks" '^(unfamiliar|check):|^  (no |the |[0-9]+ (links|ids?) )' "$sgf" check "$sav"
+	check_step "$label save checks" "$sav"
 	step "$label save round-trips" "byte-identical" "$sgf" roundtrip "$sav" "$tmp/roundtrip.sav" --check
 	step "$label save exports" "^validate:" export_validates "$sav"
 	info "$label save: key paths against ${against[*]}" "$sgf" shape "$sav" "${diff_args[@]}"
+	info "$label save: key paths $newest has and this one lacks" lacks "$sav"
 	info "$label save: days and hours" "$sgf" shape "$sav" --dates
 }
 
@@ -143,4 +171,5 @@ step "workspace tests" "" workspace_tests
 
 printf '\nsummary\n'
 printf '  %s\n' "${results[@]}"
-exit "$failed"
+[ "$failed" -eq 0 ] || exit 1
+[ "$looked" -eq 0 ] || exit 3

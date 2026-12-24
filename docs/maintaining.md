@@ -101,10 +101,13 @@ Each of these is skipped when its variable is unset.
    round-trips byte for byte and exports. `sgf check` also lists what of a
    save the editor doesn't know, such as a key every save should have.
    Then the script runs the workspace tests with the install required.
+   A save's check step says `LOOK` instead of `PASS` when it has warnings
+   or something unfamiliar, and the script then exits 3.
 2. Read what it prints for each save. The key paths are the ones no 4.x
    sample has, and the ones every sample has that the save lacks, each at
-   the highest point where it differs. Look there for the sections the
-   core reads. The days and hours are the numbers that read as a date:
+   the highest point where it differs. A second list holds what the newest
+   sample has and the save lacks. Look there for the sections the core
+   reads. The days and hours are the numbers that read as a date:
    one that `SetDate` doesn't move may be a new dated field.
    `crates/sgf-core/src/keys.rs` names every key and
    `docs/format-notes.md` records the shape.
