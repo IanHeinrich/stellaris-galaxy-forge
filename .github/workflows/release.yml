@@ -83,7 +83,7 @@ jobs:
             # branch from an older tag lacks the ones main has gained since.
             git fetch -q origin main
             if ! git diff --quiet "$GITHUB_SHA" origin/main -- .github/workflows; then
-              echo "::error::The workflows here differ from main's, so $tag could not be pushed. Copy main's .github/workflows into a release branch (docs/maintaining.md); on main, push a version bump again."
+              echo "::error::The workflows here differ from main's, so $tag could not be pushed. On main, the Release run of the commit that changed them releases it. On a release branch, make .github/workflows match main's (docs/maintaining.md)."
               exit 1
             fi
             echo "released=true" >> "$GITHUB_OUTPUT"
@@ -427,7 +427,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$TAG" -m "$TAG"
-          git push origin "$TAG"
+          if ! git push origin "$TAG"; then
+            echo "::error::$TAG could not be pushed. GitHub refuses a tag whose workflow files differ from main's, so if main changed them during this run: on main, the Release run of that commit releases it; on a release branch, make .github/workflows match main's again (docs/maintaining.md)."
+            exit 1
+          fi
           gh release create "$TAG" --title "$TAG" --notes-file notes.md --latest assets/*
 
       - name: Replace the assets of an existing release

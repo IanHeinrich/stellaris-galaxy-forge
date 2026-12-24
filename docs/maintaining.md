@@ -166,8 +166,9 @@ releases nothing. To rebuild a release for an existing tag, run the
 
 To release a patch without what `main` holds since the last tag, push a
 branch `release-<x.y.z>` cut from that tag and open the fix and the
-version bump as a PR into it. Copy `main`'s `.github/workflows` into the
-branch first (`git checkout origin/main -- .github/workflows`), because
+version bump as a PR into it. Make the branch's `.github/workflows`
+match `main`'s first (`git restore --source=origin/main --staged
+--worktree -- .github/workflows`), because
 GitHub refuses a tag whose workflow files differ from `main`'s, and the
 `Version` job stops the release when they do. Merging that PR releases as
 a merge to `main` does. Then merge the same fix and changelog section

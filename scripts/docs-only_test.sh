@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# Checks that the three copies of the docs-only list agree, and that every path
-# a workflow or composite action names is in the repository.
+# Checks that the three copies of the docs-only list agree, and that these paths
+# of the workflows and composite actions are in the repository: `paths` and
+# `paths-ignore` entries, `working-directory`, `cache-dependency-path`,
+# `workspaces`, local `uses`, scripts/*.sh and *.py, and the paths inside `run`
+# lines listed in run_paths below. Other paths inside `run` lines, and `path`
+# inputs, are not checked.
 
 cd "$(dirname "$0")/.." || exit 1
 
@@ -18,7 +22,7 @@ pass() { printf 'ok: %s\n' "$1"; }
 entries() {
 	awk -v key="^[ \t]*($1):" '
 		$0 ~ key { list = 1; sub(key, ""); sub(/^[ \t]+/, ""); if ($0 != "") print; next }
-		list && /^[ \t]*#/ { next }
+		list && /^[ \t]*(#|$)/ { next }
 		list && /^[ \t]*- / { sub(/^[ \t]*- */, ""); gsub(/"/, ""); print; next }
 		{ list = 0 }
 	' "$2"
@@ -36,6 +40,9 @@ for workflow in .github/workflows/ci.yml .github/workflows/release.yml; do
 	fi
 done
 
+# Every file, as a workflow filter sees the repository: it matches files, never folders.
+files=$(git ls-files --cached --others --exclude-standard)
+
 checked=0
 missing() {
 	fail "$1 names $2, which matches nothing"
@@ -43,9 +50,10 @@ missing() {
 for file in .github/workflows/*.yml .github/actions/*/action.yml; do
 	while IFS= read -r pattern; do
 		checked=$((checked + 1))
-		# git matches `**` across folders only when it stands between slashes.
-		glob=${pattern/#\*\*./**\/*.}
-		[ -n "$(git ls-files --cached --others --exclude-standard -- ":(glob)$glob")" ] ||
+		# `**` crosses folders and `*` does not.
+		regex=$(printf '%s' "$pattern" |
+			sed 's/[.+?(){}|^$]/\\&/g; s|\*\*/|\x01|g; s|\*\*|\x02|g; s|\*|[^/]*|g; s|\x01|(.*/)?|g; s|\x02|.*|g')
+		grep -qE "^$regex\$" <<<"$files" ||
 			missing "$file" "$pattern"
 	done < <(entries 'paths|paths-ignore' "$file")
 
@@ -58,6 +66,23 @@ for file in .github/workflows/*.yml .github/actions/*/action.yml; do
 		grep -o 'scripts/[A-Za-z0-9_.-]*\.\(sh\|py\)' "$file"
 	)
 done
+# Paths inside `run` lines that a release or a continue-on-error step reads, so
+# nothing else fails when one moves: workflow, its text there, and where that is.
+run_paths="
+release.yml|--config src-tauri/tauri.release.conf.json|app/src-tauri/tauri.release.conf.json
+release.yml|< VERSION|VERSION
+ci.yml|../crates/*/src src src-tauri/src|crates/*/src
+ci.yml|../crates/*/src src src-tauri/src|app/src
+ci.yml|../crates/*/src src src-tauri/src|app/src-tauri/src
+"
+while IFS='|' read -r workflow text path; do
+	[ -n "$workflow" ] || continue
+	checked=$((checked + 1))
+	grep -qF -- "$text" ".github/workflows/$workflow" ||
+		fail "$workflow no longer says '$text'; update run_paths"
+	compgen -G "$path" >/dev/null || missing "$workflow" "$path"
+done <<<"$run_paths"
+
 if [ "$checked" -gt 0 ]; then
 	pass "$checked paths named by workflows and actions were looked up"
 else
