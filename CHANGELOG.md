@@ -10,12 +10,6 @@ a release is made.
 
 ## [0.31.3] - 2026-12-23
 
-### Before you update
-
-- Save first, and don't edit while this update downloads. In 0.31.2 and
-  earlier, edits made during the download are lost. This version fixes that
-  for the updates after it.
-
 ### Fixed
 
 - You can keep editing while an update downloads. Galaxy Forge asks about
