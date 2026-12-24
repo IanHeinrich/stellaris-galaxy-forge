@@ -67,6 +67,61 @@ fn a_renamed_key_or_table_is_told_of_whether_or_not_a_link_shows_it() {
 }
 
 #[test]
+fn a_path_is_missed_only_in_the_versions_that_write_it() {
+    for (sample, key, said) in [
+        (SAMPLE_4_5, "\t\tzones=", "no districts has zones"),
+        (SAMPLE_4_6, "\t\tzone_slots=", "no districts has zone_slots"),
+    ] {
+        assert_eq!(renamed(sample, key, "\t\tparts=").unfamiliar(), [said]);
+    }
+}
+
+#[test]
+fn the_links_of_a_colony_and_a_queue_are_missed() {
+    for (key, said) in [
+        ("\n\t\tdistricts=", "no colony has districts"),
+        ("\n\t\tpop_jobs=", "no colony has pop_jobs"),
+    ] {
+        assert_eq!(
+            renamed(SAMPLE_4_6, key, "\n\t\tparts=").unfamiliar(),
+            [said]
+        );
+    }
+    let queue = "\n\t\t\t\tlocation=";
+    assert_eq!(
+        renamed(SAMPLE_4_6, queue, "\n\t\t\t\tplace=").unfamiliar(),
+        [
+            "no construction.queue_mgr.queues has location.id",
+            "no construction.queue_mgr.queues has location.type",
+        ]
+    );
+}
+
+#[test]
+fn the_version_is_read_from_the_meta_when_the_gamestate_has_none() {
+    let edited = |gamestate_version: &str, meta_version: &str, zones: &str| {
+        open_edited_sample(SAMPLE_4_5, |gamestate, meta| {
+            let version = "version=\"Cygnus v4.5.0\"";
+            assert!(gamestate.contains(version) && meta.contains(version));
+            *gamestate = gamestate.replacen(version, gamestate_version, 1);
+            *gamestate = gamestate.replace("\t\tzones=", zones);
+            *meta = meta.replacen(version, meta_version, 1);
+        })
+        .unfamiliar()
+    };
+    let (unread, read) = ("version=\"Cygnus\"", "version=\"Cygnus v4.5.0\"");
+    assert_eq!(edited(unread, read, "\t\tzones="), [""; 0]);
+    assert_eq!(
+        edited(unread, read, "\t\tparts="),
+        ["no districts has zones"]
+    );
+    assert_eq!(
+        edited(unread, unread, "\t\tzones="),
+        ["the version could not be read"]
+    );
+}
+
+#[test]
 fn a_table_that_came_with_a_later_version_is_not_missed() {
     let session = Session::open(SAMPLE_3_4).expect("open");
     assert!(session.doc().index().section("colony").is_none());

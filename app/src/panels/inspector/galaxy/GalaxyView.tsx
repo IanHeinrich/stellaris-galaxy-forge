@@ -208,6 +208,7 @@ export function GalaxyView() {
   const lgate = useGalaxyStore((s) => s.lgate);
   const settings = useGalaxyStore((s) => s.settings);
   const globalFlags = useGalaxyStore((s) => s.globalFlags);
+  const kaleidoscope = useGalaxyStore((s) => s.kaleidoscope);
   const globalEditable = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "galaxy"));
   const bypasses = useShownBypasses().length;
   const placed = useGameDataStore((s) => s.scenarioBypasses);
@@ -272,7 +273,7 @@ export function GalaxyView() {
             )}
           </PropertyRow>
           <PropertyRow label={t("galaxy.counts.radius")}>{galaxy.galaxy_radius}</PropertyRow>
-          {galaxy.kaleidoscope && (
+          {kaleidoscope && (
             <PropertyRow label={t("galaxy.counts.kaleidoscope")} title={t(KALEIDOSCOPE_TITLE)}>
               {t(KALEIDOSCOPE_VALUE)}
             </PropertyRow>

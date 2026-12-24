@@ -4,10 +4,12 @@ use super::{OpResult, Session};
 use crate::document::{self, Document, SaveOutcome};
 use crate::entity::address;
 use crate::entity::views::{EntityAddr, EntityKind};
+use crate::format::save::alloc::entity_id;
 use crate::library;
-use crate::ops::Subject;
+use crate::ops::{Applied, Recorded, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{BypassLink, Wayline, Waystation};
+use crate::span::Span;
 use crate::views::{
     Capabilities, EditResult, GalaxyDelta, GalaxyView, OpenResult, SaveReply, SaveResult, SgfError,
 };
@@ -31,7 +33,7 @@ impl Session {
 
     /// What `apply_op`, `undo` and `redo` report to the app.
     pub fn edit_result(&self, result: OpResult) -> EditResult {
-        let touched_entities = touched_entities(&self.doc, &result.touched, &result.subjects);
+        let touched_entities = touched_entities(&result);
         EditResult {
             entry: result.entry,
             delta: self.delta(
@@ -113,6 +115,7 @@ impl Session {
                 Subject::Flags => {
                     delta.lgate = self.graph.lgate;
                     delta.global_flags = Some(self.graph.global_flags.clone());
+                    delta.kaleidoscope = Some(self.graph.kaleidoscope);
                 }
                 Subject::Settings => delta.settings.clone_from(&self.graph.settings),
                 Subject::Country(id) => match self.graph.countries.iter().find(|c| c.id == id) {
@@ -136,50 +139,61 @@ impl Session {
     }
 }
 
-/// The entities an edit rewrote, as the app addresses them: its `systems`, then the planets,
-/// countries, megastructure rows, leaders, species, fleets and ships among its `subjects`.
-fn touched_entities(doc: &Document, systems: &[u32], subjects: &[Subject]) -> Vec<EntityAddr> {
-    let systems = systems
+/// The entities an edit rewrote, as the app addresses them: its systems, then the planets and
+/// countries among its subjects, then the save's rows it wrote.
+fn touched_entities(result: &OpResult) -> Vec<EntityAddr> {
+    let systems = result
+        .touched
         .iter()
         .map(|&id| EntityAddr::new(EntityKind::System, id));
-    let others = subjects.iter().filter_map(|subject| match *subject {
+    let subjects = result.subjects.iter().filter_map(|subject| match *subject {
         Subject::Planet { id, .. } => Some(EntityAddr::new(EntityKind::Planet, id)),
         Subject::Country(id) => Some(EntityAddr::new(EntityKind::Country, id)),
-        Subject::Record(anchor) => [
-            EntityKind::Megastructure,
-            EntityKind::Leader,
-            EntityKind::Species,
-            EntityKind::Fleet,
-            EntityKind::Ship,
-        ]
-        .into_iter()
-        .find_map(|kind| row_at(doc, kind, anchor)),
         _ => None,
     });
-    systems.chain(others).collect()
+    let rows = result.rows.iter().copied();
+    let mut listed = HashSet::new();
+    systems
+        .chain(subjects)
+        .chain(rows)
+        .filter(|&entity| listed.insert(entity))
+        .collect()
 }
 
-/// The row of `kind` standing at `anchor`, an added one or one the file held.
-fn row_at(doc: &Document, kind: EntityKind, anchor: Anchor) -> Option<EntityAddr> {
-    let added = doc
-        .added()
-        .entries(kind)
-        .find(|&(_, slot)| slot == anchor)
-        .map(|(id, _)| EntityAddr::new(kind, id));
-    added.or_else(|| loaded_at(doc, kind, anchor))
-}
-
-/// The row of `kind`, whose table is a top-level section, that the file held at `anchor`.
-fn loaded_at(doc: &Document, kind: EntityKind, anchor: Anchor) -> Option<EntityAddr> {
-    let Anchor::Original(stmt) = anchor else {
-        return None;
+/// The rows `applied` added, rewrote or emptied, in file order. A slot is read as it stood both
+/// before and after, because one side of an add or a removal holds no row, and a row that took a
+/// dead one's slot has an id of its own. A move of the date, which writes only values into
+/// thousands of rows, names none.
+pub(super) fn rows_written(doc: &Document, applied: &Applied) -> Vec<EntityAddr> {
+    let tables: Vec<(Span, EntityKind)> = EntityKind::ALL
+        .into_iter()
+        .filter_map(|kind| Some((doc.index().section(address(kind).section)?.stmt, kind)))
+        .collect();
+    let kind_at = |slot: Anchor| {
+        let mut tables = tables.iter();
+        let table = tables.find(|(table, _)| (table.start..table.end).contains(&slot.start()));
+        table.map(|&(_, kind)| kind)
     };
-    let section = address(kind).section;
-    let table = doc.index().section(section)?.stmt;
-    if !(table.start..table.end).contains(&stmt.start) {
-        return None;
+    let mut rows = Vec::new();
+    for ((slot, before), (_, after)) in applied.before.iter().zip(&applied.after) {
+        let (Recorded::Slot(before), Recorded::Slot(after)) = (before, after) else {
+            continue;
+        };
+        let loaded = match slot {
+            Anchor::Original(span) => Some(span.slice(doc.original())),
+            Anchor::Inserted { .. } => None,
+        };
+        let Some(kind) = kind_at(*slot) else {
+            continue;
+        };
+        let stood = [before, after].map(|slot| slot.as_deref().or(loaded));
+        if stood[0] == stood[1] {
+            continue;
+        }
+        for id in stood.into_iter().flatten().filter_map(entity_id) {
+            rows.push((*slot, EntityAddr::new(kind, id)));
+        }
     }
-    let rows = doc.index().entities(section);
-    let row = rows.iter().find(|row| row.stmt == stmt)?;
-    Some(EntityAddr::new(kind, u32::try_from(row.id).ok()?))
+    rows.sort_unstable();
+    rows.into_iter().map(|(_, row)| row).collect()
 }

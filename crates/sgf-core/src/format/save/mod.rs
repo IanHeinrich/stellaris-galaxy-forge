@@ -641,14 +641,13 @@ impl Format for Save {
     }
 
     fn unfamiliar(&self, doc: &Document, links: Option<&[Issue]>) -> Vec<String> {
-        let (src, index) = (doc.original(), doc.index());
         let read = match links {
             Some(links) => Ok(links),
-            None => Err(references::check(src, index)
+            None => Err(references::check(doc.original(), doc.index())
                 .err()
                 .map_or_else(String::new, |e| e.to_string())),
         };
-        unfamiliar::unfamiliar(src, index, read)
+        unfamiliar::unfamiliar(doc, read)
     }
 
     fn title(&self, doc: &Document) -> String {

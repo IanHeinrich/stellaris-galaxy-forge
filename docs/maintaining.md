@@ -98,8 +98,13 @@ Each of these is skipped when its variable is unset.
    required.
 2. Read the shape diff it prints for the sections the core reads.
    `crates/sgf-core/src/keys.rs` names every key and
-   `docs/format-notes.md` records the shape. The key-presence test in
-   `keys.rs` fails naming any key the game no longer writes.
+   `docs/format-notes.md` records the shape.
+   `crates/sgf-core/src/keys/paths.rs` lists where a save holds each key
+   and from which version until which. Once the new save is a sample
+   (step 4), its tests name every path the save lacks. Give such a row an
+   `until`, or make it `rare` with the reason, and add a row for a key's
+   new place. The snapshot beside them lists the `rare` paths the newest
+   sample lacks: read what it gains before accepting it.
 3. Compare the start event `game_start.50` and the define
    `SPAWN_SYSTEM_BUFFER_DISTANCE` with the copies in
    `crates/sgf-core/src/format/save/write/game_tables.rs`

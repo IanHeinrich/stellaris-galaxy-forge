@@ -941,6 +941,8 @@ pub enum SavedTable {
     PopGroup,
     PopJob,
     District,
+    /// `zone_slots`, which a district names its zones through from 4.6.
+    ZoneSlot,
     Zone,
     Building,
     Army,

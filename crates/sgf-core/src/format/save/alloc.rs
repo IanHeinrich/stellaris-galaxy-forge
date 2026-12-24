@@ -30,6 +30,7 @@ use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::Table;
 use crate::keys;
+use crate::lexer::{self, Token, TokenKind};
 use crate::ops::{OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::ProjectionError;
@@ -500,13 +501,26 @@ pub(crate) fn appended(doc: &Document, at: usize) -> Vec<Appended> {
 /// The id of the entry an appended slot's `bytes` hold, and whether it is a tombstone;
 /// `None` for an emptied slot or anything else.
 pub(crate) fn read_appended(bytes: &[u8]) -> Option<(u32, bool)> {
-    let root = cst::parse(bytes, 0).ok()?;
-    let node = root.children().first()?;
-    let id = node.key_str(bytes)?.parse().ok()?;
-    let dead = node
-        .scalar_span()
-        .is_some_and(|value| is_tombstone(value.slice(bytes)));
+    let (id, value) = entry_start(bytes)?;
+    let dead = value.kind != TokenKind::LBrace && is_tombstone(value.span.slice(bytes));
     Some((id, dead))
+}
+
+/// The id of the `<id>={ … }` entity `bytes` hold; `None` for a tombstone or anything else.
+pub(crate) fn entity_id(bytes: &[u8]) -> Option<u32> {
+    let (id, value) = entry_start(bytes)?;
+    (value.kind == TokenKind::LBrace).then_some(id)
+}
+
+/// The id `bytes` open with and the first token of its value. The rest is left unread, because
+/// a row can be megabytes long and every edit asks this of each row it wrote.
+fn entry_start(bytes: &[u8]) -> Option<(u32, Token)> {
+    let mut tokens = lexer::tokens(bytes, 0);
+    let key = tokens.next()?;
+    let id = lexer::scalar_text(key.span.slice(bytes)).parse().ok()?;
+    let separated = tokens.next()?.kind == TokenKind::Eq;
+    let value = tokens.next().filter(|_| separated)?;
+    Some((id, value))
 }
 
 /// The id the tombstone of entity `id`'s slot holds once it dies there: the one the slot

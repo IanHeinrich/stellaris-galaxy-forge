@@ -61,6 +61,9 @@ by the reason.
 - Make the wrong state unrepresentable. A choice between shapes is an
   enum, not an `Option` beside a flag, and a switch over a union is
   exhaustive.
+- Say when something expected is missing. An empty list means the save
+  holds none, because a player can't tell "none" from "not read", and 4.6
+  hid every colony's zones and buildings this way without failing a test.
 - Derive a list that must match the code, or test it against the code. A
   `Record<Union, …>` fails to compile when the union grows, and the verb
   list below is tested against `Op`.
@@ -150,6 +153,8 @@ format sees it.
 
 Test through the outermost boundary that shows the behaviour, on real
 data. Prefer fewer, broader tests that fail loudly over many narrow ones.
+Assert the exact value, taken from the save's text or the game. A snapshot
+of our reader's output shows that it changed, not that it was right.
 
 - Drive `sgf-core` through its public API or the `sgf` CLI on the files in
   `testdata/`. Test an op by applying it to a sample save and
