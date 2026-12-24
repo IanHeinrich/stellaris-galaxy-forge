@@ -289,6 +289,58 @@ fn opening_saving_and_restoring_leave_their_file_and_result() {
 }
 
 #[test]
+fn a_file_that_fails_leaves_its_reason_without_the_players_name() {
+    let (app, path) = App::with_open(SCENARIO, "map.txt");
+    let damaged = app.home.join("cut.sav");
+    let cut: [&[u8]; 1] = [b"galaxy={ a=1"];
+    archive::write_sav(&damaged, cut.into_iter(), b"").expect("write a cut save");
+    invoke::<OpenResult>(&app.w, "open_document", json!({ "path": damaged })).unwrap_err();
+    let reason = "(gamestate: unterminated block at byte 7)";
+    let opened = app.entries("Open cut.sav, ");
+    assert_eq!(opened.len(), 1);
+    let said = format!("cut.sav can't be opened. This save is damaged or incomplete. {reason}");
+    assert!(opened[0].ends_with(&said), "{opened:?}");
+
+    let whole = app.home.join("whole.sav");
+    std::fs::copy(SAMPLE, &whole).unwrap();
+    let backup = app.home.join("whole.sav.bak-20260101-000000");
+    let bytes = std::fs::read(SAMPLE).unwrap();
+    std::fs::write(&backup, &bytes[..bytes.len() / 2]).unwrap();
+    let args = json!({ "path": whole, "backup": backup, "discard": false });
+    invoke::<Value>(&app.w, "restore_backup", args).unwrap_err();
+    let restored = app.entries("Restore whole.sav from ");
+    assert_eq!(restored.len(), 1);
+    assert!(
+        restored[0].contains("damaged or incomplete. (invalid Zip archive"),
+        "{restored:?}"
+    );
+
+    let folder = app.home.join("gone");
+    let args = json!({ "path": folder.join("copy.txt") });
+    invoke::<SaveResult>(&app.w, "save_copy", args).unwrap_err();
+    let copied = app.entries("Save a copy as copy.txt, ");
+    assert_eq!(copied.len(), 1);
+    assert!(copied[0].contains("its folder is missing"), "{copied:?}");
+    assert_eq!(copied[0].matches("(os error ").count(), 1, "{copied:?}");
+
+    let missing = app.home.join("missing.sav");
+    invoke::<OpenResult>(&app.w, "open_document", json!({ "path": missing })).unwrap_err();
+    let unopened = app.entries("Open missing.sav, ");
+    let times = unopened[0].matches("(os error ").count();
+    assert_eq!(
+        times, 1,
+        "a reason the message gives is not repeated: {unopened:?}"
+    );
+
+    assert!(path.exists());
+    assert!(
+        !app.log().to_lowercase().contains("ann lee"),
+        "{}",
+        app.log()
+    );
+}
+
+#[test]
 fn a_failure_and_an_app_error_are_one_entry_each() {
     let app = App::new();
     let error = SgfError::new(ErrorKind::Op, Message::new("errors.app.no_rolls"));

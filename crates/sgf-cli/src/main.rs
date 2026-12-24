@@ -1,7 +1,9 @@
+use std::error::Error;
 use std::process::ExitCode;
 
 use clap::Parser;
 
+use sgf_core::archive;
 use sgf_core::ops::MegastructurePlace;
 use sgf_core::prepare::PrepareOptions;
 use sgf_core::views::OrbitPlacement;
@@ -18,10 +20,26 @@ fn main() -> ExitCode {
     match run(Cli::parse()) {
         Ok(outcome) => outcome.into(),
         Err(e) => {
-            eprintln!("error: {e}");
+            match reason(e.as_ref()) {
+                Some(why) => eprintln!("error: {e} ({why})"),
+                None => eprintln!("error: {e}"),
+            }
             ExitCode::FAILURE
         }
     }
+}
+
+/// What the message of a file that can't be read or written keeps back; `None` when it says it
+/// already.
+fn reason(e: &(dyn Error + 'static)) -> Option<String> {
+    let of_file = std::iter::successors(Some(e), |&e| e.source())
+        .find_map(|e| e.downcast_ref::<archive::Error>())?;
+    let detail = match of_file {
+        archive::Error::Damaged { detail, .. } => detail.to_string(),
+        archive::Error::NotSaved { source, .. } => source.to_string(),
+        _ => return None,
+    };
+    (!e.to_string().contains(&detail)).then_some(detail)
 }
 
 fn run(cli: Cli) -> commands::Run {

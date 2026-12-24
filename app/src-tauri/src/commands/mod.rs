@@ -52,7 +52,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Instant;
 
-use sgf_core::message::Message;
+use sgf_core::message::{Message, MessageArg};
 use sgf_core::ops::SystemRadii;
 use sgf_core::session::Session;
 use sgf_core::views::{Capabilities, ErrorKind, Progress, ProgressPhase, SgfError};
@@ -155,11 +155,25 @@ async fn timed<R: Runtime, T>(
     let result = work.await;
     let ended = match &result {
         Ok(answer) => outcome(answer).to_owned(),
-        Err(e) => format!("failed: {e}"),
+        Err(e) => match reason(&e.message) {
+            Some(why) => format!("failed: {e} ({why})"),
+            None => format!("failed: {e}"),
+        },
     };
     let took = started.elapsed().as_secs_f64();
     log::note(app, &format!("{what}, {took:.1} s: {ended}"));
     result
+}
+
+/// What a failure's message keeps back from the player and carries as its `detail`; `None` when
+/// it says it already.
+fn reason(message: &Message) -> Option<String> {
+    let detail = match message.args.get("detail")? {
+        MessageArg::Text(text) => text.clone(),
+        MessageArg::Message(nested) => reason(nested).unwrap_or_else(|| nested.to_string()),
+        MessageArg::Number(_) | MessageArg::List(_) => return None,
+    };
+    (!message.to_string().contains(&detail)).then_some(detail)
 }
 
 /// The name of the file at `path`, for the log.

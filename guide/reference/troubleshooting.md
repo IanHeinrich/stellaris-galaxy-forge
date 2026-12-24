@@ -36,9 +36,8 @@ Pick one of the dialog's three choices:
 
 The file has changed on disk since you opened or last saved it, often
 because Stellaris saved over it. You see this after choosing "Keep my
-changes" when the file changed. You also see it when Galaxy Forge
-couldn't tell whether the file changed, as can happen on a network
-drive.
+changes" when the file changed. You also see it when the file changes
+while Galaxy Forge is saving.
 
 ## Save says the new file failed its check
 
@@ -55,8 +54,17 @@ else.
 
 ## Save says access is denied
 
-The file may be read-only. In File Explorer, right-click the file,
-select Properties and untick Read-only, then save again.
+Windows didn't let Galaxy Forge replace the file. Your file is as it was
+and your edits are still open. Choose File → "Save as…" and pick another
+folder.
+
+Save can also stop for one of these reasons. Fix it and save again:
+
+- The file is read-only. In File Explorer, right-click the file, select
+  Properties and untick Read-only.
+- Another program is using the file. Close that program.
+- The disk is full. Free some space on that drive.
+- The folder is missing. Put it back, or use "Save as…".
 
 ## Open warns that Paint a Galaxy isn't enabled
 

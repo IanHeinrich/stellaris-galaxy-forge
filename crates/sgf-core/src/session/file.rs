@@ -3,10 +3,12 @@ use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::SystemTime;
 
 use super::journal::Journal;
 use super::{Origin, Session, SessionError};
+use crate::archive;
+pub(super) use crate::archive::DiskStamp;
+use crate::archive::Place;
 use crate::backup::{self, BackupCause, BackupFile};
 use crate::document::{self, Document, Review, SaveOutcome};
 use crate::format;
@@ -21,8 +23,9 @@ impl Session {
     pub fn open(path: impl AsRef<Path>) -> Result<Self, SessionError> {
         let path = path.as_ref().to_path_buf();
         // Read before the bytes are, so a write that lands while they load still shows.
-        let stamp = DiskStamp::read(&path);
+        let stamp = stamp(&path);
         let doc = Document::load(&path)?;
+        archive::clear_left_behind(&path);
         let mut session = Self::from_document(Some(path), doc)?;
         session.stamp = stamp;
         Ok(session)
@@ -64,6 +67,7 @@ impl Session {
         backup: impl AsRef<Path>,
     ) -> Result<Self, document::Error> {
         let backup = BackupFile::read(path.as_ref(), backup.as_ref())?;
+        archive::clear_left_behind(path.as_ref());
         Self::from_backup(&backup, Origin::Backup(backup.path.clone()))
     }
 
@@ -83,7 +87,8 @@ impl Session {
 
     /// Write to `path` (backing up any file there), which becomes the session's path.
     /// Refuses with [`document::Error::ChangedOnDisk`] when `path` is the session's own file
-    /// and something else wrote it since it was opened or last saved, and with
+    /// and something else wrote it since it was opened or last saved, or since that was last
+    /// looked at whatever was agreed to, and with
     /// [`document::Error::LinksBroken`] or [`document::Error::LinksDisagree`] when the edits
     /// left a cross-reference of the save that no longer holds.
     pub fn save_as(&mut self, path: impl AsRef<Path>) -> Result<SaveOutcome, document::Error> {
@@ -102,14 +107,19 @@ impl Session {
         let path = path.as_ref();
         // Another file is never checked for a change on disk: the file dialog already asked
         // about it. The session's own file is no conflict once it is gone.
-        let cause = match self.path() {
-            Some(own) if same_file(own, path) => match self.disk_change() {
+        let own = self.path().is_some_and(|own| same_file(own, path));
+        // What this one look finds is what the write goes by.
+        let stood = DiskStamp::read(path)
+            .map_err(|e| self.edits_open(archive::not_saved(path, e).into()))?;
+        let cause = if own {
+            match self.against(stood) {
                 DiskChange::Changed => BackupCause::Overwrite,
                 DiskChange::Unchanged | DiskChange::Gone => BackupCause::Edits,
-            },
-            _ => BackupCause::SaveAs {
+            }
+        } else {
+            BackupCause::SaveAs {
                 from: self.file_name(),
-            },
+            }
         };
         if !consent.force && cause == BackupCause::Overwrite {
             return Err(document::Error::ChangedOnDisk {
@@ -132,14 +142,23 @@ impl Session {
             .is_dirty()
             .then(|| Box::new(review) as Box<Review<'_>>);
         let spare = self.copied_backup();
-        let mut outcome = self
-            .doc
-            .save_reviewed(path, spare.as_deref(), review, progress)?;
+        let spare = spare.as_deref();
+        let place = Place::over(path, stood).sparing(spare.as_slice());
+        let mut outcome =
+            self.doc
+                .save_reviewed(&place, review, progress)
+                .map_err(|e| match e {
+                    // Only for its own file is the caller asked to write over the change.
+                    document::Error::Archive(archive::Error::ChangedOnDisk { path, .. }) if own => {
+                        document::Error::ChangedOnDisk { path }
+                    }
+                    e => self.edits_open(e),
+                })?;
         self.agreed_links.extend(agreed.iter().cloned());
         outcome.findings = agreed;
         outcome.cause = cause;
         outcome.changes = self.journal.changes(&self.history);
-        self.stamp = DiskStamp::read(&outcome.path);
+        self.stamp = outcome.stamp;
         self.origin = Origin::File(outcome.path.clone());
         self.journal = Journal::matched_at(self.history.undo_len());
         Ok(outcome)
@@ -181,9 +200,14 @@ impl Session {
             });
         }
         let spare = self.copied_backup();
-        let mut outcome = self
-            .doc
-            .save_reviewed(path, spare.as_deref(), None, progress)?;
+        let spare = spare.as_deref();
+        let mut outcome = Place::new(path)
+            .map_err(document::Error::from)
+            .and_then(|place| {
+                let place = place.sparing(spare.as_slice());
+                self.doc.save_reviewed(&place, None, progress)
+            })
+            .map_err(|e| self.edits_open(e))?;
         outcome.cause = BackupCause::SaveAs {
             from: self.file_name(),
         };
@@ -224,7 +248,7 @@ impl Session {
         restored.take_shell_state(self);
         progress(backup::READ_SHARE);
         let outcome = backup.put_back(&path, None, progress)?;
-        restored.stamp = DiskStamp::read(&path);
+        restored.stamp = outcome.stamp;
         *self = restored;
         Ok(outcome)
     }
@@ -264,17 +288,37 @@ impl Session {
     }
 
     /// How the session's own file stands against the stamp taken when it was opened or last
-    /// saved. A document never saved has no file, so it is [`DiskChange::Unchanged`].
+    /// saved. A document never saved has no file, so it is [`DiskChange::Unchanged`], and so is
+    /// a file the system will not give the details of, which a save refuses.
     pub fn disk_change(&self) -> DiskChange {
-        let Some(own) = self.path() else {
-            return DiskChange::Unchanged;
-        };
-        match (self.stamp, DiskStamp::read(own)) {
+        let now = self.path().map(DiskStamp::read);
+        now.and_then(Result::ok)
+            .map_or(DiskChange::Unchanged, |now| self.against(now))
+    }
+
+    /// How the session's own file, found as `now`, stands against its stamp.
+    fn against(&self, now: Option<DiskStamp>) -> DiskChange {
+        match (self.stamp, now) {
             (_, None) => DiskChange::Gone,
             (Some(recorded), Some(now)) if recorded != now => DiskChange::Changed,
             _ => DiskChange::Unchanged,
         }
     }
+
+    /// `e`, which stopped a write of this document, saying that its edits are open when it has
+    /// any.
+    fn edits_open(&self, e: document::Error) -> document::Error {
+        match e {
+            document::Error::Archive(e) if self.is_dirty() => e.with_edits_open().into(),
+            e => e,
+        }
+    }
+}
+
+/// The stamp of the file at `path`; `None` too when the system will not give its details, and
+/// then the next save has nothing to check it against.
+fn stamp(path: &Path) -> Option<DiskStamp> {
+    DiskStamp::read(path).ok().flatten()
 }
 
 /// What the caller of a save has agreed to.
@@ -320,23 +364,5 @@ fn resolved(path: &Path) -> PathBuf {
     ) {
         (Ok(folder), Some(name)) => folder.join(one_case(name)),
         _ => one_case(path.as_os_str()).into(),
-    }
-}
-
-/// A file's length and modification time, enough to tell that something rewrote it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct DiskStamp {
-    len: u64,
-    modified: SystemTime,
-}
-
-impl DiskStamp {
-    /// `None` when the file is not there or its metadata cannot be read.
-    fn read(path: &Path) -> Option<Self> {
-        let meta = fs::metadata(path).ok()?;
-        Some(Self {
-            len: meta.len(),
-            modified: meta.modified().ok()?,
-        })
     }
 }

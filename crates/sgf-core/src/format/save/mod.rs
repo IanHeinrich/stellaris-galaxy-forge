@@ -22,9 +22,8 @@ pub use write::galaxy_setting::{OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SI
 pub use write::megastructure_links::BYPASS_KINDS;
 
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
 
-use crate::archive;
+use crate::archive::{self, Place, Written};
 use crate::cst::{self, CstError, Node};
 use crate::document::{self, Document, Review};
 use crate::entity::views::EntityKind;
@@ -612,11 +611,10 @@ impl Format for Save {
     fn save(
         &self,
         doc: &Document,
-        path: &Path,
-        spare: Option<&Path>,
+        place: &Place<'_>,
         review: Option<Box<Review<'_>>>,
         progress: &mut dyn FnMut(f64),
-    ) -> Result<Option<PathBuf>, document::Error> {
+    ) -> Result<Written, document::Error> {
         let mut held = Vec::new();
         let check = |gamestate: &[u8], meta: &[u8]| {
             check_meta(meta)?;
@@ -631,10 +629,9 @@ impl Format for Save {
                 false => Err(Message::text("held")),
             }
         };
-        let written =
-            archive::write_sav_with(path, doc.pieces(), doc.meta(), spare, check, progress);
+        let written = archive::write_sav_with(place, doc.pieces(), doc.meta(), check, progress);
         if !held.is_empty() {
-            return Err(document::Error::held(path, held));
+            return Err(document::Error::held(place.path(), held));
         }
         Ok(written?)
     }

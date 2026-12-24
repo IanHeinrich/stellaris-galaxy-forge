@@ -16,7 +16,7 @@ mod report;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use crate::archive;
+use crate::archive::{self, Place};
 use crate::as_u32;
 use crate::backup::{self, BackupCause};
 use crate::document::{self, Document, SaveOutcome};
@@ -352,16 +352,14 @@ pub fn options_for_session(session: &Session, name: &str) -> ScenarioOptions {
 /// Refuses with [`document::Error::BackupName`] when `path` is named as a backup.
 pub fn write_scenario(path: &Path, text: &[u8]) -> Result<SaveOutcome, document::Error> {
     backup::check_name(path)?;
-    let outcome = SaveOutcome::of(path, BackupCause::SaveAs { from: None }, || {
-        archive::write_text_with(
-            path,
-            std::iter::once(text),
-            None,
-            crate::format::scenario::check_written,
-            |_| {},
-        )
-    })?;
-    Ok(outcome)
+    let written = archive::write_text_with(
+        &Place::new(path)?,
+        std::iter::once(text),
+        crate::format::scenario::check_written,
+        |_| {},
+    )?;
+    let cause = BackupCause::SaveAs { from: None };
+    Ok(SaveOutcome::of(path, cause, written))
 }
 
 /// A scenario with no systems, never saved: Forge's `# created by` line, the header and
