@@ -1046,12 +1046,14 @@ pub enum Op {
     /// same step with its own `orbit` kept. Each fleet parked in orbit of a body that moves,
     /// one in the system's `fleet_presence` whose `movement_manager` is `move_idle` and
     /// names the body, moves by the body's step with its ships: stations, an Orbital Ring's
-    /// station fleet and fleets parked there alike. So does each `megastructures` row tied
+    /// station fleet and fleets parked there alike, with those docked at a starbase that
+    /// moves. So does each `megastructures` row tied
     /// to a body that moves, and each orbit line drawn about one. An orbit line at the body's
     /// old orbit about what it orbits takes its new orbit, unless another body shares the old
     /// one or a line stands at the new one; the inverse is then a [`Op::Batch`] that also
-    /// writes those lines back by id where they stood. A fleet on its way stays where it is. `system` must be the body's own. A body at
-    /// the system's centre and a ring world segment are refused. When
+    /// writes those lines back by id where they stood. A fleet on its way stays where it is.
+    /// `system` must be the body's own. A body at the system's centre and a ring world segment
+    /// are refused. When
     /// the body now reaches further than the system did, or outside its `inner_radius`,
     /// that radius grows to the body's reach plus its margin, and the inverse is a
     /// [`Op::Batch`] that also puts it back. Stellaris 4.x save documents only.

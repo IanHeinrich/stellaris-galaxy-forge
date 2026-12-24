@@ -7,6 +7,8 @@ use sgf_core::session::Session;
 use sgf_core::views::{PlanetMoveWarning, PlanetMoveWarningKind};
 
 use crate::common;
+use crate::ops_bodies::{assert_near, drawn, move_body};
+use crate::ops_bodies_orbitals::from_body;
 use crate::ops_move_planet::{body, fleets, move_planet, with_planet};
 use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{open_4_5_edited, replace_once, system_text};
@@ -216,17 +218,21 @@ fn a_parked_arkship_goes_with_its_planet() {
     }
 }
 
-/// Fleet 41 of system 400, docked at the system's own starbase 12, docked at ring 10 instead.
-/// Fleet 42 stays at 12.
-#[test]
-fn a_fleet_docked_at_the_ring_goes_with_it() {
-    let mut session = ringed_with(|text| {
+/// [`ringed`] with fleet 41 of system 400, docked at the system's own starbase 12, docked at
+/// ring 10 instead. Fleet 42 stays at 12.
+fn docked() -> Session {
+    ringed_with(|text| {
         let fleet = text.find("\nfleet=\n").expect("the fleets");
         let fleet = fleet + text[fleet..].find("\n\t41=\n").expect("fleet 41");
         let docked = "\t\t\t\t\tstarbase=12\n";
         let at = fleet + text[fleet..].find(docked).expect("its starbase");
         text.replace_range(at..at + docked.len(), "\t\t\t\t\tstarbase=10\n");
-    });
+    })
+}
+
+#[test]
+fn a_fleet_docked_at_the_ring_goes_with_it() {
+    let mut session = docked();
     let result = consistent_step(&mut session, "docked", move_planet(316, 216));
     assert!(
         result.entry.description.to_string().contains("1 fleet"),
@@ -240,6 +246,22 @@ fn a_fleet_docked_at_the_ring_goes_with_it() {
     let fleet = entity_text(&session, EntityKind::Fleet, 41);
     assert!(fleet.contains("\t\t\t\t\tstarbase=10\n"), "{fleet}");
     assert!(!fleet.contains("origin=400"), "{fleet}");
+}
+
+/// Planet 316 moved within system 400 takes ring 10 and the fleet docked there, and leaves the
+/// one docked at the system's own starbase.
+#[test]
+fn a_fleet_docked_at_the_ring_moves_with_its_planet() {
+    let mut session = docked();
+    let offsets = [38, 41].map(|fleet| from_body(&session, 400, fleet, 316));
+    let stays = entity_text(&session, EntityKind::Fleet, 42);
+    let radius = drawn(&session, 400, 316);
+    consistent_step(&mut session, "within", move_body(400, 316, radius, 300.0));
+    for (fleet, offset) in [38, 41].into_iter().zip(offsets) {
+        let what = format!("{fleet} from 316");
+        assert_near(from_body(&session, 400, fleet, 316), offset, &what);
+    }
+    assert_eq!(entity_text(&session, EntityKind::Fleet, 42), stays);
 }
 
 /// Country 16777226 owns ring 10's fleet, and country 0 system 169.

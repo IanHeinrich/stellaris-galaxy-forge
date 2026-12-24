@@ -1479,6 +1479,27 @@ for planets or deposits.
   fleet has the same `orbitable` link, a waystation's excepted. A main
   starbase's names a body of its system although the station stands off it
   at (a, −a). The planet's `planet_orbitals` does not list the ring.
+- A colony moved with its orbital ring into another empire's system keeps
+  its owner, and so does the ring, until the next month tick. Then the
+  owner of the system's main starbase takes both. The ring's fleet moves to
+  that country's `owned_fleets`, its ship takes the country's culture and
+  design, and its queues change owner. The new owner can build on the ring.
+  A move between two systems of one owner changes neither owner. Tested in
+  Stellaris 4.6.2 on a 4.6.0 save.
+- A construction ship keeps building at a planet that has moved to another
+  system when its `build_megastructure_fleet_order.coordinate` names the
+  new system. It finishes from where it stands in the old one, and the
+  structure stands at the planet. An Arc Furnace sets the star flag
+  `arc_furnace_construction` when a build or an upgrade starts, and its end
+  removes the flag from the system the furnace stands in. So the old
+  system keeps the flag for good (4.6.2). The scripts of the Dyson Sphere
+  and the Galactic Crucible refuse a build in a system with the flag. The
+  Dyson Swarm's reads it only to hide a finished swarm from the outliner.
+- An Arc Furnace at stage 3 or 4 gets no income from its
+  `d_arc_furnace_<n>` deposits until its row has an `overclock_type`. The
+  editor writes none on a change of stage. The game writes the balanced one
+  within a day of loading, so the income booked for the first month is low
+  and the next month's is right (4.6.2).
 - The station ship's `graphical_culture` is the starbase's culture.
   Every station ship in both 4.x samples names one.
 

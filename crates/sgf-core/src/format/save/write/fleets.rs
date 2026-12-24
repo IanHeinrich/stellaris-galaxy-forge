@@ -74,10 +74,60 @@ pub(crate) struct Orbiting {
     pub(crate) starbases: Vec<OrbitingStarbase>,
 }
 
-/// An Orbital Ring or a citadel in orbit of a body.
+/// A starbase in orbit of a body: the system's own, an Orbital Ring or a citadel.
 pub(crate) struct OrbitingStarbase {
     pub(crate) id: u32,
+    fleet: u32,
     pub(crate) body: u32,
+    /// It is the first of the system's `starbases`, which owns the system.
+    owns: bool,
+}
+
+/// The starbases of system `system` whose fleets are among `parked`, fleets parked at a body.
+pub(crate) fn starbases_at(
+    s: &Session,
+    system: u32,
+    parked: &[(u32, u32)],
+) -> Result<Vec<OrbitingStarbase>, OpError> {
+    let mut starbases = Vec::new();
+    if parked.is_empty() {
+        return Ok(starbases);
+    }
+    let anchor = system_statement(&s.doc, system).ok_or(OpError::UnknownSystem(system))?;
+    let (node, src) = entity(&s.doc, Subject::System(system), anchor)?;
+    let listed = read::ids(&node, keys::STARBASES, src);
+    for (i, id) in listed.into_iter().enumerate() {
+        let starbase = StarbaseTeardown::read(&s.doc, id)?;
+        let fleet = starbase.and_then(|starbase| starbase.fleet);
+        if let Some(&(fleet, body)) = parked.iter().find(|&&(other, _)| Some(other) == fleet) {
+            starbases.push(OrbitingStarbase {
+                id,
+                fleet,
+                body,
+                owns: i == 0,
+            });
+        }
+    }
+    Ok(starbases)
+}
+
+/// The idle fleets of system `system` docked at one of `starbases`, each with the body the
+/// starbase orbits.
+pub(crate) fn docked(
+    s: &Session,
+    system: u32,
+    starbases: &[OrbitingStarbase],
+) -> Result<Vec<(u32, u32)>, OpError> {
+    if starbases.is_empty() {
+        return Ok(Vec::new());
+    }
+    let ids: Vec<u32> = starbases.iter().map(|starbase| starbase.id).collect();
+    let at = idle_at(s, system, STARBASE, &ids)?;
+    let body_of = |id| starbases.iter().find(|starbase| starbase.id == id);
+    Ok(at
+        .into_iter()
+        .filter_map(|(fleet, id)| Some((fleet, body_of(id)?.body)))
+        .collect())
 }
 
 /// What of system `from` is parked at `moved` besides `stations`. The first of a system's
@@ -91,34 +141,15 @@ pub(crate) fn orbiting(
 ) -> Result<Orbiting, OpError> {
     let mut parked = parked(s, from, moved)?;
     parked.retain(|(fleet, _)| !stations.contains(fleet));
-    let mut starbases = Vec::new();
-    if parked.is_empty() {
-        return Ok(Orbiting {
-            fleets: Vec::new(),
-            starbases,
-        });
-    }
-    let anchor = system_statement(&s.doc, from).ok_or(OpError::UnknownSystem(from))?;
-    let (node, src) = entity(&s.doc, Subject::System(from), anchor)?;
-    let listed = read::ids(&node, keys::STARBASES, src);
-    for (i, id) in listed.into_iter().enumerate() {
-        let starbase = StarbaseTeardown::read(&s.doc, id)?;
-        let Some(fleet) = starbase.and_then(|starbase| starbase.fleet) else {
-            continue;
-        };
-        if i == 0 {
-            parked.retain(|&(other, _)| other != fleet);
-        } else if let Some(&(_, body)) = parked.iter().find(|&&(other, _)| other == fleet) {
-            starbases.push(OrbitingStarbase { id, body });
-        }
-    }
-    let mut fleets: Vec<u32> = parked.into_iter().map(|(fleet, _)| fleet).collect();
-    if !starbases.is_empty() {
-        let ids: Vec<u32> = starbases.iter().map(|starbase| starbase.id).collect();
-        let docked = idle_at(s, from, STARBASE, &ids)?;
-        fleets.extend(docked.into_iter().map(|(fleet, _)| fleet));
-    }
-    Ok(Orbiting { fleets, starbases })
+    let (own, starbases): (Vec<_>, Vec<_>) = starbases_at(s, from, &parked)?
+        .into_iter()
+        .partition(|starbase| starbase.owns);
+    parked.retain(|&(fleet, _)| own.iter().all(|starbase| starbase.fleet != fleet));
+    parked.extend(docked(s, from, &starbases)?);
+    Ok(Orbiting {
+        fleets: parked.into_iter().map(|(fleet, _)| fleet).collect(),
+        starbases,
+    })
 }
 
 /// Take `starbases` out of system `from`'s list and put them last in `to`'s, whose first place
