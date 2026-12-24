@@ -30,7 +30,7 @@ use plan::{Plan, nodes};
 use seats::{home_systems, seat_counts_after, une_seat};
 
 /// The game's Sol with Earth and pre-FTL humans on it.
-const PRE_FTL_SOL: &str = "pre_ftl_init_sol";
+pub const PRE_FTL_SOL: &str = "pre_ftl_init_sol";
 
 /// The one batch that writes `choices` over `rows`, one member per change; `None` when they
 /// change nothing. A row left out of `choices` is kept. Members follow [`PrepareRow::ALL`],

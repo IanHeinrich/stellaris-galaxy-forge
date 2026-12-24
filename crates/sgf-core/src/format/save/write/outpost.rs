@@ -31,7 +31,7 @@ use crate::projections::read;
 use crate::session::Session;
 
 /// The `ship_size` of the design an empire builds its outposts from.
-const OUTPOST_SIZE: &str = "starbase_outpost";
+pub const OUTPOST_SIZE: &str = "starbase_outpost";
 /// The hull of an outpost no technology or design adds to.
 const HITPOINTS: &str = "5000";
 /// How far from the star an outpost stands along each axis: this, and this much more for each

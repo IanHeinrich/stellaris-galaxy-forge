@@ -23,7 +23,7 @@ const GESTALT: [&str; 3] = [
     "auth_machine_intelligence",
 ];
 /// What the game reads from a civic only as it sets an empire up.
-const START_ONLY: [&str; 9] = [
+pub const START_ONLY: [&str; 9] = [
     "traits",
     "soft_traits",
     "flags",

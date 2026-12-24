@@ -26,7 +26,7 @@ use crate::projections::read;
 use crate::session::Session;
 
 /// The level every orbital ring's starbase has, whatever its tier.
-const ORBITAL_RING_LEVEL: &str = "starbase_level_orbital_ring";
+pub const ORBITAL_RING_LEVEL: &str = "starbase_level_orbital_ring";
 
 /// Fleet `fleet` and its ships, as tombstones to write.
 pub(crate) fn fleet_records(

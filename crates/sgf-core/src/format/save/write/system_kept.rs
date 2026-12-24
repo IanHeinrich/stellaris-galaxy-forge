@@ -26,7 +26,7 @@ const ADDED_WORMHOLE: &str = "errors.reason.holds_added_wormhole";
 const ADDED_MEGASTRUCTURE: &str = "errors.reason.holds_added_megastructure";
 const START: &str = "errors.reason.starting_system";
 /// The starbase `type` of a nomad empire's capital arkship.
-const CAPITAL_ARKSHIP: &str = "sarkship_capital";
+pub const CAPITAL_ARKSHIP: &str = "sarkship_capital";
 
 /// Why a system is kept, by the key of the message that says so.
 enum Kept {

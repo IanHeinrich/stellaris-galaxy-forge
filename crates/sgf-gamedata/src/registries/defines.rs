@@ -14,7 +14,7 @@ use crate::install::script::{ParsedDir, whole};
 use crate::registries::species_classes::LeaderAges;
 
 /// Vanilla's `NCamera.SYSTEM_SPACE_SCALE_MULT`: game world units per save unit.
-pub(crate) const VANILLA_SPACE_SCALE_MULT: f64 = 10.0;
+pub const VANILLA_SPACE_SCALE_MULT: f64 = 10.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, rename = "BorderDefines")]

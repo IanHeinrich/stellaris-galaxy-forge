@@ -8,11 +8,11 @@ use crate::projections::name::{NameTemplate, NameVariable};
 use crate::views::leader_roster::{LeaderBackground, NewLeader, NewSpecies};
 use crate::views::leaders::LeaderDesign;
 
-const DEFAULT_TIER: &str = "leader_tier_default";
+pub const DEFAULT_TIER: &str = "leader_tier_default";
 /// The name of every species the game's scripts make for a paragon.
 const UNKNOWN: &str = "UNKNOWN";
 /// A variable each paragon the scripts make has.
-const PENDING_TRAITS: &str = "leader_pending_negative_traits_unmodified";
+pub const PENDING_TRAITS: &str = "leader_pending_negative_traits_unmodified";
 
 /// What a paragon's entry says beside what a [`NewLeader`] has.
 #[derive(Clone, Copy)]

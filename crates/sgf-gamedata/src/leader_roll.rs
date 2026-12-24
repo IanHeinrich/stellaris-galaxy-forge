@@ -15,7 +15,7 @@ use crate::registries::species_classes::LeaderAges;
 use crate::rng::Rng;
 
 /// The traits a new leader has: `LEADER_TRAIT_SELECTION_LEVELS` counts level 1.
-const FIRST_TRAITS: usize = 1;
+pub const FIRST_TRAITS: usize = 1;
 /// What a stratum weighs that sets no weight for every leader, and what a job adds to its 1.
 const STRATUM_WEIGHT: f64 = 1.0;
 const JOB_WEIGHT: f64 = 0.0;

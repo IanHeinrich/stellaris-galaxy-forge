@@ -17,7 +17,7 @@ use crate::overlay::Anchor;
 use crate::session::Session;
 
 /// `ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS`, which every untouched site's `days_left` holds.
-const DISCOVERY_DAYS: u32 = 90;
+pub const DISCOVERY_DAYS: u32 = 90;
 
 pub(crate) fn plan_add(
     plan: &mut Plan,

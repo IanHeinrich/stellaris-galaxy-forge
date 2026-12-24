@@ -35,7 +35,8 @@ const HABITATS = new Set(["pc_habitat", "pc_crystal_habitat", "pc_warden_guardia
 /**
  * The zones and buildings that need one of a set of deposits, as the game's own triggers
  * check for them: `has_rare_crystals_deposit` and its siblings, the Betharian zone script,
- * the Xeno Zoo's destroy trigger and the Sky Mountain zone.
+ * the destroy triggers of the Xeno Zoo and the Shroud observatories, and the Sky Mountain and
+ * volcanic gas zones.
  */
 const NEEDS: readonly {
   deposits: readonly string[];
@@ -71,6 +72,7 @@ const NEEDS: readonly {
       "d_industrial_sector",
       "d_explosive_atmosphere",
       "d_particle_storm_3_motes",
+      "d_volcanic_stifling_atmosphere",
     ],
     needed: [
       "zone_volatile_motes",
@@ -98,6 +100,10 @@ const NEEDS: readonly {
     strategic: true,
   },
   {
+    deposits: ["d_volcanic_fumarole"],
+    needed: ["zone_exotic_gases_volcanic", "building_volcanic_gas_extractors"],
+  },
+  {
     deposits: ["d_betharian_deposit"],
     needed: [
       "zone_betharian",
@@ -108,6 +114,14 @@ const NEEDS: readonly {
   },
   { deposits: ["d_alien_pets_deposit", "d_avian_reserve"], needed: ["building_xeno_zoo"] },
   { deposits: ["d_sky_mountain"], needed: ["zone_minerals_physics"] },
+  {
+    deposits: ["d_shroud_rift_deposit"],
+    needed: [
+      "building_shroud_observatory_1",
+      "building_shroud_observatory_2",
+      "building_shroud_observatory_3",
+    ],
+  },
 ];
 
 /** The deposit the page removes from a row: its last not being cleared, else its last. */

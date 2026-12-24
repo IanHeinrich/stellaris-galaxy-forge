@@ -63,7 +63,7 @@ use crate::projections::read;
 use crate::session::Session;
 
 /// The `type` of the bypass a shroud tunnel's one end brings.
-const SHROUD_TUNNEL: &str = "shroud_tunnel";
+pub const SHROUD_TUNNEL: &str = "shroud_tunnel";
 
 pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, system: u32) -> Result<Planned, OpError> {
     let doc = &s.doc;

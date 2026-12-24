@@ -20,14 +20,14 @@ const OUTCOME_FLAGS: &[(&str, LGateOutcome)] = &[
     (L_DRAKES, LGateOutcome::LDrakes),
     (DESSANU_CONSONANCE, LGateOutcome::DessanuConsonance),
 ];
-const OPENED_FLAG: &str = "l_cluster_opened";
+pub const OPENED_FLAG: &str = "l_cluster_opened";
 
 /// Every flag some outcome sets.
 pub(crate) const ALL_OUTCOME_FLAGS: [&str; 4] =
     [GRAY_TEMPEST, ACTIVE_GRAY_GOO, L_DRAKES, DESSANU_CONSONANCE];
 
 /// The flags `distar.8000` sets for `outcome`, in the order it sets them.
-pub(crate) fn flags_of(outcome: LGateOutcome) -> &'static [&'static str] {
+pub fn flags_of(outcome: LGateOutcome) -> &'static [&'static str] {
     match outcome {
         LGateOutcome::GrayTempest => &[GRAY_TEMPEST, ACTIVE_GRAY_GOO],
         LGateOutcome::LDrakes => &[L_DRAKES],

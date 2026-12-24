@@ -17,9 +17,20 @@ pub mod site;
 pub mod system_spec;
 pub(crate) mod write;
 
+pub use galaxy::KALEIDOSCOPE_FLAG;
+pub use galaxy::lgate::{OPENED_FLAG, flags_of};
 pub use galaxy::systems::NEBULA_MODIFIERS;
+pub use write::add_habitat::{HABITAT, HAS_HABITAT, ORBITAL_TYPES};
+pub use write::delete_system::SHROUD_TUNNEL;
+pub use write::dig_site::DISCOVERY_DAYS;
 pub use write::galaxy_setting::{OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR};
-pub use write::megastructure_links::BYPASS_KINDS;
+pub use write::game_tables::{
+    CALM_KINDS, CLASS_A, FIRST_CONTACT, OCEAN_PARADISE, TURBULENT_KINDS, turbulent_of,
+};
+pub use write::megastructure_links::{BODY_FLAGS, BYPASS_KINDS, DELETED_BYPASS_KINDS, HALL_FLAGS};
+pub use write::outpost::OUTPOST_SIZE;
+pub use write::system_kept::CAPITAL_ARKSHIP;
+pub use write::teardown::ORBITAL_RING_LEVEL;
 
 use std::collections::BTreeSet;
 
