@@ -86,8 +86,9 @@ Each of these is skipped when its variable is unset.
   `scripts/docs-only.sh`) skips the build, and `ci-docs.yml` reports the
   required checks as passed for it. For any other change it reports
   nothing.
-- `workshop/uploader` is its own Cargo package outside the workspace, so
-  CI never builds it.
+- `workshop/uploader` is its own Cargo package outside the workspace. The
+  `Workshop uploader` workflow checks it when `workshop/` or
+  `CHANGELOG.md` changes.
 
 ## When the game updates
 
@@ -170,10 +171,14 @@ releases nothing. To rebuild a release for an existing tag, run the
 
 To release a patch without what `main` holds since the last tag, push a
 branch `release-<x.y.z>` cut from that tag and open the fix and the
-version bump as a PR into it. Merging that PR releases as a merge to
-`main` does. Then merge the same fix and changelog section into `main`
-only once the new tag exists, or `main` would release that version
-itself. GitHub Pages takes deployments from `main` alone, so the guide
+version bump as a PR into it. Make the branch's `.github/workflows`
+match `main`'s first (`git restore --source=origin/main --staged
+--worktree -- .github/workflows`), because
+GitHub refuses a tag whose workflow files differ from `main`'s, and the
+`Version` job stops the release when they do. Merging that PR releases as
+a merge to `main` does. Then merge the same fix and changelog section
+into `main` only once the new tag exists, or `main` would release that
+version itself. GitHub Pages takes deployments from `main` alone, so the guide
 step of that release fails. Run the `Guide` workflow from `main` with no
 tag to publish the new release's guide.
 

@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 # Every release asset is named Stellaris-Galaxy-Forge-<version>-<suffix>; collecting the
 # bundles, the updater manifest and the release notes all read the suffixes from here.
@@ -51,7 +51,7 @@ jobs:
       tag: ${{ steps.decide.outputs.tag }}
       ref: ${{ steps.decide.outputs.ref }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
@@ -79,6 +79,13 @@ jobs:
             echo "$tag already exists; checks only"
             echo "released=false" >> "$GITHUB_OUTPUT"
           else
+            # The token may only create a tag whose workflow files match main's, and a release
+            # branch from an older tag lacks the ones main has gained since.
+            git fetch -q origin main
+            if ! git diff --quiet "$GITHUB_SHA" origin/main -- .github/workflows; then
+              echo "::error::The workflows here differ from main's, so $tag could not be pushed. On main, the Release run of the commit that changed them releases it. On a release branch, make .github/workflows match main's (docs/maintaining.md)."
+              exit 1
+            fi
             echo "released=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -95,8 +102,8 @@ jobs:
     if: github.event_name == 'push' && needs.version.outputs.released == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: No language has missing, stale or broken lines
@@ -128,7 +135,7 @@ jobs:
       TAG: ${{ needs.version.outputs.tag }}
       CARGO_TERM_COLOR: always
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ needs.version.outputs.ref }}
 
@@ -303,7 +310,7 @@ jobs:
             MSYS_NO_PATHCONV=1 "$SIGNTOOL" verify /pa "$f"
           done
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: assets-${{ matrix.os }}
           path: dist/*
@@ -319,16 +326,18 @@ jobs:
           && needs.version.outputs.released == 'true'
           && needs.build.result == 'success'
           && (needs.checks.result == 'success' || needs.checks.result == 'skipped') }}
+    permissions:
+      contents: write
     env:
       TAG: ${{ needs.version.outputs.tag }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ needs.version.outputs.ref }}
           fetch-depth: 0
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: assets-*
           path: assets
@@ -400,14 +409,6 @@ jobs:
         if: github.event_name == 'push'
         shell: bash
         run: |
-          # The token may only create a tag whose workflow files match main's; a push that
-          # changed .github/workflows during this run would make the tag push fail.
-          git fetch -q origin main
-          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ] &&
-             ! git diff --quiet "$GITHUB_SHA" origin/main -- .github/workflows; then
-            echo "::error::main changed its workflows while this release ran; push a version bump again."
-            exit 1
-          fi
           v=$(tr -d '[:space:]' < VERSION)
           dl="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Stellaris-Galaxy-Forge-$v"
           {
@@ -426,7 +427,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$TAG" -m "$TAG"
-          git push origin "$TAG"
+          if ! git push origin "$TAG"; then
+            echo "::error::$TAG could not be pushed. GitHub refuses a tag whose workflow files differ from main's, so if main changed them during this run: on main, the Release run of that commit releases it; on a release branch, make .github/workflows match main's again (docs/maintaining.md)."
+            exit 1
+          fi
           gh release create "$TAG" --title "$TAG" --notes-file notes.md --latest assets/*
 
       - name: Replace the assets of an existing release
