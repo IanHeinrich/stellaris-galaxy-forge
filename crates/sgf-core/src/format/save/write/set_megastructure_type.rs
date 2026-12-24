@@ -3,10 +3,8 @@
 //! left taken off and what the new type's leaves written.
 
 use crate::cst::Node;
-use crate::format::save::write::construction::{
-    check, take_back, unheld, write_modifiers, write_rest,
-};
-use crate::format::save::write::flags::{add_flags, drop_flags, holder_edit, today};
+use crate::format::save::write::construction::{change, check};
+use crate::format::save::write::flags::{holder_edit, replace_flags, today};
 use crate::format::save::write::megastructure_links::{
     self, leaves, typed_rows_on, typed_rows_where,
 };
@@ -172,15 +170,8 @@ pub(crate) fn plan_set_type(
         };
         !kept(sharing, &|own| own.modifiers.contains(&item.timed.modifier))
     });
-    took.construction = take_back(plan, s, system, owner, &taking)?;
-    let mut adding = unheld(plan, s, system, &to.construction)?;
-    adding.deposits.clear();
-    if owner.is_none() {
-        adding.variables.clear();
-    }
-    write_modifiers(plan, s, kind, system, &adding)?;
-    write_rest(plan, s, system, owner, &adding)?;
-    wrote.construction = adding;
+    [took.construction, wrote.construction] =
+        change(plan, s, system, owner, [&taking, &to.construction])?;
 
     Ok(Planned {
         description: Message::new("ops.changed_megastructure_type")
@@ -239,13 +230,11 @@ fn swap_flags(
             given.push(flag.clone());
         }
     }
-    drop_flags(edit, |flag| taken.iter().any(|gone| gone == flag))?;
     let dated: Vec<(&str, String)> = given
         .iter()
         .map(|flag| (flag.as_str(), date.to_owned()))
         .collect();
-    if !dated.is_empty() {
-        add_flags(edit, &dated, place)?;
-    }
+    let gone = |flag: &str| taken.iter().any(|taken| taken == flag);
+    replace_flags(edit, gone, &dated, place)?;
     Ok((taken, given))
 }

@@ -261,7 +261,11 @@ impl Contents {
             })
             .collect();
         let (auras, in_auras) = auras(doc, system)?;
-        let listed_rifts = some_ids(&node, keys::ASTRAL_RIFTS, src);
+        let mut listed_rifts = Vec::new();
+        for id in some_ids(&node, keys::ASTRAL_RIFTS, src) {
+            let rift = live(doc, SavedTable::AstralRift, id)?;
+            listed_rifts.extend(rift.map(|rift| (SavedTable::AstralRift, id, rift.anchor)));
+        }
         let rifts = live_where(
             doc,
             SavedTable::AstralRift,
@@ -272,12 +276,7 @@ impl Contents {
         )?
         .into_iter()
         .map(|(id, rift)| (SavedTable::AstralRift, id, rift.anchor))
-        .chain(listed_rifts.iter().filter_map(|&id| {
-            live(doc, SavedTable::AstralRift, id)
-                .ok()
-                .flatten()
-                .map(|rift| (SavedTable::AstralRift, id, rift.anchor))
-        }))
+        .chain(listed_rifts)
         .fold(Vec::new(), |mut rifts: Vec<Dead>, rift| {
             if !rifts.iter().any(|taken| taken.1 == rift.1) {
                 rifts.push(rift);

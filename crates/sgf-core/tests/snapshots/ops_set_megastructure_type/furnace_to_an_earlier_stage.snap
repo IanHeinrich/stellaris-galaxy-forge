@@ -1,0 +1,103 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Changed megastructure #16 (orbital_arc_furnace_4) in Alari system #169 to orbital_arc_furnace_1
+inverse: SetMegastructureType { megastructure: 16, kind: "orbital_arc_furnace_4", kinds: ["orbital_arc_furnace_1", "orbital_arc_furnace_2", "orbital_arc_furnace_3", "orbital_arc_furnace_4"], marks: BodyMarks({}), from: MegastructureLeaves { body_flags: [], system_flags: [], country_flags: [], construction: MegastructureConstruction { modifiers: [], deposits: [ConstructionDeposit { body: 5, kind: "d_arc_furnace_1" }, ConstructionDeposit { body: 7, kind: "d_arc_furnace_1" }, ConstructionDeposit { body: 14, kind: "d_arc_furnace_1" }], variables: [] } }, to: MegastructureLeaves { body_flags: [], system_flags: [], country_flags: [], construction: MegastructureConstruction { modifiers: [], deposits: [ConstructionDeposit { body: 5, kind: "d_arc_furnace_4" }, ConstructionDeposit { body: 14, kind: "d_arc_furnace_4" }], variables: [] } } }
+
+--- gamestate
++++ gamestate
+@@ -80209,7 +80209,7 @@
+ 			entity=1
+ 			deposits=
+ 			{
+-				23 
++				16777217 
+ 			}
+ 		}
+ 		6=
+@@ -80266,6 +80266,10 @@
+ 			}
+ 			bombardment_damage=0
+ 			entity=1
++			deposits=
++			{
++				16777218 
++			}
+ 		}
+ 		8=
+ 		{
+@@ -80501,7 +80505,7 @@
+ 			entity=0
+ 			deposits=
+ 			{
+-				20 
++				20 16777219 
+ 			}
+ 		}
+ 		15=
+@@ -1076221,9 +1076225,33 @@
+ deposit=
+ {
+ 	0=none
+-	1=none
+-	2=none
+-	3=none
++	16777217=
++	{
++		type="d_arc_furnace_1"
++		deposit_holder=
++		{
++			type=0
++			id=5
++		}
++	}
++	16777218=
++	{
++		type="d_arc_furnace_1"
++		deposit_holder=
++		{
++			type=0
++			id=7
++		}
++	}
++	16777219=
++	{
++		type="d_arc_furnace_1"
++		deposit_holder=
++		{
++			type=0
++			id=14
++		}
++	}
+ 	4=none
+ 	5=none
+ 	6=none
+@@ -1076281,17 +1076309,9 @@
+ 		{
+ 			type=0
+ 			id=1
+-		}
+-	}
+-	23=
+-	{
+-		type="d_arc_furnace_4"
+-		deposit_holder=
+-		{
+-			type=0
+-			id=5
+ 		}
+ 	}
++	23=none
+ 	24=
+ 	{
+ 		type="d_engineering_3"
+@@ -1400884,7 +1400904,7 @@
+ 	16777231=none
+ 	16=
+ 	{
+-		type="orbital_arc_furnace_4"
++		type="orbital_arc_furnace_1"
+ 		coordinate=
+ 		{
+ 			x=10

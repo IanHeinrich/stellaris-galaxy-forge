@@ -40,11 +40,35 @@ fx_sphere_1 = {
 }
 fx_tank = {
 }
+fx_furnace_1 = {
+	on_build_complete = {
+		every_system_planet = {
+			limit = { is_star = no NOT = { has_deposit = fx_works_1 } }
+			add_deposit = fx_works_1
+		}
+	}
+}
+fx_furnace_2 = {
+	upgrade_from = { fx_furnace_1 }
+	on_build_complete = {
+		every_system_planet = {
+			limit = { is_star = no }
+			remove_deposit = fx_works_1
+			add_deposit = fx_works_2
+		}
+	}
+}
 ";
 
 /// Alari's star 0 of the 4.5 sample under row 16 of `kind`, owned by country 0.
 fn standing(kind: &str) -> Session {
+    standing_with(kind, |_| {})
+}
+
+/// [`standing`] with `edit` made too.
+fn standing_with(kind: &str, edit: impl FnOnce(&mut String)) -> Session {
     common::open_4_5_edited(|text| {
+        edit(text);
         let at = text
             .find("\nmegastructures=\n{\n")
             .expect("a megastructures table");
@@ -165,4 +189,98 @@ fn a_type_outside_the_linked_chains_gets_only_the_choices() {
         refusal.to_string(),
         "megastructure 16 cannot be changed: fx_tank isn't a stage of fx_swarm_2's build chain or of one linked to it"
     );
+}
+
+/// Stage 2 adds its modifier where stage 1's, the star's only one, goes. Both stages leave the
+/// owner's counter at 1.
+#[test]
+fn a_stage_change_swaps_the_bodys_only_modifier() {
+    let (_dir, gd) = install();
+    let mut session = standing_with("fx_swarm_1", |text| {
+        let insert = |text: &mut String, anchors: &[&str], lines: &str| {
+            let mut at = 0;
+            for anchor in anchors {
+                at += text[at..].find(anchor).expect("an anchor") + anchor.len();
+            }
+            text.insert_str(at, lines);
+        };
+        insert(
+            text,
+            &[
+                "\n\t\t0=\n\t\t{\n\t\t\tplanet_class=\"pc_g_star\"\n",
+                "\t\t\tbombardment_damage=0\n",
+            ],
+            "\t\t\ttimed_modifier=\n\t\t\t{\n\t\t\t\titems=\n\t\t\t\t{\n\t\t\t\t\t{\n\t\t\t\t\t\tmodifier=\"fx_swarm_1_mod\"\n\t\t\t\t\t\tdays=-1\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n",
+        );
+        insert(
+            text,
+            &[
+                "\ncountry=\n{\n\t0=\n\t{\n",
+                "\t\tvariables=\n\t\t{\n",
+                "\t\t\tastral_threads_scripted_rewards_mult=1\n",
+            ],
+            "\t\t\tfx_swarm_counter=1\n",
+        );
+    });
+    let op = Op::SetMegastructureType {
+        megastructure: 16,
+        kind: "fx_swarm_2".to_owned(),
+        kinds: Vec::new(),
+        marks: Default::default(),
+        from: MegastructureLeaves::default(),
+        to: MegastructureLeaves::default(),
+    };
+    let filled = with_body_marks(Some(&gd), &session, op);
+    session.apply(filled).expect("the next stage");
+    let after = common::written(&session);
+    let holds = |line: &str| {
+        after
+            .lines()
+            .any(|l| l.starts_with('+') && l.contains(line))
+    };
+    assert!(holds("modifier=\"fx_swarm_2_mod\""), "{after}");
+    assert!(!holds("modifier=\"fx_swarm_1_mod\""), "{after}");
+    assert!(!holds("fx_swarm_counter=0") && !holds("fx_swarm_counter=2"));
+}
+
+/// Each stage of the furnace gives every planet of its system a deposit of its own. Planet 5's
+/// only one, 23, is the old stage's.
+#[test]
+fn a_stage_change_swaps_the_planets_deposits() {
+    let (_dir, gd) = install();
+    for (old, new) in [(1, 2), (2, 1)] {
+        let mut session = standing_with(&format!("fx_furnace_{old}"), |text| {
+            let at = "\t23=\n\t{\n\t\ttype=";
+            let natural = format!("{at}\"d_minerals_2\"");
+            assert_eq!(text.matches(&natural).count(), 1);
+            *text = text.replace(&natural, &format!("{at}\"fx_works_{old}\""));
+        });
+        let op = Op::SetMegastructureType {
+            megastructure: 16,
+            kind: format!("fx_furnace_{new}"),
+            kinds: Vec::new(),
+            marks: Default::default(),
+            from: MegastructureLeaves::default(),
+            to: MegastructureLeaves::default(),
+        };
+        let filled = with_body_marks(Some(&gd), &session, op);
+        let Op::SetMegastructureType { from, to, .. } = &filled else {
+            panic!("{filled:?}");
+        };
+        for (leaves, stage) in [(from, old), (to, new)] {
+            let deposits = &leaves.construction.deposits;
+            let bodies: Vec<u32> = deposits.iter().map(|deposit| deposit.body).collect();
+            assert_eq!(bodies, (1..=14).collect::<Vec<u32>>(), "all but the star");
+            let kind = format!("fx_works_{stage}");
+            assert!(deposits.iter().all(|deposit| deposit.kind == kind));
+        }
+        session.apply(filled).expect("the other stage");
+        let after = common::written(&session);
+        let lines = |sign: char, kind: String| {
+            let line = |l: &&str| l.starts_with(sign) && l.contains(&kind);
+            after.lines().filter(line).count()
+        };
+        assert_eq!(lines('+', format!("\"fx_works_{new}\"")), 14);
+        assert_eq!(lines('-', format!("\"fx_works_{old}\"")), 1, "{after}");
+    }
 }

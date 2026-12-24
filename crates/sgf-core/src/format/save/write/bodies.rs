@@ -322,7 +322,7 @@ fn write_points(
         splice_coordinate(edit, x + step.0, y + step.1)?;
     }
     let steps: Vec<_> = ids.iter().map(|&body| (body, step_of(body))).collect();
-    carry_build_orders(plan, s, system, &steps)
+    carry_build_orders(plan, s, [system, system], &steps)
 }
 
 /// The `megastructures` rows of system `system` tied to a body of `bodies` by their `planet`,

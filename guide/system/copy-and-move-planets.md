@@ -33,8 +33,8 @@ move is one edit, so one undo puts it all back.
 
 - A planet takes its moons with it. A moon you cut on its own becomes a
   planet in the new system.
-- A planet takes its own mining or research station with it. Other
-  fleets stay where they are, even if they're parked at the planet.
+- A planet takes its mining or research station, its Orbital Ring and
+  any fleets parked there with it. Other fleets stay where they are.
 - Planets keep their names, so Meissa II can end up in Gilprim.
 - You can't move stars, occupied planets or planets with a
   megastructure, such as a habitat or an Arc Furnace.

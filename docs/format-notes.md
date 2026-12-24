@@ -1469,8 +1469,10 @@ for planets or deposits.
   in systems with no star body at the centre. Deep-space citadels stand
   wherever they were built.
 - An orbital ring is a starbase of level `starbase_level_orbital_ring_tier_<n>` and
-  type `sorbital_ring`, listed after the system's main starbase. Its entry
-  names no planet. In a 4.5.2 autosave its station fleet stands exactly on
+  type `sorbital_ring`, or that of its modules, such as `sorbital_habitation`
+  on most rings of the late saves, so only the level tells a ring. It is
+  listed after the system's main starbase. Its entry names no planet. In a
+  4.5.2 autosave its station fleet stands exactly on
   its planet's coordinate, and two links tie the two: the fleet's
   `movement_manager.orbit.orbitable.planet` names the planet, and the
   planet's `orbital_defence` names the station fleet. Every starbase's

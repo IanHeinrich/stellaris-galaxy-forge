@@ -32,7 +32,7 @@ pub(crate) fn set(
     }
     let names: Vec<&str> = variables.iter().map(|v| v.name.as_str()).collect();
     let value = |i: usize| coord(variables[i].value);
-    write(edit, place, &names, value, |i, _| Some(value(i)))
+    write(edit, place, &names, &[], value, |i, _| Some(value(i)))
 }
 
 /// Set each of `variables` that country `edit` holds none of, as [`set`] does; a held one keeps
@@ -44,7 +44,7 @@ pub(crate) fn add_missing(edit: &mut Edit, variables: &[ScriptVariable]) -> Resu
     let names: Vec<&str> = variables.iter().map(|v| v.name.as_str()).collect();
     let fresh = |i: usize| coord(variables[i].value);
     let held = |_, held: &str| Some(held.to_owned());
-    write(edit, &place::country::VARIABLES, &names, fresh, held)?;
+    write(edit, &place::country::VARIABLES, &names, &[], fresh, held)?;
     Ok(())
 }
 
@@ -62,11 +62,20 @@ pub(crate) fn check(variables: &[ScriptVariable]) -> Result<(), OpError> {
 
 /// Raise each of `steps`: a held one to its sum, a new one written as the step.
 pub(crate) fn raise(edit: &mut Edit, steps: &[VariableStep]) -> Result<(), OpError> {
+    raise_beside(edit, steps, &[])
+}
+
+/// [`raise`], in the same edit as the removal of the lines `gone`.
+fn raise_beside(edit: &mut Edit, steps: &[VariableStep], gone: &[Span]) -> Result<(), OpError> {
+    if steps.is_empty() {
+        return Ok(());
+    }
     let names: Vec<&str> = steps.iter().map(|step| step.variable.as_str()).collect();
     write(
         edit,
         &place::country::VARIABLES,
         &names,
+        gone,
         |i| steps[i].by.to_string(),
         |i, held| Some(coord(held.parse::<f64>().ok()? + f64::from(steps[i].by))),
     )?;
@@ -75,11 +84,13 @@ pub(crate) fn raise(edit: &mut Edit, steps: &[VariableStep]) -> Result<(), OpErr
 
 /// Write each of `names`, by its index: a new one as `fresh` gives it, before the first name
 /// after it, and in a block at `place` when the entity has none; a held one as `from_held`
-/// gives it from the text held, which answers `None` when that text is no number.
+/// gives it from the text held, which answers `None` when that text is no number. The lines
+/// `gone`, which the same edit removes, count as not held.
 fn write(
     edit: &mut Edit,
     place: &Place,
     names: &[&str],
+    gone: &[Span],
     fresh: impl Fn(usize) -> String,
     from_held: impl Fn(usize, &str) -> Option<String>,
 ) -> Result<(Held, bool), OpError> {
@@ -106,6 +117,7 @@ fn write(
     let lines: Vec<(String, Node)> = block
         .children()
         .iter()
+        .filter(|line| !gone.contains(&line.span()))
         .filter_map(|line| Some((line.key_str(&edit.buf)?.to_owned(), line.clone())))
         .collect();
     let mut before = Vec::new();
@@ -178,8 +190,21 @@ pub(crate) fn take_back(
     owner: u32,
     steps: &[VariableStep],
 ) -> Result<Vec<VariableStep>, OpError> {
-    let Some(country) = live(&s.doc, SavedTable::Country, owner)? else {
-        return Ok(Vec::new());
+    change(plan, s, owner, [steps, &[]])
+}
+
+/// Lower `lowering` on country `owner` as [`take_back`] does and raise `raising`, which names
+/// other variables, in one edit of its block. Returns the steps lowered.
+pub(crate) fn change(
+    plan: &mut Plan,
+    s: &Session,
+    owner: u32,
+    [lowering, raising]: [&[VariableStep]; 2],
+) -> Result<Vec<VariableStep>, OpError> {
+    let country = match live(&s.doc, SavedTable::Country, owner)? {
+        Some(country) => country,
+        None if raising.is_empty() => return Ok(Vec::new()),
+        None => return Err(OpError::UnknownCountry(owner)),
     };
     let loaded: Option<(Node, &[u8])> = match country.anchor {
         Anchor::Original(span) => {
@@ -200,11 +225,12 @@ pub(crate) fn take_back(
 
     let edit = plan.edit_country(&s.doc, owner)?;
     let Some(block) = edit.entity()?.find(keys::VARIABLES, &edit.buf).cloned() else {
+        raise(edit, raising)?;
         return Ok(Vec::new());
     };
     let mut lowered = Vec::new();
     let mut changes: Vec<(Span, Option<String>)> = Vec::new();
-    for step in steps {
+    for step in lowering {
         let Some((line, span, left)) = lowered_line(&block, &edit.buf, step) else {
             continue;
         };
@@ -216,8 +242,12 @@ pub(crate) fn take_back(
         changes.push(change);
         lowered.push(step.clone());
     }
-    let gone = changes.iter().filter(|(_, value)| value.is_none()).count();
-    if gone == block.children().len() && !had_block {
+    let gone: Vec<Span> = changes
+        .iter()
+        .filter(|(_, value)| value.is_none())
+        .map(|&(span, _)| span)
+        .collect();
+    if gone.len() == block.children().len() && !had_block && raising.is_empty() {
         edit.bytes().remove_statement(block.span());
         return Ok(lowered);
     }
@@ -227,6 +257,7 @@ pub(crate) fn take_back(
             None => edit.bytes().remove_statement(span),
         }
     }
+    raise_beside(edit, raising, &gone)?;
     Ok(lowered)
 }
 
