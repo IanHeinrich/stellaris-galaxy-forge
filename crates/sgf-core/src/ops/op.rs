@@ -923,8 +923,9 @@ pub enum Op {
     /// species, traits and flags stay. When the game starts a story from one of their traits, as it
     /// does from Keides', the new empire also gets each flag that stops it which the old one holds,
     /// with its value, and the old one keeps them. When the old empire counts how far a leader with
-    /// one of their traits has come, as it does for Orun Veyth, the new one gets the count and the
-    /// flag beside it in the same way, unless it has its own. The deposit that count works through,
+    /// one of their traits has come, as it does for Orun Veyth, the new one gets the count,
+    /// or keeps its own when that is as high or higher, and the flag beside it in the same way. The
+    /// deposit that count works through,
     /// as Th'aal Hask'Guron's does, is added to the new empire's capital as [`Op::AddParagon`] adds
     /// one, and the old capital keeps its own. An event [`Op::RemoveLeader`] would take goes over
     /// with the days it has left, and its flag with it, where

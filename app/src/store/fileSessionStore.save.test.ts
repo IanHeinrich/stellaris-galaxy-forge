@@ -213,6 +213,29 @@ describe("Steam Cloud", () => {
     expect(mockedIpc.saveAs).toHaveBeenCalledWith("C:/saves/other.sav");
     expect(session().cloud).toBe(false);
   });
+
+  it("saveAs asks when the check on the picked path fails", async () => {
+    await session().openSave(OPEN_RESULT.path);
+    withIssues([]);
+    mockedIpc.saveDialog.mockResolvedValue(CLOUD_PATH);
+    mockedIpc.isCloudSave.mockRejectedValue(new Error("no access"));
+    mockedIpc.saveAs.mockResolvedValueOnce(saveResult({ path: CLOUD_PATH }));
+    answers.saveAnyway = false;
+    await session().saveAs();
+    expect(asked.map(wording)).toEqual([
+      {
+        title: "A check before saving failed",
+        question:
+          "Galaxy Forge couldn't check whether this file is in Steam's cloud folder. Steam can overwrite a file there with the cloud copy. Save anyway?",
+        ok: "Save anyway",
+      },
+    ]);
+    expect(mockedIpc.saveAs).not.toHaveBeenCalled();
+
+    answers.saveAnyway = true;
+    await session().saveAs();
+    expect(mockedIpc.saveAs).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("Stellaris running", () => {
@@ -308,11 +331,36 @@ describe("Stellaris running", () => {
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
   });
 
-  it("a game that can't be looked for saves as if it were closed", async () => {
-    mockedIpc.stellarisPid.mockRejectedValue(new Error("no access"));
-    await session().save();
+  const NO_ANSWER = new Error("no access");
 
-    expect(asked).toEqual([]);
+  it.each([
+    [
+      "the game running",
+      () => mockedIpc.stellarisPid.mockRejectedValue(NO_ANSWER),
+      "Galaxy Forge couldn't check whether Stellaris is running. Stellaris can save over this file while it runs and undo your edits. Save anyway?",
+    ],
+    [
+      "edits turned off",
+      () => mockedIpc.turnedOffEdits.mockRejectedValue(NO_ANSWER),
+      "Galaxy Forge couldn't check whether any of your edits are turned off. A turned off edit can damage the save. Save anyway?",
+    ],
+    [
+      "an edit that crashed",
+      () => mockedIpc.editCrashed.mockRejectedValue(NO_ANSWER),
+      'Galaxy Forge couldn\'t check whether one of your changes is incomplete. To leave this file as it is, click Cancel and save a copy with "Save as…". Save anyway?',
+    ],
+  ])("a check for %s that fails asks", async (_, fails, question) => {
+    fails();
+    answers.saveAnyway = false;
+    await session().save();
+    expect(asked.map(wording)).toEqual([
+      { title: "A check before saving failed", question, ok: "Save anyway" },
+    ]);
+    expect(mockedIpc.save).not.toHaveBeenCalled();
+
+    answers.saveAnyway = true;
+    await session().save();
+    expect(asked).toHaveLength(2);
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
   });
 });

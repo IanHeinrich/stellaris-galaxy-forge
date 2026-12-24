@@ -125,15 +125,17 @@ she is until it ends. If you move or dismiss her here, the story can't be
 finished as the game meant.
 
 You can add the other paragons with a story, but it won't start, and their
-row says so before you click Add. The game can still bring a second Zadigal
-or Captain Ness through their own stories. If an empire has already found
+row says so before you click Add. The game can still bring a second Zadigal,
+Captain Ness, Oracle, Oakenstalk, Caretaker AX7-b, S.I.D.N.I. or Nameless
+Apostate through their own stories. If an empire has already found
 Keides's capsule, leave him to the game, because adding him stops his story
 there.
 
 Adding Th'aal Hask'Guron also puts a Trophy Hall on the empire's capital, if
 the capital is on a planet. When you move Th'aal, the new empire's capital
 gets one too. Orun Veyth, Unit Solace and Th'aal keep their progress when you
-move them to another empire.
+move them to another empire. If that empire already has more progress with
+them, it keeps its own.
 
 Gray turns into a ship or an army, so the game has to make them itself.
 Open your own empire's page and click Add on Gray's row. Save, load the save

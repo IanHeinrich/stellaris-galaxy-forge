@@ -4,15 +4,17 @@ vi.mock("../api/ipc");
 vi.mock("../api/events");
 
 import type { BackupRow } from "../generated/BackupRow";
+import type { EditResult } from "../generated/EditResult";
 import type { OpenResult } from "../generated/OpenResult";
 import { recentKey } from "../lib/openRows";
 import { backupRow, campaignSave, detail, saveMeta, TERRAN } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { later, until } from "../test/wait";
 import { useEditorStore } from "./editorStore";
-import { OPEN_RESULT, saveResult } from "./fixture";
+import { editResult, OPEN_RESULT, saveResult } from "./fixture";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
+import { useIssuesStore } from "./issuesStore";
 import { useLayoutStore } from "./layoutStore";
 import { showFileBackups } from "./openScreenStore";
 import { listed, screen } from "./openScreenStore.fixture";
@@ -32,6 +34,8 @@ const RESTORED: OpenResult = {
     systems: OPEN_RESULT.galaxy.systems.filter((s) => s.id !== 3),
   },
 };
+
+const DROPPED = "Your last change wasn't made because the open file was replaced first.";
 
 /** What the last restore asked, as one text. */
 const question = () => wording(asked.at(-1)!).question;
@@ -329,6 +333,94 @@ describe("restoring the open file", () => {
 
     expect(session().path).toBe(OTHER);
     expect(useGalaxyStore.getState().systems.has(3)).toBe(true);
+  });
+
+  it("drops an edit, an undo and a redo asked for while it writes, and says so", async () => {
+    const written = later<{ written: boolean; opened: OpenResult }>();
+    mockedIpc.restoreBackup.mockReturnValueOnce(written.promise);
+    const restoring = screen().restore(BACKUP);
+    await until(() => expect(mockedIpc.restoreBackup).toHaveBeenCalled());
+    mockedIpc.applyOp.mockClear();
+    const { applyOp, undo, redo, undoTo, redoTo } = useEditorStore.getState();
+    const editing = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    const stepping = [undo(), redo(), undoTo(0), redoTo(9)];
+
+    written.land({ written: true, opened: RESTORED });
+    await Promise.all([restoring, ...stepping]);
+    expect(await editing).toBe(false);
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+    expect(mockedIpc.undo).not.toHaveBeenCalled();
+    expect(mockedIpc.redo).not.toHaveBeenCalled();
+    expect(session()).toMatchObject({ dirty: false, notice: DROPPED });
+
+    await edit();
+    expect(mockedIpc.applyOp).toHaveBeenCalledOnce();
+    expect(session().dirty).toBe(true);
+  });
+
+  it("leaves an edit asked for meanwhile to be made when the backup is refused", async () => {
+    const tried = later<void>();
+    mockedIpc.restoreBackup.mockImplementationOnce(async () => {
+      await tried.promise;
+      throw { kind: "io", message: detail("Damaged.") };
+    });
+    const restoring = screen().restore(BACKUP);
+    await until(() => expect(mockedIpc.restoreBackup).toHaveBeenCalled());
+    mockedIpc.applyOp.mockClear();
+    const editing = edit();
+    tried.land();
+    await Promise.all([restoring, editing]);
+    expect(mockedIpc.applyOp).toHaveBeenCalledOnce();
+  });
+
+  it("drops an edit still waiting when another document opens", async () => {
+    mockedIpc.applyOp.mockClear();
+    const landed = later<EditResult>();
+    mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
+    const { applyOp } = useEditorStore.getState();
+    const first = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    const second = applyOp({ type: "MoveSystem", system: 0, x: 2, y: 2 });
+    await until(() => expect(mockedIpc.applyOp).toHaveBeenCalled());
+    mockedIpc.openDocument.mockResolvedValueOnce({ ...OPEN_RESULT, path: OTHER });
+    await session().openSave(OTHER);
+    landed.land(editResult());
+    await first;
+    expect(await second).toBe(false);
+    expect(mockedIpc.applyOp).toHaveBeenCalledOnce();
+    expect(session()).toMatchObject({ path: OTHER, notice: DROPPED });
+  });
+
+  it("waits for an edit still being applied", async () => {
+    const landed = later<EditResult>();
+    mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
+    const editing = useEditorStore
+      .getState()
+      .applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    const restoring = screen().restore(BACKUP);
+    await until(() => expect(session().saving).toBe(true));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
+
+    landed.land(editResult());
+    await Promise.all([editing, restoring]);
+    expect(mockedIpc.restoreBackup).toHaveBeenCalledOnce();
+    expect(session().dirty).toBe(false);
+    expect(useEditorStore.getState().history).toEqual({ undo: [], redo: [] });
+  });
+
+  it("is not tried once another document was opened while it waited for an edit", async () => {
+    const landed = later<EditResult>();
+    mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
+    const editing = useEditorStore
+      .getState()
+      .applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    const restoring = screen().restore(BACKUP);
+    await until(() => expect(session().saving).toBe(true));
+    useIssuesStore.getState().load([]);
+    landed.land(editResult());
+    await Promise.all([editing, restoring]);
+    expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
+    expect(session().saving).toBe(false);
   });
 
   it("ignores the watcher while it writes", async () => {

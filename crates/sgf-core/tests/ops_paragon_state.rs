@@ -249,31 +249,33 @@ fn a_leader_whose_trait_counts_takes_the_count_along() {
     assert!(!country(&session, OTHER).contains("revenant"));
 }
 
-/// One who served there before left a count, a flag and a hall behind.
+/// One who served there before left a count, a flag and a hall behind. The leader brings 3.
 #[test]
-fn an_empire_that_counts_already_keeps_its_own() {
+fn an_empire_that_counts_already_has_the_larger_count() {
     for progress in [REVENANT, CAREGIVER, CHAMPION] {
         let [_, flag, count] = progress;
-        let mut session = served(progress);
-        let theirs = NewParagon {
-            country_flags: vec![flag.to_owned()],
-            variables: vec![variable(count, 5.0)],
-            capital_deposits: vec![HALL.to_owned()],
-            custom_description: Some("sgf_someone_else".to_owned()),
-            event_target: None,
-            flags: Vec::new(),
-            ..jariden()
-        };
-        session.apply(add(SETTLED, theirs)).expect("another");
-        let mut session = common::reopened(&mut session);
-        let held = halls(&session);
-        let result = common::diff::round_trip_step(&mut session, count, moved(SETTLED));
-        assert!(matches!(result.inverse, Op::RestoreEntities { .. }));
-        let now = variables(&session, SETTLED);
-        let counts = now.iter().filter(|line| line.starts_with(count));
-        assert_eq!(counts.collect::<Vec<_>>(), [&format!("{count}=5")]);
-        assert_eq!(country(&session, SETTLED).matches(flag).count(), 1);
-        assert_eq!(halls(&session), held);
+        for (held_count, after) in [(5.0, "5"), (0.0, "3"), (3.0, "3")] {
+            let mut session = served(progress);
+            let theirs = NewParagon {
+                country_flags: vec![flag.to_owned()],
+                variables: vec![variable(count, held_count)],
+                capital_deposits: vec![HALL.to_owned()],
+                custom_description: Some("sgf_someone_else".to_owned()),
+                event_target: None,
+                flags: Vec::new(),
+                ..jariden()
+            };
+            session.apply(add(SETTLED, theirs)).expect("another");
+            let mut session = common::reopened(&mut session);
+            let held = halls(&session);
+            let result = common::diff::round_trip_step(&mut session, count, moved(SETTLED));
+            assert!(matches!(result.inverse, Op::RestoreEntities { .. }));
+            let now = variables(&session, SETTLED);
+            let counts = now.iter().filter(|line| line.starts_with(count));
+            assert_eq!(counts.collect::<Vec<_>>(), [&format!("{count}={after}")]);
+            assert_eq!(country(&session, SETTLED).matches(flag).count(), 1);
+            assert_eq!(halls(&session), held);
+        }
     }
 }
 

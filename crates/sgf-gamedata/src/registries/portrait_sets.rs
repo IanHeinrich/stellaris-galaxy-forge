@@ -1,7 +1,12 @@
 //! `common/portrait_sets`: the portraits a species of each class can have.
 
-use crate::install::script::{Def, list_items};
-use crate::registries::registry::{FromDef, Registry};
+use std::sync::Arc;
+
+use crate::Diagnostic;
+use crate::install::layers::Layout;
+use crate::install::script::{self, Def, Variables, list_items};
+use crate::registries::registry::{self, FromDef, Registry};
+use crate::registries::species_classes::SpeciesClassDef;
 
 pub type PortraitSets = Registry<PortraitSetDef>;
 
@@ -38,6 +43,38 @@ impl FromDef for PortraitSetDef {
             conditional,
         }
     }
+}
+
+/// Every portrait set, with a diagnostic for one of no class, and for finding none at all when a
+/// species class then has no portraits. One can list its own, as those of an earlier game or of a
+/// mod may.
+pub(crate) fn load(
+    layout: &Layout,
+    globals: &Arc<Variables>,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> PortraitSets {
+    let defs = script::parse_dir(layout, PortraitSetDef::DIR, globals, diagnostics);
+    let sets: PortraitSets = registry::from_defs(&defs);
+    for (key, set) in sets.entries() {
+        if set.species_class.is_none() {
+            diagnostics.push(Diagnostic::Unreadable {
+                file: defs[key].file.clone(),
+                reason: format!("portrait set {key} has no species_class"),
+            });
+        }
+    }
+    let bare = || {
+        let classes = script::parse_dir(layout, SpeciesClassDef::DIR, globals, &mut Vec::new());
+        let lists = |def: &Def| def.node.find("portraits", &def.src).is_some();
+        classes.values().any(|class| !lists(class))
+    };
+    if sets.is_empty() && bare() {
+        diagnostics.push(Diagnostic::Unreadable {
+            file: layout.install.join(PortraitSetDef::DIR),
+            reason: "no portrait sets found".to_owned(),
+        });
+    }
+    sets
 }
 
 /// The portraits a rolled species of `class` can have, those on a condition only when it has no

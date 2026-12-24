@@ -200,8 +200,9 @@ pub struct NewSpecies {
 }
 
 /// What tells a paragon from other leaders in a save, for
-/// [`get_paragon_presence`](crate::entity::get_paragon_presence): the same fields of their
-/// [`NewParagon`].
+/// [`get_paragon_presence`](crate::entity::get_paragon_presence). Those read from the
+/// scripts leave out an `event_target` of their [`NewParagon`] that the game saves on the template
+/// it copies them from, because in its saves that names someone else.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ParagonHints {

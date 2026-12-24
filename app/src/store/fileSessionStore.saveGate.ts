@@ -2,7 +2,7 @@ import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import { documentCapabilities } from "../lib/capabilities";
 import type { Issue } from "../generated/Issue";
-import { t } from "../lib/i18n";
+import { t, type MessageKey } from "../lib/i18n";
 import { blocksSave, issueMessage } from "../lib/issues";
 import { turnedOffLines } from "../lib/knownProblems";
 import { CLOUD_SAVE_ANYWAY } from "../lib/sessionCopy";
@@ -101,11 +101,13 @@ export async function confirmIssues(
 
 /**
  * Resolves true when the document may be saved with the edits it has had since the last save that
- * are turned off now: there are none, the user agreed to these, or agrees now.
+ * are turned off now: there are none, the user agreed to these, or agrees now. A check that fails
+ * asks too.
  */
 export async function confirmTurnedOff(session: SessionApi): Promise<boolean> {
   const { getState, setState } = session;
-  const edits = await ipc.turnedOffEdits().catch(() => []);
+  const edits = await ipc.turnedOffEdits().catch(() => null);
+  if (edits === null) return askUnchecked(session, "status.check_failed.turned_off");
   if (edits.length === 0) return true;
   const agreed = JSON.stringify([edits, useKnownProblemsStore.getState().problems]);
   if (getState().turnedOffAcknowledged === agreed) return true;
@@ -120,10 +122,12 @@ export async function confirmTurnedOff(session: SessionApi): Promise<boolean> {
 
 /**
  * Resolves true when the document may be saved over its own file: no crash may have left it half
- * changed, or the user agrees now.
+ * changed, or the user agrees now. A check that fails asks too.
  */
 export async function confirmEditCrashed(session: SessionApi): Promise<boolean> {
-  if (!(await ipc.editCrashed().catch(() => false))) return true;
+  const crashed = await ipc.editCrashed().catch(() => null);
+  if (crashed === null) return askUnchecked(session, "status.check_failed.edit_crashed");
+  if (!crashed) return true;
   return askSaveAnyway(session, {
     title: "status.edit_crashed.title",
     question: "status.edit_crashed.question",
@@ -183,11 +187,13 @@ export async function checkSave<T>(
 /**
  * Resolves true when the document may be written while Stellaris runs: it is not a file the game
  * writes, the game is not running, the user agreed for this run of the game, or agrees now.
+ * A check that fails asks too.
  */
 export async function confirmGameRunning(session: SessionApi): Promise<boolean> {
   const { getState, setState } = session;
   if (!documentCapabilities(getState()).game_writes) return true;
-  const pid = await ipc.stellarisPid().catch(() => null);
+  const pid = await ipc.stellarisPid().catch(() => undefined);
+  if (pid === undefined) return askUnchecked(session, "status.check_failed.game_running");
   if (pid === null || getState().gameAcknowledged === pid) return true;
   const ok = await askSaveAnyway(session, {
     title: "status.game_running.title",
@@ -195,6 +201,11 @@ export async function confirmGameRunning(session: SessionApi): Promise<boolean> 
   });
   if (ok) setState({ gameAcknowledged: pid });
   return ok;
+}
+
+/** Resolves true when the document may be written though a check failed, as `question` says. */
+export function askUnchecked(session: SessionApi, question: MessageKey): Promise<boolean> {
+  return askSaveAnyway(session, { title: "status.check_failed.title", question });
 }
 
 /** Resolves true when the save may be written with `findings`, links its edits left disagreeing. */

@@ -61,6 +61,10 @@ After "Save anyway", Galaxy Forge doesn't warn again until you close the
 file or restart Stellaris. Cancel writes nothing. Scenarios get no
 warning, because the game only reads them.
 
+If Galaxy Forge can't check whether Stellaris is running, it says so and
+asks before it saves. Close Stellaris if it is open, then click "Save
+anyway". It asks in the same way when another check before saving fails.
+
 ## When the file changes on disk
 
 Galaxy Forge notices when another program saves the file you have open,
@@ -132,6 +136,8 @@ restored file.
 
 If Stellaris is running, quit to the main menu or close it before you
 play the restored save. Stellaris can save over the file while it runs.
+If Galaxy Forge can't check whether Stellaris is running, the question
+before the restore says so.
 
 - "Edits not recorded" means Galaxy Forge has no list of edits for that
   backup, because an older version, another computer or the

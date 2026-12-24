@@ -129,22 +129,34 @@ pub async fn save_details(path: String) -> Result<GalaxySettings, SgfError> {
     blocking(move || archive::read_galaxy_settings(&path).map_err(SgfError::from)).await?
 }
 
-/// The paths in `paths` that are not a file on disk.
+/// The paths in `paths` that are not a file on disk, without any that couldn't be looked at.
+/// Fails when that is all of them.
 #[tauri::command]
 pub async fn missing_paths(paths: Vec<String>) -> Result<Vec<String>, SgfError> {
     blocking(move || {
-        paths
-            .into_iter()
-            .filter(|path| !Path::new(path).is_file())
-            .collect()
+        let mut missing = Vec::new();
+        let mut unread = Vec::new();
+        let asked = paths.len();
+        for path in paths {
+            match library::is_file(Path::new(&path)) {
+                Ok(true) => {}
+                Ok(false) => missing.push(path),
+                Err(e) => unread.push(e),
+            }
+        }
+        match unread.pop() {
+            Some(e) if unread.len() + 1 == asked => Err(io_error(e)),
+            _ => Ok(missing),
+        }
     })
-    .await
+    .await?
 }
 
-/// Whether `path` lies under a Steam Cloud save directory (see `SaveFile::cloud`).
+/// Whether `path` lies under a Steam Cloud save directory (see `SaveFile::cloud`). Fails when it
+/// lies under a Steam folder that couldn't be read.
 #[tauri::command]
-pub fn is_cloud_save(path: String) -> bool {
-    library::is_cloud_save(Path::new(&path))
+pub fn is_cloud_save(path: String) -> Result<bool, SgfError> {
+    library::check_cloud_save(Path::new(&path)).map_err(io_error)
 }
 
 /// Every other scenario in the directory of `path`, as file name and header `name`.

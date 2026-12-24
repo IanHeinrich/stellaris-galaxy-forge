@@ -1,6 +1,8 @@
 //! The listing IPC commands end to end, through the mock runtime: saves, campaigns and
 //! scenarios on disk, read without a session.
 
+use std::path::{Path, PathBuf};
+
 use serde_json::json;
 use sgf_core::archive::GalaxySettings;
 use sgf_core::format::scenario::listings::{ScenarioListings, ScenarioSource};
@@ -121,6 +123,95 @@ fn missing_paths_returns_only_the_paths_that_are_not_files() {
     )
     .expect("missing paths");
     assert_eq!(missing, [gone, folder]);
+}
+
+/// A folder with a name too long to be one, which the system refuses to look at.
+fn unreadable() -> PathBuf {
+    std::env::temp_dir().join("x".repeat(300))
+}
+
+#[test]
+fn missing_paths_fails_when_it_can_tell_of_none() {
+    let w = webview();
+    let unread = unreadable();
+    let unread = unread.to_str().expect("a path");
+    let missing =
+        |paths: &[&str]| invoke::<Vec<String>>(&w, "missing_paths", json!({ "paths": paths }));
+    assert_eq!(kind(missing(&[unread])), ErrorKind::Io);
+    let gone = "no/such/file.sav";
+    assert_eq!(missing(&[unread, gone]).expect("the other"), [gone]);
+    assert_eq!(missing(&[]).expect("none asked of"), [""; 0]);
+}
+
+/// Lets nobody list the folder `dir`, or everybody again.
+fn set_listable(dir: &Path, listable: bool) {
+    #[cfg(windows)]
+    {
+        const EVERYONE: &str = "*S-1-1-0";
+        let rule = match listable {
+            true => ["/remove:d".to_owned(), EVERYONE.to_owned()],
+            false => ["/deny".to_owned(), format!("{EVERYONE}:(RD)")],
+        };
+        let run = std::process::Command::new("icacls")
+            .arg(dir)
+            .args(rule)
+            .output()
+            .expect("icacls");
+        assert!(run.status.success(), "{run:?}");
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = if listable { 0o755 } else { 0o000 };
+        std::fs::set_permissions(dir, std::fs::Permissions::from_mode(mode)).expect("chmod");
+    }
+}
+
+/// Steam is found by `STEAM_PATH`, which this process shares between its tests, so the test runs
+/// itself again in one of its own for each Steam folder.
+#[test]
+fn is_cloud_save_fails_only_for_a_file_in_a_steam_folder_it_cannot_read() {
+    const NAME: &str =
+        "listing::is_cloud_save_fails_only_for_a_file_in_a_steam_folder_it_cannot_read";
+    const EXPECTED: &str = "SGF_TEST_CLOUD";
+    let saves = "userdata/1/281990/remote/save games/a.sav";
+    let Ok(expected) = std::env::var(EXPECTED) else {
+        let steam = tempfile::tempdir().expect("tempdir");
+        let cloud = tempfile::tempdir().expect("tempdir");
+        let own = cloud.path().join(saves);
+        std::fs::create_dir_all(own.parent().expect("a folder")).expect("the cloud folder");
+        let run = |root: &Path, expected: &str| {
+            let run = std::process::Command::new(std::env::current_exe().expect("this test"))
+                .args([NAME, "--exact"])
+                .env("STEAM_PATH", root)
+                .env(EXPECTED, expected)
+                .output()
+                .expect("run");
+            let said = String::from_utf8_lossy(&run.stdout).into_owned();
+            (run.status.success() && said.contains("1 passed"), said)
+        };
+        let userdata = cloud.path().join("userdata");
+        let gone = run(&steam.path().join("gone"), "no");
+        let empty = run(steam.path(), "no");
+        let read = run(cloud.path(), "yes");
+        set_listable(&userdata, false);
+        let unread = run(cloud.path(), "fails");
+        set_listable(&userdata, true);
+        for (passed, said) in [gone, empty, read, unread] {
+            assert!(passed, "{said}");
+        }
+        return;
+    };
+    let w = webview();
+    let cloud = |path: &Path| invoke::<bool>(&w, "is_cloud_save", json!({ "path": path }));
+    let steam = PathBuf::from(std::env::var_os("STEAM_PATH").expect("a Steam folder"));
+    let inside = cloud(&steam.join(saves));
+    match expected.as_str() {
+        "yes" => assert_eq!(inside, Ok(true)),
+        "no" => assert_eq!(inside, Ok(false)),
+        _ => assert_eq!(kind(inside), ErrorKind::Io),
+    }
+    assert_eq!(cloud(Path::new(SAMPLE)), Ok(false), "a file elsewhere");
 }
 
 #[test]

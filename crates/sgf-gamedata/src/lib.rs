@@ -82,8 +82,8 @@ use registries::species_classes::LeaderAges;
 use registries::star_classes::StarClass;
 use registries::{
     ambient_objects, civics, colors, council_positions, flags, gfx, leader_classes, planet_lists,
-    portraits, pre_ftl_ages, registry, section_templates, star_names, starbase_levels,
-    strategic_resources, traits,
+    portrait_sets, portraits, pre_ftl_ages, registry, section_templates, star_names,
+    starbase_levels, strategic_resources, traits,
 };
 use sgf_core::library::IgnoredGameDataPath;
 use sgf_core::message::Message;
@@ -610,7 +610,7 @@ impl GameData {
         let authorities = registry::load_in_order(&layout, &vars, &mut diagnostics);
         let governments = registry::load_in_order(&layout, &vars, &mut diagnostics);
         let civics = civics::load(&layout, &vars);
-        let portrait_sets = registry::load(&layout, &vars, &mut diagnostics);
+        let portrait_sets = portrait_sets::load(&layout, &vars, &mut diagnostics);
         let species_archetypes = registry::load(&layout, &vars, &mut diagnostics);
         let species_classes = registry::load(&layout, &vars, &mut diagnostics);
         meter.step("flag_catalogue");

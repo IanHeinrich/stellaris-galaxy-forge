@@ -13,6 +13,7 @@ import { copyPath, fileName, isUnder, joinPath, samePath } from "../lib/paths";
 import type { FileSessionState } from "./fileSessionStore";
 import {
   askChangedOnDisk,
+  askUnchecked,
   checkSave,
   confirmCloudWrite,
   confirmCopy,
@@ -155,7 +156,10 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
   };
 }
 
-/** Asks where a file goes, starting at `defaultPath`, and again when Steam Cloud may overwrite it; null when the user cancelled either. */
+/**
+ * Asks where a file goes, starting at `defaultPath`, and again when Steam Cloud may overwrite it or
+ * the check for that fails; null when the user cancelled either.
+ */
 async function pickPath(
   session: SessionApi,
   defaultPath: string | undefined,
@@ -163,7 +167,10 @@ async function pickPath(
 ): Promise<string | null> {
   const chosen = await saveDialog({ defaultPath, filters: [filter] });
   if (chosen === null) return null;
-  const cloud = await ipc.isCloudSave(chosen).catch(() => false);
+  const cloud = await ipc.isCloudSave(chosen).catch(() => null);
+  if (cloud === null) {
+    return (await askUnchecked(session, "status.check_failed.cloud_save")) ? chosen : null;
+  }
   return !cloud || (await confirmCloudWrite(session, chosen)) ? chosen : null;
 }
 
