@@ -284,16 +284,11 @@ fn an_add_counts_what_it_cannot_write_apart_from_what_it_cannot_judge() {
             (0, 1),
         ),
         (
-            "country_event = { id = fx.9 scopes = { from = prev } }".to_owned(),
-            (1, 0),
-        ),
-        (
             "spawn_megastructure = { type = fx_other }".to_owned(),
             (0, 1),
         ),
     ] {
-        let event = "country_event = { id = fx.9 }";
-        assert_eq!(counted(&effects, event), expected, "{effects}");
+        assert_eq!(counted(&effects, ""), expected, "{effects}");
     }
 }
 
@@ -306,6 +301,7 @@ fn the_games_own_structures_count_only_what_their_build_would_do() {
     };
     let mut session = common::open_4_5();
     assert_eq!(counts(gd, &session, "orbital_arc_furnace_1", 1), (0, 0));
+    assert_eq!(counts(gd, &session, "grand_archive_0", 1), (0, 0));
     assert_eq!(
         counts(gd, &session, "dyson_sphere_disco_restored", 1),
         (0, 1)
@@ -408,22 +404,62 @@ fn an_event_reads_its_scopes_from_what_fires_it() {
             text(&["fx.1: AddModifier { modifier: \"fx_mark\", days: -1 } on from"])
         )
     );
-    for (scopes, named) in [
-        (
-            "scopes = { from = event_target:fx }",
-            "from = event_target:fx",
-        ),
-        ("scopes = { from = prev }", "from = prev"),
+    for scopes in [
+        "scopes = { from = event_target:fx }",
+        "scopes = { from = prev }",
     ] {
         assert_eq!(
             fired(scopes),
             (
                 Vec::new(),
-                vec![format!(
-                    "fx_forge: event fx.1, fired with {named}, which the walk cannot follow"
-                )]
-            )
+                text(&["fx.1: AddModifier { modifier: \"fx_mark\", days: -1 } on from"])
+            ),
+            "{scopes}"
         );
+    }
+}
+
+/// A scope the walk cannot name puts only the effects that land on it in doubt.
+#[test]
+fn an_event_is_followed_past_a_scope_the_walk_cannot_name() {
+    let fired = |effects: &str| {
+        let event = format!("country_event = {{ id = fx.1 immediate = {{ {effects} }} }}");
+        let fires = "fromfrom.planet = { country_event = { id = fx.1 \
+            scopes = { from = root fromfrom = prev } } }";
+        counted(fires, &event)
+    };
+    let fleet = "create_fleet = { name = fx }";
+    assert_eq!(fired("set_country_flag = fx_opened"), (0, 0));
+    assert_eq!(fired("add_modifier = fx_mark"), (0, 0));
+    assert_eq!(fired(fleet), (0, 1));
+    assert_eq!(fired(&format!("from = {{ {fleet} }}")), (0, 1));
+    assert_eq!(fired(&format!("fromfrom = {{ {fleet} }}")), (1, 0));
+    assert_eq!(
+        fired(&format!("fromfrom.solar_system = {{ {fleet} }}")),
+        (1, 0)
+    );
+    assert_eq!(fired("fromfrom = { add_modifier = fx_mark }"), (1, 0));
+}
+
+/// At most one case of a `switch` runs, whatever its key.
+#[test]
+fn an_effect_in_a_switch_case_cannot_be_told() {
+    let fleet = "create_fleet = { name = fx effect = { create_ship = { name = fx } } }";
+    for case in ["fx_case", "default", "1", "0.5"] {
+        let switch =
+            |effects: &str| format!("switch = {{ trigger = fx_asked {case} = {{ {effects} }} }}");
+        assert_eq!(
+            left_out(&switch(fleet), ""),
+            ["fx_core: create_fleet"],
+            "{case}"
+        );
+        assert_eq!(counted(&switch(fleet), ""), (1, 0), "{case}");
+        let nested = format!("from = {{ {fleet} }}");
+        assert_eq!(counted(&switch(&nested), ""), (1, 0), "{case}");
+        let marked = switch("add_modifier = fx_mark");
+        assert_eq!(counted(&marked, ""), (1, 0), "{case}");
+        let on_planet = format!("fromfrom.planet = {{ {marked} }}");
+        assert_eq!(counted(&on_planet, ""), (1, 0), "{case}");
     }
 }
 

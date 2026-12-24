@@ -571,8 +571,6 @@ struct Recorder<'a> {
 #[derive(Clone, Copy, PartialEq)]
 enum Fields {
     None,
-    /// They are the cases of a `switch`, whose own keys do.
-    Cases,
     /// They are the parameters of an effect, down to the next scope the walk knows.
     Effect,
 }
@@ -653,6 +651,14 @@ impl Visitor for Recorder<'_> {
                 }
             },
             _ if CHANCE_FIELDS.contains(&key) => {}
+            "switch" => {
+                let at = at.by_chance(key);
+                for case in node.children() {
+                    if case.scalar_span().is_none() {
+                        walk::block(self, script, &at, case);
+                    }
+                }
+            }
             "add_modifier" => {
                 let effect = match value {
                     Some(modifier) => Some(Effect::AddModifier { modifier, days: -1 }),
@@ -706,7 +712,11 @@ impl Visitor for Recorder<'_> {
             _ => {
                 if let Some(scope) = at.scope_of(key) {
                     if node.scalar_span().is_none() {
-                        walk::block(self, script, &at.entering(scope, node, script), node);
+                        let mut inner = at.entering(scope, node, script);
+                        if at.starts_unknown(key) {
+                            inner.doubt.get_or_insert_with(|| format!("on {key}"));
+                        }
+                        walk::block(self, script, &inner, node);
                     }
                     return Flow::Go;
                 }
@@ -716,8 +726,6 @@ impl Visitor for Recorder<'_> {
                 {
                     let mut other = at.entering(Scope::Other(key.to_owned()), node, script);
                     other.fields = match at.fields {
-                        _ if key == "switch" => Fields::Cases,
-                        Fields::Cases => Fields::None,
                         Fields::None if other_scope(key) => Fields::None,
                         Fields::None => {
                             if unknown_effect(key) {
@@ -764,14 +772,7 @@ impl Recorder<'_> {
             return;
         };
         let mut inner = at.clone();
-        inner.frame = match self.fired_from(script, at, node) {
-            Ok(frame) => frame,
-            Err(named) => {
-                let what = format!("event {id}, fired with {named}, which the walk cannot follow");
-                self.unfollowed(at, &what);
-                return;
-            }
-        };
+        inner.frame = fired_from(script, at, node);
         inner.fields = Fields::None;
         inner.events += 1;
         inner.origin = id;
@@ -790,40 +791,6 @@ impl Recorder<'_> {
                 walk::block(self, &text, &inner, effects);
             }
         }
-    }
-
-    /// The `root`, `from`, `fromfrom` and `fromfromfrom` of the event `node` fires from `at`:
-    /// where it stands and what `at` came from, or what its `scopes` names, a scope past the
-    /// ones named being unknown. `Err` with the entry of `scopes` that names no scope the walk
-    /// knows.
-    fn fired_from(&self, script: &Script<'_>, at: &At, node: &Node) -> Result<[Scope; 4], String> {
-        let [root, from, fromfrom, _] = at.frame.clone();
-        let Some(scopes) = node.find("scopes", script.src()) else {
-            return Ok([at.scope.clone(), root, from, fromfrom]);
-        };
-        let mut frame = [
-            at.scope.clone(),
-            Scope::Other("from".to_owned()),
-            Scope::Other("fromfrom".to_owned()),
-            Scope::Other("fromfromfrom".to_owned()),
-        ];
-        for entry in scopes.children() {
-            let Some(key) = entry.key_str(script.src()) else {
-                continue;
-            };
-            let value = script.value(entry).unwrap_or_default();
-            let slot = match key.to_ascii_lowercase().as_str() {
-                "from" => 1,
-                "fromfrom" => 2,
-                "fromfromfrom" => 3,
-                _ => return Err(format!("{key} = {value}")),
-            };
-            frame[slot] = match at.scope_of(&value.to_ascii_lowercase()) {
-                Some(scope) if !matches!(scope, Scope::Other(_)) => scope,
-                _ => return Err(format!("{key} = {value}")),
-            };
-        }
-        Ok(frame)
     }
 
     /// `change_pc = class`, or the block form with its `class`. The block form that keeps the
@@ -888,6 +855,32 @@ impl Recorder<'_> {
     }
 }
 
+/// The scopes an event is fired from, by the names it gives them after its `root`.
+const FIRED_FROM: [&str; 3] = ["from", "fromfrom", "fromfromfrom"];
+
+/// The `root`, `from`, `fromfrom` and `fromfromfrom` of the event `node` fires from `at`: where
+/// it stands and what `at` came from, or what its `scopes` names. One past the ones it names,
+/// and one the walk knows no scope for, is unknown.
+fn fired_from(script: &Script<'_>, at: &At, node: &Node) -> [Scope; 4] {
+    let [root, from, fromfrom, _] = at.frame.clone();
+    let Some(scopes) = node.find("scopes", script.src()) else {
+        return [at.scope.clone(), root, from, fromfrom];
+    };
+    let named = FIRED_FROM.map(|name| {
+        let entry = scopes.children().iter().find(|entry| {
+            let key = entry.key_str(script.src());
+            key.is_some_and(|key| key.eq_ignore_ascii_case(name))
+        });
+        let value = entry.and_then(|entry| script.value(entry));
+        match value.and_then(|value| at.scope_of(&value.to_ascii_lowercase())) {
+            Some(scope) if !matches!(scope, Scope::Other(_)) => scope,
+            _ => Scope::Other(name.to_owned()),
+        }
+    });
+    let [from, fromfrom, fromfromfrom] = named;
+    [at.scope.clone(), from, fromfrom, fromfromfrom]
+}
+
 impl At {
     /// `what` as a line of what the walk could not place here.
     fn line(&self, what: &str) -> Unfollowed {
@@ -944,7 +937,8 @@ impl At {
         at
     }
 
-    /// The walk in the block of `key`, whose effects run by chance or a number of times.
+    /// The walk in the block of `key`, whose effects run by chance, a number of times or in one case
+    /// of several.
     fn by_chance(&self, key: &str) -> Self {
         let mut at = self.clone();
         at.doubt.get_or_insert_with(|| format!("in a {key}"));
@@ -1003,6 +997,18 @@ impl At {
             };
         }
         Some(scope)
+    }
+
+    /// Whether scope `key` starts from one of the event's scopes that is unknown.
+    fn starts_unknown(&self, key: &str) -> bool {
+        let key = key.strip_prefix("root.").unwrap_or(key);
+        let first = key.split('.').next().unwrap_or(key);
+        FIRED_FROM
+            .iter()
+            .position(|name| *name == first)
+            .is_some_and(|at| {
+                matches!(&self.frame[at + 1], Scope::Other(name) if FIRED_FROM.contains(&&**name))
+            })
     }
 
     /// The walk inside a block that moves to `scope`, its own `limit` folded in.
