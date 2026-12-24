@@ -77,19 +77,19 @@ describe("a save system's overview", () => {
       details({
         starbase: {
           level: "starbase_level_starport",
-          kind: "starbase_starport",
+          kind: "sshipyard",
           name: name("Bastion"),
           name_key: "Bastion",
           owner: null,
-          modules: [],
-          buildings: [],
-          id: 0,
-          hull: 0,
-          max_hull: 0,
+          modules: ["shipyard", "trading_hub"],
+          buildings: ["crew_quarters"],
+          id: 40,
+          hull: 10000,
+          max_hull: 10000,
           at: null,
           planet: null,
-          culture: null,
-          shipyard: false,
+          culture: "humanoid_01",
+          shipyard: true,
         },
         megastructures: [
           { id: 5, kind: "ring_world_ruined", owner: null, planet: null, at: null, culture: null },
@@ -104,6 +104,7 @@ describe("a save system's overview", () => {
 
     const html = overview();
     expect(html).toContain('aria-label="Focus Bastion on the map"');
+    expect(html).toContain("2 modules · 1 building");
     expect(html).toContain('aria-label="Focus Ring World on the map"');
     expect(html).toContain('aria-label="Focus Home Fleet on the map"');
     expect(html).toContain("15 ships · power 8,019");
@@ -290,15 +291,15 @@ function starbase(level: string, kind: string): StarbaseSummary {
     name: name("Bastion"),
     name_key: "Bastion",
     owner: null,
-    modules: [],
-    buildings: [],
+    modules: ["shipyard", "trading_hub"],
+    buildings: ["crew_quarters"],
     id: 0,
-    hull: 0,
-    max_hull: 0,
+    hull: 10000,
+    max_hull: 10000,
     at: null,
     planet: null,
-    culture: null,
-    shipyard: false,
+    culture: "humanoid_01",
+    shipyard: true,
   };
 }
 
@@ -320,7 +321,7 @@ describe("a wayline network", () => {
     const html = overview();
     expect(html).toContain("Wayport");
     expect(html).toContain("research · Wayline network 2 · 3 waystations");
-    expect(html).not.toContain("0 modules · 0 buildings");
+    expect(html).not.toContain("2 modules · 1 building");
   });
 
   it("leaves a regular starbase's name, level and counts alone", async () => {
@@ -330,7 +331,7 @@ describe("a wayline network", () => {
     const html = overview();
     expect(html).toContain("Bastion");
     expect(html).toContain(">Starport<");
-    expect(html).toContain("0 modules · 0 buildings");
+    expect(html).toContain("2 modules · 1 building");
     expect(html).not.toContain("Wayline network");
   });
 

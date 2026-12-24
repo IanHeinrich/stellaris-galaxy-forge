@@ -11,7 +11,7 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import type { PlanetPage } from "../../../generated/PlanetPage";
 import { bindStores } from "../../../store/bindStores";
-import { planetClassView, editResult, planetPage } from "../../../store/fixture";
+import { planetClassView, editResult, name, planetPage } from "../../../store/fixture";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { land, open, resetStores } from "../inspectorFixture";
 import { escaped as escapedText } from "../../../test/elements";
@@ -167,16 +167,34 @@ describe("a planet's class", () => {
   });
 
   it("offers a colony only the classes open to colonies", async () => {
+    // Nekkar I of the 4.4 sample.
     const colony = {
       id: 29,
       colonised: "2200.01.01",
-      final_designation: null,
+      final_designation: "col_fe_colony",
       designation: null,
-      pops: 100,
-      species: [],
-      districts: [],
-      zones: [],
-      buildings: [],
+      pops: 1600,
+      species: [
+        { id: 20, name: name("SPEC_Ti-Zru"), pops: 800 },
+        { id: 22, name: name("NAME_Synthetic"), pops: 800 },
+      ],
+      districts: [
+        { kind: "district_city", level: 4 },
+        { kind: "district_generator", level: 2 },
+        { kind: "district_mining", level: 2 },
+      ],
+      zones: ["zone_default", "zone_industrial", "zone_energy", "zone_minerals"],
+      buildings: [
+        "building_ancient_palace",
+        "building_fe_dome",
+        "building_micro_forge",
+        "building_affluence_emporium",
+        "building_dimensional_replicator",
+        "building_class_4_singularity",
+        "building_energy_nexus",
+        "building_fe_mine_2",
+        "building_mineral_purification_hub",
+      ],
     };
     await arm({ owner: EMPIRE, controller: EMPIRE, colony });
     drawnBy(() => render(WORLD));
