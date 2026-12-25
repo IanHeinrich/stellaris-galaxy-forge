@@ -93,7 +93,9 @@ Each of these is skipped when its variable is unset.
 
 1. Save a day-one game on the new version and run `bash
    scripts/game-update.sh <save> --late <late save>`, with a late-game
-   save of the new version too. No late save is in the repository;
+   save of the new version too. To get one, load the last version's late
+   save in the new game, play a day and save it under a new name. Keep the
+   result for the next version. No late save is in the repository;
    `SGF_LATE_SAVE` can name it in place of `--late`, and without one the
    script says so and skips those checks. It builds `sgf`, checks the
    install parses, and checks each save loads, passes `sgf check`,
@@ -123,8 +125,8 @@ Each of these is skipped when its variable is unset.
    step 1 runs. Fix what they name.
 4. Add a save from a new major or minor version to `testdata/` under LFS,
    so the tests cover it from then on.
-5. Make one edit of every kind on the day-one save and on an older
-   campaign, with the `patch_day` run above. Load the group saves in the
+5. Make one edit of every kind on the day-one save and on the late one,
+   with the `patch_day` run above. Load the group saves in the
    game, and the single ones where a group crashes, logs an error or has
    lost an edit. Look for the edits themselves too, because the game skips
    a key it no longer knows, often without an error. Turn a broken edit off
