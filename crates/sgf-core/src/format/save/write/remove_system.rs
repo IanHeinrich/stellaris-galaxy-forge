@@ -15,7 +15,8 @@
 //! lanes and the nebula member lines naming it, the nebula cloud it lists, a country's
 //! `visited_objects`, the event targets, the orders of construction ships to build there
 //! and the flags a precursor named for it. Planet, deposit and megastructure ids do not
-//! change. A removed system's orbit lines go too, and so do its id in `visited_objects`,
+//! change. A construction ship under order to build in a removed system stands idle where it
+//! is. A removed system's orbit lines go too, and so do its id in `visited_objects`,
 //! the event targets and the precursors' flags naming it and what
 //! [`added_contents::take_out`] takes out of it. Its nebula cloud gives its slot back. A
 //! system with a wormhole pair is refused, whether it would be removed or renumbered.
@@ -91,7 +92,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<M
             move_fleet(plan, s, fleet, [old, new], None)?;
         }
     }
-    renumber_build_orders(plan, s, &renumber)?;
+    renumber_build_orders(plan, s, &removed, &renumber)?;
     forget::systems(plan, s, &going, &renumber)?;
     rewrite_lanes(plan, s, &removed, &renumber)?;
     rewrite_members(plan, s, &removed, &renumber)?;

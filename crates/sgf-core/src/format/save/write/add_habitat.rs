@@ -321,8 +321,8 @@ pub(crate) fn take_back(plan: &mut Plan, s: &Session, gone: Gone) -> Result<(), 
 
 /// Take the habitats among the bodies `gone` takes off what stays: off the body each was added
 /// round its `habitat<id>` flag, with `orbitals` the link and the flag of the one there, and off the
-/// system it was added in `has_habitat` when no habitat is left there. The rows of `orbitals` are
-/// the caller's.
+/// system it was added in, and the one it stands in, `has_habitat` when no habitat is left there.
+/// The rows of `orbitals` are the caller's.
 pub(crate) fn untie(
     plan: &mut Plan,
     s: &Session,
@@ -344,10 +344,12 @@ pub(crate) fn untie(
         drop_flags(edit, |flag| flag == HAS_ORBITAL)?;
         unname_rows(edit, &[row.id], newest)?;
     }
-    let systems: BTreeSet<u32> = (going.iter())
-        .filter_map(|(marks, _)| marks.system)
-        .filter(|system| !gone.systems.contains(system))
-        .collect();
+    let mut systems: BTreeSet<u32> = going.iter().filter_map(|(marks, _)| marks.system).collect();
+    for (HabitatMarks { habitat, .. }, _) in &going {
+        let (node, src) = planet_entity(&s.doc, *habitat)?;
+        systems.insert(planet_system(&node, src, *habitat)?);
+    }
+    systems.retain(|system| !gone.systems.contains(system));
     for system in systems {
         if stands(s, FlagHolder::System { system })? && !habitat_left(s, system, gone)? {
             drop_flags(plan.edit(&s.doc, system)?, |flag| flag == HAS_HABITAT)?;

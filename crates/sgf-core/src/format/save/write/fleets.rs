@@ -1,7 +1,7 @@
 //! The fleets standing in a system, and moving one with its ships from one system to
 //! another.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crate::NULL_ID;
 use crate::cst::Node;
@@ -11,6 +11,7 @@ use crate::entity::views::EntityKind;
 use crate::format::save::added::{Row, Table, rows_containing, rows_where};
 use crate::format::save::galaxy::fleets::{IDLE, position, record};
 use crate::format::save::write::id_list::{Emptied, append, append_in, held, unlist};
+use crate::format::save::write::move_fleet::stand_down;
 use crate::format::save::write::place;
 use crate::format::save::write::table_rows::{IdLines, live};
 use crate::format::save::write::teardown::{StarbaseTeardown, some_id, some_ids};
@@ -330,22 +331,26 @@ pub(crate) fn carry_build_orders(
 }
 
 /// Have every fleet's `current_order.build_megastructure_fleet_order` in a system of `renumber`
-/// name its new id, wherever the fleet stands.
+/// name its new id, and take away one in a system of `removed`, whose id the next system takes,
+/// wherever the fleet stands.
 pub(crate) fn renumber_build_orders(
     plan: &mut Plan,
     s: &Session,
+    removed: &BTreeSet<u32>,
     renumber: &BTreeMap<u32, u32>,
 ) -> Result<(), OpError> {
-    if renumber.is_empty() {
-        return Ok(());
-    }
     for fleet in building(&s.doc)? {
         let origin = (BUILD_AT.iter())
             .try_fold(&fleet.node, |node, key| node.find(key, fleet.src))
             .and_then(|at| read::scalar_u32(at, keys::ORIGIN, fleet.src));
-        if let Some((&old, &new)) = origin.and_then(|origin| renumber.get_key_value(&origin)) {
+        let Some(origin) = origin else {
+            continue;
+        };
+        if removed.contains(&origin) {
+            stand_down(plan, &s.doc, fleet.id)?;
+        } else if let Some(&new) = renumber.get(&origin) {
             let edit = plan.edit_record(&s.doc, fleet.anchor)?;
-            shift(edit, &BUILD_AT, [old, new], None)?;
+            shift(edit, &BUILD_AT, [origin, new], None)?;
         }
     }
     Ok(())

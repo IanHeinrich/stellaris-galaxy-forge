@@ -3,7 +3,9 @@
 //! sites, deposits, orbit lines, fleets, and the flags whose names end in an id. It reads the
 //! bytes for itself, so it holds the writers to what they wrote.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::sync::{Arc, OnceLock, PoisonError, RwLock};
 
 use sgf_core::cst::{self, Node};
 use sgf_core::scan::{self, Entity, Index, Value};
@@ -34,144 +36,373 @@ const START_FLAGS: [(&str, &str, &str); 2] = [
 const HABITAT_CLASS: &str = "\"pc_habitat\"";
 const HABITAT_ORBITALS: [&str; 2] = ["habitat_major_orbital", "habitat_minor_orbital"];
 
+/// What one statement says that this reads. Every place in it is worded with its own id, so the
+/// same bytes always say the same.
 #[derive(Default)]
-struct Save {
-    /// Each live planet, and whether it is a habitat.
-    planets: BTreeMap<u32, bool>,
-    systems: BTreeSet<u32>,
-    /// Each id a place holds, with that place.
-    names: BTreeSet<(Named, u32, String)>,
-    /// What is wrong whatever stood there when the save was opened.
-    faults: BTreeSet<String>,
+struct Facts {
+    /// Each id a place in it holds, with that place.
+    names: Vec<(Named, u32, String)>,
+    /// A country's or a system's flags, and those of a planet that ends one in an id.
+    flags: Vec<String>,
+    /// What is wrong with it whatever stands beside it.
+    faults: Vec<String>,
+    /// A planet's class is a habitat's.
+    habitat: bool,
+    /// A habitat orbital's type, and the planet it stands on.
+    orbital: Option<(String, Option<u32>)>,
+    /// The planet and the system a fleet is under order to build at.
+    build: Option<(u32, u32)>,
+}
+
+/// A table this reads, or a section that stands for one entity.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum Table {
+    Planet,
+    System,
+    Country,
+    Site,
+    Deposit,
+    Line,
+    Megastructure,
+    Fleet,
+    Target,
+    Global,
+}
+
+/// A save as its statements say it.
+struct Save<'s> {
+    src: &'s [u8],
+    /// Each live planet's statement.
+    planets: BTreeMap<u32, &'s [u8]>,
+    systems: BTreeMap<u32, Arc<Facts>>,
+    countries: BTreeMap<u32, Arc<Facts>>,
+    global: Arc<Facts>,
+    /// Each live entity that says anything, by its table.
+    facts: Vec<(Table, u32, Arc<Facts>)>,
 }
 
 /// What `current` holds that `original` did not: a place naming a planet or a system that neither
-/// holds, and a flag, a list or an order that agrees with nothing beside it.
-pub fn introduced(original: &[u8], current: &[u8]) -> Vec<String> {
-    let after = Save::read(current);
-    let gone = |&&(named, id, _): &&(Named, u32, String)| !after.holds(named, id);
-    if after.faults.is_empty() && !after.names.iter().any(|name| gone(&name)) {
+/// holds, and a flag, a list or an order that agrees with nothing beside it. The rows of `placed`
+/// were put where they stand by themselves, so an orbital among them needs no habitat.
+pub fn introduced(
+    (original, opened): (&[u8], &Index),
+    (current, index): (&[u8], &Index),
+    placed: &BTreeSet<u32>,
+) -> Vec<String> {
+    let after = Save::read(current, index);
+    let gone: BTreeSet<_> = (after.names())
+        .filter(|&(named, id, _)| !after.holds(*named, *id))
+        .collect();
+    let faults = after.faults();
+    let bare = after.bare_flags();
+    let mut lone = after.lone_orbitals();
+    lone.retain(|id, _| !placed.contains(id));
+    if gone.is_empty() && faults.is_empty() && bare.is_empty() && lone.is_empty() {
         return Vec::new();
     }
-    let before = Save::read(original);
-    let left = (after.names.iter().filter(gone))
-        .filter(|&name| !before.holds(name.0, name.1) && !before.names.contains(name))
+    let before = Save::read(original, opened);
+    let held: BTreeSet<_> = before.names().collect();
+    let left = (gone.into_iter())
+        .filter(|name| !before.holds(name.0, name.1) && !held.contains(name))
         .map(|(named, id, place)| format!("{place} names {named:?} {id}, which is gone"));
-    let faults = after.faults.difference(&before.faults).cloned();
-    left.chain(faults).collect()
+    let faults = faults
+        .difference(&before.faults())
+        .cloned()
+        .collect::<Vec<_>>();
+    let flagged = before.bare_flags();
+    let bare = (bare.into_iter())
+        .filter(|system| !flagged.contains(system) && !after.flags_ahead(*system, &before))
+        .map(|system| format!("system {system} holds has_habitat with no habitat left"));
+    let stood = before.lone_orbitals();
+    let lone = (lone.into_iter())
+        .filter(|(id, _)| !stood.contains_key(id))
+        .map(|(id, kind)| format!("megastructure {id}, a {kind}, stands with no habitat left"));
+    left.chain(faults).chain(bare).chain(lone).collect()
 }
 
-impl Save {
-    fn read(src: &[u8]) -> Self {
-        let index = scan::scan(src).expect("scan");
-        let mut save = Self::default();
-        let planets = inner(src, &index, "planets");
-        for (id, bytes) in live(src, planets.as_ref(), "planet") {
-            save.planets.insert(id, holds(bytes, HABITAT_CLASS));
+impl<'s> Save<'s> {
+    fn read(src: &'s [u8], index: &Index) -> Self {
+        let planets = inner(src, index, "planets");
+        let sites = inner(src, index, "archaeological_sites");
+        let planets: Vec<_> = live(src, planets.as_ref(), "planet").collect();
+        let mut statements: Vec<(Table, u32, &[u8])> = Vec::new();
+        let mut add = |table, rows: &mut dyn Iterator<Item = (u32, &'s [u8])>| {
+            statements.extend(rows.map(|(id, bytes)| (table, id, bytes)));
+        };
+        add(Table::Planet, &mut planets.iter().copied());
+        add(Table::Site, &mut live(src, sites.as_ref(), "sites"));
+        for (table, key) in [
+            (Table::System, "galactic_object"),
+            (Table::Country, "country"),
+            (Table::Deposit, "deposit"),
+            (Table::Line, "orbital_line"),
+            (Table::Megastructure, "megastructures"),
+            (Table::Fleet, "fleet"),
+        ] {
+            add(table, &mut live(src, Some(index), key));
         }
-        save.systems = live(src, Some(&index), "galactic_object")
-            .map(|(id, _)| id)
-            .collect();
-        let global = flags_of(src, index.section("flags").map(|section| section.stmt));
-
-        let mut countries: BTreeMap<u32, Vec<String>> = BTreeMap::new();
-        for (id, bytes) in live(src, Some(&index), "country") {
-            let country = Block::of(bytes);
-            countries.insert(id, country.flags());
-            save.read_country(id, &country);
+        let targets = index.sections_named("saved_event_target");
+        add(
+            Table::Target,
+            &mut targets.map(|target| (0, target.stmt.slice(src))),
+        );
+        let mut facts = facts(&statements);
+        let global = index.section("flags").map(|flags| flags.stmt.slice(src));
+        let global = Facts::of(Table::Global, 0, global.unwrap_or_default());
+        let take = |wanted: Table| -> BTreeMap<u32, Arc<Facts>> {
+            let of = facts.iter().filter(|(table, ..)| *table == wanted);
+            of.map(|(_, id, facts)| (*id, facts.clone())).collect()
+        };
+        let (systems, countries) = (take(Table::System), take(Table::Country));
+        facts.retain(|(.., facts)| !facts.is_empty());
+        Self {
+            src,
+            planets: planets.into_iter().collect(),
+            systems,
+            countries,
+            global: Arc::new(global),
+            facts,
         }
-        for (id, bytes) in live(src, planets.as_ref(), "planet") {
-            if NAMED_FLAGS.iter().any(|(prefix, _)| holds(bytes, prefix)) {
-                let flags = Block::of(bytes).flags();
-                save.name_flags(&format!("planet {id}"), &flags);
-                save.check_habitats(id, &flags);
-            }
-        }
-        for (id, bytes) in live(src, Some(&index), "galactic_object") {
-            save.read_system(id, &Block::of(bytes).flags(), &countries, &global);
-        }
-        for section in index.sections_named("saved_event_target") {
-            let target = Block::of(section.stmt.slice(src));
-            let named = match target.text(&["type"]).as_deref() {
-                Some("planet") => Named::Planet,
-                Some("galactic_object") => Named::System,
-                _ => continue,
-            };
-            let name = target.text(&["name"]).unwrap_or_default();
-            save.name(named, target.id(&["id"]), format!("event target {name}"));
-        }
-        let sites = inner(src, &index, "archaeological_sites");
-        for (id, bytes) in live(src, sites.as_ref(), "sites") {
-            let site = Block::of(bytes);
-            save.name(
-                Named::Planet,
-                site.id(&["location", "id"]),
-                format!("dig site {id}"),
-            );
-        }
-        for (id, bytes) in live(src, Some(&index), "deposit") {
-            if !holds(bytes, "deposit_holder=") || holds(bytes, "killed=yes") {
-                continue;
-            }
-            let holder = Block::of(bytes).id(&["deposit_holder", "id"]);
-            save.name(Named::Planet, holder, format!("deposit {id}"));
-        }
-        for (id, bytes) in live(src, Some(&index), "orbital_line") {
-            let line = Block::of(bytes);
-            let place = format!("orbit line {id}");
-            save.name(Named::Planet, line.id(&["moon_of"]), place.clone());
-            save.name(Named::System, line.id(&["coordinate", "origin"]), place);
-        }
-        for (id, bytes) in live(src, Some(&index), "megastructures") {
-            let kind = Block::of(bytes).text(&["type"]).unwrap_or_default();
-            if HABITAT_ORBITALS.contains(&kind.as_str()) && !save.any_habitat() {
-                let left = format!("megastructure {id}, a {kind}, stands with no habitat left");
-                save.faults.insert(left);
-            }
-        }
-        for (id, bytes) in live(src, Some(&index), "fleet") {
-            save.read_fleet(id, &Block::of(bytes), (src, planets.as_ref()));
-        }
-        save
     }
 
     fn holds(&self, named: Named, id: u32) -> bool {
         match named {
             Named::Planet => self.planets.contains_key(&id),
-            Named::System => self.systems.contains(&id),
+            Named::System => self.systems.contains_key(&id),
         }
     }
 
-    fn any_habitat(&self) -> bool {
-        self.planets.values().any(|&habitat| habitat)
+    fn names(&self) -> impl Iterator<Item = &(Named, u32, String)> {
+        self.facts.iter().flat_map(|(.., facts)| &facts.names)
+    }
+
+    fn of(&self, wanted: Table) -> impl Iterator<Item = (u32, &Facts)> {
+        let of = self
+            .facts
+            .iter()
+            .filter(move |(table, ..)| *table == wanted);
+        of.map(|(_, id, facts)| (*id, &**facts))
+    }
+
+    /// The system planet `id` stands in.
+    fn stands(&self, id: u32) -> Option<u32> {
+        Block::of(self.planets.get(&id)?).id(&["coordinate", "origin"])
+    }
+
+    fn habitats(&self) -> BTreeSet<u32> {
+        let habitats = self.of(Table::Planet).filter(|(_, facts)| facts.habitat);
+        habitats.map(|(id, _)| id).collect()
+    }
+
+    /// Each habitat a planet's flag names, with that planet.
+    fn hosts(&self) -> Vec<(u32, u32)> {
+        let named = |(host, facts): (u32, &Facts)| {
+            let ids: Vec<u32> = (facts.flags.iter())
+                .filter_map(|flag| ending(flag, "habitat"))
+                .collect();
+            ids.into_iter().map(move |id| (id, host))
+        };
+        self.of(Table::Planet).flat_map(named).collect()
+    }
+
+    /// The systems that hold `has_habitat` and no habitat.
+    fn bare_flags(&self) -> BTreeSet<u32> {
+        let flagged = |facts: &Facts| facts.flags.iter().any(|flag| flag == "has_habitat");
+        let mut bare: BTreeSet<u32> = (self.systems.iter())
+            .filter(|(_, facts)| flagged(facts))
+            .map(|(&id, _)| id)
+            .collect();
+        if !bare.is_empty() {
+            for system in self.habitats().into_iter().filter_map(|id| self.stands(id)) {
+                bare.remove(&system);
+            }
+        }
+        bare
+    }
+
+    /// Whether `system` can hold the `has_habitat` of a habitat that has moved away since the save
+    /// was `before`: the flag stays where the habitat was added, or stood, until the habitat goes.
+    /// An added habitat was added where the planet it is round stands, unless that has moved too.
+    fn flags_ahead(&self, system: u32, before: &Save) -> bool {
+        let hosts: BTreeMap<u32, u32> = self.hosts().into_iter().collect();
+        self.habitats().into_iter().any(|habitat| {
+            let still = match hosts.get(&habitat) {
+                _ if before.planets.contains_key(&habitat) => habitat,
+                Some(&host) => host,
+                None => return true,
+            };
+            let (stood, stands) = (before.stands(still), self.stands(still));
+            stood == Some(system) || stands == Some(system) || (still != habitat && stood != stands)
+        })
+    }
+
+    /// The habitat orbitals on a body no habitat is round, each with its type.
+    fn lone_orbitals(&self) -> BTreeMap<u32, &str> {
+        let habitats = self.habitats();
+        let hosts = self.hosts().into_iter();
+        let with: BTreeSet<u32> = hosts
+            .filter(|(id, _)| habitats.contains(id))
+            .map(|(_, host)| host)
+            .collect();
+        (self.of(Table::Megastructure))
+            .filter_map(|(id, facts)| Some((id, facts.orbital.as_ref()?)))
+            .filter(|(_, (_, planet))| !planet.is_some_and(|planet| with.contains(&planet)))
+            .map(|(id, (kind, _))| (id, kind.as_str()))
+            .collect()
+    }
+
+    /// What is wrong whatever stood there when the save was opened.
+    fn faults(&self) -> BTreeSet<String> {
+        let mut faults: BTreeSet<String> = (self.facts.iter())
+            .flat_map(|(.., facts)| facts.faults.iter().cloned())
+            .collect();
+        let habitats = self.habitats();
+        let hosts = self.hosts();
+        for &(id, host) in &hosts {
+            if self.planets.contains_key(&id) && !habitats.contains(&id) {
+                faults.insert(format!("planet {host}'s flag habitat{id} names no habitat"));
+            }
+        }
+        for (&id, facts) in &self.systems {
+            self.check_start(id, &facts.flags, &mut faults);
+        }
+        for (id, facts) in self.of(Table::Fleet) {
+            if let Some((planet, system)) = facts.build
+                && let Some(stands) = self.stands(planet).filter(|&stands| stands != system)
+            {
+                faults.insert(format!(
+                    "fleet {id}'s build order is at {system}, and its planet {planet} in {stands}"
+                ));
+            }
+        }
+        faults
+    }
+
+    fn check_start(&self, id: u32, flags: &[String], faults: &mut BTreeSet<String>) {
+        for flag in flags {
+            for (prefix, intro, started) in START_FLAGS {
+                let holds = |facts: &Facts, flag: &str| facts.flags.iter().any(|f| f == flag);
+                // A sequence can take the intro alone off by hand, which the global outlives.
+                let ended = ending(flag, prefix)
+                    .and_then(|country| self.countries.get(&country))
+                    .is_some_and(|country| !holds(country, intro) && !holds(&self.global, started));
+                if ended {
+                    faults.insert(format!("system {id}'s flag {flag} outlives its precursor"));
+                }
+            }
+        }
+    }
+}
+
+/// What each of `statements` says. A statement is parsed the first time its bytes are met, and
+/// the samples' thousands stand unchanged in nearly every document.
+fn facts(statements: &[(Table, u32, &[u8])]) -> Vec<(Table, u32, Arc<Facts>)> {
+    type Met = RwLock<HashMap<(Table, u64), Arc<Facts>>>;
+    static MET: OnceLock<Met> = OnceLock::new();
+    let met = MET.get_or_init(RwLock::default);
+    let key = |table: Table, bytes: &[u8]| {
+        let mut hasher = DefaultHasher::new();
+        bytes.hash(&mut hasher);
+        (table, hasher.finish())
+    };
+    let keys: Vec<_> = (statements.iter())
+        .map(|&(table, _, bytes)| key(table, bytes))
+        .collect();
+    let mut found: Vec<Option<Arc<Facts>>> = {
+        let met = met.read().unwrap_or_else(PoisonError::into_inner);
+        keys.iter().map(|key| met.get(key).cloned()).collect()
+    };
+    let mut new = Vec::new();
+    for ((found, &key), &(table, id, bytes)) in found.iter_mut().zip(&keys).zip(statements) {
+        if found.is_none() {
+            let facts = Arc::new(Facts::of(table, id, bytes));
+            new.push((key, facts.clone()));
+            *found = Some(facts);
+        }
+    }
+    if !new.is_empty() {
+        let mut met = met.write().unwrap_or_else(PoisonError::into_inner);
+        met.extend(new);
+    }
+    (statements.iter().zip(found))
+        .filter_map(|(&(table, id, _), facts)| Some((table, id, facts?)))
+        .collect()
+}
+
+impl Facts {
+    fn of(table: Table, id: u32, bytes: &[u8]) -> Self {
+        let mut facts = Self::default();
+        match table {
+            Table::Planet => {
+                facts.habitat = holds(bytes, HABITAT_CLASS);
+                if NAMED_FLAGS.iter().any(|(prefix, _)| holds(bytes, prefix)) {
+                    facts.take_flags(&format!("planet {id}"), Block::of(bytes).flags());
+                }
+            }
+            Table::System => facts.read_system(id, Block::of(bytes).flags()),
+            Table::Country => facts.read_country(id, &Block::of(bytes)),
+            Table::Site => {
+                let planet = Block::of(bytes).id(&["location", "id"]);
+                facts.name(Named::Planet, planet, format!("dig site {id}"));
+            }
+            Table::Deposit => {
+                if holds(bytes, "deposit_holder=") && !holds(bytes, "killed=yes") {
+                    let holder = Block::of(bytes).id(&["deposit_holder", "id"]);
+                    facts.name(Named::Planet, holder, format!("deposit {id}"));
+                }
+            }
+            Table::Line => {
+                let line = Block::of(bytes);
+                let place = format!("orbit line {id}");
+                facts.name(Named::Planet, line.id(&["moon_of"]), place.clone());
+                facts.name(Named::System, line.id(&["coordinate", "origin"]), place);
+            }
+            Table::Megastructure => {
+                let row = Block::of(bytes);
+                let kind = row.text(&["type"]).unwrap_or_default();
+                if HABITAT_ORBITALS.contains(&kind.as_str()) {
+                    facts.orbital = Some((kind, row.id(&["planet"])));
+                }
+            }
+            Table::Fleet => facts.read_fleet(id, &Block::of(bytes)),
+            Table::Target => facts.read_target(&Block::of(bytes)),
+            Table::Global => {
+                if !bytes.is_empty() {
+                    let flags = Block::of(bytes);
+                    facts.flags = keys(flags.children(&[]), flags.src);
+                }
+            }
+        }
+        facts
+    }
+
+    fn is_empty(&self) -> bool {
+        self.names.is_empty()
+            && self.flags.is_empty()
+            && self.faults.is_empty()
+            && !self.habitat
+            && self.orbital.is_none()
+            && self.build.is_none()
     }
 
     fn name(&mut self, named: Named, id: Option<u32>, place: String) {
         if let Some(id) = id.filter(|&id| id != u32::MAX) {
-            self.names.insert((named, id, place));
+            self.names.push((named, id, place));
         }
     }
 
-    fn name_flags(&mut self, holder: &str, flags: &[String]) {
-        for flag in flags {
+    fn take_flags(&mut self, holder: &str, flags: Vec<String>) {
+        for flag in &flags {
             for (prefix, named) in NAMED_FLAGS {
                 let id = ending(flag, prefix);
                 self.name(named, id, format!("{holder}'s flag {flag}"));
             }
         }
-    }
-
-    fn check_habitats(&mut self, host: u32, flags: &[String]) {
-        for id in flags.iter().filter_map(|flag| ending(flag, "habitat")) {
-            if self.planets.get(&id) == Some(&false) {
-                let other = format!("planet {host}'s flag habitat{id} names no habitat");
-                self.faults.insert(other);
-            }
-        }
+        self.flags = flags;
     }
 
     fn read_country(&mut self, id: u32, country: &Block) {
-        self.name_flags(&format!("country {id}"), &country.flags());
+        self.take_flags(&format!("country {id}"), country.flags());
         for holder in country.children(&["surveyed_deposit_holders"]) {
             if country.scalar(holder, "type").as_deref() == Some("0") {
                 let planet = country.scalar(holder, "id").and_then(|id| id.parse().ok());
@@ -184,7 +415,7 @@ impl Save {
         };
         if anomalies.children().is_empty() {
             let empty = format!("country {id} holds an empty events.anomalies");
-            self.faults.insert(empty);
+            self.faults.push(empty);
         }
         for planet in anomalies.children() {
             let planet = planet
@@ -195,38 +426,27 @@ impl Save {
         }
     }
 
-    fn read_system(
-        &mut self,
-        id: u32,
-        flags: &[String],
-        countries: &BTreeMap<u32, Vec<String>>,
-        global: &[String],
-    ) {
-        self.name_flags(&format!("system {id}"), flags);
-        for flag in flags {
-            if flag == "has_habitat" && !self.any_habitat() {
-                let left = format!("system {id} holds has_habitat with no habitat left");
-                self.faults.insert(left);
-            }
+    fn read_system(&mut self, id: u32, flags: Vec<String>) {
+        for flag in &flags {
             if ending(flag, "sgf_start_system_").is_some_and(|named| named != id) {
                 let other = format!("system {id}'s flag {flag} names another system");
-                self.faults.insert(other);
-            }
-            for (prefix, intro, started) in START_FLAGS {
-                let holds = |flags: &[String], flag: &str| flags.iter().any(|held| held == flag);
-                // A sequence can take the intro alone off by hand, which the global outlives.
-                let ended = ending(flag, prefix)
-                    .and_then(|country| countries.get(&country))
-                    .is_some_and(|country| !holds(country, intro) && !holds(global, started));
-                if ended {
-                    let left = format!("system {id}'s flag {flag} outlives its precursor");
-                    self.faults.insert(left);
-                }
+                self.faults.push(other);
             }
         }
+        self.take_flags(&format!("system {id}"), flags);
     }
 
-    fn read_fleet(&mut self, id: u32, fleet: &Block, (src, planets): (&[u8], Option<&Index>)) {
+    fn read_target(&mut self, target: &Block) {
+        let named = match target.text(&["type"]).as_deref() {
+            Some("planet") => Named::Planet,
+            Some("galactic_object") => Named::System,
+            _ => return,
+        };
+        let name = target.text(&["name"]).unwrap_or_default();
+        self.name(named, target.id(&["id"]), format!("event target {name}"));
+    }
+
+    fn read_fleet(&mut self, id: u32, fleet: &Block) {
         let orbited = fleet.id(&["movement_manager", "orbit", "orbitable", "planet"]);
         self.name(Named::Planet, orbited, format!("fleet {id}'s orbit"));
         let build = ["current_order", "build_megastructure_fleet_order"];
@@ -235,17 +455,8 @@ impl Save {
         let planet = fleet.id(&within(&["planet"]));
         let system = fleet.id(&within(&["coordinate", "origin"]));
         self.name(Named::Planet, planet, place.clone());
-        self.name(Named::System, system, place.clone());
-        let stands = planet
-            .and_then(|planet| planets?.entity("planet", u64::from(planet)))
-            .filter(|planet| is_live(src, planet))
-            .and_then(|planet| Block::of(planet.stmt.slice(src)).id(&["coordinate", "origin"]));
-        if let (Some(planet), Some(system), Some(stands)) = (planet, system, stands)
-            && system != stands
-        {
-            let other = format!("{place} is at {system}, and its planet {planet} in {stands}");
-            self.faults.insert(other);
-        }
+        self.name(Named::System, system, place);
+        self.build = planet.zip(system);
     }
 }
 
@@ -294,15 +505,6 @@ impl<'s> Block<'s> {
 fn keys(nodes: &[Node], src: &[u8]) -> Vec<String> {
     let names = nodes.iter().filter_map(|node| node.key_str(src));
     names.map(str::to_owned).collect()
-}
-
-/// The names in the top-level `flags` section at `stmt`.
-fn flags_of(src: &[u8], stmt: Option<sgf_core::Span>) -> Vec<String> {
-    let Some(stmt) = stmt else {
-        return Vec::new();
-    };
-    let flags = Block::of(stmt.slice(src));
-    keys(flags.children(&[]), flags.src)
 }
 
 /// The id `flag` ends in after `prefix`.
