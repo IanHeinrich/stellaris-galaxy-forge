@@ -3,10 +3,10 @@
 
 use sgf_core::document::Document;
 use sgf_core::entity::{ClassLoss, ColonyLoss, PlanetPage};
-use sgf_core::ops::{ClassChange, DistrictChange, OpError, colony_loss};
+use sgf_core::ops::{ClassChange, ConvertedDistrict, DistrictChange, OpError, colony_loss};
 
 use crate::GameData;
-use crate::condition::{Condition, Subject};
+use crate::condition::{Condition, MAX_DEPTH, Subject};
 use crate::install::script::Def;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::registry::{FromDef, Registry};
@@ -20,6 +20,8 @@ pub struct DistrictDef {
     pub potential: Condition,
     /// The districts it turns into where its `potential` fails: the first whose own holds.
     pub convert_to: Vec<String>,
+    /// How many levels one of its own makes of the district it turns into, 1 when not given.
+    pub conversion_ratio: f64,
 }
 
 impl FromDef for DistrictDef {
@@ -37,6 +39,7 @@ impl FromDef for DistrictDef {
                 .filter(|item| item.key.is_none())
                 .filter_map(|item| item.scalar_str(&def.src).map(str::to_owned))
                 .collect(),
+            conversion_ratio: def.number("conversion_ratio").unwrap_or(1.0),
             key,
         }
     }
@@ -45,11 +48,12 @@ impl FromDef for DistrictDef {
 impl DistrictDef {
     /// Whether a colony on a planet of class `class` can have the district: `false` only where its
     /// `potential` rules the class out, since who owns the colony is not known here. A district
-    /// that asks for no district set stands for something else than the class, such as an
-    /// empire's perk, and counts as one no class has.
+    /// that asks for no district set, itself or through a scripted trigger, stands for something
+    /// else than the class, such as an empire's perk, and counts as one no class has.
     fn fits(&self, class: &PlanetClassDef, triggers: &ScriptedTriggers) -> bool {
         let colony = Colony { class, triggers };
-        asks_for_set(&self.potential) && self.potential.evaluate(&colony) != Some(false)
+        asks_for_set(&self.potential, triggers, MAX_DEPTH)
+            && self.potential.evaluate(&colony) != Some(false)
     }
 }
 
@@ -99,7 +103,10 @@ impl GameData {
                     .convert_to
                     .iter()
                     .find(|next| self.districts.get(next).is_some_and(|next| fits(next, to)))
-                    .cloned(),
+                    .map(|next| ConvertedDistrict {
+                        kind: next.clone(),
+                        ratio: district.conversion_ratio,
+                    }),
             })
             .collect()
     }
@@ -125,12 +132,16 @@ impl GameData {
     }
 }
 
-/// Whether `condition` asks for a district set, but for one a scripted trigger it calls asks for.
-fn asks_for_set(condition: &Condition) -> bool {
+/// Whether `condition` asks for a district set, through scripted triggers at most `depth` deep.
+fn asks_for_set(condition: &Condition, triggers: &ScriptedTriggers, depth: usize) -> bool {
+    let asks = |inner: &Condition| asks_for_set(inner, triggers, depth);
     match condition {
         Condition::DistrictSet(_) => true,
-        Condition::Not(inner) => asks_for_set(inner),
-        Condition::All(items) | Condition::Any(items) => items.iter().any(asks_for_set),
+        Condition::Not(inner) => asks(inner),
+        Condition::All(items) | Condition::Any(items) => items.iter().any(asks),
+        Condition::Call(name, _) if depth > 0 => triggers
+            .get(name)
+            .is_some_and(|called| asks_for_set(&called.condition, triggers, depth - 1)),
         _ => false,
     }
 }

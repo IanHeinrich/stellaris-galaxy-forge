@@ -327,7 +327,7 @@ pub struct ClassLoss {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ColonyLoss {
-    /// Their levels, as the game counts districts.
+    /// Their levels, as the game counts districts, those a district that converts loses included.
     pub districts: u32,
     /// The colony keeps no district.
     pub every_district: bool,

@@ -96,6 +96,12 @@ impl Keyed for sgf_gamedata::dig_site_choices::DigSiteChoice {
     }
 }
 
+impl Keyed for sgf_gamedata::views::PlanetClassView {
+    fn key(&self) -> &str {
+        &self.key
+    }
+}
+
 /// The item of `items` filed under `key`; the test fails if there is none.
 pub fn by_key<'a, T: Keyed>(items: &'a [T], key: &str) -> &'a T {
     items

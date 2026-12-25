@@ -61,11 +61,30 @@ impl StructureWorld {
     }
 }
 
-/// What [`Op::SetBodyClass`] makes of a colony's districts of type `from`: districts of type
-/// `to`, or none when `None`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+/// What [`Op::SetBodyClass`] makes of a colony's districts of type `from`; they go when `to` is
+/// `None`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct DistrictChange {
     pub from: String,
-    pub to: Option<String>,
+    pub to: Option<ConvertedDistrict>,
+}
+
+/// The district another turns into.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ConvertedDistrict {
+    pub kind: String,
+    /// How many of its levels one of the old district's levels makes, the old one's
+    /// `conversion_ratio`.
+    pub ratio: f64,
+}
+
+impl ConvertedDistrict {
+    /// The level a district of `level` levels has as this one, as the game rounds it: to the
+    /// nearest, a half up, and never to none.
+    pub(crate) fn level(&self, level: u32) -> u32 {
+        let made = (f64::from(level) * self.ratio).round() as u32;
+        made.max(level.min(1))
+    }
 }

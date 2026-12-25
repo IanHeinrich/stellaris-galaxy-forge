@@ -85,8 +85,10 @@ back. The colony stays.
 - The colony keeps the districts that fit the new class. The others are
   removed with their buildings. A line under the field says how many
   before you pick.
-- A colonised Synaptic Lathe has no housing until the end of its first
-  month.
+- A colony changed to or from a Synaptic Lathe has no housing until the
+  end of its first month.
+- A ring segment changed to a shattered one loses all its districts and
+  their housing. The game rebuilds none of them, so queue new ones there.
 
 ## Add or remove a ring
 

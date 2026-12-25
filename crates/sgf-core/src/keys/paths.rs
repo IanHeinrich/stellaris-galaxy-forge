@@ -184,6 +184,8 @@ key_paths! {
     "construction/item_mgr/items" => sampled(),
     "construction/item_mgr/items/#/buildable_clear_deposit_blocker" => rare("only while a blocker is being cleared"),
     "construction/item_mgr/items/#/buildable_clear_deposit_blocker/deposit" => rare("only while a blocker is being cleared"),
+    "construction/item_mgr/items/#/buildable_district" => rare("only while a district is being built"),
+    "construction/item_mgr/items/#/buildable_district/district" => rare("only while a district is being built"),
     "construction/item_mgr/items/#/paying_country" => rare("only while something is being built"),
     "construction/item_mgr/items/#/resources" => rare("only while something is being built"),
     "construction/queue_mgr" => sampled(),

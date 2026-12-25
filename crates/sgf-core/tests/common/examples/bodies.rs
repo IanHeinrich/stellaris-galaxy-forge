@@ -1,9 +1,9 @@
 //! The examples of the ops on stars, bodies, empires, belts and wormholes, and the batch.
 use sgf_core::format::scenario::placed::{STAR_BODY, ambient_object_id, ruin_id};
 use sgf_core::ops::{
-    ClassChange, DistrictChange, EmpireFlag, EventTargetOf, FlagHolder, GalaxySetting,
-    MapColorPair, MegastructurePlace, NewBypass, NewMegastructure, Op, Parent, PlanetClassRule,
-    PreFtlRemains, StarBody, StructureWorld, SystemHeight,
+    ClassChange, ConvertedDistrict, DistrictChange, EmpireFlag, EventTargetOf, FlagHolder,
+    GalaxySetting, MapColorPair, MegastructurePlace, NewBypass, NewMegastructure, Op, Parent,
+    PlanetClassRule, PreFtlRemains, StarBody, StructureWorld, SystemHeight,
 };
 use sgf_core::projections::galaxy::LGateOutcome;
 use sgf_core::session::Session;
@@ -48,7 +48,10 @@ pub fn built_world(class: &str) -> Option<PlanetClassRule> {
 pub fn mended_ring(body: u32) -> Op {
     let change = |from: &str, to: Option<&str>| DistrictChange {
         from: from.to_owned(),
-        to: to.map(str::to_owned),
+        to: to.map(|kind| ConvertedDistrict {
+            kind: kind.to_owned(),
+            ratio: 1.0,
+        }),
     };
     ring_change(
         body,

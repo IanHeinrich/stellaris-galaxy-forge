@@ -6,7 +6,9 @@
 //!
 //! A colony's districts belong to its class's district set. The caller says what each becomes in
 //! another one, as the game's `convert_to` does: another type, or nothing, and then it goes with
-//! its zone slots, zones and buildings.
+//! its zone slots, zones and buildings. A queued one of a type that goes leaves the queue, since
+//! the game would spend its cost on a district the class can't hold. The game drops the other
+//! builds queued on what goes itself, and pays them back.
 
 use crate::as_u32;
 use crate::cst::Node;
@@ -26,7 +28,8 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, with_removed};
 use crate::ops::{
-    ClassChange, DistrictChange, Edit, OpError, Plan, PlanetClassRule, SavedTable, StarEdit,
+    ClassChange, ConvertedDistrict, DistrictChange, Edit, OpError, Plan, PlanetClassRule,
+    SavedTable, StarEdit,
 };
 use crate::overlay::Anchor;
 use crate::projections::read;
@@ -115,7 +118,7 @@ pub(crate) fn plan_set(
         .arg("body", named_planet(s, id)?)
         .arg("old", &class)
         .arg("new", &to.class);
-    let Some(held) = Districts::read(&s.doc, colony, districts)? else {
+    let Some(held) = Districts::read(&s.doc, &node, src, districts)? else {
         return Ok(set);
     };
     held.write(plan, &s.doc)?;
@@ -142,32 +145,51 @@ pub fn colony_loss(
     districts: &[DistrictChange],
 ) -> Result<ColonyLoss, OpError> {
     let (node, src) = planet_entity(doc, id)?;
-    let held = Districts::read(doc, some_id(&node, keys::COLONY, src), districts)?;
+    let held = Districts::read(doc, &node, src, districts)?;
     Ok(held.map_or_else(ColonyLoss::default, |held| held.lost))
+}
+
+/// A district that takes another type, and the level it has as one, if it says its level.
+struct Converted<'a> {
+    district: Anchor,
+    to: &'a ConvertedDistrict,
+    level: Option<u32>,
+}
+
+/// The districts queued in construction queue `queue` that a class change takes.
+struct Queued {
+    queue: Anchor,
+    items: Vec<(SavedTable, u32, Anchor)>,
 }
 
 /// The districts of a colony that a class change converts or takes.
 struct Districts<'a> {
     colony: Anchor,
-    converted: Vec<(Anchor, &'a str)>,
+    converted: Vec<Converted<'a>>,
     gone: Vec<u32>,
+    queued: Option<Queued>,
     /// The ones that go and all that stands on them.
     dead: Vec<(SavedTable, u32, Anchor)>,
     lost: ColonyLoss,
 }
 
 impl<'a> Districts<'a> {
-    /// `None` for a planet with no colony.
+    /// The colony's on planet `planet`; `None` for one with no colony.
     fn read(
         doc: &Document,
-        colony: Option<u32>,
+        planet: &Node,
+        planet_src: &[u8],
         changes: &'a [DistrictChange],
     ) -> Result<Option<Self>, OpError> {
-        let Some(colony) = colony else {
+        let Some(colony) = some_id(planet, keys::COLONY, planet_src) else {
             return Ok(None);
         };
         let Some(Found { anchor, node, src }) = live(doc, SavedTable::Colony, colony)? else {
             return Ok(None);
+        };
+        let queued = match some_id(planet, keys::BUILD_QUEUE, planet_src) {
+            Some(queue) => queued_districts(doc, queue, changes)?,
+            None => None,
         };
         let mut converted = Vec::new();
         let mut gone = Vec::new();
@@ -178,15 +200,21 @@ impl<'a> Districts<'a> {
                 continue;
             };
             let kind = read::text(&district.node, keys::TYPE, district.src);
+            let level = read::scalar_u32(&district.node, keys::LEVEL, district.src);
             match changes.iter().find(|change| change.from == kind) {
                 Some(DistrictChange { to: None, .. }) => {
                     gone.push(id);
-                    levels +=
-                        read::scalar_u32(&district.node, keys::LEVEL, district.src).unwrap_or(0);
+                    levels += level.unwrap_or(0);
                     continue;
                 }
                 Some(DistrictChange { to: Some(to), .. }) => {
-                    converted.push((district.anchor, to.as_str()));
+                    let new = level.map(|level| to.level(level));
+                    levels += level.unwrap_or(0).saturating_sub(new.unwrap_or(0));
+                    converted.push(Converted {
+                        district: district.anchor,
+                        to,
+                        level: new,
+                    });
                 }
                 None => {}
             }
@@ -202,16 +230,38 @@ impl<'a> Districts<'a> {
             colony: anchor,
             converted,
             gone,
+            queued,
             dead,
             lost,
         }))
     }
 
     fn write(&self, plan: &mut Plan, doc: &Document) -> Result<(), OpError> {
-        for &(anchor, to) in &self.converted {
-            check_text("errors.what.district_type", to, Form::Bare)?;
-            plan.edit_record(doc, anchor)?
-                .set_scalar(&[keys::TYPE], quoted(to))?;
+        for Converted {
+            district,
+            to,
+            level,
+        } in &self.converted
+        {
+            check_text("errors.what.district_type", &to.kind, Form::Bare)?;
+            if !to.ratio.is_finite() {
+                return Err(OpError::NotFinite);
+            }
+            let edit = plan.edit_record(doc, *district)?;
+            edit.set_scalar(&[keys::TYPE], quoted(&to.kind))?;
+            if let Some(level) = level {
+                edit.set_scalar(&[keys::LEVEL], level.to_string())?;
+            }
+        }
+        if let Some(Queued { queue, items }) = &self.queued {
+            tombstone_all(plan, doc, items)?;
+            let ids: Vec<u32> = items.iter().map(|&(_, id, _)| id).collect();
+            unlist(
+                plan.edit_record(doc, *queue)?,
+                keys::ITEMS,
+                &ids,
+                Emptied::Drop,
+            )?;
         }
         if self.gone.is_empty() {
             return Ok(());
@@ -223,6 +273,35 @@ impl<'a> Districts<'a> {
         unlist(edit, keys::BUILDINGS_CACHE, &buildings, Emptied::Keep)?;
         Ok(())
     }
+}
+
+/// The live items of queue `queue` that build a district of a type `changes` takes; `None`
+/// when it holds none.
+fn queued_districts(
+    doc: &Document,
+    queue: u32,
+    changes: &[DistrictChange],
+) -> Result<Option<Queued>, OpError> {
+    let Some(found) = live(doc, SavedTable::ConstructionQueue, queue)? else {
+        return Ok(None);
+    };
+    let mut items = Vec::new();
+    for id in some_ids(&found.node, keys::ITEMS, found.src) {
+        let Some(item) = live(doc, SavedTable::ConstructionItem, id)? else {
+            continue;
+        };
+        let Some(build) = item.node.find(keys::BUILDABLE_DISTRICT, item.src) else {
+            continue;
+        };
+        let kind = read::text(build, keys::DISTRICT, item.src);
+        if (changes.iter()).any(|change| change.to.is_none() && change.from == kind) {
+            items.push((SavedTable::ConstructionItem, id, item.anchor));
+        }
+    }
+    Ok((!items.is_empty()).then_some(Queued {
+        queue: found.anchor,
+        items,
+    }))
 }
 
 fn dead_buildings(dead: &[(SavedTable, u32, Anchor)]) -> Vec<u32> {

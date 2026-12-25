@@ -2,16 +2,20 @@
 //! undo puts the original bytes back, and the refusals name what they refuse.
 //! The install's rules for each class are written out here, as the app sends them.
 
+use sgf_core::document::Document;
 use sgf_core::entity::{ColonyLoss, EntityKind, get_planet_page};
-use sgf_core::ops::{ClassChange, Op, PlanetClassRule, colony_loss};
+use sgf_core::ops::{
+    ClassChange, ConvertedDistrict, DistrictChange, Op, PlanetClassRule, colony_loss,
+};
 use sgf_core::session::Session;
 
 use crate::common;
+use crate::ops_remove_planet::rows;
 use common::diff::round_trip_step;
 use common::edit::planet_text;
 use common::examples::bodies::{built_world, cleared_ring, mended_ring};
 use common::examples::{ADDED_BODY, meissa_v};
-use common::{SAMPLE_4_5, current, open, open_4_5, open_4_6, open_edited_sample};
+use common::{SAMPLE_4_5, SAMPLE_4_5_LATE, current, open, open_4_5, open_4_6, open_edited_sample};
 
 /// What the install says of `class`, as far as these tests need it.
 fn rule(class: &str) -> PlanetClassRule {
@@ -406,4 +410,110 @@ fn a_built_world_without_a_colony_changes_class_alone() {
         look(&session, 6268),
         ("pc_cosmogenesis_world".to_owned(), None)
     );
+}
+
+/// A district that converts keeps the levels the old district's `conversion_ratio` makes of the
+/// ones it had, to the nearest whole one with a half up and never less than one. The levels that
+/// takes are counted as lost with those of the districts that go. Planet 177's city has 4.
+#[test]
+fn a_converted_district_keeps_its_ratio_of_the_levels() {
+    for (ratio, level, lost) in [
+        (1.0, 4, 0),
+        (0.75, 3, 1),
+        (0.625, 3, 1),
+        (0.5, 2, 2),
+        (0.375, 2, 2),
+        (0.3, 1, 3),
+        (0.1, 1, 3),
+        (2.0, 8, 0),
+    ] {
+        let mut op = mended_ring(177);
+        let Op::SetBodyClass { districts, .. } = &mut op else {
+            unreachable!()
+        };
+        let city = districts[0].to.as_mut().expect("the segment's city");
+        city.ratio = ratio;
+        let mut session = open();
+        let read = colony_loss(session.doc(), 177, districts).expect("what goes");
+        assert_eq!(read.districts, 9 + lost, "{ratio}: lost");
+        round_trip_step(&mut session, "a district of fewer levels", op);
+        let after = held(&session, 177).districts;
+        assert_eq!(after, [("district_rw_city".to_owned(), level)], "{ratio}");
+    }
+
+    let mut op = mended_ring(177);
+    let Op::SetBodyClass { districts, .. } = &mut op else {
+        unreachable!()
+    };
+    districts[0].to.as_mut().expect("the segment's city").ratio = f64::NAN;
+    let mut session = open();
+    session.apply(op).expect_err("no number of levels");
+    assert!(!session.doc().is_dirty());
+}
+
+/// The late 4.5 sample's habitat 16783470 has a housing district queued, which goes from its
+/// queue when the class has no place for one and stays when it has. A queued building stays with
+/// the game, which drops it and pays it back: habitat 16783487 upgrades one.
+#[test]
+fn a_queued_district_goes_with_its_type() {
+    let doc = Document::load(SAMPLE_4_5_LATE).expect("load");
+    let late = Session::from_document(None, doc).expect("open");
+    let change = |body, kinds: &[&str], to: Option<&str>| {
+        let mut op = set(body, "pc_habitat", "pc_cosmogenesis_world");
+        let Op::SetBodyClass { districts, .. } = &mut op else {
+            unreachable!()
+        };
+        districts.extend(kinds.iter().map(|&kind| DistrictChange {
+            from: kind.to_owned(),
+            to: to.map(|kind| ConvertedDistrict {
+                kind: kind.to_owned(),
+                ratio: 1.0,
+            }),
+        }));
+        op
+    };
+    let housing = ["district_hab_housing"];
+    let row = |session: &Session, manager, list, id| {
+        let text = current(session);
+        let row = rows(&text, &["construction", manager, list])[&id];
+        String::from_utf8_lossy(row).into_owned()
+    };
+    let queue = |session: &Session| row(session, "queue_mgr", "queues", 7201);
+    let item = |session: &Session, id| row(session, "item_mgr", "items", id);
+
+    let mut session = late.clone();
+    round_trip_step(
+        &mut session,
+        "a queued district of a type that goes",
+        change(16783470, &housing, None),
+    );
+    assert_eq!(item(&session, 2030043190), "2030043190=none");
+    let emptied = queue(&late).replace(
+        "\n\t\t\t\titems=\n\t\t\t\t{\n\t\t\t\t\t2030043190 \n\t\t\t\t}",
+        "",
+    );
+    assert_ne!(emptied, queue(&late));
+    assert_eq!(queue(&session), emptied);
+
+    for kept in [
+        change(16783470, &["district_hab_energy"], None),
+        change(16783470, &housing, Some("district_sgf_other")),
+    ] {
+        let mut session = late.clone();
+        session.apply(kept).expect("a queued district that stays");
+        assert_eq!(item(&session, 2030043190), item(&late, 2030043190));
+        assert_eq!(queue(&session), queue(&late));
+    }
+
+    let mut session = late.clone();
+    let all = [
+        "district_hab_housing",
+        "district_hab_science",
+        "district_hab_energy",
+        "district_hab_mining",
+    ];
+    session
+        .apply(change(16783487, &all, None))
+        .expect("a habitat with an upgrade queued");
+    assert_eq!(item(&session, 3992977419), item(&late, 3992977419));
 }

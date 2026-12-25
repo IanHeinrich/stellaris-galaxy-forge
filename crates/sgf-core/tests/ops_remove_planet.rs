@@ -52,7 +52,7 @@ const TABLES: [(&str, &[&str]); 18] = [
 ];
 
 /// The rows under `path` in `text`, by id.
-fn rows<'a>(text: &'a [u8], path: &[&str]) -> BTreeMap<u64, &'a [u8]> {
+pub(crate) fn rows<'a>(text: &'a [u8], path: &[&str]) -> BTreeMap<u64, &'a [u8]> {
     let (list, outer) = path.split_last().expect("a path");
     let mut index = scan::scan(text).expect("scan");
     for key in outer {

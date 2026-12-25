@@ -10,7 +10,8 @@ use std::str::FromStr;
 use sgf_core::date::GameDate;
 use sgf_core::entity::{EntityKind, PlanetPage};
 use sgf_core::ops::{
-    ClassChange, DistrictChange, Kinds, Op, PlanetClassRule, StarBody, SystemHeight, SystemSpec,
+    ClassChange, ConvertedDistrict, DistrictChange, Kinds, Op, PlanetClassRule, StarBody,
+    SystemHeight, SystemSpec,
 };
 use sgf_core::session::Session;
 use sgf_core::views::DocumentKind;
@@ -228,7 +229,10 @@ fn ring_change(sample: &Sample, session: &Session, a: u32, b: u32) -> Option<Op>
         districts: districts
             .map(|(district, at)| DistrictChange {
                 from: district.kind,
-                to: (at % 2 == 0).then(|| "district_sgf_fuzz".to_owned()),
+                to: (at % 2 == 0).then(|| ConvertedDistrict {
+                    kind: "district_sgf_fuzz".to_owned(),
+                    ratio: 0.5,
+                }),
             })
             .collect(),
     })

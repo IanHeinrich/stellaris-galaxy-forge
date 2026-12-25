@@ -5,7 +5,7 @@
  */
 export type ColonyLoss = { 
 /**
- * Their levels, as the game counts districts.
+ * Their levels, as the game counts districts, those a district that converts loses included.
  */
 districts: number, 
 /**
