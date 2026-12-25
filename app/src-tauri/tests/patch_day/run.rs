@@ -95,6 +95,56 @@ pub struct Structure {
     pub at: (f64, f64),
 }
 
+/// How many kinds of thing something holds, then how many things: what a row that takes or moves
+/// all of it picks its target by.
+pub type Holds = (usize, usize);
+
+fn holds(counts: &[usize]) -> Holds {
+    let kinds = counts.iter().filter(|&&count| count > 0).count();
+    (kinds, counts.iter().sum())
+}
+
+fn system_holds(d: &SystemDetails) -> Holds {
+    let bodies = |want: fn(&PlanetSummary) -> bool| d.planets.iter().filter(|p| want(p)).count();
+    let stations = d.fleets_present.iter().filter(|fleet| fleet.station);
+    let stations = stations.count();
+    holds(&[
+        bodies(|p| p.colonised),
+        bodies(|p| p.anomaly.is_some()),
+        usize::from(d.starbase.is_some()),
+        d.other_starbases.len(),
+        stations,
+        d.fleets_present.len() - stations,
+        d.megastructures.len(),
+        d.sites.len(),
+        d.wormholes.len(),
+        d.belts.len(),
+    ])
+}
+
+fn body_holds(d: &SystemDetails, body: &PlanetSummary) -> Holds {
+    let orbiting = |station: bool| {
+        (d.fleets_present.iter())
+            .filter(|fleet| fleet.station == station && fleet.orbits == Some(body.id))
+            .count()
+    };
+    let rings = d.other_starbases.iter();
+    holds(&[
+        usize::from(body.colonised),
+        usize::from(body.anomaly.is_some()),
+        d.planets
+            .iter()
+            .filter(|p| p.parent == Some(body.id))
+            .count(),
+        rings.filter(|s| s.planet == Some(body.id)).count(),
+        orbiting(true),
+        orbiting(false),
+        d.sites.iter().filter(|s| s.planet == body.id).count(),
+        body.deposit_keys.len(),
+        body.permanent_modifiers.as_ref().map_or(0, Vec::len),
+    ])
+}
+
 pub struct Run {
     webview: WebviewWindow<MockRuntime>,
     source: PathBuf,
@@ -309,6 +359,16 @@ impl Run {
         self.read(|s| player_capital(s.graph()))
     }
 
+    /// The systems of the empires' capitals, those of pre-FTL civilisations left out.
+    pub fn capitals(&self) -> Vec<u32> {
+        self.read(|s| {
+            (s.graph().countries.iter())
+                .filter(|c| c.country_type != "primitive")
+                .filter_map(|c| c.capital_system)
+                .collect()
+        })
+    }
+
     /// The systems no edit has taken, without the player's capital and any added since the save
     /// was opened: the player's own first, each group from the capital outwards.
     pub fn systems(&self) -> Vec<u32> {
@@ -365,6 +425,43 @@ impl Run {
         self.sites_among(&self.systems(), want)
     }
 
+    /// What `want` makes of the details of every free system, those that hold the most first.
+    pub fn fullest<T>(
+        &self,
+        want: impl Fn(&SystemDetails) -> Option<T>,
+    ) -> Result<Vec<(u32, T)>, Miss> {
+        let mut found = Vec::new();
+        for some in self.systems().chunks(AT_A_TIME) {
+            let details = self.details(some)?;
+            found.extend((details.iter()).filter_map(|d| Some((system_holds(d), d.id, want(d)?))));
+        }
+        found.sort_by_key(|(holds, ..)| Reverse(*holds));
+        Ok((found.into_iter())
+            .map(|(_, system, made)| (system, made))
+            .collect())
+    }
+
+    /// The bodies of every free system `want` holds for, those that hold the most first.
+    pub fn fullest_bodies(
+        &self,
+        want: impl Fn(&PlanetSummary) -> bool,
+    ) -> Result<Vec<(u32, PlanetSummary)>, Miss> {
+        let found = self.fullest(|d| {
+            let bodies: Vec<(Holds, PlanetSummary)> = (d.planets.iter())
+                .filter(|p| want(p))
+                .map(|p| (body_holds(d, p), p.clone()))
+                .collect();
+            (!bodies.is_empty()).then_some(bodies)
+        })?;
+        let mut bodies: Vec<(u32, (Holds, PlanetSummary))> = (found.into_iter())
+            .flat_map(|(system, bodies)| bodies.into_iter().map(move |body| (system, body)))
+            .collect();
+        bodies.sort_by_key(|(_, (holds, _))| Reverse(*holds));
+        Ok((bodies.into_iter())
+            .map(|(system, (_, body))| (system, body))
+            .collect())
+    }
+
     /// A body `want` holds for from each of the nearest systems with one.
     pub fn bodies(
         &self,
@@ -383,8 +480,16 @@ impl Run {
 
     /// An uncolonised planet or moon of an ordinary class: no star, asteroid, habitat or segment.
     pub fn plain(&self, body: &PlanetSummary) -> bool {
+        self.ordinary(body) && !body.colonised
+    }
+
+    /// As [`Self::plain`], with a colony.
+    pub fn settled(&self, body: &PlanetSummary) -> bool {
+        self.ordinary(body) && body.colonised
+    }
+
+    fn ordinary(&self, body: &PlanetSummary) -> bool {
         matches!(body.role, BodyRole::Planet | BodyRole::Moon)
-            && !body.colonised
             && self.class(&body.class).is_some_and(|class| {
                 class.change == ClassChange::Any
                     && !class.star

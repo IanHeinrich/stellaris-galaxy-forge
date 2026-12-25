@@ -1,9 +1,12 @@
 //! The edits of the galaxy map: systems, hyperlanes, nebulae and wormholes.
 
+use std::cmp::Reverse;
+
 use serde_json::json;
 use sgf_core::ops::{LanePair, Op};
 use sgf_core::projections::galaxy::{BypassLink, Nebula, SystemNode, Turbulence};
 use sgf_core::views::details::BodyRole;
+use sgf_gamedata::summary::SpecialPick;
 use sgf_gamedata::views::StarClassView;
 
 use super::run::{Edit, Miss, Run, TRIES, Target, Tried, no_target, op};
@@ -287,6 +290,29 @@ pub fn add_random_system(run: &mut Run) -> Tried {
     random_system(run, 1)
 }
 
+/// The layout whose script plants the most, of those the galaxy has none of.
+pub fn add_special_system(run: &mut Run) -> Tried {
+    let mut layouts: Vec<SpecialPick> = run.call("get_special_layouts", json!({}))?;
+    layouts.retain(|pick| pick.layout.in_galaxy == 0);
+    layouts.sort_by_key(|pick| Reverse(pick.summary.comes_with.len()));
+    let spots = run.free_spots(ROOM);
+    let Some(&(x, y)) = spots.first() else {
+        return no_target("no room for a system");
+    };
+    let picks = (layouts.into_iter())
+        .map(|pick| {
+            let args = json!({
+                "seed": 1, "x": x, "y": y, "layout": pick.layout.key, "extras": true, "links": [],
+            });
+            (Vec::new(), Edit::Command("add_special_system", args))
+        })
+        .collect();
+    run.first(
+        "the install lists no special layout the galaxy lacks",
+        picks,
+    )
+}
+
 pub fn reroll_system(run: &mut Run) -> Tried {
     let system = add_system(run, 1)?;
     let args = json!({ "system": system, "seed": 2, "pick": { "kind": "random" } });
@@ -315,14 +341,32 @@ pub fn rename_system(run: &mut Run) -> Tried {
     run.send(Edit::of(Op::RenameSystem { system, name }))
 }
 
+/// The system that holds the most, with or without a colony in it.
+fn delete_full_system(run: &mut Run, settled: bool, what: &str) -> Tried {
+    let capitals = run.capitals();
+    let picks = (run.fullest(|d| {
+        let colony = d.planets.iter().any(|p| p.colonised);
+        (colony == settled && !capitals.contains(&d.id)).then_some(())
+    })?)
+    .into_iter()
+    .map(|(system, ())| {
+        let edit = Op::DeleteSystem { system };
+        (vec![Target::System(system)], Edit::of(edit))
+    })
+    .collect();
+    run.first(what, picks)
+}
+
 pub fn delete_system(run: &mut Run) -> Tried {
-    let picks = (run.systems().into_iter().take(TRIES))
-        .map(|system| {
-            let edit = Op::DeleteSystem { system };
-            (vec![Target::System(system)], Edit::of(edit))
-        })
-        .collect();
-    run.first("no system but the player's capital", picks)
+    delete_full_system(run, false, "no system without a colony")
+}
+
+pub fn delete_settled_system(run: &mut Run) -> Tried {
+    delete_full_system(
+        run,
+        true,
+        "no system with a colony but the player's capital",
+    )
 }
 
 pub fn set_star_class(run: &mut Run) -> Tried {
@@ -355,7 +399,7 @@ fn nebulae(run: &Run) -> Vec<(usize, Nebula)> {
     let mut free: Vec<_> = (all.into_iter().enumerate())
         .filter(|(index, _)| !run.taken.contains(&Target::Nebula(*index)))
         .collect();
-    free.sort_by_key(|(_, nebula)| std::cmp::Reverse(nebula.systems.len()));
+    free.sort_by_key(|(_, nebula)| Reverse(nebula.systems.len()));
     free
 }
 

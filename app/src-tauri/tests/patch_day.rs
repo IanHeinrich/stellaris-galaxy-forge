@@ -7,10 +7,11 @@ mod kept;
 mod leaders;
 mod map;
 mod planets;
+mod rows;
 mod run;
 mod structures;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, absolute};
 use std::sync::Mutex;
@@ -24,6 +25,7 @@ use strum::VariantNames;
 
 use crate::common::install_version;
 use kept::{undone, written};
+use rows::{How, ROWS, Row};
 use run::{Miss, Run, Tried};
 
 /// Edits in one group save, about. More hides which of them the game refused.
@@ -31,245 +33,6 @@ const GROUP: usize = 10;
 
 /// How many copies of the save are open at once. Writing the edited saves takes most of the time.
 const WORKERS: usize = 8;
-
-struct Row {
-    op: &'static str,
-    how: How,
-}
-
-enum How {
-    /// Tried by the function, under a topic of `compat/patch-topics.md`.
-    Tried(&'static str, fn(&mut Run) -> Tried),
-    /// No save takes it.
-    Scenario,
-    /// Only ever sent as an inverse, as the one with these fields shows.
-    Inverse(&'static str),
-    NotTried(&'static str),
-}
-
-const LEADERS: &str = "Leaders, traits and the council";
-const GOVERNMENT: &str = "Ethics, civics, government and factions";
-const EMPIRES: &str = "Empire names, flags and colours";
-const RESOURCES: &str = "Resources, trade and deposits";
-const COLONIES: &str = "Pops, jobs, colonies, districts and zones";
-const PLANETS: &str = "Planets, moons and terraforming";
-const BELTS: &str = "Asteroid belts, orbits and the system view";
-const STRUCTURES: &str = "Megastructures, orbitals, habitats and ring worlds";
-const OWNERSHIP: &str = "Starbases, stations, borders and ownership";
-const FLEETS: &str = "Fleets, ships and armies";
-const WORMHOLES: &str = "Wormholes, gateways, hyper relays and the L-Cluster";
-const EVENTS: &str = "Precursors, anomalies, archaeology and events";
-const SURVEYS: &str = "Surveys, exploration and intel";
-const SYSTEMS: &str = "Galaxy generation, stars and new systems";
-const GALAXY_MAP: &str = "The galaxy map and hyperlanes";
-const NEBULAE: &str = "Nebulae";
-const SETTINGS: &str = "Dates, difficulty, crises and galaxy settings";
-
-const fn tried(op: &'static str, topic: &'static str, edit: fn(&mut Run) -> Tried) -> Row {
-    Row {
-        op,
-        how: How::Tried(topic, edit),
-    }
-}
-
-const fn scenario(op: &'static str) -> Row {
-    Row {
-        op,
-        how: How::Scenario,
-    }
-}
-
-const fn inverse(op: &'static str, fields: &'static str) -> Row {
-    Row {
-        op,
-        how: How::Inverse(fields),
-    }
-}
-
-/// Every op, in the order `Op` declares them. A new op takes `tried`, a topic that names it and a
-/// function that picks a target with `Run` and sends the edit.
-const ROWS: &[Row] = &[
-    tried("MoveSystem", GALAXY_MAP, map::move_system),
-    tried("AddLane", GALAXY_MAP, map::add_lane),
-    tried("AddLanes", GALAXY_MAP, map::add_lanes),
-    tried("RemoveLane", GALAXY_MAP, map::remove_lane),
-    tried("RemoveLanes", GALAXY_MAP, map::remove_lanes),
-    tried("SetLaneLength", GALAXY_MAP, map::set_lane_length),
-    tried("IsolateSystem", GALAXY_MAP, map::isolate_system),
-    tried("MoveSystems", GALAXY_MAP, map::move_systems),
-    tried("SwapSystems", GALAXY_MAP, map::swap_systems),
-    tried("AddLanePairs", GALAXY_MAP, map::add_lane_pairs),
-    tried("RemoveLanePairs", GALAXY_MAP, map::remove_lane_pairs),
-    tried("IsolateSystems", GALAXY_MAP, map::isolate_systems),
-    tried("SetLaneLengths", GALAXY_MAP, map::set_lane_lengths),
-    tried("NormaliseLaneLength", GALAXY_MAP, map::normalise_lane),
-    tried("NormaliseLaneLengths", GALAXY_MAP, map::normalise_lanes),
-    tried("MoveNebula", NEBULAE, map::move_nebula),
-    tried("AddNebula", NEBULAE, map::add_nebula),
-    tried("RemoveNebula", NEBULAE, map::remove_nebula),
-    tried("SetNebulaRadius", NEBULAE, map::set_nebula_radius),
-    tried("RenameNebula", NEBULAE, map::rename_nebula),
-    tried("RotateSystems", GALAXY_MAP, map::rotate_systems),
-    scenario("AddSystem"),
-    tried("RemoveSystem", SYSTEMS, map::remove_system),
-    scenario("AddSystems"),
-    tried("RemoveSystems", SYSTEMS, map::remove_systems),
-    tried("DeleteSystem", SYSTEMS, map::delete_system),
-    tried("SetSystemOwner", OWNERSHIP, structures::set_system_owner),
-    tried("RenameSystem", SYSTEMS, map::rename_system),
-    scenario("SetInitializer"),
-    scenario("SetHeaderField"),
-    scenario("SetHeaderKeys"),
-    scenario("SetHeaderList"),
-    scenario("SetSpawnWeight"),
-    scenario("SetSpawnScript"),
-    scenario("SetFeZone"),
-    scenario("SetWormholePair"),
-    scenario("SetWormholeEnds"),
-    scenario("SetFeLinks"),
-    scenario("SetFeLinkFlags"),
-    scenario("SetHomeSystem"),
-    scenario("PreventLane"),
-    scenario("AllowLane"),
-    tried("SetLGateOutcome", WORMHOLES, empires::set_lgate_outcome),
-    tried("SetGalaxySetting", SETTINGS, empires::set_galaxy_setting),
-    inverse(
-        "RestoreGalaxySetting",
-        r#"{ "description": { "key": "ops.set_galaxy_setting", "args": {} }, "key": "crises", "text": null }"#,
-    ),
-    tried("SetDate", SETTINGS, empires::set_date),
-    tried("SetStarClass", SYSTEMS, map::set_star_class),
-    tried("SetBodySize", PLANETS, planets::set_body_size),
-    tried("AddBodyModifier", PLANETS, planets::add_modifier),
-    tried("RemoveBodyModifier", PLANETS, planets::remove_modifier),
-    tried("AddAnomaly", EVENTS, planets::add_anomaly),
-    tried("RemoveAnomaly", EVENTS, planets::remove_anomaly),
-    tried("SetSurveyed", SURVEYS, empires::set_surveyed),
-    tried("SetSurveyedBodies", SURVEYS, empires::set_surveyed_bodies),
-    tried("AddVisitedSystem", SURVEYS, empires::add_visited_system),
-    tried("AddVisitedSystems", SURVEYS, empires::add_visited_systems),
-    inverse("RemoveVisitedSystem", r#"{ "country": 0, "system": 0 }"#),
-    tried("SetEmpireMapColors", EMPIRES, empires::set_map_colors),
-    tried("SetEmpireFlag", EMPIRES, empires::set_empire_flag),
-    tried("SetPreFtlAge", GOVERNMENT, empires::set_pre_ftl_age),
-    tried("DeletePreFtl", COLONIES, empires::delete_pre_ftl),
-    tried("RenameEmpire", EMPIRES, empires::rename_empire),
-    tried("SetStoredResource", RESOURCES, empires::set_stored_resource),
-    tried("SetLeaderLevel", LEADERS, leaders::set_leader_level),
-    tried("SetLeaderAge", LEADERS, leaders::set_leader_age),
-    tried("RenameLeader", LEADERS, leaders::rename_leader),
-    tried("SetEmpireEthics", GOVERNMENT, empires::set_ethics),
-    tried("AddCivic", GOVERNMENT, empires::add_civic),
-    tried("RemoveCivic", GOVERNMENT, empires::remove_civic),
-    tried("AddLeaderTrait", LEADERS, leaders::add_leader_trait),
-    tried("RemoveLeaderTrait", LEADERS, leaders::remove_leader_trait),
-    tried("AddSpeciesTrait", COLONIES, leaders::add_species_trait),
-    tried(
-        "RemoveSpeciesTrait",
-        COLONIES,
-        leaders::remove_species_trait,
-    ),
-    tried("RecruitLeader", LEADERS, leaders::recruit_leader),
-    tried("AddLeader", LEADERS, leaders::add_leader),
-    tried("AddParagon", LEADERS, leaders::add_paragon),
-    tried("AddGray", LEADERS, leaders::add_gray),
-    tried("RemoveLeader", LEADERS, leaders::remove_leader),
-    tried("SetLeaderEmpire", LEADERS, leaders::set_leader_empire),
-    tried("AddSystemFromSpec", SYSTEMS, map::add_random_system),
-    tried("AddDeposit", RESOURCES, planets::add_deposit),
-    tried("RemoveDeposit", RESOURCES, planets::remove_deposit),
-    tried("AddOrbitalLine", BELTS, planets::add_orbital_line),
-    tried("RemoveOrbitalLine", BELTS, planets::remove_orbital_line),
-    tried("ReplaceSystemFromSpec", SYSTEMS, map::reroll_system),
-    tried("SetNebulaTurbulent", NEBULAE, map::set_nebula_turbulent),
-    tried("SetNebulaFootprints", NEBULAE, map::set_nebula_footprints),
-    tried("MoveBody", BELTS, planets::move_body),
-    tried("SetBodyParent", BELTS, planets::set_body_parent),
-    tried("MoveWormhole", WORMHOLES, map::move_wormhole),
-    tried("AddWormholePair", WORMHOLES, map::add_wormhole_pair),
-    tried("RemoveWormholePair", WORMHOLES, map::remove_wormhole_pair),
-    tried("SetBodyRing", PLANETS, planets::set_body_ring),
-    tried("SetBodyModel", PLANETS, planets::set_body_model),
-    tried("SetBodyLandscape", PLANETS, planets::set_body_landscape),
-    tried("SetBodyClass", PLANETS, planets::set_body_class),
-    tried("AddBelt", BELTS, planets::add_belt),
-    tried("RemoveBelt", BELTS, planets::remove_belt),
-    tried("SetBeltRadius", BELTS, planets::set_belt_radius),
-    tried("SetBeltKind", BELTS, planets::set_belt_kind),
-    tried("SetInnerRadius", BELTS, planets::set_inner_radius),
-    tried("MoveBodyToSystem", PLANETS, planets::move_body_to_system),
-    tried("MoveFleet", FLEETS, structures::move_fleet),
-    tried("DeleteFleet", FLEETS, structures::delete_fleet),
-    tried("RenameBody", PLANETS, planets::rename_body),
-    tried("RemoveColony", COLONIES, planets::remove_colony),
-    tried("DeleteBody", PLANETS, planets::delete_body),
-    tried(
-        "DeleteMegastructure",
-        STRUCTURES,
-        structures::delete_megastructure,
-    ),
-    tried("DeleteRingWorld", STRUCTURES, structures::delete_ring_world),
-    inverse(
-        "RestoreEntities",
-        r#"{ "description": { "key": "ops.restored", "args": {} }, "entities": [] }"#,
-    ),
-    tried("AddBody", PLANETS, planets::add_body),
-    tried("RemoveBody", PLANETS, planets::remove_body),
-    tried("AddHabitat", STRUCTURES, structures::add_habitat),
-    inverse(
-        "AddSpawnedPlanet",
-        r#"{ "body": 0, "planet": {
-            "class": "", "size": 1, "at": { "radius": 1.0, "angle": 0.0 }, "name": "", "flags": []
-        } }"#,
-    ),
-    tried("AddRingWorld", STRUCTURES, structures::add_ring_world),
-    inverse(
-        "RemoveRingWorld",
-        r#"{ "system": 0, "written": {
-            "owner": null, "ring": { "quadrants": [], "system_flags": [] }, "planets": [],
-            "rows": [], "system_flags": [], "star": 0, "star_flags": [], "variables": [],
-            "variables_block": false
-        } }"#,
-    ),
-    tried("AddDigSite", EVENTS, planets::add_dig_site),
-    tried("RemoveDigSite", EVENTS, planets::remove_dig_site),
-    tried("AddEventTarget", EVENTS, empires::add_event_target),
-    inverse("RemoveEventTarget", r#"{ "name": "" }"#),
-    tried("AddFlag", EVENTS, empires::add_flag),
-    tried("RemoveFlag", EVENTS, empires::remove_flag),
-    tried("AddPrecursor", EVENTS, empires::add_precursor),
-    tried("RemovePrecursor", EVENTS, empires::remove_precursor),
-    tried(
-        "AddMegastructure",
-        STRUCTURES,
-        structures::add_megastructure,
-    ),
-    tried(
-        "RemoveMegastructure",
-        STRUCTURES,
-        structures::remove_megastructure,
-    ),
-    tried(
-        "MoveMegastructure",
-        STRUCTURES,
-        structures::move_megastructure,
-    ),
-    tried(
-        "SetMegastructureType",
-        STRUCTURES,
-        structures::set_megastructure_type,
-    ),
-    tried("SetSystemHeights", GALAXY_MAP, map::set_heights),
-    scenario("AddAmbientObject"),
-    scenario("MoveAmbientObject"),
-    scenario("RemoveAmbientObject"),
-    scenario("AddSystemModifier"),
-    scenario("RemoveSystemModifier"),
-    Row {
-        op: "Batch",
-        how: How::NotTried("it holds other edits as one undo step and writes nothing of its own"),
-    },
-];
 
 /// The ops each topic of `compat/patch-topics.md` names.
 fn topics() -> BTreeMap<&'static str, Vec<&'static str>> {
@@ -284,14 +47,20 @@ fn topics() -> BTreeMap<&'static str, Vec<&'static str>> {
 
 #[test]
 fn every_op_has_a_row() {
-    let named: Vec<&str> = ROWS.iter().map(|row| row.op).collect();
+    let mut named: Vec<&str> = ROWS.iter().map(|row| row.op).collect();
+    named.dedup();
     assert_eq!(
         named,
         Op::VARIANTS,
-        "one row for each op, in the ops' order"
+        "a row for each op, in the ops' order, and its forms after it"
     );
+    for op in ROWS.chunk_by(|a, b| a.op == b.op) {
+        let forms: BTreeSet<_> = op.iter().map(|row| row.form).collect();
+        assert!(op[0].form.is_none(), "{} starts with a form", op[0].op);
+        assert_eq!(forms.len(), op.len(), "{} has a form twice", op[0].op);
+    }
     let topics = topics();
-    for Row { op, how } in ROWS {
+    for Row { op, how, .. } in ROWS {
         let in_saves = Kinds::of_op(op).contains(DocumentKind::Save);
         match how {
             How::Tried(topic, _) => {
@@ -314,6 +83,8 @@ fn every_op_has_a_row() {
 
 /// A row to try.
 struct Job {
+    /// The op, with its form in brackets.
+    name: String,
     op: &'static str,
     topic: &'static str,
     edit: fn(&mut Run) -> Tried,
@@ -383,22 +154,22 @@ fn slug(topic: &str) -> String {
 
 /// Makes one edit on the save as it was opened and writes `single/<op>.sav`.
 fn single(run: &mut Run, out: &Path, row: &Job) -> Single {
-    let Job { op, edit, .. } = *row;
+    let Job { name, op, edit, .. } = row;
     run.taken.clear();
-    let made = attempt(run, op, edit).and_then(|steps| {
+    let made = attempt(run, op, *edit).and_then(|steps| {
         let mut made = Made {
             steps,
             file: None,
             broken: Vec::new(),
         };
         if !run.same_as_source() {
-            let file = format!("single/{op}.sav");
+            let file = format!("single/{name}.sav");
             made.broken = run.save(&out.join(&file))?;
             made.file = Some(file);
         }
         Ok(made)
     });
-    let notes = passed_over(run, op);
+    let notes = passed_over(run, name);
     let undo = clear(run, 0, made.as_ref().err()).err();
     let undo = undo.filter(|_| !matches!(made, Err(Miss::Panicked(_))));
     Single { made, undo, notes }
@@ -436,30 +207,30 @@ fn group(run: &mut Run, out: &Path, edits: &[&Job]) -> (Vec<Value>, Vec<String>)
             }
             let (kept, taken) = (run.made().len(), run.taken.clone());
             let tried = attempt(run, row.op, row.edit);
-            notes.extend(passed_over(run, &format!("{} in {name}", row.op)));
+            notes.extend(passed_over(run, &format!("{} in {name}", row.name)));
             match tried {
                 Ok(steps) => {
                     states.push(run.read(|s| written(s.doc())));
                     let lost = run.read(|s| undone(s.doc().original(), &ops, &states));
                     if let Some(lost) = lost {
-                        notes.push(format!("{} is not in {name}: it {lost}", row.op));
+                        notes.push(format!("{} is not in {name}: it {lost}", row.name));
                         states.pop();
                         if let Err(why) = clear(run, kept, None) {
-                            notes.push(format!("{name}: {} was not undone: {why}", row.op));
-                            crashed = Some(row.op);
+                            notes.push(format!("{name}: {} was not undone: {why}", row.name));
+                            crashed = Some(&row.name);
                             break;
                         }
                         run.taken = taken;
                         next.push(*row);
                         continue;
                     }
-                    ops.push(row.op);
-                    made.push(json!({ "op": row.op, "steps": steps }));
+                    ops.push(&row.name);
+                    made.push(json!({ "op": row.name, "steps": steps }));
                 }
                 Err(miss) => {
-                    notes.push(format!("{} is not in {name}: {miss}", row.op));
+                    notes.push(format!("{} is not in {name}: {miss}", row.name));
                     if clear(run, kept, Some(&miss)).is_err() {
-                        crashed = Some(row.op);
+                        crashed = Some(&row.name);
                         break;
                     }
                     run.taken = taken;
@@ -467,8 +238,8 @@ fn group(run: &mut Run, out: &Path, edits: &[&Job]) -> (Vec<Value>, Vec<String>)
                 }
             }
         }
-        if let Some(op) = crashed {
-            left.retain(|row| row.op != op);
+        if let Some(crashed) = crashed {
+            left.retain(|row| row.name != *crashed);
             continue;
         }
         if ops.is_empty() {
@@ -542,10 +313,12 @@ fn one_edit_of_every_kind_for_patch_day() {
 
     let mut rows = Vec::new();
     let mut not_tried = Vec::new();
-    for Row { op, how } in ROWS {
+    for Row { op, form, how } in ROWS {
         let reason = match how {
             How::Tried(topic, edit) => {
+                let form = form.map(|form| format!(" ({form})"));
                 rows.push(Job {
+                    name: format!("{op}{}", form.unwrap_or_default()),
                     op,
                     topic,
                     edit: *edit,
@@ -573,22 +346,22 @@ fn one_edit_of_every_kind_for_patch_day() {
         },
     ) in rows.iter().zip(singles)
     {
-        let Job { op, topic, .. } = row;
+        let Job { name, topic, .. } = row;
         notes.extend(said);
         if let Some(why) = undo {
-            notes.push(format!("{op} was not undone: {why}"));
-            failed.push(json!({ "op": op, "topic": topic, "reason": format!("undo: {why}") }));
+            notes.push(format!("{name} was not undone: {why}"));
+            failed.push(json!({ "op": name, "topic": topic, "reason": format!("undo: {why}") }));
         }
         let made = match made {
             Ok(made) => made,
             Err(miss) => {
-                failed.push(json!({ "op": op, "topic": topic, "reason": miss.to_string() }));
+                failed.push(json!({ "op": name, "topic": topic, "reason": miss.to_string() }));
                 continue;
             }
         };
         let (description, setup) = made.steps.split_last().expect("an edit");
         edits.push(json!({
-            "op": op, "topic": topic, "description": description, "setup": setup,
+            "op": name, "topic": topic, "description": description, "setup": setup,
             "file": made.file, "same_as_source": made.file.is_none(),
             "broken_links": made.broken,
         }));

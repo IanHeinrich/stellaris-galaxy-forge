@@ -4,7 +4,9 @@ use std::collections::BTreeSet;
 
 use serde_json::json;
 use sgf_core::ops::Op;
-use sgf_core::views::leader_roster::{LeaderCandidates, NewLeader};
+use sgf_core::views::leader_roster::{
+    LeaderCandidates, NewLeader, NewParagon, ParagonSpecies, ParagonStory,
+};
 use sgf_core::views::leaders::LeaderView;
 use sgf_core::views::species::{EmpireSpecies, SpeciesView};
 use sgf_gamedata::paragons::{ParagonChoice, ParagonOffer, ParagonState};
@@ -237,15 +239,95 @@ fn paragons(run: &Run, country: u32) -> Result<Vec<ParagonChoice>, Miss> {
         .collect())
 }
 
-pub fn add_paragon(run: &mut Run) -> Tried {
+fn add_paragon_who(
+    run: &mut Run,
+    what: &str,
+    want: impl Fn(&NewParagon, ParagonStory) -> bool,
+) -> Tried {
     let country = run.player()?;
     let edits = (paragons(run, country)?.into_iter())
         .filter_map(|choice| match choice.version.offer {
-            ParagonOffer::Add { paragon, .. } => Some(Op::AddParagon { country, paragon }),
+            ParagonOffer::Add { paragon, story, .. } if want(&paragon, story) => {
+                Some(Op::AddParagon { country, paragon })
+            }
             _ => None,
         })
         .collect();
-    give_leader(run, country, "no paragon the editor adds", edits)
+    give_leader(run, country, what, edits)
+}
+
+pub fn add_paragon(run: &mut Run) -> Tried {
+    add_paragon_who(run, "no paragon the editor adds", |_, _| true)
+}
+
+/// Their traits count by a variable of the empire.
+pub fn add_counting_paragon(run: &mut Run) -> Tried {
+    let what = "no paragon with a variable to add";
+    add_paragon_who(run, what, |paragon, _| {
+        !paragon.variables.is_empty() && paragon.capital_deposits.is_empty()
+    })
+}
+
+fn brings_deposit(paragon: &NewParagon) -> bool {
+    !paragon.capital_deposits.is_empty()
+}
+
+pub fn add_paragon_with_deposit(run: &mut Run) -> Tried {
+    let what = "no paragon with a deposit to add";
+    add_paragon_who(run, what, |paragon, _| brings_deposit(paragon))
+}
+
+pub fn add_paragon_of_held_species(run: &mut Run) -> Tried {
+    let what = "no paragon of a species the save holds to add";
+    add_paragon_who(run, what, |paragon, _| {
+        matches!(paragon.species, ParagonSpecies::Held { .. })
+    })
+}
+
+pub fn add_paragon_with_story(run: &mut Run) -> Tried {
+    let what = "no paragon with a story to add";
+    add_paragon_who(run, what, |_, story| story == ParagonStory::Sero)
+}
+
+/// The quest opens an event chain, and holds the leader in the empire until it ends.
+pub fn add_paragon_with_quest(run: &mut Run) -> Tried {
+    let what = "no paragon with a quest to add";
+    add_paragon_who(run, what, |_, story| story == ParagonStory::Seralune)
+}
+
+/// The leader whose count works through a deposit on the capital, added first when the save has
+/// none, so that the count, its flag and the deposit all go with them.
+pub fn move_counting_paragon(run: &mut Run) -> Tried {
+    let player = run.player()?;
+    let counting = |run: &Run| -> Result<Option<(u32, u32)>, Miss> {
+        let choices: Vec<ParagonChoice> = run.call("get_paragons", json!({ "country": player }))?;
+        Ok(choices.into_iter().find_map(|choice| {
+            let brings = matches!(
+                &choice.version.offer,
+                ParagonOffer::Add { paragon, .. } if brings_deposit(paragon)
+            );
+            match choice.state {
+                ParagonState::Alive {
+                    country, leader, ..
+                } if brings => Some((country, leader.id)),
+                _ => None,
+            }
+        }))
+    };
+    if counting(run)?.is_none() {
+        add_paragon_with_deposit(run)?;
+    }
+    let Some((from, leader)) = counting(run)? else {
+        return no_target("the paragon just added is not among the empire's");
+    };
+    let picks = (run.empires().into_iter())
+        .filter(|&country| country != from)
+        .map(|country| {
+            let edit = Op::SetLeaderEmpire { leader, country };
+            (vec![Target::Leader(leader)], Edit::of(edit))
+        })
+        .collect();
+    run.first("the player's is the only empire", picks)
 }
 
 /// Gray joins a day into play, so there is no leader to take yet.
