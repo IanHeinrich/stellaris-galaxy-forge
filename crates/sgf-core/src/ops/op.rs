@@ -668,7 +668,8 @@ pub enum Op {
     },
     /// A save system [`Op::AddSystemFromSpec`] added since the file was opened, rolled again in
     /// place. Its id, position and lanes stay: the spec's `x`, `y` and `lanes` are ignored. The
-    /// megastructures added in it go with its old bodies. Save documents only.
+    /// megastructures added in it go with its old bodies. One holding a planet the file held is
+    /// refused. Save documents only.
     ReplaceSystemFromSpec {
         system: u32,
         spec: SystemSpec,

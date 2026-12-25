@@ -296,6 +296,30 @@ fn what_a_reroll_refuses() {
     }
 }
 
+/// A planet the file held is not the reroll's to take out, and the new bodies' list would leave
+/// it in no system.
+#[test]
+fn a_reroll_refuses_a_system_a_planet_of_the_save_was_moved_into() {
+    let (mut session, system) = ((SAMPLE_4_5.open)(), SAMPLE_4_5.id);
+    let spike = (SAMPLE_4_5.spike)();
+    session.apply(add(spike.clone())).expect("add");
+    let moved_in = Op::MoveBodyToSystem {
+        body: 12,
+        to: system,
+        at: None,
+    };
+    session.apply(moved_in).expect("move");
+    let written = current(&session);
+    let error = session
+        .apply(reroll(system, rerolled(spike)))
+        .expect_err("planet 12 is the save's");
+    assert!(
+        matches!(error, OpError::HoldsBody { system: s, body: 12 } if s == system),
+        "{error}"
+    );
+    assert_eq!(current(&session), written, "a refusal writes nothing");
+}
+
 fn added_ids(view: &GalaxyView) -> Vec<u32> {
     view.systems
         .iter()

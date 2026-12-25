@@ -14,3 +14,6 @@
 - Deleting a megastructure you have just added leaves a planet alone once you
   have moved it to another system. The planet used to go on listing a deposit
   that was gone.
+- A system you have just added can no longer be rolled again while it holds a
+  planet you moved in from another system. That planet used to be left in no
+  system. Move it out first.

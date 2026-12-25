@@ -2,21 +2,22 @@
 //! wrote since the file was opened; a system the file held when it was opened is refused.
 //!
 //! What the add wrote comes out again: the `galactic_object` entry, each body's entry and
-//! its deposits' entries, and the megastructures added in it, where a tombstone's slot gets the tombstone back and an appended
-//! slot below the end of its table becomes a tombstone, the lanes on
-//! the other ends, the nebula member lines, the count of a capped layout, the name taken
-//! from the pool of unused star or black hole names and the asteroids' names taken from the pool of
-//! asteroid names. `last_created_system` goes down by one per system removed, and back to
-//! what the file held once no added system is left. Every system
-//! added after the first one removed takes the id below its own for each removed before
-//! it, so the ids stay dense: its entry's key, its bodies' and its megastructures'
-//! `coordinate.origin`, the origin of the fleets it lists in `fleet_presence` and of their
-//! ships, of the orbit lines it lists about its bodies, the lanes and the nebula member lines
-//! naming it, the nebula cloud it lists, a country's `visited_objects` and the event targets.
-//! Planet, deposit and megastructure ids do not change. A removed system's orbit lines go too, and so do its id in `visited_objects`, the
-//! event targets naming it and what [`added_contents::take_out`] takes out of it. Its nebula
-//! cloud gives its slot back. A system with a wormhole pair is refused, whether it would be
-//! removed or renumbered.
+//! its deposits' entries, and the megastructures added in it, where a tombstone's slot
+//! gets the tombstone back and an appended slot below the end of its table becomes a
+//! tombstone, the lanes on the other ends, the nebula member lines, the count of a capped
+//! layout, the name taken from the pool of unused star or black hole names and the
+//! asteroids' names taken from the pool of asteroid names. `last_created_system` goes
+//! down by one per system removed, and back to what the file held once no added system is
+//! left. Every system added after the first one removed takes the id below its own for
+//! each removed before it, so the ids stay dense: its entry's key, its bodies' and its
+//! megastructures' `coordinate.origin`, the origin of the fleets it lists in
+//! `fleet_presence` and of their ships, of the orbit lines it lists about its bodies, the
+//! lanes and the nebula member lines naming it, the nebula cloud it lists, a country's
+//! `visited_objects` and the event targets. Planet, deposit and megastructure ids do not
+//! change. A removed system's orbit lines go too, and so do its id in `visited_objects`,
+//! the event targets naming it and what [`added_contents::take_out`] takes out of it. Its
+//! nebula cloud gives its slot back. A system with a wormhole pair is refused, whether it
+//! would be removed or renumbered.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -117,8 +118,8 @@ pub(crate) fn check_added(s: &Session, id: u32) -> Result<(), OpError> {
 }
 
 /// Refuse a system that lists a planet the save held when it was opened: removing the
-/// system would leave that planet in no system.
-fn check_own_bodies(s: &Session, id: u32) -> Result<(), OpError> {
+/// system or rolling it again would leave that planet in no system.
+pub(crate) fn check_own_bodies(s: &Session, id: u32) -> Result<(), OpError> {
     let held = bodies(&s.doc, id)?
         .into_iter()
         .find(|&planet| s.doc.added().get(EntityKind::Planet, planet).is_none());

@@ -25,7 +25,7 @@ use crate::format::save::write::added_contents::{self, Taken};
 use crate::format::save::write::footprint::Footprints;
 use crate::format::save::write::orbital_lines::remove_lines;
 use crate::format::save::write::remove_system::{
-    check_added, check_outpost, return_asteroid_names, uncount,
+    check_added, check_outpost, check_own_bodies, return_asteroid_names, uncount,
 };
 use crate::format::save::write::rename_system::swap_name;
 use crate::keys;
@@ -41,6 +41,7 @@ pub(crate) fn plan_strip(
     spec: &SystemSpec,
 ) -> Result<Message, OpError> {
     check_added(s, id)?;
+    check_own_bodies(s, id)?;
     check_outpost(s, id)?;
     check_contents(spec)?;
     check_capped(s, spec, Some(id))?;
