@@ -349,17 +349,19 @@ pub fn move_fleet(run: &mut Run) -> Tried {
     run.first("no fleet that moves", picks)
 }
 
-/// A starbase before a mining or research station, as more hangs on it.
+/// A starbase's before a mining or research station's, as more hangs on it.
 pub fn delete_station(run: &mut Run) -> Tried {
     let mut found = run.fullest(|d| {
-        let stations = (d.fleets_present.iter())
+        let starbases: Vec<(f64, f64)> = (d.starbase.iter().chain(&d.other_starbases))
+            .filter_map(|starbase| starbase.at)
+            .collect();
+        (d.fleets_present.iter())
             .filter(|fleet| fleet.station && !fleet.boss)
-            .filter(|fleet| !run.taken.contains(&Target::Fleet(fleet.id)));
-        stations
-            .max_by_key(|fleet| fleet.military)
-            .map(|fleet| (fleet.military, fleet.id))
+            .filter(|fleet| !run.taken.contains(&Target::Fleet(fleet.id)))
+            .map(|fleet| (fleet.at.is_some_and(|at| starbases.contains(&at)), fleet.id))
+            .max()
     })?;
-    found.sort_by_key(|(_, (military, _))| !military);
+    found.sort_by_key(|(_, (starbase, _))| !starbase);
     let picks = (found.into_iter())
         .map(|(system, (_, fleet))| {
             let edit = Op::DeleteFleet { fleet };
