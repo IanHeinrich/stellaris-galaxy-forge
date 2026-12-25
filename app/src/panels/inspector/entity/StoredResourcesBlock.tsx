@@ -7,7 +7,7 @@ import {
   storedRows,
   storedSections,
   type StoredRow,
-} from "../../../lib/storedResources";
+} from "../../../lib/empires/storedResources";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { refKey, useInspectorStore } from "../../../store/inspectorStore";
 import { useT } from "../../../store/languageStore";

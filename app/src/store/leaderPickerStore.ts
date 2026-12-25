@@ -10,7 +10,7 @@ import {
   moveLeaderOp,
   type LeaderPick,
   type LeaderPickRow,
-} from "../lib/leaderRoster";
+} from "../lib/leaders/leaderRoster";
 import { leaderName } from "../lib/names";
 import { useEditorStore } from "./editorStore";
 import { useGameDataStore } from "./gameDataStore";

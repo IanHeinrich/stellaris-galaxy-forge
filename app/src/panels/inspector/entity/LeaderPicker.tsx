@@ -8,7 +8,7 @@ import {
   type LeaderPick,
   type LeaderPickRow,
   type ParagonPick,
-} from "../../../lib/leaderRoster";
+} from "../../../lib/leaders/leaderRoster";
 import { countryNameIn } from "../../../store/browserRows";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";

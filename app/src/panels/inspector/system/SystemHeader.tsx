@@ -15,7 +15,7 @@ import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { RemovalAction } from "../entity/PlanetRemoval";
 import { useOpenEntity } from "../entity/useEntity";
-import { ASSUMED_CLAIM_TITLE } from "../../../lib/ownership";
+import { ASSUMED_CLAIM_TITLE } from "../../../lib/empires/ownership";
 import { useOwnership } from "../../../store/ownership";
 import { EditBlock, EditRow, TextField } from "../../EditField";
 import { useApplyOp, useApplySymmetricOp } from "../../useApplyOp";

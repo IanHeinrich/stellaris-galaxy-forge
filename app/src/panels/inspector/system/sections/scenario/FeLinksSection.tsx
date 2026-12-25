@@ -1,6 +1,6 @@
 import type { SystemNode } from "../../../../../generated/SystemNode";
 import type { MessageKey } from "../../../../../lib/i18n";
-import { linkedAnchors } from "../../../../../lib/feLinks";
+import { linkedAnchors } from "../../../../../lib/scenario/feLinks";
 import { useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";

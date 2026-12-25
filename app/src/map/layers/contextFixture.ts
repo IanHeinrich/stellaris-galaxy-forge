@@ -2,7 +2,7 @@
 import type { GalaxyView } from "../../generated/GalaxyView";
 import type { SystemNode } from "../../generated/SystemNode";
 import { kindCapabilities } from "../../lib/documentKinds";
-import { composeOwnership } from "../../lib/ownership";
+import { composeOwnership } from "../../lib/empires/ownership";
 import { SpatialGrid } from "../../lib/spatialGrid";
 import { systemNode } from "../../test/builders";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";

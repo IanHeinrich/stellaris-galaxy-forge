@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { t } from "../../lib/i18n";
-import { MEGASTRUCTURE_REFUSALS } from "../../lib/details/megastructureMoves";
+import { MEGASTRUCTURE_REFUSALS } from "../../lib/megastructures/megastructureMoves";
 import { DRAG_HINTS, type GeometryIntent } from "../../lib/details/orbitIntent";
 import { polar, polarAbout } from "../../lib/details/orbits";
 import type { Pt } from "../../lib/geometry/pt";

@@ -1,5 +1,5 @@
 /** The galaxy and precursors the precursor layers' tests draw. */
-import type { PrecursorRegions } from "../../lib/precursors";
+import type { PrecursorRegions } from "../../lib/empires/precursors";
 import type { RenderContext } from "../RenderContext";
 import { mapContext, mapNode } from "./contextFixture";
 

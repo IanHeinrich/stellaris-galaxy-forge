@@ -5,8 +5,8 @@
 import { useEffect, useState } from "react";
 import * as ipc from "../api/ipc";
 import { documentCapabilities } from "../lib/capabilities";
-import { systemOfMegastructure } from "../lib/details/megastructureRemoval";
-import { typeChoices, type TypeChoice } from "../lib/megastructureCopy";
+import { systemOfMegastructure } from "../lib/megastructures/megastructureRemoval";
+import { typeChoices, type TypeChoice } from "../lib/megastructures/megastructureCopy";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";

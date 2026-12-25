@@ -20,11 +20,16 @@ import type { SystemDetails } from "../generated/SystemDetails";
 import type { SystemNode } from "../generated/SystemNode";
 import type { Wayline } from "../generated/Wayline";
 import type { Waystation } from "../generated/Waystation";
-import type { CountryTypes } from "../lib/countryKinds";
+import type { CountryTypes } from "../lib/empires/countryKinds";
 import { documentCapabilities } from "../lib/capabilities";
 import { VANILLA_BODY_SCALES } from "../lib/details/discs";
-import { clanSystemsOf, NO_OWNERSHIP, type OwnerEntry, type Ownership } from "../lib/ownership";
-import { NO_PRECURSORS, type PrecursorRegions } from "../lib/precursors";
+import {
+  clanSystemsOf,
+  NO_OWNERSHIP,
+  type OwnerEntry,
+  type Ownership,
+} from "../lib/empires/ownership";
+import { NO_PRECURSORS, type PrecursorRegions } from "../lib/empires/precursors";
 import {
   displayNameIn,
   nodeNameIn,

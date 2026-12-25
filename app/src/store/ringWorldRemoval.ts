@@ -10,7 +10,7 @@ import {
   ringWorldParts,
   type RingColony,
   type RingWorldParts,
-} from "../lib/details/ringWorldRemoval";
+} from "../lib/megastructures/ringWorldRemoval";
 import { confirmDeletion } from "./confirmDeletion";
 import { useEditorStore } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";

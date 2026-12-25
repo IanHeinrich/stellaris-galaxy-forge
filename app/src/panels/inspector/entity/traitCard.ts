@@ -3,8 +3,8 @@ import type { LeaderTraitView } from "../../../generated/LeaderTraitView";
 import type { SpeciesTraitView } from "../../../generated/SpeciesTraitView";
 import type { TraitEffectsView } from "../../../generated/TraitEffectsView";
 import { t } from "../../../lib/i18n";
-import { TRAIT_EXCEPT, TRAIT_KINDS, TRAIT_WHO } from "../../../lib/leaderTraits";
-import { SPECIES_TRAIT_KINDS } from "../../../lib/speciesTraits";
+import { TRAIT_EXCEPT, TRAIT_KINDS, TRAIT_WHO } from "../../../lib/leaders/leaderTraits";
+import { SPECIES_TRAIT_KINDS } from "../../../lib/leaders/speciesTraits";
 import type { CardItem } from "../HoverCard";
 
 function effectsHeading({ heading, who, except, per_level }: TraitEffectsView): string | null {

@@ -4,7 +4,7 @@ import {
   resourcePickRows,
   resourcePickSections,
   type ResourcePickRow,
-} from "../../../lib/storedResources";
+} from "../../../lib/empires/storedResources";
 import { useTextMemo } from "../../../store/languageStore";
 import { useResourcePickerStore, type ResourceTarget } from "../../../store/resourcePickerStore";
 import type { PickerItem } from "./PickerMenu";

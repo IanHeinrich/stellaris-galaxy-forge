@@ -1,5 +1,5 @@
 import type { CountryNode } from "../../../generated/CountryNode";
-import { civilisationsIn } from "../../../lib/details/preFtl";
+import { civilisationsIn } from "../../../lib/empires/preFtl";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 

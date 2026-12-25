@@ -9,9 +9,9 @@ import {
   NO_AMBIENT_OBJECT_TYPES,
   READING_AMBIENT_OBJECTS,
   sharedNameKeys,
-} from "../../lib/ambientObjectAdd";
-import { aboutMainStar, mainStarPoint } from "../../lib/details/ambientObjects";
-import { whereText } from "../../lib/megastructureCopy";
+} from "../../lib/megastructures/ambientObjectAdd";
+import { aboutMainStar, mainStarPoint } from "../../lib/megastructures/ambientObjects";
+import { whereText } from "../../lib/megastructures/megastructureCopy";
 import {
   useAmbientObjectAddStore,
   type AmbientObjectAddPrompt,

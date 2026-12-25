@@ -12,8 +12,8 @@ import {
   HABITAT_OWNER_NOTE,
   habitatOrbitalNote,
   writtenAsHabitat,
-} from "../../lib/megastructureCopy";
-import type { MegastructureSpot } from "../../lib/megastructurePicks";
+} from "../../lib/megastructures/megastructureCopy";
+import type { MegastructureSpot } from "../../lib/megastructures/megastructurePicks";
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";

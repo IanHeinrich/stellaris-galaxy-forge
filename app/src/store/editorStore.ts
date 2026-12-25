@@ -28,7 +28,12 @@ import type { SearchResult } from "../generated/SearchResult";
 import type { SpawnScript } from "../generated/SpawnScript";
 import type { SystemDetail } from "../generated/SystemDetail";
 import type { SystemNode } from "../generated/SystemNode";
-import { enabledScriptFor, nextSystemId, nextWormholePair, sharedWormholePair } from "../lib/paint";
+import {
+  enabledScriptFor,
+  nextSystemId,
+  nextWormholePair,
+  sharedWormholePair,
+} from "../lib/scenario/paint";
 import { rotationOp } from "../lib/rotation";
 import { wormholePartnerOf } from "../lib/wormholes";
 import { addSystemActions } from "./editorStore.addSystem";

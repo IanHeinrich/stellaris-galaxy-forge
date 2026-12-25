@@ -5,7 +5,7 @@
 import * as ipc from "../api/ipc";
 import type { GovernmentView } from "../generated/GovernmentView";
 import type { Op } from "../generated/Op";
-import { pickEthic } from "../lib/government";
+import { pickEthic } from "../lib/empires/government";
 import { useEditorStore } from "./editorStore";
 import { useGameDataStore } from "./gameDataStore";
 

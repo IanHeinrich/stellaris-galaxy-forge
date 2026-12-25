@@ -3,8 +3,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { AddSpot } from "../generated/AddSpot";
 import type { MegastructureFit } from "../generated/MegastructureFit";
 import { t } from "../lib/i18n";
-import { leftOutNotice, MEGASTRUCTURES_NEED_GAME_DATA, NOT_PLACED } from "../lib/megastructureCopy";
-import type { MegastructureSpot } from "../lib/megastructurePicks";
+import {
+  leftOutNotice,
+  MEGASTRUCTURES_NEED_GAME_DATA,
+  NOT_PLACED,
+} from "../lib/megastructures/megastructureCopy";
+import type { MegastructureSpot } from "../lib/megastructures/megastructurePicks";
 import { mockedIpc } from "../test/ipc";
 import { inSystem } from "../test/session";
 import { megastructureSummary, megastructureTypeView, systemDetails } from "../test/builders";

@@ -2,7 +2,7 @@ import {
   PAINT_MOD_NOT_INSTALLED_LINE,
   PAINT_MOD_NOT_INSTALLED_LINK,
   paintModStatusCopy,
-} from "../../lib/paintCopy";
+} from "../../lib/scenario/paintCopy";
 import { useT } from "../../store/languageStore";
 import { usePaintModStore } from "../../store/paintModStore";
 import "./chrome.css";

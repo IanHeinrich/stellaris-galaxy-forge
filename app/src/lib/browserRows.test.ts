@@ -7,7 +7,7 @@ import type { NameTemplate } from "../generated/NameTemplate";
 import type { SpecialSystem } from "../generated/SpecialSystem";
 import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../generated/constants";
 import { appIssue, countryNode, detail, systemNode } from "../test/builders";
-import { composeOwnership } from "./ownership";
+import { composeOwnership } from "./empires/ownership";
 import {
   empireGroups,
   issueGroups,

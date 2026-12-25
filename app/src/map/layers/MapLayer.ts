@@ -5,7 +5,7 @@ import type { Camera } from "../Camera";
 import type { DrawnChange } from "../drawnPositions";
 import type { Pt } from "../../lib/geometry/pt";
 import type { AppIssue } from "../../lib/issues";
-import type { Outcome } from "../../lib/prepareCopy";
+import type { Outcome } from "../../lib/scenario/prepareCopy";
 import type { Marks } from "../../lib/territoryMarks";
 import type { MapLayerId } from "../../lib/visual/layerIds";
 import type { WatchRings } from "../../lib/watchlist";

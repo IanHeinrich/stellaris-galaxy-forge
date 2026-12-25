@@ -5,7 +5,7 @@ import {
   OPEN_FOR_PAINT_MOD_OFF,
   OPEN_NOT_FOR_PAINT,
   OPEN_PAINT_MOD_OFF,
-} from "../../lib/paintCopy";
+} from "../../lib/scenario/paintCopy";
 import { fileName } from "../../lib/paths";
 import { useFileSessionStore, type ScenarioPrompt } from "../../store/fileSessionStore";
 import { useT } from "../../store/languageStore";

@@ -6,7 +6,7 @@ vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 
 import type { FeLinkFlags } from "../../../../../generated/FeLinkFlags";
 import type { FeZone } from "../../../../../generated/FeZone";
-import { newFeZone } from "../../../../../lib/feZone";
+import { newFeZone } from "../../../../../lib/scenario/feZone";
 import { bindStores } from "../../../../../store/bindStores";
 import { detailOf, SYSTEMS } from "../../../../../store/fixture";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";

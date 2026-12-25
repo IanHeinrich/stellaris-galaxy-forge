@@ -7,7 +7,7 @@ vi.mock("../useTextureUrl", () => ({
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { HostMoonsFit } from "../../generated/HostMoonsFit";
-import { HOST_MOONS_LABEL } from "../../lib/hostMoonsAdd";
+import { HOST_MOONS_LABEL } from "../../lib/megastructures/hostMoonsAdd";
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
