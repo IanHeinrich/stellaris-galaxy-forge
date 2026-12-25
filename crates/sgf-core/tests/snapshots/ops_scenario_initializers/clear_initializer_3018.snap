@@ -1,10 +1,9 @@
 ---
-source: crates/sgf-core/tests/ops_scenario_systems.rs
-expression: "report(&session, &result)"
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
 ---
 Cleared the initializer of Iridonia #3018
 touched: [3018]
-inverse: SetInitializer { system: 3018, initializer: Some("random_empire_init_01") }
 warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
 … and 3 other issues
 

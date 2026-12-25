@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved fleet #557 from hyperspace to Amastes #451
-inverse: RestoreEntities "Undid: Moved fleet #557 from hyperspace to Amastes #451"
-  System 451 (889 bytes)
-  Fleet 557 (2335 bytes)
-  Ship 2437 (1548 bytes)
 
 --- gamestate
 +++ gamestate

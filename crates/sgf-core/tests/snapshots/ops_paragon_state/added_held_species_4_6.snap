@@ -3,12 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added the paragon militarist1 #113 to Red Giant Empire #0
-inverse: RestoreEntities "Undid: Added the paragon militarist1 #113 to Red Giant Empire #0"
-  Country 0 (30468 bytes)
-  Leader 113 (0 bytes)
-  LastCreatedLeader 0 (23 bytes)
-  GlobalFlags 0 (330 bytes)
-  EventTarget 71 (0 bytes)
 
 --- gamestate
 +++ gamestate

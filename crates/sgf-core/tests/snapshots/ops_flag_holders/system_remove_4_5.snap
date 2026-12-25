@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Removed flag precursor_3 from Dristmak #0
-inverse: AddFlag { holder: System { system: 0 }, name: "precursor_3", value: Some(Plain { date: 62808000 }) }
 
 --- gamestate
 +++ gamestate

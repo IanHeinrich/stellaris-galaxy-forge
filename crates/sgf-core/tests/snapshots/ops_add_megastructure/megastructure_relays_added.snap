@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Added megastructure #17 (hyper_relay) in Wollaeus #148, with bypass #24
-inverse: RemoveMegastructure { megastructure: 17, construction: None, left_out: 0, body_flags: None }
 
 --- gamestate
 +++ gamestate

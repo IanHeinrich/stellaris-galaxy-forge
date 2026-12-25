@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set 2 header keys
-inverse: SetHeaderKeys { entries: [("num_empire_default", "3")] }
 
 --- scenario
 +++ scenario

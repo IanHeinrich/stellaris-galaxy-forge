@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set empire #0's alloys from 1,063.521 to 0.5
-inverse: SetStoredResource { country: 0, resource: "alloys", amount: 1063.52123, after: [] }
 
 --- gamestate
 +++ gamestate

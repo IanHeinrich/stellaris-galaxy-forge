@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set crisis type to contingency
-inverse: RestoreGalaxySetting { description: "Set crisis type to contingency", key: "crisis_type", text: Some("all") }
 
 --- gamestate
 +++ gamestate

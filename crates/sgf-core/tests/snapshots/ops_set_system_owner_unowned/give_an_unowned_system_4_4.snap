@@ -4,15 +4,10 @@ expression: value
 ---
 Gave Wanambis #3 to empire #0 with a new outpost
 details stale: [3]
-inverse: Undid: Gave Wanambis #3 to empire #0 with a new outpost
 
   System: 3
   Planet: 777
   Country: 0
-  Starbase: 128
-  Fleet: 809
-  Ship: 2882
-  ConstructionQueue: 8605
 
 --- gamestate
 +++ gamestate

@@ -4,7 +4,6 @@ expression: value
 ---
 Removed the orbit line at orbit 20 around planet #2794
 touched: [248]
-inverse: AddOrbitalLine { system: 248, orbit: 20.0, around: Some(2794), line: Some(5), coordinate: Some(LineCoordinate { at: (-207.36915, 275.7654), origin: Some(248) }) }
 … and 2 other issues
 
 --- gamestate

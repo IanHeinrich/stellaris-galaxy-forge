@@ -3,13 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved fleet #3 from Korinth system #459 to Bapagia #484, in orbit of star Bapagia #5110
-inverse: RestoreEntities "Undid: Moved fleet #3 from Korinth system #459 to Bapagia #484, in orbit of star Bapagia #5110"
-  System 459 (1351 bytes)
-  System 484 (1059 bytes)
-  Fleet 3 (1774 bytes)
-  Ship 3 (1227 bytes)
-  Ship 4 (1214 bytes)
-  Ship 5 (1214 bytes)
 
 --- gamestate
 +++ gamestate

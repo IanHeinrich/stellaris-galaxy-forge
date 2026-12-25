@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added planet #16777273 to Kazam system #216 (pc_gas_giant, size 30) at orbit 256 at 0°, with 3 moons and 3 deposits; set the inner radius of Kazam system #216 from 230 to 311
-inverse: Batch { description: "Undo of \"Added planet #16777273 to Kazam system #216 (pc_gas_giant, size 30) at orbit 256 at 0°, with 3 moons and 3 deposits; set the inner radius of Kazam system #216 from 230 to 311\"", ops: [RemoveBody { body: 6377 }, RemoveBody { body: 6376 }, RemoveBody { body: 6375 }, RemoveBody { body: 16777273 }, SetInnerRadius { system: 216, radius: 230.0 }] }
 
 --- gamestate
 +++ gamestate

@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #1 (strategic_coordination_center_ruined) in Nimirroth #7
-inverse: RestoreEntities "Restored megastructure #1 (strategic_coordination_center_ruined)"
-  System 7 (986 bytes)
-  Planet 631 (482 bytes)
-  Megastructure 1 (217 bytes)
 
 --- gamestate
 +++ gamestate

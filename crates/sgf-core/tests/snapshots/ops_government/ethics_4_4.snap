@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Changed empire #0's ethics from ethic_fanatic_egalitarian and ethic_xenophile to ethic_egalitarian, ethic_xenophobe and ethic_fanatic_pacifist
-inverse: SetEmpireEthics { country: 0, ethics: ["ethic_fanatic_egalitarian", "ethic_xenophile"] }
 
 --- gamestate
 +++ gamestate

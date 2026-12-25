@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Removed lane Lavis system #0 <-> Impal Tov #398 (2 entries)
-inverse: AddLane { a: 0, b: 398, bridge: false }
 
 --- gamestate
 +++ gamestate

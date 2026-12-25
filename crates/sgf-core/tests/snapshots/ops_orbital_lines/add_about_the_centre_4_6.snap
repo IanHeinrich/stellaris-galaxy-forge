@@ -4,7 +4,6 @@ expression: value
 ---
 Added an orbit line at orbit 115 to Helito #248
 touched: [248]
-inverse: RemoveOrbitalLine { system: 248, line: 11 }
 … and 2 other issues
 
 --- gamestate

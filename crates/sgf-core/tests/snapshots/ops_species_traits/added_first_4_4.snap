@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Gave species #0 Organic
-inverse: RemoveSpeciesTrait { species: 0, trait: "trait_organic" }
 
 --- gamestate
 +++ gamestate

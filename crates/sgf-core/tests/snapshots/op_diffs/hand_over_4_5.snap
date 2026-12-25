@@ -3,35 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Handed Sirgogg system #40 from empire #16777220 to Test Empire #0, with 1 colony
-inverse: RestoreEntities "Undid: Handed Sirgogg system #40 from empire #16777220 to Test Empire #0, with 1 colony"
-  Planet 52 (542 bytes)
-  Planet 53 (525 bytes)
-  Planet 54 (686 bytes)
-  Planet 55 (722 bytes)
-  Planet 56 (720 bytes)
-  Planet 59 (664 bytes)
-  Planet 60 (488 bytes)
-  Country 0 (76817 bytes)
-  Country 16777220 (83139 bytes)
-  Colony 4 (3662 bytes)
-  Army 61 (387 bytes)
-  Army 62 (387 bytes)
-  Army 63 (387 bytes)
-  Army 64 (387 bytes)
-  Army 65 (387 bytes)
-  Army 66 (387 bytes)
-  Army 67 (387 bytes)
-  Army 68 (387 bytes)
-  ConstructionQueue 14 (116 bytes)
-  ConstructionQueue 15 (114 bytes)
-  ConstructionQueue 16 (118 bytes)
-  ConstructionQueue 17 (115 bytes)
-  ConstructionQueue 203 (134 bytes)
-  ConstructionQueue 204 (134 bytes)
-  ConstructionQueue 206 (134 bytes)
-  ConstructionQueue 207 (134 bytes)
-  ConstructionQueue 208 (134 bytes)
-  Leader 182 (762 bytes)
 
 --- gamestate
 +++ gamestate

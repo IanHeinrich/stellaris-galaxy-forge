@@ -12,7 +12,6 @@ RemoveLane Save 5dab4cbebee0e5c8
 RemoveLane Scenario c332e64d4e7c8b78
 RemoveLanes Save 543f5215137687ec
 RemoveLanes Scenario 27043a0aee20d725
-SetLaneLength Save af305cb407e88670
 IsolateSystem Save f44ca6f48eca069a
 IsolateSystem Scenario a82431204df4f98e
 MoveSystems Save 06258d0c9a7e7584
@@ -25,7 +24,6 @@ RemoveLanePairs Save de7ddac2cae44d6e
 RemoveLanePairs Scenario 06fa82ede10d62f1
 IsolateSystems Save 50a3f6c76032310e
 IsolateSystems Scenario 1482b1d8301e21f4
-SetLaneLengths Save d11574c04116a0d0
 NormaliseLaneLength Save 35506bc62f6e0ee8
 NormaliseLaneLengths Save bb3338efc3bc77c0
 MoveNebula Save c7298b25550ff2db
@@ -66,7 +64,6 @@ PreventLane Scenario f3f01cb64dd9b1cb
 AllowLane Scenario 61bdb71f31b5222a
 SetLGateOutcome Save 39a055edae8c4637
 SetGalaxySetting Save 743d503507f8ed54
-RestoreGalaxySetting Save af9dc772805ce293
 SetDate Save d4a6a301d3fa2411
 SetStarClass Save f82f1b3b731a5617
 SetBodySize Save 6cf8fd256c5eeffa
@@ -78,7 +75,6 @@ SetSurveyed Save d924bf8d834d0ced
 SetSurveyedBodies Save 29679e39a8179c95
 AddVisitedSystem Save 3d69a253b4a39685
 AddVisitedSystems Save e72b1a4dedda149f
-RemoveVisitedSystem Save 17fcf2d4e67193e2
 SetEmpireMapColors Save a2810992ac98809f
 SetEmpireFlag Save adc93fa1a4763978
 SetPreFtlAge Save c96e015b32202cea
@@ -108,7 +104,6 @@ AddOrbitalLine Save 7d0423b2a08111de
 RemoveOrbitalLine Save 2be1a926288ac1fd
 ReplaceSystemFromSpec Save 150e411f49a2e697
 SetNebulaTurbulent Save 048a64964e5572ca
-SetNebulaFootprints Save 0d99a6d5d3930f67
 MoveBody Save 631e0d5d35bc1567
 SetBodyParent Save e886b0216cfcb432
 MoveWormhole Save b9986db25dc38e9e
@@ -131,18 +126,13 @@ RemoveColony Save 32a37c19d2525f81
 DeleteBody Save 2a4f939f350a1074
 DeleteMegastructure Save 0547a24872912d7a
 DeleteRingWorld Save 3e28cc2d8d0ea921
-RestoreEntities Save 19d2fc65754699a5
-RestoreEntities Scenario a54ba3f6c75eb2bd
 AddBody Save ff9550d2d2d5ea78
 RemoveBody Save 78a0ee23b4d6047e
 AddHabitat Save 793a6f71ebc34791
-AddSpawnedPlanet Save a8f3bb8920669b07
 AddRingWorld Save d53644b485219543
-RemoveRingWorld Save 78a0ee23b4d6047e
 AddDigSite Save f124df2960859a79
 RemoveDigSite Save f2118fea442bc4fd
 AddEventTarget Save 1efc656f81b1705a
-RemoveEventTarget Save d98530fbc62bbb0c
 AddFlag Save 4e98b38b968249d5
 RemoveFlag Save 5b976480b63cfdf2
 AddPrecursor Save 4a6c2727f9495ffc

@@ -3,21 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Occidan #516 and 1 lane
-inverse: RestoreEntities "Restored Occidan #516 and 1 lane"
-  System 516 (746 bytes)
-  System 562 (726 bytes)
-  Planet 5439 (464 bytes)
-  Planet 5440 (535 bytes)
-  Planet 5441 (533 bytes)
-  Planet 5442 (536 bytes)
-  Planet 5443 (534 bytes)
-  Planet 5444 (570 bytes)
-  Planet 5445 (566 bytes)
-  Planet 5446 (547 bytes)
-  Planet 5447 (586 bytes)
-  Planet 5448 (551 bytes)
-  Clusters 0 (5538 bytes)
-  Sector 0 (159 bytes)
 
 --- gamestate
 +++ gamestate

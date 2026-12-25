@@ -496,6 +496,10 @@ expression: value
 +	add_hyperlane = { from = "11" to = "8" }
  }
 
+## NormaliseLaneLength (Save): undone only, since no edit sets a length by hand
+
+## NormaliseLaneLengths (Save): undone only, since no edit sets a length by hand
+
 ## MoveNebula (Save): a system joins a nebula calm: two lose turbulent_nebula, and every member gets a new cloud
 
 --- before
@@ -1706,8 +1710,6 @@ the ambient object of system 623
  		properties=
  		{
  			coordinate=
-
-## SetNebulaFootprints (Save): undone only, since no edit writes one system's cloud
 
 ## MoveBody (Save): the orbit is the one the body was drawn at, not the file's rounded one
 

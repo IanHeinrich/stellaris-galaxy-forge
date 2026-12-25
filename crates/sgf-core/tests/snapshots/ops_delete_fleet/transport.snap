@@ -3,13 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted fleet #521, with 1 army and 1 leader
-inverse: RestoreEntities "Restored fleet #521"
-  System 281 (1177 bytes)
-  Country 11 (526123 bytes)
-  Army 378 (368 bytes)
-  Fleet 521 (2501 bytes)
-  Ship 2281 (1272 bytes)
-  Leader 74 (903 bytes)
 
 --- gamestate
 +++ gamestate

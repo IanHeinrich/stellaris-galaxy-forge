@@ -3,37 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Removed empire #43
-inverse: RestoreEntities "Restored empire #43"
-  System 148 (726 bytes)
-  Planet 2061 (1075 bytes)
-  Country 43 (20043 bytes)
-  Colony 33 (2212 bytes)
-  PopGroup 33555323 (400 bytes)
-  PopGroup 33555324 (397 bytes)
-  PopJob 470 (194 bytes)
-  PopJob 471 (193 bytes)
-  PopJob 472 (198 bytes)
-  PopJob 473 (198 bytes)
-  PopJob 474 (201 bytes)
-  PopJob 475 (209 bytes)
-  PopJob 476 (192 bytes)
-  PopJob 477 (325 bytes)
-  PopJob 478 (209 bytes)
-  PopJob 479 (193 bytes)
-  PopJob 480 (201 bytes)
-  PopJob 481 (197 bytes)
-  PopJob 482 (197 bytes)
-  PopJob 483 (204 bytes)
-  PopJob 484 (215 bytes)
-  District 124 (90 bytes)
-  Zone 138 (61 bytes)
-  Building 270 (52 bytes)
-  ConstructionQueue 159 (113 bytes)
-  ConstructionQueue 160 (111 bytes)
-  Leader 152 (489 bytes)
-  Leader 456 (407 bytes)
-  Leader 457 (406 bytes)
-  Situation 3 (344 bytes)
 
 --- gamestate
 +++ gamestate

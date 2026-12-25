@@ -4,8 +4,6 @@ expression: value
 ---
 Removed megastructure gateway_ruined from Kel #1
 touched: [1]
-inverse: RestoreEntities "Undid: Removed megastructure gateway_ruined from Kel #1"
-  System 1 (505 bytes)
 … and 5 other issues
 
 --- scenario

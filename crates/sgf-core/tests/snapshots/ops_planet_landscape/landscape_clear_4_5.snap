@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Took the landscape pc_junkheap off Ruinous Core #4913
-inverse: SetBodyLandscape { body: 4913, landscape: Some("pc_junkheap") }
 
 --- gamestate
 +++ gamestate

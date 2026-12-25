@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Swapped Aspharelle #592 and Taremes #594
-inverse: SwapSystems { system: 592, with: 594 }
 
 --- gamestate
 +++ gamestate

@@ -3,22 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Majek #9 and 3 lanes, with 1 starbase and 1 shroud tunnel
-inverse: RestoreEntities "Restored Majek #9 and 3 lanes"
-  System 9 (881 bytes)
-  System 25 (837 bytes)
-  System 78 (775 bytes)
-  System 228 (665 bytes)
-  Planet 454 (445 bytes)
-  Planet 455 (661 bytes)
-  Country 7 (20253 bytes)
-  Starbase 39 (318 bytes)
-  Fleet 128 (1741 bytes)
-  Ship 651 (3169 bytes)
-  ConstructionQueue 77 (112 bytes)
-  ConstructionQueue 78 (109 bytes)
-  Bypass 1 (150 bytes)
-  Clusters 0 (5538 bytes)
-  NaturalWormhole 0 (122 bytes)
 
 --- gamestate
 +++ gamestate

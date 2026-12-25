@@ -1,10 +1,9 @@
 ---
-source: crates/sgf-core/tests/ops_scenario_lanes.rs
-expression: "report(&session, &result)"
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
 ---
 Isolated Galactic Center #1: removed 2 lanes (4 statements)
 touched: [1, 2, 16]
-inverse: AddLanes { from: 1, to: [(2, false), (16, false)] }
 warning system_isolated: system 1 has no hyperlanes
 warning system_isolated: system 2 has no hyperlanes
 warning disconnected: galaxy has 4 components, 2 at load; newly separated: 1, 2

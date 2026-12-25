@@ -4,7 +4,6 @@ expression: value
 ---
 Added 3 systems in a ring
 touched: [420, 601, 602, 603]
-inverse: Batch { description: "Added 3 systems in a ring", ops: [RemoveLanePairs { lanes: [(601, 602), (602, 603), (603, 601), (602, 420)] }, RemoveSystem { system: 603 }, RemoveSystem { system: 602 }, RemoveSystem { system: 601 }] }
 … and 3 other issues
 
 --- gamestate

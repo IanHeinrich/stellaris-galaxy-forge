@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Unsurveyed Grugmora I #749 for Commonwealth of Man #17
-inverse: SetSurveyed { country: 17, body: 749, surveyed: true, marks: Some(SurveyMarks { named: true, binary_flags: None, line: false, index: Some(1) }) }
 
 --- gamestate
 +++ gamestate

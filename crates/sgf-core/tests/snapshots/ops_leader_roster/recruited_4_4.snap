@@ -3,9 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Hired leader #16777268 for empire #0
-inverse: RestoreEntities "Undid: Hired leader #16777268 for empire #0"
-  Country 0 (89103 bytes)
-  Leader 16777268 (774 bytes)
 
 --- gamestate
 +++ gamestate

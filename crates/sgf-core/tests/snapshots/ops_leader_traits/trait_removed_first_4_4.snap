@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Removed Adaptable from leader #687865873
-inverse: RestoreEntities "Undid: Removed Adaptable from leader #687865873"
-  Leader 687865873 (969 bytes)
 
 --- gamestate
 +++ gamestate

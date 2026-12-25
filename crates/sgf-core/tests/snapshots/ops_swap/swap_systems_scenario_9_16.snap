@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Swapped Lonely #9 and system #16
-inverse: SwapSystems { system: 9, with: 16 }
 
 --- scenario
 +++ scenario

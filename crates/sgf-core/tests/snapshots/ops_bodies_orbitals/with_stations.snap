@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved planet #10 from orbit 160.08 at 203.99° to orbit 160.08 at 200°, with its moons #11, #12 and #13
-inverse: MoveBody { system: 169, body: 10, radius: 160.075270303, angle: 203.989469506 }
 
 --- gamestate
 +++ gamestate
