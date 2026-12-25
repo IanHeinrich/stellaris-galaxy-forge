@@ -113,18 +113,13 @@ fn set(
         if held == surveyed {
             continue;
         }
-        let flags = read::scalar_u32(&node, keys::BINARY_FLAGS, src);
         let first = surveyed && !s.doc.surveyed_by_another(country, body);
         let edit = plan.edit_planet(&s.doc, body, system)?;
         if !surveyed {
             unname_surveyor(edit, country)?;
         } else if first {
             name_surveyor(edit, country)?;
-            if !in_flags {
-                write_line(edit)?;
-            } else if flags.is_none_or(|flags| flags & SURVEYED_FLAG == 0) {
-                set_flag(edit, SURVEYED_FLAG, true)?;
-            }
+            mark_surveyed(edit, in_flags)?;
         }
         changed.push(body);
     }
@@ -138,6 +133,19 @@ fn set(
         false => unlist(edit, bodies)?,
     }
     Ok(changed.len())
+}
+
+/// Mark a planet surveyed as the game does for the first to survey it: the surveyed bit when the
+/// save writes `binary_flags`, else `surveyed=yes`.
+pub(crate) fn mark_surveyed(edit: &mut Edit, in_flags: bool) -> Result<(), OpError> {
+    if !in_flags {
+        return write_line(edit);
+    }
+    let flags = read::scalar_u32(edit.entity()?, keys::BINARY_FLAGS, &edit.buf);
+    if flags.is_none_or(|flags| flags & SURVEYED_FLAG == 0) {
+        set_flag(edit, SURVEYED_FLAG, true)?;
+    }
+    Ok(())
 }
 
 /// Refuse a save whose countries list their surveys in `surveyed={ 0 1 2 }`, as 3.4 to 3.9

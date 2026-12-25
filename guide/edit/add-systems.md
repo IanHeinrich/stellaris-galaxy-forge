@@ -169,6 +169,10 @@ Click Reroll on an added system's page to roll new planets around the
 same star. For a special system, Reroll builds that system again. Picking a
 different star class there rolls a regular system around that star.
 The name, position and lanes stay.
+Megastructures you have added in the system go with the old planets.
+
+Reroll is refused while the system holds a planet you moved in from another
+system. Move it out first.
 
 An added multi-star system also has Arrangement, Stars and Map icon on its
 page. Changing one builds the system again around your choice. Pick

@@ -200,8 +200,7 @@ fn a_survey_the_player_made_stays() {
 
         let since = after([add(0, start), survey(OTHER_EMPIRE, true), remove(0, start)]);
         let other = after([survey(OTHER_EMPIRE, true)]);
-        let country = |session| entity_text(session, EntityKind::Country, OTHER_EMPIRE);
-        assert_eq!(country(&since), country(&other), "{}", start.1);
+        assert_same(&since, &other, start.1);
     }
 }
 

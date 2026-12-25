@@ -4,12 +4,12 @@
 //! `RemovePrecursor` takes back only what an add of the session set and no other start needs.
 
 use crate::document::Document;
-use crate::emit::system::PREVENT_ANOMALY_FLAG;
+use crate::emit::system::{PREVENT_ANOMALY_FLAG, SURVEYED_FLAG};
 use crate::format::save::added::{BinaryFlagsBefore, PrecursorMarks};
-use crate::format::save::dig_sites;
 use crate::format::save::write::flags::drop_flags;
 use crate::format::save::write::planet_entry::{PlanetEntry, put_flags_back, set_flag};
 use crate::format::save::write::surveys;
+use crate::format::save::{dig_sites, writes_binary_flags};
 use crate::keys;
 use crate::ops::{Edit, OpError, Plan, PrecursorScope};
 use crate::projections::read;
@@ -17,7 +17,8 @@ use crate::session::Session;
 
 /// Take back what `marks`, of a start that is going, says its add set. What another start on
 /// the planet needs passes to that one, and goes with it; `surveyed_by` passes only to an empire
-/// that lists the planet as surveyed.
+/// that lists the planet as surveyed. An empire that surveyed the planet since is marked as its
+/// first surveyor.
 pub(crate) fn take_back(
     plan: &mut Plan,
     s: &Session,
@@ -45,6 +46,7 @@ pub(crate) fn take_back(
             }
         }
     }
+    let mut since = None;
     if marks.surveyed {
         let surveyors = s.doc.surveyors(body);
         let mut others = shown.iter();
@@ -56,14 +58,28 @@ pub(crate) fn take_back(
                 }
             }
             None => {
-                surveys::unname_surveyor(plan.edit_planet(&s.doc, body, system)?, country)?;
+                let edit = plan.edit_planet(&s.doc, body, system)?;
+                // The add's survey came first, so another empire's since left no mark of its own.
+                since = surveyors.into_iter().find(|&other| other != country);
+                match since {
+                    Some(other) => surveys::rename_surveyor(edit, country, other)?,
+                    None => surveys::unname_surveyor(edit, country)?,
+                };
             }
         }
+    }
+    let clears = marks.prevent_anomaly.is_some() && prevents.is_none();
+    let in_flags = since.is_some() && writes_binary_flags(&s.doc)?;
+    // Both bits are in `binary_flags`, which one edit writes once.
+    if since.is_some() && !(clears && in_flags) {
+        surveys::mark_surveyed(plan.edit_planet(&s.doc, body, system)?, in_flags)?;
     }
     if let Some(before) = marks.prevent_anomaly {
         match prevents {
             Some(at) => plan.precursor_marks(&s.doc)[at].prevent_anomaly = Some(before),
-            None => allow_anomaly(plan.edit_planet(&s.doc, body, system)?, before)?,
+            None => {
+                allow_anomaly(plan.edit_planet(&s.doc, body, system)?, before, in_flags)?;
+            }
         }
     }
     Ok(())
@@ -81,10 +97,18 @@ pub(crate) fn stands(s: &Session, marks: &PrecursorMarks) -> Result<bool, OpErro
 }
 
 /// Clear the `prevent_anomaly` bit an add set on `binary_flags` that stood as `before`,
-/// keeping a bit something else has set since.
-fn allow_anomaly(edit: &mut Edit, before: BinaryFlagsBefore) -> Result<(), OpError> {
+/// keeping a bit something else has set since, and set the surveyed bit when `surveyed`.
+fn allow_anomaly(
+    edit: &mut Edit,
+    before: BinaryFlagsBefore,
+    surveyed: bool,
+) -> Result<(), OpError> {
     let flags = read::scalar_u32(edit.entity()?, keys::BINARY_FLAGS, &edit.buf);
-    if flags == Some(before.with(PREVENT_ANOMALY_FLAG)) {
+    if surveyed {
+        let value = flags.unwrap_or(0) & !PREVENT_ANOMALY_FLAG;
+        let value = BinaryFlagsBefore::Held { value }.with(SURVEYED_FLAG);
+        put_flags_back(edit, BinaryFlagsBefore::Held { value })
+    } else if flags == Some(before.with(PREVENT_ANOMALY_FLAG)) {
         put_flags_back(edit, before)
     } else {
         set_flag(edit, PREVENT_ANOMALY_FLAG, false)
