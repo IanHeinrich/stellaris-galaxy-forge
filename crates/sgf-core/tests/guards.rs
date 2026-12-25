@@ -1,7 +1,6 @@
 //! Rules of the codebase that a test holds rather than a reviewer: kind checks stay in the
 //! format seam, every op is named with a verb from the engineering rules, and every test file in
-//! a subfolder of `tests/` is declared as a module. Each allowlist names the batch that clears its
-//! line.
+//! a subfolder of `tests/` is declared as a module.
 
 use std::path::{Path, PathBuf};
 
@@ -55,10 +54,10 @@ const KIND_SEAM: &[&str] = &[
     "crates/sgf-core/src/format/mod.rs",
 ];
 
-/// Today's kind checks, each with the batch that turns it into a capability read.
+/// Today's kind checks, each with what replaces it.
 const KIND_OFFENDERS: &[(&str, &str)] = &[
-    ("crates/sgf-core/src/export/mod.rs", "2h"),
-    ("crates/sgf-cli/src/commands/prepare.rs", "2h"),
+    ("crates/sgf-core/src/export/mod.rs", "a capability"),
+    ("crates/sgf-cli/src/commands/prepare.rs", "a capability"),
 ];
 
 /// `source` up to its inline `#[cfg(test)] mod tests`, if it has one.

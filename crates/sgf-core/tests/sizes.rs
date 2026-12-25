@@ -13,7 +13,10 @@ const FOLDER_FILES: usize = 30;
 const LINE_STEP: usize = 100;
 const FILE_STEP: usize = 10;
 
+/// Only for a file recorded at [`FIRST_DAY_LINES`] or less: growth since then needs its own reason.
 const FIRST_DAY: &str = "Already over the limit when the limit was set.";
+const FIRST_DAY_LINES: usize = 700;
+const WHY: &str = "why it is one subject";
 
 /// Each file or folder over its limit: its path, a folder's ending in `/`, its recorded size in
 /// lines or files, and why it is that long.
@@ -121,7 +124,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     (
         "app/src/panels/file/open.css",
         900,
-        "The styles of one flow: opening a file, the launch screen and the choices made on the way.",
+        "The styles of opening a file, from the launch screen to the choices made on the way; the export report's can move out.",
     ),
     (
         "app/src/panels/inspector/entity/",
@@ -330,7 +333,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     (
         "crates/sgf-core/src/ops/error.rs",
         1200,
-        "One enum of refusals with their messages; those of megastructures are to move out, and those nothing tells apart are to be merged.",
+        "One enum of refusals with their messages; those of megastructures are to move out, and variants that no caller handles differently are to be merged.",
     ),
     (
         "crates/sgf-core/src/ops/op.rs",
@@ -386,7 +389,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     (
         "crates/sgf-gamedata/src/construction.rs",
         1100,
-        "One subject: what a type's construction does, read from its scripts and replayed on a system.",
+        "One subject: what a type's construction does, as types, the reader of its scripts and the summaries of what it found.",
     ),
     (
         "crates/sgf-gamedata/src/construction/layout.rs",
@@ -592,10 +595,14 @@ fn unlisted(path: &str, m: &Measured) -> String {
     let Measured {
         size, limit, unit, ..
     } = m;
+    if is_test_file(path) {
+        return format!(
+            "`{path}` has {size} {unit} and the limit for a test file is {limit}. Split it by what \
+             it tests."
+        );
+    }
     let advice = if path.ends_with('/') {
         "If it holds two subjects, move one into a folder of its own."
-    } else if is_test_file(path) {
-        "Split it by what it tests."
     } else {
         "If it holds two subjects, move one out under its own name, as `paragons/looks.rs` was \
          taken out of `paragons.rs`."
@@ -604,7 +611,7 @@ fn unlisted(path: &str, m: &Measured) -> String {
         "`{path}` has {size} {unit} and the limit is {limit}. {advice} If it holds one, add a \
          line to the list with a reason of one sentence. Don't cut it to get under the number: \
          two files that are always read together are worse than one long one.\n{}",
-        entry(path, m.rounded(), "why it is one subject")
+        entry(path, m.rounded(), WHY)
     )
 }
 
@@ -624,7 +631,11 @@ fn files_and_folders_stay_within_their_limits() {
                  its own name, or raise the number and say why in the reason.\n{}",
                 m.size,
                 m.unit,
-                entry(path, m.rounded(), why)
+                entry(path, m.rounded(), if why == FIRST_DAY { WHY } else { why })
+            )),
+            Some(_) if why == FIRST_DAY && recorded > FIRST_DAY_LINES => problems.push(format!(
+                "`{path}` records {recorded}, and FIRST_DAY is only for {FIRST_DAY_LINES} lines or \
+                 less. Give it a reason of its own."
             )),
             Some(m) if m.size > m.limit && m.rounded() < recorded => problems.push(format!(
                 "`{path}` is down to {} {}. Lower its line to:\n{}",
