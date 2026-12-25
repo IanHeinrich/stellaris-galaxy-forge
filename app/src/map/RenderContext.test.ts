@@ -1,8 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { OPEN_RESULT, SCENARIO_BYPASSES, SCENARIO_RESULT } from "../store/fixture";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 
 import { useFileSessionStore } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";

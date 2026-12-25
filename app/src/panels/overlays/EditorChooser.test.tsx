@@ -1,8 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
+import { describe, expect, it } from "vitest";
 
 import type { EditorChoices } from "../../generated/EditorChoices";
 import { escaped, shown } from "../../test/elements";

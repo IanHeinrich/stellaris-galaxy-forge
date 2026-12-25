@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { flagPickRows } from "../lib/flagPicker";
 import type { FlagRow } from "../generated/FlagRow";
 import { flush } from "../test/flush";

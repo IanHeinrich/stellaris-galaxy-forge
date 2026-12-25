@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-
 import * as ipc from "../api/ipc";
 import { bindStores } from "./bindStores";
 import { addrKey, useEntityStore, viewKey } from "./entityStore";

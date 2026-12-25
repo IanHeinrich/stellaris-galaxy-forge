@@ -3,8 +3,6 @@ import type { SpawnModifier } from "../../../generated/SpawnModifier";
 import type { SystemNode } from "../../../generated/SystemNode";
 import { detailOf } from "../../../store/fixture";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));

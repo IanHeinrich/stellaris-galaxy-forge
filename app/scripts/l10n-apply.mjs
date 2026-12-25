@@ -19,11 +19,18 @@ function readJson(path) {
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
 }
 
+function prettierWrite(paths) {
+  // Required here, not imported, because the other commands run without node_modules in CI.
+  const prettier = createRequire(import.meta.url).resolve("prettier/bin/prettier.cjs");
+  execFileSync(process.execPath, [prettier, "--write", "--log-level", "warn", ...paths]);
+}
+
 /**
  * Writes `lines` (key to text) into `tag`'s files under `dir`, over the lines they already
  * hold. A file keeps the order of the English one, and drops lines the English no longer has.
+ * `format` is then given the paths written.
  */
-export function applyLines(dir, tag, lines, machine) {
+export function applyLines(dir, tag, lines, machine, format = prettierWrite) {
   const folder = join(dir, tag);
   mkdirSync(folder, { recursive: true });
   const written = [];
@@ -49,7 +56,5 @@ export function applyLines(dir, tag, lines, machine) {
     if (Object.keys(entries).length > 0) save(path, entries);
     else rmSync(path, { force: true });
   }
-  // Required here, not imported, because the other commands run without node_modules in CI.
-  const prettier = createRequire(import.meta.url).resolve("prettier/bin/prettier.cjs");
-  execFileSync(process.execPath, [prettier, "--write", "--log-level", "warn", ...written]);
+  format(written);
 }

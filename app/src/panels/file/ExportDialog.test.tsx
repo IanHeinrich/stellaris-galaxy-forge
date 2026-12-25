@@ -5,8 +5,6 @@ import { detail } from "../../test/builders";
 import { buttonIn, elements } from "../../test/elements";
 import { stubPrefs } from "../../test/prefs";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useFileSessionStore } from "../../store/fileSessionStore";

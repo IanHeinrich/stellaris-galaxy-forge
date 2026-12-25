@@ -2,9 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Issue } from "../generated/Issue";
 import { OPEN_RESULT, appIssue, editResult } from "./fixture";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { mockedIpc } from "../test/ipc";
 import { bindStores } from "./bindStores";
 import { useEditorStore } from "./editorStore";

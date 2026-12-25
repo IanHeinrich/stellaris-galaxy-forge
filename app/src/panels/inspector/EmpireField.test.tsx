@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 // Only the Terran flag has been drawn, so the other empire shows its map colour.
 vi.mock("../useTextureUrl", () => ({
   useTextureUrl: (keys: readonly string[]) =>

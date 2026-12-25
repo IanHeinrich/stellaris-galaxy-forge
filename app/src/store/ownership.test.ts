@@ -1,7 +1,4 @@
-import { afterEach, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { afterEach, expect, it } from "vitest";
 
 import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../lib/capabilities";
 import { empireGroups } from "../lib/browserRows";

@@ -2,9 +2,6 @@ import { paintModView } from "../test/builders";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../test/prefs";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import * as ipc from "../api/ipc";
 import { SCENARIO_CAPABILITIES } from "../generated/constants";
 import { bindStores } from "./bindStores";

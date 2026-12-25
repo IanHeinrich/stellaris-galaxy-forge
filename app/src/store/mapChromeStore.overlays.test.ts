@@ -2,9 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../test/prefs";
 import { OPEN_RESULT, detailOf } from "./fixture";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { mockedIpc } from "../test/ipc";
 import { betaOfDensity, DEFAULT_LANE_DENSITY } from "../lib/geometry/mesh";
 import { KIND_ORDER } from "../lib/special";

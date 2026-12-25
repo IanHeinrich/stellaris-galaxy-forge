@@ -3,9 +3,6 @@ import type { CampaignListing } from "../generated/CampaignListing";
 import type { SaveFile } from "../generated/SaveFile";
 import { TERRAN, VOID, campaignSave, modScenario } from "../test/builders";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 const focus = vi.hoisted(() => {
   const state = {
     handler: null as ((e: { payload: boolean }) => void) | null,

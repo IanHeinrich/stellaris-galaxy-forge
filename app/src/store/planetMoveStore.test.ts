@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 import { planetPage } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { run, type CommandEffects } from "./commands";

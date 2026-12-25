@@ -1,9 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { modScenario, paintModView } from "../test/builders";
 import { OPEN_RESULT, SCENARIO_RESULT } from "./fixture";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 
 import { mockedIpc } from "../test/ipc";
 import { useFileSessionStore } from "./fileSessionStore";

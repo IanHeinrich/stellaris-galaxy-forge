@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
 vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
 
 import { MEGASTRUCTURE_ICON_KEY } from "../../../lib/details/icons";

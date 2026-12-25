@@ -4,9 +4,6 @@ import type { GameDataSummary } from "../generated/GameDataSummary";
 import type { InitializerView } from "../generated/InitializerView";
 import { gameDataSummary, initializerView, SYSTEMS, editResult } from "./fixture";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import * as ipc from "../api/ipc";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
