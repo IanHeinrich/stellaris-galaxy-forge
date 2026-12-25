@@ -8,17 +8,16 @@
 //! names too. Hits come back grouped by kind, star types first, at most `limit` of each.
 
 mod star_types;
+mod systems;
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 
 use crate::as_u32;
 use crate::format::save::details::{DetailsProjection, RawSystemDetails};
-use crate::message::Message;
-use crate::projections::galaxy::{
-    BypassLink, GalaxyGraph, Nebula, StarClasses, SystemNode, display_name,
-};
+use crate::projections::galaxy::{GalaxyGraph, Nebula, StarClasses, SystemNode, display_name};
 use crate::projections::name::NameTemplate;
 use crate::views::{SearchHit, SearchKind, SearchResult};
+use systems::{Content, Matched, bypass_labels, strip_filler, systems};
 
 /// The localised text of a name key, `None` when unknown.
 pub type NameResolver<'a> = &'a dyn Fn(&str) -> Option<String>;
@@ -26,12 +25,6 @@ pub type NameResolver<'a> = &'a dyn Fn(&str) -> Option<String>;
 /// The message keys of the labels of the special kinds a system is (`Enclave`, `Leviathan` …),
 /// empty when it is none or no game data is loaded to say. A query matches the English.
 pub type SpecialLabels<'a> = &'a dyn Fn(u32) -> Vec<&'static str>;
-
-/// Words a content key carries that say nothing about what the system holds.
-const FILLER: [&str; 4] = ["system", "init", "planet", "star"];
-
-/// What a system with a guardian fleet in it is found by.
-const GUARDIAN: &str = "details.fleets.guardian";
 
 /// How closely a text matched the query, best first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -41,16 +34,6 @@ enum Rank {
     WordStart,
     Substring,
 }
-
-/// How a system matched: every name match ranks before every match on what it holds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-enum SystemRank {
-    Name(Rank),
-    Content(Rank),
-}
-
-/// Shorter content queries ("g", "bl") would ring every G star or black hole.
-const MIN_CONTENT_NEEDLE: usize = 3;
 
 /// Everything matching `query`, grouped by kind and best first within each group, and
 /// every system a system, planet or fleet match locates, however many hits `limit` keeps.
@@ -163,179 +146,6 @@ pub fn search(
         hits,
         systems: located.into_iter().collect(),
     }
-}
-
-/// A system the query matched, and what it matched on when that was not its name.
-struct SystemMatch {
-    rank: SystemRank,
-    id: u32,
-    matched: Option<Matched>,
-}
-
-/// What a system matched on besides its name: the text shown, the bypass key when it was a
-/// bypass, and the label when it was a special kind.
-struct Matched {
-    text: String,
-    bypass: Option<String>,
-    special: Option<Message>,
-}
-
-/// Every matching system, best first: the one the query names by id, then by rank and id.
-fn systems(
-    g: &GalaxyGraph,
-    query: &str,
-    needle: &str,
-    content: &Content<'_>,
-    resolve: NameResolver<'_>,
-) -> Vec<SystemMatch> {
-    let by_id = query
-        .parse::<u32>()
-        .ok()
-        .filter(|id| g.systems.contains_key(id));
-    let mut ranked: Vec<SystemMatch> = g
-        .systems
-        .values()
-        .filter(|s| Some(s.id) != by_id)
-        .filter_map(|s| match rank_template(&s.name, needle, resolve) {
-            Some(rank) => Some(SystemMatch {
-                rank: SystemRank::Name(rank),
-                id: s.id,
-                matched: None,
-            }),
-            None => content.best(s).map(|(rank, matched)| SystemMatch {
-                rank: SystemRank::Content(rank),
-                id: s.id,
-                matched: Some(matched),
-            }),
-        })
-        .collect();
-    ranked.sort_unstable_by_key(|m| (m.rank, m.id));
-    if let Some(id) = by_id {
-        let named = SystemMatch {
-            rank: SystemRank::Name(Rank::Exact),
-            id,
-            matched: None,
-        };
-        ranked.insert(0, named);
-    }
-    ranked
-}
-
-/// What a system holds, matched against the query with its filler words dropped.
-struct Content<'a> {
-    details: Option<&'a DetailsProjection>,
-    needle: String,
-    bypasses: HashMap<u32, Vec<(&'a str, &'a str)>>,
-    resolve: NameResolver<'a>,
-    special: SpecialLabels<'a>,
-}
-
-impl Content<'_> {
-    /// The best content rank of `s` and what it matched on, the first found on a tie. A
-    /// substring inside a word is too loose to count.
-    fn best(&self, s: &SystemNode) -> Option<(Rank, Matched)> {
-        if self.needle.chars().count() < MIN_CONTENT_NEEDLE {
-            return None;
-        }
-        let mut best: Option<(Rank, Matched)> = None;
-        let mut offer = |rank: Option<Rank>, matched: &dyn Fn() -> Matched| {
-            if let Some(rank) = rank.filter(|&r| r <= Rank::WordStart)
-                && best.as_ref().is_none_or(|(b, _)| rank < *b)
-            {
-                best = Some((rank, matched()));
-            }
-        };
-        let text = |text: String| Matched {
-            text,
-            bypass: None,
-            special: None,
-        };
-        if !s.initializer.is_empty() {
-            offer(self.rank_key(&s.initializer), &|| {
-                text(s.initializer.clone())
-            });
-        }
-        for flag in s.flags.iter().map(|flag| &flag.name) {
-            let resolved = (self.resolve)(flag);
-            let by_name = resolved.as_deref().and_then(|name| self.rank_text(name));
-            let rank = self.rank_key(flag).into_iter().chain(by_name).min();
-            offer(rank, &|| {
-                text(resolved.clone().unwrap_or_else(|| flag.clone()))
-            });
-        }
-        for key in (self.special)(s.id) {
-            let label = Message::new(key);
-            let english = label.to_string();
-            offer(self.rank_text(&english), &|| Matched {
-                special: Some(label.clone()),
-                ..text(english.clone())
-            });
-        }
-        let raw = self.details.and_then(|d| d.raw(s.id));
-        if raw.is_some_and(|raw| raw.fleets.iter().any(|f| f.boss)) {
-            let label = Message::new(GUARDIAN);
-            let english = label.to_string();
-            offer(self.rank_text(&english), &|| Matched {
-                special: Some(label.clone()),
-                ..text(english.clone())
-            });
-        }
-        for &(key, label) in self.bypasses.get(&s.id).into_iter().flatten() {
-            let rank = self
-                .rank_key(key)
-                .into_iter()
-                .chain(self.rank_text(label))
-                .min();
-            offer(rank, &|| Matched {
-                bypass: Some(key.to_owned()),
-                ..text(label.to_owned())
-            });
-        }
-        for planet in raw.into_iter().flat_map(|raw| &raw.planets) {
-            let class = &planet.class;
-            let resolved = (self.resolve)(class);
-            let by_name = resolved.as_deref().and_then(|name| self.rank_text(name));
-            let by_key = self.rank_key(class.strip_prefix("pc_").unwrap_or(class));
-            let rank = by_key.into_iter().chain(by_name).min();
-            offer(rank, &|| {
-                text(resolved.clone().unwrap_or_else(|| class.clone()))
-            });
-        }
-        best
-    }
-
-    fn rank_key(&self, key: &str) -> Option<Rank> {
-        rank(&strip_filler(&normalise(key)), &self.needle)
-    }
-
-    fn rank_text(&self, text: &str) -> Option<Rank> {
-        rank(&strip_filler(&text.trim().to_lowercase()), &self.needle)
-    }
-}
-
-/// Each system's bypasses as (key, label); a wormhole counts on both of its ends.
-fn bypass_labels(g: &GalaxyGraph) -> HashMap<u32, Vec<(&str, &str)>> {
-    let mut by_system: HashMap<u32, Vec<(&str, &str)>> = HashMap::new();
-    for link in &g.bypasses {
-        let (ends, key, label): ([Option<u32>; 2], &str, &str) = match link {
-            BypassLink::Wormhole { a, b } => ([Some(*a), Some(*b)], "wormhole", "Wormhole"),
-            BypassLink::Gateway { system, .. } => ([Some(*system), None], "gateway", "Gateway"),
-            BypassLink::LGate { system } => ([Some(*system), None], "l_gate", "L-Gate"),
-            BypassLink::Other { system, kind } => ([Some(*system), None], kind, kind),
-        };
-        for system in ends.into_iter().flatten() {
-            by_system.entry(system).or_default().push((key, label));
-        }
-    }
-    by_system
-}
-
-/// `text` without its filler and purely numeric words.
-fn strip_filler(text: &str) -> String {
-    text.split_whitespace()
-        .filter(|w| !FILLER.contains(w) && !w.chars().all(|c| c.is_ascii_digit()))
-        .collect::<Vec<&str>>()
-        .join(" ")
 }
 
 fn countries(
