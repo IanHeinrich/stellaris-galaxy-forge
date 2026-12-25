@@ -4,30 +4,57 @@
 //! gives back the bytes the save opened with, and redoing them all the bytes the sequence
 //! wrote.
 
+use std::env;
+use std::str::FromStr;
+
 use sgf_core::date::GameDate;
-use sgf_core::entity::{PlanetPage, get_planet_page};
-use sgf_core::ops::{ClassChange, Op, PlanetClassRule, StarBody, SystemHeight};
-use sgf_core::projections::galaxy::SystemNode;
+use sgf_core::entity::{EntityKind, PlanetPage};
+use sgf_core::ops::{ClassChange, Kinds, Op, PlanetClassRule, StarBody, SystemHeight, SystemSpec};
 use sgf_core::session::Session;
+use sgf_core::views::DocumentKind;
 use sgf_core::views::details::BodyRole;
+use strum::{EnumIter, VariantNames};
 
 use crate::common;
 use crate::op_sequences_empires;
+use common::entity_text;
 use common::spec::small;
 
+mod contents;
+mod galaxy;
 mod run;
+mod sample;
 
 use run::run;
+use sample::{Sample, ids};
 
-/// Which edit a step makes. The step's two numbers pick its target and its values.
-#[derive(Clone, Copy, Debug, PartialEq)]
+/// How many sequences to run on each sample, and the seed they come from.
+const CASES: &str = "SGF_SEQUENCES";
+const SEED: &str = "SGF_SEQUENCES_SEED";
+
+/// Which edit a step makes, named for its op. A step's two numbers pick its target and its
+/// values. Kinds that work on the same thing stand together, because half a sequence's steps
+/// come from kinds near each other.
+#[derive(Clone, Copy, Debug, PartialEq, EnumIter, VariantNames)]
+#[allow(clippy::enum_variant_names)]
 pub enum Kind {
     MoveSystem,
+    MoveSystems,
     SwapSystems,
-    AddLane,
-    RemoveLane,
-    IsolateSystem,
+    RotateSystems,
     SetSystemHeights,
+    AddLane,
+    AddLanes,
+    AddLanePairs,
+    RemoveLane,
+    RemoveLanes,
+    RemoveLanePairs,
+    IsolateSystem,
+    IsolateSystems,
+    NormaliseLaneLength,
+    NormaliseLaneLengths,
+    AddNebula,
+    RemoveNebula,
     MoveNebula,
     SetNebulaRadius,
     RenameNebula,
@@ -36,37 +63,75 @@ pub enum Kind {
     SetBodySize,
     SetBodyClass,
     SetBodyLandscape,
+    SetBodyModel,
     SetBodyRing,
-    MoveBody,
     RenameBody,
     AddDeposit,
     RemoveDeposit,
     AddBodyModifier,
     RemoveBodyModifier,
+    AddBody,
+    MoveBody,
+    SetBodyParent,
+    MoveBodyToSystem,
     DeleteBody,
+    RemoveColony,
+    SetSurveyed,
+    SetSurveyedBodies,
+    AddAnomaly,
+    RemoveAnomaly,
+    AddDigSite,
+    RemoveDigSite,
+    AddPrecursor,
+    RemovePrecursor,
+    AddEventTarget,
+    AddFlag,
+    RemoveFlag,
     AddSystemFromSpec,
     RenameSystem,
+    ReplaceSystemFromSpec,
     RemoveSystem,
+    RemoveSystems,
     DeleteSystem,
     SetSystemOwner,
+    AddVisitedSystem,
+    AddVisitedSystems,
+    AddHabitat,
+    AddMegastructure,
+    RemoveMegastructure,
+    DeleteMegastructure,
+    MoveMegastructure,
+    SetMegastructureType,
+    AddRingWorld,
+    DeleteRingWorld,
+    AddWormholePair,
+    MoveWormhole,
+    RemoveWormholePair,
+    AddOrbitalLine,
+    RemoveOrbitalLine,
+    AddBelt,
+    RemoveBelt,
+    SetBeltRadius,
+    SetBeltKind,
+    SetInnerRadius,
     MoveFleet,
     DeleteFleet,
     RenameEmpire,
+    SetEmpireFlag,
+    SetEmpireMapColors,
     SetStoredResource,
-    SetLeaderLevel,
-    SetLeaderAge,
-    RenameLeader,
     SetEmpireEthics,
     AddCivic,
     RemoveCivic,
-    SetSurveyed,
-    AddVisitedSystem,
-    AddLeaderTrait,
-    RemoveLeaderTrait,
     AddSpeciesTrait,
     RemoveSpeciesTrait,
     SetPreFtlAge,
     DeletePreFtl,
+    SetLeaderLevel,
+    SetLeaderAge,
+    RenameLeader,
+    AddLeaderTrait,
+    RemoveLeaderTrait,
     RecruitLeader,
     AddLeader,
     AddParagon,
@@ -74,69 +139,23 @@ pub enum Kind {
     RemoveLeader,
     SetLeaderEmpire,
     SetDate,
+    SetGalaxySetting,
+    SetLGateOutcome,
+    Batch,
 }
 
-/// Every kind once, `AddSystemFromSpec` three times so that the edits of an added system
-/// find one often enough, and `SetSystemOwner` three times because it hands over, gives and
+/// The ops of a save no sequence draws, each with its reason.
+const LEFT_OUT: [(&str, &str); 0] = [];
+
+/// How many times as often as another a step makes `kind`: an added system because the other
+/// edits aim at one when there is one, and an owner because that edit hands over, gives and
 /// takes away a system.
-const KINDS: [Kind; 56] = [
-    Kind::MoveSystem,
-    Kind::SwapSystems,
-    Kind::AddLane,
-    Kind::RemoveLane,
-    Kind::IsolateSystem,
-    Kind::SetSystemHeights,
-    Kind::MoveNebula,
-    Kind::SetNebulaRadius,
-    Kind::RenameNebula,
-    Kind::SetNebulaTurbulent,
-    Kind::SetStarClass,
-    Kind::SetBodySize,
-    Kind::SetBodyClass,
-    Kind::SetBodyLandscape,
-    Kind::SetBodyRing,
-    Kind::MoveBody,
-    Kind::RenameBody,
-    Kind::AddDeposit,
-    Kind::RemoveDeposit,
-    Kind::AddBodyModifier,
-    Kind::RemoveBodyModifier,
-    Kind::DeleteBody,
-    Kind::AddSystemFromSpec,
-    Kind::AddSystemFromSpec,
-    Kind::AddSystemFromSpec,
-    Kind::RenameSystem,
-    Kind::RemoveSystem,
-    Kind::DeleteSystem,
-    Kind::SetSystemOwner,
-    Kind::SetSystemOwner,
-    Kind::SetSystemOwner,
-    Kind::MoveFleet,
-    Kind::DeleteFleet,
-    Kind::RenameEmpire,
-    Kind::SetStoredResource,
-    Kind::SetLeaderLevel,
-    Kind::SetLeaderAge,
-    Kind::RenameLeader,
-    Kind::SetEmpireEthics,
-    Kind::AddCivic,
-    Kind::RemoveCivic,
-    Kind::SetSurveyed,
-    Kind::AddVisitedSystem,
-    Kind::AddLeaderTrait,
-    Kind::RemoveLeaderTrait,
-    Kind::AddSpeciesTrait,
-    Kind::RemoveSpeciesTrait,
-    Kind::SetPreFtlAge,
-    Kind::DeletePreFtl,
-    Kind::RecruitLeader,
-    Kind::AddLeader,
-    Kind::AddParagon,
-    Kind::AddGray,
-    Kind::RemoveLeader,
-    Kind::SetLeaderEmpire,
-    Kind::SetDate,
-];
+fn weight(kind: Kind) -> usize {
+    match kind {
+        Kind::AddSystemFromSpec | Kind::SetSystemOwner => 3,
+        _ => 1,
+    }
+}
 
 pub type Step = (Kind, u32, u32);
 
@@ -177,104 +196,6 @@ const MODIFIERS: [&str; 3] = [
 ];
 const DAYS: [i32; 3] = [-1, 360, 1800];
 
-/// A body of the save as it opened.
-struct Body {
-    id: u32,
-    system: u32,
-    role: BodyRole,
-}
-
-/// A sample save and what the generators pick from that a step cannot cheaply read.
-struct Sample {
-    label: &'static str,
-    /// The save as it opened, its details not built: many ops rebuild them when they are,
-    /// which costs tens of times what writing the bytes does.
-    session: Session,
-    bodies: Vec<Body>,
-    fleets: Vec<u32>,
-    /// Clear places for an added system, each with the system nearest it to lay a lane to.
-    spots: Vec<((f64, f64), u32)>,
-    kinds: Vec<Kind>,
-}
-
-impl Sample {
-    fn new(label: &'static str, session: Session, delete_system: bool) -> Self {
-        let details = common::warm(session.clone()).details().expect("details");
-        let graph = session.graph();
-        let bodies = graph
-            .order
-            .iter()
-            .filter_map(|&system| Some((system, details.raw(system)?)))
-            .flat_map(|(system, raw)| {
-                raw.planets.iter().map(move |planet| Body {
-                    id: planet.id,
-                    system,
-                    role: planet.role,
-                })
-            })
-            .collect();
-        let fleets = graph
-            .order
-            .iter()
-            .filter_map(|&system| details.raw(system))
-            .flat_map(|raw| raw.fleets.iter().map(|fleet| fleet.id))
-            .collect();
-        let spots = common::free_spots(&session, 6, 40.0)
-            .into_iter()
-            .map(|(x, y)| {
-                let near = graph
-                    .systems
-                    .values()
-                    .min_by(|a, b| distance(a, (x, y)).total_cmp(&distance(b, (x, y))))
-                    .expect("a system");
-                ((x, y), near.id)
-            })
-            .collect();
-        let kinds = KINDS
-            .into_iter()
-            .filter(|&kind| delete_system || kind != Kind::DeleteSystem)
-            .collect();
-        Self {
-            label,
-            session,
-            bodies,
-            fleets,
-            spots,
-            kinds,
-        }
-    }
-
-    /// The first of up to 32 bodies of `roles`, from the `at`th on, whose page `wanted`
-    /// accepts.
-    fn body(
-        &self,
-        session: &Session,
-        roles: &[BodyRole],
-        at: u32,
-        wanted: impl Fn(&PlanetPage) -> bool,
-    ) -> Option<(u32, PlanetPage)> {
-        let ids: Vec<u32> = self
-            .bodies
-            .iter()
-            .filter(|body| roles.contains(&body.role))
-            .map(|body| body.id)
-            .collect();
-        let start = at as usize % ids.len().max(1);
-        ids.iter()
-            .cycle()
-            .skip(start)
-            .take(ids.len().min(32))
-            .find_map(|&id| {
-                let page = get_planet_page(session.doc(), id).ok()?;
-                wanted(&page).then_some((id, page))
-            })
-    }
-}
-
-fn distance(system: &SystemNode, (x, y): (f64, f64)) -> f64 {
-    (system.x - x).hypot(system.y - y)
-}
-
 pub fn pick<T>(items: &[T], at: u32) -> Option<&T> {
     items.get(at as usize % items.len().max(1))
 }
@@ -286,6 +207,16 @@ fn rule(class: &str) -> Option<PlanetClassRule> {
         change,
         models,
     })
+}
+
+fn any(_: &PlanetPage) -> bool {
+    true
+}
+
+/// A small system to add at one of the sample's clear places.
+fn fuzz_spec(sample: &Sample, a: u32, b: u32) -> Option<SystemSpec> {
+    let &(spot, near) = pick(&sample.spots, b)?;
+    Some(small(&format!("Fuzz {}", a % 1000), spot, vec![near]))
 }
 
 /// `at` moved by up to 20 either way, in tenths.
@@ -301,8 +232,30 @@ const ANY_BODY: [BodyRole; 4] = [
     BodyRole::Moon,
 ];
 
-/// The op `step` makes of what `session` holds now, or `None` when it finds no target.
+/// The kind that adds what `kind` renames, replaces or takes out.
+fn adding(kind: Kind) -> Option<Kind> {
+    Some(match kind {
+        Kind::RenameSystem
+        | Kind::ReplaceSystemFromSpec
+        | Kind::RemoveSystem
+        | Kind::RemoveSystems => Kind::AddSystemFromSpec,
+        Kind::RemoveBodyModifier => Kind::AddBodyModifier,
+        Kind::RemoveAnomaly => Kind::AddAnomaly,
+        Kind::RemoveDigSite => Kind::AddDigSite,
+        Kind::RemovePrecursor => Kind::AddPrecursor,
+        Kind::RemoveMegastructure => Kind::AddMegastructure,
+        _ => return None,
+    })
+}
+
+/// The op `step` makes of what `session` holds now, or the add it needs first when there is
+/// nothing for it yet; `None` when it finds no target.
 fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
+    aimed(sample, session, (kind, a, b)).or_else(|| aimed(sample, session, (adding(kind)?, a, b)))
+}
+
+/// The op `step` makes of what `session` holds now, or `None` when it finds no target.
+fn aimed(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
     let graph = session.graph();
     let systems: Vec<u32> = graph
         .order
@@ -310,15 +263,18 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         .copied()
         .filter(|id| graph.systems.contains_key(id))
         .collect();
-    let system = *pick(&systems, a)?;
-    let node = &graph.systems[&system];
-    let nebula = a as usize % graph.nebulae.len().max(1);
     let added: Vec<u32> = systems
         .iter()
         .copied()
         .filter(|id| graph.systems[id].added)
         .collect();
-    let any = |_: &PlanetPage| true;
+    // A third of the time a system the sequence added.
+    let system = match pick(&added, a / 3) {
+        Some(&system) if a % 3 == 0 => system,
+        _ => *pick(&systems, a)?,
+    };
+    let node = &graph.systems[&system];
+    let nebula = a as usize % graph.nebulae.len().max(1);
     Some(match kind {
         Kind::MoveSystem => Op::MoveSystem {
             system,
@@ -329,24 +285,11 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             system,
             with: *pick(&systems, b)?,
         },
-        Kind::AddLane => {
-            let mut near: Vec<&SystemNode> = graph
-                .systems
-                .values()
-                .filter(|other| other.id != system && node.lanes.iter().all(|l| l.to != other.id))
-                .collect();
-            near.sort_by(|p, q| {
-                distance(p, node.position())
-                    .total_cmp(&distance(q, node.position()))
-                    .then(p.id.cmp(&q.id))
-            });
-            near.truncate(6);
-            Op::AddLane {
-                a: system,
-                b: pick(&near, b)?.id,
-                bridge: false,
-            }
-        }
+        Kind::AddLane => Op::AddLane {
+            a: system,
+            b: *pick(&galaxy::unlinked(graph, system), b)?,
+            bridge: false,
+        },
         Kind::RemoveLane => Op::RemoveLane {
             a: system,
             b: pick(&node.lanes, b)?.to,
@@ -379,16 +322,13 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             turbulent: b % 2 == 0,
         },
         Kind::SetStarClass => {
-            let primary = sample
-                .bodies
-                .iter()
-                .find(|body| body.system == system && body.role == BodyRole::Primary)?;
+            let text = entity_text(session, EntityKind::System, system);
             let (class, body_class) = *pick(&STARS, b)?;
             Op::SetStarClass {
                 system,
                 class: class.to_owned(),
                 bodies: vec![StarBody {
-                    body: primary.id,
+                    body: *ids(&text, "planet").first()?,
                     class: body_class.to_owned(),
                 }],
             }
@@ -462,12 +402,9 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         Kind::DeleteBody => Op::DeleteBody {
             body: sample.body(session, &BODIES, a, any)?.0,
         },
-        Kind::AddSystemFromSpec => {
-            let &(spot, near) = pick(&sample.spots, b)?;
-            Op::AddSystemFromSpec {
-                spec: small(&format!("Fuzz {}", a % 1000), spot, vec![near]),
-            }
-        }
+        Kind::AddSystemFromSpec => Op::AddSystemFromSpec {
+            spec: fuzz_spec(sample, a, b)?,
+        },
         Kind::RenameSystem => Op::RenameSystem {
             system: *pick(&added, a)?,
             name: format!("Fuzz Renamed {}", b % 1000),
@@ -512,6 +449,62 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         Kind::SetDate => Op::SetDate {
             date: GameDate::START.add_days(i64::from(b % 200_000) - 100_000)?,
         },
+        Kind::MoveSystems
+        | Kind::RotateSystems
+        | Kind::AddLanes
+        | Kind::AddLanePairs
+        | Kind::RemoveLanes
+        | Kind::RemoveLanePairs
+        | Kind::IsolateSystems
+        | Kind::NormaliseLaneLength
+        | Kind::NormaliseLaneLengths
+        | Kind::AddNebula
+        | Kind::RemoveNebula
+        | Kind::SetSurveyedBodies
+        | Kind::AddPrecursor
+        | Kind::RemovePrecursor
+        | Kind::AddEventTarget
+        | Kind::AddFlag
+        | Kind::RemoveFlag
+        | Kind::ReplaceSystemFromSpec
+        | Kind::RemoveSystems
+        | Kind::AddVisitedSystems
+        | Kind::SetEmpireFlag
+        | Kind::SetEmpireMapColors
+        | Kind::SetGalaxySetting
+        | Kind::SetLGateOutcome
+        | Kind::Batch => {
+            return galaxy::op(sample, session, (&systems, system), (kind, a, b));
+        }
+        Kind::SetBodyModel
+        | Kind::AddBody
+        | Kind::SetBodyParent
+        | Kind::MoveBodyToSystem
+        | Kind::RemoveColony
+        | Kind::AddAnomaly
+        | Kind::RemoveAnomaly
+        | Kind::AddDigSite
+        | Kind::RemoveDigSite
+        | Kind::AddHabitat
+        | Kind::AddMegastructure
+        | Kind::RemoveMegastructure
+        | Kind::DeleteMegastructure
+        | Kind::MoveMegastructure
+        | Kind::SetMegastructureType
+        | Kind::AddRingWorld
+        | Kind::DeleteRingWorld
+        | Kind::AddWormholePair
+        | Kind::MoveWormhole
+        | Kind::RemoveWormholePair
+        | Kind::AddOrbitalLine
+        | Kind::RemoveOrbitalLine
+        | Kind::AddBelt
+        | Kind::RemoveBelt
+        | Kind::SetBeltRadius
+        | Kind::SetBeltKind
+        | Kind::SetInnerRadius => {
+            return contents::op(sample, session, (&systems, system), (kind, a, b));
+        }
         Kind::RenameEmpire
         | Kind::SetStoredResource
         | Kind::SetLeaderLevel
@@ -535,14 +528,36 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
     })
 }
 
+/// The number the variable `name` holds, or `usual` when it is unset.
+fn asked<T: FromStr>(name: &str, usual: T) -> T {
+    let Ok(value) = env::var(name) else {
+        return usual;
+    };
+    (value.parse()).unwrap_or_else(|_| panic!("{name}={value} is not a number"))
+}
+
 #[test]
 fn edits_on_the_4_6_sample_scan_undo_and_redo_exactly() {
     let sample = Sample::new("4.6", common::open_4_6(), true);
-    run(&sample, 46, 10, 10);
+    run(&sample, asked(SEED, 46), asked(CASES, 13), 10);
 }
 
 #[test]
 fn edits_on_the_4_5_sample_scan_undo_and_redo_exactly() {
     let sample = Sample::new("4.5", common::open_4_5(), false);
-    run(&sample, 45, 10, 10);
+    run(&sample, asked(SEED, 45), asked(CASES, 13), 10);
+}
+
+#[test]
+fn a_sequence_draws_every_op_of_a_save_or_says_why_not() {
+    for name in Op::VARIANTS {
+        let drawn = Kind::VARIANTS.contains(name);
+        let left_out = LEFT_OUT.iter().any(|(left, _)| left == name);
+        let of_save = Kinds::of_op(name).contains(DocumentKind::Save);
+        assert_eq!(
+            usize::from(drawn) + usize::from(left_out),
+            usize::from(of_save),
+            "{name} joins Kind, or LEFT_OUT with a reason"
+        );
+    }
 }
