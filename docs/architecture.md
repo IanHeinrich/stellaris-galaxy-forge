@@ -213,7 +213,7 @@ layer imports only from the layers below it. `lib/README.md` and
 | `store/openScreenStore.backups.ts` | The backups of the file the Open screen shows |
 | `store/planetEditAdapter.ts` | Chooses the row of body edits for the document's kind and applies it to a body. `planetEditAdapter.save.ts` holds the save's row, the ops a save body's page sends. `systemGeometry.ts` applies a system's geometry edits, and `resetScopes.ts` says which stores a closed document or reloaded game data resets |
 | `store/megastructureAdd.ts`, `megastructureRemoval.ts`, `ringWorldRemoval.ts`, `prepareStore.ts`, `modelPrewarm.ts` | The megastructure adds and deletions, and the Prepare flow. `modelPrewarm.ts` asks for the models of a document's structures in the background once the save and the game data are both in, so the system view finds them baked |
-| `lib/` | Pure helpers over the generated types: `geometry/`, `initializer/`, `details/`, `visual/`, `brush/`, `keys.ts`. `lib/README.md` says what each holds |
+| `lib/` | Pure helpers over the generated types: `geometry/`, `scenario/`, `megastructures/`, `empires/`, `leaders/`, `initializer/`, `details/`, `visual/`, `brush/`, `keys.ts`. `lib/README.md` says what each holds |
 | `api/` | One function per Tauri command, one file per module of `src-tauri/src/commands`, all re-exported by `ipc.ts`. They call the shell through `invoke.ts`, which logs what fails |
 | `generated/` | ts-rs output, `constants.ts` and `shell.ts`. `cargo test --workspace` rewrites it, so don't edit it by hand |
 | `test/` | Builders and stand-ins the tests of every layer share, and `ipc.ts`, the one set of command spies. `setup.ts` mocks the dialog plugin once for every test file, and `README.md` says how to open a document in a test. `store/storeFixture.ts` resets every store for a test |
@@ -474,7 +474,7 @@ names. `sgf-gamedata` works out what that text means at game start: the
 scripted owners and day-one claims that its initializer chains and
 events hand out.
 
-In the app, `composeOwnership` in `lib/ownership.ts` merges the two into
+In the app, `composeOwnership` in `lib/empires/ownership.ts` merges the two into
 a single owner table. A scenario's marauder clan (a home and the raid
 bases hyperlaned to it) becomes one synthetic owner in that table, and
 the scripted marauder country behind it is dropped. A single map layer
@@ -493,7 +493,7 @@ mod's statements from the bytes (`format/scenario/paint.rs`,
 `fe_zone.rs`), so the editor keeps them in a scenario another tool
 wrote for the mod.
 
-In the app, `lib/paint.ts` decides whether a document is a Paint one. It
+In the app, `lib/scenario/paint.ts` decides whether a document is a Paint one. It
 goes by the file's content, the choice made when the file was created,
 and where the file is. `store/paintModStore.ts` holds the standing
 choice and the mod's install state. `sgf-gamedata` finds the mod itself

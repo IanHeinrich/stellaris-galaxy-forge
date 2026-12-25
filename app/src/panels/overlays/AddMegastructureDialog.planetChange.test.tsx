@@ -6,8 +6,8 @@ vi.mock("../useTextureUrl", () => ({
 }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import type { MegastructureSpot } from "../../lib/megastructurePicks";
-import { PLANET_CHANGE_LABEL, PLANET_KEPT_NOTE } from "../../lib/planetChangeAdd";
+import type { MegastructureSpot } from "../../lib/megastructures/megastructurePicks";
+import { PLANET_CHANGE_LABEL, PLANET_KEPT_NOTE } from "../../lib/megastructures/planetChangeAdd";
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";

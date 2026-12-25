@@ -7,7 +7,7 @@ import {
   leaderStanding,
   matchingLeaders,
   type LeaderData,
-} from "../../../lib/leaders";
+} from "../../../lib/leaders/leaders";
 import { leaderName } from "../../../lib/names";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { leaderEntry, useInspectorStore } from "../../../store/inspectorStore";

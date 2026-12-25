@@ -10,7 +10,7 @@ import type { PrepareRow } from "../generated/PrepareRow";
 import type { HistoryEntry } from "../generated/HistoryEntry";
 import type { RowChoice } from "../generated/RowChoice";
 import type { ScenarioProfile } from "../generated/ScenarioProfile";
-import type { Outcome } from "../lib/prepareCopy";
+import type { Outcome } from "../lib/scenario/prepareCopy";
 import { newSeed } from "../lib/random";
 import { useEditorStore } from "./editorStore";
 import { documentCapabilities } from "../lib/capabilities";

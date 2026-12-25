@@ -9,7 +9,7 @@ import { create } from "zustand";
 import * as ipc from "../api/ipc";
 import type { EditResult } from "../generated/EditResult";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
-import type { PlanetsRead } from "../lib/empirePrecursors";
+import type { PlanetsRead } from "../lib/empires/empirePrecursors";
 import { useEditorStore } from "./editorStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore } from "./inspectorStore";

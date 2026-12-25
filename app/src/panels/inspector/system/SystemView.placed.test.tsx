@@ -12,7 +12,7 @@ import {
   NO_AMBIENT_OBJECTS,
   NO_MEGASTRUCTURES,
   ORIGIN_MARK_TEXT,
-} from "../../../lib/details/placedRows";
+} from "../../../lib/megastructures/placedRows";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";

@@ -1,8 +1,8 @@
 import { documentCapabilities } from "../../../lib/capabilities";
 import { MEGASTRUCTURE_ICON_KEY } from "../../../lib/details/icons";
 import { megastructureName } from "../../../lib/details/labels";
-import { editableId, originOf } from "../../../lib/details/placedRows";
-import { systemOfMegastructure } from "../../../lib/details/megastructureRemoval";
+import { editableId, originOf } from "../../../lib/megastructures/placedRows";
+import { systemOfMegastructure } from "../../../lib/megastructures/megastructureRemoval";
 import { openSystem } from "../../../store/commands";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";

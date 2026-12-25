@@ -26,7 +26,11 @@ import {
   type OpenLists,
   type Row,
 } from "../../lib/openRows";
-import { PAINT_MOD_OFF_BREAKS, SCENARIO_FOR_PAINT, SCENARIO_PLAIN } from "../../lib/paintCopy";
+import {
+  PAINT_MOD_OFF_BREAKS,
+  SCENARIO_FOR_PAINT,
+  SCENARIO_PLAIN,
+} from "../../lib/scenario/paintCopy";
 import { fileName, folderOf } from "../../lib/paths";
 import { CLOUD_TITLE } from "../../lib/sessionCopy";
 import { formatSize, formatWhen, listed } from "../../lib/text";

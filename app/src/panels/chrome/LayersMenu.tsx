@@ -13,8 +13,8 @@ import {
   type Group,
   type Source,
 } from "../../lib/visual/layerGroups";
-import { NO_PRECURSOR, type PrecursorRegion } from "../../lib/precursors";
-import { empireName, heldKeys, heldName, precursorNames } from "../../lib/empirePrecursors";
+import { NO_PRECURSOR, type PrecursorRegion } from "../../lib/empires/precursors";
+import { empireName, heldKeys, heldName, precursorNames } from "../../lib/empires/empirePrecursors";
 import { toCss } from "../../lib/visual/color";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";
 import { KIND_STYLE } from "../../lib/visual/specialStyle";

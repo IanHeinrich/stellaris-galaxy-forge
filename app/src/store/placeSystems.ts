@@ -6,7 +6,7 @@ import type { Pair } from "../lib/geometry/pairs";
 import type { Pt } from "../lib/geometry/pt";
 import { provisionalIndex } from "../lib/placement/lanes";
 import type { Placement } from "../lib/placement/placement";
-import { nextSystemId } from "../lib/paint";
+import { nextSystemId } from "../lib/scenario/paint";
 import type { Arrangement } from "../lib/shapes/types";
 import { msg, type MessageKey, type MessageRef } from "../lib/i18n";
 import { systems } from "./editorEdits";

@@ -15,7 +15,7 @@ import { LEAST_SPACING, MOST_SPACING } from "../lib/placement/limits";
 import { clampTo } from "../lib/geometry/geometry";
 import { isSymmetry, type ActiveSymmetry, type Symmetry } from "../lib/geometry/symmetry";
 import { roundHeight } from "../lib/height";
-import { regionIndex } from "../lib/precursors";
+import { regionIndex } from "../lib/empires/precursors";
 import { TOOL_ENTRY, toolTakes, type Tool } from "../lib/tools";
 import { barShows, type BarMode } from "../lib/visual/barMode";
 import { clampTilt } from "../lib/visual/tilt";

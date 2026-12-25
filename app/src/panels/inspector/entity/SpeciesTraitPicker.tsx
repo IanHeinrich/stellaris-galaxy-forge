@@ -5,7 +5,7 @@ import {
   speciesTraitPickSections,
   type SpeciesTraitChip,
   type SpeciesTraitPickRow,
-} from "../../../lib/speciesTraits";
+} from "../../../lib/leaders/speciesTraits";
 import { useTextMemo } from "../../../store/languageStore";
 import {
   useSpeciesTraitPickerStore,

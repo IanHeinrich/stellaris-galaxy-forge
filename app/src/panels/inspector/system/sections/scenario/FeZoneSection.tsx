@@ -1,14 +1,18 @@
 import type { FeZone } from "../../../../../generated/FeZone";
 import type { SystemNode } from "../../../../../generated/SystemNode";
 import type { MessageKey } from "../../../../../lib/i18n";
-import { linkedTo, takesCustomLinks, USE_NEAREST_SHORT_LABEL } from "../../../../../lib/feLinks";
+import {
+  linkedTo,
+  takesCustomLinks,
+  USE_NEAREST_SHORT_LABEL,
+} from "../../../../../lib/scenario/feLinks";
 import { issueMessage } from "../../../../../lib/issues";
 import {
   addFeZoneRefusal,
   FE_DIRECTIONS,
   FE_KINDS,
   FE_ZONE_DISTANCES,
-} from "../../../../../lib/feZone";
+} from "../../../../../lib/scenario/feZone";
 import { useSystemName, useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";

@@ -14,7 +14,7 @@ import {
   QUADRANTS,
   RING_WRITTEN,
   SET_ALL,
-} from "../../lib/ringWorldAdd";
+} from "../../lib/megastructures/ringWorldAdd";
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";

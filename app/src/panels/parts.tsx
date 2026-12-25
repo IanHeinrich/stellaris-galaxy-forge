@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from "react";
 import type { MessageKey } from "../lib/i18n";
-import { ORIGIN_MARK_TEXT, type OriginMark as Mark } from "../lib/details/placedRows";
+import { ORIGIN_MARK_TEXT, type OriginMark as Mark } from "../lib/megastructures/placedRows";
 import { splitsBySource, type Source } from "../lib/visual/layerGroups";
 import { useFileSessionStore } from "../store/fileSessionStore";
 import { useT } from "../store/languageStore";

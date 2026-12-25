@@ -25,7 +25,7 @@ import {
   scenarioForPaint,
   scenarioOpenPrompt,
   type ScenarioOpenPrompt,
-} from "../lib/paint";
+} from "../lib/scenario/paint";
 import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
 import { fileName, samePath } from "../lib/paths";
 import { editsSettled } from "./editQueue";

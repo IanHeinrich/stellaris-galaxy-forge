@@ -1,4 +1,8 @@
-import { linkSelectedLabel, takesCustomLinks, USE_NEAREST_LABEL } from "../../../lib/feLinks";
+import {
+  linkSelectedLabel,
+  takesCustomLinks,
+  USE_NEAREST_LABEL,
+} from "../../../lib/scenario/feLinks";
 import { useSystemNames } from "../../../store/browserRows";
 import { useT } from "../../../store/languageStore";
 import { useEditorStore } from "../../../store/editorStore";

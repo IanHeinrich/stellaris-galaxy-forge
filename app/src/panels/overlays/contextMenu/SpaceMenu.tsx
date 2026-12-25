@@ -1,5 +1,5 @@
 import { newSystemRows } from "../../../lib/initializer/initializerBrowser";
-import { ALL_CLANS_PLACED, nextFreeClan } from "../../../lib/marauder";
+import { ALL_CLANS_PLACED, nextFreeClan } from "../../../lib/scenario/marauder";
 import { useSystemNames } from "../../../store/browserRows";
 import { nearestSystem, useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";

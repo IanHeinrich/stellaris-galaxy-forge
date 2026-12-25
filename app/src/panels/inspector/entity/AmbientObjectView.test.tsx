@@ -5,7 +5,7 @@ vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import type { RowOrigin } from "../../../generated/RowOrigin";
-import { mainStarPoint } from "../../../lib/details/ambientObjects";
+import { mainStarPoint } from "../../../lib/megastructures/ambientObjects";
 import { polar } from "../../../lib/details/orbits";
 import { bindStores } from "../../../store/bindStores";
 import { editResult, orbitClasses } from "../../../store/fixture";

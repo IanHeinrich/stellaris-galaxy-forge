@@ -1,5 +1,5 @@
 import { Container, Graphics, GraphicsContext } from "pixi.js";
-import { FE_ZONE_RADIUS, feZoneCentre } from "../../../lib/feZone";
+import { FE_ZONE_RADIUS, feZoneCentre } from "../../../lib/scenario/feZone";
 import type { Pt } from "../../../lib/geometry/pt";
 import { ORIGIN_ALPHA } from "../../../lib/visual/style";
 import type { SystemNode } from "../../../generated/SystemNode";

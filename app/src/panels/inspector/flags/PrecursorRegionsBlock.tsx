@@ -1,5 +1,5 @@
 import type { SystemNode } from "../../../generated/SystemNode";
-import { empireName, giveLinks, precursorOptions } from "../../../lib/empirePrecursors";
+import { empireName, giveLinks, precursorOptions } from "../../../lib/empires/empirePrecursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
 import {

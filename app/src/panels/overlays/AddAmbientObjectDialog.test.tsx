@@ -13,8 +13,8 @@ import {
   OTHER_OBJECTS,
   PLACED_IN_SYSTEMS,
   READING_AMBIENT_OBJECTS,
-} from "../../lib/ambientObjectAdd";
-import { mainStarPoint } from "../../lib/details/ambientObjects";
+} from "../../lib/megastructures/ambientObjectAdd";
+import { mainStarPoint } from "../../lib/megastructures/ambientObjects";
 import { bindStores } from "../../store/bindStores";
 import { systemGeometry } from "../../store/systemGeometry";
 import { escaped } from "../../test/elements";

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { chosenFlag } from "../../lib/brush/flagBrush";
-import type { PrecursorChoice } from "../../lib/precursors";
+import type { PrecursorChoice } from "../../lib/empires/precursors";
 import { TOOL_OPTIONS } from "../../lib/toolCopy";
 import { toCss } from "../../lib/visual/color";
 import { precursorColor } from "../../lib/visual/precursorColors";

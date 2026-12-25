@@ -1,7 +1,7 @@
 import {
   ADD_AMBIENT_OBJECT_HERE_LABEL,
   AMBIENT_OBJECTS_NEED_GAME_DATA,
-} from "../../../lib/ambientObjectAdd";
+} from "../../../lib/megastructures/ambientObjectAdd";
 import { useAmbientObjectAddStore } from "../../../store/ambientObjectAdd";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";

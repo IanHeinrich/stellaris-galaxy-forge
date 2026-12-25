@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { SpawnScript } from "../generated/SpawnScript";
-import { scriptForKind, weightedScript } from "../lib/paint";
+import { scriptForKind, weightedScript } from "../lib/scenario/paint";
 import { editor } from "./editorFixture";
 import { useGalaxyStore } from "./galaxyStore";
 import {

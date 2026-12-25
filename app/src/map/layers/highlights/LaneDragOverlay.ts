@@ -1,7 +1,7 @@
 import { Graphics } from "pixi.js";
 import type { SystemNode } from "../../../generated/SystemNode";
-import { toRing } from "../../../lib/feLinks";
-import { FE_ZONE_RADIUS, feZoneCentre } from "../../../lib/feZone";
+import { toRing } from "../../../lib/scenario/feLinks";
+import { FE_ZONE_RADIUS, feZoneCentre } from "../../../lib/scenario/feZone";
 import type { Pt } from "../../../lib/geometry/pt";
 import type { Segment } from "../../../lib/geometry/segments";
 import { ALLOWED_COLOR, REFUSED_COLOR, RING_RADIUS } from "../../../lib/visual/style";

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { CivicView } from "../generated/CivicView";
-import type { CivicChip, CivicPickRow } from "../lib/government";
+import type { CivicChip, CivicPickRow } from "../lib/empires/government";
 import { useGameDataStore } from "./gameDataStore";
 import { addCivic } from "./governmentEdits";
 import { governmentPicker, type GovernmentPickerState } from "./governmentPicker";
