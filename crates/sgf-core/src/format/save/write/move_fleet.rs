@@ -11,7 +11,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::{Lines, inline, rounded};
 use crate::entity::facts::leader::carrier;
-use crate::format::save::galaxy::fleets::{IDLE, position};
+use crate::format::save::galaxy::fleets::{IDLE, orbited_planet, position};
 use crate::format::save::write::add_megastructure::same_point;
 use crate::format::save::write::fleet_teardown::leave_sites;
 use crate::format::save::write::fleets::{fleet_owners, move_fleet, named_fleet, present_fleets};
@@ -322,6 +322,23 @@ fn park(edit: &mut Edit, body: Option<u32>) -> Result<bool, OpError> {
     }
     orbit(edit, &find(edit, keys::ORBIT)?, body);
     Ok(edit.splices.len() > before)
+}
+
+/// Take fleet `fleet`'s order away: it stands idle where it is, in the orbit it was in. One
+/// between systems has nowhere to stand, so it loses the order alone and comes out where it was
+/// going.
+pub(crate) fn stand_down(plan: &mut Plan, doc: &Document, fleet: u32) -> Result<(), OpError> {
+    let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
+        return Ok(());
+    };
+    let edit = plan.edit_record(doc, found.anchor)?;
+    match position(doc, fleet) {
+        Some((system, _)) if system != NULL_ID => {
+            park(edit, orbited_planet(doc, fleet))?;
+        }
+        _ => remove_all(edit, &found.node, keys::CURRENT_ORDER),
+    }
+    Ok(())
 }
 
 /// Have fleet `fleet` orbit nothing, where it stands.

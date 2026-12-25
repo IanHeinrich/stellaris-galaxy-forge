@@ -18,7 +18,9 @@ use common::examples::precursors::{add_on, baol_start, remove_on, scoped_start, 
 use common::examples::{chors_ring, sol_habitat, sol_nexus};
 use common::line_diff::line_diff;
 use common::spec::{rerolled, small};
-use common::{entity_text, free_spots, open_4_5, open_4_6, planet_ids, planets, text};
+use common::{
+    entity_text, free_spots, open, open_4_5, open_4_6, open_edited, planet_ids, planets, text,
+};
 
 /// A barren planet of the 4.6 sample with no moons and nothing on it, and its system.
 const PLANET: u32 = 62;
@@ -213,21 +215,134 @@ fn what_names_an_added_segment_goes_with_its_ring_world() {
 /// three added systems.
 #[test]
 fn a_build_order_follows_its_system_to_a_lower_id_wherever_the_ship_stands() {
-    let at = |session: &Session, system: u32| {
-        let bodies = planets(session, system);
-        let body = bodies.iter().find(|body| body.id == 14).expect("planet 14");
-        body.at.expect("a point")
-    };
-    let order = build_order(14, at(&open_4_5(), ALARI), ALARI);
-    let opened = open_4_5_edited(|text| order_build(text, 1, &order));
-    let mut session = after(&with_systems(opened, 3), [move_to(14, 602)]);
-    let stands = at(&session, 602);
+    let mut session = after(&with_systems(building(1), 1), [move_to(14, 602)]);
+    let order = order_at(&session, 602, 14).replace("origin=602\n", "origin=601\n");
     consistent_step(&mut session, "renumbered", remove(601));
     let fleet = entity_text(&session, EntityKind::Fleet, 1);
-    assert!(
-        fleet.contains(&build_order(14, stands, 601)),
-        "the order is at 601: {fleet}"
+    assert!(fleet.contains(&order), "the order is at 601: {fleet}");
+}
+
+/// `text` with the block `key` of a fleet, two tabs in, cut out.
+fn without(text: &str, key: &str) -> String {
+    let start = text.find(&format!("\t\t{key}=\n")).expect("the block");
+    let end = start + text[start..].find("\n\t\t}\n").expect("its end") + "\n\t\t}\n".len();
+    [&text[..start], &text[end..]].concat()
+}
+
+/// The order to build at `planet` of `system`, at the point it stands at in `sample`.
+fn order_at(sample: &Session, system: u32, planet: u32) -> String {
+    let bodies = planets(sample, system);
+    let at = bodies.iter().find(|body| body.id == planet);
+    build_order(
+        planet,
+        at.and_then(|body| body.at).expect("a point"),
+        system,
+    )
+}
+
+/// The 4.5 sample with fleet `fleet` under order to build at planet 14, and two systems added.
+fn building(fleet: u32) -> Session {
+    let order = order_at(&open_4_5(), ALARI, 14);
+    with_systems(open_4_5_edited(|text| order_build(text, fleet, &order)), 2)
+}
+
+/// A ship whose order is to build in a system that goes stands idle where it is, as `MoveFleet`
+/// leaves one, in the orbit it was in. The planet it was to build at went first.
+#[test]
+fn a_build_order_goes_with_the_system_it_names() {
+    let goes = |fleet: u32| {
+        let mut session = after(&building(fleet), [move_to(14, 601), delete(14)]);
+        let left = session.clone();
+        let held = entity_text(&session, EntityKind::Fleet, fleet);
+        assert!(held.contains("\t\t\t\t\torigin=601\n"), "{held}");
+        consistent_step(&mut session, "the system", remove(601));
+        let stands = entity_text(&session, EntityKind::Fleet, fleet);
+        (left, held, stands)
+    };
+    // Fleet 1 stands idle in orbit of planet 1122, with more orders queued.
+    let (_, held, stands) = goes(1);
+    assert!(held.contains("\t\t\t\t\tplanet=1122\n"), "{held}");
+    let idle = without(&without(&held, "current_order"), "order");
+    assert_eq!(stands, idle);
+
+    // Fleet 12 is winding up for the jump out of system 270.
+    let (left, held, stands) = goes(12);
+    assert!(held.contains("state=move_wind_up\n"), "{held}");
+    let parked = Op::MoveFleet {
+        fleet: 12,
+        system: 270,
+        at: (-102.68884, -138.56771),
+        body: None,
+    };
+    let parked = after(&left, [parked]);
+    assert_eq!(stands, entity_text(&parked, EntityKind::Fleet, 12));
+}
+
+/// Fleet 9 stands in orbit of planet 2850 in the second of the added systems, which takes the id
+/// of the one its order names.
+#[test]
+fn a_ship_loses_its_build_order_in_a_system_that_takes_the_id() {
+    let there = [move_to(14, 601), delete(14), move_to(2850, 602)];
+    let mut session = after(&building(9), there);
+    let held = entity_text(&session, EntityKind::Fleet, 9);
+    consistent_step(&mut session, "the system", remove(601));
+    let idle = without(&without(&held, "current_order"), "order");
+    assert!(idle.contains("\t\t\t\torigin=602\n"), "{idle}");
+    assert_eq!(
+        entity_text(&session, EntityKind::Fleet, 9),
+        idle.replace("origin=602\n", "origin=601\n")
     );
+}
+
+/// Fleet 779 of the 4.4 sample is between systems. It loses the order alone and comes out where
+/// it was going.
+#[test]
+fn a_ship_in_hyperspace_loses_its_build_order_alone() {
+    let sample = open();
+    let planet = planet_ids(&sample, 451)[1];
+    let order = order_at(&sample, 451, planet);
+    let added = with_systems(open_edited(|text| order_build(text, 779, &order)), 1);
+    let first = added.graph().order.iter().copied().max().expect("a system");
+    let mut session = after(&added, [move_to(planet, first), delete(planet)]);
+    let held = entity_text(&session, EntityKind::Fleet, 779);
+    assert!(held.contains(&format!("origin={first}\n")), "{held}");
+    consistent_step(&mut session, "the system", remove(first));
+    let stands = entity_text(&session, EntityKind::Fleet, 779);
+    assert_eq!(stands, without(&held, "current_order"));
+}
+
+/// A reroll keeps the system's id, so an order to build there still names it.
+#[test]
+fn a_build_order_stays_when_its_system_is_rolled_again() {
+    let mut session = after(&building(1), [move_to(14, 601), delete(14)]);
+    let held = entity_text(&session, EntityKind::Fleet, 1);
+    consistent_step(&mut session, "the reroll", reroll(601));
+    assert_eq!(entity_text(&session, EntityKind::Fleet, 1), held);
+}
+
+/// Two habitats stand in one system, one of them moved in. The system's `has_habitat`, which the
+/// other wrote, goes with the last of them, and so does that of the system the first came from.
+#[test]
+fn a_flag_kept_for_a_habitat_that_moved_in_goes_with_that_one() {
+    let opened = with_systems(open_4_5(), 2);
+    let round = |host: u32| {
+        let Op::AddHabitat { habitat, .. } = habitat(false) else {
+            unreachable!("a habitat");
+        };
+        Op::AddHabitat {
+            body: host,
+            habitat,
+        }
+    };
+    let (held, there) = adds(&opened, 602, &[round(planet_ids(&opened, 602)[1])]);
+    let (held, here) = adds(&held, ALARI, &[round(4)]);
+    let mut session = after(&held, [move_to(here[0], 602)]);
+    consistent_step(&mut session, "the first", delete(there[0]));
+    assert!(system_text(&session, 602).contains("\t\t\thas_habitat="));
+    consistent_step(&mut session, "the last", delete(here[0]));
+    for system in [602, ALARI] {
+        assert_eq!(system_text(&session, system), system_text(&opened, system));
+    }
 }
 
 /// A habitat round planet 4 of the 4.5 sample, which has none, with an orbital or without.

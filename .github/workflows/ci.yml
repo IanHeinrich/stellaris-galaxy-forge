@@ -51,8 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          lfs: true
+      - uses: ./.github/actions/samples
 
       - uses: ./.github/actions/setup
         with:
@@ -141,8 +140,7 @@ jobs:
           - { os: macos-latest, shard: 2, count: 2 }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          lfs: true
+      - uses: ./.github/actions/samples
 
       # The shards build different crates, so shard 0 keeps its own cache and the rest share one.
       - uses: ./.github/actions/setup
@@ -175,6 +173,10 @@ jobs:
         run: |
           cargo test --workspace --exclude sgf-core --test integration
           cargo test --workspace --doc
+      # A release branch cut from an older tag takes main's workflows and may lack this binary.
+      - name: sgf-core sample counts
+        if: ${{ matrix.shard == 0 && hashFiles('crates/sgf-core/tests/sample_counts/**') != '' }}
+        run: cargo test -p sgf-core --test sample_counts
 
       - name: sgf-core integration tests
         if: matrix.shard != 0

@@ -12,16 +12,17 @@ usage: scripts/game-update.sh <save> [--late <sav>] [--against <sav>]...
   also lists what of it the editor doesn't know), round-trips byte for
   byte and exports. Its key paths are compared with every 4.x and later
   sample save (or the ones --against names), then with the newest of
-  them alone, and its numbers that read as a day or an hour are listed.
-  The install must parse and the workspace tests must pass with it
-  required. The playset report is printed and never fails.
+  its kind alone, late game or not, and its numbers that read as a day
+  or an hour are listed. The install must parse and the workspace tests
+  must pass with it required. The playset report is printed and never fails.
 
   One PASS, FAIL, LOOK or SKIP line per step. LOOK is a save that passes
   `sgf check` with warnings, or with something the editor doesn't know.
   Exits 1 if a step failed, else 3 if one says LOOK.
 
-  The late save comes from --late or SGF_LATE_SAVE. It isn't in the
-  repository, and without one its checks are skipped.
+  The late save comes from --late or SGF_LATE_SAVE, and without one its
+  checks are skipped. testdata/*-late.sav are of past versions: load one
+  in the new game and save it again.
 USAGE
 	exit 2
 }
@@ -68,7 +69,16 @@ for sample in "${against[@]}"; do
 	need_file "$sample"
 	diff_args+=(--diff "$sample")
 done
-newest="$(printf '%s\n' "${against[@]}" | sort -V | tail -n 1)"
+
+# The newest sample of a kind, `late` or any other, so that a game's age doesn't read as
+# something the new version dropped. The newest of all where there is none of that kind.
+newest_of() {
+	local match=(-v -e) found
+	[ "$1" != late ] || match=(-e)
+	found="$(printf '%s\n' "${against[@]}" | grep "${match[@]}" '-late\.sav$')" ||
+		found="$(printf '%s\n' "${against[@]}")"
+	printf '%s\n' "$found" | sort -V | tail -n 1
+}
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -136,7 +146,8 @@ export_validates() {
 }
 
 save_checks() {
-	local label="$1" sav="$2"
+	local label="$1" sav="$2" newest
+	newest="$(newest_of "$label")"
 	step "$label save loads" "^version:" "$sgf" inspect "$sav"
 	check_step "$label save checks" "$sav"
 	step "$label save round-trips" "byte-identical" "$sgf" roundtrip "$sav" "$tmp/roundtrip.sav" --check
