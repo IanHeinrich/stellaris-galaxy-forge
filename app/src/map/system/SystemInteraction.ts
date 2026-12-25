@@ -3,7 +3,7 @@ import { FLEET_KINDS, fleetLabel, fleetPower, fleetPowerClause } from "../../lib
 import { beltLabel, shownBodyName } from "../../lib/details/labels";
 import { DRAG_HINTS, GEOMETRY_REASONS, type GeometryIntent } from "../../lib/details/orbitIntent";
 import type { Pt } from "../../lib/geometry/pt";
-import type { MegastructureMove } from "../../lib/details/megastructureMoves";
+import type { MegastructureMove } from "../../lib/megastructures/megastructureMoves";
 import { t } from "../../lib/i18n";
 import { isEditableTarget, modalDialogOpen } from "../../lib/keys";
 import { requestTextures } from "../../lib/visual/textures";

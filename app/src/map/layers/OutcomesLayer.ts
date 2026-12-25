@@ -1,6 +1,6 @@
 import { Container } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
-import type { Outcome } from "../../lib/prepareCopy";
+import type { Outcome } from "../../lib/scenario/prepareCopy";
 import { OUTCOME_COLORS, OUTCOME_STROKE } from "../../lib/visual/outcomeColors";
 import { RING_RADIUS } from "../../lib/visual/style";
 import type { Camera } from "../Camera";

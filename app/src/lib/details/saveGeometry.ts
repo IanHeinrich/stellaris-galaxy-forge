@@ -49,8 +49,8 @@ import {
   type SystemLayout,
 } from "./orbits";
 import { moveFleetOp } from "./fleetMoves";
-import { moveMegastructureOp } from "./megastructureMoves";
-import { isRingSegment as isSegmentClass } from "./ringWorldRemoval";
+import { moveMegastructureOp } from "../megastructures/megastructureMoves";
+import { isRingSegment as isSegmentClass } from "../megastructures/ringWorldRemoval";
 
 type Belt = { kind: string; radius: number };
 

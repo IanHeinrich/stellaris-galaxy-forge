@@ -15,8 +15,8 @@ import {
   paletteLines,
   paletteSwatch,
   sameFlag,
-} from "../../../lib/flags";
-import { governmentLabel } from "../../../lib/government";
+} from "../../../lib/empires/empireFlag";
+import { governmentLabel } from "../../../lib/empires/government";
 import { readableKey, templateName } from "../../../lib/names";
 import type { MessageKey } from "../../../lib/i18n";
 import { useCanEdit } from "../../../store/fileSessionStore";

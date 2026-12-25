@@ -17,7 +17,7 @@ import {
   PLANETS_FAILED,
   PROGRESSED_REASON,
   READING_PLANETS,
-} from "../../../lib/empirePrecursors";
+} from "../../../lib/empires/empirePrecursors";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { planetsKey, useEmpirePrecursorStore } from "../../../store/empirePrecursorStore";

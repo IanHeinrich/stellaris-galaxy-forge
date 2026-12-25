@@ -2,7 +2,7 @@ import type { Sprite, Texture } from "pixi.js";
 import type { Bounds } from "../../generated/Bounds";
 import { WORMHOLE_RADIUS } from "../../lib/details/discs";
 import type { BodyPlacement, Ring, SystemLayout } from "../../lib/details/orbits";
-import { modelSize } from "../../lib/details/structures";
+import { modelSize } from "../../lib/megastructures/structures";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../lib/geometry/geometry";
 import type { Pt } from "../../lib/geometry/pt";
 import { getModelPlacement, getTexture, onTextures } from "../../lib/visual/textures";

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { EthicView } from "../generated/EthicView";
-import type { EthicPickRow } from "../lib/government";
+import type { EthicPickRow } from "../lib/empires/government";
 import { useGameDataStore } from "./gameDataStore";
 import { addEthic } from "./governmentEdits";
 import { governmentPicker, type GovernmentPickerState } from "./governmentPicker";

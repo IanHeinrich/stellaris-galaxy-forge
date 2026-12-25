@@ -5,7 +5,7 @@ vi.mock("../../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }))
 vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 
 import type { FeLinkFlags } from "../../../../../generated/FeLinkFlags";
-import { newFeZone } from "../../../../../lib/feZone";
+import { newFeZone } from "../../../../../lib/scenario/feZone";
 import { bindStores } from "../../../../../store/bindStores";
 import { detailOf } from "../../../../../store/fixture";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";

@@ -1,4 +1,4 @@
-import type { Outcome } from "../prepareCopy";
+import type { Outcome } from "../scenario/prepareCopy";
 
 /** The ring the map draws round what Galaxy Forge places anew for the new game. */
 export const OUTCOME_COLORS: Record<Outcome, number> = {

@@ -1,4 +1,4 @@
-import { ownerSwatch } from "../../lib/ownership";
+import { ownerSwatch } from "../../lib/empires/ownership";
 import { toCss } from "../../lib/visual/color";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";

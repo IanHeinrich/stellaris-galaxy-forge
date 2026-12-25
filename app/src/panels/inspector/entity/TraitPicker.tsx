@@ -6,7 +6,7 @@ import {
   traitPickSections,
   type TraitChip,
   type TraitPickRow,
-} from "../../../lib/leaderTraits";
+} from "../../../lib/leaders/leaderTraits";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useTextMemo } from "../../../store/languageStore";
 import { useTraitPickerStore, type TraitTarget } from "../../../store/traitPickerStore";

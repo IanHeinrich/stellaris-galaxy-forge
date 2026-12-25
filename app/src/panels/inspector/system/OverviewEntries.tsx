@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { editsFlags } from "../../../lib/gameFlags";
-import { ambientObjectsOf } from "../../../lib/details/ambientObjects";
+import { ambientObjectsOf } from "../../../lib/megastructures/ambientObjects";
 import { systemModifiersOf } from "../../../lib/details/systemModifiers";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";

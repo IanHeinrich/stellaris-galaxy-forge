@@ -9,7 +9,7 @@ import {
   type AppIssue,
 } from "../lib/issues";
 import { documentCapabilities } from "../lib/capabilities";
-import { reservedSeatIds, scenarioHeaderName } from "../lib/paint";
+import { reservedSeatIds, scenarioHeaderName } from "../lib/scenario/paint";
 import { isUnder } from "../lib/paths";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";

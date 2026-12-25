@@ -6,7 +6,7 @@ import type { Pair } from "../../lib/geometry/pairs";
 import { stampsAlong } from "../../lib/brush/stroke";
 import type { Pt } from "../../lib/geometry/pt";
 import { NO_HEIGHT_PREVIEW, type HeightPreview } from "../../lib/height";
-import { regionIndex } from "../../lib/precursors";
+import { regionIndex } from "../../lib/empires/precursors";
 import { newSeed } from "../../lib/random";
 import type { Segment } from "../../lib/geometry/segments";
 import { copies, type Symmetry } from "../../lib/geometry/symmetry";

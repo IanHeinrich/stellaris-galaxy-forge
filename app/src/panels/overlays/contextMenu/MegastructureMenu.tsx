@@ -2,9 +2,9 @@ import type { MegastructureSummary } from "../../../generated/MegastructureSumma
 import { documentCapabilities, supports } from "../../../lib/capabilities";
 import { megastructureName } from "../../../lib/details/labels";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
-import { ADD_MEGASTRUCTURE_HERE_LABEL } from "../../../lib/megastructureCopy";
-import { snapBody, snapLabel } from "../../../lib/details/megastructureMoves";
-import { megastructurePageNeeds, originOf } from "../../../lib/details/placedRows";
+import { ADD_MEGASTRUCTURE_HERE_LABEL } from "../../../lib/megastructures/megastructureCopy";
+import { snapBody, snapLabel } from "../../../lib/megastructures/megastructureMoves";
+import { megastructurePageNeeds, originOf } from "../../../lib/megastructures/placedRows";
 import { backToGalaxy } from "../../../store/commands";
 import { useT } from "../../../store/languageStore";
 import { useDetailsStore } from "../../../store/detailsStore";

@@ -9,16 +9,20 @@ import type { AddSpot } from "../generated/AddSpot";
 import type { RingStage } from "../generated/RingStage";
 import type { RingWorldClearing } from "../generated/RingWorldClearing";
 import { megastructureName } from "../lib/details/labels";
-import { hostMoonsOf, hostMoonsSent } from "../lib/hostMoonsAdd";
+import { hostMoonsOf, hostMoonsSent } from "../lib/megastructures/hostMoonsAdd";
 import { t } from "../lib/i18n";
-import { leftOutNotice, MEGASTRUCTURES_NEED_GAME_DATA, NOT_PLACED } from "../lib/megastructureCopy";
+import {
+  leftOutNotice,
+  MEGASTRUCTURES_NEED_GAME_DATA,
+  NOT_PLACED,
+} from "../lib/megastructures/megastructureCopy";
+import { type MegastructureSpot } from "../lib/megastructures/megastructurePicks";
 import {
   fitsByKind,
   placeOf,
   type MegastructureFits,
-  type MegastructureSpot,
-} from "../lib/megastructurePicks";
-import { ALL_FINISHED } from "../lib/ringWorldAdd";
+} from "../lib/megastructures/megastructureFits";
+import { ALL_FINISHED } from "../lib/megastructures/ringWorldAdd";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";

@@ -7,14 +7,14 @@ import { SCENARIO_STAR_BODY } from "../../generated/constants";
 import {
   ADD_AMBIENT_OBJECT_HERE_LABEL,
   AMBIENT_OBJECTS_NEED_GAME_DATA,
-} from "../../lib/ambientObjectAdd";
+} from "../../lib/megastructures/ambientObjectAdd";
 import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import {
   ADD_MEGASTRUCTURE_HERE_LABEL,
   ADD_MEGASTRUCTURE_LABEL,
   MAIN_STAR_ONLY,
   ROLLED_BODY_REFUSAL,
-} from "../../lib/megastructureCopy";
+} from "../../lib/megastructures/megastructureCopy";
 import { useAmbientObjectAddStore } from "../../store/ambientObjectAdd";
 import { bindStores } from "../../store/bindStores";
 import { useFileSessionStore } from "../../store/fileSessionStore";

@@ -11,7 +11,11 @@ import {
   scenarioBypassIcon,
   wormholePlateName,
 } from "../../../../lib/details/labels";
-import { bypassSource, bypassSourceTitle, bypassesOf } from "../../../../lib/scenarioBypasses";
+import {
+  bypassSource,
+  bypassSourceTitle,
+  bypassesOf,
+} from "../../../../lib/scenario/scenarioBypasses";
 import { displayName } from "../../../../lib/names";
 import { useShownBypasses } from "../../../../store/bypassSelectors";
 import { useDetailsStore } from "../../../../store/detailsStore";

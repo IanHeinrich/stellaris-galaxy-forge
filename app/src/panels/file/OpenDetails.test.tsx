@@ -20,7 +20,11 @@ vi.mock("../useTextureUrl", () => ({ useTextureUrl: vi.fn(() => undefined) }));
 
 import { useGameDataStore } from "../../store/gameDataStore";
 import { usePaintModStore } from "../../store/paintModStore";
-import { PAINT_MOD_OFF_BREAKS, SCENARIO_FOR_PAINT, SCENARIO_PLAIN } from "../../lib/paintCopy";
+import {
+  PAINT_MOD_OFF_BREAKS,
+  SCENARIO_FOR_PAINT,
+  SCENARIO_PLAIN,
+} from "../../lib/scenario/paintCopy";
 import { detailsKey, useOpenScreenStore } from "../../store/openScreenStore";
 import { shown } from "../../test/elements";
 import { useTextureUrl } from "../useTextureUrl";

@@ -51,7 +51,7 @@ import type { SystemDetails } from "../generated/SystemDetails";
 import type { SystemNode } from "../generated/SystemNode";
 import type { WorkshopLinks } from "../generated/WorkshopLinks";
 import { isStarBody } from "../lib/details/starBody";
-import { newFeZone } from "../lib/feZone";
+import { newFeZone } from "../lib/scenario/feZone";
 import { messageText, msg, type MessageRef } from "../lib/i18n";
 
 /** A plain localisation key as a name template, which is what the save writes for most nodes. */

@@ -14,9 +14,9 @@ import {
   setLeaderAgeOp,
   changesLevel,
   picksNote,
-} from "../../../lib/leaders";
-import { moveLeaderOp } from "../../../lib/leaderRoster";
-import { removeLeaderTraitOp } from "../../../lib/leaderTraits";
+} from "../../../lib/leaders/leaders";
+import { moveLeaderOp } from "../../../lib/leaders/leaderRoster";
+import { removeLeaderTraitOp } from "../../../lib/leaders/leaderTraits";
 import { leaderName } from "../../../lib/names";
 import { useCountryName } from "../../../store/browserRows";
 import { openCountry } from "../../../store/commands";

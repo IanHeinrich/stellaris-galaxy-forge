@@ -1,11 +1,11 @@
 import type { FleetSummary } from "../../generated/FleetSummary";
 import type { MegastructurePlace } from "../../generated/MegastructurePlace";
-import { ambientObjectName } from "../../lib/ambientObjectAdd";
+import { ambientObjectName } from "../../lib/megastructures/ambientObjectAdd";
 import {
   ambientObjectPoint,
   ambientObjectsOf,
   mainStarPoint,
-} from "../../lib/details/ambientObjects";
+} from "../../lib/megastructures/ambientObjects";
 import type { MegastructureSummary } from "../../generated/MegastructureSummary";
 import type { MegastructureView } from "../../generated/MegastructureView";
 import type { StarbaseSummary } from "../../generated/StarbaseSummary";
@@ -23,7 +23,7 @@ import {
   floatsFree,
   megastructureMove,
   type MegastructureMove,
-} from "../../lib/details/megastructureMoves";
+} from "../../lib/megastructures/megastructureMoves";
 import type { LayoutOverride, SceneEditing } from "../../lib/details/orbitIntent";
 import type { BodyPlacement, SystemLayout } from "../../lib/details/orbits";
 import { producedRows, type ResourceRow } from "../../lib/details/resources";
@@ -34,9 +34,9 @@ import {
   planetScale,
   starbaseLook,
   type StructureLook,
-} from "../../lib/details/structures";
+} from "../../lib/megastructures/structures";
 import type { Pt } from "../../lib/geometry/pt";
-import { ownerSwatch } from "../../lib/ownership";
+import { ownerSwatch } from "../../lib/empires/ownership";
 import type { SceneBody } from "./context";
 import type { SystemSources } from "./sources";
 

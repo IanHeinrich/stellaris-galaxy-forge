@@ -8,7 +8,7 @@ import { savePath } from "../lib/backups";
 import { documentCapabilities } from "../lib/capabilities";
 import { DOCUMENT_KINDS, isPaintTarget } from "../lib/documentKinds";
 import { t } from "../lib/i18n";
-import { paintLayer, scenarioHeaderName } from "../lib/paint";
+import { paintLayer, scenarioHeaderName } from "../lib/scenario/paint";
 import { copyPath, fileName, isUnder, joinPath, samePath } from "../lib/paths";
 import type { FileSessionState } from "./fileSessionStore";
 import {

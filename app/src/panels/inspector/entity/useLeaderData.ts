@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { LeaderData } from "../../../lib/leaders";
+import type { LeaderData } from "../../../lib/leaders/leaders";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 

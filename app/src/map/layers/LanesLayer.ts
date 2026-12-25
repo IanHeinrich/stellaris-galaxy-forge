@@ -14,7 +14,7 @@ import { DrawnPositions, type DrawnChange } from "../drawnPositions";
 import { ORIGIN_LANE_ALPHA } from "../../lib/visual/style";
 import { evenDashedLine } from "./dashes";
 import { sameKeys, type DragState, type MapLayer } from "./MapLayer";
-import { regionsShown } from "../../lib/precursors";
+import { regionsShown } from "../../lib/empires/precursors";
 
 export interface LaneStyle {
   color: number;

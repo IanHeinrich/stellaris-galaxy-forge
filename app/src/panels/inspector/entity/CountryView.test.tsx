@@ -19,7 +19,7 @@ import { drawnBy, drawnField } from "../../../test/drawn";
 import { SwatchField, TextField, ToggleField } from "../../EditField";
 import { TilePicker } from "../../TilePicker";
 import { t } from "../../../lib/i18n";
-import { FLAG_NEEDS_GAME_DATA } from "../../../lib/flags";
+import { FLAG_NEEDS_GAME_DATA } from "../../../lib/empires/empireFlag";
 import {
   CountryView,
   FLAG_UNREADABLE,

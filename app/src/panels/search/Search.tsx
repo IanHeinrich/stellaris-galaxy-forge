@@ -18,7 +18,7 @@ import {
   searchesPrecursors,
   searchRowName,
   SEARCH_ROW_SUBLINE,
-} from "../../lib/empirePrecursors";
+} from "../../lib/empires/empirePrecursors";
 import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../store/empirePrecursorStore";
 import { useOpenedPrecursors } from "../../store/precursors";
 import type { MessageKey } from "../../lib/i18n";

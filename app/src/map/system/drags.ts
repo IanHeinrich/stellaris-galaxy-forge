@@ -1,8 +1,8 @@
-import { mainStarPoint } from "../../lib/details/ambientObjects";
+import { mainStarPoint } from "../../lib/megastructures/ambientObjects";
 import { beltLabel } from "../../lib/details/labels";
 import { t } from "../../lib/i18n";
 import type { MegastructurePlace } from "../../generated/MegastructurePlace";
-import { targetRefusal, type MegastructureMove } from "../../lib/details/megastructureMoves";
+import { targetRefusal, type MegastructureMove } from "../../lib/megastructures/megastructureMoves";
 import { DRAG_HINTS, toStructureHint, type GeometryIntent } from "../../lib/details/orbitIntent";
 import { near, polar, polarAbout } from "../../lib/details/orbits";
 import type { Pt } from "../../lib/geometry/pt";

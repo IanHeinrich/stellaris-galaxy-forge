@@ -1,6 +1,6 @@
 /** Dismissing a leader once the user confirms, which ends on their empire's page. */
 import type { LeaderView } from "../generated/LeaderView";
-import { dismissLeaderOp, dismissQuestion } from "../lib/leaderRoster";
+import { dismissLeaderOp, dismissQuestion } from "../lib/leaders/leaderRoster";
 import { leaderName } from "../lib/names";
 import { openCountry } from "./commands";
 import { confirmDeletion } from "./confirmDeletion";

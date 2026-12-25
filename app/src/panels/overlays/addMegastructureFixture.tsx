@@ -5,7 +5,7 @@
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import type { MegastructureFit } from "../../generated/MegastructureFit";
-import type { MegastructureSpot } from "../../lib/megastructurePicks";
+import type { MegastructureSpot } from "../../lib/megastructures/megastructurePicks";
 import { OPEN_RESULT } from "../../store/fixture";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";

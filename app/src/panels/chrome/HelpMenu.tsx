@@ -11,7 +11,7 @@ import {
   type AutomaticLanguage,
 } from "../../lib/i18n/languages";
 import { PSEUDO } from "../../lib/i18n/pseudo";
-import { WARN_NOT_FOR_PAINT } from "../../lib/paintCopy";
+import { WARN_NOT_FOR_PAINT } from "../../lib/scenario/paintCopy";
 import { reportFailure } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useLanguageStore, useT } from "../../store/languageStore";
