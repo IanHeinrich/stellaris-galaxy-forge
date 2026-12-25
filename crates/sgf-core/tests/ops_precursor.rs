@@ -64,7 +64,6 @@ fn cybrex(add: bool) -> Op {
             name: None,
             body: None,
             start,
-            marked: None,
         },
     }
 }

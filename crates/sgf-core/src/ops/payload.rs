@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::emit::system::ANY_FLAG;
 use crate::message::Message;
 #[cfg(doc)]
 use crate::ops::Op;
@@ -1208,26 +1209,6 @@ pub enum PrecursorScope {
     System,
 }
 
-/// What [`Op::AddPrecursor`] set on its planet and in the empire's anomalies that they
-/// lacked, for the [`Op::RemovePrecursor`] that is its inverse to put back as it was.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct PrecursorMarked {
-    /// `surveyed_by`, naming the empire.
-    pub surveyed: bool,
-    /// The planet in the empire's `events.anomalies`.
-    #[serde(default)]
-    pub listed: bool,
-    /// The planet in the empire's `surveyed_deposit_holders`.
-    #[serde(default)]
-    pub survey_listed: bool,
-    /// The planet's `binary_flags` before the add set its `prevent_anomaly` bit; `None` when
-    /// the bit was already set.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub prevent_anomaly: Option<BinaryFlagsBefore>,
-}
-
 /// A planet's `binary_flags` as it stood before an edit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -1244,6 +1225,14 @@ impl BinaryFlagsBefore {
     /// What a planet holding `flags`, `None` when it writes none, held.
     pub(crate) fn of(flags: Option<u32>) -> Self {
         flags.map_or(Self::Absent, |value| Self::Held { value })
+    }
+
+    /// The flags with `flag` set.
+    pub(crate) fn with(self, flag: u32) -> u32 {
+        match self {
+            Self::Absent => flag | ANY_FLAG,
+            Self::Held { value } => value | flag | ANY_FLAG,
+        }
     }
 }
 

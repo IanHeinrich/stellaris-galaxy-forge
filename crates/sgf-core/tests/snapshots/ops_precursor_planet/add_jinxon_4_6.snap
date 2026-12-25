@@ -3,7 +3,7 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added the Jinxon precursor to Red Giant Empire #0, on Biham II #62
-inverse: RemovePrecursor { country: 0, precursor: "precursor_inetian", name: Some("Jinxon"), body: Some(62), start: PrecursorStart { country_flags: ["inetian_intro"], global_flags: ["inetian_started"], event_chains: [], progress_flags: [], chosen_flags: ["lost_makers_precursor_inetian_selected"], progress_chains: ["cs_inetian_chain"], planet: PrecursorPlanet { dig_site: None, deposit: None, anomaly: Some("STORMS_PREC_WM_ONE"), prevent_anomaly: false, flags: [] } }, marked: Some(PrecursorMarked { surveyed: true, listed: true, survey_listed: true, prevent_anomaly: None }) }
+inverse: RemovePrecursor { country: 0, precursor: "precursor_inetian", name: Some("Jinxon"), body: Some(62), start: PrecursorStart { country_flags: ["inetian_intro"], global_flags: ["inetian_started"], event_chains: [], progress_flags: [], chosen_flags: ["lost_makers_precursor_inetian_selected"], progress_chains: ["cs_inetian_chain"], planet: PrecursorPlanet { dig_site: None, deposit: None, anomaly: Some("STORMS_PREC_WM_ONE"), prevent_anomaly: false, flags: [] } } }
 
 --- gamestate
 +++ gamestate

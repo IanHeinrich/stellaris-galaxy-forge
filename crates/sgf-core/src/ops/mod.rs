@@ -19,6 +19,7 @@ mod values;
 
 use crate::document::Document;
 use crate::format;
+use crate::format::save::added::PrecursorMarks;
 use crate::message::Message;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, Lane};
@@ -93,8 +94,7 @@ pub(crate) struct Applied {
     /// in the session renumbers the systems added after it, so that ids stay dense, and its
     /// deletion of one the file held takes out that id alone.
     pub renumbered: Vec<(u32, Option<u32>)>,
-    /// The save's `meta` before and after, when the op rewrote it.
-    pub meta: Option<MetaEdit>,
+    pub beside: Beside,
     /// What the op added.
     pub created: Created,
     /// The ops it was applied as, where it or a member of it is made of others.
@@ -112,14 +112,31 @@ impl Applied {
     }
 }
 
-/// The `meta` bytes an op displaced and wrote, each `None` for the bytes as loaded.
-#[derive(Debug, Clone, PartialEq)]
-pub(crate) struct MetaEdit {
-    pub before: Option<Vec<u8>>,
-    pub after: Option<Vec<u8>>,
+/// What an op changed beside its slots, each before and after, `None` where it changed nothing.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct Beside {
+    /// The save's `meta` bytes, themselves `None` for the bytes as loaded.
+    pub meta: Option<Change<Option<Vec<u8>>>>,
+    /// What the added precursors set on their planets.
+    pub marks: Option<Change<Vec<PrecursorMarks>>>,
 }
 
-impl MetaEdit {
+impl Beside {
+    /// Add what the next edit changed.
+    fn extend(&mut self, next: Self) {
+        self.meta = Change::then(self.meta.take(), next.meta);
+        self.marks = Change::then(self.marks.take(), next.marks);
+    }
+}
+
+/// A value an op replaced, and the one it wrote.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Change<T> {
+    pub before: T,
+    pub after: T,
+}
+
+impl<T> Change<T> {
     /// `first`'s edit followed by `second`'s, as one.
     fn then(first: Option<Self>, second: Option<Self>) -> Option<Self> {
         match (first, second) {
@@ -236,7 +253,7 @@ struct Steps {
     slots: Slots,
     touched: Vec<Subject>,
     renumbered: Vec<(u32, Option<u32>)>,
-    meta: Option<MetaEdit>,
+    beside: Beside,
     created: Created,
     parts: Vec<Op>,
 }
@@ -247,7 +264,7 @@ impl Steps {
         self.slots.add(doc, edit.slots);
         self.touched.extend(edit.touched);
         self.renumbered = then(&self.renumbered, &edit.renumbered);
-        self.meta = MetaEdit::then(self.meta.take(), edit.meta);
+        self.beside.extend(edit.beside);
         self.created.extend(edit.created);
         self.parts.extend(edit.parts);
     }
@@ -255,7 +272,7 @@ impl Steps {
     /// Put back all of them.
     fn roll_back(self, session: &mut Session) {
         let written = self.slots.written();
-        rollback(session, written, &self.touched, self.meta.as_ref());
+        rollback(session, written, &self.touched, &self.beside);
     }
 
     /// The record of `op`, which made them.
@@ -269,7 +286,7 @@ impl Steps {
             slots: self.slots.into_written(),
             touched,
             renumbered: self.renumbered,
-            meta: self.meta,
+            beside: self.beside,
             created: self.created,
             parts: self.parts,
         }
@@ -365,15 +382,10 @@ pub(crate) fn projected_lane(graph: &GalaxyGraph, a: u32, b: u32) -> Option<&Lan
     graph.lane(a, b).or_else(|| graph.lane(b, a))
 }
 
-/// Put back what stood in `slots` (in reverse) and the `meta` the op rewrote, if any, and
+/// Put back what stood in `slots` (in reverse) and what the op changed `beside` them, and
 /// re-project what they cover.
-fn rollback(
-    session: &mut Session,
-    slots: &[Replaced],
-    touched: &[Subject],
-    meta: Option<&MetaEdit>,
-) {
-    history::restore_before(&mut session.doc, slots, meta);
+fn rollback(session: &mut Session, slots: &[Replaced], touched: &[Subject], beside: &Beside) {
+    history::restore_before(&mut session.doc, slots, beside);
     // The bytes being restored were projected successfully before the op began.
     let _ = refresh(
         &mut session.doc,

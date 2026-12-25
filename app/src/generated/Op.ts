@@ -35,7 +35,6 @@ import type { PlanetFlag } from "./PlanetFlag";
 import type { PlanetLook } from "./PlanetLook";
 import type { PreFtlAgeStart } from "./PreFtlAgeStart";
 import type { PreFtlRemains } from "./PreFtlRemains";
-import type { PrecursorMarked } from "./PrecursorMarked";
 import type { PrecursorRemoved } from "./PrecursorRemoved";
 import type { PrecursorStart } from "./PrecursorStart";
 import type { RingFlags } from "./RingFlags";
@@ -141,14 +140,7 @@ restore?: PrecursorRemoved, } | { "type": "RemovePrecursor", country: number, pr
 /**
  * The precursor's name, for the description only.
  */
-name?: string, body?: number, start: PrecursorStart, 
-/**
- * What the add set that the planet and the country lacked, which this puts back as
- * it was; filled only by the inverse of [`Op::AddPrecursor`]. Without it,
- * `surveyed_by` and `binary_flags` stay and the planet leaves every empire's
- * `events.anomalies`.
- */
-marked?: PrecursorMarked, } | { "type": "AddMegastructure", system: number, spec: NewMegastructure, } | { "type": "RemoveMegastructure", megastructure: number, 
+name?: string, body?: number, start: PrecursorStart, } | { "type": "AddMegastructure", system: number, spec: NewMegastructure, } | { "type": "RemoveMegastructure", megastructure: number, 
 /**
  * What the add's construction wrote; filled only by the inverse of
  * [`Op::AddMegastructure`]. Without it, the construction of the add that wrote the

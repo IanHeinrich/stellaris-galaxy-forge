@@ -3,9 +3,8 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Baol
-
---- gamestate
-+++ gamestate
+--- never held
++++ removed
 @@ -67364,6 +67364,7 @@
  			}
  			bombardment_damage=0
@@ -28,9 +27,8 @@ Baol
   
 
 Zroni
-
---- gamestate
-+++ gamestate
+--- never held
++++ removed
 @@ -67350,6 +67350,7 @@
   
  				}
@@ -59,11 +57,42 @@ Zroni
  				id=553648128
  			}
   
+@@ -759916,6 +759923,7 @@
+ 			id=2
+ 		}
+ 	}
++	2903=none
+ }
+ ground_combat=
+ {
 
 Jinxon
+--- never held
++++ removed
+@@ -67364,6 +67364,7 @@
+ 			}
+ 			bombardment_damage=0
+ 			entity=2
++			surveyed_by=0
+ 			deposits=
+ 			{
+ 				53 
+@@ -392958,6 +392959,11 @@
+  
+ 			{
+ 				type=0
++				id=62
++			}
++ 
++			{
++				type=0
+ 				id=553648128
+ 			}
+  
 
---- gamestate
-+++ gamestate
+adAkkaria
+--- never held
++++ removed
 @@ -67364,6 +67364,7 @@
  			}
  			bombardment_damage=0

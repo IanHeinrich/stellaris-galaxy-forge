@@ -134,6 +134,7 @@ mod ops_planet_ring;
 mod ops_planet_size;
 mod ops_pre_ftl;
 mod ops_precursor;
+mod ops_precursor_marks;
 mod ops_precursor_planet;
 mod ops_prevent;
 mod ops_remove_added_system;

@@ -273,7 +273,6 @@ impl Format for Save {
                     name: name.as_deref(),
                     body: *body,
                     start,
-                    marked: None,
                 };
                 precursor::plan_add(plan, s, &given, restore.as_ref())
             }
@@ -283,7 +282,6 @@ impl Format for Save {
                 name,
                 body,
                 start,
-                marked,
             } => {
                 let given = precursor::Precursor {
                     country: *country,
@@ -291,7 +289,6 @@ impl Format for Save {
                     name: name.as_deref(),
                     body: *body,
                     start,
-                    marked: *marked,
                 };
                 precursor::plan_remove(plan, s, &given)
             }

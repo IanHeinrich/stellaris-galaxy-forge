@@ -71,6 +71,7 @@ pub(crate) mod planet_size;
 pub(crate) mod pre_ftl;
 pub(crate) mod pre_ftl_age;
 pub(crate) mod precursor;
+pub(crate) mod precursor_marks;
 pub(crate) mod precursor_planet;
 pub(crate) mod remove_planet;
 pub(crate) mod remove_system;

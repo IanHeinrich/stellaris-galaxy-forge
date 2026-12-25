@@ -218,7 +218,6 @@ impl GameData {
             name: self.precursor_name(precursor),
             body: None,
             start: self.precursor_start(precursor)?,
-            marked: None,
         })
     }
 

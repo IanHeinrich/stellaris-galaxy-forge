@@ -3,8 +3,7 @@
 use std::sync::{LazyLock, Mutex};
 
 use sgf_core::ops::{
-    Op, PrecursorFlag, PrecursorMarked, PrecursorPlanet, PrecursorScope, PrecursorSite,
-    PrecursorStart,
+    Op, PrecursorFlag, PrecursorPlanet, PrecursorScope, PrecursorSite, PrecursorStart,
 };
 use sgf_core::session::Session;
 
@@ -42,7 +41,6 @@ pub fn remove_vultaum() -> Op {
         name: Some("Vultaum".to_owned()),
         body: None,
         start: vultaum_start(),
-        marked: None,
     }
 }
 
@@ -178,15 +176,13 @@ pub fn add_on(
     }
 }
 
-/// The removal of `start` from `country`, on `body` or the planet the save shows, clearing
-/// what `marked` says the add set.
+/// The removal of `start` from `country`, on `body` or the planet the save shows.
 pub fn remove_on(
     country: u32,
     precursor: &str,
     name: &str,
     start: PrecursorStart,
     body: Option<u32>,
-    marked: Option<PrecursorMarked>,
 ) -> Op {
     Op::RemovePrecursor {
         country,
@@ -194,6 +190,5 @@ pub fn remove_on(
         name: Some(name.to_owned()),
         body,
         start,
-        marked,
     }
 }

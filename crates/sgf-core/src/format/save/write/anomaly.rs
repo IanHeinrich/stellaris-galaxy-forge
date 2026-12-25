@@ -14,6 +14,7 @@ use crate::format::save::entity;
 use crate::format::save::write::id_list::{Emptied, append_in, unlist_in};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet};
+use crate::format::save::write::precursor_marks;
 use crate::format::save::write::surveys;
 use crate::keys;
 use crate::message::Message;
@@ -76,6 +77,7 @@ pub(crate) fn plan_add(
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, id: u32) -> Result<Planned, OpError> {
     let finders = s.doc.anomaly_finders(id);
     let category = take_off(plan, s, id, &finders)?;
+    precursor_marks::forget_found(plan, &s.doc, id);
     Ok(Planned {
         description: Message::new("ops.removed_anomaly")
             .arg("anomaly", &category)

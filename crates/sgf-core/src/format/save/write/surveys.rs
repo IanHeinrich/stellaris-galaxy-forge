@@ -14,6 +14,7 @@ use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::{
     PlanetEntry, named_planet, put_flags_back, set_flag,
 };
+use crate::format::save::write::precursor_marks;
 use crate::format::save::write::shared::{live_country, rewritten_countries};
 use crate::format::save::{version, writes_binary_flags};
 use crate::keys;
@@ -178,13 +179,12 @@ fn set(
         changed.push((body, marks));
     }
 
+    let ids: Vec<u32> = changed.iter().map(|&(body, _)| body).collect();
+    precursor_marks::forget_surveys(plan, &s.doc, country, &ids);
     let edit = plan.edit_country(&s.doc, country)?;
     let moved: HashMap<u32, u32> = match (surveyed, marks) {
         (true, Some(SurveyMarks { index: None, .. })) => HashMap::new(),
-        (true, marks) => {
-            let ids: Vec<u32> = changed.iter().map(|&(body, _)| body).collect();
-            list(edit, &ids, marks.and_then(|marks| marks.index))?
-        }
+        (true, marks) => list(edit, &ids, marks.and_then(|marks| marks.index))?,
         (false, _) => unlist(edit, bodies)?,
     };
     for (body, marks) in &mut changed {
@@ -260,6 +260,15 @@ pub(crate) fn unname_surveyor(edit: &mut Edit, country: u32) -> Result<bool, OpE
         edit.bytes().remove_statement(span);
     }
     Ok(line.is_some())
+}
+
+/// Make a planet's `surveyed_by` that names `from` name `to`. Whether it did.
+pub(crate) fn rename_surveyor(edit: &mut Edit, from: u32, to: u32) -> Result<bool, OpError> {
+    let named = read::scalar_u32(edit.entity()?, keys::SURVEYED_BY, &edit.buf) == Some(from);
+    if named {
+        edit.set_scalar(&[keys::SURVEYED_BY], to.to_string())?;
+    }
+    Ok(named)
 }
 
 /// One entry of a country's `surveyed_deposit_holders`.

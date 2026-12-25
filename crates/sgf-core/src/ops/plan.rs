@@ -6,12 +6,12 @@ use std::collections::btree_map::Entry;
 
 use super::edit::{BufEdit, Edit, Splice, load, owns_line, parsed, splice, spliced};
 use super::values::{Recorded, Replaced, Values, write_values};
-use super::{Applied, Created, MetaEdit, Op, OpError, ParseAt, Subject, refresh, rollback};
+use super::{Applied, Beside, Change, Created, Op, OpError, ParseAt, Subject, refresh, rollback};
 use crate::Span;
 use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::format;
-use crate::format::save::added::Written;
+use crate::format::save::added::{PrecursorMarks, Written};
 use crate::message::Message;
 use crate::overlay::{Anchor, Content, OverlayError};
 use crate::session::Session;
@@ -75,6 +75,8 @@ pub(crate) struct Plan {
     created: Created,
     /// See [`Self::keep_written`].
     written: Vec<(u32, Written)>,
+    /// See [`Self::precursor_marks`].
+    marks: Option<Vec<PrecursorMarks>>,
 }
 
 impl Plan {
@@ -89,6 +91,7 @@ impl Plan {
             stales: Vec::new(),
             created: Created::default(),
             written: Vec::new(),
+            marks: None,
         }
     }
 
@@ -102,6 +105,13 @@ impl Plan {
     /// the plan commits.
     pub fn keep_written(&mut self, id: u32, written: Written) {
         self.written.push((id, written));
+    }
+
+    /// What the added precursors set on their planets, for the op to leave as they are once the
+    /// plan commits.
+    pub fn precursor_marks(&mut self, doc: &Document) -> &mut Vec<PrecursorMarks> {
+        self.marks
+            .get_or_insert_with(|| doc.added().precursor_marks().to_vec())
     }
 
     /// Record that system `old` is now `new`, or gone when `None`, once the plan commits.
@@ -332,7 +342,7 @@ impl Plan {
                     touched.push(subject);
                 }
                 Err(e) => {
-                    rollback(session, &slots, &touched, None);
+                    rollback(session, &slots, &touched, &Beside::default());
                     return Err(e.into());
                 }
             }
@@ -345,7 +355,7 @@ impl Plan {
                     after: Recorded::Values(values),
                 }),
                 Err(e) => {
-                    rollback(session, &slots, &touched, None);
+                    rollback(session, &slots, &touched, &Beside::default());
                     return Err(e.into());
                 }
             }
@@ -362,7 +372,7 @@ impl Plan {
                     touched.push(what.subject(anchor));
                 }
                 Err(e) => {
-                    rollback(session, &slots, &touched, None);
+                    rollback(session, &slots, &touched, &Beside::default());
                     return Err(e.into());
                 }
             }
@@ -380,19 +390,25 @@ impl Plan {
                 touched.dedup();
             }
             Err(e) => {
-                rollback(session, &slots, &touched, None);
+                rollback(session, &slots, &touched, &Beside::default());
                 return Err(e);
             }
         }
+        let mut marks = None;
         if let Some(added) = session.doc.added_mut() {
             for (id, written) in self.written {
                 added.keep_written(id, written);
+            }
+            let before = added.precursor_marks().to_vec();
+            if let Some(after) = self.marks.filter(|after| *after != before) {
+                added.set_precursor_marks(after.clone());
+                marks = Some(Change { before, after });
             }
         }
         let meta = meta.map(|bytes| {
             let before = session.doc.replace_meta(bytes);
             let after = session.doc.edited_meta().map(<[u8]>::to_vec);
-            MetaEdit { before, after }
+            Change { before, after }
         });
         Ok(Applied {
             op,
@@ -400,7 +416,7 @@ impl Plan {
             slots,
             touched,
             renumbered: self.renumbered,
-            meta,
+            beside: Beside { meta, marks },
             created: self.created,
             parts: Vec::new(),
         })

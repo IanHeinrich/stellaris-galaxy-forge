@@ -1258,7 +1258,10 @@ pub enum Op {
     /// the start's dig site or anomaly when `body` is omitted. Refused once the chain has gone on
     /// ([`OpError::PrecursorProgressed`]); with [`OpError::Unchanged`] when the country holds none
     /// of the start's flags and chains; with a `body` when the start places nothing, as the add
-    /// refuses it; and without one when the start places only flags. The inverse is the
+    /// refuses it; and without one when the start places only flags. The survey and the
+    /// `prevent_anomaly` bit an add of this session set go too, unless another start on the planet
+    /// needs them or a later edit surveyed the planet. A start the save held when it was opened
+    /// leaves both. The inverse is the
     /// [`Op::AddPrecursor`] that writes back what it took, the country's flags and records as they
     /// stood. Save documents only.
     RemovePrecursor {
@@ -1272,13 +1275,6 @@ pub enum Op {
         #[ts(optional)]
         body: Option<u32>,
         start: PrecursorStart,
-        /// What the add set that the planet and the country lacked, which this puts back as
-        /// it was; filled only by the inverse of [`Op::AddPrecursor`]. Without it,
-        /// `surveyed_by` and `binary_flags` stay and the planet leaves every empire's
-        /// `events.anomalies`.
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[ts(optional)]
-        marked: Option<PrecursorMarked>,
     },
     /// A new `megastructures` row of type `spec.kind` in save system `system`, written finished,
     /// with the bypass, construction and planet the spec gives it. The body may hold other rows.

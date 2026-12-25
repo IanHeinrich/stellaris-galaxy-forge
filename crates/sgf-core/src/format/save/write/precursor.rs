@@ -7,6 +7,7 @@ use crate::Span;
 use crate::cst::{self, Node};
 use crate::emit::scope::country_scope;
 use crate::emit::{Lines, inline, quoted};
+use crate::format::save::added::PrecursorMarks;
 use crate::format::save::event_chains::chain_of;
 use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::flags::{
@@ -20,7 +21,7 @@ use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
 use crate::ops::{
     Edit, EventTargetOf, FlagHolder, Op, OpError, ParseAt, PlacedFlag, PlacedRecord, Plan, Planned,
-    PrecursorMarked, PrecursorRemoved, PrecursorStart, PrecursorTaker,
+    PrecursorRemoved, PrecursorStart, PrecursorTaker,
 };
 use crate::projections::read::flag_value;
 use crate::session::Session;
@@ -33,7 +34,6 @@ pub(crate) struct Precursor<'a> {
     pub name: Option<&'a str>,
     pub body: Option<u32>,
     pub start: &'a PrecursorStart,
-    pub marked: Option<PrecursorMarked>,
 }
 
 impl Precursor<'_> {
@@ -48,15 +48,19 @@ impl Precursor<'_> {
         }
     }
 
-    fn remove(&self, marked: Option<PrecursorMarked>) -> Op {
+    fn remove(&self) -> Op {
         Op::RemovePrecursor {
             country: self.country,
             precursor: self.precursor.to_owned(),
             name: self.name.map(str::to_owned),
             body: self.body,
             start: self.start.clone(),
-            marked,
         }
+    }
+
+    /// Whether `marks` are what an add of this precursor to this country set.
+    pub fn is_of(&self, marks: &PrecursorMarks) -> bool {
+        marks.country == self.country && marks.precursor == self.precursor
     }
 
     /// "the Vultaum precursor", or the key in place of a name the payload does not give.
@@ -163,19 +167,19 @@ pub(crate) fn plan_add(
             description: Message::new("ops.added_precursor")
                 .arg("precursor", p.shown())
                 .arg("empire", named),
-            inverse: p.remove(None),
+            inverse: p.remove(),
         });
     };
     let date = date
         .parse()
         .map_err(|_| OpError::parse(ParseAt::Meta, 0, "the date is past the flags' range"))?;
-    let marked = planet::place(plan, s, p, &on, date, restore)?;
+    planet::place(plan, s, p, &on, date, restore)?;
     Ok(Planned {
         description: Message::new("ops.added_precursor_on")
             .arg("precursor", p.shown())
             .arg("empire", named)
             .arg("planet", named_planet(s, on.body)?),
-        inverse: p.remove(Some(marked)),
+        inverse: p.remove(),
     })
 }
 
