@@ -1041,11 +1041,11 @@ pub enum Op {
     /// brings and the marks its type leaves on its body. The body and its colony stay. With
     /// `dismantle`, the modifiers, deposits and owner variables the type's dismantle takes back go
     /// too. A row standing in no system, a ring world's row, which goes with the whole ring as
-    /// [`Op::DeleteRingWorld`] takes it, a bypass of a kind the editor does not know, and a
-    /// modifier, deposit type or variable that is not an identifier are refused. The inverse is the
-    /// [`Op::RestoreEntities`] that writes back every entity it rewrote. A row
-    /// [`Op::AddMegastructure`] added since the file was opened goes as [`Op::RemoveMegastructure`]
-    /// takes it. Stellaris 4.x save documents only.
+    /// [`Op::DeleteRingWorld`] takes it, a bypass of any kind but a gateway, hyper relay, L-Gate or
+    /// quantum catapult, and a modifier, deposit type or variable that is not an identifier are
+    /// refused. The inverse is the [`Op::RestoreEntities`] that writes back every entity it
+    /// rewrote. A row [`Op::AddMegastructure`] added since the file was opened goes as
+    /// [`Op::RemoveMegastructure`] takes it. Stellaris 4.x save documents only.
     DeleteMegastructure {
         megastructure: u32,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1228,11 +1228,12 @@ pub enum Op {
     /// `precursor` is the key `common/precursor_civilizations` gives it, the star flag of its
     /// region. A country that holds other precursors keeps them. Refused with
     /// [`OpError::Unchanged`] when the country holds one of the start's flags or chains, or a
-    /// holder one of the planet's flags; when another empire has the precursor
-    /// ([`OpError::PrecursorTaken`]); when no system carries the region's flag; without a `body`
-    /// when the start places something ([`OpError::PrecursorNeedsPlanet`]) and with one when it
-    /// places nothing; and as [`Op::AddDigSite`] and [`Op::AddAnomaly`] refuse their planet. The
-    /// inverse is [`Op::RemovePrecursor`]. Save documents only.
+    /// holder one of the planet's flags; when the galaxy holds one of the start's global flags,
+    /// unless the country holds one of `start.chosen_flags` ([`OpError::PrecursorTaken`]); when no
+    /// system carries the region's flag; without a `body` when the start places something
+    /// ([`OpError::PrecursorNeedsPlanet`]) and with one when it places nothing; and as
+    /// [`Op::AddDigSite`] and [`Op::AddAnomaly`] refuse their planet. The inverse is
+    /// [`Op::RemovePrecursor`]. Save documents only.
     AddPrecursor {
         country: u32,
         precursor: String,
