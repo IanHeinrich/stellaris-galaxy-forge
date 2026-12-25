@@ -9,6 +9,8 @@ use sgf_core::session::Session;
 use sgf_core::validate::{self, Issue, IssueCode, Severity, references};
 use sgf_core::views::DocumentKind;
 
+use super::leftovers;
+
 pub const BROKEN: IssueCode = IssueCode::ReferenceBroken;
 pub const MISMATCH: IssueCode = IssueCode::ReferenceMismatch;
 
@@ -43,17 +45,24 @@ pub fn added(doc: &Document) -> Vec<(IssueCode, String, Vec<u32>)> {
 }
 
 /// The findings a save's edits leave that it did not have when it was opened, less the notes
-/// on what an op leaves to the game: what would stop its next save.
+/// on what an op leaves to the game: what would stop its next save, and what is left naming a
+/// planet or a system that is gone.
 pub fn introduced(session: &Session) -> Vec<(IssueCode, String, Vec<u32>)> {
     if session.kind() != DocumentKind::Save {
         return Vec::new();
     }
-    let mut after = check(&current(session.doc()));
+    let edited = current(session.doc());
+    let original = session.doc().original();
+    let left = leftovers::introduced(original, &edited);
+    let left = left.into_iter().map(|what| (MISMATCH, what, Vec::new()));
+    let mut after = check(&edited);
     after.retain(|issue| issue.severity != Severity::Info);
     if after.is_empty() {
-        return Vec::new();
+        return left.collect();
     }
-    described(&validate::added(&check(session.doc().original()), after))
+    let mut found = described(&validate::added(&check(original), after));
+    found.extend(left);
+    found
 }
 
 /// The save's edits left every link between its parts standing.

@@ -61,12 +61,12 @@ pub(crate) fn unlist(
     }
 }
 
-/// Take `ids` out of the list `block`, eating the blanks after each. Returns how many items
-/// went.
+/// Take `ids` out of the list `block`, eating the blanks after each. A list earlier writers of the
+/// plan took the rest of is emptied with them. Returns how many items went.
 pub(crate) fn unlist_in(edit: &mut Edit, block: &Node, ids: &[u32], emptied: Emptied) -> usize {
     let listed: Vec<Span> = items(edit, block)
         .into_iter()
-        .filter(|(id, _)| ids.contains(id))
+        .filter(|&(id, span)| ids.contains(&id) && !edit.taken(span))
         .map(|(_, span)| span)
         .collect();
     let Some(&first) = listed.first() else {
@@ -75,7 +75,7 @@ pub(crate) fn unlist_in(edit: &mut Edit, block: &Node, ids: &[u32], emptied: Emp
     let all = listed.len() == block.children().len();
     let mut gone = listed.as_slice();
     match emptied {
-        Emptied::Drop if all => {
+        Emptied::Drop if edit.empties(block, &listed) => {
             edit.bytes().remove_statement(block.span());
             return listed.len();
         }

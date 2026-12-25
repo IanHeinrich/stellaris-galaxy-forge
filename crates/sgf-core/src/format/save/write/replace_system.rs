@@ -28,6 +28,7 @@ use crate::format::save::write::remove_system::{
     check_added, check_outpost, check_own_bodies, return_asteroid_names, uncount,
 };
 use crate::format::save::write::rename_system::swap_name;
+use crate::format::save::write::table_rows::Gone;
 use crate::keys;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::named;
@@ -48,7 +49,7 @@ pub(crate) fn plan_strip(
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
     let ids = BTreeSet::from([id]);
     let old_bodies = listed(&s.doc, id)?;
-    remove_lines(plan, &s.doc, id, Some(&old_bodies))?;
+    remove_lines(plan, &s.doc, id, Some(&old_bodies), Gone::default())?;
     added_contents::take_out(plan, s, &ids, Taken::Contents)?;
     return_asteroid_names(plan, s, &ids)?;
     uncount(plan, s, &ids)?;

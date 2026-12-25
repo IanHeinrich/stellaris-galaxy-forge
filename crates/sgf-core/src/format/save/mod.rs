@@ -8,6 +8,7 @@ pub(crate) mod dig_sites;
 pub(crate) mod event_chains;
 pub(crate) mod event_targets;
 pub(crate) mod galaxy;
+pub(crate) mod marks;
 pub(crate) mod orbital_lines;
 pub(crate) mod pending_events;
 pub(crate) mod planet_extras;

@@ -27,6 +27,7 @@ use crate::format::save::write::planet_modifier;
 use crate::format::save::write::remove_planet::check_planet;
 use crate::format::save::write::remove_system::return_asteroid_names_of;
 use crate::format::save::write::shared::FreedDeposits;
+use crate::format::save::write::table_rows::Gone;
 use crate::format::save::write::{add_habitat, forget};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
@@ -398,14 +399,6 @@ pub(crate) fn take_out(
         .body
         .parent
         .filter(|&p| stored.iter().any(|b| b.body.id == p));
-    let host = match parent {
-        Some(host) if !own.moon && add_habitat::hosted(s, planet, host)? => Some(host),
-        _ => None,
-    };
-    let orbital = match host {
-        Some(host) => add_habitat::orbital_of(s, host)?,
-        None => None,
-    };
     let held = read::ids(&node, keys::DEPOSITS, src);
 
     let subject = Subject::Planet { id: planet, system };
@@ -418,17 +411,19 @@ pub(crate) fn take_out(
     }
     planets.free(plan, &s.doc, subject, planet, slot)?;
     planets.settle(plan, &s.doc)?;
-    let sites = forget::bodies(plan, s, &BTreeSet::from([system]), &[planet])?;
-    remove_lines(plan, &s.doc, system, Some(&[planet]))?;
+    let gone = Gone {
+        planets: &[planet],
+        ..Gone::default()
+    };
+    let sites = forget::bodies(plan, s, &BTreeSet::from([system]), &[planet], gone)?;
+    remove_lines(plan, &s.doc, system, Some(&[planet]), gone)?;
     deposits.settle(plan, &s.doc)?;
     unlist_planets(plan.edit(&s.doc, system)?, &[planet])?;
     return_asteroid_names_of(plan, s, &BTreeSet::from([planet]))?;
     if let Some(parent) = parent {
         unlist_moon(plan.edit_planet(&s.doc, parent, system)?, planet)?;
     }
-    if let Some(host) = host {
-        add_habitat::untie(plan, s, system, &stored, planet, host, orbital.as_ref())?;
-    }
+    add_habitat::take_back(plan, s, gone)?;
     Ok(sites)
 }
 

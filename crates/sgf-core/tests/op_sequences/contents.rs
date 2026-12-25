@@ -68,21 +68,24 @@ pub(super) fn op(
         rows.iter().rev().nth(b as usize % rows.len()).copied()
     };
     Some(match kind {
-        Kind::AddBody => Op::AddBody {
-            system,
-            spec: NewBody {
-                class: pick(&CLASSES, b)?.0.to_owned(),
-                size: 1 + b % 25,
-                moon_of: match b % 3 {
-                    0 => Some(*pick(&ids(&text(system), "planet"), b / 3)?),
-                    _ => None,
+        Kind::AddBody => {
+            // A third are moons of a body the other steps aim at too.
+            let host = (b % 3 == 0).then(|| body(a)).flatten();
+            Op::AddBody {
+                system: host
+                    .as_ref()
+                    .map_or(Some(system), |(_, page)| page.system)?,
+                spec: NewBody {
+                    class: pick(&CLASSES, b)?.0.to_owned(),
+                    size: 1 + b % 25,
+                    moon_of: host.map(|(host, _)| host),
+                    deposits: vec!["d_minerals_2".to_owned(); b as usize / 3 % 3],
+                    ring: b % 7 == 0,
+                    ..NewBody::default()
                 },
-                deposits: vec!["d_minerals_2".to_owned(); b as usize / 3 % 3],
-                ring: b % 7 == 0,
-                ..NewBody::default()
-            },
-            at: place,
-        },
+                at: place,
+            }
+        }
         Kind::SetBodyParent => {
             let (body, page) = body(a)?;
             let system = page.system?;
@@ -98,11 +101,16 @@ pub(super) fn op(
                 angle: place.angle,
             }
         }
-        Kind::MoveBodyToSystem => Op::MoveBodyToSystem {
-            body: body(a)?.0,
-            to: *pick(systems, b)?,
-            at: (b % 2 == 0).then_some(place),
-        },
+        Kind::MoveBodyToSystem => {
+            // A third of the time to a system the sequence added.
+            let added = systems.iter().filter(|id| graph.systems[id].added);
+            let added: Vec<u32> = added.copied().filter(|_| b % 3 == 0).collect();
+            Op::MoveBodyToSystem {
+                body: body(a)?.0,
+                to: *pick(&added, b / 3).or_else(|| pick(systems, b))?,
+                at: (b % 2 == 0).then_some(place),
+            }
+        }
         Kind::SetBodyModel => Op::SetBodyModel {
             body: body(a)?.0,
             entity: match b % 3 {

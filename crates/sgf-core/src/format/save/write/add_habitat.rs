@@ -6,23 +6,32 @@
 //! leaves, a `megastructures` row at the host's coordinates tied to the host. A body takes
 //! several habitats, each new one placed as far round it from the others as it can be.
 
+use std::collections::BTreeSet;
+
 use crate::cst::Node;
 use crate::entity::views::EntityKind;
-use crate::format::save::alloc::SlotTable;
+use crate::format::save::marks::HabitatMarks;
+use crate::format::save::read_spec::bodies;
 use crate::format::save::write::bodies::{Stored, frame, grow_past};
-use crate::format::save::write::flags::{add_flags, drop_flags, today};
+use crate::format::save::write::flags::{add_flags, drop_flags, holder_edit, stands, today};
 use crate::format::save::write::megastructure_links::{
-    self, HAS_ORBITAL, NewRow, Tied, newest_besides, rows_on, takes_orbital, unlink, write_rows,
+    self, HAS_ORBITAL, NewRow, Takes, Tied, newest_besides, rows_on, takes_orbital, write_rows,
 };
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::body_is_star;
-use crate::format::save::write::shared::{check_culture, row_culture, tie, unname_rows};
+use crate::format::save::write::remove_megastructure;
+use crate::format::save::write::shared::{
+    FreedDeposits, check_culture, row_culture, tie, unname_rows,
+};
 use crate::format::save::write::spawned_planet::{self, Spawned, add_round};
+use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{BodyWord, Form, check_text, named, named_as, with_parts};
-use crate::ops::{HabitatOrbital, NewHabitat, OpError, ParseAt, Plan, RefusedStructure, Subject};
+use crate::ops::{
+    FlagHolder, HabitatOrbital, NewHabitat, OpError, ParseAt, Plan, RefusedStructure,
+};
 use crate::projections::geometry::{angle_about, normalised};
 use crate::projections::name::{NameTemplate, format};
 use crate::projections::read;
@@ -89,6 +98,11 @@ pub(crate) fn plan_add(
     };
     plan.created().planets.push(id);
     plan.created().megastructures.extend(orbital);
+    plan.marks(&s.doc).habitats.push(HabitatMarks {
+        habitat: id,
+        host: Some(body),
+        system: Some(system),
+    });
     let host_edit = plan.edit_planet(&s.doc, body, system)?;
     let host_flag = format!("{HABITAT}{id}");
     let mut host_flags = vec![(host_flag.as_str(), date.clone())];
@@ -228,92 +242,136 @@ pub(crate) fn is_habitat(node: &Node, src: &[u8]) -> bool {
     read::text(node, keys::PLANET_CLASS, src) == PC_HABITAT || read::has_flag(node, src, HABITAT)
 }
 
-/// The ids the body's `habitat<id>` flags name, each a habitat round it.
-fn habitat_ids(node: &Node, src: &[u8]) -> Vec<u32> {
-    read::flags(node, src)
-        .filter_map(|flag| flag.strip_prefix(HABITAT))
-        .filter(|id| !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()))
-        .filter_map(|id| id.parse().ok())
-        .collect()
+/// A habitat's orbital that goes with it, and the body it stands on.
+pub(crate) struct Orbital {
+    row: Tied,
+    host: u32,
 }
 
-/// Whether planet `habitat` was added as one round `host`: the host has its `habitat<id>`
-/// flag.
-pub(crate) fn hosted(s: &Session, habitat: u32, host: u32) -> Result<bool, OpError> {
-    let (node, src) = match planet_entity(&s.doc, host) {
-        Ok(found) => found,
-        Err(OpError::UnknownPlanet(_)) => return Ok(false),
-        Err(error) => return Err(error),
-    };
-    Ok(read::has_flag(&node, src, &format!("{HABITAT}{habitat}")))
-}
-
-/// The orbital that goes with the last habitat added round `host`: a row on the host added
-/// since the file was opened that is one of the habitat orbital types, when the host has
-/// `has_orbital` and names no more than one habitat added since then. An add writes the orbital
-/// only round a host without the flag, so it stays while another habitat added with or after
-/// it stands. An orbital `AddMegastructure` added is no habitat's and stays.
-pub(crate) fn orbital_of(s: &Session, host: u32) -> Result<Option<Tied>, OpError> {
-    let (node, src) = planet_entity(&s.doc, host)?;
-    let added = habitat_ids(&node, src)
-        .into_iter()
-        .filter(|&habitat| s.doc.added().get(EntityKind::Planet, habitat).is_some())
-        .count();
-    if added > 1 || !read::has_flag(&node, src, HAS_ORBITAL) {
-        return Ok(None);
+impl Orbital {
+    /// The row with its body left out, for its removal to leave the body to [`untie`].
+    pub(crate) fn unhosted(&self) -> Tied {
+        Tied {
+            planet: None,
+            ..self.row.clone()
+        }
     }
-    for id in rows_on(&s.doc, host)? {
-        let added = s.doc.added();
-        if added.get(EntityKind::Megastructure, id).is_none() || added.written(id).is_some() {
+}
+
+/// The added habitats among the bodies `gone` takes, each with the body it was added round when
+/// that stays.
+fn going(s: &Session, gone: Gone) -> Result<Vec<(HabitatMarks, Option<u32>)>, OpError> {
+    let marks = s.doc.added().marks().habitats.iter();
+    let mut going = Vec::new();
+    for marks in marks.filter(|marks| gone.planets.contains(&marks.habitat)) {
+        let host = match marks.host.filter(|host| !gone.planets.contains(host)) {
+            Some(body) if stands(s, FlagHolder::Body { body })? => Some(body),
+            _ => None,
+        };
+        going.push((marks.clone(), host));
+    }
+    Ok(going)
+}
+
+/// The orbitals that go with the habitats among the bodies `gone` takes: on each body one of them
+/// was added round, a row added since the file was opened that is one of the habitat orbital types,
+/// when the body has `has_orbital` and no other added habitat stands that was added round it. An add
+/// writes the orbital only round a body without the flag, so it stays while another habitat added
+/// with or after it stands. An orbital `AddMegastructure` added is no habitat's and stays.
+pub(crate) fn orbitals(s: &Session, gone: Gone) -> Result<Vec<Orbital>, OpError> {
+    let hosts: BTreeSet<u32> = (going(s, gone)?.into_iter())
+        .filter_map(|(_, host)| host)
+        .collect();
+    let added = s.doc.added();
+    let mut orbitals = Vec::new();
+    for host in hosts {
+        let mut habitats = added.marks().habitats.iter();
+        let kept = habitats
+            .any(|marks| marks.host == Some(host) && !gone.planets.contains(&marks.habitat));
+        let (node, src) = planet_entity(&s.doc, host)?;
+        if kept || !read::has_flag(&node, src, HAS_ORBITAL) {
             continue;
         }
-        if let Some(tied) = megastructure_links::read(&s.doc, id)?
-            && ORBITAL_TYPES.contains(&tied.kind.as_str())
-        {
-            return Ok(Some(tied));
+        for id in rows_on(&s.doc, host)? {
+            if added.get(EntityKind::Megastructure, id).is_none() || added.written(id).is_some() {
+                continue;
+            }
+            if let Some(row) = megastructure_links::read(&s.doc, id)?
+                && ORBITAL_TYPES.contains(&row.kind.as_str())
+            {
+                orbitals.push(Orbital { row, host });
+                break;
+            }
         }
     }
-    Ok(None)
+    Ok(orbitals)
 }
 
-/// Take habitat `habitat` off its host `host` and its system: the host's `habitat<id>` flag,
-/// and the system's `has_habitat` when none of the system's other bodies is a habitat. With
-/// `orbital`, its row goes too, out of its system's and its owner's lists, and the host no longer
-/// names it and loses `has_orbital`.
+/// Take back what the adds of the habitats among the bodies `gone` takes wrote on what stays,
+/// wherever the habitats have been moved since: their [`orbitals`] and what [`untie`] takes.
+pub(crate) fn take_back(plan: &mut Plan, s: &Session, gone: Gone) -> Result<(), OpError> {
+    let orbitals = orbitals(s, gone)?;
+    if !orbitals.is_empty() {
+        let rows: Vec<Tied> = orbitals.iter().map(Orbital::unhosted).collect();
+        let deposits = &mut FreedDeposits::default();
+        remove_megastructure::take_out(plan, s, &rows, gone, Takes::KNOWN_NONE, deposits)?;
+    }
+    untie(plan, s, gone, &orbitals)
+}
+
+/// Take the habitats among the bodies `gone` takes off what stays: off the body each was added
+/// round its `habitat<id>` flag, with `orbitals` the link and the flag of the one there, and off the
+/// system it was added in `has_habitat` when no habitat is left there. The rows of `orbitals` are
+/// the caller's.
 pub(crate) fn untie(
     plan: &mut Plan,
     s: &Session,
-    system: u32,
-    stored: &[Stored],
-    habitat: u32,
-    host: u32,
-    orbital: Option<&Tied>,
+    gone: Gone,
+    orbitals: &[Orbital],
 ) -> Result<(), OpError> {
-    let flag = format!("{HABITAT}{habitat}");
-    let host_edit = plan.edit_planet(&s.doc, host, system)?;
-    drop_flags(host_edit, |f| {
-        f == flag || (orbital.is_some() && f == HAS_ORBITAL)
-    })?;
-    if let Some(orbital) = orbital {
-        let newest = newest_besides(&s.doc, host, &[orbital.id])?;
-        unname_rows(host_edit, &[orbital.id], newest)?;
-        let mut table = SlotTable::megastructures(&s.doc)?;
-        let anchor = orbital.anchor;
-        table.free(plan, &s.doc, Subject::Record(anchor), orbital.id, anchor)?;
-        table.settle(plan, &s.doc)?;
-        let listed = Tied {
-            planet: None,
-            ..orbital.clone()
-        };
-        unlink(plan, s, &listed)?;
+    let going = going(s, gone)?;
+    for (HabitatMarks { habitat, .. }, host) in &going {
+        if let &Some(body) = host {
+            let flag = format!("{HABITAT}{habitat}");
+            drop_flags(holder_edit(plan, s, FlagHolder::Body { body })?, |f| {
+                f == flag
+            })?;
+        }
     }
-    let mut others = false;
-    for body in stored.iter().filter(|b| b.body.id != habitat) {
-        let (node, src) = planet_entity(&s.doc, body.body.id)?;
-        others |= is_habitat(&node, src);
+    for Orbital { row, host } in orbitals {
+        let newest = newest_besides(&s.doc, *host, &[row.id])?;
+        let edit = holder_edit(plan, s, FlagHolder::Body { body: *host })?;
+        drop_flags(edit, |flag| flag == HAS_ORBITAL)?;
+        unname_rows(edit, &[row.id], newest)?;
     }
-    if !others {
-        drop_flags(plan.edit(&s.doc, system)?, |f| f == HAS_HABITAT)?;
+    let systems: BTreeSet<u32> = (going.iter())
+        .filter_map(|(marks, _)| marks.system)
+        .filter(|system| !gone.systems.contains(system))
+        .collect();
+    for system in systems {
+        if stands(s, FlagHolder::System { system })? && !habitat_left(s, system, gone)? {
+            drop_flags(plan.edit(&s.doc, system)?, |flag| flag == HAS_HABITAT)?;
+        }
+    }
+    let marks = &mut plan.marks(&s.doc).habitats;
+    marks.retain(|marks| !gone.planets.contains(&marks.habitat));
+    for marks in marks {
+        marks.host = marks.host.filter(|host| !gone.planets.contains(host));
+        marks.system = marks.system.filter(|system| !gone.systems.contains(system));
     }
     Ok(())
+}
+
+/// Whether a body of `system` that `gone` leaves is a habitat.
+fn habitat_left(s: &Session, system: u32, gone: Gone) -> Result<bool, OpError> {
+    for body in bodies(&s.doc, system)? {
+        if gone.planets.contains(&body) {
+            continue;
+        }
+        let (node, src) = planet_entity(&s.doc, body)?;
+        if is_habitat(&node, src) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }

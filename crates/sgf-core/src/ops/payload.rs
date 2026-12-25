@@ -669,6 +669,20 @@ impl MegastructureConstruction {
     pub fn is_empty(&self) -> bool {
         self.modifiers.is_empty() && self.deposits.is_empty() && self.variables.is_empty()
     }
+
+    /// Whether it gives body `body` a modifier or a deposit.
+    pub(crate) fn names(&self, body: u32) -> bool {
+        let on = ModifierHost::Body { body };
+        self.modifiers.iter().any(|item| item.on == on)
+            || self.deposits.iter().any(|deposit| deposit.body == body)
+    }
+
+    /// Take out what it gives body `body`.
+    pub(crate) fn leave_body(&mut self, body: u32) {
+        let on = ModifierHost::Body { body };
+        self.modifiers.retain(|item| item.on != on);
+        self.deposits.retain(|deposit| deposit.body != body);
+    }
 }
 
 /// A timed modifier a construction gives its system or one of the system's bodies.

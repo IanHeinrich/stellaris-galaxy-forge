@@ -4,8 +4,11 @@
 //! turns it up, so one added to a planet the player has surveyed is listed for the player
 //! here; on a planet the player has not surveyed, the survey lists it.
 
+use std::collections::BTreeSet;
+
 use crate::Span;
 use crate::cst::Node;
+use crate::document::Document;
 use crate::emit::inline;
 use crate::emit::quoted;
 use crate::emit::system::anomalies_list;
@@ -16,6 +19,7 @@ use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet};
 use crate::format::save::write::precursor_marks;
 use crate::format::save::write::surveys;
+use crate::format::save::write::table_rows::country_edit;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, listed};
@@ -153,6 +157,16 @@ fn list(edit: &mut Edit, id: u32) -> Result<(), OpError> {
     };
     let anomalies = anomalies.clone();
     append_in(edit, &anomalies, keys::ANOMALIES, &[id])
+}
+
+/// Take `bodies`, which are going, out of the `events.anomalies` of every country, each list in
+/// one go.
+pub(crate) fn forget(plan: &mut Plan, doc: &Document, bodies: &[u32]) -> Result<(), OpError> {
+    let finders = bodies.iter().flat_map(|&body| doc.anomaly_finders(body));
+    for country in finders.collect::<BTreeSet<u32>>() {
+        unlist(country_edit(plan, doc, country)?, bodies)?;
+    }
+    Ok(())
 }
 
 /// Take planets `ids` out of the country's `events.anomalies`, and the list with it when

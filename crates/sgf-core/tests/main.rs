@@ -111,6 +111,7 @@ mod ops_leader;
 mod ops_leader_release;
 mod ops_leader_roster;
 mod ops_leader_traits;
+mod ops_left_behind;
 mod ops_lgate;
 mod ops_map_colors;
 mod ops_move_fleet;

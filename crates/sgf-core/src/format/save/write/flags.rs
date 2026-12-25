@@ -12,10 +12,11 @@ use crate::format::save::entity_at;
 use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::place::{self, Place, insert_key};
 use crate::format::save::write::planet_entry::PlanetEntry;
+use crate::format::save::write::table_rows::is_live;
 use crate::keys::{self, GAME_STARTED};
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Edit, FlagHolder, OpError, ParseAt, Plan};
+use crate::ops::{Edit, FlagHolder, OpError, ParseAt, Plan, SavedTable};
 use crate::overlay::Anchor;
 use crate::session::Session;
 use crate::views::{Capabilities, FlagValue};
@@ -55,14 +56,38 @@ pub(crate) fn flag_spans(node: &Node, src: &[u8], gone: impl Fn(&str) -> bool) -
     picked
 }
 
-/// Take the flags `gone` picks off the entity `edit` holds, as [`flag_spans`] finds them.
-/// Whether any went.
+/// Take the flags `gone` picks off the entity `edit` holds, as [`flag_spans`] finds them, with
+/// those an earlier writer of the plan took. Whether any went.
 pub(crate) fn drop_flags(edit: &mut Edit, gone: impl Fn(&str) -> bool) -> Result<bool, OpError> {
-    let spans = flag_spans(edit.entity()?, &edit.buf, gone);
-    for &span in &spans {
+    let Some(flags) = edit.entity()?.find(keys::FLAGS, &edit.buf).cloned() else {
+        return Ok(false);
+    };
+    let picked = |flag: &Node| flag.key_str(&edit.buf).is_some_and(&gone);
+    let spans: Vec<Span> = (flags.children().iter())
+        .filter(|flag| picked(flag) && !edit.taken(flag.span()))
+        .map(Node::span)
+        .collect();
+    if spans.is_empty() {
+        return Ok(false);
+    }
+    if edit.empties(&flags, &spans) {
+        edit.bytes().remove_statement(flags.span());
+        return Ok(true);
+    }
+    for span in spans {
         edit.bytes().remove_statement(span);
     }
-    Ok(!spans.is_empty())
+    Ok(true)
+}
+
+/// Name the flag `name` of the entity `edit` holds `new`, when it has one.
+pub(crate) fn rename_flag(edit: &mut Edit, name: &str, new: &str) -> Result<(), OpError> {
+    let flags = edit.entity()?.find(keys::FLAGS, &edit.buf);
+    let held = flags.and_then(|flags| flags.find(name, &edit.buf));
+    if let Some(key) = held.and_then(|flag| flag.key) {
+        edit.replace_span(key, new);
+    }
+    Ok(())
 }
 
 /// Give the entity `edit` holds the flags `flags`, each with its date, after its last flag,
@@ -330,10 +355,20 @@ pub(crate) fn holder_edit<'p>(
         FlagHolder::Galaxy => plan.edit_flags(&s.doc),
         FlagHolder::System { system } => plan.edit(&s.doc, system),
         FlagHolder::Body { body } => {
-            let system = PlanetEntry::open(s, body)?.system;
+            let system = plan.system_after(PlanetEntry::open(s, body)?.system);
             plan.edit_planet(&s.doc, body, system)
         }
         FlagHolder::Country { country } => plan.edit_country(&s.doc, country),
+    }
+}
+
+/// Whether the save still holds `holder`.
+pub(crate) fn stands(s: &Session, holder: FlagHolder) -> Result<bool, OpError> {
+    match holder {
+        FlagHolder::Galaxy => Ok(true),
+        FlagHolder::System { system } => Ok(s.graph.systems.contains_key(&system)),
+        FlagHolder::Body { body } => is_live(&s.doc, SavedTable::Planet, body),
+        FlagHolder::Country { country } => is_live(&s.doc, SavedTable::Country, country),
     }
 }
 

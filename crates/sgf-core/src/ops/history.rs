@@ -130,7 +130,7 @@ pub(super) fn restore_before(doc: &mut Document, slots: &[Replaced], beside: &Be
         doc.restore_meta(meta.before.clone());
     }
     if let (Some(marks), Some(added)) = (&beside.marks, doc.added_mut()) {
-        added.set_precursor_marks(marks.before.clone());
+        added.set_marks(marks.before.clone());
     }
 }
 
@@ -146,7 +146,7 @@ fn replay_after(doc: &mut Document, applied: &Applied) -> Result<(), OpError> {
         doc.restore_meta(meta.after.clone());
     }
     if let (Some(marks), Some(added)) = (&applied.beside.marks, doc.added_mut()) {
-        added.set_precursor_marks(marks.after.clone());
+        added.set_marks(marks.after.clone());
     }
     Ok(())
 }

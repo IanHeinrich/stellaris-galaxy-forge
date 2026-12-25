@@ -5,7 +5,9 @@
 //! construction queues are the game's to tidy, which it does at load or lets stand. A dig
 //! site on a deleted body goes as `RemoveDigSite` takes one: its entry alone. The body
 //! leaves each country's `events.anomalies` as `RemoveAnomaly` takes one out. A body added
-//! since the file was opened goes as if never added, its slots given back.
+//! since the file was opened goes as if never added, its slots given back. One that goes with
+//! a body, a ring or a system the file held takes what names it along, because a later add
+//! can take its id.
 //!
 //! A colony goes as the game's `destroy_colony` takes it: the planet loses its owner, controller,
 //! colonisation date and orbital defence; the colony, its pops, jobs, districts, zones, buildings,
@@ -32,11 +34,11 @@ use crate::format::save::write::planet_entry::{
     PlanetEntry, and_its_moons, named_planet, named_planet_as,
 };
 use crate::format::save::write::planet_entry::{is_star, role, star_refused};
-use crate::format::save::write::table_rows::{country_edit, tombstone_planets};
+use crate::format::save::write::table_rows::{Gone, country_edit, tombstone_planets};
 use crate::format::save::write::teardown::{
     Stationed, Teardown, fleet_records, remove_colonies, some_id,
 };
-use crate::format::save::write::{add_body, anomaly};
+use crate::format::save::write::{add_body, anomaly, forget};
 use crate::format::save::{entity_at, planet_entity, planet_statement};
 use crate::keys;
 use crate::message::Message;
@@ -105,6 +107,8 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, planet: u32) -> Result<M
         .collect();
     let deletion = Deletion::read(s, system, &bodies, deleted, Scope::Body, &[])?;
     deletion.write(plan, s, &[])?;
+    let added = forget::added_among(s, &deletion.bodies);
+    forget::orbits(plan, s, system, &added, &deletion.gone_fleets())?;
 
     let label = if moon {
         BodyWord::Moon
@@ -236,11 +240,12 @@ impl Deletion {
         for (anchor, _) in &self.sites {
             plan.erase(doc, Subject::Record(*anchor), *anchor)?;
         }
-        for &id in &self.bodies {
-            for country in doc.anomaly_finders(id) {
-                anomaly::unlist(country_edit(plan, doc, country)?, &[id])?;
-            }
-        }
+        anomaly::forget(plan, doc, &self.bodies)?;
+        let gone = Gone {
+            planets: &self.bodies,
+            ..Gone::default()
+        };
+        forget::deleted(plan, s, self.system, gone)?;
         self.unlist_from_system(plan.edit(doc, self.system)?)?;
         let ships = ships_of(self.dead());
         let (fleets, but) = (self.gone_fleets(), Some(self.system));

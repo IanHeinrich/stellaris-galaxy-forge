@@ -18,6 +18,7 @@ use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::named_planet;
 use crate::format::save::write::shared::write_slot;
+use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{
     entity, planet_entity, planet_system, system_statement, writes_randomized,
 };
@@ -193,28 +194,29 @@ fn free_entries(plan: &mut Plan, doc: &Document, lines: &[(u32, Anchor)]) -> Res
 
 /// Take out the lines system `system` lists about a body of `bodies`, or every line it lists
 /// when `bodies` is `None`, as [`plan_remove`] takes one out, its list left as it stands when
-/// the system itself goes.
+/// `gone` takes the system whole.
 pub(crate) fn remove_lines(
     plan: &mut Plan,
     doc: &Document,
     system: u32,
     bodies: Option<&[u32]>,
+    gone: Gone,
 ) -> Result<(), OpError> {
     let about = |stood: &Stood| {
         bodies.is_none_or(|ids| stood.line.around.is_some_and(|body| ids.contains(&body)))
     };
-    let gone: Vec<(u32, Anchor)> = system_lines(doc, system)?
+    let going: Vec<(u32, Anchor)> = system_lines(doc, system)?
         .iter()
         .filter(|stood| about(stood))
         .map(|stood| (stood.line.id, stood.anchor))
         .collect();
-    if gone.is_empty() {
+    if going.is_empty() {
         return Ok(());
     }
-    free_entries(plan, doc, &gone)?;
-    if bodies.is_some() {
+    free_entries(plan, doc, &going)?;
+    if !gone.systems.contains(&system) {
         let edit = plan.edit(doc, system)?;
-        for &(id, _) in &gone {
+        for &(id, _) in &going {
             unlist(edit, id)?;
         }
     }

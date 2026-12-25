@@ -1,13 +1,14 @@
 //! The fleets standing in a system, and moving one with its ships from one system to
 //! another.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use crate::NULL_ID;
 use crate::cst::Node;
+use crate::document::Document;
 use crate::emit::coord;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, rows_containing, rows_where};
+use crate::format::save::added::{Row, Table, rows_containing, rows_where};
 use crate::format::save::galaxy::fleets::{IDLE, position, record};
 use crate::format::save::write::id_list::{Emptied, append, append_in, held, unlist};
 use crate::format::save::write::place;
@@ -18,6 +19,7 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::name_and_id;
 use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
+use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
 use crate::session::Session;
 
@@ -308,17 +310,7 @@ pub(crate) fn carry_build_orders(
     if steps.is_empty() {
         return Ok(());
     }
-    let path = [
-        keys::CURRENT_ORDER,
-        keys::BUILD_MEGASTRUCTURE_FLEET_ORDER,
-        keys::COORDINATE,
-    ];
-    let fleets = rows_containing(
-        &s.doc,
-        Table::Entity(EntityKind::Fleet),
-        keys::BUILD_MEGASTRUCTURE_FLEET_ORDER.as_bytes(),
-    )?;
-    for fleet in fleets {
+    for fleet in building(&s.doc)? {
         let body = fleet
             .node
             .find(keys::CURRENT_ORDER, fleet.src)
@@ -329,12 +321,47 @@ pub(crate) fn carry_build_orders(
         };
         shift(
             plan.edit_record(&s.doc, fleet.anchor)?,
-            &path,
+            &BUILD_AT,
             systems,
             Some(step),
         )?;
     }
     Ok(())
+}
+
+/// Have every fleet's `current_order.build_megastructure_fleet_order` in a system of `renumber`
+/// name its new id, wherever the fleet stands.
+pub(crate) fn renumber_build_orders(
+    plan: &mut Plan,
+    s: &Session,
+    renumber: &BTreeMap<u32, u32>,
+) -> Result<(), OpError> {
+    if renumber.is_empty() {
+        return Ok(());
+    }
+    for fleet in building(&s.doc)? {
+        let origin = (BUILD_AT.iter())
+            .try_fold(&fleet.node, |node, key| node.find(key, fleet.src))
+            .and_then(|at| read::scalar_u32(at, keys::ORIGIN, fleet.src));
+        if let Some((&old, &new)) = origin.and_then(|origin| renumber.get_key_value(&origin)) {
+            let edit = plan.edit_record(&s.doc, fleet.anchor)?;
+            shift(edit, &BUILD_AT, [old, new], None)?;
+        }
+    }
+    Ok(())
+}
+
+/// Where a construction ship's order holds the point the game builds at.
+const BUILD_AT: [&str; 3] = [
+    keys::CURRENT_ORDER,
+    keys::BUILD_MEGASTRUCTURE_FLEET_ORDER,
+    keys::COORDINATE,
+];
+
+/// The fleets under order to build a megastructure.
+fn building(doc: &Document) -> Result<Vec<Row<'_>>, ProjectionError> {
+    let order = keys::BUILD_MEGASTRUCTURE_FLEET_ORDER.as_bytes();
+    rows_containing(doc, Table::Entity(EntityKind::Fleet), order)
 }
 
 /// Give the coordinate at `path` origin `to` when its origin is `from`, and shift its point

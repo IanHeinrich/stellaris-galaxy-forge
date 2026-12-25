@@ -20,7 +20,7 @@ mod values;
 
 use crate::document::Document;
 use crate::format;
-use crate::format::save::added::PrecursorMarks;
+use crate::format::save::marks::Marks;
 use crate::message::Message;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, Lane};
@@ -115,8 +115,8 @@ impl Applied {
 pub(crate) struct Beside {
     /// The save's `meta` bytes, themselves `None` for the bytes as loaded.
     pub meta: Option<Change<Option<Vec<u8>>>>,
-    /// What the added precursors set on their planets.
-    pub marks: Option<Change<Vec<PrecursorMarks>>>,
+    /// What the session's adds left on other things.
+    pub marks: Option<Change<Marks>>,
 }
 
 impl Beside {

@@ -218,6 +218,25 @@ impl Edit {
         self.splices.push((span.range(), text.into()));
     }
 
+    /// Whether an earlier writer of the plan takes out the statement at `span`.
+    pub fn taken(&self, span: Span) -> bool {
+        self.splices.iter().any(|(range, text)| {
+            text.is_empty() && range.start <= span.start && span.end <= range.end
+        })
+    }
+
+    /// Whether `block` is left with nothing once the statements at `spans` go with what earlier
+    /// writers of the plan took out of it.
+    pub fn empties(&self, block: &Node, spans: &[Span]) -> bool {
+        let block_range = block.value_span().range();
+        let mut children = block.children().iter().map(Node::span);
+        children.all(|child| spans.contains(&child) || self.taken(child))
+            && !self.splices.iter().any(|(range, text)| {
+                let inside = block_range.start <= range.start && range.end <= block_range.end;
+                inside && !text.is_empty()
+            })
+    }
+
     /// Insert `text` at offset `at` in the statement's bytes: whole lines at a line
     /// boundary, which [`Self::line_start`] and [`Self::line_end`] produce.
     pub fn insert(&mut self, at: usize, text: Vec<u8>) {

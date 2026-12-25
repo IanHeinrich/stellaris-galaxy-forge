@@ -256,7 +256,7 @@ enum Body {
         /// among them.
         nebulae: Vec<Anchor>,
         /// The systems, planets and deposits an op wrote.
-        added: Added,
+        added: Box<Added>,
         /// See [`Self::anomaly_finders`] and [`Self::clearing_cost`].
         extras: Box<PlanetExtras>,
     },
@@ -384,7 +384,7 @@ impl Document {
             overlay,
             body: Body::Save {
                 nebulae,
-                added: Added::new(),
+                added: Box::new(Added::new()),
                 extras: Box::default(),
             },
             inner: inner_cells(),

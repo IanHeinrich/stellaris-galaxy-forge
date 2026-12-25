@@ -9,11 +9,12 @@ use sgf_core::ops::{
 use sgf_core::projections::galaxy::{GalaxyGraph, LGateOutcome};
 use sgf_core::session::Session;
 
-use super::sample::{block, distance, ids};
+use super::sample::{block, distance, ids, unvisited};
 use super::{ANY_BODY, BODIES, Kind, Sample, Step, any, fuzz_spec, nudge, pick};
 use crate::common::entity_text;
 use crate::common::examples::precursors::{
-    add_on, add_vultaum, baol_start, jinxon_start, remove_on, remove_vultaum, zroni_start,
+    add_on, add_vultaum, baol_start, jinxon_start, remove_on, remove_vultaum, scoped_start,
+    zroni_start,
 };
 use crate::common::spec::rerolled;
 
@@ -50,10 +51,13 @@ pub(super) fn unlinked(graph: &GalaxyGraph, system: u32) -> Vec<u32> {
     near
 }
 
-/// The precursors a step starts: a start on the empire alone and three that each place
+/// How many precursors a step starts.
+const STARTS: u32 = 5;
+
+/// The precursors a step starts: a start on the empire alone and four that each place
 /// something on a planet.
 fn precursor(which: u32, country: u32, body: Option<u32>, add: bool) -> Op {
-    let (key, name, start) = match which % 4 {
+    let (key, name, start) = match which % STARTS {
         0 => {
             let mut op = if add { add_vultaum() } else { remove_vultaum() };
             if let Op::AddPrecursor { country: to, .. } | Op::RemovePrecursor { country: to, .. } =
@@ -65,7 +69,8 @@ fn precursor(which: u32, country: u32, body: Option<u32>, add: bool) -> Op {
         }
         1 => ("precursor_baol_1", "Baol", baol_start()),
         2 => ("precursor_zroni_1", "Zroni", zroni_start()),
-        _ => ("precursor_inetian", "Inetians", jinxon_start()),
+        3 => ("precursor_inetian", "Inetians", jinxon_start()),
+        _ => ("precursor_2", "Fuzz", scoped_start()),
     };
     if add {
         add_on(country, key, name, start, body)
@@ -204,10 +209,13 @@ pub(super) fn op(
                 surveyed: b % 2 == 0,
             }
         }
-        Kind::AddVisitedSystems => Op::AddVisitedSystems {
-            country: country(b)?,
-            systems: vec![system, next],
-        },
+        Kind::AddVisitedSystems => {
+            let (country, new) = unvisited(session, systems, b)?;
+            Op::AddVisitedSystems {
+                country,
+                systems: vec![*pick(&new, a)?, system],
+            }
+        }
         Kind::SetEmpireMapColors => Op::SetEmpireMapColors {
             country: empire(a)?.id,
             colors: match b % 3 {
@@ -281,10 +289,11 @@ pub(super) fn op(
         }
         Kind::AddPrecursor => {
             let body = sample.body(session, &BODIES, a, any)?.0;
-            precursor(b, empire(b / 4)?.id, Some(body), true)
+            precursor(b, empire(b / STARTS)?.id, Some(body), true)
         }
         Kind::RemovePrecursor => {
-            let of = |country: u32| (0..4).map(move |which| precursor(which, country, None, false));
+            let of =
+                |country: u32| (0..STARTS).map(move |which| precursor(which, country, None, false));
             let mut held = (graph.countries.iter())
                 .filter(|country| country.flags.iter().any(|f| f.name.ends_with("_intro")))
                 .flat_map(|country| of(country.id))

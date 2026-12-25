@@ -7,7 +7,7 @@ use crate::document::Document;
 use crate::emit::quoted;
 use crate::emit::system::ANY_FLAG;
 use crate::entity::facts::planet::{self, BodyRole};
-use crate::format::save::added::BinaryFlagsBefore;
+use crate::format::save::marks::BinaryFlagsBefore;
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::bodies::Stored;
 use crate::format::save::write::id_list::{Emptied, items, statement, unlist};

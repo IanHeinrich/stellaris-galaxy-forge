@@ -6,6 +6,7 @@ use std::collections::BTreeSet;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::read_spec::bodies;
+use crate::format::save::write::add_habitat::{self, Orbital};
 use crate::format::save::write::forget;
 use crate::format::save::write::megastructure_links::{self, Takes, Tied};
 use crate::format::save::write::remove_megastructure;
@@ -57,25 +58,36 @@ pub(crate) fn take_out(
         }
         rows.extend(megastructures(s, system)?);
     }
+    let going: Vec<u32> = systems.iter().copied().collect();
+    let whole = Gone {
+        systems: &going,
+        planets: &freed,
+        bypasses: &[],
+    };
+    let orbitals = add_habitat::orbitals(s, whole)?;
+    let orbital_rows: Vec<Tied> = orbitals.iter().map(Orbital::unhosted).collect();
+    rows.retain(|row| orbital_rows.iter().all(|orbital| orbital.id != row.id));
+    rows.extend(orbital_rows);
     if !rows.is_empty() {
-        let going: Vec<u32> = systems.iter().copied().collect();
-        let gone = Gone {
-            systems: match taken {
-                Taken::Whole => &going,
-                Taken::Contents => &[],
+        let gone = match taken {
+            Taken::Whole => whole,
+            Taken::Contents => Gone {
+                systems: &[],
+                ..whole
             },
-            planets: &freed,
-            bypasses: &[],
         };
         let takes = Takes::KNOWN_NONE;
         remove_megastructure::take_out(plan, s, &rows, gone, takes, &mut deposits)?;
     }
-    forget::bodies(plan, s, systems, &freed)?;
+    // A reroll writes the system's flags anew, so those go as they do with the system.
+    add_habitat::untie(plan, s, whole, &orbitals)?;
+    forget::bodies(plan, s, systems, &freed, whole)?;
     planets.settle(plan, doc)?;
     deposits.settle(plan, doc)
 }
 
-/// Have the bodies and the megastructures of system `old`, which takes the id `new`, name it.
+/// Have the bodies and the megastructures of system `old`, which takes the id `new`, name it, but
+/// for an orbital that goes with its habitat.
 pub(crate) fn renumber(plan: &mut Plan, s: &Session, old: u32, new: u32) -> Result<(), OpError> {
     let origin = [keys::COORDINATE, keys::ORIGIN];
     for planet in bodies(&s.doc, old)? {
@@ -83,6 +95,9 @@ pub(crate) fn renumber(plan: &mut Plan, s: &Session, old: u32, new: u32) -> Resu
             .set_scalar(&origin, new.to_string())?;
     }
     for tied in megastructures(s, old)? {
+        if plan.replaces(Subject::Record(tied.anchor)) {
+            continue;
+        }
         plan.edit_record(&s.doc, tied.anchor)?
             .set_scalar(&origin, new.to_string())?;
     }
