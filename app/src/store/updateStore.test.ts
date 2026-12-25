@@ -4,9 +4,6 @@ import type { UpdateCheck } from "../generated/UpdateCheck";
 import type { UpdateProgress } from "../generated/UpdateProgress";
 import type { UpdateView } from "../generated/UpdateView";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { confirm } from "@tauri-apps/plugin-dialog";
 import { onKnownProblemsChanged, onUpdateProgress } from "../api/events";
 import * as ipc from "../api/ipc";

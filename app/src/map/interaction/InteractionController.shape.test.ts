@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
-
 import { useEditorStore } from "../../store/editorStore";
 import { openFixtureSave, openFixtureScenario } from "../../store/editorFixture";
 import { useToolStore } from "../../store/toolStore";

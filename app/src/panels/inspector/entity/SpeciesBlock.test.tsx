@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 vi.mock("react", async () => (await import("../../../test/hookHost")).hostedReact());
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 

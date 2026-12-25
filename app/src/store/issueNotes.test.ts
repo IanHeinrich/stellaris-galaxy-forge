@@ -1,7 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { beforeEach, describe, expect, it } from "vitest";
 
 import type { PaintSpawnKind } from "../generated/PaintSpawnKind";
 import type { SystemNode } from "../generated/SystemNode";

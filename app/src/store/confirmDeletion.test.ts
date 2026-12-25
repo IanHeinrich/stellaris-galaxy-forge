@@ -1,7 +1,4 @@
-import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { beforeEach, describe, expect, it, type Mock } from "vitest";
 
 import {
   colonyPage,

@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 // The texture cache cannot fill in a static render, so each picture shows the key it asks for first.
 vi.mock("../useTextureUrl", () => ({
   useTextureUrl: (keys: readonly string[]) => `tex:${keys[0]}`,

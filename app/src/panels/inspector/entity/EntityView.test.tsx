@@ -3,8 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { EntityView as EntityViewData } from "../../../generated/EntityView";
 import type { InspectorTab } from "../../../store/inspectorStore";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 

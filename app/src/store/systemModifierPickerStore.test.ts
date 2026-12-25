@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import type { ModifierChoice } from "../generated/ModifierChoice";
 import { modifierPickRows } from "../lib/details/modifierPicker";
 import { systemModifierTarget } from "../lib/details/systemModifiers";

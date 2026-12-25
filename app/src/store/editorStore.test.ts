@@ -1,9 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { EditResult } from "../generated/EditResult";
 import type { SearchHit } from "../generated/SearchHit";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
 import { RECENT_HITS } from "./editorStore";

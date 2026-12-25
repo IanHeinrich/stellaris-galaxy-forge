@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
 vi.mock("../../store/systemGeometry", async (original) => ({
   ...(await original<typeof import("../../store/systemGeometry")>()),

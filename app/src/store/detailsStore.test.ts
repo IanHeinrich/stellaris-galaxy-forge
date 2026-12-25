@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SystemDetails } from "../generated/SystemDetails";
 
-vi.mock("../api/ipc");
-
 const fetchNames = vi.fn(async () => {});
 vi.mock("./gameDataStore", () => ({
   useGameDataStore: {

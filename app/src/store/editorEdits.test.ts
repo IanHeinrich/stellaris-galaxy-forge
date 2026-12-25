@@ -1,9 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { CountryNode } from "../generated/CountryNode";
 import type { EditResult } from "../generated/EditResult";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
 import { classRollsKey, useClassRollsStore } from "./classRollsStore";

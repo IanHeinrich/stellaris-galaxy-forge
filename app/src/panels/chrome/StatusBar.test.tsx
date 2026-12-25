@@ -2,8 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buttonIn } from "../../test/elements";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 const SHAPE_PREVIEW = vi.hoisted(() => ({ current: null as null | object }));
 vi.mock("../../store/shapePreview", async (actual) => ({

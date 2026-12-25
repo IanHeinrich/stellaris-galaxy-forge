@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-
 import { mockedIpc } from "../test/ipc";
 import type { Op } from "../generated/Op";
 import { opCheckKey, useOpCheckStore } from "./opCheckStore";

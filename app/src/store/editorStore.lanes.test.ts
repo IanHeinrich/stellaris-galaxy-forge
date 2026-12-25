@@ -1,8 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { Op } from "../generated/Op";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 
 import { editor, joinBoth, openFixtureSave, openFixtureScenario } from "./editorFixture";
 import { useMapChromeStore } from "./mapChromeStore";

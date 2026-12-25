@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
 vi.mock("zustand", () => import("../test/zustandSnapshot"));
 
 import { mockedIpc } from "../test/ipc";

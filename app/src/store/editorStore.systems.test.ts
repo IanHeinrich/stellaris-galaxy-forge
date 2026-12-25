@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { run } from "./commands";
 import { editor, openFixtureSave, openFixtureScenario, sessionError } from "./editorFixture";
 import { canDelete, deletableSelection, useEditorStore } from "./editorStore";

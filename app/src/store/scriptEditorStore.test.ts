@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../test/prefs";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 vi.mock("zustand", () => import("../test/zustandSnapshot"));
 
 import * as ipc from "../api/ipc";

@@ -1,14 +1,13 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { fingerprint } from "../../../scripts/l10n-status.mjs";
 import { main } from "../../../scripts/l10n.mjs";
 
 const MOONS = { one: "{n} moon", other: "{n} moons" };
 
-// These pass 5 seconds on a machine that is compiling.
-describe("the apply command", { timeout: 20_000 }, () => {
+describe("the apply command", () => {
   let dir: string;
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "l10n-"));
@@ -30,18 +29,25 @@ describe("the apply command", { timeout: 20_000 }, () => {
   function apply(tag: string, lines: unknown, ...flags: string[]) {
     put("lines.json", lines);
     let err = "";
+    let formatted: string[] = [];
     const code = main(
       ["apply", tag, join(dir, "lines.json"), ...flags],
       dir,
       { write: () => undefined },
       { write: (text: string) => (err += text) },
+      {},
+      (paths: string[]) => {
+        formatted = paths.map((path) => relative(dir, path).split(sep).join("/")).sort();
+      },
     );
-    return { code, err };
+    return { code, err, formatted };
   }
 
   it("writes each line with its fingerprint, in the English order, and drops orphans", () => {
     const moons = { one: "{n} Mond", other: "{n} Monde" };
-    expect(apply("de", { "a.moons": moons, "a.open": "{name} öffnen" }).code).toBe(0);
+    const { code, formatted } = apply("de", { "a.moons": moons, "a.open": "{name} öffnen" });
+    expect(code).toBe(0);
+    expect(formatted).toEqual(["de/a.json"]);
     expect(Object.entries(read("de/a.json") as object)).toEqual([
       ["a.open", { text: "{name} öffnen", from: fingerprint("Open {name}") }],
       ["a.moons", { text: moons, from: fingerprint(MOONS) }],
@@ -51,7 +57,9 @@ describe("the apply command", { timeout: 20_000 }, () => {
   });
 
   it("starts a language, marked as translated by machine when asked", () => {
-    expect(apply("ja", { "b.close": "閉じる" }, "--machine").code).toBe(0);
+    const { code, formatted } = apply("ja", { "b.close": "閉じる" }, "--machine");
+    expect(code).toBe(0);
+    expect(formatted).toEqual(["ja/_meta.json", "ja/b.json"]);
     expect(read("ja/b.json")).toEqual({
       "b.close": { text: "閉じる", from: fingerprint("Close") },
     });
@@ -59,8 +67,13 @@ describe("the apply command", { timeout: 20_000 }, () => {
   });
 
   it("writes nothing when a line is wrong, and says which", () => {
-    const { code, err } = apply("de", { "a.open": "Öffnen", "a.nope": "x", "b.close": "Zu" });
+    const { code, err, formatted } = apply("de", {
+      "a.open": "Öffnen",
+      "a.nope": "x",
+      "b.close": "Zu",
+    });
     expect(code).toBe(1);
+    expect(formatted).toEqual([]);
     expect(err).toBe(
       "nothing written:\n" +
         "  a.open has placeholders {} where the English has {name}\n" +

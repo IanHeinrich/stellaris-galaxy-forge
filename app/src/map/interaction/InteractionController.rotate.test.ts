@@ -2,9 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { systemNode } from "../../test/builders";
 import { until } from "../../test/wait";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
-
 import type { Op } from "../../generated/Op";
 import { rotateAbout } from "../../lib/geometry/rotate";
 import { rotationPreview } from "../../lib/rotation";
