@@ -388,7 +388,7 @@ fn a_join_to_a_system_gone_refuses_the_whole_add() {
         return;
     };
     let mut session = open_scenario();
-    let held = *session.graph().systems.keys().next().expect("a system");
+    let held = *session.graph().systems.keys().min().expect("a system");
     let cluster = cluster_op(gd, &session, 3, (0.0, 0.0), RATLINGS, true, &[(0, held)])
         .expect("the cluster's op");
     let special = special_op(
@@ -438,7 +438,7 @@ fn a_special_system_goes_in_with_its_joins() {
     assert!(lanes.iter().any(|lane| lane.to == 169), "{lanes:?}");
 
     let mut scenario = open_scenario();
-    let held = *scenario.graph().systems.keys().next().expect("a system");
+    let held = *scenario.graph().systems.keys().min().expect("a system");
     let id = scenario.next_system_ids(1).expect("an id")[0];
     let at = (12.5, -40.0);
     let op =

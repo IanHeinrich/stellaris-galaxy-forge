@@ -1,0 +1,381 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Handed Sol #217 from empire #0 to empire #1, with 1 colony
+inverse: RestoreEntities "Undid: Handed Sol #217 from empire #0 to empire #1, with 1 colony"
+  Planet 0 (528 bytes)
+  Planet 3 (745 bytes)
+  Planet 14 (558 bytes)
+  Planet 16 (524 bytes)
+  Planet 17 (661 bytes)
+  Planet 19 (525 bytes)
+  Country 0 (89103 bytes)
+  Country 1 (95182 bytes)
+  Colony 0 (3534 bytes)
+  Army 60 (392 bytes)
+  Army 61 (392 bytes)
+  Army 62 (392 bytes)
+  Army 63 (392 bytes)
+  Army 64 (392 bytes)
+  ConstructionQueue 0 (107 bytes)
+  ConstructionQueue 1 (105 bytes)
+  ConstructionQueue 2 (109 bytes)
+  ConstructionQueue 3 (106 bytes)
+  ConstructionQueue 172 (126 bytes)
+  ConstructionQueue 185 (127 bytes)
+  ConstructionQueue 187 (127 bytes)
+  ConstructionQueue 188 (127 bytes)
+  ConstructionQueue 190 (127 bytes)
+  Leader 190 (971 bytes)
+
+--- gamestate
++++ gamestate
+@@ -84994,7 +84994,6 @@
+ 			0 1 2 3 
+ 		}
+ 		army_build_queue=1
+-		governor=190
+ 		army=
+ 		{
+ 			60 61 62 63 64 
+@@ -93462,7 +93461,7 @@
+ 			}
+ 			orbit=0
+ 			last_bombardment=			"0.01.01"
+-			controller=0
++			controller=1
+ 			planet_orbitals=
+ 			{
+ 			}
+@@ -93574,9 +93573,9 @@
+ 			}
+ 			orbit=90
+ 			last_bombardment=			"0.01.01"
+-			owner=0
++			owner=1
+ 			original_owner=0
+-			controller=0
++			controller=1
+ 			moons=
+ 			{
+ 				4 
+@@ -93930,7 +93929,7 @@
+ 			}
+ 			orbit=23.5
+ 			last_bombardment=			"0.01.01"
+-			controller=0
++			controller=1
+ 			moon_of=10
+ 			planet_orbitals=
+ 			{
+@@ -93998,7 +93997,7 @@
+ 			}
+ 			orbit=19
+ 			last_bombardment=			"0.01.01"
+-			controller=0
++			controller=1
+ 			moon_of=15
+ 			planet_orbitals=
+ 			{
+@@ -94035,7 +94034,7 @@
+ 			}
+ 			orbit=235
+ 			last_bombardment=			"0.01.01"
+-			controller=0
++			controller=1
+ 			planet_orbitals=
+ 			{
+ 			}
+@@ -94114,7 +94113,7 @@
+ 			}
+ 			orbit=11
+ 			last_bombardment=			"0.01.01"
+-			controller=0
++			controller=1
+ 			moon_of=18
+ 			planet_orbitals=
+ 			{
+@@ -536895,7 +536894,6 @@
+ 			synced_random_seed=0
+ 			synced_random_count=337478217
+ 		}
+-		capital=0
+ 		founder_species_ref=2868903937
+ 		ethos=
+ 		{
+@@ -537191,7 +537189,7 @@
+ 		}
+ 		sensor_range_fleets=
+ 		{
+-			0 1 2 3 369 370 371 372 373 
++			1 2 3 
+ 		}
+ 		faction=
+ 		{
+@@ -537358,19 +537356,19 @@
+ 		}
+ 		owned_armies=
+ 		{
+-			60 61 62 63 64 
++			
+ 		}
+ 		owned_planets=
+ 		{
+-			0 
++			
+ 		}
+ 		controlled_colonies=
+ 		{
+-			0 
++			
+ 		}
+ 		controlled_planets=
+ 		{
+-			3 0 19 17 16 14 
++			
+ 		}
+ 		ship_design_collection=
+ 		{
+@@ -537674,10 +537672,6 @@
+ 			{
+ 				
+ 				{
+-					fleet=0
+-				}
+- 
+-				{
+ 					fleet=1
+ 				}
+  
+@@ -537689,26 +537683,6 @@
+ 					fleet=3
+ 				}
+  
+-				{
+-					fleet=369
+-				}
+- 
+-				{
+-					fleet=370
+-				}
+- 
+-				{
+-					fleet=371
+-				}
+- 
+-				{
+-					fleet=372
+-				}
+- 
+-				{
+-					fleet=373
+-				}
+- 
+ 			}
+ 		}
+ 		customization="default"
+@@ -544729,7 +544703,7 @@
+ 		}
+ 		sensor_range_fleets=
+ 		{
+-			4 5 6 7 374 375 376 377 378 550 576 626 648 658 668 734 779 16777800 16777816 16777977 33554782 67109428 
++			4 5 6 7 374 375 376 377 378 550 576 626 648 658 668 734 779 16777800 16777816 16777977 33554782 67109428 0 369 370 371 372 373 
+ 		}
+ 		faction=
+ 		{
+@@ -544940,19 +544914,19 @@
+ 		}
+ 		owned_armies=
+ 		{
+-			65 66 67 68 69 70 71 
++			65 66 67 68 69 70 71 60 61 62 63 64 
+ 		}
+ 		owned_planets=
+ 		{
+-			1 39 
++			1 39 0 
+ 		}
+ 		controlled_colonies=
+ 		{
+-			1 39 
++			1 39 0 
+ 		}
+ 		controlled_planets=
+ 		{
+-			28 24 36 33 31 35 34 32 26 216 221 219 217 347 7072 
++			28 24 36 33 31 35 34 32 26 216 221 219 217 347 7072 0 3 14 16 17 19 
+ 		}
+ 		ship_design_collection=
+ 		{
+@@ -545404,6 +545378,30 @@
+ 					fleet=67109428
+ 				}
+  
++				{
++					fleet=0
++				}
++ 
++				{
++					fleet=369
++				}
++ 
++				{
++					fleet=370
++				}
++ 
++				{
++					fleet=371
++				}
++ 
++				{
++					fleet=372
++				}
++ 
++				{
++					fleet=373
++				}
++ 
+ 			}
+ 		}
+ 		customization="default"
+@@ -858310,7 +858308,7 @@
+ 		{
+ 			0=
+ 			{
+-				owner=0
++				owner=1
+ 				location=
+ 				{
+ 					type=2
+@@ -858321,7 +858319,7 @@
+ 			}
+ 			1=
+ 			{
+-				owner=0
++				owner=1
+ 				location=
+ 				{
+ 					type=2
+@@ -858332,7 +858330,7 @@
+ 			}
+ 			2=
+ 			{
+-				owner=0
++				owner=1
+ 				location=
+ 				{
+ 					type=0
+@@ -858343,7 +858341,7 @@
+ 			}
+ 			3=
+ 			{
+-				owner=0
++				owner=1
+ 				location=
+ 				{
+ 					type=0
+@@ -860294,7 +860292,7 @@
+ 			}
+ 			172=
+ 			{
+-				owner=0
++				owner=1
+ 				location=
+ 				{
+ 					type=2
+@@ -860438,7 +860436,7 @@
+ 			}
+ 			185=
+ 			{
+-				owner=0
++				owner=1
+ 				location=
+ 				{
+ 					type=2
+@@ -860461,7 +860459,7 @@
+ 			}
+ 			187=
+ 			{
+-				owner=0
++				owner=1
+ 				location=
+ 				{
+ 					type=2
+@@ -860473,7 +860471,7 @@
+ 			}
+ 			188=
+ 			{
+-				owner=0
++				owner=1
+ 				location=
+ 				{
+ 					type=2
+@@ -860496,7 +860494,7 @@
+ 			}
+ 			190=
+ 			{
+-				owner=0
++				owner=1
+ 				location=
+ 				{
+ 					type=2
+@@ -963480,13 +963478,6 @@
+ 		class="official"
+ 		tier="leader_tier_default"
+ 		experience=481
+-		location=
+-		{
+-			type=planet
+-			assignment=none
+-			id=0
+-			position=0
+-		}
+ 		council_location=
+ 		{
+ 			type=council_position
+@@ -1452872,7 +1452863,7 @@
+ 		health=262.5
+ 		max_health=262.5
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=0
++		owner=1
+ 		species=2868903937
+ 		colony=0
+ 		spawning_colony=0
+@@ -1452908,7 +1452899,7 @@
+ 		health=262.5
+ 		max_health=262.5
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=0
++		owner=1
+ 		species=2868903937
+ 		colony=0
+ 		spawning_colony=0
+@@ -1452944,7 +1452935,7 @@
+ 		health=262.5
+ 		max_health=262.5
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=0
++		owner=1
+ 		species=2868903937
+ 		colony=0
+ 		spawning_colony=0
+@@ -1452980,7 +1452971,7 @@
+ 		health=262.5
+ 		max_health=262.5
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=0
++		owner=1
+ 		species=2868903937
+ 		colony=0
+ 		spawning_colony=0
+@@ -1453016,7 +1453007,7 @@
+ 		health=262.5
+ 		max_health=262.5
+ 		jump_drive_cooldown=		"0.01.01"
+-		owner=0
++		owner=1
+ 		species=2868903937
+ 		colony=0
+ 		spawning_colony=0
