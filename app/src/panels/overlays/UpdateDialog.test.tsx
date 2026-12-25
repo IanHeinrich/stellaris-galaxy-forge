@@ -3,8 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { buttonIn } from "../../test/elements";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { UpdateView } from "../../generated/UpdateView";

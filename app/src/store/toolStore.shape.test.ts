@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../test/prefs";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { SAVE_CAPABILITIES } from "../lib/capabilities";
 import { fillSpacing } from "../lib/shapes/placement";
 import { PLACEMENT_RULES } from "../lib/placement/rules";

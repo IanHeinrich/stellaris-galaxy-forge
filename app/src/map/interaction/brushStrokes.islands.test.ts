@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 // One seed for every stroke, so a stroke laid twice places the same systems.
 vi.mock("../../lib/random", async (actual) => ({
   ...(await actual<object>()),

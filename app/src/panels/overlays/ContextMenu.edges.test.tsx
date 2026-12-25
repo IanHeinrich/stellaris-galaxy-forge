@@ -2,8 +2,6 @@ import type { CSSProperties, ReactElement, RefObject } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hookHost } from "../../test/hookHost";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 vi.mock("react", async () => {
   const react = (await (

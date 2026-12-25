@@ -3,9 +3,6 @@ import { editResult } from "../../store/fixture";
 import { systemNode } from "../../test/builders";
 import { until } from "../../test/wait";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
-
 import type { Graphics } from "pixi.js";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";

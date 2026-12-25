@@ -4,8 +4,6 @@ import type { GameDataSummary } from "../generated/GameDataSummary";
 import type { ScenarioOwners } from "../generated/ScenarioOwners";
 import type { SpecialSystems } from "../generated/SpecialSystems";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 vi.mock("../lib/visual/textures", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/visual/textures")>();
   return { ...actual, clearTextures: vi.fn() };

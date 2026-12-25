@@ -93,14 +93,14 @@ function runGlossary(tag, flags, locales, out, err, env) {
   return 0;
 }
 
-function runApply(tag, file, machine, dir, out, err) {
+function runApply(tag, file, machine, dir, out, err, format) {
   const lines = JSON.parse(readFileSync(file, "utf8"));
   const problems = problemsOf(tag, readLocales(dir)[ENGLISH] ?? {}, lines);
   if (problems.length > 0) {
     err.write(`nothing written:\n${problems.map((p) => `  ${p}\n`).join("")}`);
     return 1;
   }
-  applyLines(dir, tag, lines, machine);
+  applyLines(dir, tag, lines, machine, format);
   out.write(`${tag}: wrote ${Object.keys(lines).length} lines\n`);
   return 0;
 }
@@ -112,6 +112,7 @@ export function main(
   out = process.stdout,
   err = process.stderr,
   env = process.env,
+  format = undefined,
 ) {
   let parsed;
   try {
@@ -154,7 +155,7 @@ export function main(
       return 0;
     }
     if (command === "apply" && only("machine")) {
-      return runApply(tag, rest[1], flags.machine === true, dir, out, err);
+      return runApply(tag, rest[1], flags.machine === true, dir, out, err, format);
     }
     if (command === "glossary" && only("install", "all", "json")) {
       return runGlossary(tag, flags, readLocales(dir), out, err, env);

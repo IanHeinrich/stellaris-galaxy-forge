@@ -1,9 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { OPEN_RESULT } from "../store/fixture";
 import { systemNode } from "../test/builders";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 
 import { absoluteHeight } from "../lib/height";
 import { useGalaxyStore } from "../store/galaxyStore";

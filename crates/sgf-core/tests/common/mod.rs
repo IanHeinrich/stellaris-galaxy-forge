@@ -12,6 +12,7 @@ pub mod line_diff;
 pub mod paint;
 pub mod references;
 pub mod spec;
+pub mod written;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Debug;

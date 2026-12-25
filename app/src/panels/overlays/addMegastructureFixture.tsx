@@ -1,7 +1,7 @@
 /**
  * The Add megastructure dialog's tests: a save system owned by empire 3, the game data's types,
- * and the fits the shell answers for a spot. Each test file mocks the IPC, the events, the texture
- * cache and zustand before importing this.
+ * and the fits the shell answers for a spot. Each test file mocks the texture cache and zustand
+ * before importing this.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import type { MegastructureFit } from "../../generated/MegastructureFit";

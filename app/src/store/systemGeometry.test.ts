@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { t } from "../lib/i18n";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { GEOMETRY_REASONS } from "../lib/details/orbitIntent";
 import { DETAILS_DEBOUNCE_MS } from "./batching";
 import { documentCapabilities } from "../lib/capabilities";

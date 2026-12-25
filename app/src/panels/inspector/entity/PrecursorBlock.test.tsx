@@ -8,8 +8,6 @@ import type { SystemNode } from "../../../generated/SystemNode";
 import { editResult, OPEN_RESULT, SYSTEMS } from "../../../store/fixture";
 import { countryNode, name } from "../../../test/builders";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 

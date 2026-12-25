@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-
 import * as ipc from "../api/ipc";
 import { SYSTEM_SCRIPTS, TERRITORY } from "./fixture";
 import { useScriptsStore } from "./scriptsStore";
