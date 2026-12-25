@@ -65,7 +65,8 @@ pub enum Command {
     /// Check a save or scenario and print every issue; exits 1 if any is an error.
     Validate { doc: PathBuf },
     /// Check that a save is sound: it writes back byte for byte, `validate` finds no error and
-    /// its cross-references hold.
+    /// its cross-references hold. What of it is in a shape the editor doesn't know, such as a
+    /// key it reads and the save lacks, is listed too.
     ///
     /// Exits 0 when it is, warnings allowed, 1 on a failed round trip or an error, and 2 when
     /// a file can't be read as a save.
@@ -119,13 +120,18 @@ pub enum Command {
         profile: Profile,
     },
     /// Print every key path of a save with its count, or the paths it adds to and drops
-    /// from another save.
+    /// from other saves.
     Shape {
         sav: PathBuf,
-        /// Compare with this save: the paths only `sav` has are added, the ones only
-        /// this save has are removed.
+        /// Compare with this save, and repeat to compare with several: the paths none of them
+        /// has are added, the ones all of them have that `sav` lacks are removed. Only the
+        /// highest path of a new or missing block is listed.
         #[arg(long, value_name = "OTHER")]
-        diff: Option<PathBuf>,
+        diff: Vec<PathBuf>,
+        /// List the numbers that read as a day or an hour between 2200.01.01 and the save's
+        /// date, and whether changing the date moves them.
+        #[arg(long, conflicts_with = "diff")]
+        dates: bool,
         /// Only these top-level sections, comma-separated.
         #[arg(long, value_delimiter = ',')]
         section: Vec<String>,

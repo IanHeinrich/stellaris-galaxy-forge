@@ -87,14 +87,18 @@ fn others_go_by_level_and_then_by_the_name_the_install_gives() {
 
 #[test]
 fn only_a_leader_whose_names_are_whole_can_be_renamed() {
-    let all = |session: &Session, renamable: bool| {
-        let leaders = leaders(session, PLAYER);
-        assert!(!leaders.is_empty());
-        assert!(leaders.iter().all(|l| l.renamable == renamable));
-    };
-    all(&open_3_4(), false);
-    for session in [open(), open_4_5(), open_4_6()] {
-        all(&session, true);
+    // The leaders the player owns in each sample's text.
+    for (session, count, renamable) in [
+        (open_3_4(), 9, false),
+        (open(), 7, true),
+        (open_4_5(), 6, true),
+        (open_4_6(), 6, true),
+    ] {
+        let found: Vec<bool> = leaders(&session, PLAYER)
+            .iter()
+            .map(|l| l.renamable)
+            .collect();
+        assert_eq!(found, vec![renamable; count]);
     }
     // The ruler's own name is whole, and the copy in its design is not.
     let mut session = common::open_edited(|gamestate| {
@@ -138,7 +142,11 @@ fn governed(session: &Session) -> Vec<(u32, String, u32)> {
 #[test]
 fn a_governor_is_posted_to_what_carries_the_colony() {
     let mut carriers = BTreeSet::new();
-    for (sample, session) in [("4.4", open()), ("4.5", open_4_5()), ("4.6", open_4_6())] {
+    for (sample, session, governors) in [
+        ("4.4", open(), 20),
+        ("4.5", open_4_5(), 15),
+        ("4.6", open_4_6(), 2),
+    ] {
         let postings: BTreeMap<u32, LeaderPosting> = session
             .graph()
             .countries
@@ -147,7 +155,7 @@ fn a_governor_is_posted_to_what_carries_the_colony() {
             .filter_map(|leader| Some((leader.id, leader.posting?)))
             .collect();
         let governed = governed(&session);
-        assert!(!governed.is_empty(), "{sample}");
+        assert_eq!(governed.len(), governors, "{sample}");
         for (governor, kind, id) in governed {
             let posting = &postings[&governor];
             assert_eq!(
@@ -251,23 +259,27 @@ fn a_dead_leader_and_one_the_country_does_not_own_are_left_out() {
 
 #[test]
 fn what_leaders_dress_by_is_their_government_and_the_class_of_their_species() {
-    for (session, government, authority) in [
+    for (session, government, authority, species) in [
         (
             open_3_4(),
             "gov_representative_democracy",
             "auth_democratic",
+            1,
         ),
-        (open_4_6(), "gov_theocratic_oligarchy", "auth_oligarchic"),
+        (
+            open_4_6(),
+            "gov_theocratic_oligarchy",
+            "auth_oligarchic",
+            1_090_519_041,
+        ),
     ] {
         let leaders = leaders(&session, PLAYER);
         let empire = get_leader_empire(session.doc(), PLAYER, &leaders);
         assert_eq!(empire.government.as_deref(), Some(government));
         assert_eq!(empire.authority.as_deref(), Some(authority));
-        let species: BTreeSet<u32> = leaders.iter().filter_map(|l| l.species).collect();
-        assert!(!species.is_empty());
-        for id in &species {
-            assert_eq!(empire.species_classes[id], "HUM");
-        }
+        let classes = BTreeMap::from([(species, "HUM".to_owned())]);
+        assert_eq!(empire.species_classes, classes);
+        assert!(leaders.iter().all(|l| l.species == Some(species)));
     }
     let none = get_leader_empire(open().doc(), 999_999, &[]);
     assert_eq!(none, LeaderEmpire::default());

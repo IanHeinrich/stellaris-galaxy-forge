@@ -2,17 +2,14 @@
 //! difference between two, so a game update shows which keys the core reads moved.
 //!
 //! Values are not shape. An entity id collapses to `#`, an anonymous block to `[]`, and
-//! the children of `flags`, `variables` and `ship_names`, which hold free-form data, to
-//! one `*`.
+//! the names under `flags`, `variables` and `ship_names`, which are free-form data, to
+//! `*`.
 
 use std::collections::BTreeMap;
 
 use crate::cst::{self, CstError, Node};
 use crate::keys;
 use crate::scan::{self, ScanError};
-
-/// Path components past this many are not recorded.
-pub const MAX_DEPTH: usize = 5;
 
 const ID: &str = "#";
 const ANONYMOUS: &str = "[]";
@@ -60,7 +57,7 @@ pub fn key_paths(bytes: &[u8]) -> Result<BTreeMap<String, usize>, Error> {
                 section: scan::key_name(bytes, section).into_owned(),
                 source,
             })?;
-        walk(&root, bytes, &mut path, 0, &mut paths);
+        walk(&root, bytes, &mut path, &mut paths);
     }
     Ok(paths)
 }
@@ -86,15 +83,14 @@ pub fn section_of(path: &str) -> &str {
     path.split(SEPARATOR).next().unwrap_or(path)
 }
 
-fn walk(
-    node: &Node,
-    src: &[u8],
-    path: &mut String,
-    depth: usize,
-    paths: &mut BTreeMap<String, usize>,
-) {
+fn walk(node: &Node, src: &[u8], path: &mut String, paths: &mut BTreeMap<String, usize>) {
+    let free_form = path
+        .rsplit(SEPARATOR)
+        .next()
+        .is_some_and(|block| FREE_FORM_BLOCKS.contains(&block));
     for child in node.children() {
         let component = match child.key {
+            _ if free_form => FREE_FORM.into(),
             Some(key) => {
                 let key = scan::unquote(key.slice(src));
                 if is_id(key) {
@@ -109,18 +105,7 @@ fn walk(
         let len = path.len();
         push(path, &component);
         count(paths, path);
-        if depth + 1 < MAX_DEPTH {
-            if FREE_FORM_BLOCKS.contains(&component.as_ref()) {
-                let len = path.len();
-                push(path, FREE_FORM);
-                for _ in child.children() {
-                    count(paths, path);
-                }
-                path.truncate(len);
-            } else {
-                walk(child, src, path, depth + 1, paths);
-            }
-        }
+        walk(child, src, path, paths);
         path.truncate(len);
     }
 }
@@ -148,6 +133,7 @@ fn is_id(key: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::keys::paths::KEY_PATHS;
 
     const FIXTURE: &[u8] = b"galaxy={ shape=elliptical design=x }\ncountry={ 0={ flags={ a=1 b={ days=2 } } flag={ colors={ \"red\" \"blue\" } } } 1=none }\nnebula={ galactic_object={ 3 4 } }\nnebula={ galactic_object={ 5 } }\nlist={ { x=1 } { x=2 } }\ndeep={ a={ b={ c={ d={ e={ f=1 } } } } } }\n";
 
@@ -164,11 +150,14 @@ mod tests {
                 ("country/#/flag/colors", 1),
                 ("country/#/flags", 1),
                 ("country/#/flags/*", 2),
+                ("country/#/flags/*/days", 1),
                 ("deep", 1),
                 ("deep/a", 1),
                 ("deep/a/b", 1),
                 ("deep/a/b/c", 1),
                 ("deep/a/b/c/d", 1),
+                ("deep/a/b/c/d/e", 1),
+                ("deep/a/b/c/d/e/f", 1),
                 ("galaxy", 1),
                 ("galaxy/design", 1),
                 ("galaxy/shape", 1),
@@ -179,6 +168,45 @@ mod tests {
                 ("nebula/galactic_object", 2),
             ]
         );
+    }
+
+    /// A `gamestate` that holds a key at `row` of the key path list.
+    fn holding(row: &str) -> String {
+        let mut words: Vec<&str> = row.split('/').collect();
+        let last = words.pop().unwrap();
+        let mut text = format!("{}=1", if last == ID { "1" } else { last });
+        if last == ANONYMOUS {
+            text = "{ x=1 }".to_owned();
+        }
+        for word in words.into_iter().rev() {
+            text = match word {
+                ID => format!("1={{ {text} }}"),
+                ANONYMOUS => format!("{{ {text} }}"),
+                word => format!("{word}={{ {text} }}"),
+            };
+        }
+        text
+    }
+
+    #[test]
+    fn every_row_of_the_key_path_list_is_deep_enough_to_be_listed() {
+        let unlisted: Vec<&str> = KEY_PATHS
+            .iter()
+            .map(|row| row.path)
+            // A flag's or a variable's name is data, listed as `*`.
+            .filter(|row| {
+                let words: Vec<&str> = row.split('/').collect();
+                !words
+                    .windows(2)
+                    .any(|pair| FREE_FORM_BLOCKS.contains(&pair[0]) && pair[1] != FREE_FORM)
+            })
+            .filter(|row| {
+                !key_paths(holding(row).as_bytes())
+                    .unwrap()
+                    .contains_key(*row)
+            })
+            .collect();
+        assert_eq!(unlisted, Vec::<&str>::new());
     }
 
     #[test]

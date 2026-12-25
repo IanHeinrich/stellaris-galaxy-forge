@@ -1,4 +1,6 @@
 //! Search by id, name and what a system holds, on the real sample save.
+use std::collections::BTreeSet;
+
 use sgf_core::message::Message;
 use sgf_core::projections::galaxy::{StarClasses, display_name};
 use sgf_core::search::NameResolver;
@@ -225,6 +227,7 @@ fn a_hit_carries_the_position_of_what_it_locates() {
 fn finds_systems_by_what_they_hold() {
     let s = common::warmed();
     let systems = |query: &str| of_kind(&find(&s, query, 20, &no_loc), SearchKind::System);
+    let ids = |hits: &[SearchHit]| -> BTreeSet<u32> { hits.iter().map(|h| h.id).collect() };
     let matched = |hits: &[SearchHit]| -> Vec<Option<String>> {
         hits.iter().map(|h| h.matched_on.clone()).collect()
     };
@@ -238,18 +241,20 @@ fn finds_systems_by_what_they_hold() {
     common::snapshot("salvager", &report(&salvager));
 
     let gaia = systems("gaia");
-    assert!(!gaia.is_empty());
+    // The systems whose text names a Gaia world, an L-Gate, a wormhole's end or a gateway.
+    let gaia_worlds = [40, 48, 85, 110, 148, 150, 265, 398, 446, 521, 527, 780, 789];
+    assert_eq!(ids(&gaia), BTreeSet::from(gaia_worlds));
     assert!(
         gaia.iter()
             .all(|h| h.matched_on.as_deref() == Some("pc_gaia"))
     );
     let loc = |key: &str| (key == "pc_gaia").then(|| "Gaia World".to_owned());
     let localised = of_kind(&find(&s, "gaia world", 20, &loc), SearchKind::System);
-    assert_eq!(localised.len(), gaia.len());
+    assert_eq!(ids(&localised), BTreeSet::from(gaia_worlds));
     assert_eq!(localised[0].matched_on.as_deref(), Some("Gaia World"));
 
     let lgates = systems("l-gate");
-    assert!(!lgates.is_empty());
+    assert_eq!(ids(&lgates), BTreeSet::from([6, 108, 208, 287, 400, 499]));
     assert!(
         lgates
             .iter()
@@ -261,14 +266,14 @@ fn finds_systems_by_what_they_hold() {
             .all(|h| h.matched_bypass.as_deref() == Some("l_gate"))
     );
     assert_eq!(salvager[0].matched_bypass, None);
-    let wormholes = systems("wormhole");
-    assert!(
-        [788, 789]
-            .iter()
-            .all(|id| wormholes.iter().any(|h| h.id == *id)),
-        "both ends of the pair"
+    assert_eq!(
+        ids(&systems("wormhole")),
+        BTreeSet::from([52, 128, 131, 150, 186, 200, 294, 324, 372, 449, 788, 789])
     );
-    assert!(!systems("gateway").is_empty());
+    assert_eq!(
+        ids(&systems("gateway")),
+        BTreeSet::from([88, 101, 111, 125, 158, 164, 166, 183])
+    );
 
     // Filler words and mid-word hits match nothing by content.
     for query in ["system", "age", "init", "01", "star", "g"] {

@@ -1,13 +1,20 @@
 //! What every `sgf` test shares: the binary, the sample files and the checks on its output.
 #![allow(dead_code)]
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+
+use sgf_core::document::Document;
+use tempfile::TempDir;
 
 pub const SAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
 pub const SAMPLE_4_5: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../testdata/4.5-day-one.sav"
+);
+pub const SAMPLE_4_6: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../testdata/4.6-day-one.sav"
 );
 pub const SCENARIO: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -97,4 +104,36 @@ pub fn add_system_op(path: &str) -> serde_json::Value {
         serde_json::from_str(&std::fs::read_to_string(path).expect("read the spec"))
             .expect("the spec as JSON");
     serde_json::json!({ "type": "AddSystemFromSpec", "spec": spec })
+}
+
+/// A save in a temporary folder of its own.
+pub struct SampleCopy {
+    path: PathBuf,
+    _dir: TempDir,
+}
+
+impl SampleCopy {
+    pub fn of(doc: &Document) -> Self {
+        let dir = tempfile::tempdir().expect("a temporary folder");
+        let path = dir.path().join("copy.sav");
+        doc.save_as(&path).expect("save the copy");
+        Self { path, _dir: dir }
+    }
+
+    pub fn path(&self) -> &str {
+        self.path.to_str().expect("a UTF-8 path")
+    }
+}
+
+/// A copy of the 4.5 sample with, in each named top-level section, the one `from` made `to`.
+pub fn broken(patches: &[(&str, &str, &str)]) -> SampleCopy {
+    let mut doc = Document::load(SAMPLE_4_5).expect("load the sample");
+    for &(section, from, to) in patches {
+        let span = doc.index().section(section).expect("the section").stmt;
+        let text = String::from_utf8(span.slice(doc.original()).to_vec()).expect("utf-8");
+        assert_eq!(text.matches(from).count(), 1, "{from:?} once");
+        doc.replace(span, text.replacen(from, to, 1).into_bytes())
+            .expect("replace");
+    }
+    SampleCopy::of(&doc)
 }

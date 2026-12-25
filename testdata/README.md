@@ -21,6 +21,27 @@ Personal saves are only committed with their owner's agreement. Larger
 local saves are found through `SGF_CORPUS_DIR` (see
 [docs/maintaining.md](../docs/maintaining.md)).
 
+### Adding a save
+
+`crates/sgf-core/tests/sample_counts.rs` has a column for each save above
+except `issues.sav`, and fails for a save without one. The numbers come
+from a script that shares no code with the editor, because a reader that
+finds nothing in a new version would otherwise agree with itself.
+
+1. Put the save in `testdata/` and count it with the others:
+   `python scripts/sample_counts.py testdata/[0-9]*.sav`.
+2. Compare its column with the last version's. Look up every row that fell
+   to 0 in the save's text: `sgf shape <save> --diff <other>` lists the keys
+   that moved. If the list moved, the script needs the new place, and
+   probably the reader does too.
+3. Check one colony, one fleet and one leader against the game's own
+   windows.
+4. Paste the column into the test and commit it with the save.
+
+When the test fails, look in the save's text before changing a number. A
+list we can't read yet is written as `0 of 37`, what we read and what the
+save has. Whoever mends the reader writes the 37 alone.
+
 ## Scenarios
 
 - `4.4-early.scenario.txt` and `4.4-early.paint.txt` are the 4.4 save's

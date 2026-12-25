@@ -12,7 +12,7 @@ import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
 import { open, resetStores } from "../inspectorFixture";
-import { drawnBy, drawnField, lastDrawn } from "../../../test/drawn";
+import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../../test/drawn";
 import { shown } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
 import { TextField } from "../../EditField";
@@ -132,21 +132,41 @@ describe("a colony's species", () => {
 });
 
 describe("a colony's removal and a planet's deletion", () => {
+  /** Nekkar I of the 4.4 sample. */
   const COLONY = planetPage({
     id: WORLD,
+    name: name("NAME_Nekkar_I"),
+    name_key: "NAME_Nekkar_I",
     class: "pc_tropical",
     owner: EMPIRE,
     controller: EMPIRE,
     colony: {
       id: 29,
       colonised: "2200.01.01",
-      final_designation: null,
+      final_designation: "col_fe_colony",
       designation: null,
       pops: 1600,
-      species: [],
-      districts: [],
-      zones: [],
-      buildings: [],
+      species: [
+        { id: 20, name: name("SPEC_Ti-Zru"), pops: 800 },
+        { id: 22, name: name("NAME_Synthetic"), pops: 800 },
+      ],
+      districts: [
+        { kind: "district_city", level: 4 },
+        { kind: "district_generator", level: 2 },
+        { kind: "district_mining", level: 2 },
+      ],
+      zones: ["zone_default", "zone_industrial", "zone_energy", "zone_minerals"],
+      buildings: [
+        "building_ancient_palace",
+        "building_fe_dome",
+        "building_micro_forge",
+        "building_affluence_emporium",
+        "building_dimensional_replicator",
+        "building_class_4_singularity",
+        "building_energy_nexus",
+        "building_fe_mine_2",
+        "building_mineral_purification_hub",
+      ],
     },
   });
 
@@ -161,6 +181,21 @@ describe("a colony's removal and a planet's deletion", () => {
     expect(html.indexOf("About")).toBeLessThan(html.indexOf("Delete planet"));
     expect(mockedIpc.checkOp).toHaveBeenCalledWith({ type: "RemoveColony", body: WORLD });
     expect(mockedIpc.checkOp).toHaveBeenCalledWith({ type: "DeleteBody", body: WORLD });
+  });
+
+  it("asks with the pops and the buildings that go", async () => {
+    await open("save");
+    await landPage(COLONY);
+    mockedIpc.checkOp.mockResolvedValue(null);
+    render(WORLD);
+    await vi.advanceTimersByTimeAsync(0);
+    drawnBy(() => render(WORLD));
+    mockedIpc.getPlanetPage.mockResolvedValue(COLONY);
+    drawnButton("Remove colony").onClick();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(mockedIpc.confirm.mock.calls.map(([question]) => question)).toEqual([
+      "Remove the colony on Nekkar I? It goes with 1,600 pops, 9 buildings, its defence armies and any orbital ring. The planet stays, with no owner.",
+    ]);
   });
 
   it("shows why the core refuses, and disables the action", async () => {
