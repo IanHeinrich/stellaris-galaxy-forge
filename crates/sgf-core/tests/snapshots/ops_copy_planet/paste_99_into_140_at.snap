@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added planet #16777273 to Tharbarite system #140 (pc_gas_giant, size 27) at orbit 200 at 45°, with 2 moons and 3 deposits; set the inner radius of Tharbarite system #140 from 190 to 245.02
-inverse: Batch { description: "Undo of \"Added planet #16777273 to Tharbarite system #140 (pc_gas_giant, size 27) at orbit 200 at 45°, with 2 moons and 3 deposits; set the inner radius of Tharbarite system #140 from 190 to 245.02\"", ops: [RemoveBody { body: 6376 }, RemoveBody { body: 6375 }, RemoveBody { body: 16777273 }, SetInnerRadius { system: 140, radius: 190.0 }] }
 
 --- gamestate
 +++ gamestate

@@ -14,7 +14,7 @@ use crate::format::save::write::flag_colors::{FOLLOWS, MAP_BORDER, MAP_FILL, Unr
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{BufEdit, MapColorPair, Op, OpError, ParseAt, Plan, Planned};
+use crate::ops::{BufEdit, MapColorPair, OpError, ParseAt, Plan};
 use crate::session::Session;
 
 pub(crate) fn plan_set(
@@ -22,7 +22,7 @@ pub(crate) fn plan_set(
     s: &Session,
     country: u32,
     colors: Option<&MapColorPair>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if let Some(pair) = colors {
         check_text("errors.what.colour_name", &pair.border, Form::Bare)?;
         check_text("errors.what.colour_name", &pair.fill, Form::Bare)?;
@@ -36,21 +36,17 @@ pub(crate) fn plan_set(
     let current = MapColors::read(flag, &edit.buf)
         .map_err(parse_error)?
         .ok_or(OpError::NoMapColors(country))?;
-    let on = current.on();
     let mut splices = Vec::new();
     let mut out = BufEdit {
         buf: &edit.buf,
         splices: &mut splices,
         document_eol: edit.document_eol,
     };
-    let old = current
-        .write(&mut out, colors)
-        .map_err(parse_error)?
-        .ok_or_else(|| {
-            OpError::unchanged(
-                Message::new("errors.unchanged.map_colours").arg("country", country.to_string()),
-            )
-        })?;
+    if !current.write(&mut out, colors).map_err(parse_error)? {
+        return Err(OpError::unchanged(
+            Message::new("errors.unchanged.map_colours").arg("country", country.to_string()),
+        ));
+    }
     edit.splices.extend(splices);
     if s.graph.player_country == Some(country) {
         plan_meta(plan, &s.doc, colors)?;
@@ -64,13 +60,7 @@ pub(crate) fn plan_set(
         None => Message::new("ops.set_flag_colours_on_map"),
     }
     .arg("empire", named);
-    Ok(Planned {
-        description,
-        inverse: Op::SetEmpireMapColors {
-            country,
-            colors: on.then_some(old),
-        },
-    })
+    Ok(description)
 }
 
 /// Set the player's map colours in `meta` as [`plan_set`] sets the country's, from the
@@ -141,13 +131,9 @@ impl<'n> MapColors<'n> {
     }
 
     /// Plan in `out` the splices that set the map colours to `colors` with the switch on,
-    /// or with `None` to the flag's first two with the switch gone. Returns the border and
-    /// fill they replace, or `None` when nothing would change.
-    fn write(
-        &self,
-        out: &mut BufEdit,
-        colors: Option<&MapColorPair>,
-    ) -> Result<Option<MapColorPair>, Unreadable> {
+    /// or with `None` to the flag's first two with the switch gone. Returns whether
+    /// anything changes.
+    fn write(&self, out: &mut BufEdit, colors: Option<&MapColorPair>) -> Result<bool, Unreadable> {
         let (border_span, old_border) = self.entry(MAP_BORDER)?;
         let (fill_span, old_fill) = self.entry(MAP_FILL)?;
         let on = self.on();
@@ -164,7 +150,7 @@ impl<'n> MapColors<'n> {
         } && border == old_border
             && fill == old_fill;
         if unchanged {
-            return Ok(None);
+            return Ok(false);
         }
 
         for (span, old, new) in [
@@ -186,9 +172,6 @@ impl<'n> MapColors<'n> {
                 }
             }
         }
-        Ok(Some(MapColorPair {
-            border: old_border,
-            fill: old_fill,
-        }))
+        Ok(true)
     }
 }

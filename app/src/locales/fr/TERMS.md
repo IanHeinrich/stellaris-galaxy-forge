@@ -73,24 +73,24 @@ Every `ops.*` edit line is **action noun + colon + object**, capitalised at the 
 | Added             | Ajout :              | Set X of Y           | the property: "Taille : {body}, …"                          |
 | Removed, Took off | Retrait :            | Changed              | Modification :                                              |
 | Deleted           | Suppression :        | Renamed              | Renommage : {old} → {new}                                   |
-| Moved             | Déplacement :        | Restored, Put back   | Restauration :                                              |
-| Pasted            | Collage :            | Placed               | Placement :                                                 |
-| Painted           | Peinture :           | Erased               | Effacement :                                                |
-| Connected         | Connexion :          | Cut                  | Coupure :                                                   |
-| Joined            | Jonction :           | Linked               | Liaison :                                                   |
-| Prevented         | Interdiction :       | Allowed, Unprevented | Autorisation :                                              |
-| Isolated          | Isolement :          | Swapped              | Échange :                                                   |
-| Rotated           | Rotation :           | Arranged             | Disposition :                                               |
-| Spread            | Répartition :        | Gathered             | Regroupement :                                              |
-| Rolled again      | Nouveau tirage :     | Renumbered           | Renumérotation :                                            |
-| Normalised        | Normalisation :      | Cleared              | Effacement, with the property: "Hauteur effacée : {system}" |
-| Prepared          | Préparation :        | Updated, Recomputed  | Mise à jour : , Recalcul :                                  |
-| Made X a Y        | Conversion : {x} → … | Marked, Unmarked     | Marquage : , Marquage retiré :                              |
+| Moved             | Déplacement :        | Placed               | Placement :                                                 |
+| Pasted            | Collage :            | Erased               | Effacement :                                                |
+| Painted           | Peinture :           | Cut                  | Coupure :                                                   |
+| Connected         | Connexion :          | Linked               | Liaison :                                                   |
+| Joined            | Jonction :           | Allowed, Unprevented | Autorisation :                                              |
+| Prevented         | Interdiction :       | Swapped              | Échange :                                                   |
+| Isolated          | Isolement :          | Arranged             | Disposition :                                               |
+| Rotated           | Rotation :           | Gathered             | Regroupement :                                              |
+| Spread            | Répartition :        | Renumbered           | Renumérotation :                                            |
+| Rolled again      | Nouveau tirage :     | Cleared              | Effacement, with the property: "Hauteur effacée : {system}" |
+| Normalised        | Normalisation :      | Updated, Recomputed  | Mise à jour : , Recalcul :                                  |
+| Prepared          | Préparation :        | Marked, Unmarked     | Marquage : , Marquage retiré :                              |
+| Made X a Y        | Conversion : {x} → … |                      |                                                             |
 
 - The kind of thing goes into the noun: "Ajout d'une anomalie : {anomaly}, {planet}" when the object is a pair, "Ajout : {deposit} (#{id}) sur {planet}" when it reads well. "Added X to Y" and "Removed X from Y" both take "sur" for a planet, moon, star; "dans" for a system; "à" for an empire when adding ("Ajout : {precursor} à {empire}") and a comma when removing ("Retrait : {precursor}, {empire}").
 - Clauses after a comma or semicolon use the same nouns in lower case, with no second colon where it can be avoided: "coupure de {lanes}" (a count, so "de" is safe), "entrée dans {nebula}", "sortie : {nebula}". Add-ons use "avec": "{edit}, avec sa colonie".
 - Exception: `ops.delete` is the infinitive "Supprimer {what}", because it goes into `ops.delete_question` = "{what} ?". So the add-ons ("{edit}, avec {what}") must read well after both "Suppression : X" and "Supprimer X".
-- `chrome.edit.undo_named` = "Annuler « {edit} »", `redo_named` = "Rétablir « {edit} »", `ops.undid` = "Annulation de « {edit} »", `ops.undo_of` = the same. With quotes the colon inside causes no trouble.
+- `chrome.edit.undo_named` = "Annuler « {edit} »", `redo_named` = "Rétablir « {edit} »". With quotes the colon inside causes no trouble.
 
 ### Worked examples
 

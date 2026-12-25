@@ -1,12 +1,12 @@
 //! `ReplaceSystemFromSpec`, for the systems [`super::add_system`] wrote since the file was
 //! opened, in two steps. The first takes the old bodies out as a removal does, which
 //! frees their slots and asteroid names and uncounts its layout, and takes out the orbit
-//! lines about them, whose bodies' ids the new bodies may take. The second writes the new
-//! bodies as an add does, taking the lowest free slots, counts the new layout, and
-//! rewrites in place only what the spec owns in the system's entry: its name, `planet=`
-//! lines, star class, belts, flags, initializer and radii. Everything else stays as it
-//! stands, its position, lanes and what a nebula gave it among them, with its cloud moved
-//! beside the new star and retyped for its class.
+//! lines about them, whose bodies' ids the new bodies may take, and the megastructures
+//! added in the system. The second writes the new bodies as an add does, taking the lowest
+//! free slots, counts the new layout, and rewrites in place only what the spec owns in the
+//! system's entry: its name, `planet=` lines, star class, belts, flags, initializer and
+//! radii. Everything else stays as it stands, its position, lanes and what a nebula gave it
+//! among them, with its cloud moved beside the new star and retyped for its class.
 
 use std::collections::BTreeSet;
 
@@ -16,21 +16,22 @@ use crate::emit::coord;
 use crate::emit::quoted;
 use crate::emit::system::{belts_block, flags_block, planet_lines};
 use crate::format::save::check_version;
-use crate::format::save::read_spec::{bodies as listed, spec_of};
+use crate::format::save::read_spec::bodies as listed;
 use crate::format::save::system_spec::{SystemSpec, polar};
 use crate::format::save::write::add_system::{
     self, Written, bodies, check_capped, check_contents, count_layout, flag_date, write_bodies,
 };
+use crate::format::save::write::added_contents::{self, Taken};
 use crate::format::save::write::footprint::Footprints;
 use crate::format::save::write::orbital_lines::remove_lines;
 use crate::format::save::write::remove_system::{
-    check_added, check_outpost, erase_bodies, return_asteroid_names, uncount,
+    check_added, check_outpost, check_own_bodies, return_asteroid_names, uncount,
 };
 use crate::format::save::write::rename_system::swap_name;
 use crate::keys;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::named;
-use crate::ops::{Edit, Op, OpError, Plan, Planned};
+use crate::ops::{Edit, OpError, Plan};
 use crate::session::Session;
 
 pub(crate) fn plan_strip(
@@ -38,26 +39,17 @@ pub(crate) fn plan_strip(
     s: &Session,
     id: u32,
     spec: &SystemSpec,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_added(s, id)?;
+    check_own_bodies(s, id)?;
     check_outpost(s, id)?;
     check_contents(spec)?;
     check_capped(s, spec, Some(id))?;
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
-    let mut lanes: Vec<u32> = Vec::new();
-    for lane in &system.lanes {
-        if !lanes.contains(&lane.to) {
-            lanes.push(lane.to);
-        }
-    }
-    let inverse = Op::ReplaceSystemFromSpec {
-        system: id,
-        spec: spec_of(s, id, lanes)?,
-    };
     let ids = BTreeSet::from([id]);
     let old_bodies = listed(&s.doc, id)?;
     remove_lines(plan, &s.doc, id, Some(&old_bodies))?;
-    erase_bodies(plan, &s.doc, &ids)?;
+    added_contents::take_out(plan, s, &ids, Taken::Contents)?;
     return_asteroid_names(plan, s, &ids)?;
     uncount(plan, s, &ids)?;
 
@@ -72,12 +64,9 @@ pub(crate) fn plan_strip(
         true => Message::new("ops.rolled_again"),
         false => Message::new("ops.rolled_again_as").arg("became", MessageList::comma(became)),
     };
-    Ok(Planned {
-        description: rolled
-            .arg("system", named(&s.graph, id))
-            .arg("bodies", bodies(spec, body_count(spec))),
-        inverse,
-    })
+    Ok(rolled
+        .arg("system", named(&s.graph, id))
+        .arg("bodies", bodies(spec, body_count(spec))))
 }
 
 /// How many bodies `spec` writes: its star, its planets and their moons.
@@ -94,7 +83,7 @@ pub(crate) fn plan_fill(
     s: &Session,
     id: u32,
     spec: &SystemSpec,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
     let written = write_bodies(plan, s, id, spec)?;
     let flag_date = flag_date(&s.doc, &spec.flags)?;
@@ -109,10 +98,7 @@ pub(crate) fn plan_fill(
         footprints.restar(plan, id, star, &spec.star_class)?;
         footprints.finish(plan)?;
     }
-    Ok(Planned {
-        description: Message::new("ops.added").arg("what", bodies(spec, body_count(spec))),
-        inverse: Op::RemoveSystem { system: id },
-    })
+    Ok(Message::new("ops.added").arg("what", bodies(spec, body_count(spec))))
 }
 
 /// Write what the spec owns into the system's entry where it stands: the name, the

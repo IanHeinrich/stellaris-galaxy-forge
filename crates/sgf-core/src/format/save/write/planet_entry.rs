@@ -7,6 +7,7 @@ use crate::document::Document;
 use crate::emit::quoted;
 use crate::emit::system::ANY_FLAG;
 use crate::entity::facts::planet::{self, BodyRole};
+use crate::format::save::added::BinaryFlagsBefore;
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::bodies::Stored;
 use crate::format::save::write::id_list::{Emptied, items, statement, unlist};
@@ -16,7 +17,7 @@ use crate::keys;
 use crate::message::Message;
 use crate::message::MessageArg;
 use crate::ops::rules::{BodyWord, named_as, named_body};
-use crate::ops::{BinaryFlagsBefore, Edit, OpError, StarEdit};
+use crate::ops::{Edit, OpError, StarEdit};
 use crate::projections::galaxy::StarClasses;
 use crate::projections::read;
 use crate::session::Session;
@@ -134,14 +135,10 @@ pub(crate) fn write_quoted(
     Ok(())
 }
 
-/// Make the body's class `class`, and its landscape `picture` or, for `None`, the class's own.
-pub(crate) fn write_class(
-    edit: &mut Edit,
-    class: &str,
-    picture: Option<&str>,
-) -> Result<(), OpError> {
+/// Make the body's class `class`, with that class's own landscape.
+pub(crate) fn write_class(edit: &mut Edit, class: &str) -> Result<(), OpError> {
     edit.set_scalar(&[keys::PLANET_CLASS], quoted(class))?;
-    write_quoted(edit, &place::planet::PICTURE, picture)
+    write_quoted(edit, &place::planet::PICTURE, None)
 }
 
 /// Set or clear `flag` in the body's `binary_flags`, writing the statement before

@@ -4,20 +4,23 @@
 //! The index is scanned once, from the bytes as loaded, so an entity an op wrote is found
 //! here instead: an inserted statement, or a tombstone (`<id>=none`) rewritten as a new
 //! entity in its slot. Like a scenario's id map, it is read again from the bytes each slot
-//! holds after every edit, undo and redo, never kept as a running tally. The one thing the
-//! bytes cannot say, the construction an added megastructure row was written with, is kept
-//! beside its slot.
+//! holds after every edit, undo and redo, never kept as a running tally. Two things the
+//! bytes cannot say are kept beside them: the construction an added megastructure row was
+//! written with, by its slot, and what a precursor's add set beside its start. A start has no
+//! slot of its own, so the op's record holds those marks before and after it, as it does
+//! `meta`, and undo and redo put them back.
 
 use std::collections::{BTreeMap, HashMap};
 
 use crate::cst::Node;
 use crate::document::Document;
+use crate::emit::system::ANY_FLAG;
 use crate::entity::address;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{Appended, entity_id, read_appended};
 use crate::format::save::entity_at;
 use crate::keys;
-use crate::ops::MegastructureConstruction;
+use crate::ops::{MegastructureConstruction, PrecursorPlanet};
 use crate::overlay::{Anchor, Overlay};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index};
@@ -104,14 +107,56 @@ impl From<EntityKind> for Table {
     }
 }
 
-/// What the add that wrote a megastructure row gave it: its construction, and how many of
-/// the construction's effects it left out.
+/// What the add that wrote a megastructure row gave it: its construction and the planet flags
+/// it wrote on its body.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Written {
     pub construction: Option<MegastructureConstruction>,
-    pub left_out: u32,
-    /// The planet flags it wrote on its body.
     pub body_flags: Option<Vec<String>>,
+}
+
+/// What the add of a precursor to an empire set on planet `body` that was not there before.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct PrecursorMarks {
+    pub country: u32,
+    pub precursor: String,
+    pub body: u32,
+    /// What the start places, which needs the marks for as long as it stands.
+    pub places: PrecursorPlanet,
+    /// `surveyed_by`, naming the empire.
+    pub surveyed: bool,
+    /// The planet in the empire's `surveyed_deposit_holders`.
+    pub survey_listed: bool,
+    /// The countries whose `events.anomalies` held the planet already.
+    pub found_before: Vec<u32>,
+    /// The planet's `binary_flags` before the add set its `prevent_anomaly` bit; `None` when
+    /// the add did not set it.
+    pub prevent_anomaly: Option<BinaryFlagsBefore>,
+}
+
+/// A planet's `binary_flags` as it stood before an edit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum BinaryFlagsBefore {
+    /// The planet wrote none.
+    Absent,
+    Held {
+        value: u32,
+    },
+}
+
+impl BinaryFlagsBefore {
+    /// What a planet holding `flags`, `None` when it writes none, held.
+    pub fn of(flags: Option<u32>) -> Self {
+        flags.map_or(Self::Absent, |value| Self::Held { value })
+    }
+
+    /// The flags with `flag` set.
+    pub fn with(self, flag: u32) -> u32 {
+        match self {
+            Self::Absent => flag | ANY_FLAG,
+            Self::Held { value } => value | flag | ANY_FLAG,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -122,6 +167,8 @@ pub(crate) struct Added {
     /// or redo puts the same row back in the same slot, and no later row takes that slot: a
     /// megastructure is only ever appended, and an inserted slot is never reused.
     written: BTreeMap<Anchor, Written>,
+    /// One for each precursor on a planet an op added and none removed, in the order added.
+    precursors: Vec<PrecursorMarks>,
     /// Each inserted slot of a slot table holding an entry, with its id and whether it is
     /// a tombstone, so the allocator does not parse every added entry on each read.
     appended: BTreeMap<Anchor, (u32, bool)>,
@@ -133,6 +180,7 @@ impl Added {
             by_slot: BTreeMap::new(),
             by_id: BTreeMap::new(),
             written: BTreeMap::new(),
+            precursors: Vec::new(),
             appended: BTreeMap::new(),
         }
     }
@@ -157,6 +205,15 @@ impl Added {
         if let Some(slot) = self.get(EntityKind::Megastructure, id) {
             self.written.insert(slot, written);
         }
+    }
+
+    pub fn precursor_marks(&self) -> &[PrecursorMarks] {
+        &self.precursors
+    }
+
+    /// Make `marks` the precursors' marks, as an op, an undo or a redo leaves them.
+    pub fn set_precursor_marks(&mut self, marks: Vec<PrecursorMarks>) {
+        self.precursors = marks;
     }
 
     /// The slot standing for entity `id` of `table`, when an op wrote it.

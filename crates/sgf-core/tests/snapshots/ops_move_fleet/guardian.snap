@@ -3,11 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved Automated Dreadnought #146 from Ashimax #20 to Shcher-bak #272
-inverse: RestoreEntities "Undid: Moved Automated Dreadnought #146 from Ashimax #20 to Shcher-bak #272"
-  System 20 (1062 bytes)
-  System 272 (703 bytes)
-  Fleet 146 (6262 bytes)
-  Ship 853 (3145 bytes)
 
 --- gamestate
 +++ gamestate

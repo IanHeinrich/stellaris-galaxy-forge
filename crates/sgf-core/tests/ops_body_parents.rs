@@ -3,8 +3,7 @@
 //! them, and what a star parent refuses.
 
 use sgf_core::entity::EntityKind;
-use sgf_core::ops::Parent;
-use sgf_core::ops::{Op, Subject};
+use sgf_core::ops::Subject;
 use sgf_core::projections::galaxy::StarClasses;
 use sgf_core::views::details::BodyRole;
 
@@ -45,14 +44,6 @@ fn a_planet_made_a_moon_of_a_higher_id() {
         result.entry.description.to_string(),
         "Made planet Xu Nur III #588 a moon of Xu Nur IV #589"
     );
-    let Op::SetBodyParent {
-        body: 588,
-        parent: Parent::Centre,
-        ..
-    } = result.inverse
-    else {
-        panic!("the parent put back, not {:?}", result.inverse);
-    };
     let moon = planet(&session, 1, 588);
     assert_eq!((moon.parent, moon.moon), (Some(589), true));
     assert_near(offset(&session, 1, 588, 589), (0.0, 20.0), "the new moon");
@@ -90,18 +81,6 @@ fn a_moon_detached_from_its_planet() {
     assert_eq!(
         result.entry.description.to_string(),
         "Made moon Xu Nur IV a #590 a planet"
-    );
-    assert!(
-        matches!(
-            result.inverse,
-            Op::SetBodyParent {
-                body: 590,
-                parent: Parent::Body(589),
-                ..
-            }
-        ),
-        "{:?}",
-        result.inverse
     );
     let host = common::entity_text(&session, EntityKind::Planet, 589);
     assert!(!host.contains("moons="), "{host}");
@@ -243,19 +222,6 @@ fn a_planet_with_its_moon_made_a_planet_of_a_companion_star() {
         "Made planet Alpha Centauri I #330 a planet of star Proxima Centauri #327, with its moon \
          Alpha Centauri I a #331; set the inner radius of Alpha Centauri #278 from 330 to 360.02"
     );
-    let Op::Batch { ops, .. } = &result.inverse else {
-        panic!("a batch, not {:?}", result.inverse);
-    };
-    let Op::SetBodyParent {
-        body: 330,
-        parent: Parent::Centre,
-        radius,
-        angle,
-        ..
-    } = ops[0]
-    else {
-        panic!("the centre put back, not {:?}", ops[0]);
-    };
     let planet_330 = common::entity_text(&session, EntityKind::Planet, 330);
     assert!(planet_330.contains("\t\t\tmoon_of=327\n"), "{planet_330}");
     assert!(!planet_330.contains("\t\t\tbinary_flags="), "{planet_330}");
@@ -273,6 +239,8 @@ fn a_planet_with_its_moon_made_a_planet_of_a_companion_star() {
     );
 
     let original = open();
+    let (x, y) = at(&original, 278, 330);
+    let (radius, angle) = (x.hypot(y), y.atan2(x).to_degrees());
     session
         .apply(set_parent(278, 330, None, radius, angle))
         .expect("back to the centre");
@@ -298,17 +266,6 @@ fn a_companion_stars_planet_made_a_planet_of_the_centre() {
     assert_eq!(
         result.entry.description.to_string(),
         "Made planet Proxima Centauri b #328 a planet of the system's centre"
-    );
-    assert!(
-        matches!(
-            result.inverse,
-            Op::SetBodyParent {
-                parent: Parent::Body(327),
-                ..
-            }
-        ),
-        "{:?}",
-        result.inverse
     );
     let freed = common::entity_text(&session, EntityKind::Planet, 328);
     assert!(!freed.contains("moon_of"), "{freed}");

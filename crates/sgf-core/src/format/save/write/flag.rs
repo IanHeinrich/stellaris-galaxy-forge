@@ -2,8 +2,7 @@
 //! `country.<id>.flag.colors`, and the same values in the save's `meta`, which holds a
 //! copy of the player's flag for the load screen.
 //!
-//! Only the quoted values are rewritten; undo is still byte-exact, because history
-//! restores the bytes each write displaced rather than re-deriving them.
+//! Only the quoted values are rewritten.
 
 use crate::Span;
 use crate::cst::Node;
@@ -15,7 +14,7 @@ use crate::format::save::write::flag_colors::{
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{EmpireFlag, Op, OpError, ParseAt, Plan, Planned};
+use crate::ops::{EmpireFlag, OpError, ParseAt, Plan};
 use crate::session::Session;
 
 pub(crate) fn plan_set(
@@ -23,27 +22,23 @@ pub(crate) fn plan_set(
     s: &Session,
     country: u32,
     flag: &EmpireFlag,
-) -> Result<Planned, OpError> {
-    let Some(old) = write(plan, s, country, flag)? else {
+) -> Result<Message, OpError> {
+    if !write(plan, s, country, flag)? {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.empire_flag").arg("country", country.to_string()),
         ));
-    };
-    Ok(Planned {
-        description: Message::new("ops.set_empire_flag")
-            .arg("empire", named_country(&s.graph, country)),
-        inverse: Op::SetEmpireFlag { country, flag: old },
-    })
+    }
+    Ok(Message::new("ops.set_empire_flag").arg("empire", named_country(&s.graph, country)))
 }
 
-/// Make country `country`'s flag `flag`, and the player's in `meta` with it, returning the one
-/// it had, or `None` when it has this one.
+/// Make country `country`'s flag `flag`, and the player's in `meta` with it, returning false
+/// when it has this one already.
 pub(crate) fn write(
     plan: &mut Plan,
     s: &Session,
     country: u32,
     flag: &EmpireFlag,
-) -> Result<Option<EmpireFlag>, OpError> {
+) -> Result<bool, OpError> {
     for (what, text) in [
         ("errors.what.flag_category", &flag.icon_category),
         ("errors.what.flag_file", &flag.icon_file),
@@ -58,10 +53,10 @@ pub(crate) fn write(
     let node = entity
         .find(keys::FLAG, &edit.buf)
         .ok_or_else(|| edit.parse_error(entity.span().start, "no flag"))?;
-    let (old, values) = rewrite(node, &edit.buf, flag)
+    let values = rewrite(node, &edit.buf, flag)
         .map_err(|(offset, reason)| edit.parse_error(offset, reason))?;
     if values.is_empty() {
-        return Ok(None);
+        return Ok(false);
     }
     for (span, text) in values {
         edit.replace_span(span, text);
@@ -69,7 +64,7 @@ pub(crate) fn write(
     if s.graph.player_country == Some(country) {
         plan_meta(plan, &s.doc, flag)?;
     }
-    Ok(Some(old))
+    Ok(true)
 }
 
 /// Rewrite the player's flag in `meta` as [`write`] rewrites the country's. A `meta`
@@ -79,7 +74,7 @@ fn plan_meta(plan: &mut Plan, doc: &Document, flag: &EmpireFlag) -> Result<(), O
     let Some(node) = root.find(keys::FLAG, out.buf) else {
         return Ok(());
     };
-    let (_, values) = rewrite(node, out.buf, flag)
+    let values = rewrite(node, out.buf, flag)
         .map_err(|(offset, reason)| OpError::parse(ParseAt::Meta, offset, reason))?;
     for (span, text) in values {
         out.replace_span(span, text);
@@ -87,13 +82,9 @@ fn plan_meta(plan: &mut Plan, doc: &Document, flag: &EmpireFlag) -> Result<(), O
     Ok(())
 }
 
-/// The flag the `flag` block `node` of `buf` holds, and the quoted values to write for
-/// `new`, each only where it changes.
-fn rewrite(
-    node: &Node,
-    buf: &[u8],
-    new: &EmpireFlag,
-) -> Result<(EmpireFlag, Vec<(Span, String)>), Unreadable> {
+/// The quoted values that make the `flag` block `node` of `buf` hold `new`, each only where it
+/// changes.
+fn rewrite(node: &Node, buf: &[u8], new: &EmpireFlag) -> Result<Vec<(Span, String)>, Unreadable> {
     let value = |node: &Node| {
         let span = node
             .scalar_span()
@@ -118,14 +109,6 @@ fn rewrite(
             "flag.colors has fewer than two entries".to_owned(),
         ));
     }
-    let old = EmpireFlag {
-        icon_category: icon_category.1.clone(),
-        icon_file: icon_file.1.clone(),
-        background: background.1.clone(),
-        primary: entries[PRIMARY].1.clone(),
-        secondary: entries[SECONDARY].1.clone(),
-    };
-
     let mut writes = vec![
         (icon_category, &new.icon_category),
         (icon_file, &new.icon_file),
@@ -140,12 +123,11 @@ fn rewrite(
             }
         }
     }
-    let values = writes
+    Ok(writes
         .into_iter()
         .filter(|((_, old), new)| old != *new)
         .map(|((span, _), new)| (span, quoted(new)))
-        .collect();
-    Ok((old, values))
+        .collect())
 }
 
 /// The child `key` of `parent`, `path` naming it in the error when it is missing.

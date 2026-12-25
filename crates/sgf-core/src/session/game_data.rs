@@ -67,8 +67,8 @@ impl Session {
     }
 
     /// Refuse the edits `switches` turns off from the next op on, for the Stellaris version
-    /// `installed`, if one was found, and the Galaxy Forge version `app`. Undo, redo and
-    /// [`Self::apply_inverse`] never ask, so an edit already made can be taken back.
+    /// `installed`, if one was found, and the Galaxy Forge version `app`. Undo and
+    /// redo never ask, so an edit already made can be taken back.
     pub fn set_op_switches(
         &mut self,
         switches: Arc<OpSwitches>,

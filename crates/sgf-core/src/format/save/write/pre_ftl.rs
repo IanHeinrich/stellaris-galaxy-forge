@@ -1,6 +1,6 @@
-//! A pre-FTL country whose homeworld's system is deleted, which goes as the game's
-//! `remove_system` leaves it after a month: a tombstone in `country`, its leaders, its council
-//! seats, its situations and the spy networks on it or of it tombstones too, and the other countries'
+//! A pre-FTL country whose homeworld's system is deleted, which goes as the game's `remove_system`
+//! leaves it after a month: a tombstone in `country`, its leaders, its council seats, its
+//! situations and the spy networks on it or of it tombstones too, and the other countries'
 //! relations with it gone. Their intel on it is the game's to let stand.
 
 use crate::cst::Node;
@@ -10,8 +10,8 @@ use crate::format::save::added::{Table, rows_where};
 use crate::format::save::write::fleet_teardown::FleetTeardown;
 use crate::format::save::write::id_list::{drop_statements_naming, statements_naming};
 use crate::format::save::write::leaders::{drop_leaders, leaders};
-use crate::format::save::write::restore::{
-    IdLines, Saved, country_edit, live, live_where, tombstone_all, tombstoned,
+use crate::format::save::write::table_rows::{
+    IdLines, country_edit, live, live_where, tombstone_all, tombstoned,
 };
 use crate::format::save::write::teardown::some_id;
 use crate::keys;
@@ -27,7 +27,6 @@ use crate::session::Session;
 pub(crate) fn drop_dependents(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     country: u32,
     going: &FleetTeardown,
 ) -> Result<(), OpError> {
@@ -36,7 +35,7 @@ pub(crate) fn drop_dependents(
     let mut owned = read::ids(&found.node, keys::OWNED_LEADERS, found.src);
     owned.retain(|&leader| !going.takes_leader(leader));
     let led = leaders(doc, &owned)?;
-    drop_leaders(plan, s, saved, &led)?;
+    drop_leaders(plan, s, &led)?;
     let seats = naming(
         doc,
         SavedTable::CouncilPosition,
@@ -46,8 +45,7 @@ pub(crate) fn drop_dependents(
         &[keys::COUNTRY],
     )?;
     // A seat whose leader went has been edited above, so its tombstone goes over that.
-    for (table, id, anchor) in seats {
-        saved.keep(doc, table, id, anchor)?;
+    for (_, id, anchor) in seats {
         let bytes = tombstoned(doc, anchor, id)?;
         plan.supersede(doc, Subject::Record(anchor), anchor, bytes)?;
     }
@@ -67,8 +65,8 @@ pub(crate) fn drop_dependents(
         country,
         &[keys::OWNER, keys::TARGET],
     )?);
-    tombstone_all(plan, doc, saved, &dead)?;
-    leave_relations(plan, s, saved, country)
+    tombstone_all(plan, doc, &dead)?;
+    leave_relations(plan, s, country)
 }
 
 /// Write country `country` as its tombstone, over whatever the other writers of a deletion
@@ -76,11 +74,9 @@ pub(crate) fn drop_dependents(
 pub(crate) fn tombstone_country(
     plan: &mut Plan,
     doc: &Document,
-    saved: &mut Saved,
     country: u32,
 ) -> Result<(), OpError> {
     let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
-    saved.keep(doc, SavedTable::Country, country, found.anchor)?;
     let bytes = tombstoned(doc, found.anchor, country)?;
     plan.supersede(doc, Subject::Country(country), found.anchor, bytes)
 }
@@ -114,12 +110,7 @@ fn naming(
 }
 
 /// Take each other country's `relations_manager.relation` with country `country` out.
-fn leave_relations(
-    plan: &mut Plan,
-    s: &Session,
-    saved: &mut Saved,
-    country: u32,
-) -> Result<(), OpError> {
+fn leave_relations(plan: &mut Plan, s: &Session, country: u32) -> Result<(), OpError> {
     let doc = &s.doc;
     let lines = IdLines::new(keys::COUNTRY, &[country]);
     let others = rows_where(doc, Table::Entity(EntityKind::Country), |bytes| {
@@ -139,7 +130,7 @@ fn leave_relations(
         if !related {
             continue;
         }
-        let edit = country_edit(plan, doc, saved, other.id)?;
+        let edit = country_edit(plan, doc, other.id)?;
         if let Some(manager) = edit
             .entity()?
             .find(keys::RELATIONS_MANAGER, &edit.buf)

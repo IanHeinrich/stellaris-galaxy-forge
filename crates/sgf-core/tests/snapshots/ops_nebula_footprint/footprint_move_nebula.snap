@@ -4,7 +4,6 @@ expression: value
 ---
 Moved Nythran Expanse to (-328.98, -56.62); its radius now covers 3 systems (was 4)
 touched: [372, 444, 504]
-inverse: Batch { description: "Undo of \"Moved Nythran Expanse to (-328.98, -56.62); its radius now covers 3 systems (was 4)\"", ops: [MoveNebula { index: 5, x: -338.98, y: -66.62 }, SetNebulaFootprints { footprints: [NebulaFootprint { system: 372, cloud: Some(NebulaCloud { id: 326, kind: "turbulent_nebula_2" }), cloaking: true, turbulent: true }, NebulaFootprint { system: 444, cloud: Some(NebulaCloud { id: 323, kind: "nebula_2" }), cloaking: true, turbulent: false }] }] }
 … and 3 other issues
 
 --- gamestate

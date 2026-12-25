@@ -207,7 +207,7 @@ fn a_plain_weight_with_the_markers_shape_is_still_a_block_of_modifiers() {
     assert_eq!(common::current(&session), text.as_bytes());
 
     // The base alone is the editor's to clear, and the modifier stays.
-    let result = session
+    session
         .apply(Op::SetSpawnWeight {
             system: 7,
             base: None,
@@ -218,6 +218,11 @@ fn a_plain_weight_with_the_markers_shape_is_still_a_block_of_modifiers() {
             .windows(b"modifier = { add = 100000 }".len())
             .any(|w| w == b"modifier = { add = 100000 }")
     );
-    session.apply(result.inverse).expect("apply the inverse");
+    session
+        .apply(Op::SetSpawnWeight {
+            system: 7,
+            base: Some(10.0),
+        })
+        .expect("set it again");
     assert_eq!(common::current(&session), text.as_bytes());
 }

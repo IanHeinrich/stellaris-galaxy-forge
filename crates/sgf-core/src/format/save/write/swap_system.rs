@@ -9,14 +9,15 @@ use std::collections::BTreeMap;
 
 use crate::cst::Node;
 use crate::format::save::write::lanes::{new_block_at, retarget_entries, retargets};
-use crate::format::save::write::nebula::{plan_membership, restoring};
+use crate::format::save::write::nebula::plan_membership;
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::system_height::write_height;
 use crate::keys;
+use crate::message::Message;
 use crate::ops::rules::nebula::describe_membership;
 use crate::ops::rules::systems::decide_swap;
 use crate::ops::rules::with_clauses;
-use crate::ops::{Edit, OpError, Plan, Planned};
+use crate::ops::{Edit, OpError, Plan};
 use crate::session::Session;
 
 pub(crate) fn plan_swap(
@@ -24,7 +25,7 @@ pub(crate) fn plan_swap(
     s: &Session,
     system: u32,
     with: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let swap = decide_swap(&s.graph, system, with)?;
     let renamed = swap.renamed();
     let spots = [
@@ -48,15 +49,11 @@ pub(crate) fn plan_swap(
             retarget_entries(plan.edit(&s.doc, id)?, &renamed)?;
         }
     }
-    let (membership, had) = plan_membership(plan, s, &swap.moves)?;
-    let description = with_clauses(
+    let membership = plan_membership(plan, s, &swap.moves)?;
+    Ok(with_clauses(
         swap.describe(),
         describe_membership(&s.graph, &membership, true),
-    );
-    Ok(Planned {
-        inverse: restoring(swap.inverse(), had, &description),
-        description,
-    })
+    ))
 }
 
 /// What one system's entity says of the spot it stands at, as the text it is written as.

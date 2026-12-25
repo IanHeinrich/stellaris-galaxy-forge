@@ -3,11 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #11 (interstellar_assembly_ruined) in Eibriri #9
-inverse: RestoreEntities "Restored megastructure #11 (interstellar_assembly_ruined)"
-  System 9 (986 bytes)
-  Planet 829 (587 bytes)
-  Megastructure 11 (228 bytes)
-  DeadMegastructures 0 (24 bytes)
 
 --- gamestate
 +++ gamestate

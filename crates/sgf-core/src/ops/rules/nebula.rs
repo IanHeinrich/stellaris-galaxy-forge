@@ -10,8 +10,8 @@
 
 use crate::emit::{coord, rounded};
 use crate::message::Message;
+use crate::ops::OpError;
 use crate::ops::rules::{check_name, named, systems, with_clauses};
-use crate::ops::{Op, OpError};
 use crate::projections::galaxy::{GalaxyGraph, Nebula, nearest_prospective};
 use crate::projections::name::NameTemplate;
 
@@ -36,9 +36,7 @@ pub(crate) struct Prospect {
 /// Where a cloud stands and where it is going, with the systems its radius reaches on
 /// either side of the move.
 pub(crate) struct NebulaMove {
-    pub index: usize,
     pub name: String,
-    pub from: (f64, f64),
     /// The centre as it will be written, rounded to the five decimals the file holds.
     pub to: (f64, f64),
     pub covered_before: usize,
@@ -62,7 +60,7 @@ pub(crate) struct NebulaAdd {
 pub(crate) struct NebulaRemove {
     pub index: usize,
     pub name: String,
-    /// The cloud as it stands, for the inverse.
+    /// The cloud as it stands.
     pub nebula: Nebula,
     pub changes: Vec<Membership>,
 }
@@ -110,9 +108,7 @@ pub(crate) fn decide_move(
             .count()
     };
     Ok(NebulaMove {
-        index,
         name: nebula.display_name(),
-        from: (nebula.x, nebula.y),
         to,
         covered_before: reaches(nebula.x, nebula.y),
         covered_after: reaches(to.0, to.1),
@@ -312,14 +308,6 @@ impl NebulaMove {
             .arg("systems", systems(self.covered_after))
             .arg("before", self.covered_before)
     }
-
-    pub fn inverse(&self) -> Op {
-        Op::MoveNebula {
-            index: self.index,
-            x: self.from.0,
-            y: self.from.1,
-        }
-    }
 }
 
 impl NebulaAdd {
@@ -338,10 +326,6 @@ impl NebulaAdd {
         };
         with_clauses(added, [covers])
     }
-
-    pub fn inverse(&self) -> Op {
-        Op::RemoveNebula { index: self.index }
-    }
 }
 
 impl NebulaRemove {
@@ -359,15 +343,6 @@ impl NebulaRemove {
                 with_clauses(released, joins_elsewhere(graph, &self.changes, self.index)),
             )
     }
-
-    pub fn inverse(&self) -> Op {
-        Op::AddNebula {
-            x: self.nebula.x,
-            y: self.nebula.y,
-            radius: self.nebula.radius,
-            name: (!self.nebula.name.key.is_empty()).then(|| self.nebula.name.key.clone()),
-        }
-    }
 }
 
 impl NebulaName {
@@ -381,13 +356,6 @@ impl NebulaName {
             .then(|| Message::new("ops.clause.dropped_name_variables"));
         with_clauses(renamed, dropped)
     }
-
-    pub fn inverse(&self) -> Op {
-        Op::RenameNebula {
-            index: self.index,
-            name: self.from.clone(),
-        }
-    }
 }
 
 impl NebulaRadius {
@@ -397,13 +365,6 @@ impl NebulaRadius {
             .arg("radius", coord(self.to))
             .arg("before", coord(self.from));
         with_clauses(set, traffic(&self.changes, self.index))
-    }
-
-    pub fn inverse(&self) -> Op {
-        Op::SetNebulaRadius {
-            index: self.index,
-            radius: self.from,
-        }
     }
 }
 

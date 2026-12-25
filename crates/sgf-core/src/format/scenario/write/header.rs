@@ -13,7 +13,7 @@ use crate::format::scenario::header_counts::KEYS;
 use crate::format::scenario::index::{ENTITY_KEYS, HeaderStmt};
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, open_quote};
-use crate::ops::{Emitted, Op, OpError, ParseAt, Plan, Planned, Subject, blank_slot};
+use crate::ops::{Emitted, OpError, ParseAt, Plan, Subject, blank_slot};
 use crate::overlay::Anchor;
 use crate::session::Session;
 
@@ -22,7 +22,7 @@ pub(super) fn set_field(
     s: &Session,
     key: &str,
     value: Option<&str>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let header = &index(&s.doc).header;
     let stmt = header.get(key).cloned();
     let lines: Vec<u32> = header.all(key).map(|held| held.field.line).collect();
@@ -41,8 +41,8 @@ pub(super) fn set_field(
                 }
             }
         }
-        // Which of a repeated key's statements the inverse would put back is not the one
-        // this removed: the survivor takes the first slot the moment it is gone.
+        // The game reads a repeated key's first statement, so taking that one out would hand
+        // its place to the next.
         (None, Some(_)) if lines.len() > 1 => Err(refuse(
             at,
             format!(
@@ -60,14 +60,12 @@ pub(super) fn set_field(
     }
 }
 
-/// Every entry written as [`set_field`] writes one with `Some`, as one undo step: the
-/// inverse carries the raw text each key displaced, and nothing for a key the header
-/// lacked.
+/// Every entry written as [`set_field`] writes one with `Some`, as one undo step.
 pub(super) fn set_fields(
     plan: &mut Plan,
     s: &Session,
     entries: &[(String, String)],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if entries.is_empty() {
         return Err(OpError::NoEntries);
     }
@@ -80,27 +78,16 @@ pub(super) fn set_fields(
             ));
         }
     }
-    let mut previous = Vec::with_capacity(entries.len());
     for (key, value) in entries {
-        let planned = set_field(plan, s, key, Some(value))?;
-        if let Op::SetHeaderField {
-            key,
-            value: Some(value),
-        } = planned.inverse
-        {
-            previous.push((key, value));
-        }
+        set_field(plan, s, key, Some(value))?;
     }
     let counts = seen.len() == KEYS.len() && KEYS.iter().all(|key| seen.contains(key));
-    Ok(Planned {
-        description: match counts {
-            true => Message::new("ops.updated_empire_counts"),
-            false => Message::new("ops.set").arg(
-                "what",
-                Message::new("counts.header_key").count(entries.len()),
-            ),
-        },
-        inverse: Op::SetHeaderKeys { entries: previous },
+    Ok(match counts {
+        true => Message::new("ops.updated_empire_counts"),
+        false => Message::new("ops.set").arg(
+            "what",
+            Message::new("counts.header_key").count(entries.len()),
+        ),
     })
 }
 
@@ -112,7 +99,7 @@ pub(super) fn set_list(
     s: &Session,
     key: &str,
     values: &[String],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let header = &index(&s.doc).header;
     let existing: Vec<HeaderStmt> = header.all(key).cloned().collect();
     let values: Vec<&str> = values.iter().map(|value| value.trim()).collect();
@@ -143,15 +130,9 @@ pub(super) fn set_list(
     for raw in values.iter().skip(existing.len()) {
         insert(plan, key, raw, at, indent.clone(), eol);
     }
-    Ok(Planned {
-        description: Message::new("ops.set_header_list")
-            .arg("key", key)
-            .count(values.len()),
-        inverse: Op::SetHeaderList {
-            key: key.to_owned(),
-            values: existing.into_iter().map(|held| held.field.value).collect(),
-        },
-    })
+    Ok(Message::new("ops.set_header_list")
+        .arg("key", key)
+        .count(values.len()))
 }
 
 /// Where a statement written after the one at `anchor` goes: the start of its next line,
@@ -185,16 +166,13 @@ fn rewrite(
     key: &str,
     raw: &str,
     stmt: &HeaderStmt,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let edit = plan.edit_header(&s.doc, stmt.anchor)?;
     let span = edit.entity()?.value_span();
     edit.splices.push((span.range(), raw.as_bytes().to_vec()));
-    Ok(Planned {
-        description: Message::new("ops.set_header")
-            .arg("key", key)
-            .arg("value", raw),
-        inverse: was(key, Some(stmt.field.value.clone())),
-    })
+    Ok(Message::new("ops.set_header")
+        .arg("key", key)
+        .arg("value", raw))
 }
 
 fn eol_at(s: &Session, at: usize) -> &'static [u8] {
@@ -208,32 +186,19 @@ fn insert(
     at: usize,
     indent: Vec<u8>,
     eol: &[u8],
-) -> Planned {
+) -> Message {
     let mut text = indent;
     text.extend_from_slice(format!("{key} = {raw}").as_bytes());
     text.extend_from_slice(eol);
     plan.emit(Emitted::Header, at, text);
-    Planned {
-        description: Message::new("ops.added_header")
-            .arg("key", key)
-            .arg("value", raw),
-        inverse: was(key, None),
-    }
+    Message::new("ops.added_header")
+        .arg("key", key)
+        .arg("value", raw)
 }
 
-fn remove(plan: &mut Plan, s: &Session, key: &str, stmt: &HeaderStmt) -> Result<Planned, OpError> {
+fn remove(plan: &mut Plan, s: &Session, key: &str, stmt: &HeaderStmt) -> Result<Message, OpError> {
     plan.erase(&s.doc, Subject::Header(stmt.anchor), stmt.anchor)?;
-    Ok(Planned {
-        description: Message::new("ops.removed_header").arg("key", key),
-        inverse: was(key, Some(stmt.field.value.clone())),
-    })
-}
-
-fn was(key: &str, value: Option<String>) -> Op {
-    Op::SetHeaderField {
-        key: key.to_owned(),
-        value,
-    }
+    Ok(Message::new("ops.removed_header").arg("key", key))
 }
 
 /// A key is written as it stands, so it has to be one bare token, and never one of the

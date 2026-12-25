@@ -7,7 +7,6 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::format::save::added::{Table, row};
 use crate::keys;
-use crate::ops::LineCoordinate;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
@@ -19,16 +18,6 @@ pub(crate) struct Stood {
     /// Its coordinate's `origin`; `None` for the null id.
     pub origin: Option<u32>,
     pub anchor: Anchor,
-}
-
-impl Stood {
-    /// Where the entry stands, as an inverse writes it back.
-    pub fn coordinate(&self) -> LineCoordinate {
-        LineCoordinate {
-            at: self.line.at,
-            origin: self.origin,
-        }
-    }
 }
 
 /// The ids system `node` lists in its `orbital_line`, in order.

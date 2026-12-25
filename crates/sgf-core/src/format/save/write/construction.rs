@@ -9,15 +9,13 @@
 
 use std::collections::BTreeMap;
 
-use crate::emit::system::{DepositEntry, deposit_entry};
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row};
-use crate::format::save::alloc::SlotTable;
-use crate::format::save::write::id_list::{Emptied, append, items, statement, unlist};
+use crate::format::save::write::construction_deposits::{
+    Written, find_deposits, swap_deposits, take_back_deposits,
+};
 use crate::format::save::write::megastructure_links;
 use crate::format::save::write::place::{self, Place};
-use crate::format::save::write::restore::tombstoned;
-use crate::format::save::write::shared::write_slot;
+use crate::format::save::write::shared::FreedDeposits;
+use crate::format::save::write::table_rows::Gone;
 use crate::format::save::write::timed_modifiers::{End, ItemEdit, set_items};
 use crate::format::save::write::variables;
 use crate::format::save::{planet_entity, planet_statement, planet_system};
@@ -26,10 +24,9 @@ use crate::message::Message;
 use crate::ops::rules::modifiers::{check_timed, listed_once};
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{
-    ConstructionDeposit, ConstructionModifier, Edit, Emitted, MegastructureConstruction,
-    ModifierHost, OpError, Plan, RefusedStructure, Subject, VariableStep,
+    ConstructionDeposit, ConstructionModifier, Edit, MegastructureConstruction, ModifierHost,
+    OpError, Plan, RefusedStructure, VariableStep,
 };
-use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
 
@@ -87,7 +84,7 @@ fn in_system(s: &Session, system: u32, body: u32) -> Result<(), OpError> {
 }
 
 /// Whether body `body` is one the file held that a deletion has since left as `<id>=none`.
-fn deleted(s: &Session, body: u32) -> Result<bool, OpError> {
+pub(crate) fn deleted(s: &Session, body: u32) -> Result<bool, OpError> {
     match planet_entity(&s.doc, body) {
         Ok(_) => Ok(false),
         Err(OpError::UnknownPlanet(_)) => Ok(planet_statement(&s.doc, body)?.is_some()),
@@ -97,7 +94,7 @@ fn deleted(s: &Session, body: u32) -> Result<bool, OpError> {
 
 /// Whether body `body` still stands in `system`: false once the save no longer holds it or
 /// it stands elsewhere. A body the save cannot read is an error.
-fn still_in(s: &Session, system: u32, body: u32) -> Result<bool, OpError> {
+pub(crate) fn still_in(s: &Session, system: u32, body: u32) -> Result<bool, OpError> {
     match in_system(s, system, body) {
         Ok(()) => Ok(true),
         Err(OpError::UnknownPlanet(_) | OpError::NotABody { .. }) => Ok(false),
@@ -188,14 +185,13 @@ pub(crate) fn write_modifiers(
 /// Change what the build of one type leaves in `system` and on `owner` for what another's
 /// leaves: take back `going`, its deposits whoever wrote them, and write `coming`. A modifier
 /// or deposit in both stays as it is, and a variable in both changes by the difference.
-/// Returns what went and what came.
 pub(crate) fn change(
     plan: &mut Plan,
     s: &Session,
     system: u32,
     owner: Option<u32>,
     [going, coming]: [&MegastructureConstruction; 2],
-) -> Result<[MegastructureConstruction; 2], OpError> {
+) -> Result<(), OpError> {
     let stays = |item: &ConstructionModifier| {
         coming
             .modifiers
@@ -210,27 +206,14 @@ pub(crate) fn change(
     let coming_deposits = besides(&coming.deposits, &going.deposits);
     let taking = find_deposits(s, system, &going_deposits, Written::Ever)?;
     swap_deposits(plan, s, system, &taking, &coming_deposits)?;
-    let mut lowered = Vec::new();
-    let mut raised = Vec::new();
     if let Some(owner) = owner {
         let lowering = beyond(&going.variables, &coming.variables);
-        raised = beyond(&coming.variables, &going.variables);
-        if !lowering.is_empty() || !raised.is_empty() {
-            lowered = variables::change(plan, s, owner, [&lowering, &raised])?;
+        let raising = beyond(&coming.variables, &going.variables);
+        if !lowering.is_empty() || !raising.is_empty() {
+            variables::change(plan, s, owner, [&lowering, &raising])?;
         }
     }
-    Ok([
-        MegastructureConstruction {
-            modifiers: took,
-            deposits: taking.into_iter().map(|(d, _, _)| d.clone()).collect(),
-            variables: lowered,
-        },
-        MegastructureConstruction {
-            modifiers: wrote,
-            deposits: coming_deposits,
-            variables: raised,
-        },
-    ])
+    Ok(())
 }
 
 /// `deposits` without one for each alike in `others`.
@@ -325,174 +308,57 @@ pub(crate) fn write_rest(
     Ok(())
 }
 
-/// Take the deposits `going` out of the save and write `coming`, each planet's list changed in
-/// one edit. An added deposit gives its slot back, and one of the file's leaves a tombstone.
-fn swap_deposits(
-    plan: &mut Plan,
-    s: &Session,
-    system: u32,
-    going: &[(&ConstructionDeposit, u32, Anchor)],
-    coming: &[ConstructionDeposit],
-) -> Result<(), OpError> {
-    if going.is_empty() && coming.is_empty() {
-        return Ok(());
-    }
-    let doc = &s.doc;
-    let mut table = SlotTable::deposits(doc)?;
-    let mut lists: BTreeMap<u32, [Vec<u32>; 2]> = BTreeMap::new();
-    let mut freed = false;
-    for &(deposit, id, anchor) in going.iter().rev() {
-        let subject = Subject::Record(anchor);
-        if doc.added().get(EntityKind::Deposit, id).is_some() {
-            table.free(plan, doc, subject, id, anchor)?;
-            freed = true;
-        } else {
-            plan.replace(doc, subject, anchor, tombstoned(doc, anchor, id)?)?;
-        }
-        if still_in(s, system, deposit.body)? {
-            lists.entry(deposit.body).or_default()[0].push(id);
-        }
-    }
-    for deposit in coming {
-        let slot = table.take();
-        let id = slot.id();
-        let entry = DepositEntry {
-            id,
-            kind: &deposit.kind,
-            holder: deposit.body,
-        };
-        write_slot(plan, doc, slot, &mut table, Emitted::Record, |indent| {
-            deposit_entry(indent, &entry)
-        })?;
-        if !deleted(s, deposit.body)? {
-            lists.entry(deposit.body).or_default()[1].push(id);
-        }
-    }
-    if freed {
-        table.settle(plan, doc)?;
-    }
-    for (body, [out, into]) in lists {
-        relist(plan.edit_planet(doc, body, system)?, &out, &into)?;
-    }
-    Ok(())
-}
+/// What a row's construction wrote, with the row's system and owner.
+pub(crate) type Built<'c> = (u32, Option<u32>, &'c MegastructureConstruction);
 
-/// Take `out` out of the planet's `deposits` and put `into` last there.
-fn relist(edit: &mut Edit, out: &[u32], into: &[u32]) -> Result<(), OpError> {
-    let block = edit.entity()?.find(keys::DEPOSITS, &edit.buf).cloned();
-    let Some(block) = block.filter(|_| !out.is_empty() && !into.is_empty()) else {
-        unlist(edit, keys::DEPOSITS, out, Emptied::Drop)?;
-        return append(edit, &place::planet::DEPOSITS, into);
-    };
-    let mut ids: Vec<u32> = items(edit, &block).into_iter().map(|(id, _)| id).collect();
-    ids.retain(|id| !out.contains(id));
-    ids.extend(into);
-    let text = statement(&edit.indent(block.span().start), keys::DEPOSITS, &ids);
-    edit.bytes().replace_statement(block.span(), &text);
-    Ok(())
-}
-
-/// Take back what `construction` wrote in `system` and on `owner`, as much of it as is still
-/// there, and return that much.
+/// Take back what the constructions `built` wrote in their systems and on their owners, as much
+/// of it as is still there and `gone` does not take whole, and return that much. The caller
+/// settles `freed`.
 pub(crate) fn take_back(
     plan: &mut Plan,
     s: &Session,
-    system: u32,
-    owner: Option<u32>,
-    construction: &MegastructureConstruction,
+    built: &[Built],
+    gone: Gone,
+    freed: &mut FreedDeposits,
 ) -> Result<MegastructureConstruction, OpError> {
-    let mut kept = MegastructureConstruction {
-        modifiers: held_there(plan, s, system, &construction.modifiers, true)?,
-        ..MegastructureConstruction::default()
-    };
-    swap_modifiers(plan, s, system, [&kept.modifiers, &[]])?;
-    let deposits = find_deposits(s, system, &construction.deposits, Written::ThisSession)?;
-    swap_deposits(plan, s, system, &deposits, &[])?;
-    kept.deposits = deposits.into_iter().map(|(d, _, _)| d.clone()).collect();
-
-    if let Some(owner) = owner
-        && !construction.variables.is_empty()
-    {
-        kept.variables = variables::take_back(plan, s, owner, &construction.variables)?;
-    }
-    Ok(kept)
-}
-
-/// Which deposits [`find_deposits`] looks among.
-#[derive(Clone, Copy, PartialEq)]
-enum Written {
-    ThisSession,
-    Ever,
-}
-
-/// For each of `deposits`, a deposit of its type on its body, latest first taken, with its id
-/// and slot; one no longer there is left out. A body deleted since leaves its added deposits
-/// behind, so they are found by the holder they name.
-fn find_deposits<'c>(
-    s: &Session,
-    system: u32,
-    deposits: &'c [ConstructionDeposit],
-    written: Written,
-) -> Result<Vec<(&'c ConstructionDeposit, u32, Anchor)>, OpError> {
-    let table = Table::Entity(EntityKind::Deposit);
-    let mut taken: Vec<u32> = Vec::new();
-    let mut found = Vec::new();
-    for deposit in deposits {
-        let ids = if still_in(s, system, deposit.body)? {
-            let (node, src) = planet_entity(&s.doc, deposit.body)?;
-            read::ids(&node, keys::DEPOSITS, src)
-        } else {
-            held_by(s, deposit.body)?
-        };
-        let mut pick = None;
-        for id in ids.into_iter().rev() {
-            let added = s.doc.added().get(table, id).is_some();
-            if taken.contains(&id) || (written == Written::ThisSession && !added) {
-                continue;
-            }
-            let Some(entry) = row(&s.doc, table, id)? else {
-                continue;
+    // One entity is edited once whatever the number of rows that wrote on it.
+    let mut systems: BTreeMap<u32, MegastructureConstruction> = BTreeMap::new();
+    let mut owners: BTreeMap<u32, Vec<VariableStep>> = BTreeMap::new();
+    for &(system, owner, construction) in built {
+        let all = systems.entry(system).or_default();
+        for item in &construction.modifiers {
+            let stays = match item.on {
+                ModifierHost::System => gone.systems.contains(&system),
+                ModifierHost::Body { body } => gone.planets.contains(&body),
             };
-            if read::scalar(&entry.node, keys::TYPE, entry.src) == Some(deposit.kind.as_str()) {
-                pick = Some((id, entry.anchor));
-                break;
+            if !stays && !all.modifiers.contains(item) {
+                all.modifiers.push(item.clone());
             }
         }
-        if let Some((id, anchor)) = pick {
-            taken.push(id);
-            found.push((deposit, id, anchor));
-        }
-    }
-    Ok(found)
-}
-
-/// The ids of the added deposits whose holder is planet `body`, lowest first.
-fn held_by(s: &Session, body: u32) -> Result<Vec<u32>, OpError> {
-    let table = Table::Entity(EntityKind::Deposit);
-    let mut ids: Vec<u32> = s.doc.added().entries(table).map(|(id, _)| id).collect();
-    ids.sort_unstable();
-    let mut held = Vec::new();
-    for id in ids {
-        let Some(entry) = row(&s.doc, table, id)? else {
+        let deposits = construction.deposits.iter();
+        let left = deposits.filter(|deposit| !gone.planets.contains(&deposit.body));
+        all.deposits.extend(left.cloned());
+        let Some(owner) = owner else {
             continue;
         };
-        let holder = entry
-            .node
-            .find(keys::DEPOSIT_HOLDER, entry.src)
-            .and_then(|holder| read::scalar_u32(holder, keys::ID, entry.src));
-        if holder == Some(body) {
-            held.push(id);
+        for step in &construction.variables {
+            let steps = owners.entry(owner).or_default();
+            match steps.iter_mut().find(|s| s.variable == step.variable) {
+                Some(held) => held.by = held.by.saturating_add(step.by),
+                None => steps.push(step.clone()),
+            }
         }
     }
-    Ok(held)
-}
-
-/// The construction the add that wrote row `megastructure` this session gave it, and how
-/// many of its effects it left out, as the document keeps them beside the row.
-pub(crate) fn of_session(
-    s: &Session,
-    megastructure: u32,
-) -> Option<(Option<MegastructureConstruction>, u32)> {
-    let written = s.doc.added().written(megastructure)?;
-    Some((written.construction.clone(), written.left_out))
+    let mut kept = MegastructureConstruction::default();
+    for (&system, all) in &systems {
+        let modifiers = held_there(plan, s, system, &all.modifiers, true)?;
+        swap_modifiers(plan, s, system, [&modifiers, &[]])?;
+        kept.modifiers.extend(modifiers);
+        (kept.deposits).extend(take_back_deposits(plan, s, system, &all.deposits, freed)?);
+    }
+    for (owner, steps) in owners {
+        kept.variables
+            .extend(variables::take_back(plan, s, owner, &steps)?);
+    }
+    Ok(kept)
 }

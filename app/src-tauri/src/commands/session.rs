@@ -343,7 +343,6 @@ pub async fn apply_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<EditResul
 /// Why `op` would be refused, or `None` when it would apply. The session is left as it was.
 #[tauri::command]
 pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<Message>, SgfError> {
-    op.check_sendable()?;
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
         let op = GameData::with_class_rules(gd.as_deref(), op)?;
@@ -357,7 +356,6 @@ pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<Me
 /// is left as it was.
 #[tauri::command]
 pub async fn describe_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Message, SgfError> {
-    op.check_sendable()?;
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
         let op = GameData::with_class_rules(gd.as_deref(), op)?;

@@ -1,9 +1,8 @@
 //! Renaming a save planet on the 4.5 and the 4.4 sample: the name it is written with, the
-//! copy of it each moon holds, undo and the inverse putting back the bytes as opened, and
-//! what the op refuses.
+//! copy of it each moon holds, undo putting back the bytes as opened, and what the op
+//! refuses.
 
 use sgf_core::entity::get_planet_page;
-use sgf_core::ops::NewName;
 use sgf_core::ops::{Op, OpError, StarEdit};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
@@ -16,7 +15,7 @@ use common::{current, open, open_4_5};
 fn rename(planet: u32, name: &str) -> Op {
     Op::RenameBody {
         body: planet,
-        name: NewName::Literal(name.to_owned()),
+        name: name.to_owned(),
     }
 }
 
@@ -62,7 +61,7 @@ type Case = (fn() -> Session, u32, &'static [u32]);
 /// and its moon (810), which names the star two levels down; Olbers II (5172) and its moon
 /// on 4.4; a colonised capital with no moons (18).
 #[test]
-fn a_planet_and_its_moons_take_the_new_name_and_the_inverse_puts_back_the_bytes() {
+fn a_planet_and_its_moons_take_the_new_name_and_undo_puts_back_the_bytes() {
     let cases: [Case; 4] = [
         (open_4_5, 140, &[141]),
         (open_4_5, 809, &[810]),
@@ -77,7 +76,7 @@ fn a_planet_and_its_moons_take_the_new_name_and_the_inverse_puts_back_the_bytes(
             assert_eq!(parent_copy(&session, moon), old, "{label}: moon {moon}");
         }
 
-        let result = round_trip_step(&mut session, &label, rename(planet, "Nova Terra"));
+        round_trip_step(&mut session, &label, rename(planet, "Nova Terra"));
         assert_eq!(name(&session, planet), literal("Nova Terra"), "{label}");
         for &moon in moons {
             assert_eq!(
@@ -87,7 +86,7 @@ fn a_planet_and_its_moons_take_the_new_name_and_the_inverse_puts_back_the_bytes(
             );
         }
 
-        session.apply(result.inverse).expect("apply the inverse");
+        session.undo().expect("undo").expect("an edit");
         assert_eq!(current(&session), session.doc().original(), "{label}");
         assert_eq!(name(&session, planet), old, "{label}");
     }
@@ -154,24 +153,6 @@ fn what_a_rename_refuses() {
         let error = session.apply(op).expect_err(message);
         assert!(error.to_string().contains(message), "{error}");
     }
-    let bad_block = Op::RenameBody {
-        body: 140,
-        name: NewName::Block {
-            value: "key=\"Nova Terra\"".to_owned(),
-            name: "Nova Terra".to_owned(),
-        },
-    };
-    let error = session.apply(bad_block).expect_err("not a block");
-    assert!(matches!(error, OpError::InvalidText { .. }), "{error}");
-    let trailing = Op::RenameBody {
-        body: 140,
-        name: NewName::Block {
-            value: "{ key=\"Nova Terra\" } # }".to_owned(),
-            name: "Nova Terra".to_owned(),
-        },
-    };
-    let error = session.apply(trailing).expect_err("text after the block");
-    assert!(matches!(error, OpError::InvalidText { .. }), "{error}");
     for star in [584, 619] {
         let error = session
             .apply(rename(star, "Nova Terra"))

@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set AassocB #234881046's energy from 0 to 100
-inverse: SetStoredResource { country: 234881046, resource: "energy", amount: 0.0, after: [] }
 
 --- gamestate
 +++ gamestate

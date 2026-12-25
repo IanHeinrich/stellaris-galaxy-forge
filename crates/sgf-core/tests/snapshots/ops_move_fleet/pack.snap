@@ -3,19 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved Space Amoeba plural #175 from Kiram #58 to Yonnoks Maw #570, in orbit of star Yonnoks Maw #5977
-inverse: RestoreEntities "Undid: Moved Space Amoeba plural #175 from Kiram #58 to Yonnoks Maw #570, in orbit of star Yonnoks Maw #5977"
-  System 58 (830 bytes)
-  System 570 (636 bytes)
-  Fleet 175 (2265 bytes)
-  Ship 1035 (1421 bytes)
-  Ship 1036 (1421 bytes)
-  Ship 1037 (1423 bytes)
-  Ship 1038 (1423 bytes)
-  Ship 1039 (1419 bytes)
-  Ship 1040 (1417 bytes)
-  Ship 1041 (1421 bytes)
-  Ship 1042 (1419 bytes)
-  Ship 1043 (1417 bytes)
 
 --- gamestate
 +++ gamestate

@@ -68,22 +68,7 @@ fn free(system: u32, kind: &str, bypass: &str, active: bool) -> Op {
 }
 
 pub(crate) fn remove(megastructure: u32) -> Op {
-    Op::RemoveMegastructure {
-        megastructure,
-        construction: None,
-        left_out: 0,
-        body_flags: None,
-    }
-}
-
-/// The inverse of an add of row `megastructure` on a body, which wrote the planet flags `flags`.
-fn removing(megastructure: u32, flags: &[&str]) -> Op {
-    Op::RemoveMegastructure {
-        megastructure,
-        construction: None,
-        left_out: 0,
-        body_flags: Some(flags.iter().map(|flag| (*flag).to_owned()).collect()),
-    }
+    Op::RemoveMegastructure { megastructure }
 }
 
 fn megastructures(session: &Session, system: u32) -> Vec<MegastructureSummary> {
@@ -100,7 +85,6 @@ fn megastructures(session: &Session, system: u32) -> Vec<MegastructureSummary> {
 fn a_science_nexus_added_on_a_gas_giant() {
     let mut session = open_4_5();
     let result = snapshot_step(&mut session, "megastructure_nexus_added", sol_nexus());
-    assert_eq!(result.inverse, removing(16, &["has_megastructure"]));
     assert_eq!(result.details_stale, [ALARI]);
     let added = megastructures(&session, ALARI);
     let nexus = added.iter().find(|m| m.id == 16).expect("row 16");
@@ -157,12 +141,11 @@ fn two_relays_in_neighbouring_systems_connect_both_ways() {
     session
         .apply(free(0, "hyper_relay", "relay_bypass", true))
         .expect("the first relay");
-    let result = snapshot_step(
+    snapshot_step(
         &mut session,
         "megastructure_relays_added",
         free(148, "hyper_relay", "relay_bypass", true),
     );
-    assert_eq!(result.inverse, remove(17));
     for system in [0, 148] {
         assert!(session.graph().bypasses.contains(&BypassLink::Other {
             system,
@@ -191,13 +174,12 @@ fn a_gateway_connects_to_every_other_gateway() {
 
 /// An L-Gate in Xu Nur (1), which has no `lgate` flag: its bypass, 23, is closed and
 /// connects to nothing, and the system gets the flag dated day one, as the game's own L-Gate
-/// systems have it. Taking it out, by its inverse or a delete, leaves the save as it was.
+/// systems have it. Taking it out, by a removal or a delete, leaves the save as it was.
 #[test]
 fn an_lgate_flags_its_system_and_connects_to_nothing() {
     let lgate = free(1, "lgate_base", "lgate", false);
     let mut session = open_4_5();
-    let result = snapshot_step(&mut session, "megastructure_lgate_added", lgate.clone());
-    assert_eq!(result.inverse, remove(16));
+    snapshot_step(&mut session, "megastructure_lgate_added", lgate.clone());
     let system = system_text(&session, 1);
     assert!(
         system.contains(
@@ -216,9 +198,8 @@ fn an_lgate_flags_its_system_and_connects_to_nothing() {
     ] {
         let mut session = open_4_5();
         session.apply(lgate.clone()).expect("the add");
-        let removed = session.apply(removal.clone()).expect("the removal");
+        session.apply(removal.clone()).expect("the removal");
         assert_eq!(current(&session), session.doc().original(), "{removal:?}");
-        assert_eq!(removed.inverse, lgate, "{removal:?}");
     }
 }
 
@@ -284,13 +265,12 @@ fn nexus_in(system: u32, body: u32, owner: Option<u32>, culture: &str) -> Op {
 }
 
 /// A Nexus on planet 585 of Xu Nur (1), which nobody owns, names the culture its add gives
-/// it and no owner. Taking it out reads the culture back, and so does the delete's inverse.
+/// it and no owner. Taking it out, by a removal or a delete, leaves the save as it was.
 #[test]
 fn an_unowned_row_is_written_in_the_culture_its_add_names() {
     let mut session = open_4_5();
     let op = nexus_in(1, 585, None, "mammalian_01");
-    let result = snapshot_step(&mut session, "megastructure_unowned_culture", op.clone());
-    assert_eq!(result.inverse, removing(16, &[]));
+    snapshot_step(&mut session, "megastructure_unowned_culture", op.clone());
     let nexus = megastructures(&session, 1);
     assert_eq!(nexus[0].owner, None);
     assert_eq!(nexus[0].culture.as_deref(), Some("mammalian_01"));
@@ -304,9 +284,8 @@ fn an_unowned_row_is_written_in_the_culture_its_add_names() {
     ] {
         let mut session = open_4_5();
         session.apply(op.clone()).expect("the add");
-        let removed = session.apply(removal.clone()).expect("the removal");
+        session.apply(removal.clone()).expect("the removal");
         assert_eq!(current(&session), session.doc().original(), "{removal:?}");
-        assert_eq!(removed.inverse, op, "{removal:?}");
     }
 
     let mut session = open_4_5();
@@ -327,18 +306,19 @@ fn an_owned_rows_own_culture_goes_before_its_owners() {
         row.contains("\t\towner=0\n\t\tgraphical_culture=\"reptilian_01\"\n"),
         "{row}"
     );
-    let removed = session.apply(remove(16)).expect("the removal");
-    assert_eq!(removed.inverse, op);
+    session.apply(remove(16)).expect("the removal");
 
     let owners = nexus_in(ALARI, 6, Some(0), "mammalian_01");
     session.apply(owners).expect("the add");
-    let removed = session.apply(remove(16)).expect("the removal");
-    let none = NewMegastructure {
+    let named = current(&session);
+    session.apply(remove(16)).expect("the removal");
+    assert_eq!(current(&session), session.doc().original());
+    let unnamed = NewMegastructure {
         owner: Some(0),
         ..on("think_tank_3", 6)
     };
-    assert_eq!(removed.inverse, add(ALARI, none));
-    assert_eq!(current(&session), session.doc().original());
+    session.apply(add(ALARI, unnamed)).expect("the add");
+    assert_eq!(current(&session), named);
 }
 
 #[test]
@@ -348,21 +328,14 @@ fn an_added_row_gives_its_slot_back() {
     session
         .apply(on_body(1, "dyson_sphere_5", 584))
         .expect("17");
-    let removed = session.apply(remove(17)).expect("take 17 out");
-    assert_eq!(removed.inverse, on_body(1, "dyson_sphere_5", 584));
-    let again = session
+    session.apply(remove(17)).expect("take 17 out");
+    session
         .apply(on_body(1, "dyson_sphere_5", 584))
         .expect("17 again");
-    assert_eq!(
-        again.inverse,
-        removing(17, &[]),
-        "the freed slot is taken again"
-    );
 
-    let removed = session
+    session
         .apply(remove(16))
         .expect("take 16 out while 17 stands");
-    assert_eq!(removed.inverse, sol_nexus());
     let text = String::from_utf8(current(&session)).expect("text");
     assert!(text.contains("\n\t16=none\n"), "16 is left as a tombstone");
     assert!(megastructures(&session, ALARI).iter().all(|m| m.id != 16));
@@ -376,13 +349,12 @@ fn an_added_row_gives_its_slot_back() {
 }
 
 #[test]
-fn an_inverse_puts_back_the_ruin_flag_and_the_bypass() {
+fn a_removal_takes_back_the_ruin_flag_and_the_bypass() {
     for op in [ruin(ALARI, 2), free(1, "gateway_final", "gateway", true)] {
         let mut session = open_4_5();
-        let added = session.apply(op.clone()).expect("the add");
-        let removed = session.apply(added.inverse).expect("the removal");
+        session.apply(op.clone()).expect("the add");
+        session.apply(remove(16)).expect("the removal");
         assert_eq!(current(&session), session.doc().original(), "{op:?}");
-        assert_eq!(removed.inverse, op);
     }
 }
 
@@ -471,7 +443,7 @@ fn deleting_an_added_row_removes_it() {
     ] {
         let mut session = open_4_5();
         session.apply(op.clone()).expect("the add");
-        let deleted = session
+        session
             .apply(Op::DeleteMegastructure {
                 megastructure: 16,
                 dismantle: None,
@@ -479,7 +451,6 @@ fn deleting_an_added_row_removes_it() {
             })
             .expect("the delete");
         assert_eq!(current(&session), session.doc().original(), "{op:?}");
-        assert_eq!(deleted.inverse, op);
     }
     let mut session = open_4_5();
     assert_refusals(
@@ -498,11 +469,7 @@ fn the_first_of_two_linked_relays_removed_while_the_second_stands() {
     session
         .apply(free(148, "hyper_relay", "relay_bypass", true))
         .expect("the second relay");
-    let removed = session.apply(remove(16)).expect("take the first out");
-    assert_eq!(
-        removed.inverse,
-        free(0, "hyper_relay", "relay_bypass", true)
-    );
+    session.apply(remove(16)).expect("take the first out");
     let text = String::from_utf8(current(&session)).expect("text");
     assert!(
         text.contains(
@@ -599,39 +566,6 @@ fn a_star_only_type_off_a_star_is_refused() {
     session.apply(sphere(584)).expect("the sphere on the star");
 }
 
-/// A row whose add left an effect out says so again when a delete's inverse adds it back.
-#[test]
-fn a_deleted_row_comes_back_saying_what_its_add_left_out() {
-    let mut session = open_4_5();
-    let op = add(
-        ALARI,
-        NewMegastructure {
-            left_out: 1,
-            ..on("think_tank_3", 6)
-        },
-    );
-    let added = session.apply(op.clone()).expect("the add");
-    assert!(
-        added
-            .entry
-            .description
-            .to_string()
-            .ends_with(", leaving out 1 effect of its construction"),
-        "{}",
-        added.entry.description
-    );
-    let deleted = session
-        .apply(Op::DeleteMegastructure {
-            megastructure: 16,
-            dismantle: None,
-            marks: Default::default(),
-        })
-        .expect("the delete");
-    assert_eq!(deleted.inverse, op);
-    let back = session.apply(deleted.inverse).expect("the add again");
-    assert_eq!(back.entry.description, added.entry.description);
-}
-
 /// The 4.5 sample was saved on 2201.03.25, which a planet flag dates 62818656.
 #[test]
 fn a_flagged_add_is_read_back_by_its_removal() {
@@ -639,7 +573,6 @@ fn a_flagged_add_is_read_back_by_its_removal() {
     session.apply(sol_nexus()).expect("the Nexus");
     let planet = entity_text(&session, EntityKind::Planet, 6);
     assert!(planet.contains("has_megastructure=62818656"), "{planet}");
-    let removed = session.apply(remove(16)).expect("the removal");
-    assert_eq!(removed.inverse, sol_nexus());
+    session.apply(remove(16)).expect("the removal");
     assert_eq!(current(&session), session.doc().original());
 }

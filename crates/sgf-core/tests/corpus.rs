@@ -183,15 +183,15 @@ fn corpus_round_trips_within_budget() {
     );
 }
 
-/// Move the save's date a century on: its undo gives back the bytes as opened, and so does its
-/// inverse applied. Returns how long the move and the undo took, in ms.
+/// Move the save's date a century on: its undo gives back the bytes as opened, and so does the
+/// move back. Returns how long the move and the undo took, in ms.
 fn move_the_date(session: &mut Session, name: &str) -> (u128, u128) {
     let meta = archive::parse_meta(session.doc().meta()).expect("read meta");
     let from: GameDate = meta.date.parse().expect("a date");
     let date = from.add_years(100).expect("a century on");
     let original = session.doc().original().to_vec();
     let t = Instant::now();
-    let moved = session
+    session
         .apply(Op::SetDate { date })
         .unwrap_or_else(|e| panic!("{name}: move the date: {e}"));
     let date_ms = t.elapsed().as_millis();
@@ -204,7 +204,7 @@ fn move_the_date(session: &mut Session, name: &str) -> (u128, u128) {
     );
     session.redo().expect("redo the move").expect("the move");
     session
-        .apply(moved.inverse)
+        .apply(Op::SetDate { date: from })
         .unwrap_or_else(|e| panic!("{name}: move the date back: {e}"));
     assert!(
         common::holds(session, &original),

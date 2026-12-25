@@ -33,7 +33,7 @@ The game's own tooltips use the plain form (セーブできない), but its dial
 
 **記号.** 、。：？ are full width. Brackets are **half width with a space outside**, as in both the game and Windows: 元に戻す (Ctrl+Z), {name} ({key}). No space between the closing bracket and 。、 or a particle: Kel (帝国)の首都.
 
-- 「」 for quotes, 『』 inside them. Use them where the English quotes, and around button, menu and option names in running text: 「ゾーンを配置…」を押します。 Don't quote {placeholders} otherwise, except `ops.undo_of`.
+- 「」 for quotes, 『』 inside them. Use them where the English quotes, and around button, menu and option names in running text: 「ゾーンを配置…」を押します。 Don't quote {placeholders} otherwise.
 - 省略記号: one … on commands and search boxes (開く…, 検索…); …… for work in progress, as in the game's ロード中…… (`LOADING_LOCAL_SAVE`): 惑星を読み込み中……
 - ダッシュ: don't use ―― or —; use 、 or ： or split the sentence. Keep `—` only in "name — kind" lines.
 - 範囲: ～ (レベル1～2, `{min} to {max}` → {min}～{max}).
@@ -71,14 +71,14 @@ The game's own tooltips use the plain form (セーブできない), but its dial
 
 **操作履歴（ops.\*）.** History rows, also embedded in others (元に戻す：{edit}). End in a Sino-Japanese noun: 追加, 削除, 変更, 移動, 設定. No した, no 。:
 
-| English                                                                           | 訳                                                               | 表示例                                      |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
-| `ops.renamed` Renamed {old} to {new}                                              | {old}の名前を{new}に変更                                         | Ferragon #489の名前をKelに変更              |
-| `ops.deleted` Deleted {what} + `ops.and_its_moons` {subject} and its {n} moons    | {what}を削除 ＋ {subject}と衛星{n}個                             | 惑星 #99と衛星2個を削除                     |
-| `status.remove.many_with_lanes` Delete {systems} and their {lanes}?               | {systems}とその{lanes}を削除しますか？                           | 星系6個とそのレーン12本を削除しますか？     |
-| `ops.moved_planet_to_system` Moved {planet} from {from} to {to}, at orbit {orbit} | {planet}を{from}から{to}へ移動、軌道半径{orbit}                  | 惑星 #99をソルからデネブへ移動、軌道半径120 |
-| `ops.added_lane` Added lane {a} <-> {b} (length {length})                         | レーン {a} <-> {b} を追加 (長さ{length})                         | レーン ソル <-> デネブ を追加 (長さ31)      |
-| `chrome.edit.undo_named` / `ops.undid` / `ops.undo_of`                            | 元に戻す：{edit} / 元に戻した操作：{edit} / 「{edit}」の取り消し | 元に戻す：惑星 #99を削除                    |
+| English                                                                           | 訳                                              | 表示例                                      |
+| --------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
+| `ops.renamed` Renamed {old} to {new}                                              | {old}の名前を{new}に変更                        | Ferragon #489の名前をKelに変更              |
+| `ops.deleted` Deleted {what} + `ops.and_its_moons` {subject} and its {n} moons    | {what}を削除 ＋ {subject}と衛星{n}個            | 惑星 #99と衛星2個を削除                     |
+| `status.remove.many_with_lanes` Delete {systems} and their {lanes}?               | {systems}とその{lanes}を削除しますか？          | 星系6個とそのレーン12本を削除しますか？     |
+| `ops.moved_planet_to_system` Moved {planet} from {from} to {to}, at orbit {orbit} | {planet}を{from}から{to}へ移動、軌道半径{orbit} | 惑星 #99をソルからデネブへ移動、軌道半径120 |
+| `ops.added_lane` Added lane {a} <-> {b} (length {length})                         | レーン {a} <-> {b} を追加 (長さ{length})        | レーン ソル <-> デネブ を追加 (長さ31)      |
+| `chrome.edit.undo_named`                                                          | 元に戻す：{edit}                                | 元に戻す：惑星 #99を削除                    |
 
 The pair {a} <-> {b} is the one place where a space stands before を, so the second name stays readable.
 

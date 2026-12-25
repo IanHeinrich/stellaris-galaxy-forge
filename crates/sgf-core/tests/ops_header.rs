@@ -107,12 +107,6 @@ fn the_rebuilt_header_reads_back_what_the_op_wrote() {
         "the header names no system for the map"
     );
 
-    assert_eq!(
-        result.inverse,
-        set("name", Some("\"sgf_grammar\"")),
-        "the inverse carries the raw text it displaced"
-    );
-
     session.undo().expect("undo").expect("an op to undo");
     assert_eq!(session.title(), "sgf_grammar");
 }
@@ -234,8 +228,7 @@ fn a_key_that_names_an_entity_statement_is_refused() {
     assert!(!session.is_dirty());
 }
 
-/// Removing one of a repeated key would record an inverse that puts the text back at the
-/// survivor's statement, so the op is refused rather than half-described.
+/// Nothing says which of a repeated key's statements to remove, so the op is refused.
 #[test]
 fn removing_a_key_the_header_holds_twice_is_refused() {
     let fixture = GRAMMAR.text();

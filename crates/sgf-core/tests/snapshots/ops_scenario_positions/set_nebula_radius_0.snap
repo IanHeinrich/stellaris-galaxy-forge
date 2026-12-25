@@ -1,10 +1,9 @@
 ---
-source: crates/sgf-core/tests/ops_scenario_positions.rs
-expression: "report(&session, &result)"
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
 ---
 Set N Heart Galaxy radius to 30 (was 60); 2 systems left
 touched: [2, 111]
-inverse: SetNebulaRadius { index: 0, radius: 60.0 }
 warning coordinate_transform: the scenario has a coordinate_transform; positions are shown untransformed
 … and 1 other issues
 

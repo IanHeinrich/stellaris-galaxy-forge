@@ -15,16 +15,16 @@ use crate::format::save::write::id_list::{Emptied, append, held, missing, unlist
 use crate::format::save::write::leaders::{Leave, unassign};
 use crate::format::save::write::outpost::{Star, Yard};
 use crate::format::save::write::place::{country as at, insert_key};
-use crate::format::save::write::restore::{Saved, country_edit, is_live, live, locate};
 use crate::format::save::write::system_kept::CAPITAL;
+use crate::format::save::write::table_rows::{country_edit, is_live, live, locate};
 use crate::format::save::write::teardown::{
     list_fleets, move_capital, some_id, some_ids, starbase_queues, unlist_fleet,
 };
-use crate::format::save::{entity, planet_entity, planet_statement, system_statement};
+use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::{named, named_country, systems, with_parts};
-use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable, Subject};
+use crate::ops::{Edit, Op, OpError, Plan, SavedTable, Subject};
 use crate::overlay::Anchor;
 use crate::session::Session;
 
@@ -62,7 +62,7 @@ pub(crate) fn plan_set(
     s: &Session,
     system: u32,
     country: Option<u32>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let mut yard = Yard::default();
     let change = Change::read(s, &mut yard, system, country)?;
     change.plan(plan, s, &mut yard)
@@ -77,7 +77,7 @@ pub(crate) fn plan_run(
     plan: &mut Plan,
     s: &Session,
     ops: &[Op],
-) -> Result<Option<(usize, Planned)>, OpError> {
+) -> Result<Option<(usize, Message)>, OpError> {
     let mut run = Run::default();
     let mut yard = Yard::default();
     for op in ops {
@@ -103,34 +103,27 @@ pub(crate) fn plan_run(
         _ => {}
     }
 
-    let mut saved = Saved::default();
     let mut taken: Vec<(u32, &Holdings)> = Vec::new();
     let mut leaders = Vec::new();
     for change in &changes {
         match change {
             Change::Give { system, star, to } => {
-                yard.build(plan, s, &mut saved, (*system, star), *to)?;
+                yard.build(plan, s, (*system, star), *to)?;
             }
             Change::Take { system, held } => taken.push((*system, held)),
             Change::HandOver { system, held, to } => {
-                held.hand_over(plan, s, &mut saved, *system, *to)?;
+                held.hand_over(plan, s, *system, *to)?;
                 leaders.extend_from_slice(&held.leaders);
                 yard.hand(*to, &held.fleets);
             }
         }
     }
-    relieve(plan, s, &mut saved, &leaders)?;
+    relieve(plan, s, &leaders)?;
     if !taken.is_empty() {
-        write_taken(plan, s, &mut saved, &taken)?;
+        write_taken(plan, s, &taken)?;
     }
     let description = Message::new("ops.set").arg("what", systems(changes.len()));
-    Ok(Some((
-        changes.len(),
-        Planned {
-            inverse: saved.undoing(&description),
-            description,
-        },
-    )))
+    Ok(Some((changes.len(), description)))
 }
 
 /// A system's change of owner, with what it moves read and nothing written.
@@ -195,19 +188,18 @@ impl Change {
     }
 
     /// Plan the change on its own.
-    fn plan(&self, plan: &mut Plan, s: &Session, yard: &mut Yard) -> Result<Planned, OpError> {
-        let mut saved = Saved::default();
-        let description = match self {
+    fn plan(&self, plan: &mut Plan, s: &Session, yard: &mut Yard) -> Result<Message, OpError> {
+        Ok(match self {
             Self::Give { system, star, to } => {
-                yard.build(plan, s, &mut saved, (*system, star), *to)?;
+                yard.build(plan, s, (*system, star), *to)?;
                 Message::new("ops.gave_system")
                     .arg("system", named(&s.graph, *system))
                     .arg("to", named_country(&s.graph, *to))
             }
-            Self::Take { system, held } => take(plan, s, &mut saved, *system, held)?,
+            Self::Take { system, held } => take(plan, s, *system, held)?,
             Self::HandOver { system, held, to } => {
-                held.hand_over(plan, s, &mut saved, *system, *to)?;
-                relieve(plan, s, &mut saved, &held.leaders)?;
+                held.hand_over(plan, s, *system, *to)?;
+                relieve(plan, s, &held.leaders)?;
                 let handed = Message::new("ops.handed_system")
                     .arg("system", named(&s.graph, *system))
                     .arg("from", named_country(&s.graph, held.owner))
@@ -218,10 +210,6 @@ impl Change {
                 };
                 with_parts(handed, colonies)
             }
-        };
-        Ok(Planned {
-            inverse: saved.undoing(&description),
-            description,
         })
     }
 
@@ -324,29 +312,18 @@ fn takes_more(edit: &Edit) -> Result<bool, OpError> {
 
 /// Take the `leaders` of systems handed over, who stay with their country, off their posts
 /// there.
-fn relieve(
-    plan: &mut Plan,
-    s: &Session,
-    saved: &mut Saved,
-    leaders: &[u32],
-) -> Result<(), OpError> {
+fn relieve(plan: &mut Plan, s: &Session, leaders: &[u32]) -> Result<(), OpError> {
     let leave = Leave {
         posting: true,
         council: false,
     };
-    unassign(plan, s, saved, leaders, leave)
+    unassign(plan, s, leaders, leave)
 }
 
 /// Take system `system` from its owner, whose `held` starbases and stations there go. Returns
 /// the description.
-fn take(
-    plan: &mut Plan,
-    s: &Session,
-    saved: &mut Saved,
-    system: u32,
-    held: &Holdings,
-) -> Result<Message, OpError> {
-    let going = write_taken(plan, s, saved, &[(system, held)])?;
+fn take(plan: &mut Plan, s: &Session, system: u32, held: &Holdings) -> Result<Message, OpError> {
+    let going = write_taken(plan, s, &[(system, held)])?;
     let starbases = going.starbase_count();
     let mut parts = counts([
         (starbases, "counts.starbase"),
@@ -364,7 +341,6 @@ fn take(
 fn write_taken(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     taken: &[(u32, &Holdings)],
 ) -> Result<FleetDeletion, OpError> {
     let doc = &s.doc;
@@ -377,16 +353,14 @@ fn write_taken(
             reason: Message::new(CAPITAL),
         });
     }
-    let freed = going.write(plan, s, saved)?;
+    let freed = going.write(plan, s)?;
     for &(system, held) in taken {
         for planet in held.planets() {
             if freed.contains(&planet) {
                 continue;
             }
-            let anchor = planet_statement(doc, planet)?.ok_or(OpError::UnknownPlanet(planet))?;
-            saved.keep(doc, SavedTable::Planet, planet, anchor)?;
             remove(plan.edit_planet(doc, planet, system)?, keys::CONTROLLER)?;
-            let edit = country_edit(plan, doc, saved, held.owner)?;
+            let edit = country_edit(plan, doc, held.owner)?;
             unlist(edit, keys::CONTROLLED_PLANETS, &[planet], Emptied::Keep)?;
         }
         plan.stale(Subject::System(system));
@@ -599,17 +573,10 @@ impl Holdings {
     }
 
     /// Hand the holdings, in system `system`, to `to`. Their leaders are left on their posts.
-    fn hand_over(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-        system: u32,
-        to: u32,
-    ) -> Result<(), OpError> {
-        self.leave(plan, s, saved)?;
-        self.write_places(plan, s, saved, system, to)?;
-        self.arrive(plan, s, saved, to)?;
+    fn hand_over(&self, plan: &mut Plan, s: &Session, system: u32, to: u32) -> Result<(), OpError> {
+        self.leave(plan, s)?;
+        self.write_places(plan, s, system, to)?;
+        self.arrive(plan, s, to)?;
         plan.stale(Subject::System(system));
         Ok(())
     }
@@ -619,8 +586,8 @@ impl Holdings {
     }
 
     /// Take the holdings out of the lists of the owner and of any empire occupying a colony.
-    fn leave(&self, plan: &mut Plan, s: &Session, saved: &mut Saved) -> Result<(), OpError> {
-        let edit = country_edit(plan, &s.doc, saved, self.owner)?;
+    fn leave(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
+        let edit = country_edit(plan, &s.doc, self.owner)?;
         move_capital(&s.doc, edit, &self.colonies)?;
         unlist(edit, keys::OWNED_ARMIES, &self.armies, Emptied::Keep)?;
         unlist(edit, keys::OWNED_PLANETS, &self.colonies, Emptied::Keep)?;
@@ -647,15 +614,12 @@ impl Holdings {
         &self,
         plan: &mut Plan,
         s: &Session,
-        saved: &mut Saved,
         system: u32,
         to: u32,
     ) -> Result<(), OpError> {
         let doc = &s.doc;
         for body in &self.bodies {
             let id = body.planet;
-            let anchor = planet_statement(doc, id)?.ok_or(OpError::UnknownPlanet(id))?;
-            saved.keep(doc, SavedTable::Planet, id, anchor)?;
             let edit = plan.edit_planet(doc, id, system)?;
             if body.colonised {
                 edit.set_scalar(&[keys::OWNER], to.to_string())?;
@@ -666,20 +630,17 @@ impl Holdings {
             let Some(anchor) = locate(doc, SavedTable::Army, id)? else {
                 continue;
             };
-            saved.keep(doc, SavedTable::Army, id, anchor)?;
             plan.edit_record(doc, anchor)?
                 .set_scalar(&[keys::OWNER], to.to_string())?;
         }
         for queue in &self.queues {
-            saved.keep(doc, SavedTable::ConstructionQueue, queue.id, queue.anchor)?;
             let edit = plan.edit_record(doc, queue.anchor)?;
             edit.set_scalar(&[keys::OWNER], to.to_string())?;
             let disabled = edit.entity()?.find(keys::DISABLED, &edit.buf);
             if let Some(disabled) = disabled.map(|node| node.span()).filter(|_| queue.enabled) {
                 edit.bytes().remove_statement(disabled);
             }
-            for &(item, anchor) in &queue.items {
-                saved.keep(doc, SavedTable::ConstructionItem, item, anchor)?;
+            for &(_, anchor) in &queue.items {
                 plan.edit_record(doc, anchor)?
                     .set_scalar(&[keys::PAYING_COUNTRY], to.to_string())?;
             }
@@ -689,16 +650,10 @@ impl Holdings {
 
     /// Put the holdings in the lists of `to`, which already names what it occupied, and give it
     /// a capital when these are its first colonies.
-    fn arrive(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-        to: u32,
-    ) -> Result<(), OpError> {
+    fn arrive(&self, plan: &mut Plan, s: &Session, to: u32) -> Result<(), OpError> {
         let doc = &s.doc;
         for (&occupier, lists) in self.occupiers.iter().filter(|&(&o, _)| o != to) {
-            let edit = country_edit(plan, doc, saved, occupier)?;
+            let edit = country_edit(plan, doc, occupier)?;
             unlist(
                 edit,
                 keys::CONTROLLED_COLONIES,
@@ -713,10 +668,10 @@ impl Holdings {
             )?;
         }
         let seen = held(
-            country_edit(plan, doc, saved, self.owner)?,
+            country_edit(plan, doc, self.owner)?,
             keys::SENSOR_RANGE_FLEETS,
         )?;
-        let edit = country_edit(plan, doc, saved, to)?;
+        let edit = country_edit(plan, doc, to)?;
         let sensed: Vec<u32> = self
             .fleets
             .iter()

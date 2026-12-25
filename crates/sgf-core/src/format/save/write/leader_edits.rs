@@ -10,8 +10,8 @@ use crate::format::save::check_version;
 use crate::format::save::write::empire_name::literal_name;
 use crate::format::save::write::flags::today;
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::restore::{exact_inverse, live};
 use crate::format::save::write::set_date::is_never;
+use crate::format::save::write::table_rows::live;
 use crate::format::save::write::teardown::some_id;
 use crate::format::save::write::traits::{self, TraitLine, trait_lines};
 use crate::keys;
@@ -19,7 +19,7 @@ use crate::message::Message;
 use crate::ops::rules::{
     Form, TOP_LEADER_LEVEL, check_name, check_text, listed, named_leader, named_trait,
 };
-use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable, Subject};
+use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -35,37 +35,24 @@ pub(crate) fn plan_level(
     leader: u32,
     level: u32,
     offer: &[String],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let (edit, named) = open(plan, s, leader)?;
     // Before Stellaris 4.0 the levels bring other picks, and an envoy has no traits.
     let picks = check_version(&s.doc).is_ok()
         && read::text(edit.entity()?, keys::CLASS, &edit.buf) != ENVOY;
-    let write = |edit: &mut Edit, level, offer: &[String]| {
-        offer.iter().try_for_each(|key| check_trait(key))?;
-        let old = write_level(edit, leader, level)?;
-        let taken = match picks {
-            true => write_picks(edit, old, level, offer)?,
-            false => Vec::new(),
-        };
-        Ok::<_, OpError>((old, taken))
-    };
-    let (old, taken) = write(edit, level, offer)?;
+    offer.iter().try_for_each(|key| check_trait(key))?;
+    let old = write_level(edit, leader, level)?;
+    if picks {
+        write_picks(edit, old, level, offer)?;
+    }
     let key = match level > old {
         true => "ops.raised_leader",
         false => "ops.lowered_leader",
     };
-    let description = Message::new(key)
+    Ok(Message::new(key)
         .arg("leader", named)
         .arg("old", old)
-        .arg("new", level);
-    let same = Op::SetLeaderLevel {
-        leader,
-        level: old,
-        offer: taken.clone(),
-    };
-    planned(&s.doc, edit, leader, description, same, |edit| {
-        write(edit, old, &taken).map(drop)
-    })
+        .arg("new", level))
 }
 
 /// The save stores the age on the leader's own `date`, so this writes `age` less the whole years
@@ -78,20 +65,14 @@ pub(crate) fn plan_age(
     s: &Session,
     leader: u32,
     age: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let today = today(&s.doc)?;
     let (edit, named) = open(plan, s, leader)?;
     let old = write_age(edit, leader, today, age)?;
-    let description = Message::new("ops.set_leader_age")
+    Ok(Message::new("ops.set_leader_age")
         .arg("leader", named)
         .arg("old", old as f64)
-        .arg("new", age);
-    // A leader dated after today may be younger than 0, which this op cannot write.
-    let old = u32::try_from(old).unwrap_or_default();
-    let same = Op::SetLeaderAge { leader, age: old };
-    planned(&s.doc, edit, leader, description, same, |edit| {
-        write_age(edit, leader, today, old).map(drop)
-    })
+        .arg("new", age))
 }
 
 pub(crate) fn plan_rename(
@@ -99,20 +80,12 @@ pub(crate) fn plan_rename(
     s: &Session,
     leader: u32,
     name: &str,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let (edit, named) = open(plan, s, leader)?;
-    let old = leader_name(edit.entity()?, &edit.buf).key;
     write_name(edit, &s.doc, leader, name)?;
-    let description = Message::new("ops.renamed")
+    Ok(Message::new("ops.renamed")
         .arg("old", named)
-        .arg("new", name);
-    let same = Op::RenameLeader {
-        leader,
-        name: old.clone(),
-    };
-    planned(&s.doc, edit, leader, description, same, |edit| {
-        write_name(edit, &s.doc, leader, &old)
-    })
+        .arg("new", name))
 }
 
 /// A trait a living leader gains, as a `traits="…"` line. It takes the place of the first of
@@ -124,7 +97,7 @@ pub(crate) fn plan_add_trait(
     leader: u32,
     added: &str,
     replaces: &[String],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_trait(added)?;
     for lower in replaces {
         check_trait(lower)?;
@@ -133,30 +106,12 @@ pub(crate) fn plan_add_trait(
     let taken = write_trait(edit, leader, added, replaces)?;
     let names = &s.graph.names;
     let replaced = listed(taken.iter().map(|key| named_trait(names, key)).collect());
-    let description = match replaced {
+    Ok(match replaced {
         Some(replaced) => Message::new("ops.gave_leader_trait_replacing").arg("replaced", replaced),
         None => Message::new("ops.gave_leader_trait"),
     }
     .arg("leader", named)
-    .arg("trait", named_trait(names, added));
-    let Some(lower) = taken.first() else {
-        let same = Op::RemoveLeaderTrait {
-            leader,
-            r#trait: added.to_owned(),
-        };
-        return planned(&s.doc, edit, leader, description, same, |edit| {
-            drop_trait(edit, leader, added)
-        });
-    };
-    let higher = [added.to_owned()];
-    let same = Op::AddLeaderTrait {
-        leader,
-        r#trait: lower.clone(),
-        replaces: higher.to_vec(),
-    };
-    planned(&s.doc, edit, leader, description, same, |edit| {
-        write_trait(edit, leader, lower, &higher).map(drop)
-    })
+    .arg("trait", named_trait(names, added)))
 }
 
 pub(crate) fn plan_remove_trait(
@@ -164,21 +119,13 @@ pub(crate) fn plan_remove_trait(
     s: &Session,
     leader: u32,
     removed: &str,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_trait(removed)?;
     let (edit, named) = open(plan, s, leader)?;
     drop_trait(edit, leader, removed)?;
-    let description = Message::new("ops.removed_leader_trait")
+    Ok(Message::new("ops.removed_leader_trait")
         .arg("leader", named)
-        .arg("trait", named_trait(&s.graph.names, removed));
-    let same = Op::AddLeaderTrait {
-        leader,
-        r#trait: removed.to_owned(),
-        replaces: Vec::new(),
-    };
-    planned(&s.doc, edit, leader, description, same, |edit| {
-        write_trait(edit, leader, removed, &[]).map(drop)
-    })
+        .arg("trait", named_trait(&s.graph.names, removed)))
 }
 
 /// The edit for living leader `leader`, and what a description calls it. Its country is
@@ -201,30 +148,6 @@ fn open<'p>(
     }
     let edit = plan.edit_record(&s.doc, found.anchor)?;
     Ok((edit, named_leader(&s.graph.names, &name, leader)))
-}
-
-/// Plan the inverse from `undo`, which writes the old value as `same` would, and so checks it as
-/// `same` would: a value this op refuses comes back through the whole leader.
-fn planned(
-    doc: &Document,
-    edit: &Edit,
-    leader: u32,
-    description: Message,
-    same: Op,
-    undo: impl FnOnce(&mut Edit) -> Result<(), OpError>,
-) -> Result<Planned, OpError> {
-    let inverse = exact_inverse(
-        doc,
-        edit,
-        (SavedTable::Leader, leader),
-        &description,
-        same,
-        undo,
-    )?;
-    Ok(Planned {
-        description,
-        inverse,
-    })
 }
 
 /// Refuse `number`, named `what` in the error, when it is more than the 32 bits with a sign the
@@ -264,13 +187,8 @@ fn write_level(edit: &mut Edit, leader: u32, level: u32) -> Result<u32, OpError>
 }
 
 /// Give the leader the trait picks that going from level `old` to `level` brings, or take them
-/// back, as [`Op::SetLeaderLevel`] says. Returns the traits of an offer it took back.
-fn write_picks(
-    edit: &mut Edit,
-    old: u32,
-    level: u32,
-    offer: &[String],
-) -> Result<Vec<String>, OpError> {
+/// back, as [`plan_level`] says.
+fn write_picks(edit: &mut Edit, old: u32, level: u32, offer: &[String]) -> Result<(), OpError> {
     let (old, level) = (old.min(TOP_LEADER_LEVEL), level.min(TOP_LEADER_LEVEL));
     let offered = trait_lines(edit, &[], keys::AVAILABLE_TRAIT)?;
     let queued = match edit
@@ -292,16 +210,15 @@ fn write_picks(
     }
     let lost = old.saturating_sub(level);
     if lost == 0 {
-        return Ok(Vec::new());
+        return Ok(());
     }
     write_queue(edit, queued, queued.saturating_sub(lost))?;
-    if lost <= queued {
-        return Ok(Vec::new());
+    if lost > queued {
+        for each in &offered {
+            edit.bytes().remove_statement(each.line);
+        }
     }
-    for each in &offered {
-        edit.bytes().remove_statement(each.line);
-    }
-    Ok(offered.into_iter().map(|each| each.key).collect())
+    Ok(())
 }
 
 /// Make the picks waiting behind the leader's offer `count` where they are `queued`. The game

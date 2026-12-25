@@ -4,7 +4,6 @@ expression: value
 ---
 Moved planet #798 from orbit 100.01 at 234.06° to orbit 120 at 30°, with its orbit line
 touched: [45]
-inverse: Batch { description: "Undo of \"Moved planet #798 from orbit 100.01 at 234.06° to orbit 120 at 30°, with its orbit line\"", ops: [MoveBody { system: 45, body: 798, radius: 100.010692313, angle: 234.05720399 }, RemoveOrbitalLine { system: 45, line: 2 }, AddOrbitalLine { system: 45, orbit: 100.0, around: None, line: Some(2), coordinate: Some(LineCoordinate { at: (0.0, 0.0), origin: None }) }] }
 … and 2 other issues
 
 --- gamestate

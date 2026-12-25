@@ -4,7 +4,7 @@
 use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_planet};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::{Op, OpError, ParseAt, Plan, Planned};
+use crate::ops::{OpError, ParseAt, Plan};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -13,7 +13,7 @@ pub(crate) fn plan_set(
     s: &Session,
     id: u32,
     size: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let system = PlanetEntry::open(s, id)?.system;
     if size == 0 {
         return Err(OpError::ZeroPlanetSize);
@@ -33,14 +33,8 @@ pub(crate) fn plan_set(
         ));
     }
     edit.set_scalar(&[keys::PLANET_SIZE], size.to_string())?;
-    Ok(Planned {
-        description: Message::new("ops.set_body_size")
-            .arg("body", named_planet(s, id)?)
-            .arg("old", old)
-            .arg("new", size),
-        inverse: Op::SetBodySize {
-            body: id,
-            size: old,
-        },
-    })
+    Ok(Message::new("ops.set_body_size")
+        .arg("body", named_planet(s, id)?)
+        .arg("old", old)
+        .arg("new", size))
 }

@@ -1,11 +1,9 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Added megastructure gateway_ruined in Vel #3
 touched: [3]
-inverse: RemoveMegastructure { megastructure: 1476395200, construction: None, left_out: 0, body_flags: None }
 … and 5 other issues
 
 --- scenario

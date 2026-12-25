@@ -56,8 +56,6 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
         Kind::RenameEmpire => Op::RenameEmpire {
             country: *pick(&empires(), a)?,
             name: format!("Fuzz Empire {}", b % 100),
-            value: None,
-            custom_name: true,
         },
         Kind::SetStoredResource => {
             let place = b as usize % RESOURCES.len();

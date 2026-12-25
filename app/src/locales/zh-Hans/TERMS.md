@@ -47,14 +47,14 @@ Ordinals keep `"type": "ordinal"` with `other` only: {bounds}颗同类行星中�
 
 **操作记录（ops.\*）.** These lines are the undo history, and they are also embedded in others (撤销：{edit}, {edit}；{clause}). So: bare verb, no 已, no 了, no full stop. Prefer verb + object; use 将… when the object has a destination.
 
-| English                                                                           | 译文                                         | Shows as                                |
-| --------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------- |
-| `ops.renamed` Renamed {old} to {new}                                              | 将{old}重命名为{new}                         | 将Ferragon #489重命名为Kel              |
-| `ops.deleted` + `ops.and_its_moons` Deleted {what}; {subject} and its {n} moons   | 删除{what}；{subject}及其{n}颗卫星           | 删除行星 #99及其2颗卫星                 |
-| `status.remove.many_with_lanes` Delete {systems} and their {lanes}?               | 删除{systems}及其{lanes}？                   | 删除6个恒星系及其12条航道？             |
-| `ops.moved_planet_to_system` Moved {planet} from {from} to {to}, at orbit {orbit} | 将{planet}从{from}移至{to}，轨道半径{orbit}  | 将行星 #99从太阳移至南门二，轨道半径120 |
-| `ops.added_lane` Added lane {a} <-> {b} (length {length})                         | 添加航道{a} <-> {b}（长度{length}）          | 添加航道太阳 <-> 南门二（长度31）       |
-| `chrome.edit.undo_named` Undo {edit} / `ops.undid` / `ops.undo_of`                | 撤销：{edit} / 已撤销：{edit} / 撤销“{edit}” | 撤销：将Ferragon #489重命名为Kel        |
+| English                                                                           | 译文                                        | Shows as                                |
+| --------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------- |
+| `ops.renamed` Renamed {old} to {new}                                              | 将{old}重命名为{new}                        | 将Ferragon #489重命名为Kel              |
+| `ops.deleted` + `ops.and_its_moons` Deleted {what}; {subject} and its {n} moons   | 删除{what}；{subject}及其{n}颗卫星          | 删除行星 #99及其2颗卫星                 |
+| `status.remove.many_with_lanes` Delete {systems} and their {lanes}?               | 删除{systems}及其{lanes}？                  | 删除6个恒星系及其12条航道？             |
+| `ops.moved_planet_to_system` Moved {planet} from {from} to {to}, at orbit {orbit} | 将{planet}从{from}移至{to}，轨道半径{orbit} | 将行星 #99从太阳移至南门二，轨道半径120 |
+| `ops.added_lane` Added lane {a} <-> {b} (length {length})                         | 添加航道{a} <-> {b}（长度{length}）         | 添加航道太阳 <-> 南门二（长度31）       |
+| `chrome.edit.undo_named` Undo {edit}                                              | 撤销：{edit}                                | 撤销：将Ferragon #489重命名为Kel        |
 
 **拼接句.** `{edit}` is a whole sentence and may end in anything, so never hang 的, 及其 or a bare noun on it. Start the added part with a comma and its own verb:
 

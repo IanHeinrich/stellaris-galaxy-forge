@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Surveyed Gedexus I a #585 for AofB #22
-inverse: SetSurveyed { country: 22, body: 585, surveyed: false, marks: Some(SurveyMarks { named: false, binary_flags: None, line: false, index: Some(0) }) }
 
 --- gamestate
 +++ gamestate

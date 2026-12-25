@@ -484,7 +484,6 @@ fn gigas_equatorial_shipyard_is_added_with_its_ring() {
             },
             name: "Processing Ring".to_owned(),
             model: Some("mammalian_01_planetary_ring_game_01_entity".to_owned()),
-            picture: None,
             flags: [
                 "forbid_guillis_planet_modifiers",
                 "megastructure",

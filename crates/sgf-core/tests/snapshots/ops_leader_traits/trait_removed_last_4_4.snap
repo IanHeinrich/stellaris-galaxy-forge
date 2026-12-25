@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Removed Roamer from leader #687865873
-inverse: AddLeaderTrait { leader: 687865873, trait: "leader_trait_roamer", replaces: [] }
 
 --- gamestate
 +++ gamestate

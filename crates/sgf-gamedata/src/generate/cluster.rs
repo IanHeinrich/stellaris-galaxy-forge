@@ -250,7 +250,6 @@ pub(super) fn statements_op(
             initializer: Some(initializer.clone()),
             spawn_weight: None,
             spawn_script: None,
-            statement: None,
         })
         .collect();
     let mut ops = vec![Op::AddSystems { systems }];

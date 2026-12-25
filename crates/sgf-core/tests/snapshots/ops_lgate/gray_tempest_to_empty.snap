@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set the L-Gate outcome to Empty cluster
-inverse: SetLGateOutcome { outcome: GrayTempest }
 
 --- gamestate
 +++ gamestate

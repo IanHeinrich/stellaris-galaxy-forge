@@ -14,78 +14,61 @@ use crate::format::save::entity;
 use crate::format::save::write::id_list::{Emptied, append_in, unlist_in};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet};
+use crate::format::save::write::precursor_marks;
 use crate::format::save::write::surveys;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, listed};
-use crate::ops::{Edit, Op, OpError, Plan, Planned, Subject};
+use crate::ops::{Edit, OpError, Plan, Subject};
 use crate::projections::read;
 use crate::session::Session;
 
 /// A save planet's anomaly, `anomaly="<category>"` written after its `planet_orbitals` as given.
-/// Without `found_by`, the planet also goes last in the player's `events.anomalies` when the player
-/// has surveyed it, because the game lists an anomaly only when a survey turns it up; with it, in
-/// the lists of those countries, each once.
+/// The planet also goes last in the `events.anomalies` of `finder`, or without one, of the player
+/// when the player has surveyed it, because the game lists an anomaly only when a survey turns it
+/// up.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
     id: u32,
     category: &str,
-    found_by: Option<&[u32]>,
-) -> Result<Planned, OpError> {
+    finder: Option<u32>,
+) -> Result<Message, OpError> {
     check_text("errors.what.anomaly_category", category, Form::Bare)?;
     let (node, src, system) = planet(s, id)?;
     if let Some(held) = anomaly_on(&node, src) {
         return Err(OpError::AnomalyPresent(id, held.to_owned()));
     }
-    let finders = match found_by {
-        Some(countries) => countries.iter().fold(Vec::new(), |mut once, &country| {
-            if !once.contains(&country) {
-                once.push(country);
-            }
-            once
-        }),
-        None => match s.graph.player_country {
-            Some(player) if surveyed(s, &node, src, id, player)? => vec![player],
-            _ => Vec::new(),
-        },
+    let finder = match (finder, s.graph.player_country) {
+        (None, Some(player)) if surveyed(s, &node, src, id, player)? => Some(player),
+        (finder, _) => finder,
     };
     let listed = s.doc.anomaly_finders(id);
 
     let edit = plan.edit_planet(&s.doc, id, system)?;
     write_key(edit, category)?;
-    for &country in finders.iter().filter(|c| !listed.contains(c)) {
+    if let Some(country) = finder.filter(|c| !listed.contains(c)) {
         list(plan.edit_country(&s.doc, country)?, id)?;
     }
 
     let added = Message::new("ops.added_anomaly")
         .arg("anomaly", category)
         .arg("planet", named_planet(s, id)?);
-    let description = match finders.as_slice() {
-        [] => added,
-        countries => Message::new("ops.found_by")
+    Ok(match finder {
+        None => added,
+        Some(country) => Message::new("ops.found_by")
             .arg("edit", added)
-            .arg("empires", country_names(countries)),
-    };
-    Ok(Planned {
-        description,
-        inverse: Op::RemoveAnomaly { body: id },
+            .arg("empires", country_names(&[country])),
     })
 }
 
-pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, id: u32) -> Result<Planned, OpError> {
+pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, id: u32) -> Result<Message, OpError> {
     let finders = s.doc.anomaly_finders(id);
     let category = take_off(plan, s, id, &finders)?;
-    Ok(Planned {
-        description: Message::new("ops.removed_anomaly")
-            .arg("anomaly", &category)
-            .arg("planet", named_planet(s, id)?),
-        inverse: Op::AddAnomaly {
-            body: id,
-            category,
-            found_by: Some(finders),
-        },
-    })
+    precursor_marks::forget_found(plan, &s.doc, id);
+    Ok(Message::new("ops.removed_anomaly")
+        .arg("anomaly", &category)
+        .arg("planet", named_planet(s, id)?))
 }
 
 /// Take planet `id`'s anomaly off it, and the planet out of the `events.anomalies` of
@@ -110,7 +93,7 @@ pub(crate) fn take_off(
         edit.bytes().remove_lines(span);
     }
     for &country in finders {
-        unlist(plan.edit_country(&s.doc, country)?, id)?;
+        unlist(plan.edit_country(&s.doc, country)?, &[id])?;
     }
     Ok(category)
 }
@@ -172,16 +155,16 @@ fn list(edit: &mut Edit, id: u32) -> Result<(), OpError> {
     append_in(edit, &anomalies, keys::ANOMALIES, &[id])
 }
 
-/// Take planet `id` out of the country's `events.anomalies`, and the list with it when
+/// Take planets `ids` out of the country's `events.anomalies`, and the list with it when
 /// nothing else is left in it, as the game writes no empty one.
-pub(crate) fn unlist(edit: &mut Edit, id: u32) -> Result<(), OpError> {
+pub(crate) fn unlist(edit: &mut Edit, ids: &[u32]) -> Result<(), OpError> {
     let anomalies = edit
         .entity()?
         .find(keys::EVENTS, &edit.buf)
         .and_then(|events| events.find(keys::ANOMALIES, &edit.buf))
         .cloned();
     if let Some(anomalies) = anomalies {
-        unlist_in(edit, &anomalies, &[id], Emptied::Drop);
+        unlist_in(edit, &anomalies, ids, Emptied::Drop);
     }
     Ok(())
 }

@@ -204,10 +204,6 @@
     "text": "{edit}, dazu die Orbitlinie",
     "from": "1c17986b"
   },
-  "ops.and_removed_initializer": {
-    "text": "{edit}, Initialisierer entfernt",
-    "from": "f005770c"
-  },
   "ops.and_took_back": {
     "text": "{edit}, {what} zurückgenommen",
     "from": "6cda0158"
@@ -655,10 +651,6 @@
     "text": "{lanes} gesperrt",
     "from": "db64accf"
   },
-  "ops.put_back_name": {
-    "text": "Name von {body} wiederhergestellt",
-    "from": "316e27b5"
-  },
   "ops.recomputed_fe_zones": {
     "text": "Automatische Zonen Gefallener Reiche neu berechnet",
     "from": "728d23e6"
@@ -679,10 +671,6 @@
     "text": "Gürtel bei Radius {radius} aus {system} entfernt",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "{body} aus {system} entfernt",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "Kolonie #{colony} von {planet} entfernt",
     "from": "e3109d2e"
@@ -698,10 +686,6 @@
   "ops.removed_entries": {
     "text": "{what} entfernt ({entries})",
     "from": "9375101d"
-  },
-  "ops.removed_event_target": {
-    "text": "Ereignisziel {name} entfernt",
-    "from": "e94e094f"
   },
   "ops.removed_fe_zone": {
     "text": "Zone Gefallener Reiche aus {system} entfernt",
@@ -726,10 +710,6 @@
   "ops.removed_modifier": {
     "text": "Modifikator {modifier} von {body} entfernt",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "{moon} von {planet} aus {system} entfernt",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "Nebel „{name}“ entfernt ({detail})",
@@ -762,10 +742,6 @@
   "ops.removed_ring_from": {
     "text": "Ring entfernt: {bodies}",
     "from": "e79842d7"
-  },
-  "ops.removed_ring_world": {
-    "text": "Ringwelt aus {system} entfernt",
-    "from": "d6e3d7ca"
   },
   "ops.removed_ruin": {
     "text": "Megastruktur {kind} aus {system} entfernt",
@@ -825,26 +801,6 @@
   "ops.renumbered_wormhole": {
     "text": "Wurmloch zwischen {a} und {b} neu nummeriert",
     "from": "d0df5f18"
-  },
-  "ops.restored": {
-    "text": "{what} wiederhergestellt",
-    "from": "9c6fbeb5"
-  },
-  "ops.restored_colony": {
-    "text": "Kolonie #{colony} auf {planet} wiederhergestellt",
-    "from": "f8a649d5"
-  },
-  "ops.restored_megastructure": {
-    "text": "Megastruktur #{id} ({kind}) wiederhergestellt",
-    "from": "bdaadbc0"
-  },
-  "ops.restored_ring_world": {
-    "text": "Ringwelt in {system} wiederhergestellt",
-    "from": "2ffef48c"
-  },
-  "ops.restored_ring_world_at": {
-    "text": "Ringwelt bei Orbit {orbit} in {system} wiederhergestellt",
-    "from": "9610527a"
   },
   "ops.rolled_again": {
     "text": "{system} neu ausgewürfelt, dazu {bodies}",
@@ -951,10 +907,6 @@
     "text": "Innerer Radius von {system} geändert: {old} → {new}",
     "from": "9b6d9996"
   },
-  "ops.set_lane_length": {
-    "text": "Länge von Route {a} <-> {b} geändert: {old} → {new} ({entries})",
-    "from": "e3851bbe"
-  },
   "ops.set_lgate_outcome": {
     "text": "Ergebnis des L-Tors auf {outcome} gesetzt",
     "from": "bc290677"
@@ -962,10 +914,6 @@
   "ops.set_map_colours": {
     "text": "Kartenfarben von {empire} auf {border} und {fill} gesetzt",
     "from": "e9527a34"
-  },
-  "ops.set_nebula_footprints": {
-    "text": "Nebelwolken und Modifikatoren festgelegt: {systems}",
-    "from": "c54b98d2"
   },
   "ops.set_nebula_radius": {
     "text": "Radius von {nebula} auf {radius} gesetzt (vorher {before})",
@@ -1043,14 +991,6 @@
   "ops.took_ring_off": {
     "text": "Ring von {body} entfernt",
     "from": "303281e9"
-  },
-  "ops.undid": {
-    "text": "Rückgängig gemacht: {edit}",
-    "from": "5ea581f8"
-  },
-  "ops.undo_of": {
-    "text": "Rücknahme von „{edit}“",
-    "from": "950e4d2d"
   },
   "ops.unmarked_home_system": {
     "text": "Markierung als Heimatsystem von {system} entfernt",

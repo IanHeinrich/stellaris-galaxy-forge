@@ -1,12 +1,12 @@
 //! Several systems at once on the grammar fixture: what adding and removing them writes
-//! into the file, that each is one history entry whose inverse puts them back exactly, and
+//! into the file, that each is one history entry whose undo puts them back exactly, and
 //! what the bulk ops refuse.
 
 use sgf_core::ops::{NewSystem, Op, OpError};
 
 use crate::common;
 use common::current;
-use common::diff::{assert_removal_inverts_exactly, round_trip, snapshot};
+use common::diff::{assert_removal_undoes_exactly, round_trip, snapshot};
 use common::fixture::GRAMMAR;
 
 /// One named with an initializer, one weighted, one bare.
@@ -19,7 +19,6 @@ fn three_new_systems() -> Vec<NewSystem> {
         initializer: None,
         spawn_weight: None,
         spawn_script: None,
-        statement: None,
     };
     vec![
         NewSystem {
@@ -56,12 +55,6 @@ fn add_systems_is_one_history_entry_and_undo_and_redo_are_byte_identical() {
         .expect("add three systems");
     assert_eq!(result.entry.description.to_string(), "Added 3 systems");
     assert_eq!(
-        result.inverse,
-        Op::RemoveSystems {
-            systems: vec![4000, 4001, 4002]
-        }
-    );
-    assert_eq!(
         session.history().undo.len(),
         1,
         "three systems, one undo step"
@@ -86,7 +79,7 @@ fn remove_systems_takes_each_line_and_every_lane_naming_one_once() {
 }
 
 #[test]
-fn remove_systems_undo_and_redo_are_byte_identical_and_its_inverse_puts_them_back_exactly() {
+fn remove_systems_undo_and_redo_are_byte_identical() {
     round_trip(
         GRAMMAR.open(),
         Op::RemoveSystems {
@@ -96,7 +89,7 @@ fn remove_systems_undo_and_redo_are_byte_identical_and_its_inverse_puts_them_bac
     // 2 and 888 weigh by a modifier, 16 has a z, 111 a range and a spawn design, 3018 an
     // effect block over several lines and 9 a prevented pair; 1 is linked to 2 and to 16
     // twice each.
-    assert_removal_inverts_exactly(GRAMMAR.open(), &[1, 2, 16, 111, 3018, 9, 888]);
+    assert_removal_undoes_exactly(GRAMMAR.open(), &[1, 2, 16, 111, 3018, 9, 888]);
 }
 
 #[test]

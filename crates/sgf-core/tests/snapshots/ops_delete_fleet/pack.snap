@@ -3,20 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted Space Amoeba plural #175, with 9 ships
-inverse: RestoreEntities "Restored Space Amoeba plural #175"
-  System 58 (830 bytes)
-  Country 23 (20495 bytes)
-  Fleet 175 (2265 bytes)
-  Ship 1035 (1421 bytes)
-  Ship 1036 (1421 bytes)
-  Ship 1037 (1423 bytes)
-  Ship 1038 (1423 bytes)
-  Ship 1039 (1419 bytes)
-  Ship 1040 (1417 bytes)
-  Ship 1041 (1421 bytes)
-  Ship 1042 (1419 bytes)
-  Ship 1043 (1417 bytes)
-  FleetTemplate 66 (225 bytes)
 
 --- gamestate
 +++ gamestate

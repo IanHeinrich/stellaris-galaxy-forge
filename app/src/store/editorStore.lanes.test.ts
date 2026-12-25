@@ -161,7 +161,7 @@ describe("bulk lane actions", () => {
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: withLaneLength(1, 2, 99) } }),
     );
-    await editor().applyOp({ type: "SetLaneLength", a: 1, b: 2, length: 99 });
+    await editor().applyOp({ type: "MoveSystem", system: 1, x: 5, y: 5 });
     mockedIpc.applyOp.mockClear();
 
     await editor().resetSelectedLaneLengths();

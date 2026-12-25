@@ -206,7 +206,6 @@ impl GameData {
             name: self.precursor_name(precursor),
             body,
             start: self.precursor_start(precursor)?,
-            restore: None,
         })
     }
 
@@ -218,7 +217,6 @@ impl GameData {
             name: self.precursor_name(precursor),
             body: None,
             start: self.precursor_start(precursor)?,
-            marked: None,
         })
     }
 

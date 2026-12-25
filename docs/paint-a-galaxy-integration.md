@@ -360,7 +360,7 @@ Forge reads the flags into `SystemNode.fe_link` (`custom`, `id`, `to`).
 a zone. The anchor keeps the id it has, or takes the lowest free one.
 Every listed system gets the `_to_` flag, and every other system loses
 it. An empty list clears the anchor's custom flag and id.
-`SetFeLinkFlags` is the exact inverse.
+`SetFeLinkFlags` writes the three flags of each system it names.
 
 Issues reports a zone that takes custom connections with nothing linked,
 a link whose id no zone takes, and two zones on one id. It also notes a

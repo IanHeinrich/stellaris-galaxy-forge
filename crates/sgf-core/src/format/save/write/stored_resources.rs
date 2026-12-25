@@ -5,11 +5,10 @@
 
 use crate::cst::Node;
 use crate::emit;
-use crate::format::save::write::restore::exact_inverse;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable};
+use crate::ops::{Edit, OpError, Plan};
 use crate::session::Session;
 use crate::views::details::ResourceAmount;
 
@@ -48,7 +47,7 @@ pub(crate) fn plan_set(
     resource: &str,
     amount: f64,
     after: &[String],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_text("errors.what.resource", resource, Form::Bare)?;
     if !amount.is_finite() {
         return Err(OpError::NotFinite);
@@ -56,49 +55,25 @@ pub(crate) fn plan_set(
     let edit = plan.edit_country(&s.doc, country)?;
     // Adding 0 makes a negative zero plain.
     let new = emit::rounded(amount) + 0.0;
-    let Written { old, before } = write(edit, country, resource, new, after)?;
+    let old = write(edit, country, resource, new, after)?;
 
     let named = s.graph.names.get(resource);
-    let description = Message::new("ops.set_stored_resource")
+    Ok(Message::new("ops.set_stored_resource")
         .arg("empire", named_country(&s.graph, country))
         .arg("resource", named.unwrap_or_else(|| resource.to_owned()))
         .arg("old", old)
-        .arg("new", new);
-    let same = Op::SetStoredResource {
-        country,
-        resource: resource.to_owned(),
-        amount: old,
-        after: before.clone(),
-    };
-    let inverse = exact_inverse(
-        &s.doc,
-        edit,
-        (SavedTable::Country, country),
-        &description,
-        same,
-        |edit| write(edit, country, resource, old, &before).map(drop),
-    )?;
-    Ok(Planned {
-        description,
-        inverse,
-    })
-}
-
-/// What [`write`] displaced.
-struct Written {
-    old: f64,
-    /// The resources listed before a line it took out.
-    before: Vec<String>,
+        .arg("new", new))
 }
 
 /// Plan in `edit`, country `country`'s, the splices that make its amount of `resource` `new`.
+/// Returns the old amount.
 fn write(
     edit: &mut Edit,
     country: u32,
     resource: &str,
     new: f64,
     after: &[String],
-) -> Result<Written, OpError> {
+) -> Result<f64, OpError> {
     let module = module(edit.entity()?, &edit.buf)
         .ok_or(OpError::NoStoredResources(country))?
         .clone();
@@ -117,12 +92,10 @@ fn write(
         ));
     }
 
-    let mut before = Vec::new();
     let text = emit::coord(new);
     let line = format!("{resource}={text}");
     match (at, block) {
         (Some(at), Some(block)) if new == 0.0 => {
-            before = lines[..at].iter().filter_map(key).collect();
             let gone = if lines.len() == 1 { block } else { &lines[at] };
             edit.bytes().remove_statement(gone.span());
         }
@@ -141,7 +114,7 @@ fn write(
         }
         (None, None) => insert_block(edit, &module, &line)?,
     }
-    Ok(Written { old, before })
+    Ok(old)
 }
 
 fn amount_of(edit: &Edit, line: &Node) -> Result<f64, OpError> {

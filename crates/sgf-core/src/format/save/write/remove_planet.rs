@@ -1,20 +1,19 @@
-//! `RemoveColony` and `DeleteBody`, which invert to `RestoreEntities`.
+//! `RemoveColony` and `DeleteBody`.
 //!
 //! A deleted body is left as the game's `remove_planet` leaves one: `<id>=none` in its slot
 //! and no `planet=` line in its system. Deposits, survey lists, fleets in orbit and orphaned
 //! construction queues are the game's to tidy, which it does at load or lets stand. A dig
 //! site on a deleted body goes as `RemoveDigSite` takes one: its entry alone. The body
 //! leaves each country's `events.anomalies` as `RemoveAnomaly` takes one out. A body added
-//! since the file was opened goes as `RemoveBody` takes it, its slots given back.
+//! since the file was opened goes as if never added, its slots given back.
 //!
-//! A colony goes as the game's `destroy_colony` takes it: the planet loses its owner,
-//! controller, colonisation date and orbital defence; the colony, its pops, jobs,
-//! districts, zones, buildings, defence armies and orbital ring become tombstones and leave
-//! the lists of the owner, of an occupier and of the armies' owners; and their queues at the
-//! planet are left with no owner. A country whose capital it was gets the colony with the most
-//! pops of those it keeps. A species' home planet and construction items naming the colony are left for
-//! the game. A colonised body is never
-//! deleted with its colony standing: the game crashes on load when a colony's planet is gone.
+//! A colony goes as the game's `destroy_colony` takes it: the planet loses its owner, controller,
+//! colonisation date and orbital defence; the colony, its pops, jobs, districts, zones, buildings,
+//! defence armies and orbital ring become tombstones and leave the lists of the owner, of an
+//! occupier and of the armies' owners; and their queues at the planet are left with no owner. A
+//! country whose capital it was gets the colony with the most pops of those it keeps. A species'
+//! home planet and construction items naming the colony are left for the game. A colonised body is
+//! never deleted with its colony standing: the game crashes on load when a colony's planet is gone.
 
 use crate::cst::Node;
 use crate::document::Document;
@@ -33,16 +32,16 @@ use crate::format::save::write::planet_entry::{
     PlanetEntry, and_its_moons, named_planet, named_planet_as,
 };
 use crate::format::save::write::planet_entry::{is_star, role, star_refused};
-use crate::format::save::write::restore::{Saved, country_edit, tombstone_planets};
+use crate::format::save::write::table_rows::{country_edit, tombstone_planets};
 use crate::format::save::write::teardown::{
     Stationed, Teardown, fleet_records, remove_colonies, some_id,
 };
 use crate::format::save::write::{add_body, anomaly};
-use crate::format::save::{entity_at, planet_entity, planet_statement, system_statement};
+use crate::format::save::{entity_at, planet_entity, planet_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::BodyWord;
-use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable, StarEdit, Subject};
+use crate::ops::{Edit, OpError, Plan, SavedTable, StarEdit, Subject};
 use crate::overlay::Anchor;
 use crate::projections::geometry::{Body, descendants};
 use crate::projections::read;
@@ -60,7 +59,7 @@ pub(crate) fn plan_remove_colony(
     plan: &mut Plan,
     s: &Session,
     planet: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, planet)?;
     if read::scalar_u32(&node, keys::COLONY, src).is_none() {
         return Err(OpError::NoColony(planet));
@@ -71,23 +70,15 @@ pub(crate) fn plan_remove_colony(
         reason,
     };
     check_planet(s, planet, refuse)?;
-    let mut saved = Saved::default();
     let colonies = std::slice::from_ref(&teardown);
-    remove_colonies(plan, s, &mut saved, colonies, &[], (&[], &[]))?;
+    remove_colonies(plan, s, colonies, &[], (&[], &[]))?;
     let named = named_planet(s, planet)?;
     let description = teardown.what(
         Message::new("ops.removed_colony")
             .arg("colony", teardown.colony.to_string())
             .arg("planet", &named),
     );
-    Ok(Planned {
-        inverse: saved.inverse(
-            Message::new("ops.restored_colony")
-                .arg("colony", teardown.colony.to_string())
-                .arg("planet", named),
-        ),
-        description,
-    })
+    Ok(description)
 }
 
 /// A save planet and its moons, or a moon alone, as the game's `remove_planet` leaves it: each
@@ -101,9 +92,9 @@ pub(crate) fn plan_remove_colony(
 /// takes it, and the body leaves each country's `events.anomalies` as `RemoveAnomaly` takes it out.
 /// A habitat's host loses its `habitat<id>` flag, and the system its `has_habitat` flag once no
 /// habitat is left in it.
-pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, planet: u32) -> Result<Planned, OpError> {
-    if s.doc.added().get(EntityKind::Planet, planet).is_some() {
-        return plan_delete_added(plan, s, planet);
+pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, planet: u32) -> Result<Message, OpError> {
+    if let Some(slot) = s.doc.added().get(EntityKind::Planet, planet) {
+        return plan_delete_added(plan, s, planet, slot);
     }
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, planet)?;
     let bodies = frame_bodies(s, system)?;
@@ -113,8 +104,7 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, planet: u32) -> Result<P
         .chain(moons.iter().copied())
         .collect();
     let deletion = Deletion::read(s, system, &bodies, deleted, Scope::Body, &[])?;
-    let mut saved = Saved::default();
-    deletion.write(plan, s, &mut saved, &[])?;
+    deletion.write(plan, s, &[])?;
 
     let label = if moon {
         BodyWord::Moon
@@ -122,7 +112,7 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, planet: u32) -> Result<P
         BodyWord::Planet
     };
     let named = and_its_moons(named_planet_as(&s.doc, label, planet)?.into(), moons.len());
-    let deleted = Message::new("ops.deleted").arg("what", named.clone());
+    let deleted = Message::new("ops.deleted").arg("what", named);
     let deleted = match deletion.teardowns.len() {
         0 => deleted,
         1 if deletion.bodies.len() == 1 => Message::new("ops.with_its_colony").arg("edit", deleted),
@@ -131,11 +121,7 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, planet: u32) -> Result<P
             .arg("edit", deleted)
             .arg("what", Message::new("counts.colony").count(n)),
     };
-    let restored = Message::new("ops.restored").arg("what", named);
-    Ok(Planned {
-        description: dug(deleted, deletion.sites.len()),
-        inverse: deletion.inverse(saved, restored),
-    })
+    Ok(dug(deleted, deletion.sites.len()))
 }
 
 /// What a deletion of bodies is part of.
@@ -241,11 +227,10 @@ impl Deletion {
         &self,
         plan: &mut Plan,
         s: &Session,
-        saved: &mut Saved,
         system_flags: &[&str],
     ) -> Result<(), OpError> {
         let doc = &s.doc;
-        self.write_dependents(plan, s, saved)?;
+        self.write_dependents(plan, s)?;
         // A site goes as `RemoveDigSite` takes it, the entry alone: the game drops an
         // excavating fleet's order on its first day.
         for (anchor, _) in &self.sites {
@@ -253,41 +238,33 @@ impl Deletion {
         }
         for &id in &self.bodies {
             for country in doc.anomaly_finders(id) {
-                anomaly::unlist(country_edit(plan, doc, saved, country)?, id)?;
+                anomaly::unlist(country_edit(plan, doc, country)?, &[id])?;
             }
         }
-        let anchor =
-            system_statement(doc, self.system).ok_or(OpError::UnknownSystem(self.system))?;
-        saved.keep(doc, SavedTable::System, self.system, anchor)?;
         self.unlist_from_system(plan.edit(doc, self.system)?)?;
         let ships = ships_of(self.dead());
         let (fleets, but) = (self.gone_fleets(), Some(self.system));
-        leave_systems(plan, s, saved, &fleets, (&ships, &[]), but)?;
-        self.write_parents(plan, s, saved)?;
+        leave_systems(plan, s, &fleets, (&ships, &[]), but)?;
+        self.write_parents(plan, s)?;
         let last_habitat = self.last_habitat(s)?;
         drop_flags(plan.edit(doc, self.system)?, |flag| {
             system_flags.contains(&flag) || (last_habitat && flag == HAS_HABITAT)
         })?;
-        tombstone_planets(plan, doc, saved, self.system, &self.bodies)
+        tombstone_planets(plan, doc, self.system, &self.bodies)
     }
 
     /// Write the colonies, the stations and the controllers' `controlled_planets`.
-    pub(crate) fn write_dependents(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-    ) -> Result<(), OpError> {
+    pub(crate) fn write_dependents(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
         let doc = &s.doc;
         let going: Vec<u32> = self.teardowns.iter().map(|t| t.colony).collect();
         for teardown in &self.teardowns {
-            teardown.write_dependents(plan, s, saved, &going)?;
+            teardown.write_dependents(plan, s, &going)?;
         }
         for station in &self.stations {
-            station.write(plan, s, saved)?;
+            station.write(plan, s)?;
         }
         for &(country, body) in &self.controlled {
-            let edit = country_edit(plan, doc, saved, country)?;
+            let edit = country_edit(plan, doc, country)?;
             unlist(edit, keys::CONTROLLED_PLANETS, &[body], Emptied::Keep)?;
         }
         Ok(())
@@ -347,12 +324,7 @@ impl Deletion {
 
     /// Take each deleted body out of the `moons` of a parent that stays, with the parent's
     /// `habitat<id>` flag for it.
-    fn write_parents(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-    ) -> Result<(), OpError> {
+    fn write_parents(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
         let doc = &s.doc;
         let mut parents: Vec<u32> = self
             .frame
@@ -377,7 +349,6 @@ impl Deletion {
                 .map(|body| body.id)
                 .collect();
             let flags: Vec<String> = children.iter().map(|id| format!("{HABITAT}{id}")).collect();
-            saved.keep(doc, SavedTable::Planet, parent, anchor)?;
             let edit = plan.edit_planet(doc, parent, self.system)?;
             unlist(edit, keys::MOONS, &children, Emptied::Drop)?;
             drop_flags(edit, |flag| flags.iter().any(|f| f == flag))?;
@@ -398,36 +369,19 @@ impl Deletion {
         }
         Ok(going)
     }
-
-    /// The op that writes back `saved`, what [`Self::write`] rewrote, described as
-    /// `description`, then adds each dig site back.
-    pub(crate) fn inverse(self, saved: Saved, description: Message) -> Op {
-        // An erased site has no statement to write back over, so it is added again, as
-        // `RemoveDigSite`'s inverse adds one; undo puts back the bytes as they stood.
-        then(
-            saved.inverse(description.clone()),
-            description,
-            site_adds(self.sites),
-        )
-    }
 }
 
-/// A body added since the file was opened goes as [`Op::RemoveBody`] takes it, its
-/// slots given back, once its dig site and its place in the finders' anomaly lists have
-/// gone. The inverse adds the body back, then its site and anomaly.
-fn plan_delete_added(plan: &mut Plan, s: &Session, planet: u32) -> Result<Planned, OpError> {
+/// A body added since the file was opened goes as [`add_body::take_out`] takes it, its
+/// slots given back.
+fn plan_delete_added(
+    plan: &mut Plan,
+    s: &Session,
+    planet: u32,
+    slot: Anchor,
+) -> Result<Message, OpError> {
     let (node, src) = planet_entity(&s.doc, planet)?;
     let moon = is_moon(&node, src);
-    let category = read::scalar(&node, keys::ANOMALY, src).map(str::to_owned);
-    let finders = s.doc.anomaly_finders(planet);
-    let sites = sites_on(s, &[planet])?;
-    for (anchor, _) in &sites {
-        plan.erase(&s.doc, Subject::Record(*anchor), *anchor)?;
-    }
-    for &country in &finders {
-        anomaly::unlist(plan.edit_country(&s.doc, country)?, planet)?;
-    }
-    let removed = add_body::plan_remove(plan, s, planet)?;
+    let sites = add_body::take_out(plan, s, planet, slot)?;
 
     let label = if moon {
         BodyWord::Moon
@@ -435,18 +389,8 @@ fn plan_delete_added(plan: &mut Plan, s: &Session, planet: u32) -> Result<Planne
         BodyWord::Planet
     };
     let named = named_planet_as(&s.doc, label, planet)?;
-    let deleted = dug(Message::new("ops.deleted").arg("what", &named), sites.len());
-    let found = category.map(|category| Op::AddAnomaly {
-        body: planet,
-        category,
-        found_by: Some(finders),
-    });
-    let restored = Message::new("ops.restored").arg("what", named);
-    let inverse = then(removed.inverse, restored, site_adds(sites).chain(found));
-    Ok(Planned {
-        description: deleted,
-        inverse,
-    })
+    let deleted = Message::new("ops.deleted").arg("what", named);
+    Ok(dug(deleted, sites))
 }
 
 fn is_moon(node: &Node, src: &[u8]) -> bool {
@@ -461,34 +405,11 @@ fn sites_on(s: &Session, planets: &[u32]) -> Result<Vec<(Anchor, DigSite)>, OpEr
         .collect())
 }
 
-/// The ops that add each of `sites` back.
-fn site_adds(sites: Vec<(Anchor, DigSite)>) -> impl Iterator<Item = Op> {
-    sites.into_iter().filter_map(|(_, site)| {
-        Some(Op::AddDigSite {
-            body: site.planet?,
-            site_type: site.kind,
-            difficulty: site.difficulty,
-        })
-    })
-}
-
 /// `edit`, "and a dig site" when it took `sites` dig sites.
 pub(crate) fn dug(edit: Message, sites: usize) -> Message {
     match sites {
         0 => edit,
         n => Message::new("ops.and_dig_sites").arg("edit", edit).count(n),
-    }
-}
-
-/// `first`, batched with `rest` when there is any.
-fn then(first: Op, description: Message, rest: impl Iterator<Item = Op>) -> Op {
-    let mut rest = rest.peekable();
-    if rest.peek().is_none() {
-        return first;
-    }
-    Op::Batch {
-        description,
-        ops: std::iter::once(first).chain(rest).collect(),
     }
 }
 

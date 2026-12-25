@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Pasted 3 planets into Kazam system #216
-inverse: Batch { description: "Pasted 3 planets into Kazam system #216", ops: [RemoveBody { body: 6379 }, RemoveBody { body: 6378 }, RemoveBody { body: 6377 }, RemoveBody { body: 6376 }, RemoveBody { body: 6375 }, RemoveBody { body: 16777273 }] }
 
 --- gamestate
 +++ gamestate

@@ -9,7 +9,7 @@ use crate::format::save::write::planet_entry::{
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Op, OpError, Plan, Planned};
+use crate::ops::{OpError, Plan};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -18,7 +18,7 @@ pub(crate) fn plan_set(
     s: &Session,
     id: u32,
     landscape: Option<&str>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if let Some(landscape) = landscape {
         check_text("errors.what.landscape", landscape, Form::Bare)?;
     }
@@ -43,11 +43,5 @@ pub(crate) fn plan_set(
         None => Message::new("ops.took_landscape_off")
             .arg("landscape", held.as_deref().unwrap_or_default()),
     };
-    Ok(Planned {
-        description: description.arg("body", named_planet(s, id)?),
-        inverse: Op::SetBodyLandscape {
-            body: id,
-            landscape: held,
-        },
-    })
+    Ok(description.arg("body", named_planet(s, id)?))
 }

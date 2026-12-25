@@ -246,20 +246,19 @@ fn a_system_given_left_and_given_again() {
     }
 }
 
-/// The inverse is applied as an edit of its own, and so is the one it returns.
 #[test]
-fn the_inverse_takes_the_outpost_out_and_puts_it_back() {
+fn undo_takes_the_outpost_out_and_redo_puts_it_back() {
     let mut session = open_4_6();
     let loaded = current(&session);
-    let given = session.apply(hand(0, 0)).expect("give");
+    session.apply(hand(0, 0)).expect("give");
     let edited = text(&session);
-    let undone = session.apply_inverse(given.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert!(holds(&session, &loaded));
     assert_eq!(owner(&session, 0), None);
-    session.apply_inverse(undone.inverse).expect("its inverse");
+    session.redo().expect("redo").expect("an edit");
     assert_eq!(text(&session), edited);
     assert_eq!(owner(&session, 0), Some(0));
-    assert_fresh(&session, "the inverse of the inverse");
+    assert_fresh(&session, "the redo");
 }
 
 #[test]
@@ -463,12 +462,18 @@ fn a_payload_without_a_country_is_refused() {
     assert_eq!(read(unowned).expect("a null country"), leave(5));
     let owned = r#"{"type":"SetSystemOwner","system":5,"country":3}"#;
     assert_eq!(read(owned).expect("a country"), hand(5, 3));
-    for missing in [
-        r#"{"type":"SetSystemOwner","system":5}"#,
-        r#"{"type":"SetSystemOwner","system":5,"contry":3}"#,
+    for (json, reason) in [
+        (
+            r#"{"type":"SetSystemOwner","system":5}"#,
+            "missing field `country`",
+        ),
+        (
+            r#"{"type":"SetSystemOwner","system":5,"contry":3}"#,
+            "unknown field `contry`",
+        ),
     ] {
-        let error = read(missing).expect_err(missing).to_string();
-        assert!(error.contains("missing field `country`"), "{error}");
+        let error = read(json).expect_err(json).to_string();
+        assert!(error.contains(reason), "{error}");
     }
 }
 

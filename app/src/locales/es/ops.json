@@ -207,10 +207,6 @@
     "text": "{edit} y su línea de órbita",
     "from": "1c17986b"
   },
-  "ops.and_removed_initializer": {
-    "text": "{edit} y eliminación de su inicializador",
-    "from": "f005770c"
-  },
   "ops.and_took_back": {
     "text": "{edit}, con retirada de {what}",
     "from": "6cda0158"
@@ -671,10 +667,6 @@
     "text": "Bloqueo de {lanes}",
     "from": "db64accf"
   },
-  "ops.put_back_name": {
-    "text": "Restauración del nombre de {body}",
-    "from": "316e27b5"
-  },
   "ops.recomputed_fe_zones": {
     "text": "Actualización de las zonas de imperio caído automáticas",
     "from": "728d23e6"
@@ -695,10 +687,6 @@
     "text": "Eliminación del cinturón con radio {radius} en {system}",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "Eliminación de {body} en {system}",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "Eliminación de la colonia #{colony} en {planet}",
     "from": "e3109d2e"
@@ -714,10 +702,6 @@
   "ops.removed_entries": {
     "text": "Eliminación de {what} ({entries})",
     "from": "9375101d"
-  },
-  "ops.removed_event_target": {
-    "text": "Eliminación del objetivo de evento {name}",
-    "from": "e94e094f"
   },
   "ops.removed_fe_zone": {
     "text": "Eliminación de la zona de imperio caído en {system}",
@@ -742,10 +726,6 @@
   "ops.removed_modifier": {
     "text": "Eliminación del modificador {modifier} en {body}",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "Eliminación de {moon} de {planet} en {system}",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "Eliminación de la nébula “{name}” ({detail})",
@@ -778,10 +758,6 @@
   "ops.removed_ring_from": {
     "text": "Eliminación del anillo de {bodies}",
     "from": "e79842d7"
-  },
-  "ops.removed_ring_world": {
-    "text": "Eliminación del mundo anillo en {system}",
-    "from": "d6e3d7ca"
   },
   "ops.removed_ruin": {
     "text": "Eliminación de la megaestructura {kind} en {system}",
@@ -842,26 +818,6 @@
   "ops.renumbered_wormhole": {
     "text": "Renumeración del agujero de gusano entre {a} y {b}",
     "from": "d0df5f18"
-  },
-  "ops.restored": {
-    "text": "Restauración de {what}",
-    "from": "9c6fbeb5"
-  },
-  "ops.restored_colony": {
-    "text": "Restauración de la colonia #{colony} en {planet}",
-    "from": "f8a649d5"
-  },
-  "ops.restored_megastructure": {
-    "text": "Restauración de la megaestructura #{id} ({kind})",
-    "from": "bdaadbc0"
-  },
-  "ops.restored_ring_world": {
-    "text": "Restauración del mundo anillo en {system}",
-    "from": "2ffef48c"
-  },
-  "ops.restored_ring_world_at": {
-    "text": "Restauración del mundo anillo en la órbita {orbit} de {system}",
-    "from": "9610527a"
   },
   "ops.rolled_again": {
     "text": "Regeneración de {system}, con {bodies}",
@@ -971,10 +927,6 @@
     "text": "Cambio del radio interior de {system}: {old} → {new}",
     "from": "9b6d9996"
   },
-  "ops.set_lane_length": {
-    "text": "Cambio de la longitud de la hipervía {a} <-> {b}: {old} → {new} ({entries})",
-    "from": "e3851bbe"
-  },
   "ops.set_lgate_outcome": {
     "text": "Cambio del resultado del Portal-L a {outcome}",
     "from": "bc290677"
@@ -982,10 +934,6 @@
   "ops.set_map_colours": {
     "text": "Cambio de los colores del mapa de {empire} a {border} y {fill}",
     "from": "e9527a34"
-  },
-  "ops.set_nebula_footprints": {
-    "text": "Cambio de las nubes y los modificadores de nébula de {systems}",
-    "from": "c54b98d2"
   },
   "ops.set_nebula_radius": {
     "text": "Cambio del radio de {nebula} a {radius} (antes {before})",
@@ -1066,14 +1014,6 @@
   "ops.took_ring_off": {
     "text": "Retirada del anillo de {body}",
     "from": "303281e9"
-  },
-  "ops.undid": {
-    "text": "Se deshizo: {edit}",
-    "from": "5ea581f8"
-  },
-  "ops.undo_of": {
-    "text": "Reversión de “{edit}”",
-    "from": "950e4d2d"
   },
   "ops.unmarked_home_system": {
     "text": "Desmarcado de {system} como sistema natal de un imperio",

@@ -110,9 +110,6 @@ fn a_ruin_at_a_point_moves_where_it_stands() {
 fn a_ruin_comes_out_and_the_statements_beside_it_stay() {
     let op = Op::RemoveMegastructure {
         megastructure: ruin(1, 0),
-        construction: None,
-        left_out: 0,
-        body_flags: None,
     };
     snapshot("remove_ruin", placing(), op.clone());
     round_trip(placing(), op);
@@ -203,17 +200,7 @@ fn points_are_written_at_the_games_angle() {
 fn an_id_holds_across_an_add_and_a_move_and_one_taken_out_moves_the_next_down() {
     let mut session = placing();
     let held = ruin(1, 0);
-    let added = session.apply(add_ruin(1, free(0.0, 50.0))).expect("add");
-    assert_eq!(
-        added.inverse,
-        Op::RemoveMegastructure {
-            megastructure: ruin(1, 2),
-            construction: None,
-            left_out: 0,
-            body_flags: None,
-        },
-        "the third ruin of the block"
-    );
+    session.apply(add_ruin(1, free(0.0, 50.0))).expect("add");
     session
         .apply(Op::MoveMegastructure {
             megastructure: held,
@@ -224,9 +211,6 @@ fn an_id_holds_across_an_add_and_a_move_and_one_taken_out_moves_the_next_down() 
     session
         .apply(Op::RemoveMegastructure {
             megastructure: held,
-            construction: None,
-            left_out: 0,
-            body_flags: None,
         })
         .expect("remove");
     session
@@ -329,9 +313,6 @@ fn a_ruin_the_editor_does_not_write_is_neither_moved_nor_removed() {
         },
         Op::RemoveMegastructure {
             megastructure: owned,
-            construction: None,
-            left_out: 0,
-            body_flags: None,
         },
     ] {
         let error = refusal(op.clone());
@@ -343,28 +324,17 @@ fn a_ruin_the_editor_does_not_write_is_neither_moved_nor_removed() {
 }
 
 #[test]
-fn a_move_and_a_removal_refuse_what_does_not_fit() {
+fn a_move_refuses_what_does_not_fit() {
     let held = ruin(1, 0);
-    let cases = [
-        Op::MoveMegastructure {
-            megastructure: held,
-            at: MegastructurePlace::Body { body: STAR_BODY },
-            marks: Default::default(),
-        },
-        Op::RemoveMegastructure {
-            megastructure: held,
-            construction: Some(MegastructureConstruction::default()),
-            left_out: 0,
-            body_flags: None,
-        },
-    ];
-    for op in cases {
-        let error = refusal(op.clone());
-        assert!(
-            matches!(error, OpError::MegastructureKept { .. }),
-            "{op:?}: {error}"
-        );
-    }
+    let error = refusal(Op::MoveMegastructure {
+        megastructure: held,
+        at: MegastructurePlace::Body { body: STAR_BODY },
+        marks: Default::default(),
+    });
+    assert!(
+        matches!(error, OpError::MegastructureKept { .. }),
+        "{error}"
+    );
     let same = refusal(Op::MoveMegastructure {
         megastructure: held,
         at: MegastructurePlace::Free { x: -100.0, y: 0.0 },
@@ -453,24 +423,20 @@ fn modifier_ops_refuse_what_does_not_fit() {
     }
 }
 
-/// Taking out the first of three puts it back where it stood, so the ids read from the
-/// places come back too: a redo, through the history or as the inverse's inverse, takes out
-/// the same one again.
+/// Undo puts the first of three back where it stood, so the ids read from the places come back
+/// too, and redo takes out the same one again.
 #[test]
 fn a_removal_undone_and_redone_takes_out_the_same_one() {
     for op in [
         Op::RemoveMegastructure {
             megastructure: ruin(1, 0),
-            construction: None,
-            left_out: 0,
-            body_flags: None,
         },
         Op::RemoveAmbientObject {
             ambient_object: ambient_object(1, 0),
         },
     ] {
         let mut session = from_scenario_text(THREE_EACH);
-        let removed = session.apply(op.clone()).expect("remove");
+        session.apply(op.clone()).expect("remove");
         let after = common::current(&session);
         session.undo().expect("undo").expect("an op to undo");
         assert!(
@@ -479,21 +445,6 @@ fn a_removal_undone_and_redone_takes_out_the_same_one() {
         );
         session.redo().expect("redo").expect("an op to redo");
         assert!(common::holds(&session, &after), "{op:?}: redo");
-
-        let mut session = from_scenario_text(THREE_EACH);
-        session.apply(op.clone()).expect("remove");
-        let back = session.apply_inverse(removed.inverse).expect("the inverse");
-        assert!(
-            common::holds(&session, THREE_EACH.as_bytes()),
-            "{op:?}: the inverse puts it back where it stood"
-        );
-        session
-            .apply_inverse(back.inverse)
-            .expect("the inverse's inverse");
-        assert!(
-            common::holds(&session, &after),
-            "{op:?}: the inverse's inverse"
-        );
     }
 }
 

@@ -96,9 +96,9 @@ pub(crate) fn add_op(
     Ok(Op::Batch { description, ops })
 }
 
-/// The ops that write each system's extras, the `j`th system taking id `first + j`: its
-/// anomalies, dig sites, megastructures and ring world when `extras`, and its event targets but those whose name the
-/// save holds, a name saved twice taking the last.
+/// The ops that write each system's extras, the `j`th system taking id `first + j`: its anomalies,
+/// dig sites, megastructures and ring world when `extras`, and its event targets but those whose
+/// name the save holds, a name saved twice taking the last.
 fn planted(
     s: &Session,
     first: u32,
@@ -142,7 +142,6 @@ fn planted(
                 ops.push(Op::AddAnomaly {
                     body: body(anomaly.body)?,
                     category: anomaly.category.clone(),
-                    found_by: None,
                 });
             }
             for site in &add.extras.dig_sites {

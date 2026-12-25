@@ -21,7 +21,6 @@ fn set(id: u32, class: &str, bodies: &[(u32, &str)]) -> Op {
             .map(|&(planet, class)| StarBody {
                 body: planet,
                 class: class.to_owned(),
-                picture: None,
             })
             .collect(),
     }
@@ -85,7 +84,6 @@ fn the_4_5_samples_g_star_becomes_a_pulsar_and_back() {
             session.graph().systems[&1].display_name()
         )
     );
-    assert_eq!(result.inverse, set(1, "sc_g", &[(584, "pc_g_star")]));
 }
 
 #[test]
@@ -125,7 +123,6 @@ fn a_stars_own_landscape_goes_with_its_old_type() {
             landscape: Some("pc_gaia".to_owned()),
         })
         .expect("a landscape");
-    let given = current(&session);
     let step = common::field_step(
         &mut session,
         "landscape_goes_4_5",
@@ -134,8 +131,10 @@ fn a_stars_own_landscape_goes_with_its_old_type() {
     );
     assert_eq!(step.before.as_deref(), Some("pc_gaia"));
     assert_eq!(step.after, None);
-    session.apply(step.result.inverse).expect("the inverse");
-    assert_eq!(current(&session), given);
+    session
+        .apply(set(1, "sc_g", &[(584, "pc_g_star")]))
+        .expect("the old class again");
+    assert_eq!(landscape(&session), None, "the landscape stays gone");
 }
 
 #[test]
@@ -151,7 +150,7 @@ fn a_star_that_keeps_its_type_keeps_its_landscape() {
     }
     let given = current(&session);
     let kept = body_class(&session, 35, 1064);
-    let result = session
+    session
         .apply(set(
             35,
             "sc_binary_7",
@@ -160,7 +159,7 @@ fn a_star_that_keeps_its_type_keeps_its_landscape() {
         .expect("one star's type");
     assert!(!planet_text(&session, 1063).contains("picture="));
     assert!(planet_text(&session, 1064).contains("picture=\"pc_gaia\""));
-    session.apply(result.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert_eq!(current(&session), given);
 }
 
@@ -194,18 +193,6 @@ fn a_star_class_is_refused_where_it_names_no_body_of_the_system_or_changes_nothi
             "planet 748: empty text for: a planet class",
         ),
         (
-            Op::SetStarClass {
-                system: 1,
-                class: "sc_pulsar".to_owned(),
-                bodies: vec![StarBody {
-                    body: 748,
-                    class: "pc_pulsar".to_owned(),
-                    picture: Some("two words".to_owned()),
-                }],
-            },
-            "planet 748: \"two words\" cannot be written as a landscape",
-        ),
-        (
             set(1, "sc_g", &[(748, "pc_g_star")]),
             "system 1 is already sc_g with those star bodies",
         ),
@@ -222,7 +209,6 @@ fn a_body_alone_changes_when_the_star_class_already_stands() {
     assert_eq!(result.details_stale, [1]);
     assert_eq!(star_class(&session, 1), "sc_g");
     assert_eq!(body_class(&session, 1, 748), "pc_pulsar");
-    assert_eq!(result.inverse, set(1, "sc_g", &[(748, "pc_g_star")]));
     session.undo().expect("undo").expect("something to undo");
     assert_eq!(current(&session), session.doc().original());
 }

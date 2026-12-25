@@ -645,10 +645,6 @@
     "text": "у всех гиперкоридоров уже длина, которую записывает игра",
     "from": "c636641b"
   },
-  "errors.op.ambient_slot_taken": {
-    "text": "объект окружения {object} нельзя записать обратно: его место занято",
-    "from": "dd554e47"
-  },
   "errors.op.anomaly_absent": {
     "text": "у планеты {body} нет аномалии",
     "from": "d5163e14"
@@ -721,10 +717,6 @@
     "text": "у включенного места нет признака, по которому оно достается игроку; выберите место 1-го игрока, место Солнечной системы или зарезервированное место",
     "from": "4917a335"
   },
-  "errors.op.entity_mismatch": {
-    "text": "{entity}: текст не является одной записью с этим id",
-    "from": "1bf87639"
-  },
   "errors.op.fe_link_id_out_of_range": {
     "text": "id связи угасшей империи {id} выходит за предел {most}, который читает мод",
     "from": "ec826714"
@@ -781,10 +773,6 @@
     "text": "внутренний радиус не может быть меньше {least}: до этого значения доходят тела и пояса системы",
     "from": "f055a3da"
   },
-  "errors.op.invalid_cloud_type": {
-    "text": "{kind} не является типом облака туманности",
-    "from": "1caef6b6"
-  },
   "errors.op.invalid_length": {
     "text": "длина {length} недопустима: {reason}",
     "from": "51cd04f1"
@@ -804,10 +792,6 @@
   "errors.op.invalid_weight": {
     "text": "вес появления {weight} недопустим: {reason}",
     "from": "e836f1a4"
-  },
-  "errors.op.inverse_only": {
-    "text": "{op}: только обратная операция, ее записывает отмена",
-    "from": "f32a98fc"
   },
   "errors.op.l_gate_opened": {
     "text": "врата открылись: исход уже появился",
@@ -848,10 +832,6 @@
   "errors.op.megastructure_refused.habitat": {
     "text": "орбитальное поселение здесь добавить нельзя: {reason}",
     "from": "57be05b0"
-  },
-  "errors.op.megastructure_refused.planet": {
-    "text": "планету здесь добавить нельзя: {reason}",
-    "from": "bb2c630c"
   },
   "errors.op.megastructure_refused.ring_world": {
     "text": "мир-кольцо здесь добавить нельзя: {reason}",
@@ -954,10 +934,6 @@
     "text": "мегасооружение {id} было в сохранении при открытии: убрать или изменить можно только мегасооружение, добавленное после этого",
     "from": "c2890a78"
   },
-  "errors.op.not_added.planet": {
-    "text": "планета {id} была в сохранении при открытии: убрать или изменить можно только планету, добавленную после этого",
-    "from": "9491d148"
-  },
   "errors.op.not_added.system": {
     "text": "система {id} была в сохранении при открытии: убрать или изменить можно только систему, добавленную после этого",
     "from": "f4b78087"
@@ -997,15 +973,6 @@
   "errors.op.planet_kept": {
     "text": "планету {body} удалить нельзя: {reason}",
     "from": "d35dc858"
-  },
-  "errors.op.planet_model_index": {
-    "text": {
-      "one": "у {class} {n} модель, поэтому планета {body} не может получить модель {entity}",
-      "few": "у {class} {n} модели, поэтому планета {body} не может получить модель {entity}",
-      "many": "у {class} {n} моделей, поэтому планета {body} не может получить модель {entity}",
-      "other": "у {class} {n} модели, поэтому планета {body} не может получить модель {entity}"
-    },
-    "from": "802bce90"
   },
   "errors.op.planet_occupied": {
     "text": "планета {body} принадлежит государству {owner}, но управляется государством {controller}",
@@ -1148,10 +1115,6 @@
   "errors.op.unknown_entity": {
     "text": "{entity}: не существует",
     "from": "f9f681d9"
-  },
-  "errors.op.unknown_event_target": {
-    "text": "в сохранении нет цели события {target}",
-    "from": "fede31cc"
   },
   "errors.op.unknown_nebula": {
     "text": "туманности {nebula} не существует",
@@ -1474,10 +1437,6 @@
     "text": "руины сценария не получают названия",
     "from": "23040ac8"
   },
-  "errors.reason.ruin_no_construction": {
-    "text": "руины сценария не запускают строительство, которое можно отменить",
-    "from": "092a2fc3"
-  },
   "errors.reason.ruin_owner": {
     "text": "у руин сценария нет владельца",
     "from": "c332ad38"
@@ -1758,10 +1717,6 @@
     "text": "у государства {country} уже такое название",
     "from": "411a6acb"
   },
-  "errors.unchanged.event_target_not_added": {
-    "text": "цель события {name} была в файле при открытии, а убрать можно только добавленную",
-    "from": "bb896e0e"
-  },
   "errors.unchanged.event_target_saved": {
     "text": "цель события {name} уже сохранена",
     "from": "c10408fe"
@@ -1837,14 +1792,6 @@
   "errors.unchanged.orbit_line_at": {
     "text": "{centre}: на орбите {orbit} уже есть линия",
     "from": "3f73d4cd"
-  },
-  "errors.unchanged.orbit_line_in_table": {
-    "text": "линия орбиты {id} уже есть в таблице",
-    "from": "59c402d7"
-  },
-  "errors.unchanged.orbit_line_no_slot": {
-    "text": "для линии орбиты {id} в таблице нет места, чтобы записать ее обратно",
-    "from": "6a3fc2c7"
   },
   "errors.unchanged.parent": {
     "text": "у планеты {body} уже такой родитель",
@@ -1991,10 +1938,6 @@
     "text": "файл флага",
     "from": "ea41cd56"
   },
-  "errors.what.flag_value": {
-    "text": "значение флага",
-    "from": "90bab418"
-  },
   "errors.what.graphical_culture": {
     "text": "графическая культура",
     "from": "90c3cb9a"
@@ -2027,17 +1970,9 @@
     "text": "название",
     "from": "36e96c62"
   },
-  "errors.what.name_block": {
-    "text": "блок названия",
-    "from": "0faed8c4"
-  },
   "errors.what.name_key": {
     "text": "ключ названия",
     "from": "b9505c14"
-  },
-  "errors.what.name_value": {
-    "text": "значение названия",
-    "from": "bd3b5f08"
   },
   "errors.what.name_variable": {
     "text": "переменная названия",

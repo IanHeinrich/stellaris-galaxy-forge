@@ -324,7 +324,6 @@ fn country_flag(name: &str) -> Op {
     Op::AddFlag {
         holder: FlagHolder::Country { country: 0 },
         name: name.to_owned(),
-        value: None,
     }
 }
 

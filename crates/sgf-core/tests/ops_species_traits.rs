@@ -50,20 +50,13 @@ fn traits(session: &Session, species: u32) -> Vec<String> {
         .traits
 }
 
-/// Apply `op`, check that `species` then has the traits `after`, that the inverse is `inverse`, or
-/// the whole row for `None`, and that undo and the inverse both write the original bytes.
+/// Apply `op`, check that `species` then has the traits `after`, and that undo writes the original
+/// bytes.
 #[track_caller]
-fn change(
-    mut session: Session,
-    op: Op,
-    species: u32,
-    after: &[&str],
-    inverse: Option<Op>,
-    snapshot: Option<&str>,
-) {
+fn change(mut session: Session, op: Op, species: u32, after: &[&str], snapshot: Option<&str>) {
     let before = current(&session);
     let had = traits(&session, species);
-    let result = match snapshot {
+    match snapshot {
         Some(name) => snapshot_step(&mut session, name, op.clone()),
         None => session.apply(op.clone()).expect("apply"),
     };
@@ -74,12 +67,6 @@ fn change(
     assert_eq!(traits(&session, species), had, "{op:?}: undone");
     session.redo().expect("redo").expect("something to redo");
     assert!(holds(&session, &written), "{op:?}: redo");
-    match inverse {
-        Some(inverse) => assert_eq!(result.inverse, inverse, "{op:?}"),
-        None => assert!(matches!(result.inverse, Op::RestoreEntities { .. })),
-    }
-    session.apply_inverse(result.inverse).expect("the inverse");
-    assert!(holds(&session, &before), "{op:?}: inverse");
 }
 
 /// The 4.4 sample with the `traits` block of the player's species, from the `=` on, as `block`.
@@ -121,7 +108,6 @@ fn a_trait_goes_last_in_every_version() {
             CONTINENTAL,
             INTELLIGENT,
         ],
-        Some(remove(HUMANS, INTELLIGENT)),
         Some("added_4_4"),
     );
     change(
@@ -129,7 +115,6 @@ fn a_trait_goes_last_in_every_version() {
         add(HUMANS_3_4, INTELLIGENT),
         HUMANS_3_4,
         &[ADAPTIVE, NOMADIC, WASTEFUL, CONTINENTAL, INTELLIGENT],
-        Some(remove(HUMANS_3_4, INTELLIGENT)),
         Some("added_3_4"),
     );
     change(
@@ -137,7 +122,6 @@ fn a_trait_goes_last_in_every_version() {
         add(KORINTH_4_5, INTELLIGENT),
         KORINTH_4_5,
         &[ORGANIC, "trait_communal", NOMADIC, CONTINENTAL, INTELLIGENT],
-        Some(remove(KORINTH_4_5, INTELLIGENT)),
         None,
     );
     change(
@@ -145,7 +129,6 @@ fn a_trait_goes_last_in_every_version() {
         add(BEBAKI_4_6, INTELLIGENT),
         BEBAKI_4_6,
         &[ORGANIC, "trait_pc_volcanic_preference", INTELLIGENT],
-        Some(remove(BEBAKI_4_6, INTELLIGENT)),
         Some("added_4_6"),
     );
 }
@@ -158,7 +141,6 @@ fn a_trait_goes_into_an_empty_block_and_one_on_a_single_line() {
             add(NOBODY, ORGANIC),
             NOBODY,
             &[ORGANIC],
-            Some(remove(NOBODY, ORGANIC)),
             Some(snapshot),
         );
     }
@@ -167,7 +149,6 @@ fn a_trait_goes_into_an_empty_block_and_one_on_a_single_line() {
         add(HUMANS, ORGANIC),
         HUMANS,
         &[ORGANIC],
-        None,
         Some("added_to_empty_line"),
     );
     change(
@@ -175,7 +156,6 @@ fn a_trait_goes_into_an_empty_block_and_one_on_a_single_line() {
         add(HUMANS, NOMADIC),
         HUMANS,
         &[ORGANIC, NOMADIC],
-        Some(remove(HUMANS, NOMADIC)),
         Some("added_on_one_line"),
     );
     change(
@@ -183,7 +163,6 @@ fn a_trait_goes_into_an_empty_block_and_one_on_a_single_line() {
         remove(HUMANS, ORGANIC),
         HUMANS,
         &[NOMADIC],
-        None,
         None,
     );
 }
@@ -195,7 +174,6 @@ fn a_trait_taken_out_comes_back_in_its_place() {
         remove(HUMANS, NOMADIC),
         HUMANS,
         &[ORGANIC, ADAPTIVE, WASTEFUL, CONTINENTAL],
-        None,
         Some("removed_4_4"),
     );
     change(
@@ -203,7 +181,6 @@ fn a_trait_taken_out_comes_back_in_its_place() {
         remove(HUMANS_3_4, ADAPTIVE),
         HUMANS_3_4,
         &[NOMADIC, WASTEFUL, CONTINENTAL],
-        None,
         Some("removed_3_4"),
     );
     change(
@@ -211,7 +188,6 @@ fn a_trait_taken_out_comes_back_in_its_place() {
         remove(BEBAKI_4_6, "trait_pc_volcanic_preference"),
         BEBAKI_4_6,
         &[ORGANIC],
-        Some(add(BEBAKI_4_6, "trait_pc_volcanic_preference")),
         None,
     );
 }
@@ -227,7 +203,6 @@ fn a_trait_listed_twice_goes_with_both_lines() {
         remove(HUMANS, NOMADIC),
         HUMANS,
         &[ORGANIC],
-        None,
         Some("removed_twice_listed"),
     );
     let refused = with_block(block).apply(add(HUMANS, NOMADIC)).unwrap_err();
@@ -244,14 +219,7 @@ fn a_species_with_no_block_gets_one() {
     let mut given = session.clone();
     given.apply(add(PARAGONS, ORGANIC)).expect("the trait");
     assert!(holds(&given, &current(&with_paragon(&[ORGANIC]))));
-    change(
-        session,
-        add(PARAGONS, ORGANIC),
-        PARAGONS,
-        &[ORGANIC],
-        None,
-        None,
-    );
+    change(session, add(PARAGONS, ORGANIC), PARAGONS, &[ORGANIC], None);
     let without = common::open_edited(|gamestate| {
         let row = gamestate.find(&format!("\n\t{HUMANS}=\n")).expect("a row");
         let start = row + gamestate[row..].find("\t\ttraits=\n").expect("traits");
@@ -263,7 +231,6 @@ fn a_species_with_no_block_gets_one() {
         add(HUMANS, ORGANIC),
         HUMANS,
         &[ORGANIC],
-        None,
         Some("added_block"),
     );
 }

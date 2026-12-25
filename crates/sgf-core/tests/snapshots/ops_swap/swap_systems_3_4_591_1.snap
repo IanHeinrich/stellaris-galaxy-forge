@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Swapped Occidan #591 and Gianfar #1
-inverse: SwapSystems { system: 591, with: 1 }
 
 --- gamestate
 +++ gamestate

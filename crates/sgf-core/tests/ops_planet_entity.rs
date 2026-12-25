@@ -58,7 +58,6 @@ fn change(planet: u32, entity: Option<&str>, snapshot: &str) -> Session {
         model(s, planet)
     });
     assert_eq!(step.after.as_deref(), entity, "{snapshot}");
-    assert_eq!(step.result.inverse, set(planet, step.before.as_deref()));
     assert!(!step.result.reclassifies);
     session
 }

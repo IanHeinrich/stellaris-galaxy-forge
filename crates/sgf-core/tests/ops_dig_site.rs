@@ -74,7 +74,6 @@ fn a_site_is_added_last_with_the_next_id_and_the_page_and_details_read_it() {
         result.entry.description.to_string(),
         "Added dig site site_lost_moments (#4) to Xu Nur I #585"
     );
-    assert_eq!(result.inverse, remove(4));
     assert_eq!(result.details_stale, vec![system]);
     assert!(!result.reclassifies);
     assert_eq!(
@@ -89,14 +88,11 @@ fn a_site_is_added_last_with_the_next_id_and_the_page_and_details_read_it() {
     );
     assert!(listed(&session, system).contains(&(4, LOST_MOMENTS.to_owned())));
 
-    let removed = session
-        .apply(result.inverse)
-        .expect("remove the added site");
+    let removed = session.apply(remove(4)).expect("remove the added site");
     assert_eq!(
         removed.entry.description.to_string(),
         "Removed dig site site_lost_moments (#4) from Xu Nur I #585"
     );
-    assert_eq!(removed.inverse, add(BARREN, LOST_MOMENTS, 1));
     assert_eq!(current(&session), session.doc().original());
     assert_eq!(site(&session, BARREN), None);
     assert!(!listed(&session, system).iter().any(|&(id, _)| id == 4));
@@ -122,7 +118,7 @@ fn the_4_4_sample_takes_a_site_after_its_last() {
 }
 
 #[test]
-fn a_site_is_removed_whole_and_its_inverse_adds_one_of_its_type() {
+fn a_site_is_removed_whole_and_an_add_puts_one_of_its_type_back() {
     let mut session = open_4_5();
     let system = system_of(&session, GRAVEYARD_PLANET);
     assert_eq!(
@@ -135,16 +131,12 @@ fn a_site_is_removed_whole_and_its_inverse_adds_one_of_its_type() {
         result.entry.description.to_string(),
         "Removed dig site site_tiyanki_graveyard (#1) from Orek Vuul #1019"
     );
-    assert_eq!(
-        result.inverse,
-        add(GRAVEYARD_PLANET, "site_tiyanki_graveyard", 3)
-    );
     assert_eq!(result.details_stale, vec![system]);
     assert_eq!(site(&session, GRAVEYARD_PLANET), None);
     assert!(listed(&session, system).is_empty());
 
-    let added = session.apply(result.inverse).expect("add one back");
-    assert_eq!(added.inverse, remove(4), "the id past the highest left");
+    let again = add(GRAVEYARD_PLANET, "site_tiyanki_graveyard", 3);
+    session.apply(again).expect("add one back");
 }
 
 /// The 4.5 sample with site 1 dug as the game writes a site being excavated: a fleet on it,
@@ -235,14 +227,12 @@ fn a_site_is_refused_for_a_star_a_planet_with_one_or_an_unknown_id() {
 fn a_removed_sites_id_is_not_taken_again() {
     let mut session = open_4_5();
     session.apply(remove(3)).expect("remove the highest site");
-    let added = session
+    session
         .apply(add(BARREN, LOST_MOMENTS, 1))
         .expect("add a site");
-    assert_eq!(added.inverse, remove(4));
-    let again = session
+    session
         .apply(add(MOON, LOST_MOMENTS, 1))
         .expect("add another");
-    assert_eq!(again.inverse, remove(5));
 }
 
 /// The 4.5 sample with its `archaeological_sites` section replaced by `section`.
@@ -261,14 +251,12 @@ fn with_sites_section(section: &'static str) -> Session {
 fn an_empty_inline_sites_block_takes_each_new_site_on_a_line_of_its_own() {
     let mut session = with_sites_section("archaeological_sites=\n{\n\tsites={ }\n}\n");
     assert_eq!(site(&session, BARREN), None);
-    let first = session
+    session
         .apply(add(BARREN, LOST_MOMENTS, 1))
         .expect("add a site");
-    assert_eq!(first.inverse, remove(0));
     let second = session
         .apply(add(MOON, "site_krazura_dig", 3))
         .expect("add another");
-    assert_eq!(second.inverse, remove(1));
     common::snapshot("inline_empty_4_5", &plain_report(&session, &second));
     assert_eq!(site(&session, BARREN).map(|s| s.id), Some(0));
     assert_eq!(site(&session, MOON).map(|s| s.id), Some(1));

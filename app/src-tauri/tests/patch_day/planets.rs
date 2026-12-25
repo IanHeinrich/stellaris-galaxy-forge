@@ -94,7 +94,7 @@ pub fn add_body(run: &mut Run) -> Tried {
 }
 
 /// The first of two planets added.
-pub fn remove_body(run: &mut Run) -> Tried {
+pub fn delete_added_body(run: &mut Run) -> Tried {
     let system = system_with_planets(run)?;
     let Edit::Command(command, args) = add_planet(run, &system, 40.0)? else {
         unreachable!("a planet is added by a command");
@@ -103,7 +103,7 @@ pub fn remove_body(run: &mut Run) -> Tried {
     let system = run.details(&[system.id])?.remove(0);
     let second = add_planet(run, &system, 200.0)?;
     run.send(second)?;
-    let edit = Op::RemoveBody {
+    let edit = Op::DeleteBody {
         body: first.planets[0],
     };
     run.first("", vec![(vec![Target::System(system.id)], Edit::of(edit))])

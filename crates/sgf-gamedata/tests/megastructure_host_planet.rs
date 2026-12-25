@@ -149,7 +149,6 @@ fn the_yard_deletes_the_moons_and_adds_its_ring_with_the_row() {
             },
             name: "Processing Ring".to_owned(),
             model: Some("mammalian_01_planetary_ring_entity".to_owned()),
-            picture: None,
             flags: vec!["fx_ring".to_owned(), "megastructure".to_owned()],
             modifiers: vec![TimedModifier {
                 modifier: "fx_ring_alloys".to_owned(),

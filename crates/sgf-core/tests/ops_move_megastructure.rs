@@ -82,11 +82,6 @@ fn a_gateway_moves_to_another_point_and_keeps_its_links() {
         result.entry.description.to_string(),
         "Moved megastructure #6 (gateway_ruined) in Melitane #116 from 313.32 at 15.66° to 269.26 at 338.2°"
     );
-    assert!(
-        matches!(result.inverse, Op::RestoreEntities { .. }),
-        "{:?}",
-        result.inverse
-    );
     assert_eq!(result.details_stale, [116]);
     assert!(
         session
@@ -104,11 +99,6 @@ fn a_gateway_moves_to_another_point_and_keeps_its_links() {
 fn an_lgate_moves_to_another_point() {
     let mut session = open_4_5();
     let result = snapshot_step(&mut session, "lgate", to_point(0, 30.0, 30.0));
-    assert!(
-        matches!(result.inverse, Op::RestoreEntities { .. }),
-        "{:?}",
-        result.inverse
-    );
     assert_eq!(result.details_stale, [4]);
     round_trip(open_4_5(), to_point(0, 30.0, 30.0));
 }
@@ -121,11 +111,6 @@ fn a_ruined_orbital_ring_moves_to_another_planet_with_its_flag() {
     assert_eq!(
         result.entry.description.to_string(),
         "Moved megastructure #4 (orbital_ring_ruined) in Sargas #38 from Sargas II #936 to Sargas I #933"
-    );
-    assert!(
-        matches!(result.inverse, Op::RestoreEntities { .. }),
-        "{:?}",
-        result.inverse
     );
     assert_eq!(result.details_stale, [38]);
     assert_eq!(session.check_op(&Op::DeleteBody { body: 936 }), None);
@@ -366,41 +351,6 @@ fn a_row_dropped_on_another_planet_at_its_own_point_takes_it_as_its_planet() {
         "{row}"
     );
     assert!(entity_text(&session, EntityKind::Planet, 7).contains("megastructure=16"));
-}
-
-/// A row added beside its planet is taken out with an inverse that adds it back there.
-#[test]
-fn a_row_added_beside_its_planet_comes_back_there() {
-    let mut session = open_4_5();
-    let mut nexus = common::examples::sol_nexus();
-    if let Op::AddMegastructure { spec, .. } = &mut nexus {
-        spec.at = MegastructurePlace::Beside {
-            body: 6,
-            x: 40.0,
-            y: -30.0,
-        }
-        .into();
-    }
-    session.apply(nexus).expect("the add");
-    let removed = session
-        .apply(Op::RemoveMegastructure {
-            megastructure: ADDED_MEGASTRUCTURE,
-            construction: None,
-            left_out: 0,
-            body_flags: None,
-        })
-        .expect("the removal");
-    let Op::AddMegastructure { spec, .. } = removed.inverse else {
-        panic!("an add, not {:?}", removed.inverse);
-    };
-    assert_eq!(
-        spec.at.place(),
-        MegastructurePlace::Beside {
-            body: 6,
-            x: 40.0,
-            y: -30.0
-        }
-    );
 }
 
 #[test]

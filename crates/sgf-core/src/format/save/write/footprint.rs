@@ -17,7 +17,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::system::{AmbientEntry, ambient_entry, ambient_list};
 use crate::emit::{coord, inline, quoted};
-use crate::format::save::alloc::{self, Slot, SlotTable};
+use crate::format::save::alloc::{self, SlotTable};
 use crate::format::save::galaxy::systems::{
     NEBULA_CLOAKING as CLOAKING, TURBULENT_NEBULA, timed_modifiers as modifiers_of,
 };
@@ -30,7 +30,7 @@ use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::timed_modifiers::{self, End, ItemEdit};
 use crate::format::save::{entity, entity_at, planet_statement, system_statement};
 use crate::keys;
-use crate::ops::{Edit, Emitted, NebulaCloud, NebulaFootprint, OpError, Plan, Subject};
+use crate::ops::{Edit, Emitted, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::GalaxyGraph;
 use crate::projections::read;
@@ -39,12 +39,22 @@ use crate::span::Span;
 /// A star body's position in its system and its size.
 pub(crate) type Star = ((f64, f64), f64);
 
+/// A system's own nebula cloud.
+struct Cloud {
+    id: u32,
+    kind: String,
+    /// Where its table entry stands.
+    at: Anchor,
+}
+
 /// One system's footprint as its bytes hold it now, with what writing one needs.
 pub(crate) struct Standing {
     pub id: u32,
-    pub footprint: NebulaFootprint,
-    /// Where the cloud's table entry stands.
-    cloud_at: Option<Anchor>,
+    cloud: Option<Cloud>,
+    /// It carries `nebula_cloaking`.
+    cloaking: bool,
+    /// It carries `turbulent_nebula`.
+    turbulent: bool,
     class: String,
     pub home: bool,
     ocean_paradise: bool,
@@ -55,7 +65,7 @@ pub(crate) struct Standing {
 impl Standing {
     /// The system's cloud and where its table entry stands.
     pub fn cloud(&self) -> Option<(u32, Anchor)> {
-        Some((self.footprint.cloud.as_ref()?.id, self.cloud_at?))
+        self.cloud.as_ref().map(|cloud| (cloud.id, cloud.at))
     }
 
     /// What a nebula a system joins gives it: the cloud `game_start.50` places for its
@@ -67,32 +77,12 @@ impl Standing {
         }
         kinds.first().copied()
     }
-
-    /// The footprint with the member turbulent or calm, its cloud's type to match.
-    pub fn turbulent(&self, turbulent: bool) -> NebulaFootprint {
-        let mut target = self.footprint.clone();
-        target.turbulent = turbulent;
-        if let Some(cloud) = &mut target.cloud {
-            let is_turbulent = TURBULENT_KINDS.contains(&cloud.kind.as_str());
-            if turbulent && !is_turbulent {
-                cloud.kind = turbulent_of(&cloud.kind).to_owned();
-            } else if !turbulent && is_turbulent {
-                cloud.kind = calm_of(&cloud.kind, &self.class).to_owned();
-            }
-        }
-        target
-    }
 }
 
 /// Whether system `id` carries `nebula_cloaking`.
 fn cloaked(doc: &Document, id: u32) -> bool {
     let entity = system_statement(doc, id).and_then(|at| entity_at(doc, at).ok().flatten());
     entity.is_some_and(|(node, src)| modifiers_of(&node, src).any(|m| m == CLOAKING))
-}
-
-/// Whether a footprint holds anything at all.
-pub(crate) fn is_bare(footprint: &NebulaFootprint) -> bool {
-    footprint.cloud.is_none() && !footprint.cloaking && !footprint.turbulent
 }
 
 /// The writer one plan's footprint edits go through: the ambient table as the plan leaves
@@ -157,7 +147,11 @@ impl<'d> Footprints<'d> {
         let mut cloud = None;
         for listed in read::ids(node, keys::AMBIENT_OBJECT, src).into_iter().rev() {
             if let Some((at, kind)) = self.cloud_entry(listed)? {
-                cloud = Some((NebulaCloud { id: listed, kind }, at));
+                cloud = Some(Cloud {
+                    id: listed,
+                    kind,
+                    at,
+                });
                 break;
             }
         }
@@ -174,13 +168,9 @@ impl<'d> Footprints<'d> {
         };
         Ok(Standing {
             id,
-            footprint: NebulaFootprint {
-                system: id,
-                cloud: cloud.as_ref().map(|(c, _)| c.clone()),
-                cloaking: modifiers.contains(&CLOAKING),
-                turbulent: modifiers.contains(&TURBULENT_NEBULA),
-            },
-            cloud_at: cloud.map(|(_, at)| at),
+            cloud,
+            cloaking: modifiers.contains(&CLOAKING),
+            turbulent: modifiers.contains(&TURBULENT_NEBULA),
             class: read::text(node, keys::STAR_CLASS, src),
             home: flags.contains(&HOME_SYSTEM),
             ocean_paradise: flags.contains(&OCEAN_PARADISE),
@@ -215,74 +205,58 @@ impl<'d> Footprints<'d> {
 
     /// Give system `id` what a nebula it joins gives it: the cloaking modifier with First
     /// Contact, and a calm cloud of the first type its star class takes unless it lists
-    /// one of its own already. Whatever it carried before stays. Returns what it carried.
-    pub fn join(&mut self, plan: &mut Plan, id: u32) -> Result<NebulaFootprint, OpError> {
-        let standing = self.read(id)?;
-        let now = &standing.footprint;
+    /// one of its own already. Whatever it carried before stays.
+    pub fn join(&mut self, plan: &mut Plan, id: u32) -> Result<(), OpError> {
+        let now = self.read(id)?;
         set_modifiers(
             plan.edit(self.doc, id)?,
             now.cloaking || self.first_contact,
             now.turbulent,
         )?;
-        if let (None, Some(kind), Some(_)) = (&now.cloud, standing.fresh_kind(), standing.star) {
-            let cloud = NebulaCloud {
-                id: self.table()?.next_appended(),
-                kind: kind.to_owned(),
-            };
-            self.place(plan, &standing, &cloud)?;
-            relist(plan.edit(self.doc, id)?, None, Some((cloud.id, false)))?;
+        if let (None, Some(kind), Some(star)) = (&now.cloud, now.fresh_kind(), now.star) {
+            let cloud = self.place(plan, id, kind, star)?;
+            relist(plan.edit(self.doc, id)?, None, Some(cloud))?;
         }
-        Ok(standing.footprint)
+        Ok(())
     }
 
-    /// Take from system `id` what a nebula gave it. Returns what it carried.
-    pub fn leave(&mut self, plan: &mut Plan, id: u32) -> Result<NebulaFootprint, OpError> {
+    /// Take from system `id` what a nebula gave it.
+    pub fn leave(&mut self, plan: &mut Plan, id: u32) -> Result<(), OpError> {
         let standing = self.read(id)?;
         set_modifiers(plan.edit(self.doc, id)?, false, false)?;
-        if let (Some(cloud), Some(at)) = (&standing.footprint.cloud, standing.cloud_at) {
-            self.release(plan, cloud.id, at)?;
-            relist(plan.edit(self.doc, id)?, Some(cloud.id), None)?;
+        if let Some((cloud, at)) = standing.cloud() {
+            self.release(plan, cloud, at)?;
+            relist(plan.edit(self.doc, id)?, Some(cloud), None)?;
         }
-        Ok(standing.footprint)
+        Ok(())
     }
 
-    /// Give the system `target`: its modifiers, and its cloud retyped in place, or the one
-    /// `target` names written back in its own slot. The cloud it has goes when `target`
-    /// names none, or when an op appended it; one the file held stays beside the other.
-    pub fn set(
+    /// Make the member turbulent or calm, its cloud's type to match. Whether that changed it.
+    pub fn set_turbulent(
         &mut self,
         plan: &mut Plan,
         standing: &Standing,
-        target: &NebulaFootprint,
-    ) -> Result<(), OpError> {
-        let id = standing.id;
-        set_modifiers(plan.edit(self.doc, id)?, target.cloaking, target.turbulent)?;
-        match (&standing.footprint.cloud, &target.cloud, standing.cloud_at) {
-            (Some(now), Some(want), Some(at)) if now.id == want.id => {
-                if now.kind != want.kind {
-                    plan.edit_record(self.doc, at)?
-                        .set_scalar(&[keys::DATA], quoted(&want.kind))?;
-                }
-            }
-            (now, want, at) => {
-                let released = match (now, at) {
-                    (Some(now), Some(at)) if want.is_none() || at.is_inserted() => {
-                        self.release(plan, now.id, at)?;
-                        Some(now.id)
-                    }
-                    _ => None,
-                };
-                if let Some(want) = want {
-                    self.place(plan, standing, want)?;
-                }
-                let drop = released;
-                let add = want.as_ref().map(|c| (c.id, true));
-                if drop.is_some() || add.is_some() {
-                    relist(plan.edit(self.doc, id)?, drop, add)?;
-                }
-            }
+        turbulent: bool,
+    ) -> Result<bool, OpError> {
+        let retyped = standing.cloud.as_ref().and_then(|cloud| {
+            let is_turbulent = TURBULENT_KINDS.contains(&cloud.kind.as_str());
+            let kind = match (turbulent, is_turbulent) {
+                (true, false) => turbulent_of(&cloud.kind),
+                (false, true) => calm_of(&cloud.kind, &standing.class),
+                _ => return None,
+            };
+            (kind != cloud.kind).then_some((cloud.at, kind))
+        });
+        if turbulent == standing.turbulent && retyped.is_none() {
+            return Ok(false);
         }
-        Ok(())
+        let edit = plan.edit(self.doc, standing.id)?;
+        set_modifiers(edit, standing.cloaking, turbulent)?;
+        if let Some((at, kind)) = retyped {
+            plan.edit_record(self.doc, at)?
+                .set_scalar(&[keys::DATA], quoted(kind))?;
+        }
+        Ok(true)
     }
 
     /// Take cloud `id` at `at` out of the table: a tombstone in a slot the file held, the
@@ -313,10 +287,10 @@ impl<'d> Footprints<'d> {
         class: &str,
     ) -> Result<(), OpError> {
         let standing = self.read(id)?;
-        let (Some(cloud), Some(at)) = (&standing.footprint.cloud, standing.cloud_at) else {
+        let Some(cloud) = &standing.cloud else {
             return Ok(());
         };
-        let edit = plan.edit_record(self.doc, at)?;
+        let edit = plan.edit_record(self.doc, cloud.at)?;
         let (x, y) = beside(star, size);
         edit.set_scalar(&[keys::COORDINATE, keys::X], coord(star.0))?;
         edit.set_scalar(&[keys::COORDINATE, keys::Y], coord(star.1))?;
@@ -335,47 +309,28 @@ impl<'d> Footprints<'d> {
         Ok(())
     }
 
-    /// Write `cloud` for the system: the bytes the file held in its slot when it held it
-    /// there, else a new entry into its tombstone, or past the table's end when its id is
-    /// the next one there.
+    /// Write a new cloud of type `kind` for system `system`, beside its star. Returns its id.
     fn place(
         &mut self,
         plan: &mut Plan,
-        standing: &Standing,
-        cloud: &NebulaCloud,
-    ) -> Result<(), OpError> {
-        let slot = match self.locate(cloud.id)? {
-            Some((_, true)) => return Err(OpError::AmbientSlotTaken(cloud.id)),
-            Some((tombstone, false)) => self.table()?.reuse(cloud.id, tombstone),
-            None if cloud.id == self.table()?.next_appended() => self.table()?.append(),
-            None => return Err(OpError::AmbientSlotTaken(cloud.id)),
-        };
-        if let Slot::Reused {
-            tombstone: at @ Anchor::Original(span),
-            ..
-        } = slot
-        {
-            let loaded = span.slice(self.doc.original());
-            if alloc::tombstone_of(loaded).is_none() {
-                return plan.replace(self.doc, Subject::Record(at), at, loaded.to_vec());
-            }
-        }
-        let subject = Subject::System(standing.id);
-        let (star, size) = standing
-            .star
-            .ok_or_else(|| subject.parse_error(0, "the system has no star to place a cloud by"))?;
+        system: u32,
+        kind: &str,
+        (star, size): Star,
+    ) -> Result<u32, OpError> {
+        let doc = self.doc;
+        let table = self.table()?;
+        let slot = table.append();
         let entry = AmbientEntry {
-            id: cloud.id,
-            kind: &cloud.kind,
-            system: standing.id,
+            id: slot.id(),
+            kind,
+            system,
             star,
             at: beside(star, size),
         };
-        let doc = self.doc;
-        let table = self.table()?;
         write_slot(plan, doc, slot, table, Emitted::Record, |indent| {
             ambient_entry(indent, &entry)
-        })
+        })?;
+        Ok(entry.id)
     }
 
     /// Settle the table: each appended entry freed, and each tombstone an earlier removal
@@ -411,10 +366,9 @@ fn set_modifiers(edit: &mut Edit, cloaking: bool, turbulent: bool) -> Result<(),
     Ok(())
 }
 
-/// Take `drop` out of the system's `ambient_object` list and put `add` in it, last or,
-/// when its flag is set, before the first id above it; the list goes after the last
-/// `planet=` when it is new, and with its last id.
-fn relist(edit: &mut Edit, drop: Option<u32>, add: Option<(u32, bool)>) -> Result<(), OpError> {
+/// Take `drop` out of the system's `ambient_object` list and put `add` last in it; the
+/// list goes after the last `planet=` when it is new, and with its last id.
+fn relist(edit: &mut Edit, drop: Option<u32>, add: Option<u32>) -> Result<(), OpError> {
     let entity = edit.entity()?;
     let list = entity.find(keys::AMBIENT_OBJECT, &edit.buf);
     let items: Vec<(Span, u32)> = list
@@ -426,21 +380,12 @@ fn relist(edit: &mut Edit, drop: Option<u32>, add: Option<(u32, bool)>) -> Resul
                 .collect()
         })
         .unwrap_or_default();
-    let mut ids: Vec<u32> = items
+    let ids: Vec<u32> = items
         .iter()
         .map(|&(_, id)| id)
         .filter(|&id| Some(id) != drop)
+        .chain(add)
         .collect();
-    if let Some((id, ordered)) = add {
-        let at = match ordered {
-            true => ids
-                .iter()
-                .position(|&other| other > id)
-                .unwrap_or(ids.len()),
-            false => ids.len(),
-        };
-        ids.insert(at, id);
-    }
     let text: Vec<String> = ids.iter().map(u32::to_string).collect();
     match (list, items.first(), items.last()) {
         (Some(list), _, _) if ids.is_empty() => {

@@ -97,15 +97,6 @@ fn remove_nebula_1_releases_the_lonely_system() {
         .expect("remove");
     assert_eq!(session.graph().nebulae.len(), 1);
     assert_eq!(session.graph().systems[&9].nebula, None);
-    assert_eq!(
-        result.inverse,
-        Op::AddNebula {
-            x: -90.0,
-            y: 90.0,
-            radius: 20.0,
-            name: Some("Far Cloud".to_owned()),
-        }
-    );
     common::snapshot("remove_nebula_1", &report(&session, &result));
 }
 

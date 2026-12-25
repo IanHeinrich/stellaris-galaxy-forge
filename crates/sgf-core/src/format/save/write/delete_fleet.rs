@@ -1,4 +1,4 @@
-//! `DeleteFleet`, which inverts to `RestoreEntities`.
+//! `DeleteFleet`.
 //!
 //! A fleet goes as [`super::delete_system`] takes one in the system it deletes: the fleet, its
 //! ships, its template, the armies aboard and the leaders of both as tombstones, out of their
@@ -24,15 +24,15 @@ use crate::format::save::write::fleet_teardown::{
 use crate::format::save::write::fleets::named_fleet;
 use crate::format::save::write::id_list::{Emptied, items, unlist};
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::restore::{
-    IdLines, Saved, country_edit, is_live, live, live_where, tombstone_all,
-};
 use crate::format::save::write::system_kept::{CAPITAL, carries_capital};
+use crate::format::save::write::table_rows::{
+    IdLines, country_edit, is_live, live, live_where, tombstone_all,
+};
 use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records, some_id};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::with_parts;
-use crate::ops::{Edit, OpError, Plan, Planned, SavedTable, Subject};
+use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -49,7 +49,7 @@ use crate::session::Session;
 /// leader who goes leaves what `RemoveLeader` takes one from. An astral rift it was the station of
 /// loses its station and its owner. The owner, a guardian's country included, other fleets' orders,
 /// those orbiting the starbase and saved event targets are left for the game.
-pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Planned, OpError> {
+pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Message, OpError> {
     let doc = &s.doc;
     let found = live(doc, SavedTable::Fleet, fleet)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Fleet,
@@ -62,8 +62,7 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
             reason: Message::new(CAPITAL),
         });
     }
-    let mut saved = Saved::default();
-    going.write(plan, s, &mut saved)?;
+    going.write(plan, s)?;
 
     let named = named_fleet(&found.node, found.src, fleet);
     let ships = going.with.ships.len();
@@ -72,10 +71,10 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Pl
         (if ships > 1 { ships } else { 0 }, "counts.ship"),
     ]);
     parts.extend(going.aboard());
-    Ok(Planned {
-        description: with_parts(Message::new("ops.deleted").arg("what", &named), parts),
-        inverse: saved.inverse(Message::new("ops.restored").arg("what", named)),
-    })
+    Ok(with_parts(
+        Message::new("ops.deleted").arg("what", &named),
+        parts,
+    ))
 }
 
 /// Fleets a deletion takes at once, with what goes with them.
@@ -140,15 +139,10 @@ impl FleetDeletion {
     }
 
     /// Write the deletion. Returns the bodies whose controller went with their station.
-    pub(crate) fn write(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-    ) -> Result<Vec<u32>, OpError> {
+    pub(crate) fn write(&self, plan: &mut Plan, s: &Session) -> Result<Vec<u32>, OpError> {
         let aboard = (self.with.ships.as_slice(), &*self.with.colonies());
-        leave_systems(plan, s, saved, &self.fleets, aboard, None)?;
-        self.write_beside(plan, s, saved, None)
+        leave_systems(plan, s, &self.fleets, aboard, None)?;
+        self.write_beside(plan, s, None)
     }
 
     /// [`Self::write`] but for the lists of the systems the fleets stand in, which the caller
@@ -158,17 +152,16 @@ impl FleetDeletion {
         &self,
         plan: &mut Plan,
         s: &Session,
-        saved: &mut Saved,
         country: Option<u32>,
     ) -> Result<Vec<u32>, OpError> {
         let doc = &s.doc;
-        tombstone_all(plan, doc, saved, &self.dead)?;
-        self.with.write(plan, s, saved)?;
+        tombstone_all(plan, doc, &self.dead)?;
+        self.with.write(plan, s)?;
         for &fleet in &self.fleets {
-            leave_sites(plan, s, saved, fleet)?;
+            leave_sites(plan, s, fleet)?;
         }
-        let freed = leave_bodies(plan, doc, saved, &self.fleets, &[])?;
-        leave_rifts(plan, doc, saved, &self.fleets)?;
+        let freed = leave_bodies(plan, doc, &self.fleets, &[])?;
+        leave_rifts(plan, doc, &self.fleets)?;
         let owned: BTreeMap<u32, Option<u32>> = self
             .starbases
             .iter()
@@ -177,9 +170,9 @@ impl FleetDeletion {
                 (starbase.starbase, owner)
             })
             .collect();
-        leave_starbases(plan, doc, saved, &owned, None)?;
+        leave_starbases(plan, doc, &owned, None)?;
         let ids: Vec<u32> = owned.into_keys().collect();
-        leave_networks(plan, doc, saved, &networks(doc, &ids)?, &ids)?;
+        leave_networks(plan, doc, &networks(doc, &ids)?, &ids)?;
         Ok(freed)
     }
 }
@@ -199,7 +192,6 @@ pub(crate) fn counts<const N: usize>(parts: [(usize, &'static str); N]) -> Vec<M
 pub(crate) fn leave_bodies(
     plan: &mut Plan,
     doc: &Document,
-    saved: &mut Saved,
     fleets: &[u32],
     but: &[u32],
 ) -> Result<Vec<u32>, OpError> {
@@ -219,7 +211,6 @@ pub(crate) fn leave_bodies(
         let kept = some_id(&body.node, keys::OWNER, body.src).is_some()
             || stations.into_iter().flatten().any(|id| !goes(Some(id)));
         let controller = some_id(&body.node, keys::CONTROLLER, body.src).filter(|_| !kept);
-        saved.keep(doc, SavedTable::Planet, body.id, body.anchor)?;
         let edit = plan.edit_planet(doc, body.id, system)?;
         for (key, station) in STATIONS.into_iter().zip(stations) {
             if goes(station) {
@@ -230,7 +221,7 @@ pub(crate) fn leave_bodies(
             remove(edit, keys::CONTROLLER)?;
             freed.push(body.id);
             if is_live(doc, SavedTable::Country, country)? {
-                let edit = country_edit(plan, doc, saved, country)?;
+                let edit = country_edit(plan, doc, country)?;
                 unlist(edit, keys::CONTROLLED_PLANETS, &[body.id], Emptied::Keep)?;
             }
         }
@@ -240,12 +231,7 @@ pub(crate) fn leave_bodies(
 
 /// Leave each astral rift one of `fleets` is the station of with no station and no owner, who
 /// holds a rift only through its station.
-pub(crate) fn leave_rifts(
-    plan: &mut Plan,
-    doc: &Document,
-    saved: &mut Saved,
-    fleets: &[u32],
-) -> Result<(), OpError> {
+pub(crate) fn leave_rifts(plan: &mut Plan, doc: &Document, fleets: &[u32]) -> Result<(), OpError> {
     const STATION: &str = keys::SHIPCLASS_ORBITAL_STATION;
     let lines = IdLines::new(STATION, fleets);
     let rifts = live_where(
@@ -256,8 +242,7 @@ pub(crate) fn leave_rifts(
         |bytes| lines.found_in(bytes),
         |rift, src| some_id(rift, STATION, src).is_some_and(|id| fleets.contains(&id)),
     )?;
-    for (id, rift) in rifts {
-        saved.keep(doc, SavedTable::AstralRift, id, rift.anchor)?;
+    for (_, rift) in rifts {
         let edit = plan.edit_record(doc, rift.anchor)?;
         edit.set_scalar(&[keys::OWNER], NULL_ID.to_string())?;
         edit.set_scalar(&[STATION], NULL_ID.to_string())?;
@@ -281,7 +266,6 @@ pub(crate) fn remove(edit: &mut Edit, key: &str) -> Result<(), OpError> {
 pub(crate) fn leave_starbases(
     plan: &mut Plan,
     doc: &Document,
-    saved: &mut Saved,
     owned: &BTreeMap<u32, Option<u32>>,
     but: Option<u32>,
 ) -> Result<(), OpError> {
@@ -302,7 +286,6 @@ pub(crate) fn leave_starbases(
         if Some(system.id) == but || (first.is_none() && rest.is_empty()) {
             continue;
         }
-        saved.keep(doc, SavedTable::System, system.id, system.anchor)?;
         let edit = plan.edit(doc, system.id)?;
         unlist(edit, keys::STARBASES, &rest, Emptied::Keep)?;
         let Some(owner) = first else { continue };

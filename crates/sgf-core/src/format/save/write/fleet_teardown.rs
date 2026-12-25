@@ -7,12 +7,11 @@ use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::format::save::galaxy::fleets::position;
-use crate::format::save::system_statement;
 use crate::format::save::write::fleets::fleet_owners;
 use crate::format::save::write::id_list::{Emptied, unlist, unlist_in};
 use crate::format::save::write::leaders::{drop_leaders, leaders, ship_leaders};
-use crate::format::save::write::restore::{
-    Found, IdLines, Saved, country_edit, live, live_where, tombstone_all,
+use crate::format::save::write::table_rows::{
+    Found, IdLines, country_edit, live, live_where, tombstone_all,
 };
 use crate::format::save::write::teardown::{Teardown, some_id, unlist_fleet};
 use crate::keys;
@@ -112,34 +111,29 @@ impl FleetTeardown {
 
     /// Tombstone the templates, armies, colonies and leaders, and take them and the fleets out
     /// of the countries' lists. The fleets' and ships' own tombstones are the caller's.
-    pub(crate) fn write(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-    ) -> Result<(), OpError> {
+    pub(crate) fn write(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
         let doc = &s.doc;
         for (&fleet, &owner) in &self.owners {
-            unlist_fleet(country_edit(plan, doc, saved, owner)?, fleet)?;
+            unlist_fleet(country_edit(plan, doc, owner)?, fleet)?;
         }
         for &(dead, _) in &self.templates {
-            tombstone_all(plan, doc, saved, &[dead])?;
+            tombstone_all(plan, doc, &[dead])?;
         }
         for (owner, ids) in by_owner(&self.templates) {
-            unlist_templates(country_edit(plan, doc, saved, owner)?, &ids)?;
+            unlist_templates(country_edit(plan, doc, owner)?, &ids)?;
         }
         for &(dead, owner) in &self.carried {
-            tombstone_all(plan, doc, saved, &[dead])?;
+            tombstone_all(plan, doc, &[dead])?;
             if let Some(owner) = owner {
-                let edit = country_edit(plan, doc, saved, owner)?;
+                let edit = country_edit(plan, doc, owner)?;
                 unlist(edit, keys::OWNED_ARMIES, &[dead.1], Emptied::Keep)?;
             }
         }
         let going = self.colonies();
         for colony in &self.colonies {
-            colony.write_dependents(plan, s, saved, &going)?;
+            colony.write_dependents(plan, s, &going)?;
         }
-        drop_leaders(plan, s, saved, &self.leaders)
+        drop_leaders(plan, s, &self.leaders)
     }
 }
 
@@ -210,7 +204,6 @@ fn carried(
 pub(crate) fn leave_systems(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     fleets: &[u32],
     (ships, colonies): (&[u32], &[u32]),
     but: Option<u32>,
@@ -226,8 +219,6 @@ pub(crate) fn leave_systems(
         }
     }
     for (system, fleets) in standing {
-        let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
-        saved.keep(doc, SavedTable::System, system, anchor)?;
         let edit = plan.edit(doc, system)?;
         unlist(edit, keys::FLEET_PRESENCE, &fleets, Emptied::Drop)?;
         unlist(edit, keys::AURA_PRESENCE, ships, Emptied::Drop)?;
@@ -252,12 +243,7 @@ const EXPLORING: [&str; 2] = ["in_progress", "event_choice"];
 
 /// Write the null id over fleet `fleet` in the dig site it excavates and the astral rift it
 /// explores. A rift it was still exploring keeps its progress and waits for another explorer.
-pub(crate) fn leave_sites(
-    plan: &mut Plan,
-    s: &Session,
-    saved: &mut Saved,
-    fleet: u32,
-) -> Result<bool, OpError> {
+pub(crate) fn leave_sites(plan: &mut Plan, s: &Session, fleet: u32) -> Result<bool, OpError> {
     let doc = &s.doc;
     let mut left = false;
     for (table, section, rows, key) in [
@@ -283,8 +269,7 @@ pub(crate) fn leave_sites(
             |bytes| lines.found_in(bytes),
             |row, src| read::scalar_u32(row, key, src) == Some(fleet),
         )?;
-        for (id, found) in named {
-            saved.keep(doc, table, id, found.anchor)?;
+        for (_, found) in named {
             let edit = plan.edit_record(doc, found.anchor)?;
             edit.set_scalar(&[key], NULL_ID.to_string())?;
             if table == SavedTable::AstralRift && explored(&found.node, found.src) {
@@ -310,7 +295,7 @@ pub(crate) fn stop_exploring(edit: &mut Edit) -> Result<(), OpError> {
 }
 
 /// The waystation networks, which no op but a deletion writes, listing one of `starbases`.
-pub(crate) fn networks(doc: &Document, starbases: &[u32]) -> Result<Vec<(u32, Anchor)>, OpError> {
+pub(crate) fn networks(doc: &Document, starbases: &[u32]) -> Result<Vec<Anchor>, OpError> {
     if starbases.is_empty() {
         return Ok(Vec::new());
     }
@@ -326,19 +311,17 @@ pub(crate) fn networks(doc: &Document, starbases: &[u32]) -> Result<Vec<(u32, An
                 .any(|id| starbases.contains(id))
         },
     )?;
-    Ok(rows.into_iter().map(|(id, row)| (id, row.anchor)).collect())
+    Ok(rows.into_iter().map(|(_, row)| row.anchor).collect())
 }
 
 /// Take `starbases` out of each of `networks`.
 pub(crate) fn leave_networks(
     plan: &mut Plan,
     doc: &Document,
-    saved: &mut Saved,
-    networks: &[(u32, Anchor)],
+    networks: &[Anchor],
     starbases: &[u32],
 ) -> Result<(), OpError> {
-    for &(id, anchor) in networks {
-        saved.keep(doc, SavedTable::WaystationNetwork, id, anchor)?;
+    for &anchor in networks {
         let edit = plan.edit_record(doc, anchor)?;
         unlist(edit, keys::WAYSTATIONS, starbases, Emptied::Keep)?;
     }

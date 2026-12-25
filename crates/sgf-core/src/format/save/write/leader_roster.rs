@@ -9,7 +9,7 @@ use crate::emit::quoted;
 use crate::entity::facts::leader::{died, leader_name};
 use crate::entity::facts::leader_roster::pool;
 use crate::entity::facts::paragon::{
-    event_story, stories_leaving, story_can_start, trait_progress, trait_story,
+    stories_leaving, story_can_start, trait_progress, trait_story,
 };
 use crate::entity::facts::species::species_row;
 use crate::entity::views::EntityKind;
@@ -22,27 +22,24 @@ use crate::format::save::write::leader_release::{Going, forget_saved, release};
 use crate::format::save::write::leaders::is_post;
 use crate::format::save::write::pending_event;
 use crate::format::save::write::place;
-use crate::format::save::write::restore::{
-    Found, Saved, country_edit, live, take_out, tombstone_all,
-};
 use crate::format::save::write::shared::write_slot;
+use crate::format::save::write::table_rows::{Found, country_edit, live, take_out, tombstone_all};
 use crate::format::save::write::teardown::{some_id, some_ids};
 use crate::format::save::write::variables;
 use crate::format::save::{event_targets, pending_events};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
-use crate::ops::{Edit, Emitted, Op, OpError, Plan, Planned, SavedTable, ScriptVariable};
+use crate::ops::{Edit, Emitted, OpError, Plan, SavedTable, ScriptVariable};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
 use crate::projections::read::{self, flag_value};
 use crate::session::Session;
 use crate::views::leader_roster::{LeaderBackground, NewLeader, PendingEvent};
 
-pub(crate) fn plan_recruit(plan: &mut Plan, s: &Session, leader: u32) -> Result<Planned, OpError> {
+pub(crate) fn plan_recruit(plan: &mut Plan, s: &Session, leader: u32) -> Result<Message, OpError> {
     let doc = &s.doc;
     let candidate = Leader::living(s, leader)?;
-    let mut saved = Saved::default();
     let country = candidate
         .of_country(doc, |node, src| {
             let listed = pool(node, src).map(Node::children).unwrap_or_default();
@@ -51,20 +48,15 @@ pub(crate) fn plan_recruit(plan: &mut Plan, s: &Session, leader: u32) -> Result<
         .ok_or_else(|| kept(leader, "errors.reason.no_candidate"))?;
     let today = quoted(&today(doc)?.to_string());
 
-    let edit = country_edit(plan, doc, &mut saved, country)?;
+    let edit = country_edit(plan, doc, country)?;
     leave_pool(edit, leader)?;
     join(edit, country, leader)?;
-    saved.keep(doc, SavedTable::Leader, leader, candidate.found.anchor)?;
     plan.edit_record(doc, candidate.found.anchor)?
         .set_scalar(&[keys::RECRUITMENT_DATE], today)?;
 
-    let description = Message::new("ops.recruited_leader")
+    Ok(Message::new("ops.recruited_leader")
         .arg("leader", candidate.named)
-        .arg("empire", named_country(&s.graph, country));
-    Ok(Planned {
-        inverse: saved.undoing(&description),
-        description,
-    })
+        .arg("empire", named_country(&s.graph, country)))
 }
 
 /// A new leader last in an empire's `owned_leaders`, hired on the save's date and posted nowhere,
@@ -75,27 +67,13 @@ pub(crate) fn plan_add(
     s: &Session,
     country: u32,
     leader: &NewLeader,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_new(leader)?;
     check_origin(&s.doc, leader)?;
     let id = write_new(plan, &s.doc, country, leader, None)?;
-    let description = Message::new("ops.added_leader")
+    Ok(Message::new("ops.added_leader")
         .arg("leader", named_leader(&s.graph.names, &leader.name, id))
-        .arg("empire", named_country(&s.graph, country));
-    // Dismissing them could take a story with it that was there before them.
-    let inverse = if event_story(&leader.flags).is_some() {
-        let mut saved = Saved::default();
-        saved.keep_held(&s.doc, SavedTable::Country, country)?;
-        saved.keep_held(&s.doc, SavedTable::LastCreatedLeader, 0)?;
-        saved.absent(SavedTable::Leader, id);
-        saved.undoing(&description)
-    } else {
-        Op::RemoveLeader { leader: id }
-    };
-    Ok(Planned {
-        description,
-        inverse,
-    })
+        .arg("empire", named_country(&s.graph, country)))
 }
 
 /// Write `leader` as the last of country `country`, with the lines of a paragon where `paragon`
@@ -143,33 +121,23 @@ pub(crate) fn write_new(
 /// it. One a saved event target names, as it does a paragon, leaves a tombstone of their own
 /// instead, so that no later leader takes the id. `last_created_leader` goes back to the leader
 /// added in the highest slot, which after a dismissal may not be the last one added.
-pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, leader: u32) -> Result<Planned, OpError> {
+pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, leader: u32) -> Result<Message, OpError> {
     let doc = &s.doc;
     let gone = Leader::living(s, leader)?;
     let country = gone.owner(doc)?;
-    let mut saved = Saved::default();
-    release(
-        plan,
-        s,
-        &mut saved,
-        &[(leader, Some(country))],
-        Going::Alone,
-    )?;
-    forget_saved(plan, doc, &mut saved, &[leader])?;
+    release(plan, s, &[(leader, Some(country))], Going::Alone)?;
+    forget_saved(plan, doc, &[leader])?;
     let anchor = gone.found.anchor;
     let description = Message::new("ops.dismissed_leader")
         .arg("leader", &gone.named)
         .arg("empire", named_country(&s.graph, country));
     if doc.added().get(EntityKind::Leader, leader).is_some() {
-        give_back(plan, doc, &mut saved, leader, anchor)?;
+        give_back(plan, doc, leader, anchor)?;
     } else {
         let dead = (SavedTable::Leader, leader, anchor);
-        tombstone_all(plan, doc, &mut saved, &[dead])?;
+        tombstone_all(plan, doc, &[dead])?;
     }
-    Ok(Planned {
-        inverse: saved.undoing(&description),
-        description,
-    })
+    Ok(description)
 }
 
 /// A leader an empire owns moved to `country`, ruler and heir included: they leave what
@@ -188,7 +156,7 @@ pub(crate) fn plan_set_empire(
     s: &Session,
     leader: u32,
     country: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let doc = &s.doc;
     let moved = Leader::living(s, leader)?;
     let from = moved.owner(doc)?;
@@ -202,10 +170,9 @@ pub(crate) fn plan_set_empire(
                 .arg("empire", named_country(&s.graph, country)),
         ));
     }
-    let mut saved = Saved::default();
-    release(plan, s, &mut saved, &[(leader, Some(from))], Going::Alone)?;
+    release(plan, s, &[(leader, Some(from))], Going::Alone)?;
     let Found { anchor, node, src } = &moved.found;
-    let edit = country_edit(plan, doc, &mut saved, country)?;
+    let edit = country_edit(plan, doc, country)?;
     join(edit, country, leader)?;
     let held: Vec<&str> = (node.find_all(keys::TRAITS, src))
         .filter_map(|line| line.scalar_str(src))
@@ -248,7 +215,6 @@ pub(crate) fn plan_set_empire(
             flags::add_missing(edit, carried, &place::country::FLAGS)?;
         }
     }
-    saved.keep(doc, SavedTable::Leader, leader, *anchor)?;
     let edit = plan.edit_record(doc, *anchor)?;
     edit.set_scalar(&[keys::COUNTRY], country.to_string())?;
     // `release` takes the others.
@@ -260,17 +226,12 @@ pub(crate) fn plan_set_empire(
     }
 
     let counts_on = progress.and_then(|progress| progress.capital_deposit);
-    let deposits = deposits::add_to_capital(plan, doc, country, counts_on.as_slice())?;
+    deposits::add_to_capital(plan, doc, country, counts_on.as_slice())?;
 
-    let description = Message::new("ops.moved_leader")
+    Ok(Message::new("ops.moved_leader")
         .arg("leader", moved.named)
         .arg("from", named_country(&s.graph, from))
-        .arg("to", named_country(&s.graph, country));
-    let undone = Message::new("ops.undid").arg("edit", description.clone());
-    Ok(Planned {
-        inverse: deposits::with_removals(&deposits, vec![saved.undoing(&description)], undone),
-        description,
-    })
+        .arg("to", named_country(&s.graph, country)))
 }
 
 /// A living leader of the save, and what a description calls them.
@@ -353,26 +314,18 @@ fn leave_pool(edit: &mut Edit, leader: u32) -> Result<(), OpError> {
 
 /// Give back the slot an add took for `leader` at `anchor`, and the count of leaders made. One
 /// a saved event target names leaves a tombstone, so that no later leader gets the id it names.
-fn give_back(
-    plan: &mut Plan,
-    doc: &Document,
-    saved: &mut Saved,
-    leader: u32,
-    anchor: Anchor,
-) -> Result<(), OpError> {
+fn give_back(plan: &mut Plan, doc: &Document, leader: u32, anchor: Anchor) -> Result<(), OpError> {
     let highest = SlotTable::leaders(doc)?.next_appended() == (leader & SLOT_MASK) + 1;
     let targeted = event_targets::targets(doc)
         .iter()
         .any(|(_, target)| target.leader == Some(leader));
     if !targeted && (highest || alloc::tombstone_id(leader) != leader) {
-        saved.keep(doc, SavedTable::Leader, leader, anchor)?;
         take_out(plan, doc, leader, anchor)?;
     } else {
-        tombstone_all(plan, doc, saved, &[(SavedTable::Leader, leader, anchor)])?;
+        tombstone_all(plan, doc, &[(SavedTable::Leader, leader, anchor)])?;
     }
     let counter = alloc::counter(doc, keys::LAST_CREATED_LEADER)?;
     if counter.last == leader {
-        saved.keep_held(doc, SavedTable::LastCreatedLeader, 0)?;
         let last = last_made(doc, &counter, leader);
         counter.set(plan, doc, last)?;
     }

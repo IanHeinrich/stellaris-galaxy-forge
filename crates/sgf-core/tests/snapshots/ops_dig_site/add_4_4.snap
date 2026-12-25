@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added dig site site_krazura_dig (#5) to Grugmora I #749
-inverse: RemoveDigSite { site: 5 }
 
 --- gamestate
 +++ gamestate

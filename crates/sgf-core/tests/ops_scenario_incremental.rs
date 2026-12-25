@@ -431,7 +431,7 @@ fn removing_a_rewritten_statement_takes_its_line() {
 }
 
 #[test]
-fn removing_a_rewritten_statement_inverts_to_the_rewritten_text() {
+fn undoing_the_removal_of_a_rewritten_statement_writes_the_rewritten_text() {
     let statement = |session: &Session| -> String {
         let anchor = session
             .doc()
@@ -460,10 +460,10 @@ fn removing_a_rewritten_statement_inverts_to_the_rewritten_text() {
     let renamed = statement(&session);
     let linked = lanes(&session);
 
-    let removed = step(&mut session, "remove", Op::RemoveSystem { system: 9 });
+    step(&mut session, "remove", Op::RemoveSystem { system: 9 });
     assert!(!session.graph().systems.contains_key(&9), "9 is gone");
 
-    step(&mut session, "inverse", removed.inverse);
+    session.undo().expect("undo").expect("an edit");
     assert_eq!(statement(&session), renamed);
     assert_eq!(lanes(&session), linked);
 }

@@ -1,9 +1,9 @@
 //! An empire's ethics and civics on the sample saves: the diff each change writes is
-//! snapshotted, the reader shows it, and the inverse and undo write the original bytes back.
+//! snapshotted, the reader shows it, and undo writes the original bytes back.
 
 use sgf_core::entity::views::{EntityAddr, EntityKind};
 use sgf_core::entity::{get_entity_source, get_government, get_leaders};
-use sgf_core::ops::{Op, SavedTable};
+use sgf_core::ops::Op;
 use sgf_core::projections::galaxy::LocalisedNames;
 use sgf_core::session::Session;
 use sgf_core::views::government::EmpireGovernment;
@@ -51,15 +51,15 @@ fn read(session: &Session, country: u32) -> EmpireGovernment {
         .expect("a government")
 }
 
-/// Round-trip and snapshot `op` on `session`, then check that its inverse writes the original
-/// bytes. Returns the government of `country` as edited, and the inverse.
+/// Round-trip and snapshot `op` on `session`, then check that undo writes the original
+/// bytes. Returns the government of `country` as edited.
 #[track_caller]
-fn change(mut session: Session, op: Op, country: u32, snapshot: &str) -> (EmpireGovernment, Op) {
-    let inverse = snapshot_step(&mut session, snapshot, op).inverse;
+fn change(mut session: Session, op: Op, country: u32, snapshot: &str) -> EmpireGovernment {
+    snapshot_step(&mut session, snapshot, op);
     let edited = read(&session, country);
-    session.apply_inverse(inverse.clone()).expect("the inverse");
+    session.undo().expect("undo").expect("the edit");
     assert!(holds(&session, session.doc().original()), "{snapshot}");
-    (edited, inverse)
+    edited
 }
 
 #[test]
@@ -89,23 +89,14 @@ fn ethics_are_written_in_the_shape_the_save_has() {
         "ethic_fanatic_pacifist",
     ];
     for (session, snapshot) in [(open_3_4(), "ethics_3_4"), (open(), "ethics_4_4")] {
-        let (edited, inverse) = change(session, ethics(PLAYER, &three), PLAYER, snapshot);
+        let edited = change(session, ethics(PLAYER, &three), PLAYER, snapshot);
         assert_eq!(edited.ethics, three);
-        let old = ["ethic_fanatic_egalitarian", "ethic_xenophile"];
-        assert_eq!(inverse, ethics(PLAYER, &old));
     }
     let two = ["ethic_materialist", "ethic_fanatic_xenophobe"];
-    let (edited, inverse) = change(open_4_5(), ethics(PLAYER, &two), PLAYER, "ethics_4_5");
+    let edited = change(open_4_5(), ethics(PLAYER, &two), PLAYER, "ethics_4_5");
     assert_eq!(edited.ethics, two);
-    assert_eq!(
-        inverse,
-        ethics(
-            PLAYER,
-            &["ethic_egalitarian", "ethic_xenophobe", "ethic_materialist"]
-        )
-    );
     let one = ["ethic_a_mods_own"];
-    let (edited, _) = change(open_4_6(), ethics(PLAYER, &one), PLAYER, "ethics_4_6");
+    let edited = change(open_4_6(), ethics(PLAYER, &one), PLAYER, "ethics_4_6");
     assert_eq!(edited.ethics, one);
 }
 
@@ -143,7 +134,7 @@ fn ethics_are_refused_for_what_would_not_read_back() {
 }
 
 #[test]
-fn a_civic_goes_last_and_its_removal_undoes_it() {
+fn a_civic_goes_last() {
     const CIVIC: &str = "civic_technocracy";
     for (session, snapshot) in [
         (open_3_4(), "added_3_4"),
@@ -152,26 +143,23 @@ fn a_civic_goes_last_and_its_removal_undoes_it() {
         (open_4_6(), "added_4_6"),
     ] {
         let before = read(&session, PLAYER);
-        let (edited, inverse) = change(session, add(PLAYER, CIVIC), PLAYER, snapshot);
+        let edited = change(session, add(PLAYER, CIVIC), PLAYER, snapshot);
         assert_eq!(edited.civics.last().map(String::as_str), Some(CIVIC));
         assert_eq!(edited.civics.len(), before.civics.len() + 1);
         assert_eq!(edited.seats, before.seats);
-        assert_eq!(inverse, remove(PLAYER, CIVIC, None));
     }
 }
 
 #[test]
 fn a_civic_taken_out_comes_back_in_its_place() {
     let last = "civic_idealistic_foundation";
-    let (edited, inverse) = change(open(), remove(PLAYER, last, None), PLAYER, "removed_last");
+    let edited = change(open(), remove(PLAYER, last, None), PLAYER, "removed_last");
     assert_eq!(edited.civics, ["civic_beacon_of_liberty"]);
-    assert_eq!(inverse, add(PLAYER, last));
 
     let first = "civic_beacon_of_liberty";
     let taken = remove(PLAYER, first, None);
-    let (edited, inverse) = change(open_3_4(), taken, PLAYER, "removed_first_3_4");
+    let edited = change(open_3_4(), taken, PLAYER, "removed_first_3_4");
     assert_eq!(edited.civics, [last]);
-    assert!(matches!(inverse, Op::RestoreEntities { .. }));
 }
 
 /// The game writes the other lists of a government only when they hold something.
@@ -197,7 +185,7 @@ fn a_civics_seat_goes_with_it_and_the_leader_stays() {
         };
         let before = leaders(&session);
         let op = remove(country, PURIFIERS, Some(PURIFIERS_SEAT));
-        let result = snapshot_step(&mut session, snapshot, op);
+        snapshot_step(&mut session, snapshot, op);
         let edited = read(&session, country);
         assert!(!edited.civics.iter().any(|civic| civic == PURIFIERS));
         assert!(!edited.seats.iter().any(|seat| seat == PURIFIERS_SEAT));
@@ -215,14 +203,7 @@ fn a_civics_seat_goes_with_it_and_the_leader_stays() {
         assert!(text.contains(&format!("\n\t\t{seat}=none\n")));
         assert_eq!(text.matches(&format!("id={seat}\n")).count(), 0);
 
-        let Op::RestoreEntities { entities, .. } = &result.inverse else {
-            panic!("{:?}", result.inverse);
-        };
-        let tables: Vec<_> = entities.iter().map(|each| (each.table, each.id)).collect();
-        assert!(tables.contains(&(SavedTable::Country, country)));
-        assert!(tables.contains(&(SavedTable::Leader, leader)));
-        assert!(tables.contains(&(SavedTable::CouncilPosition, seat)));
-        session.apply_inverse(result.inverse).expect("the inverse");
+        session.undo().expect("undo").expect("the removal");
         assert!(holds(&session, session.doc().original()), "{snapshot}");
     }
 }

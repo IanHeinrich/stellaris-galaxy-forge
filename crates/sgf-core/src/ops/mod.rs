@@ -1,4 +1,5 @@
-//! Edit operations: every edit is an [`Op`] with an inverse and a description.
+//! Edit operations: every edit is an [`Op`] with a description, which undo takes back
+//! by the bytes it recorded.
 //!
 //! One overlay slot per `galactic_object` entity, per `planets.planet` entity and per
 //! top-level `nebula` section.
@@ -19,6 +20,7 @@ mod values;
 
 use crate::document::Document;
 use crate::format;
+use crate::format::save::added::PrecursorMarks;
 use crate::message::Message;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, Lane};
@@ -42,8 +44,6 @@ pub use crate::projections::geometry::{
     SystemRadii,
 };
 pub use edit::Subject;
-#[cfg(test)]
-pub(crate) use edit::spliced;
 pub(crate) use edit::{BufEdit, Edit, blank_slot, replace_lengths};
 pub use error::{
     AddedKind, MegastructureEdit, MegastructureRefusal, OpError, ParseAt, PrecursorTaker,
@@ -51,7 +51,7 @@ pub use error::{
 };
 pub use op::{DetailsReach, Kinds, Op, OpReach};
 pub use payload::*;
-pub(crate) use plan::{Emitted, Plan, Planned, anchors};
+pub(crate) use plan::{Emitted, Plan, anchors};
 use values::Slots;
 pub(crate) use values::{Recorded, Replaced, Values};
 
@@ -77,8 +77,7 @@ impl Created {
 }
 
 /// The record of one committed op: what changed, how to describe it, and the bytes
-/// needed to undo and redo it without re-running the op. The op that undoes it holds much of
-/// the same text again, so it goes to the caller of the edit and not in here.
+/// needed to undo and redo it without re-running the op.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Applied {
     pub op: Op,
@@ -93,8 +92,7 @@ pub(crate) struct Applied {
     /// in the session renumbers the systems added after it, so that ids stay dense, and its
     /// deletion of one the file held takes out that id alone.
     pub renumbered: Vec<(u32, Option<u32>)>,
-    /// The save's `meta` before and after, when the op rewrote it.
-    pub meta: Option<MetaEdit>,
+    pub beside: Beside,
     /// What the op added.
     pub created: Created,
     /// The ops it was applied as, where it or a member of it is made of others.
@@ -112,14 +110,31 @@ impl Applied {
     }
 }
 
-/// The `meta` bytes an op displaced and wrote, each `None` for the bytes as loaded.
-#[derive(Debug, Clone, PartialEq)]
-pub(crate) struct MetaEdit {
-    pub before: Option<Vec<u8>>,
-    pub after: Option<Vec<u8>>,
+/// What an op changed beside its slots, each before and after, `None` where it changed nothing.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct Beside {
+    /// The save's `meta` bytes, themselves `None` for the bytes as loaded.
+    pub meta: Option<Change<Option<Vec<u8>>>>,
+    /// What the added precursors set on their planets.
+    pub marks: Option<Change<Vec<PrecursorMarks>>>,
 }
 
-impl MetaEdit {
+impl Beside {
+    /// Add what the next edit changed.
+    fn extend(&mut self, next: Self) {
+        self.meta = Change::then(self.meta.take(), next.meta);
+        self.marks = Change::then(self.marks.take(), next.marks);
+    }
+}
+
+/// A value an op replaced, and the one it wrote.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Change<T> {
+    pub before: T,
+    pub after: T,
+}
+
+impl<T> Change<T> {
     /// `first`'s edit followed by `second`'s, as one.
     fn then(first: Option<Self>, second: Option<Self>) -> Option<Self> {
         match (first, second) {
@@ -132,18 +147,8 @@ impl MetaEdit {
     }
 }
 
-/// The [`Op::RestoreEntities`] that undoes the edit described as `description` by writing
-/// `entities` back as they stood.
-pub(crate) fn restored_inverse(description: &Message, entities: Vec<SavedEntity>) -> Op {
-    Op::RestoreEntities {
-        description: Message::new("ops.undid").arg("edit", description.clone()),
-        entities,
-    }
-}
-
-/// Apply `op` to the session's document and projection; returns its record and the op that
-/// undoes it.
-pub(crate) fn apply(session: &mut Session, op: Op) -> Result<(Applied, Op), OpError> {
+/// Apply `op` to the session's document and projection; returns its record.
+pub(crate) fn apply(session: &mut Session, op: Op) -> Result<Applied, OpError> {
     match op {
         Op::Batch { description, ops } => apply_batch(session, description, ops),
         op => apply_member(session, op),
@@ -172,46 +177,42 @@ pub(crate) fn composed(
 
 /// Apply one op that is not a batch: one made of others as the batch of them, recorded as
 /// itself.
-fn apply_member(session: &mut Session, op: Op) -> Result<(Applied, Op), OpError> {
+fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {
     let Some(batch) = composed(&session.graph, &op) else {
         return commit_one(session, op);
     };
     op.check_kind(session.kind())?;
     let (description, ops) = batch?;
-    let (applied, inverse) = apply_batch(session, description, ops.clone())?;
-    let applied = Applied {
+    let applied = apply_batch(session, description, ops.clone())?;
+    Ok(Applied {
         op,
         parts: ops,
         ..applied
-    };
-    Ok((applied, inverse))
+    })
 }
 
 /// Apply together the members `ops`, what is left of a batch, goes on with that the format
 /// plans in one; returns how many that was. The document is unchanged on an error.
-fn apply_run(session: &mut Session, ops: &[Op]) -> Result<Option<(usize, Applied, Op)>, OpError> {
+fn apply_run(session: &mut Session, ops: &[Op]) -> Result<Option<(usize, Applied)>, OpError> {
     let mut plan = Plan::new();
-    let Some((count, planned)) = session.format().write_run(&mut plan, session, ops)? else {
+    let Some((count, description)) = session.format().write_run(&mut plan, session, ops)? else {
         return Ok(None);
     };
-    let applied = plan.commit(session, ops[0].clone(), planned.description)?;
-    Ok(Some((count, applied, planned.inverse)))
+    let applied = plan.commit(session, ops[0].clone(), description)?;
+    Ok(Some((count, applied)))
 }
 
-fn commit_one(session: &mut Session, op: Op) -> Result<(Applied, Op), OpError> {
+fn commit_one(session: &mut Session, op: Op) -> Result<Applied, OpError> {
     op.check_kind(session.kind())?;
     let mut plan = Plan::new();
-    let Planned {
-        description,
-        inverse,
-    } = session.format().write(&mut plan, session, &op)?;
+    let description = session.format().write(&mut plan, session, &op)?;
     let first = plan.commit(session, op, description)?;
     let mut plan = Plan::new();
     let second = match session.format().follow_up(&mut plan, session, &first.op) {
-        Ok(None) => return Ok((first, inverse)),
-        Ok(Some(planned)) => {
+        Ok(None) => return Ok(first),
+        Ok(Some(description)) => {
             debug_assert!(first.op.reach().follow_up, "{}", first.op.name());
-            plan.commit(session, first.op.clone(), planned.description)
+            plan.commit(session, first.op.clone(), description)
         }
         Err(e) => Err(e),
     };
@@ -221,7 +222,7 @@ fn commit_one(session: &mut Session, op: Op) -> Result<(Applied, Op), OpError> {
     match second {
         Ok(second) => {
             steps.add(&session.doc, second);
-            Ok((steps.finish(op, description), inverse))
+            Ok(steps.finish(op, description))
         }
         Err(e) => {
             steps.roll_back(session);
@@ -236,7 +237,7 @@ struct Steps {
     slots: Slots,
     touched: Vec<Subject>,
     renumbered: Vec<(u32, Option<u32>)>,
-    meta: Option<MetaEdit>,
+    beside: Beside,
     created: Created,
     parts: Vec<Op>,
 }
@@ -247,7 +248,7 @@ impl Steps {
         self.slots.add(doc, edit.slots);
         self.touched.extend(edit.touched);
         self.renumbered = then(&self.renumbered, &edit.renumbered);
-        self.meta = MetaEdit::then(self.meta.take(), edit.meta);
+        self.beside.extend(edit.beside);
         self.created.extend(edit.created);
         self.parts.extend(edit.parts);
     }
@@ -255,7 +256,7 @@ impl Steps {
     /// Put back all of them.
     fn roll_back(self, session: &mut Session) {
         let written = self.slots.written();
-        rollback(session, written, &self.touched, self.meta.as_ref());
+        rollback(session, written, &self.touched, &self.beside);
     }
 
     /// The record of `op`, which made them.
@@ -269,7 +270,7 @@ impl Steps {
             slots: self.slots.into_written(),
             touched,
             renumbered: self.renumbered,
-            meta: self.meta,
+            beside: self.beside,
             created: self.created,
             parts: self.parts,
         }
@@ -280,7 +281,7 @@ fn apply_batch(
     session: &mut Session,
     description: Message,
     ops: Vec<Op>,
-) -> Result<(Applied, Op), OpError> {
+) -> Result<Applied, OpError> {
     if ops.is_empty() {
         return Err(OpError::EmptyBatch);
     }
@@ -288,15 +289,13 @@ fn apply_batch(
         return Err(OpError::NestedBatch);
     }
     let mut steps = Steps::default();
-    let mut inverses = Vec::with_capacity(ops.len());
     let mut left = ops.as_slice();
     let mut runs = true;
     while let Some(member) = left.first() {
         if runs {
             match apply_run(session, left) {
-                Ok(Some((count, applied, inverse))) => {
+                Ok(Some((count, applied))) => {
                     steps.add(&session.doc, applied);
-                    inverses.push(inverse);
                     left = &left[count..];
                     continue;
                 }
@@ -306,9 +305,8 @@ fn apply_batch(
             }
         }
         match apply_member(session, member.clone()) {
-            Ok((applied, inverse)) => {
+            Ok(applied) => {
                 steps.add(&session.doc, applied);
-                inverses.push(inverse);
                 left = &left[1..];
             }
             Err(e) => {
@@ -317,22 +315,11 @@ fn apply_batch(
             }
         }
     }
-    let inverse = Op::Batch {
-        description: description.clone(),
-        ops: inverses
-            .into_iter()
-            .rev()
-            .flat_map(|inverse| match inverse {
-                Op::Batch { ops, .. } => ops,
-                inverse => vec![inverse],
-            })
-            .collect(),
-    };
     let op = Op::Batch {
         description: description.clone(),
         ops,
     };
-    Ok((steps.finish(op, description), inverse))
+    Ok(steps.finish(op, description))
 }
 
 /// `first`'s renumbering followed by `second`'s, as one: an id `second` names is the id
@@ -365,15 +352,10 @@ pub(crate) fn projected_lane(graph: &GalaxyGraph, a: u32, b: u32) -> Option<&Lan
     graph.lane(a, b).or_else(|| graph.lane(b, a))
 }
 
-/// Put back what stood in `slots` (in reverse) and the `meta` the op rewrote, if any, and
+/// Put back what stood in `slots` (in reverse) and what the op changed `beside` them, and
 /// re-project what they cover.
-fn rollback(
-    session: &mut Session,
-    slots: &[Replaced],
-    touched: &[Subject],
-    meta: Option<&MetaEdit>,
-) {
-    history::restore_before(&mut session.doc, slots, meta);
+fn rollback(session: &mut Session, slots: &[Replaced], touched: &[Subject], beside: &Beside) {
+    history::restore_before(&mut session.doc, slots, beside);
     // The bytes being restored were projected successfully before the op began.
     let _ = refresh(
         &mut session.doc,
@@ -397,7 +379,7 @@ pub(crate) fn refresh(
 
 #[cfg(test)]
 mod tests {
-    use super::{Op, Recorded, apply};
+    use super::{Op, Recorded, apply, apply_run};
     use crate::document::Document;
     use crate::message::Message;
     use crate::session::Session;
@@ -413,7 +395,7 @@ mod tests {
         };
         let ops = vec![rename(0, "One"), rename(1, "Two"), rename(0, "Three")];
         let description = Message::text("Three names");
-        let (applied, _) = apply(&mut session, Op::Batch { description, ops }).unwrap();
+        let applied = apply(&mut session, Op::Batch { description, ops }).unwrap();
         let after: Vec<_> = applied
             .slots
             .iter()
@@ -432,5 +414,36 @@ mod tests {
                 "system = { id = \"1\" name = \"Two\" position = { x = 5 y = 0 } }",
             ]
         );
+    }
+
+    /// The slots are in the order they were first written, which is another when the systems
+    /// change hands one after another, each reading and writing its empires again.
+    #[test]
+    fn a_batch_gives_systems_to_an_empire_in_one_plan() {
+        let sample = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
+        let mut session = Session::open(sample).expect("the sample");
+        let ops: Vec<Op> = [137, 3]
+            .map(|system| Op::SetSystemOwner {
+                system,
+                country: Some(0),
+            })
+            .into();
+        let run = apply_run(&mut session.clone(), &ops).expect("a plan");
+        let (count, together) = run.expect("a run");
+        assert_eq!(count, ops.len());
+
+        let mut each = session.clone();
+        let singly = ops.iter().map(|op| apply(&mut each, op.clone()));
+        let singly: Vec<_> = singly
+            .flat_map(|one| one.expect("it is taken").slots)
+            .collect();
+        assert!(
+            singly.len() > together.slots.len(),
+            "an empire is written twice"
+        );
+
+        let description = Message::text("Two systems");
+        let batch = apply(&mut session, Op::Batch { description, ops }).expect("a batch");
+        assert!(batch.slots == together.slots, "one after another");
     }
 }

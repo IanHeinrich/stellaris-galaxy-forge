@@ -1,5 +1,5 @@
 //! Save planets copied as specs and pasted as new bodies, on the 4.x samples: the paste's
-//! diff, what the pasted bodies read back as, byte-exact undo and inverse, a copy taken from
+//! diff, what the pasted bodies read back as, byte-exact undo, a copy taken from
 //! the 4.4 sample into the 4.5 one, and what is refused.
 
 use sgf_core::entity::EntityKind;
@@ -130,15 +130,18 @@ fn a_planet_with_its_moons_model_modifier_and_feature_is_pasted_whole() {
         "the giant's fixed key has no fixed-name bit"
     );
 
-    let inverse = session.apply(result.inverse).expect("the inverse");
-    assert_eq!(
-        current(&session),
-        session.doc().original(),
-        "{}",
-        inverse.entry.description
-    );
-    session.undo().expect("undo").expect("the inverse to undo");
-    session.undo().expect("undo").expect("the paste to undo");
+    // An added planet is refused while it has moons, so they go first.
+    for &body in result.created.planets.iter().rev() {
+        session.apply(Op::DeleteBody { body }).expect("delete it");
+    }
+    session
+        .apply(Op::SetInnerRadius {
+            system: KAZAM,
+            radius: 230.0,
+        })
+        .expect("the radius as it was");
+    assert_eq!(current(&session), session.doc().original());
+    while session.undo().expect("undo").is_some() {}
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -342,7 +345,7 @@ fn flags(session: &Session, id: u32) -> u32 {
 }
 
 /// Asteroid 1271 of Nihal (76) takes a name from the save's pool of asteroid names in
-/// Kazam, and the inverse puts it back.
+/// Kazam, and deleting it puts the name back.
 #[test]
 fn an_asteroid_is_named_from_the_pool() {
     let copies = copy(&open_4_5(), &[1271]);
@@ -359,7 +362,15 @@ fn an_asteroid_is_named_from_the_pool() {
     assert!(entry.contains("key=\"ASTEROID_NAME_FORMAT\""), "{entry}");
     assert!(!entry.contains("PLANET_NAME_FORMAT"), "{entry}");
     reads_back(&session, asteroid, &copies[0]);
-    session.apply(result.inverse).expect("the inverse");
+    session
+        .apply(Op::DeleteBody { body: asteroid })
+        .expect("delete it");
+    session
+        .apply(Op::SetInnerRadius {
+            system: KAZAM,
+            radius: 230.0,
+        })
+        .expect("the radius as it was");
     assert_eq!(current(&session), session.doc().original());
 }
 

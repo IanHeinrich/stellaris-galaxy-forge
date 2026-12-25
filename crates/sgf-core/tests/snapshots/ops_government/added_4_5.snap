@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added the civic civic_technocracy to Test Empire #0
-inverse: RemoveCivic { country: 0, civic: "civic_technocracy", seat: None }
 
 --- gamestate
 +++ gamestate

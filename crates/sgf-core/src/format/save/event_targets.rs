@@ -32,7 +32,7 @@ fn opens_target(bytes: &[u8]) -> bool {
 
 /// The statement of every target the save now holds, in file order: each one loaded that no op
 /// took out, and each one an op wrote.
-pub(crate) fn statements(doc: &Document) -> Vec<Anchor> {
+fn statements(doc: &Document) -> Vec<Anchor> {
     let original = doc.original();
     let overlay = doc.overlay();
     let mut anchors: Vec<Anchor> = doc

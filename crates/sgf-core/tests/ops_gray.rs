@@ -41,13 +41,13 @@ fn presence(session: &Session) -> GrayPresence {
 fn step(session: Session, country: u32, snapshot: &str) {
     round_trip(session.clone(), add(country));
     let mut session = session;
-    let inverse = snapshot_step(&mut session, snapshot, add(country)).inverse;
+    snapshot_step(&mut session, snapshot, add(country));
     assert_eq!(presence(&session), GrayPresence::OnTheWay { country });
     let mut reopened = common::reopened(&mut session);
     assert_eq!(presence(&reopened), GrayPresence::OnTheWay { country });
     assert!(reopened.apply(add(country)).is_err());
 
-    session.apply_inverse(inverse).expect("the inverse");
+    session.undo().expect("undo").expect("the add");
     assert!(holds(&session, session.doc().original()), "{snapshot}");
     assert_eq!(presence(&session), GrayPresence::Absent);
 }

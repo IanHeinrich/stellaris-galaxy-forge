@@ -1,15 +1,14 @@
 //! `AddSpeciesTrait` and `RemoveSpeciesTrait`: the `traits` block of one `species_db` row.
 
-use crate::document::Document;
 use crate::emit::{Lines, inline, quoted};
 use crate::entity::{EntityAddr, EntityKind};
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::restore::{exact_inverse, live};
+use crate::format::save::write::table_rows::live;
 use crate::format::save::write::traits;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_entity, named_trait};
-use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable};
+use crate::ops::{Edit, OpError, Plan, SavedTable};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -21,20 +20,13 @@ pub(crate) fn plan_add(
     s: &Session,
     species: u32,
     added: &str,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_trait(added)?;
     let (edit, named) = open(plan, s, species)?;
     write_trait(edit, species, added)?;
-    let description = Message::new("ops.gave_species_trait")
+    Ok(Message::new("ops.gave_species_trait")
         .arg("species", named)
-        .arg("trait", named_trait(&s.graph.names, added));
-    let same = Op::RemoveSpeciesTrait {
-        species,
-        r#trait: added.to_owned(),
-    };
-    planned(&s.doc, edit, species, description, same, |edit| {
-        drop_trait(edit, species, added)
-    })
+        .arg("trait", named_trait(&s.graph.names, added)))
 }
 
 pub(crate) fn plan_remove(
@@ -42,20 +34,13 @@ pub(crate) fn plan_remove(
     s: &Session,
     species: u32,
     removed: &str,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_trait(removed)?;
     let (edit, named) = open(plan, s, species)?;
     drop_trait(edit, species, removed)?;
-    let description = Message::new("ops.removed_species_trait")
+    Ok(Message::new("ops.removed_species_trait")
         .arg("species", named)
-        .arg("trait", named_trait(&s.graph.names, removed));
-    let same = Op::AddSpeciesTrait {
-        species,
-        r#trait: removed.to_owned(),
-    };
-    planned(&s.doc, edit, species, description, same, |edit| {
-        write_trait(edit, species, removed)
-    })
+        .arg("trait", named_trait(&s.graph.names, removed)))
 }
 
 /// The edit for species `species`, and what a description calls it.
@@ -72,22 +57,6 @@ fn open<'p>(
     let addr = EntityAddr::new(EntityKind::Species, species);
     let edit = plan.edit_record(&s.doc, found.anchor)?;
     Ok((edit, named_entity(&s.graph.names, &name, addr)))
-}
-
-fn planned(
-    doc: &Document,
-    edit: &Edit,
-    species: u32,
-    description: Message,
-    same: Op,
-    undo: impl FnOnce(&mut Edit) -> Result<(), OpError>,
-) -> Result<Planned, OpError> {
-    let row = (SavedTable::Species, species);
-    let inverse = exact_inverse(doc, edit, row, &description, same, undo)?;
-    Ok(Planned {
-        description,
-        inverse,
-    })
 }
 
 fn check_trait(key: &str) -> Result<(), OpError> {

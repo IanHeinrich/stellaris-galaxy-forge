@@ -1,9 +1,8 @@
-//! Restoring what a planet deletion took, and the deletions that follow other edits: a dig
-//! site comes back last in its table, a restore names its entities and writes one statement
-//! per text, an added or reclassed planet is deleted, and what is refused.
+//! What a planet's deletion says and refuses, and the deletions that follow other edits: undo
+//! puts a dig site back, and an added or reclassed planet is deleted.
 
-use sgf_core::entity::{PlanetPageDigSite, get_planet_page};
-use sgf_core::ops::{ClassChange, Op, OpError, PlanetClassRule, SavedEntity, SavedTable};
+use sgf_core::entity::get_planet_page;
+use sgf_core::ops::{ClassChange, Op, PlanetClassRule};
 use sgf_core::session::Session;
 
 use crate::common;
@@ -13,7 +12,7 @@ use common::examples::{ADDED_BODY, meissa_v};
 use common::{current, open_3_4, open_4_5, text};
 
 #[test]
-fn a_dig_site_comes_back_on_its_planet_last_in_the_table() {
+fn a_dig_site_goes_with_its_planet_and_comes_back_on_undo() {
     let mut session = open_4_5();
     let before = get_planet_page(session.doc(), 703)
         .expect("the planet")
@@ -25,23 +24,13 @@ fn a_dig_site_comes_back_on_its_planet_last_in_the_table() {
     );
     let lost = |text: &str| text.matches("type=\"site_lost_moments\"").count();
     assert_eq!(lost(&text(&session)) + 1, lost(&text(&open_4_5())));
-    let Op::Batch { ops, .. } = &result.inverse else {
-        panic!("a batch: {:?}", result.inverse);
-    };
-    assert_eq!(
-        ops[1],
-        Op::AddDigSite {
-            body: 703,
-            site_type: "site_lost_moments".to_owned(),
-            difficulty: 1,
-        }
-    );
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     let after = get_planet_page(session.doc(), 703)
         .expect("the planet")
         .dig_site;
-    let kind = |site: &Option<_>| site.as_ref().map(|s: &PlanetPageDigSite| s.kind.clone());
-    assert_eq!(kind(&after), kind(&before));
+    assert!(before.is_some());
+    assert_eq!(after, before);
+    assert_eq!(current(&session), session.doc().original());
 }
 
 #[test]
@@ -115,58 +104,23 @@ fn what_is_refused() {
     }
 }
 
+/// A body added since the file was opened goes with its survey and anomaly: the file is as it
+/// was before the add, and the same edits after that write what they wrote.
 #[test]
-fn a_restore_names_its_entities_by_id() {
-    let mut session = open_4_5();
-    let result = session.apply(delete(23)).expect("delete");
-    let Op::RestoreEntities {
-        description,
-        mut entities,
-    } = result.inverse
-    else {
-        panic!("a restore");
+fn an_added_body_is_deleted_as_if_never_added() {
+    let surveyed = Op::SetSurveyed {
+        country: 0,
+        body: ADDED_BODY,
+        surveyed: true,
     };
-    entities[0].id += 1;
-    let error = session
-        .apply_inverse(Op::RestoreEntities {
-            description,
-            entities,
-        })
-        .expect_err("a mismatch");
-    assert!(matches!(error, OpError::EntityMismatch { .. }), "{error}");
-}
-
-#[test]
-fn a_restore_takes_one_statement_per_text() {
-    let mut session = open_4_5();
-    let before = current(&session);
-    let two = Op::RestoreEntities {
-        description: sgf_core::message::Message::new("ops.deleted").arg("what", "two planets"),
-        entities: vec![SavedEntity {
-            table: SavedTable::Planet,
-            id: 23,
-            text: "23=none\n24=none".to_owned(),
-        }],
-    };
-    let error = session.apply_inverse(two).expect_err("two statements");
-    assert!(matches!(error, OpError::EntityMismatch { .. }), "{error}");
-    assert_eq!(current(&session), before);
-}
-
-/// A body added since the file was opened goes as `RemoveBody` takes it, its anomaly
-/// with it: the file is as it was before the add, undo puts the body back, and so does the
-/// inverse.
-#[test]
-fn an_added_body_is_deleted_as_its_removal_takes_it() {
     let found = Op::AddAnomaly {
         body: ADDED_BODY,
         category: "asteroid_uninhabitable_category".to_owned(),
-        found_by: Some(vec![0]),
     };
-    for edits in [vec![meissa_v()], vec![meissa_v(), found]] {
+    for edits in [vec![meissa_v()], vec![meissa_v(), surveyed, found]] {
         let mut session = open_4_5();
         let before = current(&session);
-        for op in edits {
+        for op in edits.clone() {
             session.apply(op).expect("an edit before the deletion");
         }
         let added = current(&session);
@@ -176,13 +130,15 @@ fn an_added_body_is_deleted_as_its_removal_takes_it() {
             format!("Deleted planet Meissa V #{ADDED_BODY}")
         );
         assert_eq!(current(&session), before);
-        session.apply(result.inverse).expect("the inverse");
+        for op in edits {
+            session.apply(op).expect("the edit again");
+        }
         assert_eq!(current(&session), added);
     }
 }
 
-/// Barren 585, with its moon, made an ocean world, and Meissa V, added this session, made one too: each is
-/// deleted, and undo and the inverse each put back the planet with its new class.
+/// Barren 585, with its moon, made an ocean world, and Meissa V, added this session, made one too:
+/// each is deleted, and undo puts back the planet with its new class.
 #[test]
 fn a_planet_whose_class_changed_is_deleted() {
     let rule = |class: &str, change| PlanetClassRule {
@@ -194,7 +150,6 @@ fn a_planet_whose_class_changed_is_deleted() {
         body: planet,
         from: rule("pc_barren", ClassChange::Uncolonised),
         to: rule("pc_ocean", ClassChange::Any),
-        look: None,
     };
     let cases = [
         (vec![ocean(585)], 585, "Xu Nur I", " and its moon"),
@@ -217,7 +172,7 @@ fn a_planet_whose_class_changed_is_deleted() {
             format!("Deleted planet {name} #{planet}{moons}")
         );
         assert!(get_planet_page(session.doc(), planet).is_err(), "{planet}");
-        session.apply_inverse(result.inverse).expect("the inverse");
+        session.undo().expect("undo").expect("an edit");
         assert_eq!(current(&session), changed, "{planet}");
         let page = get_planet_page(session.doc(), planet).expect("the planet");
         assert_eq!(page.class, "pc_ocean");

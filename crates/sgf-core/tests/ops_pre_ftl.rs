@@ -1,6 +1,6 @@
 //! A pre-FTL country moved to another age and taken out of the galaxy: the diff each writes is
-//! snapshotted, it leaves every link in the save standing, and the inverse and undo write the
-//! original bytes back.
+//! snapshotted, it leaves every link in the save standing, and undo writes the original
+//! bytes back.
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::entity::{get_government, get_planet_page};
@@ -121,7 +121,7 @@ fn ages_held(node: &CountryNode) -> Vec<&str> {
 
 /// Apply, undo and redo `op` on `session` with its details built, snapshot what it writes, and
 /// check that every link in the save stands, that the galaxy and the
-/// details are the ones a fresh open of the bytes gives, and that the inverse writes the
+/// details are the ones a fresh open of the bytes gives, and that undo writes the
 /// original bytes. Returns the session as edited.
 #[track_caller]
 fn change(session: Session, name: &str, op: Op, description: &str) -> Session {
@@ -149,8 +149,8 @@ fn settled(session: Session, name: &str, result: OpResult, description: &str) ->
         );
     }
     let mut undone = session.clone();
-    undone.apply_inverse(result.inverse).expect("the inverse");
-    assert!(holds(&undone, undone.doc().original()), "{name}: inverse");
+    undone.undo().expect("undo").expect("an edit");
+    assert!(holds(&undone, undone.doc().original()), "{name}: undo");
     assert_eq!(undone.doc().meta(), undone.doc().original_meta(), "{name}");
     session
 }
@@ -259,7 +259,6 @@ fn a_flag_that_disagrees_with_the_field_is_put_right() {
     let flag = Op::AddFlag {
         holder,
         name: "iron_age".to_owned(),
-        value: None,
     };
     session.apply(flag).expect("the flag");
     let op = set(STONE_4_4.0, "stone_age", None, stone());
@@ -287,15 +286,15 @@ fn a_flag_that_disagrees_with_the_field_is_put_right() {
     assert_eq!(flags, ["bronze_age"]);
 }
 
-/// The player's flag stands in the save's `meta` too, and the inverse puts both back.
+/// The player's flag stands in the save's `meta` too, and undo puts both back.
 #[test]
 fn a_country_that_is_no_pre_ftl_is_written_what_it_can_take() {
     let mut session = open();
     let op = set(PLAYER, "stone_age", None, stone());
-    let result = consistent_step(&mut session, "the player", op);
+    consistent_step(&mut session, "the player", op);
     let node = country(&session, PLAYER).expect("the country");
     assert_eq!(node.preftl_age.as_deref(), Some("stone_age"));
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert!(holds(&session, session.doc().original()));
     assert_eq!(session.doc().meta(), session.doc().original_meta());
 }

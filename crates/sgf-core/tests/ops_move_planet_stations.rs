@@ -177,7 +177,7 @@ fn a_colony_takes_its_orbital_ring_along() {
         assert!(ship.contains("origin=216"), "{ship}");
     }
 
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session.apply(move_planet(316, 400)).expect("move it back");
     assert_eq!(listed(&session, 400, "starbases"), [12, 11, 10]);
     assert_eq!(listed(&session, 216, "starbases"), [4_294_967_295, 53]);
     assert!(fleets(&session, 400).contains(&38));

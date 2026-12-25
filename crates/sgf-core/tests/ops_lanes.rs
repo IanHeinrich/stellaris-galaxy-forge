@@ -1,8 +1,8 @@
 //! Lane and system ops applied to the real sample save: the diff each one produces is
-//! snapshotted, and the refusals and inverses of the lane ops are checked. Lane lengths
+//! snapshotted, and the refusals of the lane ops are checked. Lane lengths
 //! are in `ops_lane_lengths`.
 
-use sgf_core::ops::{LaneLength, LanePair, Op, OpError, SystemMove};
+use sgf_core::ops::{LanePair, Op, OpError, SystemMove};
 
 use crate::common;
 use common::diff::{report, snapshot};
@@ -189,10 +189,6 @@ fn isolating_two_linked_systems_removes_their_shared_lane_once() {
         .unwrap();
     assert!(session.graph().systems[&0].lanes.is_empty());
     assert!(session.graph().systems[&86].lanes.is_empty());
-    let Op::AddLanePairs { lanes } = &result.inverse else {
-        panic!("{:?}", result.inverse);
-    };
-    assert_eq!(lanes.len(), 8);
     common::snapshot("isolate_systems_0_and_86", &report(&session, &result));
 }
 
@@ -245,23 +241,6 @@ fn bulk_ops_refuse_duplicates() {
         }),
         Err(OpError::DuplicateSystem(0))
     ));
-    assert!(matches!(
-        session.apply(Op::SetLaneLengths {
-            lanes: vec![
-                LaneLength {
-                    a: 0,
-                    b: 752,
-                    length: 40.0,
-                },
-                LaneLength {
-                    a: 752,
-                    b: 0,
-                    length: 41.0,
-                },
-            ],
-        }),
-        Err(OpError::DuplicateLane(752, 0))
-    ));
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -283,12 +262,13 @@ fn adding_then_removing_a_lane_is_byte_identical() {
 }
 
 #[test]
-fn the_inverse_of_an_isolation_restores_every_lane() {
+fn an_isolated_systems_lanes_added_again_are_all_there() {
     let mut session = open();
     let before = session.graph().systems[&0].clone();
-    let result = session.apply(Op::IsolateSystem { system: 0 }).unwrap();
+    session.apply(Op::IsolateSystem { system: 0 }).unwrap();
     assert!(session.graph().systems[&0].lanes.is_empty());
-    session.apply(result.inverse).unwrap();
+    let to = before.lanes.iter().map(|l| (l.to, l.bridge)).collect();
+    session.apply(Op::AddLanes { from: 0, to }).unwrap();
     let after = &session.graph().systems[&0];
     let mut expected: Vec<_> = before.lanes.iter().map(|l| (l.to, l.bridge)).collect();
     let mut actual: Vec<_> = after.lanes.iter().map(|l| (l.to, l.bridge)).collect();
@@ -305,7 +285,7 @@ fn the_inverse_of_an_isolation_restores_every_lane() {
 }
 
 #[test]
-fn the_inverse_of_adding_lanes_removes_only_what_it_added() {
+fn removing_the_lanes_an_add_made_leaves_the_rest() {
     let mut session = open();
     assert!(matches!(
         session.apply(Op::AddLanes {
@@ -323,33 +303,24 @@ fn the_inverse_of_adding_lanes_removes_only_what_it_added() {
     ));
     assert_eq!(current(&session), session.doc().original());
 
-    let result = session
+    session
         .apply(Op::AddLanes {
             from: 0,
             to: vec![(1, false)],
         })
         .unwrap();
-    assert_eq!(
-        result.inverse,
-        Op::RemoveLanes {
+    session
+        .apply(Op::RemoveLanes {
             from: 0,
             to: vec![1],
-        }
-    );
-    let undo = session.apply(result.inverse).unwrap();
+        })
+        .unwrap();
     assert_eq!(current(&session), session.doc().original());
     assert_eq!(session.graph().systems[&0].lanes.len(), 5);
-    assert_eq!(
-        undo.inverse,
-        Op::AddLanes {
-            from: 0,
-            to: vec![(1, false)],
-        }
-    );
 }
 
 #[test]
-fn removing_a_lane_to_a_missing_system_is_refused_singly_and_left_out_of_a_bulk_inverse() {
+fn removing_a_lane_to_a_missing_system_is_refused_singly_and_goes_beside_a_real_one() {
     // The sample holds no dangling lane, so system 0's entry for 752 is pointed at an
     // id no `galactic_object` carries.
     let mut session = common::open_edited(|gamestate| {
@@ -373,21 +344,18 @@ fn removing_a_lane_to_a_missing_system_is_refused_singly_and_left_out_of_a_bulk_
     ));
     assert_eq!(current(&session), session.doc().original());
 
-    let result = session
+    session
         .apply(Op::RemoveLanes {
             from: 0,
             to: vec![999, 200],
         })
         .expect("remove a dangling lane beside a real one");
-    assert_eq!(
-        result.inverse,
-        Op::AddLanes {
+    session
+        .apply(Op::AddLanes {
             from: 0,
             to: vec![(200, false)],
-        },
-        "the inverse names no system the graph does not hold"
-    );
-    session.apply(result.inverse).expect("the inverse applies");
+        })
+        .expect("the real one again");
     assert!(session.graph().lane(0, 200).is_some());
 }
 

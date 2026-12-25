@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added Gray to Red Giant Empire #0, arriving a day into play
-inverse: RestoreEntities "Undid: Added Gray to Red Giant Empire #0, arriving a day into play"
-  Country 0 (28988 bytes)
 
 --- gamestate
 +++ gamestate

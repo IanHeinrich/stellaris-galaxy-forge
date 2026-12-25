@@ -298,7 +298,6 @@ fn class_and_system() -> [Op; 2] {
             body: 514,
             from: rule("pc_barren_cold"),
             to: rule("pc_barren"),
-            look: None,
         },
         Op::MoveBodyToSystem {
             body: 514,

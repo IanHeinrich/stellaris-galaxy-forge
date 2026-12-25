@@ -3,12 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved leader #654311435 from empire #1 to empire #0
-inverse: RestoreEntities "Undid: Moved leader #654311435 from empire #1 to empire #0"
-  Country 0 (89103 bytes)
-  Country 1 (95182 bytes)
-  Ship 7 (1438 bytes)
-  Leader 654311435 (960 bytes)
-  CouncilPosition 35 (73 bytes)
 
 --- gamestate
 +++ gamestate

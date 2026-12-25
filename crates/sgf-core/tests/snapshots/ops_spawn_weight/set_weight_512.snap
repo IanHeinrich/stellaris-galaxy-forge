@@ -1,9 +1,8 @@
 ---
-source: crates/sgf-core/tests/ops_spawn_weight.rs
-expression: "report(&session, &result)"
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
 ---
 Set the spawn weight of Flagged #512 to 2.5
-inverse: SetSpawnWeight { system: 512, base: None }
 
 --- scenario
 +++ scenario

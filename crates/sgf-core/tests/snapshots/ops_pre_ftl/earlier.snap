@@ -3,9 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set empire #41 to the Stone Age
-inverse: RestoreEntities "Undid: Set empire #41 to the Stone Age"
-  Country 41 (22409 bytes)
-  Situation 2 (340 bytes)
 
 --- gamestate
 +++ gamestate

@@ -12,12 +12,12 @@ use crate::format::save::write::flags::{replace_flags, today};
 use crate::format::save::write::government::write_government;
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::write_quoted;
-use crate::format::save::write::restore::{Found, Saved, country_edit, live};
+use crate::format::save::write::table_rows::{Found, country_edit, live};
 use crate::format::save::write::teardown::some_ids;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{Op, OpError, Plan, Planned, PreFtlAgeStart, SavedTable, TECH_PROGRESS_SITUATION};
+use crate::ops::{OpError, Plan, PreFtlAgeStart, SavedTable, TECH_PROGRESS_SITUATION};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -39,7 +39,7 @@ pub(crate) fn plan_set(
     age: &str,
     name: Option<&str>,
     start: &PreFtlAgeStart,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     const FLAG: &str = "errors.what.flag";
     check_text("errors.what.pre_ftl_age", age, Form::Bare)?;
     for flag in start.cleared_flags.iter().chain(&start.flags) {
@@ -66,9 +66,8 @@ pub(crate) fn plan_set(
         ));
     }
 
-    let mut saved = Saved::default();
     let date = today(doc)?.hours().to_string();
-    let edit = country_edit(plan, doc, &mut saved, country)?;
+    let edit = country_edit(plan, doc, country)?;
     write_quoted(edit, &place::country::PREFTL_AGE, Some(age))?;
     let mut set: Vec<(&str, String)> = Vec::new();
     for flag in std::iter::once(age).chain(start.flags.iter().map(String::as_str)) {
@@ -81,36 +80,24 @@ pub(crate) fn plan_set(
     if let Some(government) = &start.government {
         write_government(edit, government)?;
     }
-    let emblem = match &start.flag {
-        Some(new) if node.find(keys::FLAG, src).is_some() => flag::write(plan, s, country, new)?,
-        _ => None,
-    };
-    restart(plan, doc, &mut saved, &progress(doc, node, src)?)?;
-    let homeworld = match start.deposits.is_empty() {
-        true => None,
-        false => capital_planet(doc, country)?,
-    };
-    let added = match homeworld {
-        Some(planet) => deposits::add_all(plan, doc, planet, &start.deposits)?,
-        None => Vec::new(),
-    };
+    if let Some(new) = &start.flag
+        && node.find(keys::FLAG, src).is_some()
+    {
+        flag::write(plan, s, country, new)?;
+    }
+    restart(plan, doc, &progress(doc, node, src)?)?;
+    if !start.deposits.is_empty()
+        && let Some(homeworld) = capital_planet(doc, country)?
+    {
+        deposits::add_all(plan, doc, homeworld, &start.deposits)?;
+    }
 
     let description = match name {
         Some(name) => Message::new("ops.set_pre_ftl_age.named").arg("age", name),
         None => Message::new("ops.set_pre_ftl_age.key").arg("age", age),
     }
     .arg("empire", named_country(&s.graph, country));
-    let undone = Message::new("ops.undid").arg("edit", description.clone());
-    let mut undo = Vec::new();
-    // The save's `meta` holds the player's flag too, which no whole entity writes back.
-    if let Some(flag) = emblem.filter(|_| s.graph.player_country == Some(country)) {
-        undo.push(Op::SetEmpireFlag { country, flag });
-    }
-    undo.push(saved.undoing(&description));
-    Ok(Planned {
-        inverse: deposits::with_removals(&added, undo, undone),
-        description,
-    })
+    Ok(description)
 }
 
 /// Whether country `country` has the situation that moves it to its next age.
@@ -143,11 +130,9 @@ fn progress<'d>(
 fn restart(
     plan: &mut Plan,
     doc: &Document,
-    saved: &mut Saved,
     situations: &[(u32, Found<'_>)],
 ) -> Result<(), OpError> {
-    for (id, found) in situations {
-        saved.keep(doc, SavedTable::Situation, *id, found.anchor)?;
+    for (_, found) in situations {
         let edit = plan.edit_record(doc, found.anchor)?;
         for child in found.node.children() {
             match child.key_str(found.src) {

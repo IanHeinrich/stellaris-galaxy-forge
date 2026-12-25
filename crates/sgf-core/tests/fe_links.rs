@@ -269,7 +269,6 @@ fn the_flag_op_reaches_the_states_the_mod_reads_oddly_and_undoes_them_exactly() 
         result.entry.description.to_string(),
         "Set the fallen empire connections of 1 system"
     );
-    assert_eq!(result.inverse, set_flags(vec![(9, FeLinkFlags::default())]));
     assert_eq!(session.graph().systems[&9].fe_link, link(true, None, &[]));
     assert!(common::text(&session).contains(
         "set_star_flag = painted_galaxy_fe_spawn_preferred set_star_flag = painted_galaxy_fe_custom_connections } }"

@@ -348,19 +348,15 @@ fn a_story_stays_while_another_leader_shares_it() {
     }
 }
 
-/// The inverse of adding one with her flag leaves her story as it was, and one that outlived her.
+/// Undoing the add of one with her flag leaves her story as it was, and one that outlived her.
 #[test]
 fn a_leader_with_her_flag_is_undone_without_her_story() {
     let without_her = |gamestate: &mut String| {
         *gamestate = gamestate.replace("\t\t\tnomadic_princess=62808000", "\t\t\tsgf_no=62808000");
     };
-    for mut session in [served(seralune(), |_| {}), served(seralune(), without_her)] {
+    for session in [served(seralune(), |_| {}), served(seralune(), without_her)] {
         assert_eq!(waiting(&session, PLAYER, "nomads.1585"), [(720, PLAYER)]);
-        round_trip(session.clone(), second_princess());
-        let before = current(&session);
-        let inverse = session.apply(second_princess()).expect("another").inverse;
-        session.apply_inverse(inverse).expect("the inverse");
-        assert!(holds(&session, &before));
+        round_trip(session, second_princess());
     }
 }
 

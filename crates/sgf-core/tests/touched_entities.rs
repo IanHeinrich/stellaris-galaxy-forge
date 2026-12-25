@@ -124,9 +124,7 @@ fn every_op_names_the_rows_it_writes() {
         let name = op.name().to_owned();
         let mut session = (example.open_save)();
         let before = rows(&current(&session));
-        let applied = session
-            .apply_inverse(op)
-            .unwrap_or_else(|e| panic!("{name}: {e}"));
+        let applied = session.apply(op).unwrap_or_else(|e| panic!("{name}: {e}"));
         let applied = touched(&session, applied);
         let after = rows(&current(&session));
         let expected = changed(&before, &after);

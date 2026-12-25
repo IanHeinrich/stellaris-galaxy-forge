@@ -6,9 +6,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::format::save::write::id_list::{drop_statements_naming, own_id};
 use crate::format::save::write::leader_release::{Going, forget_saved, release};
-use crate::format::save::write::restore::{
-    IdLines, Saved, live, live_where, locate, tombstone_all,
-};
+use crate::format::save::write::table_rows::{IdLines, live, live_where, locate, tombstone_all};
 use crate::format::save::write::teardown::some_id;
 use crate::keys;
 use crate::ops::{OpError, Plan, SavedTable};
@@ -44,7 +42,6 @@ pub(crate) fn leaders(
 pub(crate) fn drop_leaders(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     leaders: &[(u32, Anchor, Option<u32>)],
 ) -> Result<(), OpError> {
     if leaders.is_empty() {
@@ -54,10 +51,10 @@ pub(crate) fn drop_leaders(
         .iter()
         .map(|&(id, anchor, country)| ((id, country), (SavedTable::Leader, id, anchor)))
         .unzip();
-    release(plan, s, saved, &going, Going::WithPost)?;
+    release(plan, s, &going, Going::WithPost)?;
     let ids: Vec<u32> = leaders.iter().map(|&(id, _, _)| id).collect();
-    forget_saved(plan, &s.doc, saved, &ids)?;
-    tombstone_all(plan, &s.doc, saved, &dead)
+    forget_saved(plan, &s.doc, &ids)?;
+    tombstone_all(plan, &s.doc, &dead)
 }
 
 /// Which posts [`unassign`] takes a leader off.
@@ -75,7 +72,6 @@ pub(crate) struct Leave {
 pub(crate) fn unassign(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     leaders: &[u32],
     leave: Leave,
 ) -> Result<(), OpError> {
@@ -87,8 +83,7 @@ pub(crate) fn unassign(
             let holds = |node: &Node, src: &[u8]| {
                 some_id(node, key, src).is_some_and(|id| leaders.contains(&id))
             };
-            for (id, post) in live_where(doc, table, Some(doc.index()), section, named, holds)? {
-                saved.keep(doc, table, id, post.anchor)?;
+            for (_, post) in live_where(doc, table, Some(doc.index()), section, named, holds)? {
                 let edit = plan.edit_record(doc, post.anchor)?;
                 let held = edit.entity()?.clone();
                 drop_statements_naming(edit, &held, key, leaders, own_id);
@@ -96,7 +91,7 @@ pub(crate) fn unassign(
         }
     }
     if leave.council {
-        leave_council(plan, doc, saved, leaders)?;
+        leave_council(plan, doc, leaders)?;
     }
     for &id in leaders {
         let Some(leader) = live(doc, SavedTable::Leader, id)? else {
@@ -116,7 +111,6 @@ pub(crate) fn unassign(
         if gone.is_empty() {
             continue;
         }
-        saved.keep(doc, SavedTable::Leader, id, leader.anchor)?;
         let edit = plan.edit_record(doc, leader.anchor)?;
         for span in gone {
             edit.bytes().remove_statement(span);
@@ -133,12 +127,7 @@ pub(crate) fn is_post(location: &Node, src: &[u8]) -> bool {
 
 /// Take the `leader` line naming one of `leaders` off each council position, as the game
 /// leaves a seat whose leader is gone.
-fn leave_council(
-    plan: &mut Plan,
-    doc: &Document,
-    saved: &mut Saved,
-    leaders: &[u32],
-) -> Result<(), OpError> {
+fn leave_council(plan: &mut Plan, doc: &Document, leaders: &[u32]) -> Result<(), OpError> {
     let Some(inner) = doc.inner_index(keys::COUNCIL_POSITIONS)? else {
         return Ok(());
     };
@@ -157,7 +146,6 @@ fn leave_council(
         let Some(anchor) = locate(doc, SavedTable::CouncilPosition, id)? else {
             continue;
         };
-        saved.keep(doc, SavedTable::CouncilPosition, id, anchor)?;
         let edit = plan.edit_record(doc, anchor)?;
         let seat = edit.entity()?.clone();
         drop_statements_naming(edit, &seat, keys::LEADER, leaders, own_id);
@@ -179,9 +167,10 @@ pub(crate) fn ship_leaders(doc: &Document, ships: &[u32]) -> Result<Vec<u32>, Op
 #[cfg(test)]
 mod tests {
     use super::{Leave, unassign};
-    use crate::format::save::write::restore::{Saved, live};
+    use crate::format::save::write::table_rows::live;
     use crate::message::Message;
-    use crate::ops::{Op, Plan, SavedTable, spliced};
+    use crate::ops::{Op, Plan, SavedTable};
+    use crate::overlay::Anchor;
     use crate::session::Session;
 
     const SAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
@@ -197,10 +186,9 @@ mod tests {
             (88, SavedTable::Army, 0, "\t\tleader=88\n"),
             (654_311_427, SavedTable::Ship, 15, "\t\tleader=654311427\n"),
         ] {
-            let text = |table, id| {
-                let found = live(doc, table, id).expect("parses").expect("in the save");
-                String::from_utf8_lossy(found.src).into_owned()
-            };
+            let row = |table, id| live(doc, table, id).expect("parses").expect("in the save");
+            let text = |table, id| String::from_utf8_lossy(row(table, id).src).into_owned();
+            let at = |table, id| row(table, id).anchor;
             let was = text(SavedTable::Leader, leader);
             let without = |text: &str, key: &str| {
                 let start = text.find(&format!("\t\t{key}=\n")).expect("the block");
@@ -212,25 +200,15 @@ mod tests {
             assert!(text(table, post).contains(line), "{table:?}");
             for (posting, council) in [(true, false), (false, true), (true, true)] {
                 let mut plan = Plan::new();
-                let mut saved = Saved::default();
                 let leave = Leave { posting, council };
-                unassign(&mut plan, &session, &mut saved, &[leader], leave).expect("plans");
-                let Op::RestoreEntities { entities, .. } =
-                    saved.inverse(Message::new("ops.undo_of"))
-                else {
-                    panic!("not a restore");
-                };
-                let mut written = Vec::new();
-                for entity in &entities {
-                    let anchor = live(doc, entity.table, entity.id)
-                        .expect("parses")
-                        .expect("in the save")
-                        .anchor;
-                    let edit = plan.edit_record(doc, anchor).expect("an edit");
-                    let bytes = spliced(&edit.buf, edit.splices.clone()).expect("no overlap");
-                    let now = String::from_utf8(bytes).expect("text");
-                    written.push(((entity.table, entity.id), entity.text.clone(), now));
-                }
+                unassign(&mut plan, &session, &[leader], leave).expect("plans");
+                let mut edited = session.clone();
+                let op = Op::RemoveLeader { leader };
+                plan.commit(&mut edited, op, Message::new("ops.removed"))
+                    .expect("commits");
+                let written: Vec<(Anchor, String)> = (edited.doc.overlay().slots())
+                    .map(|(at, bytes)| (at, String::from_utf8_lossy(bytes).into_owned()))
+                    .collect();
                 let mut left = was.clone();
                 if posting {
                     left = without(&left, "location");
@@ -240,19 +218,18 @@ mod tests {
                 }
                 let mut expected = Vec::new();
                 if posting {
-                    let was = text(table, post);
-                    expected.push(((table, post), was.clone(), was.replacen(line, "", 1)));
+                    let now = text(table, post).replacen(line, "", 1);
+                    expected.push((at(table, post), now));
                 }
                 if council {
                     let was = text(SavedTable::CouncilPosition, seat);
                     let line = format!("\t\t\tleader={leader}\n");
                     let now = was.replacen(&line, "", 1);
                     assert_ne!(now, was);
-                    expected.push(((SavedTable::CouncilPosition, seat), was, now));
+                    expected.push((at(SavedTable::CouncilPosition, seat), now));
                 }
-                expected.push(((SavedTable::Leader, leader), was.clone(), left));
+                expected.push((at(SavedTable::Leader, leader), left));
                 expected.sort();
-                written.sort();
                 assert_eq!(written, expected, "{table:?} {posting} {council}");
             }
         }

@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set the age of leader #687865873 from 37 to 5
-inverse: RestoreEntities "Undid: Set the age of leader #687865873 from 37 to 5"
-  Leader 687865873 (969 bytes)
 
 --- gamestate
 +++ gamestate

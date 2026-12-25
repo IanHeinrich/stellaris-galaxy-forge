@@ -1,4 +1,4 @@
-//! `DeleteMegastructure`, which inverts to `RestoreEntities`.
+//! `DeleteMegastructure`.
 //!
 //! A row goes as the game leaves one it destroys: `<id>=none` in its slot and its id out of
 //! the lists that name it. A row with `save_on_death=1` is logged in `dead_mega_structure`,
@@ -8,18 +8,17 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row};
-use crate::format::save::write::add_megastructure;
 use crate::format::save::write::dismantle::{self, TakenBack};
 use crate::format::save::write::megastructure_links::{
-    self, DELETED_BYPASS_KINDS, Takes, Tied, drop_bypass_beside, unlink_beside, unlist_elsewhere,
+    self, DELETED_BYPASS_KINDS, Takes, Tied, drop_bypasses, unlink_beside, unlist_elsewhere,
 };
-use crate::format::save::write::restore::{Gone, Saved, tombstoned};
+use crate::format::save::write::remove_megastructure;
+use crate::format::save::write::table_rows::{Gone, tombstoned};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::named;
 use crate::ops::{
-    BodyMarks, Edit, MegastructureDismantle, MegastructureEdit, OpError, Plan, Planned, SavedTable,
-    Subject,
+    BodyMarks, Edit, MegastructureDismantle, MegastructureEdit, OpError, Plan, SavedTable, Subject,
 };
 use crate::overlay::Anchor;
 use crate::projections::read;
@@ -56,13 +55,13 @@ pub(crate) fn plan_delete(
     id: u32,
     dismantle: Option<&MegastructureDismantle>,
     marks: &BodyMarks,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let doc = &s.doc;
     if let Some(dismantle) = dismantle {
         dismantle::check(dismantle)?;
     }
     if doc.added().get(EntityKind::Megastructure, id).is_some() {
-        return add_megastructure::plan_remove(plan, s, id, None, 0, None, marks);
+        return remove_megastructure::plan_remove(plan, s, id, marks);
     }
     let tied = megastructure_links::read(doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
@@ -88,11 +87,9 @@ pub(crate) fn plan_delete(
     }
     let bypass = bypass.map(|(bypass, _)| bypass);
 
-    let mut saved = Saved::default();
     write_rows(
         plan,
         s,
-        &mut saved,
         std::slice::from_ref(&tied),
         system,
         Gone::default(),
@@ -101,7 +98,7 @@ pub(crate) fn plan_delete(
     let taken = match dismantle {
         Some(dismantle) => {
             let owner = s.graph.megastructure_owner(Some(system), tied.owner);
-            dismantle::take_back(plan, s, &mut saved, system, owner, dismantle)?
+            dismantle::take_back(plan, s, system, owner, dismantle)?
         }
         None => TakenBack::default(),
     };
@@ -116,14 +113,7 @@ pub(crate) fn plan_delete(
             .arg("bypass", format!("#{bypass}")),
         None => deleted,
     };
-    Ok(Planned {
-        description: taken.what(deleted),
-        inverse: saved.inverse(
-            Message::new("ops.restored_megastructure")
-                .arg("id", id.to_string())
-                .arg("kind", &tied.kind),
-        ),
-    })
+    Ok(taken.what(deleted))
 }
 
 /// Row `tied`'s bypass the save holds, with its `type`.
@@ -141,7 +131,6 @@ pub(crate) fn live_bypass(doc: &Document, tied: &Tied) -> Result<Option<(u32, St
 pub(crate) fn write_rows(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     rows: &[Tied],
     system: u32,
     gone: Gone,
@@ -149,32 +138,25 @@ pub(crate) fn write_rows(
 ) -> Result<(), OpError> {
     let doc = &s.doc;
     for tied in rows {
-        saved.keep(doc, SavedTable::Megastructure, tied.id, tied.anchor)?;
         let bytes = tombstoned(doc, tied.anchor, tied.id)?;
         plan.replace(doc, Subject::Record(tied.anchor), tied.anchor, bytes)?;
     }
-    unlink_beside(plan, s, rows, Some(&mut *saved), gone, takes)?;
+    unlink_beside(plan, s, rows, gone, takes)?;
+    let mut bypasses = Vec::new();
     for tied in rows {
-        unlist_elsewhere(plan, s, tied.id, tied.planet, saved, gone)?;
-        if let Some((bypass, _)) = live_bypass(doc, tied)? {
-            drop_bypass_beside(plan, s, system, bypass, Some(&mut *saved), gone)?;
-        }
+        unlist_elsewhere(plan, s, tied.id, tied.planet, gone)?;
+        bypasses.extend(live_bypass(doc, tied)?.map(|(bypass, _)| (system, bypass)));
     }
+    drop_bypasses(plan, s, &bypasses, gone)?;
     let dead: Vec<&Tied> = rows.iter().filter(|tied| tied.save_on_death).collect();
-    log_deaths(plan, doc, saved, &dead, system)
+    log_deaths(plan, doc, &dead, system)
 }
 
 /// Log `rows` in `dead_mega_structure` as the game logs the rows it destroys: a `map` line
 /// from each id to a new `objects` entry, the lines in numeric order of the ids, and the
 /// entries last in `objects`, in the order of `rows`, numbered on from one past the highest
 /// there.
-fn log_deaths(
-    plan: &mut Plan,
-    doc: &Document,
-    saved: &mut Saved,
-    rows: &[&Tied],
-    system: u32,
-) -> Result<(), OpError> {
+fn log_deaths(plan: &mut Plan, doc: &Document, rows: &[&Tied], system: u32) -> Result<(), OpError> {
     let Some(first) = rows.first() else {
         return Ok(());
     };
@@ -187,7 +169,6 @@ fn log_deaths(
             edit: MegastructureEdit::Delete,
             reason: Message::new("errors.reason.no_dead_megastructure_table"),
         })?;
-    saved.keep(doc, SavedTable::DeadMegastructures, 0, anchor)?;
     let edit = plan.edit_record(doc, anchor)?;
     let table = edit.entity()?.clone();
     let map = table.find(keys::MAP, &edit.buf).cloned();
