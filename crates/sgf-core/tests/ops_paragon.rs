@@ -1,5 +1,5 @@
 //! Adding a paragon to an empire of the sample saves, and telling the ones a save has: the diff
-//! an add writes is snapshotted, its inverse writes the original bytes back, and one who is gone
+//! an add writes is snapshotted, undo writes the original bytes back, and one who is gone
 //! is added again.
 
 use sgf_core::entity::views::EntityKind;
@@ -62,8 +62,7 @@ fn with_leaders(leaders: &[(u32, &str)]) -> Session {
 /// [`snapshot_step`] `op` on `session`, which undoes and redoes it. Returns the session as edited.
 #[track_caller]
 pub(crate) fn step(mut session: Session, op: Op, snapshot: &str) -> Session {
-    let inverse = snapshot_step(&mut session, snapshot, op).inverse;
-    assert!(matches!(inverse, Op::RestoreEntities { .. }));
+    snapshot_step(&mut session, snapshot, op);
     session
 }
 

@@ -80,7 +80,6 @@ Every `ops.*` edit line is **action noun + de + object**, capitalised only at th
 - Articles and contractions are fine before your own words: "Alteração da altura de {system}", "Exclusão do mundo-anel em {system}".
 - Clauses after a comma or semicolon use the same nouns in lower case: "corte de {lanes}", "entrada em {nebula}", "saída de {nebula}". Add-ons use "com": "{edit}, com a colônia". "{edit} and X" = "{edit} e {lanes}".
 - Exceptions: `ops.delete` is the infinitive "Excluir {what}", because it is put into `ops.delete_question` = "{what}?".
-- `ops.undid` = "Desfeito: {edit}". `ops.undo_of` = "Reversão de “{edit}”".
 
 ### Worked examples
 

@@ -1,5 +1,5 @@
-//! `MoveFleet`, which inverts to `RestoreEntities`: a fleet stood at a point of a system with
-//! its ships, parked as the game leaves an idle one.
+//! `MoveFleet`: a fleet stood at a point of a system with its ships, parked as the game leaves an
+//! idle one.
 //!
 //! An order would send the fleet on from there, and `auto_movement` or a scripted patrol back
 //! to where it came from: the game plots a path home for a guardian it moves with either
@@ -18,13 +18,13 @@ use crate::format::save::write::fleets::{fleet_owners, move_fleet, named_fleet, 
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::named_planet;
-use crate::format::save::write::restore::{Saved, live};
+use crate::format::save::write::table_rows::live;
 use crate::format::save::write::teardown::{some_id, some_ids};
 use crate::format::save::{fleet_kind_block, planet_entity, planet_system, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{named, polar};
-use crate::ops::{Edit, OpError, Plan, Planned, SavedTable, Subject};
+use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -49,13 +49,13 @@ pub(crate) fn plan_move(
     to: u32,
     at: (f64, f64),
     body: Option<u32>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let doc = &s.doc;
     let found = live(doc, SavedTable::Fleet, fleet)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Fleet,
         id: fleet,
     })?;
-    let entry = system_statement(doc, to).ok_or(OpError::UnknownSystem(to))?;
+    system_statement(doc, to).ok_or(OpError::UnknownSystem(to))?;
     if !(at.0.is_finite() && at.1.is_finite()) {
         return Err(OpError::NotFinite);
     }
@@ -73,13 +73,11 @@ pub(crate) fn plan_move(
     let stays = from == to && same_point(point, at);
     let ships = some_ids(&found.node, keys::SHIPS, found.src);
 
-    let mut saved = Saved::default();
-    saved.keep(doc, SavedTable::Fleet, fleet, found.anchor)?;
     if !stays {
-        carry(plan, s, &mut saved, fleet, &ships, (from, point), (to, at))?;
+        carry(plan, s, fleet, &ships, (from, point), (to, at))?;
     }
     let parked = park(plan.edit_record(doc, found.anchor)?, body)?;
-    let left = leave_sites(plan, s, &mut saved, fleet)?;
+    let left = leave_sites(plan, s, fleet)?;
     let listed = present_fleets(s, to)?.contains(&fleet);
     if stays && listed && !parked && !left {
         return Err(OpError::Unchanged(
@@ -87,7 +85,7 @@ pub(crate) fn plan_move(
         ));
     }
 
-    let leaves = system_statement(doc, from).filter(|_| from != to);
+    let leaves = from != to && system_statement(doc, from).is_some();
     let mut colonies = Vec::new();
     for &ship in &ships {
         colonies.extend(
@@ -96,8 +94,7 @@ pub(crate) fn plan_move(
         );
     }
     let mut carried = Vec::new();
-    if let Some(anchor) = leaves {
-        saved.keep(doc, SavedTable::System, from, anchor)?;
+    if leaves {
         let edit = plan.edit(doc, from)?;
         unlist(edit, keys::FLEET_PRESENCE, &[fleet], Emptied::Drop)?;
         unlist(edit, keys::SHIP_COLONIES, &colonies, Emptied::Drop)?;
@@ -112,7 +109,6 @@ pub(crate) fn plan_move(
         }
     }
     if !listed {
-        saved.keep(doc, SavedTable::System, to, entry)?;
         let edit = plan.edit(doc, to)?;
         append(edit, &place::system::FLEET_PRESENCE, &[fleet])?;
         for (place, here) in &carried {
@@ -133,7 +129,7 @@ pub(crate) fn plan_move(
             .arg("system", system)
             .arg("from", polar(point))
             .arg("to", polar(at)),
-        (false, false) if leaves.is_some() => Message::new("ops.moved_fleet")
+        (false, false) if leaves => Message::new("ops.moved_fleet")
             .arg("fleet", name)
             .arg("from", named(&s.graph, from))
             .arg("to", system),
@@ -141,15 +137,11 @@ pub(crate) fn plan_move(
             .arg("fleet", name)
             .arg("to", system),
     };
-    let description = match body {
+    Ok(match body {
         Some(body) => Message::new("ops.in_orbit_of")
             .arg("edit", moved)
             .arg("body", named_planet(s, body)?),
         None => moved,
-    };
-    Ok(Planned {
-        inverse: saved.undoing(&description),
-        description,
     })
 }
 
@@ -157,17 +149,11 @@ pub(crate) fn plan_move(
 fn carry(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     fleet: u32,
     ships: &[u32],
     (from, point): Point,
     (to, at): Point,
 ) -> Result<(), OpError> {
-    for &ship in ships {
-        if let Some(found) = live(&s.doc, SavedTable::Ship, ship)? {
-            saved.keep(&s.doc, SavedTable::Ship, ship, found.anchor)?;
-        }
-    }
     let step = (at.0 - point.0, at.1 - point.1);
     move_fleet(plan, s, fleet, [from, to], Some(step))?;
     if from == NULL_ID {
@@ -183,7 +169,6 @@ fn carry(
 pub(crate) fn bring_back(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     fleet: u32,
     but: Option<u32>,
 ) -> Result<(), OpError> {
@@ -212,9 +197,8 @@ pub(crate) fn bring_back(
     let Some((to, at)) = place.or_else(nearest) else {
         return Ok(());
     };
-    saved.keep(doc, SavedTable::Fleet, fleet, found.anchor)?;
     let ships = some_ids(&found.node, keys::SHIPS, found.src);
-    carry(plan, s, saved, fleet, &ships, (NULL_ID, point), (to, at))?;
+    carry(plan, s, fleet, &ships, (NULL_ID, point), (to, at))?;
     let edit = plan.edit_record(doc, found.anchor)?;
     park(edit, None)?;
     // Every fleet has it but one missing in action.
@@ -226,8 +210,6 @@ pub(crate) fn bring_back(
         })?;
     }
     if !present_fleets(s, to)?.contains(&fleet) {
-        let entry = system_statement(doc, to).ok_or(OpError::UnknownSystem(to))?;
-        saved.keep(doc, SavedTable::System, to, entry)?;
         append(
             plan.edit(doc, to)?,
             &place::system::FLEET_PRESENCE,

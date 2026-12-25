@@ -652,11 +652,6 @@ pub(crate) fn indent_of(original: &[u8], anchor: Anchor, current: Option<&[u8]>)
     }
 }
 
-/// The id a `system=` statement names, when it names one that is a number.
-pub(crate) fn statement_id(node: &Node, src: &[u8]) -> Option<u32> {
-    system_id(node, src, 0).ok()
-}
-
 /// `node` is one `system=` statement; `base` is where its bytes start in the file.
 fn system_id(node: &Node, src: &[u8], base: usize) -> Result<u32, Error> {
     let missing = Error::MissingId {

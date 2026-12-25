@@ -32,7 +32,7 @@ use crate::message::Message;
 use crate::ops::rules::nebula::{Membership, describe_membership, prospective};
 use crate::ops::rules::systems::check_reach;
 use crate::ops::rules::{Form, check_name, check_text, labelled, with_clauses};
-use crate::ops::{Emitted, Op, OpError, Plan, Planned, Subject, SystemMove};
+use crate::ops::{Emitted, OpError, Plan, Subject, SystemMove};
 use crate::projections::galaxy::{GalaxyGraph, lane_length, nearest_prospective};
 use crate::projections::name::{NameTemplate, format, letter, literal, star_name_keys};
 use crate::session::Session;
@@ -50,7 +50,7 @@ pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
     spec: &SystemSpec,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_spec(spec)?;
     check_capped(s, spec, None)?;
     let id = alloc::next_system(&s.doc)?;
@@ -72,10 +72,7 @@ pub(crate) fn plan_add(
     count_layout(plan, &s.doc, spec)?;
     name_pool::take(plan, &s.doc, SYSTEM_POOLS, &spec.name)?;
 
-    Ok(Planned {
-        description: add_description(s, id, spec, lanes.len()),
-        inverse: Op::RemoveSystem { system: id },
-    })
+    Ok(add_description(s, id, spec, lanes.len()))
 }
 
 /// What an add of `spec` as system `id` with `lanes` lanes says in the undo list, the nebula
@@ -106,17 +103,13 @@ pub(crate) fn plan_join(
     plan: &mut Plan,
     s: &Session,
     spec: &SystemSpec,
-) -> Result<Option<Planned>, OpError> {
+) -> Result<Option<Message>, OpError> {
     let id = alloc::system_counter(&s.doc)?.last;
     let (x, y) = (rounded(spec.x), rounded(spec.y));
-    let (joined, _) = plan_membership(plan, s, &[SystemMove { system: id, x, y }])?;
+    let joined = plan_membership(plan, s, &[SystemMove { system: id, x, y }])?;
     Ok(describe_membership(&s.graph, &joined, true)
         .into_iter()
-        .next()
-        .map(|description| Planned {
-            description,
-            inverse: Op::RemoveSystem { system: id },
-        }))
+        .next())
 }
 
 /// What [`write_bodies`] wrote: the planets the system lists, star first, and how far

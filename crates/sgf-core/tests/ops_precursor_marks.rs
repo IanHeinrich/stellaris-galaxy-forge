@@ -41,7 +41,6 @@ fn survey(country: u32, surveyed: bool) -> Op {
         country,
         body: PLANET,
         surveyed,
-        marks: None,
     }
 }
 

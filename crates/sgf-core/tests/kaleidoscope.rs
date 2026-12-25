@@ -30,7 +30,6 @@ fn the_kaleidoscope_goes_with_its_flag_and_comes_with_it() {
     let add = Op::AddFlag {
         holder,
         name: FLAG.to_owned(),
-        value: None,
     };
     follows(open_4_5(), add, false, true);
 }

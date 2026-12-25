@@ -180,16 +180,9 @@ fn undo_writes_back_the_text_the_reroll_replaced() {
                 })
                 .expect("a move");
             let before = current(session);
-            let result = session
+            session
                 .apply(reroll(first, rerolled(spike.clone())))
                 .expect("reroll");
-            let Op::ReplaceSystemFromSpec { system, spec } = &result.inverse else {
-                panic!("{:?}", result.inverse);
-            };
-            assert_eq!(*system, first);
-            assert_eq!(spec.star.size, 30);
-            assert_eq!((spec.x, spec.y), (spike.x + 2.0, spike.y));
-            assert_eq!(spec.lanes, spike.lanes);
             session.undo().expect("undo").expect("an edit");
             assert!(
                 current(session) == before,

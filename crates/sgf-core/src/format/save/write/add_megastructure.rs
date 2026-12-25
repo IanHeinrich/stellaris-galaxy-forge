@@ -22,14 +22,14 @@ use crate::format::save::write::construction;
 use crate::format::save::write::flags::{add_flags, day_one, drop_flags, today};
 use crate::format::save::write::id_list::append;
 use crate::format::save::write::megastructure_links::{
-    self, BODY_FLAGS, BYPASS_KINDS, GATEWAY, HAS_ORBITAL, MEGASTRUCTURES, NewRow, RELAY, Takes,
-    drop_bypass, system_flag, taken, takes_orbital, unlink_beside, write_rows,
+    self, BODY_FLAGS, BYPASS_KINDS, GATEWAY, HAS_ORBITAL, NewRow, RELAY, Takes, drop_bypass,
+    system_flag, takes_orbital, unlink_beside, write_rows,
 };
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::{body_is_star, named_entity};
-use crate::format::save::write::restore::Gone;
 use crate::format::save::write::shared::{check_culture, row_culture, tie};
 use crate::format::save::write::spawned_planet::{self, Spawned, add_round};
+use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{entity_in, planet_entity, planet_system, system_statement};
 use crate::keys;
 use crate::message::{Message, MessageArg};
@@ -38,8 +38,8 @@ use crate::ops::rules::modifiers::listed_once;
 use crate::ops::rules::{Form, check_text, listed, named, named_as, with_parts};
 use crate::ops::{
     AddedKind, BodyMarks, Emitted, MegastructureConstruction, MegastructurePlace,
-    MegastructureRefusal, NewBypass, NewMegastructure, NewMegastructurePlace, Op, OpError, ParseAt,
-    Plan, Planned, RefusedStructure, SavedTable, Subject,
+    MegastructureRefusal, NewBypass, NewMegastructure, NewMegastructurePlace, OpError, ParseAt,
+    Plan, RefusedStructure, SavedTable, Subject,
 };
 use crate::overlay::Anchor;
 use crate::projections::geometry::normalised;
@@ -91,7 +91,7 @@ pub(crate) fn plan_add(
     s: &Session,
     system: u32,
     new: &NewMegastructure,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_text("errors.what.megastructure_type", &new.kind, Form::Bare)?;
     if let Some(name) = &new.name {
         check_name(name)?;
@@ -240,7 +240,6 @@ pub(crate) fn plan_add(
     plan.created().planets.extend(planet_id);
     let written = Written {
         construction: new.construction.clone(),
-        left_out: new.left_out,
         body_flags: body.map(|_| body_flags.clone()),
     };
     plan.keep_written(id, written);
@@ -299,48 +298,29 @@ pub(crate) fn plan_add(
                 Message::new("counts.effect").count(new.left_out as usize),
             );
     }
-    let remove = Op::RemoveMegastructure {
-        megastructure: id,
-        construction: new.construction.clone(),
-        left_out: new.left_out,
-        body_flags: body.map(|_| body_flags.clone()),
-    };
-    let Some((planet, _, reached)) = spawned else {
-        return Ok(Planned {
-            description,
-            inverse: remove,
-        });
-    };
-    let inverse = Op::Batch {
-        description: Message::new("ops.undo_of").arg("edit", description.clone()),
-        ops: vec![Op::RemoveBody { body: planet }, remove],
-    };
-    grow_past(plan, s, system, reached, description, inverse)
+    match spawned {
+        Some((_, _, reached)) => grow_past(plan, s, system, reached, description),
+        None => Ok(description),
+    }
 }
 
 /// A `megastructures` row `AddMegastructure` or `AddHabitat` added since the file was opened, taken
 /// out again: it gives its slot back as an added body does, and it is unlinked as
 /// `DeleteMegastructure` unlinks a row: its id leaves the system's `megastructures`, the owner's
 /// `owned_megastructures` and the body's `megastructure` or `megastructures`, and the body loses
-/// the planet flags its add wrote, `body_flags` or the add's record of them, or without either,
-/// those `DeleteMegastructure` takes without marks. The row's bypass is erased, and its id leaves
-/// the system's `bypasses` and every other bypass's lists; an L-Gate's system loses the flag
-/// `lgate` unless it had the flag when the file was opened. What the add's construction wrote goes
-/// too, as much of it as is still there: each modifier item, each deposit, a body's deleted since
-/// included, which gives its slot back as `RemoveDeposit` gives back an added one, and each
-/// variable lowered, its line going at 0 and the owner's `variables` with its last line when the
-/// file held neither. The inverse is the `AddMegastructure` that adds it back as it stood: its
-/// type, name, place, owner, its culture when that is not the owner's, and bypass, the body flags
-/// the removal took, what was taken back as its construction, and `left_out`.
+/// the planet flags its add wrote, or without a record of them, those `DeleteMegastructure` takes
+/// without marks. The row's bypass is erased, and its id leaves the system's `bypasses` and every
+/// other bypass's lists; an L-Gate's system loses the flag `lgate` unless it had the flag when the
+/// file was opened. What the add's construction wrote goes too, as much of it as is still there:
+/// each modifier item, each deposit, a body's deleted since included, which gives its slot back as
+/// `RemoveDeposit` gives back an added one, and each variable lowered, its line going at 0 and the
+/// owner's `variables` with its last line when the file held neither.
 pub(crate) fn plan_remove(
     plan: &mut Plan,
     s: &Session,
     id: u32,
-    built: Option<&MegastructureConstruction>,
-    left_out: u32,
-    body_flags: Option<&[String]>,
     marks: &BodyMarks,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let tied = megastructure_links::read(&s.doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
         id,
@@ -354,110 +334,40 @@ pub(crate) fn plan_remove(
     let system = tied
         .system
         .ok_or_else(|| OpError::parse(ParseAt::Record, 0, "missing coordinate.origin"))?;
-    let bypass = match tied.bypass {
-        Some(bypass) => row(&s.doc, Table::Bypass, bypass)?.map(|row| NewBypass {
-            kind: read::text(&row.node, keys::TYPE, row.src),
-            active: read::scalar(&row.node, keys::ACTIVE, row.src) == Some("yes"),
-        }),
+    let bypass_kind = match tied.bypass {
+        Some(bypass) => row(&s.doc, Table::Bypass, bypass)?
+            .map(|row| read::text(&row.node, keys::TYPE, row.src)),
         None => None,
     };
-    let found = row(&s.doc, MEGASTRUCTURES, id)?.ok_or(OpError::NotAdded {
-        kind: AddedKind::Megastructure,
-        id,
-    })?;
-    let name = found
-        .node
-        .find(keys::NAME, found.src)
-        .map(|_| read::name(&found.node, found.src));
-    let (x, y) = read::coordinate(&found.node, found.src)
-        .map_err(|reason| OpError::parse(ParseAt::Record, 0, reason))?;
-    let written = body_flags
-        .map(<[String]>::to_vec)
-        .or_else(|| s.doc.added().written(id)?.body_flags.clone());
-    let takes = match &written {
+    let written = s.doc.added().written(id);
+    let takes = match written.and_then(|written| written.body_flags.as_ref()) {
         Some(flags) => Takes::Written { flags, marks },
         None => Takes::Marks(marks),
     };
-    let at = match tied.planet {
-        Some(body) => {
-            let (node, src) = planet_entity(&s.doc, body)?;
-            let home = read::coordinate(&node, src)
-                .map_err(|reason| OpError::parse(ParseAt::Body(body), 0, reason))?;
-            let body_flags = taken(&s.doc, body, &node, src, &[id], &[id], takes)?.flags;
-            match same_point(home, (x, y)) {
-                true => NewMegastructurePlace::Body {
-                    body,
-                    body_flags,
-                    star_only: false,
-                },
-                false => NewMegastructurePlace::Beside {
-                    body,
-                    x,
-                    y,
-                    body_flags,
-                    star_only: false,
-                },
-            }
-        }
-        None => NewMegastructurePlace::Free { x, y },
-    };
-
-    let found = match built {
-        Some(_) => None,
-        None => construction::of_session(s, id),
-    };
-    let built = built
-        .cloned()
-        .or_else(|| found.as_ref().and_then(|(built, _)| built.clone()));
-    let left_out = match (left_out, &found) {
-        (0, Some((_, found))) => *found,
-        _ => left_out,
-    };
-    let taken = match &built {
+    let taken = match written.and_then(|written| written.construction.as_ref()) {
         Some(built) => construction::take_back(plan, s, system, tied.owner, built)?,
         None => MegastructureConstruction::default(),
     };
     let mut table = SlotTable::megastructures(&s.doc)?;
     table.free(plan, &s.doc, Subject::Record(tied.anchor), id, tied.anchor)?;
     table.settle(plan, &s.doc)?;
-    unlink_beside(
-        plan,
-        s,
-        std::slice::from_ref(&tied),
-        None,
-        Gone::default(),
-        takes,
-    )?;
+    unlink_beside(plan, s, std::slice::from_ref(&tied), Gone::default(), takes)?;
     if let Some(bypass) = tied.bypass {
-        drop_bypass(plan, s, system, bypass, None)?;
+        drop_bypass(plan, s, system, bypass)?;
     }
-    if let Some(flag) = bypass.as_ref().and_then(|bypass| system_flag(&bypass.kind))
+    if let Some(flag) = bypass_kind.as_deref().and_then(system_flag)
         && !held_when_opened(&s.doc, system, flag)?
     {
         drop_flags(plan.edit(&s.doc, system)?, |f| f == flag)?;
     }
-    let inverse = Op::AddMegastructure {
-        system,
-        spec: NewMegastructure {
-            kind: tied.kind.clone(),
-            name,
-            at,
-            owner: tied.owner,
-            culture: tied.own_culture(&s.doc)?,
-            bypass,
-            construction: (!taken.is_empty()).then(|| taken.clone()),
-            planet: None,
-            left_out,
-        },
-    };
     let removed = Message::new("ops.removed_megastructure")
         .arg("id", id.to_string())
         .arg("kind", &tied.kind)
         .arg("system", named(&s.graph, system));
-    Ok(Planned {
-        description: with_parts(removed, listed(counts(&taken)).into_iter().collect()),
-        inverse,
-    })
+    Ok(with_parts(
+        removed,
+        listed(counts(&taken)).into_iter().collect(),
+    ))
 }
 
 /// Refuse a row name with a key or variable that cannot be written.

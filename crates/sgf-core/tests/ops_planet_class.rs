@@ -3,7 +3,7 @@
 //! The install's rules for each class are written out here, as the app sends them.
 
 use sgf_core::entity::{EntityKind, get_planet_page};
-use sgf_core::ops::{ClassChange, Op, PlanetClassRule, PlanetLook};
+use sgf_core::ops::{ClassChange, Op, PlanetClassRule};
 use sgf_core::session::Session;
 
 use crate::common;
@@ -35,7 +35,6 @@ fn set(planet: u32, from: &str, to: &str) -> Op {
         body: planet,
         from: rule(from),
         to: rule(to),
-        look: None,
     }
 }
 
@@ -196,74 +195,6 @@ fn a_colony_made_nuked_takes_its_one_model() {
     assert!(entity.contains("\n\t\t\tentity=0\n"), "{entity}");
 }
 
-fn with_look(look: PlanetLook) -> Op {
-    Op::SetBodyClass {
-        body: 585,
-        from: rule("pc_barren"),
-        to: rule("pc_ocean"),
-        look: Some(look),
-    }
-}
-
-#[test]
-fn a_look_is_written_only_when_it_is_a_model_the_class_has() {
-    let mut session = open_4_5();
-    let refusals = [
-        (
-            PlanetLook {
-                entity: None,
-                entity_name: Some("two words".to_owned()),
-                picture: None,
-            },
-            "\"two words\" cannot be written as a planet model",
-        ),
-        (
-            PlanetLook {
-                entity: None,
-                entity_name: Some(String::new()),
-                picture: None,
-            },
-            "empty text for: a planet model",
-        ),
-        (
-            PlanetLook {
-                entity: Some(3),
-                entity_name: None,
-                picture: None,
-            },
-            "pc_ocean has 3 models, so planet 585 cannot take model 3",
-        ),
-        (
-            PlanetLook {
-                entity: None,
-                entity_name: None,
-                picture: Some("two words".to_owned()),
-            },
-            "\"two words\" cannot be written as a landscape",
-        ),
-    ];
-    for (look, message) in refusals {
-        let error = session.apply(with_look(look)).expect_err(message);
-        assert_eq!(error.to_string(), message);
-    }
-    assert!(!session.doc().is_dirty());
-
-    session
-        .apply(with_look(PlanetLook {
-            entity: Some(1),
-            entity_name: Some("ocean_paradise_planet_01_entity".to_owned()),
-            picture: None,
-        }))
-        .expect("a model the class has");
-    assert_eq!(
-        look(&session, 585),
-        (
-            "pc_ocean".to_owned(),
-            Some("ocean_paradise_planet_01_entity".to_owned())
-        )
-    );
-}
-
 /// Planet 936 has a megastructure, which the class change leaves out of what it can move.
 #[test]
 fn a_planet_with_a_megastructure_keeps_its_class() {
@@ -279,7 +210,6 @@ fn a_planet_with_a_megastructure_keeps_its_class() {
             body: 936,
             from: held,
             to: rule("pc_barren"),
-            look: None,
         })
         .expect_err("a megastructure");
     assert_eq!(

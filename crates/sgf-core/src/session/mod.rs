@@ -32,7 +32,7 @@ use crate::message::Message;
 pub use crate::ops::Created;
 use crate::ops::history::History;
 use crate::ops::switches::{KnownProblem, OpSwitches, Versions};
-use crate::ops::{Op, OpError, Subject, SystemRadii};
+use crate::ops::{OpError, Subject, SystemRadii};
 use crate::projections::galaxy::{
     BypassLink, GalaxyGraph, ProjectionError, StarClasses, SystemNode, Wayline, Waystation,
 };
@@ -78,9 +78,6 @@ impl From<SessionError> for SgfError {
 #[derive(Debug, Clone, PartialEq)]
 pub struct OpResult {
     pub entry: HistoryEntry,
-    /// The op that undoes the one just applied. An undo and a redo give an empty batch,
-    /// because history undoes with the recorded bytes and keeps no such op.
-    pub inverse: Op,
     /// The entities the op rewrote, sorted and deduplicated.
     pub subjects: Vec<Subject>,
     /// The systems among [`Self::subjects`], ascending.
@@ -133,7 +130,8 @@ pub struct Session {
     history: History,
     /// What the next save changes in the file as opened or last saved.
     journal: Journal,
-    /// The links that disagreed in the file as opened, read when first asked for; `None` inside when they could not be read.
+    /// The links that disagreed in the file as opened, read when first asked for; `None` inside
+    /// when they could not be read.
     opened_links: OnceCell<Option<Vec<Issue>>>,
     /// The disagreeing links the player agreed to save, which no later save asks about.
     agreed_links: Vec<Issue>,

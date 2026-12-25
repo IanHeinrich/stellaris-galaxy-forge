@@ -69,7 +69,7 @@ fn apart(run: &Run, n: usize, each: usize) -> Result<Vec<(u32, Vec<u32>)>, Miss>
 }
 
 /// Hyperlanes between two free systems that both keep another, no system in two of them.
-fn spare_lanes(run: &Run, n: usize) -> Result<Vec<(u32, u32, f64)>, Miss> {
+fn spare_lanes(run: &Run, n: usize) -> Result<Vec<(u32, u32)>, Miss> {
     let nodes = nodes(run);
     let mut used: Vec<u32> = Vec::new();
     let mut found = Vec::new();
@@ -80,7 +80,7 @@ fn spare_lanes(run: &Run, n: usize) -> Result<Vec<(u32, u32, f64)>, Miss> {
         });
         if let Some(lane) = lane.filter(|_| !used.contains(&node.id)) {
             used.extend([node.id, lane.to]);
-            found.push((node.id, lane.to, lane.length));
+            found.push((node.id, lane.to));
         }
         if found.len() == n {
             return Ok(found);
@@ -182,7 +182,7 @@ pub fn add_lane_pairs(run: &mut Run) -> Tried {
 }
 
 pub fn remove_lane(run: &mut Run) -> Tried {
-    let (a, b, _) = spare_lanes(run, 1)?[0];
+    let (a, b) = spare_lanes(run, 1)?[0];
     run.first("", vec![(both(a, b), Edit::of(Op::RemoveLane { a, b }))])
 }
 
@@ -197,9 +197,9 @@ pub fn remove_lanes(run: &mut Run) -> Tried {
 
 pub fn remove_lane_pairs(run: &mut Run) -> Tried {
     let found = spare_lanes(run, 2)?;
-    let targets = found.iter().flat_map(|&(a, b, _)| both(a, b)).collect();
-    let lanes = found.iter().map(|&(a, b, _)| (a, b)).collect();
-    run.first("", vec![(targets, Edit::of(Op::RemoveLanePairs { lanes }))])
+    let targets = found.iter().flat_map(|&(a, b)| both(a, b)).collect();
+    let edit = Op::RemoveLanePairs { lanes: found };
+    run.first("", vec![(targets, Edit::of(edit))])
 }
 
 pub fn isolate_system(run: &mut Run) -> Tried {
@@ -218,38 +218,15 @@ pub fn isolate_systems(run: &mut Run) -> Tried {
     run.first("", vec![(both(found[0].id, found[1].id), Edit::of(edit))])
 }
 
-pub fn set_lane_length(run: &mut Run) -> Tried {
-    let (a, b, length) = spare_lanes(run, 1)?[0];
-    let length = length.floor() + 5.0;
-    let edit = Op::SetLaneLength { a, b, length };
-    run.first("", vec![(both(a, b), Edit::of(edit))])
-}
-
-pub fn set_lane_lengths(run: &mut Run) -> Tried {
-    let found = spare_lanes(run, 2)?;
-    let targets = found.iter().flat_map(|&(a, b, _)| both(a, b)).collect();
-    let lanes: Vec<_> = (found.iter())
-        .map(|(a, b, length)| json!({ "a": a, "b": b, "length": length.floor() + 5.0 }))
-        .collect();
-    let edit = op(json!({ "type": "SetLaneLengths", "lanes": lanes }));
-    run.first("", vec![(targets, edit)])
-}
-
-/// A hyperlane between free systems whose length is not the distance, one of two given another
-/// length when the save has none.
-fn stale_lane(run: &mut Run) -> Result<(u32, u32), Miss> {
-    let stale = |run: &Run| {
-        let nodes = nodes(run);
-        let free = |id: u32| nodes.iter().any(|node| node.id == id);
-        nodes.iter().find_map(|node| {
-            let lane = (node.lanes.iter()).find(|lane| lane.stale && free(lane.to))?;
-            Some((node.id, lane.to))
-        })
-    };
-    if stale(run).is_none() {
-        run.make_two(set_lane_length)?;
-    }
-    match stale(run) {
+/// A hyperlane between free systems whose length is not the distance.
+fn stale_lane(run: &Run) -> Result<(u32, u32), Miss> {
+    let nodes = nodes(run);
+    let free = |id: u32| nodes.iter().any(|node| node.id == id);
+    let stale = nodes.iter().find_map(|node| {
+        let lane = (node.lanes.iter()).find(|lane| lane.stale && free(lane.to))?;
+        Some((node.id, lane.to))
+    });
+    match stale {
         Some(lane) => Ok(lane),
         None => no_target("no hyperlane whose length is not the distance"),
     }
@@ -471,18 +448,6 @@ pub fn set_nebula_turbulent(run: &mut Run) -> Tried {
             nebula,
             turbulent: held.turbulence != Some(Turbulence::All),
         })
-    })
-}
-
-/// A member left without its cloud, as undoing the nebula that brought it leaves one.
-pub fn set_nebula_footprints(run: &mut Run) -> Tried {
-    edit_nebula(run, |_, held| {
-        let system = held.systems.first()?;
-        let edit = json!({
-            "type": "SetNebulaFootprints",
-            "footprints": [{ "system": system, "cloud": null, "cloaking": false, "turbulent": false }],
-        });
-        serde_json::from_value(edit).ok()
     })
 }
 

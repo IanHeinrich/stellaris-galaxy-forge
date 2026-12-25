@@ -1,6 +1,6 @@
 //! An empire's stored resources on the sample saves: the diff each change writes is
-//! snapshotted, the reader and a reload of the edited bytes show the new amount, and the
-//! inverse and undo write the original bytes back.
+//! snapshotted, the reader and a reload of the edited bytes show the new amount, and
+//! undo writes the original bytes back.
 
 use sgf_core::document::Document;
 use sgf_core::entity::get_stored_resources;
@@ -53,9 +53,8 @@ fn amount(doc: &Document, id: u32, resource: &str) -> Option<f64> {
 }
 
 /// Round-trip and snapshot `op` on `session`, check the reader and a reload show its amount, then
-/// set the amount back in its old place and check that writes the original bytes. Returns the
-/// inverse.
-fn change(mut session: Session, op: Op, snapshot: &str) -> Op {
+/// set the amount back in its old place and check that writes the original bytes.
+fn change(mut session: Session, op: Op, snapshot: &str) {
     let Op::SetStoredResource {
         country,
         resource,
@@ -89,13 +88,11 @@ fn change(mut session: Session, op: Op, snapshot: &str) -> Op {
         holds(&session, session.doc().original()),
         "{snapshot}: set back"
     );
-    result.inverse
 }
 
 #[test]
 fn an_amount_is_replaced_and_the_inverse_carries_every_digit() {
-    let inverse = change(open_4_5(), set(PLAYER, "energy", 60_000.0, &[]), "replaced");
-    assert_eq!(inverse, set(PLAYER, "energy", 1073.44898, &[]));
+    change(open_4_5(), set(PLAYER, "energy", 60_000.0, &[]), "replaced");
     change(open(), set(PLAYER, "alloys", 0.5, &[]), "replaced_4_4");
     change(
         open_3_4(),
@@ -107,8 +104,7 @@ fn an_amount_is_replaced_and_the_inverse_carries_every_digit() {
 #[test]
 fn a_new_resource_goes_after_the_ones_defined_before_it() {
     let motes = set(PLAYER, "volatile_motes", 250.0, &BEFORE_MOTES);
-    let inverse = change(open(), motes.clone(), "added");
-    assert_eq!(inverse, set(PLAYER, "volatile_motes", 0.0, &[]));
+    change(open(), motes.clone(), "added");
     change(open_3_4(), motes, "added_3_4");
 
     let before_trade = &BEFORE_MOTES[..8];
@@ -144,8 +140,7 @@ fn a_new_resource_goes_after_the_ones_defined_before_it() {
 
 #[test]
 fn zero_takes_the_line_out_and_the_inverse_puts_it_back_in_its_place() {
-    let inverse = change(open_4_6(), set(PLAYER, "food", 0.0, &[]), "removed");
-    assert_eq!(inverse, set(PLAYER, "food", 400.0, &["energy", "minerals"]));
+    change(open_4_6(), set(PLAYER, "food", 0.0, &[]), "removed");
     change(open_3_4(), set(PLAYER, "energy", 0.0, &[]), "removed_3_4");
 }
 
@@ -153,8 +148,7 @@ fn zero_takes_the_line_out_and_the_inverse_puts_it_back_in_its_place() {
 fn a_module_without_a_block_gains_one_and_loses_it_with_its_last_line() {
     let energy = set(EMPTY_MODULE, "energy", 100.0, &[]);
     assert_eq!(stored(open_4_6().doc(), EMPTY_MODULE), Some(Vec::new()));
-    let inverse = change(open_4_6(), energy.clone(), "block_added");
-    assert_eq!(inverse, set(EMPTY_MODULE, "energy", 0.0, &[]));
+    change(open_4_6(), energy.clone(), "block_added");
 
     // A 3.x save keeps its braces beside the keys.
     let mut session = open_3_4();
@@ -165,10 +159,9 @@ fn a_module_without_a_block_gains_one_and_loses_it_with_its_last_line() {
     }
     let one_left = current(&session);
     let (key, amount) = &keys[last];
-    let result = session.apply(set(PLAYER, key, 0.0, &[])).expect("remove");
+    session.apply(set(PLAYER, key, 0.0, &[])).expect("remove");
     let text = String::from_utf8(current(&session)).expect("utf-8");
     assert!(text.contains("\t\t\tstandard_economy_module={\n\t\t\t}\n"));
-    assert_eq!(result.inverse, set(PLAYER, key, *amount, &[]));
     session
         .apply(set(PLAYER, key, *amount, &[]))
         .expect("put the block back");
@@ -218,80 +211,60 @@ const FOOD: &str = "\n\t\t\t\t\tfood=400\n";
 const NO_BLOCK: &str = "\n\t\t\tstandard_economy_module=\n\t\t\t{\n\t\t\t}\n";
 
 #[test]
-fn an_inverse_is_the_same_op_only_where_that_writes_the_old_bytes() {
+fn an_oddly_written_amount_undoes_to_its_old_bytes() {
     let with_block = |block: &str| NO_BLOCK.replace("{\n", &format!("{{\n{block}"));
     let food = |amount| set(PLAYER, "food", amount, &[]);
     let energy = |amount| set(EMPTY_MODULE, "energy", amount, &[]);
-    for (what, from, to, op, same_op) in [
+    for (what, from, to, op) in [
         (
             "a negative amount",
             FOOD,
             FOOD.replace("400", "-50"),
             food(10.0),
-            true,
         ),
         (
             "a negative amount taken out",
             FOOD,
             FOOD.replace("400", "-50"),
             food(0.0),
-            true,
         ),
         (
             "a trailing zero",
             FOOD,
             FOOD.replace("400", "400.500"),
             food(10.0),
-            false,
         ),
-        (
-            "a line of 0",
-            FOOD,
-            FOOD.replace("400", "0"),
-            food(10.0),
-            false,
-        ),
+        ("a line of 0", FOOD, FOOD.replace("400", "0"), food(10.0)),
         (
             "a repeated key",
             FOOD,
             FOOD.replace("\n\t", "\n\t\t\t\t\tfood=10\n\t"),
             food(0.0),
-            false,
         ),
-        (
-            "a spaced line",
-            FOOD,
-            FOOD.replace('=', " = "),
-            food(0.0),
-            false,
-        ),
+        ("a spaced line", FOOD, FOOD.replace('=', " = "), food(0.0)),
         (
             "a spaced line given another amount",
             FOOD,
             FOOD.replace('=', " = "),
             food(10.0),
-            true,
         ),
         (
             "a line indented otherwise",
             FOOD,
             FOOD.replace("\tfood", "food"),
             food(0.0),
-            false,
         ),
         (
             "an empty block",
             NO_BLOCK,
             with_block("\t\t\t\tresources=\n\t\t\t\t{\n\t\t\t\t}\n"),
             energy(5.0),
-            false,
         ),
         (
             "a block last in its module",
             NO_BLOCK,
             with_block("\t\t\t\tresources=\n\t\t\t\t{\n\t\t\t\t\tenergy=5\n\t\t\t\t}\n"),
             energy(0.0),
-            true,
         ),
         (
             "a block with a line after it",
@@ -300,17 +273,10 @@ fn an_inverse_is_the_same_op_only_where_that_writes_the_old_bytes() {
                 "\t\t\t\tresources=\n\t\t\t\t{\n\t\t\t\t\tenergy=5\n\t\t\t\t}\n\t\t\t\tlater=yes\n",
             ),
             energy(0.0),
-            false,
         ),
     ] {
         let mut session = rewritten(from, &to);
-        let result = session.apply(op).unwrap_or_else(|e| panic!("{what}: {e}"));
-        assert_eq!(
-            matches!(result.inverse, Op::SetStoredResource { .. }),
-            same_op,
-            "{what}: {:?}",
-            result.inverse
-        );
+        session.apply(op).unwrap_or_else(|e| panic!("{what}: {e}"));
         session
             .undo()
             .unwrap_or_else(|e| panic!("{what}: undo: {e}"))
@@ -321,12 +287,11 @@ fn an_inverse_is_the_same_op_only_where_that_writes_the_old_bytes() {
 
 #[test]
 fn a_negative_amount_is_written_and_a_negative_zero_is_none() {
-    let inverse = change(
+    change(
         open_4_6(),
         set(PLAYER, "food", -50.0, &[]),
         "replaced_negative",
     );
-    assert_eq!(inverse, set(PLAYER, "food", 400.0, &[]));
     for none in [-0.0, -0.000001] {
         let mut session = open_4_6();
         session

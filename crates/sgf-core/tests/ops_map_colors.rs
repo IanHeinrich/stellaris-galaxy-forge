@@ -1,7 +1,6 @@
 //! An empire's map colours on the 4.5 sample: the diff each change produces in the
 //! gamestate and in `meta` is snapshotted, the countries projection and a reload of the
-//! edited bytes read the new colours, undo puts the original bytes back, and the inverse
-//! op writes them back too.
+//! edited bytes read the new colours, and undo puts the original bytes back.
 
 use sgf_core::ops::{MapColorPair, Op, OpError};
 use sgf_core::projections::galaxy::CountryNode;
@@ -36,20 +35,14 @@ fn colours(border: &str, fill: &str) -> (Option<String>, Option<String>) {
 }
 
 /// Round-trip and snapshot `op` on a fresh 4.5 sample, check the projection, a reload of
-/// the bytes and the app's delta read `expected`, then apply the inverse and check it
-/// writes the original gamestate and `meta` back. Returns `meta` as the op left it.
-fn change(
-    op: Op,
-    expected: (Option<String>, Option<String>),
-    inverse: Op,
-    snapshot: &str,
-) -> Vec<u8> {
+/// the bytes and the app's delta read `expected`, and check undo writes the original
+/// gamestate and `meta` back. Returns `meta` as the op left it.
+fn change(op: Op, expected: (Option<String>, Option<String>), snapshot: &str) -> Vec<u8> {
     let Op::SetEmpireMapColors { country: id, .. } = op else {
         unreachable!()
     };
     let mut session = open_4_5();
     let result = snapshot_step(&mut session, snapshot, op);
-    assert_eq!(result.inverse, inverse, "{snapshot}");
     let read = |countries: &[CountryNode]| country(countries, id);
     assert_country_edit(session, result, read, &expected, snapshot)
 }
@@ -61,7 +54,6 @@ fn colours_set_on_an_ai_empire_turn_independent_map_colours_on() {
     let meta = change(
         set(AI, pair("blue", "dark_blue")),
         colours("blue", "dark_blue"),
-        set(AI, None),
         "ai_empire_set",
     );
     assert_eq!(meta, before.doc().original_meta(), "meta is the player's");
@@ -77,7 +69,6 @@ fn the_player_empire_s_map_colours_change() {
     let meta = change(
         set(PLAYER, pair("green", "light_pink")),
         colours("green", "light_pink"),
-        set(PLAYER, pair("intense_red", "light_pink")),
         "player_empire_changed",
     );
     let flag = meta_flag(&meta);
@@ -93,7 +84,6 @@ fn the_player_empire_goes_back_to_its_flag_colours() {
     let meta = change(
         set(PLAYER, None),
         (None, None),
-        set(PLAYER, pair("intense_red", "light_pink")),
         "player_empire_flag_colours",
     );
     let flag = meta_flag(&meta);

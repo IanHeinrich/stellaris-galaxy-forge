@@ -201,10 +201,6 @@
     "text": "{edit}，连同其轨道线",
     "from": "1c17986b"
   },
-  "ops.and_removed_initializer": {
-    "text": "{edit}，并移除其初始化器",
-    "from": "f005770c"
-  },
   "ops.and_took_back": {
     "text": "{edit}，并收回{what}",
     "from": "6cda0158"
@@ -639,10 +635,6 @@
     "text": "禁止{lanes}",
     "from": "db64accf"
   },
-  "ops.put_back_name": {
-    "text": "恢复{body}的名称",
-    "from": "316e27b5"
-  },
   "ops.recomputed_fe_zones": {
     "text": "重新计算自动的失落帝国区域",
     "from": "728d23e6"
@@ -682,10 +674,6 @@
   "ops.removed_entries": {
     "text": "移除{what}（{entries}）",
     "from": "9375101d"
-  },
-  "ops.removed_event_target": {
-    "text": "移除事件目标{name}",
-    "from": "e94e094f"
   },
   "ops.removed_fe_zone": {
     "text": "从{system}移除失落帝国区域",
@@ -747,10 +735,6 @@
     "text": "移除{bodies}的行星环",
     "from": "e79842d7"
   },
-  "ops.removed_ring_world": {
-    "text": "从{system}移除环形世界",
-    "from": "d6e3d7ca"
-  },
   "ops.removed_ruin": {
     "text": "从{system}移除巨型结构{kind}",
     "from": "9bee2eef"
@@ -808,26 +792,6 @@
   "ops.renumbered_wormhole": {
     "text": "重新编号{a}和{b}之间的虫洞",
     "from": "d0df5f18"
-  },
-  "ops.restored": {
-    "text": "恢复{what}",
-    "from": "9c6fbeb5"
-  },
-  "ops.restored_colony": {
-    "text": "恢复{planet}上的殖民地 #{colony}",
-    "from": "f8a649d5"
-  },
-  "ops.restored_megastructure": {
-    "text": "恢复巨型结构 #{id}（{kind}）",
-    "from": "bdaadbc0"
-  },
-  "ops.restored_ring_world": {
-    "text": "恢复{system}中的环形世界",
-    "from": "2ffef48c"
-  },
-  "ops.restored_ring_world_at": {
-    "text": "恢复{system}中轨道半径{orbit}的环形世界",
-    "from": "9610527a"
   },
   "ops.rolled_again": {
     "text": "重新随机生成{system}，含{bodies}",
@@ -931,10 +895,6 @@
     "text": "将{system}的内半径从{old}改为{new}",
     "from": "9b6d9996"
   },
-  "ops.set_lane_length": {
-    "text": "将航道{a} <-> {b}的长度从{old}改为{new}（{entries}）",
-    "from": "e3851bbe"
-  },
   "ops.set_lgate_outcome": {
     "text": "将L-星门结局设为{outcome}",
     "from": "bc290677"
@@ -942,10 +902,6 @@
   "ops.set_map_colours": {
     "text": "将{empire}的地图颜色设为{border}和{fill}",
     "from": "e9527a34"
-  },
-  "ops.set_nebula_footprints": {
-    "text": "设置{systems}的星云云团和修正",
-    "from": "c54b98d2"
   },
   "ops.set_nebula_radius": {
     "text": "将{nebula}的半径设为{radius}（原为{before}）",
@@ -1020,14 +976,6 @@
   "ops.took_ring_off": {
     "text": "移除{body}的行星环",
     "from": "303281e9"
-  },
-  "ops.undid": {
-    "text": "已撤销：{edit}",
-    "from": "5ea581f8"
-  },
-  "ops.undo_of": {
-    "text": "撤销“{edit}”",
-    "from": "950e4d2d"
   },
   "ops.unmarked_home_system": {
     "text": "取消{system}的帝国母星系标记",

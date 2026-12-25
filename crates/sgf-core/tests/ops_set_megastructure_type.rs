@@ -184,7 +184,7 @@ fn a_change_keeps_what_another_row_leaves() {
         country_flags: names(&["built_dyson_sphere_swarm"]),
         ..swarm_leaves()
     };
-    let result = session
+    session
         .apply(Op::SetMegastructureType {
             megastructure: SWARM,
             kind: "dyson_sphere_2".to_owned(),
@@ -200,11 +200,6 @@ fn a_change_keeps_what_another_row_leaves() {
     let system = entity_text(&session, EntityKind::System, ALARI);
     assert!(system.contains("conduit_excluded"), "{system}");
     assert!(country_text(&session).contains("built_dyson_sphere_swarm"));
-    let Op::SetMegastructureType { to: took, .. } = &result.inverse else {
-        panic!("{:?}", result.inverse);
-    };
-    assert!(took.body_flags.is_empty() && took.system_flags.is_empty());
-    assert!(took.country_flags.is_empty() && took.construction.modifiers.is_empty());
 }
 
 fn country_text(session: &Session) -> String {
@@ -214,7 +209,7 @@ fn country_text(session: &Session) -> String {
 #[test]
 fn swarm_becomes_a_sphere_keeping_its_row() {
     let mut session = swarm();
-    let result = snapshot_step(&mut session, "swarm_to_sphere", to_sphere());
+    snapshot_step(&mut session, "swarm_to_sphere", to_sphere());
     let row = entity_text(&session, EntityKind::Megastructure, SWARM);
     assert!(row.contains("type=\"dyson_sphere_2\""), "{row}");
     assert!(row.contains("owner=0") && row.contains("planet=0"), "{row}");
@@ -225,14 +220,6 @@ fn swarm_becomes_a_sphere_keeping_its_row() {
     let country = country_text(&session);
     assert!(country.contains("dyson_swarm_counter=0"), "{country}");
     assert!(country.contains("built_dyson_sphere_swarm="), "{country}");
-
-    let Op::SetMegastructureType { kind, from, to, .. } = &result.inverse else {
-        panic!("{:?}", result.inverse);
-    };
-    assert_eq!(kind, "dyson_swarm_3");
-    assert_eq!(from.system_flags, names(&["dyson_sphere_built"]));
-    assert_eq!(to.body_flags, names(&["has_megastructure"]));
-    assert!(to.system_flags.is_empty(), "the system had no conduit flag");
 
     // Made a swarm again, it gets back what the change took, and the flag its build leaves.
     let back = Op::SetMegastructureType {
@@ -479,7 +466,7 @@ fn deposits(session: &Session, planet: u32) -> Vec<String> {
 #[test]
 fn a_stage_change_swaps_the_planets_deposits() {
     let mut session = furnace();
-    let result = snapshot_step(
+    snapshot_step(
         &mut session,
         "furnace_to_an_earlier_stage",
         to_furnace(
@@ -494,10 +481,6 @@ fn a_stage_change_swaps_the_planets_deposits() {
     let old = entity_text(&session, EntityKind::Planet, 5);
     assert!(!old.contains("\t\t\t\t23 "), "{old}");
 
-    let Op::SetMegastructureType { to: took, .. } = &result.inverse else {
-        panic!("{:?}", result.inverse);
-    };
-    assert_eq!(took, &furnace_leaves(4, &[5, 14]), "planet 7 had none");
     let back = to_furnace(
         4,
         furnace_leaves(1, &[5, 7, 14]),

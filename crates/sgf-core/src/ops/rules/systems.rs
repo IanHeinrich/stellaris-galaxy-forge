@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use crate::emit::coord;
 use crate::message::Message;
 use crate::ops::rules::{each_once, named};
-use crate::ops::{Op, OpError, SystemHeight, SystemMove};
+use crate::ops::{OpError, SystemHeight, SystemMove};
 use crate::projections::galaxy::GalaxyGraph;
 
 /// How far from the centre a new system in a save may be placed, as a share of the galaxy's
@@ -35,7 +35,6 @@ pub(crate) fn check_reach(graph: &GalaxyGraph, x: f64, y: f64) -> Result<(), OpE
 
 /// Where a system stands and where it is going, with the name a description calls it by.
 pub(crate) struct Move {
-    pub id: u32,
     pub name: Message,
     pub from: (f64, f64),
     pub to: (f64, f64),
@@ -51,14 +50,6 @@ impl Move {
             .arg("x", coord(self.to.0))
             .arg("y", coord(self.to.1))
     }
-
-    pub fn inverse(&self) -> Op {
-        Op::MoveSystem {
-            system: self.id,
-            x: self.from.0,
-            y: self.from.1,
-        }
-    }
 }
 
 /// What the graph says about moving `id` to (x, y): that it exists and that the
@@ -69,7 +60,6 @@ pub(crate) fn decide_move(graph: &GalaxyGraph, id: u32, x: f64, y: f64) -> Resul
     }
     let system = graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
     Ok(Move {
-        id,
         name: named(graph, id),
         from: (system.x, system.y),
         to: (x, y),
@@ -77,29 +67,18 @@ pub(crate) fn decide_move(graph: &GalaxyGraph, id: u32, x: f64, y: f64) -> Resul
 }
 
 /// What the graph says about moving `moves` as one: every system exists, is listed once
-/// and is going somewhere real. Returns the moves that put them back, in the order given.
-/// Shared by both formats' bulk-move writers.
-pub(crate) fn decide_moves(
-    graph: &GalaxyGraph,
-    moves: &[SystemMove],
-) -> Result<Vec<SystemMove>, OpError> {
+/// and is going somewhere real. Shared by both formats' bulk-move writers.
+pub(crate) fn decide_moves(graph: &GalaxyGraph, moves: &[SystemMove]) -> Result<(), OpError> {
     each_once(moves, |m| m.system)?;
-    let mut origin = Vec::with_capacity(moves.len());
     for m in moves {
         if !m.x.is_finite() || !m.y.is_finite() {
             return Err(OpError::NotFinite);
         }
-        let system = graph
-            .systems
-            .get(&m.system)
-            .ok_or(OpError::UnknownSystem(m.system))?;
-        origin.push(SystemMove {
-            system: m.system,
-            x: system.x,
-            y: system.y,
-        });
+        if !graph.systems.contains_key(&m.system) {
+            return Err(OpError::UnknownSystem(m.system));
+        }
     }
-    Ok(origin)
+    Ok(())
 }
 
 /// Two systems trading places, each going to the spot the other stands at.
@@ -117,13 +96,6 @@ impl Swap {
         Message::new("ops.swapped_systems")
             .arg("system", &self.names[0])
             .arg("with", &self.names[1])
-    }
-
-    pub fn inverse(&self) -> Op {
-        Op::SwapSystems {
-            system: self.system,
-            with: self.with,
-        }
     }
 
     /// The other of the two for each, which a lane naming one of them names afterwards.
@@ -161,27 +133,16 @@ pub(crate) fn decide_swap(graph: &GalaxyGraph, system: u32, with: u32) -> Result
 }
 
 /// What the graph says about setting `heights` as one: every system exists, is listed once
-/// and is given a finite height or none. Returns the heights that put them back, in the
-/// order given.
-pub(crate) fn decide_heights(
-    graph: &GalaxyGraph,
-    heights: &[SystemHeight],
-) -> Result<Vec<SystemHeight>, OpError> {
+/// and is given a finite height or none.
+pub(crate) fn decide_heights(graph: &GalaxyGraph, heights: &[SystemHeight]) -> Result<(), OpError> {
     each_once(heights, |h| h.system)?;
-    heights
-        .iter()
-        .map(|h| {
-            if h.height.is_some_and(|height| !height.is_finite()) {
-                return Err(OpError::NotFinite);
-            }
-            let system = graph
-                .systems
-                .get(&h.system)
-                .ok_or(OpError::UnknownSystem(h.system))?;
-            Ok(SystemHeight {
-                system: h.system,
-                height: system.height,
-            })
-        })
-        .collect()
+    for h in heights {
+        if h.height.is_some_and(|height| !height.is_finite()) {
+            return Err(OpError::NotFinite);
+        }
+        if !graph.systems.contains_key(&h.system) {
+            return Err(OpError::UnknownSystem(h.system));
+        }
+    }
+    Ok(())
 }

@@ -68,12 +68,7 @@ fn delete_unknown(megastructure: u32) -> Op {
 
 /// The removal of the megastructure [`add`] wrote.
 fn remove_added() -> Op {
-    Op::RemoveMegastructure {
-        megastructure: 18,
-        construction: None,
-        left_out: 0,
-        body_flags: None,
-    }
+    Op::RemoveMegastructure { megastructure: 18 }
 }
 
 fn to_body(megastructure: u32, body: u32) -> Op {

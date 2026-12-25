@@ -34,7 +34,6 @@ fn a_wormhole_pair_added_between_two_systems() {
     let mut session = open_4_5();
     assert!(wormholes(&session, 1).is_empty() && wormholes(&session, 140).is_empty());
     let result = snapshot_step(&mut session, "wormhole_pair_added", add(1, 140));
-    assert_eq!(result.inverse, remove(1, 140));
     assert_eq!(result.details_stale, [1, 140]);
     assert!(linked(session.graph(), 1, 140));
     let one = wormholes(&session, 1);
@@ -90,18 +89,10 @@ fn the_edit_result_reports_the_bypass_links_only_when_they_change() {
 fn an_added_pair_removed_gives_back_the_bytes_as_opened() {
     let mut session = open_4_5();
     session.apply(add(1, 140)).expect("the add");
-    let removed = session.apply(remove(140, 1)).expect("the removal");
+    session.apply(remove(140, 1)).expect("the removal");
     assert_eq!(current(&session), session.doc().original());
     assert!(!linked(session.graph(), 1, 140));
     assert!(wormholes(&session, 1).is_empty() && wormholes(&session, 140).is_empty());
-    assert!(matches!(
-        removed.inverse,
-        Op::AddWormholePair {
-            a: 140,
-            b: 1,
-            at: Some(_)
-        }
-    ));
 }
 
 /// Wormhole 1 of the 4.5 sample stands in Ferragon (489), linked to Aulderaan (152).

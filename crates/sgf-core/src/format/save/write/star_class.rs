@@ -12,7 +12,7 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::named;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Op, OpError, Plan, Planned, StarBody};
+use crate::ops::{OpError, Plan, StarBody};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -22,7 +22,7 @@ pub(crate) fn plan_set(
     id: u32,
     class: &str,
     bodies: &[StarBody],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if !s.graph.systems.contains_key(&id) {
         return Err(OpError::UnknownSystem(id));
     }
@@ -50,50 +50,29 @@ pub(crate) fn plan_set(
             error: Box::new(error),
         };
         check_text("errors.what.planet_class", &body.class, Form::Bare).map_err(on_body)?;
-        if let Some(picture) = &body.picture {
-            check_text("errors.what.landscape", picture, Form::Bare).map_err(on_body)?;
-        }
     }
     if old_class != class {
         edit.set_scalar(&[keys::STAR_CLASS], quoted(class))?;
     }
 
-    let mut old_bodies = Vec::with_capacity(bodies.len());
+    let mut changed = old_class != class;
     for body in bodies {
         let edit = plan.edit_planet(&s.doc, body.body, id)?;
         let entity = edit.entity()?;
-        let old = read::text(entity, keys::PLANET_CLASS, &edit.buf);
-        let mut picture = None;
-        if old != body.class {
-            picture = read::scalar(entity, keys::PICTURE, &edit.buf).map(str::to_owned);
-            write_class(edit, &body.class, body.picture.as_deref())?;
+        if read::text(entity, keys::PLANET_CLASS, &edit.buf) != body.class {
+            write_class(edit, &body.class)?;
+            changed = true;
         }
-        old_bodies.push(StarBody {
-            body: body.body,
-            class: old,
-            picture,
-        });
     }
-    let unchanged = old_bodies
-        .iter()
-        .zip(bodies)
-        .all(|(o, n)| o.class == n.class);
-    if old_class == class && unchanged {
+    if !changed {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.star_class")
                 .arg("system", id.to_string())
                 .arg("class", old_class),
         ));
     }
-    Ok(Planned {
-        description: Message::new("ops.set_star_class")
-            .arg("system", named(&s.graph, id))
-            .arg("old", &old_class)
-            .arg("new", class),
-        inverse: Op::SetStarClass {
-            system: id,
-            class: old_class,
-            bodies: old_bodies,
-        },
-    })
+    Ok(Message::new("ops.set_star_class")
+        .arg("system", named(&s.graph, id))
+        .arg("old", &old_class)
+        .arg("new", class))
 }

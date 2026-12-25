@@ -14,8 +14,8 @@ use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{check_name, check_name_value};
-use crate::ops::{NewName, Op, OpError, Plan, Planned, StarEdit};
+use crate::ops::rules::check_name;
+use crate::ops::{OpError, Plan, StarEdit};
 use crate::projections::name::{NameTemplate, variable_values};
 use crate::projections::read;
 use crate::session::Session;
@@ -28,15 +28,9 @@ pub(crate) fn plan_rename(
     plan: &mut Plan,
     s: &Session,
     id: u32,
-    name: &NewName,
-) -> Result<Planned, OpError> {
-    let new = match name {
-        NewName::Block { value, .. } => Block::parse(value)?,
-        NewName::Literal(name) => {
-            check_name(name)?;
-            Block::literal(name)
-        }
-    };
+    name: &str,
+) -> Result<Message, OpError> {
+    check_name(name)?;
     let PlanetEntry { node, src, system } = PlanetEntry::open_unless_star(s, id, StarEdit::Rename)?;
     let moons = read::ids(&node, keys::MOONS, src);
 
@@ -47,49 +41,30 @@ pub(crate) fn plan_rename(
         .ok_or_else(|| edit.parse_error(entity.span().start, "the planet has no name"))?;
     let value = named.value_span();
     let old = NameTemplate::parse(named, &edit.buf);
-    let old_text = edit.text(value).to_owned();
-    let written = new.at(&edit.indent(value.start));
-    if written == old_text {
+    let written = literal_name_value(&edit.indent(value.start), name);
+    if written == edit.text(value).as_bytes() {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.planet_name")
                 .arg("body", named_entity(&node, src, id))
-                .arg("name", name.shown()),
+                .arg("name", name),
         ));
     }
     edit.replace_span(value, written);
 
-    rename_copies(plan, &s.doc, id, moons, &old, &new)?;
-    let named = named_planet(s, id)?;
-    let description = match name {
-        NewName::Literal(name) => Message::new("ops.renamed")
-            .arg("old", named)
-            .arg("new", name),
-        NewName::Block { .. } => Message::new("ops.put_back_name").arg("body", named),
-    };
-    Ok(Planned {
-        description,
-        inverse: Op::RenameBody {
-            body: id,
-            name: NewName::Block {
-                value: old_text,
-                name: if old.literal {
-                    old.key.clone()
-                } else {
-                    old.stand_in()
-                },
-            },
-        },
-    })
+    rename_copies(plan, &s.doc, id, moons, &old, name)?;
+    Ok(Message::new("ops.renamed")
+        .arg("old", named_planet(s, id)?)
+        .arg("new", name))
 }
 
-/// Write `new` for every copy of `old` the moons of planet `id` hold, and their moons.
+/// Write the name `new` for every copy of `old` the moons of planet `id` hold, and their moons.
 fn rename_copies(
     plan: &mut Plan,
     doc: &Document,
     id: u32,
     moons: Vec<u32>,
     old: &NameTemplate,
-    new: &Block,
+    new: &str,
 ) -> Result<(), OpError> {
     let mut seen = BTreeSet::from([id]);
     let mut queue = moons;
@@ -111,7 +86,7 @@ fn rename_copies(
             parent_copies(name, &edit.buf, old, &mut copies);
         }
         for span in copies {
-            let text = new.at(&edit.indent(span.start));
+            let text = literal_name_value(&edit.indent(span.start), new);
             edit.replace_span(span, text);
         }
     }
@@ -124,49 +99,4 @@ fn parent_copies(name: &Node, src: &[u8], old: &NameTemplate, out: &mut Vec<Span
         NameTemplate::parse(value, src) == *old
     });
     out.extend(copies.into_iter().map(Node::value_span));
-}
-
-/// A name's `{ … }` value as text, its closing brace's line indented as the block stands.
-struct Block(String);
-
-impl Block {
-    /// `{ key="<name>" literal=yes }` in the game's multi-line shape.
-    fn literal(name: &str) -> Self {
-        Self(String::from_utf8_lossy(&literal_name_value(b"", name)).into_owned())
-    }
-
-    /// A name value given whole, refused unless it reads as one block.
-    fn parse(block: &str) -> Result<Self, OpError> {
-        check_name_value(block, true)?;
-        Ok(Self(block.to_owned()))
-    }
-
-    /// The indentation of the line the closing brace stands on.
-    fn base(&self) -> &str {
-        let last = self.0.rsplit('\n').next().unwrap_or_default();
-        &last[..last.len() - last.trim_start_matches(['\t', ' ']).len()]
-    }
-
-    /// The block written where its closing brace takes `indent`: every line after the first
-    /// moved from the block's own indentation to it.
-    fn at(&self, indent: &[u8]) -> String {
-        let to = String::from_utf8_lossy(indent);
-        let base = self.base();
-        if base == to {
-            return self.0.clone();
-        }
-        let mut lines = self.0.split('\n');
-        let mut out = lines.next().unwrap_or_default().to_owned();
-        for line in lines {
-            out.push('\n');
-            match line.strip_prefix(base) {
-                Some(rest) => {
-                    out.push_str(&to);
-                    out.push_str(rest);
-                }
-                None => out.push_str(line),
-            }
-        }
-        out
-    }
 }

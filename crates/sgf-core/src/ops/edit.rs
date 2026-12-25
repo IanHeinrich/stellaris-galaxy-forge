@@ -314,16 +314,6 @@ impl Edit {
         }
     }
 
-    /// The statement's bytes with the splices planned so far made in them.
-    pub fn written(&self) -> Result<Vec<u8>, OpError> {
-        splice(self.subject, &self.buf, self.splices.clone())
-    }
-
-    /// The statement as [`Self::written`] leaves it, to try a further edit on.
-    pub fn planned(&self, doc: &Document) -> Result<Self, OpError> {
-        parsed(doc, self.subject, self.stmt, self.written()?)
-    }
-
     /// The statement's bytes and the splices planned in them, to plan more through.
     pub fn bytes(&mut self) -> BufEdit<'_> {
         BufEdit {

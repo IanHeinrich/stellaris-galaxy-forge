@@ -1,10 +1,9 @@
 //! What the nebula ops leave on the member systems of the real 4.5 sample: the modifiers
 //! and the cloud each system gains when it enters its first nebula and loses when it
 //! leaves its last, and the turbulence a nebula's members are switched to. Each op's diff
-//! is snapshotted, undo and redo put back the bytes, and the op's inverse, applied as an
-//! op, puts back the clouds its members had rather than new ones. A 3.4 save gets none.
+//! is snapshotted, and undo and redo put back the bytes. A 3.4 save gets none.
 
-use sgf_core::ops::{NebulaCloud, NebulaFootprint, Op, OpError, SystemMove};
+use sgf_core::ops::{Op, OpError, SystemMove};
 use sgf_core::projections::galaxy::Turbulence;
 
 use crate::common;
@@ -22,17 +21,6 @@ const MURA: u32 = 601;
 const NEAR_THE_CAPITAL: (f64, f64, f64) = (-362.33, -136.56, 30.0);
 /// Inside Nythran Expanse's radius and clear of its systems.
 const IN_NYTHRAN_EXPANSE: (f64, f64) = (-330.0, -75.0);
-
-fn text(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(bytes).into_owned()
-}
-
-/// The first `nebula` section of the text as the file writes it.
-fn first_nebula(text: &str) -> &str {
-    let start = text.find("\nnebula=\n{\n").expect("a nebula") + 1;
-    let end = start + text[start..].find("\n}\n").expect("its end") + 3;
-    &text[start..end]
-}
 
 #[test]
 fn nebula_ops_dress_the_systems_they_take_in_and_undress_the_ones_they_let_go() {
@@ -202,98 +190,6 @@ fn a_save_without_first_contact_gets_clouds_and_no_cloaking() {
     let added = common::diff::unified_diff(&session, None);
     assert_eq!(added.matches("\tdata=\"nebula_").count(), 4, "{added}");
     assert!(!added.contains("nebula_cloaking"), "{added}");
-}
-
-/// Two ops, then the first one's inverse: a cloud written back into the tombstone a later
-/// op left in an appended slot, a fresh cloud given back at the table's end, and a cloud
-/// the file held written back with its own bytes after another nebula took slots.
-#[test]
-fn an_inverse_applied_after_a_later_op_puts_back_the_clouds_it_took() {
-    let (x, y, radius) = NEAR_THE_CAPITAL;
-    let add = Op::AddNebula {
-        x,
-        y,
-        radius,
-        name: None,
-    };
-    let out = |id: u32| Op::MoveSystem {
-        system: id,
-        x: -420.0,
-        y: -200.0,
-    };
-
-    // System 20 takes the add's first cloud, 361, which its move out leaves a tombstone.
-    let mut session = open_4_5();
-    round_trip_step(&mut session, "add", add.clone());
-    let added = current(&session);
-    let moved = round_trip_step(&mut session, "move 20 out", out(20));
-    assert!(text(&current(&session)).contains("\t361=none\n"));
-    let taken = session.apply(Op::SetNebulaFootprints {
-        footprints: vec![NebulaFootprint {
-            system: 20,
-            cloud: Some(NebulaCloud {
-                id: 318,
-                kind: "nebula_1".to_owned(),
-            }),
-            cloaking: true,
-            turbulent: false,
-        }],
-    });
-    assert!(
-        matches!(taken, Err(OpError::AmbientSlotTaken(318))),
-        "{taken:?}"
-    );
-    session
-        .apply(moved.inverse)
-        .expect("apply the move's inverse");
-    assert!(
-        current(&session) == added,
-        "361 is not written back as it was"
-    );
-
-    // Phargis leaves Nythran Expanse, a nebula is added elsewhere, then Phargis goes back.
-    let mut session = open_4_5();
-    let left = round_trip_step(&mut session, "move 171 out", out(171));
-    round_trip_step(&mut session, "add", add.clone());
-    session
-        .apply(left.inverse)
-        .expect("apply the move's inverse");
-    let mut only_added = open_4_5();
-    only_added.apply(add).expect("add alone");
-    assert!(
-        current(&session) == current(&only_added),
-        "Phargis did not get its own cloud back"
-    );
-}
-
-/// A cloud the file held comes back as the file held it, though the star it was placed
-/// by has since changed size.
-#[test]
-fn a_game_cloud_comes_back_as_the_file_held_it_after_its_star_changed() {
-    let mut session = open_4_5();
-    round_trip_step(
-        &mut session,
-        "resize Dristmak's star",
-        Op::SetBodySize {
-            body: 571,
-            size: 20,
-        },
-    );
-    let resized = text(&current(&session));
-    let removed = round_trip_step(
-        &mut session,
-        "remove Demon's Eye",
-        Op::RemoveNebula { index: DEMONS_EYE },
-    );
-    session
-        .apply(removed.inverse)
-        .expect("apply the removal's inverse");
-    let now = text(&current(&session));
-    let section = first_nebula(&resized);
-    assert_eq!(
-        now.replacen(section, "", 1),
-        resized.replacen(section, "", 1)
-    );
 }
 
 /// A system added in the session, taken into a nebula and rolled again keeps its cloud,

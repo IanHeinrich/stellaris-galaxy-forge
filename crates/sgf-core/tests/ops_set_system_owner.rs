@@ -1,5 +1,5 @@
 //! A system handed to another empire, on the three samples: what is written, the graph and
-//! details against a fresh open, undo and the inverse, and what is refused.
+//! details against a fresh open, undo, and what is refused.
 
 use std::collections::BTreeSet;
 

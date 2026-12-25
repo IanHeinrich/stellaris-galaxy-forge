@@ -9,7 +9,7 @@ use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::check_radius;
 use crate::ops::rules::named;
-use crate::ops::{Edit, Op, OpError, Plan, Planned, Subject};
+use crate::ops::{Edit, OpError, Plan, Subject};
 use crate::projections::geometry::{normalised, point};
 use crate::projections::read;
 use crate::session::Session;
@@ -23,7 +23,7 @@ pub(crate) fn plan_move(
     wormhole: u32,
     radius: f64,
     angle: f64,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_radius(radius, "errors.what.wormhole_distance")?;
     if !angle.is_finite() {
         return Err(OpError::NotFinite);
@@ -63,14 +63,7 @@ pub(crate) fn plan_move(
             .arg("system", named(&s.graph, partner)),
         None => moved,
     };
-    Ok(Planned {
-        description,
-        inverse: Op::MoveWormhole {
-            wormhole,
-            radius: old_radius,
-            angle: old_angle,
-        },
-    })
+    Ok(description)
 }
 
 /// The entry's `coordinate.x` and `.y` as written.

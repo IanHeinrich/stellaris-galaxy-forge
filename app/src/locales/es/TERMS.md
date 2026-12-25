@@ -80,7 +80,6 @@ Every `ops.*` edit line is **action noun + de + object**, capitalised only at th
 - "Removed X from Y" is "Eliminación de X en Y", so two "de" don't clash. "Added X to Y" is "Adición de X a Y"; "Added X in Y" is "Adición de X en Y".
 - Clauses after a comma or semicolon use the same nouns in lower case: "corte de {lanes}", "entrada en {nebula}", "salida de {nebula}". Add-ons use "con": "{edit}, con su colonia".
 - The exceptions are question pieces: `ops.delete` is the infinitive "Eliminar {what}", because it is put into `ops.delete_question` = "¿{what}?".
-- `ops.undid` = "Se deshizo: {edit}". `ops.undo_of` = "Reversión de “{edit}”".
 - `ops.article.a` and `ops.article.an` = "{noun}": the noun comes from the game, so its gender is unknown.
 
 ### Worked examples

@@ -64,7 +64,6 @@ fn a_scenario_systems_details_come_from_its_initializer() {
             "type": "SetInitializer",
             "system": 16,
             "initializer": "unique_system_initializer_02",
-            "spawn_weight": null,
         } }),
     )
     .expect("set the initializer of system 16");
@@ -77,7 +76,6 @@ fn a_scenario_systems_details_come_from_its_initializer() {
             "type": "SetInitializer",
             "system": 9,
             "initializer": "basic_init_02",
-            "spawn_weight": null,
         } }),
     )
     .expect("set the initializer of system 9");
@@ -160,7 +158,6 @@ fn a_scenario_systems_effect_placements_reach_its_details() {
         "type": "SetInitializer",
         "system": 9,
         "initializer": "basic_init_02",
-        "spawn_weight": null,
     }));
     apply(json!({
         "type": "AddMegastructure",
@@ -281,7 +278,6 @@ fn a_scenario_systems_colonies_name_their_territory_and_asking_again_answers_the
             "type": "SetInitializer",
             "system": 9,
             "initializer": "com_sol_system",
-            "spawn_weight": null,
         } }),
     )
     .expect("set the initializer of system 9");
@@ -376,7 +372,6 @@ fn a_drawn_bodys_rolls_as_one_class_come_on_request() {
             "type": "SetInitializer",
             "system": 16,
             "initializer": "ai_system_04",
-            "spawn_weight": null,
         } }),
     )
     .expect("set the initializer of system 16");

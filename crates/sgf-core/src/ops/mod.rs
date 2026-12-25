@@ -1,4 +1,5 @@
-//! Edit operations: every edit is an [`Op`] with an inverse and a description.
+//! Edit operations: every edit is an [`Op`] with a description, which undo takes back
+//! by the bytes it recorded.
 //!
 //! One overlay slot per `galactic_object` entity, per `planets.planet` entity and per
 //! top-level `nebula` section.
@@ -43,8 +44,6 @@ pub use crate::projections::geometry::{
     SystemRadii,
 };
 pub use edit::Subject;
-#[cfg(test)]
-pub(crate) use edit::spliced;
 pub(crate) use edit::{BufEdit, Edit, blank_slot, replace_lengths};
 pub use error::{
     AddedKind, MegastructureEdit, MegastructureRefusal, OpError, ParseAt, PrecursorTaker,
@@ -52,7 +51,7 @@ pub use error::{
 };
 pub use op::{DetailsReach, Kinds, Op, OpReach};
 pub use payload::*;
-pub(crate) use plan::{Emitted, Plan, Planned, anchors};
+pub(crate) use plan::{Emitted, Plan, anchors};
 use values::Slots;
 pub(crate) use values::{Recorded, Replaced, Values};
 
@@ -78,8 +77,7 @@ impl Created {
 }
 
 /// The record of one committed op: what changed, how to describe it, and the bytes
-/// needed to undo and redo it without re-running the op. The op that undoes it holds much of
-/// the same text again, so it goes to the caller of the edit and not in here.
+/// needed to undo and redo it without re-running the op.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Applied {
     pub op: Op,
@@ -149,18 +147,8 @@ impl<T> Change<T> {
     }
 }
 
-/// The [`Op::RestoreEntities`] that undoes the edit described as `description` by writing
-/// `entities` back as they stood.
-pub(crate) fn restored_inverse(description: &Message, entities: Vec<SavedEntity>) -> Op {
-    Op::RestoreEntities {
-        description: Message::new("ops.undid").arg("edit", description.clone()),
-        entities,
-    }
-}
-
-/// Apply `op` to the session's document and projection; returns its record and the op that
-/// undoes it.
-pub(crate) fn apply(session: &mut Session, op: Op) -> Result<(Applied, Op), OpError> {
+/// Apply `op` to the session's document and projection; returns its record.
+pub(crate) fn apply(session: &mut Session, op: Op) -> Result<Applied, OpError> {
     match op {
         Op::Batch { description, ops } => apply_batch(session, description, ops),
         op => apply_member(session, op),
@@ -189,46 +177,42 @@ pub(crate) fn composed(
 
 /// Apply one op that is not a batch: one made of others as the batch of them, recorded as
 /// itself.
-fn apply_member(session: &mut Session, op: Op) -> Result<(Applied, Op), OpError> {
+fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {
     let Some(batch) = composed(&session.graph, &op) else {
         return commit_one(session, op);
     };
     op.check_kind(session.kind())?;
     let (description, ops) = batch?;
-    let (applied, inverse) = apply_batch(session, description, ops.clone())?;
-    let applied = Applied {
+    let applied = apply_batch(session, description, ops.clone())?;
+    Ok(Applied {
         op,
         parts: ops,
         ..applied
-    };
-    Ok((applied, inverse))
+    })
 }
 
 /// Apply together the members `ops`, what is left of a batch, goes on with that the format
 /// plans in one; returns how many that was. The document is unchanged on an error.
-fn apply_run(session: &mut Session, ops: &[Op]) -> Result<Option<(usize, Applied, Op)>, OpError> {
+fn apply_run(session: &mut Session, ops: &[Op]) -> Result<Option<(usize, Applied)>, OpError> {
     let mut plan = Plan::new();
-    let Some((count, planned)) = session.format().write_run(&mut plan, session, ops)? else {
+    let Some((count, description)) = session.format().write_run(&mut plan, session, ops)? else {
         return Ok(None);
     };
-    let applied = plan.commit(session, ops[0].clone(), planned.description)?;
-    Ok(Some((count, applied, planned.inverse)))
+    let applied = plan.commit(session, ops[0].clone(), description)?;
+    Ok(Some((count, applied)))
 }
 
-fn commit_one(session: &mut Session, op: Op) -> Result<(Applied, Op), OpError> {
+fn commit_one(session: &mut Session, op: Op) -> Result<Applied, OpError> {
     op.check_kind(session.kind())?;
     let mut plan = Plan::new();
-    let Planned {
-        description,
-        inverse,
-    } = session.format().write(&mut plan, session, &op)?;
+    let description = session.format().write(&mut plan, session, &op)?;
     let first = plan.commit(session, op, description)?;
     let mut plan = Plan::new();
     let second = match session.format().follow_up(&mut plan, session, &first.op) {
-        Ok(None) => return Ok((first, inverse)),
-        Ok(Some(planned)) => {
+        Ok(None) => return Ok(first),
+        Ok(Some(description)) => {
             debug_assert!(first.op.reach().follow_up, "{}", first.op.name());
-            plan.commit(session, first.op.clone(), planned.description)
+            plan.commit(session, first.op.clone(), description)
         }
         Err(e) => Err(e),
     };
@@ -238,7 +222,7 @@ fn commit_one(session: &mut Session, op: Op) -> Result<(Applied, Op), OpError> {
     match second {
         Ok(second) => {
             steps.add(&session.doc, second);
-            Ok((steps.finish(op, description), inverse))
+            Ok(steps.finish(op, description))
         }
         Err(e) => {
             steps.roll_back(session);
@@ -297,7 +281,7 @@ fn apply_batch(
     session: &mut Session,
     description: Message,
     ops: Vec<Op>,
-) -> Result<(Applied, Op), OpError> {
+) -> Result<Applied, OpError> {
     if ops.is_empty() {
         return Err(OpError::EmptyBatch);
     }
@@ -305,15 +289,13 @@ fn apply_batch(
         return Err(OpError::NestedBatch);
     }
     let mut steps = Steps::default();
-    let mut inverses = Vec::with_capacity(ops.len());
     let mut left = ops.as_slice();
     let mut runs = true;
     while let Some(member) = left.first() {
         if runs {
             match apply_run(session, left) {
-                Ok(Some((count, applied, inverse))) => {
+                Ok(Some((count, applied))) => {
                     steps.add(&session.doc, applied);
-                    inverses.push(inverse);
                     left = &left[count..];
                     continue;
                 }
@@ -323,9 +305,8 @@ fn apply_batch(
             }
         }
         match apply_member(session, member.clone()) {
-            Ok((applied, inverse)) => {
+            Ok(applied) => {
                 steps.add(&session.doc, applied);
-                inverses.push(inverse);
                 left = &left[1..];
             }
             Err(e) => {
@@ -334,22 +315,11 @@ fn apply_batch(
             }
         }
     }
-    let inverse = Op::Batch {
-        description: description.clone(),
-        ops: inverses
-            .into_iter()
-            .rev()
-            .flat_map(|inverse| match inverse {
-                Op::Batch { ops, .. } => ops,
-                inverse => vec![inverse],
-            })
-            .collect(),
-    };
     let op = Op::Batch {
         description: description.clone(),
         ops,
     };
-    Ok((steps.finish(op, description), inverse))
+    Ok(steps.finish(op, description))
 }
 
 /// `first`'s renumbering followed by `second`'s, as one: an id `second` names is the id
@@ -425,7 +395,7 @@ mod tests {
         };
         let ops = vec![rename(0, "One"), rename(1, "Two"), rename(0, "Three")];
         let description = Message::text("Three names");
-        let (applied, _) = apply(&mut session, Op::Batch { description, ops }).unwrap();
+        let applied = apply(&mut session, Op::Batch { description, ops }).unwrap();
         let after: Vec<_> = applied
             .slots
             .iter()

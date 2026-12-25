@@ -639,10 +639,6 @@
     "text": "todas as hiperestradas já têm o comprimento que o jogo escreve",
     "from": "c636641b"
   },
-  "errors.op.ambient_slot_taken": {
-    "text": "o objeto ambiente {object} não pode ser gravado de volta: o espaço dele está ocupado",
-    "from": "dd554e47"
-  },
   "errors.op.anomaly_absent": {
     "text": "o planeta {body} não tem anomalia",
     "from": "d5163e14"
@@ -715,10 +711,6 @@
     "text": "uma vaga habilitada não tem marcador que a torne a do jogador; escolha uma vaga do 1º Jogador, de Sol ou reservada",
     "from": "4917a335"
   },
-  "errors.op.entity_mismatch": {
-    "text": "o texto de {entity} não é uma única entidade com esse id",
-    "from": "1bf87639"
-  },
   "errors.op.fe_link_id_out_of_range": {
     "text": "o id de conexão de império caído {id} passa de {most}, o máximo que o mod lê",
     "from": "ec826714"
@@ -775,10 +767,6 @@
     "text": "o raio interno não pode ficar abaixo de {least}, que os corpos e cinturões do sistema alcançam",
     "from": "f055a3da"
   },
-  "errors.op.invalid_cloud_type": {
-    "text": "{kind} não é um tipo de nuvem de nebulosa",
-    "from": "1caef6b6"
-  },
   "errors.op.invalid_length": {
     "text": "o comprimento {length} é inválido: {reason}",
     "from": "51cd04f1"
@@ -798,10 +786,6 @@
   "errors.op.invalid_weight": {
     "text": "o peso de surgimento {weight} é inválido: {reason}",
     "from": "e836f1a4"
-  },
-  "errors.op.inverse_only": {
-    "text": "{op} existe apenas como inversa: ao desfazer, o editor grava a operação de volta",
-    "from": "f32a98fc"
   },
   "errors.op.l_gate_opened": {
     "text": "um portão foi aberto: o resultado já surgiu",
@@ -842,10 +826,6 @@
   "errors.op.megastructure_refused.habitat": {
     "text": "não é possível adicionar um habitat aí: {reason}",
     "from": "57be05b0"
-  },
-  "errors.op.megastructure_refused.planet": {
-    "text": "não é possível adicionar um planeta aí: {reason}",
-    "from": "bb2c630c"
   },
   "errors.op.megastructure_refused.ring_world": {
     "text": "não é possível adicionar um mundo-anel aí: {reason}",
@@ -991,14 +971,6 @@
     "text": "não é possível excluir o planeta {body}: {reason}",
     "from": "d35dc858"
   },
-  "errors.op.planet_model_index": {
-    "text": {
-      "one": "{class} tem {n} modelo, então o planeta {body} não pode usar o modelo {entity}",
-      "many": "{class} tem {n} de modelos, então o planeta {body} não pode usar o modelo {entity}",
-      "other": "{class} tem {n} modelos, então o planeta {body} não pode usar o modelo {entity}"
-    },
-    "from": "802bce90"
-  },
   "errors.op.planet_occupied": {
     "text": "o planeta {body} pertence ao país {owner}, mas é controlado pelo país {controller}",
     "from": "2284a0a2"
@@ -1138,10 +1110,6 @@
   "errors.op.unknown_entity": {
     "text": "{entity} não existe",
     "from": "f9f681d9"
-  },
-  "errors.op.unknown_event_target": {
-    "text": "o jogo salvo não tem o alvo de evento {target}",
-    "from": "fede31cc"
   },
   "errors.op.unknown_nebula": {
     "text": "a nebulosa {nebula} não existe",
@@ -1463,10 +1431,6 @@
     "text": "a ruína de um cenário não aceita nome",
     "from": "23040ac8"
   },
-  "errors.reason.ruin_no_construction": {
-    "text": "a ruína de um cenário não executa construção para desfazer",
-    "from": "092a2fc3"
-  },
   "errors.reason.ruin_owner": {
     "text": "a ruína de um cenário não tem proprietário",
     "from": "c332ad38"
@@ -1743,10 +1707,6 @@
     "text": "o país {country} já tem esse nome",
     "from": "411a6acb"
   },
-  "errors.unchanged.event_target_not_added": {
-    "text": "o alvo de evento {name} estava no arquivo quando ele foi aberto, e só um alvo adicionado depois pode ser removido",
-    "from": "bb896e0e"
-  },
   "errors.unchanged.event_target_saved": {
     "text": "o alvo de evento {name} já está salvo",
     "from": "c10408fe"
@@ -1822,14 +1782,6 @@
   "errors.unchanged.orbit_line_at": {
     "text": "{centre} já tem uma linha de órbita na órbita {orbit}",
     "from": "3f73d4cd"
-  },
-  "errors.unchanged.orbit_line_in_table": {
-    "text": "a linha de órbita {id} já está na tabela",
-    "from": "59c402d7"
-  },
-  "errors.unchanged.orbit_line_no_slot": {
-    "text": "a linha de órbita {id} não tem lugar na tabela para ser gravada de volta",
-    "from": "6a3fc2c7"
   },
   "errors.unchanged.parent": {
     "text": "o planeta {body} já tem esse pai",
@@ -1975,10 +1927,6 @@
     "text": "arquivo de bandeira",
     "from": "ea41cd56"
   },
-  "errors.what.flag_value": {
-    "text": "valor de flag",
-    "from": "90bab418"
-  },
   "errors.what.graphical_culture": {
     "text": "cultura gráfica",
     "from": "90c3cb9a"
@@ -2011,17 +1959,9 @@
     "text": "nome",
     "from": "36e96c62"
   },
-  "errors.what.name_block": {
-    "text": "bloco de nome",
-    "from": "0faed8c4"
-  },
   "errors.what.name_key": {
     "text": "chave de nome",
     "from": "b9505c14"
-  },
-  "errors.what.name_value": {
-    "text": "valor de nome",
-    "from": "bd3b5f08"
   },
   "errors.what.name_variable": {
     "text": "variável de nome",

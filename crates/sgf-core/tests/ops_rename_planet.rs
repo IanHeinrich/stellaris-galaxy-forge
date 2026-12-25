@@ -1,9 +1,8 @@
 //! Renaming a save planet on the 4.5 and the 4.4 sample: the name it is written with, the
-//! copy of it each moon holds, undo and the inverse putting back the bytes as opened, and
-//! what the op refuses.
+//! copy of it each moon holds, undo putting back the bytes as opened, and what the op
+//! refuses.
 
 use sgf_core::entity::get_planet_page;
-use sgf_core::ops::NewName;
 use sgf_core::ops::{Op, OpError, StarEdit};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
@@ -16,7 +15,7 @@ use common::{current, open, open_4_5};
 fn rename(planet: u32, name: &str) -> Op {
     Op::RenameBody {
         body: planet,
-        name: NewName::Literal(name.to_owned()),
+        name: name.to_owned(),
     }
 }
 
@@ -154,24 +153,6 @@ fn what_a_rename_refuses() {
         let error = session.apply(op).expect_err(message);
         assert!(error.to_string().contains(message), "{error}");
     }
-    let bad_block = Op::RenameBody {
-        body: 140,
-        name: NewName::Block {
-            value: "key=\"Nova Terra\"".to_owned(),
-            name: "Nova Terra".to_owned(),
-        },
-    };
-    let error = session.apply(bad_block).expect_err("not a block");
-    assert!(matches!(error, OpError::InvalidText { .. }), "{error}");
-    let trailing = Op::RenameBody {
-        body: 140,
-        name: NewName::Block {
-            value: "{ key=\"Nova Terra\" } # }".to_owned(),
-            name: "Nova Terra".to_owned(),
-        },
-    };
-    let error = session.apply(trailing).expect_err("text after the block");
-    assert!(matches!(error, OpError::InvalidText { .. }), "{error}");
     for star in [584, 619] {
         let error = session
             .apply(rename(star, "Nova Terra"))

@@ -375,19 +375,11 @@ impl SlotTable {
     }
 
     /// The dead slot `tombstone` stands in, taken for entity `id`.
-    pub fn reuse(&mut self, id: u32, tombstone: Anchor) -> Slot {
+    fn reuse(&mut self, id: u32, tombstone: Anchor) -> Slot {
         if tombstone.is_inserted() {
             self.revived.insert(tombstone);
         }
         Slot::Reused { id, tombstone }
-    }
-
-    /// The dead slot whose tombstone holds `id`.
-    pub fn dead_slot(&self, id: u32) -> Option<Anchor> {
-        self.dead
-            .iter()
-            .find(|&&(dead, _)| dead == id)
-            .map(|&(_, anchor)| anchor)
     }
 
     /// The id [`Self::append`] hands out next.

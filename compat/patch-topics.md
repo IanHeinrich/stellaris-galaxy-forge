@@ -182,8 +182,7 @@ have rarely changed.
 - Adding hyperlanes: `AddLane`, `AddLanes`, `AddLanePairs`
 - Cutting hyperlanes: `RemoveLane`, `RemoveLanes`, `RemoveLanePairs`,
   `IsolateSystem`, `IsolateSystems`
-- Hyperlane length: `SetLaneLength`, `SetLaneLengths`,
-  `NormaliseLaneLength`, `NormaliseLaneLengths`
+- Hyperlane length: `NormaliseLaneLength`, `NormaliseLaneLengths`
 
 ## Nebulae
 
@@ -192,7 +191,7 @@ Dangerous: nebulae, storms or cloaking reworked.
 - Adding and removing: `AddNebula`, `RemoveNebula`
 - Position and size: `MoveNebula`, `SetNebulaRadius`
 - Name: `RenameNebula`
-- Turbulence and clouds: `SetNebulaTurbulent`, `SetNebulaFootprints`
+- Turbulence and clouds: `SetNebulaTurbulent`
 
 ## Dates, difficulty, crises and galaxy settings
 

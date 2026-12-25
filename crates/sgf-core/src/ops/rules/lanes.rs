@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use crate::emit::coord;
 use crate::message::Message;
 use crate::ops::rules::{each_once, named, named_all};
-use crate::ops::{LanePair, Op, OpError, Planned, projected_lane};
+use crate::ops::{OpError, projected_lane};
 use crate::projections::galaxy::{Galaxy, GalaxyGraph, lane_length};
 
 /// Largest `length` an op will write; far beyond any galaxy, and well inside `u32`.
@@ -60,42 +60,29 @@ pub(crate) fn lanes_from(galaxy: &Galaxy, from: u32, to: &[u32]) -> Message {
         .arg("to", named_all(galaxy, to))
 }
 
-/// What `AddLanes` from `from` to `to` says and the `RemoveLanes` that undoes it, whichever
-/// format writes the lanes.
-pub(crate) fn added_lanes(galaxy: &Galaxy, from: u32, to: &[(u32, bool)]) -> Planned {
+/// What `AddLanes` from `from` to `to` says, whichever format writes the lanes.
+pub(crate) fn added_lanes(galaxy: &Galaxy, from: u32, to: &[(u32, bool)]) -> Message {
     let ids: Vec<u32> = to.iter().map(|&(id, _)| id).collect();
-    Planned {
-        description: Message::new("ops.added").arg("what", lanes_from(galaxy, from, &ids)),
-        inverse: Op::RemoveLanes { from, to: ids },
-    }
+    Message::new("ops.added").arg("what", lanes_from(galaxy, from, &ids))
 }
 
 /// What the graph says about removing `pairs`: each is a lane it lists, and none twice.
-/// Returns the lanes an add op could put back, which leaves out one whose end the graph
-/// does not hold. Shared by both formats' removal writers.
+/// Shared by both formats' removal writers.
 pub(crate) fn decide_remove_pairs(
     graph: &GalaxyGraph,
     pairs: &[(u32, u32)],
-) -> Result<Vec<LanePair>, OpError> {
+) -> Result<(), OpError> {
     if pairs.is_empty() {
         return Err(OpError::NoEntries);
     }
     let mut seen = BTreeSet::new();
-    let mut restore = Vec::with_capacity(pairs.len());
     for &(a, b) in pairs {
-        let lane = projected_lane(graph, a, b).ok_or(OpError::NoSuchLane(a, b))?;
+        projected_lane(graph, a, b).ok_or(OpError::NoSuchLane(a, b))?;
         if !seen.insert(undirected(a, b)) {
             return Err(OpError::DuplicateLane(a, b));
         }
-        if [a, b].iter().all(|id| graph.systems.contains_key(id)) {
-            restore.push(LanePair {
-                a,
-                b,
-                bridge: lane.bridge,
-            });
-        }
     }
-    Ok(restore)
+    Ok(())
 }
 
 /// What the graph says isolating `ids` cuts: every lane with an end among them, each

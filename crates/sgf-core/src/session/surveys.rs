@@ -82,7 +82,6 @@ impl Session {
                 country,
                 body,
                 surveyed,
-                marks: None,
             },
             _ => many(bodies),
         })

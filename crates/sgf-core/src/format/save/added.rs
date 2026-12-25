@@ -14,12 +14,13 @@ use std::collections::{BTreeMap, HashMap};
 
 use crate::cst::Node;
 use crate::document::Document;
+use crate::emit::system::ANY_FLAG;
 use crate::entity::address;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{Appended, entity_id, read_appended};
 use crate::format::save::entity_at;
 use crate::keys;
-use crate::ops::{BinaryFlagsBefore, MegastructureConstruction, PrecursorPlanet};
+use crate::ops::{MegastructureConstruction, PrecursorPlanet};
 use crate::overlay::{Anchor, Overlay};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index};
@@ -106,13 +107,11 @@ impl From<EntityKind> for Table {
     }
 }
 
-/// What the add that wrote a megastructure row gave it: its construction, and how many of
-/// the construction's effects it left out.
+/// What the add that wrote a megastructure row gave it: its construction and the planet flags
+/// it wrote on its body.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Written {
     pub construction: Option<MegastructureConstruction>,
-    pub left_out: u32,
-    /// The planet flags it wrote on its body.
     pub body_flags: Option<Vec<String>>,
 }
 
@@ -133,6 +132,31 @@ pub(crate) struct PrecursorMarks {
     /// The planet's `binary_flags` before the add set its `prevent_anomaly` bit; `None` when
     /// the add did not set it.
     pub prevent_anomaly: Option<BinaryFlagsBefore>,
+}
+
+/// A planet's `binary_flags` as it stood before an edit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum BinaryFlagsBefore {
+    /// The planet wrote none.
+    Absent,
+    Held {
+        value: u32,
+    },
+}
+
+impl BinaryFlagsBefore {
+    /// What a planet holding `flags`, `None` when it writes none, held.
+    pub fn of(flags: Option<u32>) -> Self {
+        flags.map_or(Self::Absent, |value| Self::Held { value })
+    }
+
+    /// The flags with `flag` set.
+    pub fn with(self, flag: u32) -> u32 {
+        match self {
+            Self::Absent => flag | ANY_FLAG,
+            Self::Held { value } => value | flag | ANY_FLAG,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default)]

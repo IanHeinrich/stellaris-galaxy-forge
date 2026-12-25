@@ -12,7 +12,7 @@ use crate::format::save::write::planet_entry::{
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Edit, Op, OpError, Plan, Planned, StarEdit};
+use crate::ops::{Edit, OpError, Plan, StarEdit};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -21,7 +21,7 @@ pub(crate) fn plan_set(
     s: &Session,
     id: u32,
     entity: Option<&str>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if let Some(entity) = entity {
         check_text("errors.what.planet_model", entity, Form::Bare)?;
     }
@@ -49,13 +49,7 @@ pub(crate) fn plan_set(
         }
     }
     .arg("body", named);
-    Ok(Planned {
-        description,
-        inverse: Op::SetBodyModel {
-            body: id,
-            entity: held,
-        },
-    })
+    Ok(description)
 }
 
 /// Makes the planet's `entity_name` read `name`: replaced where it is written, put after the

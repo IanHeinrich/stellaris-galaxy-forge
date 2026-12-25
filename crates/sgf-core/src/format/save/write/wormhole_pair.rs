@@ -15,15 +15,14 @@ use crate::format::save::alloc::{TableEnd, next_id};
 use crate::format::save::galaxy::bypasses::{
     NATURAL, NaturalWormhole, natural_wormholes, shared_slots,
 };
-use crate::format::save::system_statement;
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place;
-use crate::format::save::write::restore::{Gone, Saved};
+use crate::format::save::write::table_rows::Gone;
 use crate::format::save::write::wormhole::WORMHOLE;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::named;
-use crate::ops::{Emitted, Op, OpError, PairPoints, Plan, Planned, SavedTable, Subject};
+use crate::ops::{Emitted, Op, OpError, PairPoints, Plan, Subject};
 use crate::projections::geometry::point;
 use crate::session::Session;
 
@@ -46,7 +45,7 @@ pub(crate) fn plan_add(
     a: u32,
     b: u32,
     at: Option<PairPoints>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if a == b {
         return Err(OpError::WormholeSelf(a));
     }
@@ -111,12 +110,9 @@ pub(crate) fn plan_add(
             &[end.id],
         )?;
     }
-    Ok(Planned {
-        description: Message::new("ops.added_wormhole_pair")
-            .arg("a", named(&s.graph, a))
-            .arg("b", named(&s.graph, b)),
-        inverse: Op::RemoveWormholePair { a, b },
-    })
+    Ok(Message::new("ops.added_wormhole_pair")
+        .arg("a", named(&s.graph, a))
+        .arg("b", named(&s.graph, b)))
 }
 
 /// Both ends' `natural_wormholes` and `bypasses` entries are erased, and their ids leave both
@@ -128,26 +124,16 @@ pub(crate) fn plan_remove(
     s: &Session,
     a: u32,
     b: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let standing = natural_wormholes(&s.doc, &s.graph.systems)?;
     let (first, second) = ends(s, &standing, a, b)?;
     let (a, b) = (first.system, second.system);
     for end in [first, second] {
         take_out(plan, s, end)?;
     }
-    Ok(Planned {
-        description: Message::new("ops.removed_wormhole_pair")
-            .arg("a", named(&s.graph, a))
-            .arg("b", named(&s.graph, b)),
-        inverse: Op::AddWormholePair {
-            a,
-            b,
-            at: Some(PairPoints {
-                a: first.at,
-                b: second.at,
-            }),
-        },
-    })
+    Ok(Message::new("ops.removed_wormhole_pair")
+        .arg("a", named(&s.graph, a))
+        .arg("b", named(&s.graph, b)))
 }
 
 /// The two ends of the wormhole pair between systems `a` and `b`, the end in `a` first
@@ -234,21 +220,17 @@ fn outside(plan: &mut Plan, s: &Session, id: u32, angle: f64) -> Result<(f64, f6
     Ok(point((0.0, 0.0), radius + PAST_INNER_RADIUS, angle))
 }
 
-/// Empty one end's `natural_wormholes` and `bypasses` rows, keeping each in `saved`, and take
-/// their ids out of its system's lists unless `gone` takes the system. The rows are emptied
-/// rather than erased, so that the inverse writes them back where they stood.
+/// Empty one end's `natural_wormholes` and `bypasses` rows, and take their ids out of its
+/// system's lists unless `gone` takes the system.
 pub(crate) fn empty_end(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     end: &NaturalWormhole,
     gone: Gone,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
-    saved.keep(doc, SavedTable::NaturalWormhole, end.id, end.anchor)?;
     plan.replace(doc, Subject::Record(end.anchor), end.anchor, Vec::new())?;
     if let Some(bypass) = row(doc, Table::Bypass, end.bypass)? {
-        saved.keep(doc, SavedTable::Bypass, end.bypass, bypass.anchor)?;
         plan.replace(
             doc,
             Subject::Record(bypass.anchor),
@@ -259,8 +241,6 @@ pub(crate) fn empty_end(
     if gone.system == Some(end.system) {
         return Ok(());
     }
-    let anchor = system_statement(doc, end.system).ok_or(OpError::UnknownSystem(end.system))?;
-    saved.keep(doc, SavedTable::System, end.system, anchor)?;
     let edit = plan.edit(doc, end.system)?;
     unlist(edit, keys::NATURAL_WORMHOLES, &[end.id], Emptied::Drop)?;
     unlist(edit, keys::BYPASSES, &[end.bypass], Emptied::Drop)?;

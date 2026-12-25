@@ -38,7 +38,6 @@ fn the_4_5_samples_star_body_grows_and_back() {
         result.entry.description.to_string(),
         "Set the size of star Xu Nur #584 from 29 to 40"
     );
-    assert_eq!(result.inverse, set(584, 29));
 }
 
 #[test]
@@ -80,7 +79,6 @@ fn a_batch_of_a_star_class_and_its_bodys_size_is_one_step() {
                 bodies: vec![sgf_core::ops::StarBody {
                     body: 748,
                     class: "pc_pulsar".to_owned(),
-                    picture: None,
                 }],
             },
             set(748, 30),

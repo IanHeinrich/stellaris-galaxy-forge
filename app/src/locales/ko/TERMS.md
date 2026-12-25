@@ -66,17 +66,17 @@ Ordinals keep `"type": "ordinal"` with `other` only: 이와 같은 행성 {bound
 
 **실행 취소 기록 (`ops.*`).** These lines are shown in the history and embedded in others, so they end in an action noun: object first, then 추가, 삭제, 제거, 이동, 변경, 설정, 복원. No -함, no -했습니다, no full stop.
 
-| English                                                                           | 번역                                                         | Shows as                                  |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- |
-| `ops.renamed` Renamed {old} to {new}                                              | 이름 변경: {old} → {new}                                     | 이름 변경: Ferragon #489 → Kel            |
-| `ops.deleted` + `ops.and_its_moons` Deleted {what}; {subject} and its {n} moons   | {what} 삭제; {subject} 및 위성 {n}개                         | 행성 #99 및 위성 2개 삭제                 |
-| `status.remove.many_with_lanes` Delete {systems} and their {n} lanes?             | {systems} 및 항로 {n}개를 삭제하시겠습니까?                  | 성계 6개 및 항로 12개를 삭제하시겠습니까? |
-| `status.remove.one` Delete {name}?                                                | {name}(을)를 삭제하시겠습니까?                               | 데네브(을)를 삭제하시겠습니까?            |
-| `ops.moved_planet_to_system` Moved {planet} from {from} to {to}, at orbit {orbit} | {planet} 이동: {from} → {to}, 궤도 {orbit}                   | 행성 #99 이동: 태양 → 데네브, 궤도 120    |
-| `ops.added_lane` Added lane {a} <-> {b} (length {length})                         | 항로 {a} <-> {b} 추가(길이 {length})                         | 항로 태양 <-> 데네브 추가(길이 31)        |
-| `ops.added_anomaly` Added anomaly {anomaly} to {planet}                           | {planet}에 이상 현상 {anomaly} 추가                          |                                           |
-| `ops.made_moon_of` Made {body} a moon of {parent}                                 | {body} 변경: {parent}의 위성                                 |                                           |
-| `chrome.edit.undo_named` / `ops.undid` / `ops.undo_of`                            | 실행 취소: {edit} / 실행 취소함: {edit} / "{edit}" 실행 취소 | 실행 취소: 성계 3개 삭제                  |
+| English                                                                           | 번역                                        | Shows as                                  |
+| --------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------- |
+| `ops.renamed` Renamed {old} to {new}                                              | 이름 변경: {old} → {new}                    | 이름 변경: Ferragon #489 → Kel            |
+| `ops.deleted` + `ops.and_its_moons` Deleted {what}; {subject} and its {n} moons   | {what} 삭제; {subject} 및 위성 {n}개        | 행성 #99 및 위성 2개 삭제                 |
+| `status.remove.many_with_lanes` Delete {systems} and their {n} lanes?             | {systems} 및 항로 {n}개를 삭제하시겠습니까? | 성계 6개 및 항로 12개를 삭제하시겠습니까? |
+| `status.remove.one` Delete {name}?                                                | {name}(을)를 삭제하시겠습니까?              | 데네브(을)를 삭제하시겠습니까?            |
+| `ops.moved_planet_to_system` Moved {planet} from {from} to {to}, at orbit {orbit} | {planet} 이동: {from} → {to}, 궤도 {orbit}  | 행성 #99 이동: 태양 → 데네브, 궤도 120    |
+| `ops.added_lane` Added lane {a} <-> {b} (length {length})                         | 항로 {a} <-> {b} 추가(길이 {length})        | 항로 태양 <-> 데네브 추가(길이 31)        |
+| `ops.added_anomaly` Added anomaly {anomaly} to {planet}                           | {planet}에 이상 현상 {anomaly} 추가         |                                           |
+| `ops.made_moon_of` Made {body} a moon of {parent}                                 | {body} 변경: {parent}의 위성                |                                           |
+| `chrome.edit.undo_named`                                                          | 실행 취소: {edit}                           | 실행 취소: 성계 3개 삭제                  |
 
 `ops.delete` is {what} 삭제 and `ops.delete_question` stays {what}?, because {what} there is a whole line with more text after it.
 

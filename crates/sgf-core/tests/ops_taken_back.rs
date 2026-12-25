@@ -5,8 +5,8 @@ use std::fmt::Write as _;
 
 use sgf_core::format::scenario::FeLinkFlags;
 use sgf_core::ops::{
-    GalaxySetting, LaneLength, LanePair, MegastructurePlace, NewMegastructure, NewSystem, Op,
-    SystemHeight, SystemMove,
+    GalaxySetting, LanePair, MegastructurePlace, NewMegastructure, NewSystem, Op, SystemHeight,
+    SystemMove,
 };
 use sgf_core::projections::galaxy::LGateOutcome;
 use sgf_core::session::{OpResult, Session};
@@ -144,31 +144,9 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         }
         Op::PreventLane { a, b } => Exactly(vec![Op::AllowLane { a, b }]),
         Op::AllowLane { a, b } => But(LANES_LAST, vec![Op::PreventLane { a, b }]),
-        Op::SetLaneLength { a, b, .. } | Op::NormaliseLaneLength { a, b } => {
-            let length = graph.lane(a, b).expect("the lane").length;
-            Exactly(vec![Op::SetLaneLength { a, b, length }])
+        Op::NormaliseLaneLength { .. } | Op::NormaliseLaneLengths { .. } => {
+            Undo("no edit sets a length by hand")
         }
-        Op::SetLaneLengths { lanes } => Exactly(
-            lanes
-                .iter()
-                .map(|LaneLength { a, b, .. }| Op::SetLaneLength {
-                    a: *a,
-                    b: *b,
-                    length: graph.lane(*a, *b).expect("the lane").length,
-                })
-                .collect(),
-        ),
-        Op::NormaliseLaneLengths { systems } => Exactly(
-            graph.systems[&systems[0]]
-                .lanes
-                .iter()
-                .map(|lane| Op::SetLaneLength {
-                    a: systems[0],
-                    b: lane.to,
-                    length: lane.length,
-                })
-                .collect(),
-        ),
         Op::MoveNebula { index, .. } => {
             let nebula = &graph.nebulae[index];
             let (x, y) = (nebula.x, nebula.y);
@@ -428,9 +406,6 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         | Op::RemovePrecursor { .. } => bodies::back(op, opened, result),
         Op::AddMegastructure { .. } => Exactly(vec![Op::RemoveMegastructure {
             megastructure: result.created.megastructures[0],
-            construction: None,
-            left_out: 0,
-            body_flags: None,
         }]),
         Op::RemoveMegastructure { .. } if save => Exactly(vec![examples::sol_nexus()]),
         Op::RemoveMegastructure { .. } => But(
@@ -498,7 +473,6 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
                 ],
             )
         }
-        Op::SetNebulaFootprints { .. } => Undo("no edit writes one system's cloud"),
         Op::AddVisitedSystem { .. } | Op::AddVisitedSystems { .. } => {
             Undo("no edit hides a system again")
         }
@@ -513,12 +487,6 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         | Op::DeleteMegastructure { .. }
         | Op::DeleteRingWorld { .. }
         | Op::RemoveColony { .. } => Undo("what it deletes, no edit makes again"),
-        Op::RestoreGalaxySetting { .. }
-        | Op::RemoveVisitedSystem { .. }
-        | Op::RestoreEntities { .. }
-        | Op::AddSpawnedPlanet { .. }
-        | Op::RemoveRingWorld { .. }
-        | Op::RemoveEventTarget { .. } => Undo("it is only an inverse"),
     }
 }
 
@@ -594,11 +562,10 @@ fn difference(before: &[u8], session: &Session) -> String {
 fn every_edit_is_taken_back_by_the_edits_a_player_makes() {
     let mut left = String::new();
     for example in one_of_each() {
-        let sent = |op: &Op| !op.reach().inverse_only;
-        if let Some(op) = example.save.clone().filter(sent) {
+        if let Some(op) = example.save.clone() {
             take_back(example.name(), &(example.open_save)(), op, &mut left);
         }
-        if let Some(op) = example.scenario.clone().filter(sent) {
+        if let Some(op) = example.scenario.clone() {
             take_back(example.name(), &examples::scenario(), op, &mut left);
         }
     }

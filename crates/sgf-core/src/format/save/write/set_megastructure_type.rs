@@ -1,6 +1,6 @@
-//! `SetMegastructureType`, which inverts to itself: a `megastructures` row given another type of
-//! its linked build chains in place, as the game upgrades one, with what the old type's build
-//! left taken off and what the new type's leaves written.
+//! `SetMegastructureType`: a `megastructures` row given another type of its linked build chains in
+//! place, as the game upgrades one, with what the old type's build left taken off and what the new
+//! type's leaves written.
 
 use crate::cst::Node;
 use crate::format::save::write::construction::{change, check};
@@ -14,7 +14,7 @@ use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named};
 use crate::ops::{
     BodyMarks, Edit, FlagHolder, MegastructureEdit, MegastructureLeaves, MegastructureMarks,
-    ModifierHost, Op, OpError, Plan, Planned, SavedTable, Subject,
+    ModifierHost, OpError, Plan, SavedTable, Subject,
 };
 use crate::session::Session;
 
@@ -40,7 +40,7 @@ pub(crate) fn plan_set_type(
     kinds: &[String],
     marks: &BodyMarks,
     (from, to): (&MegastructureLeaves, &MegastructureLeaves),
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let doc = &s.doc;
     let tied = megastructure_links::read(doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
@@ -108,8 +108,6 @@ pub(crate) fn plan_set_type(
     }
 
     let date = today(doc)?.hours().to_string();
-    let mut wrote = MegastructureLeaves::default();
-    let mut took = MegastructureLeaves::default();
     let besides = |rows: Vec<(u32, String)>| -> Vec<String> {
         rows.into_iter()
             .filter(|(row, _)| *row != id)
@@ -143,8 +141,7 @@ pub(crate) fn plan_set_type(
             .cloned()
             .collect();
         let edit = holder_edit(plan, s, FlagHolder::Body { body })?;
-        (took.body_flags, wrote.body_flags) =
-            swap_flags(edit, (&going, &to.body_flags), &date, &place::planet::FLAGS)?;
+        swap_flags(edit, (&going, &to.body_flags), &date, &place::planet::FLAGS)?;
     }
     let going: Vec<String> = from
         .system_flags
@@ -153,7 +150,7 @@ pub(crate) fn plan_set_type(
         .cloned()
         .collect();
     let edit = holder_edit(plan, s, FlagHolder::System { system })?;
-    (took.system_flags, wrote.system_flags) = swap_flags(
+    swap_flags(
         edit,
         (&going, &to.system_flags),
         &date,
@@ -167,7 +164,7 @@ pub(crate) fn plan_set_type(
             .cloned()
             .collect();
         let edit = holder_edit(plan, s, FlagHolder::Country { country })?;
-        (took.country_flags, wrote.country_flags) = swap_flags(
+        swap_flags(
             edit,
             (&going, &to.country_flags),
             &date,
@@ -184,24 +181,13 @@ pub(crate) fn plan_set_type(
         };
         !kept(sharing, &|own| own.modifiers.contains(&item.timed.modifier))
     });
-    [took.construction, wrote.construction] =
-        change(plan, s, system, owner, [&taking, &to.construction])?;
+    change(plan, s, system, owner, [&taking, &to.construction])?;
 
-    Ok(Planned {
-        description: Message::new("ops.changed_megastructure_type")
-            .arg("id", id.to_string())
-            .arg("old", &tied.kind)
-            .arg("system", named(&s.graph, system))
-            .arg("new", kind),
-        inverse: Op::SetMegastructureType {
-            megastructure: id,
-            kind: tied.kind,
-            kinds: kinds.to_vec(),
-            marks: marks.clone(),
-            from: wrote,
-            to: took,
-        },
-    })
+    Ok(Message::new("ops.changed_megastructure_type")
+        .arg("id", id.to_string())
+        .arg("old", &tied.kind)
+        .arg("system", named(&s.graph, system))
+        .arg("new", kind))
 }
 
 fn refused(megastructure: u32, reason: Message) -> OpError {
@@ -214,13 +200,13 @@ fn refused(megastructure: u32, reason: Message) -> OpError {
 
 /// Take each flag of `going` that `coming` does not hold off the entity `edit` holds, and give
 /// it each flag of `coming` it lacks, dated `date`, writing its `flags` block where `place` says
-/// when it has none. Returns the flags taken and the flags given.
+/// when it has none.
 fn swap_flags(
     edit: &mut Edit,
     (going, coming): (&[String], &[String]),
     date: &str,
     place: &Place,
-) -> Result<(Vec<String>, Vec<String>), OpError> {
+) -> Result<(), OpError> {
     let held: Vec<String> = edit
         .entity()?
         .find(keys::FLAGS, &edit.buf)
@@ -232,23 +218,14 @@ fn swap_flags(
                 .collect()
         })
         .unwrap_or_default();
-    let mut taken: Vec<String> = Vec::new();
-    for flag in going {
-        if held.contains(flag) && !coming.contains(flag) && !taken.contains(flag) {
-            taken.push(flag.clone());
-        }
-    }
-    let mut given: Vec<String> = Vec::new();
+    let mut given: Vec<(&str, String)> = Vec::new();
     for flag in coming {
-        if !held.contains(flag) && !given.contains(flag) {
-            given.push(flag.clone());
+        if !held.contains(flag) && !given.iter().any(|(name, _)| name == flag) {
+            given.push((flag, date.to_owned()));
         }
     }
-    let dated: Vec<(&str, String)> = given
-        .iter()
-        .map(|flag| (flag.as_str(), date.to_owned()))
-        .collect();
-    let gone = |flag: &str| taken.iter().any(|taken| taken == flag);
-    replace_flags(edit, gone, &dated, place)?;
-    Ok((taken, given))
+    let gone = |flag: &str| {
+        going.iter().any(|out| out == flag) && !coming.iter().any(|stays| stays == flag)
+    };
+    replace_flags(edit, gone, &given, place)
 }

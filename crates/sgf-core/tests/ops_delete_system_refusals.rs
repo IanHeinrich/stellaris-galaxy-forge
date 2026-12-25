@@ -228,24 +228,32 @@ fn what_names_the_system_takes_the_deletion() {
         );
     }
     round_trip(open_4_6(), delete(101));
-    for op in [
-        Op::AddDigSite {
+    for ops in [
+        vec![Op::AddDigSite {
             body: 5448,
             site_type: "site_lost_moments".to_owned(),
             difficulty: 1,
-        },
-        Op::AddEventTarget {
+        }],
+        vec![Op::AddEventTarget {
             name: "sgf_test".to_owned(),
             target: EventTargetOf::System { system: OCCIDAN },
-        },
-        Op::AddAnomaly {
-            body: 5448,
-            category: "frozen_uninhabitable_category".to_owned(),
-            found_by: Some(vec![0]),
-        },
+        }],
+        vec![
+            Op::SetSurveyed {
+                country: 0,
+                body: 5448,
+                surveyed: true,
+            },
+            Op::AddAnomaly {
+                body: 5448,
+                category: "frozen_uninhabitable_category".to_owned(),
+            },
+        ],
     ] {
         let mut session = open_4_6();
-        session.apply(op).expect("add");
+        for op in ops {
+            session.apply(op).expect("add");
+        }
         common::diff::round_trip_step(&mut session, "delete", delete(OCCIDAN));
     }
 }

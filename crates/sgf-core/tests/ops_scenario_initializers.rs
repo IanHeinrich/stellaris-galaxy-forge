@@ -184,7 +184,6 @@ fn an_initializer_that_is_not_one_bare_key_is_refused_before_any_write() {
         initializer: Some("misc_system_init_01".to_owned()),
         spawn_weight: None,
         spawn_script: None,
-        statement: None,
     };
     for text in ["misc system", "misc{", "a = b", "{ }"] {
         let bad = Some(text.to_owned());
@@ -336,7 +335,7 @@ fn the_home_system_effect_is_read_by_its_tokens_and_a_flag_alone_is_written_whol
             home: false,
         })
         .expect("take the compact effect out");
-    let marked = session
+    session
         .apply(Op::SetHomeSystem {
             system: 5,
             home: true,
@@ -350,14 +349,6 @@ fn the_home_system_effect_is_read_by_its_tokens_and_a_flag_alone_is_written_whol
 	system = { id = \"5\" position = { x = 3 y = 4 } initializer = basic_init_02 spawn_weight = { base = 1 } effect = { set_star_flag = empire_home_system HOME_IF } }
 }
 ")
-    );
-    assert_eq!(
-        marked.inverse,
-        Op::SetHomeSystem {
-            system: 5,
-            home: false,
-        },
-        "the inverse takes out both statements"
     );
     session.undo().expect("undo").expect("an edit to undo");
     session.undo().expect("undo").expect("an edit to undo");

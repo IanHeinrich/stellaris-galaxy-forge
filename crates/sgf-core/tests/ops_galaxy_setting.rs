@@ -1,6 +1,6 @@
 //! The galaxy setting op on the sample saves: the diff of an edit of each kind of setting is
-//! snapshotted, a reload of the edited bytes and the app's delta read the new value, and the
-//! inverse and undo put the original bytes back.
+//! snapshotted, a reload of the edited bytes and the app's delta read the new value, and
+//! undo puts the original bytes back.
 
 use sgf_core::archive::GalaxySettings;
 use sgf_core::ops::{GalaxySetting, Op, OpError};

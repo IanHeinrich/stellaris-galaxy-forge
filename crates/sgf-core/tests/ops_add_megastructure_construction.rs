@@ -5,7 +5,7 @@
 use sgf_core::entity::views::EntityKind;
 use sgf_core::ops::{
     ConstructionDeposit, ConstructionModifier, MegastructureConstruction, MegastructureDismantle,
-    ModifierHost, NewMegastructure, Op, TimedModifier, VariableStep,
+    MegastructureLeaves, ModifierHost, NewMegastructure, Op, TimedModifier, VariableStep,
 };
 
 use crate::common;
@@ -87,16 +87,7 @@ fn swarm() -> Op {
 #[test]
 fn an_arc_furnace_writes_its_mining_bonus_deposits_and_counter() {
     let mut session = open_4_5();
-    let result = snapshot_step(&mut session, "megastructure_furnace_constructed", furnace());
-    assert_eq!(
-        result.inverse,
-        Op::RemoveMegastructure {
-            megastructure: 16,
-            construction: Some(furnace_construction()),
-            left_out: 0,
-            body_flags: Some(vec!["has_megastructure".to_owned()]),
-        }
-    );
+    snapshot_step(&mut session, "megastructure_furnace_constructed", furnace());
     let country = entity_text(&session, EntityKind::Country, 0);
     assert!(
         country.contains("arc_furnace_counter=1\n\t\t\tastral_threads_scripted_rewards_mult=1"),
@@ -110,8 +101,7 @@ fn an_arc_furnace_writes_its_mining_bonus_deposits_and_counter() {
         );
     }
 
-    let removed = session.apply(remove(16)).expect("the removal");
-    assert_eq!(removed.inverse, furnace(), "read back from the add");
+    session.apply(remove(16)).expect("the removal");
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -135,7 +125,7 @@ fn an_arc_furnace_is_added_and_removed_twice() {
 fn a_dyson_swarm_writes_its_star_modifier_and_counter() {
     let mut session = open_4_5();
     snapshot_step(&mut session, "megastructure_swarm_constructed", swarm());
-    let deleted = session
+    session
         .apply(Op::DeleteMegastructure {
             megastructure: 16,
             dismantle: Some(MegastructureDismantle {
@@ -149,7 +139,6 @@ fn a_dyson_swarm_writes_its_star_modifier_and_counter() {
             marks: Default::default(),
         })
         .expect("the delete");
-    assert_eq!(deleted.inverse, swarm());
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -179,8 +168,7 @@ fn a_system_modifier_and_a_held_counter_are_taken_back_exactly() {
         "{system}"
     );
     assert!(entity_text(&session, EntityKind::Country, 0).contains("conquest_subjects=2"));
-    let removed = session.apply(remove(16)).expect("the removal");
-    assert_eq!(removed.inverse, seal);
+    session.apply(remove(16)).expect("the removal");
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -272,18 +260,6 @@ fn a_furnace_removed_after_a_body_takes_back_the_deleted_bodys_deposit() {
         .apply(Op::DeleteBody { body: 12 })
         .expect("planet 12");
     let removed = session.apply(remove(16)).expect("the removal");
-    let Op::AddMegastructure {
-        spec: NewMegastructure {
-            construction: Some(taken),
-            ..
-        },
-        ..
-    } = &removed.inverse
-    else {
-        panic!("{:?}", removed.inverse);
-    };
-    assert_eq!(taken.deposits.len(), 13, "{:?}", taken.deposits);
-    assert_eq!(taken.modifiers.len(), 12, "{:?}", taken.modifiers);
     assert!(
         removed
             .entry
@@ -299,16 +275,6 @@ fn a_furnace_removed_after_a_body_takes_back_the_deleted_bodys_deposit() {
     assert_eq!(current(&session), after_add);
     session.redo().expect("redo the delete");
     session.redo().expect("redo the removal");
-    session
-        .apply_inverse(removed.inverse.clone())
-        .expect("the removal's inverse adds the deleted body's deposit back");
-    let back = entity_text(&session, EntityKind::Planet, 12);
-    assert_eq!(
-        back.trim(),
-        "12=none",
-        "the deleted body is not listed again"
-    );
-    session.undo().expect("undo the inverse");
     session.undo().expect("undo the removal");
     assert_eq!(current(&session), after_delete);
     session.undo().expect("undo the delete");
@@ -316,10 +282,10 @@ fn a_furnace_removed_after_a_body_takes_back_the_deleted_bodys_deposit() {
     assert_eq!(current(&session), session.doc().original());
 }
 
-/// Planet 12's `coordinate` has no `origin`, so the removal cannot tell where it stands.
+/// Planet 12's `coordinate` has no `origin`, so the change of type cannot tell where it stands.
 /// It stops there instead of leaving the planet's modifier behind.
 #[test]
-fn a_removal_stops_on_a_planet_it_cannot_read() {
+fn a_change_of_type_stops_on_a_planet_it_cannot_read() {
     let mut session = open_4_5_edited(|gamestate| {
         let from = "x=-165.3322\n\t\t\t\ty=-59.0354\n\t\t\t\torigin=169\n";
         assert!(gamestate.contains(from));
@@ -329,17 +295,22 @@ fn a_removal_stops_on_a_planet_it_cannot_read() {
         .apply(add(ALARI, on("think_tank_3", 6)))
         .expect("the nexus");
     let refused = session
-        .apply_inverse(Op::RemoveMegastructure {
+        .apply(Op::SetMegastructureType {
             megastructure: 16,
-            construction: Some(MegastructureConstruction {
-                modifiers: vec![modifier(
-                    ModifierHost::Body { body: 12 },
-                    "orbital_arc_furnace_4_mod",
-                )],
-                ..MegastructureConstruction::default()
-            }),
-            left_out: 0,
-            body_flags: None,
+            kind: "think_tank_2".to_owned(),
+            kinds: vec!["think_tank_2".to_owned(), "think_tank_3".to_owned()],
+            marks: Default::default(),
+            from: MegastructureLeaves {
+                construction: MegastructureConstruction {
+                    modifiers: vec![modifier(
+                        ModifierHost::Body { body: 12 },
+                        "orbital_arc_furnace_4_mod",
+                    )],
+                    ..MegastructureConstruction::default()
+                },
+                ..MegastructureLeaves::default()
+            },
+            to: Default::default(),
         })
         .expect_err("planet 12 cannot be read");
     assert!(refused.to_string().contains("origin"), "{refused}");
@@ -378,19 +349,15 @@ fn a_furnace_added_and_deleted_in_one_batch_leaves_nothing() {
 fn every_removal_reads_back_what_the_add_wrote() {
     let mut session = open_4_5();
     session.apply(furnace()).expect("the furnace");
-    let removed = session.apply(remove(16)).expect("the removal");
-    assert_eq!(removed.inverse, furnace());
+    session.apply(remove(16)).expect("the removal");
     session.undo().expect("undo the removal");
-    let again = session.apply(remove(16)).expect("removed again");
-    assert_eq!(again.inverse, furnace());
+    session.apply(remove(16)).expect("removed again");
     session.undo().expect("undo the second removal");
     session.undo().expect("undo the add");
     session.redo().expect("redo the add");
-    let redone = session.apply(remove(16)).expect("removed after a redo");
-    assert_eq!(redone.inverse, furnace());
+    session.apply(remove(16)).expect("removed after a redo");
     session.apply(furnace()).expect("the furnace again");
-    let last = session.apply(remove(16)).expect("removed once more");
-    assert_eq!(last.inverse, furnace());
+    session.apply(remove(16)).expect("removed once more");
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -402,14 +369,13 @@ fn an_added_furnace_redone_is_deleted_with_its_construction() {
     session.apply(furnace()).expect("the furnace");
     session.undo().expect("undo");
     session.redo().expect("redo");
-    let deleted = session
+    session
         .apply(Op::DeleteMegastructure {
             megastructure: 16,
             dismantle: None,
             marks: Default::default(),
         })
         .expect("the delete");
-    assert_eq!(deleted.inverse, furnace());
     assert_eq!(current(&session), session.doc().original());
 }
 

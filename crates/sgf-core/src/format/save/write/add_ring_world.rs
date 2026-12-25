@@ -1,28 +1,26 @@
-//! `AddRingWorld` and `RemoveRingWorld`: a ring world written round a save system's star as
-//! the game's build chain leaves one, each quadrant at its own stage, and taken out again.
+//! `AddRingWorld`: a ring world written round a save system's star as the game's build chain
+//! leaves one, each quadrant at its own stage.
 //!
 //! A finished, restored or damaged quadrant is planets round the system's centre, written as
 //! the game's `spawn_planet` writes them; a frame or ruined quadrant is a `megastructures`
 //! row. The op clears nothing: [`clearing`] lists the deletions that clear the system as the
 //! game's frame does, which go first in the same batch.
 
+use crate::cst::Node;
 use crate::entity::facts::megastructure;
-use crate::entity::views::EntityKind;
 use crate::format::save::added::rows;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::ring_world::{RING_SLACK, is_segment};
 use crate::format::save::write::bodies::{Stored, frame, grow_past};
-use crate::format::save::write::flags::{add_flags, drop_flags, today};
-use crate::format::save::write::id_list::{list_planets, unlist_planets};
-use crate::format::save::write::megastructure_links::{
-    self, MEGASTRUCTURES, NewRow, Tied, unlink_all, write_rows,
-};
-use crate::format::save::write::place::{self};
+use crate::format::save::write::flags::{add_flags, today};
+use crate::format::save::write::id_list::list_planets;
+use crate::format::save::write::megastructure_links::{self, MEGASTRUCTURES, NewRow, write_rows};
+use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::{body_is_star, named_entity};
 use crate::format::save::write::shared::check_culture;
 use crate::format::save::write::spawned_planet::{self, Spawned};
 use crate::format::save::write::teardown::some_id;
-use crate::format::save::write::{surveys, variables};
+use crate::format::save::write::variables;
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
@@ -30,8 +28,8 @@ use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::modifiers::check_flags;
 use crate::ops::rules::{Form, check_text, listed, named, with_parts};
 use crate::ops::{
-    AddedKind, BodyMarks, MegastructureRefusal, NewRingWorld, Op, OpError, Plan, Planned,
-    RefusedStructure, RingPart, RingQuadrant, RingRow, RingWorldWritten, Subject,
+    BodyMarks, MegastructureRefusal, NewRingWorld, Op, OpError, Plan, RefusedStructure, RingPart,
+    RingQuadrant, RingRow, Subject,
 };
 use crate::projections::geometry::{Body, descendants, normalised, point, reach};
 use crate::projections::name::NameTemplate;
@@ -90,9 +88,9 @@ pub(crate) fn plan_add(
     system: u32,
     owner: Option<u32>,
     ring: &NewRingWorld,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check(ring)?;
-    system_statement(&s.doc, system).ok_or(OpError::UnknownSystem(system))?;
+    let anchor = system_statement(&s.doc, system).ok_or(OpError::UnknownSystem(system))?;
     let stored = frame(s, system)?;
     let star = the_star(s, system, &stored)?;
     check_room(s, system, &stored, ring)?;
@@ -156,28 +154,17 @@ pub(crate) fn plan_add(
     let row_ids = write_rows(plan, s, system, &rows)?;
     plan.created().planets.extend(&written);
     plan.created().megastructures.extend(&row_ids);
-    let system_flags = missing_flags(s, system, &ring.system_flags)?;
-    let lines: Vec<(&str, String)> = system_flags
-        .iter()
-        .map(|flag| (flag.as_str(), date.clone()))
-        .collect();
-    add_flags(plan.edit(&s.doc, system)?, &lines, &place::system::FLAGS)?;
-    let (variables, variables_block) = variables::set(
-        plan.edit(&s.doc, system)?,
+    let (node, src) = entity(&s.doc, Subject::System(system), anchor)?;
+    let lines = missing_flags(&node, src, &ring.system_flags, &date);
+    let system_edit = plan.edit(&s.doc, system)?;
+    add_flags(system_edit, &lines, &place::system::FLAGS)?;
+    variables::set(
+        system_edit,
         &place::system::VARIABLES,
         &ring.system_variables,
     )?;
-    let (star_node, star_src) = planet_entity(&s.doc, star)?;
-    let star_flags: Vec<String> = ring
-        .star_flags
-        .iter()
-        .filter(|flag| !read::has_flag(&star_node, star_src, flag))
-        .cloned()
-        .collect();
-    let lines: Vec<(&str, String)> = star_flags
-        .iter()
-        .map(|flag| (flag.as_str(), date.clone()))
-        .collect();
+    let (node, src) = planet_entity(&s.doc, star)?;
+    let lines = missing_flags(&node, src, &ring.star_flags, &date);
     add_flags(
         plan.edit_planet(&s.doc, star, system)?,
         &lines,
@@ -190,96 +177,8 @@ pub(crate) fn plan_add(
         .iter()
         .map(|body| reach(&after, body))
         .fold(0.0, f64::max);
-    let inverse = Op::RemoveRingWorld {
-        system,
-        written: RingWorldWritten {
-            owner,
-            ring: ring.clone(),
-            planets: written,
-            rows: row_ids,
-            system_flags,
-            star,
-            star_flags,
-            variables,
-            variables_block,
-        },
-    };
-    grow_past(
-        plan,
-        s,
-        system,
-        reached,
-        description(s, system, &ring.quadrants),
-        inverse,
-    )
-}
-
-/// The ring world `AddRingWorld` wrote this session, taken out again: its planets and rows give
-/// their slots back as `RemoveBody` and `RemoveMegastructure` give them back, the system and the
-/// owner stop listing them, and the system and the star lose the flags the add gave them, and the
-/// system's variables go back to the values they held. A country that surveyed its planets no
-/// longer lists them, and the inverse doesn't put that back.
-pub(crate) fn plan_remove(
-    plan: &mut Plan,
-    s: &Session,
-    system: u32,
-    written: &RingWorldWritten,
-) -> Result<Planned, OpError> {
-    let doc = &s.doc;
-    system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
-    let mut planets = SlotTable::planets(doc)?;
-    for &id in &written.planets {
-        let slot = doc
-            .added()
-            .get(EntityKind::Planet, id)
-            .ok_or(OpError::NotAdded {
-                kind: AddedKind::Planet,
-                id,
-            })?;
-        planets.free(plan, doc, Subject::Planet { id, system }, id, slot)?;
-    }
-    planets.settle(plan, doc)?;
-    surveys::forget(plan, doc, &written.planets)?;
-    let mut tied: Vec<Tied> = Vec::new();
-    for &id in &written.rows {
-        if doc.added().get(EntityKind::Megastructure, id).is_none() {
-            return Err(OpError::NotAdded {
-                kind: AddedKind::Megastructure,
-                id,
-            });
-        }
-        tied.extend(megastructure_links::read(doc, id)?);
-    }
-    let mut table = SlotTable::megastructures(doc)?;
-    for row in &tied {
-        table.free(plan, doc, Subject::Record(row.anchor), row.id, row.anchor)?;
-    }
-    table.settle(plan, doc)?;
-    unlink_all(plan, s, &tied, None)?;
-    if !written.planets.is_empty() {
-        unlist_planets(plan.edit(doc, system)?, &written.planets)?;
-    }
-    drop_flags(plan.edit(doc, system)?, |flag| {
-        written.system_flags.iter().any(|f| f == flag)
-    })?;
-    variables::restore(
-        plan.edit(doc, system)?,
-        &written.variables,
-        written.variables_block,
-    )?;
-    if !written.star_flags.is_empty() {
-        drop_flags(plan.edit_planet(doc, written.star, system)?, |flag| {
-            written.star_flags.iter().any(|f| f == flag)
-        })?;
-    }
-    Ok(Planned {
-        description: Message::new("ops.removed_ring_world").arg("system", named(&s.graph, system)),
-        inverse: Op::AddRingWorld {
-            system,
-            owner: written.owner,
-            ring: written.ring.clone(),
-        },
-    })
+    let description = description(s, system, &ring.quadrants);
+    grow_past(plan, s, system, reached, description)
 }
 
 /// What clearing `system` for a ring world takes, as the game's frame clears it: every body
@@ -347,10 +246,10 @@ pub(crate) fn clearing(s: &Session, system: u32) -> Result<RingWorldClearing, Op
     })
 }
 
-/// The op that adds `ring` round `system`'s star for `owner`: the [`Op::AddRingWorld`]
-/// alone, or with `clear`, a batch that first deletes the rows that name a body going, then
-/// every body that is not a star and every belt, last first, as the game's frame does. Clearing a body a starbase orbits is
-/// refused before any op is built.
+/// The op that adds `ring` round `system`'s star for `owner`: the [`Op::AddRingWorld`] alone, or
+/// with `clear`, a batch that first deletes the rows that name a body going, then every body that
+/// is not a star and every belt, last first, as the game's frame does. Clearing a body a starbase
+/// orbits is refused before any op is built.
 pub(crate) fn add_op(
     s: &Session,
     system: u32,
@@ -612,15 +511,18 @@ fn radii(ring: &NewRingWorld) -> Vec<f64> {
     radii
 }
 
-/// The flags of `flags` the system does not have yet, in order.
-fn missing_flags(s: &Session, system: u32, flags: &[String]) -> Result<Vec<String>, OpError> {
-    let anchor = system_statement(&s.doc, system).ok_or(OpError::UnknownSystem(system))?;
-    let (node, src) = entity(&s.doc, Subject::System(system), anchor)?;
-    Ok(flags
+/// The flags of `flags` the entity `node` does not have yet, in order, each dated `date`.
+fn missing_flags<'a>(
+    node: &Node,
+    src: &[u8],
+    flags: &'a [String],
+    date: &str,
+) -> Vec<(&'a str, String)> {
+    flags
         .iter()
-        .filter(|flag| !read::has_flag(&node, src, flag))
-        .cloned()
-        .collect())
+        .filter(|flag| !read::has_flag(node, src, flag))
+        .map(|flag| (flag.as_str(), date.to_owned()))
+        .collect()
 }
 
 /// Where a spawn `radius` out at save `angle` lands and the `orbit` it keeps, as the game

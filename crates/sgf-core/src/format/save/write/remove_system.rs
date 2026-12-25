@@ -17,18 +17,17 @@
 //! `surveyed_deposit_holders`. Its nebula cloud gives its slot back. A system with a
 //! wormhole pair is refused, whether it would be removed or renumbered.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::as_u32;
 use crate::document::Document;
-use crate::emit::DEFAULT_SYSTEM_HEIGHT;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, SlotTable};
 use crate::format::save::galaxy::bypasses::natural_wormholes;
-use crate::format::save::read_spec::{bodies, spec_of};
+use crate::format::save::read_spec::bodies;
 use crate::format::save::write::asteroid_names::{self, Pool};
 use crate::format::save::write::fleets::{move_fleet, present_fleets};
-use crate::format::save::write::footprint::{Footprints, is_bare};
+use crate::format::save::write::footprint::Footprints;
 use crate::format::save::write::initializer_counter::{self, counted};
 use crate::format::save::write::lanes::{remove_entries, retarget_entries};
 use crate::format::save::write::name_pool::{self, SYSTEM_POOLS};
@@ -39,26 +38,16 @@ use crate::keys;
 use crate::message::MessageArg;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::{each_once, named, systems, with_clauses};
-use crate::ops::{
-    AddedKind, LaneLength, NebulaFootprint, Op, OpError, Plan, Planned, Subject, SystemHeight,
-};
+use crate::ops::{AddedKind, OpError, Plan, Subject};
 use crate::overlay::Anchor;
-use crate::projections::galaxy::lane_length;
 use crate::projections::read;
 use crate::session::Session;
 
 /// A reused slot gets its tombstone back, the name returns to the pool of unused star or black hole
 /// names the add took it from, and `last_created_system` goes down, or back to what the file held
 /// once no added system is left. Its orbit lines go with it, and a renumbered system's lines about
-/// its bodies take its new id as their `origin`. The inverse adds the system again, read back as a
-/// spec, at the end of the list, which joins it to the nebula it stands in; then its bridges, the
-/// lane lengths that are not `floor(distance)`, its nebula footprint and its height are put back.
-/// The bytes come back exactly only for the last system added, with nothing written to its
-/// neighbours since. A lane's entry on the other end comes back last in that system's list. A
-/// system taken from among the added ones comes back at the next id, its bodies and deposits one
-/// generation on in the slots they had. A lane whose two ends disagreed comes back with one length.
-/// Undo through history is byte-exact either way.
-pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<Planned, OpError> {
+/// its bodies take its new id as their `origin`.
+pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<Message, OpError> {
     each_once(ids, |&id| id)?;
     for &id in ids {
         check_added(s, id)?;
@@ -70,7 +59,6 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<P
     let counter = alloc::system_counter(&s.doc)?;
     let renumber = renumbering(s, &removed, counter.last)?;
     check_wormholes(s, removed.iter().chain(renumber.keys()))?;
-    let inverse = restoring(s, &removed, &renumber)?;
     let description = describe(s, &removed, &renumber);
 
     for &id in &removed {
@@ -111,10 +99,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<P
     uncount(plan, s, &removed)?;
     return_names(plan, s, &removed)?;
     return_asteroid_names(plan, s, &removed)?;
-    Ok(Planned {
-        description,
-        inverse,
-    })
+    Ok(description)
 }
 
 pub(crate) fn check_added(s: &Session, id: u32) -> Result<(), OpError> {
@@ -506,104 +491,4 @@ pub(crate) fn lane_count(s: &Session, ids: &BTreeSet<u32>) -> usize {
         })
         .collect();
     lanes.len()
-}
-
-/// The op that adds the removed systems back: each read back as a spec, in id order, at
-/// the ids that then follow the last one, with its lanes to the systems that stay (at
-/// their new ids) and to the ones re-added before it. The spec's lanes run up to the
-/// first bridge, and an `AddLanes` after the add writes the rest in order, bridges
-/// included. A `SetLaneLengths` puts back each length that is not `floor(distance)`, a
-/// `SetNebulaFootprints` each footprint, the join the add makes aside, and a
-/// `SetSystemHeights` each height other than the one a spawned system is written with.
-/// What this leaves different from the bytes removed is listed on [`Op::RemoveSystem`].
-fn restoring(
-    s: &Session,
-    removed: &BTreeSet<u32>,
-    renumber: &BTreeMap<u32, u32>,
-) -> Result<Op, OpError> {
-    let staying = as_u32(alloc::system_count(&s.doc) - removed.len());
-    let readded: HashMap<u32, u32> = removed
-        .iter()
-        .enumerate()
-        .map(|(i, &id)| (id, staying + as_u32(i)))
-        .collect();
-    let mut footprints = check_version(&s.doc)
-        .is_ok()
-        .then(|| Footprints::new(&s.doc, &s.graph));
-    let mut ops = Vec::with_capacity(removed.len());
-    let mut lengths = Vec::new();
-    let mut dressed = Vec::new();
-    let mut heights = Vec::new();
-    for &id in removed {
-        let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
-        let again = readded[&id];
-        let mut lanes: Vec<(u32, bool)> = Vec::new();
-        for lane in &system.lanes {
-            let to = match readded.get(&lane.to) {
-                Some(&other) if other < again => other,
-                Some(_) => continue,
-                None if s.graph.systems.contains_key(&lane.to) => {
-                    renumber.get(&lane.to).copied().unwrap_or(lane.to)
-                }
-                None => continue,
-            };
-            if lanes.iter().any(|&(seen, _)| seen == to) {
-                continue;
-            }
-            lanes.push((to, lane.bridge));
-            let other = &s.graph.systems[&lane.to];
-            if lane.length != lane_length(system.position(), other.position()) {
-                lengths.push(LaneLength {
-                    a: again,
-                    b: to,
-                    length: lane.length,
-                });
-            }
-        }
-        let plain = lanes.iter().take_while(|&&(_, bridge)| !bridge).count();
-        let rest = lanes.split_off(plain);
-        let spec_lanes = lanes.into_iter().map(|(to, _)| to).collect();
-        ops.push(Op::AddSystemFromSpec {
-            spec: spec_of(s, id, spec_lanes)?,
-        });
-        if !rest.is_empty() {
-            ops.push(Op::AddLanes {
-                from: again,
-                to: rest,
-            });
-        }
-        if system.height != Some(DEFAULT_SYSTEM_HEIGHT) {
-            heights.push(SystemHeight {
-                system: again,
-                height: system.height,
-            });
-        }
-        if let Some(footprints) = &mut footprints {
-            let footprint = footprints.read(id)?.footprint;
-            if !is_bare(&footprint) {
-                dressed.push(NebulaFootprint {
-                    system: again,
-                    ..footprint
-                });
-            }
-        }
-    }
-    if !lengths.is_empty() {
-        ops.push(Op::SetLaneLengths { lanes: lengths });
-    }
-    if !dressed.is_empty() {
-        ops.push(Op::SetNebulaFootprints {
-            footprints: dressed,
-        });
-    }
-    if !heights.is_empty() {
-        ops.push(Op::SetSystemHeights { heights });
-    }
-    Ok(match ops.len() {
-        1 => ops.remove(0),
-        _ => Op::Batch {
-            description: Message::new("ops.added").arg("what", systems(removed.len())),
-            ops,
-        },
-    })
 }

@@ -15,8 +15,6 @@ pub enum How {
     Tried(&'static str, fn(&mut Run) -> Tried),
     /// No save takes it.
     Scenario,
-    /// Only ever sent as an inverse, as the one with these fields shows.
-    Inverse(&'static str),
     NotTried(&'static str),
 }
 
@@ -68,14 +66,6 @@ const fn scenario(op: &'static str) -> Row {
     }
 }
 
-const fn inverse(op: &'static str, fields: &'static str) -> Row {
-    Row {
-        op,
-        form: None,
-        how: How::Inverse(fields),
-    }
-}
-
 /// Every op, in the order `Op` declares them. A new op takes `tried`, a topic that names it and a
 /// function that picks a target with `Run` and sends the edit. Where it can write quite different
 /// parts of the save, a `form` for each follows it.
@@ -85,14 +75,12 @@ pub const ROWS: &[Row] = &[
     tried("AddLanes", GALAXY_MAP, map::add_lanes),
     tried("RemoveLane", GALAXY_MAP, map::remove_lane),
     tried("RemoveLanes", GALAXY_MAP, map::remove_lanes),
-    tried("SetLaneLength", GALAXY_MAP, map::set_lane_length),
     tried("IsolateSystem", GALAXY_MAP, map::isolate_system),
     tried("MoveSystems", GALAXY_MAP, map::move_systems),
     tried("SwapSystems", GALAXY_MAP, map::swap_systems),
     tried("AddLanePairs", GALAXY_MAP, map::add_lane_pairs),
     tried("RemoveLanePairs", GALAXY_MAP, map::remove_lane_pairs),
     tried("IsolateSystems", GALAXY_MAP, map::isolate_systems),
-    tried("SetLaneLengths", GALAXY_MAP, map::set_lane_lengths),
     tried("NormaliseLaneLength", GALAXY_MAP, map::normalise_lane),
     tried("NormaliseLaneLengths", GALAXY_MAP, map::normalise_lanes),
     tried("MoveNebula", NEBULAE, map::move_nebula),
@@ -142,10 +130,6 @@ pub const ROWS: &[Row] = &[
     scenario("AllowLane"),
     tried("SetLGateOutcome", WORMHOLES, empires::set_lgate_outcome),
     tried("SetGalaxySetting", SETTINGS, empires::set_galaxy_setting),
-    inverse(
-        "RestoreGalaxySetting",
-        r#"{ "description": { "key": "ops.set_galaxy_setting", "args": {} }, "key": "crises", "text": null }"#,
-    ),
     tried("SetDate", SETTINGS, empires::set_date),
     tried("SetStarClass", SYSTEMS, map::set_star_class),
     tried("SetBodySize", PLANETS, planets::set_body_size),
@@ -157,7 +141,6 @@ pub const ROWS: &[Row] = &[
     tried("SetSurveyedBodies", SURVEYS, empires::set_surveyed_bodies),
     tried("AddVisitedSystem", SURVEYS, empires::add_visited_system),
     tried("AddVisitedSystems", SURVEYS, empires::add_visited_systems),
-    inverse("RemoveVisitedSystem", r#"{ "country": 0, "system": 0 }"#),
     tried("SetEmpireMapColors", EMPIRES, empires::set_map_colors),
     tried("SetEmpireFlag", EMPIRES, empires::set_empire_flag),
     tried("SetPreFtlAge", GOVERNMENT, empires::set_pre_ftl_age),
@@ -239,7 +222,6 @@ pub const ROWS: &[Row] = &[
     tried("RemoveOrbitalLine", BELTS, planets::remove_orbital_line),
     tried("ReplaceSystemFromSpec", SYSTEMS, map::reroll_system),
     tried("SetNebulaTurbulent", NEBULAE, map::set_nebula_turbulent),
-    tried("SetNebulaFootprints", NEBULAE, map::set_nebula_footprints),
     tried("MoveBody", BELTS, planets::move_body),
     tried("SetBodyParent", BELTS, planets::set_body_parent),
     tried("MoveWormhole", WORMHOLES, map::move_wormhole),
@@ -285,32 +267,13 @@ pub const ROWS: &[Row] = &[
         structures::delete_megastructure,
     ),
     tried("DeleteRingWorld", STRUCTURES, structures::delete_ring_world),
-    inverse(
-        "RestoreEntities",
-        r#"{ "description": { "key": "ops.restored", "args": {} }, "entities": [] }"#,
-    ),
     tried("AddBody", PLANETS, planets::add_body),
     tried("RemoveBody", PLANETS, planets::remove_body),
     tried("AddHabitat", STRUCTURES, structures::add_habitat),
-    inverse(
-        "AddSpawnedPlanet",
-        r#"{ "body": 0, "planet": {
-            "class": "", "size": 1, "at": { "radius": 1.0, "angle": 0.0 }, "name": "", "flags": []
-        } }"#,
-    ),
     tried("AddRingWorld", STRUCTURES, structures::add_ring_world),
-    inverse(
-        "RemoveRingWorld",
-        r#"{ "system": 0, "written": {
-            "owner": null, "ring": { "quadrants": [], "system_flags": [] }, "planets": [],
-            "rows": [], "system_flags": [], "star": 0, "star_flags": [], "variables": [],
-            "variables_block": false
-        } }"#,
-    ),
     tried("AddDigSite", EVENTS, planets::add_dig_site),
     tried("RemoveDigSite", EVENTS, planets::remove_dig_site),
     tried("AddEventTarget", EVENTS, empires::add_event_target),
-    inverse("RemoveEventTarget", r#"{ "name": "" }"#),
     tried("AddFlag", EVENTS, empires::add_flag),
     tried("RemoveFlag", EVENTS, empires::remove_flag),
     tried("AddPrecursor", EVENTS, empires::add_precursor),

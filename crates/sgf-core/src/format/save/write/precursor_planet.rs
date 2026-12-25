@@ -12,7 +12,7 @@ use ts_rs::TS;
 use crate::as_u32;
 use crate::emit::system::PREVENT_ANOMALY_FLAG;
 use crate::entity::facts::planet::BodyRole;
-use crate::format::save::added::PrecursorMarks;
+use crate::format::save::added::{BinaryFlagsBefore, PrecursorMarks};
 use crate::format::save::write::flags::{add_values, drop_flags, holder_edit};
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet, set_flag};
@@ -21,14 +21,11 @@ use crate::format::save::write::{anomaly, deposits, dig_site, precursor_marks, s
 use crate::format::save::{dig_sites, planet_entity};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::{
-    BinaryFlagsBefore, FlagHolder, HeldFlag, OpError, Plan, PrecursorPlanet, PrecursorRemoved,
-    PrecursorScope,
-};
+use crate::ops::{FlagHolder, OpError, Plan, PrecursorPlanet, PrecursorScope};
 use crate::projections::name::NameTemplate;
-use crate::projections::read::{self, flag_value};
+use crate::projections::read;
 use crate::session::Session;
-use crate::views::{Flag, FlagValue};
+use crate::views::FlagValue;
 
 /// The planet a start is placed on, and its flags named for the country, the planet and its
 /// system.
@@ -128,17 +125,15 @@ fn held_name(s: &Session, holder: FlagHolder) -> Result<Message, OpError> {
     }
 }
 
-/// Place the start's site, deposit, anomaly and marks on the planet, `surveyed_by` and the
-/// planet in the empire's `surveyed_deposit_holders` with a site or an anomaly, and its flags on
-/// the planet and its system: those `restore` holds with their values, the rest dated `date`.
-/// What it set that the planet lacked is kept for the removal.
+/// Place the start's site, deposit, anomaly and marks on the planet, `surveyed_by` and the planet
+/// in the empire's `surveyed_deposit_holders` with a site or an anomaly, and its flags on the
+/// planet and its system, dated `date`. What it set that the planet lacked is kept for the removal.
 pub(crate) fn place(
     plan: &mut Plan,
     s: &Session,
     p: &Precursor,
     on: &OnPlanet,
     date: u32,
-    restore: Option<&PrecursorRemoved>,
 ) -> Result<(), OpError> {
     let start = &p.start.planet;
     if let Some(site) = &start.dig_site {
@@ -158,7 +153,7 @@ pub(crate) fn place(
         prevent_anomaly: None,
     };
     if let Some(category) = &start.anomaly {
-        anomaly::plan_add(plan, s, on.body, category, Some(&[p.country]))?;
+        anomaly::plan_add(plan, s, on.body, category, Some(p.country))?;
     }
     let edit = plan.edit_planet(&s.doc, on.body, on.system)?;
     let entity = edit.entity()?;
@@ -174,19 +169,12 @@ pub(crate) fn place(
     }
     if shown {
         let edit = plan.edit_country(&s.doc, p.country)?;
-        marks.survey_listed = !surveys::list(edit, &[on.body], None)?.is_empty();
+        marks.survey_listed = surveys::list(edit, &[on.body])?;
     }
     for (holder, names) in on.placed() {
         let values: Vec<(&str, FlagValue)> = names
             .iter()
-            .map(|name| {
-                let kept = restore
-                    .into_iter()
-                    .flat_map(|r| &r.planet_flags)
-                    .find(|held| held.holder == holder && &held.flag.name == name);
-                let value = kept.map_or(FlagValue::Plain { date }, |held| held.flag.value.clone());
-                (name.as_str(), value)
-            })
+            .map(|name| (name.as_str(), FlagValue::Plain { date }))
             .collect();
         let place = match holder {
             FlagHolder::System { .. } => &place::system::FLAGS,
@@ -279,13 +267,13 @@ pub(crate) fn progress(
 
 /// Take the start's site, deposit, anomaly and flags off the planet and its system, the planet
 /// out of every empire's `events.anomalies` unless the empire's held it before the add, and
-/// what an add of the session marked. The flags taken, with their values.
+/// what an add of the session marked.
 pub(crate) fn take(
     plan: &mut Plan,
     s: &Session,
     p: &Precursor,
     on: &OnPlanet,
-) -> Result<Vec<HeldFlag>, OpError> {
+) -> Result<(), OpError> {
     let start = &p.start.planet;
     if let Some(site) = &start.dig_site {
         let held =
@@ -313,25 +301,11 @@ pub(crate) fn take(
     if let Some(marks) = marks {
         precursor_marks::take_back(plan, s, marks, on.system)?;
     }
-    let mut taken = Vec::new();
     for (holder, names) in on.placed() {
         let edit = holder_edit(plan, s, holder)?;
-        if let Some(flags) = edit.entity()?.find(keys::FLAGS, &edit.buf) {
-            for name in &names {
-                if let Some(line) = flags.find(name, &edit.buf) {
-                    taken.push(HeldFlag {
-                        holder,
-                        flag: Flag {
-                            name: name.clone(),
-                            value: flag_value(line, &edit.buf),
-                        },
-                    });
-                }
-            }
-        }
         drop_flags(edit, |flag| names.iter().any(|name| name == flag))?;
     }
-    Ok(taken)
+    Ok(())
 }
 
 /// The systems carrying precursor `precursor`'s region flag, in file order.

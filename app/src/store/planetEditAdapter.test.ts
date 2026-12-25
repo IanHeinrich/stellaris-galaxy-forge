@@ -65,7 +65,7 @@ describe("a save body's fields", () => {
   it("renames to the trimmed text, and not to nothing or the same name", async () => {
     expect(await sent(save().rename("  Nova Terra ", "Olbers II"))).toEqual([
       true,
-      { type: "RenameBody", body: 41, name: { Literal: "Nova Terra" } },
+      { type: "RenameBody", body: 41, name: "Nova Terra" },
     ]);
     mockedIpc.applyOp.mockClear();
     expect(await save().rename("   ", "Olbers II")).toBe(false);

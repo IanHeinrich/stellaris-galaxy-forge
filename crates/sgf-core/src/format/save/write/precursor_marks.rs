@@ -5,12 +5,12 @@
 
 use crate::document::Document;
 use crate::emit::system::PREVENT_ANOMALY_FLAG;
-use crate::format::save::added::PrecursorMarks;
+use crate::format::save::added::{BinaryFlagsBefore, PrecursorMarks};
 use crate::format::save::dig_sites;
 use crate::format::save::write::planet_entry::{PlanetEntry, put_flags_back, set_flag};
 use crate::format::save::write::surveys;
 use crate::keys;
-use crate::ops::{BinaryFlagsBefore, Edit, OpError, Plan};
+use crate::ops::{Edit, OpError, Plan};
 use crate::projections::read;
 use crate::session::Session;
 

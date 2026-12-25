@@ -58,7 +58,7 @@ fn every_op_writes_the_bytes_it_did() {
     let mut line = |name: &str, mut session: Session, op: Op| {
         let kind = session.kind();
         session
-            .apply_inverse(op)
+            .apply(op)
             .unwrap_or_else(|e| panic!("{name} on a {kind:?}: {e}"));
         writeln!(lines, "{name} {kind:?} {}", written::hash(&session)).unwrap();
         if let Some(out) = write_out.as_ref().filter(|out| out.op == name) {

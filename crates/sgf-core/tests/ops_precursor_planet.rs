@@ -1,7 +1,7 @@
 //! `AddPrecursor` and `RemovePrecursor` for the precursors whose intro places something on the
 //! planet surveyed, on the 4.6 sample, with the Baol, Zroni, Jinxon and adAkkaria starts
-//! written out as the S6 spike's in-game diffs show them: the diff the add writes, undo and
-//! the inverse, the planet a removal finds, a Lost Makers origin's choice, and each refusal.
+//! written out as the S6 spike's in-game diffs show them: the diff the add writes, undo,
+//! the planet a removal finds, a Lost Makers origin's choice, and each refusal.
 
 use sgf_core::ops::{FlagHolder, Op};
 use sgf_core::session::Session;
@@ -70,7 +70,6 @@ fn the_baol_start_places_its_dig_site_and_star_flag_as_the_intro_does() {
         "{}",
         result.entry.description
     );
-    assert_eq!(result.inverse, remove_baol(Some(PLANET)));
     assert!(system_text(&session, system).contains("first_grunur_site0="));
     let planet = planet_text(&session, PLANET);
     assert!(
@@ -85,8 +84,7 @@ fn the_baol_start_places_its_dig_site_and_star_flag_as_the_intro_does() {
 #[test]
 fn the_jinxon_start_places_its_anomaly_found_and_surveyed_by_the_empire() {
     let mut session = open_4_6();
-    let result = snapshot_step(&mut session, "add_jinxon_4_6", jinxon(Some(PLANET)));
-    assert_eq!(result.inverse, remove_jinxon(Some(PLANET)));
+    snapshot_step(&mut session, "add_jinxon_4_6", jinxon(Some(PLANET)));
     let planet = planet_text(&session, PLANET);
     assert!(
         planet.contains("anomaly=\"STORMS_PREC_WM_ONE\""),
@@ -128,16 +126,7 @@ fn each_start_undoes_to_the_bytes_and_galaxy_it_started_from() {
 fn a_removal_without_a_planet_finds_it() {
     let mut session = open_4_6();
     session.apply(jinxon(Some(PLANET))).expect("add Jinxon");
-    let result = session.apply(remove_jinxon(None)).expect("remove");
-    let Op::AddPrecursor { body, restore, .. } = result.inverse else {
-        panic!("an add")
-    };
-    assert_eq!(body, Some(PLANET));
-    assert_eq!(
-        restore.map(|restore| restore.country_flags.len()),
-        Some(1),
-        "the intro flag goes back where it stood"
-    );
+    session.apply(remove_jinxon(None)).expect("remove");
     assert_eq!(current(&session), session.doc().original());
 
     let mut baol_session = open_4_6();
@@ -187,7 +176,6 @@ fn a_precursor_kept_to_one_empire_is_refused_once_the_galaxy_has_given_it() {
         .apply(Op::AddFlag {
             holder: FlagHolder::Galaxy,
             name: "baol_started".to_owned(),
-            value: None,
         })
         .expect("the global flag");
     assert_refusals(
@@ -334,7 +322,6 @@ fn a_removal_puts_back_the_anomaly_list_and_binary_flags_the_planet_had() {
     let anomaly = Op::AddAnomaly {
         body: PLANET,
         category: "STORMS_PREC_WM_ONE".to_owned(),
-        found_by: None,
     };
     for op in [Op::RemoveAnomaly { body: PLANET }, anomaly] {
         put_back.apply(op).expect("the anomaly edit");
@@ -403,7 +390,6 @@ fn chosen_by(country: u32, chosen: &str, started: &str) -> Session {
             .apply(Op::AddFlag {
                 holder,
                 name: name.to_owned(),
-                value: None,
             })
             .expect("the origin's flag");
     }
@@ -458,7 +444,6 @@ fn the_empire_whose_origin_chose_a_precursor_can_be_given_it_and_one_more() {
     both.apply(Op::AddFlag {
         holder: FlagHolder::Country { country: 0 },
         name: "baol_intro".to_owned(),
-        value: None,
     })
     .expect("an intro flag");
     let refused = both

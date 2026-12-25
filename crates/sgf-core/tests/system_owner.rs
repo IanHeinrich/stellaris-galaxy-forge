@@ -110,8 +110,6 @@ fn a_refused_batch_leaves_every_owner_as_it_was() {
     let refused = Op::RenameEmpire {
         country: u32::MAX,
         name: "Nobody".to_owned(),
-        value: None,
-        custom_name: true,
     };
     let error = session
         .apply(Op::Batch {

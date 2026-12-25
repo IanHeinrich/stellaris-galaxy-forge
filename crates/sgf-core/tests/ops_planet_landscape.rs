@@ -28,15 +28,14 @@ fn landscape(session: &Session, id: u32) -> Option<String> {
     page.landscape
 }
 
-/// Snapshot `to` on `body`, and check the page reads it, that undo puts the original bytes
-/// and landscape back and redo the new one, and that the inverse sets the old one.
+/// Snapshot `to` on `body`, and check the page reads it, and that undo puts the original bytes
+/// and landscape back and redo the new one.
 fn change(body: u32, to: Option<&str>, snapshot: &str) {
     let mut session = open_4_5();
     let step = common::field_step(&mut session, snapshot, set(body, to), |s| {
         landscape(s, body)
     });
     assert_eq!(step.after.as_deref(), to, "{snapshot}");
-    assert_eq!(step.result.inverse, set(body, step.before.as_deref()));
     assert!(!step.result.reclassifies);
 }
 

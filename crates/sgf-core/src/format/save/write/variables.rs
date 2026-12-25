@@ -1,12 +1,12 @@
 //! An entity's `variables` block, which the game keeps sorted by name: a ring world sets a
-//! system's, a construction raises its owner's, and taking either back lowers them again. A
+//! system's, a construction raises its owner's, and taking it back lowers them again. A
 //! paragon brings an empire those it lacks.
 
 use crate::cst::Node;
 use crate::emit::{Lines, coord, inline};
 use crate::format::save::entity_in;
 use crate::format::save::write::place::{self, Place, insert_key};
-use crate::format::save::write::restore::live;
+use crate::format::save::write::table_rows::live;
 use crate::keys;
 use crate::ops::rules::modifiers::listed_once;
 use crate::ops::rules::{Form, check_text};
@@ -15,20 +15,15 @@ use crate::overlay::Anchor;
 use crate::session::Session;
 use crate::span::Span;
 
-/// Each variable a set wrote, with the value the entity held, as written; `None` where it held
-/// none.
-pub(crate) type Held = Vec<(String, Option<String>)>;
-
 /// Set each of `variables`, a held one to its value and a new one in its place by name,
-/// writing the block at `place` when the entity has none. Returns each one's value before, as
-/// written, and whether the block was written.
+/// writing the block at `place` when the entity has none.
 pub(crate) fn set(
     edit: &mut Edit,
     place: &Place,
     variables: &[ScriptVariable],
-) -> Result<(Held, bool), OpError> {
+) -> Result<(), OpError> {
     if variables.is_empty() {
-        return Ok((Vec::new(), false));
+        return Ok(());
     }
     let names: Vec<&str> = variables.iter().map(|v| v.name.as_str()).collect();
     let value = |i: usize| coord(variables[i].value);
@@ -44,8 +39,7 @@ pub(crate) fn add_missing(edit: &mut Edit, variables: &[ScriptVariable]) -> Resu
     let names: Vec<&str> = variables.iter().map(|v| v.name.as_str()).collect();
     let fresh = |i: usize| coord(variables[i].value);
     let held = |_, held: &str| Some(held.to_owned());
-    write(edit, &place::country::VARIABLES, &names, &[], fresh, held)?;
-    Ok(())
+    write(edit, &place::country::VARIABLES, &names, &[], fresh, held)
 }
 
 /// Refuse a variable with a name or a value a save cannot hold, and one listed twice.
@@ -78,8 +72,7 @@ fn raise_beside(edit: &mut Edit, steps: &[VariableStep], gone: &[Span]) -> Resul
         gone,
         |i| steps[i].by.to_string(),
         |i, held| Some(coord(held.parse::<f64>().ok()? + f64::from(steps[i].by))),
-    )?;
-    Ok(())
+    )
 }
 
 /// Write each of `names`, by its index: a new one as `fresh` gives it, before the first name
@@ -93,7 +86,7 @@ fn write(
     gone: &[Span],
     fresh: impl Fn(usize) -> String,
     from_held: impl Fn(usize, &str) -> Option<String>,
-) -> Result<(Held, bool), OpError> {
+) -> Result<(), OpError> {
     let Some(block) = edit.entity()?.find(keys::VARIABLES, &edit.buf).cloned() else {
         let mut sorted: Vec<(&str, String)> = names
             .iter()
@@ -110,9 +103,7 @@ fn write(
             w.close(0);
             inline(indent, &w.into_bytes())
         };
-        insert_key(edit, &[], place, text)?;
-        let before = names.iter().map(|&name| (name.to_owned(), None)).collect();
-        return Ok((before, true));
+        return insert_key(edit, &[], place, text);
     };
     let lines: Vec<(String, Node)> = block
         .children()
@@ -120,11 +111,9 @@ fn write(
         .filter(|line| !gone.contains(&line.span()))
         .filter_map(|line| Some((line.key_str(&edit.buf)?.to_owned(), line.clone())))
         .collect();
-    let mut before = Vec::new();
     let mut new: Vec<(&str, String)> = Vec::new();
     for (i, &name) in names.iter().enumerate() {
         let Some((_, line)) = lines.iter().find(|(held, _)| held == name) else {
-            before.push((name.to_owned(), None));
             new.push((name, fresh(i)));
             continue;
         };
@@ -132,9 +121,7 @@ fn write(
         let span = line
             .scalar_span()
             .ok_or_else(|| no_number(edit, line.span().start))?;
-        let held = edit.text(span).to_owned();
-        let text = from_held(i, &held).ok_or_else(|| no_number(edit, span.start))?;
-        before.push((name.to_owned(), Some(held)));
+        let text = from_held(i, edit.text(span)).ok_or_else(|| no_number(edit, span.start))?;
         edit.replace_span(span, text);
     }
     new.sort_by(|a, b| a.0.cmp(b.0));
@@ -150,32 +137,6 @@ fn write(
                     edit.insert(at, line);
                 }
             },
-        }
-    }
-    Ok((before, false))
-}
-
-/// Put the entity's `variables` back as [`set`] found them: the block goes when it wrote
-/// it, else each variable takes back its value or goes.
-pub(crate) fn restore(edit: &mut Edit, before: &Held, block_written: bool) -> Result<(), OpError> {
-    if before.is_empty() {
-        return Ok(());
-    }
-    let Some(block) = edit.entity()?.find(keys::VARIABLES, &edit.buf).cloned() else {
-        return Ok(());
-    };
-    if block_written {
-        edit.bytes().remove_statement(block.span());
-        return Ok(());
-    }
-    for (name, held) in before {
-        let Some(line) = block.find(name, &edit.buf) else {
-            continue;
-        };
-        match (held, line.scalar_span()) {
-            (Some(held), Some(span)) => edit.replace_span(span, held.clone()),
-            (None, _) => edit.bytes().remove_statement(line.span()),
-            (Some(_), None) => {}
         }
     }
     Ok(())

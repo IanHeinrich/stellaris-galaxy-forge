@@ -101,7 +101,7 @@ Every `ops.*` edit line is **object + past participle**, without article, auxili
 - `ops.clause.*` pieces follow a semicolon and use the same pattern.
 - `ops.done_in` "{edit} in {place}" = "{edit} ({place})".
 - `ops.delete` = "{what} löschen", because it goes into `ops.delete_question` = "{what}?".
-- `ops.undid` = "Rückgängig gemacht: {edit}". `ops.undo_of` = "Rücknahme von „{edit}“". `chrome.edit.undo_named` = "Rückgängig: {edit}", `chrome.edit.redo_named` = "Wiederholen: {edit}".
+- `chrome.edit.undo_named` = "Rückgängig: {edit}", `chrome.edit.redo_named` = "Wiederholen: {edit}".
 - Drop English articles in pieces that get inserted: `shapes.noun.*` = "Dreieck", "hohles Dreieck".
 - `core.the_precursor` "the {name} precursor" = "Vorläufer {name}".
 

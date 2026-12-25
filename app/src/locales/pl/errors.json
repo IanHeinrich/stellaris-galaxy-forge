@@ -645,10 +645,6 @@
     "text": "każda hiperlinia ma już długość, jaką zapisuje gra",
     "from": "c636641b"
   },
-  "errors.op.ambient_slot_taken": {
-    "text": "nie można zapisać z powrotem obiektu otoczenia {object}: jego miejsce jest zajęte",
-    "from": "dd554e47"
-  },
   "errors.op.anomaly_absent": {
     "text": "planeta {body} nie ma anomalii",
     "from": "d5163e14"
@@ -721,10 +717,6 @@
     "text": "włączone miejsce startowe nie ma znacznika, który czyniłby je miejscem gracza; wybierz miejsce 1. gracza, miejsce Układu Słonecznego albo miejsce zarezerwowane",
     "from": "4917a335"
   },
-  "errors.op.entity_mismatch": {
-    "text": "tekst dla {entity} nie jest jednym obiektem o tym identyfikatorze",
-    "from": "1bf87639"
-  },
   "errors.op.fe_link_id_out_of_range": {
     "text": "identyfikator połączenia upadłego imperium {id} wykracza poza maksimum ({most}), które odczytuje mod",
     "from": "ec826714"
@@ -781,10 +773,6 @@
     "text": "promień wewnętrzny nie może być mniejszy niż {least}, bo do tej wartości sięgają ciała niebieskie i pasy układu",
     "from": "f055a3da"
   },
-  "errors.op.invalid_cloud_type": {
-    "text": "{kind} nie jest typem chmury mgławicy",
-    "from": "1caef6b6"
-  },
   "errors.op.invalid_length": {
     "text": "nieprawidłowa długość {length}: {reason}",
     "from": "51cd04f1"
@@ -804,10 +792,6 @@
   "errors.op.invalid_weight": {
     "text": "nieprawidłowa waga startowa {weight}: {reason}",
     "from": "e836f1a4"
-  },
-  "errors.op.inverse_only": {
-    "text": "{op} to tylko operacja odwrotna: zapisuje ją cofanie",
-    "from": "f32a98fc"
   },
   "errors.op.l_gate_opened": {
     "text": "brama się otworzyła: wynik już się pojawił",
@@ -848,10 +832,6 @@
   "errors.op.megastructure_refused.habitat": {
     "text": "nie można tam dodać stacji mieszkalnej: {reason}",
     "from": "57be05b0"
-  },
-  "errors.op.megastructure_refused.planet": {
-    "text": "nie można tam dodać planety: {reason}",
-    "from": "bb2c630c"
   },
   "errors.op.megastructure_refused.ring_world": {
     "text": "nie można tam dodać świata pierścieniowego: {reason}",
@@ -998,15 +978,6 @@
     "text": "nie można usunąć planety {body}: {reason}",
     "from": "d35dc858"
   },
-  "errors.op.planet_model_index": {
-    "text": {
-      "one": "{class} ma {n} model, więc planeta {body} nie może przyjąć modelu {entity}",
-      "few": "{class} ma {n} modele, więc planeta {body} nie może przyjąć modelu {entity}",
-      "many": "{class} ma {n} modeli, więc planeta {body} nie może przyjąć modelu {entity}",
-      "other": "{class} ma {n} modelu, więc planeta {body} nie może przyjąć modelu {entity}"
-    },
-    "from": "802bce90"
-  },
   "errors.op.planet_occupied": {
     "text": "planeta {body} należy do państwa {owner}, ale kontroluje ją państwo {controller}",
     "from": "2284a0a2"
@@ -1148,10 +1119,6 @@
   "errors.op.unknown_entity": {
     "text": "{entity} nie istnieje",
     "from": "f9f681d9"
-  },
-  "errors.op.unknown_event_target": {
-    "text": "zapis gry nie zawiera celu wydarzenia {target}",
-    "from": "fede31cc"
   },
   "errors.op.unknown_nebula": {
     "text": "mgławica {nebula} nie istnieje",
@@ -1474,10 +1441,6 @@
     "text": "ruina w scenariuszu nie przyjmuje nazwy",
     "from": "23040ac8"
   },
-  "errors.reason.ruin_no_construction": {
-    "text": "ruina w scenariuszu nie prowadzi budowy, którą dałoby się cofnąć",
-    "from": "092a2fc3"
-  },
   "errors.reason.ruin_owner": {
     "text": "ruina w scenariuszu nie ma właściciela",
     "from": "c332ad38"
@@ -1758,10 +1721,6 @@
     "text": "nazwa państwa {country} jest już taka sama",
     "from": "411a6acb"
   },
-  "errors.unchanged.event_target_not_added": {
-    "text": "cel wydarzenia {name} był w pliku w chwili otwarcia, a usunąć można tylko dodany",
-    "from": "bb896e0e"
-  },
   "errors.unchanged.event_target_saved": {
     "text": "cel wydarzenia {name} jest już zapisany",
     "from": "c10408fe"
@@ -1837,14 +1796,6 @@
   "errors.unchanged.orbit_line_at": {
     "text": "{centre} ma już linię orbity na orbicie {orbit}",
     "from": "3f73d4cd"
-  },
-  "errors.unchanged.orbit_line_in_table": {
-    "text": "linia orbity {id} jest już w tabeli",
-    "from": "59c402d7"
-  },
-  "errors.unchanged.orbit_line_no_slot": {
-    "text": "linia orbity {id} nie ma w tabeli miejsca, do którego można ją zapisać z powrotem",
-    "from": "6a3fc2c7"
   },
   "errors.unchanged.parent": {
     "text": "planeta {body} ma już to ciało nadrzędne",
@@ -1991,10 +1942,6 @@
     "text": "plik flagi",
     "from": "ea41cd56"
   },
-  "errors.what.flag_value": {
-    "text": "wartość flagi",
-    "from": "90bab418"
-  },
   "errors.what.graphical_culture": {
     "text": "kultura graficzna",
     "from": "90c3cb9a"
@@ -2027,17 +1974,9 @@
     "text": "nazwa",
     "from": "36e96c62"
   },
-  "errors.what.name_block": {
-    "text": "blok nazwy",
-    "from": "0faed8c4"
-  },
   "errors.what.name_key": {
     "text": "klucz nazwy",
     "from": "b9505c14"
-  },
-  "errors.what.name_value": {
-    "text": "wartość nazwy",
-    "from": "bd3b5f08"
   },
   "errors.what.name_variable": {
     "text": "zmienna nazwy",

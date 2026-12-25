@@ -1,5 +1,5 @@
 //! Several systems at once on the grammar fixture: what adding and removing them writes
-//! into the file, that each is one history entry whose inverse puts them back exactly, and
+//! into the file, that each is one history entry whose undo puts them back exactly, and
 //! what the bulk ops refuse.
 
 use sgf_core::ops::{NewSystem, Op, OpError};
@@ -19,7 +19,6 @@ fn three_new_systems() -> Vec<NewSystem> {
         initializer: None,
         spawn_weight: None,
         spawn_script: None,
-        statement: None,
     };
     vec![
         NewSystem {
@@ -55,12 +54,6 @@ fn add_systems_is_one_history_entry_and_undo_and_redo_are_byte_identical() {
         })
         .expect("add three systems");
     assert_eq!(result.entry.description.to_string(), "Added 3 systems");
-    assert_eq!(
-        result.inverse,
-        Op::RemoveSystems {
-            systems: vec![4000, 4001, 4002]
-        }
-    );
     assert_eq!(
         session.history().undo.len(),
         1,

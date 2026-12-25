@@ -23,13 +23,14 @@ use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::{check_parent, check_placement, movable, placed};
 use crate::ops::rules::{BodyWord, listed as listing, named, with_clauses};
-use crate::ops::{Edit, Op, OpError, Parent, ParseAt, Plan, Planned};
+use crate::ops::{Edit, OpError, Parent, ParseAt, Plan};
 use crate::overlay::Anchor;
 use crate::projections::geometry::{
     Body, centre, descendants, drawn_radius, moved_reach, normalised, system_reach,
 };
 use crate::projections::read;
 use crate::session::Session;
+
 /// A body of the system as its entry stands, with the text a move would rewrite.
 pub(crate) struct Stored {
     pub(crate) body: Body,
@@ -63,7 +64,7 @@ pub(crate) fn plan_move(
     body: u32,
     radius: f64,
     angle: f64,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let stored = frame_of(s, system, body, radius, angle)?;
     let before: Vec<Body> = stored.iter().map(|b| b.body).collect();
     let old = *movable(&before, system, body)?;
@@ -76,7 +77,7 @@ pub(crate) fn plan_move(
     }
     write_points(plan, s, system, &stored, &after, body)?;
     let carried = carry_lines(plan, &s.doc, [system, system], &before, &old, moved.orbit)?;
-    let (from, inverse) = where_it_was(&before, &old);
+    let from = where_it_was(&before, &old);
     let label = label_of(&stored, body);
     let moved = Message::new("ops.moved_body_in_system")
         .arg("body", named_planet_as(&s.doc, label, body)?)
@@ -84,44 +85,13 @@ pub(crate) fn plan_move(
         .arg("radius", number(radius))
         .arg("angle", number(normalised(angle)));
     let (moved, with_moons) = carrying(s, &before, body, label, moved)?;
-    let description = match (carried.is_empty(), with_moons) {
-        (true, _) => moved,
-        (false, false) => Message::new("ops.with_orbit_line").arg("edit", moved),
-        (false, true) => Message::new("ops.and_orbit_line").arg("edit", moved),
-    };
-    let back = Op::MoveBody {
-        system,
-        body,
-        radius: inverse.0,
-        angle: inverse.1,
-    };
-    // A move back onto a shared orbit carries no line, so the lines it carried are put back
-    // by id where they stood.
-    let inverse = match carried.is_empty() {
-        true => back,
-        false => {
-            let mut ops = vec![back];
-            for stood in &carried {
-                ops.push(Op::RemoveOrbitalLine {
-                    system,
-                    line: stood.line.id,
-                });
-                ops.push(Op::AddOrbitalLine {
-                    system,
-                    orbit: stood.line.orbit,
-                    around: stood.line.around,
-                    line: Some(stood.line.id),
-                    coordinate: Some(stood.coordinate()),
-                });
-            }
-            Op::Batch {
-                description: Message::new("ops.undo_of").arg("edit", description.clone()),
-                ops,
-            }
-        }
+    let description = match (carried, with_moons) {
+        (false, _) => moved,
+        (true, false) => Message::new("ops.with_orbit_line").arg("edit", moved),
+        (true, true) => Message::new("ops.and_orbit_line").arg("edit", moved),
     };
     let reach = moved_reach(&after, body);
-    grow(plan, s, system, &before, reach, description, inverse)
+    grow(plan, s, system, &before, reach, description)
 }
 
 /// The body's `moon_of` and both parents' `moons` are written, and the moon bit of `binary_flags`
@@ -134,7 +104,7 @@ pub(crate) fn plan_parent(
     parent: Parent,
     radius: f64,
     angle: f64,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let stored = frame_of(s, system, body, radius, angle)?;
     let parent = parent.body();
     let primary = listed(&s.doc, system)?.first().copied();
@@ -174,18 +144,8 @@ pub(crate) fn plan_parent(
     let label = label_of(&stored, body);
     let made = made.arg("body", named_planet_as(&s.doc, label, body)?);
     let (description, _) = carrying(s, &before, body, label, made)?;
-    let (_, (radius, angle)) = where_it_was(&before, &old);
-    // A moon of a missing planet, or a planet of the star at the centre, gets that body back
-    // as its parent: undo replays bytes, and this inverse is not one to apply.
-    let inverse = Op::SetBodyParent {
-        system,
-        body,
-        parent: old.parent.into(),
-        radius,
-        angle,
-    };
     let reach = moved_reach(&after, body);
-    grow(plan, s, system, &before, reach, description, inverse)
+    grow(plan, s, system, &before, reach, description)
 }
 
 /// The system's bodies, once the version, the placement and the body's own system are
@@ -356,10 +316,9 @@ fn tied_megastructures(
         .collect())
 }
 
-/// The body's orbit and angle about the point it orbits, as the description names them
-/// and as a move back takes them. A moon whose parent the save lacks is measured from the
-/// system's centre.
-fn where_it_was(bodies: &[Body], body: &Body) -> (Message, (f64, f64)) {
+/// The body's orbit and angle about the point it orbits, as the description names them. A moon
+/// whose parent the save lacks is measured from the system's centre.
+fn where_it_was(bodies: &[Body], body: &Body) -> Message {
     let (radius, angle) = match centre(bodies, body) {
         Some(c) => {
             let radius = drawn_radius(body.at, c, Some(body.orbit));
@@ -370,10 +329,9 @@ fn where_it_was(bodies: &[Body], body: &Body) -> (Message, (f64, f64)) {
             (radius, written_angle((0.0, 0.0), body.at, radius))
         }
     };
-    let text = Message::new("ops.orbit_at")
+    Message::new("ops.orbit_at")
         .arg("radius", number(radius))
-        .arg("angle", number(angle));
-    (text, (radius, angle))
+        .arg("angle", number(angle))
 }
 
 /// `edit`, "with its moon Lachium I a #586", or for a star "with Lachium I #328 and Lachium II
@@ -407,7 +365,7 @@ fn carrying(
 
 /// Grow the system's `inner_radius` when something the op puts `reach` from the centre lies
 /// outside it, or further out than any of the system's bodies, `before` as the op found them,
-/// or belts, and return the description and inverse the op ends with.
+/// or belts, and return the description the op ends with.
 pub(crate) fn grow(
     plan: &mut Plan,
     s: &Session,
@@ -415,62 +373,46 @@ pub(crate) fn grow(
     before: &[Body],
     reach: f64,
     description: Message,
-    inverse: Op,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let radii = s.radii();
-    grow_by(
-        plan,
-        s,
-        system,
-        description,
-        inverse,
-        |edit, entity, current| {
-            let reached = system_reach(before, &belts::belt_radii(edit, entity));
-            radii.grown(reach, reached, current)
-        },
-    )
+    grow_by(plan, s, system, description, |edit, entity, current| {
+        let reached = system_reach(before, &belts::belt_radii(edit, entity));
+        radii.grown(reach, reached, current)
+    })
 }
 
 /// Grow the system's `inner_radius` only when something the op puts `reach` from the centre
-/// lies past it, and return the description and inverse the op ends with.
+/// lies past it, and return the description the op ends with.
 pub(crate) fn grow_past(
     plan: &mut Plan,
     s: &Session,
     system: u32,
     reach: f64,
     description: Message,
-    inverse: Op,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let radii = s.radii();
-    grow_by(plan, s, system, description, inverse, |_, _, current| {
+    grow_by(plan, s, system, description, |_, _, current| {
         (reach > current).then(|| radii.inner_about(reach))
     })
 }
 
 /// Set the system's `inner_radius`, and `outer_radius` past it, to what `rule` grows the
-/// current inner radius to, when it grows it; the inverse then puts the old radius back too.
+/// current inner radius to, when it grows it.
 fn grow_by(
     plan: &mut Plan,
     s: &Session,
     system: u32,
     description: Message,
-    inverse: Op,
     rule: impl FnOnce(&Edit, &Node, f64) -> Option<f64>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let radii = s.radii();
     let edit = plan.edit(&s.doc, system)?;
     let entity = edit.entity()?;
     let Some(current) = read::scalar_f64(entity, keys::INNER_RADIUS, &edit.buf) else {
-        return Ok(Planned {
-            description,
-            inverse,
-        });
+        return Ok(description);
     };
     let Some(grown) = rule(edit, entity, current) else {
-        return Ok(Planned {
-            description,
-            inverse,
-        });
+        return Ok(description);
     };
     let outer = entity.find(keys::OUTER_RADIUS, &edit.buf).is_some();
     edit.set_scalar(&[keys::INNER_RADIUS], coord(grown))?;
@@ -481,20 +423,5 @@ fn grow_by(
         .arg("system", named(&s.graph, system))
         .arg("old", number(current))
         .arg("new", number(grown));
-    let description = with_clauses(description, [set]);
-    let mut ops = match inverse {
-        Op::Batch { ops, .. } => ops,
-        op => vec![op],
-    };
-    ops.push(Op::SetInnerRadius {
-        system,
-        radius: current,
-    });
-    Ok(Planned {
-        inverse: Op::Batch {
-            description: Message::new("ops.undo_of").arg("edit", description.clone()),
-            ops,
-        },
-        description,
-    })
+    Ok(with_clauses(description, [set]))
 }

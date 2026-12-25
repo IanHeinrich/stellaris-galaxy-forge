@@ -6,8 +6,7 @@
 //! ascending), so moving a system out and back restores the section byte for byte.
 //!
 //! A system that enters its first nebula or leaves its last gets or loses what the game
-//! dresses a member with ([`super::footprint`]), and the inverse carries what each one
-//! had, so that applying it puts those back rather than new ones.
+//! dresses a member with ([`super::footprint`]).
 //!
 //! A new nebula's name is taken out of the pool of unused nebula names when the pool holds
 //! it, a removed one's goes back when an add took it from there, and a rename does both.
@@ -20,8 +19,7 @@ use crate::emit::quoted;
 use crate::emit::{self, NebulaSection, coord};
 use crate::format;
 use crate::format::save::check_version;
-use crate::format::save::write::footprint::{Footprints, is_bare};
-use crate::format::save::write::game_tables::is_cloud_kind;
+use crate::format::save::write::footprint::Footprints;
 use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::name_pool;
 use crate::keys;
@@ -30,8 +28,8 @@ use crate::ops::rules::nebula::{
     Membership, Prospect, all_systems, decide_add, decide_membership, decide_move, decide_name,
     decide_radius, decide_remove, prospective,
 };
-use crate::ops::rules::{each_once, named, systems, with_clauses};
-use crate::ops::{Edit, Emitted, NebulaFootprint, Op, OpError, Plan, Planned, Subject, SystemMove};
+use crate::ops::rules::{named, with_clauses};
+use crate::ops::{Edit, Emitted, OpError, Plan, Subject, SystemMove};
 use crate::projections::name::looks_like_key;
 use crate::session::Session;
 
@@ -41,7 +39,7 @@ pub(crate) fn plan_move(
     index: usize,
     x: f64,
     y: f64,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let moved = decide_move(&s.graph, index, x, y)?;
     let (x, y) = moved.to;
     splice_coordinate(plan.edit_nebula(&s.doc, index)?, x, y)?;
@@ -52,12 +50,8 @@ pub(crate) fn plan_move(
         patched.y = y;
     }
     let changes = decide_membership(&s.graph, &prospective, &all_systems(&s.graph))?;
-    let had = write_membership(plan, s, &changes, None)?;
-    let description = moved.describe();
-    Ok(Planned {
-        inverse: restoring(moved.inverse(), had, &description),
-        description,
-    })
+    write_membership(plan, s, &changes, None)?;
+    Ok(moved.describe())
 }
 
 /// Keep the member lists in step with `moves`: a member that lands outside its nebula's
@@ -66,7 +60,7 @@ pub(crate) fn plan_membership(
     plan: &mut Plan,
     s: &Session,
     moves: &[SystemMove],
-) -> Result<(Vec<Membership>, Vec<NebulaFootprint>), OpError> {
+) -> Result<Vec<Membership>, OpError> {
     let mut subjects: Vec<Prospect> = moves
         .iter()
         .map(|m| Prospect {
@@ -77,25 +71,24 @@ pub(crate) fn plan_membership(
         .collect();
     subjects.sort_by_key(|p| p.id);
     let changes = decide_membership(&s.graph, &prospective(&s.graph), &subjects)?;
-    let had = write_membership(plan, s, &changes, None)?;
-    Ok((changes, had))
+    write_membership(plan, s, &changes, None)?;
+    Ok(changes)
 }
 
 /// Write the member-line edit each change asks for, leaving out `skip`: the cloud an op
 /// is adding, whose members go into its own text, or the one it is erasing, whose lines
 /// go with it. A system that enters its first nebula or leaves its last gets or loses its
 /// footprint, counting every section that lists it, since a hand-edited save can list one
-/// system in two. Returns what those systems carried that an inverse has to put back:
-/// each leaver's, and a joiner's when it carried anything.
+/// system in two.
 fn write_membership(
     plan: &mut Plan,
     s: &Session,
     changes: &[Membership],
     skip: Option<usize>,
-) -> Result<Vec<NebulaFootprint>, OpError> {
+) -> Result<(), OpError> {
     write_member_lines(plan, s, changes, skip)?;
     if check_version(&s.doc).is_err() {
-        return Ok(Vec::new());
+        return Ok(());
     }
     let mut footprints = Footprints::new(&s.doc, &s.graph);
     let erased = skip.filter(|&index| index < s.graph.nebulae.len());
@@ -113,36 +106,17 @@ fn write_membership(
             false => after.remove(&change.nebula),
         };
     }
-    let mut had = Vec::new();
     for (id, (was, mut after)) in listed {
         if let Some(index) = erased {
             after.remove(&index);
         }
         match (was, !after.is_empty()) {
-            (false, true) => {
-                let before = footprints.join(plan, id)?;
-                if !is_bare(&before) {
-                    had.push(before);
-                }
-            }
-            (true, false) => had.push(footprints.leave(plan, id)?),
+            (false, true) => footprints.join(plan, id)?,
+            (true, false) => footprints.leave(plan, id)?,
             _ => {}
         }
     }
-    footprints.finish(plan)?;
-    Ok(had)
-}
-
-/// `inverse`, followed by the [`Op::SetNebulaFootprints`] that puts back what `had` holds
-/// when it holds anything, as one step described after the op it undoes.
-pub(crate) fn restoring(inverse: Op, had: Vec<NebulaFootprint>, description: &Message) -> Op {
-    if had.is_empty() {
-        return inverse;
-    }
-    Op::Batch {
-        description: Message::new("ops.undo_of").arg("edit", description.clone()),
-        ops: vec![inverse, Op::SetNebulaFootprints { footprints: had }],
-    }
+    footprints.finish(plan)
 }
 
 fn write_member_lines(
@@ -172,9 +146,9 @@ pub(crate) fn plan_add(
     y: f64,
     radius: f64,
     name: Option<&str>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let added = decide_add(&s.graph, x, y, radius, name)?;
-    let had = write_membership(plan, s, &added.changes, Some(added.index))?;
+    write_membership(plan, s, &added.changes, Some(added.index))?;
     let at = format::save::nebula_insert_at(&s.doc);
     let text = emit::nebula_section(
         &section_indent(s),
@@ -189,26 +163,18 @@ pub(crate) fn plan_add(
     );
     plan.emit(Emitted::Nebula(added.index), at, text);
     name_pool::take(plan, &s.doc, &[keys::NEBULA_NAMES], &added.name)?;
-    let description = added.describe();
-    Ok(Planned {
-        inverse: restoring(added.inverse(), had, &description),
-        description,
-    })
+    Ok(added.describe())
 }
 
-pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, index: usize) -> Result<Planned, OpError> {
+pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, index: usize) -> Result<Message, OpError> {
     let removed = decide_remove(&s.graph, index)?;
-    let had = write_membership(plan, s, &removed.changes, Some(index))?;
+    write_membership(plan, s, &removed.changes, Some(index))?;
     let anchor = format::of(s.doc.kind()).statement(&s.doc, Subject::Nebula(index))?;
     plan.erase(&s.doc, Subject::Nebula(index), anchor)?;
     let name = &removed.nebula.name.key;
     let staying = others_named(s, index, name);
     name_pool::give_back(plan, &s.doc, &[keys::NEBULA_NAMES], name, staying)?;
-    let description = removed.describe(&s.graph);
-    Ok(Planned {
-        inverse: restoring(removed.inverse(), had, &description),
-        description,
-    })
+    Ok(removed.describe(&s.graph))
 }
 
 pub(crate) fn plan_set_radius(
@@ -216,16 +182,12 @@ pub(crate) fn plan_set_radius(
     s: &Session,
     index: usize,
     radius: f64,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let set = decide_radius(&s.graph, index, radius)?;
-    let had = write_membership(plan, s, &set.changes, None)?;
+    write_membership(plan, s, &set.changes, None)?;
     plan.edit_nebula(&s.doc, index)?
         .set_scalar(&[keys::RADIUS], coord(set.to))?;
-    let description = set.describe();
-    Ok(Planned {
-        inverse: restoring(set.inverse(), had, &description),
-        description,
-    })
+    Ok(set.describe())
 }
 
 /// `SetNebulaTurbulent`: every member not already so made turbulent or calm.
@@ -234,7 +196,7 @@ pub(crate) fn plan_set_turbulent(
     s: &Session,
     index: usize,
     turbulent: bool,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let nebula = s
         .graph
         .nebulae
@@ -246,65 +208,33 @@ pub(crate) fn plan_set_turbulent(
         false => Message::new("errors.unchanged.nebula_calm"),
     };
     let mut footprints = Footprints::new(&s.doc, &s.graph);
-    let mut had = Vec::new();
+    let mut changed = 0;
     let mut homes = Vec::new();
     for &id in &nebula.systems {
         let standing = footprints.read(id)?;
-        let target = standing.turbulent(turbulent);
-        if target == standing.footprint {
+        if !footprints.set_turbulent(plan, &standing, turbulent)? {
             continue;
         }
+        changed += 1;
         if turbulent && standing.home {
             homes.push(named(&s.graph, id));
         }
-        footprints.set(plan, &standing, &target)?;
-        had.push(standing.footprint);
     }
-    if had.is_empty() {
+    if changed == 0 {
         return Err(OpError::unchanged(state.arg("nebula", name)));
     }
-    footprints.finish(plan)?;
     let made = match turbulent {
         true => Message::new("ops.made_nebula_turbulent"),
         false => Message::new("ops.made_nebula_calm"),
     }
     .arg("nebula", name)
-    .count(had.len());
+    .count(changed);
     let homes = (!homes.is_empty()).then(|| {
         Message::new("ops.clause.home_systems_never_turbulent")
             .count(homes.len())
             .arg("systems", MessageList::comma(homes))
     });
-    let description = with_clauses(made, homes);
-    Ok(Planned {
-        description,
-        inverse: Op::SetNebulaFootprints { footprints: had },
-    })
-}
-
-/// `SetNebulaFootprints`: each system's footprint set as given.
-pub(crate) fn plan_set_footprints(
-    plan: &mut Plan,
-    s: &Session,
-    targets: &[NebulaFootprint],
-) -> Result<Planned, OpError> {
-    each_once(targets, |f| f.system)?;
-    let mut footprints = Footprints::new(&s.doc, &s.graph);
-    let mut had = Vec::new();
-    for target in targets {
-        if let Some(cloud) = target.cloud.as_ref().filter(|c| !is_cloud_kind(&c.kind)) {
-            return Err(OpError::InvalidCloudType(cloud.kind.clone()));
-        }
-        let standing = footprints.read(target.system)?;
-        footprints.set(plan, &standing, target)?;
-        had.push(standing.footprint);
-    }
-    footprints.finish(plan)?;
-    Ok(Planned {
-        description: Message::new("ops.set_nebula_footprints")
-            .arg("systems", systems(targets.len())),
-        inverse: Op::SetNebulaFootprints { footprints: had },
-    })
+    Ok(with_clauses(made, homes))
 }
 
 /// A save keeps the name in the `name={ key="…" }` block the section carries.
@@ -313,7 +243,7 @@ pub(crate) fn plan_set_name(
     s: &Session,
     index: usize,
     name: &str,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let mut set = decide_name(&s.graph, index, name)?;
     let literal = written_literal(&set.to);
     let edit = plan.edit_nebula(&s.doc, index)?;
@@ -360,10 +290,7 @@ pub(crate) fn plan_set_name(
         (&set.from, &set.to),
         staying,
     )?;
-    Ok(Planned {
-        description: set.describe(),
-        inverse: set.inverse(),
-    })
+    Ok(set.describe())
 }
 
 /// How many nebulae besides the `index`th are named `name`: a pool entry taken for the

@@ -56,7 +56,6 @@ fn a_belt_added_to_a_system_without_one() {
         result.entry.description.to_string(),
         "Added a belt (rocky_asteroid_belt) at radius 120 to Xu Nur #1"
     );
-    assert_eq!(result.inverse, remove_belt(1, 0));
 }
 
 /// System 140 already lists a rocky belt at 40 and an icy one at 90. A third joins them
@@ -64,21 +63,16 @@ fn a_belt_added_to_a_system_without_one() {
 #[test]
 fn a_third_belt_added_then_every_belt_of_140_is_removed() {
     let mut session = open_4_5();
-    let added = snapshot_step(
+    snapshot_step(
         &mut session,
         "third_belt_added_to_140",
         add_belt(140, "rocky_asteroid_belt", 150.0),
     );
-    assert_eq!(added.inverse, remove_belt(140, 2));
 
     let removed_2 = snapshot_step(&mut session, "140_belt_2_removed", remove_belt(140, 2));
     assert_eq!(
         removed_2.entry.description.to_string(),
         "Removed the belt at radius 150 from Tharbarite system #140"
-    );
-    assert_eq!(
-        removed_2.inverse,
-        add_belt(140, "rocky_asteroid_belt", 150.0)
     );
 
     snapshot_step(&mut session, "140_belt_1_removed", remove_belt(140, 1));
@@ -101,7 +95,6 @@ fn a_belts_radius_is_set() {
         result.entry.description.to_string(),
         "Moved the belt at radius 40 in Tharbarite system #140 to 55"
     );
-    assert_eq!(result.inverse, set_belt_radius(140, 0, 40.0));
 }
 
 #[test]
@@ -116,7 +109,6 @@ fn a_belts_kind_is_set() {
         result.entry.description.to_string(),
         "Set the belt at radius 40 in Tharbarite system #140 from rocky_asteroid_belt to icy_asteroid_belt"
     );
-    assert_eq!(result.inverse, set_belt_kind(140, 0, "rocky_asteroid_belt"));
 }
 
 #[test]
@@ -178,7 +170,6 @@ fn the_inner_radius_is_refused_below_the_bodies_reach_and_accepted_above_it() {
         result.entry.description.to_string(),
         "Set the inner radius of Xu Nur #1 from 186.71 to 160"
     );
-    assert_eq!(result.inverse, set_inner_radius(1, 186.71));
 }
 
 /// System 148's inner radius (155) sits below its bodies' reach only because of 6331, a
@@ -197,10 +188,9 @@ fn a_below_rule_systems_inner_radius_can_be_raised_and_undone() {
 #[test]
 fn a_below_rule_systems_inner_radius_is_set_back_by_an_op() {
     let mut session = open_4_5();
-    let raised = session
+    session
         .apply(set_inner_radius(148, 300.0))
         .expect("raise it");
-    assert_eq!(raised.inverse, set_inner_radius(148, 155.0));
     session
         .apply(set_inner_radius(148, 155.0))
         .expect("set it back");
@@ -217,7 +207,7 @@ fn a_grown_below_rule_system_is_put_back_by_ops() {
     let far = planets.iter().find(|p| p.id == 1944).expect("planet 1944");
     let at = far.at.expect("a point");
     let angle = at.1.atan2(at.0).to_degrees();
-    let grown = session
+    session
         .apply(Op::MoveBody {
             system: 148,
             body: 1944,
@@ -225,22 +215,6 @@ fn a_grown_below_rule_system_is_put_back_by_ops() {
             angle,
         })
         .expect("grow the system");
-    let Op::Batch { ref ops, .. } = grown.inverse else {
-        panic!("a batch, not {:?}", grown.inverse);
-    };
-    assert!(
-        matches!(
-            ops[..],
-            [
-                Op::MoveBody { body: 1944, .. },
-                Op::SetInnerRadius {
-                    system: 148,
-                    radius: 155.0
-                }
-            ]
-        ),
-        "{ops:?}"
-    );
     session
         .apply(Op::MoveBody {
             system: 148,
@@ -363,10 +337,6 @@ fn a_belt_added_past_the_inner_radius_grows_it() {
         "Added a belt (rocky_asteroid_belt) at radius 200 to Xu Nur #1; \
          set the inner radius of Xu Nur #1 from 186.71 to 230"
     );
-    let Op::Batch { ops, .. } = &result.inverse else {
-        panic!("a batch, not {:?}", result.inverse);
-    };
-    assert_eq!(ops[..], [remove_belt(1, 0), set_inner_radius(1, 186.71)]);
     round_trip(open_4_5(), add_belt(1, "rocky_asteroid_belt", 200.0));
 }
 
@@ -374,7 +344,7 @@ fn a_belt_added_past_the_inner_radius_grows_it() {
 #[test]
 fn a_belt_moved_past_the_inner_radius_grows_it() {
     let mut session = open_4_5();
-    let result = snapshot_step(
+    snapshot_step(
         &mut session,
         "belt_moved_past_the_inner_radius",
         set_belt_radius(140, 1, 400.0),
@@ -383,23 +353,6 @@ fn a_belt_moved_past_the_inner_radius_grows_it() {
         common::entity_text(&session, EntityKind::System, 140).contains("\t\tinner_radius=430\n"),
         "{}",
         common::entity_text(&session, EntityKind::System, 140)
-    );
-    let Op::Batch { ops, .. } = &result.inverse else {
-        panic!("a batch, not {:?}", result.inverse);
-    };
-    assert!(
-        matches!(
-            ops[..],
-            [
-                Op::SetBeltRadius {
-                    system: 140,
-                    index: 1,
-                    radius: 90.0
-                },
-                Op::SetInnerRadius { system: 140, .. }
-            ]
-        ),
-        "{ops:?}"
     );
     round_trip(open_4_5(), set_belt_radius(140, 1, 400.0));
 }

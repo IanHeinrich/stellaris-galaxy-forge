@@ -5,13 +5,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::document::Document;
-use crate::format::save::write::id_list::{Emptied, append, items, unlist, unlist_in};
+use crate::format::save::write::id_list::{Emptied, append, items, unlist_in};
 use crate::format::save::write::place;
 use crate::format::save::write::shared::{live_country, rewritten_countries};
 use crate::keys;
 use crate::message::{Message, MessageArg};
 use crate::ops::rules::{named, named_country, systems as count_systems};
-use crate::ops::{Op, OpError, Plan, Planned};
+use crate::ops::{OpError, Plan};
 use crate::session::Session;
 
 pub(crate) fn plan_add(
@@ -19,15 +19,12 @@ pub(crate) fn plan_add(
     s: &Session,
     country: u32,
     system: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let named = named(&s.graph, system);
     if add(plan, s, country, &[system])?.is_empty() {
         return Err(unchanged(s, country, named));
     }
-    Ok(Planned {
-        description: revealed(s, country, named),
-        inverse: Op::RemoveVisitedSystem { country, system },
-    })
+    Ok(revealed(s, country, named))
 }
 
 pub(crate) fn plan_add_many(
@@ -35,7 +32,7 @@ pub(crate) fn plan_add_many(
     s: &Session,
     country: u32,
     systems: &[u32],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if systems.is_empty() {
         return Err(OpError::NoEntries);
     }
@@ -43,41 +40,7 @@ pub(crate) fn plan_add_many(
     if new.is_empty() {
         return Err(unchanged(s, country, count_systems(systems.len())));
     }
-    let description = revealed(s, country, count_systems(new.len()));
-    Ok(Planned {
-        inverse: Op::Batch {
-            description: Message::new("ops.undid").arg("edit", description.clone()),
-            ops: new
-                .into_iter()
-                .rev()
-                .map(|system| Op::RemoveVisitedSystem { country, system })
-                .collect(),
-        },
-        description,
-    })
-}
-
-pub(crate) fn plan_remove(
-    plan: &mut Plan,
-    s: &Session,
-    country: u32,
-    system: u32,
-) -> Result<Planned, OpError> {
-    let edit = live_country(plan, &s.doc, country)?;
-    let gone = unlist(edit, keys::VISITED_OBJECTS, &[system], Emptied::Drop)?;
-    let message = match gone {
-        0 => Message::new("errors.unchanged.not_visited"),
-        _ => Message::new("ops.hid"),
-    }
-    .arg("system", named(&s.graph, system))
-    .arg("empire", named_country(&s.graph, country));
-    if gone == 0 {
-        return Err(OpError::unchanged(message));
-    }
-    Ok(Planned {
-        description: message,
-        inverse: Op::AddVisitedSystem { country, system },
-    })
+    Ok(revealed(s, country, count_systems(new.len())))
 }
 
 fn revealed(s: &Session, country: u32, system: impl Into<MessageArg>) -> Message {

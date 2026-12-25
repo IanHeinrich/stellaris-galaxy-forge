@@ -639,10 +639,6 @@
     "text": "toutes les hyperlignes ont déjà la longueur que le jeu écrit",
     "from": "c636641b"
   },
-  "errors.op.ambient_slot_taken": {
-    "text": "l'objet d'ambiance {object} ne peut pas être réécrit : son emplacement est pris",
-    "from": "dd554e47"
-  },
   "errors.op.anomaly_absent": {
     "text": "la planète {body} n'a aucune anomalie",
     "from": "d5163e14"
@@ -715,10 +711,6 @@
     "text": "une place ouverte n'a aucun marqueur qui en fasse celle du joueur ; choisissez une place 1er joueur, Sol ou réservée",
     "from": "4917a335"
   },
-  "errors.op.entity_mismatch": {
-    "text": "le texte pour {entity} ne correspond pas à une seule entité portant cet identifiant",
-    "from": "1bf87639"
-  },
   "errors.op.fe_link_id_out_of_range": {
     "text": "l'identifiant de connexion d'empire déchu {id} dépasse le maximum lu par le mod ({most})",
     "from": "ec826714"
@@ -775,10 +767,6 @@
     "text": "le rayon intérieur ne peut pas descendre sous {least}, valeur qu'atteignent les corps et les ceintures du système",
     "from": "f055a3da"
   },
-  "errors.op.invalid_cloud_type": {
-    "text": "{kind} n'est pas un type de nuage de nébuleuse",
-    "from": "1caef6b6"
-  },
   "errors.op.invalid_length": {
     "text": "la longueur {length} n'est pas valable : {reason}",
     "from": "51cd04f1"
@@ -798,10 +786,6 @@
   "errors.op.invalid_weight": {
     "text": "le poids d'apparition {weight} n'est pas valable : {reason}",
     "from": "e836f1a4"
-  },
-  "errors.op.inverse_only": {
-    "text": "{op} sert uniquement d'inverse : c'est l'annulation qui l'écrit",
-    "from": "f32a98fc"
   },
   "errors.op.l_gate_opened": {
     "text": "la Porte-L s'est ouverte : l'issue est déjà apparue",
@@ -842,10 +826,6 @@
   "errors.op.megastructure_refused.habitat": {
     "text": "Impossible d'ajouter un habitat à cet endroit : {reason}",
     "from": "57be05b0"
-  },
-  "errors.op.megastructure_refused.planet": {
-    "text": "Impossible d'ajouter une planète à cet endroit : {reason}",
-    "from": "bb2c630c"
   },
   "errors.op.megastructure_refused.ring_world": {
     "text": "Impossible d'ajouter un anneau-monde à cet endroit : {reason}",
@@ -991,14 +971,6 @@
     "text": "Impossible de supprimer la planète {body} : {reason}",
     "from": "d35dc858"
   },
-  "errors.op.planet_model_index": {
-    "text": {
-      "one": "{class} a {n} modèle, la planète {body} ne peut donc pas prendre le modèle {entity}",
-      "many": "{class} a {n} de modèles, la planète {body} ne peut donc pas prendre le modèle {entity}",
-      "other": "{class} a {n} modèles, la planète {body} ne peut donc pas prendre le modèle {entity}"
-    },
-    "from": "802bce90"
-  },
   "errors.op.planet_occupied": {
     "text": "la planète {body} appartient au pays {owner} mais est contrôlée par le pays {controller}",
     "from": "2284a0a2"
@@ -1138,10 +1110,6 @@
   "errors.op.unknown_entity": {
     "text": "{entity} n'existe pas",
     "from": "f9f681d9"
-  },
-  "errors.op.unknown_event_target": {
-    "text": "la sauvegarde ne contient aucune cible d'événement {target}",
-    "from": "fede31cc"
   },
   "errors.op.unknown_nebula": {
     "text": "la nébuleuse {nebula} n'existe pas",
@@ -1463,10 +1431,6 @@
     "text": "la ruine d'un scénario n'accepte aucun nom",
     "from": "23040ac8"
   },
-  "errors.reason.ruin_no_construction": {
-    "text": "la ruine d'un scénario ne lance aucune construction à annuler",
-    "from": "092a2fc3"
-  },
   "errors.reason.ruin_owner": {
     "text": "la ruine d'un scénario n'a aucun propriétaire",
     "from": "c332ad38"
@@ -1743,10 +1707,6 @@
     "text": "le pays {country} porte déjà ce nom",
     "from": "411a6acb"
   },
-  "errors.unchanged.event_target_not_added": {
-    "text": "la cible d'événement {name} figurait dans le fichier à son ouverture, et seule une cible ajoutée peut être retirée",
-    "from": "bb896e0e"
-  },
   "errors.unchanged.event_target_saved": {
     "text": "la cible d'événement {name} est déjà enregistrée",
     "from": "c10408fe"
@@ -1822,14 +1782,6 @@
   "errors.unchanged.orbit_line_at": {
     "text": "{centre} a déjà une ligne d'orbite à l'orbite {orbit}",
     "from": "3f73d4cd"
-  },
-  "errors.unchanged.orbit_line_in_table": {
-    "text": "la ligne d'orbite {id} figure déjà dans la table",
-    "from": "59c402d7"
-  },
-  "errors.unchanged.orbit_line_no_slot": {
-    "text": "la ligne d'orbite {id} n'a aucun emplacement dans la table où être réécrite",
-    "from": "6a3fc2c7"
   },
   "errors.unchanged.parent": {
     "text": "la planète {body} a déjà ce parent",
@@ -1975,10 +1927,6 @@
     "text": "un fichier de drapeau",
     "from": "ea41cd56"
   },
-  "errors.what.flag_value": {
-    "text": "la valeur d'un flag",
-    "from": "90bab418"
-  },
   "errors.what.graphical_culture": {
     "text": "une culture graphique",
     "from": "90c3cb9a"
@@ -2011,17 +1959,9 @@
     "text": "un nom",
     "from": "36e96c62"
   },
-  "errors.what.name_block": {
-    "text": "un bloc de noms",
-    "from": "0faed8c4"
-  },
   "errors.what.name_key": {
     "text": "une clé de nom",
     "from": "b9505c14"
-  },
-  "errors.what.name_value": {
-    "text": "une valeur de nom",
-    "from": "bd3b5f08"
   },
   "errors.what.name_variable": {
     "text": "une variable de nom",

@@ -1,5 +1,5 @@
 //! Save planets copied as specs and pasted as new bodies, on the 4.x samples: the paste's
-//! diff, what the pasted bodies read back as, byte-exact undo and inverse, a copy taken from
+//! diff, what the pasted bodies read back as, byte-exact undo, a copy taken from
 //! the 4.4 sample into the 4.5 one, and what is refused.
 
 use sgf_core::entity::EntityKind;

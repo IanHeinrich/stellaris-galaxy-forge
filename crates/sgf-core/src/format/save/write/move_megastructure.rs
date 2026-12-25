@@ -1,5 +1,5 @@
-//! `MoveMegastructure`, which inverts to `RestoreEntities`: a `megastructures` row moved
-//! within its system, to a point of its own or onto another body.
+//! `MoveMegastructure`: a `megastructures` row moved within its system, to a point of its own
+//! or onto another body.
 //!
 //! The game keeps whatever x and y a row is given, and a row tied to a body stands at the
 //! body's point. What marks a tied structure on its body, the row the body names, the flags its
@@ -20,15 +20,13 @@ use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entity::write_entity_name;
 use crate::format::save::write::planet_entry::{body_is_star, named_entity, named_planet};
-use crate::format::save::write::restore::Saved;
 use crate::format::save::write::shared::name_row;
-use crate::format::save::{planet_entity, planet_statement, planet_system};
+use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{FURNACE_ENTITY, FURNACE_FLAG, named, polar};
 use crate::ops::{
-    BodyMarks, MegastructureEdit, MegastructurePlace, OpError, ParseAt, Plan, Planned, SavedTable,
-    Subject,
+    BodyMarks, MegastructureEdit, MegastructurePlace, OpError, ParseAt, Plan, SavedTable, Subject,
 };
 use crate::projections::read;
 use crate::session::Session;
@@ -60,7 +58,7 @@ pub(crate) fn plan_move(
     id: u32,
     at: MegastructurePlace,
     marks: &BodyMarks,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let doc = &s.doc;
     let tied = megastructure_links::read(doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
@@ -80,48 +78,26 @@ pub(crate) fn plan_move(
             return Err(refused(id, Message::new("errors.reason.move_untested")));
         }
     }
-    let mut saved = Saved::default();
-    saved.keep(doc, SavedTable::Megastructure, id, tied.anchor)?;
     plan.stale(Subject::System(system));
-    let description = match (tied.planet, at) {
-        (None, MegastructurePlace::Free { x, y }) => to_point(plan, s, &tied, system, (x, y))?,
-        (Some(from), MegastructurePlace::Body { body }) => to_body(
-            plan,
-            s,
-            &mut saved,
-            &tied,
-            (system, from),
-            (body, None),
-            marks,
-        )?,
+    match (tied.planet, at) {
+        (None, MegastructurePlace::Free { x, y }) => to_point(plan, s, &tied, system, (x, y)),
+        (Some(from), MegastructurePlace::Body { body }) => {
+            to_body(plan, s, &tied, (system, from), (body, None), marks)
+        }
         (Some(from), MegastructurePlace::Beside { body, x, y }) => {
             if !(x.is_finite() && y.is_finite()) {
                 return Err(OpError::NotFinite);
             }
-            to_body(
-                plan,
-                s,
-                &mut saved,
-                &tied,
-                (system, from),
-                (body, Some((x, y))),
-                marks,
-            )?
+            to_body(plan, s, &tied, (system, from), (body, Some((x, y))), marks)
         }
         (None, MegastructurePlace::Body { .. } | MegastructurePlace::Beside { .. }) => {
-            return Err(refused(id, Message::new("errors.reason.stays_in_space")));
+            Err(refused(id, Message::new("errors.reason.stays_in_space")))
         }
-        (Some(from), MegastructurePlace::Free { .. }) => {
-            return Err(refused(
-                id,
-                Message::new("errors.reason.stays_at_a_body").arg("body", named_planet(s, from)?),
-            ));
-        }
-    };
-    Ok(Planned {
-        inverse: saved.undoing(&description),
-        description,
-    })
+        (Some(from), MegastructurePlace::Free { .. }) => Err(refused(
+            id,
+            Message::new("errors.reason.stays_at_a_body").arg("body", named_planet(s, from)?),
+        )),
+    }
 }
 
 fn refused(megastructure: u32, reason: Message) -> OpError {
@@ -161,13 +137,11 @@ fn to_point(
         .arg("to", polar(to)))
 }
 
-/// "459.55 at 89.48°": a point's distance and angle about the star.
-/// Tie row `tied` to `body` in place of `from`, standing at `point` or at the body's point,
-/// keeping each entity rewritten in `saved`, and say what moved.
+/// Tie row `tied` to `body` in place of `from`, standing at `point` or at the body's point, and
+/// say what moved.
 fn to_body(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     tied: &Tied,
     (system, from): (u32, u32),
     (body, point): (u32, Option<(f64, f64)>),
@@ -261,17 +235,7 @@ fn to_body(
     edit.set_scalar(&[keys::PLANET], body.to_string())?;
     let at = point.unwrap_or(to_at);
     splice_coordinate(edit, at.0, at.1)?;
-    unlink_body(
-        plan,
-        s,
-        &[id],
-        &[id],
-        from,
-        &mut Some(&mut *saved),
-        Takes::Marks(marks),
-    )?;
-    let anchor = planet_statement(doc, body)?.ok_or(OpError::UnknownPlanet(body))?;
-    saved.keep(doc, SavedTable::Planet, body, anchor)?;
+    unlink_body(plan, s, &[id], &[id], from, Takes::Marks(marks))?;
     let edit = plan.edit_planet(doc, body, system)?;
     name_row(doc, edit, id)?;
     add_flags(edit, &carried, &place::planet::FLAGS)?;

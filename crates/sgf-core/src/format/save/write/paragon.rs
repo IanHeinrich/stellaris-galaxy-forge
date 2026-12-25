@@ -10,12 +10,11 @@ use crate::entity::facts::species::species_row;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::write::leader_roster::{Leader, check_new, write_new};
 use crate::format::save::write::place;
-use crate::format::save::write::restore::Saved;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::{deposits, event_target, flags, pending_event, variables};
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
-use crate::ops::{Emitted, FlagHolder, OpError, Plan, Planned, SavedTable};
+use crate::ops::{Emitted, FlagHolder, OpError, Plan};
 use crate::session::Session;
 use crate::views::leader_roster::{
     NewLeader, NewParagon, ParagonHints, ParagonPresence, ParagonSpecies,
@@ -38,7 +37,7 @@ pub(crate) fn plan_add(
     s: &Session,
     country: u32,
     paragon: &NewParagon,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let doc = &s.doc;
     let mut species = SlotTable::species(doc)?;
     let slot = species.append();
@@ -52,23 +51,17 @@ pub(crate) fn plan_add(
     check_absent(s, paragon)?;
 
     let id = write_new(plan, doc, country, &leader, Some(lines(paragon)))?;
-    let mut saved = Saved::default();
     if let ParagonSpecies::New(new) = &paragon.species {
-        saved.absent(SavedTable::Species, slot.id());
         let entry = |indent: &[u8]| species_entry(indent, slot.id(), new, &paragon.portrait);
         write_slot(plan, doc, slot, &mut species, Emitted::Record, entry)?;
     }
-    saved.keep_held(doc, SavedTable::Country, country)?;
-    saved.keep_held(doc, SavedTable::LastCreatedLeader, 0)?;
-    saved.absent(SavedTable::Leader, id);
     if let Some(name) = &paragon.event_target {
-        event_target::name_leader(plan, s, &mut saved, name, id)?;
+        event_target::name_leader(plan, s, name, id)?;
     }
     let mut held: Vec<&str> = s.graph.global_flags.iter().map(|f| &*f.name).collect();
     for flag in &paragon.global_flags {
         if !held.contains(&flag.as_str()) {
-            saved.keep_held(doc, SavedTable::GlobalFlags, 0)?;
-            flags::plan_add(plan, s, FlagHolder::Galaxy, flag, None)?;
+            flags::plan_add(plan, s, FlagHolder::Galaxy, flag)?;
             held.push(flag);
         }
     }
@@ -83,16 +76,11 @@ pub(crate) fn plan_add(
     let edit = plan.edit_country(doc, country)?;
     variables::add_missing(edit, &paragon.variables)?;
     pending_event::add(edit, country, &paragon.events)?;
-    let deposits = deposits::add_to_capital(plan, doc, country, &paragon.capital_deposits)?;
+    deposits::add_to_capital(plan, doc, country, &paragon.capital_deposits)?;
 
-    let description = Message::new("ops.added_paragon")
+    Ok(Message::new("ops.added_paragon")
         .arg("leader", named_leader(&s.graph.names, &paragon.name, id))
-        .arg("empire", named_country(&s.graph, country));
-    let undone = Message::new("ops.undid").arg("edit", description.clone());
-    Ok(Planned {
-        inverse: deposits::with_removals(&deposits, vec![saved.undoing(&description)], undone),
-        description,
-    })
+        .arg("empire", named_country(&s.graph, country)))
 }
 
 /// `paragon` as a leader of species `species`, whose look the game writes with the first of

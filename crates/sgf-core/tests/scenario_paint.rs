@@ -112,7 +112,7 @@ fn the_players_seat_carries_its_marker_and_is_rewritten_whole() {
     );
     session.undo().expect("undo").expect("an op to undo");
 
-    let result = session
+    session
         .apply(Op::SetSpawnWeight {
             system: 1,
             base: None,
@@ -120,7 +120,6 @@ fn the_players_seat_carries_its_marker_and_is_rewritten_whole() {
         .expect("clear the weight of the player's seat");
     assert_eq!(session.graph().systems[&1].spawn_script, None);
     assert_eq!(session.graph().systems[&1].spawn_weight, None);
-    assert_eq!(result.inverse, set(1, player(1)));
     session.undo().expect("undo").expect("an op to undo");
     assert_eq!(session.graph().systems[&1].spawn_script, player(1));
     session.undo().expect("undo").expect("an op to undo");
@@ -367,8 +366,7 @@ fn a_first_player_marker_without_the_host_flag_is_still_the_players_seat() {
     session.save_as(&path).expect("save_as");
     assert_eq!(std::fs::read(&path).unwrap(), original);
 
-    let result = session.apply(set(1, player(4))).expect("rewrite the seat");
-    assert_eq!(result.inverse, set(1, player(1)));
+    session.apply(set(1, player(4))).expect("rewrite the seat");
     let text = common::text(&session);
     assert!(!text.contains(legacy));
     assert!(text.contains(

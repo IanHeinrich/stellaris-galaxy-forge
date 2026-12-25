@@ -19,10 +19,9 @@ pub use systems::GALAXY_REACH;
 
 use std::collections::BTreeSet;
 
-use crate::cst::{self, Node};
+use crate::cst::Node;
 use crate::emit::coord;
 use crate::entity::views::{EntityAddr, EntityKind};
-use crate::keys;
 use crate::lexer::closing_quote;
 use crate::message::{Message, MessageArg, MessageList};
 use crate::number;
@@ -140,53 +139,6 @@ pub(crate) fn check_text(what: &'static str, text: &str, form: Form) -> Result<(
 /// the rule.
 pub(crate) fn check_name(name: &str) -> Result<(), OpError> {
     check_text("errors.what.name", name, Form::Quoted)
-}
-
-/// Refuse a name's value given whole unless `name=<value>` reads as one statement to its
-/// end. The lexer runs an unterminated quote to the end of its input, so a quoted value is
-/// checked for its closing quote too. A `block` must also be a `{ … }` naming a key.
-pub(crate) fn check_name_value(value: &str, block: bool) -> Result<(), OpError> {
-    let what = if block {
-        "errors.what.name_block"
-    } else {
-        "errors.what.name_value"
-    };
-    check_value_as(what, value, |named, src| {
-        !block
-            || named.scalar_span().is_none()
-                && !NameTemplate::parse(named, src).key.is_empty()
-                && value.ends_with('}')
-    })
-}
-
-/// Refuse a value, named `what` in the error, given whole unless `key=<value>` reads as one
-/// statement to its end, as [`check_name_value`] checks a name's.
-pub(crate) fn check_value(what: &'static str, value: &str) -> Result<(), OpError> {
-    check_value_as(what, value, |_, _| true)
-}
-
-/// [`check_value`], with `fits` asked of the statement too.
-fn check_value_as(
-    what: &'static str,
-    value: &str,
-    fits: impl Fn(&Node, &[u8]) -> bool,
-) -> Result<(), OpError> {
-    if value.trim().is_empty() {
-        return Err(OpError::EmptyText { what });
-    }
-    let text = format!("{}={value}", keys::NAME);
-    let src = text.as_bytes();
-    let whole = cst::parse(src, 0).is_ok_and(|root| match root.children() {
-        [named] => named.span().end == src.len() && !open_quote(named, src) && fits(named, src),
-        _ => false,
-    });
-    if !whole {
-        return Err(OpError::InvalidText {
-            what,
-            text: value.to_owned(),
-        });
-    }
-    Ok(())
 }
 
 /// Whether `node` is a quoted scalar that never closes its quote.

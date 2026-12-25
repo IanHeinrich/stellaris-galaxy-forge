@@ -10,7 +10,7 @@ use crate::entity::facts::species::species_row;
 use crate::entity::facts::{other, reference};
 use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::write::flags::today;
-use crate::format::save::write::restore::{Found, live};
+use crate::format::save::write::table_rows::{Found, live};
 use crate::keys;
 use crate::ops::SavedTable;
 use crate::ops::rules::shown_name;

@@ -59,7 +59,7 @@ fn created_by(name: &str, kind: DocumentKind) -> Created {
         },
         // The star and three planets, in the slots the nine bodies before them gave back.
         ("ReplaceSystemFromSpec", Save) => planets(NEXT_PLANET_4_4..NEXT_PLANET_4_4 + 4),
-        ("AddBody" | "AddHabitat" | "AddSpawnedPlanet", Save) => planets([DEAD_SLOT]),
+        ("AddBody" | "AddHabitat", Save) => planets([DEAD_SLOT]),
         // Three segments of the finished section and three of the damaged one, and the rows of
         // the frame and the ruin.
         ("AddRingWorld", Save) => Created {
@@ -84,9 +84,7 @@ fn created_by(name: &str, kind: DocumentKind) -> Created {
 
 /// Apply `op`, which creates `expected`; its undo reports nothing and its redo the same.
 fn assert_creates(session: &mut Session, name: &str, op: Op, expected: &Created) {
-    let applied = session
-        .apply_inverse(op)
-        .unwrap_or_else(|e| panic!("{name}: {e}"));
+    let applied = session.apply(op).unwrap_or_else(|e| panic!("{name}: {e}"));
     assert_eq!(&applied.created, expected, "{name}: the apply");
     let undone = session.undo().expect("undo").expect("an op to undo");
     assert_eq!(undone.created, Created::default(), "{name}: the undo");

@@ -34,7 +34,7 @@ export const SAVE_BODY_OPS: BodyOps<SaveRowRefs> = {
   rename(body, text, current) {
     const name = text.trim();
     if (name === "" || name === current) return null;
-    return { type: "RenameBody", body, name: { Literal: name } };
+    return { type: "RenameBody", body, name };
   },
   setSize(body, { min, max }, current) {
     if (min !== max || !Number.isInteger(min) || min < 1 || min === current) return null;

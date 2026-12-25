@@ -2,7 +2,7 @@
 //! a centre star and two companions at 220 with planets and moons of their own, and Alpha
 //! Centauri's (4.4 sample, system 278), with fixed star names, a star at a negative orbit
 //! and an anomaly on a companion's planet. Each is written as the game writes the system it
-//! copies, reads back exactly for a removal's and a reroll's inverse, and refuses a star
+//! copies, comes back exactly when a removal or a reroll is undone, and refuses a star
 //! anywhere but about the centre.
 
 use sgf_core::entity::get_planet_page;
@@ -404,9 +404,9 @@ fn a_spec_with_a_field_the_spec_lacks_is_refused() {
 }
 
 /// Each shape, on both samples, added, rolled plain and back from its spec, rolled as itself and
-/// removed: each inverse reads the spec back exactly and each roll back writes the text back.
+/// removed: each roll back writes the text back, and the removal leaves the save as it was.
 #[test]
-fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
+fn each_shape_is_rolled_back_from_its_spec_and_removed() {
     for (label, shape) in SHAPES {
         for sample in &SAMPLES {
             let (mut session, at, id) = opened(sample);
@@ -418,24 +418,13 @@ fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
                 name: spec.name.clone(),
                 ..rerolled(at.clone())
             };
-            let result = consistent_step(
+            consistent_step(
                 &mut session,
                 "reroll plain",
                 Op::ReplaceSystemFromSpec {
                     system: id,
                     spec: plain,
                 },
-            );
-            let Op::ReplaceSystemFromSpec { spec: back, .. } = &result.inverse else {
-                panic!("{:?}", result.inverse);
-            };
-            assert_eq!(
-                back,
-                &SystemSpec {
-                    lanes: back.lanes.clone(),
-                    ..spec.clone()
-                },
-                "{label} on {id}"
             );
             let again = Op::ReplaceSystemFromSpec {
                 system: id,
@@ -457,13 +446,12 @@ fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
                 "{label} on {id}"
             );
 
-            let result = consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
+            consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
             assert_eq!(
                 current(&session),
                 session.doc().original(),
                 "{label} on {id}"
             );
-            assert_eq!(result.inverse, add(spec), "{label} on {id}");
         }
     }
 }

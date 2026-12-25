@@ -84,9 +84,6 @@ impl Session {
         if let Err(error) = op.check_kind(self.kind()) {
             return Some(error.message());
         }
-        if let Err(error) = op.check_sendable() {
-            return Some(error.message());
-        }
         if let Some(error) = self.turned_off(op) {
             return Some(error.message());
         }
@@ -158,10 +155,7 @@ impl Session {
                 }
             }
             Some(Err(error)) => Err(error),
-            None => self
-                .format()
-                .write(&mut Plan::new(), self, op)
-                .map(|planned| planned.description),
+            None => self.format().write(&mut Plan::new(), self, op),
         }
     }
 }

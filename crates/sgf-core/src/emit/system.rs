@@ -11,9 +11,9 @@ use crate::projections::name::NameTemplate;
 pub(crate) const STAR_CARRIER_FLAGS: u32 = 3;
 const BODY_CARRIER_FLAGS: u32 = 1;
 /// The `binary_flags` bits of a body: a name fixed by its layout, a model its layout set in
-/// `entity_name`, `prevent_anomaly`, a ring and a moon. The game sets 64 beside any of them, and writes no
-/// `binary_flags` when none is set. A model set by an event's `set_planet_entity` has no bit
-/// 2, and the game draws `entity_name` either way.
+/// `entity_name`, `prevent_anomaly`, a ring and a moon. The game sets 64 beside any of them, and
+/// writes no `binary_flags` when none is set. A model set by an event's `set_planet_entity` has no
+/// bit 2, and the game draws `entity_name` either way.
 pub(crate) const FIXED_NAME_FLAG: u32 = 1;
 pub(crate) const ENTITY_NAME_FLAG: u32 = 2;
 /// The bit the first survey after the start sets. A body its own empire lists from the start
@@ -138,8 +138,6 @@ pub struct SpawnedEntry<'a> {
     pub flags: &'a [String],
     pub flag_date: &'a str,
     pub entity_name: Option<&'a str>,
-    /// The picture shown in place of its class's.
-    pub picture: Option<&'a str>,
     pub megastructure_icon: bool,
     /// Timed modifiers, each with its days.
     pub modifiers: &'a [(&'a str, i32)],
@@ -160,7 +158,6 @@ pub fn spawned_entry(indent: &[u8], s: &SpawnedEntry<'_>) -> Vec<u8> {
             flags: s.flags,
             flag_date: s.flag_date,
             entity_name: s.entity_name,
-            picture: s.picture,
             ..Entry::new(s.id, s.class, s.size, s.name, (s.x, s.y), s.system, s.orbit)
         },
     )

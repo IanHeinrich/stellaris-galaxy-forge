@@ -1,7 +1,7 @@
 //! Deleting a system a 4.6 save held: the four writes the game's own removal leaves, the ids
 //! the save takes afterwards, and byte-exact undo.
 
-use sgf_core::ops::{NewBody, Op, OpError, SavedTable};
+use sgf_core::ops::{NewBody, Op, OpError};
 use sgf_core::session::Session;
 use sgf_core::validate::IssueCode;
 use sgf_core::views::OrbitPlacement;
@@ -381,20 +381,4 @@ fn an_added_system_is_removed() {
         consistent_step(&mut session, sample.label, delete(sample.id));
         assert_eq!(current(&session), session.doc().original());
     }
-}
-
-/// The inverse keeps what it rewrote and no more: the system, its neighbour, its planets and
-/// the clusters.
-#[test]
-fn the_inverse_writes_back_only_what_the_deletion_rewrote() {
-    let mut session = open_4_6();
-    let result = session.apply(delete(OCCIDAN)).expect("delete");
-    let Op::RestoreEntities { entities, .. } = result.inverse else {
-        panic!("{:?}", result.inverse);
-    };
-    let kept: Vec<(SavedTable, u32)> = entities.iter().map(|e| (e.table, e.id)).collect();
-    let mut expected = vec![(SavedTable::System, OCCIDAN), (SavedTable::System, BESIDE)];
-    expected.extend((5439..=5448).map(|planet| (SavedTable::Planet, planet)));
-    expected.push((SavedTable::Clusters, 0));
-    assert_eq!(kept, expected);
 }

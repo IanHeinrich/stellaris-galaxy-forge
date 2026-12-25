@@ -627,10 +627,6 @@
     "text": "모든 항로가 이미 게임이 쓰는 길이입니다",
     "from": "c636641b"
   },
-  "errors.op.ambient_slot_taken": {
-    "text": "배경 물체 {object}(을)를 되돌려 쓸 수 없음: 자리가 이미 차 있음",
-    "from": "dd554e47"
-  },
   "errors.op.anomaly_absent": {
     "text": "행성 {body}에 이상 현상이 없습니다",
     "from": "d5163e14"
@@ -703,10 +699,6 @@
     "text": "공용 자리에는 플레이어 자리로 만드는 표식이 없습니다. 1번 플레이어, 태양계 또는 예약 자리를 고르십시오",
     "from": "4917a335"
   },
-  "errors.op.entity_mismatch": {
-    "text": "{entity}의 텍스트가 해당 ID의 엔티티 하나가 아님",
-    "from": "1bf87639"
-  },
   "errors.op.fe_link_id_out_of_range": {
     "text": "몰락한 제국 연결 ID {id}(이)가 모드가 읽는 범위({most})를 벗어남",
     "from": "ec826714"
@@ -763,10 +755,6 @@
     "text": "안쪽 반경은 성계의 천체와 소행성대가 닿는 {least} 아래로 내릴 수 없습니다",
     "from": "f055a3da"
   },
-  "errors.op.invalid_cloud_type": {
-    "text": "성운 구름 유형이 아님: {kind}",
-    "from": "1caef6b6"
-  },
   "errors.op.invalid_length": {
     "text": "길이 {length}(이)가 올바르지 않음: {reason}",
     "from": "51cd04f1"
@@ -786,10 +774,6 @@
   "errors.op.invalid_weight": {
     "text": "시작 가중치 {weight}(이)가 올바르지 않음: {reason}",
     "from": "e836f1a4"
-  },
-  "errors.op.inverse_only": {
-    "text": "{op}(은)는 실행 취소 전용입니다. 실행 취소로 되돌려 씁니다",
-    "from": "f32a98fc"
   },
   "errors.op.l_gate_opened": {
     "text": "게이트가 열렸습니다: 결과가 이미 생성됨",
@@ -830,10 +814,6 @@
   "errors.op.megastructure_refused.habitat": {
     "text": "그곳에 거주지를 추가할 수 없습니다: {reason}",
     "from": "57be05b0"
-  },
-  "errors.op.megastructure_refused.planet": {
-    "text": "그곳에 행성을 추가할 수 없습니다: {reason}",
-    "from": "bb2c630c"
   },
   "errors.op.megastructure_refused.ring_world": {
     "text": "그곳에 링 월드를 추가할 수 없습니다: {reason}",
@@ -977,12 +957,6 @@
     "text": "행성 {body}(을)를 삭제할 수 없습니다: {reason}",
     "from": "d35dc858"
   },
-  "errors.op.planet_model_index": {
-    "text": {
-      "other": "{class}에는 모델이 {n}개 있어 행성 {body}에 모델 {entity}(을)를 쓸 수 없습니다"
-    },
-    "from": "802bce90"
-  },
   "errors.op.planet_occupied": {
     "text": "행성 {body}의 소유자는 국가 {owner}이고 통제자는 국가 {controller}입니다",
     "from": "2284a0a2"
@@ -1118,10 +1092,6 @@
   "errors.op.unknown_entity": {
     "text": "존재하지 않는 엔티티: {entity}",
     "from": "f9f681d9"
-  },
-  "errors.op.unknown_event_target": {
-    "text": "저장 게임에 없는 이벤트 대상: {target}",
-    "from": "fede31cc"
   },
   "errors.op.unknown_nebula": {
     "text": "존재하지 않는 성운: {nebula}",
@@ -1441,10 +1411,6 @@
     "text": "시나리오의 폐허에는 이름을 붙일 수 없음",
     "from": "23040ac8"
   },
-  "errors.reason.ruin_no_construction": {
-    "text": "시나리오의 폐허에는 되돌릴 건설이 없음",
-    "from": "092a2fc3"
-  },
   "errors.reason.ruin_owner": {
     "text": "시나리오의 폐허에는 소유자가 없음",
     "from": "c332ad38"
@@ -1713,10 +1679,6 @@
     "text": "국가 {country}의 이름이 이미 그러함",
     "from": "411a6acb"
   },
-  "errors.unchanged.event_target_not_added": {
-    "text": "이벤트 대상 {name}(은)는 파일을 열 때 있던 것이며, 추가한 것만 제거할 수 있음",
-    "from": "bb896e0e"
-  },
   "errors.unchanged.event_target_saved": {
     "text": "이벤트 대상 {name}(은)는 이미 저장됨",
     "from": "c10408fe"
@@ -1792,14 +1754,6 @@
   "errors.unchanged.orbit_line_at": {
     "text": "{centre}에 이미 궤도 {orbit}의 궤도선이 있음",
     "from": "3f73d4cd"
-  },
-  "errors.unchanged.orbit_line_in_table": {
-    "text": "궤도선 {id}(이)가 이미 표에 있음",
-    "from": "59c402d7"
-  },
-  "errors.unchanged.orbit_line_no_slot": {
-    "text": "궤도선 {id}(을)를 되돌려 쓸 표의 자리가 없음",
-    "from": "6a3fc2c7"
   },
   "errors.unchanged.parent": {
     "text": "행성 {body}의 부모가 이미 그것임",
@@ -1943,10 +1897,6 @@
     "text": "깃발 파일",
     "from": "ea41cd56"
   },
-  "errors.what.flag_value": {
-    "text": "플래그 값",
-    "from": "90bab418"
-  },
   "errors.what.graphical_culture": {
     "text": "그래픽 문화",
     "from": "90c3cb9a"
@@ -1979,17 +1929,9 @@
     "text": "이름",
     "from": "36e96c62"
   },
-  "errors.what.name_block": {
-    "text": "이름 블록",
-    "from": "0faed8c4"
-  },
   "errors.what.name_key": {
     "text": "이름 키",
     "from": "b9505c14"
-  },
-  "errors.what.name_value": {
-    "text": "이름 값",
-    "from": "bd3b5f08"
   },
   "errors.what.name_variable": {
     "text": "이름 변수",

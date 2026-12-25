@@ -1,18 +1,16 @@
 //! The examples of the ops on stars, bodies, empires, belts and wormholes, and the batch.
 use sgf_core::format::scenario::placed::{STAR_BODY, ambient_object_id, ruin_id};
-use sgf_core::message::Message;
 use sgf_core::ops::{
     ClassChange, EmpireFlag, EventTargetOf, FlagHolder, GalaxySetting, MapColorPair,
-    MegastructurePlace, NebulaFootprint, NewBypass, NewMegastructure, NewName, NewPlanet, Op,
-    Parent, PlanetClassRule, PreFtlRemains, SavedEntity, SavedTable, StarBody, SystemHeight,
+    MegastructurePlace, NewBypass, NewMegastructure, Op, Parent, PlanetClassRule, PreFtlRemains,
+    StarBody, SystemHeight,
 };
 use sgf_core::projections::galaxy::LGateOutcome;
 
 use super::precursors::{add_vultaum, remove_vultaum};
 
 use super::{
-    ADDED_BODY, ADDED_EVENT_TARGET, ADDED_MEGASTRUCTURE, Example, PLACING_SYSTEM, chors_ring,
-    chors_ring_removal, meissa_v, sol_habitat, sol_shipyard,
+    ADDED_BODY, ADDED_MEGASTRUCTURE, Example, PLACING_SYSTEM, chors_ring, meissa_v, sol_habitat,
 };
 
 /// The ruin [`PLACING_SYSTEM`]'s `effect` block places.
@@ -25,14 +23,6 @@ fn placing_ambient_object() -> u32 {
     ambient_object_id(PLACING_SYSTEM, 0).expect("an id")
 }
 
-/// The ring planet [`sol_shipyard`] spawns round its planet.
-fn shipyard_ring() -> NewPlanet {
-    let Op::AddMegastructure { spec, .. } = sol_shipyard() else {
-        unreachable!("sol_shipyard adds a megastructure");
-    };
-    spec.planet.expect("a planet")
-}
-
 pub(super) fn examples() -> Vec<Example> {
     vec![
         Example::save(Op::SetLGateOutcome {
@@ -40,13 +30,6 @@ pub(super) fn examples() -> Vec<Example> {
         }),
         Example::save(Op::SetGalaxySetting {
             setting: GalaxySetting::Difficulty("cadet".to_owned()),
-        }),
-        Example::save(Op::RestoreGalaxySetting {
-            description: Message::new("ops.set_galaxy_setting")
-                .arg("setting", Message::new("ops.galaxy_setting.crises"))
-                .arg("value", "2"),
-            key: "crises".to_owned(),
-            text: Some("2.00".to_owned()),
         }),
         Example::save_4_5(Op::SetDate {
             date: "2301.03.25".parse().expect("a date"),
@@ -57,7 +40,6 @@ pub(super) fn examples() -> Vec<Example> {
             bodies: vec![StarBody {
                 body: 748,
                 class: "pc_pulsar".to_owned(),
-                picture: None,
             }],
         }),
         Example::save(Op::SetBodySize {
@@ -80,14 +62,12 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save_4_5(Op::AddAnomaly {
             body: 3,
             category: "asteroid_uninhabitable_category".to_owned(),
-            found_by: None,
         }),
         Example::save_4_5(Op::RemoveAnomaly { body: 185 }),
         Example::save_4_5(Op::SetSurveyed {
             country: 0,
             body: 585,
             surveyed: true,
-            marks: None,
         }),
         Example::save(Op::SetSurveyedBodies {
             country: 17,
@@ -101,11 +81,6 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save_4_5(Op::AddVisitedSystems {
             country: 0,
             systems: vec![12, 11],
-        }),
-        // The last one visited, so that the inverse puts it back where it was.
-        Example::save_4_5(Op::RemoveVisitedSystem {
-            country: 0,
-            system: 408,
         }),
         Example::save_4_5(Op::SetEmpireMapColors {
             country: 1,
@@ -137,8 +112,6 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save(Op::RenameEmpire {
             country: 0,
             name: "Sgf Dominion".to_owned(),
-            value: None,
-            custom_name: true,
         }),
         Example::save(Op::SetStoredResource {
             country: 0,
@@ -218,8 +191,6 @@ pub(super) fn examples() -> Vec<Example> {
             system: 217,
             orbit: 50.0,
             around: None,
-            line: None,
-            coordinate: None,
         }),
         Example::save_4_6(Op::RemoveOrbitalLine {
             system: 349,
@@ -232,14 +203,6 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save(Op::SetNebulaTurbulent {
             nebula: 0,
             turbulent: true,
-        }),
-        Example::save(Op::SetNebulaFootprints {
-            footprints: vec![NebulaFootprint {
-                system: 108,
-                cloud: None,
-                cloaking: false,
-                turbulent: false,
-            }],
         }),
         Example::save_4_5(Op::MoveBody {
             system: 1,
@@ -289,7 +252,6 @@ pub(super) fn examples() -> Vec<Example> {
                 change: ClassChange::Any,
                 models: 3,
             },
-            look: None,
         }),
         Example::save_4_5(Op::AddBelt {
             system: 140,
@@ -328,7 +290,7 @@ pub(super) fn examples() -> Vec<Example> {
         Example::save_4_6(Op::DeleteFleet { fleet: 170 }),
         Example::save_4_5(Op::RenameBody {
             body: 140,
-            name: NewName::Literal("Nova Terra".to_owned()),
+            name: "Nova Terra".to_owned(),
         }),
         Example::save(Op::RemoveColony { body: 217 }),
         Example::save(Op::DeleteBody { body: 12 }),
@@ -342,53 +304,10 @@ pub(super) fn examples() -> Vec<Example> {
             radius: None,
             rings: None,
         }),
-        Example::save_4_5(Op::RestoreEntities {
-            description: sgf_core::message::Message::new("ops.restored")
-                .arg("what", "construction queue 0"),
-            entities: vec![SavedEntity {
-                table: SavedTable::ConstructionQueue,
-                id: 0,
-                text: "0=
-			{
-				owner=4294967295
-				location=
-				{
-					type=2
-					id=2
-				}
-				simultaneous=1
-				type=planet
-			}"
-                .to_owned(),
-            }],
-        })
-        .and_scenario(Op::RestoreEntities {
-            description: sgf_core::message::Message::new("ops.removed_modifier")
-                .arg("modifier", "pulsar_radiation")
-                .arg("body", "system #11"),
-            entities: vec![SavedEntity {
-                table: SavedTable::System,
-                id: PLACING_SYSTEM,
-                text: concat!(
-                    "system = { id = \"11\" position = { x = -150 y = -30 } effect = { ",
-                    "spawn_megastructure = { type = \"gateway_ruined\" orbit_distance = 60 ",
-                    "orbit_angle = 90 random_pos = no } ",
-                    "create_ambient_object = { type = \"derelict_ship_object\" location = this } ",
-                    "last_created_ambient_object = { set_location = { target = prev distance = 30 ",
-                    "angle = 0 } } } }",
-                )
-                .to_owned(),
-            }],
-        }),
         Example::save_4_5(meissa_v()),
         Example::added_body(Op::RemoveBody { body: ADDED_BODY }),
         Example::save_4_5(sol_habitat()),
-        Example::save_4_5(Op::AddSpawnedPlanet {
-            body: 4,
-            planet: shipyard_ring(),
-        }),
         Example::save_4_5(chors_ring(Some(0))),
-        Example::added_ring_world(chors_ring_removal()),
         Example::save(Op::AddDigSite {
             body: 749,
             site_type: "site_lost_moments".to_owned(),
@@ -399,13 +318,9 @@ pub(super) fn examples() -> Vec<Example> {
             name: "sgf_other_target".to_owned(),
             target: EventTargetOf::Body { body: 749 },
         }),
-        Example::added_event_target(Op::RemoveEventTarget {
-            name: ADDED_EVENT_TARGET.to_owned(),
-        }),
         Example::save(Op::AddFlag {
             holder: FlagHolder::Body { body: 749 },
             name: "sgf_example_flag".to_owned(),
-            value: None,
         }),
         Example::save(Op::RemoveFlag {
             holder: FlagHolder::Galaxy,
@@ -435,15 +350,9 @@ pub(super) fn examples() -> Vec<Example> {
         }),
         Example::added_megastructure(Op::RemoveMegastructure {
             megastructure: ADDED_MEGASTRUCTURE,
-            construction: None,
-            left_out: 0,
-            body_flags: None,
         })
         .and_scenario(Op::RemoveMegastructure {
             megastructure: placing_ruin(),
-            construction: None,
-            left_out: 0,
-            body_flags: None,
         }),
         Example::save_4_5(Op::MoveMegastructure {
             megastructure: 4,

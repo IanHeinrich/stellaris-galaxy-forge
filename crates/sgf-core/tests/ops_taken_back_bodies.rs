@@ -1,6 +1,6 @@
 //! What takes back the edits of bodies, empires and leaders, for `ops_taken_back`.
 
-use sgf_core::ops::{EmpireFlag, NewName, Op, Parent, StarBody};
+use sgf_core::ops::{EmpireFlag, Op, Parent, StarBody};
 use sgf_core::session::{OpResult, Session};
 use sgf_core::views::OrbitPlacement;
 
@@ -48,7 +48,6 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             vec![Op::AddAnomaly {
                 body,
                 category: "AIANOM_RESEARCHDEPO_CAT".to_owned(),
-                found_by: None,
             }],
         ),
         Op::SetSurveyed {
@@ -62,7 +61,6 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
                 country,
                 body,
                 surveyed: !surveyed,
-                marks: None,
             }],
         ),
         Op::SetSurveyedBodies {
@@ -93,8 +91,6 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             vec![Op::RenameEmpire {
                 country,
                 name: "United Nations of Earth 2".to_owned(),
-                value: None,
-                custom_name: true,
             }],
         ),
         Op::SetStoredResource {
@@ -183,8 +179,6 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
                 system,
                 orbit: 30.0,
                 around: None,
-                line: None,
-                coordinate: None,
             }],
         ),
         Op::MoveBody { system, body, .. } => {
@@ -243,13 +237,12 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             body,
             from: to,
             to: from,
-            look: None,
         }]),
         Op::RenameBody { body, .. } => But(
             A_TYPED_NAME,
             vec![Op::RenameBody {
                 body,
-                name: NewName::Literal("Shuckon I".to_owned()),
+                name: "Shuckon I".to_owned(),
             }],
         ),
         Op::AddBelt { system, .. } => Exactly(vec![Op::RemoveBelt { system, index: 2 }]),
@@ -305,11 +298,7 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         Op::AddFlag { holder, name, .. } => Exactly(vec![Op::RemoveFlag { holder, name }]),
         Op::RemoveFlag { holder, name } => But(
             "a new flag goes last, with the save's own date",
-            vec![Op::AddFlag {
-                holder,
-                name,
-                value: None,
-            }],
+            vec![Op::AddFlag { holder, name }],
         ),
         Op::AddPrecursor { .. } => Exactly(vec![precursors::remove_vultaum()]),
         Op::RemovePrecursor { .. } => Exactly(vec![precursors::add_vultaum()]),

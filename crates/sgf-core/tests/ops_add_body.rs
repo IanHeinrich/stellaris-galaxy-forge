@@ -1,5 +1,5 @@
 //! A planet or moon added to a save system, on the 4.x samples: each add's diff, the name it
-//! is numbered with, byte-exact undo, the inverse that takes it out again, and what is
+//! is numbered with, byte-exact undo, the removal that takes it out again, and what is
 //! refused.
 
 use sgf_core::entity::EntityKind;
@@ -95,7 +95,6 @@ fn a_planet_added_to_an_unowned_system_takes_the_next_numeral() {
              with 1 deposit"
         )
     );
-    assert_eq!(result.inverse, Op::RemoveBody { body: id });
     let entry = common::entity_text(&session, EntityKind::Planet, id);
     assert!(entry.contains("key=\"Meissa\""), "{entry}");
     assert_eq!(numerals(&entry), ["V"]);
@@ -120,7 +119,6 @@ fn moons_added_to_a_planet_are_lettered_in_turn() {
             "Added moon Meissa IV a #{a} of Meissa IV #138 in Meissa #408 (pc_barren, size 6) at orbit 15 at 90°"
         )
     );
-    assert_eq!(first.inverse, Op::RemoveBody { body: a });
     assert!(
         text(&session).contains("\t\tinner_radius=175\n\t\touter_radius=275\n"),
         "the radii stay"

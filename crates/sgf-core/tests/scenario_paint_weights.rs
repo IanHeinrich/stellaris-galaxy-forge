@@ -16,7 +16,7 @@ use common::paint::{reserved, script, set};
 #[test]
 fn clearing_the_plain_weight_of_a_scripted_system_removes_its_block() {
     let mut session = PAINTED.open();
-    let result = snapshot_step(
+    snapshot_step(
         &mut session,
         "clear_weight_2",
         Op::SetSpawnWeight {
@@ -29,7 +29,6 @@ fn clearing_the_plain_weight_of_a_scripted_system_removes_its_block() {
     assert_eq!(system.spawn_weight, None);
 
     let seat = set(2, script(reserved("a"), 2));
-    assert_eq!(result.inverse, seat, "the script, not a bare weight of 0");
     session.apply(seat).expect("seat it again");
     assert_eq!(
         session.graph().systems[&2].spawn_script,
@@ -38,19 +37,12 @@ fn clearing_the_plain_weight_of_a_scripted_system_removes_its_block() {
     assert_eq!(common::current(&session), PAINTED.bytes());
 
     let mut session = PAINTED.open();
-    let result = session
+    session
         .apply(Op::SetSpawnWeight {
             system: 10,
             base: None,
         })
         .expect("nothing to clear");
-    assert_eq!(
-        result.inverse,
-        Op::SetSpawnWeight {
-            system: 10,
-            base: None
-        }
-    );
 }
 
 /// Clearing a scripted seat among plain weights inverts to a batch: the script comes
@@ -59,26 +51,13 @@ fn clearing_the_plain_weight_of_a_scripted_system_removes_its_block() {
 fn clearing_a_scripted_seat_among_plain_weights_inverts_each_its_own_way() {
     let entries = vec![(2, None), (10, Some(1.0))];
     let mut session = PAINTED.open();
-    let result = snapshot_step(
+    snapshot_step(
         &mut session,
         "clear_weights_2_and_10",
         spawn_weights(entries),
     );
     assert_eq!(session.graph().systems[&2].spawn_script, None);
     assert_eq!(session.graph().systems[&10].spawn_weight, Some(1.0));
-    assert_eq!(
-        result.inverse,
-        Op::Batch {
-            description: sgf_core::message::Message::new("ops.set_spawn_weights").count(2),
-            ops: vec![
-                Op::SetSpawnWeight {
-                    system: 10,
-                    base: None
-                },
-                set(2, script(reserved("a"), 2)),
-            ],
-        }
-    );
     let bare = Op::SetSpawnWeight {
         system: 10,
         base: None,

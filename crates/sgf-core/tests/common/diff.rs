@@ -18,10 +18,9 @@ use super::line_diff::{line_diff, middle, renumbered};
 use super::references::assert_consistent;
 use super::{current, holds, issues_at_open, reprojected};
 
-/// Description, the systems the op touched, the inverse, the issues that name one of
-/// those systems or the galaxy as a whole and were not there, word for word, when the
-/// document opened,
-/// and the unified diff (3 lines of context).
+/// Description, the systems the op touched, the issues that name one of those systems or the
+/// galaxy as a whole and were not there, word for word, when the document opened, and the
+/// unified diff (3 lines of context).
 pub fn report(session: &Session, result: &OpResult) -> String {
     let mut out = report_head(session, result);
     write!(out, "{}", unified_diff(session, None)).unwrap();
@@ -38,7 +37,6 @@ fn report_head(session: &Session, result: &OpResult) -> String {
     let mut out = String::new();
     writeln!(out, "{}", result.entry.description).unwrap();
     writeln!(out, "touched: {:?}", result.touched).unwrap();
-    writeln!(out, "inverse: {}", inverse_text(&result.inverse)).unwrap();
     let mut others = 0;
     for issue in &result.issues {
         let about_the_galaxy = issue.systems.is_empty();
@@ -55,12 +53,11 @@ fn report_head(session: &Session, result: &OpResult) -> String {
     out
 }
 
-/// Description, inverse and the unified diff, for the ops whose subject is the text they
-/// write rather than the systems they touch.
+/// Description and the unified diff, for the ops whose subject is the text they write rather
+/// than the systems they touch.
 pub fn plain_report(session: &Session, result: &OpResult) -> String {
     let mut out = String::new();
     writeln!(out, "{}", result.entry.description).unwrap();
-    writeln!(out, "inverse: {}", inverse_text(&result.inverse)).unwrap();
     write!(out, "{}", unified_diff(session, None)).unwrap();
     write!(out, "{}", meta_diff(session)).unwrap();
     out
@@ -81,15 +78,14 @@ pub fn meta_diff(session: &Session) -> String {
     )
 }
 
-/// Apply `op` and describe it: its description, its inverse, the renumbering it made if
-/// any, and the unified diff it wrote against the bytes it found.
+/// Apply `op` and describe it: its description, the renumbering it made if any, and the unified
+/// diff it wrote against the bytes it found.
 pub fn step_report(session: &mut Session, op: Op) -> String {
     let before = String::from_utf8_lossy(&current(session)).into_owned();
     let result = session.apply(op).expect("apply");
     let after = String::from_utf8_lossy(&current(session)).into_owned();
     let mut out = String::new();
     writeln!(out, "{}", result.entry.description).unwrap();
-    writeln!(out, "inverse: {}", inverse_text(&result.inverse)).unwrap();
     if !result.renumbered.is_empty() {
         writeln!(out, "renumbered: {:?}", result.renumbered).unwrap();
     }
@@ -200,9 +196,7 @@ pub fn round_trip_step(session: &mut Session, label: &str, op: Op) -> OpResult {
     let replays = !matches!(&op, Op::ReplaceSystemFromSpec { spec, .. }
         if !(spec.x.is_finite() && spec.y.is_finite()));
 
-    let applied = session
-        .apply_inverse(op)
-        .unwrap_or_else(|e| panic!("{label}: {e}"));
+    let applied = session.apply(op).unwrap_or_else(|e| panic!("{label}: {e}"));
     let edited = current(session);
     let edited_meta = session.doc().meta().to_vec();
     assert!(
@@ -280,7 +274,7 @@ fn assert_replays(
         "{label}: the op changed through JSON"
     );
     replica
-        .apply_inverse(op)
+        .apply(op)
         .unwrap_or_else(|e| panic!("{label}: replay: {e}"));
     assert!(
         holds(&replica, edited),
@@ -392,7 +386,6 @@ fn probe(session: &Session) -> Op {
                 initializer: None,
                 spawn_weight: None,
                 spawn_script: None,
-                statement: None,
             }],
         },
         Op::AddNebula {
@@ -489,66 +482,4 @@ fn blocks(index: &Index, bytes: &[u8], key: &str) -> Vec<Range<usize>> {
 
 fn within(ranges: &[Range<usize>], line: usize) -> bool {
     ranges.iter().any(|range| range.contains(&line))
-}
-
-/// `op` as the reports print an inverse: its debug form, but a `RestoreEntities` as its
-/// description and one `table id (n bytes)` line per entity, alone or in a batch.
-fn inverse_text(op: &Op) -> String {
-    match op {
-        Op::RestoreEntities {
-            description,
-            entities,
-        } => {
-            let mut out = format!("RestoreEntities {description:?}");
-            for entity in entities {
-                let bytes = entity.text.len();
-                write!(out, "\n  {:?} {} ({bytes} bytes)", entity.table, entity.id).unwrap();
-            }
-            out
-        }
-        Op::Batch { description, ops } if ops.iter().any(restores) => {
-            let mut out = format!("Batch {description:?}");
-            for op in ops {
-                write!(out, "\n  {}", inverse_text(op).replace('\n', "\n  ")).unwrap();
-            }
-            out
-        }
-        other => steady(&format!("{other:?}")),
-    }
-}
-
-fn restores(op: &Op) -> bool {
-    match op {
-        Op::RestoreEntities { .. } => true,
-        Op::Batch { ops, .. } => ops.iter().any(restores),
-        _ => false,
-    }
-}
-
-/// `debug` with every number of more than nine decimals rounded to nine: a radius computed with
-/// `hypot` can differ in its last bit between platforms' maths libraries.
-fn steady(debug: &str) -> String {
-    let mut out = String::with_capacity(debug.len());
-    let mut rest = debug;
-    while let Some(start) = rest.find(|c: char| c.is_ascii_digit()) {
-        out.push_str(&rest[..start]);
-        rest = &rest[start..];
-        let end = rest
-            .find(|c: char| !c.is_ascii_digit() && c != '.')
-            .unwrap_or(rest.len());
-        let number = &rest[..end];
-        let long = number
-            .split_once('.')
-            .is_some_and(|(_, fraction)| fraction.len() > 9);
-        match number.parse::<f64>() {
-            Ok(value) if long => {
-                let text = format!("{value:.9}");
-                out.push_str(text.trim_end_matches('0').trim_end_matches('.'));
-            }
-            _ => out.push_str(number),
-        }
-        rest = &rest[end..];
-    }
-    out.push_str(rest);
-    out
 }

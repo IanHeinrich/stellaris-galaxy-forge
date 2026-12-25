@@ -191,7 +191,7 @@ fn an_erase_stroke_removes_200_systems_and_every_lane_naming_one_as_one_step() {
 
 /// Systems 0, 64, 86 and 246 hyperlane to each other (five lanes among the four: 0-64,
 /// 0-86, 0-246, 64-246, 86-246), and each also lanes to a system outside the set. A
-/// removal naming both ends of a lane is the case most likely to break inverse ordering:
+/// removal naming both ends of a lane is the case most likely to break the order of undo:
 /// the same `add_hyperlane` statement is named by each end, and a batch of single
 /// removals erases it once per end.
 const LINKED_CLUSTER: [u32; 4] = [0, 64, 86, 246];

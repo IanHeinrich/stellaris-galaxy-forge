@@ -1,13 +1,12 @@
 //! A setting of a save's top-level `galaxy` block, which the game goes on reading after the
 //! game has started. Each is one line of the block, and a 4.4 save's `design` entries share it.
 
-use crate::Span;
 use crate::cst::Node;
 use crate::emit;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{GalaxySetting, Op, OpError, Plan, Planned};
+use crate::ops::{GalaxySetting, OpError, Plan};
 use crate::projections::galaxy::LocalisedNames;
 use crate::session::Session;
 
@@ -290,12 +289,13 @@ pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,
     setting: &GalaxySetting,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let Line { key, name, value } = line(setting);
     let text = value.text()?;
     let shown = value.named(&text, &s.graph.names);
     let edit = plan.edit_settings(&s.doc)?;
-    let held = edit.entity()?.find(key, &edit.buf);
+    let block = edit.entity()?;
+    let held = block.find(key, &edit.buf);
     if held
         .and_then(|node| node.scalar_str(&edit.buf))
         .is_some_and(|old| value.stands_as(old, &text))
@@ -309,55 +309,14 @@ pub(crate) fn plan_set(
     let description = Message::new("ops.set_galaxy_setting")
         .arg("setting", Message::new(name))
         .arg("value", shown);
-    write(plan, s, key, Some(&text), &description)
-}
-
-pub(crate) fn plan_restore(
-    plan: &mut Plan,
-    s: &Session,
-    description: &Message,
-    key: &str,
-    text: Option<&str>,
-) -> Result<Planned, OpError> {
-    write(plan, s, key, text, description)
-}
-
-/// `text` as `key`'s value in the settings block: in place of the value the first `key` has,
-/// on a line of its own after the block's last entry when there is none, or, when `None`, the
-/// line taken out.
-fn write(
-    plan: &mut Plan,
-    s: &Session,
-    key: &str,
-    text: Option<&str>,
-    description: &Message,
-) -> Result<Planned, OpError> {
-    let edit = plan.edit_settings(&s.doc)?;
-    let block = edit.entity()?;
-    let held: Option<(Span, Span)> = block
-        .find(key, &edit.buf)
-        .map(|node| (node.span(), node.value_span()));
+    let value = held.map(Node::value_span);
     let last = block.children().last().map(Node::span);
     let braces = block.value_span();
-    let old = held.map(|(_, value)| edit.text(value).to_owned());
-    match (held, text) {
-        (Some((_, value)), Some(text)) => edit.replace_span(value, text),
-        (Some((statement, _)), None) => edit.bytes().remove_statement(statement),
-        (None, Some(text)) => {
-            let statement = format!("{key}={text}");
-            match last {
-                Some(last) => edit.bytes().insert_after(last.end, &statement),
-                None => edit.insert_first(braces, None, &statement),
-            }
-        }
-        (None, None) => {}
+    let statement = format!("{key}={text}");
+    match (value, last) {
+        (Some(value), _) => edit.replace_span(value, text),
+        (None, Some(last)) => edit.bytes().insert_after(last.end, &statement),
+        (None, None) => edit.insert_first(braces, None, &statement),
     }
-    Ok(Planned {
-        description: description.clone(),
-        inverse: Op::RestoreGalaxySetting {
-            description: description.clone(),
-            key: key.to_owned(),
-            text: old,
-        },
-    })
+    Ok(description)
 }

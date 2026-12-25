@@ -6,7 +6,7 @@
 
 use sgf_core::date::GameDate;
 use sgf_core::entity::{PlanetPage, get_planet_page};
-use sgf_core::ops::{ClassChange, NewName, Op, PlanetClassRule, StarBody, SystemHeight};
+use sgf_core::ops::{ClassChange, Op, PlanetClassRule, StarBody, SystemHeight};
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::session::Session;
 use sgf_core::views::details::BodyRole;
@@ -390,7 +390,6 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 bodies: vec![StarBody {
                     body: primary.id,
                     class: body_class.to_owned(),
-                    picture: None,
                 }],
             }
         }
@@ -404,7 +403,6 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 body,
                 from: rule(&page.class)?,
                 to: rule(pick(&CLASSES, b)?.0)?,
-                look: None,
             }
         }
         Kind::SetBodyLandscape => {
@@ -432,7 +430,7 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
         }
         Kind::RenameBody => Op::RenameBody {
             body: sample.body(session, &BODIES, a, any)?.0,
-            name: NewName::Literal(format!("Fuzz {}", b % 1000)),
+            name: format!("Fuzz {}", b % 1000),
         },
         Kind::AddDeposit => Op::AddDeposit {
             body: sample.body(session, &ANY_BODY, a, any)?.0,
@@ -497,7 +495,6 @@ fn op(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             country: pick(&graph.countries, b / 2)?.id,
             body: sample.body(session, &ANY_BODY, a, any)?.0,
             surveyed: b % 2 == 0,
-            marks: None,
         },
         Kind::AddVisitedSystem => Op::AddVisitedSystem {
             country: pick(&graph.countries, b)?.id,

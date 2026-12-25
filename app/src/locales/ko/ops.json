@@ -201,10 +201,6 @@
     "text": "{edit}, 궤도선 포함",
     "from": "1c17986b"
   },
-  "ops.and_removed_initializer": {
-    "text": "{edit}, 이니셜라이저 제거",
-    "from": "f005770c"
-  },
   "ops.and_took_back": {
     "text": "{edit}, {what} 되돌리기",
     "from": "6cda0158"
@@ -639,10 +635,6 @@
     "text": "{lanes} 금지",
     "from": "db64accf"
   },
-  "ops.put_back_name": {
-    "text": "{body} 이름 복원",
-    "from": "316e27b5"
-  },
   "ops.recomputed_fe_zones": {
     "text": "자동 몰락한 제국 영역 다시 계산",
     "from": "728d23e6"
@@ -682,10 +674,6 @@
   "ops.removed_entries": {
     "text": "{what} 제거({entries})",
     "from": "9375101d"
-  },
-  "ops.removed_event_target": {
-    "text": "이벤트 대상 {name} 제거",
-    "from": "e94e094f"
   },
   "ops.removed_fe_zone": {
     "text": "{system}에서 몰락한 제국 영역 제거",
@@ -747,10 +735,6 @@
     "text": "{bodies}에서 고리 제거",
     "from": "e79842d7"
   },
-  "ops.removed_ring_world": {
-    "text": "{system}에서 링 월드 제거",
-    "from": "d6e3d7ca"
-  },
   "ops.removed_ruin": {
     "text": "{system}에서 거대 구조물 {kind} 제거",
     "from": "9bee2eef"
@@ -808,26 +792,6 @@
   "ops.renumbered_wormhole": {
     "text": "웜홀 번호 변경: {a} <-> {b}",
     "from": "d0df5f18"
-  },
-  "ops.restored": {
-    "text": "{what} 복원",
-    "from": "9c6fbeb5"
-  },
-  "ops.restored_colony": {
-    "text": "{planet}의 식민지 #{colony} 복원",
-    "from": "f8a649d5"
-  },
-  "ops.restored_megastructure": {
-    "text": "거대 구조물 #{id}({kind}) 복원",
-    "from": "bdaadbc0"
-  },
-  "ops.restored_ring_world": {
-    "text": "{system}의 링 월드 복원",
-    "from": "2ffef48c"
-  },
-  "ops.restored_ring_world_at": {
-    "text": "{system}의 링 월드 복원(궤도 {orbit})",
-    "from": "9610527a"
   },
   "ops.rolled_again": {
     "text": "{system} 다시 뽑기, {bodies} 포함",
@@ -931,10 +895,6 @@
     "text": "{system}의 안쪽 반경 변경: {old} → {new}",
     "from": "9b6d9996"
   },
-  "ops.set_lane_length": {
-    "text": "항로 {a} <-> {b} 길이 변경: {old} → {new}({entries})",
-    "from": "e3851bbe"
-  },
   "ops.set_lgate_outcome": {
     "text": "L-게이트 결과 설정: {outcome}",
     "from": "bc290677"
@@ -942,10 +902,6 @@
   "ops.set_map_colours": {
     "text": "{empire}의 지도 색상 설정: 테두리 {border}, 채우기 {fill}",
     "from": "e9527a34"
-  },
-  "ops.set_nebula_footprints": {
-    "text": "{systems}의 성운 구름과 보정치 설정",
-    "from": "c54b98d2"
   },
   "ops.set_nebula_radius": {
     "text": "{nebula} 반경 설정: {radius}(이전 {before})",
@@ -1020,14 +976,6 @@
   "ops.took_ring_off": {
     "text": "{body}에서 고리 제거",
     "from": "303281e9"
-  },
-  "ops.undid": {
-    "text": "실행 취소함: {edit}",
-    "from": "5ea581f8"
-  },
-  "ops.undo_of": {
-    "text": "\"{edit}\" 실행 취소",
-    "from": "950e4d2d"
   },
   "ops.unmarked_home_system": {
     "text": "{system} 모성계 지정 해제",

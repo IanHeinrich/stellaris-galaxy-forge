@@ -148,14 +148,7 @@ fn a_key_the_header_lacks_is_inserted_and_a_repeated_or_empty_list_is_refused() 
         ],
     };
     let mut session = PAINTED.open();
-    let result = snapshot_step(&mut session, "set_two_header_keys", op);
-    assert_eq!(
-        result.inverse,
-        Op::SetHeaderKeys {
-            entries: vec![("num_empire_default".to_owned(), "3".to_owned())]
-        },
-        "a key this added has nothing to put back"
-    );
+    snapshot_step(&mut session, "set_two_header_keys", op);
     assert_eq!(session.graph().core_radius, 40.0);
 
     let mut session = PAINTED.open();

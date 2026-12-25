@@ -349,13 +349,6 @@ fn renaming_a_nebula_to_free_text_writes_a_literal_the_game_shows_as_typed() {
     assert_eq!(after.display_name(), after.name.key);
     assert_eq!(after.systems, before.systems);
     assert_eq!(session.graph().nebulae, reprojected(&session).nebulae);
-    assert_eq!(
-        result.inverse,
-        Op::RenameNebula {
-            index: 0,
-            name: before.name.key.clone(),
-        }
-    );
     common::snapshot(
         "set_nebula_name",
         &section_report(&session, &result, "nebula"),

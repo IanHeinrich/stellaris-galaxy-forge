@@ -4,15 +4,13 @@
 //! the planet surveyed is written by [`super::precursor_planet`].
 
 use crate::Span;
-use crate::cst::{self, Node};
+use crate::cst::Node;
 use crate::emit::scope::country_scope;
 use crate::emit::{Lines, inline, quoted};
 use crate::format::save::added::PrecursorMarks;
 use crate::format::save::event_chains::chain_of;
 use crate::format::save::write::event_target::target_named;
-use crate::format::save::write::flags::{
-    self, add_flags, add_values, drop_flags, flag_text, today,
-};
+use crate::format::save::write::flags::{self, add_flags, drop_flags, today};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::named_planet;
 use crate::format::save::write::precursor_planet::{self as planet, OnPlanet};
@@ -20,12 +18,10 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
 use crate::ops::{
-    Edit, EventTargetOf, FlagHolder, Op, OpError, ParseAt, PlacedFlag, PlacedRecord, Plan, Planned,
-    PrecursorRemoved, PrecursorStart, PrecursorTaker,
+    Edit, EventTargetOf, FlagHolder, OpError, ParseAt, Plan, PrecursorStart, PrecursorTaker,
 };
-use crate::projections::read::flag_value;
 use crate::session::Session;
-use crate::views::{Capabilities, Flag, FlagValue};
+use crate::views::Capabilities;
 
 /// What an add or a removal is given.
 pub(crate) struct Precursor<'a> {
@@ -37,27 +33,6 @@ pub(crate) struct Precursor<'a> {
 }
 
 impl Precursor<'_> {
-    fn add(&self, body: Option<u32>, restore: Option<PrecursorRemoved>) -> Op {
-        Op::AddPrecursor {
-            country: self.country,
-            precursor: self.precursor.to_owned(),
-            name: self.name.map(str::to_owned),
-            body,
-            start: self.start.clone(),
-            restore,
-        }
-    }
-
-    fn remove(&self) -> Op {
-        Op::RemovePrecursor {
-            country: self.country,
-            precursor: self.precursor.to_owned(),
-            name: self.name.map(str::to_owned),
-            body: self.body,
-            start: self.start.clone(),
-        }
-    }
-
     /// Whether `marks` are what an add of this precursor to this country set.
     pub fn is_of(&self, marks: &PrecursorMarks) -> bool {
         marks.country == self.country && marks.precursor == self.precursor
@@ -82,12 +57,7 @@ impl Precursor<'_> {
 /// `start.chosen_flags` on the country, a Lost Makers origin's choice of this precursor, lets it
 /// past the global flags, as the intro's trigger does; while any empire holds one, the global flags
 /// are the origin's and are not written.
-pub(crate) fn plan_add(
-    plan: &mut Plan,
-    s: &Session,
-    p: &Precursor,
-    restore: Option<&PrecursorRemoved>,
-) -> Result<Planned, OpError> {
+pub(crate) fn plan_add(plan: &mut Plan, s: &Session, p: &Precursor) -> Result<Message, OpError> {
     let named = checked(s, p, "AddPrecursor")?;
     if planet::region_systems(s, p.precursor).next().is_none() {
         return Err(OpError::NoPrecursorRegion(p.precursor.to_owned()));
@@ -131,56 +101,39 @@ pub(crate) fn plan_add(
     let scoped = on.as_ref().map(OnPlanet::country_flags).unwrap_or_default();
     let date = today(&s.doc)?.hours().to_string();
     let edit = plan.edit_country(&s.doc, p.country)?;
-    let globals: Vec<(String, Option<FlagValue>)> = match restore {
-        Some(restore) => {
-            put_flags_back(edit, &restore.country_flags)?;
-            put_records_back(edit, p, &restore.event_chains)?;
-            let held = restore.global_flags.iter();
-            held.map(|flag| (flag.name.clone(), Some(flag.value.clone())))
-                .collect()
-        }
-        None => {
-            let dated: Vec<(&str, String)> = p
-                .start
-                .country_flags
-                .iter()
-                .chain(&scoped)
-                .map(|flag| (flag.as_str(), date.clone()))
-                .collect();
-            add_flags(edit, &dated, &place::country::FLAGS)?;
-            for chain in &p.start.event_chains {
-                write_chain(edit, p.country, chain)?;
-            }
-            // A global an origin's choice set stays the origin's.
-            let origins = reserved_anywhere(s, p.start);
-            let fresh = p.start.global_flags.iter().filter(|name| {
-                !origins && !s.graph.global_flags.iter().any(|held| &held.name == *name)
-            });
-            fresh.map(|name| (name.clone(), None)).collect()
-        }
-    };
-    for (name, value) in globals {
-        flags::plan_add(plan, s, FlagHolder::Galaxy, &name, value)?;
+    let dated: Vec<(&str, String)> = p
+        .start
+        .country_flags
+        .iter()
+        .chain(&scoped)
+        .map(|flag| (flag.as_str(), date.clone()))
+        .collect();
+    add_flags(edit, &dated, &place::country::FLAGS)?;
+    for chain in &p.start.event_chains {
+        write_chain(edit, p.country, chain)?;
+    }
+    // A global an origin's choice set stays the origin's.
+    let origins = reserved_anywhere(s, p.start);
+    let fresh =
+        p.start.global_flags.iter().filter(|name| {
+            !origins && !s.graph.global_flags.iter().any(|held| &held.name == *name)
+        });
+    for name in fresh {
+        flags::plan_add(plan, s, FlagHolder::Galaxy, name)?;
     }
     let Some(on) = on else {
-        return Ok(Planned {
-            description: Message::new("ops.added_precursor")
-                .arg("precursor", p.shown())
-                .arg("empire", named),
-            inverse: p.remove(),
-        });
+        return Ok(Message::new("ops.added_precursor")
+            .arg("precursor", p.shown())
+            .arg("empire", named));
     };
     let date = date
         .parse()
         .map_err(|_| OpError::parse(ParseAt::Meta, 0, "the date is past the flags' range"))?;
-    planet::place(plan, s, p, &on, date, restore)?;
-    Ok(Planned {
-        description: Message::new("ops.added_precursor_on")
-            .arg("precursor", p.shown())
-            .arg("empire", named)
-            .arg("planet", named_planet(s, on.body)?),
-        inverse: p.remove(),
-    })
+    planet::place(plan, s, p, &on, date)?;
+    Ok(Message::new("ops.added_precursor_on")
+        .arg("precursor", p.shown())
+        .arg("empire", named)
+        .arg("planet", named_planet(s, on.body)?))
 }
 
 /// What `AddPrecursor` writes, taken out: the start's country flags and global flags, the country's
@@ -191,7 +144,7 @@ pub(crate) fn plan_add(
 /// or `start.progress_chains` begun or completed, one of `start.progress_flags` on the country, the
 /// dig site gone, dug, or past its first stage or clue, or the anomaly gone. The start's global
 /// flags stay while an empire holds one of `start.chosen_flags`.
-pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, p: &Precursor) -> Result<Planned, OpError> {
+pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, p: &Precursor) -> Result<Message, OpError> {
     let named = checked(s, p, "RemovePrecursor")?;
     let edit = plan.edit_country(&s.doc, p.country)?;
     let held = Held::of(edit)?;
@@ -235,67 +188,36 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, p: &Precursor) -> Result
             .any(|f| f == flag)
     };
     let edit = plan.edit_country(&s.doc, p.country)?;
-    let mut removed = PrecursorRemoved::default();
-    let entity = edit.entity()?.clone();
-    if let Some(block) = entity.find(keys::FLAGS, &edit.buf) {
-        for (index, flag) in block.children().iter().enumerate() {
-            let Some(name) = flag.key_str(&edit.buf) else {
-                continue;
-            };
-            if ours(name) {
-                removed.country_flags.push(PlacedFlag {
-                    flag: Flag {
-                        name: name.to_owned(),
-                        value: flag_value(flag, &edit.buf),
-                    },
-                    index: index as u32,
-                });
-            }
-        }
-    }
-    let mut records: Vec<Span> = Vec::new();
-    if let Some(events) = entity.find(keys::EVENTS, &edit.buf) {
-        for (index, statement) in events.children().iter().enumerate() {
-            if chain_of(statement, &edit.buf).is_some_and(|c| p.start.event_chains.contains(&c)) {
-                removed.event_chains.push(PlacedRecord {
-                    text: edit.text(statement.span()).to_owned(),
-                    index: index as u32,
-                });
-                records.push(statement.span());
-            }
-        }
-    }
+    let records: Vec<Span> = edit
+        .entity()?
+        .find(keys::EVENTS, &edit.buf)
+        .into_iter()
+        .flat_map(Node::children)
+        .filter(|record| {
+            chain_of(record, &edit.buf).is_some_and(|c| p.start.event_chains.contains(&c))
+        })
+        .map(Node::span)
+        .collect();
     drop_flags(edit, ours)?;
     for record in records {
         edit.bytes().remove_statement(record);
     }
-    removed.global_flags = s
-        .graph
-        .global_flags
-        .iter()
-        .filter(|held| p.start.global_flags.contains(&held.name))
-        .filter(|_| !reserved_anywhere(s, p.start))
-        .cloned()
-        .collect();
-    for flag in &removed.global_flags {
-        flags::plan_remove(plan, s, FlagHolder::Galaxy, &flag.name)?;
+    if !reserved_anywhere(s, p.start) {
+        let held = s.graph.global_flags.iter();
+        for flag in held.filter(|held| p.start.global_flags.contains(&held.name)) {
+            flags::plan_remove(plan, s, FlagHolder::Galaxy, &flag.name)?;
+        }
     }
     let Some(on) = on else {
-        return Ok(Planned {
-            description: Message::new("ops.removed_precursor")
-                .arg("precursor", p.shown())
-                .arg("empire", named),
-            inverse: p.add(p.body, Some(removed)),
-        });
-    };
-    removed.planet_flags = planet::take(plan, s, p, &on)?;
-    Ok(Planned {
-        description: Message::new("ops.removed_precursor_on")
+        return Ok(Message::new("ops.removed_precursor")
             .arg("precursor", p.shown())
-            .arg("empire", named)
-            .arg("planet", named_planet(s, on.body)?),
-        inverse: p.add(Some(on.body), Some(removed)),
-    })
+            .arg("empire", named));
+    };
+    planet::take(plan, s, p, &on)?;
+    Ok(Message::new("ops.removed_precursor_on")
+        .arg("precursor", p.shown())
+        .arg("empire", named)
+        .arg("planet", named_planet(s, on.body)?))
 }
 
 /// Whether the galaxy of `session` holds one of `start`'s global flags, which keep its
@@ -578,92 +500,4 @@ fn chain_record(indent: &[u8], country: u32, chain: &str) -> Vec<u8> {
     w.close(1);
     w.close(0);
     w.into_bytes()
-}
-
-/// Write back each statement that stood at one of `indices` in `block`, in that order, as
-/// `text` gives the `k`th for the indentation it lands beside: the `k`th before the
-/// statement now at `index - k`, which the ones written back before it had stood ahead of,
-/// or after the last statement. `false` when the block holds nothing to write beside.
-fn put_back(
-    edit: &mut Edit,
-    block: &Node,
-    indices: &[u32],
-    mut text: impl FnMut(usize, &[u8]) -> String,
-) -> bool {
-    let children: Vec<Span> = block.children().iter().map(Node::span).collect();
-    let Some(&last) = children.last() else {
-        return false;
-    };
-    for (k, index) in indices.iter().enumerate() {
-        match (*index as usize)
-            .checked_sub(k)
-            .and_then(|at| children.get(at))
-        {
-            Some(&before) => {
-                let text = text(k, &edit.indent(before.start));
-                edit.bytes().insert_before(before, &text);
-            }
-            None => {
-                let text = text(k, &edit.indent(last.start));
-                edit.bytes().insert_after(last.end, &text);
-            }
-        }
-    }
-    true
-}
-
-/// The flags of a removal written back with their values where they stood.
-fn put_flags_back(edit: &mut Edit, flags: &[PlacedFlag]) -> Result<(), OpError> {
-    let mut flags = flags.to_vec();
-    flags.sort_by_key(|placed| placed.index);
-    let indices: Vec<u32> = flags.iter().map(|placed| placed.index).collect();
-    let block = edit.entity()?.find(keys::FLAGS, &edit.buf).cloned();
-    let text = |k: usize, indent: &[u8]| {
-        let Flag { name, value } = &flags[k].flag;
-        flag_text(name, value.clone(), indent)
-    };
-    if block.is_some_and(|block| put_back(edit, &block, &indices, text)) {
-        return Ok(());
-    }
-    let values: Vec<(&str, _)> = flags
-        .iter()
-        .map(|placed| (placed.flag.name.as_str(), placed.flag.value.clone()))
-        .collect();
-    add_values(edit, &values, &place::country::FLAGS)
-}
-
-/// The records of a removal written back as their text where they stood, each first read
-/// as one `event_chain` block of one of the start's chains.
-fn put_records_back(
-    edit: &mut Edit,
-    p: &Precursor,
-    records: &[PlacedRecord],
-) -> Result<(), OpError> {
-    let mut records = records.to_vec();
-    records.sort_by_key(|record| record.index);
-    for record in &records {
-        let root = cst::parse_script(record.text.as_bytes(), 0).ok();
-        let chain = root.as_ref().and_then(|root| match root.children() {
-            [one] => chain_of(one, record.text.as_bytes()),
-            _ => None,
-        });
-        if !chain.is_some_and(|chain| p.start.event_chains.contains(&chain)) {
-            return Err(OpError::parse(
-                ParseAt::Country(p.country),
-                0,
-                "a record to write back is not one event_chain block of the start's chains",
-            ));
-        }
-    }
-    let indices: Vec<u32> = records.iter().map(|record| record.index).collect();
-    let block = events(edit)?;
-    if put_back(edit, &block, &indices, |k, _| records[k].text.clone()) {
-        return Ok(());
-    }
-    for record in &records {
-        insert_key(edit, &[keys::EVENTS], &place::country::EVENT_CHAIN, |_| {
-            record.text.clone()
-        })?;
-    }
-    Ok(())
 }

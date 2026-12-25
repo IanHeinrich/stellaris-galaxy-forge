@@ -29,7 +29,6 @@ mod home;
 mod lanes;
 mod nebula;
 mod placements;
-mod restore;
 mod spawn;
 mod swap_system;
 mod system;
@@ -45,12 +44,12 @@ use crate::format::scenario::index::{
 use crate::keys::scenario as keys;
 use crate::message::Message;
 use crate::ops::rules::lanes::undirected;
-use crate::ops::{Edit, Op, OpError, Plan, Planned, Subject};
+use crate::ops::{Edit, Op, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::session::Session;
 use crate::views::DocumentKind;
 
-pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, OpError> {
+pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, OpError> {
     match op {
         Op::MoveSystem { system, x, y } => system::move_one(plan, s, *system, *x, *y),
         Op::MoveSystems { moves } => system::move_many(plan, s, moves),
@@ -91,7 +90,6 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, Op
                 initializer: initializer.as_deref(),
                 spawn_weight: *spawn_weight,
                 spawn_script: spawn_script.as_ref(),
-                statement: None,
             },
         ),
         Op::RemoveSystem { system } => system::remove_system(plan, s, *system),
@@ -123,16 +121,7 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, Op
         } => placements::move_megastructure(plan, s, *megastructure, *at),
         Op::RemoveMegastructure {
             megastructure,
-            construction,
-            left_out,
-            ..
-        } => placements::remove_megastructure(
-            plan,
-            s,
-            *megastructure,
-            construction.as_ref(),
-            *left_out,
-        ),
+        } => placements::remove_megastructure(plan, s, *megastructure),
         Op::AddAmbientObject { system, kind, x, y } => {
             placements::add_ambient_object(plan, s, *system, kind, (*x, *y))
         }
@@ -150,14 +139,8 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, Op
         Op::RemoveSystemModifier { system, modifier } => {
             placements::remove_modifier(plan, s, *system, modifier)
         }
-        Op::RestoreEntities {
-            description,
-            entities,
-        } => restore::restore(plan, s, description, entities),
         Op::Batch { .. } => Err(OpError::NestedBatch),
-        Op::SetLaneLength { .. }
-        | Op::SetLaneLengths { .. }
-        | Op::NormaliseLaneLength { .. }
+        Op::NormaliseLaneLength { .. }
         | Op::NormaliseLaneLengths { .. }
         // A rotation reaches a format as the moves it is made of.
         | Op::RotateSystems { .. }
@@ -165,7 +148,6 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, Op
         | Op::SetSystemOwner { .. }
         | Op::SetLGateOutcome { .. }
         | Op::SetGalaxySetting { .. }
-        | Op::RestoreGalaxySetting { .. }
         | Op::SetDate { .. }
         | Op::SetStarClass { .. }
         | Op::SetBodySize { .. }
@@ -177,7 +159,6 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, Op
         | Op::SetSurveyedBodies { .. }
         | Op::AddVisitedSystem { .. }
         | Op::AddVisitedSystems { .. }
-        | Op::RemoveVisitedSystem { .. }
         | Op::SetEmpireMapColors { .. }
         | Op::SetEmpireFlag { .. }
         | Op::SetPreFtlAge { .. }
@@ -207,7 +188,6 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, Op
         | Op::RemoveOrbitalLine { .. }
         | Op::ReplaceSystemFromSpec { .. }
         | Op::SetNebulaTurbulent { .. }
-        | Op::SetNebulaFootprints { .. }
         | Op::MoveBody { .. }
         | Op::SetBodyParent { .. }
         | Op::MoveWormhole { .. }
@@ -233,13 +213,10 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, Op
         | Op::AddBody { .. }
         | Op::RemoveBody { .. }
         | Op::AddHabitat { .. }
-        | Op::AddSpawnedPlanet { .. }
         | Op::AddRingWorld { .. }
-        | Op::RemoveRingWorld { .. }
         | Op::AddDigSite { .. }
         | Op::RemoveDigSite { .. }
         | Op::AddEventTarget { .. }
-        | Op::RemoveEventTarget { .. }
         | Op::AddFlag { .. }
         | Op::RemoveFlag { .. }
         | Op::AddPrecursor { .. }
@@ -257,10 +234,6 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Planned, Op
 fn set_position(edit: &mut Edit, x: f64, y: f64) -> Result<(), OpError> {
     edit.set_value(&[keys::POSITION, keys::X], coord(x * SCENARIO_X_SIGN))?;
     edit.set_value(&[keys::POSITION, keys::Y], coord(y * SCENARIO_Y_SIGN))
-}
-
-fn some_text(text: &str) -> Option<String> {
-    (!text.is_empty()).then(|| text.to_owned())
 }
 
 /// Every hyperlane statement naming one of `ids` that the predicate picks, once each, in

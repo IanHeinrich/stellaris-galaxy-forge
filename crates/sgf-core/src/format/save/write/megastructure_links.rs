@@ -2,9 +2,8 @@
 //! `owned_megastructures`, what its body names and its flags, and the `bypasses` row
 //! it brings with it, which other bypasses name in their connections.
 //!
-//! A bypass row the file held is emptied rather than erased, so that its slot stays where
-//! an inverse can write it back; one an op wrote is erased. Either way nothing is left in
-//! the table, since a tombstone there shows a broken bypass on the galaxy map.
+//! A bypass row the file held is emptied and one an op wrote is erased. Either way nothing is
+//! left in the table, since a tombstone there shows a broken bypass on the galaxy map.
 
 use crate::NULL_ID;
 use crate::Span;
@@ -18,11 +17,9 @@ use crate::format::save::alloc::SlotTable;
 use crate::format::save::write::flags;
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place;
-use crate::format::save::write::restore::{Gone, Saved, live};
 use crate::format::save::write::shared::{unname_rows, write_slot};
-use crate::format::save::{
-    entity_at, planet_entity, planet_statement, planet_system, system_statement,
-};
+use crate::format::save::write::table_rows::{Gone, live};
+use crate::format::save::{entity_at, planet_entity, planet_statement, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::FURNACE_ENTITY;
@@ -211,29 +208,10 @@ pub(crate) struct Tied {
     /// `coordinate.origin`; `None` when the row names no system.
     pub(crate) system: Option<u32>,
     pub(crate) owner: Option<u32>,
-    /// `graphical_culture`.
-    pub(crate) culture: Option<String>,
     pub(crate) planet: Option<u32>,
     pub(crate) bypass: Option<u32>,
     /// `save_on_death=1`: the game logs the row in `dead_mega_structure` when it goes.
     pub(crate) save_on_death: bool,
-}
-
-impl Tied {
-    /// Its `graphical_culture`, unless that is its owner's.
-    pub(crate) fn own_culture(&self, doc: &Document) -> Result<Option<String>, OpError> {
-        let owner = match self.owner {
-            Some(owner) => live(doc, SavedTable::Country, owner)?,
-            None => None,
-        };
-        let owners = owner
-            .as_ref()
-            .and_then(|owner| read::scalar(&owner.node, keys::GRAPHICAL_CULTURE, owner.src));
-        Ok(self
-            .culture
-            .clone()
-            .filter(|culture| owners != Some(culture.as_str())))
-    }
 }
 
 /// Row `id` as the bytes now standing for it hold it; `None` when the save holds no such
@@ -249,7 +227,6 @@ pub(crate) fn read(doc: &Document, id: u32) -> Result<Option<Tied>, OpError> {
         kind: facts.kind,
         system: facts.origin,
         owner: facts.owner,
-        culture: facts.graphical_culture,
         planet: facts.planet,
         bypass: facts.bypass,
         save_on_death: read::scalar(&row.node, keys::SAVE_ON_DEATH, row.src) == Some("1"),
@@ -324,26 +301,15 @@ pub(crate) fn write_rows(
 /// Take row `tied`'s id out of its system's `megastructures` and its owner's
 /// `owned_megastructures`, each list going with its last id, and what its body names. The
 /// body also loses each flag the structure left and an Arc Furnace's hiding model, as
-/// [`unlink_body`] takes them. The row itself is the caller's. With `saved`, each entity
-/// rewritten is kept for the inverse.
-pub(crate) fn unlink(
-    plan: &mut Plan,
-    s: &Session,
-    tied: &Tied,
-    saved: Option<&mut Saved>,
-) -> Result<(), OpError> {
-    unlink_all(plan, s, std::slice::from_ref(tied), saved)
+/// [`unlink_body`] takes them. The row itself is the caller's.
+pub(crate) fn unlink(plan: &mut Plan, s: &Session, tied: &Tied) -> Result<(), OpError> {
+    unlink_all(plan, s, std::slice::from_ref(tied))
 }
 
 /// [`unlink`] for rows that go together, so that a list goes with the last of them and a
 /// body they all name keeps nothing they left.
-pub(crate) fn unlink_all(
-    plan: &mut Plan,
-    s: &Session,
-    rows: &[Tied],
-    saved: Option<&mut Saved>,
-) -> Result<(), OpError> {
-    unlink_beside(plan, s, rows, saved, Gone::default(), Takes::KNOWN_NONE)
+pub(crate) fn unlink_all(plan: &mut Plan, s: &Session, rows: &[Tied]) -> Result<(), OpError> {
+    unlink_beside(plan, s, rows, Gone::default(), Takes::KNOWN_NONE)
 }
 
 /// [`unlink_all`] but for the lists of what `gone` takes whole.
@@ -351,7 +317,6 @@ pub(crate) fn unlink_beside(
     plan: &mut Plan,
     s: &Session,
     rows: &[Tied],
-    mut saved: Option<&mut Saved>,
     gone: Gone,
     takes: Takes,
 ) -> Result<(), OpError> {
@@ -366,8 +331,6 @@ pub(crate) fn unlink_beside(
         if gone.system == Some(system) {
             continue;
         }
-        let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
-        keep(&mut saved, doc, SavedTable::System, system, anchor)?;
         unlist(
             plan.edit(doc, system)?,
             keys::MEGASTRUCTURES,
@@ -387,7 +350,6 @@ pub(crate) fn unlink_beside(
         if gone.is_empty() {
             continue;
         }
-        keep(&mut saved, doc, SavedTable::Country, owner, country.anchor)?;
         unlist(
             plan.edit_country(doc, owner)?,
             keys::OWNED_MEGASTRUCTURES,
@@ -401,19 +363,18 @@ pub(crate) fn unlink_beside(
             continue;
         }
         let named = naming(|tied| tied.planet, planet);
-        unlink_body(plan, s, &named, &going, planet, &mut saved, takes)?;
+        unlink_body(plan, s, &named, &going, planet, takes)?;
     }
     Ok(())
 }
 
 /// Take row `id` out of the list of every planet but `planet` and those `gone` takes that
-/// names it, keeping each in `saved`: 0.27.8 left the id behind when it moved a row.
+/// names it: 0.27.8 left the id behind when it moved a row.
 pub(crate) fn unlist_elsewhere(
     plan: &mut Plan,
     s: &Session,
     id: u32,
     planet: Option<u32>,
-    saved: &mut Saved,
     gone: Gone,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
@@ -426,7 +387,6 @@ pub(crate) fn unlist_elsewhere(
             continue;
         }
         let system = planet_system(&row.node, row.src, row.id)?;
-        saved.keep(doc, SavedTable::Planet, row.id, row.anchor)?;
         let edit = plan.edit_planet(doc, row.id, system)?;
         unlist(edit, keys::MEGASTRUCTURES, &[id], Emptied::Drop)?;
     }
@@ -474,7 +434,6 @@ pub(crate) fn unlink_body(
     named: &[u32],
     going: &[u32],
     planet: u32,
-    saved: &mut Option<&mut Saved>,
     takes: Takes,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
@@ -487,14 +446,13 @@ pub(crate) fn unlink_body(
         return Ok(());
     };
     let system = planet_system(&node, src, planet)?;
-    let spans = taken(doc, planet, &node, src, named, going, takes)?.spans;
+    let spans = taken(doc, planet, &node, src, named, going, takes)?;
     let names = planet::megastructures(&node, src)
         .iter()
         .any(|id| named.contains(id));
     if !names && spans.is_empty() {
         return Ok(());
     }
-    keep(saved, doc, SavedTable::Planet, planet, anchor)?;
     let edit = plan.edit_planet(doc, planet, system)?;
     let newest = newest_besides(doc, planet, going)?;
     unname_rows(edit, named, newest)?;
@@ -504,18 +462,10 @@ pub(crate) fn unlink_body(
     Ok(())
 }
 
-/// What [`unlink_body`] takes off a body.
-pub(crate) struct Taken {
-    /// The statements it removes.
-    pub(crate) spans: Vec<Span>,
-    /// The planet flags among them.
-    pub(crate) flags: Vec<String>,
-}
-
-/// What unlinking rows `named` of planet `planet`, whose entry is `node`, takes off it, those
-/// in `going` going too: the flags (the whole `flags` block when nothing else is in it) and an
-/// Arc Furnace's hiding model, as [`unlink_body`] picks them.
-pub(crate) fn taken(
+/// The statements unlinking rows `named` of planet `planet`, whose entry is `node`, takes off it,
+/// those in `going` going too: the flags (the whole `flags` block when nothing else is in it) and
+/// an Arc Furnace's hiding model, as [`unlink_body`] picks them.
+fn taken(
     doc: &Document,
     planet: u32,
     node: &Node,
@@ -523,7 +473,7 @@ pub(crate) fn taken(
     named: &[u32],
     going: &[u32],
     takes: Takes,
-) -> Result<Taken, OpError> {
+) -> Result<Vec<Span>, OpError> {
     let on: Vec<(u32, String)> = typed_rows_on(doc, planet)?;
     let kinds = |pick: &dyn Fn(u32) -> bool| -> Vec<&str> {
         on.iter()
@@ -553,10 +503,6 @@ pub(crate) fn taken(
                 && (alone || goes_from_shared(&leaving, &staying, |kind| leaves(marks, kind, flag)))
         }
     };
-    let flags = read::flags(node, src)
-        .filter(|flag| goes(flag))
-        .map(str::to_owned)
-        .collect();
     let mut spans = flags::flag_spans(node, src, goes);
     if model {
         spans.extend(
@@ -565,23 +511,20 @@ pub(crate) fn taken(
                 .map(Node::span),
         );
     }
-    Ok(Taken { spans, flags })
+    Ok(spans)
 }
 
-/// Take bypass `bypass` of system `system` out: the row is emptied when the file held it
-/// and erased when an op wrote it, its id leaves the system's `bypasses` and every other
-/// bypass's `connections`, `active_connections` and `linked_to`. Each country's
-/// `usable_bypasses` and a fleet's `bypass_from` and `bypass_to` are left for the game, as
-/// a removed wormhole leaves them. With `saved`, each entity rewritten is kept for the
-/// inverse.
+/// Take bypass `bypass` of system `system` out: the row is emptied when the file held it and erased
+/// when an op wrote it, its id leaves the system's `bypasses` and every other bypass's
+/// `connections`, `active_connections` and `linked_to`. Each country's `usable_bypasses` and a
+/// fleet's `bypass_from` and `bypass_to` are left for the game, as a removed wormhole leaves them.
 pub(crate) fn drop_bypass(
     plan: &mut Plan,
     s: &Session,
     system: u32,
     bypass: u32,
-    saved: Option<&mut Saved>,
 ) -> Result<(), OpError> {
-    drop_bypass_beside(plan, s, system, bypass, saved, Gone::default())
+    drop_bypass_beside(plan, s, system, bypass, Gone::default())
 }
 
 /// [`drop_bypass`] but for the other rows and the system's list that `gone` takes whole.
@@ -590,7 +533,6 @@ pub(crate) fn drop_bypass_beside(
     s: &Session,
     system: u32,
     bypass: u32,
-    mut saved: Option<&mut Saved>,
     gone: Gone,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
@@ -598,7 +540,6 @@ pub(crate) fn drop_bypass_beside(
         if doc.added().get(Table::Bypass, bypass).is_some() {
             plan.erase(doc, Subject::Record(own.anchor), own.anchor)?;
         } else {
-            keep(&mut saved, doc, SavedTable::Bypass, bypass, own.anchor)?;
             plan.replace(doc, Subject::Record(own.anchor), own.anchor, Vec::new())?;
         }
     }
@@ -609,7 +550,6 @@ pub(crate) fn drop_bypass_beside(
         {
             continue;
         }
-        keep(&mut saved, doc, SavedTable::Bypass, other.id, other.anchor)?;
         let edit = plan.edit_record(doc, other.anchor)?;
         unlist(edit, keys::CONNECTIONS, &[bypass], Emptied::Drop)?;
         unlist(edit, keys::ACTIVE_CONNECTIONS, &[bypass], Emptied::Drop)?;
@@ -626,8 +566,6 @@ pub(crate) fn drop_bypass_beside(
     if gone.system == Some(system) {
         return Ok(());
     }
-    let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
-    keep(&mut saved, doc, SavedTable::System, system, anchor)?;
     unlist(
         plan.edit(doc, system)?,
         keys::BYPASSES,
@@ -642,17 +580,4 @@ fn names_bypass(node: &Node, src: &[u8], bypass: u32) -> bool {
     read::ids(node, keys::CONNECTIONS, src).contains(&bypass)
         || read::ids(node, keys::ACTIVE_CONNECTIONS, src).contains(&bypass)
         || read::scalar_u32(node, keys::LINKED_TO, src) == Some(bypass)
-}
-
-fn keep(
-    saved: &mut Option<&mut Saved>,
-    doc: &Document,
-    table: SavedTable,
-    id: u32,
-    anchor: Anchor,
-) -> Result<(), OpError> {
-    match saved {
-        Some(saved) => saved.keep(doc, table, id, anchor),
-        None => Ok(()),
-    }
 }

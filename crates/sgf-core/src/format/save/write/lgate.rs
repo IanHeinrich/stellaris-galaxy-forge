@@ -9,7 +9,7 @@ use crate::cst::Node;
 use crate::format::save::galaxy::lgate::{ALL_OUTCOME_FLAGS, flags_of};
 use crate::keys::GAME_STARTED;
 use crate::message::Message;
-use crate::ops::{Op, OpError, Plan, Planned};
+use crate::ops::{OpError, Plan};
 use crate::projections::galaxy::LGateOutcome;
 use crate::session::Session;
 
@@ -17,7 +17,7 @@ pub(crate) fn plan_set_outcome(
     plan: &mut Plan,
     s: &Session,
     outcome: LGateOutcome,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let lgate = s.graph.lgate.ok_or(OpError::NoLGate)?;
     if lgate.opened {
         return Err(OpError::LGateOpened);
@@ -69,10 +69,5 @@ pub(crate) fn plan_set_outcome(
             }
         }
     }
-    Ok(Planned {
-        description: Message::new("ops.set_lgate_outcome").arg("outcome", outcome.message()),
-        inverse: Op::SetLGateOutcome {
-            outcome: lgate.outcome,
-        },
-    })
+    Ok(Message::new("ops.set_lgate_outcome").arg("outcome", outcome.message()))
 }

@@ -9,7 +9,7 @@ use crate::format::save::added::{Table, row};
 use crate::format::save::galaxy::bodies::planet_ids;
 use crate::format::save::write::id_list::{Emptied, unlist};
 use crate::format::save::write::place;
-use crate::format::save::write::restore::{Saved, country_edit, live, tombstoned};
+use crate::format::save::write::table_rows::{country_edit, live, tombstoned};
 use crate::format::save::write::timed_modifiers::{ItemEdit, set_items};
 use crate::format::save::write::variables;
 use crate::format::save::{entity, entity_at, planet_statement, system_statement};
@@ -69,7 +69,6 @@ impl TakenBack {
 pub(crate) fn take_back(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     system: u32,
     owner: Option<u32>,
     dismantle: &MegastructureDismantle,
@@ -86,7 +85,6 @@ pub(crate) fn take_back(
     let (node, src) = entity(doc, Subject::System(system), anchor)?;
     let items = modifier_items(&node, src, &dismantle.modifiers);
     if items > 0 {
-        saved.keep(doc, SavedTable::System, system, anchor)?;
         set_items(
             plan.edit(doc, system)?,
             &place::system::TIMED_MODIFIER,
@@ -109,7 +107,6 @@ pub(crate) fn take_back(
         if items == 0 && deposits.is_empty() {
             continue;
         }
-        saved.keep(doc, SavedTable::Planet, planet, anchor)?;
         let edit = plan.edit_planet(doc, planet, system)?;
         if items > 0 {
             set_items(edit, &place::planet::TIMED_MODIFIER, &removing)?;
@@ -117,7 +114,6 @@ pub(crate) fn take_back(
         let ids: Vec<u32> = deposits.iter().map(|&(id, _)| id).collect();
         unlist(edit, keys::DEPOSITS, &ids, Emptied::Drop)?;
         for (id, anchor) in deposits {
-            saved.keep(doc, SavedTable::Deposit, id, anchor)?;
             let bytes = tombstoned(doc, anchor, id)?;
             plan.replace(doc, Subject::Record(anchor), anchor, bytes)?;
         }
@@ -129,7 +125,7 @@ pub(crate) fn take_back(
         && let Some(country) = live(doc, SavedTable::Country, owner)?
         && !variables::dismantled(&country.node, country.src, &dismantle.variables).is_empty()
     {
-        let edit = country_edit(plan, doc, saved, owner)?;
+        let edit = country_edit(plan, doc, owner)?;
         let changes = variables::dismantled(edit.entity()?, &edit.buf, &dismantle.variables);
         taken.variables += changes.len();
         for (span, value) in changes {

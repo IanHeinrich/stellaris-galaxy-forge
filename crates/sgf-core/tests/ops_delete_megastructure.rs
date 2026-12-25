@@ -267,12 +267,7 @@ fn an_added_row_leaves_a_halls_flags() {
     let opened = current(&session);
     session.apply(add.clone()).expect("the Nexus");
     session
-        .apply(Op::RemoveMegastructure {
-            megastructure: 16,
-            construction: None,
-            left_out: 0,
-            body_flags: None,
-        })
+        .apply(Op::RemoveMegastructure { megastructure: 16 })
         .expect("its removal");
     assert!(
         holds(&session, &opened),
@@ -636,8 +631,7 @@ fn a_dismantle_names_identifiers() {
 }
 
 /// A habitat orbital the file held, made here from row 1 at star 631 with `has_orbital` on
-/// the star: deleting it takes the flag, its block with it, and undo, which applies the
-/// inverse, puts it back.
+/// the star: deleting it takes the flag, its block with it, and undo puts it back.
 #[test]
 fn a_habitat_orbital_takes_its_bodys_flag() {
     let mut session = open_4_5_edited(|gamestate| {

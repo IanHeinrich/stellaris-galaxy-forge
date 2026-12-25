@@ -644,12 +644,7 @@ impl GameData {
     /// that changes no class passes through without game data.
     pub fn with_class_rules(gd: Option<&Self>, op: Op) -> Result<Op, ClassRulesError> {
         match op {
-            Op::SetBodyClass {
-                body,
-                from,
-                to,
-                look,
-            } => {
+            Op::SetBodyClass { body, from, to } => {
                 let gd = gd.ok_or(ClassRulesError::NoGameData)?;
                 let rule = |given: &PlanetClassRule| {
                     gd.planet_class_rule(&given.class)
@@ -659,7 +654,6 @@ impl GameData {
                     body,
                     from: rule(&from)?,
                     to: rule(&to)?,
-                    look,
                 })
             }
             Op::Batch { description, ops } => Ok(Op::Batch {

@@ -12,7 +12,7 @@ use crate::keys::scenario as keys;
 use crate::message::Message;
 use crate::ops::rules::lanes as lane_rules;
 use crate::ops::rules::{named, systems};
-use crate::ops::{Emitted, LanePair, Op, OpError, Plan, Planned, projected_lane};
+use crate::ops::{Emitted, LanePair, OpError, Plan, projected_lane};
 use crate::session::Session;
 use crate::views::DocumentKind;
 
@@ -22,14 +22,11 @@ pub(super) fn add_lane(
     a: u32,
     b: u32,
     bridge: bool,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     emit_lanes(plan, s, &[LanePair { a, b, bridge }])?;
-    Ok(Planned {
-        description: Message::new("ops.added_scenario_lane")
-            .arg("a", named(&s.graph, a))
-            .arg("b", named(&s.graph, b)),
-        inverse: Op::RemoveLane { a, b },
-    })
+    Ok(Message::new("ops.added_scenario_lane")
+        .arg("a", named(&s.graph, a))
+        .arg("b", named(&s.graph, b)))
 }
 
 pub(super) fn add_lanes(
@@ -37,7 +34,7 @@ pub(super) fn add_lanes(
     s: &Session,
     from: u32,
     to: &[(u32, bool)],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if to.is_empty() {
         return Err(OpError::NoEntries);
     }
@@ -53,18 +50,12 @@ pub(super) fn add_lane_pairs(
     plan: &mut Plan,
     s: &Session,
     pairs: &[LanePair],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if pairs.is_empty() {
         return Err(OpError::NoEntries);
     }
     emit_lanes(plan, s, pairs)?;
-    Ok(Planned {
-        description: Message::new("ops.added")
-            .arg("what", Message::new("counts.lane").count(pairs.len())),
-        inverse: Op::RemoveLanePairs {
-            lanes: pairs.iter().map(|l| (l.a, l.b)).collect(),
-        },
-    })
+    Ok(Message::new("ops.added").arg("what", Message::new("counts.lane").count(pairs.len())))
 }
 
 /// Write each end of the hyperlane statement `stmt` that names a key of `renamed` as the id
@@ -138,24 +129,17 @@ pub(super) fn remove_lane(
     s: &Session,
     a: u32,
     b: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     for id in [a, b] {
         if !s.graph.systems.contains_key(&id) {
             return Err(OpError::UnknownSystem(id));
         }
     }
-    let (erased, _) = erase_lanes(plan, s, &[(a, b)])?;
-    Ok(Planned {
-        description: Message::new("ops.removed_scenario_lane")
-            .arg("a", named(&s.graph, a))
-            .arg("b", named(&s.graph, b))
-            .arg("statements", Message::new("counts.statement").count(erased)),
-        inverse: Op::AddLane {
-            a,
-            b,
-            bridge: false,
-        },
-    })
+    let erased = erase_lanes(plan, s, &[(a, b)])?;
+    Ok(Message::new("ops.removed_scenario_lane")
+        .arg("a", named(&s.graph, a))
+        .arg("b", named(&s.graph, b))
+        .arg("statements", Message::new("counts.statement").count(erased)))
 }
 
 pub(super) fn remove_lanes(
@@ -163,87 +147,52 @@ pub(super) fn remove_lanes(
     s: &Session,
     from: u32,
     to: &[u32],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let pairs: Vec<(u32, u32)> = to.iter().map(|&other| (from, other)).collect();
-    let (erased, restore) = erase_lanes(plan, s, &pairs)?;
-    Ok(Planned {
-        description: Message::new("ops.removed_statements")
-            .arg("what", lane_rules::lanes_from(&s.graph, from, to))
-            .arg("statements", Message::new("counts.statement").count(erased)),
-        inverse: Op::AddLanes {
-            from,
-            to: restore
-                .iter()
-                .filter(|l| l.b != from)
-                .map(|l| (l.b, false))
-                .collect(),
-        },
-    })
+    let erased = erase_lanes(plan, s, &pairs)?;
+    Ok(Message::new("ops.removed_statements")
+        .arg("what", lane_rules::lanes_from(&s.graph, from, to))
+        .arg("statements", Message::new("counts.statement").count(erased)))
 }
 
 pub(super) fn remove_lane_pairs(
     plan: &mut Plan,
     s: &Session,
     pairs: &[(u32, u32)],
-) -> Result<Planned, OpError> {
-    let (erased, restore) = erase_lanes(plan, s, pairs)?;
-    Ok(Planned {
-        description: Message::new("ops.removed_statements")
-            .arg("what", Message::new("counts.lane").count(pairs.len()))
-            .arg("statements", Message::new("counts.statement").count(erased)),
-        inverse: Op::AddLanePairs { lanes: restore },
-    })
+) -> Result<Message, OpError> {
+    let erased = erase_lanes(plan, s, pairs)?;
+    Ok(Message::new("ops.removed_statements")
+        .arg("what", Message::new("counts.lane").count(pairs.len()))
+        .arg("statements", Message::new("counts.statement").count(erased)))
 }
 
-pub(super) fn isolate_one(plan: &mut Plan, s: &Session, id: u32) -> Result<Planned, OpError> {
+pub(super) fn isolate_one(plan: &mut Plan, s: &Session, id: u32) -> Result<Message, OpError> {
     let cut = lane_rules::decide_isolate(&s.graph, &[id])?;
-    let (erased, _) = erase_lanes(plan, s, &ends(&cut))?;
-    Ok(Planned {
-        description: Message::new("ops.isolated_scenario_system")
-            .arg("system", named(&s.graph, id))
-            .arg("lanes", Message::new("counts.lane").count(cut.len()))
-            .arg("statements", Message::new("counts.statement").count(erased)),
-        inverse: Op::AddLanes {
-            from: id,
-            to: cut
-                .iter()
-                .filter(|&&(_, to, _)| to != id && s.graph.systems.contains_key(&to))
-                .map(|&(_, to, _)| (to, false))
-                .collect(),
-        },
-    })
+    let erased = erase_lanes(plan, s, &ends(&cut))?;
+    Ok(Message::new("ops.isolated_scenario_system")
+        .arg("system", named(&s.graph, id))
+        .arg("lanes", Message::new("counts.lane").count(cut.len()))
+        .arg("statements", Message::new("counts.statement").count(erased)))
 }
 
-pub(super) fn isolate_many(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<Planned, OpError> {
+pub(super) fn isolate_many(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<Message, OpError> {
     let cut = lane_rules::decide_isolate(&s.graph, ids)?;
-    let (erased, _) = erase_lanes(plan, s, &ends(&cut))?;
-    let restore: Vec<LanePair> = cut
+    let erased = erase_lanes(plan, s, &ends(&cut))?;
+    let lanes = cut
         .iter()
         .filter(|&&(a, b, _)| a != b && s.graph.systems.contains_key(&b))
-        .map(|&(a, b, _)| LanePair {
-            a,
-            b,
-            bridge: false,
-        })
-        .collect();
-    Ok(Planned {
-        description: Message::new("ops.isolated_scenario_systems")
-            .arg("systems", systems(ids.len()))
-            .arg("lanes", Message::new("counts.lane").count(restore.len()))
-            .arg("statements", Message::new("counts.statement").count(erased)),
-        inverse: Op::AddLanePairs { lanes: restore },
-    })
+        .count();
+    Ok(Message::new("ops.isolated_scenario_systems")
+        .arg("systems", systems(ids.len()))
+        .arg("lanes", Message::new("counts.lane").count(lanes))
+        .arg("statements", Message::new("counts.statement").count(erased)))
 }
 
 /// Empty every `add_hyperlane` statement naming one of `pairs`, whichever way round and
 /// however many times the file lists it. `prevent_hyperlane` is not a lane and stays.
-/// Returns how many statements were emptied and the lanes that put them back.
-fn erase_lanes(
-    plan: &mut Plan,
-    s: &Session,
-    pairs: &[(u32, u32)],
-) -> Result<(usize, Vec<LanePair>), OpError> {
-    let restore = lane_rules::decide_remove_pairs(&s.graph, pairs)?;
+/// Returns how many statements were emptied.
+fn erase_lanes(plan: &mut Plan, s: &Session, pairs: &[(u32, u32)]) -> Result<usize, OpError> {
+    lane_rules::decide_remove_pairs(&s.graph, pairs)?;
     let wanted: BTreeSet<(u32, u32)> = pairs.iter().map(|&(a, b)| undirected(a, b)).collect();
     let mut erased = 0;
     let ends = pairs.iter().map(|&(a, _)| a);
@@ -257,7 +206,7 @@ fn erase_lanes(
         let (a, b) = pairs[0];
         return Err(OpError::NoSuchLane(a, b));
     }
-    Ok((erased, restore))
+    Ok(erased)
 }
 
 fn ends(cut: &[(u32, u32, bool)]) -> Vec<(u32, u32)> {
@@ -272,7 +221,7 @@ pub(super) fn prevent_lane(
     s: &Session,
     a: u32,
     b: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if a == b {
         return Err(OpError::SelfLane(a));
     }
@@ -297,12 +246,9 @@ pub(super) fn prevent_lane(
             cst::eol_at(s.doc.original(), scenario.insert_at),
         ),
     );
-    Ok(Planned {
-        description: Message::new("ops.prevented_lane")
-            .arg("a", named(&s.graph, a))
-            .arg("b", named(&s.graph, b)),
-        inverse: Op::AllowLane { a, b },
-    })
+    Ok(Message::new("ops.prevented_lane")
+        .arg("a", named(&s.graph, a))
+        .arg("b", named(&s.graph, b)))
 }
 
 /// Empty every `prevent_hyperlane` statement naming the pair, whichever way round and
@@ -312,7 +258,7 @@ pub(super) fn unprevent_lane(
     s: &Session,
     a: u32,
     b: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let statements = prevented(s, a, b);
     if statements.is_empty() {
         return Err(OpError::NotPrevented(a, b));
@@ -320,16 +266,13 @@ pub(super) fn unprevent_lane(
     for stmt in &statements {
         erase(plan, &s.doc, stmt)?;
     }
-    Ok(Planned {
-        description: Message::new("ops.unprevented_lane")
-            .arg("a", named(&s.graph, a))
-            .arg("b", named(&s.graph, b))
-            .arg(
-                "statements",
-                Message::new("counts.statement").count(statements.len()),
-            ),
-        inverse: Op::PreventLane { a, b },
-    })
+    Ok(Message::new("ops.unprevented_lane")
+        .arg("a", named(&s.graph, a))
+        .arg("b", named(&s.graph, b))
+        .arg(
+            "statements",
+            Message::new("counts.statement").count(statements.len()),
+        ))
 }
 
 fn prevented(s: &Session, a: u32, b: u32) -> Vec<LaneStmt> {

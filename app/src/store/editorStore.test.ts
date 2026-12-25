@@ -202,7 +202,7 @@ describe("lane selection", () => {
       editResult({ delta: { systems: withLaneLength(0, 1, 42) } }),
     );
 
-    await editor().applyOp({ type: "SetLaneLengths", lanes: [{ a: 0, b: 1, length: 42 }] });
+    await editor().applyOp({ type: "NormaliseLaneLength", a: 0, b: 1 });
 
     expect(editor().selectedLane).toEqual({ a: 0, b: 1 });
     expect(mockedIpc.getSystem).not.toHaveBeenCalled();

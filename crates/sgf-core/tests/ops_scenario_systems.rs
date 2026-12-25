@@ -44,19 +44,12 @@ fn a_system_the_file_left_nameless_gets_its_statement_back_on_undo() {
     let doc = Document::from_scenario_bytes(nameless.to_vec()).expect("index");
     let mut session = Session::from_document(None, doc).expect("project");
 
-    let named = session
+    session
         .apply(Op::RenameSystem {
             system: 1,
             name: "Sol".into(),
         })
         .expect("name a system the file left nameless");
-    assert_eq!(
-        named.inverse,
-        Op::RenameSystem {
-            system: 1,
-            name: String::new(),
-        }
-    );
     assert!(
         current(&session)
             .windows(12)
@@ -87,13 +80,6 @@ fn clearing_the_name_of_a_named_system_takes_the_statement_away_and_undo_puts_it
     assert_eq!(
         cleared.entry.description.to_string(),
         "Left Lonely #9 for the game to name"
-    );
-    assert_eq!(
-        cleared.inverse,
-        Op::RenameSystem {
-            system: 9,
-            name: "Lonely".into(),
-        }
     );
     assert!(
         !current(&session)

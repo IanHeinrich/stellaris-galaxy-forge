@@ -1,6 +1,6 @@
 //! A pre-FTL country moved to another age and taken out of the galaxy: the diff each writes is
-//! snapshotted, it leaves every link in the save standing, and the inverse and undo write the
-//! original bytes back.
+//! snapshotted, it leaves every link in the save standing, and undo writes the original
+//! bytes back.
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::entity::{get_government, get_planet_page};
@@ -121,7 +121,7 @@ fn ages_held(node: &CountryNode) -> Vec<&str> {
 
 /// Apply, undo and redo `op` on `session` with its details built, snapshot what it writes, and
 /// check that every link in the save stands, that the galaxy and the
-/// details are the ones a fresh open of the bytes gives, and that the inverse writes the
+/// details are the ones a fresh open of the bytes gives, and that undo writes the
 /// original bytes. Returns the session as edited.
 #[track_caller]
 fn change(session: Session, name: &str, op: Op, description: &str) -> Session {
@@ -259,7 +259,6 @@ fn a_flag_that_disagrees_with_the_field_is_put_right() {
     let flag = Op::AddFlag {
         holder,
         name: "iron_age".to_owned(),
-        value: None,
     };
     session.apply(flag).expect("the flag");
     let op = set(STONE_4_4.0, "stone_age", None, stone());

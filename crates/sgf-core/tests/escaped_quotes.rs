@@ -83,8 +83,6 @@ fn a_rename_replaces_the_whole_of_a_quoted_name() {
         .apply(Op::RenameEmpire {
             country: PLAYER,
             name: "Plain Realm".to_owned(),
-            value: None,
-            custom_name: true,
         })
         .expect("rename");
     let text = String::from_utf8(current(&session)).expect("utf-8");
@@ -136,26 +134,17 @@ fn a_habitat_copies_its_systems_name_as_the_game_wrote_it() {
 }
 
 #[test]
-fn a_typed_quote_is_refused_and_so_is_a_value_that_never_closes() {
+fn a_typed_quote_is_refused() {
     let mut session = open_4_5();
-    let rename = |name: &str, value: Option<&str>| Op::RenameEmpire {
-        country: PLAYER,
-        name: name.to_owned(),
-        value: value.map(str::to_owned),
-        custom_name: true,
-    };
     assert_refusals(
         &mut session,
-        [
-            (
-                rename("The \"Free\" Realm", None),
-                r#""The \"Free\" Realm" cannot be written as a name"#,
-            ),
-            (
-                rename("Realm", Some(r#""Realm\""#)),
-                r#""\"Realm\\\"" cannot be written as a name value"#,
-            ),
-        ],
+        [(
+            Op::RenameEmpire {
+                country: PLAYER,
+                name: "The \"Free\" Realm".to_owned(),
+            },
+            r#""The \"Free\" Realm" cannot be written as a name"#,
+        )],
     );
 }
 

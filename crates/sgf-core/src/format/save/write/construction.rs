@@ -16,8 +16,8 @@ use crate::format::save::alloc::SlotTable;
 use crate::format::save::write::id_list::{Emptied, append, items, statement, unlist};
 use crate::format::save::write::megastructure_links;
 use crate::format::save::write::place::{self, Place};
-use crate::format::save::write::restore::tombstoned;
 use crate::format::save::write::shared::write_slot;
+use crate::format::save::write::table_rows::tombstoned;
 use crate::format::save::write::timed_modifiers::{End, ItemEdit, set_items};
 use crate::format::save::write::variables;
 use crate::format::save::{planet_entity, planet_statement, planet_system};
@@ -188,14 +188,13 @@ pub(crate) fn write_modifiers(
 /// Change what the build of one type leaves in `system` and on `owner` for what another's
 /// leaves: take back `going`, its deposits whoever wrote them, and write `coming`. A modifier
 /// or deposit in both stays as it is, and a variable in both changes by the difference.
-/// Returns what went and what came.
 pub(crate) fn change(
     plan: &mut Plan,
     s: &Session,
     system: u32,
     owner: Option<u32>,
     [going, coming]: [&MegastructureConstruction; 2],
-) -> Result<[MegastructureConstruction; 2], OpError> {
+) -> Result<(), OpError> {
     let stays = |item: &ConstructionModifier| {
         coming
             .modifiers
@@ -210,27 +209,14 @@ pub(crate) fn change(
     let coming_deposits = besides(&coming.deposits, &going.deposits);
     let taking = find_deposits(s, system, &going_deposits, Written::Ever)?;
     swap_deposits(plan, s, system, &taking, &coming_deposits)?;
-    let mut lowered = Vec::new();
-    let mut raised = Vec::new();
     if let Some(owner) = owner {
         let lowering = beyond(&going.variables, &coming.variables);
-        raised = beyond(&coming.variables, &going.variables);
-        if !lowering.is_empty() || !raised.is_empty() {
-            lowered = variables::change(plan, s, owner, [&lowering, &raised])?;
+        let raising = beyond(&coming.variables, &going.variables);
+        if !lowering.is_empty() || !raising.is_empty() {
+            variables::change(plan, s, owner, [&lowering, &raising])?;
         }
     }
-    Ok([
-        MegastructureConstruction {
-            modifiers: took,
-            deposits: taking.into_iter().map(|(d, _, _)| d.clone()).collect(),
-            variables: lowered,
-        },
-        MegastructureConstruction {
-            modifiers: wrote,
-            deposits: coming_deposits,
-            variables: raised,
-        },
-    ])
+    Ok(())
 }
 
 /// `deposits` without one for each alike in `others`.
@@ -485,14 +471,4 @@ fn held_by(s: &Session, body: u32) -> Result<Vec<u32>, OpError> {
         }
     }
     Ok(held)
-}
-
-/// The construction the add that wrote row `megastructure` this session gave it, and how
-/// many of its effects it left out, as the document keeps them beside the row.
-pub(crate) fn of_session(
-    s: &Session,
-    megastructure: u32,
-) -> Option<(Option<MegastructureConstruction>, u32)> {
-    let written = s.doc.added().written(megastructure)?;
-    Some((written.construction.clone(), written.left_out))
 }

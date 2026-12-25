@@ -633,10 +633,6 @@
     "text": "alle Routen haben bereits die Länge, die das Spiel schreibt",
     "from": "c636641b"
   },
-  "errors.op.ambient_slot_taken": {
-    "text": "Umgebungsobjekt {object} kann nicht zurückgeschrieben werden: sein Platz ist belegt",
-    "from": "dd554e47"
-  },
   "errors.op.anomaly_absent": {
     "text": "Planet {body} hat keine Anomalie",
     "from": "d5163e14"
@@ -709,10 +705,6 @@
     "text": "ein aktivierter Startplatz hat keine Markierung, die ihn zum Platz des Spielers macht; wähle 1. Spieler, Sol oder einen reservierten Startplatz",
     "from": "4917a335"
   },
-  "errors.op.entity_mismatch": {
-    "text": "der Text für {entity} ist nicht genau ein Objekt mit dieser ID",
-    "from": "1bf87639"
-  },
   "errors.op.fe_link_id_out_of_range": {
     "text": "die Gefallenen-Reich-Verbindung mit der ID {id} liegt über dem Höchstwert {most}, den die Mod liest",
     "from": "ec826714"
@@ -769,10 +761,6 @@
     "text": "der innere Radius darf nicht unter {least} sinken; so weit reichen die Himmelskörper und Gürtel des Systems",
     "from": "f055a3da"
   },
-  "errors.op.invalid_cloud_type": {
-    "text": "{kind} ist kein Nebelwolkentyp",
-    "from": "1caef6b6"
-  },
   "errors.op.invalid_length": {
     "text": "Länge {length} ist ungültig: {reason}",
     "from": "51cd04f1"
@@ -792,10 +780,6 @@
   "errors.op.invalid_weight": {
     "text": "Startgewichtung {weight} ist ungültig: {reason}",
     "from": "e836f1a4"
-  },
-  "errors.op.inverse_only": {
-    "text": "{op} ist nur eine Umkehrung: Rückgängig schreibt sie zurück",
-    "from": "f32a98fc"
   },
   "errors.op.l_gate_opened": {
     "text": "ein Tor hat sich geöffnet: das Ergebnis ist bereits erschienen",
@@ -836,10 +820,6 @@
   "errors.op.megastructure_refused.habitat": {
     "text": "dort kann kein Habitat hinzugefügt werden: {reason}",
     "from": "57be05b0"
-  },
-  "errors.op.megastructure_refused.planet": {
-    "text": "dort kann kein Planet hinzugefügt werden: {reason}",
-    "from": "bb2c630c"
   },
   "errors.op.megastructure_refused.ring_world": {
     "text": "dort kann keine Ringwelt hinzugefügt werden: {reason}",
@@ -984,13 +964,6 @@
     "text": "Planet {body} kann nicht gelöscht werden: {reason}",
     "from": "d35dc858"
   },
-  "errors.op.planet_model_index": {
-    "text": {
-      "one": "{class} hat {n} Modell, daher kann Planet {body} das Modell {entity} nicht annehmen",
-      "other": "{class} hat {n} Modelle, daher kann Planet {body} das Modell {entity} nicht annehmen"
-    },
-    "from": "802bce90"
-  },
   "errors.op.planet_occupied": {
     "text": "Planet {body} gehört Land {owner}, wird aber von Land {controller} kontrolliert",
     "from": "2284a0a2"
@@ -1128,10 +1101,6 @@
   "errors.op.unknown_entity": {
     "text": "{entity} existiert nicht",
     "from": "f9f681d9"
-  },
-  "errors.op.unknown_event_target": {
-    "text": "der Spielstand enthält kein Ereignisziel {target}",
-    "from": "fede31cc"
   },
   "errors.op.unknown_nebula": {
     "text": "Nebel {nebula} existiert nicht",
@@ -1452,10 +1421,6 @@
     "text": "die Ruine eines Szenarios bekommt keinen Namen",
     "from": "23040ac8"
   },
-  "errors.reason.ruin_no_construction": {
-    "text": "die Ruine eines Szenarios führt keinen Bau aus, den man zurücknehmen könnte",
-    "from": "092a2fc3"
-  },
   "errors.reason.ruin_owner": {
     "text": "die Ruine eines Szenarios hat keinen Besitzer",
     "from": "c332ad38"
@@ -1728,10 +1693,6 @@
     "text": "Land {country} hat bereits diesen Namen",
     "from": "411a6acb"
   },
-  "errors.unchanged.event_target_not_added": {
-    "text": "Ereignisziel {name} war beim Öffnen in der Datei, nur ein hinzugefügtes kann entfernt werden",
-    "from": "bb896e0e"
-  },
   "errors.unchanged.event_target_saved": {
     "text": "Ereignisziel {name} ist bereits gespeichert",
     "from": "c10408fe"
@@ -1807,14 +1768,6 @@
   "errors.unchanged.orbit_line_at": {
     "text": "{centre} hat bereits eine Orbitlinie bei Orbit {orbit}",
     "from": "3f73d4cd"
-  },
-  "errors.unchanged.orbit_line_in_table": {
-    "text": "Orbitlinie {id} steht bereits in der Tabelle",
-    "from": "59c402d7"
-  },
-  "errors.unchanged.orbit_line_no_slot": {
-    "text": "Orbitlinie {id} hat in der Tabelle keinen Platz, an den sie zurückgeschrieben werden kann",
-    "from": "6a3fc2c7"
   },
   "errors.unchanged.parent": {
     "text": "Planet {body} hat bereits diesen übergeordneten Körper",
@@ -1959,10 +1912,6 @@
     "text": "Flaggendatei",
     "from": "ea41cd56"
   },
-  "errors.what.flag_value": {
-    "text": "Flag-Wert",
-    "from": "90bab418"
-  },
   "errors.what.graphical_culture": {
     "text": "grafische Kultur",
     "from": "90c3cb9a"
@@ -1995,17 +1944,9 @@
     "text": "Name",
     "from": "36e96c62"
   },
-  "errors.what.name_block": {
-    "text": "Namensblock",
-    "from": "0faed8c4"
-  },
   "errors.what.name_key": {
     "text": "Namensschlüssel",
     "from": "b9505c14"
-  },
-  "errors.what.name_value": {
-    "text": "Namenswert",
-    "from": "bd3b5f08"
   },
   "errors.what.name_variable": {
     "text": "Namensvariable",

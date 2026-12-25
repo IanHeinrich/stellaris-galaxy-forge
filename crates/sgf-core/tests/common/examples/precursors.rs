@@ -29,7 +29,6 @@ pub fn add_vultaum() -> Op {
         name: Some("Vultaum".to_owned()),
         body: None,
         start: vultaum_start(),
-        restore: None,
     }
 }
 
@@ -172,7 +171,6 @@ pub fn add_on(
         name: Some(name.to_owned()),
         body,
         start,
-        restore: None,
     }
 }
 

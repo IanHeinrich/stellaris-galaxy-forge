@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 
 use sgf_core::document::Document;
 use sgf_core::entity::{EntityAddr, EntityKind, get_entity_source};
-use sgf_core::ops::{BodySpec, Op, OpError};
+use sgf_core::ops::{Op, OpError};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
 use sgf_gamedata::body_effects::LeftOut;
@@ -527,18 +527,16 @@ fn a_save_before_4_0_takes_no_cluster() {
     ));
 }
 
-/// The last Ratling system removed is read back as a spec that holds its junk heap
-/// pictures and its `prevent_anomaly` bits, and that spec, applied as an op of its own rather
-/// than through the history, writes the system as it was.
+/// The junk heaps of the last Ratling system added have their picture and the
+/// `prevent_anomaly` bit.
 #[test]
-fn a_removed_ratling_system_reads_back_with_its_pictures_and_bits() {
+fn a_ratling_system_s_junk_heaps_are_written_with_their_pictures_and_bits() {
     let Some(gd) = install() else {
         return;
     };
     let mut session = without_ratling_targets();
     let op = cluster_op(gd, &session, 3, SPOT, RATLINGS, true, &[]).expect("the op");
     session.apply(op).expect("the add");
-    let added = current(&session);
     let last = session
         .graph()
         .systems
@@ -563,33 +561,4 @@ fn a_removed_ratling_system_reads_back_with_its_pictures_and_bits() {
         let flags: u32 = flags.lines().next().unwrap_or("").parse().expect("bits");
         assert_eq!(flags & 8, 8, "prevent_anomaly: {heap}");
     }
-    let removed = session
-        .apply(Op::RemoveSystem { system: last })
-        .expect("the removal");
-    let spec = members(&removed.inverse)
-        .into_iter()
-        .find_map(|op| match op {
-            Op::AddSystemFromSpec { spec } => Some(spec.clone()),
-            _ => None,
-        })
-        .expect("the inverse re-adds the system from a spec");
-    let bodies: Vec<&BodySpec> = spec
-        .planets
-        .iter()
-        .flat_map(|planet| std::iter::once(planet).chain(&planet.moons))
-        .collect();
-    let heaps: Vec<&&BodySpec> = bodies
-        .iter()
-        .filter(|body| body.picture.as_deref() == Some("pc_junkheap"))
-        .collect();
-    assert!(!heaps.is_empty(), "a junk heap: {bodies:#?}");
-    assert!(heaps.iter().all(|body| body.prevent_anomaly));
-    session
-        .apply_inverse(removed.inverse)
-        .expect("the spec added again");
-    assert_eq!(
-        current(&session),
-        added,
-        "the read-back writes the system as it was"
-    );
 }

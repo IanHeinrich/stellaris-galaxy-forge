@@ -1,6 +1,6 @@
 //! An empire's name on the sample saves: the diff each rename writes to the gamestate and
 //! to `meta` is snapshotted, the countries projection, a reload of the edited bytes and
-//! the app's delta read the new name, and the inverse writes the original bytes back. The
+//! the app's delta read the new name, and undo writes the original bytes back. The
 //! player's rename reaches the gamestate header and `meta`; any other empire's does not.
 
 use sgf_core::archive;
@@ -26,8 +26,6 @@ fn rename(country: u32, name: &str) -> Op {
     Op::RenameEmpire {
         country,
         name: name.to_owned(),
-        value: None,
-        custom_name: true,
     }
 }
 
@@ -59,8 +57,8 @@ fn meta_name(meta: &[u8]) -> String {
 
 /// Round-trip and snapshot a rename of `id` to [`NEW_NAME`] on `session`, check the
 /// projection, a reload of the bytes and the app's delta read the new name, and check that undo
-/// writes the original gamestate and `meta` back. Returns the inverse.
-fn change(mut session: Session, id: u32, snapshot: &str) -> Op {
+/// writes the original gamestate and `meta` back.
+fn change(mut session: Session, id: u32, snapshot: &str) {
     let result = round_trip_step(&mut session, snapshot, rename(id, NEW_NAME));
     common::snapshot(snapshot, &plain_report(&session, &result));
     let expected = literal(NEW_NAME);
@@ -88,7 +86,6 @@ fn change(mut session: Session, id: u32, snapshot: &str) -> Op {
         session.doc().original_meta(),
         "{snapshot}: undo puts meta back"
     );
-    result.inverse
 }
 
 #[test]
@@ -101,40 +98,19 @@ fn the_player_s_name_changes_in_the_country_the_header_and_meta() {
     assert_eq!(meta_name(renamed.doc().meta()), NEW_NAME);
     assert_eq!(renamed.title(), NEW_NAME);
 
-    let inverse = change(session, PLAYER, "player_literal");
-    assert_eq!(inverse, rename(PLAYER, "Test Empire"));
+    change(session, PLAYER, "player_literal");
 }
 
 #[test]
-fn a_4_4_player_s_designed_name_becomes_a_literal_and_the_inverse_carries_the_old_block() {
+fn a_4_4_player_s_designed_name_becomes_a_literal() {
     let session = open();
     assert_eq!(header_name(&session), "United Nations of Earth 2");
-    let inverse = change(session, PLAYER, "player_designed");
-    let Op::RenameEmpire {
-        country: PLAYER,
-        name,
-        value: Some(value),
-        custom_name: true,
-    } = inverse
-    else {
-        panic!("{inverse:?}");
-    };
-    assert_eq!(name, "United Nations of Earth 2");
-    assert!(value.contains("key=\"EMPIRE_DESIGN_humans1\""), "{value}");
+    change(session, PLAYER, "player_designed");
 }
 
 #[test]
 fn an_ai_empire_s_generated_name_changes_and_the_header_and_meta_stay() {
-    let inverse = change(open_4_5(), AI, "ai_generated");
-    let Op::RenameEmpire {
-        value: Some(value),
-        custom_name: false,
-        ..
-    } = inverse
-    else {
-        panic!("{inverse:?}");
-    };
-    assert!(value.contains("variables="), "{value}");
+    change(open_4_5(), AI, "ai_generated");
 
     let mut renamed = open_4_5();
     renamed.apply(rename(AI, NEW_NAME)).expect("apply");
@@ -192,24 +168,6 @@ fn a_rename_is_refused_where_nothing_would_change_or_the_name_cannot_be_written(
             "{bad:?}: {error:?}"
         );
     }
-    let error = session
-        .apply(Op::RenameEmpire {
-            country: AI,
-            name: NEW_NAME.to_owned(),
-            value: Some("{ key=\"X\"".to_owned()),
-            custom_name: true,
-        })
-        .unwrap_err();
-    assert!(matches!(error, OpError::InvalidText { .. }), "{error:?}");
-    let error = session
-        .apply(Op::RenameEmpire {
-            country: AI,
-            name: NEW_NAME.to_owned(),
-            value: Some("\"abc".to_owned()),
-            custom_name: true,
-        })
-        .unwrap_err();
-    assert!(matches!(error, OpError::InvalidText { .. }), "{error:?}");
     assert!(!session.doc().is_dirty());
 }
 
@@ -239,11 +197,7 @@ fn a_3_4_player_s_one_line_name_becomes_a_literal() {
 #[test]
 fn a_3_4_empire_is_marked_custom_after_its_adjective() {
     let mut session = open_3_4();
-    let result = round_trip_step(&mut session, "3.4 AI", rename(AI, NEW_NAME));
-    let Op::RenameEmpire { custom_name, .. } = &result.inverse else {
-        panic!("{:?}", result.inverse);
-    };
-    assert!(!*custom_name);
+    round_trip_step(&mut session, "3.4 AI", rename(AI, NEW_NAME));
     let text = String::from_utf8_lossy(&current(&session)).into_owned();
     let at = text
         .find(&format!("key=\"{NEW_NAME}\""))

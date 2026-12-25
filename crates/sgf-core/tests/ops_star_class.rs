@@ -21,7 +21,6 @@ fn set(id: u32, class: &str, bodies: &[(u32, &str)]) -> Op {
             .map(|&(planet, class)| StarBody {
                 body: planet,
                 class: class.to_owned(),
-                picture: None,
             })
             .collect(),
     }
@@ -85,7 +84,6 @@ fn the_4_5_samples_g_star_becomes_a_pulsar_and_back() {
             session.graph().systems[&1].display_name()
         )
     );
-    assert_eq!(result.inverse, set(1, "sc_g", &[(584, "pc_g_star")]));
 }
 
 #[test]
@@ -195,18 +193,6 @@ fn a_star_class_is_refused_where_it_names_no_body_of_the_system_or_changes_nothi
             "planet 748: empty text for: a planet class",
         ),
         (
-            Op::SetStarClass {
-                system: 1,
-                class: "sc_pulsar".to_owned(),
-                bodies: vec![StarBody {
-                    body: 748,
-                    class: "pc_pulsar".to_owned(),
-                    picture: Some("two words".to_owned()),
-                }],
-            },
-            "planet 748: \"two words\" cannot be written as a landscape",
-        ),
-        (
             set(1, "sc_g", &[(748, "pc_g_star")]),
             "system 1 is already sc_g with those star bodies",
         ),
@@ -223,7 +209,6 @@ fn a_body_alone_changes_when_the_star_class_already_stands() {
     assert_eq!(result.details_stale, [1]);
     assert_eq!(star_class(&session, 1), "sc_g");
     assert_eq!(body_class(&session, 1, 748), "pc_pulsar");
-    assert_eq!(result.inverse, set(1, "sc_g", &[(748, "pc_g_star")]));
     session.undo().expect("undo").expect("something to undo");
     assert_eq!(current(&session), session.doc().original());
 }

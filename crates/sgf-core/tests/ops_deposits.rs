@@ -140,14 +140,12 @@ fn each_edit_is_written_as_the_game_writes_it() {
 fn the_ids_the_edits_take_and_their_inverses() {
     let mut session = open_4_5();
     let added = session.apply(add(3, "d_minerals_3")).expect("add");
-    assert_eq!(added.inverse, remove(GENERATION));
     assert_eq!(
         added.entry.description.to_string(),
         "Added d_minerals_3 (#16777216) to planet #3"
     );
     assert_eq!(page(&session, 3), [(GENERATION, "d_minerals_3".to_owned())]);
     let removed = session.apply(remove(257)).expect("remove");
-    assert_eq!(removed.inverse, add(135, "d_prosperous_mesa"));
     assert_eq!(
         removed.entry.description.to_string(),
         "Removed d_prosperous_mesa (#257) from Meissa I #135"
@@ -217,7 +215,7 @@ fn undo_puts_back_the_bytes_and_redo_writes_them_again() {
 #[test]
 fn a_batch_add_takes_the_slot_its_removal_freed_and_undoes_to_the_original() {
     let mut session = without_dead_deposits();
-    let result = round_trip_step(
+    round_trip_step(
         &mut session,
         "the batch",
         Op::Batch {
@@ -228,13 +226,6 @@ fn a_batch_add_takes_the_slot_its_removal_freed_and_undoes_to_the_original() {
     let reused = 26 + GENERATION;
     assert_eq!(page(&session, 2), [(reused, "d_minerals_3".to_owned())]);
     assert!(page(&session, 5).is_empty());
-    assert_eq!(
-        result.inverse,
-        Op::Batch {
-            description: sgf_core::message::Message::new("ops.moved").arg("what", "a deposit"),
-            ops: vec![remove(reused), add(5, "d_minerals_3")],
-        }
-    );
     session.undo().expect("undo").expect("the batch");
     assert_eq!(current(&session), session.doc().original());
 }

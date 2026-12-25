@@ -1,8 +1,8 @@
 //! Adding the special layouts to a save, on the 4.5 and the 4.4 sample: a black hole, a
 //! system whose star is named by its class, fixed body names, modifiers, a model named by
 //! entity, a ring, an off-centre star and star classes as bodies. Each is written as the
-//! game writes the layout it copies, undoes byte for byte, and reads back exactly for a
-//! removal's and a reroll's inverse. The spec builders here serve the other
+//! game writes the layout it copies, undoes byte for byte, and comes back exactly when a
+//! removal or a reroll is undone. The spec builders here serve the other
 //! `ops_add_special_system_*` files.
 
 use sgf_core::ops::{
@@ -302,9 +302,9 @@ fn all_of_them_added_and_removed_together_give_back_the_file_as_opened() {
 }
 
 /// Each layout, on both samples, added, rolled plain and back from its spec, rolled as itself and
-/// removed: each inverse reads the spec back exactly and each roll back writes the text back.
+/// removed: each roll back writes the text back, and the removal leaves the save as it was.
 #[test]
-fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
+fn each_special_layout_is_rolled_back_from_its_spec_and_removed() {
     for (label, special) in SPECIALS {
         for sample in &SAMPLES {
             let (mut session, at, id) = opened(sample);
@@ -316,23 +316,13 @@ fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
                 name: spec.name.clone(),
                 ..rerolled(at.clone())
             };
-            let result = consistent_step(
+            consistent_step(
                 &mut session,
                 "reroll plain",
                 Op::ReplaceSystemFromSpec {
                     system: id,
                     spec: plain,
                 },
-            );
-            let Op::ReplaceSystemFromSpec { spec: back, .. } = &result.inverse else {
-                panic!("{:?}", result.inverse);
-            };
-            assert_eq!(
-                back,
-                &SystemSpec {
-                    lanes: back.lanes.clone(),
-                    ..spec.clone()
-                }
             );
             let again = Op::ReplaceSystemFromSpec {
                 system: id,
@@ -362,13 +352,12 @@ fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
                 counted,
                 "{label} on {id}"
             );
-            let result = consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
+            consistent_step(&mut session, "remove", Op::RemoveSystem { system: id });
             assert_eq!(
                 current(&session),
                 session.doc().original(),
                 "{label} on {id}"
             );
-            assert_eq!(result.inverse, add(special(&at)), "{label} on {id}");
         }
     }
 }

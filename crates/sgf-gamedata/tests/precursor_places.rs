@@ -178,7 +178,6 @@ fn flagged(flags: &[(Option<u32>, &str)]) -> sgf_core::session::Session {
             .apply(Op::AddFlag {
                 holder,
                 name: name.to_owned(),
-                value: None,
             })
             .expect("the flag");
     }
@@ -275,7 +274,6 @@ fn region_round_capital() -> (Session, u32) {
             .apply(Op::AddFlag {
                 holder: FlagHolder::System { system },
                 name: "precursor_1".to_owned(),
-                value: None,
             })
             .expect("the region flag");
     }
@@ -338,7 +336,6 @@ fn the_planets_of_a_region_are_listed_nearest_first_with_what_the_add_refuses() 
         .apply(Op::AddAnomaly {
             body: free.body,
             category: "FX_OTHER".to_owned(),
-            found_by: None,
         })
         .expect("an anomaly");
     let after = gd

@@ -90,7 +90,7 @@ Every `ops.*` edit line is **action noun + colon + object**, capitalised at the 
 - The kind of thing goes into the noun: "Ajout d'une anomalie : {anomaly}, {planet}" when the object is a pair, "Ajout : {deposit} (#{id}) sur {planet}" when it reads well. "Added X to Y" and "Removed X from Y" both take "sur" for a planet, moon, star; "dans" for a system; "à" for an empire when adding ("Ajout : {precursor} à {empire}") and a comma when removing ("Retrait : {precursor}, {empire}").
 - Clauses after a comma or semicolon use the same nouns in lower case, with no second colon where it can be avoided: "coupure de {lanes}" (a count, so "de" is safe), "entrée dans {nebula}", "sortie : {nebula}". Add-ons use "avec": "{edit}, avec sa colonie".
 - Exception: `ops.delete` is the infinitive "Supprimer {what}", because it goes into `ops.delete_question` = "{what} ?". So the add-ons ("{edit}, avec {what}") must read well after both "Suppression : X" and "Supprimer X".
-- `chrome.edit.undo_named` = "Annuler « {edit} »", `redo_named` = "Rétablir « {edit} »", `ops.undid` = "Annulation de « {edit} »", `ops.undo_of` = the same. With quotes the colon inside causes no trouble.
+- `chrome.edit.undo_named` = "Annuler « {edit} »", `redo_named` = "Rétablir « {edit} »". With quotes the colon inside causes no trouble.
 
 ### Worked examples
 

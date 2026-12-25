@@ -1,9 +1,9 @@
 //! The survey ops on the 4.x samples: the diffs a survey writes, on a body nobody surveyed,
 //! one another country surveyed first and one of the home system, the country's list in order,
-//! and every byte back through undo and the inverse.
+//! and every byte back through undo.
 
 use sgf_core::entity::{EntityKind, get_planet_page};
-use sgf_core::ops::{BinaryFlagsBefore, Op, SurveyMarks};
+use sgf_core::ops::Op;
 use sgf_core::session::Session;
 
 use crate::common;
@@ -22,7 +22,6 @@ fn survey(country: u32, body: u32) -> Op {
         country,
         body,
         surveyed: true,
-        marks: None,
     }
 }
 
@@ -31,7 +30,6 @@ fn unsurvey(country: u32, body: u32) -> Op {
         country,
         body,
         surveyed: false,
-        marks: None,
     }
 }
 
@@ -59,20 +57,20 @@ fn list(session: &Session, country: u32) -> Vec<(u32, u32)> {
 
 #[test]
 fn a_body_nobody_surveyed_gets_the_list_entry_the_name_and_the_bit() {
-    for (open, body, name, named, flags) in [
+    for (open, body, name, named, bit) in [
         (
             open_4_5 as fn() -> Session,
             585,
             "unsurveyed_4_5",
             "Xu Nur I #585",
-            BinaryFlagsBefore::Absent,
+            "binary_flags=68",
         ),
         (
             open_4_6,
             585,
             "unsurveyed_4_6",
             "Soiu VII b #585",
-            BinaryFlagsBefore::Held { value: 584 },
+            "binary_flags=588",
         ),
     ] {
         let mut session = common::warm(open());
@@ -86,37 +84,13 @@ fn a_body_nobody_surveyed_gets_the_list_entry_the_name_and_the_bit() {
             "{}",
             step.result.entry.description
         );
-        let index = list(&session, PLAYER)
-            .iter()
-            .position(|&entry| entry == (0, body))
-            .expect("listed");
-        assert_eq!(
-            step.result.inverse,
-            Op::SetSurveyed {
-                country: PLAYER,
-                body,
-                surveyed: false,
-                marks: Some(SurveyMarks {
-                    named: true,
-                    binary_flags: Some(flags),
-                    line: false,
-                    index: Some(index as u32),
-                }),
-            }
-        );
+        assert!(list(&session, PLAYER).contains(&(0, body)), "{name}");
         session.apply(unsurvey(PLAYER, body)).expect("unsurvey");
         assert_eq!(list(&session, PLAYER), list(&open(), PLAYER), "{name}");
         // The bit the survey set stays, as the game's own `set_surveyed` leaves it.
         let opened = entity_text(&open(), EntityKind::Planet, body);
-        let bit = match flags {
-            BinaryFlagsBefore::Held { value } => format!("binary_flags={}", value | 4),
-            BinaryFlagsBefore::Absent => "binary_flags=68".to_owned(),
-        };
         let now = entity_text(&session, EntityKind::Planet, body);
-        assert!(
-            now.contains(&bit) && !opened.contains(&bit),
-            "{name}: {now}"
-        );
+        assert!(now.contains(bit) && !opened.contains(bit), "{name}: {now}");
         assert_eq!(surveyor(&session, body), None, "{name}");
     }
 }
@@ -222,7 +196,6 @@ fn several_bodies_change_as_one_by_one_and_those_that_are_so_are_passed_over() {
                 country: PLAYER,
                 body,
                 surveyed,
-                marks: None,
             };
             let _ = one_by_one.apply(op);
         }

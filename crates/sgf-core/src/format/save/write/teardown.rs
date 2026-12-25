@@ -13,10 +13,7 @@ use crate::format::save::added::{Table, rows_where};
 use crate::format::save::write::fleet_teardown::{leave_systems, ships_of};
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::restore::{
-    Found, IdLines, Saved, country_edit, live, tombstone_all,
-};
-use crate::format::save::{planet_statement, system_statement};
+use crate::format::save::write::table_rows::{Found, IdLines, country_edit, live, tombstone_all};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::with_parts;
@@ -92,19 +89,14 @@ impl Stationed {
     /// controller's `controlled_planets`. The system's
     /// `fleet_presence` is the caller's, which takes every station of a deletion out of it at
     /// once.
-    pub(crate) fn write(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-    ) -> Result<(), OpError> {
+    pub(crate) fn write(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
         let doc = &s.doc;
-        tombstone_all(plan, doc, saved, &self.dead)?;
+        tombstone_all(plan, doc, &self.dead)?;
         if let Some(owner) = self.owner.filter(|&owner| self.controller != Some(owner)) {
-            unlist_fleet(country_edit(plan, doc, saved, owner)?, self.fleet)?;
+            unlist_fleet(country_edit(plan, doc, owner)?, self.fleet)?;
         }
         if let Some(country) = self.controller {
-            let edit = country_edit(plan, doc, saved, country)?;
+            let edit = country_edit(plan, doc, country)?;
             unlist_fleet(edit, self.fleet)?;
             unlist(
                 edit,
@@ -138,7 +130,7 @@ pub(crate) struct Teardown {
     /// The entities that become tombstones.
     pub(crate) dead: Vec<(SavedTable, u32, Anchor)>,
     /// The queues at the planet or ship of one of `countries`, left with no owner.
-    pub(crate) orphaned: Vec<(u32, Anchor)>,
+    pub(crate) orphaned: Vec<Anchor>,
     pub(crate) pops: usize,
     pub(crate) armies: Vec<u32>,
     /// The orbital ring's starbase and fleet.
@@ -287,7 +279,7 @@ impl Teardown {
             if read::scalar_u32(&queue.node, keys::OWNER, queue.src)
                 .is_some_and(|o| countries.contains(&o))
             {
-                orphaned.push((id, queue.anchor));
+                orphaned.push(queue.anchor);
             }
         }
 
@@ -340,20 +332,12 @@ impl Teardown {
     }
 
     /// Write the removal but for the system's lists, the planet's own keys with it.
-    fn write(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-        going: &[u32],
-    ) -> Result<(), OpError> {
+    fn write(&self, plan: &mut Plan, s: &Session, going: &[u32]) -> Result<(), OpError> {
         let doc = &s.doc;
-        self.write_dependents(plan, s, saved, going)?;
+        self.write_dependents(plan, s, going)?;
         let Carrier::Planet { planet, system } = self.carrier else {
             return Ok(());
         };
-        let anchor = planet_statement(doc, planet)?.ok_or(OpError::UnknownPlanet(planet))?;
-        saved.keep(doc, SavedTable::Planet, planet, anchor)?;
         let edit = plan.edit_planet(doc, planet, system)?;
         let entity = edit.entity()?;
         let spans: Vec<Span> = [
@@ -384,18 +368,16 @@ impl Teardown {
         &self,
         plan: &mut Plan,
         s: &Session,
-        saved: &mut Saved,
         going: &[u32],
     ) -> Result<(), OpError> {
         let doc = &s.doc;
-        tombstone_all(plan, doc, saved, &self.dead)?;
-        for &(id, anchor) in &self.orphaned {
-            saved.keep(doc, SavedTable::ConstructionQueue, id, anchor)?;
+        tombstone_all(plan, doc, &self.dead)?;
+        for &anchor in &self.orphaned {
             plan.edit_record(doc, anchor)?
                 .set_scalar(&[keys::OWNER], NULL_ID.to_string())?;
         }
         for &country in &self.countries {
-            let edit = country_edit(plan, doc, saved, country)?;
+            let edit = country_edit(plan, doc, country)?;
             if some_id(edit.entity()?, keys::CAPITAL, &edit.buf) == Some(self.colony) {
                 move_capital(doc, edit, going)?;
             }
@@ -452,7 +434,6 @@ pub(crate) fn move_capital(doc: &Document, edit: &mut Edit, going: &[u32]) -> Re
 pub(crate) fn remove_colonies(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     colonies: &[Teardown],
     fleets: &[u32],
     (ships, aboard): (&[u32], &[u32]),
@@ -465,8 +446,6 @@ pub(crate) fn remove_colonies(
         }
     }
     for (system, colonies) in standing {
-        let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
-        saved.keep(doc, SavedTable::System, system, anchor)?;
         let edit = plan.edit(doc, system)?;
         let ids: Vec<u32> = colonies.iter().map(|t| t.colony).collect();
         unlist(edit, keys::COLONIES, &ids, Emptied::Drop)?;
@@ -477,10 +456,10 @@ pub(crate) fn remove_colonies(
     let fleets: Vec<u32> = rings.chain(fleets.iter().copied()).collect();
     let mut gone = ships_of(colonies.iter().flat_map(|t| &t.dead));
     gone.extend(ships);
-    leave_systems(plan, s, saved, &fleets, (&gone, aboard), None)?;
+    leave_systems(plan, s, &fleets, (&gone, aboard), None)?;
     let going: Vec<u32> = colonies.iter().map(|t| t.colony).collect();
     for colony in colonies {
-        colony.write(plan, s, saved, &going)?;
+        colony.write(plan, s, &going)?;
     }
     Ok(())
 }

@@ -1,6 +1,6 @@
 //! The anomaly ops on both 4.x samples: the diff an add and a removal produce is
-//! snapshotted, the planet page reads the anomaly and its finders back, and undo and the
-//! inverse put the original bytes back.
+//! snapshotted, the planet page reads the anomaly and its finders back, and undo puts
+//! the original bytes back.
 
 use sgf_core::entity::PlanetPageAnomaly;
 use sgf_core::entity::get_planet_page;
@@ -18,7 +18,6 @@ fn add(planet: u32, category: &str) -> Op {
     Op::AddAnomaly {
         body: planet,
         category: category.to_owned(),
-        found_by: None,
     }
 }
 
@@ -53,7 +52,6 @@ fn a_planet_no_one_has_surveyed_takes_the_key_alone() {
             result.entry.description.to_string(),
             format!("Added anomaly {ASTEROID} to {named}")
         );
-        assert_eq!(result.inverse, remove(planet));
         assert_eq!(anomaly(&session, planet), waiting(ASTEROID, &[]));
         assert_eq!(result.details_stale.len(), 1, "the planet's system");
     }
@@ -75,15 +73,7 @@ fn a_planet_the_player_has_surveyed_is_listed_for_the_player() {
         );
         assert_eq!(anomaly(&session, planet), waiting(ASTEROID, &[PLAYER]));
 
-        let removed = session.apply(remove(planet)).expect("remove it");
-        assert_eq!(
-            removed.inverse,
-            Op::AddAnomaly {
-                body: planet,
-                category: ASTEROID.to_owned(),
-                found_by: Some(vec![PLAYER]),
-            }
-        );
+        session.apply(remove(planet)).expect("remove it");
         assert_eq!(current(&session), session.doc().original(), "{name}");
     }
 }
@@ -98,27 +88,13 @@ fn a_removal_takes_the_key_and_the_planet_from_every_finder() {
         result.entry.description.to_string(),
         "Removed anomaly AIANOM_RESEARCHDEPO_CAT from Epsilon Cygni V a #185"
     );
-    assert_eq!(
-        result.inverse,
-        Op::AddAnomaly {
-            body: 185,
-            category: "AIANOM_RESEARCHDEPO_CAT".to_owned(),
-            found_by: Some(vec![16_777_221]),
-        }
-    );
     assert_eq!(anomaly(&session, 185), None);
     assert_eq!(
         anomaly(&session, 182).expect("182's").found_by,
         [16_777_221],
         "the other planet stays listed"
     );
-    session
-        .apply(Op::AddAnomaly {
-            body: 185,
-            category: "AIANOM_RESEARCHDEPO_CAT".to_owned(),
-            found_by: Some(vec![16_777_221]),
-        })
-        .expect("add it back");
+    session.undo().expect("undo").expect("a step");
     assert_eq!(anomaly(&session, 185), Some(found));
 }
 
@@ -130,9 +106,10 @@ fn the_finders_follow_each_rewrite_of_a_country() {
     let finders = |session: &Session| {
         [185, 182].map(|id| anomaly(session, id).map(|anomaly| anomaly.found_by))
     };
-    let (both, one) = (
+    let (both, one, again) = (
         [Some(vec![16_777_221]), Some(vec![16_777_221])],
         [None, Some(vec![16_777_221])],
+        [Some(Vec::new()), Some(vec![16_777_221])],
     );
     let date = "2301.03.25".parse().expect("a date");
     session.apply(Op::SetDate { date }).expect("the date");
@@ -140,25 +117,21 @@ fn the_finders_follow_each_rewrite_of_a_country() {
     session.apply(remove(185)).expect("remove");
     assert_eq!(finders(&session), one);
     session
-        .apply(Op::AddAnomaly {
-            body: 185,
-            category: "AIANOM_RESEARCHDEPO_CAT".to_owned(),
-            found_by: Some(vec![16_777_221]),
-        })
-        .expect("add it back");
-    assert_eq!(finders(&session), both);
+        .apply(add(185, "AIANOM_RESEARCHDEPO_CAT"))
+        .expect("add it again");
+    assert_eq!(finders(&session), again);
     for expected in [&one, &both, &both] {
         session.undo().expect("undo").expect("a step");
         assert_eq!(finders(&session), *expected);
     }
-    for expected in [&both, &one, &both] {
+    for expected in [&both, &one, &again] {
         session.redo().expect("redo").expect("a step");
         assert_eq!(finders(&session), *expected);
     }
 }
 
 #[test]
-fn an_anomaly_removed_and_added_for_its_finders_writes_the_file_back() {
+fn a_removal_undone_lists_the_planet_for_its_finders_again() {
     // 7807 is the only planet country 16777220 lists, so its list goes and comes back; 2090 is
     // last of two in country 51's; 2600 no country has found; the red dwarf 1895, a star, is
     // the only planet country 16777218 lists, before its situations.
@@ -172,13 +145,7 @@ fn an_anomaly_removed_and_added_for_its_finders_writes_the_file_back() {
         let before = anomaly(&session, planet).expect("an anomaly");
         session.apply(remove(planet)).expect("remove");
         assert_eq!(anomaly(&session, planet), None);
-        session
-            .apply(Op::AddAnomaly {
-                body: planet,
-                category: before.category.clone(),
-                found_by: Some(before.found_by.clone()),
-            })
-            .expect("add it back");
+        session.undo().expect("undo").expect("a step");
         assert_eq!(anomaly(&session, planet), Some(before));
         assert_eq!(
             current(&session),
@@ -193,14 +160,7 @@ fn an_anomaly_removed_and_added_for_its_finders_writes_the_file_back() {
 #[test]
 fn an_anomaly_round_trips_from_the_file_as_opened() {
     round_trip(open(), remove(2090));
-    round_trip(
-        open(),
-        Op::AddAnomaly {
-            body: 749,
-            category: ASTEROID.to_owned(),
-            found_by: Some(vec![PLAYER, 17]),
-        },
-    );
+    round_trip(open(), add(749, ASTEROID));
 }
 
 #[test]
@@ -209,37 +169,6 @@ fn a_star_takes_an_anomaly_as_any_body_does() {
     let mut session = open_4_5();
     snapshot_step(&mut session, "star_4_5", add(584, "DISTAR_TIME_CAT"));
     assert_eq!(anomaly(&session, 584), waiting("DISTAR_TIME_CAT", &[]));
-}
-
-#[test]
-fn a_country_named_twice_lists_the_planet_once() {
-    let mut session = open();
-    let result = session
-        .apply(Op::AddAnomaly {
-            body: 749,
-            category: ASTEROID.to_owned(),
-            found_by: Some(vec![PLAYER, 17, PLAYER]),
-        })
-        .expect("add");
-    assert_eq!(
-        result.entry.description.to_string(),
-        format!("Added anomaly {ASTEROID} to Grugmora I #749, found by empires 0 and 17")
-    );
-    assert_eq!(anomaly(&session, 749), waiting(ASTEROID, &[PLAYER, 17]));
-    let removed = session.apply(remove(749)).expect("remove");
-    assert_eq!(
-        current(&session),
-        session.doc().original(),
-        "no second copy left"
-    );
-    assert_eq!(
-        removed.inverse,
-        Op::AddAnomaly {
-            body: 749,
-            category: ASTEROID.to_owned(),
-            found_by: Some(vec![PLAYER, 17]),
-        }
-    );
 }
 
 #[test]

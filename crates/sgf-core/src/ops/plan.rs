@@ -16,12 +16,6 @@ use crate::message::Message;
 use crate::overlay::{Anchor, Content, OverlayError};
 use crate::session::Session;
 
-/// What a planner returns once it has planned its edits: an inverse cannot be forgotten.
-pub(crate) struct Planned {
-    pub description: Message,
-    pub inverse: Op,
-}
-
 /// What a statement an op emits will stand for; its [`Subject`] needs the anchor the
 /// overlay only hands out once the text is in.
 #[derive(Clone, Copy, Debug)]
@@ -296,7 +290,7 @@ impl Plan {
         }
     }
 
-    pub(super) fn commit(
+    pub(crate) fn commit(
         self,
         session: &mut Session,
         op: Op,

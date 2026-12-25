@@ -1,10 +1,9 @@
 //! A megastructure whose completion spawns a planet round the body it stands at, added to
-//! the 4.5 sample: the row and the planet in one op, what is refused, what undo and the
-//! inverse give back, and the planet removed on its own.
+//! the 4.5 sample: the row and the planet in one op, what is refused, what undo gives
+//! back, and the planet removed on its own.
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::ops::{MegastructurePlace, NewMegastructure, NewPlanet, Op, TimedModifier};
-use sgf_core::session::Session;
 
 use crate::common;
 use common::diff::snapshot_step;
@@ -151,32 +150,14 @@ fn a_shipyard_spawns_its_ring_round_its_planet() {
 #[test]
 fn a_shipyard_is_taken_out_planet_first_and_added_again() {
     let mut session = open_4_5();
-    let added = session.apply(sol_shipyard()).expect("the shipyard");
+    session.apply(sol_shipyard()).expect("the shipyard");
     let after_add = text(&session);
-    let Op::Batch { ops, .. } = &added.inverse else {
-        panic!("{:?}", added.inverse);
-    };
-    assert_eq!(
-        ops[..],
-        [
-            Op::RemoveBody { body: ADDED_PLANET },
-            Op::RemoveMegastructure {
-                megastructure: ADDED_MEGASTRUCTURE,
-                construction: None,
-                left_out: 0,
-                body_flags: Some(Vec::new()),
-            },
-        ]
-    );
     session
         .apply(Op::DeleteBody { body: ADDED_PLANET })
         .expect("the ring planet");
     session
         .apply(Op::RemoveMegastructure {
             megastructure: ADDED_MEGASTRUCTURE,
-            construction: None,
-            left_out: 0,
-            body_flags: None,
         })
         .expect("the row");
     assert_eq!(current(&session), session.doc().original());
@@ -207,45 +188,4 @@ fn the_planet_is_removed_on_its_own() {
     assert!(!system_text(&session, ALARI).contains(&format!("planet={ADDED_PLANET}")));
     session.undo().expect("undo").expect("the removal to undo");
     assert_eq!(current(&session), after_add);
-}
-
-/// The inverse of removing the ring planet puts it back round planet 2 as the shipyard wrote
-/// it, and the inverse of the batch that undoes the add writes the add again.
-#[test]
-fn the_inverses_put_the_planet_back_round_its_planet() {
-    let mut session = open_4_5();
-    let added = session.apply(sol_shipyard()).expect("the shipyard");
-    let after_add = text(&session);
-    let as_added = |session: &Session| {
-        let now = text(session);
-        assert!(
-            now == after_add,
-            "{}",
-            line_diff(&after_add, &now, ("added", "now"))
-        );
-    };
-    let removed = session
-        .apply(Op::RemoveBody { body: ADDED_PLANET })
-        .expect("the ring planet");
-    assert_eq!(
-        removed.inverse,
-        Op::AddSpawnedPlanet {
-            body: 2,
-            planet: shipyard().planet.expect("a planet"),
-        }
-    );
-    let back = session
-        .apply_inverse(removed.inverse)
-        .expect("the ring planet back");
-    assert_eq!(
-        back.entry.description.to_string(),
-        "Added planet Processing Ring #16777273 round Alari planet #2 in Alari system #169"
-    );
-    as_added(&session);
-
-    let undone = session.apply_inverse(added.inverse).expect("the inverse");
-    session
-        .apply_inverse(undone.inverse)
-        .expect("the shipyard again");
-    as_added(&session);
 }

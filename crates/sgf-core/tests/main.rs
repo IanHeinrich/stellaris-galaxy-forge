@@ -138,7 +138,7 @@ mod ops_precursor_marks;
 mod ops_precursor_planet;
 mod ops_prevent;
 mod ops_remove_added_system;
-mod ops_remove_added_system_inverse;
+mod ops_remove_added_system_undo;
 mod ops_remove_planet;
 mod ops_remove_planet_restore;
 mod ops_rename_added_system;

@@ -8,8 +8,9 @@ use super::matching;
 use crate::cst::Node;
 use crate::format::scenario::index::{VARIABLE, index};
 use crate::keys::scenario as keys;
+use crate::message::Message;
 use crate::ops::rules::systems::decide_swap;
-use crate::ops::{Edit, OpError, Plan, Planned};
+use crate::ops::{Edit, OpError, Plan};
 use crate::session::Session;
 use crate::span::Span;
 
@@ -18,7 +19,7 @@ pub(super) fn swap(
     s: &Session,
     system: u32,
     with: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let swap = decide_swap(&s.graph, system, with)?;
     let at_system = position(plan.edit(&s.doc, system)?, s, with)?;
     let at_with = position(plan.edit(&s.doc, with)?, s, system)?;
@@ -30,10 +31,7 @@ pub(super) fn swap(
     for stmt in matching(&s.doc, [system, with], |_| true) {
         rename_ends(plan, s, &stmt, &renamed)?;
     }
-    Ok(Planned {
-        description: swap.describe(),
-        inverse: swap.inverse(),
-    })
+    Ok(swap.describe())
 }
 
 /// The `position` value of the system `edit` holds, to stand in the statement of `other`. A

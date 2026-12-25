@@ -5,7 +5,7 @@ use super::flags::rewrite_statements;
 use crate::format::scenario::{HOME_SYSTEM_EFFECT, is_home_system_statement};
 use crate::message::Message;
 use crate::ops::rules::named;
-use crate::ops::{Edit, Op, OpError, Plan, Planned};
+use crate::ops::{Edit, OpError, Plan};
 use crate::session::Session;
 
 /// Whether the game treats a system as an empire's home, which the plain profile writes on a seat
@@ -18,7 +18,7 @@ pub(super) fn set_home_system(
     s: &Session,
     id: u32,
     home: bool,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
     let name = named(&s.graph, id);
     if system.home_system == home {
@@ -34,13 +34,7 @@ pub(super) fn set_home_system(
         false => Message::new("ops.unmarked_home_system"),
     }
     .arg("system", &name);
-    Ok(Planned {
-        description,
-        inverse: Op::SetHomeSystem {
-            system: id,
-            home: !home,
-        },
-    })
+    Ok(description)
 }
 
 /// Write every statement of [`HOME_SYSTEM_EFFECT`] at the end of the system's `effect`

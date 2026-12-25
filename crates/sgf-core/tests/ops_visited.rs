@@ -1,5 +1,5 @@
 //! `AddVisitedSystem` and its plural on the samples: the one id a reveal writes, every byte
-//! back through undo and the inverse, and the ids following the systems an op renumbers.
+//! back through undo, and the ids following the systems an op renumbers.
 
 use sgf_core::entity::EntityKind;
 use sgf_core::ops::Op;
@@ -38,15 +38,8 @@ fn a_reveal_puts_the_system_last_and_writes_nothing_else() {
         let mut expected = visited(&session, PLAYER);
         assert!(!expected.contains(&12), "{name}");
         expected.push(12);
-        let result = snapshot_step(&mut session, name, reveal(PLAYER, 12));
+        snapshot_step(&mut session, name, reveal(PLAYER, 12));
         assert_eq!(visited(&session, PLAYER), expected, "{name}");
-        assert_eq!(
-            result.inverse,
-            Op::RemoveVisitedSystem {
-                country: PLAYER,
-                system: 12
-            }
-        );
         session.undo().expect("undo").expect("an edit");
         assert_eq!(current(&session), session.doc().original(), "{name}");
     }
@@ -99,13 +92,6 @@ fn a_reveal_is_refused_only_for_what_is_not_there_or_is_so_already() {
             (
                 several(&[169, 59]),
                 &format!("{empire} has already visited 2 systems"),
-            ),
-            (
-                Op::RemoveVisitedSystem {
-                    country: PLAYER,
-                    system: 169,
-                },
-                "RemoveVisitedSystem is only an inverse: undo writes it back",
             ),
         ],
     );

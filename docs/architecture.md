@@ -79,7 +79,7 @@ The document model. It knows nothing about a UI.
 | `keys.rs` | The statement keys the formats read |
 | **Editing** | |
 | `session/` | Holds the document, graph and history. `file.rs` opens, saves and restores, `edit.rs` applies, undoes and redoes, `journal.rs` tells which edits a save wrote, and the rest answer the reads the shell and CLI ask for. `Session::save(query)` hands out the save-only queries in `save.rs` (a system's construction site, where planets can move, copying and pasting planets, the op that adds a ring world, what clearing one takes) and refuses them for a scenario or a save before 4.0, naming the query |
-| `ops/` | Every edit. `op.rs` has the `Op` enum, and `Op::reach` gives each op the document kinds that take it and how its details go stale. The planners under `format/*/write` build each op's edits, description and inverse. `edit.rs` is what they plan in, `plan.rs` commits all of an op's edits or none of them, and `error.rs` holds the refusals. `rules/` decides what an edit may do to the graph. `history.rs` puts bytes back for undo. `Created` lists the systems, planets, megastructure rows and ambient objects an op added, as its writer names them |
+| `ops/` | Every edit. `op.rs` has the `Op` enum, and `Op::reach` gives each op the document kinds that take it and how its details go stale. The planners under `format/*/write` build each op's edits and description. `edit.rs` is what they plan in, `plan.rs` commits all of an op's edits or none of them, and `error.rs` holds the refusals. `rules/` decides what an edit may do to the graph. `history.rs` puts bytes back for undo. `Created` lists the systems, planets, megastructure rows and ambient objects an op added, as its writer names them |
 | `overlay.rs` | Patches keyed to original offsets: replace a span or insert at one |
 | `emit/` | Writes the bytes of an edited statement, copying its indentation. `megastructure.rs` writes a `megastructures` row and the bypass it stands for |
 | `format/` | The `Format` trait. `save/` and `scenario/` are the only per-format code. `save/details/` projects a system's planets, fleets and starbase. `save/write/` writes the save ops, and `game_tables.rs` holds what is copied from the game's files. `save/site.rs` reads the bodies of a system with their classes, deposits, modifiers and flags as a `ConstructionSite`, which gamedata replays a build chain against. `save/ring_world.rs` says which bodies and rows make up a ring world. `save/planet_extras.rs`, `abundance.rs` and `dig_sites.rs` read what other tables of a save say of a planet |
@@ -305,10 +305,9 @@ kinds take it, whether it leaves the details projection stale and how that
 is brought up to date (read again in place, or built again), whether it
 reclassifies systems, whether it needs a 4.x save, and whether it takes a
 second step once the first is committed. The format's planner for the op
-decides its edits, its description and its inverse, in terms of the
-primitive in `ops/edit.rs`. `ops/plan.rs` commits the edits together, and
-`ops/error.rs` holds the reasons an op is refused. The session refuses
-from outside an op that is only ever an inverse.
+decides its edits and its description, in terms of the primitive in
+`ops/edit.rs`. `ops/plan.rs` commits the edits together, and
+`ops/error.rs` holds the reasons an op is refused.
 
 ## An edit, end to end
 
