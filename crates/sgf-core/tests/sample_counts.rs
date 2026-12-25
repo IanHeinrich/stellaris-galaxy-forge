@@ -9,17 +9,18 @@ use std::path::Path;
 use serde::Serialize;
 use serde_json::{Value, json};
 use sgf_core::entity::views::{EntityAddr, EntityKind, PlanetPageColony};
-use sgf_core::entity::{
-    PlanetPage, get_entity, get_government, get_leader_candidates, get_leaders, get_planet_page,
-    get_species, get_stored_resources,
-};
+use sgf_core::entity::{PlanetPage, get_entity, get_planet_page};
 use sgf_core::projections::galaxy::BypassLink;
 use sgf_core::session::Session;
 use sgf_core::views::details::FleetSummary;
 
-use crate::common;
+mod common;
+#[path = "sample_counts/empires.rs"]
+mod empires;
 
-/// The script's output for the four samples. Never copy a number here from a failing test.
+use empires::empires;
+
+/// The script's output for the samples. Never copy a number here from a failing test.
 ///
 /// `0 of 37` is a known fault: we read 0 and the save has 37. The test fails once the reader is
 /// mended, and the cell then becomes the script's number alone.
@@ -27,88 +28,89 @@ use crate::common;
 /// - 3.x keeps a colony, a moon, a ring, a timed modifier, a ship's design and a country's surveys
 ///   where we don't look, and doesn't mark which fleets are military.
 /// - `orders at a body`: an order to orbit names its planet in `orbitable`, which isn't read.
+/// - `colonies`: a planet can keep the id of a colony that is gone, and we give it an empty one.
 const COUNTS: &str = "
-                            | 3.4          | 4.4-early    | 4.5-day-one  | 4.6-day-one
-systems                     | 592          | 791          | 601          | 600
-lane ends                   | 1672         | 2188         | 1704         | 1646
-relay lane ends             | 200          | 252          | 204          | 208
-belts                       | 327          | 482          | 343          | 356
-orbit lines                 | 0            | 0            | 2            | 11
-ambient objects             | 202          | 1068         | 361          | 268
-system flags                | 1033         | 1368         | 1815         | 1713
-systems in a sector         | 30           | 100          | 31           | 1
-nebulae                     | 6            | 9            | 9            | 7
-nebula members              | 24           | 30           | 31           | 24
-bodies the systems list     | 6112         | 8403         | 6374         | 6348
-bodies                      | 6112         | 8403         | 6374         | 6348
-moons                       | 0 of 1356    | 1827         | 1426         | 1399
-bodies around another       | 1453         | 2027         | 1593         | 1506
-rings                       | 0 of 641     | 817          | 659          | 671
-deposits                    | 3315         | 4391         | 3550         | 2637
-deposits that swap          | 277          | 134          | 133          | 108
-planet modifiers            | 404          | 449          | 367          | 323
-timed modifiers             | 0 of 398     | 490          | 430          | 357
-permanent modifiers         | 0 of 392     | 480          | 389          | 344
-anomalies                   | 9            | 19           | 12           | 11
-anomalies found             | 0            | 10           | 3            | 0
-bodies naming a surveyor    | 39           | 1117         | 118          | 32
-bodies surveyed, by country | 0 of 516     | 1976         | 604          | 375
-body flags                  | 271          | 543          | 431          | 284
-orbital stations            | 117          | 323          | 178          | 78
-bodies with a model         | 10           | 13           | 7            | 4
-bodies with a picture       | 0            | 6            | 6            | 0
-blockers being cleared      | 3            | 1            | 0            | 0
-dig sites                   | 3            | 5            | 4            | 4
-bodies with an owner        | 37           | 42           | 31           | 21
-colonies                    | 0 of 37      | 42           | 31           | 21
-pops                        | 0 of 1098    | 175298       | 118442       | 71000
-species on colonies         | 0 of 46      | 49           | 37           | 27
-designations                | 0 of 37      | 42           | 31           | 21
-designations set by hand    | 0            | 3            | 9            | 0
-district types              | 0 of 86      | 126          | 99           | 59
-district levels             | 0 of 285     | 425          | 305          | 191
-zones                       | 0            | 131          | 101          | 83
-buildings                   | 0 of 143     | 262          | 215          | 201
-fleets                      | 343          | 807          | 525          | 343
-ships                       | 1622         | 2880         | 2309         | 1984
-ships with a size           | 0 of 1622    | 2880         | 2309         | 1984
-military fleets             | 0 of 95      | 178          | 168          | 152
-military power              | 0 of 888796  | 2453435      | 2161297      | 1826425
-fleets with an order        | 89           | 199          | 158          | 103
-orders at a body            | 19 of 22     | 74 of 77     | 27 of 31     | 0
-station fleets              | 213          | 507          | 297          | 180
-guardians                   | 4            | 5            | 6            | 5
-starbases                   | 39           | 113          | 46           | 32
-starbase modules            | 87           | 107          | 81           | 62
-starbase buildings          | 55           | 88           | 67           | 59
-starbases with a type       | 0            | 36           | 27           | 16
-starbase hull points        | 1694692      | 3125708      | 2245875      | 1893875
-megastructures              | 9            | 25           | 14           | 15
-megastructures at a body    | 1            | 2            | 2            | 3
-gateways                    | 6            | 8            | 4            | 3
-L-Gates                     | 2            | 6            | 4            | 6
-wormhole ends               | 12           | 12           | 14           | 4
-shroud tunnels              | 1            | 1            | 1            | 1
-natural wormholes           | 13           | 13           | 15           | 5
-waystations                 | 0            | 0            | 3            | 0
-countries                   | 52           | 57           | 56           | 45
-colonies owned              | 37           | 42           | 35           | 22
-country flags               | 234          | 643          | 269          | 120
-global flags                | 8            | 13           | 12           | 8
-countries with ethics       | 35           | 33           | 33           | 22
-ethics                      | 75           | 66           | 66           | 46
-civics                      | 61           | 56           | 54           | 34
-council seats               | 0            | 64           | 49           | 12
-countries with a store      | 13           | 20           | 14           | 5
-resources stored            | 115          | 219          | 160          | 27
-leaders                     | 257          | 358          | 296          | 79
-leader traits               | 202          | 533          | 288          | 182
-leaders with a design       | 1            | 3            | 2            | 1
-leaders on a council        | 0            | 64           | 41           | 12
-leaders posted              | 257          | 124          | 62           | 11
-leaders for hire            | 159          | 144          | 85           | 33
-species                     | 62           | 70           | 65           | 58
-species traits              | 245          | 414          | 390          | 345
+                            | 3.4          | 4.4-early    | 4.5-day-one  | 4.6-day-one | 4.5-late    | 4.6-late
+systems                     | 592          | 791          | 601          | 600         | 595         | 597
+lane ends                   | 1672         | 2188         | 1704         | 1646        | 1684        | 1688
+relay lane ends             | 200          | 252          | 204          | 208         | 190         | 188
+belts                       | 327          | 482          | 343          | 356         | 362         | 365
+orbit lines                 | 0            | 0            | 2            | 11          | 8           | 9
+ambient objects             | 202          | 1068         | 361          | 268         | 1381        | 984
+system flags                | 1033         | 1368         | 1815         | 1713        | 2232        | 1897
+systems in a sector         | 30           | 100          | 31           | 1           | 429         | 307
+nebulae                     | 6            | 9            | 9            | 7           | 9           | 7
+nebula members              | 24           | 30           | 31           | 24          | 36          | 26
+bodies the systems list     | 6112         | 8403         | 6374         | 6348        | 6311        | 5989
+bodies                      | 6112         | 8403         | 6374         | 6348        | 6311        | 5989
+moons                       | 0 of 1356    | 1827         | 1426         | 1399        | 1343        | 1334
+bodies around another       | 1453         | 2027         | 1593         | 1506        | 1510        | 1479
+rings                       | 0 of 641     | 817          | 659          | 671         | 664         | 639
+deposits                    | 3315         | 4391         | 3550         | 2637        | 4992        | 3297
+deposits that swap          | 277          | 134          | 133          | 108         | 158         | 84
+planet modifiers            | 404          | 449          | 367          | 323         | 326         | 340
+timed modifiers             | 0 of 398     | 490          | 430          | 357         | 778         | 568
+permanent modifiers         | 0 of 392     | 480          | 389          | 344         | 758         | 422
+anomalies                   | 9            | 19           | 12           | 11          | 12          | 5
+anomalies found             | 0            | 10           | 3            | 0           | 4           | 4
+bodies naming a surveyor    | 39           | 1117         | 118          | 32          | 5819        | 5348
+bodies surveyed, by country | 0 of 516     | 1976         | 604          | 375         | 66382       | 61805
+body flags                  | 271          | 543          | 431          | 284         | 1272        | 814
+orbital stations            | 117          | 323          | 178          | 78          | 2262        | 1286
+bodies with a model         | 10           | 13           | 7            | 4           | 68          | 15
+bodies with a picture       | 0            | 6            | 6            | 0           | 0           | 0
+blockers being cleared      | 3            | 1            | 0            | 0           | 1           | 1
+dig sites                   | 3            | 5            | 4            | 4           | 30          | 29
+bodies with an owner        | 37           | 42           | 31           | 21          | 175         | 68
+colonies                    | 0 of 37      | 42           | 31           | 21          | 177 of 176  | 70 of 69
+pops                        | 0 of 1098    | 175298       | 118442       | 71000       | 729919      | 239600
+species on colonies         | 0 of 46      | 49           | 37           | 27          | 773         | 142
+designations                | 0 of 37      | 42           | 31           | 21          | 176         | 68
+designations set by hand    | 0            | 3            | 9            | 0           | 160         | 53
+district types              | 0 of 86      | 126          | 99           | 59          | 482         | 184
+district levels             | 0 of 285     | 425          | 305          | 191         | 1867        | 634
+zones                       | 0            | 131          | 101          | 83          | 731         | 265
+buildings                   | 0 of 143     | 262          | 215          | 201         | 1547        | 441
+fleets                      | 343          | 807          | 525          | 343         | 3354        | 2247
+ships                       | 1622         | 2880         | 2309         | 1984        | 6810        | 4484
+ships with a size           | 0 of 1622    | 2880         | 2309         | 1984        | 6810        | 4484
+military fleets             | 0 of 95      | 178          | 168          | 152         | 167         | 176
+military power              | 0 of 888796  | 2453435      | 2161297      | 1826425     | 4004189     | 1957973
+fleets with an order        | 89           | 199          | 158          | 103         | 164         | 231
+orders at a body            | 19 of 22     | 74 of 77     | 27 of 31     | 0           | 15 of 20    | 33 of 37
+station fleets              | 213          | 507          | 297          | 180         | 3059        | 1892
+guardians                   | 4            | 5            | 6            | 5           | 6           | 6
+starbases                   | 39           | 113          | 46           | 32          | 707         | 516
+starbase modules            | 87           | 107          | 81           | 62          | 953         | 442
+starbase buildings          | 55           | 88           | 67           | 59          | 314         | 160
+starbases with a type       | 0            | 36           | 27           | 16          | 263         | 123
+starbase hull points        | 1694692      | 3125708      | 2245875      | 1893875     | 12971881    | 5291460
+megastructures              | 9            | 25           | 14           | 15          | 616         | 87
+megastructures at a body    | 1            | 2            | 2            | 3           | 149         | 16
+gateways                    | 6            | 8            | 4            | 3           | 1           | 5
+L-Gates                     | 2            | 6            | 4            | 6           | 5           | 5
+wormhole ends               | 12           | 12           | 14           | 4           | 12          | 4
+shroud tunnels              | 1            | 1            | 1            | 1           | 1           | 1
+natural wormholes           | 13           | 13           | 15           | 5           | 15          | 5
+waystations                 | 0            | 0            | 3            | 0           | 77          | 39
+countries                   | 52           | 57           | 56           | 45          | 71          | 59
+colonies owned              | 37           | 42           | 35           | 22          | 180         | 81
+country flags               | 234          | 643          | 269          | 120         | 2945        | 2746
+global flags                | 8            | 13           | 12           | 8           | 68          | 37
+countries with ethics       | 35           | 33           | 33           | 22          | 33          | 32
+ethics                      | 75           | 66           | 66           | 46          | 64          | 66
+civics                      | 61           | 56           | 54           | 34          | 65          | 53
+council seats               | 0            | 64           | 49           | 12          | 68          | 68
+countries with a store      | 13           | 20           | 14           | 5           | 15          | 19
+resources stored            | 115          | 219          | 160          | 27          | 249         | 315
+leaders                     | 257          | 358          | 296          | 79          | 447         | 401
+leader traits               | 202          | 533          | 288          | 182         | 1037        | 846
+leaders with a design       | 1            | 3            | 2            | 1           | 1           | 1
+leaders on a council        | 0            | 64           | 41           | 12          | 57          | 67
+leaders posted              | 257          | 124          | 62           | 11          | 149         | 192
+leaders for hire            | 159          | 144          | 85           | 33          | 141         | 194
+species                     | 62           | 70           | 65           | 58          | 507         | 166
+species traits              | 245          | 414          | 390          | 345         | 3460        | 971
 ";
 
 /// Built from the 4.4 sample to be faulty, so its counts say nothing new.
@@ -177,10 +179,24 @@ fn every_sample_save_has_a_column() {
 #[test]
 fn we_read_as_much_as_each_sample_holds() {
     let (samples, rows) = table();
+    // A late game takes many times as long as a first day, so the samples are read side by side.
+    let reads = std::thread::scope(|scope| {
+        let reads: Vec<_> = samples
+            .iter()
+            .map(|sample| {
+                let path = Path::new(TESTDATA).join(format!("{sample}.sav"));
+                scope.spawn(move || {
+                    read(Session::open(&path).unwrap_or_else(|e| panic!("{sample}: {e}")))
+                })
+            })
+            .collect();
+        let joined = reads
+            .into_iter()
+            .map(|read| read.join().expect("a sample reads"));
+        joined.collect::<Vec<_>>()
+    });
     let mut wrong = Vec::new();
-    for (column, sample) in samples.into_iter().enumerate() {
-        let path = Path::new(TESTDATA).join(format!("{sample}.sav"));
-        let read = read(Session::open(&path).unwrap_or_else(|e| panic!("{sample}: {e}")));
+    for (column, (sample, read)) in samples.into_iter().zip(reads).enumerate() {
         let names: Vec<&str> = read.iter().map(|(name, _)| *name).collect();
         let expected: Vec<&str> = rows.iter().map(|(name, _)| *name).collect();
         assert_eq!(names, expected);
@@ -454,65 +470,6 @@ fn structures(session: &Session) -> Vec<(&'static str, u64)> {
         ),
         ("natural wormholes", total(&systems, |s| s.wormholes.len())),
         ("waystations", graph.waystations.len() as u64),
-    ]
-}
-
-fn empires(session: &Session) -> Vec<(&'static str, u64)> {
-    let (doc, graph) = (session.doc(), session.graph());
-    let countries = &graph.countries;
-    let governments: Vec<_> = countries
-        .iter()
-        .filter_map(|c| get_government(doc, c.id).expect("a country"))
-        .collect();
-    let stores: Vec<_> = countries
-        .iter()
-        .filter_map(|c| get_stored_resources(doc, c.id).expect("a country"))
-        .collect();
-    let leaders: Vec<_> = countries
-        .iter()
-        .flat_map(|c| get_leaders(doc, graph, c.id).expect("a country"))
-        .collect();
-    let species = doc.index().entities("species_db").iter();
-    let species: Vec<_> = species
-        .filter_map(|row| get_species(doc, u32::try_from(row.id).expect("an id")).ok())
-        .collect();
-    vec![
-        ("countries", countries.len() as u64),
-        (
-            "colonies owned",
-            total(countries, |c| c.colony_count as usize),
-        ),
-        ("country flags", total(countries, |c| c.flags.len())),
-        ("global flags", graph.global_flags.len() as u64),
-        ("countries with ethics", governments.len() as u64),
-        ("ethics", total(&governments, |g| g.ethics.len())),
-        ("civics", total(&governments, |g| g.civics.len())),
-        ("council seats", total(&governments, |g| g.seats.len())),
-        ("countries with a store", stores.len() as u64),
-        ("resources stored", total(&stores, Vec::len)),
-        ("leaders", leaders.len() as u64),
-        ("leader traits", total(&leaders, |l| l.traits.len())),
-        (
-            "leaders with a design",
-            how_many(&leaders, |l| l.design.is_some()),
-        ),
-        (
-            "leaders on a council",
-            how_many(&leaders, |l| l.council_seat.is_some()),
-        ),
-        (
-            "leaders posted",
-            how_many(&leaders, |l| l.posting.is_some()),
-        ),
-        (
-            "leaders for hire",
-            total(countries, |c| {
-                let pool = get_leader_candidates(doc, c.id).expect("a country");
-                pool.leaders.len()
-            }),
-        ),
-        ("species", species.len() as u64),
-        ("species traits", total(&species, |s| s.traits.len())),
     ]
 }
 

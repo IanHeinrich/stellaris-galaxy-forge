@@ -10,6 +10,15 @@ git-lfs, so run `git lfs install` once after cloning.
   Independent Map Color on.
 - `4.6-day-one.sav`: Stellaris 4.6.0, day one, with Willpower. Three
   planets have a megastructure, in 4.6's list form.
+- `4.5-late.sav`: Stellaris 4.5.0, the year 2420, with no `player` block, so
+  no empire is the player's. It has 176 colonies on planets where the day-one
+  save has 31, 616 megastructures (452 hyper relays among them), 3354 fleets,
+  a war and two federations. One planet keeps the id of a colony that is gone.
+- `4.6-late.sav`: Stellaris 4.6.2, the year 2300, from a new game
+  fast-forwarded with the console, so nobody played it. It has 69 colonies on
+  planets where the day-one save has 21, 87 megastructures (52 hyper relays
+  among them), 2247 fleets, 39 waystations and a federation. One planet keeps
+  the id of a colony that is gone.
 - `3.4.sav`: Stellaris 3.4.5, for lane edits on the brace shape 3.4 to
   3.9 write.
 - `issues.sav` and `issues.paint.txt` are built to raise as many findings

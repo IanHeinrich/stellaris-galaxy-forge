@@ -219,8 +219,9 @@ def count_colonies(out, save, bodies):
     n = dict.fromkeys(names, 0)
     for body in bodies.values():
         # 3.x has no `colony` table: a planet with an owner holds all this itself.
-        here = colonies[body.get("colony")] if named(body, "colony") else body
-        if here is body and not named(body, "owner"):
+        here = colonies.get(body.get("colony")) if named(body, "colony") else body
+        # A planet can keep the id of a colony that is gone, and the table has no row for it.
+        if here is None or (here is body and not named(body, "owner")):
             continue
         n["colonies"] += 1
         n["designations"] += bool(here.get("final_designation"))

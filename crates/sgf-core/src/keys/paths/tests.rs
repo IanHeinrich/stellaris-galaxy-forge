@@ -114,13 +114,17 @@ fn walk(node: &cst::Node, src: &[u8], within: &str, wanted: &HashSet<&str>, writ
     }
 }
 
-/// The paths a save of `version` should write and `written` lacks.
-fn missing(version: Version, written: &Written) -> Vec<&'static str> {
+/// Nobody is playing this game, so it has no `player` to ask of it.
+const NOBODY_PLAYS: &str = "4.5-late.sav";
+
+/// The paths `sample` should write and `written` lacks.
+fn missing(sample: &Sample, written: &Written) -> Vec<&'static str> {
     KEY_PATHS
         .iter()
         .filter(|row| matches!(row.held.presence, Presence::Always | Presence::Sampled))
-        .filter(|row| row.is_of(Some(version)) && !written.contains_key(row.path))
+        .filter(|row| row.is_of(Some(sample.version)) && !written.contains_key(row.path))
         .map(|row| row.path)
+        .filter(|path| !(sample.name == NOBODY_PLAYS && path.split('/').next() == Some("player")))
         .collect()
 }
 
@@ -128,7 +132,7 @@ fn missing(version: Version, written: &Written) -> Vec<&'static str> {
 fn each_sample_save_writes_every_path_of_its_version() {
     let mut lacking = Vec::new();
     for sample in samples().iter().filter(|s| s.version >= HELD_FROM) {
-        for path in missing(sample.version, &sample.written) {
+        for path in missing(sample, &sample.written) {
             lacking.push(format!("{path} is not written by {}", sample.name));
         }
     }
@@ -256,7 +260,7 @@ fn a_key_renamed_in_one_table_is_missed() {
         }
         gamestate.extend_from_slice(&sample.gamestate[copied..]);
 
-        let mut lost = missing(sample.version, &paths_written(&gamestate));
+        let mut lost = missing(sample, &paths_written(&gamestate));
         lost.retain(|path| {
             let (parent, _) = path.rsplit_once('/').expect("a path in a table");
             !RENAMED.iter().any(|renamed| parent.starts_with(renamed))

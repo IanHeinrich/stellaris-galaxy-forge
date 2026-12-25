@@ -46,6 +46,12 @@ pub const SAMPLE_4_6: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../testdata/4.6-day-one.sav"
 );
+/// Two late games, far larger than the rest: 4.5.0 in 2420 and 4.6.2 in 2300. Neither is
+/// cached, so open one only in a test about the whole save.
+pub const SAMPLE_4_5_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.5-late.sav");
+pub const SAMPLE_4_6_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.6-late.sav");
 /// A Stellaris 3.4.5 save, which writes each block's opening brace on its key's line.
 pub const SAMPLE_3_4: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/3.4.sav");
 
