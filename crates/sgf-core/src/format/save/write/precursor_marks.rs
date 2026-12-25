@@ -15,7 +15,8 @@ use crate::projections::read;
 use crate::session::Session;
 
 /// Take back what `marks`, of a start that is going, says its add set. What another start on
-/// the planet needs passes to that one, and goes with it.
+/// the planet needs passes to that one, and goes with it; `surveyed_by` passes only to an empire
+/// that lists the planet as surveyed.
 pub(crate) fn take_back(
     plan: &mut Plan,
     s: &Session,
@@ -44,7 +45,9 @@ pub(crate) fn take_back(
         }
     }
     if marks.surveyed {
-        match same.or(shown.first()) {
+        let surveyors = s.doc.surveyors(body);
+        let mut others = shown.iter();
+        match same.or_else(|| others.find(|(_, other)| surveyors.contains(other))) {
             Some(&(at, other)) => {
                 let edit = plan.edit_planet(&s.doc, body, system)?;
                 if other == country || surveys::rename_surveyor(edit, country, other)? {
@@ -66,7 +69,7 @@ pub(crate) fn take_back(
 }
 
 /// Whether the site or the anomaly of the start `marks` is of still stands on its planet.
-fn stands(s: &Session, marks: &PrecursorMarks) -> Result<bool, OpError> {
+pub(crate) fn stands(s: &Session, marks: &PrecursorMarks) -> Result<bool, OpError> {
     if let Some(site) = &marks.places.dig_site {
         let held = dig_sites::on_planet(&s.doc, marks.body)?;
         return Ok(held.is_some_and(|held| held.kind == site.site_type));
@@ -101,6 +104,14 @@ pub(crate) fn forget_surveys(plan: &mut Plan, doc: &Document, country: u32, bodi
 /// before an add.
 pub(crate) fn forget_found(plan: &mut Plan, doc: &Document, body: u32) {
     for marks in plan.precursor_marks(doc) {
-        marks.found_before &= marks.body != body;
+        if marks.body == body {
+            marks.found_before.clear();
+        }
     }
+}
+
+/// `bodies` are going, and an added planet can take the id of one.
+pub(crate) fn forget_planets(plan: &mut Plan, doc: &Document, bodies: &[u32]) {
+    let marks = plan.precursor_marks(doc);
+    marks.retain(|marks| !bodies.contains(&marks.body));
 }

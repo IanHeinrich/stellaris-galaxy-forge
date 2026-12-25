@@ -149,7 +149,7 @@ pub(crate) fn place(
         places: start.clone(),
         surveyed: false,
         survey_listed: false,
-        found_before: s.doc.anomaly_finders(on.body).contains(&p.country),
+        found_before: s.doc.anomaly_finders(on.body),
         prevent_anomaly: None,
     };
     if let Some(category) = &start.anomaly {
@@ -188,15 +188,22 @@ pub(crate) fn place(
     Ok(())
 }
 
-/// The planet a start was placed on, read from the save when the removal names none: the one
-/// holding a site of the start's type, else the one of `found`, the planets the country
-/// lists in `events.anomalies`, holding the start's anomaly.
+/// The planet a start was placed on, when the removal names none: the one an add of the session
+/// placed it on, while it stands there. Otherwise it is read from the save: the first holding a
+/// site of the start's type, or the first of `found`, the planets the country lists in
+/// `events.anomalies`, holding the start's anomaly.
 pub(crate) fn find(
     s: &Session,
     p: &Precursor,
     named: &Message,
     found: &[u32],
 ) -> Result<u32, OpError> {
+    let mut added = s.doc.added().precursor_marks().iter();
+    if let Some(marks) = added.find(|marks| p.is_of(marks))
+        && precursor_marks::stands(s, marks)?
+    {
+        return Ok(marks.body);
+    }
     let start = &p.start.planet;
     let gone = |what: Message| OpError::PrecursorProgressed {
         country: p.country,
@@ -266,7 +273,7 @@ pub(crate) fn progress(
 }
 
 /// Take the start's site, deposit, anomaly and flags off the planet and its system, the planet
-/// out of every empire's `events.anomalies` unless the empire's held it before the add, and
+/// out of each empire's `events.anomalies` unless that list held it before the add, and
 /// what an add of the session marked.
 pub(crate) fn take(
     plan: &mut Plan,
@@ -293,8 +300,8 @@ pub(crate) fn take(
         .filter(|marks| marks.body == on.body);
     if start.anomaly.is_some() {
         let mut finders = s.doc.anomaly_finders(on.body);
-        if marks.as_ref().is_some_and(|marks| marks.found_before) {
-            finders.retain(|&country| country != p.country);
+        if let Some(marks) = &marks {
+            finders.retain(|country| !marks.found_before.contains(country));
         }
         anomaly::take_off(plan, s, on.body, &finders)?;
     }

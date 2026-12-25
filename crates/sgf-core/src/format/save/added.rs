@@ -127,8 +127,8 @@ pub(crate) struct PrecursorMarks {
     pub surveyed: bool,
     /// The planet in the empire's `surveyed_deposit_holders`.
     pub survey_listed: bool,
-    /// The empire's `events.anomalies` held the planet already.
-    pub found_before: bool,
+    /// The countries whose `events.anomalies` held the planet already.
+    pub found_before: Vec<u32>,
     /// The planet's `binary_flags` before the add set its `prevent_anomaly` bit; `None` when
     /// the add did not set it.
     pub prevent_anomaly: Option<BinaryFlagsBefore>,

@@ -5,18 +5,26 @@
 
 use sgf_core::entity::EntityKind;
 use sgf_core::message::Message;
-use sgf_core::ops::{Op, PrecursorStart};
+use sgf_core::ops::{Op, PrecursorStart, SystemSpec};
 use sgf_core::session::Session;
 
 use crate::common;
+use common::edit::{insert_after, planet_text};
+use common::examples::meissa_v;
 use common::examples::precursors::{
     adakkaria_start, add_on, baol_start, jinxon_start, remove_on, zroni_start,
 };
 use common::line_diff::line_diff;
-use common::{entity_text, open_4_6, reopened, text};
+use common::spec::mura;
+use common::{SAMPLE_4_6, entity_text, open_4_6, open_edited_sample, planet_ids, reopened, text};
 
-/// A barren planet with no flags, site, anomaly, `binary_flags` or `surveyed_by`.
+/// A barren planet with no flags, site, anomaly, `binary_flags` or `surveyed_by`, another
+/// such planet, and their system.
 const PLANET: u32 = 62;
+const OTHER_PLANET: u32 = 61;
+const SYSTEM: u32 = 467;
+/// The id the next dig site takes.
+const ADDED_SITE: u32 = 4;
 const OTHER_EMPIRE: u32 = 1;
 
 /// A precursor's region flag, its name and the start its intro leaves.
@@ -27,8 +35,12 @@ const ZRONI: Start = ("precursor_zroni_1", "Zroni", zroni_start);
 const JINXON: Start = ("precursor_inetian", "Jinxon", jinxon_start);
 const ADAKKARIA: Start = ("precursor_adakkaria", "adAkkaria", adakkaria_start);
 
-fn add(country: u32, (key, name, start): Start) -> Op {
-    add_on(country, key, name, start(), Some(PLANET))
+fn add(country: u32, start: Start) -> Op {
+    add_to(PLANET, country, start)
+}
+
+fn add_to(body: u32, country: u32, (key, name, start): Start) -> Op {
+    add_on(country, key, name, start(), Some(body))
 }
 
 /// The removal as the app sends it, which names no planet.
@@ -41,6 +53,29 @@ fn survey(country: u32, surveyed: bool) -> Op {
         country,
         body: PLANET,
         surveyed,
+    }
+}
+
+/// The survey of the whole of [`SYSTEM`] as the app sends it.
+fn survey_system(session: &Session, country: u32, surveyed: bool) -> Op {
+    (session.survey_op(country, &[SYSTEM], surveyed)).expect("the survey's op")
+}
+
+/// The Baol start's dig site on `body`, added by hand.
+fn baol_site(body: u32) -> Op {
+    let site = baol_start().planet.dig_site.expect("a site");
+    Op::AddDigSite {
+        body,
+        site_type: site.site_type,
+        difficulty: site.difficulty,
+    }
+}
+
+/// The Jinxon start's anomaly on `body`, added by hand.
+fn jinxon_anomaly(body: u32) -> Op {
+    Op::AddAnomaly {
+        body,
+        category: jinxon_start().planet.anomaly.expect("an anomaly"),
     }
 }
 
@@ -168,6 +203,162 @@ fn a_survey_the_player_made_stays() {
         let other = after([survey(OTHER_EMPIRE, true)]);
         let country = |session| entity_text(session, EntityKind::Country, OTHER_EMPIRE);
         assert_eq!(country(&since), country(&other), "{}", start.1);
+    }
+}
+
+/// A survey of the whole system passes over the planet, which the add has surveyed.
+#[test]
+fn a_survey_of_the_system_keeps_the_planet_s() {
+    let opened = open_4_6();
+    let surveyed = after([survey_system(&opened, 0, true)]);
+    for start in [BAOL, ZRONI, JINXON, ADAKKARIA] {
+        let mut since = after([add(0, start)]);
+        let system = survey_system(&since, 0, true);
+        apply(&mut since, [system, remove(0, start)]);
+        let country = |session| entity_text(session, EntityKind::Country, 0);
+        assert_eq!(country(&since), country(&surveyed), "{}", start.1);
+        let planet = planet_text(&since, PLANET);
+        assert!(planet.contains("surveyed_by=0"), "{}: {planet}", start.1);
+
+        // Its survey taken off with the system's, the removal finds none to take back.
+        let mut off = after([add(0, start)]);
+        let system = survey_system(&off, 0, false);
+        apply(&mut off, [system, remove(0, start)]);
+        assert_same(&off, &opened, start.1);
+    }
+}
+
+/// `surveyed_by` passes only to an empire that still lists the planet.
+#[test]
+fn a_survey_passes_to_no_empire_that_lost_its_own() {
+    for (first, second) in [(BAOL, JINXON), (ZRONI, ADAKKARIA), (JINXON, BAOL)] {
+        let unsurvey = || survey(OTHER_EMPIRE, false);
+        let mut session = after([add(0, first), add(OTHER_EMPIRE, second), unsurvey()]);
+        apply(&mut session, [remove(0, first)]);
+        assert!(!planet_text(&session, PLANET).contains("surveyed_by="));
+        let alone = after([add(OTHER_EMPIRE, second), unsurvey()]);
+        assert_same(&session, &alone, first.1);
+    }
+}
+
+/// The removal names no planet, and the same site or anomaly stands on one before it.
+#[test]
+fn a_removal_takes_the_start_it_added_and_not_its_twin() {
+    let survey_other = || Op::SetSurveyed {
+        country: 0,
+        body: OTHER_PLANET,
+        surveyed: true,
+    };
+    for (start, twin) in [
+        (BAOL, vec![baol_site(OTHER_PLANET)]),
+        (JINXON, vec![survey_other(), jinxon_anomaly(OTHER_PLANET)]),
+    ] {
+        let alone = after(twin);
+        let mut session = alone.clone();
+        apply(&mut session, [add(0, start), remove(0, start)]);
+        assert_same(&session, &alone, start.1);
+    }
+}
+
+/// With the start's planet deleted, the removal takes the twin.
+#[test]
+fn a_removal_whose_planet_went_takes_the_twin() {
+    let mut session = after([add(0, JINXON), Op::DeleteBody { body: PLANET }]);
+    let survey_other = Op::SetSurveyed {
+        country: 0,
+        body: OTHER_PLANET,
+        surveyed: true,
+    };
+    let twin = [
+        survey_other,
+        jinxon_anomaly(OTHER_PLANET),
+        remove(0, JINXON),
+    ];
+    apply(&mut session, twin);
+    assert!(!planet_text(&session, OTHER_PLANET).contains("anomaly="));
+}
+
+/// The marks of a deleted planet do not reach the one that takes its id, and undoing the
+/// deletion brings them back.
+#[test]
+fn marks_go_with_their_planet() {
+    let opened = open_4_6();
+    let added_system = Op::AddSystemFromSpec { spec: beside() };
+    let with_system = after([added_system.clone()]);
+    let system = *with_system.graph().order.last().expect("a system");
+    let in_system = planet_ids(&with_system, system)[1];
+    let Op::AddBody { spec, at, .. } = meissa_v() else {
+        unreachable!("it adds a planet");
+    };
+    let added_body = Op::AddBody {
+        system: SYSTEM,
+        spec,
+        at,
+    };
+    let result = opened.clone().apply(added_body.clone()).expect("a planet");
+    let body = result.created.planets[0];
+    let cases = [
+        (&added_body, body, Op::DeleteBody { body }),
+        (&added_system, in_system, Op::RemoveSystem { system }),
+        (&added_system, in_system, Op::DeleteSystem { system }),
+    ];
+    for (addition, body, deletion) in cases {
+        let what = format!("{deletion:?}");
+        let twin = || [baol_site(body), add_to(body, 0, JINXON), remove(0, JINXON)];
+        let mut fresh = after([addition.clone()]);
+        let alone = fresh.clone();
+        apply(&mut fresh, twin());
+
+        let site_gone = Op::RemoveDigSite { site: ADDED_SITE };
+        let mut again = after([addition.clone(), add_to(body, 0, BAOL)]);
+        apply(&mut again, [site_gone, deletion, addition.clone()]);
+        apply(&mut again, twin());
+        let planet = |session| planet_text(session, body);
+        assert_eq!(planet(&again), planet(&fresh), "{what}");
+
+        // Back to before the site went.
+        undo(&mut again, 6);
+        apply(&mut again, [remove(0, BAOL)]);
+        assert_same(&again, &alone, &what);
+    }
+
+    for deletion in [
+        Op::DeleteBody { body: PLANET },
+        Op::DeleteSystem { system: SYSTEM },
+    ] {
+        for start in [BAOL, ZRONI, JINXON, ADAKKARIA] {
+            let mut session = after([add(0, start), deletion.clone()]);
+            undo(&mut session, 1);
+            apply(&mut session, [remove(0, start)]);
+            assert_same(&session, &opened, start.1);
+        }
+    }
+}
+
+/// The spike's system, moved to stand beside [`SYSTEM`] and linked to it.
+fn beside() -> SystemSpec {
+    SystemSpec {
+        x: 50.0,
+        y: 200.0,
+        lanes: vec![SYSTEM],
+        ..mura()
+    }
+}
+
+/// An entry another empire's list held before the add is not the add's to take.
+#[test]
+fn another_empire_s_anomaly_entry_stays() {
+    for start in [JINXON, ADAKKARIA] {
+        let mut session = open_edited_sample(SAMPLE_4_6, |gamestate, _| {
+            insert_after(
+                gamestate,
+                &["\ncountry=", "\n\t1=\n\t{", "\t\tevents=\n\t\t{"],
+                &format!("\n\t\t\tanomalies=\n\t\t\t{{\n\t\t\t\t{PLANET} \n\t\t\t}}"),
+            );
+        });
+        let opened = session.clone();
+        apply(&mut session, [add(0, start), remove(0, start)]);
+        assert_same(&session, &opened, start.1);
     }
 }
 

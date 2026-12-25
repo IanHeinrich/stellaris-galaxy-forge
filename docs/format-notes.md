@@ -2078,8 +2078,9 @@ for planets or deposits.
   `prevent_anomaly` bit only when an add made since the file was opened
   set them, and puts `binary_flags` back to the value it had (`64` stays
   `64`). They stay while another added start on the planet needs them,
-  and `surveyed_by` then names that start's empire. A survey the player
-  sets after the add stays. A start the file held keeps all three, since
+  and `surveyed_by` then names that start's empire if it still lists the
+  planet. A survey the player sets after the add stays, a survey of the
+  whole system among them. A start the file held keeps all three, since
   the planet may have had them before the intro.
 - A Lost Makers origin that chose one of the four holds
   `lost_makers_<region flag>_selected`, and the game sets `<x>_started`

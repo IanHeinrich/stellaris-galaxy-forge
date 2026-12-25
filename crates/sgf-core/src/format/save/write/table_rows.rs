@@ -11,6 +11,7 @@ use crate::entity::views::EntityKind;
 use crate::format::save::added::Table;
 use crate::format::save::alloc::{self, TableEnd};
 use crate::format::save::write::megastructure_links::MEGASTRUCTURES;
+use crate::format::save::write::precursor_marks;
 use crate::format::save::{entity_at, planet_statement, system_statement};
 use crate::keys;
 use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
@@ -281,13 +282,15 @@ pub(crate) fn country_edit<'p>(
     plan.edit_country(doc, country)
 }
 
-/// Write each of `bodies`, planets of `system`, as its tombstone.
+/// Write each of `bodies`, planets of `system`, as its tombstone, and drop the marks an added
+/// precursor left on it.
 pub(crate) fn tombstone_planets(
     plan: &mut Plan,
     doc: &Document,
     system: u32,
     bodies: &[u32],
 ) -> Result<(), OpError> {
+    precursor_marks::forget_planets(plan, doc, bodies);
     for &id in bodies {
         let anchor = planet_statement(doc, id)?.ok_or(OpError::UnknownPlanet(id))?;
         let bytes = tombstoned(doc, anchor, id)?;

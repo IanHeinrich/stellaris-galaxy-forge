@@ -1021,14 +1021,14 @@ pub enum Op {
         body: Option<u32>,
         start: PrecursorStart,
     },
-    /// What [`Op::AddPrecursor`] writes, taken out, from planet `body` or from the planet holding
-    /// the start's dig site or anomaly when `body` is omitted. Refused once the chain has gone on
-    /// ([`OpError::PrecursorProgressed`]); with [`OpError::Unchanged`] when the country holds none
-    /// of the start's flags and chains; with a `body` when the start places nothing, as the add
-    /// refuses it; and without one when the start places only flags. The survey and the
-    /// `prevent_anomaly` bit an add of this session set go too, unless another start on the planet
-    /// needs them or a later edit surveyed the planet. A start the save held when it was opened
-    /// leaves both. Save documents only.
+    /// What [`Op::AddPrecursor`] writes, taken out, from planet `body`. Without a `body` it is the
+    /// planet an add of this session placed the start on, else the first holding the start's dig
+    /// site or anomaly. Refused once the chain has gone on ([`OpError::PrecursorProgressed`]); with
+    /// [`OpError::Unchanged`] when the country holds none of the start's flags and chains; with a
+    /// `body` when the start places nothing, as the add refuses it; and without one when the start
+    /// places only flags. The survey and the `prevent_anomaly` bit an add of this session set go
+    /// too, unless another start on the planet needs them or a later edit surveyed the planet. A
+    /// start the save held when it was opened leaves both. Save documents only.
     RemovePrecursor {
         country: u32,
         precursor: String,

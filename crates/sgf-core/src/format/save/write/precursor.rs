@@ -138,8 +138,8 @@ pub(crate) fn plan_add(plan: &mut Plan, s: &Session, p: &Precursor) -> Result<Me
 
 /// What `AddPrecursor` writes, taken out: the start's country flags and global flags, the country's
 /// `event_chain` records of its chains, and what `start.planet` placed on planet `body`, or on the
-/// planet holding the start's dig site or anomaly when `body` is omitted: the site, a deposit of
-/// the type, the anomaly, and the flags. Refused once the chain has gone on
+/// one [`planet::find`] finds when `body` is omitted: the site, a deposit of the type, the anomaly,
+/// and the flags. Refused once the chain has gone on
 /// (`OpError::PrecursorProgressed`): a counter of one of those records above 0, one of the chains
 /// or `start.progress_chains` begun or completed, one of `start.progress_flags` on the country, the
 /// dig site gone, dug, or past its first stage or clue, or the anomaly gone. The start's global

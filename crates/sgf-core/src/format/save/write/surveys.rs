@@ -129,7 +129,7 @@ fn set(
         changed.push(body);
     }
 
-    precursor_marks::forget_surveys(plan, &s.doc, country, &changed);
+    precursor_marks::forget_surveys(plan, &s.doc, country, bodies);
     let edit = plan.edit_country(&s.doc, country)?;
     match surveyed {
         true => {
@@ -370,8 +370,10 @@ pub(crate) fn unlist(edit: &mut Edit, bodies: &[u32]) -> Result<(), OpError> {
 }
 
 /// Take `bodies`, added planets that are going, out of the surveys of every country an op
-/// has rewritten: a later add takes their ids, and the new planet would load surveyed.
+/// has rewritten, and drop the marks an added precursor left on them: a later add takes their
+/// ids, and the new planet would load surveyed.
 pub(crate) fn forget(plan: &mut Plan, doc: &Document, bodies: &[u32]) -> Result<(), OpError> {
+    precursor_marks::forget_planets(plan, doc, bodies);
     for country in rewritten_countries(doc) {
         unlist(plan.edit_country(doc, country)?, bodies)?;
     }
