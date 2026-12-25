@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-
 import { onTextChange, t } from "../lib/i18n";
 import { PSEUDO } from "../lib/i18n/pseudo";
 import { stubPrefs } from "../test/prefs";

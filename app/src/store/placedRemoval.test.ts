@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { confirm } from "@tauri-apps/plugin-dialog";
 import type { AmbientObject } from "../generated/AmbientObject";
 import { megastructureSummary, rowOrigin, structureSpawn, systemDetails } from "../test/builders";

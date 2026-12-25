@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { editor, openFixtureScenario } from "../store/editorFixture";
 import { editResult } from "../store/fixture";
 import { unlinkedPairs, useGalaxyStore } from "../store/galaxyStore";

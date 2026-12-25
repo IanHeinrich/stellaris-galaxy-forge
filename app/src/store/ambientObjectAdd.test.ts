@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { AMBIENT_OBJECTS_NEED_GAME_DATA } from "../lib/ambientObjectAdd";
 import { t } from "../lib/i18n";
 import { mainStarPoint } from "../lib/details/ambientObjects";

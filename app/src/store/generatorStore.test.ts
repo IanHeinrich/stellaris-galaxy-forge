@@ -1,7 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { beforeEach, describe, expect, it } from "vitest";
 
 import type { AddSystemPicks } from "../generated/AddSystemPicks";
 import type { PickSummary } from "../generated/PickSummary";

@@ -5,9 +5,6 @@ import { layerKey } from "../lib/visual/barMode";
 import { LAYER_KEYS, SCENE_LAYER_IDS } from "../lib/visual/layerIds";
 import { stubPrefs } from "../test/prefs";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import {
   canGoBack,
   nudgeSelected,

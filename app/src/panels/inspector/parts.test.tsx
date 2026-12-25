@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { elements } from "../../test/elements";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { DrillRow } from "./parts";

@@ -2,8 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { countryNode, editResult, OPEN_RESULT } from "../../../store/fixture";
 
-vi.mock("../../../api/ipc");
-vi.mock("../../../api/events");
 vi.mock("../../useTextureUrl", () => ({
   useTextureUrl: (keys: string[]) => keys[0],
   useTextureFailed: () => false,

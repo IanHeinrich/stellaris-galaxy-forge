@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Progress } from "../generated/Progress";
 import type { ScenarioOwners } from "../generated/ScenarioOwners";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
 vi.mock("../lib/visual/textures", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/visual/textures")>();
   return { ...actual, clearTextures: vi.fn() };

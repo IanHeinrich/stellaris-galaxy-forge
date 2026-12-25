@@ -3,9 +3,6 @@ import { name, systemNode } from "../../test/builders";
 import { stubModalDialog } from "../../test/canvas";
 import { until } from "../../test/wait";
 
-vi.mock("../../api/ipc");
-vi.mock("../../api/events");
-
 import type { Nebula } from "../../generated/Nebula";
 import { DEFAULT_LAYERS } from "../../lib/visual/layerIds";
 import { ACCENT_COLOR, REFUSED_COLOR } from "../../lib/visual/style";

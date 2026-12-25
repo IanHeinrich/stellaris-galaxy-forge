@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../test/prefs";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { SAVE_Y_SIGN } from "../lib/geometry/geometry";
 import { mockedIpc } from "../test/ipc";
 import { nudgeHasTarget, nudgeSelected, pressKey, run, type CommandEffects } from "./commands";

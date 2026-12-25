@@ -1,7 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-
-vi.mock("../api/ipc");
-vi.mock("../api/events");
+import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";

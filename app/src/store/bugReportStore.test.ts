@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api/ipc");
-vi.mock("../api/events");
-
 import { onBugReportPhase, onCrashed, onLink } from "../api/events";
 import { flush } from "../test/flush";
 import { mockedIpc } from "../test/ipc";
