@@ -41,7 +41,7 @@ fn refused(session: &mut Session, op: Op) -> OpError {
 }
 
 #[test]
-fn a_target_on_a_planet_is_written_after_the_last_and_its_inverse_takes_it_out() {
+fn a_target_on_a_planet_is_written_after_the_last_and_undo_takes_it_out() {
     let mut session = open_4_5();
     assert!(!holds(&session, "sgf_story"));
     let result = snapshot_step(
@@ -57,15 +57,7 @@ fn a_target_on_a_planet_is_written_after_the_last_and_its_inverse_takes_it_out()
     assert!(result.touched.is_empty(), "{:?}", result.touched);
     assert!(holds(&session, "sgf_story"));
 
-    let removed = session.apply_inverse(result.inverse).expect("the inverse");
-    assert_eq!(
-        removed.entry.description.to_string(),
-        "Removed event target sgf_story"
-    );
-    assert_eq!(
-        removed.inverse,
-        add("sgf_story", EventTargetOf::Body { body: BARREN })
-    );
+    session.undo().expect("undo").expect("the target");
     assert_eq!(current(&session), session.doc().original());
     assert!(!holds(&session, "sgf_story"));
 }

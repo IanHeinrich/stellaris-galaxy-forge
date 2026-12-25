@@ -66,6 +66,16 @@ fn delete_unknown(megastructure: u32) -> Op {
     }
 }
 
+/// The removal of the megastructure [`add`] wrote.
+fn remove_added() -> Op {
+    Op::RemoveMegastructure {
+        megastructure: 18,
+        construction: None,
+        left_out: 0,
+        body_flags: None,
+    }
+}
+
 fn to_body(megastructure: u32, body: u32) -> Op {
     Op::MoveMegastructure {
         megastructure,
@@ -264,29 +274,28 @@ fn a_flag_the_deleted_row_does_not_set_stays() {
     );
 }
 
-/// An add writes no flag the body has already, and its removal, sent as an op, takes back only
-/// what it wrote, so the removal's own inverse adds it again.
+/// An add writes no flag the body has already, and its removal takes back only what the
+/// megastructures left on the body don't need.
 #[test]
 fn an_add_beside_an_orbital_writes_and_takes_back_only_its_own_flags() {
     let mut session = shared();
     session.apply(delete(FURNACE)).expect("the furnace");
     let before = common::current(&session);
-    let added = session
+    session
         .apply(add("think_tank_3", "has_megastructure"))
         .expect("a think tank beside the orbital");
     let shared = planet(&session, 517);
     assert_eq!(shared.matches("has_megastructure=").count(), 1, "{shared}");
-    let removed = session.apply(added.inverse).expect("the removal");
+    session.apply(remove_added()).expect("the removal");
     assert_eq!(common::current(&session), before);
-    session.apply(removed.inverse).expect("the add again");
 
     let mut session = self::shared();
-    let added = session
+    session
         .apply(add("think_tank_3", "has_megastructure"))
         .expect("a think tank beside the furnace");
     let held = planet(&session, 517);
     assert_eq!(held.matches("has_megastructure=").count(), 1, "{held}");
-    session.apply(added.inverse).expect("the removal");
+    session.apply(remove_added()).expect("the removal");
     assert!(planet(&session, 517).contains("has_megastructure=62808000"));
 }
 

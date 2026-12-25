@@ -89,9 +89,7 @@ fn a_site_is_added_last_with_the_next_id_and_the_page_and_details_read_it() {
     );
     assert!(listed(&session, system).contains(&(4, LOST_MOMENTS.to_owned())));
 
-    let removed = session
-        .apply(result.inverse)
-        .expect("remove the added site");
+    let removed = session.apply(remove(4)).expect("remove the added site");
     assert_eq!(
         removed.entry.description.to_string(),
         "Removed dig site site_lost_moments (#4) from Xu Nur I #585"
@@ -122,7 +120,7 @@ fn the_4_4_sample_takes_a_site_after_its_last() {
 }
 
 #[test]
-fn a_site_is_removed_whole_and_its_inverse_adds_one_of_its_type() {
+fn a_site_is_removed_whole_and_an_add_puts_one_of_its_type_back() {
     let mut session = open_4_5();
     let system = system_of(&session, GRAVEYARD_PLANET);
     assert_eq!(
@@ -143,7 +141,8 @@ fn a_site_is_removed_whole_and_its_inverse_adds_one_of_its_type() {
     assert_eq!(site(&session, GRAVEYARD_PLANET), None);
     assert!(listed(&session, system).is_empty());
 
-    let added = session.apply(result.inverse).expect("add one back");
+    let again = add(GRAVEYARD_PLANET, "site_tiyanki_graveyard", 3);
+    let added = session.apply(again).expect("add one back");
     assert_eq!(added.inverse, remove(4), "the id past the highest left");
 }
 

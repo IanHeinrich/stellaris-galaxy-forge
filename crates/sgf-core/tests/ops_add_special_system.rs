@@ -277,19 +277,23 @@ fn all_of_them_added_and_removed_together_give_back_the_file_as_opened() {
         let (mut session, at, id) = opened(sample);
         let spots = free_spots(&session, &at, SPECIALS.len());
         let mut ids = Vec::new();
+        let mut specs = Vec::new();
         for ((label, special), (x, y)) in SPECIALS.into_iter().zip(spots) {
             let mut spec = special(&at);
             (spec.x, spec.y) = (x, y);
-            consistent_step(&mut session, label, add(spec));
+            consistent_step(&mut session, label, add(spec.clone()));
+            specs.push(spec);
             ids.push(id + ids.len() as u32);
         }
-        let result = consistent_step(
+        consistent_step(
             &mut session,
             "remove all",
             Op::RemoveSystems { systems: ids },
         );
         assert_eq!(current(&session), session.doc().original(), "{id}");
-        session.apply(result.inverse).expect("add them back");
+        for spec in specs {
+            session.apply(add(spec)).expect("add it back");
+        }
         for (i, (label, special)) in SPECIALS.into_iter().enumerate() {
             let back = session.system(id + i as u32).expect("the system");
             assert_eq!(back.initializer, special(&at).initializer, "{label}");
@@ -297,8 +301,8 @@ fn all_of_them_added_and_removed_together_give_back_the_file_as_opened() {
     }
 }
 
-/// Each layout, on both samples, added, rolled plain and back by the inverse, rolled as
-/// itself and removed: each inverse reads the spec back exactly and writes the text back.
+/// Each layout, on both samples, added, rolled plain and back from its spec, rolled as itself and
+/// removed: each inverse reads the spec back exactly and each roll back writes the text back.
 #[test]
 fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
     for (label, special) in SPECIALS {
@@ -330,11 +334,15 @@ fn each_special_layout_reads_back_exactly_for_a_reroll_and_a_removal() {
                     ..spec.clone()
                 }
             );
-            consistent_step(&mut session, "reroll back", result.inverse);
+            let again = Op::ReplaceSystemFromSpec {
+                system: id,
+                spec: spec.clone(),
+            };
+            consistent_step(&mut session, "reroll back", again);
             assert_eq!(
                 current(&session),
                 added,
-                "{}: the inverse",
+                "{}: rolled back",
                 spec.initializer
             );
 

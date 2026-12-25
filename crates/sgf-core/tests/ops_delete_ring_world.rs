@@ -559,8 +559,8 @@ fn the_last_habitat_deleted_round_trips() {
     };
     let mut session = last();
     let before = current(&session);
-    let result = session.apply(Op::DeleteBody { body: 6272 }).expect("last");
-    session.apply_inverse(result.inverse).expect("restore");
+    session.apply(Op::DeleteBody { body: 6272 }).expect("last");
+    session.undo().expect("undo").expect("the deletion");
     assert_eq!(current(&session), before);
 }
 

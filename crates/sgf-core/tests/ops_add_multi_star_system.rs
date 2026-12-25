@@ -403,8 +403,8 @@ fn a_spec_with_a_field_the_spec_lacks_is_refused() {
     );
 }
 
-/// Each shape, on both samples, added, rolled plain and back by the inverse, rolled as
-/// itself and removed: each inverse reads the spec back exactly and writes the text back.
+/// Each shape, on both samples, added, rolled plain and back from its spec, rolled as itself and
+/// removed: each inverse reads the spec back exactly and each roll back writes the text back.
 #[test]
 fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
     for (label, shape) in SHAPES {
@@ -437,8 +437,12 @@ fn each_shape_reads_back_exactly_for_a_reroll_and_a_removal() {
                 },
                 "{label} on {id}"
             );
-            consistent_step(&mut session, "reroll back", result.inverse);
-            assert_eq!(current(&session), added, "{label} on {id}: the inverse");
+            let again = Op::ReplaceSystemFromSpec {
+                system: id,
+                spec: spec.clone(),
+            };
+            consistent_step(&mut session, "reroll back", again);
+            assert_eq!(current(&session), added, "{label} on {id}: rolled back");
 
             session
                 .apply(Op::ReplaceSystemFromSpec {

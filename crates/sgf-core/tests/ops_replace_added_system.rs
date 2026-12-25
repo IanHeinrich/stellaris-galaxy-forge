@@ -153,7 +153,7 @@ fn awkward(mut spec: SystemSpec) -> SystemSpec {
 }
 
 #[test]
-fn the_inverse_writes_back_the_text_the_reroll_replaced() {
+fn undo_writes_back_the_text_the_reroll_replaced() {
     for variant in ["plain", "belted", "awkward"] {
         for sample in &SAMPLES {
             let (mut session, spike) = ((sample.open)(), (sample.spike)());
@@ -190,10 +190,10 @@ fn the_inverse_writes_back_the_text_the_reroll_replaced() {
             assert_eq!(spec.star.size, 30);
             assert_eq!((spec.x, spec.y), (spike.x + 2.0, spike.y));
             assert_eq!(spec.lanes, spike.lanes);
-            session.apply(result.inverse).expect("apply the inverse");
+            session.undo().expect("undo").expect("an edit");
             assert!(
                 current(session) == before,
-                "{first}, {variant}: the inverse wrote different text"
+                "{first}, {variant}: undo wrote different text"
             );
         }
     }

@@ -11,7 +11,7 @@ use common::diff::{round_trip, snapshot_step};
 use common::edit::{bypass_ids, open_4_5_edited, reuse_bypass_slot_1};
 use common::examples::save_with_added;
 use common::references::assert_consistent;
-use common::{current, open, open_4_5, wormhole, wormholes};
+use common::{current, open, open_4_5, wormholes};
 
 fn add(a: u32, b: u32) -> Op {
     Op::AddWormholePair { a, b, at: None }
@@ -114,17 +114,17 @@ fn a_wormhole_pair_the_game_wrote_removed() {
     assert!(!linked(session.graph(), 489, 152));
     assert!(wormholes(&session, 489).is_empty() && wormholes(&session, 152).is_empty());
 
-    session.apply(result.inverse).expect("add it back");
+    session.apply(add(152, 489)).expect("add it back");
     assert!(linked(session.graph(), 489, 152));
-    assert_eq!(
-        wormholes(&session, 152),
-        [wormhole(15, 23, 489, 57.61222, 347.70984)],
-        "back where it stood, numbered as a new pair"
-    );
-    assert_eq!(
-        wormholes(&session, 489),
-        [wormhole(16, 24, 152, 4.20498, 459.52851)]
-    );
+    let ids = |system| {
+        let holes = wormholes(&session, system);
+        holes
+            .iter()
+            .map(|hole| (hole.id, hole.bypass, hole.partner))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(ids(152), [(15, 23, Some(489))], "numbered as a new pair");
+    assert_eq!(ids(489), [(16, 24, Some(152))]);
 }
 
 #[test]

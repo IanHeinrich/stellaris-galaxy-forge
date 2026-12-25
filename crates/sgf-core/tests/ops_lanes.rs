@@ -283,12 +283,13 @@ fn adding_then_removing_a_lane_is_byte_identical() {
 }
 
 #[test]
-fn the_inverse_of_an_isolation_restores_every_lane() {
+fn an_isolated_systems_lanes_added_again_are_all_there() {
     let mut session = open();
     let before = session.graph().systems[&0].clone();
-    let result = session.apply(Op::IsolateSystem { system: 0 }).unwrap();
+    session.apply(Op::IsolateSystem { system: 0 }).unwrap();
     assert!(session.graph().systems[&0].lanes.is_empty());
-    session.apply(result.inverse).unwrap();
+    let to = before.lanes.iter().map(|l| (l.to, l.bridge)).collect();
+    session.apply(Op::AddLanes { from: 0, to }).unwrap();
     let after = &session.graph().systems[&0];
     let mut expected: Vec<_> = before.lanes.iter().map(|l| (l.to, l.bridge)).collect();
     let mut actual: Vec<_> = after.lanes.iter().map(|l| (l.to, l.bridge)).collect();
@@ -305,7 +306,7 @@ fn the_inverse_of_an_isolation_restores_every_lane() {
 }
 
 #[test]
-fn the_inverse_of_adding_lanes_removes_only_what_it_added() {
+fn removing_the_lanes_an_add_made_leaves_the_rest() {
     let mut session = open();
     assert!(matches!(
         session.apply(Op::AddLanes {
@@ -336,7 +337,12 @@ fn the_inverse_of_adding_lanes_removes_only_what_it_added() {
             to: vec![1],
         }
     );
-    let undo = session.apply(result.inverse).unwrap();
+    let undo = session
+        .apply(Op::RemoveLanes {
+            from: 0,
+            to: vec![1],
+        })
+        .unwrap();
     assert_eq!(current(&session), session.doc().original());
     assert_eq!(session.graph().systems[&0].lanes.len(), 5);
     assert_eq!(
@@ -387,7 +393,12 @@ fn removing_a_lane_to_a_missing_system_is_refused_singly_and_left_out_of_a_bulk_
         },
         "the inverse names no system the graph does not hold"
     );
-    session.apply(result.inverse).expect("the inverse applies");
+    session
+        .apply(Op::AddLanes {
+            from: 0,
+            to: vec![(200, false)],
+        })
+        .expect("the real one again");
     assert!(session.graph().lane(0, 200).is_some());
 }
 

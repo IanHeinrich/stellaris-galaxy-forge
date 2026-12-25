@@ -191,29 +191,27 @@ fn a_below_rule_systems_inner_radius_can_be_raised_and_undone() {
     round_trip(open_4_5(), set_inner_radius(148, 300.0));
 }
 
-/// The same case as an op, not just an undo: raising system 148's inner radius, then
-/// applying the returned inverse as a fresh op, is accepted and puts the value back. Undo
-/// replays bytes and never refuses, so only reapplying the inverse through `apply` proves
-/// the floor does not trap a system 6331 already puts below the plain rule.
+/// The same case as an op, not just an undo: system 148's inner radius raised and set back is
+/// accepted. Undo replays bytes and never refuses, so only an op proves the floor does not trap
+/// a system 6331 already puts below the plain rule.
 #[test]
-fn a_below_rule_systems_inner_radius_inverse_reapplies_as_an_op() {
+fn a_below_rule_systems_inner_radius_is_set_back_by_an_op() {
     let mut session = open_4_5();
     let raised = session
         .apply(set_inner_radius(148, 300.0))
         .expect("raise it");
     assert_eq!(raised.inverse, set_inner_radius(148, 155.0));
     session
-        .apply(raised.inverse)
-        .expect("the inverse takes it back");
+        .apply(set_inner_radius(148, 155.0))
+        .expect("set it back");
     assert_eq!(current(&session), session.doc().original());
 }
 
-/// A move that grows system 148 past 6331's old, inflated reach: the batched inverse moves
-/// the body home and then sets the inner radius back to 155, its own below-rule value.
-/// Reapplying that batch as a fresh op (not undo) must not be refused by the reach 6331
-/// leaves behind once the move is reverted.
+/// A move that grows system 148 past 6331's old, inflated reach, then the body moved home and
+/// the inner radius set back to 155, its own below-rule value. Neither may be refused by the
+/// reach 6331 leaves behind once the body is home.
 #[test]
-fn a_grown_below_rule_systems_inverse_batch_reapplies_as_an_op() {
+fn a_grown_below_rule_system_is_put_back_by_ops() {
     let mut session = open_4_5();
     let planets = common::planets(&session, 148);
     let far = planets.iter().find(|p| p.id == 1944).expect("planet 1944");
@@ -244,8 +242,16 @@ fn a_grown_below_rule_systems_inverse_batch_reapplies_as_an_op() {
         "{ops:?}"
     );
     session
-        .apply(grown.inverse)
-        .expect("the batch inverse takes it back");
+        .apply(Op::MoveBody {
+            system: 148,
+            body: 1944,
+            radius: at.0.hypot(at.1),
+            angle,
+        })
+        .expect("move it home");
+    session
+        .apply(set_inner_radius(148, 155.0))
+        .expect("the radius as it was");
     let details = session.details().expect("details");
     assert_eq!(
         details.raw(148).expect("system 148").inner_radius,

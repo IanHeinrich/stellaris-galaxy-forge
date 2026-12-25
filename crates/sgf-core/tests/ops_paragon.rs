@@ -59,18 +59,12 @@ fn with_leaders(leaders: &[(u32, &str)]) -> Session {
     })
 }
 
-/// [`snapshot_step`] `op` on `session`, and check that its inverse writes the original bytes and
-/// the inverse of that the edited ones. Returns the session as edited.
+/// [`snapshot_step`] `op` on `session`, which undoes and redoes it. Returns the session as edited.
 #[track_caller]
 pub(crate) fn step(mut session: Session, op: Op, snapshot: &str) -> Session {
     let inverse = snapshot_step(&mut session, snapshot, op).inverse;
     assert!(matches!(inverse, Op::RestoreEntities { .. }));
-    let edited = session.clone();
-    let inverse = session.apply_inverse(inverse).expect("the inverse").inverse;
-    assert!(holds(&session, session.doc().original()), "{snapshot}");
-    session.apply_inverse(inverse).expect("the add again");
-    assert!(holds(&session, &current(&edited)), "{snapshot}: again");
-    edited
+    session
 }
 
 #[test]

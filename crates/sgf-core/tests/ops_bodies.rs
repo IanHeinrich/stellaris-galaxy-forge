@@ -237,11 +237,14 @@ fn a_planet_with_a_moon_moved_round_its_ring_leaves_the_inner_radius() {
 fn a_move_along_the_ring_keeps_the_stored_orbit() {
     let mut session = open_4_5();
     let radius = drawn(&session, 1, 585);
-    let result = session
+    let stood = common::orbit_of(&session, 1, 585, None);
+    session
         .apply(move_body(1, 585, radius, 100.0))
         .expect("move 585 along its ring");
     assert!(common::entity_text(&session, EntityKind::Planet, 585).contains("\t\t\torbit=65\n"));
-    session.apply(result.inverse).expect("move it back");
+    session
+        .apply(move_body(1, 585, stood.radius, stood.angle))
+        .expect("move it back");
     assert_eq!(current(&session), session.doc().original());
 }
 

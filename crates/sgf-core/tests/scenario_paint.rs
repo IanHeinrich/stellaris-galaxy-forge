@@ -176,7 +176,7 @@ fn clearing_a_scripted_seat_on_a_system_without_an_initializer_is_undone_exactly
     assert_eq!(session.graph().systems[&0].initializer, "");
     assert!(session.graph().systems[&0].spawn_script.is_some());
 
-    let cleared = session
+    session
         .apply(Op::SetSpawnWeight {
             system: 0,
             base: None,
@@ -184,7 +184,7 @@ fn clearing_a_scripted_seat_on_a_system_without_an_initializer_is_undone_exactly
         .expect("clear");
     assert_eq!(session.graph().systems[&0].spawn_script, None);
 
-    session.apply_inverse(cleared.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert_eq!(common::current(&session), original);
     assert_eq!(session.graph().systems[&0].initializer, "");
 }

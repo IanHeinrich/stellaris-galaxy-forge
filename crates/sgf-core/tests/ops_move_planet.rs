@@ -313,6 +313,7 @@ fn a_planet_goes_where_it_is_placed() {
     };
     let mut session = open_4_5();
     let old = point_of(&session, 140, 99);
+    let stood = common::orbit_of(&session, 140, 99, None);
     let offsets = |session: &Session, system, from: (f64, f64)| {
         [100, 101].map(|moon| {
             let at = point_of(session, system, moon);
@@ -346,7 +347,13 @@ fn a_planet_goes_where_it_is_placed() {
         "{:?}",
         result.inverse
     );
-    session.apply(result.inverse).expect("the inverse applies");
+    session
+        .apply(Op::MoveBodyToSystem {
+            body: 99,
+            to: 140,
+            at: Some(stood),
+        })
+        .expect("move it back");
     assert_near(point_of(&session, 140, 99), old);
     round_trip(open_4_5(), place(120.0, -45.0));
 

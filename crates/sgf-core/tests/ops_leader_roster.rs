@@ -145,14 +145,14 @@ fn last_made(session: &Session) -> u32 {
     line.expect("the counter").parse().expect("an id")
 }
 
-/// [`snapshot_step`] `op` on `session`, and check that its inverse, `restores` whole entities or
-/// not, writes the original bytes. Returns the session as edited.
+/// [`snapshot_step`] `op` on `session`, whose inverse `restores` whole entities or not, and check
+/// that undo writes the original bytes. Returns the session as edited.
 #[track_caller]
 fn step(mut session: Session, op: Op, restores: bool, snapshot: &str) -> Session {
     let inverse = snapshot_step(&mut session, snapshot, op).inverse;
     assert_eq!(matches!(inverse, Op::RestoreEntities { .. }), restores);
     let edited = session.clone();
-    session.apply_inverse(inverse).expect("the inverse");
+    session.undo().expect("undo").expect("the edit");
     assert!(holds(&session, session.doc().original()), "{snapshot}");
     edited
 }
@@ -250,10 +250,10 @@ fn an_added_leader_dismissed_gives_the_slot_back() {
         }
         for &id in ids.iter().rev() {
             let added = states.pop().expect("a state");
-            let result = session.apply(dismiss(id)).expect("dismissed");
+            session.apply(dismiss(id)).expect("dismissed");
             assert!(holds(&session, states.last().expect("the one before")));
-            session.apply_inverse(result.inverse).expect("added again");
-            assert!(holds(&session, &added), "{id}: the inverse of a dismissal");
+            session.undo().expect("undo").expect("the dismissal");
+            assert!(holds(&session, &added), "{id}: a dismissal undone");
             session.undo().expect("undo").expect("the add");
         }
     }

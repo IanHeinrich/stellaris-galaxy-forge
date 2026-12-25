@@ -79,14 +79,22 @@ fn value(session: &Session, holder: FlagHolder, name: &str) -> Option<FlagValue>
 }
 
 /// Round-trip and snapshot `op`, which adds or removes the flag `name` on `holder`, and
-/// check the projection reads `after` for it; then apply the inverse, which reads `before`
-/// again. Returns the description.
+/// check the projection reads `after` for it; then remove it or add it again, which reads
+/// `before` again. Returns the description.
 #[track_caller]
 fn step(mut session: Session, snapshot: &str, op: Op, after: Option<FlagValue>) -> String {
     let (Op::AddFlag { holder, name, .. } | Op::RemoveFlag { holder, name }) = op.clone() else {
         unreachable!("a flag op")
     };
     let before = value(&session, holder, &name);
+    let back = match before.clone() {
+        Some(value) => Op::AddFlag {
+            holder,
+            name: name.clone(),
+            value: Some(value),
+        },
+        None => remove(holder, &name),
+    };
     let result = snapshot_step(&mut session, snapshot, op);
     assert_eq!(value(&session, holder, &name), after, "{snapshot}");
     assert_eq!(
@@ -94,11 +102,11 @@ fn step(mut session: Session, snapshot: &str, op: Op, after: Option<FlagValue>) 
         after,
         "{snapshot}"
     );
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session.apply(back).expect("taken back");
     assert_eq!(
         value(&session, holder, &name),
         before,
-        "{snapshot}: inverse"
+        "{snapshot}: taken back"
     );
     result.entry.description.to_string()
 }
@@ -200,7 +208,7 @@ fn the_projections_read_each_flag_with_its_date_or_timer() {
 }
 
 #[test]
-fn the_inverse_of_removing_a_planet_s_only_flag_writes_its_timer_and_block_back_exactly() {
+fn a_planet_s_only_flag_removed_and_added_with_its_timer_is_written_back_exactly() {
     let mut session = open_4_5();
     let opened = current(&session);
     let holder = body(TIMED_PLANET);
@@ -219,18 +227,35 @@ fn the_inverse_of_removing_a_planet_s_only_flag_writes_its_timer_and_block_back_
         }
     );
     assert!(flags(&session, holder).is_empty());
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session
+        .apply(Op::AddFlag {
+            holder,
+            name: "3_year_owner_change_flag".to_owned(),
+            value: Some(FlagValue::Timed {
+                date: DAY_ONE,
+                days: 636,
+            }),
+        })
+        .expect("add it again");
     assert_eq!(current(&session), opened);
 }
 
 #[test]
-fn the_inverse_of_removing_the_last_flag_writes_it_back_exactly() {
+fn the_last_flag_removed_and_added_is_written_back_exactly() {
     let mut session = open_4_6();
     let opened = current(&session);
-    let result = session
-        .apply(remove(body(3), "ignore_ai_building_limitations"))
+    let name = "ignore_ai_building_limitations";
+    let held = value(&session, body(3), name);
+    session
+        .apply(remove(body(3), name))
         .expect("remove the timer");
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session
+        .apply(Op::AddFlag {
+            holder: body(3),
+            name: name.to_owned(),
+            value: held,
+        })
+        .expect("add it again");
     assert_eq!(current(&session), opened);
 }
 
@@ -380,12 +405,19 @@ fn a_system_with_no_flags_block_gets_one_before_its_initializer() {
 }
 
 #[test]
-fn the_inverse_writes_a_timed_flag_back_last_in_its_block() {
+fn a_timed_flag_added_again_is_written_last_in_its_block() {
     let mut session = open_4_6();
-    let result = session
-        .apply(remove(empire(0), "was_recently_targeted_by_voidworms"))
+    let name = "was_recently_targeted_by_voidworms";
+    let held = value(&session, empire(0), name);
+    session
+        .apply(remove(empire(0), name))
         .expect("remove the timer");
-    let report = step_report(&mut session, result.inverse);
+    let again = Op::AddFlag {
+        holder: empire(0),
+        name: name.to_owned(),
+        value: held,
+    };
+    let report = step_report(&mut session, again);
     common::snapshot("country_timer_put_back_4_6", &report);
 }
 
@@ -413,10 +445,16 @@ fn a_flag_of_another_shape_is_listed_removed_and_written_back_exactly() {
         Op::AddFlag {
             holder: system(0),
             name: "foo".to_owned(),
-            value: Some(other),
+            value: Some(other.clone()),
         }
     );
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session
+        .apply(Op::AddFlag {
+            holder: system(0),
+            name: "foo".to_owned(),
+            value: Some(other),
+        })
+        .expect("add it again");
     assert_eq!(current(&session), opened);
     assert_refusals(
         &mut session,

@@ -234,8 +234,16 @@ fn swarm_becomes_a_sphere_keeping_its_row() {
     assert_eq!(to.body_flags, names(&["has_megastructure"]));
     assert!(to.system_flags.is_empty(), "the system had no conduit flag");
 
-    // The inverse, sent as an op, gives the swarm back what the change took.
-    snapshot_step(&mut session, "sphere_back_to_swarm", result.inverse);
+    // Made a swarm again, it gets back what the change took, and the flag its build leaves.
+    let back = Op::SetMegastructureType {
+        megastructure: SWARM,
+        kind: "dyson_swarm_3".to_owned(),
+        kinds: chains(),
+        marks: marks(),
+        from: sphere_leaves(),
+        to: swarm_leaves(),
+    };
+    snapshot_step(&mut session, "sphere_back_to_swarm", back);
     let star = planet_text(&session, 0);
     assert!(star.contains("dyson_swarm_3_mod"), "{star}");
     assert!(star.contains("has_megastructure"), "{star}");
@@ -309,7 +317,7 @@ fn a_stage_change_swaps_the_stars_only_modifier() {
     let mut session = swarm();
     let mut to = swarm_leaves();
     to.construction.modifiers[0].timed.modifier = "dyson_swarm_2_mod".to_owned();
-    let result = snapshot_step(
+    snapshot_step(
         &mut session,
         "swarm_to_an_earlier_stage",
         Op::SetMegastructureType {
@@ -318,7 +326,7 @@ fn a_stage_change_swaps_the_stars_only_modifier() {
             kinds: chains(),
             marks: marks(),
             from: swarm_leaves(),
-            to,
+            to: to.clone(),
         },
     );
     let star = planet_text(&session, 0);
@@ -326,7 +334,16 @@ fn a_stage_change_swaps_the_stars_only_modifier() {
     assert!(!star.contains("dyson_swarm_3_mod"), "{star}");
     assert!(country_text(&session).contains("\t\t\tdyson_swarm_counter=1\n"));
 
-    session.apply(result.inverse).expect("the stage before");
+    session
+        .apply(Op::SetMegastructureType {
+            megastructure: SWARM,
+            kind: "dyson_swarm_3".to_owned(),
+            kinds: chains(),
+            marks: marks(),
+            from: to,
+            to: swarm_leaves(),
+        })
+        .expect("the stage before");
     let star = planet_text(&session, 0);
     assert!(star.contains("modifier=\"dyson_swarm_3_mod\""), "{star}");
     assert!(!star.contains("dyson_swarm_2_mod"), "{star}");
@@ -481,9 +498,14 @@ fn a_stage_change_swaps_the_planets_deposits() {
         panic!("{:?}", result.inverse);
     };
     assert_eq!(took, &furnace_leaves(4, &[5, 14]), "planet 7 had none");
-    session.apply(result.inverse).expect("the stage before");
+    let back = to_furnace(
+        4,
+        furnace_leaves(1, &[5, 7, 14]),
+        furnace_leaves(4, &[5, 7, 14]),
+    );
+    session.apply(back).expect("the stage before");
     assert_eq!(deposits(&session, 5), ["d_arc_furnace_4"]);
-    assert!(deposits(&session, 7).is_empty());
+    assert_eq!(deposits(&session, 7), ["d_arc_furnace_4"]);
     assert_eq!(deposits(&session, 14), ["d_minerals_5", "d_arc_furnace_4"]);
 }
 
@@ -525,7 +547,7 @@ fn a_change_swaps_the_owners_only_counter() {
             },
         ))
         .expect("a swarm");
-    let result = session
+    session
         .apply(Op::SetMegastructureType {
             megastructure: SWARM,
             kind: "dyson_sphere_2".to_owned(),
@@ -541,7 +563,16 @@ fn a_change_swaps_the_owners_only_counter() {
         country.contains(&block("dyson_sphere_counter")),
         "{country}"
     );
-    session.apply(result.inverse).expect("a swarm again");
+    session
+        .apply(Op::SetMegastructureType {
+            megastructure: SWARM,
+            kind: "dyson_swarm_3".to_owned(),
+            kinds: chains(),
+            marks: marks(),
+            from: raised("dyson_sphere_counter"),
+            to: raised("dyson_swarm_counter"),
+        })
+        .expect("a swarm again");
     let country = entity_text(&session, EntityKind::Country, 16);
     assert!(country.contains(&block("dyson_swarm_counter")), "{country}");
 }

@@ -188,15 +188,15 @@ fn a_key_the_save_lacks_is_added_last_and_its_undo_takes_it_out() {
 }
 
 #[test]
-fn the_inverse_writes_the_old_text_back_as_it_stood() {
+fn undo_writes_the_old_text_back_as_it_stood() {
     for old in ["crises=4.00000", "crises=\"4\"", "crises=four"] {
         let mut session = common::open_edited(|gamestate| {
             replace_once(gamestate, "\tcrises=5\n", &format!("\t{old}\n"));
         });
-        let result = session
+        session
             .apply(set(GalaxySetting::CrisisStrength(2.0)))
             .expect("apply");
-        session.apply_inverse(result.inverse).expect("the inverse");
+        session.undo().expect("undo").expect("the setting");
         assert_eq!(current(&session), session.doc().original(), "{old}");
     }
 }

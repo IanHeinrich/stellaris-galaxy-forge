@@ -115,18 +115,17 @@ fn an_arc_furnace_writes_its_mining_bonus_deposits_and_counter() {
     assert_eq!(current(&session), session.doc().original());
 }
 
-/// The add's inverse carries what it wrote; its inverse adds it all again, twice over.
+/// The removal takes back what the add wrote, and the add after it writes it all again.
 #[test]
-fn an_arc_furnace_and_its_inverse_undo_each_other_twice() {
+fn an_arc_furnace_is_added_and_removed_twice() {
     let mut session = open_4_5();
-    let added = session.apply(furnace()).expect("the furnace").inverse;
+    session.apply(furnace()).expect("the furnace");
     let after_add = current(&session);
-    let removed = session.apply_inverse(added).expect("its inverse").inverse;
+    session.apply(remove(16)).expect("the removal");
     assert_eq!(current(&session), session.doc().original());
-    assert_eq!(removed, furnace());
-    let again = session.apply_inverse(removed).expect("added again").inverse;
+    session.apply(furnace()).expect("added again");
     assert_eq!(current(&session), after_add);
-    session.apply_inverse(again).expect("removed again");
+    session.apply(remove(16)).expect("removed again");
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -374,8 +373,7 @@ fn a_furnace_added_and_deleted_in_one_batch_leaves_nothing() {
 }
 
 /// What the furnace's add wrote stays with its row through a removal, its undo, the add's
-/// undo and redo, and the removal's own inverse: each removal reads back the same
-/// construction.
+/// undo and redo, and another add: each removal reads back the same construction.
 #[test]
 fn every_removal_reads_back_what_the_add_wrote() {
     let mut session = open_4_5();
@@ -390,9 +388,7 @@ fn every_removal_reads_back_what_the_add_wrote() {
     session.redo().expect("redo the add");
     let redone = session.apply(remove(16)).expect("removed after a redo");
     assert_eq!(redone.inverse, furnace());
-    session
-        .apply_inverse(redone.inverse)
-        .expect("the removal's inverse adds it back");
+    session.apply(furnace()).expect("the furnace again");
     let last = session.apply(remove(16)).expect("removed once more");
     assert_eq!(last.inverse, furnace());
     assert_eq!(current(&session), session.doc().original());

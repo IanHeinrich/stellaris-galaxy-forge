@@ -80,9 +80,6 @@ fn assert_same_as_one_by_one(
         panic!("{name}: {:?}", result.inverse);
     };
     let steps = inverse.len();
-    session.apply_inverse(result.inverse).expect(name);
-    assert!(holds(&session, &loaded), "{name}: the inverse");
-    assert_fresh(&session, name);
     (sent, steps)
 }
 

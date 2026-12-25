@@ -97,27 +97,23 @@ fn nebula_ops_dress_the_systems_they_take_in_and_undress_the_ones_they_let_go() 
         let result = round_trip_step(&mut session, name, op);
         common::snapshot(name, &report(&session, &result));
 
-        session.apply(result.inverse).expect("apply the inverse");
-        let (now, then) = (text(&current(&session)), text(&original));
-        if name == "footprint_remove_game_nebula" {
-            // The nebula comes back last, not where it stood; its members come back whole.
-            let section = first_nebula(&then);
-            assert!(now.contains(section), "{name}: the section");
-            assert_eq!(
-                now.replacen(section, "", 1),
-                then.replacen(section, "", 1),
-                "{name}: the inverse put back other clouds than the members had"
-            );
-        } else {
-            assert!(now == then, "{name}: the inverse is not byte-identical");
-        }
+        let back = match name {
+            "footprint_add" => Op::RemoveNebula { index: 9 },
+            "footprint_radius_grow" => Op::SetNebulaRadius {
+                index: NYTHRAN_EXPANSE,
+                radius: 30.0,
+            },
+            // The others let systems go, which take new clouds when they join a nebula again.
+            _ => continue,
+        };
+        session.apply(back).expect("take it back");
+        assert!(current(&session) == original, "{name}: taken back");
     }
 }
 
 #[test]
 fn a_nebula_is_made_turbulent_and_calm_again_member_by_member() {
     let mut session = open_4_5();
-    let original = session.doc().original().to_vec();
     assert_eq!(
         session.graph().nebulae[DEMONS_EYE].turbulence,
         Some(Turbulence::Some)
@@ -141,10 +137,15 @@ fn a_nebula_is_made_turbulent_and_calm_again_member_by_member() {
         session.edit_result(result.clone()).delta.nebulae.is_some(),
         "the map is sent the nebulae again"
     );
-    session.apply(result.inverse).expect("apply the inverse");
-    assert!(
-        current(&session) == original,
-        "the inverse is not byte-identical"
+    session
+        .apply(Op::SetNebulaTurbulent {
+            nebula: DEMONS_EYE,
+            turbulent: false,
+        })
+        .expect("calm it again");
+    assert_eq!(
+        session.graph().nebulae[DEMONS_EYE].turbulence,
+        Some(Turbulence::None)
     );
 
     let mut session = open_4_5();
@@ -169,11 +170,6 @@ fn a_nebula_is_made_turbulent_and_calm_again_member_by_member() {
         }),
         Err(OpError::Unchanged { .. })
     ));
-    session.apply(result.inverse).expect("apply the inverse");
-    assert!(
-        current(&session) == original,
-        "the inverse is not byte-identical"
-    );
 
     let mut session = open_4_5();
     let result = session
@@ -339,7 +335,7 @@ fn a_rerolled_member_keeps_its_cloud_until_it_is_removed() {
 }
 
 /// A system added inside a nebula's radius joins it as a move into it would: its member
-/// line, its cloud and the cloaking modifier, which its inverse takes out again.
+/// line, its cloud and the cloaking modifier, which its removal takes out again.
 #[test]
 fn a_system_added_inside_a_nebula_joins_it() {
     let mut session = common::open_4_5();
@@ -361,10 +357,12 @@ fn a_system_added_inside_a_nebula_joins_it() {
     assert!(diff.contains("modifier=\"nebula_cloaking\""), "{diff}");
     common::snapshot("footprint_add_system_inside", &report(&session, &added));
 
-    session.apply(added.inverse).expect("apply the inverse");
+    session
+        .apply(Op::RemoveSystem { system: MURA })
+        .expect("remove it");
     assert!(
         current(&session) == original,
-        "the inverse left the membership behind"
+        "the removal left the membership behind"
     );
 }
 

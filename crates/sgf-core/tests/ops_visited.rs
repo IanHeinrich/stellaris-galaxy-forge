@@ -47,8 +47,7 @@ fn a_reveal_puts_the_system_last_and_writes_nothing_else() {
                 system: 12
             }
         );
-        let hidden = session.apply_inverse(result.inverse).expect("the inverse");
-        assert_eq!(hidden.inverse, reveal(PLAYER, 12));
+        session.undo().expect("undo").expect("an edit");
         assert_eq!(current(&session), session.doc().original(), "{name}");
     }
 }
@@ -75,7 +74,7 @@ fn every_system_revealed_at_once_goes_in_as_given() {
         "{}",
         result.entry.description
     );
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert!(current(&session) == session.doc().original());
 }
 

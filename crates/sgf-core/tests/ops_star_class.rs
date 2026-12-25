@@ -125,7 +125,6 @@ fn a_stars_own_landscape_goes_with_its_old_type() {
             landscape: Some("pc_gaia".to_owned()),
         })
         .expect("a landscape");
-    let given = current(&session);
     let step = common::field_step(
         &mut session,
         "landscape_goes_4_5",
@@ -134,8 +133,10 @@ fn a_stars_own_landscape_goes_with_its_old_type() {
     );
     assert_eq!(step.before.as_deref(), Some("pc_gaia"));
     assert_eq!(step.after, None);
-    session.apply(step.result.inverse).expect("the inverse");
-    assert_eq!(current(&session), given);
+    session
+        .apply(set(1, "sc_g", &[(584, "pc_g_star")]))
+        .expect("the old class again");
+    assert_eq!(landscape(&session), None, "the landscape stays gone");
 }
 
 #[test]
@@ -151,7 +152,7 @@ fn a_star_that_keeps_its_type_keeps_its_landscape() {
     }
     let given = current(&session);
     let kept = body_class(&session, 35, 1064);
-    let result = session
+    session
         .apply(set(
             35,
             "sc_binary_7",
@@ -160,7 +161,7 @@ fn a_star_that_keeps_its_type_keeps_its_landscape() {
         .expect("one star's type");
     assert!(!planet_text(&session, 1063).contains("picture="));
     assert!(planet_text(&session, 1064).contains("picture=\"pc_gaia\""));
-    session.apply(result.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert_eq!(current(&session), given);
 }
 

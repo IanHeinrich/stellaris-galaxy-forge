@@ -34,6 +34,26 @@ fn owner(session: &Session, system: u32) -> Option<u32> {
     session.graph().systems.get(&system).and_then(|s| s.owner)
 }
 
+/// The deletion of the ring round Chors.
+fn take_out() -> Op {
+    Op::DeleteRingWorld {
+        system: CHORS_COMPASS,
+        radius: None,
+        rings: None,
+    }
+}
+
+/// `session` holds what `before` does. Only the dead slots differ: the ring's rows leave theirs.
+#[track_caller]
+fn assert_taken_out(session: &Session, before: &[u8]) {
+    let live = |bytes: &[u8]| -> Vec<String> {
+        let text = String::from_utf8_lossy(bytes);
+        let lines = text.lines().filter(|line| !line.ends_with("=none"));
+        lines.map(str::to_owned).collect()
+    };
+    assert!(live(&current(session)) == live(before));
+}
+
 /// Cleared as the game's frame clears it, Habraq loses its four planets, the moon of 782 and
 /// its belt, and gains twelve segments round its star, which gets `has_megastructure`; the
 /// system gets `ring_world_built`. Undo puts back the bytes.
@@ -106,7 +126,8 @@ fn a_mixed_ring_with_the_planets_left_in_place() {
 #[test]
 fn an_unowned_rings_rows_are_written_in_their_own_cultures() {
     let mut session = open_4_5();
-    let added = session.apply(chors_ring(None)).expect("the add");
+    let opened = current(&session);
+    session.apply(chors_ring(None)).expect("the add");
     let details = session.details().expect("details");
     let rows: Vec<_> = details
         .raw(CHORS_COMPASS)
@@ -122,27 +143,23 @@ fn an_unowned_rings_rows_are_written_in_their_own_cultures() {
             ("ring_world_ruined", None, None),
         ]
     );
-    let removed = session.apply_inverse(added.inverse).expect("the removal");
-    assert_eq!(current(&session), session.doc().original());
-    assert_eq!(removed.inverse, chors_ring(None));
+    session.apply(take_out()).expect("the removal");
+    assert_taken_out(&session, &opened);
 }
 
-/// Taking out a ring world added this session leaves the save as it was opened, and its
-/// inverse adds the same ring again.
+/// Deleting a ring world added this session leaves the save as it was opened but for the dead
+/// slots.
 #[test]
-fn removing_an_added_ring_world_leaves_the_save_as_it_was() {
+fn deleting_an_added_ring_world_leaves_only_dead_slots() {
     let mut session = open_4_5();
-    let add = chors_ring(Some(0));
-    let added = session.apply(add.clone()).expect("the add");
-    let removal = added.inverse.clone();
-    assert!(matches!(removal, Op::RemoveRingWorld { .. }), "{removal:?}");
-    let removed = session.apply_inverse(removal).expect("the removal");
+    let opened = current(&session);
+    session.apply(chors_ring(Some(0))).expect("the add");
+    let removed = session.apply(take_out()).expect("the deletion");
     assert_eq!(
         removed.entry.description.to_string(),
-        "Removed the ring world from Chors Compass #23"
+        "Deleted the ring world in Chors Compass #23, with 6 planets and 2 sections"
     );
-    assert_eq!(current(&session), session.doc().original());
-    assert_eq!(removed.inverse, add);
+    assert_taken_out(&session, &opened);
 }
 
 /// The clearing names the colonies it takes, so the app can name them before the add; the
@@ -380,11 +397,12 @@ fn counted(value: f64) -> NewRingWorld {
 
 /// The section count a ring leaves goes in the system's `variables`: a block of its own
 /// before `initializer` when the system has none, else in name order among what it holds, or
-/// over the value it held. Taking the ring out puts the block back as it stood.
+/// over the value it held. The count stays when the ring is deleted, and undo puts the block back
+/// as it stood.
 #[test]
-fn the_rings_variables_are_written_and_taken_back() {
+fn the_rings_variables_are_written_and_stay_when_it_goes() {
     let mut session = open_4_5();
-    let added = session
+    session
         .apply(Op::AddRingWorld {
             system: CHORS_COMPASS,
             owner: None,
@@ -400,8 +418,22 @@ fn the_rings_variables_are_written_and_taken_back() {
     );
     assert!(block.is_some(), "{system}");
     assert!(block < system.find("initializer="), "{system}");
-    session.apply_inverse(added.inverse).expect("the removal");
-    assert_eq!(current(&session), session.doc().original());
+    let deletion_keeps_the_count = |mut session: Session, before: &[u8]| {
+        session.apply(take_out()).expect("the deletion");
+        let system = system_text(&session, CHORS_COMPASS);
+        assert_eq!(
+            system.matches("\t\t\tring_segments=1\n").count(),
+            1,
+            "{system}"
+        );
+        assert!(!system.contains("ring_world_built"), "{system}");
+        for step in ["the deletion", "the ring"] {
+            session.undo().expect("undo").expect(step);
+        }
+        assert_eq!(current(&session), before);
+    };
+    let opened = session.doc().original().to_vec();
+    deletion_keeps_the_count(session, &opened);
 
     for (held, written) in [
         (
@@ -448,7 +480,7 @@ galactic_object=
             );
         });
         let before = current(&session);
-        let added = session
+        session
             .apply(Op::AddRingWorld {
                 system: CHORS_COMPASS,
                 owner: None,
@@ -458,8 +490,7 @@ galactic_object=
         let system = system_text(&session, CHORS_COMPASS);
         assert!(system.contains(written), "{system}");
         assert_eq!(system.matches("ring_segments").count(), 1, "{system}");
-        session.apply_inverse(added.inverse).expect("the removal");
-        assert_eq!(current(&session), before, "{held}");
+        deletion_keeps_the_count(session, &before);
     }
 }
 

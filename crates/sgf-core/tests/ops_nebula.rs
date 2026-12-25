@@ -1,18 +1,46 @@
 //! The nebula ops on the real sample save: the diff each one produces is snapshotted, and
 //! the member list each one rewrites is checked against a reload of the saved file.
 
+use std::collections::BTreeMap;
+
 use sgf_core::ops::{Op, OpError, SystemMove};
 use sgf_core::session::Session;
 use sgf_core::validate::IssueCode;
 
 use crate::common;
+use common::clouds::{ambient_objects, system_of};
 use common::diff::section_report;
-use common::{NEBULA_0_CENTRE, current, open, reprojected};
+use common::edit::system_text;
+use common::{NEBULA_0_CENTRE, current, open, reprojected, text};
+
+/// What `line` gives `key` in quotes.
+fn quoted<'a>(line: &'a str, key: &str) -> Option<&'a str> {
+    let value = line.trim_start().strip_prefix(key)?.strip_prefix("=\"")?;
+    value.strip_suffix('"')
+}
+
+/// The modifiers on each system of `ids`, and then the types of its ambient objects.
+fn dress(session: &Session, ids: &[u32]) -> BTreeMap<u32, [Vec<String>; 2]> {
+    let text = text(session);
+    let objects = ambient_objects(&text);
+    let worn = |id: u32| {
+        let system = system_text(session, id);
+        let modifiers = system.lines().filter_map(|line| quoted(line, "modifier"));
+        let held = objects.values().filter(|row| system_of(row) == id);
+        let types = held.flat_map(|row| row.lines().filter_map(|line| quoted(line, "data")));
+        let owned = |names: Vec<&str>| names.into_iter().map(str::to_owned).collect();
+        [owned(modifiers.collect()), owned(types.collect())]
+    };
+    ids.iter().map(|&id| (id, worn(id))).collect()
+}
 
 #[test]
 fn move_system_108_out_of_its_nebula_removes_the_member_line() {
     let mut session = open();
-    assert_eq!(session.graph().systems[&108].nebula, Some(0));
+    let system = &session.graph().systems[&108];
+    assert_eq!(system.nebula, Some(0));
+    let (x, y) = (system.x, system.y);
+    let members = session.graph().nebulae[0].systems.clone();
     let result = session
         .apply(Op::MoveSystem {
             system: 108,
@@ -27,17 +55,24 @@ fn move_system_108_out_of_its_nebula_removes_the_member_line() {
         &section_report(&session, &result, "nebula"),
     );
 
-    // The inverse op puts the line back where it was, not just the undo stack.
-    session.apply(result.inverse).unwrap();
+    session.undo().unwrap().expect("undo");
     assert_eq!(current(&session), session.doc().original());
     assert_eq!(session.graph().systems[&108].nebula, Some(0));
-    assert_eq!(session.graph().nebulae[0].systems[0], 108);
+    assert_eq!(session.graph().nebulae[0].systems, members);
+
+    // Moved back rather than undone, it joins the nebula again.
+    session.redo().unwrap().expect("redo");
+    session.apply(Op::MoveSystem { system: 108, x, y }).unwrap();
+    assert_eq!(session.graph().systems[&108].nebula, Some(0));
+    assert_eq!(session.graph().nebulae[0].systems, members);
 }
 
 #[test]
 fn move_system_455_into_a_nebula_adds_the_member_line() {
     let mut session = open();
-    assert_eq!(session.graph().systems[&455].nebula, None);
+    let system = &session.graph().systems[&455];
+    assert_eq!(system.nebula, None);
+    let (old_x, old_y) = (system.x, system.y);
     let (x, y) = NEBULA_0_CENTRE;
     let result = session.apply(Op::MoveSystem { system: 455, x, y }).unwrap();
     assert_eq!(session.graph().systems[&455].nebula, Some(0));
@@ -50,7 +85,13 @@ fn move_system_455_into_a_nebula_adds_the_member_line() {
         &section_report(&session, &result, "nebula"),
     );
 
-    session.apply(result.inverse).unwrap();
+    session
+        .apply(Op::MoveSystem {
+            system: 455,
+            x: old_x,
+            y: old_y,
+        })
+        .unwrap();
     assert_eq!(current(&session), session.doc().original());
     assert_eq!(session.graph().systems[&455].nebula, None);
 }
@@ -83,7 +124,7 @@ fn move_systems_across_a_nebula_boundary_names_each_change() {
         &section_report(&session, &result, "nebula"),
     );
 
-    session.apply(result.inverse).unwrap();
+    session.undo().unwrap().expect("undo");
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -176,9 +217,67 @@ fn move_nebula_0_moves_the_cloud_alone_and_rewrites_its_member_list() {
     assert_eq!(session.graph().nebulae[0], before);
 
     session.redo().unwrap().expect("redo");
-    session.apply(result.inverse).unwrap();
-    assert_eq!(current(&session), session.doc().original());
-    assert_eq!(session.graph().nebulae[0], before);
+    session
+        .apply(Op::MoveNebula {
+            index: 0,
+            x: before.x,
+            y: before.y,
+        })
+        .unwrap();
+    assert_eq!(session.graph().nebulae[0].systems, before.systems);
+    assert_eq!(placements(&session), placed);
+}
+
+/// The systems of nebula 0 that wear other modifiers and clouds once it has left and come back.
+const AS_CALM_ONES: &str = r#"108: ["nebula_cloaking"] ["nebula_4"] -> ["nebula_cloaking"] ["nebula_1"]
+164: ["nebula_cloaking"] ["nebula_4"] -> ["nebula_cloaking"] ["nebula_3"]
+181: ["nebula_cloaking", "turbulent_nebula"] ["turbulent_nebula_2"] -> ["nebula_cloaking"] ["nebula_1"]
+348: ["nebula_cloaking", "turbulent_nebula"] ["turbulent_nebula_2"] -> ["nebula_cloaking"] ["nebula_1"]
+438: ["nebula_cloaking"] ["rare_nebula_2"] -> ["nebula_cloaking"] ["nebula_1"]
+463: ["nebula_cloaking"] ["rare_nebula_2"] -> ["nebula_cloaking"] ["nebula_1"]
+"#;
+
+/// A system that joins a nebula joins it calm, under a cloud of its star's first calm type, so
+/// moving a nebula off its systems and back, or adding it again, leaves two of its eight
+/// systems without their turbulence and six under another cloud.
+#[test]
+fn a_nebula_brought_back_dresses_its_systems_as_calm_ones() {
+    let opened = open();
+    let nebula = opened.graph().nebulae[0].clone();
+    let (x, y) = (nebula.x, nebula.y);
+    let before = dress(&opened, &nebula.systems);
+    let away = Op::MoveNebula {
+        index: 0,
+        x: 0.0,
+        y: 0.0,
+    };
+    let add = Op::AddNebula {
+        x,
+        y,
+        radius: nebula.radius,
+        name: Some(nebula.name.key.clone()),
+    };
+    for (index, taken_back) in [
+        (0, [away, Op::MoveNebula { index: 0, x, y }]),
+        (
+            opened.graph().nebulae.len() - 1,
+            [Op::RemoveNebula { index: 0 }, add],
+        ),
+    ] {
+        let mut session = opened.clone();
+        for op in taken_back {
+            session.apply(op).expect("the edit");
+        }
+        assert_eq!(session.graph().nebulae[index].systems, nebula.systems);
+        let mut changed = String::new();
+        for (id, [modifiers, objects]) in dress(&session, &nebula.systems) {
+            let [had, held] = &before[&id];
+            if (had, held) != (&modifiers, &objects) {
+                changed += &format!("{id}: {had:?} {held:?} -> {modifiers:?} {objects:?}\n");
+            }
+        }
+        assert_eq!(changed, AS_CALM_ONES);
+    }
 }
 
 #[test]
@@ -217,8 +316,18 @@ fn growing_a_radius_takes_systems_in_and_shrinking_lets_them_go() {
         &section_report(&session, &shrunk, "nebula"),
     );
 
-    session.apply(shrunk.inverse).unwrap();
+    session.undo().unwrap().expect("undo");
     assert_eq!(current(&session), session.doc().original());
+    let members = session.graph().nebulae[0].systems.clone();
+
+    session.redo().unwrap().expect("redo");
+    session
+        .apply(Op::SetNebulaRadius {
+            index: 0,
+            radius: 30.0,
+        })
+        .unwrap();
+    assert_eq!(session.graph().nebulae[0].systems, members);
 }
 
 #[test]
@@ -252,8 +361,13 @@ fn renaming_a_nebula_to_free_text_writes_a_literal_the_game_shows_as_typed() {
         &section_report(&session, &result, "nebula"),
     );
 
-    // The inverse is a key again, so the literal line it added goes with it.
-    session.apply(result.inverse).unwrap();
+    // The old name is a key again, so the literal line goes with the typed one.
+    session
+        .apply(Op::RenameNebula {
+            index: 0,
+            name: before.name.key.clone(),
+        })
+        .unwrap();
     assert_eq!(current(&session), session.doc().original());
     assert_eq!(session.graph().nebulae[0], before);
 }

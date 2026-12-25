@@ -334,23 +334,16 @@ fn undo_puts_back_every_byte() {
 }
 
 #[test]
-fn the_inverse_writes_back_every_entity() {
+fn undo_writes_back_every_entity_a_deletion_took() {
     for case in unswept() {
         let mut session = (case.session)();
         let before = current(&session);
-        let result = session.apply(case.op.clone()).expect(case.name);
+        session.apply(case.op.clone()).expect(case.name);
         let edited = current(&session);
-        let sited = matches!(result.inverse, Op::Batch { .. });
-        let restored = session.apply_inverse(result.inverse).expect(case.name);
-        if !sited {
-            assert!(holds(&session, &before), "{}", case.name);
-        }
-        session.apply_inverse(restored.inverse).expect(case.name);
-        assert!(
-            holds(&session, &edited),
-            "{}: the inverse's inverse",
-            case.name
-        );
+        session.undo().expect(case.name).expect("the deletion");
+        assert!(holds(&session, &before), "{}", case.name);
+        session.redo().expect(case.name).expect("the deletion");
+        assert!(holds(&session, &edited), "{}: redo", case.name);
     }
 }
 

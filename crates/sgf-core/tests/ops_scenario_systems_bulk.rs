@@ -6,7 +6,7 @@ use sgf_core::ops::{NewSystem, Op, OpError};
 
 use crate::common;
 use common::current;
-use common::diff::{assert_removal_inverts_exactly, round_trip, snapshot};
+use common::diff::{assert_removal_undoes_exactly, round_trip, snapshot};
 use common::fixture::GRAMMAR;
 
 /// One named with an initializer, one weighted, one bare.
@@ -96,7 +96,7 @@ fn remove_systems_undo_and_redo_are_byte_identical_and_its_inverse_puts_them_bac
     // 2 and 888 weigh by a modifier, 16 has a z, 111 a range and a spawn design, 3018 an
     // effect block over several lines and 9 a prevented pair; 1 is linked to 2 and to 16
     // twice each.
-    assert_removal_inverts_exactly(GRAMMAR.open(), &[1, 2, 16, 111, 3018, 9, 888]);
+    assert_removal_undoes_exactly(GRAMMAR.open(), &[1, 2, 16, 111, 3018, 9, 888]);
 }
 
 #[test]

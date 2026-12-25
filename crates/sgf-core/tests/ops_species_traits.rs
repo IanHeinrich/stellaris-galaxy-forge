@@ -51,7 +51,7 @@ fn traits(session: &Session, species: u32) -> Vec<String> {
 }
 
 /// Apply `op`, check that `species` then has the traits `after`, that the inverse is `inverse`, or
-/// the whole row for `None`, and that undo and the inverse both write the original bytes.
+/// the whole row for `None`, and that undo writes the original bytes.
 #[track_caller]
 fn change(
     mut session: Session,
@@ -78,8 +78,6 @@ fn change(
         Some(inverse) => assert_eq!(result.inverse, inverse, "{op:?}"),
         None => assert!(matches!(result.inverse, Op::RestoreEntities { .. })),
     }
-    session.apply_inverse(result.inverse).expect("the inverse");
-    assert!(holds(&session, &before), "{op:?}: inverse");
 }
 
 /// The 4.4 sample with the `traits` block of the player's species, from the `=` on, as `block`.

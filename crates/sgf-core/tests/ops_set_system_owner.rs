@@ -455,15 +455,15 @@ fn a_handover_breaks_no_reference() {
 }
 
 #[test]
-fn undo_and_the_inverse_put_back_every_byte() {
+fn undo_and_redo_put_back_every_byte() {
     for case in &CASES {
         let mut session = case.session();
         let before = current(&session);
-        let result = consistent_step(&mut session, case.name, case.op());
+        consistent_step(&mut session, case.name, case.op());
         let edited = current(&session);
-        let restored = session.apply_inverse(result.inverse).expect(case.name);
+        session.undo().expect(case.name).expect("an edit");
         assert!(holds(&session, &before), "{}", case.name);
-        session.apply_inverse(restored.inverse).expect(case.name);
+        session.redo().expect(case.name).expect("an edit");
         assert!(holds(&session, &edited), "{}", case.name);
     }
 }

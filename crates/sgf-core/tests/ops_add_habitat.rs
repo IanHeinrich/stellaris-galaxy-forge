@@ -3,8 +3,10 @@
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::ops::{
-    HabitatOrbital, HabitatPlacement, NewHabitat, NewMegastructurePlace, NewPlanet, Op,
+    HabitatOrbital, HabitatPlacement, NewHabitat, NewMegastructure, NewMegastructurePlace,
+    NewPlanet, Op,
 };
+use sgf_core::projections::name::{NameTemplate, NameVariable};
 use sgf_core::views::OrbitPlacement;
 
 use crate::common;
@@ -13,7 +15,7 @@ use common::diff::snapshot_step;
 use common::edit::{ALARI, open_4_5_edited, planet_text, system_text};
 use common::examples::{ADDED_MEGASTRUCTURE, sol_habitat, sol_nexus};
 use common::{
-    SAMPLE_4_5, assert_refusals, current, entity_text, open_4_5, open_edited_sample, text,
+    SAMPLE_4_5, assert_refusals, current, entity_text, open_4_5, open_edited_sample, orbit_of, text,
 };
 
 /// Ithomes Gate, whose three habitats the event that made them left with no `habitat<id>`
@@ -125,18 +127,6 @@ fn what_an_add_refuses() {
     );
 }
 
-/// Delete habitat `id`, and return the angle about its host it stood at, as the deletion's
-/// inverse reads it back.
-fn delete_at_angle(session: &mut sgf_core::session::Session, id: u32) -> f64 {
-    let removed = session
-        .apply(Op::DeleteBody { body: id })
-        .expect("the deletion");
-    let Op::AddHabitat { habitat, .. } = &removed.inverse else {
-        panic!("{:?}", removed.inverse);
-    };
-    habitat.planet.at.angle
-}
-
 /// A second habitat round planet 4 goes to the far side of the first, which stands at 315°,
 /// and the host keeps a `habitat<id>` flag for each. Deleting the first leaves the second's
 /// flag and the system's `has_habitat`; deleting the second, the last, leaves the save as it
@@ -156,14 +146,17 @@ fn a_second_habitat_goes_opposite_the_first() {
         assert!(host.contains(&format!("habitat{id}=")), "{id}: {host}");
     }
 
-    let angle = delete_at_angle(&mut session, first);
-    assert!((angle - 315.0).abs() < 1e-3, "{angle}");
+    for (id, degrees) in [(first, -45.0), (second, 135.0)] {
+        let angle = orbit_of(&session, ALARI, id, Some(4)).angle;
+        assert!((angle - degrees).abs() < 1e-3, "{id}: {angle}");
+    }
+    let delete = |body| Op::DeleteBody { body };
+    session.apply(delete(first)).expect("the first deleted");
     let host = planet_text(&session, 4);
     assert!(!host.contains(&format!("habitat{first}=")), "{host}");
     assert!(host.contains(&format!("habitat{second}=")), "{host}");
     assert!(system_text(&session, ALARI).contains("has_habitat="));
-    let angle = delete_at_angle(&mut session, second);
-    assert!((angle - 135.0).abs() < 1e-3, "{angle}");
+    session.apply(delete(second)).expect("the second deleted");
     assert_eq!(current(&session), session.doc().original());
 }
 
@@ -552,7 +545,27 @@ fn a_restored_habitats_orbital_removed_on_its_own() {
     assert_eq!(current(&session), after_add);
 
     session.apply(orbital).expect("the orbital again");
-    session.apply(removed.inverse).expect("its inverse");
+    session
+        .apply(add_megastructure(
+            ALARI,
+            NewMegastructure {
+                name: Some(NameTemplate {
+                    key: "TARGET_ORBITAL_NAME".to_owned(),
+                    literal: false,
+                    variables: vec![NameVariable {
+                        name: "prevprev.GetName".to_owned(),
+                        value: NameTemplate {
+                            key: "SPEC_Alari_system".to_owned(),
+                            literal: false,
+                            variables: Vec::new(),
+                        },
+                    }],
+                }),
+                owner: Some(0),
+                ..flagging("habitat_major_orbital", 4, &["has_orbital"])
+            },
+        ))
+        .expect("an orbital like it");
     assert_eq!(current(&session), after_add);
 }
 

@@ -246,20 +246,19 @@ fn a_system_given_left_and_given_again() {
     }
 }
 
-/// The inverse is applied as an edit of its own, and so is the one it returns.
 #[test]
-fn the_inverse_takes_the_outpost_out_and_puts_it_back() {
+fn undo_takes_the_outpost_out_and_redo_puts_it_back() {
     let mut session = open_4_6();
     let loaded = current(&session);
-    let given = session.apply(hand(0, 0)).expect("give");
+    session.apply(hand(0, 0)).expect("give");
     let edited = text(&session);
-    let undone = session.apply_inverse(given.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert!(holds(&session, &loaded));
     assert_eq!(owner(&session, 0), None);
-    session.apply_inverse(undone.inverse).expect("its inverse");
+    session.redo().expect("redo").expect("an edit");
     assert_eq!(text(&session), edited);
     assert_eq!(owner(&session, 0), Some(0));
-    assert_fresh(&session, "the inverse of the inverse");
+    assert_fresh(&session, "the redo");
 }
 
 #[test]

@@ -75,7 +75,7 @@ fn a_planet_the_player_has_surveyed_is_listed_for_the_player() {
         );
         assert_eq!(anomaly(&session, planet), waiting(ASTEROID, &[PLAYER]));
 
-        let removed = session.apply(result.inverse).expect("remove it");
+        let removed = session.apply(remove(planet)).expect("remove it");
         assert_eq!(
             removed.inverse,
             Op::AddAnomaly {
@@ -112,7 +112,13 @@ fn a_removal_takes_the_key_and_the_planet_from_every_finder() {
         [16_777_221],
         "the other planet stays listed"
     );
-    session.apply(result.inverse).expect("add it back");
+    session
+        .apply(Op::AddAnomaly {
+            body: 185,
+            category: "AIANOM_RESEARCHDEPO_CAT".to_owned(),
+            found_by: Some(vec![16_777_221]),
+        })
+        .expect("add it back");
     assert_eq!(anomaly(&session, 185), Some(found));
 }
 
@@ -131,9 +137,15 @@ fn the_finders_follow_each_rewrite_of_a_country() {
     let date = "2301.03.25".parse().expect("a date");
     session.apply(Op::SetDate { date }).expect("the date");
     assert_eq!(finders(&session), both);
-    let removed = session.apply(remove(185)).expect("remove");
+    session.apply(remove(185)).expect("remove");
     assert_eq!(finders(&session), one);
-    session.apply(removed.inverse).expect("add it back");
+    session
+        .apply(Op::AddAnomaly {
+            body: 185,
+            category: "AIANOM_RESEARCHDEPO_CAT".to_owned(),
+            found_by: Some(vec![16_777_221]),
+        })
+        .expect("add it back");
     assert_eq!(finders(&session), both);
     for expected in [&one, &both, &both] {
         session.undo().expect("undo").expect("a step");
@@ -146,7 +158,7 @@ fn the_finders_follow_each_rewrite_of_a_country() {
 }
 
 #[test]
-fn the_inverse_of_a_removal_writes_the_file_back() {
+fn an_anomaly_removed_and_added_for_its_finders_writes_the_file_back() {
     // 7807 is the only planet country 16777220 lists, so its list goes and comes back; 2090 is
     // last of two in country 51's; 2600 no country has found; the red dwarf 1895, a star, is
     // the only planet country 16777218 lists, before its situations.
@@ -157,11 +169,17 @@ fn the_inverse_of_a_removal_writes_the_file_back() {
         (open_4_5(), 1895),
     ] {
         let mut session = session;
-        let before = anomaly(&session, planet);
-        let removed = session.apply(remove(planet)).expect("remove");
+        let before = anomaly(&session, planet).expect("an anomaly");
+        session.apply(remove(planet)).expect("remove");
         assert_eq!(anomaly(&session, planet), None);
-        session.apply(removed.inverse).expect("add it back");
-        assert_eq!(anomaly(&session, planet), before);
+        session
+            .apply(Op::AddAnomaly {
+                body: planet,
+                category: before.category.clone(),
+                found_by: Some(before.found_by.clone()),
+            })
+            .expect("add it back");
+        assert_eq!(anomaly(&session, planet), Some(before));
         assert_eq!(
             current(&session),
             session.doc().original(),

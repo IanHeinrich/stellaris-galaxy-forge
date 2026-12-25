@@ -146,12 +146,13 @@ fn a_shipyard_spawns_its_ring_round_its_planet() {
     assert_eq!(current(&session), session.doc().original());
 }
 
-/// The inverse takes the planet out before the row, and applied, leaves the save as it was
-/// opened.
+/// The planet goes and then the row, which leaves the save as it was opened, and the shipyard
+/// added after that is written as the first was.
 #[test]
-fn the_inverse_takes_the_planet_then_the_row() {
+fn a_shipyard_is_taken_out_planet_first_and_added_again() {
     let mut session = open_4_5();
     let added = session.apply(sol_shipyard()).expect("the shipyard");
+    let after_add = text(&session);
     let Op::Batch { ops, .. } = &added.inverse else {
         panic!("{:?}", added.inverse);
     };
@@ -168,9 +169,23 @@ fn the_inverse_takes_the_planet_then_the_row() {
         ]
     );
     session
-        .apply_inverse(added.inverse.clone())
-        .expect("the inverse");
+        .apply(Op::DeleteBody { body: ADDED_PLANET })
+        .expect("the ring planet");
+    session
+        .apply(Op::RemoveMegastructure {
+            megastructure: ADDED_MEGASTRUCTURE,
+            construction: None,
+            left_out: 0,
+            body_flags: None,
+        })
+        .expect("the row");
     assert_eq!(current(&session), session.doc().original());
+    session.apply(sol_shipyard()).expect("the shipyard again");
+    assert!(
+        text(&session) == after_add,
+        "{}",
+        line_diff(&after_add, &text(&session), ("added", "now"))
+    );
 }
 
 /// The ring planet can be removed on its own: the row stays on planet 2, and undo puts the

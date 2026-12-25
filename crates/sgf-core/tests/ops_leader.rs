@@ -82,7 +82,7 @@ fn undone_by_inverse(mut session: Session, op: &Op, inverse: Op, same_op: bool, 
         "{what}: the inverse is {inverse:?}"
     );
     assert!(same_op || matches!(inverse, Op::RestoreEntities { .. }));
-    session.apply_inverse(inverse).expect("the inverse");
+    session.undo().expect("undo").expect("the edit");
     assert!(holds(&session, session.doc().original()), "{what}");
 }
 
@@ -156,7 +156,7 @@ fn a_leader_younger_than_the_years_since_its_date_gets_a_birthday() {
     let older = session.apply(age(SCIENTIST, 25)).expect("older");
     assert_eq!(read(&session, SCIENTIST).age, 25);
     assert_eq!(older.inverse, age(SCIENTIST, 5));
-    session.apply(older.inverse).expect("young again");
+    session.apply(age(SCIENTIST, 5)).expect("young again");
     assert!(holds(&session, &young));
 }
 
@@ -317,7 +317,9 @@ fn a_name_is_written_as_typed_wherever_the_leader_has_it() {
     let ada = current(&session);
     let result = session.apply(rename(RULER_4_6, "Grace")).expect("again");
     assert_eq!(result.inverse, rename(RULER_4_6, "Ada"));
-    session.apply(result.inverse).expect("back to Ada");
+    session
+        .apply(rename(RULER_4_6, "Ada"))
+        .expect("back to Ada");
     assert!(holds(&session, &ada));
 }
 

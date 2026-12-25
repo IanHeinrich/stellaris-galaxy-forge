@@ -111,6 +111,10 @@ fn normalising_after_a_move_rewrites_only_the_decimal_lengths() {
             y: -190.0,
         })
         .unwrap();
+    let stood: Vec<_> = (session.graph().systems[&786].lanes.iter())
+        .map(|lane| (lane.to, lane.length))
+        .collect();
+    let moved = current(&session);
     assert!(session.graph().systems[&786].lanes.iter().all(|l| l.stale));
     let result = session
         .apply(Op::NormaliseLaneLengths { systems: vec![786] })
@@ -122,7 +126,12 @@ fn normalising_after_a_move_rewrites_only_the_decimal_lengths() {
         &report(&session, &result),
     );
 
-    session.apply(result.inverse).unwrap();
+    for (b, length) in stood {
+        session
+            .apply(Op::SetLaneLength { a: 786, b, length })
+            .unwrap();
+    }
+    assert_eq!(current(&session), moved);
     assert!(session.graph().systems[&786].lanes.iter().all(|l| l.stale));
 }
 
@@ -131,7 +140,7 @@ fn normalising_after_a_move_rewrites_only_the_decimal_lengths() {
 #[test]
 fn a_lane_listed_twice_is_normalised_on_every_entry_and_put_back() {
     let mut session = open();
-    let set = session
+    session
         .apply(Op::SetLaneLength {
             a: 154,
             b: 708,
@@ -141,7 +150,7 @@ fn a_lane_listed_twice_is_normalised_on_every_entry_and_put_back() {
     let lengthened = current(&session);
     assert!(session.graph().lane(154, 708).unwrap().stale);
 
-    let normalised = session
+    session
         .apply(Op::NormaliseLaneLengths { systems: vec![154] })
         .expect("normalise");
     let floor = (session.graph().systems[&154].x - session.graph().systems[&708].x)
@@ -154,10 +163,22 @@ fn a_lane_listed_twice_is_normalised_on_every_entry_and_put_back() {
             .collect();
         assert_eq!(lengths, [floor, floor], "{a} lists {b}");
     }
-    session.apply(normalised.inverse).unwrap();
+    session
+        .apply(Op::SetLaneLength {
+            a: 154,
+            b: 708,
+            length: 99.0,
+        })
+        .unwrap();
     assert_eq!(current(&session), lengthened);
 
-    session.apply(set.inverse).unwrap();
+    session
+        .apply(Op::SetLaneLength {
+            a: 154,
+            b: 708,
+            length: 22.0,
+        })
+        .unwrap();
     assert_eq!(current(&session), session.doc().original());
 }
 

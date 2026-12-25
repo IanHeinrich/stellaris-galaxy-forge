@@ -246,9 +246,11 @@ fn every_dated_value_of_each_sample_moves_a_century_and_back() {
         assert_eq!(meta.keys().collect::<Vec<_>>(), ["date"], "{name}: meta");
         assert_eq!(ages(&session), before_ages, "{name}: ages");
 
-        session.apply(result.inverse).expect("move back");
-        assert!(holds(&session, &before), "{name}: the inverse");
-        assert_eq!(session.doc().meta(), before_meta, "{name}: the inverse");
+        session
+            .apply(Op::SetDate { date: from })
+            .expect("move back");
+        assert!(holds(&session, &before), "{name}: moved back");
+        assert_eq!(session.doc().meta(), before_meta, "{name}: moved back");
     }
 }
 

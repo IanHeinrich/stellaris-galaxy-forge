@@ -52,8 +52,9 @@ fn amount(doc: &Document, id: u32, resource: &str) -> Option<f64> {
     held.iter().find(|(key, _)| key == resource).map(|r| r.1)
 }
 
-/// Round-trip and snapshot `op` on `session`, check the reader and a reload show its amount,
-/// then apply the inverse and check it writes the original bytes. Returns the inverse.
+/// Round-trip and snapshot `op` on `session`, check the reader and a reload show its amount, then
+/// set the amount back in its old place and check that writes the original bytes. Returns the
+/// inverse.
 fn change(mut session: Session, op: Op, snapshot: &str) -> Op {
     let Op::SetStoredResource {
         country,
@@ -63,6 +64,14 @@ fn change(mut session: Session, op: Op, snapshot: &str) -> Op {
     } = op.clone()
     else {
         unreachable!()
+    };
+    let held = stored(session.doc(), country).unwrap_or_default();
+    let back = match held.iter().position(|(key, _)| *key == resource) {
+        Some(at) => {
+            let before: Vec<&str> = held[..at].iter().map(|(key, _)| key.as_str()).collect();
+            set(country, &resource, held[at].1, &before)
+        }
+        None => set(country, &resource, 0.0, &[]),
     };
     let result = consistent_step(&mut session, snapshot, op);
     common::snapshot(snapshot, &plain_report(&session, &result));
@@ -75,12 +84,10 @@ fn change(mut session: Session, op: Op, snapshot: &str) -> Op {
         expected,
         "{snapshot}"
     );
-    session
-        .apply_inverse(result.inverse.clone())
-        .expect("apply the inverse");
+    session.apply(back).expect("set it back");
     assert!(
         holds(&session, session.doc().original()),
-        "{snapshot}: the inverse"
+        "{snapshot}: set back"
     );
     result.inverse
 }
@@ -162,7 +169,9 @@ fn a_module_without_a_block_gains_one_and_loses_it_with_its_last_line() {
     let text = String::from_utf8(current(&session)).expect("utf-8");
     assert!(text.contains("\t\t\tstandard_economy_module={\n\t\t\t}\n"));
     assert_eq!(result.inverse, set(PLAYER, key, *amount, &[]));
-    session.apply(result.inverse).expect("put the block back");
+    session
+        .apply(set(PLAYER, key, *amount, &[]))
+        .expect("put the block back");
     assert!(holds(&session, &one_left));
 }
 
@@ -303,8 +312,9 @@ fn an_inverse_is_the_same_op_only_where_that_writes_the_old_bytes() {
             result.inverse
         );
         session
-            .apply_inverse(result.inverse)
-            .unwrap_or_else(|e| panic!("{what}: the inverse: {e}"));
+            .undo()
+            .unwrap_or_else(|e| panic!("{what}: undo: {e}"))
+            .expect("an edit");
         assert!(holds(&session, session.doc().original()), "{what}");
     }
 }

@@ -149,8 +149,8 @@ fn settled(session: Session, name: &str, result: OpResult, description: &str) ->
         );
     }
     let mut undone = session.clone();
-    undone.apply_inverse(result.inverse).expect("the inverse");
-    assert!(holds(&undone, undone.doc().original()), "{name}: inverse");
+    undone.undo().expect("undo").expect("an edit");
+    assert!(holds(&undone, undone.doc().original()), "{name}: undo");
     assert_eq!(undone.doc().meta(), undone.doc().original_meta(), "{name}");
     session
 }
@@ -287,15 +287,15 @@ fn a_flag_that_disagrees_with_the_field_is_put_right() {
     assert_eq!(flags, ["bronze_age"]);
 }
 
-/// The player's flag stands in the save's `meta` too, and the inverse puts both back.
+/// The player's flag stands in the save's `meta` too, and undo puts both back.
 #[test]
 fn a_country_that_is_no_pre_ftl_is_written_what_it_can_take() {
     let mut session = open();
     let op = set(PLAYER, "stone_age", None, stone());
-    let result = consistent_step(&mut session, "the player", op);
+    consistent_step(&mut session, "the player", op);
     let node = country(&session, PLAYER).expect("the country");
     assert_eq!(node.preftl_age.as_deref(), Some("stone_age"));
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert!(holds(&session, session.doc().original()));
     assert_eq!(session.doc().meta(), session.doc().original_meta());
 }

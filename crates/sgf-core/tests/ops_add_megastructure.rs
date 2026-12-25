@@ -376,11 +376,11 @@ fn an_added_row_gives_its_slot_back() {
 }
 
 #[test]
-fn an_inverse_puts_back_the_ruin_flag_and_the_bypass() {
+fn a_removal_takes_back_the_ruin_flag_and_the_bypass() {
     for op in [ruin(ALARI, 2), free(1, "gateway_final", "gateway", true)] {
         let mut session = open_4_5();
-        let added = session.apply(op.clone()).expect("the add");
-        let removed = session.apply(added.inverse).expect("the removal");
+        session.apply(op.clone()).expect("the add");
+        let removed = session.apply(remove(16)).expect("the removal");
         assert_eq!(current(&session), session.doc().original(), "{op:?}");
         assert_eq!(removed.inverse, op);
     }

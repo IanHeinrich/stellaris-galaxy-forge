@@ -58,8 +58,8 @@ fn meta_name(meta: &[u8]) -> String {
 }
 
 /// Round-trip and snapshot a rename of `id` to [`NEW_NAME`] on `session`, check the
-/// projection, a reload of the bytes and the app's delta read the new name, then apply the
-/// inverse and check it writes the original gamestate and `meta` back. Returns the inverse.
+/// projection, a reload of the bytes and the app's delta read the new name, and check that undo
+/// writes the original gamestate and `meta` back. Returns the inverse.
 fn change(mut session: Session, id: u32, snapshot: &str) -> Op {
     let result = round_trip_step(&mut session, snapshot, rename(id, NEW_NAME));
     common::snapshot(snapshot, &plain_report(&session, &result));
@@ -77,18 +77,16 @@ fn change(mut session: Session, id: u32, snapshot: &str) -> Op {
         expected,
         "{snapshot}: reaches the app"
     );
-    session
-        .apply(result.inverse.clone())
-        .expect("apply the inverse");
+    session.undo().expect("undo").expect("the rename");
     assert_eq!(
         current(&session),
         session.doc().original(),
-        "{snapshot}: the inverse"
+        "{snapshot}: undone"
     );
     assert_eq!(
         session.doc().meta(),
         session.doc().original_meta(),
-        "{snapshot}: the inverse puts meta back"
+        "{snapshot}: undo puts meta back"
     );
     result.inverse
 }

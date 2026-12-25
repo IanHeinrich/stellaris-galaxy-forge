@@ -1,12 +1,12 @@
 //! The report the op tests snapshot, and the round trips they assert.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::ops::Range;
 
 use sgf_core::document::Document;
 
 use sgf_core::ops::{NewSystem, Op};
-use sgf_core::projections::galaxy::{GalaxyGraph, SystemNode};
+use sgf_core::projections::galaxy::GalaxyGraph;
 use sgf_core::scan::Index;
 use sgf_core::session::{OpResult, Session};
 use sgf_core::validate::IssueCode;
@@ -428,23 +428,10 @@ fn probed(mut session: Session, probe: Op) -> Vec<u8> {
     current(&session)
 }
 
-/// Remove `ids`, apply the inverse the removal recorded, and assert the systems stand as
-/// they did: each statement's text, and every system as a fresh open of the bytes
-/// projects it, lanes in any order since the restored statements land last.
-pub fn assert_removal_inverts_exactly(mut session: Session, ids: &[u32]) {
-    let statements = |session: &Session| -> Vec<String> {
-        let scenario = session.doc().scenario().expect("a scenario");
-        ids.iter()
-            .map(|&id| {
-                let anchor = scenario.system(id).expect("the system");
-                let bytes = session.doc().current(anchor).expect("its bytes");
-                String::from_utf8_lossy(bytes).trim().to_owned()
-            })
-            .collect()
-    };
-    let before = statements(&session);
-    let opened = systems(&from_scenario_text(current(&session)));
-    let result = session
+/// Remove `ids`, undo it, and assert the bytes and every projected system stand as they did.
+pub fn assert_removal_undoes_exactly(mut session: Session, ids: &[u32]) {
+    let opened = (current(&session), session.graph().systems.clone());
+    session
         .apply(Op::RemoveSystems {
             systems: ids.to_vec(),
         })
@@ -452,23 +439,9 @@ pub fn assert_removal_inverts_exactly(mut session: Session, ids: &[u32]) {
     for id in ids {
         assert!(!session.graph().systems.contains_key(id), "{id} is gone");
     }
-    session.apply(result.inverse).expect("apply the inverse");
-    assert_eq!(statements(&session), before);
-    assert_eq!(systems(&from_scenario_text(current(&session))), opened);
-    assert_eq!(systems(&session), opened);
-}
-
-fn systems(session: &Session) -> BTreeMap<u32, SystemNode> {
-    session
-        .graph()
-        .systems
-        .iter()
-        .map(|(&id, system)| {
-            let mut system = system.clone();
-            system.lanes.sort_by_key(|lane| lane.to);
-            (id, system)
-        })
-        .collect()
+    session.undo().expect("undo").expect("an edit");
+    assert_eq!(current(&session), opened.0);
+    assert_eq!(session.graph().systems, opened.1);
 }
 
 /// [`report`], with the diff cut to the hunks that change a top-level `key=` block, for a

@@ -7,7 +7,7 @@ use sgf_core::ops::{BinaryFlagsBefore, FlagHolder, Op, PrecursorMarked};
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{round_trip, snapshot_step};
+use common::diff::{round_trip, snapshot_step, unified_diff};
 use common::edit::{insert_after, planet_text, system_text};
 use common::examples::precursors::{
     adakkaria_start, add_on, baol_start, jinxon_start, remove_on, zroni_start,
@@ -134,20 +134,37 @@ fn the_zroni_start_adds_its_deposit_prevent_anomaly_and_a_flag_named_by_the_plan
     assert!(system_text(&session, system).contains("first_zroni_site0="));
 }
 
+/// A removal the player asks for leaves the survey the add marked: the planet may have had it.
 #[test]
-fn each_start_undoes_and_its_inverse_puts_the_bytes_back() {
-    for add in [
-        baol(Some(PLANET)),
-        zroni(Some(PLANET)),
-        jinxon(Some(PLANET)),
+fn each_start_undoes_and_its_removal_leaves_the_survey_it_marked() {
+    let mut left = String::new();
+    for (name, add, remove) in [
+        ("Baol", baol(Some(PLANET)), remove_baol(Some(PLANET), None)),
+        (
+            "Zroni",
+            zroni(Some(PLANET)),
+            remove_on(
+                0,
+                "precursor_zroni_1",
+                "Zroni",
+                zroni_start(),
+                Some(PLANET),
+                None,
+            ),
+        ),
+        (
+            "Jinxon",
+            jinxon(Some(PLANET)),
+            remove_jinxon(Some(PLANET), None),
+        ),
     ] {
         round_trip(open_4_6(), add.clone());
         let mut session = open_4_6();
-        let opened = current(&session);
-        let added = session.apply(add).expect("add");
-        session.apply(added.inverse).expect("the inverse");
-        assert_eq!(current(&session), opened);
+        session.apply(add).expect("add");
+        session.apply(remove).expect("remove");
+        left += &format!("{name}\n{}\n", unified_diff(&session, None));
     }
+    common::snapshot("a_removal_leaves", &left);
 }
 
 #[test]
@@ -356,7 +373,7 @@ fn an_add_puts_back_the_anomaly_list_and_binary_flags_the_planet_had() {
         panic!("a removal")
     };
     assert_eq!(marked.map(|marked| marked.listed), Some(false));
-    listed.apply(added.inverse).expect("the inverse");
+    listed.undo().expect("undo").expect("the add");
     assert_eq!(
         current(&listed),
         opened,
@@ -384,7 +401,7 @@ fn an_add_puts_back_the_anomaly_list_and_binary_flags_the_planet_had() {
         marked.and_then(|marked| marked.prevent_anomaly),
         Some(BinaryFlagsBefore::Held { value: 64 })
     );
-    flagged.apply(added.inverse).expect("the inverse");
+    flagged.undo().expect("undo").expect("the add");
     assert!(planet_text(&flagged, PLANET).contains("binary_flags=64"));
     assert_eq!(current(&flagged), opened);
 }
@@ -423,7 +440,7 @@ fn a_planet_another_empire_surveyed_is_listed_as_surveyed_by_the_receiver_too() 
         "empire 0 lists it"
     );
     assert!(planet_text(&session, PLANET).contains("surveyed_by=1"));
-    session.apply(added.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert_eq!(current(&session), opened);
 }
 
@@ -451,7 +468,7 @@ fn the_empire_whose_origin_chose_a_precursor_can_be_given_it_and_one_more() {
     let baol_chosen = "lost_makers_precursor_baol_1_selected";
     let mut session = chosen_by(0, baol_chosen, "baol_started");
     let opened = current(&session);
-    let added = session
+    session
         .apply(baol(Some(PLANET)))
         .expect("the origin's choice");
     assert_eq!(
@@ -462,11 +479,20 @@ fn the_empire_whose_origin_chose_a_precursor_can_be_given_it_and_one_more() {
         1,
         "the origin's global flag is not written again"
     );
-    let removed = session.apply(added.inverse).expect("the inverse");
-    assert_eq!(current(&session), opened, "the origin's global flag stays");
-    session.apply(removed.inverse).expect("add it again");
-    session.undo().expect("undo").expect("an op");
+    session.undo().expect("undo").expect("an edit");
     assert_eq!(current(&session), opened);
+
+    session.redo().expect("redo").expect("the add");
+    session
+        .apply(remove_baol(Some(PLANET), None))
+        .expect("remove it");
+    let removed = String::from_utf8(current(&session)).expect("text");
+    assert_eq!(
+        removed.matches("\tbaol_started=").count(),
+        1,
+        "the origin's global flag stays"
+    );
+    assert!(!removed.contains("\tbaol_intro="));
 
     let mut others = chosen_by(0, baol_chosen, "baol_started");
     assert_refusals(

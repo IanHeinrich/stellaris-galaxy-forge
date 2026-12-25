@@ -4,7 +4,7 @@
 
 use sgf_core::entity::get_new_leader_defaults;
 use sgf_core::entity::views::EntityKind;
-use sgf_core::ops::{Op, SavedTable};
+use sgf_core::ops::Op;
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
 use sgf_core::views::leader_roster::NewLeader;
@@ -367,21 +367,21 @@ fn add(session: &mut Session, country: u32, name: &str) -> u32 {
     line.expect("the counter").parse().expect("an id")
 }
 
-/// A leader added to a pre-FTL country goes with its homeworld, and the inverse finds the
-/// tombstone they left.
+/// A leader added to a pre-FTL country goes with its homeworld, and undo writes them back over
+/// the tombstone they left.
 #[test]
 fn an_added_leader_comes_back_with_their_country() {
     for mut session in [open_4_6(), dismissed_first()] {
         add(&mut session, 234_881_050, "Io");
         let before = current(&session);
         let system = HOMEWORLD;
-        let deleted = session.apply(Op::DeleteSystem { system }).expect("deleted");
-        session.apply_inverse(deleted.inverse).expect("the inverse");
+        session.apply(Op::DeleteSystem { system }).expect("deleted");
+        session.undo().expect("undo").expect("the deletion");
         assert!(holds(&session, &before));
     }
 }
 
-/// The inverse of an add writes back the tombstone the leader took, at the end of the table or
+/// An added leader dismissed gives back the tombstone they took, at the end of the table or
 /// before another added leader.
 #[test]
 fn an_added_leader_gives_back_the_tombstone_they_took() {
@@ -405,8 +405,8 @@ fn an_added_leader_gives_back_the_tombstone_they_took() {
     assert_eq!(slot(last), slot(ids[1]));
     // The first goes while the second follows, and comes back.
     let before = current(&session);
-    let result = session.apply(dismiss(first)).expect("dismissed");
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session.apply(dismiss(first)).expect("dismissed");
+    session.undo().expect("undo").expect("the dismissal");
     assert!(holds(&session, &before));
     for (leader, before) in [(last, &standing[1]), (first, &standing[0])] {
         session.apply(dismiss(leader)).expect("dismissed");
@@ -421,7 +421,7 @@ fn dismissed_first() -> Session {
     session
 }
 
-/// The inverse of dismissing an added leader writes back every byte: with a later add standing,
+/// Undoing the dismissal of an added leader writes back every byte: with a later add standing,
 /// after a move and a change of date, and with another dismissed before them.
 #[test]
 fn an_added_leader_dismissed_comes_back_as_they_stood() {
@@ -436,21 +436,16 @@ fn an_added_leader_dismissed_comes_back_as_they_stood() {
             let mut undone = Vec::new();
             for place in order {
                 let before = current(&session);
-                let result = session.apply(dismiss(ids[place])).expect("dismissed");
-                undone.push((before, result.inverse));
+                session.apply(dismiss(ids[place])).expect("dismissed");
+                undone.push(before);
             }
-            for (before, inverse) in undone.into_iter().rev() {
-                let Op::RestoreEntities { entities, .. } = &inverse else {
-                    panic!("not a restore");
-                };
-                assert!(entities.iter().any(|e| e.table == SavedTable::Leader));
+            for before in undone.into_iter().rev() {
                 let gone = current(&session);
-                let again = session.apply_inverse(inverse.clone()).expect("the inverse");
+                session.undo().expect("undo").expect("the dismissal");
                 assert!(holds(&session, &before), "{order:?}");
-                session.apply_inverse(again.inverse).expect("its inverse");
+                session.redo().expect("redo").expect("the dismissal");
                 assert!(holds(&session, &gone), "{order:?}");
-                session.apply_inverse(inverse).expect("the inverse");
-                assert!(holds(&session, &before), "{order:?}");
+                session.undo().expect("undo").expect("the dismissal");
             }
         }
     }

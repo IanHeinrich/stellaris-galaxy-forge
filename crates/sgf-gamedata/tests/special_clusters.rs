@@ -9,6 +9,7 @@ use crate::common;
 use std::collections::BTreeSet;
 
 use sgf_core::document::Document;
+use sgf_core::entity::{EntityAddr, EntityKind, get_entity_source};
 use sgf_core::ops::{BodySpec, Op, OpError};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
@@ -546,6 +547,22 @@ fn a_removed_ratling_system_reads_back_with_its_pictures_and_bits() {
         .map(|s| s.id)
         .max()
         .expect("an added system");
+    let details = session.details().expect("details");
+    let bodies = &details.raw(last).expect("the system").planets;
+    let heaps: Vec<String> = bodies
+        .iter()
+        .map(|body| {
+            let at = EntityAddr::new(EntityKind::Planet, body.id);
+            get_entity_source(session.doc(), at).expect("a body").text
+        })
+        .filter(|body| body.contains("picture=\"pc_junkheap\""))
+        .collect();
+    assert!(!heaps.is_empty(), "a junk heap");
+    for heap in heaps {
+        let (_, flags) = heap.split_once("\tbinary_flags=").expect("binary_flags");
+        let flags: u32 = flags.lines().next().unwrap_or("").parse().expect("bits");
+        assert_eq!(flags & 8, 8, "prevent_anomaly: {heap}");
+    }
     let removed = session
         .apply(Op::RemoveSystem { system: last })
         .expect("the removal");

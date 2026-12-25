@@ -156,8 +156,7 @@ fn the_ids_the_edits_take_and_their_inverses() {
     assert!(table(&session).contains("\n\t5=none\n"));
     assert!(lines(&session, 248).iter().all(|l| l.0 != 5));
 
-    let back = session.apply(removed.inverse).expect("write it back");
-    assert_eq!(back.inverse, remove(248, 5));
+    session.undo().expect("undo").expect("an edit");
     assert!(lines(&session, 248).contains(&line(5, 20.0, Some(2794))));
 
     let gone = session
@@ -180,7 +179,7 @@ fn the_ids_the_edits_take_and_their_inverses() {
         !table(&session).contains("\n\t11="),
         "an added line gives its slot back"
     );
-    session.apply(gone.inverse).expect("add it back");
+    session.apply(add(248, 115.0, None)).expect("add it again");
     assert_eq!(lines(&session, 248).last(), Some(&line(11, 115.0, None)));
 }
 

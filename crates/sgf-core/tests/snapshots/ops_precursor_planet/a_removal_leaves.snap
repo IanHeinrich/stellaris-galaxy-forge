@@ -1,0 +1,85 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Baol
+
+--- gamestate
++++ gamestate
+@@ -67364,6 +67364,7 @@
+ 			}
+ 			bombardment_damage=0
+ 			entity=2
++			surveyed_by=0
+ 			deposits=
+ 			{
+ 				53 
+@@ -392958,6 +392959,11 @@
+  
+ 			{
+ 				type=0
++				id=62
++			}
++ 
++			{
++				type=0
+ 				id=553648128
+ 			}
+  
+
+Zroni
+
+--- gamestate
++++ gamestate
+@@ -67350,6 +67350,7 @@
+  
+ 				}
+ 			}
++			binary_flags=72
+ 			coordinate=
+ 			{
+ 				x=94.88885
+@@ -67364,6 +67365,7 @@
+ 			}
+ 			bombardment_damage=0
+ 			entity=2
++			surveyed_by=0
+ 			deposits=
+ 			{
+ 				53 
+@@ -392958,6 +392960,11 @@
+  
+ 			{
+ 				type=0
++				id=62
++			}
++ 
++			{
++				type=0
+ 				id=553648128
+ 			}
+  
+
+Jinxon
+
+--- gamestate
++++ gamestate
+@@ -67364,6 +67364,7 @@
+ 			}
+ 			bombardment_damage=0
+ 			entity=2
++			surveyed_by=0
+ 			deposits=
+ 			{
+ 				53 
+@@ -392958,6 +392959,11 @@
+  
+ 			{
+ 				type=0
++				id=62
++			}
++ 
++			{
++				type=0
+ 				id=553648128
+ 			}

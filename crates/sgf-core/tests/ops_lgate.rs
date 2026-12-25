@@ -64,7 +64,7 @@ fn the_4_5_samples_gray_tempest_switches_to_each_other_outcome_and_back() {
             );
         }
         assert_eq!(result.inverse, set(LGateOutcome::GrayTempest));
-        session.apply(result.inverse).unwrap();
+        session.apply(set(LGateOutcome::GrayTempest)).unwrap();
         assert_eq!(current(&session), session.doc().original());
         assert_eq!(session.graph().lgate, unopened(LGateOutcome::GrayTempest));
     }

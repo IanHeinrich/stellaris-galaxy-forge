@@ -64,8 +64,11 @@ fn a_system_the_file_left_nameless_gets_its_statement_back_on_undo() {
     );
 
     session
-        .apply(named.inverse)
-        .expect("the inverse takes the statement away again");
+        .apply(Op::RenameSystem {
+            system: 1,
+            name: String::new(),
+        })
+        .expect("an empty name takes the statement away again");
     assert_eq!(current(&session), nameless);
     assert_eq!(session.graph().systems[&1].name, Default::default());
 }

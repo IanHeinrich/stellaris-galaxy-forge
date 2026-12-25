@@ -51,13 +51,13 @@ fn read(session: &Session, country: u32) -> EmpireGovernment {
         .expect("a government")
 }
 
-/// Round-trip and snapshot `op` on `session`, then check that its inverse writes the original
+/// Round-trip and snapshot `op` on `session`, then check that undo writes the original
 /// bytes. Returns the government of `country` as edited, and the inverse.
 #[track_caller]
 fn change(mut session: Session, op: Op, country: u32, snapshot: &str) -> (EmpireGovernment, Op) {
     let inverse = snapshot_step(&mut session, snapshot, op).inverse;
     let edited = read(&session, country);
-    session.apply_inverse(inverse.clone()).expect("the inverse");
+    session.undo().expect("undo").expect("the edit");
     assert!(holds(&session, session.doc().original()), "{snapshot}");
     (edited, inverse)
 }
@@ -222,7 +222,7 @@ fn a_civics_seat_goes_with_it_and_the_leader_stays() {
         assert!(tables.contains(&(SavedTable::Country, country)));
         assert!(tables.contains(&(SavedTable::Leader, leader)));
         assert!(tables.contains(&(SavedTable::CouncilPosition, seat)));
-        session.apply_inverse(result.inverse).expect("the inverse");
+        session.undo().expect("undo").expect("the removal");
         assert!(holds(&session, session.doc().original()), "{snapshot}");
     }
 }

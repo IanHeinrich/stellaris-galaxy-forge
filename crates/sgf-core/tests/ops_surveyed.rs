@@ -8,11 +8,11 @@ use sgf_core::session::Session;
 
 use crate::common;
 use common::diff::{consistent_step, snapshot_step};
-use common::examples::{chors_ring_removal, meissa_v, save_4_5_with_added_ring_world};
+use common::examples::{CHORS_COMPASS, meissa_v, save_4_5_with_added_ring_world};
 use common::spec::{SAMPLE_4_5, rerolled};
 use common::{
     assert_refusals, current, entity_text, field_step, from_text, open, open_3_4, open_4_5,
-    open_4_6, open_edited_sample,
+    open_4_6, open_edited_sample, text,
 };
 
 const PLAYER: u32 = 0;
@@ -104,37 +104,42 @@ fn a_body_nobody_surveyed_gets_the_list_entry_the_name_and_the_bit() {
                 }),
             }
         );
-        session.apply(step.result.inverse).expect("the inverse");
-        assert_eq!(current(&session), session.doc().original());
+        session.apply(unsurvey(PLAYER, body)).expect("unsurvey");
+        assert_eq!(list(&session, PLAYER), list(&open(), PLAYER), "{name}");
+        // The bit the survey set stays, as the game's own `set_surveyed` leaves it.
+        let opened = entity_text(&open(), EntityKind::Planet, body);
+        let bit = match flags {
+            BinaryFlagsBefore::Held { value } => format!("binary_flags={}", value | 4),
+            BinaryFlagsBefore::Absent => "binary_flags=68".to_owned(),
+        };
+        let now = entity_text(&session, EntityKind::Planet, body);
+        assert!(
+            now.contains(&bit) && !opened.contains(&bit),
+            "{name}: {now}"
+        );
+        assert_eq!(surveyor(&session, body), None, "{name}");
     }
 }
 
 #[test]
 fn a_body_another_country_surveyed_first_keeps_its_name() {
     let mut session = open();
-    let result = snapshot_step(&mut session, "second_surveyor_4_4", survey(PLAYER, 749));
+    snapshot_step(&mut session, "second_surveyor_4_4", survey(PLAYER, 749));
     assert_eq!(surveyor(&session, 749), Some(17));
-    let back = session.apply(result.inverse).expect("the inverse");
+    session.apply(unsurvey(PLAYER, 749)).expect("unsurvey");
     assert_eq!(current(&session), session.doc().original());
-    assert_eq!(back.inverse.name(), "SetSurveyed");
 
     // The first surveyor's survey going takes its name along, and the bit stays.
-    let result = snapshot_step(&mut session, "first_surveyor_4_4", unsurvey(17, 749));
+    snapshot_step(&mut session, "first_surveyor_4_4", unsurvey(17, 749));
     assert_eq!(surveyor(&session, 749), None);
-    session.apply(result.inverse).expect("the inverse");
+    session.apply(survey(17, 749)).expect("survey");
     assert_eq!(current(&session), session.doc().original());
 }
 
 #[test]
 fn a_home_body_unsurveyed_leaves_the_list_alone_and_surveyed_again_names_the_country() {
     let mut session = open_4_5();
-    let result = snapshot_step(&mut session, "home_body_4_5", unsurvey(PLAYER, 3));
-    let without = current(&session);
-    session.apply(result.inverse).expect("the inverse");
-    assert_eq!(current(&session), session.doc().original());
-
-    session.apply(unsurvey(PLAYER, 3)).expect("again");
-    assert_eq!(current(&session), without);
+    snapshot_step(&mut session, "home_body_4_5", unsurvey(PLAYER, 3));
     consistent_step(&mut session, "survey", survey(PLAYER, 3));
     assert_eq!(list(&session, PLAYER), list(&open_4_5(), PLAYER));
     assert_eq!(surveyor(&session, 3), Some(PLAYER));
@@ -144,12 +149,12 @@ fn a_home_body_unsurveyed_leaves_the_list_alone_and_surveyed_again_names_the_cou
 #[test]
 fn a_body_another_country_lists_gets_the_list_entry_alone() {
     let mut session = open_4_5();
-    let result = snapshot_step(&mut session, "foreign_home_body_4_5", survey(PLAYER, 16));
+    snapshot_step(&mut session, "foreign_home_body_4_5", survey(PLAYER, 16));
     assert_eq!(surveyor(&session, 16), None);
     let surveyed = current(&session);
-    let back = session.apply(result.inverse).expect("the inverse");
+    session.apply(unsurvey(PLAYER, 16)).expect("unsurvey");
     assert_eq!(current(&session), session.doc().original());
-    session.apply(back.inverse).expect("the inverse's inverse");
+    session.apply(survey(PLAYER, 16)).expect("survey again");
     assert!(current(&session) == surveyed);
 
     // Listed by an op of this session, then by nobody.
@@ -190,14 +195,16 @@ fn a_country_s_list_stays_in_type_and_id_order() {
 fn a_country_with_no_survey_gets_the_list_and_loses_it_with_the_last() {
     // 22 is an enclave without the list, 42 a pre-FTL country with one survey.
     let mut session = open();
-    let result = snapshot_step(&mut session, "first_survey_4_4", survey(22, 585));
-    session.apply(result.inverse).expect("the inverse");
+    snapshot_step(&mut session, "first_survey_4_4", survey(22, 585));
+    session.apply(unsurvey(22, 585)).expect("unsurvey");
     assert_eq!(current(&session), session.doc().original());
 
     let mut session = open_4_5();
-    let result = snapshot_step(&mut session, "last_survey_4_5", unsurvey(42, 2447));
-    session.apply(result.inverse).expect("the inverse");
-    assert_eq!(current(&session), session.doc().original());
+    snapshot_step(&mut session, "last_survey_4_5", unsurvey(42, 2447));
+    // Nobody else lists it now, so the survey is a first one.
+    session.apply(survey(42, 2447)).expect("survey");
+    assert_eq!(list(&session, 42), [(0, 2447)]);
+    assert_eq!(surveyor(&session, 2447), Some(42));
 }
 
 #[test]
@@ -224,7 +231,7 @@ fn several_bodies_change_as_one_by_one_and_those_that_are_so_are_passed_over() {
         assert!(current(&session) == current(&one_by_one), "{surveyed}");
         let description = result.entry.description.to_string();
         assert!(description.contains(changed), "{description}");
-        session.apply(result.inverse).expect("the inverse");
+        session.undo().expect("undo").expect("an edit");
         assert!(current(&session) == session.doc().original(), "{surveyed}");
     }
 }
@@ -310,21 +317,28 @@ fn a_3_14_body_gets_a_line_in_place_of_the_bit() {
         ("bare_3_14", 3),
         ("home_star_3_14", 0),
     ] {
-        let mut session = open();
-        let result = snapshot_step(&mut session, name, survey(PLAYER, body));
-        let surveyed = current(&session);
-        let back = session.apply(result.inverse).expect("the inverse");
-        assert!(current(&session) == CUT_DOWN_3_14.as_bytes(), "{name}");
-        session.apply(back.inverse).expect("the inverse's inverse");
-        assert_eq!(current(&session), surveyed);
+        snapshot_step(&mut open(), name, survey(PLAYER, body));
     }
 
+    for body in [2, 3] {
+        let mut session = open();
+        let listed = list(&session, PLAYER);
+        session.apply(survey(PLAYER, body)).expect("survey");
+        session.apply(unsurvey(PLAYER, body)).expect("unsurvey");
+        assert_eq!(list(&session, PLAYER), listed);
+        let planet = entity_text(&session, EntityKind::Planet, body);
+        assert!(!planet.contains("surveyed_by"));
+        assert!(planet.contains("\n\t\t\tsurveyed=yes\n"), "{planet}");
+    }
+
+    // Country 1 lists the star, so a survey writes nothing on it.
     let mut session = open();
-    session.apply(survey(PLAYER, 2)).expect("survey");
-    session.apply(unsurvey(PLAYER, 2)).expect("unsurvey");
-    let planet = entity_text(&session, EntityKind::Planet, 2);
-    assert!(!planet.contains("surveyed_by"));
-    assert!(planet.contains("\n\t\t\tsurveyed=yes\n"), "{planet}");
+    let listed = list(&session, PLAYER);
+    session.apply(survey(PLAYER, 0)).expect("survey");
+    assert_ne!(list(&session, PLAYER), listed);
+    session.apply(unsurvey(PLAYER, 0)).expect("unsurvey");
+    assert_eq!(list(&session, PLAYER), listed);
+    assert_eq!(text(&session), CUT_DOWN_3_14);
 }
 
 #[test]
@@ -337,9 +351,9 @@ fn a_surveyor_that_does_not_list_the_body_loses_the_name() {
     let mut session = open_edited_sample(common::SAMPLE_4_5, |gamestate, _| {
         *gamestate = gamestate.replacen(&country, &cut, 1);
     });
-    let result = consistent_step(&mut session, "unsurvey", unsurvey(FIRST, 185));
+    consistent_step(&mut session, "unsurvey", unsurvey(FIRST, 185));
     assert_eq!(surveyor(&session, 185), None);
-    session.apply(result.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert!(current(&session) == session.doc().original());
 }
 
@@ -400,15 +414,27 @@ fn the_surveys_of_an_added_body_go_with_it() {
     assert!(current(&session) == session.doc().original());
 
     let mut session = save_4_5_with_added_ring_world();
-    let removal = chors_ring_removal();
-    let Op::RemoveRingWorld { written, .. } = &removal else {
-        panic!("{removal:?}");
-    };
-    for &body in &written.planets {
+    let ring: Vec<u32> = common::planet_ids(&session, CHORS_COMPASS)
+        .into_iter()
+        .filter(|id| !common::planet_ids(&open_4_5(), CHORS_COMPASS).contains(id))
+        .collect();
+    assert_eq!(ring.len(), 6);
+    for body in ring {
         session.apply(survey(PLAYER, body)).expect("survey");
     }
-    session.apply_inverse(removal).expect("remove");
-    assert!(current(&session) == session.doc().original());
+    session
+        .apply(Op::DeleteRingWorld {
+            system: CHORS_COMPASS,
+            radius: None,
+            rings: None,
+        })
+        .expect("delete the ring");
+    // A deleted planet's entries are left to the game, and no planet added later takes its id.
+    let added = session.apply(meissa_v()).expect("a planet");
+    let &[planet] = added.created.planets.as_slice() else {
+        panic!("{:?}", added.created);
+    };
+    assert!(!list(&session, PLAYER).contains(&(0, planet)));
 }
 
 const META_3_14: &[u8] =

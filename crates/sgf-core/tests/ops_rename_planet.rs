@@ -62,7 +62,7 @@ type Case = (fn() -> Session, u32, &'static [u32]);
 /// and its moon (810), which names the star two levels down; Olbers II (5172) and its moon
 /// on 4.4; a colonised capital with no moons (18).
 #[test]
-fn a_planet_and_its_moons_take_the_new_name_and_the_inverse_puts_back_the_bytes() {
+fn a_planet_and_its_moons_take_the_new_name_and_undo_puts_back_the_bytes() {
     let cases: [Case; 4] = [
         (open_4_5, 140, &[141]),
         (open_4_5, 809, &[810]),
@@ -77,7 +77,7 @@ fn a_planet_and_its_moons_take_the_new_name_and_the_inverse_puts_back_the_bytes(
             assert_eq!(parent_copy(&session, moon), old, "{label}: moon {moon}");
         }
 
-        let result = round_trip_step(&mut session, &label, rename(planet, "Nova Terra"));
+        round_trip_step(&mut session, &label, rename(planet, "Nova Terra"));
         assert_eq!(name(&session, planet), literal("Nova Terra"), "{label}");
         for &moon in moons {
             assert_eq!(
@@ -87,7 +87,7 @@ fn a_planet_and_its_moons_take_the_new_name_and_the_inverse_puts_back_the_bytes(
             );
         }
 
-        session.apply(result.inverse).expect("apply the inverse");
+        session.undo().expect("undo").expect("an edit");
         assert_eq!(current(&session), session.doc().original(), "{label}");
         assert_eq!(name(&session, planet), old, "{label}");
     }

@@ -134,20 +134,18 @@ fn a_sectors_system_leaves_it() {
     assert!(text.contains("\t\tsystems=\n\t\t{\n\t\t\t459 \n\t\t}\n"));
 }
 
-/// A pre-FTL homeworld with a ruined ring world goes with its rows; the inverse, and the
-/// inverse's inverse, write back and take out the country again.
+/// A pre-FTL homeworld with a ruined ring world goes with its rows; undo and redo write back
+/// and take out the country again.
 #[test]
 fn a_pre_ftl_country_comes_back_with_its_homeworld() {
     round_trip(open_4_6(), delete(457));
     let mut session = open_4_6();
-    let deleted = session.apply(delete(HOMEWORLD)).expect("delete");
+    session.apply(delete(HOMEWORLD)).expect("delete");
     let gone = current(&session);
     assert!(common::text(&session).contains("\n\t234881050=none\n"));
-    let back = session.apply_inverse(deleted.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("the deletion");
     assert_eq!(current(&session), session.doc().original());
-    session
-        .apply_inverse(back.inverse)
-        .expect("the inverse's inverse");
+    session.redo().expect("redo").expect("the deletion");
     assert_eq!(current(&session), gone);
 }
 

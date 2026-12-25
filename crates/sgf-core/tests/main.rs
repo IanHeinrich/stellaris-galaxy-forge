@@ -171,6 +171,8 @@ mod ops_stored_resource;
 mod ops_surveyed;
 mod ops_swap;
 mod ops_system_height;
+mod ops_taken_back;
+mod ops_taken_back_bodies;
 mod ops_visited;
 mod ops_wormhole_pair;
 mod ops_wormhole_pair_renumber;

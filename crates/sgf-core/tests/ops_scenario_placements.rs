@@ -453,9 +453,8 @@ fn modifier_ops_refuse_what_does_not_fit() {
     }
 }
 
-/// Taking out the first of three puts it back where it stood, so the ids read from the
-/// places come back too: a redo, through the history or as the inverse's inverse, takes out
-/// the same one again.
+/// Undo puts the first of three back where it stood, so the ids read from the places come back
+/// too, and redo takes out the same one again.
 #[test]
 fn a_removal_undone_and_redone_takes_out_the_same_one() {
     for op in [
@@ -470,7 +469,7 @@ fn a_removal_undone_and_redone_takes_out_the_same_one() {
         },
     ] {
         let mut session = from_scenario_text(THREE_EACH);
-        let removed = session.apply(op.clone()).expect("remove");
+        session.apply(op.clone()).expect("remove");
         let after = common::current(&session);
         session.undo().expect("undo").expect("an op to undo");
         assert!(
@@ -479,21 +478,6 @@ fn a_removal_undone_and_redone_takes_out_the_same_one() {
         );
         session.redo().expect("redo").expect("an op to redo");
         assert!(common::holds(&session, &after), "{op:?}: redo");
-
-        let mut session = from_scenario_text(THREE_EACH);
-        session.apply(op.clone()).expect("remove");
-        let back = session.apply_inverse(removed.inverse).expect("the inverse");
-        assert!(
-            common::holds(&session, THREE_EACH.as_bytes()),
-            "{op:?}: the inverse puts it back where it stood"
-        );
-        session
-            .apply_inverse(back.inverse)
-            .expect("the inverse's inverse");
-        assert!(
-            common::holds(&session, &after),
-            "{op:?}: the inverse's inverse"
-        );
     }
 }
 
