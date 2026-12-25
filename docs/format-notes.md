@@ -769,6 +769,58 @@ for planets or deposits.
   models. The count of models comes from the `entity` blocks named
   `<model>_01_entity` on in the `.asset` files under `gfx/models`, from
   every layer. I haven't checked the `entity=0` reset in game.
+- A class's `district_set` decides which districts its colony can hold:
+  each district's `potential` checks `uses_district_set`. The effect
+  `change_pc` turns a district that no longer fits into the first entry
+  of its `convert_to` list whose `potential` holds, and removes one with
+  no such entry, with its zones and buildings
+  (`common/districts/00_DOCUMENTATION.txt`). The editor's class change
+  writes the same itself: the new `type`, or `none` for the district and
+  its zone slots, zones and buildings, with their ids taken out of the
+  colony's `districts` and `buildings_cache`. Checked in game on 4.6.2
+  against `change_pc`:
+  - A habitat made a Synaptic Lathe (`pc_cosmogenesis_world`) keeps no
+    district either way. `change_pc` gives it its own government district
+    and capital at once or at the first month turn, and an edited one gets
+    both at the month turn, with no housing until then. Its 1602 pops were
+    1582 a month on.
+  - A Lathe the game builds has size 3 and
+    `entity_name="neural_calculator_phase_1_entity"`, with no culture before
+    the name. Two of its buildings set `neural_calculator_phase_2_entity`
+    and `neural_calculator_phase_3_entity`. One made by a class change has
+    no `entity_name` and is drawn from the class's `entity`, a habitat's.
+  - A Lathe made a habitat gets a housing district with a habitat capital
+    in the same way. Edited, it had no housing until the month turn, then
+    1500, the same as after `change_pc`. Its 1582 pops were 1577 a month on.
+  - A shattered ring made a ring segment keeps the same districts at the
+    same levels either way. The game's repair decision also sets its size
+    to 10 and its nexus to level 1, which the editor leaves alone.
+  - A ring segment made a shattered ring keeps no district either way, and
+    the game builds none. It had no housing a month on, and no jobs.
+  - The old district's `conversion_ratio`, 1 where it has none, multiplies
+    the level of the new one. The result is the nearest whole level, a half
+    going up, and never less than 1. With `change_pc = pc_ark` and
+    `district_rw_city` at 0.25, levels 1 to 5 became 1 and 6 and 9 became
+    2. With `district_rw_hive` at 2, level 3 became 6. The new district's
+    ratio does nothing: `district_city` became `district_rw_city`, which
+    has 0.5, at the level it had. The editor writes the same level.
+  - A building, an upgrade or a zone queued on what goes is dropped within
+    a day of loading the edited save and its cost is paid back, as after
+    `change_pc`. The 4.5 late sample's habitat 16783487 has such an item:
+    3992977419, an upgrade of building 1482. The editor leaves these in
+    the queue.
+  - A queued district (`buildable_district`) of a type that goes was built
+    all the same after the edit, on a class that can't hold it, and was
+    gone by the month turn with its cost spent. After `change_pc` some were
+    built too and others were dropped without their cost. The editor takes
+    the item out of its queue. It leaves one of a type that converts,
+    which the game builds and converts.
+- A habitat's capital gives its colony room for districts past its size
+  only where `is_planet_class = pc_habitat`
+  (`common/inline_scripts/buildings/on_all_habitat_capital_buildings.txt`).
+  With 11 district levels on size 6, a `pc_habitat` kept 9 and a
+  `pc_crystal_habitat` 6. The game tore the others down at the first month
+  turn, after its own `change_pc` and after the edit alike (4.6.2).
 - A layout's `add_modifier = { modifier = X days = -1 }` becomes an
   item of the planet's
   `timed_modifier={ items={ { modifier="X" days=-1 } } }`, after

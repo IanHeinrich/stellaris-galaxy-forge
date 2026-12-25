@@ -95,6 +95,10 @@
     "one": "{n} error",
     "other": "{n} errors"
   },
+  "counts.every_district": {
+    "one": "the only district",
+    "other": "all {n} districts"
+  },
   "counts.fallen_empire": {
     "one": "{n} fallen empire",
     "other": "{n} fallen empires"

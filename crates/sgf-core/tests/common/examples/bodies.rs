@@ -1,13 +1,16 @@
 //! The examples of the ops on stars, bodies, empires, belts and wormholes, and the batch.
 use sgf_core::format::scenario::placed::{STAR_BODY, ambient_object_id, ruin_id};
 use sgf_core::ops::{
-    ClassChange, EmpireFlag, EventTargetOf, FlagHolder, GalaxySetting, MapColorPair,
-    MegastructurePlace, NewBypass, NewMegastructure, Op, Parent, PlanetClassRule, PreFtlRemains,
-    StarBody, SystemHeight,
+    ClassChange, ConvertedDistrict, DistrictChange, EmpireFlag, EventTargetOf, FlagHolder,
+    GalaxySetting, MapColorPair, MegastructurePlace, NewBypass, NewMegastructure, Op, Parent,
+    PlanetClassRule, PreFtlRemains, StarBody, StructureWorld, SystemHeight,
 };
 use sgf_core::projections::galaxy::LGateOutcome;
+use sgf_core::session::Session;
 
 use super::precursors::{add_vultaum, remove_vultaum};
+
+use crate::common::{open, open_4_5, open_4_6};
 
 use super::{ADDED_MEGASTRUCTURE, Example, PLACING_SYSTEM, chors_ring, meissa_v, sol_habitat};
 
@@ -19,6 +22,75 @@ fn placing_ruin() -> u32 {
 /// The ambient object [`PLACING_SYSTEM`]'s `effect` block places.
 fn placing_ambient_object() -> u32 {
     ambient_object_id(PLACING_SYSTEM, 0).expect("an id")
+}
+
+/// The built world `class` as the install describes it: a ring, whole or shattered, or a habitat.
+pub fn built_world(class: &str) -> Option<PlanetClassRule> {
+    let (district_set, model) = match class {
+        "pc_ringworld_habitable" => ("ring_world", "ringworld_habitable_entity"),
+        "pc_shattered_ring_habitable" => ("shattered_ring_world", "ringworld_habitable_entity"),
+        "pc_habitat" => ("habitat", "orbital_habitat"),
+        "pc_cosmogenesis_world" => ("cosmogenesis_world", "orbital_habitat"),
+        _ => return None,
+    };
+    Some(PlanetClassRule {
+        class: class.to_owned(),
+        change: ClassChange::Structure(StructureWorld {
+            district_set: Some(district_set.to_owned()),
+            model: Some(model.to_owned()),
+        }),
+        models: 1,
+    })
+}
+
+/// Shattered ring `body` made a ring segment, with its city districts made the segment's and
+/// its mining, generator and farming districts gone.
+pub fn mended_ring(body: u32) -> Op {
+    let change = |from: &str, to: Option<&str>| DistrictChange {
+        from: from.to_owned(),
+        to: to.map(|kind| ConvertedDistrict {
+            kind: kind.to_owned(),
+            ratio: 1.0,
+        }),
+    };
+    ring_change(
+        body,
+        vec![
+            change("district_city", Some("district_rw_city")),
+            change("district_mining", None),
+            change("district_generator", None),
+            change("district_farming", None),
+        ],
+    )
+}
+
+/// Shattered ring `body` made a ring segment that has no place for a city.
+pub fn cleared_ring(body: u32) -> Op {
+    let city = DistrictChange {
+        from: "district_city".to_owned(),
+        to: None,
+    };
+    ring_change(body, vec![city])
+}
+
+fn ring_change(body: u32, districts: Vec<DistrictChange>) -> Op {
+    let world = |class| built_world(class).expect("a built world");
+    Op::SetBodyClass {
+        body,
+        from: world("pc_shattered_ring_habitable"),
+        to: world("pc_ringworld_habitable"),
+        districts,
+    }
+}
+
+/// The class changes of a built world's colony, each on its sample.
+pub fn built_world_changes() -> Vec<(&'static str, Session, Op)> {
+    vec![
+        ("districts converted", open_4_5(), mended_ring(2447)),
+        ("districts removed", open_4_5(), cleared_ring(2447)),
+        ("some of each", open(), mended_ring(177)),
+        ("zone slots removed", open_4_6(), cleared_ring(4881)),
+    ]
 }
 
 pub(super) fn examples() -> Vec<Example> {
@@ -250,6 +322,7 @@ pub(super) fn examples() -> Vec<Example> {
                 change: ClassChange::Any,
                 models: 3,
             },
+            districts: Vec::new(),
         }),
         Example::save_4_5(Op::AddBelt {
             system: 140,

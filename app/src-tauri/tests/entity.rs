@@ -12,7 +12,7 @@ use sgf_gamedata::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, Parago
 use sgf_gamedata::views::{CivicFit, GovernmentView};
 
 use crate::common;
-use common::{SAMPLE, SAMPLE_45, SCENARIO, invoke, kind, open, opened, webview};
+use common::{SAMPLE, SAMPLE_45, SCENARIO, invoke, kind, open, opened, webview, with_game_data};
 
 /// Any entity of the save reads one level at a time; an op names the entities it touched.
 #[test]
@@ -94,6 +94,25 @@ fn a_planet_page_reads_a_save_body_and_is_not_found_elsewhere() {
         )),
         ErrorKind::NotFound
     );
+}
+
+/// With game data loaded, a built world's page says what its colony loses in another shape:
+/// planet 177 is a shattered ring with nine levels of districts a segment has no place for.
+#[test]
+fn a_planet_page_says_what_a_class_change_takes() {
+    let losses = |w| {
+        let page: PlanetPage = invoke(w, "get_planet_page", json!({ "id": 177 })).expect("a page");
+        page.class_losses
+    };
+    let w = opened(SAMPLE);
+    assert!(losses(&w).is_empty(), "no game data");
+    let Some((w, _)) = with_game_data(SAMPLE) else {
+        return;
+    };
+    let lost = losses(&w);
+    assert_eq!(lost.len(), 1);
+    assert_eq!(lost[0].class, "pc_ringworld_habitable");
+    assert_eq!(lost[0].lost.districts, 9);
 }
 
 /// An empire's stored resources follow an edit; a pre-FTL civilisation keeps none, and a

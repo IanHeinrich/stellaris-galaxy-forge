@@ -1,6 +1,7 @@
 import { useEffect, useMemo, type ComponentType, type ReactNode } from "react";
 import type { Bounds } from "../../../generated/Bounds";
 import type { DocumentKind } from "../../../generated/DocumentKind";
+import type { ClassLoss } from "../../../generated/ClassLoss";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { bodyClassName, bodyName, shownBodyName } from "../../../lib/details/labels";
 import { isStar } from "../../../lib/details/starBody";
@@ -142,8 +143,13 @@ interface PlanetFields {
   name: string | null;
   /** The body's size, and the Size field's hover text on a colony. */
   size: { value: Bounds | null; title?: string } | null;
-  /** Its class, and whether a colony or a moon narrows the classes it may take. */
-  planetClass: { current: string; colonised: boolean; moon: boolean } | null;
+  /** Its class, whether a colony or a moon narrows the classes it may take, and what each takes. */
+  planetClass: {
+    current: string;
+    colonised: boolean;
+    moon: boolean;
+    losses: readonly ClassLoss[];
+  } | null;
   /** Its class and the model it has in place of the class's own. */
   model: { planetClass: string; current: string | null } | null;
   /** Its class and the landscape it has in place of the class's own. */
@@ -200,6 +206,7 @@ function PlanetBlock({
             },
           ]}
           edits={edits}
+          losses={planetClass.losses}
         />
       )}
       {model !== null && (
@@ -307,7 +314,12 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
       ? { value: size, title: summary.colonised ? t(COLONY_SIZE) : undefined }
       : null,
     planetClass: offers.planetClass
-      ? { current: summary.class, colonised: summary.colonised, moon: summary.moon }
+      ? {
+          current: summary.class,
+          colonised: summary.colonised,
+          moon: summary.moon,
+          losses: read.page?.class_losses ?? [],
+        }
       : null,
     model: offers.planetClass
       ? { planetClass: summary.class, current: summary.entity_name ?? null }

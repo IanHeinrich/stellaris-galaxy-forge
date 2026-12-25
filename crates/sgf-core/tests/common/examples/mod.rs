@@ -14,7 +14,7 @@ use strum::VariantNames;
 use super::fixture::PAINTED;
 use super::open;
 
-mod bodies;
+pub mod bodies;
 mod galaxy;
 pub mod precursors;
 

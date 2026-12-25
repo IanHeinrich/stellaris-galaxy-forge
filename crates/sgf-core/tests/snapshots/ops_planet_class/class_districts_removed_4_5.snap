@@ -1,0 +1,97 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set the class of Lachium I #2447 from pc_shattered_ring_habitable to pc_ringworld_habitable, removing 1 district and 3 buildings
+
+--- gamestate
++++ gamestate
+@@ -78061,7 +78061,7 @@
+ 		kill_pop=		"0.01.01"
+ 		districts=
+ 		{
+-			91 
++			
+ 		}
+ 		last_building_changed="building_colony_shelter"
+ 		army_build_queue=125
+@@ -78116,7 +78116,7 @@
+ 		}
+ 		buildings_cache=
+ 		{
+-			216 214 215 
++			
+ 		}
+ 		last_month_growth_data=
+ 		{
+@@ -206234,7 +206234,7 @@
+ 		2447=
+ 		{
+ 			colony=25
+-			planet_class="pc_shattered_ring_habitable"
++			planet_class="pc_ringworld_habitable"
+ 			planet_size=25
+ 			colonize_date=			"2200.01.01"
+ 			carrier_binary_flags=1
+@@ -1402695,21 +1402695,9 @@
+ 		type="building_urban_dwellings"
+ 		position=5
+ 	}
+-	214=
+-	{
+-		type="building_primitive_dwellings"
+-		position=1
+-	}
+-	215=
+-	{
+-		type="building_primitive_dwellings"
+-		position=2
+-	}
+-	216=
+-	{
+-		type="building_stone_palace"
+-		position=0
+-	}
++	214=none
++	215=none
++	216=none
+ 	217=
+ 	{
+ 		type="building_hive_primitive_farm"
+@@ -1403625,19 +1403613,11 @@
+ 		zones=
+ 		{
+ 			108 4294967295 4294967295 
+-		}
+-		type="district_city"
+-		level=1
+-	}
+-	91=
+-	{
+-		zones=
+-		{
+-			109 4294967295 4294967295 
+ 		}
+ 		type="district_city"
+ 		level=1
+ 	}
++	91=none
+ 	92=none
+ 	93=
+ 	{
+@@ -1404580,14 +1404560,7 @@
+ 			212 208 209 210 211 213 
+ 		}
+ 	}
+-	109=
+-	{
+-		type="zone_default"
+-		buildings=
+-		{
+-			216 214 215 
+-		}
+-	}
++	109=none
+ 	110=
+ 	{
+ 		type="zone_default"

@@ -282,6 +282,7 @@ fn the_join_builds_the_orchids_batch_from_the_playset() {
             body: 6,
             from: rule("pc_gas_giant", 5),
             to: rule("pc_food_giant", 1),
+            districts: Vec::new(),
         }
     );
     assert!(

@@ -324,6 +324,7 @@ pub(crate) fn page(doc: &Document, id: u32, node: &Node, src: &[u8]) -> PlanetPa
             })
             .collect(),
         dig_site: dig_site(doc, id),
+        class_losses: Vec::new(),
     }
 }
 
@@ -426,7 +427,7 @@ fn colony_page(doc: &Document, id: u32, colonize_date: &str) -> PlanetPageColony
 }
 
 /// The colony's districts, summed by type, and the zones and buildings they hold. Each is an
-/// entity of its own top-level table, which no op writes.
+/// entity of its own top-level table.
 fn districts(doc: &Document, ids: &[u32], colony: &mut PlanetPageColony) {
     for &id in ids {
         let Some((node, src)) = table_entry(doc, keys::DISTRICTS, id) else {

@@ -112,13 +112,21 @@ describe("a planet's class", () => {
         ["pc_arctic", "Arctic World"],
         ["pc_ocean", "Ocean World"],
         ["pc_barren", "Barren World"],
+        ["pc_cosmogenesis_world", "Synaptic Lathe"],
       ]),
       planetClasses: new Map(
         [
           planetClassView("pc_arctic", false, null, { change: "any", models: 3 }),
           planetClassView("pc_ocean", false, null, { change: "any", models: 3 }),
           planetClassView("pc_barren", false, null, { habitable: false, models: 3 }),
-          planetClassView("pc_habitat", false, null, { change: "never" }),
+          planetClassView("pc_ark", false, null, { change: "never" }),
+          planetClassView("pc_habitat", false, null, {
+            change: { structure: { district_set: "habitat", model: "orbital_habitat" } },
+            becomes: ["pc_cosmogenesis_world"],
+          }),
+          planetClassView("pc_cosmogenesis_world", false, null, {
+            change: { structure: { district_set: "cosmogenesis", model: "orbital_habitat" } },
+          }),
         ].map((c) => [c.key, c]),
       ),
     });
@@ -200,8 +208,23 @@ describe("a planet's class", () => {
     expect(field.items.map((item) => item.key)).toEqual(["pc_ocean"]);
   });
 
-  it("keeps a habitat's class, and offers no class on a scenario", async () => {
+  it("warns of what a habitat's colony loses in a class it is offered", async () => {
+    const lost = { districts: 7, every_district: true, buildings: 2 };
+    await arm({ class: "pc_habitat", class_losses: [{ class: "pc_cosmogenesis_world", lost }] });
+    const html = drawnBy(() => render(WORLD));
+    const field = drawnField(PickerField, "Class");
+    expect(field.items.map((item) => item.label)).toEqual(["Synaptic Lathe"]);
+    const line = "⚠ Changing the class to Synaptic Lathe removes all 7 districts and 2 buildings.";
+    expect(html).toContain(line);
+  });
+
+  it("warns of nothing where a colony loses nothing", async () => {
     await arm({ class: "pc_habitat" });
+    expect(render(WORLD)).not.toContain("⚠");
+  });
+
+  it("keeps an ark's class, and offers no class on a scenario", async () => {
+    await arm({ class: "pc_ark" });
     drawnBy(() => render(WORLD));
     const field = drawnField(PickerField, "Class");
     expect(field.items).toEqual([]);

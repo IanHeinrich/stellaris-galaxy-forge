@@ -5,8 +5,8 @@
 
 use sgf_core::message::Message;
 use sgf_core::ops::{
-    BeltSpec, BodyKind, BodySpec, ClassChange, PrimaryName, SpecAnomaly, SpecBody, SpecDigSite,
-    SpecEventTarget, SpecStar, SpecTarget, SystemAdd, SystemExtras, SystemSpec,
+    BeltSpec, BodyKind, BodySpec, PrimaryName, SpecAnomaly, SpecBody, SpecDigSite, SpecEventTarget,
+    SpecStar, SpecTarget, SystemAdd, SystemExtras, SystemSpec,
 };
 
 use crate::GameData;
@@ -991,8 +991,7 @@ fn draw_ring(rings: &mut Rng, block: Option<&InitPlanet>, class: &PlanetClassDef
 /// random draw can give one, and every class but an asteroid a planet's class could be changed
 /// to, each with a size for one.
 pub fn body_classes(gd: &GameData, moon: bool) -> Vec<&PlanetClassDef> {
-    let offered =
-        |c: &PlanetClassDef| c.can_be_drawn() || (!c.asteroid && c.change() != ClassChange::Never);
+    let offered = |c: &PlanetClassDef| c.can_be_drawn() || (!c.asteroid && !c.change().is_fixed());
     gd.planet_classes
         .iter()
         .filter(|c| offered(c) && can_be(c, moon))

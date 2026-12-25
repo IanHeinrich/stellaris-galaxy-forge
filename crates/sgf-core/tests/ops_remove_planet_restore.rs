@@ -150,6 +150,7 @@ fn a_planet_whose_class_changed_is_deleted() {
         body: planet,
         from: rule("pc_barren", ClassChange::Uncolonised),
         to: rule("pc_ocean", ClassChange::Any),
+        districts: Vec::new(),
     };
     let cases = [
         (vec![ocean(585)], 585, "Xu Nur I", " and its moon"),

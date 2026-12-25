@@ -9,7 +9,10 @@ use std::str::FromStr;
 
 use sgf_core::date::GameDate;
 use sgf_core::entity::{EntityKind, PlanetPage};
-use sgf_core::ops::{ClassChange, Kinds, Op, PlanetClassRule, StarBody, SystemHeight, SystemSpec};
+use sgf_core::ops::{
+    ClassChange, ConvertedDistrict, DistrictChange, Kinds, Op, PlanetClassRule, StarBody,
+    SystemHeight, SystemSpec,
+};
 use sgf_core::session::Session;
 use sgf_core::views::DocumentKind;
 use sgf_core::views::details::BodyRole;
@@ -18,6 +21,7 @@ use strum::{EnumIter, VariantNames};
 use crate::common;
 use crate::op_sequences_empires;
 use common::entity_text;
+use common::examples::bodies::built_world;
 use common::spec::small;
 
 mod contents;
@@ -187,6 +191,7 @@ const CLASSES: [(&str, ClassChange, u32); 12] = [
     ("pc_gas_giant", ClassChange::Uncolonised, 5),
 ];
 
+const RINGS: [&str; 2] = ["pc_ringworld_habitable", "pc_shattered_ring_habitable"];
 const LANDSCAPES: [&str; 3] = ["pc_junkheap", "pc_gaia", "pc_nuked"];
 const DEPOSITS: [&str; 3] = ["d_minerals_3", "d_energy_2", "d_physics_1"];
 const MODIFIERS: [&str; 3] = [
@@ -201,11 +206,35 @@ pub fn pick<T>(items: &[T], at: u32) -> Option<&T> {
 }
 
 fn rule(class: &str) -> Option<PlanetClassRule> {
-    let &(class, change, models) = CLASSES.iter().find(|(name, ..)| *name == class)?;
+    let (class, change, models) = CLASSES.iter().find(|(name, ..)| *name == class)?;
     Some(PlanetClassRule {
-        class: class.to_owned(),
-        change,
-        models,
+        class: (*class).to_owned(),
+        change: change.clone(),
+        models: *models,
+    })
+}
+
+/// A ring a colony settles made the other kind, half its district types converted and the
+/// others gone.
+fn ring_change(sample: &Sample, session: &Session, a: u32, b: u32) -> Option<Op> {
+    let ring = |page: &PlanetPage| RINGS.contains(&page.class.as_str());
+    let (body, page) = sample.body(session, &BODIES, a, ring)?;
+    let to = RINGS.into_iter().find(|&class| class != page.class)?;
+    let held = page.colony.map(|colony| colony.districts);
+    let districts = held.unwrap_or_default().into_iter().zip(b..);
+    Some(Op::SetBodyClass {
+        body,
+        from: built_world(&page.class)?,
+        to: built_world(to)?,
+        districts: districts
+            .map(|(district, at)| DistrictChange {
+                from: district.kind,
+                to: (at % 2 == 0).then(|| ConvertedDistrict {
+                    kind: "district_sgf_fuzz".to_owned(),
+                    ratio: 0.5,
+                }),
+            })
+            .collect(),
     })
 }
 
@@ -338,11 +367,17 @@ fn aimed(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             size: 1 + b % 30,
         },
         Kind::SetBodyClass => {
+            if b % 4 == 0
+                && let Some(change) = ring_change(sample, session, a, b / 4)
+            {
+                return Some(change);
+            }
             let (body, page) = sample.body(session, &BODIES, a, |p| rule(&p.class).is_some())?;
             Op::SetBodyClass {
                 body,
                 from: rule(&page.class)?,
                 to: rule(pick(&CLASSES, b)?.0)?,
+                districts: Vec::new(),
             }
         }
         Kind::SetBodyLandscape => {

@@ -59,6 +59,10 @@ hidden_model?: boolean,
  */
 change: ClassChange, 
 /**
+ * For a built world, the other built worlds of its shape that have a name, by key.
+ */
+becomes?: Array<string>, 
+/**
  * How many models the install numbers for it, `<model>_01_entity` on; 0 when it names
  * none.
  */
@@ -70,7 +74,8 @@ models: number,
 disc_scale?: number, 
 /**
  * The model a body of this class is drawn from in place of a disc, `<entity>_01_entity`
- * without a culture prefix: a habitat's and a ring world segment's. `None` for any other
- * class, and for one that names no entity.
+ * without a culture prefix: a habitat's, a ring world segment's and that of another built
+ * class with the same entity as one of them, unless its model draws nothing. `None` for any
+ * other class, and for one that names no entity.
  */
 body_model?: string, };

@@ -753,6 +753,7 @@ fn with_host_edits(
                 body,
                 from: rule(&planet.class)?,
                 to: rule(class)?,
+                districts: Vec::new(),
             });
         }
         size = change.size.filter(|&size| planet.size != Some(size));

@@ -108,6 +108,7 @@ pub use registries::defines::{DepositDefines, GraphicsDefines, LeaderPicks, Sett
 pub use registries::deposit_categories::DepositCategories;
 pub use registries::deposits::Deposits;
 pub use registries::dig_site_types::DigSiteTypes;
+pub use registries::districts::Districts;
 pub use registries::ethics::Ethics;
 pub use registries::flags::Flags;
 pub use registries::galaxy_shapes::GalaxyShapes;
@@ -184,6 +185,8 @@ pub struct GameData {
     pub asteroid_belts: Arc<AsteroidBelts>,
     pub bypasses: Arc<Bypasses>,
     pub planet_classes: Arc<PlanetClasses>,
+    /// `common/districts`: the planets each district stands on and what it converts to.
+    pub districts: Arc<Districts>,
     /// `common/planet_classes`' `rl_` lists an initializer's body draws its class from.
     pub planet_lists: Arc<PlanetLists>,
     /// `common/terraform`: the modifier that lets a planet class be terraformed, by class.
@@ -559,6 +562,7 @@ impl GameData {
         diagnostics.extend(overrides.into_iter().filter(
             |d| !matches!(d, Diagnostic::Override { key, .. } if key == script::RANDOM_LIST),
         ));
+        let districts = registry::load(&layout, &vars, &mut diagnostics);
         meter.step("terraform_links");
         let terraform_links = TerraformLinks::load(&layout, &mut diagnostics);
         meter.step("ship_sizes");
@@ -661,6 +665,7 @@ impl GameData {
             asteroid_belts: Arc::new(asteroid_belts),
             bypasses: Arc::new(bypasses),
             planet_classes: Arc::clone(&planet_classes),
+            districts: Arc::new(districts),
             planet_lists: Arc::new(planet_lists),
             terraform_links: Arc::new(terraform_links),
             starbase_levels: Arc::new(starbase_levels),

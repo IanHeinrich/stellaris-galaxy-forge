@@ -325,6 +325,7 @@
   "errors.op.star_refused.modifier": "{name} is its system's star, which takes no planet modifiers",
   "errors.op.star_refused.move": "{name} is a star: only a planet can move to another system",
   "errors.op.star_refused.rename": "{name} is a star: only a planet or moon can be renamed",
+  "errors.op.structure_shape": "{class} can't become {to}. A built world changes only to another of its shape.",
   "errors.op.system_exists": "system {system} already exists",
   "errors.op.system_has_colony": "{system} can't be made unowned: it has a colony",
   "errors.op.system_ids_not_dense": {
@@ -605,6 +606,7 @@
   "errors.what.council_seat": "a council seat",
   "errors.what.deposit_type": "a deposit type",
   "errors.what.dig_site_type": "a dig site type",
+  "errors.what.district_type": "a district type",
   "errors.what.entity_name": "an entity name",
   "errors.what.ethic": "an ethic",
   "errors.what.event": "an event",

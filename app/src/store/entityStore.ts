@@ -182,8 +182,8 @@ export interface EntityState {
    */
   noteEdit(result: EditResult): void;
   /**
-   * Game data loaded, reloaded or went away: faces, the leaders' order and the bodies read alone
-   * were read with the old.
+   * Game data loaded, reloaded or went away: faces, the leaders' order, the bodies read alone and
+   * what a planet's page says a class change takes were read with the old.
    */
   noteGameData(): void;
   /** Drops every level and the source of each entity, so the next request reads it again. */
@@ -525,6 +525,7 @@ export const useEntityStore = create<EntityState>((set, get) => ({
       pending: pendingNow(),
       version: version + 1,
     });
+    staleEveryPage();
     staleEverySpecies();
   },
 

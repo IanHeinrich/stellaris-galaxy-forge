@@ -1,4 +1,5 @@
-//! The bytes every op writes: a line for each example of [`one_of_each`] with a hash of the
+//! The bytes every op writes: a line for each example of [`one_of_each`] and each class change of a
+//! built world with a hash of the
 //! file it leaves. A line that moves means the op writes something else than it did, and the
 //! hash can't say what. To see it, write the example's text out on both commits and compare:
 //!
@@ -15,6 +16,7 @@ use sgf_core::session::Session;
 use sgf_core::views::DocumentKind;
 
 use crate::common;
+use common::examples::bodies::built_world_changes;
 use common::examples::{self, one_of_each};
 use common::{current, written};
 
@@ -78,6 +80,9 @@ fn every_op_writes_the_bytes_it_did() {
         if let Some(op) = example.scenario {
             line(name, examples::scenario(), op);
         }
+    }
+    for (change, session, op) in built_world_changes() {
+        line(&format!("SetBodyClass, {change}"), session, op);
     }
     common::snapshot("every_op", &lines);
 }

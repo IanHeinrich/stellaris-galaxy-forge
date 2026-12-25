@@ -1,3 +1,4 @@
+import type { ClassLoss } from "../../../generated/ClassLoss";
 import { msg } from "../../../lib/i18n";
 import { bodyClassName } from "../../../lib/details/labels";
 import type { PlanetEditAdapter } from "../../../lib/details/picker";
@@ -8,6 +9,7 @@ import {
   CLASSES_NEED_GAME_DATA,
   CLASSES_TITLE,
   classFieldReason,
+  classLossWarnings,
   classRows,
   fewerClassesWarning,
   NO_SHARED_CLASS,
@@ -31,13 +33,16 @@ export interface ClassFieldBody extends ClassBody {
  * The class of `bodies`, picked from those the install lets each of them take and sent to
  * `edits`; a colony and a moon narrow them. For one planet the field shows its class; for several
  * the class they share, or how many they have, and a warning names the planets that narrow the list.
+ * `losses` says what one planet's colony loses in a class, and a warning says so before the pick.
  */
 export function PlanetClassField({
   bodies,
   edits,
+  losses = [],
 }: {
   bodies: readonly ClassFieldBody[];
   edits: PlanetEditAdapter;
+  losses?: readonly ClassLoss[];
 }) {
   const t = useT();
   const planetClasses = useGameDataStore((s) => s.planetClasses);
@@ -91,6 +96,11 @@ export function PlanetClassField({
         </span>
       </EditRow>
       {warning !== null && <EditNote warn>⚠ {warning}</EditNote>}
+      {classLossWarnings(rows, losses).map((line) => (
+        <EditNote key={line} warn>
+          ⚠ {line}
+        </EditNote>
+      ))}
       {reason === undefined && (
         <EditNote>{t(several ? CLASSES_LOOK_NOTE : CLASS_LOOK_NOTE)}</EditNote>
       )}

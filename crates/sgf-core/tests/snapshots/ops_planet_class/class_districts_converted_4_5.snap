@@ -1,0 +1,26 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Set the class of Lachium I #2447 from pc_shattered_ring_habitable to pc_ringworld_habitable
+
+--- gamestate
++++ gamestate
+@@ -206234,7 +206234,7 @@
+ 		2447=
+ 		{
+ 			colony=25
+-			planet_class="pc_shattered_ring_habitable"
++			planet_class="pc_ringworld_habitable"
+ 			planet_size=25
+ 			colonize_date=			"2200.01.01"
+ 			carrier_binary_flags=1
+@@ -1403635,7 +1403635,7 @@
+ 		{
+ 			109 4294967295 4294967295 
+ 		}
+-		type="district_city"
++		type="district_rw_city"
+ 		level=1
+ 	}
+ 	92=none

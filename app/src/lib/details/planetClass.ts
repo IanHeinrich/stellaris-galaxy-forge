@@ -2,9 +2,11 @@
  * The Class field of a save planet's page, and of the page of several selected bodies: the
  * classes the planets may take, with the colony and moon rules applied.
  */
+import type { ClassLoss } from "../../generated/ClassLoss";
 import type { PlanetClassRule } from "../../generated/PlanetClassRule";
 import type { PlanetClassView } from "../../generated/PlanetClassView";
 import { t, type MessageKey } from "../i18n";
+import { listed } from "../text";
 import type { GroupedRow } from "./picker";
 
 /** The Class field's hover text. */
@@ -25,6 +27,11 @@ export const CLASS_FIXED: MessageKey = "details.class.fixed";
 export const COLONY_CLASS_FIXED: MessageKey = "details.class.colony_fixed";
 export const NO_SHARED_CLASS: MessageKey = "details.class.no_shared";
 
+/** The built worlds a planet of `view` may become; `null` for a class that isn't a built world. */
+export function builtWorlds(view: PlanetClassView | undefined): readonly string[] | null {
+  return view !== undefined && typeof view.change === "object" ? (view.becomes ?? []) : null;
+}
+
 /** The message that says why a planet of `current` cannot change class, or `null` when it can. */
 export function classFieldReason(
   current: string,
@@ -33,6 +40,8 @@ export function classFieldReason(
 ): MessageKey | null {
   if (planetClasses.size === 0) return CLASSES_NEED_GAME_DATA;
   const view = planetClasses.get(current);
+  const built = builtWorlds(view);
+  if (built !== null) return built.length > 0 ? null : CLASS_FIXED;
   if (view === undefined || view.change === "never") return CLASS_FIXED;
   if (colonised && view.change !== "any") return COLONY_CLASS_FIXED;
   return null;
@@ -50,15 +59,16 @@ function opensTo(view: PlanetClassView, body: ClassBody): boolean {
   if (view.change === "never" || view.look_only === true || view.hidden_model === true) {
     return false;
   }
+  if (builtWorlds(view) !== null) return false;
   if (body.colonised && view.change !== "any") return false;
   return !body.moon || view.moonless !== true;
 }
 
 /**
  * The classes a planet of `current` may become: none where it keeps its own, for a colony only
- * those open to colonies, and for a moon none that cannot be one. A class mods only use as a
- * planet's look, or one whose model draws nothing, is never offered. Habitable classes come
- * first, each group by name.
+ * those open to colonies, and for a moon none that cannot be one. A built world may become only
+ * those its class names, colony or not. A class mods only use as a planet's look, or one whose
+ * model draws nothing, is never offered. Habitable classes come first, each group by name.
  */
 export function classRows(
   current: string,
@@ -68,22 +78,39 @@ export function classRows(
   label: (key: string) => string,
 ): GroupedRow[] {
   if (classFieldReason(current, colonised, planetClasses) !== null) return [];
+  const built = builtWorlds(planetClasses.get(current));
+  if (built !== null) {
+    return rowsOf(
+      built.flatMap((key) => planetClasses.get(key) ?? []),
+      label,
+    );
+  }
   return sharedClassRows([{ class: current, colonised, moon }], planetClasses, label);
 }
 
 /**
- * The classes every one of `bodies` may become, as `classRows` offers them to one body. A class
- * all of them have already is left out; one only some have stays, for the rest.
+ * The warnings under a colony's Class field: what goes with each class of `rows` that takes any of
+ * its districts, "Changing the class to Ring Segment removes 15 districts and 2 buildings."
  */
-export function sharedClassRows(
-  bodies: readonly ClassBody[],
-  planetClasses: ReadonlyMap<string, PlanetClassView>,
-  label: (key: string) => string,
-): GroupedRow[] {
-  if (bodies.length === 0) return [];
-  return [...planetClasses.values()]
-    .filter((c) => bodies.every((b) => opensTo(c, b)))
-    .filter((c) => !bodies.every((b) => b.class === c.key))
+export function classLossWarnings(
+  rows: readonly GroupedRow[],
+  losses: readonly ClassLoss[],
+): string[] {
+  return rows.flatMap(({ key, label }) => {
+    const lost = losses.find((loss) => loss.class === key)?.lost;
+    if (lost === undefined) return [];
+    const { districts, every_district, buildings } = lost;
+    const goes = [
+      t(every_district ? "counts.every_district" : "counts.district", { n: districts }),
+      ...(buildings > 0 ? [t("counts.building", { n: buildings })] : []),
+    ];
+    return [t("details.class.removes", { class: label, removed: listed(goes, "and") })];
+  });
+}
+
+/** `views` as rows, habitable classes first, each group by name. */
+function rowsOf(views: readonly PlanetClassView[], label: (key: string) => string): GroupedRow[] {
+  return views
     .map((c) => ({
       habitable: c.habitable,
       row: {
@@ -96,6 +123,24 @@ export function sharedClassRows(
       (a, b) => Number(b.habitable) - Number(a.habitable) || a.row.label.localeCompare(b.row.label),
     )
     .map(({ row }) => row);
+}
+
+/**
+ * The classes every one of `bodies` may become, as `classRows` offers them to one body. A class
+ * all of them have already is left out; one only some have stays, for the rest.
+ */
+export function sharedClassRows(
+  bodies: readonly ClassBody[],
+  planetClasses: ReadonlyMap<string, PlanetClassView>,
+  label: (key: string) => string,
+): GroupedRow[] {
+  if (bodies.length === 0) return [];
+  return rowsOf(
+    [...planetClasses.values()]
+      .filter((c) => bodies.every((b) => opensTo(c, b)))
+      .filter((c) => !bodies.every((b) => b.class === c.key)),
+    label,
+  );
 }
 
 /**

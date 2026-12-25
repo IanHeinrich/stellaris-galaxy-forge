@@ -58,6 +58,46 @@ fn queue_records(doc: &Document, queue: u32) -> Result<Vec<(SavedTable, u32, Anc
     Ok(records)
 }
 
+/// The live ones of rows `ids` of `table`, each put in `dead` as a tombstone to write.
+fn doomed<'d>(
+    doc: &'d Document,
+    dead: &mut Vec<(SavedTable, u32, Anchor)>,
+    table: SavedTable,
+    ids: &[u32],
+) -> Result<Vec<Found<'d>>, OpError> {
+    let mut out = Vec::new();
+    for &id in ids {
+        if let Some(found) = live(doc, table, id)? {
+            dead.push((table, id, found.anchor));
+            out.push(found);
+        }
+    }
+    Ok(out)
+}
+
+/// `districts` and the zone slots, zones and buildings on them, as tombstones to write.
+pub(crate) fn district_records(
+    doc: &Document,
+    districts: &[u32],
+) -> Result<Vec<(SavedTable, u32, Anchor)>, OpError> {
+    let mut dead = Vec::new();
+    let mut slots = Vec::new();
+    let mut zones = Vec::new();
+    for district in doomed(doc, &mut dead, SavedTable::District, districts)? {
+        slots.extend(some_ids(&district.node, keys::ZONE_SLOTS, district.src));
+        zones.extend(some_ids(&district.node, keys::ZONES, district.src));
+    }
+    for slot in doomed(doc, &mut dead, SavedTable::ZoneSlot, &slots)? {
+        zones.extend(some_id(&slot.node, keys::ZONE, slot.src));
+    }
+    let mut buildings = Vec::new();
+    for zone in doomed(doc, &mut dead, SavedTable::Zone, &zones)? {
+        buildings.extend(some_ids(&zone.node, keys::BUILDINGS, zone.src));
+    }
+    doomed(doc, &mut dead, SavedTable::Building, &buildings)?;
+    Ok(dead)
+}
+
 /// `node.<key>` as an id, `None` when it is missing or the null id.
 pub(crate) fn some_id(node: &Node, key: &str, src: &[u8]) -> Option<u32> {
     read::scalar_u32(node, key, src).filter(|&id| id != NULL_ID)
@@ -233,36 +273,17 @@ impl Teardown {
     ) -> Result<Self, OpError> {
         let (col, csrc) = (&entity.node, entity.src);
         let mut dead = vec![(SavedTable::Colony, colony, entity.anchor)];
-        let mut found = |table: SavedTable, ids: &[u32]| -> Result<Vec<Found<'_>>, OpError> {
-            let mut out = Vec::new();
-            for &id in ids {
-                if let Some(found) = live(doc, table, id)? {
-                    dead.push((table, id, found.anchor));
-                    out.push(found);
-                }
-            }
-            Ok(out)
-        };
+        let mut found = |table: SavedTable, ids: &[u32]| doomed(doc, &mut dead, table, ids);
         let pops = found(SavedTable::PopGroup, &some_ids(col, keys::POP_GROUPS, csrc))?.len();
         found(SavedTable::PopJob, &some_ids(col, keys::POP_JOBS, csrc))?;
-        let mut slots = Vec::new();
-        let mut zones = Vec::new();
-        for district in found(SavedTable::District, &some_ids(col, keys::DISTRICTS, csrc))? {
-            slots.extend(some_ids(&district.node, keys::ZONE_SLOTS, district.src));
-            zones.extend(some_ids(&district.node, keys::ZONES, district.src));
-        }
-        for slot in found(SavedTable::ZoneSlot, &slots)? {
-            zones.extend(some_id(&slot.node, keys::ZONE, slot.src));
-        }
-        let mut buildings = Vec::new();
-        for zone in found(SavedTable::Zone, &zones)? {
-            buildings.extend(some_ids(&zone.node, keys::BUILDINGS, zone.src));
-        }
-        found(SavedTable::Building, &buildings)?;
         let armies = some_ids(col, keys::ARMY, csrc);
         for army in found(SavedTable::Army, &armies)? {
             countries.extend(some_id(&army.node, keys::OWNER, army.src));
         }
+        dead.extend(district_records(
+            doc,
+            &some_ids(col, keys::DISTRICTS, csrc),
+        )?);
         countries.sort_unstable();
         countries.dedup();
 

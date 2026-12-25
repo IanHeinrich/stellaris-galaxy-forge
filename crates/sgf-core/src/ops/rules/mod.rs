@@ -92,6 +92,17 @@ pub(crate) fn with_parts<T: Into<MessageArg>>(edit: Message, parts: Vec<T>) -> M
     }
 }
 
+/// `edit`, with what `parts` list gone: "Set the class of …, removing 5 districts", or `edit`
+/// alone for none.
+pub(crate) fn with_removed<T: Into<MessageArg>>(edit: Message, parts: Vec<T>) -> Message {
+    match listed(parts) {
+        Some(what) => Message::new("ops.removing")
+            .arg("edit", edit)
+            .arg("what", what),
+        None => edit,
+    }
+}
+
 /// `n` systems, as a description counts them.
 pub(crate) fn systems(n: usize) -> Message {
     Message::new("counts.system").count(n)
