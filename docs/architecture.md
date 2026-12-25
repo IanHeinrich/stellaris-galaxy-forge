@@ -70,7 +70,7 @@ The document model. It knows nothing about a UI.
 | Path | What's in it |
 | --- | --- |
 | **Reading the file** | |
-| `archive.rs` | The `.sav` zip: inflates `gamestate` and `meta`, and writes backup-then-persist |
+| `archive/` | The `.sav` zip: inflates `gamestate` and `meta`, and writes backup-then-persist |
 | `document.rs` | A loaded document (original bytes, index, overlay), and whether it is a save or a scenario |
 | `scan.rs` | The index, built in one pass: the span of every statement and id-keyed block |
 | `lexer.rs` | Tokens: bare and quoted scalars, braces, equals |
@@ -95,7 +95,7 @@ The document model. It knows nothing about a UI.
 | `backup.rs`, `backup/` | The backups beside a saved file: which are kept (the original, the three newest and four spread over the rest), listing them and putting one back. `backup/records.rs` keeps what each save changed, in a file outside the save folder |
 | `library.rs` | Where this machine keeps its saves, and what each campaign folder holds, for the Open screen |
 | **Tooling** | |
-| `views.rs` | The IPC types. ts-rs exports them to `app/src/generated` |
+| `views/` | The IPC types. ts-rs exports them to `app/src/generated` |
 | `shape.rs` | Every key path of a gamestate with its count, and the difference between two |
 | `synth.rs` | Synthetic saves for stress tests |
 | `../tests/` | Each op applied to the sample saves and snapshotted with insta, the round trip, corpus timing, and `constants.rs`, which writes `app/src/generated/constants.ts` |
