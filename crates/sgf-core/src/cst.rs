@@ -4,11 +4,16 @@
 //! needs text takes the source explicitly. Structure comes from brace
 //! counting only; indentation is never consulted.
 
+mod lines;
+mod maths;
+
 use std::borrow::Cow;
 
 use crate::lexer::{self, Mode, Token, TokenKind};
 use crate::message::Message;
 use crate::span::Span;
+pub use lines::{eol_at, eol_in, indent_of, line_end, line_start, with_eol};
+pub use maths::{continuation, statement_span, written, written_key};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Node {
@@ -455,119 +460,9 @@ impl Node {
     }
 }
 
-/// The text of `children[at]`'s scalar value. Inline maths written with spaces, `@[ 4 * x ]`, parses as
-/// `@[` and then one list item per word up to `]`, so those items are joined back onto it.
-pub fn written<'a>(children: &[Node], at: usize, src: &'a [u8]) -> Option<Cow<'a, str>> {
-    let first = children.get(at)?.scalar_str(src)?;
-    let words = continuation(children, at, src);
-    if words == 0 {
-        return children[at].text(src);
-    }
-    let mut text = first.to_owned();
-    for item in &children[at + 1..=at + words] {
-        text.push(' ');
-        text.push_str(item.scalar_str(src).unwrap_or_default());
-    }
-    Some(Cow::Owned(text))
-}
-
-/// The scalar value of the first child of `node` named `key`, as [`written`] reads it.
-pub fn written_key<'a>(node: &Node, key: &str, src: &'a [u8]) -> Option<Cow<'a, str>> {
-    let children = node.children();
-    let at = children
-        .iter()
-        .position(|child| child.key_str(src) == Some(key))?;
-    written(children, at, src)
-}
-
-/// How many keyless statements after `children[at]` are the rest of its inline maths written
-/// with spaces, up to the word that ends in `]`; none when it is not one or never closes.
-pub fn continuation(children: &[Node], at: usize, src: &[u8]) -> usize {
-    let Some(first) = children.get(at).and_then(|child| child.scalar_str(src)) else {
-        return 0;
-    };
-    if !first.starts_with("@[") || first.ends_with(']') {
-        return 0;
-    }
-    for (n, item) in children[at + 1..].iter().enumerate() {
-        let Some(word) = item.key.map_or_else(|| item.scalar_str(src), |_| None) else {
-            return 0;
-        };
-        if word.ends_with(']') {
-            return n + 1;
-        }
-    }
-    0
-}
-
-/// `children[at]` as written: the statement itself, and the rest of its inline maths when it
-/// is written with spaces.
-pub fn statement_span(children: &[Node], at: usize, src: &[u8]) -> Span {
-    let last = at + continuation(children, at, src);
-    Span::new(children[at].span().start, children[last].span().end)
-}
-
 fn unquote(bytes: &[u8]) -> &[u8] {
     match bytes {
         [b'"', inner @ .., b'"'] => inner,
         _ => bytes,
     }
-}
-
-/// Offset of the first byte of the line containing `offset`.
-pub fn line_start(src: &[u8], offset: usize) -> usize {
-    let offset = offset.min(src.len());
-    memchr::memrchr(b'\n', &src[..offset]).map_or(0, |i| i + 1)
-}
-
-/// Offset just past the next `\n` at or after `offset`, or `src.len()`.
-pub fn line_end(src: &[u8], offset: usize) -> usize {
-    let offset = offset.min(src.len());
-    memchr::memchr(b'\n', &src[offset..]).map_or(src.len(), |i| offset + i + 1)
-}
-
-/// The line ending of the line containing `offset`: `\r\n` when it ends that way, else
-/// `\n`. Past the last line end of `src` the line before gives it, and text with no line
-/// end at all is read as LF.
-pub fn eol_at(src: &[u8], offset: usize) -> &'static [u8] {
-    eol_in(src, offset).unwrap_or(b"\n")
-}
-
-/// [`eol_at`], or `None` when `src` holds no line end to read it from.
-pub fn eol_in(src: &[u8], offset: usize) -> Option<&'static [u8]> {
-    let offset = offset.min(src.len());
-    let at = memchr::memchr(b'\n', &src[offset..])
-        .map(|i| offset + i)
-        .or_else(|| memchr::memrchr(b'\n', &src[..offset]))?;
-    Some(if at > 0 && src[at - 1] == b'\r' {
-        b"\r\n"
-    } else {
-        b"\n"
-    })
-}
-
-/// `text` with every `\n` that no `\r` precedes written as `eol`.
-pub fn with_eol(text: &[u8], eol: &[u8]) -> Vec<u8> {
-    if eol == b"\n" {
-        return text.to_vec();
-    }
-    let mut out = Vec::with_capacity(text.len() + text.len() / 16);
-    for (i, &b) in text.iter().enumerate() {
-        if b == b'\n' && (i == 0 || text[i - 1] != b'\r') {
-            out.extend_from_slice(eol);
-        } else {
-            out.push(b);
-        }
-    }
-    out
-}
-
-/// The run of tabs and spaces at the start of the line containing `offset`.
-pub fn indent_of(src: &[u8], offset: usize) -> &[u8] {
-    let start = line_start(src, offset);
-    let len = src[start..]
-        .iter()
-        .take_while(|&&b| b == b'\t' || b == b' ')
-        .count();
-    &src[start..start + len]
 }

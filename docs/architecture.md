@@ -74,7 +74,7 @@ The document model. It knows nothing about a UI.
 | `document.rs` | A loaded document (original bytes, index, overlay), and whether it is a save or a scenario |
 | `scan.rs` | The index, built in one pass: the span of every statement and id-keyed block |
 | `lexer.rs` | Tokens: bare and quoted scalars, braces, equals |
-| `cst.rs` | A concrete syntax tree for the statements an edit has to read |
+| `cst.rs`, `cst/` | A concrete syntax tree for the statements an edit has to read |
 | `span.rs` | Byte ranges |
 | `keys.rs` | The statement keys the formats read |
 | **Editing** | |
@@ -93,7 +93,7 @@ The document model. It knows nothing about a UI.
 | `prepare/` | Preparing a scenario for a new game: the rows its systems sort into, the choices each row offers, the presets, and the one batch that writes a set of choices. Which systems stand in each row is sgf-gamedata's `prepare.rs` |
 | `export/` | Writes a save's galaxy out as a scenario, as a draft with a report. `policy.rs` decides what is kept. `paint/` adds the Paint a Galaxy header, seats and fallen empire zones |
 | `backup.rs`, `backup/` | The backups beside a saved file: which are kept (the original, the three newest and four spread over the rest), listing them and putting one back. `backup/records.rs` keeps what each save changed, in a file outside the save folder |
-| `library.rs` | Where this machine keeps its saves, and what each campaign folder holds, for the Open screen |
+| `library.rs`, `library/` | Where this machine keeps its saves, and what each campaign folder holds, for the Open screen |
 | **Tooling** | |
 | `views/` | The IPC types. ts-rs exports them to `app/src/generated` |
 | `shape.rs` | Every key path of a gamestate with its count, and the difference between two |

@@ -214,11 +214,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         600,
         "The command line's arguments: every command, what it takes and how each value is read.",
     ),
-    ("crates/sgf-core/src/archive/replace.rs", 700, FIRST_DAY),
-    ("crates/sgf-core/src/backup.rs", 700, FIRST_DAY),
-    ("crates/sgf-core/src/cst.rs", 600, FIRST_DAY),
     ("crates/sgf-core/src/document.rs", 700, FIRST_DAY),
-    ("crates/sgf-core/src/emit/system.rs", 700, FIRST_DAY),
     ("crates/sgf-core/src/format/save/alloc.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/format/save/details/extract.rs",
@@ -302,8 +298,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         1000,
         "A table with a row for each path in a save that the editor reads or writes.",
     ),
-    ("crates/sgf-core/src/library.rs", 600, FIRST_DAY),
-    ("crates/sgf-core/src/message.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/ops/edit.rs",
         700,
@@ -325,19 +319,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split by subject: the map, bodies, megastructures, empires and leaders.",
     ),
     ("crates/sgf-core/src/overlay.rs", 600, FIRST_DAY),
-    ("crates/sgf-core/src/prepare/mod.rs", 600, FIRST_DAY),
-    (
-        "crates/sgf-core/src/projections/galaxy/mod.rs",
-        600,
-        FIRST_DAY,
-    ),
-    (
-        "crates/sgf-core/src/scan.rs",
-        800,
-        "One scanner and the index it builds, with its unit tests.",
-    ),
-    ("crates/sgf-core/src/search.rs", 600, FIRST_DAY),
-    ("crates/sgf-core/src/validate/mod.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/validate/references/read.rs",
         800,
