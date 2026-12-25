@@ -1,0 +1,399 @@
+.pl-dep-remove {
+  padding: 0 4px;
+  font-size: var(--text-hint);
+  line-height: 16px;
+  color: var(--fg-soft);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.pl-dep-remove:hover {
+  color: var(--warn);
+  border-color: var(--border);
+}
+
+.pl-dep-add {
+  padding: 6px 2px 2px;
+}
+
+/* Only the list scrolls: it takes what the rest leaves of the picker's fixed height. */
+.dp {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin: 6px 0 2px;
+  padding: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.dp > * {
+  flex: none;
+}
+
+.dp-head {
+  display: flex;
+  gap: 6px;
+}
+
+.dp-head input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.dp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+/* A drop-down on the chip line: its label, then a chip that opens its choices. */
+.dp-chip-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--text-hint);
+  color: var(--fg-muted);
+}
+
+.dp-chip-menu .icon-picker {
+  min-width: 0;
+}
+
+.dp-chip-menu .icon-picker-trigger.dp-chip {
+  min-width: 0;
+  padding: 1px 7px;
+  color: var(--fg);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.dp-chip-menu .icon-picker-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dp-chip-menu.on .icon-picker-trigger.dp-chip,
+.dp-chip-menu .icon-picker-trigger.dp-chip:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.dp-added {
+  margin: 0 0 4px;
+  font-size: var(--text-hint);
+  color: var(--ins-ok);
+}
+
+.dp > .dp-list {
+  flex: 1 1 0;
+  min-height: 96px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.dp-group {
+  padding: 6px 2px 2px;
+  font-size: var(--text-small);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
+
+.dp-empty {
+  padding: 6px 2px;
+}
+
+.dp-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: center;
+  padding: 3px 2px;
+  border-radius: 3px;
+}
+
+.dp-row.active {
+  background: var(--bg-panel);
+}
+
+.dp-row.off {
+  opacity: 0.5;
+}
+
+.dp-art img {
+  display: block;
+  width: 32px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.dp-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dp-text .l2 {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-hint);
+  color: var(--fg-soft);
+}
+
+/* A row's own line, cut after two; its card has the whole of it. */
+.dp-line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.dp-amounts {
+  display: flex;
+  gap: 3px;
+}
+
+/* A family's amounts take a line of their own under its name, wrapping across the row. */
+.dp-row.family {
+  grid-template-columns: 32px minmax(0, 1fr);
+  row-gap: 3px;
+}
+
+.dp-row.family .dp-art {
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+
+.dp-row.family .dp-amounts {
+  grid-column: 2;
+  flex-wrap: wrap;
+}
+
+.dp-text .l1,
+.dp-text .l2 {
+  overflow-wrap: anywhere;
+}
+
+/* Under the picker's list, one height for every row; a long description scrolls. */
+.dp > .dp-card.under {
+  height: 9em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pl-mod {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 8px;
+  align-items: center;
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--ins-rule);
+}
+
+.pl-mod-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--fg-muted);
+}
+
+.pl-mod-icon img {
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+}
+
+.dp-parts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+
+/* Side by side with no gap, so the card doesn't flicker between two, and as large before an icon
+   loads as after, so no row moves under the pointer. */
+.dp-parts > span {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 0 3px 3px 0;
+}
+
+.dp-parts img {
+  display: block;
+  width: 29px;
+  height: 29px;
+}
+
+.pl-mod .l1 {
+  display: block;
+  font-size: var(--text-control);
+}
+
+.pl-mod .l2 {
+  display: block;
+  margin-top: 1px;
+  font-size: var(--text-small);
+  color: var(--fg-soft);
+}
+
+.pl-mod .l2.warn {
+  color: var(--warn);
+}
+
+.pl-anomaly-desc {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--text-small);
+  line-height: 1.4;
+  color: var(--fg-muted);
+  white-space: normal;
+}
+
+.pl-mod .l3 {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--text-small);
+  line-height: 1.35;
+  color: var(--fg-muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pl-mod:has(.l3) {
+  align-items: start;
+}
+
+.pl-dep .mono,
+.pl-mod .mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+
+.pl-mod:has(.pl-mod-remove) {
+  grid-template-columns: 28px 1fr auto;
+}
+
+/* Every list of what a roll can give: an icon column, a name column, the bar, and the share at the
+   right. A deposit row leaves its name column empty and has a card on hover. */
+.pl-pool-list {
+  display: grid;
+  grid-template-columns: 22px minmax(0, max-content) minmax(40px, 1fr) 34px;
+  gap: 2px 8px;
+  align-items: center;
+  font-size: var(--text-note);
+}
+
+.pl-pool-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 2px;
+  border-radius: 3px;
+  outline: none;
+}
+
+.pl-pool-row[tabindex]:hover,
+.pl-pool-row[tabindex]:focus-visible,
+button.pl-pool-row:hover,
+button.pl-pool-row:focus-visible {
+  background: var(--bg-elevated);
+}
+
+.pl-pool-row > .dp-card.under {
+  grid-column: 1 / -1;
+}
+
+.pl-pool-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pl-pool-icon .gi {
+  width: 16px;
+  height: 16px;
+}
+
+.pl-pool-name {
+  max-width: 12em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pl-pool-track {
+  display: flex;
+  height: 14px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  transition: background 80ms;
+}
+
+.pl-pool-row[tabindex]:hover .pl-pool-track,
+button.pl-pool-row:hover .pl-pool-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pl-pool-bar {
+  display: flex;
+  gap: 2px;
+  min-width: 3px;
+  height: 100%;
+}
+
+.pl-pool-seg {
+  flex-basis: 0;
+  min-width: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  font-size: var(--text-fine);
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pl-pool-chance {
+  text-align: right;
+  white-space: nowrap;
+}
+
+button.pl-pool-row {
+  width: 100%;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.pl-pool-row[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
