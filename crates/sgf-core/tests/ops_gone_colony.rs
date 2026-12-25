@@ -210,11 +210,57 @@ fn a_ship_whose_colony_is_gone_takes_none_to_another_system() {
     assert!(!system.contains("ship_colonies="), "{system}");
 }
 
+/// Planet 21 of the 4.5 sample, under country 1's mining station in its home system.
+#[test]
+fn a_planet_whose_colony_is_gone_goes_with_its_station_to_another_empire() {
+    let mut session =
+        open_edited_sample(SAMPLE_4_5, |gamestate, _| name_colony(gamestate, 21, 999));
+    let held = |session: &Session| {
+        let planet = planet_text(session, 21);
+        assert!(planet.contains("\n\t\t\tcolony=999\n"), "{planet}");
+        let controller = planet
+            .lines()
+            .find_map(|line| line.strip_prefix("\t\t\tcontroller="))
+            .expect("its controller")
+            .to_owned();
+        let [from, to] = [1, 0].map(|country| controlled_planets(session, country));
+        (controller, from, to)
+    };
+    let of_1 = vec![18, 15, 26, 17, 20, 19, 27, 24, 21];
+    let of_0 = vec![2, 0, 14, 13, 10, 8];
+    assert_eq!(held(&session), ("1".to_owned(), of_1, of_0));
+
+    let country = Some(0);
+    session
+        .apply(Op::SetSystemOwner {
+            system: 463,
+            country,
+        })
+        .expect("hand the system over");
+    let of_0 = vec![2, 0, 14, 13, 10, 8, 15, 17, 18, 19, 20, 21, 24, 26, 27];
+    assert_eq!(held(&session), ("0".to_owned(), Vec::new(), of_0));
+
+    session.undo().expect("undo").expect("an op to undo");
+    assert!(holds(&session, session.doc().original()), "undo drifted");
+}
+
+/// Country `id`'s `controlled_planets`, in the save's order.
+fn controlled_planets(session: &Session, id: u32) -> Vec<u32> {
+    let country = entity_text(session, EntityKind::Country, id);
+    let (_, list) = country
+        .split_once("\n\t\tcontrolled_planets=\n\t\t{")
+        .expect("the list");
+    let (list, _) = list.split_once('}').expect("the list's end");
+    list.split_whitespace()
+        .map(|id| id.parse().expect("an id"))
+        .collect()
+}
+
 /// Write planet `planet`, which has no colony, as naming colony `colony`.
 fn name_colony(gamestate: &mut String, planet: u32, colony: u32) {
-    let start = gamestate
-        .find(&format!("\n\t\t{planet}=\n"))
-        .expect("the planet");
+    let table = gamestate.find("\nplanets=\n").expect("the planets");
+    let row = format!("\n\t\t{planet}=\n");
+    let start = table + gamestate[table..].find(&row).expect("the planet");
     let class = "\n\t\t\tplanet_class=";
     let at = start + gamestate[start..].find(class).expect("its class");
     gamestate.insert_str(at, &format!("\n\t\t\tcolony={colony}"));
