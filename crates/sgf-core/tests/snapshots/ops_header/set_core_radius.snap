@@ -1,9 +1,8 @@
 ---
-source: crates/sgf-core/tests/ops_header.rs
-expression: "report(&session, &result)"
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
 ---
 Set header core_radius to 25
-inverse: SetHeaderField { key: "core_radius", value: Some("10") }
 
 --- scenario
 +++ scenario

@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved megastructure #17 (habitat_minor_orbital) in Vinh #174 from Vinh III #517 to Vinh II #516
-inverse: RestoreEntities "Undid: Moved megastructure #17 (habitat_minor_orbital) in Vinh #174 from Vinh III #517 to Vinh II #516"
-  Planet 516 (551 bytes)
-  Planet 517 (1020 bytes)
-  Megastructure 17 (207 bytes)
 
 --- gamestate
 +++ gamestate

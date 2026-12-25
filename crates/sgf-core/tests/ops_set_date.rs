@@ -236,7 +236,6 @@ fn every_dated_value_of_each_sample_moves_a_century_and_back() {
             result.entry.description.to_string(),
             format!("Moved the date from {from} to {to}")
         );
-        assert_eq!(result.inverse, Op::SetDate { date: from });
         let after = current(&session);
         let moved = assert_moved(&before, &after, 36_000);
         assert_eq!(moved["date"], (1, format!("\"{from}\" -> \"{to}\"")));
@@ -246,9 +245,11 @@ fn every_dated_value_of_each_sample_moves_a_century_and_back() {
         assert_eq!(meta.keys().collect::<Vec<_>>(), ["date"], "{name}: meta");
         assert_eq!(ages(&session), before_ages, "{name}: ages");
 
-        session.apply(result.inverse).expect("move back");
-        assert!(holds(&session, &before), "{name}: the inverse");
-        assert_eq!(session.doc().meta(), before_meta, "{name}: the inverse");
+        session
+            .apply(Op::SetDate { date: from })
+            .expect("move back");
+        assert!(holds(&session, &before), "{name}: moved back");
+        assert_eq!(session.doc().meta(), before_meta, "{name}: moved back");
     }
 }
 
@@ -304,7 +305,7 @@ fn every_other_op_applies_after_the_date_moves() {
         for op in ops {
             let name = op.name();
             session
-                .apply_inverse(op)
+                .apply(op)
                 .unwrap_or_else(|e| panic!("the date, then {name}: {e}"));
             session.undo().expect("undo").expect("an op to undo");
             assert!(holds(&session, &moved), "the date, then {name}, undone");
@@ -324,7 +325,7 @@ fn the_date_moves_what_every_other_op_wrote() {
         let opened = current(&session);
         let mut steps = 1;
         for op in ops {
-            match session.apply_inverse(op) {
+            match session.apply(op) {
                 Ok(_) => steps += 1,
                 Err(_) => refused += 1,
             }
@@ -357,7 +358,6 @@ fn a_flag_added_after_the_move_is_dated_by_it() {
             .apply(Op::AddFlag {
                 holder,
                 name: name.to_owned(),
-                value: None,
             })
             .expect("add a flag");
         let system = &session.graph().systems[&ALARI];
@@ -429,7 +429,6 @@ fn moves_among_other_edits_undo_and_redo_step_by_step() {
     let flag = |name: &str| Op::AddFlag {
         holder: FlagHolder::Country { country: 0 },
         name: name.to_owned(),
-        value: None,
     };
     let mut session = late_game();
     let mut steps = vec![(current(&session), session.doc().meta().to_vec())];
@@ -473,7 +472,6 @@ fn a_date_beside_a_tables_rows_moves_and_the_rows_stay_editable() {
         .apply(Op::AddFlag {
             holder: FlagHolder::Country { country: 0 },
             name: "sgf_later".to_owned(),
-            value: None,
         })
         .expect("flag country 0");
     let text = String::from_utf8(current(&session)).expect("utf-8");

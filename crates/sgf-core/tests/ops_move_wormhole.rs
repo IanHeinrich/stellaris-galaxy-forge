@@ -31,16 +31,6 @@ fn a_wormhole_moved_about_its_star() {
         "Moved the wormhole in Ferragon #489 from 459.55 at 89.48° to 300 at 45°, \
          linked to Aulderaan #152"
     );
-    let Op::MoveWormhole {
-        wormhole: 1,
-        radius,
-        angle,
-    } = result.inverse
-    else {
-        panic!("a move back, not {:?}", result.inverse);
-    };
-    assert!((radius - 459.547_75).abs() < 1e-3, "{radius}");
-    assert!((angle - 89.476).abs() < 1e-3, "{angle}");
     assert_eq!(result.details_stale, [489]);
     assert_eq!(
         wormholes(&session, 489),

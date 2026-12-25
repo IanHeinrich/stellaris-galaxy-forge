@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Raised leader #687865873 from level 2 to 12
-inverse: RestoreEntities "Undid: Raised leader #687865873 from level 2 to 12"
-  Leader 687865873 (969 bytes)
 
 --- gamestate
 +++ gamestate

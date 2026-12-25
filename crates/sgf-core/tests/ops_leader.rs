@@ -1,6 +1,5 @@
 //! A leader's level, age and name on the sample saves: the diff each change writes is
-//! snapshotted, the leader reads as changed, and the inverse and undo write the original bytes
-//! back.
+//! snapshotted, the leader reads as changed, and undo writes the original bytes back.
 
 use sgf_core::entity::views::{EntityAddr, EntityKind};
 use sgf_core::entity::{get_entity_source, get_leaders};
@@ -58,63 +57,33 @@ pub fn read(session: &Session, leader: u32) -> LeaderView {
         .unwrap_or_else(|| panic!("leader {leader}"))
 }
 
-/// Round-trip and snapshot `op` on `session`, then check that its inverse writes the original
-/// bytes and is the same op exactly when `same_op`. Returns the player's `leader` as edited.
+/// Round-trip and snapshot `op` on `session`, then check that undo writes the original bytes.
+/// Returns the player's `leader` as edited.
 #[track_caller]
-pub fn change(
-    mut session: Session,
-    op: Op,
-    leader: u32,
-    same_op: bool,
-    snapshot: &str,
-) -> LeaderView {
-    let result = snapshot_step(&mut session, snapshot, op.clone());
+pub fn change(mut session: Session, op: Op, leader: u32, snapshot: &str) -> LeaderView {
+    snapshot_step(&mut session, snapshot, op);
     let edited = read(&session, leader);
-    undone_by_inverse(session, &op, result.inverse, same_op, snapshot);
+    undone(session, snapshot);
     edited
 }
 
 #[track_caller]
-fn undone_by_inverse(mut session: Session, op: &Op, inverse: Op, same_op: bool, what: &str) {
-    assert_eq!(
-        inverse.name() == op.name(),
-        same_op,
-        "{what}: the inverse is {inverse:?}"
-    );
-    assert!(same_op || matches!(inverse, Op::RestoreEntities { .. }));
-    session.apply_inverse(inverse).expect("the inverse");
+fn undone(mut session: Session, what: &str) {
+    session.undo().expect("undo").expect("the edit");
     assert!(holds(&session, session.doc().original()), "{what}");
 }
 
 #[test]
 fn a_raised_leader_keeps_its_experience_and_a_lowered_one_loses_it() {
-    let raised = change(
-        open_4_6(),
-        level(RULER_4_6, 5),
-        RULER_4_6,
-        true,
-        "raised_4_6",
-    );
+    let raised = change(open_4_6(), level(RULER_4_6, 5), RULER_4_6, "raised_4_6");
     assert_eq!((raised.level, raised.experience), (5, 0.0));
-    let raised = change(open(), level(SCIENTIST, 12), SCIENTIST, false, "raised_4_4");
+    let raised = change(open(), level(SCIENTIST, 12), SCIENTIST, "raised_4_4");
     assert_eq!((raised.level, raised.experience), (12, 723.0));
-    let lowered = change(open(), level(SCIENTIST, 1), SCIENTIST, false, "lowered_4_4");
+    let lowered = change(open(), level(SCIENTIST, 1), SCIENTIST, "lowered_4_4");
     assert_eq!((lowered.level, lowered.experience), (1, 0.0));
-    let raised = change(
-        open_4_5(),
-        level(RULER_4_5, 3),
-        RULER_4_5,
-        false,
-        "raised_4_5",
-    );
+    let raised = change(open_4_5(), level(RULER_4_5, 3), RULER_4_5, "raised_4_5");
     assert_eq!((raised.level, raised.experience), (3, 168.0));
-    let lowered = change(
-        open_3_4(),
-        level(RULER_3_4, 1),
-        RULER_3_4,
-        false,
-        "lowered_3_4",
-    );
+    let lowered = change(open_3_4(), level(RULER_3_4, 1), RULER_3_4, "lowered_3_4");
     assert_eq!((lowered.level, lowered.experience), (1, 0.0));
 }
 
@@ -122,19 +91,16 @@ fn a_raised_leader_keeps_its_experience_and_a_lowered_one_loses_it() {
 fn an_age_is_the_one_the_leader_has_today() {
     // On 2206.11.16 the 4.4 sample is six whole years past the leader's date.
     assert_eq!(read(&open(), SCIENTIST).age, 37);
-    let older = change(open(), age(SCIENTIST, 60), SCIENTIST, true, "older_4_4");
+    let older = change(open(), age(SCIENTIST, 60), SCIENTIST, "older_4_4");
     assert_eq!(older.age, 60);
-    let least = change(open(), age(SCIENTIST, 6), SCIENTIST, true, "least_4_4");
+    let least = change(open(), age(SCIENTIST, 6), SCIENTIST, "least_4_4");
     assert_eq!(least.age, 6);
     for (session, ruler, snapshot) in [
         (open_3_4(), RULER_3_4, "older_3_4"),
         (open_4_5(), RULER_4_5, "older_4_5"),
         (open_4_6(), RULER_4_6, "older_4_6"),
     ] {
-        assert_eq!(
-            change(session, age(ruler, 70), ruler, true, snapshot).age,
-            70
-        );
+        assert_eq!(change(session, age(ruler, 70), ruler, snapshot).age, 70);
     }
 }
 
@@ -145,7 +111,7 @@ fn a_leader_younger_than_the_years_since_its_date_gets_a_birthday() {
         (open(), SCIENTIST, 0, "newborn_4_4"),
         (open_4_5(), RULER_4_5, 0, "newborn_4_5"),
     ] {
-        let edited = change(session, age(leader, young), leader, false, snapshot);
+        let edited = change(session, age(leader, young), leader, snapshot);
         assert_eq!(edited.age, young, "{snapshot}");
     }
 
@@ -153,10 +119,9 @@ fn a_leader_younger_than_the_years_since_its_date_gets_a_birthday() {
     let mut session = open();
     session.apply(age(SCIENTIST, 5)).expect("young");
     let young = current(&session);
-    let older = session.apply(age(SCIENTIST, 25)).expect("older");
+    session.apply(age(SCIENTIST, 25)).expect("older");
     assert_eq!(read(&session, SCIENTIST).age, 25);
-    assert_eq!(older.inverse, age(SCIENTIST, 5));
-    session.apply(older.inverse).expect("young again");
+    session.apply(age(SCIENTIST, 5)).expect("young again");
     assert!(holds(&session, &young));
 }
 
@@ -226,7 +191,7 @@ fn days_in_which_a_leader_did_not_age_are_not_counted() {
 
 #[test]
 fn a_frozen_leader_becomes_the_age_asked_for_and_keeps_its_frozen_days() {
-    for (what, days, asked, same_op) in [
+    for (what, days, asked, date_kept) in [
         ("fewer than have passed", 720, 60, true),
         ("fewer, and young", 720, 2, false),
         ("part of a year", 100, 3, false),
@@ -236,15 +201,12 @@ fn a_frozen_leader_becomes_the_age_asked_for_and_keeps_its_frozen_days() {
         ("just the years that count", 720, 4, true),
     ] {
         let mut session = frozen(80, "2200.01.01", days);
-        let was = read(&session, SCIENTIST).age;
-        let op = age(SCIENTIST, asked);
-        let result = session.apply(op.clone()).expect(what);
+        session.apply(age(SCIENTIST, asked)).expect(what);
         assert_eq!(read(&session, SCIENTIST).age, asked, "{what}");
         let text = leader_text(&session);
         assert!(text.contains(&format!("days_frozen={days}\n")), "{what}");
-        if same_op {
+        if date_kept {
             assert!(text.contains("date=\t\t\"2200.01.01\""), "{what}: {text}");
-            assert_eq!(result.inverse, age(SCIENTIST, was), "{what}");
         }
         for date in ["2206.11.17", "2300.05.05", "2199.01.01"] {
             move_to(&mut session, date);
@@ -253,7 +215,7 @@ fn a_frozen_leader_becomes_the_age_asked_for_and_keeps_its_frozen_days() {
         for _ in 0..3 {
             session.undo().expect("undo").expect("a move to undo");
         }
-        undone_by_inverse(session, &op, result.inverse, same_op, what);
+        undone(session, what);
     }
 }
 
@@ -298,7 +260,7 @@ fn a_name_is_written_as_typed_wherever_the_leader_has_it() {
         (open_4_6(), RULER_4_6, "renamed_4_6"),
     ] {
         let name = "Ada Lovelace";
-        let renamed = change(session, rename(ruler, name), ruler, false, snapshot);
+        let renamed = change(session, rename(ruler, name), ruler, snapshot);
         assert_eq!(renamed.name.key, name);
         assert!(renamed.name.literal && renamed.name.variables.is_empty());
     }
@@ -307,7 +269,6 @@ fn a_name_is_written_as_typed_wherever_the_leader_has_it() {
         open(),
         rename(SCIENTIST, "Grace"),
         SCIENTIST,
-        false,
         "renamed_without_design",
     );
     assert_eq!(renamed.name.key, "Grace");
@@ -315,9 +276,10 @@ fn a_name_is_written_as_typed_wherever_the_leader_has_it() {
     let mut session = open_4_6();
     session.apply(rename(RULER_4_6, "Ada")).expect("rename");
     let ada = current(&session);
-    let result = session.apply(rename(RULER_4_6, "Grace")).expect("again");
-    assert_eq!(result.inverse, rename(RULER_4_6, "Ada"));
-    session.apply(result.inverse).expect("back to Ada");
+    session.apply(rename(RULER_4_6, "Grace")).expect("again");
+    session
+        .apply(rename(RULER_4_6, "Ada"))
+        .expect("back to Ada");
     assert!(holds(&session, &ada));
 }
 
@@ -413,77 +375,56 @@ pub fn rewritten_with(edit: impl FnOnce(&str) -> String) -> Session {
 }
 
 #[test]
-fn an_inverse_is_the_same_op_only_where_that_writes_the_old_bytes() {
+fn an_edit_of_an_oddly_written_leader_undoes_to_its_old_bytes() {
     let experience = "\t\texperience=723\n";
-    for (what, from, to, op, same_op) in [
-        ("no experience", experience, "", level(SCIENTIST, 5), true),
-        ("none to lose", experience, "", level(SCIENTIST, 1), true),
-        (
-            "a padded level",
-            "level=2",
-            "level=02",
-            level(SCIENTIST, 5),
-            false,
-        ),
-        (
-            "a padded age",
-            "age=31",
-            "age=031",
-            age(SCIENTIST, 50),
-            false,
-        ),
+    for (what, from, to, op) in [
+        ("no experience", experience, "", level(SCIENTIST, 5)),
+        ("none to lose", experience, "", level(SCIENTIST, 1)),
+        ("a padded level", "level=2", "level=02", level(SCIENTIST, 5)),
+        ("a padded age", "age=31", "age=031", age(SCIENTIST, 50)),
         (
             "a date after today",
             "\"2200.01.01\"",
             "\"2300.01.01\"",
             age(SCIENTIST, 50),
-            false,
         ),
         (
             "a birthday kept",
             "\"2200.01.01\"",
             "\"2150.01.01\"",
             age(SCIENTIST, 90),
-            true,
         ),
         (
             "a name with a quote",
             TWO_PART_NAME,
             "{ key=\"Ada \\\"Countess\\\" Lovelace\" literal=yes }",
             rename(SCIENTIST, "Grace"),
-            false,
         ),
         (
             "an empty name",
             TWO_PART_NAME,
             "{ key=\"\" literal=yes }",
             rename(SCIENTIST, "Grace"),
-            false,
         ),
         (
             "a typed name",
             TWO_PART_NAME,
             "{ key=\"Ada\" literal=yes }",
             rename(SCIENTIST, "Grace"),
-            true,
         ),
     ] {
         let mut session = rewritten(from, to);
-        let result = session
-            .apply(op.clone())
-            .unwrap_or_else(|e| panic!("{what}: {e}"));
-        undone_by_inverse(session, &op, result.inverse, same_op, what);
+        session.apply(op).unwrap_or_else(|e| panic!("{what}: {e}"));
+        undone(session, what);
     }
 
-    // The sample's experience would call for the whole leader by itself.
     let mut session = rewritten_with(|leader| {
         leader
             .replacen(experience, "", 1)
             .replacen("level=2", "level=0", 1)
     });
-    let op = level(SCIENTIST, 5);
-    let result = session.apply(op.clone()).expect("raise from 0");
-    undone_by_inverse(session, &op, result.inverse, false, "a level of 0");
+    session.apply(level(SCIENTIST, 5)).expect("raise from 0");
+    undone(session, "a level of 0");
 }
 
 #[test]

@@ -39,7 +39,7 @@ use crate::format::{self, Format};
 use crate::keys::scenario as keys;
 use crate::lexer::{self, Mode};
 use crate::message::Message;
-use crate::ops::{DetailsReach, Op, OpError, Plan, Planned, Subject};
+use crate::ops::{DetailsReach, Op, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{
     Galaxy, GalaxyGraph, Lane, Nebula, ProjectionError, SpawnModifier, SystemNode, lane_length,
@@ -211,7 +211,7 @@ impl Format for Scenario {
         Ok(follow(doc, graph, &changes)?)
     }
 
-    fn write(&self, plan: &mut Plan, session: &Session, op: &Op) -> Result<Planned, OpError> {
+    fn write(&self, plan: &mut Plan, session: &Session, op: &Op) -> Result<Message, OpError> {
         write::write(plan, session, op)
     }
 

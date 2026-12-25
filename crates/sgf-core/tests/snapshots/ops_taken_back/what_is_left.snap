@@ -1,0 +1,2415 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+## RemoveLane (Save): a new lane goes last
+
+--- before
++++ after
+@@ -28868,11 +28868,6 @@
+ 		{
+ 			
+ 			{
+-				to=752
+-				length=33
+-			}
+- 
+-			{
+ 				to=200
+ 				length=27
+ 			}
+@@ -28892,6 +28887,11 @@
+ 				length=17
+ 			}
+  
++			{
++				to=752
++				length=33
++			}
++ 
+ 		}
+ 		flags=
+ 		{
+@@ -80038,11 +80038,6 @@
+ 		{
+ 			
+ 			{
+-				to=0
+-				length=33
+-			}
+- 
+-			{
+ 				to=323
+ 				length=21
+ 			}
+@@ -80052,6 +80047,11 @@
+ 				length=19
+ 			}
+  
++			{
++				to=0
++				length=33
++			}
++ 
+ 		}
+ 		discovery=
+ 		{
+
+## RemoveLane (Scenario): a new lane goes last
+
+--- before
++++ after
+@@ -45,7 +45,6 @@
+ 	system = { id = "11" position = { x = -150 y = -30 } effect = { spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } add_modifier = { modifier = "pulsar_radiation" days = -1 } } }
+ 	system = { id = "12" position = { x = 120 y = 150 } name = "High Seat" initializer = painted_galaxy_rl_basic effect = { set_star_flag = painted_galaxy_automatic_initializer set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_se set_star_flag = painted_galaxy_fe_spawn_materialist set_star_flag = painted_galaxy_fe_spawn_distance_60 set_star_flag = painted_galaxy_fe_spawn_preferred set_star_flag = painted_galaxy_fe_spawn_fallback } }
+ 	system = { id = "13" position = { x = -120 y = 150 } name = "Low Seat" effect = { set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster } }
+-	add_hyperlane = { from = "0" to = "5" }
+ 	add_hyperlane = { from = "0" to = "6" }
+ 	add_hyperlane = { from = "5" to = "1" }
+ 	add_hyperlane = { from = "6" to = "4" }
+@@ -63,4 +62,5 @@
+ 	prevent_hyperlane = { from = "10" to = "12" }
+ 	nebula = { name = " " position = { x = 0 y = 100 } radius = 30 }
+ 	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
++	add_hyperlane = { from = "0" to = "5" }
+ }
+
+## RemoveLanes (Save): a new lane goes last
+
+--- before
++++ after
+@@ -28868,28 +28868,28 @@
+ 		{
+ 			
+ 			{
+-				to=752
+-				length=33
++				to=86
++				length=27
+ 			}
+  
+ 			{
+-				to=200
+-				length=27
++				to=64
++				length=21
+ 			}
+  
+ 			{
+-				to=86
+-				length=27
++				to=246
++				length=17
+ 			}
+  
+ 			{
+-				to=64
+-				length=21
++				to=752
++				length=33
+ 			}
+  
+ 			{
+-				to=246
+-				length=17
++				to=200
++				length=27
+ 			}
+  
+ 		}
+@@ -43029,13 +43029,13 @@
+ 			}
+  
+ 			{
+-				to=0
+-				length=27
++				to=659
++				length=25
+ 			}
+  
+ 			{
+-				to=659
+-				length=25
++				to=0
++				length=27
+ 			}
+  
+ 		}
+@@ -80038,11 +80038,6 @@
+ 		{
+ 			
+ 			{
+-				to=0
+-				length=33
+-			}
+- 
+-			{
+ 				to=323
+ 				length=21
+ 			}
+@@ -80052,6 +80047,11 @@
+ 				length=19
+ 			}
+  
++			{
++				to=0
++				length=33
++			}
++ 
+ 		}
+ 		discovery=
+ 		{
+
+## RemoveLanes (Scenario): a new lane goes last
+
+--- before
++++ after
+@@ -45,8 +45,6 @@
+ 	system = { id = "11" position = { x = -150 y = -30 } effect = { spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } add_modifier = { modifier = "pulsar_radiation" days = -1 } } }
+ 	system = { id = "12" position = { x = 120 y = 150 } name = "High Seat" initializer = painted_galaxy_rl_basic effect = { set_star_flag = painted_galaxy_automatic_initializer set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_se set_star_flag = painted_galaxy_fe_spawn_materialist set_star_flag = painted_galaxy_fe_spawn_distance_60 set_star_flag = painted_galaxy_fe_spawn_preferred set_star_flag = painted_galaxy_fe_spawn_fallback } }
+ 	system = { id = "13" position = { x = -120 y = 150 } name = "Low Seat" effect = { set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster } }
+-	add_hyperlane = { from = "0" to = "5" }
+-	add_hyperlane = { from = "0" to = "6" }
+ 	add_hyperlane = { from = "5" to = "1" }
+ 	add_hyperlane = { from = "6" to = "4" }
+ 	add_hyperlane = { from = "1" to = "10" }
+@@ -63,4 +61,6 @@
+ 	prevent_hyperlane = { from = "10" to = "12" }
+ 	nebula = { name = " " position = { x = 0 y = 100 } radius = 30 }
+ 	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
++	add_hyperlane = { from = "0" to = "5" }
++	add_hyperlane = { from = "0" to = "6" }
+ }
+
+## IsolateSystem (Save): a new lane goes last
+
+--- before
++++ after
+@@ -33459,11 +33459,6 @@
+ 		{
+ 			
+ 			{
+-				to=0
+-				length=21
+-			}
+- 
+-			{
+ 				to=246
+ 				length=19
+ 			}
+@@ -33479,6 +33474,11 @@
+ 				bridge=yes
+ 			}
+  
++			{
++				to=0
++				length=21
++			}
++ 
+ 		}
+ 		flags=
+ 		{
+@@ -34962,11 +34962,6 @@
+ 		{
+ 			
+ 			{
+-				to=0
+-				length=27
+-			}
+- 
+-			{
+ 				to=246
+ 				length=26
+ 			}
+@@ -34982,6 +34977,11 @@
+ 				bridge=yes
+ 			}
+  
++			{
++				to=0
++				length=27
++			}
++ 
+ 		}
+ 		discovery=
+ 		{
+@@ -43029,13 +43029,13 @@
+ 			}
+  
+ 			{
+-				to=0
+-				length=27
++				to=659
++				length=25
+ 			}
+  
+ 			{
+-				to=659
+-				length=25
++				to=0
++				length=27
+ 			}
+  
+ 		}
+@@ -80038,11 +80038,6 @@
+ 		{
+ 			
+ 			{
+-				to=0
+-				length=33
+-			}
+- 
+-			{
+ 				to=323
+ 				length=21
+ 			}
+@@ -80052,6 +80047,11 @@
+ 				length=19
+ 			}
+  
++			{
++				to=0
++				length=33
++			}
++ 
+ 		}
+ 		discovery=
+ 		{
+
+## IsolateSystem (Scenario): a new lane goes last
+
+--- before
++++ after
+@@ -52,10 +52,7 @@
+ 	add_hyperlane = { from = "1" to = "10" }
+ 	add_hyperlane = { from = "10" to = "2" }
+ 	add_hyperlane = { from = "2" to = "7" }
+-	add_hyperlane = { from = "7" to = "3" }
+-	add_hyperlane = { from = "3" to = "11" }
+ 	add_hyperlane = { from = "11" to = "4" }
+-	add_hyperlane = { from = "3" to = "9" }
+ 	add_hyperlane = { from = "9" to = "2" }
+ 	add_hyperlane = { from = "11" to = "8" }
+ 	add_hyperlane = { from = "1" to = "12" }
+@@ -63,4 +60,7 @@
+ 	prevent_hyperlane = { from = "10" to = "12" }
+ 	nebula = { name = " " position = { x = 0 y = 100 } radius = 30 }
+ 	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
++	add_hyperlane = { from = "3" to = "7" }
++	add_hyperlane = { from = "3" to = "11" }
++	add_hyperlane = { from = "3" to = "9" }
+ }
+
+## RemoveLanePairs (Save): a new lane goes last
+
+--- before
++++ after
+@@ -28868,11 +28868,6 @@
+ 		{
+ 			
+ 			{
+-				to=752
+-				length=33
+-			}
+- 
+-			{
+ 				to=200
+ 				length=27
+ 			}
+@@ -28892,6 +28887,11 @@
+ 				length=17
+ 			}
+  
++			{
++				to=752
++				length=33
++			}
++ 
+ 		}
+ 		flags=
+ 		{
+@@ -80038,11 +80038,6 @@
+ 		{
+ 			
+ 			{
+-				to=0
+-				length=33
+-			}
+- 
+-			{
+ 				to=323
+ 				length=21
+ 			}
+@@ -80052,6 +80047,11 @@
+ 				length=19
+ 			}
+  
++			{
++				to=0
++				length=33
++			}
++ 
+ 		}
+ 		discovery=
+ 		{
+
+## RemoveLanePairs (Scenario): a new lane goes last
+
+--- before
++++ after
+@@ -45,7 +45,6 @@
+ 	system = { id = "11" position = { x = -150 y = -30 } effect = { spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } add_modifier = { modifier = "pulsar_radiation" days = -1 } } }
+ 	system = { id = "12" position = { x = 120 y = 150 } name = "High Seat" initializer = painted_galaxy_rl_basic effect = { set_star_flag = painted_galaxy_automatic_initializer set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_se set_star_flag = painted_galaxy_fe_spawn_materialist set_star_flag = painted_galaxy_fe_spawn_distance_60 set_star_flag = painted_galaxy_fe_spawn_preferred set_star_flag = painted_galaxy_fe_spawn_fallback } }
+ 	system = { id = "13" position = { x = -120 y = 150 } name = "Low Seat" effect = { set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster } }
+-	add_hyperlane = { from = "0" to = "5" }
+ 	add_hyperlane = { from = "0" to = "6" }
+ 	add_hyperlane = { from = "5" to = "1" }
+ 	add_hyperlane = { from = "6" to = "4" }
+@@ -55,7 +54,6 @@
+ 	add_hyperlane = { from = "7" to = "3" }
+ 	add_hyperlane = { from = "3" to = "11" }
+ 	add_hyperlane = { from = "11" to = "4" }
+-	add_hyperlane = { from = "3" to = "9" }
+ 	add_hyperlane = { from = "9" to = "2" }
+ 	add_hyperlane = { from = "11" to = "8" }
+ 	add_hyperlane = { from = "1" to = "12" }
+@@ -63,4 +61,6 @@
+ 	prevent_hyperlane = { from = "10" to = "12" }
+ 	nebula = { name = " " position = { x = 0 y = 100 } radius = 30 }
+ 	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
++	add_hyperlane = { from = "0" to = "5" }
++	add_hyperlane = { from = "3" to = "9" }
+ }
+
+## IsolateSystems (Save): a new lane goes last
+
+--- before
++++ after
+@@ -33459,11 +33459,6 @@
+ 		{
+ 			
+ 			{
+-				to=0
+-				length=21
+-			}
+- 
+-			{
+ 				to=246
+ 				length=19
+ 			}
+@@ -33479,6 +33474,11 @@
+ 				bridge=yes
+ 			}
+  
++			{
++				to=0
++				length=21
++			}
++ 
+ 		}
+ 		flags=
+ 		{
+@@ -43029,13 +43029,13 @@
+ 			}
+  
+ 			{
+-				to=0
+-				length=27
++				to=659
++				length=25
+ 			}
+  
+ 			{
+-				to=659
+-				length=25
++				to=0
++				length=27
+ 			}
+  
+ 		}
+@@ -46178,11 +46178,6 @@
+ 		hyperlane=
+ 		{
+ 			
+-			{
+-				to=86
+-				length=26
+-			}
+- 
+ 			{
+ 				to=64
+ 				length=19
+@@ -46193,6 +46188,11 @@
+ 				length=17
+ 			}
+  
++			{
++				to=86
++				length=26
++			}
++ 
+ 		}
+ 		flags=
+ 		{
+@@ -80038,13 +80038,13 @@
+ 		{
+ 			
+ 			{
+-				to=0
+-				length=33
++				to=323
++				length=21
+ 			}
+  
+ 			{
+-				to=323
+-				length=21
++				to=0
++				length=33
+ 			}
+  
+ 			{
+
+## IsolateSystems (Scenario): a new lane goes last
+
+--- before
++++ after
+@@ -52,15 +52,15 @@
+ 	add_hyperlane = { from = "1" to = "10" }
+ 	add_hyperlane = { from = "10" to = "2" }
+ 	add_hyperlane = { from = "2" to = "7" }
+-	add_hyperlane = { from = "7" to = "3" }
+-	add_hyperlane = { from = "3" to = "11" }
+-	add_hyperlane = { from = "11" to = "4" }
+-	add_hyperlane = { from = "3" to = "9" }
+ 	add_hyperlane = { from = "9" to = "2" }
+-	add_hyperlane = { from = "11" to = "8" }
+ 	add_hyperlane = { from = "1" to = "12" }
+ 	add_hyperlane = { from = "4" to = "13" }
+ 	prevent_hyperlane = { from = "10" to = "12" }
+ 	nebula = { name = " " position = { x = 0 y = 100 } radius = 30 }
+ 	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
++	add_hyperlane = { from = "3" to = "7" }
++	add_hyperlane = { from = "3" to = "11" }
++	add_hyperlane = { from = "3" to = "9" }
++	add_hyperlane = { from = "11" to = "4" }
++	add_hyperlane = { from = "11" to = "8" }
+ }
+
+## NormaliseLaneLength (Save): undone only, since no edit sets a length by hand
+
+## NormaliseLaneLengths (Save): undone only, since no edit sets a length by hand
+
+## MoveNebula (Save): a system joins a nebula calm: two lose turbulent_nebula, and every member gets a new cloud
+
+--- before
++++ after
+@@ -36466,7 +36466,7 @@
+ 		planet=1663
+ 		ambient_object=
+ 		{
+-			1055 
++			1069 
+ 		}
+ 		megastructures=
+ 		{
+@@ -38805,7 +38805,7 @@
+ 		planet=1983
+ 		ambient_object=
+ 		{
+-			1051 
++			1070 
+ 		}
+ 		star_class="sc_g"
+ 		hyperlane=
+@@ -40470,7 +40470,7 @@
+ 		planet=2222
+ 		ambient_object=
+ 		{
+-			1049 
++			1071 
+ 		}
+ 		megastructures=
+ 		{
+@@ -41679,7 +41679,7 @@
+ 		planet=2405
+ 		ambient_object=
+ 		{
+-			1048 
++			1072 
+ 		}
+ 		star_class="sc_trinary_1"
+ 		hyperlane=
+@@ -41730,11 +41730,6 @@
+ 					days=-1
+ 				}
+  
+-				{
+-					modifier="turbulent_nebula"
+-					days=-1
+-				}
+- 
+ 			}
+ 		}
+ 		storm=4294967295
+@@ -52906,7 +52901,7 @@
+ 		planet=4002
+ 		ambient_object=
+ 		{
+-			1042 
++			1073 
+ 		}
+ 		star_class="sc_binary_7"
+ 		hyperlane=
+@@ -52951,11 +52946,6 @@
+ 					days=-1
+ 				}
+  
+-				{
+-					modifier="turbulent_nebula"
+-					days=-1
+-				}
+- 
+ 			}
+ 		}
+ 		storm=4294967295
+@@ -58990,7 +58980,7 @@
+ 		planet=4876
+ 		ambient_object=
+ 		{
+-			1037 
++			1074 
+ 		}
+ 		star_class="sc_m"
+ 		hyperlane=
+@@ -60693,7 +60683,7 @@
+ 		planet=5145
+ 		ambient_object=
+ 		{
+-			1035 
++			1075 
+ 		}
+ 		star_class="sc_g"
+ 		hyperlane=
+@@ -71337,7 +71327,7 @@
+ 		planet=8353
+ 		ambient_object=
+ 		{
+-			1033 
++			1076 
+ 		}
+ 		star_class="sc_g"
+ 		hyperlane=
+
+the ambient object of system 108
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1055=
++	1069=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=108
+ 		}
+-		data="nebula_4"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 140
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1051=
++	1070=
+ 	{
+ 		coordinate=
+ 		{
+
+the ambient object of system 164
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1049=
++	1071=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=164
+ 		}
+-		data="nebula_4"
++		data="nebula_3"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 181
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1048=
++	1072=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=181
+ 		}
+-		data="turbulent_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 348
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1042=
++	1073=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=348
+ 		}
+-		data="turbulent_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 438
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1037=
++	1074=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=438
+ 		}
+-		data="rare_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 463
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1035=
++	1075=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=463
+ 		}
+-		data="rare_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 623
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1033=
++	1076=
+ 	{
+ 		coordinate=
+ 		{
+
+## RemoveNebula (Save): a new nebula goes last in the section and is calm: two systems lose turbulent_nebula and every member gets a new cloud
+
+--- before
++++ after
+@@ -6042,30 +6042,6 @@
+ {
+ 	coordinate=
+ 	{
+-		x=66.15
+-		y=-136.85
+-		origin=4294967295
+-		randomized=yes
+-		visual_height=3.65056
+-	}
+-	name=
+-	{
+-		key="Phantom_Streak_Miasma"
+-	}
+-	radius=30
+-	galactic_object=108
+-	galactic_object=140
+-	galactic_object=164
+-	galactic_object=181
+-	galactic_object=348
+-	galactic_object=438
+-	galactic_object=463
+-	galactic_object=623
+-}
+-nebula=
+-{
+-	coordinate=
+-	{
+ 		x=372.45
+ 		y=73.26
+ 		origin=4294967295
+@@ -6212,6 +6188,30 @@
+ 	radius=25
+ 	galactic_object=17
+ }
++nebula=
++{
++	coordinate=
++	{
++		x=66.15
++		y=-136.85
++		origin=4294967295
++		randomized=yes
++		visual_height=3.65056
++	}
++	name=
++	{
++		key="Phantom_Streak_Miasma"
++	}
++	radius=30
++	galactic_object=108
++	galactic_object=140
++	galactic_object=164
++	galactic_object=181
++	galactic_object=348
++	galactic_object=438
++	galactic_object=463
++	galactic_object=623
++}
+ pop=
+ {
+ }
+@@ -36466,7 +36466,7 @@
+ 		planet=1663
+ 		ambient_object=
+ 		{
+-			1055 
++			1069 
+ 		}
+ 		megastructures=
+ 		{
+@@ -38805,7 +38805,7 @@
+ 		planet=1983
+ 		ambient_object=
+ 		{
+-			1051 
++			1070 
+ 		}
+ 		star_class="sc_g"
+ 		hyperlane=
+@@ -40470,7 +40470,7 @@
+ 		planet=2222
+ 		ambient_object=
+ 		{
+-			1049 
++			1071 
+ 		}
+ 		megastructures=
+ 		{
+@@ -41679,7 +41679,7 @@
+ 		planet=2405
+ 		ambient_object=
+ 		{
+-			1048 
++			1072 
+ 		}
+ 		star_class="sc_trinary_1"
+ 		hyperlane=
+@@ -41730,11 +41730,6 @@
+ 					days=-1
+ 				}
+  
+-				{
+-					modifier="turbulent_nebula"
+-					days=-1
+-				}
+- 
+ 			}
+ 		}
+ 		storm=4294967295
+@@ -52906,7 +52901,7 @@
+ 		planet=4002
+ 		ambient_object=
+ 		{
+-			1042 
++			1073 
+ 		}
+ 		star_class="sc_binary_7"
+ 		hyperlane=
+@@ -52951,11 +52946,6 @@
+ 					days=-1
+ 				}
+  
+-				{
+-					modifier="turbulent_nebula"
+-					days=-1
+-				}
+- 
+ 			}
+ 		}
+ 		storm=4294967295
+@@ -58990,7 +58980,7 @@
+ 		planet=4876
+ 		ambient_object=
+ 		{
+-			1037 
++			1074 
+ 		}
+ 		star_class="sc_m"
+ 		hyperlane=
+@@ -60693,7 +60683,7 @@
+ 		planet=5145
+ 		ambient_object=
+ 		{
+-			1035 
++			1075 
+ 		}
+ 		star_class="sc_g"
+ 		hyperlane=
+@@ -71337,7 +71327,7 @@
+ 		planet=8353
+ 		ambient_object=
+ 		{
+-			1033 
++			1076 
+ 		}
+ 		star_class="sc_g"
+ 		hyperlane=
+
+the ambient object of system 108
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1055=
++	1069=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=108
+ 		}
+-		data="nebula_4"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 140
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1051=
++	1070=
+ 	{
+ 		coordinate=
+ 		{
+
+the ambient object of system 164
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1049=
++	1071=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=164
+ 		}
+-		data="nebula_4"
++		data="nebula_3"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 181
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1048=
++	1072=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=181
+ 		}
+-		data="turbulent_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 348
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1042=
++	1073=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=348
+ 		}
+-		data="turbulent_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 438
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1037=
++	1074=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=438
+ 		}
+-		data="rare_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 463
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1035=
++	1075=
+ 	{
+ 		coordinate=
+ 		{
+@@ -6,7 +6,7 @@
+ 			y=0
+ 			origin=463
+ 		}
+-		data="rare_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+
+the ambient object of system 623
+--- before
++++ after
+@@ -1,4 +1,4 @@
+-	1033=
++	1076=
+ 	{
+ 		coordinate=
+ 		{
+
+## RemoveNebula (Scenario): a new nebula goes last in the section and is calm: two systems lose turbulent_nebula and every member gets a new cloud
+
+--- before
++++ after
+@@ -61,6 +61,6 @@
+ 	add_hyperlane = { from = "1" to = "12" }
+ 	add_hyperlane = { from = "4" to = "13" }
+ 	prevent_hyperlane = { from = "10" to = "12" }
++	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
+ 	nebula = { name = " " position = { x = 0 y = 100 } radius = 30 }
+-	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
+ }
+
+## RotateSystems (Scenario): a turned position is rounded to five decimals
+
+--- before
++++ after
+@@ -31,8 +31,8 @@
+ 	fallen_empire_default = 0
+ 	marauder_empire_default = 1
+ 	crisis_strength = 0.5
+-	system = { id = "0" position = { x = 0 y = 120 } name = "Alpha" initializer = random_empire_init_01 spawn_weight = { base = 0 add = value:painted_galaxy_spawn_weight|RANDOM_MODULO|10|RANDOM_VALUE|3| } }
+-	system = { id = "1" position = { x = 110 y = 40 } name = "Beta" initializer = random_empire_init_02 spawn_weight = { base = 0 add = value:painted_galaxy_spawn_weight|PREFERRED|yes|RANDOM_MODULO|10|RANDOM_VALUE|1| } }
++	system = { id = "0" position = { x = 0 y = 119.99999 } name = "Alpha" initializer = random_empire_init_01 spawn_weight = { base = 0 add = value:painted_galaxy_spawn_weight|RANDOM_MODULO|10|RANDOM_VALUE|3| } }
++	system = { id = "1" position = { x = 110 y = 40.00001 } name = "Beta" initializer = random_empire_init_02 spawn_weight = { base = 0 add = value:painted_galaxy_spawn_weight|PREFERRED|yes|RANDOM_MODULO|10|RANDOM_VALUE|1| } }
+ 	system = { id = "2" position = { x = 70 y = -100 } name = "Gamma" initializer = random_empire_init_03 spawn_weight = { base = 0 add = value:painted_galaxy_spawn_weight|RESERVED|a|RANDOM_MODULO|3|RANDOM_VALUE|2| } }
+ 	system = { id = "3" position = { x = -70 y = -100 } name = "Sol" initializer = sol_system_initializer spawn_weight = { base = 0 add = value:painted_galaxy_spawn_weight|SOL|yes|RANDOM_MODULO|1|RANDOM_VALUE|0| } }
+ 	system = { id = "4" position = { x = -110 y = 40 } name = "Delta" initializer = custom_starting_init_01 effect = { set_star_flag = painted_galaxy_custom_initializer } }
+
+## RemoveSystem (Scenario): a new system, lane and prevented lane each go last
+
+--- before
++++ after
+@@ -41,7 +41,6 @@
+ 	system = { id = "7" position = { x = 20 y = -20 } name = "Ingress" effect = { set_star_flag = painted_galaxy_wormhole_1 set_star_flag = empire_cluster } }
+ 	system = { id = "8" position = { x = -160 y = -160 } name = "Egress" effect = { set_star_flag = painted_galaxy_wormhole_1 set_star_flag = empire_cluster } }
+ 	system = { id = "9" position = { x = 0 y = -180 } name = "Old Seat" effect = { set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_n set_star_flag = painted_galaxy_fe_spawn_random set_star_flag = painted_galaxy_fe_spawn_distance_40 set_star_flag = painted_galaxy_fe_spawn_preferred } }
+-	system = { id = "10" position = { x = 150 y = -30 } name = "Void" }
+ 	system = { id = "11" position = { x = -150 y = -30 } effect = { spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } add_modifier = { modifier = "pulsar_radiation" days = -1 } } }
+ 	system = { id = "12" position = { x = 120 y = 150 } name = "High Seat" initializer = painted_galaxy_rl_basic effect = { set_star_flag = painted_galaxy_automatic_initializer set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_se set_star_flag = painted_galaxy_fe_spawn_materialist set_star_flag = painted_galaxy_fe_spawn_distance_60 set_star_flag = painted_galaxy_fe_spawn_preferred set_star_flag = painted_galaxy_fe_spawn_fallback } }
+ 	system = { id = "13" position = { x = -120 y = 150 } name = "Low Seat" effect = { set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster } }
+@@ -49,8 +48,6 @@
+ 	add_hyperlane = { from = "0" to = "6" }
+ 	add_hyperlane = { from = "5" to = "1" }
+ 	add_hyperlane = { from = "6" to = "4" }
+-	add_hyperlane = { from = "1" to = "10" }
+-	add_hyperlane = { from = "10" to = "2" }
+ 	add_hyperlane = { from = "2" to = "7" }
+ 	add_hyperlane = { from = "7" to = "3" }
+ 	add_hyperlane = { from = "3" to = "11" }
+@@ -60,7 +57,10 @@
+ 	add_hyperlane = { from = "11" to = "8" }
+ 	add_hyperlane = { from = "1" to = "12" }
+ 	add_hyperlane = { from = "4" to = "13" }
+-	prevent_hyperlane = { from = "10" to = "12" }
+ 	nebula = { name = " " position = { x = 0 y = 100 } radius = 30 }
+ 	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
++	system = { id = "10" name = "Void" position = { x = 150 y = -30 } }
++	prevent_hyperlane = { from = "10" to = "12" }
++	add_hyperlane = { from = "10" to = "1" }
++	add_hyperlane = { from = "10" to = "2" }
+ }
+
+## RemoveSystems (Scenario): a new system, lane and prevented lane each go last
+
+--- before
++++ after
+@@ -41,26 +41,26 @@
+ 	system = { id = "7" position = { x = 20 y = -20 } name = "Ingress" effect = { set_star_flag = painted_galaxy_wormhole_1 set_star_flag = empire_cluster } }
+ 	system = { id = "8" position = { x = -160 y = -160 } name = "Egress" effect = { set_star_flag = painted_galaxy_wormhole_1 set_star_flag = empire_cluster } }
+ 	system = { id = "9" position = { x = 0 y = -180 } name = "Old Seat" effect = { set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_n set_star_flag = painted_galaxy_fe_spawn_random set_star_flag = painted_galaxy_fe_spawn_distance_40 set_star_flag = painted_galaxy_fe_spawn_preferred } }
+-	system = { id = "10" position = { x = 150 y = -30 } name = "Void" }
+-	system = { id = "11" position = { x = -150 y = -30 } effect = { spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } add_modifier = { modifier = "pulsar_radiation" days = -1 } } }
+ 	system = { id = "12" position = { x = 120 y = 150 } name = "High Seat" initializer = painted_galaxy_rl_basic effect = { set_star_flag = painted_galaxy_automatic_initializer set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_se set_star_flag = painted_galaxy_fe_spawn_materialist set_star_flag = painted_galaxy_fe_spawn_distance_60 set_star_flag = painted_galaxy_fe_spawn_preferred set_star_flag = painted_galaxy_fe_spawn_fallback } }
+ 	system = { id = "13" position = { x = -120 y = 150 } name = "Low Seat" effect = { set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster } }
+ 	add_hyperlane = { from = "0" to = "5" }
+ 	add_hyperlane = { from = "0" to = "6" }
+ 	add_hyperlane = { from = "5" to = "1" }
+ 	add_hyperlane = { from = "6" to = "4" }
+-	add_hyperlane = { from = "1" to = "10" }
+-	add_hyperlane = { from = "10" to = "2" }
+ 	add_hyperlane = { from = "2" to = "7" }
+ 	add_hyperlane = { from = "7" to = "3" }
+-	add_hyperlane = { from = "3" to = "11" }
+-	add_hyperlane = { from = "11" to = "4" }
+ 	add_hyperlane = { from = "3" to = "9" }
+ 	add_hyperlane = { from = "9" to = "2" }
+-	add_hyperlane = { from = "11" to = "8" }
+ 	add_hyperlane = { from = "1" to = "12" }
+ 	add_hyperlane = { from = "4" to = "13" }
+-	prevent_hyperlane = { from = "10" to = "12" }
+ 	nebula = { name = " " position = { x = 0 y = 100 } radius = 30 }
+ 	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
++	system = { id = "10" name = "Void" position = { x = 150 y = -30 } }
++	system = { id = "11" name = "" position = { x = -150 y = -30 } effect = { spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } add_modifier = { modifier = "pulsar_radiation" days = -1 } } }
++	prevent_hyperlane = { from = "10" to = "12" }
++	add_hyperlane = { from = "10" to = "1" }
++	add_hyperlane = { from = "10" to = "2" }
++	add_hyperlane = { from = "11" to = "3" }
++	add_hyperlane = { from = "11" to = "4" }
++	add_hyperlane = { from = "11" to = "8" }
+ }
+
+## DeleteSystem (Save): undone only, since what it deletes, no edit makes again
+
+## SetSystemOwner (Save): what an empire gains goes last in its lists
+
+--- before
++++ after
+@@ -560010,7 +560010,7 @@
+ 		next_army_number=14
+ 		sensor_range_fleets=
+ 		{
+-			12 13 14 15 384 385 386 387 388 547 579 591 620 627 644 662 665 674 684 685 705 736 748 776 802 804 16777822 16777866 16777932 33554519 
++			12 13 14 15 384 385 386 387 388 547 579 591 620 665 674 684 685 705 736 748 776 802 804 16777932 33554519 627 644 662 16777822 16777866 
+ 		}
+ 		faction=
+ 		{
+@@ -560207,7 +560207,7 @@
+ 		}
+ 		owned_armies=
+ 		{
+-			80 81 82 83 84 421 16777315 433 435 437 438 440 443 452 454 455 467 
++			80 81 82 83 84 421 16777315 433 443 452 454 455 435 437 438 440 467 
+ 		}
+ 		owned_planets=
+ 		{
+@@ -560219,7 +560219,7 @@
+ 		}
+ 		controlled_planets=
+ 		{
+-			61 52 63 54 56 65 66 64 62 235 241 237 236 238 1132 1141 7928 7944 1140 1135 1071 
++			61 52 63 54 56 65 66 64 62 1132 1141 7928 7944 1140 1135 1071 235 236 237 238 241 
+ 		}
+ 		ship_design_collection=
+ 		{
+@@ -560536,18 +560536,6 @@
+ 				}
+  
+ 				{
+-					fleet=627
+-				}
+- 
+-				{
+-					fleet=644
+-				}
+- 
+-				{
+-					fleet=662
+-				}
+- 
+-				{
+ 					fleet=665
+ 				}
+  
+@@ -560588,19 +560576,31 @@
+ 				}
+  
+ 				{
+-					fleet=16777822
++					fleet=16777932
++				}
++ 
++				{
++					fleet=33554519
+ 				}
+  
+ 				{
+-					fleet=16777866
++					fleet=627
+ 				}
+  
+ 				{
+-					fleet=16777932
++					fleet=644
+ 				}
+  
+ 				{
+-					fleet=33554519
++					fleet=662
++				}
++ 
++				{
++					fleet=16777822
++				}
++ 
++				{
++					fleet=16777866
+ 				}
+  
+ 			}
+
+## AllowLane (Scenario): a new lane goes last
+
+--- before
++++ after
+@@ -60,7 +60,7 @@
+ 	add_hyperlane = { from = "11" to = "8" }
+ 	add_hyperlane = { from = "1" to = "12" }
+ 	add_hyperlane = { from = "4" to = "13" }
+-	prevent_hyperlane = { from = "10" to = "12" }
+ 	nebula = { name = " " position = { x = 0 y = 100 } radius = 30 }
+ 	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
++	prevent_hyperlane = { from = "10" to = "12" }
+ }
+
+## RemoveAnomaly (Save): the add lists the anomaly for the player alone, who has not surveyed the planet
+
+--- before
++++ after
+@@ -445252,7 +445252,7 @@
+ 		{
+ 			anomalies=
+ 			{
+-				185 182 
++				182 
+ 			}
+ 		}
+ 		terra_incognita=
+
+## SetSurveyed (Save): the game leaves binary_flags as a survey set it
+
+--- before
++++ after
+@@ -110098,6 +110098,7 @@
+  
+ 				}
+ 			}
++			binary_flags=68
+ 			coordinate=
+ 			{
+ 				x=57.3027
+
+## AddVisitedSystem (Save): undone only, since no edit hides a system again
+
+## AddVisitedSystems (Save): undone only, since no edit hides a system again
+
+## SetPreFtlAge (Save): a new age is an empire's whole start, which the install says
+
+--- before
++++ after
+@@ -595844,7 +595844,7 @@
+ 				flag_date=62808000
+ 				flag_days=12156
+ 			}
+-			stone_age=62808000
++			stone_age=62818656
+ 		}
+ 		trade_conversions=
+ 		{
+@@ -1406637,8 +1406637,8 @@
+ 				opener_id=4294967295
+ 			}
+ 			type="pre_ftl_tech_progress_situation"
+-			progress=1837.5
+-			last_month_progress=0.5
++			progress=0
++			last_month_progress=0
+ 			approach="approach_revolt_do_nothing"
+ 			stage_durations=
+ 			{
+@@ -1406651,14 +1406651,6 @@
+ 			stage_flags=
+ 			{
+ 				yes 
+-			}
+-			flags=
+-			{
+-				had_recent_observation_event=
+-				{
+-					flag_date=62812320
+-					flag_days=1536
+-				}
+ 			}
+ 			stage=0
+ 		}
+
+## DeletePreFtl (Save): undone only, since what it deletes, no edit makes again
+
+## RenameEmpire (Save): a typed name is a literal, not the name's parts
+
+--- before
++++ after
+@@ -530824,7 +530824,8 @@
+ 		}
+ 		name=
+ 		{
+-			key="EMPIRE_DESIGN_humans1"
++			key="United Nations of Earth 2"
++			literal=yes
+ 		}
+ 		adjective=
+ 		{
+
+## SetLeaderLevel (Save): a leader sent down a level drops its experience, which a raise leaves
+
+--- before
++++ after
+@@ -955257,7 +955257,6 @@
+ 		creator=0
+ 		class="scientist"
+ 		tier="leader_tier_default"
+-		experience=723
+ 		location=
+ 		{
+ 			type=ship
+
+## RenameLeader (Save): a typed name is a literal, not the name's parts
+
+--- before
++++ after
+@@ -955226,27 +955226,8 @@
+ 		{
+ 			full_names=
+ 			{
+-				key="%LEADER_2%"
+-				variables=
+-				{
+-					
+-					{
+-						key="1"
+-						value=
+-						{
+-							key="HUMAN1_CHR_Guo"
+-						}
+-					}
+- 
+-					{
+-						key="2"
+-						value=
+-						{
+-							key="HUMAN1_CHR_Ouyang"
+-						}
+-					}
+- 
+-				}
++				key="Guo Ouyang"
++				literal=yes
+ 			}
+ 			use_full_regnal_name=yes
+ 		}
+
+## RemoveSpeciesTrait (Save): a new trait goes last
+
+--- before
++++ after
+@@ -74,9 +74,9 @@
+ 		{
+ 			trait="trait_organic"
+ 			trait="trait_adaptive"
+-			trait="trait_nomadic"
+ 			trait="trait_wasteful"
+ 			trait="trait_pc_continental_preference"
++			trait="trait_nomadic"
+ 		}
+ 		home_planet=
+ 		{
+
+## RecruitLeader (Save): undone only, since no edit puts a hired leader back on offer
+
+## AddParagon (Save): a paragon's species, the flag that stops a second offer and their event target outlive them
+
+--- before
++++ after
+@@ -3241,6 +3241,43 @@
+ 		name_data="pallyrian"
+ 		gender=not_set
+ 	}
++	70=
++	{
++		name_list="AQUATIC2"
++		name=
++		{
++			key="UNKNOWN"
++		}
++		adjective=
++		{
++			key="%ADJECTIVE%"
++			variables=
++			{
++				
++				{
++					key="adjective"
++					value=
++					{
++						key="UNKNOWN"
++					}
++				}
++ 
++			}
++		}
++		class="AQUATIC"
++		portrait="par_renown_01"
++		traits=
++		{
++			trait="trait_enduring"
++			trait="trait_pc_arctic_preference"
++		}
++		home_planet=
++		{
++			type=planet
++			reference=4294967295
++		}
++		gender=not_set
++	}
+ }
+ dummy_species=0
+ spy_networks=
+@@ -963430,7 +963467,7 @@
+ 		level=1
+ 		bonus_skill_level=0
+ 	}
+-	178=none
++	16777394=none
+ 	179=none
+ 	180=none
+ 	181=none
+@@ -1567067,6 +1567104,7 @@
+ 		flag_days=1125
+ 	}
+ 	kaleidoscope_will_spawn=62808000
++	militarist_leader_1=62867400
+ }
+ saved_event_target=
+ {
+@@ -1567691,6 +1567729,13 @@
+ 	opener_id=4294967295
+ 	name="cutholoid_system_for16777223"
+ }
++saved_event_target=
++{
++	type=leader
++	id=16777394
++	opener_id=4294967295
++	name="renowned_militarist1"
++}
+ ship_design=
+ {
+ 	0=
+
+## AddGray (Save): undone only, since no edit takes Gray's story back
+
+## RemoveLeader (Save): undone only, since what it deletes, no edit makes again
+
+## SetLeaderEmpire (Save): a leader leaves their ship and council seat with the empire, and joins one last
+
+--- before
++++ after
+@@ -537344,7 +537344,7 @@
+ 		starting_system=217
+ 		owned_leaders=
+ 		{
+-			671088662 654311444 654311443 654311442 687865873 822083600 190 
++			671088662 654311444 654311443 654311442 822083600 190 687865873 
+ 		}
+ 		tradition_categories=
+ 		{
+@@ -955258,20 +955258,6 @@
+ 		class="scientist"
+ 		tier="leader_tier_default"
+ 		experience=723
+-		location=
+-		{
+-			type=ship
+-			assignment=none
+-			id=1
+-			position=0
+-		}
+-		council_location=
+-		{
+-			type=council_position
+-			assignment=none
+-			id=654311426
+-			position=0
+-		}
+ 		date=		"2200.01.01"
+ 		recruitment_date=		"2200.01.01"
+ 		age=31
+@@ -979187,7 +979173,6 @@
+ 		forward_y=0.70345
+ 		upgrade_progress=0
+ 		created_this_update=no
+-		leader=687865873
+ 		targeting_module=
+ 		{
+ 		}
+@@ -1818471,7 +1818456,6 @@
+ 		{
+ 			country=0
+ 			type="councilor_research"
+-			leader=687865873
+ 		}
+ 		654311427=
+ 		{
+
+## RemoveDeposit (Save): a new deposit takes a dead slot, one generation on
+
+--- before
++++ after
+@@ -93679,7 +93679,7 @@
+ 			entity_name="barren_planet_mars_entity"
+ 			deposits=
+ 			{
+-				26 
++				16777216 
+ 			}
+ 		}
+ 		6=
+@@ -1466966,7 +1466966,15 @@
+ }
+ deposit=
+ {
+-	0=none
++	16777216=
++	{
++		type="d_minerals_3"
++		deposit_holder=
++		{
++			type=0
++			id=5
++		}
++	}
+ 	1=none
+ 	2=none
+ 	3=none
+@@ -1467032,15 +1467040,7 @@
+ 			id=1
+ 		}
+ 	}
+-	26=
+-	{
+-		type="d_minerals_3"
+-		deposit_holder=
+-		{
+-			type=0
+-			id=5
+-		}
+-	}
++	26=none
+ 	27=
+ 	{
+ 		type="d_engineering_3"
+
+## RemoveOrbitalLine (Save): a new line takes the id past the highest
+
+--- before
++++ after
+@@ -42718,7 +42718,7 @@
+ 		planet=25
+ 		orbital_line=
+ 		{
+-			0 
++			11 
+ 		}
+ 		star_class="sc_binary_5"
+ 		hyperlane=
+@@ -769911,18 +769911,7 @@
+ }
+ orbital_line=
+ {
+-	0=
+-	{
+-		orbit=30
+-		moon_of=4294967295
+-		coordinate=
+-		{
+-			x=0
+-			y=0
+-			origin=4294967295
+-			randomized=no
+-		}
+-	}
++	0=none
+ 	1=
+ 	{
+ 		orbit=30
+@@ -770043,6 +770032,18 @@
+ 			randomized=no
+ 		}
+ 	}
++	11=
++	{
++		orbit=30
++		moon_of=4294967295
++		coordinate=
++		{
++			x=0
++			y=0
++			origin=4294967295
++			randomized=no
++		}
++	}
+ }
+ last_created_ambient_object=268
+ last_created_cosmic_storm_influence_field=0
+
+## SetNebulaTurbulent (Save): two of the systems were turbulent before, and each cloud becomes its star's first calm one
+
+--- before
++++ after
+@@ -41730,11 +41730,6 @@
+ 					days=-1
+ 				}
+  
+-				{
+-					modifier="turbulent_nebula"
+-					days=-1
+-				}
+- 
+ 			}
+ 		}
+ 		storm=4294967295
+@@ -52951,11 +52946,6 @@
+ 					days=-1
+ 				}
+  
+-				{
+-					modifier="turbulent_nebula"
+-					days=-1
+-				}
+- 
+ 			}
+ 		}
+ 		storm=4294967295
+@@ -1543569,7 +1543559,7 @@
+ 			y=0
+ 			origin=463
+ 		}
+-		data="rare_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+@@ -1543639,7 +1543629,7 @@
+ 			y=0
+ 			origin=438
+ 		}
+-		data="rare_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+@@ -1543814,7 +1543804,7 @@
+ 			y=0
+ 			origin=348
+ 		}
+-		data="turbulent_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+@@ -1544024,7 +1544014,7 @@
+ 			y=0
+ 			origin=181
+ 		}
+-		data="turbulent_nebula_2"
++		data="nebula_1"
+ 		properties=
+ 		{
+ 			coordinate=
+@@ -1544059,7 +1544049,7 @@
+ 			y=0
+ 			origin=164
+ 		}
+-		data="nebula_4"
++		data="nebula_3"
+ 		properties=
+ 		{
+ 			coordinate=
+@@ -1544269,7 +1544259,7 @@
+ 			y=0
+ 			origin=108
+ 		}
+-		data="nebula_4"
++		data="nebula_3"
+ 		properties=
+ 		{
+ 			coordinate=
+
+## MoveBody (Save): the orbit is the one the body was drawn at, not the file's rounded one
+
+--- before
++++ after
+@@ -110104,7 +110104,7 @@
+ 				y=30.7229
+ 				origin=1
+ 			}
+-			orbit=65
++			orbit=65.0192
+ 			last_bombardment=			"0.01.01"
+ 			moons=
+ 			{
+
+## SetBodyParent (Save): the orbit is the one the body was drawn at, not the file's rounded one
+
+--- before
++++ after
+@@ -110271,7 +110271,7 @@
+ 				y=-19.37035
+ 				origin=1
+ 			}
+-			orbit=116.71
++			orbit=116.94929
+ 			last_bombardment=			"0.01.01"
+ 			planet_orbitals=
+ 			{
+
+## RemoveWormholePair (Save): a new pair takes new ids just past each inner radius, and the game fills in its links on load
+
+--- before
++++ after
+@@ -39824,11 +39824,7 @@
+ 		}
+ 		natural_wormholes=
+ 		{
+-			2 
+-		}
+-		bypasses=
+-		{
+-			10 
++			16 
+ 		}
+ 		asteroid_belts=
+ 		{
+@@ -63562,11 +63558,7 @@
+ 		}
+ 		natural_wormholes=
+ 		{
+-			1 
+-		}
+-		bypasses=
+-		{
+-			9 
++			15 
+ 		}
+ 		asteroid_belts=
+ 		{
+@@ -1401018,50 +1401010,6 @@
+ 		lock_remaining_days=-1
+ 		is_manual_lock=no
+ 	}
+-	9=
+-	{
+-		type="wormhole"
+-		active=yes
+-		linked_to=10
+-		connections=
+-		{
+-			10 
+-		}
+-		active_connections=
+-		{
+-			10 
+-		}
+-		owner=
+-		{
+-			type=7
+-			id=1
+-		}
+-		lock_country=4294967295
+-		lock_remaining_days=-1
+-		is_manual_lock=no
+-	}
+-	10=
+-	{
+-		type="wormhole"
+-		active=yes
+-		linked_to=9
+-		connections=
+-		{
+-			9 
+-		}
+-		active_connections=
+-		{
+-			9 
+-		}
+-		owner=
+-		{
+-			type=7
+-			id=2
+-		}
+-		lock_country=4294967295
+-		lock_remaining_days=-1
+-		is_manual_lock=no
+-	}
+ 	11=
+ 	{
+ 		type="wormhole"
+@@ -1401326,40 +1401274,40 @@
+ 		lock_remaining_days=-1
+ 		is_manual_lock=no
+ 	}
+-}
+-natural_wormholes=
+-{
+-	0=
++	23=
+ 	{
+-		coordinate=
++		type="wormhole"
++		active=yes
++		linked_to=24
++		owner=
+ 		{
+-			x=-190.855
+-			y=0.2261
+-			origin=24
++			type=7
++			id=15
+ 		}
+-		bypass=1
+-		graphics_entity_name=""
+ 	}
+-	1=
++	24=
+ 	{
+-		coordinate=
++		type="wormhole"
++		active=yes
++		linked_to=23
++		owner=
+ 		{
+-			x=4.20498
+-			y=459.52851
+-			origin=489
++			type=7
++			id=16
+ 		}
+-		bypass=9
+-		graphics_entity_name=""
+ 	}
+-	2=
++}
++natural_wormholes=
++{
++	0=
+ 	{
+ 		coordinate=
+ 		{
+-			x=57.61222
+-			y=347.70984
+-			origin=152
++			x=-190.855
++			y=0.2261
++			origin=24
+ 		}
+-		bypass=10
++		bypass=1
+ 		graphics_entity_name=""
+ 	}
+ 	3=
+@@ -1401494,6 +1401442,26 @@
+ 		bypass=22
+ 		graphics_entity_name=""
+ 	}
++	15=
++	{
++		coordinate=
++		{
++			x=-366
++			y=0
++			origin=489
++		}
++		bypass=23
++	}
++	16=
++	{
++		coordinate=
++		{
++			x=0
++			y=351
++			origin=152
++		}
++		bypass=24
++	}
+ }
+ sectors=
+ {
+
+## MoveBodyToSystem (Save): both systems grow to reach the planet and a system never shrinks, and the orbit is the one it was drawn at
+
+--- before
++++ after
+@@ -38966,8 +38966,8 @@
+ 		{
+ 			16777706 
+ 		}
+-		inner_radius=190
+-		outer_radius=290
++		inner_radius=190.08903
++		outer_radius=290.08903
+ 		starbases=
+ 		{
+ 			4294967295 64 
+@@ -44441,8 +44441,8 @@
+ 		{
+ 			329 
+ 		}
+-		inner_radius=230
+-		outer_radius=330
++		inner_radius=291.02108
++		outer_radius=391.02108
+ 		starbases=
+ 		{
+ 			4294967295 53 
+@@ -84157,7 +84157,7 @@
+ 				y=132.29365
+ 				origin=140
+ 			}
+-			orbit=145
++			orbit=145.06795
+ 			last_bombardment=			"0.01.01"
+ 			moons=
+ 			{
+
+## MoveFleet (Save): a moved fleet drops its script's actions and its order
+
+--- before
++++ after
+@@ -687643,149 +687643,6 @@
+ 		aggro_range=500
+ 		aggro_range_measure_from=0
+ 		fleet_template=64
+-		actions=
+-		{
+-			repeat=
+-			{
+-				data=
+-				{
+-					max_iterations=-1
+-					find_planet=
+-					{
+-						trigger="dragon.home.1"
+-						found_planet=
+-						{
+-							move_to=this
+-							orbit_planet=this
+-							wait=
+-							{
+-								duration=30
+-								random=20
+-							}
+-
+-						}
+-						method=closest
+-					}
+-
+-					find_planet=
+-					{
+-						trigger="dragon.home.2"
+-						found_planet=
+-						{
+-							move_to=this
+-							orbit_planet=this
+-							wait=
+-							{
+-								duration=30
+-								random=20
+-							}
+-
+-						}
+-						method=closest
+-					}
+-
+-					find_planet=
+-					{
+-						trigger="dragon.home.3"
+-						found_planet=
+-						{
+-							move_to=this
+-							orbit_planet=this
+-							wait=
+-							{
+-								duration=30
+-								random=20
+-							}
+-
+-						}
+-						method=closest
+-					}
+-
+-				}
+-				index=-1
+-				scope=
+-				{
+-					type=fleet
+-					id=170
+-					opener_id=4294967295
+-					random={ 0 969815747 }
+-					random_allowed=yes
+-					root=
+-					{
+-						type=galactic_object
+-						id=35
+-						opener_id=4294967295
+-						random={ 0 551766667 }
+-						random_allowed=yes
+-					}
+-					from=
+-					{
+-						type=galactic_object
+-						id=35
+-						opener_id=4294967295
+-						random={ 0 551766667 }
+-						random_allowed=yes
+-					}
+-					prev=
+-					{
+-						type=planet
+-						id=692
+-						opener_id=4294967295
+-						random={ 0 3919697783 }
+-						random_allowed=yes
+-						root=
+-						{
+-							type=galactic_object
+-							id=35
+-							opener_id=4294967295
+-							random={ 0 551766667 }
+-							random_allowed=yes
+-						}
+-						from=
+-						{
+-							type=galactic_object
+-							id=35
+-							opener_id=4294967295
+-							random={ 0 551766667 }
+-							random_allowed=yes
+-						}
+-						prev=
+-						{
+-							type=galactic_object
+-							id=35
+-							opener_id=4294967295
+-							random={ 0 551766667 }
+-							random_allowed=yes
+-							root=
+-							{
+-								type=galactic_object
+-								id=35
+-								opener_id=4294967295
+-								random={ 0 551766667 }
+-								random_allowed=yes
+-							}
+-							from=
+-							{
+-								type=galactic_object
+-								id=35
+-								opener_id=4294967295
+-								random={ 0 551766667 }
+-								random_allowed=yes
+-							}
+-							prev=
+-							{
+-								type=galactic_object
+-								id=35
+-								opener_id=4294967295
+-								random={ 0 551766667 }
+-								random_allowed=yes
+-							}
+-						}
+-					}
+-				}
+-				iterations=0
+-			}
+-		}
+ 		ships=
+ 		{
+ 			1028 
+@@ -687907,25 +687764,6 @@
+ 			}
+ 		}
+ 		order_id=1
+-		current_order=
+-		{
+-			aggressive_stance_fleet_order=
+-			{
+-				target=4294967295
+-				bombard_target=4294967295
+-				return_coordinate=
+-				{
+-					target=
+-					{
+-						type=2
+-						id=692
+-					}
+-				}
+-				can_reach=yes
+-				order_id=0
+-				commissioner=4294967295
+-			}
+-		}
+ 		properties=
+ 		{
+ 			weapon=yes
+
+## DeleteFleet (Save): undone only, since what it deletes, no edit makes again
+
+## RenameBody (Save): a typed name is a literal, not the name's parts
+
+--- before
++++ after
+@@ -85755,28 +85755,8 @@
+ 			build_queue=283
+ 			name=
+ 			{
+-				key="PLANET_NAME_FORMAT"
+-				variables=
+-				{
+-					
+-					{
+-						key="PARENT"
+-						value=
+-						{
+-							key="Shuckon"
+-						}
+-					}
+- 
+-					{
+-						key="NUMERAL"
+-						value=
+-						{
+-							key="I"
+-							literal=yes
+-						}
+-					}
+- 
+-				}
++				key="Shuckon I"
++				literal=yes
+ 			}
+ 			coordinate=
+ 			{
+@@ -85812,28 +85792,8 @@
+ 						key="PARENT"
+ 						value=
+ 						{
+-							key="PLANET_NAME_FORMAT"
+-							variables=
+-							{
+-								
+-								{
+-									key="PARENT"
+-									value=
+-									{
+-										key="Shuckon"
+-									}
+-								}
+- 
+-								{
+-									key="NUMERAL"
+-									value=
+-									{
+-										key="I"
+-										literal=yes
+-									}
+-								}
+- 
+-							}
++							key="Shuckon I"
++							literal=yes
+ 						}
+ 					}
+  
+
+## RemoveColony (Save): undone only, since what it deletes, no edit makes again
+
+## DeleteBody (Save): undone only, since what it deletes, no edit makes again
+
+## DeleteMegastructure (Save): undone only, since what it deletes, no edit makes again
+
+## DeleteRingWorld (Save): undone only, since what it deletes, no edit makes again
+
+## AddRingWorld (Save): the deletion leaves a dead slot for each planet and megastructure, as the game does
+
+--- before
++++ after
+@@ -82369,7 +82369,7 @@
+ 				128 
+ 			}
+ 		}
+-		57=none
++		16777273=none
+ 		58=
+ 		{
+ 			colony=30
+@@ -411928,6 +411928,11 @@
+ 				4047 
+ 			}
+ 		}
++		6375=none
++		6376=none
++		6377=none
++		6378=none
++		6379=none
+ 	}
+ }
+ astral_rifts=
+@@ -1400882,6 +1400887,8 @@
+ 	}
+ 	14=none
+ 	16777231=none
++	16=none
++	17=none
+ }
+ bypasses=
+ {
+
+## RemoveDigSite (Save): a new site takes the id past the highest
+
+--- before
++++ after
+@@ -1814551,22 +1814551,6 @@
+ {
+ 	sites=
+ 	{
+-		0=
+-		{
+-			location=
+-			{
+-				type=2
+-				id=1023
+-			}
+-			last_excavator_country=4294967295
+-			excavator_fleet=4294967295
+-			type="site_tiyanki_graveyard"
+-			index=0
+-			clues=0
+-			last_roll=0
+-			days_left=90
+-			difficulty=3
+-		}
+ 		1=
+ 		{
+ 			location=
+@@ -1814631,6 +1814615,22 @@
+ 			days_left=90
+ 			difficulty=1
+ 		}
++		5=
++		{
++			location=
++			{
++				type=2
++				id=1023
++			}
++			last_excavator_country=4294967295
++			excavator_fleet=4294967295
++			type="site_tiyanki_graveyard"
++			index=0
++			clues=0
++			last_roll=0
++			days_left=90
++			difficulty=3
++		}
+ 	}
+ }
+ espionage_operations=
+
+## AddEventTarget (Save): undone only, since no edit takes a saved event target out
+
+## RemoveFlag (Save): a new flag goes last, with the save's own date
+
+--- before
++++ after
+@@ -1567055,7 +1567055,6 @@
+ 	spawn_caravaneer_1=62808000
+ 	spawn_caravaneer_3=62808000
+ 	fumongus_spawned=62808000
+-	game_started=62808000
+ 	asteroid_sighted_pre_ftl_global=
+ 	{
+ 		flag_date=62808000
+@@ -1567067,6 +1567066,7 @@
+ 		flag_days=1125
+ 	}
+ 	kaleidoscope_will_spawn=62808000
++	game_started=62867400
+ }
+ saved_event_target=
+ {
+
+## RemoveMegastructure (Scenario): a new statement goes last in the effect block
+
+--- before
++++ after
+@@ -42,7 +42,7 @@
+ 	system = { id = "8" position = { x = -160 y = -160 } name = "Egress" effect = { set_star_flag = painted_galaxy_wormhole_1 set_star_flag = empire_cluster } }
+ 	system = { id = "9" position = { x = 0 y = -180 } name = "Old Seat" effect = { set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_n set_star_flag = painted_galaxy_fe_spawn_random set_star_flag = painted_galaxy_fe_spawn_distance_40 set_star_flag = painted_galaxy_fe_spawn_preferred } }
+ 	system = { id = "10" position = { x = 150 y = -30 } name = "Void" }
+-	system = { id = "11" position = { x = -150 y = -30 } effect = { spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } add_modifier = { modifier = "pulsar_radiation" days = -1 } } }
++	system = { id = "11" position = { x = -150 y = -30 } effect = { create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } add_modifier = { modifier = "pulsar_radiation" days = -1 } spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } } }
+ 	system = { id = "12" position = { x = 120 y = 150 } name = "High Seat" initializer = painted_galaxy_rl_basic effect = { set_star_flag = painted_galaxy_automatic_initializer set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_se set_star_flag = painted_galaxy_fe_spawn_materialist set_star_flag = painted_galaxy_fe_spawn_distance_60 set_star_flag = painted_galaxy_fe_spawn_preferred set_star_flag = painted_galaxy_fe_spawn_fallback } }
+ 	system = { id = "13" position = { x = -120 y = 150 } name = "Low Seat" effect = { set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster } }
+ 	add_hyperlane = { from = "0" to = "5" }
+
+## RemoveAmbientObject (Scenario): a new statement goes last in the effect block
+
+--- before
++++ after
+@@ -42,7 +42,7 @@
+ 	system = { id = "8" position = { x = -160 y = -160 } name = "Egress" effect = { set_star_flag = painted_galaxy_wormhole_1 set_star_flag = empire_cluster } }
+ 	system = { id = "9" position = { x = 0 y = -180 } name = "Old Seat" effect = { set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_n set_star_flag = painted_galaxy_fe_spawn_random set_star_flag = painted_galaxy_fe_spawn_distance_40 set_star_flag = painted_galaxy_fe_spawn_preferred } }
+ 	system = { id = "10" position = { x = 150 y = -30 } name = "Void" }
+-	system = { id = "11" position = { x = -150 y = -30 } effect = { spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } add_modifier = { modifier = "pulsar_radiation" days = -1 } } }
++	system = { id = "11" position = { x = -150 y = -30 } effect = { spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } add_modifier = { modifier = "pulsar_radiation" days = -1 } create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } } }
+ 	system = { id = "12" position = { x = 120 y = 150 } name = "High Seat" initializer = painted_galaxy_rl_basic effect = { set_star_flag = painted_galaxy_automatic_initializer set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_se set_star_flag = painted_galaxy_fe_spawn_materialist set_star_flag = painted_galaxy_fe_spawn_distance_60 set_star_flag = painted_galaxy_fe_spawn_preferred set_star_flag = painted_galaxy_fe_spawn_fallback } }
+ 	system = { id = "13" position = { x = -120 y = 150 } name = "Low Seat" effect = { set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster } }
+ 	add_hyperlane = { from = "0" to = "5" }
+
+## Batch (Save): a new lane goes last
+
+--- before
++++ after
+@@ -28868,11 +28868,6 @@
+ 		{
+ 			
+ 			{
+-				to=752
+-				length=33
+-			}
+- 
+-			{
+ 				to=200
+ 				length=27
+ 			}
+@@ -28892,6 +28887,11 @@
+ 				length=17
+ 			}
+  
++			{
++				to=752
++				length=33
++			}
++ 
+ 		}
+ 		flags=
+ 		{
+@@ -80038,11 +80038,6 @@
+ 		{
+ 			
+ 			{
+-				to=0
+-				length=33
+-			}
+- 
+-			{
+ 				to=323
+ 				length=21
+ 			}
+@@ -80052,6 +80047,11 @@
+ 				length=19
+ 			}
+  
++			{
++				to=0
++				length=33
++			}
++ 
+ 		}
+ 		discovery=
+ 		{
+
+## Batch (Scenario): a new lane goes last
+
+--- before
++++ after
+@@ -45,7 +45,6 @@
+ 	system = { id = "11" position = { x = -150 y = -30 } effect = { spawn_megastructure = { type = "gateway_ruined" orbit_distance = 60 orbit_angle = 90 random_pos = no } create_ambient_object = { type = "derelict_ship_object" location = this } last_created_ambient_object = { set_location = { target = prev distance = 30 angle = 0 } } add_modifier = { modifier = "pulsar_radiation" days = -1 } } }
+ 	system = { id = "12" position = { x = 120 y = 150 } name = "High Seat" initializer = painted_galaxy_rl_basic effect = { set_star_flag = painted_galaxy_automatic_initializer set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster set_star_flag = painted_galaxy_fe_spawn set_star_flag = painted_galaxy_fe_spawn_se set_star_flag = painted_galaxy_fe_spawn_materialist set_star_flag = painted_galaxy_fe_spawn_distance_60 set_star_flag = painted_galaxy_fe_spawn_preferred set_star_flag = painted_galaxy_fe_spawn_fallback } }
+ 	system = { id = "13" position = { x = -120 y = 150 } name = "Low Seat" effect = { set_star_flag = painted_galaxy_wormhole_2 set_star_flag = empire_cluster } }
+-	add_hyperlane = { from = "0" to = "5" }
+ 	add_hyperlane = { from = "0" to = "6" }
+ 	add_hyperlane = { from = "5" to = "1" }
+ 	add_hyperlane = { from = "6" to = "4" }
+@@ -63,4 +62,5 @@
+ 	prevent_hyperlane = { from = "10" to = "12" }
+ 	nebula = { name = " " position = { x = 0 y = 100 } radius = 30 }
+ 	nebula = { name = " " position = { x = -150 y = -120 } radius = 40 }
++	add_hyperlane = { from = "0" to = "5" }
+ }

@@ -1,6 +1,5 @@
-//! The global event target ops on the 4.5 sample: the block each writes after the save's
-//! last, the diff snapshotted, what each refuses, and undo and the inverse putting the
-//! original bytes back.
+//! Global event targets added to the 4.5 sample: the block written after the save's last,
+//! the diff snapshotted, what is refused, and undo putting the original bytes back.
 
 use sgf_core::ops::{EventTargetOf, Op, OpError};
 use sgf_core::session::Session;
@@ -21,12 +20,6 @@ fn add(name: &str, target: EventTargetOf) -> Op {
     }
 }
 
-fn remove(name: &str) -> Op {
-    Op::RemoveEventTarget {
-        name: name.to_owned(),
-    }
-}
-
 fn holds(session: &Session, name: &str) -> bool {
     session
         .save("errors.doing.read_event_targets")
@@ -35,13 +28,13 @@ fn holds(session: &Session, name: &str) -> bool {
 }
 
 fn refused(session: &mut Session, op: Op) -> OpError {
-    let error = session.apply_inverse(op).expect_err("refused");
+    let error = session.apply(op).expect_err("refused");
     assert!(!session.doc().is_dirty(), "{error}");
     error
 }
 
 #[test]
-fn a_target_on_a_planet_is_written_after_the_last_and_its_inverse_takes_it_out() {
+fn a_target_on_a_planet_is_written_after_the_last_and_undo_takes_it_out() {
     let mut session = open_4_5();
     assert!(!holds(&session, "sgf_story"));
     let result = snapshot_step(
@@ -53,19 +46,10 @@ fn a_target_on_a_planet_is_written_after_the_last_and_its_inverse_takes_it_out()
         result.entry.description.to_string(),
         "Added event target sgf_story for Xu Nur I #585"
     );
-    assert_eq!(result.inverse, remove("sgf_story"));
     assert!(result.touched.is_empty(), "{:?}", result.touched);
     assert!(holds(&session, "sgf_story"));
 
-    let removed = session.apply_inverse(result.inverse).expect("the inverse");
-    assert_eq!(
-        removed.entry.description.to_string(),
-        "Removed event target sgf_story"
-    );
-    assert_eq!(
-        removed.inverse,
-        add("sgf_story", EventTargetOf::Body { body: BARREN })
-    );
+    session.undo().expect("undo").expect("the target");
     assert_eq!(current(&session), session.doc().original());
     assert!(!holds(&session, "sgf_story"));
 }
@@ -132,10 +116,6 @@ fn a_held_name_an_unwritable_name_and_a_missing_target_are_refused() {
         ),
         OpError::UnknownCountry(9_999)
     ));
-    assert!(matches!(
-        refused(&mut session, remove("sgf_never_saved")),
-        OpError::UnknownEventTarget(name) if name == "sgf_never_saved"
-    ));
 }
 
 #[test]
@@ -146,13 +126,6 @@ fn a_save_before_stellaris_4_is_refused() {
         add("sgf", EventTargetOf::System { system: 0 }),
     );
     assert!(matches!(error, OpError::VersionTooOld { .. }), "{error}");
-}
-
-#[test]
-fn a_target_the_file_held_is_not_removed() {
-    let mut session = open_4_5();
-    let error = refused(&mut session, remove(HELD));
-    assert!(matches!(error, OpError::Unchanged { .. }), "{error}");
 }
 
 /// The 4.4 sample with every top-level `saved_event_target` block taken out, and with

@@ -1,5 +1,5 @@
 //! A planet or moon added to a save system, on the 4.x samples: each add's diff, the name it
-//! is numbered with, byte-exact undo, the inverse that takes it out again, and what is
+//! is numbered with, byte-exact undo, the removal that takes it out again, and what is
 //! refused.
 
 use sgf_core::entity::EntityKind;
@@ -95,7 +95,6 @@ fn a_planet_added_to_an_unowned_system_takes_the_next_numeral() {
              with 1 deposit"
         )
     );
-    assert_eq!(result.inverse, Op::RemoveBody { body: id });
     let entry = common::entity_text(&session, EntityKind::Planet, id);
     assert!(entry.contains("key=\"Meissa\""), "{entry}");
     assert_eq!(numerals(&entry), ["V"]);
@@ -120,7 +119,6 @@ fn moons_added_to_a_planet_are_lettered_in_turn() {
             "Added moon Meissa IV a #{a} of Meissa IV #138 in Meissa #408 (pc_barren, size 6) at orbit 15 at 90°"
         )
     );
-    assert_eq!(first.inverse, Op::RemoveBody { body: a });
     assert!(
         text(&session).contains("\t\tinner_radius=175\n\t\touter_radius=275\n"),
         "the radii stay"
@@ -200,24 +198,33 @@ fn a_typed_name_and_a_ring_are_written_as_given() {
     assert!(entry.contains("binary_flags=320"), "{entry}");
 }
 
-/// The inverse takes the body out again, and puts back the inner radius the add grew.
+/// A body added and deleted leaves the bytes as they were, once the inner radius the add grew
+/// is set back, and the same add after that writes what it wrote.
 #[test]
-fn the_inverse_puts_the_bytes_back() {
+fn a_body_added_and_deleted_leaves_the_bytes_as_they_were() {
     let cases = [
-        (open_4_5(), meissa_v()),
-        (open_4_5(), add(169, body("pc_desert", 12), 240.0, 200.0)),
-        (open_4_5(), add(408, moon("pc_barren", 6, 138), 15.0, 90.0)),
+        (meissa_v(), None),
+        (add(169, body("pc_desert", 12), 240.0, 200.0), Some(215.0)),
+        (add(408, moon("pc_barren", 6, 138), 15.0, 90.0), None),
     ];
-    for (mut session, op) in cases {
+    for (op, grown_from) in cases {
+        let mut session = open_4_5();
         let before = current(&session);
-        let result = session.apply(op).expect("add");
+        let result = session.apply(op.clone()).expect("add");
         let with_body = current(&session);
-        let removed = session.apply(result.inverse).expect("the inverse");
-        assert_eq!(current(&session), before, "{}", removed.entry.description);
-        session
-            .apply(removed.inverse)
-            .expect("the inverse's inverse");
-        assert_eq!(current(&session), with_body, "{}", result.entry.description);
+        let body = added(&result);
+        session.apply(Op::DeleteBody { body }).expect("delete it");
+        if let Some(radius) = grown_from {
+            session
+                .apply(Op::SetInnerRadius {
+                    system: 169,
+                    radius,
+                })
+                .expect("the radius as it was");
+        }
+        assert_eq!(current(&session), before, "{op:?}");
+        session.apply(op.clone()).expect("add it again");
+        assert_eq!(current(&session), with_body, "{op:?}");
     }
 }
 
@@ -286,10 +293,6 @@ fn adds_and_removals_are_refused() {
             ),
             "\"harvested_resources_mining\" is listed twice as a modifier",
         ),
-        (
-            Op::RemoveBody { body: 138 },
-            "planet 138 was in the save when it was opened: only a planet added since then can be removed or changed",
-        ),
     ];
     common::assert_refusals(&mut session, refusals);
 
@@ -299,7 +302,7 @@ fn adds_and_removals_are_refused() {
         .apply(add(408, moon("pc_barren", 5, id), 15.0, 0.0))
         .expect("a moon of it");
     let error = session
-        .apply(Op::RemoveBody { body: id })
+        .apply(Op::DeleteBody { body: id })
         .expect_err("it has a moon");
     assert!(
         matches!(error, OpError::BodyHasMoons(p) if p == id),
@@ -345,6 +348,8 @@ fn a_planet_added_in_a_deleted_moons_slot_is_listed_once() {
         .expect_err("the moon is gone");
     assert!(matches!(error, OpError::UnknownPlanet(23)), "{error}");
 
-    session.apply(result.inverse).expect("take it out again");
+    session
+        .apply(Op::DeleteBody { body: id })
+        .expect("take it out again");
     assert_eq!(common::planet_ids(&session, 463), after_delete);
 }

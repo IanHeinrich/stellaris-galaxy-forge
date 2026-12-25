@@ -3,11 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #16 (hyper_relay) in Dristmak #0, and its bypass #23
-inverse: RestoreEntities "Restored megastructure #16 (hyper_relay)"
-  System 0 (1120 bytes)
-  Megastructure 16 (194 bytes)
-  Bypass 23 (147 bytes)
-  Bypass 24 (153 bytes)
 
 --- gamestate
 +++ gamestate

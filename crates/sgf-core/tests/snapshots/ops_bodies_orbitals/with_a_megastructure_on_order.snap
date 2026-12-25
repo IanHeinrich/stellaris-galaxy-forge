@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Moved planet B12- #937 from orbit 145.11 at 250° to orbit 145.11 at 300°
-inverse: MoveBody { system: 38, body: 937, radius: 145.107658529, angle: 250.003295172 }
 
 --- gamestate
 +++ gamestate

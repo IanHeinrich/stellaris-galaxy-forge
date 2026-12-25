@@ -76,7 +76,7 @@ fn description(session: Session, op: Op) -> (String, Session) {
     let before = session.clone();
     let mut session = session;
     let text = session
-        .apply_inverse(op)
+        .apply(op)
         .unwrap_or_else(|e| panic!("{name}: {e}"))
         .entry
         .description;

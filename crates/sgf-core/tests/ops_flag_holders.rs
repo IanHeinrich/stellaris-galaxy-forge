@@ -1,6 +1,6 @@
 //! `AddFlag` and `RemoveFlag` on the sample saves, at each level that holds flags: the
 //! diff each writes is snapshotted, the projections read the flags back with their values,
-//! undo puts the bytes back, and the inverse of a removal writes back the value it took.
+//! and undo puts the bytes back.
 
 use sgf_core::entity::get_planet_page;
 use sgf_core::ops::{FlagHolder, Op, OpError, PlanetFlag};
@@ -29,7 +29,6 @@ fn add(holder: FlagHolder, name: &str) -> Op {
     Op::AddFlag {
         holder,
         name: name.to_owned(),
-        value: None,
     }
 }
 
@@ -79,11 +78,11 @@ fn value(session: &Session, holder: FlagHolder, name: &str) -> Option<FlagValue>
 }
 
 /// Round-trip and snapshot `op`, which adds or removes the flag `name` on `holder`, and
-/// check the projection reads `after` for it; then apply the inverse, which reads `before`
-/// again. Returns the description.
+/// check the projection reads `after` for it; then remove one it added, which reads as before.
+/// Returns the description.
 #[track_caller]
 fn step(mut session: Session, snapshot: &str, op: Op, after: Option<FlagValue>) -> String {
-    let (Op::AddFlag { holder, name, .. } | Op::RemoveFlag { holder, name }) = op.clone() else {
+    let (Op::AddFlag { holder, name } | Op::RemoveFlag { holder, name }) = op.clone() else {
         unreachable!("a flag op")
     };
     let before = value(&session, holder, &name);
@@ -94,12 +93,10 @@ fn step(mut session: Session, snapshot: &str, op: Op, after: Option<FlagValue>) 
         after,
         "{snapshot}"
     );
-    session.apply_inverse(result.inverse).expect("the inverse");
-    assert_eq!(
-        value(&session, holder, &name),
-        before,
-        "{snapshot}: inverse"
-    );
+    if before.is_none() {
+        session.apply(remove(holder, &name)).expect("taken back");
+        assert_eq!(value(&session, holder, &name), None, "{snapshot}");
+    }
     result.entry.description.to_string()
 }
 
@@ -200,41 +197,6 @@ fn the_projections_read_each_flag_with_its_date_or_timer() {
 }
 
 #[test]
-fn the_inverse_of_removing_a_planet_s_only_flag_writes_its_timer_and_block_back_exactly() {
-    let mut session = open_4_5();
-    let opened = current(&session);
-    let holder = body(TIMED_PLANET);
-    let result = session
-        .apply(remove(holder, "3_year_owner_change_flag"))
-        .expect("remove the timer");
-    assert_eq!(
-        result.inverse,
-        Op::AddFlag {
-            holder,
-            name: "3_year_owner_change_flag".to_owned(),
-            value: Some(FlagValue::Timed {
-                date: DAY_ONE,
-                days: 636
-            }),
-        }
-    );
-    assert!(flags(&session, holder).is_empty());
-    session.apply_inverse(result.inverse).expect("the inverse");
-    assert_eq!(current(&session), opened);
-}
-
-#[test]
-fn the_inverse_of_removing_the_last_flag_writes_it_back_exactly() {
-    let mut session = open_4_6();
-    let opened = current(&session);
-    let result = session
-        .apply(remove(body(3), "ignore_ai_building_limitations"))
-        .expect("remove the timer");
-    session.apply_inverse(result.inverse).expect("the inverse");
-    assert_eq!(current(&session), opened);
-}
-
-#[test]
 fn each_op_undoes_to_the_bytes_and_galaxy_the_save_opened_with() {
     round_trip(open_4_5(), add(empire(0), "sgf_story"));
     round_trip(open_4_6(), remove(FlagHolder::Galaxy, "game_started"));
@@ -293,7 +255,6 @@ fn removing_a_modifier_whose_flag_was_removed_by_hand_takes_the_modifier_alone()
     let mut session = open_4_5();
     let marker = PlanetFlag {
         flag: "candidate_marker".to_owned(),
-        date: None,
     };
     session
         .apply(Op::AddBodyModifier {
@@ -307,7 +268,7 @@ fn removing_a_modifier_whose_flag_was_removed_by_hand_takes_the_modifier_alone()
     session
         .apply(remove(body(BARREN), "candidate_marker"))
         .expect("remove the flag by hand");
-    let result = session
+    session
         .apply(Op::RemoveBodyModifier {
             body: BARREN,
             modifier: "terraforming_candidate".to_owned(),
@@ -315,10 +276,6 @@ fn removing_a_modifier_whose_flag_was_removed_by_hand_takes_the_modifier_alone()
             flags: vec![marker],
         })
         .expect("remove the modifier");
-    let Op::AddBodyModifier { flags, .. } = result.inverse else {
-        panic!("the inverse adds the modifier back");
-    };
-    assert!(flags.is_empty(), "{flags:?}");
     assert!(value(&session, body(BARREN), "candidate_marker").is_none());
 }
 
@@ -380,17 +337,7 @@ fn a_system_with_no_flags_block_gets_one_before_its_initializer() {
 }
 
 #[test]
-fn the_inverse_writes_a_timed_flag_back_last_in_its_block() {
-    let mut session = open_4_6();
-    let result = session
-        .apply(remove(empire(0), "was_recently_targeted_by_voidworms"))
-        .expect("remove the timer");
-    let report = step_report(&mut session, result.inverse);
-    common::snapshot("country_timer_put_back_4_6", &report);
-}
-
-#[test]
-fn a_name_listed_twice_loses_both_lines_and_its_inverse_writes_back_the_first() {
+fn a_name_listed_twice_loses_both_lines() {
     let mut session = with_system_0_lines("\t\t\tprecursor_3=62818000\n");
     let report = step_report(&mut session, remove(system(0), "precursor_3"));
     common::snapshot("system_remove_listed_twice_4_5", &report);
@@ -398,39 +345,16 @@ fn a_name_listed_twice_loses_both_lines_and_its_inverse_writes_back_the_first() 
 }
 
 #[test]
-fn a_flag_of_another_shape_is_listed_removed_and_written_back_exactly() {
+fn a_flag_of_another_shape_is_listed_and_removed() {
     let mut session = with_system_0_lines("\t\t\tfoo=yes\n");
-    let opened = current(&session);
     let other = FlagValue::Other {
         text: "yes".to_owned(),
     };
-    assert_eq!(value(&session, system(0), "foo"), Some(other.clone()));
-    let result = session
+    assert_eq!(value(&session, system(0), "foo"), Some(other));
+    session
         .apply(remove(system(0), "foo"))
         .expect("remove the flag");
-    assert_eq!(
-        result.inverse,
-        Op::AddFlag {
-            holder: system(0),
-            name: "foo".to_owned(),
-            value: Some(other),
-        }
-    );
-    session.apply_inverse(result.inverse).expect("the inverse");
-    assert_eq!(current(&session), opened);
-    assert_refusals(
-        &mut session,
-        [(
-            Op::AddFlag {
-                holder: system(1),
-                name: "foo".to_owned(),
-                value: Some(FlagValue::Other {
-                    text: "{ open".to_owned(),
-                }),
-            },
-            "\"{ open\" cannot be written as a flag's value",
-        )],
-    );
+    assert!(value(&session, system(0), "foo").is_none());
 }
 
 #[test]

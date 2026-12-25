@@ -187,6 +187,5 @@ fn can_die(country: u32) -> Op {
     Op::AddFlag {
         holder: FlagHolder::Country { country },
         name: "princess_can_die".to_owned(),
-        value: None,
     }
 }

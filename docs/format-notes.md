@@ -2072,11 +2072,16 @@ for planets or deposits.
   progress in the empire's `tech_status`, so `AddPrecursor` leaves it
   out with the other grants.
 - `AddPrecursor` places these on the planet the player chooses. A removal
-  takes `surveyed_by`, the planet's place in `events.anomalies` and
-  `surveyed_deposit_holders`, and the `prevent_anomaly` bit only when it
-  undoes an add that set them, since
-  a planet may have had them before, and puts `binary_flags` back to the
-  value it had (`64` stays `64`).
+  takes the anomaly, and the planet out of every empire's
+  `events.anomalies` unless the empire listed it before the add. It takes
+  `surveyed_by`, the planet's place in `surveyed_deposit_holders` and the
+  `prevent_anomaly` bit only when an add made since the file was opened
+  set them, and puts `binary_flags` back to the value it had (`64` stays
+  `64`). They stay while another added start on the planet needs them,
+  and `surveyed_by` then names that start's empire if it still lists the
+  planet. A survey the player sets after the add stays, a survey of the
+  whole system among them. A start the file held keeps all three, since
+  the planet may have had them before the intro.
 - A Lost Makers origin that chose one of the four holds
   `lost_makers_<region flag>_selected`, and the game sets `<x>_started`
   at the start. The intro's trigger still lets that empire through

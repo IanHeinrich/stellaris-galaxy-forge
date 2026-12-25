@@ -1,13 +1,14 @@
-//! The planet class op on the 4.5 sample: the diff each change produces is snapshotted, undo
-//! and the inverse each put the original bytes back, and the refusals name what they refuse.
+//! The planet class op on the 4.5 sample: the diff each change produces is snapshotted,
+//! undo puts the original bytes back, and the refusals name what they refuse.
 //! The install's rules for each class are written out here, as the app sends them.
 
 use sgf_core::entity::{EntityKind, get_planet_page};
-use sgf_core::ops::{ClassChange, Op, PlanetClassRule, PlanetLook};
+use sgf_core::ops::{ClassChange, Op, PlanetClassRule};
 use sgf_core::session::Session;
 
 use crate::common;
 use common::diff::round_trip_step;
+use common::edit::planet_text;
 use common::examples::{ADDED_BODY, meissa_v};
 use common::{SAMPLE_4_5, current, open_4_5, open_edited_sample};
 
@@ -34,7 +35,6 @@ fn set(planet: u32, from: &str, to: &str) -> Op {
         body: planet,
         from: rule(from),
         to: rule(to),
-        look: None,
     }
 }
 
@@ -44,9 +44,9 @@ fn look(session: &Session, id: u32) -> (String, Option<String>) {
     (page.class, page.entity_name)
 }
 
-/// Snapshot `planet` made `to`, check the page reads it, that undo and then the inverse
-/// applied as an op each put the original bytes back, and that the details refresh in place.
-fn change(planet: u32, from: &str, to: &str, snapshot: &str) {
+/// Snapshot `planet` made `to`, check the page reads it, that undo puts the original bytes back,
+/// and that the details refresh in place. Returns the session as edited.
+fn change(planet: u32, from: &str, to: &str, snapshot: &str) -> Session {
     let mut session = common::warm(open_4_5());
     let step = common::field_step(&mut session, snapshot, set(planet, from, to), |s| {
         look(s, planet)
@@ -55,21 +55,26 @@ fn change(planet: u32, from: &str, to: &str, snapshot: &str) {
     assert!(!step.result.reclassifies);
     assert!(session.built_details().is_some(), "{snapshot}: kept");
     assert_eq!(step.after, (to.to_owned(), None));
-
     session
-        .apply(step.result.inverse)
-        .expect("apply the inverse");
+}
+
+/// [`change`], then `planet` made `from` again, which writes the original bytes.
+fn change_and_back(planet: u32, from: &str, to: &str, snapshot: &str) {
+    let mut session = change(planet, from, to, snapshot);
+    session
+        .apply(set(planet, to, from))
+        .expect("change it back");
     assert_eq!(
         current(&session),
         session.doc().original(),
-        "{snapshot}: inverse"
+        "{snapshot}: back"
     );
 }
 
 /// Barren 585, uncolonised, becomes an ocean world: `entity=2` fits its three models.
 #[test]
 fn an_uncolonised_planet_changes_class() {
-    change(585, "pc_barren", "pc_ocean", "class_uncolonised_4_5");
+    change_and_back(585, "pc_barren", "pc_ocean", "class_uncolonised_4_5");
 }
 
 /// Planet 3318 has Previously Terraformed as its model: it goes, and bit 2 stays.
@@ -87,42 +92,49 @@ fn a_model_index_the_new_class_lacks_goes_back_to_0() {
 /// Planet 2 is the player's capital, continental: an ocean world keeps its colony as it is.
 #[test]
 fn a_colony_changes_to_another_standard_class() {
-    change(2, "pc_continental", "pc_ocean", "class_colony_4_5");
+    change_and_back(2, "pc_continental", "pc_ocean", "class_colony_4_5");
 }
 
-/// Deneb II (1415), a gas giant with `entity=3` and a model of its own, loses both, and its
-/// inverse puts both back where they stood.
+/// Deneb II (1415), a gas giant with `entity=3` and a model of its own, loses both, and a
+/// change back to a gas giant brings neither with it.
 #[test]
-fn the_inverse_puts_back_a_model_and_its_index() {
-    change(
+fn a_model_and_its_index_go_with_the_old_class() {
+    let mut session = change(
         1415,
         "pc_gas_giant",
         "pc_barren",
         "class_model_and_index_4_5",
     );
+    session
+        .apply(set(1415, "pc_barren", "pc_gas_giant"))
+        .expect("change it back");
+    assert_eq!(look(&session, 1415), ("pc_gas_giant".to_owned(), None));
+    assert!(planet_text(&session, 1415).contains("\n\t\t\tentity=0\n"));
 }
 
 /// Ruinous Core (4913) shows the junk heap: `picture` goes with the old class, as the
-/// game's `change_pc` takes it, and the inverse puts it back.
+/// game's `change_pc` takes it.
 #[test]
 fn a_landscape_of_its_own_goes_with_the_old_class() {
     change(4913, "pc_nuked", "pc_arid", "class_landscape_4_5");
 }
 
-/// Meissa V, added this session as a barren world, becomes an ocean world, and undo and the
-/// inverse each put back the planet as it was added.
+/// Meissa V, added this session as a barren world, becomes an ocean world, and undo and a change
+/// back each put back the planet as it was added.
 #[test]
 fn a_planet_added_this_session_changes_class() {
     let mut session = open_4_5();
     session.apply(meissa_v()).expect("add Meissa V");
     let added = current(&session);
-    let result = round_trip_step(
+    round_trip_step(
         &mut session,
         "class of an added planet",
         set(ADDED_BODY, "pc_barren", "pc_ocean"),
     );
     assert_eq!(look(&session, ADDED_BODY), ("pc_ocean".to_owned(), None));
-    session.apply(result.inverse).expect("apply the inverse");
+    session
+        .apply(set(ADDED_BODY, "pc_ocean", "pc_barren"))
+        .expect("change it back");
     assert_eq!(current(&session), added);
 }
 
@@ -183,74 +195,6 @@ fn a_colony_made_nuked_takes_its_one_model() {
     assert!(entity.contains("\n\t\t\tentity=0\n"), "{entity}");
 }
 
-fn with_look(look: PlanetLook) -> Op {
-    Op::SetBodyClass {
-        body: 585,
-        from: rule("pc_barren"),
-        to: rule("pc_ocean"),
-        look: Some(look),
-    }
-}
-
-#[test]
-fn a_look_is_written_only_when_it_is_a_model_the_class_has() {
-    let mut session = open_4_5();
-    let refusals = [
-        (
-            PlanetLook {
-                entity: None,
-                entity_name: Some("two words".to_owned()),
-                picture: None,
-            },
-            "\"two words\" cannot be written as a planet model",
-        ),
-        (
-            PlanetLook {
-                entity: None,
-                entity_name: Some(String::new()),
-                picture: None,
-            },
-            "empty text for: a planet model",
-        ),
-        (
-            PlanetLook {
-                entity: Some(3),
-                entity_name: None,
-                picture: None,
-            },
-            "pc_ocean has 3 models, so planet 585 cannot take model 3",
-        ),
-        (
-            PlanetLook {
-                entity: None,
-                entity_name: None,
-                picture: Some("two words".to_owned()),
-            },
-            "\"two words\" cannot be written as a landscape",
-        ),
-    ];
-    for (look, message) in refusals {
-        let error = session.apply(with_look(look)).expect_err(message);
-        assert_eq!(error.to_string(), message);
-    }
-    assert!(!session.doc().is_dirty());
-
-    session
-        .apply(with_look(PlanetLook {
-            entity: Some(1),
-            entity_name: Some("ocean_paradise_planet_01_entity".to_owned()),
-            picture: None,
-        }))
-        .expect("a model the class has");
-    assert_eq!(
-        look(&session, 585),
-        (
-            "pc_ocean".to_owned(),
-            Some("ocean_paradise_planet_01_entity".to_owned())
-        )
-    );
-}
-
 /// Planet 936 has a megastructure, which the class change leaves out of what it can move.
 #[test]
 fn a_planet_with_a_megastructure_keeps_its_class() {
@@ -266,7 +210,6 @@ fn a_planet_with_a_megastructure_keeps_its_class() {
             body: 936,
             from: held,
             to: rule("pc_barren"),
-            look: None,
         })
         .expect_err("a megastructure");
     assert_eq!(

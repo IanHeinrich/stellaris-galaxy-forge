@@ -14,9 +14,7 @@ use crate::format::save::write::planet_entry::{
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{
-    ClassChange, Edit, Op, OpError, Plan, PlanetClassRule, PlanetLook, Planned, StarEdit,
-};
+use crate::ops::{ClassChange, Edit, OpError, Plan, PlanetClassRule, StarEdit};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -28,60 +26,25 @@ pub(crate) fn write_own_look(
     src: &[u8],
     to: &PlanetClassRule,
 ) -> Result<(), OpError> {
-    let held = look_of(node, src);
-    write_look(edit, to, &held, &own_look(&held, to))
-}
-
-/// The model and landscape planet `node` has.
-fn look_of(node: &Node, src: &[u8]) -> PlanetLook {
-    PlanetLook {
-        entity: read::scalar_u32(node, keys::ENTITY, src),
-        entity_name: read::scalar(node, keys::ENTITY_NAME, src).map(str::to_owned),
-        picture: read::scalar(node, keys::PICTURE, src).map(str::to_owned),
+    write_class(edit, &to.class)?;
+    let entity = read::scalar_u32(node, keys::ENTITY, src);
+    if entity.is_some_and(|entity| entity != 0 && entity >= to.models) {
+        edit.set_scalar(&[keys::ENTITY], "0")?;
     }
-}
-
-/// What a planet that looked as `held` says takes with class `to`.
-fn own_look(held: &PlanetLook, to: &PlanetClassRule) -> PlanetLook {
-    PlanetLook {
-        entity: held.entity.map(|e| if e < to.models { e } else { 0 }),
-        entity_name: None,
-        picture: None,
-    }
-}
-
-/// Write class `to` and the look `wanted` over the look `held`.
-fn write_look(
-    edit: &mut Edit,
-    to: &PlanetClassRule,
-    held: &PlanetLook,
-    wanted: &PlanetLook,
-) -> Result<(), OpError> {
-    write_class(edit, &to.class, wanted.picture.as_deref())?;
-    if let Some(entity) = wanted.entity.filter(|&e| held.entity != Some(e)) {
-        edit.set_scalar(&[keys::ENTITY], entity.to_string())?;
-    }
-    if held.entity_name != wanted.entity_name {
-        write_entity_name(edit, wanted.entity_name.as_deref())?;
-    }
-    Ok(())
+    write_entity_name(edit, None)
 }
 
 /// A save planet's class, written as the game's `change_pc` writes one: `planet_class` becomes
 /// `to`'s class, and `entity_name` and `picture` go, so the planet takes the new class's own model
 /// and landscape. `entity` becomes 0 when it is past the `models` `to` has, and stays otherwise.
-/// `binary_flags`, deposits, modifiers and the colony stay as they are. `look`, when given, is
-/// written in place of that model, index and landscape, and its index must be below the `models`
-/// `to` has: it is what the inverse carries, so that undoing a change puts back the look the planet
-/// had.
+/// `binary_flags`, deposits, modifiers and the colony stay as they are.
 pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,
     id: u32,
     from: &PlanetClassRule,
     to: &PlanetClassRule,
-    look: Option<&PlanetLook>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_text("errors.what.planet_class", &to.class, Form::Bare)?;
     let PlanetEntry { node, src, system } = PlanetEntry::open_unless_star(s, id, StarEdit::Class)?;
     let class = read::text(&node, keys::PLANET_CLASS, src);
@@ -119,40 +82,10 @@ pub(crate) fn plan_set(
         });
     }
 
-    let held = look_of(&node, src);
-    let wanted = match look {
-        Some(look) => {
-            if let Some(name) = &look.entity_name {
-                check_text("errors.what.planet_model", name, Form::Bare)?;
-            }
-            if let Some(picture) = &look.picture {
-                check_text("errors.what.landscape", picture, Form::Bare)?;
-            }
-            look.clone()
-        }
-        None => own_look(&held, to),
-    };
-    let entity = wanted.entity.filter(|&e| held.entity != Some(e));
-    if let Some(entity) = entity.filter(|&e| look.is_some() && e >= to.models) {
-        return Err(OpError::PlanetModelIndex {
-            body: id,
-            entity,
-            class: to.class.clone(),
-            models: to.models,
-        });
-    }
     let edit = plan.edit_planet(&s.doc, id, system)?;
-    write_look(edit, to, &held, &wanted)?;
-    Ok(Planned {
-        description: Message::new("ops.set_body_class")
-            .arg("body", named_planet(s, id)?)
-            .arg("old", &class)
-            .arg("new", &to.class),
-        inverse: Op::SetBodyClass {
-            body: id,
-            from: to.clone(),
-            to: from.clone(),
-            look: Some(held),
-        },
-    })
+    write_own_look(edit, &node, src, to)?;
+    Ok(Message::new("ops.set_body_class")
+        .arg("body", named_planet(s, id)?)
+        .arg("old", &class)
+        .arg("new", &to.class))
 }

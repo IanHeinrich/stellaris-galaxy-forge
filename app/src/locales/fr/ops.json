@@ -207,10 +207,6 @@
     "text": "{edit}, avec sa ligne d'orbite",
     "from": "1c17986b"
   },
-  "ops.and_removed_initializer": {
-    "text": "{edit}, avec retrait de son initialiseur",
-    "from": "f005770c"
-  },
   "ops.and_took_back": {
     "text": "{edit}, en retirant {what}",
     "from": "6cda0158"
@@ -671,10 +667,6 @@
     "text": "Interdiction : {lanes}",
     "from": "db64accf"
   },
-  "ops.put_back_name": {
-    "text": "Restauration du nom : {body}",
-    "from": "316e27b5"
-  },
   "ops.recomputed_fe_zones": {
     "text": "Recalcul : zones d'empire déchu automatiques",
     "from": "728d23e6"
@@ -695,10 +687,6 @@
     "text": "Retrait : ceinture au rayon {radius} dans {system}",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "Retrait : {body} dans {system}",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "Retrait : colonie #{colony} sur {planet}",
     "from": "e3109d2e"
@@ -714,10 +702,6 @@
   "ops.removed_entries": {
     "text": "Retrait : {what} ({entries})",
     "from": "9375101d"
-  },
-  "ops.removed_event_target": {
-    "text": "Retrait : cible d'événement {name}",
-    "from": "e94e094f"
   },
   "ops.removed_fe_zone": {
     "text": "Retrait : zone d'empire déchu dans {system}",
@@ -742,10 +726,6 @@
   "ops.removed_modifier": {
     "text": "Retrait : modificateur {modifier}, {body}",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "Retrait : {moon} ({planet}) dans {system}",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "Retrait : nébuleuse « {name} » ({detail})",
@@ -778,10 +758,6 @@
   "ops.removed_ring_from": {
     "text": "Retrait : anneau sur {bodies}",
     "from": "e79842d7"
-  },
-  "ops.removed_ring_world": {
-    "text": "Retrait : anneau-monde dans {system}",
-    "from": "d6e3d7ca"
   },
   "ops.removed_ruin": {
     "text": "Retrait : mégastructure {kind} dans {system}",
@@ -842,26 +818,6 @@
   "ops.renumbered_wormhole": {
     "text": "Renumérotation : trou de ver entre {a} et {b}",
     "from": "d0df5f18"
-  },
-  "ops.restored": {
-    "text": "Restauration : {what}",
-    "from": "9c6fbeb5"
-  },
-  "ops.restored_colony": {
-    "text": "Restauration : colonie #{colony} sur {planet}",
-    "from": "f8a649d5"
-  },
-  "ops.restored_megastructure": {
-    "text": "Restauration : mégastructure #{id} ({kind})",
-    "from": "bdaadbc0"
-  },
-  "ops.restored_ring_world": {
-    "text": "Restauration : anneau-monde dans {system}",
-    "from": "2ffef48c"
-  },
-  "ops.restored_ring_world_at": {
-    "text": "Restauration : anneau-monde à l'orbite {orbit} dans {system}",
-    "from": "9610527a"
   },
   "ops.rolled_again": {
     "text": "Nouveau tirage : {system}, avec {bodies}",
@@ -971,10 +927,6 @@
     "text": "Rayon intérieur : {system}, {old} → {new}",
     "from": "9b6d9996"
   },
-  "ops.set_lane_length": {
-    "text": "Longueur : hyperligne {a} <-> {b}, {old} → {new} ({entries})",
-    "from": "e3851bbe"
-  },
   "ops.set_lgate_outcome": {
     "text": "Issue de la Porte-L : {outcome}",
     "from": "bc290677"
@@ -982,10 +934,6 @@
   "ops.set_map_colours": {
     "text": "Couleurs de carte : {empire}, bordure {border}, remplissage {fill}",
     "from": "e9527a34"
-  },
-  "ops.set_nebula_footprints": {
-    "text": "Nuages et modificateurs de nébuleuse : {systems}",
-    "from": "c54b98d2"
   },
   "ops.set_nebula_radius": {
     "text": "Rayon : {nebula} → {radius} (avant : {before})",
@@ -1066,14 +1014,6 @@
   "ops.took_ring_off": {
     "text": "Retrait : anneau, {body}",
     "from": "303281e9"
-  },
-  "ops.undid": {
-    "text": "Annulation de « {edit} »",
-    "from": "5ea581f8"
-  },
-  "ops.undo_of": {
-    "text": "Annulation de « {edit} »",
-    "from": "950e4d2d"
   },
   "ops.unmarked_home_system": {
     "text": "Marquage retiré : {system}, système natal d'un empire",

@@ -1,10 +1,13 @@
 //! Deleting a save planet and removing a colony, on the 4.5 and the 4.4 sample: each
-//! edit's diff and the entities its inverse writes back, the planet page and the details
-//! after a save and reopen, byte-exact undo, and the inverse restoring every entity.
+//! edit's diff and the rows it writes over, the planet page and the details after a save and
+//! reopen, and byte-exact undo.
+
+use std::collections::BTreeMap;
 
 use sgf_core::entity::get_planet_page;
 use sgf_core::entity::views::EntityKind;
-use sgf_core::ops::{Op, SavedTable};
+use sgf_core::ops::Op;
+use sgf_core::scan::{self, Value};
 use sgf_core::session::{OpResult, Session};
 
 use similar::{Algorithm, TextDiff};
@@ -23,42 +26,77 @@ pub(crate) fn remove_colony(planet: u32) -> Op {
     Op::RemoveColony { body: planet }
 }
 
-/// The description, the entities the inverse writes back grouped by table, and the diff:
-/// `whole`, or else without the hunks that only write tombstones.
-pub(crate) fn footprint(session: &Session, result: &OpResult, whole: bool) -> String {
-    let (restore, also) = match &result.inverse {
-        Op::Batch { ops, .. } => (&ops[0], &ops[1..]),
-        restore => (restore, &[][..]),
-    };
-    let Op::RestoreEntities {
-        description,
-        entities,
-    } = restore
-    else {
-        panic!("the inverse restores entities: {:?}", result.inverse);
-    };
-    let mut out = format!(
-        "{}\ndetails stale: {:?}\ninverse: {description}\n",
-        result.entry.description, result.details_stale
-    );
-    let mut table: Option<SavedTable> = None;
-    for entity in entities {
-        if table != Some(entity.table) {
-            out.push_str(&format!("\n  {:?}:", entity.table));
-            table = Some(entity.table);
+/// The tables an edit writes over rows of: each one's name and the sections down to its rows.
+const TABLES: [(&str, &[&str]); 18] = [
+    ("System", &["galactic_object"]),
+    ("Planet", &["planets", "planet"]),
+    ("Country", &["country"]),
+    ("Colony", &["colony"]),
+    ("PopGroup", &["pop_groups"]),
+    ("PopJob", &["pop_jobs"]),
+    ("District", &["districts"]),
+    ("Zone", &["zones"]),
+    ("Building", &["buildings"]),
+    ("Army", &["army"]),
+    ("Starbase", &["starbase_mgr", "starbases"]),
+    ("Fleet", &["fleet"]),
+    ("Ship", &["ships"]),
+    (
+        "ConstructionQueue",
+        &["construction", "queue_mgr", "queues"],
+    ),
+    ("ConstructionItem", &["construction", "item_mgr", "items"]),
+    ("Megastructure", &["megastructures"]),
+    ("Leader", &["leaders"]),
+    ("FleetTemplate", &["fleet_template"]),
+];
+
+/// The rows under `path` in `text`, by id.
+fn rows<'a>(text: &'a [u8], path: &[&str]) -> BTreeMap<u64, &'a [u8]> {
+    let (list, outer) = path.split_last().expect("a path");
+    let mut index = scan::scan(text).expect("scan");
+    for key in outer {
+        let Value::Block { open, close } = index.section(key).expect("the section").value else {
+            panic!("{key} is no block");
+        };
+        index = scan::scan_range(text, open + 1..close).expect("scan");
+    }
+    let rows = index.entities(list).iter();
+    rows.map(|row| (row.id, row.stmt.slice(text))).collect()
+}
+
+/// The ids of the rows the session's edits wrote over, a line for each table.
+fn rewritten_rows(session: &Session) -> String {
+    let edited = current(session);
+    let mut out = String::new();
+    for (table, path) in TABLES {
+        let after = rows(&edited, path);
+        let ids: Vec<String> = rows(session.doc().original(), path)
+            .into_iter()
+            .filter(|(id, row)| after.get(id) != Some(row))
+            .map(|(id, _)| id.to_string())
+            .collect();
+        if !ids.is_empty() {
+            out.push_str(&format!("\n  {table}: {}", ids.join(" ")));
         }
-        out.push_str(&format!(" {}", entity.id));
     }
     out.push('\n');
-    for op in also {
-        out.push_str(&format!("  then {op:?}\n"));
-    }
-    if whole {
-        out.push_str(&unified_diff(session, None));
-    } else {
-        out.push_str(&rewrites(session));
-    }
     out
+}
+
+/// The description, the rows the edit wrote over, and the diff: `whole`, or else without the
+/// hunks that only write tombstones.
+pub(crate) fn footprint(session: &Session, result: &OpResult, whole: bool) -> String {
+    let diff = match whole {
+        true => unified_diff(session, None),
+        false => rewrites(session),
+    };
+    format!(
+        "{}\ndetails stale: {:?}\n{}{diff}",
+        result.entry.description,
+        result.details_stale,
+        rewritten_rows(session)
+    )
 }
 
 /// The hunks of the session's diff that write more than tombstones: the lists and keys the
@@ -314,7 +352,7 @@ fn each_edit_is_written_as_the_game_writes_it() {
 }
 
 /// The cases whose edit is an `examples` op on the same sample, which the every-op sweeps in
-/// `ops_history` undo and invert already.
+/// `ops_history` undo already.
 const SWEPT: [&str; 2] = ["delete_a_lone_moon_4_4", "remove_a_colony_4_4"];
 
 fn unswept() -> impl Iterator<Item = Case> {
@@ -334,23 +372,16 @@ fn undo_puts_back_every_byte() {
 }
 
 #[test]
-fn the_inverse_writes_back_every_entity() {
+fn undo_writes_back_every_entity_a_deletion_took() {
     for case in unswept() {
         let mut session = (case.session)();
         let before = current(&session);
-        let result = session.apply(case.op.clone()).expect(case.name);
+        session.apply(case.op.clone()).expect(case.name);
         let edited = current(&session);
-        let sited = matches!(result.inverse, Op::Batch { .. });
-        let restored = session.apply_inverse(result.inverse).expect(case.name);
-        if !sited {
-            assert!(holds(&session, &before), "{}", case.name);
-        }
-        session.apply_inverse(restored.inverse).expect(case.name);
-        assert!(
-            holds(&session, &edited),
-            "{}: the inverse's inverse",
-            case.name
-        );
+        session.undo().expect(case.name).expect("the deletion");
+        assert!(holds(&session, &before), "{}", case.name);
+        session.redo().expect(case.name).expect("the deletion");
+        assert!(holds(&session, &edited), "{}: redo", case.name);
     }
 }
 

@@ -201,10 +201,6 @@
     "text": "{edit}、軌道線を含む",
     "from": "1c17986b"
   },
-  "ops.and_removed_initializer": {
-    "text": "{edit}、イニシャライザーを削除",
-    "from": "f005770c"
-  },
   "ops.and_took_back": {
     "text": "{edit}、{what}を取り消し",
     "from": "6cda0158"
@@ -639,10 +635,6 @@
     "text": "{lanes}を禁止",
     "from": "db64accf"
   },
-  "ops.put_back_name": {
-    "text": "{body}の名前を元に戻す",
-    "from": "316e27b5"
-  },
   "ops.recomputed_fe_zones": {
     "text": "自動の没落した帝国のゾーンを再計算",
     "from": "728d23e6"
@@ -663,10 +655,6 @@
     "text": "{system}から軌道半径{radius}の小惑星帯を削除",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "{system}から{body}を削除",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "{planet}から植民地 #{colony}を削除",
     "from": "e3109d2e"
@@ -682,10 +670,6 @@
   "ops.removed_entries": {
     "text": "{what}を削除 ({entries})",
     "from": "9375101d"
-  },
-  "ops.removed_event_target": {
-    "text": "イベントターゲット {name}を削除",
-    "from": "e94e094f"
   },
   "ops.removed_fe_zone": {
     "text": "{system}から没落した帝国のゾーンを削除",
@@ -710,10 +694,6 @@
   "ops.removed_modifier": {
     "text": "{body}から補正 {modifier}を削除",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "{system}の{planet}から{moon}を削除",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "星雲「{name}」を削除 ({detail})",
@@ -746,10 +726,6 @@
   "ops.removed_ring_from": {
     "text": "{bodies}から環を削除",
     "from": "e79842d7"
-  },
-  "ops.removed_ring_world": {
-    "text": "{system}からリングワールドを削除",
-    "from": "d6e3d7ca"
   },
   "ops.removed_ruin": {
     "text": "{system}から巨大構造物 {kind}を削除",
@@ -808,26 +784,6 @@
   "ops.renumbered_wormhole": {
     "text": "{a}と{b}の間のワームホールの番号を振り直し",
     "from": "d0df5f18"
-  },
-  "ops.restored": {
-    "text": "{what}を復元",
-    "from": "9c6fbeb5"
-  },
-  "ops.restored_colony": {
-    "text": "{planet}の植民地 #{colony}を復元",
-    "from": "f8a649d5"
-  },
-  "ops.restored_megastructure": {
-    "text": "巨大構造物 #{id} ({kind})を復元",
-    "from": "bdaadbc0"
-  },
-  "ops.restored_ring_world": {
-    "text": "{system}のリングワールドを復元",
-    "from": "2ffef48c"
-  },
-  "ops.restored_ring_world_at": {
-    "text": "{system}の軌道半径{orbit}のリングワールドを復元",
-    "from": "9610527a"
   },
   "ops.rolled_again": {
     "text": "{system}を再抽選、{bodies}を含む",
@@ -931,10 +887,6 @@
     "text": "{system}の内側半径を{old}から{new}に変更",
     "from": "9b6d9996"
   },
-  "ops.set_lane_length": {
-    "text": "レーン {a} <-> {b} の長さを{old}から{new}に変更 ({entries})",
-    "from": "e3851bbe"
-  },
   "ops.set_lgate_outcome": {
     "text": "Lゲートの結果を{outcome}に設定",
     "from": "bc290677"
@@ -942,10 +894,6 @@
   "ops.set_map_colours": {
     "text": "{empire}の地図の色を{border}と{fill}に設定",
     "from": "e9527a34"
-  },
-  "ops.set_nebula_footprints": {
-    "text": "{systems}の星雲の雲と補正を設定",
-    "from": "c54b98d2"
   },
   "ops.set_nebula_radius": {
     "text": "{nebula}の半径を{radius}に変更 (変更前は{before})",
@@ -1020,14 +968,6 @@
   "ops.took_ring_off": {
     "text": "{body}の環を削除",
     "from": "303281e9"
-  },
-  "ops.undid": {
-    "text": "元に戻した操作：{edit}",
-    "from": "5ea581f8"
-  },
-  "ops.undo_of": {
-    "text": "「{edit}」の取り消し",
-    "from": "950e4d2d"
   },
   "ops.unmarked_home_system": {
     "text": "{system}の帝国の母星系の指定を解除",

@@ -1,10 +1,9 @@
 ---
-source: crates/sgf-core/tests/ops.rs
-expression: "report(&session, &result)"
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
 ---
 Added 3 lanes
 touched: [0, 1, 789, 790]
-inverse: RemoveLanePairs { lanes: [(789, 790), (789, 0), (1, 790)] }
 … and 2 other issues
 
 --- gamestate

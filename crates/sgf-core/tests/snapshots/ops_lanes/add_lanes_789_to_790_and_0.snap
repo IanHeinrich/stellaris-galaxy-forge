@@ -4,7 +4,6 @@ expression: value
 ---
 Added 2 lanes from Gidzerak #789 to Ultima Vigilis #790, Gamma Refuge #0
 touched: [0, 789, 790]
-inverse: RemoveLanes { from: 789, to: [790, 0] }
 … and 2 other issues
 
 --- gamestate

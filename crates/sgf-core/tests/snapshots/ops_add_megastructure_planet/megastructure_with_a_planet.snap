@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Added megastructure #16 (eq_shipyard_2) in Alari system #169, with planet Processing Ring #16777273
-inverse: Batch { description: "Undo of \"Added megastructure #16 (eq_shipyard_2) in Alari system #169, with planet Processing Ring #16777273\"", ops: [RemoveBody { body: 16777273 }, RemoveMegastructure { megastructure: 16, construction: None, left_out: 0, body_flags: Some([]) }] }
 
 --- gamestate
 +++ gamestate

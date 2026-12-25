@@ -6,7 +6,7 @@ use crate::emit::system::{MOON_FLAG, RING_FLAG};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_planet, set_flag};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::{Op, OpError, Plan, Planned};
+use crate::ops::{OpError, Plan};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -15,7 +15,7 @@ pub(crate) fn plan_set(
     s: &Session,
     id: u32,
     ring: bool,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, id)?;
     let flags = read::scalar_u32(&node, keys::BINARY_FLAGS, src).unwrap_or(0);
     let held = flags & RING_FLAG != 0;
@@ -39,11 +39,5 @@ pub(crate) fn plan_set(
         false => Message::new("ops.took_ring_off"),
     }
     .arg("body", named);
-    Ok(Planned {
-        description,
-        inverse: Op::SetBodyRing {
-            body: id,
-            ring: held,
-        },
-    })
+    Ok(description)
 }

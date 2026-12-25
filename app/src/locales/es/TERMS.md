@@ -63,24 +63,23 @@ Every `ops.*` edit line is **action noun + de + object**, capitalised only at th
 | ---------------- | ---------------------- | -------------------- | ------------------------------- |
 | Added            | Adición de             | Set, Changed         | Cambio de                       |
 | Removed, Deleted | Eliminación de         | Renamed              | Cambio de nombre: {old} → {new} |
-| Moved            | Traslado de            | Restored, Put back   | Restauración de                 |
-| Pasted           | Pegado de              | Placed               | Colocación de                   |
-| Painted          | Pintado de             | Erased               | Borrado de                      |
-| Connected        | Conexión de            | Cut                  | Corte de                        |
-| Joined           | Unión de               | Linked               | Vinculación de                  |
-| Prevented        | Bloqueo de             | Allowed, Unprevented | Desbloqueo de                   |
-| Isolated         | Aislamiento de         | Swapped              | Intercambio de                  |
-| Rotated          | Giro de                | Arranged             | Distribución de                 |
-| Spread           | Separación de          | Gathered             | Agrupación de                   |
-| Rolled again     | Regeneración de        | Renumbered           | Renumeración de                 |
-| Normalised       | Normalización de       | Cleared              | Borrado de                      |
-| Prepared         | Preparación de         | Updated, Recomputed  | Actualización de                |
-| Made X a Y       | Conversión de {x} en … | Marked, Unmarked     | Marcado de, Desmarcado de       |
+| Moved            | Traslado de            | Placed               | Colocación de                   |
+| Pasted           | Pegado de              | Erased               | Borrado de                      |
+| Painted          | Pintado de             | Cut                  | Corte de                        |
+| Connected        | Conexión de            | Linked               | Vinculación de                  |
+| Joined           | Unión de               | Allowed, Unprevented | Desbloqueo de                   |
+| Prevented        | Bloqueo de             | Swapped              | Intercambio de                  |
+| Isolated         | Aislamiento de         | Arranged             | Distribución de                 |
+| Rotated          | Giro de                | Gathered             | Agrupación de                   |
+| Spread           | Separación de          | Renumbered           | Renumeración de                 |
+| Rolled again     | Regeneración de        | Cleared              | Borrado de                      |
+| Normalised       | Normalización de       | Updated, Recomputed  | Actualización de                |
+| Prepared         | Preparación de         | Marked, Unmarked     | Marcado de, Desmarcado de       |
+| Made X a Y       | Conversión de {x} en … |                      |                                 |
 
 - "Removed X from Y" is "Eliminación de X en Y", so two "de" don't clash. "Added X to Y" is "Adición de X a Y"; "Added X in Y" is "Adición de X en Y".
 - Clauses after a comma or semicolon use the same nouns in lower case: "corte de {lanes}", "entrada en {nebula}", "salida de {nebula}". Add-ons use "con": "{edit}, con su colonia".
 - The exceptions are question pieces: `ops.delete` is the infinitive "Eliminar {what}", because it is put into `ops.delete_question` = "¿{what}?".
-- `ops.undid` = "Se deshizo: {edit}". `ops.undo_of` = "Reversión de “{edit}”".
 - `ops.article.a` and `ops.article.an` = "{noun}": the noun comes from the game, so its gender is unknown.
 
 ### Worked examples

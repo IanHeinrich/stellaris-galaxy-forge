@@ -12,24 +12,20 @@ use ts_rs::TS;
 use crate::as_u32;
 use crate::emit::system::PREVENT_ANOMALY_FLAG;
 use crate::entity::facts::planet::BodyRole;
+use crate::format::save::added::{BinaryFlagsBefore, PrecursorMarks};
 use crate::format::save::write::flags::{add_values, drop_flags, holder_edit};
 use crate::format::save::write::place;
-use crate::format::save::write::planet_entry::{
-    PlanetEntry, named_planet, put_flags_back, set_flag,
-};
+use crate::format::save::write::planet_entry::{PlanetEntry, named_planet, set_flag};
 use crate::format::save::write::precursor::Precursor;
-use crate::format::save::write::{anomaly, deposits, dig_site, surveys};
+use crate::format::save::write::{anomaly, deposits, dig_site, precursor_marks, surveys};
 use crate::format::save::{dig_sites, planet_entity};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::{
-    BinaryFlagsBefore, FlagHolder, HeldFlag, OpError, Plan, PrecursorMarked, PrecursorPlanet,
-    PrecursorRemoved, PrecursorScope,
-};
+use crate::ops::{FlagHolder, OpError, Plan, PrecursorPlanet, PrecursorScope};
 use crate::projections::name::NameTemplate;
-use crate::projections::read::{self, flag_value};
+use crate::projections::read;
 use crate::session::Session;
-use crate::views::{Flag, FlagValue};
+use crate::views::FlagValue;
 
 /// The planet a start is placed on, and its flags named for the country, the planet and its
 /// system.
@@ -129,17 +125,16 @@ fn held_name(s: &Session, holder: FlagHolder) -> Result<Message, OpError> {
     }
 }
 
-/// Place the start's site, deposit, anomaly and marks on the planet, `surveyed_by` and the
-/// planet in the empire's `surveyed_deposit_holders` with a site or an anomaly, and its flags on the planet and its system: those `restore` holds with their values, the rest dated `date`.
-/// What it set that the planet lacked.
+/// Place the start's site, deposit, anomaly and marks on the planet, `surveyed_by` and the planet
+/// in the empire's `surveyed_deposit_holders` with a site or an anomaly, and its flags on the
+/// planet and its system, dated `date`. What it set that the planet lacked is kept for the removal.
 pub(crate) fn place(
     plan: &mut Plan,
     s: &Session,
     p: &Precursor,
     on: &OnPlanet,
     date: u32,
-    restore: Option<&PrecursorRemoved>,
-) -> Result<PrecursorMarked, OpError> {
+) -> Result<(), OpError> {
     let start = &p.start.planet;
     if let Some(site) = &start.dig_site {
         dig_site::plan_add(plan, s, on.body, &site.site_type, site.difficulty)?;
@@ -147,10 +142,18 @@ pub(crate) fn place(
     if let Some(kind) = &start.deposit {
         deposits::plan_add(plan, s, on.body, kind)?;
     }
-    let mut marked = PrecursorMarked::default();
+    let mut marks = PrecursorMarks {
+        country: p.country,
+        precursor: p.precursor.to_owned(),
+        body: on.body,
+        places: start.clone(),
+        surveyed: false,
+        survey_listed: false,
+        found_before: s.doc.anomaly_finders(on.body),
+        prevent_anomaly: None,
+    };
     if let Some(category) = &start.anomaly {
-        marked.listed = !s.doc.anomaly_finders(on.body).contains(&p.country);
-        anomaly::plan_add(plan, s, on.body, category, Some(&[p.country]))?;
+        anomaly::plan_add(plan, s, on.body, category, Some(p.country))?;
     }
     let edit = plan.edit_planet(&s.doc, on.body, on.system)?;
     let entity = edit.entity()?;
@@ -158,27 +161,20 @@ pub(crate) fn place(
     let shown = start.anomaly.is_some() || start.dig_site.is_some();
     // The game shows a dig site only once its planet is surveyed, as a real intro's always is.
     if shown {
-        marked.surveyed = surveys::name_surveyor(edit, p.country)?;
+        marks.surveyed = surveys::name_surveyor(edit, p.country)?;
     }
     if start.prevent_anomaly && flags.is_none_or(|flags| flags & PREVENT_ANOMALY_FLAG == 0) {
         set_flag(edit, PREVENT_ANOMALY_FLAG, true)?;
-        marked.prevent_anomaly = Some(BinaryFlagsBefore::of(flags));
+        marks.prevent_anomaly = Some(BinaryFlagsBefore::of(flags));
     }
     if shown {
         let edit = plan.edit_country(&s.doc, p.country)?;
-        marked.survey_listed = !surveys::list(edit, &[on.body], None)?.is_empty();
+        marks.survey_listed = surveys::list(edit, &[on.body])?;
     }
     for (holder, names) in on.placed() {
         let values: Vec<(&str, FlagValue)> = names
             .iter()
-            .map(|name| {
-                let kept = restore
-                    .into_iter()
-                    .flat_map(|r| &r.planet_flags)
-                    .find(|held| held.holder == holder && &held.flag.name == name);
-                let value = kept.map_or(FlagValue::Plain { date }, |held| held.flag.value.clone());
-                (name.as_str(), value)
-            })
+            .map(|name| (name.as_str(), FlagValue::Plain { date }))
             .collect();
         let place = match holder {
             FlagHolder::System { .. } => &place::system::FLAGS,
@@ -186,18 +182,28 @@ pub(crate) fn place(
         };
         add_values(holder_edit(plan, s, holder)?, &values, place)?;
     }
-    Ok(marked)
+    let held = plan.precursor_marks(&s.doc);
+    held.retain(|held| !p.is_of(held));
+    held.push(marks);
+    Ok(())
 }
 
-/// The planet a start was placed on, read from the save when the removal names none: the one
-/// holding a site of the start's type, else the one of `found`, the planets the country
-/// lists in `events.anomalies`, holding the start's anomaly.
+/// The planet a start was placed on, when the removal names none: the one an add of the session
+/// placed it on, while it stands there. Otherwise it is read from the save: the first holding a
+/// site of the start's type, or the first of `found`, the planets the country lists in
+/// `events.anomalies`, holding the start's anomaly.
 pub(crate) fn find(
     s: &Session,
     p: &Precursor,
     named: &Message,
     found: &[u32],
 ) -> Result<u32, OpError> {
+    let mut added = s.doc.added().precursor_marks().iter();
+    if let Some(marks) = added.find(|marks| p.is_of(marks))
+        && precursor_marks::stands(s, marks)?
+    {
+        return Ok(marks.body);
+    }
     let start = &p.start.planet;
     let gone = |what: Message| OpError::PrecursorProgressed {
         country: p.country,
@@ -266,17 +272,15 @@ pub(crate) fn progress(
     Ok(None)
 }
 
-/// Take the start's site, deposit, anomaly and flags off the planet and its system, and undo
-/// what `marked` says the add set; without it, the planet leaves every empire's
-/// `events.anomalies` and keeps `surveyed_by`, `binary_flags` and its place in the empire's
-/// `surveyed_deposit_holders`. The flags taken, with
-/// their values.
+/// Take the start's site, deposit, anomaly and flags off the planet and its system, the planet
+/// out of each empire's `events.anomalies` unless that list held it before the add, and
+/// what an add of the session marked.
 pub(crate) fn take(
     plan: &mut Plan,
     s: &Session,
     p: &Precursor,
     on: &OnPlanet,
-) -> Result<Vec<HeldFlag>, OpError> {
+) -> Result<(), OpError> {
     let start = &p.start.planet;
     if let Some(site) = &start.dig_site {
         let held =
@@ -290,45 +294,25 @@ pub(crate) fn take(
     {
         deposits::plan_remove(plan, s, deposit)?;
     }
-    let marked = p.marked;
+    let held = plan.precursor_marks(&s.doc);
+    let marks = (held.iter().position(|held| p.is_of(held)))
+        .map(|at| held.remove(at))
+        .filter(|marks| marks.body == on.body);
     if start.anomaly.is_some() {
-        let finders = match marked {
-            Some(marked) if marked.listed => vec![p.country],
-            Some(_) => Vec::new(),
-            None => s.doc.anomaly_finders(on.body),
-        };
+        let mut finders = s.doc.anomaly_finders(on.body);
+        if let Some(marks) = &marks {
+            finders.retain(|country| !marks.found_before.contains(country));
+        }
         anomaly::take_off(plan, s, on.body, &finders)?;
     }
-    let marked = marked.unwrap_or_default();
-    let edit = plan.edit_planet(&s.doc, on.body, on.system)?;
-    if marked.surveyed {
-        surveys::unname_surveyor(edit, p.country)?;
+    if let Some(marks) = marks {
+        precursor_marks::take_back(plan, s, marks, on.system)?;
     }
-    if let Some(before) = marked.prevent_anomaly {
-        put_flags_back(edit, before)?;
-    }
-    if marked.survey_listed {
-        surveys::unlist(plan.edit_country(&s.doc, p.country)?, &[on.body])?;
-    }
-    let mut taken = Vec::new();
     for (holder, names) in on.placed() {
         let edit = holder_edit(plan, s, holder)?;
-        if let Some(flags) = edit.entity()?.find(keys::FLAGS, &edit.buf) {
-            for name in &names {
-                if let Some(line) = flags.find(name, &edit.buf) {
-                    taken.push(HeldFlag {
-                        holder,
-                        flag: Flag {
-                            name: name.clone(),
-                            value: flag_value(line, &edit.buf),
-                        },
-                    });
-                }
-            }
-        }
         drop_flags(edit, |flag| names.iter().any(|name| name == flag))?;
     }
-    Ok(taken)
+    Ok(())
 }
 
 /// The systems carrying precursor `precursor`'s region flag, in file order.

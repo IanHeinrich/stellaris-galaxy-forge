@@ -15,13 +15,13 @@ use crate::format::save::write::planet_class::write_own_look;
 use crate::format::save::write::planet_entry::PlanetEntry;
 use crate::format::save::write::pre_ftl::{drop_dependents, tombstone_country};
 use crate::format::save::write::remove_planet::check_planet;
-use crate::format::save::write::restore::{IdLines, Saved, live};
 use crate::format::save::write::system_kept::PRIMITIVE;
+use crate::format::save::write::table_rows::{IdLines, live};
 use crate::format::save::write::teardown::{Teardown, remove_colonies, some_id, some_ids};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{OpError, Plan, Planned, PreFtlRemains, SavedTable, TombWorld};
+use crate::ops::{OpError, Plan, PreFtlRemains, SavedTable, TombWorld};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -39,7 +39,7 @@ pub(crate) fn plan_delete(
     s: &Session,
     country: u32,
     leave: &PreFtlRemains,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let doc = &s.doc;
     let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
     if read::text(&found.node, keys::TYPE, found.src) != PRIMITIVE {
@@ -71,32 +71,25 @@ pub(crate) fn plan_delete(
     let armies: Vec<u32> = teardowns.iter().flat_map(|t| t.armies.clone()).collect();
     let gone = FleetDeletion::read(s, fleets, &armies)?;
 
-    let mut saved = Saved::default();
     let aboard = (gone.with.ships.as_slice(), &*gone.with.colonies());
-    remove_colonies(plan, s, &mut saved, &teardowns, &gone.fleets, aboard)?;
-    gone.write_beside(plan, s, &mut saved, Some(country))?;
+    remove_colonies(plan, s, &teardowns, &gone.fleets, aboard)?;
+    gone.write_beside(plan, s, Some(country))?;
     let ruined = match (leave, homeworld) {
-        (PreFtlRemains::TombWorld(world), Some(planet)) => Some((world, planet)),
+        (PreFtlRemains::TombWorld(world), Some(planet)) => {
+            ruin(plan, s, planet, world)?;
+            Some(world)
+        }
         _ => None,
     };
-    let added = match ruined {
-        Some((world, planet)) => ruin(plan, s, planet, world)?,
-        None => Vec::new(),
-    };
-    drop_dependents(plan, s, &mut saved, country, &gone.with)?;
-    tombstone_country(plan, doc, &mut saved, country)?;
+    drop_dependents(plan, s, country, &gone.with)?;
+    tombstone_country(plan, doc, country)?;
 
-    let named = named_country(&s.graph, country);
     let description = match ruined {
-        Some((world, _)) if world.class.is_some() => Message::new("ops.removed_pre_ftl.tomb_world"),
+        Some(world) if world.class.is_some() => Message::new("ops.removed_pre_ftl.tomb_world"),
         _ => Message::new("ops.removed_pre_ftl.planet"),
     }
-    .arg("empire", named.clone());
-    let restored = Message::new("ops.restored").arg("what", named);
-    Ok(Planned {
-        inverse: deposits::with_removals(&added, vec![saved.inverse(restored.clone())], restored),
-        description,
-    })
+    .arg("empire", named_country(&s.graph, country));
+    Ok(description)
 }
 
 /// The planet the capital of country `country` stands on, `None` when it has none.
@@ -125,8 +118,8 @@ fn colony_planets(doc: &Document, colonies: &[u32]) -> Result<Vec<(u32, u32)>, O
         .collect())
 }
 
-/// Leave planet `planet`, whose colony goes, as `world` says, returning the deposits it gains.
-fn ruin(plan: &mut Plan, s: &Session, planet: u32, world: &TombWorld) -> Result<Vec<u32>, OpError> {
+/// Leave planet `planet`, whose colony goes, as `world` says.
+fn ruin(plan: &mut Plan, s: &Session, planet: u32, world: &TombWorld) -> Result<(), OpError> {
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, planet)?;
     let date = today(&s.doc)?.hours().to_string();
     let edit = plan.edit_planet(&s.doc, planet, system)?;
@@ -146,5 +139,6 @@ fn ruin(plan: &mut Plan, s: &Session, planet: u32, world: &TombWorld) -> Result<
         }
     }
     add_flags(edit, &fresh, &place::planet::FLAGS)?;
-    deposits::add_all(plan, &s.doc, planet, &world.deposits)
+    deposits::add_all(plan, &s.doc, planet, &world.deposits)?;
+    Ok(())
 }

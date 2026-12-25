@@ -1,5 +1,5 @@
 //! Bulk ops over several systems or lanes at once: `MoveSystems`, `AddLanePairs`,
-//! `RemoveLanePairs`, `IsolateSystems`, `SetLaneLengths`, `NormaliseLaneLengths`.
+//! `RemoveLanePairs`, `IsolateSystems`, `NormaliseLaneLengths`.
 //!
 //! An entity's splices must not overlap, so the pairs of an op are grouped per system
 //! before any text is planned: one insertion per entity, one removal per entity, and
@@ -11,7 +11,7 @@ use crate::format::save::write::lanes::{
     insert_entries, length_form, moved_length, pairs, remove_entries, wayline_note,
 };
 use crate::format::save::write::move_system::splice_coordinate;
-use crate::format::save::write::nebula::{plan_membership, restoring};
+use crate::format::save::write::nebula::plan_membership;
 use crate::message::Message;
 use crate::ops::rules::lanes::{
     Touching, check_length, check_new_lane, decide_isolate, decide_remove_pairs, touching_lanes,
@@ -20,7 +20,7 @@ use crate::ops::rules::lanes::{
 use crate::ops::rules::nebula::describe_membership;
 use crate::ops::rules::systems::decide_moves;
 use crate::ops::rules::{each_once, systems, with_clauses};
-use crate::ops::{LaneLength, LanePair, Op, OpError, Plan, Planned, SystemMove, replace_lengths};
+use crate::ops::{LanePair, OpError, Plan, SystemMove, replace_lengths};
 use crate::projections::galaxy::lane_length;
 use crate::session::Session;
 
@@ -28,29 +28,25 @@ pub(crate) fn plan_move_many(
     plan: &mut Plan,
     s: &Session,
     moves: &[SystemMove],
-) -> Result<Planned, OpError> {
-    let (origin, updated) = move_systems(plan, s, moves)?;
-    let (membership, had) = plan_membership(plan, s, moves)?;
+) -> Result<Message, OpError> {
+    let updated = move_systems(plan, s, moves)?;
+    let membership = plan_membership(plan, s, moves)?;
     let updated = Message::new("ops.clause.updated")
         .arg("what", Message::new("counts.lane_length").count(updated));
-    let description = with_clauses(
+    Ok(with_clauses(
         Message::new("ops.moved").arg("what", systems(moves.len())),
         std::iter::once(updated).chain(describe_membership(&s.graph, &membership, true)),
-    );
-    Ok(Planned {
-        inverse: restoring(Op::MoveSystems { moves: origin }, had, &description),
-        description,
-    })
+    ))
 }
 
 /// Rewrite each system's coordinate and the length of every lane touching one of them.
-/// Returns the moves that put them back and the number of lengths rewritten.
+/// Returns the number of lengths rewritten.
 pub(crate) fn move_systems(
     plan: &mut Plan,
     s: &Session,
     moves: &[SystemMove],
-) -> Result<(Vec<SystemMove>, usize), OpError> {
-    let origin = decide_moves(&s.graph, moves)?;
+) -> Result<usize, OpError> {
+    decide_moves(&s.graph, moves)?;
     let destination: BTreeMap<u32, (f64, f64)> =
         moves.iter().map(|m| (m.system, (m.x, m.y))).collect();
     for m in moves {
@@ -72,14 +68,14 @@ pub(crate) fn move_systems(
         updated += replace_lengths(plan.edit(&s.doc, a)?, b, text)?;
         updated += replace_lengths(plan.edit(&s.doc, b)?, a, text)?;
     }
-    Ok((origin, updated))
+    Ok(updated)
 }
 
 pub(crate) fn plan_add_pairs(
     plan: &mut Plan,
     s: &Session,
     lanes: &[LanePair],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if lanes.is_empty() {
         return Err(OpError::NoEntries);
     }
@@ -102,54 +98,41 @@ pub(crate) fn plan_add_pairs(
     for (id, entries) in &entries {
         insert_entries(plan.edit(&s.doc, *id)?, entries)?;
     }
-    Ok(Planned {
-        description: Message::new("ops.added")
-            .arg("what", Message::new("counts.lane").count(lanes.len())),
-        inverse: Op::RemoveLanePairs {
-            lanes: lanes.iter().map(|l| (l.a, l.b)).collect(),
-        },
-    })
+    Ok(Message::new("ops.added").arg("what", Message::new("counts.lane").count(lanes.len())))
 }
 
 pub(crate) fn plan_remove_pairs(
     plan: &mut Plan,
     s: &Session,
     lanes: &[(u32, u32)],
-) -> Result<Planned, OpError> {
-    let restore = decide_remove_pairs(&s.graph, lanes)?;
+) -> Result<Message, OpError> {
+    decide_remove_pairs(&s.graph, lanes)?;
     remove_grouped(plan, s, lanes.iter().copied())?;
-    Ok(Planned {
-        description: with_clauses(
-            Message::new("ops.removed").arg("what", Message::new("counts.lane").count(lanes.len())),
-            wayline_note(&s.graph, lanes),
-        ),
-        inverse: Op::AddLanePairs { lanes: restore },
-    })
+    Ok(with_clauses(
+        Message::new("ops.removed").arg("what", Message::new("counts.lane").count(lanes.len())),
+        wayline_note(&s.graph, lanes),
+    ))
 }
 
 pub(crate) fn plan_isolate_many(
     plan: &mut Plan,
     s: &Session,
     ids: &[u32],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let (lanes, _) = isolate(plan, s, ids)?;
     let cut = pairs(&lanes);
-    let restore: Vec<LanePair> = lanes
+    let joined = lanes
         .iter()
         .filter(|&&(a, b, _)| a != b && s.graph.systems.contains_key(&b))
-        .map(|&(a, b, bridge)| LanePair { a, b, bridge })
-        .collect();
-    Ok(Planned {
-        description: with_clauses(
-            Message::new("ops.isolated").arg("what", systems(ids.len())),
-            std::iter::once(
-                Message::new("ops.clause.removed")
-                    .arg("what", Message::new("counts.lane").count(restore.len())),
-            )
-            .chain(wayline_note(&s.graph, &cut)),
-        ),
-        inverse: Op::AddLanePairs { lanes: restore },
-    })
+        .count();
+    Ok(with_clauses(
+        Message::new("ops.isolated").arg("what", systems(ids.len())),
+        std::iter::once(
+            Message::new("ops.clause.removed")
+                .arg("what", Message::new("counts.lane").count(joined)),
+        )
+        .chain(wayline_note(&s.graph, &cut)),
+    ))
 }
 
 /// Delete every lane touching one of `ids`, on both ends. Returns those lanes in
@@ -164,52 +147,19 @@ pub(crate) fn isolate(
     Ok((lanes, removed))
 }
 
-pub(crate) fn plan_set_lengths(
+/// Rewrite the length of the lane between two systems `a` and `b` on both ends. Returns how
+/// many entries were rewritten.
+pub(crate) fn set_length(
     plan: &mut Plan,
     s: &Session,
-    lanes: &[LaneLength],
-) -> Result<Planned, OpError> {
-    let (restore, _) = set_lengths(plan, s, lanes)?;
-    Ok(Planned {
-        description: Message::new("ops.set").arg(
-            "what",
-            Message::new("counts.lane_length").count(lanes.len()),
-        ),
-        inverse: Op::SetLaneLengths { lanes: restore },
-    })
-}
-
-/// Rewrite each lane's length on both ends, refusing a lane whose ends disagree. Returns
-/// the lengths that put them back and how many entries were rewritten.
-pub(crate) fn set_lengths(
-    plan: &mut Plan,
-    s: &Session,
-    lanes: &[LaneLength],
-) -> Result<(Vec<LaneLength>, usize), OpError> {
-    if lanes.is_empty() {
-        return Err(OpError::NoEntries);
-    }
-    let mut seen = BTreeSet::new();
-    let mut restore = Vec::with_capacity(lanes.len());
-    let mut updated = 0;
-    for lane in lanes {
-        check_length(lane.length)?;
-        let old = agreed_length(s, lane.a, lane.b)?;
-        if !seen.insert(undirected(lane.a, lane.b)) {
-            return Err(OpError::DuplicateLane(lane.a, lane.b));
-        }
-        restore.push(LaneLength {
-            a: lane.a,
-            b: lane.b,
-            length: old,
-        });
-        let text = length_form(lane.length);
-        updated += replace_lengths(plan.edit(&s.doc, lane.a)?, lane.b, text)?;
-        if lane.b != lane.a {
-            updated += replace_lengths(plan.edit(&s.doc, lane.b)?, lane.a, text)?;
-        }
-    }
-    Ok((restore, updated))
+    a: u32,
+    b: u32,
+    length: f64,
+) -> Result<usize, OpError> {
+    check_length(length)?;
+    let text = length_form(length);
+    Ok(replace_lengths(plan.edit(&s.doc, a)?, b, text)?
+        + replace_lengths(plan.edit(&s.doc, b)?, a, text)?)
 }
 
 /// Rewrite every stale lane touching one of `systems` to `floor(distance)`, on both ends.
@@ -217,40 +167,35 @@ pub(crate) fn plan_normalise_lengths(
     plan: &mut Plan,
     s: &Session,
     systems: &[u32],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     each_once(systems, |&id| id)?;
     if let Some(&id) = systems.iter().find(|id| !s.graph.systems.contains_key(id)) {
         return Err(OpError::UnknownSystem(id));
     }
-    let mut normalised = Vec::new();
+    let mut normalised = 0;
     for (a, b, _) in touching_lanes(&s.graph, systems.iter().copied()) {
         let Some(there) = s.graph.systems.get(&b).filter(|_| a != b) else {
             continue;
         };
-        // A lane whose entries disagree has no one length an inverse could put back.
+        // A lane whose ends disagree has no one length to compare.
         let Ok(old) = agreed_length(s, a, b) else {
             continue;
         };
         let length = lane_length(s.graph.systems[&a].position(), there.position());
         if old != length {
-            normalised.push(LaneLength { a, b, length });
+            set_length(plan, s, a, b, length)?;
+            normalised += 1;
         }
     }
-    if normalised.is_empty() {
+    if normalised == 0 {
         return Err(OpError::AlreadyNormal);
     }
-    let (restore, _) = set_lengths(plan, s, &normalised)?;
-    Ok(Planned {
-        description: Message::new("ops.normalised").arg(
-            "what",
-            Message::new("counts.lane_length").count(restore.len()),
-        ),
-        inverse: Op::SetLaneLengths { lanes: restore },
-    })
+    Ok(Message::new("ops.normalised")
+        .arg("what", Message::new("counts.lane_length").count(normalised)))
 }
 
-/// The one length every entry of lane `a`-`b` holds, on both ends, which is what a single
-/// length put back restores; refused when the entries disagree.
+/// The one length every entry of lane `a`-`b` holds, on both ends; refused when the entries
+/// disagree.
 pub(crate) fn agreed_length(s: &Session, a: u32, b: u32) -> Result<f64, OpError> {
     let entries = |x: u32, y: u32| {
         s.graph

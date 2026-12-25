@@ -104,9 +104,11 @@ fn rotating_a_selection_with_its_nebula_decides_membership_on_the_moved_systems(
     assert_eq!(session.graph().nebulae[0], before);
 
     session.redo().unwrap().expect("redo");
-    session.apply(result.inverse).unwrap();
-    assert_eq!(current(&session), session.doc().original());
-    assert_eq!(session.graph().nebulae[0], before);
+    // Turned back rather than undone, the same systems are its members.
+    session
+        .apply(rotate(&SELECTION, pivot, 90.0, true))
+        .unwrap();
+    assert_eq!(session.graph().nebulae[0].systems, before.systems);
 }
 
 #[test]
@@ -180,7 +182,9 @@ fn rotating_a_scenario_selection_with_its_nebula_rebuilds_membership_on_the_move
     assert_eq!(session.graph().nebulae[0], before);
 
     session.redo().unwrap().expect("redo");
-    session.apply(result.inverse).unwrap();
+    session
+        .apply(rotate(&[1, 2, 16], (0.0, -56.0), 90.0, true))
+        .unwrap();
     assert_eq!(current(&session), fixture);
     assert_eq!(session.graph().nebulae[0], before);
 }

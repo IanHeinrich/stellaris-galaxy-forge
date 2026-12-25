@@ -232,7 +232,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/format/save/mod.rs",
-        1100,
+        1000,
         "To be split: the version checks and the entity lookups can move out, leaving the format's own methods.",
     ),
     (
@@ -242,17 +242,12 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/format/save/write/add_body.rs",
-        800,
+        700,
         "Writes a planet and its moons and takes them out again; the checks and the names can move out.",
     ),
     (
-        "crates/sgf-core/src/format/save/write/add_megastructure.rs",
-        700,
-        "Writes one structure and takes it out again; connecting its gateway or relay can move out.",
-    ),
-    (
         "crates/sgf-core/src/format/save/write/add_ring_world.rs",
-        700,
+        600,
         FIRST_DAY,
     ),
     (
@@ -267,7 +262,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/format/save/write/megastructure_links.rs",
-        700,
+        600,
         FIRST_DAY,
     ),
     (
@@ -282,21 +277,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/format/save/write/precursor.rs",
-        700,
-        FIRST_DAY,
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/remove_planet.rs",
-        600,
-        FIRST_DAY,
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/remove_system.rs",
-        700,
-        "Takes out what adding a system wrote; giving the later systems their new ids can move out.",
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/restore.rs",
         600,
         FIRST_DAY,
     ),
@@ -341,13 +321,13 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/ops/op.rs",
-        1900,
+        1600,
         "One enum with a variant for each op and its docs; what each op reaches is to move to ops/reach.rs.",
     ),
     (
         "crates/sgf-core/src/ops/payload.rs",
-        1400,
-        "To be split by subject: the map, bodies, megastructures, empires, leaders and what an inverse carries back.",
+        1100,
+        "To be split by subject: the map, bodies, megastructures, empires and leaders.",
     ),
     ("crates/sgf-core/src/overlay.rs", 600, FIRST_DAY),
     ("crates/sgf-core/src/prepare/mod.rs", 600, FIRST_DAY),

@@ -4,8 +4,6 @@ expression: value
 ---
 Removed ambient object derelict_ship_object from Kel #1
 touched: [1]
-inverse: RestoreEntities "Undid: Removed ambient object derelict_ship_object from Kel #1"
-  System 1 (505 bytes)
 … and 5 other issues
 
 --- scenario

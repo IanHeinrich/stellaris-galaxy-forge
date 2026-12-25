@@ -2,11 +2,10 @@
 
 use crate::entity::facts::gray::{GRAY, GrayPresence, presence};
 use crate::format::save::write::pending_event;
-use crate::format::save::write::restore::Saved;
 use crate::format::save::write::shared::live_country;
 use crate::message::Message;
 use crate::ops::rules::named_country;
-use crate::ops::{OpError, Plan, Planned, SavedTable};
+use crate::ops::{OpError, Plan};
 use crate::session::Session;
 use crate::views::leader_roster::PendingEvent;
 
@@ -16,9 +15,7 @@ const DAYS: u32 = 1;
 /// Once the event fires, the game makes Gray's country and leader and has the empire meet them, and
 /// the player picks a form. The event goes after the last `delayed_event` of the country's
 /// `standard_event_module`, or first in a module without any, in the shape the game writes one.
-pub(crate) fn plan_add(plan: &mut Plan, s: &Session, country: u32) -> Result<Planned, OpError> {
-    let mut saved = Saved::default();
-    saved.keep_held(&s.doc, SavedTable::Country, country)?;
+pub(crate) fn plan_add(plan: &mut Plan, s: &Session, country: u32) -> Result<Message, OpError> {
     let edit = live_country(plan, &s.doc, country)?;
     check_absent(s)?;
     let event = PendingEvent {
@@ -28,10 +25,7 @@ pub(crate) fn plan_add(plan: &mut Plan, s: &Session, country: u32) -> Result<Pla
     pending_event::add(edit, country, &[event])?;
     let description =
         Message::new("ops.added_gray").arg("empire", named_country(&s.graph, country));
-    Ok(Planned {
-        inverse: saved.undoing(&description),
-        description,
-    })
+    Ok(description)
 }
 
 /// Refuse a second Gray. The game would make one, but it keeps track of the last alone, and the

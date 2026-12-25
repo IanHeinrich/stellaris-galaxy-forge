@@ -25,7 +25,6 @@ fn survey(body: u32, surveyed: bool) -> Op {
         country: PLAYER,
         body,
         surveyed,
-        marks: None,
     }
 }
 
@@ -124,12 +123,11 @@ fn a_count_of_some_systems_follows_their_surveys_visits_and_anomalies() {
     assert_eq!(count(&session), (0, 0));
 
     let category = "asteroid_uninhabitable_category".to_owned();
-    let anomaly = |found_by| Op::AddAnomaly {
+    let anomaly = Op::AddAnomaly {
         body: bodies[1],
-        category: category.clone(),
-        found_by,
+        category,
     };
-    let applied = session.apply(anomaly(None)).expect("an anomaly");
+    let applied = session.apply(anomaly).expect("an anomaly");
     let edit = session.edit_result(applied);
     assert_eq!(edit.details_stale, [system]);
     assert_eq!(count(&session), (0, 1));

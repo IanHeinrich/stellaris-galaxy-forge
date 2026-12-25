@@ -117,7 +117,6 @@ pub(crate) fn new_planet(
         },
         name,
         model,
-        picture: None,
         flags: planet.flags.iter().map(|flag| flag.flag.clone()).collect(),
         modifiers: planet
             .modifiers

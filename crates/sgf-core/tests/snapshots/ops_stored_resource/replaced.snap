@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set Test Empire #0's energy from 1,073.449 to 60,000
-inverse: SetStoredResource { country: 0, resource: "energy", amount: 1073.44898, after: [] }
 
 --- gamestate
 +++ gamestate

@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Added the Vultaum precursor to Red Giant Empire #0
-inverse: RemovePrecursor { country: 0, precursor: "precursor_1", name: Some("Vultaum"), body: None, start: PrecursorStart { country_flags: ["vultaum_intro"], global_flags: [], event_chains: ["vultaum_chain"], progress_flags: ["vultaum_1", "vultaum_2", "vultaum_3"], chosen_flags: [], progress_chains: [], planet: PrecursorPlanet { dig_site: None, deposit: None, anomaly: None, prevent_anomaly: false, flags: [] } }, marked: None }
 
 --- gamestate
 +++ gamestate

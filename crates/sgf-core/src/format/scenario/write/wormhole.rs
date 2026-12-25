@@ -5,7 +5,7 @@ use super::flags::rewrite_flags;
 use crate::format::scenario::paint::{EMPIRE_CLUSTER, WORMHOLE_FLAG_PREFIX, is_wormhole_flag};
 use crate::message::Message;
 use crate::ops::rules::{each_once, named, systems};
-use crate::ops::{Op, OpError, Plan, Planned};
+use crate::ops::{OpError, Plan};
 use crate::session::Session;
 
 pub(super) fn set_pair(
@@ -14,12 +14,15 @@ pub(super) fn set_pair(
     a: u32,
     b: u32,
     pair: Option<u32>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if a == b {
         return Err(OpError::WormholeSelf(a));
     }
-    let end = |id: u32| s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id));
-    let (first, second) = (end(a)?, end(b)?);
+    for id in [a, b] {
+        if !s.graph.systems.contains_key(&id) {
+            return Err(OpError::UnknownSystem(id));
+        }
+    }
     if let Some(n) = pair
         && s.graph
             .systems
@@ -28,7 +31,6 @@ pub(super) fn set_pair(
     {
         return Err(OpError::WormholePairInUse(n));
     }
-    let previous = vec![(a, first.wormhole_pair), (b, second.wormhole_pair)];
     let description = match pair {
         Some(n) => Message::new("ops.joined_wormhole_pair").arg("pair", n.to_string()),
         None => Message::new("ops.removed_wormhole_pair_from"),
@@ -38,37 +40,22 @@ pub(super) fn set_pair(
     for id in [a, b] {
         write_end(plan, s, id, pair)?;
     }
-    Ok(Planned {
-        description,
-        inverse: inverse(previous),
-    })
+    Ok(description)
 }
 
 pub(super) fn set_ends(
     plan: &mut Plan,
     s: &Session,
     entries: &[(u32, Option<u32>)],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     each_once(entries, |&(id, _)| id)?;
-    let mut previous = Vec::with_capacity(entries.len());
     for (id, pair) in entries {
-        let system = s.graph.systems.get(id).ok_or(OpError::UnknownSystem(*id))?;
-        previous.push((*id, system.wormhole_pair));
+        if !s.graph.systems.contains_key(id) {
+            return Err(OpError::UnknownSystem(*id));
+        }
         write_end(plan, s, *id, *pair)?;
     }
-    Ok(Planned {
-        description: Message::new("ops.set_wormhole_pairs").arg("systems", systems(entries.len())),
-        inverse: inverse(previous),
-    })
-}
-
-/// The op that puts both ends back: one pair when both held the same number, else each
-/// end on its own.
-fn inverse(previous: Vec<(u32, Option<u32>)>) -> Op {
-    match previous[..] {
-        [(a, pair), (b, other)] if pair == other => Op::SetWormholePair { a, b, pair },
-        _ => Op::SetWormholeEnds { entries: previous },
-    }
+    Ok(Message::new("ops.set_wormhole_pairs").arg("systems", systems(entries.len())))
 }
 
 /// Take every wormhole flag off `id`, with the `empire_cluster` standing right after

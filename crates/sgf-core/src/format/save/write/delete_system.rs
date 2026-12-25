@@ -1,4 +1,4 @@
-//! `DeleteSystem`, which inverts to `RestoreEntities`.
+//! `DeleteSystem`.
 //!
 //! A system goes as the game's `remove_system` leaves one a month on: `<id>=none` in its
 //! slot and its planets', its lanes gone from the other ends and its id out of every block
@@ -46,18 +46,17 @@ use crate::format::save::write::move_fleet::bring_back;
 use crate::format::save::write::pre_ftl::{drop_dependents, tombstone_country};
 use crate::format::save::write::remove_planet::{Deletion, Scope};
 use crate::format::save::write::remove_system;
-use crate::format::save::write::restore::{
-    Gone, IdLines, Saved, country_edit, live, live_where, tombstone_all, tombstone_planets,
-    tombstoned,
-};
 use crate::format::save::write::system_kept::{self, capitals, system_rows};
+use crate::format::save::write::table_rows::{
+    Gone, IdLines, country_edit, live, live_where, tombstone_all, tombstone_planets, tombstoned,
+};
 use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records, some_id, some_ids};
 use crate::format::save::write::wormhole_pair::empty_end;
 use crate::format::save::{check_delete_systems, entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::{Message, MessageArg};
 use crate::ops::rules::{listed, named, with_parts};
-use crate::ops::{OpError, Plan, Planned, SavedTable, Subject};
+use crate::ops::{OpError, Plan, SavedTable, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
@@ -85,7 +84,7 @@ pub const SHROUD_TUNNEL: &str = "shroud_tunnel";
 /// is left for the game, as 4.6.0 leaves it: deposits, survey lists, intel, saved event targets,
 /// fleets elsewhere headed there, a sector's capital, a nebula's member lines, the rim. Save
 /// documents from Stellaris 4.6 only.
-pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, system: u32) -> Result<Planned, OpError> {
+pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, system: u32) -> Result<Message, OpError> {
     let doc = &s.doc;
     if doc.added().get(EntityKind::System, system).is_some() {
         return remove_system::plan_remove(plan, s, &[system]);
@@ -98,27 +97,19 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, system: u32) -> Result<P
     system_kept::check(s, system, &planets)?;
     let contents = Contents::read(s, system, &planets)?;
     let gone = Gone {
-        system: Some(system),
+        systems: &[system],
         planets: &planets,
         bypasses: &contents.bypasses,
     };
 
     let removed = BTreeSet::from([system]);
-    let mut saved = Saved::default();
-    for &id in &s.graph.order {
-        if id != system && s.graph.lane(id, system).is_some() {
-            let anchor = system_statement(doc, id).ok_or(OpError::UnknownSystem(id))?;
-            saved.keep(doc, SavedTable::System, id, anchor)?;
-        }
-    }
     remove_system::rewrite_lanes(plan, s, &removed, &BTreeMap::new())?;
-    contents.write(plan, s, &mut saved, system, gone)?;
-    tombstone_planets(plan, doc, &mut saved, system, &planets)?;
+    contents.write(plan, s, system, gone)?;
+    tombstone_planets(plan, doc, system, &planets)?;
     let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
-    saved.keep(doc, SavedTable::System, system, anchor)?;
     let bytes = tombstoned(doc, anchor, system)?;
     plan.replace(doc, Subject::System(system), anchor, bytes)?;
-    leave_clusters(plan, doc, &mut saved, system)?;
+    leave_clusters(plan, doc, system)?;
     plan.renumber(system, None);
 
     let named = match remove_system::lane_count(s, &removed) {
@@ -129,10 +120,7 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, system: u32) -> Result<P
         ])
         .expect("two parts"),
     };
-    Ok(Planned {
-        description: contents.what(Message::new("ops.deleted").arg("what", named.clone())),
-        inverse: saved.inverse(Message::new("ops.restored").arg("what", named)),
-    })
+    Ok(contents.what(Message::new("ops.deleted").arg("what", named)))
 }
 
 /// What stands in a system, or names it, that goes with it.
@@ -155,13 +143,13 @@ struct Contents {
     /// The pre-FTL countries whose homeworld it holds.
     countries: Vec<u32>,
     /// Its sector, which lists it.
-    sector: Option<(u32, Anchor)>,
+    sector: Option<Anchor>,
     /// The dig sites on its planets.
     sites: Vec<Dead>,
     /// Each country that found an anomaly on one of its planets, with the planet.
     finders: Vec<(u32, u32)>,
     /// The cosmic storms that have it in their cluster or on their path.
-    storms: Vec<(u32, Anchor)>,
+    storms: Vec<Anchor>,
     /// The psionic auras it is the source of, each with its country.
     auras: Vec<(Dead, Option<u32>)>,
     /// The other systems in one of those auras, each with the aura.
@@ -169,7 +157,7 @@ struct Contents {
     /// The astral rifts in it.
     rifts: Vec<Dead>,
     /// The waystation networks listing one of its starbases.
-    networks: Vec<(u32, Anchor)>,
+    networks: Vec<Anchor>,
     /// Its starbases, the orbital rings' and those standing in it among them.
     all_starbases: Vec<u32>,
 }
@@ -262,9 +250,7 @@ impl Contents {
             .map(|(country, _)| country)
             .collect();
         let sector = match some_id(&node, keys::SECTOR, src) {
-            Some(id) => {
-                row(doc, Table::Entity(EntityKind::Sector), id)?.map(|row| (id, row.anchor))
-            }
+            Some(id) => row(doc, Table::Entity(EntityKind::Sector), id)?.map(|row| row.anchor),
             None => None,
         };
         let sites = dig_sites::sites(doc)?
@@ -326,32 +312,25 @@ impl Contents {
     }
 
     /// Write everything but the system's own entry and its planets', which `gone` names.
-    fn write(
-        &self,
-        plan: &mut Plan,
-        s: &Session,
-        saved: &mut Saved,
-        system: u32,
-        gone: Gone,
-    ) -> Result<(), OpError> {
+    fn write(&self, plan: &mut Plan, s: &Session, system: u32, gone: Gone) -> Result<(), OpError> {
         let doc = &s.doc;
-        self.deletion.write_dependents(plan, s, saved)?;
+        self.deletion.write_dependents(plan, s)?;
         for starbase in &self.starbases {
-            tombstone_all(plan, doc, saved, &starbase.dead)?;
+            tombstone_all(plan, doc, &starbase.dead)?;
         }
         for records in &self.fleets {
             if let Some(&(_, fleet, _)) = records.first() {
-                leave_sites(plan, s, saved, fleet)?;
+                leave_sites(plan, s, fleet)?;
             }
-            tombstone_all(plan, doc, saved, records)?;
+            tombstone_all(plan, doc, records)?;
         }
-        self.going.write(plan, s, saved)?;
+        self.going.write(plan, s)?;
         let colonies = self.going.colonies();
         let aboard = (self.going.ships.as_slice(), colonies.as_slice());
-        leave_systems(plan, s, saved, &self.all_fleets, aboard, Some(system))?;
+        leave_systems(plan, s, &self.all_fleets, aboard, Some(system))?;
         // A station or a starbase can stand here and belong to a body or a system elsewhere.
-        leave_bodies(plan, doc, saved, &self.all_fleets, gone.planets)?;
-        leave_rifts(plan, doc, saved, &self.all_fleets)?;
+        leave_bodies(plan, doc, &self.all_fleets, gone.planets)?;
+        leave_rifts(plan, doc, &self.all_fleets)?;
         let owned = self
             .starbases
             .iter()
@@ -360,32 +339,29 @@ impl Contents {
                 (starbase.starbase, owner)
             })
             .collect();
-        leave_starbases(plan, doc, saved, &owned, Some(system))?;
-        write_rows(plan, s, saved, &self.rows, system, gone, Takes::KNOWN_NONE)?;
+        leave_starbases(plan, doc, &owned, Some(system))?;
+        write_rows(plan, s, &self.rows, system, gone, Takes::KNOWN_NONE)?;
         for end in &self.ends {
-            empty_end(plan, s, saved, end, gone)?;
+            empty_end(plan, s, end, gone)?;
         }
         for &country in &self.countries {
-            drop_dependents(plan, s, saved, country, &self.going)?;
+            drop_dependents(plan, s, country, &self.going)?;
         }
-        tombstone_all(plan, doc, saved, &self.sites)?;
+        tombstone_all(plan, doc, &self.sites)?;
         for &(country, planet) in &self.finders {
-            anomaly::unlist(country_edit(plan, doc, saved, country)?, planet)?;
+            anomaly::unlist(country_edit(plan, doc, country)?, &[planet])?;
         }
-        for &(id, anchor) in &self.storms {
-            saved.keep(doc, SavedTable::Storm, id, anchor)?;
+        for &anchor in &self.storms {
             leave_storm(plan.edit_record(doc, anchor)?, system)?;
         }
         for &(dead, country) in &self.auras {
-            tombstone_all(plan, doc, saved, &[dead])?;
+            tombstone_all(plan, doc, &[dead])?;
             if let Some(country) = country {
-                let edit = country_edit(plan, doc, saved, country)?;
+                let edit = country_edit(plan, doc, country)?;
                 unlist(edit, keys::PSIONIC_AURAS, &[dead.1], Emptied::Keep)?;
             }
         }
         for &(other, aura) in &self.in_auras {
-            let anchor = system_statement(doc, other).ok_or(OpError::UnknownSystem(other))?;
-            saved.keep(doc, SavedTable::System, other, anchor)?;
             let edit = plan.edit(doc, other)?;
             let entity = edit.entity()?.clone();
             drop_statements_naming(edit, &entity, keys::PSIONIC_AURA, &[aura], own_id);
@@ -396,18 +372,17 @@ impl Contents {
                 .and_then(|rift| some_id(&rift.node, keys::EXPLORER_FLEET, rift.src))
                 .filter(|fleet| !self.all_fleets.contains(fleet));
             if let Some(fleet) = explorer {
-                bring_back(plan, s, saved, fleet, Some(system))?;
+                bring_back(plan, s, fleet, Some(system))?;
             }
         }
-        tombstone_all(plan, doc, saved, &self.rifts)?;
-        leave_networks(plan, doc, saved, &self.networks, &self.all_starbases)?;
-        if let Some((sector, anchor)) = self.sector {
-            saved.keep(doc, SavedTable::Sector, sector, anchor)?;
+        tombstone_all(plan, doc, &self.rifts)?;
+        leave_networks(plan, doc, &self.networks, &self.all_starbases)?;
+        if let Some(anchor) = self.sector {
             let edit = plan.edit_record(doc, anchor)?;
             unlist(edit, keys::SYSTEMS, &[system], Emptied::Keep)?;
         }
         for &country in &self.countries {
-            tombstone_country(plan, doc, saved, country)?;
+            tombstone_country(plan, doc, country)?;
         }
         Ok(())
     }
@@ -441,7 +416,7 @@ impl Contents {
 }
 
 /// The cosmic storms with system `system` in their cluster's `objects` or on their `path`.
-fn storms(doc: &Document, system: u32) -> Result<Vec<(u32, Anchor)>, OpError> {
+fn storms(doc: &Document, system: u32) -> Result<Vec<Anchor>, OpError> {
     let digits = system.to_string();
     let finder = Finder::new(digits.as_bytes());
     let rows = live_where(
@@ -456,7 +431,7 @@ fn storms(doc: &Document, system: u32) -> Result<Vec<(u32, Anchor)>, OpError> {
                 || read::ids(storm, keys::PATH, src).contains(&system)
         },
     )?;
-    Ok(rows.into_iter().map(|(id, row)| (id, row.anchor)).collect())
+    Ok(rows.into_iter().map(|(_, row)| row.anchor).collect())
 }
 
 /// Take system `system` out of a storm's cluster `objects`, as 4.6.0 does, and off its `path`,
@@ -536,12 +511,7 @@ fn planets(doc: &Document, system: u32) -> Result<Vec<u32>, OpError> {
 }
 
 /// Take `system` out of the `objects` of every block of `clusters` that lists it.
-fn leave_clusters(
-    plan: &mut Plan,
-    doc: &Document,
-    saved: &mut Saved,
-    system: u32,
-) -> Result<(), OpError> {
+fn leave_clusters(plan: &mut Plan, doc: &Document, system: u32) -> Result<(), OpError> {
     let Some(section) = doc.index().section(keys::CLUSTERS) else {
         return Ok(());
     };
@@ -551,12 +521,8 @@ fn leave_clusters(
     let lists: Vec<Node> = clusters
         .filter_map(|cluster| cluster.find(keys::OBJECTS, &edit.buf).cloned())
         .collect();
-    let mut left = 0;
     for list in lists {
-        left += unlist_in(edit, &list, &[system], Emptied::Drop);
-    }
-    if left > 0 {
-        saved.keep(doc, SavedTable::Clusters, 0, anchor)?;
+        unlist_in(edit, &list, &[system], Emptied::Drop);
     }
     Ok(())
 }

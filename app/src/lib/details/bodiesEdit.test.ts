@@ -44,7 +44,7 @@ function body(id: number, label: string, over: Partial<PlanetSummary>, modifiers
 }
 
 /** Stands in for the op each body's own page sends, which the store's adapter test pins. */
-const touch: BodyOp = (b): Op => ({ type: "RenameBody", body: b.id, name: { Literal: b.name } });
+const touch: BodyOp = (b): Op => ({ type: "RenameBody", body: b.id, name: b.name });
 
 const BODIES: SelectedBody[] = [
   body(1, "Meissa", { class: "pc_b_star" }),

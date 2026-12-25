@@ -24,7 +24,7 @@ use crate::format::save::{entity_at, planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Edit, Emitted, Op, OpError, Plan, Planned, Subject};
+use crate::ops::{Edit, Emitted, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
@@ -34,15 +34,12 @@ pub(crate) fn plan_add(
     s: &Session,
     planet: u32,
     kind: &str,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let id = add_all(plan, &s.doc, planet, &[kind])?[0];
-    Ok(Planned {
-        description: Message::new("ops.added_deposit")
-            .arg("deposit", kind)
-            .arg("id", id.to_string())
-            .arg("planet", named_planet(s, planet)?),
-        inverse: Op::RemoveDeposit { deposit: id },
-    })
+    Ok(Message::new("ops.added_deposit")
+        .arg("deposit", kind)
+        .arg("id", id.to_string())
+        .arg("planet", named_planet(s, planet)?))
 }
 
 /// Add a deposit of each of `kinds` to planet `planet`, last in its list in their order,
@@ -82,18 +79,18 @@ pub(crate) fn add_all<T: AsRef<str>>(
 }
 
 /// Add a deposit of each of `kinds` the capital of country `country` has none of to it, as
-/// [`add_all`] does, returning their ids; none for an empire without a planet for a capital.
+/// [`add_all`] does; none for an empire without a planet for a capital.
 pub(crate) fn add_to_capital<T: AsRef<str>>(
     plan: &mut Plan,
     doc: &Document,
     country: u32,
     kinds: &[T],
-) -> Result<Vec<u32>, OpError> {
+) -> Result<(), OpError> {
     if kinds.is_empty() {
-        return Ok(Vec::new());
+        return Ok(());
     }
     let Some(capital) = capital_planet(doc, country)? else {
-        return Ok(Vec::new());
+        return Ok(());
     };
     let mut missing = Vec::new();
     for kind in kinds {
@@ -101,24 +98,11 @@ pub(crate) fn add_to_capital<T: AsRef<str>>(
             missing.push(kind);
         }
     }
-    add_all(plan, doc, capital, &missing)
+    add_all(plan, doc, capital, &missing)?;
+    Ok(())
 }
 
-/// The inverse of an edit that added the deposits `added` beside what `rest` undoes: each
-/// deposit's slot given back, last first, and then `rest`.
-pub(crate) fn with_removals(added: &[u32], rest: Vec<Op>, description: Message) -> Op {
-    let removals = added
-        .iter()
-        .rev()
-        .map(|&deposit| Op::RemoveDeposit { deposit });
-    let mut ops: Vec<Op> = removals.chain(rest).collect();
-    match ops.len() {
-        1 => ops.remove(0),
-        _ => Op::Batch { description, ops },
-    }
-}
-
-pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, deposit: u32) -> Result<Planned, OpError> {
+pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, deposit: u32) -> Result<Message, OpError> {
     let held = held(&s.doc, deposit)?;
     let planet = held.planet.ok_or(OpError::DepositNotOnPlanet(deposit))?;
     let (system, facts) = match planet_facts(&s.doc, planet) {
@@ -130,16 +114,10 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, deposit: u32) -> Result<
     }
     free_entry(plan, &s.doc, deposit, held.anchor)?;
     unlist(plan.edit_planet(&s.doc, planet, system)?, deposit)?;
-    Ok(Planned {
-        description: Message::new("ops.removed_deposit")
-            .arg("deposit", &held.kind)
-            .arg("id", deposit.to_string())
-            .arg("planet", named_planet(s, planet)?),
-        inverse: Op::AddDeposit {
-            body: planet,
-            kind: held.kind,
-        },
-    })
+    Ok(Message::new("ops.removed_deposit")
+        .arg("deposit", &held.kind)
+        .arg("id", deposit.to_string())
+        .arg("planet", named_planet(s, planet)?))
 }
 
 /// The last deposit of type `kind` planet `planet` lists, when it lists one.

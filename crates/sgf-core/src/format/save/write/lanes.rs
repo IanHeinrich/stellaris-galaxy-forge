@@ -1,4 +1,4 @@
-//! Lane ops: `AddLane`, `AddLanes`, `RemoveLane`, `RemoveLanes`, `SetLaneLength`,
+//! Lane ops: `AddLane`, `AddLanes`, `RemoveLane`, `RemoveLanes`,
 //! `NormaliseLaneLength`, `IsolateSystem`.
 //!
 //! Inserted text copies the indentation of the lines it lands next to; removed
@@ -15,7 +15,7 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::lanes as rules;
 use crate::ops::rules::{named, with_clauses};
-use crate::ops::{Edit, LaneLength, Op, OpError, Plan, Planned};
+use crate::ops::{Edit, OpError, Plan};
 use crate::projections::galaxy::bypass_between;
 use crate::projections::galaxy::{GalaxyGraph, lane_length};
 use crate::session::Session;
@@ -26,20 +26,17 @@ pub(crate) fn plan_add(
     a: u32,
     b: u32,
     bridge: bool,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let length = rules::check_new_lane(&s.graph, a, b)?;
     insert_entries(plan.edit(&s.doc, a)?, &[(b, length, bridge)])?;
     insert_entries(plan.edit(&s.doc, b)?, &[(a, length, bridge)])?;
-    Ok(Planned {
-        description: match bridge {
-            true => Message::new("ops.added_bridge_lane"),
-            false => Message::new("ops.added_lane"),
-        }
-        .arg("a", named(&s.graph, a))
-        .arg("b", named(&s.graph, b))
-        .arg("length", length.to_string()),
-        inverse: Op::RemoveLane { a, b },
-    })
+    Ok(match bridge {
+        true => Message::new("ops.added_bridge_lane"),
+        false => Message::new("ops.added_lane"),
+    }
+    .arg("a", named(&s.graph, a))
+    .arg("b", named(&s.graph, b))
+    .arg("length", length.to_string()))
 }
 
 pub(crate) fn plan_add_many(
@@ -47,7 +44,7 @@ pub(crate) fn plan_add_many(
     s: &Session,
     from: u32,
     to: &[(u32, bool)],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if to.is_empty() {
         return Err(OpError::NoEntries);
     }
@@ -69,23 +66,22 @@ pub(crate) fn plan_remove(
     s: &Session,
     a: u32,
     b: u32,
-) -> Result<Planned, OpError> {
-    let restore = rules::decide_remove_pairs(&s.graph, &[(a, b)])?;
-    let bridge = restore.first().ok_or(OpError::NoSuchLane(a, b))?.bridge;
+) -> Result<Message, OpError> {
+    rules::decide_remove_pairs(&s.graph, &[(a, b)])?;
+    if [a, b].iter().any(|id| !s.graph.systems.contains_key(id)) {
+        return Err(OpError::NoSuchLane(a, b));
+    }
     let mut removed = remove_entries(plan.edit(&s.doc, a)?, &[b])?;
     if b != a {
         removed += remove_entries(plan.edit(&s.doc, b)?, &[a])?;
     }
-    Ok(Planned {
-        description: with_clauses(
-            Message::new("ops.removed_lane")
-                .arg("a", named(&s.graph, a))
-                .arg("b", named(&s.graph, b))
-                .arg("entries", Message::new("counts.entry").count(removed)),
-            wayline_note(&s.graph, &[(a, b)]),
-        ),
-        inverse: Op::AddLane { a, b, bridge },
-    })
+    Ok(with_clauses(
+        Message::new("ops.removed_lane")
+            .arg("a", named(&s.graph, a))
+            .arg("b", named(&s.graph, b))
+            .arg("entries", Message::new("counts.entry").count(removed)),
+        wayline_note(&s.graph, &[(a, b)]),
+    ))
 }
 
 pub(crate) fn plan_remove_many(
@@ -93,50 +89,21 @@ pub(crate) fn plan_remove_many(
     s: &Session,
     from: u32,
     to: &[u32],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let pairs: Vec<(u32, u32)> = to.iter().map(|&other| (from, other)).collect();
-    let restore = rules::decide_remove_pairs(&s.graph, &pairs)?;
+    rules::decide_remove_pairs(&s.graph, &pairs)?;
     let mut removed = remove_entries(plan.edit(&s.doc, from)?, to)?;
     for &other in to {
         if other != from && s.graph.systems.contains_key(&other) {
             removed += remove_entries(plan.edit(&s.doc, other)?, &[from])?;
         }
     }
-    Ok(Planned {
-        description: with_clauses(
-            Message::new("ops.removed_entries")
-                .arg("what", rules::lanes_from(&s.graph, from, to))
-                .arg("entries", Message::new("counts.entry").count(removed)),
-            wayline_note(&s.graph, &pairs),
-        ),
-        inverse: Op::AddLanes {
-            from,
-            to: restore
-                .iter()
-                .filter(|l| l.b != from)
-                .map(|l| (l.b, l.bridge))
-                .collect(),
-        },
-    })
-}
-
-pub(crate) fn plan_set_length(
-    plan: &mut Plan,
-    s: &Session,
-    a: u32,
-    b: u32,
-    length: f64,
-) -> Result<Planned, OpError> {
-    let (old, updated) = set_one_length(plan, s, a, b, length)?;
-    Ok(Planned {
-        description: Message::new("ops.set_lane_length")
-            .arg("a", named(&s.graph, a))
-            .arg("b", named(&s.graph, b))
-            .arg("old", coord(old))
-            .arg("new", coord(length))
-            .arg("entries", Message::new("counts.entry").count(updated)),
-        inverse: Op::SetLaneLength { a, b, length: old },
-    })
+    Ok(with_clauses(
+        Message::new("ops.removed_entries")
+            .arg("what", rules::lanes_from(&s.graph, from, to))
+            .arg("entries", Message::new("counts.entry").count(removed)),
+        wayline_note(&s.graph, &pairs),
+    ))
 }
 
 pub(crate) fn plan_normalise_length(
@@ -144,7 +111,7 @@ pub(crate) fn plan_normalise_length(
     s: &Session,
     a: u32,
     b: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if a == b {
         return Err(OpError::SelfLane(a));
     }
@@ -156,50 +123,24 @@ pub(crate) fn plan_normalise_length(
     if old == length {
         return Err(OpError::AlreadyNormal);
     }
-    let (old, updated) = set_one_length(plan, s, a, b, length)?;
-    Ok(Planned {
-        description: Message::new("ops.normalised_lane_length")
-            .arg("a", named(&s.graph, a))
-            .arg("b", named(&s.graph, b))
-            .arg("old", coord(old))
-            .arg("new", coord(length))
-            .arg("entries", Message::new("counts.entry").count(updated)),
-        inverse: Op::SetLaneLength { a, b, length: old },
-    })
+    let updated = bulk::set_length(plan, s, a, b, length)?;
+    Ok(Message::new("ops.normalised_lane_length")
+        .arg("a", named(&s.graph, a))
+        .arg("b", named(&s.graph, b))
+        .arg("old", coord(old))
+        .arg("new", coord(length))
+        .arg("entries", Message::new("counts.entry").count(updated)))
 }
 
-/// [`bulk::set_lengths`] for one lane: its old length and how many entries it rewrote.
-fn set_one_length(
-    plan: &mut Plan,
-    s: &Session,
-    a: u32,
-    b: u32,
-    length: f64,
-) -> Result<(f64, usize), OpError> {
-    let (restore, updated) = bulk::set_lengths(plan, s, &[LaneLength { a, b, length }])?;
-    Ok((restore[0].length, updated))
-}
-
-pub(crate) fn plan_isolate(plan: &mut Plan, s: &Session, id: u32) -> Result<Planned, OpError> {
+pub(crate) fn plan_isolate(plan: &mut Plan, s: &Session, id: u32) -> Result<Message, OpError> {
     let (lanes, removed) = bulk::isolate(plan, s, &[id])?;
-    let restore: Vec<(u32, bool)> = lanes
-        .iter()
-        .filter(|&&(_, to, _)| to != id && s.graph.systems.contains_key(&to))
-        .map(|&(_, to, bridge)| (to, bridge))
-        .collect();
-    Ok(Planned {
-        description: with_clauses(
-            Message::new("ops.isolated_system")
-                .arg("system", named(&s.graph, id))
-                .arg("lanes", Message::new("counts.lane").count(lanes.len()))
-                .arg("entries", Message::new("counts.entry").count(removed)),
-            wayline_note(&s.graph, &pairs(&lanes)),
-        ),
-        inverse: Op::AddLanes {
-            from: id,
-            to: restore,
-        },
-    })
+    Ok(with_clauses(
+        Message::new("ops.isolated_system")
+            .arg("system", named(&s.graph, id))
+            .arg("lanes", Message::new("counts.lane").count(lanes.len()))
+            .arg("entries", Message::new("counts.entry").count(removed)),
+        wayline_note(&s.graph, &pairs(&lanes)),
+    ))
 }
 
 /// What a removal's description ends with when it cuts a lane the galaxy currently runs
@@ -221,10 +162,10 @@ pub(crate) fn pairs(lanes: &[(u32, u32, bool)]) -> Vec<(u32, u32)> {
     lanes.iter().map(|&(a, b, _)| (a, b)).collect()
 }
 
-/// A length the caller set, written in the form of the entry it replaces: a decimal entry
-/// stays decimal, and an integer one stays integer unless the length has a fraction.
+/// A normal length, written in the form of the entry it replaces: a decimal entry stays
+/// decimal, and an integer one stays integer.
 pub(crate) fn length_form(length: f64) -> impl Fn(&str) -> String + Copy {
-    move |existing: &str| match existing.contains('.') || length.fract() != 0.0 {
+    move |existing: &str| match existing.contains('.') {
         true => coord(length),
         false => (length as u32).to_string(),
     }

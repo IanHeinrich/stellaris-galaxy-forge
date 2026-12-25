@@ -186,13 +186,10 @@ pub enum OpError {
     UnknownDigSite(u32),
     UnknownAmbientObject(u32),
     DigSiteNotOnPlanet(u32),
-    UnknownEventTarget(String),
     NoSpecBody {
         system: Message,
         body: Message,
     },
-    InvalidCloudType(String),
-    AmbientSlotTaken(u32),
     AtCentre(u32),
     ParentMissing {
         body: u32,
@@ -258,12 +255,6 @@ pub enum OpError {
     MegastructurePlanet(u32),
     RingSegment(u32),
     MegastructureClass(u32),
-    PlanetModelIndex {
-        body: u32,
-        entity: u32,
-        class: String,
-        models: u32,
-    },
     BodyHasMoons(u32),
     PlanetOccupied {
         body: u32,
@@ -302,10 +293,6 @@ pub enum OpError {
         table: SavedTable,
         id: u32,
     },
-    EntityMismatch {
-        table: SavedTable,
-        id: u32,
-    },
     PrecursorProgressed {
         country: u32,
         name: Message,
@@ -319,7 +306,6 @@ pub enum OpError {
         holder: PrecursorTaker,
         refusal: Message,
     },
-    InverseOnly(&'static str),
     TurnedOff(Box<KnownProblem>),
     /// `op` is not for a document of kind `kind`: an op's name, or what was asked of it.
     Unsupported {
@@ -343,7 +329,6 @@ impl OpError {
             | Self::UnknownDeposit { .. }
             | Self::UnknownDigSite { .. }
             | Self::UnknownAmbientObject { .. }
-            | Self::UnknownEventTarget { .. }
             | Self::UnknownWormhole { .. }
             | Self::UnknownBelt { .. }
             | Self::UnknownSpecies { .. }
@@ -439,8 +424,6 @@ impl OpError {
             | Self::DigSitePresent { .. }
             | Self::DigSiteNotOnPlanet { .. }
             | Self::NoSpecBody { .. }
-            | Self::InvalidCloudType { .. }
-            | Self::AmbientSlotTaken { .. }
             | Self::AtCentre { .. }
             | Self::ParentMissing { .. }
             | Self::NotAWormhole { .. }
@@ -463,7 +446,6 @@ impl OpError {
             | Self::MegastructurePlanet { .. }
             | Self::RingSegment { .. }
             | Self::MegastructureClass { .. }
-            | Self::PlanetModelIndex { .. }
             | Self::BodyHasMoons { .. }
             | Self::PlanetOccupied { .. }
             | Self::NoColony { .. }
@@ -475,13 +457,11 @@ impl OpError {
             | Self::PlanetKept { .. }
             | Self::ColonyKept { .. }
             | Self::MegastructureKept { .. }
-            | Self::EntityMismatch { .. }
             | Self::PrecursorProgressed { .. }
             | Self::NoPrecursorRegion { .. }
             | Self::PrecursorPlacesNothing { .. }
             | Self::PrecursorNeedsPlanet { .. }
             | Self::PrecursorTaken { .. }
-            | Self::InverseOnly { .. }
             | Self::TurnedOff(_)
             | Self::Unsupported { .. } => ErrorKind::Op,
         }
@@ -763,7 +743,6 @@ impl OpError {
             Self::NotAdded { kind, id: entity } => {
                 let key = match kind {
                     AddedKind::System => "errors.op.not_added.system",
-                    AddedKind::Planet => "errors.op.not_added.planet",
                     AddedKind::Megastructure => "errors.op.not_added.megastructure",
                 };
                 Message::new(key).arg("id", id(entity))
@@ -786,18 +765,9 @@ impl OpError {
             Self::DigSiteNotOnPlanet(site) => {
                 Message::new("errors.op.dig_site_not_on_planet").arg("site", id(site))
             }
-            Self::UnknownEventTarget(target) => {
-                Message::new("errors.op.unknown_event_target").arg("target", format!("{target:?}"))
-            }
             Self::NoSpecBody { system, body } => Message::new("errors.op.no_spec_body")
                 .arg("system", system.clone())
                 .arg("body", body.clone()),
-            Self::InvalidCloudType(kind) => {
-                Message::new("errors.op.invalid_cloud_type").arg("kind", format!("{kind:?}"))
-            }
-            Self::AmbientSlotTaken(object) => {
-                Message::new("errors.op.ambient_slot_taken").arg("object", id(object))
-            }
             Self::AtCentre(body) => Message::new("errors.op.at_centre").arg("body", id(body)),
             Self::ParentMissing { body, parent } => Message::new("errors.op.parent_missing")
                 .arg("body", id(body))
@@ -869,16 +839,6 @@ impl OpError {
             Self::MegastructureClass(body) => {
                 Message::new("errors.op.megastructure_class").arg("body", id(body))
             }
-            Self::PlanetModelIndex {
-                body,
-                entity,
-                class,
-                models,
-            } => Message::new("errors.op.planet_model_index")
-                .arg("n", *models)
-                .arg("class", class)
-                .arg("body", id(body))
-                .arg("entity", id(entity)),
             Self::BodyHasMoons(body) => {
                 Message::new("errors.op.body_has_moons").arg("body", id(body))
             }
@@ -926,9 +886,6 @@ impl OpError {
             Self::UnknownEntity { table, id: entity } => {
                 Message::new("errors.op.unknown_entity").arg("entity", table.message(*entity))
             }
-            Self::EntityMismatch { table, id: entity } => {
-                Message::new("errors.op.entity_mismatch").arg("entity", table.message(*entity))
-            }
             Self::PrecursorProgressed { name, progress, .. } => {
                 Message::new("errors.op.precursor_progressed")
                     .arg("name", name.clone())
@@ -944,7 +901,6 @@ impl OpError {
                 Message::new("errors.op.precursor_needs_planet").arg("precursor", precursor)
             }
             Self::PrecursorTaken { refusal, .. } => refusal.clone(),
-            Self::InverseOnly(op) => Message::new("errors.op.inverse_only").arg("op", *op),
             Self::TurnedOff(problem) => problem.message.clone(),
             Self::Unsupported { op, kind } => kind.unsupported().arg("op", op),
             Self::Overlay(e) => e.message(),
@@ -964,7 +920,6 @@ impl fmt::Display for OpError {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AddedKind {
     System,
-    Planet,
     Megastructure,
 }
 
@@ -973,8 +928,6 @@ pub enum AddedKind {
 pub enum RefusedStructure {
     Habitat,
     RingWorld,
-    /// The planet [`crate::ops::Op::AddSpawnedPlanet`] writes back.
-    Planet,
     /// A megastructure of this type.
     Type(String),
 }
@@ -985,7 +938,6 @@ impl RefusedStructure {
         match self {
             Self::Habitat => Message::new("errors.op.megastructure_refused.habitat"),
             Self::RingWorld => Message::new("errors.op.megastructure_refused.ring_world"),
-            Self::Planet => Message::new("errors.op.megastructure_refused.planet"),
             Self::Type(kind) => {
                 Message::new("errors.op.megastructure_refused.type").arg("kind", kind)
             }

@@ -1,5 +1,5 @@
-//! `AddBody` and `RemoveBody`: one planet or moon added to a save system, with any moons
-//! of its own, and taken out again. Each body's entry and its deposits' take slots as
+//! `AddBody`: one planet or moon added to a save system, with any moons of its own, and
+//! taken out again. Each body's entry and its deposits' take slots as
 //! [`super::add_system`] gives them, the system lists them after its last `planet=` line,
 //! a moon's planet lists it in `moons`, and the inner radius grows when a body lies past
 //! it. The game builds each body's construction queue when it loads.
@@ -19,13 +19,15 @@ use crate::format::save::write::add_system::{
 use crate::format::save::write::asteroid_names::{self, Pool};
 use crate::format::save::write::bodies::{Stored, frame, grow_past};
 use crate::format::save::write::id_list::{list_planets, unlist_planets};
+use crate::format::save::write::orbital_lines::remove_lines;
 use crate::format::save::write::planet_entry::{
     body_is_star, list_moon, named_entity, named_planet, unlist_moon,
 };
 use crate::format::save::write::planet_modifier;
+use crate::format::save::write::remove_planet::check_planet;
 use crate::format::save::write::remove_system::return_asteroid_names_of;
-use crate::format::save::write::shared::placement;
-use crate::format::save::write::{add_habitat, spawned_planet, surveys};
+use crate::format::save::write::shared::FreedDeposits;
+use crate::format::save::write::{add_habitat, forget};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
@@ -35,9 +37,9 @@ use crate::ops::rules::check_name;
 use crate::ops::rules::modifiers::listed_once;
 use crate::ops::rules::{BodyWord, named, named_as, with_parts};
 use crate::ops::{
-    AddedKind, BodyName, BodyNaming, GivenName, MoonSpec, NewBody, NewModifier, Op, OpError, Plan,
-    Planned, Subject,
+    BodyName, BodyNaming, GivenName, MoonSpec, NewBody, NewModifier, OpError, Plan, Subject,
 };
+use crate::overlay::Anchor;
 use crate::projections::geometry::{Body, normalised, point, reach};
 use crate::projections::name::{NameTemplate, NameVariable};
 use crate::projections::name::{format, letter, literal};
@@ -65,7 +67,7 @@ pub(crate) fn plan_add(
     system: u32,
     spec: &NewBody,
     at: OrbitPlacement,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_spec(spec)?;
     check_placement(at.radius, at.angle)?;
     for moon in &spec.moons {
@@ -187,19 +189,7 @@ pub(crate) fn plan_add(
         .arg("radius", number(at.radius))
         .arg("angle", number(angle));
     let description = with_parts(added, with(spec));
-    let inverse = match moon_ids.is_empty() {
-        true => Op::RemoveBody { body: id },
-        false => Op::Batch {
-            description: Message::new("ops.undo_of").arg("edit", description.clone()),
-            ops: moon_ids
-                .iter()
-                .rev()
-                .chain(std::iter::once(&id))
-                .map(|&body| Op::RemoveBody { body })
-                .collect(),
-        },
-    };
-    grow_past(plan, s, system, reached, description, inverse)
+    grow_past(plan, s, system, reached, description)
 }
 
 /// "2 moons" and "3 deposits", counting the moons' deposits too; nothing when there are
@@ -371,26 +361,23 @@ pub(crate) fn body_name(name: NameTemplate) -> Option<BodyName> {
     })
 }
 
-/// A save planet or moon `AddBody` added since the file was opened, taken out again: its entry and
-/// its deposits' give their slots back as a removed system's bodies do, its `planet=` line goes,
-/// and so does its id from its planet's `moons` and from the surveys of every country, which the
-/// inverse doesn't put back. An asteroid's name goes back to the pool it came from. An added
-/// habitat goes with its host's `habitat<id>` flag, and with its system's `has_habitat` flag once
-/// no habitat is left in it. The orbital added with the host's habitats goes with the last of them
+/// Take out `planet`, a planet or moon added since the file was opened that stands in `slot`: its
+/// entry and its deposits' give their slots back as a removed system's bodies do, its `planet=` line
+/// goes, and so do its id in its planet's `moons`, the orbit lines about it and what
+/// [`forget::bodies`] takes out. An asteroid's name goes back to the pool it came from. An added
+/// habitat goes with its host's `habitat<id>` flag, and with its system's `has_habitat` flag once no
+/// habitat is left in it. A planet a megastructure names is refused, as `DeleteBody` refuses one the
+/// file held. The orbital added with the host's habitats goes with the last of them
 /// added since the file was opened: the row the host names, added since then, when the host has
-/// `has_orbital`, with that flag. An orbital `AddMegastructure` added stays. Its inverse is the
-/// `AddHabitat` that adds it back at the angle it stood at, `HabitatPlacement::AtAngle`, with the
-/// orbital's culture when that is not its owner's. Any other planet that orbits a body without the
-/// moon bit, as `AddMegastructure` spawns one, inverts to the `AddSpawnedPlanet` that writes it
-/// back round that body as it stood.
-pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<Planned, OpError> {
+/// `has_orbital`, with that flag. An orbital `AddMegastructure` added stays. Returns how many dig
+/// sites went.
+pub(crate) fn take_out(
+    plan: &mut Plan,
+    s: &Session,
+    planet: u32,
+    slot: Anchor,
+) -> Result<usize, OpError> {
     let (node, src) = planet_entity(&s.doc, planet)?;
-    let Some(slot) = s.doc.added().get(EntityKind::Planet, planet) else {
-        return Err(OpError::NotAdded {
-            kind: AddedKind::Planet,
-            id: planet,
-        });
-    };
     let system = planet_system(&node, src, planet)?;
     let stored = frame(s, system)?;
     let own = stored
@@ -403,11 +390,14 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<P
     if stored.iter().any(|b| b.body.parent == Some(planet)) {
         return Err(OpError::BodyHasMoons(planet));
     }
+    check_planet(s, planet, |reason| OpError::PlanetKept {
+        body: planet,
+        reason,
+    })?;
     let parent = own
         .body
         .parent
         .filter(|&p| stored.iter().any(|b| b.body.id == p));
-    let moon_of = parent.filter(|_| own.moon);
     let host = match parent {
         Some(host) if !own.moon && add_habitat::hosted(s, planet, host)? => Some(host),
         _ => None,
@@ -416,53 +406,21 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<P
         Some(host) => add_habitat::orbital_of(s, host)?,
         None => None,
     };
-    let round = parent.filter(|_| !own.moon);
-    let inverse = match (host, round) {
-        (Some(host), _) => Op::AddHabitat {
-            body: host,
-            habitat: add_habitat::read_back(
-                &node,
-                src,
-                &stored,
-                &own.body,
-                host,
-                orbital
-                    .as_ref()
-                    .map(|orbital| add_habitat::orbital_back(s, orbital))
-                    .transpose()?,
-            ),
-        },
-        (None, Some(round)) => Op::AddSpawnedPlanet {
-            body: round,
-            planet: spawned_planet::read_back(&node, src, &stored, &own.body, round),
-        },
-        (None, None) => Op::AddBody {
-            system,
-            spec: spec_of(&s.doc, &node, src, moon_of),
-            at: placement(&stored, &own.body, moon_of),
-        },
-    };
     let held = read::ids(&node, keys::DEPOSITS, src);
 
     let subject = Subject::Planet { id: planet, system };
     let mut planets = SlotTable::planets(&s.doc)?;
-    let mut deposits: Option<SlotTable> = None;
+    let mut deposits = FreedDeposits::default();
     for deposit in held {
-        let Some(anchor) = s.doc.added().get(EntityKind::Deposit, deposit) else {
-            continue;
-        };
-        let table = match &mut deposits {
-            Some(table) => table,
-            None => deposits.insert(SlotTable::deposits(&s.doc)?),
-        };
-        table.free(plan, &s.doc, Subject::Record(anchor), deposit, anchor)?;
+        if let Some(anchor) = s.doc.added().get(EntityKind::Deposit, deposit) {
+            deposits.free(plan, &s.doc, deposit, anchor)?;
+        }
     }
     planets.free(plan, &s.doc, subject, planet, slot)?;
     planets.settle(plan, &s.doc)?;
-    surveys::forget(plan, &s.doc, &[planet])?;
-    if let Some(deposits) = deposits {
-        deposits.settle(plan, &s.doc)?;
-    }
+    let sites = forget::bodies(plan, s, &BTreeSet::from([system]), &[planet])?;
+    remove_lines(plan, &s.doc, system, Some(&[planet]))?;
+    deposits.settle(plan, &s.doc)?;
     unlist_planets(plan.edit(&s.doc, system)?, &[planet])?;
     return_asteroid_names_of(plan, s, &BTreeSet::from([planet]))?;
     if let Some(parent) = parent {
@@ -471,21 +429,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<P
     if let Some(host) = host {
         add_habitat::untie(plan, s, system, &stored, planet, host, orbital.as_ref())?;
     }
-    let name = read::name(&node, src);
-    let removed =
-        match (moon_of, host) {
-            (Some(parent), _) => Message::new("ops.removed_moon")
-                .arg("moon", named_as(BodyWord::Moon, &name, planet))
-                .arg("planet", named_planet(s, parent)?),
-            (None, Some(_)) => Message::new("ops.removed_body")
-                .arg("body", named_as(BodyWord::Habitat, &name, planet)),
-            (None, None) => Message::new("ops.removed_body")
-                .arg("body", named_as(BodyWord::Planet, &name, planet)),
-        };
-    Ok(Planned {
-        description: removed.arg("system", named(&s.graph, system)),
-        inverse,
-    })
+    Ok(sites)
 }
 
 /// The name planet `id` holds.
@@ -495,7 +439,7 @@ fn name_of(s: &Session, id: u32) -> Result<NameTemplate, OpError> {
 }
 
 /// Refuse a spec whose body or moons [`check_body`] refuses, or whose moons break the rules
-/// [`Op::AddBody`] states.
+/// `AddBody` states.
 fn check_spec(spec: &NewBody) -> Result<(), OpError> {
     check_one(spec)?;
     if spec.naming == BodyNaming::Asteroid {

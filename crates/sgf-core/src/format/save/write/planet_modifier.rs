@@ -15,14 +15,14 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::modifiers::{check_days, check_flags, check_modifier};
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Edit, NewModifier, Op, OpError, ParseAt, Plan, PlanetFlag, Planned, StarEdit};
+use crate::ops::{Edit, NewModifier, OpError, ParseAt, Plan, PlanetFlag, StarEdit};
 use crate::projections::read;
 use crate::session::Session;
 use crate::span::Span;
 
-/// The most items of one modifier an op adds, or removes with an inverse that restores
-/// them. The console adds one per `add_modifier`, so a save holds one or two; the bound
-/// keeps a hand-typed op from writing thousands.
+/// The most items of one modifier an op adds or removes. The console adds one per
+/// `add_modifier`, so a save holds one or two; the bound keeps a hand-typed op from writing
+/// thousands.
 pub(crate) const MAX_MODIFIER_COPIES: u32 = 16;
 
 /// The planet `id`'s entity and system, once the save is known to be 4.x, the modifier,
@@ -52,8 +52,8 @@ fn planet<'a>(
 /// does. With `feature`, a planet feature (`pm_*`) whose static modifier `modifier` is, its
 /// `planet_modifier` line goes before `entity` too, unless the planet has it, and `days` may be
 /// empty. Days are written as given, a negative count that a save holds included. Each of `flags`
-/// the planet lacks goes last in its planet `flags`, dated its `date` or the save's date; a flag it
-/// holds is left as it is.
+/// the planet lacks goes last in its planet `flags`, dated the save's date; a flag it holds is left
+/// as it is.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -62,7 +62,7 @@ pub(crate) fn plan_add(
     days: &[i32],
     feature: Option<&str>,
     flags: &[PlanetFlag],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let (node, src, system) = planet(s, id, modifier, feature, flags)?;
     check_items(days, feature)?;
     if timed_days(&node, src, modifier).next().is_some() {
@@ -77,20 +77,11 @@ pub(crate) fn plan_add(
         .iter()
         .filter(|f| !read::has_flag(&node, src, &f.flag))
         .collect();
-    let today = if lacked.iter().any(|f| f.date.is_none()) {
-        today(&s.doc)?.hours().to_string()
-    } else {
-        String::new()
-    };
-    let dated: Vec<(&str, String)> = lacked
-        .iter()
-        .map(|f| {
-            let date = f
-                .date
-                .map_or_else(|| today.clone(), |date| date.to_string());
-            (f.flag.as_str(), date)
-        })
-        .collect();
+    let mut dated: Vec<(&str, String)> = Vec::new();
+    if !lacked.is_empty() {
+        let today = today(&s.doc)?.hours().to_string();
+        dated.extend(lacked.iter().map(|f| (f.flag.as_str(), today.clone())));
+    }
     let edit = plan.edit_planet(&s.doc, id, system)?;
     let items: Vec<_> = days
         .iter()
@@ -109,28 +100,18 @@ pub(crate) fn plan_add(
         add_feature_line(edit, feature)?;
     }
     add_flags(edit, &dated, &place::planet::FLAGS)?;
-    Ok(Planned {
-        description: add_description(named_planet(s, id)?, modifier, days, written),
-        inverse: Op::RemoveBodyModifier {
-            body: id,
-            modifier: modifier.to_owned(),
-            feature: written.map(str::to_owned),
-            flags: lacked
-                .iter()
-                .map(|f| PlanetFlag {
-                    flag: f.flag.clone(),
-                    date: None,
-                })
-                .collect(),
-        },
-    })
+    Ok(add_description(
+        named_planet(s, id)?,
+        modifier,
+        days,
+        written,
+    ))
 }
 
 /// Every `timed_modifier` item naming `modifier` on a save planet, permanent or not, as the game's
 /// `remove_modifier` takes it, with `feature` every `planet_modifier` line naming that, and every
 /// line of each of `flags` the planet holds, its `flags` block with the last. A flag held as a
-/// timed block stays. The inverse adds back what it took, each item with its days and each flag
-/// once with the date of its first line.
+/// timed block stays.
 pub(crate) fn plan_remove(
     plan: &mut Plan,
     s: &Session,
@@ -138,7 +119,7 @@ pub(crate) fn plan_remove(
     modifier: &str,
     feature: Option<&str>,
     flags: &[PlanetFlag],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let (node, src, system) = planet(s, id, modifier, feature, flags)?;
     let days: Vec<i32> = timed_days(&node, src, modifier)
         .map(|(offset, days)| {
@@ -171,7 +152,7 @@ pub(crate) fn plan_remove(
             edit.bytes().remove_lines(span);
         }
     }
-    drop_flags(edit, |flag| taken_flags.iter().any(|f| f.flag == flag))?;
+    drop_flags(edit, |flag| taken_flags.iter().any(|f| f == flag))?;
     let named = named_planet(s, id)?;
     let description = match taken {
         Some(feature) => Message::new("ops.removed_planet_feature").arg("feature", feature),
@@ -179,41 +160,30 @@ pub(crate) fn plan_remove(
     }
     .arg("modifier", modifier)
     .arg("body", named);
-    Ok(Planned {
-        description,
-        inverse: Op::AddBodyModifier {
-            body: id,
-            modifier: modifier.to_owned(),
-            days,
-            feature: taken.map(str::to_owned),
-            flags: taken_flags,
-        },
-    })
+    Ok(description)
 }
 
 /// The flags of `listed` that planet `node` holds dated, in the order its `flags` block holds
-/// them, each once with its first date. A flag held as a timed block is left out, because an
-/// add cannot write it back, and stays on the planet.
-fn held_flags(node: &Node, src: &[u8], listed: &[PlanetFlag]) -> Vec<PlanetFlag> {
+/// them, each once. A flag held as a timed block is left out, and stays on the planet.
+fn held_flags(node: &Node, src: &[u8], listed: &[PlanetFlag]) -> Vec<String> {
     let Some(block) = node.find(keys::FLAGS, src) else {
         return Vec::new();
     };
     let lines = block.children();
-    let mut held: Vec<PlanetFlag> = Vec::new();
+    let mut held: Vec<String> = Vec::new();
     for flag in lines.iter().filter_map(|line| line.key_str(src)) {
-        if held.iter().any(|f| f.flag == flag) || !listed.iter().any(|f| f.flag == flag) {
+        if held.iter().any(|f| f == flag) || !listed.iter().any(|f| f.flag == flag) {
             continue;
         }
-        let dates: Option<Vec<u32>> = lines
+        let dated = lines
             .iter()
             .filter(|line| line.key_str(src) == Some(flag))
-            .map(|line| line.scalar_str(src).and_then(|date| date.parse().ok()))
-            .collect();
-        if let Some(dates) = dates {
-            held.push(PlanetFlag {
-                flag: flag.to_owned(),
-                date: dates.first().copied(),
+            .all(|line| {
+                line.scalar_str(src)
+                    .is_some_and(|date| date.parse::<u32>().is_ok())
             });
+        if dated {
+            held.push(flag.to_owned());
         }
     }
     held

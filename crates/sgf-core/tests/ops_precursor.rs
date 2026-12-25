@@ -1,12 +1,12 @@
 //! `AddPrecursor` and `RemovePrecursor` on the sample saves, with the Vultaum start written
 //! out as the install's intro leaves it: the diff the add writes, what the projections read
-//! back, undo and the inverse, and each refusal.
+//! back, undo, and each refusal.
 
 use sgf_core::ops::{FlagHolder, Op, PrecursorStart};
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{consistent_step, round_trip, snapshot_step};
+use common::diff::{consistent_step, round_trip, snapshot_step, unified_diff};
 use common::edit::{insert_after, open_4_5_edited};
 use common::examples::precursors::{add_vultaum, remove_vultaum, save_4_6_with_added_precursor};
 use common::{assert_refusals, country, current, open, open_4_6, reopened};
@@ -36,7 +36,6 @@ fn other(start: PrecursorStart, precursor: &str) -> Op {
         name: None,
         body: None,
         start,
-        restore: None,
     }
 }
 
@@ -56,7 +55,6 @@ fn cybrex(add: bool) -> Op {
             name: None,
             body: None,
             start,
-            restore: None,
         },
         false => Op::RemovePrecursor {
             country: 0,
@@ -64,7 +62,6 @@ fn cybrex(add: bool) -> Op {
             name: None,
             body: None,
             start,
-            marked: None,
         },
     }
 }
@@ -78,7 +75,6 @@ fn the_vultaum_start_is_written_as_the_intro_leaves_it_and_read_back() {
         result.entry.description.to_string(),
         "Added the Vultaum precursor to Red Giant Empire #0"
     );
-    assert_eq!(result.inverse, remove_vultaum());
     assert!(flag_names(&session, 0).contains(&"vultaum_intro".to_owned()));
     assert!(flag_names(&reopened(&mut session), 0).contains(&"vultaum_intro".to_owned()));
 }
@@ -91,33 +87,29 @@ fn each_op_undoes_to_the_bytes_and_galaxy_it_started_from() {
 }
 
 #[test]
-fn the_inverse_of_each_puts_the_bytes_back() {
+fn a_start_added_removed_and_added_again_writes_the_same_bytes() {
     let mut session = open_4_6();
     let opened = current(&session);
-    let added = session.apply(add_vultaum()).expect("add");
+    session.apply(add_vultaum()).expect("add");
     let with = current(&session);
-    let removed = session.apply(added.inverse).expect("remove");
+    session.apply(remove_vultaum()).expect("remove");
     assert_eq!(current(&session), opened);
-    session.apply(removed.inverse).expect("add again");
+    session.apply(add_vultaum()).expect("add again");
     assert_eq!(current(&session), with);
 }
 
 #[test]
-fn a_start_the_save_holds_is_taken_out_and_written_back() {
+fn a_start_the_save_holds_is_taken_out_and_added_again() {
     let mut session = open();
-    let opened = current(&session);
     let result = snapshot_step(&mut session, "remove_cybrex_4_4", cybrex(false));
     assert!(!flag_names(&session, 0).contains(&"cybrex_intro".to_owned()));
     assert_eq!(
         result.entry.description.to_string(),
         "Removed the precursor_5 precursor from empire #0"
     );
-    session.apply(result.inverse).expect("add it again");
-    assert_eq!(
-        current(&session),
-        opened,
-        "the start comes back as the game wrote it"
-    );
+    session.apply(cybrex(true)).expect("add it again");
+    assert!(flag_names(&session, 0).contains(&"cybrex_intro".to_owned()));
+    common::snapshot("cybrex_again_4_4", &unified_diff(&session, None));
 }
 
 #[test]
@@ -129,7 +121,6 @@ fn the_precursor_it_holds_a_body_and_a_galaxy_without_the_region_are_refused() {
             precursor,
             name,
             start,
-            restore,
             ..
         } => Op::AddPrecursor {
             country,
@@ -137,7 +128,6 @@ fn the_precursor_it_holds_a_body_and_a_galaxy_without_the_region_are_refused() {
             name,
             body: Some(7),
             start,
-            restore,
         },
         _ => unreachable!("an add"),
     };
@@ -215,7 +205,6 @@ fn an_empire_with_another_precursor_an_origin_s_choice_or_a_progress_flag_is_giv
             .apply(Op::AddFlag {
                 holder: FlagHolder::Country { country: 0 },
                 name: flag.to_owned(),
-                value: None,
             })
             .expect("the flag");
         session.apply(add_vultaum()).expect(flag);
@@ -229,7 +218,6 @@ fn a_chain_that_has_gone_on_is_not_taken_out() {
         .apply(Op::AddFlag {
             holder: FlagHolder::Country { country: 0 },
             name: "vultaum_2".to_owned(),
-            value: None,
         })
         .expect("the first artifact's flag");
     assert_refusals(

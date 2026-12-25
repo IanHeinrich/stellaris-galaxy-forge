@@ -15,12 +15,11 @@ use crate::format::save::read_spec::bodies;
 use crate::format::save::write::flags::today;
 use crate::format::save::write::id_list::{Emptied, append, append_in, items, missing, unlist};
 use crate::format::save::write::place::{country as at, insert_key, planet, system as within};
-use crate::format::save::write::restore::{Saved, country_edit, is_live, live};
 use crate::format::save::write::shared::write_slot;
+use crate::format::save::write::table_rows::{country_edit, is_live, live};
 use crate::format::save::write::teardown::{list_fleets, some_id};
 use crate::format::save::{
-    entity_at, fleet_kind_block, planet_entity, planet_statement, system_statement,
-    writes_randomized, writes_required_components,
+    entity_at, fleet_kind_block, planet_entity, writes_randomized, writes_required_components,
 };
 use crate::keys;
 use crate::ops::rules::{named, named_country};
@@ -106,7 +105,6 @@ impl Yard {
         &mut self,
         plan: &mut Plan,
         s: &Session,
-        saved: &mut Saved,
         (system, star): (u32, &Star),
         country: u32,
     ) -> Result<(), OpError> {
@@ -122,7 +120,6 @@ impl Yard {
         let starbase = build(
             plan,
             s,
-            saved,
             tables,
             (system, star),
             (country, design),
@@ -137,7 +134,6 @@ impl Yard {
 fn build(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     tables: &mut Tables,
     (system, star): (u32, &Star),
     (country, design): (u32, &Design),
@@ -189,13 +185,7 @@ fn build(
     write_slot(plan, doc, slots[3], queues, row, |indent| {
         outpost.queue_row(indent)
     })?;
-    saved.absent(SavedTable::Starbase, starbase);
-    saved.absent(SavedTable::Ship, ship);
-    saved.absent(SavedTable::Fleet, fleet);
-    saved.absent(SavedTable::ConstructionQueue, queue);
 
-    let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
-    saved.keep(doc, SavedTable::System, system, anchor)?;
     let edit = plan.edit(doc, system)?;
     append(edit, &within::FLEET_PRESENCE, &[fleet])?;
     put_first(edit, starbase)?;
@@ -207,11 +197,9 @@ fn build(
     if let Some(other) = losing
         && is_live(doc, SavedTable::Country, other)?
     {
-        let edit = country_edit(plan, doc, saved, other)?;
+        let edit = country_edit(plan, doc, other)?;
         unlist(edit, keys::CONTROLLED_PLANETS, &[star.id], Emptied::Keep)?;
     }
-    let anchor = planet_statement(doc, star.id)?.ok_or(OpError::UnknownPlanet(star.id))?;
-    saved.keep(doc, SavedTable::Planet, star.id, anchor)?;
     let edit = plan.edit_planet(doc, star.id, system)?;
     let controller = controls.then_some((&planet::CONTROLLER, country));
     for (place, id) in controller
@@ -224,7 +212,7 @@ fn build(
         }
     }
 
-    let edit = country_edit(plan, doc, saved, country)?;
+    let edit = country_edit(plan, doc, country)?;
     list_fleets(edit, &[fleet], &[fleet])?;
     if controls {
         let new = missing(edit, keys::CONTROLLED_PLANETS, &[star.id])?;

@@ -1,19 +1,18 @@
 //! `MoveBodyToSystem`: a save planet and its moons taken from one system into another. The
-//! `planet=` lines move between the two `galactic_object` entities, and each body's
-//! `coordinate` takes the new `origin`. A moon moved on its own leaves its parent's `moons`
-//! and becomes a planet. The colony of each colonised body moves between
-//! the two systems' `colonies`, and the station fleet of each body with one moves between
-//! their `fleet_presence`, its ships with it. So does each fleet parked in orbit of a moved
-//! body or docked at a starbase that moves, and the starbase of an Orbital Ring's fleet
-//! between their `starbases`. The game re-anchors no fleet on load. No other fleet moves, but
-//! an order to build a megastructure at a moved body takes its new point. The orbit lines drawn about a
-//! moved body move with it, and so does a planet's line at its old orbit, as
-//! [`super::bodies`] carries one.
+//! `planet=` lines move between the two `galactic_object` entities, and each body's `coordinate`
+//! takes the new `origin`. A moon moved on its own leaves its parent's `moons` and becomes a
+//! planet. The colony of each colonised body moves between the two systems' `colonies`, and the
+//! station fleet of each body with one moves between their `fleet_presence`, its ships with it. So
+//! does each fleet parked in orbit of a moved body or docked at a starbase that moves, and the
+//! starbase of an Orbital Ring's fleet between their `starbases`. The game re-anchors no fleet on
+//! load. No other fleet moves, but an order to build a megastructure at a moved body takes its new
+//! point. The orbit lines drawn about a moved body move with it, and so does a planet's line at its
+//! old orbit, as [`super::bodies`] carries one.
 
 use crate::cst::Node;
 use crate::emit::coord;
 use crate::emit::system::MOON_FLAG;
-use crate::format::save::read_spec::{bodies as listed, written_angle};
+use crate::format::save::read_spec::bodies as listed;
 use crate::format::save::write::belts;
 use crate::format::save::write::bodies::{Stored, frame, frame_bodies, grow};
 use crate::format::save::write::fleets::{
@@ -35,7 +34,7 @@ use crate::message::MessageArg;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::named;
 use crate::ops::rules::{BodyWord, with_parts};
-use crate::ops::{Op, OpError, Plan, Planned, StarEdit};
+use crate::ops::{Op, OpError, Plan, StarEdit};
 use crate::projections::geometry::{
     Body, angle_about, descendants, drawn_radius, normalised, point, system_reach,
 };
@@ -69,7 +68,7 @@ pub(crate) fn plan_move(
     planet: u32,
     to: u32,
     at: Option<OrbitPlacement>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let from = origin(s, planet)?;
     if !s.graph.systems.contains_key(&to) {
         return Err(OpError::UnknownSystem(to));
@@ -168,7 +167,7 @@ pub(crate) fn plan_move(
     // A moon's line is about the planet it leaves behind.
     let carried = match body.parent {
         None => carry_lines(plan, &s.doc, [from, to], &source, &body, orbit)?,
-        Some(_) => Vec::new(),
+        Some(_) => false,
     };
     let reach = moved
         .iter()
@@ -189,9 +188,9 @@ pub(crate) fn plan_move(
         }
         (n, _) => (subject, Some(Message::new("counts.station").count(n))),
     };
-    let subject: MessageArg = match carried.is_empty() {
-        true => subject,
-        false => Message::new("ops.subject_with_orbit_line")
+    let subject: MessageArg = match carried {
+        false => subject,
+        true => Message::new("ops.subject_with_orbit_line")
             .arg("subject", subject)
             .into(),
     };
@@ -210,19 +209,7 @@ pub(crate) fn plan_move(
         .flatten()
         .collect(),
     );
-    let radius = drawn_radius(body.at, (0.0, 0.0), Some(body.orbit));
-    let was = OrbitPlacement {
-        radius,
-        angle: written_angle((0.0, 0.0), body.at, radius),
-    };
-    // Undo replays bytes: this inverse puts the planet back at its old point in its old
-    // system, not at its old place in the lists nor under the body it orbited.
-    let inverse = Op::MoveBodyToSystem {
-        body: planet,
-        to: from,
-        at: Some(was),
-    };
-    grow(plan, s, to, &before, reach, description, inverse)
+    grow(plan, s, to, &before, reach, description)
 }
 
 /// `n` of what the message `key` counts, or nothing for none.

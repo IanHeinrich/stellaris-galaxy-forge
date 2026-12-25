@@ -122,14 +122,7 @@ fn a_deposit_goes_on_the_capital_in_the_same_step() {
         (open(), "added_deposit_4_4"),
         (open_4_6(), "added_deposit_4_6"),
     ] {
-        let result = snapshot_step(&mut session, name, add(PLAYER, building()));
-        let Op::Batch { ops, .. } = &result.inverse else {
-            panic!("{name}: {:?}", result.inverse);
-        };
-        assert!(matches!(
-            ops[..],
-            [Op::RemoveDeposit { .. }, Op::RestoreEntities { .. }]
-        ));
+        snapshot_step(&mut session, name, add(PLAYER, building()));
         assert_eq!(session.history().undo.len(), 1);
     }
 }
@@ -155,8 +148,7 @@ fn an_empire_without_a_capital_gets_them_without_the_deposit() {
         let end = at + text[at..].find('\n').expect("its end") + 1;
         text.replace_range(at..end, "");
     });
-    let result = common::diff::round_trip_step(&mut session, "homeless", add(PLAYER, building()));
-    assert!(matches!(result.inverse, Op::RestoreEntities { .. }));
+    common::diff::round_trip_step(&mut session, "homeless", add(PLAYER, building()));
     assert!(!common::text(&session).contains(HALL));
     let leaders = get_leaders(session.doc(), session.graph(), PLAYER).expect("the player");
     assert!(leaders.iter().any(|leader| leader.id == ADDED));
@@ -268,8 +260,7 @@ fn an_empire_that_counts_already_has_the_larger_count() {
             session.apply(add(SETTLED, theirs)).expect("another");
             let mut session = common::reopened(&mut session);
             let held = halls(&session);
-            let result = common::diff::round_trip_step(&mut session, count, moved(SETTLED));
-            assert!(matches!(result.inverse, Op::RestoreEntities { .. }));
+            common::diff::round_trip_step(&mut session, count, moved(SETTLED));
             let now = variables(&session, SETTLED);
             let counts = now.iter().filter(|line| line.starts_with(count));
             assert_eq!(counts.collect::<Vec<_>>(), [&format!("{count}={after}")]);
@@ -293,14 +284,7 @@ fn the_hall_a_count_works_through_is_added_where_they_go() {
     session.apply(hall).expect("the player's hall");
     let mut session = common::reopened(&mut session);
     let held = halls(&session);
-    let result = snapshot_step(&mut session, "moved_with_hall", moved(SETTLED));
-    let Op::Batch { ops, .. } = &result.inverse else {
-        panic!("{:?}", result.inverse);
-    };
-    assert!(matches!(
-        ops[..],
-        [Op::RemoveDeposit { .. }, Op::RestoreEntities { .. }]
-    ));
+    snapshot_step(&mut session, "moved_with_hall", moved(SETTLED));
     assert_eq!(halls(&session), held + 1);
     assert_eq!(session.history().undo.len(), 1);
 
@@ -312,8 +296,7 @@ fn the_hall_a_count_works_through_is_added_where_they_go() {
 #[test]
 fn a_leader_moves_without_the_hall_to_an_empire_aboard_a_ship() {
     let mut session = served(CHAMPION);
-    let result = common::diff::round_trip_step(&mut session, "aboard", moved(OTHER));
-    assert!(matches!(result.inverse, Op::RestoreEntities { .. }));
+    common::diff::round_trip_step(&mut session, "aboard", moved(OTHER));
     assert_eq!(halls(&session), 0);
 }
 

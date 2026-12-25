@@ -2,9 +2,8 @@
 //! flags the host and the system take and give back, and what is refused.
 
 use sgf_core::entity::views::EntityKind;
-use sgf_core::ops::{
-    HabitatOrbital, HabitatPlacement, NewHabitat, NewMegastructurePlace, NewPlanet, Op,
-};
+use sgf_core::ops::{HabitatOrbital, NewHabitat, NewMegastructure, NewPlanet, Op};
+use sgf_core::projections::name::{NameTemplate, NameVariable};
 use sgf_core::views::OrbitPlacement;
 
 use crate::common;
@@ -13,7 +12,7 @@ use common::diff::snapshot_step;
 use common::edit::{ALARI, open_4_5_edited, planet_text, system_text};
 use common::examples::{ADDED_MEGASTRUCTURE, sol_habitat, sol_nexus};
 use common::{
-    SAMPLE_4_5, assert_refusals, current, entity_text, open_4_5, open_edited_sample, text,
+    SAMPLE_4_5, assert_refusals, current, entity_text, open_4_5, open_edited_sample, orbit_of, text,
 };
 
 /// Ithomes Gate, whose three habitats the event that made them left with no `habitat<id>`
@@ -57,21 +56,6 @@ fn restored(body: u32) -> Op {
                 name: Some("TARGET_ORBITAL_NAME".to_owned()),
                 system_name: Some("prevprev.GetName".to_owned()),
             }),
-            ..habitat
-        },
-    )
-}
-
-/// `op`, an [`Op::AddHabitat`], placed away from the habitats round its body, as the install's
-/// habitat effect places one.
-fn spread(op: Op) -> Op {
-    let Op::AddHabitat { body, habitat } = op else {
-        unreachable!("an AddHabitat");
-    };
-    add(
-        body,
-        NewHabitat {
-            placed: HabitatPlacement::AwayFromHabitats,
             ..habitat
         },
     )
@@ -125,18 +109,6 @@ fn what_an_add_refuses() {
     );
 }
 
-/// Delete habitat `id`, and return the angle about its host it stood at, as the deletion's
-/// inverse reads it back.
-fn delete_at_angle(session: &mut sgf_core::session::Session, id: u32) -> f64 {
-    let removed = session
-        .apply(Op::DeleteBody { body: id })
-        .expect("the deletion");
-    let Op::AddHabitat { habitat, .. } = &removed.inverse else {
-        panic!("{:?}", removed.inverse);
-    };
-    habitat.planet.at.angle
-}
-
 /// A second habitat round planet 4 goes to the far side of the first, which stands at 315°,
 /// and the host keeps a `habitat<id>` flag for each. Deleting the first leaves the second's
 /// flag and the system's `has_habitat`; deleting the second, the last, leaves the save as it
@@ -144,56 +116,40 @@ fn delete_at_angle(session: &mut sgf_core::session::Session, id: u32) -> f64 {
 #[test]
 fn a_second_habitat_goes_opposite_the_first() {
     let mut session = open_4_5();
-    let first = added_id(&session.apply(spread(sol_habitat())).expect("the first"));
-    let result = snapshot_step(
-        &mut session,
-        "habitat_second_round_a_planet",
-        spread(sol_habitat()),
-    );
+    let first = added_id(&session.apply(sol_habitat()).expect("the first"));
+    let result = snapshot_step(&mut session, "habitat_second_round_a_planet", sol_habitat());
     let second = added_id(&result);
     let host = planet_text(&session, 4);
     for id in [first, second] {
         assert!(host.contains(&format!("habitat{id}=")), "{id}: {host}");
     }
 
-    let angle = delete_at_angle(&mut session, first);
-    assert!((angle - 315.0).abs() < 1e-3, "{angle}");
+    for (id, degrees) in [(first, -45.0), (second, 135.0)] {
+        let angle = orbit_of(&session, ALARI, id, Some(4)).angle;
+        assert!((angle - degrees).abs() < 1e-3, "{id}: {angle}");
+    }
+    let delete = |body| Op::DeleteBody { body };
+    session.apply(delete(first)).expect("the first deleted");
     let host = planet_text(&session, 4);
     assert!(!host.contains(&format!("habitat{first}=")), "{host}");
     assert!(host.contains(&format!("habitat{second}=")), "{host}");
     assert!(system_text(&session, ALARI).contains("has_habitat="));
-    let angle = delete_at_angle(&mut session, second);
-    assert!((angle - 135.0).abs() < 1e-3, "{angle}");
+    session.apply(delete(second)).expect("the second deleted");
     assert_eq!(current(&session), session.doc().original());
 }
 
-/// A habitat placed at its angle stands there whatever orbits its body, so the inverse of a
-/// deletion puts it back where it stood: three habitats stand at 315°, 135° and the middle
-/// of a gap, and the first deleted comes back at 315°. Undo puts the bytes back.
+/// Three habitats stand at 315°, 135° and the middle of a gap, and undoing the deletion of
+/// the first puts the bytes back.
 #[test]
 fn a_deleted_habitat_comes_back_where_it_stood() {
     let mut session = open_4_5();
     let ids: Vec<u32> = (0..3)
-        .map(|_| added_id(&session.apply(spread(sol_habitat())).expect("a habitat")))
+        .map(|_| added_id(&session.apply(sol_habitat()).expect("a habitat")))
         .collect();
     let after_three = current(&session);
-    let coordinate = |session: &sgf_core::session::Session, id: u32| {
-        let text = planet_text(session, id);
-        let start = text.find("coordinate=").expect("a coordinate");
-        let end = start + text[start..].find('}').expect("its end");
-        text[start..end].to_owned()
-    };
-    let stood = coordinate(&session, ids[0]);
-    let removed = session
+    session
         .apply(Op::DeleteBody { body: ids[0] })
         .expect("the first");
-    let Op::AddHabitat { habitat, .. } = &removed.inverse else {
-        panic!("{:?}", removed.inverse);
-    };
-    assert_eq!(habitat.placed, HabitatPlacement::AtAngle);
-    let back = session.apply(removed.inverse.clone()).expect("the inverse");
-    assert_eq!(coordinate(&session, added_id(&back)), stood);
-    session.undo().expect("undo").expect("the inverse to undo");
     session.undo().expect("undo").expect("the deletion to undo");
     assert_eq!(current(&session), after_three);
 }
@@ -205,7 +161,7 @@ fn a_restored_habitats_orbital_goes_with_the_last_habitat() {
     let mut session = open_4_5();
     let first = added_id(&session.apply(restored(4)).expect("the restored habitat"));
     let after_first = current(&session);
-    let added = session.apply(spread(restored(4))).expect("a second");
+    let added = session.apply(restored(4)).expect("a second");
     let second = added_id(&added);
     assert!(
         !added.entry.description.to_string().contains("orbital"),
@@ -224,17 +180,10 @@ fn a_restored_habitats_orbital_goes_with_the_last_habitat() {
         host.contains("has_orbital=") && host.contains("megastructure="),
         "{host}"
     );
-    let removed = session
+    session
         .apply(Op::DeleteBody { body: second })
         .expect("the second");
     assert_eq!(current(&session), session.doc().original());
-    let Op::AddHabitat { habitat, .. } = &removed.inverse else {
-        panic!("{:?}", removed.inverse);
-    };
-    assert!(
-        habitat.orbital.is_some(),
-        "the last habitat's orbital comes back with it"
-    );
 }
 
 /// An orbital added on its own is no habitat's: a restored habitat added round the same planet
@@ -250,14 +199,10 @@ fn an_orbital_added_on_its_own_outlives_the_habitat() {
     let habitat = added_id(&session.apply(restored(4)).expect("the habitat"));
     let both = current(&session);
 
-    let deleted = session
+    session
         .apply(Op::DeleteBody { body: habitat })
         .expect("the delete");
     assert!(current(&session) == alone);
-    let Op::AddHabitat { habitat, .. } = &deleted.inverse else {
-        panic!("{:?}", deleted.inverse);
-    };
-    assert_eq!(habitat.orbital, None);
     session.undo().expect("undo").expect("the delete to undo");
     assert!(current(&session) == both);
     session.undo().expect("undo").expect("the habitat to undo");
@@ -273,21 +218,14 @@ fn an_orbital_added_on_its_own_outlives_the_habitat() {
 }
 
 /// Deleting an added habitat takes its host's flag and the system's `has_habitat` with it,
-/// so the save is as it was opened, and its inverse adds the same habitat back.
+/// so the save is as it was opened.
 #[test]
 fn deleting_an_added_habitat_leaves_the_save_as_it_was() {
-    for removal in [Op::DeleteBody { body: 0 }, Op::RemoveBody { body: 0 }] {
-        let mut session = open_4_5();
-        let added = session.apply(sol_habitat()).expect("the add");
-        let id = added_id(&added);
-        let removal = match removal {
-            Op::DeleteBody { .. } => Op::DeleteBody { body: id },
-            _ => Op::RemoveBody { body: id },
-        };
-        let removed = session.apply(removal.clone()).expect("the removal");
-        assert_eq!(current(&session), session.doc().original(), "{removal:?}");
-        assert_eq!(removed.inverse, sol_habitat(), "{removal:?}");
-    }
+    let mut session = open_4_5();
+    let added = session.apply(sol_habitat()).expect("the add");
+    let body = added_id(&added);
+    session.apply(Op::DeleteBody { body }).expect("the delete");
+    assert_eq!(current(&session), session.doc().original());
 }
 
 /// Round a planet with neither moons nor flags, both blocks are written; the system's flags
@@ -429,8 +367,7 @@ fn restored_unowned(culture: Option<&str>) -> Op {
     add(body, habitat)
 }
 
-/// An orbital nobody owns is written in the culture the add gives it and with no owner, and
-/// taking the habitat out reads the culture back.
+/// An orbital nobody owns is written in the culture the add gives it and with no owner.
 #[test]
 fn an_unowned_orbital_is_written_in_its_own_culture() {
     for culture in [Some("reptilian_01"), None] {
@@ -448,12 +385,12 @@ fn an_unowned_orbital_is_written_in_its_own_culture() {
         );
         assert!(row.contains(&named.unwrap_or_default()), "{row}");
         assert!(!row.contains("owner="), "{row}");
-        let id = added_id(&added);
-        let removed = session
-            .apply(Op::DeleteBody { body: id })
+        session
+            .apply(Op::DeleteBody {
+                body: added_id(&added),
+            })
             .expect("the removal");
         assert_eq!(current(&session), session.doc().original());
-        assert_eq!(removed.inverse, restored_unowned(culture));
     }
     assert_refusals(
         &mut open_4_5(),
@@ -465,23 +402,16 @@ fn an_unowned_orbital_is_written_in_its_own_culture() {
 }
 
 /// Deleting a restored complex's habitat takes its orbital row, the lists naming it and the
-/// host's link and flag with it, and its inverse adds both back.
+/// host's link and flag with it, and undo puts them back.
 #[test]
 fn deleting_a_restored_habitat_takes_its_orbital() {
-    for delete in [true, false] {
-        let mut session = open_4_5();
-        let added = session.apply(restored(4)).expect("the add");
-        let id = added_id(&added);
-        let removal = match delete {
-            true => Op::DeleteBody { body: id },
-            false => Op::RemoveBody { body: id },
-        };
-        let removed = session.apply(removal.clone()).expect("the removal");
-        assert_eq!(current(&session), session.doc().original(), "{removal:?}");
-        assert_eq!(removed.inverse, restored(4), "{removal:?}");
-        session.undo().expect("undo").expect("the removal to undo");
-        assert!(planet_text(&session, 4).contains("has_orbital="));
-    }
+    let mut session = open_4_5();
+    let added = session.apply(restored(4)).expect("the add");
+    let body = added_id(&added);
+    session.apply(Op::DeleteBody { body }).expect("the delete");
+    assert_eq!(current(&session), session.doc().original());
+    session.undo().expect("undo").expect("the delete to undo");
+    assert!(planet_text(&session, 4).contains("has_orbital="));
 }
 
 /// An orbital shares its body with any other megastructure, so a restored habitat round the
@@ -509,9 +439,9 @@ fn a_restored_habitat_round_a_megastructure_has_its_orbital() {
     assert_eq!(current(&session), before);
 }
 
-/// Removing a restored habitat's orbital on its own takes the host's `has_orbital` with it,
-/// and its inverse writes the row back as it stood, name and flag included. The habitat can
-/// then be deleted, which leaves the save as it was opened, and undo puts each step back.
+/// Removing a restored habitat's orbital on its own takes the host's `has_orbital` with it.
+/// The habitat can then be deleted, which leaves the save as it was opened, and undo puts
+/// each step back.
 #[test]
 fn a_restored_habitats_orbital_removed_on_its_own() {
     let mut session = open_4_5();
@@ -519,40 +449,47 @@ fn a_restored_habitats_orbital_removed_on_its_own() {
     let after_add = current(&session);
     let orbital = Op::RemoveMegastructure {
         megastructure: ADDED_MEGASTRUCTURE,
-        construction: None,
-        left_out: 0,
-        body_flags: None,
     };
-    let removed = session.apply(orbital.clone()).expect("the orbital");
+    session.apply(orbital.clone()).expect("the orbital");
     let host = planet_text(&session, 4);
     assert!(
         !host.contains("has_orbital") && !host.contains("megastructure="),
         "{host}"
     );
     assert!(host.contains("habitat16777273="), "{host}");
-    let Op::AddMegastructure { spec, .. } = &removed.inverse else {
-        panic!("{:?}", removed.inverse);
-    };
-    assert_eq!(spec.kind, "habitat_major_orbital");
-    assert!(
-        matches!(&spec.at, NewMegastructurePlace::Body { body_flags, .. } if body_flags == &["has_orbital"]),
-        "{:?}",
-        spec.at
-    );
     let after_orbital = current(&session);
 
-    let deleted = session
+    session
         .apply(Op::DeleteBody { body: 16777273 })
         .expect("the habitat");
     assert_eq!(current(&session), session.doc().original());
-    assert_eq!(deleted.inverse, sol_habitat());
     session.undo().expect("undo").expect("the delete to undo");
     assert_eq!(current(&session), after_orbital);
     session.undo().expect("undo").expect("the removal to undo");
     assert_eq!(current(&session), after_add);
 
     session.apply(orbital).expect("the orbital again");
-    session.apply(removed.inverse).expect("its inverse");
+    session
+        .apply(add_megastructure(
+            ALARI,
+            NewMegastructure {
+                name: Some(NameTemplate {
+                    key: "TARGET_ORBITAL_NAME".to_owned(),
+                    literal: false,
+                    variables: vec![NameVariable {
+                        name: "prevprev.GetName".to_owned(),
+                        value: NameTemplate {
+                            key: "SPEC_Alari_system".to_owned(),
+                            literal: false,
+                            variables: Vec::new(),
+                        },
+                    }],
+                }),
+                owner: Some(0),
+                ..flagging("habitat_major_orbital", 4, &["has_orbital"])
+            },
+        ))
+        .expect("an orbital like it");
     assert_eq!(current(&session), after_add);
 }
 

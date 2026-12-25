@@ -6,10 +6,11 @@ use std::collections::BTreeMap;
 use sgf_core::entity::views::EntityKind;
 use sgf_core::format::save::details::DetailsProjection;
 use sgf_core::message::Message;
-use sgf_core::ops::{Op, OpError, SavedEntity, SavedTable};
-use sgf_core::session::{OpResult, Session};
+use sgf_core::ops::{Op, OpError};
+use sgf_core::session::Session;
 
 use crate::common;
+use crate::ops_set_system_owner::hand;
 use common::edit::replace_once;
 use common::{entity_text, open, open_4_6, open_edited, reprojected, warm};
 
@@ -29,36 +30,12 @@ fn listing(fleet: u32) -> String {
     format!("\n\t\t\t\t{{\n\t\t\t\t\tfleet={fleet}\n\t\t\t\t}}\n")
 }
 
-fn edited(
-    session: &Session,
-    (table, kind, id): (SavedTable, EntityKind, u32),
-    from: &str,
-    to: &str,
-) -> SavedEntity {
-    let mut text = entity_text(session, kind, id);
-    replace_once(&mut text, from, to);
-    SavedEntity { table, id, text }
-}
-
-fn holder_without_the_station(session: &Session) -> SavedEntity {
-    let country = (SavedTable::Country, EntityKind::Country, HOLDER);
-    edited(session, country, &listing(FLEET), "\n")
-}
-
-fn receiver_with_the_station(session: &Session) -> SavedEntity {
-    let country = (SavedTable::Country, EntityKind::Country, RECEIVER);
-    let first = listing(RECEIVERS_FLEET);
-    let both = format!("{first} {}", listing(FLEET));
-    edited(session, country, &first, &both)
-}
-
-fn write(session: &mut Session, entities: Vec<SavedEntity>) -> OpResult {
-    session
-        .apply_inverse(Op::RestoreEntities {
-            description: Message::new("ops.deleted").arg("what", "nothing"),
-            entities,
-        })
-        .expect("write the entities")
+/// The 4.4 sample with `from` made `to` in one of its entities.
+fn with_entity(gamestate: &mut String, (kind, id): (EntityKind, u32), from: &str, to: &str) {
+    let text = entity_text(&open(), kind, id);
+    let mut edited = text.clone();
+    replace_once(&mut edited, from, to);
+    replace_once(gamestate, &text, &edited);
 }
 
 fn owner(session: &Session, system: u32) -> Option<u32> {
@@ -100,11 +77,9 @@ fn a_station_fleet_changing_hands_takes_its_system_along() {
     let before = counts(&session);
     assert_eq!(owner(&session, ROSCHON), Some(HOLDER));
 
-    let entities = vec![
-        holder_without_the_station(&session),
-        receiver_with_the_station(&session),
-    ];
-    let result = write(&mut session, entities);
+    let result = session
+        .apply(hand(ROSCHON, RECEIVER))
+        .expect("hand it over");
     let handed = |session: &Session| {
         assert_eq!(owner(session, ROSCHON), Some(RECEIVER));
         assert_eq!(counts(session)[&HOLDER], before[&HOLDER] - 1);
@@ -132,23 +107,14 @@ fn a_station_fleet_changing_hands_takes_its_system_along() {
 #[test]
 fn a_refused_batch_leaves_every_owner_as_it_was() {
     let mut session = warm(open());
-    let hand_over = Op::RestoreEntities {
-        description: Message::new("ops.deleted").arg("what", "nothing"),
-        entities: vec![
-            holder_without_the_station(&session),
-            receiver_with_the_station(&session),
-        ],
-    };
     let refused = Op::RenameEmpire {
         country: u32::MAX,
         name: "Nobody".to_owned(),
-        value: None,
-        custom_name: true,
     };
     let error = session
-        .apply_inverse(Op::Batch {
+        .apply(Op::Batch {
             description: Message::new("ops.deleted").arg("what", "nothing"),
-            ops: vec![hand_over, refused],
+            ops: vec![hand(ROSCHON, RECEIVER), refused],
         })
         .expect_err("the second member is refused");
     assert!(
@@ -182,58 +148,38 @@ fn station_owners(session: &Session) -> (Option<u32>, Option<u32>) {
 /// With its station in no country's fleets, Roschon follows its sector, whose other systems
 /// stay with their starbases.
 #[test]
-fn a_sector_changing_hands_takes_the_systems_no_starbase_owner_holds() {
-    let mut session = open();
-    let entities = vec![holder_without_the_station(&session)];
-    write(&mut session, entities);
-    assert_eq!(owner(&session, ROSCHON), Some(HOLDER));
+fn a_system_whose_station_nobody_lists_is_its_sectors_owners() {
+    let unlisted = open_edited(|gamestate| replace_once(gamestate, &listing(FLEET), "\n"));
+    assert_eq!(owner(&unlisted, ROSCHON), Some(HOLDER));
 
-    let sector = (SavedTable::Sector, EntityKind::Sector, HOLDER);
-    let entities = vec![edited(&session, sector, "\towner=3\n", "\towner=1\n")];
-    let result = write(&mut session, entities);
+    let sector = (EntityKind::Sector, HOLDER);
+    let session = open_edited(|gamestate| {
+        with_entity(gamestate, sector, "\towner=3\n", "\towner=1\n");
+        replace_once(gamestate, &listing(FLEET), "\n");
+    });
     assert_eq!(owner(&session, ROSCHON), Some(RECEIVER));
     assert_eq!(owner(&session, 189), Some(HOLDER));
-    assert_eq!(result.touched, [ROSCHON]);
-    let delta = session.edit_result(result).delta;
-    let countries: Vec<u32> = delta.countries.iter().map(|c| c.id).collect();
-    assert_eq!(countries, [RECEIVER, HOLDER], "their counts changed");
-    assert_fresh(&session);
-
-    session.undo().expect("undo").expect("an edit");
-    assert_eq!(owner(&session, ROSCHON), Some(HOLDER));
-    assert_fresh(&session);
 }
 
 #[test]
-fn a_starbase_or_its_station_changing_is_read_again() {
-    let ship = (SavedTable::Ship, EntityKind::Ship, STATION);
-    let starbase = (SavedTable::Starbase, EntityKind::Starbase, STARBASE);
-    let mut session = warm(open());
-
+fn a_system_is_its_stations_fleets_owners_and_without_a_starbase_its_sectors() {
+    let ship = (EntityKind::Ship, STATION);
     let from = format!("\n\t\tfleet={FLEET}\n");
     let to = format!("\n\t\tfleet={RECEIVERS_FLEET}\n");
-    let entities = vec![edited(&session, ship, &from, &to)];
-    write(&mut session, entities);
+    let session = warm(open_edited(|gamestate| {
+        with_entity(gamestate, ship, &from, &to);
+    }));
     assert_eq!(owner(&session, ROSCHON), Some(RECEIVER));
     assert_eq!(station_owners(&session), (Some(RECEIVER), Some(HOLDER)));
-    assert_fresh(&session);
 
-    let gone = SavedEntity {
-        table: starbase.0,
-        id: STARBASE,
-        text: format!("{STARBASE}=none"),
-    };
-    write(&mut session, vec![gone]);
+    let session = warm(open_edited(|gamestate| {
+        with_entity(gamestate, ship, &from, &to);
+        let starbase = entity_text(&open(), EntityKind::Starbase, STARBASE);
+        replace_once(gamestate, &starbase, &format!("{STARBASE}=none"));
+    }));
     assert_eq!(owner(&session, ROSCHON), Some(HOLDER), "the sector's");
     let details = session.details().expect("details");
     assert!(details.raw(ROSCHON).expect("Roschon").starbases.is_empty());
-    assert_fresh(&session);
-
-    session.undo().expect("undo").expect("an edit");
-    assert_eq!(owner(&session, ROSCHON), Some(RECEIVER));
-    session.undo().expect("undo").expect("an edit");
-    assert_eq!(owner(&session, ROSCHON), Some(HOLDER));
-    assert_fresh(&session);
 }
 
 #[test]

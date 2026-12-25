@@ -7,15 +7,13 @@ use crate::document::Document;
 use crate::emit::{Lines, inline, quoted};
 use crate::format::save::write::id_list::{Emptied, unlist_in};
 use crate::format::save::write::place::{Place, insert_key};
-use crate::format::save::write::restore::{
-    Saved, country_edit, exact_inverse, live, tombstone_all,
-};
+use crate::format::save::write::table_rows::{country_edit, live, tombstone_all};
 use crate::format::save::write::teardown::{some_id, some_ids};
 use crate::keys;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::modifiers::listed_once;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{Edit, Op, OpError, Plan, Planned, PreFtlGovernment, SavedTable};
+use crate::ops::{Edit, OpError, Plan, PreFtlGovernment, SavedTable};
 use crate::projections::read;
 use crate::session::Session;
 use crate::views::government::standard_seat;
@@ -102,30 +100,14 @@ pub(crate) fn plan_ethics(
     s: &Session,
     country: u32,
     ethics: &[String],
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let edit = plan.edit_country(&s.doc, country)?;
     let old = write_ethics(edit, country, ethics)?;
     let names = |keys: &[String]| MessageList::and(keys.iter().map(|key| named(s, key)));
-    let description = Message::new("ops.set_ethics")
+    Ok(Message::new("ops.set_ethics")
         .arg("empire", named_country(&s.graph, country))
         .arg("old", names(&old))
-        .arg("new", names(ethics));
-    let same = Op::SetEmpireEthics {
-        country,
-        ethics: old.clone(),
-    };
-    let inverse = exact_inverse(
-        &s.doc,
-        edit,
-        (SavedTable::Country, country),
-        &description,
-        same,
-        |edit| write_ethics(edit, country, &old).map(drop),
-    )?;
-    Ok(Planned {
-        description,
-        inverse,
-    })
+        .arg("new", names(ethics)))
 }
 
 /// Write `ethics` over the ones the country has, each in the place of one of them, returning
@@ -172,30 +154,13 @@ pub(crate) fn plan_add_civic(
     s: &Session,
     country: u32,
     civic: &str,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_text("errors.what.civic", civic, Form::Bare)?;
     let edit = plan.edit_country(&s.doc, country)?;
     write_civic(edit, country, civic)?;
-    let description = Message::new("ops.added_civic")
+    Ok(Message::new("ops.added_civic")
         .arg("civic", named(s, civic))
-        .arg("empire", named_country(&s.graph, country));
-    let same = Op::RemoveCivic {
-        country,
-        civic: civic.to_owned(),
-        seat: None,
-    };
-    let inverse = exact_inverse(
-        &s.doc,
-        edit,
-        (SavedTable::Country, country),
-        &description,
-        same,
-        |edit| take_civic(edit, country, civic),
-    )?;
-    Ok(Planned {
-        description,
-        inverse,
-    })
+        .arg("empire", named_country(&s.graph, country)))
 }
 
 /// Write `civic` last among the country's, in a list of its own when it has none.
@@ -283,7 +248,7 @@ pub(crate) fn plan_remove_civic(
     country: u32,
     civic: &str,
     seat: Option<&str>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_text("errors.what.civic", civic, Form::Bare)?;
     if let Some(seat) = seat {
         check_text("errors.what.council_seat", seat, Form::Bare)?;
@@ -292,43 +257,22 @@ pub(crate) fn plan_remove_civic(
         }
     }
     let doc = &s.doc;
-    let mut saved = Saved::default();
-    let edit = country_edit(plan, doc, &mut saved, country)?;
+    let edit = country_edit(plan, doc, country)?;
     take_civic(edit, country, civic)?;
     let seated = match seat {
         Some(seat) => take_seat(edit, doc, country, seat)?,
         None => None,
     };
     let key = match seated {
-        Some(_) => "ops.removed_civic_and_seat",
+        Some(rows) => {
+            drop_seats(plan, doc, &rows)?;
+            "ops.removed_civic_and_seat"
+        }
         None => "ops.removed_civic",
     };
-    let description = Message::new(key)
+    Ok(Message::new(key)
         .arg("civic", named(s, civic))
-        .arg("empire", named_country(&s.graph, country));
-    if let Some(rows) = seated {
-        drop_seats(plan, doc, &mut saved, &rows)?;
-        return Ok(Planned {
-            inverse: saved.undoing(&description),
-            description,
-        });
-    }
-    let same = Op::AddCivic {
-        country,
-        civic: civic.to_owned(),
-    };
-    let inverse = exact_inverse(
-        doc,
-        edit,
-        (SavedTable::Country, country),
-        &description,
-        same,
-        |edit| write_civic(edit, country, civic),
-    )?;
-    Ok(Planned {
-        description,
-        inverse,
-    })
+        .arg("empire", named_country(&s.graph, country)))
 }
 
 /// Take `civic` out of the country's list, and the list with its last, as the game writes the
@@ -396,12 +340,7 @@ fn take_seat(
 
 /// Tombstone each of the council seats `rows`, and take the `council_location` that names it off
 /// the leader who sat there, who stays with the empire.
-fn drop_seats(
-    plan: &mut Plan,
-    doc: &Document,
-    saved: &mut Saved,
-    rows: &[u32],
-) -> Result<(), OpError> {
+fn drop_seats(plan: &mut Plan, doc: &Document, rows: &[u32]) -> Result<(), OpError> {
     let mut dead = Vec::new();
     for &id in rows {
         let Some(row) = live(doc, SavedTable::CouncilPosition, id)? else {
@@ -419,12 +358,11 @@ fn drop_seats(
             .find(keys::COUNCIL_LOCATION, found.src)
             .filter(|seat| some_id(seat, keys::ID, found.src) == Some(id));
         if let Some(seat) = seat {
-            saved.keep(doc, SavedTable::Leader, leader, found.anchor)?;
             let edit = plan.edit_record(doc, found.anchor)?;
             edit.bytes().remove_statement(seat.span());
         }
     }
-    tombstone_all(plan, doc, saved, &dead)
+    tombstone_all(plan, doc, &dead)
 }
 
 /// The name of the ethic or civic `key`, or the key itself without game data.

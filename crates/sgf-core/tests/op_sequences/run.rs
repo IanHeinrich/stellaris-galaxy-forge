@@ -1,22 +1,28 @@
 //! Runs the sequences of edits and checks what each leaves in the save.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
 
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngSeed, TestCaseError, TestRunner};
 use sgf_core::ops::Op;
 use sgf_core::scan::scan;
 
-use super::{Sample, Step, op};
+use super::{Kind, Sample, Step, op};
 use crate::common::line_diff::line_diff;
 use crate::common::references::introduced;
 use crate::common::{current, holds};
+
+/// How many kinds in a row half the steps of a sequence draw from.
+const NEARBY: usize = 12;
 
 /// How many steps a run tried and how many it applied.
 #[derive(Default)]
 struct Tally {
     steps: Cell<usize>,
     applied: Cell<usize>,
+    /// How many of each op it applied, by name.
+    ops: RefCell<BTreeMap<&'static str, usize>>,
 }
 
 /// Apply `sequence`, then undo and redo it all, failing with the ops applied so far.
@@ -49,6 +55,7 @@ fn check(sample: &Sample, sequence: &[Step], tally: &Tally) -> Result<(), TestCa
             continue;
         }
         tally.applied.set(tally.applied.get() + 1);
+        *tally.ops.borrow_mut().entry(op.name()).or_default() += 1;
         done.push(op);
         bytes = current(&session);
         if let Err(error) = scan(&bytes) {
@@ -114,6 +121,31 @@ fn excerpt(expected: &[u8], found: &[u8]) -> String {
     diff.lines().take(80).collect::<Vec<_>>().join("\n")
 }
 
+/// Sequences of up to `steps` steps. Half the steps draw from [`NEARBY`] kinds in a row, so that
+/// one edits or takes out what another added, and half aim at the first few targets, so that
+/// they meet on the same system and body.
+fn sequences(kinds: &[Kind], steps: usize) -> impl Strategy<Value = Vec<Step>> + use<> {
+    let kinds = kinds.to_vec();
+    (0..kinds.len()).prop_flat_map(move |start| {
+        let nearby: Vec<Kind> = kinds
+            .iter()
+            .cycle()
+            .skip(start)
+            .take(NEARBY)
+            .copied()
+            .collect();
+        let step = (
+            prop_oneof![
+                prop::sample::select(nearby),
+                prop::sample::select(kinds.clone()),
+            ],
+            prop_oneof![0..6_u32, any::<u32>()],
+            any::<u32>(),
+        );
+        prop::collection::vec(step, 1..=steps)
+    })
+}
+
 /// Run `cases` sequences of up to `steps` edits on `sample` from a fixed seed, and require
 /// that at least half the steps found a target the session took.
 pub(super) fn run(sample: &Sample, seed: u64, cases: u32, steps: usize) {
@@ -124,19 +156,20 @@ pub(super) fn run(sample: &Sample, seed: u64, cases: u32, steps: usize) {
         max_shrink_iters: 512,
         ..Config::default()
     };
-    let step = (
-        prop::sample::select(sample.kinds.clone()),
-        any::<u32>(),
-        any::<u32>(),
-    );
     let tally = Tally::default();
-    let result = TestRunner::new(config).run(&prop::collection::vec(step, 1..=steps), |sequence| {
+    let result = TestRunner::new(config).run(&sequences(&sample.kinds, steps), |sequence| {
         check(sample, &sequence, &tally)
     });
     if let Err(error) = result {
         panic!("{} (seed {seed}): {error}", sample.label);
     }
     let (tried, applied) = (tally.steps.get(), tally.applied.get());
+    let ops = tally.ops.take();
+    println!(
+        "{} (seed {seed}): {cases} sequences applied {applied} of {tried} steps, {} ops: {ops:?}",
+        sample.label,
+        ops.len(),
+    );
     assert!(
         applied * 2 >= tried,
         "{}: only {applied} of {tried} steps applied; the generators miss their targets",

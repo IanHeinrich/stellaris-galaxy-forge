@@ -70,12 +70,6 @@ fn every_op_has_a_row() {
                 assert!(named, "compat/patch-topics.md names {op} under {topic:?}");
             }
             How::Scenario => assert!(!in_saves, "a save takes {op}"),
-            How::Inverse(fields) => {
-                let mut sample: Value = serde_json::from_str(fields).expect(op);
-                sample["type"] = json!(op);
-                let sample: Op = serde_json::from_value(sample).expect(op);
-                assert!(sample.reach().inverse_only, "{op} can be sent by itself");
-            }
             How::NotTried(reason) => assert!(!reason.is_empty(), "{op} has no reason"),
         }
     }
@@ -326,7 +320,6 @@ fn one_edit_of_every_kind_for_patch_day() {
                 continue;
             }
             How::Scenario => "a scenario edit, which no save takes",
-            How::Inverse(_) => "only made by undoing another",
             How::NotTried(reason) => reason,
         };
         not_tried.push(json!({ "op": op, "reason": reason }));

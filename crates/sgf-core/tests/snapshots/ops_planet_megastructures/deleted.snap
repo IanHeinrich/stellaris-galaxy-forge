@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #1 (mega_art_installation_ruined) in Trabano #17
-inverse: RestoreEntities "Restored megastructure #1 (mega_art_installation_ruined)"
-  System 17 (1025 bytes)
-  Planet 511 (506 bytes)
-  Megastructure 1 (235 bytes)
 
 --- gamestate
 +++ gamestate

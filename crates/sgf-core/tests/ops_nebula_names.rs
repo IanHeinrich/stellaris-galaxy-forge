@@ -111,8 +111,7 @@ fn a_rename_puts_the_old_name_back_and_takes_the_new_one() {
         let only_the_file = session.graph().nebulae[1].name.key.clone();
         session.apply(add(&first)).expect("add");
 
-        let result = round_trip_step(&mut session, "rename", rename(index, &second));
-        assert_eq!(result.inverse, rename(index, &first));
+        round_trip_step(&mut session, "rename", rename(index, &second));
         assert_eq!(pooled(&session, &first), 1);
         assert_eq!(pooled(&session, &second), 0);
         session

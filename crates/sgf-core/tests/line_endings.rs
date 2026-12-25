@@ -274,10 +274,9 @@ fn an_exported_scenario_with_windows_line_endings_keeps_them() {
 #[test]
 fn every_scenario_op_keeps_windows_line_endings() {
     let original = current(&examples::scenario());
-    // An inverse-only op writes back text the document held, line endings included.
     for example in one_of_each() {
         let name = example.name();
-        if let Some(op) = example.scenario.filter(|op| !op.reach().inverse_only) {
+        if let Some(op) = example.scenario {
             crlf_matches_lf(name, &original, vec![op]);
         }
     }
@@ -456,9 +455,6 @@ fn placements_on_lines_of_their_own_keep_windows_line_endings() {
             },
             Op::RemoveMegastructure {
                 megastructure: ruin_id(1, 0).expect("an id"),
-                construction: None,
-                left_out: 0,
-                body_flags: None,
             },
         ],
     );

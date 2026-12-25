@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set the class of Ruinous Core #4913 from pc_nuked to pc_arid
-inverse: SetBodyClass { body: 4913, from: PlanetClassRule { class: "pc_arid", change: Any, models: 3 }, to: PlanetClassRule { class: "pc_nuked", change: Any, models: 1 }, look: Some(PlanetLook { entity: Some(0), entity_name: None, picture: Some("pc_junkheap") }) }
 
 --- gamestate
 +++ gamestate

@@ -1,15 +1,15 @@
-//! The inverse of removing a system added to a save puts back what the removal took: its
+//! Undoing the removal of a system added to a save puts back what the removal took: its
 //! lanes and bridges, its nebula and cloud, its name in the pool, its belts and the edits
 //! made to it; and a system the file held is refused.
 
 use std::collections::BTreeSet;
 
-use sgf_core::ops::{AddedKind, Op, OpError, SystemSpec};
+use sgf_core::ops::{AddedKind, Op, OpError};
 use sgf_core::session::Session;
 
 use crate::common;
 use crate::ops_remove_added_system::{add, remove, second, system_entity};
-use common::diff::{assert_fresh, round_trip_step, step_report};
+use common::diff::{assert_fresh, round_trip_step};
 use common::spec::{SAMPLE_4_5, SAMPLES, belted, mura};
 use common::{current, planet_ids, pooled, text};
 
@@ -74,7 +74,7 @@ fn a_system_the_file_held_is_refused() {
     }
 }
 
-/// The add's inverse removes the system; a removal of one of two namesakes leaves the
+/// An added system is removed; a removal of one of two namesakes leaves the
 /// name taken, of both gives it back; and an add after that takes it again, writing the
 /// pool line as the first add did.
 #[test]
@@ -84,12 +84,11 @@ fn the_name_returns_to_the_pool_and_is_taken_again() {
         let session = &mut session;
         let names = |session: &Session| pooled(session, "star_names", &spike.name);
         assert_eq!(names(session), 1);
-        let result = session.apply(add(spike.clone())).expect("add");
-        assert_eq!(result.inverse, remove(first));
+        session.apply(add(spike.clone())).expect("add");
         let added = current(session);
-        session.apply(result.inverse).expect("apply the inverse");
+        session.apply(remove(first)).expect("remove it");
         assert_eq!(current(session), session.doc().original());
-        assert_fresh(session, "the inverse applied");
+        assert_fresh(session, "the removal");
 
         session.apply(add(spike.clone())).expect("add");
         let mut twin = spike.clone();
@@ -112,24 +111,17 @@ fn the_name_returns_to_the_pool_and_is_taken_again() {
     }
 }
 
-/// What a removal's inverse puts back besides the spec: the nebula the system stood in,
-/// with its cloud and cloaking, a bridge lane and a lane length set by hand.
+/// What undoing a removal puts back besides the spec: the nebula the system stood in,
+/// with its cloud and cloaking, and a bridge lane.
 #[test]
-fn a_removals_inverse_puts_back_its_nebula_its_bridge_and_a_set_length() {
+fn undoing_a_removal_puts_back_its_nebula_and_its_bridge() {
     let mut session = (SAMPLE_4_5.open)();
     let mut spike = mura();
     (spike.x, spike.y) = IN_NYTHRAN_EXPANSE;
-    let (mura, home) = (SAMPLE_4_5.id, spike.lanes[0]);
+    let mura = SAMPLE_4_5.id;
     session
         .apply(add(spike))
         .expect("add inside Nythran Expanse");
-    session
-        .apply(Op::SetLaneLength {
-            a: mura,
-            b: home,
-            length: 123.5,
-        })
-        .expect("set a length by hand");
     session
         .apply(Op::AddLane {
             a: mura,
@@ -139,9 +131,10 @@ fn a_removals_inverse_puts_back_its_nebula_its_bridge_and_a_set_length() {
         .expect("add a bridge");
     let before = current(&session);
 
-    let result = session.apply(remove(mura)).expect("remove");
-    let report = step_report(&mut session, result.inverse);
-    assert!(current(&session) == before, "{report}");
+    session.apply(remove(mura)).expect("remove");
+    session.undo().expect("undo").expect("an edit");
+    assert!(current(&session) == before);
+    assert_fresh(&session, "the undo");
 }
 
 /// System `id`'s lanes as (other end, bridge, length), each end in `ids` renamed.
@@ -161,7 +154,7 @@ fn lanes_as(session: &Session, id: u32, ids: &[(u32, u32)]) -> BTreeSet<(u32, bo
 /// The same, where the removed system was not the last one added: its first lane is a
 /// bridge, it has two, and the system added after it takes its id and back again.
 #[test]
-fn a_removals_inverse_puts_back_bridges_first_and_a_cloud_when_a_later_system_renumbers() {
+fn undoing_a_removal_puts_back_bridges_first_and_a_cloud_when_a_later_system_renumbers() {
     let mut session = (SAMPLE_4_5.open)();
     let mut spike = mura();
     (spike.x, spike.y) = IN_NYTHRAN_EXPANSE;
@@ -187,11 +180,6 @@ fn a_removals_inverse_puts_back_bridges_first_and_a_cloud_when_a_later_system_re
             from: mura,
             to: vec![(PHARGIS, true), (home, false), (other, true)],
         },
-        Op::SetLaneLength {
-            a: mura,
-            b: home,
-            length: 123.5,
-        },
         add(second(SAMPLE_4_5)),
     ];
     for op in steps {
@@ -199,23 +187,17 @@ fn a_removals_inverse_puts_back_bridges_first_and_a_cloud_when_a_later_system_re
     }
     let nebula = session.system(mura).expect("the system").nebula;
     assert!(nebula.is_some(), "it stands in Nythran Expanse");
-    // Once removed and put back, the later system is 601 and this one 602.
     let lanes = lanes_as(&session, mura, &[(later, mura)]);
     let cloud_before = cloud(&session, mura).expect("its cloud");
 
     let result = session.apply(remove(mura)).expect("remove");
     assert_eq!(result.renumbered, [(mura, None), (later, Some(mura))]);
-    assert!(
-        matches!(&result.inverse, Op::Batch { ops, .. } if ops.len() > 1),
-        "{:?}",
-        result.inverse
-    );
-    session.apply(result.inverse).expect("apply the inverse");
+    session.undo().expect("undo").expect("an edit");
 
-    let again = session.system(later).expect("the system added back");
+    let again = session.system(mura).expect("the system back");
     assert_eq!(again.nebula, nebula);
-    assert_eq!(lanes_as(&session, later, &[]), lanes);
-    assert_eq!(cloud(&session, later), Some(cloud_before));
+    assert_eq!(lanes_as(&session, mura, &[(later, mura)]), lanes);
+    assert_eq!(cloud(&session, mura), Some(cloud_before));
 }
 
 #[test]
@@ -237,7 +219,6 @@ fn a_moved_and_restyled_system_comes_out_whole() {
                 bodies: vec![sgf_core::ops::StarBody {
                     body: star,
                     class: "pc_m_star".to_owned(),
-                    picture: None,
                 }],
             },
             Op::SetBodySize {
@@ -256,18 +237,8 @@ fn a_moved_and_restyled_system_comes_out_whole() {
     }
 }
 
-/// A spec with every angle zeroed, since one read back is measured from the coordinates.
-fn without_angles(spec: &SystemSpec) -> SystemSpec {
-    let mut spec = spec.clone();
-    for planet in &mut spec.planets {
-        planet.angle = 0.0;
-        planet.moons.iter_mut().for_each(|moon| moon.angle = 0.0);
-    }
-    spec
-}
-
 #[test]
-fn a_belted_system_comes_out_whole_and_its_removal_adds_it_back() {
+fn a_belted_system_comes_out_whole_and_an_add_puts_it_back() {
     for sample in &SAMPLES {
         let (mut session, first) = ((sample.open)(), sample.id);
         let spike = belted((sample.spike)());
@@ -280,19 +251,15 @@ fn a_belted_system_comes_out_whole_and_its_removal_adds_it_back() {
         round_trip_step(session, "add another", add(other));
         let both = current(session);
 
-        let result = round_trip_step(session, "remove the first", remove(first));
-        let Op::AddSystemFromSpec { spec } = &result.inverse else {
-            panic!("{:?}", result.inverse);
-        };
-        assert_eq!(without_angles(spec), without_angles(&spike));
+        round_trip_step(session, "remove the first", remove(first));
         session.undo().expect("undo").expect("an op to undo");
         assert_eq!(current(session), both);
 
         round_trip_step(session, "remove the other", remove(first + 1));
         assert_eq!(current(session), added);
-        let result = round_trip_step(session, "remove it", remove(first));
+        round_trip_step(session, "remove it", remove(first));
         assert_eq!(current(session), session.doc().original());
-        session.apply(result.inverse).expect("apply the inverse");
+        session.apply(add(spike)).expect("add it again");
         assert_eq!(current(session), added, "the same text at the same id");
     }
 }

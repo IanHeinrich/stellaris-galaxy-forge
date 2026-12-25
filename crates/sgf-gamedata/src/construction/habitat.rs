@@ -5,7 +5,7 @@
 //! body, which the row's own completion flags `has_orbital`.
 //! The editor adds such a type as the planet, with [`sgf_core::ops::Op::AddHabitat`].
 
-use sgf_core::ops::{HabitatOrbital, HabitatPlacement, NewHabitat};
+use sgf_core::ops::{HabitatOrbital, NewHabitat};
 use sgf_core::projections::name::{NameTemplate, NameVariable};
 
 use super::layout::{self, Around, IdOf, LaidFlag, LaidRow, Plan, Section, SystemLayout};
@@ -103,7 +103,6 @@ fn of_layout(
         planet: new_planet(planet, name.key.clone(), planet.size?, culture),
         system_name,
         orbital,
-        placed: HabitatPlacement::AwayFromHabitats,
     })
 }
 

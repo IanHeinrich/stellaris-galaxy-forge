@@ -1,9 +1,8 @@
 ---
-source: crates/sgf-core/tests/ops_header.rs
-expression: "report(&session, &result)"
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
 ---
 Added header nomad_empire_default = 1
-inverse: SetHeaderField { key: "nomad_empire_default", value: None }
 
 --- scenario
 +++ scenario

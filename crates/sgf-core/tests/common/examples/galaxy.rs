@@ -1,6 +1,6 @@
 //! The examples of the ops on lanes, nebulae, systems and the scenario alone.
 use sgf_core::format::scenario::FeLinkFlags;
-use sgf_core::ops::{LaneLength, Op};
+use sgf_core::ops::Op;
 
 use super::{Example, moved, pair, seat};
 use crate::common::NEW_NEBULA;
@@ -49,11 +49,6 @@ pub(super) fn examples() -> Vec<Example> {
                 to: vec![5, 6],
             },
         ),
-        Example::save(Op::SetLaneLength {
-            a: 788,
-            b: 760,
-            length: 21.5,
-        }),
         Example::each(
             Op::IsolateSystem { system: 0 },
             Op::IsolateSystem { system: 3 },
@@ -104,20 +99,6 @@ pub(super) fn examples() -> Vec<Example> {
                 systems: vec![3, 11],
             },
         ),
-        Example::save(Op::SetLaneLengths {
-            lanes: vec![
-                LaneLength {
-                    a: 0,
-                    b: 752,
-                    length: 40.0,
-                },
-                LaneLength {
-                    a: 788,
-                    b: 760,
-                    length: 21.5,
-                },
-            ],
-        }),
         Example::save(Op::NormaliseLaneLength { a: 788, b: 760 }),
         Example::save(Op::NormaliseLaneLengths { systems: vec![786] }),
         Example::each(

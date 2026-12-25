@@ -1,5 +1,5 @@
 //! Why a system the file held is not deleted: an empire's capital or starting system is in
-//! it, or it holds a row added since the file was opened, which undo could not put back.
+//! it, or it holds a wormhole or a megastructure added since the file was opened.
 
 use crate::cst::Node;
 use crate::document::Document;
@@ -8,7 +8,7 @@ use crate::format::save::added::{Table, row, rows_containing, rows_where};
 use crate::format::save::galaxy::bypasses::{NATURAL, natural_wormholes};
 use crate::format::save::write::fleets::present_fleets;
 use crate::format::save::write::megastructure_links::MEGASTRUCTURES;
-use crate::format::save::write::restore::{IdLines, live};
+use crate::format::save::write::table_rows::{IdLines, live};
 use crate::format::save::write::teardown::{StarbaseTeardown, some_id, some_ids};
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
@@ -30,7 +30,7 @@ pub const CAPITAL_ARKSHIP: &str = "sarkship_capital";
 
 /// Why a system is kept, by the key of the message that says so.
 enum Kept {
-    /// Deleting it would leave the save broken, or undo could not put it back.
+    /// Deleting it would leave the save broken, or it holds a row an op added.
     Refused(&'static str),
     /// No deletion of a system holding it has been tried in game.
     Untried(&'static str),

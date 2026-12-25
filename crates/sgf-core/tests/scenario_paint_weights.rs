@@ -16,7 +16,7 @@ use common::paint::{reserved, script, set};
 #[test]
 fn clearing_the_plain_weight_of_a_scripted_system_removes_its_block() {
     let mut session = PAINTED.open();
-    let result = snapshot_step(
+    snapshot_step(
         &mut session,
         "clear_weight_2",
         Op::SetSpawnWeight {
@@ -28,10 +28,8 @@ fn clearing_the_plain_weight_of_a_scripted_system_removes_its_block() {
     assert_eq!(system.spawn_script, None);
     assert_eq!(system.spawn_weight, None);
 
-    // The inverse puts the script back, not a bare weight of 0.
-    let inverse = result.inverse.clone();
-    assert_eq!(inverse, set(2, script(reserved("a"), 2)));
-    session.apply(inverse).expect("apply the inverse");
+    let seat = set(2, script(reserved("a"), 2));
+    session.apply(seat).expect("seat it again");
     assert_eq!(
         session.graph().systems[&2].spawn_script,
         script(reserved("a"), 2)
@@ -39,58 +37,42 @@ fn clearing_the_plain_weight_of_a_scripted_system_removes_its_block() {
     assert_eq!(common::current(&session), PAINTED.bytes());
 
     let mut session = PAINTED.open();
-    let result = session
+    session
         .apply(Op::SetSpawnWeight {
             system: 10,
             base: None,
         })
         .expect("nothing to clear");
-    assert_eq!(
-        result.inverse,
-        Op::SetSpawnWeight {
-            system: 10,
-            base: None
-        }
-    );
 }
 
-/// Clearing a scripted seat among plain weights inverts to a batch: the script comes
-/// back as a script, the plain base as a base.
+/// The script set again beside the plain weight cleared gives the file its old bytes.
 #[test]
-fn clearing_a_scripted_seat_among_plain_weights_inverts_each_its_own_way() {
+fn a_scripted_seat_cleared_among_plain_weights_can_be_set_again() {
     let entries = vec![(2, None), (10, Some(1.0))];
     let mut session = PAINTED.open();
-    let result = snapshot_step(
+    snapshot_step(
         &mut session,
         "clear_weights_2_and_10",
         spawn_weights(entries),
     );
     assert_eq!(session.graph().systems[&2].spawn_script, None);
     assert_eq!(session.graph().systems[&10].spawn_weight, Some(1.0));
-    assert_eq!(
-        result.inverse,
-        Op::Batch {
-            description: sgf_core::message::Message::new("ops.set_spawn_weights").count(2),
-            ops: vec![
-                Op::SetSpawnWeight {
-                    system: 10,
-                    base: None
-                },
-                set(2, script(reserved("a"), 2)),
-            ],
-        }
-    );
+    let bare = Op::SetSpawnWeight {
+        system: 10,
+        base: None,
+    };
+    session.apply(bare).expect("clear the weight");
     session
-        .apply(result.inverse.clone())
-        .expect("apply the inverse");
+        .apply(set(2, script(reserved("a"), 2)))
+        .expect("seat 2 again");
     assert_eq!(common::current(&session), PAINTED.bytes());
 }
 
 /// 3 is a scripted seat, 7 a wormhole end and 12 a fallen empire zone with a wormhole
 /// of its own; all three have lanes.
 #[test]
-fn removing_painted_systems_inverts_to_their_statements_and_lanes() {
-    common::diff::assert_removal_inverts_exactly(PAINTED.open(), &[3, 7, 12]);
+fn removing_painted_systems_undoes_to_their_statements_and_lanes() {
+    common::diff::assert_removal_undoes_exactly(PAINTED.open(), &[3, 7, 12]);
 }
 
 #[test]
@@ -105,17 +87,16 @@ fn a_system_added_with_a_script_is_seated_on_the_basic_initializer() {
         spawn_weight: None,
         spawn_script: script(PaintSpawnKind::Enabled, 5),
     };
-    let result = snapshot_step(&mut session, "add_system_scripted", add);
+    let result = snapshot_step(&mut session, "add_system_scripted", add.clone());
     let system = &session.graph().systems[&14];
     assert_eq!(system.initializer, "random_empire_init_05");
     assert_eq!(system.spawn_script, script(PaintSpawnKind::Enabled, 5));
     assert_eq!(system.spawn_weight, Some(0.0));
     assert_eq!(result.details_stale, vec![14]);
-
-    let removed = session
+    session
         .apply(Op::RemoveSystem { system: 14 })
         .expect("remove the seat");
-    session.apply(removed.inverse).expect("put the seat back");
+    session.apply(add).expect("add the seat again");
     assert_eq!(
         session.graph().systems[&14].spawn_script,
         script(PaintSpawnKind::Enabled, 5)

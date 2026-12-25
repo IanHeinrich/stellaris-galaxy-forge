@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Unsurveyed Lachium I #2447 for empire #42
-inverse: SetSurveyed { country: 42, body: 2447, surveyed: true, marks: Some(SurveyMarks { named: false, binary_flags: None, line: false, index: Some(0) }) }
 
 --- gamestate
 +++ gamestate

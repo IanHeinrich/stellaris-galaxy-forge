@@ -62,23 +62,14 @@ fn a_unique_system_carries_its_flag_dated_day_one_as_the_games_own_do() {
 
     let mut session = open_4_5();
     round_trip_step(&mut session, "add", add(zevox(&at)));
-    let removed = round_trip_step(&mut session, "remove", Op::RemoveSystem { system: id });
-    assert_eq!(removed.inverse, add(zevox(&at)), "the flag reads back");
+    round_trip_step(&mut session, "remove", Op::RemoveSystem { system: id });
     session.undo().expect("undo the removal").expect("a step");
-    let rolled = round_trip_step(
+    round_trip_step(
         &mut session,
         "reroll",
         Op::ReplaceSystemFromSpec {
             system: id,
             spec: rerolled(mura()),
         },
-    );
-    assert_eq!(
-        rolled.inverse,
-        Op::ReplaceSystemFromSpec {
-            system: id,
-            spec: zevox(&at),
-        },
-        "a reroll's undo puts the flag back"
     );
 }

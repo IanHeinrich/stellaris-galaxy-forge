@@ -3,6 +3,7 @@
 
 pub mod batch;
 pub mod brush;
+pub mod clouds;
 pub mod diff;
 pub mod edit;
 pub mod examples;
@@ -29,9 +30,9 @@ use sgf_core::projections::galaxy::{CountryNode, GalaxyGraph};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::{OpResult, Session};
 use sgf_core::validate::{Issue, IssueCode};
-use sgf_core::views::DocumentKind;
 use sgf_core::views::details::WormholeSummary;
 use sgf_core::views::leader_roster::{NewLeader, NewParagon, NewSpecies, ParagonSpecies};
+use sgf_core::views::{DocumentKind, OrbitPlacement};
 
 pub const SAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
 /// A Stellaris 4.5.0 save on its first day, whose player empire set independent map colours.
@@ -363,7 +364,7 @@ pub fn wormhole(id: u32, bypass: u32, partner: u32, x: f64, y: f64) -> WormholeS
 }
 
 /// `read` finds `expected` in the session's countries, in a reload of its bytes and in the
-/// app's delta; then `result`'s inverse, applied, writes back the gamestate and `meta` as
+/// app's delta; then undo writes back the gamestate and `meta` as
 /// they were opened. Returns `meta` as the op left it.
 #[track_caller]
 pub fn assert_country_edit<T: PartialEq + Debug>(
@@ -386,17 +387,29 @@ pub fn assert_country_edit<T: PartialEq + Debug>(
         "{label}: reaches the app"
     );
     let edited_meta = session.doc().meta().to_vec();
-    session.apply(result.inverse).expect("apply the inverse");
-    assert!(
-        holds(&session, session.doc().original()),
-        "{label}: the inverse"
-    );
+    session.undo().expect("undo").expect("an edit");
+    assert!(holds(&session, session.doc().original()), "{label}: undo");
     assert_eq!(
         session.doc().meta(),
         session.doc().original_meta(),
-        "{label}: the inverse puts meta back"
+        "{label}: undo puts meta back"
     );
     edited_meta
+}
+
+/// The orbit and angle `body` stands at about `around`, or about the centre of `system`.
+pub fn orbit_of(session: &Session, system: u32, body: u32, around: Option<u32>) -> OrbitPlacement {
+    let planets = planets(session, system);
+    let at = |id: u32| {
+        let planet = planets.iter().find(|p| p.id == id).expect("a planet");
+        planet.at.expect("a point")
+    };
+    let (x, y) = at(body);
+    let (cx, cy) = around.map_or((0.0, 0.0), at);
+    OrbitPlacement {
+        radius: (x - cx).hypot(y - cy),
+        angle: (y - cy).atan2(x - cx).to_degrees(),
+    }
 }
 
 /// The whole sample gamestate, decompressed straight from the archive.

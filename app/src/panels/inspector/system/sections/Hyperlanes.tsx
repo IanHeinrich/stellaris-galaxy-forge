@@ -76,8 +76,8 @@ function LaneRow({
 
 /**
  * Cuts one lane from the row that names it. The map can only cut a lane it draws, and it draws
- * no lane from a system to itself. Nothing is offered for a lane whose far system is not there:
- * its inverse would have to add a lane to a system that does not exist, so the core refuses it.
+ * no lane from a system to itself. Nothing is offered for a lane whose far system is not there,
+ * because the core refuses to cut it.
  */
 function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) {
   const t = useT();

@@ -52,6 +52,7 @@ fn a_planet_moved_in_its_system_takes_its_stations_along() {
     let stations = [(365, 2047, 10), (364, 2046, 13)];
     let offsets = stations.map(|(fleet, _, body)| from_body(&session, 169, fleet, body));
     let radius = drawn(&session, 169, 10);
+    let stood = common::orbit_of(&session, 169, 10, None);
     let result = snapshot_step(
         &mut session,
         "with_stations",
@@ -71,7 +72,9 @@ fn a_planet_moved_in_its_system_takes_its_stations_along() {
             "ship {ship}"
         );
     }
-    session.apply(result.inverse).expect("move it back");
+    session
+        .apply(move_body(169, 10, stood.radius, stood.angle))
+        .expect("move it back");
     assert_eq!(common::current(&session), session.doc().original());
 }
 

@@ -1,10 +1,9 @@
 ---
-source: crates/sgf-core/tests/ops.rs
-expression: "report(&session, &result)"
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
 ---
 Isolated 2 systems; removed 8 lanes
 touched: [0, 64, 86, 112, 200, 246, 752]
-inverse: AddLanePairs { lanes: [LanePair { a: 0, b: 752, bridge: false }, LanePair { a: 0, b: 200, bridge: false }, LanePair { a: 0, b: 86, bridge: false }, LanePair { a: 0, b: 64, bridge: false }, LanePair { a: 0, b: 246, bridge: false }, LanePair { a: 86, b: 246, bridge: false }, LanePair { a: 86, b: 752, bridge: false }, LanePair { a: 86, b: 112, bridge: true }] }
 warning system_isolated: system 0 has no hyperlanes
 warning system_isolated: system 86 has no hyperlanes
 warning disconnected: galaxy has 4 components, 2 at load; newly separated: 0, 86

@@ -100,17 +100,6 @@ fn a_planet_moved_along_its_ring_takes_its_moon_with_it() {
         result.entry.description.to_string(),
         "Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 65.02 at 100°, with its moon Xu Nur I a #586"
     );
-    let Op::MoveBody {
-        system: 1,
-        body: 585,
-        radius: back,
-        angle,
-    } = result.inverse
-    else {
-        panic!("a move back, not {:?}", result.inverse);
-    };
-    assert!((back - radius).abs() < 1e-9, "{back}");
-    assert!((angle - 28.198).abs() < 0.001, "{angle}");
     assert_eq!(result.details_stale, [1]);
     assert_near(offset(&session, 1, 586, 585), moon, "the moon's step");
     assert_eq!(planet(&session, 1, 586).orbit, Some(15.0));
@@ -131,20 +120,6 @@ fn a_planet_moved_past_the_inner_radius_grows_it() {
         result.entry.description.to_string(),
         "Moved planet Xu Nur I #585 from orbit 65.02 at 28.2° to orbit 180 at 40°, with its \
          moon Xu Nur I a #586; set the inner radius of Xu Nur #1 from 186.71 to 225"
-    );
-    let Op::Batch { ops, .. } = &result.inverse else {
-        panic!("a batch, not {:?}", result.inverse);
-    };
-    assert!(
-        matches!(ops[..], [Op::MoveBody { body: 585, .. }, _]),
-        "{ops:?}"
-    );
-    assert_eq!(
-        ops[1],
-        Op::SetInnerRadius {
-            system: 1,
-            radius: 186.71
-        }
     );
     assert!(result.subjects.contains(&Subject::System(1)));
     let details = session.details().expect("details");
@@ -237,11 +212,14 @@ fn a_planet_with_a_moon_moved_round_its_ring_leaves_the_inner_radius() {
 fn a_move_along_the_ring_keeps_the_stored_orbit() {
     let mut session = open_4_5();
     let radius = drawn(&session, 1, 585);
-    let result = session
+    let stood = common::orbit_of(&session, 1, 585, None);
+    session
         .apply(move_body(1, 585, radius, 100.0))
         .expect("move 585 along its ring");
     assert!(common::entity_text(&session, EntityKind::Planet, 585).contains("\t\t\torbit=65\n"));
-    session.apply(result.inverse).expect("move it back");
+    session
+        .apply(move_body(1, 585, stood.radius, stood.angle))
+        .expect("move it back");
     assert_eq!(current(&session), session.doc().original());
 }
 

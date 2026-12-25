@@ -14,10 +14,9 @@ use crate::format::save::write::place::{self, Place, insert_key};
 use crate::format::save::write::planet_entry::PlanetEntry;
 use crate::keys::{self, GAME_STARTED};
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, check_value};
-use crate::ops::{Edit, FlagHolder, Op, OpError, ParseAt, Plan, Planned};
+use crate::ops::rules::{Form, check_text};
+use crate::ops::{Edit, FlagHolder, OpError, ParseAt, Plan};
 use crate::overlay::Anchor;
-use crate::projections::read::flag_value;
 use crate::session::Session;
 use crate::views::{Capabilities, FlagValue};
 
@@ -149,11 +148,6 @@ pub(crate) fn set_today(doc: &Document) -> Result<FlagValue, OpError> {
     })
 }
 
-/// Flag `name` holding `value`, as a statement written where one indented `indent` stands.
-pub(crate) fn flag_text(name: &str, value: FlagValue, indent: &[u8]) -> String {
-    NewFlag::of(name, value).text(indent)
-}
-
 /// One flag to write: a `name=<date>` line, or a timer's block.
 enum NewFlag<'a> {
     Line(String),
@@ -236,17 +230,9 @@ pub(crate) fn plan_add(
     s: &Session,
     holder: FlagHolder,
     name: &str,
-    value: Option<FlagValue>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let named = checked(s, holder, name, "AddFlag")?;
-    let value = match value {
-        Some(FlagValue::Other { text }) => {
-            check_value("errors.what.flag_value", &text)?;
-            FlagValue::Other { text }
-        }
-        Some(value) => value,
-        None => set_today(&s.doc)?,
-    };
+    let value = set_today(&s.doc)?;
     let edit = holder_edit(plan, s, holder)?;
     if !lines(edit, holder, name)?.is_empty() {
         return Err(OpError::unchanged(
@@ -279,15 +265,9 @@ pub(crate) fn plan_add(
         FlagHolder::Body { .. } => write_flags(edit, &flag, &place::planet::FLAGS)?,
         FlagHolder::Country { .. } => write_flags(edit, &flag, &place::country::FLAGS)?,
     }
-    Ok(Planned {
-        description: Message::new("ops.added_flag")
-            .arg("flag", name)
-            .arg("holder", named),
-        inverse: Op::RemoveFlag {
-            holder,
-            name: name.to_owned(),
-        },
-    })
+    Ok(Message::new("ops.added_flag")
+        .arg("flag", name)
+        .arg("holder", named))
 }
 
 pub(crate) fn plan_remove(
@@ -295,18 +275,17 @@ pub(crate) fn plan_remove(
     s: &Session,
     holder: FlagHolder,
     name: &str,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     let named = checked(s, holder, name, "RemoveFlag")?;
     let edit = holder_edit(plan, s, holder)?;
     let held = lines(edit, holder, name)?;
-    let Some(first) = held.first() else {
+    if held.is_empty() {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.flag_not_on")
                 .arg("flag", name)
                 .arg("holder", named),
         ));
-    };
-    let value = flag_value(first, &edit.buf);
+    }
     let spans: Vec<Span> = match holder {
         FlagHolder::Galaxy => held.iter().map(Node::span).collect(),
         _ => flag_spans(edit.entity()?, &edit.buf, |flag| flag == name),
@@ -314,16 +293,9 @@ pub(crate) fn plan_remove(
     for span in spans {
         edit.bytes().remove_statement(span);
     }
-    Ok(Planned {
-        description: Message::new("ops.removed_flag")
-            .arg("flag", name)
-            .arg("holder", named),
-        inverse: Op::AddFlag {
-            holder,
-            name: name.to_owned(),
-            value: Some(value),
-        },
-    })
+    Ok(Message::new("ops.removed_flag")
+        .arg("flag", name)
+        .arg("holder", named))
 }
 
 /// What a description calls `holder`, once the document is known to take its flags for

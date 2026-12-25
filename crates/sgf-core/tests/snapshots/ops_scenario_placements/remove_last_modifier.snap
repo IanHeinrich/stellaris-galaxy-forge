@@ -4,8 +4,6 @@ expression: value
 ---
 Removed modifier nebula_storm from Tal #4
 touched: [4]
-inverse: RestoreEntities "Undid: Removed modifier nebula_storm from Tal #4"
-  System 4 (132 bytes)
 … and 5 other issues
 
 --- scenario

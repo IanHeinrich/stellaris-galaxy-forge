@@ -1,5 +1,5 @@
 //! `AddHabitat`: a finished habitat round a save body, as the game's `spawn_habitat_effect`
-//! leaves one, and what `RemoveBody` takes back with it. The habitat takes a planet slot as
+//! leaves one, and what `DeleteBody` takes back with it. The habitat takes a planet slot as
 //! an added body does, orbits its body without the moon bit, and is tied to it by the body's
 //! `habitat<id>` flag and the system's `has_habitat`. The game builds its construction queue
 //! when it loads. A restored complex's habitat also has the orbital `spawn_orbital_effect`
@@ -8,13 +8,11 @@
 
 use crate::cst::Node;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::row;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::write::bodies::{Stored, frame, grow_past};
 use crate::format::save::write::flags::{add_flags, drop_flags, today};
 use crate::format::save::write::megastructure_links::{
-    self, HAS_ORBITAL, MEGASTRUCTURES, NewRow, Tied, newest_besides, rows_on, takes_orbital,
-    unlink, write_rows,
+    self, HAS_ORBITAL, NewRow, Tied, newest_besides, rows_on, takes_orbital, unlink, write_rows,
 };
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::body_is_star;
@@ -24,11 +22,8 @@ use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{BodyWord, Form, check_text, named, named_as, with_parts};
-use crate::ops::{
-    AddedKind, HabitatOrbital, HabitatPlacement, NewHabitat, Op, OpError, ParseAt, Plan, Planned,
-    RefusedStructure, Subject,
-};
-use crate::projections::geometry::{Body, angle_about, normalised};
+use crate::ops::{HabitatOrbital, NewHabitat, OpError, ParseAt, Plan, RefusedStructure, Subject};
+use crate::projections::geometry::{angle_about, normalised};
 use crate::projections::name::{NameTemplate, format};
 use crate::projections::read;
 use crate::session::Session;
@@ -62,7 +57,7 @@ pub(crate) fn plan_add(
     s: &Session,
     body: u32,
     habitat: &NewHabitat,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check(habitat)?;
     let (node, src) = planet_entity(&s.doc, body)?;
     let system = planet_system(&node, src, body)?;
@@ -73,11 +68,8 @@ pub(crate) fn plan_add(
         _ => None,
     };
 
-    let away = match habitat.placed {
-        HabitatPlacement::AtAngle => None,
-        HabitatPlacement::AwayFromHabitats => farthest(habitat_angles(s, &stored, host)?),
-    };
-    let angle = away.unwrap_or_else(|| normalised(habitat.planet.at.angle));
+    let angle = farthest(habitat_angles(s, &stored, host)?)
+        .unwrap_or_else(|| normalised(habitat.planet.at.angle));
     let name = system_named(
         s,
         system,
@@ -124,14 +116,7 @@ pub(crate) fn plan_add(
     let with =
         orbital.map(|orbital| Message::new("ops.orbital").arg("orbital", format!("#{orbital}")));
     let description = with_parts(added, with.into_iter().collect());
-    grow_past(
-        plan,
-        s,
-        system,
-        reached,
-        description,
-        Op::RemoveBody { body: id },
-    )
+    grow_past(plan, s, system, reached, description)
 }
 
 /// Refuse a habitat whose values cannot be written.
@@ -267,7 +252,7 @@ pub(crate) fn hosted(s: &Session, habitat: u32, host: u32) -> Result<bool, OpErr
 /// since the file was opened that is one of the habitat orbital types, when the host has
 /// `has_orbital` and names no more than one habitat added since then. An add writes the orbital
 /// only round a host without the flag, so it stays while another habitat added with or after
-/// it stands. An orbital [`Op::AddMegastructure`] added is no habitat's and stays.
+/// it stands. An orbital `AddMegastructure` added is no habitat's and stays.
 pub(crate) fn orbital_of(s: &Session, host: u32) -> Result<Option<Tied>, OpError> {
     let (node, src) = planet_entity(&s.doc, host)?;
     let added = habitat_ids(&node, src)
@@ -320,7 +305,7 @@ pub(crate) fn untie(
             planet: None,
             ..orbital.clone()
         };
-        unlink(plan, s, &listed, None)?;
+        unlink(plan, s, &listed)?;
     }
     let mut others = false;
     for body in stored.iter().filter(|b| b.body.id != habitat) {
@@ -331,47 +316,4 @@ pub(crate) fn untie(
         drop_flags(plan.edit(&s.doc, system)?, |f| f == HAS_HABITAT)?;
     }
     Ok(())
-}
-
-/// The orbital row `orbital`, as [`Op::AddHabitat`] would write it back.
-pub(crate) fn orbital_back(s: &Session, orbital: &Tied) -> Result<HabitatOrbital, OpError> {
-    let found = row(&s.doc, MEGASTRUCTURES, orbital.id)?.ok_or(OpError::NotAdded {
-        kind: AddedKind::Megastructure,
-        id: orbital.id,
-    })?;
-    let name = found
-        .node
-        .find(keys::NAME, found.src)
-        .map(|_| read::name(&found.node, found.src));
-    Ok(HabitatOrbital {
-        kind: orbital.kind.clone(),
-        owner: orbital.owner,
-        culture: orbital.own_culture(&s.doc)?,
-        system_name: name
-            .as_ref()
-            .and_then(|name| name.variables.first())
-            .map(|variable| variable.name.clone()),
-        name: name.map(|name| name.key),
-    })
-}
-
-/// The habitat the entry `node` holds, as [`Op::AddHabitat`] would write it back round
-/// `host`, with `orbital`.
-pub(crate) fn read_back(
-    node: &Node,
-    src: &[u8],
-    stored: &[Stored],
-    own: &Body,
-    host: u32,
-    orbital: Option<HabitatOrbital>,
-) -> NewHabitat {
-    NewHabitat {
-        system_name: read::name(node, src)
-            .variables
-            .first()
-            .map(|variable| variable.name.clone()),
-        planet: spawned_planet::read_back(node, src, stored, own, host),
-        orbital,
-        placed: HabitatPlacement::AtAngle,
-    }
 }

@@ -401,8 +401,8 @@ fn sols_cluster_is_offered_and_rolls() {
 }
 
 /// Each multi-star system goes into the 4.5 sample with what its script plants, and taking
-/// it out and undoing that gives the same bytes. Without the extras the removal keeps no
-/// record of, it reads back whole: adding the read-back spec writes the same bytes.
+/// it out and undoing that gives the same bytes. Without the extras, taking it out leaves the
+/// sample as it was, and adding it again writes the same bytes.
 #[test]
 fn each_multi_star_system_round_trips_through_a_removal() {
     let Some(gd) = INSTALL.as_ref() else {
@@ -463,20 +463,25 @@ fn each_multi_star_system_round_trips_through_a_removal() {
 
         let mut session = open_4_5();
         session
-            .apply(bare)
+            .apply(bare.clone())
             .unwrap_or_else(|e| panic!("{layout}: {e}"));
         let added = current(&session);
         let system = last_added(&session);
-        let removed = session
+        session
             .apply(Op::RemoveSystem { system })
             .expect("the removal");
+        same(
+            &current(&session),
+            &original,
+            &format!("{layout}: the removal"),
+        );
         session
-            .apply_inverse(removed.inverse)
+            .apply(bare)
             .unwrap_or_else(|e| panic!("{layout}: {e}"));
         same(
             &current(&session),
             &added,
-            &format!("{layout}: the read-back"),
+            &format!("{layout}: added again"),
         );
     }
 }

@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Removed nebula "Yinarim Nebula" (4 systems released; 1 joined Demons Eye Nebula)
-inverse: Batch { description: "Undo of \"Removed nebula \"Yinarim Nebula\" (4 systems released; 1 joined Demons Eye Nebula)\"", ops: [AddNebula { x: -57.5, y: -305.0, radius: 40.0, name: Some("Yinarim_Nebula") }, SetNebulaFootprints { footprints: [NebulaFootprint { system: 113, cloud: Some(NebulaCloud { id: 1069, kind: "nebula_3" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 600, cloud: Some(NebulaCloud { id: 1070, kind: "nebula_1" }), cloaking: true, turbulent: false }, NebulaFootprint { system: 688, cloud: Some(NebulaCloud { id: 1071, kind: "nebula_1" }), cloaking: true, turbulent: false }] }] }
 --- before
 +++ after
 @@ -6175,6 +6175,7 @@

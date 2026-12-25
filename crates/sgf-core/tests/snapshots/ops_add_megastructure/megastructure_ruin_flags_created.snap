@@ -1,10 +1,8 @@
 ---
 source: crates/sgf-core/tests/common/mod.rs
-assertion_line: 380
 expression: value
 ---
 Added megastructure #16 (orbital_ring_ruined) in Alari system #169
-inverse: RemoveMegastructure { megastructure: 16, construction: None, left_out: 0, body_flags: Some(["ruined_orbital_ring_planet"]) }
 
 --- gamestate
 +++ gamestate

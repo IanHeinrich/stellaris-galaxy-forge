@@ -3,8 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Removed Adaptive from species #1
-inverse: RestoreEntities "Undid: Removed Adaptive from species #1"
-  Species 1 (407 bytes)
 
 --- gamestate
 +++ gamestate

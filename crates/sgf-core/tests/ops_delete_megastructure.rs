@@ -237,7 +237,7 @@ fn a_hall_whose_planet_another_row_names_leaves_its_flags_for_that_row() {
     assert!(!planet.contains("megastructure"), "{planet}");
 }
 
-/// What 0.27.8 left of a Hall it deleted: an add there writes neither flag, so its inverse
+/// What 0.27.8 left of a Hall it deleted: an add there writes neither flag, so its removal
 /// takes neither, and once saved its row takes both.
 #[test]
 fn an_added_row_leaves_a_halls_flags() {
@@ -265,11 +265,13 @@ fn an_added_row_leaves_a_halls_flags() {
     round_trip(left(), add.clone());
     let mut session = left();
     let opened = current(&session);
-    let added = session.apply(add.clone()).expect("the Nexus");
-    session.apply_inverse(added.inverse).expect("its inverse");
+    session.apply(add.clone()).expect("the Nexus");
+    session
+        .apply(Op::RemoveMegastructure { megastructure: 16 })
+        .expect("its removal");
     assert!(
         holds(&session, &opened),
-        "the inverse took the Hall's flags"
+        "the removal took the Hall's flags"
     );
     session.apply(add).expect("the Nexus");
     let mut session = reopened(&mut session);
@@ -575,15 +577,6 @@ fn an_arc_furnace_takes_back_its_modifiers_deposits_and_counter() {
         result.entry.description.to_string(),
         "Deleted megastructure #16 (orbital_arc_furnace_4) in Vinh #174, and took back 3 modifiers, 2 deposits and 1 counter"
     );
-    let edited = current(&session);
-    let restored = session.apply_inverse(result.inverse).expect("restore");
-    session
-        .apply_inverse(restored.inverse)
-        .expect("delete again");
-    assert!(
-        holds(&session, &edited),
-        "the inverse's inverse deletes again"
-    );
     round_trip(furnace_system(), delete_furnace());
 }
 
@@ -638,8 +631,7 @@ fn a_dismantle_names_identifiers() {
 }
 
 /// A habitat orbital the file held, made here from row 1 at star 631 with `has_orbital` on
-/// the star: deleting it takes the flag, its block with it, and undo, which applies the
-/// inverse, puts it back.
+/// the star: deleting it takes the flag, its block with it, and undo puts it back.
 #[test]
 fn a_habitat_orbital_takes_its_bodys_flag() {
     let mut session = open_4_5_edited(|gamestate| {

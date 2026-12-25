@@ -1,5 +1,5 @@
 //! A leader's traits and the trait picks a level brings, on the sample saves: the diff each
-//! change writes is snapshotted, and the inverse writes the original bytes back.
+//! change writes is snapshotted, and undo writes the original bytes back.
 
 use sgf_core::ops::{Op, OpError};
 use sgf_core::projections::galaxy::LocalisedNames;
@@ -40,16 +40,14 @@ const GENIUS: &str = "leader_trait_spark_of_genius";
 const ADAPTABLE: &str = "leader_trait_adaptable";
 const ROAMER: &str = "leader_trait_roamer";
 
-/// Apply `op`, check that `leader` then has the traits `after`, and that the inverse is
-/// `inverse`, or the whole leader for `None`, and writes the original bytes. The edit is
-/// snapshotted as `snapshot`, and its description returned.
+/// Apply `op`, check that `leader` then has the traits `after` and that undo writes the original
+/// bytes. The edit is snapshotted as `snapshot`, and its description returned.
 #[track_caller]
 fn retrait(
     mut session: Session,
     op: Op,
     leader: u32,
     after: &[&str],
-    inverse: Option<Op>,
     snapshot: Option<&str>,
 ) -> String {
     let before = current(&session);
@@ -58,11 +56,7 @@ fn retrait(
         None => session.apply(op.clone()).expect("apply"),
     };
     assert_eq!(read(&session, leader).traits, after, "{op:?}");
-    match inverse {
-        Some(inverse) => assert_eq!(result.inverse, inverse, "{op:?}"),
-        None => assert!(matches!(result.inverse, Op::RestoreEntities { .. })),
-    }
-    session.apply_inverse(result.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert!(holds(&session, &before), "{op:?}");
     result.entry.description.to_string()
 }
@@ -74,7 +68,6 @@ fn a_trait_goes_last_or_where_the_game_writes_the_first() {
         add_trait(SCIENTIST, GENIUS, &[]),
         SCIENTIST,
         &[ADAPTABLE, ROAMER, GENIUS],
-        Some(remove_trait(SCIENTIST, GENIUS)),
         Some("trait_added_last_4_4"),
     );
     // This ruler has none, and an offer of two.
@@ -83,7 +76,6 @@ fn a_trait_goes_last_or_where_the_game_writes_the_first() {
         add_trait(RULER_4_6, GENIUS, &[]),
         RULER_4_6,
         &[GENIUS],
-        Some(remove_trait(RULER_4_6, GENIUS)),
         Some("trait_added_first_4_6"),
     );
     for (session, leader) in [(open_4_5(), RULER_4_5), (open_4_6(), ENVOY_4_6)] {
@@ -92,7 +84,6 @@ fn a_trait_goes_last_or_where_the_game_writes_the_first() {
             add_trait(leader, GENIUS, &[]),
             leader,
             &[GENIUS],
-            Some(remove_trait(leader, GENIUS)),
             None,
         );
     }
@@ -105,7 +96,6 @@ fn a_higher_tier_takes_the_place_of_the_lower_ones_the_leader_has() {
         add_trait(SCIENTIST_4_6, RESILIENT_2, &[RESILIENT]),
         SCIENTIST_4_6,
         &[RESILIENT_2],
-        Some(add_trait(SCIENTIST_4_6, RESILIENT, &[RESILIENT_2])),
         Some("trait_replaced_4_6"),
     );
     // The first of two keeps its place, and a tier the leader lacks is passed over.
@@ -114,7 +104,6 @@ fn a_higher_tier_takes_the_place_of_the_lower_ones_the_leader_has() {
         add_trait(SCIENTIST, GENIUS, &[RESILIENT, ADAPTABLE]),
         SCIENTIST,
         &[GENIUS, ROAMER],
-        Some(add_trait(SCIENTIST, ADAPTABLE, &[GENIUS])),
         None,
     );
     let tiers = || {
@@ -130,7 +119,6 @@ fn a_higher_tier_takes_the_place_of_the_lower_ones_the_leader_has() {
         SCIENTIST,
         &[RESILIENT_3],
         None,
-        None,
     );
     assert!(
         description.ends_with(" Resilient 3 in place of Resilient 2 and Resilient"),
@@ -145,7 +133,6 @@ fn a_trait_taken_out_comes_back_in_its_place() {
         remove_trait(SCIENTIST, ROAMER),
         SCIENTIST,
         &[ADAPTABLE],
-        Some(add_trait(SCIENTIST, ROAMER, &[])),
         Some("trait_removed_last_4_4"),
     );
     retrait(
@@ -153,7 +140,6 @@ fn a_trait_taken_out_comes_back_in_its_place() {
         remove_trait(SCIENTIST, ADAPTABLE),
         SCIENTIST,
         &[ROAMER],
-        None,
         Some("trait_removed_first_4_4"),
     );
     retrait(
@@ -161,7 +147,6 @@ fn a_trait_taken_out_comes_back_in_its_place() {
         remove_trait(SCIENTIST_4_6, RESILIENT),
         SCIENTIST_4_6,
         &[],
-        Some(add_trait(SCIENTIST_4_6, RESILIENT, &[])),
         None,
     );
     // Two lines of one trait, and one another tool left unquoted.
@@ -175,7 +160,7 @@ fn a_trait_taken_out_comes_back_in_its_place() {
         ),
     ] {
         let op = remove_trait(SCIENTIST, removed);
-        retrait(rewritten(from, to), op, SCIENTIST, after, None, None);
+        retrait(rewritten(from, to), op, SCIENTIST, after, None);
     }
 }
 
@@ -275,40 +260,31 @@ fn picks(session: &Session, leader: u32) -> (u32, u32, Vec<String>) {
 fn a_raise_adds_a_trait_pick_a_level_behind_the_offer() {
     let offer = [GENIUS, "leader_trait_eager"];
     let raise = |level| level_offering(SCIENTIST_4_6, level, &offer);
-    let raised = change(
-        open_4_6(),
-        raise(5),
-        SCIENTIST_4_6,
-        true,
-        "raised_with_picks_4_6",
-    );
+    let raised = change(open_4_6(), raise(5), SCIENTIST_4_6, "raised_with_picks_4_6");
     assert_eq!((raised.level, raised.trait_picks), (5, 4));
 
     // One pick has none behind it, and more of them go behind the offer already there.
     let mut session = open_4_6();
     let mut lines = vec![(1, 0, Vec::new())];
     assert_eq!(picks(&session, SCIENTIST_4_6), lines[0]);
-    let mut undo = Vec::new();
     for (level, waiting) in [(2, 1), (4, 3), (10, 9), (12, 9)] {
-        let result = session.apply(raise(level)).expect("raise");
-        undo.push(result.inverse);
+        session.apply(raise(level)).expect("raise");
         lines.push((level, waiting, offer.map(str::to_owned).to_vec()));
         assert_eq!(picks(&session, SCIENTIST_4_6), lines[lines.len() - 1]);
         let one = !leader_text_of(&session, SCIENTIST_4_6).contains("available_trait_selections");
         assert_eq!(one, waiting == 1, "level {level}");
     }
     // Lowering takes the picks back, the offer last.
-    for inverse in undo.into_iter().rev() {
-        assert!(matches!(inverse, Op::SetLeaderLevel { .. }), "{inverse:?}");
+    for to in [10, 4, 2, 1] {
         lines.pop();
-        session.apply(inverse).expect("lower");
+        session.apply(level(SCIENTIST_4_6, to)).expect("lower");
         assert_eq!(picks(&session, SCIENTIST_4_6), lines[lines.len() - 1]);
     }
     assert!(holds(&session, session.doc().original()));
 }
 
 #[test]
-fn a_lowered_leader_gives_the_picks_back_and_its_inverse_the_offer() {
+fn a_lowered_leader_gives_the_picks_back_and_a_raise_or_undo_the_offer() {
     // The 4.6 ruler is level 1 with an offer of its own.
     let mut session = open_4_6();
     let (_, _, own) = picks(&session, RULER_4_6);
@@ -316,9 +292,9 @@ fn a_lowered_leader_gives_the_picks_back_and_its_inverse_the_offer() {
     session.apply(level(RULER_4_6, 3)).expect("raise");
     assert_eq!(picks(&session, RULER_4_6), (3, 3, own.clone()));
     let before = current(&session);
-    let lowered = session.apply(level(RULER_4_6, 2)).expect("lower");
+    session.apply(level(RULER_4_6, 2)).expect("lower");
     assert_eq!(picks(&session, RULER_4_6), (2, 2, own.clone()));
-    session.apply(lowered.inverse).expect("raise again");
+    session.apply(level(RULER_4_6, 3)).expect("raise again");
     assert!(holds(&session, &before));
 
     let mut session = rewritten_with(|leader| {
@@ -332,23 +308,20 @@ fn a_lowered_leader_gives_the_picks_back_and_its_inverse_the_offer() {
             .replacen("level=2", "level=3", 1)
     });
     let before = current(&session);
-    let lowered = session.apply(level(SCIENTIST, 1)).expect("lower by two");
+    session.apply(level(SCIENTIST, 1)).expect("lower by two");
     assert_eq!(picks(&session, SCIENTIST), (1, 0, Vec::new()));
     // The leader had one pick, not the two these levels would bring.
-    assert!(matches!(lowered.inverse, Op::RestoreEntities { .. }));
-    session.apply_inverse(lowered.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert!(holds(&session, &before));
 
-    let lowered = session.apply(level(SCIENTIST, 2)).expect("lower by one");
-    assert_eq!(
-        lowered.inverse,
-        level_offering(SCIENTIST, 3, &["leader_trait_eager"])
-    );
-    session.apply(lowered.inverse).expect("raise again");
+    session.apply(level(SCIENTIST, 2)).expect("lower by one");
+    session
+        .apply(level_offering(SCIENTIST, 3, &["leader_trait_eager"]))
+        .expect("raise again");
     assert!(holds(&session, &before));
 }
 
-/// A mod may name a trait in a way no op takes, and an inverse still has to write it back.
+/// A mod may name a trait in a way no op takes, and undo still has to write it back.
 #[test]
 fn an_offer_of_an_odd_key_comes_back_with_the_whole_leader() {
     let mut session = rewritten_with(|leader| {
@@ -359,9 +332,9 @@ fn an_offer_of_an_odd_key_comes_back_with_the_whole_leader() {
         )
     });
     let before = current(&session);
-    let lowered = session.apply(level(SCIENTIST, 1)).expect("lower");
+    session.apply(level(SCIENTIST, 1)).expect("lower");
     assert_eq!(picks(&session, SCIENTIST), (1, 0, Vec::new()));
-    session.apply_inverse(lowered.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("an edit");
     assert!(holds(&session, &before));
 }
 

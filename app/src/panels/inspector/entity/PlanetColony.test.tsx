@@ -79,7 +79,7 @@ describe("a colony's page", () => {
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "RenameBody",
       body: WORLD,
-      name: { Literal: "Nova Terra" },
+      name: "Nova Terra",
     });
     expect(html).toContain("Colony");
     expect(html).toContain('title="Open the empire&#x27;s page"');

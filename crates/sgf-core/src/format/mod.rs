@@ -13,7 +13,7 @@ use crate::archive::{self, Place, Written};
 use crate::cst::{CstError, Node};
 use crate::document::{self, Document, Review};
 use crate::message::Message;
-use crate::ops::{DetailsReach, Op, OpError, Plan, Planned, Subject};
+use crate::ops::{DetailsReach, Op, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
 use crate::scan::Index;
@@ -42,20 +42,20 @@ pub(crate) trait Format: Sync {
         slots: &[Anchor],
     ) -> Result<Vec<Subject>, OpError>;
 
-    /// Plan `op`: the edits it makes, its description and its inverse, or
+    /// Plan `op`: the edits it makes and its description, or
     /// [`OpError::Unsupported`] before anything is planned when this format does not take
     /// it.
-    fn write(&self, plan: &mut Plan, session: &Session, op: &Op) -> Result<Planned, OpError>;
+    fn write(&self, plan: &mut Plan, session: &Session, op: &Op) -> Result<Message, OpError>;
 
     /// Plan together as many of the members a batch goes on with, `ops`, as this format writes
     /// faster at once than one after another, to the same bytes; how many it planned, with the
-    /// one description and inverse of them all. `None` leaves the first to [`Self::write`].
+    /// one description of them all. `None` leaves the first to [`Self::write`].
     fn write_run(
         &self,
         _plan: &mut Plan,
         _session: &Session,
         _ops: &[Op],
-    ) -> Result<Option<(usize, Planned)>, OpError> {
+    ) -> Result<Option<(usize, Message)>, OpError> {
         Ok(None)
     }
 
@@ -67,7 +67,7 @@ pub(crate) trait Format: Sync {
         _plan: &mut Plan,
         _session: &Session,
         _op: &Op,
-    ) -> Result<Option<Planned>, OpError> {
+    ) -> Result<Option<Message>, OpError> {
         Ok(None)
     }
 

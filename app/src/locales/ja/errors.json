@@ -627,10 +627,6 @@
     "text": "すべてのレーンがすでにゲームの書き込む長さになっています",
     "from": "c636641b"
   },
-  "errors.op.ambient_slot_taken": {
-    "text": "環境オブジェクト {object}は書き戻せません：スロットが使われています",
-    "from": "dd554e47"
-  },
   "errors.op.anomaly_absent": {
     "text": "惑星 {body}にアノマリーはありません",
     "from": "d5163e14"
@@ -703,10 +699,6 @@
     "text": "有効な枠には、プレイヤーにするためのマーカーがありません：1人目のプレイヤー枠、ソル枠、予約枠のいずれかを選んでください",
     "from": "4917a335"
   },
-  "errors.op.entity_mismatch": {
-    "text": "{entity}のテキストが、そのIDのエンティティ1つになっていません",
-    "from": "1bf87639"
-  },
   "errors.op.fe_link_id_out_of_range": {
     "text": "没落した帝国の接続ID {id}が、MODが読み取る上限の{most}を超えています",
     "from": "ec826714"
@@ -763,10 +755,6 @@
     "text": "内側半径は{least}を下回れません：星系の天体と小惑星帯がそこまで届いています",
     "from": "f055a3da"
   },
-  "errors.op.invalid_cloud_type": {
-    "text": "{kind}は星雲の雲の種類ではありません",
-    "from": "1caef6b6"
-  },
   "errors.op.invalid_length": {
     "text": "長さ{length}は無効です：{reason}",
     "from": "51cd04f1"
@@ -786,10 +774,6 @@
   "errors.op.invalid_weight": {
     "text": "スポーンの重み{weight}は無効です：{reason}",
     "from": "e836f1a4"
-  },
-  "errors.op.inverse_only": {
-    "text": "{op}は取り消し専用です：元に戻すときに書き戻されます",
-    "from": "f32a98fc"
   },
   "errors.op.l_gate_opened": {
     "text": "Lゲートがすでに開通しています：結果はすでに出現しています",
@@ -830,10 +814,6 @@
   "errors.op.megastructure_refused.habitat": {
     "text": "そこには軌道上居住地を追加できません：{reason}",
     "from": "57be05b0"
-  },
-  "errors.op.megastructure_refused.planet": {
-    "text": "そこには惑星を追加できません：{reason}",
-    "from": "bb2c630c"
   },
   "errors.op.megastructure_refused.ring_world": {
     "text": "そこにはリングワールドを追加できません：{reason}",
@@ -933,10 +913,6 @@
     "text": "巨大構造物 {id}は開いた時点でセーブデータにありました：削除や変更ができるのは、その後に追加した巨大構造物だけです",
     "from": "c2890a78"
   },
-  "errors.op.not_added.planet": {
-    "text": "惑星 {id}は開いた時点でセーブデータにありました：削除や変更ができるのは、その後に追加した惑星だけです",
-    "from": "9491d148"
-  },
   "errors.op.not_added.system": {
     "text": "星系 {id}は開いた時点でセーブデータにありました：削除や変更ができるのは、その後に追加した星系だけです",
     "from": "f4b78087"
@@ -976,12 +952,6 @@
   "errors.op.planet_kept": {
     "text": "惑星 {body}は削除できません：{reason}",
     "from": "d35dc858"
-  },
-  "errors.op.planet_model_index": {
-    "text": {
-      "other": "{class}のモデルは{n}個のため、惑星 {body}にモデル {entity}は指定できません"
-    },
-    "from": "802bce90"
   },
   "errors.op.planet_occupied": {
     "text": "惑星 {body}は国家 {owner}が所有し、国家 {controller}が支配しています",
@@ -1118,10 +1088,6 @@
   "errors.op.unknown_entity": {
     "text": "{entity}は存在しません",
     "from": "f9f681d9"
-  },
-  "errors.op.unknown_event_target": {
-    "text": "セーブデータにイベントターゲット {target}はありません",
-    "from": "fede31cc"
   },
   "errors.op.unknown_nebula": {
     "text": "星雲 {nebula}は存在しません",
@@ -1441,10 +1407,6 @@
     "text": "シナリオの廃墟に名前は付けられません",
     "from": "23040ac8"
   },
-  "errors.reason.ruin_no_construction": {
-    "text": "シナリオの廃墟には、取り消せる建設がありません",
-    "from": "092a2fc3"
-  },
   "errors.reason.ruin_owner": {
     "text": "シナリオの廃墟に所有者はいません",
     "from": "c332ad38"
@@ -1713,10 +1675,6 @@
     "text": "国家 {country}はすでにその名前です",
     "from": "411a6acb"
   },
-  "errors.unchanged.event_target_not_added": {
-    "text": "イベントターゲット {name}は開いた時点でファイルにあり、削除できるのは追加したものだけです",
-    "from": "bb896e0e"
-  },
   "errors.unchanged.event_target_saved": {
     "text": "イベントターゲット {name}はすでに保存されています",
     "from": "c10408fe"
@@ -1792,14 +1750,6 @@
   "errors.unchanged.orbit_line_at": {
     "text": "{centre}の軌道半径{orbit}には、すでに軌道線があります",
     "from": "3f73d4cd"
-  },
-  "errors.unchanged.orbit_line_in_table": {
-    "text": "軌道線 {id}はすでにテーブルにあります",
-    "from": "59c402d7"
-  },
-  "errors.unchanged.orbit_line_no_slot": {
-    "text": "軌道線 {id}には、書き戻すためのテーブルのスロットがありません",
-    "from": "6a3fc2c7"
   },
   "errors.unchanged.parent": {
     "text": "惑星 {body}の親はすでにそれです",
@@ -1943,10 +1893,6 @@
     "text": "国旗ファイル",
     "from": "ea41cd56"
   },
-  "errors.what.flag_value": {
-    "text": "フラグの値",
-    "from": "90bab418"
-  },
   "errors.what.graphical_culture": {
     "text": "グラフィカルカルチャー",
     "from": "90c3cb9a"
@@ -1979,17 +1925,9 @@
     "text": "名前",
     "from": "36e96c62"
   },
-  "errors.what.name_block": {
-    "text": "名前ブロック",
-    "from": "0faed8c4"
-  },
   "errors.what.name_key": {
     "text": "名前キー",
     "from": "b9505c14"
-  },
-  "errors.what.name_value": {
-    "text": "名前の値",
-    "from": "bd3b5f08"
   },
   "errors.what.name_variable": {
     "text": "名前の変数",

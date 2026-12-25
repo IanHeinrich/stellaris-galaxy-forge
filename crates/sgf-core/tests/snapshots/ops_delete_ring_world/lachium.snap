@@ -4,7 +4,6 @@ expression: value
 ---
 Deleted the ring world in Lachium #203, with 6 planets, 2 sections and the colony on Lachium I #2447
 details stale: [203]
-inverse: Restored the ring world in Lachium #203
 
   System: 203
   Planet: 2445 2446 2447 2448 2449 2451

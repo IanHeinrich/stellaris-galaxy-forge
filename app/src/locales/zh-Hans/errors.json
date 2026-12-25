@@ -627,10 +627,6 @@
     "text": "所有航道的长度都已是游戏写入的长度",
     "from": "c636641b"
   },
-  "errors.op.ambient_slot_taken": {
-    "text": "环境物体{object}无法写回：它的位置已被占用",
-    "from": "dd554e47"
-  },
   "errors.op.anomaly_absent": {
     "text": "行星{body}没有异常现象",
     "from": "d5163e14"
@@ -703,10 +699,6 @@
     "text": "已启用的出生位没有可使其成为玩家出生位的标记；请选择一号玩家、太阳系或预留出生位",
     "from": "4917a335"
   },
-  "errors.op.entity_mismatch": {
-    "text": "{entity}的文本不是具有该ID的单个实体",
-    "from": "1bf87639"
-  },
   "errors.op.fe_link_id_out_of_range": {
     "text": "失落帝国连接ID {id}超出了模组读取的上限{most}",
     "from": "ec826714"
@@ -763,10 +755,6 @@
     "text": "内半径不能小于{least}，恒星系的天体和小行星带已延伸到此处",
     "from": "f055a3da"
   },
-  "errors.op.invalid_cloud_type": {
-    "text": "{kind}不是星云云团类型",
-    "from": "1caef6b6"
-  },
   "errors.op.invalid_length": {
     "text": "长度{length}无效：{reason}",
     "from": "51cd04f1"
@@ -786,10 +774,6 @@
   "errors.op.invalid_weight": {
     "text": "出生权重{weight}无效：{reason}",
     "from": "e836f1a4"
-  },
-  "errors.op.inverse_only": {
-    "text": "{op}只是一个逆操作：撤销时才会写回",
-    "from": "f32a98fc"
   },
   "errors.op.l_gate_opened": {
     "text": "已有L-星门开启：其结局已经生成",
@@ -830,10 +814,6 @@
   "errors.op.megastructure_refused.habitat": {
     "text": "无法在那里添加居住站：{reason}",
     "from": "57be05b0"
-  },
-  "errors.op.megastructure_refused.planet": {
-    "text": "无法在那里添加行星：{reason}",
-    "from": "bb2c630c"
   },
   "errors.op.megastructure_refused.ring_world": {
     "text": "无法在那里添加环形世界：{reason}",
@@ -933,10 +913,6 @@
     "text": "巨型结构{id}在打开存档时已存在：只有此后添加的巨型结构才能移除或更改",
     "from": "c2890a78"
   },
-  "errors.op.not_added.planet": {
-    "text": "行星{id}在打开存档时已存在：只有此后添加的行星才能移除或更改",
-    "from": "9491d148"
-  },
   "errors.op.not_added.system": {
     "text": "恒星系{id}在打开存档时已存在：只有此后添加的恒星系才能移除或更改",
     "from": "f4b78087"
@@ -976,12 +952,6 @@
   "errors.op.planet_kept": {
     "text": "行星{body}无法删除：{reason}",
     "from": "d35dc858"
-  },
-  "errors.op.planet_model_index": {
-    "text": {
-      "other": "{class}有{n}个模型，因此行星{body}不能使用模型{entity}"
-    },
-    "from": "802bce90"
   },
   "errors.op.planet_occupied": {
     "text": "行星{body}归国家{owner}所有，但由国家{controller}控制",
@@ -1118,10 +1088,6 @@
   "errors.op.unknown_entity": {
     "text": "{entity}不存在",
     "from": "f9f681d9"
-  },
-  "errors.op.unknown_event_target": {
-    "text": "存档中没有事件目标{target}",
-    "from": "fede31cc"
   },
   "errors.op.unknown_nebula": {
     "text": "星云{nebula}不存在",
@@ -1441,10 +1407,6 @@
     "text": "场景中的废墟不使用名称",
     "from": "23040ac8"
   },
-  "errors.reason.ruin_no_construction": {
-    "text": "场景中的废墟没有可撤销的建造",
-    "from": "092a2fc3"
-  },
   "errors.reason.ruin_owner": {
     "text": "场景中的废墟没有所有者",
     "from": "c332ad38"
@@ -1713,10 +1675,6 @@
     "text": "国家{country}已是该名称",
     "from": "411a6acb"
   },
-  "errors.unchanged.event_target_not_added": {
-    "text": "事件目标{name}在文件打开时已存在，只有新添加的才能移除",
-    "from": "bb896e0e"
-  },
   "errors.unchanged.event_target_saved": {
     "text": "事件目标{name}已保存",
     "from": "c10408fe"
@@ -1792,14 +1750,6 @@
   "errors.unchanged.orbit_line_at": {
     "text": "{centre}在轨道半径{orbit}处已有轨道线",
     "from": "3f73d4cd"
-  },
-  "errors.unchanged.orbit_line_in_table": {
-    "text": "轨道线{id}已在表中",
-    "from": "59c402d7"
-  },
-  "errors.unchanged.orbit_line_no_slot": {
-    "text": "表中没有可写回轨道线{id}的位置",
-    "from": "6a3fc2c7"
   },
   "errors.unchanged.parent": {
     "text": "行星{body}已有该父天体",
@@ -1943,10 +1893,6 @@
     "text": "旗帜文件",
     "from": "ea41cd56"
   },
-  "errors.what.flag_value": {
-    "text": "标记的值",
-    "from": "90bab418"
-  },
   "errors.what.graphical_culture": {
     "text": "图形文化",
     "from": "90c3cb9a"
@@ -1979,17 +1925,9 @@
     "text": "名称",
     "from": "36e96c62"
   },
-  "errors.what.name_block": {
-    "text": "名称块",
-    "from": "0faed8c4"
-  },
   "errors.what.name_key": {
     "text": "名称键",
     "from": "b9505c14"
-  },
-  "errors.what.name_value": {
-    "text": "名称的值",
-    "from": "bd3b5f08"
   },
   "errors.what.name_variable": {
     "text": "名称变量",

@@ -3,23 +3,21 @@
 //! planet when it is the first to: `surveyed_by`, which names it, and the surveyed bit of
 //! `binary_flags`, or `surveyed=yes` in a save of 3.10 to 3.14.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 
 use crate::Span;
-use crate::as_u32;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::system::{PLANET_HOLDER, SURVEYED_FLAG};
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::planet_entry::{
-    PlanetEntry, named_planet, put_flags_back, set_flag,
-};
-use crate::format::save::write::shared::{live_country, rewritten_countries};
+use crate::format::save::write::planet_entry::{PlanetEntry, named_planet, set_flag};
+use crate::format::save::write::precursor_marks;
+use crate::format::save::write::shared::live_country;
 use crate::format::save::{version, writes_binary_flags};
 use crate::keys;
 use crate::message::{Message, MessageArg};
 use crate::ops::rules::named_country;
-use crate::ops::{BinaryFlagsBefore, Edit, Op, OpError, Plan, Planned, SurveyMarks};
+use crate::ops::{Edit, OpError, Plan};
 use crate::projections::read;
 use crate::scan::{self, Value};
 use crate::session::Session;
@@ -38,17 +36,13 @@ pub(crate) fn plan_set(
     country: u32,
     body: u32,
     surveyed: bool,
-    marks: Option<SurveyMarks>,
-) -> Result<Planned, OpError> {
-    let changed = set(plan, s, country, &[body], surveyed, marks)?;
+) -> Result<Message, OpError> {
+    let changed = set(plan, s, country, &[body], surveyed)?;
     let named = named_planet(s, body)?;
-    let Some(&(_, marks)) = changed.first() else {
+    if changed == 0 {
         return Err(unchanged(s, country, named, surveyed));
-    };
-    Ok(Planned {
-        description: describe(s, country, named, surveyed),
-        inverse: undoing(country, body, surveyed, marks),
-    })
+    }
+    Ok(describe(s, country, named, surveyed))
 }
 
 pub(crate) fn plan_set_many(
@@ -57,31 +51,19 @@ pub(crate) fn plan_set_many(
     country: u32,
     bodies: &[u32],
     surveyed: bool,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if bodies.is_empty() {
         return Err(OpError::NoEntries);
     }
     let once: BTreeSet<u32> = bodies.iter().copied().collect();
     let bodies: Vec<u32> = once.into_iter().collect();
-    let mut changed = set(plan, s, country, &bodies, surveyed, None)?;
-    if changed.is_empty() {
+    let changed = set(plan, s, country, &bodies, surveyed)?;
+    if changed == 0 {
         let bodies = Message::new("counts.body").count(bodies.len());
         return Err(unchanged(s, country, bodies, surveyed));
     }
-    // Put back one at a time, an entry stands at its old index once those before it do.
-    changed.sort_by_key(|&(body, marks)| (marks.index, body));
-    let bodies = Message::new("counts.body").count(changed.len());
-    let description = describe(s, country, bodies, surveyed);
-    Ok(Planned {
-        inverse: Op::Batch {
-            description: Message::new("ops.undid").arg("edit", description.clone()),
-            ops: changed
-                .into_iter()
-                .map(|(body, marks)| undoing(country, body, surveyed, marks))
-                .collect(),
-        },
-        description,
-    })
+    let bodies = Message::new("counts.body").count(changed);
+    Ok(describe(s, country, bodies, surveyed))
 }
 
 fn describe(s: &Session, country: u32, body: impl Into<MessageArg>, surveyed: bool) -> Message {
@@ -105,27 +87,16 @@ fn unchanged(s: &Session, country: u32, body: impl Into<MessageArg>, surveyed: b
     )
 }
 
-fn undoing(country: u32, body: u32, surveyed: bool, marks: SurveyMarks) -> Op {
-    Op::SetSurveyed {
-        country,
-        body,
-        surveyed: !surveyed,
-        marks: Some(marks),
-    }
-}
-
 /// Survey `bodies` for the country, or take its survey off them, rewriting its list once.
-/// A body another country lists already goes in the list and is itself left as it is. `marks`
-/// say what to write in place of what a survey writes. The bodies that changed, each with
-/// what putting it back takes.
+/// A body another country lists already goes in the list and is itself left as it is. How
+/// many bodies changed.
 fn set(
     plan: &mut Plan,
     s: &Session,
     country: u32,
     bodies: &[u32],
     surveyed: bool,
-    marks: Option<SurveyMarks>,
-) -> Result<Vec<(u32, SurveyMarks)>, OpError> {
+) -> Result<usize, OpError> {
     check_list(&s.doc)?;
     let edit = live_country(plan, &s.doc, country)?;
     let listed: BTreeSet<u32> = holders(edit)?
@@ -142,55 +113,39 @@ fn set(
         if held == surveyed {
             continue;
         }
-        let flags = read::scalar_u32(&node, keys::BINARY_FLAGS, src);
         let first = surveyed && !s.doc.surveyed_by_another(country, body);
         let edit = plan.edit_planet(&s.doc, body, system)?;
-        let named = marks.map_or(!surveyed || first, |marks| marks.named)
-            && match surveyed {
-                true => name_surveyor(edit, country)?,
-                false => unname_surveyor(edit, country)?,
-            };
-        let flagged = match marks {
-            Some(marks) => match marks.binary_flags {
-                Some(before) => {
-                    put_flags_back(edit, before)?;
-                    true
-                }
-                None => false,
-            },
-            None => {
-                let lacks =
-                    first && in_flags && flags.is_none_or(|flags| flags & SURVEYED_FLAG == 0);
-                if lacks {
-                    set_flag(edit, SURVEYED_FLAG, true)?;
-                }
-                lacks
-            }
-        };
-        let line =
-            marks.map_or(first && !in_flags, |marks| marks.line) && set_line(edit, surveyed)?;
-        let marks = SurveyMarks {
-            named,
-            binary_flags: flagged.then(|| BinaryFlagsBefore::of(flags)),
-            line,
-            index: None,
-        };
-        changed.push((body, marks));
+        if !surveyed {
+            unname_surveyor(edit, country)?;
+        } else if first {
+            name_surveyor(edit, country)?;
+            mark_surveyed(edit, in_flags)?;
+        }
+        changed.push(body);
     }
 
+    precursor_marks::forget_surveys(plan, &s.doc, country, bodies);
     let edit = plan.edit_country(&s.doc, country)?;
-    let moved: HashMap<u32, u32> = match (surveyed, marks) {
-        (true, Some(SurveyMarks { index: None, .. })) => HashMap::new(),
-        (true, marks) => {
-            let ids: Vec<u32> = changed.iter().map(|&(body, _)| body).collect();
-            list(edit, &ids, marks.and_then(|marks| marks.index))?
+    match surveyed {
+        true => {
+            list(edit, &changed)?;
         }
-        (false, _) => unlist(edit, bodies)?,
-    };
-    for (body, marks) in &mut changed {
-        marks.index = moved.get(body).copied();
+        false => unlist(edit, bodies)?,
     }
-    Ok(changed)
+    Ok(changed.len())
+}
+
+/// Mark a planet surveyed as the game does for the first to survey it: the surveyed bit when the
+/// save writes `binary_flags`, else `surveyed=yes`.
+pub(crate) fn mark_surveyed(edit: &mut Edit, in_flags: bool) -> Result<(), OpError> {
+    if !in_flags {
+        return write_line(edit);
+    }
+    let flags = read::scalar_u32(edit.entity()?, keys::BINARY_FLAGS, &edit.buf);
+    if flags.is_none_or(|flags| flags & SURVEYED_FLAG == 0) {
+        set_flag(edit, SURVEYED_FLAG, true)?;
+    }
+    Ok(())
 }
 
 /// Refuse a save whose countries list their surveys in `surveyed={ 0 1 2 }`, as 3.4 to 3.9
@@ -215,21 +170,13 @@ pub(crate) fn check_list(doc: &Document) -> Result<(), OpError> {
     }
 }
 
-/// Write `surveyed=yes` on a planet without it, or take it off one with it. Whether it did.
-fn set_line(edit: &mut Edit, surveyed: bool) -> Result<bool, OpError> {
-    let line = edit
-        .entity()?
-        .find(keys::SURVEYED, &edit.buf)
-        .map(Node::span);
-    match (surveyed, line) {
-        (true, None) => {
-            let text = format!("{}=yes", keys::SURVEYED);
-            insert_key(edit, &[], &place::planet::SURVEYED, |_| text)?;
-        }
-        (false, Some(span)) => edit.bytes().remove_statement(span),
-        _ => return Ok(false),
+/// Write `surveyed=yes` on a planet without it.
+fn write_line(edit: &mut Edit) -> Result<(), OpError> {
+    if edit.entity()?.find(keys::SURVEYED, &edit.buf).is_some() {
+        return Ok(());
     }
-    Ok(true)
+    let text = format!("{}=yes", keys::SURVEYED);
+    insert_key(edit, &[], &place::planet::SURVEYED, |_| text)
 }
 
 /// Write `surveyed_by=<country>` where the game does, on a planet that names nobody. Whether
@@ -260,6 +207,15 @@ pub(crate) fn unname_surveyor(edit: &mut Edit, country: u32) -> Result<bool, OpE
         edit.bytes().remove_statement(span);
     }
     Ok(line.is_some())
+}
+
+/// Make a planet's `surveyed_by` that names `from` name `to`. Whether it did.
+pub(crate) fn rename_surveyor(edit: &mut Edit, from: u32, to: u32) -> Result<bool, OpError> {
+    let named = read::scalar_u32(edit.entity()?, keys::SURVEYED_BY, &edit.buf) == Some(from);
+    if named {
+        edit.set_scalar(&[keys::SURVEYED_BY], to.to_string())?;
+    }
+    Ok(named)
 }
 
 /// One entry of a country's `surveyed_deposit_holders`.
@@ -324,14 +280,10 @@ pub(crate) fn holds(country: &Node, src: &[u8], body: u32) -> bool {
 }
 
 /// Put the planets `bodies` in the country's `surveyed_deposit_holders`, each before the
-/// first entry that follows it in `type`, `id` order, or all at `index`, in the layout the
-/// game writes each entry in. A country without the list gets it where the game writes it.
-/// The planets that went in, each with its index: not those the country lists already.
-pub(crate) fn list(
-    edit: &mut Edit,
-    bodies: &[u32],
-    index: Option<u32>,
-) -> Result<HashMap<u32, u32>, OpError> {
+/// first entry that follows it in `type`, `id` order, in the layout the game writes each
+/// entry in. A country without the list gets it where the game writes it. Whether any went
+/// in, which none does when the country lists them all already.
+pub(crate) fn list(edit: &mut Edit, bodies: &[u32]) -> Result<bool, OpError> {
     let held = holders(edit)?;
     let listed: BTreeSet<u32> = held.iter().filter_map(Holder::planet).collect();
     let new: BTreeSet<u32> = bodies
@@ -339,9 +291,8 @@ pub(crate) fn list(
         .copied()
         .filter(|body| !listed.contains(body))
         .collect();
-    let mut indexes = HashMap::new();
     if new.is_empty() {
-        return Ok(indexes);
+        return Ok(false);
     }
     let eol = String::from_utf8_lossy(edit.eol(edit.entity()?.span().start)).into_owned();
     let Some(block) = edit
@@ -349,7 +300,6 @@ pub(crate) fn list(
         .find(keys::SURVEYED_DEPOSIT_HOLDERS, &edit.buf)
         .cloned()
     else {
-        indexes.extend((0..).zip(&new).map(|(at, &body)| (body, at)));
         let text = |indent: &[u8]| {
             let indent = String::from_utf8_lossy(indent);
             let entries: String = new
@@ -362,23 +312,19 @@ pub(crate) fn list(
             )
         };
         insert_key(edit, &[], &place::country::SURVEYED_DEPOSIT_HOLDERS, text)?;
-        return Ok(indexes);
+        return Ok(true);
     };
     edit.require_block_shape(&block)?;
     let (close, indent) = edit.before_close(&block);
     let indent = String::from_utf8_lossy(&indent).into_owned();
     let mut inserts: Vec<(usize, String)> = Vec::new();
     let mut at = 0;
-    for (before, &body) in (0..).zip(&new) {
-        at = match index {
-            Some(index) => held.len().min(index as usize),
-            // In ascending order, the place of each is at or past that of the one before.
-            None => held[at..]
-                .iter()
-                .position(|holder| holder.follows(body))
-                .map_or(held.len(), |further| at + further),
-        };
-        indexes.insert(body, as_u32(at) + before);
+    for &body in &new {
+        // In ascending order, the place of each is at or past that of the one before.
+        at = held[at..]
+            .iter()
+            .position(|holder| holder.follows(body))
+            .map_or(held.len(), |further| at + further);
         let text = entry(&indent, &eol, body);
         match inserts.last_mut() {
             Some((last, texts)) if *last == at => texts.push_str(&text),
@@ -391,7 +337,7 @@ pub(crate) fn list(
             .map_or(close, |holder| edit.line_start(holder.span.start));
         edit.insert(offset, text.into_bytes());
     }
-    Ok(indexes)
+    Ok(true)
 }
 
 /// The lines of the entry holding planet `body`, with the blank one the game writes after it.
@@ -404,21 +350,17 @@ fn entry(indent: &str, eol: &str, body: u32) -> String {
 }
 
 /// Take the planets `bodies` out of the country's `surveyed_deposit_holders`, and the list
-/// with its last entry, as the game writes no empty one. The planets that went, each with the
-/// index it stood at.
-pub(crate) fn unlist(edit: &mut Edit, bodies: &[u32]) -> Result<HashMap<u32, u32>, OpError> {
+/// with its last entry, as the game writes no empty one.
+pub(crate) fn unlist(edit: &mut Edit, bodies: &[u32]) -> Result<(), OpError> {
     let bodies: BTreeSet<u32> = bodies.iter().copied().collect();
     let held = holders(edit)?;
-    let mut indexes = HashMap::new();
-    let mut gone = Vec::new();
-    for (index, holder) in (0..).zip(&held) {
-        if let Some(body) = holder.planet().filter(|body| bodies.contains(body)) {
-            indexes.insert(body, index);
-            gone.push(holder.span);
-        }
-    }
+    let mut gone: Vec<Span> = held
+        .iter()
+        .filter(|holder| holder.planet().is_some_and(|body| bodies.contains(&body)))
+        .map(|holder| holder.span)
+        .collect();
     if gone.is_empty() {
-        return Ok(indexes);
+        return Ok(());
     }
     if let Some(block) = edit
         .entity()?
@@ -431,15 +373,6 @@ pub(crate) fn unlist(edit: &mut Edit, bodies: &[u32]) -> Result<HashMap<u32, u32
     }
     for span in gone {
         edit.bytes().remove_lines(span);
-    }
-    Ok(indexes)
-}
-
-/// Take `bodies`, added planets that are going, out of the surveys of every country an op
-/// has rewritten: a later add takes their ids, and the new planet would load surveyed.
-pub(crate) fn forget(plan: &mut Plan, doc: &Document, bodies: &[u32]) -> Result<(), OpError> {
-    for country in rewritten_countries(doc) {
-        unlist(plan.edit_country(doc, country)?, bodies)?;
     }
     Ok(())
 }

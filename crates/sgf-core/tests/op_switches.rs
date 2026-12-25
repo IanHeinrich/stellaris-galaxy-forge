@@ -88,10 +88,9 @@ fn an_op_turned_off_is_refused_and_one_applied_before_is_undone_and_redone() {
     assert_eq!(current(&session), opened);
     session.redo().expect("redo").expect("an edit to redo");
     assert_eq!(current(&session), moved);
-    session.apply_inverse(again).expect("an inverse never asks");
 
     switch(&mut session, Vec::new(), Some("v4.6.2"));
-    session.apply(move_system()).expect("turned on again");
+    session.apply(again).expect("turned on again");
 }
 
 #[test]
@@ -604,8 +603,6 @@ fn an_edit_since_the_last_save_counts_as_off_when_any_part_of_it_is() {
         .apply(Op::RenameEmpire {
             country: 0,
             name: "Kel".to_owned(),
-            value: None,
-            custom_name: true,
         })
         .expect("nothing is off yet");
     assert_eq!(made_off(&session), []);
@@ -647,8 +644,6 @@ fn an_edit_with_several_ops_turned_off_reports_the_worst_harm() {
                 Op::RenameEmpire {
                     country: 0,
                     name: "Kel".to_owned(),
-                    value: None,
-                    custom_name: true,
                 },
             ],
         })

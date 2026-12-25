@@ -3,12 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Set empire #36 to the Machine Age
-inverse: Batch "Undid: Set empire #36 to the Machine Age"
-  RemoveDeposit { deposit: 16777217 }
-  RemoveDeposit { deposit: 16777216 }
-  RestoreEntities "Undid: Set empire #36 to the Machine Age"
-    Country 36 (19493 bytes)
-    Situation 2 (452 bytes)
 
 --- gamestate
 +++ gamestate

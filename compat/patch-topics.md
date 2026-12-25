@@ -73,8 +73,8 @@ moves one can crash the game.
 Dangerous: planet classes added or replaced, terraforming reworked, or
 planet modifiers, sizes or models that work differently.
 
-- Adding and removing a planet or moon: `AddBody`, `RemoveBody`
-- Deleting one the save already had: `DeleteBody`
+- Adding a planet or moon: `AddBody`
+- Deleting one, the save's own or one just added: `DeleteBody`
 - Class: `SetBodyClass`
 - Size: `SetBodySize`
 - Model, ring and landscape: `SetBodyModel`, `SetBodyRing`,
@@ -182,8 +182,7 @@ have rarely changed.
 - Adding hyperlanes: `AddLane`, `AddLanes`, `AddLanePairs`
 - Cutting hyperlanes: `RemoveLane`, `RemoveLanes`, `RemoveLanePairs`,
   `IsolateSystem`, `IsolateSystems`
-- Hyperlane length: `SetLaneLength`, `SetLaneLengths`,
-  `NormaliseLaneLength`, `NormaliseLaneLengths`
+- Hyperlane length: `NormaliseLaneLength`, `NormaliseLaneLengths`
 
 ## Nebulae
 
@@ -192,7 +191,7 @@ Dangerous: nebulae, storms or cloaking reworked.
 - Adding and removing: `AddNebula`, `RemoveNebula`
 - Position and size: `MoveNebula`, `SetNebulaRadius`
 - Name: `RenameNebula`
-- Turbulence and clouds: `SetNebulaTurbulent`, `SetNebulaFootprints`
+- Turbulence and clouds: `SetNebulaTurbulent`
 
 ## Dates, difficulty, crises and galaxy settings
 

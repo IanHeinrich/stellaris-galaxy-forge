@@ -10,7 +10,7 @@ use crate::message::Message;
 use crate::ops::rules::bulk_description;
 use crate::ops::rules::named;
 use crate::ops::rules::systems::decide_heights;
-use crate::ops::{Edit, Op, OpError, Plan, Planned, SystemHeight};
+use crate::ops::{Edit, OpError, Plan, SystemHeight};
 use crate::session::Session;
 
 /// The game reads `visual_height=0` as unset and puts a height of its own in its place,
@@ -25,14 +25,15 @@ pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,
     heights: &[SystemHeight],
-) -> Result<Planned, OpError> {
-    let restore = decide_heights(&s.graph, heights)?;
+) -> Result<Message, OpError> {
+    decide_heights(&s.graph, heights)?;
     let mut one = None;
-    for (new, old) in heights.iter().zip(&restore) {
+    for new in heights {
         let text = new.height.map(height_text);
         write_height(plan.edit(&s.doc, new.system)?, text.as_deref())?;
         let name = named(&s.graph, new.system);
-        let set = match (old.height, &text) {
+        let old = s.graph.systems.get(&new.system).and_then(|n| n.height);
+        let set = match (old, &text) {
             (Some(old), Some(text)) => Message::new("ops.set_height_from")
                 .arg("old", coord(old))
                 .arg("new", text),
@@ -42,10 +43,7 @@ pub(crate) fn plan_set(
         one = Some(set.arg("system", name));
     }
     let one = one.ok_or(OpError::NoEntries)?;
-    Ok(Planned {
-        description: bulk_description(heights.len(), one, "ops.set_heights"),
-        inverse: Op::SetSystemHeights { heights: restore },
-    })
+    Ok(bulk_description(heights.len(), one, "ops.set_heights"))
 }
 
 fn height_text(height: f64) -> String {

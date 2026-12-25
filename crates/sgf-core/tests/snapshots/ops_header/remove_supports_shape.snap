@@ -1,9 +1,8 @@
 ---
-source: crates/sgf-core/tests/ops_header.rs
-expression: "report(&session, &result)"
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
 ---
 Removed header supports_shape
-inverse: SetHeaderField { key: "supports_shape", value: Some("elliptical") }
 
 --- scenario
 +++ scenario

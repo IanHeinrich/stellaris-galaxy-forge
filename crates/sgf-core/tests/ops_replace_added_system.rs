@@ -153,7 +153,7 @@ fn awkward(mut spec: SystemSpec) -> SystemSpec {
 }
 
 #[test]
-fn the_inverse_writes_back_the_text_the_reroll_replaced() {
+fn undo_writes_back_the_text_the_reroll_replaced() {
     for variant in ["plain", "belted", "awkward"] {
         for sample in &SAMPLES {
             let (mut session, spike) = ((sample.open)(), (sample.spike)());
@@ -180,20 +180,13 @@ fn the_inverse_writes_back_the_text_the_reroll_replaced() {
                 })
                 .expect("a move");
             let before = current(session);
-            let result = session
+            session
                 .apply(reroll(first, rerolled(spike.clone())))
                 .expect("reroll");
-            let Op::ReplaceSystemFromSpec { system, spec } = &result.inverse else {
-                panic!("{:?}", result.inverse);
-            };
-            assert_eq!(*system, first);
-            assert_eq!(spec.star.size, 30);
-            assert_eq!((spec.x, spec.y), (spike.x + 2.0, spike.y));
-            assert_eq!(spec.lanes, spike.lanes);
-            session.apply(result.inverse).expect("apply the inverse");
+            session.undo().expect("undo").expect("an edit");
             assert!(
                 current(session) == before,
-                "{first}, {variant}: the inverse wrote different text"
+                "{first}, {variant}: undo wrote different text"
             );
         }
     }
@@ -301,6 +294,30 @@ fn what_a_reroll_refuses() {
         );
         assert!(!reopened.is_dirty());
     }
+}
+
+/// A planet the file held is not the reroll's to take out, and the new bodies' list would leave
+/// it in no system.
+#[test]
+fn a_reroll_refuses_a_system_a_planet_of_the_save_was_moved_into() {
+    let (mut session, system) = ((SAMPLE_4_5.open)(), SAMPLE_4_5.id);
+    let spike = (SAMPLE_4_5.spike)();
+    session.apply(add(spike.clone())).expect("add");
+    let moved_in = Op::MoveBodyToSystem {
+        body: 12,
+        to: system,
+        at: None,
+    };
+    session.apply(moved_in).expect("move");
+    let written = current(&session);
+    let error = session
+        .apply(reroll(system, rerolled(spike)))
+        .expect_err("planet 12 is the save's");
+    assert!(
+        matches!(error, OpError::HoldsBody { system: s, body: 12 } if s == system),
+        "{error}"
+    );
+    assert_eq!(current(&session), written, "a refusal writes nothing");
 }
 
 fn added_ids(view: &GalaxyView) -> Vec<u32> {

@@ -35,7 +35,6 @@ fn change(planet: u32, on: bool, snapshot: &str) -> Session {
     session.warm_details().expect("build details");
     let step = common::field_step(&mut session, snapshot, set(planet, on), |s| ring(s, planet));
     assert_eq!((step.before, step.after), (!on, on), "{snapshot}");
-    assert_eq!(step.result.inverse, set(planet, !on));
     assert_eq!(step.result.details_stale, [1]);
     assert!(!step.result.reclassifies);
     session

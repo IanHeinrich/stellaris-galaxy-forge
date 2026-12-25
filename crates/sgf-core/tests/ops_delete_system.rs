@@ -1,7 +1,7 @@
 //! Deleting a system a 4.6 save held: the four writes the game's own removal leaves, the ids
 //! the save takes afterwards, and byte-exact undo.
 
-use sgf_core::ops::{NewBody, Op, OpError, SavedTable};
+use sgf_core::ops::{NewBody, Op, OpError};
 use sgf_core::session::Session;
 use sgf_core::validate::IssueCode;
 use sgf_core::views::OrbitPlacement;
@@ -91,7 +91,7 @@ fn a_save_holding_a_removed_system_takes_and_gives_back_added_ones() {
     let second = add(&session, "Sgf_Second", 1, 238);
     round_trip(session.clone(), first.clone());
 
-    consistent_step(&mut session, "first", first);
+    consistent_step(&mut session, "first", first.clone());
     assert!(session.system(NEXT).is_some());
     consistent_step(&mut session, "second", second);
     assert_eq!(session.graph().order.last(), Some(&(NEXT + 1)));
@@ -100,9 +100,7 @@ fn a_save_holding_a_removed_system_takes_and_gives_back_added_ones() {
     let remove = Op::RemoveSystem { system: NEXT };
     let removed = consistent_step(&mut session, "remove the first", remove);
     assert_eq!(removed.renumbered, [(NEXT, None), (NEXT + 1, Some(NEXT))]);
-    let back = session
-        .apply_inverse(removed.inverse)
-        .expect("add the first again");
+    let back = session.apply(first).expect("add the first again");
     assert_eq!(back.created.systems, [NEXT + 1]);
     session.undo().expect("undo").expect("the re-add");
     session.undo().expect("undo").expect("the removal");
@@ -223,7 +221,7 @@ fn a_neighbour_left_with_no_lane_is_isolated() {
 }
 
 /// A deleted nebula member stays in the nebula's lines and leaves its members, so the rest of
-/// the nebula can still be edited; undo and the inverse put it back among them.
+/// the nebula can still be edited; undo puts it back among them.
 #[test]
 fn a_deleted_nebula_member_leaves_and_comes_back() {
     let mut session = open_4_6();
@@ -253,17 +251,8 @@ fn a_deleted_nebula_member_leaves_and_comes_back() {
         edit.delta.nebulae.expect("the nebulae")[1].systems,
         before[1]
     );
-    session.redo().expect("redo").expect("the deletion");
-
-    let back = session.apply_inverse(deleted.inverse).expect("the inverse");
     assert_eq!(current(&session), session.doc().original());
-    assert_eq!(nebulae(&session), before);
     assert_eq!(session.graph().systems[&IN_NEBULA].nebula, nebula);
-    let edit = session.edit_result(back);
-    assert_eq!(
-        edit.delta.nebulae.expect("the nebulae")[1].systems,
-        before[1]
-    );
 }
 
 /// A cluster left with no systems loses its `objects`, as the game writes an empty one.
@@ -370,9 +359,9 @@ fn a_body_added_this_session_goes_with_its_system() {
     let body = added.created.planets[0];
     assert!(planet_ids(&session, OCCIDAN).contains(&body));
     let with_body = current(&session);
-    let deleted = consistent_step(&mut session, "delete", delete(OCCIDAN));
+    consistent_step(&mut session, "delete", delete(OCCIDAN));
     assert!(common::text(&session).contains(&format!("\n\t\t{body}=none\n")));
-    session.apply_inverse(deleted.inverse).expect("the inverse");
+    session.undo().expect("undo").expect("the deletion");
     assert_eq!(current(&session), with_body);
     assert!(planet_ids(&session, OCCIDAN).contains(&body));
 }
@@ -392,20 +381,4 @@ fn an_added_system_is_removed() {
         consistent_step(&mut session, sample.label, delete(sample.id));
         assert_eq!(current(&session), session.doc().original());
     }
-}
-
-/// The inverse keeps what it rewrote and no more: the system, its neighbour, its planets and
-/// the clusters.
-#[test]
-fn the_inverse_writes_back_only_what_the_deletion_rewrote() {
-    let mut session = open_4_6();
-    let result = session.apply(delete(OCCIDAN)).expect("delete");
-    let Op::RestoreEntities { entities, .. } = result.inverse else {
-        panic!("{:?}", result.inverse);
-    };
-    let kept: Vec<(SavedTable, u32)> = entities.iter().map(|e| (e.table, e.id)).collect();
-    let mut expected = vec![(SavedTable::System, OCCIDAN), (SavedTable::System, BESIDE)];
-    expected.extend((5439..=5448).map(|planet| (SavedTable::Planet, planet)));
-    expected.push((SavedTable::Clusters, 0));
-    assert_eq!(kept, expected);
 }

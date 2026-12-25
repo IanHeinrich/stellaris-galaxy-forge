@@ -1,4 +1,4 @@
-//! `DeleteRingWorld`, which inverts to `RestoreEntities`.
+//! `DeleteRingWorld`.
 //!
 //! A ring world goes whole: its segments as `DeleteBody` takes a body, colonies first, and
 //! its rows as `DeleteMegastructure` takes a row. The game never removes one, it only ruins
@@ -13,14 +13,14 @@ use crate::format::save::write::flags::{drop_flags, flag_spans};
 use crate::format::save::write::fleets::present_fleets;
 use crate::format::save::write::megastructure_links::{self, MEGASTRUCTURES, Tied, unlink_all};
 use crate::format::save::write::remove_planet::{Deletion, Scope, dug};
-use crate::format::save::write::restore::{Saved, live, tombstoned};
+use crate::format::save::write::table_rows::{live, tombstoned};
 use crate::format::save::write::teardown::Teardown;
-use crate::format::save::{entity, planet_entity, planet_statement, system_statement};
+use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::number;
 use crate::ops::rules::{named, named_body, with_parts};
-use crate::ops::{OpError, Plan, Planned, RingFlags, SavedTable, Subject};
+use crate::ops::{OpError, Plan, RingFlags, SavedTable, Subject};
 use crate::projections::geometry::{Body, descendants};
 use crate::projections::read;
 use crate::session::Session;
@@ -48,7 +48,7 @@ pub(crate) fn plan_delete(
     system: u32,
     radius: Option<f64>,
     rings: Option<&[RingFlags]>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     if let Some(radius) = radius
         && !(radius.is_finite() && radius > 0.0)
     {
@@ -77,49 +77,26 @@ pub(crate) fn plan_delete(
     let flags: Vec<&str> = flags.iter().map(String::as_str).collect();
     let deletion = Deletion::read(s, system, &frame, bodies, Scope::Ring, &going)?;
 
-    let mut saved = Saved::default();
     for tied in &rows {
-        saved.keep(doc, SavedTable::Megastructure, tied.id, tied.anchor)?;
         let bytes = tombstoned(doc, tied.anchor, tied.id)?;
         plan.replace(doc, Subject::Record(tied.anchor), tied.anchor, bytes)?;
     }
-    unlink_all(plan, s, &rows, Some(&mut saved))?;
-    deletion.write(plan, s, &mut saved, &flags)?;
+    unlink_all(plan, s, &rows)?;
+    deletion.write(plan, s, &flags)?;
     let mut reorbited = 0;
     if let Some(star) = frame.first() {
         if !standing {
-            free_star(plan, s, &mut saved, system, star.id)?;
+            free_star(plan, s, system, star.id)?;
         }
         let gone = deletion.gone_fleets();
-        reorbited = reorbit(
-            plan,
-            s,
-            &mut saved,
-            system,
-            star.id,
-            &deletion.bodies,
-            &gone,
-        )?;
+        reorbited = reorbit(plan, s, system, star.id, &deletion.bodies, &gone)?;
     }
 
-    let place = named(&s.graph, system);
-    let ring = |key| {
-        let message = Message::new(key).arg("system", &place);
-        match radius {
-            Some(radius) => message.arg("orbit", number(radius)),
-            None => message,
-        }
-    };
-    let (deleted, restored) = match radius {
-        Some(_) => (
-            ring("ops.deleted_ring_world_at"),
-            ring("ops.restored_ring_world_at"),
-        ),
-        None => (
-            ring("ops.deleted_ring_world"),
-            ring("ops.restored_ring_world"),
-        ),
-    };
+    let deleted = match radius {
+        Some(radius) => Message::new("ops.deleted_ring_world_at").arg("orbit", number(radius)),
+        None => Message::new("ops.deleted_ring_world"),
+    }
+    .arg("system", named(&s.graph, system));
     let mut parts: Vec<Message> = [
         (deletion.bodies.len(), "counts.planet"),
         (rows.len(), "counts.section"),
@@ -146,10 +123,7 @@ pub(crate) fn plan_delete(
             .arg("edit", deleted)
             .arg("fleets", Message::new("counts.fleet").count(n)),
     };
-    Ok(Planned {
-        description,
-        inverse: deletion.inverse(saved, restored),
-    })
+    Ok(description)
 }
 
 /// The system flags the deleted rings leave: those of each ring in `rings`, the base game's
@@ -275,13 +249,7 @@ fn ring_rows(s: &Session, system: u32, radius: Option<f64>) -> Result<Vec<Tied>,
 
 /// Take `has_megastructure` off star `star` of `system` when no row names it. A row of the
 /// ring that named it took the flag with it already.
-fn free_star(
-    plan: &mut Plan,
-    s: &Session,
-    saved: &mut Saved,
-    system: u32,
-    star: u32,
-) -> Result<(), OpError> {
+fn free_star(plan: &mut Plan, s: &Session, system: u32, star: u32) -> Result<(), OpError> {
     let doc = &s.doc;
     let named = rows(doc, MEGASTRUCTURES)?
         .iter()
@@ -293,8 +261,6 @@ fn free_star(
     if flag_spans(&node, src, |flag| flag == keys::HAS_MEGASTRUCTURE).is_empty() {
         return Ok(());
     }
-    let anchor = planet_statement(doc, star)?.ok_or(OpError::UnknownPlanet(star))?;
-    saved.keep(doc, SavedTable::Planet, star, anchor)?;
     drop_flags(plan.edit_planet(doc, star, system)?, |flag| {
         flag == keys::HAS_MEGASTRUCTURE
     })?;
@@ -307,7 +273,6 @@ fn free_star(
 fn reorbit(
     plan: &mut Plan,
     s: &Session,
-    saved: &mut Saved,
     system: u32,
     star: u32,
     bodies: &[u32],
@@ -323,7 +288,6 @@ fn reorbit(
         let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
             continue;
         };
-        saved.keep(doc, SavedTable::Fleet, fleet, found.anchor)?;
         plan.edit_record(doc, found.anchor)?.set_scalar(
             &[
                 keys::MOVEMENT_MANAGER,

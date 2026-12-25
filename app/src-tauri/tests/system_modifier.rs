@@ -31,7 +31,6 @@ fn a_scenario_system_is_offered_modifiers_and_its_details_list_what_an_add_write
         "type": "SetInitializer",
         "system": SYSTEM,
         "initializer": "basic_init_02",
-        "spawn_weight": null,
     }));
 
     let offered: Vec<Value> = invoke(

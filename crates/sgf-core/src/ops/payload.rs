@@ -1,5 +1,5 @@
-//! The payloads ops take: the specs of what an add writes, the entries of the plural ops and
-//! what an inverse carries back.
+//! The payloads ops take: the specs of what an add writes, the entries of the plural ops
+//! and the save tables a refusal names.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -9,7 +9,7 @@ use crate::message::Message;
 use crate::ops::Op;
 use crate::projections::galaxy::SpawnScript;
 use crate::projections::name::NameTemplate;
-use crate::views::{Flag, OrbitPlacement};
+use crate::views::OrbitPlacement;
 
 /// One setting of a save's `galaxy` block and its new value in [`Op::SetGalaxySetting`], the
 /// tag being the key the save writes.
@@ -58,14 +58,10 @@ pub enum GalaxySetting {
 /// One star body's new planet class in [`Op::SetStarClass`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[serde(deny_unknown_fields)]
 pub struct StarBody {
     pub body: u32,
     pub class: String,
-    /// The landscape a body that changes class takes in place of the new class's own. Only
-    /// the inverse fills it, with the one the change took off.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub picture: Option<String>,
 }
 
 /// What the install says about one planet class, for [`Op::SetBodyClass`].
@@ -91,19 +87,6 @@ pub enum ClassChange {
     Any,
     /// A planet with no colony only.
     Uncolonised,
-}
-
-/// A save planet's model and landscape in [`Op::SetBodyClass`]: its `entity` index, and the
-/// `entity_name` and `picture` it has in place of its class's own, each `None` where the
-/// planet has none.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct PlanetLook {
-    pub entity: Option<u32>,
-    pub entity_name: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub picture: Option<String>,
 }
 
 /// The body [`Op::AddBody`] writes, every value chosen by the caller.
@@ -144,6 +127,7 @@ pub struct NewBody {
 /// The habitat [`Op::AddHabitat`] writes, as the install's habitat effect makes it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[serde(deny_unknown_fields)]
 pub struct NewHabitat {
     /// `pc_habitat`, `HABITAT_PLANET_NAME`, orbiting the body it is added round.
     #[serde(flatten)]
@@ -156,26 +140,13 @@ pub struct NewHabitat {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub orbital: Option<HabitatOrbital>,
-    /// How the habitat's angle round the body is taken.
-    pub placed: HabitatPlacement,
-}
-
-/// How [`Op::AddHabitat`] takes the angle of `NewHabitat::planet.at`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-#[serde(rename_all = "snake_case")]
-pub enum HabitatPlacement {
-    /// At the angle, as a habitat read back from the save stood.
-    AtAngle,
-    /// At the angle while no habitat orbits the body, as the install's habitat effect places
-    /// one; else halfway across the widest gap between the habitats that do.
-    AwayFromHabitats,
 }
 
 /// The finished `megastructures` row [`Op::AddHabitat`] writes round the habitat's body, as
 /// the game's `spawn_orbital_effect` leaves one.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[serde(deny_unknown_fields)]
 pub struct HabitatOrbital {
     /// `habitat_major_orbital`.
     pub kind: String,
@@ -256,6 +227,7 @@ pub struct RingSegment {
 /// model, planet flags and timed modifiers the effect gives it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[serde(deny_unknown_fields)]
 pub struct NewPlanet {
     pub class: String,
     pub size: u32,
@@ -267,10 +239,6 @@ pub struct NewPlanet {
     /// `mammalian_01_habitat_phase_03_entity`.
     #[serde(default)]
     pub model: Option<String>,
-    /// The landscape shown in place of the class's own.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub picture: Option<String>,
     /// Its planet flags, in the order they are set: `megastructure`, `habitat`.
     pub flags: Vec<String>,
     /// Its timed modifiers, in the order they are added.
@@ -312,27 +280,6 @@ pub struct RingRow {
     /// The graphical culture it is drawn in; `None` for none.
     #[serde(default)]
     pub culture: Option<String>,
-}
-
-/// What [`Op::AddRingWorld`] wrote, which its inverse takes out again.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct RingWorldWritten {
-    pub owner: Option<u32>,
-    pub ring: NewRingWorld,
-    /// The planets written, in the sections' order.
-    pub planets: Vec<u32>,
-    /// The rows written, in the sections' order.
-    pub rows: Vec<u32>,
-    /// The flags of `ring.system_flags` the system lacked.
-    pub system_flags: Vec<String>,
-    /// The star, and the flags of `ring.star_flags` it lacked.
-    pub star: u32,
-    pub star_flags: Vec<String>,
-    /// Each variable of `ring.system_variables` with the value the system held, as written;
-    /// `None` where it held none.
-    pub variables: Vec<(String, Option<String>)>,
-    /// The system had no `variables` block.
-    pub variables_block: bool,
 }
 
 /// How a [`NewBody`] is named.
@@ -386,13 +333,9 @@ pub struct NewModifier {
 /// [`Op::RemoveBodyModifier`] takes off with it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[serde(deny_unknown_fields)]
 pub struct PlanetFlag {
     pub flag: String,
-    /// The flag's date in the planet's `flags`, in hours; filled only by the inverse of
-    /// [`Op::RemoveBodyModifier`]. Without it, the flag is dated the save's date.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub date: Option<u32>,
 }
 
 /// A moon of a [`NewBody`], placed about it.
@@ -429,6 +372,7 @@ pub struct MoonSpec {
 /// One system to add in [`Op::AddSystems`]: an [`Op::AddSystem`] with its id given.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
+#[serde(deny_unknown_fields)]
 pub struct NewSystem {
     pub system: u32,
     pub x: f64,
@@ -438,12 +382,6 @@ pub struct NewSystem {
     pub spawn_weight: Option<f64>,
     #[serde(default)]
     pub spawn_script: Option<SpawnScript>,
-    /// The whole `system` statement, written as it stands instead of one built from the
-    /// fields, which then only describe it: what a removal's inverse carries. It must
-    /// read as one `system` statement with this id.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub statement: Option<String>,
 }
 
 /// The body [`Op::SetBodyParent`] makes a body orbit.
@@ -468,25 +406,6 @@ impl Parent {
 impl From<Option<u32>> for Parent {
     fn from(parent: Option<u32>) -> Self {
         parent.map_or(Self::Centre, Self::Body)
-    }
-}
-
-/// The name [`Op::RenameBody`] writes.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub enum NewName {
-    /// A name as typed, written `{ key="<name>" literal=yes }`.
-    Literal(String),
-    /// A whole `{ … }` name value written as it stands, which `name` only describes.
-    Block { value: String, name: String },
-}
-
-impl NewName {
-    /// The name as the player reads it.
-    pub fn shown(&self) -> &str {
-        match self {
-            Self::Literal(name) | Self::Block { name, .. } => name,
-        }
     }
 }
 
@@ -735,29 +654,6 @@ pub struct TombWorld {
     pub flags: Vec<String>,
 }
 
-/// What a nebula leaves on one member system besides its member line, in
-/// [`Op::SetNebulaFootprints`]: the cloud that draws it in the system view, and the two
-/// permanent modifiers, which give only its numbers.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct NebulaFootprint {
-    pub system: u32,
-    pub cloud: Option<NebulaCloud>,
-    /// `nebula_cloaking`, which a save carries only with First Contact.
-    pub cloaking: bool,
-    /// `turbulent_nebula`.
-    pub turbulent: bool,
-}
-
-/// One entry of the save's `ambient_object` table that draws a nebula cloud: its id and
-/// its type, such as `nebula_3`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct NebulaCloud {
-    pub id: u32,
-    pub kind: String,
-}
-
 /// What a megastructure's construction adds to its system and owner, as
 /// [`Op::AddMegastructure`] writes it: the build chain of its type, up to its stage,
 /// replayed against the system it is added to.
@@ -852,11 +748,11 @@ pub struct MegastructureMarks {
     pub modifiers: Vec<String>,
 }
 
-/// What each megastructure type an op meets leaves on its body, by type, read from the
-/// install: what [`Op::DeleteMegastructure`] and [`Op::MoveMegastructure`] take off a body other
-/// rows share, or carry onto one, and what [`Op::SetMegastructureType`] keeps for the rows that
-/// share its body, its system or its owner. A type it does not hold is unknown, and the op keeps every
-/// mark on a shared body for it.
+/// What each megastructure type an op meets leaves on its body, by type, read from the install:
+/// what [`Op::DeleteMegastructure`] and [`Op::MoveMegastructure`] take off a body other rows share,
+/// or carry onto one, and what [`Op::SetMegastructureType`] keeps for the rows that share its body,
+/// its system or its owner. A type it does not hold is unknown, and the op keeps every mark on a
+/// shared body for it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct BodyMarks(pub std::collections::BTreeMap<String, MegastructureMarks>);
@@ -920,19 +816,8 @@ pub struct RingFlags {
     pub sections: Vec<String>,
 }
 
-/// One save entity in [`Op::RestoreEntities`]: the table it stands in, its id, and its
-/// whole `<id>={ … }` statement.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct SavedEntity {
-    pub table: SavedTable,
-    pub id: u32,
-    pub text: String,
-}
-
-/// The id-keyed save tables [`SavedEntity`] names.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
-#[ts(export)]
+/// A save's tables of entities by id, and the sections an op writes whole.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SavedTable {
     System,
     Planet,
@@ -954,21 +839,10 @@ pub enum SavedTable {
     /// `construction.item_mgr.items`.
     ConstructionItem,
     Megastructure,
-    /// `bypasses`.
-    Bypass,
-    /// The whole top-level `dead_mega_structure` statement, with id 0.
-    DeadMegastructures,
-    Deposit,
-    /// The whole top-level `clusters` statement, with id 0.
-    Clusters,
     /// `leaders`.
     Leader,
     /// `council_positions.council_positions`.
     CouncilPosition,
-    /// `sectors`.
-    Sector,
-    /// `natural_wormholes`.
-    NaturalWormhole,
     /// `situations.situations`.
     Situation,
     /// `spy_networks`.
@@ -995,21 +869,15 @@ pub enum SavedTable {
     GalacticCommunity,
     /// The whole top-level `saved_leaders` statement, with id 0.
     SavedLeaders,
-    /// The top-level `last_created_leader` statement, with id 0.
-    LastCreatedLeader,
     /// `ideologies.ideologies`.
     Ideology,
     /// `species_db`.
     Species,
-    /// The whole top-level `flags` statement, with id 0.
-    GlobalFlags,
-    /// A top-level `saved_event_target` statement, its id its place among them from 0.
-    EventTarget,
 }
 
 impl SavedTable {
     /// What a refusal calls entity `id` of this table: `planet 42`, or for one the player never
-    /// meets, its id and the table as the payload writes it.
+    /// meets, its id and the table's name.
     pub(crate) fn message(self, id: u32) -> Message {
         let key = match self {
             Self::System => "core.entity.system",
@@ -1021,9 +889,6 @@ impl SavedTable {
             Self::Fleet => "core.entity.fleet",
             Self::Ship => "core.entity.ship",
             Self::Megastructure => "core.entity.megastructure",
-            Self::Deposit => "core.entity.deposit",
-            Self::Sector => "core.entity.sector",
-            Self::NaturalWormhole => "core.entity.wormhole",
             Self::Leader => "core.entity.leader",
             _ => {
                 return Message::new("errors.what_found.table_entry")
@@ -1033,15 +898,6 @@ impl SavedTable {
         };
         Message::new(key).arg("id", id.to_string())
     }
-}
-
-/// Where an orbit line's entry stands, as [`Op::RemoveOrbitalLine`]'s inverse writes it back:
-/// its `coordinate`'s `x` and `y` and its `origin`, `None` for the null id.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct LineCoordinate {
-    pub at: (f64, f64),
-    pub origin: Option<u32>,
 }
 
 /// One system's destination in [`Op::MoveSystems`].
@@ -1206,114 +1062,6 @@ pub enum PrecursorScope {
     Country,
     Planet,
     System,
-}
-
-/// What [`Op::AddPrecursor`] set on its planet and in the empire's anomalies that they
-/// lacked, for the [`Op::RemovePrecursor`] that is its inverse to put back as it was.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct PrecursorMarked {
-    /// `surveyed_by`, naming the empire.
-    pub surveyed: bool,
-    /// The planet in the empire's `events.anomalies`.
-    #[serde(default)]
-    pub listed: bool,
-    /// The planet in the empire's `surveyed_deposit_holders`.
-    #[serde(default)]
-    pub survey_listed: bool,
-    /// The planet's `binary_flags` before the add set its `prevent_anomaly` bit; `None` when
-    /// the bit was already set.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub prevent_anomaly: Option<BinaryFlagsBefore>,
-}
-
-/// A planet's `binary_flags` as it stood before an edit.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum BinaryFlagsBefore {
-    /// The planet wrote none.
-    Absent,
-    Held {
-        value: u32,
-    },
-}
-
-impl BinaryFlagsBefore {
-    /// What a planet holding `flags`, `None` when it writes none, held.
-    pub(crate) fn of(flags: Option<u32>) -> Self {
-        flags.map_or(Self::Absent, |value| Self::Held { value })
-    }
-}
-
-/// What [`Op::SetSurveyed`] changed beyond the survey itself, for the [`Op::SetSurveyed`] that
-/// is its inverse to put back as it was.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct SurveyMarks {
-    /// `surveyed_by`, naming the country, is written or taken with the survey.
-    pub named: bool,
-    /// What the planet's `binary_flags` go back to; `None` when they stay.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub binary_flags: Option<BinaryFlagsBefore>,
-    /// `surveyed=yes`, which 3.10 to 3.14 write in place of a bit, is written or taken with
-    /// the survey.
-    #[serde(default)]
-    pub line: bool,
-    /// The planet's place among the entries of the country's `surveyed_deposit_holders`;
-    /// `None` when that list stays.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
-    pub index: Option<u32>,
-}
-
-/// A flag of a system or a body, with its value.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct HeldFlag {
-    pub holder: FlagHolder,
-    pub flag: Flag,
-}
-
-/// What [`Op::RemovePrecursor`] took out, as the save held it, for the [`Op::AddPrecursor`]
-/// that is its inverse to write back in the same places.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct PrecursorRemoved {
-    pub country_flags: Vec<PlacedFlag>,
-    pub global_flags: Vec<Flag>,
-    pub event_chains: Vec<PlacedRecord>,
-    /// The flags of the planet and its system, written back after their holder's last.
-    #[serde(default)]
-    pub planet_flags: Vec<HeldFlag>,
-}
-
-/// A country flag with its value, and its place among the block's flags before it went.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct PlacedFlag {
-    pub flag: Flag,
-    pub index: u32,
-}
-
-/// An `event_chain` record's text as the save wrote it, from its key to its closing brace,
-/// and its place among the statements of the country's `events` before it went.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct PlacedRecord {
-    pub text: String,
-    pub index: u32,
-}
-
-/// One lane's new length in [`Op::SetLaneLengths`].
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct LaneLength {
-    pub a: u32,
-    pub b: u32,
-    pub length: f64,
 }
 
 pub(super) fn is_zero(n: &u32) -> bool {

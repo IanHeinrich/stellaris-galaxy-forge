@@ -14,26 +14,15 @@ impl Session {
     /// Apply `op`, record it for undo and validate. The document is unchanged on error, and
     /// an op the document's kind does not take is refused before its format sees it. Built
     /// details are brought up to date before validating, so a finding that reads them (an
-    /// overlap) is current. An op that is only an inverse is refused, alone or in a batch, and
-    /// so is one [`Self::set_op_switches`] turned off.
+    /// overlap) is current. An op [`Self::set_op_switches`] turned off is refused, alone or in a
+    /// batch.
     pub fn apply(&mut self, op: Op) -> Result<OpResult, OpError> {
-        op.check_sendable()?;
         let problem = self.known_problem(&op);
         if let Some(problem) = problem.as_ref().filter(|p| p.level == Level::Off) {
             return Err(OpError::TurnedOff(Box::new(problem.clone())));
         }
-        let result = self.apply_inverse(op)?;
-        Ok(OpResult {
-            warning: problem,
-            ..result
-        })
-    }
-
-    /// Apply `op` as [`Self::apply`] does, taking an op that is only an inverse too: the
-    /// inverse an earlier op returned.
-    pub fn apply_inverse(&mut self, op: Op) -> Result<OpResult, OpError> {
         let before = Derived::of(&self.graph);
-        let (applied, inverse) = ops::apply(self, op)?;
+        let applied = ops::apply(self, op)?;
         self.draw_stars();
         let result = result(
             &self.doc,
@@ -46,7 +35,13 @@ impl Session {
         self.journal.applied();
         let reach = applied.op.reach().details;
         self.history.push(applied);
-        Ok(self.finish(OpResult { inverse, ..result }, reach))
+        Ok(self.finish(
+            OpResult {
+                warning: problem,
+                ..result
+            },
+            reach,
+        ))
     }
 
     /// Undo the last op; `None` when there is nothing to undo. The details are brought up
@@ -155,7 +150,8 @@ impl Derived {
 }
 
 /// What `applied` did, or what undoing it did when `undone`. Its issues are left for
-/// [`Session::finish`] to fill, and its inverse for [`Session::apply_inverse`].
+/// [`Session::finish`] to fill, and its warning for
+/// [`Session::apply`].
 fn result(
     doc: &Document,
     graph: &GalaxyGraph,
@@ -196,10 +192,6 @@ fn result(
         entry: HistoryEntry {
             seq,
             description: applied.description.clone(),
-        },
-        inverse: Op::Batch {
-            description: applied.description.clone(),
-            ops: Vec::new(),
         },
         subjects: applied.touched.clone(),
         touched,

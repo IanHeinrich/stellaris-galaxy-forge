@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Surveyed Soiu VII b #585 for Red Giant Empire #0
-inverse: SetSurveyed { country: 0, body: 585, surveyed: false, marks: Some(SurveyMarks { named: true, binary_flags: Some(Held { value: 584 }), line: false, index: Some(10) }) }
 
 --- gamestate
 +++ gamestate

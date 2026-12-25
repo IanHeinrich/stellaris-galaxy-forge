@@ -165,7 +165,7 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
             SAMPLE_4_5,
             vec![
                 json!({ "type": "AddAnomaly", "body": 3,
-                        "category": "asteroid_uninhabitable_category", "found_by": null }),
+                        "category": "asteroid_uninhabitable_category" }),
                 json!({ "type": "RemoveAnomaly", "body": 3 }),
             ],
             vec![
@@ -217,9 +217,8 @@ fn apply_writes_an_op_of_each_family_and_the_result_validates() {
         (
             SAMPLE_4_5,
             vec![
-                json!({ "type": "RenameBody", "body": 140, "name": { "Literal": "Nova Terra" } }),
-                json!({ "type": "RenameEmpire", "country": 0, "name": "Sgf Dominion",
-                        "value": null, "custom_name": true }),
+                json!({ "type": "RenameBody", "body": 140, "name": "Nova Terra" }),
+                json!({ "type": "RenameEmpire", "country": 0, "name": "Sgf Dominion" }),
             ],
             vec![
                 "Renamed Shuckon I #140 to Nova Terra",
@@ -377,7 +376,7 @@ fn apply_refuses_without_writing_and_names_the_file_and_the_op() {
         ),
         (
             SAMPLE_4_5,
-            json!({ "type": "RenameBody", "body": 140, "name": { "Literal": "" } }),
+            json!({ "type": "RenameBody", "body": 140, "name": "" }),
             "empty text for: a name",
         ),
         (
@@ -418,8 +417,15 @@ fn apply_refuses_a_file_that_is_not_an_op() {
     let broken = dir.path().join("broken.json");
     std::fs::write(&broken, "{ \"type\": \"MoveSystem\", ").unwrap();
     let unknown = edit(&json!({ "type": "MoveStar", "system": 0 }));
+    let gone = edit(&json!({ "type": "SetSurveyed", "country": 0, "body": 3,
+                             "surveyed": true, "marks": null }));
     let missing = dir.path().join("missing.json");
-    for file in [broken.as_path(), unknown.as_ref(), missing.as_path()] {
+    for file in [
+        broken.as_path(),
+        unknown.as_ref(),
+        gone.as_ref(),
+        missing.as_path(),
+    ] {
         let out = sgf(&["apply", SAMPLE, file.to_str().unwrap(), "-o", never_str]);
         assert_eq!(out.status.code(), Some(1), "{}", file.display());
         let err = String::from_utf8_lossy(&out.stderr);
@@ -429,9 +435,14 @@ fn apply_refuses_a_file_that_is_not_an_op() {
         );
         assert!(!never.exists());
     }
-    let out = sgf(&["apply", SAMPLE, unknown.to_str().unwrap(), "-o", never_str]);
-    let err = String::from_utf8_lossy(&out.stderr);
-    assert!(err.contains("unknown variant `MoveStar`"), "{err}");
+    for (file, reason) in [
+        (&unknown, "unknown variant `MoveStar`"),
+        (&gone, "unknown field `marks`"),
+    ] {
+        let out = sgf(&["apply", SAMPLE, file.to_str().unwrap(), "-o", never_str]);
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert!(err.contains(reason), "{err}");
+    }
 
     let out = sgf(&["apply", SAMPLE, "-o", never_str]);
     assert_eq!(out.status.code(), Some(2), "a usage error");

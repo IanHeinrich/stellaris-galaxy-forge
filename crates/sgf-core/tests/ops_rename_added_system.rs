@@ -63,8 +63,7 @@ fn the_system_and_every_body_named_after_it_take_the_new_name() {
             .sum::<usize>();
         assert_eq!(keyed(&session, &old), held + 1 + bodies);
 
-        let result = round_trip_step(&mut session, "rename", rename(id, UNPOOLED));
-        assert_eq!(result.inverse, rename(id, &old));
+        round_trip_step(&mut session, "rename", rename(id, UNPOOLED));
         assert_eq!(keyed(&session, UNPOOLED), 1 + bodies, "{id}");
         assert_eq!(keyed(&session, &old), held, "{id}");
         let system = session.system(id).expect("the system");

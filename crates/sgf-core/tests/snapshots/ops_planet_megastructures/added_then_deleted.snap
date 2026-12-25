@@ -3,10 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Deleted megastructure #15 (think_tank_3) in Trabano #17
-inverse: RestoreEntities "Restored megastructure #15 (think_tank_3)"
-  System 17 (1028 bytes)
-  Planet 518 (726 bytes)
-  Megastructure 15 (211 bytes)
 
 --- gamestate
 +++ gamestate

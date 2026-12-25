@@ -10,7 +10,7 @@ use crate::document::Document;
 use crate::emit::coord;
 use crate::emit::system::{OrbitalLineEntry, orbital_line_entry};
 use crate::format::save::added::{Table, rows};
-use crate::format::save::alloc::{self, Slot, SlotTable};
+use crate::format::save::alloc::{self, SlotTable};
 use crate::format::save::orbital_lines::{self, Stood, listed};
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::id_list::{Emptied, items, statement, unlist_in};
@@ -26,7 +26,7 @@ use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::check_radius;
 use crate::ops::rules::named;
-use crate::ops::{Edit, Emitted, LineCoordinate, Op, OpError, Plan, Planned, Subject};
+use crate::ops::{Edit, Emitted, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::geometry::{Body, STORED_ORBIT_SLACK};
 use crate::projections::read;
@@ -41,9 +41,7 @@ pub(crate) fn plan_add(
     system: u32,
     orbit: f64,
     around: Option<u32>,
-    line: Option<u32>,
-    coordinate: Option<LineCoordinate>,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_radius(orbit, "errors.what.orbit_line_orbit")?;
     let mut table = SlotTable::orbital_lines(&s.doc)?;
     let held = system_lines(&s.doc, system)?;
@@ -55,43 +53,28 @@ pub(crate) fn plan_add(
                 .arg("orbit", number(orbit)),
         ));
     }
-    let coordinate = match (coordinate, around) {
-        (Some(coordinate), _) => coordinate,
-        (None, None) => LineCoordinate {
-            at: (0.0, 0.0),
-            origin: None,
-        },
-        (None, Some(body)) => LineCoordinate {
-            at: planet_point(s, system, body, line.is_none())?,
-            origin: Some(system),
-        },
+    let at = match around {
+        Some(body) => planet_point(s, system, body)?,
+        None => (0.0, 0.0),
     };
-    let slot = match line {
-        Some(id) => slot_back(&s.doc, &mut table, id)?,
-        None => table.append(),
-    };
+    let slot = table.append();
     let id = slot.id();
     let entry = OrbitalLineEntry {
         id,
         orbit,
         moon_of: around,
-        at: coordinate.at,
-        origin: coordinate.origin,
+        at,
+        origin: around.map(|_| system),
         randomized: row_randomized(&s.doc)?,
     };
     let text = |indent: &[u8]| orbital_line_entry(indent, &entry);
     write_slot(plan, &s.doc, slot, &mut table, Emitted::Record, text)?;
     list(plan.edit(&s.doc, system)?, id)?;
-    Ok(Planned {
-        description: match around {
-            Some(body) => {
-                Message::new("ops.added_orbit_line_around").arg("body", body_name(s, body)?)
-            }
-            None => Message::new("ops.added_orbit_line").arg("system", named(&s.graph, system)),
-        }
-        .arg("orbit", number(orbit)),
-        inverse: Op::RemoveOrbitalLine { system, line: id },
-    })
+    Ok(match around {
+        Some(body) => Message::new("ops.added_orbit_line_around").arg("body", body_name(s, body)?),
+        None => Message::new("ops.added_orbit_line").arg("system", named(&s.graph, system)),
+    }
+    .arg("orbit", number(orbit)))
 }
 
 pub(crate) fn plan_remove(
@@ -99,7 +82,7 @@ pub(crate) fn plan_remove(
     s: &Session,
     system: u32,
     line: u32,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     SlotTable::orbital_lines(&s.doc)?;
     let (node, src) = system_entity(&s.doc, system)?;
     if !listed(&node, src).contains(&line) {
@@ -115,22 +98,13 @@ pub(crate) fn plan_remove(
     free_entries(plan, &s.doc, &[(line, stood.anchor)])?;
     unlist(plan.edit(&s.doc, system)?, line)?;
     let around = stood.line.around;
-    Ok(Planned {
-        description: match around {
-            Some(body) => {
-                Message::new("ops.removed_orbit_line_around").arg("body", body_name(s, body)?)
-            }
-            None => Message::new("ops.removed_orbit_line").arg("system", named(&s.graph, system)),
+    Ok(match around {
+        Some(body) => {
+            Message::new("ops.removed_orbit_line_around").arg("body", body_name(s, body)?)
         }
-        .arg("orbit", number(stood.line.orbit)),
-        inverse: Op::AddOrbitalLine {
-            system,
-            orbit: stood.line.orbit,
-            around,
-            line: Some(line),
-            coordinate: Some(stood.coordinate()),
-        },
-    })
+        None => Message::new("ops.removed_orbit_line").arg("system", named(&s.graph, system)),
+    }
+    .arg("orbit", number(stood.line.orbit)))
 }
 
 /// The orbit lines system `id` lists that the table holds.
@@ -152,7 +126,6 @@ fn centre_name(s: &Session, system: u32, around: Option<u32>) -> Result<Message,
     }
 }
 
-/// "to Sol #12", or "around Earth #3" for a line about a body.
 /// A body as a description names it, by its id alone once the save no longer holds it: a
 /// line outlives its planet.
 fn body_name(s: &Session, body: u32) -> Result<Message, OpError> {
@@ -164,43 +137,24 @@ fn body_name(s: &Session, body: u32) -> Result<Message, OpError> {
     }
 }
 
-/// Body `body`'s point, as a line about it names it, refused when `listed` and system `system`
-/// does not list it.
-fn planet_point(s: &Session, system: u32, body: u32, listed: bool) -> Result<(f64, f64), OpError> {
+/// Body `body`'s point, as a line about it names it, refused when system `system` does not
+/// list it.
+fn planet_point(s: &Session, system: u32, body: u32) -> Result<(f64, f64), OpError> {
     let not_a_body = OpError::NotABody { body, system };
-    if listed && !bodies(&s.doc, system)?.contains(&body) {
+    if !bodies(&s.doc, system)?.contains(&body) {
         return Err(not_a_body);
     }
     let (node, src) = match planet_entity(&s.doc, body) {
         Err(OpError::UnknownPlanet(_)) => return Err(not_a_body),
         found => found?,
     };
-    if listed && planet_system(&node, src, body)? != system {
+    if planet_system(&node, src, body)? != system {
         return Err(not_a_body);
     }
     let at = read::coordinate(&node, src).map_err(|reason| {
         OpError::parse(crate::ops::ParseAt::Body(body), node.span().start, reason)
     })?;
     Ok(at)
-}
-
-/// The slot line `id` is written back in: the one its tombstone stands in, or the one past
-/// the end when the table's end has given its slot back.
-fn slot_back(doc: &Document, table: &mut SlotTable, id: u32) -> Result<Slot, OpError> {
-    if orbital_lines::entry(doc, id)?.is_some() {
-        return Err(OpError::unchanged(
-            Message::new("errors.unchanged.orbit_line_in_table").arg("id", id.to_string()),
-        ));
-    }
-    if let Some(tombstone) = table.dead_slot(id) {
-        return Ok(table.reuse(id, tombstone));
-    }
-    if table.next_appended() == id {
-        return Ok(table.append());
-    }
-    Err(OpError::unchanged(
-        Message::new("errors.unchanged.orbit_line_no_slot").arg("id", id.to_string()),
-    ))
 }
 
 /// Whether a new entry ends its coordinate with `randomized=no`: as the table's first live
@@ -269,9 +223,8 @@ pub(crate) fn remove_lines(
 
 /// Carry to `orbit` the lines system `from` lists at `old`'s orbit about what it orbits, unless
 /// another body of `bodies`, `from`'s, shares that orbit or system `to` already lists a line at
-/// `orbit` about the same centre, and return the lines carried as they stood. A line moving to
-/// another system leaves `from`'s list for `to`'s. A player keeps a line for the body it was
-/// added for.
+/// `orbit` about the same centre, and return whether it carried any. A line moving to another
+/// system leaves `from`'s list for `to`'s. A player keeps a line for the body it was added for.
 pub(crate) fn carry_lines(
     plan: &mut Plan,
     doc: &Document,
@@ -279,7 +232,7 @@ pub(crate) fn carry_lines(
     bodies: &[Body],
     old: &Body,
     orbit: f64,
-) -> Result<Vec<Stood>, OpError> {
+) -> Result<bool, OpError> {
     let shared = bodies.iter().any(|b| {
         b.id != old.id
             && b.parent == old.parent
@@ -289,7 +242,7 @@ pub(crate) fn carry_lines(
         .iter()
         .any(|stood| stood.line.at(orbit, old.parent));
     if shared || taken || (from == to && coord(orbit) == coord(old.orbit)) {
-        return Ok(Vec::new());
+        return Ok(false);
     }
     let carried: Vec<Stood> = system_lines(doc, from)?
         .into_iter()
@@ -307,7 +260,7 @@ pub(crate) fn carry_lines(
         plan.stale(Subject::System(from));
         plan.stale(Subject::System(to));
     }
-    Ok(carried)
+    Ok(!carried.is_empty())
 }
 
 /// Point the lines system `old` lists about its bodies at its new id, `new`.

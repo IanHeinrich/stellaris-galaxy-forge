@@ -15,7 +15,7 @@ use crate::format::save::write::remove_system::check_added;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{check_name, named};
-use crate::ops::{Op, OpError, Plan, Planned};
+use crate::ops::{OpError, Plan};
 use crate::projections::name::variable_values;
 use crate::session::Session;
 
@@ -27,7 +27,7 @@ pub(crate) fn plan_rename(
     s: &Session,
     id: u32,
     name: &str,
-) -> Result<Planned, OpError> {
+) -> Result<Message, OpError> {
     check_added(s, id)?;
     check_name(name)?;
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
@@ -41,15 +41,9 @@ pub(crate) fn plan_rename(
     }
     rename_entries(plan, s, id, &old, name)?;
     swap_name(plan, s, id, &old, name)?;
-    Ok(Planned {
-        description: Message::new("ops.renamed")
-            .arg("old", named(&s.graph, id))
-            .arg("new", name),
-        inverse: Op::RenameSystem {
-            system: id,
-            name: old,
-        },
-    })
+    Ok(Message::new("ops.renamed")
+        .arg("old", named(&s.graph, id))
+        .arg("new", name))
 }
 
 /// Write `new` for `old` in system `id`'s name and in each of its bodies' names.

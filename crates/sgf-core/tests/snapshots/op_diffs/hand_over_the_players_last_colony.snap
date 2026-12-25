@@ -3,31 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Handed Sol #217 from empire #0 to empire #1, with 1 colony
-inverse: RestoreEntities "Undid: Handed Sol #217 from empire #0 to empire #1, with 1 colony"
-  Planet 0 (528 bytes)
-  Planet 3 (745 bytes)
-  Planet 14 (558 bytes)
-  Planet 16 (524 bytes)
-  Planet 17 (661 bytes)
-  Planet 19 (525 bytes)
-  Country 0 (89103 bytes)
-  Country 1 (95182 bytes)
-  Colony 0 (3534 bytes)
-  Army 60 (392 bytes)
-  Army 61 (392 bytes)
-  Army 62 (392 bytes)
-  Army 63 (392 bytes)
-  Army 64 (392 bytes)
-  ConstructionQueue 0 (107 bytes)
-  ConstructionQueue 1 (105 bytes)
-  ConstructionQueue 2 (109 bytes)
-  ConstructionQueue 3 (106 bytes)
-  ConstructionQueue 172 (126 bytes)
-  ConstructionQueue 185 (127 bytes)
-  ConstructionQueue 187 (127 bytes)
-  ConstructionQueue 188 (127 bytes)
-  ConstructionQueue 190 (127 bytes)
-  Leader 190 (971 bytes)
 
 --- gamestate
 +++ gamestate

@@ -1,9 +1,9 @@
 //! One op of every `Op` variant, as the sample save and a scenario each take it: the list
 //! the tests of a property of the whole enum run over.
 use sgf_core::ops::{
-    EventTargetOf, HabitatPlacement, LanePair, NewBody, NewHabitat, NewMegastructure,
-    NewMegastructurePlace, NewPlanet, NewRingWorld, Op, RingQuadrant, RingRow, RingSegment,
-    ScriptVariable, SystemMove, TimedModifier,
+    LanePair, NewBody, NewHabitat, NewMegastructure, NewMegastructurePlace, NewPlanet,
+    NewRingWorld, Op, RingQuadrant, RingRow, RingSegment, ScriptVariable, SystemMove,
+    TimedModifier,
 };
 use sgf_core::projections::galaxy::{PaintSpawnKind, SpawnScript};
 use sgf_core::session::Session;
@@ -66,33 +66,6 @@ impl Example {
             save: Some(op),
             scenario: None,
             open_save: super::open_4_6,
-        }
-    }
-
-    /// A save example that needs a body added to the 4.5 sample in the session.
-    fn added_body(op: Op) -> Self {
-        Self {
-            save: Some(op),
-            scenario: None,
-            open_save: save_4_5_with_added_body,
-        }
-    }
-
-    /// A save example that needs a ring world added to the 4.5 sample in the session.
-    fn added_ring_world(op: Op) -> Self {
-        Self {
-            save: Some(op),
-            scenario: None,
-            open_save: save_4_5_with_added_ring_world,
-        }
-    }
-
-    /// A save example that needs [`ADDED_EVENT_TARGET`] saved on the sample in the session.
-    fn added_event_target(op: Op) -> Self {
-        Self {
-            save: Some(op),
-            scenario: None,
-            open_save: save_with_added_event_target,
         }
     }
 
@@ -191,35 +164,6 @@ pub fn save_4_5() -> Session {
     super::open_4_5()
 }
 
-/// The 4.5 sample with [`meissa_v`] added to Meissa as planet [`ADDED_BODY`].
-pub fn save_4_5_with_added_body() -> Session {
-    static ADDED: LazyLock<Mutex<Session>> = LazyLock::new(|| {
-        let mut session = save_4_5();
-        session.apply(meissa_v()).expect("add Meissa V");
-        Mutex::new(session)
-    });
-    held(&ADDED).clone()
-}
-
-/// The global event target the session of [`save_with_added_event_target`] saved.
-pub const ADDED_EVENT_TARGET: &str = "sgf_example_target";
-
-/// The sample save with [`ADDED_EVENT_TARGET`] saved on planet 749.
-pub fn save_with_added_event_target() -> Session {
-    static ADDED: LazyLock<Mutex<Session>> = LazyLock::new(|| {
-        let mut session = save();
-        let target = EventTargetOf::Body { body: 749 };
-        session
-            .apply(Op::AddEventTarget {
-                name: ADDED_EVENT_TARGET.to_owned(),
-                target,
-            })
-            .expect("save the target");
-        Mutex::new(session)
-    });
-    held(&ADDED).clone()
-}
-
 /// The 4.5 sample with [`sol_nexus`] added as row [`ADDED_MEGASTRUCTURE`].
 pub fn save_4_5_with_added_megastructure() -> Session {
     static ADDED: LazyLock<Mutex<Session>> = LazyLock::new(|| {
@@ -274,7 +218,6 @@ pub fn sol_shipyard() -> Op {
                 },
                 name: "Processing Ring".to_owned(),
                 model: Some("mammalian_01_planetary_ring_game_01_entity".to_owned()),
-                picture: None,
                 flags: [
                     "giga_equatorial_shipyard",
                     "forbid_guillis_planet_modifiers",
@@ -308,7 +251,6 @@ pub fn sol_habitat() -> Op {
                 },
                 name: "HABITAT_PLANET_NAME".to_owned(),
                 model: Some("mammalian_01_habitat_phase_03_entity".to_owned()),
-                picture: None,
                 flags: ["megastructure", "habitat", "habitat_level_1"]
                     .map(str::to_owned)
                     .to_vec(),
@@ -316,7 +258,6 @@ pub fn sol_habitat() -> Op {
             },
             system_name: Some("prev.solar_system.GetName".to_owned()),
             orbital: None,
-            placed: HabitatPlacement::AtAngle,
         },
     }
 }
@@ -346,7 +287,6 @@ fn segment(
             },
             name: name.to_owned(),
             model: model.map(|stem| format!("mammalian_01_{stem}")),
-            picture: None,
             flags: flags.iter().map(|f| (*f).to_owned()).collect(),
             modifiers: Vec::new(),
         },
@@ -461,7 +401,6 @@ fn titanic_quadrant(at: f64, habitable: &str) -> RingQuadrant {
             },
             name: name.to_owned(),
             model: Some(format!("mammalian_01_titanic_{model}_sector_entity")),
-            picture: None,
             flags: flags.iter().map(|f| (*f).to_owned()).collect(),
             modifiers: Vec::new(),
         },
@@ -574,25 +513,16 @@ pub fn chors_ring(owner: Option<u32>) -> Op {
     }
 }
 
-/// The 4.5 sample with [`chors_ring`] added for country 0, and the op that takes it out,
-/// built once per binary.
-static ADDED_RING_WORLD: LazyLock<Mutex<(Session, Op)>> = LazyLock::new(|| {
-    let mut session = save_4_5();
-    let removal = session
-        .apply(chors_ring(Some(0)))
-        .expect("add the ring world")
-        .inverse;
-    Mutex::new((session, removal))
-});
-
-/// The 4.5 sample with [`chors_ring`] added for country 0.
+/// The 4.5 sample with [`chors_ring`] added for country 0, built once per binary.
 pub fn save_4_5_with_added_ring_world() -> Session {
-    held(&ADDED_RING_WORLD).0.clone()
-}
-
-/// The inverse of [`chors_ring`] for country 0 on the 4.5 sample.
-pub fn chors_ring_removal() -> Op {
-    held(&ADDED_RING_WORLD).1.clone()
+    static ADDED: LazyLock<Mutex<Session>> = LazyLock::new(|| {
+        let mut session = save_4_5();
+        session
+            .apply(chors_ring(Some(0)))
+            .expect("add the ring world");
+        Mutex::new(session)
+    });
+    held(&ADDED).clone()
 }
 
 /// The id the 4.5 sample's first added planet takes: dead slot 57, one generation on.

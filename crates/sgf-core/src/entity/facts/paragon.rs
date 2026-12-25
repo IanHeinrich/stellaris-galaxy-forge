@@ -8,7 +8,7 @@ use crate::entity::facts::leader::{died, owned_text, row};
 use crate::entity::facts::reference;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::rows;
-use crate::format::save::write::restore::Found;
+use crate::format::save::write::table_rows::Found;
 use crate::format::save::{event_chains, event_targets, pending_events};
 use crate::keys;
 use crate::ops::SavedTable;

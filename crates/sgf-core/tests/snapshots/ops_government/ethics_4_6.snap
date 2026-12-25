@@ -3,7 +3,6 @@ source: crates/sgf-core/tests/common/mod.rs
 expression: value
 ---
 Changed Red Giant Empire #0's ethics from ethic_authoritarian, ethic_militarist and ethic_spiritualist to ethic_a_mods_own
-inverse: SetEmpireEthics { country: 0, ethics: ["ethic_authoritarian", "ethic_militarist", "ethic_spiritualist"] }
 
 --- gamestate
 +++ gamestate

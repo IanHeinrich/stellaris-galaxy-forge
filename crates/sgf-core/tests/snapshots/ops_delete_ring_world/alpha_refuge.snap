@@ -4,7 +4,6 @@ expression: value
 ---
 Deleted the ring world in Alpha Refuge #246, with 9 planets, 1 section and 3 colonies, and left 3 fleets orbiting its star
 details stale: [246, 672]
-inverse: Restored the ring world in Alpha Refuge #246
 
   System: 246
   Planet: 623 624 625 626 627 628 629 630 631
