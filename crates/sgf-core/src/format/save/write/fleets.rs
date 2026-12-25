@@ -9,12 +9,13 @@ use crate::document::Document;
 use crate::emit::coord;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Row, Table, rows_containing, rows_where};
+use crate::format::save::colony::colony_of;
 use crate::format::save::galaxy::fleets::{IDLE, position, record};
 use crate::format::save::write::id_list::{Emptied, append, append_in, held, unlist};
 use crate::format::save::write::move_fleet::stand_down;
 use crate::format::save::write::place;
 use crate::format::save::write::table_rows::{IdLines, live};
-use crate::format::save::write::teardown::{StarbaseTeardown, some_id, some_ids};
+use crate::format::save::write::teardown::{StarbaseTeardown, some_ids};
 use crate::format::save::{entity, entity_at, system_statement};
 use crate::keys;
 use crate::message::Message;
@@ -275,7 +276,7 @@ pub(crate) fn move_fleets(
         for ship in some_ids(&found.node, keys::SHIPS, found.src) {
             ships.push(ship);
             if let Some(ship) = live(&s.doc, SavedTable::Ship, ship)? {
-                colonies.extend(some_id(&ship.node, keys::COLONY, ship.src));
+                colonies.extend(colony_of(&s.doc, &ship.node, ship.src));
             }
         }
     }

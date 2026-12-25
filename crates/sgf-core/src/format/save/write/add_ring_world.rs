@@ -10,6 +10,7 @@ use crate::cst::Node;
 use crate::entity::facts::megastructure;
 use crate::format::save::added::rows;
 use crate::format::save::alloc::SlotTable;
+use crate::format::save::colony::colony_of;
 use crate::format::save::ring_world::{RING_SLACK, is_segment};
 use crate::format::save::write::bodies::{Stored, frame, grow_past};
 use crate::format::save::write::flags::{add_flags, today};
@@ -215,7 +216,7 @@ pub(crate) fn clearing(s: &Session, system: u32) -> Result<RingWorldClearing, Op
     let mut starbase_bodies = Vec::new();
     for &id in &going {
         let (node, src) = planet_entity(&s.doc, id)?;
-        if read::scalar_u32(&node, keys::COLONY, src).is_some() {
+        if colony_of(&s.doc, &node, src).is_some() {
             colonies.push(id);
         } else if some_id(&node, keys::ORBITAL_DEFENCE, src).is_some() {
             starbase_bodies.push(id);

@@ -7,6 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::document::Document;
+use crate::format::save::colony::colony_of;
 use crate::format::save::galaxy::fleets::position;
 use crate::format::save::read_spec::bodies as listed;
 use crate::format::save::write::delete_fleet::{FleetDeletion, counts, remove};
@@ -441,7 +442,7 @@ impl Holdings {
             held.fleets
                 .extend(station.filter(|&f| owns(f) && stationed(s, f, system)));
             let controller = some_id(&node, keys::CONTROLLER, src);
-            let colony = some_id(&node, keys::COLONY, src);
+            let colony = colony_of(doc, &node, src);
             let mut occupier = None;
             if let Some(colony) = colony {
                 if some_id(&node, keys::OWNER, src) != Some(owner) {
@@ -560,10 +561,10 @@ impl Holdings {
                 let Some(ship) = live(doc, SavedTable::Ship, ship)? else {
                     continue;
                 };
-                let aboard = [keys::COLONY, keys::ARMY, keys::LEADER];
-                if aboard
-                    .into_iter()
-                    .any(|key| some_id(&ship.node, key, ship.src).is_some())
+                if colony_of(doc, &ship.node, ship.src).is_some()
+                    || [keys::ARMY, keys::LEADER]
+                        .into_iter()
+                        .any(|key| some_id(&ship.node, key, ship.src).is_some())
                 {
                     return Ok(true);
                 }

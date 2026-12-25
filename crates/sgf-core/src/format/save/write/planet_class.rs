@@ -15,6 +15,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::quoted;
 use crate::entity::ColonyLoss;
+use crate::format::save::colony::colony_of;
 use crate::format::save::planet_entity;
 use crate::format::save::write::id_list::{Emptied, unlist};
 use crate::format::save::write::megastructure_links::names_holder;
@@ -99,8 +100,8 @@ pub(crate) fn plan_set(
     if names_holder(&s.doc, id, &node, src)? {
         return Err(OpError::MegastructureClass(id));
     }
-    let colony = some_id(&node, keys::COLONY, src);
-    if colony.is_some()
+    let colonised = colony_of(&s.doc, &node, src).is_some();
+    if colonised
         && !built
         && let Some(rule) = [from, to]
             .into_iter()
@@ -181,7 +182,7 @@ impl<'a> Districts<'a> {
         planet_src: &[u8],
         changes: &'a [DistrictChange],
     ) -> Result<Option<Self>, OpError> {
-        let Some(colony) = some_id(planet, keys::COLONY, planet_src) else {
+        let Some(colony) = colony_of(doc, planet, planet_src) else {
             return Ok(None);
         };
         let Some(Found { anchor, node, src }) = live(doc, SavedTable::Colony, colony)? else {

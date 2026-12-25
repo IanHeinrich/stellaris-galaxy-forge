@@ -1,0 +1,133 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Deleted planet #3732 and its moon
+
+--- gamestate
++++ gamestate
+@@ -116023,8 +116023,6 @@
+ 		planet=3729
+ 		planet=3730
+ 		planet=3731
+-		planet=3732
+-		planet=3733
+ 		star_class="sc_binary_9"
+ 		hyperlane=
+ 		{
+@@ -370165,113 +370163,8 @@
+ 			entity=2
+ 			surveyed_by=16777220
+ 		}
+-		3732=
+-		{
+-			colony=74
+-			planet_class="pc_savannah"
+-			planet_size=17
+-			original_owner=16777225
+-			carrier_binary_flags=1
+-			name=
+-			{
+-				key="ART2_PLANET_Vurl-Qalp"
+-			}
+-			binary_flags=68
+-			coordinate=
+-			{
+-				x=-118.4625
+-				y=53.6848
+-				origin=365
+-				randomized=no
+-			}
+-			orbit=130
+-			last_bombardment=			"0.01.01"
+-			moons=
+-			{
+-				3733 
+-			}
+-			planet_orbitals=
+-			{
+-				0=50333352
+-			}
+-			bombardment_damage=0
+-			entity=0
+-			surveyed_by=16777220
+-			deposits=
+-			{
+-				2249 2250 2251 2252 2253 2254 2256 2257 2258 
+-			}
+-		}
+-		3733=
+-		{
+-			planet_class="pc_toxic"
+-			planet_size=7
+-			carrier_binary_flags=1
+-			build_queue=3795
+-			name=
+-			{
+-				key="SUBPLANET_NAME_FORMAT"
+-				variables=
+-				{
+-					
+-					{
+-						key="PARENT"
+-						value=
+-						{
+-							key="PLANET_NAME_FORMAT"
+-							variables=
+-							{
+-								
+-								{
+-									key="PARENT"
+-									value=
+-									{
+-										key="Porabim"
+-									}
+-								}
+- 
+-								{
+-									key="NUMERAL"
+-									value=
+-									{
+-										key="III"
+-										literal=yes
+-									}
+-								}
+- 
+-							}
+-						}
+-					}
+- 
+-					{
+-						key="NUMERAL"
+-						value=
+-						{
+-							key="a"
+-							literal=yes
+-						}
+-					}
+- 
+-				}
+-			}
+-			binary_flags=580
+-			coordinate=
+-			{
+-				x=-114.06015
+-				y=68.03995
+-				origin=365
+-				randomized=no
+-			}
+-			orbit=15
+-			last_bombardment=			"0.01.01"
+-			moon_of=3732
+-			planet_orbitals=
+-			{
+-			}
+-			bombardment_damage=0
+-			entity=2
+-			surveyed_by=16777220
+-		}
++		3732=none
++		3733=none
+ 		3734=
+ 		{
+ 			planet_class="pc_g_star"

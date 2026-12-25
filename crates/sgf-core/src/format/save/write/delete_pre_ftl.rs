@@ -7,6 +7,7 @@ use crate::NULL_ID;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows_where};
+use crate::format::save::colony::colony_of;
 use crate::format::save::write::delete_fleet::FleetDeletion;
 use crate::format::save::write::deposits;
 use crate::format::save::write::flags::{add_flags, today};
@@ -112,7 +113,7 @@ fn colony_planets(doc: &Document, colonies: &[u32]) -> Result<Vec<(u32, u32)>, O
     Ok(planets
         .iter()
         .filter_map(|planet| {
-            let colony = some_id(&planet.node, keys::COLONY, planet.src)?;
+            let colony = colony_of(doc, &planet.node, planet.src)?;
             colonies.contains(&colony).then_some((colony, planet.id))
         })
         .collect())

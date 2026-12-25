@@ -21,6 +21,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::system::MOON_FLAG;
 use crate::entity::views::EntityKind;
+use crate::format::save::colony::colony_of;
 use crate::format::save::dig_sites::{self, DigSite};
 use crate::format::save::ring_world;
 use crate::format::save::write::add_habitat::{HABITAT, HAS_HABITAT, is_habitat};
@@ -63,9 +64,6 @@ pub(crate) fn plan_remove_colony(
     planet: u32,
 ) -> Result<Message, OpError> {
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, planet)?;
-    if read::scalar_u32(&node, keys::COLONY, src).is_none() {
-        return Err(OpError::NoColony(planet));
-    }
     let teardown = Teardown::read(s, planet, system, &node, src)?;
     let refuse = |reason: Message| OpError::ColonyKept {
         body: planet,
@@ -177,10 +175,13 @@ impl Deletion {
             let (node, src) = planet_entity(&s.doc, id)?;
             let refuse = |reason: Message| OpError::PlanetKept { body: id, reason };
             let primary = frame.first().is_some_and(|primary| primary.id == id);
-            if scope != Scope::System && is_star(role(&node, src, primary, s.star_classes())) {
+            if scope != Scope::System
+                && is_star(role(&s.doc, &node, src, primary, s.star_classes()))
+            {
                 return Err(star_refused(&node, src, id, StarEdit::Delete));
             }
-            if read::scalar_u32(&node, keys::COLONY, src).is_some() {
+            let colonised = colony_of(&s.doc, &node, src).is_some();
+            if colonised {
                 teardowns.push(match scope {
                     Scope::System => Teardown::read_whole(s, id, system, &node, src)?,
                     Scope::Body | Scope::Ring => Teardown::read(s, id, system, &node, src)?,
@@ -202,7 +203,7 @@ impl Deletion {
                     dead: fleet_records(&s.doc, fleet)?,
                 });
             } else if let Some(country) = controller
-                && read::scalar_u32(&node, keys::COLONY, src).is_none()
+                && !colonised
             {
                 controlled.push((country, id));
             }

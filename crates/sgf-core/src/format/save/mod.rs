@@ -3,6 +3,7 @@
 mod abundance;
 pub(crate) mod added;
 pub(crate) mod alloc;
+pub(crate) mod colony;
 pub mod details;
 pub(crate) mod dig_sites;
 pub(crate) mod event_chains;

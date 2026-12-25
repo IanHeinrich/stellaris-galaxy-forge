@@ -17,6 +17,7 @@ use crate::entity::views::{
     PlanetPageDeposit, PlanetPageDigSite, PlanetPageDistrict, PlanetPageMoon, PlanetPageSpecies,
     PlanetPageTimedModifier,
 };
+use crate::format::save::colony::colony_of;
 use crate::format::save::dig_sites;
 use crate::keys;
 use crate::projections::galaxy::StarClasses;
@@ -34,6 +35,7 @@ pub(crate) struct PlanetFacts {
     /// `coordinate.origin`: the system the planet orbits in.
     pub origin: Option<u32>,
     pub moon_of: Option<u32>,
+    /// The colony it holds; `None` for one whose colony is gone, whatever id it kept.
     pub colony: Option<u32>,
     pub colonize_date: String,
     /// Deposit ids in save order; the caller turns them into `deposit` keys.
@@ -71,7 +73,7 @@ pub(crate) fn made_by_structure(node: &Node, src: &[u8]) -> bool {
         && !read::has_flag(node, src, keys::HAS_GALACTIC_HALL)
 }
 
-pub(crate) fn read(node: &Node, src: &[u8]) -> PlanetFacts {
+pub(crate) fn read(doc: &Document, node: &Node, src: &[u8]) -> PlanetFacts {
     PlanetFacts {
         class: read::text(node, keys::PLANET_CLASS, src),
         size: read::scalar_u32(node, keys::PLANET_SIZE, src),
@@ -81,7 +83,7 @@ pub(crate) fn read(node: &Node, src: &[u8]) -> PlanetFacts {
         controller: reference(node, keys::CONTROLLER, src),
         origin: read::origin(node, src),
         moon_of: reference(node, keys::MOON_OF, src),
-        colony: reference(node, keys::COLONY, src),
+        colony: colony_of(doc, node, src),
         colonize_date: read::text(node, keys::COLONIZE_DATE, src),
         deposits: read::ids(node, keys::DEPOSITS, src),
         orbitals: count(node, keys::PLANET_ORBITALS, src),
@@ -276,7 +278,7 @@ fn surveyors(doc: &Document, id: u32, first: Option<u32>) -> Vec<u32> {
 
 /// Planet `id`'s own page, `node` being its `<id>=` statement in `src`.
 pub(crate) fn page(doc: &Document, id: u32, node: &Node, src: &[u8]) -> PlanetPage {
-    let facts = read(node, src);
+    let facts = read(doc, node, src);
     let addr = EntityAddr::new(EntityKind::Planet, id);
     PlanetPage {
         id,
@@ -352,7 +354,7 @@ fn moons(doc: &Document, ids: &[u32]) -> Vec<PlanetPageMoon> {
     ids.iter()
         .filter_map(|&id| {
             let (node, src) = other(doc, EntityAddr::new(EntityKind::Planet, id))?;
-            let moon = read(&node, src);
+            let moon = read(doc, &node, src);
             Some(PlanetPageMoon {
                 id,
                 name: moon.name,

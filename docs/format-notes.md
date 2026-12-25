@@ -526,8 +526,11 @@ for planets or deposits.
   tombstone at the next month, and the planet's `colony` keeps the id
   (4.6.2). A later colony takes the slot one generation on, and then the
   kept id has no row at all. 8 of 98 local saves have such an id, and none
-  has a standing colony that names a district without a row. The owner's
-  queues at the planet get
+  has a standing colony that names a district without a row. In
+  `4.5-late.sav` planet 4200 has `colony=155` and the slot holds colony
+  16777371, and in `4.6-late.sav` planet 3732 has `colony=74` and the slot
+  holds 16777290. The editor reads such a planet as uncolonised and leaves
+  the line. The owner's queues at the planet get
   `owner=4294967295`. The orbital ring's starbase and its `build_queue`
   become `=none`, and an event then places a ruined ring. When the
   editor removes a colony, it also tombstones the colony, its districts,
