@@ -16,7 +16,8 @@ use sgf_gamedata::views::SystemRoll;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{game_data, opened, with_open, with_scenario, with_session};
-use crate::state::{GameDataState, Held};
+use crate::state::document::Held;
+use crate::state::game_data::GameDataState;
 
 #[tauri::command]
 pub async fn get_special_systems<R: Runtime>(

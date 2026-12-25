@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-use sgf_app_lib::state::GameDataState;
+use sgf_app_lib::state::game_data::GameDataState;
 use sgf_app_lib::watch;
 use sgf_core::library::{UserDir, UserDirSource};
 use sgf_core::validate::{Issue, IssueCode};
@@ -337,12 +337,10 @@ fn game_data_loads_reports_unloads_and_survives_a_failed_load() {
 /// only starts with the same letters is not.
 #[test]
 fn the_guide_and_its_pages_are_links_the_app_opens() {
-    use sgf_app_lib::commands::{GUIDE_URL, is_guide_url};
+    use sgf_app_lib::links::{GUIDE_URL, is_ours};
 
-    assert!(is_guide_url(GUIDE_URL));
-    assert!(is_guide_url(&format!(
-        "{GUIDE_URL}safety/issues#overlapping"
-    )));
+    assert!(is_ours(GUIDE_URL));
+    assert!(is_ours(&format!("{GUIDE_URL}safety/issues#overlapping")));
     for url in [
         "https://ianheinrich.github.io/stellaris-galaxy-forge",
         "https://ianheinrich.github.io/stellaris-galaxy-forge.evil/",
@@ -351,7 +349,7 @@ fn the_guide_and_its_pages_are_links_the_app_opens() {
         "https://ianheinrich.github.io.evil.com/stellaris-galaxy-forge/",
         "https://evil.com/https://ianheinrich.github.io/stellaris-galaxy-forge/",
     ] {
-        assert!(!is_guide_url(url), "{url}");
+        assert!(!is_ours(url), "{url}");
         assert_eq!(
             kind(invoke::<()>(&webview(), "open_url", json!({ "url": url }))),
             ErrorKind::NotFound,
@@ -364,10 +362,10 @@ fn the_guide_and_its_pages_are_links_the_app_opens() {
 /// or reaches past the folder, is not.
 #[test]
 fn a_languages_app_text_on_github_is_a_link_the_app_opens() {
-    use sgf_app_lib::commands::{LOCALES_URL, is_locales_url};
+    use sgf_app_lib::links::{LOCALES_URL, is_ours};
 
-    assert!(is_locales_url(&format!("{LOCALES_URL}zh-Hans")));
-    assert!(is_locales_url(&format!("{LOCALES_URL}ru")));
+    assert!(is_ours(&format!("{LOCALES_URL}zh-Hans")));
+    assert!(is_ours(&format!("{LOCALES_URL}ru")));
     for url in [
         LOCALES_URL.to_owned(),
         format!("{LOCALES_URL}ru/../../../../secrets"),
@@ -375,7 +373,7 @@ fn a_languages_app_text_on_github_is_a_link_the_app_opens() {
         "https://github.com/IanHeinrich/stellaris-galaxy-forge/tree/main/app/src/localesru".into(),
         format!("https://evil.com/{LOCALES_URL}ru"),
     ] {
-        assert!(!is_locales_url(&url), "{url}");
+        assert!(!is_ours(&url), "{url}");
         assert_eq!(
             kind(invoke::<()>(&webview(), "open_url", json!({ "url": url }))),
             ErrorKind::NotFound,
@@ -386,16 +384,16 @@ fn a_languages_app_text_on_github_is_a_link_the_app_opens() {
 
 #[test]
 fn an_issue_on_github_is_a_link_the_app_opens() {
-    use sgf_app_lib::commands::{ISSUES_URL, is_issue_url};
+    use sgf_app_lib::links::{ISSUES_URL, is_ours};
 
-    assert!(is_issue_url(&format!("{ISSUES_URL}317")));
+    assert!(is_ours(&format!("{ISSUES_URL}317")));
     for url in [
         ISSUES_URL.to_owned(),
         format!("{ISSUES_URL}317/edit"),
         format!("{ISSUES_URL}new"),
         format!("https://evil.com/{ISSUES_URL}317"),
     ] {
-        assert!(!is_issue_url(&url), "{url}");
+        assert!(!is_ours(&url), "{url}");
         assert_eq!(
             kind(invoke::<()>(&webview(), "open_url", json!({ "url": url }))),
             ErrorKind::NotFound,

@@ -22,11 +22,6 @@ const WHY: &str = "why it is one subject";
 /// lines or files, and why it is that long.
 const OVERSIZED: &[(&str, usize, &str)] = &[
     ("app/src-tauri/src/bug_report/mod.rs", 600, FIRST_DAY),
-    (
-        "app/src-tauri/src/commands/gamedata.rs",
-        700,
-        "To be split by subject: names and texts, art, and catalogues.",
-    ),
     ("app/src-tauri/src/commands/session.rs", 600, FIRST_DAY),
     ("app/src-tauri/src/watch/mod.rs", 600, FIRST_DAY),
     ("app/src/App.css", 700, FIRST_DAY),
