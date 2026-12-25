@@ -1,12 +1,12 @@
 //! `ReplaceSystemFromSpec`, for the systems [`super::add_system`] wrote since the file was
 //! opened, in two steps. The first takes the old bodies out as a removal does, which
 //! frees their slots and asteroid names and uncounts its layout, and takes out the orbit
-//! lines about them, whose bodies' ids the new bodies may take. The second writes the new
-//! bodies as an add does, taking the lowest free slots, counts the new layout, and
-//! rewrites in place only what the spec owns in the system's entry: its name, `planet=`
-//! lines, star class, belts, flags, initializer and radii. Everything else stays as it
-//! stands, its position, lanes and what a nebula gave it among them, with its cloud moved
-//! beside the new star and retyped for its class.
+//! lines about them, whose bodies' ids the new bodies may take, and the megastructures
+//! added in the system. The second writes the new bodies as an add does, taking the lowest
+//! free slots, counts the new layout, and rewrites in place only what the spec owns in the
+//! system's entry: its name, `planet=` lines, star class, belts, flags, initializer and
+//! radii. Everything else stays as it stands, its position, lanes and what a nebula gave it
+//! among them, with its cloud moved beside the new star and retyped for its class.
 
 use std::collections::BTreeSet;
 
@@ -21,10 +21,11 @@ use crate::format::save::system_spec::{SystemSpec, polar};
 use crate::format::save::write::add_system::{
     self, Written, bodies, check_capped, check_contents, count_layout, flag_date, write_bodies,
 };
+use crate::format::save::write::added_contents::{self, Taken};
 use crate::format::save::write::footprint::Footprints;
 use crate::format::save::write::orbital_lines::remove_lines;
 use crate::format::save::write::remove_system::{
-    check_added, check_outpost, erase_bodies, return_asteroid_names, uncount,
+    check_added, check_outpost, return_asteroid_names, uncount,
 };
 use crate::format::save::write::rename_system::swap_name;
 use crate::keys;
@@ -47,7 +48,7 @@ pub(crate) fn plan_strip(
     let ids = BTreeSet::from([id]);
     let old_bodies = listed(&s.doc, id)?;
     remove_lines(plan, &s.doc, id, Some(&old_bodies))?;
-    erase_bodies(plan, s, &ids)?;
+    added_contents::take_out(plan, s, &ids, Taken::Contents)?;
     return_asteroid_names(plan, s, &ids)?;
     uncount(plan, s, &ids)?;
 

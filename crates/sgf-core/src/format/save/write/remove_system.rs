@@ -2,19 +2,19 @@
 //! wrote since the file was opened; a system the file held when it was opened is refused.
 //!
 //! What the add wrote comes out again: the `galactic_object` entry, each body's entry and
-//! its deposits' entries, where a tombstone's slot gets the tombstone back and an appended
+//! its deposits' entries, and the megastructures added in it, where a tombstone's slot gets the tombstone back and an appended
 //! slot below the end of its table becomes a tombstone, the lanes on
 //! the other ends, the nebula member lines, the count of a capped layout, the name taken
 //! from the pool of unused star or black hole names and the asteroids' names taken from the pool of
 //! asteroid names. `last_created_system` goes down by one per system removed, and back to
 //! what the file held once no added system is left. Every system
 //! added after the first one removed takes the id below its own for each removed before
-//! it, so the ids stay dense: its entry's key, its bodies' `coordinate.origin`, the origin
-//! of the fleets it lists in `fleet_presence` and of their ships, of the orbit lines it lists
-//! about its bodies, the lanes and the nebula member lines naming it, the nebula cloud it
-//! lists, a country's `visited_objects` and the event targets. Planet and deposit ids do not
-//! change. A removed system's orbit lines go too, and so do its id in `visited_objects`, the
-//! event targets naming it and what [`forget::bodies`] takes out for its bodies. Its nebula
+//! it, so the ids stay dense: its entry's key, its bodies' and its megastructures'
+//! `coordinate.origin`, the origin of the fleets it lists in `fleet_presence` and of their
+//! ships, of the orbit lines it lists about its bodies, the lanes and the nebula member lines
+//! naming it, the nebula cloud it lists, a country's `visited_objects` and the event targets.
+//! Planet, deposit and megastructure ids do not change. A removed system's orbit lines go too, and so do its id in `visited_objects`, the
+//! event targets naming it and what [`added_contents::take_out`] takes out of it. Its nebula
 //! cloud gives its slot back. A system with a wormhole pair is refused, whether it would be
 //! removed or renumbered.
 
@@ -22,9 +22,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::as_u32;
 use crate::entity::views::EntityKind;
-use crate::format::save::alloc::{self, SlotTable};
+use crate::format::save::alloc;
 use crate::format::save::galaxy::bypasses::natural_wormholes;
 use crate::format::save::read_spec::bodies;
+use crate::format::save::write::added_contents::{self, Taken};
 use crate::format::save::write::asteroid_names::{self, Pool};
 use crate::format::save::write::fleets::{move_fleet, present_fleets};
 use crate::format::save::write::footprint::Footprints;
@@ -32,7 +33,7 @@ use crate::format::save::write::initializer_counter::{self, counted};
 use crate::format::save::write::lanes::{remove_entries, retarget_entries};
 use crate::format::save::write::name_pool::{self, SYSTEM_POOLS};
 use crate::format::save::write::orbital_lines::{remove_lines, renumber_lines};
-use crate::format::save::write::{event_target, forget, visited};
+use crate::format::save::write::{event_target, visited};
 use crate::format::save::{check_version, entity, system_statement};
 use crate::keys;
 use crate::message::MessageArg;
@@ -64,17 +65,16 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<M
     for &id in &removed {
         remove_lines(plan, &s.doc, id, None)?;
     }
-    erase_systems(plan, s, &removed)?;
+    added_contents::take_out(plan, s, &removed, Taken::Whole)?;
     for &id in &removed {
+        let anchor = system_statement(&s.doc, id).ok_or(OpError::UnknownSystem(id))?;
+        plan.erase(&s.doc, Subject::System(id), anchor)?;
         plan.renumber(id, None);
     }
     for (&old, &new) in &renumber {
         plan.renumber(old, Some(new));
         renumber_lines(plan, &s.doc, old, new)?;
-        for planet in bodies(&s.doc, old)? {
-            plan.edit_planet(&s.doc, planet, new)?
-                .set_scalar(&[keys::COORDINATE, keys::ORIGIN], new.to_string())?;
-        }
+        added_contents::renumber(plan, s, old, new)?;
         for fleet in present_fleets(s, old)? {
             move_fleet(plan, s, fleet, [old, new], None)?;
         }
@@ -192,58 +192,6 @@ fn renumbering(
         }
     }
     Ok(renumber)
-}
-
-/// Take out each system's entry and its bodies' and their deposits' entries.
-fn erase_systems(plan: &mut Plan, s: &Session, ids: &BTreeSet<u32>) -> Result<(), OpError> {
-    let doc = &s.doc;
-    erase_bodies(plan, s, ids)?;
-    for &id in ids {
-        let anchor = system_statement(doc, id).ok_or(OpError::UnknownSystem(id))?;
-        plan.erase(doc, Subject::System(id), anchor)?;
-    }
-    Ok(())
-}
-
-/// Take out the entries of each system's bodies an op added, and their deposits'.
-pub(crate) fn erase_bodies(
-    plan: &mut Plan,
-    s: &Session,
-    ids: &BTreeSet<u32>,
-) -> Result<(), OpError> {
-    let doc = &s.doc;
-    let mut planets = SlotTable::planets(doc)?;
-    let mut deposits: Option<SlotTable> = None;
-    let mut freed = Vec::new();
-    for &id in ids {
-        for planet in bodies(doc, id)? {
-            let Some(slot) = doc.added().get(EntityKind::Planet, planet) else {
-                continue;
-            };
-            let subject = Subject::Planet {
-                id: planet,
-                system: id,
-            };
-            let (node, src) = entity(doc, subject, slot)?;
-            for deposit in read::ids(&node, keys::DEPOSITS, src) {
-                if let Some(held) = doc.added().get(EntityKind::Deposit, deposit) {
-                    let table = match &mut deposits {
-                        Some(table) => table,
-                        None => deposits.insert(SlotTable::deposits(doc)?),
-                    };
-                    table.free(plan, doc, Subject::Record(held), deposit, held)?;
-                }
-            }
-            planets.free(plan, doc, subject, planet, slot)?;
-            freed.push(planet);
-        }
-    }
-    forget::bodies(plan, s, ids, &freed)?;
-    planets.settle(plan, doc)?;
-    if let Some(deposits) = deposits {
-        deposits.settle(plan, doc)?;
-    }
-    Ok(())
 }
 
 /// Every surviving system's lanes: an entry to a removed system goes, and one to a

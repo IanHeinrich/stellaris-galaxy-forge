@@ -156,9 +156,9 @@ pub enum Op {
     /// A scenario system and every hyperlane statement naming it, `prevent_hyperlane` included.
     ///
     /// In a save, only a system [`Op::AddSystemFromSpec`] added since the file was opened, with its
-    /// bodies and lanes. The systems added after it take the id below their own, so that ids stay
-    /// dense. A system with a wormhole pair, whether removed or renumbered, is refused, and so is a
-    /// removed system a fleet of the save stands in.
+    /// bodies, megastructures and lanes. The systems added after it take the id below their own, so
+    /// that ids stay dense. A system with a wormhole pair, whether removed or renumbered, is
+    /// refused, and so is a removed system a fleet of the save stands in.
     RemoveSystem {
         system: u32,
     },
@@ -667,8 +667,8 @@ pub enum Op {
         line: u32,
     },
     /// A save system [`Op::AddSystemFromSpec`] added since the file was opened, rolled again in
-    /// place. Its id, position and lanes stay: the spec's `x`, `y` and `lanes` are ignored. Save
-    /// documents only.
+    /// place. Its id, position and lanes stay: the spec's `x`, `y` and `lanes` are ignored. The
+    /// megastructures added in it go with its old bodies. Save documents only.
     ReplaceSystemFromSpec {
         system: u32,
         spec: SystemSpec,

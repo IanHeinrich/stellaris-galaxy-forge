@@ -246,11 +246,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "Writes a planet and its moons and takes them out again; the checks and the names can move out.",
     ),
     (
-        "crates/sgf-core/src/format/save/write/add_megastructure.rs",
-        600,
-        "Writes one structure and takes it out again; connecting its gateway or relay can move out.",
-    ),
-    (
         "crates/sgf-core/src/format/save/write/add_ring_world.rs",
         600,
         FIRST_DAY,

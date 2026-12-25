@@ -97,7 +97,7 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, system: u32) -> Result<M
     system_kept::check(s, system, &planets)?;
     let contents = Contents::read(s, system, &planets)?;
     let gone = Gone {
-        system: Some(system),
+        systems: &[system],
         planets: &planets,
         bypasses: &contents.bypasses,
     };

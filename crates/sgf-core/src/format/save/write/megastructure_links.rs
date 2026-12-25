@@ -5,6 +5,8 @@
 //! A bypass row the file held is emptied and one an op wrote is erased. Either way nothing is
 //! left in the table, since a tombstone there shows a broken bypass on the galaxy map.
 
+use std::collections::BTreeSet;
+
 use crate::NULL_ID;
 use crate::Span;
 use crate::cst::Node;
@@ -328,7 +330,7 @@ pub(crate) fn unlink_beside(
             .collect()
     };
     for system in distinct(rows, |tied| tied.system) {
-        if gone.system == Some(system) {
+        if gone.systems.contains(&system) {
             continue;
         }
         unlist(
@@ -514,29 +516,26 @@ fn taken(
     Ok(spans)
 }
 
-/// Take bypass `bypass` of system `system` out: the row is emptied when the file held it and erased
-/// when an op wrote it, its id leaves the system's `bypasses` and every other bypass's
-/// `connections`, `active_connections` and `linked_to`. Each country's `usable_bypasses` and a
-/// fleet's `bypass_from` and `bypass_to` are left for the game, as a removed wormhole leaves them.
-pub(crate) fn drop_bypass(
+/// Take out `bypasses`, each a system's: the row is emptied when the file held it and erased when
+/// an op wrote it, its id leaves the system's `bypasses` and every other bypass's `connections`,
+/// `active_connections` and `linked_to`. Each country's `usable_bypasses` and a fleet's
+/// `bypass_from` and `bypass_to` are left for the game, as a removed wormhole leaves them. The
+/// other rows and the systems' lists that `gone` takes whole are left alone.
+pub(crate) fn drop_bypasses(
     plan: &mut Plan,
     s: &Session,
-    system: u32,
-    bypass: u32,
-) -> Result<(), OpError> {
-    drop_bypass_beside(plan, s, system, bypass, Gone::default())
-}
-
-/// [`drop_bypass`] but for the other rows and the system's list that `gone` takes whole.
-pub(crate) fn drop_bypass_beside(
-    plan: &mut Plan,
-    s: &Session,
-    system: u32,
-    bypass: u32,
+    bypasses: &[(u32, u32)],
     gone: Gone,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
-    if let Some(own) = row(doc, Table::Bypass, bypass)? {
+    let going: Vec<u32> = bypasses.iter().map(|&(_, bypass)| bypass).collect();
+    if going.is_empty() {
+        return Ok(());
+    }
+    for &bypass in &going {
+        let Some(own) = row(doc, Table::Bypass, bypass)? else {
+            continue;
+        };
         if doc.added().get(Table::Bypass, bypass).is_some() {
             plan.erase(doc, Subject::Record(own.anchor), own.anchor)?;
         } else {
@@ -544,40 +543,46 @@ pub(crate) fn drop_bypass_beside(
         }
     }
     for other in rows(doc, Table::Bypass)? {
-        if other.id == bypass
+        if going.contains(&other.id)
             || gone.bypasses.contains(&other.id)
-            || !names_bypass(&other.node, other.src, bypass)
+            || !names_bypass(&other.node, other.src, &going)
         {
             continue;
         }
         let edit = plan.edit_record(doc, other.anchor)?;
-        unlist(edit, keys::CONNECTIONS, &[bypass], Emptied::Drop)?;
-        unlist(edit, keys::ACTIVE_CONNECTIONS, &[bypass], Emptied::Drop)?;
+        unlist(edit, keys::CONNECTIONS, &going, Emptied::Drop)?;
+        unlist(edit, keys::ACTIVE_CONNECTIONS, &going, Emptied::Drop)?;
         let linked: Vec<Span> = edit
             .entity()?
             .find_all(keys::LINKED_TO, &edit.buf)
-            .filter(|key| key.scalar_str(&edit.buf).and_then(|t| t.parse().ok()) == Some(bypass))
+            .filter(|key| {
+                let to = key.scalar_str(&edit.buf).and_then(|t| t.parse().ok());
+                to.is_some_and(|to| going.contains(&to))
+            })
             .map(Node::span)
             .collect();
         for span in linked {
             edit.bytes().remove_statement(span);
         }
     }
-    if gone.system == Some(system) {
-        return Ok(());
+    let systems: BTreeSet<u32> = bypasses.iter().map(|&(system, _)| system).collect();
+    for system in systems.into_iter().filter(|id| !gone.systems.contains(id)) {
+        unlist(
+            plan.edit(doc, system)?,
+            keys::BYPASSES,
+            &going,
+            Emptied::Drop,
+        )?;
     }
-    unlist(
-        plan.edit(doc, system)?,
-        keys::BYPASSES,
-        &[bypass],
-        Emptied::Drop,
-    )?;
     Ok(())
 }
 
-/// Whether bypass row `node` names `bypass` as a connection or the other end of its link.
-fn names_bypass(node: &Node, src: &[u8], bypass: u32) -> bool {
-    read::ids(node, keys::CONNECTIONS, src).contains(&bypass)
-        || read::ids(node, keys::ACTIVE_CONNECTIONS, src).contains(&bypass)
-        || read::scalar_u32(node, keys::LINKED_TO, src) == Some(bypass)
+/// Whether bypass row `node` names one of `bypasses` as a connection or the other end of its
+/// link.
+fn names_bypass(node: &Node, src: &[u8], bypasses: &[u32]) -> bool {
+    let named = [keys::CONNECTIONS, keys::ACTIVE_CONNECTIONS]
+        .into_iter()
+        .flat_map(|key| read::ids(node, key, src))
+        .chain(read::scalar_u32(node, keys::LINKED_TO, src));
+    named.into_iter().any(|id| bypasses.contains(&id))
 }

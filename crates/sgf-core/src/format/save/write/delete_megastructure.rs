@@ -8,11 +8,11 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row};
-use crate::format::save::write::add_megastructure;
 use crate::format::save::write::dismantle::{self, TakenBack};
 use crate::format::save::write::megastructure_links::{
-    self, DELETED_BYPASS_KINDS, Takes, Tied, drop_bypass_beside, unlink_beside, unlist_elsewhere,
+    self, DELETED_BYPASS_KINDS, Takes, Tied, drop_bypasses, unlink_beside, unlist_elsewhere,
 };
+use crate::format::save::write::remove_megastructure;
 use crate::format::save::write::table_rows::{Gone, tombstoned};
 use crate::keys;
 use crate::message::Message;
@@ -61,7 +61,7 @@ pub(crate) fn plan_delete(
         dismantle::check(dismantle)?;
     }
     if doc.added().get(EntityKind::Megastructure, id).is_some() {
-        return add_megastructure::plan_remove(plan, s, id, marks);
+        return remove_megastructure::plan_remove(plan, s, id, marks);
     }
     let tied = megastructure_links::read(doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
@@ -142,12 +142,12 @@ pub(crate) fn write_rows(
         plan.replace(doc, Subject::Record(tied.anchor), tied.anchor, bytes)?;
     }
     unlink_beside(plan, s, rows, gone, takes)?;
+    let mut bypasses = Vec::new();
     for tied in rows {
         unlist_elsewhere(plan, s, tied.id, tied.planet, gone)?;
-        if let Some((bypass, _)) = live_bypass(doc, tied)? {
-            drop_bypass_beside(plan, s, system, bypass, gone)?;
-        }
+        bypasses.extend(live_bypass(doc, tied)?.map(|(bypass, _)| (system, bypass)));
     }
+    drop_bypasses(plan, s, &bypasses, gone)?;
     let dead: Vec<&Tied> = rows.iter().filter(|tied| tied.save_on_death).collect();
     log_deaths(plan, doc, &dead, system)
 }

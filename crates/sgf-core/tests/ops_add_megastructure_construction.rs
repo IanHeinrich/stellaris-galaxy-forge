@@ -10,7 +10,7 @@ use sgf_core::ops::{
 
 use crate::common;
 use crate::ops_add_megastructure::{add, at_point, flagging, on, remove};
-use common::diff::{round_trip, snapshot_step};
+use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{ALARI, open_4_5_edited};
 use common::{assert_refusals, current, entity_text, open_4_5};
 
@@ -280,6 +280,22 @@ fn a_furnace_removed_after_a_body_takes_back_the_deleted_bodys_deposit() {
     session.undo().expect("undo the delete");
     session.undo().expect("undo the add");
     assert_eq!(current(&session), session.doc().original());
+}
+
+/// A planet that has left the system keeps the modifier and the deposit it took with it.
+#[test]
+fn a_removed_furnace_leaves_a_planet_that_moved_away_as_it_is() {
+    let mut session = open_4_5();
+    session.apply(furnace()).expect("the furnace");
+    let away = Op::MoveBodyToSystem {
+        body: 12,
+        to: 408,
+        at: None,
+    };
+    session.apply(away).expect("the move");
+    let moved = entity_text(&session, EntityKind::Planet, 12);
+    consistent_step(&mut session, "the removal", remove(16));
+    assert_eq!(entity_text(&session, EntityKind::Planet, 12), moved);
 }
 
 /// Planet 12's `coordinate` has no `origin`, so the change of type cannot tell where it stands.

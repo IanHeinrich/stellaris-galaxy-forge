@@ -24,7 +24,9 @@ use crate::format::save::write::planet_entry::{
     body_is_star, list_moon, named_entity, named_planet, unlist_moon,
 };
 use crate::format::save::write::planet_modifier;
+use crate::format::save::write::remove_planet::check_planet;
 use crate::format::save::write::remove_system::return_asteroid_names_of;
+use crate::format::save::write::shared::FreedDeposits;
 use crate::format::save::write::{add_habitat, forget};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
@@ -364,7 +366,8 @@ pub(crate) fn body_name(name: NameTemplate) -> Option<BodyName> {
 /// goes, and so do its id in its planet's `moons`, the orbit lines about it and what
 /// [`forget::bodies`] takes out. An asteroid's name goes back to the pool it came from. An added
 /// habitat goes with its host's `habitat<id>` flag, and with its system's `has_habitat` flag once no
-/// habitat is left in it. The orbital added with the host's habitats goes with the last of them
+/// habitat is left in it. A planet a megastructure names is refused, as `DeleteBody` refuses one the
+/// file held. The orbital added with the host's habitats goes with the last of them
 /// added since the file was opened: the row the host names, added since then, when the host has
 /// `has_orbital`, with that flag. An orbital `AddMegastructure` added stays. Returns how many dig
 /// sites went.
@@ -387,6 +390,10 @@ pub(crate) fn take_out(
     if stored.iter().any(|b| b.body.parent == Some(planet)) {
         return Err(OpError::BodyHasMoons(planet));
     }
+    check_planet(s, planet, |reason| OpError::PlanetKept {
+        body: planet,
+        reason,
+    })?;
     let parent = own
         .body
         .parent
@@ -403,24 +410,17 @@ pub(crate) fn take_out(
 
     let subject = Subject::Planet { id: planet, system };
     let mut planets = SlotTable::planets(&s.doc)?;
-    let mut deposits: Option<SlotTable> = None;
+    let mut deposits = FreedDeposits::default();
     for deposit in held {
-        let Some(anchor) = s.doc.added().get(EntityKind::Deposit, deposit) else {
-            continue;
-        };
-        let table = match &mut deposits {
-            Some(table) => table,
-            None => deposits.insert(SlotTable::deposits(&s.doc)?),
-        };
-        table.free(plan, &s.doc, Subject::Record(anchor), deposit, anchor)?;
+        if let Some(anchor) = s.doc.added().get(EntityKind::Deposit, deposit) {
+            deposits.free(plan, &s.doc, deposit, anchor)?;
+        }
     }
     planets.free(plan, &s.doc, subject, planet, slot)?;
     planets.settle(plan, &s.doc)?;
     let sites = forget::bodies(plan, s, &BTreeSet::from([system]), &[planet])?;
     remove_lines(plan, &s.doc, system, Some(&[planet]))?;
-    if let Some(deposits) = deposits {
-        deposits.settle(plan, &s.doc)?;
-    }
+    deposits.settle(plan, &s.doc)?;
     unlist_planets(plan.edit(&s.doc, system)?, &[planet])?;
     return_asteroid_names_of(plan, s, &BTreeSet::from([planet]))?;
     if let Some(parent) = parent {

@@ -238,7 +238,7 @@ pub(crate) fn empty_end(
             Vec::new(),
         )?;
     }
-    if gone.system == Some(end.system) {
+    if gone.systems.contains(&end.system) {
         return Ok(());
     }
     let edit = plan.edit(doc, end.system)?;

@@ -1,6 +1,8 @@
 //! The helpers several writers share: an entry written in its slot, a new row's culture, a
 //! body tied to its megastructure, and where a body stands about its centre.
 
+use std::collections::BTreeSet;
+
 use crate::Span;
 use crate::cst::{self, Node};
 use crate::document::Document;
@@ -14,12 +16,49 @@ use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place::{self, insert_key};
 use crate::keys;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Edit, Emitted, OpError, Plan};
+use crate::ops::{Edit, Emitted, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::geometry::{Body, drawn_radius};
 use crate::projections::read;
 use crate::scan::Value;
 use crate::views::OrbitPlacement;
+
+/// The deposits an op added earlier that this one takes out, whichever writer finds them, their
+/// slots settled together.
+#[derive(Default)]
+pub(crate) struct FreedDeposits {
+    table: Option<SlotTable>,
+    ids: BTreeSet<u32>,
+}
+
+impl FreedDeposits {
+    /// Take out deposit `id`, which stands at `anchor`.
+    pub(crate) fn free(
+        &mut self,
+        plan: &mut Plan,
+        doc: &Document,
+        id: u32,
+        anchor: Anchor,
+    ) -> Result<(), OpError> {
+        let table = match &mut self.table {
+            Some(table) => table,
+            None => self.table.insert(SlotTable::deposits(doc)?),
+        };
+        self.ids.insert(id);
+        table.free(plan, doc, Subject::Record(anchor), id, anchor)
+    }
+
+    pub(crate) const fn ids(&self) -> &BTreeSet<u32> {
+        &self.ids
+    }
+
+    pub(crate) fn settle(self, plan: &mut Plan, doc: &Document) -> Result<(), OpError> {
+        if let Some(table) = self.table {
+            table.settle(plan, doc)?;
+        }
+        Ok(())
+    }
+}
 
 /// Write an entry where `slot` stands: in place of its tombstone, indented as that was,
 /// or at the end of `table`.

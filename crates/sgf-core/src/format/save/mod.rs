@@ -44,10 +44,10 @@ use crate::format::save::write::{
     deposits, dig_site, empire_name, event_target, flag, flags, galaxy_setting, government, gray,
     lanes, leader_edits, leader_roster, lgate, map_colors, move_fleet, move_megastructure,
     move_planet, move_system, nebula, paragon, planet_class, planet_entity, planet_landscape,
-    planet_modifier, planet_ring, planet_size, pre_ftl_age, precursor, remove_planet,
-    remove_system, rename_planet, rename_system, replace_system, set_date, set_megastructure_type,
-    species_traits, star_class, stored_resources, surveys, swap_system, system_height,
-    system_owner, visited, wormhole, wormhole_pair,
+    planet_modifier, planet_ring, planet_size, pre_ftl_age, precursor, remove_megastructure,
+    remove_planet, remove_system, rename_planet, rename_system, replace_system, set_date,
+    set_megastructure_type, species_traits, star_class, stored_resources, surveys, swap_system,
+    system_height, system_owner, visited, wormhole, wormhole_pair,
 };
 use crate::format::{self, Format};
 use crate::keys;
@@ -181,7 +181,8 @@ impl Format for Save {
             let (root, buf) = parsed_statement(doc, subject, self.statement(doc, subject)?)?;
             graph.refresh_bodies(id, &root, buf, doc)?;
         }
-        if writes_bypasses(doc, touched) {
+        // A gateway's link names its system, whose id a removal can change.
+        if writes_bypasses(doc, touched) || came_or_went {
             graph.refresh_bypasses(doc)?;
         }
         if records_in(doc, touched, keys::WAYSTATION_NETWORKS)
@@ -494,7 +495,7 @@ impl Format for Save {
                 add_megastructure::plan_add(plan, s, *system, spec)
             }
             Op::RemoveMegastructure { megastructure } => {
-                add_megastructure::plan_remove(plan, s, *megastructure, &BodyMarks::default())
+                remove_megastructure::plan_remove(plan, s, *megastructure, &BodyMarks::default())
             }
             Op::MoveMegastructure {
                 megastructure,
