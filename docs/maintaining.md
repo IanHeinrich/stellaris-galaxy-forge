@@ -83,9 +83,8 @@ Each of these is skipped when its variable is unset.
   `import.meta.glob`, because a glob expanded into a cached module goes
   stale when a file it matched moves.
 - A change that touches only documentation (the list is in
-  `scripts/docs-only.sh`) skips the build, and `ci-docs.yml` reports the
-  required checks as passed for it. For any other change it reports
-  nothing.
+  `scripts/docs-only.sh`) skips the `Lint` and `Test` jobs, and the
+  required `Checks` jobs pass without them.
 - `workshop/uploader` is its own Cargo package outside the workspace. The
   `Workshop uploader` workflow checks it when `workshop/` or
   `CHANGELOG.md` changes.
