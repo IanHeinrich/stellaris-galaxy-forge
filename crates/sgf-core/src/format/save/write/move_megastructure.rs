@@ -33,6 +33,27 @@ use crate::ops::{
 use crate::projections::read;
 use crate::session::Session;
 
+/// A save `megastructures` row moved within its system, the file's own or one `AddMegastructure`
+/// added. A row standing at a point of its own, such as a gateway, a Hyper Relay, an L-Gate or the
+/// Shroud Seal, goes to `MegastructurePlace::Free`: only its `coordinate.x` and `.y` are written,
+/// and its bypass and every link stay. A row tied to a body goes to `MegastructurePlace::Body`, at
+/// the body's point, or to `MegastructurePlace::Beside`, at a point of its own; the game keeps
+/// either point. Its own body again only changes its coordinate. Another body of the system becomes
+/// the row's `planet`, whatever other rows it holds: the old body loses the row's place in its
+/// `megastructures` list, or its `megastructure` key, which names the newest row left, and the
+/// flags and the model `DeleteMegastructure` takes with the same `marks`. The new body gets the
+/// key, in place of one naming another row, or a place last in the list, each of those flags on the
+/// old body that `marks` don't rule out for the row's type, with its date, unless the new body has
+/// it already, and an Arc Furnace's model in place of any of its own when the row hid its old body,
+/// unless the new body is a star, which keeps its model. An Arc Furnace is a row whose planet has
+/// that model and the flag `has_arc_furnace`, or on a star the flag alone. A row with no system, a
+/// ring world's row, a bypass other than a gateway, a relay or an L-Gate, a row at a point sent to
+/// a body or a row on a body sent to a free point, a row on the body it made, which has the planet
+/// flag `megastructure` without `has_galactic_hall_megastructure`, a row whose planet has the
+/// furnace's model without its flag sent to a star, a body outside the system, a row that leaves
+/// `has_orbital` sent to a body that has it, a move onto or off a body another row holds unless
+/// `marks` hold the type of every row on both bodies, a point that is not finite and the place it
+/// stands at already are refused.
 pub(crate) fn plan_move(
     plan: &mut Plan,
     s: &Session,

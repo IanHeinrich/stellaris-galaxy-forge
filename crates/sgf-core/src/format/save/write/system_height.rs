@@ -18,6 +18,9 @@ use crate::session::Session;
 /// hold.
 const LEAST_HEIGHT: &str = "0.00001";
 
+/// A system without one, as 3.x saves write them, gets it last in its `coordinate` block. A height
+/// that would be written as 0 is written as 0.00001, because the game reads 0 as unset and puts a
+/// height of its own in its place.
 pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,

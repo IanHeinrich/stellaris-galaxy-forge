@@ -43,6 +43,9 @@ pub(crate) const NAME_VAR: &str = "NAME";
 pub(crate) const PARENT_VAR: &str = "PARENT";
 pub(crate) const NUMERAL_VAR: &str = "NUMERAL";
 
+/// The system takes `last_created_system + 1`, which must be the number of systems the save holds,
+/// and takes that number when the counter holds the null id; planets and deposits take the lowest
+/// dead slot of their tables first.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,

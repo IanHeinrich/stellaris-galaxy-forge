@@ -510,10 +510,19 @@ pub(super) fn splice(
     spliced(buf, splices).map_err(|at| subject.parse_error(at, "edit ranges overlap"))
 }
 
-/// Apply `splices` to a copy of `buf`, in one pass. Ranges must not overlap, and the error is
-/// the offset where one does; insertions sharing an offset land in planning order.
+/// Apply `splices` to a copy of `buf`, in one pass. A deletion inside another goes with it,
+/// since two writers of a plan may each take out what is going. No other ranges may overlap,
+/// and the error is the offset where two do; insertions sharing an offset land in planning order.
 pub(crate) fn spliced(buf: &[u8], mut splices: Vec<Splice>) -> Result<Vec<u8>, usize> {
     splices.sort_by_key(|(r, _)| (r.start, r.end));
+    splices.dedup_by(|(next, text), (kept, kept_text)| {
+        let inside = next.end <= kept.end || next.start == kept.start;
+        let dropped = inside && text.is_empty() && kept_text.is_empty();
+        if dropped {
+            kept.end = kept.end.max(next.end);
+        }
+        dropped
+    });
     for pair in splices.windows(2) {
         if pair[0].0.end > pair[1].0.start {
             return Err(pair[1].0.start);
@@ -581,5 +590,27 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    /// `cde` goes with `bcdef` round it, whichever was planned first and however often. Text
+    /// written into what goes is still a mistake of the writer's.
+    #[test]
+    fn a_deletion_inside_another_is_dropped() {
+        let buf = b"abcdefgh";
+        let gone = |range: std::ops::Range<usize>| (range, Vec::new());
+        for splices in [
+            vec![gone(1..6), gone(2..5)],
+            vec![gone(2..5), gone(1..6)],
+            vec![gone(1..3), gone(1..6), gone(4..6)],
+            vec![gone(1..6), gone(1..6), gone(2..3), gone(4..5)],
+        ] {
+            let shown = format!("{splices:?}");
+            let out = splice(Subject::System(0), buf, splices).expect(&shown);
+            assert_eq!(out, b"agh", "{shown}");
+        }
+        for text in [(2..5, b"x".to_vec()), (3..3, b"x".to_vec())] {
+            let splices = vec![gone(1..6), text];
+            assert!(splice(Subject::System(0), buf, splices).is_err());
+        }
     }
 }

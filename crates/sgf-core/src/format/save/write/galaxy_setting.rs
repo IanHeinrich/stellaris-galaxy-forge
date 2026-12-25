@@ -282,6 +282,10 @@ fn line(setting: &GalaxySetting) -> Line<'_> {
     Line { key, name, value }
 }
 
+/// One setting in a save's top-level `galaxy` block, which the game goes on reading after the game
+/// has started: the value of its line, a word written as given and a number with up to five
+/// decimals. The rest of the block stays as it is, and a key the block lacks goes after its last
+/// entry.
 pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,

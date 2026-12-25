@@ -28,6 +28,28 @@ use crate::session::Session;
 /// Why a ring world's row is not deleted alone.
 pub(crate) const RING_ROW: &str = "errors.reason.ring_row_goes_whole";
 
+/// A `megastructures` row the file held, as the game leaves one it destroys: the row becomes
+/// `<id>=none`, and its id leaves its system's `megastructures` and its owner's
+/// `owned_megastructures`, each list going with its last id. Its body no longer names it, in its
+/// `megastructure` key or, from Stellaris 4.6, its `megastructures` list, nor does any other planet
+/// whose list kept its id. A 4.5 key naming it names the newest row left on the body instead: the
+/// last added since the file was opened, else the one with the highest id, a guess until a save the
+/// game wrote shows which. Alone on its body, the row takes the planet flags `has_megastructure`,
+/// `has_arc_furnace`, `ruined_orbital_ring_planet` and `has_orbital`, with a Galactic Hall's
+/// `has_galactic_hall_megastructure` and `megastructure` going with `has_megastructure`, and an Arc
+/// Furnace's `entity_name="invisible_turret_entity"`. Beside other rows it takes only a mark
+/// `marks` say its type leaves and every row left is known not to, so without `marks` a shared body
+/// keeps them all. A row with `save_on_death=1` is logged in `dead_mega_structure` as the game logs
+/// it: a `map` line from its id to a new `objects` entry holding its type and system. A row with a
+/// `gateway`, `relay_bypass`, `lgate` or `quantum_catapult` bypass takes it along: the bypass row
+/// is emptied, and its id leaves the system's `bypasses` and every other bypass's `connections`,
+/// `active_connections` and `linked_to`. Each country's `usable_bypasses` and a fleet's
+/// `bypass_from` and `bypass_to` are left for the game, as `RemoveWormholePair` leaves them. The
+/// system's and owner's flags stay. With `dismantle`, what the type's dismantle takes back goes
+/// too: each `timed_modifier` item of the system and its bodies naming one of its modifiers, each
+/// deposit of its types on those bodies, which becomes a tombstone and leaves its body's
+/// `deposits`, and each owner variable it lowers, unless that would take the variable below 0. A
+/// row upgrading goes with its `upgrade` block.
 pub(crate) fn plan_delete(
     plan: &mut Plan,
     s: &Session,

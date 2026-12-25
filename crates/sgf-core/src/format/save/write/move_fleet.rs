@@ -31,6 +31,17 @@ use crate::session::Session;
 /// A system and a point in it.
 type Point = (u32, (f64, f64));
 
+/// The fleet is left as the game leaves an idle fleet: `move_idle`, with no path, target or order.
+/// Its patrol (`auto_movement`) and its script's `actions` go too, because the game sends a fleet
+/// home for either, and a dig site or an astral rift it works holds no fleet, a rift still being
+/// explored keeping its progress for the next explorer. The fleet's coordinate and each ship's
+/// `coordinate` and `target_coordinate` take the point, the ships keeping their places about the
+/// fleet, and `combat.coordinate` the system. The fleet leaves the old system's `fleet_presence`
+/// for the new one's, and its ships the old one's `aura_presence` and `ftl_inhibitor_presence` for
+/// the new one's, as a colony aboard does `ship_colonies`. A fleet missing in action comes back
+/// from hyperspace, its `return_date` and `mia_from` cleared. Any fleet moves, a station's, a
+/// starbase's and one in combat among them, and a starbase whose fleet moves stays in its system's
+/// list.
 pub(crate) fn plan_move(
     plan: &mut Plan,
     s: &Session,

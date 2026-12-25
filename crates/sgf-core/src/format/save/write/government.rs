@@ -95,6 +95,8 @@ pub(crate) fn listed(node: &Node, key: &str, src: &[u8]) -> Vec<String> {
     block(node, key, src).map_or_else(Vec::new, |list| keys_of(items(list, src)))
 }
 
+/// What an empire believes: the whole set of its `ethos`, in the order given, each in the place of
+/// one it had, as `ethic="…"` lines or in the `ethics` list, whichever the save writes.
 pub(crate) fn plan_ethics(
     plan: &mut Plan,
     s: &Session,
@@ -271,6 +273,10 @@ pub(crate) fn write_government(edit: &mut Edit, new: &PreFtlGovernment) -> Resul
     Ok(())
 }
 
+/// A civic taken out of an empire's `government.civics`, and the list with its last. Where `seat`
+/// names the council seat the civic brings, that goes as the game takes it: its row of
+/// `council_positions` becomes a tombstone, its id and type leave the government's lists, and the
+/// leader who sat there loses its `council_location` and stays with the empire.
 pub(crate) fn plan_remove_civic(
     plan: &mut Plan,
     s: &Session,

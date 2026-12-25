@@ -21,7 +21,7 @@ use crate::format::save::planet_extras::PlanetExtras;
 use crate::format::scenario::index::{self as scenario, Changes, ScenarioIndex};
 use crate::keys;
 use crate::message::Message;
-use crate::overlay::{Anchor, Overlay, OverlayError};
+use crate::overlay::{Anchor, Content, Overlay, OverlayError};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index, ScanError, Value, key_name};
 use crate::validate::{Issue, Severity};
@@ -609,8 +609,8 @@ impl Document {
     pub fn replace(
         &mut self,
         anchor: impl Into<Anchor>,
-        bytes: Vec<u8>,
-    ) -> Result<Option<Vec<u8>>, OverlayError> {
+        bytes: impl Into<Content>,
+    ) -> Result<Option<Content>, OverlayError> {
         let anchor = anchor.into();
         self.in_bounds(anchor)?;
         self.forget(anchor);
@@ -618,13 +618,13 @@ impl Document {
     }
 
     /// Insert `bytes` at original offset `at`. See [`Overlay::insert`].
-    pub fn insert(&mut self, at: usize, bytes: Vec<u8>) -> Result<Anchor, OverlayError> {
+    pub fn insert(&mut self, at: usize, bytes: impl Into<Content>) -> Result<Anchor, OverlayError> {
         self.in_bounds(Span::new(at, at).into())?;
         self.overlay.insert(at, bytes)
     }
 
     /// Undo helper: put back `prev` or remove the slot when `None`. See [`Overlay::restore`].
-    pub fn restore(&mut self, anchor: impl Into<Anchor>, prev: Option<Vec<u8>>) {
+    pub fn restore(&mut self, anchor: impl Into<Anchor>, prev: Option<Content>) {
         let anchor = anchor.into();
         self.forget(anchor);
         self.overlay.restore(anchor, prev);

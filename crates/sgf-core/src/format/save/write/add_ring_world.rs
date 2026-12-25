@@ -68,6 +68,22 @@ const SEGMENT_POINTS: [(f64, (f64, f64)); 12] = [
 /// The `orbit` of a segment spawned round a row at [`SPAWN_RADIUS`].
 const SEGMENT_ORBIT: f64 = 45.20385;
 
+/// A ring world round the single star of save system `system`, as the game's build chain leaves one
+/// with each section at its own stage: each finished, restored or damaged section's planets written
+/// as `AddHabitat` writes a planet, round the system's centre with no `moon_of`, no owner and no
+/// colony, its flags dated the save's date and the habitable section's megastructure icon bit set;
+/// each frame or ruined section a `megastructures` row as `AddMegastructure` writes one, at its
+/// point and on no body, with its name, owned by `owner` when the row takes the owner and in its
+/// `graphical_culture` when it has one. The system lists the planets after its last `planet=` line
+/// and the rows in `megastructures`, the owner lists its rows in `owned_megastructures`, and the
+/// system gets each of `ring.system_flags` it lacks, each of `ring.system_variables` at its value,
+/// and the star each of `ring.star_flags` it lacks. Rows and segments on the base game's angles
+/// stand where the game's spawn lands, which overshoots the radius a little. Every other body and
+/// belt stays, and so does every other megastructure, a Dyson Sphere round the star included:
+/// `DeleteBody` and `RemoveBelt` in the same `Batch` clear the system first, as the game's frame
+/// does, after `DeleteMegastructure` for each row that names a body they delete; a ring world the
+/// system holds already stays. Each segment's timed modifiers are written with their days. The
+/// owner's country flags are not written. The inner radius grows when a segment lies past it.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -138,6 +154,8 @@ pub(crate) fn plan_add(
         })
         .collect();
     let row_ids = write_rows(plan, s, system, &rows)?;
+    plan.created().planets.extend(&written);
+    plan.created().megastructures.extend(&row_ids);
     let system_flags = missing_flags(s, system, &ring.system_flags)?;
     let lines: Vec<(&str, String)> = system_flags
         .iter()
@@ -196,6 +214,11 @@ pub(crate) fn plan_add(
     )
 }
 
+/// The ring world `AddRingWorld` wrote this session, taken out again: its planets and rows give
+/// their slots back as `RemoveBody` and `RemoveMegastructure` give them back, the system and the
+/// owner stop listing them, and the system and the star lose the flags the add gave them, and the
+/// system's variables go back to the values they held. A country that surveyed its planets no
+/// longer lists them, and the inverse doesn't put that back.
 pub(crate) fn plan_remove(
     plan: &mut Plan,
     s: &Session,

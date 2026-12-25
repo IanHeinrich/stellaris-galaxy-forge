@@ -28,6 +28,35 @@ use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable, Subject};
 use crate::overlay::Anchor;
 use crate::session::Session;
 
+/// To hand it over, the owner gives `country` what it holds there: the starbases' and orbital
+/// stations' fleets, out of its `owned_fleets` and `sensor_range_fleets` and into `country`'s, the
+/// last only for a fleet it listed there itself; its colonies, by the planet's `owner` and
+/// `controller`, both countries' `owned_planets`, `controlled_colonies` and `controlled_planets`,
+/// and the garrison armies; the uncolonised bodies it controls; and the construction queues it owns
+/// at any of them, with the `paying_country` of the items it queued there. The governors of those
+/// colonies and the leaders of those armies stay with it, posted nowhere, and keep a council seat.
+/// When its capital is handed over, the first colony left in its `owned_planets` takes the
+/// capital's place; with none left it loses its `capital`, and the game removes it within a day. A
+/// `country` without a `capital` gets the first colony it is handed as one. A colony another empire
+/// occupies goes to `country` too, leaves the occupier's lists and has its queues enabled, while
+/// the occupying armies are left to the game, which removes them on load. The game brings the
+/// sectors, the megastructures and the countries' `owned_megastructures` into line itself, so they
+/// are not written. Mobile fleets and what any other country holds in the system stay as they are,
+/// and so do military stations that are no starbase's, such as a marauder clan's void dwellings:
+/// fleets of `shipclass_military_station` that stay with their country.
+///
+/// To leave it to no empire, the op takes what the owner holds there: its starbases and orbital
+/// stations go as `DeleteFleet` takes them, which leaves the null id in the system's first place
+/// for a starbase and the owner in its `previous_owner`, and every body it still controls loses its
+/// `controller`. The sector and the megastructures are the game's to bring into line.
+///
+/// To give `country` a system no empire owns, the op builds it an outpost to its own outpost
+/// design: a starbase, first in the system's `starbases`, with its station ship and fleet beside
+/// the star, the first body the system lists, and its construction queue. The star names the
+/// country as its `controller` and the fleet as its `orbital_defence`, and the country lists both.
+/// A star where another country has a station keeps that country as its `controller`. The ship
+/// takes the full hull, shields and armour of another outpost of the empire, and the game works out
+/// their maximums.
 pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,

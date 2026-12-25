@@ -45,6 +45,20 @@ use crate::projections::read;
 use crate::session::Session;
 use crate::views::OrbitPlacement;
 
+/// A new planet, or a moon of the planet `spec.moon_of` names, in save system `system`, written as
+/// the game writes a body it spawns: its entry and its deposits' take the lowest dead slot of their
+/// tables one generation on, or the slot past the highest. It stands `at` its radius and angle
+/// about its parent's point, the system's centre for a planet, and the system lists it after its
+/// last `planet=` line. A moon gets `moon_of` and the moon bit, and its planet lists it in `moons`.
+/// The spec's moons follow it, each at its own placement about it, listed after it. Its model, its
+/// timed modifiers with their days and its planet features are written as the spec gives them, each
+/// modifier held to the rules of `AddBodyModifier`. Without a name in the spec, a planet takes the
+/// numeral after the highest of the system's numbered planets and a moon the letter after its
+/// planet's highest; the spec's moons are lettered a, b, … after it, but for those with a name. An
+/// asteroid takes a name from the save's pool of asteroid names, as an added system's asteroids do,
+/// and a fixed name key is written with the layout's bit. When the body lies past the system's
+/// `inner_radius`, that radius grows to its reach plus its margin. The game builds its construction
+/// queue when it loads, and nobody has surveyed it.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -146,6 +160,7 @@ pub(crate) fn plan_add(
     let listed: Vec<u32> = std::iter::once(id)
         .chain(moon_ids.iter().copied())
         .collect();
+    plan.created().planets.extend(&listed);
     list_planets(plan.edit(&s.doc, system)?, &listed)?;
     if let Some(parent) = spec.moon_of {
         list_moon(plan.edit_planet(&s.doc, parent, system)?, id)?;
@@ -356,6 +371,18 @@ pub(crate) fn body_name(name: NameTemplate) -> Option<BodyName> {
     })
 }
 
+/// A save planet or moon `AddBody` added since the file was opened, taken out again: its entry and
+/// its deposits' give their slots back as a removed system's bodies do, its `planet=` line goes,
+/// and so does its id from its planet's `moons` and from the surveys of every country, which the
+/// inverse doesn't put back. An asteroid's name goes back to the pool it came from. An added
+/// habitat goes with its host's `habitat<id>` flag, and with its system's `has_habitat` flag once
+/// no habitat is left in it. The orbital added with the host's habitats goes with the last of them
+/// added since the file was opened: the row the host names, added since then, when the host has
+/// `has_orbital`, with that flag. An orbital `AddMegastructure` added stays. Its inverse is the
+/// `AddHabitat` that adds it back at the angle it stood at, `HabitatPlacement::AtAngle`, with the
+/// orbital's culture when that is not its owner's. Any other planet that orbits a body without the
+/// moon bit, as `AddMegastructure` spawns one, inverts to the `AddSpawnedPlanet` that writes it
+/// back round that body as it stood.
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<Planned, OpError> {
     let (node, src) = planet_entity(&s.doc, planet)?;
     let Some(slot) = s.doc.added().get(EntityKind::Planet, planet) else {

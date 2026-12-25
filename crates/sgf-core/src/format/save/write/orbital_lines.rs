@@ -32,6 +32,9 @@ use crate::projections::geometry::{Body, STORED_ORBIT_SLACK};
 use crate::projections::read;
 use crate::session::Session;
 
+/// A line about the centre names the null id as its `moon_of` and stands at 0, 0; one about a body
+/// names the body, its point and the system. The coordinate ends `randomized=no` as the table's
+/// other entries do, or in a table with none as 3.x and 4.6 saves write it.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,

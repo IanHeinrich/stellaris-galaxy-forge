@@ -78,7 +78,8 @@ impl From<SessionError> for SgfError {
 #[derive(Debug, Clone, PartialEq)]
 pub struct OpResult {
     pub entry: HistoryEntry,
-    /// The op that undoes this one, as [`crate::ops::Applied::inverse`] describes it.
+    /// The op that undoes the one just applied. An undo and a redo give an empty batch,
+    /// because history undoes with the recorded bytes and keeps no such op.
     pub inverse: Op,
     /// The entities the op rewrote, sorted and deduplicated.
     pub subjects: Vec<Subject>,

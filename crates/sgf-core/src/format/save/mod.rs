@@ -587,7 +587,29 @@ impl Format for Save {
                 (from, to),
             ),
             Op::Batch { .. } => Err(OpError::NestedBatch),
-            _ => Err(OpError::Unsupported {
+            // A rotation reaches a format as the moves it is made of.
+            Op::RotateSystems { .. }
+            | Op::AddSystem { .. }
+            | Op::AddSystems { .. }
+            | Op::SetInitializer { .. }
+            | Op::SetHeaderField { .. }
+            | Op::SetHeaderKeys { .. }
+            | Op::SetHeaderList { .. }
+            | Op::SetSpawnWeight { .. }
+            | Op::SetSpawnScript { .. }
+            | Op::SetFeZone { .. }
+            | Op::SetWormholePair { .. }
+            | Op::SetWormholeEnds { .. }
+            | Op::SetFeLinks { .. }
+            | Op::SetFeLinkFlags { .. }
+            | Op::SetHomeSystem { .. }
+            | Op::PreventLane { .. }
+            | Op::AllowLane { .. }
+            | Op::AddAmbientObject { .. }
+            | Op::MoveAmbientObject { .. }
+            | Op::RemoveAmbientObject { .. }
+            | Op::AddSystemModifier { .. }
+            | Op::RemoveSystemModifier { .. } => Err(OpError::Unsupported {
                 op: Message::text(op.name()),
                 kind: DocumentKind::Save,
             }),

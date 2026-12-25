@@ -84,6 +84,7 @@ mod ops_bodies;
 mod ops_bodies_orbitals;
 mod ops_body_parents;
 mod ops_copy_planet;
+mod ops_created;
 mod ops_delete_fleet;
 mod ops_delete_megastructure;
 mod ops_delete_ring_world;

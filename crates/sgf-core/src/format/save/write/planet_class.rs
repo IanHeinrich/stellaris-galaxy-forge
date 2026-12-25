@@ -67,6 +67,13 @@ fn write_look(
     Ok(())
 }
 
+/// A save planet's class, written as the game's `change_pc` writes one: `planet_class` becomes
+/// `to`'s class, and `entity_name` and `picture` go, so the planet takes the new class's own model
+/// and landscape. `entity` becomes 0 when it is past the `models` `to` has, and stays otherwise.
+/// `binary_flags`, deposits, modifiers and the colony stay as they are. `look`, when given, is
+/// written in place of that model, index and landscape, and its index must be below the `models`
+/// `to` has: it is what the inverse carries, so that undoing a change puts back the look the planet
+/// had.
 pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,

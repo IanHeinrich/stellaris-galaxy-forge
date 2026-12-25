@@ -5,14 +5,15 @@ use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 
 use super::edit::{BufEdit, Edit, Splice, load, owns_line, parsed, splice, spliced};
-use super::values::{Recorded, Values, write_values};
+use super::values::{Recorded, Replaced, Values, write_values};
 use super::{Applied, Created, MetaEdit, Op, OpError, ParseAt, Subject, refresh, rollback};
 use crate::Span;
 use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::format;
+use crate::format::save::added::Written;
 use crate::message::Message;
-use crate::overlay::{Anchor, OverlayError};
+use crate::overlay::{Anchor, Content, OverlayError};
 use crate::session::Session;
 
 /// What a planner returns once it has planned its edits: an inverse cannot be forgotten.
@@ -72,6 +73,8 @@ pub(crate) struct Plan {
     stales: Vec<Subject>,
     /// See [`Self::created`].
     created: Created,
+    /// See [`Self::keep_written`].
+    written: Vec<(u32, Written)>,
 }
 
 impl Plan {
@@ -85,14 +88,20 @@ impl Plan {
             renumbered: Vec::new(),
             stales: Vec::new(),
             created: Created::default(),
+            written: Vec::new(),
         }
     }
 
-    /// What the op adds, filled by a writer that adds more than its inverse names, such as
-    /// a system's bodies or the orbital row beside a habitat; that writer lists all it adds.
-    /// Left empty, the op's [`Created`] is read from its inverse.
+    /// What the op adds: every writer of a system, planet, megastructure or ambient object
+    /// lists its id here.
     pub fn created(&mut self) -> &mut Created {
         &mut self.created
+    }
+
+    /// Keep `written`, what megastructure `id` was written with beyond what its row says, once
+    /// the plan commits.
+    pub fn keep_written(&mut self, id: u32, written: Written) {
+        self.written.push((id, written));
     }
 
     /// Record that system `old` is now `new`, or gone when `None`, once the plan commits.
@@ -281,7 +290,7 @@ impl Plan {
         self,
         session: &mut Session,
         op: Op,
-        planned: Planned,
+        description: Message,
     ) -> Result<Applied, OpError> {
         let meta = match self.meta {
             Some(meta) if !meta.splices.is_empty() => {
@@ -291,8 +300,7 @@ impl Plan {
             }
             _ => None,
         };
-        let mut before = Vec::new();
-        let mut after = Vec::new();
+        let mut slots = Vec::new();
         let mut touched = Vec::new();
         let mut replacements = Vec::new();
         for (subject, edit) in self.edits {
@@ -300,50 +308,61 @@ impl Plan {
                 continue;
             }
             let new_buf = splice(subject, &edit.buf, edit.splices)?;
-            replacements.push((subject, edit.stmt, new_buf));
+            replacements.push((subject, edit.stmt, Content::from(new_buf)));
         }
         for (subject, stmt, new_buf) in replacements {
             let replaced = match self.absorbed.get(&subject) {
                 Some(&inner) => absorb(&mut session.doc, inner).map(|prev| {
-                    before.push((inner, Recorded::Slot(Some(prev))));
-                    after.push((inner, Recorded::Slot(None)));
+                    slots.push(Replaced {
+                        slot: inner,
+                        before: Recorded::Slot(Some(prev)),
+                        after: Recorded::Slot(None),
+                    });
                 }),
                 None => Ok(()),
             }
             .and_then(|()| session.doc.replace(stmt, new_buf.clone()));
             match replaced {
                 Ok(prev) => {
-                    before.push((stmt, Recorded::Slot(prev)));
-                    after.push((stmt, Recorded::Slot(Some(new_buf))));
+                    slots.push(Replaced {
+                        slot: stmt,
+                        before: Recorded::Slot(prev),
+                        after: Recorded::Slot(Some(new_buf)),
+                    });
                     touched.push(subject);
                 }
                 Err(e) => {
-                    rollback(session, &before, &touched, None);
+                    rollback(session, &slots, &touched, None);
                     return Err(e.into());
                 }
             }
         }
         for (anchor, values) in self.rewrites {
             match write_values(&mut session.doc, anchor, &values) {
-                Ok(displaced) => {
-                    before.push((anchor, displaced));
-                    after.push((anchor, Recorded::Values(values)));
-                }
+                Ok(before) => slots.push(Replaced {
+                    slot: anchor,
+                    before,
+                    after: Recorded::Values(values),
+                }),
                 Err(e) => {
-                    rollback(session, &before, &touched, None);
+                    rollback(session, &slots, &touched, None);
                     return Err(e.into());
                 }
             }
         }
         for (what, at, bytes) in self.emits {
+            let bytes = Content::from(bytes);
             match session.doc.insert(at, bytes.clone()) {
                 Ok(anchor) => {
-                    before.push((anchor, Recorded::Slot(None)));
-                    after.push((anchor, Recorded::Slot(Some(bytes))));
+                    slots.push(Replaced {
+                        slot: anchor,
+                        before: Recorded::Slot(None),
+                        after: Recorded::Slot(Some(bytes)),
+                    });
                     touched.push(what.subject(anchor));
                 }
                 Err(e) => {
-                    rollback(session, &before, &touched, None);
+                    rollback(session, &slots, &touched, None);
                     return Err(e.into());
                 }
             }
@@ -353,7 +372,7 @@ impl Plan {
             &mut session.doc,
             &mut session.graph,
             &touched,
-            &slots(&before),
+            &anchors(&slots),
         ) {
             Ok(reassigned) => {
                 touched.extend(reassigned);
@@ -361,8 +380,13 @@ impl Plan {
                 touched.dedup();
             }
             Err(e) => {
-                rollback(session, &before, &touched, None);
+                rollback(session, &slots, &touched, None);
                 return Err(e);
+            }
+        }
+        if let Some(added) = session.doc.added_mut() {
+            for (id, written) in self.written {
+                added.keep_written(id, written);
             }
         }
         let meta = meta.map(|bytes| {
@@ -372,10 +396,8 @@ impl Plan {
         });
         Ok(Applied {
             op,
-            description: planned.description,
-            inverse: planned.inverse,
-            before,
-            after,
+            description,
+            slots,
             touched,
             renumbered: self.renumbered,
             meta,
@@ -393,15 +415,15 @@ struct Meta {
 }
 
 /// Take away the slot `inner`, returning its bytes, so the line enclosing it can have one.
-fn absorb(doc: &mut Document, inner: Anchor) -> Result<Vec<u8>, OverlayError> {
-    let prev = doc.current(inner)?.to_vec();
+fn absorb(doc: &mut Document, inner: Anchor) -> Result<Content, OverlayError> {
+    let prev = doc.current(inner)?.into();
     doc.restore(inner, None);
     Ok(prev)
 }
 
-/// The slots a record of displaced bytes names.
-pub(crate) fn slots(before: &[(Anchor, Recorded)]) -> Vec<Anchor> {
-    before.iter().map(|(anchor, _)| *anchor).collect()
+/// Where the slots an edit wrote stand.
+pub(crate) fn anchors(slots: &[Replaced]) -> Vec<Anchor> {
+    slots.iter().map(|replaced| replaced.slot).collect()
 }
 
 /// The statement holding the subject's bytes.

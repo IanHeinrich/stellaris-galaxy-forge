@@ -65,6 +65,19 @@ impl Precursor<'_> {
     }
 }
 
+/// The start of precursor `precursor`'s chain for save country `country`, as the precursor's intro
+/// leaves it when a survey fires it: each of `start.country_flags` on the country, dated the save's
+/// date, each of `start.global_flags` in the global flags, and for each of `start.event_chains` an
+/// `event_chain` record in the country's `events`, its scope the country alone. What `start.planet`
+/// places goes on planet `body`: the dig site as `AddDigSite` writes one, the deposit as
+/// `AddDeposit` does, the anomaly as `AddAnomaly` does, found by the country, `surveyed_by` naming
+/// the country with a site or an anomaly when the planet names nobody, so the game shows the site,
+/// the `prevent_anomaly` bit of `binary_flags`, and the flags on the planet, its system and the
+/// country, a flag named by a scope ending in that one's id, all dated the save's date. A country
+/// that holds other precursors keeps them, and is given this one beside them. One of
+/// `start.chosen_flags` on the country, a Lost Makers origin's choice of this precursor, lets it
+/// past the global flags, as the intro's trigger does; while any empire holds one, the global flags
+/// are the origin's and are not written.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -166,6 +179,14 @@ pub(crate) fn plan_add(
     })
 }
 
+/// What `AddPrecursor` writes, taken out: the start's country flags and global flags, the country's
+/// `event_chain` records of its chains, and what `start.planet` placed on planet `body`, or on the
+/// planet holding the start's dig site or anomaly when `body` is omitted: the site, a deposit of
+/// the type, the anomaly, and the flags. Refused once the chain has gone on
+/// (`OpError::PrecursorProgressed`): a counter of one of those records above 0, one of the chains
+/// or `start.progress_chains` begun or completed, one of `start.progress_flags` on the country, the
+/// dig site gone, dug, or past its first stage or clue, or the anomaly gone. The start's global
+/// flags stay while an empire holds one of `start.chosen_flags`.
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, p: &Precursor) -> Result<Planned, OpError> {
     let named = checked(s, p, "RemovePrecursor")?;
     let edit = plan.edit_country(&s.doc, p.country)?;

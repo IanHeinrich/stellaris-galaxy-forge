@@ -48,6 +48,14 @@ impl Stored {
     }
 }
 
+/// The body's `orbit` becomes the radius, and every moon under it moves by the same step with its
+/// own `orbit` kept. So does each fleet parked in orbit of a body that moves, one in the system's
+/// `fleet_presence` whose `movement_manager` is `move_idle` and names the body, with its ships and
+/// those docked at a starbase that moves; a fleet on its way stays. So does each `megastructures`
+/// row tied to such a body, and each orbit line drawn about one. A line at the body's old orbit
+/// takes its new one, unless another body shares the old or a line stands at the new. When the
+/// body now reaches further than the system did, or outside its `inner_radius`, that radius grows
+/// to the body's reach plus its margin.
 pub(crate) fn plan_move(
     plan: &mut Plan,
     s: &Session,
@@ -116,6 +124,8 @@ pub(crate) fn plan_move(
     grow(plan, s, system, &before, reach, description, inverse)
 }
 
+/// The body's `moon_of` and both parents' `moons` are written, and the moon bit of `binary_flags`
+/// is set for a moon and cleared otherwise.
 pub(crate) fn plan_parent(
     plan: &mut Plan,
     s: &Session,

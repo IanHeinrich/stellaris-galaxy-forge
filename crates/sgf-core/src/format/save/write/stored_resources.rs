@@ -36,6 +36,11 @@ pub(crate) fn read(entity: &Node, src: &[u8]) -> Option<Vec<ResourceAmount>> {
     Some(block.children().iter().filter_map(amount).collect())
 }
 
+/// What an empire has of one resource: the `<resource>=<amount>` line of its
+/// `modules.standard_economy_module.resources`, written to five decimals. An `amount` of 0 takes
+/// the line out, and the block with its last line, as the game writes neither. A line the block
+/// lacks goes after the last one it holds of `after`, else first, and a module with no block gets
+/// one.
 pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,

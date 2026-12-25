@@ -79,7 +79,7 @@ The document model. It knows nothing about a UI.
 | `keys.rs` | The statement keys the formats read |
 | **Editing** | |
 | `session/` | Holds the document, graph and history. `file.rs` opens, saves and restores, `edit.rs` applies, undoes and redoes, `journal.rs` tells which edits a save wrote, and the rest answer the reads the shell and CLI ask for. `Session::save(query)` hands out the save-only queries in `save.rs` (a system's construction site, where planets can move, copying and pasting planets, the op that adds a ring world, what clearing one takes) and refuses them for a scenario or a save before 4.0, naming the query |
-| `ops/` | Every edit. `op.rs` has the `Op` enum, and `Op::reach` gives each op the document kinds that take it and how its details go stale. The planners under `format/*/write` build each op's edits, description and inverse. `edit.rs` is what they plan in, `plan.rs` commits all of an op's edits or none of them, and `error.rs` holds the refusals. `rules/` decides what an edit may do to the graph. `history.rs` puts bytes back for undo. `Created` lists the systems, planets and megastructure rows an op added, read from its inverse unless the writer lists more |
+| `ops/` | Every edit. `op.rs` has the `Op` enum, and `Op::reach` gives each op the document kinds that take it and how its details go stale. The planners under `format/*/write` build each op's edits, description and inverse. `edit.rs` is what they plan in, `plan.rs` commits all of an op's edits or none of them, and `error.rs` holds the refusals. `rules/` decides what an edit may do to the graph. `history.rs` puts bytes back for undo. `Created` lists the systems, planets, megastructure rows and ambient objects an op added, as its writer names them |
 | `overlay.rs` | Patches keyed to original offsets: replace a span or insert at one |
 | `emit/` | Writes the bytes of an edited statement, copying its indentation. `megastructure.rs` writes a `megastructures` row and the bypass it stands for |
 | `format/` | The `Format` trait. `save/` and `scenario/` are the only per-format code. `save/details/` projects a system's planets, fleets and starbase. `save/write/` writes the save ops, and `game_tables.rs` holds what is copied from the game's files. `save/site.rs` reads the bodies of a system with their classes, deposits, modifiers and flags as a `ConstructionSite`, which gamedata replays a build chain against. `save/ring_world.rs` says which bodies and rows make up a ring world. `save/planet_extras.rs`, `abundance.rs` and `dig_sites.rs` read what other tables of a save say of a planet |
@@ -245,7 +245,7 @@ flowchart LR
   subgraph edit["2. Edit"]
     direction TB
     E2(["An edit from<br/>the UI or CLI"]) -->|"new bytes"| O2["Overlay<br/>patches keyed to<br/>original offsets"]
-    E2 -->|"inverse"| H2["History"]
+    E2 -->|"old and new bytes"| H2["History"]
     O2 -->|"re-read touched<br/>statements"| G2["Galaxy graph"]
   end
   subgraph save["3. Save"]
@@ -294,8 +294,8 @@ same statement replaces what is in it. The original bytes are never
 modified.
 
 When an edit is applied, the history records the edit, a description
-for the change log, its inverse, and the slot contents the edit
-replaced. Undo puts those old bytes back, and redo puts the edit's bytes
+for the change log, and the contents of each slot the edit wrote,
+before and after. Undo puts those old bytes back, and redo puts the edit's bytes
 back. A `Batch` applies several edits
 as one history entry. If any of them is refused, the document is left as
 it was.
@@ -325,7 +325,7 @@ sequenceDiagram
   Op->>Fmt: write each touched statement
   Fmt->>Ov: bytes into the statement's slot
   Ov-->>Graph: re-read touched statements
-  Op->>Hist: push the inverse
+  Op->>Hist: push the old and new bytes
   Op-->>UI: new graph state and validator issues
 ```
 
@@ -338,8 +338,7 @@ sequenceDiagram
    it replaces.
 4. The graph re-reads the touched statements, so the map and the
    inspector show the new state.
-5. The inverse (move it back, restore the lengths) goes onto the
-   history.
+5. The old and new bytes of those statements go onto the history.
 6. The validator runs over the graph and reports what the game could not
    cope with.
 

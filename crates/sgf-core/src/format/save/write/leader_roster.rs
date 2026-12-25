@@ -67,6 +67,9 @@ pub(crate) fn plan_recruit(plan: &mut Plan, s: &Session, leader: u32) -> Result<
     })
 }
 
+/// A new leader last in an empire's `owned_leaders`, hired on the save's date and posted nowhere,
+/// written as the game writes one it makes. They take the lowest dead slot of the `leaders` table
+/// one generation on, or past the highest, and `last_created_leader` takes their id.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -118,6 +121,28 @@ pub(crate) fn write_new(
     Ok(id)
 }
 
+/// A leader an empire owns dismissed. Their entry becomes a tombstone, and they leave
+/// `owned_leaders`, their council seat, and the ship, army or colony they lead; an empire losing
+/// its `ruler` or `heir` loses that line, and the heir takes over on the first day, or the game
+/// makes a new ruler. An envoy leaves the relations, spy network, federation, galactic community
+/// and shroud patron they are at, an advocate their ideology, and a first contact under way waits
+/// for another. An astral rift the leader is exploring keeps its progress and waits for another
+/// explorer. Its fleet, which the game would keep missing in action until 9999, comes back idle to
+/// the point it went missing from, to its owner's capital, a planet or an arkship, when that names
+/// no system the save holds, and with neither to the centre of the system nearest to where it is
+/// missing. The top-level `saved_leaders` get the null id for them. What else names them is left,
+/// as the game leaves it for a leader who dies: saved event targets, the scopes of events under
+/// way, finished rifts, dig sites and first contacts, and a country's own `saved_leaders`. An event
+/// still waiting on the empire to start their story goes, for the paragons whose story
+/// `event_story` knows, and so does the flag the hire set beside it. That flag goes from a story
+/// under way too when the game takes it off for a leader who dies. Both stay while another of the
+/// empire's leaders has the leader flag the story goes by.
+///
+/// A leader `AddLeader` added since the file was opened gives their slot back: a dead one they took
+/// gets its tombstone back, and one past the end of the table goes with them when no other follows
+/// it. One a saved event target names, as it does a paragon, leaves a tombstone of their own
+/// instead, so that no later leader takes the id. `last_created_leader` goes back to the leader
+/// added in the highest slot, which after a dismissal may not be the last one added.
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, leader: u32) -> Result<Planned, OpError> {
     let doc = &s.doc;
     let gone = Leader::living(s, leader)?;
@@ -147,6 +172,17 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, leader: u32) -> Result<P
     })
 }
 
+/// A leader an empire owns moved to `country`, ruler and heir included: they leave what
+/// `RemoveLeader` takes a leader from, but `saved_leaders`, and go last in the new empire's
+/// `owned_leaders`, posted nowhere, with its id as their `country`. Their `creator`, species,
+/// traits and flags stay. When the game starts a story from one of their traits, as it does from
+/// Keides', the new empire also gets each flag that stops it which the old one holds, with its
+/// value, and the old one keeps them. When the old empire counts how far a leader with one of their
+/// traits has come, as it does for Orun Veyth, the new one gets the count, or keeps its own when
+/// that is as high or higher, and the flag beside it in the same way. The deposit that count works
+/// through, as Th'aal Hask'Guron's does, is added to the new empire's capital as `AddParagon` adds
+/// one, and the old capital keeps its own. An event `RemoveLeader` would take goes over with the
+/// days it has left, and its flag with it, where `story_can_start`.
 pub(crate) fn plan_set_empire(
     plan: &mut Plan,
     s: &Session,

@@ -242,13 +242,13 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/format/save/write/add_body.rs",
-        700,
-        FIRST_DAY,
+        800,
+        "Writes a planet and its moons and takes them out again; the checks and the names can move out.",
     ),
     (
         "crates/sgf-core/src/format/save/write/add_megastructure.rs",
-        600,
-        FIRST_DAY,
+        700,
+        "Writes one structure and takes it out again; connecting its gateway or relay can move out.",
     ),
     (
         "crates/sgf-core/src/format/save/write/add_ring_world.rs",
@@ -292,8 +292,8 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/format/save/write/remove_system.rs",
-        600,
-        FIRST_DAY,
+        700,
+        "Takes out what adding a system wrote; giving the later systems their new ids can move out.",
     ),
     (
         "crates/sgf-core/src/format/save/write/restore.rs",
@@ -329,7 +329,11 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     ("crates/sgf-core/src/library.rs", 600, FIRST_DAY),
     ("crates/sgf-core/src/message.rs", 600, FIRST_DAY),
-    ("crates/sgf-core/src/ops/edit.rs", 600, FIRST_DAY),
+    (
+        "crates/sgf-core/src/ops/edit.rs",
+        700,
+        "Edits the text of one entry, with its unit tests; what tells a statement's lines apart can move out.",
+    ),
     (
         "crates/sgf-core/src/ops/error.rs",
         1200,
@@ -337,7 +341,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/ops/op.rs",
-        2500,
+        1900,
         "One enum with a variant for each op and its docs; what each op reaches is to move to ops/reach.rs.",
     ),
     (

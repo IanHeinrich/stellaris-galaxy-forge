@@ -49,6 +49,11 @@ const TEXT_KEY_ENDS: [&[u8]; 5] = [b"_name", b"_names", b"_variables", b"_text",
 /// The `key` of a notification's variable whose `value` is a date, such as an election's.
 const DATE_VARIABLES: [&[u8]; 2] = [b"DATE", b"TIME"];
 
+/// The save's date, in the gamestate and in `meta`, with every dated value moved by the same days,
+/// so ages, history and deadlines keep their distance from today: each date, quoted or bare, each
+/// hour count in a `flags` block and each pop faction's `unformable_since`, a day count. The dates
+/// the game writes for "never" (`0.01.01`, `-5070.07.21` and `9999.01.01`), countdowns in days and
+/// the galaxy's years after 2200 stay, and so does text a player gave that reads as a date.
 pub(crate) fn plan_set(plan: &mut Plan, s: &Session, date: GameDate) -> Result<Planned, OpError> {
     let from = today(&s.doc)?;
     if from == date {

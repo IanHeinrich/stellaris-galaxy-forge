@@ -8,6 +8,11 @@ use crate::ops::rules::named;
 use crate::ops::{Edit, Op, OpError, Plan, Planned};
 use crate::session::Session;
 
+/// Whether the game treats a system as an empire's home, which the plain profile writes on a seat
+/// it gives one of the game's ordinary systems: `home` writes the `empire_home_system` star flag
+/// and a guarded `if` that generates the starting deposits and sizes the capital at the end of the
+/// system's `effect` block, and `false` takes out only those, with an earlier `if` behind the same
+/// guard, leaving the block's other statements as they are.
 pub(super) fn set_home_system(
     plan: &mut Plan,
     s: &Session,

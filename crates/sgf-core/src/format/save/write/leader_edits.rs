@@ -23,6 +23,12 @@ use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable, Subject};
 use crate::projections::read;
 use crate::session::Session;
 
+/// A living leader's `level`. Lowering it takes out the leader's `experience`, which counts within
+/// a level; raising it keeps that. In a Stellaris 4.x save, and but for an envoy, each level up to
+/// `crate::ops::rules::TOP_LEADER_LEVEL` is a trait pick. A raise adds them to the ones waiting: an
+/// offer is on the table as `available_trait` lines, and `available_trait_selections` counts the
+/// picks after it. With no offer there it writes `offer` as the first of the picks, and none of
+/// them when `offer` is empty. Lowering takes as many of the waiting picks back, the offer last.
 pub(crate) fn plan_level(
     plan: &mut Plan,
     s: &Session,
@@ -62,6 +68,11 @@ pub(crate) fn plan_level(
     })
 }
 
+/// The save stores the age on the leader's own `date`, so this writes `age` less the whole years
+/// since then, its `days_frozen` not counted. For a leader younger than those years it writes
+/// `age=0` and moves `date` to the birthday, the save's day and month `age` years back and those
+/// days further, as the game dates a leader it hired; or to the day before one that `SetDate` reads
+/// as "never".
 pub(crate) fn plan_age(
     plan: &mut Plan,
     s: &Session,
@@ -104,6 +115,9 @@ pub(crate) fn plan_rename(
     })
 }
 
+/// A trait a living leader gains, as a `traits="…"` line. It takes the place of the first of
+/// `replaces` the leader has, the others it has going with that one. With none of them it goes
+/// after the leader's last trait, or before its `level` where the game writes the first.
 pub(crate) fn plan_add_trait(
     plan: &mut Plan,
     s: &Session,

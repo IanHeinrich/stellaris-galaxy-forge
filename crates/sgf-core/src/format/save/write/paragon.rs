@@ -22,6 +22,17 @@ use crate::views::leader_roster::{
 };
 use crate::views::leaders::LeaderDesign;
 
+/// A paragon, a named leader the game's scripts make once, last in an empire's `owned_leaders`. The
+/// leader is written as `AddLeader` writes one, with the lines a paragon's entry has beside them,
+/// and as a species of their own, a `species_db` row past the highest, or as the species of the
+/// save `species` names. The global `saved_event_target` named `event_target` names them: the
+/// save's one when it has it, as after they died, else a new one. Each of `global_flags` the save
+/// lacks is set on its date, and so is each of `country_flags` the country lacks, in its `flags`.
+/// Each of `variables` the country lacks goes in its place by name in the country's `variables`,
+/// and one it has keeps its value. Each of `capital_deposits` the planet of the country's capital
+/// has none of is added to it as `AddDeposit` adds one, and a country without such a planet gets
+/// none. Each of `events` not waiting on the country already is left there as `AddGray` leaves one.
+/// `last_created_species_ref` stays, as the game numbers its next species past the row.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,

@@ -33,7 +33,7 @@ impl Session {
     /// inverse an earlier op returned.
     pub fn apply_inverse(&mut self, op: Op) -> Result<OpResult, OpError> {
         let before = Derived::of(&self.graph);
-        let applied = ops::apply(self, op)?;
+        let (applied, inverse) = ops::apply(self, op)?;
         self.draw_stars();
         let result = result(
             &self.doc,
@@ -46,7 +46,7 @@ impl Session {
         self.journal.applied();
         let reach = applied.op.reach().details;
         self.history.push(applied);
-        Ok(self.finish(result, reach))
+        Ok(self.finish(OpResult { inverse, ..result }, reach))
     }
 
     /// Undo the last op; `None` when there is nothing to undo. The details are brought up
@@ -155,7 +155,7 @@ impl Derived {
 }
 
 /// What `applied` did, or what undoing it did when `undone`. Its issues are left for
-/// [`Session::finish`] to fill.
+/// [`Session::finish`] to fill, and its inverse for [`Session::apply_inverse`].
 fn result(
     doc: &Document,
     graph: &GalaxyGraph,
@@ -197,7 +197,10 @@ fn result(
             seq,
             description: applied.description.clone(),
         },
-        inverse: applied.inverse.clone(),
+        inverse: Op::Batch {
+            description: applied.description.clone(),
+            ops: Vec::new(),
+        },
         subjects: applied.touched.clone(),
         touched,
         rows: rows_written(doc, applied),

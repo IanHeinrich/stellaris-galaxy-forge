@@ -14,7 +14,6 @@
 use std::collections::BTreeMap;
 
 use crate::NULL_ID;
-use crate::Span;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows, rows_where};
@@ -37,6 +36,19 @@ use crate::ops::{Edit, OpError, Plan, Planned, SavedTable, Subject};
 use crate::projections::read;
 use crate::session::Session;
 
+/// A save fleet deleted as `DeleteSystem` takes one in its system: the fleet, its ships, its
+/// template, the armies aboard and the leaders of both become tombstones, and leave their
+/// countries' lists. A colony aboard goes as `RemoveColony` takes one. The fleet leaves its
+/// system's `fleet_presence`, its ships `aura_presence` and `ftl_inhibitor_presence` and the colony
+/// `ship_colonies`, and a dig site or an astral rift it works holds no fleet, a rift still being
+/// explored keeping its progress for the next explorer. A starbase whose station is one of the
+/// ships goes too, with its queues, as the game removes an outpost: out of waystation networks and
+/// out of the system's `starbases`, where the first place holds the null id and `previous_owner`
+/// its owner. A body the fleet was the station or the starbase of loses `orbital_defence` or
+/// `shipclass_orbital_station` and, when it has no colony and no other station, its controller. A
+/// leader who goes leaves what `RemoveLeader` takes one from. An astral rift it was the station of
+/// loses its station and its owner. The owner, a guardian's country included, other fleets' orders,
+/// those orbiting the starbase and saved event targets are left for the game.
 pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Planned, OpError> {
     let doc = &s.doc;
     let found = live(doc, SavedTable::Fleet, fleet)?.ok_or(OpError::UnknownEntity {
@@ -253,15 +265,10 @@ pub(crate) fn leave_rifts(
     Ok(())
 }
 
-/// Take the statement `key` out, unless an earlier writer of the plan has: a colony's planet
-/// loses its `orbital_defence` with the colony.
+/// Take the statement `key` out, when there is one.
 pub(crate) fn remove(edit: &mut Edit, key: &str) -> Result<(), OpError> {
     let span = edit.entity()?.find(key, &edit.buf).map(|node| node.span());
-    let taken = |span: &Span| {
-        let mut ranges = edit.splices.iter().map(|(range, _)| range);
-        ranges.any(|range| range.start <= span.start && span.end <= range.end)
-    };
-    if let Some(span) = span.filter(|span| !taken(span)) {
+    if let Some(span) = span {
         edit.bytes().remove_statement(span);
     }
     Ok(())

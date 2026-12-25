@@ -65,6 +65,26 @@ use crate::session::Session;
 /// The `type` of the bypass a shroud tunnel's one end brings.
 pub const SHROUD_TUNNEL: &str = "shroud_tunnel";
 
+/// A save system the file held when it was opened, deleted as the game's `remove_system` leaves one
+/// a month on: its entry and its planets' become tombstones, its lanes go from the other ends and
+/// its id from every block of `clusters`, its sector's `systems`, each cosmic storm's cluster
+/// `objects` and `path` (the storm's `storm_current_path_index` lowered past it) and the countries'
+/// anomaly lists. What stands in it goes first: each colony as `RemoveColony` takes one, an
+/// ownerless one too; each station; each starbase with its station ship, fleet and queues, out of
+/// waystation networks; every other fleet in it with its ships, its template, the armies and
+/// colonies aboard them and the leaders of ships and armies, who leave what `RemoveLeader` takes
+/// one from; each fleet out of its owner's `owned_fleets` and `sensor_range_fleets`, out of the dig
+/// site or astral rift it works in another system, and out of a system elsewhere it stands in, or
+/// whose body, starbase place or astral rift it is the station of, as `DeleteFleet` takes it; each
+/// megastructure row as `DeleteMegastructure` takes one; each natural wormhole with its other end,
+/// and a shroud tunnel's one end, their rows emptied; each dig site on its planets, astral rift in
+/// it and psionic aura it is the source of as tombstones, an aura leaving its country's list and
+/// the other systems in it, and a fleet exploring the rift coming back as `RemoveLeader` brings one
+/// back, which is not to here; and a pre-FTL country whose homeworld it holds, with its leaders,
+/// situations, spy networks and the other countries' relations with it. What else names the system
+/// is left for the game, as 4.6.0 leaves it: deposits, survey lists, intel, saved event targets,
+/// fleets elsewhere headed there, a sector's capital, a nebula's member lines, the rim. Save
+/// documents from Stellaris 4.6 only.
 pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, system: u32) -> Result<Planned, OpError> {
     let doc = &s.doc;
     if doc.added().get(EntityKind::System, system).is_some() {

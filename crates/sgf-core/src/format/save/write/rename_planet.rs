@@ -20,6 +20,10 @@ use crate::projections::name::{NameTemplate, variable_values};
 use crate::projections::read;
 use crate::session::Session;
 
+/// A save planet's or moon's name, written as the game writes a name a player typed: `name={
+/// key="<name>" literal=yes }`. Each moon, and each moon of a moon, whose name holds the body's old
+/// name as the value of a `PARENT` variable, as `SUBPLANET_NAME_FORMAT` names a moon after its
+/// planet, holds the new one there. A moon holding something else there keeps it.
 pub(crate) fn plan_rename(
     plan: &mut Plan,
     s: &Session,
