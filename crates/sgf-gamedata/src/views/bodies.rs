@@ -196,9 +196,9 @@ pub struct PlanetClassView {
     #[ts(optional)]
     pub disc_scale: Option<f64>,
     /// The model a body of this class is drawn from in place of a disc, `<entity>_01_entity`
-    /// without a culture prefix: a habitat's, a ring world segment's and that of a class with
-    /// the same entity as one of them, unless its model draws nothing. `None` for any other
-    /// class, and for one that names no entity.
+    /// without a culture prefix: a habitat's, a ring world segment's and that of another built
+    /// class with the same entity as one of them, unless its model draws nothing. `None` for any
+    /// other class, and for one that names no entity.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub body_model: Option<String>,
@@ -267,8 +267,8 @@ impl GameData {
             let mut others = self.planet_classes.iter();
             others.any(|other| modelled(other) && other.entity.as_deref() == Some(entity))
         };
-        (modelled(class) || (!class.hidden_model && shared()))
-            .then(|| format!("{entity}_01_entity"))
+        let built = class.artificial && !class.hidden_model;
+        (modelled(class) || (built && shared())).then(|| format!("{entity}_01_entity"))
     }
 
     /// How large the game draws a body of `class` per `planet_size` point, from its

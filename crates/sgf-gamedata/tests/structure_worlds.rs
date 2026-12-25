@@ -309,6 +309,8 @@ pc_bare = { habitat = yes }
 pc_bare_too = { is_artificial_planet = yes }
 pc_hidden_hab = { habitat = yes entity = site_entity }
 pc_site = { is_artificial_planet = yes entity = site_entity }
+pc_spire = { habitat = yes entity = city_entity }
+pc_city = { colonizable = yes district_set = city entity = city_entity }
 ",
         ),
     ]);
@@ -317,7 +319,14 @@ pc_site = { is_artificial_planet = yes entity = site_entity }
     assert_eq!(body_model(&gd, "pc_lathe").as_deref(), model);
     let hidden = body_model(&gd, "pc_hidden_hab");
     assert_eq!(hidden.as_deref(), Some("site_entity_01_entity"));
-    for class in ["pc_ark", "pc_plain", "pc_bare", "pc_bare_too", "pc_site"] {
+    for class in [
+        "pc_ark",
+        "pc_plain",
+        "pc_bare",
+        "pc_bare_too",
+        "pc_site",
+        "pc_city",
+    ] {
         assert_eq!(body_model(&gd, class), None, "{class}");
     }
 }
