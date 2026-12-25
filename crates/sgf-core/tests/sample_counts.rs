@@ -28,7 +28,6 @@ use empires::empires;
 /// - 3.x keeps a colony, a moon, a ring, a timed modifier, a ship's design and a country's surveys
 ///   where we don't look, and doesn't mark which fleets are military.
 /// - `orders at a body`: an order to orbit names its planet in `orbitable`, which isn't read.
-/// - `colonies`: a planet can keep the id of a colony that is gone, and we give it an empty one.
 const COUNTS: &str = "
                             | 3.4          | 4.4-early    | 4.5-day-one  | 4.6-day-one | 4.5-late    | 4.6-late
 systems                     | 592          | 791          | 601          | 600         | 595         | 597
@@ -62,7 +61,7 @@ bodies with a picture       | 0            | 6            | 6            | 0    
 blockers being cleared      | 3            | 1            | 0            | 0           | 1           | 1
 dig sites                   | 3            | 5            | 4            | 4           | 30          | 29
 bodies with an owner        | 37           | 42           | 31           | 21          | 175         | 68
-colonies                    | 0 of 37      | 42           | 31           | 21          | 177 of 176  | 70 of 69
+colonies                    | 0 of 37      | 42           | 31           | 21          | 176         | 69
 pops                        | 0 of 1098    | 175298       | 118442       | 71000       | 729919      | 239600
 species on colonies         | 0 of 46      | 49           | 37           | 27          | 773         | 142
 designations                | 0 of 37      | 42           | 31           | 21          | 176         | 68

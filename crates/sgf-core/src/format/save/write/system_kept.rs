@@ -5,6 +5,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row, rows_containing, rows_where};
+use crate::format::save::colony::colony_of;
 use crate::format::save::galaxy::bypasses::{NATURAL, natural_wormholes};
 use crate::format::save::write::fleets::present_fleets;
 use crate::format::save::write::megastructure_links::MEGASTRUCTURES;
@@ -114,7 +115,7 @@ pub(crate) fn carries_capital(
         if table == SavedTable::Ship
             && let Some(ship) = live(doc, SavedTable::Ship, id)?
         {
-            colonies.extend(some_id(&ship.node, keys::COLONY, ship.src));
+            colonies.extend(colony_of(doc, &ship.node, ship.src));
         }
     }
     let capitals = capitals(doc, &colonies)?;
@@ -126,7 +127,7 @@ fn colonies(doc: &Document, planets: &[u32]) -> Result<Vec<u32>, OpError> {
     let mut colonies = Vec::new();
     for &planet in planets {
         let (node, src) = planet_entity(doc, planet)?;
-        colonies.extend(some_id(&node, keys::COLONY, src));
+        colonies.extend(colony_of(doc, &node, src));
     }
     Ok(colonies)
 }

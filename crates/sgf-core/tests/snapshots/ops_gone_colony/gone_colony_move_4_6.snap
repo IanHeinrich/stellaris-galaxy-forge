@@ -1,0 +1,67 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved planet #3732 and its moon from Porabim #365 to Epsilon Indi #208, at orbit 131; set the inner radius of Epsilon Indi #208 from 150 to 176.02
+
+--- gamestate
++++ gamestate
+@@ -103435,6 +103435,8 @@
+ 		planet=2396
+ 		planet=2397
+ 		planet=2398
++		planet=3732
++		planet=3733
+ 		star_class="sc_m"
+ 		hyperlane=
+ 		{
+@@ -103471,8 +103473,8 @@
+ 		{
+ 			83886730 
+ 		}
+-		inner_radius=150
+-		outer_radius=250
++		inner_radius=176.01503
++		outer_radius=276.01503
+ 		starbases=
+ 		{
+ 			390 
+@@ -116023,8 +116025,6 @@
+ 		planet=3729
+ 		planet=3730
+ 		planet=3731
+-		planet=3732
+-		planet=3733
+ 		star_class="sc_binary_9"
+ 		hyperlane=
+ 		{
+@@ -370179,12 +370179,12 @@
+ 			binary_flags=68
+ 			coordinate=
+ 			{
+-				x=-118.4625
+-				y=53.6848
+-				origin=365
++				x=-119.31932
++				y=54.07309
++				origin=208
+ 				randomized=no
+ 			}
+-			orbit=130
++			orbit=131
+ 			last_bombardment=			"0.01.01"
+ 			moons=
+ 			{
+@@ -370257,9 +370257,9 @@
+ 			binary_flags=580
+ 			coordinate=
+ 			{
+-				x=-114.06015
+-				y=68.03995
+-				origin=365
++				x=-114.91697
++				y=68.42824
++				origin=208
+ 				randomized=no
+ 			}
+ 			orbit=15

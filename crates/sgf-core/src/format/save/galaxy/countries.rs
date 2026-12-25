@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Row, Table, row};
+use crate::format::save::colony::stands;
 use crate::format::save::galaxy::bodies::head_values;
 use crate::keys;
 use crate::projections::galaxy::{CountryNode, ProjectionError};
@@ -125,7 +126,7 @@ pub(super) fn colony_systems(
     for entity in inner.entities(keys::PLANET) {
         let colony = colony_id(entity.stmt.slice(src));
         colonies_written |= colony.is_some();
-        let colony = colony.filter(|colony| wanted.contains(colony));
+        let colony = colony.filter(|&colony| wanted.contains(&colony) && stands(doc, colony));
         let planet = u32::try_from(entity.id)
             .ok()
             .filter(|id| wanted.contains(id));

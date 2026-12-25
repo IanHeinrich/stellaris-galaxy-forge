@@ -42,7 +42,13 @@ impl<'s> PlanetEntry<'s> {
     pub fn open_unless_star(s: &'s Session, id: u32, edit: StarEdit) -> Result<Self, OpError> {
         let entry = Self::open(s, id)?;
         let primary = bodies(&s.doc, entry.system)?.first() == Some(&id);
-        if is_star(role(&entry.node, entry.src, primary, s.star_classes())) {
+        if is_star(role(
+            &s.doc,
+            &entry.node,
+            entry.src,
+            primary,
+            s.star_classes(),
+        )) {
             return Err(star_refused(&entry.node, entry.src, id, edit));
         }
         Ok(entry)
@@ -55,10 +61,12 @@ pub(crate) fn named_planet(s: &Session, id: u32) -> Result<Message, OpError> {
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, id)?;
     let primary = bodies(&s.doc, system)?.first() == Some(&id);
     let name = read::name(&node, src);
-    Ok(match is_star(role(&node, src, primary, s.star_classes())) {
-        true => named_as(BodyWord::Star, &name, id),
-        false => named_body(&name, id),
-    })
+    Ok(
+        match is_star(role(&s.doc, &node, src, primary, s.star_classes())) {
+            true => named_as(BodyWord::Star, &name, id),
+            false => named_body(&name, id),
+        },
+    )
 }
 
 /// What a description calls the body whose entity is `node`: [`named_body`] over its name.
@@ -83,8 +91,14 @@ pub(crate) fn named_planet_as(doc: &Document, kind: BodyWord, id: u32) -> Result
 
 /// What the body whose entity is `node` is in its system, `primary` saying whether the
 /// system lists it first.
-pub(crate) fn role(node: &Node, src: &[u8], primary: bool, stars: &StarClasses) -> BodyRole {
-    planet::read(node, src).role(primary, stars)
+pub(crate) fn role(
+    doc: &Document,
+    node: &Node,
+    src: &[u8],
+    primary: bool,
+    stars: &StarClasses,
+) -> BodyRole {
+    planet::read(doc, node, src).role(primary, stars)
 }
 
 /// Whether `role` is a star's: the system's primary or another star.
@@ -97,7 +111,7 @@ pub(crate) fn is_star(role: BodyRole) -> bool {
 pub(crate) fn body_is_star(s: &Session, stored: &[Stored], id: u32) -> Result<bool, OpError> {
     let primary = stored.first().is_some_and(|b| b.body.id == id);
     let (node, src) = planet_entity(&s.doc, id)?;
-    Ok(is_star(role(&node, src, primary, s.star_classes())))
+    Ok(is_star(role(&s.doc, &node, src, primary, s.star_classes())))
 }
 
 /// Write `moon_of`, before `moons` or `planet_orbitals` when the body has none, or take it

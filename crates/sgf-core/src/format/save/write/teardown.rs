@@ -10,6 +10,7 @@ use crate::document::Document;
 use crate::emit::{Lines, inline};
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows_where};
+use crate::format::save::colony::colony_of;
 use crate::format::save::write::fleet_teardown::{leave_systems, ships_of};
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place::{self, insert_key};
@@ -175,7 +176,7 @@ impl Teardown {
             body: planet,
             reason,
         };
-        let colony = read::scalar_u32(node, keys::COLONY, src).ok_or(OpError::NoColony(planet))?;
+        let colony = colony_of(doc, node, src).ok_or(OpError::NoColony(planet))?;
         let owner = some_id(node, keys::OWNER, src);
         if owner.is_none() && !whole {
             return Err(refuse(Message::new("errors.reason.no_owner")));
@@ -210,7 +211,7 @@ impl Teardown {
         let Some(ship) = live(doc, SavedTable::Ship, ship)? else {
             return Ok(None);
         };
-        let Some(colony) = some_id(&ship.node, keys::COLONY, ship.src) else {
+        let Some(colony) = colony_of(doc, &ship.node, ship.src) else {
             return Ok(None);
         };
         let Some(entity) = live(doc, SavedTable::Colony, colony)? else {

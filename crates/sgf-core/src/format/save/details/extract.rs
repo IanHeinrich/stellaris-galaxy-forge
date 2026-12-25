@@ -278,7 +278,7 @@ pub(super) fn planets(
         let Some((node, src)) = current_entity(doc, keys::PLANETS, u64::from(id), anchor)? else {
             continue;
         };
-        let planet = facts::planet::read(&node, src);
+        let planet = facts::planet::read(doc, &node, src);
         let Some((origin, details)) = planet
             .origin
             .and_then(|o| Some((o, by_system.get_mut(&o)?)))
@@ -367,7 +367,7 @@ pub(super) fn planet(
     };
     Ok(
         current_entity(doc, keys::PLANETS, u64::from(id), anchor)?.map(|(node, src)| {
-            let facts = facts::planet::read(&node, src);
+            let facts = facts::planet::read(doc, &node, src);
             raw_planet(id, &facts, &node, src, facts.role(primary, stars))
         }),
     )
@@ -394,7 +394,7 @@ pub(super) fn planet_alone(
     let Some((node, src)) = current_entity(doc, keys::PLANETS, u64::from(id), anchor)? else {
         return Ok(None);
     };
-    let facts = facts::planet::read(&node, src);
+    let facts = facts::planet::read(doc, &node, src);
     let primary = match facts.origin {
         Some(system) => primary_of(doc, system)?,
         None => None,
