@@ -104,11 +104,10 @@ fn what_is_refused() {
     }
 }
 
-/// A body added since the file was opened goes as `RemoveBody` takes it, its survey and
-/// anomaly with it: the file is as it was before the add, undo puts the body back, and the same edits
-/// after that write what they wrote.
+/// A body added since the file was opened goes with its survey and anomaly: the file is as it
+/// was before the add, and the same edits after that write what they wrote.
 #[test]
-fn an_added_body_is_deleted_as_its_removal_takes_it() {
+fn an_added_body_is_deleted_as_if_never_added() {
     let surveyed = Op::SetSurveyed {
         country: 0,
         body: ADDED_BODY,

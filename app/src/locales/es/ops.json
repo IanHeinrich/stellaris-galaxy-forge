@@ -687,10 +687,6 @@
     "text": "Eliminación del cinturón con radio {radius} en {system}",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "Eliminación de {body} en {system}",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "Eliminación de la colonia #{colony} en {planet}",
     "from": "e3109d2e"
@@ -730,10 +726,6 @@
   "ops.removed_modifier": {
     "text": "Eliminación del modificador {modifier} en {body}",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "Eliminación de {moon} de {planet} en {system}",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "Eliminación de la nébula “{name}” ({detail})",

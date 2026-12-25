@@ -379,7 +379,7 @@ pub(crate) fn refresh(
 
 #[cfg(test)]
 mod tests {
-    use super::{Op, Recorded, apply};
+    use super::{Op, Recorded, apply, apply_run};
     use crate::document::Document;
     use crate::message::Message;
     use crate::session::Session;
@@ -414,5 +414,36 @@ mod tests {
                 "system = { id = \"1\" name = \"Two\" position = { x = 5 y = 0 } }",
             ]
         );
+    }
+
+    /// The slots are in the order they were first written, which is another when the systems
+    /// change hands one after another, each reading and writing its empires again.
+    #[test]
+    fn a_batch_gives_systems_to_an_empire_in_one_plan() {
+        let sample = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
+        let mut session = Session::open(sample).expect("the sample");
+        let ops: Vec<Op> = [137, 3]
+            .map(|system| Op::SetSystemOwner {
+                system,
+                country: Some(0),
+            })
+            .into();
+        let run = apply_run(&mut session.clone(), &ops).expect("a plan");
+        let (count, together) = run.expect("a run");
+        assert_eq!(count, ops.len());
+
+        let mut each = session.clone();
+        let singly = ops.iter().map(|op| apply(&mut each, op.clone()));
+        let singly: Vec<_> = singly
+            .flat_map(|one| one.expect("it is taken").slots)
+            .collect();
+        assert!(
+            singly.len() > together.slots.len(),
+            "an empire is written twice"
+        );
+
+        let description = Message::text("Two systems");
+        let batch = apply(&mut session, Op::Batch { description, ops }).expect("a batch");
+        assert!(batch.slots == together.slots, "one after another");
     }
 }

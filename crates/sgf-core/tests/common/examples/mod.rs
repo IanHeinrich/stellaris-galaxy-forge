@@ -69,15 +69,6 @@ impl Example {
         }
     }
 
-    /// A save example that needs a body added to the 4.5 sample in the session.
-    fn added_body(op: Op) -> Self {
-        Self {
-            save: Some(op),
-            scenario: None,
-            open_save: save_4_5_with_added_body,
-        }
-    }
-
     /// A save example that needs [`add_vultaum`] applied to the 4.6 sample in the session.
     fn added_precursor(op: Op) -> Self {
         Self {
@@ -171,16 +162,6 @@ pub(super) fn held<T>(cell: &'static LazyLock<Mutex<T>>) -> MutexGuard<'static, 
 /// The 4.5 sample, which the save examples that need its six-entry flag colours apply to.
 pub fn save_4_5() -> Session {
     super::open_4_5()
-}
-
-/// The 4.5 sample with [`meissa_v`] added to Meissa as planet [`ADDED_BODY`].
-pub fn save_4_5_with_added_body() -> Session {
-    static ADDED: LazyLock<Mutex<Session>> = LazyLock::new(|| {
-        let mut session = save_4_5();
-        session.apply(meissa_v()).expect("add Meissa V");
-        Mutex::new(session)
-    });
-    held(&ADDED).clone()
 }
 
 /// The 4.5 sample with [`sol_nexus`] added as row [`ADDED_MEGASTRUCTURE`].

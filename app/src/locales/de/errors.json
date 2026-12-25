@@ -920,10 +920,6 @@
     "text": "Megastruktur {id} war beim Öffnen im Spielstand: nur eine seither hinzugefügte Megastruktur kann entfernt oder geändert werden",
     "from": "c2890a78"
   },
-  "errors.op.not_added.planet": {
-    "text": "Planet {id} war beim Öffnen im Spielstand: nur ein seither hinzugefügter Planet kann entfernt oder geändert werden",
-    "from": "9491d148"
-  },
   "errors.op.not_added.system": {
     "text": "System {id} war beim Öffnen im Spielstand: nur ein seither hinzugefügtes System kann entfernt oder geändert werden",
     "from": "f4b78087"

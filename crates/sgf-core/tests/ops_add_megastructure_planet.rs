@@ -177,7 +177,7 @@ fn the_planet_is_removed_on_its_own() {
     session.apply(sol_shipyard()).expect("the shipyard");
     let after_add = current(&session);
     session
-        .apply(Op::RemoveBody { body: ADDED_PLANET })
+        .apply(Op::DeleteBody { body: ADDED_PLANET })
         .expect("the ring planet");
     let host = planet_text(&session, 2);
     assert!(

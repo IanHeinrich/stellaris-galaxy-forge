@@ -743,7 +743,6 @@ impl OpError {
             Self::NotAdded { kind, id: entity } => {
                 let key = match kind {
                     AddedKind::System => "errors.op.not_added.system",
-                    AddedKind::Planet => "errors.op.not_added.planet",
                     AddedKind::Megastructure => "errors.op.not_added.megastructure",
                 };
                 Message::new(key).arg("id", id(entity))
@@ -921,7 +920,6 @@ impl fmt::Display for OpError {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AddedKind {
     System,
-    Planet,
     Megastructure,
 }
 

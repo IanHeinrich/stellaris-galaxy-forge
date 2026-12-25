@@ -61,20 +61,20 @@ Every `ops.*` edit line is **action noun + de + object**, capitalised only at th
 | ------------ | ------------------------- | ---------------------- | --------------------------- |
 | Added        | Adição de                 | Set, Changed           | Alteração de                |
 | Removed      | Remoção de                | Deleted                | Exclusão de                 |
-| Renamed      | Renomeação: {old} → {new} | Restored, Put back     | Restauração de              |
-| Moved        | Movimentação de           | Placed                 | Posicionamento de           |
-| Pasted       | Colagem de                | Erased                 | Apagamento de               |
-| Painted      | Pintura de                | Cut                    | Corte de                    |
-| Connected    | Conexão de                | Linked                 | Vinculação de               |
-| Joined       | União de                  | Allowed, Unprevented   | Permissão de                |
-| Prevented    | Proibição de              | Swapped                | Troca de                    |
-| Isolated     | Isolamento de             | Arranged               | Organização de              |
-| Rotated      | Rotação de                | Gathered               | Agrupamento de              |
-| Spread       | Espaçamento de            | Renumbered             | Renumeração de              |
-| Rolled again | Novo sorteio de           | Cleared                | Limpeza de                  |
-| Normalised   | Normalização de           | Updated, Recomputed    | Atualização de              |
-| Prepared     | Preparação de             | Marked, Unmarked       | Marcação de, Desmarcação de |
-| Made X a Y   | Conversão de {x} em …     | Gave X Y, Took Y off X | Adição de, Remoção de       |
+| Renamed      | Renomeação: {old} → {new} | Placed                 | Posicionamento de           |
+| Moved        | Movimentação de           | Erased                 | Apagamento de               |
+| Pasted       | Colagem de                | Cut                    | Corte de                    |
+| Painted      | Pintura de                | Linked                 | Vinculação de               |
+| Connected    | Conexão de                | Allowed, Unprevented   | Permissão de                |
+| Joined       | União de                  | Swapped                | Troca de                    |
+| Prevented    | Proibição de              | Arranged               | Organização de              |
+| Isolated     | Isolamento de             | Gathered               | Agrupamento de              |
+| Rotated      | Rotação de                | Renumbered             | Renumeração de              |
+| Spread       | Espaçamento de            | Cleared                | Limpeza de                  |
+| Rolled again | Novo sorteio de           | Updated, Recomputed    | Atualização de              |
+| Normalised   | Normalização de           | Marked, Unmarked       | Marcação de, Desmarcação de |
+| Prepared     | Preparação de             | Gave X Y, Took Y off X | Adição de, Remoção de       |
+| Made X a Y   | Conversão de {x} em …     |                        |                             |
 
 - "Added X to Y" = "Adição de X a Y"; "Added X in Y" = "Adição de X em Y"; "Removed X from Y" = "Remoção de X em Y", so two "de" don't clash.
 - Articles and contractions are fine before your own words: "Alteração da altura de {system}", "Exclusão do mundo-anel em {system}".

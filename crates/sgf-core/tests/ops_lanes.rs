@@ -320,7 +320,7 @@ fn removing_the_lanes_an_add_made_leaves_the_rest() {
 }
 
 #[test]
-fn removing_a_lane_to_a_missing_system_is_refused_singly_and_left_out_of_a_bulk_inverse() {
+fn removing_a_lane_to_a_missing_system_is_refused_singly_and_goes_beside_a_real_one() {
     // The sample holds no dangling lane, so system 0's entry for 752 is pointed at an
     // id no `galactic_object` carries.
     let mut session = common::open_edited(|gamestate| {

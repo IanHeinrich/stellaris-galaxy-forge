@@ -866,9 +866,9 @@ pub enum Op {
     /// any colony, station, dig site and anomaly on them. A star, an uncolonised body a starbase
     /// orbits, a ring world segment, which goes with the whole ring as [`Op::DeleteRingWorld`]
     /// takes it, and a megastructure on or around it are refused, as is any colony
-    /// [`Op::RemoveColony`] refuses. A body [`Op::AddBody`] added since the file was opened goes as
-    /// [`Op::RemoveBody`] takes it, and is refused while it has moons. Stellaris 4.x save documents
-    /// only.
+    /// [`Op::RemoveColony`] refuses. A body added since the file was opened gives its slots back, a
+    /// habitat among them with what its add tied to its host, and is refused while it has moons.
+    /// Stellaris 4.x save documents only.
     DeleteBody {
         body: u32,
     },
@@ -917,12 +917,6 @@ pub enum Op {
         system: u32,
         spec: NewBody,
         at: OrbitPlacement,
-    },
-    /// A save planet or moon [`Op::AddBody`] added since the file was opened, taken out again, or
-    /// such a habitat with what its add tied to its host. A body the file held, and one with moons,
-    /// are refused. Stellaris 4.x save documents only.
-    RemoveBody {
-        body: u32,
     },
     /// A finished habitat round save body `body`, a planet or a star, as the game's
     /// `spawn_habitat_effect` leaves one, with no owner and no colony. It orbits `body` at
@@ -1330,7 +1324,6 @@ impl OpKind {
             | Self::RemoveColony
             | Self::DeleteBody
             | Self::AddBody
-            | Self::RemoveBody
             | Self::AddHabitat
             | Self::AddDigSite
             | Self::RemoveDigSite => OpReach::of(SAVE).details(Bodies).whole_entries(),

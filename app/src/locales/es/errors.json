@@ -927,10 +927,6 @@
     "text": "la megaestructura {id} estaba en la partida cuando se abrió: solo se puede quitar o cambiar una megaestructura añadida después",
     "from": "c2890a78"
   },
-  "errors.op.not_added.planet": {
-    "text": "el planeta {id} estaba en la partida cuando se abrió: solo se puede quitar o cambiar un planeta añadido después",
-    "from": "9491d148"
-  },
   "errors.op.not_added.system": {
     "text": "el sistema {id} estaba en la partida cuando se abrió: solo se puede quitar o cambiar un sistema añadido después",
     "from": "f4b78087"

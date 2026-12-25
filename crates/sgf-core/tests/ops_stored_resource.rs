@@ -91,7 +91,7 @@ fn change(mut session: Session, op: Op, snapshot: &str) {
 }
 
 #[test]
-fn an_amount_is_replaced_and_the_inverse_carries_every_digit() {
+fn an_amount_is_replaced_and_set_back_to_every_digit() {
     change(open_4_5(), set(PLAYER, "energy", 60_000.0, &[]), "replaced");
     change(open(), set(PLAYER, "alloys", 0.5, &[]), "replaced_4_4");
     change(
@@ -139,7 +139,7 @@ fn a_new_resource_goes_after_the_ones_defined_before_it() {
 }
 
 #[test]
-fn zero_takes_the_line_out_and_the_inverse_puts_it_back_in_its_place() {
+fn zero_takes_the_line_out_and_the_old_amount_puts_it_back_in_its_place() {
     change(open_4_6(), set(PLAYER, "food", 0.0, &[]), "removed");
     change(open_3_4(), set(PLAYER, "energy", 0.0, &[]), "removed_3_4");
 }

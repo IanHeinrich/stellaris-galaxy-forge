@@ -671,10 +671,6 @@
     "text": "Gürtel bei Radius {radius} aus {system} entfernt",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "{body} aus {system} entfernt",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "Kolonie #{colony} von {planet} entfernt",
     "from": "e3109d2e"
@@ -714,10 +710,6 @@
   "ops.removed_modifier": {
     "text": "Modifikator {modifier} von {body} entfernt",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "{moon} von {planet} aus {system} entfernt",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "Nebel „{name}“ entfernt ({detail})",

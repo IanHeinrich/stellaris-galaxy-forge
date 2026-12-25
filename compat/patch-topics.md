@@ -73,8 +73,8 @@ moves one can crash the game.
 Dangerous: planet classes added or replaced, terraforming reworked, or
 planet modifiers, sizes or models that work differently.
 
-- Adding and removing a planet or moon: `AddBody`, `RemoveBody`
-- Deleting one the save already had: `DeleteBody`
+- Adding a planet or moon: `AddBody`
+- Deleting one, the save's own or one just added: `DeleteBody`
 - Class: `SetBodyClass`
 - Size: `SetBodySize`
 - Model, ring and landscape: `SetBodyModel`, `SetBodyRing`,

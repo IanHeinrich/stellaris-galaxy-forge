@@ -221,17 +221,11 @@ fn an_orbital_added_on_its_own_outlives_the_habitat() {
 /// so the save is as it was opened.
 #[test]
 fn deleting_an_added_habitat_leaves_the_save_as_it_was() {
-    for removal in [Op::DeleteBody { body: 0 }, Op::RemoveBody { body: 0 }] {
-        let mut session = open_4_5();
-        let added = session.apply(sol_habitat()).expect("the add");
-        let id = added_id(&added);
-        let removal = match removal {
-            Op::DeleteBody { .. } => Op::DeleteBody { body: id },
-            _ => Op::RemoveBody { body: id },
-        };
-        session.apply(removal.clone()).expect("the removal");
-        assert_eq!(current(&session), session.doc().original(), "{removal:?}");
-    }
+    let mut session = open_4_5();
+    let added = session.apply(sol_habitat()).expect("the add");
+    let body = added_id(&added);
+    session.apply(Op::DeleteBody { body }).expect("the delete");
+    assert_eq!(current(&session), session.doc().original());
 }
 
 /// Round a planet with neither moons nor flags, both blocks are written; the system's flags
@@ -411,19 +405,13 @@ fn an_unowned_orbital_is_written_in_its_own_culture() {
 /// host's link and flag with it, and undo puts them back.
 #[test]
 fn deleting_a_restored_habitat_takes_its_orbital() {
-    for delete in [true, false] {
-        let mut session = open_4_5();
-        let added = session.apply(restored(4)).expect("the add");
-        let id = added_id(&added);
-        let removal = match delete {
-            true => Op::DeleteBody { body: id },
-            false => Op::RemoveBody { body: id },
-        };
-        session.apply(removal.clone()).expect("the removal");
-        assert_eq!(current(&session), session.doc().original(), "{removal:?}");
-        session.undo().expect("undo").expect("the removal to undo");
-        assert!(planet_text(&session, 4).contains("has_orbital="));
-    }
+    let mut session = open_4_5();
+    let added = session.apply(restored(4)).expect("the add");
+    let body = added_id(&added);
+    session.apply(Op::DeleteBody { body }).expect("the delete");
+    assert_eq!(current(&session), session.doc().original());
+    session.undo().expect("undo").expect("the delete to undo");
+    assert!(planet_text(&session, 4).contains("has_orbital="));
 }
 
 /// An orbital shares its body with any other megastructure, so a restored habitat round the

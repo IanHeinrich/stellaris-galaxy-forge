@@ -137,7 +137,7 @@ fn each_edit_is_written_as_the_game_writes_it() {
 }
 
 #[test]
-fn the_ids_the_edits_take_and_their_inverses() {
+fn the_ids_the_edits_take() {
     let mut session = open_4_5();
     let added = session.apply(add(3, "d_minerals_3")).expect("add");
     assert_eq!(

@@ -211,7 +211,6 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         | Op::DeleteMegastructure { .. }
         | Op::DeleteRingWorld { .. }
         | Op::AddBody { .. }
-        | Op::RemoveBody { .. }
         | Op::AddHabitat { .. }
         | Op::AddRingWorld { .. }
         | Op::AddDigSite { .. }

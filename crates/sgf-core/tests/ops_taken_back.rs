@@ -396,7 +396,6 @@ fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         | Op::MoveFleet { .. }
         | Op::AddBody { .. }
         | Op::AddHabitat { .. }
-        | Op::RemoveBody { .. }
         | Op::AddRingWorld { .. }
         | Op::AddDigSite { .. }
         | Op::RemoveDigSite { .. }

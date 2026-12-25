@@ -445,7 +445,6 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   DeletePreFtl: null,
   DeleteBody: null,
   AddBody: null,
-  RemoveBody: null,
   AddHabitat: null,
   AddRingWorld: null,
   AddMegastructure: null,

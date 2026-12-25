@@ -64,7 +64,7 @@ Fixed names, read aloud: Stellaris, Galaxy Forge, Paint a Galaxy, GitHub, DLC, I
 
 Ordinals keep `"type": "ordinal"` with `other` only: 이와 같은 행성 {bounds}개 중 {n}번째.
 
-**실행 취소 기록 (`ops.*`).** These lines are shown in the history and embedded in others, so they end in an action noun: object first, then 추가, 삭제, 제거, 이동, 변경, 설정, 복원. No -함, no -했습니다, no full stop.
+**실행 취소 기록 (`ops.*`).** These lines are shown in the history and embedded in others, so they end in an action noun: object first, then 추가, 삭제, 제거, 이동, 변경, 설정. No -함, no -했습니다, no full stop.
 
 | English                                                                           | 번역                                        | Shows as                                  |
 | --------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------- |

@@ -687,10 +687,6 @@
     "text": "Retrait : ceinture au rayon {radius} dans {system}",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "Retrait : {body} dans {system}",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "Retrait : colonie #{colony} sur {planet}",
     "from": "e3109d2e"
@@ -730,10 +726,6 @@
   "ops.removed_modifier": {
     "text": "Retrait : modificateur {modifier}, {body}",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "Retrait : {moon} ({planet}) dans {system}",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "Retrait : nébuleuse « {name} » ({detail})",

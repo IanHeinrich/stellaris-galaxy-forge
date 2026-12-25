@@ -133,7 +133,7 @@ fn a_pair_is_written_on_both_ends_and_taken_off_both() {
 }
 
 #[test]
-fn rejoining_one_end_inverts_end_by_end_and_the_links_follow() {
+fn rejoining_one_end_leaves_the_old_partners_and_the_links_follow() {
     let mut session = PAINTED.open();
     let result = session
         .apply(set_pair(7, 13, Some(3)))

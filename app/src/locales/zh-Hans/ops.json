@@ -655,10 +655,6 @@
     "text": "从{system}移除半径{radius}的小行星带",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "从{system}移除{body}",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "从{planet}移除殖民地 #{colony}",
     "from": "e3109d2e"
@@ -698,10 +694,6 @@
   "ops.removed_modifier": {
     "text": "从{body}移除修正{modifier}",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "从{system}移除{planet}的{moon}",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "移除星云“{name}”（{detail}）",

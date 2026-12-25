@@ -703,10 +703,6 @@
     "text": "Usunięto: pas asteroid o promieniu {radius} ({system})",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "Usunięto: {body} ({system})",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "Usunięto: kolonia #{colony} ({planet})",
     "from": "e3109d2e"
@@ -746,10 +742,6 @@
   "ops.removed_modifier": {
     "text": "Usunięto: modyfikator {modifier} ({body})",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "Usunięto: {moon} ({planet}; {system})",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "Usunięto: mgławica «{name}» ({detail})",

@@ -291,7 +291,6 @@
   "errors.op.not_a_wormhole": "natural wormhole {wormhole} has bypass type \"{kind}\": only a wormhole can be moved",
   "errors.op.not_a_wormhole_pair": "systems {a} and {b} are not the two ends of a wormhole",
   "errors.op.not_added.megastructure": "megastructure {id} was in the save when it was opened: only a megastructure added since then can be removed or changed",
-  "errors.op.not_added.planet": "planet {id} was in the save when it was opened: only a planet added since then can be removed or changed",
   "errors.op.not_added.system": "system {id} was in the save when it was opened: only a system added since then can be removed or changed",
   "errors.op.not_finite": "value is not a finite number",
   "errors.op.not_pre_ftl": "country {country} is not a pre-FTL civilisation",

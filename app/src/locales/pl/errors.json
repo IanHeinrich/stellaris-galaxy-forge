@@ -934,10 +934,6 @@
     "text": "superkonstrukcja {id} była w zapisie gry w chwili otwarcia: usunąć lub zmienić można tylko superkonstrukcję dodaną później",
     "from": "c2890a78"
   },
-  "errors.op.not_added.planet": {
-    "text": "planeta {id} była w zapisie gry w chwili otwarcia: usunąć lub zmienić można tylko planetę dodaną później",
-    "from": "9491d148"
-  },
   "errors.op.not_added.system": {
     "text": "układ {id} był w zapisie gry w chwili otwarcia: usunąć lub zmienić można tylko układ dodany później",
     "from": "f4b78087"

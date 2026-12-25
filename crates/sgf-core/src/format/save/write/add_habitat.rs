@@ -1,5 +1,5 @@
 //! `AddHabitat`: a finished habitat round a save body, as the game's `spawn_habitat_effect`
-//! leaves one, and what `RemoveBody` takes back with it. The habitat takes a planet slot as
+//! leaves one, and what `DeleteBody` takes back with it. The habitat takes a planet slot as
 //! an added body does, orbits its body without the moon bit, and is tied to it by the body's
 //! `habitat<id>` flag and the system's `has_habitat`. The game builds its construction queue
 //! when it loads. A restored complex's habitat also has the orbital `spawn_orbital_effect`

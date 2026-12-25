@@ -9,9 +9,7 @@ use sgf_core::projections::galaxy::LGateOutcome;
 
 use super::precursors::{add_vultaum, remove_vultaum};
 
-use super::{
-    ADDED_BODY, ADDED_MEGASTRUCTURE, Example, PLACING_SYSTEM, chors_ring, meissa_v, sol_habitat,
-};
+use super::{ADDED_MEGASTRUCTURE, Example, PLACING_SYSTEM, chors_ring, meissa_v, sol_habitat};
 
 /// The ruin [`PLACING_SYSTEM`]'s `effect` block places.
 fn placing_ruin() -> u32 {
@@ -305,7 +303,6 @@ pub(super) fn examples() -> Vec<Example> {
             rings: None,
         }),
         Example::save_4_5(meissa_v()),
-        Example::added_body(Op::RemoveBody { body: ADDED_BODY }),
         Example::save_4_5(sol_habitat()),
         Example::save_4_5(chors_ring(Some(0))),
         Example::save(Op::AddDigSite {

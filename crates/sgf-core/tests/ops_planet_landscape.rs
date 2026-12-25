@@ -109,8 +109,6 @@ fn any_key_any_body_and_any_version_takes_a_landscape() {
     assert_eq!(current(&old), before);
 }
 
-/// Taking an added body out reads it back as the add that writes it, so undoing that gives
-/// its landscape back too.
 #[test]
 fn an_added_planet_taken_out_comes_back_with_its_landscape() {
     let mut session = open_4_5();
@@ -120,7 +118,7 @@ fn an_added_planet_taken_out_comes_back_with_its_landscape() {
         .expect("a landscape");
     let given = current(&session);
     session
-        .apply(Op::RemoveBody { body: ADDED_BODY })
+        .apply(Op::DeleteBody { body: ADDED_BODY })
         .expect("take it out");
     session.undo().expect("undo").expect("something to undo");
     assert_eq!(current(&session), given);
@@ -136,7 +134,7 @@ fn an_added_habitat_taken_out_comes_back_with_its_landscape() {
         .expect("a landscape");
     let given = current(&session);
     session
-        .apply(Op::RemoveBody { body: habitat })
+        .apply(Op::DeleteBody { body: habitat })
         .expect("take it out");
     session.undo().expect("undo").expect("something to undo");
     assert_eq!(current(&session), given);

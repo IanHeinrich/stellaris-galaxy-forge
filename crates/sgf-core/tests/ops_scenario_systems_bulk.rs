@@ -79,7 +79,7 @@ fn remove_systems_takes_each_line_and_every_lane_naming_one_once() {
 }
 
 #[test]
-fn remove_systems_undo_and_redo_are_byte_identical_and_its_inverse_puts_them_back_exactly() {
+fn remove_systems_undo_and_redo_are_byte_identical() {
     round_trip(
         GRAMMAR.open(),
         Op::RemoveSystems {

@@ -655,10 +655,6 @@
     "text": "{system}から軌道半径{radius}の小惑星帯を削除",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "{system}から{body}を削除",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "{planet}から植民地 #{colony}を削除",
     "from": "e3109d2e"
@@ -698,10 +694,6 @@
   "ops.removed_modifier": {
     "text": "{body}から補正 {modifier}を削除",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "{system}の{planet}から{moon}を削除",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "星雲「{name}」を削除 ({detail})",

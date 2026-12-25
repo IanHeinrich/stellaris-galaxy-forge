@@ -655,10 +655,6 @@
     "text": "{system}에서 소행성대(반경 {radius}) 제거",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "{system}에서 {body} 제거",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "{planet}에서 식민지 #{colony} 제거",
     "from": "e3109d2e"
@@ -698,10 +694,6 @@
   "ops.removed_modifier": {
     "text": "{body}에서 보정치 {modifier} 제거",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "{system}에서 {planet}의 {moon} 제거",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "성운 \"{name}\" 제거({detail})",

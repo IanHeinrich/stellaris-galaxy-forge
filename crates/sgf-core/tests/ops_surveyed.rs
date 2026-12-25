@@ -346,7 +346,7 @@ fn removing_a_body_no_list_holds_reads_no_list_s_shape() {
     let before = current(&session);
     let added = session.apply(meissa_v()).expect("add");
     let body = added.created.planets[0];
-    session.apply(Op::RemoveBody { body }).expect("remove");
+    session.apply(Op::DeleteBody { body }).expect("remove");
     assert!(current(&session) == before);
     let error = session.apply(survey(PLAYER, 585)).expect_err("the shape");
     assert!(error.to_string().contains("multi-line shape"), "{error}");
@@ -359,7 +359,7 @@ fn the_surveys_of_an_added_body_go_with_it() {
     let added = session.apply(meissa_v()).expect("add");
     let body = added.created.planets[0];
     session.apply(survey(PLAYER, body)).expect("survey");
-    session.apply(Op::RemoveBody { body }).expect("remove");
+    session.apply(Op::DeleteBody { body }).expect("remove");
     assert!(!list(&session, PLAYER).contains(&(0, body)));
     assert!(current(&session) == session.doc().original());
 

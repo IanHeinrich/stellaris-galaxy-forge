@@ -82,19 +82,19 @@ Every `ops.*` edit line is **object + past participle**, without article, auxili
 | Removed                        | entfernt                                | Set X from {old} to {new}     | X geändert: {old} → {new}            |
 | Deleted                        | gelöscht                                | Set X (no value)              | X festgelegt                         |
 | Moved                          | verschoben                              | Renamed {old} to {new}        | {old} in {new} umbenannt             |
-| Pasted                         | eingefügt                               | Restored, Put back            | wiederhergestellt                    |
-| Placed                         | platziert                               | Cleared X                     | X entfernt                           |
-| Painted                        | gemalt                                  | Erased                        | radiert                              |
-| Connected, Joined              | verbunden                               | Cut (lane)                    | getrennt                             |
-| Linked                         | verknüpft                               | Isolated                      | isoliert                             |
-| Prevented                      | gesperrt                                | Allowed, Unprevented          | freigegeben                          |
-| Swapped {a} and {b}            | {a} und {b} getauscht                   | Rotated                       | gedreht                              |
-| Spread                         | verteilt                                | Gathered                      | zusammengezogen                      |
-| Arranged                       | angeordnet                              | Rolled again                  | neu ausgewürfelt                     |
-| Normalised                     | normalisiert                            | Renumbered                    | neu nummeriert                       |
-| Updated, Recomputed            | aktualisiert, neu berechnet             | Prepared                      | vorbereitet                          |
-| joined {nebula}, left {nebula} | neu in {nebula}, nicht mehr in {nebula} | Marked as X, unmarked         | als X markiert, Markierung entfernt  |
-| Made {body} a moon of {parent} | {body} zum Mond von {parent} gemacht    | Made {nebula} calm, turbulent | {nebula} beruhigt, turbulent gemacht |
+| Pasted                         | eingefügt                               | Cleared X                     | X entfernt                           |
+| Placed                         | platziert                               | Erased                        | radiert                              |
+| Painted                        | gemalt                                  | Cut (lane)                    | getrennt                             |
+| Connected, Joined              | verbunden                               | Isolated                      | isoliert                             |
+| Linked                         | verknüpft                               | Allowed, Unprevented          | freigegeben                          |
+| Prevented                      | gesperrt                                | Rotated                       | gedreht                              |
+| Swapped {a} and {b}            | {a} und {b} getauscht                   | Gathered                      | zusammengezogen                      |
+| Spread                         | verteilt                                | Rolled again                  | neu ausgewürfelt                     |
+| Arranged                       | angeordnet                              | Renumbered                    | neu nummeriert                       |
+| Normalised                     | normalisiert                            | Prepared                      | vorbereitet                          |
+| Updated, Recomputed            | aktualisiert, neu berechnet             | Marked as X, unmarked         | als X markiert, Markierung entfernt  |
+| joined {nebula}, left {nebula} | neu in {nebula}, nicht mehr in {nebula} | Made {nebula} calm, turbulent | {nebula} beruhigt, turbulent gemacht |
+| Made {body} a moon of {parent} | {body} zum Mond von {parent} gemacht    |                               |                                      |
 
 - Order: object, place, participle, then values. "{deposit} (#{id}) an {planet} hinzugefügt", "Flag {flag} von {holder} entfernt".
 - Add-ons with "with" ("{edit}, with {what}", "{edit} with {lanes}", "Added {what} with {extras}") all use **dazu**: "{edit}, dazu {what}". "Leaving out" = "ohne". "{edit}, removing {what}" = "{edit}, {what} entfernt".

@@ -45,10 +45,9 @@ fn clearing_the_plain_weight_of_a_scripted_system_removes_its_block() {
         .expect("nothing to clear");
 }
 
-/// Clearing a scripted seat among plain weights inverts to a batch: the script comes
-/// back as a script, the plain base as a base.
+/// The script set again beside the plain weight cleared gives the file its old bytes.
 #[test]
-fn clearing_a_scripted_seat_among_plain_weights_inverts_each_its_own_way() {
+fn a_scripted_seat_cleared_among_plain_weights_can_be_set_again() {
     let entries = vec![(2, None), (10, Some(1.0))];
     let mut session = PAINTED.open();
     snapshot_step(
@@ -72,7 +71,7 @@ fn clearing_a_scripted_seat_among_plain_weights_inverts_each_its_own_way() {
 /// 3 is a scripted seat, 7 a wormhole end and 12 a fallen empire zone with a wormhole
 /// of its own; all three have lanes.
 #[test]
-fn removing_painted_systems_inverts_to_their_statements_and_lanes() {
+fn removing_painted_systems_undoes_to_their_statements_and_lanes() {
     common::diff::assert_removal_undoes_exactly(PAINTED.open(), &[3, 7, 12]);
 }
 

@@ -5,7 +5,7 @@
 //! construction queues are the game's to tidy, which it does at load or lets stand. A dig
 //! site on a deleted body goes as `RemoveDigSite` takes one: its entry alone. The body
 //! leaves each country's `events.anomalies` as `RemoveAnomaly` takes one out. A body added
-//! since the file was opened goes as `RemoveBody` takes it, its slots given back.
+//! since the file was opened goes as if never added, its slots given back.
 //!
 //! A colony goes as the game's `destroy_colony` takes it: the planet loses its owner, controller,
 //! colonisation date and orbital defence; the colony, its pops, jobs, districts, zones, buildings,
@@ -93,8 +93,8 @@ pub(crate) fn plan_remove_colony(
 /// A habitat's host loses its `habitat<id>` flag, and the system its `has_habitat` flag once no
 /// habitat is left in it.
 pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, planet: u32) -> Result<Message, OpError> {
-    if s.doc.added().get(EntityKind::Planet, planet).is_some() {
-        return plan_delete_added(plan, s, planet);
+    if let Some(slot) = s.doc.added().get(EntityKind::Planet, planet) {
+        return plan_delete_added(plan, s, planet, slot);
     }
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, planet)?;
     let bodies = frame_bodies(s, system)?;
@@ -371,10 +371,15 @@ impl Deletion {
     }
 }
 
-/// A body added since the file was opened goes as [`Op::RemoveBody`] takes it, its
+/// A body added since the file was opened goes as [`add_body::take_out`] takes it, its
 /// slots given back, once its dig site and its place in the finders' anomaly lists have
 /// gone.
-fn plan_delete_added(plan: &mut Plan, s: &Session, planet: u32) -> Result<Message, OpError> {
+fn plan_delete_added(
+    plan: &mut Plan,
+    s: &Session,
+    planet: u32,
+    slot: Anchor,
+) -> Result<Message, OpError> {
     let (node, src) = planet_entity(&s.doc, planet)?;
     let moon = is_moon(&node, src);
     let sites = sites_on(s, &[planet])?;
@@ -384,7 +389,7 @@ fn plan_delete_added(plan: &mut Plan, s: &Session, planet: u32) -> Result<Messag
     for country in s.doc.anomaly_finders(planet) {
         anomaly::unlist(plan.edit_country(&s.doc, country)?, planet)?;
     }
-    add_body::plan_remove(plan, s, planet)?;
+    add_body::take_out(plan, s, planet, slot)?;
 
     let label = if moon {
         BodyWord::Moon

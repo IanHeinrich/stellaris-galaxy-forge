@@ -1,5 +1,5 @@
-//! `AddBody` and `RemoveBody`: one planet or moon added to a save system, with any moons
-//! of its own, and taken out again. Each body's entry and its deposits' take slots as
+//! `AddBody`: one planet or moon added to a save system, with any moons of its own, and
+//! taken out again. Each body's entry and its deposits' take slots as
 //! [`super::add_system`] gives them, the system lists them after its last `planet=` line,
 //! a moon's planet lists it in `moons`, and the inner radius grows when a body lies past
 //! it. The game builds each body's construction queue when it loads.
@@ -34,9 +34,9 @@ use crate::ops::rules::check_name;
 use crate::ops::rules::modifiers::listed_once;
 use crate::ops::rules::{BodyWord, named, named_as, with_parts};
 use crate::ops::{
-    AddedKind, BodyName, BodyNaming, GivenName, MoonSpec, NewBody, NewModifier, OpError, Plan,
-    Subject,
+    BodyName, BodyNaming, GivenName, MoonSpec, NewBody, NewModifier, OpError, Plan, Subject,
 };
+use crate::overlay::Anchor;
 use crate::projections::geometry::{Body, normalised, point, reach};
 use crate::projections::name::{NameTemplate, NameVariable};
 use crate::projections::name::{format, letter, literal};
@@ -358,22 +358,21 @@ pub(crate) fn body_name(name: NameTemplate) -> Option<BodyName> {
     })
 }
 
-/// A save planet or moon `AddBody` added since the file was opened, taken out again: its entry and
-/// its deposits' give their slots back as a removed system's bodies do, its `planet=` line goes,
-/// and so does its id from its planet's `moons` and from the surveys of every country. An
+/// Take out `planet`, a planet or moon added since the file was opened that stands in `slot`: its
+/// entry and its deposits' give their slots back as a removed system's bodies do, its `planet=` line
+/// goes, and so does its id from its planet's `moons` and from the surveys of every country. An
 /// asteroid's name goes back to the pool it came from. An added habitat goes with its host's
 /// `habitat<id>` flag, and with its system's `has_habitat` flag once no habitat is left in it. The
 /// orbital added with the host's habitats goes with the last of them added since the file was
 /// opened: the row the host names, added since then, when the host has `has_orbital`, with that
 /// flag. An orbital `AddMegastructure` added stays.
-pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<Message, OpError> {
+pub(crate) fn take_out(
+    plan: &mut Plan,
+    s: &Session,
+    planet: u32,
+    slot: Anchor,
+) -> Result<(), OpError> {
     let (node, src) = planet_entity(&s.doc, planet)?;
-    let Some(slot) = s.doc.added().get(EntityKind::Planet, planet) else {
-        return Err(OpError::NotAdded {
-            kind: AddedKind::Planet,
-            id: planet,
-        });
-    };
     let system = planet_system(&node, src, planet)?;
     let stored = frame(s, system)?;
     let own = stored
@@ -390,7 +389,6 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<M
         .body
         .parent
         .filter(|&p| stored.iter().any(|b| b.body.id == p));
-    let moon_of = parent.filter(|_| own.moon);
     let host = match parent {
         Some(host) if !own.moon && add_habitat::hosted(s, planet, host)? => Some(host),
         _ => None,
@@ -428,18 +426,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, planet: u32) -> Result<M
     if let Some(host) = host {
         add_habitat::untie(plan, s, system, &stored, planet, host, orbital.as_ref())?;
     }
-    let name = read::name(&node, src);
-    let removed =
-        match (moon_of, host) {
-            (Some(parent), _) => Message::new("ops.removed_moon")
-                .arg("moon", named_as(BodyWord::Moon, &name, planet))
-                .arg("planet", named_planet(s, parent)?),
-            (None, Some(_)) => Message::new("ops.removed_body")
-                .arg("body", named_as(BodyWord::Habitat, &name, planet)),
-            (None, None) => Message::new("ops.removed_body")
-                .arg("body", named_as(BodyWord::Planet, &name, planet)),
-        };
-    Ok(removed.arg("system", named(&s.graph, system)))
+    Ok(())
 }
 
 /// The name planet `id` holds.

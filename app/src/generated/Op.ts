@@ -79,7 +79,7 @@ at?: PairPoints, } | { "type": "RemoveWormholePair", a: number, b: number, } | {
 /**
  * What the types of the rows on its body leave there; filled from the install.
  */
-marks?: BodyMarks, } | { "type": "DeleteRingWorld", system: number, radius?: number, rings?: Array<RingFlags>, } | { "type": "AddBody", system: number, spec: NewBody, at: OrbitPlacement, } | { "type": "RemoveBody", body: number, } | { "type": "AddHabitat", body: number, habitat: NewHabitat, } | { "type": "AddRingWorld", system: number, owner?: number, ring: NewRingWorld, } | { "type": "AddDigSite", body: number, site_type: string, difficulty: number, } | { "type": "RemoveDigSite", site: number, } | { "type": "AddEventTarget", name: string, target: EventTargetOf, } | { "type": "AddFlag", holder: FlagHolder, name: string, } | { "type": "RemoveFlag", holder: FlagHolder, name: string, } | { "type": "AddPrecursor", country: number, precursor: string, 
+marks?: BodyMarks, } | { "type": "DeleteRingWorld", system: number, radius?: number, rings?: Array<RingFlags>, } | { "type": "AddBody", system: number, spec: NewBody, at: OrbitPlacement, } | { "type": "AddHabitat", body: number, habitat: NewHabitat, } | { "type": "AddRingWorld", system: number, owner?: number, ring: NewRingWorld, } | { "type": "AddDigSite", body: number, site_type: string, difficulty: number, } | { "type": "RemoveDigSite", site: number, } | { "type": "AddEventTarget", name: string, target: EventTargetOf, } | { "type": "AddFlag", holder: FlagHolder, name: string, } | { "type": "RemoveFlag", holder: FlagHolder, name: string, } | { "type": "AddPrecursor", country: number, precursor: string, 
 /**
  * The precursor's name, for the description only; without it the description names
  * `precursor`.

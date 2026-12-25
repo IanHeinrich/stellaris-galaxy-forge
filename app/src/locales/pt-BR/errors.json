@@ -927,10 +927,6 @@
     "text": "a megaestrutura {id} já estava no jogo salvo quando ele foi aberto: só uma megaestrutura adicionada depois pode ser removida ou alterada",
     "from": "c2890a78"
   },
-  "errors.op.not_added.planet": {
-    "text": "o planeta {id} já estava no jogo salvo quando ele foi aberto: só um planeta adicionado depois pode ser removido ou alterado",
-    "from": "9491d148"
-  },
   "errors.op.not_added.system": {
     "text": "o sistema {id} já estava no jogo salvo quando ele foi aberto: só um sistema adicionado depois pode ser removido ou alterado",
     "from": "f4b78087"

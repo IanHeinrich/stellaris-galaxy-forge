@@ -703,10 +703,6 @@
     "text": "Убрано: пояс, радиус {radius} ({system})",
     "from": "15b757d5"
   },
-  "ops.removed_body": {
-    "text": "Убрано: {body} ({system})",
-    "from": "1d2b5dc3"
-  },
   "ops.removed_colony": {
     "text": "Убрано: колония #{colony} ({planet})",
     "from": "e3109d2e"
@@ -746,10 +742,6 @@
   "ops.removed_modifier": {
     "text": "Убрано: модификатор {modifier} ({body})",
     "from": "812e75fd"
-  },
-  "ops.removed_moon": {
-    "text": "Убрано: {moon} ({planet}; {system})",
-    "from": "fc0a0116"
   },
   "ops.removed_nebula": {
     "text": "Убрано: туманность «{name}» ({detail})",

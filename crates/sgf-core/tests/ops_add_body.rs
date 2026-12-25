@@ -293,10 +293,6 @@ fn adds_and_removals_are_refused() {
             ),
             "\"harvested_resources_mining\" is listed twice as a modifier",
         ),
-        (
-            Op::RemoveBody { body: 138 },
-            "planet 138 was in the save when it was opened: only a planet added since then can be removed or changed",
-        ),
     ];
     common::assert_refusals(&mut session, refusals);
 
@@ -306,7 +302,7 @@ fn adds_and_removals_are_refused() {
         .apply(add(408, moon("pc_barren", 5, id), 15.0, 0.0))
         .expect("a moon of it");
     let error = session
-        .apply(Op::RemoveBody { body: id })
+        .apply(Op::DeleteBody { body: id })
         .expect_err("it has a moon");
     assert!(
         matches!(error, OpError::BodyHasMoons(p) if p == id),

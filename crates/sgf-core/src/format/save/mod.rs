@@ -415,7 +415,6 @@ impl Format for Save {
             }
             Op::RenameBody { body, name } => rename_planet::plan_rename(plan, s, *body, name),
             Op::AddBody { system, spec, at } => add_body::plan_add(plan, s, *system, spec, *at),
-            Op::RemoveBody { body } => add_body::plan_remove(plan, s, *body),
             Op::AddHabitat { body, habitat } => add_habitat::plan_add(plan, s, *body, habitat),
             Op::AddRingWorld {
                 system,

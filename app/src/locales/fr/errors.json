@@ -927,10 +927,6 @@
     "text": "la mégastructure {id} figurait dans la sauvegarde à son ouverture : seule une mégastructure ajoutée depuis peut être retirée ou modifiée",
     "from": "c2890a78"
   },
-  "errors.op.not_added.planet": {
-    "text": "la planète {id} figurait dans la sauvegarde à son ouverture : seule une planète ajoutée depuis peut être retirée ou modifiée",
-    "from": "9491d148"
-  },
   "errors.op.not_added.system": {
     "text": "le système {id} figurait dans la sauvegarde à son ouverture : seul un système ajouté depuis peut être retiré ou modifié",
     "from": "f4b78087"

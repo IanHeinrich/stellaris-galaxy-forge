@@ -261,6 +261,7 @@ pub const ROWS: &[Row] = &[
         COLONIES,
         planets::delete_colonised_body,
     ),
+    form("DeleteBody", "added", PLANETS, planets::delete_added_body),
     tried(
         "DeleteMegastructure",
         STRUCTURES,
@@ -268,7 +269,6 @@ pub const ROWS: &[Row] = &[
     ),
     tried("DeleteRingWorld", STRUCTURES, structures::delete_ring_world),
     tried("AddBody", PLANETS, planets::add_body),
-    tried("RemoveBody", PLANETS, planets::remove_body),
     tried("AddHabitat", STRUCTURES, structures::add_habitat),
     tried("AddRingWorld", STRUCTURES, structures::add_ring_world),
     tried("AddDigSite", EVENTS, planets::add_dig_site),

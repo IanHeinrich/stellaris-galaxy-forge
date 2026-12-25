@@ -6,7 +6,7 @@ use sgf_core::views::OrbitPlacement;
 
 use crate::common;
 use crate::ops_taken_back::Back::{self, But, Exactly};
-use common::examples::{self, precursors};
+use common::examples::precursors;
 
 const A_TYPED_NAME: &str = "a typed name is a literal, not the name's parts";
 const A_DRAWN_ORBIT: &str =
@@ -277,7 +277,6 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
         Op::AddBody { .. } | Op::AddHabitat { .. } => Exactly(vec![Op::DeleteBody {
             body: result.created.planets[0],
         }]),
-        Op::RemoveBody { .. } => Exactly(vec![examples::meissa_v()]),
         Op::AddRingWorld { system, .. } => But(
             "the deletion leaves a dead slot for each planet and megastructure, as the game does",
             vec![Op::DeleteRingWorld {
