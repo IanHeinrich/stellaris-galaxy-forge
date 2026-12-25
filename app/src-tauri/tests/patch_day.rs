@@ -10,7 +10,7 @@ mod planets;
 mod run;
 mod structures;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, absolute};
 use std::sync::Mutex;
@@ -34,6 +34,8 @@ const WORKERS: usize = 8;
 
 struct Row {
     op: &'static str,
+    /// What sets this row apart from the op's first one, which has none.
+    form: Option<&'static str>,
     how: How,
 }
 
@@ -68,6 +70,21 @@ const SETTINGS: &str = "Dates, difficulty, crises and galaxy settings";
 const fn tried(op: &'static str, topic: &'static str, edit: fn(&mut Run) -> Tried) -> Row {
     Row {
         op,
+        form: None,
+        how: How::Tried(topic, edit),
+    }
+}
+
+/// Another form of the op of the row before, which writes a part of the save that one doesn't.
+const fn form(
+    op: &'static str,
+    form: &'static str,
+    topic: &'static str,
+    edit: fn(&mut Run) -> Tried,
+) -> Row {
+    Row {
+        op,
+        form: Some(form),
         how: How::Tried(topic, edit),
     }
 }
@@ -75,6 +92,7 @@ const fn tried(op: &'static str, topic: &'static str, edit: fn(&mut Run) -> Trie
 const fn scenario(op: &'static str) -> Row {
     Row {
         op,
+        form: None,
         how: How::Scenario,
     }
 }
@@ -82,12 +100,14 @@ const fn scenario(op: &'static str) -> Row {
 const fn inverse(op: &'static str, fields: &'static str) -> Row {
     Row {
         op,
+        form: None,
         how: How::Inverse(fields),
     }
 }
 
 /// Every op, in the order `Op` declares them. A new op takes `tried`, a topic that names it and a
-/// function that picks a target with `Run` and sends the edit.
+/// function that picks a target with `Run` and sends the edit. Where it can write quite different
+/// parts of the save, a `form` for each follows it.
 const ROWS: &[Row] = &[
     tried("MoveSystem", GALAXY_MAP, map::move_system),
     tried("AddLane", GALAXY_MAP, map::add_lane),
@@ -115,7 +135,25 @@ const ROWS: &[Row] = &[
     scenario("AddSystems"),
     tried("RemoveSystems", SYSTEMS, map::remove_systems),
     tried("DeleteSystem", SYSTEMS, map::delete_system),
+    form(
+        "DeleteSystem",
+        "with a colony",
+        SYSTEMS,
+        map::delete_settled_system,
+    ),
     tried("SetSystemOwner", OWNERSHIP, structures::set_system_owner),
+    form(
+        "SetSystemOwner",
+        "new outpost",
+        OWNERSHIP,
+        structures::claim_system,
+    ),
+    form(
+        "SetSystemOwner",
+        "no owner",
+        OWNERSHIP,
+        structures::disown_system,
+    ),
     tried("RenameSystem", SYSTEMS, map::rename_system),
     scenario("SetInitializer"),
     scenario("SetHeaderField"),
@@ -153,6 +191,12 @@ const ROWS: &[Row] = &[
     tried("SetEmpireFlag", EMPIRES, empires::set_empire_flag),
     tried("SetPreFtlAge", GOVERNMENT, empires::set_pre_ftl_age),
     tried("DeletePreFtl", COLONIES, empires::delete_pre_ftl),
+    form(
+        "DeletePreFtl",
+        "tomb world",
+        COLONIES,
+        empires::nuke_pre_ftl,
+    ),
     tried("RenameEmpire", EMPIRES, empires::rename_empire),
     tried("SetStoredResource", RESOURCES, empires::set_stored_resource),
     tried("SetLeaderLevel", LEADERS, leaders::set_leader_level),
@@ -172,10 +216,52 @@ const ROWS: &[Row] = &[
     tried("RecruitLeader", LEADERS, leaders::recruit_leader),
     tried("AddLeader", LEADERS, leaders::add_leader),
     tried("AddParagon", LEADERS, leaders::add_paragon),
+    form(
+        "AddParagon",
+        "counting",
+        LEADERS,
+        leaders::add_counting_paragon,
+    ),
+    form(
+        "AddParagon",
+        "deposit",
+        LEADERS,
+        leaders::add_paragon_with_deposit,
+    ),
+    form(
+        "AddParagon",
+        "held species",
+        LEADERS,
+        leaders::add_paragon_of_held_species,
+    ),
+    form(
+        "AddParagon",
+        "story",
+        LEADERS,
+        leaders::add_paragon_with_story,
+    ),
+    form(
+        "AddParagon",
+        "quest",
+        LEADERS,
+        leaders::add_paragon_with_quest,
+    ),
     tried("AddGray", LEADERS, leaders::add_gray),
     tried("RemoveLeader", LEADERS, leaders::remove_leader),
     tried("SetLeaderEmpire", LEADERS, leaders::set_leader_empire),
+    form(
+        "SetLeaderEmpire",
+        "counting",
+        LEADERS,
+        leaders::move_counting_paragon,
+    ),
     tried("AddSystemFromSpec", SYSTEMS, map::add_random_system),
+    form(
+        "AddSystemFromSpec",
+        "special layout",
+        SYSTEMS,
+        map::add_special_system,
+    ),
     tried("AddDeposit", RESOURCES, planets::add_deposit),
     tried("RemoveDeposit", RESOURCES, planets::remove_deposit),
     tried("AddOrbitalLine", BELTS, planets::add_orbital_line),
@@ -198,11 +284,30 @@ const ROWS: &[Row] = &[
     tried("SetBeltKind", BELTS, planets::set_belt_kind),
     tried("SetInnerRadius", BELTS, planets::set_inner_radius),
     tried("MoveBodyToSystem", PLANETS, planets::move_body_to_system),
+    form(
+        "MoveBodyToSystem",
+        "colony",
+        COLONIES,
+        planets::move_colony_to_system,
+    ),
     tried("MoveFleet", FLEETS, structures::move_fleet),
     tried("DeleteFleet", FLEETS, structures::delete_fleet),
+    form("DeleteFleet", "station", FLEETS, structures::delete_station),
     tried("RenameBody", PLANETS, planets::rename_body),
     tried("RemoveColony", COLONIES, planets::remove_colony),
+    form(
+        "RemoveColony",
+        "with a governor",
+        COLONIES,
+        planets::remove_governed_colony,
+    ),
     tried("DeleteBody", PLANETS, planets::delete_body),
+    form(
+        "DeleteBody",
+        "colony",
+        COLONIES,
+        planets::delete_colonised_body,
+    ),
     tried(
         "DeleteMegastructure",
         STRUCTURES,
@@ -244,6 +349,12 @@ const ROWS: &[Row] = &[
         STRUCTURES,
         structures::add_megastructure,
     ),
+    form(
+        "AddMegastructure",
+        "gateway",
+        WORMHOLES,
+        structures::add_gateway,
+    ),
     tried(
         "RemoveMegastructure",
         STRUCTURES,
@@ -267,6 +378,7 @@ const ROWS: &[Row] = &[
     scenario("RemoveSystemModifier"),
     Row {
         op: "Batch",
+        form: None,
         how: How::NotTried("it holds other edits as one undo step and writes nothing of its own"),
     },
 ];
@@ -284,14 +396,20 @@ fn topics() -> BTreeMap<&'static str, Vec<&'static str>> {
 
 #[test]
 fn every_op_has_a_row() {
-    let named: Vec<&str> = ROWS.iter().map(|row| row.op).collect();
+    let mut named: Vec<&str> = ROWS.iter().map(|row| row.op).collect();
+    named.dedup();
     assert_eq!(
         named,
         Op::VARIANTS,
-        "one row for each op, in the ops' order"
+        "a row for each op, in the ops' order, and its forms after it"
     );
+    for op in ROWS.chunk_by(|a, b| a.op == b.op) {
+        let forms: BTreeSet<_> = op.iter().map(|row| row.form).collect();
+        assert!(op[0].form.is_none(), "{} starts with a form", op[0].op);
+        assert_eq!(forms.len(), op.len(), "{} has a form twice", op[0].op);
+    }
     let topics = topics();
-    for Row { op, how } in ROWS {
+    for Row { op, how, .. } in ROWS {
         let in_saves = Kinds::of_op(op).contains(DocumentKind::Save);
         match how {
             How::Tried(topic, _) => {
@@ -314,6 +432,8 @@ fn every_op_has_a_row() {
 
 /// A row to try.
 struct Job {
+    /// The op, with its form in brackets.
+    name: String,
     op: &'static str,
     topic: &'static str,
     edit: fn(&mut Run) -> Tried,
@@ -383,22 +503,22 @@ fn slug(topic: &str) -> String {
 
 /// Makes one edit on the save as it was opened and writes `single/<op>.sav`.
 fn single(run: &mut Run, out: &Path, row: &Job) -> Single {
-    let Job { op, edit, .. } = *row;
+    let Job { name, op, edit, .. } = row;
     run.taken.clear();
-    let made = attempt(run, op, edit).and_then(|steps| {
+    let made = attempt(run, op, *edit).and_then(|steps| {
         let mut made = Made {
             steps,
             file: None,
             broken: Vec::new(),
         };
         if !run.same_as_source() {
-            let file = format!("single/{op}.sav");
+            let file = format!("single/{name}.sav");
             made.broken = run.save(&out.join(&file))?;
             made.file = Some(file);
         }
         Ok(made)
     });
-    let notes = passed_over(run, op);
+    let notes = passed_over(run, name);
     let undo = clear(run, 0, made.as_ref().err()).err();
     let undo = undo.filter(|_| !matches!(made, Err(Miss::Panicked(_))));
     Single { made, undo, notes }
@@ -436,30 +556,30 @@ fn group(run: &mut Run, out: &Path, edits: &[&Job]) -> (Vec<Value>, Vec<String>)
             }
             let (kept, taken) = (run.made().len(), run.taken.clone());
             let tried = attempt(run, row.op, row.edit);
-            notes.extend(passed_over(run, &format!("{} in {name}", row.op)));
+            notes.extend(passed_over(run, &format!("{} in {name}", row.name)));
             match tried {
                 Ok(steps) => {
                     states.push(run.read(|s| written(s.doc())));
                     let lost = run.read(|s| undone(s.doc().original(), &ops, &states));
                     if let Some(lost) = lost {
-                        notes.push(format!("{} is not in {name}: it {lost}", row.op));
+                        notes.push(format!("{} is not in {name}: it {lost}", row.name));
                         states.pop();
                         if let Err(why) = clear(run, kept, None) {
-                            notes.push(format!("{name}: {} was not undone: {why}", row.op));
-                            crashed = Some(row.op);
+                            notes.push(format!("{name}: {} was not undone: {why}", row.name));
+                            crashed = Some(&row.name);
                             break;
                         }
                         run.taken = taken;
                         next.push(*row);
                         continue;
                     }
-                    ops.push(row.op);
-                    made.push(json!({ "op": row.op, "steps": steps }));
+                    ops.push(&row.name);
+                    made.push(json!({ "op": row.name, "steps": steps }));
                 }
                 Err(miss) => {
-                    notes.push(format!("{} is not in {name}: {miss}", row.op));
+                    notes.push(format!("{} is not in {name}: {miss}", row.name));
                     if clear(run, kept, Some(&miss)).is_err() {
-                        crashed = Some(row.op);
+                        crashed = Some(&row.name);
                         break;
                     }
                     run.taken = taken;
@@ -467,8 +587,8 @@ fn group(run: &mut Run, out: &Path, edits: &[&Job]) -> (Vec<Value>, Vec<String>)
                 }
             }
         }
-        if let Some(op) = crashed {
-            left.retain(|row| row.op != op);
+        if let Some(crashed) = crashed {
+            left.retain(|row| row.name != *crashed);
             continue;
         }
         if ops.is_empty() {
@@ -542,10 +662,12 @@ fn one_edit_of_every_kind_for_patch_day() {
 
     let mut rows = Vec::new();
     let mut not_tried = Vec::new();
-    for Row { op, how } in ROWS {
+    for Row { op, form, how } in ROWS {
         let reason = match how {
             How::Tried(topic, edit) => {
+                let form = form.map(|form| format!(" ({form})"));
                 rows.push(Job {
+                    name: format!("{op}{}", form.unwrap_or_default()),
                     op,
                     topic,
                     edit: *edit,
@@ -573,22 +695,22 @@ fn one_edit_of_every_kind_for_patch_day() {
         },
     ) in rows.iter().zip(singles)
     {
-        let Job { op, topic, .. } = row;
+        let Job { name, topic, .. } = row;
         notes.extend(said);
         if let Some(why) = undo {
-            notes.push(format!("{op} was not undone: {why}"));
-            failed.push(json!({ "op": op, "topic": topic, "reason": format!("undo: {why}") }));
+            notes.push(format!("{name} was not undone: {why}"));
+            failed.push(json!({ "op": name, "topic": topic, "reason": format!("undo: {why}") }));
         }
         let made = match made {
             Ok(made) => made,
             Err(miss) => {
-                failed.push(json!({ "op": op, "topic": topic, "reason": miss.to_string() }));
+                failed.push(json!({ "op": name, "topic": topic, "reason": miss.to_string() }));
                 continue;
             }
         };
         let (description, setup) = made.steps.split_last().expect("an edit");
         edits.push(json!({
-            "op": op, "topic": topic, "description": description, "setup": setup,
+            "op": name, "topic": topic, "description": description, "setup": setup,
             "file": made.file, "same_as_source": made.file.is_none(),
             "broken_links": made.broken,
         }));

@@ -197,6 +197,16 @@ pub fn delete_pre_ftl(run: &mut Run) -> Tried {
     run.first("no pre-FTL civilisation", picks)
 }
 
+/// Leaves what the game does of a civilisation that destroys itself.
+pub fn nuke_pre_ftl(run: &mut Run) -> Tried {
+    let mut picks = Vec::new();
+    for country in run.countries("primitive") {
+        let edit = run.call("nuke_pre_ftl_op", json!({ "country": country }))?;
+        picks.push(of_country(country, Edit::of(edit)));
+    }
+    run.first("no pre-FTL civilisation", picks)
+}
+
 fn knowledge(run: &Run, country: u32, systems: Option<&[u32]>) -> Result<MapKnowledge, Miss> {
     run.call(
         "get_map_knowledge",

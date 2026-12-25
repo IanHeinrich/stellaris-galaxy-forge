@@ -6,6 +6,7 @@ use sgf_core::entity::PlanetPage;
 use sgf_core::ops::{BELT_SCATTER, ClassChange, Op};
 use sgf_core::views::PlanetMoveTargets;
 use sgf_core::views::details::{BodyRole, PlanetSummary, SystemDetails};
+use sgf_core::views::leaders::LeaderView;
 use sgf_gamedata::anomaly_choices::AnomalyChoice;
 use sgf_gamedata::deposit_choices::DepositChoice;
 use sgf_gamedata::dig_site_choices::DigSiteChoice;
@@ -108,26 +109,30 @@ pub fn remove_body(run: &mut Run) -> Tried {
     run.first("", vec![(vec![Target::System(system.id)], Edit::of(edit))])
 }
 
-/// A planet with moons where there is one, so that they go with it.
-pub fn delete_body(run: &mut Run) -> Tried {
-    let with_moons = |d: &SystemDetails| {
-        let hosts = |p: &&PlanetSummary| {
-            run.plain_planet(p) && d.planets.iter().any(|moon| moon.parent == Some(p.id))
-        };
-        d.planets.iter().find(hosts).map(|p| p.id)
-    };
-    let mut found = run.sites(with_moons)?;
-    if found.is_empty() {
-        let any = run.bodies(|p| run.plain(p))?;
-        found = any.into_iter().map(|(system, p)| (system, p.id)).collect();
-    }
-    let picks = (found.into_iter())
-        .map(|(system, body)| {
-            let edit = Op::DeleteBody { body };
+/// The body that holds the most of those `want` holds for.
+fn delete_full_body(
+    run: &mut Run,
+    what: &str,
+    want: impl Fn(&Run, &PlanetSummary) -> bool,
+) -> Tried {
+    let picks = (run.fullest_bodies(|p| want(run, p))?.into_iter())
+        .map(|(system, p)| {
+            let edit = Op::DeleteBody { body: p.id };
             (vec![Target::System(system)], Edit::of(edit))
         })
         .collect();
-    run.first("no planet without a colony", picks)
+    run.first(what, picks)
+}
+
+pub fn delete_body(run: &mut Run) -> Tried {
+    delete_full_body(run, "no planet without a colony", |run, p| {
+        run.plain_planet(p)
+    })
+}
+
+pub fn delete_colonised_body(run: &mut Run) -> Tried {
+    let what = "no colony on a planet but the player's capital";
+    delete_full_body(run, what, |run, p| run.settled(p) && !p.capital)
 }
 
 /// To a class people can live on, the change a player makes most.
@@ -346,10 +351,12 @@ pub fn set_body_parent(run: &mut Run) -> Tried {
     })
 }
 
-pub fn move_body_to_system(run: &mut Run) -> Tried {
+/// The planet that holds the most of those `want` holds for, to the nearest system that takes it.
+fn move_full_body(run: &mut Run, what: &str, want: impl Fn(&Run, &PlanetSummary) -> bool) -> Tried {
     let near = run.systems();
     let mut picks = Vec::new();
-    for (system, body) in run.bodies(|p| run.plain_planet(p))? {
+    let found = run.fullest_bodies(|p| want(run, p))?;
+    for (system, body) in found.into_iter().take(TRIES) {
         let targets: PlanetMoveTargets =
             run.call("planet_move_targets", json!({ "planets": [body.id] }))?;
         let to = (near.iter())
@@ -360,7 +367,17 @@ pub fn move_body_to_system(run: &mut Run) -> Tried {
             picks.push((vec![Target::System(system), Target::System(to)], edit));
         }
     }
-    run.first("no planet another system can take", picks)
+    run.first(what, picks)
+}
+
+pub fn move_body_to_system(run: &mut Run) -> Tried {
+    let what = "no planet without a colony that another system can take";
+    move_full_body(run, what, Run::plain_planet)
+}
+
+pub fn move_colony_to_system(run: &mut Run) -> Tried {
+    let what = "no colony but a capital that another system can take";
+    move_full_body(run, what, |run, p| run.settled(p) && !p.capital)
 }
 
 fn belt_kinds(run: &Run) -> Result<Vec<String>, Miss> {
@@ -559,16 +576,34 @@ pub fn remove_dig_site(run: &mut Run) -> Tried {
 /// A colony that is no capital where there is one, since most empires have but the one planet
 /// early in a game.
 pub fn remove_colony(run: &mut Run) -> Tried {
-    let mut found = run.bodies(|p| p.colonised && !p.capital)?;
-    if found.len() < TRIES {
-        found.extend(run.bodies(|p| p.colonised && p.capital)?);
+    remove_full_colony(run, "no colony but the player's capital", |_| true)
+}
+
+/// Its governor is to be left without a post.
+pub fn remove_governed_colony(run: &mut Run) -> Tried {
+    let mut governed = Vec::new();
+    for country in run.empires() {
+        let leaders: Vec<LeaderView> = run.call("get_leaders", json!({ "id": country }))?;
+        let posts = leaders.into_iter().filter_map(|leader| leader.posting);
+        governed.extend(
+            posts
+                .filter(|post| post.kind == "planet")
+                .filter_map(|p| p.id),
+        );
     }
+    let what = "no colony with a governor but the player's capital";
+    remove_full_colony(run, what, |p| governed.contains(&p.id))
+}
+
+fn remove_full_colony(run: &mut Run, what: &str, want: impl Fn(&PlanetSummary) -> bool) -> Tried {
+    let mut found =
+        run.fullest_bodies(|p| p.colonised && p.role != BodyRole::Primary && want(p))?;
+    found.sort_by_key(|(_, p)| p.capital);
     let picks = (found.into_iter())
-        .filter(|(_, p)| p.role != BodyRole::Primary)
         .map(|(system, p)| {
             let edit = Op::RemoveColony { body: p.id };
             (vec![Target::System(system)], Edit::of(edit))
         })
         .collect();
-    run.first("no colony but the player's capital", picks)
+    run.first(what, picks)
 }

@@ -1,5 +1,7 @@
 //! The edits of what is built and flown: megastructures, habitats, ring worlds, fleets and owners.
 
+use std::cmp::Reverse;
+
 use serde_json::json;
 use sgf_core::ops::{MegastructurePlace, Op};
 use sgf_core::views::details::{BodyRole, FleetSummary, SystemDetails};
@@ -44,6 +46,35 @@ fn star_structures(run: &Run) -> Result<Vec<(Vec<Target>, Edit)>, Miss> {
 pub fn add_megastructure(run: &mut Run) -> Tried {
     let picks = star_structures(run)?;
     run.first("no star the install lists a megastructure for", picks)
+}
+
+/// A working one, in a system without a way to travel of its own.
+pub fn add_gateway(run: &mut Run) -> Tried {
+    let types = megastructure_types(run)?;
+    let gateways: Vec<&str> = (types.iter())
+        .filter(|kind| kind.def.bypass_type.as_deref() == Some("gateway"))
+        .filter(|kind| kind.def.offer == Offer::Offered && kind.def.activates_gateway)
+        .map(|kind| kind.def.key.as_str())
+        .collect();
+    let mut picks = Vec::new();
+    let free = (run.systems().into_iter()).filter(|&id| run.node(id).bypass_ids.is_empty());
+    for system in free.take(3) {
+        let args = json!({ "system": system, "spot": { "kind": "space", "x": 60.0, "y": 30.0 } });
+        let fits: Vec<MegastructureFit> = run.call("get_megastructure_fits", args)?;
+        let fit = (fits.into_iter())
+            .find(|fit| fit.refusal.is_none() && gateways.contains(&fit.kind.as_str()));
+        picks.extend(fit.map(|fit| {
+            let args = json!({
+                "system": system, "kind": fit.kind, "place": fit.place,
+                "keepPlanet": false, "moons": "keep",
+            });
+            (
+                vec![Target::System(system)],
+                Edit::Command("add_megastructure", args),
+            )
+        }));
+    }
+    run.first("no system the install lists a gateway for", picks)
 }
 
 /// A megastructure added round a star, and the system it stands in.
@@ -208,39 +239,71 @@ pub fn delete_ring_world(run: &mut Run) -> Tried {
     run.first("no ring world", picks)
 }
 
-/// The nearest system of another empire that is not its capital, given to the player, else the
-/// nearest that nobody owns.
+fn give_systems(systems: Vec<u32>, country: Option<u32>) -> Vec<(Vec<Target>, Edit)> {
+    (systems.into_iter())
+        .map(|system| {
+            let edit = Op::SetSystemOwner { system, country };
+            (vec![Target::System(system)], Edit::of(edit))
+        })
+        .collect()
+}
+
+/// The systems other empires hold, with or without a colony, that are no capital: those that hold the most first and those
+/// of a fallen empire last, since only they hold a second system on a game's first day.
+fn held_systems(run: &Run, settled: Option<bool>) -> Result<Vec<u32>, Miss> {
+    let player = run.player()?;
+    let capitals = run.capitals();
+    let empires = run.read(|s| {
+        let countries = &s.graph().countries;
+        let of = |kind: &str| -> Vec<u32> {
+            (countries.iter())
+                .filter(|c| c.country_type == kind && c.id != player)
+                .map(|c| c.id)
+                .collect()
+        };
+        [of("default"), of("fallen_empire")]
+    });
+    let all = run.fullest(|d| {
+        let colony = d.planets.iter().any(|p| p.colonised);
+        let wanted = settled.is_none_or(|settled| settled == colony);
+        (wanted && !capitals.contains(&d.id)).then_some(())
+    })?;
+    let owned: Vec<(u32, Option<u32>)> = (all.into_iter())
+        .map(|(system, ())| (system, run.node(system).owner))
+        .collect();
+    Ok((empires.iter())
+        .flat_map(|kind| {
+            (owned.iter())
+                .filter(|(_, owner)| owner.is_some_and(|owner| kind.contains(&owner)))
+                .map(|(system, _)| *system)
+        })
+        .collect())
+}
+
+/// Another empire's, given to the player.
 pub fn set_system_owner(run: &mut Run) -> Tried {
     let player = run.player()?;
-    let (capitals, empires) = run.read(|s| {
-        let countries = &s.graph().countries;
-        let capitals: Vec<u32> = countries.iter().filter_map(|c| c.capital_system).collect();
-        let empires: Vec<u32> = (countries.iter())
-            .filter(|c| c.country_type == "default" && c.id != player)
-            .map(|c| c.id)
-            .collect();
-        (capitals, empires)
-    });
-    let nodes: Vec<_> = (run.systems().into_iter())
-        .filter(|id| !capitals.contains(id))
-        .map(|id| run.node(id))
+    let picks = give_systems(held_systems(run, None)?, Some(player));
+    run.first("no other empire holds a system but its capital's", picks)
+}
+
+/// The nearest that nobody owns, where the player gets an outpost.
+pub fn claim_system(run: &mut Run) -> Tried {
+    let player = run.player()?;
+    let free = (run.systems().into_iter())
+        .filter(|&id| run.node(id).owner.is_none())
+        .take(TRIES)
         .collect();
-    let of_empires = (nodes.iter())
-        .filter(|node| node.owner.is_some_and(|owner| empires.contains(&owner)))
-        .take(TRIES);
-    let of_nobody = (nodes.iter())
-        .filter(|node| node.owner.is_none())
-        .take(TRIES);
-    let picks = (of_empires.chain(of_nobody))
-        .map(|node| {
-            let edit = Op::SetSystemOwner {
-                system: node.id,
-                country: Some(player),
-            };
-            (vec![Target::System(node.id)], Edit::of(edit))
-        })
-        .collect();
-    run.first("no system the player does not own", picks)
+    run.first(
+        "no system without an owner",
+        give_systems(free, Some(player)),
+    )
+}
+
+/// One without a colony, which the editor asks to be removed first.
+pub fn disown_system(run: &mut Run) -> Tried {
+    let picks = give_systems(held_systems(run, Some(false))?, None);
+    run.first("no other empire holds a system without a colony", picks)
 }
 
 /// The free fleets that move by themselves, guardians left out, the player's first and those in
@@ -268,7 +331,7 @@ fn fleets(run: &Run) -> Result<Vec<(u32, FleetSummary)>, Miss> {
     if found.is_empty() {
         found = of(false)?;
     }
-    found.sort_by_key(|(_, fleet)| !fleet.military);
+    found.sort_by_key(|(_, fleet)| Reverse((fleet.military, fleet.ships)));
     found.truncate(TRIES);
     Ok(found)
 }
@@ -283,6 +346,27 @@ pub fn move_fleet(run: &mut Run) -> Tried {
         })
         .collect();
     run.first("no fleet that moves", picks)
+}
+
+/// A starbase before a mining or research station, as more hangs on it.
+pub fn delete_station(run: &mut Run) -> Tried {
+    let mut found = run.fullest(|d| {
+        let stations = (d.fleets_present.iter())
+            .filter(|fleet| fleet.station && !fleet.boss)
+            .filter(|fleet| !run.taken.contains(&Target::Fleet(fleet.id)));
+        stations
+            .max_by_key(|fleet| fleet.military)
+            .map(|fleet| (fleet.military, fleet.id))
+    })?;
+    found.sort_by_key(|(_, (military, _))| !military);
+    let picks = (found.into_iter())
+        .map(|(system, (_, fleet))| {
+            let edit = Op::DeleteFleet { fleet };
+            let targets = vec![Target::System(system), Target::Fleet(fleet)];
+            (targets, Edit::of(edit))
+        })
+        .collect();
+    run.first("no station but in the player's capital system", picks)
 }
 
 pub fn delete_fleet(run: &mut Run) -> Tried {
