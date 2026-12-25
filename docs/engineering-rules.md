@@ -137,6 +137,10 @@ format sees it.
 - `server/reports/`: the server that takes players' bug reports, a workspace
   of its own so the app's build doesn't include it.
 
+A file over 500 lines or a folder over 30 files needs a reason in
+`crates/sgf-core/tests/sizes.rs`, because files and folders that grow unnoticed
+keep getting the next change.
+
 ## Commands
 
 - `cargo test --workspace` · `cargo clippy --workspace --all-targets -- -D warnings` · `cargo fmt --all`

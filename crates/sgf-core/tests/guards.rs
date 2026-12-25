@@ -1,6 +1,7 @@
 //! Rules of the codebase that a test holds rather than a reviewer: kind checks stay in the
-//! format seam, every op is named with a verb from the engineering rules, and test files stay
-//! under a size a reviewer can read. Each allowlist names the batch that clears its line.
+//! format seam, every op is named with a verb from the engineering rules, and every test file in
+//! a subfolder of `tests/` is declared as a module. Each allowlist names the batch that clears its
+//! line.
 
 use std::path::{Path, PathBuf};
 
@@ -13,7 +14,7 @@ fn repo() -> PathBuf {
 
 /// Every file under `dir` whose name ends with one of `extensions`, as a path from the
 /// repository root with forward slashes, skipping `node_modules`, `generated` and `target`.
-fn files(dir: &str, extensions: &[&str]) -> Vec<String> {
+pub(crate) fn files(dir: &str, extensions: &[&str]) -> Vec<String> {
     let mut found = Vec::new();
     let mut pending = vec![repo().join(dir)];
     while let Some(dir) = pending.pop() {
@@ -37,7 +38,7 @@ fn files(dir: &str, extensions: &[&str]) -> Vec<String> {
     found
 }
 
-fn read(file: &str) -> String {
+pub(crate) fn read(file: &str) -> String {
     std::fs::read_to_string(repo().join(file)).unwrap_or_else(|e| panic!("{file}: {e}"))
 }
 
@@ -176,57 +177,62 @@ fn every_op_is_named_with_a_verb_from_the_engineering_rules() {
     );
 }
 
-const TEST_FILE_LINES: usize = 700;
-
-/// Today's test files over the ceiling, each with the batch that splits it.
-const LONG_TEST_FILES: &[(&str, &str)] =
-    &[("app/src/test/builders.ts", "stays: the shared builders")];
-
-fn is_test_file(file: &str) -> bool {
-    let name = file.rsplit('/').next().unwrap_or(file);
-    if file.ends_with(".rs") {
-        return file.contains("/tests/");
-    }
-    file.starts_with("app/src/test/")
-        || file.contains("/__mocks__/")
-        || name.contains(".test.")
-        || name.to_lowercase().contains("fixture")
+/// Whether `source` declares the module `name` as a file of its own.
+fn declares(source: &str, name: &str) -> bool {
+    let bare = format!("mod {name};");
+    source.lines().map(str::trim).any(|line| {
+        line == bare || (line.starts_with("pub") && line.ends_with(&format!(" {bare}")))
+    })
 }
 
+/// Cargo runs a file under `tests/` only as a target or as a module of one, so an undeclared file
+/// in a subfolder never runs. Each `tests/main.rs` answers for the files directly in `tests/`.
 #[test]
-fn no_test_file_is_over_700_lines() {
-    let mut long = Vec::new();
-    for (dir, extensions) in [
-        ("crates", &[".rs"][..]),
-        ("app/src-tauri/tests", &[".rs"][..]),
-        ("app/src", &[".ts", ".tsx"][..]),
-    ] {
-        for file in files(dir, extensions) {
-            if !is_test_file(&file) {
-                continue;
-            }
-            let lines = read(&file).lines().count();
-            if lines > TEST_FILE_LINES {
-                long.push((file, lines));
-            }
+fn every_test_file_in_a_subfolder_is_declared() {
+    let all: Vec<String> = ["crates", "app/src-tauri/tests", "server", "workshop"]
+        .iter()
+        .flat_map(|dir| files(dir, &[".rs"]))
+        .collect();
+    let mut undeclared = Vec::new();
+    for file in &all {
+        if file.contains("/src/") {
+            continue;
+        }
+        let Some((package, below)) = file.split_once("/tests/") else {
+            continue;
+        };
+        let tests = format!("{package}/tests");
+        let Some((folders, name)) = below.rsplit_once('/') else {
+            continue;
+        };
+        // A `main.rs` one folder down is a target of its own.
+        if name == "main.rs" && !folders.contains('/') {
+            continue;
+        }
+        let mut module = format!("{tests}/{folders}");
+        let mut declared_name = name.trim_end_matches(".rs").to_owned();
+        if name == "mod.rs" {
+            let (parent, folder) = module.rsplit_once('/').expect("under tests/");
+            (module, declared_name) = (parent.to_owned(), folder.to_owned());
+        }
+        let declarers = [
+            format!("{module}/mod.rs"),
+            format!("{module}/main.rs"),
+            format!("{module}.rs"),
+        ];
+        let declared = all.iter().any(|other| {
+            let beside = module == tests
+                && other
+                    .rsplit_once('/')
+                    .is_some_and(|(folder, _)| folder == tests);
+            (beside || declarers.contains(other)) && declares(&read(other), &declared_name)
+        });
+        if !declared {
+            undeclared.push(file.as_str());
         }
     }
-    let unlisted: Vec<_> = long
-        .iter()
-        .filter(|(file, _)| !LONG_TEST_FILES.iter().any(|(listed, _)| listed == file))
-        .map(|(file, lines)| format!("{file} ({lines} lines)"))
-        .collect();
-    let split: Vec<_> = LONG_TEST_FILES
-        .iter()
-        .filter(|(listed, _)| !long.iter().any(|(file, _)| file == listed))
-        .map(|(listed, _)| listed)
-        .collect();
     assert!(
-        unlisted.is_empty(),
-        "A test file is at most {TEST_FILE_LINES} lines; split these by what they test: {unlisted:?}"
-    );
-    assert!(
-        split.is_empty(),
-        "These test files are under {TEST_FILE_LINES} lines now; delete their LONG_TEST_FILES line: {split:?}"
+        undeclared.is_empty(),
+        "No module declares these test files, so they never run: {undeclared:?}"
     );
 }
