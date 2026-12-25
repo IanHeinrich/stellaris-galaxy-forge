@@ -43,11 +43,13 @@ Each of these is skipped when its variable is unset.
   `SGF_SCENARIO_DIR`. Run them in release after touching the load path.
 - `SGF_SEQUENCES=500 cargo test -p sgf-core --test integration
   op_sequences -- --nocapture` runs that many random sequences of up to
-  ten edits on each of the 4.5 and 4.6 samples, where the usual run does
+  twenty edits on each of the 4.5 and 4.6 samples, where the usual run does
   13. `SGF_SEQUENCES_SEED=<number>` picks other ones. Run it with a seed
   not tried before after adding an op or changing what an add, a removal
-  or an undo writes. It takes a minute or two and prints how often each op
-  was applied, and a failure lists the shortest edits that show it.
+  or an undo writes. It takes about four minutes and prints how often each op
+  was applied, and a failure lists the shortest edits that show it. It
+  also fails when a kind of edit was tried often enough to judge and
+  never applied.
 - `sgf gamedata --report` lists what the install and the enabled mods
   define that the editor cannot show: planet classes with no name, disc
   or `planet_size`, star classes with no map icon or with other than one

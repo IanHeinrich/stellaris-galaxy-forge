@@ -12,8 +12,8 @@ use ts_rs::TS;
 use crate::as_u32;
 use crate::emit::system::PREVENT_ANOMALY_FLAG;
 use crate::entity::facts::planet::BodyRole;
-use crate::format::save::added::{BinaryFlagsBefore, PrecursorMarks};
-use crate::format::save::write::flags::{add_values, drop_flags, holder_edit};
+use crate::format::save::marks::{BinaryFlagsBefore, NamedFlag, Namesake, PrecursorMarks};
+use crate::format::save::write::flags::{add_values, drop_flags, holder_edit, stands};
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet, set_flag};
 use crate::format::save::write::precursor::Precursor;
@@ -35,39 +35,72 @@ pub(crate) struct OnPlanet {
     /// Each flag of the start's planet, by its holder, its name ending in an id when a scope
     /// names it.
     pub flags: Vec<(FlagHolder, String)>,
+    /// Those of `flags` named for the planet or a system.
+    named: Vec<NamedFlag>,
 }
 
 impl OnPlanet {
     pub fn open(s: &Session, p: &Precursor, body: u32) -> Result<Self, OpError> {
         let system = PlanetEntry::open(s, body)?.system;
-        let id = |scope: PrecursorScope| match scope {
-            PrecursorScope::Country => p.country,
-            PrecursorScope::Planet => body,
-            PrecursorScope::System => system,
+        Self::flagged(s, p, body, [Some(system), Some(system)])
+    }
+
+    /// The planet a start stands on, whose system's flags are on the one it was in when an add of
+    /// the session placed the start. What is gone holds none.
+    pub fn started(s: &Session, p: &Precursor, body: u32) -> Result<Self, OpError> {
+        let system = PlanetEntry::open(s, body)?.system;
+        let mut marks = s.doc.added().marks().precursors.iter();
+        let marks = marks.find(|marks| p.is_of(marks) && marks.body == body);
+        let named = marks.map_or(Some(system), |marks| marks.system);
+        let holder = match named {
+            Some(system) if stands(s, FlagHolder::System { system })? => named,
+            _ => None,
         };
-        let flags = p
-            .start
-            .planet
-            .flags
-            .iter()
-            .map(|flag| {
-                let holder = match flag.holder {
-                    PrecursorScope::Country => FlagHolder::Country { country: p.country },
-                    PrecursorScope::Planet => FlagHolder::Body { body },
-                    PrecursorScope::System => FlagHolder::System { system },
-                };
-                let name = match flag.suffix {
-                    Some(scope) => format!("{}{}", flag.name, id(scope)),
-                    None => flag.name.clone(),
-                };
-                (holder, name)
-            })
-            .collect();
-        Ok(Self {
+        Self::flagged(s, p, body, [named, holder])
+    }
+
+    /// The flags of a start on `body`, those for its system `named` for one and held by another,
+    /// or none of them without one.
+    fn flagged(
+        s: &Session,
+        p: &Precursor,
+        body: u32,
+        [named, holder]: [Option<u32>; 2],
+    ) -> Result<Self, OpError> {
+        let mut on = Self {
             body,
-            system,
-            flags,
-        })
+            system: PlanetEntry::open(s, body)?.system,
+            flags: Vec::new(),
+            named: Vec::new(),
+        };
+        for flag in &p.start.planet.flags {
+            let holder = match flag.holder {
+                PrecursorScope::Country => Some(FlagHolder::Country { country: p.country }),
+                PrecursorScope::Planet => Some(FlagHolder::Body { body }),
+                PrecursorScope::System => holder.map(|system| FlagHolder::System { system }),
+            };
+            let (id, namesake) = match flag.suffix {
+                None => (Some(String::new()), None),
+                Some(PrecursorScope::Country) => (Some(p.country.to_string()), None),
+                Some(PrecursorScope::Planet) => {
+                    (Some(body.to_string()), Some(Namesake::Body(body)))
+                }
+                Some(PrecursorScope::System) => {
+                    (named.map(|id| id.to_string()), named.map(Namesake::System))
+                }
+            };
+            let (Some(holder), Some(id)) = (holder, id) else {
+                continue;
+            };
+            let name = format!("{}{id}", flag.name);
+            on.flags.push((holder, name.clone()));
+            on.named.extend(namesake.map(|named| NamedFlag {
+                holder,
+                name,
+                named,
+            }));
+        }
+        Ok(on)
     }
 
     /// The names of the flags it sets on the country.
@@ -146,6 +179,7 @@ pub(crate) fn place(
         country: p.country,
         precursor: p.precursor.to_owned(),
         body: on.body,
+        system: Some(on.system),
         places: start.clone(),
         surveyed: false,
         survey_listed: false,
@@ -185,6 +219,7 @@ pub(crate) fn place(
     let held = plan.precursor_marks(&s.doc);
     held.retain(|held| !p.is_of(held));
     held.push(marks);
+    plan.marks(&s.doc).flags.extend(on.named.iter().cloned());
     Ok(())
 }
 
@@ -198,7 +233,7 @@ pub(crate) fn find(
     named: &Message,
     found: &[u32],
 ) -> Result<u32, OpError> {
-    let mut added = s.doc.added().precursor_marks().iter();
+    let mut added = s.doc.added().marks().precursors.iter();
     if let Some(marks) = added.find(|marks| p.is_of(marks))
         && precursor_marks::stands(s, marks)?
     {
@@ -312,6 +347,8 @@ pub(crate) fn take(
         let edit = holder_edit(plan, s, holder)?;
         drop_flags(edit, |flag| names.iter().any(|name| name == flag))?;
     }
+    let held = &mut plan.marks(&s.doc).flags;
+    held.retain(|flag| !on.named.contains(flag));
     Ok(())
 }
 

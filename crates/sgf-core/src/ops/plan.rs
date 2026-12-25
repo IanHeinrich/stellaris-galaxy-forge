@@ -11,7 +11,8 @@ use crate::Span;
 use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::format;
-use crate::format::save::added::{PrecursorMarks, Written};
+use crate::format::save::added::Written;
+use crate::format::save::marks::{Marks, PrecursorMarks};
 use crate::message::Message;
 use crate::overlay::{Anchor, Content, OverlayError};
 use crate::session::Session;
@@ -69,8 +70,8 @@ pub(crate) struct Plan {
     created: Created,
     /// See [`Self::keep_written`].
     written: Vec<(u32, Written)>,
-    /// See [`Self::precursor_marks`].
-    marks: Option<Vec<PrecursorMarks>>,
+    /// See [`Self::marks`].
+    marks: Option<Marks>,
 }
 
 impl Plan {
@@ -101,16 +102,28 @@ impl Plan {
         self.written.push((id, written));
     }
 
-    /// What the added precursors set on their planets, for the op to leave as they are once the
-    /// plan commits.
-    pub fn precursor_marks(&mut self, doc: &Document) -> &mut Vec<PrecursorMarks> {
+    /// What the session's adds left on other things, for the op to leave as it is once the plan
+    /// commits.
+    pub fn marks(&mut self, doc: &Document) -> &mut Marks {
         self.marks
-            .get_or_insert_with(|| doc.added().precursor_marks().to_vec())
+            .get_or_insert_with(|| doc.added().marks().clone())
+    }
+
+    /// Those of [`Self::marks`] the added precursors left.
+    pub fn precursor_marks(&mut self, doc: &Document) -> &mut Vec<PrecursorMarks> {
+        &mut self.marks(doc).precursors
     }
 
     /// Record that system `old` is now `new`, or gone when `None`, once the plan commits.
     pub fn renumber(&mut self, old: u32, new: Option<u32>) {
         self.renumbered.push((old, new));
+    }
+
+    /// The id system `id` has once the plan commits.
+    pub fn system_after(&self, id: u32) -> u32 {
+        let mut renumbered = self.renumbered.iter();
+        let new = renumbered.find_map(|&(old, new)| new.filter(|_| old == id));
+        new.unwrap_or(id)
     }
 
     /// Count `subject` among what the op touched though it writes none of its bytes: a dig
@@ -202,6 +215,14 @@ impl Plan {
         let end = edit.buf.len();
         edit.splices.push((0..end, bytes));
         Ok(())
+    }
+
+    /// Whether an earlier writer of the plan takes `subject` out, or writes another in its place.
+    pub fn replaces(&self, subject: Subject) -> bool {
+        self.edits.get(&subject).is_some_and(|edit| {
+            let whole = 0..edit.buf.len();
+            edit.splices.iter().any(|(range, _)| *range == whole)
+        })
     }
 
     /// [`Self::replace`], dropping what earlier writers planned in the statement: an entity a
@@ -393,9 +414,9 @@ impl Plan {
             for (id, written) in self.written {
                 added.keep_written(id, written);
             }
-            let before = added.precursor_marks().to_vec();
-            if let Some(after) = self.marks.filter(|after| *after != before) {
-                added.set_precursor_marks(after.clone());
+            if let Some(after) = self.marks.filter(|after| after != added.marks()) {
+                let before = added.marks().clone();
+                added.set_marks(after.clone());
                 marks = Some(Change { before, after });
             }
         }

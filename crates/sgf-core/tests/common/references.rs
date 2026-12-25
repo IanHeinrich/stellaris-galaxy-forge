@@ -1,13 +1,17 @@
 //! Breaking one link of the 4.5 sample and reading what the reference check says of it.
 
+use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 use sgf_core::Span;
 use sgf_core::document::Document;
+use sgf_core::message::{Message, MessageArg};
 use sgf_core::scan::{self, Value};
 use sgf_core::session::Session;
 use sgf_core::validate::{self, Issue, IssueCode, Severity, references};
 use sgf_core::views::DocumentKind;
+
+use super::leftovers;
 
 pub const BROKEN: IssueCode = IssueCode::ReferenceBroken;
 pub const MISMATCH: IssueCode = IssueCode::ReferenceMismatch;
@@ -43,17 +47,45 @@ pub fn added(doc: &Document) -> Vec<(IssueCode, String, Vec<u32>)> {
 }
 
 /// The findings a save's edits leave that it did not have when it was opened, less the notes
-/// on what an op leaves to the game: what would stop its next save.
+/// on what an op leaves to the game: what would stop its next save, and what is left naming a
+/// planet or a system that is gone.
 pub fn introduced(session: &Session) -> Vec<(IssueCode, String, Vec<u32>)> {
     if session.kind() != DocumentKind::Save {
         return Vec::new();
     }
-    let mut after = check(&current(session.doc()));
+    let edited = current(session.doc());
+    let index = scan::scan(&edited).expect("scan");
+    let original = session.doc().original();
+    let opened = (original, session.doc().index());
+    let left = leftovers::introduced(opened, (&edited, &index), &placed(session));
+    let left = left.into_iter().map(|what| (MISMATCH, what, Vec::new()));
+    let mut after = references::check(&edited, &index).expect("check");
     after.retain(|issue| issue.severity != Severity::Info);
     if after.is_empty() {
-        return Vec::new();
+        return left.collect();
     }
-    described(&validate::added(&check(session.doc().original()), after))
+    let mut found = described(&validate::added(&check(original), after));
+    found.extend(left);
+    found
+}
+
+/// The megastructures the save's edits put somewhere by themselves, added or moved.
+fn placed(session: &Session) -> BTreeSet<u32> {
+    fn read(message: &Message, placed: &mut BTreeSet<u32>) {
+        if ["ops.added_megastructure", "ops.moved_megastructure"].contains(&message.key.as_str())
+            && let Some(MessageArg::Text(id)) = message.args.get("id")
+        {
+            placed.extend(id.parse::<u32>());
+        }
+        if let Some(MessageArg::Message(edit)) = message.args.get("edit") {
+            read(edit, placed);
+        }
+    }
+    let mut placed = BTreeSet::new();
+    for entry in session.history().undo {
+        read(&entry.description, &mut placed);
+    }
+    placed
 }
 
 /// The save's edits left every link between its parts standing.

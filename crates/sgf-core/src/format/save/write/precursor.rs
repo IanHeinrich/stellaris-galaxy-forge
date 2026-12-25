@@ -7,8 +7,8 @@ use crate::Span;
 use crate::cst::Node;
 use crate::emit::scope::country_scope;
 use crate::emit::{Lines, inline, quoted};
-use crate::format::save::added::PrecursorMarks;
 use crate::format::save::event_chains::chain_of;
+use crate::format::save::marks::PrecursorMarks;
 use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::flags::{self, add_flags, drop_flags, today};
 use crate::format::save::write::place::{self, insert_key};
@@ -168,10 +168,14 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, p: &Precursor) -> Result
     }
     let on = match (p.body, p.start.planet.is_empty()) {
         (_, true) => None,
-        (Some(body), false) => Some(OnPlanet::open(s, p, body)?),
+        (Some(body), false) => Some(OnPlanet::started(s, p, body)?),
         (None, false) => {
             let found = found_anomalies(edit)?;
-            Some(OnPlanet::open(s, p, planet::find(s, p, &named, &found)?)?)
+            Some(OnPlanet::started(
+                s,
+                p,
+                planet::find(s, p, &named, &found)?,
+            )?)
         }
     };
     if let Some(on) = &on

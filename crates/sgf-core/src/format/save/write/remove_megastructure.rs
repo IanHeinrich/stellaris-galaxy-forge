@@ -86,6 +86,7 @@ pub(crate) fn take_out(
 ) -> Result<MegastructureConstruction, OpError> {
     let doc = &s.doc;
     let mut table = SlotTable::megastructures(doc)?;
+    let marks = doc.added().marks();
     let mut built = Vec::new();
     let mut bypasses = Vec::new();
     let mut flags = BTreeSet::new();
@@ -93,7 +94,11 @@ pub(crate) fn take_out(
         let system = origin(tied)?;
         let written = doc.added().written(tied.id);
         if let Some(construction) = written.and_then(|written| written.construction.as_ref()) {
-            built.push((system, tied.owner, construction));
+            let mut left = construction.clone();
+            for &(_, body) in marks.lost.iter().filter(|(row, _)| *row == tied.anchor) {
+                left.leave_body(body);
+            }
+            built.push((system, tied.owner, left));
         }
         if let Some(bypass) = tied.bypass {
             bypasses.push((system, bypass));

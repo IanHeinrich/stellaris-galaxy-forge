@@ -3,12 +3,14 @@
 use std::collections::HashSet;
 
 use sgf_core::entity::{EntityKind, PlanetPage, get_planet_page};
+use sgf_core::format::save::details::DetailsProjection;
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::session::Session;
 use sgf_core::views::details::BodyRole;
 use strum::IntoEnumIterator;
 
-use super::{Kind, pick, weight};
+use super::{BODIES, Kind, pick, weight};
+use crate::common::edit::{build_order, order_build};
 use crate::common::{self, entity_text};
 
 /// A body of the save as it opened.
@@ -32,6 +34,43 @@ pub(super) struct Sample {
     /// Clear places for an added system, each with the system nearest it to lay a lane to.
     pub spots: Vec<((f64, f64), u32)>,
     pub kinds: Vec<Kind>,
+}
+
+/// How many fleets [`building`] gives an order.
+const BUILDING: usize = 6;
+
+/// The save at `path`, opened as `opened`, with its first fleets under order to build a
+/// megastructure at the bodies the steps aim at most: neither sample holds such an order, and
+/// no op gives one.
+pub(super) fn building(path: &str, opened: Session) -> Session {
+    let opened = common::warm(opened);
+    let details = opened.details().expect("details");
+    let systems = opened.graph().order.iter();
+    let orders: Vec<String> = systems
+        .filter_map(|&system| Some((system, details.raw(system)?)))
+        .flat_map(|(system, raw)| raw.planets.iter().map(move |planet| (system, planet)))
+        .filter(|(_, planet)| BODIES.contains(&planet.role))
+        .map(|(system, planet)| build_order(planet.id, planet.at.expect("a point"), system))
+        .take(BUILDING)
+        .collect();
+    let mut fleets = fleets(&opened, &details);
+    fleets.retain(|&fleet| {
+        entity_text(&opened, EntityKind::Fleet, fleet).contains("\n\t\tcurrent_order=\n")
+    });
+    common::open_edited_sample(path, |text, _| {
+        for (&fleet, order) in fleets.iter().zip(&orders) {
+            order_build(text, fleet, order);
+        }
+    })
+}
+
+/// The fleets of the save, by the systems they stand in.
+fn fleets(session: &Session, details: &DetailsProjection) -> Vec<u32> {
+    let systems = session.graph().order.iter();
+    systems
+        .filter_map(|&system| details.raw(system))
+        .flat_map(|raw| raw.fleets.iter().map(|fleet| fleet.id))
+        .collect()
 }
 
 impl Sample {
@@ -58,12 +97,7 @@ impl Sample {
                     .map(|planet| planet.id)
             })
             .collect();
-        let fleets = graph
-            .order
-            .iter()
-            .filter_map(|&system| details.raw(system))
-            .flat_map(|raw| raw.fleets.iter().map(|fleet| fleet.id))
-            .collect();
+        let fleets = fleets(&session, &details);
         let megastructures = graph
             .order
             .iter()
@@ -167,6 +201,21 @@ pub(super) fn block<'t>(text: &'t str, key: &str) -> Vec<&'t str> {
         .take_while(|line| line.trim() != "}" || indent(line) != indent(opening))
         .map(str::trim)
         .collect()
+}
+
+/// The first country from place `at` on that has not visited all of `systems`, which most of the
+/// 4.6 sample's have, with those it has not.
+pub(super) fn unvisited(session: &Session, systems: &[u32], at: u32) -> Option<(u32, Vec<u32>)> {
+    let countries = &session.graph().countries;
+    let start = at as usize % countries.len().max(1);
+    let turned = countries[start..].iter().chain(&countries[..start]);
+    turned.map(|country| country.id).find_map(|country| {
+        let text = entity_text(session, EntityKind::Country, country);
+        let visited: HashSet<u32> = ids(&text, "visited_objects").into_iter().collect();
+        let left = systems.iter().filter(|id| !visited.contains(id));
+        let left: Vec<u32> = left.copied().collect();
+        (!left.is_empty()).then_some((country, left))
+    })
 }
 
 /// The ids an entity's `text` lists under `key`, as `key=1` once an id or as `key={ 1 2 }`.

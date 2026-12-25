@@ -6,21 +6,19 @@
 //! entity in its slot. Like a scenario's id map, it is read again from the bytes each slot
 //! holds after every edit, undo and redo, never kept as a running tally. Two things the
 //! bytes cannot say are kept beside them: the construction an added megastructure row was
-//! written with, by its slot, and what a precursor's add set beside its start. A start has no
-//! slot of its own, so the op's record holds those marks before and after it, as it does
-//! `meta`, and undo and redo put them back.
+//! written with, by its slot, and the [`Marks`] adds left on other things.
 
 use std::collections::{BTreeMap, HashMap};
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::emit::system::ANY_FLAG;
 use crate::entity::address;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{Appended, entity_id, read_appended};
 use crate::format::save::entity_at;
+use crate::format::save::marks::Marks;
 use crate::keys;
-use crate::ops::{MegastructureConstruction, PrecursorPlanet};
+use crate::ops::MegastructureConstruction;
 use crate::overlay::{Anchor, Overlay};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index};
@@ -115,50 +113,6 @@ pub(crate) struct Written {
     pub body_flags: Option<Vec<String>>,
 }
 
-/// What the add of a precursor to an empire set on planet `body` that was not there before.
-#[derive(Clone, Debug, PartialEq)]
-pub(crate) struct PrecursorMarks {
-    pub country: u32,
-    pub precursor: String,
-    pub body: u32,
-    /// What the start places, which needs the marks for as long as it stands.
-    pub places: PrecursorPlanet,
-    /// `surveyed_by`, naming the empire.
-    pub surveyed: bool,
-    /// The planet in the empire's `surveyed_deposit_holders`.
-    pub survey_listed: bool,
-    /// The countries whose `events.anomalies` held the planet already.
-    pub found_before: Vec<u32>,
-    /// The planet's `binary_flags` before the add set its `prevent_anomaly` bit; `None` when
-    /// the add did not set it.
-    pub prevent_anomaly: Option<BinaryFlagsBefore>,
-}
-
-/// A planet's `binary_flags` as it stood before an edit.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum BinaryFlagsBefore {
-    /// The planet wrote none.
-    Absent,
-    Held {
-        value: u32,
-    },
-}
-
-impl BinaryFlagsBefore {
-    /// What a planet holding `flags`, `None` when it writes none, held.
-    pub fn of(flags: Option<u32>) -> Self {
-        flags.map_or(Self::Absent, |value| Self::Held { value })
-    }
-
-    /// The flags with `flag` set.
-    pub fn with(self, flag: u32) -> u32 {
-        match self {
-            Self::Absent => flag | ANY_FLAG,
-            Self::Held { value } => value | flag | ANY_FLAG,
-        }
-    }
-}
-
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Added {
     by_slot: BTreeMap<Anchor, (Table, u32)>,
@@ -167,8 +121,7 @@ pub(crate) struct Added {
     /// or redo puts the same row back in the same slot, and no later row takes that slot: a
     /// megastructure is only ever appended, and an inserted slot is never reused.
     written: BTreeMap<Anchor, Written>,
-    /// One for each precursor on a planet an op added and none removed, in the order added.
-    precursors: Vec<PrecursorMarks>,
+    marks: Marks,
     /// Each inserted slot of a slot table holding an entry, with its id and whether it is
     /// a tombstone, so the allocator does not parse every added entry on each read.
     appended: BTreeMap<Anchor, (u32, bool)>,
@@ -180,7 +133,7 @@ impl Added {
             by_slot: BTreeMap::new(),
             by_id: BTreeMap::new(),
             written: BTreeMap::new(),
-            precursors: Vec::new(),
+            marks: Marks::new(),
             appended: BTreeMap::new(),
         }
     }
@@ -207,13 +160,24 @@ impl Added {
         }
     }
 
-    pub fn precursor_marks(&self) -> &[PrecursorMarks] {
-        &self.precursors
+    /// The constructions that name body `body`, each by its row's slot. A row since removed is
+    /// among them, since an undo can put it back.
+    pub fn constructions_on(&self, body: u32) -> impl Iterator<Item = Anchor> + '_ {
+        let written = self.written.iter();
+        written
+            .filter(move |(_, written)| {
+                (written.construction.as_ref()).is_some_and(|built| built.names(body))
+            })
+            .map(|(&slot, _)| slot)
     }
 
-    /// Make `marks` the precursors' marks, as an op, an undo or a redo leaves them.
-    pub fn set_precursor_marks(&mut self, marks: Vec<PrecursorMarks>) {
-        self.precursors = marks;
+    pub fn marks(&self) -> &Marks {
+        &self.marks
+    }
+
+    /// Make `marks` the marks, as an op, an undo or a redo leaves them.
+    pub fn set_marks(&mut self, marks: Marks) {
+        self.marks = marks;
     }
 
     /// The slot standing for entity `id` of `table`, when an op wrote it.

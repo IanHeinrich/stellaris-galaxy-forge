@@ -26,7 +26,7 @@ mod run;
 mod sample;
 
 use run::run;
-use sample::{Sample, ids};
+use sample::{Sample, building, ids, unvisited};
 
 /// How many sequences to run on each sample, and the seed they come from.
 const CASES: &str = "SGF_SEQUENCES";
@@ -433,10 +433,13 @@ fn aimed(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
             body: sample.body(session, &ANY_BODY, a, any)?.0,
             surveyed: b % 2 == 0,
         },
-        Kind::AddVisitedSystem => Op::AddVisitedSystem {
-            country: pick(&graph.countries, b)?.id,
-            system,
-        },
+        Kind::AddVisitedSystem => {
+            let (country, new) = unvisited(session, &systems, b)?;
+            Op::AddVisitedSystem {
+                country,
+                system: *pick(&new, a)?,
+            }
+        }
         Kind::MoveFleet => Op::MoveFleet {
             fleet: *pick(&sample.fleets, b)?,
             system,
@@ -538,13 +541,21 @@ fn asked<T: FromStr>(name: &str, usual: T) -> T {
 
 #[test]
 fn edits_on_the_4_6_sample_scan_undo_and_redo_exactly() {
-    let sample = Sample::new("4.6", common::open_4_6(), true);
+    let sample = Sample::new(
+        "4.6",
+        building(common::SAMPLE_4_6, common::open_4_6()),
+        true,
+    );
     run(&sample, asked(SEED, 46), asked(CASES, 13), 10);
 }
 
 #[test]
 fn edits_on_the_4_5_sample_scan_undo_and_redo_exactly() {
-    let sample = Sample::new("4.5", common::open_4_5(), false);
+    let sample = Sample::new(
+        "4.5",
+        building(common::SAMPLE_4_5, common::open_4_5()),
+        false,
+    );
     run(&sample, asked(SEED, 45), asked(CASES, 13), 10);
 }
 

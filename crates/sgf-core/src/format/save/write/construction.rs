@@ -309,7 +309,7 @@ pub(crate) fn write_rest(
 }
 
 /// What a row's construction wrote, with the row's system and owner.
-pub(crate) type Built<'c> = (u32, Option<u32>, &'c MegastructureConstruction);
+pub(crate) type Built = (u32, Option<u32>, MegastructureConstruction);
 
 /// Take back what the constructions `built` wrote in their systems and on their owners, as much
 /// of it as is still there and `gone` does not take whole, and return that much. The caller
@@ -324,7 +324,8 @@ pub(crate) fn take_back(
     // One entity is edited once whatever the number of rows that wrote on it.
     let mut systems: BTreeMap<u32, MegastructureConstruction> = BTreeMap::new();
     let mut owners: BTreeMap<u32, Vec<VariableStep>> = BTreeMap::new();
-    for &(system, owner, construction) in built {
+    for (system, owner, construction) in built {
+        let (system, owner) = (*system, *owner);
         let all = systems.entry(system).or_default();
         for item in &construction.modifiers {
             let stays = match item.on {

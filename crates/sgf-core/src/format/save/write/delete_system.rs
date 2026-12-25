@@ -15,8 +15,9 @@
 //! Everything else that names the system or its planets is the game's to clear or lets
 //! stand: deposits' holders, survey lists, fleets elsewhere on their way there, saved event
 //! targets, a sector's capital, the rim, a nebula's member lines and the hyperlane and
-//! bypass lists among it. A system added since the file was opened goes as `RemoveSystem`
-//! takes it.
+//! bypass lists among it. What names a body added since the file was opened goes with it,
+//! because a later add can take its id. A system added since the file was opened goes as
+//! `RemoveSystem` takes it.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -38,6 +39,7 @@ use crate::format::save::write::fleet_teardown::{
     Dead, FleetTeardown, explored, leave_networks, leave_sites, leave_systems, networks, ships_of,
 };
 use crate::format::save::write::fleets::present_fleets;
+use crate::format::save::write::forget;
 use crate::format::save::write::id_list::{
     Emptied, drop_statements_naming, items, own_id, statements_naming, unlist, unlist_in,
 };
@@ -146,8 +148,6 @@ struct Contents {
     sector: Option<Anchor>,
     /// The dig sites on its planets.
     sites: Vec<Dead>,
-    /// Each country that found an anomaly on one of its planets, with the planet.
-    finders: Vec<(u32, u32)>,
     /// The cosmic storms that have it in their cluster or on their path.
     storms: Vec<Anchor>,
     /// The psionic auras it is the source of, each with its country.
@@ -258,14 +258,6 @@ impl Contents {
             .filter(|(_, site)| site.planet.is_some_and(|p| planets.contains(&p)))
             .map(|(anchor, site)| (SavedTable::DigSite, site.id, anchor))
             .collect();
-        let finders = planets
-            .iter()
-            .flat_map(|&planet| {
-                doc.anomaly_finders(planet)
-                    .into_iter()
-                    .map(move |country| (country, planet))
-            })
-            .collect();
         let (auras, in_auras) = auras(doc, system)?;
         let mut listed_rifts = Vec::new();
         for id in some_ids(&node, keys::ASTRAL_RIFTS, src) {
@@ -301,7 +293,6 @@ impl Contents {
             countries,
             sector,
             sites,
-            finders,
             storms: storms(doc, system)?,
             auras,
             in_auras,
@@ -348,9 +339,8 @@ impl Contents {
             drop_dependents(plan, s, country, &self.going)?;
         }
         tombstone_all(plan, doc, &self.sites)?;
-        for &(country, planet) in &self.finders {
-            anomaly::unlist(country_edit(plan, doc, country)?, &[planet])?;
-        }
+        anomaly::forget(plan, doc, gone.planets)?;
+        forget::deleted(plan, s, system, gone)?;
         for &anchor in &self.storms {
             leave_storm(plan.edit_record(doc, anchor)?, system)?;
         }

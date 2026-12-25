@@ -58,6 +58,7 @@ pub(crate) mod move_megastructure;
 pub(crate) mod move_planet;
 pub(crate) mod move_system;
 pub(crate) mod name_pool;
+pub(crate) mod named_flags;
 pub(crate) mod nebula;
 pub(crate) mod orbital_lines;
 pub(crate) mod outpost;

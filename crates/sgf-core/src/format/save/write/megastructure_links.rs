@@ -300,16 +300,10 @@ pub(crate) fn write_rows(
     Ok(ids)
 }
 
-/// Take row `tied`'s id out of its system's `megastructures` and its owner's
-/// `owned_megastructures`, each list going with its last id, and what its body names. The
-/// body also loses each flag the structure left and an Arc Furnace's hiding model, as
-/// [`unlink_body`] takes them. The row itself is the caller's.
-pub(crate) fn unlink(plan: &mut Plan, s: &Session, tied: &Tied) -> Result<(), OpError> {
-    unlink_all(plan, s, std::slice::from_ref(tied))
-}
-
-/// [`unlink`] for rows that go together, so that a list goes with the last of them and a
-/// body they all name keeps nothing they left.
+/// Take the ids of `rows`, which go together, out of their systems' `megastructures` and their
+/// owners' `owned_megastructures`, each list going with its last id, and what their bodies name. A
+/// body also loses each flag they left and an Arc Furnace's hiding model, as [`unlink_body`] takes
+/// them. The rows themselves are the caller's.
 pub(crate) fn unlink_all(plan: &mut Plan, s: &Session, rows: &[Tied]) -> Result<(), OpError> {
     unlink_beside(plan, s, rows, Gone::default(), Takes::KNOWN_NONE)
 }

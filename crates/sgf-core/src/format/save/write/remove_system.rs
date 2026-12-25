@@ -13,11 +13,13 @@
 //! megastructures' `coordinate.origin`, the origin of the fleets it lists in
 //! `fleet_presence` and of their ships, of the orbit lines it lists about its bodies, the
 //! lanes and the nebula member lines naming it, the nebula cloud it lists, a country's
-//! `visited_objects` and the event targets. Planet, deposit and megastructure ids do not
-//! change. A removed system's orbit lines go too, and so do its id in `visited_objects`,
-//! the event targets naming it and what [`added_contents::take_out`] takes out of it. Its
-//! nebula cloud gives its slot back. A system with a wormhole pair is refused, whether it
-//! would be removed or renumbered.
+//! `visited_objects`, the event targets, the orders of construction ships to build there
+//! and the flags a precursor named for it. Planet, deposit and megastructure ids do not
+//! change. A construction ship under order to build in a removed system stands idle where it
+//! is. A removed system's orbit lines go too, and so do its id in `visited_objects`,
+//! the event targets and the precursors' flags naming it and what
+//! [`added_contents::take_out`] takes out of it. Its nebula cloud gives its slot back. A
+//! system with a wormhole pair is refused, whether it would be removed or renumbered.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -28,13 +30,14 @@ use crate::format::save::galaxy::bypasses::natural_wormholes;
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::added_contents::{self, Taken};
 use crate::format::save::write::asteroid_names::{self, Pool};
-use crate::format::save::write::fleets::{move_fleet, present_fleets};
+use crate::format::save::write::fleets::{move_fleet, present_fleets, renumber_build_orders};
 use crate::format::save::write::footprint::Footprints;
 use crate::format::save::write::initializer_counter::{self, counted};
 use crate::format::save::write::lanes::{remove_entries, retarget_entries};
 use crate::format::save::write::name_pool::{self, SYSTEM_POOLS};
 use crate::format::save::write::orbital_lines::{remove_lines, renumber_lines};
-use crate::format::save::write::{event_target, visited};
+use crate::format::save::write::table_rows::Gone;
+use crate::format::save::write::{event_target, forget, visited};
 use crate::format::save::{check_version, entity, system_statement};
 use crate::keys;
 use crate::message::MessageArg;
@@ -64,22 +67,33 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<M
     let description = describe(s, &removed, &renumber);
 
     for &id in &removed {
-        remove_lines(plan, &s.doc, id, None)?;
+        plan.renumber(id, None);
+    }
+    for (&old, &new) in &renumber {
+        plan.renumber(old, Some(new));
+    }
+    let going: Vec<u32> = removed.iter().copied().collect();
+    let gone = Gone {
+        systems: &going,
+        ..Gone::default()
+    };
+    for &id in &removed {
+        remove_lines(plan, &s.doc, id, None, gone)?;
     }
     added_contents::take_out(plan, s, &removed, Taken::Whole)?;
     for &id in &removed {
         let anchor = system_statement(&s.doc, id).ok_or(OpError::UnknownSystem(id))?;
         plan.erase(&s.doc, Subject::System(id), anchor)?;
-        plan.renumber(id, None);
     }
     for (&old, &new) in &renumber {
-        plan.renumber(old, Some(new));
         renumber_lines(plan, &s.doc, old, new)?;
         added_contents::renumber(plan, s, old, new)?;
         for fleet in present_fleets(s, old)? {
             move_fleet(plan, s, fleet, [old, new], None)?;
         }
     }
+    renumber_build_orders(plan, s, &removed, &renumber)?;
+    forget::systems(plan, s, &going, &renumber)?;
     rewrite_lanes(plan, s, &removed, &renumber)?;
     rewrite_members(plan, s, &removed, &renumber)?;
     rewrite_clouds(plan, s, &removed, &renumber)?;

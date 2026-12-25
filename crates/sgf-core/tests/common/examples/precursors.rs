@@ -157,6 +157,34 @@ pub fn adakkaria_start() -> PrecursorStart {
     }
 }
 
+/// A start as a mod's intro can leave one: a dig site, and flags named for the planet and for
+/// its system on each of them and on the country, which no base-game start has.
+pub fn scoped_start() -> PrecursorStart {
+    let holders = [
+        PrecursorScope::Country,
+        PrecursorScope::Planet,
+        PrecursorScope::System,
+    ];
+    let named = |holder| {
+        [
+            placed(holder, "sgf_start_planet_", Some(PrecursorScope::Planet)),
+            placed(holder, "sgf_start_system_", Some(PrecursorScope::System)),
+        ]
+    };
+    PrecursorStart {
+        country_flags: vec!["sgf_start_intro".to_owned()],
+        planet: PrecursorPlanet {
+            dig_site: Some(PrecursorSite {
+                site_type: "sgf_start_digsite".to_owned(),
+                difficulty: 1,
+            }),
+            flags: holders.into_iter().flat_map(named).collect(),
+            ..PrecursorPlanet::default()
+        },
+        ..PrecursorStart::default()
+    }
+}
+
 /// The add of `start` for precursor `precursor`, named `name`, to `country`, on `body`.
 pub fn add_on(
     country: u32,

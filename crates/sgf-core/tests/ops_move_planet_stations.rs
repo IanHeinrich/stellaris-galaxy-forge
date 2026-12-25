@@ -11,7 +11,7 @@ use crate::ops_bodies::{assert_near, drawn, move_body};
 use crate::ops_bodies_orbitals::from_body;
 use crate::ops_move_planet::{body, fleets, move_planet, with_planet};
 use common::diff::{consistent_step, round_trip, snapshot_step};
-use common::edit::{open_4_5_edited, replace_once, system_text};
+use common::edit::{build_order, open_4_5_edited, order_build, replace_once, system_text};
 use common::spec::{dorellion, mura};
 use common::{current, entity_text, open_4_5, text};
 
@@ -293,24 +293,9 @@ fn a_ring_moved_into_another_countrys_system_warns() {
 #[test]
 fn a_build_order_at_the_planet_goes_with_it() {
     let stood = body(&open_4_5(), 169, 14).at.expect("a point");
-    let order = |(x, y): (f64, f64), system: u32| {
-        format!(
-            "\t\t\t\ttype=\"habitat_0\"\n\t\t\t\tcoordinate=\n\t\t\t\t{{\n\t\t\t\t\tx={x}\n\t\t\t\t\ty={y}\n\t\t\t\t\torigin={system}\n\t\t\t\t}}\n\t\t\t\tplanet=14\n"
-        )
-    };
-    let mut session = open_4_5_edited(|text| {
-        let fleets = text.find("\nfleet=\n").expect("the fleets");
-        let start = "\t\tcurrent_order=\n";
-        let at = fleets + text[fleets..].find(start).expect("fleet 1's order");
-        let end = at + text[at..].find("\n\t\t}\n").expect("its end") + 1;
-        let build = format!(
-            "{start}\t\t{{\n\t\t\tbuild_megastructure_fleet_order=\n\t\t\t{{\n{}\t\t\t\tin_progress=yes\n\t\t\t}}\n",
-            order(stood, 169)
-        );
-        text.replace_range(at..end, &build);
-    });
+    let mut session = open_4_5_edited(|text| order_build(text, 1, &build_order(14, stood, 169)));
     consistent_step(&mut session, "order", move_planet(14, 216));
     let stands = body(&session, 216, 14).at.expect("a point");
     let fleet = entity_text(&session, EntityKind::Fleet, 1);
-    assert!(fleet.contains(&order(stands, 216)), "{fleet}");
+    assert!(fleet.contains(&build_order(14, stands, 216)), "{fleet}");
 }
