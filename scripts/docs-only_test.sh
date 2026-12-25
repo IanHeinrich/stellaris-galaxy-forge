@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# Checks that the three copies of the docs-only list agree, and that these paths
+# Checks that the two copies of the docs-only list agree, and that these paths
 # of the workflows and composite actions are in the repository: `paths` and
 # `paths-ignore` entries, `working-directory`, `cache-dependency-path`,
 # `workspaces`, local `uses`, scripts/*.sh and *.py, and the paths inside `run`
@@ -32,13 +32,12 @@ entries() {
 script_list=$(sed -n '/^is_doc() {/,/^}/s/^[[:space:]]*\(.*\)) return 0 ;;$/\1/p' scripts/docs-only.sh |
 	tr '|' '\n' | tr -d ' ' | sed 's|^\*\.|**.|; s|/\*$|/**|' | LC_ALL=C sort)
 [ -n "$script_list" ] || fail "no list found in scripts/docs-only.sh"
-for workflow in .github/workflows/ci.yml .github/workflows/release.yml; do
-	if [ "$(entries paths-ignore "$workflow" | LC_ALL=C sort)" = "$script_list" ]; then
-		pass "$workflow has the docs-only list of scripts/docs-only.sh"
-	else
-		fail "$workflow and scripts/docs-only.sh list different documentation paths"
-	fi
-done
+workflow=.github/workflows/release.yml
+if [ "$(entries paths-ignore "$workflow" | LC_ALL=C sort)" = "$script_list" ]; then
+	pass "$workflow has the docs-only list of scripts/docs-only.sh"
+else
+	fail "$workflow and scripts/docs-only.sh list different documentation paths"
+fi
 
 # Every file, as a workflow filter sees the repository: it matches files, never folders.
 files=$(git ls-files --cached --others --exclude-standard)

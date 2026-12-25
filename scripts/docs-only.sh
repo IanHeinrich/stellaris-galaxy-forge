@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The docs-only list. The paths-ignore lists in .github/workflows/ci.yml and
-# release.yml copy it, because a workflow filter cannot read a file.
+# The docs-only list. ci.yml runs this script, and the paths-ignore list in
+# release.yml copies it, because a workflow filter cannot read a file.
 is_doc() {
 	case "$1" in
 	*.md | docs/* | LICENSE | .github/pull_request_template.md | .gitattributes | .gitignore) return 0 ;;

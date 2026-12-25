@@ -2,15 +2,6 @@ name: CI
 
 on:
   pull_request:
-    # Documentation-only changes do not need the build; ci-docs.yml reports the checks for them.
-    # This list copies the one in scripts/docs-only.sh; release.yml copies it too.
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "LICENSE"
-      - ".github/pull_request_template.md"
-      - ".gitattributes"
-      - ".gitignore"
   workflow_call:
 
 concurrency:
@@ -27,8 +18,36 @@ env:
   CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
+  # A pull request that changes only documentation needs no build. The ruleset requires the
+  # three Checks jobs on every pull request, so they run and pass without Lint and Test; a
+  # paths-ignore filter would leave them waiting for good.
+  changes:
+    name: Changed files
+    runs-on: ubuntu-latest
+    outputs:
+      docs-only: ${{ steps.list.outputs.docs-only }}
+    steps:
+      # A pull request's checkout is its merge into the base branch, whose first parent is the
+      # base.
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Look for anything but documentation
+        id: list
+        if: github.event_name == 'pull_request'
+        run: |
+          # Without renames, a file moved into docs/ is listed at its old path too.
+          git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+          if bash scripts/docs-only.sh < "$RUNNER_TEMP/changed.txt"; then
+            echo "docs-only=true" >> "$GITHUB_OUTPUT"
+          fi
+
   lint:
     name: Lint
+    needs: changes
+    if: needs.changes.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -100,6 +119,8 @@ jobs:
   # tests, which take most of the time, across jobs.
   test:
     name: Test (${{ matrix.os }}, ${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.docs-only != 'true'
     runs-on: ${{ matrix.os }}
     env:
       SCCACHE_GHA_ENABLED: "true"
@@ -170,7 +191,7 @@ jobs:
 
   checks:
     name: Checks (${{ matrix.os }})
-    needs: [lint, test]
+    needs: [changes, lint, test]
     if: always()
     runs-on: ubuntu-latest
     strategy:
@@ -180,11 +201,16 @@ jobs:
           - ubuntu-latest
           - macos-latest
     steps:
-      - name: Lint and test jobs passed
+      - name: Lint and test jobs passed, or only documentation changed
         env:
+          DOCS_ONLY: ${{ needs.changes.outputs.docs-only }}
           LINT: ${{ needs.lint.result }}
           TEST: ${{ needs.test.result }}
         run: |
           echo "lint: $LINT"
           echo "test: $TEST"
+          if [ "$DOCS_ONLY" = true ]; then
+            echo "Every changed file is documentation; nothing to build."
+            exit 0
+          fi
           [ "$LINT" = success ] && [ "$TEST" = success ]
