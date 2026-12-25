@@ -13,6 +13,9 @@ use crate::ops::{Edit, Op, OpError, Plan, Planned, SavedTable};
 use crate::projections::read;
 use crate::session::Session;
 
+/// A trait a species gains, written last in the `traits` of its `species_db` row. The game keeps
+/// the list as written and works out what its pops make and where they can live again within a
+/// month.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,

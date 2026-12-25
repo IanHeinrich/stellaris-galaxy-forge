@@ -25,6 +25,15 @@ use crate::ops::{OpError, Plan, Planned, PreFtlRemains, SavedTable, TombWorld};
 use crate::projections::read;
 use crate::session::Session;
 
+/// Each colony it owns goes as `RemoveColony` takes one, each fleet it owns, such as the station it
+/// has in orbit in the early space age, as `DeleteFleet` takes one, but that its system gets no
+/// `previous_owner`, and then the country as `DeleteSystem` takes a pre-FTL one: the country, its
+/// leaders and situations and the spy networks on it or of it become tombstones, and the other
+/// countries' relations with it go. The planet stays, its `original_owner` naming the dead country
+/// as the game leaves it. A `PreFtlRemains::TombWorld` also gives the homeworld its class, with
+/// that class's own model and landscape, its deposits, last in the planet's list, and those of its
+/// flags the planet lacks, dated the save's date; the planet's other deposits and its features
+/// stay, where the game rolls new ones. Another country's observation post over the planet stays.
 pub(crate) fn plan_delete(
     plan: &mut Plan,
     s: &Session,

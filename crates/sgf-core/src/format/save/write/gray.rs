@@ -13,6 +13,9 @@ use crate::views::leader_roster::PendingEvent;
 /// The fewest days a pending event is seen to wait: one fires on the first day played.
 const DAYS: u32 = 1;
 
+/// Once the event fires, the game makes Gray's country and leader and has the empire meet them, and
+/// the player picks a form. The event goes after the last `delayed_event` of the country's
+/// `standard_event_module`, or first in a module without any, in the shape the game writes one.
 pub(crate) fn plan_add(plan: &mut Plan, s: &Session, country: u32) -> Result<Planned, OpError> {
     let mut saved = Saved::default();
     saved.keep_held(&s.doc, SavedTable::Country, country)?;

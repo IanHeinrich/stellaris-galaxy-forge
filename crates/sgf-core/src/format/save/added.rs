@@ -17,7 +17,7 @@ use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{Appended, entity_id, read_appended};
 use crate::format::save::entity_at;
 use crate::keys;
-use crate::ops::{MegastructureConstruction, Op};
+use crate::ops::MegastructureConstruction;
 use crate::overlay::{Anchor, Overlay};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index};
@@ -152,27 +152,10 @@ impl Added {
         self.written.get(&slot)
     }
 
-    /// Keep what each megastructure row an op just added was written with, as `inverse`,
-    /// the op's inverse, names it in the [`Op::RemoveMegastructure`] that takes it out.
-    pub fn keep_written(&mut self, inverse: &Op) {
-        match inverse {
-            Op::Batch { ops, .. } => ops.iter().for_each(|op| self.keep_written(op)),
-            Op::RemoveMegastructure {
-                megastructure,
-                construction,
-                left_out,
-                body_flags,
-            } => {
-                if let Some(slot) = self.get(EntityKind::Megastructure, *megastructure) {
-                    let written = Written {
-                        construction: construction.clone(),
-                        left_out: *left_out,
-                        body_flags: body_flags.clone(),
-                    };
-                    self.written.insert(slot, written);
-                }
-            }
-            _ => {}
+    /// Keep what megastructure row `id`, which an op just added, was written with.
+    pub fn keep_written(&mut self, id: u32, written: Written) {
+        if let Some(slot) = self.get(EntityKind::Megastructure, id) {
+            self.written.insert(slot, written);
         }
     }
 

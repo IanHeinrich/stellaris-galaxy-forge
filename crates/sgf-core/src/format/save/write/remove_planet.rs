@@ -48,6 +48,14 @@ use crate::projections::geometry::{Body, descendants};
 use crate::projections::read;
 use crate::session::Session;
 
+/// The colony on a save planet or moon, as the game's `destroy_colony` leaves it, while the planet
+/// stays: the planet loses `colony`, `owner`, `controller`, `colonize_date` and `orbital_defence`.
+/// The colony, its pop groups, jobs, districts, zones and buildings, its defence armies and its
+/// orbital ring's starbase, ships, fleet, queues and the construction items in those queues become
+/// tombstones. A system's own starbase that `orbital_defence` names stays. The colony leaves its
+/// system's `colonies`, and the owner's colony, planet, army and fleet lists lose what went, as do
+/// an occupier's and the armies' owners'. Their queues at the planet are left with no owner, as the
+/// game leaves them, and the items in them stay. A species' `home_planet` is left for the game.
 pub(crate) fn plan_remove_colony(
     plan: &mut Plan,
     s: &Session,
@@ -82,6 +90,17 @@ pub(crate) fn plan_remove_colony(
     })
 }
 
+/// A save planet and its moons, or a moon alone, as the game's `remove_planet` leaves it: each
+/// body's entry becomes `<id>=none` and its `planet=` line leaves the system. A moon deleted alone
+/// leaves its parent's `moons`. A colonised body first loses its colony as `RemoveColony` takes it,
+/// and a mining or research station goes with the body it works: its fleet and ships become
+/// tombstones and leave the system's `fleet_presence` and the controller's `owned_fleets` and
+/// `controlled_planets`. An uncolonised body a country controls with no station leaves its
+/// `controlled_planets`. Deposits, survey lists, event targets, fleets in orbit and orphaned
+/// construction queues are left for the game. A dig site on a deleted body goes as `RemoveDigSite`
+/// takes it, and the body leaves each country's `events.anomalies` as `RemoveAnomaly` takes it out.
+/// A habitat's host loses its `habitat<id>` flag, and the system its `has_habitat` flag once no
+/// habitat is left in it.
 pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, planet: u32) -> Result<Planned, OpError> {
     if s.doc.added().get(EntityKind::Planet, planet).is_some() {
         return plan_delete_added(plan, s, planet);

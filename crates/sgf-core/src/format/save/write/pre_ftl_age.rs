@@ -21,6 +21,17 @@ use crate::ops::{Op, OpError, Plan, Planned, PreFtlAgeStart, SavedTable, TECH_PR
 use crate::projections::read;
 use crate::session::Session;
 
+/// A pre-FTL country's age, as the game's `set_pre_ftl_age_effect` leaves one, its new buildings
+/// aside: the country's `preftl_age` and the flag named after it, in place of the old age's flag
+/// and `start.cleared_flags`, with `start.flags`, each dated the save's date; the government's
+/// `type`, authority and civics; the emblem, background and first two colours of its flag; and
+/// `start.deposits` on the planet of its capital. Each `pre_ftl_tech_progress_situation` the
+/// country lists starts again in place, at no progress and with no flags, so it keeps the one
+/// situation it has; one with none gets none. Without a `start`, for an age the install does not
+/// know, the field, the age's flag and the situation are written alone. A part the country lacks,
+/// such as a government, is passed over. The capital's buildings and jobs stay the old age's until
+/// the game sets the next one, and the colony's designation is the game's to change on the next
+/// month.
 pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,

@@ -10,6 +10,7 @@
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::collections::btree_map;
+use std::sync::Arc;
 
 use crate::message::Message;
 use crate::span::Span;
@@ -127,11 +128,14 @@ impl Ord for Anchor {
 /// `(start, seq)`: originals have `seq == 0`, inserts at one offset count from 1.
 type Key = (usize, u32);
 
+/// The content of a slot, shared by the overlay and the history records that put it back.
+pub type Content = Arc<[u8]>;
+
 /// The bytes currently standing for one anchor (the key holds `start` and `seq`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Slot {
     end: usize,
-    current: Vec<u8>,
+    current: Content,
 }
 
 /// Slots keyed by `(start, seq)`.
@@ -192,14 +196,14 @@ impl Overlay {
             Anchor::Inserted { at, seq } => self
                 .slots
                 .get(&anchor.key())
-                .map(|slot| slot.current.as_slice())
+                .map(|slot| &*slot.current)
                 .ok_or(OverlayError::MissingInsert { at, seq }),
         }
     }
 
     /// Insert `bytes` at original offset `at`, after any original slot and earlier
     /// inserts there. Returns the new slot's anchor.
-    pub fn insert(&mut self, at: usize, bytes: Vec<u8>) -> Result<Anchor, OverlayError> {
+    pub fn insert(&mut self, at: usize, bytes: impl Into<Content>) -> Result<Anchor, OverlayError> {
         self.check_insert(at)?;
         let seq = self.next_seq.entry(at).or_default();
         *seq += 1;
@@ -208,7 +212,7 @@ impl Overlay {
             anchor.key(),
             Slot {
                 end: at,
-                current: bytes,
+                current: bytes.into(),
             },
         );
         self.debug_check(anchor.key());
@@ -223,9 +227,9 @@ impl Overlay {
     pub fn replace(
         &mut self,
         anchor: impl Into<Anchor>,
-        bytes: Vec<u8>,
-    ) -> Result<Option<Vec<u8>>, OverlayError> {
-        let anchor = anchor.into();
+        bytes: impl Into<Content>,
+    ) -> Result<Option<Content>, OverlayError> {
+        let (anchor, bytes) = (anchor.into(), bytes.into());
         let key = anchor.key();
         let prev = match self.slots.get_mut(&key) {
             Some(slot) if slot.end == anchor.end() => {
@@ -262,7 +266,7 @@ impl Overlay {
     /// Undo helper: put back `prev` (a previous replacement) or remove the slot when
     /// `None`. `anchor` must be a slot or conflict with none, as it was when the value
     /// being undone was recorded.
-    pub fn restore(&mut self, anchor: impl Into<Anchor>, prev: Option<Vec<u8>>) {
+    pub fn restore(&mut self, anchor: impl Into<Anchor>, prev: Option<Content>) {
         let anchor = anchor.into();
         let key = anchor.key();
         match prev {
@@ -314,7 +318,7 @@ impl Overlay {
                     && key.0 <= span.start
                     && slot.end >= span.end
             })
-            .map(|(_, slot)| slot.current.as_slice())
+            .map(|(_, slot)| &*slot.current)
     }
 
     /// Whether a replacement of `span` would swallow an insert: one strictly inside it,
@@ -345,7 +349,7 @@ impl Overlay {
     pub fn slots(&self) -> impl Iterator<Item = (Anchor, &[u8])> {
         self.slots
             .iter()
-            .map(|(&key, slot)| (Anchor::from_key(key, slot.end), slot.current.as_slice()))
+            .map(|(&key, slot)| (Anchor::from_key(key, slot.end), &*slot.current))
     }
 
     /// Original gaps and slot contents in emission order, for streaming to the archive

@@ -93,8 +93,9 @@ fn a_block_an_op_created_marks_every_node_in_it_changed() {
         .graph()
         .systems
         .values()
-        .find(|s| s.lanes.is_empty())
+        .filter(|s| s.lanes.is_empty())
         .map(|s| s.id)
+        .min()
         .expect("the sample holds a system without lanes");
     session
         .apply(Op::AddLane {

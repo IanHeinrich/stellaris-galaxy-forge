@@ -45,6 +45,18 @@ const PC_HABITAT: &str = "pc_habitat";
 /// The types `spawn_orbital_effect` spawns, one of which a restored complex leaves.
 pub const ORBITAL_TYPES: [&str; 2] = ["habitat_major_orbital", "habitat_minor_orbital"];
 
+/// A finished habitat round save body `body`, a planet or a star, as the game's
+/// `spawn_habitat_effect` leaves one: a new planet entry, taking a slot as `AddBody` does, with no
+/// owner and no colony. It names `body` in `moon_of` without the moon bit, and has the planet flags
+/// `habitat.flags`, each dated the save's date. `body` lists it in `moons` and gets the flag
+/// `habitat<id>`, the system lists it after its last `planet=` line and gets `has_habitat` when it
+/// has none, and the inner radius grows when the habitat lies past it. The game builds its
+/// construction queue when it loads. With `habitat.orbital`, as a restored Habitat Central Complex
+/// leaves one, a finished `megastructures` row of that type also stands at `body`'s coordinates,
+/// named with the system's name, with its owner and its own culture or else the owner's: the system
+/// and the owner list it, and `body` names it in `megastructure=<id>`, or from 4.6 its
+/// `megastructures` list, and gets the flag `has_orbital`. A body that has `has_orbital` already
+/// gets the habitat without the orbital.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,

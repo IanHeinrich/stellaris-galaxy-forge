@@ -47,6 +47,17 @@ use crate::projections::galaxy::lane_length;
 use crate::projections::read;
 use crate::session::Session;
 
+/// A reused slot gets its tombstone back, the name returns to the pool of unused star or black hole
+/// names the add took it from, and `last_created_system` goes down, or back to what the file held
+/// once no added system is left. Its orbit lines go with it, and a renumbered system's lines about
+/// its bodies take its new id as their `origin`. The inverse adds the system again, read back as a
+/// spec, at the end of the list, which joins it to the nebula it stands in; then its bridges, the
+/// lane lengths that are not `floor(distance)`, its nebula footprint and its height are put back.
+/// The bytes come back exactly only for the last system added, with nothing written to its
+/// neighbours since. A lane's entry on the other end comes back last in that system's list. A
+/// system taken from among the added ones comes back at the next id, its bodies and deposits one
+/// generation on in the slots they had. A lane whose two ends disagreed comes back with one length.
+/// Undo through history is byte-exact either way.
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<Planned, OpError> {
     each_once(ids, |&id| id)?;
     for &id in ids {

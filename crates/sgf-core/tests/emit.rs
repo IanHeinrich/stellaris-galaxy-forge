@@ -116,7 +116,10 @@ fn replacing_a_system_streams_it_in_place() {
     assert_eq!(joined, original);
 
     let modified = [&bytes[..bytes.len() - 1], b"\tflags={ sgf_touched=1 }\n}"].concat();
-    assert_eq!(doc.replace(span, modified.clone()), Ok(Some(bytes.clone())));
+    assert_eq!(
+        doc.replace(span, modified.clone()),
+        Ok(Some(bytes.clone().into()))
+    );
     assert_eq!(doc.current(span), Ok(modified.as_slice()));
     let joined: Vec<u8> = doc.pieces().flatten().copied().collect();
     assert_eq!(joined.len(), original.len() - span.len() + modified.len());
@@ -130,7 +133,7 @@ fn replacing_a_system_streams_it_in_place() {
         &original[span.end..]
     );
 
-    doc.restore(span, Some(bytes));
+    doc.restore(span, Some(bytes.into()));
     doc.restore(span, None);
     assert!(!doc.is_dirty());
     let joined: Vec<u8> = doc.pieces().flatten().copied().collect();

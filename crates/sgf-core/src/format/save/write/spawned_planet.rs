@@ -31,6 +31,12 @@ use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::session::Session;
 
+/// A planet a build effect spawned round save body `body`, written back as `AddMegastructure`
+/// writes its `spec.planet`: a new planet entry, taking a slot as `AddBody` does, with no owner and
+/// no colony, at `planet.at` about `body`. It names `body` in `moon_of` without the moon bit, has
+/// its model, its timed modifiers and its planet flags, each dated the save's date, and is named
+/// with its key. `body` lists it in `moons`, the system lists it after its last `planet=` line, and
+/// the inner radius grows when it lies past it.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -52,6 +58,7 @@ pub(crate) fn plan_add(
         &spawned,
         &today(&s.doc)?.hours().to_string(),
     )?;
+    plan.created().planets.push(id);
     let description = Message::new("ops.added_planet_round")
         .arg("planet", named_as(BodyWord::Planet, &name, id))
         .arg("body", named_planet(s, body)?)

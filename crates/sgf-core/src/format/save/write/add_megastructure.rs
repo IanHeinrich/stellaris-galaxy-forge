@@ -15,7 +15,7 @@ use crate::emit::coord;
 use crate::emit::megastructure::{BypassRow, bypass_row};
 use crate::entity::facts::megastructure;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row, rows};
+use crate::format::save::added::{Table, Written, row, rows};
 use crate::format::save::alloc::{SlotTable, TableEnd, next_id};
 use crate::format::save::write::bodies::{Stored, frame, grow_past};
 use crate::format::save::write::construction;
@@ -47,6 +47,45 @@ use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::session::Session;
 
+/// A new `megastructures` row of type `spec.kind` in save system `system`, written finished: at the
+/// slot past the highest the table has used, at generation 0, with no `save_on_death`. With an
+/// `owner`, the row names it and its `graphical_culture`, and the owner lists it in
+/// `owned_megastructures`; on load the game gives every row to the owner of its system, whatever
+/// the row names. With a `culture`, the row names that `graphical_culture` in place of the owner's,
+/// owned or not. A row on a `NewMegastructurePlace::Body` stands at the body's point and names it,
+/// one `NewMegastructurePlace::Beside` a body at its own point, and the body names it in
+/// `megastructure=<id>`, in place of another row it named, or from 4.6 last in its `megastructures`
+/// list, and gets the place's `body_flags`. The body may hold other rows. The system lists the row
+/// in `megastructures`. With `bypass`, a `bypasses` row owned by the new row is written past the
+/// highest, connected both ways to the relays of the systems a lane joins to `system` or to every
+/// other gateway, and to nothing for an L-Gate, which the game links when it opens. The system
+/// lists it in `bypasses`, and for an L-Gate gets the flag `lgate`, dated the save's day one, when
+/// it has none; the game fills in the bypass's lock fields on load.
+///
+/// With `construction`, what the type's construction adds is written as the game leaves it: each
+/// modifier as an item of its body's or the system's `timed_modifier`, which the entity gains when
+/// it has none, each deposit as `AddDeposit` writes one, and each owner variable raised, written in
+/// its place among the owner's `variables` when the owner has none of it. A deposit on a body the
+/// file held and a deletion has left as `<id>=none` is written naming it, with no planet to list
+/// it, as the deletion left it.
+///
+/// With `spec.planet`, the planet its completion spawns is written round the body as `AddHabitat`
+/// writes a habitat, with no owner and no colony: `moon_of` the body without the moon bit, its
+/// flags dated the save's date and each of its timed modifiers with its days, listed by the system
+/// after its last `planet=` line and by the body in `moons`, and the inner radius grows when it
+/// lies past it. The game's other build effects do not run.
+///
+/// An unknown country, a body outside the system, a row whose `body_flags` hold `has_orbital` on a
+/// body that has that flag, as the game keeps one orbital to a body, a body that is not a star for
+/// a `star_only` type, a body flag that is not one a megastructure leaves or that is listed twice,
+/// a bypass other than a gateway, a relay or an L-Gate, a second bypass of that kind in the system,
+/// a type or culture that is not an identifier, a point that is not finite and a save before
+/// Stellaris 4.0 are refused, and so are a construction modifier the entity has already or that is
+/// listed twice, one that lasts no days, a construction body outside the system, a variable with no
+/// owner or raised by 0, and a modifier, deposit type or variable that is not an identifier. With a
+/// planet, a point of its own with no body, a body that orbits a planet, a size of 0, a placement
+/// that is not finite or not past 0, a modifier of 0 days, of more than a save holds or listed
+/// twice, and a class, name, model, flag or modifier that cannot be written are refused too.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -196,6 +235,15 @@ pub(crate) fn plan_add(
         bypass: bypass_id,
     };
     let id = write_rows(plan, s, system, &[row])?[0];
+    plan.created().megastructures.push(id);
+    let planet_id = spawned.as_ref().map(|(planet, ..)| *planet);
+    plan.created().planets.extend(planet_id);
+    let written = Written {
+        construction: new.construction.clone(),
+        left_out: new.left_out,
+        body_flags: body.map(|_| body_flags.clone()),
+    };
+    plan.keep_written(id, written);
     if let (Some((bypass, live)), Some(bypass_id)) = (&bypass, bypass_id) {
         connect(plan, s, live, system, id, bypass_id, bypass)?;
         if let Some(flag) = system_flag(&bypass.kind) {
@@ -270,6 +318,20 @@ pub(crate) fn plan_add(
     grow_past(plan, s, system, reached, description, inverse)
 }
 
+/// A `megastructures` row `AddMegastructure` or `AddHabitat` added since the file was opened, taken
+/// out again: it gives its slot back as an added body does, and it is unlinked as
+/// `DeleteMegastructure` unlinks a row: its id leaves the system's `megastructures`, the owner's
+/// `owned_megastructures` and the body's `megastructure` or `megastructures`, and the body loses
+/// the planet flags its add wrote, `body_flags` or the add's record of them, or without either,
+/// those `DeleteMegastructure` takes without marks. The row's bypass is erased, and its id leaves
+/// the system's `bypasses` and every other bypass's lists; an L-Gate's system loses the flag
+/// `lgate` unless it had the flag when the file was opened. What the add's construction wrote goes
+/// too, as much of it as is still there: each modifier item, each deposit, a body's deleted since
+/// included, which gives its slot back as `RemoveDeposit` gives back an added one, and each
+/// variable lowered, its line going at 0 and the owner's `variables` with its last line when the
+/// file held neither. The inverse is the `AddMegastructure` that adds it back as it stood: its
+/// type, name, place, owner, its culture when that is not the owner's, and bypass, the body flags
+/// the removal took, what was taken back as its construction, and `left_out`.
 pub(crate) fn plan_remove(
     plan: &mut Plan,
     s: &Session,

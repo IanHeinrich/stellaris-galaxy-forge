@@ -96,6 +96,11 @@ fn point(distance: f64, angle: f64) -> (f64, f64) {
     (rounded(x) + 0.0, rounded(y) + 0.0)
 }
 
+/// A scenario writes a ruin as a `spawn_megastructure` at the end of the system's last `effect`
+/// block, which the system gains when it has none: on the main star, `MegastructurePlace::Body`
+/// naming `STAR_BODY`, as `planet = star`, or at a free point about the centre as its distance and
+/// the game's angle with `random_pos = no`. Its id is read from where it stands, as
+/// `crate::format::scenario::placed` says.
 pub(super) fn add_megastructure(
     plan: &mut Plan,
     s: &Session,
@@ -177,6 +182,7 @@ pub(super) fn add_megastructure(
         )
     })?;
     effect_block::splice(edit, block.as_ref(), &[], &[text])?;
+    plan.created().megastructures.push(id);
     Ok(Planned {
         description: Message::new("ops.added_ruin")
             .arg("kind", &spec.kind)
@@ -190,6 +196,7 @@ pub(super) fn add_megastructure(
     })
 }
 
+/// Only the distance and angle of a ruin at a free point are rewritten. One on the star stays.
 pub(super) fn move_megastructure(
     plan: &mut Plan,
     s: &Session,
@@ -245,6 +252,8 @@ pub(super) fn move_megastructure(
     })
 }
 
+/// The ruin is taken out of its `effect` block, with the block when nothing else stands in it and
+/// the system has no other. A scenario keeps no record of whether the file held it or an add did.
 pub(super) fn remove_megastructure(
     plan: &mut Plan,
     s: &Session,
@@ -301,6 +310,9 @@ fn ambient_system(s: &Session, id: u32) -> Result<u32, OpError> {
         .ok_or(OpError::UnknownAmbientObject(id))
 }
 
+/// The object is written at the end of the system's last `effect` block, which the system gains
+/// when it has none, as `create_ambient_object = { type = "<kind>" location = this }` and the
+/// `last_created_ambient_object` that sets its distance and the game's angle.
 pub(super) fn add_ambient_object(
     plan: &mut Plan,
     s: &Session,
@@ -337,6 +349,7 @@ pub(super) fn add_ambient_object(
     let (distance, angle) = game_at((0.0, 0.0), (x, y));
     let texts = placements::ambient_object_texts(kind, distance, angle);
     effect_block::splice(edit, block.as_ref(), &[], &texts)?;
+    plan.created().ambient_objects.push(id);
     Ok(Planned {
         description: Message::new("ops.added_ambient_object")
             .arg("kind", kind)

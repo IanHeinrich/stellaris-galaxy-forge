@@ -18,6 +18,20 @@ use crate::ops::{
 };
 use crate::session::Session;
 
+/// A save `megastructures` row given type `kind` in place, as the game upgrades one: its `type` is
+/// rewritten and its id, owner, point, body and `save_on_death` stay. Its `upgrade` block goes, so
+/// an upgrade under way stops. What `from` says the old type's build left goes, but for what `to`
+/// holds or another row leaves, as `marks` say, a type they hold nothing of keeping every mark:
+/// each of its body flags, unless another row on the body leaves it; each of its star flags, unless
+/// another row in the system does; each of its owner's flags, unless another row of the owner does;
+/// each `timed_modifier` item of the system and its bodies naming one of its modifiers, unless
+/// another row on that body, or in the system for the system's, leaves it; each deposit of a type
+/// it gives a body, the save's own too; and each owner variable it raises, lowered as far as it
+/// stays at 0 or above. What `to` says the new type's build leaves is then written: each flag the
+/// body, the system or the owner lacks, dated the save's date, each modifier its entity lacks and
+/// each deposit, as `AddMegastructure` writes its construction, and each owner variable raised. The
+/// body's class and model stay as they are, and so does a deposit the new type's build removes that
+/// the old type's didn't give.
 pub(crate) fn plan_set_type(
     plan: &mut Plan,
     s: &Session,

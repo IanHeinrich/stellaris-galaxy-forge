@@ -18,6 +18,10 @@ use crate::ops::{Edit, Op, OpError, ParseAt, Plan, Planned};
 use crate::overlay::Anchor;
 use crate::session::Session;
 
+/// An empire's name, `country.<id>.name`, written as `{ key="…" literal=yes }` so the game shows it
+/// as typed: a name that is already literal has only its key rewritten, and any other name is
+/// replaced whole. A country without `custom_name=yes` gets it where the game writes it, so the
+/// game keeps the name rather than generating a new one.
 pub(crate) fn plan_rename(
     plan: &mut Plan,
     s: &Session,

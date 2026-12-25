@@ -34,6 +34,12 @@ const PAST_INNER_RADIUS: f64 = 1.0;
 const FIRST_ANGLE: f64 = 180.0;
 const SECOND_ANGLE: f64 = 90.0;
 
+/// Each end gets a `natural_wormholes` entry holding its point and its bypass, and a `bypasses`
+/// entry holding `type="wormhole"`, `active=yes`, the other end's bypass as `linked_to` and its
+/// `natural_wormholes` entry as `owner`; each table's new ids follow its highest. Each system lists
+/// its end in a `natural_wormholes` list after its `hyperlane` block, or after `star_class` without
+/// one. `a`'s end stands at 180° and `b`'s at 90°, just outside each system's `inner_radius`, where
+/// the game puts a pair it spawns without a random position.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -113,6 +119,10 @@ pub(crate) fn plan_add(
     })
 }
 
+/// Both ends' `natural_wormholes` and `bypasses` entries are erased, and their ids leave both
+/// systems' `natural_wormholes` and `bypasses` lists, each list going with its last id. Each
+/// country's `usable_bypasses` is left for the game to rebuild on load, and a fleet's `bypass_from`
+/// and `bypass_to` are left as they are.
 pub(crate) fn plan_remove(
     plan: &mut Plan,
     s: &Session,

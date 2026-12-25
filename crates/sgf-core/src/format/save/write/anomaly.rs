@@ -22,6 +22,10 @@ use crate::ops::{Edit, Op, OpError, Plan, Planned, Subject};
 use crate::projections::read;
 use crate::session::Session;
 
+/// A save planet's anomaly, `anomaly="<category>"` written after its `planet_orbitals` as given.
+/// Without `found_by`, the planet also goes last in the player's `events.anomalies` when the player
+/// has surveyed it, because the game lists an anomaly only when a survey turns it up; with it, in
+/// the lists of those countries, each once.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,

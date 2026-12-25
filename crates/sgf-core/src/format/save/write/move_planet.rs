@@ -46,9 +46,23 @@ use crate::views::{
     PlanetMoveWarningKind, PlanetRefusal,
 };
 
-/// Whether a planet class is a star's: every vanilla star body's class ends in `_star`,
-/// and the black hole and pulsar classes are stars without it. `star` is the class an
-/// initializer writes for a system's own star.
+/// A save planet and its moons taken from their system into system `to`: their `planet=` lines
+/// leave the old system and follow the new one's last, and their `origin` becomes `to`. The planet
+/// keeps its angle about the centre on an orbit the inner radius offset past the new system's
+/// reach, or goes to `at` when given, as `MoveBody` places a body. Its moons keep their places
+/// about it, and the new system's `inner_radius` grows as a moved body's does. A moon, or a planet
+/// of a companion star, becomes a planet of the new system's centre: it leaves its parent's `moons`
+/// and loses `moon_of` and the moon bit. The colony of each colonised body moves between the two
+/// systems' `colonies`, and the station fleet of each body with one between their `fleet_presence`,
+/// it and its ships taking the new `origin`, their points shifted with the body. So does each fleet
+/// parked in orbit of a moved body, with the starbase of an Orbital Ring or a citadel among them,
+/// which goes last in the new system's `starbases`, and each fleet docked at such a starbase. The
+/// first of the old system's `starbases` owns it and stays, as every other fleet does. A
+/// construction ship's order to build a megastructure at a moved body has its `coordinate` carried
+/// the same way. Each orbit line drawn about a moved body leaves the old system's `orbital_line`
+/// for the new one's, taking `to` as its `origin` and its point shifted with the body. A planet's
+/// line at its old orbit about the centre moves to the new system at its new orbit, by `MoveBody`'s
+/// rule, the new system's lines standing for the old one's.
 pub(crate) fn plan_move(
     plan: &mut Plan,
     s: &Session,

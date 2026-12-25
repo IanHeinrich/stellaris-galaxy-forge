@@ -145,13 +145,6 @@ fn leave_relations(
             .find(keys::RELATIONS_MANAGER, &edit.buf)
             .cloned()
         {
-            // An envoy of the country may already have been taken out of the relation.
-            for span in
-                statements_naming(&manager, &edit.buf, keys::RELATION, &[country], related_to)
-            {
-                edit.splices
-                    .retain(|(at, _)| at.end <= span.start || at.start >= span.end);
-            }
             drop_statements_naming(edit, &manager, keys::RELATION, &[country], related_to);
         }
     }

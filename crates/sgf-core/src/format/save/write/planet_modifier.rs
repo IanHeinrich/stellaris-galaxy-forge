@@ -47,6 +47,13 @@ fn planet<'a>(
     Ok((node, src, system))
 }
 
+/// A save planet's timed `modifier`, written as given: one `timed_modifier` item per entry of
+/// `days`, each lasting that many days or `-1` for ever, added last as the game's `add_modifier`
+/// does. With `feature`, a planet feature (`pm_*`) whose static modifier `modifier` is, its
+/// `planet_modifier` line goes before `entity` too, unless the planet has it, and `days` may be
+/// empty. Days are written as given, a negative count that a save holds included. Each of `flags`
+/// the planet lacks goes last in its planet `flags`, dated its `date` or the save's date; a flag it
+/// holds is left as it is.
 pub(crate) fn plan_add(
     plan: &mut Plan,
     s: &Session,
@@ -119,6 +126,11 @@ pub(crate) fn plan_add(
     })
 }
 
+/// Every `timed_modifier` item naming `modifier` on a save planet, permanent or not, as the game's
+/// `remove_modifier` takes it, with `feature` every `planet_modifier` line naming that, and every
+/// line of each of `flags` the planet holds, its `flags` block with the last. A flag held as a
+/// timed block stays. The inverse adds back what it took, each item with its days and each flag
+/// once with the date of its first line.
 pub(crate) fn plan_remove(
     plan: &mut Plan,
     s: &Session,

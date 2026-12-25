@@ -6,7 +6,7 @@ use crate::entity::address;
 use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::alloc::entity_id;
 use crate::library;
-use crate::ops::{Applied, Recorded, Subject};
+use crate::ops::{Applied, Recorded, Replaced, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{BypassLink, Wayline, Waystation};
 use crate::span::Span;
@@ -175,7 +175,12 @@ pub(super) fn rows_written(doc: &Document, applied: &Applied) -> Vec<EntityAddr>
         table.map(|&(_, kind)| kind)
     };
     let mut rows = Vec::new();
-    for ((slot, before), (_, after)) in applied.before.iter().zip(&applied.after) {
+    for Replaced {
+        slot,
+        before,
+        after,
+    } in &applied.slots
+    {
         let (Recorded::Slot(before), Recorded::Slot(after)) = (before, after) else {
             continue;
         };

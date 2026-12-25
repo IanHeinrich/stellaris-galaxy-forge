@@ -24,6 +24,14 @@ use crate::projections::read;
 use crate::scan::{self, Value};
 use crate::session::Session;
 
+/// With `surveyed`, the body goes in the country's `surveyed_deposit_holders`, which the game keeps
+/// in `type`, `id` order; a country without the list gets one. A body no other country lists also
+/// gets what the game writes for a first surveyor: `surveyed_by` when it names nobody, and the
+/// surveyed bit of `binary_flags`, or `surveyed=yes` where a save of 3.10 to 3.14 writes no
+/// `binary_flags`. A body another country lists, as an empire lists its home system from the start,
+/// gets the list entry alone. Without `surveyed`, the body leaves the list, which goes with its
+/// last entry, and loses a `surveyed_by` naming the country; the bit or `surveyed=yes` stays, as it
+/// does when the game's own `set_surveyed` takes a survey back.
 pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,
