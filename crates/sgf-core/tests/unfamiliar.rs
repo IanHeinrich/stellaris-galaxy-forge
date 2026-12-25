@@ -21,6 +21,8 @@ fn a_save_the_game_wrote_is_known_and_so_is_a_scenario() {
         "4.4-early.sav",
         "4.5-day-one.sav",
         "4.6-day-one.sav",
+        "4.5-late.sav",
+        "4.6-late.sav",
         "issues.sav",
         "paint_a_galaxy.txt",
         "4.4-early.scenario.txt",

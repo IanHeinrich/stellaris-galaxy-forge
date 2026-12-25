@@ -270,8 +270,9 @@ fn a_sample_is_placed_by_the_first_two_numbers_of_its_name() {
     assert_eq!(sample_version("3.4"), Some((3, 4)));
 }
 
-/// The sample saves of 4.0 and later with their versions, `issues.sav` left out as it holds
-/// what no game wrote.
+/// The first-day and early sample saves of 4.0 and later with their versions. `issues.sav` is
+/// left out as it holds what no game wrote, and a late game as what it adds comes with its
+/// age more than its version.
 fn samples() -> Vec<((u32, u32), PathBuf)> {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata");
     std::fs::read_dir(dir)
@@ -279,7 +280,7 @@ fn samples() -> Vec<((u32, u32), PathBuf)> {
         .filter_map(|entry| {
             let path = entry.expect("a directory entry").path();
             let name = path.file_name()?.to_str()?.strip_suffix(".sav")?;
-            if name == "issues" {
+            if name == "issues" || name.ends_with("-late") {
                 return None;
             }
             let version = sample_version(name)
