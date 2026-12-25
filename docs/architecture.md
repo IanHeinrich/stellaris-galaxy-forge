@@ -163,25 +163,28 @@ The Tauri 2 shell, `sgf-app`.
 
 | Path | What's in it |
 | --- | --- |
-| `src/commands/mod.rs` | What the command modules share: running a closure over the open session off the caller's thread (`with_session`, `with_open`, `with_open_mut`), `require`, which refuses a command when the open document's `Capabilities` lack what it needs, and `game_data`, which refuses one that needs game data when none is loaded. Also the event names and `fit_to_game_data`, which sizes the open session by the loaded defines |
+| `src/commands/mod.rs` | What the command modules share: running a closure over the open session off the caller's thread (`with_session`, `with_open`, `with_open_mut`), `require` and `with_capable`, which refuse a command when the open document's `Capabilities` lack what it needs, and `game_data`, which refuses one that needs game data when none is loaded. Also `fit_to_game_data`, which sizes the open session by the loaded defines |
 | `src/commands/session.rs` | Opening, reloading, editing, undoing and saving the one open document, exporting a scenario, and checking the file on disk |
 | `src/commands/backup.rs` | Listing a file's backups and restoring one, over the open session when the file is its own |
 | `src/commands/listing.rs` | The save, campaign and scenario listings |
-| `src/commands/entity.rs` | Reading the open document: a system, one entity, search, where a save's planets can move, and copies of them to paste |
+| `src/commands/entity.rs` | Reading the open document: a system, one entity and search |
+| `src/commands/leaders.rs`, `empires.rs` | The leaders and species of the open save, and its empires: government, resources, map knowledge, pre-FTL ages and precursors |
+| `src/commands/bodies.rs` | A planet's or moon's page, where a save's planets can move, copies of them to paste, and rolling a new one |
 | `src/commands/scenario.rs` | What the loaded scripts say about a scenario's systems: owners, bypasses, details and rolls |
-| `src/commands/gamedata.rs` | Loading the install's game data, and serving what the loaded data holds, textures included |
-| `src/commands/add_system.rs`, `add_body.rs`, `nebula.rs` | Rolling a system, a planet or a moon, and placing a nebula |
-| `src/commands/add_megastructure.rs`, `add_habitat.rs`, `add_ring_world.rs`, `megastructure_fits.rs` | The megastructure adds and the list of types that go at a spot. Each calls the join in sgf-gamedata's `generate/megastructure.rs` and applies the op it returns |
-| `src/commands/megastructure.rs` | Deleting a megastructure with what its dismantle takes back, and a ring world with the flags each ring leaves |
+| `src/commands/gamedata.rs` | Loading, reloading and unloading the install's game data, and its textures and map font |
+| `src/commands/registries.rs`, `names.rs`, `choices.rs` | What the loaded data holds: a list for each registry, the localisation, and what the pickers offer |
+| `src/commands/add_system.rs`, `nebula.rs` | Rolling a system, and placing a nebula |
+| `src/commands/megastructures.rs` | The megastructure, habitat, ring world and ambient object adds, and the list of types that go at a spot. The megastructure ones call the join in sgf-gamedata's `generate/megastructure.rs` and apply the op it returns. Also deleting a megastructure with what its dismantle takes back, and a ring world with the flags each ring leaves |
 | `src/commands/prepare.rs` | Preparing the open scenario for a new game |
 | `src/commands/paint.rs` | A Paint a Galaxy scenario's fallen empire zones and header counts |
 | `src/commands/editors.rs` | Opening script files in the user's editor, and the app's links in the browser |
 | `src/commands/bug_report.rs` | The bug report the player reads and sends, its files, and what the web view logs |
-| `src/commands/update.rs` | The updater, and the setting that also lets the list of broken edits be downloaded |
+| `src/commands/update.rs` | The updater, with the update it found, and the setting that also lets the list of broken edits be downloaded |
+| `src/events.rs`, `src/links.rs` | The names of the events the shell emits, and the app's own links with the check of which URLs it opens |
 | `src/editors/` | Which text editors this machine has, and how each opens a file at a line |
-| `src/state.rs` | The open session, game data and texture cache behind mutexes. Game data carries a generation that counts every load and accepted rebuild. `BackupRecords` writes what each save changed on a thread of its own, in order, and `flushed` waits for it |
+| `src/state/` | What the shell keeps between commands, behind mutexes: the open session (`document.rs`), and the game data and texture cache (`game_data.rs`). Game data carries a generation that counts every load and accepted rebuild. `BackupRecords` (`backups.rs`) writes what each save changed on a thread of its own, in order, and `flushed` waits for it |
 | `src/known_problems.rs` | Downloading the list of edits known to be broken (`compat/known-problems.json`), keeping its last good copy, and matching it to the installed Stellaris version for the open session |
-| `src/bug_report/` | Sending a bug report. `mod.rs` takes it through its steps, `server.rs` asks the report server and reads its answers, and `files.rs` finds the files and copies what is sent |
+| `src/bug_report/` | Sending a bug report. `mod.rs` takes it through its steps, `server.rs` asks the report server and reads its answers, `report.rs` writes the report the player reads, and `files.rs` finds the files and copies what is sent |
 | `src/web.rs` | The set-up of the HTTP client that the two above share |
 | `src/link/` | The `galaxyforge://report-a-bug` link. `mod.rs` reads it and gives it to the web view, and `handover.rs` passes it to a copy of the app that already runs |
 | `src/shared_folder.rs` | A folder the running copies of the app share, and whether another copy runs |
@@ -441,7 +444,7 @@ is copied before it is sent, so a save can replace it meanwhile. The copies
 are in the app's cache folder, which a start empties when no other copy of
 the app runs.
 
-`Held::before_edits` in `state.rs` knows the backup with the file as it was
+`Held::before_edits` in `state/document.rs` knows the backup with the file as it was
 before this session's edits. A debug build sends to the address in
 `SGF_REPORTS_URL` when it is set.
 

@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use sgf_app_lib::commands::DOCUMENT_CHANGED_EVENT;
-use sgf_app_lib::state::BackupRecords;
+use sgf_app_lib::events::DOCUMENT_CHANGED_EVENT;
+use sgf_app_lib::state::backups::BackupRecords;
 use sgf_app_lib::views::Restored;
 use sgf_core::backup::{BACKUP_CAP, BackupCause, BackupHolds, BackupMark, BackupRow};
 use sgf_core::views::{EditResult, ErrorKind, ExportResult, OpenResult, SaveReply, SgfError};

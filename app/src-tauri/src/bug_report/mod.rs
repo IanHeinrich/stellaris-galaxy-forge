@@ -6,6 +6,7 @@
 //! counts, whatever becomes of its files.
 
 mod files;
+pub(crate) mod report;
 mod server;
 
 use std::fmt::Write as _;
@@ -22,7 +23,8 @@ use tauri::{AppHandle, Emitter, Manager, Runtime, Url};
 use tokio::sync::watch;
 use tokio::time::{sleep, timeout};
 
-use crate::commands::{BUG_REPORT_EVENT, blocking};
+use crate::commands::blocking;
+use crate::events::BUG_REPORT_EVENT;
 use crate::log::{self, Log};
 use crate::shared_folder::SharedFolder;
 use crate::state::relock;
