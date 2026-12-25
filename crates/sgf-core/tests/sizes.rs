@@ -214,11 +214,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         600,
         "The command line's arguments: every command, what it takes and how each value is read.",
     ),
-    (
-        "crates/sgf-core/src/archive.rs",
-        1100,
-        "To be split into archive/: reading, writing, the meta member and the galaxy settings.",
-    ),
     ("crates/sgf-core/src/archive/replace.rs", 700, FIRST_DAY),
     ("crates/sgf-core/src/backup.rs", 700, FIRST_DAY),
     ("crates/sgf-core/src/cst.rs", 600, FIRST_DAY),
@@ -352,16 +347,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "crates/sgf-core/src/validate/references/rules.rs",
         900,
         "One function for each reference rule.",
-    ),
-    (
-        "crates/sgf-core/src/views.rs",
-        1000,
-        "To be split into views/ by subject: capabilities, search, edit results, planet moves and errors.",
-    ),
-    (
-        "crates/sgf-core/src/views/details.rs",
-        1100,
-        "To be split: the types for what a scenario leaves to chance move to views/spawn.rs.",
     ),
     (
         "crates/sgf-gamedata/src/",
