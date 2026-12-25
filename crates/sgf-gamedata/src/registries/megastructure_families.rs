@@ -7,7 +7,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use sgf_core::cst::Node;
 use sgf_core::format::save::ring_world;
-use sgf_core::ops::ClassChange;
 
 use crate::Meter;
 use crate::construction::{self, Construction, PlanetChange, UnsurePlanetChange};
@@ -382,11 +381,10 @@ fn told_change(
         Ok(None) | Err(UnsurePlanetChange) if !flagged => return Ok(None),
         Ok(None) | Err(UnsurePlanetChange) => return Err(Unsupported::ChangesBody),
     };
-    let fixed = change.class.as_ref().filter(|class| {
-        classes
-            .get(class)
-            .is_none_or(|def| def.change() == ClassChange::Never)
-    });
+    let fixed = change
+        .class
+        .as_ref()
+        .filter(|class| classes.get(class).is_none_or(|def| def.change().is_fixed()));
     match fixed {
         Some(_) if !flagged => Ok(None),
         Some(class) => Err(Unsupported::FixedClass {

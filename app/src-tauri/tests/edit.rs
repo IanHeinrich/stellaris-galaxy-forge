@@ -1,5 +1,6 @@
 //! Edit / undo / redo IPC commands end to end, through the mock runtime, on the real sample save.
 use serde_json::json;
+use sgf_core::entity::PlanetPage;
 use sgf_core::projections::galaxy::BypassLink;
 use sgf_core::validate::Issue;
 use sgf_core::views::details::SystemDetails;
@@ -322,7 +323,7 @@ fn a_class_change_takes_its_rules_from_the_install() {
     let refused = invoke::<EditResult>(&w, "apply_op", json!({ "op": lie }));
     assert_eq!(
         refused.expect_err("a habitat").message,
-        "pc_habitat is a class no planet is changed to or from"
+        "pc_barren can't become pc_habitat. A built world changes only to another of its shape."
     );
     let batch = json!({
         "type": "Batch",
@@ -332,7 +333,8 @@ fn a_class_change_takes_its_rules_from_the_install() {
     let refused = invoke::<EditResult>(&w, "apply_op", json!({ "op": batch }));
     assert_eq!(
         refused.expect_err("a ring world in a batch").message,
-        "pc_ringworld_habitable is a class no planet is changed to or from"
+        "pc_barren can't become pc_ringworld_habitable. A built world changes only to another of \
+         its shape."
     );
     let unknown = class_op("pc_barren", "uncolonised", "pc_no_such_class", "any");
     let refused = invoke::<EditResult>(&w, "apply_op", json!({ "op": unknown }));
@@ -348,4 +350,24 @@ fn a_class_change_takes_its_rules_from_the_install() {
         changed.entry.description.to_string(),
         "Set the class of Xu Nur I #585 from pc_barren to pc_ocean"
     );
+}
+
+/// Lachium I (2447) is a shattered ring with a colony: the install, and not the caller, says it
+/// may become a ring segment and what its city district becomes there.
+#[test]
+fn a_shattered_ring_becomes_a_segment_by_the_installs_rules() {
+    let Some((w, _)) = with_game_data(SAMPLE_45) else {
+        return;
+    };
+    let op = json!({
+        "type": "SetBodyClass",
+        "body": 2447,
+        "from": { "class": "pc_shattered_ring_habitable", "change": "never", "models": 1 },
+        "to": { "class": "pc_ringworld_habitable", "change": "never", "models": 1 },
+    });
+    invoke::<EditResult>(&w, "apply_op", json!({ "op": op })).expect("another of its shape");
+    let page: PlanetPage = invoke(&w, "get_planet_page", json!({ "id": 2447 })).expect("the page");
+    assert_eq!(page.class, "pc_ringworld_habitable");
+    let districts = page.colony.expect("a colony").districts;
+    assert_eq!(districts[0].kind, "district_rw_city");
 }

@@ -298,6 +298,7 @@ fn class_and_system() -> [Op; 2] {
             body: 514,
             from: rule("pc_barren_cold"),
             to: rule("pc_barren"),
+            districts: Vec::new(),
         },
         Op::MoveBodyToSystem {
             body: 514,

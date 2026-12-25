@@ -59,6 +59,10 @@ hidden_model?: boolean,
  */
 change: ClassChange, 
 /**
+ * For a built world, the other built worlds of its shape that have a name, by key.
+ */
+becomes?: Array<string>, 
+/**
  * How many models the install numbers for it, `<model>_01_entity` on; 0 when it names
  * none.
  */

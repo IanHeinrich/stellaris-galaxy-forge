@@ -183,6 +183,10 @@ pub struct PlanetClassView {
     pub hidden_model: Option<bool>,
     /// Which save planets may be changed to or from it.
     pub change: ClassChange,
+    /// For a built world, the other built worlds of its shape that have a name, by key.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub becomes: Vec<String>,
     /// How many models the install numbers for it, `<model>_01_entity` on; 0 when it names
     /// none.
     pub models: u32,
@@ -255,6 +259,7 @@ impl GameData {
                 look_only: marker(pc.look_only),
                 hidden_model: marker(pc.hidden_model),
                 change: pc.change(),
+                becomes: self.structure_shapes(pc),
                 models: self.class_models(&pc.key),
                 disc_scale: self.disc_scale(pc),
                 body_model: body_model(pc),
@@ -278,6 +283,23 @@ impl GameData {
         }
         let asset_scale = planet_disc::asset_scale(self.models(), class.entity.as_deref()?)?;
         Some(DISC_PER_ENTITY_SCALE * class.entity_scale? * asset_scale * self.border.body_scale)
+    }
+
+    /// The other built worlds a planet of `class` is offered, by key: those of its shape, as
+    /// [`sgf_core::ops::StructureWorld::same_shape`] judges it, but for one the localisation gives
+    /// no name, since a player can't tell what it is. Empty for any other class.
+    pub fn structure_shapes(&self, class: &PlanetClassDef) -> Vec<String> {
+        let ClassChange::Structure(shape) = class.change() else {
+            return Vec::new();
+        };
+        self.planet_classes
+            .iter()
+            .filter(|other| other.key != class.key && self.loc.raw(&other.key).is_some())
+            .filter(
+                |other| matches!(other.change(), ClassChange::Structure(o) if o.same_shape(&shape)),
+            )
+            .map(|other| other.key.clone())
+            .collect()
     }
 
     /// What changing a save planet's class needs to know of `class`; `None` when the install

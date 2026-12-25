@@ -20,6 +20,7 @@ use crate::registries::country_types::CountryType;
 use crate::registries::deposit_categories::DepositCategory;
 use crate::registries::deposits::DepositDef;
 use crate::registries::dig_site_types::DigSiteTypeDef;
+use crate::registries::districts::DistrictDef;
 use crate::registries::ethics::EthicDef;
 use crate::registries::galaxy_sizes::GalaxySizes;
 use crate::registries::graphical_cultures::GraphicalCulture;
@@ -121,6 +122,7 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (ambient_objects::DIR, RegistryKind::Definitions),
     (ColonyTypeDef::DIR, RegistryKind::Definitions),
     (DigSiteTypeDef::DIR, RegistryKind::Definitions),
+    (DistrictDef::DIR, RegistryKind::Definitions),
     (AsteroidBeltDef::DIR, RegistryKind::Definitions),
     (ShipSizeDef::DIR, RegistryKind::Definitions),
     (starbase_levels::DIR, RegistryKind::Definitions),

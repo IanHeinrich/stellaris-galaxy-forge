@@ -66,14 +66,20 @@ pub async fn get_entity_source<R: Runtime>(
     .await
 }
 
-/// A save body's own Overview; `not_found` on a scenario, whose planets have no entities.
+/// A save body's own Overview; `not_found` on a scenario, whose planets have no entities. With
+/// game data loaded it says what the body's colony loses in each class it may become.
 #[tauri::command]
 pub async fn get_planet_page<R: Runtime>(
     app: AppHandle<R>,
     id: u32,
 ) -> Result<PlanetPage, SgfError> {
+    let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
-        Ok(entity::get_planet_page(session.doc(), id)?)
+        let mut page = entity::get_planet_page(session.doc(), id)?;
+        if let Some(gd) = gd {
+            page.class_losses = gd.class_losses(session.doc(), &page)?;
+        }
+        Ok(page)
     })
     .await
 }

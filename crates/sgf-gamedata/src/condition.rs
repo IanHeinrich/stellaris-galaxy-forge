@@ -72,6 +72,8 @@ pub enum Condition {
     Exists(String),
     InsideNebula(bool),
     PlanetClass(String),
+    /// `uses_district_set = …`: the district set of the planet's class.
+    DistrictSet(String),
     /// `is_star_class = sc_…`: the class of the system's star.
     StarClass(String),
     Climate(String),
@@ -357,6 +359,7 @@ impl Condition {
             Self::Exists(_) => "exists",
             Self::InsideNebula(_) => "is_inside_nebula",
             Self::PlanetClass(_) => "is_planet_class",
+            Self::DistrictSet(_) => "uses_district_set",
             Self::StarClass(_) => "is_star_class",
             Self::Climate(_) => "has_climate",
             Self::Star(_) => "is_star",
@@ -509,6 +512,7 @@ impl Compiler<'_> {
             "exists" => named(Condition::Exists),
             "is_inside_nebula" => flag(Condition::InsideNebula),
             "is_planet_class" => named(Condition::PlanetClass),
+            "uses_district_set" => named(Condition::DistrictSet),
             "is_star_class" => named(Condition::StarClass),
             "has_climate" => named(Condition::Climate),
             "has_deposit" => named(Condition::HasDeposit),

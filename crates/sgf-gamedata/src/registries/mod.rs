@@ -16,6 +16,7 @@ pub mod defines;
 pub mod deposit_categories;
 pub mod deposits;
 pub mod dig_site_types;
+pub mod districts;
 pub mod ethics;
 pub mod flags;
 pub mod galaxy_shapes;

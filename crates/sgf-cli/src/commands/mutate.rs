@@ -80,6 +80,7 @@ pub fn planet_class(
         body: planet,
         from: named(&held),
         to: named(class),
+        districts: Vec::new(),
     };
     let op = GameData::with_class_rules(Some(&gd), op)?;
     apply_all(session, out, vec![op])

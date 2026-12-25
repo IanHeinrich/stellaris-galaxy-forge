@@ -223,6 +223,10 @@ pub enum OpError {
         body: u32,
         class: String,
     },
+    StructureShape {
+        class: String,
+        to: String,
+    },
     PlanetClassMismatch {
         body: u32,
         class: String,
@@ -436,6 +440,7 @@ impl OpError {
             | Self::HasMoons { .. }
             | Self::FixedPlanetClass { .. }
             | Self::ColonyPlanetClass { .. }
+            | Self::StructureShape { .. }
             | Self::PlanetClassMismatch { .. }
             | Self::InnerRadiusTooSmall { .. }
             | Self::AlreadyInSystem { .. }
@@ -807,6 +812,9 @@ impl OpError {
                     .arg("body", id(body))
                     .arg("class", class)
             }
+            Self::StructureShape { class, to } => Message::new("errors.op.structure_shape")
+                .arg("class", class)
+                .arg("to", to),
             Self::PlanetClassMismatch { body, class, from } => {
                 Message::new("errors.op.planet_class_mismatch")
                     .arg("body", id(body))

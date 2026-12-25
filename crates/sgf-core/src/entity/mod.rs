@@ -40,10 +40,10 @@ pub use facts::paragon::{
 };
 pub use schema::{EntitySchema, FieldSchema, FieldType};
 pub use views::{
-    ContentsRow, EntityAddr, EntityKind, EntityNode, EntitySource, EntityView, Fact, NodeValue,
-    PlanetPage, PlanetPageAnomaly, PlanetPageClearing, PlanetPageColony, PlanetPageDeposit,
-    PlanetPageDigSite, PlanetPageDistrict, PlanetPageMoon, PlanetPageSpecies,
-    PlanetPageTimedModifier, ScalarForm,
+    ClassLoss, ColonyLoss, ContentsRow, EntityAddr, EntityKind, EntityNode, EntitySource,
+    EntityView, Fact, NodeValue, PlanetPage, PlanetPageAnomaly, PlanetPageClearing,
+    PlanetPageColony, PlanetPageDeposit, PlanetPageDigSite, PlanetPageDistrict, PlanetPageMoon,
+    PlanetPageSpecies, PlanetPageTimedModifier, ScalarForm,
 };
 
 #[derive(Debug, thiserror::Error)]

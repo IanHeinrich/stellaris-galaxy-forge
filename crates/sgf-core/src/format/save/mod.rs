@@ -471,7 +471,12 @@ impl Format for Save {
             Op::SetBodyLandscape { body, landscape } => {
                 planet_landscape::plan_set(plan, s, *body, landscape.as_deref())
             }
-            Op::SetBodyClass { body, from, to } => planet_class::plan_set(plan, s, *body, from, to),
+            Op::SetBodyClass {
+                body,
+                from,
+                to,
+                districts,
+            } => planet_class::plan_set(plan, s, *body, from, to, districts),
             Op::AddBelt {
                 system,
                 kind,

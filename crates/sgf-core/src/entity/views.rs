@@ -308,6 +308,30 @@ pub struct PlanetPage {
     pub clearing: Vec<PlanetPageClearing>,
     /// The archaeological dig site on it, from `archaeological_sites.sites`.
     pub dig_site: Option<PlanetPageDigSite>,
+    /// What its colony loses in each class it may become that takes any of its districts, which
+    /// only the install knows: sgf-gamedata's `class_losses` fills it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<ClassLoss>>")]
+    pub class_losses: Vec<ClassLoss>,
+}
+
+/// What a colony loses when its planet becomes `class`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ClassLoss {
+    pub class: String,
+    pub lost: ColonyLoss,
+}
+
+/// The districts and buildings a colony loses when its planet changes class.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ColonyLoss {
+    /// Their levels, as the game counts districts.
+    pub districts: u32,
+    /// The colony keeps no district.
+    pub every_district: bool,
+    pub buildings: u32,
 }
 
 /// A planet's archaeological dig site, as its entry in `archaeological_sites.sites` says.

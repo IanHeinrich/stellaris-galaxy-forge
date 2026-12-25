@@ -464,15 +464,21 @@ fn install_planet_classes_say_who_may_take_them_and_their_models() {
         "pc_black_hole",
         "pc_pulsar",
         "pc_neutron_star",
-        "pc_habitat",
-        "pc_ringworld_habitable",
         "pc_ringworld_seam_damaged",
-        "pc_shattered_ring_habitable",
-        "pc_cosmogenesis_world",
-        "pc_ark",
+        "pc_ringworld_tech",
         "pc_astral_scar",
     ] {
         assert_eq!(rule(class).0, ClassChange::Never, "{class}");
+    }
+    for class in [
+        "pc_habitat",
+        "pc_ringworld_habitable",
+        "pc_shattered_ring_habitable",
+        "pc_cosmogenesis_world",
+        "pc_ark",
+    ] {
+        let change = rule(class).0;
+        assert!(matches!(change, ClassChange::Structure(_)), "{class}");
     }
     assert_eq!(rule("pc_continental").1, 4);
     assert_eq!(rule("pc_barren").1, 3);

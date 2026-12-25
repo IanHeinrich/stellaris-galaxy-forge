@@ -151,3 +151,7 @@ AddSystemModifier Scenario 8f70b129a1fa95e1
 RemoveSystemModifier Scenario a54ba3f6c75eb2bd
 Batch Save 57864a27d3562c6c
 Batch Scenario c19bf5383116c256
+SetBodyClass, districts converted Save 7ea9ee2b44a45ce3
+SetBodyClass, districts removed Save af4db9c770c55794
+SetBodyClass, some of each Save fab673bb7d875f44
+SetBodyClass, zone slots removed Save d801946c313d9e43

@@ -10,6 +10,7 @@ use crate::format::scenario::{FeLinkFlags, FeZone};
 use crate::message::Message;
 use crate::ops::OpError;
 use crate::ops::payload::*;
+use crate::ops::planet_class::*;
 use crate::projections::galaxy::{LGateOutcome, SpawnScript};
 use crate::views::leader_roster::{NewLeader, NewParagon};
 use crate::views::{DocumentKind, OrbitPlacement};
@@ -768,13 +769,19 @@ pub enum Op {
     /// A save planet's class, written as the game's `change_pc` writes one, so the planet takes the
     /// new class's own model and landscape. The install knows what each class is and the bytes do
     /// not, so the caller says, in `from` for the class the planet has and `to` for the new one. A
-    /// star, a class that never changes taken from or to, a colony taken from or to a class not
-    /// open to colonies, a `from` that is not the planet's class, a planet with a megastructure and
-    /// a class it already has are refused. Stellaris 4.x save documents only.
+    /// colony's districts of each type `districts` names take the type given there, as the game's
+    /// `convert_to` does, or go with their zones and buildings where it gives none. A star, a class
+    /// that never changes taken from or to, a built world taken to or from a class not of its
+    /// shape, any other colony taken from or to a class not open to colonies, a `from` that is not
+    /// the planet's class, a planet with a megastructure and a class it already has are refused.
+    /// Stellaris 4.x save documents only.
     SetBodyClass {
         body: u32,
         from: PlanetClassRule,
         to: PlanetClassRule,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(optional, as = "Option<Vec<DistrictChange>>")]
+        districts: Vec<DistrictChange>,
     },
     /// A new asteroid belt of type `kind` at `radius`, last in the system's `asteroid_belts`, which
     /// the system gains when it has none. A belt reaching past the system's bodies and belts, or

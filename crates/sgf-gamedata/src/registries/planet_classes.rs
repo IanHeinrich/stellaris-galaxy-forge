@@ -5,7 +5,7 @@
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-use sgf_core::ops::ClassChange;
+use sgf_core::ops::{ClassChange, StructureWorld};
 
 use crate::GameData;
 use crate::install::layers::VANILLA;
@@ -89,19 +89,20 @@ pub struct Atmosphere {
 }
 
 impl PlanetClassDef {
-    /// Which planets may be given this class, or have it taken: none for a star, a habitat,
-    /// a ring world, anything else built, the astral scar, a look-only class and one whose
-    /// model draws nothing; any for a class colonised with the standard district set; else
-    /// only a planet with no colony.
+    /// Which planets may be given this class, or have it taken: none for a star, the astral
+    /// scar, a look-only class, one whose model draws nothing and anything built that no colony
+    /// settles; a built world of the same shape for a habitat, a ring world and anything else
+    /// built that one does; any for a class colonised with the standard district set; else only
+    /// a planet with no colony.
     pub fn change(&self) -> ClassChange {
-        let fixed = self.star
-            || self.habitat
-            || self.ringworld
-            || self.artificial
-            || self.astral_scar
-            || self.look_only
-            || self.hidden_model;
-        if fixed {
+        let built = self.habitat || self.ringworld || self.artificial;
+        let fixed = self.star || self.astral_scar || self.look_only || self.hidden_model;
+        if built && self.colonizable && !fixed {
+            ClassChange::Structure(StructureWorld {
+                district_set: self.district_set.clone(),
+                model: self.entity.clone(),
+            })
+        } else if fixed || built {
             ClassChange::Never
         } else if self.colonizable && self.district_set.as_deref() == Some("standard") {
             ClassChange::Any

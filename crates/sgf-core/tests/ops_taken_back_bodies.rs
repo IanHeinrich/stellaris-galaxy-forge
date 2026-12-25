@@ -237,6 +237,7 @@ pub fn back(op: &Op, opened: &Session, result: &OpResult) -> Back {
             body,
             from: to,
             to: from,
+            districts: Vec::new(),
         }]),
         Op::RenameBody { body, .. } => But(
             A_TYPED_NAME,

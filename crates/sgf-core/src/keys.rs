@@ -59,6 +59,7 @@ save_keys! {
     BRIDGE = "bridge",
     BUILDABLE_CLEAR_DEPOSIT_BLOCKER = "buildable_clear_deposit_blocker",
     BUILDINGS = "buildings",
+    BUILDINGS_CACHE = "buildings_cache",
     BUILD_MEGASTRUCTURE_FLEET_ORDER = "build_megastructure_fleet_order",
     BUILD_QUEUE = "build_queue",
     BYPASS = "bypass",

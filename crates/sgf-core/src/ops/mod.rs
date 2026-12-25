@@ -14,6 +14,7 @@ pub(crate) mod history;
 mod op;
 mod payload;
 mod plan;
+mod planet_class;
 pub mod rules;
 pub mod switches;
 mod values;
@@ -35,6 +36,7 @@ pub use crate::format::save::write::add_systems::BULK_ADD_CAP;
 pub use crate::format::save::write::game_tables::SPAWN_BUFFER;
 pub use crate::format::save::write::initializer_counter::initializer_counts;
 pub use crate::format::save::write::name_pool::{free_nebula_names, free_star_names};
+pub use crate::format::save::write::planet_class::colony_loss;
 pub use crate::format::save::write::precursor::{holds_precursor, precursor_taken};
 pub use crate::format::save::write::precursor_planet::{
     PrecursorPlanetRefusal, RegionPlanet, region_planets,
@@ -52,6 +54,7 @@ pub use error::{
 pub use op::{DetailsReach, Kinds, Op, OpReach};
 pub use payload::*;
 pub(crate) use plan::{Emitted, Plan, anchors};
+pub use planet_class::*;
 use values::Slots;
 pub(crate) use values::{Recorded, Replaced, Values};
 

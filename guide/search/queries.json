@@ -39,6 +39,8 @@
   {"q": "junkheap", "expect": "system/planet-pages#change-a-planet-s-landscape"},
   {"q": "change planet to tomb world", "expect": "system/planet-pages#change-a-planet-s-class"},
   {"q": "shrouded world", "expect": "system/planet-pages#change-a-planet-s-class"},
+  {"q": "repair shattered ring segment", "expect": "system/planet-pages#change-to-a-synaptic-lathe-or-a-shattered-ring"},
+  {"q": "change habitat to synaptic lathe", "expect": "system/planet-pages#change-to-a-synaptic-lathe-or-a-shattered-ring"},
   {"q": "star class", "expect": "edit/stars"},
   {"q": "add planet", "expect": "system/arrange-planets#add-planets-and-moons"},
   {"q": "move orbital ring", "expect": "system/arrange-planets#move-planets-and-moons"},

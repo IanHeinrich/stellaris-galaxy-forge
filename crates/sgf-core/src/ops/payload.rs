@@ -7,6 +7,7 @@ use ts_rs::TS;
 use crate::message::Message;
 #[cfg(doc)]
 use crate::ops::Op;
+use crate::ops::PlanetClassRule;
 use crate::projections::galaxy::SpawnScript;
 use crate::projections::name::NameTemplate;
 use crate::views::OrbitPlacement;
@@ -62,31 +63,6 @@ pub enum GalaxySetting {
 pub struct StarBody {
     pub body: u32,
     pub class: String,
-}
-
-/// What the install says about one planet class, for [`Op::SetBodyClass`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct PlanetClassRule {
-    pub class: String,
-    pub change: ClassChange,
-    /// How many models the install numbers for the class, `<model>_01_entity` on; 0 when
-    /// it names none.
-    pub models: u32,
-}
-
-/// Which planets a class may be given to, or taken from, in [`Op::SetBodyClass`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
-#[serde(rename_all = "snake_case")]
-pub enum ClassChange {
-    /// None: a star, a habitat, a ring world, an ark and the other classes the game builds
-    /// or scripts its own way.
-    Never,
-    /// Any planet, a colony included: a class colonised with the standard district set.
-    Any,
-    /// A planet with no colony only.
-    Uncolonised,
 }
 
 /// The body [`Op::AddBody`] writes, every value chosen by the caller.

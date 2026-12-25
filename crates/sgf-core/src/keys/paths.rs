@@ -166,6 +166,7 @@ key_paths! {
     "colony/#/army" => always().from(4, 4),
     "colony/#/army_build_queue" => always().from(4, 4),
     "colony/#/binary_flags" => sampled().from(4, 0),
+    "colony/#/buildings_cache" => always().from(4, 4),
     "colony/#/carrier" => sampled().from(4, 0),
     "colony/#/carrier/reference" => always().from(4, 4),
     "colony/#/carrier/type" => always().from(4, 4),

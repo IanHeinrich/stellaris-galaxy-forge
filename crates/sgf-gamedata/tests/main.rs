@@ -123,6 +123,7 @@ mod species_traits;
 mod star_discs;
 mod star_placeholders;
 mod strategic_resources;
+mod structure_worlds;
 mod system_modifier_choices;
 mod system_names;
 mod system_radii;

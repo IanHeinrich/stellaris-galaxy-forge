@@ -5,7 +5,7 @@ import { bindStores } from "./bindStores";
 import { addrKey, useEntityStore, viewKey } from "./entityStore";
 import { editResult, entityAddrOf, entitySchema, entitySource, entityView } from "./fixture";
 import { useFileSessionStore } from "./fileSessionStore";
-import { planetSummary, speciesView, systemDetails } from "../test/builders";
+import { planetPage, planetSummary, speciesView, systemDetails } from "../test/builders";
 import { until } from "../test/wait";
 import { detail } from "../test/builders";
 
@@ -270,6 +270,18 @@ describe("game data that loads", () => {
     entities().requestUnlisted(77, 0);
     entities().requestUnlisted(78, 0);
     expect(get).toHaveBeenCalledTimes(4);
+    await until(() => expect(entities().pending.size).toBe(0));
+  });
+
+  it("has a planet's page read again, for what a class change takes from its colony", async () => {
+    const get = vi.mocked(ipc.getPlanetPage).mockResolvedValue(planetPage({ id: 77 }));
+    entities().requestPlanetPage(77);
+    await until(() => expect(entities().pages.has(77)).toBe(true));
+    get.mockClear();
+
+    entities().noteGameData();
+    entities().requestPlanetPage(77);
+    expect(get).toHaveBeenCalledTimes(1);
     await until(() => expect(entities().pending.size).toBe(0));
   });
 
