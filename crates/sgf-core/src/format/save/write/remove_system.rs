@@ -12,15 +12,15 @@
 //! it, so the ids stay dense: its entry's key, its bodies' `coordinate.origin`, the origin
 //! of the fleets it lists in `fleet_presence` and of their ships, of the orbit lines it lists
 //! about its bodies, the lanes and the nebula member lines naming it, the nebula cloud it
-//! lists and a country's `visited_objects`. Planet and deposit ids do not change. A removed
-//! system's orbit lines go too, and so do its id in `visited_objects` and its bodies' in
-//! `surveyed_deposit_holders`. Its nebula cloud gives its slot back. A system with a
-//! wormhole pair is refused, whether it would be removed or renumbered.
+//! lists, a country's `visited_objects` and the event targets. Planet and deposit ids do not
+//! change. A removed system's orbit lines go too, and so do its id in `visited_objects`, the
+//! event targets naming it and what [`forget::bodies`] takes out for its bodies. Its nebula
+//! cloud gives its slot back. A system with a wormhole pair is refused, whether it would be
+//! removed or renumbered.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::as_u32;
-use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, SlotTable};
 use crate::format::save::galaxy::bypasses::natural_wormholes;
@@ -32,7 +32,7 @@ use crate::format::save::write::initializer_counter::{self, counted};
 use crate::format::save::write::lanes::{remove_entries, retarget_entries};
 use crate::format::save::write::name_pool::{self, SYSTEM_POOLS};
 use crate::format::save::write::orbital_lines::{remove_lines, renumber_lines};
-use crate::format::save::write::{surveys, visited};
+use crate::format::save::write::{event_target, forget, visited};
 use crate::format::save::{check_version, entity, system_statement};
 use crate::keys;
 use crate::message::MessageArg;
@@ -64,7 +64,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<M
     for &id in &removed {
         remove_lines(plan, &s.doc, id, None)?;
     }
-    erase_systems(plan, &s.doc, &removed)?;
+    erase_systems(plan, s, &removed)?;
     for &id in &removed {
         plan.renumber(id, None);
     }
@@ -83,6 +83,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, ids: &[u32]) -> Result<M
     rewrite_members(plan, s, &removed, &renumber)?;
     rewrite_clouds(plan, s, &removed, &renumber)?;
     visited::renumber(plan, &s.doc, &removed, &renumber)?;
+    event_target::renumber(plan, &s.doc, &removed, &renumber)?;
     let none_left = s.doc.added().entries(EntityKind::System).count() == removed.len();
     let last = if none_left {
         counter.loaded(&s.doc)
@@ -194,8 +195,9 @@ fn renumbering(
 }
 
 /// Take out each system's entry and its bodies' and their deposits' entries.
-fn erase_systems(plan: &mut Plan, doc: &Document, ids: &BTreeSet<u32>) -> Result<(), OpError> {
-    erase_bodies(plan, doc, ids)?;
+fn erase_systems(plan: &mut Plan, s: &Session, ids: &BTreeSet<u32>) -> Result<(), OpError> {
+    let doc = &s.doc;
+    erase_bodies(plan, s, ids)?;
     for &id in ids {
         let anchor = system_statement(doc, id).ok_or(OpError::UnknownSystem(id))?;
         plan.erase(doc, Subject::System(id), anchor)?;
@@ -206,9 +208,10 @@ fn erase_systems(plan: &mut Plan, doc: &Document, ids: &BTreeSet<u32>) -> Result
 /// Take out the entries of each system's bodies an op added, and their deposits'.
 pub(crate) fn erase_bodies(
     plan: &mut Plan,
-    doc: &Document,
+    s: &Session,
     ids: &BTreeSet<u32>,
 ) -> Result<(), OpError> {
+    let doc = &s.doc;
     let mut planets = SlotTable::planets(doc)?;
     let mut deposits: Option<SlotTable> = None;
     let mut freed = Vec::new();
@@ -235,7 +238,7 @@ pub(crate) fn erase_bodies(
             freed.push(planet);
         }
     }
-    surveys::forget(plan, doc, &freed)?;
+    forget::bodies(plan, s, ids, &freed)?;
     planets.settle(plan, doc)?;
     if let Some(deposits) = deposits {
         deposits.settle(plan, doc)?;

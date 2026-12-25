@@ -93,7 +93,7 @@ pub(crate) fn take_off(
         edit.bytes().remove_lines(span);
     }
     for &country in finders {
-        unlist(plan.edit_country(&s.doc, country)?, id)?;
+        unlist(plan.edit_country(&s.doc, country)?, &[id])?;
     }
     Ok(category)
 }
@@ -155,16 +155,16 @@ fn list(edit: &mut Edit, id: u32) -> Result<(), OpError> {
     append_in(edit, &anomalies, keys::ANOMALIES, &[id])
 }
 
-/// Take planet `id` out of the country's `events.anomalies`, and the list with it when
+/// Take planets `ids` out of the country's `events.anomalies`, and the list with it when
 /// nothing else is left in it, as the game writes no empty one.
-pub(crate) fn unlist(edit: &mut Edit, id: u32) -> Result<(), OpError> {
+pub(crate) fn unlist(edit: &mut Edit, ids: &[u32]) -> Result<(), OpError> {
     let anomalies = edit
         .entity()?
         .find(keys::EVENTS, &edit.buf)
         .and_then(|events| events.find(keys::ANOMALIES, &edit.buf))
         .cloned();
     if let Some(anomalies) = anomalies {
-        unlist_in(edit, &anomalies, &[id], Emptied::Drop);
+        unlist_in(edit, &anomalies, ids, Emptied::Drop);
     }
     Ok(())
 }

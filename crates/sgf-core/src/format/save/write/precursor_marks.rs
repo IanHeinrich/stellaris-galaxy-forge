@@ -7,10 +7,11 @@ use crate::document::Document;
 use crate::emit::system::PREVENT_ANOMALY_FLAG;
 use crate::format::save::added::{BinaryFlagsBefore, PrecursorMarks};
 use crate::format::save::dig_sites;
+use crate::format::save::write::flags::drop_flags;
 use crate::format::save::write::planet_entry::{PlanetEntry, put_flags_back, set_flag};
 use crate::format::save::write::surveys;
 use crate::keys;
-use crate::ops::{Edit, OpError, Plan};
+use crate::ops::{Edit, OpError, Plan, PrecursorScope};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -108,6 +109,31 @@ pub(crate) fn forget_found(plan: &mut Plan, doc: &Document, body: u32) {
             marks.found_before.clear();
         }
     }
+}
+
+/// Take the flags named for one of `bodies`, added planets that are going, off the country an add
+/// gave them to. The start's other flags stay, as they do when a planet the file held goes.
+pub(crate) fn drop_named_flags(
+    plan: &mut Plan,
+    doc: &Document,
+    bodies: &[u32],
+) -> Result<(), OpError> {
+    for marks in plan.precursor_marks(doc).clone() {
+        if !bodies.contains(&marks.body) {
+            continue;
+        }
+        let flags = marks.places.flags.iter().filter(|flag| {
+            flag.holder == PrecursorScope::Country && flag.suffix == Some(PrecursorScope::Planet)
+        });
+        let named: Vec<String> = flags
+            .map(|flag| format!("{}{}", flag.name, marks.body))
+            .collect();
+        if !named.is_empty() {
+            let edit = plan.edit_country(doc, marks.country)?;
+            drop_flags(edit, |flag| named.iter().any(|name| name == flag))?;
+        }
+    }
+    Ok(())
 }
 
 /// `bodies` are going, and an added planet can take the id of one.

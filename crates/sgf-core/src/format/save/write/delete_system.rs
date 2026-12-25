@@ -349,7 +349,7 @@ impl Contents {
         }
         tombstone_all(plan, doc, &self.sites)?;
         for &(country, planet) in &self.finders {
-            anomaly::unlist(country_edit(plan, doc, country)?, planet)?;
+            anomaly::unlist(country_edit(plan, doc, country)?, &[planet])?;
         }
         for &anchor in &self.storms {
             leave_storm(plan.edit_record(doc, anchor)?, system)?;

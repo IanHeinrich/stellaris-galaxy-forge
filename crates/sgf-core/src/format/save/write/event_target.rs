@@ -1,7 +1,10 @@
 //! `AddEventTarget`: one top-level `saved_event_target` block, by which the game's events find a
 //! planet, a system or a country.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use crate::NULL_ID;
+use crate::document::Document;
 use crate::emit::{Lines, quoted};
 use crate::format::save::country_statement;
 use crate::format::save::event_targets;
@@ -9,7 +12,8 @@ use crate::format::save::write::planet_entry::named_planet;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named, named_country};
-use crate::ops::{Emitted, EventTargetOf, OpError, Plan};
+use crate::ops::{Emitted, EventTargetOf, OpError, Plan, Subject};
+use crate::overlay::Anchor;
 use crate::session::Session;
 
 pub(crate) fn plan_add(
@@ -67,6 +71,51 @@ pub(crate) fn name_leader(
     let edit = plan.edit_record(doc, anchor)?;
     edit.set_scalar(&[keys::TYPE], keys::LEADER)?;
     edit.set_scalar(&[keys::ID], leader.to_string())
+}
+
+/// Each target an op added, with its statement: the only ones that can name a body or a system an
+/// op added.
+fn added(doc: &Document) -> impl Iterator<Item = (Anchor, EventTargetOf)> {
+    let targets = event_targets::targets(doc).into_iter();
+    targets
+        .filter(|(anchor, _)| anchor.is_inserted())
+        .filter_map(|(anchor, held)| Some((anchor, held.target?)))
+}
+
+/// Take out the targets naming one of `bodies`, added bodies that are going.
+pub(crate) fn forget_bodies(
+    plan: &mut Plan,
+    doc: &Document,
+    bodies: &[u32],
+) -> Result<(), OpError> {
+    for (anchor, target) in added(doc) {
+        if matches!(target, EventTargetOf::Body { body } if bodies.contains(&body)) {
+            plan.erase(doc, Subject::Record(anchor), anchor)?;
+        }
+    }
+    Ok(())
+}
+
+/// Take out the targets naming one of `removed`, added systems that are going, and have those
+/// naming one of `renumber` name its new id.
+pub(crate) fn renumber(
+    plan: &mut Plan,
+    doc: &Document,
+    removed: &BTreeSet<u32>,
+    renumber: &BTreeMap<u32, u32>,
+) -> Result<(), OpError> {
+    for (anchor, target) in added(doc) {
+        let EventTargetOf::System { system } = target else {
+            continue;
+        };
+        if removed.contains(&system) {
+            plan.erase(doc, Subject::Record(anchor), anchor)?;
+        } else if let Some(new) = renumber.get(&system) {
+            let edit = plan.edit_record(doc, anchor)?;
+            edit.set_scalar(&[keys::ID], new.to_string())?;
+        }
+    }
+    Ok(())
 }
 
 /// A new block for target `name`, the entity `id` of the kind the save calls `kind`.

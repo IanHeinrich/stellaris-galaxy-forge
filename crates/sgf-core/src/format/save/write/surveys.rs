@@ -12,7 +12,7 @@ use crate::emit::system::{PLANET_HOLDER, SURVEYED_FLAG};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::planet_entry::{PlanetEntry, named_planet, set_flag};
 use crate::format::save::write::precursor_marks;
-use crate::format::save::write::shared::{live_country, rewritten_countries};
+use crate::format::save::write::shared::live_country;
 use crate::format::save::{version, writes_binary_flags};
 use crate::keys;
 use crate::message::{Message, MessageArg};
@@ -365,17 +365,6 @@ pub(crate) fn unlist(edit: &mut Edit, bodies: &[u32]) -> Result<(), OpError> {
     }
     for span in gone {
         edit.bytes().remove_lines(span);
-    }
-    Ok(())
-}
-
-/// Take `bodies`, added planets that are going, out of the surveys of every country an op
-/// has rewritten, and drop the marks an added precursor left on them: a later add takes their
-/// ids, and the new planet would load surveyed.
-pub(crate) fn forget(plan: &mut Plan, doc: &Document, bodies: &[u32]) -> Result<(), OpError> {
-    precursor_marks::forget_planets(plan, doc, bodies);
-    for country in rewritten_countries(doc) {
-        unlist(plan.edit_country(doc, country)?, bodies)?;
     }
     Ok(())
 }

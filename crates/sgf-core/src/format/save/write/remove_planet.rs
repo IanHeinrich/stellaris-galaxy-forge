@@ -238,7 +238,7 @@ impl Deletion {
         }
         for &id in &self.bodies {
             for country in doc.anomaly_finders(id) {
-                anomaly::unlist(country_edit(plan, doc, country)?, id)?;
+                anomaly::unlist(country_edit(plan, doc, country)?, &[id])?;
             }
         }
         self.unlist_from_system(plan.edit(doc, self.system)?)?;
@@ -372,8 +372,7 @@ impl Deletion {
 }
 
 /// A body added since the file was opened goes as [`add_body::take_out`] takes it, its
-/// slots given back, once its dig site and its place in the finders' anomaly lists have
-/// gone.
+/// slots given back.
 fn plan_delete_added(
     plan: &mut Plan,
     s: &Session,
@@ -382,14 +381,7 @@ fn plan_delete_added(
 ) -> Result<Message, OpError> {
     let (node, src) = planet_entity(&s.doc, planet)?;
     let moon = is_moon(&node, src);
-    let sites = sites_on(s, &[planet])?;
-    for (anchor, _) in &sites {
-        plan.erase(&s.doc, Subject::Record(*anchor), *anchor)?;
-    }
-    for country in s.doc.anomaly_finders(planet) {
-        anomaly::unlist(plan.edit_country(&s.doc, country)?, planet)?;
-    }
-    add_body::take_out(plan, s, planet, slot)?;
+    let sites = add_body::take_out(plan, s, planet, slot)?;
 
     let label = if moon {
         BodyWord::Moon
@@ -398,7 +390,7 @@ fn plan_delete_added(
     };
     let named = named_planet_as(&s.doc, label, planet)?;
     let deleted = Message::new("ops.deleted").arg("what", named);
-    Ok(dug(deleted, sites.len()))
+    Ok(dug(deleted, sites))
 }
 
 fn is_moon(node: &Node, src: &[u8]) -> bool {

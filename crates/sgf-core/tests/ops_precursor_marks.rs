@@ -9,6 +9,7 @@ use sgf_core::ops::{Op, PrecursorStart, SystemSpec};
 use sgf_core::session::Session;
 
 use crate::common;
+use common::diff::consistent_step;
 use common::edit::{insert_after, planet_text};
 use common::examples::meissa_v;
 use common::examples::precursors::{
@@ -23,8 +24,6 @@ use common::{SAMPLE_4_6, entity_text, open_4_6, open_edited_sample, planet_ids, 
 const PLANET: u32 = 62;
 const OTHER_PLANET: u32 = 61;
 const SYSTEM: u32 = 467;
-/// The id the next dig site takes.
-const ADDED_SITE: u32 = 4;
 const OTHER_EMPIRE: u32 = 1;
 
 /// A precursor's region flag, its name and the start its intro leaves.
@@ -309,15 +308,14 @@ fn marks_go_with_their_planet() {
         let alone = fresh.clone();
         apply(&mut fresh, twin());
 
-        let site_gone = Op::RemoveDigSite { site: ADDED_SITE };
         let mut again = after([addition.clone(), add_to(body, 0, BAOL)]);
-        apply(&mut again, [site_gone, deletion, addition.clone()]);
+        apply(&mut again, [deletion, addition.clone()]);
         apply(&mut again, twin());
         let planet = |session| planet_text(session, body);
         assert_eq!(planet(&again), planet(&fresh), "{what}");
 
-        // Back to before the site went.
-        undo(&mut again, 6);
+        // Back to before the deletion.
+        undo(&mut again, 5);
         apply(&mut again, [remove(0, BAOL)]);
         assert_same(&again, &alone, &what);
     }
@@ -332,6 +330,25 @@ fn marks_go_with_their_planet() {
             apply(&mut session, [remove(0, start)]);
             assert_same(&session, &opened, start.1);
         }
+    }
+}
+
+/// The Zroni site reads a country flag named for its planet, which must not reach the planet
+/// that takes the id.
+#[test]
+fn a_country_flag_named_for_an_added_planet_goes_with_it() {
+    let opened = after([Op::AddSystemFromSpec { spec: beside() }]);
+    let system = *opened.graph().order.last().expect("a system");
+    let body = planet_ids(&opened, system)[1];
+    let flag = format!("zroni_arc_chain_{body}=");
+    for deletion in [Op::DeleteBody { body }, Op::RemoveSystem { system }] {
+        let mut session = opened.clone();
+        apply(&mut session, [add_to(body, 0, ZRONI)]);
+        assert!(text(&session).contains(&flag));
+        let what = format!("{deletion:?}");
+        consistent_step(&mut session, &what, deletion);
+        assert!(!text(&session).contains(&flag), "{what}");
+        assert!(text(&session).contains("zroni_intro="), "{what}");
     }
 }
 

@@ -324,6 +324,21 @@ fn park(edit: &mut Edit, body: Option<u32>) -> Result<bool, OpError> {
     Ok(edit.splices.len() > before)
 }
 
+/// Have fleet `fleet` orbit nothing, where it stands.
+pub(crate) fn leave_orbit(plan: &mut Plan, doc: &Document, fleet: u32) -> Result<(), OpError> {
+    let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
+        return Ok(());
+    };
+    let held = found
+        .node
+        .find(keys::MOVEMENT_MANAGER, found.src)
+        .and_then(|movement| movement.find(keys::ORBIT, found.src));
+    if let Some(held) = held {
+        orbit(plan.edit_record(doc, found.anchor)?, held, None);
+    }
+    Ok(())
+}
+
 /// Make `orbit`, a fleet's `movement_manager.orbit`, name planet `body`, or nothing.
 fn orbit(edit: &mut Edit, orbit: &Node, body: Option<u32>) {
     let planet = orbit

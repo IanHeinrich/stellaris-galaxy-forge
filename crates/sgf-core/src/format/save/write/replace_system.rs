@@ -47,7 +47,7 @@ pub(crate) fn plan_strip(
     let ids = BTreeSet::from([id]);
     let old_bodies = listed(&s.doc, id)?;
     remove_lines(plan, &s.doc, id, Some(&old_bodies))?;
-    erase_bodies(plan, &s.doc, &ids)?;
+    erase_bodies(plan, s, &ids)?;
     return_asteroid_names(plan, s, &ids)?;
     uncount(plan, s, &ids)?;
 

@@ -36,6 +36,7 @@ pub(crate) mod flags;
 pub(crate) mod fleet_teardown;
 pub(crate) mod fleets;
 pub(crate) mod footprint;
+pub(crate) mod forget;
 pub(crate) mod galaxy_setting;
 pub(crate) mod game_tables;
 pub(crate) mod government;

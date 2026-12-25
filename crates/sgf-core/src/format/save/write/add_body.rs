@@ -19,12 +19,13 @@ use crate::format::save::write::add_system::{
 use crate::format::save::write::asteroid_names::{self, Pool};
 use crate::format::save::write::bodies::{Stored, frame, grow_past};
 use crate::format::save::write::id_list::{list_planets, unlist_planets};
+use crate::format::save::write::orbital_lines::remove_lines;
 use crate::format::save::write::planet_entry::{
     body_is_star, list_moon, named_entity, named_planet, unlist_moon,
 };
 use crate::format::save::write::planet_modifier;
 use crate::format::save::write::remove_system::return_asteroid_names_of;
-use crate::format::save::write::{add_habitat, surveys};
+use crate::format::save::write::{add_habitat, forget};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
@@ -360,18 +361,19 @@ pub(crate) fn body_name(name: NameTemplate) -> Option<BodyName> {
 
 /// Take out `planet`, a planet or moon added since the file was opened that stands in `slot`: its
 /// entry and its deposits' give their slots back as a removed system's bodies do, its `planet=` line
-/// goes, and so does its id from its planet's `moons` and from the surveys of every country. An
-/// asteroid's name goes back to the pool it came from. An added habitat goes with its host's
-/// `habitat<id>` flag, and with its system's `has_habitat` flag once no habitat is left in it. The
-/// orbital added with the host's habitats goes with the last of them added since the file was
-/// opened: the row the host names, added since then, when the host has `has_orbital`, with that
-/// flag. An orbital `AddMegastructure` added stays.
+/// goes, and so do its id in its planet's `moons`, the orbit lines about it and what
+/// [`forget::bodies`] takes out. An asteroid's name goes back to the pool it came from. An added
+/// habitat goes with its host's `habitat<id>` flag, and with its system's `has_habitat` flag once no
+/// habitat is left in it. The orbital added with the host's habitats goes with the last of them
+/// added since the file was opened: the row the host names, added since then, when the host has
+/// `has_orbital`, with that flag. An orbital `AddMegastructure` added stays. Returns how many dig
+/// sites went.
 pub(crate) fn take_out(
     plan: &mut Plan,
     s: &Session,
     planet: u32,
     slot: Anchor,
-) -> Result<(), OpError> {
+) -> Result<usize, OpError> {
     let (node, src) = planet_entity(&s.doc, planet)?;
     let system = planet_system(&node, src, planet)?;
     let stored = frame(s, system)?;
@@ -414,7 +416,8 @@ pub(crate) fn take_out(
     }
     planets.free(plan, &s.doc, subject, planet, slot)?;
     planets.settle(plan, &s.doc)?;
-    surveys::forget(plan, &s.doc, &[planet])?;
+    let sites = forget::bodies(plan, s, &BTreeSet::from([system]), &[planet])?;
+    remove_lines(plan, &s.doc, system, Some(&[planet]))?;
     if let Some(deposits) = deposits {
         deposits.settle(plan, &s.doc)?;
     }
@@ -426,7 +429,7 @@ pub(crate) fn take_out(
     if let Some(host) = host {
         add_habitat::untie(plan, s, system, &stored, planet, host, orbital.as_ref())?;
     }
-    Ok(())
+    Ok(sites)
 }
 
 /// The name planet `id` holds.
