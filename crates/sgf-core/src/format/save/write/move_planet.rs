@@ -12,6 +12,7 @@
 use crate::cst::Node;
 use crate::emit::coord;
 use crate::emit::system::MOON_FLAG;
+use crate::format::save::colony::colony_of;
 use crate::format::save::read_spec::bodies as listed;
 use crate::format::save::write::belts;
 use crate::format::save::write::bodies::{Stored, frame, frame_bodies, grow};
@@ -442,7 +443,7 @@ fn leaving(s: &Session, planet: u32, from: u32) -> Result<Leaving, OpError> {
         }
         check_controller(&node, src, id)?;
         let owner = read::scalar_u32(&node, keys::OWNER, src);
-        let colony = read::scalar_u32(&node, keys::COLONY, src);
+        let colony = colony_of(&s.doc, &node, src);
         if let (Some(owner), Some(_)) = (owner, colony) {
             claims.push(Claim {
                 planet: id,

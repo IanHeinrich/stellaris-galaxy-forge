@@ -4,7 +4,6 @@
 //! alone. The game recomputes the colony's habitability itself. `entity` picks one of the
 //! class's numbered models, and an index the new class has no model for goes back to 0.
 
-use crate::NULL_ID;
 use crate::cst::Node;
 use crate::format::save::write::megastructure_links::names_holder;
 use crate::format::save::write::planet_entity::write_entity_name;
@@ -70,7 +69,7 @@ pub(crate) fn plan_set(
     if names_holder(&s.doc, id, &node, src)? {
         return Err(OpError::MegastructureClass(id));
     }
-    let colonised = read::scalar_u32(&node, keys::COLONY, src).is_some_and(|c| c != NULL_ID);
+    let colonised = crate::format::save::colony::colony_of(&s.doc, &node, src).is_some();
     if colonised
         && let Some(rule) = [from, to]
             .into_iter()

@@ -41,7 +41,7 @@ pub(crate) fn read(s: &Session, system: u32) -> Result<ConstructionSite, OpError
         site.bodies.push(SiteBody {
             id,
             class: read::text(&planet, keys::PLANET_CLASS, src),
-            star: is_star(role(&planet, src, i == 0, s.star_classes())),
+            star: is_star(role(doc, &planet, src, i == 0, s.star_classes())),
             moon: planet.find(keys::MOON_OF, src).is_some(),
             colony: read::scalar_u32(&planet, keys::OWNER, src)
                 .is_some_and(|owner| owner != crate::NULL_ID),

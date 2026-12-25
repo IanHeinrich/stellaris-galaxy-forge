@@ -143,7 +143,7 @@ pub(crate) fn check_deposit_kind(kind: &str) -> Result<(), OpError> {
 /// Planet `id`'s system and what its entry says.
 fn planet_facts(doc: &Document, id: u32) -> Result<(u32, PlanetFacts), OpError> {
     let (node, src) = planet_entity(doc, id)?;
-    let facts = planet::read(&node, src);
+    let facts = planet::read(doc, &node, src);
     Ok((planet_system(&node, src, id)?, facts))
 }
 

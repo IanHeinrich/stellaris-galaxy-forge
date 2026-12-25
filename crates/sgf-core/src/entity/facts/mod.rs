@@ -163,7 +163,7 @@ fn owned(path: &[&str]) -> Vec<String> {
 pub(crate) fn sheet(doc: &Document, addr: EntityAddr, node: &Node, src: &[u8]) -> Sheet {
     match addr.kind {
         EntityKind::System => system::sheet(&system::read(node, src)),
-        EntityKind::Planet => planet::sheet(&planet::read(node, src), doc),
+        EntityKind::Planet => planet::sheet(&planet::read(doc, node, src), doc),
         EntityKind::Fleet => fleet::sheet(&fleet::read(node, src)),
         EntityKind::Starbase => starbase::sheet(&starbase::read(node, src), doc),
         EntityKind::Megastructure => megastructure::sheet(&megastructure::read(node, src)),

@@ -11,6 +11,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::{Lines, inline, rounded};
 use crate::entity::facts::leader::carrier;
+use crate::format::save::colony::colony_of;
 use crate::format::save::galaxy::fleets::{IDLE, orbited_planet, position};
 use crate::format::save::write::add_megastructure::same_point;
 use crate::format::save::write::fleet_teardown::leave_sites;
@@ -90,7 +91,7 @@ pub(crate) fn plan_move(
     for &ship in &ships {
         colonies.extend(
             live(doc, SavedTable::Ship, ship)?
-                .and_then(|ship| some_id(&ship.node, keys::COLONY, ship.src)),
+                .and_then(|ship| colony_of(doc, &ship.node, ship.src)),
         );
     }
     let mut carried = Vec::new();
