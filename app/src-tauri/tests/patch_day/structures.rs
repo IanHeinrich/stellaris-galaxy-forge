@@ -248,8 +248,9 @@ fn give_systems(systems: Vec<u32>, country: Option<u32>) -> Vec<(Vec<Target>, Ed
         .collect()
 }
 
-/// The systems other empires hold, with or without a colony, that are no capital: those that hold the most first and those
-/// of a fallen empire last, since only they hold a second system on a game's first day.
+/// The systems other empires hold, with or without a colony, that are no capital: those that hold
+/// the most first and those of a fallen empire last, since only they hold a second system on a
+/// game's first day.
 fn held_systems(run: &Run, settled: Option<bool>) -> Result<Vec<u32>, Miss> {
     let player = run.player()?;
     let capitals = run.capitals();
