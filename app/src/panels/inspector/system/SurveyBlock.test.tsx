@@ -11,7 +11,7 @@ import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { useEditorStore } from "../../../store/editorStore";
-import { useEntityStore } from "../../../store/entityStore";
+import { usePageStore } from "../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { countryNode, editResult, name } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";
@@ -70,7 +70,7 @@ const PART: MapKnowledge = {
 /** Lands `known` as the read the block asks for when it is shown for the player. */
 async function count(systems: number[], known: MapKnowledge): Promise<void> {
   mockedIpc.getMapKnowledge.mockResolvedValueOnce(known);
-  useEntityStore.getState().requestKnowledge(PLAYER, systems);
+  usePageStore.getState().request("knowledge", { country: PLAYER, systems: systems });
   await vi.advanceTimersByTimeAsync(0);
 }
 
@@ -154,7 +154,7 @@ describe("surveying and revealing a system", () => {
     }
 
     mockedIpc.getMapKnowledge.mockRejectedValueOnce(new Error("no such system"));
-    useEntityStore.getState().requestKnowledge(PLAYER, [SYSTEM]);
+    usePageStore.getState().request("knowledge", { country: PLAYER, systems: [SYSTEM] });
     await vi.advanceTimersByTimeAsync(0);
     const said = t("entity.knowledge.unreadable", { error: "no such system" });
     expect(drawnBy(overview)).toContain(escaped(said));
@@ -166,7 +166,7 @@ describe("surveying and revealing a system", () => {
     const line = (n: number) => escaped(t("entity.knowledge.anomalies_wait", { n }));
     await count([SYSTEM], { ...PART, anomalies_waiting: 1 });
     expect(overview()).toContain(line(1));
-    useEntityStore.getState().clear();
+    usePageStore.getState().clear();
     await count([SYSTEM], PART);
     expect(overview()).not.toContain(line(0));
   });

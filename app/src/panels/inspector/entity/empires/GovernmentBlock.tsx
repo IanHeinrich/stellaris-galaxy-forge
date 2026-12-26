@@ -4,11 +4,14 @@ import type { CivicSeat } from "../../../../generated/CivicSeat";
 import type { GovernmentView } from "../../../../generated/GovernmentView";
 import { ethicCost, governmentLabel, reasonLines } from "../../../../lib/empires/government";
 import type { MessageKey } from "../../../../lib/i18n";
+import { valueOf } from "../../../../lib/read";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { removeCivic, removeEthic } from "../../../../store/governmentEdits";
 import type { GovernmentTarget } from "../../../../store/governmentPicker";
 import { useT } from "../../../../store/languageStore";
+import { retryPage, usePage } from "../../../../store/pages/usePage";
 import { EditBlock, EditNote, EditRow } from "../../../EditField";
+import { ReadLine } from "../../../ReadLine";
 import { Icon } from "../../../parts";
 import { Empty } from "../../parts";
 import { civicCard } from "./civicCard";
@@ -17,7 +20,6 @@ import { ETHIC_PICKER } from "./EthicPicker";
 import { PickedCardRow } from "../picker/PickedCardRow";
 import type { PickedLine } from "../picker/PickedRow";
 import { EntityPicker } from "../picker/EntityPicker";
-import { useGovernment } from "../useEntity";
 
 function EthicRow({
   country,
@@ -152,11 +154,23 @@ function Authority({ authority }: { authority: string }) {
 /** An empire's authority, ethics and civics; nothing for a country without a government. */
 export function GovernmentBlock({ country }: { country: number }) {
   const t = useT();
-  const view = useGovernment(country);
+  const read = usePage("government", country);
+  const view = valueOf(read);
   const target = useMemo(
-    () => (view == null ? null : { key: `government:${country}`, country, view }),
+    () => (view === null ? null : { key: `government:${country}`, country, view }),
     [country, view],
   );
+  if (read.kind === "failed") {
+    return (
+      <ReadLine
+        read={read}
+        waiting=""
+        failed={(error) => t("entity.government.unreadable", { error })}
+        className="edit-note warn"
+        onRetry={retryPage("government", country)}
+      />
+    );
+  }
   if (target === null) return null;
   const { authority } = target.view.held;
   return (

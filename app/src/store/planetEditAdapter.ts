@@ -42,7 +42,7 @@ import { heldModifiers, type ModifierRow } from "../lib/details/planetPage";
 import { useDetailsStore } from "./detailsStore";
 import type { OpSource } from "./editorEdits";
 import { applyOp } from "./editorEdits";
-import { planetPageKey, useEntityStore } from "./entityStore";
+import { heldPage, usePageStore } from "./pages/pageStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { registry } from "./registryReads";
 import { SAVE_BODY_OPS, type SaveRowRefs } from "./planetEditAdapter.save";
@@ -251,11 +251,13 @@ export function savePickerTarget(
  * until they are, a plan built from them would act on what the bodies held before.
  */
 export function bodiesStale(system: number, ids: readonly number[]): boolean {
-  const { stalePages, pending } = useEntityStore.getState();
+  const { held } = usePageStore.getState();
   const { stale } = useDetailsStore.getState();
-  return (
-    stale.has(system) || ids.some((id) => stalePages.has(id) || pending.has(planetPageKey(id)))
-  );
+  const reread = (id: number) => {
+    const at = heldPage(held, "planet", id)?.at.kind;
+    return at === "stale" || at === "reading";
+  };
+  return stale.has(system) || ids.some(reread);
 }
 
 /** What the selection page's rows give back to act on: a deposit type, and a planet's modifier row. */

@@ -9,7 +9,8 @@ import type { PlanetPage } from "../../../generated/PlanetPage";
 import type { PickerTarget } from "../../../lib/details/picker";
 import { modifierPickRows } from "../../../lib/details/modifierPicker";
 import { bindStores } from "../../../store/bindStores";
-import { useEntityStore } from "../../../store/entityStore";
+import { staleAsks } from "../../../store/pages/pageFixture";
+import { usePageStore } from "../../../store/pages/pageStore";
 import {
   depositTypeView,
   editResult,
@@ -97,7 +98,7 @@ function sent(): Extract<Op, { type: "Batch" }> {
 
 /** Reads every selected body's page, as the page asks for them again after an edit. */
 async function readPages(): Promise<void> {
-  for (const p of PAGES) useEntityStore.getState().requestPlanetPage(p.id);
+  for (const p of PAGES) usePageStore.getState().request("planet", p.id);
   await vi.advanceTimersByTimeAsync(0);
 }
 
@@ -335,7 +336,7 @@ describe("the fields while an edit is out", () => {
     add.onClick();
     await vi.advanceTimersByTimeAsync(0);
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
-    expect(useEntityStore.getState().stalePages.size).toBeGreaterThan(0);
+    expect(staleAsks("planet").length).toBeGreaterThan(0);
 
     expect(page()).toContain('<fieldset class="ins-fields" disabled="">');
     add.onClick();
@@ -347,7 +348,7 @@ describe("the fields while an edit is out", () => {
 
 describe("a selected body whose page can't be read", () => {
   it("shows the fields for the others and names it", async () => {
-    useEntityStore.getState().clear();
+    usePageStore.getState().clear();
     mockedIpc.getPlanetPage.mockImplementation(async (id) => {
       if (id === FROZEN) throw new Error("planet #14 not found");
       return PAGES.find((p) => p.id === id)!;

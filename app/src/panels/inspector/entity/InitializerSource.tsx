@@ -5,7 +5,8 @@ import { fileName, normalise } from "../../../lib/paths";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useT } from "../../../store/languageStore";
 import { ScriptSnippet, type LineLink, type SnippetMark } from "../../ScriptSnippet";
-import { useInitializerDefinition } from "../../../store/initializerDefinitionStore";
+import { retryPage, useInitializerDefinition } from "../../../store/pages/usePage";
+import { ReadLine } from "../../ReadLine";
 
 /** The lines of `definition` the block written at `at` spans; none for one written in another file. */
 function blockMark(definition: InitializerDefinition, at: SourceLine): SnippetMark | undefined {
@@ -50,17 +51,18 @@ export function InitializerSource({ system, spawn }: { system: number; spawn?: B
   const read = useInitializerDefinition(name);
   const t = useT();
   if (read === null) return null;
-  if (read.error !== undefined) {
+  if (read.kind !== "ready") {
     return (
-      <div className="muted ins-hint">
-        {t("entity.initializer_source.unreadable", { name, error: read.error })}
-      </div>
+      <ReadLine
+        read={read}
+        waiting={t("entity.initializer_source.reading", { name })}
+        failed={(error) => t("entity.initializer_source.unreadable", { name, error })}
+        className="muted ins-hint"
+        onRetry={retryPage("definition", name)}
+      />
     );
   }
   const definition = read.value;
-  if (definition === undefined) {
-    return <div className="muted ins-hint">{t("entity.initializer_source.reading", { name })}</div>;
-  }
   return (
     <div className="ins-init-source">
       <div className="ins-init-head">

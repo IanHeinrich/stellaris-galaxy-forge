@@ -10,7 +10,7 @@ import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
 import { DETAILS_DEBOUNCE_MS } from "../../../../store/batching";
 import { bindStores } from "../../../../store/bindStores";
 import { useDetailsStore } from "../../../../store/detailsStore";
-import { planetPageKey, useEntityStore } from "../../../../store/entityStore";
+import { heldPage, usePageStore } from "../../../../store/pages/pageStore";
 import { name, planetPage } from "../../../../store/fixture";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
@@ -110,9 +110,9 @@ describe("a planet with no page of its own", () => {
   it("is the generic view when the save cannot answer for the planet", async () => {
     await open("save");
     vi.mocked(ipc.getPlanetPage).mockRejectedValueOnce(new Error("planet #100 not found"));
-    useEntityStore.getState().requestPlanetPage(WORLD);
+    usePageStore.getState().request("planet", WORLD);
     await vi.advanceTimersByTimeAsync(0);
-    expect(useEntityStore.getState().errors.has(planetPageKey(WORLD))).toBe(true);
+    expect(heldPage(usePageStore.getState().held, "planet", WORLD)?.at.kind).toBe("refused");
 
     const html = render(WORLD);
     expect(html).not.toContain("Deposits");
@@ -285,7 +285,7 @@ describe("a save body its system's details can't list", () => {
     await land(details({ planets: [planet(STAR, "Alpha", { class: "pc_a_star" })] }));
     await answerPage(NEKKAR);
     arm();
-    useEntityStore.getState().requestUnlisted(WORLD, SYSTEM);
+    usePageStore.getState().request("unlisted", { id: WORLD, system: SYSTEM });
     await vi.advanceTimersByTimeAsync(0);
 
     expect(render(WORLD)).toContain(GENERIC_HEAD);

@@ -4,6 +4,7 @@ import type { SystemSpawn } from "../../../../generated/SystemSpawn";
 import { hasStatedRows } from "../../../../lib/details/spawnFacts";
 import { displayName } from "../../../../lib/names";
 import { fileName, normalise } from "../../../../lib/paths";
+import { valueOf } from "../../../../lib/read";
 import { kindLabel } from "../../../../lib/special";
 import { applySymmetric } from "../../../../store/editorEdits";
 import { useCanEdit } from "../../../../store/fileSessionStore";
@@ -16,7 +17,7 @@ import { OpenButton } from "../../../OpenButton";
 import { showInFolder } from "../../../openGameFile";
 import { Properties, PropertyRow, Section } from "../../parts";
 import { Hinted } from "../../states";
-import { useInitializerDefinition } from "../../../../store/initializerDefinitionStore";
+import { useInitializerDefinition } from "../../../../store/pages/usePage";
 import { kindHover } from "./kindHover";
 import { InitializerSpawn } from "./scenario/Initializer";
 import { StatedGroups, StatedRows } from "./scenario/InitializerFacts";
@@ -73,7 +74,8 @@ function CountriesRow({ label, countries }: { label: string; countries: readonly
  * or where it is in another file.
  */
 function useDefinitionLine(system: SystemNode, file: string | null): number | null {
-  const at = useInitializerDefinition(system.initializer)?.value?.at;
+  const read = useInitializerDefinition(system.initializer);
+  const at = read === null ? undefined : valueOf(read)?.at;
   if (file === null || at === undefined || normalise(at.file) !== normalise(file)) return null;
   return at.line;
 }

@@ -6,7 +6,8 @@ import type { InspectorTab } from "../../../store/inspectorStore";
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
-import { useEntityStore, viewKey } from "../../../store/entityStore";
+import { holdPage } from "../../../store/pages/pageFixture";
+import { usePageStore } from "../../../store/pages/pageStore";
 import {
   contentsRow,
   entityAddrOf,
@@ -28,14 +29,13 @@ const STARBASE = entityAddrOf("starbase");
 const MEGASTRUCTURE = entityAddrOf("megastructure");
 
 beforeEach(() => {
-  useEntityStore.getState().clear();
+  usePageStore.getState().clear();
   useInspectorStore.setState(useInspectorStore.getInitialState());
 });
 
 /** Lands one level of one entity, the way an answered `get_entity` does. */
 function land(view: EntityViewData): void {
-  const views = new Map(useEntityStore.getState().views);
-  useEntityStore.setState({ views: views.set(viewKey(view.addr, view.path), view) });
+  holdPage("view", { addr: view.addr, path: view.path }, view);
 }
 
 /** Renders `entry` on `tab`, with the map's system under it as the stack always has. */
@@ -104,27 +104,20 @@ describe("a fleet", () => {
 
 describe("a starbase", () => {
   it("shows every field the save wrote, marks the unknown ones and drills a reference", () => {
-    useEntityStore.setState({
-      schemas: new Map([
-        [
-          "starbase",
-          entitySchema("starbase", [
-            fieldSchema("station", {
-              label: detail("station"),
-              ty: "reference",
-              reference: "ship",
-            }),
-            fieldSchema("level", { label: detail("level"), ty: "enum" }),
-            fieldSchema("owner", { label: detail("owner"), ty: "reference", reference: "country" }),
-            fieldSchema("mia_from", {
-              label: detail("mia_from"),
-              ty: "reference",
-              reference: "system",
-            }),
-          ]),
-        ],
+    holdPage(
+      "schema",
+      "starbase",
+      entitySchema("starbase", [
+        fieldSchema("station", { label: detail("station"), ty: "reference", reference: "ship" }),
+        fieldSchema("level", { label: detail("level"), ty: "enum" }),
+        fieldSchema("owner", { label: detail("owner"), ty: "reference", reference: "country" }),
+        fieldSchema("mia_from", {
+          label: detail("mia_from"),
+          ty: "reference",
+          reference: "system",
+        }),
       ]),
-    });
+    );
     land(
       entityView("starbase", {
         nodes: [
@@ -156,14 +149,11 @@ describe("a starbase", () => {
 describe("a megastructure", () => {
   it("shows its own text with the ranges an op changed marked, and says when it was cut", () => {
     const text = "megastructure={\n\tcoordinate={ x=1 y=2 }\n}";
-    useEntityStore.setState({
-      sources: new Map([
-        [
-          `megastructure:${MEGASTRUCTURE.id}`,
-          entitySource("megastructure", { text, changed: [[17, 39]], truncated: true }),
-        ],
-      ]),
-    });
+    holdPage(
+      "source",
+      MEGASTRUCTURE,
+      entitySource("megastructure", { text, changed: [[17, 39]], truncated: true }),
+    );
 
     const html = show(
       { ref: { kind: "megastructure", id: MEGASTRUCTURE.id }, label: "Ring World" },

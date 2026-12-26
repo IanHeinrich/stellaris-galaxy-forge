@@ -30,8 +30,10 @@ import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
 import { fileName, samePath } from "../lib/paths";
 import { editsSettled } from "./editQueue";
 import {
+  documentState,
   followDiskChanges,
   refreshActions,
+  warmDocument,
   type DiskChangeAnswer,
   type DiskChangeNote,
 } from "./fileSessionStore.refresh";
@@ -39,10 +41,10 @@ import { documentLoading, saveGateActions, savesHeld } from "./fileSessionStore.
 import { SAVE_FILTER, SCENARIO_FILTER, writeActions } from "./fileSessionStore.writes";
 import { useGalaxyStore } from "./galaxyStore";
 import { chosenFolders, useGameDataStore } from "./gameDataStore";
-import { issuesDocument, useIssuesStore } from "./issuesStore";
+import { useIssuesStore } from "./issuesStore";
 import { useKnownProblemsStore } from "./knownProblemsStore";
-import { useUnfamiliarSaveStore } from "./unfamiliarSaveStore";
 import { standingProfile, usePaintModStore } from "./paintModStore";
+import { latest } from "./reads";
 import { recentText, useRecentsStore } from "./recentsStore";
 
 export type Status = "empty" | "loading" | "ready" | "error";
@@ -341,7 +343,7 @@ const INITIAL = {
 
 export const useFileSessionStore = create<FileSessionState>((set, get, session) => ({
   ...INITIAL,
-  ...writeActions(session, () => opens),
+  ...writeActions(session, () => opens.current()),
   ...saveGateActions(session),
   ...refreshActions(session),
 
@@ -535,7 +537,7 @@ export function isSavePath(path: string): boolean {
 }
 
 /** The open a late answer still belongs to; a newer open leaves the older one's to nobody. */
-let opens = 0;
+const opens = latest();
 
 /** Runs `load`, the shell reading a document, with its progress on the session. */
 async function reportingProgress(load: () => Promise<OpenResult>): Promise<OpenResult> {
@@ -576,7 +578,7 @@ async function openDocument(
   const { getState, setState } = useFileSessionStore;
   // One document opens at a time: a second ask is refused rather than queued behind it.
   if (documentLoading(getState())) return false;
-  const mine = ++opens;
+  const mine = opens.next();
   const loadingName = name ?? (fileName(path) || null);
   setState({ ...INITIAL, status: "loading", path, loadingName });
   try {
@@ -585,14 +587,8 @@ async function openDocument(
     setState({
       status: "ready",
       progress: null,
-      path: result.path,
+      ...documentState(result),
       copy,
-      cloud: result.cloud,
-      kind: result.kind,
-      title: result.title,
-      meta: result.meta,
-      capabilities: result.capabilities,
-      painted: result.painted,
       paintChosen: profile === "paint_a_galaxy",
       fromSave,
     });
@@ -618,22 +614,7 @@ async function openDocument(
       void useGameDataStore.getState().onDocumentOpened();
       setState({ loadingName: null });
     }
-    // Only once details are warm can the classifier name an event-spawned country.
-    const opened = issuesDocument();
-    void ipc
-      .warmDetails()
-      .then((findings) => {
-        if (opened === issuesDocument()) useIssuesStore.getState().warmed(findings);
-        return useGameDataStore.getState().refreshSpecial();
-      })
-      .catch((e: unknown) => {
-        if (mine === opens && getState().status === "ready") {
-          getState().setError(ipc.errorMessage(e));
-        }
-      })
-      .finally(() => {
-        if (opened === issuesDocument()) void useUnfamiliarSaveStore.getState().read();
-      });
+    warmDocument(useFileSessionStore);
     return true;
   } catch (e) {
     // A failed open leaves the previous session alive on the Rust side.
@@ -658,7 +639,7 @@ async function openDocument(
 async function findBackups(file: string, mine: number): Promise<void> {
   const rows = await ipc.listBackups(file).catch(() => []);
   const { failedOpen } = useFileSessionStore.getState();
-  if (mine !== opens || failedOpen === null) return;
+  if (!opens.is(mine) || failedOpen === null) return;
   if (rows.every((row) => row.holds.kind === "unreadable")) return;
   useFileSessionStore.setState({ failedOpen: { ...failedOpen, backups: true } });
 }
@@ -759,10 +740,10 @@ function rollsStars(): boolean {
  * stars it has.
  */
 export async function redrawStars(): Promise<void> {
-  const mine = opens;
+  const mine = opens.current();
   if (!rollsStars()) return;
   const galaxy = await ipc.getGalaxy().catch(() => null);
-  if (galaxy !== null && mine === opens && rollsStars()) {
+  if (galaxy !== null && opens.is(mine) && rollsStars()) {
     useGalaxyStore.getState().applyDelta({ systems: galaxy.systems });
   }
 }

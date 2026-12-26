@@ -10,7 +10,7 @@ import type { Op } from "../../../../generated/Op";
 import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
 import { bindStores } from "../../../../store/bindStores";
 import { useEditorStore } from "../../../../store/editorStore";
-import { useEntityStore } from "../../../../store/entityStore";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { countryNode, editResult, entityView, name, planetPage } from "../../../../store/fixture";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
@@ -203,7 +203,7 @@ describe("a removed civilisation's pages", () => {
     const planet: Entry = { ref: { kind: "body", system: SYSTEM, id: WORLD }, label: "Tarkin" };
     useInspectorStore.setState({ stack: [SYSTEM_PAGE, planet, COLONY_PAGE] });
     mockedIpc.getEntity.mockResolvedValue(entityView("colony", { addr: COLONY }));
-    useEntityStore.getState().request(COLONY);
+    usePageStore.getState().request("view", { addr: COLONY, path: [] });
     await settle();
     expect(shown()).toHaveLength(3);
 

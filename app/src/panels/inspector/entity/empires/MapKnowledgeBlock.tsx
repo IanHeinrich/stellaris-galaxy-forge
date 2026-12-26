@@ -1,10 +1,10 @@
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useT } from "../../../../store/languageStore";
+import { retryPage, usePage } from "../../../../store/pages/usePage";
 import { revealGalaxy, surveyGalaxy } from "../../../../store/surveys";
 import { CountedButton } from "../../../BulkActions";
 import { EditBlock, EditRow } from "../../../EditField";
 import { KnowledgeNote } from "../KnowledgeNote";
-import { useMapKnowledge } from "../useEntity";
 
 /** How much of the galaxy save empire `country` knows, and the buttons that show it the rest. */
 export function MapKnowledgeBlock({ country }: { country: number }) {
@@ -29,10 +29,9 @@ function Knowledge({
   reveals: boolean;
 }) {
   const t = useT();
-  const read = useMapKnowledge(country);
-  if (read.error !== undefined || read.value === undefined) {
-    return <KnowledgeNote read={read} surveys={surveys} />;
-  }
+  const read = usePage("knowledge", { country, systems: null });
+  const retry = retryPage("knowledge", { country, systems: null });
+  if (read.kind !== "ready") return <KnowledgeNote read={read} surveys={surveys} onRetry={retry} />;
   const { systems_visited, systems, bodies_surveyed, bodies } = read.value;
   return (
     <>
@@ -60,7 +59,7 @@ function Knowledge({
           run={() => revealGalaxy(country)}
         />
       )}
-      <KnowledgeNote read={read} surveys={surveys} />
+      <KnowledgeNote read={read} surveys={surveys} onRetry={retry} />
     </>
   );
 }

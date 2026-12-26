@@ -5,7 +5,8 @@ import { countryNode, OPEN_RESULT, planetPage } from "../../store/fixture";
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { bindStores } from "../../store/bindStores";
-import { useEntityStore } from "../../store/entityStore";
+import { holdPage } from "../../store/pages/pageFixture";
+import { usePageStore } from "../../store/pages/pageStore";
 import { useInspectorStore, type Entry } from "../../store/inspectorStore";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { openWith } from "../../test/session";
@@ -50,21 +51,18 @@ describe("the breadcrumb", () => {
     await openWith(OPEN_RESULT, { galaxy: { countries: [] } });
     const MOON: Entry = { ref: { kind: "body", system: 1, id: 141 }, label: "Shuckon Ia" };
     useInspectorStore.setState({ stack: [{ ref: { kind: "system", id: 1 }, label: "Sol" }, MOON] });
-    useEntityStore.setState({
-      pages: new Map([
-        [
-          141,
-          planetPage({
-            id: 141,
-            name: { key: "Pebble", literal: true, variables: [] },
-            name_key: "Pebble",
-          }),
-        ],
-      ]),
-    });
+    holdPage(
+      "planet",
+      141,
+      planetPage({
+        id: 141,
+        name: { key: "Pebble", literal: true, variables: [] },
+        name_key: "Pebble",
+      }),
+    );
     expect(renderToStaticMarkup(<Breadcrumb />)).toContain('<span class="here">Pebble</span>');
 
-    useEntityStore.setState({ pages: new Map() });
+    usePageStore.getState().clear();
     expect(renderToStaticMarkup(<Breadcrumb />)).toContain('<span class="here">Shuckon Ia</span>');
   });
 });

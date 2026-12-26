@@ -7,7 +7,7 @@ vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
 
 import { bindStores } from "../../../../store/bindStores";
 import { useDetailsStore } from "../../../../store/detailsStore";
-import { useEntityStore } from "../../../../store/entityStore";
+import { lastAnswer, usePageStore } from "../../../../store/pages/pageStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useSceneStore } from "../../../../store/sceneStore";
@@ -289,9 +289,9 @@ describe("a scenario body's page", () => {
     await open("save");
     await land(details({ planets: [saved] }));
     mockedIpc.getPlanetPage.mockResolvedValue(planetPage({ id: 100 }));
-    useEntityStore.getState().requestPlanetPage(100);
+    usePageStore.getState().request("planet", 100);
     await vi.advanceTimersByTimeAsync(0);
-    expect(useEntityStore.getState().pages.has(100)).toBe(true);
+    expect(lastAnswer(usePageStore.getState().held, "planet", 100)).toBeDefined();
 
     const html = page(100, "Tarkin");
     expect(html).toContain("Orbit radius");

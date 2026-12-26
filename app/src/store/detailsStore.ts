@@ -36,6 +36,8 @@ export interface DetailsState {
   loadResourceIcons(): Promise<void>;
   /** Marks `ids` stale so the next request fetches them again; the cached details stay until it answers. */
   invalidate(ids: number[]): void;
+  /** `invalidate` for every system read or asked for, as when the game data they are read with changes. */
+  invalidateAll(): void;
   clear(): void;
 }
 
@@ -52,8 +54,36 @@ const detailReads = keyedReads((ids: number[]) => ipc.getSystemDetails(ids), {
 });
 
 let iconsInFlight: Promise<void> | null = null;
-/** System → the roll last asked for; an answer lands only while its ask is still the one here. */
-const rollsAsked = new Map<number, { roll: number }>();
+
+/** One of a system's rolls. */
+interface RollAsk {
+  system: number;
+  roll: number;
+}
+
+const rollKey = ({ system, roll }: RollAsk) => `${system}/${roll}`;
+
+const rollReads = keyedReads(
+  ([{ system, roll }]: RollAsk[]) => ipc.getSystemRoll(system, roll, rollWithin),
+  {
+    key: rollKey,
+    batch: 1,
+    answered([{ system }], answer) {
+      if (answer === null) return;
+      staleRolls.delete(system);
+      const { rolls } = useDetailsStore.getState();
+      useDetailsStore.setState({ rolls: new Map(rolls).set(system, answer) });
+    },
+    // With no roll the bodies stand where their details alone put them.
+    failed: () => undefined,
+  },
+);
+
+/** Drops the rolls of `system` on their way: the last asked for is the one that lands. */
+function dropRolls(system: number): void {
+  rollReads.drop([...rollReads.pending()].filter((key) => key.startsWith(`${system}/`)));
+}
+
 /** Systems an edit staled: their roll is still shown, and asked for again. */
 const staleRolls = new Set<number>();
 
@@ -85,10 +115,9 @@ export const useDetailsStore = create<DetailsState>((set, get) => ({
 
   requestRoll(system, roll) {
     const fresh = get().rolls.get(system)?.roll === roll && !staleRolls.has(system);
-    if (fresh || rollsAsked.get(system)?.roll === roll) return;
-    const ask = { roll };
-    rollsAsked.set(system, ask);
-    void fetchRoll(system, ask);
+    if (fresh || rollReads.asked(rollKey({ system, roll }))) return;
+    dropRolls(system);
+    void rollReads.read([{ system, roll }]);
   },
 
   async loadResourceIcons() {
@@ -121,14 +150,22 @@ export const useDetailsStore = create<DetailsState>((set, get) => ({
       set({ pending, failed, stale, version: version + 1, ...(found && { missing }) });
     } else if (found) set({ missing });
     for (const id of ids) {
-      rollsAsked.delete(id);
+      dropRolls(id);
       if (get().rolls.has(id)) staleRolls.add(id);
     }
   },
 
+  invalidateAll() {
+    const { details, rolls, failed, missing, pending, invalidate } = get();
+    rollReads.clear();
+    invalidate([
+      ...new Set([...details.keys(), ...rolls.keys(), ...failed.keys(), ...missing, ...pending]),
+    ]);
+  },
+
   clear() {
     detailReads.clear();
-    rollsAsked.clear();
+    rollReads.clear();
     staleRolls.clear();
     set({
       details: new Map(),
@@ -164,22 +201,6 @@ let rollWithin: number = VANILLA_SYSTEM_RADII.min_inner;
 /** Follows the loaded game data's least inner radius; `bindStores` calls it. */
 export function setRollWithin(within: number): void {
   rollWithin = within;
-}
-
-async function fetchRoll(system: number, ask: { roll: number }): Promise<void> {
-  let answer: SystemRoll | null = null;
-  try {
-    answer = await ipc.getSystemRoll(system, ask.roll, rollWithin);
-  } catch {
-    // With no roll the bodies stand where their details alone put them.
-  }
-  if (rollsAsked.get(system) !== ask) return;
-  rollsAsked.delete(system);
-  if (answer === null) return;
-  staleRolls.delete(system);
-  useDetailsStore.setState({
-    rolls: new Map(useDetailsStore.getState().rolls).set(system, answer),
-  });
 }
 
 async function fetchResourceIcons(): Promise<void> {

@@ -9,7 +9,8 @@ import type { Op } from "../../../../generated/Op";
 import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
 import { t } from "../../../../lib/i18n";
 import { bindStores } from "../../../../store/bindStores";
-import { useEntityStore } from "../../../../store/entityStore";
+import { pagesSettled } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { countryNode, editResult, OPEN_RESULT } from "../../../../store/fixture";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
@@ -41,8 +42,8 @@ function page(): string {
 /** Lands `known` as the read the page asks for when it opens, and draws the page. */
 async function pageWith(known: MapKnowledge): Promise<string> {
   mockedIpc.getMapKnowledge.mockResolvedValueOnce(known);
-  useEntityStore.getState().requestKnowledge(EMPIRE.id, null);
-  await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+  usePageStore.getState().request("knowledge", { country: EMPIRE.id, systems: null });
+  await pagesSettled();
   return page();
 }
 
@@ -58,7 +59,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   resetStores();
   armSession();
-  useEntityStore.getState().clear();
+  usePageStore.getState().clear();
   await openWith(OPEN_RESULT, { galaxy: { countries: [EMPIRE] } });
 });
 
@@ -107,18 +108,18 @@ describe("an empire's map knowledge", () => {
   it("says how many anomalies a survey of the rest leaves unfound, and nothing at none", async () => {
     const line = (n: number) => escaped(t("entity.knowledge.anomalies_wait", { n }));
     expect(await pageWith({ ...PART, anomalies_waiting: 3 })).toContain(line(3));
-    useEntityStore.getState().clear();
+    usePageStore.getState().clear();
     expect(await pageWith(PART)).not.toContain(line(0));
   });
 
   it("says why it could not be read, until an edit has it read again", async () => {
     mockedIpc.getMapKnowledge.mockRejectedValueOnce(new Error("the country is damaged"));
-    useEntityStore.getState().requestKnowledge(EMPIRE.id, null);
-    await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+    usePageStore.getState().request("knowledge", { country: EMPIRE.id, systems: null });
+    await pagesSettled();
     const said = escaped(t("entity.knowledge.unreadable", { error: "the country is damaged" }));
     expect(page()).toContain(said);
 
-    useEntityStore.getState().noteEdit(editResult({ details_stale: [1] }));
+    usePageStore.getState().noteEdit(editResult({ details_stale: [1] }));
     const html = await pageWith(PART);
     expect(html).not.toContain(said);
     expect(html).toContain("20 of 593");

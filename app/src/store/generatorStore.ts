@@ -6,7 +6,7 @@ import type { SpecialLayout } from "../generated/SpecialLayout";
 import { WAITING, type Read } from "../lib/read";
 import { useGameDataStore } from "./gameDataStore";
 import { heldRead } from "./heldRead";
-import { keyedReads } from "./reads";
+import { keyedReads, latest } from "./reads";
 
 /** A star class a rolled system can have, named as the game names it, with its odds. */
 export interface GeneratorStarClass {
@@ -61,8 +61,8 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => {
       set({ filed: new Map(get().filed).set(starsKey(stars), refused) });
     },
   });
-  /** How many times the picks were asked for: each ask reads them afresh. */
-  let asks = 0;
+  /** Each ask of the picks reads them afresh. */
+  const asks = latest();
   const picksRead = heldRead<number, AddSystemPicks>(
     () => ipc.getAddSystemPicks(),
     String,
@@ -79,8 +79,7 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => {
 
     refreshPicks() {
       if (useGameDataStore.getState().status !== "ready") return;
-      asks += 1;
-      void picksRead.read(asks, true);
+      void picksRead.read(asks.next(), true);
     },
 
     clearPicks() {

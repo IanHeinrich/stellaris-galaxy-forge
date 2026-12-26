@@ -1,11 +1,12 @@
 import type { EntityAddr } from "../../../generated/EntityAddr";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
+import { valueOf } from "../../../lib/read";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useT } from "../../../store/languageStore";
+import { retryPage, usePage } from "../../../store/pages/usePage";
+import { ReadLine } from "../../ReadLine";
 import { ScriptSnippet } from "../../ScriptSnippet";
-import { Empty } from "../parts";
 import { InitializerSource } from "./InitializerSource";
-import { useEntitySource } from "./useEntity";
 
 /** The entity's own text, then, where `system` is given, that system's initializer. */
 export function SourceTab({ addr, system }: { addr: EntityAddr; system?: number }) {
@@ -23,14 +24,20 @@ export function SourceTab({ addr, system }: { addr: EntityAddr; system?: number 
  * A scenario's text has the Open button for its line in the file.
  */
 function OwnText({ addr }: { addr: EntityAddr }) {
-  const { value: source, error } = useEntitySource(addr);
+  const page = usePage("source", addr);
+  const source = valueOf(page);
   const path = useFileSessionStore((s) => s.path);
   const t = useT();
-  if (error !== undefined) {
-    return <Empty>{t(ENTITY_MESSAGES.textUnreadable[addr.kind], { error })}</Empty>;
-  }
-  if (source === undefined) {
-    return <Empty>{t(ENTITY_MESSAGES.textReading[addr.kind])}</Empty>;
+  if (source === null) {
+    return (
+      <ReadLine
+        read={page}
+        waiting={t(ENTITY_MESSAGES.textReading[addr.kind])}
+        failed={(error) => t(ENTITY_MESSAGES.textUnreadable[addr.kind], { error })}
+        className="muted ins-empty"
+        onRetry={retryPage("source", addr)}
+      />
+    );
   }
   return (
     <>

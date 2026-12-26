@@ -95,6 +95,15 @@ describe("a scenario with no unsaved changes", () => {
     expect(useToolStore.getState().tilt).toBe(0);
   });
 
+  it("says when what the file now holds can't be read through", async () => {
+    mockedIpc.reloadDocument.mockResolvedValueOnce(REREAD);
+    mockedIpc.warmDetails.mockRejectedValueOnce({ kind: "parse", message: detail("bad system") });
+
+    await session().noteDiskChange(changed());
+
+    await until(() => expect(session().error).toBe("bad system"));
+  });
+
   it("asks instead when an edit made meanwhile stops the reload", async () => {
     mockedIpc.reloadDocument.mockRejectedValueOnce({
       kind: "op",

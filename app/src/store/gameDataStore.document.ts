@@ -10,7 +10,6 @@ import { noteRead, noteUnread } from "./gameDataStore.changes";
 import { countryNames, nameKeys } from "./gameDataStore.names";
 import { useGalaxyStore } from "./galaxyStore";
 import { latest } from "./reads";
-import { useScriptsStore } from "./scriptsStore";
 
 /** What the game data says of the open document: nothing while none is open. */
 export const NO_DOCUMENT = {
@@ -88,7 +87,6 @@ export function documentActions(
 
     async onDocumentOpened() {
       useDetailsStore.getState().clear();
-      useScriptsStore.getState().clear();
       void get().refreshSpecial();
       const owners = get().refreshScenarioOwners();
       if (get().status === "ready") {
@@ -100,7 +98,6 @@ export function documentActions(
 
     onDocumentClosed() {
       useDetailsStore.getState().clear();
-      useScriptsStore.getState().clear();
       specialReads.next();
       ownerReads.next();
       set({ ...NO_DOCUMENT });

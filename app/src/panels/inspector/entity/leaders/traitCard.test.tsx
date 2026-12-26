@@ -13,7 +13,8 @@ import type { EmpireKind } from "../../../../generated/EmpireKind";
 import type { ParagonChoice } from "../../../../generated/ParagonChoice";
 import type { TraitEffectsView } from "../../../../generated/TraitEffectsView";
 import { bindStores } from "../../../../store/bindStores";
-import { useEntityStore } from "../../../../store/entityStore";
+import { pagesSettled } from "../../../../store/pages/pageFixture";
+import { lastAnswer, usePageStore } from "../../../../store/pages/pageStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useLeaderPickerStore } from "../../../../store/leaderPickerStore";
@@ -81,7 +82,7 @@ const EVERY_KIND = [
 const REGULAR = [{ heading: "Council Effects", lines: ["+1 Trade"] }];
 
 const draw = () => drawnBy(() => renderToStaticMarkup(<Inspector />));
-const settled = () => until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+const settled = () => pagesSettled();
 
 /** Opens `stack` in an empire of `kind`, whose leaders are `leaders`. */
 async function open(stack: Entry[], kind: EmpireKind | null, leaders = [ADA]): Promise<void> {
@@ -90,8 +91,8 @@ async function open(stack: Entry[], kind: EmpireKind | null, leaders = [ADA]): P
     ...governmentView(),
     kind: id === HIVE.id ? "hive_mind" : kind,
   }));
-  useEntityStore.getState().requestLeaders(HOME.id);
-  useEntityStore.getState().requestGovernment(HOME.id);
+  usePageStore.getState().request("leaders", HOME.id);
+  usePageStore.getState().request("government", HOME.id);
   await settled();
   useInspectorStore.setState({ stack, tab: "overview" });
   draw();
@@ -197,9 +198,9 @@ describe("a trait's card", () => {
     mockedIpc.getLeaderCandidates.mockResolvedValue({ leaders: [], rolled: null });
     mockedIpc.getParagons.mockResolvedValue([serving]);
     await open([HOME_PAGE], "regular", []);
-    useEntityStore.getState().requestGovernment(HIVE.id);
+    usePageStore.getState().request("government", HIVE.id);
     await settled();
-    expect(useEntityStore.getState().governments.get(HIVE.id)?.kind).toBe("hive_mind");
+    expect(lastAnswer(usePageStore.getState().held, "government", HIVE.id)?.kind).toBe("hive_mind");
     drawnButton("+ Add leader…").onClick();
     await until(() => expect(useLeaderPickerStore.getState().paragons).toEqual(ready([serving])));
     expect(shown(draw())).toContain("Serves Hive Empire");

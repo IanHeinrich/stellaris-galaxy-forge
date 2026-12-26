@@ -19,7 +19,6 @@ import { setMapNameFont } from "../lib/visual/mapFont";
 import { clearTextures } from "../lib/visual/textures";
 import { NAMES_BATCH } from "./batching";
 import { useDetailsStore } from "./detailsStore";
-import { useScriptsStore } from "./scriptsStore";
 import {
   adopt,
   claimTail,
@@ -184,6 +183,11 @@ const UNLOADED = {
   hotCount: 0,
 };
 
+/** Whether there is game data to answer from: loaded, or loaded before and being read again. */
+export function hasGameData({ status, summary }: GameDataState): boolean {
+  return status === "ready" || (status === "loading" && summary !== null);
+}
+
 export function loadedNow(): string {
   const { status, version } = useGameDataStore.getState();
   return `${status}/${version}`;
@@ -220,12 +224,11 @@ function forgetTexts(): Map<string, string> {
 }
 
 /**
- * The fields game data that has just landed starts from, with the details and scripts read from
- * what it replaces dropped.
+ * The fields game data that has just landed starts from, with the details read from what it
+ * replaces to be read again.
  */
 export function freshData(): Pick<GameDataState, "names" | "texts"> {
-  useDetailsStore.getState().clear();
-  useScriptsStore.getState().clear();
+  useDetailsStore.getState().invalidateAll();
   return { names: forgetNames(), texts: forgetTexts() };
 }
 
@@ -383,8 +386,7 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
     }
     clearTextures();
     void setMapNameFont(null);
-    useDetailsStore.getState().clear();
-    useScriptsStore.getState().clear();
+    useDetailsStore.getState().invalidateAll();
     await get().refreshSpecial();
     await get().refreshScenarioOwners();
   },

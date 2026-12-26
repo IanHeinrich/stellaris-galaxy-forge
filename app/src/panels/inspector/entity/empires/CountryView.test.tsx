@@ -8,14 +8,15 @@ vi.mock("../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
 
 import { bindStores } from "../../../../store/bindStores";
-import { useEntityStore } from "../../../../store/entityStore";
+import { holdPage, pagesSettled, refusePage } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry, type InspectorTab } from "../../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { empireSpecies } from "../../../../test/builders";
 import { shown } from "../../../../test/elements";
 import { openWith } from "../../../../test/session";
-import { drawnBy, drawnField } from "../../../../test/drawn";
+import { drawnBy, drawnButton, drawnField } from "../../../../test/drawn";
 import { SwatchField, TextField, ToggleField } from "../../../EditField";
 import { TilePicker } from "../../../TilePicker";
 import { t } from "../../../../lib/i18n";
@@ -105,7 +106,7 @@ function page(tab: InspectorTab): string {
 beforeEach(() => {
   resetStores();
   armSession();
-  useEntityStore.getState().clear();
+  usePageStore.getState().clear();
   useGameDataStore.setState({
     status: "ready",
     mapColors: new Map(PALETTE.map((c) => [c.name, c])),
@@ -115,10 +116,29 @@ beforeEach(() => {
 });
 
 describe("an empire's Overview", () => {
+  it.each([
+    ["stored", "This empire's resources could not be read: disk full Try again"],
+    ["leaders", "This empire's leaders could not be read: disk full Try again"],
+    ["government", "This empire's government could not be read: disk full Try again"],
+    ["empireSpecies", "This empire's species could not be read: disk full Try again"],
+  ] as const)("says why its %s could not be read, and reads them again", async (kind, line) => {
+    await openSaveWith(EMPIRE);
+    refusePage(kind, EMPIRE.id, "disk full");
+    mockedIpc.getStoredResources.mockResolvedValue([]);
+    mockedIpc.getLeaders.mockResolvedValue([]);
+    mockedIpc.getGovernment.mockResolvedValue(null);
+    mockedIpc.getEmpireSpecies.mockResolvedValue([]);
+    expect(shown(drawnBy(() => page("overview")))).toContain(line);
+
+    drawnButton("Try again").onClick();
+    await pagesSettled();
+    expect(shown(page("overview"))).not.toContain("could not be read");
+  });
+
   it("lists the species of its pops", async () => {
     await openSaveWith(EMPIRE);
     const korinth = empireSpecies({ pops: 30 });
-    useEntityStore.setState({ empireSpecies: new Map([[EMPIRE.id, [korinth]]]) });
+    holdPage("empireSpecies", EMPIRE.id, [korinth]);
     expect(shown(page("overview"))).toContain("Species · 1 Korinth Founder species 30 pops");
   });
 

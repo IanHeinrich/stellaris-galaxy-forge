@@ -13,6 +13,7 @@ import { noteOpenInRecents } from "./fileSessionStore.writes";
 import { chosenFolders } from "./gameDataStore";
 import { useLayoutStore } from "./layoutStore";
 import { backupActions, type ShownBackups } from "./openScreenStore.backups";
+import { keyedReads, latest } from "./reads";
 import { useRecentsStore } from "./recentsStore";
 
 /** A save's galaxy settings as the details pane has them: still reading, read, or failed. */
@@ -106,17 +107,31 @@ const INITIAL = {
  * The read the lists come from, its promise while it is under way, and the campaign folders
  * asked for since it started, a failed one included.
  */
-let readFor: unknown = Symbol("unread");
+const lists = latest();
 let reading: Promise<void> | null = null;
 const listedDirs = new Set<string>();
-const readingDetails = new Map<string, Promise<void>>();
+
+const settingsReads = keyedReads(([{ path }]: SaveFileAsk[]) => ipc.saveDetails(path), {
+  key: ({ path, modified }) => detailsKey(path, modified),
+  batch: 1,
+  answered: ([ask], settings) => putDetails(ask, { status: "ready", settings }),
+  failed: ([ask], message) => putDetails(ask, { status: "error", message }),
+});
+
+/** A save as it stood when the list was read. */
+type SaveFileAsk = Pick<SaveFile, "path" | "modified">;
+
+function putDetails({ path, modified }: SaveFileAsk, entry: SaveDetails): void {
+  const { details } = useOpenScreenStore.getState();
+  useOpenScreenStore.setState({ details: { ...details, [detailsKey(path, modified)]: entry } });
+}
 
 /** Drops everything read so far; the next `load` reads again. */
 export function resetOpenScreen(): void {
-  readFor = Symbol("unread");
+  lists.next();
   reading = null;
   listedDirs.clear();
-  readingDetails.clear();
+  settingsReads.clear();
   useOpenScreenStore.setState({ ...INITIAL });
 }
 
@@ -200,30 +215,20 @@ export const useOpenScreenStore = create<OpenScreenState>((set, get, screen) => 
   },
 
   loadDetails(path, modified) {
-    const key = detailsKey(path, modified);
-    const pending = readingDetails.get(key);
-    if (pending) return pending;
-    if (get().details[key] !== undefined) return Promise.resolve();
-    const put = (entry: SaveDetails) => set({ details: { ...get().details, [key]: entry } });
-    put({ status: "loading" });
-    const read = ipc.saveDetails(path).then(
-      (settings) => put({ status: "ready", settings }),
-      (e: unknown) => put({ status: "error", message: ipc.errorMessage(e) }),
-    );
-    readingDetails.set(key, read);
-    return read.finally(() => readingDetails.delete(key));
+    if (get().details[detailsKey(path, modified)] !== undefined) return Promise.resolve();
+    putDetails({ path, modified }, { status: "loading" });
+    return settingsReads.read([{ path, modified }]);
   },
 
   load() {
     if (reading) return reading;
-    const token = Symbol("read");
-    readFor = token;
+    const mine = lists.next();
     listedDirs.clear();
     const { files, expanded } = get();
     const shown = expanded !== null ? files[expanded] : undefined;
     set({ files: shown && expanded ? { [expanded]: shown } : {}, fileErrors: {}, loadingDirs: [] });
-    reading = read(token).finally(() => {
-      if (token === readFor) reading = null;
+    reading = read(mine).finally(() => {
+      if (lists.is(mine)) reading = null;
     });
     return reading;
   },
@@ -279,14 +284,14 @@ export const useOpenScreenStore = create<OpenScreenState>((set, get, screen) => 
 }));
 
 /**
- * Both lists read for `token`, each reporting its own failure, the recent documents whose files
+ * Both lists read for `mine`, each reporting its own failure, the recent documents whose files
  * are gone forgotten, and the open campaign read again, or the newest opened once it is gone; a
  * read a newer token overtook writes nothing.
  */
-async function read(token: unknown): Promise<void> {
+async function read(mine: number): Promise<void> {
   const { getState } = useOpenScreenStore;
   const setState = (state: Partial<OpenScreenState>) => {
-    if (token === readFor) useOpenScreenStore.setState(state);
+    if (lists.is(mine)) useOpenScreenStore.setState(state);
   };
   const folders = chosenFolders();
   await Promise.all([
@@ -308,9 +313,9 @@ async function read(token: unknown): Promise<void> {
       (e: unknown) =>
         setState({ scenarios: [], scenarioNotices: [], scenariosError: ipc.errorMessage(e) }),
     ),
-    forgetMissingRecents(token),
+    forgetMissingRecents(mine),
   ]);
-  if (token !== readFor) return;
+  if (!lists.is(mine)) return;
   const { campaigns, expanded } = getState();
   const open = campaigns?.find((c) => c.dir === expanded) ?? campaigns?.[0];
   if (open) await Promise.all([getState().expand(open.dir), listSavesToFilter()]);
@@ -326,18 +331,18 @@ async function listSaves(dir: string): Promise<void> {
   if (listedDirs.has(dir)) return;
   listedDirs.add(dir);
   set({ loadingDirs: [...get().loadingDirs, dir] });
-  const token = readFor;
+  const mine = lists.current();
   try {
     const files = await ipc.listCampaignSaves(dir);
-    if (token !== readFor) return;
+    if (!lists.is(mine)) return;
     const fileErrors = { ...get().fileErrors };
     delete fileErrors[dir];
     set({ files: { ...get().files, [dir]: byNewest(files) }, fileErrors });
   } catch (e) {
-    if (token !== readFor) return;
+    if (!lists.is(mine)) return;
     set({ fileErrors: { ...get().fileErrors, [dir]: ipc.errorMessage(e) } });
   } finally {
-    if (token === readFor) set({ loadingDirs: get().loadingDirs.filter((d) => d !== dir) });
+    if (lists.is(mine)) set({ loadingDirs: get().loadingDirs.filter((d) => d !== dir) });
   }
 }
 
@@ -351,14 +356,14 @@ async function listSavesToFilter(): Promise<void> {
  * Drops the recent documents whose files are gone, but for the open document's, whose backups
  * can put it back; a failed check leaves the list alone.
  */
-async function forgetMissingRecents(token: unknown): Promise<void> {
+async function forgetMissingRecents(mine: number): Promise<void> {
   const paths = useRecentsStore.getState().recents.map((r) => r.path);
   if (paths.length === 0) return;
   try {
     const { path: open } = useFileSessionStore.getState();
     const missing = await ipc.missingPaths(paths);
     const gone = missing.filter((path) => path !== open);
-    if (token === readFor && gone.length > 0) useRecentsStore.getState().forgetAll(gone);
+    if (lists.is(mine) && gone.length > 0) useRecentsStore.getState().forgetAll(gone);
   } catch {
     return;
   }

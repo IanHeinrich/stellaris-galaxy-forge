@@ -19,6 +19,7 @@ import {
 import { governmentLabel } from "../../../../lib/empires/government";
 import { readableKey, templateName } from "../../../../lib/names";
 import type { MessageKey } from "../../../../lib/i18n";
+import { valueOf } from "../../../../lib/read";
 import { applyOp } from "../../../../store/editorEdits";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
@@ -26,6 +27,7 @@ import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 import { openSystem } from "../../../../store/commands";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
+import { usePage } from "../../../../store/pages/usePage";
 import {
   EditBlock,
   EditKey,
@@ -50,7 +52,6 @@ import { PrecursorBlock } from "./PrecursorBlock";
 import { SpeciesBlock } from "../leaders/SpeciesBlock";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "../entity.css";
-import { useGovernment } from "../useEntity";
 
 export const MAP_COLORS_NEED_4_5: MessageKey = "entity.country.map_colors_need_4_5";
 export const INDEPENDENT_MAP_COLOUR: MessageKey = "entity.country.independent_map_colour";
@@ -297,7 +298,7 @@ function Age({ age }: { age: string }) {
 /** The empire's origin, by the game's name and art; nothing for a country without one. */
 function Origin({ id }: { id: number }) {
   const t = useT();
-  const origin = useGovernment(id)?.held.origin ?? null;
+  const origin = valueOf(usePage("government", id))?.held.origin ?? null;
   const def = useGameDataStore((s) => (origin === null ? undefined : s.civics.get(origin)));
   if (origin === null) return null;
   return (

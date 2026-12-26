@@ -3,7 +3,6 @@ import type { StoreApi } from "zustand";
 
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
-import { useEntityStore } from "./entityStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { OPEN_RESULT, detailOf, SYSTEMS } from "./fixture";
 import { useGalaxyStore } from "./galaxyStore";
@@ -19,6 +18,7 @@ import { useMapChromeStore } from "./mapChromeStore";
 import { useOpCheckStore } from "./opCheckStore";
 import { resetOpenScreen } from "./openScreenStore";
 import { usePaintModStore } from "./paintModStore";
+import { usePageStore } from "./pages/pageStore";
 import { usePlanetDataStore } from "./planetDataStore";
 import { usePlanetMoveStore } from "./planetMoveStore";
 import { useBugReportStore } from "./bugReportStore";
@@ -27,7 +27,6 @@ import { DOCUMENT_SCOPED, GAME_DATA_SCOPED } from "./resetScopes";
 import { useSceneStore } from "./sceneStore";
 import { useSpecialPickerStore } from "./specialPickerStore";
 import { useStarBuilderStore } from "./starBuilderStore";
-import { useScriptsStore } from "./scriptsStore";
 import { useToolStore } from "./toolStore";
 import { useUpdateStore } from "./updateStore";
 import { useWatchlistStore } from "./watchlistStore";
@@ -37,7 +36,6 @@ import { detail } from "../test/builders";
 
 const STORES: StoreApi<object>[] = [
   useEditorStore,
-  useEntityStore,
   useFileSessionStore,
   useGameDataStore,
   useGeneratorStore,
@@ -49,13 +47,13 @@ const STORES: StoreApi<object>[] = [
   useLGateStore,
   useMapChromeStore,
   useOpCheckStore,
+  usePageStore,
   usePaintModStore,
   usePlanetDataStore,
   usePlanetMoveStore,
   useBugReportStore,
   useRecentsStore,
   useSceneStore,
-  useScriptsStore,
   useSpecialPickerStore,
   useStarBuilderStore,
   useToolStore,

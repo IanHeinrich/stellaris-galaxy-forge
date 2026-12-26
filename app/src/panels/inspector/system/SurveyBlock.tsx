@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
+import { valueOf } from "../../../lib/read";
 import { useT } from "../../../store/languageStore";
+import { retryPage, usePage } from "../../../store/pages/usePage";
 import { revealSystems, surveySystems } from "../../../store/surveys";
 import { CountedButton } from "../../BulkActions";
 import { EditBlock, EditNote } from "../../EditField";
 import { EmpireField, type EmpireChoice } from "../EmpireField";
 import { KnowledgeNote } from "../entity/KnowledgeNote";
-import { useMapKnowledge } from "../entity/useEntity";
 import { useEveryEmpire } from "../useEmpireChoices";
 
 /**
@@ -56,8 +57,8 @@ function SurveyButtons({
   const t = useT();
   const nodes = useGalaxyStore((s) => s.systems);
   const { id, name } = empire;
-  const read = useMapKnowledge(id, systems);
-  const known = read.error === undefined ? read.value : undefined;
+  const read = usePage("knowledge", { country: id, systems });
+  const known = valueOf(read) ?? undefined;
   const owned = systems.filter((system) => nodes.get(system)?.owner === id).length;
   return (
     <>
@@ -85,7 +86,11 @@ function SurveyButtons({
           run={() => revealSystems(id, systems)}
         />
       )}
-      <KnowledgeNote read={read} surveys={surveys} />
+      <KnowledgeNote
+        read={read}
+        surveys={surveys}
+        onRetry={retryPage("knowledge", { country: id, systems })}
+      />
       {surveys && owned > 0 && (
         <EditNote>
           {systems.length === 1

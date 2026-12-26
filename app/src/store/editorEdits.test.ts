@@ -4,7 +4,6 @@ import type { EditResult } from "../generated/EditResult";
 
 import { applyOp } from "./editorEdits";
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
-import { classRollsKey, useClassRollsStore } from "./classRollsStore";
 import { useDetailsStore } from "./detailsStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { classPickKey, useInspectorStore } from "./inspectorStore";
@@ -15,6 +14,7 @@ import { appIssue, detail, name, said } from "../test/builders";
 import { classRolls } from "../test/rolls";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { holdPage, staleAsks } from "./pages/pageFixture";
 
 beforeEach(openFixtureSave);
 
@@ -321,13 +321,16 @@ describe("the systems the core reports stale", () => {
     useInspectorStore.setState({
       classPicks: { [classPickKey(1, 10)]: "pc_toxic", [classPickKey(2, 20)]: "pc_toxic" },
     });
-    useClassRollsStore.setState({
-      answers: new Map([
-        [classRollsKey(1, 10, "pc_toxic"), { rolls: classRolls({ body: 10, class: "pc_toxic" }) }],
-        [classRollsKey(2, 20, "pc_toxic"), { rolls: classRolls({ body: 20, class: "pc_toxic" }) }],
-      ]),
-      pending: new Set(),
-    });
+    holdPage(
+      "classRolls",
+      { system: 1, body: 10, className: "pc_toxic" },
+      classRolls({ body: 10, class: "pc_toxic" }),
+    );
+    holdPage(
+      "classRolls",
+      { system: 2, body: 20, className: "pc_toxic" },
+      classRolls({ body: 20, class: "pc_toxic" }),
+    );
   }
 
   it.each([
@@ -348,9 +351,7 @@ describe("the systems the core reports stale", () => {
       expect(useInspectorStore.getState().classPicks).toEqual({
         [classPickKey(2, 20)]: "pc_toxic",
       });
-      expect([...useClassRollsStore.getState().answers.keys()]).toEqual([
-        classRollsKey(2, 20, "pc_toxic"),
-      ]);
+      expect(staleAsks("classRolls")).toEqual([{ system: 1, body: 10, className: "pc_toxic" }]);
     },
   );
 
@@ -373,7 +374,7 @@ describe("the systems the core reports stale", () => {
       [classPickKey(1, 10)]: "pc_toxic",
       [classPickKey(2, 20)]: "pc_toxic",
     });
-    expect(useClassRollsStore.getState().answers.has(classRollsKey(1, 10, "pc_toxic"))).toBe(true);
+    expect(staleAsks("classRolls")).toEqual([]);
     const { stack } = useInspectorStore.getState();
     expect(stack[stack.length - 1].ref).toEqual(page.ref);
   });

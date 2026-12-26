@@ -12,7 +12,8 @@ import type { SpeciesView } from "../../../../generated/SpeciesView";
 import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
 import { bindStores } from "../../../../store/bindStores";
 import { useEditorStore } from "../../../../store/editorStore";
-import { useEntityStore } from "../../../../store/entityStore";
+import { pagesSettled, staleAsks } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { countryNode, editResult, OPEN_RESULT } from "../../../../store/fixture";
 import { useGameDataStore } from "../../../../store/gameDataStore";
@@ -83,10 +84,10 @@ function draw(): string {
 async function pageOf(over: Partial<SpeciesView>): Promise<string> {
   const species = speciesView(over);
   mockedIpc.getSpecies.mockResolvedValue(species);
-  useEntityStore.getState().clear();
+  usePageStore.getState().clear();
   useSpeciesTraitPickerStore.getState().reset();
-  useEntityStore.getState().requestSpecies(species.id);
-  await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+  usePageStore.getState().request("species", species.id);
+  await pagesSettled();
   useInspectorStore.setState({
     stack: [HOME_PAGE, { ref: { kind: "species", id: species.id }, label: "as opened" }],
     tab: "overview",
@@ -97,9 +98,9 @@ async function pageOf(over: Partial<SpeciesView>): Promise<string> {
 /** An edit or undo of species 5 has landed, after which it has `traits`. */
 async function rereads(traits: string[]): Promise<string> {
   mockedIpc.getSpecies.mockResolvedValue(speciesView({ traits }));
-  expect(useEntityStore.getState().staleSpecies.has(5)).toBe(true);
-  useEntityStore.getState().requestSpecies(5);
-  await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+  expect(staleAsks("species")).toContain(5);
+  usePageStore.getState().request("species", 5);
+  await pagesSettled();
   return draw();
 }
 

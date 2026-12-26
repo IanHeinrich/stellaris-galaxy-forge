@@ -1,8 +1,9 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { rolledAs } from "../../../../../lib/details/classList";
 import { offeredAsks } from "../../../../../lib/details/spawnFacts";
-import { classRollsKey, useClassRollsStore } from "../../../../../store/classRollsStore";
+import { valueOf } from "../../../../../lib/read";
 import { classPickKey, useInspectorStore } from "../../../../../store/inspectorStore";
+import { usePage } from "../../../../../store/pages/usePage";
 import { summaryDataKeys, type BodyRead } from "../bodySources";
 import { useClassList } from "./useClassList";
 
@@ -28,14 +29,8 @@ export function useClassPreview(read: BodyRead): ClassPreview {
   const list = useClassList(read);
   const offered = offeredAsks(list?.asks ?? []);
   const picked = stored !== null && offered.includes(stored) ? stored : null;
-  const key = picked === null ? null : classRollsKey(system, body, picked);
-  const answer = useClassRollsStore((s) => (key === null ? undefined : s.answers.get(key)));
-  const asked = useClassRollsStore((s) => key !== null && s.pending.has(key));
-  const missing = picked !== null && answer === undefined && !asked;
-  useEffect(() => {
-    if (missing && picked !== null) useClassRollsStore.getState().request(system, body, picked);
-  }, [missing, system, body, picked]);
-  const rolls = answer !== undefined && "rolls" in answer ? answer.rolls : null;
+  const answer = usePage("classRolls", { system, body, className: picked ?? "" }, picked !== null);
+  const rolls = picked === null ? null : valueOf(answer);
   const shown = useMemo(() => {
     if (rolls === null || read.summary.spawn === undefined) return read;
     const summary = rolledAs(read.summary, rolls);
@@ -45,7 +40,7 @@ export function useClassPreview(read: BodyRead): ClassPreview {
     picked,
     pick: (className) => useInspectorStore.getState().pickClass(system, body, className),
     read: shown,
-    busy: picked !== null && answer === undefined,
-    error: answer !== undefined && "error" in answer ? answer.error : null,
+    busy: picked !== null && answer.kind === "waiting",
+    error: picked !== null && answer.kind === "failed" ? answer.message : null,
   };
 }

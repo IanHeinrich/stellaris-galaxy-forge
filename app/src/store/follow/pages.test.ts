@@ -1,15 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { EntityAddr } from "../generated/EntityAddr";
-import type { EntityKind } from "../generated/EntityKind";
-import type { WormholeSummary } from "../generated/WormholeSummary";
-import { detail, planetPage, speciesView, systemDetails } from "../test/builders";
-import { flush } from "../test/flush";
-import { mockedIpc } from "../test/ipc";
-import { useDetailsStore } from "./detailsStore";
-import { editor, openFixtureSave } from "./editorFixture";
-import { useEntityStore } from "./entityStore";
-import { editResult, entityView } from "./fixture";
+import type { EntityAddr } from "../../generated/EntityAddr";
+import type { EntityKind } from "../../generated/EntityKind";
+import type { WormholeSummary } from "../../generated/WormholeSummary";
+import { detail, planetPage, speciesView, systemDetails } from "../../test/builders";
+import { flush } from "../../test/flush";
+import { mockedIpc } from "../../test/ipc";
+import { useDetailsStore } from "../detailsStore";
+import { editor, openFixtureSave } from "../editorFixture";
+import { editResult, entityView } from "../fixture";
 import {
   bodyEntry,
   fleetEntry,
@@ -17,13 +16,14 @@ import {
   useInspectorStore,
   wormholeEntry,
   type Entry,
-} from "./inspectorStore";
+} from "../inspectorStore";
+import { usePageStore } from "../pages/pageStore";
 
 const SYSTEM = 1;
 const ROOT: Entry = { ref: { kind: "system", id: SYSTEM }, label: "Alpha Centauri" };
 const GONE = { kind: "not_found", message: detail("gone") };
 
-const entities = () => useEntityStore.getState();
+const pages = () => usePageStore.getState();
 const stack = () => useInspectorStore.getState().stack;
 const show = (...above: Entry[]) => useInspectorStore.setState({ stack: [ROOT, ...above] });
 
@@ -40,7 +40,7 @@ async function undo(...addrs: EntityAddr[]): Promise<void> {
 beforeEach(async () => {
   vi.clearAllMocks();
   await openFixtureSave();
-  entities().clear();
+  pages().clear();
 });
 
 describe("a page on something undo took out of the save", () => {
@@ -56,7 +56,7 @@ describe("a page on something undo took out of the save", () => {
     };
     show(page, list);
     mockedIpc.getEntity.mockResolvedValue(entityView(kind, { addr }));
-    entities().request(addr);
+    pages().request("view", { addr, path: [] });
     await flush();
     expect(stack()).toEqual([ROOT, page, list]);
 
@@ -69,7 +69,7 @@ describe("a page on something undo took out of the save", () => {
     const planet = bodyEntry(SYSTEM, 99, "New world");
     show(planet);
     mockedIpc.getPlanetPage.mockResolvedValue(planetPage({ id: 99, system: SYSTEM }));
-    entities().requestPlanetPage(99);
+    pages().request("planet", 99);
     await flush();
     await undo({ kind: "planet", id: 99 });
     expect(stack()).toEqual([ROOT, planet]);
@@ -83,7 +83,7 @@ describe("a page on something undo took out of the save", () => {
     const planet = bodyEntry(SYSTEM, 99, "New world");
     show(planet);
     mockedIpc.getPlanetPage.mockRejectedValue(GONE);
-    entities().requestPlanetPage(99);
+    pages().request("planet", 99);
     await flush();
     expect(stack()).toEqual([ROOT, planet]);
   });
@@ -93,12 +93,12 @@ describe("a page on something undo took out of the save", () => {
     show(species);
     mockedIpc.getSpecies.mockResolvedValue(speciesView({ id: 5 }));
     mockedIpc.getSpeciesFace.mockResolvedValue(null);
-    entities().requestSpecies(5);
+    pages().request("species", 5);
     await flush();
     mockedIpc.getSpecies.mockRejectedValue(GONE);
     await undo({ kind: "species", id: 5 });
     // The page asks again as it is shown.
-    entities().requestSpecies(5);
+    pages().request("species", 5);
     await flush();
     expect(stack()).toEqual([ROOT]);
   });
@@ -124,7 +124,7 @@ describe("a page on something undo took out of the save", () => {
     show(page);
     useInspectorStore.setState({ tab: "data" });
     mockedIpc.getEntity.mockResolvedValue(entityView("wormhole", { addr }));
-    entities().request(addr);
+    pages().request("view", { addr, path: [] });
     await flush();
     await undo({ kind: "system", id: 0 });
     expect(stack()).toEqual([ROOT, page]);

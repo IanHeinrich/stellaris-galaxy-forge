@@ -1,26 +1,14 @@
 import { useEffect, useMemo } from "react";
 import { documentCapabilities, supports } from "../../lib/capabilities";
-import { t, type MessageKey } from "../../lib/i18n";
+import type { MessageKey } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
-import type { CountryNode } from "../../generated/CountryNode";
-import type { LeaderView } from "../../generated/LeaderView";
-import type { PlanetPage } from "../../generated/PlanetPage";
-import { bodyName } from "../../lib/details/labels";
-import {
-  laneLabel,
-  leaderName,
-  nebulaNameIn,
-  speciesName,
-  templateName,
-  type Names,
-} from "../../lib/names";
+import { laneLabel, leaderName, nebulaNameIn } from "../../lib/names";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT, useTextMemo } from "../../store/languageStore";
-import { useSceneStore } from "../../store/sceneStore";
-import { useEntityStore, viewKey, type SpeciesRead } from "../../store/entityStore";
+import { lastAnswer, usePageStore } from "../../store/pages/pageStore";
 import {
   entityAddr,
   GALAXY_ENTRY,
@@ -36,6 +24,7 @@ import "./inspector.css";
 import { Empty } from "./parts";
 import { ChildView } from "./entity/ChildView";
 import { INSPECTOR_VIEWS } from "./entity/views";
+import { useEntryName } from "./entryNames";
 
 /** The label of each tab, by key. */
 const TAB_LABELS: Record<InspectorTab, MessageKey> = {
@@ -46,47 +35,6 @@ const TAB_LABELS: Record<InspectorTab, MessageKey> = {
   data: "inspector.tabs.data",
   source: "inspector.tabs.source",
 };
-
-/** What a crumb reads its name from: the galaxy's countries, the save bodies' pages, and the leaders and species as read. */
-interface CrumbNames {
-  selectedBodies: number;
-  countries: ReadonlyMap<number, CountryNode>;
-  pages: ReadonlyMap<number, PlanetPage>;
-  leaders: ReadonlyMap<number, readonly LeaderView[]>;
-  species: ReadonlyMap<number, SpeciesRead>;
-  names: Names;
-}
-
-/**
- * What a crumb reads: a country's, a save body's, a leader's or a species' name as it stands now, since a
- * rename happens with its page open, how many bodies are selected, and any other page's label as it was opened.
- */
-function crumbLabel(
-  entry: Entry,
-  { countries, pages, leaders, species, names, selectedBodies }: CrumbNames,
-): string {
-  if (entry.ref.kind === "bodies" && selectedBodies > 0) {
-    return t("inspector.crumbs.n_selected", { n: selectedBodies });
-  }
-  if (entry.ref.kind === "country") {
-    const country = countries.get(entry.ref.id);
-    return country === undefined ? entry.label : templateName(country);
-  }
-  if (entry.ref.kind === "body") {
-    const page = pages.get(entry.ref.id);
-    return page === undefined ? entry.label : bodyName(page, names);
-  }
-  if (entry.ref.kind === "leader") {
-    const { country, id } = entry.ref;
-    const leader = leaders.get(country)?.find((each) => each.id === id);
-    return leader === undefined ? entry.label : leaderName(leader);
-  }
-  if (entry.ref.kind === "species") {
-    const read = species.get(entry.ref.id);
-    return read === undefined ? entry.label : speciesName(read);
-  }
-  return entry.label;
-}
 
 /** The page before and after the one on top, in the order its list had when it was opened. */
 interface Siblings {
@@ -100,8 +48,8 @@ interface Siblings {
  */
 function useSiblings({ ref, order }: Entry): Siblings | undefined {
   const t = useT();
-  const leaders = useEntityStore((s) =>
-    ref.kind === "leader" ? s.leaders.get(ref.country) : undefined,
+  const leaders = usePageStore((s) =>
+    ref.kind === "leader" ? lastAnswer(s.held, "leaders", ref.country) : undefined,
   );
   if (ref.kind !== "leader" || leaders === undefined) return undefined;
   const byId = new Map(leaders.map((leader) => [leader.id, leader]));
@@ -136,13 +84,7 @@ function StepButton({ to, glyph }: { to: Siblings["next"]; glyph: string }) {
 
 export function Breadcrumb({ siblings }: { siblings?: Siblings }) {
   const stack = useInspectorStore((s) => s.stack);
-  const countries = useGalaxyStore((s) => s.countries);
-  const pages = useEntityStore((s) => s.pages);
-  const leaders = useEntityStore((s) => s.leaders);
-  const species = useEntityStore((s) => s.species);
-  const names = useGameDataStore((s) => s.names);
-  const selectedBodies = useSceneStore((s) => s.bodySelection?.ids.length ?? 0);
-  const named: CrumbNames = { countries, pages, leaders, species, names, selectedBodies };
+  const nameOf = useEntryName();
   const popTo = useInspectorStore((s) => s.popTo);
   const home = useInspectorStore((s) => s.home);
   const back = useInspectorStore((s) => s.back);
@@ -171,10 +113,10 @@ export function Breadcrumb({ siblings }: { siblings?: Siblings }) {
             <span key={`${entry.label}-${i}`}>
               <span className="sep">›</span>
               {i === stack.length - 1 ? (
-                <span className="here">{crumbLabel(entry, named)}</span>
+                <span className="here">{nameOf(entry)}</span>
               ) : (
                 <button type="button" className="link" onClick={() => popTo(i)}>
-                  {crumbLabel(entry, named)}
+                  {nameOf(entry)}
                 </button>
               )}
             </span>
@@ -197,7 +139,9 @@ export function Breadcrumb({ siblings }: { siblings?: Siblings }) {
  */
 function useHasContents(ref: EntityRef): boolean {
   const addr = entityAddr(ref);
-  const view = useEntityStore((s) => (addr === null ? undefined : s.views.get(viewKey(addr))));
+  const view = usePageStore((s) =>
+    addr === null ? undefined : lastAnswer(s.held, "view", { addr, path: [] }),
+  );
   if (addr === null || ref.kind === "system") return true;
   return view === undefined || view.contents.length > 0;
 }
@@ -230,7 +174,8 @@ function Body({ entry }: { entry: Entry }) {
   const capabilities = useFileSessionStore(documentCapabilities);
   const view = INSPECTOR_VIEWS[entry.ref.kind];
   const View = supports(capabilities, view.requires) ? view.component : ChildView;
-  return <View entry={entry} />;
+  const label = useEntryName()(entry);
+  return <View entry={label === entry.label ? entry : { ...entry, label }} />;
 }
 
 /**

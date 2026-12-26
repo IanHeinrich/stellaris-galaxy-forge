@@ -1,13 +1,11 @@
 import { useAnomalyPickerStore } from "./anomalyPickerStore";
 import { useCivicPickerStore } from "./civicPickerStore";
-import { useClassRollsStore } from "./classRollsStore";
 import { useDepositPickerStore } from "./depositPickerStore";
 import { useDigSitePickerStore } from "./digSitePickerStore";
 import { forgetReclassify } from "./editorEdits";
 import { useFeZoneFitStore } from "./feZoneEdits";
 import { useFlagPickerStore } from "./flagPickerStore";
 import { useEmpirePrecursorStore } from "./empirePrecursorStore";
-import { useEntityStore } from "./entityStore";
 import { useEthicPickerStore } from "./ethicPickerStore";
 import { useGeneratorStore } from "./generatorStore";
 import { useHeightPreviewStore } from "./heightPreviewStore";
@@ -18,6 +16,7 @@ import { useModifierPickerStore } from "./modifierPickerStore";
 import { useOpCheckStore } from "./opCheckStore";
 import { useLeaderEditsStore } from "./leaderEdits";
 import { useLeaderPickerStore } from "./leaderPickerStore";
+import { usePageStore } from "./pages/pageStore";
 import { usePlanetMoveStore } from "./planetMoveStore";
 import { useResourcePickerStore } from "./resourcePickerStore";
 import { useSceneStore } from "./sceneStore";
@@ -58,7 +57,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => usePlanetMoveStore.getState().reset(),
   () => useMegastructureAddStore.getState().cancel(),
   () => useFeZoneFitStore.getState().cancel(),
-  () => useEntityStore.getState().clear(),
+  () => usePageStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().clear(),
   () => useLeaderEditsStore.getState().clear(),
   () => useGeneratorStore.getState().clearPicks(),
@@ -68,7 +67,6 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useOpCheckStore.getState().reset(),
   () => useKnownProblemsStore.getState().reset(),
   () => useUnfamiliarSaveStore.getState().reset(),
-  () => useClassRollsStore.getState().clear(),
   forgetReclassify,
   forgetPlanetOpens,
   forgetShownSystemModifiers,

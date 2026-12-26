@@ -9,18 +9,20 @@ import {
   type LeaderData,
 } from "../../../../lib/leaders/leaders";
 import { leaderName } from "../../../../lib/names";
+import { valueOf } from "../../../../lib/read";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { leaderEntry, useInspectorStore } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/languageStore";
+import { retryPage, usePage } from "../../../../store/pages/usePage";
 import type { LeaderTarget } from "../../../../store/leaderPickerStore";
 import { useOpCheckStore } from "../../../../store/opCheckStore";
 import { EditBlock } from "../../../EditField";
+import { ReadLine } from "../../../ReadLine";
 import { FILTER_MIN, FilterField, Icon } from "../../../parts";
 import { DrillRow, Empty, Group } from "../../parts";
 import { FoldedRows } from "../FoldedRows";
 import { LEADER_PICKER } from "./LeaderPicker";
 import { EntityPicker } from "../picker/EntityPicker";
-import { useLeaders } from "../useEntity";
 import { useLeaderData } from "./useLeaderData";
 
 function LeaderRow({
@@ -112,8 +114,21 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
  * nothing for an empire with none where it doesn't.
  */
 export function LeadersBlock({ country }: { country: number }) {
-  const { value: leaders } = useLeaders(country);
+  const t = useT();
+  const read = usePage("leaders", country);
   const editable = useCanEdit("leader_roster");
-  if (leaders === undefined || (leaders.length === 0 && !editable)) return null;
+  if (read.kind === "failed") {
+    return (
+      <ReadLine
+        read={read}
+        waiting=""
+        failed={(error) => t("entity.leaders.unreadable", { error })}
+        className="edit-note warn"
+        onRetry={retryPage("leaders", country)}
+      />
+    );
+  }
+  const leaders = valueOf(read);
+  if (leaders === null || (leaders.length === 0 && !editable)) return null;
   return <Leaders country={country} leaders={leaders} />;
 }

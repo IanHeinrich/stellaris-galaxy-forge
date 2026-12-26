@@ -11,7 +11,8 @@ import { bindStores } from "../../../../store/bindStores";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { applyOp } from "../../../../store/editorEdits";
 import { useEditorStore } from "../../../../store/editorStore";
-import { useEntityStore, viewKey } from "../../../../store/entityStore";
+import { holdPage } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { editResult, entityView, fact } from "../../../../store/fixture";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
@@ -63,7 +64,7 @@ function render(tab: InspectorTab, place: Fact | null = IN_SYSTEM): string {
       written("Stance", "aggressive", "fleet_stance"),
     ],
   });
-  useEntityStore.setState({ views: new Map([[viewKey(view.addr, view.path), view]]) });
+  holdPage("view", { addr: view.addr, path: view.path }, view);
   const entry = { ref: { kind: "fleet" as const, id: DRAKE }, label: "Ether Drake" };
   useInspectorStore.setState({ stack: [entry], tab });
   return renderToStaticMarkup(<FleetView entry={entry} />);
@@ -248,7 +249,7 @@ describe("editing a fleet on its page", () => {
 
   it("keeps its fields while an edit has it read again", async () => {
     await drawn();
-    useEntityStore.setState({ views: new Map() });
+    usePageStore.getState().clear();
     const entry = { ref: { kind: "fleet" as const, id: DRAKE }, label: "Ether Drake" };
     expect(renderToStaticMarkup(<FleetView entry={entry} />)).toContain('aria-label="Distance"');
   });
@@ -286,7 +287,8 @@ describe("a fleet that is gone", () => {
     await run();
     await vi.advanceTimersByTimeAsync(0);
   }
-  const read = () => step(true, async () => useEntityStore.getState().request(ADDR));
+  const read = () =>
+    step(true, async () => usePageStore.getState().request("view", { addr: ADDR, path: [] }));
   const remove = () => step(false, () => applyOp({ type: "DeleteFleet", fleet: DRAKE }));
   const undo = () => step(true, () => useEditorStore.getState().undo());
   const redo = (held = false) => step(held, () => useEditorStore.getState().redo());
@@ -337,7 +339,7 @@ describe("a fleet that is gone", () => {
     const other = fleetEntry(DRAKE + 1, "Gone");
     useInspectorStore.setState({ stack: [SYSTEM_PAGE, other] });
     await step(false, async () =>
-      useEntityStore.getState().request({ kind: "fleet", id: DRAKE + 1 }),
+      usePageStore.getState().request("view", { addr: { kind: "fleet", id: DRAKE + 1 }, path: [] }),
     );
     expect(shown()).toEqual([SYSTEM_PAGE, other]);
   });

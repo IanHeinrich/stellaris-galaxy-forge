@@ -19,7 +19,7 @@ import { editResult, OPEN_RESULT } from "./fixture";
 import { listeners, loadGameData, SUMMARY } from "./gameDataFixture";
 import type { PlanetPage } from "../generated/PlanetPage";
 import { planetPage } from "../test/builders";
-import { useEntityStore } from "./entityStore";
+import { lastAnswer, usePageStore } from "./pages/pageStore";
 import { mockedIpc } from "../test/ipc";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -211,7 +211,9 @@ describe("a save body's page", () => {
     openPlanet(1207, "Earth");
     openPlanet(1208, "Luna");
     earthRead(planetPage({ id: 1207, system: 452 }));
-    await until(() => expect(useEntityStore.getState().pages.has(1207)).toBe(true));
+    await until(() =>
+      expect(lastAnswer(usePageStore.getState().held, "planet", 1207)).toBeDefined(),
+    );
     expect(refs()).toEqual([SOL.ref]);
 
     lunaRead(planetPage({ id: 1208, system: 452 }));

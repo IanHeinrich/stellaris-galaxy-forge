@@ -1,9 +1,9 @@
 # `store/`
 
 `store/` holds the app's state and sends the edits, mostly as Zustand stores.
-The folder is flat. A file split by subject is named `<store>.<subject>.ts`,
-and its tests sit beside it. `panels/README.md` says which part of the window
-is drawn from which slice.
+The folder is flat but for `pages/` and `follow/`. A file split by subject is
+named `<store>.<subject>.ts`, and its tests sit beside it. `panels/README.md`
+says which part of the window is drawn from which slice.
 
 ## The open document
 
@@ -14,13 +14,16 @@ is drawn from which slice.
   `fileSessionStore.refresh.ts` follows the file changing on disk.
 - `galaxyStore.ts`: the galaxy the core sent. `ownership.ts`, `precursors.ts`
   and `preparedMap.ts` compose what the map draws from it.
-- `entityStore.ts`, `detailsStore.ts`: the entity a page reads, and a system's
-  bodies and roll.
+- `pages/`: what a page reads of the document. `kinds.ts` has a row for each
+  kind of read, with what it asks for, its key and what makes it stale.
+  `pageStore.ts` keeps the answers, and `usePage.ts` is how a page asks.
+- `detailsStore.ts`: a system's bodies and roll.
 - `issuesStore.ts` (with `issueNotes.ts`), `knownProblemsStore.ts`,
   `unfamiliarSaveStore.ts`: what is wrong with the file, and which edits are
   turned off.
 - `resetScopes.ts`, `resetScopes.file.ts`: what a closed document or reloaded
-  game data resets. `bindStores.ts` wires the stores to each other.
+  game data resets. `bindStores.ts` lists in order what follows what, and
+  `follow/` holds each follower, by the subject that follows.
 
 ## Edits
 
@@ -73,8 +76,7 @@ is drawn from which slice.
 - `gameDataStore.registries.ts`: a row for each registry read from the game's
   files, with what it asks for, needs and gives. `registryReads.ts` is how a
   component or an action reads one that loads on first use.
-- `generatorStore.ts`, `classRollsStore.ts`, `nameFormatsStore.ts`,
-  `planetDataStore.ts`, `initializerDefinitionStore.ts`, `scriptsStore.ts`,
+- `generatorStore.ts`, `nameFormatsStore.ts`, `planetDataStore.ts`,
   `opCheckStore.ts`: one read each, kept until it goes stale.
 - `modelPrewarm.ts`: asks for a document's models in the background.
 - `batching.ts`, `reads.ts`: gathering requests, and dropping late replies.

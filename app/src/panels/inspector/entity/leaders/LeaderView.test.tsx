@@ -15,7 +15,8 @@ import type { LeaderClassView } from "../../../../generated/LeaderClassView";
 import type { LeaderView } from "../../../../generated/LeaderView";
 import { bindStores } from "../../../../store/bindStores";
 import { useEditorStore } from "../../../../store/editorStore";
-import { useEntityStore } from "../../../../store/entityStore";
+import { pagesSettled, staleAsks } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
@@ -183,15 +184,17 @@ function draw(): string {
 /** Lands `leaders` as the empire's fresh read, with its page open. */
 async function reads(leaders: LeaderView[]): Promise<void> {
   mockedIpc.getLeaders.mockResolvedValueOnce(leaders);
-  useEntityStore.getState().requestLeaders(EMPIRE.id);
-  await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+  usePageStore.getState().request("leaders", EMPIRE.id);
+  await pagesSettled();
 }
 
 /** An edit to the empire, after which its leaders read as `leaders`. */
 async function rereads(leaders: LeaderView[]): Promise<void> {
   mockedIpc.getLeaders.mockResolvedValueOnce(leaders);
-  useEntityStore.getState().invalidate([{ kind: "country", id: EMPIRE.id }]);
-  await until(() => expect(useEntityStore.getState().staleLeaders.size).toBe(0));
+  usePageStore
+    .getState()
+    .noteEdit(editResult({ touched_entities: [{ kind: "country", id: EMPIRE.id }] }));
+  await until(() => expect(staleAsks("leaders")).toEqual([]));
 }
 
 /** The page of leader `id`, opened from the empire's. */
@@ -257,7 +260,7 @@ describe("an empire's Leaders block", () => {
     expect(html).toContain("show 12 more");
     expect(() => lastDrawn((el) => el.type === FilterField, "the filter")).toThrow();
 
-    useEntityStore.getState().clear();
+    usePageStore.getState().clear();
     await reads(many(21));
     empirePage();
     lastDrawn((el) => el.type === FilterField, "the filter");
@@ -396,7 +399,7 @@ describe("a leader's page", () => {
     const face = { key: "portrait:human", exact: true };
     mockedIpc.getLeaders.mockResolvedValueOnce([{ ...RULER, face }]);
     useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });
-    await until(() => expect(useEntityStore.getState().staleLeaders.size).toBe(0));
+    await until(() => expect(staleAsks("leaders")).toEqual([]));
     expect(draw()).toContain('src="portrait:human"');
   });
 
@@ -626,7 +629,7 @@ describe("a leader who is gone", () => {
     );
     mockedIpc.getLeaders.mockResolvedValueOnce([RULER]);
     await useEditorStore.getState().undo();
-    await until(() => expect(useEntityStore.getState().staleLeaders.size).toBe(0));
+    await until(() => expect(staleAsks("leaders")).toEqual([]));
     expect(useInspectorStore.getState().stack).toEqual([COUNTRY_PAGE]);
   });
 
@@ -641,7 +644,7 @@ describe("a leader who is gone", () => {
     await reads([RULER, COUNCILLOR]);
     expect(top()?.kind).toBe("leader");
 
-    useEntityStore.getState().clear();
+    usePageStore.getState().clear();
     await reads([RULER]);
     expect(useInspectorStore.getState().stack).toEqual([COUNTRY_PAGE]);
   });

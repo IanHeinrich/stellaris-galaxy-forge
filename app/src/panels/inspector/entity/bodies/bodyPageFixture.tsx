@@ -4,7 +4,7 @@ import * as ipc from "../../../../api/ipc";
 import type { PlanetPage } from "../../../../generated/PlanetPage";
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
 import { useDetailsStore } from "../../../../store/detailsStore";
-import { useEntityStore } from "../../../../store/entityStore";
+import { lastAnswer, usePageStore } from "../../../../store/pages/pageStore";
 import {
   colonyTypeView,
   countryNode,
@@ -98,9 +98,9 @@ export async function landPage(page: PlanetPage): Promise<void> {
  */
 export async function answerPage(page: PlanetPage): Promise<void> {
   vi.mocked(ipc.getPlanetPage).mockResolvedValueOnce(page);
-  useEntityStore.getState().requestPlanetPage(page.id);
+  usePageStore.getState().request("planet", page.id);
   await vi.advanceTimersByTimeAsync(0);
-  expect(useEntityStore.getState().pages.get(page.id)).toBe(page);
+  expect(lastAnswer(usePageStore.getState().held, "planet", page.id)).toBe(page);
 }
 
 /**
@@ -121,9 +121,11 @@ export async function answerUnlisted(page: PlanetPage): Promise<void> {
   vi.mocked(ipc.getUnlistedBody).mockResolvedValueOnce(
     details({ planets: [summaryOf(page), ...moons] }),
   );
-  useEntityStore.getState().requestUnlisted(page.id, SYSTEM);
+  usePageStore.getState().request("unlisted", { id: page.id, system: SYSTEM });
   await vi.advanceTimersByTimeAsync(0);
-  expect(useEntityStore.getState().unlisted.get(page.id)?.planets).toHaveLength(moons.length + 1);
+  expect(
+    lastAnswer(usePageStore.getState().held, "unlisted", { id: page.id, system: SYSTEM })?.planets,
+  ).toHaveLength(moons.length + 1);
 }
 
 /** The planet's page on `tab`, drilled onto from its system. */

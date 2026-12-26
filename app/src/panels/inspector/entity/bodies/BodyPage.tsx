@@ -11,6 +11,8 @@ import { hasRingCheckbox } from "../../../../lib/details/ring";
 import { ringValue } from "../../../../lib/details/scenarioValues";
 import { neverSpawns } from "../../../../lib/details/spawnFacts";
 import { COLONY_SIZE } from "../../../../lib/details/planetEdits";
+import { ENTITY_MESSAGES } from "../../../../lib/entityMessages";
+import type { Read } from "../../../../lib/read";
 import { documentCapabilities } from "../../../../lib/capabilities";
 import { bodyOrbit } from "../../../../lib/details/orbitIntent";
 import { hasLineOrbit } from "../../../../lib/details/orbitLines";
@@ -21,9 +23,11 @@ import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { canEnterSystem, useBodyShown, useSceneStore } from "../../../../store/sceneStore";
 import { useT } from "../../../../store/languageStore";
+import { usePage } from "../../../../store/pages/usePage";
 import { useSystemGeometry } from "../../../../store/systemGeometry";
 import { Chip } from "../../../parts";
 import { EditBlock, EditKey, EditRow, TextField, ToggleField } from "../../../EditField";
+import { ReadLine } from "../../../ReadLine";
 import { useNamed } from "../../../useNamed";
 import { Empty, Properties, PropertyRow } from "../../parts";
 import { StarRowIcon } from "../../../StarIcon";
@@ -419,6 +423,33 @@ function useListed(system: number, id: number): Listed {
   }, [details, failed, id, reading, gone]);
 }
 
+/** The generic entity view of a save body whose page couldn't be read, under why it couldn't. */
+function RefusedBody({
+  entry,
+  id,
+  refused,
+  retry,
+}: {
+  entry: Entry;
+  id: number;
+  refused: Read<unknown>;
+  retry: () => void;
+}) {
+  const t = useT();
+  const view = usePage("view", { addr: { kind: "planet", id }, path: [] });
+  // The view says so itself where it couldn't be read either.
+  const line = view.kind !== "failed" && (
+    <ReadLine
+      read={refused}
+      waiting=""
+      failed={(error) => t(ENTITY_MESSAGES.unreadable.planet, { error })}
+      className="muted ins-empty"
+      onRetry={retry}
+    />
+  );
+  return <EntityView entry={entry} fields={line} />;
+}
+
 /**
  * A body's page, read through the source of the open document's kind. Its Source tab, where the
  * generic entity view has none, is its system's initializer with the body's block marked.
@@ -439,6 +470,7 @@ export function BodyPage({
   const source = BODY_SOURCES[kind];
   const answer = source.useRead(system, id, listed);
   if ("generic" in answer) return <EntityView entry={entry} />;
+  if ("refused" in answer) return <RefusedBody entry={entry} id={id} {...answer} />;
   if ("waiting" in answer) {
     return (
       <>

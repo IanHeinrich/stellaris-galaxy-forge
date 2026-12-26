@@ -5,9 +5,9 @@ import { selectedBody, type SelectedBody } from "../../../lib/details/bodiesEdit
 import { bodyName } from "../../../lib/details/labels";
 import { lastOf } from "../../../lib/memo";
 import { useDetailsStore } from "../../../store/detailsStore";
-import { useEntityStore } from "../../../store/entityStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useLanguageStore } from "../../../store/languageStore";
+import { usePageStore } from "../../../store/pages/pageStore";
 import { bodiesStale } from "../../../store/planetEditAdapter";
 import type { PlanetDataKeys } from "../../../store/planetDataStore";
 import type { BodySelection } from "../../../store/sceneStore";
@@ -53,7 +53,7 @@ export interface ReadBodies {
 /** What an answer holds that changes only when its body reads differently. */
 function answerParts(answer: BodyAnswer): readonly unknown[] {
   if ("read" in answer) return [answer.read.summary, answer.read.rows, answer.read.target];
-  return ["waiting" in answer ? answer.waiting : "generic"];
+  return ["waiting" in answer ? answer.waiting : "unread"];
 }
 
 /** Asks for the game data the rows show: every deposit and modifier the answers name. */
@@ -102,8 +102,8 @@ export function useSelectedBodies(
       for (const { id, summary } of listing.entries) {
         const answer = answerOf.get(id);
         const name = summary === undefined ? `#${id}` : bodyName(summary, names);
-        if (answer === undefined || "generic" in answer) unread.push(name);
-        else if ("waiting" in answer) return null;
+        if (answer !== undefined && "waiting" in answer) return null;
+        if (answer === undefined || !("read" in answer)) unread.push(name);
         else {
           const { summary: body, rows, target } = answer.read;
           bodies.push(selectedBody({ summary: body, rows, held: target }, name, facts));
@@ -116,11 +116,11 @@ export function useSelectedBodies(
 
 /** Whether an edit has left any selected body's page or the system's details to be read again. */
 export function useStale(selection: BodySelection): boolean {
-  const entityVersion = useEntityStore((s) => s.version);
+  const pages = usePageStore((s) => s.held);
   const details = useDetailsStore((s) => s.stale);
   return useMemo(
     () => bodiesStale(selection.system, selection.ids),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- read again whenever either store moves
-    [selection, entityVersion, details],
+    [selection, pages, details],
   );
 }
