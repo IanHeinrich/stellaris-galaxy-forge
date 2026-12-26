@@ -44,6 +44,11 @@ const VARIANT_STATES: Readonly<Record<MegastructureVariant, { key: MessageKey; w
   restored: { key: "details.megastructure.state.restored", warn: false },
 };
 
+/** Whether `type` is a ruin, by the state the game data gives it. */
+export function isRuin(type: MegastructureView): boolean {
+  return type.variant !== null && VARIANT_STATES[type.variant].warn;
+}
+
 /** How far built a row of `type` is, and whether it is a ruin. */
 function typeState(type: MegastructureView): { state: StateMessage; warn: boolean } {
   if (type.variant !== null) {

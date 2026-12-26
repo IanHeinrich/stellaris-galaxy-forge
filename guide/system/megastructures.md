@@ -294,6 +294,9 @@ such as a ruined Gateway, and the ones your enabled mods place.
 3. Pick a ruin from the list.
 4. Click the Add button.
 
+Disabled Gateway has two versions. Ruined is the ordinary gateway, and
+Ness is the one the game uses for the Treasure Hunters origin.
+
 The ruin's page opens in the Inspector. A ruin has no owner, so the
 dialog has no Owner row. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to take it
 out again.
