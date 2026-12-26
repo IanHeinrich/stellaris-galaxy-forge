@@ -318,6 +318,14 @@ impl Construction {
 }
 
 impl Construction {
+    /// Whether the chain leaves a modifier or a deposit on the system, or on bodies of it other
+    /// than the one the structure is built at.
+    pub fn reaches_system(&self) -> bool {
+        self.summary()
+            .iter()
+            .any(|line| matches!(line.on, SummaryOn::System | SummaryOn::Planets))
+    }
+
     /// The chain without what it lists as unfollowed inside a `spawn_planet`, for an add that
     /// writes the planet as [`layout`] lays it out and lists what that walk leaves out.
     pub fn without_spawned(&self) -> Construction {

@@ -2,6 +2,7 @@
 //! earlier write one `megastructure`, on the 4.6 sample: the list each op writes or takes an
 //! id from, byte-exact undo, and the refusals that read it.
 
+use sgf_core::entity::views::EntityKind;
 use sgf_core::ops::{
     ClassChange, HabitatOrbital, MegastructurePlace, NewHabitat, NewMegastructure,
     NewMegastructurePlace, Op, PlanetClassRule,
@@ -11,6 +12,7 @@ use sgf_core::session::Session;
 use crate::common;
 use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{insert_after, planet_text, replace_once};
+use common::entity_text;
 use common::examples::sol_habitat;
 use common::{SAMPLE_4_6, assert_refusals, open_4_6, open_edited_sample, reopened, text};
 
@@ -309,24 +311,32 @@ fn class_and_system() -> [Op; 2] {
     ]
 }
 
-const STAYS: [&str; 2] = [
-    "Can't change the class of Trabano I #514 while it has a megastructure.",
-    "Can't move or copy Trabano I #514, because it has a megastructure.",
-];
+const KEEPS_CLASS: &str = "Can't change the class of Trabano I #514 while it has a megastructure.";
 
 /// The 4.6 sample with `keys` written where planet 514 names its rows.
 fn naming_514(keys: &str) -> Session {
     open_edited_sample(SAMPLE_4_6, |text, _| naming(text, 514, keys))
 }
 
-/// Planet 514 lists row 15, which stands there, so it stays in its system and keeps its class.
+/// Planet 514 lists row 15, which stands there, so it keeps its class, and goes to another system
+/// with the row and the list as it is.
 #[test]
-fn a_planet_that_lists_a_row_stays_as_it_is() {
-    let mut session = open_edited_sample(SAMPLE_4_6, |text, _| {
-        naming(text, 514, &block("999 15"));
-        row(text, 15, 514);
-    });
-    assert_refusals(&mut session, class_and_system().into_iter().zip(STAYS));
+fn a_planet_that_lists_a_row_keeps_its_class_and_takes_the_row_along() {
+    let save = || {
+        open_edited_sample(SAMPLE_4_6, |text, _| {
+            naming(text, 514, &block("999 15"));
+            row(text, 15, 514);
+        })
+    };
+    let [class, system] = class_and_system();
+    let mut session = save();
+    assert_refusals(&mut session, [(class, KEEPS_CLASS)]);
+    session.apply(system.clone()).expect("the move");
+    let planet = planet_text(&session, 514);
+    assert!(planet.contains(&list("999 15")), "{planet}");
+    let row = entity_text(&session, EntityKind::Megastructure, 15);
+    assert!(row.contains("origin=24\n"), "{row}");
+    round_trip(save(), system);
 }
 
 /// What 0.27.8 left in a list when it deleted row 999 or moved row 1 away: neither stands on
@@ -348,11 +358,13 @@ fn a_list_naming_no_row_on_the_planet_holds_nothing() {
     }
 }
 
-/// A row 0.27.8 wrote or left in the old form still holds its planet.
+/// A key 0.27.8 wrote or left in the old form keeps its planet's class, and goes with the planet.
 #[test]
-fn a_planet_naming_a_row_the_old_way_stays_as_it_is() {
-    let mut session = naming_514("\t\t\tmegastructure=999\n");
-    assert_refusals(&mut session, class_and_system().into_iter().zip(STAYS));
+fn a_planet_naming_a_row_the_old_way_keeps_its_class_and_moves() {
+    let save = || naming_514("\t\t\tmegastructure=999\n");
+    let [class, system] = class_and_system();
+    assert_refusals(&mut save(), [(class, KEEPS_CLASS)]);
+    round_trip(save(), system);
 }
 
 #[test]

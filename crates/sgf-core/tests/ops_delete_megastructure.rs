@@ -98,6 +98,19 @@ fn an_empty_dead_table_gets_both_blocks() {
     snapshot_step(&mut session, "logged_in_an_empty_table", delete(11));
 }
 
+/// Row 2, which the game would log, in a 4.5 sample without the table the log goes to.
+#[test]
+fn a_save_without_a_dead_table_loses_the_row_without_a_log() {
+    let mut session = open_4_5_edited(|text| {
+        save_on_death(text, 2);
+        let start = text.find("\ndead_mega_structure=\n").expect("the table") + 1;
+        let end = start + text[start..].find("\n}\n").expect("its end") + 3;
+        text.replace_range(start..end, "");
+    });
+    consistent_step(&mut session, "the delete", delete(2));
+    assert!(text(&session).contains("\n\t2=none\n"));
+}
+
 /// The 4.5 sample with row 16 of type `kind` at planet 517, a colony made `class` with the
 /// planet flags `flags`.
 fn at_colony(kind: &str, class: &str, flags: &[&str]) -> Session {

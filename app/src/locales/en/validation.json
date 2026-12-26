@@ -54,6 +54,7 @@
   "validation.marauder_near_seat": "Marauder clan {clan}'s home {home} is within {clearance} of the seat {seat}. Raids hit that empire first.",
   "validation.marauder_no_bases": "{home} is the marauder clan {clan} home with no outposts beside it. A clan is its home and two outposts hyperlaned to it.",
   "validation.marauder_one_base": "{home} is the marauder clan {clan} home with one outpost beside it. A clan is its home and two outposts hyperlaned to it.",
+  "validation.megastructure_away_from_planet": "{megastructure} stands in {system}, but {body}, which it is built at, is in {home}.",
   "validation.nebula_outside": "system {system} ({name}) is listed in nebula {nebula} but lies {distance} from its centre, beyond its radius {radius}",
   "validation.nebula_unlisted": "system {system} ({name}) lies {distance} from the centre of nebula {nebula} (radius {radius}) but no nebula lists it",
   "validation.out_of_bounds": "system {system} is {distance} from the centre, beyond the {limit} a system may stand (the galaxy radius is {radius})",

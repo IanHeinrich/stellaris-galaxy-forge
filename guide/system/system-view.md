@@ -173,8 +173,9 @@ month under its name. This is the base output, before your empire's
 modifiers, so the game can show a different figure.
 
 Hover over a megastructure or starbase to see its name. Click its model
-to open its page in the Inspector. To select a planet or star under a
-megastructure, click the planet or star itself or its name plate.
+to open its page in the Inspector. To select the planet or star under a
+megastructure, click the planet or star itself. You can also select the
+planet by its name plate.
 
 Right-click a megastructure to inspect it or delete it. See
 [Delete a megastructure](megastructures.md#delete-a-megastructure).

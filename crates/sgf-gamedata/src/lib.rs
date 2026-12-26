@@ -709,8 +709,15 @@ impl GameData {
             &self.layout,
             meter,
         );
-        let placed = megastructures::placed(types, &self.scripts, &self.read_classes, meter);
-        let megastructures = megastructure_offers::offered(placed, &self.scripted_triggers);
+        let placed = megastructures::placed(
+            types,
+            &self.scripts,
+            &self.read_classes,
+            &self.bypasses,
+            meter,
+        );
+        let megastructures =
+            megastructure_offers::offered(placed, &self.scripted_triggers, &self.bypasses);
         meter.tick();
         let models = &self.models;
         let planet_classes =

@@ -1,11 +1,12 @@
 //! `common/bypass`: the frame of the map's `GFX_ship_class_small` sheet each
-//! kind of bypass draws with (gateway 25, wormhole 12, L-Gate 30 in vanilla), and whether a
-//! new bypass of the kind is open.
+//! kind of bypass draws with (gateway 25, wormhole 12, L-Gate 30 in vanilla), whether a
+//! new bypass of the kind is open and whether the kind is a gateway.
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::install::script::Def;
+use crate::registries::megastructures::ADDED_BYPASSES;
 use crate::registries::registry::{FromDef, Registry};
 
 pub type Bypasses = Registry<BypassDef>;
@@ -21,6 +22,20 @@ pub struct BypassDef {
     /// `connection_type = scripted_connection`: where a bypass of this kind leads is the
     /// script's to decide, as an L-Gate's is.
     pub scripted_connection: bool,
+    /// It is a gateway: it leads to every other of its kind, `connection_type = any_other`, or
+    /// to one other, `connection_type = one_to_one`, once it is opened. A wormhole leads to one
+    /// other as well, but is always open.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub gateway: bool,
+}
+
+impl Registry<BypassDef> {
+    /// Whether the editor adds a megastructure that stands for a bypass of `kind`: one of
+    /// [`ADDED_BYPASSES`], or a gateway of any other type.
+    pub(crate) fn adds(&self, kind: &str) -> bool {
+        ADDED_BYPASSES.contains(&kind) || self.get(kind).is_some_and(|def| def.gateway)
+    }
 }
 
 impl FromDef for BypassDef {
@@ -36,6 +51,11 @@ impl FromDef for BypassDef {
                 .and_then(|n| u32::try_from(n).ok()),
             always_active: def.flag("always_active"),
             scripted_connection: def.scalar("connection_type") == Some("scripted_connection"),
+            gateway: match def.scalar("connection_type") {
+                Some("any_other") => true,
+                Some("one_to_one") => !def.flag("always_active"),
+                _ => false,
+            },
         }
     }
 }

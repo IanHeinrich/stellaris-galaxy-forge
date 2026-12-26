@@ -300,7 +300,23 @@ impl GameData {
                 &mut fresh,
             );
         }
-        if replaced.contains(&RegistryKind::Scripts) || replaced.contains(&RegistryKind::Graphics) {
+        if kinds.contains(&RegistryKind::Bypasses) {
+            let built = registry::load(&self.layout, &self.variables, &mut fresh);
+            out.bypasses = kept(
+                RegistryKind::Bypasses,
+                &self.bypasses,
+                built,
+                Bypasses::is_empty,
+                &mut replaced,
+                &mut fresh,
+            );
+        }
+        let derived_from = [
+            RegistryKind::Scripts,
+            RegistryKind::Graphics,
+            RegistryKind::Bypasses,
+        ];
+        if derived_from.iter().any(|kind| replaced.contains(kind)) {
             out.derive(&mut Meter::silent());
         }
         if replaced.contains(&RegistryKind::Scripts) {
@@ -320,17 +336,6 @@ impl GameData {
                 &self.country_types,
                 built,
                 CountryTypes::is_empty,
-                &mut replaced,
-                &mut fresh,
-            );
-        }
-        if kinds.contains(&RegistryKind::Bypasses) {
-            let built = registry::load(&self.layout, &self.variables, &mut fresh);
-            out.bypasses = kept(
-                RegistryKind::Bypasses,
-                &self.bypasses,
-                built,
-                Bypasses::is_empty,
                 &mut replaced,
                 &mut fresh,
             );

@@ -63,9 +63,6 @@ export const SETTING_WORDS_SINCE = { civilian: "3.5", all: "3.5", synth_queen: "
 /** How a 3.4 save writes `scaling` when it is off. */
 export const OLD_SCALING_OFF = "no";
 
-/** The bypass types a megastructure the editor adds or moves may stand for. */
-export const MEGASTRUCTURE_BYPASS_KINDS = ["gateway", "relay_bypass", "lgate"] as const;
-
 /** The first major version whose saves take an added system. */
 export const ADDED_SYSTEMS_FROM_MAJOR = 4;
 

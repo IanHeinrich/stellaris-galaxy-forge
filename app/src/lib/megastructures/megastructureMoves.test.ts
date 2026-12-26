@@ -40,6 +40,15 @@ describe("how a megastructure moves", () => {
     expect(megastructureMove(lgate, lgateType)).toEqual({ place: "free" });
   });
 
+  it("moves a gateway of a type of its own to any point", () => {
+    const row = megastructureSummary({ kind: "other_gateway", at: [0, 210] });
+    const type = megastructureTypeView("other_gateway", {
+      bypass_type: "other_gateway_bypass",
+      placement: { place: "free", outside_gravity_well: true },
+    });
+    expect(megastructureMove(row, type)).toEqual({ place: "free" });
+  });
+
   it("moves a structure tied to a body onto another body, a star-only type only onto a star", () => {
     const tied = megastructureSummary({ kind: "think_tank_3", planet: 5 });
     expect(megastructureMove(tied, nexus)).toEqual({
@@ -144,6 +153,7 @@ describe("how a megastructure moves", () => {
     const catapult = megastructureSummary({ kind: "quantum_catapult_3", at: [21, 21] });
     const catapultType = megastructureTypeView("quantum_catapult_3", {
       bypass_type: "quantum_catapult",
+      placement: { place: "unsupported", why: { kind: "bypass", bypass: "quantum_catapult" } },
     });
     expect(megastructureMove(catapult, catapultType)).toEqual(fixed(t(MEGASTRUCTURE_FIXED.bypass)));
     const ring = megastructureSummary({ kind: "ring_world_ruined", at: [45, 0] });

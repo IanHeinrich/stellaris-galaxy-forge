@@ -36,8 +36,17 @@ move is one edit, so one undo puts it all back.
 - A planet takes its mining or research station, its Orbital Ring and
   any fleets parked there with it. Other fleets stay where they are.
 - Planets keep their names, so Meissa II can end up in Gilprim.
-- You can't move stars, occupied planets or planets with a
-  megastructure, such as a habitat or an Arc Furnace.
+- A planet's megastructures go with it, such as a Science Nexus or a
+  ruined Orbital Ring, and any upgrade under way carries on.
+- An occupied planet stays occupied. In the system of an empire that
+  neither owns nor occupies it, the game gives it to that empire about a
+  month later. The Paste item warns you first.
+- A habitat in the old system loses a district level when a planet with
+  one of its major orbitals leaves.
+- You can't move stars.
+- You can't move a planet with an Arc Furnace, because the furnace works
+  on its whole system. Delete the Arc Furnace first, then add one in the
+  new system.
 - Ring world sections have no Cut or Copy in their menu. A ring world
   can only be deleted whole: see
   [Delete a ring world](megastructures.md#delete-a-ring-world).

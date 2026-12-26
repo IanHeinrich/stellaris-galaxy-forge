@@ -77,7 +77,9 @@ right-clicked.
 | Hyper Relay, Gateway, L-Gate | Empty space, one of each per system |
 
 A Hyper Relay links to the relays in the next systems, and a Gateway to
-every other gateway. An L-Gate is added closed and links to the
+every other gateway. The list has a second Gateway, which the game uses
+for the Treasure Hunters origin. It links to nothing until an event in
+the game links it, and it can share a system with an ordinary one. An L-Gate is added closed and links to the
 L-Cluster when the L-Gates open.
 
 A planet, moon or star can hold several megastructures, as in the game,
@@ -224,6 +226,9 @@ Distance box or its angle in degrees in the Angle box.
 <kbd>Ctrl</kbd>+<kbd>Z</kbd> moves it back.
 
 ![A Science Nexus dragged over the star Xraneax, which is ringed in red, with the reason beside it](../images/system/megastructure-drag.png)
+
+To take a megastructure to another system, [move its
+planet](copy-and-move-planets.md#move-planets-to-another-system).
 
 The modifiers and deposits it added stay where they were. Ring world
 sections, Quantum Catapults, parts of a larger structure and a finished

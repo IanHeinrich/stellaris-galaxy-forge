@@ -95,9 +95,9 @@ Two wormholes that link two systems. See [Wormholes](../edit/wormholes.md).
 ## Gateway
 
 A bypass that empires build or repair. Fleets can travel from one
-working gateway to any other. Galaxy Forge shows gateways but can't add
-or move them. See
-[Layers](../map/layers.md#every-layer).
+working gateway to any other. The Bypasses layer shows them: see
+[Layers](../map/layers.md#every-layer). To edit one in a save, see
+[Megastructures](../system/megastructures.md).
 
 ## Nebula
 

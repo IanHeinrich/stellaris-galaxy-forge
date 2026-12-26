@@ -348,3 +348,10 @@ seat, so whoever starts there takes the raids first.
 Open the system view and drag one along its orbit, or type a new angle
 on its planet page. Two planets or moons share an orbit and an angle, so
 in the game one sits on top of the other.
+
+### Megastructure in another system than its planet
+
+Move the planet to any other system, and the megastructure goes with it.
+You can then move the planet back. If you don't want the megastructure,
+delete it. The planet was moved and its megastructure stayed behind. The
+game doesn't bring the two together (tested on 4.6.2).

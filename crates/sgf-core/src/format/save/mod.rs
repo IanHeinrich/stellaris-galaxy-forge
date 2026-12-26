@@ -649,7 +649,7 @@ impl Format for Save {
     }
 
     fn issues(&self, doc: &Document, graph: &GalaxyGraph) -> Vec<Issue> {
-        validate::bypasses::shared_bypass_slots(doc, graph)
+        validate::save_issues(doc, graph)
     }
 
     fn curates_entities(&self) -> bool {

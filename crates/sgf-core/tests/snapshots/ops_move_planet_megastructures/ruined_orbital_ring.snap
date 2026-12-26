@@ -1,0 +1,81 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+Moved planet Sargas II #936 from Sargas #38 to Kazam system #216, at orbit 231, with 1 megastructure; set the inner radius of Kazam system #216 from 230 to 261
+
+--- gamestate
++++ gamestate
+@@ -31666,16 +31666,11 @@
+ 		planet=933
+ 		planet=934
+ 		planet=935
+-		planet=936
+ 		planet=937
+ 		ambient_object=
+ 		{
+ 			101 102 
+ 		}
+-		megastructures=
+-		{
+-			4 
+-		}
+ 		star_class="sc_binary_9"
+ 		hyperlane=
+ 		{
+@@ -44384,10 +44379,15 @@
+ 		planet=39
+ 		planet=40
+ 		planet=41
++		planet=936
+ 		ambient_object=
+ 		{
+ 			0 333 
+ 		}
++		megastructures=
++		{
++			4 
++		}
+ 		star_class="sc_neutron_star"
+ 		hyperlane=
+ 		{
+@@ -44441,8 +44441,8 @@
+ 		{
+ 			329 
+ 		}
+-		inner_radius=230
+-		outer_radius=330
++		inner_radius=261
++		outer_radius=361
+ 		starbases=
+ 		{
+ 			4294967295 53 
+@@ -128302,11 +128302,11 @@
+ 			binary_flags=72
+ 			coordinate=
+ 			{
+-				x=47.58375
+-				y=115.66625
+-				origin=38
++				x=87.88446
++				y=213.62893
++				origin=216
+ 			}
+-			orbit=125
++			orbit=231
+ 			last_bombardment=			"0.01.01"
+ 			planet_orbitals=
+ 			{
+@@ -1400704,9 +1400704,9 @@
+ 		type="orbital_ring_ruined"
+ 		coordinate=
+ 		{
+-			x=47.58375
+-			y=115.66625
+-			origin=38
++			x=87.88446
++			y=213.62893
++			origin=216
+ 		}
+ 		planet=936
+ 		orbitals=

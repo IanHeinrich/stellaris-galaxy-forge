@@ -17,7 +17,8 @@ use crate::session::Session;
 /// The `megastructures` table.
 pub(crate) const MEGASTRUCTURES: Table = Table::Entity(EntityKind::Megastructure);
 
-/// The bypass types a row the editor adds or moves may stand for: those tried in game.
+/// The bypass types a row the editor adds or moves may stand for whatever the install says:
+/// those tried in game. A type the install says is a gateway may be added, moved and deleted too.
 pub const BYPASS_KINDS: [&str; 3] = [GATEWAY, RELAY, LGATE];
 /// The bypass types a row the editor deletes may stand for: those whose row links nothing
 /// but the row, or a gateway's or relay's partners.
@@ -26,6 +27,12 @@ pub(crate) const GATEWAY: &str = "gateway";
 pub(crate) const RELAY: &str = "relay_bypass";
 pub(crate) const LGATE: &str = "lgate";
 pub(crate) const QUANTUM_CATAPULT: &str = "quantum_catapult";
+
+/// Whether a row standing for a bypass of type `kind` can be added, moved or deleted: `kind` is
+/// one of `tried`, or the install says it is a gateway.
+pub(crate) fn takes_bypass(s: &Session, tried: &[&str], kind: &str) -> bool {
+    tried.contains(&kind) || s.ring_world_types().is_gateway(kind)
+}
 
 /// The system flag a system needs for a bypass of type `kind` in it to work.
 pub(crate) fn system_flag(kind: &str) -> Option<&'static str> {

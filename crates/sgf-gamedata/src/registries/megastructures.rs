@@ -506,7 +506,7 @@ pub enum Placement {
 #[serde(tag = "kind", rename_all = "snake_case")]
 #[ts(export, rename = "MegastructureUnsupported")]
 pub enum Unsupported {
-    /// It stands for a bypass other than a gateway, a relay or an L-Gate.
+    /// It stands for a bypass that is no gateway, relay or L-Gate.
     Bypass { bypass: String },
     /// A ring world past its site, which the game writes as several rows and planets.
     RingWorld,
@@ -527,7 +527,8 @@ pub enum Unsupported {
 /// The bypass type a relay stands for.
 pub const RELAY_BYPASS: &str = "relay_bypass";
 
-/// The bypass types a row the editor adds may stand for, as the core adds them.
+/// The bypass types a row the editor adds may stand for whatever the install says of them, as
+/// the core adds them.
 pub use sgf_core::format::save::BYPASS_KINDS as ADDED_BYPASSES;
 
 /// Where a type is placed when it is built: `build_type`, or `outside_gravity_well` for the

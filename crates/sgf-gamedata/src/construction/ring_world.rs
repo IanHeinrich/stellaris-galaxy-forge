@@ -114,13 +114,27 @@ pub fn quadrants(gd: &GameData, key: &str) -> Option<usize> {
         .max()
 }
 
-/// The install's word on which megastructure types make up a ring world, for the session:
-/// every type it defines, with the registry's [`MegastructureDef::ring_world`].
+/// The install's word on megastructure types, for the session: every type it defines, with the
+/// registry's [`MegastructureDef::ring_world`], those whose construction
+/// [`reaches its system`](crate::construction::Construction::reaches_system), and the bypass
+/// types that are gateways.
 pub fn ring_world_types(gd: &GameData) -> RingWorldTypes {
     RingWorldTypes::new(
         gd.megastructures
             .iter()
             .map(|def| (def.key.clone(), def.ring_world)),
+    )
+    .with_system_wide(
+        gd.megastructures
+            .iter()
+            .filter(|def| def.construction.reaches_system())
+            .map(|def| def.key.clone()),
+    )
+    .with_gateways(
+        gd.bypasses
+            .iter()
+            .filter(|def| def.gateway)
+            .map(|def| def.key.clone()),
     )
 }
 
