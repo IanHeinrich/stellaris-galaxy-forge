@@ -17,6 +17,10 @@ pub struct Capabilities {
     pub empires: bool,
     /// Planets, stations and fleets: the details projection and the inspector's tabs.
     pub details: bool,
+    /// The pages of systems and planets show colonies and their pops, which bodies are moons,
+    /// rings, and which fleets are military. A save from before 4.0 has them, and they aren't
+    /// read.
+    pub colonies: bool,
     /// Lanes carry a `length`, so the length ops and the stale-lane marks apply.
     pub lane_lengths: bool,
     pub nebulae: bool,

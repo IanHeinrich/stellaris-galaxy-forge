@@ -115,6 +115,22 @@ If you didn't expect this,
 [report a bug](../reference/report-a-bug.md) with that
 save and the issue's text.
 
+### Part of the save can't be read
+
+Load the save in Stellaris and save it again there, then open the new
+save. This part is damaged, or written in a way Galaxy Forge doesn't know.
+The map and the pages leave it out and show the rest, and it stays in the
+file as it was. If the issue is still there after that,
+[report a bug](../reference/report-a-bug.md) with the save.
+
+You can edit everything else. An edit that would have to change the part
+itself is refused, such as deleting a system with a fleet in it that can't
+be read.
+
+A system whose position can't be read stands at the galaxy's centre. Move
+it to give it a new position. Until then it gets no new hyperlanes, and
+moving, turning or joining several systems at once leaves it out.
+
 ## Positions and space
 
 ### System far outside the galaxy edge

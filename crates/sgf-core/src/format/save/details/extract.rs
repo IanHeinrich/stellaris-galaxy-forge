@@ -3,32 +3,32 @@
 //! Save keys are kept as written (`d_energy_5`, `pc_continental`); turning them into what
 //! the UI shows is [`super::resolve`]'s job.
 
-use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 
+use super::fleets::{ShipSizes, fleet_summary};
 use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::system::RING_FLAG;
 use crate::entity::facts;
 use crate::entity::facts::planet::{BodyRole, PlanetFacts};
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row, rows};
+use crate::format::save::added::{Table, each_row, row};
 use crate::format::save::galaxy::bodies::planet_ids;
-use crate::format::save::galaxy::bypasses::{NATURAL, natural_wormholes};
+use crate::format::save::galaxy::bypasses::{NATURAL, readable_wormholes};
 use crate::format::save::galaxy::fleets;
-use crate::format::save::galaxy::starbases::{station, station_ship};
+use crate::format::save::galaxy::starbases::{station_fleet, station_ship};
 use crate::format::save::system_spec::BeltSpec;
 use crate::format::save::{dig_sites, orbital_lines, read_spec};
 use crate::format::save::{planet_statement, system_statement};
+use crate::keys;
 use crate::overlay::Anchor;
-use crate::projections::galaxy::{GalaxyGraph, ProjectionError, StarClasses};
+use crate::projections::galaxy::{GalaxyGraph, ProjectionError, Skipped, StarClasses};
 use crate::projections::name::NameTemplate;
 use crate::projections::read::{self, RawCountry, current_entity};
 use crate::views::Flag;
 use crate::views::details::{
-    ArchaeologySite, FleetSummary, MegastructureSummary, OrbitLine, ShipSizeCount, WormholeSummary,
+    ArchaeologySite, FleetSummary, MegastructureSummary, OrbitLine, WormholeSummary,
 };
-use crate::{as_u32, keys};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct RawSystemDetails {
@@ -162,10 +162,12 @@ impl Countries {
         &mut self,
         doc: &Document,
         ids: impl IntoIterator<Item = u32>,
-    ) -> Result<HashSet<u32>, ProjectionError> {
+        skipped: &mut Skipped,
+    ) -> HashSet<u32> {
         let mut moved = HashSet::new();
         for id in ids {
-            let country = row(doc, Table::Entity(EntityKind::Country), id)?;
+            let country = row(doc, Table::Entity(EntityKind::Country), id);
+            let country = skipped.keep(country).flatten();
             let now = country.and_then(|c| read::scalar_u32(&c.node, keys::CAPITAL, c.src));
             let was = match now {
                 Some(colony) => self.capitals.insert(id, colony),
@@ -175,7 +177,7 @@ impl Countries {
                 moved.extend(was.into_iter().chain(now));
             }
         }
-        Ok(moved)
+        moved
     }
 }
 
@@ -193,7 +195,7 @@ fn colony_pops(doc: &Document, id: u32) -> Result<Option<u32>, ProjectionError> 
 }
 
 /// Entity `id` of `section` as the file was opened with it; `None` for a tombstone.
-fn loaded<'d>(
+pub(super) fn loaded<'d>(
     doc: &'d Document,
     section: &'static str,
     id: u32,
@@ -206,7 +208,7 @@ fn loaded<'d>(
 }
 
 /// Entity `id` of `kind` as an op added it, or else as [`loaded`] from `section`.
-fn loaded_or_added<'d>(
+pub(super) fn loaded_or_added<'d>(
     doc: &'d Document,
     kind: EntityKind,
     section: &'static str,
@@ -218,64 +220,24 @@ fn loaded_or_added<'d>(
     }
 }
 
-/// The `ship_size` of each ship asked for, through
-/// `ships.<id>.ship_design_implementation` → `ship_design.<id>.growth_stages`.
-struct ShipSizes<'d> {
-    doc: &'d Document,
-    /// The sizes of the growth stages of each design a ship asked for is built to.
-    stages: HashMap<u32, Vec<String>>,
-}
-
-impl ShipSizes<'_> {
-    fn of(&mut self, ship: u32) -> Result<Option<String>, ProjectionError> {
-        let Some((node, src)) = loaded_or_added(self.doc, EntityKind::Ship, keys::SHIPS, ship)?
-        else {
-            return Ok(None);
-        };
-        let Some(implementation) = node.find(keys::SHIP_DESIGN_IMPLEMENTATION, src) else {
-            return Ok(None);
-        };
-        let Some(design) = read::scalar_u32(implementation, keys::DESIGN, src) else {
-            return Ok(None);
-        };
-        let stages = match self.stages.entry(design) {
-            Entry::Occupied(known) => known.into_mut(),
-            Entry::Vacant(unknown) => unknown.insert(growth_stages(self.doc, design)?),
-        };
-        let stage = read::scalar_u32(implementation, keys::GROWTH_STAGE, src).unwrap_or(0);
-        let stage = usize::try_from(stage).unwrap_or(0);
-        Ok(stages.get(stage).or_else(|| stages.first()).cloned())
-    }
-}
-
-/// The `ship_size` of each growth stage of design `id`.
-fn growth_stages(doc: &Document, id: u32) -> Result<Vec<String>, ProjectionError> {
-    let Some((node, src)) = loaded(doc, keys::SHIP_DESIGN, id)? else {
-        return Ok(Vec::new());
-    };
-    let Some(stages) = node.find(keys::GROWTH_STAGES, src) else {
-        return Ok(Vec::new());
-    };
-    Ok(stages
-        .children()
-        .iter()
-        .filter_map(|stage| Some(read::scalar(stage, keys::SHIP_SIZE, src)?.to_owned()))
-        .collect())
-}
-
 /// Each of `statements`, entities of `planets.planet` in file order, as it now stands, filed
-/// under its `coordinate.origin`; returns planet id → system id.
+/// under its `coordinate.origin`; returns planet id → system id. `listed` is the system that
+/// lists each planet.
 pub(super) fn planets(
     doc: &Document,
     statements: Vec<(u32, Anchor)>,
+    listed: &HashMap<u32, u32>,
     countries: &Countries,
     stars: &StarClasses,
     by_system: &mut HashMap<u32, RawSystemDetails>,
-) -> Result<HashMap<u32, u32>, ProjectionError> {
+    skipped: &mut Skipped,
+) -> HashMap<u32, u32> {
     let capitals: HashSet<u32> = countries.capitals.values().copied().collect();
     let mut planet_system = HashMap::new();
     for (id, anchor) in statements {
-        let Some((node, src)) = current_entity(doc, keys::PLANETS, u64::from(id), anchor)? else {
+        let read = current_entity(doc, keys::PLANETS, u64::from(id), anchor);
+        let system = listed.get(&id).map(std::slice::from_ref);
+        let Some((node, src)) = skipped.keep_in(system.unwrap_or_default(), read).flatten() else {
             continue;
         };
         let planet = facts::planet::read(doc, &node, src);
@@ -296,7 +258,8 @@ pub(super) fn planets(
             .owner
             .and_then(|o| countries.cultures.get(&o).cloned());
         for &deposit in &planet.deposits {
-            let Some(kind) = deposit_kind(doc, deposit)? else {
+            let kind = skipped.keep_in(&[origin], deposit_kind(doc, deposit));
+            let Some(kind) = kind.flatten() else {
                 continue;
             };
             match raw.deposits.iter_mut().find(|(k, _)| *k == kind) {
@@ -305,11 +268,12 @@ pub(super) fn planets(
             }
         }
         if let Some(colony) = planet.colony {
-            raw.pops = colony_pops(doc, colony)?.unwrap_or(0);
+            let pops = skipped.keep_in(&[origin], colony_pops(doc, colony));
+            raw.pops = pops.flatten().unwrap_or(0);
         }
         details.planets.push(raw);
     }
-    Ok(planet_system)
+    planet_system
 }
 
 /// The modifier names of `node`'s permanent `timed_modifier.items` (negative `days`).
@@ -382,7 +346,8 @@ pub(super) struct PlanetAlone {
 }
 
 /// Planet `id` and the moons its entity lists, as their entities now read, with what other
-/// tables say of them left empty; `None` when the save holds no such planet.
+/// tables say of them left empty; `None` when the save holds no such planet. A moon that can't be
+/// read is left out.
 pub(super) fn planet_alone(
     doc: &Document,
     id: u32,
@@ -396,13 +361,14 @@ pub(super) fn planet_alone(
     };
     let facts = facts::planet::read(doc, &node, src);
     let primary = match facts.origin {
-        Some(system) => primary_of(doc, system)?,
+        Some(system) => primary_of(doc, system).ok().flatten(),
         None => None,
     };
     let role = facts.role(primary == Some(id), stars);
     let mut planets = vec![raw_planet(id, &facts, &node, src, role)];
     for moon in read::ids(&node, keys::MOONS, src) {
-        planets.extend(planet(doc, moon, primary == Some(moon), stars)?);
+        let moon = planet(doc, moon, primary == Some(moon), stars);
+        planets.extend(moon.ok().flatten());
     }
     Ok(Some(PlanetAlone {
         origin: facts.origin,
@@ -417,34 +383,42 @@ pub(super) fn megastructures(
     graph: &GalaxyGraph,
     countries: &Countries,
     by_system: &mut HashMap<u32, RawSystemDetails>,
-) -> Result<(), ProjectionError> {
-    for row in rows(doc, Table::Entity(EntityKind::Megastructure))? {
-        let mega = facts::megastructure::read(&row.node, row.src);
-        let Some(origin) = mega.origin else {
-            continue;
-        };
-        let Some(details) = by_system.get_mut(&origin) else {
-            continue;
-        };
-        let owner = graph.megastructure_owner(Some(origin), mega.owner);
-        let culture = mega
-            .graphical_culture
-            .or_else(|| owner.and_then(|owner| countries.cultures.get(&owner).cloned()));
-        details.megastructures.push(MegastructureSummary {
-            id: row.id,
-            kind: mega.kind,
-            owner,
-            planet: mega.planet,
-            at: mega.at,
-            culture,
-            made_body: match mega.planet {
-                Some(planet) => made_by_megastructure(doc, planet)?,
-                None => false,
-            },
-            spawn: None,
-        });
-    }
-    Ok(())
+    skipped: &mut Skipped,
+) {
+    each_row(
+        doc,
+        EntityKind::Megastructure.into(),
+        skipped,
+        |row, skipped| {
+            let mega = facts::megastructure::read(&row.node, row.src);
+            let Some(origin) = mega.origin else {
+                return;
+            };
+            let Some(details) = by_system.get_mut(&origin) else {
+                return;
+            };
+            let owner = graph.megastructure_owner(Some(origin), mega.owner);
+            let culture = mega
+                .graphical_culture
+                .or_else(|| owner.and_then(|owner| countries.cultures.get(&owner).cloned()));
+            details.megastructures.push(MegastructureSummary {
+                id: row.id,
+                kind: mega.kind,
+                owner,
+                planet: mega.planet,
+                at: mega.at,
+                culture,
+                made_body: match mega.planet {
+                    Some(planet) => {
+                        let made = made_by_megastructure(doc, planet);
+                        skipped.keep_in(&[origin], made).unwrap_or(false)
+                    }
+                    None => false,
+                },
+                spawn: None,
+            });
+        },
+    );
 }
 
 /// Whether a megastructure made planet `id`.
@@ -462,8 +436,9 @@ pub(super) fn sites(
     doc: &Document,
     planet_system: &HashMap<u32, u32>,
     by_system: &mut HashMap<u32, RawSystemDetails>,
-) -> Result<(), ProjectionError> {
-    for (_, site) in dig_sites::sites(doc)? {
+    skipped: &mut Skipped,
+) {
+    for site in dig_sites::readable(doc, skipped) {
         let Some(planet) = site.planet else {
             continue;
         };
@@ -479,132 +454,42 @@ pub(super) fn sites(
             planet,
         });
     }
-    Ok(())
-}
-
-/// A fleet system `system` lists but the `fleet` table lacks is still present, as an empty one.
-fn fleet_summary(
-    doc: &Document,
-    system: u32,
-    fleet: u32,
-    owner: Option<u32>,
-    ship_sizes: &mut ShipSizes<'_>,
-) -> Result<FleetSummary, ProjectionError> {
-    let mut summary = FleetSummary {
-        id: fleet,
-        name: NameTemplate::default(),
-        name_key: String::new(),
-        owner,
-        military: false,
-        military_power: 0.0,
-        ships: 0,
-        planet_killer: false,
-        disabled_ships: 0,
-        ship_sizes: Vec::new(),
-        order: None,
-        works: Vec::new(),
-        at: None,
-        heading: None,
-        boss: false,
-        station: false,
-        orbits: None,
-    };
-    let Some(anchor) = fleets::record(doc, EntityKind::Fleet, fleet) else {
-        return Ok(summary);
-    };
-    let Some((node, src)) = current_entity(doc, keys::FLEET, u64::from(fleet), anchor)? else {
-        return Ok(summary);
-    };
-    place(&mut summary, fleets::movement(&node, src, system));
-    let facts = facts::fleet::read(&node, src);
-    summary.boss = facts.boss;
-    summary.station = facts.station;
-    summary.name = facts.name;
-    summary.name_key = facts.name_key;
-    summary.military = facts.military;
-    summary.military_power = facts.military_power;
-    summary.disabled_ships = facts.disabled_ships;
-    summary.order = facts.order.map(|o| o.key);
-    let ships = facts.ships;
-    summary.ships = as_u32(ships.len());
-    for &ship in &ships {
-        let Some(key) = ship_sizes.of(ship)? else {
-            continue;
-        };
-        match summary.ship_sizes.iter_mut().find(|s| s.key == key) {
-            Some(size) => size.count += 1,
-            None => summary.ship_sizes.push(ShipSizeCount { key, count: 1 }),
-        }
-    }
-    if summary.military_power == 0.0 {
-        summary.planet_killer = ships.iter().any(|&ship| carries_planet_killer(doc, ship));
-    }
-    Ok(summary)
-}
-
-fn place(summary: &mut FleetSummary, movement: fleets::Movement) {
-    summary.at = movement.at;
-    summary.heading = movement.heading;
-    summary.orbits = movement.orbits;
-}
-
-/// Read again where each of system `id`'s fleets stands, from the bytes now standing for it.
-pub(super) fn refresh_fleets(
-    doc: &Document,
-    id: u32,
-    details: &mut RawSystemDetails,
-) -> Result<(), ProjectionError> {
-    for fleet in &mut details.fleets {
-        let Some(anchor) = fleets::record(doc, EntityKind::Fleet, fleet.id) else {
-            continue;
-        };
-        if let Some((node, src)) = current_entity(doc, keys::FLEET, u64::from(fleet.id), anchor)? {
-            place(fleet, fleets::movement(&node, src, id));
-        }
-    }
-    Ok(())
-}
-
-/// Whether the ship entity's text names a `PLANET_KILLER` component slot.
-fn carries_planet_killer(doc: &Document, ship: u32) -> bool {
-    fleets::record(doc, EntityKind::Ship, ship)
-        .and_then(|anchor| doc.current(anchor).ok())
-        .is_some_and(|text| memchr::memmem::find(text, b"PLANET_KILLER").is_some())
 }
 
 /// Each system's starbases, fleets, belts and `inner_radius`, in one pass over the bytes
 /// now standing for its `galactic_object` entry: an added or rerolled system's facts are
 /// only in the bytes the op wrote. Starbases and fleets are read through the
-/// `starbase_mgr`, `ships` and `fleet` tables.
+/// `starbase_mgr`, `ships` and `fleet` tables. Returns the system that lists each planet.
 pub(super) fn present(
     doc: &Document,
     graph: &GalaxyGraph,
     by_system: &mut HashMap<u32, RawSystemDetails>,
-) -> Result<(), ProjectionError> {
+    skipped: &mut Skipped,
+) -> HashMap<u32, u32> {
+    let mut listed = HashMap::new();
     let fleet_owner = graph.owners.fleet_owners();
-    let mut ship_sizes = ShipSizes {
-        doc,
-        stages: HashMap::new(),
-    };
+    let mut ship_sizes = ShipSizes::new(doc);
     for (&id, details) in by_system.iter_mut() {
         let Some(anchor) = system_statement(doc, id) else {
             continue;
         };
-        let Some((node, entity_src)) =
-            current_entity(doc, keys::GALACTIC_OBJECT, u64::from(id), anchor)?
-        else {
+        let read = current_entity(doc, keys::GALACTIC_OBJECT, u64::from(id), anchor);
+        let Some((node, entity_src)) = skipped.keep(read).flatten() else {
             continue;
         };
+        let planets = planet_ids(&node, entity_src);
+        listed.extend(planets.into_iter().map(|planet| (planet, id)));
         let system = facts::system::read(&node, entity_src);
-        read_geometry(doc, details, &node, entity_src)?;
+        read_geometry(doc, id, details, &node, entity_src, skipped);
         for starbase in system.starbases {
-            let Some(station) = read::station(doc, starbase)? else {
+            let station = skipped.keep_in(&[id], read::station(doc, starbase));
+            let Some(station) = station.flatten() else {
                 continue;
             };
-            let ship = match station.ship {
-                Some(ship) => station_ship(doc, ship)?,
-                None => None,
-            };
+            let ship = station.ship.and_then(|ship| {
+                let read = station_ship(doc, ship);
+                skipped.keep_in(&[id], read).flatten()
+            });
             let fleet = ship
                 .as_ref()
                 .and_then(|(s, src)| read::scalar_u32(s, keys::FLEET, src));
@@ -640,12 +525,11 @@ pub(super) fn present(
         }
         for fleet in system.fleet_presence {
             let owner = fleet_owner.get(&fleet).copied();
-            details
-                .fleets
-                .push(fleet_summary(doc, id, fleet, owner, &mut ship_sizes)?);
+            let summary = fleet_summary(doc, id, fleet, owner, &mut ship_sizes, skipped);
+            details.fleets.push(summary);
         }
     }
-    Ok(())
+    listed
 }
 
 /// The first body system `id`'s entry now lists, which it is centred on.
@@ -665,15 +549,18 @@ pub(super) fn refresh_geometry(
     doc: &Document,
     id: u32,
     details: &mut RawSystemDetails,
-) -> Result<(), ProjectionError> {
+    skipped: &mut Skipped,
+) {
     let Some(anchor) = system_statement(doc, id) else {
-        return Ok(());
+        return;
     };
-    if let Some((node, src)) = current_entity(doc, keys::GALACTIC_OBJECT, u64::from(id), anchor)? {
-        read_geometry(doc, details, &node, src)?;
+    skipped.forget_entry(keys::GALACTIC_OBJECT, id);
+    let read = current_entity(doc, keys::GALACTIC_OBJECT, u64::from(id), anchor);
+    if let Some((node, src)) = skipped.keep(read).flatten() {
+        read_geometry(doc, id, details, &node, src, skipped);
     }
     for wormhole in &mut details.wormholes {
-        let Some(row) = row(doc, NATURAL, wormhole.id)? else {
+        let Some(row) = skipped.keep(row(doc, NATURAL, wormhole.id)).flatten() else {
             continue;
         };
         if let Ok((x, y)) = read::coordinate(&row.node, row.src) {
@@ -681,7 +568,6 @@ pub(super) fn refresh_geometry(
             wormhole.y = y;
         }
     }
-    Ok(())
 }
 
 /// Where fleet `fleet` stands in system `system`: `None` when it is gone or stands elsewhere.
@@ -697,14 +583,12 @@ pub(super) fn refresh_starbases(
     doc: &Document,
     id: u32,
     details: &mut RawSystemDetails,
-) -> Result<(), ProjectionError> {
+    skipped: &mut Skipped,
+) {
     for starbase in &mut details.starbases {
-        let station = station(doc, starbase.id)?;
-        starbase.at = station
-            .and_then(|station| station.fleet)
-            .and_then(|fleet| standing(doc, fleet, id));
+        let fleet = skipped.keep_in(&[id], station_fleet(doc, starbase.id));
+        starbase.at = fleet.flatten().and_then(|fleet| standing(doc, fleet, id));
     }
-    Ok(())
 }
 
 /// Read again the point of each of the system's megastructures tied to a body of `bodies`,
@@ -713,26 +597,28 @@ pub(super) fn refresh_megastructures(
     doc: &Document,
     bodies: &[u32],
     details: &mut RawSystemDetails,
-) -> Result<(), ProjectionError> {
+    skipped: &mut Skipped,
+) {
     let tied = details
         .megastructures
         .iter_mut()
         .filter(|m| m.planet.is_some_and(|p| bodies.contains(&p)));
     for mega in tied {
-        if let Some(row) = row(doc, Table::Entity(EntityKind::Megastructure), mega.id)? {
+        let row = row(doc, Table::Entity(EntityKind::Megastructure), mega.id);
+        if let Some(row) = skipped.keep(row).flatten() {
             mega.at = read::coordinate(&row.node, row.src).ok();
         }
     }
-    Ok(())
 }
 
-/// Every natural wormhole the save holds, filed under the system it stands in.
+/// Every natural wormhole that can be read, filed under the system it stands in.
 pub(super) fn wormholes(
     doc: &Document,
     graph: &GalaxyGraph,
     by_system: &mut HashMap<u32, RawSystemDetails>,
-) -> Result<(), ProjectionError> {
-    for wormhole in natural_wormholes(doc, &graph.systems)? {
+    skipped: &mut Skipped,
+) {
+    for wormhole in readable_wormholes(doc, &graph.systems, skipped) {
         if let Some(details) = by_system.get_mut(&wormhole.system) {
             details.wormholes.push(WormholeSummary {
                 id: wormhole.id,
@@ -744,23 +630,38 @@ pub(super) fn wormholes(
             });
         }
     }
-    Ok(())
 }
 
-/// The belts, `inner_radius` and orbit lines the system's entry `node` lists. A belt list
-/// with a radius that cannot be read leaves the system without belts.
+/// The belts, `inner_radius` and orbit lines that `node`, the entry of system `id`, lists.
 fn read_geometry(
     doc: &Document,
+    id: u32,
     details: &mut RawSystemDetails,
     node: &Node,
     src: &[u8],
-) -> Result<(), ProjectionError> {
+    skipped: &mut Skipped,
+) {
     details.inner_radius = read::scalar_f64(node, keys::INNER_RADIUS, src);
-    details.belts = read_spec::belts_in(node, src).unwrap_or_default();
+    details.belts.clear();
+    for (belt, unread) in read_spec::each_belt(node, src) {
+        details.belts.push(belt);
+        if let Some(reason) = unread {
+            let error = ProjectionError::EntityField {
+                section: keys::GALACTIC_OBJECT,
+                id: u64::from(id),
+                reason: format!("{}: {reason}", keys::ASTEROID_BELTS),
+            };
+            skipped.list_in(&[id], error);
+        }
+    }
     details.primary = planet_ids(node, src).first().copied();
-    details.orbit_lines = orbital_lines::of_system(doc, node, src)?
+    details.orbit_lines = orbital_lines::listed(node, src)
         .into_iter()
+        .filter_map(|line| {
+            skipped
+                .keep_in(&[id], orbital_lines::entry(doc, line))
+                .flatten()
+        })
         .map(|stood| stood.line)
         .collect();
-    Ok(())
 }

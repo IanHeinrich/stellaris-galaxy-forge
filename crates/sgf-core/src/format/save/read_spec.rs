@@ -20,21 +20,33 @@ pub(crate) fn belts(doc: &Document, id: u32) -> Result<Vec<BeltSpec>, OpError> {
 
 /// The belts a parsed system entry lists, in order; the reason when a belt's radius
 /// cannot be read.
-pub(crate) fn belts_in(node: &Node, src: &[u8]) -> Result<Vec<BeltSpec>, String> {
-    let Some(block) = node.find(keys::ASTEROID_BELTS, src) else {
-        return Ok(Vec::new());
-    };
-    block
-        .children()
-        .iter()
-        .filter(|belt| belt.key.is_none())
-        .map(|belt| {
-            Ok(BeltSpec {
-                kind: read::text(belt, keys::TYPE, src),
-                inner_radius: read::required(belt, keys::INNER_RADIUS, src)?,
-            })
+fn belts_in(node: &Node, src: &[u8]) -> Result<Vec<BeltSpec>, String> {
+    each_belt(node, src)
+        .map(|(belt, unread)| match unread {
+            None => Ok(belt),
+            Some(reason) => Err(reason),
         })
         .collect()
+}
+
+/// Each belt a parsed system entry lists, in order. One whose radius cannot be read has the
+/// radius 0, with the reason: an edit names a belt by its place in the list, so none is left out.
+pub(crate) fn each_belt<'n>(
+    node: &'n Node,
+    src: &'n [u8],
+) -> impl Iterator<Item = (BeltSpec, Option<String>)> + 'n {
+    let belts = node
+        .find(keys::ASTEROID_BELTS, src)
+        .map_or(&[][..], Node::children);
+    belts.iter().filter(|belt| belt.key.is_none()).map(|belt| {
+        let radius = read::number(belt, keys::INNER_RADIUS, src);
+        let (inner_radius, unread) = match radius {
+            Ok(radius) => (radius, None),
+            Err(reason) => (0.0, Some(reason)),
+        };
+        let kind = read::text(belt, keys::TYPE, src);
+        (BeltSpec { kind, inner_radius }, unread)
+    })
 }
 
 /// The planets system `id`'s entry lists, star first.

@@ -1,7 +1,7 @@
 //! The two fixtures built to raise as many findings as one document can, so every kind the
 //! Issues tab shows has something real behind it. `issues.sav` carries the faults a save can
 //! hold, including the three no op can write; `issues.paint.txt` carries the Paint a Galaxy
-//! ones. Between them they cover every code but the eight that a plain open of one stored file
+//! ones. Between them they cover every code but the nine that a plain open of one stored file
 //! cannot raise: `disconnected` needs an edit in the session, `export_dropped` and
 //! `home_initializer` are made at export, `fe_zone_no_automatic` cannot share a file with the
 //! other zone codes, `bodies_overlap` reads the system details, which an open does not build,
@@ -318,7 +318,7 @@ fn warm_details_returns_the_overlap_after_a_move() {
 }
 
 /// The codes a plain open of one stored file cannot raise, as the module doc explains.
-const RAISED_ELSEWHERE: [&str; 8] = [
+const RAISED_ELSEWHERE: [&str; 9] = [
     "disconnected",
     "export_dropped",
     "home_initializer",
@@ -327,6 +327,7 @@ const RAISED_ELSEWHERE: [&str; 8] = [
     "bypass_slot_shared",
     "reference_broken",
     "reference_mismatch",
+    "entry_skipped",
 ];
 
 #[test]

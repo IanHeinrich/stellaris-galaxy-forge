@@ -52,8 +52,11 @@ pub(super) fn mark_stale(systems: &mut HashMap<u32, SystemNode>, ids: &[u32]) {
                 .iter()
                 .map(|lane| {
                     lane.to != system.id
+                        && system.knows_place()
+                        && !system.unread.lengths.contains(&lane.to)
                         && systems.get(&lane.to).is_some_and(|other| {
-                            lane.length != lane_length(system.position(), other.position())
+                            other.knows_place()
+                                && lane.length != lane_length(system.position(), other.position())
                         })
                 })
                 .collect();
@@ -78,6 +81,18 @@ pub struct FeLinkFlags {
     pub custom: bool,
     pub id: Option<u8>,
     pub to: Vec<u8>,
+}
+
+/// The parts of a save system's entry that can't be read.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UnreadParts {
+    /// Why its `coordinate` gives no point. Nobody knows where the system stands, and its `x`
+    /// and `y` are 0.
+    pub position: Option<String>,
+    /// The systems its lanes with no readable `length` lead to. Such a lane has the length 0.
+    pub lengths: Vec<u32>,
+    /// How many of its `hyperlane` entries name no system, which leaves them out of `lanes`.
+    pub lanes: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -150,6 +165,10 @@ pub struct SystemNode {
     #[serde(skip)]
     #[ts(skip)]
     pub position_unread: Option<String>,
+    /// The parts of a save system's entry that can't be read; none for a scenario.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub unread: UnreadParts,
     /// How many `effect` blocks the scenario statement holds; the game runs only the last.
     /// Always 0 for a save.
     #[serde(skip)]
@@ -193,6 +212,12 @@ pub struct SystemBody {
 }
 
 impl SystemNode {
+    /// Whether the document says where the system stands. When it doesn't, nothing may be worked
+    /// out from [`Self::position`].
+    pub fn knows_place(&self) -> bool {
+        self.unread.position.is_none()
+    }
+
     /// Where the system stands.
     pub fn position(&self) -> (f64, f64) {
         (self.x, self.y)

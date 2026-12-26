@@ -256,6 +256,12 @@ const COPY: Record<AppIssueCode, IssueKeys> = {
     fix: "issues.reference_mismatch.fix",
     detail: true,
   },
+  entry_skipped: {
+    title: "issues.entry_skipped.title",
+    why: "issues.entry_skipped.why",
+    fix: "issues.entry_skipped.fix",
+    detail: true,
+  },
 };
 
 export const ISSUE_CODES = Object.keys(COPY) as AppIssueCode[];

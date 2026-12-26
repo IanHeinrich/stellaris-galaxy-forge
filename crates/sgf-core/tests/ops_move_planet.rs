@@ -2,7 +2,7 @@
 //! diff, where the bodies read back, the colony lists, byte-exact undo, and what is refused.
 
 use sgf_core::format::save::details::RawPlanet;
-use sgf_core::ops::{Op, OpError};
+use sgf_core::ops::{Op, OpError, Subject};
 use sgf_core::session::Session;
 use sgf_core::views::OrbitPlacement;
 
@@ -177,6 +177,27 @@ fn a_planet_with_a_colonised_moon_moves_between_its_owners_systems() {
 #[test]
 fn a_colonised_moon_moves_outside_its_owners_systems() {
     round_trip(open(), move_planet(59, 0));
+}
+
+/// Moon 61 holds the capital of country 3, in system 189.
+#[test]
+fn an_empires_capital_system_follows_the_planet_it_is_on() {
+    let mut session = open();
+    let capital = |session: &Session| {
+        let countries = &session.graph().countries;
+        let country = countries.iter().find(|country| country.id == 3);
+        country.expect("country 3").capital_system
+    };
+    assert_eq!(capital(&session), Some(189));
+
+    let moved = session.apply(move_planet(59, 0)).expect("move planet 59");
+    assert_eq!(capital(&session), Some(0), "the move");
+    assert!(moved.subjects.contains(&Subject::Country(3)), "{moved:?}");
+
+    session.undo().expect("undo").expect("a move to undo");
+    assert_eq!(capital(&session), Some(189), "the undo");
+    session.redo().expect("redo").expect("a move to redo");
+    assert_eq!(capital(&session), Some(0), "the redo");
 }
 
 /// System 216 of the 4.5 sample with its `planet=` lines taken out.

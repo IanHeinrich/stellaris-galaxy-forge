@@ -150,6 +150,7 @@ export const SEAT_START: Record<ScenarioProfile, string> = { plain: "file.export
 export const SAVE_CAPABILITIES: Capabilities = {
   empires: true,
   details: true,
+  colonies: true,
   lane_lengths: true,
   nebulae: true,
   nebula_turbulence: true,
@@ -215,6 +216,7 @@ export const SAVE_CAPABILITIES: Capabilities = {
 export const SCENARIO_CAPABILITIES: Capabilities = {
   empires: true,
   details: false,
+  colonies: false,
   lane_lengths: false,
   nebulae: true,
   nebula_turbulence: false,

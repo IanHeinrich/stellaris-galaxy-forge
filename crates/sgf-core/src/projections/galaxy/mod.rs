@@ -13,6 +13,7 @@ mod lgate;
 pub mod marauder;
 mod nebulae;
 mod owners;
+mod skipped;
 mod spawn;
 mod systems;
 mod waylines;
@@ -35,16 +36,19 @@ pub use bypasses::BypassLink;
 use connectivity::membership;
 pub use countries::{CountryNode, FlagRef};
 pub use lgate::{LGate, LGateOutcome};
-pub(crate) use nebulae::nearest_prospective;
-pub use nebulae::{Nebula, Turbulence};
+pub use nebulae::{Nebula, Turbulence, UnreadExtent};
+pub(crate) use nebulae::{covers, nearest_prospective};
 pub(crate) use owners::{Owners, Station};
+pub use skipped::{Skip, Skipped};
 pub use spawn::{PaintSpawnKind, SpawnModifier, SpawnScript};
 pub(crate) use systems::draw_scenario_stars;
-pub use systems::{FeLinkFlags, Lane, StarClasses, SystemBody, SystemNode, lane_length};
+pub use systems::{
+    FeLinkFlags, Lane, StarClasses, SystemBody, SystemNode, UnreadParts, lane_length,
+};
 pub(crate) use waylines::bypass_between;
 pub use waylines::{Wayline, Waystation};
 
-#[derive(Debug, thiserror::Error)]
+#[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum ProjectionError {
     Section {
         section: &'static str,
@@ -69,6 +73,26 @@ pub enum ProjectionError {
 }
 
 impl ProjectionError {
+    /// The section it stands in, and its id there when it is one entry.
+    pub(crate) fn place(&self) -> (&'static str, Option<u64>) {
+        match *self {
+            Self::Section { section, .. } | Self::SectionField { section, .. } => (section, None),
+            Self::Entity { section, id, .. } | Self::EntityField { section, id, .. } => {
+                (section, Some(id))
+            }
+        }
+    }
+
+    /// Why it can't be read.
+    pub(crate) fn reason(&self) -> Message {
+        match self {
+            Self::Section { source, .. } | Self::Entity { source, .. } => source.message(),
+            Self::EntityField { reason, .. } | Self::SectionField { reason, .. } => {
+                Message::text(reason)
+            }
+        }
+    }
+
     /// A section the projection could not read, as the player reads it; `Display` is its
     /// English.
     pub fn message(&self) -> Message {
@@ -220,6 +244,9 @@ pub struct GalaxyGraph {
     pub baseline_component: HashMap<u32, usize>,
     /// What `SystemNode::owner` resolves through.
     pub(crate) owners: Owners,
+    /// What of the save can't be read; empty for a scenario.
+    #[serde(skip)]
+    pub(crate) skipped: Skipped,
 }
 
 /// A name key as the UI shows it until real localisation exists: key prefix dropped,
@@ -334,6 +361,7 @@ impl GalaxyGraph {
             baseline_components: 0,
             baseline_component: HashMap::new(),
             owners,
+            skipped: Skipped::default(),
         };
         let components = graph.components();
         graph.baseline_components = components.len();
@@ -344,6 +372,11 @@ impl GalaxyGraph {
     /// Wrap a galaxy from a document that carries no empires.
     pub fn from_galaxy(galaxy: Galaxy) -> Self {
         Self::new(galaxy, Vec::new(), Owners::default())
+    }
+
+    /// What of the save can't be read, so that the galaxy goes without it.
+    pub fn skipped(&self) -> &Skipped {
+        &self.skipped
     }
 
     /// Resolve every system's owner and every country's system count again, once the systems

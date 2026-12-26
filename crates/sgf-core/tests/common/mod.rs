@@ -4,6 +4,7 @@
 pub mod batch;
 pub mod brush;
 pub mod clouds;
+pub mod damage;
 pub mod diff;
 pub mod edit;
 pub mod examples;

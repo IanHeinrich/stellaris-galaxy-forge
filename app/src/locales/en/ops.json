@@ -233,6 +233,7 @@
   },
   "ops.moved_ruin": "Moved megastructure {kind} in {system} from {from} to {to}",
   "ops.moved_system": "Moved {system} from ({from_x}, {from_y}) to ({x}, {y})",
+  "ops.placed_system": "Moved {system} to ({x}, {y})",
   "ops.moved_wormhole": "Moved the wormhole in {system} from {from_radius} at {from_angle}° to {radius} at {angle}°",
   "ops.normalised": "Normalised {what}",
   "ops.normalised_lane_length": "Normalised lane {a} <-> {b} length from {old} to {new} ({entries})",
@@ -338,6 +339,7 @@
   "ops.set_lgate_outcome": "Set the L-Gate outcome to {outcome}",
   "ops.set_map_colours": "Set {empire}'s map colours to {border} and {fill}",
   "ops.set_nebula_radius": "Set {nebula} radius to {radius} (was {before})",
+  "ops.set_unread_nebula_radius": "Set {nebula} radius to {radius}",
   "ops.set_pre_ftl_age.key": "Set {empire} to the pre-FTL age {age}",
   "ops.set_pre_ftl_age.named": "Set {empire} to the {age}",
   "ops.set_pre_ftl_ages.key": {

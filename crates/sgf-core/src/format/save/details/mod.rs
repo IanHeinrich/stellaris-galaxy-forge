@@ -10,6 +10,7 @@
 //! can plug in later without rebuilding.
 
 mod extract;
+mod fleets;
 mod resolve;
 
 use std::collections::{HashMap, HashSet};
@@ -21,8 +22,9 @@ use ts_rs::TS;
 use crate::document::Document;
 use crate::format::save::{planet_statement, planet_statements};
 use crate::overlay::Anchor;
-use crate::projections::galaxy::{GalaxyGraph, ProjectionError, StarClasses};
+use crate::projections::galaxy::{GalaxyGraph, ProjectionError, Skipped, StarClasses};
 use crate::projections::read;
+use crate::validate::unread::unread_entry;
 use crate::validate::{self, Issue};
 use crate::views::details::SystemDetails;
 
@@ -63,25 +65,26 @@ pub struct DetailsProjection {
     /// Which bodies are stars, as the session held it when this was built.
     stars: Arc<StarClasses>,
     countries: extract::Countries,
+    /// What of the systems can't be read, so that the details go without it.
+    skipped: Skipped,
 }
 
 impl DetailsProjection {
     /// Project every system in `graph`, and its planets, from the bytes now standing for
-    /// each entry, a body being a star as `stars` says.
-    pub fn build(
-        doc: &Document,
-        graph: &GalaxyGraph,
-        stars: Arc<StarClasses>,
-    ) -> Result<Self, ProjectionError> {
+    /// each entry, a body being a star as `stars` says. An entry that can't be read is left out.
+    pub fn build(doc: &Document, graph: &GalaxyGraph, stars: Arc<StarClasses>) -> Self {
+        let mut skipped = Skipped::default();
         let mut details = Self {
             by_system: HashMap::new(),
             overlaps: HashMap::new(),
             stars,
-            countries: extract::countries(&read::countries(doc)?),
+            countries: extract::countries(&read::countries(doc, &mut skipped)),
+            skipped,
         };
         let systems = graph.systems.keys().copied();
-        details.read(doc, graph, systems, planet_statements(doc)?)?;
-        Ok(details)
+        let planets = details.skipped.keep(planet_statements(doc));
+        details.read(doc, graph, systems, planets.unwrap_or_default());
+        details
     }
 
     /// Read `systems` whole, `planets` being the statements of at least their bodies in file
@@ -92,23 +95,30 @@ impl DetailsProjection {
         graph: &GalaxyGraph,
         systems: impl IntoIterator<Item = u32>,
         planets: Vec<(u32, Anchor)>,
-    ) -> Result<(), ProjectionError> {
+    ) {
+        let skipped = &mut self.skipped;
         let mut read: HashMap<u32, RawSystemDetails> = systems
             .into_iter()
             .map(|id| (id, RawSystemDetails::default()))
             .collect();
-        extract::present(doc, graph, &mut read)?;
-        let planet_system =
-            extract::planets(doc, planets, &self.countries, &self.stars, &mut read)?;
-        extract::megastructures(doc, graph, &self.countries, &mut read)?;
-        extract::sites(doc, &planet_system, &mut read)?;
-        extract::wormholes(doc, graph, &mut read)?;
+        let listed = extract::present(doc, graph, &mut read, skipped);
+        let planet_system = extract::planets(
+            doc,
+            planets,
+            &listed,
+            &self.countries,
+            &self.stars,
+            &mut read,
+            skipped,
+        );
+        extract::megastructures(doc, graph, &self.countries, &mut read, skipped);
+        extract::sites(doc, &planet_system, &mut read, skipped);
+        extract::wormholes(doc, graph, &mut read, skipped);
         for (id, raw) in read {
             self.overlaps
                 .insert(id, validate::bodies::overlaps(id, &raw));
             self.by_system.insert(id, raw);
         }
-        Ok(())
     }
 
     /// Bring the details up to date with an edit of who owns the systems `systems`, which
@@ -121,8 +131,10 @@ impl DetailsProjection {
         graph: &GalaxyGraph,
         systems: impl IntoIterator<Item = u32>,
         countries: impl IntoIterator<Item = u32>,
-    ) -> Result<(), ProjectionError> {
-        let capitals = self.countries.refresh_capitals(doc, countries)?;
+    ) {
+        let capitals = self
+            .countries
+            .refresh_capitals(doc, countries, &mut self.skipped);
         let fleet_owner = graph.owners.fleet_owners();
         let changed = |id: u32, raw: &RawSystemDetails| {
             raw.fleets
@@ -150,9 +162,10 @@ impl DetailsProjection {
             .filter_map(|id| self.by_system.get(id))
             .flat_map(|raw| &raw.planets)
         {
-            planets.extend(planet_statement(doc, planet.id)?.map(|anchor| (planet.id, anchor)));
+            let statement = self.skipped.keep(planet_statement(doc, planet.id));
+            planets.extend(statement.flatten().map(|anchor| (planet.id, anchor)));
         }
-        self.read(doc, graph, stale, planets)
+        self.read(doc, graph, stale, planets);
     }
 
     /// Read again each of `planets`, as (planet, system), from the bytes now standing for it,
@@ -163,7 +176,8 @@ impl DetailsProjection {
         &mut self,
         doc: &Document,
         planets: impl IntoIterator<Item = (u32, u32)>,
-    ) -> Result<(), ProjectionError> {
+    ) {
+        let skipped = &mut self.skipped;
         let mut touched = HashSet::new();
         let mut read = Vec::new();
         for (id, system) in planets {
@@ -176,7 +190,8 @@ impl DetailsProjection {
             let Some(planet) = details.planets.iter_mut().find(|p| p.id == id) else {
                 continue;
             };
-            if let Some(fresh) = extract::planet(doc, id, primary, &self.stars)? {
+            let fresh = extract::planet(doc, id, primary, &self.stars);
+            if let Some(fresh) = skipped.keep_in(&[system], fresh).flatten() {
                 *planet = RawPlanet {
                     capital: planet.capital,
                     pre_ftl: planet.pre_ftl,
@@ -189,30 +204,24 @@ impl DetailsProjection {
         }
         for system in touched {
             if let Some(details) = self.by_system.get_mut(&system) {
-                extract::refresh_megastructures(doc, &read, details)?;
-                extract::refresh_starbases(doc, system, details)?;
-                extract::refresh_fleets(doc, system, details)?;
+                extract::refresh_megastructures(doc, &read, details, &mut self.skipped);
+                extract::refresh_starbases(doc, system, details, &mut self.skipped);
+                fleets::refresh_fleets(doc, system, details, &mut self.skipped);
             }
             self.refresh_overlaps(system);
         }
-        Ok(())
     }
 
     /// Read again the belts and `inner_radius` of each of the systems `ids` from the bytes
     /// now standing for its entry, and the point of each of its natural wormholes, then its
     /// overlap findings.
-    pub fn refresh_systems(
-        &mut self,
-        doc: &Document,
-        ids: impl IntoIterator<Item = u32>,
-    ) -> Result<(), ProjectionError> {
+    pub fn refresh_systems(&mut self, doc: &Document, ids: impl IntoIterator<Item = u32>) {
         for id in ids {
             if let Some(details) = self.by_system.get_mut(&id) {
-                extract::refresh_geometry(doc, id, details)?;
+                extract::refresh_geometry(doc, id, details, &mut self.skipped);
             }
             self.refresh_overlaps(id);
         }
-        Ok(())
     }
 
     /// Recompute `system`'s cached overlap findings from its details as they now stand.
@@ -223,10 +232,14 @@ impl DetailsProjection {
         }
     }
 
-    /// Every cached overlap finding, of every system: [`crate::session::Session::validate`]
-    /// appends these once the details are built.
-    pub fn overlap_issues(&self) -> Vec<Issue> {
-        self.overlaps.values().flatten().cloned().collect()
+    /// Every cached overlap finding, of every system, and everything that can't be read and that
+    /// `graph` doesn't list too: [`crate::session::Session::validate`] appends these once the
+    /// details are built.
+    pub fn issues(&self, graph: &GalaxyGraph) -> Vec<Issue> {
+        let unread = self.skipped.beyond(graph.skipped()).map(unread_entry);
+        unread
+            .chain(self.overlaps.values().flatten().cloned())
+            .collect()
     }
 
     /// The system's details with each planet's deposits summed into resources by

@@ -2,6 +2,7 @@
 
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
+use sgf_core::views::Capabilities;
 
 use crate::common;
 use common::{SAMPLE_3_4, SAMPLE_4_5, SAMPLE_4_6, open_edited_sample};
@@ -17,7 +18,6 @@ fn renamed(path: &str, from: &str, to: &str) -> Session {
 #[test]
 fn a_save_the_game_wrote_is_known_and_so_is_a_scenario() {
     for name in [
-        "3.4.sav",
         "4.4-early.sav",
         "4.5-day-one.sav",
         "4.6-day-one.sav",
@@ -123,11 +123,19 @@ fn the_version_is_read_from_the_meta_when_the_gamestate_has_none() {
     );
 }
 
+/// A table that came with a later version is not missed besides.
 #[test]
-fn a_table_that_came_with_a_later_version_is_not_missed() {
-    let session = Session::open(SAMPLE_3_4).expect("open");
-    assert!(session.doc().index().section("colony").is_none());
-    assert_eq!(session.unfamiliar(), [""; 0]);
+fn a_save_from_before_4_0_is_told_of_for_what_its_pages_leave_out() {
+    let old = Session::open(SAMPLE_3_4).expect("open");
+    assert!(old.doc().index().section("colony").is_none());
+    assert_eq!(
+        old.unfamiliar(),
+        ["it is from before 4.0: its colonies, moons, rings and military fleets are not read"]
+    );
+    let shows_colonies = |session: &Session| Capabilities::of(session.doc()).colonies;
+    assert!(!shows_colonies(&old));
+    assert!(shows_colonies(&common::open()));
+    assert!(shows_colonies(&common::open_4_6()));
 }
 
 /// The sectors are empty in a game that starts with nobody but a nomad.

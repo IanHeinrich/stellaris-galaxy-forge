@@ -8,12 +8,13 @@ mod paint;
 pub mod references;
 mod scenario;
 pub(crate) mod unfamiliar;
+pub(crate) mod unread;
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use crate::message::{Message, MessageList};
 use crate::ops::rules::GALAXY_REACH;
-use crate::projections::galaxy::{BypassLink, GalaxyGraph, Nebula};
+use crate::projections::galaxy::{BypassLink, GalaxyGraph, Nebula, covers};
 pub use issue::{Issue, IssueCode, Severity};
 
 /// Check the graph by the rules every kind of document shares; issues come back sorted by
@@ -44,16 +45,13 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
                 continue;
             }
             if !g.systems.contains_key(&b) {
-                issues.push(Issue::new(
-                    IssueCode::LaneEndpointMissing,
-                    Message::new("validation.lane_endpoint_missing")
-                        .arg("system", a.to_string())
-                        .arg("to", b.to_string()),
-                    vec![a, b],
-                ));
+                // One that is there and can't be read is an issue of its own.
+                if !g.skipped().holds_system(b) {
+                    issues.push(lane_endpoint_missing(a, b));
+                }
                 continue;
             }
-            if g.lane(b, a).is_none() {
+            if g.lane(b, a).is_none() && g.systems[&b].unread.lanes == 0 {
                 issues.push(Issue::new(
                     IssueCode::LaneAsymmetric,
                     Message::new("validation.lane_asymmetric")
@@ -101,12 +99,12 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
         ));
     }
 
-    for system in g.systems.values() {
+    for system in g.systems.values().filter(|system| system.knows_place()) {
         let distance = |n: &Nebula| (system.x - n.x).hypot(system.y - n.y);
         match system.nebula.and_then(|i| g.nebulae.get(i)) {
             Some(nebula) => {
                 let d = distance(nebula);
-                if d > nebula.radius {
+                if nebula.knows_extent() && d > nebula.radius {
                     issues.push(Issue::new(
                         IssueCode::NebulaMembership,
                         Message::new("validation.nebula_outside")
@@ -120,7 +118,7 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
                 }
             }
             None => {
-                if let Some(nebula) = g.nebulae.iter().find(|n| distance(n) <= n.radius) {
+                if let Some(nebula) = g.nebulae.iter().find(|n| covers(n, system.x, system.y)) {
                     issues.push(Issue::new(
                         IssueCode::NebulaMembership,
                         Message::new("validation.nebula_unlisted")
@@ -153,6 +151,16 @@ pub fn validate(g: &GalaxyGraph) -> Vec<Issue> {
 
     sort(&mut issues);
     issues
+}
+
+fn lane_endpoint_missing(system: u32, to: u32) -> Issue {
+    Issue::new(
+        IssueCode::LaneEndpointMissing,
+        Message::new("validation.lane_endpoint_missing")
+            .arg("system", system.to_string())
+            .arg("to", to.to_string()),
+        vec![system, to],
+    )
 }
 
 /// Which systems a bypass reaches from, so a lane-less system is not called isolated when
@@ -245,13 +253,13 @@ pub fn added(before: &[Issue], after: Vec<Issue>) -> Vec<Issue> {
 }
 
 /// What makes two reports the same issue across edits: the code and the systems it names, as
-/// the app's `issueKey` has it. Several broken references can stand in one system, and an
-/// issue may name no system, so those go by the entries their message names. How high the
+/// the app's `issueKey` has it. Several broken references or entries that can't be read can stand
+/// in one system, and an issue may name no system, so those go by the entries their message names. How high the
 /// system ids run is left out, because an edit moves it without breaking anything more.
 fn identity(issue: &Issue) -> (IssueCode, &[u32], String) {
     let reference = matches!(
         issue.code,
-        IssueCode::ReferenceBroken | IssueCode::ReferenceMismatch
+        IssueCode::ReferenceBroken | IssueCode::ReferenceMismatch | IssueCode::EntrySkipped
     );
     if !reference && !issue.systems.is_empty() {
         return (issue.code, &issue.systems, String::new());

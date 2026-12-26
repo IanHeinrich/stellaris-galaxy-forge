@@ -117,6 +117,9 @@ pub enum IssueCode {
     /// A cross-reference no longer holds in a way not known to break the game. The game copes
     /// with most, and some cost an empire a colony, a starbase or a fleet: see [`references`].
     ReferenceMismatch,
+    /// An entry of a save, or a part of one, can't be read, so the editor goes without it. The
+    /// file keeps it as it is.
+    EntrySkipped,
 }
 
 impl IssueCode {
@@ -152,7 +155,8 @@ impl IssueCode {
             | Self::MarauderBaseOrphan
             | Self::MarauderBasesMissing
             | Self::BodiesOverlap
-            | Self::ReferenceMismatch => Severity::Warning,
+            | Self::ReferenceMismatch
+            | Self::EntrySkipped => Severity::Warning,
             // The game itself writes duplicate lane entries (708<->154, 401<->521 in the
             // sample), so a duplicate is worth a note, not a fault.
             Self::LaneDuplicate
@@ -206,6 +210,7 @@ impl IssueCode {
             Self::BypassSlotShared => "bypass_slot_shared",
             Self::ReferenceBroken => "reference_broken",
             Self::ReferenceMismatch => "reference_mismatch",
+            Self::EntrySkipped => "entry_skipped",
         }
     }
 }

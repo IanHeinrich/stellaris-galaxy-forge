@@ -111,6 +111,18 @@ describe("issuesStore", () => {
     expect(newIssues(issues, baseline)).toEqual([moved]);
   });
 
+  it("lists each part that can't be read, though none names a system", async () => {
+    const unread = ["country 3 can't be read", "bypasses 10 can't be read"].map((text) =>
+      appIssue({ severity: "warning", code: "entry_skipped", message: detail(text), systems: [] }),
+    );
+    mockedIpc.warmDetails.mockResolvedValue(unread);
+    await open();
+    await until(() => expect(useIssuesStore.getState().issues).toEqual([...unread, AT_LOAD]));
+    const { issues, baseline } = useIssuesStore.getState();
+    expect(baseline.size).toBe(3);
+    expect(newIssues(issues, baseline)).toEqual([]);
+  });
+
   it("clears the baseline and the filters when the save closes", async () => {
     await open();
     useIssuesStore.getState().setFilter("all");

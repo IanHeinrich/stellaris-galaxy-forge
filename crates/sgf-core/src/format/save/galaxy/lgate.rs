@@ -3,10 +3,7 @@
 //! empty cluster. `l_cluster_opened` means a gate has since been opened.
 
 use crate::cst::Node;
-use crate::keys;
-use crate::projections::galaxy::{BypassLink, LGate, LGateOutcome, ProjectionError};
-use crate::projections::read;
-use crate::scan::Index;
+use crate::projections::galaxy::{BypassLink, LGate, LGateOutcome};
 
 const GRAY_TEMPEST: &str = "gray_goo_crisis_set";
 /// Set beside [`GRAY_TEMPEST`]; only the Tempest's scripted text reads it.
@@ -36,23 +33,13 @@ pub fn flags_of(outcome: LGateOutcome) -> &'static [&'static str] {
     }
 }
 
-/// `None` when `bypasses` holds no `LGate` link: a galaxy with no L-Gate rolled no outcome.
-pub(super) fn extract(
-    index: &Index,
-    src: &[u8],
-    bypasses: &[BypassLink],
-) -> Result<Option<LGate>, ProjectionError> {
-    if !bypasses
+/// What `flags`, the `flags=` block, says of the L-Gate; `None` when `bypasses` holds no `LGate`
+/// link: a galaxy with no L-Gate rolled no outcome.
+pub(super) fn extract(flags: &Node, src: &[u8], bypasses: &[BypassLink]) -> Option<LGate> {
+    bypasses
         .iter()
         .any(|b| matches!(b, BypassLink::LGate { .. }))
-    {
-        return Ok(None);
-    }
-    let Some(section) = index.section(keys::FLAGS) else {
-        return Ok(None);
-    };
-    let node = read::section_node(keys::FLAGS, section, src)?;
-    Ok(Some(read_flags(&node, src)))
+        .then(|| read_flags(flags, src))
 }
 
 /// The outcome and the opened flag as `flags`, the `flags=` block, holds them.

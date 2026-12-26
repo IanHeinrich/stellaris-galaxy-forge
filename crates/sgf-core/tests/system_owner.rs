@@ -130,7 +130,6 @@ fn a_refused_batch_leaves_every_owner_as_it_was() {
     let expected = fresh.details().expect("details");
     let standing = session.details().expect("details");
     let rebuilt = DetailsProjection::build(session.doc(), session.graph(), Default::default());
-    let rebuilt = rebuilt.expect("details");
     for id in fresh.graph().systems.keys() {
         assert_eq!(standing.raw(*id), expected.raw(*id), "system {id}");
     }

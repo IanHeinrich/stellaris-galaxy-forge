@@ -1,0 +1,147 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+MoveSystem { system: 1, x: 250.0, y: 10.0 }
+  Moved Elgerot #1 to (250, 10); updated 6 lane lengths
+  -   x=far
+  -   y=8.91
+  +   x=250
+  +   y=10
+  -    length=41
+  +    length=34
+  -    length=39
+  +    length=35
+  -    length=35
+  +    length=30
+  -    length=39
+  +    length=35
+  -    length=35
+  +    length=30
+  -    length=41
+  +    length=34
+
+MoveSystem { system: 121, x: 220.0, y: 25.0 }
+  Moved Jarad #121 from (218.35, 24.74) to (220, 25); updated 6 lane lengths
+  -    length=25
+  +    length=23
+  -   x=218.35
+  -   y=24.74
+  +   x=220
+  +   y=25
+  -    length=25
+  +    length=23
+  -    length=35
+  +    length=34
+  -    length=35
+  +    length=34
+
+MoveSystems { moves: [SystemMove { system: 1, x: 250.0, y: 10.0 }] }
+  Moved 1 system; updated 6 lane lengths
+  -   x=far
+  -   y=8.91
+  +   x=250
+  +   y=10
+  -    length=41
+  +    length=34
+  -    length=39
+  +    length=35
+  -    length=35
+  +    length=30
+  -    length=39
+  +    length=35
+  -    length=35
+  +    length=30
+  -    length=41
+  +    length=34
+
+MoveSystems { moves: [SystemMove { system: 1, x: 10.0, y: 10.0 }, SystemMove { system: 121, x: 220.0, y: 25.0 }] }
+  Moved 1 system; updated 6 lane lengths
+  -    length=25
+  +    length=23
+  -   x=218.35
+  -   y=24.74
+  +   x=220
+  +   y=25
+  -    length=25
+  +    length=23
+  -    length=35
+  +    length=34
+  -    length=35
+  +    length=34
+
+RotateSystems { systems: [1, 121], pivot: (0.0, 0.0), degrees: 90.0, nebulae: false }
+  Rotated 1 system by 90°
+  -    length=25
+  +    length=335
+  -    length=35
+  +    length=289
+  -   x=218.35
+  -   y=24.74
+  +   x=24.74
+  +   y=-218.35
+  -    length=35
+  +    length=289
+  -    length=25
+  +    length=335
+  -    length=35
+  +    length=341
+  -    length=35
+  +    length=341
+
+RotateSystems { systems: [1], pivot: (0.0, 0.0), degrees: 90.0, nebulae: false }
+  refused: system 1: coordinate.x is not a number at byte 0
+
+SwapSystems { system: 1, with: 162 }
+  refused: system 1: coordinate.x is not a number at byte 0
+
+AddLane { a: 1, b: 162, bridge: false }
+  refused: system 1: coordinate.x is not a number at byte 0
+
+AddLanes { from: 162, to: [(1, false), (100, false)] }
+  Added 1 lane from Ozaggamum #162 to Yamither #100
+  +   {
+  +    to=162
+  +    length=54
+  +   }
+  + 
+  +   {
+  +    to=100
+  +    length=54
+  +   }
+  + 
+
+AddLanes { from: 1, to: [(162, false), (573, false)] }
+  refused: system 1: coordinate.x is not a number at byte 0
+
+AddLanePairs { lanes: [LanePair { a: 1, b: 162, bridge: false }, LanePair { a: 100, b: 162, bridge: false }] }
+  Added 1 lane
+  +   {
+  +    to=162
+  +    length=54
+  +   }
+  + 
+  +   {
+  +    to=100
+  +    length=54
+  +   }
+  + 
+
+AddLanePairs { lanes: [LanePair { a: 1, b: 162, bridge: false }] }
+  refused: system 1: coordinate.x is not a number at byte 0
+
+RemoveLane { a: 1, b: 121 }
+  Removed lane Elgerot #1 <-> Jarad #121 (2 entries)
+  -    to=121
+  -    length=41
+  -   }
+  - 
+  -   {
+  -   {
+  -    to=1
+  -    length=41
+  -   }
+  - 
+
+NormaliseLaneLength { a: 1, b: 121 }
+  refused: system 1: coordinate.x is not a number at byte 0
