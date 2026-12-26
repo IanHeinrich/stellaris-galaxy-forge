@@ -45,7 +45,7 @@ import {
 import { EARTH, fixed, LUNA, MARS, rollOf, SUN, SYSTEM } from "./fixture";
 import { NO_MARKS } from "./drag";
 import { pickTarget } from "./picking";
-import { AMBIENT_OBJECT_MIN_PX } from "./structures";
+import { AMBIENT_OBJECT_MIN_PX } from "./structures/ambientObject";
 import type { SystemSources } from "./sources";
 
 const ASSEMBLY = megastructureTypeView("interstellar_assembly_ruined");

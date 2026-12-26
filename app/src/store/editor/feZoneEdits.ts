@@ -7,9 +7,7 @@ import type { SystemNode } from "../../generated/SystemNode";
 import { msg, t, type MessageKey } from "../../lib/i18n/index";
 import { linkedAnchors, linkedTo, linkRefusal, unlinkRefusal } from "../../lib/scenario/feLinks";
 import {
-  feZoneBlocked,
-  feZoneCentre,
-  feZoneRefusal,
+  feZoneRefusalAt,
   firstFreeDirection,
   newFeZone,
   NO_FREE_DIRECTION,
@@ -117,8 +115,7 @@ export async function addFeZoneAt(point: { x: number; y: number }): Promise<bool
     return false;
   }
   const snapped = snapFeZone(anchor, point);
-  const blocked = feZoneBlocked(feZoneCentre(anchor, snapped), systems(), anchor.id);
-  if (refused(blocked && feZoneRefusal(blocked, systemName))) return false;
+  if (refused(feZoneRefusalAt(anchor, point, systems(), systemName))) return false;
   const zone = anchor.fe_zone ?? newFeZone(snapped.direction, snapped.distance);
   return placeFeZone(anchor.id, { ...zone, ...snapped, preferred: true });
 }

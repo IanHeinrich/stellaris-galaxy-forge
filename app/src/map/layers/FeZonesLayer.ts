@@ -1,4 +1,4 @@
-import { BitmapText, Container, type FederatedPointerEvent, Graphics, TextStyle } from "pixi.js";
+import { BitmapText, Container, Graphics, TextStyle } from "pixi.js";
 import type { FeKind } from "../../generated/FeKind";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SystemNode } from "../../generated/SystemNode";
@@ -13,13 +13,14 @@ import { FE_ZONE_RADIUS, feKindLabel, feZoneCentre } from "../../lib/scenario/fe
 import { onTextChange, t, type MessageKey } from "../../lib/i18n";
 import { FE_ZONE_COLOR, GHOST_ALPHA, MAP_FONT } from "../../lib/visual/style";
 import type { Camera } from "../Camera";
-import { OwnedTooltip } from "../ownedTooltip";
-import type { MoveGhost } from "../moveGhosts";
+import type { DrawnChange, DrawnPositions } from "../drawnPositions";
 import { FE_ZONE_RING_HIT_PX } from "../picking/zones";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
 import { type LaneStyle, laneStyleAt, tinted } from "./LanesLayer";
 import { dashedCircle, dashedLine } from "./dashes";
-import type { DragState, MapLayer } from "./MapLayer";
+import { answerHover, type Tip } from "./hoverMarks";
+import { KeyedPool } from "./KeyedPool";
+import type { MapLayer } from "./MapLayer";
 
 /** The zones' hue: a magenta no other layer uses, so a ring reads as the mod's, not the game's. */
 const RING = { color: FE_ZONE_COLOR, alpha: 0.75 };
@@ -38,8 +39,6 @@ const TAG_STYLE = new TextStyle({
   fontWeight: "700",
   fill: 0xf5d0fe,
 });
-
-const NO_GHOSTS: ReadonlyMap<number, MoveGhost> = new Map();
 
 /** The ring band about the graphics' own origin, in world units; the disc inside is not a hit. */
 class RingBand {
@@ -133,31 +132,29 @@ export class FeZonesLayer implements MapLayer {
   private readonly rings = new Map<number, Graphics>();
   private readonly bands = new Map<number, RingBand>();
   private readonly linksContainer = new Container({ label: "links", eventMode: "none" });
-  private readonly links = new Map<number, Graphics>();
-  private readonly freeLinks: Graphics[] = [];
+  private readonly links = new KeyedPool<number, Graphics>(() =>
+    this.linksContainer.addChild(new Graphics()),
+  );
   /** The systems each anchor's lines are drawn from, so a change to one redraws the anchor. */
   private readonly linkedIds = new Map<number, number[]>();
   private readonly spawnGhostsContainer = new Container({
     label: "spawnGhosts",
     eventMode: "none",
   });
-  private readonly spawnGhosts = new Map<number, Graphics>();
-  private readonly freeSpawnGhosts: Graphics[] = [];
+  private readonly spawnGhosts = new KeyedPool<number, Graphics>(() =>
+    this.spawnGhostsContainer.addChild(new Graphics({ eventMode: "none" })),
+  );
   private readonly tagsContainer = new Container({ label: "tags" });
-  private readonly tags = new Map<number, BitmapText>();
-  private readonly freeTags: BitmapText[] = [];
+  private readonly tags = new KeyedPool<number, BitmapText>(() => this.makeTag());
   private ctx: RenderContext = EMPTY_CONTEXT;
   private systems: Systems = EMPTY_CONTEXT.systems;
-  private ghosts: ReadonlyMap<number, MoveGhost> = NO_GHOSTS;
   private selection: ReadonlySet<number> = new Set();
-  private hovered: number | null = null;
-  private readonly tip = new OwnedTooltip();
   private camScale = 1;
   private linkStyle = linkStyleAt(1);
   private readonly scale = { x: 1, y: 1 };
   private readonly unsubscribeText = onTextChange(() => this.replaceAll());
 
-  constructor() {
+  constructor(private readonly drawn: DrawnPositions) {
     this.container.eventMode = "passive";
     this.container.addChild(this.linksContainer);
     this.container.addChild(this.spawnGhostsContainer);
@@ -199,19 +196,15 @@ export class FeZonesLayer implements MapLayer {
       if (anchor?.fe_zone)
         this.placeLinks(
           anchor,
-          feZoneCentre(this.ghosts.get(id) ?? anchor, anchor.fe_zone),
+          feZoneCentre(this.drawn.at(anchor), anchor.fe_zone),
           this.links.get(id)!.alpha,
         );
     }
   }
 
-  /** A dragged anchor's ring follows its ghost, dimmed; a dragged linked system takes its line along. */
-  setDragState(drag: DragState | null): void {
-    const byId = drag?.byId ?? NO_GHOSTS;
-    const affected = new Set([...this.ghosts.keys(), ...byId.keys()]);
-    this.ghosts = byId;
-    for (const id of this.anchorsLinkedFrom(affected, [])) affected.add(id);
-    for (const id of affected) {
+  /** A dragged anchor's ring follows its ghost; a dragged linked system takes its line along. */
+  onDrawn({ moved }: DrawnChange): void {
+    for (const id of new Set([...moved, ...this.anchorsLinkedFrom(moved, [])])) {
       const s = this.systems.get(id);
       if (s) this.place(s);
     }
@@ -255,12 +248,12 @@ export class FeZonesLayer implements MapLayer {
       g = this.makeRing(s.id);
       this.rings.set(s.id, g);
     }
-    const ghost = this.ghosts.get(s.id);
-    const at = ghost ?? s;
+    const at = this.drawn.at(s);
     const centre = feZoneCentre(at, zone);
     draw(g, at.x - centre.x, at.y - centre.y, this.selection.has(s.id));
     g.position.set(centre.x, centre.y);
-    g.alpha = ghost || !zone.preferred ? GHOST_ALPHA : 1;
+    this.drawn.raise(g, s.id);
+    g.alpha = zone.preferred ? 1 : GHOST_ALPHA;
     this.placeSpawnGhosts(s.id, zone.kind, centre, g.alpha);
     this.placeTag(s.id, centreText(zone.kind), centre, g.alpha);
     this.placeLinks(s, centre, g.alpha);
@@ -290,15 +283,9 @@ export class FeZonesLayer implements MapLayer {
       this.releaseLinks(anchor.id);
       return;
     }
-    let g = this.links.get(anchor.id);
-    if (!g) {
-      g = this.freeLinks.pop() ?? new Graphics();
-      g.visible = true;
-      this.linksContainer.addChild(g);
-      this.links.set(anchor.id, g);
-    }
+    const g = this.links.take(anchor.id);
     const ends = linked.map((s) => {
-      const at = this.ghosts.get(s.id) ?? s;
+      const at = this.drawn.at(s);
       return { x: at.x - centre.x, y: at.y - centre.y };
     });
     drawLinks(g, ends, this.linkStyle);
@@ -312,11 +299,7 @@ export class FeZonesLayer implements MapLayer {
 
   private releaseLinks(id: number): void {
     this.linkedIds.delete(id);
-    const g = this.links.get(id);
-    if (!g) return;
-    this.links.delete(id);
-    g.visible = false;
-    this.freeLinks.push(g);
+    this.links.release(id);
   }
 
   private placeSpawnGhosts(
@@ -325,43 +308,22 @@ export class FeZonesLayer implements MapLayer {
     at: { x: number; y: number },
     ringAlpha: number,
   ): void {
-    let g = this.spawnGhosts.get(id);
-    if (!g || g.label !== kind) {
-      g ??= this.freeSpawnGhosts.pop() ?? this.makeSpawnGhosts();
-      g.label = kind;
+    const drawnFor = `${id}:${kind}`;
+    const g = this.spawnGhosts.take(id);
+    if (g.label !== drawnFor) {
+      g.label = drawnFor;
       drawSpawnGhosts(g, id, kind);
-      g.visible = true;
-      this.spawnGhostsContainer.addChild(g);
-      this.spawnGhosts.set(id, g);
     }
     g.position.set(at.x, at.y);
+    this.drawn.raise(g, id);
     g.alpha = ringAlpha * SPAWN_GHOST_ALPHA_FRACTION;
   }
 
-  private makeSpawnGhosts(): Graphics {
-    const g = new Graphics();
-    g.eventMode = "none";
-    return g;
-  }
-
-  private releaseSpawnGhosts(id: number): void {
-    const g = this.spawnGhosts.get(id);
-    if (!g) return;
-    this.spawnGhosts.delete(id);
-    g.visible = false;
-    this.freeSpawnGhosts.push(g);
-  }
-
   private placeTag(id: number, text: string, at: { x: number; y: number }, alpha: number): void {
-    let tag = this.tags.get(id);
-    if (!tag) {
-      tag = this.freeTags.pop() ?? this.makeTag();
-      tag.visible = true;
-      this.tagsContainer.addChild(tag);
-      this.tags.set(id, tag);
-    }
+    const tag = this.tags.take(id);
     if (tag.text !== text) tag.text = text;
     tag.position.set(at.x, at.y);
+    this.drawn.raise(tag, id);
     tag.alpha = alpha;
     tag.scale.set(this.scale.x, this.scale.y);
   }
@@ -369,15 +331,7 @@ export class FeZonesLayer implements MapLayer {
   private makeTag(): BitmapText {
     const tag = new BitmapText({ text: "", style: TAG_STYLE });
     tag.anchor.set(0.5);
-    return tag;
-  }
-
-  private releaseTag(id: number): void {
-    const tag = this.tags.get(id);
-    if (!tag) return;
-    this.tags.delete(id);
-    tag.visible = false;
-    this.freeTags.push(tag);
+    return this.tagsContainer.addChild(tag);
   }
 
   private makeRing(id: number): Graphics {
@@ -385,19 +339,15 @@ export class FeZonesLayer implements MapLayer {
     const band = new RingBand();
     band.band = FE_ZONE_RING_HIT_PX / this.camScale;
     this.bands.set(id, band);
-    g.eventMode = "static";
-    g.cursor = "move";
     g.hitArea = band;
-    g.on("pointerover", (e: FederatedPointerEvent) => this.hover(id, e.global));
-    g.on("pointerout", () => this.unhover(id));
+    answerHover(g, { tip: () => this.tip(id), cursor: "move" });
     this.container.addChildAt(g, 0);
     return g;
   }
 
-  private hover(id: number, at: { x: number; y: number }): void {
+  private tip(id: number): Tip | null {
     const s = this.systems.get(id);
-    if (!s || s.fe_zone === null) return;
-    this.hovered = id;
+    if (!s || s.fe_zone === null) return null;
     const name = this.ctx.nodeName(s.name);
     const line = {
       kind: feKindLabel(s.fe_zone.kind),
@@ -405,31 +355,22 @@ export class FeZonesLayer implements MapLayer {
       note: t("map.fe_zone.note"),
       automatic: t(AUTOMATIC_NOTE),
     };
-    this.tip.show({
-      x: at.x,
-      y: at.y,
+    return {
       title: t("map.fe_zone.title"),
       lines: [
         t(s.fe_zone.preferred ? "map.fe_zone.tip_line" : "map.fe_zone.tip_line_automatic", line),
       ],
-    });
-  }
-
-  private unhover(id: number): void {
-    if (this.hovered !== id) return;
-    this.hovered = null;
-    this.tip.hide();
+    };
   }
 
   private remove(id: number): void {
     const g = this.rings.get(id);
     if (!g) return;
-    this.unhover(id);
     g.destroy();
     this.rings.delete(id);
     this.bands.delete(id);
-    this.releaseTag(id);
-    this.releaseSpawnGhosts(id);
+    this.tags.release(id);
+    this.spawnGhosts.release(id);
     this.releaseLinks(id);
   }
 }

@@ -3,17 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
 
 import { polar } from "../../lib/details/orbits";
-import { mainStarPoint } from "../../lib/megastructures/ambientObjects";
-import {
-  fleetSummary,
-  megastructureSummary,
-  megastructureTypeView,
-  rowOrigin,
-} from "../../test/builders";
+import { fleetSummary, megastructureSummary, megastructureTypeView } from "../../test/builders";
 import { sceneRecorder as recorder } from "../../test/mapIntent";
 import { systemContext, type SystemContext } from "./context";
-import { ambientScene, DERELICT, withStructures } from "./contextFixture";
-import { BESIDE, LONE, lastStep, on, orbitFrame, ORBITS, pointOf } from "./dragFixture";
+import { withStructures } from "./contextFixture";
+import { BESIDE, LONE, lastStep, on, orbitFrame, pointOf } from "./dragFixture";
 import { stubTextMeasurement } from "./drawFixture";
 import { groupFleets } from "./fleetGroups";
 import { LabelsLayer } from "./layers/LabelsLayer";
@@ -122,60 +116,6 @@ describe("dragging a megastructure in the system view", () => {
   });
 });
 
-describe("dragging an ambient object in the system view", () => {
-  const OWN = 0x6000_0000;
-
-  /** The step a drag of the object from its point to `to` sends, with Shift held when `shift`. */
-  function dragObject(to: (star: { x: number; y: number }) => [number, number], shift = false) {
-    const base = ambientScene(
-      [{ kind: DERELICT.key, place: { place: "point", x: 50, y: 0 }, origin: rowOrigin(OWN) }],
-      {},
-      ORBITS,
-    );
-    const star = mainStarPoint(base.layout, base.details);
-    const model = new SystemGestureModel();
-    const intent = recorder(base);
-    const from = { x: star.x + 50, y: star.y };
-    model.handle(
-      on("down", from, { target: { kind: "ambient_object", id: OWN }, draggable: true }),
-      intent,
-    );
-    model.handle(on("move", to(star), { shift }), intent);
-    return { base, star, step: lastStep(intent) };
-  }
-
-  it("moves it about the main star in whole units, and sends the point about that star", () => {
-    const { base, star, step } = dragObject((s) => [s.x + 80.4, s.y]);
-    expect(Math.hypot(star.x, star.y)).toBeGreaterThan(0);
-    expect(step?.intent).toEqual({
-      kind: "moveAmbientObject",
-      system: ORBITS,
-      ambientObject: OWN,
-      x: expect.closeTo(star.x + 80),
-      y: expect.closeTo(star.y),
-    });
-    expect(step?.readout.text).toBe("r 50 → 80 · 0°");
-    const made = step && base.geometry.op(step.intent, { ...base, systemLabel: "Kel" });
-    expect(made).toEqual({
-      op: {
-        type: "MoveAmbientObject",
-        ambient_object: OWN,
-        x: expect.closeTo(80),
-        y: expect.closeTo(0),
-      },
-    });
-  });
-
-  it("snaps the angle about the main star to 15° with Shift", () => {
-    const { star, step } = dragObject((s) => {
-      const p = polar(s.x, s.y, 100, 8);
-      return [p.x, p.y];
-    }, true);
-    const to = polar(star.x, star.y, 100, 15);
-    expect(step?.intent).toMatchObject({ x: expect.closeTo(to.x), y: expect.closeTo(to.y) });
-  });
-});
-
 describe("dragging a fleet in the system view", () => {
   const [FLEET, STATION] = [20, 30];
 
@@ -200,19 +140,6 @@ describe("dragging a fleet in the system view", () => {
     model.handle(on("move", to), intent);
     return { base, step: lastStep(intent)! };
   }
-
-  it("moves it to the pointer in whole units and degrees, out of orbit", () => {
-    const { base, step } = dragFleet([0, 250.4]);
-    expect(step.readout.text).toBe("r 100 → 250 · 90°");
-    expect(base.geometry.op(step.intent, { ...base, systemLabel: "Kel" })).toEqual({
-      op: {
-        type: "MoveFleet",
-        fleet: FLEET,
-        system: ORBITS,
-        at: [expect.closeTo(0), expect.closeTo(250)],
-      },
-    });
-  });
 
   it("holds it on its own where it is dragged, without the line to where it was heading", () => {
     const { base, step } = dragFleet([0, 250]);

@@ -22,6 +22,7 @@ import type { GeometryAdapter } from "../../lib/details/orbitIntent";
 import { geometryAdapterFor, NO_GEOMETRY } from "../../lib/details/geometryAdapters";
 import { onTextChange, shownLocale } from "../../lib/i18n";
 import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
+import { lastOf } from "../../lib/memo";
 import { nodeNameIn, stripped, templateKey, templateNameIn } from "../../lib/names";
 import { NO_OWNERSHIP, type Ownership } from "../../lib/empires/ownership";
 import type { SceneLayerId } from "../../lib/visual/layerIds";
@@ -222,6 +223,35 @@ function beltKindsBy(kinds: readonly BeltKindView[]): ReadonlyMap<string, BeltKi
   return map;
 }
 
+const lastNodeName = lastOf<SystemSources["nodeName"]>();
+
+/** The lookup of a system's name in `names`, the same function while `names` stands. */
+function nodeNameBy(names: SystemSources["names"]): SystemSources["nodeName"] {
+  return lastNodeName([names], () => (name) => nodeNameIn(names, name));
+}
+
+const lastTemplateName = lastOf<SystemSources["templateName"]>();
+
+/**
+ * The lookup of a templated name in `names`, asking `request` for one that is not in; the same
+ * function while what it is made from stands.
+ */
+function templateNameBy(
+  names: SystemSources["names"],
+  ready: boolean,
+  request: (name: NameTemplate) => void,
+): SystemSources["templateName"] {
+  const resolve = (t: NameTemplate): string | undefined => {
+    const text = names.get(templateKey(t));
+    if (text === undefined) request(t);
+    return text;
+  };
+  return lastTemplateName(
+    [names, ready, request],
+    () => (named) => templateNameIn(names, ready, resolve, named),
+  );
+}
+
 const NO_NEIGHBOURS: readonly Neighbour[] = [];
 const neighbourLists = new WeakMap<Systems, WeakMap<SystemNode, readonly Neighbour[]>>();
 
@@ -324,11 +354,6 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
   const capabilities = documentCapabilities(session);
   const names = data.names;
   const ready = data.status === "ready";
-  const resolve = (t: NameTemplate): string | undefined => {
-    const text = names.get(templateKey(t));
-    if (text === undefined) data.requestName(t);
-    return text;
-  };
   const read = subject.read(id);
   if (data.ambientObjects.kind === "waiting" && placesAmbientObjects(read.details)) {
     void data.request("ambientObjects");
@@ -356,9 +381,8 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
     sceneLayers: useMapChromeStore.getState().sceneLayers,
     ownership: mapOwnership(),
     countries: shown.countries,
-    nodeName: (name: NameTemplate) => nodeNameIn(names, name),
-    templateName: (named: { name: NameTemplate; name_key: string }) =>
-      templateNameIn(names, hasGameData(data), resolve, named),
+    nodeName: nodeNameBy(names),
+    templateName: templateNameBy(names, hasGameData(data), data.requestName),
     countryName: galaxy.countryName,
     geometry: geometryAdapterFor(capabilities, id),
     lockedBodies,
