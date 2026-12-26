@@ -4,7 +4,9 @@
 //! turns it up, so one added to a planet the player has surveyed is listed for the player
 //! here; on a planet the player has not surveyed, the survey lists it.
 
-use crate::format::save::read::planet_entry::{PlanetEntry, anomaly_on, named_planet};
+use crate::format::save::read::planet_entry::{
+    PlanetEntry, anomaly_on, label_planet, named_planet, refused_on,
+};
 use std::collections::BTreeSet;
 
 use crate::Span;
@@ -41,7 +43,11 @@ pub(crate) fn plan_add(
     check_text("errors.what.anomaly_category", category, Form::Bare)?;
     let (node, src, system) = planet(s, id)?;
     if let Some(held) = anomaly_on(&node, src) {
-        return Err(OpError::AnomalyPresent(id, held.to_owned()));
+        return Err(OpError::refused(
+            Message::new("errors.op.anomaly_present")
+                .arg("body", label_planet(s, id))
+                .arg("anomaly", held),
+        ));
     }
     let finder = match (finder, s.graph.player_country) {
         (None, Some(player)) if surveyed(s, &node, src, id, player)? => Some(player),
@@ -85,7 +91,7 @@ pub(crate) fn take_off(
 ) -> Result<String, OpError> {
     let (node, src, system) = planet(s, id)?;
     let category = read::scalar(&node, keys::ANOMALY, src)
-        .ok_or(OpError::AnomalyAbsent(id))?
+        .ok_or_else(|| refused_on(s, "errors.op.anomaly_absent", id))?
         .to_owned();
     let edit = plan.edit_planet(&s.doc, id, system)?;
     let keys: Vec<Span> = edit

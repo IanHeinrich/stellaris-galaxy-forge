@@ -1,6 +1,7 @@
 //! What a modifier, flag or variable an op writes must be, whichever writer writes it: one
 //! check per rule, each with one error.
 
+use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{OpError, TimedModifier};
 
@@ -18,7 +19,7 @@ pub(crate) fn check_modifier(modifier: &str) -> Result<(), OpError> {
 /// negative count is written as given; the game keeps -1 for ever.
 pub(crate) fn check_days(days: i64) -> Result<(), OpError> {
     match days == 0 || i32::try_from(days).is_err() {
-        true => Err(OpError::ModifierDays),
+        true => Err(OpError::refused(Message::new("errors.op.modifier_days"))),
         false => Ok(()),
     }
 }
@@ -41,10 +42,11 @@ pub(crate) fn listed_once<T: PartialEq>(
         .enumerate()
         .find(|(i, item)| items[..*i].contains(item))
     {
-        Some((_, item)) => Err(OpError::ListedTwice {
-            what,
-            text: text(item),
-        }),
+        Some((_, item)) => Err(OpError::refused(
+            Message::new("errors.op.listed_twice")
+                .arg("text", format!("{:?}", text(item)))
+                .arg("what", Message::new(what)),
+        )),
         None => Ok(()),
     }
 }

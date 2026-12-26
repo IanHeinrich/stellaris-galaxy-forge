@@ -767,25 +767,9 @@
     "text": "el radio interior no puede bajar de {least}, que es lo que alcanzan los cuerpos y cinturones del sistema",
     "from": "f055a3da"
   },
-  "errors.op.invalid_length": {
-    "text": "la longitud {length} no es válida: {reason}",
-    "from": "51cd04f1"
-  },
-  "errors.op.invalid_radius": {
-    "text": "el radio {radius} no es válido: {reason}",
-    "from": "23080570"
-  },
   "errors.op.invalid_seat_name": {
     "text": "una plaza reservada se nombra con una letra de la a a la z o con una letra griega de alpha a omega, no con {name}",
     "from": "e97d632e"
-  },
-  "errors.op.invalid_text": {
-    "text": "{text} no se puede escribir como {what}",
-    "from": "f5b8908d"
-  },
-  "errors.op.invalid_weight": {
-    "text": "el peso de aparición {weight} no es válido: {reason}",
-    "from": "e836f1a4"
   },
   "errors.op.l_gate_opened": {
     "text": "se abrió un Portal-L: el resultado ya apareció",

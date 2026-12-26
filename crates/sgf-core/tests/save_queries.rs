@@ -80,10 +80,7 @@ fn every_save_query_refuses_a_scenario() {
         );
         assert_eq!(
             error.to_string(),
-            format!(
-                "not supported for a scenario document: {}",
-                Message::new(what)
-            ),
+            format!("A scenario doesn't support this: {}.", Message::new(what)),
             "{name}"
         );
     }

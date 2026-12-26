@@ -755,25 +755,9 @@
     "text": "内側半径は{least}を下回れません：星系の天体と小惑星帯がそこまで届いています",
     "from": "f055a3da"
   },
-  "errors.op.invalid_length": {
-    "text": "長さ{length}は無効です：{reason}",
-    "from": "51cd04f1"
-  },
-  "errors.op.invalid_radius": {
-    "text": "半径{radius}は無効です：{reason}",
-    "from": "23080570"
-  },
   "errors.op.invalid_seat_name": {
     "text": "予約枠の名前は、aからzの文字か、alphaからomegaのギリシャ文字で付けます ({name}は使えません)",
     "from": "e97d632e"
-  },
-  "errors.op.invalid_text": {
-    "text": "{text}を{what}として書き込めません",
-    "from": "f5b8908d"
-  },
-  "errors.op.invalid_weight": {
-    "text": "スポーンの重み{weight}は無効です：{reason}",
-    "from": "e836f1a4"
   },
   "errors.op.l_gate_opened": {
     "text": "Lゲートがすでに開通しています：結果はすでに出現しています",

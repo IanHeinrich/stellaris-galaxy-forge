@@ -2,7 +2,7 @@
 //! snapshotted, a reload of the edited bytes reads the new outcome, and undo puts the
 //! original bytes back.
 
-use sgf_core::ops::{Op, OpError};
+use sgf_core::ops::Op;
 use sgf_core::projections::galaxy::{LGate, LGateOutcome};
 use sgf_core::session::{OpResult, Session};
 
@@ -88,25 +88,31 @@ fn the_outcome_is_refused_once_a_gate_has_opened_or_where_there_is_none_to_set()
     let mut opened = open_edited(|gamestate| {
         *gamestate = gamestate.replacen(flag, &format!("{flag}\tl_cluster_opened=62900000\n"), 1);
     });
-    assert!(matches!(
-        opened.apply(set(LGateOutcome::LDrakes)),
-        Err(OpError::LGateOpened)
-    ));
+    assert_eq!(
+        opened
+            .apply(set(LGateOutcome::LDrakes))
+            .unwrap_err()
+            .message(),
+        "Can't change the L-Gate outcome, because a gate has opened and the outcome has already spawned."
+    );
 
     let mut no_gate = open_edited(|gamestate| {
         *gamestate = gamestate.replace("type=\"lgate\"", "type=\"sgf_test\"");
     });
     assert_eq!(no_gate.graph().lgate, None);
-    assert!(matches!(
-        no_gate.apply(set(LGateOutcome::LDrakes)),
-        Err(OpError::NoLGate)
-    ));
+    assert_eq!(
+        no_gate
+            .apply(set(LGateOutcome::LDrakes))
+            .unwrap_err()
+            .message(),
+        "The galaxy has no L-Gate."
+    );
 
     let mut unchanged = open();
     let error = unchanged.apply(set(LGateOutcome::Empty)).unwrap_err();
     assert_eq!(
         error.to_string(),
-        "the L-Gate outcome is already Empty cluster"
+        "The L-Gate outcome is already Empty cluster."
     );
 
     for session in [&opened, &no_gate, &unchanged] {

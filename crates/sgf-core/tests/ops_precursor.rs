@@ -136,11 +136,11 @@ fn the_precursor_it_holds_a_body_and_a_galaxy_without_the_region_are_refused() {
         [
             (
                 add_vultaum(),
-                "precursor precursor_1 is already Red Giant Empire #0's: it holds the flag vultaum_intro",
+                "Can't add the Vultaum precursor, because Red Giant Empire #0 already has it and its flag vultaum_intro.",
             ),
             (
                 with_body,
-                "precursor_1's intro places nothing on a planet, so it takes no planet",
+                "Can't put the Vultaum precursor on a planet, because its story doesn't start on one.",
             ),
         ],
     );
@@ -150,11 +150,11 @@ fn the_precursor_it_holds_a_body_and_a_galaxy_without_the_region_are_refused() {
         [
             (
                 other(yuht(), "precursor_nowhere"),
-                "no system of the galaxy carries precursor_nowhere, so its precursor has no region here",
+                "Can't add the precursor_nowhere precursor, because no system of the galaxy has its flag precursor_nowhere.",
             ),
             (
                 remove_vultaum(),
-                "precursor precursor_1 is not Red Giant Empire #0's",
+                "Can't remove the Vultaum precursor, because Red Giant Empire #0 doesn't have it.",
             ),
         ],
     );
@@ -224,7 +224,7 @@ fn a_chain_that_has_gone_on_is_not_taken_out() {
         &mut flagged,
         [(
             remove_vultaum(),
-            "Red Giant Empire #0's precursor chain has gone on (it holds the flag vultaum_2), so its precursor stays",
+            "Can't remove the precursor of Red Giant Empire #0, because its story has gone on: it holds the flag vultaum_2.",
         )],
     );
 
@@ -259,7 +259,7 @@ fn a_chain_that_has_gone_on_is_not_taken_out() {
 /// The refusal of a removal from the 4.5 sample's country 0 whose chain has gone on as
 /// `how` says.
 fn progressed(how: &str) -> String {
-    format!("Test Empire #0's precursor chain has gone on ({how}), so its precursor stays")
+    format!("Can't remove the precursor of Test Empire #0, because its story has gone on: {how}.")
 }
 
 #[test]

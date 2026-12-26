@@ -150,17 +150,23 @@ fn the_system_details_read_the_model_in_place() {
 fn a_model_is_refused_for_a_star_an_unknown_planet_or_no_change() {
     let mut session = open_4_5();
     let refusals = [
-        (set(99_999, Some(PARADISE)), "planet 99999 does not exist"),
+        (set(99_999, Some(PARADISE)), "Planet #99999 doesn't exist."),
         (
             set(584, Some(PARADISE)),
-            "Xu Nur #584 is a star, which takes no planet model",
+            "Can't give Xu Nur #584 a planet model, because it's a star.",
         ),
-        (set(585, None), "Xu Nur I #585 has no model of its own"),
+        (
+            set(585, None),
+            "Can't take the model off Xu Nur I #585, because it has none of its own.",
+        ),
         (
             set(3318, Some("previously_terraformed_planet_entity")),
-            "Eliathion I #3318 already has the model previously_terraformed_planet_entity",
+            "The model of Eliathion I #3318 is already previously_terraformed_planet_entity.",
         ),
-        (set(585, Some("")), "empty text for: a planet model"),
+        (
+            set(585, Some("")),
+            "Nothing was entered for a planet model.",
+        ),
     ];
     common::assert_refusals(&mut session, refusals);
     let error = session

@@ -278,18 +278,18 @@ fn refused(session: &mut Session, op: Op) -> OpError {
 fn what_the_ops_refuse() {
     let mut session = open_4_5();
     let cases: Vec<(Op, &str)> = vec![
-        (add(99_999, "d_minerals_3"), "planet 99999 does not exist"),
-        (remove(999_999), "deposit 999999 does not exist"),
-        (remove(0), "deposit 0 does not exist"),
-        (remove(96), "deposit 96 is not held by a planet"),
-        (add(3, ""), "empty text for: a deposit type"),
+        (add(99_999, "d_minerals_3"), "Planet #99999 doesn't exist."),
+        (remove(999_999), "Deposit #999999 doesn't exist."),
+        (remove(0), "Deposit #0 doesn't exist."),
+        (remove(96), "Deposit #96 isn't on a planet."),
+        (add(3, ""), "Nothing was entered for a deposit type."),
         (
             add(3, "d minerals"),
-            "\"d minerals\" cannot be written as a deposit type",
+            "Can't use \"d minerals\" as a deposit type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (
             add(3, "d_\"x"),
-            "\"d_\\\"x\" cannot be written as a deposit type",
+            "Can't use \"d_\\\"x\" as a deposit type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
     ];
     common::assert_refusals(&mut session, cases);

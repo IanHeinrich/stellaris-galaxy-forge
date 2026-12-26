@@ -56,10 +56,11 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Me
     })?;
     let going = FleetDeletion::read(s, vec![fleet], &[])?;
     if going.carries_capital(doc)? {
-        return Err(OpError::FleetKept {
-            fleet,
-            reason: Message::new(CAPITAL),
-        });
+        return Err(OpError::refused(
+            Message::new("errors.op.fleet_kept")
+                .arg("fleet", named_fleet(&found.node, found.src, fleet))
+                .arg("reason", Message::new(CAPITAL)),
+        ));
     }
     going.write(plan, s)?;
 

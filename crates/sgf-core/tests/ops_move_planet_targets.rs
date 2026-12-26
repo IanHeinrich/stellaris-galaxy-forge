@@ -75,13 +75,13 @@ fn move_targets_drop_what_moves_with_its_parent_and_list_the_systems() {
         [
             (
                 86,
-                "Trenacca #86 is a star: only a planet can move to another system"
+                "Can't move Trenacca #86 to another system, because it's a star. Only a planet can be moved."
             ),
             (
                 936,
-                "planet 936 has a megastructure, so it cannot be moved or copied"
+                "Can't move or copy Sargas II #936, because it has a megastructure."
             ),
-            (99_999, "planet 99999 does not exist"),
+            (99_999, "Planet #99999 doesn't exist."),
         ]
         .map(|(planet, reason)| (planet, reason.to_owned()))
     );
@@ -188,7 +188,7 @@ fn a_batch_with_a_refused_planet_changes_nothing() {
     let original = current(&session);
     let systems = [2, 169].map(|id| session.system(id).cloned());
     let set = [8, 10, 14, 86];
-    let refusal = "Trenacca #86 is a star: only a planet can move to another system";
+    let refusal = "Can't move Trenacca #86 to another system, because it's a star. Only a planet can be moved.";
     assert_eq!(
         session
             .save("errors.doing.move_planets")
@@ -270,13 +270,16 @@ fn an_empty_set_is_refused() {
         .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_check(&[], 216, None);
-    assert_eq!(check.refusal.expect("a refusal"), "no planets to move");
+    assert_eq!(
+        check.refusal.expect("a refusal"),
+        "There are no planets to move."
+    );
     let error = session
         .save("errors.doing.move_planets")
         .expect("a save")
         .planet_move_op(&[], 216, None)
         .expect_err("no planets");
-    assert_eq!(error.to_string(), "no planets to move");
+    assert_eq!(error.to_string(), "There are no planets to move.");
 }
 
 /// Moons 11 and 12 of gas giant 10 in system 169 leave for system 216 in one batch; 10

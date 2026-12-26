@@ -122,7 +122,7 @@ fn raw_details_changed(
 }
 
 fn assert_refused(mut session: Session, op: &Op, kind: DocumentKind) {
-    let message = format!("not supported for a {kind} document: {}", op.name());
+    let message = format!("A {kind} doesn't support this: {}.", op.name());
     assert_eq!(
         session.check_op(op).map(|m| m.to_string()),
         Some(message.clone()),

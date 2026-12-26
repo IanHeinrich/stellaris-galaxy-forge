@@ -10,10 +10,11 @@ use crate::emit::coord;
 use crate::format::scenario::paint;
 use crate::keys::scenario as keys;
 use crate::message::Message;
-use crate::ops::rules::named;
+use crate::ops::rules::{named, refused_at};
 use crate::ops::{Edit, OpError, Plan};
 use crate::projections::galaxy::SpawnScript;
 use crate::session::Session;
+use crate::views::ErrorKind;
 
 /// A weight that is script is not a number to set: only its kind changes.
 pub(super) fn set_weight(
@@ -27,7 +28,7 @@ pub(super) fn set_weight(
     }
     let system = s.graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
     if base.is_some() && system.spawn_script.is_some() {
-        return Err(OpError::ScriptedSpawn(id));
+        return Err(refused_at(&s.graph, "errors.op.scripted_spawn", id));
     }
     let edit = plan.edit(&s.doc, id)?;
     let standing = block(edit)?;
@@ -37,7 +38,7 @@ pub(super) fn set_weight(
         && base.is_none()
         && system.spawn_script.is_some()
     {
-        refuse_modifiers(edit, block)?;
+        refuse_modifiers(s, id, block)?;
     }
     match (base, standing) {
         (Some(base), Some(block)) => match block.base {
@@ -96,7 +97,7 @@ pub(super) fn set_script(
     let edit = plan.edit(&s.doc, id)?;
     let standing = block(edit)?;
     if let Some(block) = &standing {
-        refuse_modifiers(edit, block)?;
+        refuse_modifiers(s, id, block)?;
     }
     match (script, standing) {
         (Some(script), standing) => {
@@ -120,14 +121,14 @@ pub(super) fn set_script(
 /// A `modifier` block is script this editor keeps byte for byte, so nothing rewrites
 /// the statement around one. The player's marker is the script's own text and is not
 /// one.
-fn refuse_modifiers(edit: &Edit, block: &Block) -> Result<(), OpError> {
-    match block.foreign_modifiers.first() {
-        Some(&modifier) => Err(edit.parse_error(
-            modifier.start,
-            "spawn_weight carries modifiers this editor does not rewrite; edit the block by hand",
-        )),
-        None => Ok(()),
+fn refuse_modifiers(s: &Session, id: u32, block: &Block) -> Result<(), OpError> {
+    if block.foreign_modifiers.is_empty() {
+        return Ok(());
     }
+    Err(OpError::Refused {
+        kind: ErrorKind::Format,
+        message: Message::new("errors.op.spawn_modifiers").arg("system", named(&s.graph, id)),
+    })
 }
 
 /// The `spawn_weight` block of the statement being edited, as spans: the CST borrows the
@@ -200,10 +201,9 @@ pub(super) fn check_weight(weight: f64) -> Result<(), OpError> {
         return Err(OpError::NotFinite);
     }
     if weight < 0.0 {
-        return Err(OpError::InvalidWeight {
-            weight,
-            reason: Message::new("errors.reason.negative_weight"),
-        });
+        return Err(OpError::refused(Message::new(
+            "errors.reason.negative_weight",
+        )));
     }
     Ok(())
 }

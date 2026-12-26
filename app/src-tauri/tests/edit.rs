@@ -19,7 +19,7 @@ fn a_3_4_save_is_refused_the_added_system_commands() {
     assert_eq!(refused.kind, ErrorKind::Op);
     assert_eq!(
         refused.message,
-        "this document has no systems added this session"
+        "This document has no systems added since you opened it."
     );
 }
 
@@ -138,7 +138,7 @@ fn edit_undo_redo() {
             json!({ "op": { "type": "MoveSystem", "system": 999999, "x": 0.0, "y": 0.0 } })
         )),
         ErrorKind::NotFound,
-        "system 999999 does not exist"
+        "System #999999 doesn't exist."
     );
 
     let undo_lane = invoke::<Option<EditResult>>(&w, "undo", json!({}))
@@ -314,7 +314,7 @@ fn a_class_change_takes_its_rules_from_the_install() {
     )
     .expect_err("no game data");
     assert_eq!(error.kind, ErrorKind::Op);
-    assert_eq!(error.message, "load game data to change a planet class");
+    assert_eq!(error.message, "Load game data to change a planet class.");
 
     let Some((w, _)) = with_game_data(SAMPLE_45) else {
         return;
@@ -323,7 +323,7 @@ fn a_class_change_takes_its_rules_from_the_install() {
     let refused = invoke::<EditResult>(&w, "apply_op", json!({ "op": lie }));
     assert_eq!(
         refused.expect_err("a habitat").message,
-        "pc_barren can't become pc_habitat. A built world changes only to another of its shape."
+        "Can't turn pc_barren into pc_habitat. A built world changes only to another of its shape."
     );
     let batch = json!({
         "type": "Batch",
@@ -333,14 +333,13 @@ fn a_class_change_takes_its_rules_from_the_install() {
     let refused = invoke::<EditResult>(&w, "apply_op", json!({ "op": batch }));
     assert_eq!(
         refused.expect_err("a ring world in a batch").message,
-        "pc_barren can't become pc_ringworld_habitable. A built world changes only to another of \
-         its shape."
+        "Can't turn pc_barren into pc_ringworld_habitable. A built world changes only to another of its shape."
     );
     let unknown = class_op("pc_barren", "uncolonised", "pc_no_such_class", "any");
     let refused = invoke::<EditResult>(&w, "apply_op", json!({ "op": unknown }));
     assert_eq!(
         refused.expect_err("an unknown class").message,
-        "the install has no planet class pc_no_such_class"
+        "The install has no planet class pc_no_such_class."
     );
 
     let honest = class_op("pc_barren", "never", "pc_ocean", "never");

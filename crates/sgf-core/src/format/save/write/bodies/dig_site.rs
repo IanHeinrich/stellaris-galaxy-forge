@@ -9,7 +9,7 @@ use crate::format::save::added::Table;
 use crate::format::save::alloc::{TableEnd, next_id};
 use crate::format::save::dig_sites::site_on;
 use crate::format::save::dig_sites::{self, PLANET_LOCATION};
-use crate::format::save::read::planet_entry::{PlanetEntry, named_planet};
+use crate::format::save::read::planet_entry::{PlanetEntry, label_planet, named_planet};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
@@ -30,10 +30,11 @@ pub(crate) fn plan_add(
     let PlanetEntry { system, .. } = PlanetEntry::open_unless_star(s, planet, StarEdit::DigSite)?;
     let sites = dig_sites::sites(&s.doc)?;
     if let Some(held) = site_on(&sites, planet) {
-        return Err(OpError::DigSitePresent {
-            body: planet,
-            site: held.id,
-        });
+        return Err(OpError::refused(
+            Message::new("errors.op.dig_site_present")
+                .arg("body", label_planet(s, planet))
+                .arg("site", &held.kind),
+        ));
     }
     let id = next_id(&s.doc, Table::DigSite)?;
     let mut end = TableEnd::of(&s.doc, Table::DigSite)?;
@@ -50,8 +51,16 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, site: u32) -> Result<Mes
     let (anchor, found) = dig_sites::sites(&s.doc)?
         .into_iter()
         .find(|(_, each)| each.id == site)
-        .ok_or(OpError::UnknownDigSite(site))?;
-    let planet = found.planet.ok_or(OpError::DigSiteNotOnPlanet(site))?;
+        .ok_or_else(|| {
+            OpError::not_found(
+                Message::new("errors.op.unknown_dig_site").arg("site", site.to_string()),
+            )
+        })?;
+    let planet = found.planet.ok_or_else(|| {
+        OpError::refused(
+            Message::new("errors.op.dig_site_not_on_planet").arg("site", site.to_string()),
+        )
+    })?;
     plan.erase(&s.doc, Subject::Record(anchor), anchor)?;
     if let Ok(system) = planet_of(s, planet) {
         plan.stale(Subject::Planet { id: planet, system });
@@ -59,12 +68,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, site: u32) -> Result<Mes
     let removed = Message::new("ops.removed_dig_site")
         .arg("site", &found.kind)
         .arg("id", site.to_string())
-        .arg(
-            "planet",
-            named_planet(s, planet).unwrap_or_else(|_| {
-                Message::new("core.entity_hash.planet").arg("id", planet.to_string())
-            }),
-        );
+        .arg("planet", label_planet(s, planet));
     Ok(match found.excavating {
         true => Message::new("ops.which_a_fleet_is_excavating").arg("edit", removed),
         false => removed,

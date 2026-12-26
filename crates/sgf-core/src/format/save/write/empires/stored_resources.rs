@@ -8,7 +8,7 @@ use crate::emit;
 use crate::format::save::read::stored_resources::module;
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, named_country};
+use crate::ops::rules::{Form, check_text, named_country, refused_of};
 use crate::ops::{Edit, OpError, Plan};
 use crate::session::Session;
 
@@ -32,7 +32,7 @@ pub(crate) fn plan_set(
     let edit = plan.edit_country(&s.doc, country)?;
     // Adding 0 makes a negative zero plain.
     let new = emit::rounded(amount) + 0.0;
-    let old = write(edit, country, resource, new, after)?;
+    let old = write(edit, s, country, resource, new, after)?;
 
     let named = s.graph.names.get(resource);
     Ok(Message::new("ops.set_stored_resource")
@@ -46,13 +46,14 @@ pub(crate) fn plan_set(
 /// Returns the old amount.
 fn write(
     edit: &mut Edit,
+    s: &Session,
     country: u32,
     resource: &str,
     new: f64,
     after: &[String],
 ) -> Result<f64, OpError> {
     let module = module(edit.entity()?, &edit.buf)
-        .ok_or(OpError::NoStoredResources(country))?
+        .ok_or_else(|| refused_of(&s.graph, "errors.op.no_stored_resources", country))?
         .clone();
     let block = module.find(keys::RESOURCES, &edit.buf);
     let lines = block.map(Node::children).unwrap_or_default();
@@ -64,7 +65,7 @@ fn write(
     if new == old {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.stored_resource")
-                .arg("country", country.to_string())
+                .arg("country", named_country(&s.graph, country))
                 .arg("resource", resource),
         ));
     }

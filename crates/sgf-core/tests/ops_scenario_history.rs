@@ -168,7 +168,7 @@ fn an_empty_batch_and_a_nested_one_are_refused() {
         })
         .expect_err("empty");
     assert!(matches!(error, OpError::EmptyBatch), "{error}");
-    assert_eq!(error.to_string(), "a batch with nothing in it");
+    assert_eq!(error.to_string(), "There's nothing in this edit to apply.");
     let error = session
         .apply(Op::Batch {
             description: sgf_core::message::Message::new("ops.added").arg("what", "an outer batch"),
@@ -176,7 +176,7 @@ fn an_empty_batch_and_a_nested_one_are_refused() {
         })
         .expect_err("nested");
     assert!(matches!(error, OpError::NestedBatch), "{error}");
-    assert_eq!(error.to_string(), "a batch may not hold another batch");
+    assert_eq!(error.to_string(), "A batch can't hold another batch.");
     assert_eq!(current(&session), GRAMMAR.bytes());
     assert!(!session.is_dirty());
 }

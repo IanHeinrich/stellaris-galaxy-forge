@@ -17,7 +17,7 @@ use crate::format::save::read::body_specs::normalised_set;
 use crate::format::save::read::colony::colony_of;
 use crate::format::save::read::megastructures::names_holder;
 use crate::format::save::read::planet_entry::{
-    body_is_star, check_segment_stays, named_planet_as, star_refused,
+    body_is_star, check_segment_stays, label_planet, named_planet_as, star_refused,
 };
 use crate::format::save::read_spec::bodies as listed;
 use crate::format::save::write::bodies::belts;
@@ -38,7 +38,7 @@ use crate::message::Message;
 use crate::message::MessageArg;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::named;
-use crate::ops::rules::{BodyWord, with_parts};
+use crate::ops::rules::{BodyWord, named_country, with_parts};
 use crate::ops::{Op, OpError, Plan, StarEdit};
 use crate::projections::geometry::{
     Body, angle_about, descendants, drawn_radius, normalised, point, system_reach,
@@ -79,10 +79,11 @@ pub(crate) fn plan_move(
         return Err(OpError::UnknownSystem(to));
     }
     if from == to {
-        return Err(OpError::AlreadyInSystem {
-            body: planet,
-            system: to,
-        });
+        return Err(OpError::refused(
+            Message::new("errors.op.already_in_system")
+                .arg("body", label_planet(s, planet))
+                .arg("system", named(&s.graph, to)),
+        ));
     }
     if let Some(at) = at {
         check_placement(at.radius, at.angle)?;
@@ -99,7 +100,7 @@ pub(crate) fn plan_move(
         ..
     } = leaving(s, planet, from)?;
     if listed(&s.doc, to)?.is_empty() {
-        return Err(OpError::NoBodies(to));
+        return Err(OpError::NoBodies(named(&s.graph, to)));
     }
 
     let before = frame_bodies(s, to)?;
@@ -358,7 +359,7 @@ fn member_ops(
 ) -> Result<Vec<Op>, OpError> {
     let planets = normalised_set(s, planets);
     if planets.is_empty() {
-        return Err(OpError::NoPlanets);
+        return Err(OpError::refused(Message::new("errors.op.no_planets")));
     }
     Ok(planets
         .iter()
@@ -416,9 +417,9 @@ fn leaving(s: &Session, planet: u32, from: u32) -> Result<Leaving, OpError> {
         let (node, src) = planet_entity(&s.doc, id)?;
         check_segment_stays(&node, src, id)?;
         if names_holder(&s.doc, id, &node, src)? {
-            return Err(OpError::MegastructurePlanet(id));
+            return Err(OpError::MegastructurePlanet(label_planet(s, id)));
         }
-        check_controller(&node, src, id)?;
+        check_controller(s, &node, src, id)?;
         let owner = read::scalar_u32(&node, keys::OWNER, src);
         let colony = colony_of(&s.doc, &node, src);
         if let (Some(owner), Some(_)) = (owner, colony) {
@@ -498,16 +499,17 @@ fn check_movable(
 
 /// Refuse an owned planet that another country controls. An owned planet goes to any
 /// system: the game hands a colony in another empire's territory to that empire.
-fn check_controller(node: &Node, src: &[u8], planet: u32) -> Result<(), OpError> {
+fn check_controller(s: &Session, node: &Node, src: &[u8], planet: u32) -> Result<(), OpError> {
     let Some(owner) = read::scalar_u32(node, keys::OWNER, src) else {
         return Ok(());
     };
     match read::scalar_u32(node, keys::CONTROLLER, src) {
-        Some(controller) if controller != owner => Err(OpError::PlanetOccupied {
-            body: planet,
-            owner,
-            controller,
-        }),
+        Some(controller) if controller != owner => Err(OpError::refused(
+            Message::new("errors.op.planet_occupied")
+                .arg("body", label_planet(s, planet))
+                .arg("owner", named_country(&s.graph, owner))
+                .arg("controller", named_country(&s.graph, controller)),
+        )),
         _ => Ok(()),
     }
 }

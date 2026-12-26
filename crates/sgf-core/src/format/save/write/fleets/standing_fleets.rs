@@ -221,6 +221,14 @@ pub(crate) fn named_fleet(node: &Node, src: &[u8], id: u32) -> Message {
     }
 }
 
+/// What a refusal calls fleet `id`: [`named_fleet`], or the id alone for one the save has not.
+pub(crate) fn label_fleet(doc: &Document, id: u32) -> Message {
+    match live(doc, SavedTable::Fleet, id) {
+        Ok(Some(found)) => named_fleet(&found.node, found.src, id),
+        _ => Message::new("core.entity_hash.fleet").arg("id", id.to_string()),
+    }
+}
+
 /// Move fleet `fleet` and its ships from system `from` to `to`, by `step` when given: the
 /// fleet's `movement_manager.coordinate` and each ship's `coordinate` and
 /// `target_coordinate` shift, and the fleet's `combat.coordinate`, which stands at the

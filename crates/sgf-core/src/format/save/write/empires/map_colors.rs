@@ -13,7 +13,7 @@ use crate::emit::quoted;
 use crate::format::save::write::empires::flag_colors::{FOLLOWS, MAP_BORDER, MAP_FILL, Unreadable};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, named_country};
+use crate::ops::rules::{Form, check_text, named_country, refused_of};
 use crate::ops::{BufEdit, MapColorPair, OpError, ParseAt, Plan};
 use crate::session::Session;
 
@@ -35,7 +35,7 @@ pub(crate) fn plan_set(
     let parse_error = |(offset, reason): Unreadable| edit.parse_error(offset, reason);
     let current = MapColors::read(flag, &edit.buf)
         .map_err(parse_error)?
-        .ok_or(OpError::NoMapColors(country))?;
+        .ok_or_else(|| refused_of(&s.graph, "errors.op.no_map_colors", country))?;
     let mut splices = Vec::new();
     let mut out = BufEdit {
         buf: &edit.buf,
@@ -44,7 +44,8 @@ pub(crate) fn plan_set(
     };
     if !current.write(&mut out, colors).map_err(parse_error)? {
         return Err(OpError::unchanged(
-            Message::new("errors.unchanged.map_colours").arg("country", country.to_string()),
+            Message::new("errors.unchanged.map_colours")
+                .arg("country", named_country(&s.graph, country)),
         ));
     }
     edit.splices.extend(splices);

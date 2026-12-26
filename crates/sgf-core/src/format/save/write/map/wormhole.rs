@@ -29,19 +29,24 @@ pub(crate) fn plan_move(
     let found = natural_wormholes(&s.doc, &s.graph.systems)?
         .into_iter()
         .find(|w| w.id == wormhole)
-        .ok_or(OpError::UnknownWormhole(wormhole))?;
+        .ok_or_else(|| {
+            OpError::not_found(
+                Message::new("errors.op.unknown_wormhole").arg("wormhole", wormhole.to_string()),
+            )
+        })?;
     if found.kind != WORMHOLE {
-        return Err(OpError::NotAWormhole {
-            wormhole,
-            kind: found.kind,
-        });
+        return Err(OpError::refused(
+            Message::new("errors.op.not_a_wormhole")
+                .arg("kind", found.kind)
+                .arg("system", named(&s.graph, found.system)),
+        ));
     }
     let (x, y) = point((0.0, 0.0), radius, normalised(angle));
     let edit = plan.edit_record(&s.doc, found.anchor)?;
     if written(edit)? == (coord(x), coord(y)) {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.wormhole_stands_there")
-                .arg("wormhole", wormhole.to_string()),
+                .arg("system", named(&s.graph, found.system)),
         ));
     }
     splice_coordinate(edit, x, y)?;

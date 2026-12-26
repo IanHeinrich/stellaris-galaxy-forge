@@ -54,10 +54,7 @@ pub(crate) fn plan_delete(
     if let Some(radius) = radius
         && !(radius.is_finite() && radius > 0.0)
     {
-        return Err(OpError::InvalidRadius {
-            radius,
-            reason: Message::new("errors.reason.ring_radius"),
-        });
+        return Err(OpError::refused(Message::new("errors.reason.ring_radius")));
     }
     let doc = &s.doc;
     system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
@@ -71,7 +68,9 @@ pub(crate) fn plan_delete(
             }
             None => Message::new("errors.unchanged.no_ring_world"),
         };
-        return Err(OpError::unchanged(none.arg("system", system.to_string())));
+        return Err(OpError::unchanged(
+            none.arg("system", named(&s.graph, system)),
+        ));
     }
     let going: Vec<u32> = rows.iter().map(|tied| tied.id).collect();
     let standing = rings_left(s, system, &frame, &bodies, &going)?;

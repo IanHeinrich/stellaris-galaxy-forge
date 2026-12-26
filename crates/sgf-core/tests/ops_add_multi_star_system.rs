@@ -469,7 +469,7 @@ fn a_moon() -> BodySpec {
 
 #[test]
 fn no_star_orbits_a_star_and_a_stars_planets_follow_the_planet_rules() {
-    let parent = |e: &OpError| matches!(e, OpError::InvalidParent { .. });
+    let parent = |e: &OpError| e.message() == "A star can't orbit a star or a star's planet.";
     let cases: Vec<Case> = vec![
         (|s| s.star.moons = vec![a_star()], parent),
         (|s| s.planets[0].moons[1] = a_star(), parent),
@@ -488,7 +488,10 @@ fn no_star_orbits_a_star_and_a_stars_planets_follow_the_planet_rules() {
         ),
         (
             |s| s.star.name = Some("NAME_Star".to_owned()),
-            |e| matches!(e, OpError::FixedStarName),
+            |e| {
+                e.message()
+                    == "The star's body takes the star's name, so it can't have a fixed name."
+            },
         ),
         (
             |s| s.star_name = PrimaryName::Fixed(String::new()),

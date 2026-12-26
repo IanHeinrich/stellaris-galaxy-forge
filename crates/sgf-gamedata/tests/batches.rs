@@ -84,7 +84,7 @@ fn an_edit_filled_in_from_the_save_comes_first_in_its_batch() {
     }
     assert_eq!(
         CompleteError::OneAtATime.to_string(),
-        "make these edits one at a time: an edit that takes values from the game data has to come first in its batch"
+        "Make these edits one at a time. An edit that takes values from the game data has to come first in its batch."
     );
 }
 

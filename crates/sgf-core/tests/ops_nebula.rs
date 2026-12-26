@@ -427,14 +427,16 @@ fn renaming_a_nebula_refuses_an_empty_name_an_unquotable_one_and_an_unknown_inde
 #[test]
 fn the_nebula_ops_refuse_an_impossible_radius_or_index() {
     let mut session = open();
-    for radius in [0.0, -10.0, 2000.0] {
+    let not_above_zero = "A nebula's radius has to be greater than zero.";
+    for (radius, expected) in [
+        (0.0, not_above_zero),
+        (-10.0, not_above_zero),
+        (2000.0, "A nebula's radius can't be more than 1000."),
+    ] {
         let error = session
             .apply(Op::SetNebulaRadius { index: 0, radius })
             .expect_err("refused");
-        assert!(
-            matches!(error, OpError::InvalidRadius { .. }),
-            "{radius}: {error:?}"
-        );
+        assert_eq!(error.message(), expected);
         let error = session
             .apply(Op::AddNebula {
                 x: 0.0,
@@ -443,10 +445,7 @@ fn the_nebula_ops_refuse_an_impossible_radius_or_index() {
                 name: None,
             })
             .expect_err("refused");
-        assert!(
-            matches!(error, OpError::InvalidRadius { .. }),
-            "{radius}: {error:?}"
-        );
+        assert_eq!(error.message(), expected);
     }
     assert_eq!(
         session
@@ -456,7 +455,7 @@ fn the_nebula_ops_refuse_an_impossible_radius_or_index() {
             })
             .unwrap_err()
             .to_string(),
-        "radius 0 is invalid: a nebula's radius must be greater than zero"
+        not_above_zero
     );
     assert_eq!(
         session
@@ -466,7 +465,7 @@ fn the_nebula_ops_refuse_an_impossible_radius_or_index() {
             })
             .unwrap_err()
             .to_string(),
-        "radius 2000 is invalid: a nebula's radius may not exceed 1000"
+        "A nebula's radius can't be more than 1000."
     );
     for op in [
         Op::RemoveNebula { index: 99 },

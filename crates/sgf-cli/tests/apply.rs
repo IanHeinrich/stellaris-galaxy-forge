@@ -360,27 +360,27 @@ fn apply_refuses_without_writing_and_names_the_file_and_the_op() {
         (
             SAMPLE,
             json!({ "type": "RemoveLane", "a": 0, "b": 1 }),
-            "not linked",
+            "There's no lane between Gamma Refuge #0 and Grugmora #1.",
         ),
         (
             SAMPLE,
             json!({ "type": "SetNebulaRadius", "index": 99, "radius": 30 }),
-            "nebula 99 does not exist",
+            "Nebula 99 doesn't exist.",
         ),
         (
             SAMPLE,
             json!({ "type": "RenameNebula", "index": 0, "name": "" }),
-            "empty text for: a name",
+            "Nothing was entered for a name.",
         ),
         (
             SAMPLE_4_5,
             json!({ "type": "RemoveDeposit", "deposit": 999999 }),
-            "deposit 999999 does not exist",
+            "Deposit #999999 doesn't exist.",
         ),
         (
             SAMPLE_4_5,
             json!({ "type": "RenameBody", "body": 140, "name": "" }),
-            "empty text for: a name",
+            "Nothing was entered for a name.",
         ),
         (
             concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/3.4.sav"),
@@ -390,17 +390,17 @@ fn apply_refuses_without_writing_and_names_the_file_and_the_op() {
         (
             SCENARIO,
             json!({ "type": "SetPreFtlAge", "country": 1, "age": "stone_age" }),
-            "not supported for a scenario document: SetPreFtlAge",
+            "A scenario doesn't support this: SetPreFtlAge.",
         ),
         (
             SAMPLE_4_5,
             json!({ "type": "DeletePreFtl", "country": 0, "leave": { "kind": "planet" } }),
-            "country 0 is not a pre-FTL civilisation",
+            "Can't remove Test Empire #0, because it isn't a pre-FTL civilisation.",
         ),
         (
             SCENARIO,
             json!({ "type": "RemoveColony", "body": 1 }),
-            "not supported for a scenario document: RemoveColony",
+            "A scenario doesn't support this: RemoveColony.",
         ),
     ];
     for (doc, op, message) in cases {

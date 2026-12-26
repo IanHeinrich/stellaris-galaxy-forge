@@ -97,7 +97,7 @@ fn a_row_on_a_missing_body_is_refused() {
     let error = built(&session, add, true).expect_err("refused");
     assert_eq!(
         error.to_string(),
-        "Rows #601 has no planet 3 for what its layout plants there"
+        "There's no planet 3 in Rows #601 for what its layout puts there."
     );
     assert!(!session.doc().is_dirty());
 }

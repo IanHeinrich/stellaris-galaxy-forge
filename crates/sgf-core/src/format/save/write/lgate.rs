@@ -18,9 +18,12 @@ pub(crate) fn plan_set_outcome(
     s: &Session,
     outcome: LGateOutcome,
 ) -> Result<Message, OpError> {
-    let lgate = s.graph.lgate.ok_or(OpError::NoLGate)?;
+    let lgate = s
+        .graph
+        .lgate
+        .ok_or_else(|| OpError::refused(Message::new("errors.op.no_l_gate")))?;
     if lgate.opened {
-        return Err(OpError::LGateOpened);
+        return Err(OpError::refused(Message::new("errors.op.l_gate_opened")));
     }
     if lgate.outcome == outcome {
         return Err(OpError::unchanged(

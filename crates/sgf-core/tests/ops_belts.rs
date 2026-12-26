@@ -3,7 +3,7 @@
 //! undo, and what is refused.
 
 use sgf_core::entity::EntityKind;
-use sgf_core::ops::{Op, OpError};
+use sgf_core::ops::Op;
 use sgf_core::projections::geometry::{BELT_SCATTER, drawn_radius};
 
 use crate::common;
@@ -117,22 +117,31 @@ fn belt_edits_are_refused() {
     let refusals = [
         (
             set_belt_radius(140, 0, 40.0),
-            "belt 0 of system 140 is already that way",
+            "Belt 0 of Tharbarite system #140 is already that way.",
         ),
         (
             set_belt_kind(140, 0, "rocky_asteroid_belt"),
-            "belt 0 of system 140 is already that way",
+            "Belt 0 of Tharbarite system #140 is already that way.",
         ),
-        (set_belt_radius(140, 5, 60.0), "system 140 has no belt 5"),
-        (remove_belt(140, 5), "system 140 has no belt 5"),
+        (
+            set_belt_radius(140, 5, 60.0),
+            "There's no belt 5 in Tharbarite system #140.",
+        ),
+        (
+            remove_belt(140, 5),
+            "There's no belt 5 in Tharbarite system #140.",
+        ),
         (
             set_belt_kind(140, 0, "bad kind"),
-            "\"bad kind\" cannot be written as a belt type",
+            "Can't use \"bad kind\" as a belt type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
-        (set_belt_kind(140, 0, ""), "empty text for: a belt type"),
+        (
+            set_belt_kind(140, 0, ""),
+            "Nothing was entered for a belt type.",
+        ),
         (
             add_belt(1, "rocky_asteroid_belt", 0.0),
-            "radius 0 is invalid: a belt's inner radius must be greater than zero",
+            "Use a number above 0 for a belt's inner radius.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
@@ -146,19 +155,17 @@ fn the_inner_radius_is_refused_below_the_bodies_reach_and_accepted_above_it() {
     let error = session
         .apply(set_inner_radius(1, 150.0))
         .expect_err("below the reach");
-    match error {
-        OpError::InnerRadiusTooSmall { least } => {
-            assert!((least - 157.41).abs() < 0.01, "{least}");
-        }
-        other => panic!("InnerRadiusTooSmall, not {other}"),
-    }
+    assert_eq!(
+        error.message(),
+        "The inner radius can't go below 157.41, because the system's planets and belts reach that far."
+    );
 
     let unchanged = session
         .apply(set_inner_radius(1, 186.71))
         .expect_err("unchanged");
     assert_eq!(
         unchanged.to_string(),
-        "system 1 already has that inner radius"
+        "The inner radius of Xu Nur #1 is already that."
     );
 
     let result = snapshot_step(
@@ -367,9 +374,9 @@ fn the_inner_radius_floor_counts_belts() {
     let error = session
         .apply(set_inner_radius(1, 190.0))
         .expect_err("inside the belt");
-    assert!(
-        matches!(error, OpError::InnerRadiusTooSmall { least } if least == 200.0),
-        "{error}"
+    assert_eq!(
+        error.message(),
+        "The inner radius can't go below 200.00, because the system's planets and belts reach that far."
     );
     session
         .apply(set_inner_radius(1, 210.0))

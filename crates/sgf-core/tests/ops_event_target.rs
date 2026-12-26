@@ -85,7 +85,7 @@ fn a_held_name_an_unwritable_name_and_a_missing_target_are_refused() {
     let error = refused(&mut session, add(HELD, body));
     assert_eq!(
         error.to_string(),
-        "event target ratling_capital is already saved"
+        "The event target ratling_capital is already saved."
     );
     assert!(matches!(
         refused(&mut session, add("", body)),

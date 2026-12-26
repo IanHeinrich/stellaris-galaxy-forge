@@ -267,7 +267,7 @@ fn a_rotation_refuses_a_bad_selection_a_non_finite_turn_and_a_whole_number_of_tu
     let whole = rotate(&[1, 2], pivot, 360.0, true);
     assert_eq!(
         session.check_op(&whole).map(|m| m.to_string()).as_deref(),
-        Some("a turn of 360° about (0, -56) leaves 2 systems where they stand")
+        Some("A turn of 360° about (0, -56) leaves 2 systems where they stand.")
     );
     assert_eq!(session.check_op(&rotate(&[1, 2], pivot, 90.0, true)), None);
     assert_eq!(current(&session), GRAMMAR.bytes());

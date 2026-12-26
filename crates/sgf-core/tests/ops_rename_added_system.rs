@@ -137,7 +137,7 @@ fn what_a_rename_refuses() {
         let home = sample.home();
         let error = session.apply(rename(home, UNPOOLED)).expect_err("original");
         assert!(
-            matches!(error, OpError::NotAdded { kind: AddedKind::System, id: held } if held == home),
+            matches!(error, OpError::NotAdded { kind: AddedKind::System, id: held, .. } if held == home),
             "{error}"
         );
         let error = session

@@ -1,10 +1,34 @@
-//! Why an add of a megastructure, a habitat or a ring world is refused.
+//! Why an edit of a megastructure, or an add of a habitat or a ring world, is refused.
 
 use std::fmt;
 
 use crate::message::Message;
-#[cfg(doc)]
 use crate::ops::OpError;
+
+/// An edit a megastructure turns away.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MegastructureEdit {
+    Delete,
+    Move,
+    SetType,
+}
+
+impl MegastructureEdit {
+    /// The refusal of this edit on `megastructure`, named as
+    /// [`crate::ops::rules::named_megastructure`] names it, for `reason`.
+    pub(crate) fn refused(self, megastructure: Message, reason: Message) -> OpError {
+        let key = match self {
+            Self::Delete => "errors.op.megastructure_kept.delete",
+            Self::Move => "errors.op.megastructure_kept.move",
+            Self::SetType => "errors.op.megastructure_kept.set_type",
+        };
+        OpError::refused(
+            Message::new(key)
+                .arg("megastructure", megastructure)
+                .arg("reason", reason),
+        )
+    }
+}
 
 /// What [`OpError::MegastructureRefused`] turns away.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,12 +58,12 @@ impl RefusedStructure {
 pub enum MegastructureRefusal {
     /// The system, named `place`, already has a bypass of type `kind`.
     BypassPresent { place: Message, kind: String },
-    /// Planet `body`, named `planet`, has megastructure row `row`, or with none, the flag the
-    /// game sets on a body a megastructure was built at.
+    /// Planet `body`, named `planet`, has the megastructure named `held`, or with none, the flag
+    /// the game sets on a body a megastructure was built at.
     HoldsMegastructure {
         body: u32,
         planet: Message,
-        row: Option<u32>,
+        held: Option<Message>,
     },
     /// Planet `body`, named `planet`, has the flag `has_orbital` the game sets on a body an
     /// orbital stands at, and the game keeps one orbital to a body.
@@ -71,14 +95,9 @@ pub enum MegastructureRefusal {
 #[derive(Debug, Clone, PartialEq)]
 pub enum RingPart {
     /// Planet `planet`, named `name`.
-    Segment {
-        planet: u32,
-        name: Message,
-    },
-    Row {
-        megastructure: u32,
-        kind: String,
-    },
+    Segment { planet: u32, name: Message },
+    /// Megastructure `megastructure`, named `name`.
+    Row { megastructure: u32, name: Message },
 }
 
 impl MegastructureRefusal {
@@ -90,13 +109,13 @@ impl MegastructureRefusal {
                 .arg("kind", kind),
             Self::HoldsMegastructure {
                 planet,
-                row: Some(row),
+                held: Some(held),
                 ..
             } => Message::new("errors.refusal.holds_megastructure")
                 .arg("planet", planet.clone())
-                .arg("row", row.to_string()),
+                .arg("megastructure", held),
             Self::HoldsMegastructure {
-                planet, row: None, ..
+                planet, held: None, ..
             } => Message::new("errors.refusal.megastructure_built").arg("planet", planet.clone()),
             Self::HoldsOrbital { planet, .. } => {
                 Message::new("errors.refusal.holds_orbital").arg("planet", planet.clone())
@@ -122,15 +141,10 @@ impl MegastructureRefusal {
                 .arg("orbit", crate::number(*orbit)),
             Self::RingOverlap {
                 place,
-                part:
-                    RingPart::Row {
-                        megastructure,
-                        kind,
-                    },
+                part: RingPart::Row { name, .. },
                 orbit,
             } => Message::new("errors.refusal.ring_row")
-                .arg("megastructure", megastructure.to_string())
-                .arg("kind", kind)
+                .arg("megastructure", name.clone())
                 .arg("place", place.clone())
                 .arg("orbit", crate::number(*orbit)),
             Self::Other(reason) => reason.clone(),

@@ -17,7 +17,7 @@ use crate::format::save::write::megastructures::remove_megastructure;
 use crate::format::save::write::table_rows::{Gone, tombstoned};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::named;
+use crate::ops::rules::{named, named_megastructure};
 use crate::ops::{
     BodyMarks, Edit, MegastructureDismantle, MegastructureEdit, OpError, Plan, SavedTable, Subject,
 };
@@ -68,11 +68,8 @@ pub(crate) fn plan_delete(
         table: SavedTable::Megastructure,
         id,
     })?;
-    let refuse = |reason: Message| OpError::MegastructureKept {
-        megastructure: id,
-        edit: MegastructureEdit::Delete,
-        reason,
-    };
+    let name = named_megastructure(&s.graph.names, &tied.kind, id);
+    let refuse = |reason: Message| MegastructureEdit::Delete.refused(name.clone(), reason);
     if s.ring_world_types().is_ring_row(&tied.kind) {
         return Err(refuse(Message::new(RING_ROW)));
     }
@@ -150,14 +147,15 @@ pub(crate) fn write_rows(
     }
     drop_bypasses(plan, s, &bypasses, gone)?;
     let dead: Vec<&Tied> = rows.iter().filter(|tied| tied.save_on_death).collect();
-    log_deaths(plan, doc, &dead, system)
+    log_deaths(plan, s, &dead, system)
 }
 
 /// Log `rows` in `dead_mega_structure` as the game logs the rows it destroys: a `map` line
 /// from each id to a new `objects` entry, the lines in numeric order of the ids, and the
 /// entries last in `objects`, in the order of `rows`, numbered on from one past the highest
 /// there.
-fn log_deaths(plan: &mut Plan, doc: &Document, rows: &[&Tied], system: u32) -> Result<(), OpError> {
+fn log_deaths(plan: &mut Plan, s: &Session, rows: &[&Tied], system: u32) -> Result<(), OpError> {
+    let doc = &s.doc;
     let Some(first) = rows.first() else {
         return Ok(());
     };
@@ -165,10 +163,10 @@ fn log_deaths(plan: &mut Plan, doc: &Document, rows: &[&Tied], system: u32) -> R
         .index()
         .section(keys::DEAD_MEGA_STRUCTURE)
         .map(|section| Anchor::Original(section.stmt))
-        .ok_or_else(|| OpError::MegastructureKept {
-            megastructure: first.id,
-            edit: MegastructureEdit::Delete,
-            reason: Message::new("errors.reason.no_dead_megastructure_table"),
+        .ok_or_else(|| {
+            let reason = Message::new("errors.reason.no_dead_megastructure_table");
+            let name = named_megastructure(&s.graph.names, &first.kind, first.id);
+            MegastructureEdit::Delete.refused(name, reason)
         })?;
     let edit = plan.edit_record(doc, anchor)?;
     let table = edit.entity()?.clone();

@@ -208,27 +208,27 @@ fn a_setting_is_refused_where_it_changes_nothing_or_would_break_the_file() {
         [
             (
                 set(GalaxySetting::Difficulty("commodore".to_owned())),
-                "the difficulty is already commodore",
+                "The difficulty is already commodore.",
             ),
             (
                 set(GalaxySetting::DifficultyAdjustedAiModifiers(false)),
-                "the difficulty-adjusted AI modifiers is already no",
+                "The difficulty-adjusted AI modifiers is already no.",
             ),
             (
                 set(GalaxySetting::CrisisStrength(4.0)),
-                "the crisis strength is already 4",
+                "The crisis strength is already 4.",
             ),
             (
                 set(GalaxySetting::VictoryYear(300)),
-                "the victory year is already 2500",
+                "The victory year is already 2500.",
             ),
             (
                 set(GalaxySetting::CrisisType("con\"tingency".to_owned())),
-                "\"con\\\"tingency\" cannot be written as a galaxy setting",
+                "Can't use \"con\\\"tingency\" as a galaxy setting. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 set(GalaxySetting::Scaling(String::new())),
-                "empty text for: a galaxy setting",
+                "Nothing was entered for a galaxy setting.",
             ),
         ],
     );

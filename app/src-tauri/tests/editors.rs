@@ -346,7 +346,7 @@ fn other_is_refused_until_a_program_is_picked() {
     )
     .expect_err("no program picked");
     assert_eq!(refused.kind, ErrorKind::NotFound);
-    assert_eq!(refused.message, "Choose a program for Other… first");
+    assert_eq!(refused.message, "Choose a program for Other… first.");
 }
 
 /// The program Browse… finds is kept only when the chooser's answer is Other…; a cancel or

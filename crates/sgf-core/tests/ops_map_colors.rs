@@ -120,8 +120,10 @@ fn map_colours_are_refused_without_a_4_5_colours_list_or_where_nothing_would_cha
     let error = four_four
         .apply(set(0, pair("blue", "dark_blue")))
         .unwrap_err();
-    assert!(matches!(error, OpError::NoMapColors(0)), "{error:?}");
-    assert!(error.to_string().contains("Stellaris 4.5"), "{error}");
+    assert_eq!(
+        error.message(),
+        "Can't set the map colours of empire #0, because they need a save from Stellaris 4.5 or later."
+    );
 
     let mut session = open_4_5();
     assert!(matches!(

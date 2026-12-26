@@ -124,14 +124,14 @@ fn planted(
         let body = |at: SpecBody| {
             body_place(&add.spec, at)
                 .map(|place| bodies[place])
-                .ok_or_else(|| OpError::NoSpecBody {
-                    system: labelled(
-                        &s.graph,
-                        &add.spec.name,
-                        written_literal(&add.spec.name),
-                        system,
-                    ),
-                    body: spec_body_named(at),
+                .ok_or_else(|| {
+                    let name = &add.spec.name;
+                    let system = labelled(&s.graph, name, written_literal(name), system);
+                    OpError::refused(
+                        Message::new("errors.op.no_spec_body")
+                            .arg("system", system)
+                            .arg("body", spec_body_named(at)),
+                    )
                 })
         };
         for saved in &add.extras.event_targets {
