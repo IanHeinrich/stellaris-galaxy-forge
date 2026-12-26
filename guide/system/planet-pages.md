@@ -27,7 +27,7 @@ surveyed it are on [Surveys and map knowledge](../edit/surveys.md).
   { n: 6, box: [10, 736, 110, 24], label: 'Add deposit…' }
 ]">
 
-![The page of the planet Baloryz, with its Name, Size, Class, Model, Ring, Orbit and Deposits](../images/system/planet-page.png)
+![The page of the planet Baloryz, with its name, size, class, look, orbit and deposits](../images/system/planet-page.png)
 
 </Annotated>
 

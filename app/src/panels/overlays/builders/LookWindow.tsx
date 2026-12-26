@@ -1,53 +1,62 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { DocumentKind } from "../../../generated/DocumentKind";
+import type { PlanetLook } from "../../../lib/details/picker";
 import { useT } from "../../../store/app/languageStore";
+import { useFileSessionStore } from "../../../store/fileSessionStore";
+import { usePlanetLookStore } from "../../../store/pickers/planetLookStore";
 import { BuilderDialog } from "../../browseDialog/BuilderDialog";
 import { WindowFoot } from "../../browseDialog/WindowFoot";
-import type { LookParts, PlanetLook } from "./look";
+import { BODY_SOURCES, type BodyRead } from "../../inspector/entity/bodies/bodySources";
+import { lookOf, useBodyOffers } from "../../inspector/entity/bodies/bodyOffers";
+import { useListed } from "../../inspector/entity/bodies/useListed";
 import { LookPanes } from "./LookPanes";
 import { LookResult } from "./LookResult";
 
-const sameLook = (a: PlanetLook, b: PlanetLook) =>
-  a.model === b.model && a.landscape === b.landscape && a.ring === b.ring;
+/** `draft` with `part` chosen, less what is as `current` has it. */
+function chosen(
+  draft: Partial<PlanetLook>,
+  part: Partial<PlanetLook>,
+  current: PlanetLook,
+): Partial<PlanetLook> {
+  const next = { ...draft, ...part };
+  for (const key of ["model", "landscape", "ring"] as const) {
+    if (next[key] === current[key]) delete next[key];
+  }
+  return next;
+}
 
 /**
- * The window that changes how the planet `name` looks, starting from its look now, `current`.
- * `onSave` answers whether the look was kept, and the window stays open where it wasn't.
+ * The window on the planet of `read`, as it is now with what the player has chosen over it, so an
+ * edit made meanwhile shows and Save sends the choices alone. It stays open where they are refused.
  */
-export function LookWindow({
-  name,
-  planetClass,
-  seed,
-  parts,
-  current,
-  onSave,
-  onClose,
-}: {
-  name: string;
-  planetClass: string;
-  seed: number;
-  parts: LookParts;
-  current: PlanetLook;
-  onSave: (look: PlanetLook) => Promise<boolean>;
-  onClose: () => void;
-}) {
+function Shown({ read, onClose }: { read: BodyRead; onClose: () => void }) {
   const t = useT();
-  const [look, setLook] = useState(current);
+  const { name, offers } = useBodyOffers(read);
+  const [draft, setDraft] = useState<Partial<PlanetLook>>({});
   const [saving, setSaving] = useState(false);
-  const unchanged = sameLook(look, current);
+  const look = lookOf(read, offers);
+  if (look === null) return null;
+  const { parts, current } = look;
+  const unchanged = Object.keys(chosen({}, draft, current)).length === 0;
   const save = async () => {
     if (unchanged || saving) return;
     setSaving(true);
-    if (await onSave(look)) onClose();
+    if (await read.target.edits.setLook(name, draft, current)) onClose();
     else setSaving(false);
   };
-  const shown = { planetClass, seed, parts, value: look, onChange: setLook };
+  const shown = {
+    planet: read.summary,
+    parts,
+    value: { ...current, ...draft },
+    onChange: (part: Partial<PlanetLook>) => setDraft((held) => chosen(held, part, current)),
+  };
   return (
     <BuilderDialog
       title={t("entity.look.title", { name })}
       className="look-window"
       onClose={onClose}
       onSubmit={() => void save()}
-      choices={<LookPanes {...shown} />}
+      choices={<LookPanes {...shown} own={current} />}
       result={<LookResult {...shown} />}
       foot={
         <WindowFoot
@@ -59,4 +68,23 @@ export function LookWindow({
       }
     />
   );
+}
+
+/** The window on body `id` of `system`, which closes once the document has no such planet to read. */
+function OnPlanet({ kind, system, id }: { kind: DocumentKind; system: number; id: number }) {
+  const close = usePlanetLookStore((s) => s.close);
+  const answer = BODY_SOURCES[kind].useRead(system, id, useListed(system, id));
+  const gone = !("read" in answer || "waiting" in answer);
+  useEffect(() => {
+    if (gone) close();
+  }, [gone, close]);
+  return "read" in answer ? <Shown read={answer.read} onClose={close} /> : null;
+}
+
+/** The window that changes how a planet looks, over the map. */
+export function LookWindow() {
+  const planet = usePlanetLookStore((s) => s.planet);
+  const kind = useFileSessionStore((s) => s.kind);
+  if (planet === null || kind === null) return null;
+  return <OnPlanet key={`${planet.system}:${planet.id}`} kind={kind} {...planet} />;
 }

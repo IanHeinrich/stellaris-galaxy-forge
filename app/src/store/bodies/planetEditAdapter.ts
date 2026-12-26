@@ -35,6 +35,7 @@ import type {
   PickerTarget,
   PlanetBody,
   PlanetEditAdapter,
+  PlanetLook,
   RowRefs,
   StarSystem,
 } from "../../lib/details/picker";
@@ -65,9 +66,13 @@ export interface BodyOps<R extends RowRefs = RowRefs> {
     current: string,
     planetClasses: ReadonlyMap<string, PlanetClassView>,
   ): Op | null;
-  setModel(body: number, key: string, current: string | null): Op | null;
+  setLook(
+    body: number,
+    name: string,
+    look: Partial<PlanetLook>,
+    current: Partial<PlanetLook>,
+  ): Op | null;
   setLandscape(body: number, key: string, current: string | null): Op | null;
-  setRing(body: number, ring: boolean): Op | null;
   setKeptLine(system: number, body: LineBody, keep: boolean): Op | null;
   setStarType(
     body: number,
@@ -115,9 +120,8 @@ const NO_BODY_OPS: BodyOps = {
   rename: NO_OP,
   setSize: NO_OP,
   setClass: NO_OP,
-  setModel: NO_OP,
+  setLook: NO_OP,
   setLandscape: NO_OP,
-  setRing: NO_OP,
   setKeptLine: NO_OP,
   setStarType: NO_OP,
   addDeposit: NO_OP,
@@ -167,9 +171,8 @@ function editsOf<R extends RowRefs>(
     rename: (text, current) => apply(ops.rename(id, text, current)),
     setSize: (size, current) => apply(ops.setSize(id, size, current)),
     setClass: (key, current, planetClasses) => apply(ops.setClass(id, key, current, planetClasses)),
-    setModel: (key, current) => apply(ops.setModel(id, key, current)),
+    setLook: (name, look, current) => apply(ops.setLook(id, name, look, current)),
     setLandscape: (key, current) => apply(ops.setLandscape(id, key, current)),
-    setRing: (ring) => apply(ops.setRing(id, ring)),
     setKeptLine: (keep) =>
       apply(system === null || line === undefined ? null : ops.setKeptLine(system, line, keep)),
     setStarType: (planetClass, system, starClasses) =>
@@ -271,6 +274,8 @@ export interface BodiesRowRefs {
 export interface BodiesEditAdapter extends PlanetEditAdapter<BodiesRowRefs> {
   /** Adds a deposit of type `kind` to each body that has none. */
   fillDeposit(kind: string): Promise<boolean>;
+  /** Gives each planet that takes one a ring, or takes each one's off. */
+  setRing(ring: boolean): Promise<boolean>;
   /** Adds the modifier or feature of `row`, for ever, to each planet without it. */
   fillModifier(row: ModifierRow): Promise<boolean>;
 }
@@ -339,7 +344,12 @@ export function bodiesEdits(
           ops.setClass(b.id, key, b.summary.class, planetClasses),
         ),
       ),
-    setRing: (ring) => send(() => planRing(bodies, ring, where, (b) => ops.setRing(b.id, ring))),
+    setRing: (ring) =>
+      send(() =>
+        planRing(bodies, ring, where, (b) =>
+          ops.setLook(b.id, b.name, { ring }, { ring: b.summary.ring === true }),
+        ),
+      ),
     setKeptLine: (keep) =>
       send(() =>
         planKeptLine(bodies, keep, where, (b) => ops.setKeptLine(context.system, b.summary, keep)),

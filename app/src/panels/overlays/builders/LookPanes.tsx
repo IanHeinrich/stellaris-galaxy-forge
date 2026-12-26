@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { bodyClassName } from "../../../lib/details/labels";
+import type { PlanetLook } from "../../../lib/details/picker";
 import {
   DEFAULT_LANDSCAPE,
   landscapeRow,
@@ -21,32 +21,32 @@ import {
 } from "../../../store/gameData/registryReads";
 import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { ReadLine } from "../../ReadLine";
-import { modelThumb, type LookParts, type PlanetLook } from "./look";
+import { modelThumb, type LookParts, type LookPlanet } from "./look";
 import { TilePane } from "./TilePane";
 
-/** What a pane of a planet of `planetClass` shows and gives back. */
+/** What a pane of `planet`'s look shows and gives back. */
 interface PaneProps {
-  planetClass: string;
+  planet: LookPlanet;
+  /** What the planet has now, which stays on offer where the install lacks it; null for the class's. */
+  own: string | null;
   /** What is chosen; null for the class's own. */
   value: string | null;
   onChange: (value: string | null) => void;
 }
 
 /** The install's models as tiles, the class's own first. */
-export function ModelPane({ planetClass, seed, value, onChange }: PaneProps & { seed: number }) {
+export function ModelPane({ planet, own, value, onChange }: PaneProps) {
   const t = useT();
   const read = useRegistry("planetModels");
   const find = valueOf(useShownRegistry("planetModels", false));
   const ready = useGameDataStore(hasGameData);
   const names = useGameDataStore((s) => s.names);
-  const view = useGameDataStore((s) => s.planetClasses.get(planetClass));
-  // One the install lacks stays on offer once another is chosen.
-  const [first] = useState(value);
+  const view = useGameDataStore((s) => s.planetClasses.get(planet.class));
   const rows = modelRows(
     valueOf(read) ?? [],
-    planetClass,
-    bodyClassName(planetClass, names),
-    first,
+    planet.class,
+    bodyClassName(planet.class, names),
+    own,
   );
   return (
     <TilePane
@@ -56,7 +56,7 @@ export function ModelPane({ planetClass, seed, value, onChange }: PaneProps & { 
       className="look-models"
       tiles={rows.map((row) => ({
         ...row,
-        art: modelThumb(planetClass, view, seed, row.key === DEFAULT_MODEL ? null : row.key),
+        art: modelThumb(planet, view, row.key === DEFAULT_MODEL ? null : row.key),
       }))}
       chosen={value ?? DEFAULT_MODEL}
       note={
@@ -72,22 +72,21 @@ export function ModelPane({ planetClass, seed, value, onChange }: PaneProps & { 
 }
 
 /** The install's landscapes as tiles, the class's own first. */
-export function LandscapePane({ planetClass, value, onChange }: PaneProps) {
+export function LandscapePane({ planet, own, value, onChange }: PaneProps) {
   const t = useT();
   const read = useRegistry("planetLandscapes");
   const find = valueOf(useShownRegistry("planetLandscapes", false));
   const ready = useGameDataStore(hasGameData);
   const names = useGameDataStore((s) => s.names);
-  const className = bodyClassName(planetClass, names);
-  // One the install lacks stays on offer once another is chosen.
-  const [first] = useState(value);
+  const className = bodyClassName(planet.class, names);
+  const rows = landscapeRows(valueOf(read) ?? [], planet.class, className, own);
   return (
     <TilePane
       label={t("entity.landscape.label")}
       search={t("entity.look.search_landscapes")}
-      name={landscapeRow(find, planetClass, className, value).label}
+      name={landscapeRow(find, planet.class, className, value).label}
       className="look-landscapes"
-      tiles={landscapeRows(valueOf(read) ?? [], planetClass, className, first)}
+      tiles={rows.map((row) => ({ ...row, art: [row.art] }))}
       chosen={value ?? DEFAULT_LANDSCAPE}
       note={
         <ReadLine
@@ -102,21 +101,22 @@ export function LandscapePane({ planetClass, value, onChange }: PaneProps) {
 }
 
 /**
- * The choices of a planet's look, side by side, under a line that says they change nothing else.
- * `seed` breaks a shattered world apart, as a planet's id does.
+ * The choices of `planet`'s look, side by side, under a line that says they change nothing else.
  */
 export function LookPanes({
-  planetClass,
-  seed,
+  planet,
   parts,
+  own,
   value,
   onChange,
 }: {
-  planetClass: string;
-  seed: number;
+  planet: LookPlanet;
   parts: LookParts;
+  /** How the planet looks now. */
+  own: PlanetLook;
   value: PlanetLook;
-  onChange: (value: PlanetLook) => void;
+  /** Takes the part that was chosen. */
+  onChange: (part: Partial<PlanetLook>) => void;
 }) {
   const t = useT();
   const names = useGameDataStore((s) => s.names);
@@ -124,22 +124,23 @@ export function LookPanes({
     <div className="look-panes">
       <div className="look-panes-inner">
         <p className="muted look-only">
-          {t("entity.look.only_look", { className: bodyClassName(planetClass, names) })}
+          {t("entity.look.only_look", { className: bodyClassName(planet.class, names) })}
         </p>
         <div className="look-row">
           {parts.model && (
             <ModelPane
-              planetClass={planetClass}
-              seed={seed}
+              planet={planet}
+              own={own.model}
               value={value.model}
-              onChange={(model) => onChange({ ...value, model })}
+              onChange={(model) => onChange({ model })}
             />
           )}
           {parts.landscape && (
             <LandscapePane
-              planetClass={planetClass}
+              planet={planet}
+              own={own.landscape}
               value={value.landscape}
-              onChange={(landscape) => onChange({ ...value, landscape })}
+              onChange={(landscape) => onChange({ landscape })}
             />
           )}
         </div>

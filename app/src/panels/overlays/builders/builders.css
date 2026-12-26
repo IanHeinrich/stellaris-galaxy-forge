@@ -218,10 +218,18 @@
 }
 
 /* About the size of the planet in a picture with room for a ring. */
-.look-planet:not(.framed) img {
+.look-planet:not(.framed) img,
+.look-ring {
+  position: absolute;
   inset: 20%;
   width: 60%;
   height: 60%;
+}
+
+/* Reaches past its own box, which is the planet's. */
+.look-ring {
+  overflow: visible;
+  fill: rgb(216 198 160 / 18%);
 }
 
 /* The picture is as tall as a ring is wide, and a ring leaves its top and bottom empty. */

@@ -13,8 +13,8 @@ export interface Tile {
   label: string;
   /** The heading it is under, the same for every tile of a run. */
   group?: string;
-  /** Its picture's texture key; null for none. */
-  art: string | null;
+  /** Its picture's texture keys, the first that renders shown. */
+  art: readonly string[];
 }
 
 interface TileRun {
@@ -129,12 +129,7 @@ export function TilePane({
                     title={tile.label}
                     onClick={() => onChoose(tile.key)}
                   >
-                    <Icon
-                      key={tile.art}
-                      className="look-thumb"
-                      keys={tile.art === null ? [] : [tile.art]}
-                      lazy
-                    />
+                    <Icon key={tile.art.join(" ")} className="look-thumb" keys={tile.art} lazy />
                     <span className="look-caption">{tile.label}</span>
                   </li>
                 ))}

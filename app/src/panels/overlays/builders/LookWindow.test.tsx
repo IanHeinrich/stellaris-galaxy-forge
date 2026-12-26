@@ -1,24 +1,37 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react", async () => (await import("../../../test/hookHost")).hostedReact("place"));
-vi.mock("react-dom", () => ({ createPortal: (children: unknown) => children }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 vi.mock("../../useTextureUrl", () => ({
-  useTextureUrl: ([key]: readonly string[]) => key && `tex:${key}`,
-  useTextureFailed: () => false,
+  useTextureUrl: (keys: readonly string[]) => {
+    asked.push(...keys);
+    const key = keys.find((each) => !unmade.has(each));
+    return key && `tex:${key}`;
+  },
+  useTextureFailed: (key: string) => unmade.has(key),
 }));
+const { asked, unmade } = vi.hoisted(() => ({ asked: [] as string[], unmade: new Set<string>() }));
 
+import { renderToStaticMarkup } from "react-dom/server";
 import type { PlanetPage } from "../../../generated/PlanetPage";
+import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { failed, ready } from "../../../lib/read";
 import { bindStores } from "../../../store/bindStores";
 import { editResult, planetClassView, planetPage } from "../../../store/fixture";
+import { useDetailsStore } from "../../../store/detailsStore";
+import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { type Entry, useInspectorStore } from "../../../store/inspectorStore";
+import { usePageStore } from "../../../store/pages/pageStore";
+import { usePlanetLookStore } from "../../../store/pickers/planetLookStore";
 import { drawnBy, drawnButton, drawnCheckbox, lastDrawn } from "../../../test/drawn";
 import { hookHost } from "../../../test/hookHost";
 import { mockedIpc } from "../../../test/ipc";
-import { details, land, open, planet, resetStores } from "../../inspector/inspectorFixture";
-import { landPage, render, WORLD } from "../../inspector/entity/bodies/bodyPageFixture";
-import { planetPicture } from "./look";
+import { details, land, open, planet, resetStores, SYSTEM } from "../../inspector/inspectorFixture";
+import { landPage, WORLD } from "../../inspector/entity/bodies/bodyPageFixture";
+import { PlanetView } from "../../inspector/entity/bodies/PlanetView";
+import { modelThumb, planetPicture } from "./look";
+import { LookWindow } from "./LookWindow";
 
 bindStores();
 
@@ -36,8 +49,9 @@ beforeEach(async () => {
   vi.useFakeTimers();
   vi.clearAllMocks();
   resetStores();
+  asked.length = 0;
+  unmade.clear();
   vi.stubGlobal("document", {
-    querySelector: () => ({}),
     getElementById: () => null,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
@@ -57,9 +71,17 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** The page of body `id`, drawn again with what was pressed since. */
+/** The page of body `id` and the window over it, drawn again with what was pressed since. */
 function pageOf(id = WORLD): () => string {
-  const host = hookHost(() => drawnBy(() => render(id)));
+  const entry: Entry = { ref: { kind: "body", system: SYSTEM, id }, label: "Nekkar I" };
+  useInspectorStore.setState({ stack: [entry], tab: "overview" });
+  const both = (
+    <>
+      <PlanetView entry={entry} />
+      <LookWindow />
+    </>
+  );
+  const host = hookHost(() => drawnBy(() => renderToStaticMarkup(both)));
   return () => host.render();
 }
 
@@ -71,6 +93,23 @@ async function openedLook(over: Partial<PlanetPage> = {}): Promise<() => string>
   drawnButton("Edit look").onClick();
   draw();
   return draw;
+}
+
+/** The page and window once the choice has rested. */
+async function rested(draw: () => string): Promise<string> {
+  draw();
+  await vi.advanceTimersByTimeAsync(100);
+  return draw();
+}
+
+/** The arctic world read again as an edit made elsewhere left it. */
+async function edited(over: Partial<PlanetSummary>, page: Partial<PlanetPage> = {}) {
+  useDetailsStore.getState().invalidate([SYSTEM]);
+  await land(details({ planets: [planet(WORLD, "Nekkar_I", { class: "pc_arctic", ...over })] }));
+  mockedIpc.getPlanetPage.mockResolvedValue(planetPage({ id: WORLD, class: "pc_arctic", ...page }));
+  usePageStore.getState().clear();
+  usePageStore.getState().request("planet", WORLD);
+  await vi.advanceTimersByTimeAsync(0);
 }
 
 const list = (label: string) =>
@@ -163,7 +202,7 @@ describe("the look window", () => {
     choose("Junkheap");
     draw();
     ring(true);
-    const html = draw();
+    const html = await rested(draw);
     expect(html).toContain("<h2>Model · Wreck</h2>");
     expect(pictures(html)).toEqual([
       ["look-planet framed", "planet_model:wreck_entity:ring:haze:pc_arctic:px512"],
@@ -205,6 +244,64 @@ describe("the look window", () => {
     draw();
     await submit();
     expect(mockedIpc.applyOp.mock.calls).toEqual([[op]]);
+  });
+
+  it("shows an edit made meanwhile, and saves only what was chosen", async () => {
+    const draw = await openedLook({ entity_name: "wreck_entity", landscape: "pc_junkheap" });
+    ring(true);
+    draw();
+    await edited({ class: "pc_tundra" }, { class: "pc_tundra" });
+    const html = await rested(draw);
+    expect(html).toContain("Its class stays Tundra World");
+    expect(html).toContain("<h2>Model · Default</h2>");
+    expect(pictures(html)).toEqual([
+      ["look-planet framed", "planet_disc:pc_tundra:ring:haze:pc_tundra:px512"],
+      ["look-landscape", "landscape:pc_tundra:px800"],
+    ]);
+    await submit();
+    expect(mockedIpc.applyOp.mock.calls).toEqual([
+      [{ type: "SetBodyRing", body: WORLD, ring: true }],
+    ]);
+  });
+
+  it("closes once the planet or the document is gone", async () => {
+    const draw = await openedLook();
+    mockedIpc.getPlanetPage.mockRejectedValue(new Error("no such planet"));
+    usePageStore.getState().clear();
+    draw();
+    await vi.advanceTimersByTimeAsync(1000);
+    draw();
+    expect(usePlanetLookStore.getState().planet).toBeNull();
+    expect(draw()).not.toContain('role="dialog"');
+
+    usePlanetLookStore.getState().open(SYSTEM, WORLD);
+    await open("save");
+    expect(usePlanetLookStore.getState().planet).toBeNull();
+    expect(useFileSessionStore.getState().kind).toBe("save");
+  });
+
+  it("asks for a large picture once a choice rests, and shows no other's meanwhile", async () => {
+    const draw = await openedLook();
+    asked.length = 0;
+    choose("Arctic 2");
+    expect(pictures(draw()).map(([, key]) => key)).toEqual(["landscape:pc_arctic:px800"]);
+    await vi.advanceTimersByTimeAsync(60);
+    choose("Wreck");
+    draw();
+    await vi.advanceTimersByTimeAsync(60);
+    expect(pictures(draw()).map(([, key]) => key)).toEqual(["landscape:pc_arctic:px800"]);
+    await vi.advanceTimersByTimeAsync(40);
+    expect(pictures(draw())[0][1]).toBe("planet_model:wreck_entity:haze:pc_arctic:px512");
+    expect([...new Set(asked.filter((key) => key.endsWith(":px512")))]).toEqual([
+      "planet_model:wreck_entity:haze:pc_arctic:px512",
+    ]);
+  });
+
+  it("says where a model has no picture, in place of its class's", async () => {
+    unmade.add("planet_model:wreck_entity:haze:pc_arctic:px512");
+    const draw = await openedLook();
+    choose("Wreck");
+    expect(await rested(draw)).toContain("No picture of this one");
   });
 
   it("keeps the choices where the edit is refused, and closes on Cancel", async () => {
@@ -289,27 +386,61 @@ describe("the look window", () => {
   });
 });
 
-describe("a planet's large picture", () => {
-  const LOOK = { model: null, landscape: null, ring: true };
+describe("a planet's pictures", () => {
   const view = planetClassView("pc_x", false);
+  const world = { id: 7, class: "pc_x", entity: 2, culture: "avian_01" };
+  const DEFAULT = { model: null, ring: true };
+  const WRECK = { model: "wreck_entity", ring: true };
 
-  it("breaks a shattered world as its id does, and shows a flat one's icon", () => {
-    expect(planetPicture("pc_x", { ...view, shattered: true }, 7, LOOK)).toEqual({
-      art: "planet_disc_shattered:pc_x:7",
-      framed: false,
-    });
-    const habitat = { ...view, flat_art: true, icon_sprite: "GFX_habitat" };
-    expect(planetPicture("pc_x", habitat, 7, LOOK)).toEqual({
-      art: "sprite:GFX_habitat",
-      framed: false,
+  it("show which of its class's models the planet has", () => {
+    const numbered = { ...view, models: 3 };
+    expect(modelThumb(world, numbered, null)).toEqual(["planet_disc:pc_x:model3"]);
+    expect(planetPicture(world, numbered, DEFAULT)).toEqual({
+      keys: ["planet_disc:pc_x:model3:ring:haze:pc_x:px512"],
+      framed: true,
+      ring: false,
     });
   });
 
-  it("shows a model chosen for either", () => {
-    const chosen = { ...LOOK, model: "wreck_entity" };
-    expect(planetPicture("pc_x", { ...view, shattered: true }, 7, chosen)).toEqual({
-      art: "planet_model:wreck_entity:ring:haze:pc_x:px512",
-      framed: true,
+  it("break a shattered world as its id does, with a ring of their own", () => {
+    const shattered = { ...view, shattered: true };
+    expect(planetPicture(world, shattered, DEFAULT)).toEqual({
+      keys: ["planet_disc_shattered:pc_x:7"],
+      framed: false,
+      ring: true,
     });
+    expect(planetPicture(world, shattered, { ...DEFAULT, ring: false }).ring).toBe(false);
+    expect(planetPicture(world, shattered, WRECK)).toEqual({
+      keys: ["planet_model:wreck_entity:ring:haze:pc_x:px512"],
+      framed: true,
+      ring: false,
+    });
+  });
+
+  it("show a habitat in its owner's culture, then its icon, and a ring world segment bare", () => {
+    const habitat = {
+      ...view,
+      flat_art: true,
+      icon_sprite: "GFX_habitat",
+      body_model: "orbital_habitat_01_entity",
+    };
+    expect(planetPicture(world, habitat, DEFAULT)).toEqual({
+      keys: ["model:avian_01:orbital_habitat_01_entity:px512", "sprite:GFX_habitat"],
+      framed: false,
+      ring: false,
+    });
+    expect(modelThumb(world, habitat, "habitat_phase_03_entity")).toEqual([
+      "planet_model:habitat_phase_03_entity",
+      "model:avian_01:habitat_phase_03_entity:px128",
+    ]);
+    expect(planetPicture(world, { ...habitat, ringworld: true }, DEFAULT).keys[0]).toBe(
+      "model:none:orbital_habitat_01_entity:px512",
+    );
+  });
+
+  it("show the icon of a class drawn from it", () => {
+    const flat = { ...view, flat_art: true, icon_sprite: "GFX_broken" };
+    const { keys, ring: ringed } = planetPicture(world, flat, DEFAULT);
+    expect({ keys, ringed }).toEqual({ keys: ["sprite:GFX_broken"], ringed: true });
   });
 });

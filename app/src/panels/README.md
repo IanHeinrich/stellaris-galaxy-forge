@@ -93,12 +93,13 @@ moves cut planets, and so changes the system a planet page's System field shows.
   over the map, because a model and a landscape are chosen by eye. Save changes writes it as one edit.
 
 `overlays/builders/` holds that window. `LookPanes` (the model and landscape tiles, with the line that
-only the look changes) and `LookResult` (the large pictures and the ring) take a class and a
-`PlanetLook` and give one back. They know nothing of a saved planet and send no edit, so a window for
-a planet that isn't there yet can show them too. `LookField` is the page's row: it opens `LookWindow`
-and sends the edit `lookEdit` builds. It draws the window into `.map-area` itself, so the window goes
-with the page, and is the one window `overlayList.ts` doesn't list. A star's page still has a
-Landscape field.
+only the look changes) and `LookResult` (the large pictures and the ring) take a `LookPlanet` and a
+`PlanetLook` and give back the part that was chosen. They send no edit, so a window for a planet that
+isn't there yet can show them too. `LookField` is the page's row, which opens `LookWindow` through
+`planetLookStore`. The window reads its planet as the page does and holds only what the player chose,
+so an edit made meanwhile shows in it and Save changes doesn't take that edit back. It closes when
+the planet or the document goes. Its pictures come from `planetLook` in `map/system/look.ts`, the
+rule the system view draws by. A star's page still has a Landscape field.
 
 ## Entity pages
 

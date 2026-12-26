@@ -1,70 +1,81 @@
 import type { PlanetClassView } from "../../../generated/PlanetClassView";
-import { bodyLook } from "../../../map/system/look";
+import type { PlanetSummary } from "../../../generated/PlanetSummary";
+import type { PlanetLook } from "../../../lib/details/picker";
+import { bodyModelKey } from "../../../lib/megastructures/structures";
+import { planetIconKeys, planetLook, type BodyLook } from "../../../map/system/look";
 
-/** How a planet looks, apart from its class. */
-export interface PlanetLook {
-  /** The model it has in place of its class's own; null for the class's. */
-  model: string | null;
-  /** The landscape it has in place of its class's own; null for the class's. */
-  landscape: string | null;
-  ring: boolean;
-}
+/** What a planet's pictures read of it besides its look: its class and what is its own. */
+export type LookPlanet = Pick<PlanetSummary, "id" | "class" | "entity" | "culture">;
 
 /** Which parts of its look a planet can take. */
 export type LookParts = Readonly<Record<keyof PlanetLook, boolean>>;
 
 /** A picture of a planet. */
 export interface PlanetPicture {
-  /** Its texture key; null where there is none. */
-  art: string | null;
+  /** Its texture keys, the first that renders shown. */
+  keys: readonly string[];
   /** The planet is in the middle with room for a ring about it, where any other fills its picture. */
   framed: boolean;
+  /** It has a ring that its texture doesn't show. */
+  ring: boolean;
 }
 
-/** How wide the planet is in its large picture, and a landscape in its own, in pixels. */
+/** How wide the planet is in its large picture, a built world in its small one and a landscape. */
 const PLANET_PX = 512;
+const MODEL_THUMB_PX = 128;
 const LANDSCAPE_PX = 800;
 
-/** The class's own picture, small: `seed` breaks a shattered world apart, as its id does. */
-function classPicture(
-  planetClass: string,
+/** `planet` with `model`, or its class's own where that is null, as the system view draws it. */
+function drawnAs(
+  planet: LookPlanet,
   view: PlanetClassView | undefined,
-  seed: number,
-): PlanetPicture {
-  const { surfaceKeys, shattered } = bodyLook({
-    planetClass,
-    starClass: null,
-    drawn: view === undefined,
-    flat: view?.flat_art === true,
-    hidden: view?.hidden_model === true,
-    asteroid: view?.asteroid === true,
-    shatterSeed: view?.shattered === true ? seed : null,
-  });
-  if (surfaceKeys.length > 0) return { art: surfaceKeys[0], framed: !shattered };
-  return { art: view?.icon_sprite ? `sprite:${view.icon_sprite}` : null, framed: false };
-}
-
-/** The small picture of `model`, or of the class's own where it is null. */
-export function modelThumb(
-  planetClass: string,
-  view: PlanetClassView | undefined,
-  seed: number,
   model: string | null,
-): string | null {
-  return model === null ? classPicture(planetClass, view, seed).art : `planet_model:${model}`;
+): BodyLook {
+  const { id, entity = 0, culture } = planet;
+  const bodyModel = bodyModelKey(view, { entity_name: model ?? undefined, culture }, null);
+  return planetLook(planet.class, view, { id, entity, model, bodyModel });
 }
 
-/** The large picture of a planet of `planetClass` with `look`, in its class's atmosphere. */
-export function planetPicture(
-  planetClass: string,
+/**
+ * The texture keys `look` is drawn from, a built world's model at most `px` pixels along its longer
+ * side. A `model` chosen shows as itself or not at all, and the class's own falls back on its icon.
+ * On a built world a planet's surface comes first, as its model bakes to an empty picture.
+ */
+function keysOf(
+  look: BodyLook,
   view: PlanetClassView | undefined,
-  seed: number,
-  { model, ring }: PlanetLook,
+  model: string | null,
+  px: number,
+): string[] {
+  const icon = model === null ? planetIconKeys(view).large : [];
+  if (look.model === null) return [...look.surfaceKeys.slice(0, 1), ...icon];
+  const surface = model === null ? [] : [`planet_model:${model}`];
+  return [...surface, `${look.model}:px${px}`, ...icon];
+}
+
+/** The small picture of `planet` with `model`, or its class's own where it is null. */
+export function modelThumb(
+  planet: LookPlanet,
+  view: PlanetClassView | undefined,
+  model: string | null,
+): readonly string[] {
+  return keysOf(drawnAs(planet, view, model), view, model, MODEL_THUMB_PX);
+}
+
+/** The large picture of `planet` with `look`: a disc in its class's atmosphere, or its model. */
+export function planetPicture(
+  planet: LookPlanet,
+  view: PlanetClassView | undefined,
+  { model, ring }: Pick<PlanetLook, "model" | "ring">,
 ): PlanetPicture {
-  const own = classPicture(planetClass, view, seed);
-  if (model === null && !own.framed) return own;
-  const small = model === null ? own.art : `planet_model:${model}`;
-  return { art: `${small}${ring ? ":ring" : ""}:haze:${planetClass}:px${PLANET_PX}`, framed: true };
+  const look = drawnAs(planet, view, model);
+  if (look.model === null && !look.shattered && look.surfaceKeys.length > 0) {
+    const dress = `${ring ? ":ring" : ""}:haze:${planet.class}:px${PLANET_PX}`;
+    return { keys: [`${look.surfaceKeys[0]}${dress}`], framed: true, ring: false };
+  }
+  const keys = keysOf(look, view, model, PLANET_PX);
+  // The system view draws a model alone, with no ring about it.
+  return { keys, framed: false, ring: ring && look.model === null };
 }
 
 /** The large picture of the landscape whose small one is `art`. */

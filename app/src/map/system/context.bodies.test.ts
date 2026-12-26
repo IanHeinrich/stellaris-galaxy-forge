@@ -224,7 +224,6 @@ describe("the bodies of a system", () => {
       planetSummary({
         id,
         class: "pc_shattered",
-        entity_name: "shattered_planet_01_entity",
         layout: layout(id),
       });
     const whole = planetSummary({ id: 4, class: "pc_continental", layout: layout(4) });
@@ -261,6 +260,47 @@ describe("the bodies of a system", () => {
     expect(scene().bodyById.get(2)!.look.surfaceKeys).toEqual(
       ctx.bodyById.get(2)!.look.surfaceKeys,
     );
+  });
+
+  it("draws which of its class's models a save planet has, and the first past the last of them", () => {
+    const layout = bodyLayout({ orbit: fixed(40), at: [40, 0], size: fixed(10) });
+    const world = { ...planetClassView("pc_continental", false), models: 4 };
+    const planetClasses = new Map(sources.planetClasses).set(world.key, world);
+    const drawnAs = (entity?: number) =>
+      save([sun, planetSummary({ id: 2, class: "pc_continental", layout, entity })], {
+        planetClasses,
+      }).bodyById.get(2)!.look.surfaceKeys;
+    expect([undefined, 0, 1, 3, 4].map((entity) => drawnAs(entity))).toEqual([
+      ["planet_disc:pc_continental"],
+      ["planet_disc:pc_continental"],
+      ["planet_disc:pc_continental:model2"],
+      ["planet_disc:pc_continental:model4"],
+      ["planet_disc:pc_continental"],
+    ]);
+  });
+
+  it.each([
+    ["a shattered world", { shattered: true }, ["planet_disc_shattered:pc_x:2"]],
+    ["an asteroid", { asteroid: true }, []],
+    ["a class drawn from its icon", { flat_art: true }, []],
+  ])("draws the model a save names for %s as it draws any planet", (_, over, own) => {
+    const view = { ...planetClassView("pc_x", false), ...over };
+    const planetClasses = new Map(sources.planetClasses).set(view.key, view);
+    const planet = planetSummary({
+      id: 2,
+      class: "pc_x",
+      entity_name: "wreck_entity",
+      layout: bodyLayout({ orbit: fixed(40), at: [40, 0], size: fixed(10) }),
+    });
+    const { look } = save([sun, planet], { planetClasses }).bodyById.get(2)!;
+    const { surfaceKeys, model, irregular, flat, shattered } = look;
+    expect({ surfaceKeys, model, irregular, flat, shattered }).toEqual({
+      surfaceKeys: ["planet_model:wreck_entity", ...own],
+      model: null,
+      irregular: false,
+      flat: false,
+      shattered: false,
+    });
   });
 
   it("draws a save planet's own model before its class's disc, and draws it afresh when the model changes", () => {

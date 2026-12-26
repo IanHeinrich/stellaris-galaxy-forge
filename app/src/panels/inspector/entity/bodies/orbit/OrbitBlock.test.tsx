@@ -2,21 +2,25 @@ import { t } from "../../../../../lib/i18n";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The star icons and deposit art come from the map's texture cache, which no test renderer can fill.
-vi.mock("../../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("../../../../useTextureUrl", () => ({
+  useTextureUrl: () => undefined,
+  useTextureFailed: () => false,
+}));
 vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 
+import { renderToStaticMarkup } from "react-dom/server";
 import type { PlanetPage } from "../../../../../generated/PlanetPage";
 import { bindStores } from "../../../../../store/bindStores";
 import { name, editResult, planetPage } from "../../../../../store/fixture";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
+import { usePlanetLookStore } from "../../../../../store/pickers/planetLookStore";
 import { land, open, resetStores, SYSTEM } from "../../../inspectorFixture";
 import { orbitClasses, orbitSystem, saveBody } from "../../../../../test/builders";
-import { drawnBy, drawnField, lastDrawn } from "../../../../../test/drawn";
+import { drawnBy, drawnField } from "../../../../../test/drawn";
 import { mockedIpc } from "../../../../../test/ipc";
 import { PickerField } from "../../../../EditField";
 import { GEOMETRY_REASONS } from "../../../../../lib/details/orbitIntent";
-import type { LookParts, PlanetLook } from "../../../../overlays/builders/look";
-import { LookField } from "../../../../overlays/builders/LookField";
+import { LookWindow } from "../../../../overlays/builders/LookWindow";
 import { landPage, answerPage, render } from "../bodyPageFixture";
 
 bindStores();
@@ -171,14 +175,13 @@ describe("a body's ring", () => {
   const MOON = 3;
   const ASTEROID = 6;
 
-  /** Whether body `id`'s look window has a Ring box, and whether it has a ring now. */
-  function ring(id: number): { offered: boolean; now: boolean } {
-    drawnBy(() => render(id));
-    const { parts, current } = lastDrawn(({ type }) => type === LookField, "the Look row") as {
-      parts: LookParts;
-      current: PlanetLook;
-    };
-    return { offered: parts.ring, now: current.ring };
+  /** Whether the Ring box of body `id`'s look window is ticked; null without one. */
+  function ring(id: number): boolean | null {
+    usePlanetLookStore.getState().open(SYSTEM, id);
+    const window = renderToStaticMarkup(<LookWindow />);
+    expect(window).toContain("Look of ");
+    const box = /<input type="checkbox"([^>]*)\/>Ring</.exec(window);
+    return box && box[1].includes("checked");
   }
 
   /** The orbit fixture's system as system `SYSTEM`, its planet with a ring. */
@@ -198,8 +201,8 @@ describe("a body's ring", () => {
     await bodyPage(MOON, { class: "pc_barren", parent: PLANET });
     await bodyPage(PLANET, { class: "pc_continental" });
 
-    expect(ring(PLANET)).toEqual({ offered: true, now: true });
-    expect(ring(MOON)).toEqual({ offered: false, now: false });
+    expect(ring(PLANET)).toBe(true);
+    expect(ring(MOON)).toBeNull();
   });
 
   it("offers no ring to a star or an asteroid", async () => {
@@ -208,7 +211,7 @@ describe("a body's ring", () => {
     await bodyPage(STAR_BODY, { class: "pc_g_star" });
     await bodyPage(ASTEROID, { class: "pc_asteroid" });
 
-    expect(ring(ASTEROID)).toEqual({ offered: false, now: false });
+    expect(ring(ASTEROID)).toBeNull();
     const html = render(STAR_BODY);
     expect(html).toContain("About");
     expect(html).not.toContain("Edit look");
