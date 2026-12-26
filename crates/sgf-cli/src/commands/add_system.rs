@@ -10,7 +10,7 @@ use sgf_gamedata::generate::multi_star::{FiledReason, file_star_class};
 use sgf_gamedata::generate::{self, BuiltSystem, ForSaveError, GenerateError, Pick};
 use sgf_gamedata::{GameData, LoadOptions};
 
-use super::{Outcome, Run, game_data, mutate};
+use super::{Outcome, Run, game_data, mutate, open_fitted};
 
 const NONE_ADDED: &str = "none of the systems --then-remove names was added by this command";
 const NO_NAMES: &str = "no star name is left that the save does not use; pass --name";
@@ -51,7 +51,7 @@ pub fn generated(
     opts: &LoadOptions,
 ) -> Run {
     let gd = game_data(opts)?;
-    let mut session = Session::open(sav)?;
+    let mut session = open_fitted(sav, &gd)?;
     let (seed, at) = (generating.seed, generating.at);
     if let Some(cluster) = &generating.cluster {
         let joins: Vec<(usize, u32)> = generating.lanes.iter().map(|&system| (0, system)).collect();

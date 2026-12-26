@@ -6,6 +6,7 @@ mod empires;
 mod kept;
 mod leaders;
 mod map;
+mod parity;
 mod planets;
 mod rows;
 mod run;
@@ -82,6 +83,25 @@ struct Job {
     op: &'static str,
     topic: &'static str,
     edit: fn(&mut Run) -> Tried,
+}
+
+impl Job {
+    /// Every row a save is tried with.
+    fn all() -> Vec<Self> {
+        let tried = |row: &Row| match row.how {
+            How::Tried(topic, edit) => Some(Self {
+                name: match row.form {
+                    Some(form) => format!("{} ({form})", row.op),
+                    None => row.op.to_owned(),
+                },
+                op: row.op,
+                topic,
+                edit,
+            }),
+            How::Scenario | How::NotTried(_) => None,
+        };
+        ROWS.iter().filter_map(tried).collect()
+    }
 }
 
 struct Made {
@@ -305,20 +325,11 @@ fn one_edit_of_every_kind_for_patch_day() {
             .collect()
     });
 
-    let mut rows = Vec::new();
+    let rows = Job::all();
     let mut not_tried = Vec::new();
-    for Row { op, form, how } in ROWS {
+    for Row { op, how, .. } in ROWS {
         let reason = match how {
-            How::Tried(topic, edit) => {
-                let form = form.map(|form| format!(" ({form})"));
-                rows.push(Job {
-                    name: format!("{op}{}", form.unwrap_or_default()),
-                    op,
-                    topic,
-                    edit: *edit,
-                });
-                continue;
-            }
+            How::Tried(..) => continue,
             How::Scenario => "a scenario edit, which no save takes",
             How::NotTried(reason) => reason,
         };

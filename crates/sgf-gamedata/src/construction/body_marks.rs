@@ -30,7 +30,7 @@ pub fn body_marks<'k>(gd: &GameData, kinds: impl IntoIterator<Item = &'k str>) -
 /// [`Op::SetMegastructureType`] that names no types gets them, the marks of its old and new type
 /// and of the rows on its body, and what each type leaves, as [`type_change`] fills them. Any
 /// other op, and every op without game data, passes through.
-pub fn with_body_marks(gd: Option<&GameData>, session: &Session, op: Op) -> Op {
+pub(crate) fn with_body_marks(gd: Option<&GameData>, session: &Session, op: Op) -> Op {
     let Some(gd) = gd else {
         return op;
     };

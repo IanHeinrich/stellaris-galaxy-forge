@@ -23,7 +23,7 @@ fn add_megastructure_adds_a_row_on_a_body_and_writes_it() {
     ok(&nexus);
     let text = stdout(&nexus);
     assert!(
-        text.contains("Added megastructure #16 (think_tank_3) in Alari system #169"),
+        text.contains("Added megastructure #16 (think_tank_3) in Alar #169"),
         "{text}"
     );
     assert_eq!(sgf(&["validate", out_str]).status.code(), Some(0));

@@ -180,7 +180,7 @@ fn districts_convert_to_the_first_entry_the_new_class_may_hold() {
     assert!(gd.district_changes("pc_ring", "pc_square").is_empty());
 }
 
-/// The shell's class rules fill the district changes from the install, whatever the caller
+/// A completed class change takes its district changes from the install, whatever the caller
 /// sent, and only between structure worlds.
 #[test]
 fn class_rules_fill_the_district_changes() {
@@ -204,7 +204,7 @@ fn class_rules_fill_the_district_changes() {
         model: None,
     };
     let session = common::open_4_5();
-    let filled = |from, to| match GameData::with_class_rules(Some(&gd), &session, op(from, to)) {
+    let filled = |from, to| match GameData::complete(Some(&gd), &session, op(from, to)) {
         Ok(Op::SetBodyClass { districts, .. }) => districts,
         other => panic!("{other:?}"),
     };
@@ -241,7 +241,7 @@ fn given(gd: &GameData, body: u32, from: &str, to: &str) -> Option<String> {
         districts: Vec::new(),
         model: Some("a_lie".to_owned()),
     };
-    match GameData::with_class_rules(Some(gd), &common::open_4_5(), op) {
+    match GameData::complete(Some(gd), &common::open_4_5(), op) {
         Ok(Op::SetBodyClass { model, .. }) => model,
         other => panic!("{other:?}"),
     }

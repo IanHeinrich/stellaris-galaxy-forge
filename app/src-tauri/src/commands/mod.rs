@@ -49,10 +49,9 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use sgf_core::message::{Message, MessageArg};
-use sgf_core::ops::{Op, SystemRadii};
+use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use sgf_core::views::{Capabilities, EditResult, ErrorKind, Progress, ProgressPhase, SgfError};
-use sgf_gamedata::construction::ring_world::ring_world_types;
 use sgf_gamedata::{GameData, LoadError};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
@@ -67,22 +66,11 @@ const START: f64 = 0.0;
 const DONE: f64 = 1.0;
 const VALIDATE_AT: f64 = 0.9;
 
-/// Fit `session` to the loaded game data: systems sized by its defines, and stars and ring
-/// worlds as the install names them, or vanilla's sizes and the key rules without any. The
-/// edits known to be broken in its version are turned off.
+/// Fit `session` to the loaded game data, as `GameData::fit` does. The edits known to be broken
+/// in its version are turned off.
 pub(crate) fn fit_to_game_data<R: Runtime>(app: &AppHandle<R>, session: &mut Session) {
     let gd = app.state::<GameDataState>().loaded();
-    session.set_radii(
-        gd.as_ref()
-            .map_or(SystemRadii::VANILLA, |gd| gd.system_radii),
-    );
-    session.set_star_classes(
-        gd.as_ref()
-            .map(|gd| gd.session_star_classes())
-            .unwrap_or_default(),
-    );
-    session.set_names(gd.as_ref().map(|gd| gd.session_names()).unwrap_or_default());
-    session.set_ring_world_types(gd.map(|gd| ring_world_types(&gd)).unwrap_or_default());
+    GameData::fit(gd.as_deref(), session);
     known_problems::fit(app, session);
 }
 

@@ -72,6 +72,19 @@ impl Edit {
     pub fn of(op: Op) -> Self {
         Self::Op(Box::new(op))
     }
+
+    /// The op an edit file gives for this edit.
+    fn bare(&self) -> Option<Op> {
+        let (kind, args) = match self {
+            Self::Op(op) => return Some(Op::clone(op)),
+            Self::Command("delete_megastructure", args) => ("DeleteMegastructure", args),
+            Self::Command("delete_ring_world", args) => ("DeleteRingWorld", args),
+            Self::Command(..) => return None,
+        };
+        let mut value = args.clone();
+        value["type"] = kind.into();
+        Some(serde_json::from_value(value).expect("an op of the command's arguments"))
+    }
 }
 
 /// The op the app would send as `value`, without the fields only an undo or the shell fills.
@@ -158,6 +171,9 @@ pub struct Run {
     pub passed_over: Vec<String>,
     /// The op last sent, `None` after a command.
     pub sent: Option<&'static str>,
+    /// Each edit the editor took, oldest first, as an edit file gives it; `None` for a command
+    /// that builds more than its arguments name.
+    pub ops: Vec<Option<Op>>,
 }
 
 impl Run {
@@ -175,6 +191,7 @@ impl Run {
             taken: BTreeSet::new(),
             passed_over: Vec::new(),
             sent: None,
+            ops: Vec::new(),
         }
     }
 
@@ -190,6 +207,12 @@ impl Run {
             .expect("the save is open"))
     }
 
+    /// What `f` makes of the open save, which it may edit past the app's commands.
+    pub fn change<T>(&self, f: impl FnOnce(&mut Session) -> T) -> T {
+        let mut open = held(self.webview.app_handle());
+        f(open.as_mut_without_edits().expect("the save is open"))
+    }
+
     pub fn call<T: DeserializeOwned>(&self, command: &str, args: Value) -> Result<T, Miss> {
         invoke(&self.webview, command, args).map_err(|e: SgfError| match e.message.key.as_str() {
             "errors.app.crashed" => Miss::Panicked(format!("{command}: {}", e.message)),
@@ -198,6 +221,7 @@ impl Run {
     }
 
     pub fn send(&mut self, edit: Edit) -> Tried {
+        let bare = edit.bare();
         let (command, args) = match edit {
             Edit::Op(op) => {
                 self.sent = Some(op.name());
@@ -208,7 +232,9 @@ impl Run {
                 (command, args)
             }
         };
-        self.call::<IgnoredAny>(command, args).map(drop)
+        self.call::<IgnoredAny>(command, args)?;
+        self.ops.push(bare);
+        Ok(())
     }
 
     /// Makes the first of `picks` the editor takes, and takes its targets. `what` is what `picks`

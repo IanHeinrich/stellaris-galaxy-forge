@@ -234,8 +234,7 @@ pub fn rename_body(run: &mut Run) -> Tried {
         "no planet without a colony",
         |run, p| run.plain(p),
         |_, p| {
-            let name = json!({ "Literal": "Patch Day Prime" });
-            let edit = json!({ "type": "RenameBody", "body": p.id, "name": name });
+            let edit = json!({ "type": "RenameBody", "body": p.id, "name": "Patch Day Prime" });
             Ok(Some(op(edit)))
         },
     )

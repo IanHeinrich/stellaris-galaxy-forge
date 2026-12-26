@@ -1,6 +1,6 @@
 //! The save's side of a rolled system: what a system or body added to a save, or one
 //! rolled again, is built from, named after its pool and given its Resource Abundance. And
-//! the planet class rules a class change in a save takes from the install.
+//! the model a planet made a built world takes.
 
 use serde::{Deserialize, Serialize};
 use sgf_core::entity::get_planet_page;
@@ -606,82 +606,9 @@ pub fn body_for_save(
     })
 }
 
-/// Why a planet class change could not take the install's rules.
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-pub enum ClassRulesError {
-    NoGameData,
-    NoClass(String),
-}
-
-impl ClassRulesError {
-    /// The failure as the player reads it; `Display` is its English.
-    pub fn message(&self) -> Message {
-        match self {
-            Self::NoGameData => Message::new("errors.no_game_data")
-                .arg("action", Message::new("errors.action.change_planet_class")),
-            Self::NoClass(class) => Message::new("errors.no_planet_class").arg("class", class),
-        }
-    }
-}
-
-impl std::fmt::Display for ClassRulesError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.message().fmt(f)
-    }
-}
-
-impl From<ClassRulesError> for SgfError {
-    fn from(e: ClassRulesError) -> Self {
-        match e {
-            ClassRulesError::NoGameData => {
-                Self::no_game_data(Message::new("errors.action.change_planet_class"))
-            }
-            e => Self::new(ErrorKind::Op, e.message()),
-        }
-    }
-}
-
-impl GameData {
-    /// `op`, an edit to `session`'s save, with the rules of every planet class change in it, the
-    /// district changes and the model read from `gd`, whatever the caller sent: the core takes
-    /// them as given, and only the install knows them. An op that changes no class passes through
-    /// without game data.
-    pub fn with_class_rules(
-        gd: Option<&Self>,
-        session: &Session,
-        op: Op,
-    ) -> Result<Op, ClassRulesError> {
-        match op {
-            Op::SetBodyClass { body, from, to, .. } => {
-                let gd = gd.ok_or(ClassRulesError::NoGameData)?;
-                let rule = |given: &PlanetClassRule| {
-                    gd.planet_class_rule(&given.class)
-                        .ok_or_else(|| ClassRulesError::NoClass(given.class.clone()))
-                };
-                let (from, to) = (rule(&from)?, rule(&to)?);
-                Ok(Op::SetBodyClass {
-                    body,
-                    districts: gd.district_changes(&from.class, &to.class),
-                    model: model_built(gd, session, body, &to),
-                    from,
-                    to,
-                })
-            }
-            Op::Batch { description, ops } => Ok(Op::Batch {
-                description,
-                ops: ops
-                    .into_iter()
-                    .map(|op| Self::with_class_rules(gd, session, op))
-                    .collect::<Result<_, _>>()?,
-            }),
-            op => Ok(op),
-        }
-    }
-}
-
 /// The model planet `body` takes as the built world `to`: the one the game would name as the
 /// planet's owner built it, or its system's owner for a planet with none.
-fn model_built(
+pub(crate) fn model_built(
     gd: &GameData,
     session: &Session,
     body: u32,

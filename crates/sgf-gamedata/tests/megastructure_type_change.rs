@@ -6,7 +6,7 @@ use crate::common;
 use sgf_core::ops::{MegastructureLeaves, ModifierHost, Op};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
-use sgf_gamedata::construction::body_marks::{type_choices, with_body_marks};
+use sgf_gamedata::construction::body_marks::type_choices;
 
 const INSTALL: &str = "fx_swarm_1 = {
 	on_build_start = {
@@ -117,7 +117,7 @@ fn a_type_change_takes_what_each_type_leaves() {
         from,
         to,
         ..
-    } = with_body_marks(Some(&gd), &session, op)
+    } = GameData::complete(Some(&gd), &session, op).expect("complete")
     else {
         panic!("not a type change");
     };
@@ -182,7 +182,7 @@ fn a_type_outside_the_linked_chains_gets_only_the_choices() {
         from: MegastructureLeaves::default(),
         to: MegastructureLeaves::default(),
     };
-    let filled = with_body_marks(Some(&gd), &session, op);
+    let filled = GameData::complete(Some(&gd), &session, op).expect("complete");
     let mut session = session;
     let refusal = session.apply(filled).expect_err("refused");
     assert_eq!(
@@ -230,7 +230,7 @@ fn a_stage_change_swaps_the_bodys_only_modifier() {
         from: MegastructureLeaves::default(),
         to: MegastructureLeaves::default(),
     };
-    let filled = with_body_marks(Some(&gd), &session, op);
+    let filled = GameData::complete(Some(&gd), &session, op).expect("complete");
     session.apply(filled).expect("the next stage");
     let after = common::written(&session);
     let holds = |line: &str| {
@@ -263,7 +263,7 @@ fn a_stage_change_swaps_the_planets_deposits() {
             from: MegastructureLeaves::default(),
             to: MegastructureLeaves::default(),
         };
-        let filled = with_body_marks(Some(&gd), &session, op);
+        let filled = GameData::complete(Some(&gd), &session, op).expect("complete");
         let Op::SetMegastructureType { from, to, .. } = &filled else {
             panic!("{filled:?}");
         };

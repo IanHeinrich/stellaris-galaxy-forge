@@ -5,12 +5,12 @@
 
 use sgf_core::ops::{BodyMarks, MegastructurePlace, Op};
 use sgf_core::views::{EditResult, MegastructureAdds, RingWorldClearing, SgfError};
-use sgf_gamedata::construction::body_marks::{type_choices, with_body_marks};
+use sgf_gamedata::construction::body_marks::type_choices;
 use sgf_gamedata::construction::ring_world::RingStage;
 use sgf_gamedata::generate::{self, AddSpot, HostMoons, MegastructureFit};
 use tauri::{AppHandle, Manager, Runtime};
 
-use super::{applied, game_data, require, with_capable, with_open, with_open_mut, with_session};
+use super::{apply_op, game_data, require, with_capable, with_open, with_session};
 use crate::state::game_data::GameDataState;
 use crate::views::{Added, AddedMegastructure};
 
@@ -131,59 +131,34 @@ pub async fn get_ring_world_clearing<R: Runtime>(
     .await
 }
 
-/// Delete megastructure row `megastructure` of the open save as one `DeleteMegastructure`,
-/// taking back the modifiers, deposits and owner counters its type's dismantle removes.
-/// Without game data, or for a type the install does not define, it is deleted with nothing
-/// taken back.
+/// Delete megastructure row `megastructure` of the open save: a `DeleteMegastructure` that
+/// [`apply_op`] completes, so it takes back what its type's dismantle removes.
 #[tauri::command]
 pub async fn delete_megastructure<R: Runtime>(
     app: AppHandle<R>,
     megastructure: u32,
 ) -> Result<EditResult, SgfError> {
-    let gd = app.state::<GameDataState>().loaded();
-    with_open_mut(app, move |mut session| {
-        let dismantle = gd.as_ref().and_then(|gd| {
-            let kind = session
-                .save("errors.doing.read_megastructure_type")
-                .ok()?
-                .megastructure_kind(megastructure)?;
-            let dismantle = gd.megastructures.get(&kind)?.dismantle.clone();
-            (!dismantle.is_empty()).then_some(dismantle)
-        });
-        let op = Op::DeleteMegastructure {
-            megastructure,
-            dismantle,
-            marks: BodyMarks::default(),
-        };
-        let op = with_body_marks(gd.as_deref(), &session, op);
-        applied(&mut session, op)
-    })
-    .await
+    let op = Op::DeleteMegastructure {
+        megastructure,
+        dismantle: None,
+        marks: BodyMarks::default(),
+    };
+    apply_op(app, op).await
 }
 
-/// Delete every ring world of system `system` of the open save as one `DeleteRingWorld`,
-/// taking the flags each ring's chain sets as the install lays it out. Without game data the
-/// system loses the base game's ring's flags.
+/// Delete every ring world of system `system` of the open save: a `DeleteRingWorld` that
+/// [`apply_op`] completes, so it takes the flags each ring's chain sets.
 #[tauri::command]
 pub async fn delete_ring_world<R: Runtime>(
     app: AppHandle<R>,
     system: u32,
 ) -> Result<EditResult, SgfError> {
-    let rings = app
-        .state::<GameDataState>()
-        .loaded()
-        .map(|gd| gd.ring_flags().to_vec());
-    with_open_mut(app, move |mut session| {
-        applied(
-            &mut session,
-            Op::DeleteRingWorld {
-                system,
-                radius: None,
-                rings,
-            },
-        )
-    })
-    .await
+    let op = Op::DeleteRingWorld {
+        system,
+        radius: None,
+        rings: None,
+    };
+    apply_op(app, op).await
 }
 
 /// The types megastructure row `megastructure` of the open save may change to, its own
