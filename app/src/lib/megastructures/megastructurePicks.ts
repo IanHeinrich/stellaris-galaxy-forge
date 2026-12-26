@@ -5,7 +5,7 @@
  */
 import type { MegastructureView } from "../../generated/MegastructureView";
 import type { RingStage } from "../../generated/RingStage";
-import { cleanName, megastructureLabel, megastructureName } from "../details/labels";
+import { cleanName, megastructureLabel, megastructureName } from "./megastructureLabels";
 import { FINISHED, RING_WORLD_LABEL, RING_WORLD_SUMMARY } from "./megastructureCopy";
 import { t } from "../i18n";
 import { offeredStages } from "./ringWorldAdd";

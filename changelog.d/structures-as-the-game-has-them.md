@@ -2,6 +2,9 @@
 
 - A new leader starts with as many traits as your mods set. Without mods,
   that is still one.
+- Raising a leader's level brings trait picks up to the top level your mods
+  set, and a dig site you add starts with the days they set. Without mods,
+  those are still level 10 and 90 days.
 - Diagnostics in the Game data panel names the game settings that couldn't be
   read, where the app uses its own values instead.
 

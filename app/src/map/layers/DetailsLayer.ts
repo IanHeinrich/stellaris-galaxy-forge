@@ -4,13 +4,13 @@ import type { StarbaseSummary } from "../../generated/StarbaseSummary";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { Icon } from "../../lib/details/icons";
+import { bypassIcons } from "../../lib/details/labels";
 import {
-  bypassIcons,
   starbaseFrame,
   starbaseKeys,
   starbaseName,
   starbaseShown,
-} from "../../lib/details/labels";
+} from "../../lib/details/starbaseLabels";
 import {
   type Box,
   DETAILS_MIN_SCALE,

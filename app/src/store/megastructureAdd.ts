@@ -8,7 +8,7 @@ import * as ipc from "../api/ipc";
 import type { AddSpot } from "../generated/AddSpot";
 import type { RingStage } from "../generated/RingStage";
 import type { RingWorldClearing } from "../generated/RingWorldClearing";
-import { megastructureName } from "../lib/details/labels";
+import { megastructureName } from "../lib/megastructures/megastructureLabels";
 import { hostMoonsOf, hostMoonsSent } from "../lib/megastructures/hostMoonsAdd";
 import { t } from "../lib/i18n";
 import {

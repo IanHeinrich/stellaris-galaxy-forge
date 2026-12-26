@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { Wayline } from "../../generated/Wayline";
 import type { Waystation } from "../../generated/Waystation";
-import { isWaystationLevel, starbaseName } from "../../lib/details/labels";
+import { isWaystationLevel, starbaseName } from "../../lib/details/starbaseLabels";
 import { labelTier } from "../../lib/visual/labels";
 import { badgeGeometry, badgeSide } from "../../lib/visual/specialStyle";
 import { OwnedTooltip } from "../ownedTooltip";

@@ -29,6 +29,7 @@ use crate::registries::flags::{background_path, emblem_path};
 
 mod cache;
 mod dds;
+mod dress;
 mod flag;
 mod key;
 mod landscape;
@@ -41,7 +42,8 @@ mod sphere;
 mod star_disc;
 mod surroundings;
 
-pub use key::{Dress, TextureKey};
+pub use dress::Dress;
+pub use key::TextureKey;
 pub(crate) use landscape::LANDSCAPES_DIR;
 pub(crate) use lookups::Lookups;
 pub use lookups::StarBody;

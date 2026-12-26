@@ -13,12 +13,29 @@ use crate::format::save::read::planet_entry::{PlanetEntry, label_planet, named_p
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Emitted, OpError, Plan, StarEdit, Subject};
+use crate::ops::{Emitted, Op, OpError, Plan, StarEdit, Subject};
 use crate::session::Session;
+use crate::views::DocumentKind;
 
 /// The base game's `ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS`, which every untouched site's `days_left`
 /// holds.
 pub const DISCOVERY_DAYS: u32 = 90;
+
+/// [`Op::AddDigSite`] as a save takes it.
+pub(crate) fn plan_op(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, OpError> {
+    match op {
+        Op::AddDigSite {
+            body,
+            site_type,
+            difficulty,
+            days,
+        } => plan_add(plan, s, *body, site_type, *difficulty, *days),
+        _ => Err(OpError::Unsupported {
+            op: Message::text(op.name()),
+            kind: DocumentKind::Save,
+        }),
+    }
+}
 
 pub(crate) fn plan_add(
     plan: &mut Plan,

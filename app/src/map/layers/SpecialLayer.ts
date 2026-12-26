@@ -4,7 +4,7 @@ import type { MegastructureSummary } from "../../generated/MegastructureSummary"
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { SpecialSystem } from "../../generated/SpecialSystem";
 import type { SystemNode } from "../../generated/SystemNode";
-import { shownMegastructures } from "../../lib/details/labels";
+import { shownMegastructures } from "../../lib/megastructures/megastructureLabels";
 import { onTextChange } from "../../lib/i18n";
 import { kindLabel } from "../../lib/special";
 import { OwnedTooltip } from "../ownedTooltip";

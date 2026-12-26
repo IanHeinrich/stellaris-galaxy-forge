@@ -12,24 +12,28 @@ import {
   bypassIcons,
   bypassPageTitle,
   detailNameKeys,
+  megastructureIcon,
+  planetClassLabel,
+  planetLine,
+  siteIcon,
+} from "./labels";
+import {
   isBypassMegastructure,
   isGatewayMegastructure,
-  isWaystationLevel,
-  megastructureIcon,
   megastructureLabel,
   megastructureName,
   megastructureParts,
-  planetClassLabel,
-  planetLine,
   shownMegastructures,
-  siteIcon,
+} from "../megastructures/megastructureLabels";
+import {
+  isWaystationLevel,
   starbaseFrame,
   starbaseKeys,
   starbaseLabel,
   starbaseName,
   starbaseShown,
   waystationType,
-} from "./labels";
+} from "./starbaseLabels";
 
 const NO_LEVELS = new Map<string, StarbaseLevelView>();
 const NO_TYPES = new Map<string, MegastructureView>();

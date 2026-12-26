@@ -6,7 +6,7 @@ import {
   starbaseKeys,
   starbaseName,
   waystationType,
-} from "../../../../lib/details/labels";
+} from "../../../../lib/details/starbaseLabels";
 import { capabilityFor } from "../../../../lib/entities";
 import { msg } from "../../../../lib/i18n";
 import { templateName, type Names } from "../../../../lib/names";

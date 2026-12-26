@@ -10,13 +10,8 @@ import type { Names } from "../names";
 import { t } from "../i18n";
 import { FLEET_KINDS, fleetGlyph, fleetIconKeys, guardians } from "./fleets";
 import { type Icon, preFtlIcon } from "./icons";
-import {
-  anomalyIcon,
-  anomalyName,
-  megastructureIcon,
-  shownMegastructures,
-  siteIcon,
-} from "./labels";
+import { anomalyIcon, anomalyName, megastructureIcon, siteIcon } from "./labels";
+import { shownMegastructures } from "../megastructures/megastructureLabels";
 
 /** What the icons right of a name stand for. */
 export interface NameIconSubject {

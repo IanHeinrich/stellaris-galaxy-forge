@@ -2,7 +2,7 @@ import type { FlagIcon } from "../../generated/FlagIcon";
 import type { MegastructureSummary } from "../../generated/MegastructureSummary";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { SpecialSystem } from "../../generated/SpecialSystem";
-import { megastructureName } from "../details/labels";
+import { megastructureName } from "../megastructures/megastructureLabels";
 import { displayNameIn, type Names } from "../names";
 import { KIND_ORDER, kindColor, kindIcon, kindLabel, kindNotable } from "../special";
 import { titleCase } from "../text";

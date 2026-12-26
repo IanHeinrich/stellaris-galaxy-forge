@@ -1,7 +1,10 @@
 import { useState } from "react";
 import type { MegastructureSummary } from "../../../../generated/MegastructureSummary";
 import { MEGASTRUCTURE_ICON_KEY } from "../../../../lib/details/icons";
-import { isGatewayMegastructure, megastructureParts } from "../../../../lib/details/labels";
+import {
+  isGatewayMegastructure,
+  megastructureParts,
+} from "../../../../lib/megastructures/megastructureLabels";
 import {
   megastructurePageNeeds,
   NO_MEGASTRUCTURES,

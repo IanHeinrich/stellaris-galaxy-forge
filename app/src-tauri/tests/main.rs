@@ -27,6 +27,7 @@ mod known_problems;
 mod link;
 mod listing;
 mod megastructure_fits;
+mod mod_limits;
 mod move_planet;
 mod nebula;
 mod paint;

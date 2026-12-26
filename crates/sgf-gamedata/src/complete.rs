@@ -232,15 +232,27 @@ impl GameData {
                 leader,
                 level,
                 offer,
-            } if offer.is_empty() => employer(session, leader)
-                .and_then(|country| {
-                    leader_level_op(Some(self), session, country, leader, level).ok()
-                })
-                .unwrap_or(Op::SetLeaderLevel {
-                    leader,
-                    level,
-                    offer,
-                }),
+                top_level,
+            } => Op::SetLeaderLevel {
+                offer: match offer.is_empty() {
+                    true => self.leader_offer(session, leader, level),
+                    false => offer,
+                },
+                leader,
+                level,
+                top_level: top_level.or(Some(self.leader_picks.top_level)),
+            },
+            Op::AddDigSite {
+                body,
+                site_type,
+                difficulty,
+                days,
+            } => Op::AddDigSite {
+                body,
+                site_type,
+                difficulty,
+                days: days.or(Some(self.dig_site_days)),
+            },
             Op::AddLeaderTrait {
                 leader,
                 r#trait,
@@ -253,6 +265,17 @@ impl GameData {
                 r#trait,
             },
             op => op,
+        }
+    }
+
+    /// The first of the trait picks a raise of `leader` to `level` brings; none for a leader no
+    /// country owns.
+    fn leader_offer(&self, session: &Session, leader: u32, level: u32) -> Vec<String> {
+        let op = employer(session, leader)
+            .and_then(|country| leader_level_op(Some(self), session, country, leader, level).ok());
+        match op {
+            Some(Op::SetLeaderLevel { offer, .. }) => offer,
+            _ => Vec::new(),
         }
     }
 

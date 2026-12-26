@@ -376,12 +376,7 @@ impl Format for Save {
             Op::RemoveColony { body } => remove_planet::plan_remove_colony(plan, s, *body),
             Op::DeleteBody { body } => remove_planet::plan_delete(plan, s, *body),
             Op::AddBody { system, spec, at } => add_body::plan_add(plan, s, *system, spec, *at),
-            Op::AddDigSite {
-                body,
-                site_type,
-                difficulty,
-                days,
-            } => dig_site::plan_add(plan, s, *body, site_type, *difficulty, *days),
+            Op::AddDigSite { .. } => dig_site::plan_op(plan, s, op),
             Op::RemoveDigSite { site } => dig_site::plan_remove(plan, s, *site),
             Op::DeleteMegastructure {
                 megastructure,

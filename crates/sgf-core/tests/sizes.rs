@@ -37,11 +37,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     ("app/src/lib/details/bodiesEdit.ts", 600, FIRST_DAY),
     (
-        "app/src/lib/details/labels.ts",
-        700,
-        "The words for what a system holds; the starbase levels and the megastructures can each move out.",
-    ),
-    (
         "app/src/lib/details/spawnFacts.ts",
         1000,
         "Words what a scenario leaves to chance; the star class odds and the deposit pools can each move out.",
@@ -202,7 +197,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/format/save/mod.rs",
-        1100,
+        1000,
         "To be split: the version checks and the entity lookups can move out, leaving the format's own methods.",
     ),
     (
@@ -266,11 +261,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "crates/sgf-core/src/validate/references/rules.rs",
         900,
         "One function for each reference rule.",
-    ),
-    (
-        "crates/sgf-gamedata/src/condition.rs",
-        700,
-        "One subject: a script's conditions; the compiler that reads them can move out.",
     ),
     (
         "crates/sgf-gamedata/src/construction.rs",
@@ -379,11 +369,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "The index of what each script names; the reading of created countries can move out.",
     ),
     ("crates/sgf-gamedata/src/scripts/scan.rs", 700, FIRST_DAY),
-    (
-        "crates/sgf-gamedata/src/textures/key.rs",
-        600,
-        "One subject: how every texture key is written and read.",
-    ),
     (
         "crates/sgf-gamedata/src/textures/mod.rs",
         800,
