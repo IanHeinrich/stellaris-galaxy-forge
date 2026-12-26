@@ -195,11 +195,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split: reading the remembered settings can move to lib/shapes, leaving the tool's slice.",
     ),
     (
-        "app/src/test/builders.ts",
-        1300,
-        "To be split into a file for each subject, all re-exported from here so that no test changes its import.",
-    ),
-    (
         "crates/sgf-cli/src/cli.rs",
         600,
         "The command line's arguments: every command, what it takes and how each value is read.",
