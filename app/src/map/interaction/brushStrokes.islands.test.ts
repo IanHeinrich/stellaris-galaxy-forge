@@ -1,16 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../../store/brushEdits", { spy: true });
+
 // One seed for every stroke, so a stroke laid twice places the same systems.
 vi.mock("../../lib/random", async (actual) => ({
   ...(await actual<object>()),
   newSeed: () => 5,
 }));
 
-import type { Pair } from "../../lib/geometry/pairs";
 import type { Pt } from "../../lib/geometry/pt";
 import type { BrushTool } from "../../lib/brush/brushTools";
+import { connectStroke, paintStroke } from "../../store/brushEdits";
 import { openFixtureScenario } from "../../store/editorFixture";
-import { useEditorStore } from "../../store/editorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useToolStore } from "../../store/toolStore";
 import { systemNode } from "../../test/builders";
@@ -44,10 +45,7 @@ beforeEach(async () => {
 
 describe("Generate lanes like the game, from the brushes", () => {
   it("reaches the lanes a paint stroke sends", () => {
-    const paintStroke = vi.fn<(points: readonly Pt[], pairs: readonly Pair[]) => Promise<boolean>>(
-      async () => true,
-    );
-    useEditorStore.setState({ paintStroke });
+    vi.mocked(paintStroke).mockReset().mockResolvedValue(true);
     useToolStore.setState({ size: 120, spacing: 20, laneMode: "new", symmetry: { kind: "off" } });
     const map = mapOver([systemNode({ id: 1, x: 900, y: 900 })]);
     drag("paint", PATH, map);
@@ -55,7 +53,7 @@ describe("Generate lanes like the game, from the brushes", () => {
     drag("paint", PATH, map);
 
     expect(paintStroke).toHaveBeenCalledTimes(2);
-    const [[evenPoints, even], [islandPoints, islands]] = paintStroke.mock.calls;
+    const [[evenPoints, even], [islandPoints, islands]] = vi.mocked(paintStroke).mock.calls;
     expect(islandPoints).toEqual(evenPoints);
     expect(evenPoints.length).toBeGreaterThan(20);
     expect(islands.length).toBeGreaterThan(0);
@@ -63,8 +61,7 @@ describe("Generate lanes like the game, from the brushes", () => {
   });
 
   it("reaches the lanes a hyperlane stroke sends over the systems it sweeps", () => {
-    const connectStroke = vi.fn<(pairs: readonly Pair[]) => Promise<boolean>>(async () => true);
-    useEditorStore.setState({ connectStroke });
+    vi.mocked(connectStroke).mockReset().mockResolvedValue(true);
     useToolStore.setState({ size: 160, symmetry: { kind: "off" } });
     const map = mapOver(
       Array.from({ length: 64 }, (_, k) =>
@@ -80,7 +77,7 @@ describe("Generate lanes like the game, from the brushes", () => {
     drag("connect", PATH, map);
 
     expect(connectStroke).toHaveBeenCalledTimes(2);
-    const [[even], [islands]] = connectStroke.mock.calls;
+    const [[even], [islands]] = vi.mocked(connectStroke).mock.calls;
     expect(islands.length).toBeGreaterThan(0);
     expect(islands.length).toBeLessThan(even.length);
   });

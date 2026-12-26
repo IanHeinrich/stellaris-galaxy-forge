@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { CountryNode } from "../generated/CountryNode";
 import type { EditResult } from "../generated/EditResult";
 
+import { applyOp } from "./editorEdits";
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
 import { classRollsKey, useClassRollsStore } from "./classRollsStore";
 import { useDetailsStore } from "./detailsStore";
@@ -52,7 +53,7 @@ describe("editing", () => {
     const result = editResult({ delta: { systems: [moved] } });
     mockedIpc.applyOp.mockResolvedValueOnce(result);
 
-    expect(await editor().applyOp({ type: "MoveSystem", system: 0, x: -150, y: 60 })).toBe(true);
+    expect(await applyOp({ type: "MoveSystem", system: 0, x: -150, y: 60 })).toBe(true);
 
     const node = useGalaxyStore.getState().systems.get(0);
     expect(node?.x).toBe(-150);
@@ -76,7 +77,7 @@ describe("editing", () => {
       message: detail("systems 0 and 1 are already linked"),
     });
 
-    expect(await editor().applyOp({ type: "AddLane", a: 0, b: 1, bridge: false })).toBe(false);
+    expect(await applyOp({ type: "AddLane", a: 0, b: 1, bridge: false })).toBe(false);
     expect(sessionError()).toBe("systems 0 and 1 are already linked");
     expect(useGalaxyStore.getState().systems.get(0)).toEqual(before);
   });
@@ -134,7 +135,7 @@ describe("editing", () => {
       editResult({ delta: { systems: [], countries: [chosen] } }),
     );
 
-    await editor().applyOp({
+    await applyOp({
       type: "SetEmpireMapColors",
       country: 0,
       colors: { border: "intense_red", fill: "light_pink" },
@@ -159,7 +160,7 @@ describe("editing", () => {
       editResult({ delta: { systems: [], countries: [renamed] }, title: "Sgf Dominion" }),
     );
 
-    await editor().applyOp({ type: "RenameEmpire", country: 0, name: "Sgf Dominion" });
+    await applyOp({ type: "RenameEmpire", country: 0, name: "Sgf Dominion" });
     expect(useGalaxyStore.getState().countries.get(0)?.name_key).toBe("Sgf Dominion");
     expect(useFileSessionStore.getState().dirty).toBe(true);
     expect(useFileSessionStore.getState().title).toBe("Sgf Dominion");
@@ -182,7 +183,7 @@ describe("editing", () => {
     mockedIpc.warmDetails.mockClear();
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ details_stale: [1, 2] }));
 
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
 
     const details = useDetailsStore.getState();
     expect(details.details.has(1)).toBe(true);
@@ -197,9 +198,9 @@ describe("editing", () => {
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ details_stale: [1], issues: [overlap] }));
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ issues: [lane, overlap] }));
 
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(useIssuesStore.getState().issues).toEqual([overlap]);
-    await editor().applyOp({ type: "RemoveLane", a: 0, b: 1 });
+    await applyOp({ type: "RemoveLane", a: 0, b: 1 });
 
     expect(useIssuesStore.getState().issues).toEqual([lane, overlap]);
   });
@@ -217,7 +218,7 @@ describe("editing", () => {
     mockedIpc.getSystem.mockClear();
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ details_stale: [7] }));
 
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
 
     expect(mockedIpc.getSystem).toHaveBeenCalledWith(1);
   });
@@ -232,7 +233,7 @@ describe("editing", () => {
       editResult({ delta: { systems: [{ ...SYSTEMS[0], x: 1, y: 1 }] } }),
     );
 
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
 
     expect(mockedIpc.getSystem).not.toHaveBeenCalled();
   });
@@ -244,8 +245,8 @@ describe("editing", () => {
       editResult({ delta: { systems: [{ ...SYSTEMS[0], x: 20, y: 20 }] } }),
     );
 
-    const first = editor().applyOp({ type: "MoveSystem", system: 0, x: 10, y: 10 });
-    const second = editor().applyOp({ type: "MoveSystem", system: 0, x: 20, y: 20 });
+    const first = applyOp({ type: "MoveSystem", system: 0, x: 10, y: 10 });
+    const second = applyOp({ type: "MoveSystem", system: 0, x: 20, y: 20 });
     await until(() => expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1));
 
     finishFirst(editResult({ delta: { systems: [{ ...SYSTEMS[0], x: 10, y: 10 }] } }));
@@ -274,7 +275,7 @@ describe("history navigation", () => {
       return applied === entries.length ? null : at(applied + 1);
     });
     mockedIpc.applyOp.mockResolvedValueOnce(at(3));
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
   });
 
   it("undoTo undoes until the entry is the last applied and redoTo redoes forward to it", async () => {
@@ -308,7 +309,7 @@ describe("the systems the core reports stale", () => {
     mockedIpc.getSystemDetails.mockResolvedValue([]);
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ details_stale: [1] }));
 
-    await editor().applyOp({ type: "SetInitializer", system: 1, initializer: "guardian_dragon" });
+    await applyOp({ type: "SetInitializer", system: 1, initializer: "guardian_dragon" });
     useDetailsStore.getState().request([1]);
 
     expect(useDetailsStore.getState().details.get(1)).toBeDefined();
@@ -333,7 +334,7 @@ describe("the systems the core reports stale", () => {
     [
       "an edit",
       () => mockedIpc.applyOp,
-      () => editor().applyOp({ type: "SetInitializer", system: 1, initializer: "guardian_dragon" }),
+      () => applyOp({ type: "SetInitializer", system: 1, initializer: "guardian_dragon" }),
     ],
     ["an undo", () => mockedIpc.undo, () => editor().undo()],
   ])(
@@ -360,7 +361,7 @@ describe("the systems the core reports stale", () => {
     useInspectorStore.getState().open(page);
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ details_stale: [1], keeps_bodies: true }));
 
-    await editor().applyOp({
+    await applyOp({
       type: "AddAmbientObject",
       system: 1,
       kind: "derelict_ship_object",

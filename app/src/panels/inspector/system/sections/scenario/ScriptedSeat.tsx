@@ -13,7 +13,7 @@ import {
   weightedDescription,
   weightedScript,
 } from "../../../../../lib/scenario/paint";
-import { useEditorStore } from "../../../../../store/editorStore";
+import { setSeat } from "../../../../../store/editorEdits";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useT } from "../../../../../store/languageStore";
@@ -47,7 +47,6 @@ function reweighed(system: SystemNode, on: boolean): SpawnScript | undefined {
  */
 export function ScriptedSeat({ system }: { system: SystemNode }) {
   const t = useT();
-  const setSeat = useEditorStore((s) => s.setSeat);
   const editable = useCanEdit("create_systems");
   const systems = useGalaxyStore((s) => s.systems);
   const script = system.spawn_script;

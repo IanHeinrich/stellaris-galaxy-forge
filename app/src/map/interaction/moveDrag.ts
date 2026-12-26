@@ -1,6 +1,8 @@
 import { rotationPreview } from "../../lib/rotation";
+import { applyOp } from "../../store/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
+import { rotateSelection } from "../../store/positionEdits";
 import {
   movedIds,
   movePlan,
@@ -94,7 +96,7 @@ export class MoveDrag {
   }
 
   commitRotate(degrees: number): void {
-    this.preview.settle(useEditorStore.getState().rotateSelection(degrees));
+    this.preview.settle(rotateSelection(degrees));
   }
 
   cancel(): void {
@@ -121,7 +123,7 @@ export class MoveDrag {
   private commit(op: MoveOp): void {
     const planned = plannedMoveOp(this.planFor(movedIds(op)), op);
     this.plan = null;
-    this.preview.settle(useEditorStore.getState().applyOp(planned));
+    this.preview.settle(applyOp(planned));
   }
 
   private show(ghosts: MoveGhost[], turn: number | null = null): void {

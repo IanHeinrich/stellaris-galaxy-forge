@@ -4,7 +4,7 @@ import type { Segment } from "../../lib/geometry/segments";
 import { provisionalIndex } from "../../lib/placement/lanes";
 import { systemsInside } from "../../lib/shapes/erase";
 import type { PendingShape, Shape, ShapeDragMods, ShapePreview } from "../../lib/shapes/types";
-import { useEditorStore } from "../../store/editorStore";
+import { eraseStroke } from "../../store/brushEdits";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { shapePreview } from "../../store/shapePreview";
@@ -99,7 +99,7 @@ export class ShapeDrags {
     this.from = null;
     this.erasing = null;
     this.requestFrame(false);
-    if (erased.length > 0) void useEditorStore.getState().eraseStroke(erased);
+    if (erased.length > 0) void eraseStroke(erased);
     const tools = useToolStore.getState();
     if (cancelled) {
       if (from) tools.restoreShape(from);

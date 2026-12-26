@@ -14,6 +14,7 @@ vi.mock("./GameDataPanel", () => ({ GameDataPanel: () => "[game data]" }));
 import { DETAILS_DEBOUNCE_MS } from "../../store/batching";
 import { bindStores } from "../../store/bindStores";
 import { useDetailsStore } from "../../store/detailsStore";
+import { applyOp } from "../../store/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -175,7 +176,7 @@ describe("a failure", () => {
     expect(bar()).toContain(">The last save failed: disk full<");
 
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(bar()).toContain(">The last save failed: disk full<");
   });
 

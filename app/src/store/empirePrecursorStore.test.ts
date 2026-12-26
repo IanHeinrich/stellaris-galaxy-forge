@@ -5,6 +5,7 @@ import type { HeldPrecursor } from "../generated/HeldPrecursor";
 import type { Op } from "../generated/Op";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { applyOp } from "./editorEdits";
 import { editor, openFixtureSave } from "./editorFixture";
 import {
   givePrecursor,
@@ -84,7 +85,7 @@ describe("an empire's precursors", () => {
     expect(mockedIpc.getPrecursorPlanets).toHaveBeenCalledWith(COUNTRY, "precursor_zroni_1");
 
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    await editor().applyOp({ type: "RenameSystem", system: 0, name: "Kel" } as Op);
+    await applyOp({ type: "RenameSystem", system: 0, name: "Kel" } as Op);
     expect(store().planets.has(key)).toBe(false);
     store().requestPlanets(COUNTRY, "precursor_zroni_1");
     await until(() => expect(store().planets.get(key)).toEqual(landed));
@@ -151,7 +152,7 @@ describe("an empire's precursors", () => {
     store().request();
     await until(() => expect(store().read).not.toBeNull());
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    await editor().applyOp({ type: "RenameSystem", system: 0, name: "Kel" } as Op);
+    await applyOp({ type: "RenameSystem", system: 0, name: "Kel" } as Op);
     expect(store().stale).toBe(false);
   });
 

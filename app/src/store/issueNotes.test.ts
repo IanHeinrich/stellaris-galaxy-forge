@@ -5,7 +5,7 @@ import type { SystemNode } from "../generated/SystemNode";
 import { SAVE_CAPABILITIES } from "../generated/constants";
 import { paintModView } from "../test/builders";
 import { issueMessage, type AppIssue } from "../lib/issues";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import {
   OPEN_RESULT,
   SCENARIO_RESULT,
@@ -87,7 +87,7 @@ describe("scenario names the mod's folder already lists", () => {
     expect(useIssuesStore.getState().notes).toEqual([useIssuesStore.getState().issues[1]]);
 
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ issues: [] }));
-    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(useIssuesStore.getState().issues.map((issue) => issue.code)).toEqual([
       "scenario_name_duplicate",
     ]);
@@ -163,19 +163,19 @@ describe("reserved seats", () => {
     expect(codes()).toEqual(["system_isolated", "reserved_spawns_missing"]);
 
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ delta: { systems: [seated("sol")] } }));
-    await useEditorStore.getState().applyOp({ type: "SetSpawnScript", system: 2, script: null });
+    await applyOp({ type: "SetSpawnScript", system: 2, script: null });
     expect(codes()).toEqual(["system_isolated"]);
 
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: [seated({ reserved: "b" })] } }),
     );
-    await useEditorStore.getState().applyOp({ type: "SetSpawnScript", system: 2, script: null });
+    await applyOp({ type: "SetSpawnScript", system: 2, script: null });
     expect(codes()).toEqual(["system_isolated", "reserved_spawns_missing"]);
 
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: [seated("enabled")] } }),
     );
-    await useEditorStore.getState().applyOp({ type: "SetSpawnScript", system: 2, script: null });
+    await applyOp({ type: "SetSpawnScript", system: 2, script: null });
     expect(codes()).toEqual(["system_isolated"]);
   });
 });
@@ -201,13 +201,13 @@ describe("the galaxy size note", () => {
     mockedIpc.applyOp.mockResolvedValue(
       editResult({ issues: [], delta: { systems: [], removed } }),
     );
-    await useEditorStore.getState().applyOp({ type: "RemoveSystem", system: 1250 });
+    await applyOp({ type: "RemoveSystem", system: 1250 });
     expect(useGalaxyStore.getState().systems.size).toBe(1250);
     expect(sizeMessages()).toEqual([]);
 
     const added = [systemNode({ id: 1250 })];
     mockedIpc.applyOp.mockResolvedValue(editResult({ issues: [], delta: { systems: added } }));
-    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 1250, x: 0, y: 0 });
+    await applyOp({ type: "MoveSystem", system: 1250, x: 0, y: 0 });
     expect(sizeMessages()).toEqual([
       "1,251 systems are well above Huge, the game's largest galaxy (1,000 stars). " +
         "Very large galaxies can make the game slow.",
@@ -278,7 +278,7 @@ describe("the initializer limit note", () => {
     mockedIpc.applyOp.mockResolvedValue(
       editResult({ issues: [], delta: { systems: [], removed: [2] } }),
     );
-    await useEditorStore.getState().applyOp({ type: "RemoveSystem", system: 2 });
+    await applyOp({ type: "RemoveSystem", system: 2 });
     expect(limited()).toEqual([]);
   });
 });

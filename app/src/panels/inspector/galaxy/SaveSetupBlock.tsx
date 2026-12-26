@@ -1,11 +1,11 @@
 import { Fragment } from "react";
 import type { GalaxySettings } from "../../../generated/GalaxySettings";
 import type { SettingRange } from "../../../generated/SettingRange";
+import { applyOp } from "../../../store/editorEdits";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { EditBlock, EditNote, EditRow, PickerField, TextField } from "../../EditField";
-import { useApplyOp } from "../../useApplyOp";
 import { useNamed } from "../../useNamed";
 import { Section } from "../parts";
 import {
@@ -33,7 +33,6 @@ const NO_RANGES: Partial<Record<string, SettingRange>> = {};
 
 /** A setting picked from the game's own words; one the editor doesn't know stays the current row. */
 function WordField({ setting, held, label }: { setting: WordKey; held: string; label: string }) {
-  const applyOp = useApplyOp();
   const version = useFileSessionStore((s) => s.meta?.version);
   const offered = offeredWords(setting, held, version);
   const current = settingWord(setting, held);
@@ -73,7 +72,6 @@ function SettingToggle({
   label: string;
 }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const named = useNamed([name], () => fullName);
   const items = [
     { key: "off", label: t("galaxy.settings.off") },
@@ -101,7 +99,6 @@ function useRange(key: string): SettingRange | undefined {
 /** One of a row's numbers, with what the game's setup screen offers for it on hover. */
 function NumberField({ setting, held }: { setting: NumberSetting; held: number }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const range = useRange(setting.key);
   const hint =
     setting.key === "victory_year" ? "galaxy.settings.victory_range" : "galaxy.settings.range";

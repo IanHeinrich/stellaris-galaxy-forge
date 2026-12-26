@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { run } from "./commands";
 import { editor, openFixtureSave, sessionError, withAddedSystems } from "./editorFixture";
-import { canDelete, deletableSelection } from "./editorStore";
 import { editResult, OPEN_RESULT, SYSTEMS } from "./fixture";
 import { useGalaxyStore } from "./galaxyStore";
+import { canDelete, deletableSelection, removeSystems } from "./removalEdits";
 import { mockedIpc } from "../test/ipc";
 import { openWith } from "../test/session";
 import { until } from "../test/wait";
@@ -67,7 +67,7 @@ describe("deleting a system the save already had", () => {
       editResult({ delta: { systems: CUT, removed: [1], renumbered: [[1, null]] } }),
     );
 
-    expect(await editor().removeSystems([1])).toBe(true);
+    expect(await removeSystems([1])).toBe(true);
 
     expect(mockedIpc.confirm.mock.calls).toEqual([
       [
@@ -83,7 +83,7 @@ describe("deleting a system the save already had", () => {
       editResult({ delta: { systems: CUT, removed: [1], renumbered: [[1, null]] } }),
     );
 
-    expect(await editor().removeSystems([1])).toBe(true);
+    expect(await removeSystems([1])).toBe(true);
 
     expect(mockedIpc.confirm.mock.calls).toEqual([
       ["Delete Alpha Centauri and its 4 lanes?", { title: "Alpha Centauri", kind: "warning" }],
@@ -97,7 +97,7 @@ describe("deleting a system the save already had", () => {
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: CUT, removed: [1], renumbered: [[1, null]] } }),
     );
-    expect(await editor().removeSystems([1])).toBe(true);
+    expect(await removeSystems([1])).toBe(true);
     expect(useGalaxyStore.getState().systems.has(1)).toBe(false);
 
     const back = SYSTEMS.filter((s) => s.id === 1 || CUT.some((c) => c.id === s.id));
@@ -113,7 +113,7 @@ describe("deleting a system the save already had", () => {
   it("shows the core's refusal and asks nothing", async () => {
     mockedIpc.describeOp.mockRejectedValueOnce({ kind: "op", message: detail(REFUSAL) });
 
-    expect(await editor().removeSystems([1])).toBe(false);
+    expect(await removeSystems([1])).toBe(false);
 
     expect(sessionError()).toBe(REFUSAL);
     expect(mockedIpc.confirm).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ describe("deleting a system the save already had", () => {
       message: detail("no file is open"),
     });
 
-    expect(await editor().removeSystems([1])).toBe(false);
+    expect(await removeSystems([1])).toBe(false);
 
     expect(sessionError()).toBe("no file is open");
     expect(mockedIpc.confirm).not.toHaveBeenCalled();
@@ -138,7 +138,7 @@ describe("deleting a system the save already had", () => {
     );
     mockedIpc.confirm.mockResolvedValueOnce(false);
 
-    expect(await editor().removeSystems([1])).toBe(false);
+    expect(await removeSystems([1])).toBe(false);
 
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
@@ -147,13 +147,13 @@ describe("deleting a system the save already had", () => {
     withAddedSystems();
     await editor().setSelection([0, 1], "replace");
     expect(canDelete(editor())).toBe(false);
-    expect(await editor().removeSystems([0, 1])).toBe(false);
+    expect(await removeSystems([0, 1])).toBe(false);
     expect(mockedIpc.confirm).not.toHaveBeenCalled();
 
     await editor().setSelection([1, 7], "replace");
     expect(deletableSelection(editor())).toEqual({ kind: "added", ids: [7] });
     mockedIpc.removeAddedSystems.mockResolvedValueOnce(editResult());
-    expect(await editor().removeSystems([1, 7])).toBe(true);
+    expect(await removeSystems([1, 7])).toBe(true);
     expect(mockedIpc.removeAddedSystems.mock.calls).toEqual([[[7]]]);
     expect(mockedIpc.checkOp).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
@@ -163,7 +163,7 @@ describe("deleting a system the save already had", () => {
     withAddedSystems();
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
 
-    expect(await editor().removeSystems([7])).toBe(true);
+    expect(await removeSystems([7])).toBe(true);
 
     expect(mockedIpc.checkOp).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp.mock.calls).toEqual([[{ type: "RemoveSystem", system: 7 }]]);
@@ -174,7 +174,7 @@ describe("deleting a system the save already had", () => {
     await editor().setSelection([1], "replace");
 
     expect(canDelete(editor())).toBe(false);
-    expect(await editor().removeSystems([1])).toBe(false);
+    expect(await removeSystems([1])).toBe(false);
     expect(mockedIpc.checkOp).not.toHaveBeenCalled();
     expect(mockedIpc.confirm).not.toHaveBeenCalled();
   });

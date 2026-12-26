@@ -10,11 +10,19 @@ import { regionIndex } from "../../lib/empires/precursors";
 import { newSeed } from "../../lib/random";
 import type { Segment } from "../../lib/geometry/segments";
 import { copies, type Symmetry } from "../../lib/geometry/symmetry";
-import { useEditorStore } from "../../store/editorStore";
+import {
+  connectStroke,
+  cutLanes,
+  eraseStroke,
+  flagStroke,
+  paintStroke,
+  spreadStroke,
+} from "../../store/brushEdits";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useHeightPreviewStore } from "../../store/heightPreviewStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
+import { sculptHeights } from "../../store/positionEdits";
 import {
   effectiveSpacing,
   flagBrush,
@@ -131,23 +139,22 @@ function previewOf(result: StrokeResult, systems: Systems): BrushPreview {
 }
 
 function send(result: StrokeResult): Promise<boolean> {
-  const editor = useEditorStore.getState();
   switch (result.kind) {
     case "paint":
-      return editor.paintStroke(result.points, result.pairs);
+      return paintStroke(result.points, result.pairs);
     case "erase":
-      return editor.eraseStroke(result.doomed);
+      return eraseStroke(result.doomed);
     case "cut":
-      return editor.cutLanes(result.lanes);
+      return cutLanes(result.lanes);
     case "connect":
-      return editor.connectStroke(result.pairs);
+      return connectStroke(result.pairs);
     case "height":
-      return editor.sculptHeights(result.over);
+      return sculptHeights(result.over);
     case "move":
-      return editor.spreadStroke(result.over, result.gather);
+      return spreadStroke(result.over, result.gather);
     case "flag": {
       const { name, remove } = result.brush;
-      return name === null ? Promise.resolve(false) : editor.flagStroke(name, result.swept, remove);
+      return name === null ? Promise.resolve(false) : flagStroke(name, result.swept, remove);
     }
   }
 }

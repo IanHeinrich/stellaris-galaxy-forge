@@ -11,6 +11,7 @@ import { stubPrefs } from "../test/prefs";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { PREPARE_SETTLE_MS } from "./bindStores";
+import { applyOp } from "./editorEdits";
 import { deferred, editor, openFixtureScenario } from "./editorFixture";
 import { editResult, historyEntry, OPEN_RESULT, SCENARIO_RESULT } from "./fixture";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -118,7 +119,7 @@ describe("the Prepare choices", () => {
 
     mockedIpc.preparePreview.mockResolvedValue(previewOf(2));
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(prepare().current).toBe(false);
     await until(() => expect(prepare().preview?.changes).toBe(2));
     expect(prepare().current).toBe(true);
@@ -133,7 +134,7 @@ describe("the Prepare choices", () => {
     useLayoutStore.getState().setTab("issues");
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
     vi.useFakeTimers();
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     await settled();
     expect(mockedIpc.preparePreview).not.toHaveBeenCalled();
 
@@ -149,7 +150,7 @@ describe("the Prepare choices", () => {
     await prepare().refresh();
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
     vi.useFakeTimers();
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     await settled();
     expect(mockedIpc.preparePreview).not.toHaveBeenCalled();
     expect(prepare().preview).toBeNull();
@@ -347,7 +348,7 @@ describe("Apply", () => {
         history: { undo: [historyEntry(1, said("x")), moved], redo: [] },
       }),
     );
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(prepare().applied?.seq).toBe(1);
 
     mockedIpc.undo.mockResolvedValueOnce(
@@ -609,7 +610,7 @@ describe("the map while the outcome shows", () => {
     await shownWith(projection());
     mockedIpc.preparePreview.mockReturnValue(new Promise(() => undefined));
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(prepare().preview?.map).toBeUndefined();
     expect(mapInputs().changed.size).toBe(0);
   });

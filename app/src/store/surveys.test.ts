@@ -3,7 +3,8 @@ import type { Op } from "../generated/Op";
 
 import { said } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
-import { editor, openFixtureSave, withAddedSystems } from "./editorFixture";
+import { applyOp } from "./editorEdits";
+import { openFixtureSave, withAddedSystems } from "./editorFixture";
 import { editResult, historyEntry } from "./fixture";
 import { revealSystems, surveySystems } from "./surveys";
 
@@ -27,7 +28,7 @@ function removeSix(): Promise<boolean> {
       },
     }),
   );
-  return editor().applyOp({ type: "RemoveSystem", system: 6 });
+  return applyOp({ type: "RemoveSystem", system: 6 });
 }
 
 describe("an edit to systems picked before a queued removal renumbers them", () => {

@@ -1,4 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../../store/brushEdits", { spy: true });
+vi.mock("../../store/editorEdits", { spy: true });
+vi.mock("../../store/positionEdits", { spy: true });
+import { applyOp } from "../../store/editorEdits";
+import { connectStroke, cutLanes } from "../../store/brushEdits";
 import { editResult } from "../../store/fixture";
 import { systemNode } from "../../test/builders";
 import { until } from "../../test/wait";
@@ -7,12 +13,12 @@ import type { Graphics } from "pixi.js";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useHeightPreviewStore } from "../../store/heightPreviewStore";
+import { sculptHeights } from "../../store/positionEdits";
 import { useToolStore } from "../../store/toolStore";
 import { lanesTo } from "../../test/builders";
 import { strokes } from "../layers/fixture";
 import type { DragState, MapLayer } from "../layers/MapLayer";
 import { absoluteHeight } from "../../lib/height";
-import type { HeightsOver } from "../../lib/brush/heightBrush";
 import { mockedIpc } from "../../test/ipc";
 import { installControllerHooks, mapOver } from "./controllerHarness";
 
@@ -75,8 +81,7 @@ describe("the tilted map", () => {
   });
 
   it("moves a dragged lifted system by the pointer's travel on the plane, its ghost where it draws", () => {
-    const applyOp = vi.fn(async () => true);
-    useEditorStore.setState({ applyOp });
+    vi.mocked(applyOp).mockReset().mockResolvedValue(true);
     const { cam, surface, drags, drawn: from, positions, lifted } = leaning();
     const lift = positions.y(lifted);
     const to = cam.worldToScreen(60, lift + 10);
@@ -88,7 +93,7 @@ describe("the tilted map", () => {
     surface.fire("pointerup", to.x, to.y);
 
     expect(applyOp).toHaveBeenCalledTimes(1);
-    expect(applyOp.mock.calls[0]).toEqual([
+    expect(vi.mocked(applyOp).mock.calls[0]).toEqual([
       { type: "MoveSystem", system: 1, x: expect.closeTo(60), y: expect.closeTo(10) },
     ]);
   });
@@ -107,8 +112,7 @@ describe("the tilted map", () => {
   });
 
   it("connects two lifted systems with a Connect stroke from one drawn star to the other", () => {
-    const connectStroke = vi.fn(async () => true);
-    useEditorStore.setState({ connectStroke });
+    vi.mocked(connectStroke).mockReset().mockResolvedValue(true);
     const { surface, screen } = liftedLane("connect", false);
     const from = screen(-60);
     const to = screen(60);
@@ -121,8 +125,7 @@ describe("the tilted map", () => {
   });
 
   it("cuts a lifted lane with a Cut stroke across where it is drawn", () => {
-    const cutLanes = vi.fn(async () => true);
-    useEditorStore.setState({ cutLanes });
+    vi.mocked(cutLanes).mockReset().mockResolvedValue(true);
     const { cam, surface, screen } = liftedLane("cut");
     const plane = cam.worldToScreen(0, 0);
     surface.fire("pointerdown", plane.x, plane.y);
@@ -161,19 +164,18 @@ describe("the height brush", () => {
   /** Two flat systems 15 apart, a 100-wide Ripple brush and a stroke that settles at once. */
   function sculpting(mode: "ripple" | "raise" = "ripple") {
     useHeightPreviewStore.setState({ ...useHeightPreviewStore.getInitialState() });
-    const sculptHeights = vi.fn<(over: HeightsOver) => Promise<boolean>>(async () => true);
-    useEditorStore.setState({ sculptHeights });
+    vi.mocked(sculptHeights).mockReset().mockResolvedValue(true);
     useToolStore.setState({ tool: "height", size: 100, heightMode: mode, raiseStrength: 10 });
     const map = mapOver([systemNode({ id: 1 }), systemNode({ id: 2, x: 15 })]);
     const brush = (label: string) =>
       map.highlights.brush.container.getChildByLabel(label) as Graphics;
     const centre = map.cam.worldToScreen(0, 0);
-    return { ...map, sculptHeights, brush, centre };
+    return { ...map, brush, centre };
   }
   const previewed = () => useHeightPreviewStore.getState().preview;
   /** The heights the `n`th sculpt sent would give the galaxy as it stands. */
-  const sculpted = (sculptHeights: ReturnType<typeof sculpting>["sculptHeights"], n = 0) =>
-    sculptHeights.mock.calls[n][0](useGalaxyStore.getState().systems);
+  const sculpted = (n = 0) =>
+    vi.mocked(sculptHeights).mock.calls[n][0](useGalaxyStore.getState().systems);
   /** Where the ripple's first crest is centred, in world units. */
   const crestCentre = (rings: Graphics) =>
     strokes(rings)
@@ -193,16 +195,16 @@ describe("the height brush", () => {
   });
 
   it("drops a ripple click where it was clicked, as one edit", () => {
-    const { surface, sculptHeights, centre } = sculpting();
+    const { surface, centre } = sculpting();
     surface.fire("pointerdown", centre.x, centre.y);
     surface.fire("pointerup", centre.x, centre.y);
 
     expect(sculptHeights).toHaveBeenCalledTimes(1);
-    expect(sculpted(sculptHeights).get(1)).toBe(40);
+    expect(sculpted().get(1)).toBe(40);
   });
 
   it("moves a held ripple with the pointer, and drops it where the button is let go", () => {
-    const { cam, surface, sculptHeights, brush, centre } = sculpting();
+    const { cam, surface, brush, centre } = sculpting();
     const second = cam.worldToScreen(15, 0);
     surface.fire("pointerdown", centre.x, centre.y);
     surface.fire("pointermove", second.x, second.y);
@@ -214,12 +216,12 @@ describe("the height brush", () => {
 
     surface.fire("pointerup", second.x, second.y);
     expect(sculptHeights).toHaveBeenCalledTimes(1);
-    expect(sculpted(sculptHeights).get(2)).toBe(40);
-    expect(sculpted(sculptHeights).get(1)).toBeLessThan(0);
+    expect(sculpted().get(2)).toBe(40);
+    expect(sculpted().get(1)).toBeLessThan(0);
   });
 
   it("strokes while the map leans, as one edit", () => {
-    const { cam, positions, surface, sculptHeights } = sculpting("raise");
+    const { cam, positions, surface } = sculpting("raise");
     positions.setTilt(30);
 
     const from = cam.worldToScreen(0, 0);
@@ -229,14 +231,15 @@ describe("the height brush", () => {
     surface.fire("pointerup", to.x, to.y);
 
     expect(sculptHeights).toHaveBeenCalledTimes(1);
-    const sent = sculpted(sculptHeights);
+    const sent = sculpted();
     expect([...sent.keys()]).toEqual([1, 2]);
     expect(sent.get(1)).toBe(10);
   });
 
   it("raises twice for two clicks sent before the first has landed", async () => {
     const { surface, centre } = sculpting("raise");
-    useEditorStore.setState({ sculptHeights: useEditorStore.getInitialState().sculptHeights });
+    vi.mocked(sculptHeights).mockReset();
+    vi.mocked(applyOp).mockReset();
     const first = deferred<ReturnType<typeof editResult>>();
     mockedIpc.applyOp.mockReset();
     mockedIpc.applyOp.mockReturnValueOnce(first.promise).mockResolvedValueOnce(editResult());
@@ -263,10 +266,10 @@ describe("the height brush", () => {
   });
 
   it("keeps a stroke's preview until its own edit lands, not the one before it", async () => {
-    const { cam, surface, sculptHeights, centre } = sculpting();
+    const { cam, surface, centre } = sculpting();
     const first = deferred<boolean>();
     const second = deferred<boolean>();
-    sculptHeights.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
+    vi.mocked(sculptHeights).mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
     const far = cam.worldToScreen(15, 0);
 
     surface.fire("pointerdown", centre.x, centre.y);

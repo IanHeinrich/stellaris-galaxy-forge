@@ -27,7 +27,6 @@ import {
 } from "../../../lib/megastructures/ringWorldRemoval";
 import { DELETE_SYSTEM, deleteSystemOp } from "../../../lib/details/systemRemoval";
 import { DISMISS_LEADER, dismissLeaderOp } from "../../../lib/leaders/leaderRoster";
-import { useEditorStore } from "../../../store/editorStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { deleteFleet } from "../../../store/fleetEdits";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -37,6 +36,7 @@ import { deleteMegastructure, removeRuin } from "../../../store/megastructureRem
 import { removeAmbientObject } from "../../../store/placedRemoval";
 import { planetEditAdapterFor } from "../../../store/planetEditAdapter";
 import { removeCivilisation } from "../../../store/preFtlEdits";
+import { removeSystems } from "../../../store/removalEdits";
 import { deleteRingWorld } from "../../../store/ringWorldRemoval";
 import { useOpCheck } from "../../useOpCheck";
 
@@ -138,7 +138,7 @@ const DELETIONS: {
   system: (target) => ({
     label: t(DELETE_SYSTEM),
     op: deleteSystemOp(target.id),
-    run: () => useEditorStore.getState().removeSystems([target.id]),
+    run: () => removeSystems([target.id]),
   }),
 };
 

@@ -8,7 +8,7 @@ import { PSEUDO } from "../lib/i18n/pseudo";
 import { byId, countryNode, systemNode } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { rowLookups } from "./browserRows";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { editResult } from "./fixture";
 import { useGalaxyStore } from "./galaxyStore";
@@ -71,7 +71,7 @@ it("a system given to another empire changes its owner and both empires' counts"
       },
     }),
   );
-  await useEditorStore.getState().applyOp({ type: "SetSystemOwner", system: 1, country: 7 });
+  await applyOp({ type: "SetSystemOwner", system: 1, country: 7 });
 
   expect(currentOwnership().owners.get(1)).toBe(7);
   expect(new Map(counts() as [number, number][])).toEqual(

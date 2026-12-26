@@ -8,6 +8,7 @@ import { documentName } from "../lib/backups";
 import { backupRow, detail, paintModView } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { later, until } from "../test/wait";
+import { applyOp } from "./editorEdits";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
 import { restoreBackup, restoreCopy } from "./fileSessionStore.restore";
 import { editResult, OPEN_RESULT, SCENARIO_RESULT, saveResult } from "./fixture";
@@ -334,7 +335,7 @@ describe("Restore this version…", () => {
     mockedIpc.applyOp.mockReturnValueOnce(applied.promise);
     const restoring = restoreCopy();
     await until(() => expect(mockedIpc.restoreBackup).toHaveBeenCalled());
-    const editing = useEditorStore.getState().applyOp(MOVE);
+    const editing = applyOp(MOVE);
     mockedIpc.confirm.mockResolvedValueOnce(false);
     // The shell answers the edit only once the restore lets go of the session.
     restored.land({ written: true, opened: null });

@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { useAmbientObjectAddStore } from "../../store/ambientObjectAdd";
-import { useEditorStore } from "../../store/editorStore";
+import { useFeZoneFitStore } from "../../store/feZoneEdits";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useInitializerBrowserStore } from "../../store/initializerBrowserStore";
 import { useKnownProblemsStore } from "../../store/knownProblemsStore";
@@ -77,8 +77,8 @@ export const OVERLAYS: readonly Overlay[] = [
   },
   {
     Shown: FeZoneFitDialog,
-    useOpen: () => useEditorStore((s) => s.feZoneFitPrompt),
-    close: () => useEditorStore.getState().cancelFeZoneFit(),
+    useOpen: () => useFeZoneFitStore((s) => s.prompt),
+    close: () => useFeZoneFitStore.getState().cancel(),
   },
   {
     Shown: AddMegastructureDialog,

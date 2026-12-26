@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { NO_HEIGHT_PREVIEW, type HeightPreview } from "../lib/height";
-import { useEditorStore } from "./editorStore";
+import { setSystemHeight } from "./positionEdits";
 
 export interface HeightPreviewState {
   /** The heights the map shows in place of the stored ones, by system id: the inspector's over the brush's. */
@@ -66,7 +66,7 @@ export const useHeightPreviewStore = create<HeightPreviewState>((set, get) => {
       const value = get().inspector.get(id);
       if (value === undefined) return false;
       try {
-        return await useEditorStore.getState().setSystemHeight(id, value);
+        return await setSystemHeight(id, value);
       } finally {
         if (get().inspector.get(id) === value) get().clear(id);
       }

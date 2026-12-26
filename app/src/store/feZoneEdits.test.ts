@@ -4,11 +4,22 @@ import type { EditResult } from "../generated/EditResult";
 import type { FeZone } from "../generated/FeZone";
 import { NO_FREE_DIRECTION, newFeZone } from "../lib/scenario/feZone";
 import { t } from "../lib/i18n";
+import { applyOp } from "./editorEdits";
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
-import { NEEDS_A_SYSTEM, NOTHING_TO_FIT } from "./editorStore";
+import {
+  NEEDS_A_SYSTEM,
+  NOTHING_TO_FIT,
+  addFeZone,
+  addFeZoneAt,
+  fitFeZones,
+  moveFeZone,
+  setFeZone,
+  useFeZoneFitStore,
+} from "./feZoneEdits";
 import { useGalaxyStore } from "./galaxyStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { SYSTEMS, editResult } from "./fixture";
+import { DOCUMENT_SCOPED } from "./resetScopes";
 import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
 import { described } from "../test/builders";
@@ -29,6 +40,8 @@ function answersWith(id: number, zone: FeZone | null): void {
   );
 }
 
+const fitDialog = () => useFeZoneFitStore.getState();
+
 beforeEach(async () => {
   await openFixtureSave();
   useMapChromeStore.setState({
@@ -40,12 +53,12 @@ describe("fallen empire zones", () => {
   it("setFeZone sends the zone as given, and null to remove it", async () => {
     const zone = { ...newFeZone("n"), kind: "hive" as const };
     answersWith(3, zone);
-    expect(await editor().setFeZone(3, zone)).toBe(true);
+    expect(await setFeZone(3, zone)).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "SetFeZone", system: 3, zone });
     expect(useGalaxyStore.getState().systems.get(3)?.fe_zone).toEqual(zone);
 
     answersWith(3, null);
-    await editor().setFeZone(3, null);
+    await setFeZone(3, null);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "SetFeZone",
       system: 3,
@@ -56,7 +69,7 @@ describe("fallen empire zones", () => {
   it("addFeZone writes a random zone in the first clear direction at 40, shows the rings and selects the anchor", async () => {
     // Sirius (30, 0): rings east and south-east at 40 cover Sol or Barnard; south is the first clear one.
     answersWith(3, newFeZone("s"));
-    expect(await editor().addFeZone(3)).toBe(true);
+    expect(await addFeZone(3)).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "SetFeZone",
       system: 3,
@@ -75,7 +88,7 @@ describe("fallen empire zones", () => {
     }));
     useGalaxyStore.getState().applyDelta({ systems: ring });
 
-    expect(await editor().addFeZone(5)).toBe(false);
+    expect(await addFeZone(5)).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(sessionError()).toBe(t(NO_FREE_DIRECTION));
     expect(useMapChromeStore.getState().layers.feZones).toBe(false);
@@ -83,7 +96,7 @@ describe("fallen empire zones", () => {
 
   it("addFeZoneAt on a galaxy with no systems says to add one first", async () => {
     useGalaxyStore.setState({ systems: new Map() });
-    expect(await editor().addFeZoneAt({ x: 10, y: 10 })).toBe(false);
+    expect(await addFeZoneAt({ x: 10, y: 10 })).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(sessionError()).toBe(t(NEEDS_A_SYSTEM));
   });
@@ -91,7 +104,7 @@ describe("fallen empire zones", () => {
   it("addFeZoneAt anchors the nearest system and snaps the ring to the mod's grid", async () => {
     // Nearest to (-40, 100) is Deneb (-40, 40); the point is 60 south of it.
     answersWith(5, newFeZone("s", 60));
-    expect(await editor().addFeZoneAt({ x: -38, y: 102 })).toBe(true);
+    expect(await addFeZoneAt({ x: -38, y: 102 })).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "SetFeZone",
       system: 5,
@@ -103,7 +116,7 @@ describe("fallen empire zones", () => {
   it("addFeZoneAt keeps the kind of a zone the anchor already has, and makes it the user's", async () => {
     anchor(5, { ...newFeZone("n"), kind: "machine", preferred: false, fallback: true });
     answersWith(5, newFeZone("s", 60));
-    await editor().addFeZoneAt({ x: -40, y: 100 });
+    await addFeZoneAt({ x: -40, y: 100 });
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "SetFeZone",
       system: 5,
@@ -113,7 +126,7 @@ describe("fallen empire zones", () => {
 
   it("addFeZoneAt refuses a ring that would cover a system, naming it, before sending anything", async () => {
     // Nearest to (28, 0) is Sirius; the ring snaps east at 30, centred on (0, 0), which is Sol.
-    expect(await editor().addFeZoneAt({ x: 28, y: 0 })).toBe(false);
+    expect(await addFeZoneAt({ x: 28, y: 0 })).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(sessionError()).toBe(
       "The ring would cover Sol. A fallen empire zone must be empty space.",
@@ -123,14 +136,14 @@ describe("fallen empire zones", () => {
   it("moveFeZone keeps the zone's kind and fallback and makes it the user's own", async () => {
     anchor(3, { ...newFeZone("n"), kind: "xenophobe", preferred: false, fallback: true });
     answersWith(3, newFeZone("w", 80));
-    expect(await editor().moveFeZone(3, "w", 80)).toBe(true);
+    expect(await moveFeZone(3, "w", 80)).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "SetFeZone",
       system: 3,
       zone: { direction: "w", kind: "xenophobe", distance: 80, preferred: true, fallback: true },
     });
 
-    expect(await editor().moveFeZone(4, "w", 80)).toBe(false);
+    expect(await moveFeZone(4, "w", 80)).toBe(false);
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
   });
 
@@ -142,7 +155,7 @@ describe("fallen empire zones", () => {
     feZoneFit.mockResolvedValueOnce(entries);
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
 
-    await editor().fitFeZones(2);
+    await fitFeZones(2);
 
     expect(feZoneFit).toHaveBeenCalledWith(2);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
@@ -159,7 +172,7 @@ describe("fallen empire zones", () => {
   it("fitFeZones sends nothing when there is nothing to change, and says so", async () => {
     feZoneFit.mockResolvedValueOnce([]);
 
-    await editor().fitFeZones(1);
+    await fitFeZones(1);
 
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(sessionError()).toBe(t(NOTHING_TO_FIT));
@@ -169,12 +182,12 @@ describe("fallen empire zones", () => {
   it("fitFeZones reads the fit only once the edits queued before it have landed", async () => {
     let land: (result: EditResult) => void = () => undefined;
     mockedIpc.applyOp.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
-    const removing = editor().applyOp({ type: "RemoveSystem", system: 5 });
+    const removing = applyOp({ type: "RemoveSystem", system: 5 });
     const entries: Array<[number, FeZone | null]> = [[3, null]];
     feZoneFit.mockResolvedValueOnce(entries);
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
 
-    const fitting = editor().fitFeZones(1);
+    const fitting = fitFeZones(1);
     await flush();
     expect(feZoneFit).not.toHaveBeenCalled();
 
@@ -187,33 +200,45 @@ describe("fallen empire zones", () => {
   it("fitFeZones reports a backend that refused to answer", async () => {
     feZoneFit.mockRejectedValueOnce({ kind: "op", message: detail("not a scenario") });
 
-    await editor().fitFeZones(1);
+    await fitFeZones(1);
 
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(sessionError()).toBe("not a scenario");
   });
 
-  it("promptFeZoneFit asks over the mod's candidates and the automatic zones standing, and the fit clears it", async () => {
+  it("the fit dialog asks over the mod's candidates and the automatic zones standing, and the fit clears it", async () => {
     anchor(3, { ...newFeZone("n"), preferred: false });
     anchor(4, { ...newFeZone("e"), preferred: false });
     anchor(5, newFeZone("s"));
     feZoneCandidateCount.mockResolvedValueOnce(7);
 
-    await editor().promptFeZoneFit();
-    expect(editor().feZoneFitPrompt).toEqual({ candidates: 7, automatic: 2 });
+    await fitDialog().ask();
+    expect(fitDialog().prompt).toEqual({ candidates: 7, automatic: 2 });
 
-    editor().cancelFeZoneFit();
-    expect(editor().feZoneFitPrompt).toBeNull();
+    fitDialog().cancel();
+    expect(fitDialog().prompt).toBeNull();
 
     feZoneCandidateCount.mockResolvedValueOnce(7);
-    await editor().promptFeZoneFit();
+    await fitDialog().ask();
     feZoneFit.mockResolvedValueOnce([]);
-    await editor().fitFeZones(3);
-    expect(editor().feZoneFitPrompt).toBeNull();
+    await fitFeZones(3);
+    expect(fitDialog().prompt).toBeNull();
 
     feZoneCandidateCount.mockRejectedValueOnce({ kind: "op", message: detail("not a scenario") });
-    await editor().promptFeZoneFit();
-    expect(editor().feZoneFitPrompt).toBeNull();
+    await fitDialog().ask();
+    expect(fitDialog().prompt).toBeNull();
     expect(sessionError()).toBe("not a scenario");
+  });
+
+  it("the fit dialog closes with its document, and an answer still on its way is dropped", async () => {
+    feZoneCandidateCount.mockResolvedValue(7);
+    await fitDialog().ask();
+    for (const reset of DOCUMENT_SCOPED) reset();
+    expect(fitDialog().prompt).toBeNull();
+
+    const asking = fitDialog().ask();
+    for (const reset of DOCUMENT_SCOPED) reset();
+    await asking;
+    expect(fitDialog().prompt).toBeNull();
   });
 });

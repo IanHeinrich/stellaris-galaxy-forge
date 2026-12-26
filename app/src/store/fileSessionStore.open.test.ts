@@ -4,6 +4,7 @@ import type { Capabilities } from "../generated/Capabilities";
 import type { EditResult } from "../generated/EditResult";
 import type { Op } from "../generated/Op";
 import { useDetailsStore } from "./detailsStore";
+import { applyOp } from "./editorEdits";
 import { useEditorStore } from "./editorStore";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
 import { editResult, OPEN_RESULT, SCENARIO_RESULT } from "./fixture";
@@ -333,7 +334,7 @@ describe("an edit the shell has yet to answer", () => {
     mockedIpc.applyOp.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
     mockedIpc.confirm.mockResolvedValueOnce(false);
     const op: Op = { type: "MoveSystem", system: 0, x: 1, y: 1 };
-    const editing = useEditorStore.getState().applyOp(op);
+    const editing = applyOp(op);
     const leaving = leave();
     answer(editResult());
     await Promise.all([editing, leaving]);

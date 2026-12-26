@@ -3,9 +3,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Op } from "../generated/Op";
 import type { Pair } from "../lib/geometry/pairs";
 import { mockedIpc } from "../test/ipc";
-import { editor, openFixtureScenario } from "./editorFixture";
+import { openFixtureScenario } from "./editorFixture";
 import { editResult } from "./fixture";
 import { useMapChromeStore } from "./mapChromeStore";
+import { placePendingShape } from "./shapeEdits";
 import { shapePreview } from "./shapePreview";
 import { useToolStore } from "./toolStore";
 
@@ -48,7 +49,7 @@ describe("Generate lanes like the game", () => {
     expect(tools().shapeMemory.kinds.rect.lanes.islands).toBe(false);
 
     const shown = shapePreview()!;
-    expect(await editor().placePendingShape()).toBe(true);
+    expect(await placePendingShape()).toBe(true);
     expect(sentLanes()).toHaveLength(shown.pairs.length);
   });
 });

@@ -8,11 +8,11 @@ import {
   type StarClassTarget,
 } from "../../../lib/details/starClass";
 import { useDetailsStore } from "../../../store/detailsStore";
+import { applyOp } from "../../../store/editorEdits";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { EditNote, EditRow, PickerField } from "../../EditField";
-import { useApplyOp } from "../../useApplyOp";
 import { useShortStarItems } from "../../starPicker/useMoreStars";
 import { useStarClassItems } from "../../useStarClassItems";
 
@@ -26,7 +26,6 @@ const STAR_CLASS_COUNT_MAX = 1000;
  */
 export function BulkStarClass({ ids }: { ids: readonly number[] }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const request = useDetailsStore((s) => s.request);
   const version = useDetailsStore((s) => s.version);
   const details = useDetailsStore((s) => s.details);

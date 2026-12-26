@@ -2,10 +2,9 @@ import { useState } from "react";
 import type { SystemNode } from "../../../../../generated/SystemNode";
 import { enabledScript } from "../../../../../lib/scenario/paint";
 import { isSpawnWeight } from "../../../../../lib/scenario/spawn";
-import { useEditorStore } from "../../../../../store/editorStore";
+import { applySymmetric, setSeat } from "../../../../../store/editorEdits";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useT } from "../../../../../store/languageStore";
-import { useApplySymmetricOp } from "../../../../useApplyOp";
 import { TextField } from "../../../../EditField";
 import { Chip } from "../../../../parts";
 import { Section } from "../../../parts";
@@ -33,18 +32,16 @@ export function SpawnPointSection({ system }: { system: SystemNode }) {
 
 function SpawnPoint({ system }: { system: SystemNode }) {
   const t = useT();
-  const applyOp = useApplySymmetricOp();
-  const setSeat = useEditorStore((s) => s.setSeat);
   const paint = usePaintLayer();
   const [refused, setRefused] = useState(false);
   const weight = system.spawn_weight;
   const scripted = system.spawn_script !== null;
   const none = system.initializer === "" && !paint;
   const toggle = (on: boolean) =>
-    applyOp(spawnPointOp(system, on ? DEFAULT_SPAWN_WEIGHT : null, paint || scripted));
+    applySymmetric(spawnPointOp(system, on ? DEFAULT_SPAWN_WEIGHT : null, paint || scripted));
   const commit = (next: number) => {
     setRefused(!isSpawnWeight(next));
-    if (isSpawnWeight(next)) applyOp(spawnPointOp(system, next, false));
+    if (isSpawnWeight(next)) applySymmetric(spawnPointOp(system, next, false));
   };
   return (
     <>

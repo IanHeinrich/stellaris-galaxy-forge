@@ -24,15 +24,24 @@ is drawn from which slice.
 
 ## Edits
 
-- `editorStore.ts` and `editorStore.<subject>.ts`: the editor's actions.
-- `editorEdits.ts`: the queue every edit runs through, on `editQueue.ts`.
-  `symmetricEdits.ts` widens an edit under symmetry, and `placeSystems.ts`
+- An edit is a plain function that calls `applyOp` in `editorEdits.ts`, or
+  `runEdit` or `runAnswered` for one the core builds itself. Those queue it on
+  `editQueue.ts`, show its refusal in the status bar and select what it says,
+  and it resolves to whether it applied. `editRoutes.test.ts` fails on any
+  other route.
+- `editorStore.ts`: the selection, hover, search rings and history, with undo
+  and redo.
+- `symmetricEdits.ts` widens an edit under symmetry, and `placeSystems.ts`
   words and sends a placement.
 - `commands.ts`: what a key press does.
 - `planetEditAdapter.ts`: how a body's page and menus edit it in either kind of
   document. `planetEditAdapter.save.ts` is the save's row.
   `systemGeometry.ts` does the same for where things stand in a system.
-- One subject each: `planetMoveStore.ts`, `planetRemoval.ts`,
+- The galaxy map: `systemAddEdits.ts`, `positionEdits.ts`, `removalEdits.ts`,
+  `laneEdits.ts`, `nebulaEdits.ts`, `brushEdits.ts` and `shapeEdits.ts`. A
+  scenario's: `feZoneEdits.ts`, `marauderEdits.ts` and `headerEdits.ts`, and
+  `wormholeEdits.ts` for both kinds.
+- One subject each: `bodyEdits.ts`, `planetMoveStore.ts`, `planetRemoval.ts`,
   `megastructureAdd.ts`, `megastructureRemoval.ts`, `megastructureType.ts`,
   `ringWorldRemoval.ts`, `ambientObjectAdd.ts`, `placedRemoval.ts`,
   `fleetEdits.ts`, `preFtlEdits.ts`, `governmentEdits.ts`, `leaderEdits.ts`,

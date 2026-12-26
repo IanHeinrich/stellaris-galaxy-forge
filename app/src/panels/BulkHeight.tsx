@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { useEditorStore, type HeightChange } from "../store/editorStore";
 import { heightTint, isFlat, relativeHeight } from "../lib/height";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { useT } from "../store/languageStore";
+import { flattenSelected, setSelectedHeights, type HeightChange } from "../store/positionEdits";
 import type { MessageKey } from "../lib/i18n";
 import { toCss } from "../lib/visual/color";
 import { FLATTEN_TITLE } from "../lib/selectionCopy";
@@ -93,8 +93,6 @@ function HeightStrip({ heights }: { heights: readonly number[] }) {
 export function BulkHeight({ ids }: { ids: readonly number[] }) {
   const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
-  const setSelectedHeights = useEditorStore((s) => s.setSelectedHeights);
-  const flattenSelected = useEditorStore((s) => s.flattenSelected);
   const [change, setChange] = useState<HeightChange>("set");
   const [value, setValue] = useState(0);
   const heights = useMemo(

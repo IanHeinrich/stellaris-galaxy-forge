@@ -13,14 +13,14 @@ import { buildIndex, search, type SearchEntry } from "../lib/initializer/initial
 import { initializerCounts } from "../lib/initializer/initializerLabels";
 import { initializersOp } from "../lib/systemsBatch";
 import { browseSlice, type BrowseState } from "./browseSlice";
-import { withTrackedSystems } from "./editorEdits";
-import { useEditorStore } from "./editorStore";
+import { withTrackedSystems, applySymmetric } from "./editorEdits";
 import { useGalaxyStore, type Systems } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isString, prefField } from "./prefs";
 import { useTextMemo } from "./languageStore";
+import { addSystemAt } from "./systemAddEdits";
 
 export { RANDOM_KEY };
 
@@ -255,15 +255,14 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
     const random = highlighted === RANDOM_KEY;
     const initializer = random ? null : highlighted;
     const spawn_weight = random ? null : spawnWeight;
-    const editor = useEditorStore.getState();
     let applied: boolean;
     if (mode === "create") {
       if (pending === null) return false;
-      applied = await editor.addSystemAt(pending.x, pending.y, initializer, spawn_weight);
+      applied = await addSystemAt(pending.x, pending.y, initializer, spawn_weight);
     } else {
       if (targets.length === 0) return false;
       applied = await withTrackedSystems(targets, (tracked) =>
-        editor.applySymmetric(() => {
+        applySymmetric(() => {
           const ids = tracked.flatMap((t) => t.id ?? []);
           return ids.length === 0 ? null : assignOp(ids, initializer);
         }),
