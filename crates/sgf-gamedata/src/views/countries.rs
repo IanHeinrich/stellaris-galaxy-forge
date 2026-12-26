@@ -6,7 +6,7 @@ use crate::GameData;
 use crate::registries::colors::ColorDef;
 use crate::registries::country_types::CountryType;
 use crate::registries::flags::{EmblemCategory, FlagFile, Flags};
-use crate::registries::ship_sizes::ShipSizeDef;
+use crate::registries::ship_sizes::{ShipRole, ShipSizeDef};
 use crate::registries::starbase_levels::StarbaseLevelDef;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -59,6 +59,12 @@ pub struct StarbaseLevelView {
     pub station_entity: Option<String>,
     /// The station grows with the planet it rings, as an orbital ring does.
     pub scales_with_planet: bool,
+    /// The map shows an icon for it, which a plain outpost has none of.
+    pub map_icon: bool,
+    /// It joins a wayline network.
+    pub waystation: bool,
+    /// An empire builds it, as an outpost or an upgrade of one.
+    pub owner_built: bool,
 }
 
 impl From<&StarbaseLevelDef> for StarbaseLevelView {
@@ -70,6 +76,9 @@ impl From<&StarbaseLevelDef> for StarbaseLevelView {
             empire_shield: s.empire_shield,
             station_entity: s.station_entity.clone(),
             scales_with_planet: s.scales_with_planet,
+            map_icon: s.map_icon,
+            waystation: s.waystation,
+            owner_built: s.owner_built,
         }
     }
 }
@@ -80,6 +89,10 @@ pub struct ShipSizeView {
     pub key: String,
     /// Bare `common/ship_sizes` icon key; the UI resolves `GFX_<icon>`.
     pub icon: Option<String>,
+    /// The frame of the starbase icon sheet a station of this size draws.
+    pub icon_frame: Option<u32>,
+    /// What the hull is for; `None` for one no list tells apart.
+    pub role: Option<ShipRole>,
 }
 
 impl From<&ShipSizeDef> for ShipSizeView {
@@ -87,6 +100,8 @@ impl From<&ShipSizeDef> for ShipSizeView {
         Self {
             key: s.key.clone(),
             icon: s.icon.clone(),
+            icon_frame: s.icon_frame,
+            role: s.role,
         }
     }
 }
@@ -100,6 +115,8 @@ pub struct CountryTypeView {
     pub generate_borders: bool,
     pub is_enclave: bool,
     pub fallen_empire: bool,
+    /// A fallen empire that has awakened.
+    pub awakened: bool,
     pub playable: bool,
     pub leviathan: bool,
 }
@@ -113,6 +130,7 @@ impl From<&CountryType> for CountryTypeView {
             generate_borders: ct.generate_borders,
             is_enclave: ct.is_enclave,
             fallen_empire: ct.fallen_empire,
+            awakened: ct.awakened,
             playable: ct.playable,
             leviathan: ct.is_leviathan(),
         }

@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { Wayline } from "../../generated/Wayline";
 import type { Waystation } from "../../generated/Waystation";
-import { isWaystationLevel, starbaseName } from "../../lib/details/labels";
+import { isWaystationLevel, starbaseName } from "../../lib/details/starbaseLabels";
 import { labelTier } from "../../lib/visual/labels";
 import { badgeGeometry, badgeSide } from "../../lib/visual/specialStyle";
 import { OwnedTooltip } from "../ownedTooltip";
@@ -156,7 +156,8 @@ export class WaylinesLayer implements MapLayer {
   private levelOf(station: Waystation): string {
     const starbase = this.details.get(station.system)?.starbase;
     const level = starbase?.id === station.starbase ? starbase.level : "";
-    return starbaseName(isWaystationLevel(level) ? level : UNREAD_LEVEL, this.levels, this.names);
+    const shown = isWaystationLevel(level, this.levels) ? level : UNREAD_LEVEL;
+    return starbaseName(shown, this.levels, this.names);
   }
 
   private place(): void {

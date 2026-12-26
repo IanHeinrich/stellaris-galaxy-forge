@@ -8,7 +8,7 @@ import type { EmpireSpecies } from "../../../../generated/EmpireSpecies";
 import { useEntityStore } from "../../../../store/entityStore";
 import { OPEN_RESULT } from "../../../../store/fixture";
 import { useInspectorStore } from "../../../../store/inspectorStore";
-import { name } from "../../../../test/builders";
+import { empireSpecies, name } from "../../../../test/builders";
 import { drawnButton, lastDrawn } from "../../../../test/drawn";
 import { shown } from "../../../../test/elements";
 import { hookHost } from "../../../../test/hookHost";
@@ -29,13 +29,15 @@ beforeEach(() => {
 
 it("lists an empire's species as read, the founder marked, and folds a long list", () => {
   has([
-    { id: 1, name: name("SPEC_Korinth"), pops: 12370, founder: true },
-    ...Array.from({ length: 10 }, (_, i) => ({
-      id: 20 + i,
-      name: name(`SPEC_Other${i}`),
-      pops: 10 - i,
-      founder: false,
-    })),
+    empireSpecies({ id: 1, name: name("SPEC_Korinth"), pops: 12370, founder: true }),
+    ...Array.from({ length: 10 }, (_, i) =>
+      empireSpecies({
+        id: 20 + i,
+        name: name(`SPEC_Other${i}`),
+        pops: 10 - i,
+        founder: false,
+      }),
+    ),
   ]);
   const host = block();
   const text = shown(host.render());
@@ -54,9 +56,9 @@ it("lists an empire's species as read, the founder marked, and folds a long list
 
 it("tells species of one name apart by id, and draws nothing for an empire without any", () => {
   has([
-    { id: 1, name: name("SPEC_Korinth"), pops: 0, founder: true },
-    { id: 469, name: name("SPEC_Korinth"), pops: 5, founder: false },
-    { id: 8, name: name("SPEC_Zenak"), pops: 2, founder: false },
+    empireSpecies({ id: 1, name: name("SPEC_Korinth"), pops: 0, founder: true }),
+    empireSpecies({ id: 469, name: name("SPEC_Korinth"), pops: 5, founder: false }),
+    empireSpecies({ id: 8, name: name("SPEC_Zenak"), pops: 2, founder: false }),
   ]);
   expect(shown(block().render())).toBe(
     "Species · 3 Korinth #1 Founder species 0 pops Korinth #469 5 pops Zenak 2 pops",

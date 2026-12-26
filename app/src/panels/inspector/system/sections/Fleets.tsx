@@ -11,14 +11,7 @@ import { useT } from "../../../../store/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
 import { Icon } from "../../../parts";
 import { DrillRow, FocusButton, MoreButton, Section, Swatch } from "../../parts";
-import {
-  fleetGlyph,
-  fleetIcon,
-  fleetIconKeys,
-  LIST_LIMIT,
-  shipRole,
-  shipSizeChips,
-} from "../../rows";
+import { fleetGlyph, fleetIconKeys, LIST_LIMIT, shipRole, shipSizeChips } from "../../rows";
 import { openRowMenu } from "../rowMenu";
 
 function FleetIcon({ fleet }: { fleet: FleetSummary }) {
@@ -28,7 +21,7 @@ function FleetIcon({ fleet }: { fleet: FleetSummary }) {
     <Icon
       className="fleet-icon"
       keys={fleetIconKeys(fleet, shipSizes, resourceIcons)}
-      glyph={fleetGlyph(fleetIcon(fleet, shipSizes))}
+      glyph={fleetGlyph(fleet, shipSizes)}
     />
   );
 }

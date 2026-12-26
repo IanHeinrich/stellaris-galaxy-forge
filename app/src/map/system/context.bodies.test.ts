@@ -8,6 +8,7 @@ import {
   bodyLayout,
   countryNode,
   megastructureSummary,
+  megastructureTypeView,
   name,
   planetClassView,
   planetSummary,
@@ -104,12 +105,30 @@ describe("the bodies of a system", () => {
       ]),
     ).toEqual([
       [[], [], null],
-      [[50, 51], [], "Research Depot"],
+      [[50], [], "Research Depot"],
       [[], [60], null],
     ]);
     expect(ctx.bodies[1].marks.slots.map((slot) => slot.kind)).toEqual([
       "megastructures",
       "anomaly",
+    ]);
+  });
+
+  it("marks a star with its catapult, which the game data says is a bypass, with the structures layer off", () => {
+    const catapult = megastructureTypeView("quantum_catapult_3", {
+      bypass_type: "quantum_catapult",
+    });
+    const ctx = save([sun], {
+      details: systemDetails({
+        id: SYSTEM,
+        planets: [sun],
+        megastructures: [megastructureSummary({ id: 50, kind: catapult.key, planet: sun.id })],
+      }),
+      megastructureTypes: new Map([[catapult.key, catapult]]),
+      sceneLayers: { ...sources.sceneLayers, megastructures: false },
+    });
+    expect(ctx.bodies[0].marks.slots.map((slot) => [slot.kind, slot.count])).toEqual([
+      ["megastructures", 1],
     ]);
   });
 

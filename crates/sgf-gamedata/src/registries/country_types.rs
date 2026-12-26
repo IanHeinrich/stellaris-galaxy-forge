@@ -16,6 +16,8 @@ pub struct CountryType {
     pub generate_borders: bool,
     pub is_enclave: bool,
     pub fallen_empire: bool,
+    /// `awakened_fallen_empire = yes`.
+    pub awakened: bool,
     pub playable: bool,
 }
 
@@ -41,6 +43,7 @@ impl FromDef for CountryType {
             generate_borders: faction_scalar("generate_borders") != Some("no"),
             is_enclave: def.flag("is_enclave"),
             fallen_empire: def.flag("fallen_empire"),
+            awakened: def.flag("awakened_fallen_empire"),
             playable: def.flag("playable"),
         }
     }

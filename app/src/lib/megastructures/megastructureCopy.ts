@@ -4,7 +4,7 @@
  * megastructure's Type field lists.
  */
 import type { MegastructureView } from "../../generated/MegastructureView";
-import { megastructureName } from "../details/labels";
+import { megastructureName } from "./megastructureLabels";
 import {
   megastructureEntries,
   type MegastructureChain,

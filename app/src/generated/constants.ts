@@ -99,6 +99,12 @@ export const STORED_ORBIT_SLACK = 0.01;
 /** How far out, as a share of its system's inner radius, a megastructure built outside the gravity well stands. */
 export const RELAY_RADIUS_FACTOR = 1.05;
 
+/** A planet's ring about its disc: its outer half width in radii of the disc, its half height as a share of that, its inner edge as a share of its outer one, and its turn on screen in radians. */
+export const RING_ART = { major: 2.12, flattening: 0.75, inner: 0.6556603773584905, tilt: -0.08 } as const;
+
+/** The light a planet's atmosphere adds about its limb: its reach in radii of the disc for each unit of the class's width, its strength for each unit of the class's intensity, the circles it fades out over, and how far inside the limb it starts as a share of its reach. */
+export const HAZE_ART = { width: 0.3, alpha: 0.45, steps: 12, inset: 0.25 } as const;
+
 /** The model the game swaps an Arc Furnace's planet to, which hides it inside the furnace. */
 export const FURNACE_ENTITY = "invisible_turret_entity";
 

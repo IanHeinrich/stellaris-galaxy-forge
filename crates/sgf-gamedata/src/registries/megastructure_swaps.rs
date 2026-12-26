@@ -41,6 +41,11 @@ impl Swap {
             && self.not_classes.is_empty()
     }
 
+    /// Whether the swap tests the star's class.
+    pub fn by_class(&self) -> bool {
+        self.classes.is_some() || !self.not_classes.is_empty()
+    }
+
     /// Whether the completion makes this swap in a save with the global `flags`, the row
     /// standing at the clicked body of class `class`: a star's class for a swap that tests it,
     /// `None` in empty space or where the class is not known.
@@ -217,13 +222,18 @@ impl Visitor for Swaps<'_> {
 }
 
 /// The scope a stage's completion names its row by.
-const ROW: &str = "fromfrom";
+pub(crate) const ROW: &str = "fromfrom";
 
 /// Whether block `node` removes the row its completion runs for.
 pub(crate) fn removes_row(node: &Node, script: &Script<'_>) -> bool {
+    removes(node, script, ROW)
+}
+
+/// Whether block `node` itself removes the row it names `row`.
+pub(crate) fn removes(node: &Node, script: &Script<'_>, row: &str) -> bool {
     script.children(node).iter().any(|kept| {
         script.kept_key(kept).as_deref() == Some("remove_megastructure")
-            && script.kept_value(kept).as_deref() == Some(ROW)
+            && script.kept_value(kept).as_deref() == Some(row)
     })
 }
 

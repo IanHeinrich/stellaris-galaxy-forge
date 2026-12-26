@@ -9,6 +9,7 @@ pub(super) fn examples() -> Vec<Example> {
             leader: 687_865_873,
             level: 5,
             offer: vec!["leader_trait_resilient".to_owned()],
+            top_level: None,
         }),
         Example::save(Op::SetLeaderAge {
             leader: 687_865_873,

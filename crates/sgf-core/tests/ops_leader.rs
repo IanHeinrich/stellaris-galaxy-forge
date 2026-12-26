@@ -35,6 +35,7 @@ pub fn level_offering(leader: u32, level: u32, offer: &[&str]) -> Op {
         leader,
         level,
         offer: offer.iter().map(|&key| key.to_owned()).collect(),
+        top_level: None,
     }
 }
 

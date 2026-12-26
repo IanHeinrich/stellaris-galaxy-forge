@@ -7,4 +7,8 @@ export type LeaderTierView = { key: string, name: string, tier: number,
 /**
  * A `leader_tier:` texture key, the bar under the portrait.
  */
-bar: string | null, };
+bar: string | null, 
+/**
+ * A `sprite:` texture key, the mark at the left of a row about the leader.
+ */
+mark: string | null, };

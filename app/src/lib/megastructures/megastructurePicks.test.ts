@@ -34,7 +34,7 @@ import {
   matchingEntries,
   selectedStage,
 } from "./megastructureStagePick";
-import { detail, megastructureFits, megastructureTypeView } from "../../test/builders";
+import { detail, inRows, megastructureFits, megastructureTypeView } from "../../test/builders";
 
 describe("the megastructures the Add megastructure dialog lists", () => {
   it("lists every Dyson Sphere as one base game megastructure, star classes a mod builds over its site as labelled rows", () => {
@@ -265,10 +265,11 @@ describe("the megastructures the Add megastructure dialog lists", () => {
       TYPES.get("gateway_0")!,
       TYPES.get("gateway_final")!,
       megastructureTypeView("gateway_ness_restored", {
+        variant: "restored",
         upgrade_from: ["gateway_ness_ruined"],
         placement: outside,
       }),
-      megastructureTypeView("gateway_ness_ruined", { placement: outside }),
+      megastructureTypeView("gateway_ness_ruined", { variant: "ruined", placement: outside }),
     ];
     const names = new Map([
       ...NAMES,
@@ -276,7 +277,10 @@ describe("the megastructures the Add megastructure dialog lists", () => {
       ["gateway_ness_ruined", "Disabled Gateway"],
     ]);
     const listed = megastructureEntries(
-      new Map(types.map((type) => [type.key, type])),
+      inRows(new Map(types.map((type) => [type.key, type])), [
+        [["build", "gateway_0", "gateway_final"]],
+        [["build", "gateway_ness_ruined", "gateway_ness_restored"]],
+      ]),
       names,
       megastructureFits(types.map((type) => type.key)),
     );

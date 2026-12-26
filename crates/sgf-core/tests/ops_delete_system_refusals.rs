@@ -233,6 +233,7 @@ fn what_names_the_system_takes_the_deletion() {
             body: 5448,
             site_type: "site_lost_moments".to_owned(),
             difficulty: 1,
+            days: None,
         }],
         vec![Op::AddEventTarget {
             name: "sgf_test".to_owned(),

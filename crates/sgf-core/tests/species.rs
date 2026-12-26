@@ -133,6 +133,46 @@ fn open_4_5_edited(edit: impl FnOnce(&mut String)) -> Session {
     common::open_edited_sample(common::SAMPLE_4_5, |gamestate, _| edit(gamestate))
 }
 
+/// The founders of the 4.5 sample's player: human, communal and nomadic, made from no other.
+const FOUNDERS: u32 = 1_627_389_953;
+
+/// The traits the player's founders gained and lost once `base` is what they were made from.
+fn changed_since(base: Option<u32>) -> (Vec<String>, Vec<String>) {
+    let session = open_4_5_edited(|gamestate| {
+        let start = format!("\n\t{FOUNDERS}=\n\t{{\n");
+        let made = base.map(|base| format!("\t\tbase_ref={base}\n"));
+        let edited = format!("{start}{}", made.unwrap_or_default());
+        replace_once(gamestate, &start, &edited);
+    });
+    let founders = get_empire_species(session.doc(), 0).expect("the player");
+    let founders = founders.into_iter().find(|s| s.id == FOUNDERS);
+    let founders = founders.expect("the founders");
+    assert_eq!(founders.face, None);
+    (founders.gained, founders.lost)
+}
+
+#[test]
+fn an_empires_species_say_how_their_traits_differ_from_their_bases() {
+    let traits = |list: &[&str]| -> Vec<String> { list.iter().map(|&t| t.to_owned()).collect() };
+    let robots = (
+        traits(&[
+            "trait_organic",
+            "trait_communal",
+            "trait_nomadic",
+            "trait_pc_continental_preference",
+        ]),
+        traits(&["trait_mechanical", "trait_dry_planet_preference"]),
+    );
+    assert_eq!(changed_since(Some(14)), robots);
+    // 15 was made from 14 too, and its own traits are no part of the difference.
+    assert_eq!(changed_since(Some(15)), robots);
+    let none = (Vec::new(), Vec::new());
+    assert_eq!(changed_since(None), none, "made from no other");
+    assert_eq!(changed_since(Some(FOUNDERS)), none, "its own base");
+    assert_eq!(changed_since(Some(0)), none, "row 0 is no species");
+    assert_eq!(changed_since(Some(4_000_000)), none, "no row of that id");
+}
+
 #[test]
 fn a_family_is_every_species_of_one_base() {
     let session = open_4_5();

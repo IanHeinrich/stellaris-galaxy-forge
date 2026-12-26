@@ -10,7 +10,7 @@ import type { SummaryKind } from "../../generated/SummaryKind";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import { MEGASTRUCTURE_ICON_KEY } from "../details/icons";
 import { producedRows, type ResourceRow } from "../details/resources";
-import { cleanName } from "../details/labels";
+import { cleanName } from "./megastructureLabels";
 import { megastructureLook, modelKey } from "./structures";
 import { plainGameText } from "../gameText";
 import { t, type MessageKey } from "../i18n";

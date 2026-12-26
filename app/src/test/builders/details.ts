@@ -6,6 +6,7 @@ import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { PlanetPage } from "../../generated/PlanetPage";
 import type { PlanetPageColony } from "../../generated/PlanetPageColony";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
+import type { ShipSizeView } from "../../generated/ShipSizeView";
 import type { StarbaseLevelView } from "../../generated/StarbaseLevelView";
 import type { StarbaseSummary } from "../../generated/StarbaseSummary";
 import type { StarClassView } from "../../generated/StarClassView";
@@ -250,6 +251,11 @@ export function starbaseSummary(over: Partial<StarbaseSummary> = {}): StarbaseSu
   };
 }
 
+/** The one `ShipSizeView` builder: a hull with no icon and no role. */
+export function shipSizeView(key: string, over: Partial<ShipSizeView> = {}): ShipSizeView {
+  return { key, icon: null, icon_frame: null, role: null, ...over };
+}
+
 /** The one `StarbaseLevelView` builder: a level with no glyph that draws `station_entity`. */
 export function starbaseLevelView(
   key: string,
@@ -262,6 +268,9 @@ export function starbaseLevelView(
     empire_shield: false,
     station_entity: null,
     scales_with_planet: false,
+    map_icon: true,
+    waystation: false,
+    owner_built: false,
     ...over,
   };
 }

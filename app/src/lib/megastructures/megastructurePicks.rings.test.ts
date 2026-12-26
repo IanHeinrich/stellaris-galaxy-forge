@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { MegastructureFit } from "../../generated/MegastructureFit";
 import type { MegastructureView } from "../../generated/MegastructureView";
 import { msg, t } from "../i18n";
-import { megastructureTypeView } from "../../test/builders";
+import { inRows, megastructureTypeView } from "../../test/builders";
 import {
   onStar,
   ringWorld,
@@ -44,7 +44,10 @@ describe("the Add megastructure dialog with Gigastructural Engineering's larger 
         ...ring,
         upgrade_from: [`ringworld_${letter}_3x_segment`],
       }),
-      ruin(`ring_world_${size}_ruined`, `ringworld_${size}_0`, { ...ring, script_only: true }),
+      ruin(`ring_world_${size}_ruined`, "ruined", `ringworld_${size}_0`, {
+        ...ring,
+        script_only: true,
+      }),
     ];
   };
   const vanilla = (key: string, over: Partial<MegastructureView>) => ({
@@ -52,17 +55,31 @@ describe("the Add megastructure dialog with Gigastructural Engineering's larger 
     ...over,
   });
   const ring45 = { ring_world_radius: 45 };
-  const RINGS: ReadonlyMap<string, MegastructureView> = new Map(
+  const RINGS: ReadonlyMap<string, MegastructureView> = inRows(
+    new Map(
+      [
+        ...TYPES.values(),
+        vanilla("ring_world_1", { category: "Megastructure" }),
+        vanilla("ring_world_2_intermediate", { ...ring45, portrait: "GFX_ring_world" }),
+        vanilla("ring_world_2", ring45),
+        vanilla("ring_world_ruined", ring45),
+        vanilla("ring_world_restored", ring45),
+        ...gigaRing("titanic", "t", 90),
+        ...gigaRing("behemoth", "b", 134),
+      ].map((t) => [t.key, t]),
+    ),
     [
-      ...TYPES.values(),
-      vanilla("ring_world_1", { category: "Megastructure" }),
-      vanilla("ring_world_2_intermediate", { ...ring45, portrait: "GFX_ring_world" }),
-      vanilla("ring_world_2", ring45),
-      vanilla("ring_world_ruined", ring45),
-      vanilla("ring_world_restored", ring45),
-      ...gigaRing("titanic", "t", 90),
-      ...gigaRing("behemoth", "b", 134),
-    ].map((t) => [t.key, t]),
+      [
+        ["build", "ringworld_titanic_0", "ringworld_titanic_1"],
+        ["ruins", "ring_world_titanic_ruined"],
+      ],
+      [["build", "ringworld_t_3x_segment", "ringworld_titanic_2"]],
+      [
+        ["build", "ringworld_behemoth_0", "ringworld_behemoth_1"],
+        ["ruins", "ring_world_behemoth_ruined"],
+      ],
+      [["build", "ringworld_b_3x_segment", "ringworld_behemoth_2"]],
+    ],
   );
   const RING_NAMES = new Map([
     ...NAMES,

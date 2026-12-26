@@ -7,8 +7,9 @@
 //! starbase of an Orbital Ring's fleet between their `starbases`. A megastructure at a moved body
 //! goes along, from one system's `megastructures` to the other's, and so does an ambient object at
 //! one. The game re-anchors no fleet or megastructure on load. No other fleet moves, but an order
-//! to build a megastructure at a moved body takes its new point. The orbit lines drawn about a moved body move with it, and so does a planet's line at its
-//! old orbit, as [`super::move_body`] carries one.
+//! to build a megastructure at a moved body takes its new point. The orbit lines drawn about a
+//! moved body move with it, and so does a planet's line at its old orbit, as [`super::move_body`]
+//! carries one.
 
 use std::collections::BTreeSet;
 

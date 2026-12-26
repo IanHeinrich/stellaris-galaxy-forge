@@ -11,7 +11,12 @@ import { useFileSessionStore } from "./fileSessionStore";
 import { gameDataSummary, OPEN_RESULT } from "./fixture";
 import { useGameDataStore } from "./gameDataStore";
 import { resetStores } from "./storeFixture";
-import { megastructureTypeView, planetClassView } from "../test/builders";
+import {
+  megastructureTypeView,
+  planetClassView,
+  shipSizeView,
+  starbaseLevelView,
+} from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 
 export const SUMMARY: GameDataSummary = gameDataSummary();
@@ -166,14 +171,12 @@ function armGameDataCommands(): void {
     { key: "relay_bypass", icon_frame: null, always_active: true, scripted_connection: false },
   ]);
   mockedIpc.getStarbaseLevels.mockResolvedValue([
-    {
-      key: "starbase_outpost",
+    starbaseLevelView("starbase_outpost", {
       ship_size: "starbase_outpost",
       icon_frame: 1,
-      empire_shield: false,
-      station_entity: null,
-      scales_with_planet: false,
-    },
+      map_icon: false,
+      owner_built: true,
+    }),
   ]);
   mockedIpc.getMegastructureTypes.mockResolvedValue([
     megastructureTypeView("think_tank_3", {
@@ -181,7 +184,9 @@ function armGameDataCommands(): void {
       entity_offset: [0, -20],
     }),
   ]);
-  mockedIpc.getShipSizes.mockResolvedValue([{ key: "corvette", icon: "ship_size_military_1" }]);
+  mockedIpc.getShipSizes.mockResolvedValue([
+    shipSizeView("corvette", { icon: "ship_size_military_1", role: "military" }),
+  ]);
   mockedIpc.getResourceIcons.mockResolvedValue([
     { resource: "energy", sprite: "GFX_resource_energy" },
   ]);
@@ -193,6 +198,7 @@ function armGameDataCommands(): void {
       generate_borders: false,
       is_enclave: false,
       fallen_empire: false,
+      awakened: false,
       playable: false,
       leviathan: false,
     },

@@ -8,6 +8,7 @@ import { useEntityStore } from "../../../../store/entityStore";
 import {
   colonyTypeView,
   countryNode,
+  districtCap,
   depositTypeView,
   modifierLine,
   name,
@@ -196,15 +197,18 @@ export function armColonyData(): void {
         depositTypeView("d_mineral_fields", {
           name: "Mineral Fields",
           effects: [districts("district_mining_max_add", 1, "Max Mining Districts")],
+          district_caps: [districtCap("district_mining")],
         }),
         depositTypeView("d_prosperous_mesa", {
           name: "Prosperous Mesa",
           effects: [districts("district_mining_max_add", 2, "Max Mining Districts")],
+          district_caps: [districtCap("district_mining")],
         }),
         depositTypeView("d_bubbling_swamp", {
           name: "Bubbling Swamp",
           rare: true,
           effects: [districts("district_farming_max_add", 3, "Max Agriculture Districts")],
+          district_caps: [districtCap("district_farming")],
           side_effects: [
             {
               tech: { key: "tech_mine_exotic_gases", name: "Exotic Gas Extraction" },

@@ -7,7 +7,7 @@ use image::imageops::{self, FilterType};
 /// The folder the game reads the landscapes from.
 pub(crate) const LANDSCAPES_DIR: &str = "gfx/portraits/environments";
 
-/// The width a landscape is drawn at.
+/// The width a landscape is drawn at when none is asked for.
 pub(super) const WIDTH: u32 = 192;
 
 /// The sky a landscape cannot do without.
@@ -20,8 +20,9 @@ pub(super) fn layers(key: &str) -> impl Iterator<Item = String> + '_ {
     (1..=4).map(move |n| format!("{LANDSCAPES_DIR}/{key}_l0{n}.dds"))
 }
 
-/// `sky` with `layers` over it, each over the one before.
-pub(super) fn compose(sky: RgbaImage, layers: &[RgbaImage]) -> RgbaImage {
+/// `sky` with `layers` over it, each over the one before, `px` pixels wide and no wider than the
+/// sky, or [`WIDTH`].
+pub(super) fn compose(sky: RgbaImage, layers: &[RgbaImage], px: Option<u32>) -> RgbaImage {
     let mut landscape = sky;
     let (width, height) = landscape.dimensions();
     for layer in layers {
@@ -32,6 +33,7 @@ pub(super) fn compose(sky: RgbaImage, layers: &[RgbaImage]) -> RgbaImage {
             imageops::overlay(&mut landscape, &layer, 0, 0);
         }
     }
-    let scaled = (height * WIDTH / width.max(1)).max(1);
-    imageops::resize(&landscape, WIDTH, scaled, FilterType::Triangle)
+    let across = px.map_or(WIDTH, |px| px.min(width));
+    let scaled = (height * across / width.max(1)).max(1);
+    imageops::resize(&landscape, across, scaled, FilterType::Triangle)
 }

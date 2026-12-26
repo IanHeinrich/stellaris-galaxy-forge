@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MegastructureView } from "../../generated/MegastructureView";
-import { megastructureTypeView } from "../../test/builders";
+import { inRows, megastructureTypeView } from "../../test/builders";
 import { typeChoices } from "./megastructureCopy";
 
 const onStar = { place: "body", star_only: true } as const;
@@ -15,15 +15,21 @@ const chain = (keys: readonly string[], first: string[] = []) =>
   );
 
 /** A swarm of three stages and a sphere of three, its last built over the finished swarm too. */
-const TYPES: ReadonlyMap<string, MegastructureView> = new Map(
+const TYPES: ReadonlyMap<string, MegastructureView> = inRows(
+  new Map(
+    [
+      ...chain(["dyson_sphere_0", "dyson_sphere_1"]),
+      megastructureTypeView("dyson_sphere_2", {
+        upgrade_from: ["dyson_sphere_1", "dyson_swarm_3"],
+        placement: onStar,
+      }),
+      ...chain(["dyson_swarm_1", "dyson_swarm_2", "dyson_swarm_3"]),
+    ].map((type) => [type.key, type]),
+  ),
   [
-    ...chain(["dyson_sphere_0", "dyson_sphere_1"]),
-    megastructureTypeView("dyson_sphere_2", {
-      upgrade_from: ["dyson_sphere_1", "dyson_swarm_3"],
-      placement: onStar,
-    }),
-    ...chain(["dyson_swarm_1", "dyson_swarm_2", "dyson_swarm_3"]),
-  ].map((type) => [type.key, type]),
+    [["build", "dyson_sphere_0", "dyson_sphere_1", "dyson_sphere_2"]],
+    [["build", "dyson_swarm_1", "dyson_swarm_2", "dyson_swarm_3"]],
+  ],
 );
 
 const NAMES = new Map([

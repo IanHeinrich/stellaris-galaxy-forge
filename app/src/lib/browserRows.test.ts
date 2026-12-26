@@ -42,6 +42,7 @@ function countryType(name: string, extra: Partial<CountryTypeView> = {}): Countr
     generate_borders: true,
     is_enclave: false,
     fallen_empire: false,
+    awakened: false,
     playable: true,
     leviathan: false,
     ...extra,
@@ -52,7 +53,11 @@ const TYPES = new Map(
   [
     countryType("default"),
     countryType("fallen_empire", { fallen_empire: true, playable: false }),
-    countryType("awakened_fallen_empire", { fallen_empire: true, playable: false }),
+    countryType("awakened_fallen_empire", {
+      fallen_empire: true,
+      awakened: true,
+      playable: false,
+    }),
     countryType("enclave_trader", { is_enclave: true, generate_borders: false, playable: false }),
     countryType("amoeba", { is_space_critter: true, generate_borders: false, playable: false }),
     countryType("caravaneer_home", { generate_borders: false, playable: false }),

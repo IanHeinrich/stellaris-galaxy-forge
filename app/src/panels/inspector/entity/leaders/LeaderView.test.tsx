@@ -22,7 +22,12 @@ import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/in
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { useTraitPickerStore } from "../../../../store/traitPickerStore";
 import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
-import { leaderTraitView as trait, leaderView, name } from "../../../../test/builders";
+import {
+  gameDataSummary,
+  leaderTraitView as trait,
+  leaderView,
+  name,
+} from "../../../../test/builders";
 import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../../../test/drawn";
 import { shown } from "../../../../test/elements";
 import { hover } from "../../../../test/hoverCard";
@@ -123,8 +128,14 @@ const GAME_DATA = {
   ),
   leaderTraits: new Map(TRAITS.map((view) => [view.key, view])),
   leaderTiers: [
-    { key: "leader_tier_default", name: "Common", tier: 1, bar: "leader_tier:none" },
-    { key: "leader_tier_renowned", name: "Renowned Paragon", tier: 2, bar: "leader_tier:renowned" },
+    { key: "leader_tier_default", name: "Common", tier: 1, bar: "leader_tier:none", mark: null },
+    {
+      key: "leader_tier_renowned",
+      name: "Renowned Paragon",
+      tier: 2,
+      bar: "leader_tier:renowned",
+      mark: null,
+    },
   ],
   councilPositions: new Map([
     [
@@ -402,8 +413,13 @@ describe("a leader's page", () => {
   });
 
   it("says what the highest level is past it", async () => {
-    await reads([leaderView({ id: 2, level: 11 })]);
+    await reads([leaderView({ id: 2, level: 11 }), leaderView({ id: 9, level: 16 })]);
     expect(shown(pageOf(2))).toContain("The highest level in Stellaris is 10.");
+
+    // A mod's cap, as the game data gives it.
+    useGameDataStore.setState({ summary: gameDataSummary({ top_leader_level: 15 }) });
+    expect(shown(pageOf(2))).not.toContain("The highest level");
+    expect(shown(pageOf(9))).toContain("The highest level in Stellaris is 15.");
   });
 
   it("gives an envoy a name and an age to edit, and their level and empire as text", async () => {

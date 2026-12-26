@@ -15,6 +15,8 @@ use crate::textures::TextureKey;
 use crate::views::trait_effects::{Headings, TraitEffectsView, TraitEmpireEffects};
 
 const CLASS_ICONS: &str = "GFX_leader_icons_medium";
+/// The marks of the leader tiers, a frame each by the number of the tier.
+const TIER_MARKS: &str = "GFX_leader_rarity_horizontal";
 const CIVIC_ICONS: &str = "gfx/interface/icons/governments/civics";
 
 /// What a leader can be: a scientist, an official, a commander or an envoy.
@@ -92,6 +94,8 @@ pub struct LeaderTierView {
     pub tier: u32,
     /// A `leader_tier:` texture key, the bar under the portrait.
     pub bar: Option<String>,
+    /// A `sprite:` texture key, the mark at the left of a row about the leader.
+    pub mark: Option<String>,
 }
 
 /// A seat of an empire's council.
@@ -239,6 +243,12 @@ impl GameData {
 
     /// Every leader tier, in definition order, whose first is a new leader's.
     pub fn leader_tier_views(&self) -> Vec<LeaderTierView> {
+        let mark = |tier| {
+            self.sprites.resolve(TIER_MARKS, Some(tier))?;
+            let marks = self.sprites.frame_count(TIER_MARKS).unwrap_or(1);
+            let key = TextureKey::sprite(TIER_MARKS, Some(tier)).filter(|_| tier <= marks)?;
+            Some(key.to_string())
+        };
         let view = |def: &LeaderTierDef| {
             let word = def.key.strip_prefix("leader_tier_").unwrap_or(&def.key);
             let title = format!("CLASS_TIER_{}", word.to_ascii_uppercase());
@@ -252,6 +262,7 @@ impl GameData {
                 bar: TextureKey::leader_tier(def.texture.as_deref().unwrap_or("none"))
                     .filter(|key| key.exists(&self.layout))
                     .map(|key| key.to_string()),
+                mark: mark(def.tier),
             }
         };
         self.leader_tiers.iter().map(view).collect()

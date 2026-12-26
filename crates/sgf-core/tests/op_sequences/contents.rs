@@ -127,6 +127,7 @@ pub(super) fn op(
             body: body(a)?.0,
             site_type: (*pick(&SITES, b)?).to_owned(),
             difficulty: b as i32 / 2 % 5,
+            days: None,
         },
         Kind::RemoveDigSite => {
             let (_, page) = sample.body(session, &BODIES, a, |page| page.dig_site.is_some())?;

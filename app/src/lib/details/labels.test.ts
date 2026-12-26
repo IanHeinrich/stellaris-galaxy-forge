@@ -2,39 +2,47 @@ import { afterEach, describe, expect, it } from "vitest";
 import { showText } from "../i18n";
 import { ENGLISH_TAG } from "../i18n/catalogue";
 import type { BypassLink } from "../../generated/BypassLink";
+import type { MegastructureView } from "../../generated/MegastructureView";
 import type { StarbaseLevelView } from "../../generated/StarbaseLevelView";
 import type { WormholeSummary } from "../../generated/WormholeSummary";
-import { starbaseLevelView, starbaseSummary } from "../../test/builders";
+import { megastructureTypeView, starbaseLevelView, starbaseSummary } from "../../test/builders";
 import { COUNTRY, details, fleet, planet } from "./fixture";
 import { type BypassKinds, bypassIconKey } from "./icons";
 import {
   bypassIcons,
   bypassPageTitle,
   detailNameKeys,
+  megastructureIcon,
+  planetClassLabel,
+  planetLine,
+  siteIcon,
+} from "./labels";
+import {
   isBypassMegastructure,
   isGatewayMegastructure,
-  isWaystationLevel,
-  megastructureIcon,
   megastructureLabel,
   megastructureName,
   megastructureParts,
-  planetClassLabel,
-  planetLine,
   shownMegastructures,
-  siteIcon,
+} from "../megastructures/megastructureLabels";
+import {
+  isWaystationLevel,
   starbaseFrame,
   starbaseKeys,
   starbaseLabel,
   starbaseName,
   starbaseShown,
   waystationType,
-} from "./labels";
+} from "./starbaseLabels";
+
+const NO_LEVELS = new Map<string, StarbaseLevelView>();
+const NO_TYPES = new Map<string, MegastructureView>();
 
 describe("starbaseKeys / starbaseLabel", () => {
   const levels = new Map<string, StarbaseLevelView>(
     [
-      starbaseLevelView("starbase_level_citadel", { icon_frame: 5 }),
-      starbaseLevelView("starbase_level_outpost"),
+      starbaseLevelView("starbase_level_citadel", { icon_frame: 5, owner_built: true }),
+      starbaseLevelView("starbase_level_outpost", { map_icon: false, owner_built: true }),
       starbaseLevelView("starbase_level_hut", { empire_shield: true }),
     ].map((level) => [level.key, level]),
   );
@@ -67,17 +75,32 @@ describe("starbaseKeys / starbaseLabel", () => {
     ]);
   });
 
-  it("hides a plain outpost and shows every other level", () => {
-    expect(starbaseShown("starbase_level_outpost")).toBe(false);
-    expect(starbaseShown("starbase_level_starport")).toBe(true);
-    expect(starbaseShown("starbase_level_marauder")).toBe(true);
+  it("shows and frames a level as the game data says, whatever its key", () => {
+    const fallen = new Map(
+      [
+        starbaseLevelView("starbase_level_fe_outpost", { map_icon: false }),
+        starbaseLevelView("starbase_level_bastion", { owner_built: true, waystation: true }),
+      ].map((level) => [level.key, level]),
+    );
+    expect(starbaseShown("starbase_level_fe_outpost", fallen)).toBe(false);
+    expect(starbaseFrame("starbase_level_fe_outpost", fallen)).toBe("poi");
+    expect(starbaseShown("starbase_level_bastion", fallen)).toBe(true);
+    expect(starbaseFrame("starbase_level_bastion", fallen)).toBe("station");
+    expect(isWaystationLevel("starbase_level_bastion", fallen)).toBe(true);
+    expect(isWaystationLevel("starbase_level_fe_outpost", fallen)).toBe(false);
   });
 
-  it("frames owner-built levels as stations and everything else as a point of interest", () => {
-    expect(starbaseFrame("starbase_level_citadel")).toBe("station");
-    expect(starbaseFrame("starbase_level_outpost")).toBe("station");
-    expect(starbaseFrame("starbase_level_marauder")).toBe("poi");
-    expect(starbaseFrame("starbase_level_caravaneer")).toBe("poi");
+  it("hides a plain outpost and shows every other level without game data", () => {
+    expect(starbaseShown("starbase_level_outpost", NO_LEVELS)).toBe(false);
+    expect(starbaseShown("starbase_level_starport", NO_LEVELS)).toBe(true);
+    expect(starbaseShown("starbase_level_marauder", NO_LEVELS)).toBe(true);
+  });
+
+  it("frames owner-built levels as stations and everything else as a point of interest without game data", () => {
+    expect(starbaseFrame("starbase_level_citadel", NO_LEVELS)).toBe("station");
+    expect(starbaseFrame("starbase_level_outpost", NO_LEVELS)).toBe("station");
+    expect(starbaseFrame("starbase_level_marauder", NO_LEVELS)).toBe("poi");
+    expect(starbaseFrame("starbase_level_caravaneer", NO_LEVELS)).toBe("poi");
   });
 
   it.each([
@@ -128,14 +151,14 @@ describe("waystations", () => {
     ["starbase_level_waystation", "Waystation"],
     ["starbase_level_waystation_9", "Waystation"],
   ])("names the three levels the game gives a network's stations: %s", (level, label) => {
-    expect(isWaystationLevel(level)).toBe(true);
+    expect(isWaystationLevel(level, NO_LEVELS)).toBe(true);
     expect(starbaseLabel(level)).toBe(label);
   });
 
   it("keeps a waystation shown, framed as a point of interest", () => {
-    expect(starbaseShown("starbase_level_waystation_1")).toBe(true);
-    expect(starbaseFrame("starbase_level_waystation_1")).toBe("poi");
-    expect(isWaystationLevel("starbase_level_starport")).toBe(false);
+    expect(starbaseShown("starbase_level_waystation_1", NO_LEVELS)).toBe(true);
+    expect(starbaseFrame("starbase_level_waystation_1", NO_LEVELS)).toBe("poi");
+    expect(isWaystationLevel("starbase_level_starport", NO_LEVELS)).toBe(false);
   });
 
   it.each([
@@ -174,7 +197,27 @@ describe("megastructureParts / megastructureLabel / megastructureIcon", () => {
     ["gateway_final", { name: "Gateway", state: "complete", warn: false }],
     ["lgate_base", { name: "L-Gate", state: "complete", warn: false }],
   ])("reads the name and the state the type name encodes: %s", (kind, parts) => {
-    expect(megastructureParts(kind)).toEqual(parts);
+    expect(megastructureParts(kind, NO_TYPES)).toEqual(parts);
+  });
+
+  it("says the state the game data gives a type, whatever its key", () => {
+    const types = new Map(
+      [
+        megastructureTypeView("dyson_sphere_5"),
+        megastructureTypeView("dyson_sphere_0", { progress: { progress: "site" } }),
+        megastructureTypeView("dyson_swarm_1", { progress: { progress: "stage", stage: 1 } }),
+        megastructureTypeView("gateway_derelict", { variant: "derelict" }),
+      ].map((type) => [type.key, type]),
+    );
+    const parts = (kind: string) => megastructureParts(kind, types);
+    expect(parts("dyson_sphere_5")).toEqual({
+      name: "Dyson Sphere",
+      state: "complete",
+      warn: false,
+    });
+    expect(parts("dyson_sphere_0").state).toBe("under construction");
+    expect(parts("dyson_swarm_1").state).toBe("stage 1");
+    expect(parts("gateway_derelict")).toMatchObject({ state: "derelict", warn: true });
   });
 
   it("names a kind as the game localises it, else from its key", () => {
@@ -240,15 +283,30 @@ describe("megastructureParts / megastructureLabel / megastructureIcon", () => {
       at: null,
       culture: null,
     };
-    expect(shownMegastructures([lgate, gateway, relay, ring])).toEqual([ring]);
-    expect(megastructureIcon([lgate, relay], NAMES)).toBeNull();
-    expect(megastructureIcon([relay, ring], NAMES)?.label).toBe("Ring World (ruined)");
+    expect(shownMegastructures([lgate, gateway, relay, ring], NO_TYPES)).toEqual([ring]);
+    expect(megastructureIcon([], NAMES)).toBeNull();
+    expect(megastructureIcon([ring], NAMES)?.label).toBe("Ring World (ruined)");
     expect(
-      ["lgate_base", "gateway_final", "hyper_relay", "ring_world_ruined"].map(
-        isBypassMegastructure,
+      ["lgate_base", "gateway_final", "hyper_relay", "ring_world_ruined"].map((kind) =>
+        isBypassMegastructure(kind, NO_TYPES),
       ),
     ).toEqual([true, true, true, false]);
-    expect(["gateway_final", "lgate_base"].map(isGatewayMegastructure)).toEqual([true, false]);
+    expect(
+      ["gateway_final", "lgate_base"].map((kind) => isGatewayMegastructure(kind, NO_TYPES)),
+    ).toEqual([true, false]);
+  });
+
+  it("goes by the type's bypass where the game data has the type", () => {
+    const types = new Map(
+      [
+        megastructureTypeView("gateway_0"),
+        megastructureTypeView("mod_gate", { bypass_type: "gateway" }),
+        megastructureTypeView("quantum_catapult_3", { bypass_type: "quantum_catapult" }),
+      ].map((type) => [type.key, type]),
+    );
+    const kinds = [...types.keys()];
+    expect(kinds.map((kind) => isBypassMegastructure(kind, types))).toEqual([false, true, true]);
+    expect(kinds.map((kind) => isGatewayMegastructure(kind, types))).toEqual([false, true, false]);
   });
 });
 

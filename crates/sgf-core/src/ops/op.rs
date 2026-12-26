@@ -573,13 +573,17 @@ pub enum Op {
     /// A new archaeological dig site of type `site_type` on a save planet, a moon or colony
     /// included: an entry last in `archaeological_sites.sites`, its id one past the highest the
     /// save has held since it was opened, written as the game writes a site nobody has dug, with
-    /// `difficulty` its first stage's. The game fills in which countries see it. The type is
+    /// `difficulty` its first stage's and `days` the days until it can be dug. The game fills in which countries see it. The type is
     /// written as given: only an empty one, or one that is not an identifier, is refused, and so
     /// are a star, a planet that has a site and a save before Stellaris 4.0. Save documents only.
     AddDigSite {
         body: u32,
         site_type: String,
         difficulty: i32,
+        /// What the install gives a site nobody has dug; left out, the base game's.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        days: Option<u32>,
     },
     /// A dig site's entry, dug or not, taken out whole. Nothing else is written: the order of a
     /// fleet excavating the site, which names its id, is left for the game to drop on its first
@@ -911,7 +915,7 @@ pub enum Op {
     },
     /// A living leader's `level`. In a Stellaris 4.x save, and but for an envoy, a raise adds trait
     /// picks and lowering takes as many of the waiting ones back; a raise that starts the picks
-    /// offers `offer`. A level of 0, one past 32 bits with a sign, a leader the save does not hold
+    /// offers `offer`, and no level past `top_level` is a pick. A level of 0, one past 32 bits with a sign, a leader the save does not hold
     /// or keeps as dead, the level it has already and an `offer` with a key that is not an
     /// identifier are refused; a level over the top one is not, because the game loads it. Save
     /// documents only.
@@ -922,6 +926,10 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[ts(optional, as = "Option<Vec<String>>")]
         offer: Vec<String>,
+        /// The highest level a leader earns, from the install; left out, the base game's.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        top_level: Option<u32>,
     },
     /// A living leader's age on the save's date. An age the save would store past 32 bits with a
     /// sign, a leader the save does not hold or keeps as dead and the age it has already are

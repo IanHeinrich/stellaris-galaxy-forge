@@ -4,44 +4,29 @@
 //! scenario system's flags, or what an effect walk has run so far. What the subject cannot
 //! answer is unknown, and the connectives fold it in three-valued logic.
 
-use std::borrow::Cow;
 use std::collections::BTreeSet;
 
 use sgf_core::cst::Node;
 
-use crate::install::inline_script::key_at;
-use crate::install::script::{Def, written};
+use crate::install::script::Def;
 use crate::install::walk::Script;
 use crate::registries::scripted_triggers::ScriptedTriggers;
-use crate::scripts::scope::{FlagVerb, planet_flag};
+
+mod compiler;
+
+use compiler::Compiler;
+
+const IF: &str = "if";
 
 /// How deep scripted triggers may call each other before the answer is unknown.
 pub(crate) const MAX_DEPTH: usize = 16;
-
-/// The checks of a leader, its species and its empire that are read as a [`Condition::Is`]. A
-/// subject answers those it knows by key, and leaves any other unknown.
-const NAMED: [&str; 13] = [
-    "gender",
-    "leader_class",
-    "has_leader_flag",
-    "is_species_class",
-    "has_government",
-    "has_trait",
-    "has_ethic",
-    "has_authority",
-    "has_origin",
-    "has_civic",
-    "has_valid_civic",
-    "has_country_flag",
-    "is_scope_type",
-];
 
 /// The scopes of a leader that lead to its empire, but for their case.
 const EMPIRE_SCOPES: [&str; 2] = ["owner", "from"];
 /// The scope of a leader that leads to its species.
 const SPECIES_SCOPE: &str = "species";
 /// The scope of a leader that leads to the planet it is on.
-const PLANET_SCOPE: &str = "planet";
+pub(crate) const PLANET_SCOPE: &str = "planet";
 
 /// Whether `key` is one of [`EMPIRE_SCOPES`].
 pub(crate) fn is_empire_scope(key: &str) -> bool {
@@ -110,6 +95,13 @@ pub enum Condition {
     Not(Box<Condition>),
     All(Vec<Condition>),
     Any(Vec<Condition>),
+    /// `if = { limit = { … } … }`: what `then` asks where `limit` holds, else what `other` asks,
+    /// which is the next `else_if` or `else`, or nothing when there is none.
+    If {
+        limit: Box<Condition>,
+        then: Box<Condition>,
+        other: Box<Condition>,
+    },
     /// Any other condition, by its key: a cluster, the galaxy's setup, a neighbour.
     Unknown(String),
 }
@@ -226,6 +218,13 @@ impl Condition {
             Self::Not(inner) => inner.judge(s, depth).map(|holds| !holds),
             Self::All(items) => settle(items, s, depth, false),
             Self::Any(items) => settle(items, s, depth, true),
+            Self::If { limit, then, other } => match limit.judge(s, depth) {
+                Some(true) => then.judge(s, depth),
+                Some(false) => other.judge(s, depth),
+                None => then
+                    .judge(s, depth)
+                    .filter(|holds| other.judge(s, depth) == Some(*holds)),
+            },
             Self::Call(name, want) => {
                 if let Some(holds) = s.known_trigger(name) {
                     return Some(holds == *want);
@@ -267,6 +266,11 @@ impl Condition {
             Self::All(items) | Self::Any(items) => {
                 for item in items {
                     item.collect_unknown(subject, seen, out);
+                }
+            }
+            Self::If { limit, then, other } => {
+                for part in [limit, then, other] {
+                    part.collect_unknown(subject, seen, out);
                 }
             }
             Self::Call(name, _) if subject.triggers().is_some() => {
@@ -314,6 +318,11 @@ impl Condition {
             Self::All(items) | Self::Any(items) => items
                 .iter()
                 .any(|item| item.reads(leaf, holding, triggers, depth)),
+            Self::If { limit, then, other } => {
+                limit.reads(leaf, holding, triggers, depth)
+                    || then.reads(leaf, holding, triggers, depth)
+                    || other.reads(leaf, holding, triggers, depth)
+            }
             Self::Scoped(_, inner) => inner.reads(leaf, holding, triggers, depth),
             Self::Call(name, want) if depth < MAX_DEPTH => {
                 triggers.get(name).is_some_and(|called| {
@@ -321,6 +330,42 @@ impl Condition {
                 })
             }
             read => holding && read == leaf,
+        }
+    }
+
+    /// Hand every condition in it that is no connective to `each`, and those of the scripted
+    /// triggers it calls, each trigger once. A [`Self::Scoped`] block is handed over whole.
+    pub(crate) fn leaves(&self, triggers: &ScriptedTriggers, each: &mut dyn FnMut(&Condition)) {
+        self.visit(triggers, &mut BTreeSet::new(), each);
+    }
+
+    fn visit(
+        &self,
+        triggers: &ScriptedTriggers,
+        seen: &mut BTreeSet<String>,
+        each: &mut dyn FnMut(&Condition),
+    ) {
+        match self {
+            Self::Not(inner) => inner.visit(triggers, seen, each),
+            Self::All(items) | Self::Any(items) => {
+                for item in items {
+                    item.visit(triggers, seen, each);
+                }
+            }
+            Self::If { limit, then, other } => {
+                for part in [limit, then, other] {
+                    part.visit(triggers, seen, each);
+                }
+            }
+            Self::Call(name, _) => {
+                each(self);
+                if seen.insert(name.clone())
+                    && let Some(called) = triggers.get(name)
+                {
+                    called.condition.visit(triggers, seen, each);
+                }
+            }
+            leaf => each(leaf),
         }
     }
 
@@ -333,6 +378,11 @@ impl Condition {
             Self::Not(inner) => return inner.dlcs(triggers, out),
             Self::All(items) | Self::Any(items) => {
                 return items.iter().for_each(|c| c.dlcs(triggers, out));
+            }
+            Self::If { limit, then, other } => {
+                return [limit, then, other]
+                    .iter()
+                    .for_each(|c| c.dlcs(triggers, out));
             }
             _ => None,
         };
@@ -378,6 +428,7 @@ impl Condition {
             Self::Not(_) => "NOT",
             Self::All(_) => "AND",
             Self::Any(_) => "OR",
+            Self::If { .. } => IF,
         }
     }
 }
@@ -412,168 +463,4 @@ fn connective(key: &str) -> Option<fn(Vec<Condition>) -> Condition> {
 /// Whether the connective `key` negates its items: `NOT`, `NOR` and `NAND`.
 pub(crate) fn negates(key: &str) -> bool {
     connective(key).is_some_and(|make| matches!(make(Vec::new()), Condition::Not(_)))
-}
-
-struct Compiler<'a> {
-    src: &'a [u8],
-    number: &'a dyn Fn(&str) -> Option<f64>,
-    /// The walk an effect script's block is read in.
-    walk: Option<&'a Script<'a>>,
-}
-
-impl Compiler<'_> {
-    fn put<'t>(&self, text: &'t str) -> Cow<'t, str> {
-        match self.walk {
-            Some(walk) => walk.put(text),
-            None => Cow::Borrowed(text),
-        }
-    }
-
-    /// A block's keyed children but those keyed `skip`, an implicit `AND`; bare items such as
-    /// `optimize_memory` say nothing. A scalar where a block belongs is unknown.
-    fn block(&self, node: &Node, skip: &[&str]) -> Condition {
-        if node.scalar_span().is_some() {
-            return Condition::Unknown(node.key_str(self.src).unwrap_or_default().to_owned());
-        }
-        Condition::All(self.group(node, skip))
-    }
-
-    /// A block's keyed children but those keyed `skip`; in a walk, those its `[[PARAM] … ]`
-    /// blocks keep.
-    fn group(&self, node: &Node, skip: &[&str]) -> Vec<Condition> {
-        let items = node.children();
-        let keyed = |at: &usize| {
-            items[*at]
-                .key_str(self.src)
-                .is_some_and(|key| !skip.contains(&key))
-        };
-        match self.walk {
-            None => (0..items.len())
-                .filter(keyed)
-                .map(|at| self.condition(items, at, 0))
-                .collect(),
-            Some(walk) => walk
-                .children(node)
-                .iter()
-                .filter_map(|kept| {
-                    let at = items
-                        .iter()
-                        .position(|item| std::ptr::eq(item, kept.node))?;
-                    keyed(&at).then(|| self.condition(items, at, kept.closes))
-                })
-                .collect(),
-        }
-    }
-
-    /// The condition `siblings[at]` writes, read with the statements that follow it when
-    /// they are the rest of its inline maths, its value without the `closes` brackets that
-    /// end conditional blocks.
-    fn condition(&self, siblings: &[Node], at: usize, closes: usize) -> Condition {
-        let node = &siblings[at];
-        let key = self.put(key_at(siblings, at, self.src).unwrap_or_default());
-        let key = key.as_ref();
-        let value = node
-            .scalar_str(self.src)
-            .map(|v| self.put(&v[..v.len() - closes.min(v.len())]));
-        let value = value.as_deref();
-        let yes = match value {
-            Some("yes") => Some(true),
-            Some("no") => Some(false),
-            _ => None,
-        };
-        let unknown = || Condition::Unknown(key.to_owned());
-        let block = |make: fn(Vec<Condition>) -> Condition| match value {
-            None => make(self.group(node, &[])),
-            Some(_) => unknown(),
-        };
-        let flag = |make: fn(bool) -> Condition| yes.map_or_else(unknown, make);
-        let named =
-            |make: fn(String) -> Condition| value.map_or_else(unknown, |v| make(v.to_owned()));
-        if let Some(make) = connective(key) {
-            return block(make);
-        }
-        if self.walk.is_some() {
-            match key {
-                "is_megastructure_type" => return named(Condition::MegastructureType),
-                "graphical_culture" => return named(Condition::GraphicalCulture),
-                "check_variable" => return self.check_variable(node).unwrap_or_else(unknown),
-                _ => {}
-            }
-        }
-        match key {
-            "always" => flag(Condition::Always),
-            "host_has_dlc" => named(Condition::HostDlc),
-            "has_star_flag" => named(Condition::StarFlag),
-            "has_global_flag" => named(Condition::GlobalFlag),
-            "is_country_type" => named(Condition::CountryType),
-            "exists" => named(Condition::Exists),
-            "is_inside_nebula" => flag(Condition::InsideNebula),
-            "is_planet_class" => named(Condition::PlanetClass),
-            "uses_district_set" => named(Condition::DistrictSet),
-            "is_star_class" => named(Condition::StarClass),
-            "has_climate" => named(Condition::Climate),
-            "has_deposit" => named(Condition::HasDeposit),
-            "has_modifier" => named(Condition::HasModifier),
-            _ if planet_flag(key) == Some(FlagVerb::Has) => named(Condition::PlanetFlag),
-            "has_deposit_for" => named(Condition::DepositFor),
-            "is_star" => flag(Condition::Star),
-            "is_primary_star" => flag(Condition::PrimaryStar),
-            "is_moon" => flag(Condition::Moon),
-            "is_asteroid" => flag(Condition::Asteroid),
-            "is_colonizable" => flag(Condition::Colonizable),
-            "planet_size" => self.size(siblings, at).unwrap_or_else(unknown),
-            "num_modifiers" => self
-                .comparison(siblings, at)
-                .map(|(cmp, n)| Condition::Modifiers(cmp, n))
-                .unwrap_or_else(unknown),
-            _ => match (yes, value) {
-                (Some(want), _) => Condition::Call(key.to_owned(), want),
-                (None, Some(value)) if NAMED.contains(&key) => {
-                    Condition::Is(key.to_owned(), value.to_owned())
-                }
-                (None, None) if self.reads_scope(key) => {
-                    Condition::Scoped(key.to_owned(), Box::new(block(Condition::All)))
-                }
-                _ => unknown(),
-            },
-        }
-    }
-
-    /// Whether the block under `key`, no condition of its own, is kept as a
-    /// [`Condition::Scoped`].
-    fn reads_scope(&self, key: &str) -> bool {
-        self.walk.is_some() || is_leader_scope(key)
-    }
-
-    /// `check_variable = { which = … value > … }`.
-    fn check_variable(&self, node: &Node) -> Option<Condition> {
-        let which = self.put(node.find("which", self.src)?.scalar_str(self.src)?);
-        let items = node.children();
-        let at = items
-            .iter()
-            .position(|item| item.key_str(self.src) == Some("value"))?;
-        let (cmp, value) = self.comparison(items, at)?;
-        Some(Condition::CheckVariable {
-            which: which.into_owned(),
-            cmp,
-            value,
-        })
-    }
-
-    /// `planet_size < 15`: the operator is whatever the file writes between key and value.
-    fn size(&self, siblings: &[Node], at: usize) -> Option<Condition> {
-        let (cmp, n) = self.comparison(siblings, at)?;
-        Some(Condition::Size(cmp, n))
-    }
-
-    /// The operator and number of `key < n`.
-    fn comparison(&self, siblings: &[Node], at: usize) -> Option<(Comparison, f64)> {
-        let node = &siblings[at];
-        let key = node.key?;
-        let value = node.scalar_span()?;
-        let op = std::str::from_utf8(self.src.get(key.end..value.start)?).ok()?;
-        let cmp = Comparison::parse(op.trim())?;
-        let n = (self.number)(&self.put(&written(siblings, at, self.src)?))?;
-        Some((cmp, n))
-    }
 }

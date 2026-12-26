@@ -52,7 +52,6 @@
   "megastructures.star_class.other": "{letter}-class {star}",
   "megastructures.standard": "Standard",
   "megastructures.stage_number": "Stage {n}",
-  "megastructures.tag_state": "{tag}, {state}",
   "megastructures.variant.ruined": "Ruined",
   "megastructures.variant.permanently_ruined": "Permanently ruined",
   "megastructures.variant.restored": "Restored",
