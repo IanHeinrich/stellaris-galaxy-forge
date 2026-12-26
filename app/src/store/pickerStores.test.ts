@@ -26,8 +26,8 @@ import { flush } from "../test/flush";
 import { pickerTarget } from "../test/pickerTarget";
 import { detail } from "../test/builders";
 import { failed, valueOf, type Read, WAITING } from "../lib/read";
-import { UNREAD } from "./gameDataStore.registries";
 import { useEditorStore } from "./editorStore";
+import { listeners, loadGameData } from "./gameDataFixture";
 
 bindStores();
 
@@ -176,11 +176,21 @@ describe.each(PICKERS)("the $name picker", (picker) => {
   });
 
   it("reads its list again once the game data is reloaded", async () => {
+    await loadGameData();
     picker.open(A);
     await until(() => expect(shown(picker)).toEqual(picker.list));
     picker.close();
-    useGameDataStore.setState({ ...UNREAD, version: useGameDataStore.getState().version + 1 });
+    const { version, watching, watchReason: reason } = useGameDataStore.getState();
+    listeners.changed!({
+      registries: ["deposits"],
+      version: version + 1,
+      watch: { watching, paused: false, reason },
+      hot_file: null,
+      hot_count: 0,
+    });
     picker.open(A);
+    expect(picker.state().choices).toEqual(WAITING);
+    await until(() => expect(shown(picker)).toEqual(picker.list));
     expect(picker.ask).toHaveBeenCalledTimes(2);
   });
 

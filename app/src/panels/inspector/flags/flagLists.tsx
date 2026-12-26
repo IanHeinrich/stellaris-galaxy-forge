@@ -3,7 +3,7 @@ import type { FlagLevel } from "../../../generated/FlagLevel";
 import { flagTemplate } from "../../../lib/gameFlags";
 import { hiddenContentLines } from "../../../lib/special";
 import { useFlagStore } from "../../../store/flagStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { FilterField, FILTER_MIN } from "../../parts";
 
@@ -67,8 +67,9 @@ export function useFlagTemplates(level: FlagLevel): (name: string) => string | n
   const ready = useGameDataStore((s) => s.status === "ready");
   const templates = useFlagStore((s) => s.templates.get(level));
   const requestTemplates = useFlagStore((s) => s.requestTemplates);
+  const loaded = useLoadedNow();
   useEffect(() => {
     if (ready) requestTemplates(level);
-  }, [ready, requestTemplates, level]);
+  }, [ready, requestTemplates, level, loaded]);
   return (name) => (templates?.kind === "ready" ? flagTemplate(name, templates.value) : null);
 }

@@ -20,7 +20,17 @@ import { clearTextures } from "../lib/visual/textures";
 import { NAMES_BATCH } from "./batching";
 import { useDetailsStore } from "./detailsStore";
 import { useScriptsStore } from "./scriptsStore";
-import { adopt, claimTail, dropChanges, refetch, startLoad } from "./gameDataStore.changes";
+import {
+  adopt,
+  claimTail,
+  dropChanges,
+  noteRead,
+  noteUnread,
+  refetch,
+  startLoad,
+  type GameDataPart,
+  type Problem,
+} from "./gameDataStore.changes";
 import { documentActions, NO_DOCUMENT } from "./gameDataStore.document";
 import { forgetNames, nameActions } from "./gameDataStore.names";
 import { PREF_KEYS } from "./prefKeys";
@@ -49,7 +59,10 @@ export type Startup = "pending" | "setup" | "ready";
 export interface GameDataState extends LoadedRegistries, FirstUseRegistries {
   status: GameDataStatus;
   summary: GameDataSummary | null;
+  /** Why the game data couldn't be loaded or unloaded. */
   error: string | null;
+  /** What couldn't be read of the game data since it loaded, each until it is. */
+  problems: ReadonlyMap<GameDataPart, Problem>;
   progress: Progress | null;
   /** The open save's special systems by id, classified with game data when it is loaded. */
   special: Map<number, SpecialSystem>;
@@ -153,6 +166,7 @@ const UNLOADED = {
   status: "idle" as GameDataStatus,
   summary: null,
   error: null,
+  problems: new Map<GameDataPart, Problem>(),
   progress: null,
   names: new Map<string, string>(),
   texts: new Map<string, string>(),
@@ -175,6 +189,11 @@ export function loadedNow(): string {
   return `${status}/${version}`;
 }
 
+/** `loadedNow` for a component, whose effect asks again for what a change of the game data dropped. */
+export function useLoadedNow(): string {
+  return useGameDataStore((s) => `${s.status}/${s.version}`);
+}
+
 const textReads = keyedReads((keys: string[]) => ipc.getGameTexts(keys), {
   scope: loadedNow,
   batch: NAMES_BATCH,
@@ -182,8 +201,9 @@ const textReads = keyedReads((keys: string[]) => ipc.getGameTexts(keys), {
     const texts = new Map(useGameDataStore.getState().texts);
     for (const key of keys) texts.set(key, resolved[key] ?? "");
     useGameDataStore.setState({ texts });
+    noteRead("texts", keys);
   },
-  failed: (_keys, message) => useGameDataStore.setState({ error: message }),
+  failed: (keys, message) => noteUnread("texts", message, keys),
 });
 
 /** A reply that comes back after the game data changed is dropped, its field by then unread again. */
@@ -203,10 +223,10 @@ function forgetTexts(): Map<string, string> {
  * The fields game data that has just landed starts from, with the details and scripts read from
  * what it replaces dropped.
  */
-export function freshData(): FirstUseRegistries & Pick<GameDataState, "names" | "texts"> {
+export function freshData(): Pick<GameDataState, "names" | "texts"> {
   useDetailsStore.getState().clear();
   useScriptsStore.getState().clear();
-  return { ...UNREAD, names: forgetNames(), texts: forgetTexts() };
+  return { names: forgetNames(), texts: forgetTexts() };
 }
 
 function unloaded(): typeof UNLOADED {
@@ -308,7 +328,8 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
     }
     pickedMeanwhile = null;
     const mine = startLoad();
-    set({ status: "loading", error: null, progress: null, userDirRefusal: null });
+    const { problems } = UNLOADED;
+    set({ status: "loading", error: null, problems, progress: null, userDirRefusal: null });
     let unlisten: (() => void) | null = null;
     let asked: string | null = null;
     try {
@@ -371,8 +392,9 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
   async resumeAutoReload() {
     try {
       await ipc.resumeAutoReload();
+      noteRead("resume");
     } catch (e) {
-      set({ error: ipc.errorMessage(e) });
+      noteUnread("resume", ipc.errorMessage(e));
     }
   },
 
@@ -404,7 +426,7 @@ export function useGameTexts(
   fallback: (key: string) => string = () => "",
 ): (key: string) => string {
   const texts = useGameDataStore((s) => s.texts);
-  const loaded = useGameDataStore((s) => `${s.status}/${s.version}`);
+  const loaded = useLoadedNow();
   const list = keys.filter(Boolean).join("|");
   useEffect(() => {
     if (list !== "") void useGameDataStore.getState().fetchTexts(list.split("|"));

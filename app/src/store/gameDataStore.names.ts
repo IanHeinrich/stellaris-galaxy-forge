@@ -4,6 +4,7 @@ import type { NameTemplate } from "../generated/NameTemplate";
 import { templateKey } from "../lib/names";
 import { NAMES_BATCH } from "./batching";
 import { loadedNow, useGameDataStore, type GameDataState } from "./gameDataStore";
+import { noteRead, noteUnread } from "./gameDataStore.changes";
 import { useGalaxyStore } from "./galaxyStore";
 import { keyedReads } from "./reads";
 
@@ -29,12 +30,13 @@ const nameReads = keyedReads((keys: string[]) => ipc.getNames(keys), {
     const missing = unnamedNow();
     const found = keys.filter((key) => key in resolved);
     for (const key of keys) if (!(key in resolved)) missing.add(key);
+    noteRead("names", keys);
     if (found.length === 0) return;
     const names = new Map(useGameDataStore.getState().names);
     for (const key of found) names.set(key, resolved[key]);
     useGameDataStore.setState({ names });
   },
-  failed: (_keys, message) => useGameDataStore.setState({ error: message }),
+  failed: (keys, message) => noteUnread("names", message, keys),
 });
 
 /** Drops what was resolved from the game data that is going away, and what was asked for. */
@@ -89,9 +91,10 @@ export function nameActions(
           const names = new Map(get().names);
           batch.forEach((name, n) => names.set(templateKey(name), resolved[n] ?? ""));
           set({ names });
+          noteRead("names", batch.map(templateKey));
         } catch (e) {
           for (const name of batch) requested.delete(templateKey(name));
-          if (still()) set({ error: ipc.errorMessage(e) });
+          if (still()) noteUnread("names", ipc.errorMessage(e), batch.map(templateKey));
           return;
         }
       }

@@ -17,6 +17,8 @@ import { useOutsidePress } from "../useOutsidePress";
 import "./chrome.css";
 import type { Pressed } from "./layerState";
 import { EyeRow } from "./Menu";
+import { ReadLine } from "../ReadLine";
+import { requestRegistry } from "../../store/registryReads";
 import "../panels.css";
 
 /** What the legend flyout and the chevron that opens it are called. */
@@ -109,7 +111,8 @@ export function InitializerLegend({
   const hidden = useMapChromeStore((s) => s.hiddenInitializers);
   const showAllInitializers = useMapChromeStore((s) => s.showAllInitializers);
   const hideAllInitializers = useMapChromeStore((s) => s.hideAllInitializers);
-  const initializers = useGameDataStore((s) => valueOf(s.initializers));
+  const read = useGameDataStore((s) => s.initializers);
+  const initializers = valueOf(read);
   const summary = useGameDataStore((s) => s.summary);
   const [query, setQuery] = useState("");
   const self = useFlyoutPlace(anchor);
@@ -147,6 +150,14 @@ export function InitializerLegend({
           label={t("chrome.legend.filter", { n: counts.length })}
           value={query}
           onChange={setQuery}
+        />
+      )}
+      {read.kind === "failed" && (
+        <ReadLine
+          read={read}
+          waiting=""
+          className="menu-note muted"
+          onRetry={() => requestRegistry("initializers")}
         />
       )}
       <div className="menu-list">

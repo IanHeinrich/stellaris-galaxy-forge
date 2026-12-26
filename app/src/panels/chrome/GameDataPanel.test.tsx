@@ -9,12 +9,15 @@ vi.mock("./Menu", async (original) => ({
   Menu: ({ children }: { children: (close: () => void) => ReactNode }) => children(() => undefined),
 }));
 
-import { gameDataSummary } from "../../store/fixture";
+import { gameDataSummary, OPEN_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { resetStores } from "../../store/storeFixture";
 import { detail } from "../../test/builders";
 import { drawnBy } from "../../test/drawn";
 import { GameDataPanel } from "./GameDataPanel";
+import { armGameData, loadGameData } from "../../store/gameDataFixture";
+import { useGalaxyStore } from "../../store/galaxyStore";
+import { mockedIpc } from "../../test/ipc";
 
 const panel = () => drawnBy(() => renderToStaticMarkup(<GameDataPanel />));
 
@@ -43,8 +46,25 @@ describe("the game data panel", () => {
     expect(html).not.toContain("pc_barren comes from");
   });
 
-  it("says what went wrong after the game data loaded too", () => {
-    useGameDataStore.setState({ status: "ready", error: "Couldn't watch the mod folder" });
-    expect(panel()).toContain("Couldn&#x27;t watch the mod folder");
+  it("says what couldn't be read after the game data loaded, until it is read", async () => {
+    armGameData();
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    await loadGameData();
+    const { refreshSpecial, fetchTexts } = useGameDataStore.getState();
+    mockedIpc.getSpecialSystems.mockRejectedValueOnce(new Error("Couldn't sort the systems"));
+    mockedIpc.getGameTexts.mockRejectedValueOnce(new Error("Couldn't read the texts"));
+    await refreshSpecial();
+    await fetchTexts(["requires_gas_giant"]);
+    expect(panel()).toContain("Couldn&#x27;t sort the systems");
+    expect(panel()).toContain("Couldn&#x27;t read the texts");
+
+    await refreshSpecial();
+    await fetchTexts(["requires_star"]);
+    expect(panel()).not.toContain("Couldn&#x27;t sort the systems");
+    expect(panel(), "another text was read, not that one").toContain(
+      "Couldn&#x27;t read the texts",
+    );
+    await fetchTexts(["requires_gas_giant"]);
+    expect(panel()).not.toContain("Couldn&#x27;t read the texts");
   });
 });

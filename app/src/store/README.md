@@ -67,8 +67,9 @@ is drawn from which slice.
 ## Game data
 
 - `gameDataStore.ts`: loading the install. `gameDataStore.changes.ts` follows
-  the game's files changing, `gameDataStore.document.ts` asks what it says of
-  the open document, and `gameDataStore.names.ts` resolves names.
+  the game's files changing and keeps why a part couldn't be read,
+  `gameDataStore.document.ts` asks what it says of the open document, and
+  `gameDataStore.names.ts` resolves names.
 - `gameDataStore.registries.ts`: a row for each registry read from the game's
   files, with what it asks for, needs and gives. `registryReads.ts` is how a
   component or an action reads one that loads on first use.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { bothRead, valueOf } from "../lib/read";
-import { useGameDataStore } from "../store/gameDataStore";
+import { useGameDataStore, useLoadedNow } from "../store/gameDataStore";
 import { starClassPicks, useGeneratorStore } from "../store/generatorStore";
 import { requestRegistry, useRegistry } from "../store/registryReads";
 import { useStarClassLabel } from "./useStarClassLabel";
@@ -20,12 +20,13 @@ function retryGenerator(): void {
  */
 export function useGeneratorData(fresh = false) {
   const gameData = useGameDataStore((s) => s.status === "ready");
+  const loaded = useLoadedNow();
   const starClasses = useRegistry("rolledStarClasses");
   const picksRead = useGeneratorStore((s) => s.picks);
   const askPicks = fresh || picksRead.kind === "waiting";
   useEffect(() => {
     if (gameData && askPicks) useGeneratorStore.getState().refreshPicks();
-  }, [gameData, askPicks]);
+  }, [gameData, askPicks, loaded]);
   const picks = valueOf(picksRead);
   const plain = useMemo(() => starClassPicks(picks, valueOf(starClasses)), [picks, starClasses]);
   const label = useStarClassLabel(plain.map((c) => c.key));

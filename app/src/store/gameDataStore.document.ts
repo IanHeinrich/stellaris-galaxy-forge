@@ -6,6 +6,7 @@ import type { ScenarioOwners } from "../generated/ScenarioOwners";
 import type { SpecialSystem } from "../generated/SpecialSystem";
 import { useDetailsStore } from "./detailsStore";
 import type { GameDataState } from "./gameDataStore";
+import { noteRead, noteUnread } from "./gameDataStore.changes";
 import { countryNames, nameKeys } from "./gameDataStore.names";
 import { useGalaxyStore } from "./galaxyStore";
 import { latest } from "./reads";
@@ -50,8 +51,11 @@ export function documentActions(
           specialWithGameData: result.with_game_data,
           specialPending: false,
         });
+        noteRead("special");
       } catch (e) {
-        if (specialReads.is(mine)) set({ error: ipc.errorMessage(e), specialPending: false });
+        if (!specialReads.is(mine)) return;
+        set({ specialPending: false });
+        noteUnread("special", ipc.errorMessage(e));
       }
     },
 
@@ -74,10 +78,11 @@ export function documentActions(
         const bypasses = await ipc.getScenarioBypasses();
         if (!ownerReads.is(mine)) return;
         set({ scenarioBypasses: bypasses ?? null });
+        noteRead("owners");
       } catch (e) {
-        if (ownerReads.is(mine)) {
-          set({ error: ipc.errorMessage(e), scenarioOwnersPending: false });
-        }
+        if (!ownerReads.is(mine)) return;
+        set({ scenarioOwnersPending: false });
+        noteUnread("owners", ipc.errorMessage(e));
       }
     },
 
@@ -99,6 +104,7 @@ export function documentActions(
       specialReads.next();
       ownerReads.next();
       set({ ...NO_DOCUMENT });
+      for (const part of ["special", "owners", "names"] as const) noteRead(part);
     },
   };
 }

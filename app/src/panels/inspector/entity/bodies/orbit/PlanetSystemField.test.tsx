@@ -103,6 +103,7 @@ describe("the System field", () => {
     const html = field(failed("busy"));
     expect(html).toContain("disabled");
     expect(html).toContain(`title="${escapedText(t(TARGETS_FAILED))}"`);
+    expect(html).toContain("Couldn&#x27;t read this list: busy");
     expect(html).toContain('<button type="button" class="link">Try again</button>');
   });
 

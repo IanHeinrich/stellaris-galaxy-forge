@@ -84,12 +84,7 @@ export function SystemChoice({
       />
       {read.kind === "failed" && (
         <EditNote>
-          <ReadLine
-            read={read}
-            waiting=""
-            failed={() => t(TARGETS_FAILED)}
-            onRetry={() => followPlanet(id)}
-          />
+          <ReadLine read={read} waiting="" onRetry={() => followPlanet(id)} />
         </EditNote>
       )}
     </>

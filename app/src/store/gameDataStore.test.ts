@@ -211,9 +211,10 @@ describe("resolveNames", () => {
       message: detail("the bridge is gone"),
     });
     await useGameDataStore.getState().resolveNames([country(3001)]);
-    expect(useGameDataStore.getState().error).toBe("the bridge is gone");
+    expect(useGameDataStore.getState().problems.get("names")?.message).toBe("the bridge is gone");
 
     await useGameDataStore.getState().resolveNames([country(3001)]);
+    expect(useGameDataStore.getState().problems.size).toBe(0);
     expect(useGameDataStore.getState().names.get(templateKey(country(3001)))).toBe("SPEC_3001");
   });
 
@@ -297,6 +298,7 @@ describe("names the game data no longer wants", () => {
     await fetching;
 
     expect(useGameDataStore.getState().error).toBeNull();
+    expect(useGameDataStore.getState().problems.size).toBe(0);
   });
 });
 
@@ -377,6 +379,7 @@ describe("initializers", () => {
     await flush();
     expect(mockedIpc.getInitializers).toHaveBeenCalledTimes(1);
     expect(useGameDataStore.getState().error).toBeNull();
+    expect(useGameDataStore.getState().problems.size).toBe(0);
 
     mockedIpc.getInitializers.mockResolvedValue(INITIALIZERS);
     const again = useGameDataStore.getState().request("initializers");

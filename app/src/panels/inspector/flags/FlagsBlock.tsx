@@ -7,7 +7,7 @@ import { editsFlags, flagLevel, flagReadCard, flagWhen, holderKey } from "../../
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { flagKey, removeFlag, selectSystemsWithFlag, useFlagStore } from "../../../store/flagStore";
 import type { FlagTarget } from "../../../store/flagPickerStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
 import { EntityPicker } from "../entity/picker/EntityPicker";
@@ -57,7 +57,8 @@ export function FlagCard({
   const key = flagKey(level, asked);
   const view = useFlagStore((s) => s.views.get(key));
   const requestView = useFlagStore((s) => s.requestView);
-  useEffect(() => requestView(level, asked), [requestView, level, asked]);
+  const loaded = useLoadedNow();
+  useEffect(() => requestView(level, asked), [requestView, level, asked, loaded]);
   // The template a dynamic flag was made from can't be told while the templates couldn't be read.
   const templates = useFlagStore((s) => s.templates.get(level));
   if (view === undefined) return null;

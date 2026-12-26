@@ -365,6 +365,15 @@ describe("Apply", () => {
     expect(await prepare().apply()).toBe(true);
   });
 
+  it("waits for the preview read again after the game data changes", async () => {
+    await previewed(6);
+    mockedIpc.preparePreview.mockReturnValue(new Promise(() => undefined));
+    useGameDataStore.setState({ version: useGameDataStore.getState().version + 1 });
+    expect(prepare().current).toBe(false);
+    expect(await prepare().apply()).toBe(false);
+    expect(mockedIpc.prepareApply).not.toHaveBeenCalled();
+  });
+
   it("is forgotten once undo takes its edit back", async () => {
     await previewed(5);
     mockedIpc.prepareApply.mockResolvedValueOnce(prepared(1, 5));

@@ -48,7 +48,7 @@ function useSettled(value: string, ms: number): string {
   return settled;
 }
 
-/** The rows for what the catalogue sent. */
+/** The rows for what the catalogue sent, or the typed name alone until it has. */
 function useFlagRows(choices: FlagRow[] | null, target: FlagPickTarget): FlagPickRow[] | null {
   const query = useFlagPickerStore((s) => s.query);
   const chip = useFlagPickerStore((s) => s.chip);
@@ -69,13 +69,11 @@ function useFlagRows(choices: FlagRow[] | null, target: FlagPickTarget): FlagPic
   const holders = choosesOnly(target) ? null : target.holders;
   const held = useMemo(() => new Set(holders === null ? [] : heldByAll(holders)), [holders]);
   const groups = valueOf(grouped) ?? NO_GROUPS;
-  return useTextMemo(
-    () =>
-      choices === null
-        ? null
-        : flagPickRows(target.level, choices, { held, query, chip, regions, groups, freeRefusal }),
-    [choices, target.level, held, query, chip, regions, groups, freeRefusal],
-  );
+  return useTextMemo(() => {
+    const at = { held, query, chip, regions, groups, freeRefusal };
+    const rows = flagPickRows(target.level, choices, at);
+    return choices === null && rows.length === 0 ? null : rows;
+  }, [choices, target.level, held, query, chip, regions, groups, freeRefusal]);
 }
 
 /** The line over a list cut short. */

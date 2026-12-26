@@ -12,13 +12,13 @@ import { documentCapabilities } from "../lib/capabilities";
 import type { GalaxyLayerId } from "../lib/visual/layerIds";
 import { renumbering } from "../lib/renumber";
 import { initializerNameKey } from "../lib/visual/specialStyle";
-import { useDetailsStore } from "./detailsStore";
+import { setRollWithin, useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";
 import { leadersKey, useEntityStore } from "./entityStore";
 import { getPaintLayer, redrawStars, useFileSessionStore } from "./fileSessionStore";
 import { documentLoading } from "./fileSessionStore.saveGate";
 import { useGalaxyStore } from "./galaxyStore";
-import { useGameDataStore } from "./gameDataStore";
+import { systemRadiiOf, useGameDataStore } from "./gameDataStore";
 import { useHeightPreviewStore } from "./heightPreviewStore";
 import { pageRead, useInspectorStore, type Entry } from "./inspectorStore";
 import {
@@ -123,8 +123,8 @@ function followPrepare(): void {
   };
   const refresh = () => {
     cancel();
+    prepare().outdate();
     if (outcomeInView()) void prepare().refresh();
-    else prepare().outdate();
   };
   const settle = () => {
     cancel();
@@ -613,14 +613,13 @@ function paintModPollWanted(): boolean {
 
 // Game data loading, reloading or going away drops everything read from what it replaces, and
 // redraws the stars a scenario takes from its initializers and reads the issues again, which
-// name systems as the install localises them.
+// name systems as the install localises them. The core answers from the new game data by the time
+// the version goes up, so this runs then and not again when the summary lands, which would drop
+// what has been asked for since.
 function followGameData(): void {
   useGameDataStore.subscribe((state, previous) => {
-    if (
-      state.status !== previous.status ||
-      state.version !== previous.version ||
-      state.summary !== previous.summary
-    ) {
+    if (state.summary !== previous.summary) setRollWithin(systemRadiiOf(state).min_inner);
+    if (state.status !== previous.status || state.version !== previous.version) {
       for (const reset of GAME_DATA_SCOPED) reset();
       void redrawStars();
       renameIssues();

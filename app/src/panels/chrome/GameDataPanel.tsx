@@ -145,6 +145,7 @@ export function GameDataPanel() {
   const status = useGameDataStore((s) => s.status);
   const summary = useGameDataStore((s) => s.summary);
   const error = useGameDataStore((s) => s.error);
+  const problems = useGameDataStore((s) => s.problems);
   const progress = useGameDataStore((s) => s.progress);
   const autoLoad = useGameDataStore((s) => s.autoLoad);
   const installPath = useGameDataStore((s) => s.installPath);
@@ -191,6 +192,11 @@ export function GameDataPanel() {
             </div>
             <div className="menu-note">{install ?? t("chrome.game_data.none_found_yet")}</div>
             {error && <div className="menu-note warn">{error}</div>}
+            {[...new Set([...problems.values()].map(({ message }) => message))].map((message) => (
+              <div key={message} className="menu-note warn">
+                {message}
+              </div>
+            ))}
             <div className="menu-section">{t(USER_DIR_LABEL)}</div>
             <div className="menu-note">
               {shownDir?.path ??

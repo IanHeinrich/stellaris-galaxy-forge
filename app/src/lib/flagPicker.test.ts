@@ -85,6 +85,10 @@ describe("the flag picker's rows", () => {
     })[0];
     expect(flagButton(unanswered)).toMatchObject({ disabled: true, title: t(CHECKING) });
 
+    const unread = flagPickRows("system", null, { ...at, query: "new_flag" });
+    expect(unread.map((r) => [r.name, r.line])).toEqual([["new_flag", ""]]);
+    expect(flagButton(unread[0])).toMatchObject({ text: "Add", disabled: false });
+
     expect(flagPickRows("system", [row("my_flag")], { ...at, query: "my_flag" })).toHaveLength(1);
     expect(flagPickRows("system", [], { ...at, query: "x", chip: "spawn_markers" })).toEqual([]);
   });

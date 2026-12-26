@@ -11,7 +11,7 @@ import { DELETE_SYSTEM } from "../../../lib/details/systemRemoval";
 import { arrangementOf, fitSlots, shapeName } from "../../../lib/multiStar";
 import { nodeName } from "../../../lib/names";
 import { useCanEdit } from "../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { specialFor, starsKey, useGeneratorStore } from "../../../store/generatorStore";
 import { removeSystems } from "../../../store/removalEdits";
@@ -81,9 +81,10 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
   const automatic = known?.kind === "filed" ? known.starClass : undefined;
   const override =
     automatic !== undefined && system.star_class !== automatic ? system.star_class : null;
+  const loaded = useLoadedNow();
   useEffect(() => {
     if (built) useGeneratorStore.getState().fileStars(stars);
-  }, [built, stars]);
+  }, [built, stars, loaded]);
   const reason = gameData ? undefined : t(NEEDS_GAME_DATA);
   // A change keeps a chosen map icon, which tells only once the automatic class is known.
   const builtReason =

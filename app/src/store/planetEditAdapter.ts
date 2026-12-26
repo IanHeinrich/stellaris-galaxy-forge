@@ -149,10 +149,9 @@ function apply(op: OpSource | null): Promise<boolean> {
  */
 function removalOf<R extends RowRefs>(ops: BodyOps<R>, body: number, ref: R["modifier"]): OpSource {
   return async () => {
-    const [has, choices] = await Promise.all([
-      ops.heldModifiers(body),
-      registry("modifierChoices"),
-    ]);
+    const has = await ops.heldModifiers(body);
+    // Asked last, so the op is built from the game data as it stands.
+    const choices = await registry("modifierChoices");
     return ops.removeModifier(body, ref, has, choices);
   };
 }
@@ -367,11 +366,12 @@ export function bodiesEdits(
       ),
     removeModifier: (row) =>
       send(async () => {
-        const [held, choices] = await Promise.all([
-          Promise.all(bodies.map(async (b) => [b.id, await ops.heldModifiers(b.id)] as const)),
-          registry("modifierChoices"),
-        ]);
-        const has = new Map(held);
+        const has = new Map(
+          await Promise.all(
+            bodies.map(async (b) => [b.id, await ops.heldModifiers(b.id)] as const),
+          ),
+        );
+        const choices = await registry("modifierChoices");
         return planRemoveModifier(bodies, row.key, row.view?.name || row.key, where, (b, ref) =>
           ops.removeModifier(b.id, ref, has.get(b.id) ?? [], choices),
         );
