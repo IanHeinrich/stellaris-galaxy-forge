@@ -22,6 +22,7 @@ import {
   useSpecialTree,
   useVisibleSpecials,
 } from "../../store/pickers/specialPickerStore";
+import type { PlacePoint } from "../../store/pickers/placePoint";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import { LockGlyph } from "../Glyph";
 import { useAddSystemPreview } from "../useAddSystemPreview";
@@ -237,7 +238,7 @@ function useSpecialAdded(
   }, [entry, roll, x, y, refused]);
 }
 
-function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) {
+function Browsing({ at, anchor, perUnit }: PlacePoint) {
   const t = useT();
   const close = useSpecialPickerStore((s) => s.close);
   const query = useSpecialPickerStore((s) => s.query);
@@ -357,11 +358,6 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
  * point of a save, the highlighted one placed there.
  */
 export function SpecialPicker() {
-  const open = useSpecialPickerStore((s) => s.open);
-  const at = useSpecialPickerStore((s) => s.at);
-  const anchor = useSpecialPickerStore((s) => s.anchor);
-  const perUnit = useSpecialPickerStore((s) => s.perUnit);
-  return open && at !== null && anchor !== null ? (
-    <Browsing at={at} anchor={anchor} perUnit={perUnit} />
-  ) : null;
+  const point = useSpecialPickerStore((s) => s.point);
+  return point === null ? null : <Browsing {...point} />;
 }

@@ -144,12 +144,12 @@ export const OVERLAYS: readonly Overlay[] = [
   },
   {
     Shown: SpecialPicker,
-    useOpen: () => useSpecialPickerStore((s) => s.open),
+    useOpen: () => useSpecialPickerStore((s) => s.point),
     close: () => useSpecialPickerStore.getState().close(),
   },
   {
     Shown: StarBuilder,
-    useOpen: () => useStarBuilderStore((s) => s.open),
+    useOpen: () => useStarBuilderStore((s) => s.point),
     close: () => useStarBuilderStore.getState().close(),
   },
   {

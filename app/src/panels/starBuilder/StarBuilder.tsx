@@ -3,7 +3,6 @@ import type { Arrangement } from "../../generated/Arrangement";
 import type { StarType } from "../../generated/StarType";
 import { joinStarNames } from "../../lib/details/starBody";
 import { crisisVariantKeys } from "../../lib/details/starClass";
-import type { Pt } from "../../lib/geometry/pt";
 import {
   gameStarSets,
   offeredCounts,
@@ -19,6 +18,7 @@ import type { NewSystems } from "../../lib/specialPicks";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/app/languageStore";
 import { starsKey, useGeneratorStore } from "../../store/gameData/generatorStore";
+import type { PlacePoint } from "../../store/pickers/placePoint";
 import { useSpecialPickerStore } from "../../store/pickers/specialPickerStore";
 import { builtStars, useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useBeside } from "../browseDialog/useBeside";
@@ -161,7 +161,7 @@ function Tile({
   );
 }
 
-function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) {
+function Building({ at, anchor, perUnit }: PlacePoint) {
   const t = useT();
   const state = useStarBuilderStore();
   const { close, setStar, setStarClass, setNoPlanets, place } = state;
@@ -322,11 +322,6 @@ function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
  * beside the right-clicked point of a save, placed there.
  */
 export function StarBuilder() {
-  const open = useStarBuilderStore((s) => s.open);
-  const at = useStarBuilderStore((s) => s.at);
-  const anchor = useStarBuilderStore((s) => s.anchor);
-  const perUnit = useStarBuilderStore((s) => s.perUnit);
-  return open && at !== null && anchor !== null ? (
-    <Building at={at} anchor={anchor} perUnit={perUnit} />
-  ) : null;
+  const point = useStarBuilderStore((s) => s.point);
+  return point === null ? null : <Building {...point} />;
 }

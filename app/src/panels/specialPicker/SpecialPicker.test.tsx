@@ -191,7 +191,7 @@ describe("the Special picker", () => {
     picker().openAt({ x: -50, y: -20 }, { x: 0, y: 0 });
     expect(render()).toContain("Reading the special systems…");
     await until(() => expect(picker().entries).toEqual(failed("busy")));
-    expect(picker().open).toBe(true);
+    expect(picker().point).not.toBeNull();
     const html = render();
     expect(html).toContain("Couldn&#x27;t read this list: busy");
     expect(html).not.toContain("Nothing matches that search.");
@@ -322,7 +322,7 @@ describe("the Special picker", () => {
     render();
     drawnButton("Place").onClick();
 
-    await until(() => expect(picker().open).toBe(false));
+    await until(() => expect(picker().point).toBeNull());
     const [seed, x, y, key, extras, links] = mockedIpc.addSpecialSystem.mock.calls[0];
     expect(Number.isSafeInteger(seed)).toBe(true);
     expect([x, y, key, extras]).toEqual([-50, -20, "metal", true]);
@@ -435,7 +435,7 @@ describe("a cluster in the Special picker", () => {
     await until(() => expect(picker().roll?.kind).toBe("rolled"));
     press("Enter");
 
-    await until(() => expect(picker().open).toBe(false));
+    await until(() => expect(picker().point).toBeNull());
     const links = specialLinksNow(rolledSystems(ROLL));
     expect(links.length).toBeGreaterThan(0);
     expect(mockedIpc.addSpecialCluster.mock.calls).toEqual([

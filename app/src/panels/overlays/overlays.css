@@ -218,10 +218,6 @@
   text-align: left;
 }
 
-.pick-card-note {
-  margin-top: 5px;
-}
-
 .dialog.update-dialog {
   width: min(720px, 100%);
   max-height: min(86vh, 800px);

@@ -8,6 +8,7 @@ import { useGameDataStore } from "../gameDataStore";
 import { useGeneratorStore } from "../gameData/generatorStore";
 import { PREF_KEYS } from "../app/prefKeys";
 import { isBoolean, prefField } from "../app/prefs";
+import { placePoint, type PlacePoint } from "./placePoint";
 import { useSpecialPickerStore } from "./specialPickerStore";
 import { addBuiltSystemAt } from "../editor/systemAddEdits";
 
@@ -31,17 +32,11 @@ const LAST = prefField<LastBuilt | null>(
   (value): value is LastBuilt | null => value === null || isLastBuilt(value),
 );
 const NO_PLANETS = prefField(PREF_KEYS.starBuilderNoPlanets, false, isBoolean);
-const NO_EXTENT: Pt = { x: 0, y: 0 };
 
 /** The builder: a binary or trinary of the player's own stars, placed beside a right-clicked point. */
 export interface StarBuilderState {
-  open: boolean;
-  /** The world point the system goes at. */
-  at: Pt | null;
-  /** The same point in the map area's pixels, which the dialog opens beside. */
-  anchor: Pt | null;
-  /** The map area's pixels per world unit about the point. */
-  perUnit: Pt;
+  /** Where the system goes; null while the builder is closed. */
+  point: PlacePoint | null;
   /** The arrangement chosen; the first one offered while none is, or it is gone. Remembered. */
   layout: string | null;
   /**
@@ -129,27 +124,18 @@ export const useStarBuilderStore = create<StarBuilderState>((set, get) => {
 
   const last = LAST.read();
   return {
-    open: false,
-    at: null,
-    anchor: null,
-    perUnit: NO_EXTENT,
+    point: null,
     layout: last?.layout ?? null,
     stars: last?.stars ?? [],
     starClass: null,
     noPlanets: NO_PLANETS.read(),
 
-    openAt(at, anchor, perUnit = NO_EXTENT) {
-      set({
-        open: true,
-        at: { ...at },
-        anchor: { ...anchor },
-        perUnit: { ...perUnit },
-        starClass: null,
-      });
+    openAt(at, anchor, perUnit) {
+      set({ point: placePoint(at, anchor, perUnit), starClass: null });
     },
 
     close() {
-      set({ open: false });
+      set({ point: null });
     },
 
     setLayout(layout) {
@@ -181,15 +167,15 @@ export const useStarBuilderStore = create<StarBuilderState>((set, get) => {
     },
 
     async place() {
-      const { open, at, starClass, noPlanets } = get();
+      const { point, starClass, noPlanets } = get();
       const { arrangement, slots } = viewNow();
-      if (!open || at === null || arrangement === null || slots.length !== arrangement.stars) {
+      if (point === null || arrangement === null || slots.length !== arrangement.stars) {
         return false;
       }
       const join = useSpecialPickerStore.getState().join;
       const added = await addBuiltSystemAt(
-        at.x,
-        at.y,
+        point.at.x,
+        point.at.y,
         { layout: arrangement.layout, stars: slots, starClass, planets: !noPlanets },
         join,
       );

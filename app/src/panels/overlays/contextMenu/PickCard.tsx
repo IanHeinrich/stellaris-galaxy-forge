@@ -3,6 +3,7 @@ import type { PickSummary } from "../../../generated/PickSummary";
 import { pickCard, type CardLine } from "../../../lib/addSystem";
 import { usePlacedBeside } from "../usePlacedBeside";
 import { useStarNamedSummary } from "../../useStarClassLabel";
+import { PickNotes } from "../../specialPicker/PickNotes";
 import { MenuItem } from "./MenuItem";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { MenuSide } from "./menuState";
@@ -31,14 +32,7 @@ export function PickCardBody({ title, summary }: { title: string; summary: PickS
   return (
     <>
       <CardLines title={title} lines={copy.lines} />
-      {copy.unique && (
-        <div className={copy.unique.warn ? "pick-card-note warn" : "pick-card-note"}>
-          {copy.unique.text}
-        </div>
-      )}
-      {copy.clusterSystems && <div className="pick-card-note muted">{copy.clusterSystems}</div>}
-      {copy.storyKept && <div className="pick-card-note warn">{copy.storyKept}</div>}
-      {copy.missingDlc && <div className="pick-card-note muted">{copy.missingDlc}</div>}
+      <PickNotes card={copy} />
     </>
   );
 }
