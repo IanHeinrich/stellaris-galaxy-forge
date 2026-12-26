@@ -235,6 +235,7 @@ fn ring_change(sample: &Sample, session: &Session, a: u32, b: u32) -> Option<Op>
                 }),
             })
             .collect(),
+        model: b.is_multiple_of(3).then(|| "sgf_fuzz_entity".to_owned()),
     })
 }
 
@@ -378,6 +379,7 @@ fn aimed(sample: &Sample, session: &Session, (kind, a, b): Step) -> Option<Op> {
                 from: rule(&page.class)?,
                 to: rule(pick(&CLASSES, b)?.0)?,
                 districts: Vec::new(),
+                model: None,
             }
         }
         Kind::SetBodyLandscape => {

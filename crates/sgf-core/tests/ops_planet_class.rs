@@ -13,7 +13,9 @@ use crate::common;
 use crate::ops_remove_planet::rows;
 use common::diff::round_trip_step;
 use common::edit::planet_text;
-use common::examples::bodies::{built_world, cleared_ring, mended_ring};
+use common::examples::bodies::{
+    LATHE_MODEL, built_world, cleared_ring, mended_ring, modelled_lathe,
+};
 use common::examples::{ADDED_BODY, meissa_v};
 use common::{SAMPLE_4_5, SAMPLE_4_5_LATE, current, open, open_4_5, open_4_6, open_edited_sample};
 
@@ -44,6 +46,7 @@ fn set(planet: u32, from: &str, to: &str) -> Op {
         from: rule(from),
         to: rule(to),
         districts: Vec::new(),
+        model: None,
     }
 }
 
@@ -231,6 +234,7 @@ fn a_planet_with_a_megastructure_keeps_its_class() {
             from: held,
             to: rule("pc_barren"),
             districts: Vec::new(),
+            model: None,
         })
         .expect_err("a megastructure");
     assert_eq!(
@@ -409,6 +413,55 @@ fn a_built_world_without_a_colony_changes_class_alone() {
     assert_eq!(
         look(&session, 6268),
         ("pc_cosmogenesis_world".to_owned(), None)
+    );
+}
+
+/// Habitat 6268 names its owner's habitat as its model. Made a Synaptic Lathe that is given one,
+/// the planet names that in its place and nothing else moves, and one made a habitat again with
+/// the first model is the original. Given none, it names none.
+#[test]
+fn a_built_world_takes_the_model_it_is_given() {
+    const HABITAT: &str = "mammalian_01_habitat_phase_03_entity";
+    let mut session = open_4_5();
+    let before = planet_text(&session, 6268);
+    let expected = |model: &str| {
+        let lathe = before.replace("\"pc_habitat\"", "\"pc_cosmogenesis_world\"");
+        lathe.replace(&format!("\n\t\t\tentity_name=\"{HABITAT}\""), model)
+    };
+    let named = expected(&format!("\n\t\t\tentity_name=\"{LATHE_MODEL}\""));
+    assert_ne!(named, expected(""));
+    round_trip_step(
+        &mut session,
+        "a habitat made a Lathe with its model",
+        modelled_lathe(6268, Some(LATHE_MODEL)),
+    );
+    assert_eq!(planet_text(&session, 6268), named);
+
+    let mut back = set(6268, "pc_cosmogenesis_world", "pc_habitat");
+    let Op::SetBodyClass { model, .. } = &mut back else {
+        unreachable!()
+    };
+    *model = Some(HABITAT.to_owned());
+    session.apply(back.clone()).expect("a habitat again");
+    assert_eq!(current(&session), session.doc().original());
+
+    let mut bare = open_4_5();
+    bare.apply(modelled_lathe(6268, None)).expect("a Lathe");
+    assert_eq!(planet_text(&bare, 6268), expected(""));
+    round_trip_step(&mut bare, "a habitat again, with its model", back);
+    assert_eq!(planet_text(&bare, 6268), before);
+}
+
+/// A model is an identifier, whatever class it goes on.
+#[test]
+fn a_model_that_is_no_identifier_is_refused() {
+    let refusals = [
+        ("", "empty text for: a planet model"),
+        ("a\"b", "\"a\\\"b\" cannot be written as a planet model"),
+    ];
+    common::assert_refusals(
+        &mut open_4_5(),
+        refusals.map(|(model, says)| (modelled_lathe(6268, Some(model)), says)),
     );
 }
 
