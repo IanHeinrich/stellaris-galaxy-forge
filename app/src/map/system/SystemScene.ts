@@ -178,6 +178,10 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     return this.base;
   }
 
+  panKeys(held: boolean): void {
+    this.interaction.panKeys(held);
+  }
+
   preview(step: DragStep | null): void {
     this.setStep(step);
     if (step) useMapChromeStore.getState().setSceneHint(step.hint);

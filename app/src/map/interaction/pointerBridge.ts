@@ -3,7 +3,6 @@ import type { Camera } from "../Camera";
 import type { InputKind } from "./MapIntent";
 
 /** `PointerEvent.button` values. */
-const LEFT = 0;
 const MIDDLE = 1;
 const RIGHT = 2;
 /** The `PointerEvent.buttons` bit of each button, by its `button` value. */
@@ -26,6 +25,8 @@ export interface BridgedModel<I> {
   /** "pan" from a move asks the bridge to pan the camera by the pointer's travel. */
   handle(input: I): "consumed" | "pan";
   cursor(): string;
+  /** Whether a gesture is in progress, which a pan leaves alone. */
+  busy(): boolean;
 }
 
 /** What a scene's controller does around the bridge's own handling of each event. */
@@ -37,11 +38,8 @@ export interface PointerHooks<I> {
   /** After a release or a cancel has reached the model. */
   released?(): void;
   left(): void;
-  /**
-   * The map starts to pan with no press in progress: takes down what follows the pointer. A scene
-   * that has this never sees a middle press, and one without it pans from its model.
-   */
-  rest?(): void;
+  /** The map starts to pan with no gesture in progress: takes down what follows the pointer. */
+  rest(): void;
   /** `input` measured again under the camera as it stands now, at the same screen point. */
   remeasure?(input: I): I;
 }
@@ -98,7 +96,7 @@ export class PointerBridge<I extends ScreenInput> {
 
     on("pointerdown", (e) => {
       useMapChromeStore.getState().closeContextMenu();
-      if (e.button === MIDDLE && this.hooks.rest) {
+      if (e.button === MIDDLE) {
         canvas.setPointerCapture(e.pointerId);
         this.startPan(e);
         return;
@@ -186,7 +184,7 @@ export class PointerBridge<I extends ScreenInput> {
 
   /** The pointer is at `input`: a held gesture follows it, and with none the model sees it at rest. */
   move(input: I): void {
-    if (this.pressed === null && (this.middlePan || this.keyPan)) {
+    if (!this.model.busy() && (this.middlePan || this.keyPan)) {
       this.hooks.moved?.(input, true);
       return;
     }
@@ -211,7 +209,7 @@ export class PointerBridge<I extends ScreenInput> {
   }
 
   private rest(): void {
-    if (this.pressed === null) this.hooks.rest?.();
+    if (!this.model.busy()) this.hooks.rest();
   }
 
   /** Pans the camera by the pointer's travel since the last pan, or starts a pan from here. */
@@ -235,7 +233,6 @@ export class PointerBridge<I extends ScreenInput> {
     }
     if (!this.middlePan) {
       if (e.button !== MIDDLE || !holds(e, MIDDLE)) return false;
-      if (this.pressed !== LEFT && !this.hooks.rest) return false;
       this.startPan(e);
       return true;
     }

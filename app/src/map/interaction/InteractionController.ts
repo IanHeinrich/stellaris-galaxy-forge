@@ -151,6 +151,7 @@ export class InteractionController {
           return "consumed";
         },
         cursor: () => this.model.cursor(),
+        busy: () => this.model.busy(),
       },
       {
         pressed: (input) => this.select.pressed(input),

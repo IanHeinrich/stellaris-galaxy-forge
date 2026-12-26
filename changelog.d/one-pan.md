@@ -12,5 +12,7 @@
 
 - Panning the galaxy map with the keys shows the same grabbing hand as the
   middle mouse button, and the brush circle no longer drifts off the pointer.
+- The system view pans the same way. The tooltip and the handles on belts
+  disappear while it moves, and come back under the pointer when it stops.
 - The right-click menu says why a fallen empire zone can't go where you
   clicked. It used to offer it, then refuse.

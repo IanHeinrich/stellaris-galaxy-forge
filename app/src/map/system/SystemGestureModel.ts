@@ -17,7 +17,7 @@ export interface SystemInput {
   /** The pointer in the scene's own coordinates. */
   wx: number;
   wy: number;
-  /** 0 left, 1 middle, 2 right; -1 on a move. */
+  /** 0 left, 2 right; -1 on a move. */
   button: number;
   shift: boolean;
   ctrl: boolean;
@@ -95,8 +95,9 @@ function menuTarget(system: number, { target, wx, wy }: SystemInput): ContextTar
 }
 
 /**
- * The system scene's pointer gestures: pans, hover, body and wormhole clicks, the hyperlane arrows' clicks, and
- * drags of a body, a wormhole, a megastructure or a handle, previewed as they move and sent on release.
+ * The system scene's pointer gestures: a pan from empty space, hover, body and wormhole clicks, the
+ * hyperlane arrows' clicks, and drags of a body, a wormhole, a megastructure or a handle, previewed
+ * as they move and sent on release.
  */
 export class SystemGestureModel {
   private state: State = IDLE;
@@ -149,8 +150,6 @@ export class SystemGestureModel {
     if (input.button === 2) {
       if (input.system === null) return;
       intent.contextMenu(menuTarget(input.system, input), input.sx, input.sy);
-    } else if (input.button === 1) {
-      this.state = { kind: "panning" };
     } else if (input.button === 0) {
       const { sx, sy, wx, wy, time, system, target, draggable } = input;
       const press = { sx, sy, wx, wy, time, system, target, draggable };

@@ -124,15 +124,19 @@ export class SystemInteraction {
       {
         handle: (input) => this.model.handle(input, this.intent),
         cursor: () => this.model.cursor(),
+        busy: () => this.model.busy(),
       },
       {
+        moved: (_input, panned) => {
+          if (panned && !this.model.dragging()) this.rest();
+        },
         left: () => {
           noteScenePointer(null);
           if (this.model.busy()) return;
           this.lastMove = null;
-          this.hover(null, 0, 0);
-          this.scene.revealHandles(null);
+          this.rest();
         },
+        rest: () => this.rest(),
         remeasure: (input) => this.remeasure(input),
       },
     );
@@ -149,9 +153,14 @@ export class SystemInteraction {
     this.model.cancel(this.intent);
     this.model.reset();
     this.lastMove = null;
+    this.rest();
+    this.canvas.style.cursor = "";
+  }
+
+  /** Takes down what follows the pointer: the hover, its tooltip and the handles near it. */
+  private rest(): void {
     this.hover(null, 0, 0);
     this.scene.revealHandles(null);
-    this.canvas.style.cursor = "";
   }
 
   /** Keeps a drag under the pointer when the camera moved without it. */
@@ -159,11 +168,21 @@ export class SystemInteraction {
     this.pointer.follow();
   }
 
+  /** The pan keys are held, or not: the map pans under a resting pointer as the middle button pans it. */
+  panKeys(held: boolean): void {
+    if (this.pointer.holdKeys(held) && !held) this.hoverAgain();
+  }
+
   /** Drops a drag in progress, as Esc does. */
   cancelDrag(): void {
-    if (!this.model.dragging()) return;
+    if (this.model.dragging()) this.dropGesture();
+  }
+
+  /** Drops whatever gesture is going, a pan too, with the pointer still over the canvas. */
+  private dropGesture(): void {
+    this.pointer.drop();
     this.model.cancel(this.intent);
-    this.canvas.style.cursor = this.model.cursor();
+    this.pointer.showCursor();
   }
 
   /** Forgets the arrow the pointer rests on, whose neighbour an edit has renumbered. */
@@ -179,9 +198,13 @@ export class SystemInteraction {
 
   /** Hovers what is under the pointer now, after a regroup put something else there. */
   regrouped(): void {
+    this.hoverAgain();
+  }
+
+  private hoverAgain(): void {
     const last = this.lastMove;
     if (last === null || this.model.busy()) return;
-    this.pointer.handle({ ...this.remeasure(last), ...this.pick(last.sx, last.sy) });
+    this.pointer.move({ ...this.remeasure(last), ...this.pick(last.sx, last.sy) });
   }
 
   /** Esc drops a gesture and goes no further; Shift or Ctrl going down or up moves a drag again. */
@@ -189,16 +212,15 @@ export class SystemInteraction {
     const down = (e: KeyboardEvent) => {
       this.modifierChanged(e.key, true);
       if (e.key !== "Escape" || isEditableTarget(e.target) || modalDialogOpen()) return;
-      if (!this.model.busy()) return;
+      if (!this.model.busy() && !this.pointer.panning) return;
       e.stopImmediatePropagation();
-      this.model.cancel(this.intent);
-      this.canvas.style.cursor = this.model.cursor();
+      this.dropGesture();
     };
     const up = (e: KeyboardEvent) => {
       this.modifierChanged(e.key, false);
     };
     // The pointer's release may never reach a window that lost focus mid-drag.
-    const blur = () => this.cancelDrag();
+    const blur = () => this.dropGesture();
     window.addEventListener("keydown", down, { capture: true });
     window.addEventListener("keyup", up, { capture: true });
     window.addEventListener("blur", blur);
@@ -352,8 +374,6 @@ export class SystemInteraction {
     if (kind === "move") {
       this.lastMove = input;
       noteScenePointer(system === null ? null : { system, x: w.x, y: w.y });
-      // A move with no button held means the release went elsewhere.
-      if (e.buttons === 0) this.cancelDrag();
     }
     return input;
   }

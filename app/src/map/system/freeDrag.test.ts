@@ -13,6 +13,7 @@ import {
 import { systemContext, type SystemContext } from "./context";
 import { ambientScene, DERELICT, withStructures } from "./contextFixture";
 import { lastStep, on, orbitFrame, ORBITS, start, without } from "./dragFixture";
+import { NO_MARKS, type DragMarks } from "./drag";
 import type { SceneTarget } from "./picking";
 
 const WORMHOLE = 30;
@@ -55,6 +56,9 @@ interface FreeCase {
   /** What its radius and angle are measured about. */
   centre?: (frame: SystemContext) => Pt;
   hint: MessageKey;
+  marks: Partial<DragMarks>;
+  /** It is held by its own point, wherever it is pressed. */
+  byPoint?: true;
   /** The call that opens its page as it is let go. */
   opens: unknown[];
   /** The edit that puts it `radius` out at `angle`, `at` that point. */
@@ -69,6 +73,7 @@ const CASES: FreeCase[] = [
     target: { kind: "wormhole", id: WORMHOLE },
     frame: saveFrame,
     hint: DRAG_HINTS.wormhole,
+    marks: { wormhole: WORMHOLE },
     opens: ["openWormhole", ORBITS, WORMHOLE],
     op: (_at, radius, angle) => ({ type: "MoveWormhole", wormhole: WORMHOLE, radius, angle }),
   },
@@ -76,6 +81,7 @@ const CASES: FreeCase[] = [
     target: { kind: "megastructure", id: GATEWAY },
     frame: saveFrame,
     hint: DRAG_HINTS.megastructure,
+    marks: { megastructure: GATEWAY },
     opens: ["openStructure", ORBITS, "megastructure", GATEWAY],
     op: ([x, y]) => ({
       type: "MoveMegastructure",
@@ -87,6 +93,8 @@ const CASES: FreeCase[] = [
     target: { kind: "fleet", id: FLEET },
     frame: saveFrame,
     hint: DRAG_HINTS.fleet,
+    marks: { fleet: FLEET },
+    byPoint: true,
     opens: ["openStructure", ORBITS, "fleet", FLEET],
     op: ([x, y]) => ({ type: "MoveFleet", fleet: FLEET, system: ORBITS, at: [x, y] }),
   },
@@ -95,6 +103,7 @@ const CASES: FreeCase[] = [
     frame: scenarioFrame,
     centre: (frame) => mainStarPoint(frame.layout, frame.details),
     hint: DRAG_HINTS.ambientObject,
+    marks: {},
     opens: ["openStructure", ORBITS, "ambient_object", OBJECT],
     op: ([x, y]) => ({
       type: "MoveAmbientObject",
@@ -106,8 +115,8 @@ const CASES: FreeCase[] = [
 ];
 
 it.each(CASES)(
-  "drags $target.kind in whole units and degrees, Shift snapping to 15°",
-  ({ target, frame: make, centre = () => ({ x: 0, y: 0 }), hint, opens, op }) => {
+  "drags $target.kind, pressed off its point, in whole units and degrees, Shift snapping to 15°",
+  ({ target, frame: make, centre = () => ({ x: 0, y: 0 }), hint, marks, byPoint, opens, op }) => {
     for (const [shift, angle] of [
       [false, 16],
       [true, 15],
@@ -115,12 +124,16 @@ it.each(CASES)(
       const { model, intent } = start(make());
       const frame = intent.frame();
       const c = centre(frame);
-      const end = { x: c.x + 69.6, y: c.y + 20.2 };
-      model.handle(on("down", { x: c.x + 100, y: c.y }, { target, draggable: true }), intent);
+      const off = { x: 5, y: -4 };
+      const from = { x: c.x + 100 + off.x, y: c.y + off.y };
+      const held = byPoint ? { x: 0, y: 0 } : off;
+      const end = { x: c.x + 69.6 + held.x, y: c.y + 20.2 + held.y };
+      model.handle(on("down", from, { target, draggable: true }), intent);
       model.handle(on("move", end, { shift }), intent);
       const step = lastStep(intent)!;
       expect(step.readout.text).toBe(`r 100 → 72 · ${angle}°`);
       expect(step.hint).toBe(t(hint));
+      expect(step.marks).toEqual({ ...NO_MARKS, ...marks });
       model.handle(on("up", end, { shift }), intent);
       expect(without(without(intent.calls, "preview"), "hover")).toEqual([
         opens,
