@@ -3,8 +3,11 @@ import type { Pt } from "../../lib/geometry/pt";
 import type { Camera } from "../Camera";
 import { PICK_RADIUS_PX } from "../picking/zones";
 import { sameHandle, type HandleRef } from "./drag";
-import type { Exit, SceneBody, SceneHandle, SceneWormhole, SystemContext } from "./context";
-import type { SceneStructure, StructureKind } from "./structures";
+import type { SceneBody } from "./bodies";
+import type { SceneHandle } from "./handles";
+import type { SceneWormhole } from "./wormholes";
+import type { Exit, SystemContext } from "./context";
+import type { SceneStructure, StructureKind } from "./structures/structure";
 import { onCount } from "./fleetGroups";
 import { drawnDisc, drawnPoint, drawnWormhole, exitCentre, shownModel } from "./geometry";
 

@@ -32,7 +32,8 @@ import { LabelsLayer } from "./layers/LabelsLayer";
 import { StructuresLayer } from "./layers/StructuresLayer";
 import { pickTarget } from "./picking";
 import { NO_SOURCES, placeIn, type SystemSources } from "./sources";
-import { GUARDIAN_ICON_PX, STRUCTURE_ICON_PX } from "./structures";
+import { GUARDIAN_ICON_PX } from "./structures/fleet";
+import { STRUCTURE_ICON_PX } from "./structures/structure";
 
 stubTextMeasurement();
 beforeEach(resetTextures);

@@ -1,17 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { at, recorder } from "../../test/mapIntent";
-import { click, LANE, LANE_EDGE, LINK, ONE, ZONE, ZONE_PORT } from "./gestureFixture";
+import { at } from "../../test/mapIntent";
+import {
+  click,
+  LANE,
+  LANE_EDGE,
+  LINK,
+  ONE,
+  ZONE,
+  ZONE_PORT,
+  selectRecorder,
+} from "./gestureFixture";
 import { GestureModel } from "./GestureModel";
-import type { MapInput, MapIntent, MapModel } from "./MapIntent";
+import type { MapInput, MapModel } from "./MapIntent";
 
 describe("GestureModel", () => {
   it("clicks select a system, a lane, or clear both", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    click(model, intent, { system: 7 });
-    click(model, intent, { system: 8, zone: "port" });
-    click(model, intent, { edge: LANE_EDGE });
-    click(model, intent, {});
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    click(model, { system: 7 });
+    click(model, { system: 8, zone: "port" });
+    click(model, { edge: LANE_EDGE });
+    click(model, {});
     expect(intent.calls).toEqual([
       ["select", 7],
       ["select", 8],
@@ -21,23 +30,23 @@ describe("GestureModel", () => {
   });
 
   it("a press that travels less than the threshold is a click, not a move", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10, { system: 7 }), intent);
-    model.handle(at("move", 12, 12), intent);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 10, 10, { system: 7 }));
+    model.handle(at("move", 12, 12));
     expect(model.busy()).toBe(false);
-    model.handle(at("up", 12, 12), intent);
+    model.handle(at("up", 12, 12));
     expect(intent.calls).toEqual([["select", 7]]);
   });
 
   it("a drag from the star moves it, previewing each point and committing the last", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10, { system: 7 }), intent);
-    expect(model.handle(at("move", 30, 30), intent)).toBe("consumed");
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 10, 10, { system: 7 }));
+    model.handle(at("move", 30, 30));
     expect(model.cursor()).toBe("grabbing");
-    model.handle(at("move", 40, 45), intent);
-    model.handle(at("up", 40, 45), intent);
+    model.handle(at("move", 40, 45));
+    model.handle(at("up", 40, 45));
     expect(model.cursor()).toBe("");
     expect(intent.calls).toEqual([
       ["previewMove", 7, 30, 30],
@@ -47,14 +56,14 @@ describe("GestureModel", () => {
   });
 
   it("a left drag on empty space neither pans nor moves a star it crosses, but draws a marquee", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10), intent);
-    expect(model.handle(at("move", 12, 12), intent)).toBe("consumed");
-    expect(model.handle(at("move", 30, 30), intent)).toBe("consumed");
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 10, 10));
+    model.handle(at("move", 12, 12));
+    model.handle(at("move", 30, 30));
     expect(model.cursor()).toBe("crosshair");
-    expect(model.handle(at("move", 50, 50, { system: 3 }), intent)).toBe("consumed");
-    model.handle(at("up", 50, 50, { system: 3 }), intent);
+    model.handle(at("move", 50, 50, { system: 3 }));
+    model.handle(at("up", 50, 50, { system: 3 }));
     expect(intent.calls.map(([name]) => name)).toEqual([
       "previewMarquee",
       "previewMarquee",
@@ -63,39 +72,15 @@ describe("GestureModel", () => {
     ]);
   });
 
-  it("a middle-button drag on empty space pans", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10, { button: 1 }), intent);
-    expect(model.handle(at("move", 30, 30), intent)).toBe("pan");
-    expect(model.cursor()).toBe("grabbing");
-    model.handle(at("up", 30, 30, { button: 1 }), intent);
-    expect(model.busy()).toBe(false);
-    expect(intent.calls).toEqual([]);
-  });
-
-  it("a middle-button drag pans even when it starts on a system, and a middle click does nothing", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10, { button: 1, system: 3, zone: "star" }), intent);
-    expect(model.handle(at("move", 11, 11, { system: 3 }), intent)).toBe("pan");
-    expect(model.handle(at("move", 40, 40), intent)).toBe("pan");
-    model.handle(at("up", 40, 40, { button: 1 }), intent);
-    model.handle(at("down", 10, 10, { button: 1, system: 3, zone: "star" }), intent);
-    model.handle(at("up", 10, 10, { button: 1, system: 3, zone: "star" }), intent);
-    expect(model.busy()).toBe(false);
-    expect(intent.calls).toEqual([]);
-  });
-
   it("a drag from the port grows a lane that snaps to the target and connects on release", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10, { system: 7, zone: "port" }), intent);
-    model.handle(at("move", 30, 30), intent);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 10, 10, { system: 7, zone: "port" }));
+    model.handle(at("move", 30, 30));
     expect(model.cursor()).toBe("crosshair");
     const snap = { kind: "system", id: 9, valid: true } as const;
-    model.handle(at("move", 60, 60, { snap }), intent);
-    model.handle(at("up", 60, 60, { snap }), intent);
+    model.handle(at("move", 60, 60, { snap }));
+    model.handle(at("up", 60, 60, { snap }));
     expect(intent.calls).toEqual([
       ["previewLane", ONE, 30, 30, null],
       ["previewLane", ONE, 60, 60, snap],
@@ -105,12 +90,12 @@ describe("GestureModel", () => {
   });
 
   it("shift-drag from the star also grows a lane", () => {
-    const model = new GestureModel();
-    const intent = recorder();
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
     const snap = { kind: "system", id: 9, valid: true } as const;
-    model.handle(at("down", 10, 10, { system: 7, shift: true }), intent);
-    model.handle(at("move", 60, 60, { snap, shift: true }), intent);
-    model.handle(at("up", 60, 60, { snap, shift: true }), intent);
+    model.handle(at("down", 10, 10, { system: 7, shift: true }));
+    model.handle(at("move", 60, 60, { snap, shift: true }));
+    model.handle(at("up", 60, 60, { snap, shift: true }));
     expect(intent.calls).toEqual([
       ["previewLane", ONE, 60, 60, snap],
       ["connect", ONE, snap],
@@ -119,15 +104,15 @@ describe("GestureModel", () => {
   });
 
   it("a lane drag released on empty space or on an already-linked target connects nothing", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10, { system: 7, zone: "port" }), intent);
-    model.handle(at("move", 30, 30), intent);
-    model.handle(at("up", 30, 30), intent);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 10, 10, { system: 7, zone: "port" }));
+    model.handle(at("move", 30, 30));
+    model.handle(at("up", 30, 30));
     const linked = { kind: "system", id: 9, valid: false } as const;
-    model.handle(at("down", 10, 10, { system: 7, zone: "port" }), intent);
-    model.handle(at("move", 60, 60, { snap: linked }), intent);
-    model.handle(at("up", 60, 60, { snap: linked }), intent);
+    model.handle(at("down", 10, 10, { system: 7, zone: "port" }));
+    model.handle(at("move", 60, 60, { snap: linked }));
+    model.handle(at("up", 60, 60, { snap: linked }));
     expect(intent.calls).toEqual([
       ["previewLane", ONE, 30, 30, null],
       ["endLane"],
@@ -137,19 +122,19 @@ describe("GestureModel", () => {
   });
 
   it("the release uses the last previewed target, not the release event's pick", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10, { system: 7, zone: "port" }), intent);
-    model.handle(at("move", 60, 60, { snap: { kind: "system", id: 9, valid: true } }), intent);
-    model.handle(at("up", 60, 60, { system: 9 }), intent);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 10, 10, { system: 7, zone: "port" }));
+    model.handle(at("move", 60, 60, { snap: { kind: "system", id: 9, valid: true } }));
+    model.handle(at("up", 60, 60, { system: 9 }));
     expect(intent.calls.map((c) => c[0])).toEqual(["previewLane", "connect", "endLane"]);
   });
 
   it("shift-click or a click on the midpoint button cuts a lane", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    click(model, intent, { edge: LANE_EDGE, shift: true });
-    click(model, intent, { edge: LANE_EDGE, midpointHit: true });
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    click(model, { edge: LANE_EDGE, shift: true });
+    click(model, { edge: LANE_EDGE, midpointHit: true });
     expect(intent.calls).toEqual([
       ["cut", LANE_EDGE],
       ["cut", LANE_EDGE],
@@ -157,8 +142,8 @@ describe("GestureModel", () => {
   });
 
   it("right-click opens the context menu for a system, a lane, a prevented pair or empty space, a lane before a pair", () => {
-    const model = new GestureModel();
-    const intent = recorder();
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
     const PREVENTED = { a: 3, b: 5 };
     for (const extra of [
       { system: 7 },
@@ -167,8 +152,8 @@ describe("GestureModel", () => {
       { prevented: PREVENTED },
       {},
     ]) {
-      model.handle(at("down", 10, 20, { ...extra, button: 2 }), intent);
-      model.handle(at("up", 10, 20, { ...extra, button: 2 }), intent);
+      model.handle(at("down", 10, 20, { ...extra, button: 2 }));
+      model.handle(at("up", 10, 20, { ...extra, button: 2 }));
     }
     expect(intent.calls).toEqual([
       ["contextMenu", { kind: "system", id: 7 }, 10, 20],
@@ -180,10 +165,10 @@ describe("GestureModel", () => {
   });
 
   it("idle cursor follows the pick: move on a star, crosshair on the port, pointer on the ×", () => {
-    const model = new GestureModel();
-    const intent = recorder();
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
     const cursorAt = (extra: Partial<MapInput>) => {
-      model.handle(at("move", 5, 5, extra), intent);
+      model.handle(at("move", 5, 5, extra));
       return model.cursor();
     };
     expect(cursorAt({ system: 7 })).toBe("move");
@@ -199,18 +184,18 @@ describe("GestureModel", () => {
   });
 
   it("reset mid-drag cancels the move or the rubber line and swallows the release", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10, { system: 7 }), intent);
-    model.handle(at("move", 30, 30), intent);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 10, 10, { system: 7 }));
+    model.handle(at("move", 30, 30));
     expect(model.busy()).toBe(true);
-    model.reset(intent);
+    model.reset();
     expect(model.busy()).toBe(false);
-    model.handle(at("up", 30, 30), intent);
-    model.handle(at("down", 10, 10, { system: 7, zone: "port" }), intent);
-    model.handle(at("move", 30, 30, { snap: { kind: "system", id: 9, valid: true } }), intent);
-    model.handle(at("cancel", 30, 30), intent);
-    model.handle(at("up", 30, 30, { snap: { kind: "system", id: 9, valid: true } }), intent);
+    model.handle(at("up", 30, 30));
+    model.handle(at("down", 10, 10, { system: 7, zone: "port" }));
+    model.handle(at("move", 30, 30, { snap: { kind: "system", id: 9, valid: true } }));
+    model.handle(at("cancel", 30, 30));
+    model.handle(at("up", 30, 30, { snap: { kind: "system", id: 9, valid: true } }));
     expect(intent.calls).toEqual([
       ["previewMove", 7, 30, 30],
       ["cancelMove"],
@@ -220,12 +205,12 @@ describe("GestureModel", () => {
   });
 
   it("shift-click or ctrl-click toggles a system in the selection instead of replacing it", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    click(model, intent, { system: 7, shift: true });
-    click(model, intent, { system: 8, ctrl: true, selection: [7] });
-    click(model, intent, { ctrl: true, selection: [7, 8] });
-    click(model, intent, { shift: true, selection: [7, 8] });
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    click(model, { system: 7, shift: true });
+    click(model, { system: 8, ctrl: true, selection: [7] });
+    click(model, { ctrl: true, selection: [7, 8] });
+    click(model, { shift: true, selection: [7, 8] });
     expect(intent.calls).toEqual([
       ["toggleSelect", 7],
       ["toggleSelect", 8],
@@ -233,16 +218,16 @@ describe("GestureModel", () => {
   });
 
   it("shift-drag on empty space draws a marquee and selects what it encloses on release", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 50, 50, { shift: true }), intent);
-    expect(model.handle(at("move", 30, 70, { shift: true }), intent)).toBe("consumed");
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 50, 50, { shift: true }));
+    model.handle(at("move", 30, 70, { shift: true }));
     expect(model.cursor()).toBe("crosshair");
     expect(model.busy()).toBe(true);
-    model.handle(at("up", 20, 80, { shift: true }), intent);
-    model.handle(at("down", 10, 10, { shift: true }), intent);
-    model.handle(at("move", 40, 40, { shift: true }), intent);
-    model.handle(at("up", 40, 40, { shift: true, ctrl: true }), intent);
+    model.handle(at("up", 20, 80, { shift: true }));
+    model.handle(at("down", 10, 10, { shift: true }));
+    model.handle(at("move", 40, 40, { shift: true }));
+    model.handle(at("up", 40, 40, { shift: true, ctrl: true }));
     expect(intent.calls).toEqual([
       ["previewMarquee", 50, 50, 30, 70],
       ["selectInRect", 20, 50, 50, 80, "replace"],
@@ -254,14 +239,14 @@ describe("GestureModel", () => {
   });
 
   it("a plain drag on empty space draws a marquee too, and one from a lane does not", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 50, 50), intent);
-    model.handle(at("move", 30, 70), intent);
-    model.handle(at("up", 20, 80), intent);
-    model.handle(at("down", 10, 10, { edge: LANE_EDGE }), intent);
-    model.handle(at("move", 30, 30), intent);
-    model.handle(at("up", 30, 30), intent);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 50, 50));
+    model.handle(at("move", 30, 70));
+    model.handle(at("up", 20, 80));
+    model.handle(at("down", 10, 10, { edge: LANE_EDGE }));
+    model.handle(at("move", 30, 30));
+    model.handle(at("up", 30, 30));
     expect(intent.calls).toEqual([
       ["previewMarquee", 50, 50, 30, 70],
       ["selectInRect", 20, 50, 50, 80, "replace"],
@@ -270,22 +255,22 @@ describe("GestureModel", () => {
   });
 
   it("shift-drag from a lane draws no marquee and does nothing", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10, { edge: LANE_EDGE, shift: true }), intent);
-    expect(model.handle(at("move", 30, 30, { shift: true }), intent)).toBe("consumed");
-    model.handle(at("up", 30, 30, { shift: true }), intent);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 10, 10, { edge: LANE_EDGE, shift: true }));
+    model.handle(at("move", 30, 30, { shift: true }));
+    model.handle(at("up", 30, 30, { shift: true }));
     expect(intent.calls).toEqual([]);
   });
 
   it("a drag on a star inside a multi-selection moves the whole group by the pointer offset", () => {
-    const model = new GestureModel();
-    const intent = recorder();
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
     const selection = [7, 8, 9];
-    model.handle(at("down", 10, 10, { system: 8, selection }), intent);
-    model.handle(at("move", 30, 35, { selection }), intent);
+    model.handle(at("down", 10, 10, { system: 8, selection }));
+    model.handle(at("move", 30, 35, { selection }));
     expect(model.cursor()).toBe("grabbing");
-    model.handle(at("up", 40, 45, { selection }), intent);
+    model.handle(at("up", 40, 45, { selection }));
     expect(intent.calls).toEqual([
       ["previewMoveGroup", selection, 20, 25],
       ["commitMoveGroup", selection, 30, 35],
@@ -293,12 +278,12 @@ describe("GestureModel", () => {
   });
 
   it("a drag on an unselected star moves only that star and leaves the selection alone", () => {
-    const model = new GestureModel();
-    const intent = recorder();
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
     const selection = [7, 8];
-    model.handle(at("down", 10, 10, { system: 9, selection }), intent);
-    model.handle(at("move", 30, 30, { selection }), intent);
-    model.handle(at("up", 30, 30, { selection }), intent);
+    model.handle(at("down", 10, 10, { system: 9, selection }));
+    model.handle(at("move", 30, 30, { selection }));
+    model.handle(at("up", 30, 30, { selection }));
     expect(intent.calls).toEqual([
       ["previewMove", 9, 30, 30],
       ["commitMove", 9, 30, 30],
@@ -306,18 +291,18 @@ describe("GestureModel", () => {
   });
 
   it("a port drag from a selected star in a multi-selection connects every selected system", () => {
-    const model = new GestureModel();
-    const intent = recorder();
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
     const selection = [7, 8];
     const snap = { kind: "system", id: 9, valid: true } as const;
-    model.handle(at("down", 10, 10, { system: 7, zone: "port", selection }), intent);
-    model.handle(at("move", 60, 60, { snap, selection }), intent);
+    model.handle(at("down", 10, 10, { system: 7, zone: "port", selection }));
+    model.handle(at("move", 60, 60, { snap, selection }));
     expect(model.cursor()).toBe("crosshair");
-    model.handle(at("up", 60, 60, { snap, selection }), intent);
+    model.handle(at("up", 60, 60, { snap, selection }));
     const linked = { kind: "system", id: 9, valid: false } as const;
-    model.handle(at("down", 10, 10, { system: 7, shift: true, selection }), intent);
-    model.handle(at("move", 60, 60, { snap: linked, shift: true, selection }), intent);
-    model.handle(at("up", 60, 60, { snap: linked, shift: true, selection }), intent);
+    model.handle(at("down", 10, 10, { system: 7, shift: true, selection }));
+    model.handle(at("move", 60, 60, { snap: linked, shift: true, selection }));
+    model.handle(at("up", 60, 60, { snap: linked, shift: true, selection }));
     expect(intent.calls).toEqual([
       ["previewLane", { kind: "systems", ids: selection }, 60, 60, snap],
       ["connect", { kind: "systems", ids: selection }, snap],
@@ -328,18 +313,18 @@ describe("GestureModel", () => {
   });
 
   it("reset mid-marquee or mid-group-move drops the preview and swallows the release", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    model.handle(at("down", 10, 10, { shift: true }), intent);
-    model.handle(at("move", 30, 30, { shift: true }), intent);
-    model.reset(intent);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    model.handle(at("down", 10, 10, { shift: true }));
+    model.handle(at("move", 30, 30, { shift: true }));
+    model.reset();
     expect(model.busy()).toBe(false);
-    model.handle(at("up", 30, 30, { shift: true }), intent);
+    model.handle(at("up", 30, 30, { shift: true }));
     const selection = [7, 8];
-    model.handle(at("down", 10, 10, { system: 7, selection }), intent);
-    model.handle(at("move", 30, 30, { selection }), intent);
-    model.handle(at("cancel", 30, 30, { selection }), intent);
-    model.handle(at("up", 30, 30, { selection }), intent);
+    model.handle(at("down", 10, 10, { system: 7, selection }));
+    model.handle(at("move", 30, 30, { selection }));
+    model.handle(at("cancel", 30, 30, { selection }));
+    model.handle(at("up", 30, 30, { selection }));
     expect(intent.calls).toEqual([
       ["previewMarquee", 10, 10, 30, 30],
       ["endMarquee"],
@@ -351,17 +336,17 @@ describe("GestureModel", () => {
 
 describe("GestureModel's double-click on a system", () => {
   /** A press and release in place on the system, the press at `time`. */
-  function tap(model: MapModel, intent: MapIntent, time: number, extra: Partial<MapInput> = {}) {
+  function tap(model: MapModel, time: number, extra: Partial<MapInput> = {}) {
     const system = extra.system ?? 7;
-    model.handle(at("down", 10, 10, { system, time, ...extra }), intent);
-    model.handle(at("up", 10, 10, { system, time: time + 60, ...extra }), intent);
+    model.handle(at("down", 10, 10, { system, time, ...extra }));
+    model.handle(at("up", 10, 10, { system, time: time + 60, ...extra }));
   }
 
   it("enters the system on a second click inside the window", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    tap(model, intent, 1000);
-    tap(model, intent, 1300);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    tap(model, 1000);
+    tap(model, 1300);
     expect(intent.calls).toEqual([
       ["select", 7],
       ["enterSystem", 7],
@@ -369,10 +354,10 @@ describe("GestureModel's double-click on a system", () => {
   });
 
   it("selects again, and enters nothing, when the second click comes after the window", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    tap(model, intent, 1000);
-    tap(model, intent, 1600);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    tap(model, 1000);
+    tap(model, 1600);
     expect(intent.calls).toEqual([
       ["select", 7],
       ["select", 7],
@@ -380,21 +365,21 @@ describe("GestureModel's double-click on a system", () => {
   });
 
   it("enters nothing when a drag comes between the two clicks", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    tap(model, intent, 1000);
-    model.handle(at("down", 10, 10, { system: 7, time: 1100 }), intent);
-    model.handle(at("move", 40, 40, { time: 1150 }), intent);
-    model.handle(at("up", 40, 40, { time: 1200 }), intent);
-    tap(model, intent, 1250);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    tap(model, 1000);
+    model.handle(at("down", 10, 10, { system: 7, time: 1100 }));
+    model.handle(at("move", 40, 40, { time: 1150 }));
+    model.handle(at("up", 40, 40, { time: 1200 }));
+    tap(model, 1250);
     expect(intent.calls.filter(([name]) => name === "enterSystem")).toEqual([]);
   });
 
   it("enters nothing when the second click lands on a different system", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    tap(model, intent, 1000);
-    tap(model, intent, 1200, { system: 8 });
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    tap(model, 1000);
+    tap(model, 1200, { system: 8 });
     expect(intent.calls).toEqual([
       ["select", 7],
       ["select", 8],
@@ -402,12 +387,12 @@ describe("GestureModel's double-click on a system", () => {
   });
 
   it("enters nothing when the second click holds a modifier", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    tap(model, intent, 1000);
-    tap(model, intent, 1200, { ctrl: true });
-    tap(model, intent, 2000);
-    tap(model, intent, 2200, { shift: true });
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    tap(model, 1000);
+    tap(model, 1200, { ctrl: true });
+    tap(model, 2000);
+    tap(model, 2200, { shift: true });
     expect(intent.calls).toEqual([
       ["select", 7],
       ["toggleSelect", 7],
@@ -417,11 +402,11 @@ describe("GestureModel's double-click on a system", () => {
   });
 
   it("enters nothing when the second click is more than a few pixels from the first", () => {
-    const model = new GestureModel();
-    const intent = recorder();
-    tap(model, intent, 1000);
-    model.handle(at("down", 30, 10, { system: 7, time: 1200 }), intent);
-    model.handle(at("up", 30, 10, { system: 7, time: 1250 }), intent);
+    const intent = selectRecorder();
+    const model = new GestureModel(intent);
+    tap(model, 1000);
+    model.handle(at("down", 30, 10, { system: 7, time: 1200 }));
+    model.handle(at("up", 30, 10, { system: 7, time: 1250 }));
     expect(intent.calls).toEqual([
       ["select", 7],
       ["select", 7],

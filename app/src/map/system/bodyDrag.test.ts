@@ -396,14 +396,4 @@ describe("a body dragged in the system scene", () => {
     model.handle(on("up", { x: from.x + 10, y: from.y }), intent);
     expect(without(intent.calls, "hover")).toEqual([]);
   });
-
-  it("pans on a middle drag from a body that can move", () => {
-    const { model, intent } = start();
-    const from = pointOf(intent.frame(), LONE);
-    const press = { target: over("body", LONE), draggable: true, button: 1 };
-    model.handle(on("down", from, press), intent);
-    expect(model.handle(on("move", { x: from.x + 10, y: from.y }), intent)).toBe("pan");
-    model.handle(on("up", { x: from.x + 10, y: from.y }, { button: 1 }), intent);
-    expect(without(intent.calls, "hover")).toEqual([]);
-  });
 });

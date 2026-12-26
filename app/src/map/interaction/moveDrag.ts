@@ -56,7 +56,7 @@ export function showGhosts(
 }
 
 /**
- * The move side of `MapIntent`: one system or a group dragged, with the counterparts symmetry
+ * The move side of `SelectIntent`: one system or a group dragged, with the counterparts symmetry
  * carries found once when the drag starts, or the selection turned about its pivot, shown as
  * ghosts on `layers` until the edit it sends settles. A move is a place on the plane; each ghost
  * draws where its system would draw there.

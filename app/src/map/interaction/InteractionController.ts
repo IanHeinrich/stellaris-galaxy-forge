@@ -1,17 +1,14 @@
+import { shallow } from "zustand/shallow";
 import type { BrushTool } from "../../lib/brush/brushTools";
 import type { Pt } from "../../lib/geometry/pt";
 import { isEditableTarget, modalDialogOpen } from "../../lib/keys";
 import type { Tool } from "../../lib/tools";
-import { applySymmetric } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
-import { linkToFeZoneAll, unlinkFromFeZone } from "../../store/editor/feZoneEdits";
-import { connectSelectedTo } from "../../store/editor/laneEdits";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { canEnterSystem, currentBarMode, useSceneStore } from "../../store/sceneStore";
+import { currentBarMode } from "../../store/sceneStore";
 import { getPaintLayer } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { useInspectorStore } from "../../store/inspectorStore";
-import { toolAllowed, useToolStore, type ToolState } from "../../store/toolStore";
+import { heightBrush, toolAllowed, useToolStore } from "../../store/toolStore";
 import type { Camera } from "../Camera";
 import type { DrawnPositions } from "../drawnPositions";
 import type { HighlightsLayer } from "../layers/HighlightsLayer";
@@ -33,40 +30,41 @@ import { rotateGizmo } from "../rotateGizmo";
 import { AddedTooltip } from "./addedTooltip";
 import { BrushModel } from "./BrushModel";
 import { BrushStrokes } from "./brushStrokes";
-import { FeZoneDrag } from "./feZoneDrag";
 import { GestureModel } from "./GestureModel";
 import { GestureReporter } from "./gesture";
-import type { InputKind, LaneSource, MapInput, MapIntent, MapModel } from "./MapIntent";
+import type {
+  BrushIntent,
+  InputKind,
+  MapInput,
+  MapModel,
+  SelectIntent,
+  ShapeIntent,
+  TerritoryIntent,
+} from "./MapIntent";
 import { MarkStrokes } from "./markStrokes";
-import { MoveDrag } from "./moveDrag";
-import { NebulaDrag } from "./nebulaDrag";
-import { PivotDrag } from "./pivotDrag";
 import { PointerBridge } from "./pointerBridge";
-import { gizmoOf, groupOf } from "./press";
+import { SelectEdits } from "./selectEdits";
 import { ShapeDrags } from "./shapeDrags";
 import { ShapeModel } from "./ShapeModel";
 import { TerritoryModel } from "./TerritoryModel";
 
 const editor = () => useEditorStore.getState();
 
-/** The inspector section a click on a ring opens; the section's own id. */
-const FE_ZONE_SECTION = "system.feZone";
-
-/** Opens a section the user has folded, leaving one that is open alone. */
-function expandSection(id: string): void {
-  const inspector = useInspectorStore.getState();
-  if (inspector.collapsed(id, false)) inspector.toggleSection(id, false);
-}
-
 /**
- * One control model per tool, the brushes each reading the erase target at the press, and the
- * Shape tool whether Alt erases, as it does where the Erase brush works.
+ * One control model per tool, each over what it asks of the map; the brushes read the erase
+ * target at the press, and the Shape tool whether Alt erases, as it does where the Erase brush
+ * works.
  */
-function models(): Record<Tool, MapModel> & { select: GestureModel } {
+function models(
+  select: SelectIntent,
+  strokes: BrushIntent,
+  shapes: ShapeIntent,
+  marks: TerritoryIntent,
+): Record<Tool, MapModel> {
   const eraseTarget = () => useToolStore.getState().eraseTarget;
-  const brush = (tool: BrushTool) => new BrushModel(tool, eraseTarget);
+  const brush = (tool: BrushTool) => new BrushModel(tool, strokes, eraseTarget);
   return {
-    select: new GestureModel(),
+    select: new GestureModel(select),
     paint: brush("paint"),
     erase: brush("erase"),
     connect: brush("connect"),
@@ -74,8 +72,8 @@ function models(): Record<Tool, MapModel> & { select: GestureModel } {
     height: brush("height"),
     spread: brush("spread"),
     flag: brush("flag"),
-    shape: new ShapeModel(() => toolAllowed("erase", currentBarMode())),
-    territory: new TerritoryModel(),
+    shape: new ShapeModel(shapes, () => toolAllowed("erase", currentBarMode())),
+    territory: new TerritoryModel(marks),
   };
 }
 
@@ -99,41 +97,23 @@ const PICKS: Record<Tool, Picks> = {
   territory: "system",
 };
 
-/** Whether any of the height brush's options moved, which change what it previews. */
-function heightOptionsChanged(state: ToolState, previous: ToolState): boolean {
-  return (
-    state.heightMode !== previous.heightMode ||
-    state.heightValue !== previous.heightValue ||
-    state.raiseStrength !== previous.raiseStrength ||
-    state.smoothStrength !== previous.smoothStrength ||
-    state.ripple !== previous.ripple
-  );
-}
-
 /**
  * Turns the canvas's pointer events into `MapInput`, feeds them to the active tool's model
- * (ADRs 0003 and 0005) and implements `MapIntent` against the stores and the highlights layer.
+ * (ADRs 0003 and 0005), and shows what the pointer rests on.
  */
 export class InteractionController {
-  private readonly models = models();
+  private readonly models: Record<Tool, MapModel>;
+  private readonly select: SelectEdits;
   private readonly brushes: BrushStrokes;
-  private readonly nebulae: NebulaDrag;
-  private readonly feZones: FeZoneDrag;
-  private readonly moves: MoveDrag;
-  private readonly pivot = new PivotDrag();
   private readonly shapes: ShapeDrags;
-  private readonly marking: MarkStrokes;
   private tool: Tool = "select";
-  private model: MapModel = this.models.select;
+  private model: MapModel;
+  /** The height brush's options as they were last drawn. */
+  private height = heightBrush(false);
   /** The pointer in pick space, where systems and lanes are found as they draw; rewritten per pick. */
   private readonly pickAt: Pt = { x: 0, y: 0 };
-  private readonly intent: MapIntent;
   private readonly pointer: PointerBridge<MapInput>;
   private readonly addedTip = new AddedTooltip();
-  /** What a lane drag would start from once the button is down; the snap skips it. */
-  private laneFrom: LaneSource | null = null;
-  /** Offset from the pointer to the pressed system's or nebula's centre, so a move keeps the grab point. */
-  private grab = { dx: 0, dy: 0 };
   private hoverEdge: MapEdge | null = null;
   /** The last move over the canvas, so Alt going down or up can be replayed there. */
   private lastMove: MapInput | null = null;
@@ -154,31 +134,37 @@ export class InteractionController {
   ) {
     this.index = new PickIndex(drawn);
     this.brushes = new BrushStrokes(cam, highlights.brush, highlights.guide, drawn, layers);
-    this.nebulae = new NebulaDrag(cam, highlights);
-    this.feZones = new FeZoneDrag(cam, highlights);
-    this.moves = new MoveDrag(layers, drawn);
     this.shapes = new ShapeDrags(cam, highlights.shape, drawn);
-    this.marking = new MarkStrokes(cam, drawn);
-    this.intent = this.buildIntent();
+    this.select = new SelectEdits(cam, highlights, layers, drawn, this.gesture, () =>
+      this.hover(null),
+    );
+    const marks = new MarkStrokes(cam, drawn);
+    this.models = models(this.select, this.brushes, this.shapes, marks);
+    this.model = this.models.select;
     this.pointer = new PointerBridge(
       canvas,
       cam,
       (kind, e) => this.input(kind, e),
       {
-        handle: (input) => this.model.handle(input, this.intent),
+        handle: (input) => {
+          this.model.handle(input);
+          return "consumed";
+        },
         cursor: () => this.model.cursor(),
+        busy: () => this.model.busy(),
       },
       {
-        pressed: (input) => this.pressed(input),
+        pressed: (input) => this.select.pressed(input),
         moved: (input, panned) => this.moved(input, panned),
-        released: () => {
-          this.laneFrom = null;
-        },
+        released: () => this.select.released(),
         left: () => {
           this.lastMove = null;
           this.hover(null);
-          this.marking.hover(null, 0, 0);
-          if (!this.model.busy()) this.brushes.end();
+          if (!this.model.busy()) this.model.leave?.();
+        },
+        rest: () => {
+          this.hover(null);
+          this.model.leave?.();
         },
         remeasure: (input) => this.remeasure(input),
       },
@@ -212,131 +198,14 @@ export class InteractionController {
       useToolStore.subscribe((state, previous) => {
         if (state.tool !== previous.tool) this.swapModel(state.tool);
         if (state.symmetry !== previous.symmetry) this.brushes.drawGuide();
-        if (
-          state.size !== previous.size ||
-          state.symmetry !== previous.symmetry ||
-          heightOptionsChanged(state, previous)
-        ) {
+        const height = heightBrush(false);
+        const heightChanged = !shallow(height, this.height);
+        this.height = height;
+        if (state.size !== previous.size || state.symmetry !== previous.symmetry || heightChanged) {
           this.brushes.drawCursor();
         }
       }),
     );
-  }
-
-  private buildIntent(): MapIntent {
-    const { highlights } = this;
-    const systems = () => useGalaxyStore.getState().systems;
-
-    return {
-      select: (id) => {
-        void editor().select(id);
-      },
-      toggleSelect: (id) => {
-        void editor().toggleSelect(id);
-      },
-      selectLane: (lane) => editor().selectLane(lane),
-      clearSelection: () => {
-        void editor().select(null);
-        editor().selectLane(null);
-      },
-      enterSystem: (id) => {
-        if (canEnterSystem()) useSceneStore.getState().enterSystem(id);
-      },
-      previewMarquee: (x0, y0, x1, y1) => {
-        highlights.setMarquee({
-          x0: Math.min(x0, x1),
-          y0: Math.min(y0, y1),
-          x1: Math.max(x0, x1),
-          y1: Math.max(y0, y1),
-        });
-      },
-      endMarquee: () => highlights.setMarquee(null),
-      selectInRect: (x0, y0, x1, y1, mode) => {
-        const ids: number[] = [];
-        for (const s of systems().values()) {
-          const y = this.drawn.y(s);
-          if (s.x >= x0 && s.x <= x1 && y >= y0 && y <= y1) ids.push(s.id);
-        }
-        void editor().setSelection(ids, mode);
-      },
-      previewMove: (id, x, y) => this.moves.move(id, x + this.grab.dx, y + this.grab.dy),
-      commitMove: (id, x, y) => this.moves.commitMove(id, x + this.grab.dx, y + this.grab.dy),
-      previewMoveGroup: (ids, dx, dy) => this.moves.moveGroup(ids, dx, dy),
-      commitMoveGroup: (ids, dx, dy) => this.moves.commitGroup(ids, dx, dy),
-      cancelMove: () => this.moves.cancel(),
-      previewLane: (from, x, y, target) => {
-        highlights.laneDrag.setRubber({ from, x, y, target });
-        this.gesture.connect();
-      },
-      endLane: () => {
-        highlights.laneDrag.setRubber(null);
-        this.gesture.endConnect();
-      },
-      connect: (from, target) => {
-        if (target.kind === "feZone") {
-          if (from.kind === "systems") void linkToFeZoneAll(target.anchor, from.ids);
-        } else if (from.kind === "feZone") {
-          void linkToFeZoneAll(from.anchor, [target.id]);
-        } else if (from.ids.length > 1) {
-          void connectSelectedTo(target.id);
-        } else {
-          void applySymmetric({
-            type: "AddLane",
-            a: from.ids[0],
-            b: target.id,
-            bridge: false,
-          });
-        }
-      },
-      selectNebula: (index) => editor().selectNebula(index),
-      previewNebula: (index, x, y) =>
-        this.nebulae.move(index, x + this.grab.dx, y + this.grab.dy, x, y),
-      commitNebula: (index, x, y) =>
-        this.nebulae.commitMove(index, x + this.grab.dx, y + this.grab.dy),
-      previewNebulaRadius: (index, x, y) => this.nebulae.resize(index, x, y),
-      commitNebulaRadius: (index, x, y) => this.nebulae.commitResize(index, x, y),
-      endNebula: () => this.nebulae.end(),
-      selectFeZone: (anchor) => {
-        void editor().select(anchor);
-        expandSection(FE_ZONE_SECTION);
-      },
-      previewFeZone: (anchor, x, y) => this.feZones.move(anchor, x, y),
-      commitFeZone: (anchor, x, y) => this.feZones.commit(anchor, x, y),
-      endFeZone: () => this.feZones.end(),
-      previewRotate: (degrees) => this.moves.rotate(degrees),
-      commitRotate: (degrees) => this.moves.commitRotate(degrees),
-      cancelRotate: () => this.moves.cancel(),
-      previewPivot: (x, y) => this.pivot.move(x, y),
-      commitPivot: (x, y) => this.pivot.commit(x, y),
-      cancelPivot: () => this.pivot.cancel(),
-      cut: (edge) => {
-        this.hover(null);
-        if (edge.kind === "lane") {
-          void applySymmetric({ type: "RemoveLane", a: edge.lane.a, b: edge.lane.b });
-        } else {
-          void unlinkFromFeZone(edge.anchor, edge.system);
-        }
-      },
-      contextMenu: (target, x, y) => {
-        this.hover(null);
-        const at = this.cam.screenToWorld(x, y);
-        const one = this.cam.worldToScreen(at.x + 1, at.y + 1);
-        const perUnit = { x: one.x - x, y: one.y - y };
-        useMapChromeStore.getState().openContextMenu({ target, x, y, at, perUnit });
-      },
-      hoverBrush: (tool, x, y, flipped) => this.brushes.hover(tool, x, y, flipped),
-      beginStroke: (tool, x, y, flipped) => this.brushes.begin(tool, x, y, flipped),
-      extendStroke: (x, y) => this.brushes.extend(x, y),
-      commitStroke: () => this.brushes.commit(),
-      cancelStroke: () => this.brushes.cancel(),
-      endBrush: () => this.brushes.end(),
-      shapeDrag: (drag, x, y, mods) => this.shapes.drag(drag, x, y, mods),
-      endShapeDrag: (cancelled) => this.shapes.end(cancelled),
-      markSystem: (id) => useToolStore.getState().markSystem(id),
-      sweepMarks: (x, y) => this.marking.sweep(x, y),
-      endMarks: (cancelled) => this.marking.end(cancelled),
-      hoverMark: (system, sx, sy) => this.marking.hover(system, sx, sy),
-    };
   }
 
   /** Drops whatever the outgoing model had half done before the next one takes the pointer. */
@@ -345,19 +214,19 @@ export class InteractionController {
     this.hover(null);
     this.tool = tool;
     this.model = this.models[tool];
-    this.canvas.style.cursor = this.model.cursor();
+    this.pointer.showCursor();
   }
 
   private dropDrag(): void {
     this.pointer.drop();
-    this.laneFrom = null;
-    this.model.reset(this.intent);
+    this.select.released();
+    this.model.reset();
   }
 
   /** Drops the drag with the pointer still over the canvas, so the cursor follows. */
   private cancelDrag(): void {
     this.dropDrag();
-    this.canvas.style.cursor = this.model.cursor();
+    this.pointer.showCursor();
   }
 
   activate(): void {
@@ -371,12 +240,19 @@ export class InteractionController {
     this.pointer.follow();
   }
 
+  /** The pan keys are held, or not: the map pans under a resting pointer as the middle button pans it. */
+  panKeys(held: boolean): void {
+    if (!this.pointer.holdKeys(held) || held || this.model.busy()) return;
+    if (this.lastMove) this.pointer.move(this.remeasure(this.lastMove));
+  }
+
   deactivate(): void {
     this.unbind();
     this.dropDrag();
-    this.brushes.cancel();
+    this.brushes.cancelStroke();
     this.hover(null);
     this.lastMove = null;
+    this.canvas.style.cursor = "";
   }
 
   private unbind(): void {
@@ -385,12 +261,9 @@ export class InteractionController {
   }
 
   dispose(): void {
-    this.unbind();
+    this.deactivate();
     for (const c of this.cleanups.splice(0)) c();
-    this.canvas.style.cursor = "";
-    this.hoverEdge = null;
     this.gesture.dispose();
-    this.brushes.cancel();
   }
 
   private input(kind: InputKind, e: PointerEvent): MapInput {
@@ -471,7 +344,7 @@ export class InteractionController {
       midpointHit,
       feZone,
       snap:
-        this.laneFrom === null || !grid
+        this.select.laneFrom === null || !grid
           ? null
           : snapTarget({
               grid,
@@ -480,7 +353,7 @@ export class InteractionController {
               cam: this.cam,
               at,
               plane: w,
-              from: this.laneFrom,
+              from: this.select.laneFrom,
               zones,
             }),
       nebula,
@@ -510,25 +383,6 @@ export class InteractionController {
     this.gesture.hover(edge !== null);
   }
 
-  /** What a lane drag would start from, and where on the system or nebula the press grabbed it. */
-  private pressed(input: MapInput): void {
-    const pressed =
-      input.system === null || gizmoOf(input)
-        ? null
-        : useGalaxyStore.getState().systems.get(input.system);
-    this.laneFrom = pressed
-      ? { kind: "systems", ids: groupOf(input.selection, pressed.id) ?? [pressed.id] }
-      : input.feZone
-        ? { kind: "feZone", anchor: input.feZone.anchor }
-        : null;
-    const grabbed =
-      pressed ??
-      (input.nebula?.part === "ring"
-        ? useGalaxyStore.getState().nebulae[input.nebula.index]
-        : undefined);
-    this.grab = grabbed ? { dx: grabbed.x - input.wx, dy: grabbed.y - input.wy } : { dx: 0, dy: 0 };
-  }
-
   private moved(input: MapInput, panned: boolean): void {
     this.lastMove = input;
     if (panned || this.model.busy() || PICKS[this.tool] !== "map") {
@@ -542,17 +396,21 @@ export class InteractionController {
     const down = (e: KeyboardEvent) => {
       if (e.key === "Alt") this.altChanged(true);
       if (e.key !== "Escape" || isEditableTarget(e.target) || modalDialogOpen()) return;
-      if (this.model.busy()) e.stopImmediatePropagation();
+      if (this.model.busy() || this.pointer.panning) e.stopImmediatePropagation();
       this.cancelDrag();
     };
     const up = (e: KeyboardEvent) => {
       if (e.key === "Alt") this.altChanged(false);
     };
+    // The pointer's release may never reach a window that lost focus mid-drag.
+    const blur = () => this.cancelDrag();
     window.addEventListener("keydown", down, { capture: true });
     window.addEventListener("keyup", up, { capture: true });
+    window.addEventListener("blur", blur);
     this.keyListeners.push(() => {
       window.removeEventListener("keydown", down, { capture: true });
       window.removeEventListener("keyup", up, { capture: true });
+      window.removeEventListener("blur", blur);
     });
   }
 
@@ -561,6 +419,6 @@ export class InteractionController {
     const last = this.lastMove;
     if (!last || last.alt === alt || this.model.busy()) return;
     this.lastMove = { ...last, alt };
-    this.pointer.handle(this.lastMove);
+    this.pointer.move(this.remeasure(this.lastMove));
   }
 }

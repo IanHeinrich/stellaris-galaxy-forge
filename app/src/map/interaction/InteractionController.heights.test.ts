@@ -194,6 +194,22 @@ describe("the height brush", () => {
     expect(strokes(brush("brushRings"))).toHaveLength(0);
   });
 
+  it.each<[string, () => void]>([
+    ["the mode", () => useToolStore.setState({ heightMode: "smooth" })],
+    ["Set's height", () => useToolStore.getState().setHeightValue(35)],
+    ["Raise's strength", () => useToolStore.getState().setRaiseStrength(25)],
+    ["Smooth's strength", () => useToolStore.getState().setSmoothStrength(80)],
+    ["the ripple", () => useToolStore.getState().setRipple({ spacing: 40 })],
+  ])("draws the brush again under a still pointer when %s changes", (_, change) => {
+    const { surface, highlights, centre } = sculpting();
+    surface.fire("pointermove", centre.x, centre.y);
+    const drawn = vi.spyOn(highlights.brush, "setCursor");
+    change();
+    expect(drawn).toHaveBeenCalledTimes(1);
+    useToolStore.getState().setLaneMode(useToolStore.getState().laneMode);
+    expect(drawn).toHaveBeenCalledTimes(1);
+  });
+
   it("drops a ripple click where it was clicked, as one edit", () => {
     const { surface, centre } = sculpting();
     surface.fire("pointerdown", centre.x, centre.y);

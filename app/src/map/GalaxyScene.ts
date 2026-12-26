@@ -77,6 +77,10 @@ export class GalaxyScene implements Scene, MapView {
     this.interaction.deactivate();
   }
 
+  panKeys(held: boolean): void {
+    this.interaction.panKeys(held);
+  }
+
   /** Lets go of everything, of a scene only partly made too: the highlights join the layers last. */
   dispose(): void {
     const layers = new Set([...this.layers.splice(0), this.highlights]);

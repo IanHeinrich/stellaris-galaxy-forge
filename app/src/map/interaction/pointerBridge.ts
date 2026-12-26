@@ -2,13 +2,16 @@ import { useMapChromeStore } from "../../store/mapChromeStore";
 import type { Camera } from "../Camera";
 import type { InputKind } from "./MapIntent";
 
-/** `PointerEvent.buttons` bits. */
-const LEFT_BUTTONS = 1;
-const MIDDLE_BUTTONS = 4;
 /** `PointerEvent.button` values. */
-const LEFT = 0;
 const MIDDLE = 1;
 const RIGHT = 2;
+/** The `PointerEvent.buttons` bit of each button, by its `button` value. */
+const HELD_BIT = [1, 4, 2];
+
+/** Whether `button` is among those `e` says are down. */
+function holds(e: PointerEvent, button: number): boolean {
+  return (e.buttons & HELD_BIT[button]) !== 0;
+}
 
 /** What the bridge reads of an input: the pointer on the screen. */
 interface ScreenInput {
@@ -22,6 +25,8 @@ export interface BridgedModel<I> {
   /** "pan" from a move asks the bridge to pan the camera by the pointer's travel. */
   handle(input: I): "consumed" | "pan";
   cursor(): string;
+  /** Whether a gesture is in progress, which a pan leaves alone. */
+  busy(): boolean;
 }
 
 /** What a scene's controller does around the bridge's own handling of each event. */
@@ -33,22 +38,28 @@ export interface PointerHooks<I> {
   /** After a release or a cancel has reached the model. */
   released?(): void;
   left(): void;
+  /** The map starts to pan with no gesture in progress: takes down what follows the pointer. */
+  rest(): void;
   /** `input` measured again under the camera as it stands now, at the same screen point. */
   remeasure?(input: I): I;
 }
 
 /**
  * Turns the canvas's pointer events into a scene's inputs, through its picker, and feeds them to
- * its model: it captures the pointer, closes the context menu on a press, pans the camera when the
- * model asks and shows the model's cursor. The middle button pressed during a left-button gesture
- * pans the map while it is held, and the gesture goes on when it is released.
+ * its model: it captures the pointer, closes the context menu on a press and shows the model's
+ * cursor. The middle button and the pan keys pan the map while they are held, whatever the model
+ * is doing: the cursor says so, a gesture in progress waits and goes on after, and with none the
+ * model sees no pointer until the pan ends. A gesture ends where its own button is let go, and is
+ * cancelled when the pointer or that release is lost.
  */
 export class PointerBridge<I extends ScreenInput> {
   private panFrom: { sx: number; sy: number } | null = null;
   /** The button whose press the model holds, until it hears the release. */
   private pressed: number | null = null;
-  /** Whether a middle button pressed during a left-button gesture is panning the map. */
-  private chordPan = false;
+  /** Whether the held middle button pans the map. */
+  private middlePan = false;
+  /** Whether the pan keys are held. */
+  private keyPan = false;
   /** The last move the model saw during a press, which a camera move replays. */
   private lastMove: I | null = null;
   /** The camera's revision when the model last saw the pointer. */
@@ -67,6 +78,11 @@ export class PointerBridge<I extends ScreenInput> {
     return this.listeners.length > 0;
   }
 
+  /** Whether the middle button is panning the map. */
+  get panning(): boolean {
+    return this.middlePan;
+  }
+
   bind(): void {
     if (this.bound) return;
     const canvas = this.canvas;
@@ -80,6 +96,11 @@ export class PointerBridge<I extends ScreenInput> {
 
     on("pointerdown", (e) => {
       useMapChromeStore.getState().closeContextMenu();
+      if (e.button === MIDDLE) {
+        canvas.setPointerCapture(e.pointerId);
+        this.startPan(e);
+        return;
+      }
       const input = this.pick("down", e);
       this.hooks.pressed?.(input);
       this.panFrom = { sx: input.sx, sy: input.sy };
@@ -89,18 +110,21 @@ export class PointerBridge<I extends ScreenInput> {
       this.handle(input);
     });
     on("pointermove", (e) => {
+      if (e.buttons === 0) this.lose(e);
       if (this.chorded(e)) return;
       this.move(this.pick("move", e));
     });
     on("pointerup", (e) => {
-      this.endChord();
+      this.endPan();
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
-      this.release(this.pick("up", e));
+      if (this.pressed === null) this.move(this.pick("move", e));
+      else this.release(this.pick(e.button === this.pressed ? "up" : "cancel", e));
     });
     on("pointercancel", (e) => {
-      this.endChord();
+      this.endPan();
       this.release(this.pick("cancel", e));
     });
+    on("lostpointercapture", (e) => this.lose(e));
     on("pointerleave", () => this.hooks.left());
     // Windows starts autoscroll, and Linux pastes, on a middle press the page lets through. A
     // right press opens the context menu on pointerdown, and its mousedown would then move focus
@@ -113,14 +137,28 @@ export class PointerBridge<I extends ScreenInput> {
   unbind(): void {
     for (const off of this.listeners.splice(0)) off();
     this.pressed = null;
+    this.keyPan = false;
     this.drop();
   }
 
-  /** Forgets a pan in progress. */
+  /** Ends a pan the pointer makes, and forgets the last move. */
   drop(): void {
-    this.panFrom = null;
-    this.chordPan = false;
+    this.endPan();
     this.lastMove = null;
+  }
+
+  /** Takes whether the pan keys are held, and answers whether that changed. */
+  holdKeys(held: boolean): boolean {
+    if (held === this.keyPan) return false;
+    this.keyPan = held;
+    if (held) this.rest();
+    this.showCursor();
+    return true;
+  }
+
+  /** The cursor of a pan, or else the one the model asks for. */
+  showCursor(): void {
+    this.canvas.style.cursor = this.middlePan || this.keyPan ? "grabbing" : this.model.cursor();
   }
 
   /** Hands `input` to the model and shows the cursor it asks for. */
@@ -128,7 +166,7 @@ export class PointerBridge<I extends ScreenInput> {
     const result = this.model.handle(input);
     if (input.kind === "move" && this.pressed !== null) this.lastMove = input;
     this.rev = this.cam.rev;
-    this.canvas.style.cursor = this.chordPan ? "grabbing" : this.model.cursor();
+    this.showCursor();
     return result;
   }
 
@@ -140,11 +178,16 @@ export class PointerBridge<I extends ScreenInput> {
     if (this.rev === this.cam.rev) return;
     this.rev = this.cam.rev;
     const last = this.lastMove;
-    if (this.pressed === null || this.chordPan || !last || !this.hooks.remeasure) return;
+    if (this.pressed === null || this.middlePan || !last || !this.hooks.remeasure) return;
     this.move(this.hooks.remeasure(last));
   }
 
-  private move(input: I): void {
+  /** The pointer is at `input`: a held gesture follows it, and with none the model sees it at rest. */
+  move(input: I): void {
+    if (!this.model.busy() && (this.middlePan || this.keyPan)) {
+      this.hooks.moved?.(input, true);
+      return;
+    }
     const panned = this.handle(input) === "pan";
     if (panned) this.panTo(input);
     this.hooks.moved?.(input, panned);
@@ -155,6 +198,18 @@ export class PointerBridge<I extends ScreenInput> {
     this.lastMove = null;
     this.handle(input);
     this.hooks.released?.();
+    if (this.middlePan || this.keyPan) this.rest();
+  }
+
+  /** Cancels what a button holds, whose release went somewhere else. */
+  private lose(e: PointerEvent): void {
+    if (this.pressed === null && !this.middlePan) return;
+    this.endPan();
+    this.release(this.pick("cancel", e));
+  }
+
+  private rest(): void {
+    if (!this.model.busy()) this.hooks.rest();
   }
 
   /** Pans the camera by the pointer's travel since the last pan, or starts a pan from here. */
@@ -167,28 +222,23 @@ export class PointerBridge<I extends ScreenInput> {
 
   /**
    * While one button is held, the browser sends another's press or release as a move with
-   * `button` set to it. A middle press during a left-button gesture pans the map, and the moves
-   * while it is held pan it rather than reach the model. A left release in that time ends the
-   * gesture there. Returns whether the bridge dealt with the event itself.
+   * `button` set to it. The model's own button let go ends the gesture there, whichever others
+   * are still down. The middle one pans the map, and the moves while it is held pan it rather
+   * than reach the model. Returns whether the bridge dealt with the event itself.
    */
   private chorded(e: PointerEvent): boolean {
-    const middleDown = (e.buttons & MIDDLE_BUTTONS) !== 0;
-    if (!this.chordPan) {
-      if (e.button !== MIDDLE || !middleDown || this.pressed !== LEFT) return false;
-      this.chordPan = true;
-      const input = this.pick("move", e);
-      this.panFrom = { sx: input.sx, sy: input.sy };
-      this.canvas.style.cursor = "grabbing";
-      this.hooks.moved?.(input, true);
-      return true;
-    }
-    if (e.button === MIDDLE && !middleDown) {
-      this.endChord();
-      return false;
-    }
-    if (e.button === LEFT && (e.buttons & LEFT_BUTTONS) === 0 && this.pressed === LEFT) {
+    if (this.pressed !== null && e.button === this.pressed && !holds(e, this.pressed)) {
       this.release(this.pick("up", e));
       return true;
+    }
+    if (!this.middlePan) {
+      if (e.button !== MIDDLE || !holds(e, MIDDLE)) return false;
+      this.startPan(e);
+      return true;
+    }
+    if (e.button === MIDDLE && !holds(e, MIDDLE)) {
+      this.endPan();
+      return false;
     }
     const input = this.pick("move", e);
     this.panTo(input);
@@ -196,8 +246,18 @@ export class PointerBridge<I extends ScreenInput> {
     return true;
   }
 
-  private endChord(): void {
-    this.chordPan = false;
+  private startPan(e: PointerEvent): void {
+    useMapChromeStore.getState().closeContextMenu();
+    this.middlePan = true;
+    const input = this.pick("move", e);
+    this.panFrom = { sx: input.sx, sy: input.sy };
+    this.rest();
+    this.showCursor();
+    this.hooks.moved?.(input, true);
+  }
+
+  private endPan(): void {
+    this.middlePan = false;
     this.panFrom = null;
   }
 }
