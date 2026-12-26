@@ -38,6 +38,7 @@ use sgf_core::cst::Node;
 use ts_rs::TS;
 
 use crate::condition::Condition;
+use crate::install::inline_script::may_not_exist;
 use crate::install::script::Def;
 use crate::install::walk::{self, Branch, Flow, Script, Statement, Visitor};
 use crate::scripts::ScriptIndex;
@@ -78,10 +79,10 @@ const UNLISTED: [&str; 22] = [
     "spawn_planet",
 ];
 
-/// Whether `key`'s block, for which the walk knows no scope, moves to another all the same.
-/// `owner ?= { … }` is read as a bare `owner` and then the key `?`.
-fn other_scope(key: &str) -> bool {
-    key == "?" || opens_scope(&key.to_ascii_lowercase())
+/// Whether `key`'s block `node`, for which the walk knows no scope, moves to another all the
+/// same.
+fn other_scope(key: &str, node: &Node, src: &[u8]) -> bool {
+    may_not_exist(node, src) || opens_scope(&key.to_ascii_lowercase())
 }
 
 /// Whether `key`'s block, no scope, is an effect to list as left out.
@@ -719,7 +720,7 @@ impl Visitor for Recorder<'_> {
                 {
                     let mut other = at.entering(Scope::Other(key.to_owned()), node, script);
                     other.fields = match at.fields {
-                        Fields::None if other_scope(key) => Fields::None,
+                        Fields::None if other_scope(key, node, script.src()) => Fields::None,
                         Fields::None => {
                             if unknown_effect(key) {
                                 self.unwritten(at, key);

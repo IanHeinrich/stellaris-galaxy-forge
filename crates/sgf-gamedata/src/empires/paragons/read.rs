@@ -309,7 +309,7 @@ pub(super) fn fields<'n>(
         .children(node)
         .into_iter()
         .map(|kept| {
-            let key = script.key(kept.node).unwrap_or_default().into_owned();
+            let key = script.kept_key(&kept).unwrap_or_default().into_owned();
             let value = script.kept_value(&kept).map(|value| value.into_owned());
             (key, value, kept.node)
         })

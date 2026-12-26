@@ -470,7 +470,7 @@ fn replacements(block: &Node, script: &Script<'_>) -> Vec<String> {
     let spawns_of = |node: &Node, out: &mut Vec<String>| {
         if node.scalar_span().is_none() && removes_row(node, script) {
             for kept in script.children(node) {
-                if script.key(kept.node).as_deref() == Some("spawn_megastructure") {
+                if script.kept_key(&kept).as_deref() == Some("spawn_megastructure") {
                     out.extend(script.field(kept.node, "type"));
                 }
             }

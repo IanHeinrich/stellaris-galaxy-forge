@@ -112,6 +112,11 @@ impl<'s> Script<'s> {
         kept_children(node, self.src, &self.params)
     }
 
+    /// The key of a kept child, `owner` for one written `owner? = { … }`.
+    pub(crate) fn kept_key(&self, kept: &Kept<'_>) -> Option<Cow<'s, str>> {
+        Some(self.put(kept.key(self.src)?))
+    }
+
     /// The scalar value of a kept child, without the brackets that close blocks.
     pub(crate) fn kept_value(&self, kept: &Kept<'_>) -> Option<Cow<'s, str>> {
         Some(self.resolved(self.put(kept.value(self.src)?)))
@@ -193,7 +198,7 @@ pub(crate) fn block<V: Visitor>(
     let mut chain = V::Chain::default();
     for kept in script.children(node) {
         let child = kept.node;
-        let Some(key) = script.key(child) else {
+        let Some(key) = script.kept_key(&kept) else {
             continue;
         };
         let branch = match key.to_ascii_lowercase().as_str() {

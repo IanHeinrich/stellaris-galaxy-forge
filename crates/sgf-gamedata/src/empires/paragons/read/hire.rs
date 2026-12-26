@@ -230,7 +230,7 @@ impl Reader<'_> {
                     }
                     _ if is_guard(key) => Scan::Skip,
                     _ if keeps_scope(key)
-                        || SCOPES.contains(&key.trim_end_matches('?'))
+                        || SCOPES.contains(&key)
                         || scripts.effect(key).is_some() =>
                     {
                         Scan::Enter
