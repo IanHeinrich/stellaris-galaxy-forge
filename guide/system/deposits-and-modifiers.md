@@ -12,8 +12,8 @@ name, size and class.
 
 Deposits show with the game's own art, one row per type. Each row says
 what the deposit yields, or what it does while unworked. The top of the
-section shows the district capacity they add up to. A blocked deposit
-shows a blocker mark, the tech and resources needed to clear it, and
+section shows the district capacity they add up to. Blockers come last,
+each marked Blocker, with the tech and resources needed to clear it and
 how long clearing takes.
 
 Remove a deposit or blocker with the ✕ on its row. To add one, click Add

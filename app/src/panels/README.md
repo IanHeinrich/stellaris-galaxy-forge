@@ -118,16 +118,18 @@ items, a key for each and what draws one, and may give a limit, a filter, groups
 button. It shows 8 rows (`TALL_LIST_LIMIT`, 5, for tall ones) and a button for the rest, and the
 filter from 10. A group has its own heading and button, and can start folded.
 
+`useKeptScroll` opens each page at its top, and Back returns to where the page was.
 `usePageFold` keeps what was opened, by page and list, through edits and the pages opened from it.
 Another document starts folded.
 
 A row an edit adds is shown past the limit and scrolled to. `store/follow/landedEdits.ts`
 says which rows those are: the ones that come as an edit made on this page and selection lands, or
 with an answer it had read again. A redo counts as an edit. Rows that come with a selection, a first
-read, a reload or an undo are not added ones. This goes by a row's key, so a key is the row's id and
-not its place in the list. Lists a row can move between as more is read of it, as a new blocker
-does, are each given the keys of all of them in `among`. A list that can gain its first row stays up
-while it is empty, with `empty` in its place.
+read, a reload or an undo are not added ones, and nor are the bodies of a new initializer or of a
+system rolled again: the list starts afresh. This goes by a row's key, so a key is the row's id and
+not its place in the list. `among` lists the keys where a row stands for several things, once for
+each, so that another copy of a deposit counts. A list that can gain its first row stays up while it
+is empty, with `empty` in its place.
 
 `inspector/oneList.test.ts` fails on another list that cuts its rows short or has a filter of its
 own, and names the few that aren't rows: tables of fields, chips and names in a sentence.
@@ -139,7 +141,7 @@ in a save and in a scenario. A `BodySource` for each kind of document
 (`bodySources.ts`) reads the body and the rows the page lists, and gives
 the page the adapter that edits it. The page then lists its sections in
 order, in the `SECTIONS` table: deposits, modifiers, anomaly, dig site,
-a save body's flags, colony, About, moons, a scenario body's flags,
+the empires that surveyed it, a save body's flags, colony, About, moons, a scenario body's flags,
 initializer and delete. Each section takes the same
 `PlanetSectionProps`, and leaves itself out where it has nothing to show.
 `planetOffers` says which edits the page offers. The deposit, modifier, anomaly
@@ -168,11 +170,13 @@ and Modifiers for all of them, with the body page's own field, row and
 picker components. Their adapter, `bodiesEdits` in
 `store/bodies/planetEditAdapter.ts`, sends each change as one batch. In a save it
 then draws `flags/FlagSpreadBlock`, the Flags block the system selection's
-"Set for all" also uses, which sends each change as one batch through
+"Precursors and flags" also uses, which sends each change as one batch through
 `setFlagOn` in `store/flagStore.ts`. Both hold the page's lock, so a second
 click sends nothing while an edit is out, and both report the line that says
 what the last change did.
 
 A system's Overview is a list of sections in `inspector/system/overviewSections.ts`,
 each with the capability it needs, so a kind of document shows the sections
-it supports.
+it supports. A row there that leads to a page with fields opens it through
+`openOnOverview` (`inspector/system/`), because the tab otherwise stays the one the
+list was read on.

@@ -43,8 +43,8 @@ take the system out.
 
 ## Several systems or planets
 
-With several systems selected, the Inspector shows Precursor regions and
-Flags under "Set for all". With several planets selected in the system
+With several systems selected, click "Precursors and flags" in the
+Inspector to open Precursor regions and Flags. With several planets selected in the system
 view, the Inspector shows Flags below Modifiers. See
 [Edit several planets at once](../system/edit-several-planets.md).
 
@@ -69,7 +69,8 @@ with that flag. With several systems selected, the button on each row is
 
 Next to each precursor's checkbox, click Select to select every system in
 that precursor's region. You can then change all of them at once,
-for example to move the region with the checkboxes under "Set for all".
+for example to move the region with the checkboxes under "Precursors and
+flags".
 
 ## What needs game data
 

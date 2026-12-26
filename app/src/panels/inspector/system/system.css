@@ -239,13 +239,31 @@
   stroke: none;
 }
 
-.ins-lane {
+.ins-lane,
+.ins-lane-head {
   display: grid;
-  grid-template-columns: 1fr 40px 46px 20px 18px;
+  grid-template-columns: minmax(0, 1fr) 62px 62px 20px 18px;
   align-items: center;
   gap: 4px;
-  height: 22px;
   padding: 0 4px;
+}
+
+/* Over the number columns alone: a heading is a word where a number is a few digits. */
+.ins-lane-head {
+  font-size: var(--text-fine);
+}
+
+.ins-lane-head > .num {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.ins-lane-head > .num:first-child {
+  grid-column: 2;
+}
+
+.ins-lane {
+  height: 22px;
   border-radius: 3px;
   cursor: pointer;
 }
@@ -267,12 +285,6 @@
   border: none;
   color: var(--fg-muted);
   line-height: 1;
-  opacity: 0;
-}
-
-.ins-lane:hover .ins-lane-cut,
-.ins-lane-cut:focus-visible {
-  opacity: 1;
 }
 
 .ins-lane-cut:hover {

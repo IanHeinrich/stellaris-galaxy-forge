@@ -19,7 +19,6 @@ import { openBody } from "./openBody";
 import { AnomalyRow } from "./sites/PlanetAnomaly";
 import { CountryRow } from "../RowParts";
 import type { PlanetSectionProps } from "./planetSection";
-import { SurveyedBy } from "./SurveyedBy";
 import { AngleDial } from "../../AngleDial";
 import { HintedRow, SetByLines, StateValue } from "../../states";
 import { useSystemBodyNames } from "../../../useBodyName";
@@ -178,14 +177,6 @@ export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
           </PropertyRow>
         )}
       </Properties>
-      {offers.surveys && page !== null && (
-        <SurveyedBy
-          body={page.id}
-          system={details.id}
-          surveyors={page.surveyors}
-          anomalyWaits={page.anomaly !== null && page.anomaly.found_by.length === 0}
-        />
-      )}
     </>
   );
 }

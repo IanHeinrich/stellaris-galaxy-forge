@@ -144,6 +144,17 @@ function Prevented({ system, prevented }: { system: number; prevented: readonly 
   );
 }
 
+/** The headings of the number columns of the lanes under it. */
+function LaneHeadings() {
+  const t = useT();
+  return (
+    <div className="ins-lane-head muted">
+      <span className="num">{t("inspector.lane.length")}</span>
+      <span className="num">{t("inspector.lane.distance")}</span>
+    </div>
+  );
+}
+
 /** The hyperlanes leaving a system, the first `limit` of them; hovering a row ghosts that lane on the map. */
 export function HyperlaneSection({
   detail,
@@ -175,6 +186,7 @@ export function HyperlaneSection({
       count={neighbours.length}
       startClosed={startClosed}
     >
+      {neighbours.length > 0 && <LaneHeadings />}
       <InspectorList
         id="system.hyperlanes"
         items={neighbours}

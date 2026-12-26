@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import {
-  BLOCKER_ICON,
   districtTotals,
   type DepositGroup,
   type DistrictTotal,
@@ -29,6 +28,7 @@ import { depositPoolTail } from "../../../../../lib/details/depositBars";
 import { DepositPoolBars } from "../rolls/DepositPoolBars";
 import { PoolLines } from "../rolls/Pools";
 import { DepositRow, type Removal } from "./DepositRow";
+import { hiddenBlockers } from "./hiddenBlockers";
 import { signed } from "./signed";
 
 const groupKey = (group: DepositGroup) => `${group.kind}|${group.swapType ?? ""}`;
@@ -47,8 +47,8 @@ function DistrictStrip({ totals }: { totals: readonly DistrictTotal[] }) {
 }
 
 /**
- * A body's deposits: the district caps they add up to, one row per type, and the blockers apart.
- * Where the page offers deposits, each row can lose one of its deposits and a picker adds one,
+ * A body's deposits: the district caps they add up to and one row per type, the blockers last.
+ * Where the page offers deposits, each row can lose one of its deposits and the picker adds one,
  * both through the target's adapter. A scenario body's initializer adds what it clears and
  * replaces, and whether it stops blockers.
  */
@@ -104,19 +104,9 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
     };
   };
   const { features, blockers } = deposits;
-  const totals = ready ? districtTotals([...features, ...blockers]) : [];
   const blocked = blockers.reduce((n, g) => n + g.count, 0);
-  const among = [...features, ...blockers].map(groupKey);
-  const list = (id: string, groups: readonly HeldDeposit[]) => (
-    <InspectorList
-      id={id}
-      items={groups}
-      itemKey={groupKey}
-      among={among}
-      filter={{ pick: byText((g) => [g.view?.name ?? g.kind]) }}
-      row={(g) => <DepositRow group={g} station={deposits.station} removal={removal(g)} />}
-    />
-  );
+  const groups = [...features, ...blockers];
+  const totals = ready ? districtTotals(groups) : [];
   return (
     <Section
       id="planet.deposits"
@@ -131,29 +121,30 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
             {note}
           </div>
         ))}
-      {list("planet.deposits", features)}
+      <InspectorList
+        id="planet.deposits"
+        items={groups}
+        itemKey={groupKey}
+        among={groups.flatMap((group) =>
+          Array.from({ length: group.count }, () => groupKey(group)),
+        )}
+        filter={{ pick: byText((g) => [g.view?.name ?? g.kind]) }}
+        hidden={hiddenBlockers}
+        row={(g) => <DepositRow group={g} station={deposits.station} removal={removal(g)} />}
+      />
       {stated.notes.map((note) => (
         <div key={note} className="muted ins-hint">
           {note}
         </div>
       ))}
+      {stated.blockers !== null && <div className="muted ins-hint">{stated.blockers}</div>}
       <PoolLines
         pool={pool}
-        stated={features.length + blockers.length}
+        stated={groups.length}
         noun={noun}
         tail={(picks) => depositPoolTail(picks, views)}
         body={(picks) => <DepositPoolBars picks={picks} picked={picked} />}
       />
-      {(blockers.length > 0 || stated.blockers !== null) && (
-        <>
-          <div className="pl-sub-head">
-            <Icon className="gi" keys={[BLOCKER_ICON]} glyph="" />
-            {t("entity.deposits.blockers_heading", { count: String(blocked) })}
-          </div>
-          {list("planet.blockers", blockers)}
-          {stated.blockers !== null && <div className="muted ins-hint">{stated.blockers}</div>}
-        </>
-      )}
       {editable && <EntityPicker kind={DEPOSIT_PICKER} target={adding} />}
     </Section>
   );

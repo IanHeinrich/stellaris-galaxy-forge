@@ -18,7 +18,7 @@ export function PositionSection() {
   const heights = useCanEdit("system_heights");
   const t = useT();
   return (
-    <Section id="selection.position" title={t("selection.position.title")}>
+    <Section id="selection.position" title={t("selection.position.title")} startClosed>
       <RotateBlock />
       {heights && <BulkHeight ids={selection} />}
       <ShapeBlock ids={selection} />

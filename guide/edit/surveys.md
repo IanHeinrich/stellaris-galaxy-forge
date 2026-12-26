@@ -11,10 +11,10 @@ on the galaxy map. It works for any empire in the save.
 ## Survey a planet
 
 1. Open the page of a planet, moon or star.
-2. Find the Surveyed by block under About. It lists every empire that has
-   surveyed the body.
-3. Pick an empire in the Add empire field. To take a survey off, click the
-   ✕ beside the empire.
+2. Click Surveyed by to open it. It says how many empires have surveyed the
+   body, and has a checkbox for each empire.
+3. Tick an empire to survey the body for it, or untick it to take its
+   survey off.
 
 In a system an empire owns, Stellaris counts every body as surveyed by that
 empire. Taking its survey off there changes nothing you can see in the game.
@@ -35,7 +35,7 @@ A note under the buttons counts them.
 
 ## Survey a planet with an anomaly
 
-An empire you add in Galaxy Forge doesn't find an anomaly that is already
+An empire you tick in Galaxy Forge doesn't find an anomaly that is already
 waiting on the planet. A note says so when no empire has found it yet.
 
 In a Stellaris 4.x save, your own empire can still research it. Survey the

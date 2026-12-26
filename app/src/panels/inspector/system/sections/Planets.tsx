@@ -39,6 +39,7 @@ import { DrillRow, Empty, Section, Swatch } from "../../parts";
 import { Hinted, NeverPlaced, StateValue } from "../../states";
 import { BodyChips } from "../../entity/bodies/BodyChips";
 import { useGivenNames } from "../../../useBodyName";
+import { openOnOverview } from "../openOnOverview";
 import { openRowMenu } from "../rowMenu";
 import { usePlanetCounter } from "../usePlanetCounter";
 import { PlanetIcon } from "../../PlanetIcon";
@@ -159,7 +160,7 @@ export function PlanetRow({
     <DrillRow
       className={`ins-prow${planet.moon && !flat ? " moon" : ""}${wide ? " wide" : ""}`}
       title={editHint ?? undefined}
-      onOpen={() => open(bodyEntry(details.id, planet.id, name))}
+      onOpen={() => openOnOverview(() => open(bodyEntry(details.id, planet.id, name)))}
       onContextMenu={
         enterable
           ? (e) => openRowMenu(e, { kind: "bodyRow", system: details.id, id: planet.id })
@@ -240,6 +241,8 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
   const classes = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const bodies = useCanEdit("bodies");
+  const addable = useCanEdit("add_bodies");
+  const rolled = useCanEdit("rolled_layout");
   const enterable = useFileSessionStore(canEnterSystem);
   const inView = useSceneSystem() === details.id;
   const enterSystem = useSceneStore((s) => s.enterSystem);
@@ -331,6 +334,8 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
           </Hinted>
         </div>
       )}
+      {addable && <div className="muted ins-hint">{t("system.planets.add_hint")}</div>}
+      {rolled && <div className="muted ins-hint">{t("system.planets.initializer_hint")}</div>}
     </Section>
   );
 }

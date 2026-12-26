@@ -16,6 +16,7 @@ import {
 import type { GalaxyLayerId } from "../../lib/visual/layerIds";
 import { useDetailsStore } from "../detailsStore";
 import { editsSettled, enqueue } from "./editQueue";
+import { askedAt, noteLanding } from "./landing";
 import { selectSystems, useEditorStore } from "../editorStore";
 import { useEmpirePrecursorStore } from "../empires/empirePrecursorStore";
 import { useFileSessionStore } from "../fileSessionStore";
@@ -27,7 +28,7 @@ import { useKnownProblemsStore } from "../file/knownProblemsStore";
 import { useMapChromeStore } from "../mapChromeStore";
 import { useOpCheckStore } from "../app/opCheckStore";
 import { latest } from "../reads";
-import { samePlace, shownPlace, type PagePlace } from "../pages/pagePlace";
+import { shownPlace } from "../pages/pagePlace";
 import { usePageStore } from "../pages/pageStore";
 import { useSceneStore } from "../sceneStore";
 import { symmetricOp, symmetricSeat } from "./symmetricEdits";
@@ -66,14 +67,6 @@ export function dropWaitingEdits(): void {
   restores.next();
 }
 
-/** Where the edit or history step now running was asked from; null between them. */
-let askedFrom: PagePlace | null = null;
-
-/** Whether the edit now landing was asked for on the page on top, with what is selected on it. */
-export function askedHere(): boolean {
-  return askedFrom !== null && samePlace(askedFrom, shownPlace());
-}
-
 /**
  * Runs `run` in the edit queue. Answers null without running it when a restore or an open
  * replaced the document it was asked on first, where an id may be another thing's, and says so.
@@ -87,14 +80,7 @@ function inDocument<T>(run: () => Promise<T>): Promise<T | null> {
   });
   return enqueue(async () => {
     unsubscribe();
-    if (!left && restores.is(mine)) {
-      askedFrom = from;
-      try {
-        return await run();
-      } finally {
-        askedFrom = null;
-      }
-    }
+    if (!left && restores.is(mine)) return askedAt(from, run);
     useFileSessionStore.getState().setNotice(t("status.edit_dropped"));
     return null;
   });
@@ -106,6 +92,7 @@ async function built(source: OpSource): Promise<Op | null> {
 
 /** Lands an applied edit or history step on every store that holds what it changed. */
 function applyEdit(result: EditResult): void {
+  noteLanding(result);
   useGalaxyStore.getState().applyDelta(result.delta);
   const { issues, dirty, title, meta } = result;
   const { meta: held, noteEdit } = useFileSessionStore.getState();

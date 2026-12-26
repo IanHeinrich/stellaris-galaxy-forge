@@ -14,6 +14,7 @@ import { InspectorList } from "../../InspectorList";
 import { byText } from "../../listFilter";
 import { DrillRow, FocusButton, Section, Swatch } from "../../parts";
 import { fleetGlyph, fleetIconKeys, shipRole, shipSizeChips } from "../../rows";
+import { openOnOverview } from "../openOnOverview";
 import { openRowMenu } from "../rowMenu";
 
 function FleetIcon({ fleet }: { fleet: FleetSummary }) {
@@ -44,7 +45,7 @@ function FleetRow({ fleet, system }: { fleet: FleetSummary; system: number }) {
   return (
     <DrillRow
       requires={capabilityFor("fleet")}
-      onOpen={() => opener.open({ kind: "fleet", id: fleet.id }, name)}
+      onOpen={() => openOnOverview(() => opener.open({ kind: "fleet", id: fleet.id }, name))}
       onContextMenu={
         editable ? (e) => openRowMenu(e, { kind: "fleetRow", system, id: fleet.id }) : undefined
       }

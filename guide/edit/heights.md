@@ -17,8 +17,8 @@ go. Click Flat to put the height back to 0.
 
 ## Change several systems at once
 
-Select the systems. In the Height block of the Inspector's Position
-section, pick Set to, Raise by or Lower by, type a value and click Apply.
+Select the systems and open Position in the Inspector. In its Height
+block, pick Set to, Raise by or Lower by, type a value and click Apply.
 Flatten puts them all back at 0. The strip at the top of the block shows
 their heights.
 

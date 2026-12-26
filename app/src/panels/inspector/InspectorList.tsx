@@ -41,8 +41,8 @@ export interface ListProps<T> {
   items: readonly T[];
   itemKey(item: NoInfer<T>, index: number): Key;
   /**
-   * The keys of this list and of those a row can move to it from as more is read of what the row
-   * is. A row an edit added to any of them is an added one here too.
+   * The keys of the rows, for a list whose rows can stand for several things: once for each thing,
+   * so an edit that adds another adds to the row.
    */
   among?: readonly Key[];
   row(item: NoInfer<T>): ReactNode;
@@ -63,39 +63,60 @@ interface Keyed<T> {
   item: T;
 }
 
-/** The keys a list and those it shares rows with had, and those an edit brought them. */
+/** The keys a list had, and those an edit brought it. */
 interface Held {
   keys: readonly Key[];
   /** What was selected on its page. */
   selected: readonly number[];
   /** `brought` of `useLandedEdits` when it was last drawn. */
   brought: number;
-  /** Those an edit brought since the selection or its filter last changed. */
-  arrived: ReadonlySet<Key>;
+  /** Those an edit brought since the list was last new, each with the `brought` it came at. */
+  arrived: ReadonlyMap<Key, number>;
   /** Those the last edit brought. */
   latest: ReadonlySet<Key>;
 }
 
-const NONE: ReadonlySet<Key> = new Set();
+const NONE = { arrived: new Map<Key, number>(), latest: new Set<Key>() };
 
-/** `held` as the list is drawn with `now`. Its new keys are an edit's if `brought` grew with them. */
+/** How often each of `keys` is listed. */
+function counted(keys: readonly Key[]): Map<Key, number> {
+  const counts = new Map<Key, number>();
+  for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+  return counts;
+}
+
+/**
+ * `held` as the list is drawn with `now`. Its new keys are an edit's if `brought` grew with them,
+ * and the list is a new one if it fell.
+ */
 function heldNow(held: Held, now: Pick<Held, "keys" | "selected" | "brought">): Held {
   const { keys, selected, brought } = now;
   const same = keys.length === held.keys.length && keys.every((key, i) => key === held.keys[i]);
   if (same && selected === held.selected && brought === held.brought) return held;
-  if (!sameIds(selected, held.selected)) return { ...now, arrived: NONE, latest: NONE };
+  if (brought < held.brought || !sameIds(selected, held.selected)) return { ...now, ...NONE };
   if (same) return { ...held, selected, brought };
-  const before = new Set(held.keys);
-  const latest = brought <= held.brought ? NONE : new Set(keys.filter((key) => !before.has(key)));
-  const kept = keys.filter((key) => held.arrived.has(key));
-  return { ...now, arrived: new Set([...kept, ...latest]), latest };
+  const [before, after] = [counted(held.keys), counted(keys)];
+  const more = [...after].filter(([key, count]) => count > (before.get(key) ?? 0));
+  const latest = brought === held.brought ? NONE.latest : new Set(more.map(([key]) => key));
+  const arrived = new Map([...held.arrived].filter(([key]) => after.has(key)));
+  for (const key of latest) arrived.set(key, brought);
+  return { ...now, arrived, latest };
 }
 
-/** A row an edit brought the list, which comes into view. */
-function Arrived({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => ref.current?.scrollIntoView({ block: "nearest" }), []);
-  return <div ref={ref}>{children}</div>;
+/** A row, which comes into view each time an edit brings it, at `arrived`, and keeps its focus. */
+function Row({ arrived, children }: { arrived: number | undefined; children: ReactNode }) {
+  const mark = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (arrived === undefined) return;
+    // Newer browsers answer a promise, which an effect must not return.
+    mark.current?.nextElementSibling?.scrollIntoView({ block: "nearest" });
+  }, [arrived]);
+  return (
+    <>
+      {arrived !== undefined && <span ref={mark} hidden />}
+      {children}
+    </>
+  );
 }
 
 /** Brings `button` back into view once its list has folded, which leaves the page scrolled past it. */
@@ -114,7 +135,7 @@ function FoldedRows<T>({
 }: {
   id: string;
   keyed: readonly Keyed<T>[];
-  arrived: ReadonlySet<Key>;
+  arrived: ReadonlyMap<Key, number>;
 } & Required<Pick<ListProps<T>, "limit" | "row">> &
   Pick<ListProps<T>, "hidden">) {
   const t = useT();
@@ -125,13 +146,11 @@ function FoldedRows<T>({
   const count = String(rest.length);
   return (
     <>
-      {shown.map(({ key, item }) =>
-        arrived.has(key) ? (
-          <Arrived key={key}>{row(item)}</Arrived>
-        ) : (
-          <Fragment key={key}>{row(item)}</Fragment>
-        ),
-      )}
+      {shown.map(({ key, item }) => (
+        <Row key={key} arrived={arrived.get(key)}>
+          {row(item)}
+        </Row>
+      ))}
       {(rest.length > 0 || (!folded && keyed.length > limit)) && (
         <button
           type="button"
@@ -174,7 +193,7 @@ function PageList<T>({
   const selected = useSelectedOnPage();
   const brought = useLandedEdits((s) => s.brought);
   const now = { keys, selected, brought };
-  const [last, setLast] = useState<Held>(() => ({ ...now, arrived: NONE, latest: NONE }));
+  const [last, setLast] = useState<Held>(() => ({ ...now, ...NONE }));
   const held = heldNow(last, now);
   if (held !== last) setLast(held);
   const { arrived, latest } = held;
@@ -206,7 +225,7 @@ function PageList<T>({
           value={query}
           onChange={(typed) => {
             setQuery(typed);
-            setLast({ ...now, arrived: NONE, latest: NONE });
+            setLast({ ...now, ...NONE });
           }}
         />
       )}
