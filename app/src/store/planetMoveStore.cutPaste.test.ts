@@ -28,12 +28,19 @@ import {
   selectTwo,
   targets,
 } from "./planetMoveStore.fixture";
-import { cutAvailability, noteScenePointer, pasteCheckOf, pastesInto } from "./planetMoveStore";
+import {
+  cutAvailability,
+  noteScenePointer,
+  pasteCheckOf,
+  pastesInto,
+  cutBlocked,
+} from "./planetMoveStore";
 import { useSceneStore } from "./sceneStore";
 import { flush } from "../test/flush";
 import { said } from "../test/builders";
 import { detail } from "../test/builders";
 import { msg } from "../lib/i18n";
+import { ready, WAITING, valueOf, failed } from "../lib/read";
 
 beforeEach(armMoves);
 
@@ -169,14 +176,15 @@ describe("paste checks", () => {
   it("reads a listed system's warnings from the cut, and asks the core about any other", async () => {
     await selectTwo();
     moves().cutSelection();
-    const { cut, checks } = moves();
-    expect(pasteCheckOf(cut, checks, BARNARD)).toEqual({ refusal: null, warnings: [COLONY] });
-    expect(pasteCheckOf(cut, checks, SOL)).toBeNull();
+    const check = (to: number) => pasteCheckOf(moves().cut!, moves().checks, to);
+    expect(check(BARNARD)).toEqual(ready({ refusal: null, warnings: [COLONY] }));
+    expect(check(SOL)).toEqual(WAITING);
 
     const same = { refusal: detail("These planets are already in Sol"), warnings: [] };
     mockedIpc.planetMoveCheck.mockResolvedValue(same);
-    expect(await moves().checkPaste(SOL)).toEqual(same);
-    expect(await moves().checkPaste(SOL)).toEqual(same);
+    await moves().checkPaste(SOL);
+    await moves().checkPaste(SOL);
+    expect(check(SOL)).toEqual(ready(same));
     expect(mockedIpc.planetMoveCheck).toHaveBeenCalledOnce();
     expect(mockedIpc.planetMoveCheck).toHaveBeenCalledWith([EARTH, MARS], SOL, null);
   });
@@ -186,13 +194,21 @@ describe("paste checks", () => {
     moves().cutSelection();
     const at = { radius: 108, angle: 20 };
     mockedIpc.planetMoveCheck.mockResolvedValue({ refusal: null, warnings: [] });
-    expect(pasteCheckOf(moves().cut, moves().checks, CENTAURI, at)).toBeNull();
+    const check = () => pasteCheckOf(moves().cut!, moves().checks, CENTAURI, at);
+    expect(check()).toEqual(WAITING);
     await moves().checkPaste(CENTAURI, at);
     expect(mockedIpc.planetMoveCheck).toHaveBeenCalledWith([EARTH, MARS], CENTAURI, at);
-    expect(pasteCheckOf(moves().cut, moves().checks, CENTAURI, at)).toEqual({
-      refusal: null,
-      warnings: [],
-    });
+    expect(check()).toEqual(ready({ refusal: null, warnings: [] }));
+  });
+});
+
+describe("a paste check that couldn't be made", () => {
+  it("is told apart from one on its way", async () => {
+    await selectTwo();
+    moves().cutSelection();
+    mockedIpc.planetMoveCheck.mockRejectedValue(new Error("busy"));
+    await moves().checkPaste(SOL);
+    expect(pasteCheckOf(moves().cut!, moves().checks, SOL)).toEqual(failed("busy"));
   });
 });
 
@@ -218,6 +234,21 @@ describe("targets", () => {
     ).toEqual({ kind: "refused", reason: detail("Earth is occupied") });
   });
 
+  it("say why they couldn't be read, and are read again when asked", async () => {
+    useSceneStore.getState().enterSystem(SOL);
+    mockedIpc.planetMoveTargets.mockRejectedValue(new Error("busy"));
+    await selectTwo();
+    const cut = () =>
+      cutAvailability(useSceneStore.getState().bodySelection, moves().selectionTargets);
+    expect(cut()).toEqual({ kind: "failed", message: "busy" });
+    expect(cutBlocked(cut())).toBe("Couldn't read where these can move: busy");
+    expect(moves().cutSelection()).toBe(false);
+    mockedIpc.planetMoveTargets.mockResolvedValue(targets([EARTH, MARS]));
+    moves().followSelection();
+    await flush();
+    expect(cut().kind).toBe("ready");
+  });
+
   it("drop a late answer for a selection that has changed since", async () => {
     let answerFirst!: (t: PlanetMoveTargets) => void;
     mockedIpc.planetMoveTargets.mockImplementationOnce(
@@ -227,10 +258,10 @@ describe("targets", () => {
     useSceneStore.getState().selectBody(SOL, EARTH);
     useSceneStore.getState().toggleBody(SOL, MARS);
     await flush();
-    expect(moves().selectionTargets?.planets).toEqual([EARTH, MARS]);
+    expect(valueOf(moves().selectionTargets)?.planets).toEqual([EARTH, MARS]);
     answerFirst(targets([EARTH], { refused: [{ planet: EARTH, reason: detail("stale") }] }));
     await flush();
-    expect(moves().selectionTargets?.planets).toEqual([EARTH, MARS]);
+    expect(valueOf(moves().selectionTargets)?.planets).toEqual([EARTH, MARS]);
     expect(
       cutAvailability(useSceneStore.getState().bodySelection, moves().selectionTargets).kind,
     ).toBe("ready");
@@ -249,6 +280,16 @@ describe("after an edit", () => {
     expect(mockedIpc.planetMoveTargets).toHaveBeenCalledWith([EARTH, MARS]);
     expect(moves().checks.size).toBe(0);
     expect(moves().cut?.planets).toEqual([EARTH, MARS]);
+  });
+
+  it("says why a cut went when where it can go couldn't be read again", async () => {
+    await selectTwo();
+    moves().cutSelection();
+    mockedIpc.planetMoveTargets.mockRejectedValue(new Error("busy"));
+    moves().refresh();
+    await flush();
+    expect(moves().cut).toBeNull();
+    expect(useFileSessionStore.getState().error).toBe("busy");
   });
 
   it("drops a cut whose planets have left its system", async () => {

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Progress } from "../generated/Progress";
 import type { ScenarioOwners } from "../generated/ScenarioOwners";
+import type { SpecialSystems } from "../generated/SpecialSystems";
 
 vi.mock("../lib/visual/textures", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/visual/textures")>();
@@ -28,6 +29,7 @@ import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
 import { until } from "../test/wait";
 import { detail } from "../test/builders";
+import { ready, WAITING, failed } from "../lib/read";
 
 beforeEach(armGameData);
 afterEach(releaseGameData);
@@ -333,27 +335,27 @@ describe("initializers", () => {
   ];
 
   it("is a no-op without game data", async () => {
-    await useGameDataStore.getState().loadInitializers();
+    await useGameDataStore.getState().request("initializers");
     expect(mockedIpc.getInitializers).not.toHaveBeenCalled();
-    expect(useGameDataStore.getState().initializers).toBeNull();
+    expect(useGameDataStore.getState().initializers).toEqual(WAITING);
   });
 
   it("reads them once on first use and drops them on unload", async () => {
     mockedIpc.getInitializers.mockResolvedValue(INITIALIZERS);
     await useGameDataStore.getState().load();
-    expect(useGameDataStore.getState().initializers).toBeNull();
+    expect(useGameDataStore.getState().initializers).toEqual(WAITING);
     expect(mockedIpc.getInitializers).not.toHaveBeenCalled();
 
     await Promise.all([
-      useGameDataStore.getState().loadInitializers(),
-      useGameDataStore.getState().loadInitializers(),
+      useGameDataStore.getState().request("initializers"),
+      useGameDataStore.getState().request("initializers"),
     ]);
-    await useGameDataStore.getState().loadInitializers();
+    await useGameDataStore.getState().request("initializers");
     expect(mockedIpc.getInitializers).toHaveBeenCalledTimes(1);
-    expect(useGameDataStore.getState().initializers).toEqual(INITIALIZERS);
+    expect(useGameDataStore.getState().initializers).toEqual(ready(INITIALIZERS));
 
     await useGameDataStore.getState().unload();
-    expect(useGameDataStore.getState().initializers).toBeNull();
+    expect(useGameDataStore.getState().initializers).toEqual(WAITING);
   });
 
   it("a scenario reads them as it loads", async () => {
@@ -361,17 +363,36 @@ describe("initializers", () => {
     useFileSessionStore.setState({ kind: "scenario", capabilities: SCENARIO_CAPABILITIES });
     useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
     await useGameDataStore.getState().load();
-    await until(() => expect(useGameDataStore.getState().initializers).toEqual(INITIALIZERS));
+    await until(() =>
+      expect(useGameDataStore.getState().initializers).toEqual(ready(INITIALIZERS)),
+    );
+  });
+
+  it("asks once when they can't be read, and again when asked or reloaded", async () => {
+    mockedIpc.getInitializers.mockRejectedValue(new Error("busy"));
+    useFileSessionStore.setState({ kind: "scenario", capabilities: SCENARIO_CAPABILITIES });
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    await useGameDataStore.getState().load();
+    await until(() => expect(useGameDataStore.getState().initializers).toEqual(failed("busy")));
+    await flush();
+    expect(mockedIpc.getInitializers).toHaveBeenCalledTimes(1);
+    expect(useGameDataStore.getState().error).toBeNull();
+
+    mockedIpc.getInitializers.mockResolvedValue(INITIALIZERS);
+    const again = useGameDataStore.getState().request("initializers");
+    expect(useGameDataStore.getState().initializers).toEqual(WAITING);
+    await again;
+    expect(useGameDataStore.getState().initializers).toEqual(ready(INITIALIZERS));
   });
 
   it("another install reads them again", async () => {
     mockedIpc.getInitializers.mockResolvedValue(INITIALIZERS);
     await useGameDataStore.getState().load();
-    await useGameDataStore.getState().loadInitializers();
+    await useGameDataStore.getState().request("initializers");
 
     await useGameDataStore.getState().load("D:/Other/Stellaris");
-    expect(useGameDataStore.getState().initializers).toBeNull();
-    await useGameDataStore.getState().loadInitializers();
+    expect(useGameDataStore.getState().initializers).toEqual(WAITING);
+    await useGameDataStore.getState().request("initializers");
     expect(mockedIpc.getInitializers).toHaveBeenCalledTimes(2);
   });
 });
@@ -453,6 +474,36 @@ describe("save hooks", () => {
 
     mockedIpc.getScenarioOwners.mockRejectedValueOnce({ kind: "ipc", message: detail("boom") });
     await expect(useGameDataStore.getState().onDocumentOpened()).resolves.toBeUndefined();
+  });
+
+  it("keeps the newest answer when an older one lands after it", async () => {
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    let landOld!: (systems: SpecialSystems) => void;
+    let landNew!: (systems: SpecialSystems) => void;
+    mockedIpc.getSpecialSystems
+      .mockReturnValueOnce(new Promise((resolve) => (landOld = resolve)))
+      .mockReturnValueOnce(new Promise((resolve) => (landNew = resolve)));
+    const old = useGameDataStore.getState().refreshSpecial();
+    const newer = useGameDataStore.getState().refreshSpecial();
+    landOld({ ...SPECIAL, systems: [] });
+    await old;
+    expect(useGameDataStore.getState().specialPending, "the newer one is on its way").toBe(true);
+
+    landNew(SPECIAL);
+    await newer;
+    expect(useGameDataStore.getState().special.size).toBe(1);
+    expect(useGameDataStore.getState().specialPending).toBe(false);
+  });
+
+  it("drops an answer for a document closed since", async () => {
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    let land!: (systems: SpecialSystems) => void;
+    mockedIpc.getSpecialSystems.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
+    const reading = useGameDataStore.getState().refreshSpecial();
+    useGameDataStore.getState().onDocumentClosed();
+    land(SPECIAL);
+    await reading;
+    expect(useGameDataStore.getState().special.size).toBe(0);
   });
 
   it("onDocumentClosed drops the special systems and keeps the game data", async () => {

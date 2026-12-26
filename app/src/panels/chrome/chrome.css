@@ -425,6 +425,17 @@ button.master.init[aria-pressed="true"] {
   color: var(--fg-muted);
 }
 
+/* A heading that folds the list under it. */
+.menu-disclosure {
+  width: 100%;
+  background: none;
+  border: none;
+}
+
+.menu-disclosure:hover {
+  color: var(--fg);
+}
+
 /* The group's switch on its heading line: the key, then the pill that reads on, mixed or off. */
 .menu-section .master-pill {
   display: inline-flex;

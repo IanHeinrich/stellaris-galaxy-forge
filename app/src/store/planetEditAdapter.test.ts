@@ -19,6 +19,8 @@ import { useModifierPickerStore } from "./modifierPickerStore";
 import { bodiesEdits, planetEditAdapterFor } from "./planetEditAdapter";
 import { pickerTarget } from "../test/pickerTarget";
 import { described } from "../test/builders";
+import { flush } from "../test/flush";
+import { useGameDataStore } from "./gameDataStore";
 
 const BODY = { system: 4, id: 41 };
 const save = () => planetEditAdapterFor("save", BODY);
@@ -262,7 +264,7 @@ describe("a save body's rows", () => {
     let land!: (result: EditResult) => void;
     mockedIpc.applyOp.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
 
-    useModifierPickerStore.getState().openOn(target);
+    useModifierPickerStore.getState().open(target);
     const [goods] = modifierPickRows([GOODS], target.modifiers, null, () => "");
     const adding = useModifierPickerStore.getState().add(goods);
     const removing = target.edits.removeModifier(modifierRows(before, new Map())[0]);
@@ -279,11 +281,13 @@ describe("a save body's rows", () => {
   });
 
   it("reads the choices once per game data, sharing the picker's read", async () => {
+    useGameDataStore.setState({ status: "ready" });
     const page = holding(7, ALLOYS);
     reads(page);
     const target = pickerTarget(page);
     const [alloys] = modifierRows(page, new Map());
-    await useModifierPickerStore.getState().load(target);
+    useModifierPickerStore.getState().open(target);
+    await flush();
     expect(await target.edits.removeModifier(alloys)).toBe(true);
     expect(await target.edits.removeModifier(alloys)).toBe(true);
     expect(mockedIpc.getModifierChoices).toHaveBeenCalledTimes(1);

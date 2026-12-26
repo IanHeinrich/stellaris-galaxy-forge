@@ -20,6 +20,7 @@ import { PickerField } from "../../../../EditField";
 import { MODEL_TITLE } from "../../../../../lib/details/planetModel";
 import { CLASS_FIXED, CLASS_LOOK_NOTE } from "../../../../../lib/details/planetClass";
 import { STAR, WORLD, EMPIRE, armStarClasses, stars, landPage, render } from "../bodyPageFixture";
+import { ready } from "../../../../../lib/read";
 
 bindStores();
 
@@ -43,7 +44,7 @@ describe("a planet's model", () => {
   async function arm(over: Partial<PlanetPage> = {}): Promise<void> {
     await open("save");
     useGameDataStore.setState({
-      planetModels: MODELS,
+      planetModels: ready(MODELS),
       names: new Map([["pc_arctic", "Arctic World"]]),
     });
     await landPage(planetPage({ id: WORLD, class: "pc_arctic", ...over }));

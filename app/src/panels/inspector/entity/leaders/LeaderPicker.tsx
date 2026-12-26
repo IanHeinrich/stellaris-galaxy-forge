@@ -1,5 +1,6 @@
 import type { LeaderView } from "../../../../generated/LeaderView";
 import { t } from "../../../../lib/i18n";
+import { valueOf } from "../../../../lib/read";
 import {
   leaderPickChips,
   leaderPickRows,
@@ -111,7 +112,7 @@ function leaderItem(row: LeaderPickRow): PickerItem {
 function useNoCandidates() {
   const t = useT();
   const none = useLeaderPickerStore(
-    ({ choices }) => choices !== null && choices.failed !== true && choices.list.length === 0,
+    ({ choices }) => choices.kind === "ready" && choices.value.length === 0,
   );
   return none && <div className="muted">{t("entity.leader_picker.no_candidates")}</div>;
 }
@@ -142,6 +143,7 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefi
     open: (target) => useLeaderPickerStore.getState().open(target),
     useRows(choices, { country }) {
       const empire = useEmpireKind(country);
+      const unread = useLeaderPickerStore((s) => s.choices.kind === "failed");
       const paragons = useLeaderPickerStore((s) => s.paragons);
       const countries = useGalaxyStore((s) => s.countries);
       const players = useGalaxyStore((s) => s.galaxy?.player_countries ?? NO_PLAYERS);
@@ -151,20 +153,39 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefi
       const names = useGameDataStore((s) => s.names);
       return useTextMemo(
         () => {
-          if (choices === null) return null;
+          if (choices === null && !unread) return null;
           const empireName = (id: number) => countryNameIn(countries, id);
           const place = { country, empire, empireName, players, lCluster };
           return [
-            ...leaderPickRows(choices.list, empire, classes, traits),
-            ...paragonPickRows(paragons ?? [], place, classes, traits),
+            ...leaderPickRows(choices ?? [], empire, classes, traits),
+            ...paragonPickRows(valueOf(paragons) ?? [], place, classes, traits),
           ];
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps -- a candidate's name lands in `names`
-        [choices, paragons, country, empire, countries, players, lCluster, classes, traits, names],
+        [
+          choices,
+          unread,
+          paragons,
+          country,
+          empire,
+          countries,
+          players,
+          lCluster,
+          classes,
+          traits,
+          names,
+        ],
       );
     },
     sections: leaderPickSections,
     item: leaderItem,
     onAdd: (row) => void useLeaderPickerStore.getState().add(row),
     useControls: useNoCandidates,
+    useMore: () => [
+      {
+        read: useLeaderPickerStore((s) => s.paragons),
+        waiting: "entity.leader_picker.reading_paragons",
+        retry: useLeaderPickerStore((s) => s.readParagons),
+      },
+    ],
   };

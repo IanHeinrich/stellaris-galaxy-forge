@@ -17,14 +17,12 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/languageStore";
 import { HelpLink } from "../HelpLink";
 import { FilterField } from "../parts";
+import { Twisty } from "../Twisty";
 import "./chrome.css";
 import { EyeRow, Menu, MenuItem } from "./Menu";
 
 /** Above this many mods the menu offers a search box. */
 const MOD_SEARCH_MIN = 6;
-
-/** How many diagnostics the menu lists before it only counts the rest. */
-const DIAGNOSTIC_LIMIT = 20;
 
 function summaryTitle(summary: GameDataSummary): string {
   return t("chrome.game_data.summary_title", {
@@ -33,27 +31,38 @@ function summaryTitle(summary: GameDataSummary): string {
   });
 }
 
-/** What game data could not read or had to pick between, most recent load first. */
-function DiagnosticsSection({ diagnostics }: { diagnostics: DiagnosticView[] }) {
+/** The diagnostic for a definition several files give, which every playset has many of. */
+const OVERRIDE = "override";
+
+function DiagnosticRows({ diagnostics }: { diagnostics: DiagnosticView[] }) {
+  return (
+    <div className="menu-list">
+      {diagnostics.map((d, i) => (
+        <div key={`${d.kind}-${i}`} className="menu-item diag" title={messageText(d.message)}>
+          <span className="muted">{d.kind}</span>
+          <span>{messageText(d.message)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** What game data had to pick between, folded until asked for. */
+function OverridesSection({ overrides }: { overrides: DiagnosticView[] }) {
   const t = useT();
-  const shown = diagnostics.slice(0, DIAGNOSTIC_LIMIT);
-  const rest = diagnostics.length - shown.length;
+  const [open, setOpen] = useState(false);
   return (
     <>
-      <div className="menu-section">
-        {t("chrome.game_data.diagnostics", { count: String(diagnostics.length) })}
-      </div>
-      <div className="menu-list">
-        {shown.map((d, i) => (
-          <div key={`${d.kind}-${i}`} className="menu-item diag" title={messageText(d.message)}>
-            <span className="muted">{d.kind}</span>
-            <span>{messageText(d.message)}</span>
-          </div>
-        ))}
-      </div>
-      {rest > 0 && (
-        <div className="menu-note muted">{t("chrome.game_data.more", { count: String(rest) })}</div>
-      )}
+      <button
+        type="button"
+        className="menu-section menu-disclosure"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <Twisty open={open} />
+        {t("chrome.game_data.overrides", { count: String(overrides.length) })}
+      </button>
+      {open && <DiagnosticRows diagnostics={overrides} />}
     </>
   );
 }
@@ -166,7 +175,9 @@ export function GameDataPanel() {
 
   const install = summary?.install ?? installPath;
   const shownDir = userDirShown(summary, userDir);
-  const diagnostics = summary ? listedDiagnostics(summary.diagnostics) : [];
+  const listed = summary ? listedDiagnostics(summary.diagnostics) : [];
+  const overrides = listed.filter((d) => d.kind === OVERRIDE);
+  const diagnostics = listed.filter((d) => d.kind !== OVERRIDE);
   const title = summary ? summaryTitle(summary) : (error ?? undefined);
 
   return (
@@ -179,7 +190,7 @@ export function GameDataPanel() {
               <HelpLink place="gameData" topic={t("chrome.game_data.title")} dismiss={dismiss} />
             </div>
             <div className="menu-note">{install ?? t("chrome.game_data.none_found_yet")}</div>
-            {status === "error" && error && <div className="menu-note warn">{error}</div>}
+            {error && <div className="menu-note warn">{error}</div>}
             <div className="menu-section">{t(USER_DIR_LABEL)}</div>
             <div className="menu-note">
               {shownDir?.path ??
@@ -191,13 +202,16 @@ export function GameDataPanel() {
             )}
             {userDirRefusal && <div className="menu-note warn">{wordingText(userDirRefusal)}</div>}
             <div className="menu-rule" />
+            {summary && <ModsSection mods={summary.mods} />}
             {diagnostics.length > 0 && (
               <>
-                <DiagnosticsSection diagnostics={diagnostics} />
-                <div className="menu-rule" />
+                <div className="menu-section">
+                  {t("chrome.game_data.diagnostics", { count: String(diagnostics.length) })}
+                </div>
+                <DiagnosticRows diagnostics={diagnostics} />
               </>
             )}
-            {summary && <ModsSection mods={summary.mods} />}
+            {overrides.length > 0 && <OverridesSection overrides={overrides} />}
             <div className="menu-rule" />
             <EyeRow
               pressed={autoLoad === "on"}

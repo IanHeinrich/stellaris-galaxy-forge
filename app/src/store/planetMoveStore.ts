@@ -9,7 +9,8 @@ import type { PlanetMoveWarning } from "../generated/PlanetMoveWarning";
 import { documentCapabilities } from "../lib/capabilities";
 import type { SystemDetails } from "../generated/SystemDetails";
 import { bodyName } from "../lib/details/labels";
-import { t, type MessageRef } from "../lib/i18n";
+import { messageText, t, type MessageRef } from "../lib/i18n";
+import { failed, ready, valueOf, WAITING, type Read } from "../lib/read";
 import { movingBodies, placementAt, refusalLine, type MovedPlanet } from "../lib/planetMove";
 import { useDetailsStore } from "./detailsStore";
 import { applyOp } from "./editorEdits";
@@ -44,29 +45,27 @@ export interface PlanetCopy {
   from: number;
 }
 
-/** Where a planet may move as last read: its targets, or the failure to read them. */
-export type TargetsRead = { targets: PlanetMoveTargets } | { failed: true };
-
 /** Whether the selection can be cut now. */
 export type CutAvailability =
   | { kind: "none" }
   | { kind: "pending" }
+  | { kind: "failed"; message: string }
   | { kind: "refused"; reason: MessageRef }
   | { kind: "ready"; planets: readonly number[] };
 
 export interface PlanetMoveState {
-  /** Where the scene's body selection may move, fetched whenever it changes; null while on its way. */
-  selectionTargets: PlanetMoveTargets | null;
+  /** Where the scene's body selection may move, read whenever it changes. */
+  selectionTargets: Read<PlanetMoveTargets>;
   cut: PlanetCut | null;
   /** The copied planets. At most one of `cut` and `copy` is set: each replaces the other. */
   copy: PlanetCopy | null;
   /** The core's checks for destinations the cut's targets do not settle, by `checkKey`. */
-  checks: ReadonlyMap<string, PlanetMoveCheck>;
+  checks: ReadonlyMap<string, Read<PlanetMoveCheck>>;
   /**
    * The planet whose page offers its System field, and where it may move as last read. The last
-   * answer stays while the next is on its way; `read` is null only before the first.
+   * answer stays while the next is on its way.
    */
-  planetTargets: { planet: number; read: TargetsRead | null } | null;
+  planetTargets: { planet: number; read: Read<PlanetMoveTargets> } | null;
   /** The warnings the last move from a planet's page met, until the next edit, undo or redo. */
   lastMove: { planet: number; warnings: readonly PlanetMoveWarning[] } | null;
   /** Reads where planet `id` may move, and again after every edit, undo and redo; null stops. */
@@ -85,8 +84,8 @@ export interface PlanetMoveState {
    * still on its way is dropped too.
    */
   clearClipboard(): boolean;
-  /** Asks the core what a paste of the cut onto `to`, at `at` if given, would meet; null with no cut. */
-  checkPaste(to: number, at?: OrbitPlacement | null): Promise<PlanetMoveCheck | null>;
+  /** Asks the core what a paste of the cut onto `to`, at `at` if given, would meet, for `checks`. */
+  checkPaste(to: number, at?: OrbitPlacement | null): Promise<void>;
   /**
    * Moves the cut planets to `to` in one edit, a lone one at `at` if given, and the cut goes.
    * Two or more moved planets become the selection in `to`. In `to`'s view a lone one is
@@ -113,13 +112,13 @@ export interface PlanetMoveState {
    * its system goes.
    */
   refresh(): void;
-  /** Asks again where the scene's body selection may move, as it has changed. */
+  /** Asks again where the scene's body selection may move, as it has changed or couldn't be read. */
   followSelection(): void;
   /** Forgets what belonged to the open document, a copy on its way included. A copy made stays. */
   reset(): void;
 }
 
-const NO_CHECKS: ReadonlyMap<string, PlanetMoveCheck> = new Map();
+const NO_CHECKS: ReadonlyMap<string, Read<PlanetMoveCheck>> = new Map();
 
 /** The key a check for `to` and `at` is cached under. */
 export function checkKey(to: number, at?: OrbitPlacement | null): string {
@@ -199,10 +198,10 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
     ipc
       .planetMoveTargets([...selection.ids])
       .then((selectionTargets) => {
-        if (selectionAsk.is(ask)) set({ selectionTargets });
+        if (selectionAsk.is(ask)) set({ selectionTargets: ready(selectionTargets) });
       })
       .catch((e: unknown) => {
-        if (selectionAsk.is(ask)) console.warn("planet move targets", ipc.errorMessage(e));
+        if (selectionAsk.is(ask)) set({ selectionTargets: failed(ipc.errorMessage(e)) });
       });
   }
 
@@ -215,8 +214,10 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
         const left = targets.systems.some((s) => s.system === cut.from);
         set({ cut: left ? null : { ...cut, planets: targets.planets, targets } });
       })
-      .catch(() => {
-        if (cutAsk.is(ask) && get().cut === cut) set({ cut: null });
+      .catch((e: unknown) => {
+        if (!cutAsk.is(ask) || get().cut !== cut) return;
+        set({ cut: null });
+        useFileSessionStore.getState().setError(ipc.errorMessage(e));
       });
   }
 
@@ -225,11 +226,11 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
     ipc
       .planetMoveTargets([planet])
       .then((targets) => {
-        if (planetAsk.is(ask)) set({ planetTargets: { planet, read: { targets } } });
+        if (planetAsk.is(ask)) set({ planetTargets: { planet, read: ready(targets) } });
       })
       .catch((e: unknown) => {
-        console.warn("planet move targets", ipc.errorMessage(e));
-        if (planetAsk.is(ask)) set({ planetTargets: { planet, read: { failed: true } } });
+        const read = failed(ipc.errorMessage(e));
+        if (planetAsk.is(ask)) set({ planetTargets: { planet, read } });
       });
   }
 
@@ -245,7 +246,7 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
   }
 
   return {
-    selectionTargets: null,
+    selectionTargets: WAITING,
     cut: null,
     copy: null,
     checks: NO_CHECKS,
@@ -256,14 +257,13 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
       const selection = scene().bodySelection;
       const { selectionTargets } = get();
       const availability = cutAvailability(selection, selectionTargets);
-      if (availability.kind !== "ready" || selection === null || selectionTargets === null) {
-        return false;
-      }
+      const targets = valueOf(selectionTargets);
+      if (availability.kind !== "ready" || selection === null || targets === null) return false;
       cutAsk.next();
       cutMade.next();
       copyAsk.next();
       set({
-        cut: { planets: availability.planets, from: selection.system, targets: selectionTargets },
+        cut: { planets: availability.planets, from: selection.system, targets },
         copy: null,
         checks: NO_CHECKS,
       });
@@ -309,18 +309,15 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
 
     async checkPaste(to, at) {
       const { cut } = get();
-      if (cut === null) return null;
-      const known = pasteCheckOf(cut, get().checks, to, at);
-      if (known !== null) return known;
+      if (cut === null || pasteCheckOf(cut, get().checks, to, at).kind === "ready") return;
+      let check: Read<PlanetMoveCheck>;
       try {
-        const check = await ipc.planetMoveCheck([...cut.planets], to, at ?? null);
-        if (get().cut === cut) {
-          set({ checks: new Map([...get().checks, [checkKey(to, at), check]]) });
-        }
-        return check;
+        check = ready(await ipc.planetMoveCheck([...cut.planets], to, at ?? null));
       } catch (e) {
-        console.warn("planet move check", ipc.errorMessage(e));
-        return null;
+        check = failed(ipc.errorMessage(e));
+      }
+      if (get().cut === cut) {
+        set({ checks: new Map([...get().checks, [checkKey(to, at), check]]) });
       }
     },
 
@@ -366,7 +363,7 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
         set({ planetTargets: null });
         return;
       }
-      if (get().planetTargets?.planet !== id) set({ planetTargets: { planet: id, read: null } });
+      if (get().planetTargets?.planet !== id) set({ planetTargets: { planet: id, read: WAITING } });
       fetchPlanetTargets(id);
     },
 
@@ -380,7 +377,7 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
 
     followSelection() {
       selectionAsk.next();
-      set({ selectionTargets: null });
+      set({ selectionTargets: WAITING });
       fetchSelectionTargets();
     },
 
@@ -390,7 +387,7 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
       planetAsk.next();
       copyAsk.next();
       set({
-        selectionTargets: null,
+        selectionTargets: WAITING,
         cut: null,
         checks: NO_CHECKS,
         planetTargets: null,
@@ -403,13 +400,22 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
 /** Whether `selection` can be cut: `none` with nothing selected or on a document whose planets cannot move. */
 export function cutAvailability(
   selection: BodySelection | null,
-  selectionTargets: PlanetMoveTargets | null,
+  selectionTargets: Read<PlanetMoveTargets>,
 ): CutAvailability {
   if (selection === null || !planetsCanMove()) return { kind: "none" };
-  if (selectionTargets === null) return { kind: "pending" };
-  const reason = refusalLine(selectionTargets.refused);
+  if (selectionTargets.kind === "waiting") return { kind: "pending" };
+  if (selectionTargets.kind === "failed") return selectionTargets;
+  const targets = selectionTargets.value;
+  const reason = refusalLine(targets.refused);
   if (reason !== null) return { kind: "refused", reason };
-  return { kind: "ready", planets: selectionTargets.planets };
+  return { kind: "ready", planets: targets.planets };
+}
+
+/** Why Cut is off, for its tooltip; undefined while it isn't, or while the core is asked. */
+export function cutBlocked(availability: CutAvailability): string | undefined {
+  if (availability.kind === "refused") return messageText(availability.reason);
+  if (availability.kind !== "failed") return undefined;
+  return t("selection.bodies.targets_failed", { message: availability.message });
 }
 
 /**
@@ -418,7 +424,7 @@ export function cutAvailability(
  */
 export function cutPlanets(
   selection: BodySelection | null,
-  selectionTargets: PlanetMoveTargets | null,
+  selectionTargets: Read<PlanetMoveTargets>,
   read: SystemDetails | undefined,
 ): readonly number[] {
   const availability = cutAvailability(selection, selectionTargets);
@@ -429,26 +435,24 @@ export function cutPlanets(
 
 /**
  * What a paste of `cut` onto `to` meets, as far as is known without asking: a system the targets
- * list gives its warnings, a refused cut its refusal. Null means `checkPaste` has to ask.
+ * list gives its warnings, a refused cut its refusal. Waiting means `checkPaste` has to ask.
  */
 export function pasteCheckOf(
-  cut: PlanetCut | null,
-  checks: ReadonlyMap<string, PlanetMoveCheck>,
+  cut: PlanetCut,
+  checks: ReadonlyMap<string, Read<PlanetMoveCheck>>,
   to: number,
   at?: OrbitPlacement | null,
-): PlanetMoveCheck | null {
-  if (cut === null) return null;
+): Read<PlanetMoveCheck> {
   const refusal = refusalLine(cut.targets.refused);
-  if (refusal !== null) return { refusal, warnings: [] };
+  if (refusal !== null) return ready({ refusal, warnings: [] });
   const cached = checks.get(checkKey(to, at));
   if (cached) return cached;
-  if (at) return null;
-  const target = cut.targets.systems.find((s) => s.system === to);
-  return target ? { refusal: null, warnings: target.warnings } : null;
+  const target = at ? undefined : cut.targets.systems.find((s) => s.system === to);
+  return target ? ready({ refusal: null, warnings: target.warnings }) : WAITING;
 }
 
-/** Where planet `id` may move, read while a page shows it; null before the first answer. */
-export function usePlanetTargets(id: number): TargetsRead | null {
+/** Where planet `id` may move, read while a page shows it. */
+export function usePlanetTargets(id: number): Read<PlanetMoveTargets> {
   const shown = usePlanetMoveStore((s) => s.planetTargets);
   useEffect(() => {
     usePlanetMoveStore.getState().followPlanet(id);
@@ -457,24 +461,24 @@ export function usePlanetTargets(id: number): TargetsRead | null {
       if (moves.planetTargets?.planet === id) moves.followPlanet(null);
     };
   }, [id]);
-  return shown?.planet === id ? shown.read : null;
+  return shown?.planet === id ? shown.read : WAITING;
 }
 
 /**
- * What a paste of the cut onto `to` meets, for a menu: null with no cut, or while the core is
+ * What a paste of the cut onto `to` meets, for a menu: waiting with no cut, or while the core is
  * asked about a destination the cut's targets do not settle.
  */
-export function usePasteCheck(to: number, at?: OrbitPlacement | null): PlanetMoveCheck | null {
+export function usePasteCheck(to: number, at?: OrbitPlacement | null): Read<PlanetMoveCheck> {
   const cut = usePlanetMoveStore((s) => s.cut);
   const checks = usePlanetMoveStore((s) => s.checks);
   const radius = at?.radius;
   const angle = at?.angle;
   const check = useTextMemo(() => {
     const place = radius === undefined || angle === undefined ? null : { radius, angle };
-    return pasteCheckOf(cut, checks, to, place);
+    return cut === null ? WAITING : pasteCheckOf(cut, checks, to, place);
   }, [cut, checks, to, radius, angle]);
   useEffect(() => {
-    if (cut === null || check !== null) return;
+    if (cut === null || check.kind !== "waiting") return;
     const place = radius === undefined || angle === undefined ? null : { radius, angle };
     void usePlanetMoveStore.getState().checkPaste(to, place);
   }, [cut, check, to, radius, angle]);

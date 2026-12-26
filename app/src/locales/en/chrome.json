@@ -206,7 +206,7 @@
   "chrome.game_data.title": "Game data",
   "chrome.game_data.summary_title": "{install} · {mods}",
   "chrome.game_data.diagnostics": "Diagnostics · {count}",
-  "chrome.game_data.more": "{count} more",
+  "chrome.game_data.overrides": "Overrides · {count}",
   "chrome.game_data.mods": "Mods · {count}",
   "chrome.game_data.no_mods": "No mods",
   "chrome.game_data.mod_loaded": "loaded",

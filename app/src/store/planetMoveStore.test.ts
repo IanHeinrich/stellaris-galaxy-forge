@@ -27,6 +27,7 @@ import { cutAvailability } from "./planetMoveStore";
 import { useSceneStore } from "./sceneStore";
 import { until } from "../test/wait";
 import { flush } from "../test/flush";
+import { ready } from "../lib/read";
 
 beforeEach(armMoves);
 
@@ -257,7 +258,7 @@ describe("a planet page's System field", () => {
   it("reads where the planet may move, and again after an edit", async () => {
     moves().followPlanet(EARTH);
     await flush();
-    expect(moves().planetTargets).toEqual({ planet: EARTH, read: { targets: targets([EARTH]) } });
+    expect(moves().planetTargets).toEqual({ planet: EARTH, read: ready(targets([EARTH])) });
     expect(mockedIpc.planetMoveTargets).toHaveBeenLastCalledWith([EARTH]);
     mockedIpc.planetMoveTargets.mockClear();
 

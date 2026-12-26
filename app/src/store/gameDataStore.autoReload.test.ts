@@ -25,6 +25,8 @@ import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
 import { until } from "../test/wait";
 import { detail } from "../test/builders";
+import { ready as readyRead, WAITING } from "../lib/read";
+import { registry } from "./registryReads";
 
 beforeEach(armGameData);
 afterEach(releaseGameData);
@@ -94,14 +96,14 @@ describe("auto-reload", () => {
 
   it("a scenario saved into the install rereads the summary and the galaxy shapes alone", async () => {
     const changed = await ready();
-    useGameDataStore.setState({ galaxyShapes: [] });
+    useGameDataStore.setState({ galaxyShapes: readyRead([]) });
     const summary = { ...SUMMARY, generation: 2 };
     mockedIpc.gameDataSummary.mockResolvedValue(summary);
 
     changed({ ...CHANGED, registries: ["galaxy_options"] });
 
     await until(() => expect(useGameDataStore.getState().summary).toEqual(summary));
-    expect(useGameDataStore.getState().galaxyShapes).toBeNull();
+    expect(useGameDataStore.getState().galaxyShapes).toEqual(WAITING);
     await flush();
     expect(mockedIpc.getSpecialSystems).not.toHaveBeenCalled();
     expect(mockedIpc.getStarClasses).not.toHaveBeenCalled();
@@ -172,11 +174,11 @@ describe("auto-reload", () => {
   });
 
   it.each([
-    ["planet models", "getPlanetModels", "loadPlanetModels", "planetModels"],
-    ["landscapes", "getPlanetLandscapes", "loadPlanetLandscapes", "planetLandscapes"],
-    ["initializers", "getInitializers", "loadInitializers", "initializers"],
-    ["galaxy shapes", "getGalaxyShapes", "loadGalaxyShapes", "galaxyShapes"],
-  ] as const)("drops %s read before a rebuild", async (_name, ask, loader, field) => {
+    ["planet models", "getPlanetModels", "planetModels"],
+    ["landscapes", "getPlanetLandscapes", "planetLandscapes"],
+    ["initializers", "getInitializers", "initializers"],
+    ["galaxy shapes", "getGalaxyShapes", "galaxyShapes"],
+  ] as const)("drops %s read before a rebuild", async (_name, ask, field) => {
     const changed = await ready();
     let answer: (list: never[]) => void = () => {};
     mockedIpc[ask].mockImplementationOnce(
@@ -184,13 +186,46 @@ describe("auto-reload", () => {
     );
     mockedIpc.gameDataSummary.mockResolvedValue({ ...SUMMARY, generation: 2 });
 
-    const loading = useGameDataStore.getState()[loader]();
+    const loading = useGameDataStore.getState().request(field);
     changed(CHANGED);
     await until(() => expect(mockedIpc.getNames).toHaveBeenCalledWith(GALAXY_KEYS));
     answer([]);
     await loading;
 
-    expect(useGameDataStore.getState()[field]).toBeNull();
+    expect(useGameDataStore.getState()[field]).toEqual(WAITING);
+  });
+
+  it("is ready only with its registries, and looks at a change that came meanwhile", async () => {
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    let land!: (classes: never[]) => void;
+    mockedIpc.getStarClasses.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
+    const loading = useGameDataStore.getState().load();
+    await until(() => expect(listeners.changed).not.toBeNull());
+    await until(() => expect(mockedIpc.getStarClasses).toHaveBeenCalledTimes(1));
+    expect(useGameDataStore.getState().status).toBe("loading");
+
+    mockedIpc.gameDataSummary.mockResolvedValue({ ...SUMMARY, generation: 5 });
+    listeners.changed!({ ...CHANGED, version: 5 });
+    await flush();
+    expect(mockedIpc.gameDataSummary).not.toHaveBeenCalled();
+
+    land([]);
+    await loading;
+    expect(useGameDataStore.getState().status).toBe("ready");
+    await until(() => expect(useGameDataStore.getState().summary?.generation).toBe(5));
+    expect(mockedIpc.getStarClasses).toHaveBeenCalledTimes(2);
+  });
+
+  it("answers what waited for a list with the one the rebuild gives", async () => {
+    const changed = await ready();
+    mockedIpc.getModifierChoices.mockReturnValueOnce(new Promise(() => undefined));
+    mockedIpc.gameDataSummary.mockResolvedValue({ ...SUMMARY, generation: 2 });
+    const choices = registry("modifierChoices");
+    await flush();
+    mockedIpc.getModifierChoices.mockResolvedValue([]);
+    changed(CHANGED);
+    expect(await choices).toEqual([]);
+    expect(mockedIpc.getModifierChoices).toHaveBeenCalledTimes(2);
   });
 
   it("an abandoned tail leaves no spinner behind", async () => {

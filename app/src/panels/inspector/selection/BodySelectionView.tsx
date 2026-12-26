@@ -3,7 +3,7 @@ import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { bodyClassName } from "../../../lib/details/labels";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { capabilityFor } from "../../../lib/entities";
-import { messageText, t } from "../../../lib/i18n";
+import { t } from "../../../lib/i18n";
 import type { Names } from "../../../lib/names";
 import { copyLabel, cutHint, cutLabel, movingBodies, selectionLine } from "../../../lib/planetMove";
 import { useDetailsStore } from "../../../store/detailsStore";
@@ -12,8 +12,14 @@ import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { bodyEntry, useInspectorStore, type Entry } from "../../../store/inspectorStore";
 import { useT } from "../../../store/languageStore";
-import { cutAvailability, cutPlanets, usePlanetMoveStore } from "../../../store/planetMoveStore";
+import {
+  cutAvailability,
+  cutBlocked,
+  cutPlanets,
+  usePlanetMoveStore,
+} from "../../../store/planetMoveStore";
 import { useSceneStore, type BodySelection } from "../../../store/sceneStore";
+import { ReadLine } from "../../ReadLine";
 import { useSystemBodyNamer } from "../../useBodyName";
 import { DrillLink, Empty, Section } from "../parts";
 import { BodySelectionFields } from "./BodySelectionFields";
@@ -109,6 +115,7 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
   const selectionTargets = usePlanetMoveStore((s) => s.selectionTargets);
   const cut = usePlanetMoveStore((s) => s.cut);
   const cutSelection = usePlanetMoveStore((s) => s.cutSelection);
+  const followSelection = usePlanetMoveStore((s) => s.followSelection);
   const cancelCut = usePlanetMoveStore((s) => s.cancelCut);
   const copySelection = usePlanetMoveStore((s) => s.copySelection);
   const copies = useFileSessionStore((s) => documentCapabilities(s).add_bodies);
@@ -195,7 +202,7 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
             <button
               type="button"
               disabled={availability.kind !== "ready"}
-              title={availability.kind === "refused" ? messageText(availability.reason) : undefined}
+              title={cutBlocked(availability)}
               onClick={() => cutSelection()}
             >
               {cutLabel(taken.map((id) => ({ name: nameOf(id), moon: bodyOf(id)?.moon === true })))}
@@ -209,6 +216,15 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
             </button>
           )}
         </div>
+        {!isCut && selectionTargets.kind === "failed" && (
+          <ReadLine
+            read={selectionTargets}
+            waiting=""
+            failed={(message) => t("selection.bodies.targets_failed", { message })}
+            className="muted ins-hint"
+            onRetry={followSelection}
+          />
+        )}
         <div className="muted ins-hint">{cutHint(isCut)}</div>
       </Section>
       {editsBodies && kind !== null && (

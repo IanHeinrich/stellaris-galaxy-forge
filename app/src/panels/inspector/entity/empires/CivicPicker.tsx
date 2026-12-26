@@ -67,7 +67,7 @@ export const CIVIC_PICKER: PickerKind<
       () =>
         choices === null
           ? null
-          : civicPickRows(target.view, new Map(choices.list.map((def) => [def.key, def]))),
+          : civicPickRows(target.view, new Map(choices.map((def) => [def.key, def]))),
       [choices, target.view],
     ),
   sections: civicPickSections,

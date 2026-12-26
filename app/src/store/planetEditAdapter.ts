@@ -44,7 +44,7 @@ import type { OpSource } from "./editorEdits";
 import { applyOp } from "./editorEdits";
 import { planetPageKey, useEntityStore } from "./entityStore";
 import { useFileSessionStore } from "./fileSessionStore";
-import { modifierChoices } from "./modifierPickerStore";
+import { registry } from "./registryReads";
 import { SAVE_BODY_OPS, type SaveRowRefs } from "./planetEditAdapter.save";
 
 export type { SaveRowRefs };
@@ -149,7 +149,10 @@ function apply(op: OpSource | null): Promise<boolean> {
  */
 function removalOf<R extends RowRefs>(ops: BodyOps<R>, body: number, ref: R["modifier"]): OpSource {
   return async () => {
-    const [has, choices] = await Promise.all([ops.heldModifiers(body), modifierChoices()]);
+    const [has, choices] = await Promise.all([
+      ops.heldModifiers(body),
+      registry("modifierChoices"),
+    ]);
     return ops.removeModifier(body, ref, has, choices);
   };
 }
@@ -360,13 +363,13 @@ export function bodiesEdits(
       send(() => planAdd(choice, days, choice.view.name || choice.view.key)),
     fillModifier: (row) =>
       send(async () =>
-        planAdd(pickOf(row, await modifierChoices()), null, row.view?.name || row.key),
+        planAdd(pickOf(row, await registry("modifierChoices")), null, row.view?.name || row.key),
       ),
     removeModifier: (row) =>
       send(async () => {
         const [held, choices] = await Promise.all([
           Promise.all(bodies.map(async (b) => [b.id, await ops.heldModifiers(b.id)] as const)),
-          modifierChoices(),
+          registry("modifierChoices"),
         ]);
         const has = new Map(held);
         return planRemoveModifier(bodies, row.key, row.view?.name || row.key, where, (b, ref) =>

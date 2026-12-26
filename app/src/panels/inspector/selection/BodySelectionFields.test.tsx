@@ -298,7 +298,7 @@ describe("several selected bodies' modifiers", () => {
     const [row] = modifierPickRows([choice], target.modifiers, null, () => "", target.spread);
     expect(row.lacking).toBe(3);
 
-    useModifierPickerStore.getState().openOn(target);
+    useModifierPickerStore.getState().open(target);
     await useModifierPickerStore.getState().add(row);
     expect(sent()).toEqual({
       type: "Batch",

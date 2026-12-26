@@ -1,12 +1,15 @@
-import { Fragment, useEffect } from "react";
+import { Fragment } from "react";
 import type { HeaderField } from "../../../generated/HeaderField";
 import { issueMessage, type AppIssue } from "../../../lib/issues";
 import type { MessageKey } from "../../../lib/i18n";
+import { valueOf } from "../../../lib/read";
 import { applyOp } from "../../../store/editorEdits";
 import { useFeZoneFitStore } from "../../../store/feZoneEdits";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { updateEmpireCounts } from "../../../store/headerEdits";
 import { useT } from "../../../store/languageStore";
+import { requestRegistry, useRegistry } from "../../../store/registryReads";
+import { ReadLine } from "../../ReadLine";
 import { Section } from "../parts";
 import {
   LOAD_SHAPES_HINT,
@@ -44,9 +47,8 @@ function SetupRow({ view }: { view: SetupView }) {
 function ShapesRow({ header }: { header: readonly HeaderField[] }) {
   const t = useT();
   const ready = useGameDataStore((s) => s.status === "ready");
-  const shapes = useGameDataStore((s) => s.galaxyShapes);
-  // Reading the install again once game data is ready is what fills the list in.
-  useEffect(() => void useGameDataStore.getState().loadGalaxyShapes(), [ready]);
+  const read = useRegistry("galaxyShapes");
+  const shapes = valueOf(read);
   const choices = shapeChoices(header, shapes);
   return (
     <>
@@ -72,7 +74,15 @@ function ShapesRow({ header }: { header: readonly HeaderField[] }) {
           ))}
         </div>
       </div>
-      {shapes === null && <div className="muted ins-hint">{t(LOAD_SHAPES_HINT)}</div>}
+      {!ready && <div className="muted ins-hint">{t(LOAD_SHAPES_HINT)}</div>}
+      {ready && (
+        <ReadLine
+          read={read}
+          waiting={t("galaxy.shapes.reading")}
+          className="muted ins-hint"
+          onRetry={() => requestRegistry("galaxyShapes")}
+        />
+      )}
       {!choices.some((choice) => choice.ticked) && (
         <div className="ins-warn">{t(NO_SHAPES_HINT)}</div>
       )}

@@ -32,6 +32,7 @@ import { useSceneStore } from "./sceneStore";
 import { useScriptsStore } from "./scriptsStore";
 import { symmetricOp, symmetricSeat } from "./symmetricEdits";
 import { useWatchlistStore } from "./watchlistStore";
+import { listing } from "../lib/details/listing";
 
 /**
  * An op, or what builds it inside the queue once every edit queued before it has landed; a
@@ -438,9 +439,9 @@ async function reclassify(): Promise<void> {
   const alive = () => reclassification.is(mine);
   if (!alive()) return;
   const data = useGameDataStore.getState();
-  await data.refreshSpecial(alive);
+  await data.refreshSpecial();
   if (!alive()) return;
-  await data.refreshScenarioOwners(alive);
+  await data.refreshScenarioOwners();
 }
 
 /** What an edit touched: the systems it re-projected and the details it staled. */
@@ -456,14 +457,7 @@ function showsTouched(touched: Set<number>, detailsStale: number[]): boolean {
   const home = refHome(stack[stack.length - 1].ref);
   if (home === null) return false;
   if ("systems" in home) return home.systems.some((id) => touched.has(id));
-  const owner = owningSystem(home.listedIn, home.id);
+  const { details } = useDetailsStore.getState();
+  const owner = listing(details, home.listedIn, home.id)?.system ?? null;
   return owner === null ? detailsStale.length > 0 : detailsStale.includes(owner);
-}
-
-/** The system whose cached details list `id` under `listedIn`, or null while they are not cached. */
-function owningSystem(listedIn: "fleets_present" | "megastructures", id: number): number | null {
-  for (const details of useDetailsStore.getState().details.values()) {
-    if (details[listedIn].some((m) => m.id === id)) return details.id;
-  }
-  return null;
 }

@@ -34,7 +34,7 @@ import { useMapChromeStore } from "./mapChromeStore";
 import { rereadOpenScreen, startOpenScreen } from "./openScreenStore";
 import { usePaintModStore } from "./paintModStore";
 import { usePlanetMoveStore } from "./planetMoveStore";
-import { galaxyShown, outcomeInView, usePrepareStore } from "./prepareStore";
+import { outcomeInView, usePrepareStore } from "./prepareStore";
 import { DOCUMENT_SCOPED, GAME_DATA_SCOPED } from "./resetScopes";
 import { currentBarMode, sceneSystem, useSceneStore, type BodySelection } from "./sceneStore";
 import {
@@ -111,21 +111,20 @@ function followExportProfile(): void {
 
 // The Prepare preview counts what its choices would change in the document as it stands. An edit,
 // undo or redo marks it stale at once and reads it again once the edits settle, and another
-// document or other game data reads it again, but only while the Galaxy page is in view: a page
-// out of view keeps its last count until it is shown. A save just taken into a scenario shows the
-// Galaxy page with the section open.
+// document or other game data reads it again, but only while the section can be seen: `showOutcome`
+// reads it once it is opened. A save just taken into a scenario shows the Galaxy page with the
+// section open.
 function followPrepare(): void {
   const prepare = () => usePrepareStore.getState();
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let pending = false;
   const cancel = () => {
     if (timer !== null) clearTimeout(timer);
     timer = null;
   };
   const refresh = () => {
     cancel();
-    pending = !galaxyShown();
-    if (!pending) void prepare().refresh();
+    if (outcomeInView()) void prepare().refresh();
+    else prepare().outdate();
   };
   const settle = () => {
     cancel();
@@ -143,15 +142,6 @@ function followPrepare(): void {
   });
   useGameDataStore.subscribe((state, previous) => {
     if (state.status !== previous.status || state.version !== previous.version) refresh();
-  });
-  const shown = () => {
-    if (pending && timer === null && galaxyShown()) refresh();
-  };
-  useInspectorStore.subscribe((state, previous) => {
-    if (state.stack !== previous.stack) shown();
-  });
-  useLayoutStore.subscribe((state, previous) => {
-    if (state.tab !== previous.tab || state.collapsed !== previous.collapsed) shown();
   });
   followOutcome();
 }
@@ -728,13 +718,15 @@ function followPlacedRows(): void {
 function followScenarioInitializers(): void {
   const read = (): void => {
     if (!documentCapabilities(useFileSessionStore.getState()).scripts) return;
-    void useGameDataStore.getState().loadInitializers();
+    const { initializers, request } = useGameDataStore.getState();
+    if (initializers.kind === "waiting") void request("initializers");
   };
   useFileSessionStore.subscribe((state, previous) => {
     if (state.capabilities !== previous.capabilities) read();
   });
   useGameDataStore.subscribe((state, previous) => {
-    if (state.status !== previous.status || state.initializers !== previous.initializers) read();
+    const reloaded = state.status !== previous.status || state.version !== previous.version;
+    if (reloaded || state.initializers !== previous.initializers) read();
     if (state.initializers !== previous.initializers) noteInitializerLimits();
   });
 }

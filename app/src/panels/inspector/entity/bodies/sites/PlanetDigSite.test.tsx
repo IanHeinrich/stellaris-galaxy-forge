@@ -14,6 +14,7 @@ import { PICKER_HEIGHT } from "../../picker/PickerMenu";
 import { drawnBy, drawnButton } from "../../../../../test/drawn";
 import { mockedIpc } from "../../../../../test/ipc";
 import { WORLD, pickerTarget, landPage, render, OLBERS } from "../bodyPageFixture";
+import { ready } from "../../../../../lib/read";
 
 bindStores();
 
@@ -119,7 +120,7 @@ describe("a planet's archaeological site", () => {
 
     useDigSitePickerStore.setState({
       target: pickerTarget(OLBERS),
-      choices: { body: "", list: SITE_TYPES },
+      choices: ready(SITE_TYPES),
       chip: "Events",
     });
     const html = drawnBy(() => render(WORLD));

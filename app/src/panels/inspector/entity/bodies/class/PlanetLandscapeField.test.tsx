@@ -12,6 +12,7 @@ import { mockedIpc } from "../../../../../test/ipc";
 import { PickerField } from "../../../../EditField";
 import { land, open, resetStores } from "../../../inspectorFixture";
 import { STAR, WORLD, armStarClasses, landPage, render, stars } from "../bodyPageFixture";
+import { ready } from "../../../../../lib/read";
 
 bindStores();
 
@@ -36,7 +37,7 @@ describe("a body's landscape", () => {
   async function arm(over: Partial<PlanetPage> = {}): Promise<void> {
     await open("save");
     useGameDataStore.setState({
-      planetLandscapes: LANDSCAPES,
+      planetLandscapes: ready(LANDSCAPES),
       names: new Map([
         ["pc_arctic", "Arctic World"],
         ["pc_ringworld_tech", "Ring World Section"],

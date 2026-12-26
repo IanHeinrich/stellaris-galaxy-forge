@@ -22,6 +22,7 @@ import { stubPrefs } from "../../test/prefs";
 import { openWith } from "../../test/session";
 import { GroupTree, type GroupTreeProps } from "../browseDialog/GroupTree";
 import { StarPicker } from "./StarPicker";
+import { ready } from "../../lib/read";
 
 stubPrefs(new Map());
 
@@ -59,9 +60,9 @@ function load() {
     status: "ready",
     starClasses: new Map(VIEWS.map((v) => [v.key, v])),
     names: NAMES,
-  });
-  useGeneratorStore.setState({
-    starClasses: VIEWS.map(({ key }) => ({ key, label: LABELS[key], odds: 1, randomOdds: 1 })),
+    rolledStarClasses: ready(
+      VIEWS.map(({ key }) => ({ key, label: LABELS[key], odds: 1, randomOdds: 1 })),
+    ),
   });
 }
 
@@ -109,11 +110,11 @@ describe("the star picker", () => {
 
   it("says what a rolled system holds, and nothing of the kind for a star that only changes", () => {
     useGeneratorStore.setState({
-      picks: {
+      picks: ready({
         random: pickSummary(),
         star_classes: [{ key: "sc_o", name: "Class O", summary: pickSummary() }],
         special: [],
-      } as never,
+      } as never),
     });
     openOne(ROLLED, "sc_o");
     expect(html()).toContain("browse-fact");

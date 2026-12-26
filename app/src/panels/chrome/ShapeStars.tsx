@@ -1,14 +1,16 @@
 import { useMemo } from "react";
 import { t } from "../../lib/i18n";
+import { valueOf } from "../../lib/read";
 import { MIX_CLASS_HINT, SHAPE_OPTIONS } from "../../lib/shapes/shapeCopy";
 import { firstMix, otherTicked, withTicks } from "../../lib/shapes/starList";
 import type { StarChoice } from "../../lib/shapes/stars";
-import { useGeneratorStore, type GeneratorStarClass } from "../../store/generatorStore";
+import { type GeneratorStarClass } from "../../store/generatorStore";
 import { useT } from "../../store/languageStore";
+import { requestRegistry, useRegistry } from "../../store/registryReads";
 import { useToolStore } from "../../store/toolStore";
+import { ReadLine } from "../ReadLine";
 import { Select, type SelectChoice } from "../Select";
 import { useOpenStarPicker, useRegularStar } from "../starPicker/useMoreStars";
-import { useGeneratorData } from "../useGeneratorData";
 import { useStarClassLabel } from "../useStarClassLabel";
 import { CheckOption } from "./toolFields";
 
@@ -101,8 +103,8 @@ function MixBoxes({ classes, ticked }: { classes: readonly OfferedStar[]; ticked
  */
 export function StarsRow({ stars }: { stars: StarChoice }) {
   const t = useT();
-  useGeneratorData();
-  const rolled = useGeneratorStore((s) => s.starClasses);
+  const read = useRegistry("rolledStarClasses");
+  const rolled = valueOf(read);
   const setShapeStars = useToolStore((s) => s.setShapeStars);
   const regular = useRegularStar("rolled");
   const openPicker = useOpenStarPicker();
@@ -113,6 +115,9 @@ export function StarsRow({ stars }: { stars: StarChoice }) {
   );
   const short = classes?.filter((c) => c.regular || c.key === chosen) ?? [];
   const label = useStarClassLabel(short.map((c) => c.key));
+  if (read.kind === "failed") {
+    return <ReadLine read={read} waiting="" onRetry={() => requestRegistry("rolledStarClasses")} />;
+  }
   if (classes === null) return null;
   const listed = short.map((c) => ({ ...c, label: label(c.key, c.label) }));
   const options = starOptions(classes, listed, stars);

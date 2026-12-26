@@ -11,6 +11,7 @@ import type { SystemNode } from "../../generated/SystemNode";
 import type { TakenBy } from "../../generated/TakenBy";
 import { templateName } from "../names";
 import { jumpsFrom, jumpsText } from "../planetMove";
+import type { Read } from "../read";
 import { t, type MessageKey } from "../i18n";
 import { listed } from "../text";
 import type { PrecursorChoice } from "./precursors";
@@ -157,9 +158,8 @@ export function planetOptions(planets: readonly PrecursorPlanetChoice[]): Planet
   });
 }
 
-/** The planets a precursor's start can go on as read, or why the read failed. */
-export type PlanetsRead =
-  { kind: "read"; planets: readonly PrecursorPlanetChoice[] } | { kind: "failed"; message: string };
+/** The planets a precursor's start can go on. */
+export type PlanetsRead = Read<readonly PrecursorPlanetChoice[]>;
 
 /** The Planet row's label: what the start places on the planet. */
 export function placeLabel(places: PrecursorPlaces): string {
@@ -200,27 +200,27 @@ export const CHOOSE_PLANET: MessageKey = "edits.precursors.choose_planet";
  * row's first; null while reading, after a failed read, or where no planet can take it.
  */
 export function chosenPlanet(
-  read: PlanetsRead | null,
+  read: PlanetsRead,
   picked: number | null,
   system: number | null,
 ): number | null {
-  if (read?.kind !== "read") return null;
-  const free = read.planets.some((p) => p.body === picked && p.refused === undefined);
-  return free ? picked : defaultPlanet(read.planets, system);
+  if (read.kind !== "ready") return null;
+  const free = read.value.some((p) => p.body === picked && p.refused === undefined);
+  return free ? picked : defaultPlanet(read.value, system);
 }
 
 /** Why Give can't be clicked yet for precursor `name`, whose start places `places`; null when it can. */
 export function giveBlocked(
-  read: PlanetsRead | null,
+  read: PlanetsRead,
   body: number | null,
   name: string,
   places: PrecursorPlaces,
 ): string | null {
-  if (read === null) return t(READING_PLANETS);
+  if (read.kind === "waiting") return t(READING_PLANETS);
   if (read.kind === "failed") return t(PLANETS_FAILED);
   if (body !== null) return null;
-  if (read.planets.length === 0) return t("edits.precursors.no_planet_takes_it", { name });
-  if (read.planets.every((p) => p.refused !== undefined)) {
+  if (read.value.length === 0) return t("edits.precursors.no_planet_takes_it", { name });
+  if (read.value.every((p) => p.refused !== undefined)) {
     return t(
       places.kind === "anomaly"
         ? "edits.precursors.every_planet_has_anomaly"

@@ -4,11 +4,9 @@ import { addBodyAt } from "./bodyEdits";
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
 import { loadGameData } from "./gameDataFixture";
 import { useGameDataStore } from "./gameDataStore";
-import { useGeneratorStore } from "./generatorStore";
 import { useInspectorStore } from "./inspectorStore";
 import { editResult } from "./fixture";
 import { mockedIpc } from "../test/ipc";
-import { until } from "../test/wait";
 import { detail } from "../test/builders";
 
 beforeEach(async () => {
@@ -69,16 +67,5 @@ describe("adding a planet or moon to a save system", () => {
     expect(await addBodyAt(0, at)).toBe(false);
     expect(mockedIpc.addBody).not.toHaveBeenCalled();
     expect(sessionError()).toBe("Load game data to add a planet or moon.");
-  });
-
-  it("reads the classes a planet and a moon may take once per loaded game data", async () => {
-    const desert = { key: "pc_desert", name: "Desert", min_size: 10, max_size: 25 };
-    const barren = { key: "pc_barren", name: "Barren", min_size: 5, max_size: 8 };
-    mockedIpc.getBodyClasses.mockImplementation(async (moon) => (moon ? [barren] : [desert]));
-    useGeneratorStore.getState().requestBodyClasses();
-    useGeneratorStore.getState().requestBodyClasses();
-    await until(() => expect(useGeneratorStore.getState().moonClasses).toEqual([barren]));
-    expect(useGeneratorStore.getState().planetClasses).toEqual([desert]);
-    expect(mockedIpc.getBodyClasses).toHaveBeenCalledTimes(2);
   });
 });

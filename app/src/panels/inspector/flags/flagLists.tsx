@@ -70,5 +70,5 @@ export function useFlagTemplates(level: FlagLevel): (name: string) => string | n
   useEffect(() => {
     if (ready) requestTemplates(level);
   }, [ready, requestTemplates, level]);
-  return (name) => (templates === undefined ? null : flagTemplate(name, templates));
+  return (name) => (templates?.kind === "ready" ? flagTemplate(name, templates.value) : null);
 }

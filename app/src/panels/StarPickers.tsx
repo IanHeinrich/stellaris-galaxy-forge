@@ -3,9 +3,9 @@ import type { StarClassView } from "../generated/StarClassView";
 import type { StarType } from "../generated/StarType";
 import { eachStarKeys, joinStarNames } from "../lib/details/starBody";
 import { shortStarNames, starTypeName } from "../lib/multiStar";
+import { valueOf } from "../lib/read";
 import { useGameDataStore } from "../store/gameDataStore";
 import { useT, useTextMemo } from "../store/languageStore";
-import { useGeneratorStore } from "../store/generatorStore";
 import { IconPicker, type IconPickerItem } from "./IconPicker";
 import { StarArt } from "./StarDiagram";
 import { useShortStarItems } from "./starPicker/useMoreStars";
@@ -130,7 +130,7 @@ export function MapIconPicker({
     [starClasses],
   );
   const rows = useStarClassItems(choices);
-  const starTypes = useGeneratorStore((s) => s.starTypes);
+  const starTypes = useGameDataStore((s) => valueOf(s.starTypes));
   const short = useMemo(() => shortStarNames(starTypes ?? [], true), [starTypes]);
   const tagged = rows.map((row): IconPickerItem => {
     const view = starClasses.get(row.key);

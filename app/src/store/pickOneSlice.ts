@@ -3,8 +3,6 @@ import { pickerSlice, stillOn, type ChoicesSource, type PickerState } from "./pi
 
 /** A picker for something a planet holds one of: an add closes it. */
 export interface PickOneState<C extends string, T, Row> extends PickerState<C, T> {
-  /** Opens on `target` and reads what it offers. */
-  open(target: PickerTarget): void;
   /** Adds `row` to the open body, then closes the picker. */
   add(row: Row): Promise<void>;
 }
@@ -21,11 +19,6 @@ export function pickOneSlice<C extends string, T, Row>(
 ): PickOneState<C, T, Row> {
   return {
     ...pickerSlice<C, T>(set, get, source),
-
-    open(target) {
-      get().openOn(target);
-      get().load(target);
-    },
 
     async add(row) {
       const target = get().target;

@@ -10,7 +10,6 @@ import { addLeaderTraitOp, type TraitChip } from "../lib/leaders/leaderTraits";
 import { addSpeciesTraitOp, type SpeciesTraitChip } from "../lib/leaders/speciesTraits";
 import { applyOp } from "./editorEdits";
 import { useGameDataStore } from "./gameDataStore";
-import { useOpCheckStore } from "./opCheckStore";
 import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
 
 /** The leader a picked trait goes to. */
@@ -31,7 +30,6 @@ export interface TraitPickerState<C extends string, V, G extends PickTarget> ext
   V,
   G
 > {
-  open(target: G): void;
   /** Gives the open target `row`'s trait, and says so until the next edit, undo or redo. */
   add(row: { view: V; label: string }): Promise<void>;
 }
@@ -39,33 +37,20 @@ export interface TraitPickerState<C extends string, V, G extends PickTarget> ext
 function traitPicker<C extends string, V, G extends PickTarget>(source: {
   read(): Iterable<V>;
   op(target: G, view: V): Op;
-  loggedAs: string;
 }) {
   return create<TraitPickerState<C, V, G>>((set, get) => ({
     ...pickerSlice<C, V, G>(set, get, {
-      keyOf: () => "traits",
+      keyOf: () => "",
       read: () => Promise.resolve([...source.read()]),
-      loggedAs: source.loggedAs,
       addTakesRow: true,
     }),
-
-    open(target) {
-      get().openOn(target);
-      void get().load(target);
-    },
 
     async add(row) {
       const target = get().target;
       if (target === null) return;
       const applied = await applyOp(source.op(target, row.view));
       if (!applied || !stillOn(get(), target)) return;
-      const { edits } = useOpCheckStore.getState();
-      set({ added: t("entity.trait_picker.added", { name: row.label }) });
-      const stop = useOpCheckStore.subscribe((now) => {
-        if (now.edits === edits) return;
-        stop();
-        set({ added: null });
-      });
+      get().say(t("entity.trait_picker.added", { name: row.label }));
     },
   }));
 }
@@ -73,7 +58,6 @@ function traitPicker<C extends string, V, G extends PickTarget>(source: {
 export const useTraitPickerStore = traitPicker<TraitChip, LeaderTraitView, TraitTarget>({
   read: () => useGameDataStore.getState().leaderTraits.values(),
   op: ({ leader }, view) => addLeaderTraitOp(leader.id, view),
-  loggedAs: "leader trait choices",
 });
 
 export const useSpeciesTraitPickerStore = traitPicker<
@@ -83,5 +67,4 @@ export const useSpeciesTraitPickerStore = traitPicker<
 >({
   read: () => useGameDataStore.getState().speciesTraits.values(),
   op: ({ species }, view) => addSpeciesTraitOp(species.id, view.key),
-  loggedAs: "species trait choices",
 });

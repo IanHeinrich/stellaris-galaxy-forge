@@ -24,6 +24,7 @@ import { MapIconPicker, StarSlot } from "../../StarPickers";
 import { useShortStarItems } from "../../starPicker/useMoreStars";
 import type { StarOffer } from "../../../store/starPickerStore";
 import { rebuildSystem, renameAddedSystem, rerollSystem } from "../../../store/systemAddEdits";
+import { ReadLine } from "../../ReadLine";
 
 /** The added system's star is any the generator rolls. */
 const ROLLED: StarOffer = { kind: "rolled" };
@@ -70,9 +71,9 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
   const deletesHeld = useCanEdit("delete_systems");
   const views = useGameDataStore((s) => s.starClasses);
   const names = useGameDataStore((s) => s.names);
-  const { gameData, picks, stars: classes } = useGeneratorData();
+  const { gameData, picks, stars: classes, ...generator } = useGeneratorData();
   const special = specialFor(picks, system.initializer)?.label;
-  const { arrangements, starTypes } = useStarData();
+  const { arrangements, starTypes, ...starData } = useStarData();
   const { stars, arrangement, planets } = useAddedStars(system, arrangements);
   const filed = useGeneratorStore((s) => s.filed);
   const built = arrangement !== null && stars.length === arrangement.stars ? arrangement : null;
@@ -154,6 +155,12 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
           onCommit={(name) => void renameAddedSystem(system.id, name)}
         />
       </EditRow>
+      {generator.read.kind === "failed" && (
+        <ReadLine read={generator.read} waiting="" onRetry={generator.retry} />
+      )}
+      {starData.read.kind === "failed" && (
+        <ReadLine read={starData.read} waiting="" onRetry={starData.retry} />
+      )}
       {offersArrangement && arrangements !== null && arrangements.length > 0 && (
         <EditRow label={t("system.added.arrangement")}>
           <PickerField

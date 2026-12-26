@@ -10,16 +10,19 @@ import {
   starClassRows,
 } from "../../lib/details/starClass";
 import type { Rect } from "../../lib/menuAim";
+import { ready, valueOf } from "../../lib/read";
 import { chosenStars, withTicks } from "../../lib/shapes/starList";
 import type { NewSystems } from "../../lib/specialPicks";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useGeneratorStore } from "../../store/generatorStore";
 import { useT } from "../../store/languageStore";
+import { requestRegistry, useRegistry } from "../../store/registryReads";
 import { useStarPickerStore, type StarOffer, type StarPicking } from "../../store/starPickerStore";
 import { addRandomSystemAt } from "../../store/systemAddEdits";
 import { useToolStore } from "../../store/toolStore";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import type { TreeGroup } from "../browseDialog/GroupTree";
+import { ReadLine } from "../ReadLine";
 import { StarRowIcon } from "../StarIcon";
 import { useAddSystemPreview } from "../useAddSystemPreview";
 import { useNamed } from "../useNamed";
@@ -41,7 +44,7 @@ interface StarRow {
 /** Star classes as rows, each multiple star named by its bodies, in groups by star count. */
 function useClassRows(keys: readonly string[]): StarRow[] {
   const views = useGameDataStore((s) => s.starClasses);
-  const classes = useGeneratorStore((s) => s.starClasses);
+  const classes = valueOf(useRegistry("rolledStarClasses"));
   const choices = useMemo(() => keys.flatMap((key) => views.get(key) ?? []), [keys, views]);
   const named = useNamed(starClassNameKeys(choices));
   // Two classes of one name are told apart by the generator, as "Class O Star (sc_o)".
@@ -82,7 +85,8 @@ const ROLLED: StarOffer = { kind: "rolled" };
  */
 function useStarBrowse(offer: StarOffer) {
   const { query, group } = useStarPickerStore();
-  const rolled = useGeneratorStore((s) => s.starClasses);
+  const rolledRead = useRegistry("rolledStarClasses", offer.kind === "rolled");
+  const rolled = valueOf(rolledRead);
   const rolledKeys = useMemo(() => rolled?.map((c) => c.key) ?? NO_KEYS, [rolled]);
   const classKeys = offer.kind === "classes" ? offer.keys : rolledKeys;
   const every = [
@@ -105,6 +109,7 @@ function useStarBrowse(offer: StarOffer) {
     groups: [...groups.values()],
     total: every.filter((row) => !isInternal(row.view)).length,
     byKey: new Map(shown.map((row) => [row.key, row])),
+    read: offer.kind === "rolled" ? rolledRead : ready(null),
   };
 }
 
@@ -167,6 +172,15 @@ function StarBrowser({
           return row === undefined ? null : renderRow(row);
         },
       }}
+      unread={
+        browse.read.kind !== "ready" && (
+          <ReadLine
+            read={browse.read}
+            waiting={t("fields.star_picker.reading")}
+            onRetry={() => requestRegistry("rolledStarClasses")}
+          />
+        )
+      }
       highlighted={highlighted}
       onHighlight={highlight}
       onChoose={onChoose}
@@ -228,7 +242,7 @@ function OneStar({
 }) {
   const highlighted = useStarPickerStore((s) => s.highlighted);
   const close = useStarPickerStore((s) => s.close);
-  const picks = useGeneratorStore((s) => s.picks);
+  const picks = useGeneratorStore((s) => valueOf(s.picks));
   const browse = useStarBrowse(offer);
   const row = highlighted === null ? undefined : browse.byKey.get(highlighted);
   const held = picks?.star_classes.find((p) => p.key === row?.key)?.summary;
@@ -271,7 +285,7 @@ function MixStars() {
   const close = useStarPickerStore((s) => s.close);
   const stars = useToolStore((s) => s.pendingShape?.stars ?? s.shapeMemory.stars);
   const setShapeStars = useToolStore((s) => s.setShapeStars);
-  const rolled = useGeneratorStore((s) => s.starClasses);
+  const rolled = valueOf(useRegistry("rolledStarClasses"));
   const browse = useStarBrowse(ROLLED);
   const listed = [...browse.byKey.keys()];
   const ticked = chosenStars(stars);

@@ -22,6 +22,7 @@ import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
 import { StarDiagram } from "../StarDiagram";
 import { StarBuilder } from "./StarBuilder";
+import { requestRegistry } from "../../store/registryReads";
 
 bindStores();
 
@@ -64,7 +65,9 @@ const linksAt = (x: number, y: number) =>
 /** Opens the builder at the world point `at` once the arrangements and star types are read. */
 async function openBuilder(at = { x: -50, y: -20 }) {
   builder().openAt(at, { x: 400, y: 300 });
-  await until(() => expect(useGeneratorStore.getState().starTypes).not.toBeNull());
+  requestRegistry("arrangements");
+  requestRegistry("starTypes");
+  await until(() => expect(useGameDataStore.getState().starTypes.kind).toBe("ready"));
 }
 
 beforeEach(async () => {

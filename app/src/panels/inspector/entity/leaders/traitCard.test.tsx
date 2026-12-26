@@ -29,6 +29,7 @@ import { until } from "../../../../test/wait";
 import { HoverCard, type CardItem } from "../../HoverCard";
 import { Inspector } from "../../Inspector";
 import type { PickerPart } from "../picker/PickerMenu";
+import { ready } from "../../../../lib/read";
 
 bindStores();
 
@@ -161,7 +162,7 @@ describe("a trait's card", () => {
     const stack = [HOME_PAGE, leaderEntry(HOME.id, ADA.id, "Ada")];
     await open(stack, "regular", [{ ...ADA, traits: [] }]);
     drawnButton("+ Add trait…").onClick();
-    await until(() => expect(useTraitPickerStore.getState().choices).not.toBeNull());
+    await until(() => expect(useTraitPickerStore.getState().choices.kind).toBe("ready"));
     draw();
     expect(lastCard()).toMatchObject({ label: "Thrifty", sections: REGULAR });
   });
@@ -171,7 +172,7 @@ describe("a trait's card", () => {
     mockedIpc.getParagons.mockResolvedValue([]);
     await open([HOME_PAGE], "regular", []);
     drawnButton("+ Add leader…").onClick();
-    await until(() => expect(useLeaderPickerStore.getState().choices).not.toBeNull());
+    await until(() => expect(useLeaderPickerStore.getState().choices.kind).toBe("ready"));
     draw();
     expect(pickedCard().sections).toEqual(REGULAR);
   });
@@ -200,7 +201,7 @@ describe("a trait's card", () => {
     await settled();
     expect(useEntityStore.getState().governments.get(HIVE.id)?.kind).toBe("hive_mind");
     drawnButton("+ Add leader…").onClick();
-    await until(() => expect(useLeaderPickerStore.getState().paragons).toEqual([serving]));
+    await until(() => expect(useLeaderPickerStore.getState().paragons).toEqual(ready([serving])));
     expect(shown(draw())).toContain("Serves Hive Empire");
     expect(pickedCard().sections).toEqual(REGULAR);
   });

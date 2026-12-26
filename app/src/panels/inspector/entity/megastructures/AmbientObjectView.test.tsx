@@ -19,6 +19,7 @@ import { systemSpawn } from "../../../../test/spawn";
 import { TextField } from "../../../EditField";
 import { details, land, open, resetStores, SYSTEM } from "../../inspectorFixture";
 import { AmbientObjectView } from "./AmbientObjectView";
+import { ready } from "../../../../lib/read";
 
 bindStores();
 
@@ -30,12 +31,14 @@ async function withObject(origin: RowOrigin = rowOrigin(OBJECT)): Promise<string
   await open("scenario");
   useGameDataStore.setState({
     planetClasses: orbitClasses(),
-    ambientObjects: new Map([
-      [
-        "derelict_ship_object",
-        ambientObjectView("derelict_ship_object", { name: "Derelict Ship" }),
-      ],
-    ]),
+    ambientObjects: ready(
+      new Map([
+        [
+          "derelict_ship_object",
+          ambientObjectView("derelict_ship_object", { name: "Derelict Ship" }),
+        ],
+      ]),
+    ),
   });
   const place = { place: "point", x: 50, y: 0 } as const;
   await land(

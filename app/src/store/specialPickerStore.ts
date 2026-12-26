@@ -4,6 +4,7 @@ import * as ipc from "../api/ipc";
 import type { PickedGroup } from "../lib/browsePicks";
 import type { Pt } from "../lib/geometry/pt";
 import { newSeed } from "../lib/random";
+import { valueOf, WAITING, type Read } from "../lib/read";
 import {
   clusterRefusal,
   rolledSystems,
@@ -15,9 +16,9 @@ import {
   type SpecialEntry,
 } from "../lib/specialPicks";
 import { browseSlice, type BrowseState } from "./browseSlice";
-import { useFileSessionStore } from "./fileSessionStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, prefField } from "./prefs";
+import { heldRead } from "./heldRead";
 import { latest } from "./reads";
 import { useTextMemo } from "./languageStore";
 import { addSpecialClusterAt, addSpecialSystemAt } from "./systemAddEdits";
@@ -31,8 +32,8 @@ export interface SpecialPickerState extends BrowseState {
   anchor: Pt | null;
   /** The map area's pixels per world unit about the point, which places the dialog clear of the preview. */
   perUnit: Pt;
-  /** The rows the open document offers, read each time the picker opens; null until they land. */
-  entries: SpecialEntry[] | null;
+  /** The rows the open document offers, read each time the picker opens. */
+  entries: Read<SpecialEntry[]>;
   /** Whether the layout comes with its anomalies, dig sites and megastructures; remembered. */
   extras: boolean;
   /** Whether what is added is joined to the systems near it by lanes; remembered. */
@@ -48,6 +49,8 @@ export interface SpecialPickerState extends BrowseState {
    */
   openAt(at: Pt, anchor: Pt, perUnit?: Pt): void;
   close(): void;
+  /** Reads the rows again after a read that failed. */
+  readEntries(): void;
   setExtras(extras: boolean): void;
   setJoin(join: boolean): void;
   /** Rolls the highlighted cluster's places again from a new seed. */
@@ -71,33 +74,31 @@ function entryOf(entries: readonly SpecialEntry[] | null, key: string | null): S
 }
 
 export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
-  const reads = latest();
+  const entries = heldRead<string, SpecialEntry[]>(
+    async () => {
+      const [layouts, clusters] = await Promise.all([
+        ipc.getSpecialLayouts(),
+        ipc.getSpecialClusters(),
+      ]);
+      return specialEntries(layouts, clusters);
+    },
+    String,
+    (entries) => set({ entries }),
+  );
   const rolls = latest();
-  const entryNow = (key: string | null) => entryOf(get().entries, key);
+  const entryNow = (key: string | null) => entryOf(valueOf(get().entries), key);
 
   /** The highlighted row, while the list shows it under the search and the group. */
   function shownNow(): SpecialEntry | null {
     const { entries, pinned, recent, group, query, highlighted } = get();
-    const tree = specialTree(entries ?? NO_ENTRIES, pinned, recent);
+    const tree = specialTree(valueOf(entries) ?? NO_ENTRIES, pinned, recent);
     return entryOf(visibleSpecials(tree, group, query), highlighted);
   }
 
   /** Reads the rows the open document offers, then rolls a cluster left highlighted. */
   async function readEntries() {
-    const token = reads.next();
-    try {
-      const [layouts, clusters] = await Promise.all([
-        ipc.getSpecialLayouts(),
-        ipc.getSpecialClusters(),
-      ]);
-      if (!reads.is(token)) return;
-      set({ entries: specialEntries(layouts, clusters) });
-      void rollCluster();
-    } catch (e) {
-      if (!reads.is(token)) return;
-      useFileSessionStore.getState().setError(ipc.errorMessage(e));
-      get().close();
-    }
+    await entries.read("");
+    void rollCluster();
   }
 
   /** Rolls the highlighted cluster at the point, dropping an answer a newer roll overtook. */
@@ -129,7 +130,7 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
     at: null,
     anchor: null,
     perUnit: NO_EXTENT,
-    entries: null,
+    entries: WAITING,
     extras: EXTRAS.read(),
     join: JOIN.read(),
     seed: 0,
@@ -142,22 +143,27 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
     },
 
     openAt(at, anchor, perUnit = NO_EXTENT) {
+      rolls.next();
+      entries.clear();
       set({
         open: true,
         at: { ...at },
         anchor: { ...anchor },
         perUnit: { ...perUnit },
         seed: newSeed(),
-        entries: null,
+        roll: null,
       });
-      void rollCluster();
       void readEntries();
     },
 
     close() {
-      reads.next();
+      entries.clear();
       rolls.next();
-      set({ open: false, roll: null, entries: null });
+      set({ open: false, roll: null });
+    },
+
+    readEntries() {
+      void readEntries();
     },
 
     setExtras(extras) {
@@ -206,7 +212,7 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
 
 /** The rows the open document offers, once read. */
 function useSpecialEntries(): SpecialEntry[] {
-  return useSpecialPickerStore((s) => s.entries ?? NO_ENTRIES);
+  return useSpecialPickerStore((s) => valueOf(s.entries) ?? NO_ENTRIES);
 }
 
 /** The groups the picker's tree lists. */

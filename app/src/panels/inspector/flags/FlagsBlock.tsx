@@ -3,7 +3,7 @@ import type { Flag } from "../../../generated/Flag";
 import type { FlagHolder } from "../../../generated/FlagHolder";
 import type { FlagLevel } from "../../../generated/FlagLevel";
 import { documentCapabilities } from "../../../lib/capabilities";
-import { editsFlags, flagCard, flagLevel, flagWhen, holderKey } from "../../../lib/gameFlags";
+import { editsFlags, flagLevel, flagReadCard, flagWhen, holderKey } from "../../../lib/gameFlags";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { flagKey, removeFlag, selectSystemsWithFlag, useFlagStore } from "../../../store/flagStore";
 import type { FlagTarget } from "../../../store/flagPickerStore";
@@ -58,8 +58,17 @@ export function FlagCard({
   const view = useFlagStore((s) => s.views.get(key));
   const requestView = useFlagStore((s) => s.requestView);
   useEffect(() => requestView(level, asked), [requestView, level, asked]);
+  // The template a dynamic flag was made from can't be told while the templates couldn't be read.
+  const templates = useFlagStore((s) => s.templates.get(level));
   if (view === undefined) return null;
-  return <HoverCard id={cardId} item={flagCard(name, view, template)} rowId={rowId} />;
+  const unread =
+    view.kind === "ready" &&
+    view.value === null &&
+    template === null &&
+    templates?.kind === "failed"
+      ? templates
+      : view;
+  return <HoverCard id={cardId} item={flagReadCard(name, unread, template)} rowId={rowId} />;
 }
 
 /** The button that replaces the selection with every system that has flag `name`. */

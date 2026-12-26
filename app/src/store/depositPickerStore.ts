@@ -18,7 +18,8 @@ export interface DepositPickerState extends PickerState<DepositChip, DepositChoi
   mode: PickerMode;
   /** An add waiting for the user to confirm what the game will take away for it. */
   pending: { row: DepositRow; amount: DepositAmount; warnings: readonly string[] } | null;
-  open(target: PickerTarget, mode: PickerMode): void;
+  /** Opens on `target`, in the picker of deposits unless `mode` says the other. */
+  open(target: PickerTarget, mode?: PickerMode): Promise<void>;
   /**
    * Adds `amount` of `row` to the open body and says so; with `warnings`, first holds the add
    * for `confirm` instead. Asking again for the amount being held confirms it.
@@ -49,18 +50,16 @@ export const useDepositPickerStore = create<DepositPickerState>((set, get) => {
   const slice = pickerSlice<DepositChip, DepositChoice>(set, get, {
     keyOf: (target) => [target.planetClass, target.size, target.moon, ...target.deposits].join("|"),
     read: depositChoices,
-    loggedAs: "deposit choices",
   });
   return {
     ...slice,
     mode: "deposits",
     pending: null,
 
-    open(target, mode) {
+    open(target, mode = "deposits") {
       if (get().mode !== mode) set({ ...PICKER_CLOSED, mode, pending: null });
       if (get().target?.key !== target.key) set({ pending: null });
-      get().openOn(target);
-      void get().load(target);
+      return slice.open(target);
     },
 
     close() {
@@ -82,7 +81,7 @@ export const useDepositPickerStore = create<DepositPickerState>((set, get) => {
       }
       set({ pending: null });
       if ((await target.edits.addDeposit(amount.key)) && stillOn(get(), target)) {
-        set({ added: addedLine(row, amount) });
+        get().say(addedLine(row, amount));
       }
     },
 

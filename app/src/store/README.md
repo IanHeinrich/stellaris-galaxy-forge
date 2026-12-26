@@ -52,7 +52,8 @@ is drawn from which slice.
 ## Pickers and browsers
 
 - `pickerSlice.ts` is what every picker on a planet's or system's page keeps,
-  and `pickOneSlice.ts` what one for a single thing adds. The pickers are the
+  and `pickOneSlice.ts` what one for a single thing adds. Its list is a `Read`
+  (`lib/read.ts`): waiting, failed or ready. The pickers are the
   `*PickerStore.ts` files, and `governmentPicker.ts` for the ethic and civic
   ones.
 - `browseSlice.ts` is what every large browse dialog keeps, for
@@ -65,14 +66,18 @@ is drawn from which slice.
 
 ## Game data
 
-- `gameDataStore.ts`: loading the install. `gameDataStore.document.ts` asks
-  what it says of the open document, and `gameDataStore.names.ts` resolves
-  names.
+- `gameDataStore.ts`: loading the install. `gameDataStore.changes.ts` follows
+  the game's files changing, `gameDataStore.document.ts` asks what it says of
+  the open document, and `gameDataStore.names.ts` resolves names.
+- `gameDataStore.registries.ts`: a row for each registry read from the game's
+  files, with what it asks for, needs and gives. `registryReads.ts` is how a
+  component or an action reads one that loads on first use.
 - `generatorStore.ts`, `classRollsStore.ts`, `nameFormatsStore.ts`,
   `planetDataStore.ts`, `initializerDefinitionStore.ts`, `scriptsStore.ts`,
   `opCheckStore.ts`: one read each, kept until it goes stale.
 - `modelPrewarm.ts`: asks for a document's models in the background.
 - `batching.ts`, `reads.ts`: gathering requests, and dropping late replies.
+  `heldRead.ts` keeps one answer for the ask last made, as an open picker does.
 
 ## The window
 

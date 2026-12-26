@@ -31,6 +31,7 @@ import { until } from "../../../../test/wait";
 import { PickerField } from "../../../EditField";
 import { PrecursorRegionsBlock } from "../../flags/PrecursorRegionsBlock";
 import { CountryView } from "./CountryView";
+import { ready } from "../../../../lib/read";
 
 bindStores();
 
@@ -101,7 +102,7 @@ const planet = (body: number, system: number, more: Partial<PrecursorPlanetChoic
 
 function zroniPlanets(planets: PrecursorPlanetChoice[]): void {
   const key = planetsKey(EMPIRE.id, "precursor_zroni_1");
-  useEmpirePrecursorStore.setState({ planets: new Map([[key, { kind: "read", planets }]]) });
+  useEmpirePrecursorStore.setState({ planets: new Map([[key, ready(planets)]]) });
 }
 
 function page(read: EmpirePrecursors): string {
@@ -121,6 +122,21 @@ beforeEach(async () => {
 });
 
 describe("the empire page's Precursors block", () => {
+  it("says why the precursors couldn't be read, and reads them again when asked", async () => {
+    page(readAs([]));
+    mockedIpc.getEmpirePrecursors.mockRejectedValueOnce(new Error("busy"));
+    useEmpirePrecursorStore.setState({ read: null });
+    useEmpirePrecursorStore.getState().request();
+    await until(() => expect(useEmpirePrecursorStore.getState().unread).toBe("busy"));
+    expect(drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />))).toContain(
+      "Couldn&#x27;t read this list: busy",
+    );
+    mockedIpc.getEmpirePrecursors.mockResolvedValueOnce(readAs([]));
+    drawnButton("Try again").onClick();
+    await until(() => expect(useEmpirePrecursorStore.getState().read).not.toBeNull());
+    expect(useEmpirePrecursorStore.getState().unread).toBeNull();
+  });
+
   it("shows None and Add precursor, first after the name, listing the regions with the refused disabled", () => {
     const html = page(readAs([]));
     expect(html).toContain("None");
@@ -335,7 +351,7 @@ describe("the empire page's Precursors block", () => {
     mockedIpc.getPrecursorPlanets.mockResolvedValue([planet(11, 2)]);
     drawnButton("Try again").onClick();
     await until(() =>
-      expect(useEmpirePrecursorStore.getState().planets.get(key)).toMatchObject({ kind: "read" }),
+      expect(useEmpirePrecursorStore.getState().planets.get(key)).toMatchObject({ kind: "ready" }),
     );
   });
 });

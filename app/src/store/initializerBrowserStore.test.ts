@@ -17,6 +17,7 @@ import {
 } from "./initializerBrowserStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { described } from "../test/builders";
+import { ready, WAITING, valueOf } from "../lib/read";
 
 const mocked = {
   applyOp: vi.mocked(ipc.applyOp),
@@ -48,7 +49,7 @@ const appliedOps = () => mocked.applyOp.mock.calls.map((call) => call[0]);
 const visible = () => {
   const { pinned, recent, query, group } = browser();
   const { initializers, summary, names } = useGameDataStore.getState();
-  const list = initializers ?? [];
+  const list = valueOf(initializers) ?? [];
   const mods = summary?.mods ?? [];
   const systems = useGalaxyStore.getState().systems;
   const tree = browserGroupsOf(list, mods, pinned, recent, systems);
@@ -63,8 +64,7 @@ beforeEach(() => {
   useGameDataStore.setState({
     status: "ready",
     summary: SUMMARY,
-    initializers: LIST,
-    initializersPending: false,
+    initializers: ready(LIST),
     names: new Map(),
   });
   useGalaxyStore.setState({ galaxy: null, systems: new Map(SYSTEMS.map((s) => [s.id, s])) });
@@ -98,11 +98,11 @@ describe("openFor", () => {
   });
 
   it("reads the initializers when the game data has not, and not when it has", () => {
-    useGameDataStore.setState({ initializers: null });
+    useGameDataStore.setState({ initializers: WAITING });
     browser().openFor([1]);
     expect(mocked.getInitializers).toHaveBeenCalledTimes(1);
 
-    useGameDataStore.setState({ initializers: LIST, initializersPending: false });
+    useGameDataStore.setState({ initializers: ready(LIST) });
     browser().openFor([1]);
     expect(mocked.getInitializers).toHaveBeenCalledTimes(1);
   });
@@ -147,7 +147,7 @@ describe("the highlight on open", () => {
   });
 
   it("is the shared one while the initializers are still being read", () => {
-    useGameDataStore.setState({ initializers: null });
+    useGameDataStore.setState({ initializers: WAITING });
     browser().openFor([2]);
     expect(browser().highlighted).toBe(BASIC.name);
   });

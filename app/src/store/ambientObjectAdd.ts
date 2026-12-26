@@ -10,6 +10,7 @@ import {
 } from "../lib/megastructures/ambientObjectAdd";
 import { t } from "../lib/i18n";
 import { aboutMainStar, mainStarPoint } from "../lib/megastructures/ambientObjects";
+import { valueOf } from "../lib/read";
 import { runAnswered } from "./editorEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -71,7 +72,7 @@ export const useAmbientObjectAddStore = create<AmbientObjectAddState>((set, get)
     const [id] = added.ambient_objects;
     set({ last: kind });
     useMapChromeStore.getState().showSceneLayer("megastructures");
-    const name = ambientObjectName(kind, useGameDataStore.getState().ambientObjects);
+    const name = ambientObjectName(kind, valueOf(useGameDataStore.getState().ambientObjects));
     useInspectorStore.getState().openFromMap(ambientObjectEntry(system, id, name));
     return true;
   },

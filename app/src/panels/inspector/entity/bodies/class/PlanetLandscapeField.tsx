@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { bodyClassName } from "../../../../../lib/details/labels";
 import type { PlanetEditAdapter } from "../../../../../lib/details/picker";
 import {
@@ -8,9 +7,13 @@ import {
   LANDSCAPES_NEED_GAME_DATA,
   type LandscapeRow,
 } from "../../../../../lib/details/planetLandscape";
+import { valueOf } from "../../../../../lib/read";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
+import { requestRegistry, useRegistry } from "../../../../../store/registryReads";
 import { EditRow, PickerField } from "../../../../EditField";
+import { ReadLine } from "../../../../ReadLine";
+import { useUnread } from "./useUnread";
 import type { IconPickerItem } from "../../../../IconPicker";
 import { Icon } from "../../../../parts";
 
@@ -32,24 +35,25 @@ export function PlanetLandscapeField({
   current: string | null;
 }) {
   const t = useT();
-  const ready = useGameDataStore((s) => s.status === "ready");
-  const landscapes = useGameDataStore((s) => s.planetLandscapes);
+  const read = useRegistry("planetLandscapes");
   const names = useGameDataStore((s) => s.names);
-  useEffect(() => void useGameDataStore.getState().loadPlanetLandscapes(), [ready]);
-  const list = landscapes ?? [];
+  const list = valueOf(read) ?? [];
   const rows = landscapeRows(list, planetClass, bodyClassName(planetClass, names), current);
   const shown = rows.find((row) => row.key === (current ?? DEFAULT_LANDSCAPE)) ?? rows[0];
-  const reason = list.length === 0 && current === null ? t(LANDSCAPES_NEED_GAME_DATA) : undefined;
+  const unread = useUnread(read, LANDSCAPES_NEED_GAME_DATA, "details.landscape.reading");
   return (
     <EditRow label={t("entity.landscape.label")}>
       <PickerField
         label={t("entity.landscape.label")}
         title={t(LANDSCAPE_TITLE)}
-        disabledReason={reason}
+        disabledReason={current === null ? unread : undefined}
         current={item(shown)}
         items={rows.map(item)}
         onPick={(key) => void edits.setLandscape(key, current)}
       />
+      {read.kind === "failed" && (
+        <ReadLine read={read} waiting="" onRetry={() => requestRegistry("planetLandscapes")} />
+      )}
     </EditRow>
   );
 }

@@ -8,6 +8,7 @@ import { useDetailsStore } from "./detailsStore";
 import type { GameDataState } from "./gameDataStore";
 import { countryNames, nameKeys } from "./gameDataStore.names";
 import { useGalaxyStore } from "./galaxyStore";
+import { latest } from "./reads";
 import { useScriptsStore } from "./scriptsStore";
 
 /** What the game data says of the open document: nothing while none is open. */
@@ -26,21 +27,23 @@ type DocumentActions = Pick<
   "refreshSpecial" | "refreshScenarioOwners" | "onDocumentOpened" | "onDocumentClosed"
 >;
 
+/** The latest read of each: an older one landing after it, or after the document closed, is dropped. */
+const specialReads = latest();
+const ownerReads = latest();
+
 /** The open document's classification: its special systems, and a scenario's scripted owners. */
 export function documentActions(
   set: StoreApi<GameDataState>["setState"],
   get: StoreApi<GameDataState>["getState"],
 ): DocumentActions {
   return {
-    async refreshSpecial(alive) {
+    async refreshSpecial() {
       if (useGalaxyStore.getState().galaxy === null) return;
+      const mine = specialReads.next();
       set({ specialPending: true });
       try {
         const result = await ipc.getSpecialSystems();
-        if (alive?.() === false) {
-          set({ specialPending: false });
-          return;
-        }
+        if (!specialReads.is(mine)) return;
         set({
           special: new Map(result.systems.map((s) => [s.id, s])),
           counts: result.counts,
@@ -48,19 +51,17 @@ export function documentActions(
           specialPending: false,
         });
       } catch (e) {
-        set({ error: ipc.errorMessage(e), specialPending: false });
+        if (specialReads.is(mine)) set({ error: ipc.errorMessage(e), specialPending: false });
       }
     },
 
-    async refreshScenarioOwners(alive) {
+    async refreshScenarioOwners() {
       if (useGalaxyStore.getState().galaxy === null) return;
+      const mine = ownerReads.next();
       set({ scenarioOwnersPending: true });
       try {
         const owners = await ipc.getScenarioOwners();
-        if (alive?.() === false) {
-          set({ scenarioOwnersPending: false });
-          return;
-        }
+        if (!ownerReads.is(mine)) return;
         set({ scenarioOwners: owners, scenarioOwnersPending: false });
         const galaxy = useGalaxyStore.getState();
         // A document with no scripted owners, before or now, leaves the galaxy as it found it.
@@ -71,10 +72,12 @@ export function documentActions(
           );
         }
         const bypasses = await ipc.getScenarioBypasses();
-        if (alive?.() === false) return;
+        if (!ownerReads.is(mine)) return;
         set({ scenarioBypasses: bypasses ?? null });
       } catch (e) {
-        set({ error: ipc.errorMessage(e), scenarioOwnersPending: false });
+        if (ownerReads.is(mine)) {
+          set({ error: ipc.errorMessage(e), scenarioOwnersPending: false });
+        }
       }
     },
 
@@ -93,6 +96,8 @@ export function documentActions(
     onDocumentClosed() {
       useDetailsStore.getState().clear();
       useScriptsStore.getState().clear();
+      specialReads.next();
+      ownerReads.next();
       set({ ...NO_DOCUMENT });
     },
   };

@@ -15,6 +15,7 @@ import {
   type FlagTarget,
 } from "./flagPickerStore";
 import { useGameDataStore } from "./gameDataStore";
+import { failed, ready } from "../lib/read";
 
 const picker = () => useFlagPickerStore.getState();
 
@@ -128,24 +129,23 @@ describe("the flag picker's rows", () => {
 
     older.land(rows("galaxy"));
     await flush();
-    expect(picker().shown).toEqual([]);
+    expect(picker().choices).toEqual(ready([]));
 
     newer.land(rows("guardian"));
     await flush();
-    expect(picker().shown).toEqual(rows("guardian"));
+    expect(picker().choices).toEqual(ready(rows("guardian")));
   });
 
   it("are read again when the picker opens again after a read that failed", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     mockedIpc.searchFlags.mockRejectedValueOnce(new Error("busy"));
     picker().open(PAGE);
     await flush();
-    expect(picker().choices).toMatchObject({ list: [], failed: true });
+    expect(picker().choices).toEqual(failed("busy"));
 
     picker().close();
     mockedIpc.searchFlags.mockResolvedValue(rows("guardian"));
     picker().open(PAGE);
     await flush();
-    expect(picker().choices?.list).toEqual(rows("guardian"));
+    expect(picker().choices).toEqual(ready(rows("guardian")));
   });
 });

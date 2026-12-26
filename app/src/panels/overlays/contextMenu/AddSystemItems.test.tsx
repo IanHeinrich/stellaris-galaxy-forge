@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useGeneratorStore } from "../../../store/generatorStore";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { useStarBuilderStore } from "../../../store/starBuilderStore";
 import { useStarPickerStore } from "../../../store/starPickerStore";
@@ -12,6 +11,7 @@ import { drawnBy, lastDrawn } from "../../../test/drawn";
 import { resetStores } from "../../../store/storeFixture";
 import { arrangement, regularStarView, starClassView } from "../../../test/builders";
 import { MultiStarRows, StarClassItems } from "./AddSystemItems";
+import { ready } from "../../../lib/read";
 
 beforeEach(() => {
   resetStores();
@@ -101,7 +101,7 @@ describe("the Multi-star system submenu", () => {
 
   it("offers a random quaternary once the install has a layout of four stars", () => {
     const four = arrangement("paired_1", 4, "Two distant companions", 1);
-    useGeneratorStore.setState({ arrangements: [four] });
+    useGameDataStore.setState({ arrangements: ready([four]) });
     const html = renderToStaticMarkup(<MultiStarRows x={-50} y={-20} />);
     expect(texts(html)).toEqual(["Random binary", "Random trinary", "Random quaternary"]);
   });

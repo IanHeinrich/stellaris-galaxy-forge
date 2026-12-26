@@ -7,6 +7,7 @@ import {
   legendGroups,
   type InitializerCount,
 } from "../../lib/initializer/initializerLabels";
+import { valueOf } from "../../lib/read";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT, useTextMemo } from "../../store/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
@@ -108,7 +109,7 @@ export function InitializerLegend({
   const hidden = useMapChromeStore((s) => s.hiddenInitializers);
   const showAllInitializers = useMapChromeStore((s) => s.showAllInitializers);
   const hideAllInitializers = useMapChromeStore((s) => s.hideAllInitializers);
-  const initializers = useGameDataStore((s) => s.initializers);
+  const initializers = useGameDataStore((s) => valueOf(s.initializers));
   const summary = useGameDataStore((s) => s.summary);
   const [query, setQuery] = useState("");
   const self = useFlyoutPlace(anchor);

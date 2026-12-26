@@ -378,6 +378,17 @@ describe("the Prepare section", () => {
     expect(card).not.toMatch(/Decided by|Shown here|New game:/);
   });
 
+  it("says why the changes couldn't be counted, with a way to count them again", async () => {
+    await open("scenario");
+    const refresh = vi.fn();
+    useGameDataStore.setState({ status: "ready" });
+    usePrepareStore.setState({ preview: null, error: "busy", refresh });
+    const html = drawnBy(galaxy);
+    expect(html).toContain("Couldn&#x27;t count the changes: busy");
+    drawnButton("Try again").onClick();
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+
   it("disables Fallen empires on a plain map and says why", async () => {
     await open("scenario");
     usePrepareStore.setState({ preview: previewOf({ fallen_empires: [9] }), rowsOpen: true });
