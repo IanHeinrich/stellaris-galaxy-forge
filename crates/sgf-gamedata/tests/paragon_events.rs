@@ -5,7 +5,7 @@ use sgf_core::ops::{FlagHolder, Op};
 use sgf_core::session::Session;
 use sgf_core::views::leader_roster::ParagonStory;
 use sgf_gamedata::GameData;
-use sgf_gamedata::paragons::{ParagonOffer, ParagonState};
+use sgf_gamedata::empires::paragons::{ParagonOffer, ParagonState};
 
 use crate::common;
 use crate::paragons::{PLAIN, install, only, window};

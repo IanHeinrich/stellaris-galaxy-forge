@@ -13,7 +13,7 @@ use sgf_core::session::Session;
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::precursor_intros::IntroError;
+use crate::empires::precursor_intros::IntroError;
 
 /// One empire and the precursors it holds.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

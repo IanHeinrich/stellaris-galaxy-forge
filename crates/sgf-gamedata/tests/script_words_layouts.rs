@@ -2,9 +2,9 @@
 //! leaves an effect to chance.
 
 use sgf_gamedata::GameData;
-use sgf_gamedata::body_effects::LeftOut;
 use sgf_gamedata::construction::layout::{Plan, lay_out};
-use sgf_gamedata::layouts::{Eligibility, Unsupported};
+use sgf_gamedata::generate::body_effects::LeftOut;
+use sgf_gamedata::generate::layouts::{Eligibility, Unsupported};
 use sgf_gamedata::scripts::chain::{self, Chain};
 
 use crate::common;

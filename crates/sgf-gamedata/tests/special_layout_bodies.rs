@@ -5,9 +5,9 @@ use crate::common;
 
 use sgf_core::ops::{BodyKind, SystemSpec};
 use sgf_gamedata::generate::generate_layout_for;
+use sgf_gamedata::generate::layouts::SaveFacts;
 use sgf_gamedata::initializers::InitPlanet;
 use sgf_gamedata::install::script::Range;
-use sgf_gamedata::layouts::SaveFacts;
 
 use common::layouts::{self, by_name};
 use common::{ABUNDANCE, INSTALL, SPOT};

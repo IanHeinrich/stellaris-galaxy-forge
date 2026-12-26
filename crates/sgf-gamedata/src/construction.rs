@@ -20,10 +20,13 @@
 //! kept as [`Construction::script`].
 
 pub mod body_marks;
+pub(crate) mod dismantle;
 pub mod habitat;
 pub mod layout;
+pub mod megastructure_views;
 mod replay;
 pub mod ring_world;
+pub mod scenario_megastructure_fits;
 pub mod spawned;
 
 pub use replay::Built;

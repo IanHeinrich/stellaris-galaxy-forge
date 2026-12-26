@@ -5,7 +5,7 @@
 
 use crate::GameData;
 use crate::condition::{Condition, Subject};
-use crate::deposit_roll::{NewBody, RollBody};
+use crate::generate::deposit_roll::{NewBody, RollBody};
 use crate::registries::planet_modifiers::PlanetModifierDef;
 use crate::registries::scripted_triggers::ScriptedTriggers;
 

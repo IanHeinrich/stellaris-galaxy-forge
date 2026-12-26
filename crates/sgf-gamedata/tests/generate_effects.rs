@@ -8,11 +8,11 @@ use std::collections::BTreeMap;
 use sgf_core::ops::SystemSpec;
 use sgf_core::views::details::OrbitFit;
 use sgf_gamedata::GameData;
-use sgf_gamedata::body_effects::{BodyEffect, Dropping};
 use sgf_gamedata::condition::Condition;
-use sgf_gamedata::deposit_roll::RandomDeposit;
+use sgf_gamedata::generate::body_effects::{BodyEffect, Dropping};
+use sgf_gamedata::generate::deposit_roll::RandomDeposit;
+use sgf_gamedata::generate::layouts::SaveFacts;
 use sgf_gamedata::generate::{Pick, for_save, generate, generate_layout_for};
-use sgf_gamedata::layouts::SaveFacts;
 
 use common::generate::FILES;
 use common::{ABUNDANCE, INSTALL, SPOT};

@@ -9,7 +9,7 @@ use ts_rs::TS;
 
 use crate::GameData;
 use crate::choices::AskedBody;
-use crate::deposit_roll::fitting;
+use crate::generate::deposit_roll::fitting;
 use crate::registries::deposits::DepositDef;
 
 /// Where the picker files a deposit type.

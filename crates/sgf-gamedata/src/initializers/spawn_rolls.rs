@@ -1,7 +1,8 @@
 //! What the game can roll for each body of a scenario system beside what its initializer
 //! states: the classes a drawn class can be at the body's orbit, whether it spawns at all, its
 //! ring, the deposits and planet features its own roll can give it, its name and the system's
-//! inner radius. The draws are add-system's ([`crate::rolls`], [`crate::deposit_roll`]).
+//! inner radius. The draws are add-system's ([`crate::initializers::rolls`],
+//! [`crate::generate::deposit_roll`]).
 
 use std::collections::HashMap;
 use std::convert::Infallible;
@@ -14,18 +15,17 @@ use sgf_core::views::details::{
 };
 
 use crate::GameData;
-use crate::deposit_roll::{self, Kind, RollBody};
-use crate::details::ClassRollsError;
-use crate::feature_roll;
-use crate::initializers::{Body, BodyClass, InitPlanet, Initializer, body_size};
-use crate::install::script::{Range, whole};
-use crate::layouts::{StarSource, star_body, star_source};
-use crate::orbit_walk::{self, Placed, Walk};
-use crate::registries::planet_classes::PlanetClassDef;
-use crate::registries::star_classes::StarClass;
-use crate::rolls::{
+use crate::generate::deposit_roll::{self, Kind, RollBody};
+use crate::generate::layouts::{StarSource, star_body, star_source};
+use crate::initializers::details::ClassRollsError;
+use crate::initializers::orbit_walk::{self, Placed, Walk};
+use crate::initializers::rolls::{
     ClassDraw, RANDOM_ASTEROID, covered, drawn_by_orbit, fit_within, fixed_name, list_members,
 };
+use crate::initializers::{Body, BodyClass, InitPlanet, Initializer, body_size, feature_roll};
+use crate::install::script::{Range, whole};
+use crate::registries::planet_classes::PlanetClassDef;
+use crate::registries::star_classes::StarClass;
 
 const PLANET_NAME: &str = "PLANET_NAME_FORMAT";
 const SATELLITE_NAME: &str = "SUBPLANET_NAME_FORMAT";

@@ -2,7 +2,7 @@
 
 use sgf_core::ops::Op;
 use sgf_core::views::{EditResult, SgfError};
-use sgf_gamedata::naming;
+use sgf_gamedata::generate::naming;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{applied, with_open_mut};

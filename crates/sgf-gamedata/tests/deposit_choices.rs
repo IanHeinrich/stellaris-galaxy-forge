@@ -6,7 +6,7 @@ use crate::common;
 use common::by_key;
 
 use sgf_gamedata::choices::AskedBody;
-use sgf_gamedata::deposit_choices::{DepositCategory, DepositChoice};
+use sgf_gamedata::choices::deposit::{DepositCategory, DepositChoice};
 
 const FILES: [(&str, &str); 4] = [
     (

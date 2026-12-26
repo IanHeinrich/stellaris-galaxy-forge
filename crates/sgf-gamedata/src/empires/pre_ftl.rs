@@ -21,12 +21,12 @@ use sgf_core::views::government::EmpireGovernment;
 
 use crate::GameData;
 use crate::condition::{Condition, Subject};
+use crate::empires::requirements::{Empire, Holding};
 use crate::install::script::Names;
 use crate::install::walk::{self, Branch, Flow, Script, Statement, Visitor, said};
 use crate::registries::governments::Assigned;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::scripted_triggers::ScriptedTriggers;
-use crate::requirements::{Empire, Holding};
 use crate::scripts::scope::{CHANCE_FIELDS, FlagVerb, Wrapper, planet_flag, wrapper};
 
 /// The scripted effect that sets a pre-FTL country's age.

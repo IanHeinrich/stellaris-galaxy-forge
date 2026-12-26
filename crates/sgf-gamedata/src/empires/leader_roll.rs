@@ -9,7 +9,7 @@ use sgf_core::views::leader_roster::{LeaderBackground, NewLeaderOrigin, OriginPo
 use sgf_core::views::leaders::LeaderView;
 
 use crate::GameData;
-use crate::leader_offer::Candidate;
+use crate::empires::leader_offer::Candidate;
 use crate::registries::background_weights::{self, BackgroundWeightsByKey};
 use crate::registries::name_lists::{self, FEMALE, MALE, NameLists};
 use crate::registries::species_classes::LeaderAges;

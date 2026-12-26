@@ -24,17 +24,17 @@ use sgf_core::ops::{NewParagon, SPAWN_BUFFER, TECH_PROGRESS_SITUATION};
 use sgf_core::prepare::RANDOM_START_DISTANCE;
 use sgf_core::views::government::{RULER_SEAT, STANDARD_SEATS, standard_seat};
 use sgf_gamedata::GameData;
-use sgf_gamedata::body_effects::HOME_EFFECTS;
 use sgf_gamedata::construction::layout::CLEARING_NOOPS;
+use sgf_gamedata::construction::scenario_megastructure_fits::SHROUD_SEAL;
+use sgf_gamedata::empires::leader_roll::FIRST_TRAITS;
+use sgf_gamedata::empires::paragons::{COUNTERS, ParagonOffer};
+use sgf_gamedata::generate::body_effects::HOME_EFFECTS;
 use sgf_gamedata::install::discovery::find_install;
 use sgf_gamedata::install::script::{find_deep, parse_file};
-use sgf_gamedata::leader_roll::FIRST_TRAITS;
-use sgf_gamedata::paragons::{COUNTERS, ParagonOffer};
 use sgf_gamedata::registries::civics::START_ONLY;
 use sgf_gamedata::registries::defines::{
     DepositDefines, GraphicsDefines, LeaderPicks, VANILLA_ETHIC_POINTS, VANILLA_SPACE_SCALE_MULT,
 };
-use sgf_gamedata::scenario_megastructure_fits::SHROUD_SEAL;
 
 use crate::common;
 

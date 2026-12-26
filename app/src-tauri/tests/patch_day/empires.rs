@@ -9,7 +9,7 @@ use sgf_core::ops::{GalaxySetting, Op};
 use sgf_core::projections::galaxy::LGateOutcome;
 use sgf_core::views::MapKnowledge;
 use sgf_core::views::details::ResourceAmount;
-use sgf_gamedata::empire_precursor::{HeldPrecursor, PrecursorPlanetChoice};
+use sgf_gamedata::empires::empire_precursor::{HeldPrecursor, PrecursorPlanetChoice};
 use sgf_gamedata::flag_catalogue::view::FlagRow;
 use sgf_gamedata::views::{
     CivicFit, CivicSeat, EthicView, FlagParts, GovernmentView, MapColor, StrategicResourceView,

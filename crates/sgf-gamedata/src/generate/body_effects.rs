@@ -14,7 +14,7 @@ use ts_rs::TS;
 
 use crate::GameData;
 use crate::condition::{Condition, Subject};
-use crate::deposit_roll::{self, Kind, RandomDeposit, RollBody};
+use crate::generate::deposit_roll::{self, Kind, RandomDeposit, RollBody};
 use crate::install::script::Def;
 use crate::rng::Rng;
 use crate::scripts::scope::{

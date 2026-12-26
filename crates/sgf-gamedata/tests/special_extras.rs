@@ -7,9 +7,9 @@ use crate::common;
 
 use sgf_core::ops::{EventTargetOf, Op};
 use sgf_core::session::Session;
-use sgf_gamedata::body_effects::LeftOut;
+use sgf_gamedata::generate::body_effects::LeftOut;
+use sgf_gamedata::generate::summary::{Planting, PlantingKind, layout_summary};
 use sgf_gamedata::generate::{SystemAsk, special_op, systems_op};
-use sgf_gamedata::summary::{Planting, PlantingKind, layout_summary};
 
 use common::generate::FILES;
 use common::prepare::current;

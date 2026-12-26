@@ -4,8 +4,8 @@ use std::sync::LazyLock;
 
 use sgf_core::ops::{BodyKind, BodySpec, SystemSpec};
 use sgf_gamedata::GameData;
+use sgf_gamedata::generate::layouts::{Eligibility, SaveFacts, eligibility};
 use sgf_gamedata::generate::{GenerateError, generate_layout_for};
-use sgf_gamedata::layouts::{Eligibility, SaveFacts, eligibility};
 
 use super::{ABUNDANCE, hand_written as install_of, open_4_5};
 

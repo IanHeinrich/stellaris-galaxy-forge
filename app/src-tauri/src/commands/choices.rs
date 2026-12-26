@@ -1,15 +1,15 @@
 //! What the pickers offer from the loaded game data: deposits, modifiers, anomalies, dig sites,
 //! models, landscapes and flags.
 
-use sgf_gamedata::anomaly_choices::AnomalyChoice;
 use sgf_gamedata::choices::AskedBody;
-use sgf_gamedata::deposit_choices::DepositChoice;
-use sgf_gamedata::dig_site_choices::DigSiteChoice;
+use sgf_gamedata::choices::anomaly::AnomalyChoice;
+use sgf_gamedata::choices::deposit::DepositChoice;
+use sgf_gamedata::choices::dig_site::DigSiteChoice;
+use sgf_gamedata::choices::modifier::ModifierChoice;
+use sgf_gamedata::choices::planet_landscapes::PlanetLandscapeChoice;
+use sgf_gamedata::choices::planet_models::PlanetModelChoice;
 use sgf_gamedata::flag_catalogue::view::{FlagGroupCount, FlagRow, FlagView};
 use sgf_gamedata::flag_catalogue::{FlagGroup, FlagLevel};
-use sgf_gamedata::modifier_choices::ModifierChoice;
-use sgf_gamedata::planet_landscapes::PlanetLandscapeChoice;
-use sgf_gamedata::planet_models::PlanetModelChoice;
 use tauri::State;
 
 use super::listed;

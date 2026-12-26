@@ -15,16 +15,16 @@ use sgf_core::views::Capabilities;
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::body_effects::{self, Dropping};
 use crate::condition::{Condition, Subject};
+use crate::generate::body_effects::{self, Dropping};
 use crate::generate::layout_structures;
+use crate::initializers::rolls::list_members;
 use crate::initializers::{BodyClass, InitAsteroidBelt, InitPlanet, Initializer};
 use crate::install::layers::VANILLA;
 use crate::install::script::Range;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::scripted_triggers::ScriptedTriggers;
 use crate::registries::star_classes::{StarClass, StarList};
-use crate::rolls::list_members;
 
 /// The `usage` of the initializers a galaxy fills its ordinary systems with.
 pub const USAGE: &str = "misc_system_init";

@@ -8,8 +8,8 @@ use std::path::PathBuf;
 
 use sgf_core::format::scenario::SEAT_INITIALIZERS;
 use sgf_gamedata::GameData;
+use sgf_gamedata::generate::layouts::plain_initializers;
 use sgf_gamedata::initializers::{InitPlanet, Initializer};
-use sgf_gamedata::layouts::plain_initializers;
 
 use crate::common;
 use crate::common::prepare::samples;

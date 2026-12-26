@@ -78,19 +78,19 @@ pub trait Keyed {
     fn key(&self) -> &str;
 }
 
-impl Keyed for sgf_gamedata::anomaly_choices::AnomalyChoice {
+impl Keyed for sgf_gamedata::choices::anomaly::AnomalyChoice {
     fn key(&self) -> &str {
         &self.key
     }
 }
 
-impl Keyed for sgf_gamedata::deposit_choices::DepositChoice {
+impl Keyed for sgf_gamedata::choices::deposit::DepositChoice {
     fn key(&self) -> &str {
         &self.key
     }
 }
 
-impl Keyed for sgf_gamedata::dig_site_choices::DigSiteChoice {
+impl Keyed for sgf_gamedata::choices::dig_site::DigSiteChoice {
     fn key(&self) -> &str {
         &self.key
     }

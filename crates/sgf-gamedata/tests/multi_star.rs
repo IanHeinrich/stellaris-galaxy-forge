@@ -9,11 +9,11 @@ use std::collections::BTreeSet;
 use sgf_core::ops::{BodyKind, Op, PrimaryName, SpecAnomaly, SpecBody, SpecStar};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
+use sgf_gamedata::generate::layouts::{Eligibility, SaveFacts, Unsupported, eligibility};
+use sgf_gamedata::generate::menu::menu_clusters;
 use sgf_gamedata::generate::{
     Pick, cluster_op, for_save, layout_system_for, roll_cluster, special_op,
 };
-use sgf_gamedata::layouts::{Eligibility, SaveFacts, Unsupported, eligibility};
-use sgf_gamedata::menu::menu_clusters;
 
 use common::layouts::{by_name, of, stars};
 use common::prepare::current;

@@ -6,8 +6,8 @@ use std::path::Path;
 use sgf_core::ops::{BodyKind, BodySpec, LaneEnd, Op, PrimaryName, SystemSpec};
 use sgf_core::session::Session;
 use sgf_core::views::Capabilities;
+use sgf_gamedata::generate::multi_star::{FiledReason, file_star_class};
 use sgf_gamedata::generate::{self, BuiltSystem, ForSaveError, GenerateError, Pick};
-use sgf_gamedata::multi_star::{FiledReason, file_star_class};
 use sgf_gamedata::{GameData, LoadOptions};
 
 use super::{Outcome, Run, game_data, mutate};

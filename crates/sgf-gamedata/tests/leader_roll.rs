@@ -6,7 +6,7 @@ use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
 use sgf_core::views::leader_roster::LeaderBackground;
 use sgf_gamedata::GameData;
-use sgf_gamedata::leader_roll::roll_new_leader;
+use sgf_gamedata::empires::leader_roll::roll_new_leader;
 
 use crate::common;
 

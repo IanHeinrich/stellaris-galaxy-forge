@@ -6,9 +6,9 @@ use sgf_core::entity;
 use sgf_core::ops::Op;
 use sgf_core::views::details::ResourceAmount;
 use sgf_core::views::{ErrorKind, MapKnowledge, SgfError};
-use sgf_gamedata::empire_precursor::{EmpirePrecursor, PrecursorPlanetChoice};
-use sgf_gamedata::layouts::SaveFacts;
-use sgf_gamedata::precursor_intros::IntroError;
+use sgf_gamedata::empires::empire_precursor::{EmpirePrecursor, PrecursorPlanetChoice};
+use sgf_gamedata::empires::precursor_intros::IntroError;
+use sgf_gamedata::generate::layouts::SaveFacts;
 use sgf_gamedata::views::GovernmentView;
 use tauri::{AppHandle, Manager, Runtime};
 

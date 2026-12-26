@@ -9,7 +9,7 @@ use ts_rs::TS;
 use crate::GameData;
 use crate::choices::AskedBody;
 use crate::condition::{Condition, Subject};
-use crate::deposit_roll::{Kind, NewBody};
+use crate::generate::deposit_roll::{Kind, NewBody};
 use crate::registries::anomalies::AnomalyCategoryDef;
 use crate::registries::scripted_triggers::ScriptedTriggers;
 

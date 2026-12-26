@@ -279,12 +279,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         900,
         "One function for each reference rule.",
     ),
-    (
-        "crates/sgf-gamedata/src/",
-        60,
-        "To be split by subject: empires, initializers, generating, choices and construction.",
-    ),
-    ("crates/sgf-gamedata/src/body_effects.rs", 700, FIRST_DAY),
     ("crates/sgf-gamedata/src/condition.rs", 600, FIRST_DAY),
     (
         "crates/sgf-gamedata/src/construction.rs",
@@ -297,11 +291,27 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split into three: the run through the build chain, the planets it spawns and the rows it spawns.",
     ),
     (
-        "crates/sgf-gamedata/src/details.rs",
-        1200,
-        "A scenario system's details; the example roll and the counts can move out.",
+        "crates/sgf-gamedata/src/empires/paragons/read.rs",
+        1700,
+        "To be split into three: the data types, the finder and the reader of one event.",
+    ),
+    ("crates/sgf-gamedata/src/empires/pre_ftl.rs", 600, FIRST_DAY),
+    (
+        "crates/sgf-gamedata/src/empires/precursor_intros.rs",
+        900,
+        "What a precursor's intro leaves on an empire; the reader of its effects can move out.",
     ),
     ("crates/sgf-gamedata/src/flag_catalogue.rs", 600, FIRST_DAY),
+    (
+        "crates/sgf-gamedata/src/generate/body_effects.rs",
+        700,
+        FIRST_DAY,
+    ),
+    (
+        "crates/sgf-gamedata/src/generate/layouts.rs",
+        1000,
+        "The rules on which layouts can be built; the clusters and what a save says about DLC can move out.",
+    ),
     (
         "crates/sgf-gamedata/src/generate/megastructure.rs",
         1100,
@@ -318,9 +328,34 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "Rolls for a save; the types that say what to roll can move out.",
     ),
     (
+        "crates/sgf-gamedata/src/generate/summary.rs",
+        700,
+        FIRST_DAY,
+    ),
+    (
         "crates/sgf-gamedata/src/initializers.rs",
         1100,
         "Reads the system initializers; the handling of inline scripts can move out.",
+    ),
+    (
+        "crates/sgf-gamedata/src/initializers/details.rs",
+        1200,
+        "A scenario system's details; the example roll and the counts can move out.",
+    ),
+    (
+        "crates/sgf-gamedata/src/initializers/spawn_rolls.rs",
+        1000,
+        "One subject: what the game can roll for each body of a scenario system.",
+    ),
+    (
+        "crates/sgf-gamedata/src/initializers/stated.rs",
+        700,
+        FIRST_DAY,
+    ),
+    (
+        "crates/sgf-gamedata/src/initializers/structures.rs",
+        600,
+        FIRST_DAY,
     ),
     ("crates/sgf-gamedata/src/install/layers.rs", 600, FIRST_DAY),
     ("crates/sgf-gamedata/src/install/mods.rs", 600, FIRST_DAY),
@@ -328,11 +363,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "crates/sgf-gamedata/src/install/script.rs",
         900,
         "Reads folders of definitions; the script maths can move out.",
-    ),
-    (
-        "crates/sgf-gamedata/src/layouts.rs",
-        1000,
-        "The rules on which layouts can be built; the clusters and what a save says about DLC can move out.",
     ),
     (
         "crates/sgf-gamedata/src/lib.rs",
@@ -343,17 +373,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "crates/sgf-gamedata/src/loc/localisation.rs",
         600,
         FIRST_DAY,
-    ),
-    (
-        "crates/sgf-gamedata/src/paragons/read.rs",
-        1700,
-        "To be split into three: the data types, the finder and the reader of one event.",
-    ),
-    ("crates/sgf-gamedata/src/pre_ftl.rs", 600, FIRST_DAY),
-    (
-        "crates/sgf-gamedata/src/precursor_intros.rs",
-        900,
-        "What a precursor's intro leaves on an empire; the reader of its effects can move out.",
     ),
     (
         "crates/sgf-gamedata/src/registries/",
@@ -383,14 +402,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "The index of what each script names; the reading of created countries can move out.",
     ),
     ("crates/sgf-gamedata/src/scripts/scan.rs", 700, FIRST_DAY),
-    (
-        "crates/sgf-gamedata/src/spawn_rolls.rs",
-        1000,
-        "One subject: what the game can roll for each body of a scenario system.",
-    ),
-    ("crates/sgf-gamedata/src/stated.rs", 700, FIRST_DAY),
-    ("crates/sgf-gamedata/src/structures.rs", 600, FIRST_DAY),
-    ("crates/sgf-gamedata/src/summary.rs", 700, FIRST_DAY),
     (
         "crates/sgf-gamedata/src/textures/mod.rs",
         800,

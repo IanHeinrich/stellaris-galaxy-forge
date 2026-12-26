@@ -4,7 +4,7 @@
 use sgf_core::cst::Node;
 
 use crate::GameData;
-use crate::deposit_roll::DepositRoll;
+use crate::generate::deposit_roll::DepositRoll;
 use crate::install::script::{self, Def};
 use crate::registries::deposit_categories::DepositCategory;
 use crate::registries::registry::{FromDef, Registry};

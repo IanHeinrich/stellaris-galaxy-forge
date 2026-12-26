@@ -3,8 +3,8 @@
 use sgf_core::message::Message;
 use sgf_core::views::{ErrorKind, SgfError};
 use sgf_gamedata::ambient_object_views::AmbientObjectView;
-use sgf_gamedata::megastructure_views::MegastructureView;
-use sgf_gamedata::planet_views::{ColonyTypeView, DepositTypeView, ModifierView};
+use sgf_gamedata::choices::planet_views::{ColonyTypeView, DepositTypeView, ModifierView};
+use sgf_gamedata::construction::megastructure_views::MegastructureView;
 use sgf_gamedata::registries::bypasses::BypassDef;
 use sgf_gamedata::scripts::LGateModTouch;
 use sgf_gamedata::views::{

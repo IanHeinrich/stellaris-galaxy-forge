@@ -7,61 +7,26 @@
 //! caller degrades to raw keys.
 
 pub mod ambient_object_views;
-pub mod anomaly_choices;
-pub mod body_effects;
 pub mod choices;
 pub mod condition;
 pub mod construction;
-pub mod deposit_choices;
-pub mod deposit_roll;
-pub mod details;
-pub mod dig_site_choices;
-pub(crate) mod dismantle;
-pub mod empire_precursor;
-pub(crate) mod feature_roll;
+pub mod empires;
 pub mod flag_catalogue;
 pub mod fonts;
 pub mod generate;
-pub mod initializer_placements;
 pub mod initializers;
 pub mod install;
-pub mod layouts;
-pub(crate) mod leader_faces;
-pub mod leader_offer;
-pub mod leader_roll;
 pub mod loc;
-pub mod megastructure_views;
-pub mod menu;
 pub mod meter;
 pub mod mod_compatibility;
-pub mod modifier_choices;
-pub mod multi_star;
-pub mod naming;
-pub(crate) mod orbit_walk;
-pub mod paragons;
-pub mod picks;
-pub mod planet_landscapes;
-pub mod planet_models;
-pub mod planet_views;
-pub mod pre_ftl;
-pub mod precursor_intros;
 pub mod prepare;
 pub mod registries;
 pub(crate) mod reload;
 pub mod report;
-pub mod requirements;
 pub(crate) mod resolver;
 pub mod rng;
-pub(crate) mod rolls;
-pub mod scenario_megastructure_fits;
 pub mod scripts;
-pub(crate) mod spawn_rolls;
 pub mod special;
-pub mod stated;
-pub mod structure_spawns;
-pub(crate) mod structures;
-pub mod summary;
-pub mod system_modifier_choices;
 pub mod textures;
 pub mod views;
 pub(crate) mod weight;
@@ -70,9 +35,9 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
+use generate::layouts::Eligibility;
 use install::script::{Def, ParsedDir, Variables};
 use install::{discovery, mods, script};
-use layouts::Eligibility;
 use registries::galaxy_sizes::GalaxySizes;
 use registries::megastructure_offers;
 use registries::megastructures::{self, MegastructureDef, Placement, Unsupported};
@@ -276,7 +241,7 @@ pub struct GameData {
     system_modifiers: Arc<OnceLock<BTreeSet<String>>>,
     /// The megastructures the initializers spawn with no owner, worked out the first time they
     /// are asked for.
-    ruins: Arc<OnceLock<Vec<initializer_placements::InitializerRuin>>>,
+    ruins: Arc<OnceLock<Vec<initializers::placements::InitializerRuin>>>,
     /// The ambient objects the initializers create, by type, worked out the first time they
     /// are asked for.
     ambient_placed: Arc<OnceLock<BTreeMap<String, Vec<String>>>>,
@@ -284,9 +249,9 @@ pub struct GameData {
     /// one, worked out the first time the ambient objects are asked for.
     ambient_portraits: Arc<OnceLock<HashMap<String, String>>>,
     /// What only the roll of a new leader reads, read the first time one is rolled.
-    recruits: Arc<OnceLock<leader_roll::Recruits>>,
+    recruits: Arc<OnceLock<empires::leader_roll::Recruits>>,
     /// The named leaders the scripts offer, followed the first time they are asked for.
-    paragons: Arc<OnceLock<Vec<paragons::Paragon>>>,
+    paragons: Arc<OnceLock<Vec<empires::paragons::Paragon>>>,
     /// `common/planet_classes` as read, before [`GameData::derive`] marks them.
     read_classes: Arc<PlanetClasses>,
     /// `common/megastructures` as parsed, which [`GameData::derive`] reads the types from.
@@ -481,7 +446,7 @@ impl GameData {
         self.eligibility.get_or_init(|| {
             self.initializers
                 .iter()
-                .map(|init| (init.name.clone(), layouts::judge(self, init)))
+                .map(|init| (init.name.clone(), generate::layouts::judge(self, init)))
                 .collect()
         })
     }

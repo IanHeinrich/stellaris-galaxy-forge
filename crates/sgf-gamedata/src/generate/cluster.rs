@@ -11,10 +11,10 @@ use ts_rs::TS;
 
 use super::save::{ForSaveError, Pick, PickAt, for_save_many};
 use crate::GameData;
+use crate::generate::layouts::{Cluster, ClusterPlan, runs_scripts};
+use crate::generate::menu::document_clusters;
+use crate::initializers::orbit_walk::draw;
 use crate::install::script::Range;
-use crate::layouts::{Cluster, ClusterPlan, runs_scripts};
-use crate::menu::document_clusters;
-use crate::orbit_walk::draw;
 use crate::rng::Rng;
 
 /// Separates the draw of a cluster's places from the seeds of its systems.

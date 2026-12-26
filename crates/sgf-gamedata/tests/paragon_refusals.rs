@@ -1,6 +1,6 @@
 //! Why a paragon the scripts hire is left out of the ones to add.
 
-use sgf_gamedata::paragons::ParagonRefusal;
+use sgf_gamedata::empires::paragons::ParagonRefusal;
 
 use crate::paragons::{PLAIN, install, install_with, only, refusal, window};
 

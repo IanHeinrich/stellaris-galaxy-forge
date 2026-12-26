@@ -8,11 +8,11 @@ use sgf_core::ops::{NewRingWorld, RingQuadrant};
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::choices::planet_views::ModifierLineView;
 use crate::construction::habitat::habitat;
 use crate::construction::ring_world::{RingStage, quadrants, ring_world};
 use crate::construction::spawned::{AtHost, at_host, spawns_beside};
 use crate::construction::{SummaryKind, SummaryLine, SummaryOn};
-use crate::planet_views::ModifierLineView;
 use crate::registries::megastructures::{MegastructureDef, Placement, Unsupported};
 use crate::textures::TextureKey;
 

@@ -4,12 +4,13 @@
 //! trinaries.
 
 use crate::common;
-
 use sgf_core::ops::{BodyKind, BodySpec, Op, SystemSpec};
 use sgf_gamedata::GameData;
-use sgf_gamedata::deposit_roll::{Kind, RollBody, fitting};
+use sgf_gamedata::generate::deposit_roll::{Kind, RollBody, fitting};
+use sgf_gamedata::generate::multi_star::{
+    FiledReason, Shape, arrangements, file_star_class, star_types,
+};
 use sgf_gamedata::generate::{BuiltSystem, ForSaveError, GenerateError, Pick, for_save, joined_op};
-use sgf_gamedata::multi_star::{FiledReason, Shape, arrangements, file_star_class, star_types};
 use sgf_gamedata::views::StarClassView;
 
 use common::layouts::stars;
