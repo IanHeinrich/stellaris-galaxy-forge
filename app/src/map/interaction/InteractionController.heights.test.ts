@@ -17,7 +17,6 @@ import { sculptHeights } from "../../store/editor/positionEdits";
 import { useToolStore } from "../../store/toolStore";
 import { lanesTo } from "../../test/builders";
 import { strokes } from "../layers/fixture";
-import type { DragState, MapLayer } from "../layers/MapLayer";
 import { absoluteHeight } from "../../lib/height";
 import { mockedIpc } from "../../test/ipc";
 import { installControllerHooks, mapOver } from "./controllerHarness";
@@ -27,17 +26,15 @@ installControllerHooks();
 describe("the tilted map", () => {
   /** A system 100 above the plane at x 40, a flat one at x -40, and the map leant 30°. */
   function leaning() {
-    const drags: Array<DragState | null> = [];
-    const layer = { setDragState: (d: DragState | null) => drags.push(d) } as unknown as MapLayer;
-    const map = mapOver(
-      [systemNode({ id: 1, x: 40, height: absoluteHeight(100) }), systemNode({ id: 2, x: -40 })],
-      [layer],
-    );
+    const map = mapOver([
+      systemNode({ id: 1, x: 40, height: absoluteHeight(100) }),
+      systemNode({ id: 2, x: -40 }),
+    ]);
     map.positions.setTilt(30);
     const lifted = useGalaxyStore.getState().systems.get(1)!;
     const drawn = map.cam.worldToScreen(40, map.positions.y(lifted));
     const plane = map.cam.worldToScreen(40, 0);
-    return { ...map, drags, drawn, plane, lifted };
+    return { ...map, drawn, plane, lifted };
   }
 
   /** Two systems 120 apart, both 200 above the plane, with a lane between, and the map leant 30°. */
@@ -82,13 +79,13 @@ describe("the tilted map", () => {
 
   it("moves a dragged lifted system by the pointer's travel on the plane, its ghost where it draws", () => {
     vi.mocked(applyOp).mockReset().mockResolvedValue(true);
-    const { cam, surface, drags, drawn: from, positions, lifted } = leaning();
+    const { cam, surface, drawn: from, positions, lifted } = leaning();
     const lift = positions.y(lifted);
     const to = cam.worldToScreen(60, lift + 10);
 
     surface.fire("pointerdown", from.x, from.y);
     surface.fire("pointermove", to.x, to.y);
-    const ghost = drags[drags.length - 1]?.ghosts[0];
+    const ghost = positions.drag?.ghosts[0];
     expect(ghost).toEqual({ id: 1, x: expect.closeTo(60), y: expect.closeTo(lift + 10) });
     surface.fire("pointerup", to.x, to.y);
 
@@ -139,7 +136,7 @@ describe("the tilted map", () => {
   });
 
   it("moves a dragged system on the plane again once it lies flat", () => {
-    const { cam, positions, surface, drags } = leaning();
+    const { cam, positions, surface } = leaning();
     positions.setTilt(0);
     const star = cam.worldToScreen(40, 0);
     const to = cam.worldToScreen(60, 20);
@@ -147,7 +144,7 @@ describe("the tilted map", () => {
     surface.fire("pointerdown", star.x, star.y);
     surface.fire("pointermove", to.x, to.y);
 
-    expect(drags[drags.length - 1]?.ghosts).toEqual([
+    expect(positions.drag?.ghosts).toEqual([
       { id: 1, x: expect.closeTo(60), y: expect.closeTo(20) },
     ]);
   });

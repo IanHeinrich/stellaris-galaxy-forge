@@ -10,7 +10,6 @@ import { canEnterSystem, useSceneStore } from "../../store/sceneStore";
 import type { Camera } from "../Camera";
 import type { DrawnPositions } from "../drawnPositions";
 import type { HighlightsLayer } from "../layers/HighlightsLayer";
-import type { MapLayer } from "../layers/MapLayer";
 import type { MapEdge } from "../picking/edges";
 import { FeZoneDrag } from "./feZoneDrag";
 import type { GestureReporter } from "./gesture";
@@ -49,14 +48,13 @@ export class SelectEdits implements SelectIntent {
   constructor(
     private readonly cam: Camera,
     private readonly highlights: HighlightsLayer,
-    layers: readonly MapLayer[],
     private readonly drawn: DrawnPositions,
     private readonly gesture: GestureReporter,
     private readonly unhover: () => void,
   ) {
     this.nebulae = new NebulaDrag(cam, highlights);
     this.feZones = new FeZoneDrag(cam, highlights);
-    this.moves = new MoveDrag(layers, drawn);
+    this.moves = new MoveDrag(drawn);
   }
 
   get laneFrom(): LaneSource | null {

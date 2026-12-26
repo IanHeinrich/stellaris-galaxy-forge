@@ -2,7 +2,7 @@ import type { Container } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { Camera } from "../Camera";
-import type { DragState, DrawnChange } from "../drawnPositions";
+import type { DrawnChange } from "../drawnPositions";
 import type { Pt } from "../../lib/geometry/pt";
 import type { AppIssue } from "../../lib/issues";
 import type { Outcome } from "../../lib/scenario/prepareCopy";
@@ -10,8 +10,6 @@ import type { Marks } from "../../lib/territoryMarks";
 import type { MapLayerId } from "../../lib/visual/layerIds";
 import type { WatchRings } from "../../lib/watchlist";
 import type { RenderContext } from "../RenderContext";
-
-export type { DragState };
 
 /** Whether two sets, or the keys of two maps, hold the same ids. */
 export function sameKeys(
@@ -38,8 +36,6 @@ export interface MapLayer {
   applyDelta(d: GalaxyDelta): void;
   onViewport(cam: Camera, ctx: RenderContext): void;
   setVisible(v: boolean): void;
-  /** Takes the map tools' drag to `DrawnPositions`, for the highlights alone; `null` ends it. */
-  setDragState?(drag: DragState | null): void;
   /** The point-of-interest kinds switched on in the Layers menu. */
   setShownKinds?(kinds: ReadonlySet<SpecialKind>): void;
   /** The selected nebula, by file-order index, drawn with its resize handles; `null` when none. */

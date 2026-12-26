@@ -133,11 +133,9 @@ export class InteractionController {
     private readonly drawn: DrawnPositions,
   ) {
     this.index = new PickIndex(drawn);
-    this.brushes = new BrushStrokes(cam, highlights.brush, highlights.guide, drawn, layers);
+    this.brushes = new BrushStrokes(cam, highlights.brush, highlights.guide, drawn);
     this.shapes = new ShapeDrags(cam, highlights.shape, drawn);
-    this.select = new SelectEdits(cam, highlights, layers, drawn, this.gesture, () =>
-      this.hover(null),
-    );
+    this.select = new SelectEdits(cam, highlights, drawn, this.gesture, () => this.hover(null));
     const marks = new MarkStrokes(cam, drawn);
     this.models = models(this.select, this.brushes, this.shapes, marks);
     this.model = this.models.select;

@@ -25,7 +25,6 @@ import { useToolStore } from "../../store/toolStore";
 import { lanesTo, systemNode } from "../../test/builders";
 import type { Surface } from "../../test/canvas";
 import type { Camera } from "../Camera";
-import type { DragState, MapLayer } from "../layers/MapLayer";
 import { stubTextMeasurement } from "../layers/fixture";
 import {
   current,
@@ -196,8 +195,6 @@ function systemView(): View {
 }
 
 function galaxyView(tool: Tool): View {
-  let drag: DragState | null = null;
-  const layer = { setDragState: (d: DragState | null) => (drag = d) } as unknown as MapLayer;
   useToolStore.setState({
     tool,
     size: 40,
@@ -206,10 +203,11 @@ function galaxyView(tool: Tool): View {
     flagName: "a_flag",
     territoryTo: 1,
   });
+  const map = mapOver(SYSTEMS);
   return {
-    ...mapOver(SYSTEMS, [layer]),
+    ...map,
     previews: () => ({
-      ghosts: drag !== null,
+      ghosts: map.positions.drag !== null,
       rubber: useMapChromeStore.getState().gesture === "connecting",
     }),
     close: () => useGalaxyStore.getState().clear(),

@@ -33,7 +33,7 @@ import { type RingAt, RingBatch, type RingSpec } from "./highlights/RingBatch";
 import { RotateHandle } from "./highlights/RotateHandle";
 import { ShapeOverlay } from "./highlights/ShapeOverlay";
 import { SymmetryGuide } from "./highlights/SymmetryGuide";
-import { markerScale, type DragState, type MapLayer } from "./MapLayer";
+import { markerScale, type MapLayer } from "./MapLayer";
 import { type RingsRound, SystemRings } from "./SystemRings";
 
 const SELECTION: RingSpec = {
@@ -306,10 +306,6 @@ export class HighlightsLayer implements MapLayer {
     if (id === this.cutSource) return;
     this.cutSource = id;
     this.place(this.cutRing, id);
-  }
-
-  setDragState(drag: DragState | null): void {
-    this.drawn.setDrag(drag);
   }
 
   /** The point the selection turns about, as the store holds it; null for its centroid. */

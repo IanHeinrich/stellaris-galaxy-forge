@@ -19,7 +19,6 @@ import type { Pt } from "../../lib/geometry/pt";
 import { strokes, stubTextMeasurement } from "../layers/fixture";
 import type { Surface } from "../../test/canvas";
 import type { Camera } from "../Camera";
-import type { DragState, MapLayer } from "../layers/MapLayer";
 import {
   current,
   draggableSystem,
@@ -80,9 +79,7 @@ function resting(tool: Tool | "system"): Resting {
   let handle = 0;
   vi.stubGlobal("requestAnimationFrame", () => ++handle);
   useToolStore.setState({ tool, size: 40, symmetry: { kind: "off" }, territoryTo: 1 });
-  let drag: DragState | null = null;
-  const layer = { setDragState: (d: DragState | null) => (drag = d) } as unknown as MapLayer;
-  const { cam, surface, highlights } = mapOver([systemNode({ id: 1 })], [layer]);
+  const { cam, surface, highlights, positions } = mapOver([systemNode({ id: 1 })]);
   const star = cam.worldToScreen(0, 0);
   surface.fire("pointermove", star.x, star.y, { buttons: 0 });
   const circle = highlights.brush.container.getChildByLabel("brushCircle") as Graphics;
@@ -93,7 +90,7 @@ function resting(tool: Tool | "system"): Resting {
     handles: 0,
   });
   const cursor = () => surface.style.cursor;
-  const ghost = () => drag?.ghosts[0];
+  const ghost = () => positions.drag?.ghosts[0];
   const x = () => cam.worldToScreen(0, 0).x;
   return { cam, surface, star, x, follows, cursor, ghost };
 }
