@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 use sgf_app_lib::editors::{self, EditorPick, PendingProgram, PickedProgramFile, Places, Platform};
-use sgf_app_lib::state::GameDataState;
+use sgf_app_lib::state::game_data::GameDataState;
 use sgf_core::views::{ErrorKind, SgfError};
 use tauri::test::MockRuntime;
 use tauri::{Manager, WebviewWindow};

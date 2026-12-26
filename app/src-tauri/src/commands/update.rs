@@ -1,5 +1,5 @@
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use sgf_core::message::Message;
@@ -10,44 +10,54 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tauri_plugin_updater::{Error, Update, UpdaterExt};
 
 use super::io_error;
+use crate::events::UPDATE_PROGRESS_EVENT;
 use crate::known_problems;
+use crate::links::RELEASES_URL;
 use crate::log::Log;
-use crate::state::UpdateState;
+use crate::state::relock;
 use crate::views::{InstallKind, UpdateCheck, UpdateProgress, UpdateView};
 
-pub const UPDATE_PROGRESS_EVENT: &str = "sgf://update-progress";
-pub const RELEASES_URL: &str =
-    "https://github.com/IanHeinrich/stellaris-galaxy-forge/releases/latest";
-pub const GUIDE_URL: &str = "https://ianheinrich.github.io/stellaris-galaxy-forge/";
-/// The app's own Steam Workshop page, where a player can rate it.
-pub const WORKSHOP_URL: &str = "https://steamcommunity.com/sharedfiles/filedetails/?id=3805578137";
-/// The discussion on that page where a player posts a bug.
-pub const BUG_REPORTS_URL: &str =
-    "https://steamcommunity.com/workshop/filedetails/discussion/3805578137/362140865547843122/";
-
-/// The folder of one language's app text on GitHub, where a player can correct a translation.
-pub const LOCALES_URL: &str =
-    "https://github.com/IanHeinrich/stellaris-galaxy-forge/tree/main/app/src/locales/";
-
-/// Whether `url` is the folder of one language's app text: [`LOCALES_URL`] and a language tag.
-pub fn is_locales_url(url: &str) -> bool {
-    url.strip_prefix(LOCALES_URL).is_some_and(|tag| {
-        !tag.is_empty() && tag.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
-    })
+/// An update a check found, with its bytes once they are downloaded and their signature checked.
+#[derive(Clone)]
+pub struct ParkedUpdate {
+    pub update: Update,
+    pub bytes: Option<Arc<[u8]>>,
 }
 
-/// Whether `url` is the guide's front page or a page under it.
-pub fn is_guide_url(url: &str) -> bool {
-    url.starts_with(GUIDE_URL)
+/// The plugin's `Update` is the only thing that can install, and it does not cross
+/// IPC, so it is parked here between the update commands.
+#[derive(Default)]
+pub struct UpdateState(Mutex<Option<ParkedUpdate>>);
+
+impl UpdateState {
+    /// Park what a check found. Bytes already downloaded stay only for the same release.
+    pub fn put(&self, update: Option<Update>) {
+        let mut parked = relock(&self.0);
+        let old = parked.take();
+        *parked = update.map(|update| ParkedUpdate {
+            bytes: old
+                .filter(|p| same_release(&p.update, &update))
+                .and_then(|p| p.bytes),
+            update,
+        });
+    }
+
+    pub fn get(&self) -> Option<ParkedUpdate> {
+        relock(&self.0).clone()
+    }
+
+    /// Keep the bytes downloaded for `update`, unless a check parked another release meanwhile.
+    pub fn keep_bytes(&self, update: &Update, bytes: Vec<u8>) {
+        if let Some(parked) = relock(&self.0).as_mut()
+            && same_release(&parked.update, update)
+        {
+            parked.bytes = Some(bytes.into());
+        }
+    }
 }
 
-/// The issues on GitHub, where a known problem is reported.
-pub const ISSUES_URL: &str = "https://github.com/IanHeinrich/stellaris-galaxy-forge/issues/";
-
-/// Whether `url` is one issue: [`ISSUES_URL`] and its number.
-pub fn is_issue_url(url: &str) -> bool {
-    url.strip_prefix(ISSUES_URL)
-        .is_some_and(|issue| !issue.is_empty() && issue.chars().all(|c| c.is_ascii_digit()))
+fn same_release(a: &Update, b: &Update) -> bool {
+    a.version == b.version && a.signature == b.signature
 }
 
 /// How long an update may keep the player waiting for a server that says nothing: the default,

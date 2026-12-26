@@ -19,9 +19,11 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tokio::sync::Notify;
 use tokio::time::timeout;
 
-use crate::commands::KNOWN_PROBLEMS_CHANGED_EVENT;
+use crate::events::KNOWN_PROBLEMS_CHANGED_EVENT;
 use crate::log;
-use crate::state::{GameDataState, held, relock};
+use crate::state::document::held;
+use crate::state::game_data::GameDataState;
+use crate::state::relock;
 use crate::watch::file::FileWatch;
 use crate::web;
 

@@ -5,9 +5,8 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use sgf_app_lib::commands::{
-    CRASHED_EVENT, PROGRESS_EVENT, close_for, new_issue_url, with_open_mut,
-};
+use sgf_app_lib::commands::{close_for, new_issue_url, with_open_mut};
+use sgf_app_lib::events::{CRASHED_EVENT, PROGRESS_EVENT};
 use sgf_app_lib::log::{KEPT_FILES, Log, MAX_FILE, catch_panics, note, start_in};
 use sgf_core::archive;
 use sgf_core::message::Message;
@@ -565,6 +564,60 @@ fn a_report_says_what_is_open_and_stays_short() {
     let length = report.chars().count();
     assert!((8_000..=10_000).contains(&length), "{length} long");
     assert!(report.contains("entry 59") && !report.contains("entry 10 "));
+}
+
+/// The whole text of a report, from a playset longer than a report names and a line longer than
+/// it keeps.
+#[test]
+fn a_report_is_written_the_same_to_the_byte() {
+    let (app, _) = App::with_open(SCENARIO, "map.txt");
+    let install = hand_written(&app.home, &[("common/fx.txt", "")]);
+    let user = app.home.join("Stellaris");
+    std::fs::create_dir_all(user.join("mod/one")).unwrap();
+    let mods: Vec<String> = (0..60).map(|i| format!("Mod {i:020}")).collect();
+    for (i, name) in mods.iter().enumerate() {
+        let descriptor = format!("name=\"{name}\"\npath=\"mod/one\"\n");
+        std::fs::write(user.join(format!("mod/m{i}.mod")), descriptor).unwrap();
+    }
+    let enabled: Vec<String> = (0..60).map(|i| format!("mod/m{i}.mod")).collect();
+    let playset = json!({ "disabled_dlcs": [], "enabled_mods": enabled });
+    std::fs::write(user.join("dlc_load.json"), playset.to_string()).unwrap();
+    let load = json!({ "installPath": install, "userDir": user, "mods": true });
+    invoke::<Value>(&app.w, "load_game_data", load).expect("load game data");
+
+    let language = "x".repeat(400);
+    let report: String =
+        invoke(&app.w, "bug_report", json!({ "language": language })).expect("a report");
+    let log = app.log();
+    let started = log.lines().next().expect("an entry");
+    let (_, versions) = started.split_once("Started: ").expect("the first entry");
+    let versions = versions.replacen("), ", ")\n- ", 1);
+    let named: Vec<String> = mods[..50]
+        .iter()
+        .map(|name| format!("{name} (not from the Workshop)"))
+        .collect();
+    let entries: String = log
+        .lines()
+        .map(|line| {
+            let line = format!("    {line}");
+            match line.char_indices().nth(500) {
+                Some((cut, _)) => format!("{}…\n", &line[..cut]),
+                None => line + "\n",
+            }
+        })
+        .collect();
+    let expected = format!(
+        "- {versions}\n\
+         - Stellaris of an unknown version, install found\n\
+         - Language: {}…\n\
+         - Mods (60): {} and 10 more\n\
+         - Document: scenario, map.txt, no unsaved edits\n\
+         - Known problems: nothing off or warned\n\
+         \nThe last log entries:\n\n{entries}",
+        "x".repeat(340),
+        named.join(", "),
+    );
+    assert_eq!(report, expected);
 }
 
 #[test]

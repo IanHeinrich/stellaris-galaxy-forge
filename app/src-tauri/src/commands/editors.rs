@@ -12,7 +12,8 @@ use super::{blocking, io_error, with_session};
 use crate::editors::{
     self, EditorChoices, EditorPick, OpenedFile, PendingProgram, PickedProgramFile,
 };
-use crate::state::GameDataState;
+use crate::links::is_ours;
+use crate::state::game_data::GameDataState;
 use sgf_core::paths;
 
 /// Open a game-data script file or the open scenario's own file with the system default, or
@@ -207,20 +208,11 @@ async fn openable<R: Runtime>(app: &AppHandle<R>, path: String) -> Result<PathBu
     .await
 }
 
-/// Open one of the app's own links in the user's browser. Only the releases page, the
-/// app's Workshop page and its bug reports, the guide, a language's app text and an issue on GitHub, and the
-/// [`WorkshopLinks`] pages are opened: the check keeps a URL that reached a view from elsewhere
-/// from being handed to the shell.
+/// Open one of the app's own links in the user's browser. Only those [`is_ours`] knows are opened:
+/// the check keeps a URL that reached a view from elsewhere from being handed to the shell.
 #[tauri::command]
 pub fn open_url(url: String) -> Result<(), SgfError> {
-    if url != super::update::RELEASES_URL
-        && url != super::update::WORKSHOP_URL
-        && url != super::update::BUG_REPORTS_URL
-        && !super::update::is_guide_url(&url)
-        && !super::update::is_locales_url(&url)
-        && !super::update::is_issue_url(&url)
-        && !WorkshopLinks::default().contains(&url)
-    {
+    if !is_ours(&url) {
         return Err(SgfError::new(
             ErrorKind::NotFound,
             Message::new("errors.app.not_our_link").arg("url", &url),
