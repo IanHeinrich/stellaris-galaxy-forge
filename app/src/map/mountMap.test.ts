@@ -1,12 +1,17 @@
+import type { ApplicationOptions } from "pixi.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const made = vi.hoisted(() => ({
-  init: vi.fn<() => Promise<void>>(),
+  init: vi.fn<(options: Partial<ApplicationOptions>) => Promise<void>>(),
   destroy: vi.fn<() => void>(),
   dispose: vi.fn<() => void>(),
   build: vi.fn<() => void>(),
   update: vi.fn<(time: number) => void>(),
-  apps: [] as { ticker: { update(time: number): void } }[],
+  setCursor: vi.fn<(mode: string) => void>(),
+  apps: [] as {
+    ticker: { update(time: number): void };
+    renderer: { events: { setCursor(mode: string): void } };
+  }[],
 }));
 
 vi.mock("../api/invoke");
@@ -15,6 +20,7 @@ vi.mock("pixi.js", () => ({
   Application: class {
     canvas = "canvas";
     ticker = { update: made.update };
+    renderer = { events: { setCursor: made.setCursor } };
     init = made.init;
     destroy = made.destroy;
     constructor() {
@@ -79,6 +85,17 @@ describe("the map's start and end", () => {
     expect(made.destroy).toHaveBeenCalledTimes(1);
     expect(appendChild).not.toHaveBeenCalled();
   });
+});
+
+it("leaves the pointer on the map, and its cursor, to the scene shown", async () => {
+  await mounted();
+  expect(made.init.mock.lastCall?.[0].eventFeatures).toMatchObject({
+    move: false,
+    globalMove: false,
+    click: false,
+  });
+  made.apps[0].renderer.events.setCursor("help");
+  expect(made.setCursor).not.toHaveBeenCalled();
 });
 
 describe("a map that fails", () => {

@@ -13,7 +13,7 @@ import type { Camera } from "../Camera";
 import type { DrawnPositions } from "../drawnPositions";
 import type { ShapeDrawing, ShapeErasing } from "../layers/highlights/ShapeOverlay";
 import { centreOf, laidShape, specOf } from "../../lib/shapes/specs";
-import type { ShapeDrag } from "./MapIntent";
+import type { ShapeDrag, ShapeIntent } from "./MapIntent";
 
 /** How near the galaxy centre or a system a snapped point has to come, in screen pixels. */
 const SNAP_PX = 8;
@@ -30,7 +30,7 @@ export interface ShapeSink {
 }
 
 /**
- * The Shape tool's side of `MapIntent`: a drag draws, moves or reshapes the pending shape
+ * What the Shape tool asks of the map: a drag draws, moves or reshapes the pending shape
  * through the tool store, snapped as its keys say, and Esc puts back the shape it started from.
  * An Alt-drag draws a shape of its own and, let go, erases the systems inside it, leaving the
  * pending shape as it was.
@@ -38,7 +38,7 @@ export interface ShapeSink {
  * placed shape's systems stay drawn until its edit lands. With neither, the Special picker's
  * highlighted row is drawn the same way.
  */
-export class ShapeDrags {
+export class ShapeDrags implements ShapeIntent {
   /** The pending shape at the drag's first step, which a cancelled drag puts back. */
   private from: PendingShape | null = null;
   private dragging = false;
@@ -56,7 +56,7 @@ export class ShapeDrags {
     private readonly drawn: DrawnPositions,
   ) {}
 
-  drag(drag: ShapeDrag, x: number, y: number, mods: ShapeDragMods): void {
+  shapeDrag(drag: ShapeDrag, x: number, y: number, mods: ShapeDragMods): void {
     const tools = useToolStore.getState();
     if (!this.dragging) {
       this.dragging = true;
@@ -91,7 +91,7 @@ export class ShapeDrags {
     }
   }
 
-  end(cancelled: boolean): void {
+  endShapeDrag(cancelled: boolean): void {
     if (!this.dragging) return;
     const from = this.from;
     const erased = cancelled ? [] : (this.erasing?.ids ?? []);
