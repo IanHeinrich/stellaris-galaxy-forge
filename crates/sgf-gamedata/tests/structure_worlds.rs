@@ -201,14 +201,170 @@ fn class_rules_fill_the_district_changes() {
             from: "district_city".to_owned(),
             to: None,
         }],
+        model: None,
     };
-    let filled = |from, to| match GameData::with_class_rules(Some(&gd), op(from, to)) {
+    let session = common::open_4_5();
+    let filled = |from, to| match GameData::with_class_rules(Some(&gd), &session, op(from, to)) {
         Ok(Op::SetBodyClass { districts, .. }) => districts,
         other => panic!("{other:?}"),
     };
     assert_eq!(filled("pc_ring", "pc_broken_ring").len(), 1);
     assert!(filled("pc_ring", "pc_square").is_empty());
     assert!(filled("pc_plain", "pc_ring").is_empty());
+}
+
+/// Planets of the 4.5 sample: a colony of country 0, which builds in `mammalian_01`, a colony of
+/// country 1, in `humanoid_01`, a planet with no colony in country 0's Alari, and one in Xu Nur,
+/// which nobody owns.
+const MAMMALIAN: u32 = 2;
+const HUMANOID: u32 = 18;
+const IN_ALARI: u32 = 6;
+const IN_XU_NUR: u32 = 585;
+/// A colony of a pre-FTL civilisation with no culture of its own, in a system country 16777220
+/// owns, which builds in `molluscoid_01`.
+const OF_PRE_FTL: u32 = 58;
+/// A colony of country 16777226, in `fallen_empire_01`, which the game has no habitat of.
+const OF_FALLEN_EMPIRE: u32 = 385;
+
+/// The model the op that makes planet `body` of the 4.5 sample a `to` is given, whatever model the
+/// caller names.
+fn given(gd: &GameData, body: u32, from: &str, to: &str) -> Option<String> {
+    let rule = |class: &str| PlanetClassRule {
+        class: class.to_owned(),
+        change: ClassChange::Never,
+        models: 0,
+    };
+    let op = Op::SetBodyClass {
+        body,
+        from: rule(from),
+        to: rule(to),
+        districts: Vec::new(),
+        model: Some("a_lie".to_owned()),
+    };
+    match GameData::with_class_rules(Some(gd), &common::open_4_5(), op) {
+        Ok(Op::SetBodyClass { model, .. }) => model,
+        other => panic!("{other:?}"),
+    }
+}
+
+/// A structure type `key` whose completion leaves `what` in the system.
+fn structure(key: &str, what: &str) -> String {
+    format!(
+        "{key} = {{ on_build_complete = {{ solar_system = {{ {what} }} remove_megastructure = fromfrom }} }}\n"
+    )
+}
+
+/// A planet of class `class` spawned beside the body its structure stands at, with model `model`.
+fn beside(class: &str, model: &str) -> String {
+    format!(
+        "spawn_planet = {{ class = {class} location = fromfrom.planet orbit_location = yes \
+         orbit_distance_offset = 5 size = 3 init_effect = {{ set_planet_entity = {{ {model} }} }} }}"
+    )
+}
+
+/// A built world takes the model its own megastructure names as it spawns it, an owner's culture
+/// before the name where the spawn puts one there: the planet's owner's, or its system's for a
+/// planet with none. A class that is spawned with several models takes that of the first type by
+/// key. One no structure spawns by itself beside a body, as a ring's segment, takes none, and so
+/// does one whose model the install doesn't define, or not in that culture.
+#[test]
+fn a_built_world_takes_the_model_its_megastructure_gives_it() {
+    let spawns = [
+        structure(
+            "fx_lathe",
+            &beside("pc_lathe", "entity = lathe_phase_1_entity"),
+        ),
+        structure(
+            "fx_hab_1",
+            &beside(
+                "pc_hab",
+                "entity = hab_phase_entity graphical_culture = from",
+            ),
+        ),
+        structure("fx_hab_2", &beside("pc_hab", "entity = other_entity")),
+        structure(
+            "fx_square",
+            &beside("pc_square", "entity = undefined_entity"),
+        ),
+        structure(
+            "fx_ring",
+            "spawn_megastructure = { type = fx_part orbit_angle = 0 orbit_distance = 45 \
+             init_effect = { save_event_target_as = fx_at } } \
+             spawn_planet = { class = pc_ring location = event_target:fx_at size = 3 \
+             init_effect = { set_planet_entity = { entity = lathe_phase_1_entity } } }",
+        ),
+        "fx_part = { }\n".to_owned(),
+        structure(
+            "fx_plain",
+            &beside("pc_plain", "entity = lathe_phase_1_entity"),
+        ),
+    ];
+    let classes = format!(
+        "{CLASSES}pc_lathe = {{ cosmogenesis_world = yes colonizable = yes district_set = lathe entity = hab_entity is_artificial_planet = yes }}\n"
+    );
+    let assets: String = [
+        "lathe_phase_1_entity",
+        "other_entity",
+        "mammalian_01_hab_phase_entity",
+        "molluscoid_01_hab_phase_entity",
+    ]
+    .map(|name| format!("entity = {{ name = \"{name}\" }}\n"))
+    .concat();
+    let (_dir, gd) = common::hand_written(&[
+        ("common/planet_classes/00_classes.txt", &classes),
+        ("common/megastructures/00_spawns.txt", &spawns.concat()),
+        ("gfx/models/00_built.asset", &assets),
+    ]);
+    let lathe = Some("lathe_phase_1_entity".to_owned());
+    let habitat = Some("mammalian_01_hab_phase_entity".to_owned());
+    for body in [MAMMALIAN, HUMANOID, IN_ALARI, IN_XU_NUR] {
+        assert_eq!(given(&gd, body, "pc_hab", "pc_lathe"), lathe, "{body}");
+    }
+    assert_eq!(given(&gd, MAMMALIAN, "pc_lathe", "pc_hab"), habitat);
+    assert_eq!(given(&gd, IN_ALARI, "pc_lathe", "pc_hab"), habitat);
+    assert_eq!(given(&gd, HUMANOID, "pc_lathe", "pc_hab"), None);
+    assert_eq!(given(&gd, OF_PRE_FTL, "pc_lathe", "pc_hab"), None);
+    assert_eq!(given(&gd, IN_XU_NUR, "pc_lathe", "pc_hab"), None);
+    for class in ["pc_square", "pc_ring", "pc_broken_ring", "pc_plain"] {
+        assert_eq!(given(&gd, MAMMALIAN, "pc_plain", class), None, "{class}");
+    }
+}
+
+/// The real install: a Synaptic Lathe takes the first of its three models, whoever owns it, and a
+/// habitat its owner's, as the one the editor adds has. The rings and the built worlds no
+/// megastructure spawns take none.
+#[test]
+fn install_names_the_model_of_a_lathe_and_a_habitat() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let (habitat, lathe) = ("pc_habitat", "pc_cosmogenesis_world");
+    let (ring, shattered) = ("pc_ringworld_habitable", "pc_shattered_ring_habitable");
+    let phase_1 = Some("neural_calculator_phase_1_entity".to_owned());
+    let cultured = |culture| Some(format!("{culture}_habitat_phase_03_entity"));
+    for from in [habitat, "pc_crystal_habitat", "pc_warden_guardian"] {
+        assert_eq!(given(gd, MAMMALIAN, from, lathe), phase_1, "{from}");
+        assert_eq!(given(gd, IN_XU_NUR, from, lathe), phase_1, "{from}");
+    }
+    assert_eq!(
+        given(gd, MAMMALIAN, lathe, habitat),
+        cultured("mammalian_01")
+    );
+    assert_eq!(given(gd, HUMANOID, lathe, habitat), cultured("humanoid_01"));
+    assert_eq!(
+        given(gd, IN_ALARI, lathe, habitat),
+        cultured("mammalian_01")
+    );
+    assert_eq!(given(gd, IN_XU_NUR, lathe, habitat), None);
+    assert_eq!(given(gd, OF_FALLEN_EMPIRE, lathe, habitat), None);
+    for (from, to) in [
+        (ring, shattered),
+        (shattered, ring),
+        (habitat, "pc_crystal_habitat"),
+        ("pc_barren", "pc_ocean"),
+    ] {
+        assert_eq!(given(gd, MAMMALIAN, from, to), None, "{to}");
+    }
 }
 
 /// The real install: the two rings share a shape and a habitat shares its with the Synaptic

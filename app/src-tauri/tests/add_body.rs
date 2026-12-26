@@ -3,7 +3,7 @@ use serde_json::json;
 use sgf_app_lib::views::Added;
 use sgf_core::entity::{EntityAddr, EntityKind};
 use sgf_core::views::{EditResult, ErrorKind};
-use sgf_gamedata::picks::BodyClassPick;
+use sgf_gamedata::generate::picks::BodyClassPick;
 
 use crate::common;
 use common::{SAMPLE_34, SAMPLE_45, SCENARIO, invoke, open, opened, webview, with_game_data};

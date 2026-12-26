@@ -8,8 +8,8 @@ use std::collections::BTreeSet;
 
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
-use sgf_gamedata::layouts::{CONVERTED_LAYOUTS, Eligibility, UNIQUE_SYSTEM};
-use sgf_gamedata::menu::special_layouts;
+use sgf_gamedata::generate::layouts::{CONVERTED_LAYOUTS, Eligibility, UNIQUE_SYSTEM};
+use sgf_gamedata::generate::menu::special_layouts;
 
 use common::layouts::{by_name, of};
 use common::{INSTALL, SPOT};

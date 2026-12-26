@@ -29,6 +29,7 @@ fn a_megastructure_that_changes_its_planet_is_added_with_the_change_in_one_edit(
         from: rule("pc_gas_giant", 5),
         to: rule("pc_food_giant", 1),
         districts: Vec::new(),
+        model: None,
     };
     let add = on_body(ALARI, "yggdrasil_orchid_3", 6);
     let said_removing = |class: Option<&str>, size: Option<u32>, moons: usize| {

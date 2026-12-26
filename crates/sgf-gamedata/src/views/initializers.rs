@@ -3,9 +3,8 @@ use sgf_core::views::details::SourceLine;
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::details;
 use crate::initializers::{
-    BodyClass, InitPlanet, Initializer, SpawnedCountry, body_size, source_line,
+    BodyClass, InitPlanet, Initializer, SpawnedCountry, body_size, details, source_line,
 };
 use crate::install::script::{self, line_of, whole};
 use crate::scripts::identity;

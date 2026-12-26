@@ -369,4 +369,32 @@ fn a_shattered_ring_becomes_a_segment_by_the_installs_rules() {
     assert_eq!(page.class, "pc_ringworld_habitable");
     let districts = page.colony.expect("a colony").districts;
     assert_eq!(districts[0].kind, "district_rw_city");
+    assert_eq!(page.entity_name, None);
+}
+
+/// Habitat 6268 made a Synaptic Lathe has the model the install's megastructure gives one, and
+/// not the one the caller sends. Its system has no owner to build a habitat, so a habitat again
+/// has its class's own.
+#[test]
+fn a_habitat_made_a_lathe_takes_the_installs_model() {
+    let Some((w, _)) = with_game_data(SAMPLE_45) else {
+        return;
+    };
+    let look = |from: &str, to: &str| {
+        let op = json!({
+            "type": "SetBodyClass",
+            "body": 6268,
+            "from": { "class": from, "change": "never", "models": 1 },
+            "to": { "class": to, "change": "never", "models": 1 },
+            "model": "a_lie",
+        });
+        invoke::<EditResult>(&w, "apply_op", json!({ "op": op })).expect("another of its shape");
+        let page: PlanetPage =
+            invoke(&w, "get_planet_page", json!({ "id": 6268 })).expect("the page");
+        (page.class, page.entity_name)
+    };
+    let (habitat, lathe) = ("pc_habitat", "pc_cosmogenesis_world");
+    let phase_1 = "neural_calculator_phase_1_entity".to_owned();
+    assert_eq!(look(habitat, lathe), (lathe.to_owned(), Some(phase_1)));
+    assert_eq!(look(lathe, habitat), (habitat.to_owned(), None));
 }

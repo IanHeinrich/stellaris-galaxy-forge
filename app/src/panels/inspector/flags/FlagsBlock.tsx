@@ -10,7 +10,7 @@ import type { FlagTarget } from "../../../store/flagPickerStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
-import { PlanetPicker } from "../entity/PlanetPicker";
+import { EntityPicker } from "../entity/picker/EntityPicker";
 import { RemoveButton } from "../entity/RowParts";
 import { HoverCard } from "../HoverCard";
 import { useHoverCard } from "../useHoverCard";
@@ -216,7 +216,7 @@ export function FlagsBlock({
       {toggle}
       {editable && (
         <div className="edit-wide">
-          <PlanetPicker kind={FLAG_PICKER} target={target} />
+          <EntityPicker kind={FLAG_PICKER} target={target} />
         </div>
       )}
     </EditBlock>

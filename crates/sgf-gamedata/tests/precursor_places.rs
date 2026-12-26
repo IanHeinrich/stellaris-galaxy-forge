@@ -11,7 +11,7 @@ use sgf_core::ops::{
 };
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
-use sgf_gamedata::empire_precursor::{PrecursorPlaces, TakenBy};
+use sgf_gamedata::empires::empire_precursor::{PrecursorPlaces, TakenBy};
 
 /// Precursor `precursor_1`, whose intro `fx.1` runs `immediate` and `option`, with a dig site
 /// type and an anomaly category whose finishing events begin a chain.

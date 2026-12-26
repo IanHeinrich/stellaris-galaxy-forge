@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use sgf_core::ops::{BodyKind, BodySpec, SystemSpec};
 use sgf_gamedata::GameData;
-use sgf_gamedata::deposit_roll::{Kind, NewBody, RollBody, roll_deposits};
+use sgf_gamedata::generate::deposit_roll::{Kind, NewBody, RollBody, roll_deposits};
 use sgf_gamedata::generate::generate;
 use sgf_gamedata::rng::Rng;
 

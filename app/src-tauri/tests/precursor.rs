@@ -8,7 +8,7 @@ use sgf_core::document::Document;
 use sgf_core::ops::Op;
 use sgf_core::ops::PrecursorPlanetRefusal;
 use sgf_core::views::{EditResult, ErrorKind};
-use sgf_gamedata::empire_precursor::{
+use sgf_gamedata::empires::empire_precursor::{
     HeldPrecursor, PrecursorPlaces, PrecursorPlanetChoice, PrecursorRefusal, TakenBy,
 };
 

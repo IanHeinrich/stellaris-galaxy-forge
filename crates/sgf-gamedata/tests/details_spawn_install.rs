@@ -5,7 +5,7 @@
 use sgf_core::views::details::{
     BodyRole, Bounds, ClassPool, SpawnClass, SpawnPool, SpawnRing, SystemDetails,
 };
-use sgf_gamedata::details::ClassRollsError;
+use sgf_gamedata::initializers::details::ClassRollsError;
 
 use crate::common::INSTALL;
 

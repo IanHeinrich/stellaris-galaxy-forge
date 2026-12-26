@@ -82,6 +82,7 @@ impl Gone {
             from: rule("pc_savannah", ClassChange::Any),
             to: rule("pc_barren", ClassChange::Uncolonised),
             districts: Vec::new(),
+            model: None,
         };
         let (changed, _) = self.edited(&opened, barren);
         let was = planet_text(&opened, body);

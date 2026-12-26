@@ -54,7 +54,8 @@ pub fn habitat(
     }
 }
 
-fn plan(on_star: bool, culture: Option<&str>) -> Plan {
+/// The plan of a structure on its own, built at a star or another body in `culture`.
+pub(super) fn plan(on_star: bool, culture: Option<&str>) -> Plan {
     Plan {
         on_star,
         sections: Vec::new(),

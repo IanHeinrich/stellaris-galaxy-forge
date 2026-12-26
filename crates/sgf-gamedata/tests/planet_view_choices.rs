@@ -7,7 +7,7 @@ use std::fs;
 
 use image::GenericImageView;
 use sgf_core::ops::ClassChange;
-use sgf_gamedata::modifier_choices::ModifierCategory;
+use sgf_gamedata::choices::modifier::ModifierCategory;
 
 #[test]
 fn a_global_variable_resolves_inside_an_initializer() {

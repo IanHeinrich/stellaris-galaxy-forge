@@ -8,7 +8,7 @@ use sgf_core::views::leader_roster::LeaderCandidates;
 use sgf_core::views::leaders::{LeaderFace, LeaderView};
 use sgf_core::views::species::{EmpireSpecies, SpeciesView};
 use sgf_core::views::{ErrorKind, MapKnowledge, SearchHit, SearchKind, SearchResult};
-use sgf_gamedata::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, ParagonState};
+use sgf_gamedata::empires::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, ParagonState};
 use sgf_gamedata::views::{CivicFit, GovernmentView};
 
 use crate::common;

@@ -1,7 +1,8 @@
 //! A save planet's class: `planet_class` in its `planets.planet` entity, written as the game's
 //! `change_pc` writes it. That effect also drops `entity_name` and `picture`, so the planet
 //! takes its new class's model and landscape; it leaves `binary_flags` and everything else
-//! alone. The game recomputes the colony's habitability itself. `entity` picks one of the
+//! alone. A built world whose own megastructure gives it a model takes that one, which the
+//! caller names. The game recomputes the colony's habitability itself. `entity` picks one of the
 //! class's numbered models, and an index the new class has no model for goes back to 0.
 //!
 //! A colony's districts belong to its class's district set. The caller says what each becomes in
@@ -46,19 +47,30 @@ pub(crate) fn write_own_look(
     src: &[u8],
     to: &PlanetClassRule,
 ) -> Result<(), OpError> {
+    write_look(edit, node, src, to, None)
+}
+
+/// [`write_own_look`], but naming `model` in place of the class's own.
+fn write_look(
+    edit: &mut Edit,
+    node: &Node,
+    src: &[u8],
+    to: &PlanetClassRule,
+    model: Option<&str>,
+) -> Result<(), OpError> {
     write_class(edit, &to.class)?;
     let entity = read::scalar_u32(node, keys::ENTITY, src);
     if entity.is_some_and(|entity| entity != 0 && entity >= to.models) {
         edit.set_scalar(&[keys::ENTITY], "0")?;
     }
-    write_entity_name(edit, None)
+    write_entity_name(edit, model)
 }
 
 /// A save planet's class, written as the game's `change_pc` writes one: `planet_class` becomes
 /// `to`'s class, and `entity_name` and `picture` go, so the planet takes the new class's own model
-/// and landscape. `entity` becomes 0 when it is past the `models` `to` has, and stays otherwise.
-/// `binary_flags`, deposits, modifiers and the colony stay as they are, but for the colony's
-/// districts that `districts` names.
+/// and landscape, or `model` when there is one. `entity` becomes 0 when it is past the `models`
+/// `to` has, and stays otherwise. `binary_flags`, deposits, modifiers and the colony stay as they
+/// are, but for the colony's districts that `districts` names.
 pub(crate) fn plan_set(
     plan: &mut Plan,
     s: &Session,
@@ -66,8 +78,12 @@ pub(crate) fn plan_set(
     from: &PlanetClassRule,
     to: &PlanetClassRule,
     districts: &[DistrictChange],
+    model: Option<&str>,
 ) -> Result<Message, OpError> {
     check_text("errors.what.planet_class", &to.class, Form::Bare)?;
+    if let Some(model) = model {
+        check_text("errors.what.planet_model", model, Form::Bare)?;
+    }
     let PlanetEntry { node, src, system } = PlanetEntry::open_unless_star(s, id, StarEdit::Class)?;
     let class = read::text(&node, keys::PLANET_CLASS, src);
     if from.class != class {
@@ -121,7 +137,7 @@ pub(crate) fn plan_set(
     }
 
     let edit = plan.edit_planet(&s.doc, id, system)?;
-    write_own_look(edit, &node, src, to)?;
+    write_look(edit, &node, src, to, model)?;
     let set = Message::new("ops.set_body_class")
         .arg("body", named_planet(s, id)?)
         .arg("old", &class)

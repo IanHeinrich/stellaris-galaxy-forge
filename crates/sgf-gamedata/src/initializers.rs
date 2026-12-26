@@ -1,5 +1,15 @@
 //! `common/solar_system_initializers`: what a system was generated from.
 
+pub mod details;
+pub(crate) mod feature_roll;
+pub(crate) mod orbit_walk;
+pub mod placements;
+pub(crate) mod rolls;
+pub(crate) mod spawn_rolls;
+pub mod stated;
+pub mod structure_spawns;
+pub(crate) mod structures;
+
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -10,15 +20,15 @@ use sgf_core::span::Span;
 use sgf_core::views::details::{CountRange, InlineScriptUse, SourceLine};
 use ts_rs::TS;
 
-use crate::body_effects::{self, BodyEffect, HOME_EFFECTS, LeftOut, Unwritten};
+use crate::generate::body_effects::{self, BodyEffect, HOME_EFFECTS, LeftOut, Unwritten};
+use crate::initializers::stated::{StatedBody, StatedSystem};
+use crate::initializers::structure_spawns::{EffectCall, InitMegastructure};
 use crate::install::inline_script::{self, ScriptFiles};
 use crate::install::layers::{Layout, VANILLA};
 use crate::install::script::{self, Def, LineStarts, ParsedDir, Range, Variables, whole};
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::registry::{FromDef, Registry};
 use crate::scripts::init_bypasses::bypasses;
-use crate::stated::{self, StatedBody, StatedSystem};
-use crate::structure_spawns::{self, EffectCall, InitMegastructure};
 use crate::weight::Weight;
 use crate::{Diagnostic, GameData};
 

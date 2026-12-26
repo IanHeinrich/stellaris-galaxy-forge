@@ -26,11 +26,11 @@ use crate::construction::body_marks::body_flags;
 use crate::construction::habitat::{habitat, orbital_name};
 use crate::construction::ring_world::{RingStage, ring_world};
 use crate::construction::spawned::{AtHost, at_host, spawns_beside};
+use crate::generate::layouts::Unsupported as LayoutRefusal;
+use crate::initializers::structure_spawns::WrittenPlace;
 use crate::initializers::{self, Body, Initializer};
-use crate::layouts::Unsupported as LayoutRefusal;
 use crate::registries::megastructure_swaps::made_at;
 use crate::registries::megastructures::{MegastructureDef, Placement, Unsupported};
-use crate::structure_spawns::WrittenPlace;
 
 use super::ruin;
 
@@ -668,7 +668,7 @@ pub(super) fn defined<'g>(gd: &'g GameData, kind: &str) -> Result<&'g Megastruct
 }
 
 /// Who an added structure in system `system` goes to: the system's owner.
-fn owner(session: &Session, system: u32) -> Option<u32> {
+pub(super) fn owner(session: &Session, system: u32) -> Option<u32> {
     session
         .graph()
         .systems
@@ -677,7 +677,7 @@ fn owner(session: &Session, system: u32) -> Option<u32> {
 }
 
 /// The graphical culture of `owner`, which an added structure's models are drawn in.
-fn culture(session: &Session, owner: Option<u32>) -> Option<String> {
+pub(super) fn culture(session: &Session, owner: Option<u32>) -> Option<String> {
     let owner = owner?;
     session
         .graph()
@@ -754,6 +754,7 @@ fn with_host_edits(
                 from: rule(&planet.class)?,
                 to: rule(class)?,
                 districts: Vec::new(),
+                model: None,
             });
         }
         size = change.size.filter(|&size| planet.size != Some(size));

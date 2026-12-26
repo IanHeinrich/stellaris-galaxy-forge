@@ -4,11 +4,11 @@ use ts_rs::TS;
 
 use crate::GameData;
 use crate::condition::Condition;
-use crate::layouts::{Dlc, SaveFacts};
+use crate::empires::requirements::{Empire, Fit, Holding, Keys, Reason, judge};
+use crate::generate::layouts::{Dlc, SaveFacts};
 use crate::registries::civics::CivicDef;
 use crate::registries::defines::VANILLA_ETHIC_POINTS;
 use crate::registries::ethics::EthicDef;
-use crate::requirements::{Empire, Fit, Holding, Keys, Reason, judge};
 use crate::views::empire_kind::EmpireKind;
 
 const ETHIC_ICONS: &str = "gfx/interface/icons/ethics";

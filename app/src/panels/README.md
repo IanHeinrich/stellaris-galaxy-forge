@@ -48,6 +48,12 @@ stylesheet, and `inspector/system/sections/` has none of its own. The
 `panels/` root's own components, such as `IconPicker`, keep theirs in
 `panels.css`.
 
+`inspector/entity/` is the other exception, with a sheet in each of `bodies/`,
+`empires/`, `leaders/`, `megastructures/` and `picker/`. Only `entity.css`
+imports them, ahead of its own rules, so they load as one block in one order.
+Some rules of equal specificity can meet on one element, so that order is part
+of what is drawn.
+
 ## Editable fields
 
 The inspector is the only place a value is edited. Every entity has one page
@@ -71,9 +77,16 @@ moves cut planets, and so changes the system a planet page's System field shows.
   one batch that changes many systems at once, so the player reviews it first.
   Apply writes it as one edit, and Undo takes it back.
 
+## Entity pages
+
+`inspector/entity/` has a folder for each subject: `bodies/`, `empires/`,
+`leaders/` (with species), `megastructures/` (with fleets, wormholes and ambient
+objects) and `picker/`, the list and rows every picker is built from. What
+several subjects share stays at its root.
+
 ## The body page
 
-`inspector/entity/BodyPage.tsx` is the one page for a planet, moon or star,
+`inspector/entity/bodies/BodyPage.tsx` is the one page for a planet, moon or star,
 in a save and in a scenario. A `BodySource` for each kind of document
 (`bodySources.ts`) reads the body and the rows the page lists, and gives
 the page the adapter that edits it. The page then lists its sections in
@@ -83,7 +96,11 @@ initializer and delete. Each section takes the same
 `PlanetSectionProps`, and leaves itself out where it has nothing to show.
 `planetOffers` says which edits the page offers. The deposit, modifier, anomaly
 and dig site pickers are each a `PickerKind` (its store, its words and its
-chips) given to one `PlanetPicker`.
+chips) given to one `EntityPicker`.
+
+The sections are in folders of `bodies/`: `deposits/`, `modifiers/`, `sites/`
+(anomaly and dig site), `class/` (class, size, look and star), `orbit/` (orbit,
+moons and system) and `rolls/`, what a scenario leaves to chance.
 
 `BoundsField` is a number a scenario may leave to a draw, so it edits a
 `Bounds`: one field for a fixed value, or one for each end of a range.

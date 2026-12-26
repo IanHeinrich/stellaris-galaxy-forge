@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use sgf_core::ops::{NewParagon, ScriptVariable};
-use sgf_gamedata::paragons::{ParagonOffer, ParagonRefusal};
+use sgf_gamedata::empires::paragons::{ParagonOffer, ParagonRefusal};
 
 use crate::common;
 use crate::paragons::{PLAIN, added, install, install_anomalies, only, refusal, window};

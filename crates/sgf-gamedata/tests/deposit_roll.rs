@@ -5,8 +5,8 @@ use crate::common;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use sgf_gamedata::deposit_roll::{Kind, NewBody, RollBody, fitting, roll_deposits};
-use sgf_gamedata::layouts::odds;
+use sgf_gamedata::generate::deposit_roll::{Kind, NewBody, RollBody, fitting, roll_deposits};
+use sgf_gamedata::generate::layouts::odds;
 use sgf_gamedata::rng::Rng;
 
 use common::deposits::{FILES, blockers, body, hand_written, keys, share};

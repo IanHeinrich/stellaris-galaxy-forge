@@ -6,7 +6,7 @@ use sgf_core::entity::get_government;
 use sgf_core::session::Session;
 use sgf_core::views::government::{EmpireGovernment, FounderSpecies};
 use sgf_gamedata::GameData;
-use sgf_gamedata::layouts::SaveFacts;
+use sgf_gamedata::generate::layouts::SaveFacts;
 use sgf_gamedata::views::{
     CivicFit, CivicFitView, CivicReason, CivicSeat, CivicView, EmpireKind, GovernmentView,
 };

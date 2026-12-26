@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 
 use sgf_core::ops::{BodyKind, Op, PrimaryName};
 use sgf_gamedata::generate::GenerateError;
-use sgf_gamedata::layouts::{
+use sgf_gamedata::generate::layouts::{
     CONVERTED_LAYOUTS, Eligibility, SaveFacts, Unsupported, odds, special_initializers,
 };
 

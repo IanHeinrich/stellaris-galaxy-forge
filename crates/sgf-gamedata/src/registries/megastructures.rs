@@ -12,10 +12,10 @@ use ts_rs::TS;
 
 use sgf_core::cst::Node;
 
-use crate::construction::{Construction, PlanetChange};
+use crate::Meter;
+use crate::construction::{Construction, PlanetChange, dismantle};
 use crate::scripts::ScriptIndex;
 use crate::scripts::scope::{FlagVerb, planet_flag};
-use crate::{Meter, dismantle};
 
 use crate::install::inline_script::{self, ScriptFiles};
 use crate::install::layers::{Layout, VANILLA};

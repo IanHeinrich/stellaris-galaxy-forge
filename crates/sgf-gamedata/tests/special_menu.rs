@@ -5,14 +5,14 @@ use crate::common;
 
 use std::collections::BTreeSet;
 
-use sgf_gamedata::body_effects::LeftOut;
-use sgf_gamedata::generate::{GenerateError, generate};
-use sgf_gamedata::layouts::{DlcNeed, special_initializers};
-use sgf_gamedata::menu::special_layouts;
-use sgf_gamedata::special::{SpecialKind, classify};
-use sgf_gamedata::summary::{
+use sgf_gamedata::generate::body_effects::LeftOut;
+use sgf_gamedata::generate::layouts::{DlcNeed, special_initializers};
+use sgf_gamedata::generate::menu::special_layouts;
+use sgf_gamedata::generate::summary::{
     Feature, Presence, Span, add_system_picks, layout_summary, random_summary, star_pick_summary,
 };
+use sgf_gamedata::generate::{GenerateError, generate};
+use sgf_gamedata::special::{SpecialKind, classify};
 
 use common::layouts::{self, FILES};
 use common::{ABUNDANCE, INSTALL};

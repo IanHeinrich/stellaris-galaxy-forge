@@ -6,8 +6,8 @@ use sgf_core::ops::{NewBody, Op};
 use sgf_core::session::SessionError;
 use sgf_core::views::details::SystemDetails;
 use sgf_core::views::{OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, SgfError};
+use sgf_gamedata::generate::picks::BodyClassPick;
 use sgf_gamedata::generate::{self, BodyAsk};
-use sgf_gamedata::picks::BodyClassPick;
 use tauri::{AppHandle, Manager, Runtime, State};
 
 use super::{game_data, listed, opened, with_capable, with_open, with_session};

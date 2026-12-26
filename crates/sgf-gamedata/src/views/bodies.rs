@@ -3,7 +3,7 @@ use sgf_core::ops::{ClassChange, PlanetClassRule};
 use ts_rs::TS;
 
 use super::hex;
-use crate::multi_star::fileable;
+use crate::generate::multi_star::fileable;
 use crate::registries::deposits::DepositDef;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::star_classes::StarClass;

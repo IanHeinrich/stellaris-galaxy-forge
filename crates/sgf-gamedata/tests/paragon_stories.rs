@@ -2,7 +2,7 @@
 //! says that it runs.
 
 use sgf_core::views::leader_roster::ParagonStory;
-use sgf_gamedata::paragons::{ParagonOffer, ParagonRefusal, ParagonVersion};
+use sgf_gamedata::empires::paragons::{ParagonOffer, ParagonRefusal, ParagonVersion};
 
 use crate::paragons::{PLAIN, added, install, install_with, only, refusal, window};
 

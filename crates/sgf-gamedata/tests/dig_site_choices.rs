@@ -5,7 +5,7 @@
 use crate::common;
 use common::by_key;
 
-use sgf_gamedata::dig_site_choices::DigSiteChoice;
+use sgf_gamedata::choices::dig_site::DigSiteChoice;
 
 const FILES: [(&str, &str); 3] = [
     (
