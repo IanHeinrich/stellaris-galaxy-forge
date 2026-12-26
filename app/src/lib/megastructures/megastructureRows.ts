@@ -27,10 +27,6 @@ export interface Row {
   kind: MegastructureRowKind;
   keys: string[];
   label: string | null;
-  /** Whether its label names a star class its keys spell. */
-  starClass?: boolean;
-  /** For a ruins row, the label of the variant row whose star class or kind it shares. */
-  attached: string | null;
   /** For a ruins row, what tells it apart from the others of its kind. */
   part?: string;
 }
@@ -44,11 +40,18 @@ export function isInternal(
   return row.keys.every((key) => types.get(key)!.script_only && !named(key));
 }
 
+/** One megastructure as the game data groups its types. */
+export interface Family {
+  /** The game data's id for it. */
+  id: string;
+  rows: Row[];
+}
+
 /**
  * The rows of each megastructure of `types`, as the game data places its types, stages in order.
  * Where `types` holds none of a main build chain, the first working row stands as it.
  */
-export function familyRows(types: Iterable<MegastructureView>): Row[][] {
+export function familyRows(types: Iterable<MegastructureView>): Family[] {
   const families = new Map<string, { at: MegastructureRow; key: string }[]>();
   for (const { key, row: at } of types) {
     if (at === null) continue;
@@ -56,16 +59,17 @@ export function familyRows(types: Iterable<MegastructureView>): Row[][] {
     if (family) family.push({ at, key });
     else families.set(at.family, [{ at, key }]);
   }
-  return [...families.values()].map((family) => {
+  return [...families].map(([id, family]) => {
     family.sort((a, b) => a.at.row - b.at.row || a.at.stage - b.at.stage);
     const rows = new Map<number, Row>();
     for (const { at, key } of family) {
       const row = rows.get(at.row);
       if (row) row.keys.push(key);
-      else rows.set(at.row, { kind: at.kind, keys: [key], label: null, attached: null });
+      else rows.set(at.row, { kind: at.kind, keys: [key], label: null });
     }
     const [first, ...others] = rows.values();
-    return first.kind === "variant" ? [{ ...first, kind: "build" }, ...others] : [first, ...others];
+    const main: Row = first.kind === "variant" ? { ...first, kind: "build" } : first;
+    return { id, rows: [main, ...others] };
   });
 }
 

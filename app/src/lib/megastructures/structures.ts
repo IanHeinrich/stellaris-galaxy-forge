@@ -140,6 +140,32 @@ export function megastructureLook(type: MegastructureView | undefined): Structur
 }
 
 /**
+ * The most pixels along a model's longer side in the Add megastructure dialog's pictures, the larger
+ * at about 200 px: a model baked at the system view's size takes seconds.
+ */
+const MEGASTRUCTURE_THUMB_PX = 256;
+
+/**
+ * The camera's degrees off straight down in the Add megastructure dialog's pictures, steeper than the
+ * map's so a ring's side shows and a flat model reads as a ring rather than a line. The baker
+ * also draws a model seen at its own tilt brighter.
+ */
+const MEGASTRUCTURE_THUMB_TILT = 40;
+
+/** The dialog's picture of `type`'s model in `culture`, bare for no culture; null without a model. */
+export function modelThumbKey(
+  type: MegastructureView | undefined,
+  culture: string | null,
+): string | null {
+  const look = megastructureLook(type);
+  if (look.kind !== "model") return null;
+  return modelKey(culture, look.entity, 0, {
+    tilt: MEGASTRUCTURE_THUMB_TILT,
+    px: MEGASTRUCTURE_THUMB_PX,
+  });
+}
+
+/**
  * A starbase of `level`: its station's model; the map icon for a level the game data does not
  * define; nothing for a level whose station has no model, as a marauder's or a nest's.
  */
