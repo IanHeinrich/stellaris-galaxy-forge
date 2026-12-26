@@ -91,13 +91,13 @@ export type MapTooltipLine =
   | { heading: string; value?: string };
 
 /**
- * What the map draws while the menu on empty space offers to add a system there: the game's spawn
- * buffer around the point, and how far out a system may stand when the point is past it.
+ * What the map draws while the menu on empty space offers to add a system there: a mark at the
+ * point, and how far out a system may stand when the point is past it.
  */
 export interface AddSystemPreview {
   x: number;
   y: number;
-  /** Another system is inside the buffer. */
+  /** Another system is on the spot. */
   tooClose: boolean;
   /** How far from the centre a system may stand, set only when the point is past it. */
   edge: number | null;

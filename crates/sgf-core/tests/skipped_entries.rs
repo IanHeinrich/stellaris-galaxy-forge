@@ -7,7 +7,7 @@ use sgf_core::projections::galaxy::GalaxyGraph;
 use sgf_core::session::Session;
 
 use crate::common;
-use common::damage::{NONSENSE, empty, rewrite, section, spoil};
+use common::damage::{NONSENSE, empty, rewrite, row, section, spoil};
 use common::{holds, open_4_6, open_edited_sample};
 
 /// The sample as it is, with its details built.
@@ -95,19 +95,19 @@ fn nebula_without_a_centre(gamestate: &mut String) {
 #[test]
 fn a_part_of_a_system_or_a_nebula_that_cant_be_read_hides_only_itself() {
     for (from, with, said) in [
-        ("coordinate=", "coordinates=", "missing coordinate"),
-        ("x=256.41", "x=far", "coordinate.x is not a number"),
-        ("x=256.41", "x=nan", "coordinate.x is not a number"),
-        ("length=", "size=", "hyperlane: missing length"),
-        ("to=", "toward=", "hyperlane: missing to"),
+        ("coordinate=", "coordinates=", "has a damaged position"),
+        ("x=256.41", "x=far", "has a damaged position"),
+        ("x=256.41", "x=nan", "has a damaged position"),
+        ("length=", "size=", "is partly damaged"),
+        ("to=", "toward=", "is partly damaged"),
     ] {
-        let said = format!("part of system 1 can't be read: {said} [1]");
+        let said = format!("Elgerot #1 {said} [1]");
         check(with, in_system_1(from, with), &[&said], These(&[1]));
     }
     check(
         "a nebula's centre",
         nebula_without_a_centre,
-        &["part of nebula Yothmore Shroud can't be read: missing coordinate [166, 182, 337]"],
+        &["Yothmore Shroud is partly damaged [166, 182, 337]"],
         These(&[]),
     );
     check(
@@ -116,9 +116,30 @@ fn a_part_of_a_system_or_a_nebula_that_cant_be_read_hides_only_itself() {
             let (from, with) = ("inner_radius=230", "inner_radius=wide");
             rewrite(gamestate, "galactic_object", 2, from, with);
         },
-        &["part of system 2 can't be read: asteroid_belts: inner_radius is not a number [2]"],
+        &["Bir Zun #2 is partly damaged [2]"],
         These(&[2]),
     );
+}
+
+/// A nebula stands at the top of the file, where a value cut away leaves an `=` without a key.
+#[test]
+fn a_nebula_with_a_value_cut_away_leaves_the_rest_of_the_save() {
+    for (from, to) in [
+        ("radius=30\n", "radius=\n"),
+        ("radius=30\n", "=30\n"),
+        ("radius=30\n", "radius==30\n"),
+    ] {
+        check(
+            to,
+            |gamestate| {
+                let nebula = section(gamestate, "nebula");
+                let at = nebula.start + gamestate[nebula].find(from).expect("its radius");
+                gamestate.replace_range(at..at + from.len(), to);
+            },
+            &["Yothmore Shroud is damaged [166, 182, 337]"],
+            These(&[166, 182, 337]),
+        );
+    }
 }
 
 #[test]
@@ -158,106 +179,76 @@ fn a_nebula_that_cant_be_read_keeps_its_place_in_the_numbering() {
 #[test]
 fn a_row_that_cant_be_read_hides_only_itself() {
     for (section, id, said, shown) in [
-        (
-            "galactic_object",
-            1,
-            "system 1 can't be read: '=' after '=' at byte 13 []",
-            &[1][..],
-        ),
-        (
-            "country",
-            0,
-            "country 0 can't be read: '=' after '=' at byte 13 []",
-            &[459],
-        ),
-        (
-            "sectors",
-            0,
-            "sector 0 can't be read: '=' after '=' at byte 13 []",
-            &[],
-        ),
-        (
-            "natural_wormholes",
-            1,
-            "wormhole 1 can't be read: '=' after '=' at byte 13 []",
-            &[588],
-        ),
-        (
-            "starbase_mgr",
-            0,
-            "starbase 0 can't be read: '=' after '=' at byte 14 [459]",
-            &[459],
-        ),
+        ("galactic_object", 1, "Elgerot #1 is damaged []", &[1][..]),
+        ("country", 0, "Red Giant Empire #0 is damaged []", &[459]),
+        ("sectors", 0, "Korinth planet #0 is damaged []", &[]),
+        ("natural_wormholes", 1, "Wormhole #1 is damaged []", &[588]),
+        ("starbase_mgr", 0, "Starbase #0 is damaged [459]", &[459]),
         (
             "bypasses",
             10,
-            "bypasses 10 can't be read: '=' after '=' at byte 14 []",
+            "Wormhole or gateway #10 is damaged []",
             &[588],
         ),
-        (
-            "ships",
-            0,
-            "ship 0 can't be read: '=' after '=' at byte 13 []",
-            &[459],
-        ),
-        (
-            "ships",
-            42,
-            "ship 42 can't be read: '=' after '=' at byte 6091164 [196]",
-            &[196],
-        ),
-        (
-            "fleet",
-            42,
-            "fleet 42 can't be read: '=' after '=' at byte 14 [2]",
-            &[2],
-        ),
+        ("ships", 0, "Korinth system #0 is damaged []", &[459]),
+        ("ships", 42, "Devastator V #42 is damaged [196]", &[196]),
+        ("fleet", 42, "TJell Corsairs #42 is damaged [2]", &[2]),
         (
             "megastructures",
             1,
-            "megastructure 1 can't be read: '=' after '=' at byte 13 []",
+            "Mega art installation ruined #1 is damaged []",
             &[17],
         ),
-        (
-            "orbital_line",
-            0,
-            "orbital_line 0 can't be read: '=' after '=' at byte 13 [349]",
-            &[349],
-        ),
+        ("orbital_line", 0, "Orbit line #0 is damaged [349]", &[349]),
         (
             "archaeological_sites",
             0,
-            "archaeological_sites 0 can't be read: '=' after '=' at byte 14 []",
+            "Dig site #0 is damaged []",
             &[23],
         ),
-        (
-            "planets",
-            360,
-            "planet 360 can't be read: '=' after '=' at byte 16 [1]",
-            &[1],
-        ),
+        ("planets", 360, "Elgerot I #360 is damaged [1]", &[1]),
         // The capital of the player's empire, its colony, and a deposit on it.
         (
             "planets",
             553_648_128,
-            "planet 553648128 can't be read: '=' after '=' at byte 22 []",
+            "Korinth system #553648128 is damaged [459]",
             &[459],
         ),
         (
             "colony",
             553_648_128,
-            "colony 553648128 can't be read: '=' after '=' at byte 767063 [459]",
+            "Colony #553648128 is damaged [459]",
             &[459],
         ),
-        (
-            "deposit",
-            2900,
-            "deposit 2900 can't be read: '=' after '=' at byte 10412152 [459]",
-            &[459],
-        ),
+        ("deposit", 2900, "Deposit #2900 is damaged [459]", &[459]),
     ] {
         check(section, spoilt(section, id), &[said], These(shown));
     }
+}
+
+/// The value behind `name=` is cut away, so the next key stands where it was.
+#[test]
+fn an_entry_whose_name_was_cut_goes_by_its_kind() {
+    let (session, _) = damaged(|gamestate| {
+        let system = row(gamestate, "galactic_object", 1);
+        let name = system.start + gamestate[system].find("name=").expect("its name");
+        let end = name + gamestate[name..].find('}').expect("its end") + 1;
+        gamestate.replace_range(name..end, "name=");
+        spoil(gamestate, "galactic_object", 1);
+    });
+    assert_eq!(unread(&session), ["System #1 is damaged []"]);
+}
+
+/// The empire's entry can't be read, and neither can the sector that names it.
+#[test]
+fn a_system_of_an_empire_that_cant_be_read_still_has_its_owner() {
+    let (session, _) = damaged(|gamestate| {
+        spoil(gamestate, "country", 0);
+        spoil(gamestate, "sectors", 0);
+    });
+    assert_eq!(session.graph().systems[&459].owner, Some(0));
+    let empires = &session.graph().countries;
+    assert!(empires.iter().all(|empire| empire.id != 0));
 }
 
 /// A deposit is read with the body that lists it.
@@ -268,15 +259,22 @@ fn a_deposit_that_no_body_lists_is_no_issue() {
 
 #[test]
 fn a_section_that_cant_be_read_leaves_the_rest_of_the_save() {
-    let block = |section: &str| format!("{section} can't be read: expected a block []");
-    for (section, shown) in [
-        ("galaxy", These(&[])),
-        ("player", These(&[])),
-        ("flags", These(&[])),
-        ("planets", Many(600)),
-        ("starbase_mgr", Many(27)),
+    for (section, said, shown) in [
+        ("galaxy", "The galaxy setup is damaged []", These(&[])),
+        ("player", "The list of players is damaged []", These(&[])),
+        (
+            "flags",
+            "The list of global flags is damaged []",
+            These(&[]),
+        ),
+        ("planets", "The list of planets is damaged []", Many(600)),
+        (
+            "starbase_mgr",
+            "The list of starbases is damaged []",
+            Many(27),
+        ),
     ] {
-        check(section, emptied(section), &[&block(section)], shown);
+        check(section, emptied(section), &[said], shown);
     }
     check(
         "galaxy_radius",
@@ -285,7 +283,7 @@ fn a_section_that_cant_be_read_leaves_the_rest_of_the_save() {
             assert!(gamestate.contains(from));
             *gamestate = gamestate.replacen(from, with, 1);
         },
-        &["galaxy_radius can't be read: not a number []"],
+        &["The galaxy's size is damaged []"],
         These(&[]),
     );
 }
@@ -301,9 +299,9 @@ fn each_of_several_that_cant_be_read_is_an_issue_of_its_own() {
             rewrite(gamestate, "galactic_object", 1, from, with);
         },
         &[
-            "archaeological_sites 0 can't be read: '=' after '=' at byte 14 []",
-            "part of system 1 can't be read: coordinate.x is not a number [1]",
-            "fleet 42 can't be read: '=' after '=' at byte 14 [2]",
+            "Dig site #0 is damaged []",
+            "Elgerot #1 has a damaged position [1]",
+            "TJell Corsairs #42 is damaged [2]",
         ],
         These(&[1, 2, 23]),
     );

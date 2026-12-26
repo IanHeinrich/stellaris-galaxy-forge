@@ -1,17 +1,24 @@
 import { create } from "zustand";
 import type { Issue } from "../generated/Issue";
-import { sameMessage, type AppIssue, type AppIssueCode, type NoteCode } from "../lib/issues";
+import {
+  damagedPlace,
+  sameMessage,
+  type AppIssue,
+  type AppIssueCode,
+  type NoteCode,
+} from "../lib/issues";
 
 /** Which issues the tab lists: the ones an edit introduced, the ones the save arrived with, or both. */
 export type IssueFilter = "new" | "baseline" | "all";
 
 /**
  * What makes two reports the same issue across edits: the code and the systems it names, and for
- * an entry that can't be read its text, since several can name the same systems or none.
+ * an entry that can't be read its place in the save, since several can name the same systems or
+ * none.
  */
 export function issueKey(issue: AppIssue): string {
-  const key = `${issue.code}:${issue.systems.join(",")}`;
-  return issue.code === "entry_skipped" ? `${key}:${JSON.stringify(issue.message)}` : key;
+  const place = damagedPlace(issue);
+  return `${issue.code}:${place ?? issue.systems.join(",")}`;
 }
 
 export interface IssuesState {

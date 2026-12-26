@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 
 use crate::emit::coord;
 use crate::message::Message;
-use crate::ops::rules::{each_once, named};
-use crate::ops::{OpError, Subject, SystemHeight, SystemMove};
+use crate::ops::rules::{each_once, named, refused_at};
+use crate::ops::{OpError, SystemHeight, SystemMove};
 use crate::projections::galaxy::GalaxyGraph;
 
 /// The most systems one bulk add writes into a save.
@@ -39,11 +39,16 @@ pub(crate) fn check_reach(graph: &GalaxyGraph, x: f64, y: f64) -> Result<(), OpE
 /// Refuse a system whose place can't be read, for an edit that would write what it works out from
 /// that place.
 pub(crate) fn check_place_known(graph: &GalaxyGraph, id: u32) -> Result<(), OpError> {
-    let unread = graph.systems.get(&id);
-    match unread.and_then(|system| system.unread.position.as_deref()) {
-        Some(reason) => Err(Subject::System(id).parse_error(0, reason)),
-        None => Ok(()),
+    match graph.systems.get(&id) {
+        Some(system) if !system.knows_place() => Err(unplaced(graph, id)),
+        _ => Ok(()),
     }
+}
+
+/// The refusal of an edit that needs to know where system `id` stands, which can't be read. A move
+/// of that system alone gives it a new place.
+pub(crate) fn unplaced(graph: &GalaxyGraph, id: u32) -> OpError {
+    refused_at(graph, "errors.op.position_unread", id)
 }
 
 /// Where a system stands and where it is going, with the name a description calls it by.

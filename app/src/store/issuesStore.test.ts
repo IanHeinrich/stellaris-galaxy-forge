@@ -8,7 +8,7 @@ import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { filteredIssues, newIssues, useIssuesStore } from "./issuesStore";
 import { armSession, resetStores } from "./storeFixture";
-import { detail } from "../test/builders";
+import { damagedPart, detail } from "../test/builders";
 import { until } from "../test/wait";
 
 const AT_LOAD = OPEN_RESULT.issues[0];
@@ -112,9 +112,10 @@ describe("issuesStore", () => {
   });
 
   it("lists each part that can't be read, though none names a system", async () => {
-    const unread = ["country 3 can't be read", "bypasses 10 can't be read"].map((text) =>
-      appIssue({ severity: "warning", code: "entry_skipped", message: detail(text), systems: [] }),
-    );
+    const unread = [
+      damagedPart("country 3", "Empire #3"),
+      damagedPart("bypasses 10", "Wormhole or gateway #10"),
+    ];
     mockedIpc.warmDetails.mockResolvedValue(unread);
     await open();
     await until(() => expect(useIssuesStore.getState().issues).toEqual([...unread, AT_LOAD]));

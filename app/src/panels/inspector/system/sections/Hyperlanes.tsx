@@ -23,7 +23,7 @@ import { useEditorStore } from "../../../../store/editorStore";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useMapChromeStore } from "../../../../store/mapChromeStore";
 import { useGalaxyVersion, useSystemName } from "../../../../store/browserRows";
-import { useGalaxyStore } from "../../../../store/galaxyStore";
+import { missingName, useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 import { useInspectorStore, wormholeEntry } from "../../../../store/inspectorStore";
@@ -181,17 +181,19 @@ export function HyperlaneSection({
         <>
           {shown.map((n, i) => {
             const mismatch = lanes.find((l) => l.to === n.id)?.stale ?? false;
+            const missing = !systems.has(n.id);
             return (
               <LaneRow
                 key={`${n.id}-${i}`}
                 className="ins-lane"
-                title={t("system.lanes.jump", { id: String(n.id) })}
-                onOpen={() => void jumpTo(n.id)}
+                title={missing ? undefined : t("system.lanes.jump", { id: String(n.id) })}
+                onOpen={missing ? undefined : () => void jumpTo(n.id)}
                 onPointerEnter={() => setLanePreview([[system.id, n.id]])}
                 onPointerLeave={() => setLanePreview(null)}
                 name={
                   <>
-                    {displayName(n.name_key)} {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}{" "}
+                    {missing ? missingName("galactic_object", n.id) : displayName(n.name_key)}{" "}
+                    {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}{" "}
                     {wayline(n.id) && (
                       <Chip title={t("system.lanes.wayline_title")}>
                         {t("system.lanes.wayline")}
@@ -209,7 +211,7 @@ export function HyperlaneSection({
                     </Chip>
                   )}
                 </span>
-                <CutLane a={system.id} b={n.id} missing={n.distance === null} />
+                <CutLane a={system.id} b={n.id} missing={missing} />
               </LaneRow>
             );
           })}

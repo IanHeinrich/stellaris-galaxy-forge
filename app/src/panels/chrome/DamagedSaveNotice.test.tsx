@@ -1,0 +1,68 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("zustand", () => import("../../test/zustandSnapshot"));
+
+import { DamagedSaveNotice } from "./DamagedSaveNotice";
+import { UnfamiliarSaveNotice } from "./UnfamiliarSaveNotice";
+import { filteredIssues, useIssuesStore } from "../../store/issuesStore";
+import { useLayoutStore } from "../../store/layoutStore";
+import { useUnfamiliarSaveStore } from "../../store/unfamiliarSaveStore";
+import { appIssue, damagedPart } from "../../test/builders";
+import { buttonIn, shown } from "../../test/elements";
+import { mockedIpc } from "../../test/ipc";
+import { until } from "../../test/wait";
+import { OPEN_RESULT } from "../../store/fixture";
+import { resetSession, session } from "../../store/sessionFixture";
+
+const BARS = (
+  <>
+    <DamagedSaveNotice />
+    <UnfamiliarSaveNotice />
+  </>
+);
+const bars = () => shown(renderToStaticMarkup(BARS));
+
+const DAMAGED = damagedPart("country 0", "Red Giant Empire #0");
+const TEXT = "Part of this save is damaged and left out of the map and pages. View issues Dismiss";
+
+beforeEach(resetSession);
+
+const opening = (issues = [appIssue({ systems: [2] }), DAMAGED]) => {
+  mockedIpc.openDocument.mockResolvedValue({ ...OPEN_RESULT, issues });
+  return session().openSave(OPEN_RESULT.path);
+};
+
+describe("the notice for a save with a damaged part", () => {
+  it("shows until it is dismissed or another file opens, and View issues lists the part", async () => {
+    await opening();
+    expect(bars()).toBe(TEXT);
+
+    buttonIn(BARS, "View issues")!.props.onClick();
+    expect(useLayoutStore.getState().tab).toBe("issues");
+    const { issues, baseline, filter, code } = useIssuesStore.getState();
+    expect(filteredIssues(issues, baseline, filter, code)).toEqual([DAMAGED]);
+
+    buttonIn(BARS, "Dismiss")!.props.onClick();
+    expect(bars()).toBe("");
+    await opening();
+    expect(bars()).toBe(TEXT);
+    await opening([]);
+    expect(bars()).toBe("");
+  });
+
+  it("shows when only the details find the part", async () => {
+    mockedIpc.warmDetails.mockResolvedValue([DAMAGED]);
+    await opening([]);
+    await until(() => expect(bars()).toBe(TEXT));
+  });
+
+  it("stands before the notice for a save the editor doesn't recognise", async () => {
+    mockedIpc.saveIsUnfamiliar.mockResolvedValue(true);
+    await opening();
+    await until(() => expect(useUnfamiliarSaveStore.getState().shown).toBe(true));
+    expect(bars()).toBe(TEXT);
+    buttonIn(BARS, "Dismiss")!.props.onClick();
+    expect(bars()).toContain("Galaxy Forge doesn't recognise parts of this save.");
+  });
+});

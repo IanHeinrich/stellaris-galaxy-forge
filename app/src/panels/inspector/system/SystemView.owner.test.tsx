@@ -14,7 +14,8 @@ import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { countryNode, detailOf, editResult, name } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { detail } from "../../../test/builders";
+import { useIssuesStore } from "../../../store/issuesStore";
+import { damagedPart, detail } from "../../../test/builders";
 import { drawnBy, drawnField } from "../../../test/drawn";
 import { escaped } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
@@ -73,6 +74,17 @@ async function drawAnswered(): Promise<string> {
 }
 
 describe("the Owner row", () => {
+  it("names an owner that can't be read as damaged, and says why it can't change", async () => {
+    const refused = "Red Giant Empire #9 is damaged, so this can't be done. See Issues.";
+    mockedIpc.checkOp.mockResolvedValue(detail(refused));
+    await openOwned("save", 9);
+    useIssuesStore.setState({ issues: [damagedPart("country 9", "Red Giant Empire #9")] });
+    const html = await drawAnswered();
+    expect(editRow(html, OWNER)).toContain('value="Red Giant Empire #9 (damaged)"');
+    expect(html).toContain("<span>Red Giant Empire #9 (damaged)</span>");
+    expect(combo().disabledReason).toBe(refused);
+  });
+
   it("shows the owner above the position, beside the link to its page", async () => {
     await openOwned("save", 0);
     const html = await drawAnswered();

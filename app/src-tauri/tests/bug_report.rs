@@ -299,7 +299,7 @@ fn a_file_that_fails_leaves_its_reason_without_the_players_name() {
     let reason = "(gamestate: unterminated block at byte 7)";
     let opened = app.entries("Open cut.sav, ");
     assert_eq!(opened.len(), 1);
-    let said = format!("cut.sav can't be opened. This save is damaged or incomplete. {reason}");
+    let said = format!("cut.sav is damaged or incomplete. {reason}");
     assert!(opened[0].ends_with(&said), "{opened:?}");
 
     let whole = app.home.join("whole.sav");
@@ -636,6 +636,26 @@ fn a_save_in_an_unknown_shape_is_told_of_and_the_log_says_what() {
     let entries = app.entries("Unfamiliar save: no galactic_object has star_class");
     assert_eq!(entries.len(), 1, "{}", app.log());
     let fact = "- Not recognised in it: no galactic_object has star_class\n";
+    assert!(app.report().contains(fact), "{}", app.report());
+}
+
+#[test]
+fn the_log_and_the_report_say_why_a_part_of_a_save_cant_be_read() {
+    let (app, path) = App::with_open(SAMPLE_45, "mine.sav");
+    let asked = || invoke::<bool>(&app.w, "save_is_unfamiliar", json!({})).expect("asked");
+    asked();
+    assert!(app.entries("Damaged").is_empty());
+
+    let save = archive::read_sav(&path).expect("read");
+    let text = String::from_utf8(save.gamestate).expect("text");
+    let cut = text.replacen("\tradius=30\n", "\tradius=\n", 1);
+    assert_ne!(cut, text);
+    archive::write_sav(&path, [cut.as_bytes()].into_iter(), &save.meta).expect("write");
+    open(&app.w, &path);
+    asked();
+    let entries = app.entries("Damaged save: nebula 0: '=' without a key at byte ");
+    assert_eq!(entries.len(), 1, "{}", app.log());
+    let fact = "- Damaged in it: nebula 0: '=' without a key at byte ";
     assert!(app.report().contains(fact), "{}", app.report());
 }
 

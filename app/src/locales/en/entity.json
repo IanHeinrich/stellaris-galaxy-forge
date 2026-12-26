@@ -13,6 +13,7 @@
   "entity.kind.wormhole": "wormhole",
   "entity.kind.leader": "leader",
   "entity.kind.species": "species",
+  "entity.damaged": "{name} (damaged)",
   "entity.common.about": "About",
   "entity.common.open_system_page": "Open the system's page",
   "entity.common.cancel": "Cancel",

@@ -205,7 +205,7 @@ pub struct NeighbourView {
     pub length: f64,
     pub bridge: bool,
     /// Euclidean distance between the two systems now, for comparison with `length`;
-    /// `None` when the endpoint does not exist.
+    /// `None` when the endpoint does not exist or the place of either can't be read.
     pub distance: Option<f64>,
 }
 
@@ -230,7 +230,8 @@ impl SystemDetail {
                 let (name_key, distance) = match g.systems.get(&lane.to) {
                     Some(n) => (
                         n.name.stand_in(),
-                        Some((n.x - system.x).hypot(n.y - system.y)),
+                        (n.knows_place() && system.knows_place())
+                            .then(|| (n.x - system.x).hypot(n.y - system.y)),
                     ),
                     None => (String::new(), None),
                 };

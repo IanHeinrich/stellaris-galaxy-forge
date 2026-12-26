@@ -263,13 +263,21 @@ pub fn added(before: &[Issue], after: Vec<Issue>) -> Vec<Issue> {
 }
 
 /// What makes two reports the same issue across edits: the code and the systems it names, as
-/// the app's `issueKey` has it. Several broken references or entries that can't be read can stand
-/// in one system, and an issue may name no system, so those go by the entries their message names. How high the
-/// system ids run is left out, because an edit moves it without breaking anything more.
+/// the app's `issueKey` has it. Several broken references can stand in one system, and an issue
+/// may name no system, so those go by the entries their message names. How high the system ids run
+/// is left out, because an edit moves it without breaking anything more. An entry that can't be
+/// read goes by its place in the save, because an edit can rename it.
 fn identity(issue: &Issue) -> (IssueCode, &[u32], String) {
+    if issue.code == IssueCode::EntrySkipped {
+        return (
+            issue.code,
+            &[],
+            format!("{:?}", issue.message.args.get("at")),
+        );
+    }
     let reference = matches!(
         issue.code,
-        IssueCode::ReferenceBroken | IssueCode::ReferenceMismatch | IssueCode::EntrySkipped
+        IssueCode::ReferenceBroken | IssueCode::ReferenceMismatch
     );
     if !reference && !issue.systems.is_empty() {
         return (issue.code, &issue.systems, String::new());

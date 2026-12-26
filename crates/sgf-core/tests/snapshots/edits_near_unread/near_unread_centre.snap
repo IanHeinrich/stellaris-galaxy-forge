@@ -122,4 +122,20 @@ SetNebulaRadius { index: 0, radius: 10.0 }
   + radius=10
 
 MoveSystem { system: 166, x: -200.0, y: 0.0 }
-  refused: Can't do this while part of the save can't be read: nebula Yothmore Shroud.
+  Moved Iresta #166 from (-334.72, -27.41) to (-200, 0); updated 6 lane lengths
+  -    length=22
+  +    length=127
+  -   x=-334.72
+  -   y=-27.41
+  +   x=-200
+  +   y=0
+  -    length=24
+  +    length=156
+  -    length=22
+  +    length=127
+  -    length=25
+  +    length=123
+  -    length=25
+  +    length=123
+  -    length=24
+  +    length=156

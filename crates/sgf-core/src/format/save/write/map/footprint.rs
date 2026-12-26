@@ -91,6 +91,7 @@ fn cloaked(doc: &Document, id: u32) -> bool {
 /// it, which [`Footprints::finish`] settles once every system is written.
 pub(crate) struct Footprints<'d> {
     doc: &'d Document,
+    graph: &'d GalaxyGraph,
     first_contact: bool,
     table: Option<SlotTable>,
 }
@@ -100,7 +101,7 @@ impl<'d> Footprints<'d> {
     /// ambient objects in another shape, so its nebula ops keep to the member lines.
     /// Whether the save has First Contact comes from its `required_dlcs`, or, when `meta`
     /// cannot be read, from whether any nebula member carries `nebula_cloaking`.
-    pub fn new(doc: &'d Document, graph: &GalaxyGraph) -> Self {
+    pub fn new(doc: &'d Document, graph: &'d GalaxyGraph) -> Self {
         let first_contact = match archive::parse_meta(doc.meta()) {
             Ok(meta) => meta.required_dlcs.iter().any(|dlc| dlc == FIRST_CONTACT),
             Err(_) => graph
@@ -111,6 +112,7 @@ impl<'d> Footprints<'d> {
         };
         Self {
             doc,
+            graph,
             first_contact,
             table: None,
         }
@@ -185,7 +187,8 @@ impl<'d> Footprints<'d> {
         let Some((at, true)) = self.locate(id)? else {
             return Ok(None);
         };
-        let held = entity_at(self.doc, at).map_err(|_| unread_row(Table::AmbientObject, id))?;
+        let held = entity_at(self.doc, at)
+            .map_err(|_| unread_row(self.doc, self.graph, Table::AmbientObject, id))?;
         let Some((node, src)) = held else {
             return Ok(None);
         };
@@ -199,7 +202,8 @@ impl<'d> Footprints<'d> {
         let Some(anchor) = planet_statement(self.doc, id)? else {
             return Ok(None);
         };
-        let held = entity_at(self.doc, anchor).map_err(|_| unread_row(Table::Planet, id))?;
+        let held = entity_at(self.doc, anchor)
+            .map_err(|_| unread_row(self.doc, self.graph, Table::Planet, id))?;
         let Some((node, src)) = held else {
             return Ok(None);
         };

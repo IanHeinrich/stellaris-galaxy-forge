@@ -304,10 +304,14 @@ pub async fn warm_details<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Issue>, S
 }
 
 /// Whether the open save has parts in a shape the editor doesn't know. Which ones goes in the
-/// log, for a bug report.
+/// log, for a bug report, and so do the parts that are damaged, with why each can't be read.
 #[tauri::command]
 pub async fn save_is_unfamiliar<R: Runtime>(app: AppHandle<R>) -> Result<bool, SgfError> {
-    let found = with_open(app.clone(), |session| Ok(session.unfamiliar())).await?;
+    let read = |session: &Session| Ok((session.unfamiliar(), session.damaged()));
+    let (found, damaged) = with_open(app.clone(), read).await?;
+    if !damaged.is_empty() {
+        log::note(&app, &format!("Damaged save: {}", damaged.join("; ")));
+    }
     if !found.is_empty() {
         log::note(&app, &format!("Unfamiliar save: {}", found.join("; ")));
     }

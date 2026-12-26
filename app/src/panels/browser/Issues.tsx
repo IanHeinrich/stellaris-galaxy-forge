@@ -1,7 +1,12 @@
 import type { Severity } from "../../generated/Severity";
 import { issueAnchor } from "../../lib/guideLinks";
 import { msg, type MessageKey } from "../../lib/i18n";
-import { issueMessage, type AppIssue, type AppIssueCode } from "../../lib/issues";
+import {
+  isPositionDamaged,
+  issueMessage,
+  type AppIssue,
+  type AppIssueCode,
+} from "../../lib/issues";
 import { issueCopy, issueGroups, issueTitle } from "../../store/browserRows";
 import { useEditorStore } from "../../store/editorStore";
 import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
@@ -171,7 +176,7 @@ export function Issues() {
   const fresh = newIssues(issues, baseline);
   const atLoad = baselineIssues(issues, baseline);
   const shown = filteredIssues(issues, baseline, filter, code);
-  const codes = [...new Set(issues.map((i) => i.code))];
+  const codes = issueGroups(issues, nameOf).map((group) => group.code);
 
   return (
     <div
@@ -193,6 +198,9 @@ export function Issues() {
       )}
       {issueGroups(shown, nameOf).map((group) => {
         const copy = issueCopy(group.code);
+        // Its message names the part, so the row needs no name of the system it is in.
+        const damaged = group.code === "entry_skipped";
+        const atCentre = group.rows.some(({ issue }) => isPositionDamaged(issue));
         return (
           <Group
             key={group.code}
@@ -204,6 +212,11 @@ export function Issues() {
               <>
                 {copy.why}
                 <span className="browser-group-fix">{copy.fix}</span>
+                {atCentre && (
+                  <span className="browser-group-fix">
+                    {t("issues.entry_skipped.fix_position")}
+                  </span>
+                )}
               </>
             }
             open={!collapse.collapsed(group.code)}
@@ -215,9 +228,9 @@ export function Issues() {
                 <Row
                   key={`${group.code}-${i}`}
                   lead={group.mixed ? <SeverityDot severity={issue.severity} /> : undefined}
-                  name={here ? named : issueMessage(issue)}
+                  name={here && !damaged ? named : issueMessage(issue)}
                   title={issueMessage(issue)}
-                  subline={here && copy.detail ? issueMessage(issue) : undefined}
+                  subline={here && !damaged && copy.detail ? issueMessage(issue) : undefined}
                   stacked
                   onName={here ? () => void go(issue) : null}
                   actions={

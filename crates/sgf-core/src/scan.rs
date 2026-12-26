@@ -19,6 +19,7 @@ const MOST_STATEMENTS: usize = 4_000_000;
 
 /// The reason of the error raised past the most statements a scan may record.
 const TOO_MANY: &str = "too many statements";
+const NO_TOKEN: &str = "expected a token";
 
 /// The value side of a `key=value` statement.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -314,12 +315,12 @@ impl<'a> Scanner<'a> {
                 Value::Block { open, close }
             }
             // `key=` followed by `}` or EOF: an empty value directly after the `=`,
-            // matching the CST so both views agree on the statement's extent.
-            Some(b'}') | None => {
+            // matching the CST so both views agree on the statement's extent. So is `key==`.
+            next if next.is_none_or(|b| b == b'}' || b == b'=' && depth == 1) => {
                 self.pos = eq_end;
                 Value::Scalar(Span::new(eq_end, eq_end))
             }
-            Some(_) => Value::Scalar(self.token()?),
+            _ => Value::Scalar(self.token()?),
         };
         Ok(Stmt::Keyed {
             key,
@@ -329,10 +330,12 @@ impl<'a> Scanner<'a> {
     }
 
     /// Walk the children of the depth-0 block opening at `open`, recording entities; returns
-    /// the offset of its closing brace.
+    /// the offset of its closing brace. A save's block without ids may hold an `=` out of place,
+    /// which only its reader minds; in a table it may stand where a row's id was.
     fn walk_block(&mut self, open: usize) -> Result<usize, ScanError> {
         let mut entities = Vec::new();
         let mut by_id = HashMap::new();
+        let (recorded, mut stray) = (self.recorded, None);
         self.pos = open + 1;
         let close = loop {
             self.skip_ws();
@@ -344,6 +347,10 @@ impl<'a> Scanner<'a> {
                     });
                 }
                 Some(b'}') => break self.pos,
+                Some(b'=') if self.mode == Mode::Save => {
+                    stray.get_or_insert(self.err(NO_TOKEN));
+                    self.pos += 1;
+                }
                 Some(_) => {
                     if let Stmt::Keyed { key, value, stmt } = self.statement(1)?
                         && let Some(id) = parse_id(key.slice(self.bytes))
@@ -357,6 +364,9 @@ impl<'a> Scanner<'a> {
                 }
             }
         };
+        if let Some(stray) = stray.filter(|_| self.recorded > recorded) {
+            return Err(stray);
+        }
         if self.record {
             self.index.entities.push(entities);
             self.index.by_id.push(by_id);
@@ -364,8 +374,7 @@ impl<'a> Scanner<'a> {
         Ok(close)
     }
 
-    /// Find the brace matching the one at `open`, ignoring braces inside quotes and, in
-    /// [`Mode::Script`], inside `#` comments.
+    /// The brace matching the one at `open`, past those in quotes and in a script's `#` comments.
     fn skip_block(&mut self, open: usize) -> Result<usize, ScanError> {
         let mut pos = open + 1;
         let mut depth = 1usize;
@@ -436,7 +445,7 @@ impl<'a> Scanner<'a> {
             self.pos += 1;
         }
         if self.pos == start {
-            return Err(self.err("expected a token"));
+            return Err(self.err(NO_TOKEN));
         }
         Ok(Span::new(start, self.pos))
     }

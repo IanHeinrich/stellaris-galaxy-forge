@@ -15,7 +15,9 @@ Stellaris. See [Steam Cloud](../safety/steam-cloud.md).
 ## A save or scenario won't open
 
 The Open screen says "Couldn't open", with the file's name and the
-reason. The save may be damaged or corrupt, or the file moved or deleted.
+reason. The save may be damaged or corrupt, or the file moved or deleted. A save
+with only one damaged part usually opens. See
+[Part of the save is damaged](../safety/issues.md#part-of-the-save-is-damaged).
 
 If the file has backups, click "Show backups" beside the message. Then
 click "Restore…" under the version you want, or "Open a copy" to look at

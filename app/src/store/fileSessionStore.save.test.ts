@@ -5,7 +5,7 @@ import { duplicateNameNote, reservedSpawnsNote } from "../lib/issues";
 import { paintModView } from "../test/builders";
 import { type ChangedOnDiskAnswer, type SaveIssuesAnswer } from "./fileSessionStore";
 import { OPEN_RESULT, SCENARIO_RESULT, saveResult } from "./fixture";
-import { useIssuesStore } from "./issuesStore";
+import { filteredIssues, useIssuesStore } from "./issuesStore";
 import { useLayoutStore } from "./layoutStore";
 import { PREF_KEYS } from "./prefKeys";
 import {
@@ -367,13 +367,20 @@ describe("Stellaris running", () => {
   });
 });
 
-describe("issues a save stops on", () => {
-  const ISOLATED = OPEN_RESULT.issues[0];
+/** An issue the save opens with, and the same one of a system an edit left without lanes. */
+const ISOLATED = OPEN_RESULT.issues[0];
+const CAUSED = { ...ISOLATED, systems: [3] };
 
+/** The findings after an edit that caused `CAUSED`. */
+function causeAnIssue(): void {
+  session().noteEdit({ issues: [ISOLATED, CAUSED], dirty: true });
+}
+
+describe("issues a save stops on", () => {
   beforeEach(async () => {
     answers.saveIssues = null;
     await session().openSave(OPEN_RESULT.path);
-    await edit();
+    causeAnIssue();
   });
 
   /** Runs `start`, answers the dialog it raises, and waits for the save to settle. */
@@ -386,6 +393,21 @@ describe("issues a save stops on", () => {
     return count;
   }
 
+  it("the problems the save already had never ask", async () => {
+    session().noteEdit({ issues: [ISOLATED], dirty: true });
+    mockedIpc.save.mockResolvedValueOnce(saveResult({ dirty: false }));
+    await session().save();
+    expect(session().saveIssuesPrompt).toBeNull();
+    expect(mockedIpc.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("View issues lists what the save asked about, whatever the tab listed before", async () => {
+    useIssuesStore.setState({ filter: "baseline", code: "entry_skipped" });
+    await answering("review", () => session().save());
+    const { issues, baseline, filter, code } = useIssuesStore.getState();
+    expect(filteredIssues(issues, baseline, filter, code)).toEqual([CAUSED]);
+  });
+
   it("View issues shows the tab, flashes the list and pauses the save, leaving the dock preference", async () => {
     useLayoutStore.getState().toggleDock();
     expect(await answering("review", () => session().save())).toBe(1);
@@ -394,7 +416,7 @@ describe("issues a save stops on", () => {
     expect(useLayoutStore.getState().collapsed).toBe(false);
     expect(stored.get(PREF_KEYS.dockCollapsed)).toBe("true");
     expect(useIssuesStore.getState().attention).toBe(true);
-    expect(session().pausedSave).toMatchObject({ count: 1, keys: ["system_isolated:5"] });
+    expect(session().pausedSave).toMatchObject({ count: 1, keys: ["system_isolated:3"] });
     expect(mockedIpc.save).not.toHaveBeenCalled();
     expect(session().dirty).toBe(true);
     expect(session().dismissedIssues).toEqual([]);
@@ -417,10 +439,10 @@ describe("issues a save stops on", () => {
     await answering("save", () => session().save());
 
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
-    expect(session().dismissedIssues).toEqual(["system_isolated:5"]);
+    expect(session().dismissedIssues).toEqual(["system_isolated:3"]);
     expect(useLayoutStore.getState().tab).toBe("inspector");
 
-    await edit();
+    causeAnIssue();
     await session().save();
     expect(session().saveIssuesPrompt).toBeNull();
     expect(mockedIpc.save).toHaveBeenCalledTimes(2);
@@ -430,11 +452,11 @@ describe("issues a save stops on", () => {
     mockedIpc.save.mockResolvedValue(saveResult({ dirty: false }));
     await answering("save", () => session().save());
 
-    session().noteEdit({ issues: [ISOLATED, { ...ISOLATED, systems: [3] }], dirty: true });
+    session().noteEdit({ issues: [CAUSED, { ...ISOLATED, systems: [4] }], dirty: true });
     expect(await answering("save", () => session().save())).toBe(2);
 
     session().noteEdit({
-      issues: [ISOLATED, { ...ISOLATED, severity: "error", code: "disconnected" }],
+      issues: [CAUSED, { ...ISOLATED, severity: "error", code: "disconnected" }],
       dirty: true,
     });
     await answering("save", () => session().save());
@@ -469,6 +491,7 @@ describe("issues a save stops on", () => {
     mockedIpc.openDocument.mockResolvedValueOnce(SCENARIO_RESULT);
     await session().requestOpen(SCENARIO_RESULT.path, { listings: null });
     await withPaintMod(paintModView());
+    causeAnIssue();
     await answering("cancel", () => session().saveIntoPaintMod());
     expect(mockedIpc.saveDialog).toHaveBeenCalledTimes(1);
   });
@@ -476,11 +499,11 @@ describe("issues a save stops on", () => {
   it("opening or closing a document forgets what was dismissed", async () => {
     mockedIpc.save.mockResolvedValue(saveResult({ dirty: false }));
     await answering("save", () => session().save());
-    expect(session().dismissedIssues).toEqual(["system_isolated:5"]);
+    expect(session().dismissedIssues).toEqual(["system_isolated:3"]);
 
     await session().openSave(OPEN_RESULT.path);
     expect(session().dismissedIssues).toEqual([]);
-    await edit();
+    causeAnIssue();
     await answering("save", () => session().save());
 
     await session().close();
@@ -492,10 +515,10 @@ describe("the paused save bar", () => {
   beforeEach(async () => {
     answers.saveIssues = null;
     await session().openSave(OPEN_RESULT.path);
-    await edit();
+    causeAnIssue();
   });
 
-  /** Leaves `start` paused on the one issue the sample save opens with. */
+  /** Leaves `start` paused on the one issue its edit caused. */
   async function pause(start: () => Promise<void> = () => session().save()): Promise<void> {
     const done = start();
     await until(() => expect(session().saveIssuesPrompt).not.toBeNull());
@@ -511,7 +534,7 @@ describe("the paused save bar", () => {
 
     expect(session().saveIssuesPrompt).toBeNull();
     expect(session().pausedSave).toBeNull();
-    expect(session().dismissedIssues).toEqual(["system_isolated:5"]);
+    expect(session().dismissedIssues).toEqual(["system_isolated:3"]);
     expect(mockedIpc.save).toHaveBeenCalledTimes(1);
     expect(session().dirty).toBe(false);
   });

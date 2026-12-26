@@ -25,8 +25,7 @@ have.
 ![The right-click menu on empty space, with Add system here open on Random, the regular stars, More stars…, Multi-star system and Special…](../images/edit/add-system-menu.png)
 
 The spot can be as close to a neighbour as you like, but not on the very
-same point. The dashed ring marks the 10 units the game keeps clear round
-a system it places.
+same point. A small dashed ring marks where the system will go.
 
 A system added inside a nebula joins it. To add many systems at once,
 draw a [shape](shapes.md#in-a-save).

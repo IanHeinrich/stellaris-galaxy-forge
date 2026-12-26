@@ -206,7 +206,7 @@ fn an_unreadable_rift_stops_the_deletion() {
     let refusal = session.apply(delete(OCCIDAN)).expect_err("refused");
     assert_eq!(
         refusal.to_string(),
-        "Can't do this while part of the save can't be read: astral_rifts 0."
+        "Astral rift #0 is damaged, so this can't be done. See Issues."
     );
     assert!(holds(&session, session.doc().original()));
 }

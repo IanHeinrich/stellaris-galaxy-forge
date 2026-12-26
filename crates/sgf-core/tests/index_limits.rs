@@ -196,9 +196,7 @@ fn blocks_nested_to_the_limit_are_read_and_a_system_with_deeper_ones_is_an_issue
     for depth in [DEEPEST + 1, 200_000] {
         assert_eq!(
             open_nested(depth),
-            Err(format!(
-                "system 0 can't be read: {nested}; system 0: {nested}"
-            ))
+            Err(format!("Gamma Refuge #0 is damaged; system 0: {nested}"))
         );
     }
 }

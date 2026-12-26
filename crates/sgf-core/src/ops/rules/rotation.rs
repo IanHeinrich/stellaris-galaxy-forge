@@ -82,7 +82,7 @@ pub(crate) fn decide(
     let carried: Vec<(usize, f64, f64)> = match nebulae {
         false => Vec::new(),
         true => (graph.nebulae.iter().enumerate())
-            .filter(|(_, n)| in_convex_hull((n.x, n.y), &hull))
+            .filter(|(_, n)| n.unplaced.centre.is_none() && in_convex_hull((n.x, n.y), &hull))
             .map(|(index, n)| {
                 let (x, y) = turned((n.x, n.y));
                 (index, x, y)

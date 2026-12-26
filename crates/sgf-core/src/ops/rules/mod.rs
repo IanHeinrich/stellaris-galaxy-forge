@@ -220,29 +220,27 @@ pub(crate) fn refused_between(galaxy: &Galaxy, key: &'static str, a: u32, b: u32
 /// What a description calls country `country`: its name as the map shows it and its id
 /// ("United Nations of Earth #0"), or "empire #0" when no word of it reads as a name.
 pub(crate) fn named_country(graph: &GalaxyGraph, country: u32) -> Message {
-    let shown = graph
-        .countries
-        .iter()
-        .find(|c| c.id == country)
-        .map(|c| match c.name.literal || !c.name.variables.is_empty() {
-            true => c.name.shown(),
-            false => graph
-                .names
-                .get(&c.name.key)
-                .unwrap_or_else(|| c.name.shown()),
-        })
-        // A name format the install fills in, such as `%ADJECTIVE%`, shows as a name only
-        // with the install's text.
-        .filter(|shown| {
-            !shown.is_empty()
-                && !shown.split(' ').any(looks_like_key)
-                && !shown.contains(['%', '$', '[', ']'])
-        })
-        .unwrap_or_default();
-    match shown.is_empty() {
-        true => Message::new("core.empire_id").arg("id", country.to_string()),
-        false => name_and_id(shown, country),
-    }
+    let held = graph.countries.iter().find(|c| c.id == country);
+    held.and_then(|held| called_country(graph, &held.name, country))
+        .unwrap_or_else(|| Message::new("core.empire_id").arg("id", country.to_string()))
+}
+
+/// [`named_country`] for one named `name`; `None` when no word of it reads as a name.
+pub(crate) fn called_country(
+    graph: &GalaxyGraph,
+    name: &NameTemplate,
+    country: u32,
+) -> Option<Message> {
+    let shown = match name.literal || !name.variables.is_empty() {
+        true => name.shown(),
+        false => graph.names.get(&name.key).unwrap_or_else(|| name.shown()),
+    };
+    // A name format the install fills in, such as `%ADJECTIVE%`, shows as a name only with the
+    // install's text.
+    let reads = !shown.is_empty()
+        && !shown.split(' ').any(looks_like_key)
+        && !shown.contains(['%', '$', '[', ']']);
+    reads.then(|| name_and_id(shown, country))
 }
 
 /// The words of `name` as `names`, the loaded install's text, or its own key gives them; empty
@@ -322,6 +320,17 @@ pub(crate) fn capitalised(name: &str) -> String {
 /// [`named`] for system `system` named `key`, which is written `literal=yes` when
 /// `literal`: one `galaxy` does not hold yet.
 pub(crate) fn labelled(galaxy: &Galaxy, key: &str, literal: bool, system: u32) -> Message {
+    called_system(galaxy, key, literal, system)
+        .unwrap_or_else(|| Message::new("core.entity_hash.system").arg("id", system.to_string()))
+}
+
+/// [`labelled`]; `None` when the name doesn't read as one.
+pub(crate) fn called_system(
+    galaxy: &Galaxy,
+    key: &str,
+    literal: bool,
+    system: u32,
+) -> Option<Message> {
     let shown = match literal {
         true => key.to_owned(),
         false => galaxy.names.get(key).unwrap_or_else(|| {
@@ -330,11 +339,7 @@ pub(crate) fn labelled(galaxy: &Galaxy, key: &str, literal: bool, system: u32) -
                 .unwrap_or_default()
         }),
     };
-    if shown.is_empty() {
-        Message::new("core.entity_hash.system").arg("id", system.to_string())
-    } else {
-        name_and_id(shown, system)
-    }
+    (!shown.is_empty()).then(|| name_and_id(shown, system))
 }
 
 /// A name as shown and the id after it: "Sol #0".

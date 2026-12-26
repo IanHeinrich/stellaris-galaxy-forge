@@ -117,6 +117,33 @@ fn errors_carry_offsets() {
 }
 
 #[test]
+fn a_block_without_ids_is_stepped_through_past_an_equals_sign_out_of_place() {
+    for block in ["a= b=2", "=1 b=2", "a==1 b=2", "a=1 b= ="] {
+        let src = format!("n={{ {block} }}\nt={{ 1={{ }} }}\n");
+        let index = scan(src.as_bytes()).unwrap();
+        assert_eq!(index.sections().len(), 2, "{block}");
+        assert!(index.entity("t", 1).is_some(), "{block}");
+        assert!(check(src.as_bytes()).is_ok(), "{block}");
+        let script = scan_range_with(src.as_bytes(), 0..src.len(), Mode::Script);
+        assert_eq!(script.unwrap_err().reason, "expected a token", "{block}");
+    }
+}
+
+/// The id of a row may be what is missing.
+#[test]
+fn a_table_with_an_equals_sign_out_of_place_is_refused() {
+    for src in [&b"t={ 1={ } ={ } }"[..], b"t={ ={ } 1={ } }"] {
+        let at = src.windows(2).position(|w| w == b" =").unwrap() + 1;
+        let refused = ScanError {
+            offset: at,
+            reason: "expected a token",
+        };
+        assert_eq!(scan(src).unwrap_err(), refused);
+        assert_eq!(check(src).unwrap_err(), refused);
+    }
+}
+
+#[test]
 fn script_mode_skips_comments_around_and_inside_statements() {
     let src: &[u8] =
         b"# lead { a } \"q\"\nfoo=1\n# mid { b } \"q\"\nbar={\n\t# inner { c } \"q\"\n\tx=1\n}\n# tail { d } \"q\"\n";

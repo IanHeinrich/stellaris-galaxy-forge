@@ -16,6 +16,16 @@ export function appIssue(over: Partial<Issue> = {}): Issue {
   };
 }
 
+/** The issue of the entry at `at`, such as `country 3`, that can't be read and is called `entry`. */
+export function damagedPart(at: string, entry: string, over: Partial<Issue> = {}): Issue {
+  const args = { entry, at, detail: "'=' without a key at byte 36" };
+  return appIssue({
+    code: "entry_skipped",
+    message: msg("validation.entry_skipped.whole", args),
+    ...over,
+  });
+}
+
 /**
  * Matches a description that reads `text` in English, for an expectation on an op or entry
  * that holds the message the core or the app sends.

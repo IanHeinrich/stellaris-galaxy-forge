@@ -8,6 +8,7 @@ use crate::document::Document;
 use crate::keys;
 use crate::projections::galaxy::{Nebula, ProjectionError, Skipped, UnreadExtent};
 use crate::projections::read;
+use crate::validate::unread::ids_after;
 
 /// Every top-level `nebula` section in file order, from the bytes currently standing for it,
 /// which ops rewrite, erase and add to. One that can't be read keeps its place, because an op
@@ -35,14 +36,15 @@ pub(super) fn extract(doc: &Document, skipped: &mut Skipped) -> Vec<Nebula> {
                 let nebula = extract_nebula(&node, src);
                 let UnreadExtent { centre, radius } = &nebula.unplaced;
                 if let Some(reason) = centre.as_ref().or(radius.as_ref()) {
-                    let name = nebula.display_name();
-                    skipped.list_named(name, &nebula.systems, field(reason.clone()));
+                    skipped.list_in(&nebula.systems, field(reason.clone()));
                 }
                 nebula
             }
             Err(error) => {
                 let reason = Some(error.reason().to_string());
-                skipped.list(error);
+                let bytes = doc.current(anchor).unwrap_or_default();
+                let members = ids_after(bytes, keys::GALACTIC_OBJECT);
+                skipped.list_in(&Vec::from_iter(members), error);
                 Nebula {
                     unplaced: UnreadExtent {
                         centre: reason.clone(),

@@ -205,10 +205,16 @@ impl Session {
     pub fn validate(&self) -> Vec<Issue> {
         let mut issues = validate_document(&self.doc, &self.graph);
         if let Some(details) = self.details.get() {
-            issues.extend(details.issues(&self.graph));
+            issues.extend(details.issues(&self.doc, &self.graph));
             validate::sort(&mut issues);
         }
         issues
+    }
+
+    /// Each entry of the save that can't be read, a line each in English for the log: where it
+    /// stands in the file and why it can't be read. The details add theirs once they are built.
+    pub fn damaged(&self) -> Vec<String> {
+        self.validate().iter().filter_map(Issue::detail).collect()
     }
 
     pub fn history(&self) -> HistoryView {
