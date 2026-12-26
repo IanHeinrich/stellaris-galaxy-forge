@@ -111,6 +111,9 @@ pub enum IssueCode {
     /// Two live `bypasses` rows share a slot, which an editor before 0.27.4 wrote when it
     /// added a wormhole pair or a megastructure's bypass, and the game crashes loading it.
     BypassSlotShared,
+    /// A megastructure stands in another system than the planet it is built at, which the
+    /// game leaves as it is.
+    MegastructureAwayFromPlanet,
     /// A cross-reference no longer holds in a way seen to crash the game or to break a
     /// wormhole: see [`references`].
     ReferenceBroken,
@@ -152,6 +155,7 @@ impl IssueCode {
             | Self::MarauderBaseOrphan
             | Self::MarauderBasesMissing
             | Self::BodiesOverlap
+            | Self::MegastructureAwayFromPlanet
             | Self::ReferenceMismatch => Severity::Warning,
             // The game itself writes duplicate lane entries (708<->154, 401<->521 in the
             // sample), so a duplicate is worth a note, not a fault.
@@ -204,6 +208,7 @@ impl IssueCode {
             Self::RolledNearSeat => "rolled_near_seat",
             Self::BodiesOverlap => "bodies_overlap",
             Self::BypassSlotShared => "bypass_slot_shared",
+            Self::MegastructureAwayFromPlanet => "megastructure_away_from_planet",
             Self::ReferenceBroken => "reference_broken",
             Self::ReferenceMismatch => "reference_mismatch",
         }

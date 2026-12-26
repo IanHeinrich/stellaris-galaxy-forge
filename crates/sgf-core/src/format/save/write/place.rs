@@ -89,6 +89,14 @@ pub(crate) mod system {
         ],
         last: false,
     };
+    /// After the last `planet` line when the system lists no orbit line: see
+    /// [`append_past_planets`](crate::format::save::write::id_list::append_past_planets).
+    pub(crate) const AMBIENT_OBJECT: Place = Place {
+        key: keys::AMBIENT_OBJECT,
+        after: &[keys::ORBITAL_LINE],
+        before: &[keys::MEGASTRUCTURES, keys::CLAIMS, keys::STAR_CLASS],
+        last: false,
+    };
     pub(crate) const BYPASSES: Place = Place {
         key: keys::BYPASSES,
         after: &[

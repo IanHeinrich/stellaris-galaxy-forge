@@ -78,6 +78,17 @@ fn each_megastructures_stages_branches_and_ruins_have_rows_of_their_own() {
         ["dyson_swarm_1", "dyson_swarm_2", "dyson_swarm_3"],
     )];
     assert_eq!(rows(gd, "dyson_swarm_1"), swarm);
+    let gateways = [
+        row(RowKind::Build, ["gateway_0", "gateway_final"]),
+        row(RowKind::Ruins, ["gateway_derelict"]),
+        row(RowKind::Ruins, ["gateway_ruined", "gateway_restored"]),
+    ];
+    assert_eq!(rows(gd, "gateway_final"), gateways);
+    let ness = [row(
+        RowKind::Build,
+        ["gateway_ness_ruined", "gateway_ness_restored"],
+    )];
+    assert_eq!(rows(gd, "gateway_ness_restored"), ness);
 }
 
 #[test]

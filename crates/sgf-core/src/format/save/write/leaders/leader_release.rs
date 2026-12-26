@@ -272,6 +272,7 @@ fn leave_rifts(plan: &mut Plan, s: &Session, leaders: &[u32]) -> Result<(), OpEr
     let doc = &s.doc;
     let table = SavedTable::AstralRift;
     let section = Some(keys::ASTRAL_RIFTS);
+    let mut back = Vec::new();
     for (_, rift) in led(doc, table, keys::RIFTS, section, leaders)? {
         if !explored(&rift.node, rift.src) {
             continue;
@@ -279,11 +280,9 @@ fn leave_rifts(plan: &mut Plan, s: &Session, leaders: &[u32]) -> Result<(), OpEr
         let edit = plan.edit_record(doc, rift.anchor)?;
         edit.set_scalar(&[keys::EXPLORER_FLEET], NULL_ID.to_string())?;
         stop_exploring(edit)?;
-        if let Some(fleet) = some_id(&rift.node, keys::EXPLORER_FLEET, rift.src) {
-            bring_back(plan, s, fleet, None)?;
-        }
+        back.extend(some_id(&rift.node, keys::EXPLORER_FLEET, rift.src));
     }
-    Ok(())
+    bring_back(plan, s, &back, None)
 }
 
 /// The rows of `table` whose `leader` is one of `leaders`, standing under `key` at the top level or

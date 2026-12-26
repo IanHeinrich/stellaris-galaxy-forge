@@ -174,11 +174,13 @@ const ON_A_PLANET: [&str; 56] = [
     "think_tank_ruined",
 ];
 
-const IN_SPACE: [&str; 13] = [
+const IN_SPACE: [&str; 15] = [
     "civilian_arkship_megastructure",
     "gateway_0",
     "gateway_derelict",
     "gateway_final",
+    "gateway_ness_restored",
+    "gateway_ness_ruined",
     "gateway_restored",
     "gateway_ruined",
     "hyper_relay",

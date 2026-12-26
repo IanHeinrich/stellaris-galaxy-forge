@@ -10,8 +10,7 @@ use sgf_core::emit::DEFAULT_SYSTEM_HEIGHT;
 use sgf_core::export::policy::LCLUSTER_PREFIX;
 use sgf_core::format::save::ring_world::{RING_SLACK, ROW_TYPE_PREFIXES, SEGMENT_CLASS_PREFIXES};
 use sgf_core::format::save::{
-    BYPASS_KINDS, OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR,
-    WHOLE_ENTRIES_FROM_MAJOR,
+    OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR, WHOLE_ENTRIES_FROM_MAJOR,
 };
 use sgf_core::format::scenario::ScenarioProfile;
 use sgf_core::format::scenario::fe_zone::{
@@ -186,12 +185,6 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         "How a 3.4 save writes `scaling` when it is off.",
         "OLD_SCALING_OFF",
         format!("{OLD_SCALING_OFF:?}"),
-    );
-    let bypass_kinds: Vec<String> = BYPASS_KINDS.iter().map(|k| format!("{k:?}")).collect();
-    constant(
-        "The bypass types a megastructure the editor adds or moves may stand for.",
-        "MEGASTRUCTURE_BYPASS_KINDS",
-        format!("[{}] as const", bypass_kinds.join(", ")),
     );
     constant(
         "The first major version whose saves take an added system.",

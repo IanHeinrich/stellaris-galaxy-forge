@@ -4,25 +4,29 @@
 //! planet. The colony of each colonised body moves between the two systems' `colonies`, and the
 //! station fleet of each body with one moves between their `fleet_presence`, its ships with it. So
 //! does each fleet parked in orbit of a moved body or docked at a starbase that moves, and the
-//! starbase of an Orbital Ring's fleet between their `starbases`. The game re-anchors no fleet on
-//! load. No other fleet moves, but an order to build a megastructure at a moved body takes its new
-//! point. The orbit lines drawn about a moved body move with it, and so does a planet's line at its
-//! old orbit, as [`super::move_body`] carries one.
+//! starbase of an Orbital Ring's fleet between their `starbases`. A megastructure at a moved body
+//! goes along, from one system's `megastructures` to the other's, and so does an ambient object at
+//! one. The game re-anchors no fleet or megastructure on load. No other fleet moves, but an order
+//! to build a megastructure at a moved body takes its new point. The orbit lines drawn about a
+//! moved body move with it, and so does a planet's line at its old orbit, as [`super::move_body`]
+//! carries one.
 
-use crate::cst::Node;
+use std::collections::BTreeSet;
+
 use crate::emit::coord;
 use crate::emit::system::MOON_FLAG;
 use crate::format::save::read::bodies::{Stored, frame, frame_bodies};
 use crate::format::save::read::body_specs::normalised_set;
 use crate::format::save::read::colony::colony_of;
-use crate::format::save::read::megastructures::names_holder;
+use crate::format::save::read::megastructures::Tied;
 use crate::format::save::read::planet_entry::{
     body_is_star, check_segment_stays, label_planet, named_planet_as, star_refused,
 };
 use crate::format::save::read_spec::bodies as listed;
+use crate::format::save::write::bodies::ambient_objects::carry_ambient_objects;
 use crate::format::save::write::bodies::belts;
 use crate::format::save::write::bodies::move_body::grow;
-use crate::format::save::write::bodies::orbital_lines::{carry_lines, move_lines};
+use crate::format::save::write::bodies::orbital_lines::{carry_lines, list_lines, move_lines};
 use crate::format::save::write::bodies::planet_entry::{
     and_its_moons, set_flag, set_moon_of, unlist_moon,
 };
@@ -31,6 +35,7 @@ use crate::format::save::write::fleets::standing_fleets::{
 };
 use crate::format::save::write::id_list::{Emptied, append, list_planets, unlist, unlist_planets};
 use crate::format::save::write::map::move_system::splice_coordinate;
+use crate::format::save::write::megastructures::carried_rows::{carry_rows, going_with};
 use crate::format::save::write::place;
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
@@ -38,7 +43,7 @@ use crate::message::Message;
 use crate::message::MessageArg;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::named;
-use crate::ops::rules::{BodyWord, named_country, with_parts};
+use crate::ops::rules::{BodyWord, with_parts};
 use crate::ops::{Op, OpError, Plan, StarEdit};
 use crate::projections::geometry::{
     Body, angle_about, descendants, drawn_radius, normalised, point, system_reach,
@@ -63,10 +68,12 @@ use crate::views::{
 /// which goes last in the new system's `starbases`, and each fleet docked at such a starbase. The
 /// first of the old system's `starbases` owns it and stays, as every other fleet does. A
 /// construction ship's order to build a megastructure at a moved body has its `coordinate` carried
-/// the same way. Each orbit line drawn about a moved body leaves the old system's `orbital_line`
-/// for the new one's, taking `to` as its `origin` and its point shifted with the body. A planet's
-/// line at its old orbit about the centre moves to the new system at its new orbit, by `MoveBody`'s
-/// rule, the new system's lines standing for the old one's.
+/// the same way, and each `megastructures` row tied to one goes from the old system's
+/// `megastructures` to the new one's, its point shifted with the body. Refused for a body with a
+/// row whose build works on its whole system. Each orbit line drawn about a moved body leaves the
+/// old system's `orbital_line` for the new one's, taking `to` as its `origin` and its point shifted
+/// with the body. A planet's line at its old orbit about the centre moves to the new system at its
+/// new orbit, by `MoveBody`'s rule, the new system's lines standing for the old one's.
 pub(crate) fn plan_move(
     plan: &mut Plan,
     s: &Session,
@@ -97,6 +104,7 @@ pub(crate) fn plan_move(
         colonies,
         stations,
         orbiting: Orbiting { fleets, starbases },
+        megastructures,
         ..
     } = leaving(s, planet, from)?;
     if listed(&s.doc, to)?.is_empty() {
@@ -169,12 +177,16 @@ pub(crate) fn plan_move(
             ..*moon
         });
     }
-    move_lines(plan, &s.doc, [from, to], &moved, step)?;
+    let new_point = |id| after.iter().find(|b| b.id == id).map(|b| b.at);
+    carry_rows(plan, s, &megastructures, [from, to], step, new_point)?;
+    let about = move_lines(plan, &s.doc, [from, to], &moved, step)?;
     // A moon's line is about the planet it leaves behind.
     let carried = match body.parent {
         None => carry_lines(plan, &s.doc, [from, to], &source, &body, orbit)?,
-        Some(_) => false,
+        Some(_) => Vec::new(),
     };
+    list_lines(plan.edit(&s.doc, to)?, &[&about[..], &carried].concat())?;
+    carry_ambient_objects(plan, s, [from, to], &steps)?;
     let reach = moved
         .iter()
         .filter_map(|&id| after.iter().find(|b| b.id == id))
@@ -194,9 +206,9 @@ pub(crate) fn plan_move(
         }
         (n, _) => (subject, Some(Message::new("counts.station").count(n))),
     };
-    let subject: MessageArg = match carried {
-        false => subject,
-        true => Message::new("ops.subject_with_orbit_line")
+    let subject: MessageArg = match carried.is_empty() {
+        true => subject,
+        false => Message::new("ops.subject_with_orbit_line")
             .arg("subject", subject)
             .into(),
     };
@@ -210,6 +222,7 @@ pub(crate) fn plan_move(
             counted_stations,
             counted("counts.starbase", starbases.len()),
             counted("counts.fleet", fleets.len() - starbases.len()),
+            counted("counts.megastructure", megastructures.len()),
         ]
         .into_iter()
         .flatten()
@@ -268,7 +281,7 @@ pub(crate) fn targets(s: &Session, planets: &[u32]) -> PlanetMoveTargets {
     }
 }
 
-/// What moving `planets` to system `to` hands to the country that owns it; nothing for a
+/// What moving `planets` to system `to` does to who owns what goes along; nothing for a
 /// planet that cannot move.
 pub(crate) fn warnings(s: &Session, planets: &[u32], to: u32) -> Vec<PlanetMoveWarning> {
     let claims: Vec<Claim> = normalised_set(s, planets)
@@ -279,15 +292,15 @@ pub(crate) fn warnings(s: &Session, planets: &[u32], to: u32) -> Vec<PlanetMoveW
     handed_over(&claims, s.graph.systems.get(&to).and_then(|n| n.owner))
 }
 
-/// The claims of `claims` a system owned by `holder` takes over: none when nobody owns
-/// it, since a colony in unowned space stays its owner's.
+/// The claims of `claims` that change hands in a system owned by `holder`. In a system nobody
+/// owns only a megastructure does, which loses its owner.
 fn handed_over(claims: &[Claim], holder: Option<u32>) -> Vec<PlanetMoveWarning> {
-    let Some(holder) = holder else {
-        return Vec::new();
-    };
     claims
         .iter()
-        .filter(|claim| claim.owner != holder)
+        .filter(|claim| match holder {
+            Some(holder) => claim.owner != holder && claim.occupier != Some(holder),
+            None => claim.kind == PlanetMoveWarningKind::Megastructure,
+        })
         .map(|claim| PlanetMoveWarning {
             planet: claim.planet,
             kind: claim.kind,
@@ -297,12 +310,15 @@ fn handed_over(claims: &[Claim], holder: Option<u32>) -> Vec<PlanetMoveWarning> 
         .collect()
 }
 
-/// A moved body's colony, the station through which a country controls it, or the starbase in
-/// orbit of it.
+/// A moved body's colony, the station through which a country controls it, the starbase in orbit
+/// of it, or a country's megastructures at it.
 struct Claim {
     planet: u32,
     kind: PlanetMoveWarningKind,
     owner: u32,
+    /// The country occupying the colony. In a system of its own the game leaves owner and
+    /// occupier as they are.
+    occupier: Option<u32>,
 }
 
 /// The op that moves `planets` to system `to`, as [`targets`] lists them: the first at
@@ -325,7 +341,7 @@ pub(crate) fn move_op(
     })
 }
 
-/// Why [`move_op`] would be refused, or else what it hands to the country owning `to`.
+/// Why [`move_op`] would be refused, or else what changes hands in `to`.
 /// Each member is planned against the session as it stands and the plan dropped: once
 /// the set is normalised, no member's refusal depends on the members before it.
 pub(crate) fn check(
@@ -391,6 +407,8 @@ struct Leaving {
     colonies: Vec<u32>,
     stations: Vec<u32>,
     orbiting: Orbiting,
+    /// The rows tied to them.
+    megastructures: Vec<Tied>,
     claims: Vec<Claim>,
 }
 
@@ -412,33 +430,40 @@ fn leaving(s: &Session, planet: u32, from: u32) -> Result<Leaving, OpError> {
         .collect();
     let mut colonies = Vec::new();
     let mut stations = Vec::new();
+    let mut megastructures = Vec::new();
     let mut claims = Vec::new();
     for &id in &moved {
         let (node, src) = planet_entity(&s.doc, id)?;
         check_segment_stays(&node, src, id)?;
-        if names_holder(&s.doc, id, &node, src)? {
-            return Err(OpError::MegastructurePlanet(label_planet(s, id)));
-        }
-        check_controller(s, &node, src, id)?;
+        let going = going_with(s, id, &node, src)?;
+        let owners: BTreeSet<u32> = going.iter().filter_map(|tied| tied.owner).collect();
+        claims.extend(owners.into_iter().map(|owner| Claim {
+            planet: id,
+            kind: PlanetMoveWarningKind::Megastructure,
+            owner,
+            occupier: None,
+        }));
+        megastructures.extend(going);
         let owner = read::scalar_u32(&node, keys::OWNER, src);
+        let controller = read::scalar_u32(&node, keys::CONTROLLER, src);
         let colony = colony_of(&s.doc, &node, src);
         if let (Some(owner), Some(_)) = (owner, colony) {
             claims.push(Claim {
                 planet: id,
                 kind: PlanetMoveWarningKind::Colony,
                 owner,
+                occupier: controller.filter(|&controller| controller != owner),
             });
         }
         colonies.extend(colony);
         let station = read::scalar_u32(&node, keys::SHIPCLASS_ORBITAL_STATION, src)
             .filter(|&fleet| stationed(s, fleet, from));
-        if let (Some(_), Some(controller)) =
-            (station, read::scalar_u32(&node, keys::CONTROLLER, src))
-        {
+        if let (Some(_), Some(controller)) = (station, controller) {
             claims.push(Claim {
                 planet: id,
                 kind: PlanetMoveWarningKind::Station,
                 owner: controller,
+                occupier: None,
             });
         }
         stations.extend(station);
@@ -450,6 +475,7 @@ fn leaving(s: &Session, planet: u32, from: u32) -> Result<Leaving, OpError> {
                 planet: starbase.body,
                 kind: PlanetMoveWarningKind::Station,
                 owner,
+                occupier: None,
             });
         }
     }
@@ -462,6 +488,7 @@ fn leaving(s: &Session, planet: u32, from: u32) -> Result<Leaving, OpError> {
         colonies,
         stations,
         orbiting,
+        megastructures,
         claims,
     })
 }
@@ -495,21 +522,4 @@ fn check_movable(
         }
     }
     Ok(moon)
-}
-
-/// Refuse an owned planet that another country controls. An owned planet goes to any
-/// system: the game hands a colony in another empire's territory to that empire.
-fn check_controller(s: &Session, node: &Node, src: &[u8], planet: u32) -> Result<(), OpError> {
-    let Some(owner) = read::scalar_u32(node, keys::OWNER, src) else {
-        return Ok(());
-    };
-    match read::scalar_u32(node, keys::CONTROLLER, src) {
-        Some(controller) if controller != owner => Err(OpError::refused(
-            Message::new("errors.op.planet_occupied")
-                .arg("body", label_planet(s, planet))
-                .arg("owner", named_country(&s.graph, owner))
-                .arg("controller", named_country(&s.graph, controller)),
-        )),
-        _ => Ok(()),
-    }
 }

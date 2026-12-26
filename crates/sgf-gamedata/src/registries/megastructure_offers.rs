@@ -14,11 +14,12 @@ use crate::condition::{Condition, Subject};
 use crate::install::script::{self, Def};
 use crate::install::walk::{self, CONDITIONAL, Scan, Script};
 pub use crate::mod_compatibility::NOT_OFFERED_YET;
+use crate::registries::bypasses::Bypasses;
 use crate::registries::megastructure_families::{Placed, closure, is_ruin, variant_stem};
 use crate::registries::megastructure_rows;
 use crate::registries::megastructure_swaps::{self, ROW};
 use crate::registries::megastructures::{
-    ADDED_BYPASSES, MegastructureDef, MegastructureRead, MegastructureTypes, ReadTypes,
+    MegastructureDef, MegastructureRead, MegastructureTypes, ReadTypes,
 };
 use crate::registries::scripted_triggers::ScriptedTriggers;
 use crate::scripts::ScriptIndex;
@@ -202,8 +203,12 @@ impl Subject for Player<'_> {
 }
 
 /// The types `placed` resolved, each with its [`Offer`] decided.
-pub(crate) fn offered(placed: Placed, triggers: &ScriptedTriggers) -> MegastructureTypes {
-    let mut offers = offers(&placed, triggers);
+pub(crate) fn offered(
+    placed: Placed,
+    triggers: &ScriptedTriggers,
+    bypasses: &Bypasses,
+) -> MegastructureTypes {
+    let mut offers = offers(&placed, triggers, bypasses);
     let mut rows = megastructure_rows::rows(&placed);
     let mut progress = megastructure_rows::progress(&placed, &rows);
     let Placed {
@@ -226,7 +231,11 @@ pub(crate) fn offered(placed: Placed, triggers: &ScriptedTriggers) -> Megastruct
 }
 
 /// Each type's [`Offer`].
-fn offers(placed: &Placed, triggers: &ScriptedTriggers) -> BTreeMap<String, Offer> {
+fn offers(
+    placed: &Placed,
+    triggers: &ScriptedTriggers,
+    bypasses: &Bypasses,
+) -> BTreeMap<String, Offer> {
     let types = &placed.types;
     let states = states(types);
     let own: BTreeMap<&str, Option<HiddenWhy>> = types
@@ -244,7 +253,7 @@ fn offers(placed: &Placed, triggers: &ScriptedTriggers) -> BTreeMap<String, Offe
             let key = def.key.as_str();
             let offer = match own[key] {
                 None if reached.contains(key) => Offer::Offered,
-                None | Some(HiddenWhy::NotBuilt) if placed_by_game(def) => Offer::Offered,
+                None | Some(HiddenWhy::NotBuilt) if placed_by_game(def, bypasses) => Offer::Offered,
                 Some(why) => Offer::Hidden { why },
                 None => Offer::Hidden {
                     why: HiddenWhy::NotBuilt,
@@ -293,12 +302,12 @@ fn offers(placed: &Placed, triggers: &ScriptedTriggers) -> BTreeMap<String, Offe
 
 /// Whether `def` is one the editor adds though only the game places it: a bypass, as an L-Gate
 /// is, or a body's orbital, which a habitat's districts spawn.
-fn placed_by_game(def: &MegastructureRead) -> bool {
+fn placed_by_game(def: &MegastructureRead, bypasses: &Bypasses) -> bool {
     def.completes.orbital()
         || def
             .bypass_type
             .as_deref()
-            .is_some_and(|kind| ADDED_BYPASSES.contains(&kind))
+            .is_some_and(|kind| bypasses.adds(kind))
 }
 
 /// What hides `def` whatever stage the family starts from.

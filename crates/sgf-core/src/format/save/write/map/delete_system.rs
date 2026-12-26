@@ -360,15 +360,15 @@ impl Contents {
             let entity = edit.entity()?.clone();
             drop_statements_naming(edit, &entity, keys::PSIONIC_AURA, &[aura], own_id);
         }
+        let mut back = Vec::new();
         for &(_, rift, _) in &self.rifts {
             let explorer = live(doc, SavedTable::AstralRift, rift)?
                 .filter(|rift| explored(&rift.node, rift.src))
                 .and_then(|rift| some_id(&rift.node, keys::EXPLORER_FLEET, rift.src))
                 .filter(|fleet| !self.all_fleets.contains(fleet));
-            if let Some(fleet) = explorer {
-                bring_back(plan, s, fleet, Some(system))?;
-            }
+            back.extend(explorer);
         }
+        bring_back(plan, s, &back, Some(system))?;
         tombstone_all(plan, doc, &self.rifts)?;
         leave_networks(plan, doc, &self.networks, &self.all_starbases)?;
         if let Some(anchor) = self.sector {

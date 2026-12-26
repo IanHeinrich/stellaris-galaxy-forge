@@ -10,10 +10,11 @@ use sgf_core::format::save::ring_world;
 
 use crate::Meter;
 use crate::construction::{self, Construction, PlanetChange, UnsurePlanetChange};
+use crate::registries::bypasses::Bypasses;
 use crate::registries::megastructure_rows::Variant;
 use crate::registries::megastructures::{
-    ADDED_BYPASSES, BuildType, MegastructureDef, MegastructureRead, Placement, ReadTypes,
-    Unsupported, changes_body, effect_reaches, flags_megastructure,
+    BuildType, MegastructureDef, MegastructureRead, Placement, ReadTypes, Unsupported,
+    changes_body, effect_reaches, flags_megastructure,
 };
 use crate::registries::planet_classes::PlanetClasses;
 use crate::registries::registry::Registry;
@@ -221,10 +222,11 @@ pub(crate) fn placed(
     types: ReadTypes,
     scripts: &ScriptIndex,
     classes: &PlanetClasses,
+    bypasses: &Bypasses,
     meter: &mut Meter<'_>,
 ) -> Placed {
     let families = families(&types, scripts);
-    let bypassed = bypass_groups(&types, &families);
+    let bypassed = bypass_groups(&types, &families, bypasses);
     let whole = whole_structures(&types);
     let on_stars = star_stages(&types);
     let rings = ring_worlds(&types, &families);
@@ -251,7 +253,7 @@ pub(crate) fn placed(
                     .into_iter()
                     .any(|stage| stage.completes.hides_body_as_furnace);
             let mut planet_change = None;
-            let own = match placement(&types, def, &on_stars, &rings) {
+            let own = match placement(&types, def, &on_stars, &rings, bypasses) {
                 Placement::Body { .. } if bypassed.contains(def.key.as_str()) => Placement::Free {
                     outside_gravity_well: true,
                 },
@@ -278,7 +280,7 @@ pub(crate) fn placed(
                 Placement::Body { .. } => family
                     .as_ref()
                     .and_then(|family| types.first_stage(&family.working))
-                    .map(|first| placement(&types, first, &on_stars, &rings))
+                    .map(|first| placement(&types, first, &on_stars, &rings, bypasses))
                     .filter(|placement| matches!(placement, Placement::Body { .. })),
                 _ => None,
             };
@@ -429,10 +431,11 @@ fn whole_structures(types: &ReadTypes) -> BTreeSet<&str> {
 }
 
 /// Every type joined by `upgrade_from` or by [`families`] to a type that stands for a bypass
-/// the editor adds: a gateway, a relay or an L-Gate.
+/// the editor adds: a gateway of any type, a relay or an L-Gate.
 fn bypass_groups<'t>(
     types: &'t ReadTypes,
     families: &BTreeMap<String, Family>,
+    bypasses: &Bypasses,
 ) -> BTreeSet<&'t str> {
     let built_over = types.iter().flat_map(|def| {
         def.upgrade_from
@@ -452,7 +455,7 @@ fn bypass_groups<'t>(
         .filter(|def| {
             def.bypass_type
                 .as_deref()
-                .is_some_and(|kind| ADDED_BYPASSES.contains(&kind))
+                .is_some_and(|kind| bypasses.adds(kind))
         })
         .map(|def| def.key.as_str());
     closure(seeds, |key| linked(&links, key))
@@ -608,12 +611,9 @@ fn placement(
     def: &MegastructureRead,
     on_stars: &BTreeSet<String>,
     rings: &RingWorlds,
+    bypasses: &Bypasses,
 ) -> Placement {
-    if let Some(bypass) = def
-        .bypass_type
-        .as_ref()
-        .filter(|kind| !ADDED_BYPASSES.contains(&kind.as_str()))
-    {
+    if let Some(bypass) = def.bypass_type.as_ref().filter(|kind| !bypasses.adds(kind)) {
         let why = Unsupported::Bypass {
             bypass: bypass.clone(),
         };

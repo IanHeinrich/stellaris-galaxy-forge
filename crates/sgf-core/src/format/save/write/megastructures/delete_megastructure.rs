@@ -8,7 +8,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row};
-use crate::format::save::read::megastructures::{self, DELETED_BYPASS_KINDS, Tied};
+use crate::format::save::read::megastructures::{self, DELETED_BYPASS_KINDS, Tied, takes_bypass};
 use crate::format::save::write::megastructures::dismantle::{self, TakenBack};
 use crate::format::save::write::megastructures::megastructure_links::{
     Takes, drop_bypasses, unlink_beside, unlist_elsewhere,
@@ -41,15 +41,15 @@ pub(crate) const RING_ROW: &str = "errors.reason.ring_row_goes_whole";
 /// `marks` say its type leaves and every row left is known not to, so without `marks` a shared body
 /// keeps them all. A row with `save_on_death=1` is logged in `dead_mega_structure` as the game logs
 /// it: a `map` line from its id to a new `objects` entry holding its type and system. A row with a
-/// `gateway`, `relay_bypass`, `lgate` or `quantum_catapult` bypass takes it along: the bypass row
-/// is emptied, and its id leaves the system's `bypasses` and every other bypass's `connections`,
-/// `active_connections` and `linked_to`. Each country's `usable_bypasses` and a fleet's
-/// `bypass_from` and `bypass_to` are left for the game, as `RemoveWormholePair` leaves them. The
-/// system's and owner's flags stay. With `dismantle`, what the type's dismantle takes back goes
-/// too: each `timed_modifier` item of the system and its bodies naming one of its modifiers, each
-/// deposit of its types on those bodies, which becomes a tombstone and leaves its body's
-/// `deposits`, and each owner variable it lowers, unless that would take the variable below 0. A
-/// row upgrading goes with its `upgrade` block.
+/// `relay_bypass`, `lgate` or `quantum_catapult` bypass, or a gateway's of any type, takes it
+/// along: the bypass row is emptied, and its id leaves the system's `bypasses` and every other
+/// bypass's `connections`, `active_connections` and `linked_to`. Each country's `usable_bypasses`
+/// and a fleet's `bypass_from` and `bypass_to` are left for the game, as `RemoveWormholePair`
+/// leaves them. The system's and owner's flags stay. With `dismantle`, what the type's dismantle
+/// takes back goes too: each `timed_modifier` item of the system and its bodies naming one of its
+/// modifiers, each deposit of its types on those bodies, which becomes a tombstone and leaves its
+/// body's `deposits`, and each owner variable it lowers, unless that would take the variable below
+/// 0. A row upgrading goes with its `upgrade` block.
 pub(crate) fn plan_delete(
     plan: &mut Plan,
     s: &Session,
@@ -79,7 +79,7 @@ pub(crate) fn plan_delete(
     let bypass = live_bypass(doc, &tied)?;
     if bypass
         .as_ref()
-        .is_some_and(|(_, kind)| !DELETED_BYPASS_KINDS.contains(&kind.as_str()))
+        .is_some_and(|(_, kind)| !takes_bypass(s, &DELETED_BYPASS_KINDS, kind))
     {
         return Err(refuse(Message::new("errors.reason.delete_untested")));
     }
@@ -153,22 +153,16 @@ pub(crate) fn write_rows(
 /// Log `rows` in `dead_mega_structure` as the game logs the rows it destroys: a `map` line
 /// from each id to a new `objects` entry, the lines in numeric order of the ids, and the
 /// entries last in `objects`, in the order of `rows`, numbered on from one past the highest
-/// there.
+/// there. A save without the table goes without the log, which only the timeline reads.
 fn log_deaths(plan: &mut Plan, s: &Session, rows: &[&Tied], system: u32) -> Result<(), OpError> {
     let doc = &s.doc;
-    let Some(first) = rows.first() else {
+    if rows.is_empty() {
+        return Ok(());
+    }
+    let Some(section) = doc.index().section(keys::DEAD_MEGA_STRUCTURE) else {
         return Ok(());
     };
-    let anchor = doc
-        .index()
-        .section(keys::DEAD_MEGA_STRUCTURE)
-        .map(|section| Anchor::Original(section.stmt))
-        .ok_or_else(|| {
-            let reason = Message::new("errors.reason.no_dead_megastructure_table");
-            let name = named_megastructure(&s.graph.names, &first.kind, first.id);
-            MegastructureEdit::Delete.refused(name, reason)
-        })?;
-    let edit = plan.edit_record(doc, anchor)?;
+    let edit = plan.edit_record(doc, Anchor::Original(section.stmt))?;
     let table = edit.entity()?.clone();
     let map = table.find(keys::MAP, &edit.buf).cloned();
     let objects = table.find(keys::OBJECTS, &edit.buf).cloned();

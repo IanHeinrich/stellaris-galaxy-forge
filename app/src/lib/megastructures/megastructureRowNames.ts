@@ -95,6 +95,17 @@ export function shortName(name: string, family: string): string {
 /** The state a type is in, by its key; null for a working type. */
 export type VariantOf = (key: string) => MegastructureVariant | null;
 
+/** `words` without those of `variant` they end in, unless they have no others: `ness ruined` → ness. */
+function withoutState(
+  words: readonly string[],
+  variant: MegastructureVariant | null,
+): readonly string[] {
+  const state = variant?.split("_") ?? [];
+  const kept = words.slice(0, words.length - state.length);
+  const ends = state.every((word, i) => words[kept.length + i] === word);
+  return kept.length > 0 && ends ? kept : words;
+}
+
 /** A variant's state as the player says it: `Permanently ruined`. */
 export function variantWords(variant: MegastructureVariant | null): string {
   return variant === null ? keyWords([]) : t(VARIANT_STATES[variant].alone);
@@ -132,7 +143,10 @@ export function labelRows(
   };
   const leafNames = variants.map(leafName);
   for (const row of variants) {
-    const keyed = pastShared(stemWords(row.keys[0]), mainWords);
+    const keyed = withoutState(
+      pastShared(stemWords(row.keys[0]), mainWords),
+      variantOf(row.keys[0]),
+    );
     const fromKeys = keyWords(keyed);
     const name = leafName(row);
     const unique = name !== null && leafNames.filter((n) => n === name).length === 1;

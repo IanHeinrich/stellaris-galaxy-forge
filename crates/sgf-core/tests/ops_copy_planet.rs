@@ -292,15 +292,15 @@ fn stars_megastructures_and_empty_pastes_are_refused() {
         ),
         (
             936,
-            "Can't move or copy Sargas II #936, because it has a megastructure.",
+            "Can't copy Sargas II #936, because it has a megastructure.",
         ),
         (
             6268,
-            "Can't move or copy paradisiacal habitat science #6268, because it has a megastructure.",
+            "Can't copy paradisiacal habitat science #6268, because it has a megastructure.",
         ),
         (
             6267,
-            "Can't move or copy paradisiacal habitat science #6268, because it has a megastructure.",
+            "Can't copy paradisiacal habitat science #6268, because it has a megastructure.",
         ),
         (
             2445,
