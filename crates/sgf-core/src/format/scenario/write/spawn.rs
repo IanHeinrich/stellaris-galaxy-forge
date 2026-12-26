@@ -88,7 +88,7 @@ pub(super) fn set_script(
     script: Option<&SpawnScript>,
 ) -> Result<Message, OpError> {
     if let Some(script) = script {
-        paint::check(script)?;
+        paint::script::check(script)?;
     }
     if !s.graph.systems.contains_key(&id) {
         return Err(OpError::UnknownSystem(id));
@@ -105,7 +105,7 @@ pub(super) fn set_script(
                 let text = format!("{} = {}", keys::INITIALIZER, paint::random_empire_start(id));
                 edit.bytes().insert_after(after, &text);
             }
-            let text = paint::weight_statement(script);
+            let text = paint::script::weight_statement(script);
             match standing {
                 Some(block) => edit.bytes().replace_statement(block.statement, &text),
                 None => insert_statement(edit, &text)?,
@@ -114,7 +114,7 @@ pub(super) fn set_script(
         (None, Some(block)) => edit.bytes().remove_statement(block.statement),
         (None, None) => {}
     }
-    Ok(paint::description(named(&s.graph, id), script))
+    Ok(paint::script::description(named(&s.graph, id), script))
 }
 
 /// A `modifier` block is script this editor keeps byte for byte, so nothing rewrites
@@ -153,7 +153,7 @@ fn block(edit: &Edit) -> Result<Option<Block>, OpError> {
     }
     // The marker is the script's own text only beside the dialect's value, in the
     // shape the value's kind takes.
-    let marked = paint::recognise(node, &edit.buf)
+    let marked = paint::script::recognise(node, &edit.buf)
         .is_some_and(|SpawnScript::PaintAGalaxy { player, .. }| player);
     let foreign_modifiers = if marked {
         Vec::new()

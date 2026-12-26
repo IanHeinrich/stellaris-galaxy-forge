@@ -203,8 +203,6 @@ impl ExportReport {
             };
             u32::from(!initializer.is_some_and(builds))
         };
-        self.dropped.gateways = 0;
-        self.dropped.lgates = 0;
         for link in &graph.bypasses {
             match link {
                 BypassLink::Gateway { system, .. } => {

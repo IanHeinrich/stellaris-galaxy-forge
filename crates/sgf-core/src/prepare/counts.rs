@@ -1,16 +1,17 @@
 //! Which of a scenario's header counts follow what a batch leaves on the map.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use super::plan::Plan;
 use super::seats::seat_counts_after;
 use super::{PrepareChoice, PrepareRow};
 use crate::as_u32;
 use crate::format::scenario::header_counts::fallen_count;
+use crate::format::scenario::marauder::clans;
 use crate::keys::scenario as keys;
 use crate::ops::Op;
 use crate::projections::galaxy::GalaxyGraph;
-use crate::projections::galaxy::marauder::{self, MarauderRole};
+use crate::projections::galaxy::marauder;
 
 /// The fallen empire zones and the marauder clans the map holds once `ops` apply.
 struct Counted {
@@ -41,15 +42,10 @@ impl Counted {
             .clone()
             .filter(|s| zoned.get(&s.id).copied().unwrap_or(s.fe_zone.is_some()))
             .count();
-        let clans: BTreeSet<u8> = systems
-            .filter_map(|s| match roles.get(&s.id).copied().unwrap_or(s.marauder) {
-                Some(MarauderRole::Home(clan)) => Some(clan),
-                _ => None,
-            })
-            .collect();
+        let clans = clans(systems.map(|s| roles.get(&s.id).copied().unwrap_or(s.marauder)));
         Self {
             zones: as_u32(zones),
-            clans: as_u32(clans.len()),
+            clans,
         }
     }
 }

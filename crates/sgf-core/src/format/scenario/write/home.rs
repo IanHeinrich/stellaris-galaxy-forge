@@ -2,7 +2,7 @@
 //! of its `effect` block that [`HOME_SYSTEM_EFFECT`] lists.
 
 use super::flags::rewrite_statements;
-use crate::format::scenario::{HOME_SYSTEM_EFFECT, is_home_system_statement};
+use crate::format::scenario::home::{HOME_SYSTEM_EFFECT, is_home_system_statement};
 use crate::message::Message;
 use crate::ops::rules::named;
 use crate::ops::{Edit, OpError, Plan};
