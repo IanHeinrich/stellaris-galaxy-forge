@@ -28,8 +28,10 @@ mod replay;
 pub mod ring_world;
 pub mod scenario_megastructure_fits;
 pub mod spawned;
+mod summary;
 
 pub use replay::Built;
+pub use summary::{SummaryKind, SummaryLine, SummaryOn};
 
 use std::borrow::Cow;
 
@@ -90,6 +92,8 @@ fn unknown_effect(key: &str) -> bool {
     !UNLISTED.contains(&key) && !key.contains("_variable") && flag_word(key).is_none()
 }
 
+/// The scopes of every planet and every colony of a system.
+const EVERY_BODY: [&str; 2] = ["every_system_planet", "every_system_colony"];
 /// The `exists` a resolved guard asks when it asks that the structure has an owner.
 const OWNER_EXISTS: &str = "from";
 
@@ -129,6 +133,8 @@ pub struct Unfollowed {
     pub owned: bool,
     /// It would change a planet's class or size.
     pub reshapes: bool,
+    /// It would add a modifier or a deposit to the system, or to the system's planets or colonies.
+    pub adds_wide: bool,
     /// It stands in a `spawn_planet`, which [`layout`] walks as the planet it spawns.
     pub spawned: bool,
     /// It is an effect the editor cannot write, and it runs wherever `behind` holds.
@@ -198,6 +204,10 @@ impl Effect {
     fn reshapes(&self) -> bool {
         matches!(self, Self::ChangeClass(_) | Self::SetSize(_))
     }
+
+    fn adds(&self) -> bool {
+        matches!(self, Self::AddModifier { .. } | Self::AddDeposit(_))
+    }
 }
 
 /// The class and size a type's build chain leaves the planet it is built at.
@@ -214,58 +224,6 @@ pub struct PlanetChange {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct UnsurePlanetChange;
 
-/// Where a line of [`Construction::summary`] lands.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "lowercase")]
-#[ts(export)]
-pub enum SummaryOn {
-    System,
-    /// The body the structure is built at.
-    Body,
-    /// Every planet of the system that passes a condition.
-    Planets,
-    Owner,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[serde(rename_all = "lowercase")]
-#[ts(export)]
-pub enum SummaryKind {
-    Modifier,
-    Deposit,
-}
-
-/// One modifier or deposit the construction leaves, as the editor writes it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SummaryLine {
-    pub on: SummaryOn,
-    pub kind: SummaryKind,
-    pub key: String,
-    /// A deposit, or a modifier with no end date.
-    pub permanent: bool,
-    /// It lands only on the bodies that pass a condition, or only when the structure has an
-    /// owner.
-    pub conditional: bool,
-}
-
-impl Target {
-    fn summary_on(&self) -> SummaryOn {
-        match self {
-            Self::System => SummaryOn::System,
-            Self::Owner => SummaryOn::Owner,
-            Self::Host(_) => SummaryOn::Body,
-            Self::Planets(_) => SummaryOn::Planets,
-        }
-    }
-
-    fn unconditional(&self) -> bool {
-        match self {
-            Self::System | Self::Owner => true,
-            Self::Host(guard) | Self::Planets(guard) => always(guard),
-        }
-    }
-}
-
 /// Whether `condition` holds for any body, as the walk's empty guards build it.
 fn always(condition: &Condition) -> bool {
     match condition {
@@ -277,55 +235,6 @@ fn always(condition: &Condition) -> bool {
 }
 
 impl Construction {
-    /// The timed modifiers and deposits the chain adds, in the order it adds them, each once.
-    /// An add a later step removes from the same place is left out, and so are the removals
-    /// themselves, the owner variables and the flags.
-    pub fn summary(&self) -> Vec<SummaryLine> {
-        let mut lines: Vec<(SummaryLine, &Target)> = Vec::new();
-        for step in &self.steps {
-            let (kind, key, days, adds) = match &step.effect {
-                Effect::AddModifier { modifier, days } => {
-                    (SummaryKind::Modifier, modifier, *days, true)
-                }
-                Effect::RemoveModifier(modifier) => (SummaryKind::Modifier, modifier, 0, false),
-                Effect::AddDeposit(deposit) => (SummaryKind::Deposit, deposit, -1, true),
-                Effect::RemoveDeposit(deposit) => (SummaryKind::Deposit, deposit, 0, false),
-                _ => continue,
-            };
-            if !adds {
-                lines.retain(|(line, on)| {
-                    !(line.kind == kind && line.key == *key && **on == step.on)
-                });
-                continue;
-            }
-            let line = SummaryLine {
-                on: step.on.summary_on(),
-                kind,
-                key: key.clone(),
-                permanent: days < 0,
-                conditional: step.owned || !step.on.unconditional(),
-            };
-            match lines
-                .iter_mut()
-                .find(|(seen, on)| seen.kind == kind && seen.key == *key && **on == step.on)
-            {
-                Some((seen, _)) => *seen = line,
-                None => lines.push((line, &step.on)),
-            }
-        }
-        lines.into_iter().map(|(line, _)| line).collect()
-    }
-}
-
-impl Construction {
-    /// Whether the chain leaves a modifier or a deposit on the system, or on bodies of it other
-    /// than the one the structure is built at.
-    pub fn reaches_system(&self) -> bool {
-        self.summary()
-            .iter()
-            .any(|line| matches!(line.on, SummaryOn::System | SummaryOn::Planets))
-    }
-
     /// The chain without what it lists as unfollowed inside a `spawn_planet`, for an add that
     /// writes the planet as [`layout`] lays it out and lists what that walk leaves out.
     pub fn without_spawned(&self) -> Construction {
@@ -416,6 +325,15 @@ impl Scope {
             Self::Host(_) => "its body".to_owned(),
             Self::Planets(_) => "the system's planets".to_owned(),
             Self::Other(key) => key.clone(),
+        }
+    }
+
+    /// Whether it is the system, or each of its planets or colonies.
+    fn wide(&self) -> bool {
+        match self {
+            Self::System | Self::Planets(_) => true,
+            Self::Other(key) => EVERY_BODY.contains(&&**key),
+            Self::Owner | Self::Megastructure | Self::Host(_) => false,
         }
     }
 }
@@ -511,6 +429,7 @@ fn keep(met: Met, out: &mut Construction) {
         what: walk::line(&origin, &what),
         owned,
         reshapes: effect.reshapes(),
+        adds_wide: effect.adds() && scope.wide(),
         spawned,
         runs: false,
         behind: Vec::new(),
@@ -566,6 +485,7 @@ fn note(line: Unfollowed, out: &mut Construction) {
             seen.owned &= line.owned;
             seen.spawned &= line.spawned;
             seen.reshapes |= line.reshapes;
+            seen.adds_wide |= line.adds_wide;
         }
         None => out.unfollowed.push(Unfollowed { after, ..line }),
     }
@@ -668,7 +588,7 @@ impl Visitor for Recorder<'_> {
                 };
                 match effect {
                     Some(effect) => self.keep(at, effect),
-                    None => self.unfollowed(at, "add_modifier with no modifier or days"),
+                    None => self.unread_add(at, "add_modifier with no modifier or days"),
                 }
             }
             "remove_modifier" => self.keep_named(at, value, Effect::RemoveModifier, key),
@@ -813,6 +733,7 @@ impl Recorder<'_> {
     ) {
         match value.filter(|v| !v.is_empty() && !v.contains('$')) {
             Some(value) => self.keep(at, make(value)),
+            None if key == "add_deposit" => self.unread_add(at, "add_deposit with no plain value"),
             None => self.unfollowed(at, &format!("{key} with no plain value")),
         }
     }
@@ -831,6 +752,14 @@ impl Recorder<'_> {
 
     fn unfollowed(&mut self, at: &At, what: &str) {
         self.note(at, what, false);
+    }
+
+    /// List an add of a modifier or deposit the walk cannot read.
+    fn unread_add(&mut self, at: &At, what: &str) {
+        self.records.push(Record::Note(Unfollowed {
+            adds_wide: at.scope.wide(),
+            ..at.line(what)
+        }));
     }
 
     fn note(&mut self, at: &At, what: &str, reshapes: bool) {
@@ -887,6 +816,7 @@ impl At {
             what: walk::line(&self.origin, what),
             owned: self.owned,
             reshapes: false,
+            adds_wide: false,
             spawned: self.spawned,
             runs: false,
             behind: self.bodies(),

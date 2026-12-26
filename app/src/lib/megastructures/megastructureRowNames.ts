@@ -89,6 +89,13 @@ export function shortName(name: string, family: string): string {
   return left === "" ? "" : left.charAt(0).toUpperCase() + left.slice(1);
 }
 
+/** `words` without the variant words they end in, unless they have no others: `ness ruined` → ness. */
+function withoutState(words: readonly string[]): readonly string[] {
+  let end = words.length;
+  while (end > 0 && VARIANT_WORDS.has(words[end - 1])) end -= 1;
+  return end === 0 ? words : words.slice(0, end);
+}
+
 /** The variant words of `key`: `think_tank_permanently_ruined` → permanently ruined. */
 const variantKeyWords = (key: string) => key.split("_").filter((word) => VARIANT_WORDS.has(word));
 
@@ -133,7 +140,7 @@ export function labelRows(
   };
   const leafNames = variants.map(leafName);
   for (const row of variants) {
-    const keyed = pastShared(stemWords(row.keys[0]), mainWords);
+    const keyed = withoutState(pastShared(stemWords(row.keys[0]), mainWords));
     const fromKeys = keyWords(keyed);
     const name = leafName(row);
     const unique = name !== null && leafNames.filter((n) => n === name).length === 1;

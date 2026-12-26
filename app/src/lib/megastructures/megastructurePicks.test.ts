@@ -34,7 +34,7 @@ import {
   matchingEntries,
   selectedStage,
 } from "./megastructureStagePick";
-import { detail } from "../../test/builders";
+import { detail, megastructureFits, megastructureTypeView } from "../../test/builders";
 
 describe("the megastructures the Add megastructure dialog lists", () => {
   it("lists every Dyson Sphere as one base game megastructure, star classes a mod builds over its site as labelled rows", () => {
@@ -256,6 +256,43 @@ describe("the megastructures the Add megastructure dialog lists", () => {
         section: GIGA,
         rows: [["build", null, ["giga_battleship_ruined"]]],
       },
+    ]);
+  });
+
+  it("tells a second gateway of the same name apart by its kind, not by its first stage's state", () => {
+    const outside = { place: "free", outside_gravity_well: true } as const;
+    const types = [
+      TYPES.get("gateway_0")!,
+      TYPES.get("gateway_final")!,
+      megastructureTypeView("gateway_ness_restored", {
+        upgrade_from: ["gateway_ness_ruined"],
+        placement: outside,
+      }),
+      megastructureTypeView("gateway_ness_ruined", { placement: outside }),
+    ];
+    const names = new Map([
+      ...NAMES,
+      ["gateway_ness_restored", "Gateway"],
+      ["gateway_ness_ruined", "Disabled Gateway"],
+    ]);
+    const listed = megastructureEntries(
+      new Map(types.map((type) => [type.key, type])),
+      names,
+      megastructureFits(types.map((type) => type.key)),
+    );
+    expect(listed.map(shape)).toEqual([
+      {
+        label: "Gateway",
+        section: null,
+        rows: [
+          ["build", "Gateway", ["gateway_0", "gateway_final"]],
+          ["variant", "Ness", ["gateway_ness_ruined", "gateway_ness_restored"]],
+        ],
+      },
+    ]);
+    expect(listed[0].chains[1].stages.map((stage) => stage.label)).toEqual([
+      "Disabled Gateway",
+      "Gateway (Ness)",
     ]);
   });
 

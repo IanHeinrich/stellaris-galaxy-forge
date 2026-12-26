@@ -5,7 +5,7 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::facts::megastructure;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row, rows, rows_containing};
+use crate::format::save::added::{Row, Table, row, rows, rows_containing};
 use crate::format::save::planet_entity;
 use crate::keys;
 use crate::message::Message;
@@ -97,6 +97,23 @@ pub(crate) fn typed_rows_on(doc: &Document, body: u32) -> Result<Vec<(u32, Strin
         .iter()
         .filter(|row| read::scalar_u32(&row.node, keys::PLANET, row.src) == Some(body))
         .map(|row| (row.id, read::text(&row.node, keys::TYPE, row.src)))
+        .collect())
+}
+
+/// The live rows of system `system` tied to a body of `bodies` by their `planet`, each with the
+/// body.
+pub(crate) fn tied_in<'d>(
+    doc: &'d Document,
+    system: u32,
+    bodies: &[u32],
+) -> Result<Vec<(Row<'d>, u32)>, OpError> {
+    Ok(rows(doc, MEGASTRUCTURES)?
+        .into_iter()
+        .filter_map(|row| {
+            let body = read::scalar_u32(&row.node, keys::PLANET, row.src)?;
+            (bodies.contains(&body) && read::origin(&row.node, row.src) == Some(system))
+                .then_some((row, body))
+        })
         .collect())
 }
 

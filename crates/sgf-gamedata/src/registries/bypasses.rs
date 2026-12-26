@@ -3,6 +3,7 @@
 //! new bypass of the kind is open and whether the kind is a gateway.
 
 use serde::{Deserialize, Serialize};
+use sgf_core::format::save::ring_world::GatewayLinks;
 use ts_rs::TS;
 
 use crate::install::script::Def;
@@ -22,19 +23,19 @@ pub struct BypassDef {
     /// `connection_type = scripted_connection`: where a bypass of this kind leads is the
     /// script's to decide, as an L-Gate's is.
     pub scripted_connection: bool,
-    /// It is a gateway: it leads to every other of its kind, `connection_type = any_other`, or
-    /// to one other, `connection_type = one_to_one`, once it is opened. A wormhole leads to one
-    /// other as well, but is always open.
+    /// Where it leads when it is a gateway, a bypass of `connection_type` `any_other` or
+    /// `one_to_one` that has to be opened. A wormhole leads to one other as well, but is always
+    /// open.
     #[serde(skip)]
     #[ts(skip)]
-    pub gateway: bool,
+    pub gateway: Option<GatewayLinks>,
 }
 
 impl Registry<BypassDef> {
     /// Whether the editor adds a megastructure that stands for a bypass of `kind`: one of
     /// [`ADDED_BYPASSES`], or a gateway of any other type.
     pub(crate) fn adds(&self, kind: &str) -> bool {
-        ADDED_BYPASSES.contains(&kind) || self.get(kind).is_some_and(|def| def.gateway)
+        ADDED_BYPASSES.contains(&kind) || self.get(kind).is_some_and(|def| def.gateway.is_some())
     }
 }
 
@@ -52,9 +53,9 @@ impl FromDef for BypassDef {
             always_active: def.flag("always_active"),
             scripted_connection: def.scalar("connection_type") == Some("scripted_connection"),
             gateway: match def.scalar("connection_type") {
-                Some("any_other") => true,
-                Some("one_to_one") => !def.flag("always_active"),
-                _ => false,
+                Some("any_other") => Some(GatewayLinks::EveryOther),
+                Some("one_to_one") if !def.flag("always_active") => Some(GatewayLinks::OneOther),
+                _ => None,
             },
         }
     }

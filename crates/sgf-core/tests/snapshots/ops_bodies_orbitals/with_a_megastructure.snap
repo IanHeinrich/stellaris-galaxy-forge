@@ -21,6 +21,50 @@ Moved planet Sargas II #936 from orbit 125.07 at 67.64° to orbit 140 at 45°
  			last_bombardment=			"0.01.01"
  			planet_orbitals=
  			{
+@@ -1112374,8 +1112374,8 @@
+ 	{
+ 		coordinate=
+ 		{
+-			x=47.58543
+-			y=107.63009
++			x=98.99663
++			y=90.95879
+ 			origin=38
+ 		}
+ 		data="medium_debris_01_object"
+@@ -1112383,8 +1112383,8 @@
+ 		{
+ 			coordinate=
+ 			{
+-				x=47.58375
+-				y=115.66625
++				x=98.99495
++				y=98.99495
+ 				origin=38
+ 			}
+ 			attach=
+@@ -1112409,8 +1112409,8 @@
+ 	{
+ 		coordinate=
+ 		{
+-			x=47.58192
+-			y=118.67978
++			x=98.99312
++			y=102.00848
+ 			origin=38
+ 		}
+ 		data="medium_debris_02_object"
+@@ -1112418,8 +1112418,8 @@
+ 		{
+ 			coordinate=
+ 			{
+-				x=47.58375
+-				y=115.66625
++				x=98.99495
++				y=98.99495
+ 				origin=38
+ 			}
+ 			attach=
 @@ -1400704,8 +1400704,8 @@
  		type="orbital_ring_ruined"
  		coordinate=

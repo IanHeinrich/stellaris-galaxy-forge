@@ -1,6 +1,7 @@
 //! A system's planets, moons, stars and belts, and what lies on them.
 
 pub(crate) mod add_body;
+pub(crate) mod ambient_objects;
 pub(crate) mod anomaly;
 pub(crate) mod belts;
 pub(crate) mod body_model;

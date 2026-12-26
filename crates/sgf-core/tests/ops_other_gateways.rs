@@ -1,8 +1,9 @@
-//! Gateways of a type of their own, as the install says a bypass type is one: added with no
-//! connections, moved and deleted, and refused when the install says nothing of the type.
+//! Gateways of a type of their own, as the install says a bypass type is one: added with
+//! connections to every other of the type or with none, as the install says where it leads, moved
+//! and deleted, and refused when the install says nothing of the type.
 
 use sgf_core::entity::views::EntityKind;
-use sgf_core::format::save::ring_world::RingWorldTypes;
+use sgf_core::format::save::ring_world::{GatewayLinks, RingWorldTypes};
 use sgf_core::ops::{MegastructurePlace, Op};
 use sgf_core::session::Session;
 
@@ -14,13 +15,18 @@ use common::{assert_refusals, current, entity_text, open_4_5, open_edited_sample
 
 const TYPE: &str = "other_gateway";
 
-fn told(mut session: Session) -> Session {
-    session.set_ring_world_types(RingWorldTypes::default().with_gateways([TYPE.to_owned()]));
+fn told(mut session: Session, links: GatewayLinks) -> Session {
+    let types = RingWorldTypes::default().with_gateways([(TYPE.to_owned(), links)]);
+    session.set_ring_world_types(types);
     session
 }
 
 fn build(system: u32) -> Op {
-    add(system, at_point("other_gateway_restored", TYPE, true))
+    build_as(system, true)
+}
+
+fn build_as(system: u32, active: bool) -> Op {
+    add(system, at_point("other_gateway_restored", TYPE, active))
 }
 
 fn shift(megastructure: u32) -> Op {
@@ -48,10 +54,50 @@ fn bypass(session: &Session, id: u32) -> String {
     table[start..end].to_owned()
 }
 
+/// The ids bypass `id` lists under `key`.
+fn ids(session: &Session, id: u32, key: &str) -> Vec<u32> {
+    let row = bypass(session, id);
+    let Some((_, list)) = row.split_once(&format!("\t\t{key}=\n\t\t{{\n")) else {
+        return Vec::new();
+    };
+    let ids = list.split_once('}').expect("its end").0;
+    ids.split_whitespace()
+        .map(|id| id.parse().expect("an id"))
+        .collect()
+}
+
+/// A type that leads to every other of its kind is linked as the base game's gateways are: an
+/// inactive one too, in `connections` alone. The base game's own four stay as they are.
+#[test]
+fn a_type_that_leads_to_every_other_is_connected() {
+    let mut session = told(open_4_5(), GatewayLinks::EveryOther);
+    let gateways = [3, 4, 5, 6].map(|id| bypass(&session, id));
+    consistent_step(&mut session, "the first", build(1));
+    consistent_step(&mut session, "the second", build(216));
+    consistent_step(&mut session, "one that is shut", build_as(2, false));
+    let links = |session: &Session, key| [23, 24, 25].map(|id| ids(session, id, key));
+    assert_eq!(
+        links(&session, "connections"),
+        [vec![24, 25], vec![23, 25], vec![23, 24]]
+    );
+    assert_eq!(
+        links(&session, "active_connections"),
+        [vec![24], vec![23], vec![]]
+    );
+    assert_eq!([3, 4, 5, 6].map(|id| bypass(&session, id)), gateways);
+
+    session.apply(remove(18)).expect("take the shut one out");
+    assert_eq!(ids(&session, 23, "connections"), [24]);
+    assert_eq!(ids(&session, 24, "connections"), [23]);
+    consistent_step(&mut session, "the delete", delete(16));
+    assert!(ids(&session, 24, "connections").is_empty());
+    assert!(ids(&session, 24, "active_connections").is_empty());
+}
+
 /// Rows 16 and 17 and their bypasses 23 and 24 take the ids past the sample's highest.
 #[test]
-fn two_are_added_unconnected_moved_and_deleted() {
-    let mut session = told(open_4_5());
+fn two_that_lead_to_one_other_are_added_unconnected_moved_and_deleted() {
+    let mut session = told(open_4_5(), GatewayLinks::OneOther);
     let gateways = [3, 4, 5, 6].map(|id| bypass(&session, id));
     consistent_step(&mut session, "the first", build(1));
     consistent_step(&mut session, "the second", build(216));
@@ -79,7 +125,7 @@ fn two_are_added_unconnected_moved_and_deleted() {
 /// other as a script links them.
 #[test]
 fn one_from_the_file_moves_with_its_link_and_leaves_none_behind() {
-    let mut session = told(open_edited_sample(common::SAMPLE_4_5, |text, _| {
+    let edited = open_edited_sample(common::SAMPLE_4_5, |text, _| {
         for (id, other) in [(3, 4), (4, 3)] {
             let start = text.find("\nbypasses=\n{\n").expect("the bypasses");
             let start = start
@@ -93,7 +139,8 @@ fn one_from_the_file_moves_with_its_link_and_leaves_none_behind() {
             );
             text.replace_range(start..end, &row);
         }
-    }));
+    });
+    let mut session = told(edited, GatewayLinks::OneOther);
     let linked = bypass(&session, 4);
     consistent_step(&mut session, "the move", shift(6));
     assert_eq!(bypass(&session, 4), linked);

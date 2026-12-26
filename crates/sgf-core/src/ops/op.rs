@@ -521,10 +521,11 @@ pub enum Op {
     /// A save planet and its moons taken from their system into system `to`, with their colonies,
     /// stations, orbit lines and the fleets parked there. The planet keeps its angle about the
     /// centre on an orbit past the new system's reach, or goes to `at` when given. A moon, or a
-    /// planet of a companion star, becomes a planet of the new system's centre. A star, a system
-    /// with no bodies to join, a ring world segment and a planet or moon with a megastructure are
-    /// refused, and so is an owned planet or moon another country controls. Stellaris 4.x save
-    /// documents only.
+    /// planet of a companion star, becomes a planet of the new system's centre. The megastructures
+    /// and ambient objects at a moved body go along. Refused are a star, a system with no bodies to
+    /// join, a ring world segment, and a planet or moon with a ring world's row, a megastructure
+    /// that works on its whole system or one that stands for a bypass. Stellaris 4.x save documents
+    /// only.
     MoveBodyToSystem {
         body: u32,
         to: u32,
@@ -654,11 +655,11 @@ pub enum Op {
     /// The game's other build effects do not run, and on load it gives every row to the owner of
     /// its system. Refused are an unknown owner, a body outside the system, one that is not a star
     /// for a `star_only` type, a second orbital on a body, a body flag no megastructure leaves, a
-    /// bypass other than a gateway, a relay or an L-Gate, a second bypass of that kind in the
-    /// system, a construction the system or its owner cannot take, a planet round no body or round
-    /// one that orbits a planet, one with a size of 0, a placement that is not finite or not past 0
-    /// or a modifier of 0 days or of more than a save holds, anything listed twice or that cannot
-    /// be written, and a save before Stellaris 4.0.
+    /// bypass other than a relay, an L-Gate or a gateway of any type the install defines, a second
+    /// bypass of that kind in the system, a construction the system or its owner cannot take, a
+    /// planet round no body or round one that orbits a planet, one with a size of 0, a placement
+    /// that is not finite or not past 0 or a modifier of 0 days or of more than a save holds,
+    /// anything listed twice or that cannot be written, and a save before Stellaris 4.0.
     ///
     /// In a scenario, a ruin: on the main star, [`MegastructurePlace::Body`] naming
     /// [`STAR_BODY`](crate::format::scenario::placed::STAR_BODY), or at a free point about the
@@ -686,11 +687,11 @@ pub enum Op {
     /// a point of its own, and what marks it on its body goes with it. Which types the game draws
     /// on their body whatever their point is, and which stage of an Arc Furnace may stand on a
     /// star, are the caller's to know. Refused are a row with no system, a ring world's row, a
-    /// bypass other than a gateway, a relay or an L-Gate, a row on the body it made, a point sent
-    /// to a body or the reverse, a body outside the system, a second orbital on a body, a body
-    /// shared with another row unless `marks` hold the type of every row on both bodies, a furnace
-    /// without its flag sent to a star, a point that is not finite and the place it stands at
-    /// already. Stellaris 4.x save documents.
+    /// bypass other than a relay, an L-Gate or a gateway of any type the install defines, a row on
+    /// the body it made, a point sent to a body or the reverse, a body outside the system, a second
+    /// orbital on a body, a body shared with another row unless `marks` hold the type of every row
+    /// on both bodies, a furnace without its flag sent to a star, a point that is not finite and
+    /// the place it stands at already. Stellaris 4.x save documents.
     ///
     /// A scenario's ruin the editor writes at a free point goes to another free point; one on the
     /// star stays there. A ruin in another shape, a body or a place beside one, and the point it

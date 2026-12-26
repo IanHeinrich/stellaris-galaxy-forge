@@ -5,10 +5,12 @@
 //! station fleet of each body with one moves between their `fleet_presence`, its ships with it. So
 //! does each fleet parked in orbit of a moved body or docked at a starbase that moves, and the
 //! starbase of an Orbital Ring's fleet between their `starbases`. A megastructure at a moved body
-//! goes along, from one system's `megastructures` to the other's. The game re-anchors no fleet or
-//! megastructure on load. No other fleet moves, but an order to build a megastructure at a moved body takes its new
-//! point. The orbit lines drawn about a moved body move with it, and so does a planet's line at its
+//! goes along, from one system's `megastructures` to the other's, and so does an ambient object at
+//! one. The game re-anchors no fleet or megastructure on load. No other fleet moves, but an order
+//! to build a megastructure at a moved body takes its new point. The orbit lines drawn about a moved body move with it, and so does a planet's line at its
 //! old orbit, as [`super::move_body`] carries one.
+
+use std::collections::BTreeSet;
 
 use crate::emit::coord;
 use crate::emit::system::MOON_FLAG;
@@ -20,6 +22,7 @@ use crate::format::save::read::planet_entry::{
     body_is_star, check_segment_stays, label_planet, named_planet_as, star_refused,
 };
 use crate::format::save::read_spec::bodies as listed;
+use crate::format::save::write::bodies::ambient_objects::carry_ambient_objects;
 use crate::format::save::write::bodies::belts;
 use crate::format::save::write::bodies::move_body::grow;
 use crate::format::save::write::bodies::orbital_lines::{carry_lines, move_lines};
@@ -181,6 +184,7 @@ pub(crate) fn plan_move(
         None => carry_lines(plan, &s.doc, [from, to], &source, &body, orbit)?,
         Some(_) => false,
     };
+    carry_ambient_objects(plan, s, [from, to], &steps)?;
     let reach = moved
         .iter()
         .filter_map(|&id| after.iter().find(|b| b.id == id))
@@ -275,7 +279,7 @@ pub(crate) fn targets(s: &Session, planets: &[u32]) -> PlanetMoveTargets {
     }
 }
 
-/// What moving `planets` to system `to` hands to the country that owns it; nothing for a
+/// What moving `planets` to system `to` does to who owns what goes along; nothing for a
 /// planet that cannot move.
 pub(crate) fn warnings(s: &Session, planets: &[u32], to: u32) -> Vec<PlanetMoveWarning> {
     let claims: Vec<Claim> = normalised_set(s, planets)
@@ -286,15 +290,15 @@ pub(crate) fn warnings(s: &Session, planets: &[u32], to: u32) -> Vec<PlanetMoveW
     handed_over(&claims, s.graph.systems.get(&to).and_then(|n| n.owner))
 }
 
-/// The claims of `claims` a system owned by `holder` takes over: none when nobody owns
-/// it, since a colony in unowned space stays its owner's.
+/// The claims of `claims` that change hands in a system owned by `holder`. In a system nobody
+/// owns only a megastructure does, which loses its owner.
 fn handed_over(claims: &[Claim], holder: Option<u32>) -> Vec<PlanetMoveWarning> {
-    let Some(holder) = holder else {
-        return Vec::new();
-    };
     claims
         .iter()
-        .filter(|claim| claim.owner != holder && claim.occupier != Some(holder))
+        .filter(|claim| match holder {
+            Some(holder) => claim.owner != holder && claim.occupier != Some(holder),
+            None => claim.kind == PlanetMoveWarningKind::Megastructure,
+        })
         .map(|claim| PlanetMoveWarning {
             planet: claim.planet,
             kind: claim.kind,
@@ -304,8 +308,8 @@ fn handed_over(claims: &[Claim], holder: Option<u32>) -> Vec<PlanetMoveWarning> 
         .collect()
 }
 
-/// A moved body's colony, the station through which a country controls it, or the starbase in
-/// orbit of it.
+/// A moved body's colony, the station through which a country controls it, the starbase in orbit
+/// of it, or a country's megastructures at it.
 struct Claim {
     planet: u32,
     kind: PlanetMoveWarningKind,
@@ -335,7 +339,7 @@ pub(crate) fn move_op(
     })
 }
 
-/// Why [`move_op`] would be refused, or else what it hands to the country owning `to`.
+/// Why [`move_op`] would be refused, or else what changes hands in `to`.
 /// Each member is planned against the session as it stands and the plan dropped: once
 /// the set is normalised, no member's refusal depends on the members before it.
 pub(crate) fn check(
@@ -429,7 +433,15 @@ fn leaving(s: &Session, planet: u32, from: u32) -> Result<Leaving, OpError> {
     for &id in &moved {
         let (node, src) = planet_entity(&s.doc, id)?;
         check_segment_stays(&node, src, id)?;
-        megastructures.extend(going_with(s, id, &node, src)?);
+        let going = going_with(s, id, &node, src)?;
+        let owners: BTreeSet<u32> = going.iter().filter_map(|tied| tied.owner).collect();
+        claims.extend(owners.into_iter().map(|owner| Claim {
+            planet: id,
+            kind: PlanetMoveWarningKind::Megastructure,
+            owner,
+            occupier: None,
+        }));
+        megastructures.extend(going);
         let owner = read::scalar_u32(&node, keys::OWNER, src);
         let controller = read::scalar_u32(&node, keys::CONTROLLER, src);
         let colony = colony_of(&s.doc, &node, src);

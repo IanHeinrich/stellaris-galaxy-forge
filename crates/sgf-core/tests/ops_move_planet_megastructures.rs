@@ -11,6 +11,7 @@ use crate::ops_move_planet::{body, move_planet};
 use common::diff::{consistent_step, round_trip, snapshot_step};
 use common::edit::{insert_after, megastructure_row, open_4_5_edited, planet_text, system_text};
 use common::{assert_refusals, coded, current, entity_text, open_4_5, open_edited_sample};
+use sgf_core::views::{PlanetMoveWarning, PlanetMoveWarningKind};
 
 /// The point and system of megastructure row `id`.
 fn stands(session: &Session, id: u32) -> (f64, f64, u32) {
@@ -218,4 +219,70 @@ fn an_unedited_sample_has_none_left_behind() {
         let session = open_edited_sample(sample, |_, _| ());
         assert!(coded(&session.validate(), IssueCode::MegastructureAwayFromPlanet).is_empty());
     }
+}
+
+/// Planet 2136 of system 188 has Grand Archive 64 of empire 6. The game gives every row to the
+/// owner of its system, or to nobody.
+#[test]
+fn a_megastructure_warns_of_another_countrys_system_and_of_nobodys() {
+    let session = Session::open(common::SAMPLE_4_6_LATE).expect("open the late sample");
+    let owner = |system: u32| session.graph().systems[&system].owner;
+    let save = session.save("errors.doing.move_planets").expect("a save");
+    let targets = save.planet_move_targets(&[2136]).systems;
+    let (mut others, mut unowned, mut own) = (0, 0, 0);
+    for target in &targets {
+        let new_owner = owner(target.system);
+        match new_owner {
+            Some(6) => own += 1,
+            Some(_) => others += 1,
+            None => unowned += 1,
+        }
+        let expected: Vec<_> = (new_owner != Some(6))
+            .then_some(PlanetMoveWarning {
+                planet: 2136,
+                kind: PlanetMoveWarningKind::Megastructure,
+                owner: 6,
+                new_owner,
+            })
+            .into_iter()
+            .collect();
+        let warnings: Vec<_> = target
+            .warnings
+            .iter()
+            .filter(|warning| warning.kind == PlanetMoveWarningKind::Megastructure)
+            .cloned()
+            .collect();
+        assert_eq!(warnings, expected, "{}", target.system);
+    }
+    assert!(
+        others > 0 && unowned > 0 && own > 0,
+        "{others} {unowned} {own}"
+    );
+    let first = targets.first().expect("a system");
+    assert_eq!(
+        save.planet_move_check(&[2136], first.system, None).warnings,
+        first.warnings
+    );
+}
+
+/// Two rows of country 0 at planet 99 make one warning, and one of nobody's none.
+#[test]
+fn a_planets_megastructures_warn_once() {
+    let mut warnings = Vec::new();
+    for owner in ["\t\towner=0\n", ""] {
+        let session = open_4_5_edited(|text| {
+            at_99(text, 16, "think_tank_2", owner);
+            at_99(text, 17, "think_tank_1", owner);
+            list_in(text, 140, "16 17");
+        });
+        let save = session.save("errors.doing.move_planets").expect("a save");
+        warnings.push(save.planet_move_check(&[99], 216, None).warnings);
+    }
+    let lost = PlanetMoveWarning {
+        planet: 99,
+        kind: PlanetMoveWarningKind::Megastructure,
+        owner: 0,
+        new_owner: None,
+    };
+    assert_eq!(warnings, [vec![lost], vec![]]);
 }

@@ -37,7 +37,10 @@ move is one edit, so one undo puts it all back.
   any fleets parked there with it. Other fleets stay where they are.
 - Planets keep their names, so Meissa II can end up in Gilprim.
 - A planet's megastructures go with it, such as a Science Nexus or a
-  ruined Orbital Ring, and any upgrade under way carries on.
+  ruined Orbital Ring, and any upgrade under way carries on. In another
+  empire's system the game gives them to that empire when the save
+  loads. In a system no one owns they lose their owner. The Paste item
+  warns you first.
 - An occupied planet stays occupied. In the system of an empire that
   neither owns nor occupies it, the game gives it to that empire about a
   month later. The Paste item warns you first.

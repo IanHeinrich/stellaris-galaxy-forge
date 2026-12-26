@@ -352,6 +352,8 @@ in the game one sits on top of the other.
 ### Megastructure in another system than its planet
 
 Move the planet to any other system, and the megastructure goes with it.
-You can then move the planet back. If you don't want the megastructure,
-delete it. The planet was moved and its megastructure stayed behind. The
-game doesn't bring the two together (tested on 4.6.2).
+You can then move the planet back. A planet with an Arc Furnace can't be
+moved, so delete the furnace and add a new one at the planet. If you
+don't want the megastructure, delete it. The planet was moved and its
+megastructure stayed behind. The game doesn't bring the two together
+(tested on 4.6.2).

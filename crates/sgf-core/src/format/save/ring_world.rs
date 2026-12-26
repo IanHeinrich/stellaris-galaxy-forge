@@ -36,14 +36,23 @@ pub fn is_segment(class: &str) -> bool {
         .any(|prefix| class.starts_with(prefix))
 }
 
+/// Where a gateway leads, as its bypass type's `connection_type` says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GatewayLinks {
+    /// `any_other`: to every other of its type.
+    EveryOther,
+    /// `one_to_one`: to one other, which a script links it to.
+    OneOther,
+}
+
 /// What the loaded install says of megastructure types: each type it defines, with whether
 /// it is part of a ring world, the types that work on their whole system and the bypass types
-/// that are gateways. Empty without an install.
+/// that are gateways, with where each leads. Empty without an install.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RingWorldTypes {
     rings: BTreeMap<String, bool>,
     system_wide: BTreeSet<String>,
-    gateways: BTreeSet<String>,
+    gateways: BTreeMap<String, GatewayLinks>,
 }
 
 impl RingWorldTypes {
@@ -61,8 +70,11 @@ impl RingWorldTypes {
         self
     }
 
-    /// With the `common/bypass` types that are gateways.
-    pub fn with_gateways(mut self, bypasses: impl IntoIterator<Item = String>) -> Self {
+    /// With the `common/bypass` types that are gateways, each with where it leads.
+    pub fn with_gateways(
+        mut self,
+        bypasses: impl IntoIterator<Item = (String, GatewayLinks)>,
+    ) -> Self {
         self.gateways = bypasses.into_iter().collect();
         self
     }
@@ -76,7 +88,12 @@ impl RingWorldTypes {
 
     /// Whether the install says bypass type `kind` is a gateway.
     pub(crate) fn is_gateway(&self, kind: &str) -> bool {
-        self.gateways.contains(kind)
+        self.gateways.contains_key(kind)
+    }
+
+    /// Whether the install says a bypass of type `kind` leads to every other of its type.
+    pub(crate) fn leads_to_every_other(&self, kind: &str) -> bool {
+        self.gateways.get(kind) == Some(&GatewayLinks::EveryOther)
     }
 
     /// Whether a megastructure row of type `kind` is part of a ring world: as the install

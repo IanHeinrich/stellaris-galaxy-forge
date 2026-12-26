@@ -14,9 +14,9 @@ use crate::format::save::alloc::{self, SlotTable};
 use crate::format::save::orbital_lines::{self, Stood, listed};
 use crate::format::save::read::planet_entry::named_planet;
 use crate::format::save::read_spec::bodies;
-use crate::format::save::write::id_list::{Emptied, items, statement, unlist_in};
+use crate::format::save::write::id_list::{Emptied, append_past_planets, items, unlist_in};
 use crate::format::save::write::map::move_system::splice_coordinate;
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{
@@ -311,20 +311,8 @@ pub(crate) fn move_lines(
 fn list(edit: &mut Edit, id: u32) -> Result<(), OpError> {
     let entity = edit.entity()?;
     let block = entity.find(keys::ORBITAL_LINE, &edit.buf).cloned();
-    let last_planet = entity
-        .find_all(keys::PLANET, &edit.buf)
-        .last()
-        .map(Node::span);
-    let text = |indent: &[u8]| statement(indent, keys::ORBITAL_LINE, &[id]);
     let Some(block) = block else {
-        return match last_planet {
-            Some(planet) => {
-                let line = text(&edit.indent(planet.start));
-                edit.bytes().insert_after(planet.end, &line);
-                Ok(())
-            }
-            None => insert_key(edit, &[], &place::system::ORBITAL_LINE, text),
-        };
+        return append_past_planets(edit, &place::system::ORBITAL_LINE, &[id]);
     };
     let later = items(edit, &block).into_iter().find(|&(item, _)| item > id);
     match later {

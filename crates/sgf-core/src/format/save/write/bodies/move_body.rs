@@ -4,13 +4,13 @@
 use crate::cst::Node;
 use crate::emit::coord;
 use crate::emit::system::{MOON_FLAG, Orbiting};
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, rows};
 use crate::format::save::read::bodies::{Stored, frame};
+use crate::format::save::read::megastructures::tied_in;
 use crate::format::save::read::planet_entry::{
     body_is_star, check_segment_stays, label_planet, named_planet, named_planet_as,
 };
 use crate::format::save::read_spec::{bodies as listed, written_angle};
+use crate::format::save::write::bodies::ambient_objects::carry_ambient_objects;
 use crate::format::save::write::bodies::belts;
 use crate::format::save::write::bodies::orbital_lines::{carry_lines, system_lines};
 use crate::format::save::write::bodies::planet_entry::{
@@ -27,7 +27,6 @@ use crate::number;
 use crate::ops::rules::bodies::{check_parent, check_placement, movable, placed};
 use crate::ops::rules::{BodyWord, listed as listing, named, with_clauses};
 use crate::ops::{Edit, OpError, Parent, Plan};
-use crate::overlay::Anchor;
 use crate::projections::geometry::{
     Body, centre, descendants, drawn_radius, moved_reach, normalised, system_reach,
 };
@@ -38,10 +37,10 @@ use crate::session::Session;
 /// own `orbit` kept. So does each fleet parked in orbit of a body that moves, one in the system's
 /// `fleet_presence` whose `movement_manager` is `move_idle` and names the body, with its ships and
 /// those docked at a starbase that moves; a fleet on its way stays. So does each `megastructures`
-/// row tied to such a body, and each orbit line drawn about one. A line at the body's old orbit
-/// takes its new one, unless another body shares the old or a line stands at the new. When the
-/// body now reaches further than the system did, or outside its `inner_radius`, that radius grows
-/// to the body's reach plus its margin.
+/// row tied to such a body, each ambient object at one, and each orbit line drawn about one. A
+/// line at the body's old orbit takes its new one, unless another body shares the old or a line
+/// stands at the new. When the body now reaches further than the system did, or outside its
+/// `inner_radius`, that radius grows to the body's reach plus its margin.
 pub(crate) fn plan_move(
     plan: &mut Plan,
     s: &Session,
@@ -183,8 +182,8 @@ fn find(bodies: &[Body], id: u32) -> &Body {
 }
 
 /// Write the point of every body `after` moves, and the orbit of body `id`, the one moved.
-/// The fleets parked in orbit of a moved body, the `megastructures` rows tied to it and the
-/// construction orders starting one at it move by its step.
+/// The fleets parked in orbit of a moved body, the `megastructures` rows tied to it, the ambient
+/// objects at it and the construction orders starting one at it move by its step.
 fn write_points(
     plan: &mut Plan,
     s: &Session,
@@ -221,8 +220,8 @@ fn write_points(
     for (fleet, body) in fleets {
         move_fleet(plan, s, fleet, [system, system], Some(step_of(body)))?;
     }
-    for (row, body) in tied_megastructures(s, system, &ids)? {
-        let edit = plan.edit_record(&s.doc, row)?;
+    for (row, body) in tied_in(&s.doc, system, &ids)? {
+        let edit = plan.edit_record(&s.doc, row.anchor)?;
         let Ok((x, y)) = read::coordinate(edit.entity()?, &edit.buf) else {
             continue;
         };
@@ -241,24 +240,8 @@ fn write_points(
         splice_coordinate(edit, x + step.0, y + step.1)?;
     }
     let steps: Vec<_> = ids.iter().map(|&body| (body, step_of(body))).collect();
+    carry_ambient_objects(plan, s, [system, system], &steps)?;
     carry_build_orders(plan, s, [system, system], &steps)
-}
-
-/// The `megastructures` rows of system `system` tied to a body of `bodies` by their `planet`,
-/// each with the body, the ones an op added included.
-fn tied_megastructures(
-    s: &Session,
-    system: u32,
-    bodies: &[u32],
-) -> Result<Vec<(Anchor, u32)>, OpError> {
-    Ok(rows(&s.doc, Table::Entity(EntityKind::Megastructure))?
-        .into_iter()
-        .filter_map(|row| {
-            let body = read::scalar_u32(&row.node, keys::PLANET, row.src)?;
-            (bodies.contains(&body) && read::origin(&row.node, row.src) == Some(system))
-                .then_some((row.anchor, body))
-        })
-        .collect())
 }
 
 /// The body's orbit and angle about the point it orbits, as the description names them. A moon

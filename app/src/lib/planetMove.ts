@@ -122,13 +122,17 @@ export function pasteLabel(planets: readonly MovedPlanet[], at?: OrbitPlacement 
   return t(orbit === null ? "edits.planet_move.paste" : "edits.planet_move.paste_at", args);
 }
 
-/** What the game does with one colony or station the move takes into another empire's system. */
+const OWNER_WARNINGS: Readonly<Record<PlanetMoveWarning["kind"], MessageKey>> = {
+  colony: "edits.planet_move.warning_colony",
+  station: "edits.planet_move.warning_station",
+  megastructure: "edits.planet_move.warning_megastructure",
+};
+
+/** What the game does with one colony, station or megastructure the move takes to a new system. */
 export function warningText(warning: PlanetMoveWarning, names: WarningNames): string {
   const planet = names.planet(warning.planet);
-  const country = names.country(warning.new_owner);
-  return warning.kind === "colony"
-    ? t("edits.planet_move.warning_colony", { planet, country })
-    : t("edits.planet_move.warning_station", { planet, country });
+  if (warning.new_owner === null) return t("edits.planet_move.warning_unowned", { planet });
+  return t(OWNER_WARNINGS[warning.kind], { planet, country: names.country(warning.new_owner) });
 }
 
 /** Every warning, one line each, as the hover lists them. */

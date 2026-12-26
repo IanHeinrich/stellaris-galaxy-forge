@@ -221,7 +221,7 @@ fn a_move_into_another_countrys_system_warns() {
         planet,
         kind,
         owner,
-        new_owner,
+        new_owner: Some(new_owner),
     };
     let colony = session
         .save("errors.doing.move_planets")
@@ -279,7 +279,7 @@ fn an_occupied_colony_warns_of_a_third_countrys_system() {
                 planet: 402,
                 kind: PlanetMoveWarningKind::Colony,
                 owner: 16_777_226,
-                new_owner,
+                new_owner: Some(new_owner),
             })
             .into_iter()
             .collect();

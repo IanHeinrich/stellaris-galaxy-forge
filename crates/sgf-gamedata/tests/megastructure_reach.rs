@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 
 use crate::common;
+use sgf_core::format::save::ring_world::GatewayLinks::{self, EveryOther, OneOther};
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use sgf_gamedata::registries::megastructure_offers::Offer;
@@ -28,9 +29,11 @@ fn bypasses(connections: &[(&str, &str, &str)]) -> [String; 2] {
         })
 }
 
-fn gateways(gd: &GameData) -> Vec<&str> {
-    let gateways = gd.bypasses.iter().filter(|def| def.gateway);
-    gateways.map(|def| def.key.as_str()).collect()
+fn gateways(gd: &GameData) -> Vec<(&str, GatewayLinks)> {
+    let gateways = gd.bypasses.iter();
+    gateways
+        .filter_map(|def| Some((def.key.as_str(), def.gateway?)))
+        .collect()
 }
 
 /// Whether the add dialog offers type `key` at a point of its own.
@@ -56,7 +59,10 @@ fn where_a_bypass_leads_says_whether_it_is_a_gateway() {
         ("common/bypass/fx.txt", &types),
         ("common/megastructures/fx.txt", &structures),
     ]);
-    assert_eq!(gateways(&gd), ["fx_any", "fx_pair"]);
+    assert_eq!(
+        gateways(&gd),
+        [("fx_any", EveryOther), ("fx_pair", OneOther)]
+    );
     for (key, placed) in [
         ("fx_any_gate", true),
         ("fx_pair_gate", true),
@@ -75,7 +81,10 @@ fn where_a_bypass_leads_says_whether_it_is_a_gateway() {
     let file = dir.path().join("install/common/bypass/fx.txt");
     std::fs::write(file, types).expect("write the bypasses");
     let (gd, _) = gd.rebuild(&BTreeSet::from([RegistryKind::Bypasses]));
-    assert_eq!(gateways(&gd), ["fx_any", "fx_hole"]);
+    assert_eq!(
+        gateways(&gd),
+        [("fx_any", EveryOther), ("fx_hole", OneOther)]
+    );
     assert!(placed_free(&gd, "fx_hole_gate"));
     let pair = gd.megastructures.get("fx_pair_gate").expect("the type");
     assert_eq!(
@@ -86,6 +95,67 @@ fn where_a_bypass_leads_says_whether_it_is_a_gateway() {
             }
         }
     );
+}
+
+/// An add the walk can't place reaches the system when it would land there or on every planet or
+/// colony of it, and not when it would land on the structure's own planet or on its owner.
+#[test]
+fn an_unfollowed_add_on_the_systems_bodies_reaches_the_system() {
+    let types = [
+        (
+            "fx_planets",
+            true,
+            "every_system_planet = { random_list = { 50 = { add_deposit = d_x } } }",
+        ),
+        (
+            "fx_colonies",
+            true,
+            "every_system_colony = { add_modifier = { modifier = m_x days = -1 } }",
+        ),
+        (
+            "fx_unread",
+            true,
+            "every_system_planet = { add_modifier = { modifier = m_x days = @unset } }",
+        ),
+        (
+            "fx_system",
+            true,
+            "random_list = { 50 = { add_modifier = { modifier = m_x days = -1 } } }",
+        ),
+        (
+            "fx_removed",
+            false,
+            "every_system_colony = { remove_modifier = m_x }",
+        ),
+        (
+            "fx_flagged",
+            false,
+            "every_system_colony = { set_planet_flag = f_x }",
+        ),
+        (
+            "fx_own",
+            false,
+            "fromfrom.planet = { random_list = { 50 = { add_deposit = d_x } } }",
+        ),
+        (
+            "fx_capital",
+            false,
+            "from = { capital_scope = { add_modifier = { modifier = m_x days = -1 } } }",
+        ),
+    ];
+    let text: String = types
+        .iter()
+        .map(|(key, _, effect)| format!("{key} = {{ build_type = orbital potential = {{ always = no }} on_build_complete = {{ {effect} }} }}\n"))
+        .collect();
+    let (_dir, gd) = common::hand_written(&[("common/megastructures/fx.txt", &text)]);
+    for (key, reaches, _) in types {
+        let def = gd.megastructures.get(key).expect("the type");
+        assert!(
+            !def.construction.unfollowed.is_empty() || key == "fx_flagged",
+            "{key}"
+        );
+        assert_eq!(def.construction.reaches_system(), reaches, "{key}");
+    }
 }
 
 /// The base game's types that keep their planet in its system. Every other type at a planet goes
@@ -109,7 +179,10 @@ fn the_installs_arc_furnaces_work_on_their_whole_system() {
         "shroud_seal",
     ];
     assert_eq!(wide, BTreeSet::from(expected));
-    assert_eq!(gateways(gd), ["gateway", "gateway_ness"]);
+    assert_eq!(
+        gateways(gd),
+        [("gateway", EveryOther), ("gateway_ness", OneOther)]
+    );
     for key in ["gateway_ness_ruined", "gateway_ness_restored"] {
         assert!(placed_free(gd, key), "{key}");
     }
