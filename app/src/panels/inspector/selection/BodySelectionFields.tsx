@@ -251,11 +251,13 @@ function DepositsSection({
       setConfirming={setConfirming}
     />
   );
+  const among = [...features, ...blockers].map(({ group }) => group.kind);
   const list = (id: string, items: readonly DepositSpread[]) => (
     <InspectorList
       id={id}
       items={items}
       itemKey={({ group }) => group.kind}
+      among={among}
       filter={{ pick: byText(({ group }) => [group.view?.name ?? group.kind]) }}
       row={row}
     />

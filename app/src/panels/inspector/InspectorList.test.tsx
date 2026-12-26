@@ -11,7 +11,7 @@ import { shown } from "../../test/elements";
 import { hookHost } from "../../test/hookHost";
 import { FilterField } from "../parts";
 import { InspectorList, type ListProps } from "./InspectorList";
-import { useLandedEdits } from "./landedEdits";
+import { useLandedEdits } from "../../store/pages/landedEditsStore";
 import { byText } from "./listFilter";
 
 const numbered = (n: number) => Array.from({ length: n }, (_, i) => `r${i + 1}`);

@@ -114,14 +114,16 @@ filter from 10. A group has its own heading and button, and can start folded.
 `usePageFold` keeps what was opened, by page and list, through edits and the pages opened from it.
 Another document starts folded.
 
-A row an edit adds is shown past the limit and scrolled to. `inspector/landedEdits.ts` says which
-rows those are: the ones that come as an edit made on this page and selection lands, or with an
-answer it had read again. Rows that come with a selection, a first read, a reload or an undo are
-not. This goes by a row's key, so a key is the row's id and not its place in the list. A list that
-can gain its first row stays up while it is empty, with `empty` in its place.
+A row an edit adds is shown past the limit and scrolled to. `store/follow/landedEdits.ts`
+says which rows those are: the ones that come as an edit made on this page and selection lands, or
+with an answer it had read again. A redo counts as an edit. Rows that come with a selection, a first
+read, a reload or an undo are not added ones. This goes by a row's key, so a key is the row's id and
+not its place in the list. Lists a row can move between as more is read of it, as a new blocker
+does, are each given the keys of all of them in `among`. A list that can gain its first row stays up
+while it is empty, with `empty` in its place.
 
-`inspector/oneList.test.ts` fails on another list that cuts its rows short or has a filter of its own, and
-names the few that aren't rows: tables of fields, chips and names in a sentence.
+`inspector/oneList.test.ts` fails on another list that cuts its rows short or has a filter of its
+own, and names the few that aren't rows: tables of fields, chips and names in a sentence.
 
 ## The body page
 

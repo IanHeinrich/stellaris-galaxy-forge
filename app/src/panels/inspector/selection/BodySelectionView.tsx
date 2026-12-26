@@ -3,6 +3,7 @@ import type { PlanetSummary } from "../../../generated/PlanetSummary";
 import { bodyClassName } from "../../../lib/details/labels";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { capabilityFor } from "../../../lib/entities";
+import { sameIds } from "../../../lib/ids";
 import { t } from "../../../lib/i18n";
 import type { Names } from "../../../lib/names";
 import { copyLabel, cutHint, cutLabel, movingBodies, selectionLine } from "../../../lib/planetMove";
@@ -26,11 +27,6 @@ import { byText } from "../listFilter";
 import { HeadClose, PageHead } from "../PageHead";
 import { DrillLink, Empty, Section } from "../parts";
 import { BodySelectionFields } from "./BodySelectionFields";
-
-/** Whether `a` and `b` hold the same ids. */
-function sameIds(a: readonly number[], b: readonly number[]): boolean {
-  return a.length === b.length && a.every((id) => b.includes(id));
-}
 
 /** What a selected body is, after its name: a moon's planet, a colony's owner or its class, and its moons. */
 function bodyNote(

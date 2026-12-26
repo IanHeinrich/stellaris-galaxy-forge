@@ -104,11 +104,13 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
   const { features, blockers } = deposits;
   const totals = ready ? districtTotals([...features, ...blockers]) : [];
   const blocked = blockers.reduce((n, g) => n + g.count, 0);
+  const among = [...features, ...blockers].map(groupKey);
   const list = (id: string, groups: readonly HeldDeposit[]) => (
     <InspectorList
       id={id}
       items={groups}
       itemKey={groupKey}
+      among={among}
       filter={{ pick: byText((g) => [g.view?.name ?? g.kind]) }}
       row={(g) => <DepositRow group={g} station={deposits.station} removal={removal(g)} />}
     />

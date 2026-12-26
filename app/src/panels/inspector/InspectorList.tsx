@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { sameIds } from "../../lib/ids";
 import { useT } from "../../store/app/languageStore";
+import { useLandedEdits } from "../../store/pages/landedEditsStore";
+import { useSelectedOnPage } from "../../store/pages/pagePlace";
 import { FilterField } from "../parts";
-import { sameIds, useLandedEdits, useSelectedOnPage } from "./landedEdits";
 import { Empty, Group } from "./parts";
 import { openPageFold, usePageFold, usePageKey } from "./usePageFold";
 
@@ -38,6 +40,11 @@ export interface ListProps<T> {
   id: string;
   items: readonly T[];
   itemKey(item: NoInfer<T>, index: number): Key;
+  /**
+   * The keys of this list and of those a row can move to it from as more is read of what the row
+   * is. A row an edit added to any of them is an added one here too.
+   */
+  among?: readonly Key[];
   row(item: NoInfer<T>): ReactNode;
   limit?: number;
   filter?: ListFilter<NoInfer<T>>;
@@ -56,7 +63,7 @@ interface Keyed<T> {
   item: T;
 }
 
-/** The keys a list had, and those an edit brought it. */
+/** The keys a list and those it shares rows with had, and those an edit brought them. */
 interface Held {
   keys: readonly Key[];
   /** What was selected on its page. */
@@ -79,7 +86,7 @@ function heldNow(held: Held, now: Pick<Held, "keys" | "selected" | "brought">): 
   if (!sameIds(selected, held.selected)) return { ...now, arrived: NONE, latest: NONE };
   if (same) return { ...held, selected, brought };
   const before = new Set(held.keys);
-  const latest = brought === held.brought ? NONE : new Set(keys.filter((key) => !before.has(key)));
+  const latest = brought <= held.brought ? NONE : new Set(keys.filter((key) => !before.has(key)));
   const kept = keys.filter((key) => held.arrived.has(key));
   return { ...now, arrived: new Set([...kept, ...latest]), latest };
 }
@@ -151,6 +158,7 @@ function PageList<T>({
   id,
   items,
   itemKey,
+  among,
   row,
   limit = LIST_LIMIT,
   filter,
@@ -162,7 +170,7 @@ function PageList<T>({
   const t = useT();
   const [query, setQuery] = useState("");
   const all = items.map((item, i): Keyed<T> => ({ key: itemKey(item, i), item }));
-  const keys = all.map(({ key }) => key);
+  const keys = among ?? all.map(({ key }) => key);
   const selected = useSelectedOnPage();
   const brought = useLandedEdits((s) => s.brought);
   const now = { keys, selected, brought };
@@ -240,8 +248,8 @@ function PageList<T>({
 /**
  * The rows of an inspector page's list: the first `limit` with a button for the rest, a filter
  * once it is long, its groups under their headings, and Add at its foot. What was opened stays
- * open on its page, and an item an edit adds there shows whatever the button hides. Every list of rows in
- * the inspector is one of these.
+ * open on its page, and an item an edit adds there shows whatever the button hides. Every list of
+ * rows in the inspector is one of these.
  */
 export function InspectorList<T>(props: ListProps<T>) {
   const page = usePageKey();

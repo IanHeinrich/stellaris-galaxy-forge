@@ -10,7 +10,14 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 import { bindStores } from "../../store/bindStores";
 import { DETAILS_DEBOUNCE_MS } from "../../store/batching";
 import { useDetailsStore } from "../../store/detailsStore";
-import { entityView, fact, megastructureSummary } from "../../store/fixture";
+import { runOp } from "../../store/editor/editorEdits";
+import {
+  editResult,
+  entityView,
+  fact,
+  megastructureSummary,
+  planetPage,
+} from "../../store/fixture";
 import {
   ambientObjectEntry,
   fleetEntry,
@@ -21,6 +28,7 @@ import {
   type InspectorTab,
 } from "../../store/inspectorStore";
 import { holdPage } from "../../store/pages/pageFixture";
+import { usePageStore } from "../../store/pages/pageStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { drawnBy, drawnButton } from "../../test/drawn";
 import { shown } from "../../test/elements";
@@ -162,6 +170,37 @@ it.each<[string, "save" | "scenario", () => string]>([
   mockedIpc.getSystemDetails.mockRejectedValue(new Error("disk full"));
   useDetailsStore.getState().invalidate([SYSTEM]);
   useDetailsStore.getState().request([SYSTEM]);
+  await vi.advanceTimersByTimeAsync(DETAILS_DEBOUNCE_MS);
+  expect(shown(page())).toMatch(/could not be read: .*disk full Try again/);
+});
+
+it("a save body's page says so too when it couldn't be read again", async () => {
+  await open("save");
+  const page = draw(PlanetView, KEPLER);
+  await land(details(PLACED));
+  holdPage("planet", 4, planetPage({ id: 4 }));
+  expect(shown(page())).not.toContain("could not be read");
+
+  mockedIpc.getPlanetPage.mockRejectedValue(new Error("disk full"));
+  mockedIpc.applyOp.mockResolvedValue(
+    editResult({ touched_entities: [{ kind: "planet", id: 4 }] }),
+  );
+  await runOp({ type: "SetBodySize", body: 4, size: 12 });
+  usePageStore.getState().request("planet", 4);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(shown(page())).toMatch(/could not be read: .*disk full Try again/);
+});
+
+it("a save body's page says so when neither its system nor the body alone could be read again", async () => {
+  await open("save");
+  const page = draw(PlanetView, KEPLER);
+  await land(details(PLACED));
+  holdPage("planet", 4, planetPage({ id: 4 }));
+  mockedIpc.getSystemDetails.mockRejectedValue(new Error("disk full"));
+  mockedIpc.getUnlistedBody.mockRejectedValue(new Error("disk full"));
+  useDetailsStore.getState().invalidate([SYSTEM]);
+  useDetailsStore.getState().request([SYSTEM]);
+  usePageStore.getState().request("unlisted", { id: 4, system: SYSTEM });
   await vi.advanceTimersByTimeAsync(DETAILS_DEBOUNCE_MS);
   expect(shown(page())).toMatch(/could not be read: .*disk full Try again/);
 });

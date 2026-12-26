@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact());
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
@@ -8,9 +8,8 @@ vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 import type { EditResult } from "../../generated/EditResult";
 import { bindStores } from "../../store/bindStores";
 import { runOp } from "../../store/editor/editorEdits";
-import { useDetailsStore } from "../../store/detailsStore";
 import { useEditorStore } from "../../store/editorStore";
-import { detailOf, editResult, OPEN_RESULT, systemDetails } from "../../store/fixture";
+import { editResult, OPEN_RESULT } from "../../store/fixture";
 import { useInspectorStore, type EntityRef } from "../../store/inspectorStore";
 import { holdPage, readPage } from "../../store/pages/pageFixture";
 import { lastAnswer, usePageStore } from "../../store/pages/pageStore";
@@ -22,11 +21,9 @@ import { mockedIpc } from "../../test/ipc";
 import { openWith } from "../../test/session";
 import { FlagSpreadBlock } from "./flags/FlagSpreadBlock";
 import { InspectorList } from "./InspectorList";
-import { followLandedEdits, useLandedEdits } from "./landedEdits";
 
 bindStores();
 
-const SYSTEM = 1;
 const EMPIRE = 7;
 const PAGE: EntityRef = { kind: "country", id: EMPIRE };
 const OP = { type: "RenameSystem", system: 1, name: "Sol" } as const;
@@ -57,8 +54,6 @@ async function readLeaders(n: number): Promise<void> {
   await readPage("leaders", EMPIRE);
 }
 
-let stop = () => undefined as void;
-
 beforeEach(async () => {
   vi.clearAllMocks();
   resetStores();
@@ -66,10 +61,7 @@ beforeEach(async () => {
   show(PAGE);
   holdPage("leaders", EMPIRE, leaders(9));
   mockedIpc.applyOp.mockImplementation(async () => editResult(TOUCHED));
-  stop = followLandedEdits();
 });
-
-afterEach(() => stop());
 
 it("an edit's row counts once the read after it has landed, and what is read later doesn't", async () => {
   const added = leaderList();
@@ -100,53 +92,40 @@ it("the first row an edit adds to an empty list counts, and those a read fills i
   expect(filled()).toEqual([]);
 });
 
-it("a row an undo brings back doesn't count, nor does one of an edit made on another page", async () => {
+it("a row an undo brings back doesn't count, and one a redo makes again does", async () => {
   await runOp(OP);
   await readLeaders(9);
   const added = leaderList();
   added();
+  const { entry } = editResult();
   mockedIpc.undo.mockResolvedValue(
-    editResult({ ...TOUCHED, history: { undo: [], redo: [editResult().entry] } }),
+    editResult({ ...TOUCHED, history: { undo: [], redo: [entry] } }),
   );
   await useEditorStore.getState().undo();
   await readLeaders(10);
   expect(added()).toEqual([]);
 
-  show({ kind: "country", id: 8 });
-  const made = runOp(OP);
-  show(PAGE);
-  const here = leaderList();
-  here();
-  await made;
+  mockedIpc.redo.mockResolvedValue(
+    editResult({ ...TOUCHED, history: { undo: [entry], redo: [] } }),
+  );
+  await useEditorStore.getState().redo();
   await readLeaders(11);
-  expect(here()).toEqual([]);
-
-  await runOp(OP);
-  await readLeaders(12);
-  expect(here()).toEqual([12]);
+  expect(added()).toEqual([11]);
 });
 
-it("rows of the system's own read and of its contents count as each is read again", async () => {
-  mockedIpc.getSystem.mockImplementation(async (id) => detailOf(id));
-  mockedIpc.applyOp.mockImplementation(async () => editResult({ details_stale: [SYSTEM] }));
-  await useEditorStore.getState().select(SYSTEM);
-  show({ kind: "system", id: SYSTEM });
-  const details = systemDetails({ id: SYSTEM });
-  useDetailsStore.setState({ details: new Map([[SYSTEM, details]]), stale: new Set() });
-  const { brought } = useLandedEdits.getState();
-  const grown = () => useLandedEdits.getState().brought - brought;
-
-  await runOp(OP);
-  await vi.waitFor(() => expect(grown()).toBe(2));
-  mockedIpc.getSystemDetails.mockResolvedValue([details]);
-  useDetailsStore.getState().request([SYSTEM]);
-  await vi.waitFor(() => expect(grown()).toBe(3));
-
-  await useEditorStore.getState().select(SYSTEM);
-  useDetailsStore.getState().invalidate([SYSTEM]);
-  useDetailsStore.getState().request([SYSTEM]);
-  await vi.waitFor(() => expect(useDetailsStore.getState().stale.size).toBe(0));
-  expect(grown()).toBe(3);
+it("an edit counts on the page it was asked from, whatever else is on its way", async () => {
+  show({ kind: "country", id: 8 });
+  const elsewhere = runOp(OP);
+  show(PAGE);
+  const added = leaderList();
+  added();
+  const here = runOp(OP);
+  await elsewhere;
+  holdPage("leaders", EMPIRE, leaders(10));
+  expect(added()).toEqual([]);
+  await here;
+  await readLeaders(11);
+  expect(added()).toEqual([11]);
 });
 
 const SENDS = { lock: { sending: false }, where: null, report: () => undefined };

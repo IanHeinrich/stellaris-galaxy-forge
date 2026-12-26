@@ -7,6 +7,10 @@ type React = typeof import("react");
  * renderer does not do. `vi.mock("react", async () => (await import(...)).hostedReact())` puts its
  * `useState`, `useRef` and `useEffect` in place of React's; every other hook stays React's own and
  * needs a renderer.
+ *
+ * State is kept by the order the hooks run in, which a row that comes or goes shifts for all after
+ * it. `hostedReact("place")` keeps it by each component's place in the tree instead, for a body
+ * that renders one.
  */
 export interface HookHost<T> {
   /** Renders again, with the state set since, then runs each effect whose deps changed. */
@@ -21,13 +25,16 @@ interface Slot {
   cleanup?: void | (() => void);
 }
 
-let slots: Slot[] = [];
+let slots = new Map<string | number, Slot>();
 let at = 0;
+/** Names the hook about to run by its component's place; null where the order names it. */
+let placeOf: (() => string) | null = null;
 let effects: (() => void)[] = [];
 
 function slot(first: () => Slot): Slot {
-  const mine = slots[at] ?? (slots[at] = first());
-  at += 1;
+  const key = placeOf?.() ?? at++;
+  const mine = slots.get(key) ?? first();
+  slots.set(key, mine);
   return mine;
 }
 
@@ -57,12 +64,14 @@ function useEffect(run: () => void | (() => void), deps?: readonly unknown[]) {
   });
 }
 
-export async function hostedReact(): Promise<object> {
-  return { ...(await vi.importActual<React>("react")), useState, useRef, useEffect };
+export async function hostedReact(by: "order" | "place" = "order"): Promise<object> {
+  const react = await vi.importActual<React>("react");
+  if (by === "place") placeOf = react.useId;
+  return { ...react, useState, useRef, useEffect };
 }
 
 export function hookHost<T>(body: () => T): HookHost<T> {
-  const mine: Slot[] = [];
+  const mine = new Map<string | number, Slot>();
   return {
     render() {
       slots = mine;
@@ -73,7 +82,7 @@ export function hookHost<T>(body: () => T): HookHost<T> {
       return result;
     },
     unmount() {
-      for (const effect of mine) effect.cleanup?.();
+      for (const effect of mine.values()) effect.cleanup?.();
     },
   };
 }

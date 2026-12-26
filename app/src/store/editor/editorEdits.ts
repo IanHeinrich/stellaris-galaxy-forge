@@ -27,6 +27,7 @@ import { useKnownProblemsStore } from "../file/knownProblemsStore";
 import { useMapChromeStore } from "../mapChromeStore";
 import { useOpCheckStore } from "../app/opCheckStore";
 import { latest } from "../reads";
+import { samePlace, shownPlace, type PagePlace } from "../pages/pagePlace";
 import { usePageStore } from "../pages/pageStore";
 import { useSceneStore } from "../sceneStore";
 import { symmetricOp, symmetricSeat } from "./symmetricEdits";
@@ -65,19 +66,35 @@ export function dropWaitingEdits(): void {
   restores.next();
 }
 
+/** Where the edit or history step now running was asked from; null between them. */
+let askedFrom: PagePlace | null = null;
+
+/** Whether the edit now landing was asked for on the page on top, with what is selected on it. */
+export function askedHere(): boolean {
+  return askedFrom !== null && samePlace(askedFrom, shownPlace());
+}
+
 /**
  * Runs `run` in the edit queue. Answers null without running it when a restore or an open
  * replaced the document it was asked on first, where an id may be another thing's, and says so.
  */
 function inDocument<T>(run: () => Promise<T>): Promise<T | null> {
   const mine = restores.current();
+  const from = shownPlace();
   let left = useFileSessionStore.getState().status === "loading";
   const unsubscribe = useFileSessionStore.subscribe((state, before) => {
     left ||= before.status === "ready" && state.status !== "ready";
   });
   return enqueue(async () => {
     unsubscribe();
-    if (!left && restores.is(mine)) return run();
+    if (!left && restores.is(mine)) {
+      askedFrom = from;
+      try {
+        return await run();
+      } finally {
+        askedFrom = null;
+      }
+    }
     useFileSessionStore.getState().setNotice(t("status.edit_dropped"));
     return null;
   });

@@ -7,6 +7,7 @@ import {
   followScenarioInitializers,
   followSpecial,
 } from "./follow/gameData";
+import { followLandedEdits } from "./follow/landedEdits";
 import {
   followFlagBrush,
   followGroups,
@@ -75,6 +76,7 @@ export function bindStores(): void {
   followStaleDetails();
   followListedPages();
   followCountryPages();
+  followLandedEdits();
   followHeightPreview();
   followPrepare();
   followExportProfile();
