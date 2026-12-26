@@ -74,6 +74,7 @@
   "system.fe_zone.unlink": "Unlink {name}",
   "system.flags.none": "No flags on this system.",
   "system.flags.title": "Flags",
+  "system.fleets.filter": "Filter by name or owner",
   "system.fleets.military_detail": {
     "one": "{n} ship · {power}",
     "other": "{n} ships · {power}"
@@ -145,7 +146,6 @@
   "system.lanes.title": "Hyperlanes",
   "system.lanes.wayline": "wayline",
   "system.lanes.wayline_title": "A leg of a wayline network",
-  "system.lanes.where_more": "on the Lanes tab",
   "system.marauder.add_bases": "Add the missing outposts",
   "system.marauder.clan": "Clan",
   "system.marauder.clan_card": "A clan is the home and two outposts, each hyperlaned to it.",
@@ -220,12 +220,6 @@
   "system.scripts.via_called": "called by the chain",
   "system.scripts.via_calls": "calls {token}",
   "system.scripts.via_event_target": "event target",
-  "system.scripts.where_event": "events",
-  "system.scripts.where_initializer": "initializer",
-  "system.scripts.where_on_action": "on actions",
-  "system.scripts.where_scenario_effect": "scenario effect",
-  "system.scripts.where_scripted_effect": "scripted effects",
-  "system.scripts.where_spawned_initializer": "spawned initializers",
   "system.scripts_row.title": "Scripts · {count}",
   "system.scripts_row.unavailable": "unavailable",
   "system.seat.in_use": "{label} · in use",

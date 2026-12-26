@@ -16,6 +16,8 @@ import { useShownRegistry } from "../../../../../store/gameData/registryReads";
 import { Icon, OriginMark } from "../../../../parts";
 import { useNamed } from "../../../../useNamed";
 import { richMessage } from "../../../../richMessage";
+import { InspectorList } from "../../../InspectorList";
+import { byText } from "../../../listFilter";
 import { DrillLink, DrillRow, Empty, Section } from "../../../parts";
 import { openBody } from "../../../entity/bodies/openBody";
 import { useSystemBodyNamer } from "../../../../useBodyName";
@@ -79,34 +81,39 @@ export function AmbientObjectSection({
   const open = useInspectorStore((s) => s.open);
   return (
     <Section id="system.ambientObjects" title={t("system.ambient.title")} count={objects.length}>
-      {objects.length === 0 && <Empty>{t(NO_AMBIENT_OBJECTS)}</Empty>}
-      {objects.map((object, i) => {
-        const mark = originMark(object.origin, editable);
-        const id = editableId(object.origin);
-        const name = named(object.kind);
-        const portrait = findView?.(({ key }) => key === object.kind)?.portrait ?? null;
-        return (
-          <DrillRow
-            key={`${object.kind}-${i}`}
-            requires="ambient_objects"
-            inert={id === null}
-            onOpen={() => id !== null && open(ambientObjectEntry(system, id, name))}
-          >
-            {portrait === null ? (
-              <span className="pi ghost" aria-hidden="true" />
-            ) : (
-              <Icon className="pi" keys={[portrait]} />
-            )}
-            <span>
-              <span className="l1">
-                {name}
-                {mark !== null && <OriginMark mark={mark} />}
+      <InspectorList
+        id="system.ambientObjects"
+        items={objects}
+        itemKey={(object, i) => editableId(object.origin) ?? `${object.kind}-${i}`}
+        filter={{ pick: byText((object) => [named(object.kind)]) }}
+        empty={<Empty>{t(NO_AMBIENT_OBJECTS)}</Empty>}
+        row={(object) => {
+          const mark = originMark(object.origin, editable);
+          const id = editableId(object.origin);
+          const name = named(object.kind);
+          const portrait = findView?.(({ key }) => key === object.kind)?.portrait ?? null;
+          return (
+            <DrillRow
+              requires="ambient_objects"
+              inert={id === null}
+              onOpen={() => id !== null && open(ambientObjectEntry(system, id, name))}
+            >
+              {portrait === null ? (
+                <span className="pi ghost" aria-hidden="true" />
+              ) : (
+                <Icon className="pi" keys={[portrait]} />
+              )}
+              <span>
+                <span className="l1">
+                  {name}
+                  {mark !== null && <OriginMark mark={mark} />}
+                </span>
+                <Where system={system} place={object.place} />
               </span>
-              <Where system={system} place={object.place} />
-            </span>
-          </DrillRow>
-        );
-      })}
+            </DrillRow>
+          );
+        }}
+      />
     </Section>
   );
 }

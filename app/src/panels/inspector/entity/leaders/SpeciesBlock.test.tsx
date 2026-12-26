@@ -42,10 +42,10 @@ it("lists an empire's species as read, the founder marked, and folds a long list
   const host = block();
   const text = shown(host.render());
   expect(text).toMatch(/^Species · 11 Korinth Founder species 12,370 pops Other0 10 pops/);
-  expect(text).toMatch(/show 3 more$/);
+  expect(text).toMatch(/Show 6 more$/);
 
-  drawnButton("show 3 more").onClick();
-  expect(shown(host.render())).toMatch(/Other9 1 pop$/);
+  drawnButton("Show 6 more").onClick();
+  expect(shown(host.render())).toMatch(/Other9 1 pop Show fewer$/);
   const row = lastDrawn(({ type }) => type === DrillRow, "the last row") as { onOpen(): void };
   row.onOpen();
   expect(useInspectorStore.getState().stack.at(-1)).toEqual({

@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { CountRange } from "../../../../generated/CountRange";
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
 import type { SystemDetails } from "../../../../generated/SystemDetails";
@@ -33,7 +33,9 @@ import { useT } from "../../../../store/app/languageStore";
 import { bodyEntry, useInspectorStore } from "../../../../store/inspectorStore";
 import { canEnterSystem, useSceneStore, useSceneSystem } from "../../../../store/sceneStore";
 import { Icon } from "../../../parts";
-import { DrillRow, Empty, MoreButton, Section, Swatch } from "../../parts";
+import { InspectorList } from "../../InspectorList";
+import { byText } from "../../listFilter";
+import { DrillRow, Empty, Section, Swatch } from "../../parts";
 import { Hinted, NeverPlaced, StateValue } from "../../states";
 import { BodyChips } from "../../entity/bodies/BodyChips";
 import { useGivenNames } from "../../../useBodyName";
@@ -46,7 +48,6 @@ import {
   formatPops,
   habitable,
   INLINE_RESOURCES,
-  LIST_LIMIT,
   orderedPlanets,
   planetTotals,
   POP_ICON_KEY,
@@ -242,7 +243,8 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
   const enterable = useFileSessionStore(canEnterSystem);
   const inView = useSceneSystem() === details.id;
   const enterSystem = useSceneStore((s) => s.enterSystem);
-  const [all, setAll] = useState(false);
+  const names = useGameDataStore((s) => s.names);
+  const wording = { names, planetClasses: classes };
   const planets = orderedPlanets(details.planets, (p) =>
     isStar(p, { planetClasses: classes, starClasses }),
   );
@@ -258,7 +260,6 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
   const totals = planetTotals(details.planets);
   const counts = usePlanetCounter()(details);
   const fixed = counts.planets !== null && !isRanged(counts.planets) ? counts.planets.min : null;
-  const shown = all ? blocks : blocks.slice(0, LIST_LIMIT);
   const summaryValue = planetsSummaryValue(counts);
   const summary = summaryValue === null ? undefined : <StateValue value={summaryValue} />;
   const total = [
@@ -300,21 +301,27 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
               </span>
             </span>
           </div>
-          {shown.map(({ body, copies, count, moons }) => (
-            <PlanetRow
-              key={body.id}
-              planet={body}
-              details={details}
-              editHint={bodyEditHint(body.class, bodies, classes, starClasses)}
-              count={count}
-              moons={moons}
-              given={given.get(body.id)}
-              span={spanOf(copies)}
-            />
-          ))}
-          {!all && blocks.length > LIST_LIMIT && (
-            <MoreButton count={blocks.length - LIST_LIMIT} onClick={() => setAll(true)} />
-          )}
+          <InspectorList
+            id="system.planets"
+            items={blocks}
+            itemKey={({ body }) => body.id}
+            filter={{
+              pick: byText(({ body, copies, count }) => [
+                rowLabel(body, given.get(body.id), count, spanOf(copies), wording).name,
+              ]),
+            }}
+            row={({ body, copies, count, moons }) => (
+              <PlanetRow
+                planet={body}
+                details={details}
+                editHint={bodyEditHint(body.class, bodies, classes, starClasses)}
+                count={count}
+                moons={moons}
+                given={given.get(body.id)}
+                span={spanOf(copies)}
+              />
+            )}
+          />
           {details.spawn?.from_script != null && (
             <div className="muted ins-hint">
               <Hinted

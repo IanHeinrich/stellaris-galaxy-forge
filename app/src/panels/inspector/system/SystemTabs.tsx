@@ -2,10 +2,12 @@ import type { SystemDetail } from "../../../generated/SystemDetail";
 import type { SystemDetails } from "../../../generated/SystemDetails";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { nodeName } from "../../../lib/names";
+import { valueOf, type Read } from "../../../lib/read";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useT } from "../../../store/app/languageStore";
 import { DataTab } from "../entity/DataTab";
 import { SourceTab } from "../entity/SourceTab";
+import { SystemContentsLine } from "../entity/SystemContentsLine";
 import { Empty, Properties, PropertyRow, Section } from "../parts";
 import { OVERVIEW_SECTIONS, overviewSectionsFor } from "./overviewSections";
 import { FleetSection } from "./sections/Fleets";
@@ -20,28 +22,33 @@ import { Header, OverviewHead } from "./SystemHeader";
 /**
  * The system's Overview: the head, then every section the document can answer for. A document
  * that holds its systems' contents shows them once they are read; one whose bodies are rolled
- * has each section wait for data of its own.
+ * has each section wait for data of its own. Where the contents couldn't be read, a line says so
+ * and the sections that need none of them stay.
  */
 export function Overview({
   detail,
   details,
+  contents,
 }: {
   detail: SystemDetail;
+  /** What was last read, which a refused read leaves here. */
   details: SystemDetails | undefined;
+  contents: Read<SystemDetails>;
 }) {
-  const t = useT();
   const capabilities = useFileSessionStore(documentCapabilities);
-  if (!capabilities.rolled_layout && !details) {
+  const line = <SystemContentsLine system={detail.system.id} read={contents} />;
+  if (!capabilities.rolled_layout && contents.kind === "waiting") {
     return (
       <>
         <OverviewHead detail={detail} />
-        <Empty>{t("system.tabs.reading_contents")}</Empty>
+        {line}
       </>
     );
   }
   return (
     <>
       <OverviewHead detail={detail} />
+      {contents.kind === "failed" && line}
       {overviewSectionsFor(capabilities).map((key) => {
         const Entry = OVERVIEW_SECTIONS[key].component;
         return <Entry key={key} detail={detail} details={details} />;
@@ -52,21 +59,19 @@ export function Overview({
 
 export function Contents({
   detail,
-  details,
-  failed,
+  contents,
 }: {
   detail: SystemDetail;
-  details: SystemDetails | undefined;
-  failed: string | undefined;
+  contents: Read<SystemDetails>;
 }) {
   const t = useT();
-  if (failed !== undefined || !details) {
+  const details = valueOf(contents);
+  if (details === null) {
     return (
-      <Empty>
-        {failed !== undefined
-          ? t("system.tabs.contents_failed", { error: failed })
-          : t("system.tabs.reading_contents")}
-      </Empty>
+      <>
+        <Header detail={detail} />
+        <SystemContentsLine system={detail.system.id} read={contents} />
+      </>
     );
   }
   const military = details.fleets_present.filter((f) => f.military);
@@ -108,7 +113,7 @@ export function Lanes({ detail }: { detail: SystemDetail }) {
   return (
     <>
       <Header detail={detail} />
-      <HyperlaneSection detail={detail} />
+      <HyperlaneSection detail={detail} limit={Infinity} />
       <BypassSection system={detail.system.id} />
       <Section id="system.nebula" title={t("system.tabs.nebula")}>
         {detail.nebula ? (

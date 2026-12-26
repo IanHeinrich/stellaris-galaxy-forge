@@ -110,17 +110,19 @@ export interface BodyRead {
 
 /**
  * The body in its system's details, or what the page says while they are read; `settled` once
- * reading again won't list it: the read failed, or the details don't list the body.
+ * reading again won't list it: the details couldn't be read, or don't list the body.
  */
 export type Listed =
-  { details: SystemDetails; summary: PlanetSummary } | { waiting: string; settled: boolean };
+  | { details: SystemDetails; summary: PlanetSummary }
+  | { waiting: string; settled: boolean; unread?: Read<never> };
 
 /**
- * A source's answer: the body, the line to show while it waits, why it couldn't be read, or the
- * generic entity view.
+ * A source's answer: the body, the line to show while it waits, why it or its system's details
+ * couldn't be read, or the generic entity view.
  */
 export type BodyAnswer =
   | { read: BodyRead }
+  | { unread: Read<never> }
   | { waiting: string }
   | { refused: Read<unknown>; retry: () => void }
   | { generic: true };
@@ -322,7 +324,9 @@ function useScenarioRead(system: number, id: number, listed: Listed): BodyAnswer
     () => (summary === undefined ? null : summaryDataKeys(summary)),
     [summary],
   );
-  if ("waiting" in listed) return { waiting: listed.waiting };
+  if ("waiting" in listed) {
+    return listed.unread === undefined ? { waiting: listed.waiting } : { unread: listed.unread };
+  }
   if (target === null || rows === null || dataKeys === null) {
     return { waiting: t("entity.body_sources.reading_planet") };
   }

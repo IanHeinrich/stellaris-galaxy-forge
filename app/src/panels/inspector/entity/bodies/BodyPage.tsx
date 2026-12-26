@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ComponentType, type ReactNode } from "react";
+import { type ComponentType, type ReactNode } from "react";
 import type { Bounds } from "../../../../generated/Bounds";
 import { NULL_ID } from "../../../../generated/constants";
 import type { DocumentKind } from "../../../../generated/DocumentKind";
@@ -17,7 +17,6 @@ import type { Read } from "../../../../lib/read";
 import { documentCapabilities } from "../../../../lib/capabilities";
 import { bodyOrbit } from "../../../../lib/details/orbitIntent";
 import { hasLineOrbit } from "../../../../lib/details/orbitLines";
-import { useDetailsStore } from "../../../../store/detailsStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
@@ -30,6 +29,7 @@ import { Chip } from "../../../parts";
 import { EditBlock, EditKey, EditRow, TextField, ToggleField } from "../../../EditField";
 import { ReadLine } from "../../../ReadLine";
 import { useNamed } from "../../../useNamed";
+import { PageHead } from "../../PageHead";
 import { Empty, Properties, PropertyRow } from "../../parts";
 import { StarRowIcon } from "../../../StarIcon";
 import { NeverPlaced, StateValue } from "../../states";
@@ -37,7 +37,7 @@ import { READING_STARS } from "../../system/StarClassLine";
 import { PlanetIcon } from "../../PlanetIcon";
 import { PlanetSize } from "../../system/sections/bodies";
 import { BodyChips } from "./BodyChips";
-import { BODY_SOURCES, type BodyRead, type Listed } from "./bodySources";
+import { BODY_SOURCES, type BodyRead } from "./bodySources";
 import { EntityView } from "../EntityView";
 import { InitializerSource } from "../InitializerSource";
 import { OrbitBlock } from "./orbit/OrbitBlock";
@@ -53,6 +53,7 @@ import { PlanetClassField } from "./class/PlanetClassField";
 import { PlanetModifiers } from "./modifiers/PlanetModifiers";
 import { PlanetMoons } from "./orbit/PlanetMoons";
 import { RemovalAction } from "../RemovalAction";
+import { SystemContentsLine } from "../SystemContentsLine";
 import { PlanetLandscapeField } from "./class/PlanetLandscapeField";
 import { PlanetModelField } from "./class/PlanetModelField";
 import type { PlanetSectionProps } from "./planetSection";
@@ -68,6 +69,7 @@ import { SizeField } from "./class/SizeField";
 import { StarBlock } from "./class/StarBlock";
 import { useGivenNames } from "../../../useBodyName";
 import { usePlanetData } from "./usePlanetData";
+import { useListed } from "./useListed";
 import { useClassPreview } from "./class/useClassPreview";
 import "../entity.css";
 
@@ -121,8 +123,10 @@ function Head({
   const star = useIsStar(body);
   const t = useT();
   return (
-    <div className={`ins-head${star ? " ins-star-head" : " pl-head"}`}>
-      {body !== null &&
+    <PageHead
+      className={star ? "ins-star-head" : "pl-head"}
+      icon={
+        body !== null &&
         (star ? (
           own && <StarRowIcon view={own} />
         ) : (
@@ -131,14 +135,19 @@ function Head({
             sprite={planetClasses.get(body.class)?.icon_sprite}
             seed={body.id}
           />
-        ))}
-      <span className="name">{name}</span>
-      {id !== null && <span className="muted mono">#{id}</span>}
-      {body?.colonised && <Chip>{t("entity.body_page.colonised")}</Chip>}
-      {body !== null && <BodyChips body={body} />}
-      {neverSpawns(body?.spawn) && <NeverPlaced />}
-      {action}
-    </div>
+        ))
+      }
+      name={name}
+      id={id}
+      badges={
+        <>
+          {body?.colonised && <Chip>{t("entity.body_page.colonised")}</Chip>}
+          {body !== null && <BodyChips body={body} />}
+          {neverSpawns(body?.spawn) && <NeverPlaced />}
+        </>
+      }
+      action={action}
+    />
   );
 }
 
@@ -402,29 +411,6 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
   );
 }
 
-/** Body `id` in system `system`'s read details, asked for while the page is up. */
-function useListed(system: number, id: number): Listed {
-  const details = useDetailsStore((s) => s.details.get(system));
-  const failed = useDetailsStore((s) => s.failed.get(system));
-  const request = useDetailsStore((s) => s.request);
-  const version = useDetailsStore((s) => s.version);
-  const t = useT();
-  const reading = t("entity.body_page.reading_system");
-  const gone = t("entity.body_page.body_gone");
-  useEffect(() => {
-    if (system !== NULL_ID) request([system]);
-  }, [system, request, version]);
-  return useMemo(() => {
-    if (system === NULL_ID) return { waiting: gone, settled: true };
-    if (details === undefined) {
-      return { waiting: failed ?? reading, settled: failed !== undefined };
-    }
-    const summary = details.planets.find((p) => p.id === id);
-    if (summary === undefined) return { waiting: gone, settled: true };
-    return { details, summary };
-  }, [system, details, failed, id, reading, gone]);
-}
-
 /** The generic entity view of a save body whose page couldn't be read, under why it couldn't. */
 function RefusedBody({
   entry,
@@ -473,11 +459,15 @@ export function BodyPage({
   const answer = source.useRead(system, id, listed);
   if ("generic" in answer) return <EntityView entry={entry} />;
   if ("refused" in answer) return <RefusedBody entry={entry} id={id} {...answer} />;
-  if ("waiting" in answer) {
+  if ("waiting" in answer || "unread" in answer) {
     return (
       <>
         <Head name={entry.label} body={null} id={source.entityTabs ? id : null} />
-        <Empty>{answer.waiting}</Empty>
+        {"waiting" in answer ? (
+          <Empty>{answer.waiting}</Empty>
+        ) : (
+          <SystemContentsLine system={system} read={answer.unread} />
+        )}
       </>
     );
   }

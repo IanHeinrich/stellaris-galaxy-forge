@@ -36,8 +36,6 @@
   "flags.select.long": "Select systems with this flag",
   "flags.select.short": "Select",
   "flags.select.title": "Select every system with this flag",
-  "flags.show_all": "Show all {n}",
-  "flags.show_fewer": "Show fewer",
   "flags.spread.add_body": "Add {name} to each planet without it",
   "flags.spread.add_country": "Add {name} to each empire without it",
   "flags.spread.add_galaxy": "Add {name} to each galaxy without it",

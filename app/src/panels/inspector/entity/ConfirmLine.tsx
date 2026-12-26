@@ -1,15 +1,20 @@
 import { useT } from "../../../store/app/languageStore";
 
-/** What the game will take away for an edit waiting on the user, and the buttons that make it or drop it. */
+/**
+ * An edit waiting on the user: what the game will take away for it, and the buttons that make it or
+ * drop it. Its edge says whether it warns or only asks.
+ */
 export function ConfirmLine({
-  className,
+  tone = "warn",
+  className = "",
   warnings,
   confirmLabel,
   confirmDisabledReason,
   onConfirm,
   onCancel,
 }: {
-  className: string;
+  tone?: "warn" | "accent";
+  className?: string;
   warnings: readonly string[];
   confirmLabel: string;
   /** Why the confirm button can't be clicked yet; unset, it can. */
@@ -19,11 +24,11 @@ export function ConfirmLine({
 }) {
   const t = useT();
   return (
-    <div className={className} role="alert">
+    <div className={`confirm-line ${tone} ${className}`.trimEnd()} role="alert">
       {warnings.map((warning) => (
         <span key={warning}>{warning}</span>
       ))}
-      <span className="pl-dep-confirm-actions">
+      <span className="confirm-line-actions">
         <button
           type="button"
           className="dp-amount"

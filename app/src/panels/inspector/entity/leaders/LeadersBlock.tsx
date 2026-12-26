@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { LeaderView } from "../../../../generated/LeaderView";
 import { capabilityFor } from "../../../../lib/entities";
 import {
@@ -9,18 +9,16 @@ import {
   type LeaderData,
 } from "../../../../lib/leaders/leaders";
 import { leaderName } from "../../../../lib/names";
-import { valueOf } from "../../../../lib/read";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { leaderEntry, useInspectorStore } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/app/languageStore";
-import { retryPage, usePage } from "../../../../store/pages/usePage";
 import type { LeaderTarget } from "../../../../store/leaders/leaderPickerStore";
 import { useOpCheckStore } from "../../../../store/app/opCheckStore";
 import { EditBlock } from "../../../EditField";
-import { ReadLine } from "../../../ReadLine";
-import { FILTER_MIN, FilterField, Icon } from "../../../parts";
-import { DrillRow, Empty, Group } from "../../parts";
-import { FoldedRows } from "../FoldedRows";
+import { Icon } from "../../../parts";
+import { InspectorList, TALL_LIST_LIMIT } from "../../InspectorList";
+import { DrillRow } from "../../parts";
+import { PageBlock } from "../PageBlock";
 import { LEADER_PICKER } from "./LeaderPicker";
 import { EntityPicker } from "../picker/EntityPicker";
 import { useLeaderData } from "./useLeaderData";
@@ -73,37 +71,26 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
   const t = useT();
   const data = useLeaderData();
   const editable = useCanEdit("leader_roster");
-  const [query, setQuery] = useState("");
-  const listed = matchingLeaders(leaders, query, data);
-  const envoys = listed.filter(isEnvoy);
-  const others = listed.filter((leader) => !isEnvoy(leader));
   const order = leaders.map((leader) => leader.id);
-  const filtered = query.trim() !== "";
-  const row = (leader: LeaderView) => (
-    <LeaderRow key={leader.id} country={country} leader={leader} order={order} data={data} />
-  );
   return (
     <EditBlock title={t("entity.leaders.title", { count: String(leaders.length) })}>
       <div className="edit-wide">
-        {leaders.length > FILTER_MIN && (
-          <FilterField label={t("entity.leaders.filter")} value={query} onChange={setQuery} />
-        )}
-        {leaders.length > 0 && listed.length === 0 && (
-          <Empty>{t("entity.leaders.none_match")}</Empty>
-        )}
-        <FoldedRows list={others} row={row} />
-        {filtered && envoys.map(row)}
-        {!filtered && envoys.length > 0 && (
-          <Group
-            id="country.envoys"
-            title={t("entity.leaders.envoys")}
-            tail={String(envoys.length)}
-            folded
-          >
-            {envoys.map(row)}
-          </Group>
-        )}
-        {editable && <AddLeader country={country} />}
+        <InspectorList
+          id="country.leaders"
+          items={leaders}
+          itemKey={(leader) => leader.id}
+          limit={TALL_LIST_LIMIT}
+          filter={{
+            label: t("entity.leaders.filter"),
+            none: t("entity.leaders.none_match"),
+            pick: (items, query) => matchingLeaders(items, query, data),
+          }}
+          groups={[{ id: "envoys", title: t("entity.leaders.envoys"), folded: true, has: isEnvoy }]}
+          row={(leader) => (
+            <LeaderRow country={country} leader={leader} order={order} data={data} />
+          )}
+          add={editable && <AddLeader country={country} />}
+        />
       </div>
     </EditBlock>
   );
@@ -115,20 +102,17 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
  */
 export function LeadersBlock({ country }: { country: number }) {
   const t = useT();
-  const read = usePage("leaders", country);
   const editable = useCanEdit("leader_roster");
-  if (read.kind === "failed") {
-    return (
-      <ReadLine
-        read={read}
-        waiting=""
-        failed={(error) => t("entity.leaders.unreadable", { error })}
-        className="edit-note warn"
-        onRetry={retryPage("leaders", country)}
-      />
-    );
-  }
-  const leaders = valueOf(read);
-  if (leaders === null || (leaders.length === 0 && !editable)) return null;
-  return <Leaders country={country} leaders={leaders} />;
+  return (
+    <PageBlock
+      kind="leaders"
+      ask={country}
+      title={t("entity.leaders.heading")}
+      failed={(error) => t("entity.leaders.unreadable", { error })}
+    >
+      {(leaders) =>
+        leaders.length === 0 && !editable ? null : <Leaders country={country} leaders={leaders} />
+      }
+    </PageBlock>
+  );
 }

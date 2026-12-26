@@ -150,11 +150,27 @@ describe("a scenario system's scripts", () => {
     ).toHaveLength(4);
   });
 
+  it("lists the first eight of a kind, with a button for the rest under its heading", async () => {
+    await open("scenario");
+    const [own, ...others] = SYSTEM_SCRIPTS.rows;
+    const effects = Array.from({ length: 11 }, (_, i) => ({
+      ...others[0],
+      kind: "scripted_effect" as const,
+      pinned: false,
+      name: `fx_${i}`,
+    }));
+    holdPage("scripts", SYSTEM, { ...SYSTEM_SCRIPTS, rows: [own, ...effects] });
+    const html = overview();
+    expect(groups(html).slice(-1)).toEqual(["Scripted effects"]);
+    expect(html.match(/>fx_\d+</g)).toHaveLength(8);
+    expect(html).toContain(">Show 3 more</button>");
+  });
+
   it("says so when the backend stopped at its row limit", async () => {
     await open("scenario");
     holdPage("scripts", SYSTEM, { ...SYSTEM_SCRIPTS, truncated: true });
 
-    expect(overview()).toContain("showing the first 200");
+    expect(overview()).toContain(`showing the first ${SYSTEM_SCRIPTS.rows.length}`);
   });
 
   it("waits for the reading, says when nothing reaches the system, and reports a failure", async () => {

@@ -198,7 +198,7 @@ describe("a scenario body's page", () => {
     expect(row(html, "Orbit step")).toContain('From <span class="mono">@base_moon_distance</span>');
     expect(hintOf("Orbit step")).toBe("A value the game files define once and reuse.");
     expect(html).not.toContain("edit-field");
-    expect(html).not.toContain("pl-dep-remove");
+    expect(html).not.toContain("row-remove");
     expect(html).not.toContain("+ Add");
   });
 

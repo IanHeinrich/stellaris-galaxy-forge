@@ -29,7 +29,9 @@ import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import { useInspectorStore, wormholeEntry } from "../../../../store/inspectorStore";
 import { Chip, Icon, SourceChip } from "../../../parts";
-import { DrillLink, DrillRow, Empty, MoreButton, Section } from "../../parts";
+import { InspectorList } from "../../InspectorList";
+import { byText } from "../../listFilter";
+import { DrillLink, DrillRow, Empty, Section } from "../../parts";
 
 /** Where a scenario's prevented pairs are made, since the inspector makes none. */
 export const PREVENT_HINT: MessageKey = "system.lanes.prevent_hint";
@@ -142,7 +144,7 @@ function Prevented({ system, prevented }: { system: number; prevented: readonly 
   );
 }
 
-/** The hyperlanes leaving a system; hovering a row ghosts that lane on the map. */
+/** The hyperlanes leaving a system, the first `limit` of them; hovering a row ghosts that lane on the map. */
 export function HyperlaneSection({
   detail,
   limit,
@@ -156,7 +158,6 @@ export function HyperlaneSection({
   const { system, neighbours } = detail;
   const jumpTo = useEditorStore((s) => s.jumpTo);
   const setLanePreview = useMapChromeStore((s) => s.setLanePreview);
-  const setTab = useInspectorStore((s) => s.setTab);
   const canPrevent = useCanEdit("create_systems");
   const systems = useGalaxyStore((s) => s.systems);
   const waylines = useGalaxyStore((s) => s.waylines);
@@ -165,7 +166,8 @@ export function HyperlaneSection({
   const lanes = node?.lanes ?? [];
   const wayline = (other: number) =>
     waylines.some((w) => w.a === Math.min(system.id, other) && w.b === Math.max(system.id, other));
-  const shown = limit === undefined ? neighbours : neighbours.slice(0, limit);
+  const nameOf = (n: (typeof neighbours)[number]) =>
+    systems.has(n.id) ? displayName(n.name_key) : missingName("galactic_object", n.id);
   return (
     <Section
       id="system.hyperlanes"
@@ -177,49 +179,50 @@ export function HyperlaneSection({
         <Empty>{t("system.lanes.isolated")}</Empty>
       ) : (
         <>
-          {shown.map((n, i) => {
-            const mismatch = lanes.find((l) => l.to === n.id)?.stale ?? false;
-            const missing = !systems.has(n.id);
-            return (
-              <LaneRow
-                key={`${n.id}-${i}`}
-                className="ins-lane"
-                title={missing ? undefined : t("system.lanes.jump", { id: String(n.id) })}
-                onOpen={missing ? undefined : () => void jumpTo(n.id)}
-                onPointerEnter={() => setLanePreview([[system.id, n.id]])}
-                onPointerLeave={() => setLanePreview(null)}
-                name={
-                  <>
-                    {missing ? missingName("galactic_object", n.id) : displayName(n.name_key)}{" "}
-                    {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}{" "}
-                    {wayline(n.id) && (
-                      <Chip title={t("system.lanes.wayline_title")}>
-                        {t("system.lanes.wayline")}
+          <InspectorList
+            id="system.hyperlanes"
+            items={neighbours}
+            // A system can name another twice.
+            itemKey={(n, i) =>
+              neighbours.findIndex(({ id }) => id === n.id) === i ? n.id : `${n.id}-${i}`
+            }
+            limit={limit}
+            filter={{ pick: byText((n) => [nameOf(n)]) }}
+            row={(n) => {
+              const mismatch = lanes.find((l) => l.to === n.id)?.stale ?? false;
+              const missing = !systems.has(n.id);
+              return (
+                <LaneRow
+                  className="ins-lane"
+                  title={missing ? undefined : t("system.lanes.jump", { id: String(n.id) })}
+                  onOpen={missing ? undefined : () => void jumpTo(n.id)}
+                  onPointerEnter={() => setLanePreview([[system.id, n.id]])}
+                  onPointerLeave={() => setLanePreview(null)}
+                  name={
+                    <>
+                      {nameOf(n)} {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}{" "}
+                      {wayline(n.id) && (
+                        <Chip title={t("system.lanes.wayline_title")}>
+                          {t("system.lanes.wayline")}
+                        </Chip>
+                      )}
+                    </>
+                  }
+                >
+                  <span className="num">{n.length}</span>
+                  <span className="num">{n.distance === null ? "—" : n.distance.toFixed(1)}</span>
+                  <span className="num">
+                    {mismatch && (
+                      <Chip warn title={t("system.lanes.length_differs")}>
+                        !
                       </Chip>
                     )}
-                  </>
-                }
-              >
-                <span className="num">{n.length}</span>
-                <span className="num">{n.distance === null ? "—" : n.distance.toFixed(1)}</span>
-                <span className="num">
-                  {mismatch && (
-                    <Chip warn title={t("system.lanes.length_differs")}>
-                      !
-                    </Chip>
-                  )}
-                </span>
-                <CutLane a={system.id} b={n.id} missing={missing} />
-              </LaneRow>
-            );
-          })}
-          {shown.length < neighbours.length && (
-            <MoreButton
-              count={neighbours.length - shown.length}
-              where={t("system.lanes.where_more")}
-              onClick={() => setTab("lanes")}
-            />
-          )}
+                  </span>
+                  <CutLane a={system.id} b={n.id} missing={missing} />
+                </LaneRow>
+              );
+            }}
+          />
         </>
       )}
       {canPrevent && <Prevented system={system.id} prevented={node?.prevented ?? []} />}

@@ -170,17 +170,6 @@
   gap: 6px;
 }
 
-.pl-dep-confirm,
-.dp-confirm {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 8px;
-  font-size: var(--text-hint);
-  color: var(--warn);
-  border-left: 2px solid var(--warn);
-}
-
 .dp-confirm {
   margin: 0 0 4px;
 }

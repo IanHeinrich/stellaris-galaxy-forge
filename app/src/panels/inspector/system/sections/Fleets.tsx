@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { FleetSummary } from "../../../../generated/FleetSummary";
 import { fleetPowerClause, standsAlone } from "../../../../lib/details/fleets";
 import { capabilityFor, orderLabel } from "../../../../lib/entities";
@@ -6,12 +5,15 @@ import { templateName } from "../../../../lib/names";
 import { useCountryName } from "../../../../store/browserRows";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCanEdit } from "../../../../store/fileSessionStore";
+import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
 import { Icon } from "../../../parts";
-import { DrillRow, FocusButton, MoreButton, Section, Swatch } from "../../parts";
-import { fleetGlyph, fleetIconKeys, LIST_LIMIT, shipRole, shipSizeChips } from "../../rows";
+import { InspectorList } from "../../InspectorList";
+import { byText } from "../../listFilter";
+import { DrillRow, FocusButton, Section, Swatch } from "../../parts";
+import { fleetGlyph, fleetIconKeys, shipRole, shipSizeChips } from "../../rows";
 import { openRowMenu } from "../rowMenu";
 
 function FleetIcon({ fleet }: { fleet: FleetSummary }) {
@@ -75,17 +77,24 @@ export function FleetSection({
   fleets: FleetSummary[];
   system: number;
 }) {
-  const [all, setAll] = useState(false);
+  const t = useT();
+  const countryName = useGalaxyStore((s) => s.countryName);
   if (fleets.length === 0) return null;
-  const shown = all ? fleets : fleets.slice(0, LIST_LIMIT);
   return (
     <Section id={id} title={title} count={fleets.length}>
-      {shown.map((f) => (
-        <FleetRow key={f.id} fleet={f} system={system} />
-      ))}
-      {!all && fleets.length > LIST_LIMIT && (
-        <MoreButton count={fleets.length - LIST_LIMIT} onClick={() => setAll(true)} />
-      )}
+      <InspectorList
+        id={id}
+        items={fleets}
+        itemKey={(fleet) => fleet.id}
+        filter={{
+          label: t("system.fleets.filter"),
+          pick: byText((fleet) => [
+            templateName(fleet),
+            ...(fleet.owner === null ? [] : [countryName(fleet.owner)]),
+          ]),
+        }}
+        row={(fleet) => <FleetRow fleet={fleet} system={system} />}
+      />
     </Section>
   );
 }

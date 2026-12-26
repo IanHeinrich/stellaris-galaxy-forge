@@ -89,6 +89,35 @@ moves cut planets, and so changes the system a planet page's System field shows.
 objects) and `picker/`, the list and rows every picker is built from. What
 several subjects share stays at its root.
 
+Every page is made of the same parts, so a page holds only what is its own:
+
+- `inspector/PageHead.tsx` is the head: the name or the field that edits it, the id, icon and
+  badges, an action such as closing the page, and the line below. `HeadClose` is the ×.
+- `entity/ReadPage.tsx` is the frame of a page that is one read of its own (leader, species,
+  wormhole): its head stands while the rest is read, and says why when it can't be.
+- `entity/PageBlock.tsx` is a block that stands on a read of its own. When the read fails, the
+  block keeps its title, says why and has "Try again", and the rest of the page stays.
+  `entity/useSystemContents.ts` and `SystemContentsLine` do the same for a page that shows
+  part of its system's contents.
+- `inspector/parts.tsx` has `BlockTitle`, `SystemLinkRow` and the rows, sections and links, and
+  `entity/RowParts.tsx` has `RemoveButton` and `ConfirmLine`. `HoverRow.tsx` is a row with a
+  hover card.
+
+## Lists
+
+`inspector/InspectorList.tsx` draws every list of rows in the inspector. The caller gives the
+items, a key for each and what draws one, and may give a limit, a filter, groups and an Add
+button. It shows 8 rows (`TALL_LIST_LIMIT`, 5, for tall ones) and a button for the rest, and the
+filter from 10. A group has its own heading and button, and can start folded.
+
+`usePageFold` keeps what was opened, by page and list, through edits and the pages opened from it.
+Another document starts folded. A row that appears while the page is open is shown past the limit
+and scrolled to, so what was just added is in view. That goes by its key, so a key is the
+row's id and not its place in the list.
+
+`inspector/oneList.test.ts` fails on another list that cuts its rows short, and names the few that
+aren't rows.
+
 ## The body page
 
 `inspector/entity/bodies/BodyPage.tsx` is the one page for a planet, moon or star,

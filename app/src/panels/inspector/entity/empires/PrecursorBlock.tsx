@@ -249,7 +249,7 @@ function PrecursorFields({
       </EditBlock>
       {pending !== null && (
         <ConfirmLine
-          className="precursor-confirm"
+          tone="accent"
           warnings={[]}
           confirmLabel={t("entity.precursor.give", { name: pendingName })}
           confirmDisabledReason={blocked ?? undefined}

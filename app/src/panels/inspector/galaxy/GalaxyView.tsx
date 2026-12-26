@@ -40,8 +40,10 @@ import {
   setScenarioName,
 } from "./header";
 import { TextField } from "../../EditField";
+import { PageHead } from "../PageHead";
 import { Empty, Properties, PropertyRow, Section } from "../parts";
 import "./galaxy.css";
+import { RemoveButton } from "../entity/RowParts";
 import { listed } from "../../../lib/text";
 
 /** One header statement as the file writes it: its key, its raw text, and the way to drop it. */
@@ -57,15 +59,13 @@ function HeaderRow({ field }: { field: HeaderField }) {
         value={field.value}
         onCommit={(value) => applyOp(setHeaderField(field.key, value))}
       />
-      <button
-        type="button"
-        className="link"
-        title={t("galaxy.header.remove_label", { key: field.key })}
-        aria-label={t("galaxy.header.remove_label", { key: field.key })}
-        onClick={() => applyOp(removeHeaderField(field.key))}
-      >
-        ×
-      </button>
+      <RemoveButton
+        remove={{
+          title: t("galaxy.header.remove_label", { key: field.key }),
+          label: t("galaxy.header.remove_label", { key: field.key }),
+          run: () => applyOp(removeHeaderField(field.key)),
+        }}
+      />
     </div>
   );
 }
@@ -217,25 +217,21 @@ export function GalaxyView() {
   const seatsLine = paint ? seatSummaryLine(seatSummary(systems.values())) : null;
   const components = galaxyIslandCount(systems);
   if (galaxy === null) return <Empty>{t("galaxy.view.open_a_save")}</Empty>;
-  const head = (
-    <div className="ins-head">
-      <span className="name">{title ?? t("galaxy.view.default_title")}</span>
-    </div>
-  );
+  const name = title ?? t("galaxy.view.default_title");
   if (setup) {
     return (
       <div className="prep-setup">
-        {head}
+        <PageHead name={name} />
         <PrepareSection setup />
       </div>
     );
   }
   return (
     <>
-      {head}
-      <div className="ins-sub muted">
-        {meta === null ? DOCUMENT_KINDS[kind ?? "save"].noMetaLine : meta.version}
-      </div>
+      <PageHead
+        name={name}
+        sub={meta === null ? DOCUMENT_KINDS[kind ?? "save"].noMetaLine : meta.version}
+      />
       {ownHeader && <NameField header={header} />}
       {datable && meta !== null && <DateBlock date={meta.date} />}
       {settings !== null && <SaveSetupBlock settings={settings} />}

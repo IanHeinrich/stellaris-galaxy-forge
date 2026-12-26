@@ -28,6 +28,7 @@ import { useT } from "../../../../../store/app/languageStore";
 import { SelectField } from "../../../../chrome/tools/SelectField";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";
+import { RemoveButton } from "../../../entity/RowParts";
 import { FE_ZONE_CARD, FE_ZONE_LINE } from "./sectionCopy";
 
 export const KIND_HINT: MessageKey = "system.fe_zone.kind_hint";
@@ -207,15 +208,13 @@ function Connections({ system }: { system: SystemNode }) {
           >
             {names[i]}
           </button>
-          <button
-            type="button"
-            className="link"
-            aria-label={t("system.fe_zone.unlink", { name: names[i] })}
-            title={t("system.fe_zone.unlink", { name: names[i] })}
-            onClick={() => void unlinkFromFeZone(system.id, l.id)}
-          >
-            ×
-          </button>
+          <RemoveButton
+            remove={{
+              title: t("system.fe_zone.unlink", { name: names[i] }),
+              label: t("system.fe_zone.unlink", { name: names[i] }),
+              run: () => void unlinkFromFeZone(system.id, l.id),
+            }}
+          />
         </div>
       ))}
       <div className="ins-actions">

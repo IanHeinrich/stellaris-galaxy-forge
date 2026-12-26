@@ -7,6 +7,8 @@ import {
 } from "../../../../../lib/details/spawnFacts";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/app/languageStore";
+import { InspectorList } from "../../../InspectorList";
+import { byText } from "../../../listFilter";
 import { Section } from "../../../parts";
 import { MODIFIER_PICKER } from "./ModifierPicker";
 import { ModifierRowView } from "./ModifierRowView";
@@ -38,13 +40,18 @@ export function PlanetModifiers({ read, offers }: PlanetSectionProps) {
   return (
     <Section id="planet.modifiers" title={t("entity.modifiers.title")} count={modifiers.length}>
       {line !== null && <div className="muted ins-hint">{line}</div>}
-      {modifiers.map(({ row, ref }) => (
-        <ModifierRowView
-          key={row.key}
-          row={row}
-          onRemove={editable ? () => void target.edits.removeModifier(ref) : null}
-        />
-      ))}
+      <InspectorList
+        id="planet.modifiers"
+        items={modifiers}
+        itemKey={({ row }) => row.key}
+        filter={{ pick: byText(({ row }) => [row.view?.name ?? row.key]) }}
+        row={({ row, ref }) => (
+          <ModifierRowView
+            row={row}
+            onRemove={editable ? () => void target.edits.removeModifier(ref) : null}
+          />
+        )}
+      />
       <PoolLines
         pool={pool}
         stated={modifiers.length}

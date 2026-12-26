@@ -8,17 +8,15 @@ import {
   storedSections,
   type StoredRow,
 } from "../../../../lib/empires/storedResources";
-import { valueOf } from "../../../../lib/read";
 import { applyOp } from "../../../../store/editor/editorEdits";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { refKey, useInspectorStore } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/app/languageStore";
-import { retryPage, usePage } from "../../../../store/pages/usePage";
 import type { ResourceTarget } from "../../../../store/empires/resourcePickerStore";
 import { EditBlock, EditNote, EditRow, TextField } from "../../../EditField";
-import { ReadLine } from "../../../ReadLine";
 import { FILTER_MIN, FilterField } from "../../../parts";
 import { Empty, Group } from "../../parts";
+import { openPageFold } from "../../usePageFold";
+import { PageBlock } from "../PageBlock";
 import { EntityPicker } from "../picker/EntityPicker";
 import { ResourceIcon } from "../ResourceIcon";
 import { RESOURCE_PICKER } from "./ResourcePicker";
@@ -27,13 +25,6 @@ const MOD_GROUP = "country.mod_resources";
 
 /** An amount as the game's top bar shows it; the save keeps a fraction. */
 const whole = (amount: number) => Math.round(amount) || 0;
-
-/** Opens the fold of the mods' resources, which `Group` starts shut. */
-function openModGroup(country: number) {
-  const { groups, toggleGroup } = useInspectorStore.getState();
-  const key = `${MOD_GROUP}@${refKey({ kind: "country", id: country })}`;
-  if (groups[key] ?? true) toggleGroup(key, true);
-}
 
 function Rows({ country, held }: { country: number; held: readonly ResourceAmount[] }) {
   const t = useT();
@@ -54,7 +45,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
         setAsked(resource);
         const added = storedRows([], defs, [resource]).find((row) => row.resource === resource);
         if (added !== undefined && fromMod(added)) {
-          openModGroup(country);
+          openPageFold(MOD_GROUP);
           setQuery((typed) => (matchesStored(added, typed) ? typed : ""));
         }
       },
@@ -117,18 +108,14 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
 /** What an empire has stored of each resource; nothing for one that keeps none. */
 export function StoredResourcesBlock({ country }: { country: number }) {
   const t = useT();
-  const read = usePage("stored", country);
-  if (read.kind === "failed") {
-    return (
-      <ReadLine
-        read={read}
-        waiting=""
-        failed={(error) => t("entity.stored.unreadable", { error })}
-        className="edit-note warn"
-        onRetry={retryPage("stored", country)}
-      />
-    );
-  }
-  const held = valueOf(read);
-  return held === null ? null : <Rows country={country} held={held} />;
+  return (
+    <PageBlock
+      kind="stored"
+      ask={country}
+      title={t("entity.stored.title")}
+      failed={(error) => t("entity.stored.unreadable", { error })}
+    >
+      {(held) => <Rows country={country} held={held} />}
+    </PageBlock>
+  );
 }

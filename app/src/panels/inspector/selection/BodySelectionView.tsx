@@ -21,13 +21,11 @@ import {
 import { useSceneStore, type BodySelection } from "../../../store/sceneStore";
 import { ReadLine } from "../../ReadLine";
 import { useSystemBodyNamer } from "../../useBodyName";
+import { InspectorList } from "../InspectorList";
+import { byText } from "../listFilter";
+import { HeadClose, PageHead } from "../PageHead";
 import { DrillLink, Empty, Section } from "../parts";
 import { BodySelectionFields } from "./BodySelectionFields";
-
-/** Past this many bodies the list shows the first `FOLDED_SHOWN` and a line to show the rest. */
-const FOLD_PAST = 6;
-const FOLDED_SHOWN = 5;
-const FOLD_SECTION = "bodies.planets.all";
 
 /** Whether `a` and `b` hold the same ids. */
 function sameIds(a: readonly number[], b: readonly number[]): boolean {
@@ -80,15 +78,10 @@ function SelectedBody({
         </DrillLink>
         {children}
       </span>
-      <button
-        type="button"
-        className="link ins-close"
+      <HeadClose
         title={t("selection.bodies.remove", { name })}
-        aria-label={t("selection.bodies.remove", { name })}
-        onClick={() => toggleBody(system, id)}
-      >
-        ×
-      </button>
+        onClose={() => toggleBody(system, id)}
+      />
     </div>
   );
 }
@@ -142,16 +135,10 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
   const isCut = cut !== null && cut.from === system && sameIds(cut.planets, taken);
   const kind = useFileSessionStore((s) => s.kind);
   const editsBodies = useFileSessionStore((s) => documentCapabilities(s).edit_bodies);
-  const folded = useInspectorStore((s) => s.sections[FOLD_SECTION] ?? true);
-  const toggleSection = useInspectorStore((s) => s.toggleSection);
-  const foldable = selection.ids.length > FOLD_PAST;
-  const listed = foldable && folded ? selection.ids.slice(0, FOLDED_SHOWN) : selection.ids;
 
   return (
     <>
-      <div className="ins-head">
-        <span className="name">{t("counts.planet", { n: moving.length })}</span>
-      </div>
+      <PageHead name={t("counts.planet", { n: moving.length })} />
       <div className="ins-line muted">
         <span>{selectionLine(moving.length, moonsAlong, leaving)}</span>
       </div>
@@ -159,38 +146,26 @@ function SelectedBodies({ selection }: { selection: BodySelection }) {
         id="bodies.planets"
         title={t("selection.bodies.planets")}
         count={selection.ids.length}
-        action={
-          foldable && (
-            <button
-              type="button"
-              className="link"
-              onClick={() => toggleSection(FOLD_SECTION, true)}
-            >
-              {folded
-                ? t("selection.bodies.show_all", { count: String(selection.ids.length) })
-                : t("selection.bodies.show_fewer")}
-            </button>
-          )
-        }
       >
-        {listed.map((id) => {
-          const body = bodyOf(id);
-          return (
-            <SelectedBody key={id} system={system} id={id} name={nameOf(id)}>
-              {body !== undefined && (
-                <span className="muted">
-                  {" "}
-                  · {bodyNote(body, planets, nameOf, countryName, names)}
-                </span>
-              )}
-            </SelectedBody>
-          );
-        })}
-        {foldable && folded && (
-          <div className="ins-line muted">
-            {t("selection.bodies.and_more", { count: String(selection.ids.length - FOLDED_SHOWN) })}
-          </div>
-        )}
+        <InspectorList
+          id="bodies.planets"
+          items={selection.ids}
+          itemKey={(id) => id}
+          filter={{ pick: byText((id) => [nameOf(id)]) }}
+          row={(id) => {
+            const body = bodyOf(id);
+            return (
+              <SelectedBody system={system} id={id} name={nameOf(id)}>
+                {body !== undefined && (
+                  <span className="muted">
+                    {" "}
+                    · {bodyNote(body, planets, nameOf, countryName, names)}
+                  </span>
+                )}
+              </SelectedBody>
+            );
+          }}
+        />
       </Section>
       <Section id="bodies.actions" title={t("selection.bodies.actions")}>
         <div className="ins-bulk">
