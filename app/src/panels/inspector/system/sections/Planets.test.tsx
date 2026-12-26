@@ -8,7 +8,16 @@ import { useInspectorStore } from "../../../../store/inspectorStore";
 import { useMapChromeStore } from "../../../../store/mapChromeStore";
 import { bodyLayout } from "../../../../test/builders";
 import { drawnBy, lastDrawn } from "../../../../test/drawn";
-import { details, land, open, overview, planet, resetStores, SYSTEM } from "../../inspectorFixture";
+import {
+  details,
+  land,
+  open,
+  overview,
+  planet,
+  resetStores,
+  sections,
+  SYSTEM,
+} from "../../inspectorFixture";
 import { DrillRow } from "../../parts";
 
 bindStores();
@@ -68,6 +77,12 @@ describe("the Planets section", () => {
     await land(details({ planets: [planet(100, "Tarkin")] }));
     expect(overview()).toContain(decided);
     expect(overview()).not.toContain(add);
+
+    await open("scenario");
+    expect(overview()).not.toContain(decided);
+    await land(details());
+    expect(overview()).toContain(decided);
+    expect(sections(overview())).toContain("Planets");
   });
 
   it("opens a save body's page on its Overview, on the system that lists it", async () => {

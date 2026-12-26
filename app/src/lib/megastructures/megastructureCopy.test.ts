@@ -85,4 +85,36 @@ describe("typeChoices", () => {
       "Dyson Sphere: Initial — Stage 2 of 3",
     ]);
   });
+
+  it("heads each megastructure's stages with its name, told by their place alone", () => {
+    const rows = typeChoices(KINDS, "dyson_swarm_3", TYPES, NAMES).map((c) => [c.group, c.line]);
+    expect(rows).toEqual([
+      ["Dyson Swarm", "Stage 1 of 3: Constellation"],
+      ["Dyson Swarm", "Stage 2 of 3: Array"],
+      ["Dyson Swarm", "Stage 3 of 3: Finished"],
+      ["Dyson Sphere: Initial", "Stage 1 of 3: Site"],
+      ["Dyson Sphere: Initial", "Stage 2 of 3: Frame"],
+      ["Dyson Sphere: Initial", "Stage 3 of 3: Finished"],
+    ]);
+  });
+
+  it("lists a type the Add window leaves out last, under a heading only where the others have one", () => {
+    const names = new Map([...NAMES, ["dyson_sphere_disco", "Dyson Sphere: Disco"]]);
+    const last = (kinds: string[]) => {
+      const choices = typeChoices(kinds, kinds[0], TYPES, names);
+      return { ...choices[choices.length - 1], groups: new Set(choices.map((c) => c.group)).size };
+    };
+    const disco = {
+      key: "dyson_sphere_disco",
+      label: "Dyson Sphere: Disco",
+      line: "Dyson Sphere: Disco",
+    };
+    expect(last([...KINDS, "dyson_sphere_disco"])).toEqual({ ...disco, group: "Other", groups: 3 });
+    const swarm = KINDS.filter((key) => key.startsWith("dyson_swarm"));
+    expect(last([...swarm, "dyson_sphere_disco"])).toEqual({
+      ...disco,
+      group: undefined,
+      groups: 1,
+    });
+  });
 });

@@ -152,6 +152,9 @@ export function Header({ detail }: { detail: SystemDetail }) {
           />
         }
       />
+      {!renames && !system.added && (
+        <div className="ins-sub muted">{t("system.head.name_kept")}</div>
+      )}
       {system.name.key === "" && (
         <div className="ins-sub muted">{t("system.head.random_name_note")}</div>
       )}
@@ -231,14 +234,9 @@ function HeldSystemRemoval({ system }: { system: number }) {
 
 /** What every overview opens with: what the system is, where it sits, and its removal from a save. */
 export function OverviewHead({ detail }: { detail: SystemDetail }) {
-  const t = useT();
-  const renames = useCanEdit("rename_systems");
   return (
     <>
       <Header detail={detail} />
-      {!renames && !detail.system.added && (
-        <div className="ins-sub muted">{t("system.head.name_kept")}</div>
-      )}
       {detail.system.added && <AddedSystemBlock key={detail.system.id} system={detail.system} />}
       <OwnerBlock key={`owner-${detail.system.id}`} system={detail.system} />
       <PositionBlock system={detail.system} />

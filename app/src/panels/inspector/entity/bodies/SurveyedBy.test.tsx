@@ -79,7 +79,7 @@ describe("Surveyed by on a save body's page", () => {
     expect(ticks(closed)).toEqual([]);
 
     openSection();
-    expect(ticks(draw())).toEqual(["Terran Federation", "Blorg Commonality", "+ Tzynn Empire"]);
+    expect(ticks(draw())).toEqual(["+ Tzynn Empire", "Terran Federation", "Blorg Commonality"]);
 
     mockedIpc.applyOp.mockResolvedValue(editResult());
     tick("Tzynn Empire").onChange(false);
@@ -93,13 +93,13 @@ describe("Surveyed by on a save body's page", () => {
   });
 
   it("lists a surveyor the empire list leaves out, so its survey can be taken off", async () => {
-    await openWorld({ surveyed_by: 1, surveyors: [1, 40] });
+    await openWorld({ surveyed_by: 1, surveyors: [40, 1] });
     openSection();
     expect(ticks(draw())).toEqual([
-      "Terran Federation",
-      "Blorg Commonality",
       "+ Tzynn Empire",
       "+ #40",
+      "Terran Federation",
+      "Blorg Commonality",
     ]);
   });
 
