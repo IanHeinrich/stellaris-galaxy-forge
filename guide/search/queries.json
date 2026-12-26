@@ -278,6 +278,8 @@
   {"q": "is it a mod", "expect": "reference/faq#is-it-a-mod-do-i-need-to-subscribe"},
   {"q": "subscribe", "expect": "reference/faq#is-it-a-mod-do-i-need-to-subscribe"},
   {"q": "older version", "expect": "reference/versions"},
+  {"q": "colonies not shown", "expect": "reference/versions#edit-a-save-from-before-4-0"},
+  {"q": "can't be read", "expect": "safety/issues#part-of-the-save-can-t-be-read"},
   {"q": "wormhole place", "expect": "reference/faq#how-do-i-place-wormholes-myself"},
   {"q": "custom origins", "expect": "reference/faq#does-it-work-with-custom-origins"},
   {"q": "tomb world seat", "expect": "reference/faq#my-post-apocalyptic-seat-isn-t-a-tomb-world"},

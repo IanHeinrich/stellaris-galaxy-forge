@@ -6,71 +6,80 @@
 use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::keys;
-use crate::projections::galaxy::{Nebula, ProjectionError};
+use crate::projections::galaxy::{Nebula, ProjectionError, Skipped, UnreadExtent};
 use crate::projections::read;
-use crate::scan::Index;
 
-/// Every top-level `nebula` section, in file order.
-pub(super) fn extract(index: &Index, src: &[u8]) -> Result<Vec<Nebula>, ProjectionError> {
-    index
-        .sections_named(keys::NEBULA)
-        .map(|section| parse(section.stmt.slice(src)))
-        .collect()
-}
-
-/// The same, from the bytes currently standing for each of the document's nebula
-/// statements, which ops rewrite, erase and add to.
-pub(super) fn extract_current(doc: &Document) -> Result<Vec<Nebula>, ProjectionError> {
+/// Every top-level `nebula` section in file order, from the bytes currently standing for it,
+/// which ops rewrite, erase and add to. One that can't be read keeps its place, because an op
+/// and a system name a nebula by it.
+pub(super) fn extract(doc: &Document, skipped: &mut Skipped) -> Vec<Nebula> {
     let mut nebulae = Vec::new();
-    for &anchor in doc.nebulae() {
-        let buf = doc
-            .current(anchor)
-            .map_err(|e| ProjectionError::SectionField {
-                section: keys::NEBULA,
-                reason: e.to_string(),
-            })?;
-        nebulae.push(parse(buf)?);
-    }
-    Ok(nebulae)
-}
-
-/// `buf` is the whole `nebula={…}` statement.
-fn parse(buf: &[u8]) -> Result<Nebula, ProjectionError> {
-    let root = cst::parse(buf, 0).map_err(|source| ProjectionError::Section {
-        section: keys::NEBULA,
-        source,
-    })?;
-    let node = root
-        .children()
-        .first()
-        .ok_or_else(|| ProjectionError::SectionField {
+    for (at, &anchor) in doc.nebulae().iter().enumerate() {
+        let field = |reason: String| ProjectionError::EntityField {
             section: keys::NEBULA,
-            reason: "empty section".to_owned(),
-        })?;
-    extract_nebula(node, buf)
+            id: at as u64,
+            reason,
+        };
+        let read = doc.current(anchor).map_err(|e| field(e.to_string()));
+        let read = read.and_then(|buf| {
+            let root = cst::parse(buf, 0).map_err(|source| ProjectionError::Entity {
+                section: keys::NEBULA,
+                id: at as u64,
+                source,
+            })?;
+            let node = root.into_first_child();
+            Ok((node.ok_or_else(|| field("empty section".to_owned()))?, buf))
+        });
+        let nebula = match read {
+            Ok((node, src)) => {
+                let nebula = extract_nebula(&node, src);
+                let UnreadExtent { centre, radius } = &nebula.unplaced;
+                if let Some(reason) = centre.as_ref().or(radius.as_ref()) {
+                    let name = nebula.display_name();
+                    skipped.list_named(name, &nebula.systems, field(reason.clone()));
+                }
+                nebula
+            }
+            Err(error) => {
+                let reason = Some(error.reason().to_string());
+                skipped.list(error);
+                Nebula {
+                    unplaced: UnreadExtent {
+                        centre: reason.clone(),
+                        radius: reason,
+                    },
+                    ..Nebula::default()
+                }
+            }
+        };
+        nebulae.push(nebula);
+    }
+    nebulae
 }
 
 /// `node` is the `nebula=` statement of one section.
-fn extract_nebula(node: &Node, src: &[u8]) -> Result<Nebula, ProjectionError> {
-    let field = |reason: String| ProjectionError::SectionField {
-        section: keys::NEBULA,
-        reason,
+fn extract_nebula(node: &Node, src: &[u8]) -> Nebula {
+    let place = read::coordinate(node, src);
+    let radius = match node.find(keys::RADIUS, src) {
+        Some(_) => read::number(node, keys::RADIUS, src),
+        None => Ok(0.0),
     };
-    let (x, y) = read::coordinate(node, src).map_err(field)?;
-    let radius = read::scalar(node, keys::RADIUS, src)
-        .and_then(|s| s.parse().ok())
-        .unwrap_or(0.0);
     let systems = node
         .find_all(keys::GALACTIC_OBJECT, src)
         .filter_map(|n| n.scalar_str(src)?.parse().ok())
         .collect();
-    Ok(Nebula {
+    let (x, y) = *place.as_ref().unwrap_or(&(0.0, 0.0));
+    Nebula {
         name: read::name(node, src),
         x,
         y,
-        radius,
+        radius: *radius.as_ref().unwrap_or(&0.0),
         systems,
         turbulence: None,
         unread: None,
-    })
+        unplaced: UnreadExtent {
+            centre: place.err(),
+            radius: radius.err(),
+        },
+    }
 }

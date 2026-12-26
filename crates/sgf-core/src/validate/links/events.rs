@@ -193,7 +193,13 @@ pub(super) const PLACES: &[Place] = &[
     by_type("missions/#/scope/../id", SCOPES, Unknown),
     one("contracts/available", Table::Mission, Taken),
     one("contracts/in_progress", Table::Mission, Taken),
+    one(
+        "country/#/modules/standard_shroud_module/patron_relations",
+        Table::PatronRelation,
+        Taken,
+    ),
     one("patron_relations/#/owner", Table::Country, Taken),
+    one("patron_relations/#/leaders", Table::Leader, Taken),
     by_type(
         "planets/planet/#/delayed_event/scope/../id",
         SCOPES,

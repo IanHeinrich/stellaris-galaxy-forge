@@ -313,6 +313,7 @@
   "errors.op.prevent_exists": "The lane between {a} and {b} is already prevented.",
   "errors.op.prevent_linked": "There's a lane between {a} and {b}. Remove it before you prevent the pair.",
   "errors.op.random_value_out_of_range": "Random value {value} is too high. A Paint a Galaxy seat takes one below {most}.",
+  "errors.op.relies_on_unread": "Can't do this while part of the save can't be read: {entry}.",
   "errors.op.ring_not_allowed": "Can't give {what} a ring.",
   "errors.op.ring_segment": "Can't move or copy {body} on its own, because it's part of a ring world.",
   "errors.op.scripted_spawn": "Can't set the spawn weight of {system} to a number, because a script sets it. Change its spawn kind instead.",

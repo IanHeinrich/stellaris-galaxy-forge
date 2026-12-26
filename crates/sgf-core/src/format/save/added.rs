@@ -8,7 +8,7 @@
 //! bytes cannot say are kept beside them: the construction an added megastructure row was
 //! written with, by its slot, and the [`Marks`] adds left on other things.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
 use crate::cst::Node;
 use crate::document::Document;
@@ -17,11 +17,13 @@ use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{Appended, entity_id, read_appended};
 use crate::format::save::entity_at;
 use crate::format::save::marks::Marks;
+use crate::format::save::searched;
 use crate::keys;
 use crate::ops::MegastructureConstruction;
 use crate::overlay::{Anchor, Overlay};
-use crate::projections::galaxy::ProjectionError;
+use crate::projections::galaxy::{ProjectionError, Skipped};
 use crate::scan::{self, Index};
+use crate::validate::links;
 
 /// The id-keyed tables an op adds entities to: an entity kind's, or the ambient objects,
 /// the dig sites of `archaeological_sites.sites`, the bypasses, the orbit lines and the queues
@@ -102,6 +104,40 @@ impl Table {
 impl From<EntityKind> for Table {
     fn from(kind: EntityKind) -> Self {
         Self::Entity(kind)
+    }
+}
+
+impl From<EntityKind> for links::Table {
+    fn from(kind: EntityKind) -> Self {
+        match kind {
+            EntityKind::System => Self::System,
+            EntityKind::Planet => Self::Planet,
+            EntityKind::Colony => Self::Colony,
+            EntityKind::Fleet => Self::Fleet,
+            EntityKind::Ship => Self::Ship,
+            EntityKind::Starbase => Self::Starbase,
+            EntityKind::Megastructure => Self::Megastructure,
+            EntityKind::Country => Self::Country,
+            EntityKind::PopGroup => Self::PopGroup,
+            EntityKind::Sector => Self::Sector,
+            EntityKind::Deposit => Self::Deposit,
+            EntityKind::Wormhole => Self::Wormhole,
+            EntityKind::Leader => Self::Leader,
+            EntityKind::Species => Self::Species,
+        }
+    }
+}
+
+impl From<Table> for links::Table {
+    fn from(table: Table) -> Self {
+        match table {
+            Table::Entity(kind) => kind.into(),
+            Table::AmbientObject => Self::AmbientObject,
+            Table::DigSite => Self::Site,
+            Table::Bypass => Self::Bypass,
+            Table::OrbitalLine => Self::OrbitalLine,
+            Table::ConstructionQueue => Self::Queue,
+        }
     }
 }
 
@@ -280,6 +316,7 @@ pub(crate) fn rows_where(
     table: Table,
     keep: impl Fn(&[u8]) -> bool,
 ) -> Result<Vec<Row<'_>>, ProjectionError> {
+    searched::note(table.into());
     let mut rows = Vec::new();
     for (id, anchor) in statements(doc, table)? {
         if doc.current(anchor).is_ok_and(|bytes| !keep(bytes)) {
@@ -290,20 +327,31 @@ pub(crate) fn rows_where(
     Ok(rows)
 }
 
-/// What `read` makes of each of [`rows`] by id, one row parsed at a time: all of a table's
-/// trees together can take many times the memory of the save.
-pub(crate) fn read_rows<T>(
-    doc: &Document,
+/// Hand `read` each of [`rows`] that can be read, with the list `skipped` the others go in. One
+/// row is parsed at a time: all of a table's trees together can take many times the memory of the
+/// save.
+pub(crate) fn each_row<'d>(
+    doc: &'d Document,
     table: Table,
-    read: impl Fn(&Row<'_>) -> Option<T>,
-) -> Result<HashMap<u32, T>, ProjectionError> {
-    let mut found = HashMap::new();
-    for (id, anchor) in statements(doc, table)? {
-        if let Some(made) = row_at(doc, table, id, anchor)?.as_ref().and_then(&read) {
-            found.insert(id, made);
+    skipped: &mut Skipped,
+    mut read: impl FnMut(Row<'d>, &mut Skipped),
+) {
+    for (id, anchor) in skipped.keep(statements(doc, table)).unwrap_or_default() {
+        if let Some(row) = skipped.keep(row_at(doc, table, id, anchor)).flatten() {
+            read(row, skipped);
         }
     }
-    Ok(found)
+}
+
+/// The [`rows`] that can be read; the others are listed in `skipped`.
+pub(crate) fn readable_rows<'d>(
+    doc: &'d Document,
+    table: Table,
+    skipped: &mut Skipped,
+) -> Vec<Row<'d>> {
+    let mut rows = Vec::new();
+    each_row(doc, table, skipped, |row, _| rows.push(row));
+    rows
 }
 
 /// The id and anchor of each statement of `table` in file order, unparsed: each one loaded
@@ -349,7 +397,7 @@ pub(crate) fn row(
 }
 
 /// The entity `anchor` holds, when it is row `id` of `table`.
-fn row_at(
+pub(crate) fn row_at(
     doc: &Document,
     table: Table,
     id: u32,

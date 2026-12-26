@@ -44,7 +44,7 @@ use crate::message::MessageArg;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::named;
 use crate::ops::rules::{BodyWord, with_parts};
-use crate::ops::{Op, OpError, Plan, StarEdit};
+use crate::ops::{Op, OpError, Plan, StarEdit, plan_one};
 use crate::projections::geometry::{
     Body, angle_about, descendants, drawn_radius, normalised, point, system_reach,
 };
@@ -352,7 +352,7 @@ pub(crate) fn check(
 ) -> PlanetMoveCheck {
     let refusal = member_ops(s, planets, to, at).and_then(|ops| {
         ops.iter()
-            .try_for_each(|op| s.format().write(&mut Plan::new(), s, op).map(drop))
+            .try_for_each(|op| plan_one(&mut Plan::new(), s, op).map(drop))
     });
     match refusal {
         Ok(()) => PlanetMoveCheck {

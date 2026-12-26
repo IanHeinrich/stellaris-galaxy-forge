@@ -10,11 +10,11 @@ use std::str::FromStr;
 use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Row, Table, read_rows, row};
+use crate::format::save::added::{Row, Table, each_row, row};
 use crate::format::save::entity_at;
 use crate::keys;
 use crate::overlay::Anchor;
-use crate::projections::galaxy::{FlagRef, ProjectionError};
+use crate::projections::galaxy::{FlagRef, ProjectionError, Skipped};
 use crate::projections::name::NameTemplate;
 use crate::scan::{Entity, Section, Value};
 use crate::views::{Flag, FlagValue};
@@ -49,6 +49,15 @@ pub(crate) fn text(node: &Node, key: &str, src: &[u8]) -> String {
 pub(crate) fn required<T: FromStr>(node: &Node, key: &str, src: &[u8]) -> Result<T, String> {
     let text = scalar(node, key, src).ok_or_else(|| format!("missing {key}"))?;
     text.parse().map_err(|_| format!("{key} is not a number"))
+}
+
+/// [`required`] for a number that stands for a place or a distance: `nan` and `inf` are none.
+pub(crate) fn number(node: &Node, key: &str, src: &[u8]) -> Result<f64, String> {
+    let number: f64 = required(node, key, src)?;
+    match number.is_finite() {
+        true => Ok(number),
+        false => Err(format!("{key} is not a number")),
+    }
 }
 
 /// The scalar items of the list block `node.<key>`, skipping anything that is not a `u32`.
@@ -168,7 +177,9 @@ pub(crate) fn coordinate(node: &Node, src: &[u8]) -> Result<(f64, f64), String> 
         scalar(coord, key, src)
             .ok_or_else(|| format!("missing {}.{key}", keys::COORDINATE))?
             .parse()
-            .map_err(|_| format!("{}.{key} is not a number", keys::COORDINATE))
+            .ok()
+            .filter(|axis: &f64| axis.is_finite())
+            .ok_or_else(|| format!("{}.{key} is not a number", keys::COORDINATE))
     };
     Ok((axis(keys::X)?, axis(keys::Y)?))
 }
@@ -285,19 +296,12 @@ pub(crate) struct RawCountry {
 }
 
 /// Every `country` entity as it now stands, in file order.
-pub(crate) fn countries(doc: &Document) -> Result<Vec<RawCountry>, ProjectionError> {
+pub(crate) fn countries(doc: &Document, skipped: &mut Skipped) -> Vec<RawCountry> {
     let mut countries = Vec::new();
-    for entity in doc.index().entities(keys::COUNTRY) {
-        let anchor = Anchor::Original(entity.stmt);
-        let Some((node, src)) = current_entity(doc, keys::COUNTRY, entity.id, anchor)? else {
-            continue;
-        };
-        let Ok(id) = u32::try_from(entity.id) else {
-            continue;
-        };
-        countries.push(country(id, &node, src));
-    }
-    Ok(countries)
+    each_row(doc, EntityKind::Country.into(), skipped, |row, _| {
+        countries.push(country(row.id, &row.node, row.src));
+    });
+    countries
 }
 
 /// Where `flag.colors` keeps the map border and fill (4.5): after the four flag colours.
@@ -398,10 +402,12 @@ pub(crate) struct RawStation {
 }
 
 /// Starbase id → its entry as it now stands, from `starbase_mgr.starbases`.
-pub(crate) fn stations(doc: &Document) -> Result<HashMap<u32, RawStation>, ProjectionError> {
-    read_rows(doc, Table::Entity(EntityKind::Starbase), |row| {
-        Some(raw_station(row))
-    })
+pub(crate) fn stations(doc: &Document, skipped: &mut Skipped) -> HashMap<u32, RawStation> {
+    let mut stations = HashMap::new();
+    each_row(doc, EntityKind::Starbase.into(), skipped, |row, _| {
+        stations.insert(row.id, raw_station(&row));
+    });
+    stations
 }
 
 /// Starbase `id`'s entry as it now stands; `None` when the save holds no such starbase.

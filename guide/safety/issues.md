@@ -115,6 +115,37 @@ If you didn't expect this,
 [report a bug](../reference/report-a-bug.md) with that
 save and the issue's text.
 
+### Part of the save can't be read
+
+Load the save in Stellaris and save it again there, then open the new
+save. This part is damaged, or written in a way Galaxy Forge doesn't know.
+The map and the pages leave it out and show the rest, and it stays in the
+file as it was. If the issue is still there after that,
+[report a bug](../reference/report-a-bug.md) with the save.
+
+You can edit everything that doesn't depend on the part. An edit that does
+is refused. While a system can't be read, for example, you can draw
+hyperlanes between the others and rename them, but you can't move or delete
+one.
+
+Deleting something, moving a fleet or giving something to another empire
+needs every entry that could name it. You can't delete a fleet while a
+planet or an empire can't be read, for example.
+
+A planet or nebula cloud that can't be read holds back fewer moves. You
+can't move its own system into or out of a nebula, and the other systems
+move as usual.
+
+While one of a system's hyperlanes can't be read, you can't remove
+hyperlanes from that system or its neighbours.
+
+A system whose position can't be read stands at the galaxy's centre. Move
+it to give it a new position. Until then it gets no new hyperlanes, and you
+can't move the other systems or change a nebula.
+
+A nebula whose position or radius can't be read holds back the same moves
+until you move it or set its radius.
+
 ## Positions and space
 
 ### System far outside the galaxy edge

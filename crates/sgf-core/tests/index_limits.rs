@@ -8,6 +8,7 @@ use sgf_core::entity::{EntityAddr, EntityKind, get_entity};
 use sgf_core::ops::Op;
 use sgf_core::scan::{self, Value};
 use sgf_core::session::{Session, SessionError};
+use sgf_core::validate::IssueCode;
 use sgf_core::views::FlagValue;
 
 use crate::common::SAMPLE;
@@ -75,8 +76,11 @@ fn sample_with(section: &str, text: &str) -> Document {
 }
 
 /// Open `doc`, report it to the app and read the page of entity 0 of `kind`, on the smallest
-/// stack.
-fn open_on_a_small_stack(doc: Document, kind: EntityKind) -> Result<(), SessionError> {
+/// stack. Returns what the issues say of the entries that can't be read.
+fn open_on_a_small_stack(
+    doc: Document,
+    kind: EntityKind,
+) -> Result<Result<Vec<String>, String>, SessionError> {
     std::thread::Builder::new()
         .stack_size(SMALLEST_STACK)
         .spawn(move || {
@@ -84,9 +88,19 @@ fn open_on_a_small_stack(doc: Document, kind: EntityKind) -> Result<(), SessionE
             let opened = session.open_result().expect("report");
             serde_json::to_string(&opened).expect("serialise");
             let addr = EntityAddr { kind, id: 0 };
-            let page = get_entity(session.doc(), addr, &[]).expect("the page");
-            serde_json::to_string(&page).expect("serialise");
-            Ok(())
+            let unread: Vec<String> = opened
+                .issues
+                .iter()
+                .filter(|issue| issue.code == IssueCode::EntrySkipped)
+                .map(|issue| issue.message.to_string())
+                .collect();
+            Ok(match get_entity(session.doc(), addr, &[]) {
+                Ok(page) => {
+                    serde_json::to_string(&page).expect("serialise");
+                    Ok(unread)
+                }
+                Err(refused) => Err(format!("{}; {refused}", unread.join("; "))),
+            })
         })
         .unwrap()
         .join()
@@ -95,9 +109,10 @@ fn open_on_a_small_stack(doc: Document, kind: EntityKind) -> Result<(), SessionE
 
 /// Open the sample with blocks `depth` deep inside its first system, whose own block is the
 /// first level.
-fn open_nested(depth: usize) -> Result<(), SessionError> {
+fn open_nested(depth: usize) -> Result<Vec<String>, String> {
     let nest = ["x={".repeat(depth - 1), "}".repeat(depth - 1)].concat();
-    open_on_a_small_stack(sample_with("galactic_object", &nest), EntityKind::System)
+    let nested = sample_with("galactic_object", &nest);
+    open_on_a_small_stack(nested, EntityKind::System).expect("open")
 }
 
 #[test]
@@ -112,9 +127,11 @@ fn a_name_nested_as_deep_as_blocks_may_be_opens() {
     ]
     .concat();
     let system = sample_with("galactic_object", &name);
-    open_on_a_small_stack(system, EntityKind::System).expect("open a system so named");
+    let opened = open_on_a_small_stack(system, EntityKind::System);
+    assert_eq!(opened.expect("open a system so named"), Ok(Vec::new()));
     let country = sample_with("country", &name);
-    open_on_a_small_stack(country, EntityKind::Country).expect("open an empire so named");
+    let opened = open_on_a_small_stack(country, EntityKind::Country);
+    assert_eq!(opened.expect("open an empire so named"), Ok(Vec::new()));
 }
 
 #[test]
@@ -172,14 +189,16 @@ fn an_edit_of_a_planet_past_a_limit_says_why_in_the_players_words() {
 }
 
 #[test]
-fn blocks_nested_to_the_limit_open_and_deeper_ones_are_refused_not_a_crash() {
-    open_nested(DEEPEST).expect("open");
+fn blocks_nested_to_the_limit_are_read_and_a_system_with_deeper_ones_is_an_issue_not_a_crash() {
+    assert_eq!(open_nested(DEEPEST), Ok(Vec::new()));
+    let nested = "its blocks are nested far deeper than the game writes them, so it may be damaged \
+                  or made to crash the app";
     for depth in [DEEPEST + 1, 200_000] {
-        let refused = open_nested(depth).expect_err("refused");
         assert_eq!(
-            refused.to_string(),
-            "galactic_object 0: its blocks are nested far deeper than the game writes them, so \
-             it may be damaged or made to crash the app"
+            open_nested(depth),
+            Err(format!(
+                "system 0 can't be read: {nested}; system 0: {nested}"
+            ))
         );
     }
 }

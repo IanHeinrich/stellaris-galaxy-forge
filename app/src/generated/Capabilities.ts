@@ -17,6 +17,12 @@ empires: boolean,
  */
 details: boolean, 
 /**
+ * The pages of systems and planets show colonies and their pops, which bodies are moons,
+ * rings, and which fleets are military. A save from before 4.0 has them, and they aren't
+ * read.
+ */
+colonies: boolean, 
+/**
  * Lanes carry a `length`, so the length ops and the stale-lane marks apply.
  */
 lane_lengths: boolean, nebulae: boolean, 

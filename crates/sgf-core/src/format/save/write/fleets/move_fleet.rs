@@ -254,7 +254,8 @@ fn place_at(at: &Node, src: &[u8]) -> Option<Point> {
 
 /// The system closest to the point `at` of the galaxy, the lower id on a tie, and not `but`.
 fn nearest_system(s: &Session, at: (f64, f64), but: Option<u32>) -> Option<u32> {
-    let systems = s.graph.systems.values().filter(|to| Some(to.id) != but);
+    let systems = s.graph.systems.values();
+    let systems = systems.filter(|to| to.knows_place() && Some(to.id) != but);
     systems
         .map(|to| ((to.x - at.0).hypot(to.y - at.1), to.id))
         .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))

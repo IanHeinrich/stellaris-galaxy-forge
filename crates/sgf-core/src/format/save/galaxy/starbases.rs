@@ -14,7 +14,7 @@ use crate::format::save::records_in;
 use crate::keys;
 use crate::ops::Subject;
 use crate::overlay::Anchor;
-use crate::projections::galaxy::{Owners, ProjectionError, Station};
+use crate::projections::galaxy::{Owners, ProjectionError, Skipped, Station};
 use crate::projections::read::{self, RawCountry};
 
 /// Ship `ship`, a starbase's `station`, as its entity now stands, with its bytes; `None`
@@ -36,26 +36,40 @@ fn station_of(doc: &Document, ship: u32) -> Result<Station, ProjectionError> {
     Ok(Station { ship, fleet })
 }
 
-/// Starbase `starbase`'s station as its entry now names it.
-pub(crate) fn station(doc: &Document, starbase: u32) -> Result<Option<Station>, ProjectionError> {
-    let ship = row(doc, Table::Entity(EntityKind::Starbase), starbase)?
-        .and_then(|row| read::scalar_u32(&row.node, keys::STATION, row.src));
-    ship.map(|ship| station_of(doc, ship)).transpose()
+/// The ship that starbase `starbase`'s entry now names as its station.
+fn station_named(doc: &Document, starbase: u32) -> Result<Option<u32>, ProjectionError> {
+    let row = row(doc, Table::Entity(EntityKind::Starbase), starbase)?;
+    Ok(row.and_then(|row| read::scalar_u32(&row.node, keys::STATION, row.src)))
+}
+
+/// The fleet of the ship that is starbase `starbase`'s station.
+pub(crate) fn station_fleet(doc: &Document, starbase: u32) -> Result<Option<u32>, ProjectionError> {
+    let Some(ship) = station_named(doc, starbase)? else {
+        return Ok(None);
+    };
+    Ok(station_of(doc, ship)?.fleet)
+}
+
+/// Ship `ship`'s station, in no fleet when the ship can't be read, which is listed in `skipped`.
+fn readable_station(doc: &Document, ship: u32, skipped: &mut Skipped) -> Station {
+    skipped
+        .keep(station_of(doc, ship))
+        .unwrap_or(Station { ship, fleet: None })
 }
 
 /// Everything a save's owners resolve through, as the document stands.
-pub(super) fn owners(doc: &Document, countries: &[RawCountry]) -> Result<Owners, ProjectionError> {
+pub(super) fn owners(doc: &Document, countries: &[RawCountry], skipped: &mut Skipped) -> Owners {
     let fleets = countries
         .iter()
         .map(|c| (c.id, c.owned_fleets.clone()))
         .collect();
     let mut stations = HashMap::new();
-    for (starbase, raw) in read::stations(doc)? {
+    for (starbase, raw) in read::stations(doc, skipped) {
         if let Some(ship) = raw.ship {
-            stations.insert(starbase, station_of(doc, ship)?);
+            stations.insert(starbase, readable_station(doc, ship, skipped));
         }
     }
-    Ok(Owners::new(sector_owners(doc)?, fleets, stations))
+    Owners::new(sector_owners(doc, skipped), fleets, stations)
 }
 
 /// Read again the sectors and stations among `touched`, whose countries' fleets are already
@@ -65,14 +79,16 @@ pub(super) fn refresh_owners(
     owners: &mut Owners,
     doc: &Document,
     touched: &[Subject],
-) -> Result<(), ProjectionError> {
+    skipped: &mut Skipped,
+) {
     if records_in(doc, touched, keys::SECTORS).next().is_some() {
-        owners.sectors = sector_owners(doc)?;
+        skipped.forget(keys::SECTORS);
+        owners.sectors = sector_owners(doc, skipped);
     }
     let mut stale = ids_in(doc, touched, keys::STARBASE_MGR);
     // An added row taken back leaves no id in its slot.
     if records_in(doc, touched, keys::STARBASE_MGR).any(Anchor::is_inserted)
-        && let Some(loaded) = doc.inner_index(keys::STARBASE_MGR)?
+        && let Some(loaded) = skipped.keep(doc.inner_index(keys::STARBASE_MGR)).flatten()
     {
         let known = owners.stations.keys().copied();
         stale.extend(known.filter(|&id| loaded.entity(keys::STARBASES, u64::from(id)).is_none()));
@@ -86,15 +102,18 @@ pub(super) fn refresh_owners(
             .map(|(&starbase, _)| starbase),
     );
     for &starbase in &stale {
-        match station(doc, starbase)? {
-            Some(station) => owners.stations.insert(starbase, station),
+        skipped.forget_entry(keys::STARBASE_MGR, starbase);
+        match skipped.keep(station_named(doc, starbase)).flatten() {
+            Some(ship) => {
+                let station = readable_station(doc, ship, skipped);
+                owners.stations.insert(starbase, station)
+            }
             None => owners.stations.remove(&starbase),
         };
     }
     if !stale.is_empty() || touched.iter().any(|s| matches!(s, Subject::Country(_))) {
         owners.derive_starbases();
     }
-    Ok(())
 }
 
 /// The ids of the records of `section` among `touched`, as loaded and as they now stand: a

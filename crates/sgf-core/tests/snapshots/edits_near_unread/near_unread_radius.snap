@@ -1,0 +1,126 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+MoveNebula { index: 0, x: -323.08, y: 6.0 }
+  Moved Yothmore Shroud to (-323.08, 6); its radius now covers 3 systems (was 3)
+  -  y=-4.46
+  +  y=6
+
+SetNebulaRadius { index: 0, radius: 10.0 }
+  Set Yothmore Shroud radius to 10; 2 systems left
+  - radius=wide
+  - galactic_object=166
+  + radius=10
+  - galactic_object=337
+  -  ambient_object=
+  -  {
+  -   258 
+  -  }
+  -  timed_modifier=
+  -  {
+  -   items=
+  -   {
+  -    
+  -    {
+  -     modifier="nebula_cloaking"
+  -     days=-1
+  -    }
+  - 
+  -   }
+  -  }
+  -  ambient_object=
+  -  {
+  -   251 
+  -  }
+  -  timed_modifier=
+  -  {
+  -   items=
+  -   {
+  -    
+  -    {
+  -     modifier="nebula_cloaking"
+  -     days=-1
+  -    }
+  - 
+  -   }
+  -  }
+  - 251=
+  - {
+  -  coordinate=
+  -  {
+  -   x=0
+  -   y=0
+  -   origin=337
+  -   randomized=no
+  -  }
+  -  data="nebula_2"
+  -  properties=
+  -  {
+  -   coordinate=
+  -   {
+  -    x=12.29
+  -    y=16.29
+  -    origin=337
+  -    randomized=no
+  -   }
+  -   attach=
+  -   {
+  -    type=10
+  -    id=4294967295
+  -   }
+  -   offset=
+  -   {
+  -    0 0 0 
+  -   }
+  -   scale=1
+  -   entity_face_object=
+  -   {
+  -    type=10
+  -    id=4294967295
+  -   }
+  -   appear_state=""
+  -  }
+  - }
+  + 251=none
+  - 258=
+  - {
+  -  coordinate=
+  -  {
+  -   x=0
+  -   y=0
+  -   origin=166
+  -   randomized=no
+  -  }
+  -  data="nebula_1"
+  -  properties=
+  -  {
+  -   coordinate=
+  -   {
+  -    x=14.27
+  -    y=18.27
+  -    origin=166
+  -    randomized=no
+  -   }
+  -   attach=
+  -   {
+  -    type=10
+  -    id=4294967295
+  -   }
+  -   offset=
+  -   {
+  -    0 0 0 
+  -   }
+  -   scale=1
+  -   entity_face_object=
+  -   {
+  -    type=10
+  -    id=4294967295
+  -   }
+  -   appear_state=""
+  -  }
+  - }
+  + 258=none
+
+MoveSystem { system: 166, x: -200.0, y: 0.0 }
+  refused: Can't do this while part of the save can't be read: nebula Yothmore Shroud.

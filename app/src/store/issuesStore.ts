@@ -5,9 +5,13 @@ import { sameMessage, type AppIssue, type AppIssueCode, type NoteCode } from "..
 /** Which issues the tab lists: the ones an edit introduced, the ones the save arrived with, or both. */
 export type IssueFilter = "new" | "baseline" | "all";
 
-/** What makes two reports the same issue across edits: the code and the systems it names. */
+/**
+ * What makes two reports the same issue across edits: the code and the systems it names, and for
+ * an entry that can't be read its text, since several can name the same systems or none.
+ */
 export function issueKey(issue: AppIssue): string {
-  return `${issue.code}:${issue.systems.join(",")}`;
+  const key = `${issue.code}:${issue.systems.join(",")}`;
+  return issue.code === "entry_skipped" ? `${key}:${JSON.stringify(issue.message)}` : key;
 }
 
 export interface IssuesState {

@@ -212,19 +212,24 @@ fn a_planet_naming_one_row_the_old_way_keeps_the_form() {
     round_trip(stale(), to_body(1, 514));
 }
 
-/// A row's id is listed from 4.6, whatever the minor version's digits.
+/// A row's id is listed when another planet of the save lists one. A save with none lists it from
+/// 4.6, whatever the minor version's digits.
 #[test]
-fn the_saves_version_picks_the_form() {
-    for (version, listed) in [
-        ("v4.5.4", false),
-        ("v4.6", true),
-        ("4.6.0", true),
-        ("Corona Borealis v4.10.1", true),
-        ("v5.0.0", true),
+fn the_saves_planets_pick_the_form_or_else_its_version_does() {
+    for (version, others_list, listed) in [
+        ("v4.5.4", true, true),
+        ("v4.5.4", false, false),
+        ("v4.6", false, true),
+        ("4.6.0", false, true),
+        ("Corona Borealis v4.10.1", false, true),
+        ("v5.0.0", false, true),
     ] {
         let save = || {
-            open_edited_sample(SAMPLE_4_6, |_, meta| {
+            open_edited_sample(SAMPLE_4_6, |text, meta| {
                 replace_once(meta, "Corona Borealis v4.6.0", version);
+                if !others_list {
+                    *text = text.replace("\t\t\tmegastructures=\n", "\t\t\tstructures=\n");
+                }
             })
         };
         let mut session = save();

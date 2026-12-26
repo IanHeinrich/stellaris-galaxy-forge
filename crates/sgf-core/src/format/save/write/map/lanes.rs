@@ -14,6 +14,7 @@ use crate::format::save::write::map::bulk;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::lanes as rules;
+use crate::ops::rules::systems::check_place_known;
 use crate::ops::rules::{named, with_clauses};
 use crate::ops::{Edit, OpError, Plan};
 use crate::projections::galaxy::bypass_between;
@@ -27,7 +28,7 @@ pub(crate) fn plan_add(
     b: u32,
     bridge: bool,
 ) -> Result<Message, OpError> {
-    let length = rules::check_new_lane(&s.graph, a, b)?;
+    let length = new_lane(&s.graph, a, b)?;
     insert_entries(plan.edit(&s.doc, a)?, &[(b, length, bridge)])?;
     insert_entries(plan.edit(&s.doc, b)?, &[(a, length, bridge)])?;
     Ok(match bridge {
@@ -37,6 +38,15 @@ pub(crate) fn plan_add(
     .arg("a", named(&s.graph, a))
     .arg("b", named(&s.graph, b))
     .arg("length", length.to_string()))
+}
+
+/// The length of a new lane from `a` to `b`: [`rules::check_new_lane`], refused too when it is not
+/// known where one of them stands.
+pub(crate) fn new_lane(graph: &GalaxyGraph, a: u32, b: u32) -> Result<u32, OpError> {
+    let length = rules::check_new_lane(graph, a, b)?;
+    check_place_known(graph, a)?;
+    check_place_known(graph, b)?;
+    Ok(length)
 }
 
 pub(crate) fn plan_add_many(
@@ -56,7 +66,7 @@ pub(crate) fn plan_add_many(
                 named(&s.graph, other),
             ));
         }
-        let length = rules::check_new_lane(&s.graph, from, other)?;
+        let length = new_lane(&s.graph, from, other)?;
         entries.push((other, length, bridge));
         insert_entries(plan.edit(&s.doc, other)?, &[(from, length, bridge)])?;
     }
@@ -120,6 +130,8 @@ pub(crate) fn plan_normalise_length(
     }
     let sa = s.graph.systems.get(&a).ok_or(OpError::UnknownSystem(a))?;
     let sb = s.graph.systems.get(&b).ok_or(OpError::UnknownSystem(b))?;
+    check_place_known(&s.graph, a)?;
+    check_place_known(&s.graph, b)?;
     let length = lane_length(sa.position(), sb.position());
     let old = bulk::agreed_length(s, a, b)?;
     rules::check_length(length)?;

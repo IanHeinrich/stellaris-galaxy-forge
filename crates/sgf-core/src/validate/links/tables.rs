@@ -32,6 +32,7 @@ pub enum Table {
     Mission,
     Operation,
     OrbitalLine,
+    PatronRelation,
     Planet,
     Pop,
     PopFaction,
@@ -92,6 +93,7 @@ impl Table {
             Self::Mission => "missions",
             Self::Operation => "espionage_operations/operations",
             Self::OrbitalLine => "orbital_line",
+            Self::PatronRelation => "patron_relations",
             Self::Planet => "planets/planet",
             Self::Pop => "pop",
             Self::PopFaction => "pop_factions",
@@ -123,6 +125,23 @@ impl Table {
         }
     }
 
+    pub fn all() -> impl Iterator<Item = Self> {
+        Self::iter()
+    }
+
+    /// The top-level section its rows stand in: `planets`.
+    pub(crate) fn section(self) -> &'static str {
+        let path = self.path();
+        path.split_once('/').map_or(path, |(section, _)| section)
+    }
+
+    /// The block its rows stand in and the one that block stands in, `("planets", "planet")`;
+    /// `None` when the rows stand in a top-level section.
+    pub(crate) fn inner(self) -> Option<(&'static str, &'static str)> {
+        let (above, key) = self.path().rsplit_once('/')?;
+        Some((above.rsplit('/').next().unwrap_or(above), key))
+    }
+
     pub(super) fn at(path: &str) -> Option<Self> {
         Self::iter().find(|table| table.path() == path)
     }
@@ -132,5 +151,39 @@ impl Table {
         Self::iter().any(|table| {
             (table.path().strip_prefix(path)).is_some_and(|rest| rest.starts_with('/'))
         })
+    }
+}
+
+/// Several tables, one bit each.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Tables(u64);
+
+impl Tables {
+    pub const ALL: Self = Self(u64::MAX);
+
+    pub const fn of(tables: &[Table]) -> Self {
+        let mut bits = 0;
+        let mut at = 0;
+        while at < tables.len() {
+            bits |= 1 << tables[at] as u64;
+            at += 1;
+        }
+        Self(bits)
+    }
+
+    pub const fn and(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    pub const fn without(self, other: Self) -> Self {
+        Self(self.0 & !other.0)
+    }
+
+    pub const fn has(self, table: Table) -> bool {
+        self.0 & (1 << table as u64) != 0
+    }
+
+    pub fn iter(self) -> impl Iterator<Item = Table> {
+        Table::all().filter(move |&table| self.has(table))
     }
 }

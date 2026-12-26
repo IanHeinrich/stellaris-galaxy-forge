@@ -169,6 +169,7 @@ country/#/modules/standard_grand_archive_module/last_acquired_exhibit -> exhibit
 country/#/modules/standard_ideology_module/intel/# -> ideologies/ideologies: 69, 0 gone, taken
 country/#/modules/standard_leader_module/leaders -> leaders: 194, 0 gone, taken
 country/#/modules/standard_pop_factions_module/pop_factions -> pop_factions: 65, 0 gone, taken
+country/#/modules/standard_shroud_module/patron_relations -> patron_relations: 120, 0 gone, taken
 country/#/modules/standard_species_rights_module/built_species/species_index -> species_db: 6, 0 gone, taken
 country/#/modules/standard_species_rights_module/default/species_index -> species_db: 17, 0 gone, taken
 country/#/modules/standard_species_rights_module/primary/species_index -> species_db: 17, 0 gone, taken

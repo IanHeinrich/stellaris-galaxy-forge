@@ -9,6 +9,7 @@ use crate::validate::links::place;
 
 use super::Findings;
 use super::read::{Fleet, Holder, Kind, Owner, Ref, Save};
+use super::table::Held;
 
 fn path(keys: &[&str]) -> String {
     keys.join(".")
@@ -327,9 +328,15 @@ pub(super) fn planet_listed_once(f: &mut Findings) {
     }
     for (p, body) in save.planets.iter() {
         match listers.get(&p).map(Vec::as_slice).unwrap_or_default() {
-            [] => match body.origin.filter(|&o| save.systems.has(o)) {
-                Some(o) => f.unlisted(planet(p), &origin(), system(o), keys::PLANET),
-                None => f.orphan(planet(p), Kind::SYSTEM, keys::PLANET),
+            [] => match body.origin.map(|o| (o, save.systems.held(o))) {
+                Some((o, Held::Read(_))) => {
+                    f.unlisted(planet(p), &origin(), system(o), keys::PLANET);
+                }
+                // That one may list it.
+                Some((_, Held::Unread)) => {}
+                Some((_, Held::Missing)) | None => {
+                    f.orphan(planet(p), Kind::SYSTEM, keys::PLANET);
+                }
             },
             &[s] => {
                 if body.origin != Some(s) {
@@ -395,13 +402,17 @@ pub(super) fn planet_deposits_agree(f: &mut Findings) {
     for (p, body) in save.planets.iter() {
         for &d in &body.deposits {
             let deposit = Ref::new(Kind::DEPOSIT, d);
-            let Some(held) = save.deposits.get(d) else {
-                f.missing(
-                    planet(p),
-                    const { place("planets/planet/#/deposits") },
-                    deposit,
-                );
-                continue;
+            let held = match save.deposits.held(d) {
+                Held::Read(held) => held,
+                Held::Unread => continue,
+                Held::Missing => {
+                    f.missing(
+                        planet(p),
+                        const { place("planets/planet/#/deposits") },
+                        deposit,
+                    );
+                    continue;
+                }
             };
             if held.killed || held.holder == Holder::Planet(p) {
                 continue;
@@ -439,13 +450,13 @@ pub(super) fn fleet_presence_agrees(f: &mut Findings) {
     for (s, at) in save.systems.iter() {
         for &id in &at.fleet_presence {
             let fleet = Ref::new(Kind::FLEET, id);
-            match save.fleets.get(id) {
-                None => f.missing(
+            match save.fleets.held(id) {
+                Held::Missing => f.missing(
                     system(s),
                     const { place("galactic_object/#/fleet_presence") },
                     fleet,
                 ),
-                Some(row) if row.origin != Some(s) => {
+                Held::Read(row) if row.origin != Some(s) => {
                     let other = row.origin.map(system);
                     f.disagree(
                         system(s),
@@ -455,7 +466,7 @@ pub(super) fn fleet_presence_agrees(f: &mut Findings) {
                         other,
                     );
                 }
-                Some(_) => {}
+                Held::Read(_) | Held::Unread => {}
             }
         }
     }
@@ -507,13 +518,13 @@ pub(super) fn fleet_ships_agree(f: &mut Findings) {
         let holder = Ref::new(Kind::FLEET, id);
         for &s in &fleet.ships {
             let ship = Ref::new(Kind::SHIP, s);
-            match save.ships.get(s) {
-                None => f.missing(holder, const { place("fleet/#/ships") }, ship),
-                Some(row) if row.fleet != Some(id) => {
+            match save.ships.held(s) {
+                Held::Missing => f.missing(holder, const { place("fleet/#/ships") }, ship),
+                Held::Read(row) if row.fleet != Some(id) => {
                     let other = row.fleet.map(|o| Ref::new(Kind::FLEET, o));
                     f.disagree(holder, keys::SHIPS, ship, keys::FLEET, other);
                 }
-                Some(_) => {}
+                Held::Read(_) | Held::Unread => {}
             }
         }
     }
@@ -558,17 +569,17 @@ pub(super) fn system_ambient_objects(f: &mut Findings) {
     for (s, at) in save.systems.iter() {
         for &a in &at.ambient_objects {
             let object = Ref::new(Kind::AMBIENT_OBJECT, a);
-            match save.ambient_objects.get(a) {
-                None => f.missing(
+            match save.ambient_objects.held(a) {
+                Held::Missing => f.missing(
                     system(s),
                     const { place("galactic_object/#/ambient_object") },
                     object,
                 ),
-                Some(row) if row.origin != Some(s) => {
+                Held::Read(row) if row.origin != Some(s) => {
                     let other = row.origin.map(system);
                     f.disagree(system(s), keys::AMBIENT_OBJECT, object, &origin(), other);
                 }
-                Some(_) => {}
+                Held::Read(_) | Held::Unread => {}
             }
         }
     }
@@ -600,13 +611,17 @@ pub(super) fn system_colonies(f: &mut Findings) {
     for (s, at) in save.systems.iter() {
         for &c in &at.colonies {
             let colony = Ref::new(Kind::COLONY, c);
-            let Some(row) = colonies.get(c) else {
-                f.missing(
-                    system(s),
-                    const { place("galactic_object/#/colonies") },
-                    colony,
-                );
-                continue;
+            let row = match colonies.held(c) {
+                Held::Read(row) => row,
+                Held::Unread => continue,
+                Held::Missing => {
+                    f.missing(
+                        system(s),
+                        const { place("galactic_object/#/colonies") },
+                        colony,
+                    );
+                    continue;
+                }
             };
             let Some(body) = row.planet.and_then(|p| save.planets.get(p)) else {
                 continue;
@@ -667,16 +682,16 @@ pub(super) fn system_sector_agrees(f: &mut Findings) {
             continue;
         };
         let sector = Ref::new(Kind::SECTOR, x);
-        match save.sectors.get(x) {
-            None => f.missing(
+        match save.sectors.held(x) {
+            Held::Missing => f.missing(
                 system(s),
                 const { place("galactic_object/#/sector") },
                 sector,
             ),
-            Some(row) if !row.systems.contains(&s) => {
+            Held::Read(row) if !row.systems.contains(&s) => {
                 f.unlisted(system(s), keys::SECTOR, sector, keys::SYSTEMS);
             }
-            Some(_) => {}
+            Held::Read(_) | Held::Unread => {}
         }
     }
 }
@@ -687,13 +702,13 @@ pub(super) fn sector_systems_agree(f: &mut Findings) {
     for (x, sector) in save.sectors.iter() {
         let holder = Ref::new(Kind::SECTOR, x);
         for &s in &sector.systems {
-            match save.systems.get(s) {
-                None => f.missing(holder, const { place("sectors/#/systems") }, system(s)),
-                Some(at) if at.sector != Some(x) => {
+            match save.systems.held(s) {
+                Held::Missing => f.missing(holder, const { place("sectors/#/systems") }, system(s)),
+                Held::Read(at) if at.sector != Some(x) => {
                     let other = at.sector.map(|o| Ref::new(Kind::SECTOR, o));
                     f.disagree(holder, keys::SYSTEMS, system(s), keys::SECTOR, other);
                 }
-                Some(_) => {}
+                Held::Read(_) | Held::Unread => {}
             }
         }
     }
@@ -708,21 +723,21 @@ pub(super) fn bypass_owners_agree(f: &mut Findings) {
         let (row, named) = match bypass.owner {
             Owner::Megastructure(m) => (
                 Ref::new(Kind::MEGASTRUCTURE, m),
-                save.megastructures.get(m).map(|row| row.bypass),
+                save.megastructures.held(m).map(|row| &row.bypass),
             ),
             Owner::Wormhole(w) => (
                 Ref::new(Kind::WORMHOLE, w),
-                save.wormholes.get(w).map(|row| row.bypass),
+                save.wormholes.held(w).map(|row| &row.bypass),
             ),
             Owner::Other => continue,
         };
         match named {
-            None => f.missing(holder, const { place("bypasses/#/owner/id") }, row),
-            Some(named) if named != Some(b) => {
+            Held::Missing => f.missing(holder, const { place("bypasses/#/owner/id") }, row),
+            Held::Read(&named) if named != Some(b) => {
                 let other = named.map(|o| Ref::new(Kind::BYPASS, o));
                 f.disagree(holder, &owner, row, keys::BYPASS, other);
             }
-            Some(_) => {}
+            Held::Read(_) | Held::Unread => {}
         }
     }
 }
@@ -736,10 +751,11 @@ pub(super) fn megastructure_bypass_agrees(f: &mut Findings) {
         };
         let holder = Ref::new(Kind::MEGASTRUCTURE, m);
         let bypass = Ref::new(Kind::BYPASS, b);
-        match save.bypasses.get(b).map(|bypass| bypass.owner) {
-            None => f.missing(holder, const { place("megastructures/#/bypass") }, bypass),
-            Some(Owner::Megastructure(owner)) if owner == m => {}
-            Some(owner) => {
+        match save.bypasses.held(b).map(|bypass| &bypass.owner) {
+            Held::Missing => f.missing(holder, const { place("megastructures/#/bypass") }, bypass),
+            Held::Unread => {}
+            Held::Read(&Owner::Megastructure(owner)) if owner == m => {}
+            Held::Read(&owner) => {
                 let other = match owner {
                     Owner::Megastructure(o) => Some(Ref::new(Kind::MEGASTRUCTURE, o)),
                     Owner::Wormhole(o) => Some(Ref::new(Kind::WORMHOLE, o)),
@@ -776,13 +792,13 @@ pub(super) fn bypass_links_agree(f: &mut Findings) {
         };
         let holder = Ref::new(Kind::BYPASS, b);
         let linked = Ref::new(Kind::BYPASS, l);
-        match save.bypasses.get(l) {
-            None => f.missing(holder, const { place("bypasses/#/linked_to") }, linked),
-            Some(other) if other.linked_to != Some(b) => {
+        match save.bypasses.held(l) {
+            Held::Missing => f.missing(holder, const { place("bypasses/#/linked_to") }, linked),
+            Held::Read(other) if other.linked_to != Some(b) => {
                 let back = other.linked_to.map(|o| Ref::new(Kind::BYPASS, o));
                 f.disagree(holder, keys::LINKED_TO, linked, keys::LINKED_TO, back);
             }
-            Some(_) => {}
+            Held::Read(_) | Held::Unread => {}
         }
     }
 }

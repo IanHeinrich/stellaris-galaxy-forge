@@ -6,11 +6,12 @@ use std::path::{Path, PathBuf};
 use sgf_core::archive::{self, Place, RawSave};
 use sgf_core::document::{self, Document};
 use sgf_core::message::Message;
-use sgf_core::ops::Op;
+use sgf_core::ops::{FlagHolder, Op};
 use sgf_core::session::{SaveConsent, Session};
 
+use crate::common::damage::spoil;
 use crate::common::references::{BROKEN, MISMATCH, entity, patch};
-use crate::common::{SAMPLE, SAMPLE_4_5, SAMPLE_4_6, files_in, open_copy};
+use crate::common::{SAMPLE, SAMPLE_4_5, SAMPLE_4_6, files_in, load_4_5, open_copy};
 use crate::ops_move_fleet::{ARMADA, go};
 
 fn only(names: &[&str]) -> BTreeSet<String> {
@@ -255,16 +256,49 @@ fn a_fault_the_file_was_opened_with_saves_without_a_word() {
     session.save_to(None).expect("save in place");
 }
 
+/// One row of any table that can't be read leaves the check of everything else as it was.
 #[test]
-fn a_check_that_cannot_read_the_save_saves_it() {
-    let dir = tempfile::tempdir().unwrap();
-    let (mut session, _) = open_broken(dir.path(), |doc| {
-        lose_a_ship(doc);
-        let colony = entity(doc, "colony", None, 0);
-        patch(doc, colony, "reference=2\n", "reference==2\n");
-    });
-
-    session.save_to(None).expect("save in place");
+fn a_broken_link_holds_the_save_back_whatever_row_cant_be_read() {
+    const SHIP_GONE: &str =
+        "fleet 362 has no ship left. It names ships 2044, which the save does not hold.";
+    let rows = [
+        ("galactic_object", 9),
+        ("planets", 1),
+        ("deposit", 18),
+        ("fleet", 0),
+        ("ships", 0),
+        ("starbase_mgr", 0),
+        ("colony", 0),
+        ("megastructures", 1),
+        ("bypasses", 1),
+        ("natural_wormholes", 0),
+        ("ambient_object", 0),
+        ("sectors", 0),
+        ("country", 0),
+        ("leaders", 285_212_672),
+        ("army", 0),
+    ];
+    for (table, id) in rows {
+        let sample = load_4_5();
+        let mut gamestate = String::from_utf8(sample.original().to_vec()).expect("utf-8");
+        spoil(&mut gamestate, table, id);
+        let mut doc = Document::from_bytes(gamestate.into_bytes(), sample.meta().to_vec())
+            .expect("index the save");
+        lose_a_ship(&mut doc);
+        let mut session = Session::from_document(None, doc).expect("a session");
+        let flag = Op::AddFlag {
+            holder: FlagHolder::Galaxy,
+            name: "sgf_example_flag".to_owned(),
+        };
+        session.apply(flag).expect("an edit");
+        let dir = tempfile::tempdir().unwrap();
+        let refused = session.save_as(dir.path().join("copy.sav"));
+        let Err(document::Error::LinksBroken { findings, .. }) = refused else {
+            panic!("{table} {id}: {refused:?}");
+        };
+        let found: Vec<String> = findings.iter().map(|i| i.message.to_string()).collect();
+        assert_eq!(found, [SHIP_GONE], "{table} {id}");
+    }
 }
 
 /// Deleting a system leaves its nebula naming it, and a new wormhole pair is in neither

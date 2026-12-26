@@ -3,6 +3,7 @@
 
 use crate::emit::{coord, rounded};
 use crate::message::Message;
+use crate::ops::rules::systems::check_place_known;
 use crate::ops::rules::{each_once, systems};
 use crate::ops::{Op, OpError, SystemMove};
 use crate::projections::galaxy::GalaxyGraph;
@@ -46,7 +47,7 @@ impl Rotation {
 
 /// What the graph says about turning `systems` by `degrees` about `pivot`: each is listed
 /// once and exists, the turn is finite, and something moves once rounded as the file
-/// writes it. With `nebulae`, each nebula whose centre lies in or on the convex hull of the
+/// writes it. A system whose place can't be read is left out. With `nebulae`, each nebula whose centre lies in or on the convex hull of the
 /// systems where they stand turns too.
 pub(crate) fn decide(
     graph: &GalaxyGraph,
@@ -63,6 +64,7 @@ pub(crate) fn decide(
         .iter()
         .map(|&id| {
             let system = graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
+            check_place_known(graph, id)?;
             Ok((system.x, system.y))
         })
         .collect::<Result<Vec<_>, OpError>>()?;

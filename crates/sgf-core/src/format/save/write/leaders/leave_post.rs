@@ -5,6 +5,7 @@ use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::format::save::read::table_rows::{IdLines, live, live_where, locate, some_id};
+use crate::format::save::searched;
 use crate::format::save::write::id_list::{drop_statements_naming, own_id};
 use crate::format::save::write::leaders::leader_release::{Going, forget_saved, release};
 use crate::format::save::write::table_rows::tombstone_all;
@@ -13,6 +14,7 @@ use crate::ops::{OpError, Plan, SavedTable};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// Each kind of posting: its `location.type`, the table of what the leader is posted to, that
 /// table's section, and the key that names the leader there.
@@ -131,6 +133,7 @@ fn leave_council(plan: &mut Plan, doc: &Document, leaders: &[u32]) -> Result<(),
     let Some(inner) = doc.inner_index(keys::COUNCIL_POSITIONS)? else {
         return Ok(());
     };
+    searched::note(Table::CouncilPosition);
     let lines = IdLines::new(keys::LEADER, leaders);
     let src = doc.original();
     let seated: Vec<u32> = inner

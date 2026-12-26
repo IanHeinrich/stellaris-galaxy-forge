@@ -13,6 +13,7 @@
 
 mod read;
 mod rules;
+mod table;
 
 use crate::message::{Message, MessageList};
 use crate::projections::galaxy::ProjectionError;
@@ -239,7 +240,8 @@ const RULES: &[Rule] = &[
 pub const RULE_COUNT: usize = RULES.len();
 
 /// Every reference of the save `src`, indexed as `index`, that breaks a rule, sorted as the
-/// validator sorts its issues. Refused only when an entry the rules read will not parse.
+/// validator sorts its issues. An entry that can't be read counts as there, and what it holds as
+/// unknown. Refused only when a section holding a table can't be read.
 pub fn check(src: &[u8], index: &Index) -> Result<Vec<Issue>, ProjectionError> {
     let save = Save::read(src, index)?;
     let mut issues = Vec::new();

@@ -33,6 +33,10 @@ haven't tested that in the game.
 
 ## Edit a save from before 4.0
 
+A notice says so when you open a save from before version 4.0 of the game.
+You can edit the map, but colonies, rings and some details of planets and
+fleets aren't shown.
+
 Hyperlane editing also works on saves from 3.4 through 3.9. Adding
 systems and planets, copying planets, editing anomalies and removing
 pre-FTL civilisations need a 4.x save, and Galaxy Forge refuses them on

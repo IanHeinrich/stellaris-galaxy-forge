@@ -32,7 +32,7 @@ use crate::views::leaders::{LeaderEmpire, LeaderView};
 use crate::views::species::{EmpireSpecies, SpeciesLook, SpeciesView};
 use crate::views::{ErrorKind, SgfError};
 
-pub(crate) use address::{address, inner_sections};
+pub(crate) use address::address;
 pub use facts::gray::{GRAY, GrayPresence, GrayScript};
 pub use facts::paragon::{
     EventStory, TraitProgress, TraitStory, event_story, move_leaves_story, story_can_start,

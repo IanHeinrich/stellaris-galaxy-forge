@@ -153,12 +153,13 @@ fn a_link_that_was_broken_when_the_file_was_opened_saves_silently() {
 
 /// The colony's `carrier` is text the rules cannot read, beside a fault they would refuse.
 #[test]
-fn a_save_the_check_cannot_read_saves_silently() {
+fn a_broken_link_is_told_of_beside_a_row_that_cant_be_read() {
     let opened = Opened::edited(|doc| {
         lose_a_ship(doc);
         replace(doc, "colony", 0, |text| {
             text.replacen("reference=2\n", "reference==2\n", 1)
         });
     });
-    assert!(matches!(opened.save(false), SaveReply::Saved(_)));
+    assert!(matches!(opened.save(false), SaveReply::LinksBroken { .. }));
+    opened.untouched();
 }

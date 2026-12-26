@@ -1,0 +1,25 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+galactic_object 1, delete 121: refused: Can't do this while part of the save can't be read: system 1.
+country 234881028, delete 2: refused: Can't do this while part of the save can't be read: country 234881028.
+starbase_mgr 24, delete 2: refused: Can't do this while part of the save can't be read: starbase 24.
+fleet 42, delete 2: refused: Can't do this while part of the save can't be read: fleet 42.
+ships 213, delete 2: refused: Can't do this while part of the save can't be read: ship 213.
+colony 5, delete 5: refused: Can't do this while part of the save can't be read: colony 5.
+pop_groups 27, delete 5: refused: Can't do this while part of the save can't be read: pop group 27.
+leaders 234881082, delete 86: refused: Can't do this while part of the save can't be read: leader 234881082.
+planets 360, delete 1: refused: Can't do this while part of the save can't be read: planet 360.
+deposit 334, delete 1: refused: Can't do this while part of the save can't be read: deposit 334.
+natural_wormholes 1, delete 588: refused: Can't do this while part of the save can't be read: wormhole 1.
+bypasses 10, delete 588: refused: Can't do this while part of the save can't be read: bypasses 10.
+megastructures 1, delete 17: refused: Can't do this while part of the save can't be read: megastructure 1.
+archaeological_sites 0, delete 23: refused: Can't do this while part of the save can't be read: archaeological_sites 0.
+country 234881028, delete 1: refused: Can't do this while part of the save can't be read: country 234881028.
+natural_wormholes 1, delete 1: refused: Can't do this while part of the save can't be read: wormhole 1.
+colony 5, delete 1: refused: Can't do this while part of the save can't be read: colony 5.
+position of 1, delete 1: Deleted Elgerot #1 and 3 lanes
+position of 1, delete 121: Deleted Jarad #121 and 4 lanes
+lane length of 1, delete 1: Deleted Elgerot #1 and 3 lanes
+lane length of 1, delete 121: Deleted Jarad #121 and 4 lanes

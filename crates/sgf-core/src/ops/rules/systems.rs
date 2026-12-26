@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use crate::emit::coord;
 use crate::message::Message;
 use crate::ops::rules::{each_once, named};
-use crate::ops::{OpError, SystemHeight, SystemMove};
+use crate::ops::{OpError, Subject, SystemHeight, SystemMove};
 use crate::projections::galaxy::GalaxyGraph;
 
 /// The most systems one bulk add writes into a save.
@@ -36,20 +36,35 @@ pub(crate) fn check_reach(graph: &GalaxyGraph, x: f64, y: f64) -> Result<(), OpE
     Ok(())
 }
 
+/// Refuse a system whose place can't be read, for an edit that would write what it works out from
+/// that place.
+pub(crate) fn check_place_known(graph: &GalaxyGraph, id: u32) -> Result<(), OpError> {
+    let unread = graph.systems.get(&id);
+    match unread.and_then(|system| system.unread.position.as_deref()) {
+        Some(reason) => Err(Subject::System(id).parse_error(0, reason)),
+        None => Ok(()),
+    }
+}
+
 /// Where a system stands and where it is going, with the name a description calls it by.
 pub(crate) struct Move {
     pub name: Message,
-    pub from: (f64, f64),
+    /// `None` when the save's own position can't be read.
+    pub from: Option<(f64, f64)>,
     pub to: (f64, f64),
 }
 
 impl Move {
     /// `Moved <name> #<id> from (x, y) to (x, y)`, which both formats open with.
     pub fn describe(&self) -> Message {
-        Message::new("ops.moved_system")
+        let moved = match self.from {
+            Some((x, y)) => Message::new("ops.moved_system")
+                .arg("from_x", coord(x))
+                .arg("from_y", coord(y)),
+            None => Message::new("ops.placed_system"),
+        };
+        moved
             .arg("system", &self.name)
-            .arg("from_x", coord(self.from.0))
-            .arg("from_y", coord(self.from.1))
             .arg("x", coord(self.to.0))
             .arg("y", coord(self.to.1))
     }
@@ -64,7 +79,7 @@ pub(crate) fn decide_move(graph: &GalaxyGraph, id: u32, x: f64, y: f64) -> Resul
     let system = graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
     Ok(Move {
         name: named(graph, id),
-        from: (system.x, system.y),
+        from: system.knows_place().then_some((system.x, system.y)),
         to: (x, y),
     })
 }
@@ -107,8 +122,8 @@ impl Swap {
     }
 }
 
-/// What the graph says about swapping `system` and `with`: that they are two systems and
-/// both exist. Shared by both formats' swap writers.
+/// What the graph says about swapping `system` and `with`: that they are two systems, both
+/// exist and it is known where both stand. Shared by both formats' swap writers.
 pub(crate) fn decide_swap(graph: &GalaxyGraph, system: u32, with: u32) -> Result<Swap, OpError> {
     each_once(&[system, with], |&id| id)?;
     let spot = |id: u32| {
@@ -116,6 +131,8 @@ pub(crate) fn decide_swap(graph: &GalaxyGraph, system: u32, with: u32) -> Result
         Ok::<_, OpError>((node.x, node.y))
     };
     let (a, b) = (spot(system)?, spot(with)?);
+    check_place_known(graph, system)?;
+    check_place_known(graph, with)?;
     Ok(Swap {
         system,
         with,

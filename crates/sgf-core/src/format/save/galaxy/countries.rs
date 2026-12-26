@@ -4,11 +4,11 @@ use std::collections::{HashMap, HashSet};
 
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Row, Table, row};
+use crate::format::save::added::{Row, Table, row, row_at, statements};
 use crate::format::save::galaxy::bodies::head_values;
 use crate::format::save::read::colony::stands;
 use crate::keys;
-use crate::projections::galaxy::{CountryNode, ProjectionError};
+use crate::projections::galaxy::{CountryNode, Skipped};
 use crate::projections::read::{self, RawCountry};
 
 /// The countries with a `name`, and the `capital` colony of each, for [`colony_systems`].
@@ -75,36 +75,31 @@ pub(super) fn capital_system(
     doc: &Document,
     capital: Option<u32>,
     was: Option<u32>,
-) -> Result<Option<u32>, ProjectionError> {
-    let Some(capital) = capital else {
-        return Ok(None);
-    };
+    skipped: &mut Skipped,
+) -> Option<u32> {
+    let capital = capital?;
+    let mut entry = |kind: EntityKind, id| skipped.keep(row(doc, kind.into(), id)).flatten();
     let holds =
         |system: &Row| read::ids(&system.node, keys::COLONIES, system.src).contains(&capital);
     if let Some(was) = was
-        && row(doc, Table::Entity(EntityKind::System), was)?.is_some_and(|system| holds(&system))
+        && entry(EntityKind::System, was).is_some_and(|system| holds(&system))
     {
-        return Ok(Some(was));
+        return Some(was);
     }
     if doc.index().section(keys::COLONY).is_some() {
-        let Some(colony) = row(doc, Table::Entity(EntityKind::Colony), capital)? else {
-            return Ok(None);
-        };
+        let colony = entry(EntityKind::Colony, capital)?;
         if let Some(carrier) = colony.node.find(keys::CARRIER, colony.src) {
             let planet = read::scalar_u32(carrier, keys::REFERENCE, colony.src)
-                .filter(|_| read::scalar(carrier, keys::TYPE, colony.src) == Some(keys::PLANET));
-            let Some(planet) = planet else {
-                return Ok(None);
-            };
-            let planet = row(doc, Table::Entity(EntityKind::Planet), planet)?;
-            return Ok(planet.and_then(|planet| read::origin(&planet.node, planet.src)));
+                .filter(|_| read::scalar(carrier, keys::TYPE, colony.src) == Some(keys::PLANET))?;
+            let planet = entry(EntityKind::Planet, planet)?;
+            return read::origin(&planet.node, planet.src);
         }
     }
     let wanted = std::iter::once(capital).collect();
-    Ok(colony_systems(doc, &wanted)?.get(&capital).copied())
+    colony_systems(doc, &wanted, skipped).get(&capital).copied()
 }
 
-/// The system each wanted capital sits in, from `planets.planet` and its
+/// The system each wanted capital sits in, from `planets.planet` as it now stands and its
 /// `coordinate.origin`. A country's `capital` names a planet's `colony` id in a save that
 /// writes `colony` on its planets, and the planet's own id in one that writes none, so
 /// the planets are read both ways and the `colony` reading is used whenever any planet
@@ -112,31 +107,28 @@ pub(super) fn capital_system(
 pub(super) fn colony_systems(
     doc: &Document,
     wanted: &HashSet<u32>,
-) -> Result<HashMap<u32, u32>, ProjectionError> {
+    skipped: &mut Skipped,
+) -> HashMap<u32, u32> {
     let mut by_colony = HashMap::new();
     let mut by_planet = HashMap::new();
     if wanted.is_empty() {
-        return Ok(by_colony);
+        return by_colony;
     }
-    let src = doc.original();
-    let Some(inner) = doc.inner_index(keys::PLANETS)? else {
-        return Ok(by_colony);
-    };
+    let table = Table::Entity(EntityKind::Planet);
     let mut colonies_written = false;
-    for entity in inner.entities(keys::PLANET) {
-        let colony = colony_id(entity.stmt.slice(src));
+    for (id, anchor) in skipped.keep(statements(doc, table)).unwrap_or_default() {
+        let Ok(bytes) = doc.current(anchor) else {
+            continue;
+        };
+        let colony = colony_id(bytes);
         colonies_written |= colony.is_some();
         let colony = colony.filter(|&colony| wanted.contains(&colony) && stands(doc, colony));
-        let planet = u32::try_from(entity.id)
-            .ok()
-            .filter(|id| wanted.contains(id));
+        let planet = Some(id).filter(|id| wanted.contains(id));
         if colony.is_none() && planet.is_none() {
             continue;
         }
-        let Some(node) = read::entity_node(entity, src, keys::PLANETS)? else {
-            continue;
-        };
-        let Some(origin) = read::origin(&node, src) else {
+        let row = skipped.keep(row_at(doc, table, id, anchor)).flatten();
+        let Some(origin) = row.and_then(|row| read::origin(&row.node, row.src)) else {
             continue;
         };
         if let Some(colony) = colony {
@@ -146,11 +138,11 @@ pub(super) fn colony_systems(
             by_planet.insert(planet, origin);
         }
     }
-    Ok(if colonies_written {
+    if colonies_written {
         by_colony
     } else {
         by_planet
-    })
+    }
 }
 
 /// A planet's own `colony` id read from its bytes, so that the planets table (a quarter

@@ -41,10 +41,10 @@ fn the_layout_of_the_4_5_samples_bodies_and_belts() {
     common::snapshot("layout_4_5", &report);
 }
 
-/// Sol's rocky belt with its radius taken out: Sol lists no belts, and the details are
-/// still built for it and every other system.
+/// Sol's rocky belt with its radius taken out: it keeps its place among Sol's belts, which an
+/// edit names it by, and the other belt and every other system show as they did.
 #[test]
-fn a_belt_with_no_radius_leaves_its_system_without_belts() {
+fn a_belt_with_no_radius_keeps_its_place_and_hides_nothing_else() {
     let session = common::open_edited(|gamestate| {
         let systems = gamestate.find("\ngalactic_object=").expect("the systems");
         let sol = systems + gamestate[systems..].find("\n\t217=\n\t{").expect("Sol");
@@ -62,7 +62,8 @@ fn a_belt_with_no_radius_leaves_its_system_without_belts() {
             .expect("system resolved")
     };
     let sol = resolve(217);
-    assert!(sol.belts.is_empty(), "{:?}", sol.belts);
+    let radii: Vec<f64> = sol.belts.iter().map(|b| b.inner_radius).collect();
+    assert_eq!(radii, [0.0, 290.0]);
     assert_eq!(sol.inner_radius, Some(320.0));
     assert_eq!(sol.planets.len(), 24);
     let radii: Vec<f64> = resolve(17).belts.iter().map(|b| b.inner_radius).collect();

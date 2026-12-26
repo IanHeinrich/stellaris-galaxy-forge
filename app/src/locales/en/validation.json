@@ -17,6 +17,9 @@
     "one": "{system} has {n} effect block. The game runs only the last, so move what you need into it.",
     "other": "{system} has {n} effect blocks. The game runs only the last, so move what you need into it."
   },
+  "validation.entry_skipped.nebula": "nebula {name}",
+  "validation.entry_skipped.part": "part of {entry} can't be read: {reason}",
+  "validation.entry_skipped.whole": "{entry} can't be read: {reason}",
   "validation.export_dropped": {
     "one": "{what} was not carried into the scenario",
     "other": "{what} were not carried into the scenario"

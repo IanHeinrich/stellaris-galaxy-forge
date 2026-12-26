@@ -5,17 +5,18 @@
 //! Three signs count: links that disagree in numbers no save the game wrote has shown, a colony
 //! or a district that is named and has no row, and a key the editor reads that no entry of a table
 //! has, of those [`KEY_PATHS`] says every save of its version has. The last is for what no link
-//! shows, such as the lanes and the star class of a system.
+//! shows, such as the lanes and the star class of a system. A save from before 4.0 counts too,
+//! since its pages leave out what it writes another way.
 
 use std::collections::HashSet;
 use std::ops::Range;
 
 use crate::NULL_ID;
 use crate::document::Document;
-use crate::format::save;
 use crate::format::save::alloc::SLOT_MASK;
+use crate::format::save::version::{SaveVersion, shows_colonies};
 use crate::keys;
-use crate::keys::paths::{KEY_PATHS, Version};
+use crate::keys::paths::KEY_PATHS;
 use crate::scan::{self, Entity, Index, Value};
 
 use super::{Issue, Severity};
@@ -52,9 +53,15 @@ pub(crate) fn unfamiliar(doc: &Document, links: Result<&[Issue], String>) -> Vec
         }
     }
     lines.extend(without_a_row(doc));
-    let version = version(src, index).or_else(|| numbers(&save::version(doc)));
+    let version = SaveVersion::of(doc).numbers();
     if version.is_none() {
         lines.push("the version could not be read".to_owned());
+    }
+    if !shows_colonies(doc) {
+        lines.push(
+            "it is from before 4.0: its colonies, moons, rings and military fleets are not read"
+                .to_owned(),
+        );
     }
     let expected = || {
         let always = KEY_PATHS.iter().filter(|row| row.always_in(version));
@@ -125,20 +132,6 @@ fn ids(src: &[u8], row: &Entity, key: &str) -> Vec<u32> {
         .filter_map(|id| id.parse().ok())
         .filter(|&id| id != NULL_ID)
         .collect()
-}
-
-/// The version the `gamestate` names, by which the paths it should have are chosen.
-fn version(src: &[u8], index: &Index) -> Option<Version> {
-    let Value::Scalar(text) = index.section(keys::meta::VERSION)?.value else {
-        return None;
-    };
-    let text = std::str::from_utf8(scan::unquote(text.slice(src))).ok()?;
-    numbers(text)
-}
-
-fn numbers(version: &str) -> Option<Version> {
-    let mut numbers = save::version_numbers(version);
-    Some((numbers.next()?, numbers.next()?))
 }
 
 /// Which of `keys` no entry of `table` has, or that the table itself is missing.

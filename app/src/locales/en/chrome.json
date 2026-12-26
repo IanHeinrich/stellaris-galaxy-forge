@@ -87,6 +87,7 @@
   "chrome.known_problems.unchecked_game": "Galaxy Forge hasn't been checked with Stellaris {version} yet. Your edits may still work.",
   "chrome.known_problems.dismiss": "Dismiss",
   "chrome.unfamiliar_save.text": "Galaxy Forge doesn't recognise parts of this save. Check your edits in the game before you play on.",
+  "chrome.unfamiliar_save.before_4_0": "This save is from before version 4.0 of the game. You can edit the map, but colonies, rings and some details of planets and fleets aren't shown.",
   "chrome.unfamiliar_save.dismiss": "Dismiss",
   "chrome.report.open": "Report a bug",
   "chrome.report.nothing_sent": "Nothing is sent until you press Send.",

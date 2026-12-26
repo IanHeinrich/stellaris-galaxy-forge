@@ -8,10 +8,12 @@ use crate::Span;
 use crate::cst;
 use crate::document::Document;
 use crate::format::save::read::surveys::surveyed_planets;
+use crate::format::save::searched;
 use crate::keys;
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::scan::{self, Index, Value};
+use crate::validate::links::Table;
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct PlanetExtras {
@@ -24,6 +26,7 @@ impl PlanetExtras {
     /// The countries whose `events.anomalies` lists `planet`, in file order. Every country's
     /// list is read on the first call and kept.
     pub(crate) fn anomaly_finders(&self, doc: &Document, planet: u32) -> Vec<u32> {
+        searched::note(Table::Country);
         self.finders
             .get_or_init(|| CountryLists::new(doc, country_anomalies))
             .listing(doc, planet, None)
@@ -33,6 +36,7 @@ impl PlanetExtras {
     /// The countries that list `planet` as surveyed, in file order. The lists are read and
     /// kept as those of [`Self::anomaly_finders`] are.
     pub(crate) fn surveyors(&self, doc: &Document, planet: u32) -> Vec<u32> {
+        searched::note(Table::Country);
         self.surveys
             .get_or_init(|| CountryLists::new(doc, country_surveys))
             .listing(doc, planet, None)
@@ -42,6 +46,7 @@ impl PlanetExtras {
     /// Whether a country other than `country` lists `planet` as surveyed. The lists are read
     /// and kept as those of [`Self::anomaly_finders`] are.
     pub(crate) fn surveyed_by_another(&self, doc: &Document, country: u32, planet: u32) -> bool {
+        searched::note(Table::Country);
         self.surveys
             .get_or_init(|| CountryLists::new(doc, country_surveys))
             .listing(doc, planet, Some(country))

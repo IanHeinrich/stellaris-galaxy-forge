@@ -15,8 +15,10 @@ mod read;
 mod systems;
 mod tables;
 
+use std::sync::LazyLock;
+
 pub use read::{Error, Link, Save, Statement};
-pub use tables::Table;
+pub use tables::{Table, Tables};
 
 /// A place that holds ids. In `path`, `/` steps into a block, `#` is any id, `[]` a block without
 /// a key and `..` any blocks or none. The value there is one id, or a block that lists them.
@@ -77,6 +79,43 @@ const PLACES: [&[Place]; 6] = [
 
 pub fn places() -> impl Iterator<Item = &'static Place> {
     PLACES.into_iter().flatten()
+}
+
+/// Where a place that can name rows of `kinds` stands: in the rows of a table, or in a section that
+/// is no table.
+struct Holder {
+    table: Option<Table>,
+    section: &'static str,
+    kinds: Tables,
+}
+
+static HOLDERS: LazyLock<Vec<Holder>> = LazyLock::new(|| {
+    places()
+        .map(|place| Holder {
+            table: place.table(),
+            section: place.path.split('/').next().unwrap_or(place.path),
+            kinds: place.kinds(),
+        })
+        .collect()
+});
+
+/// The tables a row of which can name a row of one of `kinds`.
+pub(crate) fn tables_naming(kinds: Tables) -> Tables {
+    HOLDERS
+        .iter()
+        .filter(|holder| kinds.iter().any(|kind| holder.kinds.has(kind)))
+        .filter_map(|holder| holder.table)
+        .fold(Tables::default(), |all, table| {
+            all.and(Tables::of(&[table]))
+        })
+}
+
+/// Whether section `key`, in what it holds outside the tables, can name a row of one of `kinds`.
+pub(crate) fn section_names(key: &str, kinds: Tables) -> bool {
+    HOLDERS
+        .iter()
+        .filter(|holder| holder.table.is_none() && holder.section == key)
+        .any(|holder| kinds.iter().any(|kind| holder.kinds.has(kind)))
 }
 
 const fn one(path: &'static str, table: Table, after: After) -> Place {
@@ -143,6 +182,23 @@ impl Place {
             Names::One(named) | Names::Key(named) => named == table,
             Names::ByType(types) => types.iter().any(|&(_, named)| named == table),
         }
+    }
+
+    fn kinds(&self) -> Tables {
+        match self.names {
+            Names::One(named) | Names::Key(named) => Tables::of(&[named]),
+            Names::ByType(types) => types.iter().fold(Tables::default(), |all, &(_, named)| {
+                all.and(Tables::of(&[named]))
+            }),
+        }
+    }
+
+    /// The table whose rows hold it.
+    fn table(&self) -> Option<Table> {
+        Table::all().find(|table| {
+            let rest = self.path.strip_prefix(table.path());
+            rest.is_some_and(|rest| rest.starts_with('/'))
+        })
     }
 
     /// The key inside its row, as a finding words it: `movement_manager.coordinate.origin`.

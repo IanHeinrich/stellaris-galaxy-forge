@@ -8,6 +8,7 @@ pub(crate) mod dig_sites;
 pub(crate) mod event_chains;
 pub(crate) mod event_targets;
 pub(crate) mod galaxy;
+pub(crate) mod loaded;
 pub(crate) mod marks;
 pub(crate) mod orbital_lines;
 pub(crate) mod pending_events;
@@ -15,14 +16,22 @@ pub(crate) mod planet_extras;
 pub(crate) mod read;
 pub(crate) mod read_spec;
 pub mod ring_world;
+pub(crate) mod searched;
 pub mod site;
 pub mod system_spec;
+pub(crate) mod version;
 pub(crate) mod write;
 
 pub use galaxy::KALEIDOSCOPE_FLAG;
 pub use galaxy::lgate::{OPENED_FLAG, flags_of};
 pub use galaxy::systems::NEBULA_MODIFIERS;
 pub use read::megastructures::{BODY_FLAGS, BYPASS_KINDS, DELETED_BYPASS_KINDS, HALL_FLAGS};
+pub use version::WHOLE_ENTRIES_FROM_MAJOR;
+pub(crate) use version::{
+    check_delete_systems, check_version, fleet_kind_block, lists_planet_megastructures, version,
+    version_numbers, writes_background_stratum, writes_binary_flags, writes_randomized,
+    writes_required_components,
+};
 pub use write::bodies::dig_site::DISCOVERY_DAYS;
 pub use write::galaxy_setting::{OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR};
 pub use write::game_tables::{
@@ -180,7 +189,7 @@ impl Format for Save {
                         .map_err(|e| subject.parse_error(e.offset, e.reason))?
                     {
                         Some((country, buf)) => {
-                            subjects.extend(graph.refresh_country(doc, id, &country, buf)?);
+                            subjects.extend(graph.refresh_country(doc, id, &country, buf));
                         }
                         None => graph.drop_country(id),
                     }
@@ -196,17 +205,17 @@ impl Format for Save {
         }
         // A gateway's link names its system, whose id a removal can change.
         if writes_bypasses(doc, touched) || came_or_went {
-            graph.refresh_bypasses(doc)?;
+            graph.refresh_bypasses(doc);
         }
         if records_in(doc, touched, keys::WAYSTATION_NETWORKS)
             .next()
             .is_some()
         {
-            graph.refresh_waystations(doc)?;
+            graph.refresh_waystations(doc);
         }
         if nebulae || came_or_went {
             let before = graph.nebulae.clone();
-            subjects.extend(graph.refresh_nebulae(doc)?.into_iter().map(Subject::System));
+            subjects.extend(graph.refresh_nebulae(doc).into_iter().map(Subject::System));
             let relisted = before.iter().zip(&graph.nebulae).enumerate();
             if !nebulae {
                 subjects.extend(
@@ -216,7 +225,7 @@ impl Format for Save {
                 );
             }
         }
-        subjects.extend(graph.refresh_owners(doc, touched)?);
+        subjects.extend(graph.refresh_owners(doc, touched));
         // A member's modifiers alone can change how turbulent its nebula reads, and the
         // map only takes the nebulae again when a subject names one.
         let turbulence = graph.refresh_turbulence();
@@ -669,6 +678,7 @@ impl Format for Save {
         Capabilities {
             empires: true,
             details: true,
+            colonies: version::shows_colonies(doc),
             lane_lengths: true,
             nebulae: true,
             nebula_turbulence: whole_entries,
@@ -763,92 +773,6 @@ fn parsed_statement(
     Ok((root, buf))
 }
 
-/// The first major version whose saves take the ops that write whole entries.
-pub const WHOLE_ENTRIES_FROM_MAJOR: u32 = 4;
-
-/// The first major and minor version whose game removes a system whole, and so loads a save
-/// with one removed.
-const DELETE_SYSTEMS_FROM: (u32, u32) = (4, 6);
-
-/// Only a 4.x save takes the ops that write whole entries: a 3.x system carries an `arm`
-/// and more that nothing here writes. The version is `Cygnus v4.5.0` or a bare `4.5.0`;
-/// one whose major number cannot be read is refused too.
-pub(crate) fn check_version(doc: &Document) -> Result<(), OpError> {
-    let version = version(doc);
-    let major = version_numbers(&version).next();
-    match major {
-        Some(major) if major >= WHOLE_ENTRIES_FROM_MAJOR => Ok(()),
-        Some(_) => Err(OpError::VersionTooOld(version)),
-        None => Err(OpError::UnknownVersion(version)),
-    }
-}
-
-/// Only a save of [`DELETE_SYSTEMS_FROM`] or later takes [`Op::DeleteSystem`] of a system it
-/// held when it was opened.
-pub(crate) fn check_delete_systems(doc: &Document) -> Result<(), OpError> {
-    let version = version(doc);
-    let found = {
-        let mut numbers = version_numbers(&version);
-        numbers
-            .next()
-            .map(|major| (major, numbers.next().unwrap_or(0)))
-    };
-    match found {
-        Some(found) if found >= DELETE_SYSTEMS_FROM => Ok(()),
-        Some(_) => Err(OpError::VersionBefore {
-            needed: DELETE_SYSTEMS_FROM,
-            version,
-        }),
-        None => Err(OpError::UnknownVersion(version)),
-    }
-}
-
-/// Whether the save's version has a planet list its rows in `megastructures`, as 4.6 does.
-pub(crate) fn lists_planet_megastructures(doc: &Document) -> bool {
-    version_numbers(&version(doc)).ge([4, 6])
-}
-
-/// Whether the save's version writes a leader's `background_stratum`, as 4.6 does.
-pub(crate) fn writes_background_stratum(doc: &Document) -> bool {
-    version_numbers(&version(doc)).ge([4, 6])
-}
-
-/// Whether the save's version has a starbase write its `design_required_components`, as 4.6
-/// does.
-pub(crate) fn writes_required_components(doc: &Document) -> bool {
-    version_numbers(&version(doc)).ge([4, 6])
-}
-
-/// The block of a fleet that says it is a station: `properties` from 4.5, `settings` before.
-pub(crate) fn fleet_kind_block(doc: &Document) -> &'static str {
-    match version_numbers(&version(doc)).ge([4, 5]) {
-        true => keys::PROPERTIES,
-        false => keys::SETTINGS,
-    }
-}
-
-/// Whether the save's version ends the coordinate of an orbit line, a fleet or a ship with
-/// `randomized=no`, as 3.x and 4.6 saves do and 4.4 and 4.5 saves don't.
-pub(crate) fn writes_randomized(doc: &Document) -> bool {
-    let version = version(doc);
-    let mut numbers = version_numbers(&version);
-    match numbers.next() {
-        Some(3) => true,
-        Some(major) => [major].into_iter().chain(numbers).ge([4, 6]),
-        None => false,
-    }
-}
-
-/// Whether the save's planets write `binary_flags`, as those of 4.x do and no 3.x planet does.
-/// The day a galaxy starts, its moons and ringed planets already write it.
-pub(crate) fn writes_binary_flags(doc: &Document) -> Result<bool, ProjectionError> {
-    let key = memchr::memmem::Finder::new(keys::BINARY_FLAGS);
-    Ok(doc.inner_index(keys::PLANETS)?.is_some_and(|index| {
-        let mut planets = index.entities(keys::PLANET).iter();
-        planets.any(|planet| key.find(planet.stmt.slice(doc.original())).is_some())
-    }))
-}
-
 /// What is wrong with a gamestate the scan opening a save makes of it refuses, when a write
 /// left it on disk.
 fn unscanned(e: ScanError) -> Message {
@@ -859,26 +783,6 @@ fn unscanned(e: ScanError) -> Message {
 /// write left on disk to the save's grammar.
 fn check_meta(meta: &[u8]) -> Result<(), Message> {
     scan::check(meta).map_err(|e| archive::Error::from(e).message())
-}
-
-pub(crate) fn version(doc: &Document) -> String {
-    archive::parse_meta(doc.meta())
-        .map(|meta| meta.version)
-        .unwrap_or_default()
-}
-
-/// The leading numbers of `version`: 4, 5 and 0 of `Cygnus v4.5.0` or `4.5.0-beta`.
-pub(crate) fn version_numbers(version: &str) -> impl Iterator<Item = u32> {
-    version
-        .split_whitespace()
-        .next_back()
-        .unwrap_or_default()
-        .trim_start_matches(['v', 'V'])
-        .split('-')
-        .next()
-        .unwrap_or_default()
-        .split('.')
-        .map_while(|number| number.parse().ok())
 }
 
 /// The statement of country `id`, refused when the save holds no such country.
