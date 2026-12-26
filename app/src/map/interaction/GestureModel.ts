@@ -1,7 +1,7 @@
 import type { Pt } from "../../lib/geometry/pt";
 import type { NebulaPick } from "../picking";
 import { dragTurn } from "../rotateGizmo";
-import type { LaneSource, LaneTarget, MapInput, MapIntent, MapModel } from "./MapIntent";
+import type { LaneSource, LaneTarget, MapInput, MapModel, SelectIntent } from "./MapIntent";
 import {
   doubles,
   gizmoOf,
@@ -14,7 +14,6 @@ import {
 } from "./press";
 
 type Drag =
-  | { kind: "pan" }
   | { kind: "none" }
   | { kind: "marquee" }
   | { kind: "move"; id: number }
@@ -56,20 +55,23 @@ export class GestureModel implements MapModel {
   /** The last plain click on a system, which a second one soon after on the same system doubles. */
   private lastClick: (Tap & { system: number }) | null = null;
 
-  handle(input: MapInput, intent: MapIntent): "consumed" | "pan" {
+  constructor(private readonly intent: SelectIntent) {}
+
+  handle(input: MapInput): void {
     this.idle = idleCursor(input);
     switch (input.kind) {
       case "down":
-        this.down(input, intent);
-        return "consumed";
+        this.down(input);
+        return;
       case "move":
-        return this.move(input, intent);
+        this.move(input);
+        return;
       case "up":
-        this.up(input, intent);
-        return "consumed";
+        this.up(input);
+        return;
       case "cancel":
-        this.reset(intent);
-        return "consumed";
+        this.reset();
+        return;
     }
   }
 
@@ -86,7 +88,6 @@ export class GestureModel implements MapModel {
       case "feZone":
       case "rotate":
       case "pivot":
-      case "pan":
         return "grabbing";
       case "none":
       case undefined:
@@ -100,7 +101,8 @@ export class GestureModel implements MapModel {
     return this.drag !== null;
   }
 
-  reset(intent: MapIntent): void {
+  reset(): void {
+    const { intent } = this;
     const kind = this.drag?.kind;
     switch (kind) {
       case "move":
@@ -126,7 +128,6 @@ export class GestureModel implements MapModel {
       case "pivot":
         intent.cancelPivot();
         break;
-      case "pan":
       case "none":
       case undefined:
         break;
@@ -138,7 +139,8 @@ export class GestureModel implements MapModel {
     this.lastClick = null;
   }
 
-  private down(input: MapInput, intent: MapIntent): void {
+  private down(input: MapInput): void {
+    const { intent } = this;
     if (this.press) return;
     if (input.button === 2) {
       if (input.system !== null) {
@@ -158,63 +160,57 @@ export class GestureModel implements MapModel {
       }
     } else if (input.button === 0) {
       this.press = pressFrom(input);
-    } else if (input.button === 1) {
-      this.press = pressFrom(input);
-      this.drag = { kind: "pan" };
     }
   }
 
-  private move(input: MapInput, intent: MapIntent): "consumed" | "pan" {
-    const press = this.press;
-    if (!press) return "consumed";
+  private move(input: MapInput): void {
+    const { intent, press } = this;
+    if (!press) return;
     if (!this.drag) {
-      if (!pastThreshold(press, input)) return "consumed";
+      if (!pastThreshold(press, input)) return;
       this.drag = dragFrom(press);
     }
     switch (this.drag.kind) {
-      case "pan":
-        return "pan";
       case "none":
-        return "consumed";
+        return;
       case "marquee":
         intent.previewMarquee(press.wx, press.wy, input.wx, input.wy);
-        return "consumed";
+        return;
       case "move":
         intent.previewMove(this.drag.id, input.wx, input.wy);
-        return "consumed";
+        return;
       case "moveGroup":
         intent.previewMoveGroup(this.drag.ids, input.wx - press.wx, input.wy - press.wy);
-        return "consumed";
+        return;
       case "lane":
         this.drag.target = input.snap;
         intent.previewLane(this.drag.from, input.wx, input.wy, this.drag.target);
-        return "consumed";
+        return;
       case "nebula":
         intent.previewNebula(this.drag.index, input.wx, input.wy);
-        return "consumed";
+        return;
       case "nebulaRadius":
         intent.previewNebulaRadius(this.drag.index, input.wx, input.wy);
-        return "consumed";
+        return;
       case "feZone":
         intent.previewFeZone(this.drag.anchor, input.wx, input.wy);
-        return "consumed";
+        return;
       case "rotate":
         intent.previewRotate(turnOf(this.drag.pivot, press, input));
-        return "consumed";
+        return;
       case "pivot":
         intent.previewPivot(input.wx + this.drag.dx, input.wy + this.drag.dy);
-        return "consumed";
+        return;
     }
   }
 
-  private up(input: MapInput, intent: MapIntent): void {
-    const press = this.press;
-    const drag = this.drag;
-    if (!press || (input.button !== 0 && input.button !== 1)) return;
+  private up(input: MapInput): void {
+    const { intent, press, drag } = this;
+    if (!press || input.button !== 0) return;
     this.press = null;
     this.drag = null;
     if (!drag) {
-      this.click(press, intent);
+      this.click(press);
       return;
     }
     this.lastClick = null;
@@ -254,7 +250,6 @@ export class GestureModel implements MapModel {
       case "pivot":
         intent.commitPivot(input.wx + drag.dx, input.wy + drag.dy);
         break;
-      case "pan":
       case "none":
         break;
       default:
@@ -262,7 +257,8 @@ export class GestureModel implements MapModel {
     }
   }
 
-  private click(press: Press, intent: MapIntent): void {
+  private click(press: Press): void {
+    const { intent } = this;
     const last = this.lastClick;
     this.lastClick = null;
     if (gizmoOf(press)) return;

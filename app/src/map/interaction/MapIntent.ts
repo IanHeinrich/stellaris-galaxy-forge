@@ -72,8 +72,8 @@ export interface MapInput {
   prevented: LaneRef | null;
 }
 
-/** What the control model asks of the map. Edits become ops; previews stay on the map. */
-export interface MapIntent {
+/** What the Select tool asks of the map. Edits become ops; previews stay on the map. */
+export interface SelectIntent {
   select(id: number): void;
   toggleSelect(id: number): void;
   selectLane(lane: LaneRef): void;
@@ -128,6 +128,10 @@ export interface MapIntent {
   /** Puts back the pivot the drag started from. */
   cancelPivot(): void;
   contextMenu(target: ContextTarget, sx: number, sy: number): void;
+}
+
+/** What a brush asks of the map. */
+export interface BrushIntent {
   /**
    * The brush circle follows the pointer, drawn for the tool a press there would use; `flipped`
    * while Alt flips a brush that has no inverse.
@@ -143,10 +147,18 @@ export interface MapIntent {
   cancelStroke(): void;
   /** Hides the brush circle. */
   endBrush(): void;
+}
+
+/** What the Shape tool asks of the map. */
+export interface ShapeIntent {
   /** The drag reaches the world point (x, y); the pending shape follows, snapped as `mods` say. */
   shapeDrag(drag: ShapeDrag, x: number, y: number, mods: ShapeDragMods): void;
   /** The drag is over; `cancelled` puts back the shape it started from. */
   endShapeDrag(cancelled: boolean): void;
+}
+
+/** What the Territory tool asks of the map. */
+export interface TerritoryIntent {
   /** Marks a system for the Territory tool's empire, or takes that mark off. */
   markSystem(id: number): void;
   /** A marking stroke starts at, or reaches on to, the world point (x, y). */
@@ -157,15 +169,20 @@ export interface MapIntent {
   hoverMark(system: number | null, sx: number, sy: number): void;
 }
 
-/**
- * A control model turns inputs into intents. Returning "pan" from a move asks the controller
- * to pan the camera by the pointer's travel.
- */
+/** What the tools ask of the map between them; each is built with its own part. */
+export type MapIntent = SelectIntent & BrushIntent & ShapeIntent & TerritoryIntent;
+
+/** A tool's control model, which turns inputs into the intents it was built with. */
 export interface MapModel {
-  handle(input: MapInput, intent: MapIntent): "consumed" | "pan";
+  handle(input: MapInput): void;
   cursor(): string;
-  /** True while a drag is in progress. */
+  /** True while a press or a drag is in progress. */
   busy(): boolean;
-  /** Drops any half-finished action, clearing its preview through `intent`. */
-  reset(intent: MapIntent): void;
+  /** Drops any half-finished action and clears its preview. */
+  reset(): void;
+  /**
+   * The pointer has left the map or pans it, with no press in progress: takes down what follows
+   * it, for a tool that shows anything there.
+   */
+  leave?(): void;
 }

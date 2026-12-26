@@ -1,8 +1,9 @@
 import { newSystemRows } from "../../../lib/initializer/initializerBrowser";
+import { feZoneRefusalAt } from "../../../lib/scenario/feZone";
 import { ALL_CLANS_PLACED, nextFreeClan } from "../../../lib/scenario/marauder";
 import { useSystemNames } from "../../../store/browserRows";
 import { nearestSystem } from "../../../store/editor/editorEdits";
-import { addFeZoneAt } from "../../../store/editor/feZoneEdits";
+import { addFeZoneAt, NEEDS_A_SYSTEM } from "../../../store/editor/feZoneEdits";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -34,6 +35,7 @@ export function SpaceMenu({
 }) {
   const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
+  const systemName = useGalaxyStore((s) => s.systemName);
   const canCreate = useCanEdit("create_systems");
   const canNebulae = useCanEdit("nebulae");
   const canAdd = useCanEdit("added_systems");
@@ -47,6 +49,10 @@ export function SpaceMenu({
   useInitializerBrowserStore((s) => s.recent);
 
   if (!canCreate && !canNebulae && !canAdd) return null;
+  const zoneRefusal =
+    anchor === null
+      ? t(NEEDS_A_SYSTEM)
+      : feZoneRefusalAt(anchor, target, systems, (s) => systemName(s.id));
   const freeClan = canCreate ? nextFreeClan(systems) : null;
   return (
     <MenuFrame {...frame} label={t("overlays.menu.empty_space")}>
@@ -97,6 +103,7 @@ export function SpaceMenu({
       {zones && (
         <MenuItem
           className="menu-item context-menu-separated"
+          refusal={zoneRefusal}
           run={() => addFeZoneAt({ x: target.x, y: target.y })}
         >
           {anchorName === undefined

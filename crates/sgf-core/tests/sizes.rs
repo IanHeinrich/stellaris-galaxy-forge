@@ -54,11 +54,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "One entry for each kind of shape with all that differs between them; each entry can move to a file of its own.",
     ),
     (
-        "app/src/map/interaction/InteractionController.ts",
-        600,
-        FIRST_DAY,
-    ),
-    (
         "app/src/map/layers/",
         40,
         "The layers of the galaxy map, one file each, and the drawing helpers they share.",
