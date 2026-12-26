@@ -87,10 +87,9 @@ pub enum OpError {
         count: usize,
     },
     /// `name` is what system `id` is called, or none for one the same edit adds.
-    TooClose {
+    SamePoint {
         id: u32,
         name: Option<Message>,
-        distance: f64,
     },
     TooManySystems {
         count: usize,
@@ -207,7 +206,7 @@ impl OpError {
             | Self::UnknownVersion { .. }
             | Self::MissingKey { .. }
             | Self::SystemIdsNotDense { .. }
-            | Self::TooClose { .. }
+            | Self::SamePoint { .. }
             | Self::TooManySystems { .. }
             | Self::OutsideGalaxy { .. }
             | Self::MoonsNotAllowed { .. }
@@ -347,11 +346,10 @@ impl OpError {
                     .count(*count)
                     .arg("last", id(last))
             }
-            Self::TooClose { name, distance, .. } => match name {
-                Some(name) => Message::new("errors.op.too_close").arg("system", name),
-                None => Message::new("errors.op.too_close_together"),
-            }
-            .arg("distance", format!("{distance:.2}")),
+            Self::SamePoint { name, .. } => match name {
+                Some(name) => Message::new("errors.op.same_point").arg("system", name),
+                None => Message::new("errors.op.same_point_together"),
+            },
             Self::TooManySystems { count, cap } => Message::new("errors.op.too_many_systems")
                 .count(*count)
                 .arg("cap", *cap),

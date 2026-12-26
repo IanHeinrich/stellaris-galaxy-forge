@@ -13,7 +13,8 @@ use crate::keys;
 use crate::ops::{Edit, OpError, Plan};
 
 /// Add each change to its layout's count: an entry at the end for a layout the counter
-/// does not list, and none left for one an add appended once its count is back to 0.
+/// does not list, and none left for one an add appended once its count is back to 0. A save
+/// without a counter counts nothing.
 pub(crate) fn count(
     plan: &mut Plan,
     doc: &Document,
@@ -22,7 +23,9 @@ pub(crate) fn count(
     if changes.values().all(|&change| change == 0) {
         return Ok(());
     }
-    let anchor = anchor(doc).ok_or(OpError::MissingKey(keys::SYSTEM_INITIALIZER_COUNTER))?;
+    let Some(anchor) = anchor(doc) else {
+        return Ok(());
+    };
     let loaded = loaded(doc);
     let edit = plan.edit_record(doc, anchor)?;
     let counter = edit.entity()?.clone();

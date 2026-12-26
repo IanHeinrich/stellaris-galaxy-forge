@@ -8,13 +8,14 @@
 
 use crate::Span;
 use crate::cst::Node;
-use crate::document::Document;
 use crate::emit::quoted;
-use crate::format::save::write::empires::flag_colors::{FOLLOWS, MAP_BORDER, MAP_FILL, Unreadable};
+use crate::format::save::write::empires::flag_colors::{
+    FOLLOWS, MAP_BORDER, MAP_FILL, Unreadable, for_player_meta,
+};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, refused_of};
-use crate::ops::{BufEdit, MapColorPair, OpError, ParseAt, Plan};
+use crate::ops::{BufEdit, MapColorPair, OpError, Plan};
 use crate::session::Session;
 
 pub(crate) fn plan_set(
@@ -49,9 +50,7 @@ pub(crate) fn plan_set(
         ));
     }
     edit.splices.extend(splices);
-    if s.graph.player_country == Some(country) {
-        plan_meta(plan, &s.doc, colors)?;
-    }
+    for_player_meta(plan, s, country, |root, out| write_meta(root, out, colors))?;
 
     let named = named_country(&s.graph, country);
     let description = match colors {
@@ -67,21 +66,18 @@ pub(crate) fn plan_set(
 /// Set the player's map colours in `meta` as [`plan_set`] sets the country's, from the
 /// values `meta` holds. A `meta` with no flag, or with no map colours in it, is left as
 /// it is.
-fn plan_meta(
-    plan: &mut Plan,
-    doc: &Document,
+fn write_meta(
+    root: &Node,
+    out: &mut BufEdit,
     colors: Option<&MapColorPair>,
-) -> Result<(), OpError> {
-    let parse_error = |(offset, reason): Unreadable| OpError::parse(ParseAt::Meta, offset, reason);
-    let (root, mut out) = plan.edit_meta(doc)?;
+) -> Result<bool, Unreadable> {
     let Some(flag) = root.find(keys::FLAG, out.buf) else {
-        return Ok(());
+        return Ok(false);
     };
-    let Some(current) = MapColors::read(flag, out.buf).map_err(parse_error)? else {
-        return Ok(());
-    };
-    current.write(&mut out, colors).map_err(parse_error)?;
-    Ok(())
+    match MapColors::read(flag, out.buf)? {
+        Some(current) => current.write(out, colors),
+        None => Ok(false),
+    }
 }
 
 /// The map colours a `flag` block holds: its `colors` list, the list's entries and every

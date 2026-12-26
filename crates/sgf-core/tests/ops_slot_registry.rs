@@ -92,12 +92,14 @@ fn an_add_after_a_batch_rolls_back_takes_a_fresh_sessions_ids() {
         ops: vec![
             add(mura()),
             add(small("Sgf_B", (x, y), vec![sample.id])),
-            add(small("Sgf_C", (x + 5.0, y), vec![sample.id])),
+            add(small("Sgf_C", (x, y), vec![sample.id])),
         ],
     };
-    let refused = session.apply(batch).expect_err("the third is too close");
+    let refused = session
+        .apply(batch)
+        .expect_err("the third stands on the second");
     assert!(
-        matches!(refused, OpError::TooClose { id, .. } if id == sample.id + 1),
+        matches!(refused, OpError::SamePoint { id, .. } if id == sample.id + 1),
         "{refused:?}"
     );
     assert!(holds(&session, session.doc().original()));

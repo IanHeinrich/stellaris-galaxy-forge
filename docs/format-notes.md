@@ -687,7 +687,8 @@ for planets or deposits.
   holds "863" twice, and the prefixes BT- and M4- each appear twice,
   each copy with its own block. So the game itself repeats asteroid
   names, and taking the second "863" can give a name the save already
-  uses.
+  uses. In a save without the lists the editor names an asteroid with the
+  key `pc_asteroid`, which the install localises as Asteroid.
 
   All of this was checked on the 4.5.0 and 4.4.6 samples.
 - A fixed system name from a layout, such as `NAME_Trappist`, is
@@ -974,7 +975,7 @@ for planets or deposits.
   its system did not survive. When the editor adds a system with a
   capped layout, it adds one to that layout's count, appending the
   entry if it is missing. It takes the one off again when the system is
-  removed.
+  removed. A save without the counter is left without one.
 - Loading a save builds whatever a new system is missing. This was
   checked on 4.5.0 and 4.4.6, so the editor writes none of these:
   - a construction queue per body, and the planet's `build_queue`
@@ -1471,8 +1472,10 @@ for planets or deposits.
   from the system, so there `prevprev` is the system, and the editor
   fills the variable with the system's name. An orbital added on its own
   takes its body's name. No save has shown a
-  restored complex's orbital yet. When the editor deletes the habitat, its
-  orbital goes too. A body that has `has_orbital` gets the habitat
+  restored complex's orbital yet. When the editor deletes a habitat it added
+  since the file was opened, its orbital goes too. Deleting one the file
+  held leaves the orbital's row and the body's `has_orbital`, a flag no
+  4.6.2 script takes off. A body that has `has_orbital` gets the habitat
   without the orbital. One that holds any other megastructure gets both.
 - A ring world's quadrants, as the game's build chain leaves them and as
   the editor adds them. Quadrants A to D stand at save angles 180, 270,
@@ -2487,7 +2490,13 @@ Id-keyed tables cross-reference each other, often in both directions.
   `attach` and `entity_face_object` write `type=10` with the null id on
   an object attached to nothing, which is nearly all of them. 4.5 writes
   `attach={ type=3 id=<n> }` on ten objects. I have not worked out what
-  type 3 names.
+  type 3 names. The numbers are places in the game's own lists, so the
+  editor writes the one the save's rows hold for a deposit on a planet, and
+  for a bypass whose `owner` is a megastructure or a natural wormhole. With
+  no such row it writes 0, 6 and 7, as every sample does. A row counts only
+  when what it names names it back. A planet doesn't name its dig site, and
+  a site can stand on a ship or a megastructure, so the editor always
+  writes 2 for a site.
 - Many fields are caches the game recomputes: `produces`, `profits`,
   `stability`, `buildings_cache`, `military_power` and `economy_power`.
 

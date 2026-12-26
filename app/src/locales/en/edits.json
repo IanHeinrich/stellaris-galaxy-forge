@@ -45,7 +45,7 @@
   "edits.add_system.added_chip": "Added since you opened this file.",
   "edits.add_system.added_chip_deletable": "Added since you opened this file. You can delete it until the file is reopened.",
   "edits.add_system.too_far": "Too far outside the galaxy: systems can be placed up to {reach} from the centre",
-  "edits.add_system.too_close": "Too close to {name}: {away} away, the game needs {needed}",
+  "edits.add_system.same_point": "{name} is already at this point",
   "edits.add_system.delete_added": "Delete {systems}",
   "edits.add_system.delete_added_skips": {
     "one": "Delete {systems} (leaves {n} already in the save)",

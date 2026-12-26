@@ -45,6 +45,8 @@ pub struct DepositEntry<'a> {
     pub id: u32,
     pub kind: &'a str,
     pub holder: u32,
+    /// `deposit_holder.type` of a planet.
+    pub holder_type: &'a str,
 }
 
 pub fn system_entry(indent: &[u8], s: &SystemEntry<'_>) -> Vec<u8> {
@@ -122,7 +124,7 @@ pub fn deposit_entry(indent: &[u8], d: &DepositEntry<'_>) -> Vec<u8> {
     w.open(0, &d.id.to_string());
     w.pair(1, keys::TYPE, &quoted(d.kind));
     w.open(1, keys::DEPOSIT_HOLDER);
-    w.pair(2, keys::TYPE, PLANET_HOLDER);
+    w.pair(2, keys::TYPE, d.holder_type);
     w.pair(2, keys::ID, &d.holder.to_string());
     w.close(1);
     w.close(0);
@@ -234,14 +236,15 @@ pub fn natural_wormhole_entry(indent: &[u8], end: &WormholeEnd) -> Vec<u8> {
     w.into_bytes()
 }
 
-pub fn wormhole_bypass_entry(indent: &[u8], end: &WormholeEnd) -> Vec<u8> {
+/// `end`'s `bypasses` entry, whose owner is of type `owner_type`.
+pub fn wormhole_bypass_entry(indent: &[u8], end: &WormholeEnd, owner_type: &str) -> Vec<u8> {
     let mut w = Lines::new(indent);
     w.open(0, &end.bypass.to_string());
     w.pair(1, keys::TYPE, &quoted("wormhole"));
     w.pair(1, keys::ACTIVE, "yes");
     w.pair(1, keys::LINKED_TO, &end.linked_to.to_string());
     w.open(1, keys::OWNER);
-    w.pair(2, keys::TYPE, NATURAL_WORMHOLE_OWNER);
+    w.pair(2, keys::TYPE, owner_type);
     w.pair(2, keys::ID, &end.id.to_string());
     w.close(1);
     w.close(0);

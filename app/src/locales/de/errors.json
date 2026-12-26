@@ -1995,9 +1995,5 @@
   "errors.what_found.initializer": {
     "text": "Initialisierer {initializer}",
     "from": "c4473d49"
-  },
-  "errors.what_found.table_entry": {
-    "text": "Eintrag {id} von {table}",
-    "from": "1ea41178"
   }
 }

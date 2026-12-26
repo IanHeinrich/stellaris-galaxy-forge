@@ -165,6 +165,8 @@ fn each_code_names_itself_as_serde_does() {
         let code: IssueCode = serde_json::from_value(serde_json::Value::String(name.clone()))
             .unwrap_or_else(|e| panic!("{name}: {e}"));
         assert_eq!(code.as_str(), name);
+        let written = serde_json::to_value(code).expect("a code serialises");
+        assert_eq!(written, code.as_str());
     }
 }
 

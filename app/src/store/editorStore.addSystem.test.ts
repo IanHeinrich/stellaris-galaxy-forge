@@ -69,9 +69,9 @@ describe("adding a system to a save", () => {
   });
 
   it("reports a refused spot without asking the core", async () => {
-    expect(await editor().addRandomSystemAt(3, 0)).toBe(false);
+    expect(await editor().addRandomSystemAt(0, 0)).toBe(false);
     expect(addRandomSystem).not.toHaveBeenCalled();
-    expect(sessionError()).toMatch(/^Too close to .+: 3 away, the game needs 10$/);
+    expect(sessionError()).toMatch(/^.+ is already at this point$/);
   });
 });
 
@@ -179,9 +179,9 @@ describe("placing a special layout", () => {
   });
 
   it("reports a refused spot without asking the core", async () => {
-    expect(await editor().addSpecialSystemAt(3, 0, "trappist_initializer", true, true)).toBe(false);
+    expect(await editor().addSpecialSystemAt(0, 0, "trappist_initializer", true, true)).toBe(false);
     expect(addSpecialSystem).not.toHaveBeenCalled();
-    expect(sessionError()).toMatch(/^Too close to .+/);
+    expect(sessionError()).toMatch(/^.+ is already at this point$/);
   });
 });
 
@@ -191,13 +191,14 @@ describe("why a system cannot be added", () => {
   it.each([
     ["is null on a clear spot of a loaded 4.x save", asIs, [-50, -20], null],
     ["is null past the galaxy's radius of 60 but within 90", asIs, [85, 0], null],
+    ["is null 3 units from a system, nearer than the game spawns one", asIs, [3, 0], null],
     [
-      "names the system inside the spawn buffer",
+      "names the system on the spot",
       asIs,
-      [6, 8],
+      [0, 0],
       {
         limit: "tooClose",
-        reason: expect.stringMatching(/^Too close to .+: \d+ away, the game needs 10$/),
+        reason: expect.stringMatching(/^.+ is already at this point$/),
       },
     ],
     [

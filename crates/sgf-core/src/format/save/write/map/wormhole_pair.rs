@@ -13,6 +13,7 @@ use crate::format::save::added::row;
 use crate::format::save::alloc::{TableEnd, next_id};
 use crate::format::save::galaxy::bypasses::WORMHOLE;
 use crate::format::save::galaxy::bypasses::{NaturalWormhole, natural_wormholes, shared_slots};
+use crate::format::save::reference::WORMHOLE_BYPASS;
 use crate::format::save::write::id_list::{append, unlist};
 use crate::format::save::write::lists;
 use crate::format::save::write::table_rows::Gone;
@@ -98,10 +99,11 @@ pub(crate) fn plan_add(
     ];
     let mut naturals = TableEnd::of(&s.doc, Table::Wormhole)?;
     let mut bypasses = TableEnd::of(&s.doc, Table::Bypass)?;
+    let owner_type = WORMHOLE_BYPASS.kind_in(&s.doc);
     for end in &ends {
         let text = natural_wormhole_entry(naturals.indent(), end);
         plan.emit(Emitted::Record, naturals.at(), naturals.shape(text));
-        let text = wormhole_bypass_entry(bypasses.indent(), end);
+        let text = wormhole_bypass_entry(bypasses.indent(), end, &owner_type);
         plan.emit(Emitted::Record, bypasses.at(), bypasses.shape(text));
         append(
             plan.edit(&s.doc, end.system)?,

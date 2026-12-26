@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 
+use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::read::megastructures::{self, Tied};
@@ -17,6 +18,7 @@ use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{entity, system_statement};
 use crate::keys;
 use crate::ops::{OpError, Plan, Subject};
+use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
 
@@ -38,27 +40,18 @@ pub(crate) fn take_out(
     taken: Taken,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
-    let mut planets = SlotTable::planets(doc)?;
-    let mut deposits = FreedDeposits::default();
-    let mut freed = Vec::new();
+    let mut added = Vec::new();
     let mut rows = Vec::new();
     for &system in systems {
         for planet in bodies(doc, system)? {
-            let Some(slot) = doc.added().get(EntityKind::Planet, planet) else {
-                continue;
-            };
-            let subject = Subject::Planet { id: planet, system };
-            let (node, src) = entity(doc, subject, slot)?;
-            for deposit in read::ids(&node, keys::DEPOSITS, src) {
-                if let Some(held) = doc.added().get(EntityKind::Deposit, deposit) {
-                    deposits.free(plan, doc, deposit, held)?;
-                }
+            if let Some(slot) = doc.added().get(EntityKind::Planet, planet) {
+                added.push((planet, system, slot));
             }
-            planets.free(plan, doc, subject, planet, slot)?;
-            freed.push(planet);
         }
         rows.extend(megastructures(s, system)?);
     }
+    let mut deposits = free_added_bodies(plan, doc, &added)?;
+    let freed: Vec<u32> = added.iter().map(|&(planet, ..)| planet).collect();
     let going: Vec<u32> = systems.iter().copied().collect();
     let whole = Gone {
         systems: &going,
@@ -83,8 +76,31 @@ pub(crate) fn take_out(
     // A reroll writes the system's flags anew, so those go as they do with the system.
     add_habitat::untie(plan, s, whole, &orbitals)?;
     forget::bodies(plan, s, systems, &freed, whole)?;
-    planets.settle(plan, doc)?;
     deposits.settle(plan, doc)
+}
+
+/// Take out the entry of each of `going`, a body an op added with its system and its slot, and
+/// those of the deposits an op added on it. The deposits' slots are for the caller to settle, with
+/// those of any other it takes out.
+pub(crate) fn free_added_bodies(
+    plan: &mut Plan,
+    doc: &Document,
+    going: &[(u32, u32, Anchor)],
+) -> Result<FreedDeposits, OpError> {
+    let mut planets = SlotTable::planets(doc)?;
+    let mut deposits = FreedDeposits::default();
+    for &(id, system, slot) in going {
+        let subject = Subject::Planet { id, system };
+        let (node, src) = entity(doc, subject, slot)?;
+        for deposit in read::ids(&node, keys::DEPOSITS, src) {
+            if let Some(held) = doc.added().get(EntityKind::Deposit, deposit) {
+                deposits.free(plan, doc, deposit, held)?;
+            }
+        }
+        planets.free(plan, doc, subject, id, slot)?;
+    }
+    planets.settle(plan, doc)?;
+    Ok(deposits)
 }
 
 /// Have the bodies and the megastructures of system `old`, which takes the id `new`, name it, but

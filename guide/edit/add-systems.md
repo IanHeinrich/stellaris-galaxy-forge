@@ -24,6 +24,10 @@ have.
 
 ![The right-click menu on empty space, with Add system here open on Random, the regular stars, More stars…, Multi-star system and Special…](../images/edit/add-system-menu.png)
 
+The spot can be as close to a neighbour as you like, but not on the very
+same point. The dashed ring marks the 10 units the game keeps clear round
+a system it places.
+
 A system added inside a nebula joins it. To add many systems at once,
 draw a [shape](shapes.md#in-a-save).
 
@@ -100,12 +104,14 @@ Some rows show a mark:
 
 The pane on the right shows the highlighted system's star, planets,
 belts and notable bodies. Press Place or <kbd>Enter</kbd>, or
-double-click a row, to add it at the spot. If the spot is too close to
-another system, the pane says so and Place is greyed out.
+double-click a row, to add it at the spot. Place is greyed out only when
+the spot can't take a system, and the pane says why.
 
 A cluster places all its members, joined to each other, as one edit,
 with its first member at the spot. The map shows where each one would
-go, and the pane lists them. Press Shuffle to roll their places again.
+go, and the pane lists them. The other members keep 10 units from every
+system where there is room, and as far as they can where there isn't.
+Press Shuffle to roll their places again.
 A member that can't go where it was rolled shows red and the pane says
 why. Place stays greyed out until a shuffle or another spot works.
 

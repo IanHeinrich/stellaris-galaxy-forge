@@ -1,6 +1,7 @@
 import type { MegastructureVariant } from "../../generated/MegastructureVariant";
 import { t, type MessageKey } from "../i18n";
-import { stemWords, stem, type Row } from "./megastructureRows";
+import { capitalised } from "../text";
+import { stemWords, type Row } from "./megastructureRows";
 
 /**
  * What a variant's state is called, alone and after what tells its row apart: `Ruined` and
@@ -36,28 +37,9 @@ export function qualified(name: string, detail: string): string {
   return t("megastructures.qualified", { name, detail });
 }
 
-/** Whether key words name a star class, a letter then more words: `o star`, `m giant star`. */
-const classWords = (words: readonly string[]) => words.length > 1 && words[0].length === 1;
-
-/** The sentence for the words a star class's key has after its letter. */
-const CLASS_STARS: Readonly<Record<string, MessageKey>> = {
-  star: "megastructures.star_class.star",
-  "giant star": "megastructures.star_class.giant_star",
-};
-
-/** `o star` → `O-class star`, `scaling` → `Scaling`; `Standard` for no words. */
+/** `slingshot` → `Slingshot`; `Standard` for no words. */
 function keyWords(words: readonly string[]): string {
-  if (words.length === 0) return t("megastructures.standard");
-  if (classWords(words)) {
-    const letter = words[0].toUpperCase();
-    const star = words.slice(1).join(" ");
-    const known = CLASS_STARS[star];
-    return known === undefined
-      ? t("megastructures.star_class.other", { letter, star })
-      : t(known, { letter });
-  }
-  const text = words.join(" ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return words.length === 0 ? t("megastructures.standard") : capitalised(words.join(" "));
 }
 
 /** `words` past the ones it shares, from the start, with `other`. */
@@ -118,8 +100,7 @@ function taggedState(tag: string, variant: MegastructureVariant | null): string 
 
 /**
  * Labels `rows`, the rows of one megastructure named `family`, each told apart from the others:
- * a star class from its keys, else the localised name of its finished stage, else the words of
- * its keys that differ.
+ * by the localised name of its finished stage, else by the words of its keys that differ.
  */
 export function labelRows(
   rows: Row[],
@@ -133,45 +114,31 @@ export function labelRows(
   const variants = rows.filter((row) => row.kind === "variant");
   const firsts = [main, ...variants].map((row) => stemWords(row.keys[0]));
   const shared = firsts[0].filter((word, i) => firsts.every((w) => w[i] === word)).length;
-  const ownWords = (row: Row) => stemWords(row.keys[0]).slice(shared);
-  main.starClass = classWords(ownWords(main));
-  main.label = main.starClass ? keyWords(ownWords(main)) : family;
   const mainWords = stemWords(main.keys[0]);
   const leafName = (row: Row) => {
     const leaf = row.keys[row.keys.length - 1];
     return named(leaf) ? nameOf(leaf) : null;
   };
+  const namesake = rows.find((row) => row !== main && leafName(row) === family);
+  const mainOwn =
+    namesake === undefined
+      ? []
+      : withoutState(pastShared(mainWords, stemWords(namesake.keys[0])), variantOf(main.keys[0]));
+  main.label = mainOwn.length > 0 ? keyWords(mainOwn) : family;
   const leafNames = variants.map(leafName);
   for (const row of variants) {
     const keyed = withoutState(
       pastShared(stemWords(row.keys[0]), mainWords),
       variantOf(row.keys[0]),
     );
-    const fromKeys = keyWords(keyed);
     const name = leafName(row);
     const unique = name !== null && leafNames.filter((n) => n === name).length === 1;
-    const fromClass = classWords(keyed);
-    if (!fromClass && unique && name !== family) row.label = name;
-    else if (stemWords(row.keys[0]).length > shared) {
-      row.label = fromKeys;
-      row.starClass = fromClass;
-    } else row.label = nameOf(row.keys[0]);
+    if (unique && name !== family) row.label = name;
+    else if (stemWords(row.keys[0]).length > shared) row.label = keyWords(keyed);
+    else row.label = nameOf(row.keys[0]);
   }
   const ruins = rows.filter((row) => row.kind === "ruins");
-  for (const row of ruins) {
-    const root = row.keys[0];
-    const variant = variantOf(root);
-    const state = variant?.split("_") ?? [];
-    const bare = stemWords(root)
-      .filter((word) => !state.includes(word))
-      .join("_");
-    const owner =
-      stem(main.keys[0]) === bare
-        ? undefined
-        : variants.find((other) => stem(other.keys[0]) === bare);
-    row.attached = owner?.label ?? null;
-    row.label = owner ? qualified(variantWords(variant), owner.label!) : variantWords(variant);
-  }
+  for (const row of ruins) row.label = variantWords(variantOf(row.keys[0]));
   const byLabel = new Map<string, Row[]>();
   for (const row of ruins) byLabel.set(row.label!, [...(byLabel.get(row.label!) ?? []), row]);
   for (const same of byLabel.values()) {
@@ -200,6 +167,7 @@ export function labelRows(
  */
 export function stageTitles(
   rows: readonly Row[],
+  family: string,
   nameOf: (key: string) => string,
   variantOf: VariantOf,
 ): Map<string, string> {
@@ -217,10 +185,11 @@ export function stageTitles(
       else byName.set(name, [{ key, row, index }]);
     });
   }
+  const told = rows[0].label !== null && rows[0].label !== family;
   for (const [name, same] of byName) {
     if (same.length < 2) continue;
     const keeper =
-      same.find((s) => s.row === rows[0]) ??
+      same.find((s) => s.row === rows[0] && !told) ??
       (same.every((s) => s.row.kind === "variant")
         ? null
         : [...same].sort((a, b) => a.key.split("_").length - b.key.split("_").length)[0]);
@@ -230,7 +199,7 @@ export function stageTitles(
     for (const s of same) {
       if (s === keeper) continue;
       const own = s.key.split("_").filter((word) => !common.includes(word));
-      const tag = s.row.attached ?? s.row.part;
+      const tag = s.row.part;
       let part: string;
       if (s.row === keeper?.row) {
         part = own.every((word) => /^\d+$/.test(word))
@@ -258,17 +227,14 @@ export function stageTitles(
 
 /**
  * `4 stages · by star class`, `4 stages · 2 variants · ruins`. By star class when the main
- * chain's completion swaps by the star's class, or most other rows are a star class's.
+ * chain's completion swaps by the star's class.
  */
 export function summaryOf(rows: readonly Row[], swapsByClass: boolean): string {
   const stages = rows[0].keys.length;
   const parts = [t("counts.stage", { n: stages })];
-  const variants = rows.filter((row) => row.kind === "variant");
-  const starClass = variants.filter((row) => row.starClass === true).length;
-  const classRows = starClass > 0 && starClass * 2 >= variants.length ? starClass : 0;
-  if (swapsByClass || classRows > 0) parts.push(t("megastructures.summary_by_star_class"));
-  const others = variants.length - classRows;
-  if (others > 0) parts.push(t("megastructures.summary_variants", { n: others }));
+  if (swapsByClass) parts.push(t("megastructures.summary_by_star_class"));
+  const variants = rows.filter((row) => row.kind === "variant").length;
+  if (variants > 0) parts.push(t("megastructures.summary_variants", { n: variants }));
   if (rows.some((row) => row.kind === "ruins")) parts.push(t("megastructures.summary_ruins"));
   return parts.join(" · ");
 }

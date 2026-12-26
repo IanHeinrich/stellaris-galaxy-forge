@@ -13,7 +13,9 @@ use sgf_core::session::{OpResult, Session};
 use sgf_core::views::{GalaxyDelta, GalaxyView};
 
 use crate::common;
+use crate::ops_add_megastructure::{add, at_point};
 use common::diff::{consistent_step, round_trip_step, snapshot_step};
+use common::examples::one_of_each;
 use common::references::{assert_consistent, introduced};
 use common::{
     SAMPLE_4_5, entity_text, holds, names, open, open_3_4, open_4_5, open_4_6, open_edited_sample,
@@ -562,4 +564,67 @@ fn what_would_not_read_back_is_refused() {
     let mut old = open_3_4();
     let refusal = old.apply(remove(PLAYER)).expect_err("a 3.4 save");
     assert!(refusal.to_string().contains("4.0"), "{refusal}");
+}
+
+/// `op` with every country it names swapped for `country`, or none when it names none.
+fn aimed_at(op: &Op, country: u32) -> Option<Op> {
+    fn swap(value: &mut serde_json::Value, country: u32) -> bool {
+        match value {
+            serde_json::Value::Object(fields) => {
+                let mut swapped = false;
+                for (key, field) in fields {
+                    if matches!(&key[..], "country" | "owner" | "empire") && field.is_u64() {
+                        *field = country.into();
+                        swapped = true;
+                    } else {
+                        swapped |= swap(field, country);
+                    }
+                }
+                swapped
+            }
+            serde_json::Value::Array(items) => {
+                let swaps = items.iter_mut().map(|item| swap(item, country));
+                swaps.fold(false, |any, swapped| any | swapped)
+            }
+            _ => false,
+        }
+    }
+    let mut sent = serde_json::to_value(op).expect("an op serialises");
+    swap(&mut sent, country).then(|| serde_json::from_value(sent).expect("the same op"))
+}
+
+#[test]
+fn no_edit_writes_into_a_country_that_went() {
+    let gone = STEAM_4_6.0;
+    let mut session = open_4_6();
+    session.apply(remove(gone)).expect("takes the country out");
+    let row = |session: &Session| entity_text(session, EntityKind::Country, gone);
+    assert_eq!(row(&session), format!("{gone}=none"));
+
+    let mut gateway = at_point("gateway_final", "gateway", true);
+    gateway.owner = Some(gone);
+    let flag = Op::AddFlag {
+        holder: FlagHolder::Country { country: gone },
+        name: "met".to_owned(),
+    };
+    let refused = format!("Country #{gone} doesn't exist.");
+    for op in [add(1, gateway), flag] {
+        let refusal = session.apply(op).expect_err("the country went");
+        assert_eq!(refusal.to_string(), refused);
+    }
+
+    let mut tried = 0;
+    for op in one_of_each().into_iter().filter_map(|example| example.save) {
+        let Some(op) = aimed_at(&op, gone) else {
+            continue;
+        };
+        tried += 1;
+        let name = op.name();
+        let before = session.clone();
+        if session.apply(op).is_ok() {
+            assert_eq!(row(&session), format!("{gone}=none"), "{name}");
+        }
+        session = before;
+    }
+    assert_eq!(tried, 21);
 }

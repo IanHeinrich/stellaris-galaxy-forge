@@ -15,12 +15,11 @@ use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, Slot, SlotTable, TableEnd};
 use crate::format::save::read::asteroid_names::Pool;
 use crate::format::save::read::dates::day_one;
-use crate::format::save::read::initializer_counter::counted;
+use crate::format::save::read::initializer_counter::{anchor, counted};
 use crate::format::save::system_spec::{
     BodyKind, BodySpec, PrimaryName, SpecBody, SpecStar, SystemSpec, polar,
 };
 use crate::format::save::write::bodies::deposits::{check_deposit_kind, write_deposit};
-use crate::format::save::write::game_tables::SPAWN_BUFFER;
 use crate::format::save::write::map::initializer_counter;
 use crate::format::save::write::map::lanes::insert_entries;
 use crate::format::save::write::map::nebula::{plan_membership, written_literal};
@@ -132,7 +131,7 @@ pub(crate) fn write_bodies(
         .iter()
         .filter(|(_, body)| body.kind == BodyKind::Asteroid)
         .count();
-    let picks = Pool::read(&s.doc).pick(&s.doc, &spec.name, asteroids)?;
+    let picks = Pool::read(&s.doc).pick(&s.doc, &spec.name, asteroids);
     let names: Vec<NameTemplate> = picks.iter().map(|pick| pick.name.clone()).collect();
     let layout = layout(spec, names);
     let mut planets = SlotTable::planets(&s.doc)?;
@@ -237,12 +236,15 @@ pub(crate) fn belts(spec: &SystemSpec) -> Vec<(&str, f64)> {
 /// Refuse a spec whose `capped` differs from that of a system added since the file was
 /// opened with the same layout, other than `except`. The core cannot read `max_instances`,
 /// so it holds the flag to one value per layout, and a removal can tell from the count
-/// alone whether the system it takes out was counted.
+/// alone whether the system it takes out was counted. A save without a counter counts none.
 pub(crate) fn check_capped(
     s: &Session,
     spec: &SystemSpec,
     except: Option<u32>,
 ) -> Result<(), OpError> {
+    if anchor(&s.doc).is_none() {
+        return Ok(());
+    }
     let other = s
         .doc
         .added()
@@ -683,14 +685,14 @@ pub(crate) fn check_body(body: &BodySpec) -> Result<(), OpError> {
     Ok(())
 }
 
-/// Within the galaxy's reach (see [`check_reach`]) and no nearer than the game spawns a
-/// system to any other.
+/// Within the galaxy's reach (see [`check_reach`]) and on no other system's point, where the two
+/// couldn't be told apart. Any nearer than the game spawns one is taken: the game runs systems
+/// that stand 4 units apart.
 fn check_place(graph: &GalaxyGraph, x: f64, y: f64) -> Result<(), OpError> {
     check_reach(graph, x, y)?;
-    check_apart(
+    check_point_free(
         graph,
-        x,
-        y,
+        (x, y),
         graph
             .systems
             .values()
@@ -699,9 +701,8 @@ fn check_place(graph: &GalaxyGraph, x: f64, y: f64) -> Result<(), OpError> {
     )
 }
 
-/// [`check_place`] for each of several new systems, rounded as the op writes them, and each
-/// no nearer than the game spawns a system to the new ones before it, the `j`th taking id
-/// `first + j`. Nothing is written.
+/// [`check_place`] for each of several new systems, rounded as the op writes them, and each on no
+/// point of the new ones before it, the `j`th taking id `first + j`. Nothing is written.
 pub(crate) fn check_places(
     graph: &GalaxyGraph,
     first: u32,
@@ -735,29 +736,28 @@ pub(crate) fn place_refusals(
                 .zip(&points[..i])
                 .map(|(id, &(ox, oy))| (id, ox, oy));
             check_place(graph, x, y)
-                .and_then(|()| check_apart(graph, x, y, earlier))
+                .and_then(|()| check_point_free(graph, (x, y), earlier))
                 .err()
         })
         .collect()
 }
 
-/// No nearer to any of `others`, each an id and a position, than the game spawns a system.
-fn check_apart(
+/// Whether none of `others`, each an id and a position, stands on `point`, itself rounded.
+fn check_point_free(
     graph: &GalaxyGraph,
-    x: f64,
-    y: f64,
+    point: (f64, f64),
     others: impl Iterator<Item = (u32, f64, f64)>,
 ) -> Result<(), OpError> {
-    let nearest = others
-        .map(|(id, ox, oy)| (id, (ox - x).hypot(oy - y)))
-        .min_by(|a, b| a.1.total_cmp(&b.1));
-    match nearest {
-        Some((id, distance)) if distance < SPAWN_BUFFER => Err(OpError::TooClose {
+    let standing = others
+        .filter(|&(_, x, y)| (rounded(x), rounded(y)) == point)
+        .map(|(id, ..)| id)
+        .min();
+    match standing {
+        Some(id) => Err(OpError::SamePoint {
             id,
             name: graph.systems.contains_key(&id).then(|| named(graph, id)),
-            distance,
         }),
-        _ => Ok(()),
+        None => Ok(()),
     }
 }
 

@@ -12,12 +12,13 @@
 //! system's bodies.
 
 use crate::document::Document;
-use crate::emit::system::{DepositEntry, PLANET_HOLDER, deposit_entry};
+use crate::emit::system::{DepositEntry, deposit_entry};
 use crate::entity::facts::planet::{self, PlanetFacts};
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, SlotTable};
 use crate::format::save::read::planet_entry::named_planet;
 use crate::format::save::read::pre_ftl::capital_planet;
+use crate::format::save::reference::DEPOSIT_ON_PLANET;
 use crate::format::save::write::id_list::{append, unlist};
 use crate::format::save::write::lists;
 use crate::format::save::write::shared::write_slot;
@@ -82,7 +83,13 @@ pub(crate) fn write_deposit(
 ) -> Result<u32, OpError> {
     let slot = table.take();
     let id = slot.id();
-    let entry = DepositEntry { id, kind, holder };
+    let holder_type = DEPOSIT_ON_PLANET.kind_in(doc);
+    let entry = DepositEntry {
+        id,
+        kind,
+        holder,
+        holder_type: &holder_type,
+    };
     write_slot(plan, doc, slot, table, Emitted::Record, |indent| {
         deposit_entry(indent, &entry)
     })?;
@@ -190,9 +197,10 @@ fn held(doc: &Document, id: u32) -> Result<Held, OpError> {
     let node = &node;
     let kind = read::scalar(node, keys::TYPE, buf)
         .ok_or_else(|| subject.parse_error(node.span().start, "the deposit has no type"))?;
+    let holder_type = DEPOSIT_ON_PLANET.kind_in(doc);
     let planet = node
         .find(keys::DEPOSIT_HOLDER, buf)
-        .filter(|holder| read::scalar(holder, keys::TYPE, buf) == Some(PLANET_HOLDER))
+        .filter(|holder| read::scalar(holder, keys::TYPE, buf) == Some(holder_type.as_str()))
         .and_then(|holder| read::scalar_u32(holder, keys::ID, buf));
     Ok(Held {
         anchor,

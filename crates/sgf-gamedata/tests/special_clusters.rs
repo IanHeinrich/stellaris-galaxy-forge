@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 
 use sgf_core::document::Document;
 use sgf_core::entity::{EntityAddr, EntityKind, get_entity_source};
-use sgf_core::ops::{Op, OpError};
+use sgf_core::ops::{Op, OpError, SPAWN_BUFFER, SystemMove};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
 use sgf_gamedata::generate::body_effects::LeftOut;
@@ -337,8 +337,8 @@ fn a_scenario_takes_a_cluster_as_statements_less_what_its_home_creates() {
 }
 
 /// Joins lay lanes from the cluster's systems to those the save holds, counted in the undo
-/// text; a join naming no system refuses the add before any op is built, and so does a place
-/// too near a system. The roll says why it refuses that place.
+/// text; a join naming no system refuses the add before any op is built, and so does the point
+/// of another system. The roll says why it refuses that place.
 #[test]
 fn a_cluster_add_refuses_a_bad_join_or_place() {
     let Some(gd) = install() else {
@@ -368,7 +368,7 @@ fn a_cluster_add_refuses_a_bad_join_or_place() {
     let held = &session.graph().systems[&169];
     let on_it = (held.x, held.y);
     let refused = match cluster_op(gd, &session, 3, on_it, RATLINGS, true, &[]) {
-        Err(ForSaveError::Refused(refused @ OpError::TooClose { .. })) => refused,
+        Err(ForSaveError::Refused(refused @ OpError::SamePoint { .. })) => refused,
         other => panic!("{other:?}"),
     };
     let roll = roll_cluster(gd, &session, 3, on_it, RATLINGS)
@@ -379,6 +379,65 @@ fn a_cluster_add_refuses_a_bad_join_or_place() {
         cluster_op(gd, &session, 3, SPOT, "nope", true, &[]),
         Err(ForSaveError::UnknownCluster(_))
     ));
+}
+
+/// Where no place in a cluster's reach stands clear of the systems there, it takes the widest gaps
+/// drawn, and goes in as one step.
+#[test]
+fn a_cluster_goes_in_where_the_galaxy_is_crowded() {
+    let Some(gd) = install() else {
+        return;
+    };
+    let mut session = open_4_5();
+    let at = (0.0, 0.0);
+    // Points 12 apart leave none further than 8.5 from the nearest, the home's among them.
+    let lattice = (-6..6).flat_map(|row| {
+        (-6..6).map(move |col| (6.0 + 12.0 * f64::from(col), 6.0 + 12.0 * f64::from(row)))
+    });
+    let mut ids: Vec<u32> = session.graph().systems.keys().copied().collect();
+    ids.sort_unstable();
+    let moves = ids
+        .into_iter()
+        .zip(lattice)
+        .map(|(system, (x, y))| SystemMove { system, x, y })
+        .collect();
+    session
+        .apply(Op::MoveSystems { moves })
+        .expect("crowd the centre");
+
+    let held: Vec<(f64, f64)> = session
+        .graph()
+        .systems
+        .values()
+        .map(|system| (system.x, system.y))
+        .collect();
+    for seed in 0..6 {
+        let roll = roll_cluster(gd, &session, seed, at, LEADER)
+            .expect("the roll")
+            .view(gd);
+        let mut standing = held.clone();
+        for (i, member) in roll.members.iter().enumerate() {
+            assert_eq!(member.refused, None, "seed {seed}: {}", member.name);
+            let gap = standing
+                .iter()
+                .map(|(x, y)| (x - member.x).hypot(y - member.y))
+                .fold(f64::INFINITY, f64::min);
+            assert!(gap < SPAWN_BUFFER, "seed {seed}: {} at {gap}", member.name);
+            assert!(i == 0 || gap > 6.0, "seed {seed}: {} at {gap}", member.name);
+            standing.push((member.x, member.y));
+        }
+    }
+    let crowded = current(&session);
+    let op = cluster_op(gd, &session, 0, at, LEADER, true, &[]).expect("the op");
+    session.apply(op).expect("the add");
+    let added = current(&session);
+    session.undo().expect("undo").expect("the add");
+    assert!(
+        current(&session) == crowded,
+        "the undo leaves the save changed"
+    );
+    session.redo().expect("redo").expect("the add");
+    assert!(current(&session) == added, "the redo writes other bytes");
 }
 
 /// An add whose join names a system gone by the time it is applied is refused whole: the

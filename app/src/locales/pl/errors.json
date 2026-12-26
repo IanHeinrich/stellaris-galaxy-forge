@@ -2025,9 +2025,5 @@
   "errors.what_found.initializer": {
     "text": "inicjalizator {initializer}",
     "from": "c4473d49"
-  },
-  "errors.what_found.table_entry": {
-    "text": "wpis {id} tabeli {table}",
-    "from": "1ea41178"
   }
 }

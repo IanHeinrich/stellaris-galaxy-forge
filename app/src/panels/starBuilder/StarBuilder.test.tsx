@@ -343,11 +343,11 @@ describe("the builder", () => {
   });
 
   it("places nothing where the spot is refused, with Place disabled and saying why", async () => {
-    await openBuilder({ x: 3, y: 0 });
+    await openBuilder({ x: 0, y: 0 });
     render();
     const place = drawnButton("Place") as { disabled?: boolean; title?: string };
     expect(place.disabled).toBe(true);
-    expect(place.title).toMatch(/^Too close to .+: 3 away, the game needs 10$/);
+    expect(place.title).toMatch(/^.+ is already at this point$/);
     submit();
     await flush();
     expect(mockedIpc.addBuiltSystem).not.toHaveBeenCalled();
