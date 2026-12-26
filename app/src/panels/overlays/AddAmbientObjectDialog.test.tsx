@@ -66,6 +66,22 @@ describe("the Add ambient object browser", () => {
     expect(dialog()).toContain("At orbit 112 · 90°");
   });
 
+  it("tells two objects of one name apart by what the game does with each, where that differs", () => {
+    useGameDataStore.setState({
+      ambientObjects: new Map(
+        [
+          ambientObjectView("ship_1", { name: "Wreck", selectable: false, show_name: false }),
+          ambientObjectView("ship_2", { name: "Wreck", selectable: true, show_name: true }),
+        ].map((v) => [v.key, v]),
+      ),
+    });
+    const line = (text: string) =>
+      `<span class="megastructure-add-name">Wreck</span><span class="megastructure-add-summary muted">${text}</span>`;
+    expect(dialog()).toContain(line(escaped("No name shown · Can't be selected")));
+    expect(dialog()).toContain(line("Visible by name · Can be selected"));
+    expect(dialog()).toContain("<code>ship_1</code>");
+  });
+
   it("tells two objects of one name apart by their keys, in the list and the preview", () => {
     useGameDataStore.setState({
       ambientObjects: new Map(
