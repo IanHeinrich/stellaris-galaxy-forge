@@ -54,8 +54,10 @@ function Browsing() {
   const byKey = useMemo(() => new Map(entries.map((entry) => [entry.name, entry])), [entries]);
   const listed = useMemo(() => entries.map((entry) => entry.name), [entries]);
   const keys = useMemo(() => (group === null ? [RANDOM_KEY, ...listed] : listed), [listed, group]);
-  // Random is listed whatever is typed, and picking it takes a system's initializer away.
-  const found = findsName(t("fields.initializers.random"), query) ? keys : listed;
+  // Random is listed whatever is typed. Picking it takes a system's initializer away, so a search
+  // goes to it by its own name alone, and only where it finds no initializer.
+  const searched = listed.length > 0 || !findsName(t("fields.initializers.random"), query);
+  const found = query.trim() !== "" && searched ? listed : keys;
   const lit = shownHighlight(keys, highlighted, read.kind !== "ready");
   const pinnedNow = lit !== null && pinnedKeys.includes(lit);
   const isDefault = lit !== null && lit === (defaultKey ?? RANDOM_KEY);

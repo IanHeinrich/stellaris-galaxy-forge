@@ -156,6 +156,16 @@ describe("the highlight as the player searches", () => {
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
+  it("goes to an initializer before Random where both are found", () => {
+    const random = initializerView({ name: "sys_random" });
+    useGameDataStore.setState({ initializers: ready([random]) });
+    browser().highlight(RANDOM_KEY);
+    const { draw } = opened();
+    browser().setQuery("random");
+    draw();
+    expect(choice()).toEqual({ row: "sys_random", assign: true });
+  });
+
   it("goes to Random only for its own name", () => {
     const { draw } = opened();
     browser().setQuery(" Rand");
