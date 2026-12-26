@@ -9,6 +9,7 @@ import { HelpLink } from "../HelpLink";
 import { outsidePressRef } from "../useOutsidePress";
 import { choiceOf, MIRRORS, ROTATIONS, SYMMETRY_OFF, type SymmetryChoice } from "./symmetryChoices";
 import "./chrome.css";
+import "./tools/tools.css";
 
 function focusButton(from: HTMLElement): void {
   from.closest(".symmetry-control")?.querySelector<HTMLElement>(".symmetry-toggle")?.focus();

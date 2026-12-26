@@ -49,6 +49,7 @@ import {
   SliderOption,
 } from "./toolFields";
 import "./chrome.css";
+import "./tools/tools.css";
 import "../panels.css";
 
 /** The brush diameter as a slider and a number. */

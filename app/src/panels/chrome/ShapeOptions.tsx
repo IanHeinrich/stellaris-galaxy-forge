@@ -82,6 +82,7 @@ import {
 } from "./toolFields";
 import { StarsRow } from "./ShapeStars";
 import "./chrome.css";
+import "./tools/tools.css";
 
 /** What the Small chip sets, as a fraction of the galaxy's radius. */
 const SMALL_FRACTION = 0.1;

@@ -4,6 +4,7 @@ import type { MessageKey } from "../../lib/i18n";
 import { useT } from "../../store/app/languageStore";
 import { useCanRollAgain } from "../../store/sceneStore";
 import "./chrome.css";
+import "./tools/tools.css";
 import "../panels.css";
 
 /** What Roll again says it does, on its button and in the View menu. */

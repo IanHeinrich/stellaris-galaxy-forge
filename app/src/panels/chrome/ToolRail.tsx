@@ -14,6 +14,7 @@ import { Glyph } from "../Glyph";
 import { HeightMark } from "../HeightMark";
 import { SymmetryControl } from "./SymmetryControl";
 import "./chrome.css";
+import "./tools/tools.css";
 
 function RailGlyph({ children }: { children: ReactNode }) {
   return <Glyph className="rail-icon">{children}</Glyph>;

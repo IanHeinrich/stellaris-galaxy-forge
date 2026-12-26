@@ -106,8 +106,8 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "app/src/panels/chrome/chrome.css",
-        1300,
-        "To be split: the styles of the tool options, the layers and the notices each move to a sheet of their own.",
+        900,
+        "To be split: the styles of the layers and the notices each move to a sheet of their own.",
     ),
     ("app/src/panels/file/OpenDetails.tsx", 600, FIRST_DAY),
     (
