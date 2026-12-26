@@ -151,7 +151,7 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
         setQuery(text);
         setCursor(START);
       }}
-      hint={controls ?? undefined}
+      hint={controls || undefined}
       tree={
         groups.length === 0
           ? undefined
