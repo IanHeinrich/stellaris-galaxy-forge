@@ -343,6 +343,10 @@ pub(crate) fn insert_key(
     text: impl FnOnce(&[u8]) -> String,
 ) -> Result<(), OpError> {
     let block = block_at(edit, path)?;
+    // An entry that went reads `7=none`, and nothing is written into it.
+    if let Some(value) = block.scalar_span() {
+        return Err(edit.parse_error(value.start, format!("nowhere to write {}", place.key)));
+    }
     let first_of = |keys: &'static [&'static str]| {
         keys.iter().find_map(|&key| match key {
             // A system names each of its bodies on a line of its own, and nothing goes between them.

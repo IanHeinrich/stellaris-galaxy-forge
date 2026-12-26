@@ -1980,9 +1980,5 @@
   "errors.what_found.initializer": {
     "text": "이니셜라이저 {initializer}",
     "from": "c4473d49"
-  },
-  "errors.what_found.table_entry": {
-    "text": "{table}의 항목 {id}",
-    "from": "1ea41178"
   }
 }

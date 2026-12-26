@@ -662,6 +662,5 @@
   "errors.what.variable": "a variable",
   "errors.what.wormhole_distance": "a wormhole's distance from the star",
   "errors.what_found.body": "body {body}",
-  "errors.what_found.initializer": "initializer {initializer}",
-  "errors.what_found.table_entry": "entry {id} of {table}"
+  "errors.what_found.initializer": "initializer {initializer}"
 }

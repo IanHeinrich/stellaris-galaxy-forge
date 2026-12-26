@@ -24,7 +24,7 @@ use crate::format::save::alloc::SlotTable;
 use crate::format::save::read::table_rows::live;
 use crate::format::save::write::flags;
 use crate::format::save::write::id_list::{append, unlist};
-use crate::format::save::write::shared::{unname_rows, write_slot};
+use crate::format::save::write::shared::{live_country, unname_rows, write_slot};
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{entity_at, planet_statement, planet_system};
 use crate::keys;
@@ -167,7 +167,7 @@ pub(crate) fn write_rows(
             .map(|(_, &id)| id)
             .collect();
         append(
-            plan.edit_country(&s.doc, owner)?,
+            live_country(plan, &s.doc, owner)?,
             &lists::country::OWNED_MEGASTRUCTURES,
             &owned,
         )?;

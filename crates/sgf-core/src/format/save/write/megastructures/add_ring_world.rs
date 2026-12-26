@@ -21,7 +21,7 @@ use crate::format::save::write::id_list::list_planets;
 use crate::format::save::write::megastructures::megastructure_links::{self, NewRow, write_rows};
 use crate::format::save::write::megastructures::spawned_planet::{self, Spawned};
 use crate::format::save::write::place;
-use crate::format::save::write::shared::check_culture;
+use crate::format::save::write::shared::{check_culture, live_country};
 use crate::format::save::write::variables;
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
@@ -100,7 +100,7 @@ pub(crate) fn plan_add(
     let star = the_star(s, system, &stored)?;
     check_room(s, system, &stored, ring)?;
     if let Some(owner) = owner {
-        plan.edit_country(&s.doc, owner)?;
+        live_country(plan, &s.doc, owner)?;
     }
 
     let date = today(&s.doc)?.hours().to_string();

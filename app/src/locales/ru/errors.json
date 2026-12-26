@@ -2025,9 +2025,5 @@
   "errors.what_found.initializer": {
     "text": "инициализатор {initializer}",
     "from": "c4473d49"
-  },
-  "errors.what_found.table_entry": {
-    "text": "запись {id} таблицы {table}",
-    "from": "1ea41178"
   }
 }

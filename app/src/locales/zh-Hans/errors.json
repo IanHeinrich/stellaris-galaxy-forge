@@ -1980,9 +1980,5 @@
   "errors.what_found.initializer": {
     "text": "初始化器{initializer}",
     "from": "c4473d49"
-  },
-  "errors.what_found.table_entry": {
-    "text": "{table}的条目{id}",
-    "from": "1ea41178"
   }
 }
