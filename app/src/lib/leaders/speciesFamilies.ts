@@ -12,16 +12,23 @@ export interface FamilyMember {
   gained: readonly string[];
   /** The traits the base has and it doesn't. */
   lost: readonly string[];
+  /** All it has, where they were read. */
+  traits?: readonly string[];
   founder?: boolean;
 }
 
-/** The species of a family that differ from its base by the same traits, under one name. */
+/**
+ * The species of a family that differ from its base by the same traits, under one name. Where the
+ * save doesn't hold the base, those with the same traits, or one alone where they weren't read.
+ */
 export interface SpeciesVersion {
   key: number;
   name: string;
   pops: number;
   gained: readonly string[];
   lost: readonly string[];
+  /** As [`FamilyMember.traits`], for what no difference can be told of. */
+  traits?: readonly string[];
   /** It is the species the others were made from, always on its own. */
   base: boolean;
   founder: boolean;
@@ -33,6 +40,7 @@ export interface SpeciesVersion {
 export interface SpeciesFamily {
   /** The id of the species the family comes from, whether or not the empire has pops of it. */
   id: number;
+  /** That species' name, or the only one's of `species`. */
   name: NameTemplate;
   face: EmpireSpecies["face"];
   founder: boolean;
@@ -61,15 +69,23 @@ const mostPops = <T extends { pops: number }>(idOf: (item: T) => number) => {
   return (a: T, b: T) => b.pops - a.pops || idOf(a) - idOf(b);
 };
 
-/** The rows for `members`, of the family that comes from species `base`, most pops first. */
-export function speciesVersions(members: readonly FamilyMember[], base: number): SpeciesVersion[] {
+/**
+ * The rows for `members`, of the family that comes from species `base`, most pops first. Unless
+ * they can be `compared` with it, they are told apart by all their traits.
+ */
+export function speciesVersions(
+  members: readonly FamilyMember[],
+  base: number,
+  compared: boolean,
+): SpeciesVersion[] {
+  const told = ({ id, gained, lost, traits }: FamilyMember) =>
+    compared
+      ? [[...gained].sort(), [...lost].sort()]
+      : traits === undefined
+        ? id
+        : [...traits].sort();
   const keyOf = (member: FamilyMember) =>
-    JSON.stringify([
-      member.id === base,
-      speciesName(member),
-      [...member.gained].sort(),
-      [...member.lost].sort(),
-    ]);
+    JSON.stringify([member.id === base, speciesName(member), told(member)]);
   const versions = grouped(members, keyOf).map((alike): SpeciesVersion => {
     const species = [...alike].sort(mostPops((member) => member.id));
     const [first] = species;
@@ -79,6 +95,7 @@ export function speciesVersions(members: readonly FamilyMember[], base: number):
       pops: total(species),
       gained: first.gained,
       lost: first.lost,
+      traits: compared ? undefined : first.traits,
       base: first.id === base,
       founder: species.some(({ founder }) => founder === true),
       species,
@@ -97,7 +114,7 @@ export function speciesFamilies(list: readonly EmpireSpecies[]): SpeciesFamily[]
     const largest = [...species].sort(mostPops((each) => each.id));
     return {
       id,
-      name: compared ? from : largest[0].name,
+      name: compared && species.length > 1 ? from : largest[0].name,
       face: held?.face ?? largest.find(({ face }) => face !== null)?.face ?? null,
       founder: species.some(({ founder }) => founder),
       pops: total(species),

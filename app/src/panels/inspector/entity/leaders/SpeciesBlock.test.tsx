@@ -119,6 +119,34 @@ it("names a family by the species it comes from, though the empire has no pops o
   );
 });
 
+it("lists the traits of species whose base the save doesn't hold, apart where they differ", () => {
+  const lost = { id: 1, name: name("") };
+  has([
+    { ...made(20, 9, []), base: lost, traits: [WEAK] },
+    { ...made(21, 5, []), base: lost, traits: [INTELLIGENT, WEAK] },
+    { ...made(22, 4, []), base: lost, traits: [WEAK, INTELLIGENT] },
+  ]);
+  const host = block();
+  host.render();
+  const row = lastDrawn(({ props }) => props.expanded !== undefined, "the family");
+  (row as { onOpen(): void }).onOpen();
+  expect(shown(host.render())).toBe(
+    "▾ Species · 1 3 with subspecies ▾ Korinth 3 subspecies 18 pops " +
+      "Korinth Weak 9 pops ▸ Korinth Intelligent, Weak · 2 subspecies 9 pops",
+  );
+});
+
+it("tells rows apart by the names they show", () => {
+  has([
+    { ...made(20, 9, [INTELLIGENT]), name: name("SPEC_Zenak") },
+    empireSpecies({ id: 8, name: name("SPEC_Zenak"), pops: 2, founder: false }),
+    empireSpecies({ id: 9, name: name("SPEC_Korinth"), pops: 1, founder: false }),
+  ]);
+  expect(shown(block().render())).toBe(
+    "▾ Species · 3 Zenak #20 +Intelligent 9 pops Zenak #8 2 pops Korinth 1 pop",
+  );
+});
+
 it("filters by a trait of any version, by the name the game gives it", () => {
   useGameDataStore.setState({
     speciesTraits: new Map([[INTELLIGENT, speciesTraitView("intelligent", "Clever")]]),

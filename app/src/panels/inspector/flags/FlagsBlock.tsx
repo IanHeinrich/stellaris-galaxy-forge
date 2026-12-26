@@ -224,7 +224,12 @@ export function FlagsBlock({
   );
   if (section !== undefined) {
     return (
-      <FoldBlock id={section} title={t("flags.block.script_title")} tail={String(count)} folded>
+      <FoldBlock
+        id={section}
+        title={t("flags.block.script_title")}
+        tail={count === 0 ? t("flags.block.none_held") : String(count)}
+        folded
+      >
         {rows}
       </FoldBlock>
     );

@@ -70,7 +70,7 @@ describe("an empire's map knowledge", () => {
     const html = await pageWith(PART);
     const known = "Map knowledge 20 of 593 known";
     expect(shown(html)).toContain(
-      `▸ Script flags 0 ▾ ${known} Systems 20 of 593 known Bodies 45 of 6,141 surveyed`,
+      `▸ Script flags None ▾ ${known} Systems 20 of 593 known Bodies 45 of 6,141 surveyed`,
     );
     toggleGroup("country.knowledge");
     useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
@@ -122,7 +122,14 @@ describe("an empire's map knowledge", () => {
     usePageStore.getState().request("knowledge", { country: EMPIRE.id, systems: null });
     await pagesSettled();
     const said = escaped(t("entity.knowledge.unreadable", { error: "the country is damaged" }));
-    expect(page()).toContain(said);
+    openPageFold("country.knowledge");
+    useInspectorStore.setState({ stack: [PAGE], tab: "overview", groups: {} });
+    const folded = drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
+    expect(folded).toContain(said);
+    mockedIpc.getMapKnowledge.mockRejectedValueOnce(new Error("still damaged"));
+    drawnButton("Try again").onClick();
+    await pagesSettled();
+    expect(mockedIpc.getMapKnowledge).toHaveBeenCalledTimes(2);
 
     usePageStore.getState().noteEdit(editResult({ details_stale: [1] }));
     const html = await pageWith(PART);

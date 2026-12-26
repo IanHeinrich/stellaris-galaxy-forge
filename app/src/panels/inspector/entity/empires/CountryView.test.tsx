@@ -179,7 +179,7 @@ describe("an empire's Overview", () => {
       flags: [{ name: "story_started", value: { kind: "plain", date: 0 } }],
     });
     const folded = shown(page("overview", []));
-    expect(folded).toMatch(/▸ Script flags 1 ▸ Map knowledge .*▸ About Capital .* editable/);
+    expect(folded).toMatch(/▸ Script flags 1 ▸ About Capital .* editable/);
     expect(folded).not.toContain("story_started");
     const open = shown(page("overview", ["country.flags"]));
     expect(open).toContain("▾ Script flags 1 story_ started");

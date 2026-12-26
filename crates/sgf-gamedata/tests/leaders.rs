@@ -161,7 +161,7 @@ fn definitions() -> Vec<(&'static str, &'static str)> {
         ("common/leader_classes/00_classes.txt", CLASSES),
         (
             "common/leader_tiers/00_tiers.txt",
-            "leader_tier_default = {\n\ttier = 1\n}\nleader_tier_renowned = {\n\ttier = 2\n\ttexture_postfix = \"_renowned\"\n}\nleader_tier_mod = {\n\ttier = 4\n\ttexture_postfix = \"_mod\"\n}\n",
+            "leader_tier_default = {\n\ttier = 1\n}\nleader_tier_renowned = {\n\ttier = 2\n}\nleader_tier_mod = {\n\ttier = 4\n}\n",
         ),
         ("common/traits/00_traits.txt", TRAITS),
         ("common/named_colors/00_colours.txt", COLOURS),
@@ -192,7 +192,6 @@ fn definitions() -> Vec<(&'static str, &'static str)> {
             "civic_plain = {\n}\ncivic_odd = {\n\ticon = \"gfx/interface/icons/governments/civics/civic_plain.dds\"\n}\n",
         ),
         ("gfx/interface/icons/governments/civics/civic_plain.dds", ""),
-        ("gfx/interface/leaders/leader_tier_none.dds", ""),
         ("gfx/icon.dds", ""),
     ]
 }
@@ -375,35 +374,53 @@ fn traits_that_replace_each_other_end() {
     assert_eq!(views[0].replaces, ["b"], "not itself");
 }
 
+/// The shapes the game's Russian and French files give the word before a class.
+#[test]
+fn a_rank_that_agrees_with_its_leader_reads_in_its_plain_form() {
+    let (_dir, gd) = common::hand_written(&[
+        (
+            "common/leader_tiers/00_tiers.txt",
+            "leader_tier_renowned = {\n\ttier = 2\n}\nleader_tier_legendary = {\n\ttier = 3\n}\nleader_tier_after = {\n\ttier = 4\n}\nleader_tier_slot = {\n\ttier = 5\n}\n",
+        ),
+        (
+            "localisation/english/fx_l_english.yml",
+            "l_english:
+ CLASS_TIER_RENOWNED: \"§rЗнаменитый лидер§!\"
+ CLASS_PREFIX_RENOWNED: \"§r[Root.GetAXX::Знаменитый|||fem:Знаменитая] \"
+ CLASS_PREFIX_LEGENDARY: \"§l[Root.GetAXX::Легендарный|||fem:Легендарная] \"
+ CLASS_PREFIX_AFTER: \" réputé[Root.GetXELead]\"
+ CLASS_PREFIX_SLOT: \"[Root.GetName::der <1>|||fem:die <1>] Held\"
+",
+        ),
+    ]);
+    let tiers = gd.leader_tier_views();
+    let ranks: Vec<&str> = tiers.iter().map(|tier| tier.rank.as_str()).collect();
+    assert_eq!(ranks, ["Знаменитый", "Легендарный", "réputé", "Held"]);
+}
+
 #[test]
 fn tiers_and_council_seats_carry_the_art_the_install_has() {
     let (_dir, gd) = common::hand_written(&definitions());
-    let tier = |key: &str, name: &str, tier, bar: Option<&str>| LeaderTierView {
+    let tier = |key: &str, name: &str, tier| LeaderTierView {
         key: key.to_owned(),
         name: name.to_owned(),
         rank: name.to_owned(),
         color: None,
         tier,
-        bar: bar.map(str::to_owned),
         mark: Some(format!("sprite:GFX_leader_rarity_horizontal#{tier}")),
     };
     assert_eq!(
         gd.leader_tier_views(),
         [
-            tier(
-                "leader_tier_default",
-                "Default",
-                1,
-                Some("leader_tier:none")
-            ),
+            tier("leader_tier_default", "Default", 1),
             LeaderTierView {
                 rank: "Renowned".to_owned(),
                 color: Some("#a382ff".to_owned()),
-                ..tier("leader_tier_renowned", "Renowned Paragon", 2, None)
+                ..tier("leader_tier_renowned", "Renowned Paragon", 2)
             },
             LeaderTierView {
                 mark: None,
-                ..tier("leader_tier_mod", "Mod", 4, None)
+                ..tier("leader_tier_mod", "Mod", 4)
             },
         ]
     );
@@ -508,7 +525,6 @@ fn the_real_install_names_every_class_tier_and_seat_and_draws_its_art() {
     assert_eq!(classes[0].flag_backgrounds.len(), 4);
 
     let tiers = gd.leader_tier_views();
-    assert!(tiers.iter().all(|tier| tier.bar.is_some()), "{tiers:?}");
     let ranks = tiers.iter().map(|t| (t.rank.as_str(), t.color.as_deref()));
     assert_eq!(
         ranks.collect::<Vec<_>>(),
@@ -544,7 +560,7 @@ fn the_real_install_names_every_class_tier_and_seat_and_draws_its_art() {
     let keys: Vec<String> = classes
         .iter()
         .flat_map(art)
-        .chain(tiers.iter().filter_map(|tier| tier.bar.clone()))
+        .chain(tiers.iter().filter_map(|tier| tier.mark.clone()))
         .chain(seats.iter().filter_map(|seat| seat.icon.clone()))
         .collect();
     for view in gd.textures(&textures, &keys) {

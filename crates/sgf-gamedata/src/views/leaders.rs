@@ -97,8 +97,6 @@ pub struct LeaderTierView {
     /// The colour the game writes `name` in, as `#rrggbb`; `None` when it has none of its own.
     pub color: Option<String>,
     pub tier: u32,
-    /// A `leader_tier:` texture key, the bar under the portrait.
-    pub bar: Option<String>,
     /// A `sprite:` texture key, the mark at the left of a row about the leader.
     pub mark: Option<String>,
 }
@@ -272,9 +270,6 @@ impl GameData {
                     .and_then(|text| self.text_colors.first_in(&text))
                     .map(super::hex),
                 tier: def.tier,
-                bar: TextureKey::leader_tier(def.texture.as_deref().unwrap_or("none"))
-                    .filter(|key| key.exists(&self.layout))
-                    .map(|key| key.to_string()),
                 mark: mark(def.tier),
             }
         };

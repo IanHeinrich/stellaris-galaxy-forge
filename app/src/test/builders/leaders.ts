@@ -46,7 +46,6 @@ export function leaderTierView(
     rank,
     color: null,
     tier,
-    bar: null,
     mark: `sprite:rank#${tier}`,
     ...over,
   };

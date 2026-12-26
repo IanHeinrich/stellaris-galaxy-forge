@@ -219,7 +219,7 @@ describe("a species' page", () => {
       "Korinth Korinth Base species 9 pops Korinth Same traits as the base species 9 pops",
     );
     const unread = await versions([version(7), version(8)]);
-    expect(unread).toContain("Korinth ▾ Korinth 2 subspecies 18 pops Korinth #7 9 pops");
+    expect(unread).toContain("Korinth Korinth #7 9 pops Korinth #8 9 pops");
   });
 
   it("says nothing of other empires for a species of one", async () => {

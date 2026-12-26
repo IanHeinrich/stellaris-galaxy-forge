@@ -6,6 +6,7 @@ import {
 } from "../../../../lib/leaders/speciesFamilies";
 import { speciesTraitName } from "../../../../lib/leaders/speciesTraits";
 import { useT } from "../../../../store/app/languageStore";
+import { listed } from "../../../../lib/text";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { InspectorList, TALL_LIST_LIMIT } from "../../InspectorList";
 import { byText } from "../../listFilter";
@@ -33,21 +34,27 @@ function TraitChanges({ gained, lost }: Pick<FamilyMember, "gained" | "lost">) {
 
 /** What a row says of `count` species of a family that differ from its base alike. */
 export function VersionLine({
-  version: { founder, base, gained, lost },
+  version: { founder, base, gained, lost, traits = [] },
   compared,
   count = 1,
 }: {
-  version: Pick<SpeciesVersion, "founder" | "base" | "gained" | "lost">;
+  version: Pick<SpeciesVersion, "founder" | "base" | "gained" | "lost" | "traits">;
   compared: boolean;
   count?: number;
 }) {
   const t = useT();
+  const views = useGameDataStore((s) => s.speciesTraits);
   const changed = gained.length + lost.length > 0;
   const parts = [
     founder && t("entity.species.founder"),
     base && t("entity.species.base"),
     changed && <TraitChanges gained={gained} lost={lost} />,
     !base && !changed && compared && t("entity.species.same_traits"),
+    traits.length > 0 &&
+      listed(
+        traits.map((trait) => speciesTraitName(trait, views)),
+        "comma",
+      ),
     count > 1 && t("counts.subspecies", { n: count }),
   ];
   return <Dotted parts={parts.filter((part) => part !== false)} />;
@@ -94,7 +101,8 @@ function AlikeRow({
 
 /**
  * The species of a family, most pops first, each with how its traits differ from those of `base`,
- * the species the family comes from. Those that differ alike share a row.
+ * the species the family comes from. Those that differ alike share a row. Without `base` to compare
+ * with, a row lists the species' own traits, or has its id where they weren't read.
  */
 export function SpeciesVersions({
   id,
@@ -106,14 +114,17 @@ export function SpeciesVersions({
   id: string;
   members: readonly FamilyMember[];
   base: number;
-  /** Whether the save holds `base`, so that a species without a difference is known to have none. */
+  /** Whether the save holds `base`, so that differences can be told. */
   compared: boolean;
 }) {
   const t = useT();
   const names = useGameDataStore((s) => s.names);
   const traits = useGameDataStore((s) => s.speciesTraits);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `names` words the names it groups by.
-  const versions = useMemo(() => speciesVersions(members, base), [members, base, names]);
+  const versions = useMemo(
+    () => speciesVersions(members, base, compared),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `names` words the names it groups by.
+    [members, base, compared, names],
+  );
   return (
     <InspectorList
       id={id}
@@ -123,15 +134,16 @@ export function SpeciesVersions({
       filter={{
         label: t("entity.species.filter"),
         none: t("entity.species.none_match"),
-        pick: byText(({ name, gained, lost }) => [
+        pick: byText(({ name, gained, lost, traits: all = [] }) => [
           name,
-          ...[...gained, ...lost].map((trait) => speciesTraitName(trait, traits)),
+          ...[...gained, ...lost, ...all].map((trait) => speciesTraitName(trait, traits)),
         ]),
       }}
       row={(version) =>
         version.species.length === 1 ? (
           <SpeciesRow
             species={version.species[0]}
+            numbered={!compared && version.traits === undefined}
             line={<VersionLine version={version} compared={compared} />}
           />
         ) : (

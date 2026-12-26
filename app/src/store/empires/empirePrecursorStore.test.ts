@@ -159,7 +159,14 @@ describe("an empire's precursors", () => {
 
   it("opens the empire's page, its chosen precursor waiting", () => {
     store().openBlock(COUNTRY, "Test Empire", "precursor_5", 3);
-    expect(store().focus).toMatchObject({ country: COUNTRY, chosen: "precursor_5", system: 3 });
+    expect(store().focus).toMatchObject({
+      country: COUNTRY,
+      chosen: "precursor_5",
+      system: 3,
+      arriving: true,
+    });
+    store().arrive();
+    expect(store().focus).toMatchObject({ chosen: "precursor_5", arriving: false });
     store().pickPlanet(9);
     expect(store().focus).toMatchObject({ chosen: "precursor_5", body: 9 });
     store().wait(COUNTRY, "precursor_zroni_1");

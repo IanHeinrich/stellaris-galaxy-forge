@@ -165,18 +165,20 @@ function PrecursorFields({
   const focus = useEmpirePrecursorStore((s) => s.focus);
   const settle = useEmpirePrecursorStore((s) => s.settle);
   const wait = useEmpirePrecursorStore((s) => s.wait);
+  const arrive = useEmpirePrecursorStore((s) => s.arrive);
   const pickPlanet = useEmpirePrecursorStore((s) => s.pickPlanet);
   const retryPlanets = useEmpirePrecursorStore((s) => s.retryPlanets);
   const giving = useEmpirePrecursorStore((s) => s.giving);
   const systems = useGalaxyStore((s) => s.systems);
   const mine = focus !== null && focus.country === country.id ? focus : null;
-  const nonce = mine?.nonce;
+  const arriving = mine?.arriving === true;
   useEffect(() => {
-    if (nonce === undefined) return;
+    if (!arriving) return;
+    arrive();
     openPageFold(SECTION);
     // Once it is open, which it is by the next frame.
     requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
-  }, [nonce]);
+  }, [arriving, arrive]);
 
   const names = precursorNames(regions);
   const nameOf = (key: string) => names.get(key) ?? key;

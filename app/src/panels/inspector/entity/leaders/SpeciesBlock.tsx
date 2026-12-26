@@ -30,7 +30,12 @@ function FamilyRow({ family, numbered }: { family: SpeciesFamily; numbered: bool
         species={only}
         numbered={numbered}
         art={art}
-        line={<VersionLine version={{ ...only, base: false }} compared={compared && made} />}
+        line={
+          <VersionLine
+            version={{ ...only, traits: undefined, base: false }}
+            compared={compared && made}
+          />
+        }
       />
     );
   }

@@ -64,7 +64,7 @@ and you can't pick it. One reserved for an empire's origin, such as Lost
 Makers, says "reserved by" and the empire's name. An empire whose origin
 reserved one can still be given others.
 
-The block is on human empires' pages only, because AI empires never get a
+The section is on human empires' pages only, because AI empires never get a
 precursor this way.
 
 ### When a precursor can't be removed
@@ -80,18 +80,18 @@ under the list.
 
 A precursor's anomalies and dig sites turn up in its region. If none of
 a precursor's systems lie within 5 hyperlane jumps of your empire, the
-block says "No Cybrex systems near your space". To fix that,
+section says "No Cybrex systems near your space". To fix that,
 [move the region](flags.md#move-a-precursor-region) closer.
 
-## Other ways to the Precursors block
+## Other ways to the Precursors section
 
 Each of these opens your empire's page at the Precursors section. None of
-them changes anything until you pick or confirm in the block.
+them changes anything until you pick or confirm there.
 
 - In the Layers menu, with Precursors on, the first line under
-  Precursors is your empire and its precursors. Click it to open the block.
+  Precursors is your empire and its precursors. Click it to open the section.
 - On a system's page, under Precursor regions, a link such as "Give
-  United Nations of Earth Cybrex" opens the block with Cybrex chosen.
+  United Nations of Earth Cybrex" opens the section with Cybrex chosen.
   Click Give Cybrex to confirm, or Cancel. The link shows only for a
   precursor your empire doesn't have. For Zroni, Baol, Jinxon or
   adAkkaria, the Dig site or Anomaly field starts on a planet of that

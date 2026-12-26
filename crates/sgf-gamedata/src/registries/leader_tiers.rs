@@ -10,8 +10,6 @@ pub type LeaderTiers = InOrder<LeaderTierDef>;
 pub struct LeaderTierDef {
     pub key: String,
     pub tier: u32,
-    /// `texture_postfix` without its underscore; `None` for the tier that names none.
-    pub texture: Option<String>,
 }
 
 impl FromDef for LeaderTierDef {
@@ -21,10 +19,6 @@ impl FromDef for LeaderTierDef {
         Self {
             key,
             tier: def.number("tier").map_or(1, whole),
-            texture: def
-                .scalar("texture_postfix")
-                .map(|postfix| postfix.trim_start_matches('_').to_owned())
-                .filter(|postfix| !postfix.is_empty()),
         }
     }
 }

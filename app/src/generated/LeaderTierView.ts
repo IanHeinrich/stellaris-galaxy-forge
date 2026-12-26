@@ -14,10 +14,6 @@ rank: string,
  */
 color: string | null, tier: number, 
 /**
- * A `leader_tier:` texture key, the bar under the portrait.
- */
-bar: string | null, 
-/**
  * A `sprite:` texture key, the mark at the left of a row about the leader.
  */
 mark: string | null, };
