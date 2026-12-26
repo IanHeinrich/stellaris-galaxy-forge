@@ -11,10 +11,12 @@ import { name, editResult, planetPage } from "../../../../../store/fixture";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { land, open, resetStores, SYSTEM } from "../../../inspectorFixture";
 import { orbitClasses, orbitSystem, saveBody } from "../../../../../test/builders";
-import { drawnBy, drawnField } from "../../../../../test/drawn";
+import { drawnBy, drawnField, lastDrawn } from "../../../../../test/drawn";
 import { mockedIpc } from "../../../../../test/ipc";
-import { PickerField, ToggleField } from "../../../../EditField";
+import { PickerField } from "../../../../EditField";
 import { GEOMETRY_REASONS } from "../../../../../lib/details/orbitIntent";
+import type { LookParts, PlanetLook } from "../../../../overlays/builders/look";
+import { LookField } from "../../../../overlays/builders/LookField";
 import { landPage, answerPage, render } from "../bodyPageFixture";
 
 bindStores();
@@ -168,7 +170,16 @@ describe("a body's ring", () => {
   const PLANET = 2;
   const MOON = 3;
   const ASTEROID = 6;
-  const RING = /<input type="checkbox"( checked="")?\/>Ring<\/label>/;
+
+  /** Whether body `id`'s look window has a Ring box, and whether it has a ring now. */
+  function ring(id: number): { offered: boolean; now: boolean } {
+    drawnBy(() => render(id));
+    const { parts, current } = lastDrawn(({ type }) => type === LookField, "the Look row") as {
+      parts: LookParts;
+      current: PlanetLook;
+    };
+    return { offered: parts.ring, now: current.ring };
+  }
 
   /** The orbit fixture's system as system `SYSTEM`, its planet with a ring. */
   async function landRinged(): Promise<void> {
@@ -181,25 +192,14 @@ describe("a body's ring", () => {
   const bodyPage = (id: number, over: Partial<PlanetPage> = {}) =>
     landPage(planetPage({ id, class: "pc_arid", ...over }));
 
-  it("shows a planet's ring checked and a moon's unchecked, and a tick sends the ring", async () => {
+  it("is a planet's to change, and a moon's only while it has one", async () => {
     await open("save");
     await landRinged();
     await bodyPage(MOON, { class: "pc_barren", parent: PLANET });
     await bodyPage(PLANET, { class: "pc_continental" });
 
-    expect(render(MOON).match(RING)?.[1]).toBeUndefined();
-    const html = drawnBy(() => render(PLANET));
-    expect(html).toContain('aria-label="Planet"');
-    expect(html.match(RING)?.[1]).toBe(' checked=""');
-
-    mockedIpc.applyOp.mockResolvedValue(editResult());
-    drawnField(ToggleField, "Ring").onChange(false);
-    await vi.advanceTimersByTimeAsync(0);
-    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
-      type: "SetBodyRing",
-      body: PLANET,
-      ring: false,
-    });
+    expect(ring(PLANET)).toEqual({ offered: true, now: true });
+    expect(ring(MOON)).toEqual({ offered: false, now: false });
   });
 
   it("offers no ring to a star or an asteroid", async () => {
@@ -208,11 +208,10 @@ describe("a body's ring", () => {
     await bodyPage(STAR_BODY, { class: "pc_g_star" });
     await bodyPage(ASTEROID, { class: "pc_asteroid" });
 
-    for (const id of [STAR_BODY, ASTEROID]) {
-      const html = render(id);
-      expect(html).toContain("About");
-      expect(html).not.toMatch(RING);
-    }
+    expect(ring(ASTEROID)).toEqual({ offered: false, now: false });
+    const html = render(STAR_BODY);
+    expect(html).toContain("About");
+    expect(html).not.toContain("Edit look");
   });
 
   it("offers no ring on a scenario", async () => {
@@ -220,6 +219,6 @@ describe("a body's ring", () => {
     await landRinged();
     await bodyPage(PLANET, { class: "pc_continental" });
 
-    expect(render(PLANET)).not.toMatch(RING);
+    expect(render(PLANET)).not.toContain("Edit look");
   });
 });

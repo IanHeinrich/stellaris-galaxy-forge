@@ -26,13 +26,15 @@ import { useT } from "../../../../store/app/languageStore";
 import { usePage } from "../../../../store/pages/usePage";
 import { useSystemGeometry } from "../../../../store/galaxy/systemGeometry";
 import { Chip } from "../../../parts";
-import { EditBlock, EditKey, EditRow, TextField, ToggleField } from "../../../EditField";
+import { EditBlock, EditKey, EditRow, TextField } from "../../../EditField";
 import { ReadLine } from "../../../ReadLine";
 import { useNamed } from "../../../useNamed";
 import { PageHead } from "../../PageHead";
 import { Empty, Properties, PropertyRow } from "../../parts";
 import { StarRowIcon } from "../../../StarIcon";
 import { NeverPlaced, StateValue } from "../../states";
+import type { LookParts, PlanetLook } from "../../../overlays/builders/look";
+import { LookField } from "../../../overlays/builders/LookField";
 import { READING_STARS } from "../../system/StarClassLine";
 import { PlanetIcon } from "../../PlanetIcon";
 import { PlanetSize } from "../../system/sections/bodies";
@@ -54,8 +56,6 @@ import { PlanetModifiers } from "./modifiers/PlanetModifiers";
 import { PlanetMoons } from "./orbit/PlanetMoons";
 import { RemovalAction } from "../RemovalAction";
 import { SystemContentsLine } from "../SystemContentsLine";
-import { PlanetLandscapeField } from "./class/PlanetLandscapeField";
-import { PlanetModelField } from "./class/PlanetModelField";
 import type { PlanetSectionProps } from "./planetSection";
 import { PlanetSystemField } from "./orbit/PlanetSystemField";
 import {
@@ -164,12 +164,8 @@ interface PlanetFields {
     moon: boolean;
     losses: readonly ClassLoss[];
   } | null;
-  /** Its class and the model it has in place of the class's own. */
-  model: { planetClass: string; current: string | null } | null;
-  /** Its class and the landscape it has in place of the class's own. */
-  landscape: { planetClass: string; current: string | null } | null;
-  /** Whether it has a ring. */
-  ring: boolean | null;
+  /** Its name and class, how it looks and which parts of that can change. */
+  look: { name: string; planetClass: string; parts: LookParts; current: PlanetLook } | null;
   /** The system it moves from. */
   system: number | null;
 }
@@ -183,7 +179,7 @@ function hasFields(fields: PlanetFields): boolean {
 function PlanetBlock({
   id,
   edits,
-  fields: { name, size, planetClass, model, landscape, ring, system },
+  fields: { name, size, planetClass, look, system },
 }: {
   id: number;
   edits: PlanetEditAdapter;
@@ -223,24 +219,7 @@ function PlanetBlock({
           losses={planetClass.losses}
         />
       )}
-      {model !== null && (
-        <PlanetModelField edits={edits} planetClass={model.planetClass} current={model.current} />
-      )}
-      {landscape !== null && (
-        <PlanetLandscapeField
-          edits={edits}
-          planetClass={landscape.planetClass}
-          current={landscape.current}
-        />
-      )}
-      {ring !== null && (
-        <ToggleField
-          label={t("entity.common.ring")}
-          title={t("entity.body_page.ring_hint")}
-          checked={ring}
-          onChange={(on) => void edits.setRing(on)}
-        />
-      )}
+      {look !== null && <LookField key={id} body={id} {...look} />}
       {system !== null && <PlanetSystemField id={id} system={system} />}
     </EditBlock>
   );
@@ -322,6 +301,11 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
     sized: size !== null,
     systemRead: system !== undefined,
   });
+  const lookParts: LookParts = {
+    model: offers.planetClass,
+    landscape: offers.planetFields && read.page !== null,
+    ring: offers.ring,
+  };
   const fields: PlanetFields = {
     name: offers.planetFields ? name : null,
     size: offers.planetFields
@@ -335,14 +319,18 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
           losses: read.page?.class_losses ?? [],
         }
       : null,
-    model: offers.planetClass
-      ? { planetClass: summary.class, current: summary.entity_name ?? null }
+    look: Object.values(lookParts).some(Boolean)
+      ? {
+          name,
+          planetClass: summary.class,
+          parts: lookParts,
+          current: {
+            model: summary.entity_name ?? null,
+            landscape: read.page?.landscape ?? null,
+            ring: summary.ring === true,
+          },
+        }
       : null,
-    landscape:
-      offers.planetFields && read.page !== null
-        ? { planetClass: summary.class, current: read.page.landscape }
-        : null,
-    ring: offers.ring ? summary.ring === true : null,
     system: offers.move && details.id !== NULL_ID ? details.id : null,
   };
   const editsAny =
