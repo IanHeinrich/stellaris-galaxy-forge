@@ -1,11 +1,11 @@
 import { BitmapText, type Container, Graphics, Ticker } from "pixi.js";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CountryNode } from "../../generated/CountryNode";
 import type { MapColor } from "../../generated/MapColor";
 import type { SystemNode } from "../../generated/SystemNode";
 import { countryRegions } from "../../lib/geometry/territory.fixture";
 import { SAVE_CAPABILITIES } from "../../lib/capabilities";
-import { MARAUDER_COLORS, ownerColors } from "../../lib/visual/ownerColors";
+import { MARAUDER_COLORS } from "../../lib/visual/ownerColors";
 import { EMPHASIS_COLOR } from "../../lib/visual/specialStyle";
 import { countryNode } from "../../test/builders";
 import { Camera } from "../Camera";
@@ -20,6 +20,7 @@ import {
   stubTextMeasurement,
   mapNode,
   strokes,
+  viewport,
 } from "./fixture";
 
 stubTextMeasurement();
@@ -49,22 +50,33 @@ const PARAMS = {
 
 const PALETTE = new Map<string, MapColor>(
   [
-    ["grey", "#808080"],
-    ["dark_blue", "#000080"],
-    ["intense_red", "#ff0000"],
-    ["light_pink", "#ffc0cb"],
+    ["black", "#1b1b1b"],
+    ["dark_grey", "#3e3e3e"],
+    ["intense_red", "#f1250f"],
+    ["intense_blue", "#1e9fdc"],
+    ["white", "#ffffff"],
   ].map(([name, map]) => [name, { name, map, flag: map, ship: map }]),
 );
 
-/** The colours the one country's territory is filled in and banded in. */
-function paintOf(layer: OwnersLayer): { fill: number | undefined; edge: number | undefined } {
+const channels = (color: number): number[] => [16, 8, 0].map((shift) => (color >> shift) & 0xff);
+
+/** What the one country's territory looks like: its fill over empty space, and its band. */
+function paintOf(layer: OwnersLayer): { fill: number[]; edge: number[] } {
   const territories = childByLabel(layer.container, "territories");
-  const [fill] = childByLabel(territories, "fills").children as Graphics[];
+  const fills = childByLabel(territories, "fills");
+  const [fill] = fills.children as Graphics[];
   const [edge] = childByLabel(territories, "edges").children as Graphics[];
+  const space = channels(0x05070d);
+  const band = drawOps(edge).find((op) => op.action === "fill");
   return {
-    fill: drawOps(fill).find((op) => op.action === "fill")?.color,
-    edge: drawOps(edge).find((op) => op.action === "fill")?.color,
+    fill: channels(fill.tint).map((c, i) => c * fills.alpha + space[i] * (1 - fills.alpha)),
+    edge: channels(band?.color ?? 0),
   };
+}
+
+/** The furthest any channel of `seen` is from `wanted`. */
+function miss(seen: number[], wanted: number[]): number {
+  return Math.max(...seen.map((c, i) => Math.abs(c - wanted[i])));
 }
 
 /** The area of the first hole cut out of the edge's first filled region: the band's inner part. */
@@ -101,7 +113,7 @@ function labelsOf(layer: OwnersLayer): BitmapText[] {
 function fillColors(layer: OwnersLayer): number[] {
   return childByLabel(childByLabel(layer.container, "territories"), "fills")
     .children.filter((c): c is Graphics => c instanceof Graphics && c.visible)
-    .map((g) => drawOps(g).find((op) => op.action === "fill")?.color ?? -1);
+    .map((g) => g.tint);
 }
 
 /** The shown badges, each as the texts its visible children draw. */
@@ -113,11 +125,16 @@ function badgesShown(layer: OwnersLayer): string[][] {
   );
 }
 
+/** Whether a fill is the clans', near enough black. */
+function isClanFill(color: number): boolean {
+  return Math.max(...channels(color)) < 0x20;
+}
+
 /** The fill of the clan's territory, by its colour; undefined once there is none shown. */
 function clanFill(layer: OwnersLayer): Graphics | undefined {
   return childByLabel(childByLabel(layer.container, "territories"), "fills")
     .children.filter((c): c is Graphics => c instanceof Graphics && c.visible)
-    .find((g) => drawOps(g).find((op) => op.action === "fill")?.color === MARAUDER_COLORS.fill);
+    .find((g) => isClanFill(g.tint));
 }
 
 /** The first polygon a fill lays down, as the flat `[x, y, …]` its `poly` step was given. */
@@ -151,8 +168,6 @@ function scenarioNode(id: number, x: number, y: number, ...to: number[]): System
 }
 
 const SCRIPTED: CountryNode = { ...COUNTRY, id: 7, name_key: "Scripted" };
-/** The palette fill for the scripted empire, second in the countries map with no map colours. */
-const SCRIPTED_FILL = ownerColors(SCRIPTED, 0, new Map()).fill;
 /** A scripted empire over two linked systems, the second claimed by a day-one event. */
 const SEAT = { ...scenarioNode(10, 300, 0, 11), owner: SCRIPTED.id };
 const CLAIMED = { ...scenarioNode(11, 330, 0, 10), owner: SCRIPTED.id };
@@ -228,8 +243,7 @@ describe("a scenario's territories", () => {
     layer.rebuild(scenarioContext([CLAIMED.id]));
     const colors = fillColors(layer);
     expect(colors).toHaveLength(2);
-    expect(colors.filter((c) => c === MARAUDER_COLORS.fill)).toHaveLength(1);
-    expect(MARAUDER_COLORS.fill).toBe(0x000000);
+    expect(colors.filter(isClanFill)).toHaveLength(1);
     const badges = badgesShown(layer);
     expect(badges).toHaveLength(2);
     expect(badges).toContainEqual([CLAN_GLYPH, "Marauder clan 1"]);
@@ -254,11 +268,11 @@ describe("a scenario's territories", () => {
     const layer = new OwnersLayer();
     layer.rebuild(scenarioContext([CLAIMED.id]));
     layer.setClansShown(false);
-    expect(fillColors(layer)).toEqual([SCRIPTED_FILL]);
+    expect(fillColors(layer).map(isClanFill)).toEqual([false]);
     layer.setVisible(false);
     expect(fillColors(layer)).toEqual([]);
     layer.setClansShown(true);
-    expect(fillColors(layer)).toEqual([MARAUDER_COLORS.fill]);
+    expect(fillColors(layer).map(isClanFill)).toEqual([true]);
     layer.setVisible(true);
     expect(fillColors(layer)).toHaveLength(2);
   });
@@ -288,22 +302,59 @@ describe("a scenario's territories", () => {
 });
 
 describe("an owner's territory", () => {
-  it("is painted in the border and fill the view says the map paints", () => {
-    const flagged = { ...COUNTRY, painted_border: "grey", painted_fill: "dark_blue" };
-    const chosen = { ...COUNTRY, painted_border: "intense_red", painted_fill: "light_pink" };
-    const paint = (country: CountryNode): ReturnType<typeof paintOf> => {
-      const layer = new OwnersLayer();
-      const countries = new Map([[country.id, country]]);
-      layer.rebuild(mapContext([OWNED], { countries, mapColors: PALETTE }));
-      return paintOf(layer);
+  beforeEach(() => {
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    vi.stubGlobal("cancelAnimationFrame", () => undefined);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  // Read off screenshots of 4.6.2, at 0.95, 0.47 and 0.11 of the border shader's distance.
+  it.each([
+    ["intense_red", "intense_blue", 1.5, [176, 76, 56], [68, 152, 181]],
+    ["intense_red", "intense_blue", 3.04, [177, 82, 63], [66, 145, 174]],
+    ["intense_red", "intense_blue", 13, [172, 72, 47], [39, 80, 97]],
+    ["black", "white", 1.5, [63, 65, 70], [180, 186, 193]],
+    ["white", "black", 3.04, [179, 185, 192], [76, 79, 84]],
+    ["dark_grey", "white", 13, [90, 94, 98], [99, 103, 107]],
+  ])("in %s and %s at scale %d looks as in the game", (border, fill, scale, edge, inside) => {
+    const country = { ...COUNTRY, painted_border: border, painted_fill: fill };
+    const layer = new OwnersLayer();
+    viewport(layer, scale);
+    layer.rebuild(
+      mapContext([OWNED], { countries: new Map([[country.id, country]]), mapColors: PALETTE }),
+    );
+    const paint = paintOf(layer);
+    expect(miss(paint.edge, edge)).toBeLessThanOrEqual(12);
+    expect(miss(paint.fill, inside)).toBeLessThanOrEqual(12);
+    layer.destroy();
+  });
+
+  it("reaches past its outline with a darker rim, which softens the gap where three meet", () => {
+    const layer = new OwnersLayer();
+    layer.rebuild(mapContext([OWNED], { countries: COUNTRIES }));
+    const territories = childByLabel(layer.container, "territories");
+    const [gap] = childByLabel(territories, "gaps").children as Graphics[];
+    const [edge] = childByLabel(territories, "edges").children as Graphics[];
+    expect(strokes(gap)).toHaveLength(1);
+    expect(gap.getLocalBounds().width).toBeGreaterThan(edge.getLocalBounds().width);
+    const { edge: band } = paintOf(layer);
+    channels(gap.tint).forEach((c, i) => expect(c).toBeLessThan(band[i]));
+    layer.destroy();
+  });
+
+  it("deepens its fill as the camera pulls back", () => {
+    const layer = new OwnersLayer();
+    layer.rebuild(mapContext([OWNED], { countries: COUNTRIES }));
+    const brightness = (scale: number): number => {
+      viewport(layer, scale);
+      return Math.max(...paintOf(layer).fill);
     };
-    expect(paint(flagged)).toEqual({ edge: 0x808080, fill: 0x000080 });
-    expect(paint(chosen)).toEqual({ edge: 0xff6666, fill: 0xffc0cb });
+    expect(brightness(13)).toBeLessThan(brightness(5));
+    expect(brightness(5)).toBeLessThan(brightness(1.5));
+    layer.destroy();
   });
 
   it("narrows its band when the camera closes in, and restrokes the rim over later frames", () => {
-    vi.stubGlobal("requestAnimationFrame", () => 0);
-    vi.stubGlobal("cancelAnimationFrame", () => undefined);
     const layer = new OwnersLayer();
     layer.rebuild(mapContext([OWNED], { countries: COUNTRIES }));
     const territories = childByLabel(layer.container, "territories");
@@ -320,7 +371,6 @@ describe("an owner's territory", () => {
     Ticker.shared.update(performance.now() + 1000);
     expect(rimWidth()).toBeLessThan(rim);
     layer.destroy();
-    vi.unstubAllGlobals();
   });
 
   it("cuts the cell of an unowned system it surrounds out of its fill and bands that hole too", () => {
