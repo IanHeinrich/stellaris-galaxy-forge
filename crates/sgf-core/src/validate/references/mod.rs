@@ -7,7 +7,8 @@
 //! records, and only for the entries that evidence is about. Every other rule is an
 //! [`IssueCode::ReferenceMismatch`]: the game itself leaves some of them broken for a while.
 //! A finding is an error in the first case and a warning in the second, or a note where
-//! an op leaves the link to the game.
+//! an op leaves the link to the game. The key a missing row is reported under, and what it may
+//! name, come from the table of [`super::links`].
 //! Lanes and bypasses that share a slot are the validator's.
 
 mod read;
@@ -17,6 +18,7 @@ use crate::message::{Message, MessageList};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::Index;
 
+use super::links::Place;
 use super::{Issue, IssueCode, Severity};
 use read::{Kind, Ref, Save};
 
@@ -275,11 +277,16 @@ impl Findings<'_> {
         self.found.push((message, systems));
     }
 
-    /// `holder`'s `key` names `target`, which is gone.
-    fn missing(&mut self, holder: Ref, key: &str, target: Ref) {
+    /// `holder` names `target` at `place`, and it is gone.
+    fn missing(&mut self, holder: Ref, place: &Place, target: Ref) {
+        debug_assert!(
+            matches!(target.kind, Kind::Row(table) if place.can_name(table)),
+            "{} is no {target:?}",
+            place.path
+        );
         let message = Message::new("validation.references.missing")
             .arg("holder", holder.text())
-            .arg("key", key)
+            .arg("key", place.key())
             .arg("target", target.text());
         self.push(message, &[holder, target]);
     }

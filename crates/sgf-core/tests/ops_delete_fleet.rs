@@ -425,6 +425,7 @@ fn a_moved_orbital_ring_goes_with_its_colony() {
         let level = at + text[at..].find("starbase_level_").expect("its level");
         let end = level + text[level..].find('"').expect("its end");
         text.replace_range(level..end, "starbase_level_orbital_ring_tier_1");
+        *text = text.replacen("\t\t\torbital_defence=25\n", "", 1);
         let planet = ["\nplanets=\n", "\n\t\t161=\n\t\t{\n"];
         insert_after(text, &planet, "\t\t\torbital_defence=25\n");
     });
