@@ -23,11 +23,6 @@ const DEPOSIT: Moved = Moved {
     ours: "\t\tdeposit_holder=\n\t\t{\n\t\t\ttype=0\n",
     theirs: "\t\tdeposit_holder=\n\t\t{\n\t\t\ttype=3\n",
 };
-const SITE: Moved = Moved {
-    section: "archaeological_sites",
-    ours: "\t\t\tlocation=\n\t\t\t{\n\t\t\t\ttype=2\n",
-    theirs: "\t\t\tlocation=\n\t\t\t{\n\t\t\t\ttype=4\n",
-};
 const MEGASTRUCTURE: Moved = Moved {
     section: "bypasses",
     ours: "\t\towner=\n\t\t{\n\t\t\ttype=6\n",
@@ -38,6 +33,8 @@ const WORMHOLE: Moved = Moved {
     ours: "\t\towner=\n\t\t{\n\t\t\ttype=7\n",
     theirs: "\t\towner=\n\t\t{\n\t\t\ttype=9\n",
 };
+
+const SITE_ON_PLANET: &str = "\t\t\tlocation=\n\t\t\t{\n\t\t\t\ttype=2\n";
 
 impl Moved {
     /// `text` with every reference of the section holding the other number.
@@ -66,9 +63,9 @@ fn gateway() -> Op {
     }
 }
 
-fn dig_site() -> Op {
+fn dig_site(body: u32) -> Op {
     Op::AddDigSite {
-        body: 749,
+        body,
         site_type: "site_lost_moments".to_owned(),
         difficulty: 1,
         days: None,
@@ -96,8 +93,6 @@ fn an_edit_writes_the_number_the_saves_entries_hold() {
             Op::RemoveDeposit { deposit: 26 },
         ),
         (DEPOSIT, "a system with a deposit", add(system)),
-        (SITE, "a dig site", dig_site()),
-        (SITE, "a dig site taken out", Op::RemoveDigSite { site: 0 }),
         (MEGASTRUCTURE, "a gateway", gateway()),
         (
             WORMHOLE,
@@ -121,23 +116,50 @@ fn an_edit_writes_the_number_the_saves_entries_hold() {
     }
 }
 
-/// With no site left to read it from, a dig site is written with the number the samples hold.
+/// With no bypass left to read it from, a gateway's is written with the number the samples hold.
 #[test]
-fn an_empty_table_leaves_the_number_known_to_the_editor() {
-    let mut session = open_edited(|text| {
-        let head = "\narchaeological_sites=\n{\n\tsites=\n\t{\n";
-        let start = text.find(head).expect("the sites") + head.len();
-        let end = start + text[start..].find("\n\t}\n").expect("their end") + 1;
-        text.replace_range(start..end, "");
-    });
-    round_trip_step(&mut session, "a dig site", dig_site());
+fn a_table_that_does_not_say_leaves_the_number_known_to_the_editor() {
+    let unowned = Moved {
+        section: "bypasses",
+        ours: "\t\towner=\n",
+        theirs: "\t\twas=\n",
+    };
+    let mut session = open_edited(|text| unowned.apply(text));
+    round_trip_step(&mut session, "a gateway", gateway());
     let text = text(&session);
-    let sites = &text[text.find("\narchaeological_sites=").expect("the sites")..];
+    let rows = &text[text.find("\nbypasses=\n{\n").expect("the bypasses")..];
+    let rows = &rows[..rows.find("\n}\n").expect("their end")];
+    let owners: Vec<&str> = rows.split("\t\towner=\n").skip(1).collect();
+    assert_eq!(owners.len(), 1);
     assert!(
-        sites.starts_with(
-            "\narchaeological_sites=\n{\n\tsites=\n\t{\n\t\t0=\n\t\t{\n\t\t\tlocation=\n\t\t\t{\n\t\t\t\ttype=2\n\t\t\t\tid=749\n\t\t\t}\n"
-        ),
+        owners[0].starts_with("\t\t{\n\t\t\ttype=6\n"),
         "{}",
-        &sites[..200]
+        owners[0]
     );
+}
+
+/// The first site of the save stands on something other than a planet, with the id of one.
+#[test]
+fn a_site_on_another_kind_of_thing_does_not_say_what_one_on_a_planet_is() {
+    let elsewhere = |text: &mut String| {
+        let sites = text.find("\narchaeological_sites=").expect("the sites");
+        let at = sites + text[sites..].find(SITE_ON_PLANET).expect("one on a planet");
+        let stands = SITE_ON_PLANET.replace("type=2", "type=3");
+        text.replace_range(at..at + SITE_ON_PLANET.len(), &stands);
+    };
+    let mut sample = open();
+    sample.apply(dig_site(749)).expect("a dig site");
+    let mut expected = text(&sample);
+    elsewhere(&mut expected);
+
+    let mut session = open_edited(elsewhere);
+    let refused = session
+        .apply(dig_site(1335))
+        .expect_err("the planet has a site");
+    let on_sample = open()
+        .apply(dig_site(1335))
+        .expect_err("the planet has a site");
+    assert_eq!(refused.to_string(), on_sample.to_string());
+    round_trip_step(&mut session, "a dig site", dig_site(749));
+    assert!(text(&session) == expected, "it writes other bytes");
 }

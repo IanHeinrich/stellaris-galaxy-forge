@@ -1,4 +1,4 @@
-//! How a site, a deposit or a bypass says what kind of thing it is on or belongs to.
+//! How a deposit or a bypass says what kind of thing it is on or belongs to.
 
 use crate::document::Document;
 use crate::emit::megastructure::MEGASTRUCTURE_OWNER;
@@ -15,9 +15,10 @@ pub(crate) struct Reference {
     /// The table whose rows hold it, under `key`.
     from: Table,
     key: &'static str,
-    /// The table whose row it names, which names the first back under `back` when that is given.
+    /// The table whose row it names, which names the first back under `back`, so that a row
+    /// naming another kind of thing by the same id is told apart.
     to: Table,
-    back: Option<&'static str>,
+    back: &'static str,
     /// N as the saves seen so far write it.
     known: &'static str,
 }
@@ -27,7 +28,7 @@ pub(crate) const MEGASTRUCTURE_BYPASS: Reference = Reference {
     from: Table::Bypass,
     key: keys::OWNER,
     to: Table::Megastructure,
-    back: Some(keys::BYPASS),
+    back: keys::BYPASS,
     known: MEGASTRUCTURE_OWNER,
 };
 
@@ -36,7 +37,7 @@ pub(crate) const WORMHOLE_BYPASS: Reference = Reference {
     from: Table::Bypass,
     key: keys::OWNER,
     to: Table::Wormhole,
-    back: Some(keys::BYPASS),
+    back: keys::BYPASS,
     known: NATURAL_WORMHOLE_OWNER,
 };
 
@@ -45,17 +46,8 @@ pub(crate) const DEPOSIT_ON_PLANET: Reference = Reference {
     from: Table::Deposit,
     key: keys::DEPOSIT_HOLDER,
     to: Table::Planet,
-    back: Some(keys::DEPOSITS),
+    back: keys::DEPOSITS,
     known: PLANET_HOLDER,
-};
-
-/// A dig site's `location` when that is a planet, which doesn't name its site.
-pub(crate) const SITE_ON_PLANET: Reference = Reference {
-    from: Table::Site,
-    key: keys::LOCATION,
-    to: Table::Planet,
-    back: None,
-    known: "2",
 };
 
 impl Reference {
@@ -84,10 +76,8 @@ impl Reference {
         let reference = holder.node.find(self.key, holder.src)?;
         let named = read::scalar_u32(reference, keys::ID, holder.src)?;
         let named = row(doc, self.to, named).ok()??;
-        let agrees = self.back.is_none_or(|back| {
-            read::scalar_u32(&named.node, back, named.src) == Some(id)
-                || read::ids(&named.node, back, named.src).contains(&id)
-        });
+        let agrees = read::scalar_u32(&named.node, self.back, named.src) == Some(id)
+            || read::ids(&named.node, self.back, named.src).contains(&id);
         let kind = read::scalar(reference, keys::TYPE, holder.src)?;
         agrees.then(|| kind.to_owned())
     }

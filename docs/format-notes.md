@@ -2491,9 +2491,12 @@ Id-keyed tables cross-reference each other, often in both directions.
   an object attached to nothing, which is nearly all of them. 4.5 writes
   `attach={ type=3 id=<n> }` on ten objects. I have not worked out what
   type 3 names. The numbers are places in the game's own lists, so the
-  editor writes the one the save's rows hold for a deposit or a dig site on
-  a planet, and for a bypass whose `owner` is a megastructure or a natural
-  wormhole. With no such row it writes 0, 2, 6 and 7, as every sample does.
+  editor writes the one the save's rows hold for a deposit on a planet, and
+  for a bypass whose `owner` is a megastructure or a natural wormhole. With
+  no such row it writes 0, 6 and 7, as every sample does. A row counts only
+  when what it names names it back. A planet doesn't name its dig site, and
+  a site can stand on a ship or a megastructure, so the editor always
+  writes 2 for a site.
 - Many fields are caches the game recomputes: `produces`, `profits`,
   `stability`, `buildings_cache`, `military_power` and `economy_power`.
 
