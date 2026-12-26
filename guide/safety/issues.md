@@ -128,6 +128,17 @@ is refused. While a system can't be read, for example, you can draw
 hyperlanes between the others and rename them, but you can't move or delete
 one.
 
+Deleting something, moving a fleet or giving something to another empire
+needs every entry that could name it. You can't delete a fleet while a
+planet or an empire can't be read, for example.
+
+A planet or nebula cloud that can't be read holds back fewer moves. You
+can't move its own system into or out of a nebula, and the other systems
+move as usual.
+
+While one of a system's hyperlanes can't be read, you can't remove
+hyperlanes from that system or its neighbours.
+
 A system whose position can't be read stands at the galaxy's centre. Move
 it to give it a new position. Until then it gets no new hyperlanes, and you
 can't move the other systems or change a nebula.

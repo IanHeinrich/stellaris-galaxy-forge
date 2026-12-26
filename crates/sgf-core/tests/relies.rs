@@ -1,13 +1,15 @@
 //! What each op says it relies on: with everything else in the save made impossible to read, an
-//! op still writes what it does on the healthy save.
+//! op still writes what it does on the healthy save. And with a row that names what an op takes
+//! away made impossible to read, the op is refused.
 
 use std::borrow::Cow;
 use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
 use std::rc::Rc;
 
 use sgf_core::message::Message;
-use sgf_core::ops::Op;
+use sgf_core::ops::{Op, PreFtlRemains, Relies};
 use sgf_core::scan::{self, Entity, Index, Value};
 use sgf_core::session::Session;
 use sgf_core::validate::links::Table;
@@ -15,7 +17,7 @@ use sgf_core::validate::links::Table;
 use crate::common;
 use common::damage::NONSENSE;
 use common::examples::one_of_each;
-use common::{current, from_text};
+use common::{SAMPLE, SAMPLE_4_6, SAMPLE_4_6_LATE, current, from_text};
 
 /// One op, the session it applies to and the edit that session was opened with.
 struct Case {
@@ -163,54 +165,112 @@ fn rows_of(src: &[u8], index: &Index, table: Table) -> Vec<Entity> {
     Vec::new()
 }
 
-/// The save `session` was opened with, and every row `spoils` picks made impossible to read.
-fn spoilt(session: &Session, spoils: impl Fn(Table, u32) -> bool) -> Session {
-    let mut at: Vec<usize> = Vec::new();
+/// How a row is made impossible to read.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Damage {
+    /// By a line at its head, all else in it as it was.
+    Head,
+    /// In the line that names what the op takes away: `station=99` becomes `station==99`.
+    Line,
+    /// All of it, no text of it left.
+    Whole,
+}
+
+const WHOLE: &str = "==whole";
+
+/// The save `session` was opened with, and every row `spoils` picks made impossible to read, each
+/// as `damage` says. `line` is where the line in the one row starts that [`Damage::Line`] spoils.
+fn spoilt(
+    session: &Session,
+    damage: Damage,
+    line: usize,
+    spoils: impl Fn(Table, u32) -> bool,
+) -> Session {
+    let src = std::str::from_utf8(session.doc().original()).expect("utf-8");
+    let mut at: Vec<(usize, usize)> = Vec::new();
     for table in Table::all() {
         for row in rows(session, table) {
-            if let Value::Block { open, .. } = row.value
+            if let Value::Block { open, close } = row.value
                 && spoils(table, u32::try_from(row.id).expect("an id"))
             {
-                at.push(open + 1);
+                at.push((open + 1, close));
             }
         }
     }
     at.sort_unstable();
-    let src = std::str::from_utf8(session.doc().original()).expect("utf-8");
     let mut out = String::with_capacity(src.len() + at.len() * NONSENSE.len());
     let mut from = 0;
-    for at in at {
+    for (at, close) in at {
+        let at = if damage == Damage::Line { line } else { at };
         out.push_str(&src[from..at]);
-        out.push_str(NONSENSE);
         from = at;
+        match damage {
+            Damage::Head => out.push_str(NONSENSE),
+            Damage::Line => {
+                from += src[at..].find('=').expect("a key");
+                out.push_str(&src[at..from]);
+                out.push('=');
+            }
+            Damage::Whole => {
+                writeln!(out, "{WHOLE}{at}").expect("a string");
+                from = close;
+            }
+        }
     }
     out.push_str(&src[from..]);
     from_text(out, session.doc().original_meta().to_vec())
 }
 
+/// `bytes`, a spoilt save an op was applied to, with what [`spoilt`] did to `src` undone.
+fn mended(bytes: &[u8], src: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(src.len());
+    let mut from = 0;
+    for at in memchr::memmem::find_iter(bytes, b"==") {
+        if bytes[..at].ends_with(b"spoilt") {
+            out.extend_from_slice(&bytes[from..at - "spoilt".len()]);
+            from = at + "==yes\n".len();
+        } else if bytes[at..].starts_with(WHOLE.as_bytes()) {
+            let end = at + memchr::memchr(b'\n', &bytes[at..]).expect("a line");
+            let digits = std::str::from_utf8(&bytes[at + WHOLE.len()..end]).expect("digits");
+            let start: usize = digits.parse().expect("a place");
+            out.extend_from_slice(&bytes[from..at]);
+            out.extend_from_slice(&src[start..close_of(src, start)]);
+            from = end + 1;
+        } else {
+            out.extend_from_slice(&bytes[from..=at]);
+            from = at + 2;
+        }
+    }
+    out.extend_from_slice(&bytes[from..]);
+    out
+}
+
+/// Where the block closes whose content starts at `start`.
+fn close_of(src: &[u8], start: usize) -> usize {
+    let mut depth = 0;
+    let braces = memchr::memchr2_iter(b'{', b'}', &src[start..]);
+    let close = braces.map(|at| start + at).find(|&at| {
+        depth += if src[at] == b'{' { 1 } else { -1 };
+        depth < 0
+    });
+    close.expect("a closing brace")
+}
+
 /// What `case`'s op writes, or why it is refused, on `session`, once the first edit is made. The
-/// lines that spoil a row are left out.
+/// rows that were spoilt are mended.
 fn outcome(mut session: Session, case: &Case) -> Result<Vec<u8>, String> {
     for op in case.ops() {
         session.apply(op.clone()).map_err(|e| e.to_string())?;
     }
-    let bytes = current(&session);
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut from = 0;
-    for at in memchr::memmem::find_iter(&bytes, NONSENSE) {
-        out.extend_from_slice(&bytes[from..at]);
-        from = at + NONSENSE.len();
-    }
-    out.extend_from_slice(&bytes[from..]);
-    Ok(out)
+    Ok(mended(&current(&session), case.session.doc().original()))
 }
 
-/// The rows of each table the save held that `case`'s op writes on the save as it is.
-fn written(case: &Case) -> BTreeSet<(Table, u32)> {
+/// The rows of the tables `of` that the save held and `case`'s op writes on the save as it is.
+fn written(case: &Case, of: impl Fn(Table) -> bool) -> BTreeSet<(Table, u32)> {
     let (src, bytes) = (case.session.doc().original(), case.healthy());
     let index = scan::scan(bytes).expect("scan");
     let mut written = BTreeSet::new();
-    for table in Table::all().filter(|&table| !case.relies_on(table)) {
+    for table in Table::all().filter(|&table| of(table)) {
         let after = rows_of(bytes, &index, table);
         let after: BTreeMap<u64, _> = after.iter().map(|row| (row.id, row.stmt)).collect();
         for row in rows(&case.session, table) {
@@ -252,8 +312,8 @@ impl Case {
     }
 
     /// The rows of `table` the op names or reads by following what it names, which its writer
-    /// refuses itself: the system a named body stands in, the bodies of a named system, and the
-    /// few an op follows further.
+    /// refuses itself: the system a named body stands in, the bodies of a named system or of one a
+    /// nebula gains or loses, and the few an op follows further.
     fn reads(&self, table: Table, stands_in: &BTreeMap<u32, u32>) -> BTreeSet<u32> {
         let mut bodies = self.names(Table::Planet);
         let mut rows = self.names(table);
@@ -270,6 +330,10 @@ impl Case {
             _ => {}
         }
         let mut systems = self.names(Table::System);
+        if self.op.named_nebula().is_some() || matches!(self.op, Op::AddNebula { .. }) {
+            let written = written(self, |table| table == Table::System);
+            systems.extend(written.into_iter().map(|(_, system)| system));
+        }
         systems.extend(bodies.iter().filter_map(|body| stands_in.get(body)));
         match table {
             Table::System => rows.extend(systems),
@@ -323,14 +387,14 @@ fn an_op_needs_nothing_it_doesnt_say_it_relies_on() {
                 kept.insert(0);
             }
         }
-        for (table, row) in written(&case) {
+        for (table, row) in written(&case, |table| !case.relies_on(table)) {
             group.0.entry(table).or_default().insert(row);
         }
         group.1.push(case);
     }
     let mut wrong = Vec::new();
     for (kept, cases) in groups.into_values() {
-        let spoilt = spoilt(&cases[0].session, |table, id| {
+        let spoilt = spoilt(&cases[0].session, Damage::Head, 0, |table, id| {
             kept.get(&table).is_some_and(|rows| !rows.contains(&id))
         });
         for case in cases {
@@ -347,32 +411,186 @@ fn an_op_needs_nothing_it_doesnt_say_it_relies_on() {
 /// How many of the rows an op writes in a table are spoilt, each in a save of its own.
 const SPOILT: usize = 1;
 
+/// The line of row `id` of `table` that `case`'s op takes out or changes first, or the one with the
+/// key of the list it takes something out of.
+fn changed_line(case: &Case, table: Table, id: u32) -> Option<usize> {
+    let find = |rows: Vec<Entity>| rows.into_iter().find(|row| row.id == u64::from(id));
+    let row = find(rows(&case.session, table))?;
+    let healthy = case.healthy();
+    let after = find(rows_of(healthy, &scan::scan(healthy).expect("scan"), table));
+    let before = row.stmt.slice(case.session.doc().original());
+    let after = after.map_or(&[][..], |row| row.stmt.slice(healthy));
+    let same = before.iter().zip(after).take_while(|(a, b)| a == b).count();
+    let line = |to: usize| {
+        before[..to]
+            .iter()
+            .rposition(|&b| b == b'\n')
+            .map_or(0, |at| at + 1)
+    };
+    let mut start = line(same);
+    // The first line is the row's own id.
+    while start > 0 {
+        let end = before[start..].iter().position(|&b| b == b'\n')?;
+        if before[start..start + end].contains(&b'=') {
+            return Some(row.stmt.start + start);
+        }
+        start = line(start - 1);
+    }
+    None
+}
+
 /// With an entry an op names made unreadable, or one it writes in a table it doesn't say it relies
 /// on, the op is refused or writes what it does on the healthy save.
 #[test]
 fn an_op_is_refused_when_an_entry_it_names_or_writes_cant_be_read() {
-    let mut groups: BTreeMap<(usize, Table, u32), Vec<Rc<Case>>> = BTreeMap::new();
+    type Spoils = (usize, Table, u32, Option<usize>);
+    let mut groups: BTreeMap<Spoils, Vec<Rc<Case>>> = BTreeMap::new();
     for case in cases().into_iter().map(Rc::new) {
-        let written = written(&case);
+        let written = written(&case, |table| !case.relies_on(table));
         for table in Table::all() {
             let mut ids = case.names(table);
             let written = written
                 .iter()
                 .filter(|row| row.0 == table && !ids.contains(&row.1));
-            let written: Vec<_> = written.take(SPOILT).collect();
-            ids.extend(written.into_iter().map(|row| row.1));
+            let written: Vec<_> = written.take(SPOILT).map(|row| row.1).collect();
+            for &id in &written {
+                if let Some(line) = changed_line(&case, table, id) {
+                    let spoils = (case.sample(), table, id, Some(line));
+                    groups.entry(spoils).or_default().push(Rc::clone(&case));
+                }
+            }
+            ids.extend(written);
             for id in ids {
-                let cases = groups.entry((case.sample(), table, id)).or_default();
-                cases.push(Rc::clone(&case));
+                let spoils = (case.sample(), table, id, None);
+                groups.entry(spoils).or_default().push(Rc::clone(&case));
             }
         }
     }
     let mut wrong = Vec::new();
-    for ((_, table, id), cases) in groups {
-        let spoilt = spoilt(&cases[0].session, |t, row| (t, row) == (table, id));
-        for case in cases {
-            if outcome(spoilt.clone(), &case).is_ok_and(|written| written != case.healthy()) {
-                wrong.push(format!("{} without {table:?} {id}", case.name));
+    for ((_, table, id, line), cases) in groups {
+        let damages = match line {
+            Some(_) => &[Damage::Line][..],
+            None => &[Damage::Head, Damage::Whole],
+        };
+        for &damage in damages {
+            let session = &cases[0].session;
+            let spoilt = spoilt(session, damage, line.unwrap_or(0), |t, row| {
+                (t, row) == (table, id)
+            });
+            for case in &cases {
+                if outcome(spoilt.clone(), case).is_ok_and(|written| written != case.healthy()) {
+                    wrong.push(format!("{} without {table:?} {id} ({damage:?})", case.name));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// An op says each kind of row it takes out of the save, but for the cloud of a system that leaves a
+/// nebula, which only that system lists.
+#[test]
+fn an_op_says_each_kind_of_row_it_takes_away() {
+    let mut wrong = BTreeSet::new();
+    for case in cases() {
+        let healthy = case.healthy();
+        let index = scan::scan(healthy).expect("scan");
+        for table in Table::all() {
+            let says = |relies: Relies| {
+                relies.takes(table) || relies.nebulae && table == Table::AmbientObject
+            };
+            if case.ops().any(|op| says(op.relies())) {
+                continue;
+            }
+            let block = |row: &Entity| matches!(row.value, Value::Block { .. });
+            let left = rows_of(healthy, &index, table).into_iter().filter(block);
+            let left: BTreeSet<u64> = left.map(|row| row.id).collect();
+            let gone = (rows(&case.session, table).into_iter())
+                .find(|row| block(row) && !left.contains(&row.id));
+            if let Some(gone) = gone {
+                wrong.insert(format!("{}: {table:?} {}", case.name, gone.id));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Each names what the op takes away in a line that can't be read, and the op says which row that
+/// is, whether the line or the whole row is spoilt.
+#[test]
+fn a_row_that_names_what_goes_away_holds_the_op_back() {
+    let (day_one, late) = (SAMPLE_4_6, SAMPLE_4_6_LATE);
+    let fleet = |fleet| Op::DeleteFleet { fleet };
+    let to_186 = Op::MoveFleet {
+        fleet: 33_555_511,
+        system: 186,
+        at: (100.0, 0.0),
+        body: None,
+    };
+    let pre_ftl = Op::DeletePreFtl {
+        country: 43,
+        leave: PreFtlRemains::Planet,
+    };
+    let leader = Op::RemoveLeader { leader: 86 };
+    let empire = Op::SetLeaderEmpire {
+        leader: 86,
+        country: 234_881_028,
+    };
+    let system = Op::DeleteSystem { system: 50 };
+    let station = "shipclass_orbital_station=303\n";
+    let colony = 553_648_128;
+    let cases = [
+        (day_one, fleet(22), Table::Starbase, 10, "station=99\n"),
+        (
+            day_one,
+            fleet(22),
+            Table::Country,
+            251_658_242,
+            "fleet=22\n",
+        ),
+        (day_one, fleet(303), Table::Planet, 167, station),
+        (late, to_186, Table::Site, 28, "excavator_fleet=33555511\n"),
+        (SAMPLE, pre_ftl, Table::Planet, 2061, "colony=33\n"),
+        (day_one, system, Table::Starbase, 44, "station=1033\n"),
+        (
+            day_one,
+            leader.clone(),
+            Table::CouncilPosition,
+            100_663_304,
+            "leader=86\n",
+        ),
+        (day_one, leader, Table::Colony, colony, "governor=86\n"),
+        (
+            day_one,
+            empire.clone(),
+            Table::CouncilPosition,
+            100_663_304,
+            "leader=86\n",
+        ),
+        (day_one, empire, Table::Colony, colony, "governor=86\n"),
+    ];
+    let mut wrong = Vec::new();
+    for (path, op, table, id, line) in cases {
+        let session = Session::open(path).expect("the sample");
+        let mut healthy = session.clone();
+        healthy
+            .apply(op.clone())
+            .unwrap_or_else(|e| panic!("{op:?}: {e}"));
+        let row = rows(&session, table)
+            .into_iter()
+            .find(|row| row.id == u64::from(id));
+        let stmt = row.expect("the row").stmt;
+        let text = std::str::from_utf8(stmt.slice(session.doc().original())).expect("utf-8");
+        let at = stmt.start + text.find(&format!("\t{line}")).expect("the line") + 1;
+        for damage in [Damage::Line, Damage::Whole, Damage::Head] {
+            let mut spoilt = spoilt(&session, damage, at, |t, row| (t, row) == (table, id));
+            let applied = spoilt.apply(op.clone()).map(|_| "it is applied".to_owned());
+            let refused = applied.unwrap_or_else(|refused| refused.to_string());
+            let held = "Can't do this while part of the save can't be read: ";
+            if !refused.starts_with(held) || !refused.ends_with(&format!(" {id}.")) {
+                wrong.push(format!(
+                    "{op:?} with {table:?} {id} ({damage:?}): {refused}"
+                ));
             }
         }
     }

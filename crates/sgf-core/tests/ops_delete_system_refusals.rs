@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use sgf_core::ops::{EventTargetOf, Op, OpError};
+use sgf_core::ops::{EventTargetOf, Op};
 use sgf_core::views::Capabilities;
 
 use crate::common;
@@ -204,7 +204,10 @@ fn an_unreadable_rift_stops_the_deletion() {
         );
     });
     let refusal = session.apply(delete(OCCIDAN)).expect_err("refused");
-    assert!(matches!(refusal, OpError::Parse { .. }), "{refusal}");
+    assert_eq!(
+        refusal.to_string(),
+        "Can't do this while part of the save can't be read: astral_rifts 0."
+    );
     assert!(holds(&session, session.doc().original()));
 }
 

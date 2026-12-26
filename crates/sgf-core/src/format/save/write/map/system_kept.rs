@@ -9,6 +9,7 @@ use crate::format::save::galaxy::bypasses::{NATURAL, natural_wormholes};
 use crate::format::save::read::colony::colony_of;
 use crate::format::save::read::megastructures::MEGASTRUCTURES;
 use crate::format::save::read::table_rows::{IdLines, live, some_id, some_ids};
+use crate::format::save::searched;
 use crate::format::save::write::fleets::standing_fleets::present_fleets;
 use crate::format::save::write::teardown::StarbaseTeardown;
 use crate::format::save::{entity, planet_entity, system_statement};
@@ -185,6 +186,7 @@ pub(crate) fn system_rows(
 
 /// Whether a country's `starting_system`, which no op writes, is the system.
 fn starts_an_empire(doc: &Document, system: u32) -> bool {
+    searched::note(EntityKind::Country.into());
     let src = doc.original();
     doc.index().entities(keys::COUNTRY).iter().any(|country| {
         let Value::Block { open, close } = country.value else {

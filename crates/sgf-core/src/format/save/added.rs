@@ -17,11 +17,13 @@ use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{Appended, entity_id, read_appended};
 use crate::format::save::entity_at;
 use crate::format::save::marks::Marks;
+use crate::format::save::searched;
 use crate::keys;
 use crate::ops::MegastructureConstruction;
 use crate::overlay::{Anchor, Overlay};
 use crate::projections::galaxy::{ProjectionError, Skipped};
 use crate::scan::{self, Index};
+use crate::validate::links;
 
 /// The id-keyed tables an op adds entities to: an entity kind's, or the ambient objects,
 /// the dig sites of `archaeological_sites.sites`, the bypasses, the orbit lines and the queues
@@ -102,6 +104,40 @@ impl Table {
 impl From<EntityKind> for Table {
     fn from(kind: EntityKind) -> Self {
         Self::Entity(kind)
+    }
+}
+
+impl From<EntityKind> for links::Table {
+    fn from(kind: EntityKind) -> Self {
+        match kind {
+            EntityKind::System => Self::System,
+            EntityKind::Planet => Self::Planet,
+            EntityKind::Colony => Self::Colony,
+            EntityKind::Fleet => Self::Fleet,
+            EntityKind::Ship => Self::Ship,
+            EntityKind::Starbase => Self::Starbase,
+            EntityKind::Megastructure => Self::Megastructure,
+            EntityKind::Country => Self::Country,
+            EntityKind::PopGroup => Self::PopGroup,
+            EntityKind::Sector => Self::Sector,
+            EntityKind::Deposit => Self::Deposit,
+            EntityKind::Wormhole => Self::Wormhole,
+            EntityKind::Leader => Self::Leader,
+            EntityKind::Species => Self::Species,
+        }
+    }
+}
+
+impl From<Table> for links::Table {
+    fn from(table: Table) -> Self {
+        match table {
+            Table::Entity(kind) => kind.into(),
+            Table::AmbientObject => Self::AmbientObject,
+            Table::DigSite => Self::Site,
+            Table::Bypass => Self::Bypass,
+            Table::OrbitalLine => Self::OrbitalLine,
+            Table::ConstructionQueue => Self::Queue,
+        }
     }
 }
 
@@ -280,6 +316,7 @@ pub(crate) fn rows_where(
     table: Table,
     keep: impl Fn(&[u8]) -> bool,
 ) -> Result<Vec<Row<'_>>, ProjectionError> {
+    searched::note(table.into());
     let mut rows = Vec::new();
     for (id, anchor) in statements(doc, table)? {
         if doc.current(anchor).is_ok_and(|bytes| !keep(bytes)) {

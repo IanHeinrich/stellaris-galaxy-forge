@@ -57,6 +57,7 @@ country/#/modules/standard_event_module/delayed_event/scope/../id -> galactic_ob
 country/#/modules/standard_grand_archive_module/exhibits/* -> exhibits: 3, 0 gone, taken
 country/#/modules/standard_grand_archive_module/last_acquired_exhibit -> exhibits: 1, 0 gone, taken
 country/#/modules/standard_leader_module/leaders -> leaders: 33, 0 gone, taken
+country/#/modules/standard_shroud_module/patron_relations -> patron_relations: 16, 0 gone, taken
 country/#/modules/standard_species_rights_module/built_species/species_index -> species_db: 1, 0 gone, taken
 country/#/modules/standard_species_rights_module/default/species_index -> species_db: 4, 0 gone, taken
 country/#/modules/standard_species_rights_module/primary/species_index -> species_db: 4, 0 gone, taken

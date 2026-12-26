@@ -346,6 +346,134 @@ fn an_edit_that_would_miss_an_entry_names_it() {
     );
 }
 
+/// What `op` is refused with on the sample with `spoil` done to it.
+fn refusal(op: &Op, spoil: impl Fn(&mut String)) -> Option<String> {
+    let mut session = open_edited_sample(SAMPLE_4_6, |gamestate, _| spoil(gamestate));
+    let refused = session.apply(op.clone()).err()?.to_string();
+    let entry = refused.strip_prefix("Can't do this while part of the save can't be read: ");
+    Some(entry.unwrap_or(&refused).trim_end_matches('.').to_owned())
+}
+
+/// System 1's lane to 84 no longer says where it goes, and system 84's still does.
+#[test]
+fn an_edit_that_takes_lanes_off_a_system_needs_each_of_them_read() {
+    let isolate = |system| Op::IsolateSystem { system };
+    let held = [
+        isolate(1),
+        isolate(84),
+        Op::IsolateSystems { systems: vec![84] },
+        Op::DeleteSystem { system: 84 },
+        Op::RemoveLane { a: 1, b: 100 },
+        Op::RemoveLanePairs {
+            lanes: vec![(84, 1)],
+        },
+        Op::NormaliseLaneLengths { systems: vec![84] },
+        Op::MoveSystem {
+            system: 1,
+            x: 250.0,
+            y: 10.0,
+        },
+        Op::SwapSystems {
+            system: 1,
+            with: 162,
+        },
+    ];
+    let spoil = |gamestate: &mut String| {
+        rewrite(gamestate, "galactic_object", 1, "to=84\n", "to=8x4\n");
+    };
+    for op in held {
+        let refused = refusal(&op, spoil);
+        assert_eq!(refused.as_deref(), Some("system 1"), "{op:?}");
+    }
+    let lane = Op::AddLane {
+        a: 1,
+        b: 162,
+        bridge: false,
+    };
+    for op in [lane, isolate(162)] {
+        assert_eq!(refusal(&op, spoil), None, "{op:?}");
+    }
+}
+
+/// A planet or a cloud that can't be read holds back the moves of its own system and the edits
+/// that take that system into or out of a nebula, and no others.
+#[test]
+fn an_unreadable_planet_or_cloud_holds_back_its_own_system() {
+    let gamestate = String::from_utf8(current(&open_4_6())).expect("utf-8");
+    let first = |key: &str| {
+        let text = &gamestate[common::damage::row(&gamestate, "galactic_object", 166)];
+        let line = text.split(key).nth(1).expect("the key");
+        let digits = line.trim_start_matches(|c: char| !c.is_ascii_digit());
+        let id = digits.split(|c: char| !c.is_ascii_digit()).next();
+        id.expect("an id").parse::<u32>().expect("an id")
+    };
+    let (star, cloud) = (first("\tplanet="), first("\tambient_object="));
+    let away = |system, x| Op::MoveSystem { system, x, y: 0.0 };
+    let shrink = Op::SetNebulaRadius {
+        index: 0,
+        radius: 5.0,
+    };
+    for (section, id, name) in [
+        ("planets", star, "planet"),
+        ("ambient_object", cloud, "ambient_object"),
+    ] {
+        let spoil = |gamestate: &mut String| spoil(gamestate, section, id);
+        let entry = format!("{name} {id}");
+        for op in [away(166, -200.0), shrink.clone()] {
+            assert_eq!(refusal(&op, spoil), Some(entry.clone()), "{op:?}");
+        }
+        let swap = Op::SwapSystems { system: 1, with: 2 };
+        let turn = Op::RotateSystems {
+            systems: vec![1, 121],
+            pivot: (0.0, 0.0),
+            degrees: 90.0,
+            nebulae: false,
+        };
+        for op in [away(1, 250.0), swap, turn] {
+            assert_eq!(refusal(&op, spoil), None, "{op:?}");
+        }
+    }
+}
+
+/// Whose anomaly an added one is depends on whether the player has surveyed the planet.
+/// Planet 747 writes no `binary_flags` of its own until it is surveyed.
+#[test]
+fn a_survey_is_marked_as_the_version_does_while_no_other_planet_can_be_read() {
+    let mut session = open_edited_sample(SAMPLE_4_6, |gamestate, _| {
+        let planets = section(gamestate, "planets");
+        let spoilt = gamestate[planets.clone()].replace("\tbinary_flags=", "\t=binary_flags=");
+        gamestate.replace_range(planets, &spoilt);
+    });
+    let before = current(&session);
+    let survey = Op::SetSurveyed {
+        country: 1,
+        body: 747,
+        surveyed: true,
+    };
+    session.apply(survey).expect("the body is surveyed");
+    let after = current(&session);
+    let count = |text: &[u8], line: &str| {
+        let lines = text.split(|&byte| byte == b'\n');
+        lines.filter(|l| l.trim_ascii() == line.as_bytes()).count()
+    };
+    let added = |line: &str| count(&after, line) - count(&before, line);
+    assert_eq!((added("binary_flags=68"), added("surveyed=yes")), (1, 0));
+}
+
+#[test]
+fn an_anomaly_is_added_once_the_save_says_who_plays() {
+    let anomaly = Op::AddAnomaly {
+        body: 360,
+        category: "asteroid_uninhabitable_category".to_owned(),
+    };
+    let refused = refusal(&anomaly, |gamestate| {
+        let player = section(gamestate, "player");
+        let at = player.start + gamestate[player].find("country=").expect("a country");
+        gamestate.insert(at + "country".len(), '=');
+    });
+    assert_eq!(refused.as_deref(), Some("player"));
+}
+
 /// Two places that can't be read don't hold each other back: each is given a new one in turn, and
 /// then nothing is held back.
 #[test]

@@ -16,6 +16,7 @@ pub(crate) mod planet_extras;
 pub(crate) mod read;
 pub(crate) mod read_spec;
 pub mod ring_world;
+pub(crate) mod searched;
 pub mod site;
 pub mod system_spec;
 pub(crate) mod version;

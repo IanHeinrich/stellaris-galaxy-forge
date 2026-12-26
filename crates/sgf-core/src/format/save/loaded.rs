@@ -4,17 +4,19 @@
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
+use crate::Span;
 use crate::cst;
 use crate::document::Document;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::ProjectionError;
-use crate::scan::Entity;
-use crate::validate::links::Table;
+use crate::scan::{self, Entity};
+use crate::validate::links::{self, Table, Tables};
 
 /// Filled a piece at a time, each on first use.
 #[derive(Debug)]
 pub(crate) struct Loaded {
     unread: BTreeMap<Table, OnceLock<Vec<Entity>>>,
+    unread_sections: OnceLock<Vec<(String, Span)>>,
     pub(super) shapes: Shapes,
 }
 
@@ -33,6 +35,7 @@ impl Default for Loaded {
     fn default() -> Self {
         Self {
             unread: Table::all().map(|table| (table, OnceLock::new())).collect(),
+            unread_sections: OnceLock::new(),
             shapes: Shapes::default(),
         }
     }
@@ -53,6 +56,24 @@ impl Loaded {
         });
         let rows = unread.iter().filter(|row| !reads_now(doc, row));
         rows.filter_map(|row| u32::try_from(row.id).ok()).collect()
+    }
+
+    /// The first section that holds no table, can name a row of one of `kinds` and can't be read
+    /// as it stands now.
+    pub(crate) fn unread_section(&self, doc: &Document, kinds: Tables) -> Option<&str> {
+        let unread = self.unread_sections.get_or_init(|| {
+            let src = doc.original();
+            (doc.index().sections().iter())
+                .map(|section| (scan::key_name(src, section), section.stmt))
+                .filter(|(key, _)| links::section_names(key, Tables::ALL))
+                .filter(|(_, stmt)| !cst::reads(stmt.slice(src)))
+                .map(|(key, stmt)| (key.into_owned(), stmt))
+                .collect()
+        });
+        let reads = |stmt| doc.current(Anchor::Original(stmt)).map_or(true, cst::reads);
+        (unread.iter())
+            .find(|(key, stmt)| links::section_names(key, kinds) && !reads(*stmt))
+            .map(|(key, _)| key.as_str())
     }
 }
 

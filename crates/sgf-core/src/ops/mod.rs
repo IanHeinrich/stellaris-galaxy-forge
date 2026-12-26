@@ -17,14 +17,17 @@ mod payload;
 mod plan;
 mod planet_class;
 mod reach;
-mod relies;
+pub(crate) mod relies;
 pub mod rules;
 pub mod switches;
 mod values;
 
+use std::slice;
+
 use crate::document::Document;
 use crate::format;
 use crate::format::save::marks::Marks;
+use crate::format::save::searched;
 use crate::message::Message;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, Lane};
@@ -205,8 +208,9 @@ fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {
 /// Plan `op` against the session, refused first while an entry it relies on can't be read.
 pub(crate) fn plan_one(plan: &mut Plan, session: &Session, op: &Op) -> Result<Message, OpError> {
     check_read(session, op)?;
-    let description = session.format().write(plan, session, op)?;
-    relies::check_named(session, op)?;
+    let (description, searched) = searched::during(|| session.format().write(plan, session, op));
+    let description = description?;
+    relies::check_planned(session, slice::from_ref(op), searched)?;
     Ok(description)
 }
 
@@ -214,13 +218,14 @@ pub(crate) fn plan_one(plan: &mut Plan, session: &Session, op: &Op) -> Result<Me
 /// plans in one; returns how many that was. The document is unchanged on an error.
 fn apply_run(session: &mut Session, ops: &[Op]) -> Result<Option<(usize, Applied)>, OpError> {
     let mut plan = Plan::new();
-    let Some((count, description)) = session.format().write_run(&mut plan, session, ops)? else {
+    let (run, searched) = searched::during(|| session.format().write_run(&mut plan, session, ops));
+    let Some((count, description)) = run? else {
         return Ok(None);
     };
     for op in &ops[..count] {
         check_read(session, op)?;
-        relies::check_named(session, op)?;
     }
+    relies::check_planned(session, &ops[..count], searched)?;
     let applied = plan.commit(session, ops[0].clone(), description)?;
     Ok(Some((count, applied)))
 }

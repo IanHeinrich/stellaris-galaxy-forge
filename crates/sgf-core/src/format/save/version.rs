@@ -172,8 +172,10 @@ pub(crate) fn writes_randomized(doc: &Document) -> bool {
 pub(crate) fn writes_binary_flags(doc: &Document) -> Result<bool, ProjectionError> {
     let planets = doc.inner_index(keys::PLANETS)?;
     Ok(*(doc.loaded().shapes.binary_flags).get_or_init(|| {
-        planets
-            .is_some_and(|index| any_writes(doc, index.entities(keys::PLANET), keys::BINARY_FLAGS))
+        SaveVersion::of(doc).at_least((WHOLE_ENTRIES_FROM_MAJOR, 0))
+            || planets.is_some_and(|index| {
+                any_writes(doc, index.entities(keys::PLANET), keys::BINARY_FLAGS)
+            })
     }))
 }
 

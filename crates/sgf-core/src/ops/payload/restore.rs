@@ -1,6 +1,7 @@
 //! The save tables a refusal names.
 
 use crate::message::Message;
+use crate::validate::links::Table;
 
 /// A save's tables of entities by id, and the sections an op writes whole.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -83,5 +84,44 @@ impl SavedTable {
             }
         };
         Message::new(key).arg("id", id.to_string())
+    }
+
+    /// The table as the links know it, `None` for a section an op writes whole.
+    pub(crate) fn link(self) -> Option<Table> {
+        Some(match self {
+            Self::System => Table::System,
+            Self::Planet => Table::Planet,
+            Self::Country => Table::Country,
+            Self::Colony => Table::Colony,
+            Self::PopGroup => Table::PopGroup,
+            Self::PopJob => Table::PopJob,
+            Self::District => Table::District,
+            Self::ZoneSlot => Table::ZoneSlot,
+            Self::Zone => Table::Zone,
+            Self::Building => Table::Building,
+            Self::Army => Table::Army,
+            Self::Starbase => Table::Starbase,
+            Self::Fleet => Table::Fleet,
+            Self::Ship => Table::Ship,
+            Self::ConstructionQueue => Table::Queue,
+            Self::ConstructionItem => Table::QueueItem,
+            Self::Megastructure => Table::Megastructure,
+            Self::Leader => Table::Leader,
+            Self::CouncilPosition => Table::CouncilPosition,
+            Self::Situation => Table::Situation,
+            Self::SpyNetwork => Table::SpyNetwork,
+            Self::DigSite => Table::Site,
+            Self::Storm => Table::Storm,
+            Self::PsionicAura => Table::PsionicAura,
+            Self::AstralRift => Table::Rift,
+            Self::WaystationNetwork => Table::WaystationNetwork,
+            Self::FleetTemplate => Table::FleetTemplate,
+            Self::Federation => Table::Federation,
+            Self::FirstContact => Table::FirstContact,
+            Self::PatronRelation => Table::PatronRelation,
+            Self::Ideology => Table::Ideology,
+            Self::Species => Table::Species,
+            Self::GalacticCommunity | Self::SavedLeaders => return None,
+        })
     }
 }

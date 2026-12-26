@@ -30,11 +30,13 @@ use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::timed_modifiers::{self, End, ItemEdit};
 use crate::format::save::{entity, entity_at, planet_statement, system_statement};
 use crate::keys;
+use crate::ops::relies::unread_row;
 use crate::ops::{Edit, Emitted, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::GalaxyGraph;
 use crate::projections::read;
 use crate::span::Span;
+use crate::validate::links::Table;
 
 /// A star body's position in its system and its size.
 pub(crate) type Star = ((f64, f64), f64);
@@ -183,7 +185,8 @@ impl<'d> Footprints<'d> {
         let Some((at, true)) = self.locate(id)? else {
             return Ok(None);
         };
-        let Ok(Some((node, src))) = entity_at(self.doc, at) else {
+        let held = entity_at(self.doc, at).map_err(|_| unread_row(Table::AmbientObject, id))?;
+        let Some((node, src)) = held else {
             return Ok(None);
         };
         let kind = read::text(&node, keys::DATA, src);
@@ -196,7 +199,8 @@ impl<'d> Footprints<'d> {
         let Some(anchor) = planet_statement(self.doc, id)? else {
             return Ok(None);
         };
-        let Ok(Some((node, src))) = entity_at(self.doc, anchor) else {
+        let held = entity_at(self.doc, anchor).map_err(|_| unread_row(Table::Planet, id))?;
+        let Some((node, src)) = held else {
             return Ok(None);
         };
         let size = read::scalar(&node, keys::PLANET_SIZE, src).and_then(|s| s.parse().ok());

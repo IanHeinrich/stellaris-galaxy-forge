@@ -11,6 +11,7 @@ use crate::entity::views::EntityKind;
 use crate::format::save::added::Table;
 use crate::format::save::alloc::{self, TableEnd};
 use crate::format::save::read::megastructures::MEGASTRUCTURES;
+use crate::format::save::searched;
 use crate::format::save::{entity_at, planet_statement, system_statement};
 use crate::ops::{OpError, SavedTable, Subject};
 use crate::overlay::Anchor;
@@ -164,6 +165,9 @@ pub(crate) fn live_where<'d>(
     bytes: impl Fn(&[u8]) -> bool,
     keep: impl Fn(&Node, &[u8]) -> bool,
 ) -> Result<Vec<(u32, Found<'d>)>, OpError> {
+    if let Some(table) = table.link() {
+        searched::note(table);
+    }
     let Some(index) = index else {
         return Ok(Vec::new());
     };
