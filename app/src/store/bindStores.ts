@@ -1,3 +1,4 @@
+import { onDamageFound } from "../api/events";
 import * as ipc from "../api/ipc";
 import { followModelPrewarm } from "./modelPrewarm";
 import { t } from "../lib/i18n";
@@ -70,6 +71,7 @@ export function bindStores(): void {
   followFlagBrush();
   followGameData();
   followMissedIssues();
+  followDamage();
   followDetails();
   followSpecial();
   followLocks();
@@ -655,6 +657,11 @@ function followMissedIssues(): void {
 function renameIssues(): void {
   if (documentLoading(useFileSessionStore.getState())) issuesMissed = true;
   else void rereadIssues();
+}
+
+// A refusal names what is damaged, which the issues then list. It is no edit's result.
+function followDamage(): void {
+  void onDamageFound(() => void rereadIssues()).catch(() => undefined);
 }
 
 async function rereadIssues(): Promise<void> {

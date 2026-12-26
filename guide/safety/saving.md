@@ -24,7 +24,9 @@ If a save fails, the status bar says why until a save works. See
 [The last save failed](../reference/troubleshooting.md#the-last-save-failed).
 
 When your edits cause [issues](issues.md), Save asks "Save this map?"
-first. It doesn't ask about the ones the file already had.
+first. It doesn't ask about the ones the file already had. The first save
+of a scenario made from a save asks about all of its issues.
+
 "Save anyway" saves the map as it is. "View issues" opens the Issues tab
 and pauses the save. The tab then shows its own "Save anyway" button.
 Cancel writes nothing.

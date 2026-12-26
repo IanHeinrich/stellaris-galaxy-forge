@@ -137,7 +137,7 @@ fn a_nebula_with_a_value_cut_away_leaves_the_rest_of_the_save() {
                 gamestate.replace_range(at..at + from.len(), to);
             },
             &["Yothmore Shroud is damaged [166, 182, 337]"],
-            These(&[166, 182, 337]),
+            These(&[]),
         );
     }
 }
@@ -170,10 +170,7 @@ fn a_nebula_that_cant_be_read_keeps_its_place_in_the_numbering() {
             + 3;
         gamestate.insert_str(open, NONSENSE);
     });
-    let mut left = names(&session);
-    assert_eq!(left[0], "");
-    left[0].clone_from(&whole[0]);
-    assert_eq!(left, whole);
+    assert_eq!(names(&session), whole);
 }
 
 #[test]
@@ -181,7 +178,7 @@ fn a_row_that_cant_be_read_hides_only_itself() {
     for (section, id, said, shown) in [
         ("galactic_object", 1, "Elgerot #1 is damaged []", &[1][..]),
         ("country", 0, "Red Giant Empire #0 is damaged []", &[459]),
-        ("sectors", 0, "Korinth planet #0 is damaged []", &[]),
+        ("sectors", 0, "Sector #0 is damaged []", &[]),
         ("natural_wormholes", 1, "Wormhole #1 is damaged []", &[588]),
         ("starbase_mgr", 0, "Starbase #0 is damaged [459]", &[459]),
         (
@@ -190,9 +187,9 @@ fn a_row_that_cant_be_read_hides_only_itself() {
             "Wormhole or gateway #10 is damaged []",
             &[588],
         ),
-        ("ships", 0, "Korinth system #0 is damaged []", &[459]),
-        ("ships", 42, "Devastator V #42 is damaged [196]", &[196]),
-        ("fleet", 42, "TJell Corsairs #42 is damaged [2]", &[2]),
+        ("ships", 0, "Ship #0 is damaged []", &[459]),
+        ("ships", 42, "Ship #42 is damaged [196]", &[196]),
+        ("fleet", 42, "Fleet #42 is damaged [2]", &[2]),
         (
             "megastructures",
             1,
@@ -206,12 +203,12 @@ fn a_row_that_cant_be_read_hides_only_itself() {
             "Dig site #0 is damaged []",
             &[23],
         ),
-        ("planets", 360, "Elgerot I #360 is damaged [1]", &[1]),
-        // The capital of the player's empire, its colony, and a deposit on it.
+        ("planets", 360, "Planet #360 is damaged [1]", &[1]),
+        // The star of the player's home system with a deposit on it, and the first colony.
         (
             "planets",
             553_648_128,
-            "Korinth system #553648128 is damaged [459]",
+            "Star #553648128 is damaged [459]",
             &[459],
         ),
         (
@@ -301,7 +298,7 @@ fn each_of_several_that_cant_be_read_is_an_issue_of_its_own() {
         &[
             "Dig site #0 is damaged []",
             "Elgerot #1 has a damaged position [1]",
-            "TJell Corsairs #42 is damaged [2]",
+            "Fleet #42 is damaged [2]",
         ],
         These(&[1, 2, 23]),
     );

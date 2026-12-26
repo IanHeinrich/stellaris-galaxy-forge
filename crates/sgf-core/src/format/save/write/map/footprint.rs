@@ -70,6 +70,11 @@ impl Standing {
         self.cloud.as_ref().map(|cloud| (cloud.id, cloud.at))
     }
 
+    /// Whether it carries something a nebula gave it.
+    pub fn is_dressed(&self) -> bool {
+        self.cloaking || self.turbulent || self.cloud.is_some()
+    }
+
     /// What a nebula a system joins gives it: the cloud `game_start.50` places for its
     /// star before any roll, or none for a star class the event does not dress.
     fn fresh_kind(&self) -> Option<&'static str> {

@@ -24,6 +24,7 @@ use super::{
 };
 use crate::log;
 use crate::state::backups::BackupRecords;
+use crate::state::document::damaged_line;
 use crate::state::game_data::GameDataState;
 use crate::views::DocumentChanged;
 use crate::watch::document as watched;
@@ -310,7 +311,7 @@ pub async fn save_is_unfamiliar<R: Runtime>(app: AppHandle<R>) -> Result<bool, S
     let read = |session: &Session| Ok((session.unfamiliar(), session.damaged()));
     let (found, damaged) = with_open(app.clone(), read).await?;
     if !damaged.is_empty() {
-        log::note(&app, &format!("Damaged save: {}", damaged.join("; ")));
+        log::note(&app, &damaged_line(&damaged));
     }
     if !found.is_empty() {
         log::note(&app, &format!("Unfamiliar save: {}", found.join("; ")));

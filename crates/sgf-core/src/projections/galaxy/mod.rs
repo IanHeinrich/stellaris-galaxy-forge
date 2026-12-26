@@ -36,7 +36,7 @@ pub use bypasses::BypassLink;
 use connectivity::membership;
 pub use countries::{CountryNode, FlagRef};
 pub use lgate::{LGate, LGateOutcome};
-pub use nebulae::{Nebula, Turbulence, UnreadExtent};
+pub use nebulae::{Nebula, Turbulence, UnreadExtent, UnreadMembers};
 pub(crate) use nebulae::{covers, nearest_prospective};
 pub(crate) use owners::{Owners, Station};
 pub use skipped::{Skip, Skipped};

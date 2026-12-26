@@ -88,6 +88,11 @@ impl Skipped {
             .map(|(_, skip)| &skip.error)
     }
 
+    /// Entry `id` of `section`, where it or a part of it can't be read.
+    pub(crate) fn entry(&self, section: &'static str, id: u64) -> Option<&Skip> {
+        self.0.get(&(section, Some(id)))
+    }
+
     /// Whether system `id`'s entry was left out: the save holds it, and the galaxy doesn't.
     pub(crate) fn holds_system(&self, id: u32) -> bool {
         self.0

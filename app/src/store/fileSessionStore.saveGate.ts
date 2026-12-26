@@ -69,17 +69,19 @@ export function saveGateActions({ getState, setState }: SessionApi): SaveGateAct
 
 /**
  * Resolves true when the document may be saved with the warnings and errors its edits caused: every
- * one of them was already agreed to, or the user agreed now. `resume` is the save itself, kept for the bar
+ * one of them was already agreed to, or the user agreed now. A scenario taken from a save has no
+ * file until its first save, which asks about them all. `resume` is the save itself, kept for the bar
  * the Issues tab shows when the user goes to look at them instead.
  */
 export async function confirmIssues(
   { getState, setState }: SessionApi,
   resume: () => Promise<void>,
 ): Promise<boolean> {
-  const { dismissedIssues, saveIssuesPrompt } = getState();
+  const { dismissedIssues, saveIssuesPrompt, fromSave, path } = getState();
   if (saveIssuesPrompt !== null) return false;
   const { issues, baseline } = useIssuesStore.getState();
-  const unresolved = newIssues(issues, baseline).filter(blocksSave);
+  const all = fromSave && path === null;
+  const unresolved = (all ? issues : newIssues(issues, baseline)).filter(blocksSave);
   const keys = unresolved.map(issueKey);
   if (keys.every((key) => dismissedIssues.includes(key))) return true;
   const count = unresolved.length;
@@ -91,7 +93,7 @@ export async function confirmIssues(
     return true;
   }
   if (answer === "review") {
-    showIssues("new");
+    showIssues(all ? "all" : "new");
     setState({ pausedSave: { count, keys, resume } });
   }
   return false;

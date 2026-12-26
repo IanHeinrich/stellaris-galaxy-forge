@@ -5,12 +5,12 @@ expression: value
 galactic_object 1, delete 121: refused: Elgerot #1 is damaged, so this can't be done. See Issues.
 country 234881028, delete 2: refused: Empire #234881028 is damaged, so this can't be done. See Issues.
 starbase_mgr 24, delete 2: refused: Starbase #24 is damaged, so this can't be done. See Issues.
-fleet 42, delete 2: refused: TJell Corsairs #42 is damaged, so this can't be done. See Issues.
-ships 213, delete 2: refused: TJell Corsairs #213 is damaged, so this can't be done. See Issues.
+fleet 42, delete 2: refused: Fleet #42 is damaged, so this can't be done. See Issues.
+ships 213, delete 2: refused: Ship #213 is damaged, so this can't be done. See Issues.
 colony 5, delete 5: refused: Colony #5 is damaged, so this can't be done. See Issues.
 pop_groups 27, delete 5: refused: Pop group #27 is damaged, so this can't be done. See Issues.
 leaders 234881082, delete 86: refused: Leader #234881082 is damaged, so this can't be done. See Issues.
-planets 360, delete 1: refused: Elgerot I #360 is damaged, so this can't be done. See Issues.
+planets 360, delete 1: refused: Planet #360 is damaged, so this can't be done. See Issues.
 deposit 334, delete 1: refused: Deposit #334 is damaged, so this can't be done. See Issues.
 natural_wormholes 1, delete 588: refused: Wormhole #1 is damaged, so this can't be done. See Issues.
 bypasses 10, delete 588: refused: Wormhole or gateway #10 is damaged, so this can't be done. See Issues.

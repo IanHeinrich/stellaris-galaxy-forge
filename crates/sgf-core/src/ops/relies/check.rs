@@ -4,22 +4,28 @@ use std::collections::BTreeSet;
 
 use super::Relies;
 use crate::document::Document;
-use crate::format::save::loaded::{self, loaded_rows};
+use crate::format::save::loaded;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::systems;
-use crate::ops::{Op, OpError};
-use crate::projections::galaxy::{GalaxyGraph, ProjectionError, Skip, SystemNode};
+use crate::ops::{Op, OpError, ParseAt};
+use crate::projections::galaxy::{GalaxyGraph, Nebula, ProjectionError, Skip, SystemNode};
 use crate::session::Session;
 use crate::validate::links::{Table, Tables};
 use crate::validate::unread;
 
 /// Refuse `op` while an entry it relies on, and doesn't name, can't be read.
 pub(crate) fn check_read(s: &Session, op: &Op) -> Result<(), OpError> {
+    if let Some(index) = op.named_nebula()
+        && let Some(skip) = s.graph.skipped().entry(keys::NEBULA, index as u64)
+        && matches!(skip.error, ProjectionError::Entity { .. })
+    {
+        return Err(unread_nebula(&s.doc, &s.graph, index));
+    }
     let relies = op.relies();
     let repair = repairs(s, op);
     for skip in s.graph.skipped().all() {
-        if relies_on_part(relies, op, skip) {
+        if relies_on_part(&s.graph, relies, op, skip) {
             return Err(match unplaced(s, skip) {
                 Some(system) => systems::unplaced(&s.graph, system),
                 None => refused(unread::entry(&s.doc, &s.graph, skip)),
@@ -52,11 +58,10 @@ pub(crate) fn check_read(s: &Session, op: &Op) -> Result<(), OpError> {
 /// Refuse `op` while a row of `tables` it doesn't name can't be read.
 fn check_tables(s: &Session, op: &Op, tables: Tables) -> Result<(), OpError> {
     for table in tables.iter() {
-        if loaded_rows(&s.doc, table).is_err() {
+        let Ok(rows) = s.doc.loaded().unread_in(&s.doc, table) else {
             return Err(refused(unread::section(table.section())));
-        }
+        };
         let named = op.names(table);
-        let rows = s.doc.unread_rows(table);
         if let Some(&id) = rows.iter().find(|id| !named.contains(id)) {
             return Err(unread_row(&s.doc, &s.graph, table, id));
         }
@@ -90,9 +95,34 @@ pub(in crate::ops) fn check_planned(
     Ok(())
 }
 
-/// The refusal of an edit that needs row `id` of `table`, which can't be read.
+/// The refusal of an edit that needs row `id` of `table`, which can't be read. The table is looked
+/// through for it, so that the issues list what the refusal names.
 pub(crate) fn unread_row(doc: &Document, g: &GalaxyGraph, table: Table, id: u32) -> OpError {
+    doc.loaded().unread_rows(doc, table);
     refused(unread::row(doc, g, table, id))
+}
+
+/// The refusal of an edit that needs nebula `index`, of which something can't be read.
+pub(crate) fn unread_nebula(doc: &Document, g: &GalaxyGraph, index: usize) -> OpError {
+    refused(unread::nebula(doc, g, index))
+}
+
+/// `error` of an edit's writer, or the refusal by its name where it stands in an entry the issues
+/// list. A part of one that is there and holds no number is written over; one that is gone isn't.
+pub(in crate::ops) fn by_name(s: &Session, error: OpError) -> OpError {
+    let OpError::Parse { at, .. } = &error else {
+        return error;
+    };
+    let (section, id) = match *at {
+        ParseAt::System(id) => (keys::GALACTIC_OBJECT, u64::from(id)),
+        ParseAt::Country(id) => (keys::COUNTRY, u64::from(id)),
+        ParseAt::Nebula(index) => (keys::NEBULA, index as u64),
+        _ => return error,
+    };
+    match s.graph.skipped().entry(section, id) {
+        Some(skip) => refused(unread::entry(&s.doc, &s.graph, skip)),
+        None => error,
+    }
 }
 
 fn refused(entry: Message) -> OpError {
@@ -107,8 +137,9 @@ fn unread_neighbour(s: &Session, op: &Op) -> Option<u32> {
     let led_to: BTreeSet<u32> = (theirs.flat_map(|system| &system.lanes))
         .map(|lane| lane.to)
         .collect();
-    let unread = s.doc.unread_rows(Table::System).into_iter();
-    unread.filter(|id| !named.contains(id)).find(|&id| {
+    let unread = s.doc.loaded().unread_rows(&s.doc, Table::System);
+    let mut unread = unread.into_iter().filter(|id| !named.contains(id));
+    unread.find(|&id| {
         led_to.contains(&id) || {
             let ends = unread::lane_ends(&s.doc, id);
             named.iter().any(|named| ends.contains(named))
@@ -160,14 +191,17 @@ fn unread_lanes(s: &Session, op: &Op) -> Option<u32> {
 }
 
 /// Whether `op`, which relies on `relies`, is held back by `skip`: a part of an entry, a section or
-/// a nebula. The rows of the tables have [`crate::document::Document::unread_rows`].
-fn relies_on_part(relies: Relies, op: &Op, skip: &Skip) -> bool {
+/// a nebula. The rows of the tables have [`loaded::Loaded::unread_in`]. A nebula whose member lines
+/// alone can't be read holds back a system's removal, and its writer the rest.
+fn relies_on_part(g: &GalaxyGraph, relies: Relies, op: &Op, skip: &Skip) -> bool {
     let part = matches!(skip.error, ProjectionError::EntityField { .. });
     match skip.error.place() {
         (keys::PLAYER, _) => relies.player,
         (keys::NEBULA, id) => {
             let named = op.named_nebula().map(|index| index as u64);
-            relies.nebulae && (id.is_none() || id != named)
+            let nebula = id.and_then(|at| g.nebulae.get(usize::try_from(at).ok()?));
+            let known = nebula.is_some_and(Nebula::knows_extent);
+            relies.nebulae && id != named && (!known || relies.takes(Table::System))
         }
         (keys::GALACTIC_OBJECT, Some(id)) if part => {
             let named = op.names(Table::System);

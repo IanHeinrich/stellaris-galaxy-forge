@@ -209,7 +209,7 @@ fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {
 pub(crate) fn plan_one(plan: &mut Plan, session: &Session, op: &Op) -> Result<Message, OpError> {
     check_read(session, op)?;
     let (description, searched) = searched::during(|| session.format().write(plan, session, op));
-    let description = description?;
+    let description = description.map_err(|e| relies::by_name(session, e))?;
     relies::check_planned(session, slice::from_ref(op), searched)?;
     Ok(description)
 }

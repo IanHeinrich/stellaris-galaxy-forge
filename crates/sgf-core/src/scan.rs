@@ -10,15 +10,17 @@ use memchr::{memchr, memchr3};
 
 use crate::Span;
 use crate::lexer::{Mode, closing_quote};
-use crate::message::Message;
+
+mod error;
+
+pub use error::ScanError;
+use error::TOO_MANY;
 
 /// The most statements one [`Index`] records, at 130 to 300 bytes each. A list of the shortest
 /// statements would otherwise index to forty times its size. The most seen in a save is
 /// 290,000, and a `gamestate` of 2 GB as dense as that one would hold under 3 million.
 const MOST_STATEMENTS: usize = 4_000_000;
 
-/// The reason of the error raised past the most statements a scan may record.
-const TOO_MANY: &str = "too many statements";
 const NO_TOKEN: &str = "expected a token";
 
 /// The value side of a `key=value` statement.
@@ -50,30 +52,6 @@ pub struct Entity {
     pub value: Value,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
-pub struct ScanError {
-    pub offset: usize,
-    pub reason: &'static str,
-}
-
-impl ScanError {
-    /// Text that could not be read, as the player reads it; `Display` is its English.
-    pub fn message(&self) -> Message {
-        if self.reason == TOO_MANY {
-            return Message::new("errors.too_many_statements");
-        }
-        Message::new("errors.at_byte")
-            .arg("reason", self.reason)
-            .arg("offset", self.offset.to_string())
-    }
-}
-
-impl std::fmt::Display for ScanError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.message().fmt(f)
-    }
-}
-
 /// Every top-level statement in file order, with id-keyed entities per block section.
 #[derive(Clone, Debug, Default)]
 pub struct Index {
@@ -83,6 +61,9 @@ pub struct Index {
     entities: Vec<Vec<Entity>>,
     /// Parallel to `sections`: entity id → index into `entities[i]`.
     by_id: Vec<HashMap<u64, usize>>,
+    /// The first `=` without a key in each section it stands in, by the section's place in
+    /// `sections`.
+    strays: Vec<(usize, ScanError)>,
 }
 
 impl Index {
@@ -120,6 +101,18 @@ impl Index {
             .get(section_key)?
             .iter()
             .find_map(|&i| self.by_id[i].get(&id).map(|&e| &self.entities[i][e]))
+    }
+
+    /// Each section with an `=` that stands where a key or an id should, and where that is.
+    pub fn strays(&self) -> impl Iterator<Item = (&Section, &ScanError)> {
+        (self.strays.iter()).map(|(i, stray)| (&self.sections[*i], stray))
+    }
+
+    /// [`Self::strays`] of the first section with this key.
+    pub fn stray(&self, section_key: &str) -> Option<&ScanError> {
+        let first = self.by_key.get(section_key)?[0];
+        let stray = self.strays.iter().find(|(i, _)| *i == first)?;
+        Some(&stray.1)
     }
 
     /// Gaps between consecutive statements that are not pure whitespace: between top-level
@@ -330,8 +323,8 @@ impl<'a> Scanner<'a> {
     }
 
     /// Walk the children of the depth-0 block opening at `open`, recording entities; returns
-    /// the offset of its closing brace. A save's block without ids may hold an `=` out of place,
-    /// which only its reader minds; in a table it may stand where a row's id was.
+    /// the offset of its closing brace. An `=` without a key in a save's block may stand where a
+    /// row's id was: a block with rows is refused, and [`Index::strays`] lists one without.
     fn walk_block(&mut self, open: usize) -> Result<usize, ScanError> {
         let mut entities = Vec::new();
         let mut by_id = HashMap::new();
@@ -364,8 +357,12 @@ impl<'a> Scanner<'a> {
                 }
             }
         };
-        if let Some(stray) = stray.filter(|_| self.recorded > recorded) {
-            return Err(stray);
+        if let Some(stray) = stray {
+            if self.recorded > recorded {
+                return Err(stray);
+            }
+            let section = self.index.entities.len();
+            self.index.strays.push((section, stray));
         }
         if self.record {
             self.index.entities.push(entities);

@@ -8,11 +8,12 @@ use std::time::Duration;
 use sgf_core::backup::BackupCause;
 use sgf_core::document::SaveOutcome;
 use sgf_core::paths;
-use sgf_core::session::Session;
+use sgf_core::session::{DamageWatch, Session};
 use sgf_core::views::HistoryView;
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 use super::{relock, relock_within};
+use crate::events::DAMAGE_FOUND_EVENT;
 use crate::log::Log;
 
 /// The open document, which [`held`] gives.
@@ -30,12 +31,15 @@ struct Open {
 }
 
 /// The open document, locked. Letting it go writes the edits, undos and redos made meanwhile to
-/// the log, so no command that makes one has to.
+/// the log, and what was found to be damaged, so no command that makes one has to.
 pub struct Held<'a> {
     open: MutexGuard<'a, Open>,
     log: &'a Log,
     /// The history when the first edit began.
     before: Option<HistoryView>,
+    watch: Option<DamageWatch>,
+    /// Tells the app that more of the save is damaged than it knows of.
+    damage_found: Box<dyn Fn() + 'a>,
 }
 
 /// The open document, once no one else holds it.
@@ -52,9 +56,13 @@ pub fn held_within<R: Runtime>(app: &AppHandle<R>, wait: Duration) -> Option<Hel
 impl<'a> Held<'a> {
     fn new<R: Runtime>(app: &'a AppHandle<R>, open: MutexGuard<'a, Open>) -> Self {
         Self {
+            watch: open.session.as_ref().map(Session::damage_watch),
             open,
             log: app.state::<Log>().inner(),
             before: None,
+            damage_found: Box::new(|| {
+                let _ = app.emit(DAMAGE_FOUND_EVENT, ());
+            }),
         }
     }
 
@@ -79,6 +87,7 @@ impl<'a> Held<'a> {
     /// Make `session` the open document, or leave none open.
     pub fn replace(&mut self, session: Option<Session>) {
         self.before = None;
+        self.watch = None;
         self.open.session = session;
         self.open.edit_crashed = false;
         self.open.first_backup = None;
@@ -150,17 +159,27 @@ impl DerefMut for Editing<'_> {
 
 impl Drop for Held<'_> {
     fn drop(&mut self) {
-        let Some(before) = self.before.take() else {
+        let before = self.before.take();
+        if std::thread::panicking() {
+            self.open.edit_crashed |= before.is_some();
+            return;
+        }
+        let Some(session) = &self.open.session else {
             return;
         };
-        if std::thread::panicking() {
-            self.open.edit_crashed = true;
-        } else if let Some(session) = &self.open.session {
-            for line in steps(&before, &session.history()) {
-                self.log.note(&line);
-            }
+        for line in before.map_or_else(Vec::new, |before| steps(&before, &session.history())) {
+            self.log.note(&line);
+        }
+        if self.watch.as_ref().is_some_and(DamageWatch::grew) {
+            self.log.note(&damaged_line(&session.damaged()));
+            (self.damage_found)();
         }
     }
+}
+
+/// What the log says of the parts of a save that are `damaged`.
+pub(crate) fn damaged_line(damaged: &[String]) -> String {
+    format!("Damaged save: {}", damaged.join("; "))
 }
 
 /// What took a session's history from `before` to `after`, a line each.

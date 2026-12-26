@@ -446,6 +446,7 @@ fn nebula(node: &Node, src: &[u8], variables: &Variables) -> Nebula {
         turbulence: None,
         unread: numbers.unread,
         unplaced: Default::default(),
+        unread_members: Default::default(),
     }
 }
 

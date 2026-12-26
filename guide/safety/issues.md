@@ -125,7 +125,8 @@ file as it was. If the issue is still there after that,
 
 A line under the top bar tells you when you open a save like this. Click
 "View issues" to see which parts are damaged. Click an issue to go to its
-system, if the map still shows it.
+system, if the map still shows it. Some damage shows up only when an edit
+needs the damaged part. The line and the issue appear then.
 
 You can edit everything that doesn't need the damaged part. An edit that
 does is refused, and the message names the part:
@@ -145,8 +146,9 @@ A system with a damaged position is shown at the galaxy's centre. Move it
 to give it a new position. Until then it gets no new hyperlanes, and you
 can't move its neighbours.
 
-You can move a nebula with a damaged position, or set a damaged radius,
-which repairs it.
+Moving a system or a nebula repairs its position only if the position is
+there and isn't a number. The same goes for setting a nebula's radius. If
+the position or the radius is missing from the file, the edit is refused.
 
 The systems of a damaged empire keep it as their owner, with "(damaged)"
 after its name. You can't give them to another empire.

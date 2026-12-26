@@ -250,15 +250,15 @@ fn an_edit_that_would_miss_an_entry_names_it() {
     let cases = [
         ("starbase_mgr", 24, owner(2, Some(0)), "Starbase #24"),
         ("starbase_mgr", 19, owner(277, Some(0)), "Starbase #19"),
-        ("ships", 213, owner(2, Some(0)), "TJell Corsairs #213"),
-        ("fleet", 42, owner(2, None), "TJell Corsairs #42"),
+        ("ships", 213, owner(2, Some(0)), "Ship #213"),
+        ("fleet", 42, owner(2, None), "Fleet #42"),
         (
             "country",
             234_881_028,
             owner(2, Some(0)),
             "Empire #234881028",
         ),
-        ("fleet", 42, to(9, 56), "TJell Corsairs #42"),
+        ("fleet", 42, to(9, 56), "Fleet #42"),
         (
             "galactic_object",
             1,
@@ -404,7 +404,7 @@ fn an_unreadable_planet_or_cloud_holds_back_its_own_system() {
         radius: 5.0,
     };
     for (section, id, name) in [
-        ("planets", star, "Iresta"),
+        ("planets", star, "Star"),
         ("ambient_object", cloud, "Space object"),
     ] {
         let spoil = |gamestate: &mut String| spoil(gamestate, section, id);

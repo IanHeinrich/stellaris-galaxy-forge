@@ -124,6 +124,17 @@ describe("issuesStore", () => {
     expect(newIssues(issues, baseline)).toEqual([]);
   });
 
+  it("takes damage an edit comes upon as what the save arrived with", async () => {
+    const army = damagedPart("army 0", "Army #0");
+    await open();
+    mockedIpc.applyOp.mockResolvedValue(editResult({ issues: [army, AT_LOAD, SPLIT] }));
+    await applyOp({ type: "RemoveLane", a: 1, b: 2 });
+
+    const { issues, baseline } = useIssuesStore.getState();
+    expect(newIssues(issues, baseline)).toEqual([SPLIT]);
+    expect(filteredIssues(issues, baseline, "baseline", null)).toEqual([army, AT_LOAD]);
+  });
+
   it("clears the baseline and the filters when the save closes", async () => {
     await open();
     useIssuesStore.getState().setFilter("all");

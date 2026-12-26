@@ -49,10 +49,10 @@ MoveSystems { moves: [SystemMove { system: 1, x: 250.0, y: 10.0 }, SystemMove { 
   +    length=34
 
 NormaliseLaneLength { a: 1, b: 121 }
-  refused: Can't read system 1: no length of its lane to 121 can be read at byte 0.
+  refused: Elgerot #1 is damaged, so this can't be done. See Issues.
 
 NormaliseLaneLengths { systems: [1, 121] }
-  refused: Can't read system 1: no length of its lane to 121 can be read at byte 0.
+  refused: Elgerot #1 is damaged, so this can't be done. See Issues.
 
 RemoveLane { a: 1, b: 121 }
   Removed lane Elgerot #1 <-> Jarad #121 (2 entries)

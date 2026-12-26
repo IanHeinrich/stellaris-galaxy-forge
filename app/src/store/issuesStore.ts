@@ -41,13 +41,19 @@ export interface IssuesState {
   load(issues: AppIssue[]): void;
   /** Drops everything with the document. */
   clear(): void;
-  /** An edit's fresh findings, between the links and the notes that stand. */
+  /**
+   * An edit's fresh findings, between the links and the notes that stand. An edit comes upon
+   * damage and causes none, so what is damaged joins what the save arrived with.
+   */
   setFindings(findings: Issue[]): void;
   /** The findings once the details are read, the first time after opening: what only they
    * show is added, and joins the baseline, since the save arrived with it. */
   warmed(findings: Issue[]): void;
-  /** Swaps the app's notes of one `code` for `notes`, touching nothing when they already stand. */
-  setNotes(code: NoteCode, notes: AppIssue[]): void;
+  /**
+   * Swaps the app's notes of one `code` for `notes`, touching nothing when they already stand.
+   * `arrived` says the document opened with what they are about.
+   */
+  setNotes(code: NoteCode, notes: AppIssue[], arrived?: boolean): void;
   /** Takes the links a save found broken in place of the ones the save before it did. */
   setLinks(links: Issue[]): void;
   /** Flashes the list; it settles on its own shortly after. */
@@ -84,6 +90,12 @@ export function issuesDocument(): number {
   return documents;
 }
 
+/** `baseline` with the keys of `issues`; itself when it holds them all. */
+function withKeys(baseline: Set<string>, issues: AppIssue[]): Set<string> {
+  const keys = issues.map(issueKey);
+  return keys.every((key) => baseline.has(key)) ? baseline : new Set([...baseline, ...keys]);
+}
+
 export const useIssuesStore = create<IssuesState>((set, get) => ({
   ...EMPTY,
 
@@ -113,9 +125,13 @@ export const useIssuesStore = create<IssuesState>((set, get) => ({
   },
 
   setFindings(findings) {
-    const { links, notes } = get();
+    const { baseline, links, notes } = get();
     const alone = links.length === 0 && notes.length === 0;
-    set({ issues: alone ? findings : [...links, ...findings, ...notes] });
+    const damaged = findings.filter((finding) => finding.code === "entry_skipped");
+    set({
+      issues: alone ? findings : [...links, ...findings, ...notes],
+      baseline: withKeys(baseline, damaged),
+    });
   },
 
   warmed(findings) {
@@ -125,12 +141,12 @@ export const useIssuesStore = create<IssuesState>((set, get) => ({
     if (added.length === 0) return;
     set({
       issues: [...added, ...issues],
-      baseline: new Set([...baseline, ...added.map(issueKey)]),
+      baseline: withKeys(baseline, added),
     });
   },
 
-  setNotes(code, notes) {
-    const { notes: standing, issues } = get();
+  setNotes(code, notes, arrived = false) {
+    const { notes: standing, issues, baseline } = get();
     const current = standing.filter((note) => note.code === code);
     const same =
       current.length === notes.length &&
@@ -141,6 +157,7 @@ export const useIssuesStore = create<IssuesState>((set, get) => ({
     set({
       notes: [...standing.filter((note) => note.code !== code), ...notes],
       issues: [...issues.filter((issue) => issue.code !== code), ...notes],
+      baseline: arrived ? withKeys(baseline, notes) : baseline,
     });
   },
 

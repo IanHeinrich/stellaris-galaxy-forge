@@ -19,19 +19,23 @@ use crate::emit::quoted;
 use crate::emit::{self, NebulaSection, coord};
 use crate::format;
 use crate::format::save::check_version;
+use crate::format::save::galaxy::nebulae;
 use crate::format::save::write::map::footprint::Footprints;
 use crate::format::save::write::map::move_system::splice_coordinate;
 use crate::format::save::write::name_pool;
 use crate::keys;
 use crate::message::{Message, MessageList};
+use crate::ops::relies::{unread_nebula, unread_row};
 use crate::ops::rules::nebula::{
     Membership, Prospect, all_systems, decide_add, decide_membership, decide_move, decide_name,
     decide_radius, decide_remove, prospective,
 };
 use crate::ops::rules::{named, with_clauses};
 use crate::ops::{Edit, Emitted, OpError, Plan, Subject, SystemMove};
+use crate::projections::galaxy::UnreadMembers;
 use crate::projections::name::looks_like_key;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 pub(crate) fn plan_move(
     plan: &mut Plan,
@@ -80,7 +84,8 @@ pub(crate) fn plan_membership(
 /// is adding, whose members go into its own text, or the one it is erasing, whose lines
 /// go with it. A system that enters its first nebula or leaves its last gets or loses its
 /// footprint, counting every section that lists it, since a hand-edited save can list one
-/// system in two.
+/// system in two. One whose member lines can't be read may list it too, and then nothing is
+/// taken from it.
 fn write_membership(
     plan: &mut Plan,
     s: &Session,
@@ -113,7 +118,19 @@ fn write_membership(
         }
         match (was, !after.is_empty()) {
             (false, true) => footprints.join(plan, id)?,
-            (true, false) => footprints.leave(plan, id)?,
+            (true, false) => {
+                let unsure = (s.graph.nebulae.iter().enumerate())
+                    .filter(|(_, nebula)| !nebula.systems.contains(&id))
+                    .find(|(index, nebula)| {
+                        Some(*index) != erased && nebula.unread_members.may_hold(id)
+                    });
+                if let Some((index, _)) = unsure
+                    && footprints.read(id)?.is_dressed()
+                {
+                    return Err(unread_nebula(&s.doc, &s.graph, index));
+                }
+                footprints.leave(plan, id)?;
+            }
             _ => {}
         }
     }
@@ -191,7 +208,8 @@ pub(crate) fn plan_set_radius(
     Ok(set.describe())
 }
 
-/// `SetNebulaTurbulent`: every member not already so made turbulent or calm.
+/// `SetNebulaTurbulent`: every member not already so made turbulent or calm. One that can't be
+/// read is left as it is, and named when there is nothing else to change.
 pub(crate) fn plan_set_turbulent(
     plan: &mut Plan,
     s: &Session,
@@ -222,6 +240,14 @@ pub(crate) fn plan_set_turbulent(
         }
     }
     if changed == 0 {
+        let bytes = s.doc.nebulae().get(index).map(|&at| s.doc.current(at));
+        let (listed, _) = nebulae::members(bytes.transpose()?.unwrap_or_default());
+        if let Some(id) = (listed.into_iter()).find(|&id| s.graph.skipped().holds_system(id)) {
+            return Err(unread_row(&s.doc, &s.graph, Table::System, id));
+        }
+        if nebula.unread_members != UnreadMembers::default() {
+            return Err(unread_nebula(&s.doc, &s.graph, index));
+        }
         return Err(OpError::unchanged(state.arg("nebula", name)));
     }
     let made = match turbulent {

@@ -16,8 +16,8 @@ use crate::ops::Op;
 use crate::ops::op::OpKind;
 use crate::validate::links::{self, Table, Tables};
 
-pub(super) use check::check_planned;
-pub(crate) use check::{check_read, unread_row};
+pub(super) use check::{by_name, check_planned};
+pub(crate) use check::{check_read, unread_nebula, unread_row};
 
 /// The parts of a save an op relies on.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

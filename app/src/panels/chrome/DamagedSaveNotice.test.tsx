@@ -26,6 +26,10 @@ const bars = () => shown(renderToStaticMarkup(BARS));
 const DAMAGED = damagedPart("country 0", "Red Giant Empire #0");
 const TEXT = "Part of this save is damaged and left out of the map and pages. View issues Dismiss";
 
+/** What the shell's word that it found more damage runs, as `bindStores` subscribed it. */
+const damageFound = () => heard?.();
+const heard = mockedIpc.onDamageFound?.mock.calls[0]?.[0];
+
 beforeEach(resetSession);
 
 const opening = (issues = [appIssue({ systems: [2] }), DAMAGED]) => {
@@ -55,6 +59,16 @@ describe("the notice for a save with a damaged part", () => {
     mockedIpc.warmDetails.mockResolvedValue([DAMAGED]);
     await opening([]);
     await until(() => expect(bars()).toBe(TEXT));
+  });
+
+  it("shows once a refused edit has found the part, which no edit caused", async () => {
+    await opening([]);
+    expect(bars()).toBe("");
+    mockedIpc.getIssues.mockResolvedValue([DAMAGED]);
+    damageFound();
+    await until(() => expect(bars()).toBe(TEXT));
+    const { issues, baseline } = useIssuesStore.getState();
+    expect(filteredIssues(issues, baseline, "new", null)).toEqual([]);
   });
 
   it("stands before the notice for a save the editor doesn't recognise", async () => {

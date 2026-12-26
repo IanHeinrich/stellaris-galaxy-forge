@@ -26,6 +26,7 @@ use crate::backup;
 use crate::document::{self, Document};
 use crate::entity::EntityAddr;
 use crate::format::save::details::DetailsProjection;
+pub use crate::format::save::loaded::DamageWatch;
 use crate::format::save::ring_world::RingWorldTypes;
 use crate::format::{self, Format};
 use crate::message::Message;
@@ -206,15 +207,22 @@ impl Session {
         let mut issues = validate_document(&self.doc, &self.graph);
         if let Some(details) = self.details.get() {
             issues.extend(details.issues(&self.doc, &self.graph));
-            validate::sort(&mut issues);
         }
+        issues.extend(validate::unread::found(&self.doc, &self.graph, &issues));
+        validate::sort(&mut issues);
         issues
     }
 
     /// Each entry of the save that can't be read, a line each in English for the log: where it
-    /// stands in the file and why it can't be read. The details add theirs once they are built.
+    /// stands in the file and why it can't be read. The details add theirs once they are built, and
+    /// an edit what it came upon.
     pub fn damaged(&self) -> Vec<String> {
         self.validate().iter().filter_map(Issue::detail).collect()
+    }
+
+    /// Notices what any copy of this session comes upon from now on that can't be read.
+    pub fn damage_watch(&self) -> DamageWatch {
+        DamageWatch::new(Arc::clone(self.doc.loaded()))
     }
 
     pub fn history(&self) -> HistoryView {

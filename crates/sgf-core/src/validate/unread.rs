@@ -1,6 +1,7 @@
 //! What the readers of a save went past because it can't be read. The save keeps it as it is, and
 //! the galaxy and the details do without it.
 
+mod found;
 mod name;
 
 use std::collections::BTreeSet;
@@ -14,7 +15,8 @@ use crate::message::Message;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError, Skip};
 use crate::validate::links::Table;
 
-pub(crate) use name::{entry, row, section};
+pub(crate) use found::found;
+pub(crate) use name::{entry, nebula, row, section, statement};
 
 /// One issue per entry or section the galaxy goes without, and one per lane that a system that
 /// can't be read has to a system the save no longer holds.
@@ -49,14 +51,16 @@ pub(crate) fn unread_entry(doc: &Document, g: &GalaxyGraph, skip: &Skip) -> Issu
     };
     let at = id.map_or_else(|| section.to_owned(), |id| format!("{section} {id}"));
     let systems = skip.systems.iter().copied();
-    Issue::new(
-        IssueCode::EntrySkipped,
-        Message::new(key)
-            .arg("entry", entry(doc, g, skip))
-            .arg("at", at)
-            .arg("detail", skip.error.reason()),
-        systems.filter(|id| g.systems.contains_key(id)).collect(),
-    )
+    let mut issue = issue(key, entry(doc, g, skip), at, skip.error.reason());
+    issue.systems = systems.filter(|id| g.systems.contains_key(id)).collect();
+    issue
+}
+
+/// The issue that says `key` of `entry`, which stands at `at`, for the reason `detail`.
+fn issue(key: &'static str, entry: Message, at: String, detail: Message) -> Issue {
+    let message = Message::new(key).arg("entry", entry);
+    let message = message.arg("at", at).arg("detail", detail);
+    Issue::new(IssueCode::EntrySkipped, message, Vec::new())
 }
 
 /// Each system that `system`, whose tree can't be read, still says it has a lane to.

@@ -37,7 +37,8 @@ pub(crate) fn row(doc: &Document, g: &GalaxyGraph, table: Table, id: u32) -> Mes
         .unwrap_or_else(|| Message::new(kind(table)).arg("id", id.to_string()))
 }
 
-/// What row `id` of `table`, which `bytes` stand for, is called where they say so.
+/// What row `id` of `table`, which `bytes` stand for, is called where they say so. Only a row that
+/// shows its name on a page or in a list goes by it.
 fn called(g: &GalaxyGraph, table: Table, id: u32, bytes: &[u8]) -> Option<Message> {
     let text = |key: &str| {
         let (root, src) = statement(bytes, key)?;
@@ -49,6 +50,17 @@ fn called(g: &GalaxyGraph, table: Table, id: u32, bytes: &[u8]) -> Option<Messag
         let reads = !shown.is_empty() && !shown.contains(['%', '$', '[', ']', '_']);
         reads.then(|| name_and_id(shown, id))
     };
+    // A name put together from others reads as one only with the game's text for it.
+    let spelt = || {
+        let name = named.as_ref().filter(|name| name.variables.is_empty())?;
+        let shown = shown_name(&g.names, name);
+        (!shown.is_empty()).then(|| name_and_id(shown, id))
+    };
+    let star = || {
+        let class = text(keys::PLANET_CLASS)?;
+        is_star_class(&class)
+            .then(|| Message::new("validation.damaged.star").arg("id", id.to_string()))
+    };
     match table {
         Table::System => {
             let name = named?;
@@ -56,23 +68,14 @@ fn called(g: &GalaxyGraph, table: Table, id: u32, bytes: &[u8]) -> Option<Messag
         }
         Table::Country => filled().or_else(|| called_country(g, named.as_ref()?, id)),
         Table::Megastructure => Some(named_megastructure(&g.names, &text(keys::TYPE)?, id)),
-        _ => {
-            let spelt = || {
-                let shown = shown_name(&g.names, named.as_ref()?);
-                (!shown.is_empty()).then(|| name_and_id(shown, id))
-            };
-            let star = || {
-                let class = text(keys::PLANET_CLASS).filter(|_| table == Table::Planet)?;
-                is_star_class(&class)
-                    .then(|| Message::new("validation.damaged.star").arg("id", id.to_string()))
-            };
-            filled().or_else(spelt).or_else(star)
-        }
+        Table::Planet => filled().or_else(spelt).or_else(star),
+        Table::Fleet | Table::Leader | Table::Species => filled().or_else(spelt),
+        _ => None,
     }
 }
 
 /// What the nebula at place `at` of the save's is called: its name, or where it is, or its place.
-fn nebula(doc: &Document, g: &GalaxyGraph, at: usize) -> Message {
+pub(crate) fn nebula(doc: &Document, g: &GalaxyGraph, at: usize) -> Message {
     let bytes = (doc.nebulae().get(at)).and_then(|&anchor| doc.current(anchor).ok());
     let bytes = bytes.unwrap_or_default();
     let named = statement(bytes, keys::NAME).map(|(root, src)| read::name(&root, src));
@@ -91,7 +94,7 @@ fn nebula(doc: &Document, g: &GalaxyGraph, at: usize) -> Message {
 
 /// The first statement of `key` directly in the block `bytes` hold, read on its own, with the bytes
 /// it was read from; `None` when it can't be read either, or the next key stands for its value.
-fn statement<'b>(bytes: &'b [u8], key: &str) -> Option<(Node, &'b [u8])> {
+pub(crate) fn statement<'b>(bytes: &'b [u8], key: &str) -> Option<(Node, &'b [u8])> {
     let mut depth = 0_usize;
     let mut found: Option<usize> = None;
     let mut before = None;
@@ -131,7 +134,10 @@ pub(crate) fn section(section: &str) -> Message {
         keys::FLAGS => "validation.damaged.section.flags",
         keys::PLANETS => "validation.damaged.section.planets",
         keys::STARBASE_MGR => "validation.damaged.section.starbases",
-        _ => "validation.damaged.section.other",
+        keys::CONSTRUCTION => "validation.damaged.section.queues",
+        keys::COUNCIL_POSITIONS => "validation.damaged.section.council_positions",
+        keys::SECTORS => "validation.damaged.section.sectors",
+        _ => return Message::new("validation.damaged.section.other").arg("section", section),
     })
 }
 

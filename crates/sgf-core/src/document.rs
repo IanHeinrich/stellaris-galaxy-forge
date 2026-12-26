@@ -580,12 +580,12 @@ impl Document {
         }
     }
 
-    /// The ids of the rows of a save's `table` that can't be read; none for a scenario.
-    pub(crate) fn unread_rows(&self, table: Table) -> Vec<u32> {
-        self.loaded.unread_rows(self, table)
+    /// [`Self::inner_index`] of `section` where something has asked for it.
+    pub(crate) fn scanned_inner(&self, section: &str) -> Option<&Index> {
+        self.inner.get(section)?.get()?.as_ref()
     }
 
-    pub(crate) fn loaded(&self) -> &Loaded {
+    pub(crate) fn loaded(&self) -> &Arc<Loaded> {
         &self.loaded
     }
 
