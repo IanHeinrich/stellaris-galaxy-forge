@@ -6,10 +6,11 @@ import { NULL_ID } from "../../generated/constants";
 import type { EntityNode } from "../../generated/EntityNode";
 import type { EntityView } from "../../generated/EntityView";
 import type { MegastructureDismantle } from "../../generated/MegastructureDismantle";
-import type { MegastructureSummary } from "../../generated/MegastructureSummary";
+import type { SystemDetails } from "../../generated/SystemDetails";
 import type { Op } from "../../generated/Op";
 import type { RowOrigin } from "../../generated/RowOrigin";
 import { t, type MessageKey } from "../i18n";
+import { listing } from "../details/listing";
 
 export const DELETE_MEGASTRUCTURE: MessageKey = "details.removal.delete_megastructure";
 
@@ -78,13 +79,10 @@ export function placedFrom(origins: readonly (RowOrigin | undefined)[], id: numb
 
 /** The system of `details` that lists megastructure `id`, or null where none read so far does. */
 export function systemOfMegastructure(
-  details: ReadonlyMap<number, { megastructures: readonly MegastructureSummary[] }>,
+  details: ReadonlyMap<number, Pick<SystemDetails, "megastructures">>,
   id: number,
 ): number | null {
-  for (const [system, d] of details) {
-    if (d.megastructures.some((m) => m.id === id)) return system;
-  }
-  return null;
+  return listing(details, "megastructures", id)?.system ?? null;
 }
 
 /** What a megastructure row says of itself that its deletion takes along. */

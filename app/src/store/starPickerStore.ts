@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { Pt } from "../lib/geometry/pt";
+import { useGeneratorStore } from "./generatorStore";
 
 /** The stars the star picker lists. */
 export type StarOffer =
@@ -43,7 +44,13 @@ export const useStarPickerStore = create<StarPickerState>((set) => ({
   query: "",
   group: null,
   highlighted: null,
-  open: (picking, highlighted = null) => set({ picking, highlighted, query: "", group: null }),
+  open(picking, highlighted = null) {
+    set({ picking, highlighted, query: "", group: null });
+    // An add changes what the galaxy holds. The menu that adds a system has read it by now.
+    if (picking.kind === "one" && picking.offer.kind === "rolled") {
+      useGeneratorStore.getState().refreshPicks();
+    }
+  },
   close: () => set({ picking: null }),
   setQuery: (query) => set({ query }),
   setGroup: (group) => set({ group }),

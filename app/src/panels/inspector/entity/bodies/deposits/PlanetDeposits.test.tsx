@@ -36,6 +36,7 @@ import {
   NEKKAR_COLONY,
   armColonyData,
 } from "../bodyPageFixture";
+import { ready } from "../../../../../lib/read";
 
 bindStores();
 
@@ -161,29 +162,26 @@ describe("an unowned world's deposits", () => {
     useDepositPickerStore.setState({
       target: pickerTarget(OLBERS),
       added: "Added +1 Energy",
-      choices: {
-        body: "",
-        list: [
-          {
-            key: "d_energy_1",
-            family: "d_energy",
-            amount: 1,
-            category: "Energy",
-            usual: true,
-            description: null,
-            event_only: false,
-          },
-          {
-            key: "d_energy_3",
-            family: "d_energy",
-            amount: 3,
-            category: "Energy",
-            usual: true,
-            description: null,
-            event_only: false,
-          },
-        ],
-      },
+      choices: ready([
+        {
+          key: "d_energy_1",
+          family: "d_energy",
+          amount: 1,
+          category: "Energy",
+          usual: true,
+          description: null,
+          event_only: false,
+        },
+        {
+          key: "d_energy_3",
+          family: "d_energy",
+          amount: 3,
+          category: "Energy",
+          usual: true,
+          description: null,
+          event_only: false,
+        },
+      ]),
     });
 
     const html = drawnBy(() => render(WORLD));
@@ -222,7 +220,7 @@ describe("an unowned world's deposits", () => {
     useDepositPickerStore.setState({
       target: pickerTarget(planetPage({ id: WORLD })),
       mode: "blockers",
-      choices: { body: "", list: [] },
+      choices: ready([]),
     });
     const open_ = render(WORLD);
     expect(open_).toContain('aria-label="Search blockers"');
@@ -253,7 +251,7 @@ describe("an unowned world's deposits", () => {
     useDepositPickerStore.setState({
       target: pickerTarget(planetPage({ id: WORLD })),
       mode: "blockers",
-      choices: { body: "", list: [choice("d_massive_glacier"), choice("d_active_volcano")] },
+      choices: ready([choice("d_massive_glacier"), choice("d_active_volcano")]),
     });
 
     const html = drawnBy(() => render(WORLD));

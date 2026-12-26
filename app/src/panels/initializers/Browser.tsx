@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { currentKeys } from "../../lib/initializer/initializerBrowser";
 import { initializerCounts } from "../../lib/initializer/initializerLabels";
+import { valueOf } from "../../lib/read";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/languageStore";
 import {
   RANDOM_KEY,
@@ -12,8 +12,10 @@ import {
   useInitializerBrowserStore,
   useVisibleEntries,
 } from "../../store/initializerBrowserStore";
+import { requestRegistry, useRegistry } from "../../store/registryReads";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import { HelpLink } from "../HelpLink";
+import { ReadLine } from "../ReadLine";
 import "./browser.css";
 import { Detail } from "./Detail";
 import { Row } from "./Row";
@@ -41,7 +43,7 @@ function Browsing() {
   const isDefault = highlighted === RANDOM_KEY ? defaultKey === null : highlighted === defaultKey;
   const clearsDefault = highlighted === RANDOM_KEY || isDefault;
 
-  const initializers = useGameDataStore((s) => s.initializers);
+  const read = useRegistry("initializers");
   const systems = useGalaxyStore((s) => s.systems);
   const targetNames = useSystemNames(targets);
 
@@ -93,7 +95,7 @@ function Browsing() {
       tree={{
         label: t("fields.initializers.groups"),
         groups,
-        total: initializers?.length ?? 0,
+        total: valueOf(read)?.length ?? 0,
         selected: group,
         onSelect: setGroup,
       }}
@@ -110,7 +112,15 @@ function Browsing() {
           />
         ),
       }}
-      waiting={initializers === null ? t("fields.initializers.reading") : undefined}
+      unread={
+        read.kind !== "ready" && (
+          <ReadLine
+            read={read}
+            waiting={t("fields.initializers.reading")}
+            onRetry={() => requestRegistry("initializers")}
+          />
+        )
+      }
       highlighted={highlighted}
       onHighlight={highlight}
       onChoose={(keepOpen) => void assign(keepOpen)}

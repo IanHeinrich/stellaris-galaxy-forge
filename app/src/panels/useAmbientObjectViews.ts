@@ -1,30 +1,19 @@
-import { useEffect } from "react";
 import type { AmbientObjectView } from "../generated/AmbientObjectView";
-import {
-  AMBIENT_OBJECTS_NEED_GAME_DATA,
-  ambientObjectsUnread,
-} from "../lib/megastructures/ambientObjectAdd";
 import { t } from "../lib/i18n";
+import { AMBIENT_OBJECTS_NEED_GAME_DATA } from "../lib/megastructures/ambientObjectAdd";
+import type { Read } from "../lib/read";
 import { useGameDataStore } from "../store/gameDataStore";
+import { useRegistry } from "../store/registryReads";
 
 /**
- * The ambient objects of the loaded game data, read on first use and again after each reload;
- * null until read. `problem` says why there are none: game data not loaded, or a read that failed.
+ * The ambient objects of the loaded game data. `problem` says that there is none to read them
+ * from.
  */
 export function useAmbientObjectViews(): {
-  views: ReadonlyMap<string, AmbientObjectView> | null;
+  read: Read<ReadonlyMap<string, AmbientObjectView>>;
   problem: string | null;
 } {
   const ready = useGameDataStore((s) => s.status === "ready");
-  const version = useGameDataStore((s) => s.version);
-  const views = useGameDataStore((s) => s.ambientObjects);
-  const error = useGameDataStore((s) => s.ambientObjectsError);
-  const load = useGameDataStore((s) => s.loadAmbientObjects);
-  useEffect(() => {
-    if (ready) void load();
-  }, [ready, version, load]);
-  if (!ready) return { views: null, problem: t(AMBIENT_OBJECTS_NEED_GAME_DATA) };
-  if (views === null && error !== null)
-    return { views: null, problem: ambientObjectsUnread(error) };
-  return { views, problem: null };
+  const read = useRegistry("ambientObjects");
+  return { read, problem: ready ? null : t(AMBIENT_OBJECTS_NEED_GAME_DATA) };
 }

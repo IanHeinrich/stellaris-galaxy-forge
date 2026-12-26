@@ -37,6 +37,7 @@ import { useSceneStore } from "../../store/sceneStore";
 import { follows, sameFields, type Binding } from "../follows";
 import type { Systems } from "../RenderContext";
 import type { GivenName } from "../../lib/details/spawnNames";
+import { valueOf } from "../../lib/read";
 import { givenNamesNow, useNameFormatsStore } from "../../store/nameFormatsStore";
 
 /** A system a hyperlane leads to from the one the scene shows. */
@@ -324,7 +325,9 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
     return text;
   };
   const read = subject.read(id);
-  if (ready && placesAmbientObjects(read.details)) void data.loadAmbientObjects();
+  if (data.ambientObjects.kind === "waiting" && placesAmbientObjects(read.details)) {
+    void data.request("ambientObjects");
+  }
   return Object.freeze({
     id,
     ...read,
@@ -341,7 +344,7 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
     starbaseLevels: data.starbaseLevels,
     shipSizes: data.shipSizes,
     mapColors: data.mapColors,
-    ambientObjectTypes: data.ambientObjects ?? NO_AMBIENT_OBJECT_TYPES,
+    ambientObjectTypes: valueOf(data.ambientObjects) ?? NO_AMBIENT_OBJECT_TYPES,
     rolledLayout: capabilities.rolled_layout,
     gameDataReady: ready,
     resourceIcons: details.resourceIcons,

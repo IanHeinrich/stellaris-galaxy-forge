@@ -209,7 +209,18 @@ Deleted fleet #521, with 1 army and 1 leader
  	2282=
  	{
  		fleet=496
-@@ -1057014,208 +1056868,7 @@
+@@ -1050450,10 +1050304,6 @@
+ 			valid_for_combat=yes
+ 			can_orbitable_repair_ships=yes
+ 		}
+-		incoming_merges=
+-		{
+-			521 
+-		}
+ 		hit_points=1997.80557
+ 		military_power=3546.18682
+ 		diplomacy_weight=3546.18682
+@@ -1057014,208 +1056864,7 @@
  		cached_combined_removed_ships=0
  		commanding_armada=none
  	}
@@ -419,7 +430,7 @@ Deleted fleet #521, with 1 army and 1 leader
  	522=
  	{
  		name=
-@@ -1075765,41 +1075418,7 @@
+@@ -1075765,41 +1075414,7 @@
  		ship=2280
  		morale=250
  	}

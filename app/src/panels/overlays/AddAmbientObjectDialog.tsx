@@ -3,6 +3,7 @@ import type { AmbientObjectView } from "../../generated/AmbientObjectView";
 import {
   ambientObjectEntries,
   ambientObjectGroup,
+  ambientObjectsUnread,
   inGameLines,
   matchingAmbientObjects,
   NO_AMBIENT_OBJECT_MATCHES,
@@ -11,6 +12,7 @@ import {
   READING_AMBIENT_OBJECTS,
 } from "../../lib/megastructures/ambientObjectAdd";
 import { aboutMainStar, mainStarPoint } from "../../lib/megastructures/ambientObjects";
+import { valueOf } from "../../lib/read";
 import { whereText } from "../../lib/megastructures/megastructureCopy";
 import {
   useAmbientObjectAddStore,
@@ -18,9 +20,11 @@ import {
 } from "../../store/ambientObjectAdd";
 import { useSystemNames } from "../../store/browserRows";
 import { useT, useTextMemo } from "../../store/languageStore";
+import { requestRegistry } from "../../store/registryReads";
 import { useSystemGeometry } from "../../store/systemGeometry";
 import { GameText } from "../GameText";
 import { Icon } from "../parts";
+import { ReadLine } from "../ReadLine";
 import { useAmbientObjectViews } from "../useAmbientObjectViews";
 import { PlaceDialog } from "./PlaceDialog";
 import { PortraitList } from "./PortraitList";
@@ -93,7 +97,8 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
   const cancel = useAmbientObjectAddStore((s) => s.cancel);
   const add = useAmbientObjectAddStore((s) => s.add);
   const last = useAmbientObjectAddStore((s) => s.last);
-  const { views, problem } = useAmbientObjectViews();
+  const { read, problem } = useAmbientObjectViews();
+  const views = valueOf(read);
   const { frame } = useSystemGeometry(prompt.system);
   const [systemName] = useSystemNames([prompt.system]);
   const entries = useMemo(() => (views === null ? [] : ambientObjectEntries(views)), [views]);
@@ -122,6 +127,16 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
         <div className="field">
           <span>{t("overlays.ambient.type")}</span>
           <output className="muted">{problem}</output>
+        </div>
+      ) : read.kind === "failed" ? (
+        <div className="field">
+          <span>{t("overlays.ambient.type")}</span>
+          <ReadLine
+            read={read}
+            waiting=""
+            failed={ambientObjectsUnread}
+            onRetry={() => requestRegistry("ambientObjects")}
+          />
         </div>
       ) : views === null ? (
         <div className="megastructure-add-loading" role="status" aria-busy="true">

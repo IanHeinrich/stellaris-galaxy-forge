@@ -10,7 +10,7 @@ use crate::format::save::read::table_rows::{IdLines, live, live_where, some_id};
 use crate::format::save::write::fleets::fleet_teardown::FleetTeardown;
 use crate::format::save::write::id_list::{drop_statements_naming, statements_naming};
 use crate::format::save::write::leaders::leave_post::{drop_leaders, leaders};
-use crate::format::save::write::table_rows::{country_edit, tombstone_all, tombstoned};
+use crate::format::save::write::table_rows::{country_edit, tombstone, tombstone_all};
 use crate::keys;
 use crate::ops::{OpError, Plan, Subject};
 use crate::overlay::Anchor;
@@ -34,11 +34,7 @@ pub(crate) fn drop_dependents(
     let led = leaders(doc, &owned)?;
     drop_leaders(plan, s, &led)?;
     let seats = naming(doc, Table::CouncilPosition, country, &[keys::COUNTRY])?;
-    // A seat whose leader went has been edited above, so its tombstone goes over that.
-    for (_, id, anchor) in seats {
-        let bytes = tombstoned(doc, anchor, id)?;
-        plan.supersede(doc, Subject::Record(anchor), anchor, bytes)?;
-    }
+    tombstone_all(plan, doc, &seats)?;
     let mut dead = naming(doc, Table::Situation, country, &[keys::COUNTRY])?;
     dead.extend(naming(
         doc,
@@ -58,8 +54,7 @@ pub(crate) fn tombstone_country(
     country: u32,
 ) -> Result<(), OpError> {
     let found = live(doc, Table::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
-    let bytes = tombstoned(doc, found.anchor, country)?;
-    plan.supersede(doc, Subject::Country(country), found.anchor, bytes)
+    tombstone(plan, doc, Subject::Country(country), found.anchor, country)
 }
 
 /// The live rows of `table`, one of whose `keys` is `country`.

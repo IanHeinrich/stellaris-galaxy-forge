@@ -18,6 +18,7 @@ details stale: [246, 672]
   Fleet: 71 79 80
   ConstructionQueue: 83 84 86 87 89 90
   Megastructure: 2
+  Leader: 94
 @@ -46162,17 +44884,4 @@
  		}
  		planet=622
@@ -129,24 +130,43 @@ details stale: [246, 672]
 +				owner=4294967295
  				location=
  				{
-@@ -1306367,5 +1304258,5 @@
+@@ -959270,11 +957161,4 @@
+ 		class="official"
+ 		tier="leader_tier_default"
+-		location=
+-		{
+-			type=planet
+-			assignment=none
+-			id=20
+-			position=0
+-		}
+ 		leader_flags=835
+ 		date=		"2200.01.01"
+@@ -1306367,5 +1304251,5 @@
  				orbitable=
  				{
 -					planet=624
 +					planet=622
  				}
  				index=-1
-@@ -1307537,5 +1305428,5 @@
+@@ -1307537,5 +1305421,5 @@
  				orbitable=
  				{
 -					planet=627
 +					planet=622
  				}
  				index=-1
-@@ -1307678,5 +1305569,5 @@
+@@ -1307678,5 +1305562,5 @@
  				orbitable=
  				{
 -					planet=630
 +					planet=622
  				}
  				index=-1
+@@ -1810991,5 +1807738,5 @@
+ 			246 0 64 672 774 
+ 		}
+-		local_capital=20
++		local_capital=23
+ 		owner=15
+ 		auto_expand=yes

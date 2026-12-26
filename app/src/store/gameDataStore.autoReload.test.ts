@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AddSystemPicks } from "../generated/AddSystemPicks";
 import type { GameDataChanged } from "../generated/GameDataChanged";
 import type { GameDataSummary } from "../generated/GameDataSummary";
 import type { ScenarioOwners } from "../generated/ScenarioOwners";
@@ -25,6 +26,11 @@ import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
 import { until } from "../test/wait";
 import { detail } from "../test/builders";
+import { ready as readyRead, WAITING } from "../lib/read";
+import { registry } from "./registryReads";
+import { modifierChoice } from "./fixtures/planet";
+import { useGeneratorStore } from "./generatorStore";
+import { useEmpirePrecursorStore } from "./empirePrecursorStore";
 
 beforeEach(armGameData);
 afterEach(releaseGameData);
@@ -94,14 +100,14 @@ describe("auto-reload", () => {
 
   it("a scenario saved into the install rereads the summary and the galaxy shapes alone", async () => {
     const changed = await ready();
-    useGameDataStore.setState({ galaxyShapes: [] });
+    useGameDataStore.setState({ galaxyShapes: readyRead([]) });
     const summary = { ...SUMMARY, generation: 2 };
     mockedIpc.gameDataSummary.mockResolvedValue(summary);
 
     changed({ ...CHANGED, registries: ["galaxy_options"] });
 
     await until(() => expect(useGameDataStore.getState().summary).toEqual(summary));
-    expect(useGameDataStore.getState().galaxyShapes).toBeNull();
+    expect(useGameDataStore.getState().galaxyShapes).toEqual(WAITING);
     await flush();
     expect(mockedIpc.getSpecialSystems).not.toHaveBeenCalled();
     expect(mockedIpc.getStarClasses).not.toHaveBeenCalled();
@@ -172,11 +178,11 @@ describe("auto-reload", () => {
   });
 
   it.each([
-    ["planet models", "getPlanetModels", "loadPlanetModels", "planetModels"],
-    ["landscapes", "getPlanetLandscapes", "loadPlanetLandscapes", "planetLandscapes"],
-    ["initializers", "getInitializers", "loadInitializers", "initializers"],
-    ["galaxy shapes", "getGalaxyShapes", "loadGalaxyShapes", "galaxyShapes"],
-  ] as const)("drops %s read before a rebuild", async (_name, ask, loader, field) => {
+    ["planet models", "getPlanetModels", "planetModels"],
+    ["landscapes", "getPlanetLandscapes", "planetLandscapes"],
+    ["initializers", "getInitializers", "initializers"],
+    ["galaxy shapes", "getGalaxyShapes", "galaxyShapes"],
+  ] as const)("drops %s read before a rebuild", async (_name, ask, field) => {
     const changed = await ready();
     let answer: (list: never[]) => void = () => {};
     mockedIpc[ask].mockImplementationOnce(
@@ -184,13 +190,157 @@ describe("auto-reload", () => {
     );
     mockedIpc.gameDataSummary.mockResolvedValue({ ...SUMMARY, generation: 2 });
 
-    const loading = useGameDataStore.getState()[loader]();
+    const loading = useGameDataStore.getState().request(field);
     changed(CHANGED);
     await until(() => expect(mockedIpc.getNames).toHaveBeenCalledWith(GALAXY_KEYS));
     answer([]);
     await loading;
 
-    expect(useGameDataStore.getState()[field]).toBeNull();
+    expect(useGameDataStore.getState()[field]).toEqual(WAITING);
+  });
+
+  it("is ready only with its registries, and looks at a change that came meanwhile", async () => {
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    let land!: (classes: never[]) => void;
+    mockedIpc.getStarClasses.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
+    const loading = useGameDataStore.getState().load();
+    await until(() => expect(listeners.changed).not.toBeNull());
+    await until(() => expect(mockedIpc.getStarClasses).toHaveBeenCalledTimes(1));
+    expect(useGameDataStore.getState().status).toBe("loading");
+
+    mockedIpc.gameDataSummary.mockResolvedValue({ ...SUMMARY, generation: 5 });
+    listeners.changed!({ ...CHANGED, version: 5 });
+    await flush();
+    expect(mockedIpc.gameDataSummary).not.toHaveBeenCalled();
+
+    land([]);
+    await loading;
+    expect(useGameDataStore.getState().status).toBe("ready");
+    await until(() => expect(useGameDataStore.getState().summary?.generation).toBe(5));
+    expect(mockedIpc.getStarClasses).toHaveBeenCalledTimes(2);
+  });
+
+  it("answers what waited for a list with the one the rebuild gives", async () => {
+    const changed = await ready();
+    mockedIpc.getModifierChoices.mockReturnValueOnce(new Promise(() => undefined));
+    mockedIpc.gameDataSummary.mockResolvedValue({ ...SUMMARY, generation: 2 });
+    const choices = registry("modifierChoices");
+    await flush();
+    mockedIpc.getModifierChoices.mockResolvedValue([]);
+    changed(CHANGED);
+    expect(await choices).toEqual([]);
+    expect(mockedIpc.getModifierChoices).toHaveBeenCalledTimes(2);
+  });
+
+  /** A reply that waits until the test lands it. */
+  function held<T>() {
+    let land!: (value: T) => void;
+    const reply = new Promise<T>((resolve) => (land = resolve));
+    return { reply, land };
+  }
+
+  it("gives no list read before the change, even where another can't be read", async () => {
+    const changed = await ready();
+    const old = [modifierChoice("mineral_poor", "Mineral Poor", {})];
+    mockedIpc.getModifierChoices.mockResolvedValueOnce(old).mockResolvedValue([]);
+    expect(await registry("modifierChoices")).toEqual(old);
+    mockedIpc.getDeposits.mockRejectedValueOnce(new Error("busy"));
+    const summary = held<GameDataSummary>();
+    mockedIpc.gameDataSummary.mockReturnValueOnce(summary.reply);
+
+    changed({ ...CHANGED, registries: ["modifiers"] });
+    expect(useGameDataStore.getState().modifierChoices).toEqual(WAITING);
+    expect(await registry("modifierChoices")).toEqual([]);
+
+    summary.land({ ...SUMMARY, generation: 2 });
+    await flush();
+    expect(useGameDataStore.getState().deposits.size, "the one that couldn't be read").toBe(1);
+    expect(useGameDataStore.getState().modifierChoices).toEqual(readyRead([]));
+  });
+
+  it("does the work of a change overtaken by a saved scenario", async () => {
+    const changed = await ready();
+    const first = held<GameDataSummary>();
+    mockedIpc.gameDataSummary
+      .mockReturnValueOnce(first.reply)
+      .mockResolvedValue({ ...SUMMARY, generation: 3 });
+    changed({ ...CHANGED, registries: ["deposits", "graphics"] });
+    changed({ ...CHANGED, version: 3, registries: ["galaxy_options"] });
+
+    await until(() => expect(mockedIpc.getNames).toHaveBeenCalledWith(GALAXY_KEYS));
+    first.land({ ...SUMMARY, generation: 2 });
+    await flush();
+    expect(useGameDataStore.getState().summary?.generation).toBe(3);
+    expect(mockedIpc.getDeposits).toHaveBeenCalledTimes(1);
+    expect(mockedIpc.getSpecialSystems).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(clearTextures)).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops the textures of a graphics change overtaken by a script edit, once", async () => {
+    const changed = await ready();
+    mockedIpc.gameDataSummary
+      .mockReturnValueOnce(new Promise(() => undefined))
+      .mockResolvedValue({ ...SUMMARY, generation: 3 });
+    changed({ ...CHANGED, registries: ["graphics"] });
+    changed({ ...CHANGED, version: 3, registries: ["deposits"] });
+    await until(() => expect(mockedIpc.getNames).toHaveBeenCalledWith(GALAXY_KEYS));
+    expect(vi.mocked(clearTextures)).toHaveBeenCalledTimes(1);
+
+    changed({ ...CHANGED, version: 4, registries: ["deposits"] });
+    await until(() => expect(mockedIpc.getDeposits).toHaveBeenCalledTimes(2));
+    await flush();
+    expect(vi.mocked(clearTextures)).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the document again for a change overtaken while it did", async () => {
+    const changed = await ready();
+    mockedIpc.gameDataSummary.mockResolvedValue({ ...SUMMARY, generation: 3 });
+    mockedIpc.getSpecialSystems
+      .mockReturnValueOnce(new Promise(() => undefined))
+      .mockResolvedValue({ ...SPECIAL, counts: [] });
+    changed(CHANGED);
+    await until(() => expect(mockedIpc.getSpecialSystems).toHaveBeenCalledTimes(1));
+    changed({ ...CHANGED, version: 3, registries: ["galaxy_options"] });
+
+    await until(() => expect(mockedIpc.getNames).toHaveBeenCalledWith(GALAXY_KEYS));
+    expect(useGameDataStore.getState().counts).toEqual([]);
+    expect(useGameDataStore.getState().specialPending).toBe(false);
+  });
+
+  it("finishes a load overtaken by a scenario saved while it ran", async () => {
+    useGalaxyStore.getState().load(OPEN_RESULT.galaxy);
+    const stars = held<never[]>();
+    mockedIpc.getStarClasses.mockReturnValueOnce(stars.reply);
+    mockedIpc.gameDataSummary.mockResolvedValue({ ...SUMMARY, generation: 5 });
+    const loading = useGameDataStore.getState().load();
+    await until(() => expect(listeners.changed).not.toBeNull());
+    listeners.changed!({ ...CHANGED, version: 5, registries: ["galaxy_options"] });
+    stars.land([]);
+    await loading;
+    await until(() => expect(mockedIpc.getNames).toHaveBeenCalledWith(GALAXY_KEYS));
+    expect(useGameDataStore.getState().special.size).toBe(1);
+    expect(useGameDataStore.getState().summary?.generation).toBe(5);
+  });
+
+  it("keeps what is asked for after the version goes up until its answer lands", async () => {
+    const changed = await ready();
+    const summary = held<GameDataSummary>();
+    const picks = held<AddSystemPicks>();
+    const planets = held<never[]>();
+    mockedIpc.gameDataSummary.mockReturnValueOnce(summary.reply);
+    mockedIpc.getAddSystemPicks.mockReturnValueOnce(picks.reply);
+    mockedIpc.getPrecursorPlanets.mockReturnValueOnce(planets.reply);
+
+    changed(CHANGED);
+    useGeneratorStore.getState().refreshPicks();
+    useEmpirePrecursorStore.getState().requestPlanets(1, "precursor_1");
+    summary.land({ ...SUMMARY, generation: 2 });
+    await until(() => expect(mockedIpc.getNames).toHaveBeenCalledWith(GALAXY_KEYS));
+    picks.land({ star_classes: [], special: [] } as never);
+    planets.land([]);
+    await flush();
+    expect(useGeneratorStore.getState().picks.kind).toBe("ready");
+    expect([...useEmpirePrecursorStore.getState().planets.values()]).toEqual([readyRead([])]);
   });
 
   it("an abandoned tail leaves no spinner behind", async () => {
@@ -290,12 +440,13 @@ describe("auto-reload", () => {
       message: detail("the bridge is gone"),
     });
     await useGameDataStore.getState().load();
-    await until(() => expect(useGameDataStore.getState().error).toBe("the bridge is gone"));
+    const why = () => useGameDataStore.getState().problems.get("watcher")?.message;
+    await until(() => expect(why()).toBe("the bridge is gone"));
 
     await useGameDataStore.getState().unload();
     expect(mockedIpc.unloadGameData).toHaveBeenCalledTimes(1);
     expect(useGameDataStore.getState().status).toBe("idle");
-    expect(useGameDataStore.getState().error).toBeNull();
+    expect(why()).toBeUndefined();
   });
 
   it("a pause names the hot file and asks for nothing; resuming clears it", async () => {

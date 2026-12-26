@@ -1,16 +1,19 @@
 import { useMemo } from "react";
 import { t } from "../../lib/i18n";
+import { valueOf } from "../../lib/read";
 import { MIX_CLASS_HINT, SHAPE_OPTIONS } from "../../lib/shapes/shapeCopy";
 import { firstMix, otherTicked, withTicks } from "../../lib/shapes/starList";
 import type { StarChoice } from "../../lib/shapes/stars";
-import { useGeneratorStore, type GeneratorStarClass } from "../../store/generatorStore";
+import { type GeneratorStarClass } from "../../store/generatorStore";
 import { useT } from "../../store/languageStore";
+import { requestRegistry, useRegistry } from "../../store/registryReads";
 import { useToolStore } from "../../store/toolStore";
+import { ReadLine } from "../ReadLine";
 import { Select, type SelectChoice } from "../Select";
 import { useOpenStarPicker, useRegularStar } from "../starPicker/useMoreStars";
-import { useGeneratorData } from "../useGeneratorData";
 import { useStarClassLabel } from "../useStarClassLabel";
 import { CheckOption } from "./toolFields";
+import { useGameDataStore } from "../../store/gameDataStore";
 
 /** What the Stars drop-down's value starts with for one star class, before the class's key. */
 const ONE_PREFIX = "one:";
@@ -97,12 +100,13 @@ function MixBoxes({ classes, ticked }: { classes: readonly OfferedStar[]; ticked
 /**
  * Which stars a save's shape rolls: the game's usual mix, one class for all, or a mix of the
  * ticked classes. It lists the regular stars and the one chosen; the star picker has the rest.
- * Shown once the generator's classes are read.
+ * Until the generator's classes are read, its label stands beside why they aren't here.
  */
 export function StarsRow({ stars }: { stars: StarChoice }) {
   const t = useT();
-  useGeneratorData();
-  const rolled = useGeneratorStore((s) => s.starClasses);
+  const gameData = useGameDataStore((s) => s.status === "ready");
+  const read = useRegistry("rolledStarClasses");
+  const rolled = valueOf(read);
   const setShapeStars = useToolStore((s) => s.setShapeStars);
   const regular = useRegularStar("rolled");
   const openPicker = useOpenStarPicker();
@@ -113,7 +117,20 @@ export function StarsRow({ stars }: { stars: StarChoice }) {
   );
   const short = classes?.filter((c) => c.regular || c.key === chosen) ?? [];
   const label = useStarClassLabel(short.map((c) => c.key));
-  if (classes === null) return null;
+  if (classes === null) {
+    if (!gameData) return null;
+    return (
+      <div className="tool-option" title={t(SHAPE_OPTIONS.stars.hint)}>
+        {t(SHAPE_OPTIONS.stars.label)}
+        <ReadLine
+          read={read}
+          waiting=""
+          className="muted shape-unread"
+          onRetry={() => requestRegistry("rolledStarClasses")}
+        />
+      </div>
+    );
+  }
   const listed = short.map((c) => ({ ...c, label: label(c.key, c.label) }));
   const options = starOptions(classes, listed, stars);
   return (

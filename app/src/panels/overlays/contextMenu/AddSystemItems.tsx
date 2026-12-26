@@ -1,4 +1,3 @@
-import type { AddSystemPicks } from "../../../generated/AddSystemPicks";
 import { crisisVariantKeys } from "../../../lib/details/starClass";
 import {
   gameStarSets,
@@ -15,6 +14,7 @@ import { useSpecialPickerStore } from "../../../store/specialPickerStore";
 import { useStarBuilderStore } from "../../../store/starBuilderStore";
 import { useStarPickerStore } from "../../../store/starPickerStore";
 import { addRandomStarsAt, addRandomSystemAt } from "../../../store/systemAddEdits";
+import { ReadLine } from "../../ReadLine";
 import { useAddSystemPreview } from "../../useAddSystemPreview";
 import { useRegularStar } from "../../starPicker/useMoreStars";
 import { useGeneratorData, useStarData } from "../../useGeneratorData";
@@ -100,9 +100,12 @@ export function MultiStarRows({ x, y }: { x: number; y: number }) {
   const t = useT();
   const menu = useMapChromeStore((s) => s.contextMenu);
   const openBuilder = useStarBuilderStore((s) => s.openAt);
-  const { arrangements } = useStarData();
+  const { arrangements, read, retry } = useStarData();
   return (
     <>
+      {read.kind === "failed" && (
+        <ReadLine read={read} waiting="" className="context-menu-note muted" onRetry={retry} />
+      )}
       {offeredCounts(arrangements).map((count) => (
         <RandomStarsRow key={count} x={x} y={y} count={count} />
       ))}
@@ -134,13 +137,11 @@ function MultiStarItems({ x, y }: { x: number; y: number }) {
 function Rolls({
   x,
   y,
-  picks,
-  stars,
+  data: { picks, stars, read, retry },
 }: {
   x: number;
   y: number;
-  picks: AddSystemPicks | null;
-  stars: readonly StarClassPick[];
+  data: ReturnType<typeof useGeneratorData>;
 }) {
   const t = useT();
   const menu = useMapChromeStore((s) => s.contextMenu);
@@ -156,6 +157,9 @@ function Rolls({
         {t("overlays.menu.random")}
       </PickItem>
       <StarClassItems x={x} y={y} stars={stars} />
+      {read.kind === "failed" && (
+        <ReadLine read={read} waiting="" className="context-menu-note muted" onRetry={retry} />
+      )}
       <MultiStarItems x={x} y={y} />
       {picks && picks.special.length > 0 && menu && (
         <MenuItem
@@ -176,7 +180,7 @@ function Rolls({
  */
 export function AddSystemItems({ x, y }: { x: number; y: number }) {
   const t = useT();
-  const { picks, stars } = useGeneratorData(true);
+  const data = useGeneratorData(true);
   const refusal = useAddSystemPreview(x, y);
 
   return (
@@ -186,7 +190,7 @@ export function AddSystemItems({ x, y }: { x: number; y: number }) {
       disabled={refusal !== null}
       title={refusal?.reason}
     >
-      <Rolls x={x} y={y} picks={picks} stars={stars} />
+      <Rolls x={x} y={y} data={data} />
     </Submenu>
   );
 }

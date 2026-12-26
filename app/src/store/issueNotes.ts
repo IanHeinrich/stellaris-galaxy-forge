@@ -11,6 +11,7 @@ import {
 import { documentCapabilities } from "../lib/capabilities";
 import { reservedSeatIds, scenarioHeaderName } from "../lib/scenario/paint";
 import { isUnder } from "../lib/paths";
+import { valueOf } from "../lib/read";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -85,7 +86,7 @@ export function noteGalaxySize(): void {
  * allows. Nothing for a save, and nothing until the initializers are read.
  */
 export function noteInitializerLimits(): void {
-  const initializers = useGameDataStore.getState().initializers;
+  const initializers = valueOf(useGameDataStore.getState().initializers);
   let notes: AppIssue[] = [];
   if (initializers !== null && documentCapabilities(useFileSessionStore.getState()).scripts) {
     const limits = new Map(

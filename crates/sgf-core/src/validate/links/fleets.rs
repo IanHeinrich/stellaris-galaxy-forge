@@ -1,19 +1,19 @@
 //! The fleets, their ships and orders, and the ship designs.
 
-use super::After::{Left, Taken, Unknown};
-use super::{GAMES_OWN, KEPT, Place, Table, WITHIN_A_MONTH, by_type, one};
+use super::After::{Left, Taken};
+use super::{GAMES_OWN, KEPT, ON_LOAD, Place, Table, WITHIN_A_DAY, WITHIN_A_MONTH, by_type, one};
 
 pub(super) const PLACES: &[Place] = &[
     one("fleet/#/ships", Table::Ship, Taken),
     one("fleet/#/fleet_template", Table::FleetTemplate, Taken),
     one("fleet/#/previous_owner", Table::Country, Taken),
-    one("fleet/#/incoming_merges", Table::Fleet, Unknown),
+    one("fleet/#/incoming_merges", Table::Fleet, Taken),
     one("fleet/#/original_merge_fleet_target", Table::Fleet, Taken),
-    one("fleet/#/mia_from/origin", Table::System, Unknown),
+    one("fleet/#/mia_from/origin", Table::System, Left(KEPT)),
     by_type(
         "fleet/#/auto_movement/auto_move_target",
         &[("auto_move_planet", Table::Planet)],
-        Unknown,
+        Left(WITHIN_A_DAY),
     ),
     one("fleet/#/decloak_reset_signaller/fleet", Table::Fleet, Taken),
     one(
@@ -98,7 +98,11 @@ pub(super) const PLACES: &[Place] = &[
         Table::Rift,
         Taken,
     ),
-    one("fleet/#/combat/coordinate/origin", Table::System, Unknown),
+    one(
+        "fleet/#/combat/coordinate/origin",
+        Table::System,
+        Left(KEPT),
+    ),
     one(
         "fleet/#/combat/start_coordinate/origin",
         Table::System,
@@ -117,7 +121,7 @@ pub(super) const PLACES: &[Place] = &[
     one(
         "fleet/#/combat/in_combat_with/[]/fleet",
         Table::Fleet,
-        Taken,
+        Left(WITHIN_A_DAY),
     ),
     one(
         "fleet/#/combat/in_combat_with/[]/debris",
@@ -166,23 +170,31 @@ pub(super) const PLACES: &[Place] = &[
     ),
     one("fleet/#/actions/../coordinate/origin", Table::System, Taken),
     one("fleet/#/actions/../system", Table::System, Taken),
-    one("fleet/#/actions/../planet", Table::Planet, Unknown),
+    one(
+        "fleet/#/actions/../planet",
+        Table::Planet,
+        Left(WITHIN_A_MONTH),
+    ),
     one(
         "fleet/#/current_order/../coordinate/origin",
         Table::System,
-        Unknown,
+        Taken,
     ),
     by_type(
         "fleet/#/current_order/../deposit_holder/id",
         &[("0", Table::Planet), ("1", Table::Rift)],
-        Unknown,
+        Left(WITHIN_A_DAY),
     ),
     one(
         "fleet/#/current_order/../fleet",
         Table::Fleet,
         Left(WITHIN_A_MONTH),
     ),
-    one("fleet/#/current_order/../target", Table::Fleet, Taken),
+    one(
+        "fleet/#/current_order/../target",
+        Table::Fleet,
+        Left(WITHIN_A_DAY),
+    ),
     by_type(
         "fleet/#/current_order/../target/reference",
         &[
@@ -195,22 +207,34 @@ pub(super) const PLACES: &[Place] = &[
     by_type(
         "fleet/#/current_order/../target/id",
         &[("2", Table::Planet), ("3", Table::Fleet)],
-        Unknown,
+        Left(WITHIN_A_DAY),
     ),
-    one("fleet/#/current_order/../target_fleet", Table::Fleet, Taken),
+    one(
+        "fleet/#/current_order/../target_fleet",
+        Table::Fleet,
+        Left(WITHIN_A_DAY),
+    ),
     one("fleet/#/current_order/../ordered_by", Table::Country, Taken),
-    one("fleet/#/current_order/../planet", Table::Planet, Unknown),
+    one(
+        "fleet/#/current_order/../planet",
+        Table::Planet,
+        Left(WITHIN_A_DAY),
+    ),
     one(
         "fleet/#/current_order/../starbase",
         Table::Starbase,
-        Unknown,
+        Left(WITHIN_A_DAY),
     ),
-    one("fleet/#/current_order/../colony", Table::Colony, Taken),
+    one(
+        "fleet/#/current_order/../colony",
+        Table::Colony,
+        Left(WITHIN_A_DAY),
+    ),
     one("fleet/#/current_order/../bypass", Table::Bypass, Taken),
     one(
         "fleet/#/current_order/../galactic_object",
         Table::System,
-        Taken,
+        Left(WITHIN_A_DAY),
     ),
     one(
         "fleet/#/current_order/../archaeological_site",
@@ -238,9 +262,9 @@ pub(super) const PLACES: &[Place] = &[
     by_type(
         "fleet/#/order/../deposit_holder/id",
         &[("0", Table::Planet), ("1", Table::Rift)],
-        Unknown,
+        Left(KEPT),
     ),
-    one("fleet/#/order/../fleet", Table::Fleet, Taken),
+    one("fleet/#/order/../fleet", Table::Fleet, Left(KEPT)),
     one("fleet/#/order/../target", Table::Fleet, Taken),
     by_type(
         "fleet/#/order/../target/reference",
@@ -249,7 +273,7 @@ pub(super) const PLACES: &[Place] = &[
             ("fleet", Table::Fleet),
             ("system", Table::System),
         ],
-        Taken,
+        Left(KEPT),
     ),
     by_type(
         "fleet/#/order/../target/id",
@@ -258,7 +282,7 @@ pub(super) const PLACES: &[Place] = &[
     ),
     one("fleet/#/order/../target_fleet", Table::Fleet, Taken),
     one("fleet/#/order/../ordered_by", Table::Country, Taken),
-    one("fleet/#/order/../planet", Table::Planet, Taken),
+    one("fleet/#/order/../planet", Table::Planet, Left(KEPT)),
     one("fleet/#/order/../starbase", Table::Starbase, Taken),
     one("fleet/#/order/../colony", Table::Colony, Taken),
     one("fleet/#/order/../bypass", Table::Bypass, Taken),
@@ -277,7 +301,7 @@ pub(super) const PLACES: &[Place] = &[
     one(
         "fleet_template/#/home_base/orbitable/starbase",
         Table::Starbase,
-        Unknown,
+        Left(ON_LOAD),
     ),
     one(
         "fleet_template/#/home_base/orbitable/planet",
@@ -310,11 +334,11 @@ pub(super) const PLACES: &[Place] = &[
     one("ships/#/homepop/species", Table::Species, Taken),
     one("ships/#/colonization_data/species", Table::Species, Taken),
     one("ships/#/kill_target", Table::Ship, Taken),
-    one("ships/#/auras/[]/source/ship", Table::Ship, Unknown),
+    one("ships/#/auras/[]/source/ship", Table::Ship, Left(ON_LOAD)),
     by_type(
         "ships/#/targeting_module/target/id",
         &[("0", Table::Ship)],
-        Taken,
+        Left(WITHIN_A_DAY),
     ),
     by_type(
         "ships/#/section/weapon/target/id",

@@ -26,6 +26,7 @@ import { Dialog, DialogFrame } from "../Dialog";
 import { useAddSystemPreview } from "../useAddSystemPreview";
 import { useStarData } from "../useGeneratorData";
 import { useNewSystemPreview } from "../useNewSystemPreview";
+import { ReadLine } from "../ReadLine";
 import { StarDiagram } from "../StarDiagram";
 import { useOpenStarPicker } from "../starPicker/useMoreStars";
 import { MapIconPicker, StarSlot } from "../StarPickers";
@@ -167,7 +168,7 @@ function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
   const join = useSpecialPickerStore((s) => s.join);
   const setJoin = useSpecialPickerStore((s) => s.setJoin);
   const filed = useGeneratorStore((s) => s.filed);
-  const { arrangements, starTypes } = useStarData();
+  const { arrangements, starTypes, read, retry } = useStarData();
   const reach = useMemo(() => systemReach(arrangements), [arrangements]);
   const { arrangement, slots, spare } = useMemo(
     () => builtStars(state.layout, state.stars, arrangements, starTypes),
@@ -226,6 +227,7 @@ function Building({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
           <div className="sb-cols">
             <div className="sb-choices">
               <h4>{t("fields.star_builder.arrangement")}</h4>
+              <ReadLine read={read} waiting={t("fields.star_builder.reading")} onRetry={retry} />
               <div className="sb-tiles">
                 {(arrangements ?? []).map((a) => (
                   <Tile

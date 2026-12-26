@@ -35,7 +35,7 @@ export const SPECIES_TRAIT_PICKER: PickerKind<
   open: (target) => useSpeciesTraitPickerStore.getState().open(target),
   useRows: (choices, { species }) =>
     useTextMemo(
-      () => (choices === null ? null : speciesTraitPickRows(choices.list, species)),
+      () => (choices === null ? null : speciesTraitPickRows(choices, species)),
       [choices, species],
     ),
   sections: speciesTraitPickSections,

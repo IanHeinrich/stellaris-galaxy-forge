@@ -10,7 +10,6 @@ import { SAVE_CAPABILITIES } from "../../lib/capabilities";
 import { addRandomSystemAt } from "../../store/systemAddEdits";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useGeneratorStore } from "../../store/generatorStore";
 import { GAME_DATA_SCOPED } from "../../store/resetScopes";
 import { useStarPickerStore, type StarOffer } from "../../store/starPickerStore";
 import { OPEN_RESULT } from "../../store/fixture";
@@ -22,6 +21,9 @@ import { stubPrefs } from "../../test/prefs";
 import { openWith } from "../../test/session";
 import { GroupTree, type GroupTreeProps } from "../browseDialog/GroupTree";
 import { StarPicker } from "./StarPicker";
+import { ready } from "../../lib/read";
+import { mockedIpc } from "../../test/ipc";
+import { until } from "../../test/wait";
 
 stubPrefs(new Map());
 
@@ -59,9 +61,9 @@ function load() {
     status: "ready",
     starClasses: new Map(VIEWS.map((v) => [v.key, v])),
     names: NAMES,
-  });
-  useGeneratorStore.setState({
-    starClasses: VIEWS.map(({ key }) => ({ key, label: LABELS[key], odds: 1, randomOdds: 1 })),
+    rolledStarClasses: ready(
+      VIEWS.map(({ key }) => ({ key, label: LABELS[key], odds: 1, randomOdds: 1 })),
+    ),
   });
 }
 
@@ -92,6 +94,37 @@ describe("the star picker", () => {
     expect(rows(html())).toEqual(["sc_o"]);
   });
 
+  it("says what a rolled system holds in the galaxy as it is on opening, and not for a star that only changes", async () => {
+    mockedIpc.getAddSystemPicks.mockResolvedValue({
+      random: pickSummary(),
+      star_classes: [{ key: "sc_o", name: "Class O", summary: pickSummary() }],
+      special: [],
+      clusters: [],
+    });
+    openOne(ROLLED, "sc_o");
+    expect(html()).not.toContain("browse-fact");
+    await until(() => expect(html()).toContain("browse-fact"));
+    openOne(ROLLED, "sc_o");
+    expect(mockedIpc.getAddSystemPicks).toHaveBeenCalledTimes(2);
+    openOne({ kind: "classes", keys: ["sc_o"] }, "sc_o");
+    expect(html()).not.toContain("browse-detail");
+  });
+
+  it("says why what a system holds couldn't be read, and reads it again", async () => {
+    mockedIpc.getAddSystemPicks.mockRejectedValueOnce(new Error("busy"));
+    openOne(ROLLED, "sc_o");
+    await until(() => expect(html()).toContain("Couldn&#x27;t read this list: busy"));
+    expect(html()).toMatch(/class="browse-detail">.*Couldn&#x27;t read this list: busy/);
+    mockedIpc.getAddSystemPicks.mockResolvedValue({
+      random: pickSummary(),
+      star_classes: [{ key: "sc_o", name: "Class O", summary: pickSummary() }],
+      special: [],
+      clusters: [],
+    });
+    drawnButton("Try again").onClick();
+    await until(() => expect(html()).toContain("browse-fact"));
+  });
+
   it("gives the highlighted star to whoever opened it, and closes", () => {
     openOne(ROLLED, "sc_o");
     html();
@@ -105,20 +138,6 @@ describe("the star picker", () => {
     expect(rows(html())).toEqual(["sc_g", "sc_o"]);
     openOne({ kind: "types", keys: ["pc_o_star", "pc_black_hole", "pc_g_star"] });
     expect(rows(html())).toEqual(["pc_g_star", "pc_o_star", "pc_black_hole"]);
-  });
-
-  it("says what a rolled system holds, and nothing of the kind for a star that only changes", () => {
-    useGeneratorStore.setState({
-      picks: {
-        random: pickSummary(),
-        star_classes: [{ key: "sc_o", name: "Class O", summary: pickSummary() }],
-        special: [],
-      } as never,
-    });
-    openOne(ROLLED, "sc_o");
-    expect(html()).toContain("browse-fact");
-    openOne({ kind: "classes", keys: ["sc_o"] }, "sc_o");
-    expect(html()).not.toContain("browse-detail");
   });
 
   it("keeps a mod's script-only classes out of the list until their group is picked", () => {

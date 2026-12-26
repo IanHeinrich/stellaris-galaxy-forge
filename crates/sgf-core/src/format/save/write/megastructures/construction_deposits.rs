@@ -12,7 +12,7 @@ use crate::format::save::write::id_list::{append, items, statement, unlist};
 use crate::format::save::write::lists;
 use crate::format::save::write::megastructures::construction::{deleted, still_in};
 use crate::format::save::write::shared::FreedDeposits;
-use crate::format::save::write::table_rows::tombstoned;
+use crate::format::save::write::table_rows::tombstone;
 use crate::keys;
 use crate::ops::{ConstructionDeposit, Edit, OpError, Plan, Subject};
 use crate::overlay::Anchor;
@@ -42,7 +42,7 @@ pub(crate) fn swap_deposits(
             table.free(plan, doc, subject, id, anchor)?;
             freed = true;
         } else {
-            plan.replace(doc, subject, anchor, tombstoned(doc, anchor, id)?)?;
+            tombstone(plan, doc, subject, anchor, id)?;
         }
         if still_in(s, system, deposit.body)? {
             lists.entry(deposit.body).or_default()[0].push(id);

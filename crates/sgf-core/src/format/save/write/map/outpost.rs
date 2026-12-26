@@ -11,14 +11,16 @@ use crate::emit::outpost::{Condition, OUTPOST_LEVEL, Outpost, Section};
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::read::dates::today;
-use crate::format::save::read::table_rows::{is_live, live, some_id};
+use crate::format::save::read::holders::Holders;
+use crate::format::save::read::table_rows::{is_live, live};
 use crate::format::save::read_spec::bodies;
-use crate::format::save::write::id_list::{append, items, missing, unlist};
+use crate::format::save::write::empires::holdings::CountryHoldings;
+use crate::format::save::write::fleets::presence::Listed;
+use crate::format::save::write::id_list::{append, items};
 use crate::format::save::write::lists;
 use crate::format::save::write::place::{planet, write_key};
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::table_rows::country_edit;
-use crate::format::save::write::teardown::list_fleets;
 use crate::format::save::{
     entity_at, fleet_kind_block, planet_entity, writes_randomized, writes_required_components,
 };
@@ -189,7 +191,11 @@ fn build(
     })?;
 
     let edit = plan.edit(doc, system)?;
-    append(edit, &lists::system::FLEET_PRESENCE, &[fleet])?;
+    let standing = Listed {
+        fleets: vec![fleet],
+        ..Listed::default()
+    };
+    standing.join(edit)?;
     put_first(edit, starbase)?;
 
     let foreign = star.controller.filter(|&other| other != country);
@@ -199,8 +205,7 @@ fn build(
     if let Some(other) = losing
         && is_live(doc, Table::Country, other)?
     {
-        let edit = country_edit(plan, doc, other)?;
-        unlist(edit, &lists::country::CONTROLLED_PLANETS, &[star.id])?;
+        CountryHoldings::planets(&[star.id]).leave(country_edit(plan, doc, other)?)?;
     }
     let edit = plan.edit_planet(doc, star.id, system)?;
     let controller = controls.then_some((&planet::CONTROLLER, country));
@@ -211,12 +216,13 @@ fn build(
         write_key(edit, &[], place, Some(&id.to_string()))?;
     }
 
-    let edit = country_edit(plan, doc, country)?;
-    list_fleets(edit, &[fleet], &[fleet])?;
-    if controls {
-        let new = missing(edit, &lists::country::CONTROLLED_PLANETS, &[star.id])?;
-        append(edit, &lists::country::CONTROLLED_PLANETS, &new)?;
-    }
+    let controlled = [star.id];
+    let holdings = CountryHoldings {
+        planets: if controls { &controlled } else { &[] },
+        fleets: &[fleet],
+        ..CountryHoldings::default()
+    };
+    holdings.join(country_edit(plan, doc, country)?, &[fleet])?;
     Ok(starbase)
 }
 
@@ -257,14 +263,15 @@ impl Star {
         let (node, src) = planet_entity(doc, id)?;
         let subject = Subject::Planet { id, system };
         let start = node.span().start;
+        let holders = Holders::of(doc, &node, src);
         Ok(Self {
             id,
             name: read::name(&node, src),
             at: read::coordinate(&node, src).map_err(|e| subject.parse_error(start, e))?,
             size: read::required(&node, keys::PLANET_SIZE, src)
                 .map_err(|e| subject.parse_error(start, e))?,
-            controller: some_id(&node, keys::CONTROLLER, src),
-            stationed: some_id(&node, keys::SHIPCLASS_ORBITAL_STATION, src).is_some(),
+            controller: holders.controller,
+            stationed: holders.station.is_some(),
         })
     }
 

@@ -76,7 +76,7 @@ function modifierItem(row: ModifierPickRow, button: { text: string; title: strin
 
 /** The rows for the choices read; the body's class makes its terraforming candidate the usual one. */
 function useModifierRows(
-  choices: { list: ModifierChoice[] } | null,
+  choices: ModifierChoice[] | null,
   target: PickerTarget,
 ): ModifierPickRow[] | null {
   const planetClasses = useGameDataStore((s) => s.planetClasses);
@@ -90,7 +90,7 @@ function useModifierRows(
       choices === null
         ? null
         : modifierPickRows(
-            choices.list,
+            choices,
             target.modifiers,
             usual,
             (m) => terraformCandidateTitle(m, candidates),
@@ -142,14 +142,14 @@ interface SystemModifierPickRow extends ModifierPickRow {
 
 /** The rows for the choices read: none usual, each held where the system's own block adds it. */
 function useSystemModifierRows(
-  choices: { list: ModifierChoice[] } | null,
+  choices: ModifierChoice[] | null,
   target: SystemModifierTarget,
 ): SystemModifierPickRow[] | null {
   return useMemo(
     () =>
       choices === null
         ? null
-        : modifierPickRows(choices.list, target.modifiers, null, () => "").map((row) => ({
+        : modifierPickRows(choices, target.modifiers, null, () => "").map((row) => ({
             ...row,
             system: target.name,
           })),

@@ -10,6 +10,7 @@ import { t, type MessageKey } from "../i18n";
 import { canonicalResource, resourceSprite } from "../resources";
 import { thousands } from "../text";
 import { MINING_STATION_ICON_KEY, RESEARCH_STATION_ICON_KEY, starbaseTileKeys } from "./icons";
+import { listing } from "./listing";
 
 export interface FleetGroup {
   owner: number | null;
@@ -99,10 +100,8 @@ export function systemOfFleet(
   details: ReadonlyMap<number, SystemDetails>,
   id: number,
 ): number | null {
-  for (const system of details.values()) {
-    if (system.fleets_present.some((f) => f.id === id && standsAlone(f))) return system.id;
-  }
-  return null;
+  const found = listing(details, "fleets_present", id);
+  return found !== null && standsAlone(found.entry) ? found.system : null;
 }
 
 /** What a guardian and a monster are called, on their pages and wherever one is named. */

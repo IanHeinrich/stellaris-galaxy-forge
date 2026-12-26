@@ -31,6 +31,7 @@ import {
 import { inSystem, openWith } from "../../test/session";
 import { AddAmbientObjectDialog } from "./AddAmbientObjectDialog";
 import { t } from "../../lib/i18n";
+import { ready, failed } from "../../lib/read";
 
 bindStores();
 
@@ -49,7 +50,7 @@ describe("the Add ambient object browser", () => {
   it("waits for the ambient objects while they are read, and says why there are none", () => {
     expect(dialog()).toContain(t(READING_AMBIENT_OBJECTS));
 
-    useGameDataStore.setState({ ambientObjectsError: "the install went away" });
+    useGameDataStore.setState({ ambientObjects: failed("the install went away") });
     expect(dialog()).toContain(escaped(ambientObjectsUnread("the install went away")));
     expect(dialog()).not.toContain(t(READING_AMBIENT_OBJECTS));
 
@@ -59,7 +60,7 @@ describe("the Add ambient object browser", () => {
 
   it("reads the spot about an off-centre main star, as the page that opens does", () => {
     inSystem(offCentreMainStar({ id: 0 }));
-    useGameDataStore.setState({ planetClasses: orbitClasses(), ambientObjects: new Map() });
+    useGameDataStore.setState({ planetClasses: orbitClasses(), ambientObjects: ready(new Map()) });
     const { frame } = systemGeometry(0);
     const star = mainStarPoint(frame.layout, frame.details);
     useAmbientObjectAddStore.setState({ prompt: { system: 0, x: star.x, y: star.y + 112 } });
@@ -68,11 +69,13 @@ describe("the Add ambient object browser", () => {
 
   it("tells two objects of one name apart by what the game does with each, where that differs", () => {
     useGameDataStore.setState({
-      ambientObjects: new Map(
-        [
-          ambientObjectView("ship_1", { name: "Wreck", selectable: false, show_name: false }),
-          ambientObjectView("ship_2", { name: "Wreck", selectable: true, show_name: true }),
-        ].map((v) => [v.key, v]),
+      ambientObjects: ready(
+        new Map(
+          [
+            ambientObjectView("ship_1", { name: "Wreck", selectable: false, show_name: false }),
+            ambientObjectView("ship_2", { name: "Wreck", selectable: true, show_name: true }),
+          ].map((v) => [v.key, v]),
+        ),
       ),
     });
     const line = (text: string) =>
@@ -84,12 +87,14 @@ describe("the Add ambient object browser", () => {
 
   it("tells two objects of one name apart by their keys, in the list and the preview", () => {
     useGameDataStore.setState({
-      ambientObjects: new Map(
-        [
-          ambientObjectView("drop_pod_1", { name: "Abandoned Drop Pod" }),
-          ambientObjectView("drop_pod_2", { name: "Abandoned Drop Pod" }),
-          ambientObjectView("derelict_ship_object", { name: "Derelict Ship" }),
-        ].map((v) => [v.key, v]),
+      ambientObjects: ready(
+        new Map(
+          [
+            ambientObjectView("drop_pod_1", { name: "Abandoned Drop Pod" }),
+            ambientObjectView("drop_pod_2", { name: "Abandoned Drop Pod" }),
+            ambientObjectView("derelict_ship_object", { name: "Derelict Ship" }),
+          ].map((v) => [v.key, v]),
+        ),
       ),
     });
     const html = dialog();
@@ -103,19 +108,21 @@ describe("the Add ambient object browser", () => {
 
   it("reads the spot, lists the placed objects first, and previews the first with what places it", () => {
     useGameDataStore.setState({
-      ambientObjects: new Map(
-        [
-          ambientObjectView("storm_object", {
-            name: "Ion Storm",
-            portrait: null,
-            selectable: false,
-          }),
-          ambientObjectView("derelict_ship_object", {
-            name: "Derelict Ship",
-            description: "A ship adrift.",
-            placed_by: ["scavenger_system"],
-          }),
-        ].map((v) => [v.key, v]),
+      ambientObjects: ready(
+        new Map(
+          [
+            ambientObjectView("storm_object", {
+              name: "Ion Storm",
+              portrait: null,
+              selectable: false,
+            }),
+            ambientObjectView("derelict_ship_object", {
+              name: "Derelict Ship",
+              description: "A ship adrift.",
+              placed_by: ["scavenger_system"],
+            }),
+          ].map((v) => [v.key, v]),
+        ),
       ),
     });
     const html = dialog();

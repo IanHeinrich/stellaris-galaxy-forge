@@ -48,7 +48,7 @@ describe("the deposit picker", () => {
   it("holds an add with warnings until it is asked for again, and drops it on cancel", async () => {
     const store = useDepositPickerStore.getState();
     store.open(pickerTarget(PAGE), "deposits");
-    await until(() => expect(useDepositPickerStore.getState().choices).not.toBeNull());
+    await until(() => expect(useDepositPickerStore.getState().choices.kind).toBe("ready"));
     mockedIpc.applyOp.mockResolvedValue(editResult());
     const [row] = depositRows(CHOICES, new Map(), "deposits");
     const warnings = ["The game may demolish 1 district within a month."];
@@ -80,7 +80,7 @@ describe("the deposit picker", () => {
     const store = useDepositPickerStore.getState();
     store.open(pickerTarget(PAGE), "deposits");
     store.setQuery("energy");
-    await until(() => expect(useDepositPickerStore.getState().choices).not.toBeNull());
+    await until(() => expect(useDepositPickerStore.getState().choices.kind).toBe("ready"));
     mockedIpc.applyOp.mockResolvedValue(editResult());
     const [row] = depositRows(CHOICES, new Map(), "deposits");
     await store.add(row, row.amounts[1]);

@@ -52,7 +52,7 @@ export const ANOMALY_PICKER: PickerKind<AnomalyPickRow, AnomalyChip, AnomalyChoi
   useIsOpen: (target) => useAnomalyPickerStore((s) => s.target?.key === target.key),
   open: (target) => useAnomalyPickerStore.getState().open(target),
   useRows: (choices) =>
-    useTextMemo(() => (choices === null ? null : anomalyPickRows(choices.list)), [choices]),
+    useTextMemo(() => (choices === null ? null : anomalyPickRows(choices)), [choices]),
   sections: anomalySections,
   item: anomalyItem,
   onAdd: (row) => void useAnomalyPickerStore.getState().add(row),

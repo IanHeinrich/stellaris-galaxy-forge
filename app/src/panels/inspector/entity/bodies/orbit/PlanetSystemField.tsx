@@ -1,16 +1,14 @@
 import { useMemo } from "react";
+import type { PlanetMoveTargets } from "../../../../../generated/PlanetMoveTargets";
 import type { PlanetMoveWarning } from "../../../../../generated/PlanetMoveWarning";
 import { refusalLine, warningLine, warningLines } from "../../../../../lib/planetMove";
-import type { MessageKey } from "../../../../../lib/i18n";
+import { messageText, type MessageKey } from "../../../../../lib/i18n";
+import { valueOf, type Read } from "../../../../../lib/read";
 import { useT } from "../../../../../store/languageStore";
-import {
-  usePlanetMoveStore,
-  usePlanetTargets,
-  type TargetsRead,
-} from "../../../../../store/planetMoveStore";
+import { usePlanetMoveStore, usePlanetTargets } from "../../../../../store/planetMoveStore";
+import { ReadNote } from "../../../../ReadLine";
 import { useWarningNames } from "../../../../useCut";
 import { SystemChoiceRow } from "../../SystemChoiceRow";
-import { messageText } from "../../../../../lib/i18n";
 
 /** What the field says while the core is first asked where the planet may go. */
 export const READING_TARGETS: MessageKey = "entity.system_field.reading_targets";
@@ -33,7 +31,7 @@ export function PlanetSystemField({ id, system }: { id: number; system: number }
   return <SystemChoice id={id} system={system} read={read} />;
 }
 
-/** The field for the targets as they were `read`, null while they are first asked for. */
+/** The field for the targets as they were `read`. */
 export function SystemChoice({
   id,
   system,
@@ -41,10 +39,11 @@ export function SystemChoice({
 }: {
   id: number;
   system: number;
-  read: TargetsRead | null;
+  read: Read<PlanetMoveTargets>;
 }) {
   const t = useT();
-  const targets = read !== null && "targets" in read ? read.targets : null;
+  const targets = valueOf(read);
+  const followPlanet = usePlanetMoveStore((s) => s.followPlanet);
   const movePlanet = usePlanetMoveStore((s) => s.movePlanet);
   const names = useWarningNames();
   const moved = usePlanetMoveStore((s) => (s.lastMove?.planet === id ? s.lastMove.warnings : null));
@@ -60,9 +59,9 @@ export function SystemChoice({
 
   const refusal = targets === null ? null : refusalLine(targets.refused);
   const disabledReason =
-    read === null
+    read.kind === "waiting"
       ? t(READING_TARGETS)
-      : targets === null
+      : read.kind === "failed"
         ? t(TARGETS_FAILED)
         : refusal === null
           ? undefined
@@ -72,14 +71,17 @@ export function SystemChoice({
     return shown === null ? null : <span title={shown.all}>⚠ {shown.line}</span>;
   };
   return (
-    <SystemChoiceRow
-      system={system}
-      targets={offered}
-      disabledReason={disabledReason}
-      title={t("entity.system_field.find_hint")}
-      mark={(to) => warningsOf(to).length > 0 && <span className="warn">⚠ </span>}
-      note={note}
-      onPick={(to) => void movePlanet(id, to, warningsOf(to))}
-    />
+    <>
+      <SystemChoiceRow
+        system={system}
+        targets={offered}
+        disabledReason={disabledReason}
+        title={t("entity.system_field.find_hint")}
+        mark={(to) => warningsOf(to).length > 0 && <span className="warn">⚠ </span>}
+        note={note}
+        onPick={(to) => void movePlanet(id, to, warningsOf(to))}
+      />
+      <ReadNote read={read} onRetry={() => followPlanet(id)} />
+    </>
   );
 }

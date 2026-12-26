@@ -39,11 +39,11 @@ import {
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useGeneratorStore } from "../../store/generatorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useToolStore } from "../../store/toolStore";
 import { t } from "../../lib/i18n";
 import { ToolOptions } from "./ToolOptions";
+import { ready } from "../../lib/read";
 
 /** The elements a player sets an option with. */
 const CONTROLS = new Set(["button", "input", "select", "summary"]);
@@ -120,10 +120,10 @@ beforeEach(() => {
   });
   useToolStore.setState({ ...useToolStore.getInitialState() });
   useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
-  useGeneratorStore.setState({
-    starClasses: [{ key: "sc_g", label: "G · yellow", odds: 10, randomOdds: 10 }],
+  useGameDataStore.setState({
+    status: "ready",
+    rolledStarClasses: ready([{ key: "sc_g", label: "G · yellow", odds: 10, randomOdds: 10 }]),
   });
-  useGameDataStore.setState({ status: "ready" });
 });
 
 describe("the Shape tool's options", () => {

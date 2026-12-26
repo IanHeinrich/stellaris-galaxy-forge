@@ -1,11 +1,13 @@
 import { BODIES_NEED_GAME_DATA, RANDOM_BODY_LABEL, sizeRange } from "../../../lib/addBody";
 import { PLANET_ICON_KEYS, planetTint } from "../../../lib/details/icons";
+import { valueOf } from "../../../lib/read";
 import { toCss } from "../../../lib/visual/color";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
+import { requestRegistry, useRegistry } from "../../../store/registryReads";
 
 import { Icon } from "../../parts";
-import { useBodyClasses } from "../../useBodyClasses";
+import { ReadLine } from "../../ReadLine";
 import { MenuItem } from "./MenuItem";
 import { Submenu } from "./Submenu";
 
@@ -40,7 +42,8 @@ export function AddBodyItems({
 }) {
   const t = useT();
   const gameData = useGameDataStore((s) => s.status === "ready");
-  const classes = useBodyClasses(moon);
+  const registry = moon ? "addedMoonClasses" : "addedPlanetClasses";
+  const classes = useRegistry(registry);
   return (
     <Submenu
       label={label}
@@ -51,7 +54,13 @@ export function AddBodyItems({
       <MenuItem className="menu-item" run={() => add(null)}>
         {t(RANDOM_BODY_LABEL)}
       </MenuItem>
-      {(classes ?? []).map((pick, i) => (
+      <ReadLine
+        read={classes}
+        waiting={t("overlays.menu.reading_classes")}
+        className="context-menu-note muted"
+        onRetry={() => requestRegistry(registry)}
+      />
+      {(valueOf(classes) ?? []).map((pick, i) => (
         <MenuItem
           key={pick.key}
           className={i === 0 ? "menu-item pick-row context-menu-separated" : "menu-item pick-row"}

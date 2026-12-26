@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import type { DocumentKind } from "../../generated/DocumentKind";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { MessageKey } from "../../lib/i18n";
@@ -24,6 +24,7 @@ import { useT, useTextMemo } from "../../store/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { usePrecursors, useOpenedPrecursors } from "../../store/precursors";
 import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../store/empirePrecursorStore";
+import { useRegistry } from "../../store/registryReads";
 import { useBarMode } from "../../store/sceneStore";
 import "./chrome.css";
 import { InitializerLegend, LEGEND_LABEL } from "./InitializerLegend";
@@ -388,9 +389,7 @@ export function LayersMenuBody({ close }: { close?: () => void } = {}) {
   const anchor = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (keysOn) void useGameDataStore.getState().loadInitializers();
-  }, [keysOn]);
+  useRegistry("initializers", keysOn);
 
   const dead = split && !ready;
   const groups = menuGroups(registered, kind);

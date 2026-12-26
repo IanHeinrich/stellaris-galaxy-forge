@@ -52,7 +52,6 @@ import { MegastructureMenu } from "./contextMenu/MegastructureMenu";
 import { SceneSpaceMenu } from "./contextMenu/SceneSpaceMenu";
 import { MenuItem } from "./contextMenu/MenuItem";
 import type { BodyClassPick } from "../../generated/BodyClassPick";
-import { useGeneratorStore } from "../../store/generatorStore";
 import { usePlanetMoveStore } from "../../store/planetMoveStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import {
@@ -66,6 +65,7 @@ import { until } from "../../test/wait";
 import { flush } from "../../test/flush";
 import { t } from "../../lib/i18n";
 import { said } from "../../test/builders";
+import { ready } from "../../lib/read";
 
 bindStores();
 
@@ -372,8 +372,12 @@ describe("adding a planet or moon in the system view", () => {
 
   beforeEach(() => {
     inSystem(systemDetails({ id: 0, planets: namedPlanets(orbitSystem({ id: 0 }).planets) }));
-    useGameDataStore.setState({ status: "ready", planetClasses: orbitClasses() });
-    useGeneratorStore.setState({ planetClasses: [desert], moonClasses: [barren] });
+    useGameDataStore.setState({
+      status: "ready",
+      planetClasses: orbitClasses(),
+      addedPlanetClasses: ready([desert]),
+      addedMoonClasses: ready([barren]),
+    });
     vi.mocked(ipc.addBody).mockResolvedValue({
       edit: editResult({ details_stale: [0] }),
       planets: [20],

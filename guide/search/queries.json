@@ -325,6 +325,8 @@
   {"q": "stopped working", "expect": "reference/troubleshooting#a-part-of-galaxy-forge-stopped-working"},
   {"q": "galaxy forge hit a problem", "expect": "reference/troubleshooting#a-part-of-galaxy-forge-stopped-working"},
   {"q": "plain stars", "expect": "reference/troubleshooting#stars-look-plain-and-names-look-wrong"},
+  {"q": "couldn't read this list", "expect": "reference/troubleshooting#a-list-couldn-t-be-read"},
+  {"q": "overrides", "expect": "start/game-data#check-what-it-loaded"},
   {"q": "game data", "expect": "start/game-data"},
   {"q": "locate stellaris", "expect": "start/game-data#point-it-at-stellaris"},
   {"q": "mods not found", "expect": "start/game-data#find-your-mods-and-saves"},

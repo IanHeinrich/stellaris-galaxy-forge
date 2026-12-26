@@ -36,6 +36,7 @@ import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
 import { ComboField } from "../../../ComboField";
 import { Inspector } from "../../Inspector";
+import { failed, ready } from "../../../../lib/read";
 
 bindStores();
 
@@ -119,7 +120,7 @@ async function pageOf(leader: LeaderView, under: Entry[] = [HOME_PAGE]): Promise
 async function openPicker(): Promise<string> {
   await homePage();
   drawnButton("+ Add leader…").onClick();
-  await until(() => expect(useLeaderPickerStore.getState().choices).not.toBeNull());
+  await until(() => expect(useLeaderPickerStore.getState().choices.kind).not.toBe("waiting"));
   return draw();
 }
 
@@ -170,7 +171,7 @@ describe("the Add leader picker", () => {
     await until(() => expect(useLeaderPickerStore.getState().added).toBe("Hired Oskel"));
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "RecruitLeader", leader: 20 });
 
-    await until(() => expect(useLeaderPickerStore.getState().choices?.list).toEqual([]));
+    await until(() => expect(useLeaderPickerStore.getState().choices).toEqual(ready([])));
     const text = shown(draw());
     expect(text).toContain("This empire has no candidates.");
     expect(text).toContain("✓ Hired Oskel");
@@ -178,9 +179,9 @@ describe("the Add leader picker", () => {
   });
 
   it("doesn't say there are no candidates when they couldn't be read", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     mockedIpc.getLeaderCandidates.mockRejectedValueOnce(new Error("unreadable"));
     const text = shown(await openPicker());
+    expect(text).toContain("Couldn't read this list: unreadable Try again");
     expect(text).not.toContain("no candidates");
     expect(text).toContain("New leader · 2");
   });
@@ -204,7 +205,7 @@ describe("the Add leader picker", () => {
     expect(mockedIpc.rollNewLeader).not.toHaveBeenCalled();
 
     land({ leaders: [next], rolled: null });
-    await until(() => expect(useLeaderPickerStore.getState().choices?.list).toEqual([next]));
+    await until(() => expect(useLeaderPickerStore.getState().choices).toEqual(ready([next])));
     await flush();
     draw();
     drawnButton("Hire Ibsen").onClick();
@@ -334,7 +335,7 @@ describe("the paragons in the Add leader picker", () => {
   /** The Paragons group of the open picker, as text. */
   const group = () => shown(draw()).split("Paragons · ")[1];
   const paragonsRead = () =>
-    until(() => expect(useLeaderPickerStore.getState().paragons).toEqual(save.paragons));
+    until(() => expect(useLeaderPickerStore.getState().paragons).toEqual(ready(save.paragons)));
 
   async function openOn(...paragons: ParagonChoice[]): Promise<void> {
     save.paragons = paragons;
@@ -531,16 +532,18 @@ describe("the paragons in the Add leader picker", () => {
     expect(sero).not.toContain("won't start");
   });
 
-  it("leaves the group out with none to list or when they couldn't be read", async () => {
+  it("leaves the group out with none to list, and says why when they couldn't be read", async () => {
     await openOn();
     expect(shown(draw())).not.toContain("Paragons");
 
     useLeaderPickerStore.getState().reset();
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     mockedIpc.getParagons.mockRejectedValueOnce(new Error("unreadable"));
     await openPicker();
-    await until(() => expect(useLeaderPickerStore.getState().paragons).toEqual([]));
+    await until(() =>
+      expect(useLeaderPickerStore.getState().paragons).toEqual(failed("unreadable")),
+    );
     const text = shown(draw());
+    expect(text).toContain("Couldn't read this list: unreadable Try again");
     expect(text).not.toContain("Paragons");
     expect(text).toContain("Candidates · 1");
   });

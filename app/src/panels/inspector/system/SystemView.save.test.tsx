@@ -34,6 +34,7 @@ import { arrangement, detail, starbaseLevelView, starType } from "../../../test/
 import { drawnBy, drawnButton, lastDrawn } from "../../../test/drawn";
 import { until } from "../../../test/wait";
 import { msg } from "../../../lib/i18n";
+import { ready } from "../../../lib/read";
 
 bindStores();
 
@@ -397,11 +398,11 @@ describe("a system added this session", () => {
       const detail = detailOf(id);
       return { ...detail, system: { ...detail.system, star_class: "sc_m", added: true } };
     });
-    useGeneratorStore.setState({
-      starClasses: [
+    useGameDataStore.setState({
+      rolledStarClasses: ready([
         { key: "sc_g", label: "Yellow star", odds: 1, randomOdds: 1 },
         { key: "sc_m", label: "Red star", odds: 1, randomOdds: 1 },
-      ],
+      ]),
     });
   });
 
@@ -439,15 +440,15 @@ describe("a system added this session", () => {
       return { ...detail, system: { ...detail.system, ...added } };
     });
     armStarClasses({ sc_m: ["pc_m_star"], sc_black_hole: ["pc_black_hole"] }, {}, ["pc_barren"]);
-    useGeneratorStore.setState({
-      arrangements: [
+    useGameDataStore.setState({
+      arrangements: ready([
         arrangement("binary_1", 2, "Close pair", 0.6),
         arrangement("binary_2", 2, "Distant companion", 0.4, { shape: "distant_companion" }),
         arrangement("trinary_1", 3, "Close trio", 1),
-      ],
-      starTypes: ["pc_black_hole", "pc_m_star", "pc_k_star"].map((key) => starType(key)),
-      filed: new Map(filed),
+      ]),
+      starTypes: ready(["pc_black_hole", "pc_m_star", "pc_k_star"].map((key) => starType(key))),
     });
+    useGeneratorStore.setState({ filed: new Map(filed) });
     await open("save");
     useGalaxyStore.getState().applyDelta({
       systems: [{ ...useGalaxyStore.getState().systems.get(SYSTEM)!, ...added }],

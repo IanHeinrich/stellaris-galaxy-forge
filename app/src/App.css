@@ -138,6 +138,13 @@ button.link:hover:not(:disabled) {
   color: var(--fg);
 }
 
+/* A link button inside a line of text: underlined, so it reads as something to press. */
+button.link.in-text {
+  padding: 0 2px;
+  color: var(--fg);
+  text-decoration: underline;
+}
+
 input[type="search"] {
   font: inherit;
   color: var(--fg);

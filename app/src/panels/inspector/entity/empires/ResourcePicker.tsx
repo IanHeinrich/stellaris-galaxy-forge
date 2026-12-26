@@ -51,7 +51,7 @@ export const RESOURCE_PICKER: PickerKind<
   open: (target) => useResourcePickerStore.getState().open(target),
   useRows: (choices, target) =>
     useTextMemo(
-      () => (choices === null ? null : resourcePickRows(choices.list, target.shown)),
+      () => (choices === null ? null : resourcePickRows(choices, target.shown)),
       [choices, target.shown],
     ),
   sections: (rows, _chip, query) => resourcePickSections(rows, query),

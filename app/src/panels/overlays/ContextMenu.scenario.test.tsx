@@ -26,7 +26,6 @@ import {
   systemDetails,
 } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useGeneratorStore } from "../../store/generatorStore";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
@@ -45,6 +44,7 @@ import { ContextMenu } from "./ContextMenu";
 import { BodyMenu } from "./contextMenu/BodyMenu";
 import { SceneSpaceMenu } from "./contextMenu/SceneSpaceMenu";
 import { t } from "../../lib/i18n";
+import { ready } from "../../lib/read";
 
 bindStores();
 
@@ -63,10 +63,11 @@ describe("a scenario's system view menus", () => {
   function inOrbitSystem(): void {
     const details = orbitSystem({ id: 0 });
     inSystem({ ...details, planets: namedPlanets(details.planets) });
-    useGameDataStore.setState({ status: "ready", planetClasses: orbitClasses() });
-    useGeneratorStore.setState({
-      planetClasses: [{ key: "pc_desert", name: "Desert", min_size: 10, max_size: 25 }],
-      moonClasses: [{ key: "pc_barren", name: "Barren", min_size: 5, max_size: 5 }],
+    useGameDataStore.setState({
+      status: "ready",
+      planetClasses: orbitClasses(),
+      addedPlanetClasses: ready([{ key: "pc_desert", name: "Desert", min_size: 10, max_size: 25 }]),
+      addedMoonClasses: ready([{ key: "pc_barren", name: "Barren", min_size: 5, max_size: 5 }]),
     });
   }
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { InitializerView } from "../../../../../generated/InitializerView";
 import {
   initializerNameKeys,
@@ -6,11 +6,14 @@ import {
   starClassLabel,
   type InitializerRow,
 } from "../../../../../lib/initializer/initializerRows";
+import { valueOf } from "../../../../../lib/read";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../../../store/languageStore";
+import { requestRegistry, useRegistry } from "../../../../../store/registryReads";
 import { useNamed } from "../../../../useNamed";
 import { Chip, FILTER_MIN, FilterField, Icon } from "../../../../parts";
+import { ReadLine } from "../../../../ReadLine";
 import { INLINE_RESOURCES } from "../../../rows";
 import { Rolled } from "../../../states";
 import { PlanetIcon } from "../../../PlanetIcon";
@@ -74,14 +77,11 @@ function StarRow({ entry }: { entry: InitializerView }) {
 export function InitializerSpawn({ name }: { name: string }) {
   const t = useT();
   const [query, setQuery] = useState("");
-  const ready = useGameDataStore((s) => s.status === "ready");
-  const initializers = useGameDataStore((s) => s.initializers);
+  const read = useRegistry("initializers");
+  const initializers = valueOf(read);
   const classes = useGameDataStore((s) => s.planetClasses);
   const deposits = useGameDataStore((s) => s.deposits);
   const icons = useDetailsStore((s) => s.resourceIcons);
-
-  // Reading the install again once game data is ready is what fills the list in.
-  useEffect(() => void useGameDataStore.getState().loadInitializers(), [ready]);
 
   const entry = useMemo(
     () => initializers?.find((e) => e.name === name) ?? null,
@@ -93,6 +93,9 @@ export function InitializerSpawn({ name }: { name: string }) {
   );
   useNamed(entry === null ? [] : initializerNameKeys(entry, rows));
 
+  if (read.kind === "failed") {
+    return <ReadLine read={read} waiting="" onRetry={() => requestRegistry("initializers")} />;
+  }
   if (entry === null) return null;
   const needle = query.trim().toLowerCase();
   const shown =

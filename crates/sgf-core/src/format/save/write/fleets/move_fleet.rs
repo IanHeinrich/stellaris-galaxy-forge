@@ -14,15 +14,13 @@ use crate::document::Document;
 use crate::emit::{Lines, inline, rounded};
 use crate::entity::facts::leader::carrier;
 use crate::format::save::galaxy::fleets::{IDLE, orbited_planet, position};
-use crate::format::save::read::colony::colony_of;
 use crate::format::save::read::planet_entry::named_planet;
 use crate::format::save::read::table_rows::{live, some_id, some_ids};
-use crate::format::save::write::fleets::fleet_teardown::leave_sites;
+use crate::format::save::write::fleets::presence::{Listed, Presence};
+use crate::format::save::write::fleets::rifts::leave_sites;
 use crate::format::save::write::fleets::standing_fleets::{
     fleet_owners, move_fleet, named_fleet, present_fleets,
 };
-use crate::format::save::write::id_list::{append, held, unlist};
-use crate::format::save::write::lists;
 use crate::format::save::write::megastructures::add_megastructure::same_point;
 use crate::format::save::write::place;
 use crate::format::save::write::place::write_key;
@@ -94,34 +92,18 @@ pub(crate) fn plan_move(
     }
 
     let leaves = from != to && system_statement(doc, from).is_some();
-    let mut colonies = Vec::new();
-    for &ship in &ships {
-        colonies.extend(
-            live(doc, Table::Ship, ship)?.and_then(|ship| colony_of(doc, &ship.node, ship.src)),
-        );
-    }
-    let mut carried = Vec::new();
-    if leaves {
-        let edit = plan.edit(doc, from)?;
-        unlist(edit, &lists::system::FLEET_PRESENCE, &[fleet])?;
-        unlist(edit, &lists::system::SHIP_COLONIES, &colonies)?;
-        for list in [
-            &lists::system::AURA_PRESENCE,
-            &lists::system::FTL_INHIBITOR_PRESENCE,
-        ] {
-            let mut here = held(edit, list)?;
-            here.retain(|ship| ships.contains(ship));
-            unlist(edit, list, &here)?;
-            carried.push((list, here));
-        }
-    }
+    let presence = Presence::of(doc, &[fleet])?;
+    let left = match leaves {
+        true => presence.leave(plan.edit(doc, from)?)?,
+        false => Listed::default(),
+    };
     if !listed {
-        let edit = plan.edit(doc, to)?;
-        append(edit, &lists::system::FLEET_PRESENCE, &[fleet])?;
-        for (list, here) in &carried {
-            append(edit, list, here)?;
-        }
-        append(edit, &lists::system::SHIP_COLONIES, &colonies)?;
+        let joining = Listed {
+            fleets: presence.fleets,
+            colonies: presence.colonies,
+            ..left
+        };
+        joining.join(plan.edit(doc, to)?)?;
     }
     plan.stale(Subject::System(to));
 
@@ -186,11 +168,11 @@ pub(crate) fn bring_back(
     for (to, mut fleets) in joining {
         let present = present_fleets(s, to)?;
         fleets.retain(|fleet| !present.contains(fleet));
-        append(
-            plan.edit(&s.doc, to)?,
-            &lists::system::FLEET_PRESENCE,
-            &fleets,
-        )?;
+        let joining = Listed {
+            fleets,
+            ..Listed::default()
+        };
+        joining.join(plan.edit(&s.doc, to)?)?;
         plan.stale(Subject::System(to));
     }
     Ok(())

@@ -75,8 +75,8 @@ async function openOn(country: number, at: ParagonState = ABSENT): Promise<void>
   drawnButton("+ Add leader…").onClick();
   await until(() => {
     const { choices, paragons } = useLeaderPickerStore.getState();
-    expect(choices).not.toBeNull();
-    expect(paragons).not.toBeNull();
+    expect(choices.kind).toBe("ready");
+    expect(paragons.kind).toBe("ready");
   });
 }
 

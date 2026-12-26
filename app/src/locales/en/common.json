@@ -8,5 +8,6 @@
   "common.game_data_phase.with_percent": "{phase} · {percent}%",
   "common.size.kilobytes": "{size} KB",
   "common.size.megabytes": "{size} MB",
-  "common.percent": "{percent}%"
+  "common.percent": "{percent}%",
+  "common.read.failed": "Couldn't read this list: {message}"
 }

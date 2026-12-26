@@ -34,8 +34,8 @@ export interface BrowseDialogProps<K extends string> {
   /** Every row the search and the group leave, in order; the list draws the first few hundred. */
   keys: readonly K[];
   rows: Pick<ListBoxProps<K>, "label" | "idPrefix" | "rowClassName" | "renderRow">;
-  /** Shown in place of the list while its rows are still being read. */
-  waiting?: string;
+  /** Shown in place of the list until its rows are here: what is read, or why it couldn't be. */
+  unread?: ReactNode;
   highlighted: K | null;
   onHighlight: (key: K) => void;
   /** Picks the highlighted row, keeping the browser open when asked. */
@@ -64,7 +64,7 @@ export function BrowseDialog<K extends string>({
   tree,
   keys,
   rows,
-  waiting,
+  unread,
   highlighted,
   onHighlight,
   onChoose,
@@ -125,8 +125,8 @@ export function BrowseDialog<K extends string>({
         </div>
         <div className="browse-cols">
           <GroupTree {...tree} />
-          {waiting !== undefined ? (
-            <div className="muted browse-empty">{waiting}</div>
+          {unread ? (
+            <div className="browse-empty">{unread}</div>
           ) : (
             <ListBox
               {...rows}

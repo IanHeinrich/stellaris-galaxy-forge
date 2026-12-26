@@ -59,7 +59,7 @@ export const ETHIC_PICKER: PickerKind<EthicPickRow, "All", EthicView, undefined,
         () =>
           choices === null
             ? null
-            : ethicPickRows(target.view, new Map(choices.list.map((def) => [def.key, def]))),
+            : ethicPickRows(target.view, new Map(choices.map((def) => [def.key, def]))),
         [choices, target.view],
       ),
     sections: (rows, _chip, query) => ethicPickSections(rows, query),

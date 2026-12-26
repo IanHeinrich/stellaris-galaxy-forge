@@ -17,6 +17,7 @@ import {
   searchRowName,
 } from "./empirePrecursors";
 import type { PrecursorChoice } from "./precursors";
+import { WAITING, ready } from "../read";
 
 const REGIONS: PrecursorChoice[] = [
   { key: "precursor_1", name: "Vultaum", index: 0 },
@@ -221,19 +222,19 @@ describe("the Planet row", () => {
   });
 
   it("keeps the planet picked only while it is listed and free", () => {
-    const read = { kind: "read" as const, planets: PLANETS };
+    const read = ready(PLANETS);
     expect(chosenPlanet(read, 13, null)).toBe(13);
     expect(chosenPlanet(read, 12, null)).toBe(11);
     expect(chosenPlanet(read, 99, 2)).toBe(13);
-    expect(chosenPlanet(null, 13, null)).toBeNull();
+    expect(chosenPlanet(WAITING, 13, null)).toBeNull();
     expect(chosenPlanet({ kind: "failed", message: "x" }, 13, null)).toBeNull();
   });
 
   it("says why Give waits", () => {
     const site = { kind: "dig_site" as const, site_type: "s" };
     const anomaly = { kind: "anomaly" as const, category: "c" };
-    const read = (planets: PrecursorPlanetChoice[]) => ({ kind: "read" as const, planets });
-    expect(giveBlocked(null, null, "Zroni", site)).toBe("Reading the planets");
+    const read = (planets: PrecursorPlanetChoice[]) => ready(planets);
+    expect(giveBlocked(WAITING, null, "Zroni", site)).toBe("Reading the planets");
     expect(giveBlocked({ kind: "failed", message: "x" }, null, "Zroni", site)).toBe(
       "Couldn't read the planets",
     );

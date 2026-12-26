@@ -482,7 +482,7 @@ describe("a leader's traits", () => {
   async function openPicker(): Promise<string> {
     pageOf(COUNCILLOR.id);
     drawnButton("+ Add trait…").onClick();
-    await until(() => expect(useTraitPickerStore.getState().choices).not.toBeNull());
+    await until(() => expect(useTraitPickerStore.getState().choices.kind).toBe("ready"));
     return draw();
   }
   const offered = (html: string) => html.match(/(?<=aria-label="Add )[^"]+(?=")/g);

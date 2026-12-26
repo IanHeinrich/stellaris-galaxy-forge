@@ -23,6 +23,8 @@ import { DEPOSIT_PICKERS } from "../bodies/deposits/DepositPicker";
 import { MODIFIER_PICKER, SYSTEM_MODIFIER_PICKER } from "../bodies/modifiers/ModifierPicker";
 import { EntityPicker } from "./EntityPicker";
 import { pickerTarget } from "../bodies/bodyPageFixture";
+import { ready, WAITING, failed } from "../../../../lib/read";
+import { drawnBy, drawnButton } from "../../../../test/drawn";
 
 bindStores();
 
@@ -60,12 +62,29 @@ describe("a planet picker", () => {
   it("lists the modifiers once open on the body", () => {
     useModifierPickerStore.setState({
       target: TARGET,
-      choices: { body: "", list: MODIFIERS },
+      choices: ready(MODIFIERS),
     });
     const html = renderToStaticMarkup(<EntityPicker kind={MODIFIER_PICKER} target={TARGET} />);
     expect(html).toContain('aria-label="Search modifiers"');
     expect(html).toContain("Mineral Poor");
     expect(html).toContain("Permanent");
+  });
+
+  it("says it is reading, or why it couldn't, where its rows would be", () => {
+    const draw = () =>
+      drawnBy(() => renderToStaticMarkup(<EntityPicker kind={MODIFIER_PICKER} target={TARGET} />));
+    useModifierPickerStore.setState({ target: TARGET, choices: WAITING });
+    expect(draw()).toContain("Reading the modifiers…");
+    expect(draw()).not.toContain("No modifiers match");
+
+    const readChoices = vi.fn();
+    useModifierPickerStore.setState({ choices: failed("busy"), readChoices });
+    const html = draw();
+    expect(html).toContain("Couldn&#x27;t read this list: busy");
+    expect(html).not.toContain("Reading the modifiers…");
+    expect(html).not.toContain("No modifiers match");
+    drawnButton("Try again").onClick();
+    expect(readChoices).toHaveBeenCalledOnce();
   });
 
   it("lists a system's modifiers once open, the one it holds spent in the system's words, under the chips the rows fall in", () => {
@@ -74,13 +93,10 @@ describe("a planet picker", () => {
     ]);
     useSystemModifierPickerStore.setState({
       target: system,
-      choices: {
-        body: "",
-        list: [
-          modifierChoice("vluur_storm", "Vluur Storm"),
-          modifierChoice("queen_scorn_storm", "Veil of Scorn", { category: "Negative" }),
-        ],
-      },
+      choices: ready([
+        modifierChoice("vluur_storm", "Vluur Storm"),
+        modifierChoice("queen_scorn_storm", "Veil of Scorn", { category: "Negative" }),
+      ]),
     });
     const html = renderToStaticMarkup(
       <EntityPicker kind={SYSTEM_MODIFIER_PICKER} target={system} />,
@@ -96,7 +112,7 @@ describe("a planet picker", () => {
   it("lists the anomaly categories once open on the body", () => {
     useAnomalyPickerStore.setState({
       target: TARGET,
-      choices: { body: "", list: ANOMALIES },
+      choices: ready(ANOMALIES),
     });
     const html = renderToStaticMarkup(<EntityPicker kind={ANOMALY_PICKER} target={TARGET} />);
     expect(html).toContain('aria-label="Search anomalies"');
@@ -108,7 +124,7 @@ describe("a planet picker", () => {
     useDepositPickerStore.setState({
       target: TARGET,
       mode: "deposits",
-      choices: { body: "", list: DEPOSITS },
+      choices: ready(DEPOSITS),
       pending: { row, amount: row.amounts[0], warnings: ["Terraforming stops"] },
     });
     const html = renderToStaticMarkup(
@@ -146,7 +162,7 @@ describe("a picker's rows and card", () => {
   it("names a row's first two effects and counts the rest, or says it has none", () => {
     useModifierPickerStore.setState({
       target: TARGET,
-      choices: { body: "", list: [ROCKY, ...MODIFIERS] },
+      choices: ready([ROCKY, ...MODIFIERS]),
     });
     const html = renderToStaticMarkup(<EntityPicker kind={MODIFIER_PICKER} target={TARGET} />);
     expect(html).toContain(
@@ -158,7 +174,7 @@ describe("a picker's rows and card", () => {
   it("shows the lit row's card, which the row names as its description", () => {
     useModifierPickerStore.setState({
       target: TARGET,
-      choices: { body: "", list: [ROCKY] },
+      choices: ready([ROCKY]),
     });
     const html = renderToStaticMarkup(<EntityPicker kind={MODIFIER_PICKER} target={TARGET} />);
     expect(html).toMatch(/class="dp-row active" aria-describedby="(mp-row-[^"]+-details)"/);
@@ -175,7 +191,7 @@ describe("a picker's rows and card", () => {
   it("leaves a card without effects to its name, its category and the missing description", () => {
     useModifierPickerStore.setState({
       target: TARGET,
-      choices: { body: "", list: MODIFIERS },
+      choices: ready(MODIFIERS),
     });
     const html = renderToStaticMarkup(<EntityPicker kind={MODIFIER_PICKER} target={TARGET} />);
     expect(html).toContain(

@@ -33,6 +33,7 @@ use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, Lane};
 use crate::session::Session;
 
+pub use crate::format::save::read::colony_loss::colony_loss;
 pub use crate::format::save::read::initializer_counter::initializer_counts;
 pub use crate::format::save::read::name_pool::{free_nebula_names, free_star_names};
 pub use crate::format::save::read::precursors::{
@@ -44,7 +45,6 @@ pub use crate::format::save::system_spec::{
     SpecMegastructure, SpecMegastructurePlace, SpecStar, SpecTarget, SystemAdd, SystemExtras,
     SystemSpec,
 };
-pub use crate::format::save::write::bodies::planet_class::colony_loss;
 pub use crate::format::save::write::game_tables::SPAWN_BUFFER;
 pub use crate::projections::geometry::{
     BELT_SCATTER, MOON_RING_FIRST, MOON_RING_STEP, OVERLAP_TOLERANCE, STORED_ORBIT_SLACK,

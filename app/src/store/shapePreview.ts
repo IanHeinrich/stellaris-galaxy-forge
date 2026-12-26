@@ -7,12 +7,14 @@ import { groundFor } from "../lib/placement/ground";
 import { arrangement } from "../lib/shapes/arrange";
 import { shapePlacement } from "../lib/shapes/placement";
 import { PLACEMENT_RULES, shapePath, type PlacementPath } from "../lib/placement/rules";
+import { valueOf } from "../lib/read";
 import { starWeights } from "../lib/shapes/stars";
 import type { PendingShape, ShapeGround, ShapePreview } from "../lib/shapes/types";
 import type { SpatialGrid } from "../lib/spatialGrid";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
-import { useGeneratorStore, type GeneratorStarClass } from "./generatorStore";
+import { useGameDataStore } from "./gameDataStore";
+import { type GeneratorStarClass } from "./generatorStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { useToolStore } from "./toolStore";
 
@@ -63,7 +65,7 @@ function inputsNow(): Inputs {
     symmetry: tools.symmetry,
     laneDensity: useMapChromeStore.getState().laneDensity,
     capabilities: session.capabilities,
-    starClasses: useGeneratorStore.getState().starClasses,
+    starClasses: valueOf(useGameDataStore.getState().rolledStarClasses),
   };
 }
 
@@ -146,6 +148,6 @@ export function useShapePreview(): ShapePreview | null {
     symmetry: useToolStore((s) => s.symmetry),
     laneDensity: useMapChromeStore((s) => s.laneDensity),
     capabilities: useFileSessionStore((s) => s.capabilities),
-    starClasses: useGeneratorStore((s) => s.starClasses),
+    starClasses: useGameDataStore((s) => valueOf(s.rolledStarClasses)),
   });
 }

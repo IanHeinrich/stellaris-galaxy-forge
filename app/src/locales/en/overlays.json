@@ -94,6 +94,7 @@
   "overlays.ring_world.cell": "{quadrant} {stage}",
   "overlays.menu.build_stars": "Build one…",
   "overlays.menu.multi_star": "Multi-star system",
+  "overlays.menu.reading_classes": "Reading the classes…",
   "overlays.menu.random": "Random, as in the game",
   "overlays.menu.special": "Special…",
   "overlays.menu.add_system": "Add system here",

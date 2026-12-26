@@ -11,6 +11,7 @@ import {
 import { isEmpireSpawn, modRefs } from "../lib/initializer/initializerGroups";
 import { buildIndex, search, type SearchEntry } from "../lib/initializer/initializerSearch";
 import { initializerCounts } from "../lib/initializer/initializerLabels";
+import { valueOf } from "../lib/read";
 import { initializersOp } from "../lib/systemsBatch";
 import { browseSlice, type BrowseState } from "./browseSlice";
 import { withTrackedSystems, applySymmetric } from "./editorEdits";
@@ -20,6 +21,7 @@ import { useMapChromeStore } from "./mapChromeStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isString, prefField } from "./prefs";
 import { useTextMemo } from "./languageStore";
+import { requestRegistry } from "./registryReads";
 import { addSystemAt } from "./systemAddEdits";
 
 export { RANDOM_KEY };
@@ -66,7 +68,7 @@ export function searchEntries(
 }
 
 function useSearchEntries(): SearchEntry[] {
-  const list = useGameDataStore((s) => s.initializers);
+  const list = useGameDataStore((s) => valueOf(s.initializers));
   const mods = useGameDataStore((s) => s.summary?.mods);
   const names = useGameDataStore((s) => s.names);
   return useMemo(
@@ -89,7 +91,7 @@ export function browserGroupsOf(
 
 /** The tree the browser lists. */
 export function useBrowserGroups(): BrowserGroup[] {
-  const list = useGameDataStore((s) => s.initializers);
+  const list = useGameDataStore((s) => valueOf(s.initializers));
   const mods = useGameDataStore((s) => s.summary?.mods);
   const pinned = useInitializerBrowserStore((s) => s.pinned);
   const recent = useInitializerBrowserStore((s) => s.recent);
@@ -140,7 +142,7 @@ export function highlightedEntryOf(
 
 /** The detail pane's entry. */
 export function useHighlightedEntry(): InitializerView | null {
-  const list = useGameDataStore((s) => s.initializers);
+  const list = useGameDataStore((s) => valueOf(s.initializers));
   const highlighted = useInitializerBrowserStore((s) => s.highlighted);
   return useMemo(
     () => highlightedEntryOf(list ?? NO_INITIALIZERS, highlighted),
@@ -159,7 +161,7 @@ export function lastUsed(): string | null {
  */
 export function spawnWeightFor(key: string | null): number | null {
   if (key === null || key === RANDOM_KEY) return null;
-  const list = useGameDataStore.getState().initializers ?? NO_INITIALIZERS;
+  const list = valueOf(useGameDataStore.getState().initializers) ?? NO_INITIALIZERS;
   const entry = highlightedEntryOf(list, key);
   return entry !== null && isEmpireSpawn(entry) ? 1 : null;
 }
@@ -186,7 +188,8 @@ function openingKey(targets: readonly number[], state: InitializerBrowserState):
   const systems = useGalaxyStore.getState().systems;
   const current = currentKeys(targets, systems);
   const shared = current.size === 1 ? [...current][0] : null;
-  const { initializers, summary, names } = useGameDataStore.getState();
+  const { initializers: read, summary, names } = useGameDataStore.getState();
+  const initializers = valueOf(read);
   if (shared === null || initializers === null) return shared;
   if (shared === RANDOM_KEY) return state.group === null ? shared : null;
   const mods = summary?.mods ?? NO_MODS;
@@ -213,9 +216,7 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
   openFor(targets) {
     if (targets.length === 0) return;
     set({ open: true, mode: "assign", targets: [...targets], pending: null });
-    if (useGameDataStore.getState().initializers === null) {
-      void useGameDataStore.getState().loadInitializers();
-    }
+    requestRegistry("initializers");
     const opening = openingKey(targets, get());
     if (opening !== null) get().highlight(opening);
     useMapChromeStore.getState().setHighlightInitializer(mapKey(get().highlighted));
@@ -223,9 +224,7 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
 
   openToCreate(x, y) {
     set({ open: true, mode: "create", targets: [], pending: { x, y } });
-    if (useGameDataStore.getState().initializers === null) {
-      void useGameDataStore.getState().loadInitializers();
-    }
+    requestRegistry("initializers");
     useMapChromeStore.getState().setHighlightInitializer(mapKey(get().highlighted));
   },
 

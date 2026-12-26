@@ -11,7 +11,6 @@ export const useEthicPickerStore = create<GovernmentPickerState<"All", EthicView
     governmentPicker(
       set,
       get,
-      "ethics",
       () => useGameDataStore.getState().ethics.values(),
       (country, row) => addEthic(country, row.def.key),
       "entity.government.added",
