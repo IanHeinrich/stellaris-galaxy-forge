@@ -1,7 +1,8 @@
 import { newSystemRows } from "../../../lib/initializer/initializerBrowser";
 import { ALL_CLANS_PLACED, nextFreeClan } from "../../../lib/scenario/marauder";
 import { useSystemNames } from "../../../store/browserRows";
-import { nearestSystem, useEditorStore } from "../../../store/editorStore";
+import { nearestSystem } from "../../../store/editorEdits";
+import { addFeZoneAt } from "../../../store/feZoneEdits";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -12,7 +13,10 @@ import {
   useInitializerBrowserStore,
 } from "../../../store/initializerBrowserStore";
 import { useMapChromeStore, type ContextTarget } from "../../../store/mapChromeStore";
+import { addMarauderClanAt } from "../../../store/marauderEdits";
+import { addNebulaAt } from "../../../store/nebulaEdits";
 import { useSpecialPickerStore } from "../../../store/specialPickerStore";
+import { addSystemAt } from "../../../store/systemAddEdits";
 import { createSystemFrom, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { focusNebulaRadius } from "../../nebula";
 import { AddSystemItems } from "./AddSystemItems";
@@ -29,10 +33,6 @@ export function SpaceMenu({
   frame: Frame;
 }) {
   const t = useT();
-  const addSystemAt = useEditorStore((s) => s.addSystemAt);
-  const addMarauderClanAt = useEditorStore((s) => s.addMarauderClanAt);
-  const addNebulaAt = useEditorStore((s) => s.addNebulaAt);
-  const addFeZoneAt = useEditorStore((s) => s.addFeZoneAt);
   const systems = useGalaxyStore((s) => s.systems);
   const canCreate = useCanEdit("create_systems");
   const canNebulae = useCanEdit("nebulae");

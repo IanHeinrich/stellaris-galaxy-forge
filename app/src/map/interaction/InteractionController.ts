@@ -2,7 +2,10 @@ import type { BrushTool } from "../../lib/brush/brushTools";
 import type { Pt } from "../../lib/geometry/pt";
 import { isEditableTarget, modalDialogOpen } from "../../lib/keys";
 import type { Tool } from "../../lib/tools";
+import { applySymmetric } from "../../store/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
+import { linkToFeZoneAll, unlinkFromFeZone } from "../../store/feZoneEdits";
+import { connectSelectedTo } from "../../store/laneEdits";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { canEnterSystem, currentBarMode, useSceneStore } from "../../store/sceneStore";
 import { getPaintLayer } from "../../store/fileSessionStore";
@@ -223,7 +226,6 @@ export class InteractionController {
   private buildIntent(): MapIntent {
     const { highlights } = this;
     const systems = () => useGalaxyStore.getState().systems;
-    const linkAll = (anchor: number, ids: number[]) => editor().linkToFeZoneAll(anchor, ids);
 
     return {
       select: (id) => {
@@ -272,13 +274,13 @@ export class InteractionController {
       },
       connect: (from, target) => {
         if (target.kind === "feZone") {
-          if (from.kind === "systems") void linkAll(target.anchor, from.ids);
+          if (from.kind === "systems") void linkToFeZoneAll(target.anchor, from.ids);
         } else if (from.kind === "feZone") {
-          void linkAll(from.anchor, [target.id]);
+          void linkToFeZoneAll(from.anchor, [target.id]);
         } else if (from.ids.length > 1) {
-          void editor().connectSelectedTo(target.id);
+          void connectSelectedTo(target.id);
         } else {
-          void editor().applySymmetric({
+          void applySymmetric({
             type: "AddLane",
             a: from.ids[0],
             b: target.id,
@@ -310,9 +312,9 @@ export class InteractionController {
       cut: (edge) => {
         this.hover(null);
         if (edge.kind === "lane") {
-          void editor().applySymmetric({ type: "RemoveLane", a: edge.lane.a, b: edge.lane.b });
+          void applySymmetric({ type: "RemoveLane", a: edge.lane.a, b: edge.lane.b });
         } else {
-          void editor().unlinkFromFeZone(edge.anchor, edge.system);
+          void unlinkFromFeZone(edge.anchor, edge.system);
         }
       },
       contextMenu: (target, x, y) => {

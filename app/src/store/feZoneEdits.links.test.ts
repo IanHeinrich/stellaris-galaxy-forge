@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { SystemNode } from "../generated/SystemNode";
-import { editor, openFixtureSave, sessionError } from "./editorFixture";
+import { openFixtureSave, sessionError } from "./editorFixture";
+import {
+  dropDanglingFeLinks,
+  linkToFeZone,
+  linkToFeZoneAll,
+  resetFeLinks,
+  unlinkFromFeZone,
+} from "./feZoneEdits";
 import { useGalaxyStore } from "./galaxyStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { FE_LINK_ANCHOR, FE_LINKED, SYSTEMS, editResult } from "./fixture";
@@ -29,23 +36,23 @@ beforeEach(async () => {
 
 describe("a fallen empire zone's custom connections", () => {
   it("linkToFeZone sends the zone's linked systems with the new one, and shows the rings", async () => {
-    expect(await editor().linkToFeZone(3, 0)).toBe(true);
+    expect(await linkToFeZone(3, 0)).toBe(true);
     expect(setFeLinks).toHaveBeenCalledWith(3, [5, 0]);
     expect(useMapChromeStore.getState().layers.feZones).toBe(true);
   });
 
   it("linkToFeZone refuses an anchor without a zone, and a system already linked, before sending anything", async () => {
-    expect(await editor().linkToFeZone(0, 5)).toBe(false);
+    expect(await linkToFeZone(0, 5)).toBe(false);
     expect(sessionError()).toBe("Sol anchors no fallen empire zone");
 
-    expect(await editor().linkToFeZone(3, 5)).toBe(false);
+    expect(await linkToFeZone(3, 5)).toBe(false);
     expect(sessionError()).toBe("Deneb is already linked to Sirius's fallen empire zone");
     expect(setFeLinks).not.toHaveBeenCalled();
     expect(useMapChromeStore.getState().layers.feZones).toBe(false);
   });
 
   it("linkToFeZoneAll links a selection in one op, skipping the anchor and the already linked", async () => {
-    expect(await editor().linkToFeZoneAll(3, [4, 0, 3, 5, 1, 0])).toBe(true);
+    expect(await linkToFeZoneAll(3, [4, 0, 3, 5, 1, 0])).toBe(true);
     expect(setFeLinks).toHaveBeenCalledTimes(1);
     expect(setFeLinks).toHaveBeenCalledWith(3, [5, 0, 1, 4]);
     expect(sessionError()).toBeNull();
@@ -53,34 +60,34 @@ describe("a fallen empire zone's custom connections", () => {
   });
 
   it("linkToFeZoneAll reports the first refusal only when nothing could be linked", async () => {
-    expect(await editor().linkToFeZoneAll(3, [3, 5])).toBe(false);
+    expect(await linkToFeZoneAll(3, [3, 5])).toBe(false);
     expect(sessionError()).toBe("Sirius cannot link to its own zone");
-    expect(await editor().linkToFeZoneAll(3, [])).toBe(false);
-    expect(await editor().linkToFeZoneAll(99, [0])).toBe(false);
+    expect(await linkToFeZoneAll(3, [])).toBe(false);
+    expect(await linkToFeZoneAll(99, [0])).toBe(false);
     expect(setFeLinks).not.toHaveBeenCalled();
   });
 
   it("unlinkFromFeZone sends the rest of the zone's links, and refuses a system not linked", async () => {
     place(ALSO_LINKED);
-    expect(await editor().unlinkFromFeZone(3, 5)).toBe(true);
+    expect(await unlinkFromFeZone(3, 5)).toBe(true);
     expect(setFeLinks).toHaveBeenCalledWith(3, [4]);
     expect(useMapChromeStore.getState().layers.feZones).toBe(true);
 
-    expect(await editor().unlinkFromFeZone(3, 0)).toBe(false);
+    expect(await unlinkFromFeZone(3, 0)).toBe(false);
     expect(sessionError()).toBe("Sol is not linked to Sirius's fallen empire zone");
     expect(setFeLinks).toHaveBeenCalledTimes(1);
   });
 
   it("resetFeLinks sends an empty list, which gives the zone back to the mod's rule", async () => {
-    expect(await editor().resetFeLinks(3)).toBe(true);
+    expect(await resetFeLinks(3)).toBe(true);
     expect(setFeLinks).toHaveBeenCalledWith(3, []);
-    expect(await editor().resetFeLinks(99)).toBe(false);
+    expect(await resetFeLinks(99)).toBe(false);
   });
 
   it("dropDanglingFeLinks keeps the ids a zone takes and drops the rest, in one op", async () => {
     place({ ...FE_LINKED, fe_link: { custom: false, id: null, to: [2, 5] } });
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    expect(await editor().dropDanglingFeLinks(5)).toBe(true);
+    expect(await dropDanglingFeLinks(5)).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "SetFeLinkFlags",
@@ -89,13 +96,13 @@ describe("a fallen empire zone's custom connections", () => {
     expect(setFeLinks).not.toHaveBeenCalled();
 
     place(FE_LINKED);
-    expect(await editor().dropDanglingFeLinks(5)).toBe(true);
+    expect(await dropDanglingFeLinks(5)).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
   });
 
   it("reports a refused command as the session error", async () => {
     setFeLinks.mockRejectedValueOnce({ kind: "op", message: detail("Sirius anchors no zone") });
-    expect(await editor().linkToFeZone(3, 0)).toBe(false);
+    expect(await linkToFeZone(3, 0)).toBe(false);
     expect(sessionError()).toBe("Sirius anchors no zone");
     expect(useMapChromeStore.getState().layers.feZones).toBe(false);
   });

@@ -6,8 +6,9 @@ import { planetCountValue, starValue } from "../../../lib/details/scenarioValues
 import { capabilityFor } from "../../../lib/entities";
 import { nodeName } from "../../../lib/names";
 import { kindLabel } from "../../../lib/special";
+import { applyOp, applySymmetric } from "../../../store/editorEdits";
 import { useDetailsStore } from "../../../store/detailsStore";
-import { deletableSystems, useEditorStore } from "../../../store/editorStore";
+import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit, useFileSessionStore } from "../../../store/fileSessionStore";
 import { useT } from "../../../store/languageStore";
 import { useCountryName, useSystemName } from "../../../store/browserRows";
@@ -17,8 +18,8 @@ import { RemovalAction } from "../entity/RemovalAction";
 import { useOpenEntity } from "../entity/useEntity";
 import { ASSUMED_CLAIM_TITLE } from "../../../lib/empires/ownership";
 import { useOwnership } from "../../../store/ownership";
+import { deletableSystems } from "../../../store/removalEdits";
 import { EditBlock, EditRow, TextField } from "../../EditField";
-import { useApplyOp, useApplySymmetricOp } from "../../useApplyOp";
 import { Chip, SourceChip } from "../../parts";
 import { DrillLink, Swatch } from "../parts";
 import { StateValue } from "../states";
@@ -35,8 +36,8 @@ import { shortcutLabel } from "../../../lib/keys";
 
 function PositionBlock({ system }: { system: SystemNode }) {
   const t = useT();
-  const applyOp = useApplySymmetricOp();
-  const move = (x: number, y: number) => applyOp({ type: "MoveSystem", system: system.id, x, y });
+  const move = (x: number, y: number) =>
+    applySymmetric({ type: "MoveSystem", system: system.id, x, y });
   return (
     <EditBlock title={t("system.head.position")}>
       <EditRow label="x">
@@ -77,7 +78,6 @@ function NameText({ system }: { system: SystemNode }) {
  */
 function HeadName({ system }: { system: SystemNode }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const editable = useCanEdit("rename_systems");
   const unnamed = system.name.key === "";
   if (!editable) {

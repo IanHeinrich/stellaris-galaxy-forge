@@ -10,11 +10,11 @@ import { isStarBody, singleStarClasses } from "../../../lib/details/starBody";
 import { DELETE_SYSTEM } from "../../../lib/details/systemRemoval";
 import { arrangementOf, fitSlots, shapeName } from "../../../lib/multiStar";
 import { nodeName } from "../../../lib/names";
-import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { specialFor, starsKey, useGeneratorStore } from "../../../store/generatorStore";
+import { removeSystems } from "../../../store/removalEdits";
 import { spareStar } from "../../../store/starBuilderStore";
 import { EditBlock, EditNote, EditRow, PickerField, TextField } from "../../EditField";
 import type { IconPickerItem } from "../../IconPicker";
@@ -23,6 +23,7 @@ import { StarRowIcon, StarTriggerIcon } from "../../StarIcon";
 import { MapIconPicker, StarSlot } from "../../StarPickers";
 import { useShortStarItems } from "../../starPicker/useMoreStars";
 import type { StarOffer } from "../../../store/starPickerStore";
+import { rebuildSystem, renameAddedSystem, rerollSystem } from "../../../store/systemAddEdits";
 
 /** The added system's star is any the generator rolls. */
 const ROLLED: StarOffer = { kind: "rolled" };
@@ -66,10 +67,6 @@ function useAddedStars(
  */
 export function AddedSystemBlock({ system }: { system: SystemNode }) {
   const t = useT();
-  const rerollSystem = useEditorStore((s) => s.rerollSystem);
-  const rebuildSystem = useEditorStore((s) => s.rebuildSystem);
-  const renameAddedSystem = useEditorStore((s) => s.renameAddedSystem);
-  const removeSystems = useEditorStore((s) => s.removeSystems);
   const deletesHeld = useCanEdit("delete_systems");
   const views = useGameDataStore((s) => s.starClasses);
   const names = useGameDataStore((s) => s.names);

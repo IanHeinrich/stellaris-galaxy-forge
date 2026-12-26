@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { planetPage } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { run, type CommandEffects } from "./commands";
+import { applyOp } from "./editorEdits";
 import { openFixtureScenario } from "./editorFixture";
 import { useEditorStore } from "./editorStore";
 import { useEntityStore } from "./entityStore";
@@ -240,7 +241,7 @@ describe("a planet page's System field", () => {
     expect(moves().lastMove).toEqual({ planet: EARTH, warnings: [COLONY] });
 
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: SOL, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: SOL, x: 1, y: 1 });
     expect(moves().lastMove).toBeNull();
   });
 
@@ -261,7 +262,7 @@ describe("a planet page's System field", () => {
     mockedIpc.planetMoveTargets.mockClear();
 
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: SOL, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: SOL, x: 1, y: 1 });
     await flush();
     expect(mockedIpc.planetMoveTargets).toHaveBeenCalledWith([EARTH]);
 

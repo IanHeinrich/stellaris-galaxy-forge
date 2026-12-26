@@ -11,10 +11,10 @@ import {
 } from "../../../lib/height";
 import type { MessageKey } from "../../../lib/i18n";
 import { toCss } from "../../../lib/visual/color";
-import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useHeightPreviewStore } from "../../../store/heightPreviewStore";
 import { useT } from "../../../store/languageStore";
+import { setSystemHeight } from "../../../store/positionEdits";
 import { EditNote, EditRow, TextField } from "../../EditField";
 import { HeightMark } from "../../HeightMark";
 
@@ -67,7 +67,6 @@ const previews = () => useHeightPreviewStore.getState();
 export function HeightRow({ system }: { system: SystemNode }) {
   const t = useT();
   const editable = useCanEdit("system_heights");
-  const setSystemHeight = useEditorStore((s) => s.setSystemHeight);
   const previewed = useHeightPreviewStore((s) => s.inspector.get(system.id));
   /** Set by Escape until the pointer or key lets go, so the rest of that drag shows nothing. */
   const cancelled = useRef(false);

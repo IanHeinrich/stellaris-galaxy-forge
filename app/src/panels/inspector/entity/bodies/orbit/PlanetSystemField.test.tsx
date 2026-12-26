@@ -7,6 +7,7 @@ vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 
 import type { PlanetMoveTargets } from "../../../../../generated/PlanetMoveTargets";
 import { bindStores } from "../../../../../store/bindStores";
+import { applyOp } from "../../../../../store/editorEdits";
 import { editResult, planetPage } from "../../../../../store/fixture";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
 import { SAVE_CAPABILITIES } from "../../../../../lib/capabilities";
@@ -18,7 +19,6 @@ import { escaped as escapedText } from "../../../../../test/elements";
 import { drawnBy, drawnField } from "../../../../../test/drawn";
 import { mockedIpc } from "../../../../../test/ipc";
 import { ComboField, ComboRowContent } from "../../../../ComboField";
-import { useEditorStore } from "../../../../../store/editorStore";
 import { WORLD, EMPIRE, landPage, render } from "../bodyPageFixture";
 import { detail, said } from "../../../../../test/builders";
 
@@ -94,7 +94,7 @@ describe("the System field", () => {
     expect(field(read)).toContain("station will change ownership to");
 
     mockedIpc.applyOp.mockResolvedValue(editResult({ history: { undo: [], redo: [] } }));
-    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 3, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 3, x: 1, y: 1 });
     expect(field(read)).not.toContain("station will change ownership to");
   });
 

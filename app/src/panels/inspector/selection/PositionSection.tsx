@@ -5,6 +5,7 @@ import { typedNumber } from "../../../lib/text";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useT } from "../../../store/languageStore";
+import { rotateSelection } from "../../../store/positionEdits";
 import { ArrangeButton, SwapSystemsButton } from "../../BulkActions";
 import { useArrange } from "../../useSelectionActions";
 import { BulkHeight } from "../../BulkHeight";
@@ -36,7 +37,6 @@ function RotateBlock() {
   const rotateNebulae = useEditorStore((s) => s.rotateNebulae);
   const setRotatePivot = useEditorStore((s) => s.setRotatePivot);
   const setRotateNebulae = useEditorStore((s) => s.setRotateNebulae);
-  const rotateSelection = useEditorStore((s) => s.rotateSelection);
   const [degrees, setDegrees] = useState(45);
   const t = useT();
 

@@ -5,9 +5,9 @@ import { planetPageOffers } from "../../../lib/details/planetOffers";
 import { isRingSegment } from "../../../lib/megastructures/ringWorldRemoval";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { isStar } from "../../../lib/details/starBody";
+import { addBodyAt } from "../../../store/bodyEdits";
 import { backToGalaxy } from "../../../store/commands";
 import { useDetailsStore } from "../../../store/detailsStore";
-import { useEditorStore } from "../../../store/editorStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
@@ -40,7 +40,6 @@ export function BodyMenu({
   const details = useDetailsStore((s) => s.details.get(target.system));
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
-  const addBodyAt = useEditorStore((s) => s.addBodyAt);
   const { layout, editing, frame: geometry } = useSystemGeometry(target.system);
   const locked = useSceneStore((s) => s.lockedBodies.has(target.id));
   const lockBody = useSceneStore((s) => s.lockBody);

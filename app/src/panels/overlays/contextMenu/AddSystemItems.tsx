@@ -8,13 +8,13 @@ import {
   type StarCount,
 } from "../../../lib/multiStar";
 import type { StarClassPick } from "../../../store/generatorStore";
-import { useEditorStore } from "../../../store/editorStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../store/languageStore";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { useSpecialPickerStore } from "../../../store/specialPickerStore";
 import { useStarBuilderStore } from "../../../store/starBuilderStore";
 import { useStarPickerStore } from "../../../store/starPickerStore";
+import { addRandomStarsAt, addRandomSystemAt } from "../../../store/systemAddEdits";
 import { useAddSystemPreview } from "../../useAddSystemPreview";
 import { useRegularStar } from "../../starPicker/useMoreStars";
 import { useGeneratorData, useStarData } from "../../useGeneratorData";
@@ -36,7 +36,6 @@ export function StarClassItems({
   stars: readonly StarClassPick[];
 }) {
   const t = useT();
-  const addRandomSystemAt = useEditorStore((s) => s.addRandomSystemAt);
   const menu = useMapChromeStore((s) => s.contextMenu);
   const openPicker = useStarPickerStore((s) => s.open);
   const isRegular = useRegularStar("rolled");
@@ -77,7 +76,6 @@ export function StarClassItems({
 
 /** A random system of `count` stars, with a card saying which stars it draws from and how it arranges them. */
 function RandomStarsRow({ x, y, count }: { x: number; y: number; count: StarCount }) {
-  const addRandomStarsAt = useEditorStore((s) => s.addRandomStarsAt);
   const views = useGameDataStore((s) => s.starClasses);
   const { arrangements } = useStarData();
   const lines = useTextMemo(() => {
@@ -145,7 +143,6 @@ function Rolls({
   stars: readonly StarClassPick[];
 }) {
   const t = useT();
-  const addRandomSystemAt = useEditorStore((s) => s.addRandomSystemAt);
   const menu = useMapChromeStore((s) => s.contextMenu);
   const openSpecial = useSpecialPickerStore((s) => s.openAt);
   return (

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { EditResult } from "../generated/EditResult";
 import type { SystemNode } from "../generated/SystemNode";
 import { run } from "./commands";
+import { applyOp } from "./editorEdits";
 import {
   addedNode,
   deferred,
@@ -11,16 +12,18 @@ import {
   openFixtureSave,
   withAddedSystems,
 } from "./editorFixture";
-import { canDelete } from "./editorStore";
 import { loadGameData } from "./gameDataFixture";
 import { useGalaxyStore } from "./galaxyStore";
 import { useInspectorStore } from "./inspectorStore";
 import { editResult, historyEntry } from "./fixture";
+import { isolateSelected } from "./laneEdits";
+import { nudgeSelection } from "./positionEdits";
+import { canDelete, removeSystems } from "./removalEdits";
+import { renameAddedSystem, rerollSystem } from "./systemAddEdits";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { said } from "../test/builders";
 
-const rerollSystem = mockedIpc.rerollSystem;
 const removeAddedSystems = mockedIpc.removeAddedSystems;
 
 beforeEach(async () => {
@@ -98,7 +101,7 @@ describe("deleting several added systems at once", () => {
     useInspectorStore.getState().setRoot({ ref: { kind: "system", id: 8 }, label: "Added 8" });
     removeAddedSystems.mockResolvedValueOnce(removedSixAndEight(seven));
 
-    expect(await editor().removeSystems([0, 6, 8])).toBe(true);
+    expect(await removeSystems([0, 6, 8])).toBe(true);
 
     expect(mockedIpc.confirm).toHaveBeenCalledWith("Delete 2 added systems?", {
       title: "Delete added systems",
@@ -119,11 +122,11 @@ describe("deleting several added systems at once", () => {
 
   it("sends nothing without an added system among them, or when not confirmed", async () => {
     withThreeAdded();
-    expect(await editor().removeSystems([0, 3])).toBe(false);
+    expect(await removeSystems([0, 3])).toBe(false);
     expect(mockedIpc.confirm).not.toHaveBeenCalled();
 
     mockedIpc.confirm.mockResolvedValueOnce(false);
-    expect(await editor().removeSystems([6, 8])).toBe(false);
+    expect(await removeSystems([6, 8])).toBe(false);
     expect(removeAddedSystems).not.toHaveBeenCalled();
   });
 
@@ -135,8 +138,8 @@ describe("deleting several added systems at once", () => {
     mockedIpc.applyOp.mockReturnValueOnce(removal.promise);
     removeAddedSystems.mockResolvedValueOnce(editResult());
 
-    const removing = editor().applyOp({ type: "RemoveSystem", system: 6 });
-    const bulk = editor().removeSystems([7, 8]);
+    const removing = applyOp({ type: "RemoveSystem", system: 6 });
+    const bulk = removeSystems([7, 8]);
     removal.resolve(
       editResult({
         delta: {
@@ -164,7 +167,7 @@ describe("edits queued behind others", () => {
   function holdRemovalOfSix() {
     const removal = deferred<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(removal.promise).mockResolvedValueOnce(editResult());
-    const removing = editor().applyOp({ type: "RemoveSystem", system: 6 });
+    const removing = applyOp({ type: "RemoveSystem", system: 6 });
     const land = () =>
       removal.resolve(
         editResult({
@@ -186,7 +189,7 @@ describe("edits queued behind others", () => {
   it("send a delete of one system to the id a delete ahead of it moved the system to", async () => {
     withAddedSystems();
     const { removing, land } = holdRemovalOfSix();
-    const deleting = editor().removeSystems([7]);
+    const deleting = removeSystems([7]);
     land();
     await Promise.all([removing, deleting]);
 
@@ -198,7 +201,7 @@ describe("edits queued behind others", () => {
     withAddedSystems();
     await editor().setSelection([7], "replace");
     const { removing, land } = holdRemovalOfSix();
-    const nudging = editor().nudgeSelection(1, 0);
+    const nudging = nudgeSelection(1, 0);
     land();
     await Promise.all([removing, nudging]);
 
@@ -210,7 +213,7 @@ describe("edits queued behind others", () => {
     joinBoth("lanes", [7, 3]);
     await editor().setSelection([7], "replace");
     const { removing, land } = holdRemovalOfSix();
-    const isolating = editor().isolateSelected();
+    const isolating = isolateSelected();
     land();
     await Promise.all([removing, isolating]);
 
@@ -221,10 +224,10 @@ describe("edits queued behind others", () => {
     const [, seven] = withAddedSystems();
     const removal = deferred<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(removal.promise);
-    rerollSystem.mockResolvedValueOnce(editResult());
+    mockedIpc.rerollSystem.mockResolvedValueOnce(editResult());
 
-    const removing = editor().applyOp({ type: "RemoveSystem", system: 6 });
-    const rolling = editor().rerollSystem(7);
+    const removing = applyOp({ type: "RemoveSystem", system: 6 });
+    const rolling = rerollSystem(7);
     removal.resolve(
       editResult({
         delta: {
@@ -239,8 +242,8 @@ describe("edits queued behind others", () => {
     );
     await Promise.all([removing, rolling]);
 
-    expect(rerollSystem).toHaveBeenCalledTimes(1);
-    expect(rerollSystem.mock.calls[0][0]).toBe(6);
+    expect(mockedIpc.rerollSystem).toHaveBeenCalledTimes(1);
+    expect(mockedIpc.rerollSystem.mock.calls[0][0]).toBe(6);
   });
 
   it("send nothing for a system a delete ahead of them removed", async () => {
@@ -251,26 +254,26 @@ describe("edits queued behind others", () => {
       )
       .mockResolvedValueOnce(editResult());
 
-    const removing = editor().applyOp({ type: "RemoveSystem", system: 7 });
-    const rolling = editor().rerollSystem(7);
-    const renaming = editor().renameAddedSystem(7, "Dorellion");
+    const removing = applyOp({ type: "RemoveSystem", system: 7 });
+    const rolling = rerollSystem(7);
+    const renaming = renameAddedSystem(7, "Dorellion");
 
     expect(await Promise.all([removing, rolling, renaming])).toEqual([true, false, false]);
-    expect(rerollSystem).not.toHaveBeenCalled();
+    expect(mockedIpc.rerollSystem).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
   });
 
   it("roll a reroll behind a class pick after it, leaving the build to the core", async () => {
     const [six] = withAddedSystems();
     const pick = deferred<EditResult>();
-    rerollSystem.mockReturnValueOnce(pick.promise).mockResolvedValueOnce(editResult());
+    mockedIpc.rerollSystem.mockReturnValueOnce(pick.promise).mockResolvedValueOnce(editResult());
 
-    const picking = editor().rerollSystem(6, "sc_m");
-    const rolling = editor().rerollSystem(6);
+    const picking = rerollSystem(6, "sc_m");
+    const rolling = rerollSystem(6);
     pick.resolve(editResult({ delta: { systems: [{ ...six, star_class: "sc_m" }] } }));
     await Promise.all([picking, rolling]);
 
-    expect(rerollSystem.mock.calls.map(([id, , pick]) => [id, pick])).toEqual([
+    expect(mockedIpc.rerollSystem.mock.calls.map(([id, , pick]) => [id, pick])).toEqual([
       [6, { kind: "class", star_class: "sc_m" }],
       [6, { kind: "same" }],
     ]);

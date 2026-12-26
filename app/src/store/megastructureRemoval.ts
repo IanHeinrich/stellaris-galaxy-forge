@@ -16,7 +16,7 @@ import {
 import { originOf } from "../lib/megastructures/placedRows";
 import { confirmDeletion } from "./confirmDeletion";
 import { removePlaced } from "./placedRemoval";
-import { useEditorStore } from "./editorStore";
+import { runEdit } from "./editorEdits";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 
@@ -51,7 +51,7 @@ export function deleteMegastructure(
       const where = system === null ? null : useGalaxyStore.getState().systemName(system);
       return deleteMegastructureQuestion(name, where, loss);
     },
-    apply: () => useEditorStore.getState().deleteMegastructure(id),
+    apply: async () => (await runEdit(() => ipc.deleteMegastructure(id))) !== null,
     gone: () => ({ megastructures: [id] }),
   });
 }

@@ -10,7 +10,7 @@ import { ambientObjectsOf, removeAmbientObjectOp } from "../lib/megastructures/a
 import { placedFrom, removePlacedQuestion } from "../lib/megastructures/megastructureRemoval";
 import { confirmDeletion } from "./confirmDeletion";
 import { useDetailsStore } from "./detailsStore";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useGalaxyStore } from "./galaxyStore";
 import type { GonePages } from "./inspectorStore";
 
@@ -39,7 +39,7 @@ export function removePlaced(removal: PlacedRemoval): Promise<boolean> {
       const where = system === null ? null : useGalaxyStore.getState().systemName(system);
       return removePlacedQuestion(name, where);
     },
-    apply: () => useEditorStore.getState().applyOp(removal.op),
+    apply: () => applyOp(removal.op),
     gone: removal.gone,
   });
 }

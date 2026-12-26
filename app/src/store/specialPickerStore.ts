@@ -15,12 +15,12 @@ import {
   type SpecialEntry,
 } from "../lib/specialPicks";
 import { browseSlice, type BrowseState } from "./browseSlice";
-import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, prefField } from "./prefs";
 import { latest } from "./reads";
 import { useTextMemo } from "./languageStore";
+import { addSpecialClusterAt, addSpecialSystemAt } from "./systemAddEdits";
 
 /** The Special picker, whose `highlighted` is a row's `specialKey`. */
 export interface SpecialPickerState extends BrowseState {
@@ -179,15 +179,14 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
       const { at, highlighted, extras, join, seed, roll } = get();
       const entry = shownNow();
       if (at === null || highlighted === null || entry === null) return false;
-      const editor = useEditorStore.getState();
       let added: boolean;
       switch (entry.kind) {
         case "layout":
-          added = await editor.addSpecialSystemAt(at.x, at.y, entry.pick.layout.key, extras, join);
+          added = await addSpecialSystemAt(at.x, at.y, entry.pick.layout.key, extras, join);
           break;
         case "cluster":
           if (roll?.kind !== "rolled" || clusterRefusal(roll) !== null) return false;
-          added = await editor.addSpecialClusterAt(
+          added = await addSpecialClusterAt(
             seed,
             at.x,
             at.y,

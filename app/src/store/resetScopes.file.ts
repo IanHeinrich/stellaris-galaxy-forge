@@ -4,6 +4,7 @@ import { useClassRollsStore } from "./classRollsStore";
 import { useDepositPickerStore } from "./depositPickerStore";
 import { useDigSitePickerStore } from "./digSitePickerStore";
 import { forgetReclassify } from "./editorEdits";
+import { useFeZoneFitStore } from "./feZoneEdits";
 import { useFlagPickerStore } from "./flagPickerStore";
 import { useEmpirePrecursorStore } from "./empirePrecursorStore";
 import { useEntityStore } from "./entityStore";
@@ -56,6 +57,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useSceneStore.getState().clearBodies(),
   () => usePlanetMoveStore.getState().reset(),
   () => useMegastructureAddStore.getState().cancel(),
+  () => useFeZoneFitStore.getState().cancel(),
   () => useEntityStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().clear(),
   () => useLeaderEditsStore.getState().clear(),

@@ -7,7 +7,7 @@ import type { UpdateView } from "../generated/UpdateView";
 import { confirm } from "@tauri-apps/plugin-dialog";
 import { onKnownProblemsChanged, onUpdateProgress } from "../api/events";
 import * as ipc from "../api/ipc";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { opCheckKey, useOpCheckStore } from "./opCheckStore";
 import { PREF_KEYS } from "./prefKeys";
@@ -300,7 +300,7 @@ describe("installing", () => {
 
   it("asks about an edit that was still on its way when the download ended", async () => {
     let applied: () => void = () => undefined;
-    void useEditorStore.getState().applyOp(async () => {
+    void applyOp(async () => {
       await new Promise<void>((resolve) => (applied = resolve));
       session.setState({ dirty: true });
       return null;
@@ -323,7 +323,7 @@ describe("installing", () => {
       unsubscribe();
       queueMicrotask(
         () =>
-          void useEditorStore.getState().applyOp(async () => {
+          void applyOp(async () => {
             await new Promise((resolve) => setTimeout(resolve));
             session.setState({ dirty: true });
             return null;

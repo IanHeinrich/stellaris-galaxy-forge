@@ -13,7 +13,7 @@ import {
   removeColonyQuestion,
 } from "../lib/details/planetRemoval";
 import { confirmDeletion, Unreadable } from "./confirmDeletion";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useGameDataStore } from "./gameDataStore";
 
 /** The pages of `page`'s moons; a moon that can't be read fails the read, naming it. */
@@ -39,7 +39,7 @@ export function deletePlanet(planet: number, name: string, moon: boolean): Promi
       const colonised = moons.filter((body) => body.colony !== null).length;
       return deleteQuestion(page, name, moon, colonised);
     },
-    apply: () => useEditorStore.getState().applyOp(deleteOp(planet)),
+    apply: () => applyOp(deleteOp(planet)),
     gone({ page, moons }) {
       const colonies = [page, ...moons].flatMap((body) =>
         body.colony === null ? [] : [body.colony.id],
@@ -56,7 +56,7 @@ export function removeColony(planet: number, name: string): Promise<boolean> {
     unreadable: t("status.deletion.unreadable_colony", { name }),
     read: () => ipc.getPlanetPage(planet),
     question: (page) => (page.colony === null ? null : removeColonyQuestion(page, name)),
-    apply: () => useEditorStore.getState().applyOp(removeColonyOp(planet)),
+    apply: () => applyOp(removeColonyOp(planet)),
     gone: (page) => ({ colonies: page.colony === null ? [] : [page.colony.id] }),
   });
 }

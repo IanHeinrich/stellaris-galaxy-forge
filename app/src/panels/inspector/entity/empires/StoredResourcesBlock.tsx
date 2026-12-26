@@ -8,13 +8,13 @@ import {
   storedSections,
   type StoredRow,
 } from "../../../../lib/empires/storedResources";
+import { applyOp } from "../../../../store/editorEdits";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { refKey, useInspectorStore } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/languageStore";
 import type { ResourceTarget } from "../../../../store/resourcePickerStore";
 import { EditBlock, EditNote, EditRow, TextField } from "../../../EditField";
 import { FILTER_MIN, FilterField } from "../../../parts";
-import { useApplyOp } from "../../../useApplyOp";
 import { Empty, Group } from "../../parts";
 import { EntityPicker } from "../picker/EntityPicker";
 import { ResourceIcon } from "../ResourceIcon";
@@ -35,7 +35,6 @@ function openModGroup(country: number) {
 
 function Rows({ country, held }: { country: number; held: readonly ResourceAmount[] }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const defs = useGameDataStore((s) => s.strategicResources);
   /** The resources added here, each keeping its row while the page is open. */
   const [picked, setPicked] = useState<readonly string[]>([]);

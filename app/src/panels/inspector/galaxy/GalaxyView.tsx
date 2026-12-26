@@ -5,7 +5,9 @@ import { scenarioHeaderName, seatSummary, type SeatSummary } from "../../../lib/
 import { t as text } from "../../../lib/i18n";
 import { fileName } from "../../../lib/paths";
 import { randomBypassLine } from "../../../lib/scenario/scenarioBypasses";
+import { joinIslands } from "../../../store/brushEdits";
 import { useShownBypasses } from "../../../store/bypassSelectors";
+import { applyOp } from "../../../store/editorEdits";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit, useFileSessionStore, usePaintLayer } from "../../../store/fileSessionStore";
 import { useT } from "../../../store/languageStore";
@@ -14,7 +16,6 @@ import { galaxyIslandCount, galaxyLaneCount, useGalaxyStore } from "../../../sto
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useIssuesStore } from "../../../store/issuesStore";
 import { useSetupScreen } from "../../../store/prepareStore";
-import { useApplyOp } from "../../useApplyOp";
 import { FlagsBlock } from "../flags/FlagsBlock";
 import { editsFlags } from "../../../lib/gameFlags";
 import { documentCapabilities } from "../../../lib/capabilities";
@@ -46,7 +47,6 @@ import { listed } from "../../../lib/text";
 /** One header statement as the file writes it: its key, its raw text, and the way to drop it. */
 function HeaderRow({ field }: { field: HeaderField }) {
   const t = useT();
-  const applyOp = useApplyOp();
   return (
     <div className="ins-header-row">
       <span className="k mono">{field.key}</span>
@@ -83,7 +83,6 @@ function RepeatedRow({ field }: { field: HeaderField }) {
 
 function AddHeaderRow({ header }: { header: readonly HeaderField[] }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const [key, setKey] = useState("");
   const [value, setValue] = useState("");
   const taken = key.trim() !== "" && hasHeaderKey(header, key);
@@ -135,7 +134,6 @@ function seatSummaryLine({ seats, preferred, reserved, sol, safeAi }: SeatSummar
 /** The name the game lists the scenario under, at the top of its Galaxy page. */
 function NameField({ header }: { header: readonly HeaderField[] }) {
   const t = useT();
-  const applyOp = useApplyOp();
   return (
     <>
       <div className="ins-map-name">
@@ -199,7 +197,6 @@ export function GalaxyView() {
     (s) => s.issues.find((issue) => issue.code === "header_empire_count") ?? null,
   );
   const requestFit = useEditorStore((s) => s.requestFit);
-  const joinIslands = useEditorStore((s) => s.joinIslands);
   const galaxy = useGalaxyStore((s) => s.galaxy);
   const header = useGalaxyStore((s) => s.header);
   const systems = useGalaxyStore((s) => s.systems);

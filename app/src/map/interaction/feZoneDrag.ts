@@ -1,6 +1,6 @@
 import { feDirectionLabel, feZoneRefusal } from "../../lib/scenario/feZone";
 import { t } from "../../lib/i18n";
-import { useEditorStore } from "../../store/editorStore";
+import { moveFeZone } from "../../store/feZoneEdits";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import type { MapTooltip } from "../../store/mapChromeStore";
 import type { Camera } from "../Camera";
@@ -63,9 +63,7 @@ export class FeZoneDrag {
       this.end();
       return;
     }
-    this.preview.settle(
-      useEditorStore.getState().moveFeZone(anchor, preview.direction, preview.distance),
-    );
+    this.preview.settle(moveFeZone(anchor, preview.direction, preview.distance));
   }
 
   end(): void {

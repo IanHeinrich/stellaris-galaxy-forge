@@ -12,6 +12,7 @@ import { bodyName } from "../lib/details/labels";
 import { t, type MessageRef } from "../lib/i18n";
 import { movingBodies, placementAt, refusalLine, type MovedPlanet } from "../lib/planetMove";
 import { useDetailsStore } from "./detailsStore";
+import { applyOp } from "./editorEdits";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -238,12 +239,9 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
     at?: OrbitPlacement | null,
   ): Promise<boolean> {
     if (!bodiesCanCopy()) return false;
-    const pasted = await useEditorStore
-      .getState()
-      .applyOp(() => ipc.pasteBodiesOp(to, [...copy.copies], at ?? null));
-    if (!pasted) return false;
-    if (sceneSystem() === null) await useEditorStore.getState().select(to);
-    return true;
+    return applyOp(() => ipc.pasteBodiesOp(to, [...copy.copies], at ?? null), {
+      select: () => (sceneSystem() === null ? { system: to } : null),
+    });
   }
 
   return {
@@ -345,7 +343,7 @@ export const usePlanetMoveStore = create<PlanetMoveState>((set, get) => {
 
     async move(planets, to, at) {
       let moving: number[] = [];
-      const moved = await useEditorStore.getState().applyOp(() => {
+      const moved = await applyOp(() => {
         moving = withMoons(planets);
         return ipc.planetMoveOp([...planets], to, at ?? null);
       });

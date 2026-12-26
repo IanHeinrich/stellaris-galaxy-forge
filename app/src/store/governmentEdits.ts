@@ -6,12 +6,12 @@ import * as ipc from "../api/ipc";
 import type { GovernmentView } from "../generated/GovernmentView";
 import type { Op } from "../generated/Op";
 import { pickEthic } from "../lib/empires/government";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useGameDataStore } from "./gameDataStore";
 
 /** Sends what `change` makes of country `country`'s government; `null` sends nothing. */
 function edit(country: number, change: (view: GovernmentView) => Op | null): Promise<boolean> {
-  return useEditorStore.getState().applyOp(async () => {
+  return applyOp(async () => {
     const view = await ipc.getGovernment(country);
     return view === null ? null : change(view);
   });

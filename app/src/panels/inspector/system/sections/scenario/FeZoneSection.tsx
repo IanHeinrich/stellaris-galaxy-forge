@@ -15,6 +15,12 @@ import {
 } from "../../../../../lib/scenario/feZone";
 import { useSystemName, useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
+import {
+  addFeZone,
+  resetFeLinks,
+  setFeZone,
+  unlinkFromFeZone,
+} from "../../../../../store/feZoneEdits";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useIssuesStore } from "../../../../../store/issuesStore";
@@ -63,7 +69,6 @@ export function FeZoneSection({ system }: { system: SystemNode }) {
 function NoZone({ system }: { system: SystemNode }) {
   const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
-  const addFeZone = useEditorStore((s) => s.addFeZone);
   const refusal = addFeZoneRefusal(system, systems);
   return (
     <>
@@ -84,7 +89,6 @@ function NoZone({ system }: { system: SystemNode }) {
 
 function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
   const t = useT();
-  const setFeZone = useEditorStore((s) => s.setFeZone);
   const anchor = useSystemName(system.id);
   const problems = useIssuesStore((s) => s.issues).filter((issue) =>
     issue.code === "fe_zone_overlap"
@@ -179,8 +183,6 @@ function Connections({ system }: { system: SystemNode }) {
   const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
   const select = useEditorStore((s) => s.select);
-  const unlinkFromFeZone = useEditorStore((s) => s.unlinkFromFeZone);
-  const resetFeLinks = useEditorStore((s) => s.resetFeLinks);
   const custom = takesCustomLinks(system);
   const linked = custom ? linkedTo(system, systems) : [];
   const names = useSystemNames(linked.map((l) => l.id));

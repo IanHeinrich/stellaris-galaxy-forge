@@ -7,6 +7,7 @@ import type { PlanetMoveTargets } from "../generated/PlanetMoveTargets";
 import { mockedIpc } from "../test/ipc";
 import { run, type CommandEffects } from "./commands";
 import { useDetailsStore } from "./detailsStore";
+import { applyOp } from "./editorEdits";
 import { sessionError } from "./editorFixture";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -243,7 +244,7 @@ describe("after an edit", () => {
     mockedIpc.planetMoveCheck.mockResolvedValue({ refusal: detail("x"), warnings: [] });
     await moves().checkPaste(SOL);
     mockedIpc.planetMoveTargets.mockClear();
-    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 3, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 3, x: 1, y: 1 });
     await flush();
     expect(mockedIpc.planetMoveTargets).toHaveBeenCalledWith([EARTH, MARS]);
     expect(moves().checks.size).toBe(0);
@@ -256,7 +257,7 @@ describe("after an edit", () => {
     mockedIpc.planetMoveTargets.mockResolvedValue(
       targets([EARTH, MARS], { systems: [{ system: SOL, warnings: [] }] }),
     );
-    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 3, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 3, x: 1, y: 1 });
     await flush();
     expect(moves().cut).toBeNull();
   });

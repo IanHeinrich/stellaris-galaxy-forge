@@ -2,10 +2,11 @@ import { Fragment, useEffect } from "react";
 import type { HeaderField } from "../../../generated/HeaderField";
 import { issueMessage, type AppIssue } from "../../../lib/issues";
 import type { MessageKey } from "../../../lib/i18n";
-import { useEditorStore } from "../../../store/editorStore";
+import { applyOp } from "../../../store/editorEdits";
+import { useFeZoneFitStore } from "../../../store/feZoneEdits";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import { updateEmpireCounts } from "../../../store/headerEdits";
 import { useT } from "../../../store/languageStore";
-import { useApplyOp } from "../../useApplyOp";
 import { Section } from "../parts";
 import {
   LOAD_SHAPES_HINT,
@@ -23,7 +24,6 @@ import { BoundCells, ScalarCell } from "./SetupCells";
 
 function SetupRow({ view }: { view: SetupView }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const { row } = view;
   return (
     <>
@@ -43,7 +43,6 @@ function SetupRow({ view }: { view: SetupView }) {
 /** The shapes the header names, one checkbox each. */
 function ShapesRow({ header }: { header: readonly HeaderField[] }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const ready = useGameDataStore((s) => s.status === "ready");
   const shapes = useGameDataStore((s) => s.galaxyShapes);
   // Reading the install again once game data is ready is what fills the list in.
@@ -84,7 +83,6 @@ function ShapesRow({ header }: { header: readonly HeaderField[] }) {
 /** The validator's word on the header's empire counts, and the button that rewrites them. */
 function EmpireCounts({ issue }: { issue: AppIssue }) {
   const t = useT();
-  const updateEmpireCounts = useEditorStore((s) => s.updateEmpireCounts);
   return (
     <>
       <div className="ins-warn">{issueMessage(issue)}</div>
@@ -104,7 +102,7 @@ function EmpireCounts({ issue }: { issue: AppIssue }) {
 /** The button that asks how many of the mod's automatic zones to place, spread across the map. */
 function FeZoneFit() {
   const t = useT();
-  const promptFeZoneFit = useEditorStore((s) => s.promptFeZoneFit);
+  const promptFeZoneFit = useFeZoneFitStore((s) => s.ask);
   return (
     <div className="ins-actions">
       <button

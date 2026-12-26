@@ -3,7 +3,7 @@ import { onKnownProblemsChanged, onUpdateProgress } from "../api/events";
 import * as ipc from "../api/ipc";
 import type { UpdateProgress } from "../generated/UpdateProgress";
 import type { UpdateView } from "../generated/UpdateView";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useKnownProblemsStore } from "./knownProblemsStore";
 import { useOpCheckStore } from "./opCheckStore";
@@ -81,7 +81,7 @@ async function readyToClose(): Promise<boolean> {
   // The dialog has to mount first: it takes the focus, and a field that loses it commits its text.
   await new Promise((resolve) => setTimeout(resolve));
   // An edit that builds no op changes nothing, and lands after every edit queued before it.
-  await useEditorStore.getState().applyOp(() => null);
+  await applyOp(() => null);
   do {
     await saveSettled();
     if (!(await useFileSessionStore.getState().confirmDiscard())) return false;

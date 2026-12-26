@@ -1,8 +1,7 @@
 /** Surveying bodies for a save empire and revealing systems to it; each whole-galaxy edit is one undo step. */
 import * as ipc from "../api/ipc";
 import type { Op } from "../generated/Op";
-import { withTrackedSystems } from "./editorEdits";
-import { useEditorStore } from "./editorStore";
+import { withTrackedSystems, applyOp } from "./editorEdits";
 import { useGalaxyStore } from "./galaxyStore";
 
 const everySystem = () => [...useGalaxyStore.getState().systems.keys()];
@@ -10,7 +9,7 @@ const everySystem = () => [...useGalaxyStore.getState().systems.keys()];
 /** Surveys save body `body` for `country`, or takes its survey off. */
 export function surveyBody(country: number, body: number, surveyed: boolean): Promise<boolean> {
   const op = { type: "SetSurveyed", country, body, surveyed } as const;
-  return useEditorStore.getState().applyOp(op);
+  return applyOp(op);
 }
 
 /**
@@ -22,7 +21,7 @@ function applyToSystems(
   build: (ids: number[]) => Op | Promise<Op>,
 ): Promise<boolean> {
   return withTrackedSystems(systems, (tracked) =>
-    useEditorStore.getState().applyOp(() => {
+    applyOp(() => {
       const ids = tracked.flatMap((t) => t.id ?? []);
       return ids.length === 0 ? null : build(ids);
     }),
@@ -39,7 +38,7 @@ export function surveySystems(
 }
 
 export function surveyGalaxy(country: number): Promise<boolean> {
-  return useEditorStore.getState().applyOp(() => ipc.surveyOp(country, everySystem(), true));
+  return applyOp(() => ipc.surveyOp(country, everySystem(), true));
 }
 
 /** Makes `country` have visited each of `systems`. */
@@ -52,7 +51,5 @@ export function revealSystems(country: number, systems: readonly number[]): Prom
 }
 
 export function revealGalaxy(country: number): Promise<boolean> {
-  return useEditorStore
-    .getState()
-    .applyOp(() => ({ type: "AddVisitedSystems", country, systems: everySystem() }));
+  return applyOp(() => ({ type: "AddVisitedSystems", country, systems: everySystem() }));
 }

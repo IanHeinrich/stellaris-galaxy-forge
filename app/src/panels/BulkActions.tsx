@@ -1,8 +1,10 @@
 import { clanMenuItem, nextFreeClan } from "../lib/scenario/marauder";
 import { useWormholePairAction } from "../store/bypassSelectors";
-import { useEditorStore } from "../store/editorStore";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { useT } from "../store/languageStore";
+import { makeMarauderClan } from "../store/marauderEdits";
+import { swapSystems } from "../store/positionEdits";
+import { linkWormholePair, unlinkWormholePair } from "../store/wormholeEdits";
 import { useArrange } from "./useSelectionActions";
 import "./panels.css";
 
@@ -81,7 +83,6 @@ export function MarauderClanButton({
   dismiss,
   itemRole,
 }: BulkHost & { ids: readonly number[]; className?: string }) {
-  const makeMarauderClan = useEditorStore((s) => s.makeMarauderClan);
   const systems = useGalaxyStore((s) => s.systems);
   const item = clanMenuItem(ids, systems, nextFreeClan(systems));
   return (
@@ -114,8 +115,6 @@ export function WormholePairButton({
   dismiss,
   itemRole,
 }: BulkHost & { a: number; b: number; className?: string }) {
-  const linkWormholePair = useEditorStore((s) => s.linkWormholePair);
-  const unlinkWormholePair = useEditorStore((s) => s.unlinkWormholePair);
   const t = useT();
   const action = useWormholePairAction(a, b);
   if (action === null) return null;
@@ -144,7 +143,6 @@ export function SwapSystemsButton({
   itemRole,
 }: BulkHost & { a: number; b: number; className?: string }) {
   const t = useT();
-  const swapSystems = useEditorStore((s) => s.swapSystems);
   return (
     <button
       type="button"
