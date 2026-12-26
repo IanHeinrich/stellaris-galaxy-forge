@@ -130,6 +130,8 @@ pub(crate) mod country {
         after: &[keys::TRADE_CONVERSIONS],
         before: &[],
     });
+    /// The sectors it has.
+    pub(crate) const SECTORS: List = List::goes(Place::last(keys::OWNED)).inside(&[keys::SECTORS]);
     pub(crate) const OWNED_ARMIES: List = List::stays(Place {
         key: keys::OWNED_ARMIES,
         after: &[],
@@ -205,6 +207,8 @@ pub(crate) mod other {
 
     /// A construction queue's.
     pub(crate) const QUEUE_ITEMS: List = List::goes(Place::last(keys::ITEMS));
+    /// The fleets on their way to merge into a fleet.
+    pub(crate) const INCOMING_MERGES: List = List::goes(Place::last(keys::INCOMING_MERGES));
     /// A sector's.
     pub(crate) const SECTOR_SYSTEMS: List = List::stays(Place::last(keys::SYSTEMS));
     /// A waystation network's.

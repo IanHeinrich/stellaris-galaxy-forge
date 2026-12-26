@@ -13,14 +13,20 @@
 
 use std::collections::BTreeMap;
 
+use memchr::memmem::Finder;
+
 use crate::NULL_ID;
 use crate::document::Document;
-use crate::format::save::added::{rows, rows_where};
+use crate::format::save::added::rows_where;
 use crate::format::save::planet_system;
-use crate::format::save::read::table_rows::{IdLines, is_live, live, live_where, some_id};
+use crate::format::save::read::holders::Holders;
+use crate::format::save::read::table_rows::{IdLines, is_live, live};
+use crate::format::save::write::empires::holdings::CountryHoldings;
+use crate::format::save::write::empires::sectors;
 use crate::format::save::write::fleets::fleet_teardown::{
-    Dead, FleetTeardown, leave_networks, leave_sites, leave_systems, networks, ships_of,
+    Dead, FleetTeardown, leave_networks, networks, ships_of,
 };
+use crate::format::save::write::fleets::rifts::{self, leave_sites};
 use crate::format::save::write::fleets::standing_fleets::named_fleet;
 use crate::format::save::write::id_list::{items, unlist};
 use crate::format::save::write::lists;
@@ -41,14 +47,15 @@ use crate::validate::links::Table;
 /// countries' lists. A colony aboard goes as `RemoveColony` takes one. The fleet leaves its
 /// system's `fleet_presence`, its ships `aura_presence` and `ftl_inhibitor_presence` and the colony
 /// `ship_colonies`, and a dig site or an astral rift it works holds no fleet, a rift still being
-/// explored keeping its progress for the next explorer. A starbase whose station is one of the
-/// ships goes too, with its queues, as the game removes an outpost: out of waystation networks and
-/// out of the system's `starbases`, where the first place holds the null id and `previous_owner`
-/// its owner. A body the fleet was the station or the starbase of loses `orbital_defence` or
-/// `shipclass_orbital_station` and, when it has no colony and no other station, its controller. A
-/// leader who goes leaves what `RemoveLeader` takes one from. An astral rift it was the station of
-/// loses its station and its owner. The owner, a guardian's country included, other fleets' orders,
-/// those orbiting the starbase and saved event targets are left for the game.
+/// explored keeping its progress for the next explorer. No fleet waits for it to merge. A starbase
+/// whose station is one of the ships goes too, with its queues, as the game removes an outpost: out
+/// of waystation networks and out of the system's `starbases`, where the first place holds the null
+/// id and `previous_owner` its owner. A body the fleet was the station or the starbase of loses
+/// `orbital_defence` or `shipclass_orbital_station` and, when it has no colony and no other
+/// station, its controller. A leader who goes leaves what `RemoveLeader` takes one from. An astral
+/// rift it was the station of loses its station and its owner. The owner, a guardian's country
+/// included, other fleets' orders, those orbiting the starbase and saved event targets are left for
+/// the game.
 pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Message, OpError> {
     let doc = &s.doc;
     let found = live(doc, Table::Fleet, fleet)?.ok_or(OpError::UnknownEntity {
@@ -100,7 +107,7 @@ impl FleetDeletion {
         let mut starbases = Vec::new();
         let mut dead = Vec::new();
         for &fleet in &fleets {
-            match StarbaseTeardown::of_fleet(doc, fleet)? {
+            match StarbaseTeardown::of_fleet(s, fleet)? {
                 Some(starbase) => {
                     dead.extend_from_slice(&starbase.dead);
                     starbases.push((fleet, starbase));
@@ -141,14 +148,15 @@ impl FleetDeletion {
 
     /// Write the deletion. Returns the bodies whose controller went with their station.
     pub(crate) fn write(&self, plan: &mut Plan, s: &Session) -> Result<Vec<u32>, OpError> {
-        let aboard = (self.with.ships.as_slice(), &*self.with.colonies());
-        leave_systems(plan, s, &self.fleets, aboard, None)?;
+        let presence = self.with.presence(&self.fleets);
+        presence.go(plan, s, None)?;
+        sectors::lose(plan, s, &presence.colonies, None)?;
         self.write_beside(plan, s, None)
     }
 
-    /// [`Self::write`] but for the lists of the systems the fleets stand in, which the caller
-    /// writes. The system of a starbase keeps its owner as `previous_owner`, unless that is
-    /// `country`, which goes too.
+    /// [`Self::write`] but for the lists of the systems the fleets stand in and the sectors, which
+    /// the caller writes. The system of a starbase keeps its owner as `previous_owner`, unless that
+    /// is `country`, which goes too.
     pub(crate) fn write_beside(
         &self,
         plan: &mut Plan,
@@ -162,7 +170,7 @@ impl FleetDeletion {
             leave_sites(plan, s, fleet)?;
         }
         let freed = leave_bodies(plan, doc, &self.fleets, &[])?;
-        leave_rifts(plan, doc, &self.fleets)?;
+        rifts::lose_stations(plan, doc, &self.fleets)?;
         let owned: BTreeMap<u32, Option<u32>> = self
             .starbases
             .iter()
@@ -189,55 +197,39 @@ pub(crate) fn leave_bodies(
 ) -> Result<Vec<u32>, OpError> {
     const STATIONS: [&str; 2] = [keys::ORBITAL_DEFENCE, keys::SHIPCLASS_ORBITAL_STATION];
     let goes = |station: Option<u32>| station.is_some_and(|id| fleets.contains(&id));
-    let lines = STATIONS.map(|key| IdLines::new(key, fleets));
+    // One fleet's id is looked for once, under any key, since the planets are long to read through.
+    let keys: &[&str] = match fleets {
+        [_] => &[""],
+        _ => &STATIONS,
+    };
+    let lines: Vec<IdLines> = keys.iter().map(|key| IdLines::new(key, fleets)).collect();
     let bodies = rows_where(doc, Table::Planet, |bytes| {
         lines.iter().any(|lines| lines.found_in(bytes))
     })?;
     let mut freed = Vec::new();
     for body in bodies {
-        let stations = STATIONS.map(|key| some_id(&body.node, key, body.src));
+        let held = Holders::of(doc, &body.node, body.src);
+        let stations = [held.defence, held.station];
         if but.contains(&body.id) || !stations.into_iter().any(goes) {
             continue;
         }
         let system = planet_system(&body.node, body.src, body.id)?;
-        let kept = some_id(&body.node, keys::OWNER, body.src).is_some()
-            || stations.into_iter().flatten().any(|id| !goes(Some(id)));
-        let controller = some_id(&body.node, keys::CONTROLLER, body.src).filter(|_| !kept);
+        let kept = held.owner.is_some() || stations.into_iter().flatten().any(|id| !goes(Some(id)));
         let edit = plan.edit_planet(doc, body.id, system)?;
         for (key, station) in STATIONS.into_iter().zip(stations) {
             if goes(station) {
                 remove(edit, key)?;
             }
         }
-        if let Some(country) = controller {
+        if let Some(country) = held.controller.filter(|_| !kept) {
             remove(edit, keys::CONTROLLER)?;
             freed.push(body.id);
             if is_live(doc, Table::Country, country)? {
-                let edit = country_edit(plan, doc, country)?;
-                unlist(edit, &lists::country::CONTROLLED_PLANETS, &[body.id])?;
+                CountryHoldings::planets(&[body.id]).leave(country_edit(plan, doc, country)?)?;
             }
         }
     }
     Ok(freed)
-}
-
-/// Leave each astral rift one of `fleets` is the station of with no station and no owner, who
-/// holds a rift only through its station.
-pub(crate) fn leave_rifts(plan: &mut Plan, doc: &Document, fleets: &[u32]) -> Result<(), OpError> {
-    const STATION: &str = keys::SHIPCLASS_ORBITAL_STATION;
-    let lines = IdLines::new(STATION, fleets);
-    let rifts = live_where(
-        doc,
-        Table::Rift,
-        |bytes| lines.found_in(bytes),
-        |rift, src| some_id(rift, STATION, src).is_some_and(|id| fleets.contains(&id)),
-    )?;
-    for (_, rift) in rifts {
-        let edit = plan.edit_record(doc, rift.anchor)?;
-        edit.set_scalar(&[keys::OWNER], NULL_ID.to_string())?;
-        edit.set_scalar(&[STATION], NULL_ID.to_string())?;
-    }
-    Ok(())
 }
 
 /// Take the statement `key` out, when there is one.
@@ -262,7 +254,11 @@ pub(crate) fn leave_starbases(
     if owned.is_empty() {
         return Ok(());
     }
-    for system in rows(doc, Table::System)? {
+    let ids: Vec<Finder> = (owned.keys())
+        .map(|id| Finder::new(&id.to_string()).into_owned())
+        .collect();
+    let named = |bytes: &[u8]| ids.iter().any(|id| id.find(bytes).is_some());
+    for system in rows_where(doc, Table::System, named)? {
         let starbases = read::ids(&system.node, keys::STARBASES, system.src);
         let (first, rest) = match starbases.split_first() {
             Some((first, rest)) => (owned.get(first), rest),

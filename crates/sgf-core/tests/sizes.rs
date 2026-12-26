@@ -206,19 +206,9 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "Writes one new system; the checks of what was asked for can move out.",
     ),
     (
-        "crates/sgf-core/src/format/save/write/map/delete_system.rs",
-        600,
-        FIRST_DAY,
-    ),
-    (
         "crates/sgf-core/src/format/save/write/map/system_owner.rs",
         700,
         "One edit; what an empire holds in the system can move out, leaving the plan of the change.",
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/teardown.rs",
-        700,
-        FIRST_DAY,
     ),
     ("crates/sgf-core/src/keys.rs", 600, FIRST_DAY),
     (

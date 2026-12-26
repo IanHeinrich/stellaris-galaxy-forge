@@ -143,11 +143,6 @@ const WRITER_IMPORTS: &[(&str, &str, &str)] = &[
         "a value copied from the game",
     ),
     (
-        "crates/sgf-core/src/ops/mod.rs",
-        "bodies::planet_class",
-        "`colony_loss` is a read to move to `read/`",
-    ),
-    (
         "crates/sgf-core/src/session/save.rs",
         "megastructures::add_megastructure",
         "words the batch an add goes in",

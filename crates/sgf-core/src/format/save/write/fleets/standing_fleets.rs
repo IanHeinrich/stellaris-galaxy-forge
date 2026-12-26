@@ -10,10 +10,10 @@ use crate::emit::coord;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Row, rows_containing, rows_where};
 use crate::format::save::galaxy::fleets::{IDLE, position, record};
-use crate::format::save::read::colony::colony_of;
-use crate::format::save::read::table_rows::{IdLines, live, some_ids};
+use crate::format::save::read::table_rows::{IdLines, live};
 use crate::format::save::write::fleets::move_fleet::stand_down;
-use crate::format::save::write::id_list::{append, held, unlist};
+use crate::format::save::write::fleets::presence::{Listed, Presence};
+use crate::format::save::write::id_list::{append, unlist};
 use crate::format::save::write::lists;
 use crate::format::save::write::teardown::StarbaseTeardown;
 use crate::format::save::{entity, entity_at, system_statement};
@@ -273,36 +273,15 @@ pub(crate) fn move_fleets(
     [from, to]: [u32; 2],
     step: (f64, f64),
 ) -> Result<(), OpError> {
-    let mut ships = Vec::new();
-    let mut colonies = Vec::new();
     for &fleet in fleets {
         move_fleet(plan, s, fleet, [from, to], Some(step))?;
-        let Some(found) = live(&s.doc, Table::Fleet, fleet)? else {
-            continue;
-        };
-        for ship in some_ids(&found.node, keys::SHIPS, found.src) {
-            ships.push(ship);
-            if let Some(ship) = live(&s.doc, Table::Ship, ship)? {
-                colonies.extend(colony_of(&s.doc, &ship.node, ship.src));
-            }
-        }
     }
-    let edit = plan.edit(&s.doc, from)?;
-    unlist(edit, &lists::system::FLEET_PRESENCE, fleets)?;
-    let edit = plan.edit(&s.doc, to)?;
-    append(edit, &lists::system::FLEET_PRESENCE, fleets)?;
-    for (list, moving) in [
-        (&lists::system::AURA_PRESENCE, &ships),
-        (&lists::system::FTL_INHIBITOR_PRESENCE, &ships),
-        (&lists::system::SHIP_COLONIES, &colonies),
-    ] {
-        let edit = plan.edit(&s.doc, from)?;
-        let mut here = held(edit, list)?;
-        here.retain(|id| moving.contains(id));
-        unlist(edit, list, &here)?;
-        append(plan.edit(&s.doc, to)?, list, &here)?;
-    }
-    Ok(())
+    let left = Presence::of(&s.doc, fleets)?.leave(plan.edit(&s.doc, from)?)?;
+    let joining = Listed {
+        fleets: fleets.to_vec(),
+        ..left
+    };
+    joining.join(plan.edit(&s.doc, to)?)
 }
 
 /// Shift by its body's step the `coordinate` of every fleet's

@@ -20,9 +20,7 @@ pub(crate) fn take_out(
 ) -> Result<(), OpError> {
     let subject = Subject::Record(anchor);
     match alloc::tombstone_id(id) {
-        before if before != id => {
-            plan.replace(doc, subject, anchor, tombstoned(doc, anchor, before)?)
-        }
+        before if before != id => tombstone(plan, doc, subject, anchor, before),
         _ => plan.erase(doc, subject, anchor),
     }
 }
@@ -37,18 +35,25 @@ pub(crate) struct Gone<'a> {
     pub(crate) bypasses: &'a [u32],
 }
 
-/// The bytes at `anchor` with the statement they hold made entity `id`'s tombstone, the
-/// whitespace around it kept.
-pub(crate) fn tombstoned(doc: &Document, anchor: Anchor, id: u32) -> Result<Vec<u8>, OpError> {
+/// Make the statement at `anchor`, which stands for `subject`, entity `id`'s tombstone, over
+/// whatever was planned in it, and keep the whitespace around it.
+pub(crate) fn tombstone(
+    plan: &mut Plan,
+    doc: &Document,
+    subject: Subject,
+    anchor: Anchor,
+    id: u32,
+) -> Result<(), OpError> {
     let current = doc.current(anchor)?;
     let span = alloc::statement_span(current)
-        .ok_or_else(|| Subject::Record(anchor).parse_error(0, "no statement stands there"))?;
-    Ok([
+        .ok_or_else(|| subject.parse_error(0, "no statement stands there"))?;
+    let bytes = [
         &current[..span.start],
         alloc::tombstone(id).as_bytes(),
         &current[span.end..],
     ]
-    .concat())
+    .concat();
+    plan.supersede(doc, subject, anchor, bytes)
 }
 
 /// The edit for country `country`.
@@ -74,21 +79,19 @@ pub(crate) fn tombstone_planets(
     precursor_marks::forget_planets(plan, doc, bodies);
     for &id in bodies {
         let anchor = planet_statement(doc, id)?.ok_or(OpError::UnknownPlanet(id))?;
-        let bytes = tombstoned(doc, anchor, id)?;
-        plan.replace(doc, Subject::Planet { id, system }, anchor, bytes)?;
+        tombstone(plan, doc, Subject::Planet { id, system }, anchor, id)?;
     }
     Ok(())
 }
 
-/// Write each of `dead` as its tombstone, over whatever was planned in it.
+/// [`tombstone`] each of `dead`.
 pub(crate) fn tombstone_all(
     plan: &mut Plan,
     doc: &Document,
     dead: &[(Table, u32, Anchor)],
 ) -> Result<(), OpError> {
     for &(_, id, anchor) in dead {
-        let bytes = tombstoned(doc, anchor, id)?;
-        plan.supersede(doc, Subject::Record(anchor), anchor, bytes)?;
+        tombstone(plan, doc, Subject::Record(anchor), anchor, id)?;
     }
     Ok(())
 }

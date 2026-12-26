@@ -3,19 +3,18 @@
 
 use std::collections::BTreeMap;
 
-use crate::NULL_ID;
-use crate::cst::Node;
 use crate::document::Document;
-use crate::format::save::galaxy::fleets::position;
-use crate::format::save::read::table_rows::{Found, IdLines, live, live_where, some_id};
+use crate::format::save::read::table_rows::{live, live_where, some_id};
+use crate::format::save::write::empires::holdings::CountryHoldings;
+use crate::format::save::write::fleets::presence::Presence;
 use crate::format::save::write::fleets::standing_fleets::fleet_owners;
 use crate::format::save::write::id_list::unlist;
 use crate::format::save::write::leaders::leave_post::{drop_leaders, leaders, ship_leaders};
 use crate::format::save::write::lists;
 use crate::format::save::write::table_rows::{country_edit, tombstone_all};
-use crate::format::save::write::teardown::{Teardown, unlist_fleet};
+use crate::format::save::write::teardown::Teardown;
 use crate::keys;
-use crate::ops::{Edit, OpError, Plan};
+use crate::ops::{OpError, Plan};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
@@ -63,7 +62,7 @@ impl FleetTeardown {
             let fleet = live(doc, Table::Ship, ship)?
                 .and_then(|found| some_id(&found.node, keys::FLEET, found.src));
             let owner = fleet.and_then(|fleet| owners.get(&fleet).copied());
-            colonies.extend(Teardown::aboard(doc, ship, owner)?);
+            colonies.extend(Teardown::aboard(s, ship, owner)?);
         }
         let mut theirs = colonies_armies.to_vec();
         theirs.extend(colonies.iter().flat_map(|colony| &colony.armies));
@@ -96,6 +95,15 @@ impl FleetTeardown {
         self.colonies.len()
     }
 
+    /// `fleets`, which go, with the ships and the colonies aboard as their systems list them.
+    pub(crate) fn presence(&self, fleets: &[u32]) -> Presence {
+        Presence {
+            fleets: fleets.to_vec(),
+            ships: self.ships.clone(),
+            colonies: self.colonies(),
+        }
+    }
+
     /// The colonies aboard, which their system lists in `ship_colonies`.
     pub(crate) fn colonies(&self) -> Vec<u32> {
         self.colonies.iter().map(|colony| colony.colony).collect()
@@ -114,8 +122,12 @@ impl FleetTeardown {
     /// of the countries' lists. The fleets' and ships' own tombstones are the caller's.
     pub(crate) fn write(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
         let doc = &s.doc;
+        let mut owned: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
         for (&fleet, &owner) in &self.owners {
-            unlist_fleet(country_edit(plan, doc, owner)?, fleet)?;
+            owned.entry(owner).or_default().push(fleet);
+        }
+        for (owner, fleets) in owned {
+            CountryHoldings::fleets(&fleets).leave(country_edit(plan, doc, owner)?)?;
         }
         for &(dead, _) in &self.templates {
             tombstone_all(plan, doc, &[dead])?;
@@ -127,12 +139,11 @@ impl FleetTeardown {
                 &ids,
             )?;
         }
-        for &(dead, owner) in &self.carried {
+        for &(dead, _) in &self.carried {
             tombstone_all(plan, doc, &[dead])?;
-            if let Some(owner) = owner {
-                let edit = country_edit(plan, doc, owner)?;
-                unlist(edit, &lists::country::OWNED_ARMIES, &[dead.1])?;
-            }
+        }
+        for (owner, armies) in by_owner(&self.carried) {
+            CountryHoldings::armies(&armies).leave(country_edit(plan, doc, owner)?)?;
         }
         let going = self.colonies();
         for colony in &self.colonies {
@@ -190,87 +201,12 @@ fn carried(
     Ok(carried)
 }
 
-/// Take `fleets`, and the ships and the colonies `aboard` them, out of the lists of the systems
-/// the fleets stand in. The lists of system `but` are left to a caller that writes them itself.
-pub(crate) fn leave_systems(
-    plan: &mut Plan,
-    s: &Session,
-    fleets: &[u32],
-    (ships, colonies): (&[u32], &[u32]),
-    but: Option<u32>,
-) -> Result<(), OpError> {
-    let doc = &s.doc;
-    let mut standing: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
-    for &fleet in fleets {
-        if let Some((system, _)) = position(doc, fleet)
-            && Some(system) != but
-            && s.graph.systems.contains_key(&system)
-        {
-            standing.entry(system).or_default().push(fleet);
-        }
-    }
-    for (system, fleets) in standing {
-        let edit = plan.edit(doc, system)?;
-        unlist(edit, &lists::system::FLEET_PRESENCE, &fleets)?;
-        unlist(edit, &lists::system::AURA_PRESENCE, ships)?;
-        unlist(edit, &lists::system::FTL_INHIBITOR_PRESENCE, ships)?;
-        unlist(edit, &lists::system::SHIP_COLONIES, colonies)?;
-    }
-    Ok(())
-}
-
 /// The ships among `dead`.
 pub(crate) fn ships_of<'d>(dead: impl IntoIterator<Item = &'d Dead>) -> Vec<u32> {
     dead.into_iter()
         .filter(|(table, _, _)| *table == Table::Ship)
         .map(|&(_, id, _)| id)
         .collect()
-}
-
-/// The `status` of an astral rift no fleet explores, whatever chapters are behind it.
-const WAITING: &str = "waiting_for_explorer";
-/// The statuses of an astral rift a fleet is exploring.
-const EXPLORING: [&str; 2] = ["in_progress", "event_choice"];
-
-/// Write the null id over fleet `fleet` in the dig site it excavates and the astral rift it
-/// explores. A rift it was still exploring keeps its progress and waits for another explorer.
-pub(crate) fn leave_sites(plan: &mut Plan, s: &Session, fleet: u32) -> Result<bool, OpError> {
-    let doc = &s.doc;
-    let mut left = false;
-    for (table, key) in [
-        (Table::Site, keys::EXCAVATOR_FLEET),
-        (Table::Rift, keys::EXPLORER_FLEET),
-    ] {
-        let lines = IdLines::new(key, &[fleet]);
-        let named: Vec<(u32, Found<'_>)> = live_where(
-            doc,
-            table,
-            |bytes| lines.found_in(bytes),
-            |row, src| read::scalar_u32(row, key, src) == Some(fleet),
-        )?;
-        for (_, found) in named {
-            let edit = plan.edit_record(doc, found.anchor)?;
-            edit.set_scalar(&[key], NULL_ID.to_string())?;
-            if table == Table::Rift && explored(&found.node, found.src) {
-                stop_exploring(edit)?;
-            }
-            left = true;
-        }
-    }
-    Ok(left)
-}
-
-/// Whether a fleet is exploring astral rift `rift`.
-pub(crate) fn explored(rift: &Node, src: &[u8]) -> bool {
-    read::scalar(rift, keys::STATUS, src).is_some_and(|status| EXPLORING.contains(&status))
-}
-
-/// Take the leader and the country off an astral rift, which waits for another explorer. Its
-/// `explorer_fleet` is the caller's.
-pub(crate) fn stop_exploring(edit: &mut Edit) -> Result<(), OpError> {
-    edit.set_scalar(&[keys::LEADER], NULL_ID.to_string())?;
-    edit.set_scalar(&[keys::EXPLORER], NULL_ID.to_string())?;
-    edit.set_scalar(&[keys::STATUS], WAITING.to_owned())
 }
 
 /// The waystation networks, which no op but a deletion writes, listing one of `starbases`.
