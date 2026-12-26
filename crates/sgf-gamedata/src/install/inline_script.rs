@@ -261,6 +261,27 @@ fn conditionals(text: &[u8], params: &[(&str, Cow<str>)]) -> Vec<u8> {
     out
 }
 
+/// The key of `siblings[at]`. The lexer ends a scalar before a `?`, so `owner? = { … }`, for a
+/// scope that may not exist, is a bare `owner` and then a statement keyed `?`: its key is
+/// `owner`, as the `?` changes nothing about where the scope leads.
+pub(crate) fn key_at<'s>(siblings: &[Node], at: usize, src: &'s [u8]) -> Option<&'s str> {
+    let scope = || {
+        let bare = siblings[..at].last().filter(|bare| bare.key.is_none())?;
+        bare.scalar_str(src)
+    };
+    let key = siblings[at].key_str(src)?;
+    match may_not_exist(&siblings[at], src) {
+        true => scope().or(Some(key)),
+        false => Some(key),
+    }
+}
+
+/// Whether `node` is the block of a scope written with the `?` of one that may not exist, as
+/// [`key_at`] says, which makes its key a scope whatever it is.
+pub(crate) fn may_not_exist(node: &Node, src: &[u8]) -> bool {
+    node.key_str(src) == Some("?")
+}
+
 /// The children of `node` its conditional blocks keep, as [`substitute`] keeps their text: in
 /// a script parsed before its parameters are put in, a block's `[[NAME]` and its `]` stand as
 /// keyless statements around the statements it holds. `[[!NAME]` parses as two, `[[` and
@@ -312,6 +333,8 @@ pub(crate) fn kept_children<'n, K: AsRef<str>, V>(
         if on && !only_brackets {
             kept.push(Kept {
                 node: child,
+                siblings: children,
+                at,
                 closes,
             });
         }
@@ -323,11 +346,19 @@ pub(crate) fn kept_children<'n, K: AsRef<str>, V>(
 /// A statement a conditional block keeps.
 pub(crate) struct Kept<'n> {
     pub node: &'n Node,
+    /// The statements it stands among, and its place there.
+    siblings: &'n [Node],
+    at: usize,
     /// How many `]` closing conditional blocks end its value, which are no part of it.
     pub closes: usize,
 }
 
 impl<'n> Kept<'n> {
+    /// Its key, as [`key_at`] reads it.
+    pub(crate) fn key<'s>(&self, src: &'s [u8]) -> Option<&'s str> {
+        key_at(self.siblings, self.at, src)
+    }
+
     /// Its scalar value without the brackets that close blocks.
     pub(crate) fn value<'s>(&self, src: &'s [u8]) -> Option<&'s str> {
         let text = self.node.scalar_str(src)?;

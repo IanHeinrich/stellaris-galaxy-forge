@@ -401,6 +401,51 @@ fn a_construction_says_what_it_does_not_write_apart_from_what_it_cannot_tell() {
     }
 }
 
+/// A scope written `fromfrom.planet? = { … }`, which may not exist, leads where it does without
+/// the `?`.
+#[test]
+fn a_construction_follows_a_scope_that_may_not_exist() {
+    let (_dir, gd) = common::hand_written(&[(
+        "common/megastructures/mod.txt",
+        "mod_lens = {
+	on_build_complete = {
+		fromfrom.planet? = {
+			limit = { solar_system? = { has_star_flag = mod_lit } }
+			add_modifier = { modifier = mod_lens_mod days = -1 }
+		}
+		from? = { change_variable = { which = mod_lenses value = 1 } }
+		mod_place? = { add_modifier = { modifier = mod_elsewhere days = -1 } }
+	}
+}
+",
+    )]);
+    let lens = &gd
+        .megastructures
+        .get("mod_lens")
+        .expect("mod_lens")
+        .construction;
+    let steps: Vec<String> = lens.steps.iter().map(|step| format!("{step:?}")).collect();
+    assert_eq!(steps.len(), 2, "{steps:#?}");
+    assert!(
+        steps[0].contains(r#"Host("#) && steps[0].contains("mod_lens_mod"),
+        "{steps:#?}"
+    );
+    assert!(
+        steps[0].contains(r#"Scoped("solar_system", "#),
+        "{steps:#?}"
+    );
+    assert!(
+        steps[1].contains("on: Owner") && steps[1].contains("mod_lenses"),
+        "{steps:#?}"
+    );
+    let unfollowed: Vec<&str> = lens.unfollowed.iter().map(|u| u.what.as_str()).collect();
+    assert_eq!(
+        unfollowed,
+        [r#"mod_lens: AddModifier { modifier: "mod_elsewhere", days: -1 } on mod_place"#],
+        "a scope the walk does not know is no effect"
+    );
+}
+
 /// A mod's ruin takes the placement of the type a scripted effect spawns it in place of,
 /// though their keys share no stem.
 #[test]

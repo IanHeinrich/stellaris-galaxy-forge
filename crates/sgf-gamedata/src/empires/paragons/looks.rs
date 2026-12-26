@@ -7,7 +7,7 @@ use sgf_core::session::Session;
 use sgf_core::views::leader_roster::{NewSpecies, ParagonSpecies};
 
 use super::ParagonRefusal;
-use super::read::{Made, Portrait, Species};
+use super::made::{Made, Portrait, Species};
 use crate::GameData;
 use crate::empires::leader_faces::BOTH_GENDERS;
 use crate::registries::portrait_sets;

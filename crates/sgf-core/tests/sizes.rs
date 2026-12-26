@@ -285,16 +285,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         1100,
         "One subject: what a type's construction does, as types, the reader of its scripts and the summaries of what it found.",
     ),
-    (
-        "crates/sgf-gamedata/src/construction/layout.rs",
-        1500,
-        "To be split into three: the run through the build chain, the planets it spawns and the rows it spawns.",
-    ),
-    (
-        "crates/sgf-gamedata/src/empires/paragons/read.rs",
-        1700,
-        "To be split into three: the data types, the finder and the reader of one event.",
-    ),
     ("crates/sgf-gamedata/src/empires/pre_ftl.rs", 600, FIRST_DAY),
     (
         "crates/sgf-gamedata/src/empires/precursor_intros.rs",
@@ -316,11 +306,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "crates/sgf-gamedata/src/generate/megastructure.rs",
         1100,
         "The ops that add a structure; what fits at a spot can move out.",
-    ),
-    (
-        "crates/sgf-gamedata/src/generate/mod.rs",
-        1400,
-        "To be split: the class picks, the roller and the deposits each move out.",
     ),
     (
         "crates/sgf-gamedata/src/generate/save.rs",
@@ -393,7 +378,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ("crates/sgf-gamedata/src/report.rs", 600, FIRST_DAY),
     (
         "crates/sgf-gamedata/src/scripts/claims.rs",
-        800,
+        700,
         "One walk of the events of a new game, and what it finds them giving away.",
     ),
     (
@@ -421,11 +406,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "crates/sgf-gamedata/src/textures/model/raster.rs",
         600,
         FIRST_DAY,
-    ),
-    (
-        "crates/sgf-gamedata/src/views/trait_effects.rs",
-        1000,
-        "To be split: judging whom a trait reaches is to move beside the trait effects registry.",
     ),
     ("server/reports/src/state.rs", 700, FIRST_DAY),
     ("workshop/uploader/src/changelog.rs", 600, FIRST_DAY),

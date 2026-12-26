@@ -10,7 +10,7 @@ use sgf_core::views::leader_roster::{ParagonHints, ParagonPresence, ParagonStory
 use sgf_core::views::leaders::LeaderView;
 use ts_rs::TS;
 
-use super::read::country_flag_line;
+use super::made::sets_country_flag;
 use super::{ParagonOffer, ParagonVersion, ParagonView};
 use crate::GameData;
 use crate::textures::TextureKey;
@@ -219,5 +219,5 @@ fn leave_out_stuck_story(offer: &mut ParagonOffer, session: &Session, country: u
     paragon
         .country_flags
         .retain(|flag| flag != known.country_flag);
-    left_out.push(country_flag_line(known.country_flag));
+    left_out.push(sets_country_flag(known.country_flag).to_string());
 }

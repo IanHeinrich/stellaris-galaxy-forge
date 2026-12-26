@@ -176,12 +176,67 @@ const LINKS: [&str; 21] = [
 /// effect with parameters of its own.
 pub(crate) fn opens_scope(key: &str) -> bool {
     LINKS.contains(&key)
-        || key.starts_with("event_target:")
+        || key.starts_with(EVENT_TARGET)
         || key.starts_with("last_created_")
         || (key != "random_deposit"
             && ["every_", "random_", "ordered_", "any_"]
                 .iter()
                 .any(|prefix| key.starts_with(prefix)))
+}
+
+/// One link of a scope such as `root.owner`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Link {
+    This,
+    Root,
+    /// `prev`, and how many scopes back it steps: `prevprev` is 2.
+    Prev(usize),
+    /// `from`, and how many events back it steps: `fromfrom` is 2.
+    From(usize),
+    Owner,
+    Planet,
+    SolarSystem,
+    /// `event_target:name`, by its name as written.
+    Target(String),
+    /// Any other, in lower case.
+    Other(String),
+}
+
+const EVENT_TARGET: &str = "event_target:";
+
+/// The links of scope `key`, in order. The `?` at its end asks that the scope exists, and
+/// changes nothing about where it leads.
+pub(crate) fn scope_links(key: &str) -> Vec<Link> {
+    let links = key.trim_end_matches('?').split('.');
+    links.map(link).collect()
+}
+
+fn link(text: &str) -> Link {
+    let lower = text.to_ascii_lowercase();
+    let steps = |word: &str| {
+        let steps = lower.len() / word.len();
+        (steps > 0 && lower == word.repeat(steps)).then_some(steps)
+    };
+    match lower.as_str() {
+        "this" => Link::This,
+        "root" => Link::Root,
+        "owner" => Link::Owner,
+        "planet" => Link::Planet,
+        "solar_system" => Link::SolarSystem,
+        _ if lower.starts_with(EVENT_TARGET) => Link::Target(text[EVENT_TARGET.len()..].to_owned()),
+        _ => (steps("prev").map(Link::Prev))
+            .or_else(|| steps("from").map(Link::From))
+            .unwrap_or(Link::Other(lower)),
+    }
+}
+
+/// The event target `value` names when it is `event_target:name` and no link more.
+pub(crate) fn event_target(value: &str) -> Option<String> {
+    let mut links = scope_links(value).into_iter();
+    match (links.next(), links.next()) {
+        (Some(Link::Target(name)), None) if !name.is_empty() => Some(name),
+        _ => None,
+    }
 }
 
 /// Bodies that still describe this system, the branches every script walk

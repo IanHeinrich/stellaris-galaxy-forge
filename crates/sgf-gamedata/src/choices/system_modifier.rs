@@ -15,14 +15,11 @@ use sgf_core::format::save::NEBULA_MODIFIERS;
 
 use crate::GameData;
 use crate::choices::modifier::{ModifierCategory, ModifierChoice};
-use crate::install::script::Names;
 use crate::install::walk::{self, Branch, Called, Flow, Followed, Script, Statement, Visitor};
 use crate::scripts::ScriptIndex;
+use crate::scripts::event::EFFECT_BLOCKS;
 use crate::scripts::index::{EVENTS_DIR, ON_ACTIONS_DIR};
 use crate::scripts::scope::{Scopes, is_guard};
-
-/// The blocks of an event whose effects run.
-const EVENT_EFFECTS: [&str; 3] = ["immediate", "after", "option"];
 
 /// The scope links that name a system, written alone or at the end of a chain
 /// (`capital_scope.solar_system`).
@@ -116,7 +113,7 @@ fn scripted_system_modifiers(gd: &GameData) -> BTreeSet<String> {
         walk::block(&mut walk, &Script::of_def(effect), &unknown, &effect.node);
     }
     for (dir, blocks) in [
-        (EVENTS_DIR, &EVENT_EFFECTS[..]),
+        (EVENTS_DIR, &EFFECT_BLOCKS[..]),
         (ON_ACTIONS_DIR, &["effect"]),
     ] {
         for file in gd.layout.files_in(dir) {
@@ -124,8 +121,7 @@ fn scripted_system_modifiers(gd: &GameData) -> BTreeSet<String> {
                 continue;
             };
             let (src, root) = (&parsed.src[..], &parsed.root);
-            let names = Names::of_file(root.children(), src, gd.variables.clone());
-            let script = Script::of_file(src, names);
+            let script = parsed.script(&gd.variables);
             for top in root.children() {
                 walk.root = match top.key_str(src) {
                     Some("system_event") if dir == EVENTS_DIR => Scope::System,
