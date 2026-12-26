@@ -443,10 +443,18 @@ describe("the add system item", () => {
   });
 
   it("stays on a refused spot, disabled, with the reason under it", () => {
-    space(3, 0);
+    space(0, 0);
     const html = menu();
     expect(html.match(/aria-haspopup="menu"[^>]*disabled=""/g)).toHaveLength(1);
-    expect(html.match(/Too close to [^<]+: 3 away, the game needs 10<\/span>/g)).toHaveLength(1);
+    expect(html.match(/is already at this point<\/span>/g)).toHaveLength(1);
+  });
+
+  it("is offered, with no warning, nearer to a system than the game spawns one", () => {
+    space(3, 0);
+    const near = menu();
+    space(-50, -20);
+    expect(near).toBe(menu());
+    expect(near).not.toContain("disabled=");
   });
 
   it("is not offered on a scenario", async () => {

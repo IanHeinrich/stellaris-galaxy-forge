@@ -5,14 +5,12 @@ use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::format::save::added::{readable_rows, rows};
+use crate::format::save::reference::SITE_ON_PLANET;
 use crate::keys;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{ProjectionError, Skipped};
 use crate::projections::read;
 use crate::validate::links::Table;
-
-/// `location.type` of a site on a planet.
-pub(crate) const PLANET_LOCATION: &str = "2";
 
 /// What one site's entry says.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,10 +32,11 @@ pub(crate) struct DigSite {
     pub dug: bool,
 }
 
-fn read_site(id: u32, node: &Node, src: &[u8]) -> DigSite {
+/// Site `id` as its entry `node` says, where a planet is a `location` of type `on_planet`.
+fn read_site(id: u32, node: &Node, src: &[u8], on_planet: &str) -> DigSite {
     let location = node.find(keys::LOCATION, src);
     let planet = location
-        .filter(|l| read::scalar(l, keys::TYPE, src) == Some(PLANET_LOCATION))
+        .filter(|l| read::scalar(l, keys::TYPE, src) == Some(on_planet))
         .and_then(|l| read::scalar_u32(l, keys::ID, src));
     DigSite {
         id,
@@ -60,17 +59,22 @@ fn read_site(id: u32, node: &Node, src: &[u8]) -> DigSite {
 /// Every site as its entry now stands, with its statement, in file order. An entry that can't
 /// be read refuses them all, because an edit can't tell which planet it is on.
 pub(crate) fn sites(doc: &Document) -> Result<Vec<(Anchor, DigSite)>, ProjectionError> {
+    let on_planet = SITE_ON_PLANET.kind_in(doc);
     Ok(rows(doc, Table::Site)?
         .into_iter()
-        .map(|row| (row.anchor, read_site(row.id, &row.node, row.src)))
+        .map(|row| {
+            let site = read_site(row.id, &row.node, row.src, &on_planet);
+            (row.anchor, site)
+        })
         .collect())
 }
 
 /// The sites whose entries can be read, in file order.
 pub(crate) fn readable(doc: &Document, skipped: &mut Skipped) -> Vec<DigSite> {
+    let on_planet = SITE_ON_PLANET.kind_in(doc);
     readable_rows(doc, Table::Site, skipped)
         .iter()
-        .map(|row| read_site(row.id, &row.node, row.src))
+        .map(|row| read_site(row.id, &row.node, row.src, &on_planet))
         .collect()
 }
 

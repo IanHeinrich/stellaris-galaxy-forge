@@ -6,15 +6,14 @@
 
 use crate::Span;
 use crate::cst::Node;
-use crate::document::Document;
 use crate::emit::quoted;
 use crate::format::save::write::empires::flag_colors::{
-    FOLLOWS, PRIMARY, SECONDARY, Unreadable, map_colors_on,
+    FOLLOWS, PRIMARY, SECONDARY, Unreadable, for_player_meta, map_colors_on,
 };
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{EmpireFlag, OpError, ParseAt, Plan};
+use crate::ops::{BufEdit, EmpireFlag, OpError, Plan};
 use crate::session::Session;
 
 pub(crate) fn plan_set(
@@ -62,25 +61,22 @@ pub(crate) fn write(
     for (span, text) in values {
         edit.replace_span(span, text);
     }
-    if s.graph.player_country == Some(country) {
-        plan_meta(plan, &s.doc, flag)?;
-    }
+    for_player_meta(plan, s, country, |root, out| write_meta(root, out, flag))?;
     Ok(true)
 }
 
 /// Rewrite the player's flag in `meta` as [`write`] rewrites the country's. A `meta`
 /// with no flag is left as it is.
-fn plan_meta(plan: &mut Plan, doc: &Document, flag: &EmpireFlag) -> Result<(), OpError> {
-    let (root, mut out) = plan.edit_meta(doc)?;
+fn write_meta(root: &Node, out: &mut BufEdit, flag: &EmpireFlag) -> Result<bool, Unreadable> {
     let Some(node) = root.find(keys::FLAG, out.buf) else {
-        return Ok(());
+        return Ok(false);
     };
-    let values = rewrite(node, out.buf, flag)
-        .map_err(|(offset, reason)| OpError::parse(ParseAt::Meta, offset, reason))?;
+    let values = rewrite(node, out.buf, flag)?;
+    let changed = !values.is_empty();
     for (span, text) in values {
         out.replace_span(span, text);
     }
-    Ok(())
+    Ok(changed)
 }
 
 /// The quoted values that make the `flag` block `node` of `buf` hold `new`, each only where it

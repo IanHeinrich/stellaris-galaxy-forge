@@ -147,6 +147,7 @@ mod ops_precursor;
 mod ops_precursor_marks;
 mod ops_precursor_planet;
 mod ops_prevent;
+mod ops_reference_types;
 mod ops_remove_added_system;
 mod ops_remove_added_system_undo;
 mod ops_remove_planet;

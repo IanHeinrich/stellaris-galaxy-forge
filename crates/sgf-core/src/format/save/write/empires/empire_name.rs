@@ -8,10 +8,11 @@ use crate::document::Document;
 use crate::emit;
 use crate::emit::quoted;
 use crate::format::save::check_version;
+use crate::format::save::write::empires::flag_colors::{Unreadable, for_player_meta};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{check_name, named_country};
-use crate::ops::{Edit, OpError, ParseAt, Plan};
+use crate::ops::{BufEdit, Edit, OpError, Plan};
 use crate::overlay::Anchor;
 use crate::session::Session;
 
@@ -29,8 +30,8 @@ pub(crate) fn plan_rename(
     let mut changed = plan_country(plan, s, country, name)?;
     if s.graph.player_country == Some(country) {
         changed |= plan_header(plan, &s.doc, name)?;
-        changed |= plan_meta(plan, &s.doc, name)?;
     }
+    changed |= for_player_meta(plan, s, country, |root, out| write_meta(root, out, name))?;
     if !changed {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.empire_name")
@@ -132,14 +133,13 @@ fn plan_header(plan: &mut Plan, doc: &Document, name: &str) -> Result<bool, OpEr
 
 /// Write `name` as the `name` in the save's `meta`, returning whether it changed. A `meta`
 /// with no name is left as it is.
-fn plan_meta(plan: &mut Plan, doc: &Document, name: &str) -> Result<bool, OpError> {
-    let (root, mut out) = plan.edit_meta(doc)?;
+fn write_meta(root: &Node, out: &mut BufEdit, name: &str) -> Result<bool, Unreadable> {
     let Some(node) = root.find(keys::NAME, out.buf) else {
         return Ok(false);
     };
     let span = node
         .scalar_span()
-        .ok_or_else(|| OpError::parse(ParseAt::Meta, node.span().start, "the name is a block"))?;
+        .ok_or_else(|| (node.span().start, "the name is a block".to_owned()))?;
     if node.text(out.buf).as_deref() == Some(name) {
         return Ok(false);
     }

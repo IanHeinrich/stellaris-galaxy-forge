@@ -337,8 +337,8 @@
   },
   "errors.op.system_kept": "Can't delete {system}, because {reason}.",
   "errors.op.system_owner_kept": "Can't change the owner of {system}, because {reason}.",
-  "errors.op.too_close": "Can't put a system there, because {system} is only {distance} away. Leave at least 10 between them.",
-  "errors.op.too_close_together": "Two of the new systems are only {distance} apart. Leave at least 10 between them.",
+  "errors.op.same_point": "Can't put a system there, because {system} is already at that point.",
+  "errors.op.same_point_together": "Two of the new systems are at the same point.",
   "errors.op.too_many_systems": {
     "one": "Can't add {n} system at once. The most is {cap}.",
     "other": "Can't add {n} systems at once. The most is {cap}."

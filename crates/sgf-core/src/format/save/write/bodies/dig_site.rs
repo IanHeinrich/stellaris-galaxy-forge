@@ -6,9 +6,9 @@
 use crate::NULL_ID;
 use crate::emit::{Lines, quoted};
 use crate::format::save::alloc::{TableEnd, next_id};
-use crate::format::save::dig_sites::site_on;
-use crate::format::save::dig_sites::{self, PLANET_LOCATION};
+use crate::format::save::dig_sites::{self, site_on};
 use crate::format::save::read::planet_entry::{PlanetEntry, label_planet, named_planet};
+use crate::format::save::reference::SITE_ON_PLANET;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
@@ -58,7 +58,9 @@ pub(crate) fn plan_add(
     let id = next_id(&s.doc, Table::Site)?;
     let mut end = TableEnd::of(&s.doc, Table::Site)?;
     let days = days.unwrap_or(DISCOVERY_DAYS);
-    let entry = site_entry(end.indent(), id, planet, kind, (difficulty, days));
+    let location = SITE_ON_PLANET.kind_in(&s.doc);
+    let on = (location.as_str(), planet);
+    let entry = site_entry(end.indent(), id, on, kind, (difficulty, days));
     plan.emit(Emitted::Record, end.at(), end.shape(entry.into_bytes()));
     plan.stale(Subject::Planet { id: planet, system });
     Ok(Message::new("ops.added_dig_site")
@@ -100,18 +102,18 @@ fn planet_of(s: &Session, id: u32) -> Result<u32, OpError> {
     Ok(PlanetEntry::open(s, id)?.system)
 }
 
-/// Site `id`'s entry, each line indented from `indent` and the last ending its line.
+/// Site `id`'s entry on `planet`, a `location` of type `location`, each line indented from `indent` and the last ending its line.
 fn site_entry(
     indent: &[u8],
     id: u32,
-    planet: u32,
+    (location, planet): (&str, u32),
     kind: &str,
     (difficulty, days): (i32, u32),
 ) -> String {
     let mut w = Lines::new(indent);
     w.open(0, &id.to_string());
     w.open(1, keys::LOCATION);
-    w.pair(2, keys::TYPE, PLANET_LOCATION);
+    w.pair(2, keys::TYPE, location);
     w.pair(2, keys::ID, &planet.to_string());
     w.close(1);
     w.pair(1, keys::LAST_EXCAVATOR_COUNTRY, &NULL_ID.to_string());

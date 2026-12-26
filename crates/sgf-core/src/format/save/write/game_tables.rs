@@ -7,7 +7,8 @@
 //! a section of their own.
 
 /// How close the game lets a system it spawns stand to another
-/// (`SPAWN_SYSTEM_BUFFER_DISTANCE`).
+/// (`SPAWN_SYSTEM_BUFFER_DISTANCE`). What places systems for the player keeps this far off; an
+/// add takes a nearer place.
 pub const SPAWN_BUFFER: f64 = 10.0;
 pub const FIRST_CONTACT: &str = "First Contact Story Pack";
 /// The star flag that makes `game_start.50` give an A-class star `rare_nebula_1`.

@@ -64,6 +64,8 @@ pub struct BypassRow<'a> {
     pub active_connections: &'a [u32],
     /// The `megastructures` row.
     pub owner: u32,
+    /// `owner.type` of a `megastructures` row.
+    pub owner_type: &'a str,
 }
 
 pub fn bypass_row(indent: &[u8], row: &BypassRow<'_>) -> Vec<u8> {
@@ -78,7 +80,7 @@ pub fn bypass_row(indent: &[u8], row: &BypassRow<'_>) -> Vec<u8> {
         w.list(1, keys::ACTIVE_CONNECTIONS, row.active_connections);
     }
     w.open(1, keys::OWNER);
-    w.pair(2, keys::TYPE, MEGASTRUCTURE_OWNER);
+    w.pair(2, keys::TYPE, row.owner_type);
     w.pair(2, keys::ID, &row.owner.to_string());
     w.close(1);
     w.close(0);

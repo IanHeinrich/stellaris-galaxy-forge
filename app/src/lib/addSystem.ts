@@ -4,13 +4,13 @@ import type { LeftOut } from "../generated/LeftOut";
 import type { PickSummary } from "../generated/PickSummary";
 import type { SaveMeta } from "../generated/SaveMeta";
 import type { SystemNode } from "../generated/SystemNode";
-import { ADDED_SYSTEMS_FROM_MAJOR, GALAXY_REACH, SPAWN_BUFFER } from "../generated/constants";
+import { ADDED_SYSTEMS_FROM_MAJOR, GALAXY_REACH } from "../generated/constants";
 import { messageText, msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { listed } from "./text";
 import type { Span } from "../generated/Span";
 import { versionNumber } from "./version";
 
-export { SPAWN_BUFFER };
+export { SPAWN_BUFFER } from "../generated/constants";
 
 export const NEEDS_GAME_DATA: MessageKey = "edits.add_system.needs_game_data";
 export const NEEDS_STELLARIS_4: MessageKey = "edits.add_system.needs_stellaris_4";
@@ -36,7 +36,7 @@ export interface PlaceFacts {
 
 /**
  * Why a system cannot be added, and which of the spot's limits the map should draw: another
- * system inside the spawn buffer around it, or the circle `reach` from the centre that a system
+ * system on the spot itself, or the circle `reach` from the centre that a system
  * may stand within, which it is past.
  */
 export type AddRefusal =
@@ -60,14 +60,8 @@ export function addSystemRefusal(facts: PlaceFacts): AddRefusal | null {
     return { reason, limit: "outside", reach };
   }
   const near = facts.nearest;
-  if (near && near.distance < SPAWN_BUFFER) {
-    const away = Math.max(1, Math.round(near.distance));
-    const reason = t("edits.add_system.too_close", {
-      name: near.name,
-      away: String(away),
-      needed: String(SPAWN_BUFFER),
-    });
-    return { reason, limit: "tooClose" };
+  if (near && near.distance === 0) {
+    return { reason: t("edits.add_system.same_point", { name: near.name }), limit: "tooClose" };
   }
   return null;
 }

@@ -8,7 +8,6 @@ use std::collections::BTreeSet;
 
 use crate::emit::roman;
 use crate::emit::system::Orbiting;
-use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{Slot, SlotTable};
 use crate::format::save::read::asteroid_names::{self, Pool};
 use crate::format::save::read::bodies::{Stored, frame};
@@ -26,12 +25,11 @@ use crate::format::save::write::id_list::{list_planets, unlist_planets};
 use crate::format::save::write::map::add_system::{
     self, MOON_NAME, NUMERAL_VAR, PARENT_VAR, PLANET_NAME, check_body, satellite_name, write_body,
 };
+use crate::format::save::write::map::added_contents::free_added_bodies;
 use crate::format::save::write::map::remove_system::return_asteroid_names_of;
 use crate::format::save::write::megastructures::add_habitat;
-use crate::format::save::write::shared::FreedDeposits;
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{planet_entity, planet_system};
-use crate::keys;
 use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::check_placement;
@@ -91,7 +89,7 @@ pub(crate) fn plan_add(
     let (x, y) = point(centre, at.radius, angle);
     let (name, pick) = match &spec.naming {
         BodyNaming::Asteroid => {
-            let pick = asteroid_name(s, system)?;
+            let pick = asteroid_name(s, system);
             (pick.name.clone(), Some(pick))
         }
         BodyNaming::Named(given) => (written_name(&given.name), None),
@@ -385,18 +383,8 @@ pub(crate) fn take_out(
         .body
         .parent
         .filter(|&p| stored.iter().any(|b| b.body.id == p));
-    let held = read::ids(&node, keys::DEPOSITS, src);
 
-    let subject = Subject::Planet { id: planet, system };
-    let mut planets = SlotTable::planets(&s.doc)?;
-    let mut deposits = FreedDeposits::default();
-    for deposit in held {
-        if let Some(anchor) = s.doc.added().get(EntityKind::Deposit, deposit) {
-            deposits.free(plan, &s.doc, deposit, anchor)?;
-        }
-    }
-    planets.free(plan, &s.doc, subject, planet, slot)?;
-    planets.settle(plan, &s.doc)?;
+    let deposits = free_added_bodies(plan, &s.doc, &[(planet, system, slot)])?;
     let gone = Gone {
         planets: &[planet],
         ..Gone::default()
@@ -562,13 +550,12 @@ fn variable<'a>(name: &'a NameTemplate, var: &str) -> Option<&'a NameTemplate> {
 
 /// A name from the save's pool of asteroid names for an asteroid of system `system`, and
 /// the pool entry it takes.
-fn asteroid_name(s: &Session, system: u32) -> Result<asteroid_names::Pick, OpError> {
+fn asteroid_name(s: &Session, system: u32) -> asteroid_names::Pick {
     let key = s
         .graph
         .systems
         .get(&system)
         .map(|node| node.name.key.clone())
         .unwrap_or_default();
-    let mut picks = Pool::read(&s.doc).pick(&s.doc, &key, 1)?;
-    Ok(picks.remove(0))
+    Pool::read(&s.doc).pick(&s.doc, &key, 1).remove(0)
 }

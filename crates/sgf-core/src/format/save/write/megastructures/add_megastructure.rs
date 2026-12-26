@@ -23,6 +23,7 @@ use crate::format::save::read::megastructures::{
     BODY_FLAGS, BYPASS_KINDS, GATEWAY, HAS_ORBITAL, RELAY, system_flag, takes_bypass, takes_orbital,
 };
 use crate::format::save::read::planet_entry::{body_is_star, named_entity};
+use crate::format::save::reference::MEGASTRUCTURE_BYPASS;
 use crate::format::save::write::bodies::move_body::grow_past;
 use crate::format::save::write::flags::add_flags;
 use crate::format::save::write::id_list::append;
@@ -369,6 +370,7 @@ fn connect(
         .filter(|b| b.active && bypass.active)
         .map(|b| b.id)
         .collect();
+    let owner_type = MEGASTRUCTURE_BYPASS.kind_in(&s.doc);
     let text = |indent: &[u8]| {
         bypass_row(
             indent,
@@ -379,6 +381,7 @@ fn connect(
                 connections: &connections,
                 active_connections: &active_connections,
                 owner: id,
+                owner_type: &owner_type,
             },
         )
     };

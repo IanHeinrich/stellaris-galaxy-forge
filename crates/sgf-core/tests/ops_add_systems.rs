@@ -7,9 +7,9 @@ use sgf_core::ops::{BULK_ADD_CAP, LaneEnd, Op, OpError, SystemAdd, SystemSpec};
 use sgf_core::session::Session;
 
 use crate::common;
-use common::diff::{consistent_step, report};
-use common::open_4_5;
+use common::diff::{consistent_step, report, snapshot_step};
 use common::spec::{SAMPLE_4_5, mura, small};
+use common::{current, holds, open_4_5};
 
 const DESCRIPTION: &str = "Added 3 systems in a ring";
 
@@ -94,6 +94,32 @@ fn three_systems_in_a_ring_with_a_lane_to_a_held_system() {
     common::snapshot("ring_and_held_lane", &report(&session, &result));
 }
 
+/// Two systems 4 units from one the save holds and 3 from each other. They go in added one
+/// after the other, as the builder's op and as a batch of adds, and each way writes the same
+/// bytes, undone and redone.
+#[test]
+fn systems_closer_than_the_game_spawns_them_go_in_every_way() {
+    let mut session = open_4_5();
+    let held = session.system(SAMPLE_4_5.near[0]).expect("the held system");
+    let specs = specs(&[(held.x + 4.0, held.y), (held.x + 4.0, held.y + 3.0)]);
+    let add = |spec: &SystemSpec| Op::AddSystemFromSpec { spec: spec.clone() };
+
+    consistent_step(&mut session, "the first", add(&specs[0]));
+    snapshot_step(&mut session, "two_systems_added_close", add(&specs[1]));
+    let written = current(&session);
+
+    let built = shape_op(&open_4_5(), specs.clone(), &[]);
+    let batch = Op::Batch {
+        description: description(),
+        ops: specs.iter().map(add).collect(),
+    };
+    for (way, op) in [("the builder's op", built), ("a batch", batch)] {
+        let mut session = open_4_5();
+        consistent_step(&mut session, way, op);
+        assert!(holds(&session, &written), "{way} writes other bytes");
+    }
+}
+
 #[test]
 fn what_the_builder_refuses() {
     let [a, _] = SAMPLE_4_5.spots;
@@ -112,16 +138,25 @@ fn what_the_builder_refuses() {
 
     let held = SAMPLE_4_5.near[0];
     let system = open_4_5().system(held).expect("the held system").clone();
-    let error = refused(specs(&[(system.x + 9.9, system.y)]), &[]);
+    // Each point is written with five decimals, so these two are the same.
+    let error = refused(specs(&[(system.x + 1e-6, system.y)]), &[]);
     assert!(
-        matches!(error, OpError::TooClose { id, distance, .. } if id == held && (distance - 9.9).abs() < 1e-9),
+        matches!(error, OpError::SamePoint { id, .. } if id == held),
         "{error}"
     );
+    assert_eq!(
+        error.to_string(),
+        "Can't put a system there, because Suter #420 is already at that point."
+    );
 
-    let error = refused(specs(&[a, (a.0 - 9.9, a.1)]), &[]);
+    let error = refused(specs(&[a, a]), &[]);
     assert!(
-        matches!(error, OpError::TooClose { id, name: None, distance } if id == SAMPLE_4_5.id && (distance - 9.9).abs() < 1e-9),
+        matches!(error, OpError::SamePoint { id, name: None } if id == SAMPLE_4_5.id),
         "{error}"
+    );
+    assert_eq!(
+        error.to_string(),
+        "Two of the new systems are at the same point."
     );
 
     let error = refused(three(), &[(new(0), new(3))]);
