@@ -25,7 +25,7 @@ function previewAt(anchor: number, x: number, y: number): FeZonePreview | null {
 }
 
 /**
- * The fallen empire zone side of `MapIntent`: a ring dragged about its anchor, snapped to the
+ * The fallen empire zone side of `SelectIntent`: a ring dragged about its anchor, snapped to the
  * mod's grid, until the edit it sends settles.
  */
 export class FeZoneDrag {

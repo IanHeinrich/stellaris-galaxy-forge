@@ -145,6 +145,18 @@ export function feZoneRefusal(blocked: SystemNode | null, name: (s: SystemNode) 
     : t("edits.fe_zone.would_cover", { name: name(blocked) });
 }
 
+/** Why the ring `anchor` would get nearest `point` cannot go there, or null when it can. */
+export function feZoneRefusalAt(
+  anchor: SystemNode,
+  point: Pt,
+  systems: ReadonlyMap<number, SystemNode>,
+  name: (s: SystemNode) => string,
+): string | null {
+  const centre = feZoneCentre(anchor, snapFeZone(anchor, point));
+  const blocked = feZoneBlocked(centre, systems, anchor.id);
+  return blocked !== null || feZoneOffMap(centre) ? feZoneRefusal(blocked, name) : null;
+}
+
 /** Why a system cannot be given a second zone. */
 export const ALREADY_ANCHORS: MessageKey = "edits.fe_zone.already_anchors";
 
