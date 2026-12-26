@@ -7,7 +7,7 @@ import type { Camera } from "../../Camera";
 import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
 import { dressModelSprite, drawnPoint, landedModel, SAVE_AXES, shownModel } from "../geometry";
 import { COUNT_FONT_PX, COUNT_GAP_PX, COUNT_RISE_PX } from "../fleetGroups";
-import type { SceneStructure } from "../structures";
+import type { SceneStructure } from "../structures/structure";
 import { drawHalo } from "./halo";
 import type { SystemLayer } from "./SystemLayer";
 

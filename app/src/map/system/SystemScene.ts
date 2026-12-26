@@ -15,6 +15,7 @@ import { runEach } from "../mapFailure";
 import { bindSystemScene, type SceneView } from "./bindings";
 import type { DragStep, HandleRef } from "./drag";
 import { fitScale, zoomLimits } from "./camera";
+import { addDrawnLayers } from "./drawnLayers";
 import {
   EMPTY_SYSTEM_CONTEXT,
   selectedBody,
@@ -27,20 +28,10 @@ import { groupFleets, zoomStep } from "./fleetGroups";
 import { EXIT_REACH_PX } from "./geometry";
 import { moveMarks } from "./moveMarks";
 import { plateUnder, type SceneTarget } from "./picking";
-import { isStructure, STRUCTURE_KINDS } from "./structureKinds";
-import { BeltsLayer } from "./layers/BeltsLayer";
-import { BodiesLayer } from "./layers/BodiesLayer";
-import { ExitsLayer } from "./layers/ExitsLayer";
+import { isStructure, STRUCTURE_KINDS } from "./structures/kinds";
 import { HandlesLayer } from "./layers/HandlesLayer";
 import { HighlightLayer } from "./layers/HighlightLayer";
 import { LabelsLayer, sceneModels } from "./layers/LabelsLayer";
-import { LocksLayer } from "./layers/LocksLayer";
-import { NebulaLayer } from "./layers/NebulaLayer";
-import { OrbitsLayer } from "./layers/OrbitsLayer";
-import { RadiiLayer } from "./layers/RadiiLayer";
-import { RolledLayer } from "./layers/RolledLayer";
-import { StructuresLayer } from "./layers/StructuresLayer";
-import { WormholesLayer } from "./layers/WormholesLayer";
 import { NO_HIGHLIGHT, type SceneHighlight, type SystemLayer } from "./layers/SystemLayer";
 import { bakeSceneTextures, releaseSceneTextures, type SceneTextures } from "./layers/textures";
 import { SystemInteraction, type InteractionScene } from "./SystemInteraction";
@@ -96,16 +87,7 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
     try {
       const textures = bakeSceneTextures(renderer);
       this.textures = textures;
-      this.add(new NebulaLayer(textures.nebula));
-      this.add(new OrbitsLayer());
-      this.add(new RolledLayer());
-      this.add(new BeltsLayer(textures.belt));
-      this.add(new ExitsLayer());
-      this.add(new RadiiLayer());
-      this.add(new BodiesLayer(textures));
-      this.add(new StructuresLayer());
-      this.add(new WormholesLayer(textures));
-      this.add(new LocksLayer());
+      addDrawnLayers(textures, (layer) => this.add(layer));
       this.add(this.handles);
       this.add(this.labels);
       this.add(this.highlights);
@@ -239,7 +221,7 @@ export class SystemScene implements Scene, SceneView, InteractionScene {
 
   markTipAt(target: SceneTarget, sx: number, sy: number): Tip | null {
     if (target.kind === "body") return this.labels.tipAt(target.id, sx, sy);
-    const tips = isStructure(target) && STRUCTURE_KINDS[target.kind].tips;
+    const tips = isStructure(target) && STRUCTURE_KINDS[target.kind].plateTips;
     return tips ? this.labels.structureTipAt(target, sx, sy) : null;
   }
 

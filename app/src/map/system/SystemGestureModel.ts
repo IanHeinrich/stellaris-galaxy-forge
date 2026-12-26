@@ -1,15 +1,13 @@
 import type { GeometryIntent } from "../../lib/details/orbitIntent";
-import type { Pt } from "../../lib/geometry/pt";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import type { InputKind } from "../interaction/MapIntent";
 import { doubles, pastThreshold, type Tap } from "../interaction/press";
-import { BodyDrag } from "./bodyDrag";
 import type { SystemContext } from "./context";
 import type { Drag, DragPointer, DragStep } from "./drag";
-import type { StructureKind } from "./structures";
-import { HandleDrag, WormholeDrag } from "./drags";
 import type { SceneTarget } from "./picking";
-import { isStructure, STRUCTURE_KINDS } from "./structureKinds";
+import { isStructure, STRUCTURE_KINDS } from "./structures/kinds";
+import type { StructureKind } from "./structures/structure";
+import { dragOf } from "./targets";
 
 /** One pointer event in the system scene, with the body, wormhole, handle or arrow under it. */
 export interface SystemInput {
@@ -94,26 +92,6 @@ function menuTarget(system: number, { target, wx, wy }: SystemInput): ContextTar
     return { kind: "belt", system, index: target.ref.index };
   }
   return { kind: "systemSpace", system, x: wx, y: wy };
-}
-
-/** The drag of what `target` names, pressed at `from`, or null where it may not move. */
-function dragOf(target: SceneTarget, frame: SystemContext, from: Pt): Drag | null {
-  switch (target.kind) {
-    case "body":
-      return BodyDrag.start(frame, target.id, from);
-    case "wormhole":
-      return WormholeDrag.start(frame, target.id, from);
-    case "handle":
-      return HandleDrag.start(frame, target.ref, from);
-    case "megastructure":
-    case "starbase":
-    case "ambient_object":
-    case "fleet":
-    case "fleet_group":
-      return STRUCTURE_KINDS[target.kind].drag(frame, target.id, from);
-    case "exit":
-      return null;
-  }
 }
 
 /**

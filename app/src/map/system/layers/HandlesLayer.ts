@@ -2,7 +2,8 @@ import { Container, Graphics } from "pixi.js";
 import { HANDLE_COLOR } from "../../../lib/visual/style";
 import type { Camera } from "../../Camera";
 import { sameHandle, type HandleRef } from "../drag";
-import { EMPTY_SYSTEM_CONTEXT, type SceneHandle, type SystemContext } from "../context";
+import type { SceneHandle } from "../handles";
+import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
 import type { SystemLayer } from "./SystemLayer";
 
 /** A handle's ring, its fill and its stroke, in screen pixels. */

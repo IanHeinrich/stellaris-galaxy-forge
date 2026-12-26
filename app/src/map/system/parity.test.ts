@@ -17,7 +17,8 @@ import {
 } from "../../test/builders";
 import { rolledBody, systemRoll } from "../../test/rolls";
 import { textureFetch } from "../../test/textures";
-import { systemContext, type SceneBody, type SystemContext } from "./context";
+import type { SceneBody } from "./bodies";
+import { systemContext, type SystemContext } from "./context";
 import { blankSceneTextures, stubTextMeasurement, viewport } from "./drawFixture";
 import { BodiesLayer } from "./layers/BodiesLayer";
 import { LabelsLayer } from "./layers/LabelsLayer";
