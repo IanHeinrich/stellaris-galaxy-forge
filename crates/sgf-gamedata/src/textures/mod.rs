@@ -55,7 +55,7 @@ pub(crate) use star_disc::{WORLDGFX, Worlds};
 /// Part of every rendered job's cache name, so a change to how any texture is baked (a sphere
 /// disc, a composed flag, a cropped frame) is baked afresh rather than served stale from a
 /// user's disk cache.
-const BAKE: u32 = 5;
+const BAKE: u32 = 6;
 
 impl TextureKey {
     /// Whether a layer of `layout` has the file this key names.
@@ -99,6 +99,11 @@ pub enum TextureError {
         frame: u32,
         count: u32,
     },
+    /// A sheet's tile with every pixel transparent.
+    BlankTile {
+        path: PathBuf,
+        frame: u32,
+    },
     UnknownColour(String),
     NoDisc(String),
     NoModelDisc(String),
@@ -127,6 +132,9 @@ impl std::fmt::Display for TextureError {
             Self::UnknownSprite(name) => write!(f, "sprite `{name}` is not in the sprite registry"),
             Self::BadFrame { name, frame, count } => {
                 write!(f, "sprite `{name}` has {count} frame(s), not {frame}")
+            }
+            Self::BlankTile { path, frame } => {
+                write!(f, "{}: frame {frame} is blank", path.display())
             }
             Self::UnknownColour(colour) => write!(f, "unknown flag colour `{colour}`"),
             Self::NoDisc(class) => {
@@ -572,6 +580,16 @@ impl Job {
         match self {
             Self::Model(model) => model.encode(),
             Self::Portrait(portrait) => portrait.encode(),
+            Self::Frame { input, frame, .. } => {
+                let tile = self.render()?;
+                if tile.pixels().all(|px| px.0[3] == 0) {
+                    return Err(TextureError::BlankTile {
+                        path: input.path.clone(),
+                        frame: *frame,
+                    });
+                }
+                encode_png(&tile)
+            }
             _ => encode_png(&self.render()?),
         }
     }

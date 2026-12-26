@@ -3,7 +3,7 @@ import type { CountryNode } from "../../generated/CountryNode";
 import type { StarbaseLevelView } from "../../generated/StarbaseLevelView";
 import type { Names } from "../names";
 import { keyWords } from "../text";
-import { starbaseTileKey, type IconFrame } from "./icons";
+import { starbaseTileKeys, type IconFrame } from "./icons";
 
 type StarbaseLevels = ReadonlyMap<string, StarbaseLevelView>;
 
@@ -38,7 +38,7 @@ export function starbaseKeys(
     return [`symbol:${symbol.category}/${symbol.file}`];
   }
   const frame = levels.get(level)?.icon_frame ?? OUTPOST_FRAME;
-  return [starbaseTileKey(frame)];
+  return starbaseTileKeys(frame);
 }
 
 /** Vanilla levels flagged `display_empire_shield`, for when the game's definitions are not loaded. */

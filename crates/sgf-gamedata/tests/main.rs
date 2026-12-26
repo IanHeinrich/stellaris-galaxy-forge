@@ -129,6 +129,7 @@ mod species_faces;
 mod species_traits;
 mod star_discs;
 mod star_placeholders;
+mod station_names;
 mod strategic_resources;
 mod structure_worlds;
 mod system_modifier_choices;
