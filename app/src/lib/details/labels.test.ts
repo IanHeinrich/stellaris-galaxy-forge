@@ -50,6 +50,7 @@ describe("starbaseKeys / starbaseLabel", () => {
   it("names the level glyph", () => {
     expect(starbaseKeys("starbase_level_citadel", levels)).toEqual([
       "sprite:GFX_starbase_ship_size_small#5",
+      "sprite:GFX_starbase_outliner#5",
     ]);
   });
 
@@ -63,15 +64,18 @@ describe("starbaseKeys / starbaseLabel", () => {
     ]);
     expect(starbaseKeys("starbase_level_hut", levels)).toEqual([
       "sprite:GFX_starbase_ship_size_small#1",
+      "sprite:GFX_starbase_outliner#1",
     ]);
   });
 
   it("falls back to the outpost glyph for an unknown level or one without a frame", () => {
     expect(starbaseKeys("starbase_level_marauder", levels)).toEqual([
       "sprite:GFX_starbase_ship_size_small#1",
+      "sprite:GFX_starbase_outliner#1",
     ]);
     expect(starbaseKeys("starbase_level_outpost", levels)).toEqual([
       "sprite:GFX_starbase_ship_size_small#1",
+      "sprite:GFX_starbase_outliner#1",
     ]);
   });
 

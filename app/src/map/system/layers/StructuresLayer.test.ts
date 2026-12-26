@@ -71,6 +71,7 @@ describe("how a megastructure or a starbase is drawn", () => {
       MEGASTRUCTURE_ICON_KEY,
       "model:none:starbase_starport_section_entity",
       "sprite:GFX_starbase_ship_size_small#2",
+      "sprite:GFX_starbase_outliner#2",
     ]);
     layer.destroy();
   });
