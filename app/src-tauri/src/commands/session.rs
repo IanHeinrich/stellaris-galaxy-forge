@@ -332,7 +332,7 @@ pub async fn get_model_uses<R: Runtime>(app: AppHandle<R>) -> Result<Vec<ModelUs
 pub async fn apply_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<EditResult, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
     with_open_mut(app, move |mut session| {
-        let op = GameData::with_class_rules(gd.as_deref(), op)?;
+        let op = GameData::with_class_rules(gd.as_deref(), &session, op)?;
         let op = with_body_marks(gd.as_deref(), &session, op);
         let result = session.apply(op)?;
         Ok(session.edit_result(result))
@@ -345,7 +345,7 @@ pub async fn apply_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<EditResul
 pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<Message>, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
-        let op = GameData::with_class_rules(gd.as_deref(), op)?;
+        let op = GameData::with_class_rules(gd.as_deref(), session, op)?;
         let op = with_body_marks(gd.as_deref(), session, op);
         Ok(session.check_op(&op))
     })
@@ -358,7 +358,7 @@ pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<Me
 pub async fn describe_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Message, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
-        let op = GameData::with_class_rules(gd.as_deref(), op)?;
+        let op = GameData::with_class_rules(gd.as_deref(), session, op)?;
         let op = with_body_marks(gd.as_deref(), session, op);
         session
             .describe_op(&op)

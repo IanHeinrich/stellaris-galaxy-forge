@@ -763,8 +763,9 @@ for planets or deposits.
   deposits, modifiers, flags and the colony stay as they were. A colony
   keeps its districts, zones and buildings, and the game recomputes each
   pop group's `habitability` for the new class by the month tick. The
-  editor's class change writes the same. Checked in game on 4.5.1, and
-  `picture` on 4.6.2. I haven't checked `picture` after a terraform.
+  editor's class change writes the same, and an `entity_name` for some
+  built worlds (below). Checked in game on 4.5.1, and `picture` on 4.6.2.
+  I haven't checked `picture` after a terraform.
   It also writes `entity=0` when the index is past the new class's
   models. The count of models comes from the `entity` blocks named
   `<model>_01_entity` on in the `.asset` files under `gfx/models`, from
@@ -787,8 +788,23 @@ for planets or deposits.
   - A Lathe the game builds has size 3 and
     `entity_name="neural_calculator_phase_1_entity"`, with no culture before
     the name. Two of its buildings set `neural_calculator_phase_2_entity`
-    and `neural_calculator_phase_3_entity`. One made by a class change has
-    no `entity_name` and is drawn from the class's `entity`, a habitat's.
+    and `neural_calculator_phase_3_entity`. One made by `change_pc` has no
+    `entity_name` and shows the class's `entity`, a plain station.
+  - The editor's class change writes the `entity_name` the new class's
+    megastructure sets when it spawns one round a body, so a Lathe gets
+    `neural_calculator_phase_1_entity` and a habitat
+    `<culture>_habitat_phase_03_entity` for its owner's
+    `graphical_culture`, or its system's owner's with no colony. The game
+    kept both names a month on, and the Lathe showed the same model as one
+    the game spawned. The other built worlds get none. The game sets
+    `<culture>_ringworld_habitable_entity_01_entity` on a ring segment it
+    builds, the class's own model with a culture in front.
+  - An `entity_name` that no `.asset` file defines shows the class's
+    `entity`. The game puts a culture in front without checking that the
+    model exists: a habitat it spawned for a fallen machine empire has
+    `fallen_machine_empire_01_habitat_phase_03_entity` and shows the plain
+    station. A Lathe with a culture in front of its name shows it too. The
+    editor's class change writes no name in that case.
   - A Lathe made a habitat gets a housing district with a habitat capital
     in the same way. Edited, it had no housing until the month turn, then
     1500, the same as after `change_pc`. Its 1582 pops were 1577 a month on.

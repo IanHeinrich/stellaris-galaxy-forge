@@ -3,22 +3,25 @@
 //! the planet class rules a class change in a save takes from the install.
 
 use serde::{Deserialize, Serialize};
+use sgf_core::entity::get_planet_page;
 use sgf_core::message::Message;
 use sgf_core::ops::rules::added_statement;
 use sgf_core::ops::{
-    BULK_ADD_CAP, BodyName, BodyNaming, GivenName, LaneEnd, NewBody, Op, OpError, PlanetClassRule,
-    SystemAdd, SystemSpec,
+    BULK_ADD_CAP, BodyName, BodyNaming, ClassChange, GivenName, LaneEnd, NewBody, Op, OpError,
+    PlanetClassRule, SystemAdd, SystemSpec,
 };
 use sgf_core::session::Session;
 use sgf_core::views::{ErrorKind, OrbitPlacement, SgfError};
 use ts_rs::TS;
 
 use super::cluster::statements_op;
+use super::megastructure::{culture, owner};
 use super::{
     BLACK_HOLE, BodyRoll, GenerateError, generate, generate_built, generate_stars,
     layout_system_for, roll_body,
 };
 use crate::GameData;
+use crate::construction::spawned::built_model;
 use crate::layouts::{Eligibility, SaveFacts, eligibility, runs_scripts, star_blocks};
 use crate::menu::menu_initializers;
 use crate::multi_star::file_star_class;
@@ -639,10 +642,15 @@ impl From<ClassRulesError> for SgfError {
 }
 
 impl GameData {
-    /// `op` with the rules of every planet class change in it read from `gd`, whatever the
-    /// caller sent: the core takes the rules as given, and only the install knows them. An op
-    /// that changes no class passes through without game data.
-    pub fn with_class_rules(gd: Option<&Self>, op: Op) -> Result<Op, ClassRulesError> {
+    /// `op`, an edit to `session`'s save, with the rules of every planet class change in it, the
+    /// district changes and the model read from `gd`, whatever the caller sent: the core takes
+    /// them as given, and only the install knows them. An op that changes no class passes through
+    /// without game data.
+    pub fn with_class_rules(
+        gd: Option<&Self>,
+        session: &Session,
+        op: Op,
+    ) -> Result<Op, ClassRulesError> {
         match op {
             Op::SetBodyClass { body, from, to, .. } => {
                 let gd = gd.ok_or(ClassRulesError::NoGameData)?;
@@ -650,23 +658,41 @@ impl GameData {
                     gd.planet_class_rule(&given.class)
                         .ok_or_else(|| ClassRulesError::NoClass(given.class.clone()))
                 };
+                let (from, to) = (rule(&from)?, rule(&to)?);
                 Ok(Op::SetBodyClass {
                     body,
-                    from: rule(&from)?,
-                    to: rule(&to)?,
                     districts: gd.district_changes(&from.class, &to.class),
+                    model: model_built(gd, session, body, &to),
+                    from,
+                    to,
                 })
             }
             Op::Batch { description, ops } => Ok(Op::Batch {
                 description,
                 ops: ops
                     .into_iter()
-                    .map(|op| Self::with_class_rules(gd, op))
+                    .map(|op| Self::with_class_rules(gd, session, op))
                     .collect::<Result<_, _>>()?,
             }),
             op => Ok(op),
         }
     }
+}
+
+/// The model planet `body` takes as the built world `to`: the one the game would name as the
+/// planet's owner built it, or its system's owner for a planet with none.
+fn model_built(
+    gd: &GameData,
+    session: &Session,
+    body: u32,
+    to: &PlanetClassRule,
+) -> Option<String> {
+    if !matches!(to.change, ClassChange::Structure(_)) {
+        return None;
+    }
+    let planet = get_planet_page(session.doc(), body).ok()?;
+    let owner = planet.owner.or_else(|| owner(session, planet.system?));
+    built_model(gd, &to.class, culture(session, owner).as_deref())
 }
 
 /// How far planet `id` of `system` stands from the system's centre.

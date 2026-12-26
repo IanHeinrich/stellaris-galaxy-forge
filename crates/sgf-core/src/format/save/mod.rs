@@ -477,7 +477,8 @@ impl Format for Save {
                 from,
                 to,
                 districts,
-            } => planet_class::plan_set(plan, s, *body, from, to, districts),
+                model,
+            } => planet_class::plan_set(plan, s, *body, from, to, districts, model.as_deref()),
             Op::AddBelt {
                 system,
                 kind,

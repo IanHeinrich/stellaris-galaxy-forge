@@ -24,6 +24,9 @@ fn placing_ambient_object() -> u32 {
     ambient_object_id(PLACING_SYSTEM, 0).expect("an id")
 }
 
+/// The model the game's megastructure gives a Synaptic Lathe.
+pub const LATHE_MODEL: &str = "neural_calculator_phase_1_entity";
+
 /// The built world `class` as the install describes it: a ring, whole or shattered, or a habitat.
 pub fn built_world(class: &str) -> Option<PlanetClassRule> {
     let (district_set, model) = match class {
@@ -80,16 +83,34 @@ fn ring_change(body: u32, districts: Vec<DistrictChange>) -> Op {
         from: world("pc_shattered_ring_habitable"),
         to: world("pc_ringworld_habitable"),
         districts,
+        model: None,
     }
 }
 
-/// The class changes of a built world's colony, each on its sample.
+/// Habitat `body` made a Synaptic Lathe with model `model`.
+pub fn modelled_lathe(body: u32, model: Option<&str>) -> Op {
+    let world = |class| built_world(class).expect("a built world");
+    Op::SetBodyClass {
+        body,
+        from: world("pc_habitat"),
+        to: world("pc_cosmogenesis_world"),
+        districts: Vec::new(),
+        model: model.map(str::to_owned),
+    }
+}
+
+/// The class changes of a built world, each on its sample.
 pub fn built_world_changes() -> Vec<(&'static str, Session, Op)> {
     vec![
         ("districts converted", open_4_5(), mended_ring(2447)),
         ("districts removed", open_4_5(), cleared_ring(2447)),
         ("some of each", open(), mended_ring(177)),
         ("zone slots removed", open_4_6(), cleared_ring(4881)),
+        (
+            "model named",
+            open_4_5(),
+            modelled_lathe(6268, Some(LATHE_MODEL)),
+        ),
     ]
 }
 
@@ -323,6 +344,7 @@ pub(super) fn examples() -> Vec<Example> {
                 models: 3,
             },
             districts: Vec::new(),
+            model: None,
         }),
         Example::save_4_5(Op::AddBelt {
             system: 140,

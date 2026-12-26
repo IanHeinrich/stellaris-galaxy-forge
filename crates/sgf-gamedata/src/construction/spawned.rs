@@ -2,13 +2,15 @@
 //! finished type leaves at the body its row stands on, read from its [`layout`]: a planet
 //! spawned round that body while the row stays, and whether the body's moons are removed.
 //! The editor writes the planet with the row, as `spec.planet` of
-//! [`sgf_core::ops::Op::AddMegastructure`].
+//! [`sgf_core::ops::Op::AddMegastructure`]. A planet made a built world by an edit takes the
+//! model such a spawn names, by [`built_model`].
 
 use sgf_core::ops::{NewPlanet, TimedModifier};
 use sgf_core::views::OrbitPlacement;
 
+use super::habitat::plan;
 use super::lasting;
-use super::layout::{self, Around, LaidPlanet, Plan};
+use super::layout::{self, Around, LaidModel, LaidPlanet};
 use crate::GameData;
 use crate::registries::megastructures::Placement;
 
@@ -31,13 +33,7 @@ pub struct AtHost {
 /// with nothing filled in, a size the game does not roll and no flag naming an id. With no
 /// `culture`, a model the spawn draws in its builder's culture is left to the class.
 pub fn at_host(gd: &GameData, key: &str, culture: Option<&str>) -> AtHost {
-    let plan = Plan {
-        on_star: false,
-        sections: Vec::new(),
-        culture: culture.map(str::to_owned),
-        held_flags: Vec::new(),
-    };
-    let Some(laid) = layout::lay_out(gd, key, &plan) else {
+    let Some(laid) = layout::lay_out(gd, key, &plan(false, culture)) else {
         return AtHost::default();
     };
     let alone = laid.row.as_ref().is_some_and(|row| row.on_host)
@@ -55,6 +51,33 @@ pub fn at_host(gd: &GameData, key: &str, culture: Option<&str>) -> AtHost {
             .unwrap_or_default(),
         planet: spawned,
         removes_moons: laid.host_moons_removed,
+    }
+}
+
+/// The model the game gives a planet of class `class` as it builds one, drawn in `culture`: what
+/// the first type by key names that leaves one planet, of that class, round the body it is built
+/// at. `None` for a class no type leaves so, such as a ring world's segment, whose model is a
+/// part of its ring's, for a cultured model with no `culture`, and for a name no `.asset` file
+/// defines, which the game draws as the class's own model.
+pub(crate) fn built_model(gd: &GameData, class: &str, culture: Option<&str>) -> Option<String> {
+    let at_planet = plan(false, culture);
+    let model = gd.megastructures.iter().find_map(|def| {
+        match &layout::lay_out(gd, &def.key, &at_planet)?.planets[..] {
+            [planet] if planet.class == class && planet.at.around == Around::Host => {
+                planet.model.clone()
+            }
+            _ => None,
+        }
+    })?;
+    model_name(&model, culture).filter(|name| gd.models.defines(name))
+}
+
+/// `model` as a save names it: a cultured one is prefixed with `culture`, and none without one.
+fn model_name(model: &LaidModel, culture: Option<&str>) -> Option<String> {
+    match (model.cultured, culture) {
+        (false, _) => Some(model.entity.clone()),
+        (true, Some(culture)) => Some(format!("{culture}_{}", model.entity)),
+        (true, None) => None,
     }
 }
 
@@ -100,14 +123,7 @@ pub(crate) fn new_planet(
     size: u32,
     culture: Option<&str>,
 ) -> NewPlanet {
-    let model = planet
-        .model
-        .as_ref()
-        .and_then(|model| match (model.cultured, culture) {
-            (false, _) => Some(model.entity.clone()),
-            (true, Some(culture)) => Some(format!("{culture}_{}", model.entity)),
-            (true, None) => None,
-        });
+    let model = planet.model.as_ref();
     NewPlanet {
         class: planet.class.clone(),
         size,
@@ -116,7 +132,7 @@ pub(crate) fn new_planet(
             angle: planet.at.save_angle(),
         },
         name,
-        model,
+        model: model.and_then(|model| model_name(model, culture)),
         flags: planet.flags.iter().map(|flag| flag.flag.clone()).collect(),
         modifiers: planet
             .modifiers
