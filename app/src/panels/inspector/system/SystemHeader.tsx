@@ -13,7 +13,7 @@ import { useT } from "../../../store/languageStore";
 import { useCountryName, useSystemName } from "../../../store/browserRows";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { RemovalAction } from "../entity/PlanetRemoval";
+import { RemovalAction } from "../entity/RemovalAction";
 import { useOpenEntity } from "../entity/useEntity";
 import { ASSUMED_CLAIM_TITLE } from "../../../lib/empires/ownership";
 import { useOwnership } from "../../../store/ownership";

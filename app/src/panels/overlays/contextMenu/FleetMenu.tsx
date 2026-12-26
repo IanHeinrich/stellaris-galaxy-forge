@@ -7,7 +7,7 @@ import { fleetEntry, useInspectorStore } from "../../../store/inspectorStore";
 import { useT } from "../../../store/languageStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { useSceneStore } from "../../../store/sceneStore";
-import { FLEET_SYSTEM_FIELD } from "../../inspector/entity/FleetEdits";
+import { FLEET_SYSTEM_FIELD } from "../../inspector/entity/megastructures/FleetEdits";
 import { DeleteItem } from "./DeleteItem";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";
