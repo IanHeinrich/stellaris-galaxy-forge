@@ -319,7 +319,7 @@ fn warm_details_returns_the_overlap_after_a_move() {
 }
 
 /// The codes a plain open of one stored file cannot raise, as the module doc explains.
-const RAISED_ELSEWHERE: [&str; 9] = [
+const RAISED_ELSEWHERE: [&str; 10] = [
     "disconnected",
     "export_dropped",
     "home_initializer",

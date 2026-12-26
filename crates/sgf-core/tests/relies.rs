@@ -102,6 +102,7 @@ fn further() -> impl Iterator<Item = Case> {
                 body: 360,
                 site_type: "site_lost_moments".to_owned(),
                 difficulty: 1,
+                days: None,
             },
             Op::IsolateSystem { system: 1 },
         ]),
