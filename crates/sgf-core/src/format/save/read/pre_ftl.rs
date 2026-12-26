@@ -2,17 +2,17 @@
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, rows_where};
+use crate::format::save::added::rows_where;
 use crate::format::save::read::colony::colony_of;
 use crate::format::save::read::table_rows::{Found, IdLines, live, some_id, some_ids};
 use crate::keys;
-use crate::ops::{OpError, SavedTable, TECH_PROGRESS_SITUATION};
+use crate::ops::{OpError, TECH_PROGRESS_SITUATION};
 use crate::projections::read;
+use crate::validate::links::Table;
 
 /// The planet the capital of country `country` stands on, `None` when it has none.
 pub(crate) fn capital_planet(doc: &Document, country: u32) -> Result<Option<u32>, OpError> {
-    let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
+    let found = live(doc, Table::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
     let capital = some_id(&found.node, keys::CAPITAL, found.src);
     let planets = colony_planets(doc, capital.as_slice())?;
     Ok(planets.first().map(|&(_, planet)| planet))
@@ -24,9 +24,7 @@ pub(crate) fn colony_planets(doc: &Document, colonies: &[u32]) -> Result<Vec<(u3
         return Ok(Vec::new());
     }
     let lines = IdLines::new(keys::COLONY, colonies);
-    let planets = rows_where(doc, Table::Entity(EntityKind::Planet), |bytes| {
-        lines.found_in(bytes)
-    })?;
+    let planets = rows_where(doc, Table::Planet, |bytes| lines.found_in(bytes))?;
     Ok(planets
         .iter()
         .filter_map(|planet| {
@@ -38,7 +36,7 @@ pub(crate) fn colony_planets(doc: &Document, colonies: &[u32]) -> Result<Vec<(u3
 
 /// Whether country `country` has the situation that moves it to its next age.
 pub(crate) fn progresses(doc: &Document, country: u32) -> Result<bool, OpError> {
-    let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
+    let found = live(doc, Table::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
     Ok(!progress(doc, &found.node, found.src)?.is_empty())
 }
 
@@ -53,7 +51,7 @@ pub(crate) fn progress<'d>(
         .map_or_else(Vec::new, |events| some_ids(events, keys::SITUATIONS, src));
     let mut progress = Vec::new();
     for id in running {
-        if let Some(found) = live(doc, SavedTable::Situation, id)?
+        if let Some(found) = live(doc, Table::Situation, id)?
             && read::scalar(&found.node, keys::TYPE, found.src) == Some(TECH_PROGRESS_SITUATION)
         {
             progress.push((id, found));

@@ -222,13 +222,8 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/format/save/write/map/system_owner.rs",
-        800,
+        700,
         "One edit; what an empire holds in the system can move out, leaving the plan of the change.",
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/place.rs",
-        600,
-        FIRST_DAY,
     ),
     (
         "crates/sgf-core/src/format/save/write/teardown.rs",

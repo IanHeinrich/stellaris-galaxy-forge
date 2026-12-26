@@ -11,9 +11,9 @@ use crate::format::save::added::rows;
 use crate::format::save::read::table_rows::Found;
 use crate::format::save::{event_chains, event_targets, pending_events};
 use crate::keys;
-use crate::ops::SavedTable;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
+use crate::validate::links::Table;
 use crate::views::leader_roster::{ParagonHints, ParagonPresence, ParagonStory};
 
 /// The type of the hidden country a script makes a template in, which no empire has.
@@ -138,7 +138,7 @@ pub fn event_story<T: AsRef<str>>(flags: &[T]) -> Option<&'static EventStory> {
 /// Whether `story` can start for country `id`. The events of both act on the capital, and without
 /// one Seralune's would never end.
 pub fn story_can_start(doc: &Document, id: u32, story: &EventStory) -> bool {
-    let Some(country) = row(doc, SavedTable::Country, id) else {
+    let Some(country) = row(doc, Table::Country, id) else {
         return false;
     };
     let (node, src) = (&country.node, country.src);
@@ -146,7 +146,7 @@ pub fn story_can_start(doc: &Document, id: u32, story: &EventStory) -> bool {
     let open = (story.chain).is_some_and(|chain| event_chains::is_open(node, src, chain));
     pending_events::module(node, src).is_some()
         && reference(node, keys::CAPITAL, src)
-            .is_some_and(|capital| row(doc, SavedTable::Colony, capital).is_some())
+            .is_some_and(|capital| row(doc, Table::Colony, capital).is_some())
         && !told
         && !open
 }
@@ -158,13 +158,13 @@ pub(crate) fn stories_leaving(
     leaving: &[u32],
 ) -> Vec<&'static EventStory> {
     let flagged = |leader: u32, story: &EventStory| {
-        row(doc, SavedTable::Leader, leader)
+        row(doc, Table::Leader, leader)
             .is_some_and(|l| read::flags(&l.node, l.src).any(|flag| flag == story.leader_flag))
     };
     let shared = |ids: &[u32], story| ids.iter().any(|&leader| flagged(leader, story));
     let theirs = EVENT_STORIES.iter().filter(|s| shared(leaving, s));
     let owned = |country: Found| read::ids(&country.node, keys::OWNED_LEADERS, country.src);
-    let mut staying = (row(doc, SavedTable::Country, id).map(owned)).unwrap_or_default();
+    let mut staying = (row(doc, Table::Country, id).map(owned)).unwrap_or_default();
     staying.retain(|leader| !leaving.contains(leader));
     theirs.filter(|story| !shared(&staying, story)).collect()
 }
@@ -172,7 +172,7 @@ pub(crate) fn stories_leaving(
 /// Whether moving leader `leader` from country `from` to `to` ends a story that waits for them,
 /// because it can't start there.
 pub fn move_leaves_story(doc: &Document, leader: u32, from: u32, to: u32) -> bool {
-    let Some(old) = row(doc, SavedTable::Country, from).filter(|_| from != to) else {
+    let Some(old) = row(doc, Table::Country, from).filter(|_| from != to) else {
         return false;
     };
     let waits = |event| {
@@ -293,7 +293,7 @@ impl Country {
 impl Countries {
     fn read(&mut self, doc: &Document, id: u32) -> Option<&Country> {
         let read = || {
-            let found = row(doc, SavedTable::Country, id)?;
+            let found = row(doc, Table::Country, id)?;
             Some(Country {
                 kind: read::text(&found.node, keys::TYPE, found.src),
                 leaders: read::ids(&found.node, keys::OWNED_LEADERS, found.src),

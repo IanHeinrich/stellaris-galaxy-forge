@@ -11,8 +11,8 @@ use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::read::dates::today;
 use crate::format::save::writes_background_stratum;
 use crate::keys;
-use crate::ops::SavedTable;
 use crate::projections::read;
+use crate::validate::links::Table;
 use crate::views::leader_roster::{
     LeaderBackground, LeaderCandidates, NewLeaderDefaults, NewLeaderOrigin, OriginPops,
 };
@@ -32,7 +32,7 @@ pub(crate) fn candidates(doc: &Document, node: &Node, src: &[u8]) -> LeaderCandi
         .iter()
         .filter_map(|item| item.scalar_str(src)?.parse().ok())
         .filter_map(|id| {
-            let found = row(doc, SavedTable::Leader, id).filter(|l| !died(&l.node, l.src))?;
+            let found = row(doc, Table::Leader, id).filter(|l| !died(&l.node, l.src))?;
             let added = date(&found.node, keys::DATE_ADDED, found.src);
             Some((view(doc, id, &found.node, found.src, today), added))
         })
@@ -47,7 +47,7 @@ pub(crate) fn candidates(doc: &Document, node: &Node, src: &[u8]) -> LeaderCandi
 /// `owned_leaders`, or whose species the save does not hold.
 pub(crate) fn defaults(doc: &Document, node: &Node, src: &[u8]) -> Option<NewLeaderDefaults> {
     node.find(keys::OWNED_LEADERS, src)?;
-    let ruler = reference(node, keys::RULER, src).and_then(|id| row(doc, SavedTable::Leader, id));
+    let ruler = reference(node, keys::RULER, src).and_then(|id| row(doc, Table::Leader, id));
     let of_ruler = |key| ruler.as_ref().and_then(|r| owned_text(&r.node, key, r.src));
     let species = reference(node, keys::FOUNDER_SPECIES_REF, src)
         .or_else(|| of_ruler(keys::SPECIES)?.parse().ok())?;

@@ -5,10 +5,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::document::Document;
-use crate::format::save::write::id_list::{Emptied, append, items, unlist_in};
-use crate::format::save::write::place;
+use crate::format::save::write::id_list::{append, held, items, unlist};
+use crate::format::save::write::lists;
 use crate::format::save::write::shared::{live_country, rewritten_countries};
-use crate::keys;
 use crate::message::{Message, MessageArg};
 use crate::ops::rules::{named, named_country, systems as count_systems};
 use crate::ops::{OpError, Plan};
@@ -64,20 +63,15 @@ fn add(plan: &mut Plan, s: &Session, country: u32, systems: &[u32]) -> Result<Ve
         return Err(OpError::UnknownSystem(id));
     }
     let edit = live_country(plan, &s.doc, country)?;
-    let mut held: BTreeSet<u32> = edit
-        .entity()?
-        .find(keys::VISITED_OBJECTS, &edit.buf)
-        .map(|block| items(edit, block))
+    let mut held: BTreeSet<u32> = held(edit, &lists::country::VISITED_OBJECTS)?
         .into_iter()
-        .flatten()
-        .map(|(id, _)| id)
         .collect();
     let new: Vec<u32> = systems
         .iter()
         .copied()
         .filter(|&id| held.insert(id))
         .collect();
-    append(edit, &place::country::VISITED_OBJECTS, &new)?;
+    append(edit, &lists::country::VISITED_OBJECTS, &new)?;
     Ok(new)
 }
 
@@ -92,14 +86,10 @@ pub(crate) fn renumber(
     let gone: Vec<u32> = removed.iter().copied().collect();
     for country in rewritten_countries(doc) {
         let edit = plan.edit_country(doc, country)?;
-        let Some(block) = edit
-            .entity()?
-            .find(keys::VISITED_OBJECTS, &edit.buf)
-            .cloned()
-        else {
+        let Some(block) = lists::country::VISITED_OBJECTS.find(edit)?.cloned() else {
             continue;
         };
-        unlist_in(edit, &block, &gone, Emptied::Drop);
+        unlist(edit, &lists::country::VISITED_OBJECTS, &gone)?;
         for (id, span) in items(edit, &block) {
             if let Some(new) = renumber.get(&id) {
                 edit.replace_span(span, new.to_string());

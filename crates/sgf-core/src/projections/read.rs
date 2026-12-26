@@ -10,13 +10,14 @@ use std::str::FromStr;
 use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Row, Table, each_row, row};
+use crate::format::save::added::{Row, each_row, row};
 use crate::format::save::entity_at;
 use crate::keys;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{FlagRef, ProjectionError, Skipped};
 use crate::projections::name::NameTemplate;
 use crate::scan::{Entity, Section, Value};
+use crate::validate::links::Table;
 use crate::views::{Flag, FlagValue};
 
 /// Whether the `timed_modifier` item `item` never runs out: the game keeps any negative
@@ -412,7 +413,7 @@ pub(crate) fn stations(doc: &Document, skipped: &mut Skipped) -> HashMap<u32, Ra
 
 /// Starbase `id`'s entry as it now stands; `None` when the save holds no such starbase.
 pub(crate) fn station(doc: &Document, id: u32) -> Result<Option<RawStation>, ProjectionError> {
-    let row = row(doc, Table::Entity(EntityKind::Starbase), id)?;
+    let row = row(doc, Table::Starbase, id)?;
     Ok(row.as_ref().map(raw_station))
 }
 

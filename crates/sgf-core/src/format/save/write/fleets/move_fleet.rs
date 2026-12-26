@@ -21,16 +21,19 @@ use crate::format::save::write::fleets::fleet_teardown::leave_sites;
 use crate::format::save::write::fleets::standing_fleets::{
     fleet_owners, move_fleet, named_fleet, present_fleets,
 };
-use crate::format::save::write::id_list::{Emptied, append, unlist};
+use crate::format::save::write::id_list::{append, held, unlist};
+use crate::format::save::write::lists;
 use crate::format::save::write::megastructures::add_megastructure::same_point;
 use crate::format::save::write::place;
+use crate::format::save::write::place::write_key;
 use crate::format::save::{fleet_kind_block, planet_entity, planet_system, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{named, polar};
-use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
+use crate::ops::{Edit, OpError, Plan, Subject};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A system and a point in it.
 type Point = (u32, (f64, f64));
@@ -55,8 +58,8 @@ pub(crate) fn plan_move(
     body: Option<u32>,
 ) -> Result<Message, OpError> {
     let doc = &s.doc;
-    let found = live(doc, SavedTable::Fleet, fleet)?.ok_or(OpError::UnknownEntity {
-        table: SavedTable::Fleet,
+    let found = live(doc, Table::Fleet, fleet)?.ok_or(OpError::UnknownEntity {
+        table: Table::Fleet,
         id: fleet,
     })?;
     system_statement(doc, to).ok_or(OpError::UnknownSystem(to))?;
@@ -94,32 +97,31 @@ pub(crate) fn plan_move(
     let mut colonies = Vec::new();
     for &ship in &ships {
         colonies.extend(
-            live(doc, SavedTable::Ship, ship)?
-                .and_then(|ship| colony_of(doc, &ship.node, ship.src)),
+            live(doc, Table::Ship, ship)?.and_then(|ship| colony_of(doc, &ship.node, ship.src)),
         );
     }
     let mut carried = Vec::new();
     if leaves {
         let edit = plan.edit(doc, from)?;
-        unlist(edit, keys::FLEET_PRESENCE, &[fleet], Emptied::Drop)?;
-        unlist(edit, keys::SHIP_COLONIES, &colonies, Emptied::Drop)?;
-        for place in [
-            &place::system::AURA_PRESENCE,
-            &place::system::FTL_INHIBITOR_PRESENCE,
+        unlist(edit, &lists::system::FLEET_PRESENCE, &[fleet])?;
+        unlist(edit, &lists::system::SHIP_COLONIES, &colonies)?;
+        for list in [
+            &lists::system::AURA_PRESENCE,
+            &lists::system::FTL_INHIBITOR_PRESENCE,
         ] {
-            let mut here = read::ids(edit.entity()?, place.key, &edit.buf);
+            let mut here = held(edit, list)?;
             here.retain(|ship| ships.contains(ship));
-            unlist(edit, place.key, &here, Emptied::Drop)?;
-            carried.push((place, here));
+            unlist(edit, list, &here)?;
+            carried.push((list, here));
         }
     }
     if !listed {
         let edit = plan.edit(doc, to)?;
-        append(edit, &place::system::FLEET_PRESENCE, &[fleet])?;
-        for (place, here) in &carried {
-            append(edit, place, here)?;
+        append(edit, &lists::system::FLEET_PRESENCE, &[fleet])?;
+        for (list, here) in &carried {
+            append(edit, list, here)?;
         }
-        append(edit, &place::system::SHIP_COLONIES, &colonies)?;
+        append(edit, &lists::system::SHIP_COLONIES, &colonies)?;
     }
     plan.stale(Subject::System(to));
 
@@ -186,7 +188,7 @@ pub(crate) fn bring_back(
         fleets.retain(|fleet| !present.contains(fleet));
         append(
             plan.edit(&s.doc, to)?,
-            &place::system::FLEET_PRESENCE,
+            &lists::system::FLEET_PRESENCE,
             &fleets,
         )?;
         plan.stale(Subject::System(to));
@@ -206,7 +208,7 @@ fn come_back(
     but: Option<u32>,
 ) -> Result<Option<u32>, OpError> {
     let doc = &s.doc;
-    let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
+    let Some(found) = live(doc, Table::Fleet, fleet)? else {
         return Ok(None);
     };
     let Some((NULL_ID, Some(point))) = position(doc, fleet) else {
@@ -238,9 +240,7 @@ fn come_back(
     let block = fleet_kind_block(doc);
     let missing = found.node.find(block, found.src);
     if missing.is_some_and(|block| block.find(keys::MIA, found.src).is_some()) {
-        place::insert_key(edit, &[block], &place::fleet::VALID_FOR_COMBAT, |_| {
-            format!("{}=yes", keys::VALID_FOR_COMBAT)
-        })?;
+        write_key(edit, &[block], &place::fleet::VALID_FOR_COMBAT, Some("yes"))?;
     }
     Ok(Some(to))
 }
@@ -265,7 +265,7 @@ fn nearest_system(s: &Session, at: (f64, f64), but: Option<u32>) -> Option<u32> 
 /// The system and point of the planet or the arkship the capital of country `country` is on;
 /// `None` for a country with no capital, or one whose arkship is between systems.
 fn capital(doc: &Document, country: u32) -> Result<Option<Point>, OpError> {
-    let Some(country) = live(doc, SavedTable::Country, country)? else {
+    let Some(country) = live(doc, Table::Country, country)? else {
         return Ok(None);
     };
     let on =
@@ -275,7 +275,7 @@ fn capital(doc: &Document, country: u32) -> Result<Option<Point>, OpError> {
     };
     let (node, src) = if kind == keys::PLANET {
         planet_entity(doc, id)?
-    } else if let Some(ship) = live(doc, SavedTable::Ship, id)? {
+    } else if let Some(ship) = live(doc, Table::Ship, id)? {
         (ship.node, ship.src)
     } else {
         return Ok(None);
@@ -354,7 +354,7 @@ fn park(edit: &mut Edit, body: Option<u32>) -> Result<bool, OpError> {
 /// between systems has nowhere to stand, so it loses the order alone and comes out where it was
 /// going.
 pub(crate) fn stand_down(plan: &mut Plan, doc: &Document, fleet: u32) -> Result<(), OpError> {
-    let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
+    let Some(found) = live(doc, Table::Fleet, fleet)? else {
         return Ok(());
     };
     let edit = plan.edit_record(doc, found.anchor)?;
@@ -369,7 +369,7 @@ pub(crate) fn stand_down(plan: &mut Plan, doc: &Document, fleet: u32) -> Result<
 
 /// Have fleet `fleet` orbit nothing, where it stands.
 pub(crate) fn leave_orbit(plan: &mut Plan, doc: &Document, fleet: u32) -> Result<(), OpError> {
-    let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
+    let Some(found) = live(doc, Table::Fleet, fleet)? else {
         return Ok(());
     };
     let held = found
@@ -418,7 +418,7 @@ fn leave_hyperspace(
     to: u32,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
-    if let Some(found) = live(doc, SavedTable::Fleet, fleet)? {
+    if let Some(found) = live(doc, Table::Fleet, fleet)? {
         let edit = plan.edit_record(doc, found.anchor)?;
         level(edit, &[keys::MOVEMENT_MANAGER, keys::COORDINATE])?;
         let combat = found
@@ -440,7 +440,7 @@ fn leave_hyperspace(
         }
     }
     for &ship in ships {
-        if let Some(found) = live(doc, SavedTable::Ship, ship)? {
+        if let Some(found) = live(doc, Table::Ship, ship)? {
             let edit = plan.edit_record(doc, found.anchor)?;
             level(edit, &[keys::COORDINATE])?;
             level(edit, &[keys::TARGET_COORDINATE])?;

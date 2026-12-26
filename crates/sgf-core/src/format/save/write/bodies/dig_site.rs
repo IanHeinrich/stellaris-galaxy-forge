@@ -5,7 +5,6 @@
 
 use crate::NULL_ID;
 use crate::emit::{Lines, quoted};
-use crate::format::save::added::Table;
 use crate::format::save::alloc::{TableEnd, next_id};
 use crate::format::save::dig_sites::site_on;
 use crate::format::save::dig_sites::{self, PLANET_LOCATION};
@@ -15,6 +14,7 @@ use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Emitted, Op, OpError, Plan, StarEdit, Subject};
 use crate::session::Session;
+use crate::validate::links::Table;
 use crate::views::DocumentKind;
 
 /// The base game's `ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS`, which every untouched site's `days_left`
@@ -55,8 +55,8 @@ pub(crate) fn plan_add(
                 .arg("site", &held.kind),
         ));
     }
-    let id = next_id(&s.doc, Table::DigSite)?;
-    let mut end = TableEnd::of(&s.doc, Table::DigSite)?;
+    let id = next_id(&s.doc, Table::Site)?;
+    let mut end = TableEnd::of(&s.doc, Table::Site)?;
     let days = days.unwrap_or(DISCOVERY_DAYS);
     let entry = site_entry(end.indent(), id, planet, kind, (difficulty, days));
     plan.emit(Emitted::Record, end.at(), end.shape(entry.into_bytes()));

@@ -107,8 +107,20 @@ pub(crate) struct Edit {
     pub buf: Vec<u8>,
     pub root: Node,
     pub splices: Vec<Splice>,
+    /// The lists written whole among those splices.
+    pub begun: Vec<ListBegun>,
     /// The document's line ending at the statement, for when `buf` holds no line end.
     pub document_eol: &'static [u8],
+}
+
+/// A list of ids or texts an [`Edit`] writes whole.
+pub(crate) struct ListBegun {
+    /// The blocks below the entity that the list stands inside.
+    pub within: &'static [&'static str],
+    pub key: &'static str,
+    /// Which of the edit's splices holds it.
+    pub splice: usize,
+    pub items: Vec<String>,
 }
 
 impl Edit {
@@ -483,6 +495,7 @@ pub(super) fn parsed(
         buf,
         root,
         splices: Vec::new(),
+        begun: Vec::new(),
         document_eol: cst::eol_at(doc.original(), stmt.start()),
     })
 }

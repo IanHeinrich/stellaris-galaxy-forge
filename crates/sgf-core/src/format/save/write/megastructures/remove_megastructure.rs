@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row};
+use crate::format::save::added::row;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::read::megastructures::{self, Tied, system_flag};
 use crate::format::save::write::flags::drop_flags;
@@ -21,11 +21,12 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{listed, named, with_parts};
 use crate::ops::{
-    AddedKind, BodyMarks, MegastructureConstruction, OpError, ParseAt, Plan, SavedTable, Subject,
+    AddedKind, BodyMarks, MegastructureConstruction, OpError, ParseAt, Plan, Subject,
 };
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A `megastructures` row `AddMegastructure` or `AddHabitat` added since the file was opened, taken
 /// out again: it gives its slot back as an added body does, and it is unlinked as
@@ -45,7 +46,7 @@ pub(crate) fn plan_remove(
     marks: &BodyMarks,
 ) -> Result<Message, OpError> {
     let tied = megastructures::read(&s.doc, id)?.ok_or(OpError::UnknownEntity {
-        table: SavedTable::Megastructure,
+        table: Table::Megastructure,
         id,
     })?;
     if s.doc.added().get(EntityKind::Megastructure, id).is_none() {

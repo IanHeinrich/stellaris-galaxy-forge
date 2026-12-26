@@ -25,19 +25,20 @@ use crate::format::save::read::planet_entry::{
 use crate::format::save::read::table_rows::{Found, live, some_id, some_ids};
 use crate::format::save::write::bodies::body_model::write_entity_name;
 use crate::format::save::write::bodies::planet_entry::write_class;
-use crate::format::save::write::id_list::{Emptied, unlist};
+use crate::format::save::write::id_list::unlist;
+use crate::format::save::write::lists;
 use crate::format::save::write::table_rows::tombstone_all;
 use crate::format::save::write::teardown::district_records;
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, with_removed};
+use crate::ops::rules::{Form, check_text, counted, with_removed};
 use crate::ops::{
-    ClassChange, ConvertedDistrict, DistrictChange, Edit, OpError, Plan, PlanetClassRule,
-    SavedTable, StarEdit,
+    ClassChange, ConvertedDistrict, DistrictChange, Edit, OpError, Plan, PlanetClassRule, StarEdit,
 };
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// Make planet `node`, whose edit is `edit`, a planet of class `to` with that class's own model
 /// and landscape, as the game's `change_pc` leaves one.
@@ -146,19 +147,15 @@ pub(crate) fn plan_set(
         return Ok(set);
     };
     held.write(plan, &s.doc)?;
-    Ok(with_removed(set, counted(held.lost)))
+    Ok(with_removed(set, losses(held.lost)))
 }
 
 /// What `lost` holds any of: "5 districts", "3 buildings".
-fn counted(lost: ColonyLoss) -> Vec<Message> {
-    [
-        ("counts.district", lost.districts),
-        ("counts.building", lost.buildings),
-    ]
-    .into_iter()
-    .filter(|&(_, n)| n > 0)
-    .map(|(key, n)| Message::new(key).count(n as usize))
-    .collect()
+fn losses(lost: ColonyLoss) -> Vec<Message> {
+    counted(&[
+        (lost.districts as usize, "counts.district"),
+        (lost.buildings as usize, "counts.building"),
+    ])
 }
 
 /// What the colony of planet `id` loses when its districts change as `districts` says; nothing
@@ -183,7 +180,7 @@ struct Converted<'a> {
 /// The districts queued in construction queue `queue` that a class change takes.
 struct Queued {
     queue: Anchor,
-    items: Vec<(SavedTable, u32, Anchor)>,
+    items: Vec<(Table, u32, Anchor)>,
 }
 
 /// The districts of a colony that a class change converts or takes.
@@ -193,7 +190,7 @@ struct Districts<'a> {
     gone: Vec<u32>,
     queued: Option<Queued>,
     /// The ones that go and all that stands on them.
-    dead: Vec<(SavedTable, u32, Anchor)>,
+    dead: Vec<(Table, u32, Anchor)>,
     lost: ColonyLoss,
 }
 
@@ -208,7 +205,7 @@ impl<'a> Districts<'a> {
         let Some(colony) = colony_of(doc, planet, planet_src) else {
             return Ok(None);
         };
-        let Some(Found { anchor, node, src }) = live(doc, SavedTable::Colony, colony)? else {
+        let Some(Found { anchor, node, src }) = live(doc, Table::Colony, colony)? else {
             return Ok(None);
         };
         let queued = match some_id(planet, keys::BUILD_QUEUE, planet_src) {
@@ -220,7 +217,7 @@ impl<'a> Districts<'a> {
         let mut levels = 0;
         let mut kept = false;
         for id in some_ids(&node, keys::DISTRICTS, src) {
-            let Some(district) = live(doc, SavedTable::District, id)? else {
+            let Some(district) = live(doc, Table::District, id)? else {
                 continue;
             };
             let kind = read::text(&district.node, keys::TYPE, district.src);
@@ -282,9 +279,8 @@ impl<'a> Districts<'a> {
             let ids: Vec<u32> = items.iter().map(|&(_, id, _)| id).collect();
             unlist(
                 plan.edit_record(doc, *queue)?,
-                keys::ITEMS,
+                &lists::other::QUEUE_ITEMS,
                 &ids,
-                Emptied::Drop,
             )?;
         }
         if self.gone.is_empty() {
@@ -292,9 +288,9 @@ impl<'a> Districts<'a> {
         }
         tombstone_all(plan, doc, &self.dead)?;
         let edit = plan.edit_record(doc, self.colony)?;
-        unlist(edit, keys::DISTRICTS, &self.gone, Emptied::Keep)?;
+        unlist(edit, &lists::colony::DISTRICTS, &self.gone)?;
         let buildings = dead_buildings(&self.dead);
-        unlist(edit, keys::BUILDINGS_CACHE, &buildings, Emptied::Keep)?;
+        unlist(edit, &lists::colony::BUILDINGS_CACHE, &buildings)?;
         Ok(())
     }
 }
@@ -306,12 +302,12 @@ fn queued_districts(
     queue: u32,
     changes: &[DistrictChange],
 ) -> Result<Option<Queued>, OpError> {
-    let Some(found) = live(doc, SavedTable::ConstructionQueue, queue)? else {
+    let Some(found) = live(doc, Table::Queue, queue)? else {
         return Ok(None);
     };
     let mut items = Vec::new();
     for id in some_ids(&found.node, keys::ITEMS, found.src) {
-        let Some(item) = live(doc, SavedTable::ConstructionItem, id)? else {
+        let Some(item) = live(doc, Table::QueueItem, id)? else {
             continue;
         };
         let Some(build) = item.node.find(keys::BUILDABLE_DISTRICT, item.src) else {
@@ -319,7 +315,7 @@ fn queued_districts(
         };
         let kind = read::text(build, keys::DISTRICT, item.src);
         if (changes.iter()).any(|change| change.to.is_none() && change.from == kind) {
-            items.push((SavedTable::ConstructionItem, id, item.anchor));
+            items.push((Table::QueueItem, id, item.anchor));
         }
     }
     Ok((!items.is_empty()).then_some(Queued {
@@ -328,9 +324,9 @@ fn queued_districts(
     }))
 }
 
-fn dead_buildings(dead: &[(SavedTable, u32, Anchor)]) -> Vec<u32> {
+fn dead_buildings(dead: &[(Table, u32, Anchor)]) -> Vec<u32> {
     dead.iter()
-        .filter(|(table, ..)| *table == SavedTable::Building)
+        .filter(|(table, ..)| *table == Table::Building)
         .map(|&(_, id, _)| id)
         .collect()
 }

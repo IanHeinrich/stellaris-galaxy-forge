@@ -17,7 +17,9 @@ use crate::format::save::read::precursors::{
 use crate::format::save::write::empires::precursor_planet::{self as planet, OnPlanet};
 use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::flags::{self, add_flags, drop_flags};
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place;
+use crate::format::save::write::shared::check_events;
+use crate::format::save::write::text_list::append_statement;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
@@ -285,30 +287,8 @@ fn checked(s: &Session, p: &Precursor, op: &'static str) -> Result<Message, OpEr
 /// holds, or where the game writes the first.
 fn write_chain(edit: &mut Edit, country: u32, chain: &str) -> Result<(), OpError> {
     let text = |indent: &[u8]| inline(indent, &chain_record(indent, country, chain));
-    let last = events(edit)?
-        .find_all(keys::EVENT_CHAIN, &edit.buf)
-        .last()
-        .map(Node::span);
-    match last {
-        Some(last) => {
-            let text = text(&edit.indent(last.start));
-            edit.bytes().insert_after(last.end, &text);
-            Ok(())
-        }
-        None => insert_key(edit, &[keys::EVENTS], &place::country::EVENT_CHAIN, text),
-    }
-}
-
-/// The country's `events` block.
-fn events(edit: &Edit) -> Result<Node, OpError> {
-    let entity = edit.entity()?;
-    let events = entity
-        .find(keys::EVENTS, &edit.buf)
-        .ok_or_else(|| edit.parse_error(entity.span().start, "the country has no events"))?;
-    if events.scalar_span().is_some() {
-        return Err(edit.parse_error(events.span().start, "events is not a block"));
-    }
-    Ok(events.clone())
+    check_events(edit)?;
+    append_statement(edit, &[keys::EVENTS], &place::country::EVENT_CHAIN, text)
 }
 
 /// The record of `chain` begun for `country`, as the game writes one whose scope is the

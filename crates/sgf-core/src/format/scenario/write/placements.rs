@@ -12,13 +12,14 @@ use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named, named_megastructure, polar};
 use crate::ops::{
     Edit, MegastructureEdit, MegastructurePlace, MegastructureRefusal, NewMegastructure,
-    NewMegastructurePlace, OpError, Plan, RefusedStructure, SavedTable,
+    NewMegastructurePlace, OpError, Plan, RefusedStructure,
 };
 use crate::placements::{
     self, AmbientObject, Orbit, SpawnMegastructure, SpawnPlace, Statement, game_at, point_at,
 };
 use crate::session::Session;
 use crate::span::Span;
+use crate::validate::links::Table;
 
 use super::effect_block::{self, EffectBlock};
 
@@ -45,7 +46,7 @@ fn ruin_system(s: &Session, id: u32) -> Result<u32, OpError> {
         .map(|(system, _)| system)
         .filter(|system| s.graph.systems.contains_key(system))
         .ok_or(OpError::UnknownEntity {
-            table: SavedTable::Megastructure,
+            table: Table::Megastructure,
             id,
         })
 }
@@ -61,7 +62,7 @@ fn ruin<'a>(
         .iter()
         .find(|p| p.id == Some(id))
         .ok_or(OpError::UnknownEntity {
-            table: SavedTable::Megastructure,
+            table: Table::Megastructure,
             id,
         })?;
     let Statement::SpawnMegastructure(spawn) = &found.statement else {

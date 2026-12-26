@@ -9,18 +9,20 @@ use crate::document::Document;
 use crate::format::save::galaxy::fleets::position;
 use crate::format::save::read::table_rows::{Found, IdLines, live, live_where, some_id};
 use crate::format::save::write::fleets::standing_fleets::fleet_owners;
-use crate::format::save::write::id_list::{Emptied, unlist, unlist_in};
+use crate::format::save::write::id_list::unlist;
 use crate::format::save::write::leaders::leave_post::{drop_leaders, leaders, ship_leaders};
+use crate::format::save::write::lists;
 use crate::format::save::write::table_rows::{country_edit, tombstone_all};
 use crate::format::save::write::teardown::{Teardown, unlist_fleet};
 use crate::keys;
-use crate::ops::{Edit, OpError, Plan, SavedTable};
+use crate::ops::{Edit, OpError, Plan};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A row a deletion makes a tombstone: its table, id and statement.
-pub(crate) type Dead = (SavedTable, u32, Anchor);
+pub(crate) type Dead = (Table, u32, Anchor);
 
 /// What goes with fleets that go.
 pub(crate) struct FleetTeardown {
@@ -52,13 +54,13 @@ impl FleetTeardown {
         let mut templates = Vec::new();
         for &fleet in fleets {
             if let Some((id, anchor)) = template(doc, fleet)? {
-                let dead = (SavedTable::FleetTemplate, id, anchor);
+                let dead = (Table::FleetTemplate, id, anchor);
                 templates.push((dead, owners.get(&fleet).copied()));
             }
         }
         let mut colonies = Vec::new();
         for &ship in &ships {
-            let fleet = live(doc, SavedTable::Ship, ship)?
+            let fleet = live(doc, Table::Ship, ship)?
                 .and_then(|found| some_id(&found.node, keys::FLEET, found.src));
             let owner = fleet.and_then(|fleet| owners.get(&fleet).copied());
             colonies.extend(Teardown::aboard(doc, ship, owner)?);
@@ -68,7 +70,7 @@ impl FleetTeardown {
         let carried = carried(doc, &ships, &theirs)?;
         let mut led = ship_leaders(doc, &ships)?;
         for &((_, army, _), _) in &carried {
-            if let Some(found) = live(doc, SavedTable::Army, army)? {
+            if let Some(found) = live(doc, Table::Army, army)? {
                 led.extend(some_id(&found.node, keys::LEADER, found.src));
             }
         }
@@ -119,13 +121,17 @@ impl FleetTeardown {
             tombstone_all(plan, doc, &[dead])?;
         }
         for (owner, ids) in by_owner(&self.templates) {
-            unlist_templates(country_edit(plan, doc, owner)?, &ids)?;
+            unlist(
+                country_edit(plan, doc, owner)?,
+                &lists::country::FLEET_TEMPLATE,
+                &ids,
+            )?;
         }
         for &(dead, owner) in &self.carried {
             tombstone_all(plan, doc, &[dead])?;
             if let Some(owner) = owner {
                 let edit = country_edit(plan, doc, owner)?;
-                unlist(edit, keys::OWNED_ARMIES, &[dead.1], Emptied::Keep)?;
+                unlist(edit, &lists::country::OWNED_ARMIES, &[dead.1])?;
             }
         }
         let going = self.colonies();
@@ -150,29 +156,15 @@ fn by_owner(rows: &[(Dead, Option<u32>)]) -> BTreeMap<u32, Vec<u32>> {
 /// The template of fleet `fleet`, when the template names the fleet back: a save can hold a
 /// fleet naming a template that is another's.
 fn template(doc: &Document, fleet: u32) -> Result<Option<(u32, Anchor)>, OpError> {
-    let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
+    let Some(found) = live(doc, Table::Fleet, fleet)? else {
         return Ok(None);
     };
     let Some(id) = some_id(&found.node, keys::FLEET_TEMPLATE, found.src) else {
         return Ok(None);
     };
-    let template = live(doc, SavedTable::FleetTemplate, id)?
+    let template = live(doc, Table::FleetTemplate, id)?
         .filter(|t| read::scalar_u32(&t.node, keys::FLEET, t.src) == Some(fleet));
     Ok(template.map(|t| (id, t.anchor)))
-}
-
-/// Take `templates` out of the country's `fleet_template_manager`, whose list goes with the
-/// last of them, as the game writes no empty one.
-fn unlist_templates(edit: &mut Edit, templates: &[u32]) -> Result<(), OpError> {
-    let list = edit
-        .entity()?
-        .find(keys::FLEET_TEMPLATE_MANAGER, &edit.buf)
-        .and_then(|manager| manager.find(keys::FLEET_TEMPLATE, &edit.buf))
-        .cloned();
-    if let Some(list) = list {
-        unlist_in(edit, &list, templates, Emptied::Drop);
-    }
-    Ok(())
 }
 
 /// The armies aboard `ships`, a transport carrying one, but those in `colonies_armies`, each
@@ -184,15 +176,15 @@ fn carried(
 ) -> Result<Vec<(Dead, Option<u32>)>, OpError> {
     let mut carried = Vec::new();
     for &ship in ships {
-        let Some(army) = live(doc, SavedTable::Ship, ship)?
+        let Some(army) = live(doc, Table::Ship, ship)?
             .and_then(|found| some_id(&found.node, keys::ARMY, found.src))
             .filter(|army| !colonies_armies.contains(army))
         else {
             continue;
         };
-        if let Some(found) = live(doc, SavedTable::Army, army)? {
+        if let Some(found) = live(doc, Table::Army, army)? {
             let owner = some_id(&found.node, keys::OWNER, found.src);
-            carried.push(((SavedTable::Army, army, found.anchor), owner));
+            carried.push(((Table::Army, army, found.anchor), owner));
         }
     }
     Ok(carried)
@@ -219,10 +211,10 @@ pub(crate) fn leave_systems(
     }
     for (system, fleets) in standing {
         let edit = plan.edit(doc, system)?;
-        unlist(edit, keys::FLEET_PRESENCE, &fleets, Emptied::Drop)?;
-        unlist(edit, keys::AURA_PRESENCE, ships, Emptied::Drop)?;
-        unlist(edit, keys::FTL_INHIBITOR_PRESENCE, ships, Emptied::Drop)?;
-        unlist(edit, keys::SHIP_COLONIES, colonies, Emptied::Drop)?;
+        unlist(edit, &lists::system::FLEET_PRESENCE, &fleets)?;
+        unlist(edit, &lists::system::AURA_PRESENCE, ships)?;
+        unlist(edit, &lists::system::FTL_INHIBITOR_PRESENCE, ships)?;
+        unlist(edit, &lists::system::SHIP_COLONIES, colonies)?;
     }
     Ok(())
 }
@@ -230,7 +222,7 @@ pub(crate) fn leave_systems(
 /// The ships among `dead`.
 pub(crate) fn ships_of<'d>(dead: impl IntoIterator<Item = &'d Dead>) -> Vec<u32> {
     dead.into_iter()
-        .filter(|(table, _, _)| *table == SavedTable::Ship)
+        .filter(|(table, _, _)| *table == Table::Ship)
         .map(|&(_, id, _)| id)
         .collect()
 }
@@ -245,33 +237,21 @@ const EXPLORING: [&str; 2] = ["in_progress", "event_choice"];
 pub(crate) fn leave_sites(plan: &mut Plan, s: &Session, fleet: u32) -> Result<bool, OpError> {
     let doc = &s.doc;
     let mut left = false;
-    for (table, section, rows, key) in [
-        (
-            SavedTable::DigSite,
-            keys::ARCHAEOLOGICAL_SITES,
-            keys::SITES,
-            keys::EXCAVATOR_FLEET,
-        ),
-        (
-            SavedTable::AstralRift,
-            keys::ASTRAL_RIFTS,
-            keys::RIFTS,
-            keys::EXPLORER_FLEET,
-        ),
+    for (table, key) in [
+        (Table::Site, keys::EXCAVATOR_FLEET),
+        (Table::Rift, keys::EXPLORER_FLEET),
     ] {
         let lines = IdLines::new(key, &[fleet]);
         let named: Vec<(u32, Found<'_>)> = live_where(
             doc,
             table,
-            doc.inner_index(section)?,
-            rows,
             |bytes| lines.found_in(bytes),
             |row, src| read::scalar_u32(row, key, src) == Some(fleet),
         )?;
         for (_, found) in named {
             let edit = plan.edit_record(doc, found.anchor)?;
             edit.set_scalar(&[key], NULL_ID.to_string())?;
-            if table == SavedTable::AstralRift && explored(&found.node, found.src) {
+            if table == Table::Rift && explored(&found.node, found.src) {
                 stop_exploring(edit)?;
             }
             left = true;
@@ -300,9 +280,7 @@ pub(crate) fn networks(doc: &Document, starbases: &[u32]) -> Result<Vec<Anchor>,
     }
     let rows = live_where(
         doc,
-        SavedTable::WaystationNetwork,
-        Some(doc.index()),
-        keys::WAYSTATION_NETWORKS,
+        Table::WaystationNetwork,
         |_| true,
         |network, src| {
             read::ids(network, keys::WAYSTATIONS, src)
@@ -322,7 +300,7 @@ pub(crate) fn leave_networks(
 ) -> Result<(), OpError> {
     for &anchor in networks {
         let edit = plan.edit_record(doc, anchor)?;
-        unlist(edit, keys::WAYSTATIONS, starbases, Emptied::Keep)?;
+        unlist(edit, &lists::other::WAYSTATIONS, starbases)?;
     }
     Ok(())
 }

@@ -5,10 +5,11 @@ use std::fmt;
 use crate::cst;
 use crate::document;
 use crate::message::Message;
-use crate::ops::SavedTable;
 use crate::ops::switches::KnownProblem;
 use crate::overlay::OverlayError;
 use crate::projections::galaxy::ProjectionError;
+use crate::validate::links::Table;
+use crate::validate::unread;
 use crate::views::{DocumentKind, ErrorKind};
 
 mod megastructure;
@@ -142,7 +143,7 @@ pub enum OpError {
         reason: Message,
     },
     UnknownEntity {
-        table: SavedTable,
+        table: Table,
         id: u32,
     },
     PrecursorProgressed {
@@ -409,7 +410,8 @@ impl OpError {
                 .arg("body", name)
                 .arg("reason", reason),
             Self::UnknownEntity { table, id: entity } => {
-                Message::new("errors.op.unknown_entity").arg("entity", table.message(*entity))
+                let entry = unread::entry_of(table.section(), u64::from(*entity));
+                Message::new("errors.op.unknown_entity").arg("entity", entry)
             }
             Self::PrecursorProgressed { name, progress, .. } => {
                 Message::new("errors.op.precursor_progressed")

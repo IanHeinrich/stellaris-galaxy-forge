@@ -4,11 +4,11 @@
 //! them in.
 
 use crate::cst::Node;
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row};
+use crate::format::save::added::row;
 use crate::format::save::galaxy::bodies::planet_ids;
 use crate::format::save::read::table_rows::live;
-use crate::format::save::write::id_list::{Emptied, unlist};
+use crate::format::save::write::id_list::unlist;
+use crate::format::save::write::lists;
 use crate::format::save::write::place;
 use crate::format::save::write::table_rows::{country_edit, tombstoned};
 use crate::format::save::write::timed_modifiers::{ItemEdit, set_items};
@@ -16,11 +16,12 @@ use crate::format::save::write::variables;
 use crate::format::save::{entity, entity_at, planet_statement, system_statement};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, listed};
-use crate::ops::{MegastructureDismantle, OpError, Plan, SavedTable, Subject};
+use crate::ops::rules::{Form, check_text, counted, listed};
+use crate::ops::{MegastructureDismantle, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// Refuse a modifier, deposit type or variable that is not an identifier.
 pub(crate) fn check(dismantle: &MegastructureDismantle) -> Result<(), OpError> {
@@ -47,15 +48,11 @@ pub(crate) struct TakenBack {
 impl TakenBack {
     /// ", and took back 12 modifiers and a deposit", or nothing when nothing went.
     pub(crate) fn what(&self, edit: Message) -> Message {
-        let parts: Vec<Message> = [
+        let parts = counted(&[
             (self.modifiers, "counts.modifier"),
             (self.deposits, "counts.deposit"),
             (self.variables, "counts.counter"),
-        ]
-        .into_iter()
-        .filter(|&(n, _)| n > 0)
-        .map(|(n, key)| Message::new(key).count(n))
-        .collect();
+        ]);
         match listed(parts) {
             None => edit,
             Some(what) => Message::new("ops.and_took_back")
@@ -113,7 +110,7 @@ pub(crate) fn take_back(
             set_items(edit, &place::planet::TIMED_MODIFIER, &removing)?;
         }
         let ids: Vec<u32> = deposits.iter().map(|&(id, _)| id).collect();
-        unlist(edit, keys::DEPOSITS, &ids, Emptied::Drop)?;
+        unlist(edit, &lists::planet::DEPOSITS, &ids)?;
         for (id, anchor) in deposits {
             let bytes = tombstoned(doc, anchor, id)?;
             plan.replace(doc, Subject::Record(anchor), anchor, bytes)?;
@@ -123,7 +120,7 @@ pub(crate) fn take_back(
     }
 
     if let Some(owner) = owner
-        && let Some(country) = live(doc, SavedTable::Country, owner)?
+        && let Some(country) = live(doc, Table::Country, owner)?
         && !variables::dismantled(&country.node, country.src, &dismantle.variables).is_empty()
     {
         let edit = country_edit(plan, doc, owner)?;
@@ -157,7 +154,7 @@ fn deposits_of(
     if kinds.is_empty() {
         return Ok(Vec::new());
     }
-    let table = Table::Entity(EntityKind::Deposit);
+    let table = Table::Deposit;
     let mut found = Vec::new();
     for id in read::ids(node, keys::DEPOSITS, src) {
         if s.doc.added().get(table, id).is_some() {

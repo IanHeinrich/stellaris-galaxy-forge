@@ -9,13 +9,13 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::outpost::{Condition, OUTPOST_LEVEL, Outpost, Section};
 use crate::entity::views::EntityKind;
-use crate::format::save::added::Table;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::read::dates::today;
 use crate::format::save::read::table_rows::{is_live, live, some_id};
 use crate::format::save::read_spec::bodies;
-use crate::format::save::write::id_list::{Emptied, append, append_in, items, missing, unlist};
-use crate::format::save::write::place::{country as at, insert_key, planet, system as within};
+use crate::format::save::write::id_list::{append, items, missing, unlist};
+use crate::format::save::write::lists;
+use crate::format::save::write::place::{planet, write_key};
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::table_rows::country_edit;
 use crate::format::save::write::teardown::list_fleets;
@@ -24,11 +24,12 @@ use crate::format::save::{
 };
 use crate::keys;
 use crate::ops::rules::{named, named_country};
-use crate::ops::{Edit, Emitted, OpError, Plan, SavedTable, Subject};
+use crate::ops::{Edit, Emitted, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// The `ship_size` of the design an empire builds its outposts from.
 pub const OUTPOST_SIZE: &str = "starbase_outpost";
@@ -63,7 +64,7 @@ impl Tables {
             starbases: SlotTable::of(doc, EntityKind::Starbase)?,
             ships: SlotTable::of(doc, EntityKind::Ship)?,
             fleets: SlotTable::of(doc, EntityKind::Fleet)?,
-            queues: SlotTable::of(doc, Table::ConstructionQueue)?,
+            queues: SlotTable::of(doc, Table::Queue)?,
         })
     }
 }
@@ -188,7 +189,7 @@ fn build(
     })?;
 
     let edit = plan.edit(doc, system)?;
-    append(edit, &within::FLEET_PRESENCE, &[fleet])?;
+    append(edit, &lists::system::FLEET_PRESENCE, &[fleet])?;
     put_first(edit, starbase)?;
 
     let foreign = star.controller.filter(|&other| other != country);
@@ -196,10 +197,10 @@ fn build(
     // A station at the star keeps it its own country's.
     let controls = foreign.is_none() || losing.is_some();
     if let Some(other) = losing
-        && is_live(doc, SavedTable::Country, other)?
+        && is_live(doc, Table::Country, other)?
     {
         let edit = country_edit(plan, doc, other)?;
-        unlist(edit, keys::CONTROLLED_PLANETS, &[star.id], Emptied::Keep)?;
+        unlist(edit, &lists::country::CONTROLLED_PLANETS, &[star.id])?;
     }
     let edit = plan.edit_planet(doc, star.id, system)?;
     let controller = controls.then_some((&planet::CONTROLLER, country));
@@ -207,17 +208,14 @@ fn build(
         .into_iter()
         .chain([(&planet::ORBITAL_DEFENCE, fleet)])
     {
-        match edit.entity()?.find(place.key, &edit.buf).is_some() {
-            true => edit.set_scalar(&[place.key], id.to_string())?,
-            false => insert_key(edit, &[], place, |_| format!("{}={id}", place.key))?,
-        }
+        write_key(edit, &[], place, Some(&id.to_string()))?;
     }
 
     let edit = country_edit(plan, doc, country)?;
     list_fleets(edit, &[fleet], &[fleet])?;
     if controls {
-        let new = missing(edit, keys::CONTROLLED_PLANETS, &[star.id])?;
-        append(edit, &at::CONTROLLED_PLANETS, &new)?;
+        let new = missing(edit, &lists::country::CONTROLLED_PLANETS, &[star.id])?;
+        append(edit, &lists::country::CONTROLLED_PLANETS, &new)?;
     }
     Ok(starbase)
 }
@@ -233,7 +231,7 @@ fn put_first(edit: &mut Edit, starbase: u32) -> Result<(), OpError> {
     match items(edit, &list).first() {
         Some(&(crate::NULL_ID, span)) => edit.replace_span(span, starbase.to_string()),
         Some(&(_, span)) => edit.insert(span.start, format!("{starbase} ").into_bytes()),
-        None => append_in(edit, &list, keys::STARBASES, &[starbase])?,
+        None => append(edit, &lists::system::STARBASES, &[starbase])?,
     }
     Ok(())
 }
@@ -296,7 +294,7 @@ impl Design {
     /// The one of `country`'s designs that is an outpost's.
     fn of(doc: &Document, country: u32) -> Result<Option<Self>, OpError> {
         let country =
-            live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
+            live(doc, Table::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
         let designs = country
             .node
             .find(keys::SHIP_DESIGN_COLLECTION, country.src)
@@ -395,13 +393,13 @@ fn standing(
         .collect();
     stations.sort_unstable();
     for (id, ship, fleet) in stations {
-        let Some(starbase) = live(doc, SavedTable::Starbase, id)? else {
+        let Some(starbase) = live(doc, Table::Starbase, id)? else {
             continue;
         };
         if read::scalar(&starbase.node, keys::LEVEL, starbase.src) != Some(OUTPOST_LEVEL) {
             continue;
         }
-        let Some(ship) = live(doc, SavedTable::Ship, ship)? else {
+        let Some(ship) = live(doc, Table::Ship, ship)? else {
             continue;
         };
         let written = |key: &str| owned_text(&ship.node, key, ship.src);
@@ -409,7 +407,7 @@ fn standing(
         let Some(hitpoints) = whole(keys::MAX_HITPOINTS, keys::HITPOINTS) else {
             continue;
         };
-        let power = live(doc, SavedTable::Fleet, fleet)?
+        let power = live(doc, Table::Fleet, fleet)?
             .filter(|fleet| read::ids(&fleet.node, keys::SHIPS, fleet.src).len() == 1)
             .and_then(|fleet| {
                 let written = |key: &str| owned_text(&fleet.node, key, fleet.src);

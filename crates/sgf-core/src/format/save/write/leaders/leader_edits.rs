@@ -1,26 +1,27 @@
 //! `SetLeaderLevel`, `SetLeaderAge`, `RenameLeader`, `AddLeaderTrait` and `RemoveLeaderTrait`:
 //! the lines of one living leader.
 
-use crate::cst::Node;
 use crate::date::{GameDate, YEAR_DAYS};
 use crate::document::Document;
 use crate::emit::quoted;
 use crate::entity::facts::leader::{ENVOY, died, full_names, leader_name, years_aged};
 use crate::format::save::check_version;
 use crate::format::save::read::dates::today;
+use crate::format::save::read::government::Held;
 use crate::format::save::read::table_rows::{live, some_id};
 use crate::format::save::write::empires::empire_name::literal_name;
-use crate::format::save::write::leaders::traits::{self, TraitLine, trait_lines};
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place::{self, insert_key, write_key};
 use crate::format::save::write::set_date::is_never;
+use crate::format::save::write::text_list;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{
     Form, TOP_LEADER_LEVEL, check_name, check_text, listed, named_leader, named_trait,
 };
-use crate::ops::{Edit, OpError, Plan, SavedTable, Subject, TextFault};
+use crate::ops::{Edit, OpError, Plan, Subject, TextFault};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A living leader's `level`. Lowering it takes out the leader's `experience`, which counts within
 /// a level; raising it keeps that. In a Stellaris 4.x save, and but for an envoy, each level up to
@@ -136,10 +137,10 @@ fn open<'p>(
     s: &Session,
     leader: u32,
 ) -> Result<(&'p mut Edit, Message), OpError> {
-    let found = live(&s.doc, SavedTable::Leader, leader)?
+    let found = live(&s.doc, Table::Leader, leader)?
         .filter(|found| !died(&found.node, found.src))
         .ok_or(OpError::UnknownEntity {
-            table: SavedTable::Leader,
+            table: Table::Leader,
             id: leader,
         })?;
     let name = leader_name(&found.node, found.src);
@@ -191,7 +192,7 @@ fn write_level(edit: &mut Edit, leader: &Message, level: u32) -> Result<u32, OpE
 /// Give the leader the trait picks that going from level `old` to `level` brings, or take them
 /// back, as [`plan_level`] says. Neither level is past the top one.
 fn write_picks(edit: &mut Edit, old: u32, level: u32, offer: &[String]) -> Result<(), OpError> {
-    let offered = trait_lines(edit, &[], keys::AVAILABLE_TRAIT)?;
+    let offered = text_list::read(edit, &[], keys::AVAILABLE_TRAIT)?;
     let queued = match edit
         .entity()?
         .find(keys::AVAILABLE_TRAIT_SELECTIONS, &edit.buf)
@@ -216,7 +217,7 @@ fn write_picks(edit: &mut Edit, old: u32, level: u32, offer: &[String]) -> Resul
     write_queue(edit, queued, queued.saturating_sub(lost))?;
     if lost > queued {
         for each in &offered {
-            edit.bytes().remove_statement(each.line);
+            edit.bytes().remove_statement(each.statement);
         }
     }
     Ok(())
@@ -225,24 +226,16 @@ fn write_picks(edit: &mut Edit, old: u32, level: u32, offer: &[String]) -> Resul
 /// Make the picks waiting behind the leader's offer `count` where they are `queued`. The game
 /// writes no line for none.
 fn write_queue(edit: &mut Edit, queued: u32, count: u32) -> Result<(), OpError> {
-    const KEY: &str = keys::AVAILABLE_TRAIT_SELECTIONS;
     if count == queued {
         return Ok(());
     }
-    let Some(span) = edit.entity()?.find(KEY, &edit.buf).map(Node::span) else {
-        let line = format!("{KEY}={count}");
-        return insert_key(
-            edit,
-            &[],
-            &place::leader::AVAILABLE_TRAIT_SELECTIONS,
-            |_| line,
-        );
-    };
-    match count {
-        0 => edit.bytes().remove_statement(span),
-        _ => edit.set_scalar(&[KEY], count.to_string())?,
-    }
-    Ok(())
+    let left = (count > 0).then(|| count.to_string());
+    write_key(
+        edit,
+        &[],
+        &place::leader::AVAILABLE_TRAIT_SELECTIONS,
+        left.as_deref(),
+    )
 }
 
 /// Make the leader `age` on the day `today`, returning the age it was. The save counts the
@@ -333,7 +326,7 @@ fn write_trait(
     added: &str,
     replaces: &[String],
 ) -> Result<Vec<String>, OpError> {
-    let held = trait_lines(edit, &[], keys::TRAITS)?;
+    let held = text_list::read(edit, &[], keys::TRAITS)?;
     if held.iter().any(|each| each.key == added) {
         return Err(unchanged_trait(
             s,
@@ -343,20 +336,20 @@ fn write_trait(
         ));
     }
     let value = quoted(added);
-    let line = format!("{}={value}", keys::TRAITS);
-    let taken: Vec<&TraitLine> = held
+    let taken: Vec<&Held> = held
         .iter()
         .filter(|each| replaces.contains(&each.key))
         .collect();
-    match (taken.split_first(), held.last()) {
-        (Some((first, rest)), _) => {
+    match taken.split_first() {
+        Some((first, rest)) => {
             edit.replace_span(first.value, value);
             for lower in rest {
-                edit.bytes().remove_statement(lower.line);
+                edit.bytes().remove_statement(lower.statement);
             }
         }
-        (None, Some(last)) => edit.bytes().insert_after(last.line.end, &line),
-        (None, None) => insert_key(edit, &[], &place::leader::TRAITS, |_| line)?,
+        None => text_list::append_statement(edit, &[], &place::leader::TRAITS, |_| {
+            format!("{}={value}", keys::TRAITS)
+        })?,
     }
     Ok(taken.into_iter().map(|each| each.key.clone()).collect())
 }
@@ -368,7 +361,7 @@ fn drop_trait(
     leader: &Message,
     removed: &str,
 ) -> Result<(), OpError> {
-    match traits::drop_trait(edit, &[], keys::TRAITS, removed)? {
+    match text_list::take(edit, &[], keys::TRAITS, removed)? {
         true => Ok(()),
         false => Err(unchanged_trait(
             s,

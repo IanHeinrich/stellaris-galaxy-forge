@@ -4,10 +4,10 @@
 use crate::cst::Node;
 use crate::format::save::read::megastructures::{self, Tied, rows_on};
 use crate::format::save::read::planet_entry::label_planet;
-use crate::format::save::write::id_list::{Emptied, append, unlist};
+use crate::format::save::write::id_list::{append, unlist};
+use crate::format::save::write::lists;
 use crate::format::save::write::map::move_system::splice_coordinate;
 use crate::format::save::write::megastructures::delete_megastructure::live_bypass;
-use crate::format::save::write::place;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{FURNACE_FLAG, named_megastructure};
@@ -87,7 +87,7 @@ pub(crate) fn carry_rows(
             .filter(|&system| system != to && s.graph.systems.contains_key(&system))
         {
             let edit = plan.edit(&s.doc, system)?;
-            unlist(edit, keys::MEGASTRUCTURES, &[tied.id], Emptied::Drop)?;
+            unlist(edit, &lists::system::MEGASTRUCTURES, &[tied.id])?;
         }
     }
     let ids: Vec<u32> = rows
@@ -95,5 +95,5 @@ pub(crate) fn carry_rows(
         .filter(|tied| tied.system != Some(to))
         .map(|tied| tied.id)
         .collect();
-    append(plan.edit(&s.doc, to)?, &place::system::MEGASTRUCTURES, &ids)
+    append(plan.edit(&s.doc, to)?, &lists::system::MEGASTRUCTURES, &ids)
 }

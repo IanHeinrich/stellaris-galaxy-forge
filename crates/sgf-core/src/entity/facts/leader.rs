@@ -12,11 +12,11 @@ use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::read::dates::today;
 use crate::format::save::read::table_rows::{Found, live};
 use crate::keys;
-use crate::ops::SavedTable;
 use crate::ops::rules::shown_name;
 use crate::projections::galaxy::LocalisedNames;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
+use crate::validate::links::Table;
 use crate::views::leaders::{LeaderDesign, LeaderEmpire, LeaderPosting, LeaderView};
 
 pub(crate) const ENVOY: &str = "envoy";
@@ -128,7 +128,7 @@ fn design(node: &Node, src: &[u8]) -> Option<LeaderDesign> {
 /// The type of the council seat the leader's `council_location` names.
 fn council_seat(doc: &Document, node: &Node, src: &[u8]) -> Option<String> {
     let id = reference(node.find(keys::COUNCIL_LOCATION, src)?, keys::ID, src)?;
-    let seat = row(doc, SavedTable::CouncilPosition, id)?;
+    let seat = row(doc, Table::CouncilPosition, id)?;
     owned_text(&seat.node, keys::TYPE, seat.src)
 }
 
@@ -171,7 +171,7 @@ fn posted(doc: &Document, kind: String, id: Option<u32>) -> LeaderPosting {
         PLANET => named(EntityKind::Planet),
         "empire" => named(EntityKind::Country),
         "army" => id
-            .and_then(|id| row(doc, SavedTable::Army, id))
+            .and_then(|id| row(doc, Table::Army, id))
             .map(|army| read::name(&army.node, army.src)),
         _ => None,
     };
@@ -179,7 +179,7 @@ fn posted(doc: &Document, kind: String, id: Option<u32>) -> LeaderPosting {
 }
 
 /// The living row `id` of `table`; `None` for one that will not parse too.
-pub(crate) fn row(doc: &Document, table: SavedTable, id: u32) -> Option<Found<'_>> {
+pub(crate) fn row(doc: &Document, table: Table, id: u32) -> Option<Found<'_>> {
     live(doc, table, id).ok().flatten()
 }
 
@@ -200,7 +200,7 @@ pub(crate) fn of_country(
     let mut leaders: Vec<LeaderView> = read::ids(node, keys::OWNED_LEADERS, src)
         .into_iter()
         .filter_map(|id| {
-            let found = row(doc, SavedTable::Leader, id).filter(|l| !died(&l.node, l.src))?;
+            let found = row(doc, Table::Leader, id).filter(|l| !died(&l.node, l.src))?;
             Some(LeaderView {
                 ruler: ruler == Some(id),
                 heir: heir == Some(id),

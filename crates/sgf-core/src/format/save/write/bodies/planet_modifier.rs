@@ -13,6 +13,7 @@ use crate::format::save::read::planet_entry::{
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::flags::{add_flags, drop_flags};
 use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::text_list;
 use crate::format::save::write::timed_modifiers::{self, End, ItemEdit};
 use crate::keys;
 use crate::message::Message;
@@ -22,7 +23,6 @@ use crate::ops::rules::{Form, check_text};
 use crate::ops::{Edit, OpError, ParseAt, Plan, PlanetFlag, StarEdit};
 use crate::projections::read;
 use crate::session::Session;
-use crate::span::Span;
 
 /// The planet `id`'s entity and system, once the save is known to be 4.x, the modifier,
 /// feature and flags are checked and the planet is known not to be its system's star.
@@ -142,12 +142,7 @@ pub(crate) fn plan_remove(
     let items = [(modifier, ItemEdit::Remove)];
     timed_modifiers::set_items(edit, &place::planet::TIMED_MODIFIER, &items)?;
     if let Some(feature) = taken {
-        let lines: Vec<Span> = feature_lines(edit.entity()?, &edit.buf, feature)
-            .map(|n| n.span())
-            .collect();
-        for span in lines {
-            edit.bytes().remove_lines(span);
-        }
+        text_list::take(edit, &[], keys::PLANET_MODIFIER, feature)?;
     }
     drop_flags(edit, |flag| taken_flags.iter().any(|f| f == flag))?;
     let named = named_planet(s, id)?;

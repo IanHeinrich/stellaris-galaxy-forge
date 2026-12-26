@@ -3,14 +3,15 @@
 use crate::emit::{Lines, inline, quoted};
 use crate::entity::{EntityAddr, EntityKind};
 use crate::format::save::read::table_rows::live;
-use crate::format::save::write::leaders::traits;
 use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::text_list;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_entity, named_trait};
-use crate::ops::{Edit, OpError, Plan, SavedTable};
+use crate::ops::{Edit, OpError, Plan};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A trait a species gains, written last in the `traits` of its `species_db` row. The game keeps
 /// the list as written and works out what its pops make and where they can live again within a
@@ -49,8 +50,8 @@ fn open<'p>(
     s: &Session,
     species: u32,
 ) -> Result<(&'p mut Edit, Message), OpError> {
-    let found = live(&s.doc, SavedTable::Species, species)?.ok_or(OpError::UnknownEntity {
-        table: SavedTable::Species,
+    let found = live(&s.doc, Table::Species, species)?.ok_or(OpError::UnknownEntity {
+        table: Table::Species,
         id: species,
     })?;
     let name = read::name(&found.node, found.src);
@@ -71,7 +72,7 @@ fn write_trait(
     species: &Message,
     added: &str,
 ) -> Result<(), OpError> {
-    let held = traits::trait_lines(edit, &[keys::TRAITS], keys::TRAIT)?;
+    let held = text_list::read(edit, &[keys::TRAITS], keys::TRAIT)?;
     if held.iter().any(|each| each.key == added) {
         let how = "errors.unchanged.species_trait_present";
         return Err(unchanged_trait(s, how, species, added));
@@ -97,7 +98,7 @@ fn drop_trait(
     species: &Message,
     removed: &str,
 ) -> Result<(), OpError> {
-    match traits::drop_trait(edit, &[keys::TRAITS], keys::TRAIT, removed)? {
+    match text_list::take(edit, &[keys::TRAITS], keys::TRAIT, removed)? {
         true => Ok(()),
         false => {
             let how = "errors.unchanged.species_trait_absent";

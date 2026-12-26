@@ -4,24 +4,25 @@
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
+use crate::format::save::loaded::loaded_rows;
 use crate::format::save::read::table_rows::{IdLines, live, live_where, locate, some_id};
 use crate::format::save::searched;
 use crate::format::save::write::id_list::{drop_statements_naming, own_id};
 use crate::format::save::write::leaders::leader_release::{Going, forget_saved, release};
 use crate::format::save::write::table_rows::tombstone_all;
 use crate::keys;
-use crate::ops::{OpError, Plan, SavedTable};
+use crate::ops::{OpError, Plan};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
 use crate::validate::links::Table;
 
-/// Each kind of posting: its `location.type`, the table of what the leader is posted to, that
-/// table's section, and the key that names the leader there.
-const POSTINGS: [(&str, SavedTable, &str, &str); 3] = [
-    ("planet", SavedTable::Colony, keys::COLONY, keys::GOVERNOR),
-    ("army", SavedTable::Army, keys::ARMY, keys::LEADER),
-    ("ship", SavedTable::Ship, keys::SHIPS, keys::LEADER),
+/// Each kind of posting: its `location.type`, the table of what the leader is posted to and the
+/// key that names the leader there.
+const POSTINGS: [(&str, Table, &str); 3] = [
+    ("planet", Table::Colony, keys::GOVERNOR),
+    ("army", Table::Army, keys::LEADER),
+    ("ship", Table::Ship, keys::LEADER),
 ];
 
 /// The leaders the save holds among `ids`, each with its statement and its `country`.
@@ -31,7 +32,7 @@ pub(crate) fn leaders(
 ) -> Result<Vec<(u32, Anchor, Option<u32>)>, OpError> {
     let mut found = Vec::new();
     for &id in ids {
-        if let Some(leader) = live(doc, SavedTable::Leader, id)? {
+        if let Some(leader) = live(doc, Table::Leader, id)? {
             let country = some_id(&leader.node, keys::COUNTRY, leader.src);
             found.push((id, leader.anchor, country));
         }
@@ -51,7 +52,7 @@ pub(crate) fn drop_leaders(
     }
     let (going, dead): (Vec<_>, Vec<_>) = leaders
         .iter()
-        .map(|&(id, anchor, country)| ((id, country), (SavedTable::Leader, id, anchor)))
+        .map(|&(id, anchor, country)| ((id, country), (Table::Leader, id, anchor)))
         .unzip();
     release(plan, s, &going, Going::WithPost)?;
     let ids: Vec<u32> = leaders.iter().map(|&(id, _, _)| id).collect();
@@ -79,13 +80,13 @@ pub(crate) fn unassign(
 ) -> Result<(), OpError> {
     let doc = &s.doc;
     if leave.posting {
-        for (_, table, section, key) in POSTINGS {
+        for (_, table, key) in POSTINGS {
             let lines = IdLines::new(key, leaders);
             let named = |bytes: &[u8]| lines.found_in(bytes);
             let holds = |node: &Node, src: &[u8]| {
                 some_id(node, key, src).is_some_and(|id| leaders.contains(&id))
             };
-            for (_, post) in live_where(doc, table, Some(doc.index()), section, named, holds)? {
+            for (_, post) in live_where(doc, table, named, holds)? {
                 let edit = plan.edit_record(doc, post.anchor)?;
                 let held = edit.entity()?.clone();
                 drop_statements_naming(edit, &held, key, leaders, own_id);
@@ -96,7 +97,7 @@ pub(crate) fn unassign(
         leave_council(plan, doc, leaders)?;
     }
     for &id in leaders {
-        let Some(leader) = live(doc, SavedTable::Leader, id)? else {
+        let Some(leader) = live(doc, Table::Leader, id)? else {
             continue;
         };
         let posted = |location: &&Node| is_post(location, leader.src);
@@ -130,23 +131,16 @@ pub(crate) fn is_post(location: &Node, src: &[u8]) -> bool {
 /// Take the `leader` line naming one of `leaders` off each council position, as the game
 /// leaves a seat whose leader is gone.
 fn leave_council(plan: &mut Plan, doc: &Document, leaders: &[u32]) -> Result<(), OpError> {
-    let Some(inner) = doc.inner_index(keys::COUNCIL_POSITIONS)? else {
-        return Ok(());
-    };
     searched::note(Table::CouncilPosition);
     let lines = IdLines::new(keys::LEADER, leaders);
     let src = doc.original();
-    let seated: Vec<u32> = inner
-        .entities(keys::COUNCIL_POSITIONS)
+    let seated: Vec<u32> = loaded_rows(doc, Table::CouncilPosition)?
         .iter()
-        .filter(|seat| {
-            let bytes = seat.stmt.slice(src);
-            lines.found_in(bytes)
-        })
+        .filter(|seat| lines.found_in(seat.stmt.slice(src)))
         .filter_map(|seat| u32::try_from(seat.id).ok())
         .collect();
     for id in seated {
-        let Some(anchor) = locate(doc, SavedTable::CouncilPosition, id)? else {
+        let Some(anchor) = locate(doc, Table::CouncilPosition, id)? else {
             continue;
         };
         let edit = plan.edit_record(doc, anchor)?;
@@ -160,7 +154,7 @@ fn leave_council(plan: &mut Plan, doc: &Document, leaders: &[u32]) -> Result<(),
 pub(crate) fn ship_leaders(doc: &Document, ships: &[u32]) -> Result<Vec<u32>, OpError> {
     let mut ids = Vec::new();
     for &ship in ships {
-        if let Some(found) = live(doc, SavedTable::Ship, ship)? {
+        if let Some(found) = live(doc, Table::Ship, ship)? {
             ids.extend(some_id(&found.node, keys::LEADER, found.src));
         }
     }
@@ -172,9 +166,10 @@ mod tests {
     use super::{Leave, unassign};
     use crate::format::save::read::table_rows::live;
     use crate::message::Message;
-    use crate::ops::{Op, Plan, SavedTable};
+    use crate::ops::{Op, Plan};
     use crate::overlay::Anchor;
     use crate::session::Session;
+    use crate::validate::links::Table;
 
     const SAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");
 
@@ -185,14 +180,14 @@ mod tests {
         let session = Session::open(SAMPLE).expect("the sample");
         let doc = &session.doc;
         for (leader, table, post, line) in [
-            (90, SavedTable::Colony, 14, "\t\tgovernor=90\n"),
-            (88, SavedTable::Army, 0, "\t\tleader=88\n"),
-            (654_311_427, SavedTable::Ship, 15, "\t\tleader=654311427\n"),
+            (90, Table::Colony, 14, "\t\tgovernor=90\n"),
+            (88, Table::Army, 0, "\t\tleader=88\n"),
+            (654_311_427, Table::Ship, 15, "\t\tleader=654311427\n"),
         ] {
             let row = |table, id| live(doc, table, id).expect("parses").expect("in the save");
             let text = |table, id| String::from_utf8_lossy(row(table, id).src).into_owned();
             let at = |table, id| row(table, id).anchor;
-            let was = text(SavedTable::Leader, leader);
+            let was = text(Table::Leader, leader);
             let without = |text: &str, key: &str| {
                 let start = text.find(&format!("\t\t{key}=\n")).expect("the block");
                 let end = start + text[start..].find("\n\t\t}\n").expect("its close") + 5;
@@ -225,13 +220,13 @@ mod tests {
                     expected.push((at(table, post), now));
                 }
                 if council {
-                    let was = text(SavedTable::CouncilPosition, seat);
+                    let was = text(Table::CouncilPosition, seat);
                     let line = format!("\t\t\tleader={leader}\n");
                     let now = was.replacen(&line, "", 1);
                     assert_ne!(now, was);
-                    expected.push((at(SavedTable::CouncilPosition, seat), now));
+                    expected.push((at(Table::CouncilPosition, seat), now));
                 }
-                expected.push((at(SavedTable::Leader, leader), left));
+                expected.push((at(Table::Leader, leader), left));
                 expected.sort();
                 assert_eq!(written, expected, "{table:?} {posting} {council}");
             }

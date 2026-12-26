@@ -4,7 +4,6 @@ use crate::entity::facts::megastructure;
 use crate::format::save::added::rows;
 use crate::format::save::read::bodies::frame;
 use crate::format::save::read::colony::colony_of;
-use crate::format::save::read::megastructures::MEGASTRUCTURES;
 use crate::format::save::read::planet_entry::body_is_star;
 use crate::format::save::read::table_rows::some_id;
 use crate::format::save::ring_world::is_segment;
@@ -14,6 +13,7 @@ use crate::ops::{OpError, Subject};
 use crate::projections::geometry::{Body, descendants};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 use crate::views::{ClearedMegastructure, RingWorldClearing};
 
 /// What clearing `system` for a ring world takes, as the game's frame clears it: every body
@@ -58,7 +58,7 @@ pub(crate) fn clearing(s: &Session, system: u32) -> Result<RingWorldClearing, Op
         }
     }
     let mut megastructures = Vec::new();
-    for row in rows(&s.doc, MEGASTRUCTURES)? {
+    for row in rows(&s.doc, Table::Megastructure)? {
         let facts = megastructure::read(&row.node, row.src);
         if let Some(body) = facts
             .planet

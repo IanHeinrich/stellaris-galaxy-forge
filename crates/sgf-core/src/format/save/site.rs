@@ -2,8 +2,7 @@
 //! moon or a colony, and the deposits, timed modifiers and planet flags it has, with the
 //! system's own timed modifiers and flags.
 
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row};
+use crate::format::save::added::row;
 use crate::format::save::galaxy::bodies::planet_ids;
 use crate::format::save::galaxy::systems::timed_modifiers;
 use crate::format::save::read::planet_entry::{is_star, role};
@@ -12,6 +11,7 @@ use crate::keys;
 use crate::ops::{OpError, Subject};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 use crate::views::details::{ConstructionSite, SiteBody};
 
 pub(crate) fn read(s: &Session, system: u32) -> Result<ConstructionSite, OpError> {
@@ -32,7 +32,7 @@ pub(crate) fn read(s: &Session, system: u32) -> Result<ConstructionSite, OpError
         };
         let mut deposits = Vec::new();
         for deposit in read::ids(&planet, keys::DEPOSITS, src) {
-            if let Some(entry) = row(doc, Table::Entity(EntityKind::Deposit), deposit)?
+            if let Some(entry) = row(doc, Table::Deposit, deposit)?
                 && let Some(kind) = read::scalar(&entry.node, keys::TYPE, entry.src)
             {
                 deposits.push(kind.to_owned());

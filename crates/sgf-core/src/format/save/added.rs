@@ -12,134 +12,16 @@ use std::collections::BTreeMap;
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::entity::address;
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{Appended, entity_id, read_appended};
 use crate::format::save::entity_at;
 use crate::format::save::marks::Marks;
 use crate::format::save::searched;
-use crate::keys;
 use crate::ops::MegastructureConstruction;
 use crate::overlay::{Anchor, Overlay};
 use crate::projections::galaxy::{ProjectionError, Skipped};
 use crate::scan::{self, Index};
-use crate::validate::links;
-
-/// The id-keyed tables an op adds entities to: an entity kind's, or the ambient objects,
-/// the dig sites of `archaeological_sites.sites`, the bypasses, the orbit lines and the queues
-/// of `construction.queue_mgr.queues`, which the inspector does not address.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) enum Table {
-    Entity(EntityKind),
-    AmbientObject,
-    DigSite,
-    Bypass,
-    OrbitalLine,
-    ConstructionQueue,
-}
-
-impl Table {
-    const ALL: [Self; 15] = [
-        Self::Entity(EntityKind::System),
-        Self::Entity(EntityKind::Planet),
-        Self::Entity(EntityKind::Deposit),
-        Self::Entity(EntityKind::Wormhole),
-        Self::Entity(EntityKind::Megastructure),
-        Self::Entity(EntityKind::Fleet),
-        Self::Entity(EntityKind::Ship),
-        Self::Entity(EntityKind::Starbase),
-        Self::Entity(EntityKind::Leader),
-        Self::Entity(EntityKind::Species),
-        Self::AmbientObject,
-        Self::DigSite,
-        Self::Bypass,
-        Self::OrbitalLine,
-        Self::ConstructionQueue,
-    ];
-
-    /// The top-level section the table's entities stand in.
-    pub(crate) fn section(self) -> &'static str {
-        match self {
-            Self::Entity(kind) => address(kind).section,
-            Self::AmbientObject => keys::AMBIENT_OBJECT,
-            Self::DigSite => keys::ARCHAEOLOGICAL_SITES,
-            Self::Bypass => keys::BYPASSES,
-            Self::OrbitalLine => keys::ORBITAL_LINE,
-            Self::ConstructionQueue => keys::CONSTRUCTION,
-        }
-    }
-
-    /// The section [`Document::index`] or [`Document::inner_index`] knows the rows by, and the
-    /// key they stand under inside it when the section is only their container.
-    fn path(self) -> (&'static str, Option<&'static str>) {
-        match self {
-            Self::Entity(kind) => {
-                let address = address(kind);
-                (address.section, address.inner)
-            }
-            Self::DigSite => (keys::ARCHAEOLOGICAL_SITES, Some(keys::SITES)),
-            Self::ConstructionQueue => (keys::QUEUE_MGR, Some(keys::QUEUES)),
-            Self::AmbientObject | Self::Bypass | Self::OrbitalLine => (self.section(), None),
-        }
-    }
-
-    /// The index the rows the file was opened with stand in, and the key they stand under;
-    /// `None` when the save has no such section.
-    pub(crate) fn loaded(
-        self,
-        doc: &Document,
-    ) -> Result<Option<(&Index, &'static str)>, ProjectionError> {
-        Ok(match self.path() {
-            (section, None) => Some((doc.index(), section)),
-            (section, Some(key)) => doc.inner_index(section)?.map(|index| (index, key)),
-        })
-    }
-
-    /// The table a top-level section holds, if it is one of these.
-    fn of_section(key: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|table| table.section() == key)
-    }
-}
-
-impl From<EntityKind> for Table {
-    fn from(kind: EntityKind) -> Self {
-        Self::Entity(kind)
-    }
-}
-
-impl From<EntityKind> for links::Table {
-    fn from(kind: EntityKind) -> Self {
-        match kind {
-            EntityKind::System => Self::System,
-            EntityKind::Planet => Self::Planet,
-            EntityKind::Colony => Self::Colony,
-            EntityKind::Fleet => Self::Fleet,
-            EntityKind::Ship => Self::Ship,
-            EntityKind::Starbase => Self::Starbase,
-            EntityKind::Megastructure => Self::Megastructure,
-            EntityKind::Country => Self::Country,
-            EntityKind::PopGroup => Self::PopGroup,
-            EntityKind::Sector => Self::Sector,
-            EntityKind::Deposit => Self::Deposit,
-            EntityKind::Wormhole => Self::Wormhole,
-            EntityKind::Leader => Self::Leader,
-            EntityKind::Species => Self::Species,
-        }
-    }
-}
-
-impl From<Table> for links::Table {
-    fn from(table: Table) -> Self {
-        match table {
-            Table::Entity(kind) => kind.into(),
-            Table::AmbientObject => Self::AmbientObject,
-            Table::DigSite => Self::Site,
-            Table::Bypass => Self::Bypass,
-            Table::OrbitalLine => Self::OrbitalLine,
-            Table::ConstructionQueue => Self::Queue,
-        }
-    }
-}
+use crate::validate::links::Table;
 
 /// What the add that wrote a megastructure row gave it: its construction and the planet flags
 /// it wrote on its body.
@@ -260,7 +142,7 @@ impl Added {
             }
             // A system is only ever inserted: none is written over another's slot. So is a
             // queue, and what else stands in `construction` is an item.
-            let inserted = [Table::Entity(EntityKind::System), Table::ConstructionQueue];
+            let inserted = [Table::System, Table::Queue];
             if inserted.contains(&table) && !slot.is_inserted() {
                 continue;
             }
@@ -283,7 +165,7 @@ fn table_at(original: &[u8], index: &Index, at: usize) -> Option<Table> {
     let sections = index.sections();
     let i = sections.partition_point(|s| s.stmt.end <= at);
     let section = sections.get(i).filter(|s| s.stmt.start <= at)?;
-    Table::of_section(&scan::key_name(original, section))
+    Table::in_section(&scan::key_name(original, section))
 }
 
 /// One row of a keyed table as the bytes now standing for it hold it.
@@ -316,7 +198,7 @@ pub(crate) fn rows_where(
     table: Table,
     keep: impl Fn(&[u8]) -> bool,
 ) -> Result<Vec<Row<'_>>, ProjectionError> {
-    searched::note(table.into());
+    searched::note(table);
     let mut rows = Vec::new();
     for (id, anchor) in statements(doc, table)? {
         if doc.current(anchor).is_ok_and(|bytes| !keep(bytes)) {

@@ -10,37 +10,8 @@ use crate::Span;
 use crate::document::Document;
 use crate::entity::EntityError;
 use crate::entity::views::{EntityAddr, EntityKind};
-use crate::keys;
 use crate::overlay::Anchor;
-
-/// Where a kind's entities live: a top-level section, and the key they sit under inside
-/// it when the section is only their container (`planets.planet`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct Address {
-    pub section: &'static str,
-    pub inner: Option<&'static str>,
-}
-
-/// The address table: a new kind is a row here, not an implementation.
-pub(crate) const fn address(kind: EntityKind) -> Address {
-    let (section, inner) = match kind {
-        EntityKind::System => (keys::GALACTIC_OBJECT, None),
-        EntityKind::Planet => (keys::PLANETS, Some(keys::PLANET)),
-        EntityKind::Colony => (keys::COLONY, None),
-        EntityKind::Fleet => (keys::FLEET, None),
-        EntityKind::Ship => (keys::SHIPS, None),
-        EntityKind::Starbase => (keys::STARBASE_MGR, Some(keys::STARBASES)),
-        EntityKind::Megastructure => (keys::MEGASTRUCTURES, None),
-        EntityKind::Country => (keys::COUNTRY, None),
-        EntityKind::PopGroup => (keys::POP_GROUPS, None),
-        EntityKind::Sector => (keys::SECTORS, None),
-        EntityKind::Deposit => (keys::DEPOSIT, None),
-        EntityKind::Wormhole => (keys::NATURAL_WORMHOLES, None),
-        EntityKind::Leader => (keys::LEADERS, None),
-        EntityKind::Species => (keys::SPECIES_DB, None),
-    };
-    Address { section, inner }
-}
+use crate::validate::links::Table;
 
 /// Where an entity's bytes stand: the anchor they are read through, and the original span
 /// behind it. A statement an op inserted has no original, so it reads as entirely new.
@@ -75,14 +46,9 @@ pub(crate) fn locate(doc: &Document, addr: EntityAddr) -> Result<Located, Entity
             original: None,
         });
     }
-    let table = address(addr.kind);
-    let id = u64::from(addr.id);
-    let found = match table.inner {
-        None => doc.index().entity(table.section, id).copied(),
-        Some(inner) => doc
-            .inner_index(table.section)?
-            .and_then(|index| index.entity(inner, id).copied()),
-    };
+    let found = Table::from(addr.kind)
+        .loaded(doc)?
+        .and_then(|(index, key)| index.entity(key, u64::from(addr.id)));
     found
         .map(|entity| Located::at(Anchor::Original(entity.stmt)))
         .ok_or(EntityError::NotFound(addr))

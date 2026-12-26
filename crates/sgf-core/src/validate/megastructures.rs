@@ -5,16 +5,16 @@ use super::{Issue, IssueCode};
 use crate::document::Document;
 use crate::entity::facts::megastructure;
 use crate::format::save::added::rows;
-use crate::format::save::read::megastructures::MEGASTRUCTURES;
 use crate::format::save::read::planet_entry::named_entity;
 use crate::format::save::{planet_entity, planet_system};
 use crate::message::Message;
 use crate::ops::rules::{named, named_megastructure};
 use crate::projections::galaxy::GalaxyGraph;
+use crate::validate::links::Table;
 
 /// One issue per megastructure whose planet stands in another system, in table order.
 pub(crate) fn away_from_planet(doc: &Document, g: &GalaxyGraph) -> Vec<Issue> {
-    let Ok(rows) = rows(doc, MEGASTRUCTURES) else {
+    let Ok(rows) = rows(doc, Table::Megastructure) else {
         return Vec::new();
     };
     rows.iter()

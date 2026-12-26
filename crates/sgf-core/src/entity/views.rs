@@ -4,15 +4,31 @@
 //! `app/src/generated/`, exactly as `crate::views` does.
 
 use serde::{Deserialize, Serialize};
+use strum::{IntoStaticStr, VariantArray};
 use ts_rs::TS;
 
 use crate::message::Message;
 use crate::projections::name::NameTemplate;
 
 /// An entity kind the address table knows how to reach.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    Serialize,
+    Deserialize,
+    TS,
+    IntoStaticStr,
+    VariantArray,
+)]
 #[ts(export)]
 #[serde(rename_all = "snake_case")]
+#[strum(serialize_all = "snake_case")]
 pub enum EntityKind {
     System,
     Planet,
@@ -33,41 +49,34 @@ pub enum EntityKind {
 }
 
 impl EntityKind {
-    /// Every kind, in address-table order.
-    pub const ALL: [Self; 14] = [
-        Self::System,
-        Self::Planet,
-        Self::Colony,
-        Self::Fleet,
-        Self::Ship,
-        Self::Starbase,
-        Self::Megastructure,
-        Self::Country,
-        Self::PopGroup,
-        Self::Sector,
-        Self::Deposit,
-        Self::Wormhole,
-        Self::Leader,
-        Self::Species,
-    ];
+    /// Every kind, in the order they are declared in.
+    pub const ALL: [Self; Self::VARIANTS.len()] = *Self::VARIANTS.first_chunk().unwrap();
 
     /// The wire name, as `serde` writes it.
-    pub const fn as_str(self) -> &'static str {
+    pub fn as_str(self) -> &'static str {
+        self.into()
+    }
+
+    /// The messages that name one by its id: `planet 42`, and `planet #42`.
+    const fn messages(self) -> (&'static str, &'static str) {
         match self {
-            Self::System => "system",
-            Self::Planet => "planet",
-            Self::Colony => "colony",
-            Self::Fleet => "fleet",
-            Self::Ship => "ship",
-            Self::Starbase => "starbase",
-            Self::Megastructure => "megastructure",
-            Self::Country => "country",
-            Self::PopGroup => "pop_group",
-            Self::Sector => "sector",
-            Self::Deposit => "deposit",
-            Self::Wormhole => "wormhole",
-            Self::Leader => "leader",
-            Self::Species => "species",
+            Self::System => ("core.entity.system", "core.entity_hash.system"),
+            Self::Planet => ("core.entity.planet", "core.entity_hash.planet"),
+            Self::Colony => ("core.entity.colony", "core.entity_hash.colony"),
+            Self::Fleet => ("core.entity.fleet", "core.entity_hash.fleet"),
+            Self::Ship => ("core.entity.ship", "core.entity_hash.ship"),
+            Self::Starbase => ("core.entity.starbase", "core.entity_hash.starbase"),
+            Self::Megastructure => (
+                "core.entity.megastructure",
+                "core.entity_hash.megastructure",
+            ),
+            Self::Country => ("core.entity.country", "core.entity_hash.country"),
+            Self::PopGroup => ("core.entity.pop_group", "core.entity_hash.pop_group"),
+            Self::Sector => ("core.entity.sector", "core.entity_hash.sector"),
+            Self::Deposit => ("core.entity.deposit", "core.entity_hash.deposit"),
+            Self::Wormhole => ("core.entity.wormhole", "core.entity_hash.wormhole"),
+            Self::Leader => ("core.entity.leader", "core.entity_hash.leader"),
+            Self::Species => ("core.entity.species", "core.entity_hash.species"),
         }
     }
 }
@@ -93,44 +102,12 @@ impl EntityAddr {
 
     /// The kind and id, as an error names the entity: `planet 42`.
     pub fn message(self) -> Message {
-        let key = match self.kind {
-            EntityKind::System => "core.entity.system",
-            EntityKind::Planet => "core.entity.planet",
-            EntityKind::Colony => "core.entity.colony",
-            EntityKind::Fleet => "core.entity.fleet",
-            EntityKind::Ship => "core.entity.ship",
-            EntityKind::Starbase => "core.entity.starbase",
-            EntityKind::Megastructure => "core.entity.megastructure",
-            EntityKind::Country => "core.entity.country",
-            EntityKind::PopGroup => "core.entity.pop_group",
-            EntityKind::Sector => "core.entity.sector",
-            EntityKind::Deposit => "core.entity.deposit",
-            EntityKind::Wormhole => "core.entity.wormhole",
-            EntityKind::Leader => "core.entity.leader",
-            EntityKind::Species => "core.entity.species",
-        };
-        Message::new(key).arg("id", self.id.to_string())
+        Message::new(self.kind.messages().0).arg("id", self.id.to_string())
     }
 
     /// The kind and id, as an entity with no name is headed: `planet #42`.
     pub(crate) fn heading(self) -> Message {
-        let key = match self.kind {
-            EntityKind::System => "core.entity_hash.system",
-            EntityKind::Planet => "core.entity_hash.planet",
-            EntityKind::Colony => "core.entity_hash.colony",
-            EntityKind::Fleet => "core.entity_hash.fleet",
-            EntityKind::Ship => "core.entity_hash.ship",
-            EntityKind::Starbase => "core.entity_hash.starbase",
-            EntityKind::Megastructure => "core.entity_hash.megastructure",
-            EntityKind::Country => "core.entity_hash.country",
-            EntityKind::PopGroup => "core.entity_hash.pop_group",
-            EntityKind::Sector => "core.entity_hash.sector",
-            EntityKind::Deposit => "core.entity_hash.deposit",
-            EntityKind::Wormhole => "core.entity_hash.wormhole",
-            EntityKind::Leader => "core.entity_hash.leader",
-            EntityKind::Species => "core.entity_hash.species",
-        };
-        Message::new(key).arg("id", self.id.to_string())
+        Message::new(self.kind.messages().1).arg("id", self.id.to_string())
     }
 }
 

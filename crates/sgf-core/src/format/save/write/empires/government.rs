@@ -1,33 +1,23 @@
 //! `SetEmpireEthics`, `AddCivic` and `RemoveCivic`: what an empire believes and the civics of
 //! its government. A civic can bring a council seat, which goes with it.
 
-use crate::Span;
-use crate::cst::Node;
 use crate::document::Document;
-use crate::emit::{Lines, inline, quoted};
-use crate::format::save::read::government::{
-    block, ethos, government, held_ethics, items, keys_of, listed,
-};
+use crate::emit::quoted;
+use crate::format::save::read::government::{ethos, government, held_ethics, keys_of, listed};
 use crate::format::save::read::table_rows::{live, some_id, some_ids};
-use crate::format::save::write::id_list::{Emptied, unlist_in};
-use crate::format::save::write::place::{Place, insert_key};
+use crate::format::save::write::id_list::unlist;
+use crate::format::save::write::lists;
 use crate::format::save::write::table_rows::{country_edit, tombstone_all};
+use crate::format::save::write::text_list;
 use crate::keys;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::modifiers::listed_once;
 use crate::ops::rules::{Form, check_text, named_country, refused_of};
-use crate::ops::{Edit, OpError, Plan, PreFtlGovernment, SavedTable};
+use crate::ops::{Edit, OpError, Plan, PreFtlGovernment};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 use crate::views::government::standard_seat;
-
-/// Between the government's `authority` and its `origin`, as the game writes them.
-const CIVICS: Place = Place {
-    key: keys::CIVICS,
-    after: &[keys::AUTHORITY, keys::TYPE],
-    before: &[keys::ORIGIN],
-    last: true,
-};
 
 /// What an empire believes: the whole set of its `ethos`, in the order given, each in the place of
 /// one it had, as `ethic="…"` lines or in the `ethics` list, whichever the save writes.
@@ -107,39 +97,23 @@ pub(crate) fn plan_add_civic(
 
 /// Write `civic` last among the country's, in a list of its own when it has none.
 fn write_civic(edit: &mut Edit, s: &Session, country: u32, civic: &str) -> Result<(), OpError> {
-    let entity = edit.entity()?.clone();
-    let government = government(&entity, &edit.buf)
-        .ok_or_else(|| refused_of(&s.graph, "errors.op.no_government", country))?;
-    let list = block(government, keys::CIVICS, &edit.buf);
-    let held = list.map_or_else(Vec::new, |list| items(list, &edit.buf));
-    if held.iter().any(|held| held.key == civic) {
+    check_government(edit, s, country)?;
+    let civics = &lists::country::CIVICS;
+    if text_list::listed(edit, civics)?
+        .iter()
+        .any(|held| held.key == civic)
+    {
         return Err(civic_refused(s, "errors.op.civic_present", country, civic));
     }
-    let text = quoted(civic);
-    match (held.last(), list) {
-        (Some(last), _) => edit.bytes().insert_after(last.statement.end, &text),
-        (None, Some(list)) => {
-            let span = list.span();
-            let whole = civics_statement(&edit.indent(span.start), &[&text]);
-            edit.bytes().replace_statement(span, &whole);
-        }
-        (None, None) => insert_key(edit, &[keys::GOVERNMENT], &CIVICS, |indent| {
-            civics_statement(indent, &[&text])
-        })?,
-    }
-    Ok(())
+    text_list::append(edit, civics, civic)
 }
 
-/// A `civics` list of the quoted `items`, as a statement whose first line takes `indent` from
-/// the line it is written on.
-fn civics_statement<T: AsRef<str>>(indent: &[u8], items: &[T]) -> String {
-    let mut lines = Lines::new(indent);
-    lines.open(0, keys::CIVICS);
-    for item in items {
-        lines.line(1, item.as_ref());
+/// Refuse a country without the block that holds its civics.
+fn check_government(edit: &Edit, s: &Session, country: u32) -> Result<(), OpError> {
+    match government(edit.entity()?, &edit.buf) {
+        Some(_) => Ok(()),
+        None => Err(refused_of(&s.graph, "errors.op.no_government", country)),
     }
-    lines.close(0);
-    inline(indent, &lines.into_bytes())
 }
 
 /// Write the type, authority and civics `new` names over the ones of the country's
@@ -168,17 +142,7 @@ pub(crate) fn write_government(edit: &mut Edit, new: &PreFtlGovernment) -> Resul
     if new.civics.is_empty() || listed(held, keys::CIVICS, &edit.buf) == new.civics {
         return Ok(());
     }
-    let items: Vec<String> = new.civics.iter().map(|civic| quoted(civic)).collect();
-    match held.find(keys::CIVICS, &edit.buf).map(Node::span) {
-        Some(span) => {
-            let whole = civics_statement(&edit.indent(span.start), &items);
-            edit.bytes().replace_statement(span, &whole);
-        }
-        None => insert_key(edit, &[keys::GOVERNMENT], &CIVICS, |indent| {
-            civics_statement(indent, &items)
-        })?,
-    }
-    Ok(())
+    text_list::write(edit, &lists::country::CIVICS, &new.civics)
 }
 
 /// A civic taken out of an empire's `government.civics`, and the list with its last. Where `seat`
@@ -223,10 +187,8 @@ pub(crate) fn plan_remove_civic(
 /// Take `civic` out of the country's list, and the list with its last, as the game writes the
 /// other lists of a government only when they hold something.
 fn take_civic(edit: &mut Edit, s: &Session, country: u32, civic: &str) -> Result<(), OpError> {
-    let entity = edit.entity()?.clone();
-    let government = government(&entity, &edit.buf)
-        .ok_or_else(|| refused_of(&s.graph, "errors.op.no_government", country))?;
-    match take_text(edit, government, keys::CIVICS, civic) {
+    check_government(edit, s, country)?;
+    match text_list::unlist(edit, &lists::country::CIVICS, civic)? {
         true => Ok(()),
         false => Err(civic_refused(s, "errors.op.civic_absent", country, civic)),
     }
@@ -239,30 +201,6 @@ fn civic_refused(s: &Session, key: &'static str, country: u32, civic: &str) -> O
             .arg("civic", named(s, civic))
             .arg("country", named_country(&s.graph, country)),
     )
-}
-
-/// Take every `text` out of the list `key` of `node`, and the list with its last item. Returns
-/// whether it held one.
-fn take_text(edit: &mut Edit, node: &Node, key: &str, text: &str) -> bool {
-    let Some(list) = block(node, key, &edit.buf) else {
-        return false;
-    };
-    let gone: Vec<Span> = items(list, &edit.buf)
-        .into_iter()
-        .filter(|held| held.key == text)
-        .map(|held| held.statement)
-        .collect();
-    if gone.is_empty() {
-        return false;
-    }
-    if gone.len() == list.children().len() {
-        edit.bytes().remove_statement(list.span());
-        return true;
-    }
-    for span in gone {
-        edit.bytes().remove_statement(span);
-    }
-    true
 }
 
 /// Take the seat of type `seat` out of the country's lists. Returns the rows of
@@ -279,17 +217,15 @@ fn take_seat(
     };
     let mut rows = Vec::new();
     for id in some_ids(government, keys::COUNCIL_POSITIONS, &edit.buf) {
-        if let Some(row) = live(doc, SavedTable::CouncilPosition, id)?
+        if let Some(row) = live(doc, Table::CouncilPosition, id)?
             && read::scalar(&row.node, keys::TYPE, row.src) == Some(seat)
             && some_id(&row.node, keys::COUNTRY, row.src) == Some(country)
         {
             rows.push(id);
         }
     }
-    let picked = take_text(edit, government, keys::PICKED_COUNCIL_TYPES, seat);
-    if let Some(list) = block(government, keys::COUNCIL_POSITIONS, &edit.buf) {
-        unlist_in(edit, list, &rows, Emptied::Drop);
-    }
+    let picked = text_list::unlist(edit, &lists::country::PICKED_COUNCIL_TYPES, seat)?;
+    unlist(edit, &lists::country::COUNCIL_POSITIONS, &rows)?;
     Ok((picked || !rows.is_empty()).then_some(rows))
 }
 
@@ -298,14 +234,14 @@ fn take_seat(
 fn drop_seats(plan: &mut Plan, doc: &Document, rows: &[u32]) -> Result<(), OpError> {
     let mut dead = Vec::new();
     for &id in rows {
-        let Some(row) = live(doc, SavedTable::CouncilPosition, id)? else {
+        let Some(row) = live(doc, Table::CouncilPosition, id)? else {
             continue;
         };
-        dead.push((SavedTable::CouncilPosition, id, row.anchor));
+        dead.push((Table::CouncilPosition, id, row.anchor));
         let Some(leader) = some_id(&row.node, keys::LEADER, row.src) else {
             continue;
         };
-        let Some(found) = live(doc, SavedTable::Leader, leader)? else {
+        let Some(found) = live(doc, Table::Leader, leader)? else {
             continue;
         };
         let seat = found

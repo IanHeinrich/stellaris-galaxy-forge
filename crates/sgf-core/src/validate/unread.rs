@@ -6,12 +6,12 @@ use std::collections::BTreeSet;
 use super::{Issue, IssueCode};
 use crate::document::Document;
 use crate::entity::views::{EntityAddr, EntityKind};
-use crate::format::save::added::Table;
 use crate::format::save::system_statement;
 use crate::keys;
 use crate::lexer::{self, TokenKind};
 use crate::message::Message;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError, Skip};
+use crate::validate::links::Table;
 
 /// One issue per entry or section the galaxy goes without, and one per lane that a system that
 /// can't be read has to a system the save no longer holds.

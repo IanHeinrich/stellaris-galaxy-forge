@@ -17,9 +17,10 @@ use crate::format::save::write::table_rows::country_edit;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{OpError, Plan, PreFtlAgeStart, SavedTable};
+use crate::ops::{OpError, Plan, PreFtlAgeStart};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A pre-FTL country's age, as the game's `set_pre_ftl_age_effect` leaves one, its new buildings
 /// aside: the country's `preftl_age` and the flag named after it, in place of the old age's flag
@@ -46,7 +47,7 @@ pub(crate) fn plan_set(
         check_text(FLAG, flag, Form::Bare)?;
     }
     let doc = &s.doc;
-    let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
+    let found = live(doc, Table::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
     let (node, src) = (&found.node, found.src);
     let old = read::scalar(node, keys::PREFTL_AGE, src);
     let held = node.find(keys::FLAGS, src);

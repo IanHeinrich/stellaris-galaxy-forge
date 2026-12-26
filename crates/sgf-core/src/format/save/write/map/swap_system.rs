@@ -11,7 +11,7 @@ use crate::cst::Node;
 use crate::format::save::write::map::lanes::{new_block_at, retarget_entries, retargets};
 use crate::format::save::write::map::nebula::plan_membership;
 use crate::format::save::write::map::system_height::write_height;
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place::{self, write_key};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::nebula::describe_membership;
@@ -125,17 +125,7 @@ impl Spot {
             (None, None) => {}
         }
 
-        let arm = edit.entity()?.find(keys::ARM, &edit.buf).map(Node::span);
-        match (arm, &self.arm) {
-            (Some(_), Some(value)) => edit.set_scalar(&[keys::ARM], value.as_str())?,
-            (Some(span), None) => edit.bytes().remove_statement(span),
-            (None, Some(value)) => {
-                let text = format!("{}={value}", keys::ARM);
-                insert_key(edit, &[], &place::system::ARM, |_| text)?;
-            }
-            (None, None) => {}
-        }
-        Ok(())
+        write_key(edit, &[], &place::system::ARM, self.arm.as_deref())
     }
 }
 

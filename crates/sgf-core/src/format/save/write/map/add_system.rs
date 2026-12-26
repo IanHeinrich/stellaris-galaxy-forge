@@ -9,9 +9,7 @@
 use std::collections::BTreeMap;
 
 use crate::document::Document;
-use crate::emit::system::{
-    DepositEntry, Orbiting, PlanetEntry, SystemEntry, deposit_entry, planet_entry, system_entry,
-};
+use crate::emit::system::{Orbiting, PlanetEntry, SystemEntry, planet_entry, system_entry};
 use crate::emit::{coord, roman, rounded};
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, Slot, SlotTable, TableEnd};
@@ -21,7 +19,7 @@ use crate::format::save::read::initializer_counter::counted;
 use crate::format::save::system_spec::{
     BodyKind, BodySpec, PrimaryName, SpecBody, SpecStar, SystemSpec, polar,
 };
-use crate::format::save::write::bodies::deposits::check_deposit_kind;
+use crate::format::save::write::bodies::deposits::{check_deposit_kind, write_deposit};
 use crate::format::save::write::game_tables::SPAWN_BUFFER;
 use crate::format::save::write::map::initializer_counter;
 use crate::format::save::write::map::lanes::insert_entries;
@@ -335,15 +333,7 @@ pub(crate) fn write_body(
         let deposits = deposits
             .as_deref_mut()
             .ok_or(OpError::MissingKey(keys::DEPOSIT))?;
-        let deposit = deposits.take();
-        held.push(deposit.id());
-        let entry = DepositEntry {
-            id: deposit.id(),
-            kind,
-            holder: planet,
-        };
-        let text = |indent: &[u8]| deposit_entry(indent, &entry);
-        write_slot(plan, doc, deposit, deposits, Emitted::Record, text)?;
+        held.push(write_deposit(plan, doc, deposits, kind, planet)?);
     }
     let modifiers: Vec<(&str, i32)> = body
         .spec

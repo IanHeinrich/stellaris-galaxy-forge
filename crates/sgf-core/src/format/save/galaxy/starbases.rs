@@ -7,7 +7,7 @@ use std::collections::{BTreeSet, HashMap};
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row};
+use crate::format::save::added::row;
 use crate::format::save::galaxy::fleets::record;
 use crate::format::save::galaxy::systems::sector_owners;
 use crate::format::save::records_in;
@@ -16,6 +16,7 @@ use crate::ops::Subject;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{Owners, ProjectionError, Skipped, Station};
 use crate::projections::read::{self, RawCountry};
+use crate::validate::links::Table;
 
 /// Ship `ship`, a starbase's `station`, as its entity now stands, with its bytes; `None`
 /// when the save holds no such ship.
@@ -38,7 +39,7 @@ fn station_of(doc: &Document, ship: u32) -> Result<Station, ProjectionError> {
 
 /// The ship that starbase `starbase`'s entry now names as its station.
 fn station_named(doc: &Document, starbase: u32) -> Result<Option<u32>, ProjectionError> {
-    let row = row(doc, Table::Entity(EntityKind::Starbase), starbase)?;
+    let row = row(doc, Table::Starbase, starbase)?;
     Ok(row.and_then(|row| read::scalar_u32(&row.node, keys::STATION, row.src)))
 }
 

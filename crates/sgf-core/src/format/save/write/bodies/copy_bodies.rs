@@ -49,15 +49,10 @@ pub(crate) fn paste_op(
         let at = OrbitPlacement { radius, angle };
         ops.push(Op::AddBody { system, spec, at });
     }
-    if ops.len() == 1 {
-        return Ok(ops.remove(0));
-    }
-    Ok(Op::Batch {
-        description: Message::new("ops.pasted_planets")
-            .count(ops.len())
-            .arg("system", named(&s.graph, system)),
-        ops,
-    })
+    let description = Message::new("ops.pasted_planets")
+        .count(ops.len())
+        .arg("system", named(&s.graph, system));
+    Ok(Op::one_or_batch(description, ops))
 }
 
 /// How far from its centre system `system`'s bodies and belts reach.

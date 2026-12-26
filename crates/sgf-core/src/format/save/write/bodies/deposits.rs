@@ -18,14 +18,14 @@ use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, SlotTable};
 use crate::format::save::read::planet_entry::named_planet;
 use crate::format::save::read::pre_ftl::capital_planet;
-use crate::format::save::write::id_list::{Emptied, append, unlist_in};
-use crate::format::save::write::place;
+use crate::format::save::write::id_list::{append, unlist};
+use crate::format::save::write::lists;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::{entity_at, planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Edit, Emitted, OpError, Plan, Subject};
+use crate::ops::{Emitted, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
@@ -61,22 +61,32 @@ pub(crate) fn add_all<T: AsRef<str>>(
     let mut table = SlotTable::deposits(doc)?;
     let mut ids = Vec::new();
     for kind in kinds {
-        let slot = table.take();
-        let entry = DepositEntry {
-            id: slot.id(),
-            kind: kind.as_ref(),
-            holder: planet,
-        };
-        ids.push(slot.id());
-        let text = |indent: &[u8]| deposit_entry(indent, &entry);
-        write_slot(plan, doc, slot, &mut table, Emitted::Record, text)?;
+        ids.push(write_deposit(plan, doc, &mut table, kind.as_ref(), planet)?);
     }
     append(
         plan.edit_planet(doc, planet, system)?,
-        &place::planet::DEPOSITS,
+        &lists::planet::DEPOSITS,
         &ids,
     )?;
     Ok(ids)
+}
+
+/// Write a deposit of type `kind`, whose type the caller has checked, in the slot `table` gives
+/// next. Planet `holder`, which it names, is to list the id returned.
+pub(crate) fn write_deposit(
+    plan: &mut Plan,
+    doc: &Document,
+    table: &mut SlotTable,
+    kind: &str,
+    holder: u32,
+) -> Result<u32, OpError> {
+    let slot = table.take();
+    let id = slot.id();
+    let entry = DepositEntry { id, kind, holder };
+    write_slot(plan, doc, slot, table, Emitted::Record, |indent| {
+        deposit_entry(indent, &entry)
+    })?;
+    Ok(id)
 }
 
 /// Add a deposit of each of `kinds` the capital of country `country` has none of to it, as
@@ -114,7 +124,10 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, deposit: u32) -> Result<
         return Err(OpError::DepositNotOnPlanet(deposit));
     }
     free_entry(plan, &s.doc, deposit, held.anchor)?;
-    unlist(plan.edit_planet(&s.doc, planet, system)?, deposit)?;
+    let edit = plan.edit_planet(&s.doc, planet, system)?;
+    if unlist(edit, &lists::planet::DEPOSITS, &[deposit])? == 0 {
+        return Err(OpError::DepositNotOnPlanet(deposit));
+    }
     Ok(Message::new("ops.removed_deposit")
         .arg("deposit", &held.kind)
         .arg("id", deposit.to_string())
@@ -199,18 +212,4 @@ fn free_entry(plan: &mut Plan, doc: &Document, id: u32, anchor: Anchor) -> Resul
     table.free(plan, doc, subject, id, anchor)?;
     table.settle(plan, doc)?;
     Ok(())
-}
-
-/// Take `id` out of the planet's `deposits`, and the list with it when nothing else is
-/// left in it.
-fn unlist(edit: &mut Edit, id: u32) -> Result<(), OpError> {
-    let block = edit
-        .entity()?
-        .find(keys::DEPOSITS, &edit.buf)
-        .cloned()
-        .ok_or(OpError::DepositNotOnPlanet(id))?;
-    match unlist_in(edit, &block, &[id], Emptied::Drop) {
-        0 => Err(OpError::DepositNotOnPlanet(id)),
-        _ => Ok(()),
-    }
 }

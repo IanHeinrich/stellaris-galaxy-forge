@@ -15,7 +15,7 @@ use common::{
 };
 
 /// The Automated Dreadnought at Hanse, whose script gives it an order and actions.
-const DREADNOUGHT: u32 = 146;
+pub(crate) const DREADNOUGHT: u32 = 146;
 /// The Ether Drake, in orbit of planet 692.
 pub(crate) const DRAKE: u32 = 170;
 const DRAKES_LAIR: u32 = 35;

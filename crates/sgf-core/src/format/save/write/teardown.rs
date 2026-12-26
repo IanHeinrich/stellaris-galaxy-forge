@@ -3,6 +3,8 @@
 
 use crate::format::save::read::planet_entry::{colony_kept, refused_on};
 use crate::format::save::read::table_rows::{Found, IdLines, live, some_id, some_ids};
+use crate::format::save::write::lists;
+use crate::validate::links::Table;
 use std::collections::BTreeMap;
 
 use crate::NULL_ID;
@@ -10,17 +12,16 @@ use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::{Lines, inline};
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, rows_where};
+use crate::format::save::added::rows_where;
 use crate::format::save::read::colony::colony_of;
 use crate::format::save::write::fleets::fleet_teardown::{leave_systems, ships_of};
-use crate::format::save::write::id_list::{Emptied, append, unlist};
+use crate::format::save::write::id_list::{append, unlist};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::table_rows::{country_edit, tombstone_all};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::with_parts;
-use crate::ops::{Edit, OpError, Plan, SavedTable};
+use crate::ops::rules::{counted, with_parts};
+use crate::ops::{Edit, OpError, Plan};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
@@ -32,14 +33,14 @@ pub const ORBITAL_RING_LEVEL: &str = "starbase_level_orbital_ring";
 pub(crate) fn fleet_records(
     doc: &Document,
     fleet: u32,
-) -> Result<Vec<(SavedTable, u32, Anchor)>, OpError> {
-    let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
+) -> Result<Vec<(Table, u32, Anchor)>, OpError> {
+    let Some(found) = live(doc, Table::Fleet, fleet)? else {
         return Ok(Vec::new());
     };
-    let mut records = vec![(SavedTable::Fleet, fleet, found.anchor)];
+    let mut records = vec![(Table::Fleet, fleet, found.anchor)];
     for ship in some_ids(&found.node, keys::SHIPS, found.src) {
-        if let Some(ship_found) = live(doc, SavedTable::Ship, ship)? {
-            records.push((SavedTable::Ship, ship, ship_found.anchor));
+        if let Some(ship_found) = live(doc, Table::Ship, ship)? {
+            records.push((Table::Ship, ship, ship_found.anchor));
         }
     }
     Ok(records)
@@ -47,14 +48,14 @@ pub(crate) fn fleet_records(
 
 /// Queue `queue` and the construction items it lists, as tombstones to write, so that no
 /// item is left in a dead queue.
-fn queue_records(doc: &Document, queue: u32) -> Result<Vec<(SavedTable, u32, Anchor)>, OpError> {
-    let Some(found) = live(doc, SavedTable::ConstructionQueue, queue)? else {
+fn queue_records(doc: &Document, queue: u32) -> Result<Vec<(Table, u32, Anchor)>, OpError> {
+    let Some(found) = live(doc, Table::Queue, queue)? else {
         return Ok(Vec::new());
     };
-    let mut records = vec![(SavedTable::ConstructionQueue, queue, found.anchor)];
+    let mut records = vec![(Table::Queue, queue, found.anchor)];
     for item in some_ids(&found.node, keys::ITEMS, found.src) {
-        if let Some(item_found) = live(doc, SavedTable::ConstructionItem, item)? {
-            records.push((SavedTable::ConstructionItem, item, item_found.anchor));
+        if let Some(item_found) = live(doc, Table::QueueItem, item)? {
+            records.push((Table::QueueItem, item, item_found.anchor));
         }
     }
     Ok(records)
@@ -63,8 +64,8 @@ fn queue_records(doc: &Document, queue: u32) -> Result<Vec<(SavedTable, u32, Anc
 /// The live ones of rows `ids` of `table`, each put in `dead` as a tombstone to write.
 fn doomed<'d>(
     doc: &'d Document,
-    dead: &mut Vec<(SavedTable, u32, Anchor)>,
-    table: SavedTable,
+    dead: &mut Vec<(Table, u32, Anchor)>,
+    table: Table,
     ids: &[u32],
 ) -> Result<Vec<Found<'d>>, OpError> {
     let mut out = Vec::new();
@@ -81,22 +82,22 @@ fn doomed<'d>(
 pub(crate) fn district_records(
     doc: &Document,
     districts: &[u32],
-) -> Result<Vec<(SavedTable, u32, Anchor)>, OpError> {
+) -> Result<Vec<(Table, u32, Anchor)>, OpError> {
     let mut dead = Vec::new();
     let mut slots = Vec::new();
     let mut zones = Vec::new();
-    for district in doomed(doc, &mut dead, SavedTable::District, districts)? {
+    for district in doomed(doc, &mut dead, Table::District, districts)? {
         slots.extend(some_ids(&district.node, keys::ZONE_SLOTS, district.src));
         zones.extend(some_ids(&district.node, keys::ZONES, district.src));
     }
-    for slot in doomed(doc, &mut dead, SavedTable::ZoneSlot, &slots)? {
+    for slot in doomed(doc, &mut dead, Table::ZoneSlot, &slots)? {
         zones.extend(some_id(&slot.node, keys::ZONE, slot.src));
     }
     let mut buildings = Vec::new();
-    for zone in doomed(doc, &mut dead, SavedTable::Zone, &zones)? {
+    for zone in doomed(doc, &mut dead, Table::Zone, &zones)? {
         buildings.extend(some_ids(&zone.node, keys::BUILDINGS, zone.src));
     }
-    doomed(doc, &mut dead, SavedTable::Building, &buildings)?;
+    doomed(doc, &mut dead, Table::Building, &buildings)?;
     Ok(dead)
 }
 
@@ -110,7 +111,7 @@ pub(crate) struct Stationed {
     /// another empire's observation station watches a pre-FTL world.
     pub(crate) owner: Option<u32>,
     /// The fleet and its ships.
-    pub(crate) dead: Vec<(SavedTable, u32, Anchor)>,
+    pub(crate) dead: Vec<(Table, u32, Anchor)>,
 }
 
 impl Stationed {
@@ -128,12 +129,7 @@ impl Stationed {
         if let Some(country) = self.controller {
             let edit = country_edit(plan, doc, country)?;
             unlist_fleet(edit, self.fleet)?;
-            unlist(
-                edit,
-                keys::CONTROLLED_PLANETS,
-                &[self.planet],
-                Emptied::Keep,
-            )?;
+            unlist(edit, &lists::country::CONTROLLED_PLANETS, &[self.planet])?;
         }
         Ok(())
     }
@@ -158,7 +154,7 @@ pub(crate) struct Teardown {
     /// lists name the colony, the planet, the armies or the ring.
     pub(crate) countries: Vec<u32>,
     /// The entities that become tombstones.
-    pub(crate) dead: Vec<(SavedTable, u32, Anchor)>,
+    pub(crate) dead: Vec<(Table, u32, Anchor)>,
     /// The queues at the planet or ship of one of `countries`, left with no owner.
     pub(crate) orphaned: Vec<Anchor>,
     pub(crate) pops: usize,
@@ -208,12 +204,12 @@ impl Teardown {
         if owner.is_none() && !whole {
             return Err(refuse(Message::new("errors.reason.no_owner")));
         }
-        let entity = live(doc, SavedTable::Colony, colony)?.ok_or_else(|| {
+        let entity = live(doc, Table::Colony, colony)?.ok_or_else(|| {
             refuse(Message::new("errors.reason.colony_missing").arg("colony", colony.to_string()))
         })?;
         if !whole {
             for army in some_ids(&entity.node, keys::ARMY, entity.src) {
-                let aboard = live(doc, SavedTable::Army, army)?
+                let aboard = live(doc, Table::Army, army)?
                     .and_then(|army| some_id(&army.node, keys::SHIP, army.src));
                 if aboard.is_some() {
                     return Err(refuse(Message::new("errors.reason.army_aboard")));
@@ -235,13 +231,13 @@ impl Teardown {
         ship: u32,
         owner: Option<u32>,
     ) -> Result<Option<Self>, OpError> {
-        let Some(ship) = live(doc, SavedTable::Ship, ship)? else {
+        let Some(ship) = live(doc, Table::Ship, ship)? else {
             return Ok(None);
         };
         let Some(colony) = colony_of(doc, &ship.node, ship.src) else {
             return Ok(None);
         };
-        let Some(entity) = live(doc, SavedTable::Colony, colony)? else {
+        let Some(entity) = live(doc, Table::Colony, colony)? else {
             return Ok(None);
         };
         let holders = owner.into_iter().collect();
@@ -259,12 +255,12 @@ impl Teardown {
         mut countries: Vec<u32>,
     ) -> Result<Self, OpError> {
         let (col, csrc) = (&entity.node, entity.src);
-        let mut dead = vec![(SavedTable::Colony, colony, entity.anchor)];
-        let mut found = |table: SavedTable, ids: &[u32]| doomed(doc, &mut dead, table, ids);
-        let pops = found(SavedTable::PopGroup, &some_ids(col, keys::POP_GROUPS, csrc))?.len();
-        found(SavedTable::PopJob, &some_ids(col, keys::POP_JOBS, csrc))?;
+        let mut dead = vec![(Table::Colony, colony, entity.anchor)];
+        let mut found = |table: Table, ids: &[u32]| doomed(doc, &mut dead, table, ids);
+        let pops = found(Table::PopGroup, &some_ids(col, keys::POP_GROUPS, csrc))?.len();
+        found(Table::PopJob, &some_ids(col, keys::POP_JOBS, csrc))?;
         let armies = some_ids(col, keys::ARMY, csrc);
-        for army in found(SavedTable::Army, &armies)? {
+        for army in found(Table::Army, &armies)? {
             countries.extend(some_id(&army.node, keys::OWNER, army.src));
         }
         dead.extend(district_records(
@@ -282,7 +278,7 @@ impl Teardown {
         .into_iter()
         .flatten()
         {
-            let Some(queue) = live(doc, SavedTable::ConstructionQueue, id)? else {
+            let Some(queue) = live(doc, Table::Queue, id)? else {
                 continue;
             };
             if read::scalar_u32(&queue.node, keys::OWNER, queue.src)
@@ -296,7 +292,7 @@ impl Teardown {
         // that orbits the planet; only a ring goes with the colony.
         let mut ring = None;
         if let Some(fleet) = some_id(node, keys::ORBITAL_DEFENCE, src)
-            && let Some(entity) = live(doc, SavedTable::Fleet, fleet)?
+            && let Some(entity) = live(doc, Table::Fleet, fleet)?
             && let Some(station) =
                 station_of(doc, &some_ids(&entity.node, keys::SHIPS, entity.src))?
             && station.level.starts_with(ORBITAL_RING_LEVEL)
@@ -327,16 +323,11 @@ impl Teardown {
 
     /// The pops, armies and ring that go, for the description.
     pub(crate) fn what(&self, edit: Message) -> Message {
-        let mut parts = Vec::new();
-        if self.pops > 0 {
-            parts.push(Message::new("counts.pop_group").count(self.pops));
-        }
-        if !self.armies.is_empty() {
-            parts.push(Message::new("counts.army").count(self.armies.len()));
-        }
-        if self.ring.is_some() {
-            parts.push(Message::new("counts.orbital_ring").count(1));
-        }
+        let parts = counted(&[
+            (self.pops, "counts.pop_group"),
+            (self.armies.len(), "counts.army"),
+            (usize::from(self.ring.is_some()), "counts.orbital_ring"),
+        ]);
         with_parts(edit, parts)
     }
 
@@ -390,17 +381,12 @@ impl Teardown {
             if some_id(edit.entity()?, keys::CAPITAL, &edit.buf) == Some(self.colony) {
                 move_capital(doc, edit, going)?;
             }
-            unlist(edit, keys::OWNED_PLANETS, &[self.colony], Emptied::Keep)?;
-            unlist(
-                edit,
-                keys::CONTROLLED_COLONIES,
-                &[self.colony],
-                Emptied::Keep,
-            )?;
+            unlist(edit, &lists::country::OWNED_PLANETS, &[self.colony])?;
+            unlist(edit, &lists::country::CONTROLLED_COLONIES, &[self.colony])?;
             if let Carrier::Planet { planet, .. } = self.carrier {
-                unlist(edit, keys::CONTROLLED_PLANETS, &[planet], Emptied::Keep)?;
+                unlist(edit, &lists::country::CONTROLLED_PLANETS, &[planet])?;
             }
-            unlist(edit, keys::OWNED_ARMIES, &self.armies, Emptied::Keep)?;
+            unlist(edit, &lists::country::OWNED_ARMIES, &self.armies)?;
             if let Some((_, fleet)) = self.ring {
                 unlist_fleet(edit, fleet)?;
             }
@@ -423,7 +409,7 @@ pub(crate) fn move_capital(doc: &Document, edit: &mut Edit, going: &[u32]) -> Re
     let owned = some_ids(entity, keys::OWNED_PLANETS, &edit.buf);
     let mut kept: Option<(u32, u32)> = None;
     for id in owned.into_iter().filter(|id| !going.contains(id)) {
-        let pops = live(doc, SavedTable::Colony, id)?
+        let pops = live(doc, Table::Colony, id)?
             .and_then(|colony| read::scalar_u32(&colony.node, keys::NUM_SAPIENT_POPS, colony.src))
             .unwrap_or(0);
         if kept.is_none_or(|(_, most)| pops > most) {
@@ -457,9 +443,9 @@ pub(crate) fn remove_colonies(
     for (system, colonies) in standing {
         let edit = plan.edit(doc, system)?;
         let ids: Vec<u32> = colonies.iter().map(|t| t.colony).collect();
-        unlist(edit, keys::COLONIES, &ids, Emptied::Drop)?;
+        unlist(edit, &lists::system::COLONIES, &ids)?;
         let rings: Vec<u32> = colonies.iter().filter_map(|t| Some(t.ring?.0)).collect();
-        unlist(edit, keys::STARBASES, &rings, Emptied::Null)?;
+        unlist(edit, &lists::system::STARBASES, &rings)?;
     }
     let rings = colonies.iter().filter_map(|t| Some(t.ring?.1));
     let fleets: Vec<u32> = rings.chain(fleets.iter().copied()).collect();
@@ -480,19 +466,19 @@ pub(crate) struct StarbaseTeardown {
     /// Its `type`, such as `sarkship_capital`; empty when it has none.
     pub(crate) kind: String,
     pub(crate) fleet: Option<u32>,
-    pub(crate) dead: Vec<(SavedTable, u32, Anchor)>,
+    pub(crate) dead: Vec<(Table, u32, Anchor)>,
 }
 
 impl StarbaseTeardown {
     /// Starbase `id`, its fleet found through its station's ship; `None` for one the save
     /// does not hold.
     pub(crate) fn read(doc: &Document, id: u32) -> Result<Option<Self>, OpError> {
-        let Some(found) = live(doc, SavedTable::Starbase, id)? else {
+        let Some(found) = live(doc, Table::Starbase, id)? else {
             return Ok(None);
         };
         let station = Station::read(id, found.anchor, &found.node, found.src);
         let fleet = match some_id(&found.node, keys::STATION, found.src) {
-            Some(ship) => live(doc, SavedTable::Ship, ship)?
+            Some(ship) => live(doc, Table::Ship, ship)?
                 .and_then(|ship| some_id(&ship.node, keys::FLEET, ship.src)),
             None => None,
         };
@@ -502,7 +488,7 @@ impl StarbaseTeardown {
     /// The starbase whose station is a ship of fleet `fleet`, wherever the starbase is listed;
     /// `None` when no starbase's station is in it.
     pub(crate) fn of_fleet(doc: &Document, fleet: u32) -> Result<Option<Self>, OpError> {
-        let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
+        let Some(found) = live(doc, Table::Fleet, fleet)? else {
             return Ok(None);
         };
         let ships = some_ids(&found.node, keys::SHIPS, found.src);
@@ -513,7 +499,7 @@ impl StarbaseTeardown {
     }
 
     fn of(doc: &Document, station: Station, fleet: Option<u32>) -> Result<Self, OpError> {
-        let mut dead = vec![(SavedTable::Starbase, station.id, station.anchor)];
+        let mut dead = vec![(Table::Starbase, station.id, station.anchor)];
         if let Some(fleet) = fleet {
             dead.extend(fleet_records(doc, fleet)?);
         }
@@ -561,9 +547,7 @@ pub(crate) fn starbase_queues(node: &Node, src: &[u8]) -> Vec<u32> {
 /// The starbase whose station is one of `ships`.
 fn station_of(doc: &Document, ships: &[u32]) -> Result<Option<Station>, OpError> {
     let lines = IdLines::new(keys::STATION, ships);
-    let starbases = rows_where(doc, Table::Entity(EntityKind::Starbase), |bytes| {
-        lines.found_in(bytes)
-    })?;
+    let starbases = rows_where(doc, Table::Starbase, |bytes| lines.found_in(bytes))?;
     Ok(starbases
         .iter()
         .find(|row| {
@@ -575,7 +559,7 @@ fn station_of(doc: &Document, ships: &[u32]) -> Result<Option<Station>, OpError>
 /// Take fleet `fleet` out of the country's `fleets_manager.owned_fleets` and
 /// `sensor_range_fleets`.
 pub(crate) fn unlist_fleet(edit: &mut Edit, fleet: u32) -> Result<(), OpError> {
-    unlist(edit, keys::SENSOR_RANGE_FLEETS, &[fleet], Emptied::Keep)?;
+    unlist(edit, &lists::country::SENSOR_RANGE_FLEETS, &[fleet])?;
     let Some(list) = edit
         .entity()?
         .find(keys::FLEETS_MANAGER, &edit.buf)
@@ -600,7 +584,7 @@ pub(crate) fn unlist_fleet(edit: &mut Edit, fleet: u32) -> Result<(), OpError> {
 /// Put `fleets`, and those of them in `sensed`, last in the country's
 /// `fleets_manager.owned_fleets` and `sensor_range_fleets`, writing a list it lacks.
 pub(crate) fn list_fleets(edit: &mut Edit, fleets: &[u32], sensed: &[u32]) -> Result<(), OpError> {
-    append(edit, &place::country::SENSOR_RANGE_FLEETS, sensed)?;
+    append(edit, &lists::country::SENSOR_RANGE_FLEETS, sensed)?;
     if fleets.is_empty() {
         return Ok(());
     }

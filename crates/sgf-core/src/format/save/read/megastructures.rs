@@ -4,8 +4,7 @@
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::facts::megastructure;
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Row, Table, row, rows, rows_containing};
+use crate::format::save::added::{Row, row, rows, rows_containing};
 use crate::format::save::planet_entity;
 use crate::keys;
 use crate::message::Message;
@@ -13,9 +12,7 @@ use crate::ops::OpError;
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
-
-/// The `megastructures` table.
-pub(crate) const MEGASTRUCTURES: Table = Table::Entity(EntityKind::Megastructure);
+use crate::validate::links::Table;
 
 /// The bypass types a row the editor adds or moves may stand for whatever the install says:
 /// those tried in game. A type the install says is a gateway may be added, moved and deleted too.
@@ -93,11 +90,13 @@ pub(crate) fn rows_on(doc: &Document, body: u32) -> Result<Vec<u32>, OpError> {
 pub(crate) fn typed_rows_on(doc: &Document, body: u32) -> Result<Vec<(u32, String)>, OpError> {
     // A row's planet is written in decimal, so a row without the body's digits is not on it.
     let digits = body.to_string();
-    Ok(rows_containing(doc, MEGASTRUCTURES, digits.as_bytes())?
-        .iter()
-        .filter(|row| read::scalar_u32(&row.node, keys::PLANET, row.src) == Some(body))
-        .map(|row| (row.id, read::text(&row.node, keys::TYPE, row.src)))
-        .collect())
+    Ok(
+        rows_containing(doc, Table::Megastructure, digits.as_bytes())?
+            .iter()
+            .filter(|row| read::scalar_u32(&row.node, keys::PLANET, row.src) == Some(body))
+            .map(|row| (row.id, read::text(&row.node, keys::TYPE, row.src)))
+            .collect(),
+    )
 }
 
 /// The live rows of system `system` tied to a body of `bodies` by their `planet`, each with the
@@ -107,7 +106,7 @@ pub(crate) fn tied_in<'d>(
     system: u32,
     bodies: &[u32],
 ) -> Result<Vec<(Row<'d>, u32)>, OpError> {
-    Ok(rows(doc, MEGASTRUCTURES)?
+    Ok(rows(doc, Table::Megastructure)?
         .into_iter()
         .filter_map(|row| {
             let body = read::scalar_u32(&row.node, keys::PLANET, row.src)?;
@@ -123,7 +122,7 @@ pub(crate) fn typed_rows_where(
     doc: &Document,
     keep: impl Fn(Option<u32>, Option<u32>) -> bool,
 ) -> Result<Vec<(u32, String)>, OpError> {
-    Ok(rows(doc, MEGASTRUCTURES)?
+    Ok(rows(doc, Table::Megastructure)?
         .iter()
         .filter_map(|row| {
             let facts = megastructure::read(&row.node, row.src);
@@ -151,7 +150,7 @@ pub(crate) struct Tied {
 /// Row `id` as the bytes now standing for it hold it; `None` when the save holds no such
 /// row, holds its tombstone, or an op took it out.
 pub(crate) fn read(doc: &Document, id: u32) -> Result<Option<Tied>, OpError> {
-    let Some(row) = row(doc, MEGASTRUCTURES, id)? else {
+    let Some(row) = row(doc, Table::Megastructure, id)? else {
         return Ok(None);
     };
     let facts = megastructure::read(&row.node, row.src);

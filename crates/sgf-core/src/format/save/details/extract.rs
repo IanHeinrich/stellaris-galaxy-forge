@@ -12,9 +12,9 @@ use crate::emit::system::RING_FLAG;
 use crate::entity::facts;
 use crate::entity::facts::planet::{BodyRole, PlanetFacts};
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, each_row, row};
+use crate::format::save::added::{each_row, row};
 use crate::format::save::galaxy::bodies::planet_ids;
-use crate::format::save::galaxy::bypasses::{NATURAL, readable_wormholes};
+use crate::format::save::galaxy::bypasses::readable_wormholes;
 use crate::format::save::galaxy::fleets;
 use crate::format::save::galaxy::starbases::{station_fleet, station_ship};
 use crate::format::save::system_spec::BeltSpec;
@@ -25,6 +25,7 @@ use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError, Skipped, StarClasses};
 use crate::projections::name::NameTemplate;
 use crate::projections::read::{self, RawCountry, current_entity};
+use crate::validate::links::Table;
 use crate::views::Flag;
 use crate::views::details::{
     ArchaeologySite, FleetSummary, MegastructureSummary, OrbitLine, WormholeSummary,
@@ -166,7 +167,7 @@ impl Countries {
     ) -> HashSet<u32> {
         let mut moved = HashSet::new();
         for id in ids {
-            let country = row(doc, Table::Entity(EntityKind::Country), id);
+            let country = row(doc, Table::Country, id);
             let country = skipped.keep(country).flatten();
             let now = country.and_then(|c| read::scalar_u32(&c.node, keys::CAPITAL, c.src));
             let was = match now {
@@ -560,7 +561,10 @@ pub(super) fn refresh_geometry(
         read_geometry(doc, id, details, &node, src, skipped);
     }
     for wormhole in &mut details.wormholes {
-        let Some(row) = skipped.keep(row(doc, NATURAL, wormhole.id)).flatten() else {
+        let Some(row) = skipped
+            .keep(row(doc, Table::Wormhole, wormhole.id))
+            .flatten()
+        else {
             continue;
         };
         if let Ok((x, y)) = read::coordinate(&row.node, row.src) {
@@ -604,7 +608,7 @@ pub(super) fn refresh_megastructures(
         .iter_mut()
         .filter(|m| m.planet.is_some_and(|p| bodies.contains(&p)));
     for mega in tied {
-        let row = row(doc, Table::Entity(EntityKind::Megastructure), mega.id);
+        let row = row(doc, Table::Megastructure, mega.id);
         if let Some(row) = skipped.keep(row).flatten() {
             mega.at = read::coordinate(&row.node, row.src).ok();
         }

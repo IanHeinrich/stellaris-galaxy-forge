@@ -4,10 +4,9 @@
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row, rows_containing, rows_where};
-use crate::format::save::galaxy::bypasses::{NATURAL, natural_wormholes};
+use crate::format::save::added::{row, rows_containing, rows_where};
+use crate::format::save::galaxy::bypasses::natural_wormholes;
 use crate::format::save::read::colony::colony_of;
-use crate::format::save::read::megastructures::MEGASTRUCTURES;
 use crate::format::save::read::table_rows::{IdLines, live, some_id, some_ids};
 use crate::format::save::searched;
 use crate::format::save::write::fleets::standing_fleets::present_fleets;
@@ -16,10 +15,11 @@ use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::named;
-use crate::ops::{OpError, SavedTable, Subject};
+use crate::ops::{OpError, Subject};
 use crate::projections::read;
 use crate::scan::{self, Value};
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// The `type` of a pre-FTL country, which goes with its homeworld.
 pub(crate) const PRIMITIVE: &str = "primitive";
@@ -69,7 +69,7 @@ fn holds(s: &Session, system: u32, planets: &[u32]) -> Result<Option<Kept>, OpEr
         return Ok(Some(Kept::Refused(CAPITAL)));
     }
     let naturals = natural_wormholes(doc, &s.graph.systems)?;
-    let added = |id| doc.added().get(NATURAL, id).is_some();
+    let added = |id| doc.added().get(Table::Wormhole, id).is_some();
     if naturals
         .iter()
         .any(|end| end.system == system && added(end.id))
@@ -79,7 +79,7 @@ fn holds(s: &Session, system: u32, planets: &[u32]) -> Result<Option<Kept>, OpEr
     let rows = system_rows(doc, system, &node, src)?;
     if rows
         .iter()
-        .any(|&id| doc.added().get(MEGASTRUCTURES, id).is_some())
+        .any(|&id| doc.added().get(Table::Megastructure, id).is_some())
     {
         return Ok(Some(Kept::Refused(ADDED_MEGASTRUCTURE)));
     }
@@ -118,8 +118,8 @@ pub(crate) fn carries_capital(
     }
     let mut colonies = Vec::new();
     for &(table, id, _) in &starbase.dead {
-        if table == SavedTable::Ship
-            && let Some(ship) = live(doc, SavedTable::Ship, id)?
+        if table == Table::Ship
+            && let Some(ship) = live(doc, Table::Ship, id)?
         {
             colonies.extend(colony_of(doc, &ship.node, ship.src));
         }
@@ -144,9 +144,7 @@ pub(crate) fn capitals(doc: &Document, colonies: &[u32]) -> Result<Vec<(u32, boo
         return Ok(Vec::new());
     }
     let lines = IdLines::new(keys::CAPITAL, colonies);
-    let countries = rows_where(doc, Table::Entity(EntityKind::Country), |bytes| {
-        lines.found_in(bytes)
-    })?;
+    let countries = rows_where(doc, Table::Country, |bytes| lines.found_in(bytes))?;
     Ok(countries
         .iter()
         .filter(|country| {
@@ -170,13 +168,13 @@ pub(crate) fn system_rows(
 ) -> Result<Vec<u32>, OpError> {
     let mut ids: Vec<u32> = Vec::new();
     for id in some_ids(node, keys::MEGASTRUCTURES, src) {
-        if row(doc, MEGASTRUCTURES, id)?.is_some() {
+        if row(doc, Table::Megastructure, id)?.is_some() {
             ids.push(id);
         }
     }
     // A row's origin is written in decimal, so a row without the system's digits is not there.
     let digits = system.to_string();
-    for found in rows_containing(doc, MEGASTRUCTURES, digits.as_bytes())? {
+    for found in rows_containing(doc, Table::Megastructure, digits.as_bytes())? {
         if read::origin(&found.node, found.src) == Some(system) && !ids.contains(&found.id) {
             ids.push(found.id);
         }
