@@ -11,6 +11,7 @@ pub mod details;
 pub mod export;
 pub mod gamedata;
 pub mod inspect;
+pub mod links;
 pub mod mutate;
 pub mod pre_ftl;
 pub mod prepare;

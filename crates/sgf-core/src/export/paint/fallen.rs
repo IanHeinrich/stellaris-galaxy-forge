@@ -77,11 +77,7 @@ fn fallen_empires(
     resolve: NameResolver<'_>,
 ) -> Vec<FallenEmpire> {
     let categories = report::categories(graph);
-    let positions: HashMap<u32, (f64, f64)> = draft
-        .systems
-        .iter()
-        .map(|system| (system.id, (system.x, system.y)))
-        .collect();
+    let positions = positions(draft);
     let mut countries: Vec<_> = graph
         .countries
         .iter()
@@ -131,6 +127,15 @@ fn fallen_empires(
         });
     }
     empires
+}
+
+/// Where each system of the draft stands, by its id.
+fn positions(draft: &Draft) -> HashMap<u32, (f64, f64)> {
+    draft
+        .systems
+        .iter()
+        .map(|system| (system.id, (system.x, system.y)))
+        .collect()
 }
 
 /// The kind the mod's own table gives a capital's initializer, `Random` for one it does
@@ -262,13 +267,8 @@ fn cluster_neighbours(
 /// so a lane to the far side of the old cluster would cross empty space and other lanes,
 /// which the game's own generator never lays.
 fn within_reach(draft: &Draft, neighbours: &BTreeSet<u32>, centre: (f64, f64)) -> BTreeSet<u32> {
-    let at = |id: u32| {
-        draft
-            .systems
-            .iter()
-            .find(|system| system.id == id)
-            .map(|system| (system.x, system.y))
-    };
+    let positions = positions(draft);
+    let at = |id: u32| positions.get(&id).copied();
     let mut by_distance: Vec<(f64, u32, (f64, f64))> = neighbours
         .iter()
         .filter_map(|&id| at(id).map(|point| (fe_zone::distance(point, centre), id, point)))

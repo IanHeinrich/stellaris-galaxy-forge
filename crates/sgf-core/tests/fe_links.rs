@@ -2,7 +2,7 @@
 //! what linking systems to a zone writes and takes away, the odd states the flag op
 //! reaches and the refusals.
 
-use sgf_core::format::scenario::fe_link::{self, FeLinkFlags};
+use sgf_core::format::scenario::{FeLinkFlags, fe_link};
 use sgf_core::ops::{Op, OpError};
 use sgf_core::validate::{Issue, IssueCode};
 

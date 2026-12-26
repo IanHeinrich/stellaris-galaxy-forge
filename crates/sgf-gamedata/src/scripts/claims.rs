@@ -14,6 +14,7 @@ use sgf_core::cst::Node;
 use crate::condition::Condition;
 use crate::install::layers::Layout;
 use crate::install::script;
+use crate::scripts::event::{EventScript, FIRED_BLOCKS};
 use crate::scripts::index::{ON_ACTIONS_DIR, ScriptIndex};
 use crate::scripts::scope::{
     SAVES_TARGET, Scopes, country_flag, fires_event, is_call, is_country_scope, is_guard,
@@ -244,17 +245,11 @@ pub(crate) fn build(index: &ScriptIndex, layout: &Layout) -> Claims {
         saved: HashMap::new(),
     };
     while let Some((id, depth, delay)) = queue.pop_front() {
-        let Some(location) = index.event(&id) else {
+        let Some(event) = index.event_script(&id) else {
             continue;
         };
-        let Some(parsed) = index.parsed(&location.file) else {
-            continue;
-        };
-        let Some(event) = parsed.at(location.offset) else {
-            continue;
-        };
-        let src: &[u8] = &parsed.src;
-        for block in bodies(event, src) {
+        let src = event.src();
+        for block in event.blocks(&FIRED_BLOCKS) {
             build.body(
                 block,
                 &State {
@@ -270,7 +265,7 @@ pub(crate) fn build(index: &ScriptIndex, layout: &Layout) -> Claims {
         if depth == MAX_DEPTH {
             continue;
         }
-        for (next, days) in edges(event, src) {
+        for (next, days) in edges(&event) {
             let delay = delay + days;
             if delay <= DAY_ONE_DAYS && seen.insert(next.clone()) {
                 queue.push_back((next, depth + 1, delay));
@@ -301,19 +296,11 @@ fn seeds(index: &ScriptIndex, layout: &Layout) -> Vec<String> {
     found
 }
 
-/// The blocks of an event that run when it fires.
-fn bodies<'n>(event: &'n Node, src: &'n [u8]) -> Vec<&'n Node> {
-    event
-        .find_all("immediate", src)
-        .chain(event.find_all("after", src))
-        .collect()
-}
-
 /// The events this one fires, each with the delay it fires them after.
-fn edges(event: &Node, src: &[u8]) -> Vec<(String, u32)> {
+fn edges(event: &EventScript) -> Vec<(String, u32)> {
     let mut found = Vec::new();
-    for block in bodies(event, src) {
-        calls(block, src, &mut found);
+    for block in event.blocks(&FIRED_BLOCKS) {
+        calls(block, event.src(), &mut found);
     }
     found
 }

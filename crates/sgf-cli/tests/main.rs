@@ -13,6 +13,7 @@ mod details;
 mod export;
 mod gamedata;
 mod inspect;
+mod links;
 mod mutate;
 mod prepare;
 mod roundtrip;

@@ -312,7 +312,7 @@ fn arkships_colonies_go() {
     assert!(text.contains("\n\t28=none\n\t29=none\n"));
 }
 
-/// An army aboard a ship that goes goes with it.
+/// An army aboard a ship that goes goes with it. No colony lists one that is aboard.
 #[test]
 fn armies_aboard_ships_go() {
     let mut session = open_4_6_edited(|text| {
@@ -321,6 +321,7 @@ fn armies_aboard_ships_go() {
             &["\nships=\n{\n", "\n\t653=\n\t{\n"],
             "\t\tarmy=164\n",
         );
+        *text = text.replace("\t\t\t164 165 166 167 \n", "\t\t\t165 166 167 \n");
     });
     let result = consistent_step(&mut session, "carried", delete(12));
     assert!(
@@ -375,6 +376,9 @@ fn a_pre_ftl_countrys_own_megastructure_goes_with_it() {
             origin..origin + "\t\t\torigin=54\n".len(),
             "\t\t\torigin=86\n",
         );
+        let listed = "\t\tmegastructures=\n\t\t{\n\t\t\t5 \n\t\t}\n";
+        *text = text.replacen(listed, "", 1);
+        insert_after(text, &["\ngalactic_object=\n{\n", "\n\t86=\n\t{\n"], listed);
         insert_after(
             text,
             &["\nmegastructures=\n{\n", "\n\t5=\n\t{\n"],

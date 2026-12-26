@@ -13,8 +13,7 @@
 
 use std::collections::HashSet;
 
-pub use crate::projections::galaxy::FeLinkFlags;
-use crate::projections::galaxy::Galaxy;
+use crate::projections::galaxy::{FeLinkFlags, Galaxy};
 
 pub(crate) const CUSTOM_CONNECTIONS: &str = "painted_galaxy_fe_custom_connections";
 pub(crate) const ID_PREFIX: &str = "painted_galaxy_fe_custom_connection_id_";

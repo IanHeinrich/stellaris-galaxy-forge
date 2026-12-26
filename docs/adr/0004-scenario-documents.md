@@ -28,7 +28,7 @@ into byte splices, writes the file back, names the document, reports its own iss
 `Capabilities`, which the app reads per open document instead of guessing from the extension. What the writers
 absorb is `position` against `coordinate`, one standalone `add_hyperlane` against `hyperlane` entries carrying
 a `length` at both ends, and nebula membership by radius alone against a written member list. Which kind
-takes which op is asserted by `sgf-core/tests/op_kinds.rs` over the examples in `tests/common/examples.rs`.
+takes which op is asserted by `sgf-core/tests/op_kinds.rs` over the examples in `tests/common/examples/`.
 The lane length ops are save-only because a scenario lane carries no length, and a bridge lane is refused for
 the same reason.
 

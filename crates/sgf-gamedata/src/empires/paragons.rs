@@ -9,8 +9,10 @@
 //! nothing here knows is said beside the leader rather than kept from the player.
 
 mod choices;
+mod find;
 mod gate;
 mod looks;
+mod made;
 mod read;
 
 use std::collections::HashSet;
@@ -25,12 +27,13 @@ use ts_rs::TS;
 
 use crate::GameData;
 use crate::install::walk::once;
+use crate::scripts::said::SaidEffect;
 use looks::{Looks, rolls};
-use read::{Hire, Offered};
+use made::{Hire, Offered};
 
 pub use choices::{ParagonChoice, ParagonState};
-pub use read::COUNTERS;
-pub(crate) use read::HIRE;
+pub(crate) use find::HIRE;
+pub use made::COUNTERS;
 
 /// A named leader the scripts make once in a galaxy.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -166,9 +169,9 @@ impl GameData {
     /// Several events may offer the same person: those of one class are one version, the one an
     /// add leaves least out of.
     fn read_paragons(&self) -> Vec<Paragon> {
-        let minding = read::flags_minding_ethics(self);
+        let minding = find::flags_minding_ethics(self);
         let mut paragons: Vec<Paragon> = Vec::new();
-        for offered in read::offered(self) {
+        for offered in find::offered(self) {
             let Some(name) = offered.made.name.clone() else {
                 continue;
             };
@@ -226,8 +229,8 @@ impl GameData {
                     minds_ethics: paragon.flags.iter().any(|flag| minding.contains(flag)),
                     story,
                     does_more: (left_out.iter())
-                        .any(|line| !hire.story || !read::is_story_flag(line)),
-                    left_out,
+                        .any(|left| !hire.story || !made::is_story_flag(left)),
+                    left_out: left_out.iter().map(SaidEffect::to_string).collect(),
                     rolls_traits: made.rolled,
                     paragon: Box::new(paragon),
                 }
@@ -258,7 +261,7 @@ impl GameData {
         &self,
         paragon: &mut NewParagon,
         hire: &Hire,
-        left_out: &mut Vec<String>,
+        left_out: &mut Vec<SaidEffect>,
     ) -> ParagonStory {
         if !hire.story {
             return ParagonStory::None;
@@ -275,8 +278,8 @@ impl GameData {
         };
         paragon.events.push(event.clone());
         once(&mut paragon.country_flags, flag.clone());
-        let line = read::country_flag_line(flag);
-        left_out.retain(|left| *left != line);
+        let sets = made::sets_country_flag(flag);
+        left_out.retain(|left| *left != sets);
         story
     }
 
@@ -351,15 +354,19 @@ impl GameData {
 
 /// Have `paragon` set the flags the hire always sets on the empire, where it sets a variable
 /// beside them: what counts by the variable looks for the flag. One a story goes by stays out.
-fn set_flags_beside_variables(paragon: &mut NewParagon, hire: &Hire, left_out: &mut Vec<String>) {
+fn set_flags_beside_variables(
+    paragon: &mut NewParagon,
+    hire: &Hire,
+    left_out: &mut Vec<SaidEffect>,
+) {
     if hire.story || hire.variables.set.is_empty() {
         return;
     }
     for (flag, conditional) in &hire.country_flags {
         if !conditional {
             once(&mut paragon.country_flags, flag.clone());
-            let line = read::country_flag_line(flag);
-            left_out.retain(|left| *left != line);
+            let sets = made::sets_country_flag(flag);
+            left_out.retain(|left| *left != sets);
         }
     }
 }

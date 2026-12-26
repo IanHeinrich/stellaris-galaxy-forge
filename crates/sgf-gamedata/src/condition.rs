@@ -9,6 +9,7 @@ use std::collections::BTreeSet;
 
 use sgf_core::cst::Node;
 
+use crate::install::inline_script::key_at;
 use crate::install::script::{Def, written};
 use crate::install::walk::Script;
 use crate::registries::scripted_triggers::ScriptedTriggers;
@@ -35,8 +36,7 @@ const NAMED: [&str; 13] = [
     "is_scope_type",
 ];
 
-/// The scopes of a leader that lead to its empire, but for their case and the `?` of one that
-/// may not exist.
+/// The scopes of a leader that lead to its empire, but for their case.
 const EMPIRE_SCOPES: [&str; 2] = ["owner", "from"];
 /// The scope of a leader that leads to its species.
 const SPECIES_SCOPE: &str = "species";
@@ -45,7 +45,6 @@ const PLANET_SCOPE: &str = "planet";
 
 /// Whether `key` is one of [`EMPIRE_SCOPES`].
 pub(crate) fn is_empire_scope(key: &str) -> bool {
-    let key = key.trim_end_matches('?');
     EMPIRE_SCOPES
         .iter()
         .any(|scope| key.eq_ignore_ascii_case(scope))
@@ -471,9 +470,7 @@ impl Compiler<'_> {
     /// end conditional blocks.
     fn condition(&self, siblings: &[Node], at: usize, closes: usize) -> Condition {
         let node = &siblings[at];
-        let key = self
-            .optional_scope(siblings, at)
-            .unwrap_or_else(|| self.put(node.key_str(self.src).unwrap_or_default()));
+        let key = self.put(key_at(siblings, at, self.src).unwrap_or_default());
         let key = key.as_ref();
         let value = node
             .scalar_str(self.src)
@@ -546,17 +543,6 @@ impl Compiler<'_> {
     /// [`Condition::Scoped`].
     fn reads_scope(&self, key: &str) -> bool {
         self.walk.is_some() || is_leader_scope(key)
-    }
-
-    /// `owner?`, for the empire scope of `siblings[at]` written `owner? = { … }`: the lexer
-    /// takes the `?` for the start of an operator, so the block is keyed `?` after a bare `owner`.
-    fn optional_scope<'t>(&self, siblings: &[Node], at: usize) -> Option<Cow<'t, str>> {
-        if self.walk.is_some() || siblings[at].key_str(self.src) != Some("?") {
-            return None;
-        }
-        let scope = siblings[..at].last().filter(|bare| bare.key.is_none())?;
-        let scope = scope.scalar_str(self.src).filter(|s| is_empire_scope(s))?;
-        Some(Cow::Owned(format!("{scope}?")))
     }
 
     /// `check_variable = { which = … value > … }`.

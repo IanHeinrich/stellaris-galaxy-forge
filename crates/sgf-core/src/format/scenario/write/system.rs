@@ -163,7 +163,7 @@ fn emit_system(
     Ok(match spawn_script {
         Some(script) => Message::new("ops.as_spawn")
             .arg("edit", added)
-            .arg("seat", paint::label(script)),
+            .arg("seat", paint::script::label(script)),
         None => added,
     })
 }
@@ -181,7 +181,7 @@ fn check_fields(new: &SystemFields) -> Result<(), OpError> {
         super::spawn::check_weight(weight)?;
     }
     if let Some(script) = new.spawn_script {
-        paint::check(script)?;
+        paint::script::check(script)?;
     }
     if let Some(name) = new.name {
         check_name(name)?;

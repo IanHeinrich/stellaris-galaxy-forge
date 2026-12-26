@@ -8,12 +8,14 @@
 pub mod bypasses;
 pub mod chain;
 pub mod claims;
+pub(crate) mod event;
 pub mod facts;
 pub mod identity;
 pub mod index;
 pub mod init_bypasses;
 pub mod lgate;
 pub mod owners;
+pub(crate) mod said;
 pub(crate) mod scan;
 pub(crate) mod scope;
 pub mod system;

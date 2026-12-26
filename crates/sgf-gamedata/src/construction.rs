@@ -38,19 +38,20 @@ use sgf_core::cst::Node;
 use ts_rs::TS;
 
 use crate::condition::Condition;
-use crate::install::script::{Def, Names};
+use crate::install::inline_script::may_not_exist;
+use crate::install::script::Def;
 use crate::install::walk::{self, Branch, Flow, Script, Statement, Visitor};
 use crate::scripts::ScriptIndex;
+use crate::scripts::event::FIRED_BLOCKS;
 use crate::scripts::scope::{
-    CHANCE_FIELDS, FlagVerb, Wrapper, fires_event, flag_word, opens_scope, planet_flag, wrapper,
+    CHANCE_FIELDS, FlagVerb, Link, Wrapper, fires_event, flag_word, opens_scope, planet_flag,
+    scope_links, wrapper,
 };
 
 /// How many events deep the walk follows, from the type's own hooks.
 const MAX_EVENTS: usize = 1;
 /// The hooks of a stage that run as it is built, in the order they run.
 const HOOKS: [&str; 2] = ["on_build_start", "on_build_complete"];
-/// The blocks an event runs when it fires.
-const EVENT_BLOCKS: [&str; 2] = ["immediate", "after"];
 /// Effects whose blocks are not listed as left out: a message, the empire's own affairs, a
 /// name, a model or a place, and the rows, planets and belts [`layout`] lays out.
 const UNLISTED: [&str; 22] = [
@@ -78,10 +79,10 @@ const UNLISTED: [&str; 22] = [
     "spawn_planet",
 ];
 
-/// Whether `key`'s block, for which the walk knows no scope, moves to another all the same.
-/// `owner ?= { … }` is read as a bare `owner` and then the key `?`.
-fn other_scope(key: &str) -> bool {
-    key == "?" || opens_scope(&key.to_ascii_lowercase())
+/// Whether `key`'s block `node`, for which the walk knows no scope, moves to another all the
+/// same.
+fn other_scope(key: &str, node: &Node, src: &[u8]) -> bool {
+    may_not_exist(node, src) || opens_scope(&key.to_ascii_lowercase())
 }
 
 /// Whether `key`'s block, no scope, is an effect to list as left out.
@@ -616,23 +617,13 @@ impl Visitor for Recorder<'_> {
         node: &Node,
         earlier: &mut Vec<Condition>,
     ) -> Flow {
-        let not_earlier = Condition::Not(Box::new(Condition::Any(earlier.clone())));
-        match branch {
-            Branch::If | Branch::ElseIf => {
-                let limit = node
-                    .find("limit", script.src())
-                    .map_or(Condition::Always(true), |limit| {
-                        Condition::in_walk(limit, script)
-                    });
-                let guard = Condition::All(vec![not_earlier, limit.clone()]);
-                walk::block(self, script, &at.guarded(guard), node);
-                earlier.push(limit);
-            }
-            Branch::Else => {
-                walk::block(self, script, &at.guarded(not_earlier), node);
-                earlier.clear();
-            }
-        }
+        let guard = match walk::guards(script, branch, node, earlier, |limit| {
+            limit.unwrap_or(Condition::Always(true))
+        }) {
+            (not_earlier, Some(limit)) => Condition::All(vec![not_earlier, limit]),
+            (not_earlier, None) => not_earlier,
+        };
+        walk::block(self, script, &at.guarded(guard), node);
         Flow::Go
     }
 
@@ -729,7 +720,7 @@ impl Visitor for Recorder<'_> {
                 {
                     let mut other = at.entering(Scope::Other(key.to_owned()), node, script);
                     other.fields = match at.fields {
-                        Fields::None if other_scope(key) => Fields::None,
+                        Fields::None if other_scope(key, node, script.src()) => Fields::None,
                         Fields::None => {
                             if unknown_effect(key) {
                                 self.unwritten(at, key);
@@ -761,17 +752,14 @@ impl Recorder<'_> {
             self.unfollowed(at, &format!("event {id}, fired from an event"));
             return;
         }
-        let Some(found) = self.scripts.event(&id) else {
+        if self.scripts.event(&id).is_none() {
             self.unfollowed(
                 at,
                 &format!("event {id}, which the install does not define"),
             );
             return;
-        };
-        let Some(parsed) = self.scripts.parsed(&found.file) else {
-            return;
-        };
-        let Some(event) = parsed.at(found.offset) else {
+        }
+        let Some(event) = self.scripts.event_script(&id) else {
             return;
         };
         let mut inner = at.clone();
@@ -779,18 +767,13 @@ impl Recorder<'_> {
         inner.fields = Fields::None;
         inner.events += 1;
         inner.origin = id;
-        let names = Names::of_file(
-            parsed.root.children(),
-            &parsed.src,
-            script.names().globals(),
-        );
-        let text = Script::of_file(&parsed.src, names);
-        if let Some(trigger) = event.find("trigger", &parsed.src) {
+        let text = event.script(&script.names().globals());
+        if let Some(trigger) = event.node().find("trigger", event.src()) {
             inner.scope = inner.frame[0].clone();
             inner = inner.guarded(Condition::in_walk(trigger, &text));
         }
-        for block in EVENT_BLOCKS {
-            if let Some(effects) = event.find(block, &parsed.src) {
+        for block in FIRED_BLOCKS {
+            if let Some(effects) = event.node().find(block, event.src()) {
                 walk::block(self, &text, &inner, effects);
             }
         }
@@ -882,6 +865,11 @@ fn fired_from(script: &Script<'_>, at: &At, node: &Node) -> [Scope; 4] {
     });
     let [from, fromfrom, fromfromfrom] = named;
     [at.scope.clone(), from, fromfrom, fromfromfrom]
+}
+
+/// Whether this walk follows scope `key`: one with a capital in it is only listed.
+fn followed_as_written(key: &str) -> bool {
+    !key.contains(|c: char| c.is_ascii_uppercase())
 }
 
 impl At {
@@ -981,21 +969,25 @@ impl At {
             _ => key,
         };
         let mut scope = self.scope.clone();
-        for (i, link) in key.split('.').enumerate() {
+        let links = scope_links(key);
+        if !followed_as_written(key) {
+            return (links.len() > 1).then(|| Scope::Other(key.to_owned()));
+        }
+        for (i, link) in links.iter().enumerate() {
             scope = match (link, &scope) {
-                ("root", _) if i == 0 => self.frame[0].clone(),
-                ("from", _) if i == 0 => self.frame[1].clone(),
-                ("fromfrom", _) if i == 0 => self.frame[2].clone(),
-                ("fromfromfrom", _) if i == 0 => self.frame[3].clone(),
-                ("this", _) if i == 0 => scope,
-                ("planet", Scope::Megastructure) => Scope::Host(Condition::Always(true)),
-                ("owner", Scope::Megastructure) => Scope::Owner,
+                (Link::Root, _) if i == 0 => self.frame[0].clone(),
+                (Link::From(back @ 1..=3), _) if i == 0 => self.frame[*back].clone(),
+                (Link::This, _) if i == 0 => scope,
+                (Link::Planet, Scope::Megastructure) => Scope::Host(Condition::Always(true)),
+                (Link::Owner, Scope::Megastructure) => Scope::Owner,
                 (
-                    "solar_system",
+                    Link::SolarSystem,
                     Scope::System | Scope::Megastructure | Scope::Host(_) | Scope::Planets(_),
                 ) => Scope::System,
-                ("every_system_planet", Scope::System) => Scope::Planets(Condition::Always(true)),
-                _ if key.contains('.') || i > 0 => Scope::Other(key.to_owned()),
+                (Link::Other(name), Scope::System) if name == "every_system_planet" => {
+                    Scope::Planets(Condition::Always(true))
+                }
+                _ if links.len() > 1 => Scope::Other(key.to_owned()),
                 _ => return None,
             };
         }
@@ -1006,12 +998,13 @@ impl At {
     fn starts_unknown(&self, key: &str) -> bool {
         let key = key.strip_prefix("root.").unwrap_or(key);
         let first = key.split('.').next().unwrap_or(key);
-        FIRED_FROM
-            .iter()
-            .position(|name| *name == first)
-            .is_some_and(|at| {
-                matches!(&self.frame[at + 1], Scope::Other(name) if FIRED_FROM.contains(&&**name))
-            })
+        let [Link::From(back @ 1..=3)] = scope_links(first)[..] else {
+            return false;
+        };
+        if !followed_as_written(first) {
+            return false;
+        }
+        matches!(&self.frame[back], Scope::Other(name) if FIRED_FROM.contains(&&**name))
     }
 
     /// The walk inside a block that moves to `scope`, its own `limit` folded in.

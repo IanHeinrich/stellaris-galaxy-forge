@@ -5,10 +5,11 @@
 //! static one Paint a Galaxy adds them on day one beside any home with no
 //! `marauder_system` neighbour. The game knows three clans and no more.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::format::scenario::fe_zone;
-pub use crate::projections::galaxy::marauder::{CLANS, MarauderRole, role};
+use crate::projections::galaxy::marauder::MarauderRole;
+pub use crate::projections::galaxy::marauder::{CLANS, role};
 use crate::projections::galaxy::{Galaxy, SystemNode};
 
 /// How close to a seat a clan's home may stand before its raids hit that empire first.
@@ -30,7 +31,19 @@ pub fn homes(galaxy: &Galaxy) -> BTreeMap<u8, Vec<u32>> {
 
 /// How many clans have at least one home on the map.
 pub fn clan_count(galaxy: &Galaxy) -> u32 {
-    crate::as_u32(homes(galaxy).len())
+    clans(galaxy.systems.values().map(|system| system.marauder))
+}
+
+/// How many clans have a home among `roles`, one for each system.
+pub(crate) fn clans(roles: impl IntoIterator<Item = Option<MarauderRole>>) -> u32 {
+    let clans: BTreeSet<u8> = roles
+        .into_iter()
+        .filter_map(|role| match role {
+            Some(MarauderRole::Home(clan)) => Some(clan),
+            _ => None,
+        })
+        .collect();
+    crate::as_u32(clans.len())
 }
 
 /// Whether a home at `home` stands within [`SEAT_CLEARANCE`] of a seat at `seat`.

@@ -119,6 +119,9 @@ pub enum Command {
         #[arg(long, value_enum, default_value_t = Profile::Plain)]
         profile: Profile,
     },
+    /// Print every place in a save that names something by its id, with how many ids it holds,
+    /// how many of them are gone, and what an edit does with them.
+    Links { sav: PathBuf },
     /// Print every key path of a save with its count, or the paths it adds to and drops
     /// from other saves.
     Shape {

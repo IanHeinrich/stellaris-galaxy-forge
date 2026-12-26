@@ -11,7 +11,7 @@ use sgf_core::session::Session;
 use sgf_core::validate::{self, Issue, IssueCode, Severity, references};
 use sgf_core::views::DocumentKind;
 
-use super::leftovers;
+use super::{gone, leftovers};
 
 pub const BROKEN: IssueCode = IssueCode::ReferenceBroken;
 pub const MISMATCH: IssueCode = IssueCode::ReferenceMismatch;
@@ -48,7 +48,7 @@ pub fn added(doc: &Document) -> Vec<(IssueCode, String, Vec<u32>)> {
 
 /// The findings a save's edits leave that it did not have when it was opened, less the notes
 /// on what an op leaves to the game: what would stop its next save, and what is left naming a
-/// planet or a system that is gone.
+/// row that is gone at a place the table of links says no edit leaves one.
 pub fn introduced(session: &Session) -> Vec<(IssueCode, String, Vec<u32>)> {
     if session.kind() != DocumentKind::Save {
         return Vec::new();
@@ -58,7 +58,8 @@ pub fn introduced(session: &Session) -> Vec<(IssueCode, String, Vec<u32>)> {
     let original = session.doc().original();
     let opened = (original, session.doc().index());
     let left = leftovers::introduced(opened, (&edited, &index), &placed(session));
-    let left = left.into_iter().map(|what| (MISMATCH, what, Vec::new()));
+    let taken = gone::left(opened, (&edited, &index));
+    let left = (left.into_iter().chain(taken)).map(|what| (MISMATCH, what, Vec::new()));
     let mut after = references::check(&edited, &index).expect("check");
     after.retain(|issue| issue.severity != Severity::Info);
     if after.is_empty() {

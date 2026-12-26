@@ -9,9 +9,11 @@ pub(crate) mod emit;
 pub mod fe_link;
 pub mod fe_zone;
 pub mod header_counts;
+pub(crate) mod home;
 pub mod index;
 pub mod listings;
 pub mod marauder;
+mod numbers;
 pub mod paint;
 pub mod placed;
 pub mod profile;
@@ -21,23 +23,23 @@ pub mod summary;
 pub(crate) mod write;
 
 pub use emit::VANILLA_SHAPES;
-pub use fe_link::FeLinkFlags;
 pub use fe_zone::{FeDirection, FeKind, FeZone};
-pub use marauder::MarauderRole;
+pub use home::{HOME_SYSTEM_EFFECT, SEAT_INITIALIZERS, is_seat_initializer, seat_initializer};
 pub use paint::is_painted;
 pub use profile::ScenarioProfile;
+
+pub use crate::projections::galaxy::FeLinkFlags;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::archive::{self, Place, Written};
 use crate::cst::{self, CstError, Node};
 use crate::document::{self, Document, Review};
-use crate::format::scenario::index::{
-    Changes, SCENARIO_X_SIGN, SCENARIO_Y_SIGN, ScenarioIndex, VARIABLE, index,
-};
+use crate::format::scenario::home::is_home_system;
+use crate::format::scenario::index::{Changes, ScenarioIndex, index};
+use crate::format::scenario::numbers::{Numbers, Variables, position, position_range};
 use crate::format::{self, Format};
 use crate::keys::scenario as keys;
-use crate::lexer::{self, Mode};
 use crate::message::Message;
 use crate::ops::{DetailsReach, Op, OpError, Plan, Subject};
 use crate::overlay::Anchor;
@@ -49,118 +51,6 @@ use crate::projections::read;
 use crate::session::Session;
 use crate::validate::{self, Issue, IssueCode};
 use crate::views::{Capabilities, DocumentKind, MegastructureAdds, SaveMeta};
-
-/// The game's ordinary systems the plain profile gives a seat, with the odds the game rolls
-/// each at. `basic_init_04` is left out because its last body can be an ice asteroid.
-pub const SEAT_INITIALIZERS: [(&str, u32); 5] = [
-    ("basic_init_01", 20),
-    ("basic_init_02", 20),
-    ("basic_init_03", 10),
-    ("basic_init_05", 6),
-    ("basic_init_06", 4),
-];
-
-/// The ordinary system a plain seat on system `id` is given when nothing draws one: a
-/// weighted draw from the id alone, so neighbouring ids land independently.
-pub fn seat_initializer(id: u32) -> &'static str {
-    seat_initializer_at(unit(0, id))
-}
-
-/// The seat initializer `unit`, in `[0, 1)`, falls on when [`SEAT_INITIALIZERS`] are laid
-/// end to end by their odds.
-pub(crate) fn seat_initializer_at(unit: f64) -> &'static str {
-    let mut at = unit * f64::from(seat_odds());
-    for (initializer, odds) in SEAT_INITIALIZERS {
-        if at < f64::from(odds) {
-            return initializer;
-        }
-        at -= f64::from(odds);
-    }
-    SEAT_INITIALIZERS[SEAT_INITIALIZERS.len() - 1].0
-}
-
-/// Whether `initializer` is one of [`SEAT_INITIALIZERS`].
-pub fn is_seat_initializer(initializer: &str) -> bool {
-    SEAT_INITIALIZERS
-        .iter()
-        .any(|(seat, _)| *seat == initializer)
-}
-
-fn seat_odds() -> u32 {
-    SEAT_INITIALIZERS.iter().map(|(_, odds)| odds).sum()
-}
-
-pub(crate) use crate::rng::unit;
-
-/// The statements of a system's `effect` block that make the game treat it as an empire's
-/// home, written whole by the plain profile on a seat it gives one of
-/// [`SEAT_INITIALIZERS`]: the star flag a random empire start sets itself, then the
-/// starting deposits it generates and a capital of 20, inside the 18 to 21 it gives,
-/// raised only from below and not for the origins that want a small one. A random pick
-/// inside a scenario effect comes out the same on every system, so the size is fixed. The
-/// second statement is guarded, because an origin whose own start system replaces the
-/// seat's has done both already.
-pub const HOME_SYSTEM_EFFECT: [&str; 2] = [
-    "set_star_flag = empire_home_system",
-    concat!(
-        "if = { limit = { NOT = { any_system_planet = { has_planet_flag = starting_deposit } } } ",
-        "generate_home_system_resources = yes ",
-        "every_system_planet = { limit = { is_capital = yes planet_size < 18 ",
-        "NOT = { is_planet_class = pc_habitat } owner = { NOT = { ",
-        "has_origin = origin_void_dwellers has_origin = origin_toxic_knights ",
-        "has_origin = origin_arc_welders } } } ",
-        "set_planet_size = 20 } }",
-    ),
-];
-
-/// Whether `statement` is one the home system effect writes, in this form or an earlier
-/// one: a statement of [`HOME_SYSTEM_EFFECT`], or an `if` behind the same guard as its
-/// second, so that writing the effect replaces an older `if` rather than adding to it.
-pub(crate) fn is_home_system_statement(statement: &str) -> bool {
-    HOME_SYSTEM_EFFECT
-        .iter()
-        .any(|ours| same_statement(statement, ours))
-        || guard(statement).is_some_and(|theirs| guard(HOME_SYSTEM_EFFECT[1]) == Some(theirs))
-}
-
-/// The tokens of an `if` statement up to the end of its first block, its `limit`.
-fn guard(statement: &str) -> Option<Vec<(lexer::TokenKind, &[u8])>> {
-    let mut depth = 0u32;
-    let mut taken = Vec::new();
-    for token in tokens(statement.as_bytes()) {
-        taken.push(token);
-        match token.0 {
-            lexer::TokenKind::LBrace => depth += 1,
-            lexer::TokenKind::RBrace => {
-                depth = depth.checked_sub(1)?;
-                if depth == 1 {
-                    break;
-                }
-            }
-            _ => {}
-        }
-    }
-    (depth == 1 && taken.first().is_some_and(|token| token.1 == b"if")).then_some(taken)
-}
-
-/// Whether two statements read the same token for token, however they are spaced.
-pub(crate) fn same_statement(a: &str, b: &str) -> bool {
-    tokens(a.as_bytes()).eq(tokens(b.as_bytes()))
-}
-
-fn tokens(bytes: &[u8]) -> impl Iterator<Item = (lexer::TokenKind, &[u8])> {
-    lexer::tokens_with(bytes, 0, Mode::Script).map(|token| (token.kind, token.span.slice(bytes)))
-}
-
-/// Whether `effect` holds every statement of [`HOME_SYSTEM_EFFECT`].
-fn is_home_system(effect: &Node, src: &[u8]) -> bool {
-    HOME_SYSTEM_EFFECT.iter().all(|wanted| {
-        effect.children().iter().any(|statement| {
-            let text = std::str::from_utf8(statement.span().slice(src)).unwrap_or("");
-            same_statement(text, wanted)
-        })
-    })
-}
 
 pub(crate) struct Scenario;
 
@@ -499,7 +389,7 @@ fn system(id: u32, node: &Node, src: &[u8], variables: &Variables) -> SystemNode
         spawn_modifiers: spawn_modifiers(node, src),
         spawn_script: node
             .find(keys::SPAWN_WEIGHT, src)
-            .and_then(|weight| paint::recognise(weight, src)),
+            .and_then(|weight| paint::script::recognise(weight, src)),
         spawn_design: read::scalar(node, keys::SPAWN_DESIGN, src).map(str::to_owned),
         fe_zone: fe_zone::parse(star_flags.iter().copied()),
         wormhole_pair: paint::wormhole_pair(star_flags.iter().copied()),
@@ -542,17 +432,6 @@ fn spawn_modifiers(node: &Node, src: &[u8]) -> Vec<SpawnModifier> {
         .collect()
 }
 
-/// Whether either axis is written as `{ min = a max = b }`.
-fn position_range(node: &Node, src: &[u8]) -> bool {
-    let Some(position) = node.find(keys::POSITION, src) else {
-        return false;
-    };
-    [keys::X, keys::Y]
-        .iter()
-        .filter_map(|key| position.find(key, src))
-        .any(|axis| axis.scalar_str(src).is_none())
-}
-
 fn nebula(node: &Node, src: &[u8], variables: &Variables) -> Nebula {
     let mut numbers = Numbers::new(src, variables);
     let (x, y) = position(node, &mut numbers);
@@ -565,74 +444,6 @@ fn nebula(node: &Node, src: &[u8], variables: &Variables) -> Nebula {
         systems: Vec::new(),
         turbulence: None,
         unread: numbers.unread,
-    }
-}
-
-/// The value a variable has, by its name without the `@`, to the statement being read.
-type Variables<'a> = dyn Fn(&str) -> Option<&'a str> + 'a;
-
-/// Reads the numbers of one statement, each written out or as the variable that holds it.
-struct Numbers<'a, 'v> {
-    src: &'a [u8],
-    variables: &'a Variables<'v>,
-    /// The first value that gives no number, as written.
-    unread: Option<String>,
-}
-
-impl<'a, 'v> Numbers<'a, 'v> {
-    fn new(src: &'a [u8], variables: &'a Variables<'v>) -> Self {
-        Self {
-            src,
-            variables,
-            unread: None,
-        }
-    }
-
-    /// The number `node.<key>` writes, `None` for a missing key. The game reads 0 for a
-    /// variable with no value, a name in quotes and inline maths, `@[ 3 + 4 ]`, so each reads
-    /// as 0 here and is kept in `unread`.
-    fn read(&mut self, node: &Node, key: &str) -> Option<f64> {
-        let text = cst::written_key(node, key, self.src)?;
-        let quoted = node
-            .find(key, self.src)
-            .and_then(Node::scalar_span)
-            .is_some_and(|span| span.slice(self.src).starts_with(b"\""));
-        let value = match text.strip_prefix(VARIABLE) {
-            Some(name) if !quoted => (self.variables)(name),
-            _ => Some(&*text),
-        };
-        let number = value.and_then(|value| value.parse().ok());
-        if number.is_none() {
-            self.unread.get_or_insert(text.into_owned());
-        }
-        Some(number.unwrap_or(0.0))
-    }
-}
-
-/// `position={ x=… y=… }`, with the signs the map plots in; `z` is not a map coordinate.
-fn position(node: &Node, numbers: &mut Numbers) -> (f64, f64) {
-    let Some(position) = node.find(keys::POSITION, numbers.src) else {
-        return (0.0, 0.0);
-    };
-    (
-        axis(position, keys::X, numbers) * SCENARIO_X_SIGN,
-        axis(position, keys::Y, numbers) * SCENARIO_Y_SIGN,
-    )
-}
-
-/// One axis: a number, or a `{ min=… max=… }` range the generator picks from, read as
-/// its midpoint.
-fn axis(position: &Node, key: &str, numbers: &mut Numbers) -> f64 {
-    let Some(node) = position.find(key, numbers.src) else {
-        return 0.0;
-    };
-    if node.scalar_span().is_some() {
-        return numbers.read(position, key).unwrap_or(0.0);
-    }
-    match (numbers.read(node, keys::MIN), numbers.read(node, keys::MAX)) {
-        (Some(min), Some(max)) => (min + max) / 2.0,
-        (Some(one), None) | (None, Some(one)) => one,
-        (None, None) => 0.0,
     }
 }
 
