@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { SpeciesEmpire } from "../../../../generated/SpeciesEmpire";
 import { ENTITY_MESSAGES } from "../../../../lib/entityMessages";
-import { readableKey, sharedNames, speciesName } from "../../../../lib/names";
+import { readableKey, sharedNames } from "../../../../lib/names";
 import { valueOf } from "../../../../lib/read";
 import {
   isPutBack,
@@ -33,13 +33,13 @@ import { TraitRow } from "./TraitRow";
 import "../entity.css";
 
 /** The species' card: its face, class and pops, over the background of an official. */
-function Head({ species }: { species: SpeciesRead }) {
+function Head({ species, name }: { species: SpeciesRead; name: string }) {
   const t = useT();
   const named = useNamed(species.class === null ? [] : [species.class], readableKey);
   const backdrop = useGameDataStore((s) => s.leaderClasses.get("official")?.background);
   return (
     <PageHead
-      name={speciesName(species)}
+      name={name}
       id={species.id}
       backdrop={backdrop}
       portrait={species.face === null ? undefined : { art: species.face.key }}
@@ -109,14 +109,14 @@ function EmpireRow({ country, pops }: SpeciesEmpire) {
   );
 }
 
-function SpeciesOverview({ species }: { species: SpeciesRead }) {
+function SpeciesOverview({ species, name }: { species: SpeciesRead; name: string }) {
   const t = useT();
   const editable = useCanEdit("species_traits");
   const versions = species.relatives.filter(({ pops }) => pops > 0);
   const shared = sharedNames([species, ...versions]);
   return (
     <>
-      <Head species={species} />
+      <Head species={species} name={name} />
       <Traits species={species} />
       {species.empires.length > 0 && (
         <>
@@ -130,7 +130,7 @@ function SpeciesOverview({ species }: { species: SpeciesRead }) {
       {versions.length > 0 && (
         <>
           <div className="edit-block-title ins-about">
-            {t("entity.species.other_versions", { name: speciesName(species) })}
+            {t("entity.species.other_versions", { name })}
           </div>
           <FoldedRows
             list={versions}
@@ -146,14 +146,10 @@ function SpeciesOverview({ species }: { species: SpeciesRead }) {
 function SpeciesPage({ entry, id }: { entry: Entry; id: number }) {
   const t = useT();
   const tab = useInspectorStore((s) => s.tab);
-  useGameDataStore((s) => s.names);
   const page = usePage("species", id);
   const species = valueOf(page);
-  if (tab !== "overview") {
-    const label = species === null ? entry.label : speciesName(species);
-    return <EntityView entry={{ ...entry, label }} />;
-  }
-  if (species !== null) return <SpeciesOverview key={id} species={species} />;
+  if (tab !== "overview") return <EntityView entry={entry} />;
+  if (species !== null) return <SpeciesOverview key={id} species={species} name={entry.label} />;
   return (
     <>
       <PageHead name={entry.label} id={id} />

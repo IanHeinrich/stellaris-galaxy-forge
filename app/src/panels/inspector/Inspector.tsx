@@ -6,7 +6,7 @@ import { laneLabel, leaderName, nebulaNameIn } from "../../lib/names";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
-import { useGameDataStore } from "../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../store/gameDataStore";
 import { useT, useTextMemo } from "../../store/languageStore";
 import { lastAnswer, usePageStore } from "../../store/pages/pageStore";
 import {
@@ -199,7 +199,7 @@ export function Inspector() {
   const hasContents = useHasContents(entry.ref);
   const siblings = useSiblings(entry);
   const capabilities = useFileSessionStore(documentCapabilities);
-  const gameData = useGameDataStore((s) => s.status === "ready");
+  const gameData = useGameDataStore(hasGameData);
   const { scripts, data } = systemTabsOf(capabilities, gameData);
   const tabs = useMemo(
     () => tabsFor(entry.ref, hasContents, { scripts, data }),

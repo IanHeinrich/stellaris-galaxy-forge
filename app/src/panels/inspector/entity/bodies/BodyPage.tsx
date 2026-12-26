@@ -1,5 +1,6 @@
 import { useEffect, useMemo, type ComponentType, type ReactNode } from "react";
 import type { Bounds } from "../../../../generated/Bounds";
+import { NULL_ID } from "../../../../generated/constants";
 import type { DocumentKind } from "../../../../generated/DocumentKind";
 import type { ClassLoss } from "../../../../generated/ClassLoss";
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
@@ -333,7 +334,7 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
         ? { planetClass: summary.class, current: read.page.landscape }
         : null,
     ring: offers.ring ? summary.ring === true : null,
-    system: offers.move ? details.id : null,
+    system: offers.move && details.id !== NULL_ID ? details.id : null,
   };
   const editsAny =
     offers.deposits ||
@@ -411,16 +412,17 @@ function useListed(system: number, id: number): Listed {
   const reading = t("entity.body_page.reading_system");
   const gone = t("entity.body_page.body_gone");
   useEffect(() => {
-    request([system]);
+    if (system !== NULL_ID) request([system]);
   }, [system, request, version]);
   return useMemo(() => {
+    if (system === NULL_ID) return { waiting: gone, settled: true };
     if (details === undefined) {
       return { waiting: failed ?? reading, settled: failed !== undefined };
     }
     const summary = details.planets.find((p) => p.id === id);
     if (summary === undefined) return { waiting: gone, settled: true };
     return { details, summary };
-  }, [details, failed, id, reading, gone]);
+  }, [system, details, failed, id, reading, gone]);
 }
 
 /** The generic entity view of a save body whose page couldn't be read, under why it couldn't. */

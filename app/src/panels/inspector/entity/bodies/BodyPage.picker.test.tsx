@@ -10,7 +10,8 @@ import { CAN_ROLL_TITLE, DEPENDS_ON_CLASS } from "../../../../lib/details/spawnF
 import { bindStores } from "../../../../store/bindStores";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { classPickKey, useInspectorStore } from "../../../../store/inspectorStore";
-import { drawnBy } from "../../../../test/drawn";
+import { drawnBy, drawnButton } from "../../../../test/drawn";
+import { shown } from "../../../../test/elements";
 import { hintOf } from "../../../../test/hints";
 import { mockedIpc } from "../../../../test/ipc";
 import { depositRowsOf, poolRows, type ShownPoolRow } from "../../../../test/poolRows";
@@ -208,11 +209,18 @@ describe("a scenario body's class picker", () => {
     const html = drawnBy(() => page(100, "Planet"));
     const cls = row(html, "Class");
     expect(cls).toContain('<div class="muted ins-hint">If it rolls Toxic</div>');
-    expect(cls).toContain("Galaxy Forge can&#x27;t work out what it rolls as Toxic.</span></div>");
-    expect(cls).not.toContain("cannot be pc_toxic");
-    expect(hintOf("Toxic")).toBe("body 100 cannot be pc_toxic");
+    expect(shown(cls)).toContain(
+      "What it rolls as Toxic could not be read: body 100 cannot be pc_toxic Try again",
+    );
     expect(html).not.toContain('aria-busy="true"');
     expect(row(html, "Deposits")).toContain(t(CAN_ROLL_TITLE));
+
+    mockedIpc.getClassRolls.mockResolvedValue(TOXIC);
+    drawnButton("Try again").onClick();
+    await vi.advanceTimersByTimeAsync(0);
+    const again = page(100, "Planet");
+    expect(again).not.toContain("could not be read");
+    expect(row(again, "Size")).toContain("10 to 25");
   });
 
   it("names each class in the strip to a keyboard, with its card on focus outside the button", async () => {

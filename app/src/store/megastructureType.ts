@@ -49,7 +49,7 @@ export interface TypeField {
 }
 
 /** The type megastructure `id` has, as its system's details read it; undefined until read. */
-export function useMegastructureKind(id: number): string | undefined {
+function useMegastructureKind(id: number): string | undefined {
   return useDetailsStore((s) => {
     const system = systemOfMegastructure(s.details, id);
     return system === null

@@ -626,9 +626,9 @@ export function ifItRolls(name: string): string {
   return t("details.spawn.if_it_rolls", { name });
 }
 
-/** What shows under a body's class picker when what it rolls as the class picked can't be read. */
-export function classRollsFailed(name: string): string {
-  return t("details.spawn.class_rolls_failed", { name });
+/** What shows under a body's class picker where `error` stopped the read of what it rolls as `name`. */
+export function classRollsFailed(name: string, error: string): string {
+  return t("details.spawn.class_rolls_unreadable", { name, error });
 }
 
 /**

@@ -17,7 +17,7 @@ import {
   wormholeEntry,
   type Entry,
 } from "../inspectorStore";
-import { usePageStore } from "../pages/pageStore";
+import { heldPage, readOf, usePageStore } from "../pages/pageStore";
 
 const SYSTEM = 1;
 const ROOT: Entry = { ref: { kind: "system", id: SYSTEM }, label: "Alpha Centauri" };
@@ -77,6 +77,45 @@ describe("a page on something undo took out of the save", () => {
     mockedIpc.getPlanetPage.mockRejectedValue(GONE);
     await undo({ kind: "planet", id: 99 });
     expect(stack()).toEqual([ROOT]);
+  });
+
+  describe("opened again from a link left behind", () => {
+    const addr = { kind: "fleet", id: 21 } as const;
+    const ask = { addr, path: [] };
+    const fleet = fleetEntry(21, "Scouts");
+    const read = () => readOf(heldPage(pages().held, "view", ask));
+
+    beforeEach(async () => {
+      show(fleet);
+      mockedIpc.getEntity.mockResolvedValue(entityView("fleet", { addr }));
+      pages().request("view", ask);
+      await flush();
+      expect(read().kind).toBe("ready");
+      show();
+      mockedIpc.getEntity.mockRejectedValue(GONE);
+    });
+
+    it("waits, then stays to say it isn't there", async () => {
+      await undo(addr);
+      useInspectorStore.getState().open(fleet);
+      pages().request("view", ask);
+      expect(read()).toEqual({ kind: "waiting" });
+
+      await flush();
+      expect(read()).toEqual({ kind: "failed", message: "gone" });
+      await undo({ kind: "fleet", id: 22 });
+      expect(stack()).toEqual([ROOT, fleet]);
+    });
+
+    it("shows at once what nothing has changed, and closes once that goes", async () => {
+      useInspectorStore.getState().open(fleet);
+      expect(read().kind).toBe("ready");
+
+      await undo(addr);
+      pages().request("view", ask);
+      await flush();
+      expect(stack()).toEqual([ROOT]);
+    });
   });
 
   it("stays on a planet whose first read is refused, to say why", async () => {

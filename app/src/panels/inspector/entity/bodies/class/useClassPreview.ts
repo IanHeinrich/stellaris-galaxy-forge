@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { rolledAs } from "../../../../../lib/details/classList";
 import { offeredAsks } from "../../../../../lib/details/spawnFacts";
-import { valueOf } from "../../../../../lib/read";
+import { valueOf, type Read } from "../../../../../lib/read";
 import { classPickKey, useInspectorStore } from "../../../../../store/inspectorStore";
-import { usePage } from "../../../../../store/pages/usePage";
+import { retryPage, usePage } from "../../../../../store/pages/usePage";
 import { summaryDataKeys, type BodyRead } from "../bodySources";
 import { useClassList } from "./useClassList";
 
@@ -17,8 +17,10 @@ export interface ClassPreview {
   read: BodyRead;
   /** What it rolls as the picked class is still being read. */
   busy: boolean;
-  /** Why what it rolls as the picked class could not be read. */
-  error: string | null;
+  /** What it rolls as the picked class, or why that could not be read; `null` for Any. */
+  rolls: Read<unknown> | null;
+  /** Reads what it rolls as the picked class again. */
+  retry(): void;
 }
 
 /** The class picked in body `read`'s class list, and what the body rolls as it. */
@@ -29,7 +31,8 @@ export function useClassPreview(read: BodyRead): ClassPreview {
   const list = useClassList(read);
   const offered = offeredAsks(list?.asks ?? []);
   const picked = stored !== null && offered.includes(stored) ? stored : null;
-  const answer = usePage("classRolls", { system, body, className: picked ?? "" }, picked !== null);
+  const ask = { system, body, className: picked ?? "" };
+  const answer = usePage("classRolls", ask, picked !== null);
   const rolls = picked === null ? null : valueOf(answer);
   const shown = useMemo(() => {
     if (rolls === null || read.summary.spawn === undefined) return read;
@@ -41,6 +44,7 @@ export function useClassPreview(read: BodyRead): ClassPreview {
     pick: (className) => useInspectorStore.getState().pickClass(system, body, className),
     read: shown,
     busy: picked !== null && answer.kind === "waiting",
-    error: picked !== null && answer.kind === "failed" ? answer.message : null,
+    rolls: picked === null ? null : answer,
+    retry: retryPage("classRolls", ask),
   };
 }

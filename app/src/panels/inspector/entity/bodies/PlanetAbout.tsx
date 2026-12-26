@@ -1,6 +1,7 @@
 import type { Bounds } from "../../../../generated/Bounds";
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
 import type { SystemDetails } from "../../../../generated/SystemDetails";
+import { NULL_ID } from "../../../../generated/constants";
 import { bodyName, stepText, turnText } from "../../../../lib/details/labels";
 import { rangeText } from "./bodyFields";
 import { ANY_ANGLE } from "../../../../lib/details/orbits";
@@ -155,13 +156,15 @@ export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
     <>
       <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>
-        <LinkRow
-          label={t("core.field.system")}
-          title={t("entity.common.open_system_page")}
-          onOpen={() => openSystem(details.id)}
-        >
-          {systemName(details.id)}
-        </LinkRow>
+        {details.id !== NULL_ID && (
+          <LinkRow
+            label={t("core.field.system")}
+            title={t("entity.common.open_system_page")}
+            onOpen={() => openSystem(details.id)}
+          >
+            {systemName(details.id)}
+          </LinkRow>
+        )}
         {parent !== null && (
           <Orbits
             system={details.id}

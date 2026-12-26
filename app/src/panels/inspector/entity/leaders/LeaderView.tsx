@@ -55,7 +55,7 @@ function GameIcon({ icon }: { icon: string | null | undefined }) {
  * The leader's card: their portrait, class and office over their class's background, their tier
  * under it.
  */
-function Head({ leader }: { leader: LeaderData }) {
+function Head({ leader, name }: { leader: LeaderData; name: string }) {
   const t = useT();
   const data = useLeaderData();
   const tiers = useGameDataStore((s) => s.leaderTiers);
@@ -64,7 +64,7 @@ function Head({ leader }: { leader: LeaderData }) {
   const seat = leader.council_seat === null ? undefined : data.seats.get(leader.council_seat);
   return (
     <PageHead
-      name={leaderName(leader)}
+      name={name}
       id={leader.id}
       backdrop={leaderBackdrop(leader, data)}
       portrait={
@@ -240,12 +240,20 @@ function About({ leader, country }: { leader: LeaderData; country: number }) {
   );
 }
 
-function LeaderOverview({ leader, country }: { leader: LeaderData; country: number }) {
+function LeaderOverview({
+  leader,
+  name,
+  country,
+}: {
+  leader: LeaderData;
+  name: string;
+  country: number;
+}) {
   const dismissable = useMovable(leader);
   const empire = useCountryName(country) ?? `#${country}`;
   return (
     <>
-      <Head leader={leader} />
+      <Head leader={leader} name={name} />
       <Fields leader={leader} country={country} />
       {!isEnvoy(leader) && <Traits leader={leader} country={country} />}
       <About leader={leader} country={country} />
@@ -261,11 +269,10 @@ function LeaderPage({ entry, country, id }: { entry: Entry; country: number; id:
   useLeaderData();
   const leaders = usePage("leaders", country);
   const leader = valueOf(leaders)?.find((each) => each.id === id);
-  if (tab !== "overview") {
-    const label = leader === undefined ? entry.label : leaderName(leader);
-    return <EntityView entry={{ ...entry, label }} />;
+  if (tab !== "overview") return <EntityView entry={entry} />;
+  if (leader !== undefined) {
+    return <LeaderOverview key={id} leader={leader} name={entry.label} country={country} />;
   }
-  if (leader !== undefined) return <LeaderOverview key={id} leader={leader} country={country} />;
   return (
     <>
       <PageHead name={entry.label} id={id} />

@@ -51,7 +51,6 @@ function Head({
   );
 }
 
-/** What the save wrote for `fact`. */
 function FactRow({
   fact,
   changed,

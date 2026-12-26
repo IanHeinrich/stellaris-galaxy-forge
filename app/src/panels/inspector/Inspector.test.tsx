@@ -1,16 +1,33 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { countryNode, OPEN_RESULT, planetPage } from "../../store/fixture";
+import { NULL_ID } from "../../generated/constants";
+import {
+  countryNode,
+  megastructureSummary,
+  OPEN_RESULT,
+  planetPage,
+  planetSummary,
+  systemDetails,
+} from "../../store/fixture";
 
+vi.mock("../useTextureUrl", () => ({
+  useTextureUrl: () => undefined,
+  useTextureFailed: () => false,
+}));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { bindStores } from "../../store/bindStores";
 import { holdPage } from "../../store/pages/pageFixture";
 import { usePageStore } from "../../store/pages/pageStore";
-import { useInspectorStore, type Entry } from "../../store/inspectorStore";
+import {
+  openPlanet,
+  useInspectorStore,
+  type EntityRef,
+  type Entry,
+} from "../../store/inspectorStore";
 import { armSession, resetStores } from "../../store/storeFixture";
-import { openWith } from "../../test/session";
-import { Breadcrumb } from "./Inspector";
+import { inSystem, openWith } from "../../test/session";
+import { Breadcrumb, Inspector } from "./Inspector";
 
 bindStores();
 
@@ -64,5 +81,45 @@ describe("the breadcrumb", () => {
 
     usePageStore.getState().clear();
     expect(renderToStaticMarkup(<Breadcrumb />)).toContain('<span class="here">Shuckon Ia</span>');
+  });
+});
+
+describe("a page's heading", () => {
+  const WORMHOLE = { bypass: 1, kind: "wormhole", partner: null, x: 0, y: 200 };
+
+  it.each<[EntityRef, string]>([
+    [{ kind: "megastructure", id: 6 }, "Think Tank (stage 3)"],
+    [{ kind: "wormhole", system: 1, id: 31 }, "Alpha Centauri Wormhole"],
+  ])("names %j as its crumb does, whatever it was opened as", async (ref, name) => {
+    await openWith(OPEN_RESULT);
+    inSystem(
+      systemDetails({
+        id: 1,
+        megastructures: [megastructureSummary({ id: 6, kind: "think_tank_3" })],
+        wormholes: [{ id: 31, ...WORMHOLE }],
+      }),
+    );
+    useInspectorStore.setState({ stack: [{ ref, label: "as opened" }], tab: "overview" });
+
+    const html = renderToStaticMarkup(<Inspector />);
+    expect(html).toContain(`<span class="here">${name}</span>`);
+    expect(html).toContain(`<span class="name">${name}</span>`);
+    expect(html).not.toContain("as opened");
+  });
+});
+
+describe("the page of a planet no system lists", () => {
+  it("is drawn from its own read, with no system to open", async () => {
+    await openWith(OPEN_RESULT);
+    const page = planetPage({ id: 141, system: null });
+    holdPage("planet", 141, page);
+    const alone = [planetSummary({ id: 141, name: page.name, name_key: page.name_key })];
+    const ask = { id: 141, system: NULL_ID };
+    holdPage("unlisted", ask, systemDetails({ id: NULL_ID, planets: alone }));
+    openPlanet(141, "Pebble");
+
+    const html = renderToStaticMarkup(<Inspector />);
+    expect(html).toContain(">About<");
+    expect(html).not.toContain(String(NULL_ID));
   });
 });

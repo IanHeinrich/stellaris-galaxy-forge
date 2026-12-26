@@ -8,7 +8,7 @@ import {
 import { useDetailsStore } from "../detailsStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
-import { pageRead, useInspectorStore, type Entry } from "../inspectorStore";
+import { entityAddr, pageRead, useInspectorStore, type Entry } from "../inspectorStore";
 import { sceneSystem, useSceneStore, type BodySelection } from "../sceneStore";
 import {
   freshAnswer,
@@ -18,6 +18,7 @@ import {
   requestPage,
   usePageStore,
   type HeldPage,
+  type PageAsk,
 } from "../pages/pageStore";
 
 /** What the inspector's stack does to follow the body selection. */
@@ -136,20 +137,45 @@ function empireOfLeader(id: number): number | null | undefined {
   return unread.length > 0 ? undefined : null;
 }
 
+/** What the tabs of a page on `ref` read, the read it stands on first; none where no read closes it. */
+function readsOf(ref: Entry["ref"]): PageAsk[] {
+  const from = pageRead(ref);
+  if (from === null) return [];
+  const addr = entityAddr(ref);
+  if (addr === null) return [from.page];
+  return [from.page, { kind: "view", ask: { addr, path: [] } }, { kind: "source", ask: addr }];
+}
+
 // An edit, undo or redo can take what a page shows out of the save, so a page whose entity has been
-// read closes once a fresh read finds none. One whose first read finds none stays, to say so, and
-// so does one that couldn't be read for another reason. As with leaders, one under the page on top
-// is read again too, but for a species.
+// read while it was up closes once a fresh read finds none. One whose first read since it opened
+// finds none stays, to say so, and so does one that couldn't be read for another reason. As with
+// leaders, one under the page on top is read again too, but for a species.
 export function followReadPages(): void {
+  /** What each page in the stack stands on, by key, and which of those were answered while it was up. */
+  let up = new Set<string>();
   let read = new Set<string>();
+  useInspectorStore.subscribe(({ stack }, previous) => {
+    if (stack === previous.stack) return;
+    const { held, forgetStale } = usePageStore.getState();
+    const pages = new Map(
+      stack.flatMap(({ ref }) => {
+        const asks = readsOf(ref);
+        return asks.length === 0 ? [] : [[pageKeyOf(asks[0]), asks] as const];
+      }),
+    );
+    const opened = [...pages].filter(([key]) => !up.has(key));
+    const fresh = opened.map(([key]) => key).filter((key) => held.get(key)?.at.kind === "fresh");
+    up = new Set(pages.keys());
+    read = new Set([...[...read].filter((key) => up.has(key)), ...fresh]);
+    forgetStale(opened.flatMap(([, asks]) => asks));
+  });
   usePageStore.subscribe((state, previous) => {
     if (state.held === previous.held) return;
     const known = useInspectorStore.getState().stack.flatMap(({ ref }) => {
       const from = pageRead(ref);
       if (from === null) return [];
       const key = pageKeyOf(from.page);
-      const answered = ({ held }: typeof state) => held.get(key)?.answer != null;
-      return read.has(key) || answered(previous) || answered(state) ? [{ ref, key, ...from }] : [];
+      return read.has(key) || state.held.get(key)?.answer != null ? [{ ref, key, ...from }] : [];
     });
     read = new Set(known.map(({ key }) => key));
     const gone = known.filter(({ key }) => {

@@ -18,7 +18,9 @@ import { openFixtureSave, openFixtureScenario, withAddedSystems } from "./editor
 import { editResult, OPEN_RESULT } from "./fixture";
 import { listeners, loadGameData, SUMMARY } from "./gameDataFixture";
 import type { PlanetPage } from "../generated/PlanetPage";
-import { planetPage } from "../test/builders";
+import { NULL_ID } from "../generated/constants";
+import { detail, planetPage } from "../test/builders";
+import { pagesSettled } from "./pages/pageFixture";
 import { lastAnswer, usePageStore } from "./pages/pageStore";
 import { mockedIpc } from "../test/ipc";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -197,6 +199,29 @@ describe("a save body's page", () => {
     openPlanet(1207, "Earth");
 
     await until(() => expect(refs()).toEqual([SOL.ref, EARTH.ref]));
+  });
+
+  it("opens from such a link though its page couldn't be read, and moves to its system once it is", async () => {
+    await openFixtureSave();
+    inspector().setRoot(SOL);
+    mockedIpc.getPlanetPage.mockRejectedValueOnce({ kind: "parse", message: detail("disk full") });
+
+    openPlanet(1207, "Earth");
+    await until(() => expect(refs()).toEqual([SOL.ref, { ...EARTH.ref, system: NULL_ID }]));
+
+    mockedIpc.getPlanetPage.mockResolvedValueOnce(planetPage({ id: 1207, system: 452 }));
+    usePageStore.getState().retry("planet", 1207);
+    await until(() => expect(refs()).toEqual([SOL.ref, EARTH.ref]));
+  });
+
+  it("stays where it is for such a link to a planet that is gone", async () => {
+    await openFixtureSave();
+    inspector().setRoot(SOL);
+    mockedIpc.getPlanetPage.mockRejectedValueOnce({ kind: "not_found", message: detail("gone") });
+
+    openPlanet(1207, "Earth");
+    await pagesSettled();
+    expect(refs()).toEqual([SOL.ref]);
   });
 
   it("opens the last of two such links, whichever page is read first", async () => {

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { WormholeSummary } from "../../../../generated/WormholeSummary";
 import { bypassIconKey } from "../../../../lib/details/icons";
-import { bypassName, wormholePlateName } from "../../../../lib/details/labels";
+import { bypassName } from "../../../../lib/details/labels";
 import {
   GEOMETRY_REASONS,
   wormholeFieldIntent,
@@ -78,7 +78,7 @@ function WormholeOverview({ system, id, label }: { system: number; id: number; l
   const partner = hole.partner;
   return (
     <>
-      <Head hole={hole} name={wormholePlateName(systemName(system), hole.kind)} />
+      <Head hole={hole} name={label} />
       {movable && <WormholePosition system={system} hole={hole} />}
       <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>

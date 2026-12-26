@@ -55,6 +55,11 @@ export interface PageState {
   noteEdit(result: EditResult, redated?: boolean): void;
   /** The core answers from other game data, or from none: what was read through it is stale. */
   noteGameData(): void;
+  /**
+   * Forgets the last answer to each of `pages` unless it is fresh. A page opened afresh waits for
+   * its own read, since what it shows may have gone.
+   */
+  forgetStale(pages: readonly PageAsk[]): void;
   /** Forgets everything, as another document does. */
   clear(): void;
 }
@@ -152,6 +157,19 @@ export const usePageStore = create<PageState>((set, get) => ({
 
   noteGameData() {
     dropAnswers((page) => rowOf(page).gameData);
+  },
+
+  forgetStale(pages) {
+    const { held } = get();
+    const next = new Map(held);
+    let forgot = false;
+    for (const key of pages.map(pageKeyOf)) {
+      const page = held.get(key);
+      if (page === undefined || page.answer === null || page.at.kind === "fresh") continue;
+      next.set(key, { ...page, answer: null });
+      forgot = true;
+    }
+    if (forgot) set({ held: next });
   },
 
   clear() {

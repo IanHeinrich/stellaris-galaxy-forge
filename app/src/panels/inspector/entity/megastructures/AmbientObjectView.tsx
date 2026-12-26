@@ -1,8 +1,4 @@
-import {
-  ambientObjectName,
-  inGameLines,
-  ambientObjectsUnread,
-} from "../../../../lib/megastructures/ambientObjectAdd";
+import { inGameLines, ambientObjectsUnread } from "../../../../lib/megastructures/ambientObjectAdd";
 import { documentCapabilities } from "../../../../lib/capabilities";
 import {
   ambientObjectPoint,
@@ -70,7 +66,7 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
   const removable = useFileSessionStore((s) => documentCapabilities(s).ambient_objects);
   const object = id === null ? undefined : placedAmbientObject(frame.details, id);
   const view = object === undefined ? undefined : views?.get(object.kind);
-  const name = object === undefined ? entry.label : ambientObjectName(object.kind, views);
+  const name = entry.label;
   const head = (
     <div className="ins-head">
       <span className="name">{name}</span>

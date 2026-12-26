@@ -3,13 +3,14 @@ import type { EntityAddr } from "../generated/EntityAddr";
 import type { Capabilities } from "../generated/Capabilities";
 import type { EntityKind } from "../generated/EntityKind";
 import type { MessageRef } from "../generated/MessageRef";
+import { NULL_ID } from "../generated/constants";
 import { documentCapabilities } from "../lib/capabilities";
 import { messageText } from "../lib/i18n";
 import { renumberedId, renumberedLane, type Renumbering } from "../lib/renumber";
 import { latest } from "./reads";
 import { useDetailsStore } from "./detailsStore";
 import { useFileSessionStore } from "./fileSessionStore";
-import { useGameDataStore } from "./gameDataStore";
+import { hasGameData, useGameDataStore } from "./gameDataStore";
 import { useLayoutStore, type DockTab } from "./layoutStore";
 import { freshAnswer, heldPage, usePageStore, type PageAsk } from "./pages/pageStore";
 import { PREF_KEYS } from "./prefKeys";
@@ -49,7 +50,10 @@ export type EntityRef =
   | { kind: "species"; id: number }
   /** A natural wormhole or shroud tunnel, keyed by its own id; the map focuses its system. */
   | { kind: "wormhole"; system: number; id: number }
-  /** A body, by the id its system's details give it: a save's planet id, or a scenario's own. */
+  /**
+   * A body, by the id its system's details give it: a save's planet id, or a scenario's own. Its
+   * system is `NULL_ID` while nothing says which it is in.
+   */
   | { kind: "body"; system: number; id: number }
   /** An ambient object a scenario system's own block places, by the id the ops address it by. */
   | { kind: "ambient_object"; system: number; id: number }
@@ -364,8 +368,9 @@ export function forgetPlanetOpens(): void {
 
 /**
  * Drills onto save planet `id` from a link that knows only its id. A planet that no fresh read
- * places yet opens once its page is read, on the system the page names, unless another page or
- * another such link was opened meanwhile.
+ * places yet opens once its page is read, on the system the page names, or on `NULL_ID` where it
+ * names none or couldn't be read, to say why. It doesn't open for a planet that is gone, or once
+ * another page or another such link was opened meanwhile.
  */
 export function openPlanet(id: number, label: string): void {
   const mine = planetOpens.next();
@@ -379,12 +384,13 @@ export function openPlanet(id: number, label: string): void {
   const land = () => {
     const { held, request } = usePageStore.getState();
     const page = heldPage(held, "planet", id);
-    if (!planetOpens.is(mine) || page?.at.kind === "refused") return stop();
-    if (page?.at.kind !== "fresh") return request("planet", id);
+    if (!planetOpens.is(mine)) return stop();
+    if (page?.at.kind !== "fresh" && page?.at.kind !== "refused") return request("planet", id);
     stop();
-    const system = page.answer?.value.system ?? null;
+    if (page.at.kind === "refused" && page.at.gone) return;
+    const system = page.answer?.value.system ?? NULL_ID;
     const { stack, open } = useInspectorStore.getState();
-    if (system !== null && stack[stack.length - 1] === top) open(bodyEntry(system, id, label));
+    if (stack[stack.length - 1] === top) open(bodyEntry(system, id, label));
   };
   const stop = usePageStore.subscribe(land);
   land();
@@ -591,7 +597,7 @@ export function systemTabsOf(capabilities: Capabilities, gameDataReady: boolean)
 function systemTabsNow(): SystemTabs {
   return systemTabsOf(
     documentCapabilities(useFileSessionStore.getState()),
-    useGameDataStore.getState().status === "ready",
+    hasGameData(useGameDataStore.getState()),
   );
 }
 

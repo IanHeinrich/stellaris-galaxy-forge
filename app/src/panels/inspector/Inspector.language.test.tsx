@@ -23,10 +23,23 @@ vi.mock("../../lib/i18n/catalogue", async (original) => {
 import type { Message } from "../../lib/i18n/format";
 import { msg } from "../../lib/i18n";
 import { bindStores } from "../../store/bindStores";
-import { leaderView, OPEN_RESULT, planetPage } from "../../store/fixture";
+import {
+  detailOf,
+  leaderView,
+  OPEN_RESULT,
+  planetPage,
+  SCENARIO_RESULT,
+  SYSTEM_SCRIPTS,
+} from "../../store/fixture";
+import { useEditorStore } from "../../store/editorStore";
 import { armGameData, releaseGameData, SUMMARY } from "../../store/gameDataFixture";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { labelled, useInspectorStore, type EntityRef } from "../../store/inspectorStore";
+import {
+  labelled,
+  useInspectorStore,
+  type EntityRef,
+  type InspectorTab,
+} from "../../store/inspectorStore";
 import { useLanguageStore } from "../../store/languageStore";
 import { holdPage, refusePage } from "../../store/pages/pageFixture";
 import { mockedIpc } from "../../test/ipc";
@@ -61,6 +74,19 @@ function unmarked(): string[] {
     ([, text, attribute]) => (text ?? attribute).trim(),
   );
   return [...new Set(texts)].filter((text) => /\p{L}{3}/u.test(text) && !text.includes("«"));
+}
+
+/** System `SYSTEM`'s own page on `tab`, in a scenario its scripts reach. */
+async function openSystemPage(tab: InspectorTab): Promise<void> {
+  mockedIpc.getSystem.mockImplementation(async (id) => detailOf(id));
+  await openWith(SCENARIO_RESULT);
+  await useEditorStore.getState().select(SYSTEM);
+  await until(() => expect(useEditorStore.getState().inspected?.system.id).toBe(SYSTEM));
+  holdPage("scripts", SYSTEM, SYSTEM_SCRIPTS);
+  useInspectorStore.setState({
+    stack: [{ ref: { kind: "system", id: SYSTEM }, label: "Sol" }],
+    tab,
+  });
 }
 
 function openPage(ref: EntityRef, label: ReturnType<typeof labelled>): void {
@@ -115,5 +141,33 @@ describe("after a change of language", () => {
     await useGameDataStore.getState().chooseLanguage("german");
     await until(() => expect(useLanguageStore.getState().text).toBe("de"));
     expect(unmarked()).toEqual(names);
+  });
+});
+
+describe("while game data is read in another language", () => {
+  it.each<[InspectorTab, string]>([
+    ["scripts", 'class="ins-tab on">Scripts<'],
+    ["overview", ">Change…<"],
+  ])("a scenario system's page stays on its %s tab as it was", async (tab, shows) => {
+    await useGameDataStore.getState().load();
+    await openSystemPage(tab);
+    const drawn = () => renderToStaticMarkup(<Inspector />);
+    expect(drawn()).toContain(shows);
+
+    const seen: [status: string, tab: InspectorTab, shown: boolean][] = [];
+    const stop = useGameDataStore.subscribe(({ status }) => {
+      // Going to another system and back checks the tab against those a system offers now.
+      const { stack, setRoot } = useInspectorStore.getState();
+      const [here] = stack;
+      setRoot({ ref: { kind: "system", id: SYSTEM + 1 }, label: "Barnard's Star" });
+      setRoot(here);
+      seen.push([status, useInspectorStore.getState().tab, drawn().includes(shows)]);
+    });
+    await useGameDataStore.getState().load();
+    stop();
+    expect(seen.map(([status]) => status)).toContain("loading");
+    expect(new Set(seen.map(([, on, shown]) => `${on} ${shown}`))).toEqual(
+      new Set([`${tab} true`]),
+    );
   });
 });
