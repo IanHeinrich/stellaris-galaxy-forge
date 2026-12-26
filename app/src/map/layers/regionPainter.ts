@@ -98,6 +98,36 @@ export function desaturate(color: number, share: number): number {
   return mixColor(color, (value << 16) | (value << 8) | value, 1 - share);
 }
 
+/** How much of a colour's light, by channel, is left on screen after the game's exposure. */
+const MAP_LIGHT = [0.455, 0.495, 0.545];
+const GAMMA = 2.2;
+
+/** How far opacity `share` in the light the game blends in reaches on screen. */
+export function onScreen(share: number): number {
+  return share ** (1 / GAMMA);
+}
+
+/**
+ * `color` as it looks on the game's galaxy map. The game takes the rgb of its colour file as
+ * light, so its gamma step brightens dark colours and greys the vivid ones. `opacity` is how
+ * much of the colour covers black space, and `haze` the white light the dust adds.
+ */
+export function inGameColor(color: number, opacity = 1, haze = 0): number {
+  return [16, 8, 0].reduce((out, shift, i) => {
+    const light = (MAP_LIGHT[i] * opacity * ((color >> shift) & 0xff)) / 255 + haze;
+    return out | (Math.round(255 * onScreen(Math.min(1, light))) << shift);
+  }, 0);
+}
+
+/** The colour that shows as `target` when painted at `alpha` over `under`. */
+export function seenThrough(target: number, alpha: number, under: number): number {
+  return [16, 8, 0].reduce((out, shift) => {
+    const below = ((under >> shift) & 0xff) * (1 - alpha);
+    const channel = Math.round((((target >> shift) & 0xff) - below) / alpha);
+    return out | (Math.min(255, Math.max(0, channel)) << shift);
+  }, 0);
+}
+
 /** A band and its seam, the band's outer part, filled in `color` with the seam darkened. */
 export function fillBand(
   g: Graphics,
