@@ -2591,6 +2591,22 @@ does with the id there. `sgf links <save>` prints the places a save uses.
 - The game never hands out a deleted id again. The next thing made in the
   slot of an `<id>=none` row gets the id plus 16777216, systems included.
 
+## Content the game doesn't have
+
+What 4.6.2 does on load with a key from a mod that is no longer there. Each
+was tested in an added system, in a save of its own, played for a month:
+
+- A deposit type or a modifier: the game drops it, with a planet feature
+  the same way, and logs it (`Repaired savegame, cleared 1 invalid
+  deposits!`, `Invalid timed modifier found`).
+- A planet class: the body stays in its place with no class and no model,
+  so it can't be seen. The game's own save writes it back without a class.
+  A star's body goes the same way, and its light with it.
+- A star class: the system becomes `sc_t`. Its star keeps its own model,
+  but the galaxy map shows a brown dwarf.
+- An asteroid belt type: the belt shows as a rocky one, and is saved with
+  `type=""`.
+
 ## 4.5 (Cygnus)
 
 These are the shape changes seen in the 4.5 sample save
