@@ -58,7 +58,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         40,
         "The layers of the galaxy map, one file each, and the drawing helpers they share.",
     ),
-    ),
     (
         "app/src/panels/",
         60,
