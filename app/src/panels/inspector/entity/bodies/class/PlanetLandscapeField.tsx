@@ -12,7 +12,7 @@ import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
 import { requestRegistry, useRegistry } from "../../../../../store/registryReads";
 import { EditRow, PickerField } from "../../../../EditField";
-import { ReadLine } from "../../../../ReadLine";
+import { ReadNote } from "../../../../ReadLine";
 import { useUnread } from "./useUnread";
 import type { IconPickerItem } from "../../../../IconPicker";
 import { Icon } from "../../../../parts";
@@ -42,18 +42,18 @@ export function PlanetLandscapeField({
   const shown = rows.find((row) => row.key === (current ?? DEFAULT_LANDSCAPE)) ?? rows[0];
   const unread = useUnread(read, LANDSCAPES_NEED_GAME_DATA, "details.landscape.reading");
   return (
-    <EditRow label={t("entity.landscape.label")}>
-      <PickerField
-        label={t("entity.landscape.label")}
-        title={t(LANDSCAPE_TITLE)}
-        disabledReason={current === null ? unread : undefined}
-        current={item(shown)}
-        items={rows.map(item)}
-        onPick={(key) => void edits.setLandscape(key, current)}
-      />
-      {read.kind === "failed" && (
-        <ReadLine read={read} waiting="" onRetry={() => requestRegistry("planetLandscapes")} />
-      )}
-    </EditRow>
+    <>
+      <EditRow label={t("entity.landscape.label")}>
+        <PickerField
+          label={t("entity.landscape.label")}
+          title={t(LANDSCAPE_TITLE)}
+          disabledReason={current === null ? unread : undefined}
+          current={item(shown)}
+          items={rows.map(item)}
+          onPick={(key) => void edits.setLandscape(key, current)}
+        />
+      </EditRow>
+      <ReadNote read={read} onRetry={() => requestRegistry("planetLandscapes")} />
+    </>
   );
 }

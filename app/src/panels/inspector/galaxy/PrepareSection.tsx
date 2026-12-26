@@ -421,15 +421,18 @@ function Footer({ setup }: { setup: boolean }) {
   const applying = usePrepareStore((s) => s.applying);
   const apply = usePrepareStore((s) => s.apply);
   const dismiss = usePrepareStore((s) => s.dismiss);
+  const error = usePrepareStore((s) => s.error);
+  const gameData = useGameDataStore((s) => s.status === "ready");
+  const counting = !current && (changes !== null || (gameData && error === null));
   const closes = setup && current && changes === 0;
   return (
     <div className="prep-footer">
       <div className="prep-apply">
         <span className="muted">
-          {changes === null
-            ? ""
-            : !current
-              ? t(COUNTING)
+          {counting
+            ? t(COUNTING)
+            : changes === null
+              ? ""
               : changes === 0
                 ? t(NOTHING_TO_CHANGE)
                 : t("galaxy.prepare.changes_one_step", {

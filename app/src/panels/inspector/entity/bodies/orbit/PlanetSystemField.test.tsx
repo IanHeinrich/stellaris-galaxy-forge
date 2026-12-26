@@ -104,7 +104,7 @@ describe("the System field", () => {
     expect(html).toContain("disabled");
     expect(html).toContain(`title="${escapedText(t(TARGETS_FAILED))}"`);
     expect(html).toContain("Couldn&#x27;t read this list: busy");
-    expect(html).toContain('<button type="button" class="link">Try again</button>');
+    expect(html).toContain('<button type="button" class="link in-text">Try again</button>');
   });
 
   it("is disabled with the core's refusal for a planet that cannot move", async () => {

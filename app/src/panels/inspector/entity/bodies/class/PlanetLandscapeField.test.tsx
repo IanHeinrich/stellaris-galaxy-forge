@@ -12,7 +12,7 @@ import { mockedIpc } from "../../../../../test/ipc";
 import { PickerField } from "../../../../EditField";
 import { land, open, resetStores } from "../../../inspectorFixture";
 import { STAR, WORLD, armStarClasses, landPage, render, stars } from "../bodyPageFixture";
-import { ready } from "../../../../../lib/read";
+import { ready, failed } from "../../../../../lib/read";
 
 bindStores();
 
@@ -71,6 +71,20 @@ describe("a body's landscape", () => {
       body: WORLD,
       landscape: "pc_junkheap",
     });
+  });
+
+  it("says under the box, across the page, why its list or the models couldn't be read", async () => {
+    await arm();
+    useGameDataStore.setState({
+      planetLandscapes: failed("no landscapes"),
+      planetModels: failed("no models"),
+    });
+    const html = render(WORLD);
+    for (const why of ["no models", "no landscapes"]) {
+      expect(html).toContain(
+        `</span><div class="edit-note"><div class="muted" role="status">Couldn&#x27;t read this list: ${why} `,
+      );
+    }
   });
 
   it("shows the landscape a planet has, and the class's own takes it off", async () => {

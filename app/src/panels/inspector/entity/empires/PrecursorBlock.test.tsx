@@ -343,7 +343,9 @@ describe("the empire page's Precursors block", () => {
     useEmpirePrecursorStore.setState({
       planets: new Map([[key, { kind: "failed", message: "no game data" }]]),
     });
-    page(readZroni([]));
+    expect(page(readZroni([])), "under the box").toContain(
+      `</span><div class="edit-note"><div class="muted" role="status">${t(PLANETS_FAILED).replace("'", "&#x27;")}: no game data `,
+    );
     expect(drawnField(PickerField, "Dig site")).toMatchObject({
       disabledReason: `${t(PLANETS_FAILED)}: no game data`,
     });

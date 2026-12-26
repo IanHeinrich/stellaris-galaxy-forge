@@ -393,6 +393,7 @@ export const usePrepareStore = create<PrepareState>((set, get) => ({
       set({ preview: null, current: false, error: null });
       return;
     }
+    if (get().error !== null) set({ error: null });
     try {
       const { choices, options, outcomeShown } = get();
       mapAsked = outcomeShown;

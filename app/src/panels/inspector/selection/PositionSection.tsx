@@ -88,7 +88,7 @@ function RotateBlock() {
             {t("selection.position.pivot_moved")}
             <button
               type="button"
-              className="link"
+              className="link in-text"
               title={t("selection.position.centre_hint")}
               onClick={() => setRotatePivot(null)}
             >

@@ -49,6 +49,7 @@ import { SCRIPTS_LINE_TITLE } from "./gameSetup";
 import { KALEIDOSCOPE_VALUE } from "./saveSetup";
 import { mockedIpc } from "../../../test/ipc";
 import { until } from "../../../test/wait";
+import { PREPARE_PRESETS } from "../../../generated/constants";
 
 bindStores();
 
@@ -355,6 +356,33 @@ describe("the Prepare section", () => {
     const closed = galaxy();
     expect(closed).toContain(`<span class="ins-sec-title">${t(PREPARE_TITLE)}</span>`);
     expect(closed).toContain('<span class="ins-sec-aside" title="Custom · changes 2 systems">');
+  });
+
+  it("says nothing of changes in the closed header but a count that still stands", async () => {
+    await open("scenario");
+    useInspectorStore.getState().closeSection(PREPARE_SECTION);
+    const header = () => /class="ins-sec-aside" title="([^"]*)"/.exec(galaxy())![1];
+    const choices = { ...PREPARE_PRESETS.plain.fresh_start };
+    usePrepareStore.setState({ choices, preview: null, current: false });
+    expect(header()).toBe("Keep the galaxy");
+    usePrepareStore.setState({ preview: previewOf({}, { changes: 2 }), current: true });
+    expect(header()).toBe("Keep the galaxy · changes 2 systems");
+    usePrepareStore.setState({ current: false });
+    expect(header()).toBe("Keep the galaxy");
+    usePrepareStore.setState({ preview: previewOf({}, { changes: 0 }), current: true });
+    expect(header()).toBe("Keep the galaxy · nothing changed");
+  });
+
+  it("says it is counting from the first time it opens, while it can count", async () => {
+    await open("scenario");
+    useGameDataStore.setState({ status: "ready" });
+    usePrepareStore.setState({ preview: null, current: false, error: null });
+    expect(galaxy()).toContain("Counting the changes…");
+    usePrepareStore.setState({ error: "busy" });
+    expect(galaxy()).not.toContain("Counting the changes…");
+    usePrepareStore.setState({ error: null });
+    useGameDataStore.setState({ status: "idle" });
+    expect(galaxy()).not.toContain("Counting the changes…");
   });
 
   it("shows the hovered row's card: what it holds and every choice's tag and line", async () => {

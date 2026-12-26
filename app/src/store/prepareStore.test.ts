@@ -167,6 +167,8 @@ describe("the Prepare choices", () => {
     mockedIpc.preparePreview.mockRejectedValueOnce(new Error("busy"));
     await prepare().refresh();
     expect(prepare().error).toBe("busy");
+    void prepare().refresh();
+    expect(prepare().error, "it is counting again").toBeNull();
     useInspectorStore.getState().closeSection(PREPARE_SECTION);
     useInspectorStore.getState().showGalaxy(PREPARE_SECTION);
     await until(() => expect(prepare().current).toBe(true));

@@ -44,7 +44,7 @@ import { useT } from "../../../../store/languageStore";
 import { useOpenedPrecursors } from "../../../../store/precursors";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../../EditField";
 import type { IconPickerItem } from "../../../IconPicker";
-import { ReadLine } from "../../../ReadLine";
+import { ReadNote } from "../../../ReadLine";
 import { LockedMark } from "../../parts";
 import { ConfirmLine } from "../ConfirmLine";
 
@@ -125,9 +125,7 @@ export function PrecursorBlock({ country }: { country: CountryNode }) {
   if (unread !== null) {
     return (
       <EditBlock title={t("entity.precursor.title")}>
-        <EditNote>
-          <ReadLine read={failed(unread)} waiting="" onRetry={request} />
-        </EditNote>
+        <ReadNote read={failed(unread)} onRetry={request} />
       </EditBlock>
     );
   }
@@ -237,15 +235,13 @@ function PrecursorFields({
         </EditRow>
         {places !== undefined && <EditNote>{placeHint(pendingName, places)}</EditNote>}
         {planetFor !== null && places !== undefined && (
-          <EditRow label={placeLabel(places)}>
-            <PlanetField
-              places={places}
-              planets={planets}
-              chosen={body}
-              onPick={pickPlanet}
-              onRetry={() => retryPlanets(country.id, planetFor)}
-            />
-          </EditRow>
+          <PlanetField
+            places={places}
+            planets={planets}
+            chosen={body}
+            onPick={pickPlanet}
+            onRetry={() => retryPlanets(country.id, planetFor)}
+          />
         )}
         {pending !== null && far(pending) && <EditNote>{notNearLine(pendingName)}</EditNote>}
         {held?.some((one) => one.kind === "other") && <EditNote>{t(OTHER_REASON)}</EditNote>}
@@ -289,31 +285,27 @@ function PlanetField({
     label: option.label,
     disabledReason: option.disabledReason,
   }));
-  const unread =
-    planets.kind === "failed"
-      ? t("entity.precursor.planets_failed", {
-          reason: msg(PLANETS_FAILED),
-          message: planets.message,
-        })
-      : undefined;
+  const unreadWhy = (message: string) =>
+    t("entity.precursor.planets_failed", { reason: msg(PLANETS_FAILED), message });
+  const unread = planets.kind === "failed" ? unreadWhy(planets.message) : undefined;
   const current = items.find((item) => item.key === String(chosen)) ?? {
     key: "",
     label: t(unread === undefined ? CHOOSE_PLANET : PLANETS_FAILED),
   };
   return (
     <>
-      <PickerField
-        label={label}
-        title={t("entity.precursor.planet_hint")}
-        disabledReason={planets.kind === "waiting" ? t(READING_PLANETS) : unread}
-        current={current}
-        items={items}
-        empty={t("entity.precursor.no_planet")}
-        onPick={(key) => onPick(Number(key))}
-      />
-      {unread !== undefined && (
-        <ReadLine read={planets} waiting="" failed={() => unread} onRetry={onRetry} />
-      )}
+      <EditRow label={label}>
+        <PickerField
+          label={label}
+          title={t("entity.precursor.planet_hint")}
+          disabledReason={planets.kind === "waiting" ? t(READING_PLANETS) : unread}
+          current={current}
+          items={items}
+          empty={t("entity.precursor.no_planet")}
+          onPick={(key) => onPick(Number(key))}
+        />
+      </EditRow>
+      <ReadNote read={planets} failed={unreadWhy} onRetry={onRetry} />
     </>
   );
 }

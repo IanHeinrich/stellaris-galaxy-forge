@@ -1,5 +1,4 @@
 import { useMemo, type ReactNode } from "react";
-import type { PickSummary } from "../../generated/PickSummary";
 import type { StarClassView } from "../../generated/StarClassView";
 import { pickCard } from "../../lib/addSystem";
 import { isOrdinaryStarBody, starTypeRows } from "../../lib/details/starBody";
@@ -191,13 +190,10 @@ function StarBrowser({
 }
 
 /** What a system of the highlighted star holds, as the Add system menu's cards say it. */
-function StarDetail({
-  row,
-  summary,
-}: {
-  row: StarRow | undefined;
-  summary: PickSummary | undefined;
-}) {
+function StarDetail({ row }: { row: StarRow | undefined }) {
+  const picks = useGeneratorStore((s) => s.picks);
+  const refreshPicks = useGeneratorStore((s) => s.refreshPicks);
+  const summary = valueOf(picks)?.star_classes.find((p) => p.key === row?.key)?.summary;
   const named = useStarNamedSummary(summary);
   if (row === undefined) return <div className="browse-detail" />;
   return (
@@ -206,6 +202,7 @@ function StarDetail({
         <div className="browse-detail-name">{row.label}</div>
         <div className="muted mono">{row.key}</div>
       </div>
+      <ReadLine read={picks} waiting="" onRetry={refreshPicks} />
       {named && (
         <div className="browse-facts">
           {pickCard(named, row.label).lines.map((line) => (
@@ -242,10 +239,8 @@ function OneStar({
 }) {
   const highlighted = useStarPickerStore((s) => s.highlighted);
   const close = useStarPickerStore((s) => s.close);
-  const picks = useGeneratorStore((s) => valueOf(s.picks));
   const browse = useStarBrowse(offer);
   const row = highlighted === null ? undefined : browse.byKey.get(highlighted);
-  const held = picks?.star_classes.find((p) => p.key === row?.key)?.summary;
   const choose = () => {
     if (row === undefined || blocked !== null) return;
     close();
@@ -258,7 +253,7 @@ function OneStar({
       browse={browse}
       renderRow={(shown) => <StarName row={shown} />}
       onChoose={choose}
-      detail={offer.kind === "rolled" ? <StarDetail row={row} summary={held} /> : undefined}
+      detail={offer.kind === "rolled" ? <StarDetail row={row} /> : undefined}
       foot={
         <>
           <span className={`star-picker-summary ${blocked === null ? "muted" : "warn"}`}>

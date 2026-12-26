@@ -32,7 +32,7 @@ alone, each with its art), `StarPickers` (a star slot and the map icon picker), 
 (a star class picker's rows), `initializerEntry`
 (opening the initializer browser), `paintMod` (opening the Workshop pages),
 `ReadLine` (the line in place of a list that is being read or couldn't be, with
-"Try again") and `Select`. `PlanetIcon` sits in `inspector/`, because only its pages use it.
+"Try again"), `ReadNote` (the same under a field of an edit block) and `Select`. `PlanetIcon` sits in `inspector/`, because only its pages use it.
 
 ## Stylesheets
 

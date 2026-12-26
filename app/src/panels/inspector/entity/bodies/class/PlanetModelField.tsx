@@ -12,7 +12,7 @@ import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
 import { requestRegistry, useRegistry } from "../../../../../store/registryReads";
 import { EditRow, PickerField } from "../../../../EditField";
-import { ReadLine } from "../../../../ReadLine";
+import { ReadNote } from "../../../../ReadLine";
 import { useUnread } from "./useUnread";
 
 /**
@@ -35,18 +35,18 @@ export function PlanetModelField({
   const rows = modelRows(list, planetClass, bodyClassName(planetClass, names), current);
   const unread = useUnread(read, MODELS_NEED_GAME_DATA, "details.model.reading");
   return (
-    <EditRow label={t("entity.model.label")}>
-      <PickerField
-        label={t("entity.model.label")}
-        title={t(MODEL_TITLE)}
-        disabledReason={current === null ? unread : undefined}
-        current={{ key: current ?? DEFAULT_MODEL, label: modelLabel(list, current) }}
-        items={rows}
-        onPick={(key) => void edits.setModel(key, current)}
-      />
-      {read.kind === "failed" && (
-        <ReadLine read={read} waiting="" onRetry={() => requestRegistry("planetModels")} />
-      )}
-    </EditRow>
+    <>
+      <EditRow label={t("entity.model.label")}>
+        <PickerField
+          label={t("entity.model.label")}
+          title={t(MODEL_TITLE)}
+          disabledReason={current === null ? unread : undefined}
+          current={{ key: current ?? DEFAULT_MODEL, label: modelLabel(list, current) }}
+          items={rows}
+          onPick={(key) => void edits.setModel(key, current)}
+        />
+      </EditRow>
+      <ReadNote read={read} onRetry={() => requestRegistry("planetModels")} />
+    </>
   );
 }
