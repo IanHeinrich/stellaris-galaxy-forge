@@ -25,3 +25,5 @@
   or arrange the systems.
 - Pressing Enter to fit the fallen empire zones no longer opens the window again
   straight after.
+- The initializer list asks for a spawn weight only when you add a system to a
+  scenario that uses one. Elsewhere the number did nothing.

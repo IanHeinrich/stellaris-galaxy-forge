@@ -11,6 +11,7 @@ import { resourceSprite } from "../../lib/resources";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/app/languageStore";
+import { usePaintLayer } from "../../store/fileSessionStore";
 import { useInitializerBrowserStore } from "../../store/pickers/initializerBrowserStore";
 import { richMessage } from "../richMessage";
 import { NumberField } from "../chrome/tools/NumberField";
@@ -20,11 +21,18 @@ import { InitializerSpawn } from "../inspector/system/sections/scenario/Initiali
 import { Pills } from "../inspector/system/sections/bodies";
 import { entryLabel, nameKeysOf } from "./rows";
 
-/** The weight an empire spawn is written with, which is the only number the browser sets. */
+/**
+ * The weight an empire spawn is written with, which is the only number the browser sets. Only a new
+ * system of a plain scenario takes it: a system that stands keeps the weight it has, and under the
+ * Paint a Galaxy mod the seat says who may start there.
+ */
 function SpawnWeight() {
   const t = useT();
+  const paint = usePaintLayer();
+  const creates = useInitializerBrowserStore((s) => s.mode === "create");
   const spawnWeight = useInitializerBrowserStore((s) => s.spawnWeight);
   const setSpawnWeight = useInitializerBrowserStore((s) => s.setSpawnWeight);
+  if (paint || !creates) return null;
   return (
     <div className="ib-weight">
       <span>

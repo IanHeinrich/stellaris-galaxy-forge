@@ -61,6 +61,7 @@ export function ScriptedSeat({ system }: { system: SystemNode }) {
         <label>
           {t("system.seat.seat")}
           <select
+            className="edit-field edit-select"
             aria-label={t("system.seat.kind_label")}
             value={paintKindKey(script)}
             disabled={!editable}

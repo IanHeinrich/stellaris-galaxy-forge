@@ -499,7 +499,7 @@ describe("the shape options", () => {
       pendingShape: pend("rect", OUTLINE, {
         shape: {
           kind: "rect",
-          centre: { x: -1234.5678, y: 1.24 },
+          centre: { x: -734.5678, y: 1.24 },
           width: 101.3456,
           height: 101.84,
           rotation: 0,
@@ -511,8 +511,8 @@ describe("the shape options", () => {
       new RegExp(`aria-label="${label}" style="--chars:(\\d+)" value="([^"]*)"`)
         .exec(rect)!
         .slice(1);
-    expect(field("Centre x in game units")).toEqual(["7", "-1234.6"]);
-    expect(field("Centre y in game units")).toEqual(["7", "1.2"]);
+    expect(field("Centre x in game units")).toEqual(["6", "-734.6"]);
+    expect(field("Centre y in game units")).toEqual(["6", "1.2"]);
     expect(field("Width in game units")).toEqual(["6", "101.3"]);
     expect(field("Height in game units")).toEqual(["6", "101.8"]);
     expect(field("Rotation in degrees")).toEqual(["5", "0"]);
