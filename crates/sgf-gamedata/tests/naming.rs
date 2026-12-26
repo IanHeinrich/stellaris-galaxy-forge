@@ -11,7 +11,7 @@ use sgf_core::ops::{Op, free_nebula_names, free_star_names};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
 use sgf_gamedata::generate::generate;
-use sgf_gamedata::naming::{pick_nebula_name, pick_pooled_nebula_name, pick_system_name};
+use sgf_gamedata::generate::naming::{pick_nebula_name, pick_pooled_nebula_name, pick_system_name};
 
 use common::{ABUNDANCE, SPOT};
 

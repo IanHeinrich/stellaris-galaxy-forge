@@ -7,17 +7,19 @@ use sgf_core::session::Session;
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::body_effects::{self, LeftOut};
-use crate::generate::{GenerateError, layout_structures, layouts_for, star_classes};
-use crate::initializers::{BodyClass, InitPlanet, Initializer};
-use crate::install::script::{Range, whole};
-use crate::layouts::{
+use crate::generate::body_effects::{self, LeftOut};
+use crate::generate::layouts::{
     ClusterPlan, DlcNeed, SaveFacts, layout_stars, notable, plain_initializers,
     special_initializers, star_body,
 };
+use crate::generate::menu::{
+    SpecialCluster, SpecialLayout, cluster_row, document_clusters, special_layouts,
+};
+use crate::generate::multi_star::{LayoutDiagram, diagram};
+use crate::generate::{GenerateError, layout_structures, layouts_for, star_classes};
+use crate::initializers::{BodyClass, InitPlanet, Initializer};
+use crate::install::script::{Range, whole};
 use crate::loc::localisation::Localisation;
-use crate::menu::{SpecialCluster, SpecialLayout, cluster_row, document_clusters, special_layouts};
-use crate::multi_star::{LayoutDiagram, diagram};
 
 /// The smallest and largest number a pick can give.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]

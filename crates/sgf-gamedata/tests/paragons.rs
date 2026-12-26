@@ -8,7 +8,7 @@ use sgf_core::ops::NewParagon;
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::views::leader_roster::{NewSpecies, ParagonSpecies, ParagonStory};
 use sgf_gamedata::GameData;
-use sgf_gamedata::paragons::{ParagonOffer, ParagonRefusal, ParagonVersion, ParagonView};
+use sgf_gamedata::empires::paragons::{ParagonOffer, ParagonRefusal, ParagonVersion, ParagonView};
 
 use crate::common;
 

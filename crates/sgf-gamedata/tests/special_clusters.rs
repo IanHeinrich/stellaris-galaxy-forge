@@ -13,11 +13,11 @@ use sgf_core::entity::{EntityAddr, EntityKind, get_entity_source};
 use sgf_core::ops::{Op, OpError};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
-use sgf_gamedata::body_effects::LeftOut;
+use sgf_gamedata::generate::body_effects::LeftOut;
+use sgf_gamedata::generate::layouts::{CLUSTERS, Eligibility, eligibility};
+use sgf_gamedata::generate::menu::{menu_clusters, special_layouts};
+use sgf_gamedata::generate::summary::{cluster_picks, layout_summary};
 use sgf_gamedata::generate::{ClusterRoll, ForSaveError, cluster_op, roll_cluster, special_op};
-use sgf_gamedata::layouts::{CLUSTERS, Eligibility, eligibility};
-use sgf_gamedata::menu::{menu_clusters, special_layouts};
-use sgf_gamedata::summary::{cluster_picks, layout_summary};
 
 use common::prepare::current;
 use common::{INSTALL, SPOT, members, names, open_4_5, open_4_5_edited, written};

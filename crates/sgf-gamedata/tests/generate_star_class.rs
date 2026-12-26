@@ -7,10 +7,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use sgf_core::ops::BodyKind;
 use sgf_gamedata::GameData;
-use sgf_gamedata::generate::{GenerateError, generate, star_classes};
-use sgf_gamedata::layouts::{
+use sgf_gamedata::generate::layouts::{
     Eligibility, Unsupported, eligibility, ordinary, plain_initializers, special_initializers,
 };
+use sgf_gamedata::generate::{GenerateError, generate, star_classes};
 
 use common::generate::{SEEDS, hand_written, specs};
 use common::scripts::install_with_mod;

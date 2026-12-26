@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::initializer_placements::{InitializerRuin, RuinPlacement};
+use crate::initializers::placements::{InitializerRuin, RuinPlacement};
 use crate::registries::megastructures::{BuildType, MegastructureDef, Placement};
 
 /// Where in a scenario system the Add megastructure dialog was opened.

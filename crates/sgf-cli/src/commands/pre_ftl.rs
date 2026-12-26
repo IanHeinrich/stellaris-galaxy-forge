@@ -5,7 +5,7 @@ use std::path::Path;
 
 use sgf_core::session::Session;
 use sgf_gamedata::LoadOptions;
-use sgf_gamedata::pre_ftl::PreFtlEdit;
+use sgf_gamedata::empires::pre_ftl::PreFtlEdit;
 
 use super::{Run, game_data, mutate};
 

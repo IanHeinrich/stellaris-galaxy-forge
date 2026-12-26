@@ -26,11 +26,11 @@ use crate::construction::body_marks::body_flags;
 use crate::construction::habitat::{habitat, orbital_name};
 use crate::construction::ring_world::{RingStage, ring_world};
 use crate::construction::spawned::{AtHost, at_host, spawns_beside};
+use crate::generate::layouts::Unsupported as LayoutRefusal;
+use crate::initializers::structure_spawns::WrittenPlace;
 use crate::initializers::{self, Body, Initializer};
-use crate::layouts::Unsupported as LayoutRefusal;
 use crate::registries::megastructure_swaps::made_at;
 use crate::registries::megastructures::{MegastructureDef, Placement, Unsupported};
-use crate::structure_spawns::WrittenPlace;
 
 use super::ruin;
 

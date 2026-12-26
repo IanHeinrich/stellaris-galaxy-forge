@@ -5,8 +5,8 @@ use std::cmp::Reverse;
 use serde_json::json;
 use sgf_core::ops::{MegastructurePlace, Op};
 use sgf_core::views::details::{BodyRole, FleetSummary, SystemDetails};
+use sgf_gamedata::construction::megastructure_views::MegastructureView;
 use sgf_gamedata::generate::{HostMoonsFit, MegastructureFit};
-use sgf_gamedata::megastructure_views::MegastructureView;
 use sgf_gamedata::registries::megastructure_offers::Offer;
 
 use super::run::{Added, Edit, Miss, Run, Structure, TRIES, Target, Tried, no_target, op};

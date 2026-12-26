@@ -13,15 +13,15 @@ use sgf_core::views::details::{
 };
 
 use crate::GameData;
-use crate::details::{bounds, index, origin};
-use crate::initializers::{self, Body, BodyClass, InitStarbase, Initializer};
-use crate::install::script::Def;
-use crate::layouts::{StarSource, star_source};
-use crate::registries::megastructures::{MegastructureTypes, RELAY_BYPASS};
-use crate::scripts::ScenarioOwners;
-use crate::structure_spawns::{
+use crate::generate::layouts::{StarSource, star_source};
+use crate::initializers::details::{bounds, index, origin};
+use crate::initializers::structure_spawns::{
     self, CREATE_STARBASE, EffectCall, InitMegastructure, Written, WrittenPlace,
 };
+use crate::initializers::{self, Body, BodyClass, InitStarbase, Initializer};
+use crate::install::script::Def;
+use crate::registries::megastructures::{MegastructureTypes, RELAY_BYPASS};
+use crate::scripts::ScenarioOwners;
 
 /// The angle the first structure placed at random is drawn at, across the star from the main
 /// starbase; each one after it turns on by [`RANDOM_STEP`].

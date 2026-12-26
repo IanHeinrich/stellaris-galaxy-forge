@@ -5,8 +5,8 @@ use std::path::Path;
 
 use sgf_core::session::Session;
 use sgf_gamedata::LoadOptions;
-use sgf_gamedata::menu::special_layouts;
-use sgf_gamedata::summary::layout_summary;
+use sgf_gamedata::generate::menu::special_layouts;
+use sgf_gamedata::generate::summary::layout_summary;
 
 use super::{Outcome, Run, game_data};
 

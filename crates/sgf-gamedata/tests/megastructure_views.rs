@@ -4,8 +4,8 @@
 
 use crate::common;
 
+use sgf_gamedata::construction::megastructure_views::MegastructureView;
 use sgf_gamedata::construction::{SummaryKind, SummaryOn};
-use sgf_gamedata::megastructure_views::MegastructureView;
 
 fn view<'g>(views: &'g [MegastructureView], key: &str) -> &'g MegastructureView {
     views

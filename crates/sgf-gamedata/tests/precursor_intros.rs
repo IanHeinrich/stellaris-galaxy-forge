@@ -6,10 +6,10 @@ use crate::common;
 
 use sgf_core::ops::{FlagHolder, Op, PrecursorStart};
 use sgf_gamedata::GameData;
-use sgf_gamedata::empire_precursor::{
+use sgf_gamedata::empires::empire_precursor::{
     EmpirePrecursor, HeldPrecursor, PrecursorOffer, PrecursorRefusal,
 };
-use sgf_gamedata::precursor_intros::IntroError;
+use sgf_gamedata::empires::precursor_intros::IntroError;
 
 const EVENTS: &str = "events/fx_precursor_events.txt";
 

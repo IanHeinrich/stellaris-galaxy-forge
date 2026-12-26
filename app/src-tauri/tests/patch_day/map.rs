@@ -6,7 +6,7 @@ use serde_json::json;
 use sgf_core::ops::{LanePair, Op};
 use sgf_core::projections::galaxy::{BypassLink, Nebula, SystemNode, Turbulence};
 use sgf_core::views::details::BodyRole;
-use sgf_gamedata::summary::SpecialPick;
+use sgf_gamedata::generate::summary::SpecialPick;
 use sgf_gamedata::views::StarClassView;
 
 use super::run::{Edit, Miss, Run, TRIES, Target, Tried, no_target, op};

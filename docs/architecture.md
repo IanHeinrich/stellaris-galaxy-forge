@@ -125,27 +125,27 @@ The user's install and mods, read at runtime.
 | **Megastructures** | |
 | `construction.rs` | What a type's build chain leaves, as steps on the system, its owner, the body it is built at or the system's planets, with the effects it could not place listed beside them |
 | `construction/` | `replay.rs` replays a chain against a `ConstructionSite`. `layout.rs` reads the rows and planets a finished stage spawns and removes. `habitat.rs` and `ring_world.rs` turn a layout into the planets and rows the core adds |
-| `dismantle.rs` | What a type's `on_dismantle_complete` takes back |
+| `construction/dismantle.rs` | What a type's `on_dismantle_complete` takes back |
 | `generate/megastructure.rs` | Builds the op that adds a megastructure, a habitat or a ring world to a save, and says which types go at a spot and why the save would refuse the others |
-| `megastructure_views.rs` | The types as the add dialog shows them, with their effects and the picture of the game's construction card |
+| `construction/megastructure_views.rs` | The types as the add dialog shows them, with their effects and the picture of the game's construction card |
 | **Reading what an initializer places** | |
-| `structures.rs`, `structure_spawns.rs` | The megastructures and starbase an initializer places, in the shape a save's rows have |
-| `stated.rs` | What an initializer block states beyond its bodies, and every statement the reader does not model |
-| `spawn_rolls.rs`, `rolls.rs`, `feature_roll.rs` | What the game can roll for each body of a scenario system: the class, the ring, the deposits and the planet features |
+| `initializers/structures.rs`, `initializers/structure_spawns.rs` | The megastructures and starbase an initializer places, in the shape a save's rows have |
+| `initializers/stated.rs` | What an initializer block states beyond its bodies, and every statement the reader does not model |
+| `initializers/spawn_rolls.rs`, `initializers/rolls.rs`, `initializers/feature_roll.rs` | What the game can roll for each body of a scenario system: the class, the ring, the deposits and the planet features |
 | **Rolling a system for Add system** | |
 | `generate/` | Rolls a system from the install's rules, with `rng.rs` for its random numbers. `save.rs` builds the bodies and systems added to a save, and the class rules a class change takes |
-| `picks.rs` | The classes the Add system and Add body menus offer |
-| `orbit_walk.rs` | Places each planet and moon of an initializer as the engine does. The roller, the example roll and the scenario details all use it |
-| `layouts.rs` | The `misc_system_init` layouts the generator can build |
-| `deposit_roll.rs` | The deposits a generated body rolls |
-| `body_effects.rs` | What a layout's `init_effect` does to a body it places |
-| `naming.rs` | Names for the systems and nebulae the editor places |
-| `menu.rs` | The Special menu of Add system |
-| `summary.rs` | The hover card of an Add system pick |
+| `generate/picks.rs` | The classes the Add system and Add body menus offer |
+| `initializers/orbit_walk.rs` | Places each planet and moon of an initializer as the engine does. The roller, the example roll and the scenario details all use it |
+| `generate/layouts.rs` | The `misc_system_init` layouts the generator can build |
+| `generate/deposit_roll.rs` | The deposits a generated body rolls |
+| `generate/body_effects.rs` | What a layout's `init_effect` does to a body it places |
+| `generate/naming.rs` | Names for the systems and nebulae the editor places |
+| `generate/menu.rs` | The Special menu of Add system |
+| `generate/summary.rs` | The hover card of an Add system pick |
 | **What the panels show** | |
-| `details.rs` | A scenario system's details from its initializer, the example roll the system view shows, and each save body's star class and whether it is a moon |
-| `planet_views.rs` | What the planet page shows from the install |
-| `choices.rs`, `*_choices.rs`, `planet_models.rs`, `planet_landscapes.rs` | The planet the page's pickers ask about, and what each offers to add: anomalies, deposits, dig sites, modifiers, models and landscapes |
+| `initializers/details.rs` | A scenario system's details from its initializer, the example roll the system view shows, and each save body's star class and whether it is a moon |
+| `choices/planet_views.rs` | What the planet page shows from the install |
+| `choices.rs`, `choices/` | The planet the page's pickers ask about, and what each offers to add: anomalies, deposits, dig sites, modifiers, models and landscapes |
 | `prepare.rs` | Which row of Prepare for a new game each system of a scenario stands in |
 | `report.rs` | What `sgf gamedata --report` lists: what the install and the mods define that the editor cannot show, draw, add or follow |
 | `resolver.rs` | Gives details and exports the install's definitions when game data is loaded. Without game data they use the save's own keys |

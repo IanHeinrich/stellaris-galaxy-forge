@@ -9,11 +9,9 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::initializers::{self, Body, InitPlanet};
-use crate::layouts::star_body;
-use crate::stated;
-use crate::structure_spawns::WrittenPlace;
-use crate::structures;
+use crate::generate::layouts::star_body;
+use crate::initializers::structure_spawns::WrittenPlace;
+use crate::initializers::{self, Body, InitPlanet, stated, structures};
 
 /// How an initializer places an ownerless megastructure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]

@@ -28,19 +28,19 @@ use sgf_core::views::details::{
 use sgf_core::views::{ErrorKind, SgfError};
 
 use crate::GameData;
+use crate::generate::layouts::{StarSource, star_body, star_source};
 use crate::generate::{belt, generate};
+use crate::initializers::orbit_walk::{self, Placed, Walk, draw};
+use crate::initializers::rolls::RANDOM_ASTEROID;
+use crate::initializers::spawn_rolls::Rolls;
+use crate::initializers::stated::StatedDeposit;
+use crate::initializers::structure_spawns::EffectCall;
 use crate::initializers::{self, Body, BodyClass, InitPlanet, Initializer, body_size};
 use crate::install::script::Range;
-use crate::layouts::{StarSource, star_body, star_source};
-use crate::orbit_walk::{self, Placed, Walk, draw};
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::star_classes::StarClass;
 use crate::rng::Rng;
-use crate::rolls::RANDOM_ASTEROID;
 use crate::scripts::ScenarioOwners;
-use crate::spawn_rolls::Rolls;
-use crate::stated::StatedDeposit;
-use crate::structure_spawns::EffectCall;
 use crate::views::{PlaceholderBody, RolledBody, RolledStructure, SystemRoll};
 
 /// The planets and moons one initializer spawns, with the dig sites they carry and the

@@ -10,8 +10,8 @@ use sgf_core::views::SgfError;
 use sgf_core::views::leader_roster::LeaderCandidates;
 use sgf_core::views::leaders::{LeaderFace, LeaderView};
 use sgf_core::views::species::{EmpireSpecies, SpeciesView};
-use sgf_gamedata::paragons::ParagonChoice;
-use sgf_gamedata::{leader_offer, leader_roll};
+use sgf_gamedata::empires::paragons::ParagonChoice;
+use sgf_gamedata::empires::{leader_offer, leader_roll};
 use tauri::{AppHandle, Manager, Runtime, State};
 
 use super::{blocking, game_data, with_open};

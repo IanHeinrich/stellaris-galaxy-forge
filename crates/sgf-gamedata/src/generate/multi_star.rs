@@ -10,13 +10,13 @@ use sgf_core::projections::geometry::point;
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::generate::layouts::{star_blocks, star_body};
+use crate::generate::summary::{Span, asteroids_only};
 use crate::generate::{GenerateError, layouts_for};
+use crate::initializers::orbit_walk::{self, Placed, Walk};
 use crate::initializers::{InitPlanet, Initializer};
 use crate::install::script::{Range, whole};
-use crate::layouts::{star_blocks, star_body};
-use crate::orbit_walk::{self, Placed, Walk};
 use crate::registries::star_classes::StarClass;
-use crate::summary::{Span, asteroids_only};
 
 /// How far from the centre a star stands and still makes a close group.
 const CLOSE: f64 = 60.0;

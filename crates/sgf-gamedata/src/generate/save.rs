@@ -22,10 +22,10 @@ use super::{
 };
 use crate::GameData;
 use crate::construction::spawned::built_model;
-use crate::layouts::{Eligibility, SaveFacts, eligibility, runs_scripts, star_blocks};
-use crate::menu::menu_initializers;
-use crate::multi_star::file_star_class;
-use crate::naming::NameDraw;
+use crate::generate::layouts::{Eligibility, SaveFacts, eligibility, runs_scripts, star_blocks};
+use crate::generate::menu::menu_initializers;
+use crate::generate::multi_star::file_star_class;
+use crate::generate::naming::NameDraw;
 use crate::rng::Rng;
 
 /// Separates the seeds of the systems added together from the seed they are rolled from.
@@ -178,7 +178,7 @@ pub struct BuiltSystem {
     /// The star class the system is filed under; the one [`file_star_class`] gives when
     /// `None`.
     ///
-    /// [`file_star_class`]: crate::multi_star::file_star_class
+    /// [`file_star_class`]: crate::generate::multi_star::file_star_class
     pub star_class: Option<String>,
     /// Planets are rolled about the stars; without, the system holds its stars alone.
     pub planets: bool,

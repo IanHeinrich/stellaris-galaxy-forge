@@ -11,10 +11,10 @@ use sgf_core::views::leaders::LeaderView;
 
 use crate::GameData;
 use crate::condition::{Condition, Subject, is_empire_scope};
-use crate::layouts::SaveFacts;
+use crate::empires::requirements::{Empire, Holding};
+use crate::generate::layouts::SaveFacts;
 use crate::registries::leader_traits::{LeaderTraitDef, LeaderTraitKind, TraitClasses};
 use crate::registries::scripted_triggers::ScriptedTriggers;
-use crate::requirements::{Empire, Holding};
 use crate::rng::Rng;
 
 /// The DLC that brings veteran classes and destiny traits, as `host_has_dlc` names it.

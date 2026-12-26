@@ -9,14 +9,14 @@ use sgf_core::session::Session;
 use ts_rs::TS;
 
 use crate::GameData;
-use crate::body_effects;
 use crate::generate;
-use crate::initializers::{Initializer, expand};
-use crate::layouts::{
+use crate::generate::body_effects;
+use crate::generate::layouts::{
     CLUSTERS, Cluster, ClusterPlan, DlcNeed, Eligibility, SaveFacts, UNIQUE_SYSTEM, cluster_member,
     converted, defining_mod, eligibility, notable, runs_scripts, special_initializers, star_body,
     unplaced,
 };
+use crate::initializers::{Initializer, expand};
 use crate::loc::localisation::Localisation;
 
 /// One entry of the Special menu.
@@ -29,7 +29,7 @@ pub struct SpecialLayout {
     /// `Arboreal World`. A layout with none of them, and labels that would repeat once they
     /// take their belts, have the key made readable: `Star Lifting System`.
     pub label: Message,
-    /// Its `flags` set [`UNIQUE_SYSTEM`], or its [`crate::layouts::Converted`] entry says
+    /// Its `flags` set [`UNIQUE_SYSTEM`], or its [`crate::generate::layouts::Converted`] entry says
     /// so: one of the game's unique systems, which the menu lists apart from its other
     /// special systems.
     pub unique: bool,
@@ -39,7 +39,7 @@ pub struct SpecialLayout {
     pub in_galaxy: u32,
     /// The DLC its odds rule it out without, when they check one.
     pub dlc: Option<DlcNeed>,
-    /// For a mod's layout no galaxy places, [`crate::layouts::unplaced`]: the name of the
+    /// For a mod's layout no galaxy places, [`crate::generate::layouts::unplaced`]: the name of the
     /// mod that defines it. The menu lists these under that name, apart from the unique and
     /// other special systems.
     pub group: Option<String>,

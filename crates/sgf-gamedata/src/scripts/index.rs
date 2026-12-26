@@ -11,11 +11,11 @@ use std::{fs, io};
 use sgf_core::cst::{self, Node};
 use sgf_core::projections::galaxy::FlagRef;
 
+use crate::empires::paragons;
 use crate::initializers::Initializers;
 use crate::install::layers::{Layout, VANILLA};
 use crate::install::scenarios::SCENARIO_DIR;
 use crate::install::script::{self, Def, FileLines, LineStarts, ParsedDir, Variables, line_of};
-use crate::paragons;
 use crate::report::on_every_core;
 use crate::scripts::chain::{self, Chain};
 use crate::scripts::claims::{self, Claims};

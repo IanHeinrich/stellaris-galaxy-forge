@@ -14,9 +14,9 @@ use sgf_core::cst::Node;
 use sgf_core::format::save::NEBULA_MODIFIERS;
 
 use crate::GameData;
+use crate::choices::modifier::{ModifierCategory, ModifierChoice};
 use crate::install::script::Names;
 use crate::install::walk::{self, Branch, Called, Flow, Followed, Script, Statement, Visitor};
-use crate::modifier_choices::{ModifierCategory, ModifierChoice};
 use crate::scripts::ScriptIndex;
 use crate::scripts::index::{EVENTS_DIR, ON_ACTIONS_DIR};
 use crate::scripts::scope::{Scopes, is_guard};

@@ -10,26 +10,36 @@ use sgf_core::ops::{
 };
 
 use crate::GameData;
-use crate::body_effects::{self, Planted};
-use crate::deposit_roll::{self, Kind, RollBody};
-use crate::initializers::{BodyClass, InitAsteroidBelt, InitPlanet, Initializer, body_size};
-use crate::install::script::Range;
-use crate::layouts::{
+use crate::generate::body_effects::Planted;
+use crate::generate::deposit_roll::{Kind, RollBody};
+use crate::generate::layouts::{
     Dlc, Eligibility, SaveFacts, StarSource, USAGE, Unsupported, converted, eligibility, generic,
     layout_stars, odds, plain_initializers, special_initializers, star_blocks, star_body,
     star_source, unplaced,
 };
-use crate::multi_star::{Filed, file_star_class, own_class};
-use crate::orbit_walk::{self, Placed, Walk, draw};
+use crate::generate::multi_star::{Filed, file_star_class, own_class};
+use crate::initializers::orbit_walk::{self, Placed, Walk, draw};
+use crate::initializers::rolls::{
+    ClassDraw, RingRoll, can_be, fixed_name, list_members, ring_roll,
+};
+use crate::initializers::{BodyClass, InitAsteroidBelt, InitPlanet, Initializer, body_size};
+use crate::install::script::Range;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::star_classes::StarClass;
 use crate::rng::Rng;
-use crate::rolls::{ClassDraw, RingRoll, can_be, fixed_name, list_members, ring_roll};
 
+pub mod body_effects;
 mod cluster;
+pub mod deposit_roll;
+pub mod layouts;
 mod megastructure;
+pub mod menu;
+pub mod multi_star;
+pub mod naming;
+pub mod picks;
 mod ruin;
 mod save;
+pub mod summary;
 
 pub use cluster::{ClusterMember, ClusterRoll, RolledCluster, cluster_op, roll_cluster};
 pub use megastructure::{

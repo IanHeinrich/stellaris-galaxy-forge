@@ -5,11 +5,11 @@ use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::views::details::SystemDetails;
 use sgf_core::views::{EditResult, ErrorKind, GalaxyView, SystemDetail};
 use sgf_gamedata::generate::ClusterRoll;
-use sgf_gamedata::summary::{AddSystemPicks, ClusterPick, SpecialPick};
+use sgf_gamedata::generate::summary::{AddSystemPicks, ClusterPick, SpecialPick};
 
 use crate::common;
 use common::{SAMPLE, SAMPLE_34, SAMPLE_45, SCENARIO, invoke, kind, open, webview, with_game_data};
-use sgf_gamedata::picks::StarClassPick;
+use sgf_gamedata::generate::picks::StarClassPick;
 
 /// A point inside the galaxy at least `clear` from every system.
 fn free_spot(galaxy: &GalaxyView, clear: f64) -> (f64, f64) {

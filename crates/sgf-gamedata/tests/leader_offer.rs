@@ -6,7 +6,7 @@ use sgf_core::entity::get_leaders;
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
-use sgf_gamedata::leader_offer::leader_level_op;
+use sgf_gamedata::empires::leader_offer::leader_level_op;
 use sgf_gamedata::registries::leader_traits::LeaderTraitKind;
 
 use crate::common;

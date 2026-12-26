@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::choices::planet_models::is_identifier;
 use crate::loc::localisation::Localisation;
-use crate::planet_models::is_identifier;
 use crate::textures::LANDSCAPES_DIR;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

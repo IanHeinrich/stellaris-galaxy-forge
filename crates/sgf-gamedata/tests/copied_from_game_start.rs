@@ -23,9 +23,9 @@ use sgf_core::prepare::PRE_FTL_SOL;
 use sgf_core::projections::galaxy::LGateOutcome;
 use sgf_gamedata::GameData;
 use sgf_gamedata::generate::DEPOSIT_EFFECTS;
+use sgf_gamedata::generate::layouts::EMPIRE_START_FLAGS;
 use sgf_gamedata::initializers::Initializer;
 use sgf_gamedata::install::script::{Def, find_deep};
-use sgf_gamedata::layouts::EMPIRE_START_FLAGS;
 use sgf_gamedata::scripts::lgate::{FLAGS, GATE_OPENING, ROLL};
 
 use crate::common;

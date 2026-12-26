@@ -13,7 +13,7 @@ use sgf_core::prepare::RowSystems;
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::session::{OpResult, Session};
 use sgf_core::views::{EditResult, OpenResult};
-use sgf_gamedata::empire_precursor::{EmpirePrecursor, PrecursorOffer, TakenPrecursor};
+use sgf_gamedata::empires::empire_precursor::{EmpirePrecursor, PrecursorOffer, TakenPrecursor};
 use sgf_gamedata::scripts::{ScenarioBypasses, ScenarioOwners};
 use sgf_gamedata::special::SpecialSystem;
 use ts_rs::TS;

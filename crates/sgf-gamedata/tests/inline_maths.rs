@@ -7,12 +7,12 @@ use crate::common;
 
 use sgf_core::ops::VariableStep;
 use sgf_core::views::details::UsageOdds;
-use sgf_gamedata::body_effects::BodyEffect;
 use sgf_gamedata::condition::{Comparison, Condition};
 use sgf_gamedata::construction::Effect;
 use sgf_gamedata::construction::layout::{Plan, lay_out};
+use sgf_gamedata::generate::body_effects::BodyEffect;
+use sgf_gamedata::initializers::structure_spawns::WrittenPlace;
 use sgf_gamedata::install::script::Range;
-use sgf_gamedata::structure_spawns::WrittenPlace;
 
 const VARIABLES: (&str, &str) = ("common/scripted_variables/00_fx.txt", "@local = 2\n");
 

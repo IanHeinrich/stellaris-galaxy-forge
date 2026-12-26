@@ -13,8 +13,8 @@ use sgf_core::cst::Node;
 use ts_rs::TS;
 
 use crate::GameData;
+use crate::choices::planet_views::ModifierView;
 use crate::install::walk::{self, Branch, Called, Flow, Followed, Script, Statement, Visitor};
-use crate::planet_views::ModifierView;
 use crate::registries::static_modifiers::StaticModifierDef;
 use crate::scripts::ScriptIndex;
 use crate::scripts::scope::{FlagVerb, planet_flag};

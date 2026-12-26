@@ -3,7 +3,7 @@
 use serde_json::json;
 use sgf_core::projections::galaxy::SystemNode;
 use sgf_core::views::{EditResult, ErrorKind};
-use sgf_gamedata::multi_star::{Arrangement, StarType};
+use sgf_gamedata::generate::multi_star::{Arrangement, StarType};
 use sgf_gamedata::views::StarClassView;
 
 use crate::common;

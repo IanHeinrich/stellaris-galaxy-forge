@@ -8,11 +8,11 @@ use sgf_core::cst::Node;
 
 use crate::Diagnostic;
 use crate::condition::Condition;
+use crate::empires::requirements::{Holding, Requirement};
 use crate::install::layers::Layout;
 use crate::install::script::{Def, Variables};
 use crate::registries::council_positions::CIVICS_DIR;
 use crate::registries::registry::{self, FromDef, InOrder};
-use crate::requirements::{Holding, Requirement};
 
 pub type Civics = InOrder<CivicDef>;
 

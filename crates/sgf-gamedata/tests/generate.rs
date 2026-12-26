@@ -10,9 +10,9 @@ use sgf_core::ops::{BeltSpec, BodyKind, BodySpec, Op, SystemSpec};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
 use sgf_gamedata::generate::generate;
+use sgf_gamedata::generate::layouts::plain_initializers;
+use sgf_gamedata::generate::naming::pick_unused;
 use sgf_gamedata::install::script::Range;
-use sgf_gamedata::layouts::plain_initializers;
-use sgf_gamedata::naming::pick_unused;
 
 use common::generate::{SEEDS, hand_written, specs, within};
 use common::{ABUNDANCE, INSTALL, SPOT};

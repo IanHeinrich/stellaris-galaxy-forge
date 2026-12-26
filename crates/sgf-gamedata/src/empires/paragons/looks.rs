@@ -9,7 +9,7 @@ use sgf_core::views::leader_roster::{NewSpecies, ParagonSpecies};
 use super::ParagonRefusal;
 use super::read::{Made, Portrait, Species};
 use crate::GameData;
-use crate::leader_faces::BOTH_GENDERS;
+use crate::empires::leader_faces::BOTH_GENDERS;
 use crate::registries::portrait_sets;
 use crate::rng::Rng;
 

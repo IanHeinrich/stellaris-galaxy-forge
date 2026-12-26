@@ -410,7 +410,7 @@ fn territories(
 }
 
 /// The bodies the scenario's initializers colonise, in the order
-/// [`crate::details`] lists a system's planets.
+/// [`crate::initializers::details`] lists a system's planets.
 fn colonies(
     gd: &GameData,
     systems: &[ScenarioSystem<'_>],
