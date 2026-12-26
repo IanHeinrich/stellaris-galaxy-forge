@@ -5,11 +5,11 @@ import { hasStatedRows } from "../../../../lib/details/spawnFacts";
 import { displayName } from "../../../../lib/names";
 import { fileName, normalise } from "../../../../lib/paths";
 import { kindLabel } from "../../../../lib/special";
+import { applySymmetric } from "../../../../store/editorEdits";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../../initializerEntry";
-import { useApplySymmetricOp } from "../../../useApplyOp";
 import { useNamed } from "../../../useNamed";
 import { TextField } from "../../../EditField";
 import { OpenButton } from "../../../OpenButton";
@@ -25,7 +25,6 @@ import { useInitializerFile } from "./scenario/useInitializerFile";
 /** The initializer's name typed in, for when no game data is loaded to browse. */
 function InitializerField({ system }: { system: SystemNode }) {
   const t = useT();
-  const applyOp = useApplySymmetricOp();
   return (
     <>
       <TextField
@@ -34,7 +33,7 @@ function InitializerField({ system }: { system: SystemNode }) {
         label={t("system.initializer.title")}
         value={system.initializer}
         onCommit={(value) =>
-          applyOp({
+          applySymmetric({
             type: "SetInitializer",
             system: system.id,
             initializer: value.trim() === "" ? null : value.trim(),

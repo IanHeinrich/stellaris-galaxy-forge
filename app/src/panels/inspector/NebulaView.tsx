@@ -4,6 +4,12 @@ import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useCanEdit } from "../../store/fileSessionStore";
 import { useT } from "../../store/languageStore";
+import {
+  removeNebula,
+  setNebulaName,
+  setNebulaRadius,
+  setNebulaTurbulent,
+} from "../../store/nebulaEdits";
 import { NEBULA_RADIUS_INPUT_ID } from "../nebula";
 import { EditBlock, EditRow, TextField, ToggleField } from "../EditField";
 import { Empty, Properties, PropertyRow, Swatch } from "./parts";
@@ -17,12 +23,8 @@ export const TURBULENT: MessageKey = "inspector.nebula.turbulent";
 /** One nebula: where it sits, how wide it is, which systems it holds, and the one way to unmake it. */
 export function NebulaView({ index }: { index: number }) {
   const selectNebula = useEditorStore((s) => s.selectNebula);
-  const setNebulaRadius = useEditorStore((s) => s.setNebulaRadius);
-  const setNebulaName = useEditorStore((s) => s.setNebulaName);
-  const setNebulaTurbulent = useEditorStore((s) => s.setNebulaTurbulent);
   const canSetTurbulence = useCanEdit("nebula_turbulence");
   const jumpTo = useEditorStore((s) => s.jumpTo);
-  const removeNebula = useEditorStore((s) => s.removeNebula);
   const nebulae = useGalaxyStore((s) => s.nebulae);
   const systems = useGalaxyStore((s) => s.systems);
   const nebula = nebulae[index];

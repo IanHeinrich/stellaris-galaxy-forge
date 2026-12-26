@@ -23,7 +23,7 @@ import {
   type MegastructureFits,
 } from "../lib/megastructures/megastructureFits";
 import { ALL_FINISHED } from "../lib/megastructures/ringWorldAdd";
-import { useEditorStore } from "./editorStore";
+import { runAnswered } from "./editorEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
 import { megastructureEntry, useInspectorStore } from "./inspectorStore";
@@ -230,8 +230,9 @@ export const useMegastructureAddStore = create<MegastructureAddState>((set, get)
     const { prompt, ringStages, ringClear } = get();
     if (prompt === null) return false;
     set(closed());
-    const editor = useEditorStore.getState();
-    const added = await editor.addRingWorld(prompt.system, kind, ringStages, ringClear);
+    const added = await runAnswered(() =>
+      ipc.addRingWorld(prompt.system, kind, [...ringStages], ringClear),
+    );
     if (added === null) return false;
     set({ last: stage });
     return true;
@@ -244,7 +245,7 @@ export const useMegastructureAddStore = create<MegastructureAddState>((set, get)
     const { system, spot } = prompt;
     const data = useGameDataStore.getState();
     if (data.megastructureTypes.get(kind)?.habitat === true && spot.kind === "body") {
-      const habitat = await useEditorStore.getState().addHabitat(system, spot.body, kind);
+      const habitat = await runAnswered(() => ipc.addHabitat(system, spot.body, kind));
       if (habitat === null) return false;
       set({ last: stage });
       useSceneStore.getState().showBody(system, habitat.planets[0]);
@@ -256,8 +257,9 @@ export const useMegastructureAddStore = create<MegastructureAddState>((set, get)
       return false;
     }
     const moons = hostMoonsSent(hostMoonsOf(fits, kind), keepMoonsOf, kind);
-    const editor = useEditorStore.getState();
-    const added = await editor.addMegastructure(system, kind, at, keepPlanet, moons);
+    const added = await runAnswered(() =>
+      ipc.addMegastructure(system, kind, at, keepPlanet, moons),
+    );
     if (added === null) return false;
     set({ last: stage });
     useMapChromeStore.getState().showSceneLayer("megastructures");

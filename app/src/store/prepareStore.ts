@@ -12,6 +12,7 @@ import type { RowChoice } from "../generated/RowChoice";
 import type { ScenarioProfile } from "../generated/ScenarioProfile";
 import type { Outcome } from "../lib/scenario/prepareCopy";
 import { newSeed } from "../lib/random";
+import { runAnswered } from "./editorEdits";
 import { useEditorStore } from "./editorStore";
 import { documentCapabilities } from "../lib/capabilities";
 import { getPaintLayer, useFileSessionStore, type FileSessionState } from "./fileSessionStore";
@@ -405,8 +406,10 @@ export const usePrepareStore = create<PrepareState>((set, get) => ({
     set({ applying: true });
     let done: { seq: number; changes: number } | null = null;
     try {
-      done = await useEditorStore.getState().prepareForNewGame(rowChoices(choices), get().options);
-      if (done === null) return false;
+      const { options } = get();
+      const prepared = await runAnswered(() => ipc.prepareApply(rowChoices(choices), options));
+      if (prepared === null) return false;
+      done = { seq: prepared.edit.entry.seq, changes: prepared.changes };
       set({
         applied: {
           preset: presetOf(choices, currentProfile()),

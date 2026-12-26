@@ -32,9 +32,13 @@ import { useInitializerBrowserStore } from "./initializerBrowserStore";
 import { refKey, useInspectorStore, type Entry } from "./inspectorStore";
 import { useLayoutStore } from "./layoutStore";
 import { useMapChromeStore } from "./mapChromeStore";
+import { moveNebula, setNebulaRadius } from "./nebulaEdits";
 import { showOpenScreen, useOpenScreenStore } from "./openScreenStore";
 import { bodiesCanCopy, pastesInto, pointerPlacement, usePlanetMoveStore } from "./planetMoveStore";
+import { nudgeSelection } from "./positionEdits";
+import { deleteSelection } from "./removalEdits";
 import { canEnterSystem, currentBarMode, sceneSystem, useSceneStore } from "./sceneStore";
+import { placePendingShape } from "./shapeEdits";
 import { nudgeBody } from "./systemGeometry";
 import { giveMarkedSystems } from "./systemHandover";
 import { symmetryAllowed, toolAllowed, useToolStore } from "./toolStore";
@@ -105,10 +109,10 @@ function enterSelectedSystem(): boolean {
  * Enter in the Shape tool: places the pending shape while the map or the shape's options have
  * focus, so Enter after Shuffle still places. True when it did.
  */
-function placePendingShape(): boolean {
+function placeShape(): boolean {
   if (useToolStore.getState().pendingShape === null) return false;
   if (!mapHasFocus() && !shapeOptionsHaveFocus()) return false;
-  void useEditorStore.getState().placePendingShape();
+  void placePendingShape();
   return true;
 }
 
@@ -145,7 +149,7 @@ export function resizeNebula(step: number): boolean {
   const index = editor.selectedNebula;
   if (index === null) return false;
   const nebula = useGalaxyStore.getState().nebulae[index];
-  if (nebula && nebula.radius + step > 0) void editor.setNebulaRadius(index, nebula.radius + step);
+  if (nebula && nebula.radius + step > 0) void setNebulaRadius(index, nebula.radius + step);
   return true;
 }
 
@@ -177,11 +181,11 @@ export function nudgeSelected(nudge: Nudge): void {
   const editor = useEditorStore.getState();
   const index = editor.selectedNebula;
   if (index === null) {
-    void editor.nudgeSelection(dx, dy);
+    void nudgeSelection(dx, dy);
     return;
   }
   const nebula = useGalaxyStore.getState().nebulae[index];
-  if (nebula) void editor.moveNebula(index, nebula.x + dx, nebula.y + dy);
+  if (nebula) void moveNebula(index, nebula.x + dx, nebula.y + dy);
 }
 
 /** A number key: the layer it switches in the bar shown, on the switch that bar's map reads. */
@@ -197,7 +201,7 @@ export function toggleLayerKey(index: number): void {
 
 /** Removes whatever Delete names for the selection, asking first where the store does. */
 export function deleteSelected(): void {
-  if (barTakesNow("deleteSelection")) void useEditorStore.getState().deleteSelection();
+  if (barTakesNow("deleteSelection")) void deleteSelection();
 }
 
 export function selectAll(): void {
@@ -374,7 +378,7 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
       escape(inInput);
       return false;
     case "deleteSelection":
-      void useEditorStore.getState().deleteSelection();
+      void deleteSelection();
       return true;
     case "selectAll":
       void useEditorStore.getState().selectAll();
@@ -398,7 +402,7 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
       goBack();
       return true;
     case "enterSystem":
-      return placePendingShape() || confirmMarks() || enterSelectedSystem();
+      return placeShape() || confirmMarks() || enterSelectedSystem();
     case "toggleSystemView":
       return toggleSystemView();
     case "undo":

@@ -13,6 +13,11 @@ import { useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useT } from "../../../../../store/languageStore";
+import {
+  addMarauderBases,
+  removeMarauderClan,
+  renumberMarauderClan,
+} from "../../../../../store/marauderEdits";
 import { richMessage } from "../../../../richMessage";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";
@@ -39,9 +44,6 @@ export function MarauderSection({ system }: { system: SystemNode }) {
 
 function Home({ system, clan }: { system: SystemNode; clan: number }) {
   const t = useT();
-  const renumberMarauderClan = useEditorStore((s) => s.renumberMarauderClan);
-  const removeMarauderClan = useEditorStore((s) => s.removeMarauderClan);
-  const addMarauderBases = useEditorStore((s) => s.addMarauderBases);
   const select = useEditorStore((s) => s.select);
   const systems = useGalaxyStore((s) => s.systems);
   const bases = basesBeside(system, systems);

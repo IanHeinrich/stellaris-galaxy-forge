@@ -17,6 +17,7 @@ import {
   bypassesOf,
 } from "../../../../lib/scenario/scenarioBypasses";
 import { displayName } from "../../../../lib/names";
+import { applySymmetric } from "../../../../store/editorEdits";
 import { useShownBypasses } from "../../../../store/bypassSelectors";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useEditorStore } from "../../../../store/editorStore";
@@ -27,7 +28,6 @@ import { missingName, useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 import { useInspectorStore, wormholeEntry } from "../../../../store/inspectorStore";
-import { useApplySymmetricOp } from "../../../useApplyOp";
 import { Chip, Icon, SourceChip } from "../../../parts";
 import { DrillLink, DrillRow, Empty, MoreButton, Section } from "../../parts";
 
@@ -85,7 +85,6 @@ function LaneRow({
  */
 function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) {
   const t = useT();
-  const applyOp = useApplySymmetricOp();
   if (missing) return <span />;
   return (
     <button
@@ -95,7 +94,7 @@ function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) 
       title={t("system.lanes.cut", { id: String(b) })}
       onClick={(e) => {
         e.stopPropagation();
-        void applyOp({ type: "RemoveLane", a, b });
+        void applySymmetric({ type: "RemoveLane", a, b });
       }}
     >
       ✂
@@ -106,7 +105,6 @@ function CutLane({ a, b, missing }: { a: number; b: number; missing: boolean }) 
 /** A pair the scenario forbids a generated lane between, and the way to allow it again. */
 function PreventedRow({ system, other }: { system: number; other: number }) {
   const t = useT();
-  const applyOp = useApplySymmetricOp();
   const name = useSystemName(other);
   return (
     <LaneRow className="ins-prevented" name={name}>
@@ -115,7 +113,7 @@ function PreventedRow({ system, other }: { system: number; other: number }) {
         type="button"
         className="link"
         title={t("system.lanes.allow_title", { a: String(system), b: String(other) })}
-        onClick={() => applyOp({ type: "AllowLane", a: system, b: other })}
+        onClick={() => applySymmetric({ type: "AllowLane", a: system, b: other })}
       >
         {t("system.lanes.allow")}
       </button>

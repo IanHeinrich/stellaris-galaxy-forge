@@ -7,6 +7,7 @@ import { recentKey } from "../lib/openRows";
 import { backupRow, campaignSave, detail, saveMeta, TERRAN } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { later, until } from "../test/wait";
+import { applyOp } from "./editorEdits";
 import { useEditorStore } from "./editorStore";
 import { editResult, OPEN_RESULT, saveResult } from "./fixture";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -375,7 +376,7 @@ describe("restoring the open file", () => {
     const restoring = screen().restore(BACKUP);
     await until(() => expect(mockedIpc.restoreBackup).toHaveBeenCalled());
     mockedIpc.applyOp.mockClear();
-    const { applyOp, undo, redo, undoTo, redoTo } = useEditorStore.getState();
+    const { undo, redo, undoTo, redoTo } = useEditorStore.getState();
     const editing = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     const stepping = [undo(), redo(), undoTo(0), redoTo(9)];
 
@@ -411,7 +412,6 @@ describe("restoring the open file", () => {
     mockedIpc.applyOp.mockClear();
     const landed = later<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
-    const { applyOp } = useEditorStore.getState();
     const first = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     const second = applyOp({ type: "MoveSystem", system: 0, x: 2, y: 2 });
     await until(() => expect(mockedIpc.applyOp).toHaveBeenCalled());
@@ -427,9 +427,7 @@ describe("restoring the open file", () => {
   it("waits for an edit still being applied", async () => {
     const landed = later<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
-    const editing = useEditorStore
-      .getState()
-      .applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    const editing = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     const restoring = screen().restore(BACKUP);
     await until(() => expect(session().saving).toBe(true));
     await new Promise((resolve) => setTimeout(resolve));
@@ -445,9 +443,7 @@ describe("restoring the open file", () => {
   it("is not tried once another document was opened while it waited for an edit", async () => {
     const landed = later<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
-    const editing = useEditorStore
-      .getState()
-      .applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    const editing = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     const restoring = screen().restore(BACKUP);
     await until(() => expect(session().saving).toBe(true));
     useIssuesStore.getState().load([]);

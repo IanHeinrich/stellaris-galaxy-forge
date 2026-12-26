@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { run } from "./commands";
 import { editor, openFixtureSave, openFixtureScenario, sessionError } from "./editorFixture";
-import { canDelete, deletableSelection, useEditorStore } from "./editorStore";
+import { useEditorStore } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { SCENARIO_RESULT, SYSTEMS, editResult, node } from "./fixture";
-import { DEFAULT_SYSTEM_HEIGHT } from "../generated/constants";
+import { canDelete, deletableSelection, deleteSelection, removeSystems } from "./removalEdits";
+import { addSystemAt } from "./systemAddEdits";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { described } from "../test/builders";
@@ -19,7 +20,7 @@ describe("adding and removing systems", () => {
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ delta: { systems: [added] } }));
     mockedIpc.getSystem.mockResolvedValueOnce({ system: added, neighbours: [], nebula: null });
 
-    await editor().addSystemAt(-120, 45);
+    await addSystemAt(-120, 45);
 
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "AddSystem",
@@ -52,7 +53,7 @@ describe("adding and removing systems", () => {
       if (state.selection !== prev.selection) selected.push(state.selection);
     });
 
-    await Promise.all([editor().addSystemAt(-120, 45), editor().addSystemAt(200, 200)]);
+    await Promise.all([addSystemAt(-120, 45), addSystemAt(200, 200)]);
     unsubscribe();
 
     expect(selected).toEqual([[10], [9]]);
@@ -63,7 +64,7 @@ describe("adding and removing systems", () => {
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ delta: { systems: [added] } }));
     mockedIpc.getSystem.mockResolvedValueOnce({ system: added, neighbours: [], nebula: null });
 
-    expect(await editor().addSystemAt(10, -4, "empire_init_01", 1)).toBe(true);
+    expect(await addSystemAt(10, -4, "empire_init_01", 1)).toBe(true);
 
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "AddSystem",
@@ -84,7 +85,7 @@ describe("adding and removing systems", () => {
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ delta: { systems: [added] } }));
     mockedIpc.getSystem.mockResolvedValueOnce({ system: added, neighbours: [], nebula: null });
 
-    expect(await editor().addSystemAt(10, -4, "empire_init_01", 1)).toBe(true);
+    expect(await addSystemAt(10, -4, "empire_init_01", 1)).toBe(true);
 
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
@@ -101,7 +102,7 @@ describe("adding and removing systems", () => {
 
     mockedIpc.applyOp.mockClear();
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ delta: { systems: [added] } }));
-    await editor().addSystemAt(10, -4, null, null);
+    await addSystemAt(10, -4, null, null);
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
   });
 
@@ -111,7 +112,7 @@ describe("adding and removing systems", () => {
       message: detail("a save cannot add systems"),
     });
 
-    await editor().addSystemAt(1, 2);
+    await addSystemAt(1, 2);
 
     expect(editor().selection).toEqual([]);
     expect(sessionError()).toBe("a save cannot add systems");
@@ -124,7 +125,7 @@ describe("adding and removing systems", () => {
   ])("removeSystems asks about %i and sends nothing when declined", async (id, question) => {
     mockedIpc.confirm.mockResolvedValueOnce(false);
 
-    await editor().removeSystems([id]);
+    await removeSystems([id]);
 
     expect(mockedIpc.confirm).toHaveBeenCalledWith(
       question,
@@ -145,7 +146,7 @@ describe("adding and removing systems", () => {
       editResult({ delta: { systems: neighbours, removed: [1] } }),
     );
 
-    await editor().removeSystems([1]);
+    await removeSystems([1]);
 
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "RemoveSystem", system: 1 });
     expect(useGalaxyStore.getState().systems.has(1)).toBe(false);
@@ -156,7 +157,7 @@ describe("adding and removing systems", () => {
   });
 
   it("removeSystems of an unknown id asks nothing", async () => {
-    await editor().removeSystems([99]);
+    await removeSystems([99]);
 
     expect(mockedIpc.confirm).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
@@ -207,90 +208,8 @@ describe("deleting a selection of systems", () => {
     await openFixtureSave();
     await editor().setSelection([0, 1], "replace");
     expect(canDelete(editor())).toBe(false);
-    await editor().deleteSelection();
+    await deleteSelection();
     expect(mockedIpc.confirm).not.toHaveBeenCalled();
-    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
-  });
-});
-
-describe("system heights", () => {
-  /** Systems 0, 1 and 2 of the save: flat with no height key, 50 above the plane, 20 below it. */
-  async function withHeights(): Promise<void> {
-    await openFixtureSave();
-    useGalaxyStore.getState().applyDelta({
-      systems: [
-        SYSTEMS[0],
-        { ...SYSTEMS[1], height: DEFAULT_SYSTEM_HEIGHT + 50 },
-        { ...SYSTEMS[2], height: DEFAULT_SYSTEM_HEIGHT - 20 },
-      ],
-    });
-    await editor().setSelection([0, 1, 2], "replace");
-  }
-
-  /** The heights the one op sent wrote, as `[id, absolute height]` pairs. */
-  function sentHeights(): Array<[number, number]> {
-    expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
-    const op = mockedIpc.applyOp.mock.calls[0][0];
-    if (op.type !== "SetSystemHeights") throw new Error(`sent ${op.type}`);
-    return op.heights.map((h): [number, number] => [h.system, h.height ?? Number.NaN]);
-  }
-
-  function expectHeights(expected: Array<[number, number]>): void {
-    const sent = sentHeights();
-    expect(sent.map(([id]) => id)).toEqual(expected.map(([id]) => id));
-    sent.forEach(([, height], i) => expect(height).toBeCloseTo(expected[i][1], 5));
-  }
-
-  beforeEach(withHeights);
-
-  it.each([
-    ["to a shown height, written absolute", 0, 30, DEFAULT_SYSTEM_HEIGHT + 30],
-    ["back on the plane with the game's default height", 1, 0, DEFAULT_SYSTEM_HEIGHT],
-  ])("sets one system %s", async (_case, id, shown, written) => {
-    await editor().setSystemHeight(id, shown);
-    expectHeights([[id, written]]);
-  });
-
-  it("sends nothing for a height a system already has", async () => {
-    expect(await editor().setSystemHeight(0, 0)).toBe(false);
-    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
-  });
-
-  it("sets every selected system to one height in one op, leaving out the ones already there", async () => {
-    await editor().setSelectedHeights("set", 50);
-    expectHeights([
-      [0, DEFAULT_SYSTEM_HEIGHT + 50],
-      [2, DEFAULT_SYSTEM_HEIGHT + 50],
-    ]);
-  });
-
-  it("raises and lowers each selected system from its own height, a missing one from flat", async () => {
-    await editor().setSelectedHeights("raise", 10);
-    expectHeights([
-      [0, DEFAULT_SYSTEM_HEIGHT + 10],
-      [1, DEFAULT_SYSTEM_HEIGHT + 60],
-      [2, DEFAULT_SYSTEM_HEIGHT - 10],
-    ]);
-
-    await withHeights();
-    await editor().setSelectedHeights("lower", 5);
-    expectHeights([
-      [0, DEFAULT_SYSTEM_HEIGHT - 5],
-      [1, DEFAULT_SYSTEM_HEIGHT + 45],
-      [2, DEFAULT_SYSTEM_HEIGHT - 25],
-    ]);
-  });
-
-  it("flattens only the selected systems off the plane, in one op", async () => {
-    await editor().flattenSelected();
-    expectHeights([
-      [1, DEFAULT_SYSTEM_HEIGHT],
-      [2, DEFAULT_SYSTEM_HEIGHT],
-    ]);
-
-    await withHeights();
-    await editor().setSelection([0], "replace");
-    expect(await editor().flattenSelected()).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 });

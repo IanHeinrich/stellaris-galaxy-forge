@@ -4,6 +4,7 @@ import {
   USE_NEAREST_LABEL,
 } from "../../../lib/scenario/feLinks";
 import { useSystemNames } from "../../../store/browserRows";
+import { resetFeLinks, setFeZone } from "../../../store/feZoneEdits";
 import { useT } from "../../../store/languageStore";
 import { useEditorStore } from "../../../store/editorStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
@@ -21,9 +22,7 @@ export function FeZoneMenu({
   frame: Frame;
 }) {
   const t = useT();
-  const setFeZone = useEditorStore((s) => s.setFeZone);
   const select = useEditorStore((s) => s.select);
-  const resetFeLinks = useEditorStore((s) => s.resetFeLinks);
   const systems = useGalaxyStore((s) => s.systems);
   const { selected, selectedName } = useSelected();
   const linkItem = useZoneLink();

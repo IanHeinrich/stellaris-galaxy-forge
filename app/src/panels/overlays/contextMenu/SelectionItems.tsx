@@ -9,6 +9,13 @@ import {
 } from "../../../lib/selectionCopy";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
+import {
+  connectSelected,
+  connectSelectedMesh,
+  cutLanesBetweenSelected,
+  isolateSelected,
+  resetSelectedLaneLengths,
+} from "../../../store/laneEdits";
 import { useT } from "../../../store/languageStore";
 import {
   ArrangeButton,
@@ -30,10 +37,6 @@ import { LaneDensitySlider, LaneIslandsCheckbox } from "../../LaneDensitySlider"
 export function SelectionItems({ dismiss }: { dismiss: () => void }) {
   const t = useT();
   const selection = useEditorStore((s) => s.selection);
-  const connectSelected = useEditorStore((s) => s.connectSelected);
-  const cutLanesBetweenSelected = useEditorStore((s) => s.cutLanesBetweenSelected);
-  const isolateSelected = useEditorStore((s) => s.isolateSelected);
-  const resetSelectedLaneLengths = useEditorStore((s) => s.resetSelectedLaneLengths);
   const canCreate = useCanEdit("create_systems");
   const lanes = useBulkLanes();
   const deletion = useSelectionDeletion();
@@ -88,7 +91,6 @@ export function SelectionItems({ dismiss }: { dismiss: () => void }) {
 /** Link nearby, under the Lane density it links at, previewing its lanes while hovered or focused. */
 function NearbyRow({ dismiss }: { dismiss: () => void }) {
   const t = useT();
-  const connectSelectedMesh = useEditorStore((s) => s.connectSelectedMesh);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const previewing = hovered || focused;

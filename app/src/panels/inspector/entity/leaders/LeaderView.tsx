@@ -20,6 +20,7 @@ import { removeLeaderTraitOp } from "../../../../lib/leaders/leaderTraits";
 import { leaderName } from "../../../../lib/names";
 import { useCountryName } from "../../../../store/browserRows";
 import { openCountry } from "../../../../store/commands";
+import { applyOp } from "../../../../store/editorEdits";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
@@ -29,7 +30,6 @@ import { useLeaderEditsStore } from "../../../../store/leaderEdits";
 import type { TraitTarget } from "../../../../store/traitPickerStore";
 import { EditBlock, EditKey, EditNote, EditRow, TextField } from "../../../EditField";
 import { Chip, Icon } from "../../../parts";
-import { useApplyOp } from "../../../useApplyOp";
 import { useOpCheck } from "../../../useOpCheck";
 import { EmpireField } from "../../EmpireField";
 import { Empty, LinkRow, PageHead, Properties, PropertyRow } from "../../parts";
@@ -96,7 +96,6 @@ function useMovable(leader: LeaderData): boolean {
 /** The empire a leader works for, as a field that moves them to another. */
 function EmpireRow({ leader, country }: { leader: number; country: number }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const empires = useEveryEmpire().filter((empire) => empire.id !== country);
   const name = useCountryName(country) ?? `#${country}`;
   const node = useGalaxyStore((s) => s.countries.get(country));
@@ -120,7 +119,6 @@ function EmpireRow({ leader, country }: { leader: number; country: number }) {
  */
 function Fields({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const send = (op: Op | null) => {
     if (op !== null) applyOp(op);
   };
@@ -178,7 +176,6 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
 /** A leader's traits; where the save takes trait edits, each with its remove button, and Add trait. */
 function Traits({ leader, country }: { leader: LeaderData; country: number }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const editable = useCanEdit("leader_traits");
   const empire = useEmpireKind(country);
   const views = useGameDataStore((s) => s.leaderTraits);

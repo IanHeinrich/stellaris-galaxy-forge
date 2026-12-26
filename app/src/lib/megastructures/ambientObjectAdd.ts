@@ -73,9 +73,23 @@ export function ambientObjectsUnread(why: string): string {
   return t("edits.ambient.unread", { why });
 }
 
-/** The keys of `entries` whose name another of them shares, which show their key to tell them apart. */
-export function sharedNameKeys(entries: readonly AmbientObjectView[]): ReadonlySet<string> {
-  const counts = new Map<string, number>();
-  for (const v of entries) counts.set(v.name, (counts.get(v.name) ?? 0) + 1);
-  return new Set(entries.filter((v) => (counts.get(v.name) ?? 0) > 1).map((v) => v.key));
+/**
+ * What tells each of `entries` apart from the others of its name, by key, beside the key itself:
+ * what the game does with it where no two of the name share that, else null. An object whose name
+ * no other shares has no entry.
+ */
+export function namesakes(
+  entries: readonly AmbientObjectView[],
+): ReadonlyMap<string, string | null> {
+  const byName = new Map<string, AmbientObjectView[]>();
+  for (const v of entries) byName.set(v.name, [...(byName.get(v.name) ?? []), v]);
+  return new Map(
+    [...byName.values()]
+      .filter((same) => same.length > 1)
+      .flatMap((same) => {
+        const lines = same.map((v) => inGameLines(v).join(" · "));
+        const apart = new Set(lines).size === same.length;
+        return same.map((v, i) => [v.key, apart ? lines[i] : null] as const);
+      }),
+  );
 }

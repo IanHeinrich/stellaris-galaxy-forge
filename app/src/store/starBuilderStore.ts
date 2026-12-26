@@ -3,11 +3,11 @@ import type { Arrangement } from "../generated/Arrangement";
 import type { StarType } from "../generated/StarType";
 import type { Pt } from "../lib/geometry/pt";
 import { arrangementOf, fitSlots } from "../lib/multiStar";
-import { useEditorStore } from "./editorStore";
 import { useGeneratorStore } from "./generatorStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, prefField } from "./prefs";
 import { useSpecialPickerStore } from "./specialPickerStore";
+import { addBuiltSystemAt } from "./systemAddEdits";
 
 /** The arrangement and stars the builder was left with. */
 interface LastBuilt {
@@ -186,14 +186,12 @@ export const useStarBuilderStore = create<StarBuilderState>((set, get) => {
         return false;
       }
       const join = useSpecialPickerStore.getState().join;
-      const added = await useEditorStore
-        .getState()
-        .addBuiltSystemAt(
-          at.x,
-          at.y,
-          { layout: arrangement.layout, stars: slots, starClass, planets: !noPlanets },
-          join,
-        );
+      const added = await addBuiltSystemAt(
+        at.x,
+        at.y,
+        { layout: arrangement.layout, stars: slots, starClass, planets: !noPlanets },
+        join,
+      );
       if (!added) return false;
       get().close();
       return true;

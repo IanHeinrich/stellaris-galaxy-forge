@@ -1,5 +1,5 @@
+/** Deleting what is selected, or systems by id, once the user confirms. */
 import { confirm } from "@tauri-apps/plugin-dialog";
-import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import type { Capabilities } from "../generated/Capabilities";
 import type { Op } from "../generated/Op";
@@ -9,57 +9,89 @@ import { documentCapabilities } from "../lib/capabilities";
 import { deleteQuestion, deleteSystemOp } from "../lib/details/systemRemoval";
 import { PairSet } from "../lib/geometry/pairs";
 import { msg, t, type MessageRef } from "../lib/i18n";
-import { refuseOr, systems, withTrackedSystems, type RunEdit } from "./editorEdits";
-import type { Deletable, EditorState } from "./editorStore";
+import {
+  applyOp,
+  applySymmetric,
+  refused,
+  runEdit,
+  systems,
+  withTrackedSystems,
+} from "./editorEdits";
+import { useEditorStore, type EditorState, type LaneRef } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
+import { removeNebula } from "./nebulaEdits";
 import { symmetricIds } from "./symmetricEdits";
 
-type RemoveActions = Pick<EditorState, "removeSystems" | "deleteMegastructure" | "deleteRingWorld">;
+/**
+ * What Delete removes: the selected nebula, the selected lane, the selected systems, the
+ * systems of the selection a save added this session, or one system the save already had.
+ */
+export type Deletable =
+  | { kind: "nebula"; index: number }
+  | { kind: "lane"; lane: LaneRef }
+  | { kind: "systems"; ids: number[] }
+  | { kind: "added"; ids: number[] }
+  | { kind: "held"; ids: number[] };
 
-export function removeActions(
-  _set: StoreApi<EditorState>["setState"],
-  _get: StoreApi<EditorState>["getState"],
-  runEdit: RunEdit,
-): RemoveActions {
-  return {
-    async removeSystems(ids) {
-      const target = deletableSystems(ids.filter((id) => systems().has(id)));
-      if (target === null) return false;
-      const held = target.kind === "held";
-      const save = target.kind !== "systems";
-      const chosen = save ? target.ids : symmetricIds(target.ids);
-      const one = held || (ids.length === 1 && chosen.length === 1);
-      return withTrackedSystems(chosen, async (tracked) => {
-        const described = held ? await describedAs(deleteSystemOp(chosen[0])) : null;
-        return refuseOr(described?.refusal ?? null, async () => {
-          const said = described?.question ?? null;
-          if (!(await confirm(...question(chosen, save, one, said)))) return false;
-          const description = msg("ops.deleted", {
-            what: msg("counts.system", { n: chosen.length }),
-          });
-          const result = await runEdit(async () => {
-            const now = tracked.flatMap((t) => t.id ?? []);
-            if (now.length === 0) return null;
-            if (held) return ipc.applyOp(deleteSystemOp(now[0]));
-            if (one) return ipc.applyOp({ type: "RemoveSystem", system: now[0] });
-            return save ? ipc.removeAddedSystems(now) : ipc.applyOp(removeAll(now, description));
-          });
-          return result !== null;
-        });
+/** Removes what `deletableSelection` names, asking first for a nebula or systems. */
+export async function deleteSelection(): Promise<boolean> {
+  const { selection, selectedLane, selectedNebula } = useEditorStore.getState();
+  const target = deletableSelection({ selection, selectedLane, selectedNebula });
+  if (target === null) return false;
+  switch (target.kind) {
+    case "nebula":
+      return removeNebula(target.index);
+    case "systems":
+    case "added":
+    case "held":
+      return removeSystems(selection);
+    case "lane": {
+      const { a, b } = target.lane;
+      return applySymmetric(
+        { type: "RemoveLane", a, b },
+        { select: () => ({ gone: "selectedLane" }) },
+      );
+    }
+  }
+}
+
+/**
+ * Removes what `deletableSystems` takes of `ids` and every lane touching them in one edit, once
+ * the user has confirmed: under the global symmetry their counterparts too, and on a save the
+ * ones it added, which the core alone checks when the edit runs. One system a save already had
+ * is asked about only once the core would delete it, and its refusal shown. The ids are
+ * followed through the edits queued before it.
+ */
+export async function removeSystems(ids: readonly number[]): Promise<boolean> {
+  const target = deletableSystems(ids.filter((id) => systems().has(id)));
+  if (target === null) return false;
+  const held = target.kind === "held";
+  const save = target.kind !== "systems";
+  const chosen = save ? target.ids : symmetricIds(target.ids);
+  const one = held || (ids.length === 1 && chosen.length === 1);
+  return withTrackedSystems(chosen, async (tracked) => {
+    const described = held ? await describedAs(deleteSystemOp(chosen[0])) : null;
+    if (refused(described?.refusal ?? null)) return false;
+    const said = described?.question ?? null;
+    if (!(await confirm(...question(chosen, save, one, said)))) return false;
+    const now = () => tracked.flatMap((t) => t.id ?? []);
+    if (save && !one) {
+      const removed = await runEdit(async () => {
+        const left = now();
+        return left.length === 0 ? null : ipc.removeAddedSystems(left);
       });
-    },
-
-    async deleteMegastructure(megastructure) {
-      const result = await runEdit(() => ipc.deleteMegastructure(megastructure));
-      return result !== null;
-    },
-
-    async deleteRingWorld(system) {
-      const result = await runEdit(() => ipc.deleteRingWorld(system));
-      return result !== null;
-    },
-  };
+      return removed !== null;
+    }
+    const what = msg("counts.system", { n: chosen.length });
+    return applyOp(() => {
+      const left = now();
+      if (left.length === 0) return null;
+      if (held) return deleteSystemOp(left[0]);
+      if (one) return { type: "RemoveSystem", system: left[0] };
+      return removeAll(left, msg("ops.deleted", { what }));
+    });
+  });
 }
 
 /**

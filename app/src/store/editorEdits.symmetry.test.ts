@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { applySymmetric } from "./editorEdits";
 import { editor } from "./editorFixture";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { SCENARIO_RESULT } from "./fixture";
 import { mockedIpc } from "../test/ipc";
+import { nudgeSelection } from "./positionEdits";
+import { removeSystems } from "./removalEdits";
 import {
   FIRST_FREE,
   MIRROR_X,
@@ -16,13 +19,14 @@ import {
   sent,
   sym,
 } from "./symmetryFixture";
+import { addSystemAt } from "./systemAddEdits";
 import { described } from "../test/builders";
 
 beforeEach(openPlaced);
 
 describe("with symmetry off", () => {
   it("sends every single edit as it was asked for", async () => {
-    await editor().addSystemAt(150, 60);
+    await addSystemAt(150, 60);
     expect(sent()).toEqual({
       type: "AddSystem",
       system: null,
@@ -34,11 +38,11 @@ describe("with symmetry off", () => {
       spawn_script: null,
     });
     await editor().setSelection([10], "replace");
-    await editor().nudgeSelection(5, 3);
+    await nudgeSelection(5, 3);
     expect(sent()).toEqual({ type: "MoveSystem", system: 10, x: 105, y: 53 });
-    await editor().applySymmetric({ type: "AddLane", a: 10, b: 12, bridge: false });
+    await applySymmetric({ type: "AddLane", a: 10, b: 12, bridge: false });
     expect(sent()).toEqual({ type: "AddLane", a: 10, b: 12, bridge: false });
-    await editor().removeSystems([10]);
+    await removeSystems([10]);
     expect(sent()).toEqual({ type: "RemoveSystem", system: 10 });
   });
 });
@@ -46,7 +50,7 @@ describe("with symmetry off", () => {
 describe("adding a system under symmetry", () => {
   it("adds one at each image, carrying the same initializer and spawn weight, as one edit", async () => {
     sym(MIRROR_X);
-    await editor().addSystemAt(150, 60, "init_twin", 1);
+    await addSystemAt(150, 60, "init_twin", 1);
     const carried = { initializer: "init_twin", spawn_weight: 1 };
     expect(sent()).toEqual({
       type: "Batch",
@@ -60,7 +64,7 @@ describe("adding a system under symmetry", () => {
     });
 
     sym(QUARTER);
-    await editor().addSystemAt(200, 100);
+    await addSystemAt(200, 100);
     expect(sent()).toEqual({
       type: "Batch",
       description: described("Added 4 systems"),
@@ -80,20 +84,20 @@ describe("adding a system under symmetry", () => {
 
   it("adds one system alone where its images would land on it, on the axis or at the centre", async () => {
     sym(MIRROR_X);
-    await editor().addSystemAt(150, 0.2);
+    await addSystemAt(150, 0.2);
     expect(sent()).toMatchObject({ type: "AddSystem", x: 150, y: 0.2 });
     sym(QUARTER);
-    await editor().addSystemAt(0.1, 0.1);
+    await addSystemAt(0.1, 0.1);
     expect(sent()).toMatchObject({ type: "AddSystem", x: 0.1, y: 0.1 });
   });
 
   it("adds no copy where a system already stands, so a missing partner is added alone", async () => {
     sym(MIRROR_X);
-    await editor().addSystemAt(150, -80);
+    await addSystemAt(150, -80);
     expect(sent()).toMatchObject({ type: "AddSystem", x: 150, y: -80 });
 
     sym(QUARTER);
-    await editor().addSystemAt(-80, 150);
+    await addSystemAt(-80, 150);
     expect(sent()).toEqual({
       type: "Batch",
       description: described("Added 3 systems"),
@@ -115,7 +119,7 @@ describe("adding a system under symmetry", () => {
     await useFileSessionStore.getState().openScenario(SCENARIO_RESULT.path, "paint_a_galaxy");
     useGalaxyStore.getState().applyDelta({ systems: PLACED });
     sym(MIRROR_X);
-    await editor().addSystemAt(150, 60, "init_twin", 1);
+    await addSystemAt(150, 60, "init_twin", 1);
     const seat = (random_value: number) => ({
       initializer: "init_twin",
       spawn_script: { paint_a_galaxy: { kind: "enabled" as const, random_value, player: false } },
@@ -140,7 +144,7 @@ describe("moving systems under symmetry", () => {
   it("moves each counterpart by the image of the move, as one edit", async () => {
     sym(MIRROR_X);
     await editor().setSelection([10], "replace");
-    await editor().nudgeSelection(5, 3);
+    await nudgeSelection(5, 3);
     expect(sent()).toEqual({
       type: "Batch",
       description: described("Moved 2 systems"),
@@ -156,7 +160,7 @@ describe("moving systems under symmetry", () => {
     });
 
     sym(QUARTER);
-    await editor().applySymmetric({ type: "MoveSystem", system: 20, x: 310, y: 100 });
+    await applySymmetric({ type: "MoveSystem", system: 20, x: 310, y: 100 });
     expect(sent()).toEqual({
       type: "Batch",
       description: described("Moved 4 systems"),
@@ -177,7 +181,7 @@ describe("moving systems under symmetry", () => {
   it("moves a counterpart already moving once, and a system on the axis or alone by itself", async () => {
     sym(MIRROR_X);
     await editor().setSelection([10, 11], "replace");
-    await editor().nudgeSelection(5, 0);
+    await nudgeSelection(5, 0);
     expect(sent()).toEqual({
       type: "MoveSystems",
       moves: [
@@ -186,17 +190,17 @@ describe("moving systems under symmetry", () => {
       ],
     });
     await editor().setSelection([12], "replace");
-    await editor().nudgeSelection(0, 5);
+    await nudgeSelection(0, 5);
     expect(sent()).toEqual({ type: "MoveSystem", system: 12, x: 200, y: 5 });
     await editor().setSelection([13], "replace");
-    await editor().nudgeSelection(1, 1);
+    await nudgeSelection(1, 1);
     expect(sent()).toEqual({ type: "MoveSystem", system: 13, x: 151, y: 81 });
   });
 
   it("moves a selection holding its own quarter turn as one symmetric shape", async () => {
     sym(QUARTER);
     await editor().setSelection([20, 21], "replace");
-    await editor().nudgeSelection(10, 5);
+    await nudgeSelection(10, 5);
     const moves = [
       { system: 20, x: 310, y: 105 },
       { system: 21, x: -105, y: 310 },
@@ -210,7 +214,7 @@ describe("moving systems under symmetry", () => {
     });
 
     const dragged = (order: number[]) =>
-      editor().applySymmetric({
+      applySymmetric({
         type: "MoveSystems",
         moves: order.map((id) => {
           const s = useGalaxyStore.getState().systems.get(id)!;
@@ -233,7 +237,7 @@ describe("deleting systems under symmetry", () => {
   it("deletes the counterparts too, counting them in the question", async () => {
     sym(QUARTER);
     link([20, 0]);
-    await editor().removeSystems([20]);
+    await removeSystems([20]);
     expect(mockedIpc.confirm).toHaveBeenCalledWith("Delete 4 systems and their 1 lane?", {
       title: "Delete systems",
       kind: "warning",
@@ -245,7 +249,7 @@ describe("deleting systems under symmetry", () => {
     });
 
     sym(MIRROR_X);
-    await editor().removeSystems([10, 13]);
+    await removeSystems([10, 13]);
     expect(sent()).toEqual({
       type: "Batch",
       description: described("Deleted 3 systems"),
@@ -255,7 +259,7 @@ describe("deleting systems under symmetry", () => {
 
   it("deletes a system with no counterpart as before", async () => {
     sym(MIRROR_X);
-    await editor().removeSystems([13]);
+    await removeSystems([13]);
     expect(mockedIpc.confirm).toHaveBeenCalledWith("Delete Lone?", expect.anything());
     expect(sent()).toEqual({ type: "RemoveSystem", system: 13 });
   });

@@ -1,8 +1,9 @@
 import { laneLabel } from "../../../lib/names";
 import { useSystemNames } from "../../../store/browserRows";
-import { useEditorStore } from "../../../store/editorStore";
+import { applyOp, applySymmetric } from "../../../store/editorEdits";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
+import { preventLanes } from "../../../store/laneEdits";
 import { useT } from "../../../store/languageStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { MenuFrame, type Frame } from "./MenuFrame";
@@ -17,9 +18,6 @@ export function LaneMenu({
   frame: Frame;
 }) {
   const t = useT();
-  const applyOp = useEditorStore((s) => s.applyOp);
-  const applySymmetric = useEditorStore((s) => s.applySymmetric);
-  const preventLanes = useEditorStore((s) => s.preventLanes);
   const systems = useGalaxyStore((s) => s.systems);
   const canPrevent = useCanEdit("create_systems");
   const { a, b } = target.lane;

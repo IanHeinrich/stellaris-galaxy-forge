@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { editor, openFixtureSave } from "./editorFixture";
+import { nudgeSelection, rotateSelection } from "./positionEdits";
 import { useToolStore } from "./toolStore";
 import { SYSTEMS, editResult } from "./fixture";
 import { mockedIpc } from "../test/ipc";
@@ -20,7 +21,7 @@ describe("rotating the selection", () => {
     await editor().setSelection([0, 3], "replace");
     editor().setRotatePivot({ x: 10, y: 0 });
 
-    expect(await editor().rotateSelection(90)).toBe(true);
+    expect(await rotateSelection(90)).toBe(true);
     expect(sent()).toEqual([
       { type: "RotateSystems", systems: [0, 3], pivot: [10, 0], degrees: 90, nebulae: true },
     ]);
@@ -31,8 +32,8 @@ describe("rotating the selection", () => {
     await editor().setSelection([0, 2], "replace");
     expect(editor().rotatePivot).toBeNull();
 
-    await editor().rotateSelection(90);
-    await editor().rotateSelection(30);
+    await rotateSelection(90);
+    await rotateSelection(30);
     expect(sent()).toEqual([
       { type: "RotateSystems", systems: [0, 2], pivot: [10, 5], degrees: 90, nebulae: true },
       { type: "RotateSystems", systems: [0, 2], pivot: [10, 5], degrees: 30, nebulae: true },
@@ -48,8 +49,8 @@ describe("rotating the selection", () => {
       editResult({ delta: { systems: trio.map((s) => ({ ...s, ...moved(s) })) } }),
     );
 
-    await editor().nudgeSelection(50, 0);
-    await editor().rotateSelection(30);
+    await nudgeSelection(50, 0);
+    await rotateSelection(30);
 
     expect(sent()[1]).toEqual({
       type: "RotateSystems",
@@ -63,9 +64,9 @@ describe("rotating the selection", () => {
   it("asks for the nebulae in the selection's hull unless rotateNebulae is off", async () => {
     await editor().setSelection([0, 3, 4], "replace");
 
-    await editor().rotateSelection(90);
+    await rotateSelection(90);
     editor().setRotateNebulae(false);
-    await editor().rotateSelection(90);
+    await rotateSelection(90);
 
     expect(sent().map((op) => (op as Extract<Op, { type: "RotateSystems" }>).nebulae)).toEqual([
       true,
@@ -85,11 +86,11 @@ describe("rotating the selection", () => {
 
   it("sends nothing for one selected system or a whole number of turns", async () => {
     await editor().select(2);
-    expect(await editor().rotateSelection(90)).toBe(false);
+    expect(await rotateSelection(90)).toBe(false);
 
     await editor().setSelection([0, 3], "replace");
-    expect(await editor().rotateSelection(0)).toBe(false);
-    expect(await editor().rotateSelection(360)).toBe(false);
+    expect(await rotateSelection(0)).toBe(false);
+    expect(await rotateSelection(360)).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 });

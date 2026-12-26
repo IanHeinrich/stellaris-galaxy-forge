@@ -1,17 +1,30 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
-import { DEFAULT_NEBULA_RADIUS, useEditorStore } from "./editorStore";
+import { useEditorStore } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useLayoutStore } from "./layoutStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { OPEN_RESULT, SYSTEMS, editResult, name } from "./fixture";
+import {
+  DEFAULT_NEBULA_RADIUS,
+  addNebulaAt,
+  moveNebula,
+  removeNebula,
+  setNebulaName,
+  setNebulaRadius,
+} from "./nebulaEdits";
+import { deleteSelection } from "./removalEdits";
 import { mockedIpc } from "../test/ipc";
 import { detail } from "../test/builders";
+import { stubPrefs } from "../test/prefs";
 
 const addNebula = mockedIpc.addNebula;
 
-beforeEach(openFixtureSave);
+beforeEach(async () => {
+  stubPrefs();
+  await openFixtureSave();
+});
 
 describe("editing nebulae", () => {
   const cloud = OPEN_RESULT.galaxy.nebulae[0];
@@ -22,7 +35,7 @@ describe("editing nebulae", () => {
       editResult({ delta: { systems: [], nebulae: [moved] } }),
     );
 
-    await editor().moveNebula(0, -20, 30);
+    await moveNebula(0, -20, 30);
 
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "MoveNebula", index: 0, x: -20, y: 30 });
     expect(useGalaxyStore.getState().nebulae[0]).toEqual(moved);
@@ -34,7 +47,7 @@ describe("editing nebulae", () => {
       editResult({ delta: { systems: [], nebulae: [cloud, added] } }),
     );
 
-    expect(await editor().addNebulaAt(60, -10)).toBe(true);
+    expect(await addNebulaAt(60, -10)).toBe(true);
 
     expect(addNebula).toHaveBeenCalledTimes(1);
     const [seed, x, y, radius] = addNebula.mock.calls[0];
@@ -50,8 +63,8 @@ describe("editing nebulae", () => {
   it("each new nebula is asked for with a fresh seed", async () => {
     addNebula.mockResolvedValue(editResult({ delta: { systems: [], nebulae: [cloud] } }));
 
-    await editor().addNebulaAt(0, 0);
-    await editor().addNebulaAt(0, 0);
+    await addNebulaAt(0, 0);
+    await addNebulaAt(0, 0);
 
     const [first, second] = addNebula.mock.calls.map(([seed]) => seed);
     expect(first).not.toBe(second);
@@ -70,7 +83,7 @@ describe("editing nebulae", () => {
       if (state.selectedNebula !== prev.selectedNebula) selected.push(state.selectedNebula);
     });
 
-    const both = [editor().addNebulaAt(60, -10), editor().addNebulaAt(70, -20)];
+    const both = [addNebulaAt(60, -10), addNebulaAt(70, -20)];
     expect(await Promise.all(both)).toEqual([true, true]);
     unsubscribe();
 
@@ -80,22 +93,24 @@ describe("editing nebulae", () => {
   it("addNebulaAt remembers the radius it was given for the next one", async () => {
     addNebula.mockResolvedValue(editResult({ delta: { systems: [], nebulae: [cloud] } }));
 
-    await editor().addNebulaAt(0, 0, 45);
-    expect(editor().lastNebulaRadius).toBe(45);
+    await addNebulaAt(0, 0, 45);
     expect(addNebula).toHaveBeenLastCalledWith(expect.any(Number), 0, 0, 45);
 
-    await editor().addNebulaAt(10, 10);
+    await addNebulaAt(10, 10);
     expect(addNebula).toHaveBeenLastCalledWith(expect.any(Number), 10, 10, 45);
   });
 
   it("a refused nebula selects nothing and leaves the remembered radius alone", async () => {
     addNebula.mockRejectedValueOnce({ kind: "op", message: detail("radius must be above 0") });
 
-    expect(await editor().addNebulaAt(0, 0, 0)).toBe(false);
+    expect(await addNebulaAt(0, 0, 0)).toBe(false);
 
     expect(editor().selectedNebula).toBeNull();
-    expect(editor().lastNebulaRadius).toBe(DEFAULT_NEBULA_RADIUS);
     expect(sessionError()).toBe("radius must be above 0");
+
+    addNebula.mockResolvedValue(editResult({ delta: { systems: [], nebulae: [cloud] } }));
+    await addNebulaAt(10, 10);
+    expect(addNebula).toHaveBeenLastCalledWith(expect.any(Number), 10, 10, DEFAULT_NEBULA_RADIUS);
   });
 
   it("addNebulaAt shows the nebulae layer, and leaves it on when it already was", async () => {
@@ -103,10 +118,10 @@ describe("editing nebulae", () => {
     const chrome = useMapChromeStore.getState();
     useMapChromeStore.setState({ layers: { ...chrome.layers, nebulae: false } });
 
-    await editor().addNebulaAt(60, -10);
+    await addNebulaAt(60, -10);
     expect(useMapChromeStore.getState().layers.nebulae).toBe(true);
 
-    await editor().addNebulaAt(20, 20);
+    await addNebulaAt(20, 20);
     expect(useMapChromeStore.getState().layers.nebulae).toBe(true);
   });
 
@@ -115,7 +130,7 @@ describe("editing nebulae", () => {
       editResult({ delta: { systems: [], nebulae: [{ ...cloud, name: name("Sea of Ghosts") }] } }),
     );
 
-    await editor().setNebulaName(0, "Sea of Ghosts");
+    await setNebulaName(0, "Sea of Ghosts");
 
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "RenameNebula",
@@ -132,7 +147,7 @@ describe("editing nebulae", () => {
     );
 
     editor().selectNebula(0);
-    await editor().setNebulaRadius(0, 60);
+    await setNebulaRadius(0, 60);
 
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "SetNebulaRadius",
@@ -150,7 +165,7 @@ describe("editing nebulae", () => {
     );
 
     editor().selectNebula(0);
-    await editor().deleteSelection();
+    await deleteSelection();
 
     expect(mockedIpc.confirm).toHaveBeenCalledWith(
       "Delete Cloud? 1 system will leave it.",
@@ -166,7 +181,7 @@ describe("editing nebulae", () => {
     mockedIpc.confirm.mockResolvedValueOnce(false);
 
     editor().selectNebula(0);
-    await editor().deleteSelection();
+    await deleteSelection();
 
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(editor().selectedNebula).toBe(0);
@@ -176,7 +191,7 @@ describe("editing nebulae", () => {
     mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: detail("no nebula 0") });
 
     editor().selectNebula(0);
-    await editor().removeNebula(0);
+    await removeNebula(0);
 
     expect(editor().selectedNebula).toBe(0);
     expect(sessionError()).toBe("no nebula 0");

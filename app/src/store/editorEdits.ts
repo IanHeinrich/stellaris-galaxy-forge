@@ -1,9 +1,9 @@
-import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import type { EditResult } from "../generated/EditResult";
 import type { GalaxyDelta } from "../generated/GalaxyDelta";
 import type { Op } from "../generated/Op";
 import type { SearchHit } from "../generated/SearchHit";
+import type { SpawnScript } from "../generated/SpawnScript";
 import type { SystemNode } from "../generated/SystemNode";
 import { t } from "../lib/i18n";
 import {
@@ -13,10 +13,11 @@ import {
   renumbering,
   type Renumbering,
 } from "../lib/renumber";
+import type { GalaxyLayerId } from "../lib/visual/layerIds";
 import { useClassRollsStore } from "./classRollsStore";
 import { useDetailsStore } from "./detailsStore";
 import { editsSettled, enqueue } from "./editQueue";
-import type { EditorState } from "./editorStore";
+import { selectSystems, useEditorStore } from "./editorStore";
 import { useEmpirePrecursorStore } from "./empirePrecursorStore";
 import { useEntityStore } from "./entityStore";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -24,6 +25,7 @@ import { linked, useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { refHome, useInspectorStore } from "./inspectorStore";
 import { useKnownProblemsStore } from "./knownProblemsStore";
+import { useMapChromeStore } from "./mapChromeStore";
 import { useOpCheckStore } from "./opCheckStore";
 import { latest } from "./reads";
 import { useSceneStore } from "./sceneStore";
@@ -32,18 +34,28 @@ import { symmetricOp, symmetricSeat } from "./symmetricEdits";
 import { useWatchlistStore } from "./watchlistStore";
 
 /**
- * Runs one edit command through the queue and applies its result, resolving to it; null when
- * the edit was refused, dropped or sent nothing. An edit that reads the session to build its op
- * reads it inside `edit`, after every edit queued before it; one that answers null sent nothing.
- */
-export type RunEdit = (edit: () => Promise<EditResult | null>) => Promise<EditResult | null>;
-
-/**
  * An op, or what builds it inside the queue once every edit queued before it has landed; a
  * builder that reads the galaxy or asks the session for its op must be one. A builder answering
  * null sends nothing, and one that throws shows its error and sends nothing.
  */
 export type OpSource = Op | (() => Op | null | Promise<Op | null>);
+
+/** What an edit leaves selected: a system or a nebula alone, or no longer the lane or nebula it took. */
+export type Selected =
+  { system: number } | { nebula: number } | { gone: "selectedLane" | "selectedNebula" };
+
+/** What goes with an edit: why it can't be sent, and what shows once it has landed. */
+export interface EditShown {
+  /** Why the edit is refused before anything is sent; null when nothing stands in its way. */
+  refusal?: string | null;
+  /** The map layer that shows what the edit made, turned on once it lands. */
+  layer?: GalaxyLayerId;
+  /**
+   * What the landed edit leaves selected, from its result and the systems `held` when it ran.
+   * Null, as without one, keeps the selection.
+   */
+  select?(result: EditResult, held: ReadonlySet<number>): Selected | null;
+}
 
 /** How many restores have put another version in place of the open document. */
 let restores = 0;
@@ -75,189 +87,207 @@ async function built(source: OpSource): Promise<Op | null> {
   return typeof source === "function" ? source() : source;
 }
 
-type EditActions = Pick<
-  EditorState,
-  "applyOp" | "applySymmetric" | "setSeat" | "undo" | "redo" | "undoTo" | "redoTo"
->;
-
-export interface EditPipeline {
-  actions: EditActions;
-  runEdit: RunEdit;
+/** Lands an applied edit or history step on every store that holds what it changed. */
+function applyEdit(result: EditResult): void {
+  useGalaxyStore.getState().applyDelta(result.delta);
+  const { issues, dirty, title, meta } = result;
+  const { meta: held, noteEdit } = useFileSessionStore.getState();
+  const redated = meta !== null && meta.date !== held?.date;
+  noteEdit({ issues, dirty, title, meta });
+  useEditorStore.setState({ history: result.history });
+  const touched = touchedSystems(result);
+  useScriptsStore.getState().invalidate([...touched]);
+  if (redated) useEntityStore.getState().invalidateAll();
+  else useEntityStore.getState().noteEdit(result);
+  useEmpirePrecursorStore.getState().noteEdit(result);
+  const before = useEditorStore.getState().selection;
+  const pairs = renumbering(result.delta);
+  if (pairs.length > 0) followRenumbering(pairs);
+  const { selection, selectedLane } = useEditorStore.getState();
+  const kept = selection.filter((id) => systems().has(id));
+  // Only a single selection re-reads anything; a lane or the galaxy follows galaxyStore's version.
+  const stale =
+    selection !== before ||
+    kept.length !== selection.length ||
+    (kept.length === 1 && (touched.has(kept[0]) || showsTouched(touched, result.details_stale)));
+  useOpCheckStore.getState().staled(result.details_stale);
+  if (result.details_stale.length > 0) {
+    useDetailsStore.getState().invalidate(result.details_stale);
+  }
+  // An edit of what a scenario system's effect block places leaves its rolled bodies as they were.
+  if (result.details_stale.length > 0 && result.keeps_bodies !== true) {
+    useInspectorStore.getState().dropPages({ bodies: restaled(result.details_stale, pairs) });
+    useClassRollsStore.getState().forget(result.details_stale);
+    useInspectorStore.getState().dropClassPicks(result.details_stale);
+  }
+  if (stale) void selectSystems(kept, false);
+  if (selectedLane && !linked(systems(), selectedLane.a, selectedLane.b))
+    useEditorStore.setState({ selectedLane: null });
+  const { selectedNebula } = useEditorStore.getState();
+  if (selectedNebula !== null && selectedNebula >= useGalaxyStore.getState().nebulae.length) {
+    useEditorStore.setState({ selectedNebula: null });
+  }
+  const { hover } = useEditorStore.getState();
+  if (hover !== null && !systems().has(hover)) useEditorStore.setState({ hover: null });
 }
 
 /**
- * Every edit's one way onto the stores: ops queue one at a time, their results land on the
- * galaxy, the session and the editor, and a run of them reclassifies once. `reselect` re-reads
- * a selection an edit left stale, without moving the dock.
+ * Moves every system id the stores hold as the edit renumbered them; a removed system goes, with
+ * the pages on its planets. The hover goes too: the pointer is on what the map drew before.
  */
-export function editPipeline(
-  set: StoreApi<EditorState>["setState"],
-  get: StoreApi<EditorState>["getState"],
-  reselect: (ids: number[]) => Promise<void>,
-): EditPipeline {
-  function applyEdit(result: EditResult): void {
-    useGalaxyStore.getState().applyDelta(result.delta);
-    const { issues, dirty, title, meta } = result;
-    const { meta: held, noteEdit } = useFileSessionStore.getState();
-    const redated = meta !== null && meta.date !== held?.date;
-    noteEdit({ issues, dirty, title, meta });
-    set({ history: result.history });
-    const touched = touchedSystems(result);
-    useScriptsStore.getState().invalidate([...touched]);
-    if (redated) useEntityStore.getState().invalidateAll();
-    else useEntityStore.getState().noteEdit(result);
-    useEmpirePrecursorStore.getState().noteEdit(result);
-    const before = get().selection;
-    const pairs = renumbering(result.delta);
-    if (pairs.length > 0) followRenumbering(pairs);
-    const { selection, selectedLane } = get();
-    const kept = selection.filter((id) => systems().has(id));
-    // Only a single selection re-reads anything; a lane or the galaxy follows galaxyStore's version.
-    const stale =
-      selection !== before ||
-      kept.length !== selection.length ||
-      (kept.length === 1 && (touched.has(kept[0]) || showsTouched(touched, result.details_stale)));
-    useOpCheckStore.getState().staled(result.details_stale);
-    if (result.details_stale.length > 0) {
-      useDetailsStore.getState().invalidate(result.details_stale);
-    }
-    // An edit of what a scenario system's effect block places leaves its rolled bodies as they were.
-    if (result.details_stale.length > 0 && result.keeps_bodies !== true) {
-      useInspectorStore.getState().dropPages({ bodies: restaled(result.details_stale, pairs) });
-      useClassRollsStore.getState().forget(result.details_stale);
-      useInspectorStore.getState().dropClassPicks(result.details_stale);
-    }
-    if (stale) void reselect(kept);
-    if (selectedLane && !linked(systems(), selectedLane.a, selectedLane.b))
-      set({ selectedLane: null });
-    const { selectedNebula } = get();
-    if (selectedNebula !== null && selectedNebula >= useGalaxyStore.getState().nebulae.length) {
-      set({ selectedNebula: null });
-    }
-    const { hover } = get();
-    if (hover !== null && !systems().has(hover)) set({ hover: null });
-  }
+function followRenumbering(pairs: Renumbering): void {
+  // Before the selection moves, so the scene following the selection sees the new id as its own.
+  useSceneStore.getState().renumber(pairs);
+  const { selection, selectedLane, searchRings, heldRings, recentHits } = useEditorStore.getState();
+  useEditorStore.setState({
+    selection: renumberedIds(pairs, selection),
+    hover: null,
+    selectedLane: selectedLane && renumberedLane(pairs, selectedLane),
+    searchRings: renumberedIds(pairs, searchRings),
+    heldRings: renumberedIds(pairs, heldRings),
+    recentHits: renumberedHits(pairs, recentHits),
+  });
+  for (const tracked of trackers)
+    tracked.id = tracked.id === null ? null : renumberedId(pairs, tracked.id);
+  useInspectorStore.getState().renumber(pairs);
+  useInspectorStore.getState().dropClassPicks();
+  useClassRollsStore.getState().clear();
+  useWatchlistStore.getState().renumber(pairs);
+}
 
-  /**
-   * Moves every system id the stores hold as the edit renumbered them; a removed system goes, with
-   * the pages on its planets. The hover goes too: the pointer is on what the map drew before.
-   */
-  function followRenumbering(pairs: Renumbering): void {
-    // Before the selection moves, so the scene following the selection sees the new id as its own.
-    useSceneStore.getState().renumber(pairs);
-    const { selection, selectedLane, searchRings, heldRings, recentHits } = get();
-    set({
-      selection: renumberedIds(pairs, selection),
-      hover: null,
-      selectedLane: selectedLane && renumberedLane(pairs, selectedLane),
-      searchRings: renumberedIds(pairs, searchRings),
-      heldRings: renumberedIds(pairs, heldRings),
-      recentHits: renumberedHits(pairs, recentHits),
-    });
-    for (const tracked of trackers)
-      tracked.id = tracked.id === null ? null : renumberedId(pairs, tracked.id);
-    useInspectorStore.getState().renumber(pairs);
-    useInspectorStore.getState().dropClassPicks();
-    useClassRollsStore.getState().clear();
-    useWatchlistStore.getState().renumber(pairs);
-  }
-
-  const runEdit: RunEdit = async (edit) => {
-    const result = await inDocument(async () => {
-      try {
-        const answer = await edit();
-        if (answer !== null) applyEdit(answer);
-        if (answer?.warning) useKnownProblemsStore.getState().tell(answer.warning);
-        return answer;
-      } catch (e) {
-        if (ipc.isSgfError(e) && e.problem) useKnownProblemsStore.getState().tell(e.problem);
-        else useFileSessionStore.getState().setError(ipc.errorMessage(e));
-        return null;
-      }
-    });
-    if (result?.reclassifies) await reclassify();
-    return result;
-  };
-
-  /** Applies one history step, answering whether it re-classifies; a step with nothing left to do leaves the session alone. */
-  async function stepEdit(step: () => Promise<EditResult | null>): Promise<boolean> {
+/**
+ * The one way an edit is sent: `edit` runs in the queue, its result lands on the galaxy, the
+ * session and the editor, and `shown` follows. Resolves to the result, or null when the edit was
+ * refused, with the reason in the status bar, was dropped or sent nothing. An edit that reads the
+ * session to build its op reads it inside `edit`, after every edit queued before it; one that
+ * answers null sent nothing.
+ */
+export async function runEdit(
+  edit: () => Promise<EditResult | null>,
+  shown: EditShown = {},
+): Promise<EditResult | null> {
+  if (refused(shown.refusal ?? null)) return null;
+  let held: ReadonlySet<number> = new Set();
+  const result = await inDocument(async () => {
+    if (shown.select) held = new Set(systems().keys());
     try {
-      const result = await step();
-      if (!result) return false;
-      const held = new Set(systems().keys());
-      applyEdit(result);
-      // An undone removal or a redone add brings its system back selected.
-      const back = addedNear(result.delta, held);
-      if (back?.added) void reselect([back.id]);
-      return result.reclassifies;
+      const answer = await edit();
+      if (answer !== null) applyEdit(answer);
+      if (answer?.warning) useKnownProblemsStore.getState().tell(answer.warning);
+      return answer;
     } catch (e) {
-      useFileSessionStore.getState().setError(ipc.errorMessage(e));
-      return false;
+      if (ipc.isSgfError(e) && e.problem) useKnownProblemsStore.getState().tell(e.problem);
+      else useFileSessionStore.getState().setError(ipc.errorMessage(e));
+      return null;
     }
+  });
+  if (result === null) return null;
+  if (result.reclassifies) await reclassify();
+  if (shown.layer) useMapChromeStore.getState().setLayerQuietly(shown.layer, true);
+  await select(shown.select?.(result, held) ?? null);
+  return result;
+}
+
+async function select(selected: Selected | null): Promise<void> {
+  if (selected === null) return;
+  if ("system" in selected) await useEditorStore.getState().select(selected.system);
+  else if ("nebula" in selected) useEditorStore.getState().selectNebula(selected.nebula);
+  else useEditorStore.setState({ [selected.gone]: null });
+}
+
+/** Sends the op `source` is or builds, as `runEdit` does, and answers its result. */
+export function runOp(source: OpSource, shown?: EditShown): Promise<EditResult | null> {
+  return runEdit(async () => {
+    const op = await built(source);
+    return op === null ? null : ipc.applyOp(op);
+  }, shown);
+}
+
+/**
+ * Resolves true when the edit applied; a refused op sets the session error and resolves false,
+ * and so does a builder that sends nothing. A reclassification a later edit takes over may
+ * still be settling when it resolves.
+ */
+export async function applyOp(source: OpSource, shown?: EditShown): Promise<boolean> {
+  return (await runOp(source, shown)) !== null;
+}
+
+/** Applies `source` and, under the global symmetry, the same edit to every counterpart, as one edit. */
+export function applySymmetric(source: OpSource, shown?: EditShown): Promise<boolean> {
+  return applyOp(async () => {
+    const op = await built(source);
+    return op && symmetricOp(op);
+  }, shown);
+}
+
+/**
+ * Sets the seat `seat` makes of system `id` and, under the global symmetry, the one it makes of
+ * each counterpart, as one edit. `seat` leaves a system it returns undefined for as it is, and
+ * a seat reserved for one empire goes on `id` alone.
+ */
+export function setSeat(
+  id: number,
+  seat: (system: SystemNode) => SpawnScript | null | undefined,
+): Promise<boolean> {
+  return applyOp(() => {
+    const system = systems().get(id);
+    return (system && symmetricSeat(system, seat)) ?? null;
+  });
+}
+
+/** Applies one history step, answering whether it re-classifies; a step with nothing left to do leaves the session alone. */
+async function stepEdit(step: () => Promise<EditResult | null>): Promise<boolean> {
+  try {
+    const result = await step();
+    if (!result) return false;
+    const held = new Set(systems().keys());
+    applyEdit(result);
+    // An undone removal or a redone add brings its system back selected.
+    const back = addedNear(result.delta, held);
+    if (back?.added) void selectSystems([back.id], false);
+    return result.reclassifies;
+  } catch (e) {
+    useFileSessionStore.getState().setError(ipc.errorMessage(e));
+    return false;
   }
+}
 
-  /**
-   * Repeats `step` until `done`, or until a step is dropped or leaves the history unchanged; the
-   * run re-classifies once.
-   */
-  async function stepHistory(
-    step: () => Promise<EditResult | null>,
-    done: () => boolean,
-  ): Promise<void> {
-    let reclassifies = false;
-    while (!done()) {
-      const before = get().history;
-      const stepped = await inDocument(() => stepEdit(step));
-      if (stepped) reclassifies = true;
-      if (stepped === null || get().history === before) break;
-    }
-    if (reclassifies) await reclassify();
+/**
+ * Repeats `step` until `done`, or until a step is dropped or leaves the history unchanged; the
+ * run re-classifies once.
+ */
+async function stepHistory(
+  step: () => Promise<EditResult | null>,
+  done: () => boolean,
+): Promise<void> {
+  let reclassifies = false;
+  while (!done()) {
+    const before = useEditorStore.getState().history;
+    const stepped = await inDocument(() => stepEdit(step));
+    if (stepped) reclassifies = true;
+    if (stepped === null || useEditorStore.getState().history === before) break;
   }
+  if (reclassifies) await reclassify();
+}
 
-  const actions: EditActions = {
-    async applyOp(source) {
-      const result = await runEdit(async () => {
-        const op = await built(source);
-        return op === null ? null : ipc.applyOp(op);
-      });
-      return result !== null;
-    },
+/** Takes the last applied step back. */
+export async function undoStep(): Promise<void> {
+  if (await inDocument(() => stepEdit(ipc.undo))) await reclassify();
+}
 
-    applySymmetric(source) {
-      return get().applyOp(async () => {
-        const op = await built(source);
-        return op && symmetricOp(op);
-      });
-    },
+/** Applies the last undone step again. */
+export async function redoStep(): Promise<void> {
+  if (await inDocument(() => stepEdit(ipc.redo))) await reclassify();
+}
 
-    setSeat(id, seat) {
-      return get().applyOp(() => {
-        const system = systems().get(id);
-        return (system && symmetricSeat(system, seat)) ?? null;
-      });
-    },
+/** Undoes until the entry with `seq` is the last applied one. */
+export function undoStepsTo(seq: number): Promise<void> {
+  return stepHistory(ipc.undo, () => useEditorStore.getState().history.undo.length <= seq);
+}
 
-    async undo() {
-      if (await inDocument(() => stepEdit(ipc.undo))) await reclassify();
-    },
-
-    async redo() {
-      if (await inDocument(() => stepEdit(ipc.redo))) await reclassify();
-    },
-
-    async undoTo(seq) {
-      await stepHistory(ipc.undo, () => get().history.undo.length <= seq);
-    },
-
-    async redoTo(seq) {
-      await stepHistory(ipc.redo, () => get().history.undo.length >= seq);
-    },
-  };
-
-  return {
-    actions,
-    runEdit,
-  };
+/** Redoes until the entry with `seq` is the last applied one. */
+export function redoStepsTo(seq: number): Promise<void> {
+  return stepHistory(ipc.redo, () => useEditorStore.getState().history.undo.length >= seq);
 }
 
 /** A system id held across queued edits: the renumberings that land before it runs move it. */
@@ -341,19 +371,12 @@ export function addedNear(
   return point === undefined ? (fresh[0] ?? null) : nearestSystem(point, fresh);
 }
 
-/** Runs `edit` as `runEdit` does, and the system it added nearest (x, y), or null for none. */
-export async function runAdd(
-  runEdit: RunEdit,
-  x: number,
-  y: number,
-  edit: () => Promise<EditResult | null>,
-): Promise<{ result: EditResult; added: SystemNode | null } | null> {
-  let held: ReadonlySet<number> = new Set();
-  const result = await runEdit(() => {
-    held = new Set(systems().keys());
-    return edit();
-  });
-  return result && { result, added: addedNear(result.delta, held, { x, y }) };
+/** Selects the system an edit added nearest (x, y), when it added one. */
+export function selectAdded(x: number, y: number): NonNullable<EditShown["select"]> {
+  return ({ delta }, held) => {
+    const added = addedNear(delta, held, { x, y });
+    return added && { system: added.id };
+  };
 }
 
 /**
@@ -361,14 +384,14 @@ export async function runAdd(
  * with it, edit included; null when the call answered null or the edit was refused.
  */
 export async function runAnswered<T extends { edit: EditResult }>(
-  runEdit: RunEdit,
   call: () => Promise<T | null>,
+  shown?: EditShown,
 ): Promise<T | null> {
   let answer: T | null = null;
   const result = await runEdit(async () => {
     answer = await call();
     return answer?.edit ?? null;
-  });
+  }, shown);
   return result === null ? null : answer;
 }
 
@@ -376,11 +399,10 @@ export function systems() {
   return useGalaxyStore.getState().systems;
 }
 
-/** Reports `refusal` and resolves false, or runs `apply` when there is none. */
-export function refuseOr(refusal: string | null, apply: () => Promise<boolean>): Promise<boolean> {
-  if (refusal === null) return apply();
-  useFileSessionStore.getState().setError(refusal);
-  return Promise.resolve(false);
+/** Whether there is a `refusal`, which it shows in the status bar. */
+export function refused(refusal: string | null): boolean {
+  if (refusal !== null) useFileSessionStore.getState().setError(refusal);
+  return refusal !== null;
 }
 
 /** The system nearest a world point, wherever it is; null for a galaxy with none. */

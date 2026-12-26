@@ -9,17 +9,16 @@ import {
   lgateModWarningLine,
   lgateModWarnings,
 } from "../../../lib/lgate";
+import { applyOp } from "../../../store/editorEdits";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { useLGateStore } from "../../../store/lgateStore";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../EditField";
-import { useApplyOp } from "../../useApplyOp";
 
 /** The outcome day one rolled for the L-Cluster, behind Reveal, and editable until a gate opens. */
 export function LGateBlock({ lgate }: { lgate: LGate }) {
   const t = useT();
   const outcomes = LGATE_OUTCOMES.map((key) => ({ key, label: t(LGATE_OUTCOME_LABELS[key]) }));
-  const applyOp = useApplyOp();
   const revealed = useLGateStore((s) => s.revealed);
   const reveal = useLGateStore((s) => s.reveal);
   const hide = useLGateStore((s) => s.hide);

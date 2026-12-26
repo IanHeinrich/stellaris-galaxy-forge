@@ -10,6 +10,7 @@ import {
 } from "../../../../lib/leaders/speciesTraits";
 import { useCountryLabel } from "../../../../store/browserRows";
 import { openCountry } from "../../../../store/commands";
+import { applyOp } from "../../../../store/editorEdits";
 import type { SpeciesRead } from "../../../../store/entityStore";
 import { useCanEdit, useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
@@ -17,7 +18,6 @@ import { useInspectorStore, type Entry } from "../../../../store/inspectorStore"
 import { useT } from "../../../../store/languageStore";
 import type { SpeciesTraitTarget } from "../../../../store/traitPickerStore";
 import { EditBlock, EditKey, EditNote } from "../../../EditField";
-import { useApplyOp } from "../../../useApplyOp";
 import { useNamed } from "../../../useNamed";
 import { Empty, PageHead } from "../../parts";
 import { EntityView } from "../EntityView";
@@ -51,7 +51,6 @@ function Head({ species }: { species: SpeciesRead }) {
 /** A species' traits; where the save takes trait edits, each with its remove button, and Add trait. */
 function Traits({ species }: { species: SpeciesRead }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const editable = useCanEdit("species_traits");
   const views = useGameDataStore((s) => s.speciesTraits);
   const version = useFileSessionStore((s) => s.meta?.version ?? null);

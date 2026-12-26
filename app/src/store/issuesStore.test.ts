@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Issue } from "../generated/Issue";
+import { applyOp } from "./editorEdits";
 import { OPEN_RESULT, appIssue, editResult } from "./fixture";
 
 import { mockedIpc } from "../test/ipc";
 import { bindStores } from "./bindStores";
-import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { filteredIssues, newIssues, useIssuesStore } from "./issuesStore";
 import { armSession, resetStores } from "./storeFixture";
@@ -71,7 +71,7 @@ describe("issuesStore", () => {
   it("counts only the issues an edit adds, keeping the baseline out of the badge", async () => {
     await open();
     mockedIpc.applyOp.mockResolvedValue(editResult({ issues: [AT_LOAD, SPLIT] }));
-    await useEditorStore.getState().applyOp({ type: "RemoveLane", a: 1, b: 2 });
+    await applyOp({ type: "RemoveLane", a: 1, b: 2 });
 
     const { baseline } = useIssuesStore.getState();
     const issues = useIssuesStore.getState().issues;
@@ -84,11 +84,11 @@ describe("issuesStore", () => {
   it("keeps a baseline issue out of the count when it goes away and comes back", async () => {
     await open();
     mockedIpc.applyOp.mockResolvedValue(editResult({ issues: [] }));
-    await useEditorStore.getState().applyOp({ type: "RemoveLane", a: 1, b: 2 });
+    await applyOp({ type: "RemoveLane", a: 1, b: 2 });
     expect(useIssuesStore.getState().baseline.size).toBe(1);
 
     mockedIpc.applyOp.mockResolvedValue(editResult({ issues: [AT_LOAD] }));
-    await useEditorStore.getState().applyOp({ type: "RemoveLane", a: 0, b: 1 });
+    await applyOp({ type: "RemoveLane", a: 0, b: 1 });
     const { baseline } = useIssuesStore.getState();
     expect(newIssues(useIssuesStore.getState().issues, baseline)).toEqual([]);
   });
@@ -105,7 +105,7 @@ describe("issuesStore", () => {
     mockedIpc.applyOp.mockResolvedValue(
       editResult({ issues: [AT_LOAD, OVERLAP, moved], details_stale: [2] }),
     );
-    await useEditorStore.getState().applyOp({ type: "RemoveLane", a: 1, b: 2 });
+    await applyOp({ type: "RemoveLane", a: 1, b: 2 });
     await until(() => expect(useIssuesStore.getState().issues).toContainEqual(moved));
     const { issues, baseline } = useIssuesStore.getState();
     expect(newIssues(issues, baseline)).toEqual([moved]);
@@ -150,7 +150,7 @@ describe("issuesStore", () => {
     mockedIpc.openDocument.mockResolvedValue({ ...OPEN_RESULT, issues: [AT_LOAD, ...NOTES] });
     await open();
     mockedIpc.applyOp.mockResolvedValue(editResult({ issues: [AT_LOAD, SPLIT] }));
-    await useEditorStore.getState().applyOp({ type: "RemoveLane", a: 1, b: 2 });
+    await applyOp({ type: "RemoveLane", a: 1, b: 2 });
 
     const { baseline } = useIssuesStore.getState();
     const issues = useIssuesStore.getState().issues;
@@ -168,7 +168,7 @@ describe("issuesStore", () => {
     mockedIpc.openDocument.mockResolvedValue(OPEN_RESULT);
     await open();
     mockedIpc.applyOp.mockResolvedValue(editResult({ issues: [] }));
-    await useEditorStore.getState().applyOp({ type: "RemoveLane", a: 1, b: 2 });
+    await applyOp({ type: "RemoveLane", a: 1, b: 2 });
     expect(useIssuesStore.getState().issues).toEqual([]);
   });
 

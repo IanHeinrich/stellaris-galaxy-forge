@@ -1,9 +1,23 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Op } from "../generated/Op";
 
+import { applyOp } from "./editorEdits";
 import { editor, joinBoth, openFixtureSave, openFixtureScenario } from "./editorFixture";
+import {
+  CONNECT_ALL_MAX,
+  allowLanesToSelected,
+  connectSelected,
+  connectSelectedMesh,
+  connectSelectedTo,
+  cutLanesBetweenSelected,
+  cutLanesToSelected,
+  isolateSelected,
+  preventLanes,
+  preventLanesToSelected,
+  resetSelectedLaneLengths,
+} from "./laneEdits";
 import { useMapChromeStore } from "./mapChromeStore";
-import { CONNECT_ALL_MAX, type EditorState } from "./editorStore";
+import { swapSystems } from "./positionEdits";
 import { DEFAULT_LANE_DENSITY } from "../lib/geometry/mesh";
 import { linkedPairs, meshLanes, useGalaxyStore } from "./galaxyStore";
 import { editResult, withLaneLength } from "./fixture";
@@ -17,84 +31,83 @@ describe("bulk lane actions", () => {
     mockedIpc.applyOp.mockResolvedValue(editResult());
   });
 
-  const cases: Array<{ what: string; ids: number[]; run(s: EditorState): Promise<void>; op: Op }> =
-    [
-      {
-        what: "connectSelected sends AddLanePairs for exactly the unlinked pairs",
-        ids: [0, 2, 3],
-        run: (s) => s.connectSelected(),
-        op: {
-          type: "AddLanePairs",
-          lanes: [
-            { a: 0, b: 2, bridge: false },
-            { a: 0, b: 3, bridge: false },
-            { a: 2, b: 3, bridge: false },
-          ],
-        },
+  const cases: Array<{ what: string; ids: number[]; run(): Promise<boolean>; op: Op }> = [
+    {
+      what: "connectSelected sends AddLanePairs for exactly the unlinked pairs",
+      ids: [0, 2, 3],
+      run: () => connectSelected(),
+      op: {
+        type: "AddLanePairs",
+        lanes: [
+          { a: 0, b: 2, bridge: false },
+          { a: 0, b: 3, bridge: false },
+          { a: 2, b: 3, bridge: false },
+        ],
       },
-      {
-        what: "connectSelectedTo sends AddLanes from the target to the unlinked selected systems",
-        ids: [0, 1],
-        run: (s) => s.connectSelectedTo(5),
-        op: {
-          type: "AddLanes",
-          from: 5,
-          to: [
-            [0, false],
-            [1, false],
-          ],
-        },
+    },
+    {
+      what: "connectSelectedTo sends AddLanes from the target to the unlinked selected systems",
+      ids: [0, 1],
+      run: () => connectSelectedTo(5),
+      op: {
+        type: "AddLanes",
+        from: 5,
+        to: [
+          [0, false],
+          [1, false],
+        ],
       },
-      {
-        what: "cutLanesBetweenSelected sends RemoveLanePairs for the linked pairs",
-        ids: [0, 1, 2],
-        run: (s) => s.cutLanesBetweenSelected(),
-        op: {
-          type: "RemoveLanePairs",
-          lanes: [
-            [0, 1],
-            [1, 2],
-          ],
-        },
+    },
+    {
+      what: "cutLanesBetweenSelected sends RemoveLanePairs for the linked pairs",
+      ids: [0, 1, 2],
+      run: () => cutLanesBetweenSelected(),
+      op: {
+        type: "RemoveLanePairs",
+        lanes: [
+          [0, 1],
+          [1, 2],
+        ],
       },
-      {
-        what: "cutLanesToSelected sends RemoveLanes for the selected systems linked to the target",
-        ids: [0, 5],
-        run: (s) => s.cutLanesToSelected(1),
-        op: { type: "RemoveLanes", from: 1, to: [0] },
-      },
-      {
-        what: "swapSystems sends SwapSystems for the two systems",
-        ids: [],
-        run: async (s) => void (await s.swapSystems(3, 1)),
-        op: { type: "SwapSystems", system: 3, with: 1 },
-      },
-      {
-        what: "isolateSelected sends IsolateSystems with only the systems that have lanes",
-        ids: [4, 5],
-        run: (s) => s.isolateSelected(),
-        op: { type: "IsolateSystems", systems: [4] },
-      },
-    ];
+    },
+    {
+      what: "cutLanesToSelected sends RemoveLanes for the selected systems linked to the target",
+      ids: [0, 5],
+      run: () => cutLanesToSelected(1),
+      op: { type: "RemoveLanes", from: 1, to: [0] },
+    },
+    {
+      what: "swapSystems sends SwapSystems for the two systems",
+      ids: [],
+      run: () => swapSystems(3, 1),
+      op: { type: "SwapSystems", system: 3, with: 1 },
+    },
+    {
+      what: "isolateSelected sends IsolateSystems with only the systems that have lanes",
+      ids: [4, 5],
+      run: () => isolateSelected(),
+      op: { type: "IsolateSystems", systems: [4] },
+    },
+  ];
 
   it.each(cases)("$what", async ({ ids, run, op }) => {
     await editor().setSelection(ids, "replace");
-    await run(editor());
+    await run();
     expect(mockedIpc.applyOp).toHaveBeenCalledWith(op);
   });
 
   it("skips the call when the action has nothing to do", async () => {
     await editor().setSelection([0, 1], "replace");
-    await editor().connectSelected();
+    await connectSelected();
     await editor().select(5);
-    await editor().isolateSelected();
+    await isolateSelected();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
   it("connectSelected refuses more than CONNECT_ALL_MAX systems", async () => {
     await editor().selectAll();
     expect(editor().selection.length).toBeGreaterThan(CONNECT_ALL_MAX);
-    await editor().connectSelected();
+    await connectSelected();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
@@ -111,7 +124,7 @@ describe("bulk lane actions", () => {
     for (const [a, b] of expected) expect(existing).not.toContain(`${a}-${b}`);
 
     useMapChromeStore.getState().setLanePreview(expected);
-    await editor().connectSelectedMesh();
+    await connectSelectedMesh();
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "AddLanePairs",
       lanes: expected.map(([a, b]) => ({ a, b, bridge: false })),
@@ -128,7 +141,7 @@ describe("bulk lane actions", () => {
     const islands = meshLanes(systems, selection, chrome.laneDensity, true);
     expect(islands).not.toEqual(meshLanes(systems, selection, chrome.laneDensity, false));
 
-    await editor().connectSelectedMesh();
+    await connectSelectedMesh();
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "AddLanePairs",
       lanes: islands.map(([a, b]) => ({ a, b, bridge: false })),
@@ -142,7 +155,7 @@ describe("bulk lane actions", () => {
     for (const density of [0, DEFAULT_LANE_DENSITY, 1]) {
       useMapChromeStore.getState().setLaneDensity(density);
       mockedIpc.applyOp.mockClear();
-      await editor().connectSelectedMesh();
+      await connectSelectedMesh();
       expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
       const op = mockedIpc.applyOp.mock.calls[0][0];
       expect(op.type).toBe("AddLanePairs");
@@ -155,16 +168,16 @@ describe("bulk lane actions", () => {
 
   it("resetSelectedLaneLengths normalises only when the core marked a lane stale", async () => {
     await editor().setSelection([0, 1, 2], "replace");
-    await editor().resetSelectedLaneLengths();
+    await resetSelectedLaneLengths();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
 
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: withLaneLength(1, 2, 99) } }),
     );
-    await editor().applyOp({ type: "MoveSystem", system: 1, x: 5, y: 5 });
+    await applyOp({ type: "MoveSystem", system: 1, x: 5, y: 5 });
     mockedIpc.applyOp.mockClear();
 
-    await editor().resetSelectedLaneLengths();
+    await resetSelectedLaneLengths();
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "NormaliseLaneLengths",
@@ -182,7 +195,7 @@ describe("preventing and allowing lanes", () => {
   const sent = () => mockedIpc.applyOp.mock.calls[mockedIpc.applyOp.mock.calls.length - 1][0];
 
   it("cuts a lane and prevents it as one edit, and prevents a pair with no lane alone", async () => {
-    await editor().preventLanes([[0, 1]]);
+    await preventLanes([[0, 1]]);
     expect(sent()).toEqual({
       type: "Batch",
       description: described("Cut and prevented lane Sol #0 <-> Alpha Centauri #1"),
@@ -192,13 +205,13 @@ describe("preventing and allowing lanes", () => {
       ],
     });
 
-    await editor().preventLanes([[5, 0]]);
+    await preventLanes([[5, 0]]);
     expect(sent()).toEqual({ type: "PreventLane", a: 5, b: 0 });
   });
 
   it("only cuts a lane the scenario already prevents", async () => {
     joinBoth("prevented", [0, 1]);
-    await editor().preventLanes([[0, 1]]);
+    await preventLanes([[0, 1]]);
     expect(sent()).toEqual({ type: "RemoveLane", a: 0, b: 1 });
   });
 
@@ -207,7 +220,7 @@ describe("preventing and allowing lanes", () => {
     joinBoth("prevented", [2, 5]);
     await editor().setSelection([0, 2, 3], "replace");
 
-    await editor().preventLanesToSelected(5);
+    await preventLanesToSelected(5);
     expect(sent()).toEqual({
       type: "Batch",
       description: described("Cut 1 lane and prevented 2 lanes"),
@@ -218,7 +231,7 @@ describe("preventing and allowing lanes", () => {
       ],
     });
 
-    await editor().allowLanesToSelected(5);
+    await allowLanesToSelected(5);
     expect(sent()).toEqual({ type: "AllowLane", a: 2, b: 5 });
   });
 });

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { Op } from "../generated/Op";
+import { applyOp } from "./editorEdits";
 import { editor, openFixtureSave } from "./editorFixture";
 import { useEntityStore } from "./entityStore";
 import { editResult, planetPage } from "./fixture";
@@ -46,7 +47,7 @@ describe("a planet page after an edit", () => {
     const before = entities().pages.get(STAR);
     mockedIpc.applyOp.mockResolvedValue(ALPHA_EDITED);
 
-    await editor().applyOp(RETYPE);
+    await applyOp(RETYPE);
     expect(entities().pages.get(STAR)).toBe(before);
     expect([...entities().stalePages]).toEqual([STAR]);
 

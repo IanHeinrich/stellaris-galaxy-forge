@@ -3,13 +3,14 @@
  * opens the new object's page once the edit lands.
  */
 import { create } from "zustand";
+import * as ipc from "../api/ipc";
 import {
   ambientObjectName,
   AMBIENT_OBJECTS_NEED_GAME_DATA,
 } from "../lib/megastructures/ambientObjectAdd";
 import { t } from "../lib/i18n";
 import { aboutMainStar, mainStarPoint } from "../lib/megastructures/ambientObjects";
-import { useEditorStore } from "./editorStore";
+import { runAnswered } from "./editorEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
 import { ambientObjectEntry, useInspectorStore } from "./inspectorStore";
@@ -61,11 +62,13 @@ export const useAmbientObjectAddStore = create<AmbientObjectAddState>((set, get)
     if (prompt === null) return false;
     set({ prompt: null });
     const { system } = prompt;
-    const id = await useEditorStore.getState().addAmbientObject(system, kind, () => {
+    const added = await runAnswered(() => {
       const { frame } = systemGeometry(system);
-      return aboutMainStar(prompt, mainStarPoint(frame.layout, frame.details));
+      const at = aboutMainStar(prompt, mainStarPoint(frame.layout, frame.details));
+      return ipc.addAmbientObject(system, kind, at.x, at.y);
     });
-    if (id === null) return false;
+    if (added === null || added.ambient_objects.length === 0) return false;
+    const [id] = added.ambient_objects;
     set({ last: kind });
     useMapChromeStore.getState().showSceneLayer("megastructures");
     const name = ambientObjectName(kind, useGameDataStore.getState().ambientObjects);

@@ -3,6 +3,7 @@ import type { MessageKey } from "../../../../../lib/i18n";
 import { linkedAnchors } from "../../../../../lib/scenario/feLinks";
 import { useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
+import { unlinkFromFeZone } from "../../../../../store/feZoneEdits";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useT } from "../../../../../store/languageStore";
@@ -21,7 +22,6 @@ export function FeLinksSection({ system }: { system: SystemNode }) {
   const paint = usePaintLayer();
   const systems = useGalaxyStore((s) => s.systems);
   const select = useEditorStore((s) => s.select);
-  const unlinkFromFeZone = useEditorStore((s) => s.unlinkFromFeZone);
   const anchors = system.fe_zone === null ? linkedAnchors(system, systems) : [];
   const names = useSystemNames(anchors.map((a) => a.id));
   if (!paint || anchors.length === 0) return null;

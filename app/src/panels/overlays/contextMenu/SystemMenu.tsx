@@ -4,7 +4,8 @@ import { linkToZoneLabel } from "../../../lib/scenario/feLinks";
 import { addFeZoneRefusal } from "../../../lib/scenario/feZone";
 import { clanOf, REMOVE_CLAN_HINT } from "../../../lib/scenario/marauder";
 import { useSystemNames } from "../../../store/browserRows";
-import { deletableSystems, useEditorStore } from "../../../store/editorStore";
+import { applySymmetric } from "../../../store/editorEdits";
+import { addFeZone } from "../../../store/feZoneEdits";
 import { useCanEdit, useFileSessionStore, usePaintLayer } from "../../../store/fileSessionStore";
 import {
   linkedTo,
@@ -14,8 +15,17 @@ import {
   useGalaxyStore,
 } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
+import {
+  allowLanesToSelected,
+  connectSelectedTo,
+  cutLanesToSelected,
+  preventLanesToSelected,
+} from "../../../store/laneEdits";
 import { useT } from "../../../store/languageStore";
 import { useMapChromeStore, type ContextTarget } from "../../../store/mapChromeStore";
+import { removeMarauderClan } from "../../../store/marauderEdits";
+import { swapSystems } from "../../../store/positionEdits";
+import { deletableSystems, removeSystems } from "../../../store/removalEdits";
 import { canEnterSystem, useSceneStore } from "../../../store/sceneStore";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { MarauderClanButton } from "../../BulkActions";
@@ -40,15 +50,6 @@ export function SystemMenu({
 }) {
   const t = useT();
   const closeContextMenu = useMapChromeStore((s) => s.closeContextMenu);
-  const applySymmetric = useEditorStore((s) => s.applySymmetric);
-  const connectSelectedTo = useEditorStore((s) => s.connectSelectedTo);
-  const swapSystems = useEditorStore((s) => s.swapSystems);
-  const cutLanesToSelected = useEditorStore((s) => s.cutLanesToSelected);
-  const preventLanesToSelected = useEditorStore((s) => s.preventLanesToSelected);
-  const allowLanesToSelected = useEditorStore((s) => s.allowLanesToSelected);
-  const removeMarauderClan = useEditorStore((s) => s.removeMarauderClan);
-  const removeSystems = useEditorStore((s) => s.removeSystems);
-  const addFeZone = useEditorStore((s) => s.addFeZone);
   const systems = useGalaxyStore((s) => s.systems);
   const paint = usePaintLayer();
   const capabilities = useFileSessionStore(documentCapabilities);

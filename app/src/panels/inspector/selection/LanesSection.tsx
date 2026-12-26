@@ -11,6 +11,11 @@ import {
 import { TOOL_OPTIONS } from "../../../lib/toolCopy";
 import { useWormholePairAction } from "../../../store/bypassSelectors";
 import { useEditorStore } from "../../../store/editorStore";
+import {
+  cutLanesBetweenSelected,
+  isolateSelected,
+  resetSelectedLaneLengths,
+} from "../../../store/laneEdits";
 import { useT } from "../../../store/languageStore";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { CountedButton, WormholePairButton } from "../../BulkActions";
@@ -30,9 +35,6 @@ import { Section } from "../parts";
 /** Several systems selected: the lanes to add among them, the ones to take away, and their lengths. */
 export function LanesSection() {
   const selection = useEditorStore((s) => s.selection);
-  const cutLanesBetweenSelected = useEditorStore((s) => s.cutLanesBetweenSelected);
-  const isolateSelected = useEditorStore((s) => s.isolateSelected);
-  const resetSelectedLaneLengths = useEditorStore((s) => s.resetSelectedLaneLengths);
   const lanes = useBulkLanes();
   const t = useT();
   return (

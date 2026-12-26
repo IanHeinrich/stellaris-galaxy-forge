@@ -1,17 +1,14 @@
 import { useEffect, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
-import {
-  CONNECT_ALL_MAX,
-  deletableSystems,
-  useEditorStore,
-  type EditorState,
-} from "../store/editorStore";
+import { useEditorStore } from "../store/editorStore";
 import { deleteAddedLabel } from "../lib/addSystem";
 import { documentCapabilities } from "../lib/capabilities";
 import { everyPairLimit, type LinkChoice } from "../lib/selectionCopy";
 import { arrangeRefusal, spreadOf } from "../lib/shapes/arrange";
 import { useCanEdit, useFileSessionStore } from "../store/fileSessionStore";
+import { CONNECT_ALL_MAX, connectSelected, connectSelectedMesh } from "../store/laneEdits";
 import { useMapChromeStore } from "../store/mapChromeStore";
+import { deletableSystems, removeSystems } from "../store/removalEdits";
 import { useBarMode } from "../store/sceneStore";
 import { toolAllowed, useToolStore } from "../store/toolStore";
 import {
@@ -67,15 +64,15 @@ export function linkChoice(picked: LinkChoice, refusal: string | null): LinkChoi
   return refusal === null ? picked : "nearby";
 }
 
-/** The store action Add lanes runs for each way of linking. */
-const ADD_LANES_ACTION = {
-  every: "connectSelected",
-  nearby: "connectSelectedMesh",
-} as const satisfies Record<LinkChoice, keyof EditorState>;
+/** The edit Add lanes sends for each way of linking. */
+const ADD_LANES = {
+  every: connectSelected,
+  nearby: connectSelectedMesh,
+} satisfies Record<LinkChoice, () => Promise<boolean>>;
 
 /** Adds the lanes `link` says among the selected systems, as one edit. */
-export function addLanes(link: LinkChoice): Promise<void> {
-  return useEditorStore.getState()[ADD_LANES_ACTION[link]]();
+export function addLanes(link: LinkChoice): Promise<boolean> {
+  return ADD_LANES[link]();
 }
 
 /** The lanes the map previews: an action's lanes while it is pointed at or focused, else none. */
@@ -161,7 +158,6 @@ export function useArrange(
 export function useSelectionDeletion():
   { kind: "systems"; run: () => void } | { kind: "added"; label: string; run: () => void } | null {
   const selection = useEditorStore((s) => s.selection);
-  const removeSystems = useEditorStore((s) => s.removeSystems);
   const systems = useGalaxyStore((s) => s.systems);
   const capabilities = useFileSessionStore(documentCapabilities);
   const deletable = useMemo(

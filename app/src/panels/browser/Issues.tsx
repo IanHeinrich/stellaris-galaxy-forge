@@ -8,10 +8,13 @@ import {
   type AppIssueCode,
 } from "../../lib/issues";
 import { issueCopy, issueGroups, issueTitle } from "../../store/browserRows";
+import { joinIslands } from "../../store/brushEdits";
 import { useEditorStore } from "../../store/editorStore";
+import { dropDanglingFeLinks, resetFeLinks, useFeZoneFitStore } from "../../store/feZoneEdits";
 import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { updateEmpireCounts } from "../../store/headerEdits";
 import { useT } from "../../store/languageStore";
 import {
   baselineIssues,
@@ -20,6 +23,8 @@ import {
   useIssuesStore,
   type IssueFilter,
 } from "../../store/issuesStore";
+import { addMarauderBases } from "../../store/marauderEdits";
+import { renumberWormholePair } from "../../store/wormholeEdits";
 import { openReservedSpawnsWorkshop } from "../paintMod";
 import { HelpLink } from "../HelpLink";
 import { Select } from "../Select";
@@ -85,13 +90,7 @@ function SeverityDot({ severity }: { severity: Severity }) {
 /** What a row can do about its issue, by code; most codes have nothing but the jump. */
 function IssueFix({ issue }: { issue: AppIssue }) {
   const t = useT();
-  const updateEmpireCounts = useEditorStore((s) => s.updateEmpireCounts);
-  const promptFeZoneFit = useEditorStore((s) => s.promptFeZoneFit);
-  const addMarauderBases = useEditorStore((s) => s.addMarauderBases);
-  const resetFeLinks = useEditorStore((s) => s.resetFeLinks);
-  const dropDanglingFeLinks = useEditorStore((s) => s.dropDanglingFeLinks);
-  const joinIslands = useEditorStore((s) => s.joinIslands);
-  const renumberWormholePair = useEditorStore((s) => s.renumberWormholePair);
+  const promptFeZoneFit = useFeZoneFitStore((s) => s.ask);
   const renumbers = useCanEdit("wormhole_pairs");
   const { code } = issue;
   const [first, second] = issue.systems;

@@ -12,10 +12,11 @@ import {
   type LeaderPickRow,
 } from "../lib/leaders/leaderRoster";
 import { leaderName } from "../lib/names";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useGameDataStore } from "./gameDataStore";
 import { leaderEntry, useInspectorStore } from "./inspectorStore";
 import { useOpCheckStore } from "./opCheckStore";
+import { addLeader, addParagon, type AddedLeader } from "./leaderEdits";
 import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
 import { latest } from "./reads";
 
@@ -53,8 +54,7 @@ let addedAt = 0;
 async function take(
   pick: Exclude<LeaderPick, { kind: "candidate" }>,
   country: number,
-): Promise<Pick<LeaderView, "id" | "name"> | null> {
-  const { applyOp, addLeader, addParagon } = useEditorStore.getState();
+): Promise<AddedLeader | null> {
   if (pick.kind === "new") return addLeader(country, pick.view.key);
   switch (pick.act.kind) {
     case "add":
@@ -119,7 +119,6 @@ export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
       const target = get().target;
       if (target === null || adding) return;
       if (pick.kind === "paragon" && !paragonsAsked.landed) return;
-      const { applyOp } = useEditorStore.getState();
       const stayOpen = async (added: string) => {
         if (!stillOn(get(), target)) return;
         const left = { ...target, edits: useOpCheckStore.getState().edits };

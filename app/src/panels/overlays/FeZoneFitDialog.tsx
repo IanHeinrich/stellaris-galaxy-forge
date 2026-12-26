@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { msg } from "../../lib/i18n";
-import { useEditorStore, type EditorState } from "../../store/editorStore";
+import { fitFeZones, useFeZoneFitStore, type FeZoneFitPrompt } from "../../store/feZoneEdits";
 import { useT } from "../../store/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import "./overlays.css";
@@ -10,15 +10,14 @@ import "./overlays.css";
  * at game start; fitting them here puts them on the map where they can be seen and moved.
  */
 export function FeZoneFitDialog() {
-  const prompt = useEditorStore((s) => s.feZoneFitPrompt);
+  const prompt = useFeZoneFitStore((s) => s.prompt);
   return prompt === null ? null : <FeZoneFitForm prompt={prompt} />;
 }
 
 /** The dialog's form for `prompt`, mounted afresh each time it opens. */
-function FeZoneFitForm({ prompt }: { prompt: NonNullable<EditorState["feZoneFitPrompt"]> }) {
+function FeZoneFitForm({ prompt }: { prompt: FeZoneFitPrompt }) {
   const t = useT();
-  const cancel = useEditorStore((s) => s.cancelFeZoneFit);
-  const fit = useEditorStore((s) => s.fitFeZones);
+  const cancel = useFeZoneFitStore((s) => s.cancel);
   const { candidates, automatic } = prompt;
   const [count, setCount] = useState(automatic > 0 ? Math.min(automatic, candidates) : candidates);
   const roomless = candidates === 0;
@@ -26,7 +25,7 @@ function FeZoneFitForm({ prompt }: { prompt: NonNullable<EditorState["feZoneFitP
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (roomless) return;
-    void fit(count);
+    void fitFeZones(count);
   };
 
   return (

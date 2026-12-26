@@ -1,5 +1,5 @@
-import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
+import { moveNebula, setNebulaRadius } from "../../store/nebulaEdits";
 import type { Camera } from "../Camera";
 import { nebulaPreview, type NebulaGeometry, type NebulaPreview } from "../nebulaPreview";
 import { SettlingPreview } from "./settlingPreview";
@@ -49,7 +49,7 @@ export class NebulaDrag {
   }
 
   commitMove(index: number, x: number, y: number): void {
-    this.preview.settle(useEditorStore.getState().moveNebula(index, x, y));
+    this.preview.settle(moveNebula(index, x, y));
   }
 
   /** The pointer's world point, read as a radius about the fixed centre. */
@@ -59,7 +59,7 @@ export class NebulaDrag {
 
   commitResize(index: number, x: number, y: number): void {
     const { radius } = radiusTo(index, x, y);
-    if (radius > 0) this.preview.settle(useEditorStore.getState().setNebulaRadius(index, radius));
+    if (radius > 0) this.preview.settle(setNebulaRadius(index, radius));
     else this.end();
   }
 

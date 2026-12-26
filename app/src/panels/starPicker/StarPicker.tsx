@@ -12,11 +12,11 @@ import {
 import type { Rect } from "../../lib/menuAim";
 import { chosenStars, withTicks } from "../../lib/shapes/starList";
 import type { NewSystems } from "../../lib/specialPicks";
-import { useEditorStore } from "../../store/editorStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useGeneratorStore } from "../../store/generatorStore";
 import { useT } from "../../store/languageStore";
 import { useStarPickerStore, type StarOffer, type StarPicking } from "../../store/starPickerStore";
+import { addRandomSystemAt } from "../../store/systemAddEdits";
 import { useToolStore } from "../../store/toolStore";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import type { TreeGroup } from "../browseDialog/GroupTree";
@@ -326,7 +326,6 @@ function AddedStar({ picking }: { picking: Extract<StarPicking, { kind: "add" }>
   const { at, anchor, perUnit = NO_EXTENT } = picking;
   const { x, y } = at;
   const highlighted = useStarPickerStore((s) => s.highlighted);
-  const addRandomSystemAt = useEditorStore((s) => s.addRandomSystemAt);
   const refused = useAddSystemPreview(x, y)?.reason ?? null;
   const added = useMemo(
     (): NewSystems => ({ places: [{ x, y, star_class: highlighted, refused }], lanes: [] }),

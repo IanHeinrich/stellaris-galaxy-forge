@@ -4,6 +4,7 @@ import type { EditResult } from "../generated/EditResult";
 import type { Op } from "../generated/Op";
 import { mockedIpc } from "../test/ipc";
 import { flush } from "../test/flush";
+import { paintStroke } from "./brushEdits";
 import { run } from "./commands";
 import { editor, openFixtureSave, openFixtureScenario, sessionError } from "./editorFixture";
 import { editResult, node, SYSTEMS } from "./fixture";
@@ -12,6 +13,7 @@ import { useGalaxyStore } from "./galaxyStore";
 import { useGeneratorStore } from "./generatorStore";
 import { useSceneStore } from "./sceneStore";
 import { t } from "../lib/i18n";
+import { placePendingShape } from "./shapeEdits";
 import { SHAPE_NEEDS_GAME_DATA, shapePreview } from "./shapePreview";
 import { useToolStore } from "./toolStore";
 import { described } from "../test/builders";
@@ -45,7 +47,7 @@ beforeEach(async () => {
 describe("placing a shape", () => {
   it("sends one Batch of its systems and its ring of lanes, numbered from the next free id", async () => {
     const shown = shapePreview()!;
-    expect(await editor().placePendingShape()).toBe(true);
+    expect(await placePendingShape()).toBe(true);
 
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     const [[op]] = mockedIpc.applyOp.mock.calls;
@@ -67,7 +69,7 @@ describe("placing a shape", () => {
     let land: (result: EditResult) => void = () => undefined;
     mockedIpc.applyOp.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
     const shown = shapePreview();
-    const placing = editor().placePendingShape();
+    const placing = placePendingShape();
     expect(tools().pendingShape).toBeNull();
     expect(tools().placingShape).toBe(shown);
     await flush();
@@ -79,8 +81,8 @@ describe("placing a shape", () => {
   it("behind a queued paint stroke, takes ids after the stroke's", async () => {
     let land: (result: EditResult) => void = () => undefined;
     mockedIpc.applyOp.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
-    const painting = editor().paintStroke([{ x: 300, y: 300 }], []);
-    const placing = editor().placePendingShape();
+    const painting = paintStroke([{ x: 300, y: 300 }], []);
+    const placing = placePendingShape();
     await flush();
 
     land(editResult({ delta: { systems: [node(6, "", 300, 300, "sc_g", [])] } }));
@@ -93,7 +95,7 @@ describe("placing a shape", () => {
   });
 
   it("is taken back by one undo", async () => {
-    await editor().placePendingShape();
+    await placePendingShape();
     const added = ids().filter((id) => id >= SYSTEMS.length);
     mockedIpc.undo.mockResolvedValueOnce(
       editResult({ delta: { systems: [], removed: added }, history: { undo: [], redo: [] } }),
@@ -105,7 +107,7 @@ describe("placing a shape", () => {
   it("gives the shape back when the edit is refused", async () => {
     mockedIpc.applyOp.mockRejectedValueOnce(new Error("refused"));
     const before = tools().pendingShape;
-    expect(await editor().placePendingShape()).toBe(false);
+    expect(await placePendingShape()).toBe(false);
     expect(tools().pendingShape).toBe(before);
     expect(tools().placingShape).toBeNull();
   });
@@ -113,7 +115,7 @@ describe("placing a shape", () => {
   it("keeps a shape drawn while a refused edit waited", async () => {
     let refuse: (e: Error) => void = () => undefined;
     mockedIpc.applyOp.mockReturnValueOnce(new Promise((_, reject) => (refuse = reject)));
-    const placing = editor().placePendingShape();
+    const placing = placePendingShape();
     tools().drawShape({ x: 0, y: 0 }, { x: 50, y: 0 }, { snap: false, constrain: false });
     const drawn = tools().pendingShape;
     await flush();
@@ -124,7 +126,7 @@ describe("placing a shape", () => {
 
   it("sends nothing with no shape pending", async () => {
     tools().dropShape();
-    expect(await editor().placePendingShape()).toBe(false);
+    expect(await placePendingShape()).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 });
@@ -154,7 +156,7 @@ describe("placing a shape in a save", () => {
     const pending = tools().pendingShape!;
     const shown = shapePreview()!;
     expect(shown.classes).toHaveLength(shown.points.length);
-    expect(await editor().placePendingShape()).toBe(true);
+    expect(await placePendingShape()).toBe(true);
 
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(mockedIpc.addRandomSystems).toHaveBeenCalledTimes(1);
@@ -179,7 +181,7 @@ describe("placing a shape in a save", () => {
     const shown = shapePreview()!;
     const n = shown.points.length;
     expect(n).toBeGreaterThan(10);
-    expect(await editor().placePendingShape()).toBe(true);
+    expect(await placePendingShape()).toBe(true);
 
     const [[args]] = mockedIpc.addRandomSystems.mock.calls;
     expect(args.description).toEqual(
@@ -206,7 +208,7 @@ describe("placing a shape in a save", () => {
     expect(shown.outside.length).toBeGreaterThan(0);
     expect(shown.outside.every((p) => out(p) > 90)).toBe(true);
 
-    expect(await editor().placePendingShape()).toBe(true);
+    expect(await placePendingShape()).toBe(true);
     const [[args]] = mockedIpc.addRandomSystems.mock.calls;
     expect(args.systems.map(({ x, y }) => ({ x, y }))).toEqual(shown.points);
   });
@@ -214,7 +216,7 @@ describe("placing a shape in a save", () => {
   it("gives the shape back when the save refuses it", async () => {
     mockedIpc.addRandomSystems.mockRejectedValueOnce(new Error("Too close"));
     const before = tools().pendingShape;
-    expect(await editor().placePendingShape()).toBe(false);
+    expect(await placePendingShape()).toBe(false);
     expect(tools().pendingShape).toBe(before);
     expect(sessionError()).toBe("Too close");
   });
@@ -222,7 +224,7 @@ describe("placing a shape in a save", () => {
   it("is refused without the star classes game data gives, and keeps the shape", async () => {
     useGeneratorStore.setState({ starClasses: null });
     const before = tools().pendingShape;
-    expect(await editor().placePendingShape()).toBe(false);
+    expect(await placePendingShape()).toBe(false);
     expect(mockedIpc.addRandomSystems).not.toHaveBeenCalled();
     expect(sessionError()).toBe(t(SHAPE_NEEDS_GAME_DATA));
     expect(tools().pendingShape).toBe(before);

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { SearchHit } from "../generated/SearchHit";
 import type { SystemNode } from "../generated/SystemNode";
 
+import { applyOp } from "./editorEdits";
 import { addedNode, editor, openFixtureSave, withAddedSystems } from "./editorFixture";
 import { useEditorStore } from "./editorStore";
 import { useWatchlistStore } from "./watchlistStore";
@@ -36,7 +37,7 @@ describe("re-classifying after an edit", () => {
     mockedIpc.getSpecialSystems.mockClear();
     mockedIpc.getScenarioOwners.mockClear();
 
-    await editor().applyOp({
+    await applyOp({
       type: "SetInitializer",
       system: 0,
       initializer: "empire_capital_init",
@@ -52,7 +53,7 @@ describe("re-classifying after an edit", () => {
     mockedIpc.getSpecialSystems.mockClear();
     mockedIpc.getScenarioOwners.mockClear();
 
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 2 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 2 });
 
     expect(mockedIpc.getSpecialSystems).not.toHaveBeenCalled();
     expect(mockedIpc.getScenarioOwners).not.toHaveBeenCalled();
@@ -62,14 +63,14 @@ describe("re-classifying after an edit", () => {
     mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: detail("no") });
     mockedIpc.getSpecialSystems.mockClear();
 
-    expect(await editor().applyOp({ type: "RemoveSystem", system: 5 })).toBe(false);
+    expect(await applyOp({ type: "RemoveSystem", system: 5 })).toBe(false);
 
     expect(mockedIpc.getSpecialSystems).not.toHaveBeenCalled();
   });
 
   it("undoing an initializer edit re-classifies too", async () => {
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ reclassifies: true }));
-    await editor().applyOp({ type: "SetInitializer", system: 0, initializer: "guardian_dragon" });
+    await applyOp({ type: "SetInitializer", system: 0, initializer: "guardian_dragon" });
     mockedIpc.getSpecialSystems.mockClear();
     mockedIpc.undo.mockResolvedValueOnce(editResult({ reclassifies: true }));
 
@@ -96,12 +97,12 @@ describe("re-classifying after an edit", () => {
       .mockResolvedValueOnce(reclassifying);
 
     const run = [0, 1, 2].map((id) =>
-      editor().applyOp({ type: "SetInitializer", system: id, initializer: "guardian_dragon" }),
+      applyOp({ type: "SetInitializer", system: id, initializer: "guardian_dragon" }),
     );
     await until(() => expect(mockedIpc.getSpecialSystems).toHaveBeenCalledTimes(1));
 
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({}));
-    expect(await editor().applyOp({ type: "MoveSystem", system: 0, x: 9, y: 9 })).toBe(true);
+    expect(await applyOp({ type: "MoveSystem", system: 0, x: 9, y: 9 })).toBe(true);
 
     release();
     await Promise.all(run);
@@ -114,7 +115,7 @@ describe("a change of the save's date", () => {
   const EMPIRE = 7;
   const entities = () => useEntityStore.getState();
   const dated = (date: string) => editResult({ meta: saveMeta({ ...OPEN_RESULT.meta, date }) });
-  const move = (date: string) => editor().applyOp({ type: "SetDate", date });
+  const move = (date: string) => applyOp({ type: "SetDate", date });
 
   /** Reads fleet `FLEET`, its text and the leaders of `EMPIRE`, as their pages do. */
   async function readAll(): Promise<void> {
@@ -161,7 +162,7 @@ describe("a change of the save's date", () => {
 
   it("is told apart from an edit that leaves the date alone", async () => {
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 2 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 2 });
     expect(entities().views.size).toBe(1);
     expect(entities().sources.size).toBe(1);
     expect(entities().staleLeaders.size).toBe(0);
@@ -184,7 +185,7 @@ describe("following a delete that renumbers", () => {
         },
       }),
     );
-    return editor().applyOp({ type: "RemoveSystem", system: 6 });
+    return applyOp({ type: "RemoveSystem", system: 6 });
   }
 
   it("moves the selection, the pages and the pinned searches to the new id", async () => {
@@ -266,7 +267,7 @@ describe("following a delete that renumbers", () => {
       }),
     );
 
-    await editor().applyOp({ type: "RemoveSystem", system: 6 });
+    await applyOp({ type: "RemoveSystem", system: 6 });
 
     expect(editor().hover).toBeNull();
     expect(editor().selectedLane).toEqual({ a: 3, b: 6 });
@@ -320,7 +321,7 @@ describe("history steps that bring an added system back", () => {
         },
       }),
     );
-    await editor().applyOp({ type: "RemoveSystem", system: 6 });
+    await applyOp({ type: "RemoveSystem", system: 6 });
     mockedIpc.undo.mockResolvedValueOnce(
       editResult({ delta: { systems: [six, seven], renumbered: [[6, 7]] } }),
     );
