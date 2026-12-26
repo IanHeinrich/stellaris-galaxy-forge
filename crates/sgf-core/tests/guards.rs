@@ -146,42 +146,42 @@ const WRITER_IMPORTS: &[(&str, &str, &str)] = &[
     ),
     (
         "crates/sgf-core/src/ops/mod.rs",
-        "planet_class",
+        "bodies::planet_class",
         "`colony_loss` is a read to move to `read/`",
     ),
     (
         "crates/sgf-core/src/session/save.rs",
-        "add_megastructure",
+        "megastructures::add_megastructure",
         "words the batch an add goes in",
     ),
     (
         "crates/sgf-core/src/session/save.rs",
-        "add_ring_world",
+        "megastructures::add_ring_world",
         "builds the op",
     ),
     (
         "crates/sgf-core/src/session/save.rs",
-        "add_system",
+        "map::add_system",
         "asks the add's own check",
     ),
     (
         "crates/sgf-core/src/session/save.rs",
-        "add_systems",
+        "map::add_systems",
         "builds the op",
     ),
     (
         "crates/sgf-core/src/session/save.rs",
-        "copy_bodies",
+        "bodies::copy_bodies",
         "builds the op",
     ),
     (
         "crates/sgf-core/src/session/save.rs",
-        "move_planet",
+        "bodies::move_planet",
         "plans the move to check it",
     ),
     (
         "crates/sgf-core/src/session/save.rs",
-        "wormhole_pair",
+        "map::wormhole_pair",
         "builds the op",
     ),
 ];
@@ -197,30 +197,49 @@ fn squeezed(source: &str) -> String {
         .collect()
 }
 
-/// The names a path goes on to after its `::`: the one there, or the first of each branch of a
-/// `{…}` group.
-fn next_names(rest: &str) -> Vec<String> {
-    let name = |text: &str| -> String {
-        text.chars()
-            .take_while(|c| c.is_alphanumeric() || matches!(c, '_' | '*'))
-            .collect()
-    };
+/// The name `path` starts with; `*` for a glob.
+fn first_name(path: &str) -> &str {
+    let end = path
+        .find(|c: char| !c.is_alphanumeric() && !matches!(c, '_' | '*'))
+        .unwrap_or(path.len());
+    &path[..end]
+}
+
+/// What a path goes on to after its `::`: the rest of it, or of each branch of a `{…}` group.
+fn branches(rest: &str) -> Vec<&str> {
     let Some(group) = rest.strip_prefix('{') else {
-        return vec![name(rest)];
+        return vec![rest];
     };
     let mut depth = 0;
-    let mut names = vec![name(group)];
+    let mut branches = vec![group];
     for (at, c) in group.char_indices() {
         match c {
             '{' => depth += 1,
             '}' if depth == 0 => break,
             '}' => depth -= 1,
-            ',' if depth == 0 => names.push(name(&group[at + 1..])),
+            ',' if depth == 0 => branches.push(&group[at + 1..]),
             _ => {}
         }
     }
-    names.retain(|name| !name.is_empty());
-    names
+    branches.retain(|branch| !first_name(branch).is_empty());
+    branches
+}
+
+/// The modules `rest` names, a path in `folder` of `format/save/write/`: a subject's folder is
+/// looked into, so `map::{lanes, nebula}` names two.
+fn modules_in(folder: &str, rest: &str) -> Vec<String> {
+    let mut modules = Vec::new();
+    for branch in branches(rest) {
+        let name = first_name(branch);
+        let module = format!("{folder}{name}");
+        match branch[name.len()..].strip_prefix("::") {
+            Some(rest) if repo().join(format!("{SAVE}write/{module}")).is_dir() => {
+                modules.extend(modules_in(&format!("{module}/"), rest));
+            }
+            _ => modules.push(module.replace('/', "::")),
+        }
+    }
+    modules
 }
 
 /// The modules of `format/save/write/` that `file` names in `source`; `self` or an empty name
@@ -232,18 +251,21 @@ fn save_writers(file: &str, source: &str) -> Vec<String> {
         let rest = &code[at + "save::".len()..];
         if let Some(rest) = rest.strip_prefix("write") {
             if let Some(rest) = rest.strip_prefix("::") {
-                writers.extend(next_names(rest));
+                writers.extend(modules_in("", rest));
             } else if !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_') {
                 writers.push(String::new());
             }
-        } else if next_names(rest).iter().any(|name| name == "write") {
+        } else if branches(rest)
+            .into_iter()
+            .any(|to| first_name(to) == "write")
+        {
             writers.push(String::new());
         }
     }
     if file.starts_with(SAVE) {
         let path = "super::write::";
         for (at, _) in code.match_indices(path) {
-            writers.extend(next_names(&code[at + path.len()..]));
+            writers.extend(modules_in("", &code[at + path.len()..]));
         }
     }
     writers

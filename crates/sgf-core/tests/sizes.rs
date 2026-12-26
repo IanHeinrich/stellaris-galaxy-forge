@@ -212,39 +212,34 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split: the version checks and the entity lookups can move out, leaving the format's own methods.",
     ),
     (
-        "crates/sgf-core/src/format/save/write/",
-        100,
-        "To be split by subject: the map, bodies, megastructures, empires, leaders and fleets.",
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/add_body.rs",
+        "crates/sgf-core/src/format/save/write/bodies/add_body.rs",
         600,
         "Writes a planet and its moons and takes them out again; the checks and the names can move out.",
     ),
     (
-        "crates/sgf-core/src/format/save/write/add_system.rs",
+        "crates/sgf-core/src/format/save/write/bodies/move_planet.rs",
+        600,
+        FIRST_DAY,
+    ),
+    (
+        "crates/sgf-core/src/format/save/write/map/add_system.rs",
         800,
         "Writes one new system; the checks of what was asked for can move out.",
     ),
     (
-        "crates/sgf-core/src/format/save/write/delete_system.rs",
+        "crates/sgf-core/src/format/save/write/map/delete_system.rs",
         600,
         FIRST_DAY,
     ),
     (
-        "crates/sgf-core/src/format/save/write/move_planet.rs",
-        600,
-        FIRST_DAY,
+        "crates/sgf-core/src/format/save/write/map/system_owner.rs",
+        800,
+        "One edit; what an empire holds in the system can move out, leaving the plan of the change.",
     ),
     (
         "crates/sgf-core/src/format/save/write/place.rs",
         600,
         FIRST_DAY,
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/system_owner.rs",
-        800,
-        "One edit; what an empire holds in the system can move out, leaving the plan of the change.",
     ),
     (
         "crates/sgf-core/src/format/save/write/teardown.rs",

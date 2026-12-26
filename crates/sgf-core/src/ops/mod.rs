@@ -37,8 +37,8 @@ pub use crate::format::save::system_spec::{
     SpecMegastructure, SpecMegastructurePlace, SpecStar, SpecTarget, SystemAdd, SystemExtras,
     SystemSpec,
 };
+pub use crate::format::save::write::bodies::planet_class::colony_loss;
 pub use crate::format::save::write::game_tables::SPAWN_BUFFER;
-pub use crate::format::save::write::planet_class::colony_loss;
 pub use crate::projections::geometry::{
     BELT_SCATTER, MOON_RING_FIRST, MOON_RING_STEP, OVERLAP_TOLERANCE, STORED_ORBIT_SLACK,
     SystemRadii,
