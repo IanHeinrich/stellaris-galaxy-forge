@@ -644,8 +644,21 @@
   margin: 3px 0 0;
 }
 
-.dialog-body .setup-check {
+.paint-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.dialog-body .paint-choice {
   margin: 10px 0;
+}
+
+.paint-choice-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .setup-check > span {
@@ -741,10 +754,19 @@
   min-width: 72px;
 }
 
-.scenario-field > :is(.edit-field, .number-field) {
+.scenario-field > .edit-field {
   flex: 1;
   width: auto;
+}
+
+.scenario-field > :is(.edit-field, .number-field) {
   color: var(--fg);
+}
+
+/* Room under the field for the note of a number it can't take. */
+.scenario-field:has(> .number-field) {
+  flex-wrap: wrap;
+  row-gap: 2px;
 }
 
 .export-report {

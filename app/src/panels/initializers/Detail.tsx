@@ -133,7 +133,7 @@ export function Detail({ entry, uses }: { entry: InitializerView | null; uses: n
             : t("fields.initializers.used", { n: uses })}
         </BrowseFact>
       </div>
-      {isEmpireSpawn(entry) && <SpawnWeight />}
+      {isEmpireSpawn(entry) && <SpawnWeight key={entry.name} />}
     </div>
   );
 }

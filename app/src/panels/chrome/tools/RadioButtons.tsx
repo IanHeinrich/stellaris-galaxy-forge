@@ -12,7 +12,8 @@ export interface RadioChoice<T extends string> {
 
 /**
  * A row of buttons of which `value` is the one chosen, null while none is. Tab stops at the row
- * once, on the chosen button, and the arrows, Home and End move the choice.
+ * once, on the chosen button, and the arrows, Home and End move the choice and do
+ * nothing else.
  */
 export function RadioButtons<T extends string>({
   label,
@@ -34,6 +35,7 @@ export function RadioButtons<T extends string>({
     const to = radioStep(e, at, choices.length);
     if (to === null) return;
     e.preventDefault();
+    e.stopPropagation();
     onPick(choices[to].value);
     e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[to]?.focus();
   };

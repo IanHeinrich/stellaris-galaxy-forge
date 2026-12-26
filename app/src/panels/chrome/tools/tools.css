@@ -173,12 +173,9 @@
   min-width: 0;
 }
 
-/* The note stands under the field it is about, wrapping rather than being cut off. */
+/* The field and its note are laid out by the row they are in, so the field keeps its place there. */
 .number-field {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  display: contents;
 }
 
 /* --chars is the widest value the field takes. */
@@ -187,10 +184,23 @@
   width: calc(var(--chars, 4) * 1ch + 2px);
 }
 
+/* Under the whole row, wrapping in the width the row has without it. */
 .number-field-note {
-  max-width: 14em;
+  grid-column: 1 / -1;
+  order: 1;
+  width: 0;
+  min-width: 100%;
   font-size: var(--text-note);
   white-space: normal;
+  scroll-margin-top: 32px;
+}
+
+.tool-option:has(.number-field-note) {
+  flex-wrap: wrap;
+}
+
+.tool-options:has(.number-field-note) {
+  align-items: flex-start;
 }
 
 .edit-select {
@@ -237,10 +247,12 @@
   font-size: var(--text-note);
 }
 
-/* The panel stays inside the map area: its options scroll and the foot with Place stays put. */
+/* The panel stays inside the map area: its options scroll and the foot with Place stays put,
+   with room for it under what is scrolled to. */
 .tool-options:has(> .shape-options) {
   max-height: calc(100% - 16px);
   overflow: hidden auto;
+  scroll-padding-bottom: 80px;
 }
 
 /* One grid for the whole panel, so labels, sliders and values line up across the sections. */
@@ -254,7 +266,8 @@
 }
 
 .shape-options > *,
-.shape-section > * {
+.shape-section > *,
+.shape-exact > * {
   grid-column: 1 / -1;
 }
 
@@ -282,7 +295,7 @@
 }
 
 /* A labelled row takes the panel's columns: label | slider or field | value. A box spans its row. */
-.shape-section > .tool-option:not(:has(> input[type="checkbox"])) {
+:is(.shape-section, .shape-exact) > .tool-option:not(:has(> input[type="checkbox"])) {
   display: grid;
   grid-template-columns: subgrid;
   column-gap: 8px;
@@ -294,8 +307,18 @@
 }
 
 .shape-section > .tool-option.edit-toggle,
-.shape-section > .tool-option > :is(.number-field, select, .tool-value, .muted) {
+.shape-section > .tool-option > :is(select, .tool-value, .muted),
+.shape-options .number-field > .edit-field {
   justify-self: start;
+}
+
+/* One width for every number, which the longest takes with its unit. */
+.shape-options .number-field > .edit-field {
+  width: 88px;
+}
+
+.shape-options .number-field input {
+  flex: 1;
 }
 
 .shape-section .density-slider input[type="range"] {
@@ -392,16 +415,22 @@
   background: var(--accent-bg-strong);
 }
 
+/* A closed section's rows sit in a box of their own, which passes the panel's columns on. */
+.shape-exact,
+.shape-exact::details-content {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: 4px;
+  align-items: center;
+}
+
 .shape-exact {
   font-size: var(--text-control);
 }
 
 .shape-exact > summary {
   cursor: pointer;
-}
-
-.shape-exact .tool-option {
-  margin-top: 4px;
 }
 
 .shape-foot {
@@ -420,6 +449,14 @@
   place-items: center;
   align-self: stretch;
   padding: 0 6px;
+}
+
+/* A reason of any length wraps in the panel's width. */
+.shape-options .tool-hint {
+  flex-basis: auto;
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
 }
 
 .shape-status {

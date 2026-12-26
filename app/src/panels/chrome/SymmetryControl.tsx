@@ -31,24 +31,41 @@ function onMenuKey(e: KeyboardEvent<HTMLDivElement>, close: () => void): void {
   const to = radioStep(e, items.indexOf(document.activeElement as HTMLElement), items.length);
   if (to === null) return;
   e.preventDefault();
+  e.stopPropagation();
   items[to].focus();
 }
 
 /** The mark a choice's picture copies, off the lines it is copied across. */
-const MARK: Pt = { x: 4.6, y: 1.9 };
+const MARK: Pt = { x: 5, y: 2.6 };
 
 /** What a choice does to one system: its copies about the centre, and the lines between them. */
+function Copies({ symmetry }: { symmetry: Symmetry }) {
+  return (
+    <g transform="translate(8 8)">
+      {guideLines(symmetry, 7.5).map(([a, b], i) => (
+        <path key={i} opacity="0.6" strokeWidth="1" d={`M${a.x} ${a.y}L${b.x} ${b.y}`} />
+      ))}
+      {images(MARK, symmetry).map((p, i) => (
+        <circle key={i} cx={p.x} cy={p.y} r="1.7" fill="currentColor" stroke="none" />
+      ))}
+    </g>
+  );
+}
+
+/** A ring struck through: no symmetry. */
+function OffMark() {
+  return (
+    <>
+      <circle cx="8" cy="8" r="5.4" />
+      <path d="M4.2 11.8l7.6-7.6" />
+    </>
+  );
+}
+
 function SymmetryPicture({ symmetry }: { symmetry: Symmetry }) {
   return (
-    <Glyph className="symmetry-picture">
-      <g transform="translate(8 8)">
-        {guideLines(symmetry, 7).map(([a, b], i) => (
-          <path key={i} opacity="0.4" strokeWidth="0.8" d={`M${a.x} ${a.y}L${b.x} ${b.y}`} />
-        ))}
-        {images(MARK, symmetry).map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r="1.2" fill="currentColor" stroke="none" />
-        ))}
-      </g>
+    <Glyph className="symmetry-picture" size={20}>
+      {symmetry.kind === "off" ? <OffMark /> : <Copies symmetry={symmetry} />}
     </Glyph>
   );
 }

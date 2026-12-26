@@ -9,6 +9,7 @@ import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { updateEmpireCounts } from "../../../store/editor/headerEdits";
 import { useT } from "../../../store/app/languageStore";
 import { requestRegistry, useRegistry } from "../../../store/gameData/registryReads";
+import { dropRepeat } from "../../keys";
 import { ReadLine } from "../../ReadLine";
 import { Section } from "../parts";
 import {
@@ -124,6 +125,7 @@ function FeZoneFit() {
         type="button"
         title={t("galaxy.setup.fit_zones_title")}
         onClick={() => void promptFeZoneFit()}
+        onKeyDown={dropRepeat}
       >
         {t("galaxy.setup.fit_zones")}
       </button>

@@ -14,6 +14,8 @@ import {
   detailsSave,
   footerOpens,
   navigableRows,
+  nothingMatches,
+  OPEN_TABS,
   openSections,
   openTabs,
   pressRow,
@@ -196,6 +198,24 @@ describe("filter", () => {
   });
 });
 
+describe("a filter nothing matches", () => {
+  const unmatched = (over: Partial<OpenLists>) => {
+    const state = lists({ filter: "zzz", ...over });
+    const listed = openSections(state, RECENTS);
+    return { ids: listed.map((s) => s.id), said: nothingMatches(state, listed) };
+  };
+
+  it("lists no heading and says so, on every tab", () => {
+    for (const tab of OPEN_TABS) expect(unmatched({ tab })).toEqual({ ids: [], said: true });
+  });
+
+  it("says so only for a filter, and not while a list is still being found", () => {
+    expect(unmatched({ filter: "" }).said).toBe(false);
+    expect(unmatched({ filter: "terran" }).said).toBe(false);
+    expect(unmatched({ tab: "saves", campaigns: null })).toEqual({ ids: ["saves"], said: false });
+  });
+});
+
 describe("tabs", () => {
   it("lists only the chosen section, and walks only what it lists", () => {
     const saves = sections({ tab: "saves" });
@@ -208,7 +228,7 @@ describe("tabs", () => {
     expect(none.map((s) => s.id)).toEqual(["latest", "saves", "scenarios"]);
     const recent = openSections(lists({ tab: "recent" }), []);
     expect(recent.map((s) => s.note)).toEqual(["Nothing opened yet."]);
-    expect(sections({ filter: "void" }).map((s) => s.id)).toEqual(["saves", "scenarios"]);
+    expect(sections({ filter: "void" }).map((s) => s.id)).toEqual(["saves"]);
   });
 
   it("counts what the filter leaves in every tab, whichever is chosen", () => {

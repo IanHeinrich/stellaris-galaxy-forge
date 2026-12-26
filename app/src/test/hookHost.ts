@@ -16,6 +16,7 @@ export interface HookHost<T> {
 interface Slot {
   value?: unknown;
   deps?: readonly unknown[];
+  cleanup?: void | (() => void);
 }
 
 let slots: Slot[] = [];
@@ -40,7 +41,7 @@ function useRef(initial: unknown) {
   return slot(() => ({ value: { current: initial } })).value;
 }
 
-function useEffect(run: () => void, deps?: readonly unknown[]) {
+function useEffect(run: () => void | (() => void), deps?: readonly unknown[]) {
   const effect = slot(() => ({}));
   const same =
     deps !== undefined &&
@@ -48,7 +49,10 @@ function useEffect(run: () => void, deps?: readonly unknown[]) {
     deps.every((dep, i) => Object.is(dep, effect.deps?.[i]));
   if (same) return;
   effect.deps = deps ?? [];
-  effects.push(run);
+  effects.push(() => {
+    effect.cleanup?.();
+    effect.cleanup = run();
+  });
 }
 
 export async function hostedReact(): Promise<object> {

@@ -7,6 +7,7 @@ import { useLayoutStore } from "../../store/app/layoutStore";
 import {
   OPEN_TABS,
   navigableRows,
+  nothingMatches,
   openSections,
   openTabs,
   pressRow,
@@ -226,6 +227,9 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
             aria-label={t("file.open_screen.documents")}
             aria-busy={!idle}
           >
+            {nothingMatches(lists, sections) && (
+              <div className="open-note">{t("browser.dialog.no_matches")}</div>
+            )}
             {sections.map((s) => (
               <SectionRows
                 key={s.id}

@@ -485,7 +485,7 @@ describe("the shape options", () => {
       "Centre x",
     ) as { value: string; onChange(e: unknown): void; onKeyDown(e: unknown): void };
     expect(field.value).toBe("0");
-    const input = { value: "0", blur: () => {} };
+    const input = { value: "0", blur: () => {}, closest: () => null };
     field.onKeyDown({ key: "Enter", currentTarget: input });
     expect(useToolStore.getState().pendingShape!.shape).toMatchObject({ centre: { x: 0.04 } });
 

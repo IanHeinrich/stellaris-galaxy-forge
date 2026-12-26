@@ -311,12 +311,12 @@ describe("the height brush", () => {
     useToolStore.getState().pickRipplePreset("waves");
     const html = options();
     expect(html).toMatch(/>Ripples<.*>Waves<.*>Dome<.*>Crater</);
-    expect(html).toMatch(/aria-pressed="true" title="[^"]*">Waves</);
+    expect(html).toMatch(/role="radio" aria-checked="true" title="[^"]*">Waves</);
     expect(html).toContain('class="ripple-profile"');
     expect(html).toMatch(/aria-label="Wave spacing" value="90"/);
     expect(html).toMatch(/aria-label="Fade out" value="250"/);
 
     useToolStore.getState().setRipple({ height: 30 });
-    expect(options()).not.toContain('aria-pressed="true"');
+    expect(options()).not.toMatch(/aria-checked="true" title="[^"]*">Waves</);
   });
 });

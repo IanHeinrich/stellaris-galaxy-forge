@@ -229,19 +229,16 @@ function RippleOptions() {
   const pick = useToolStore((s) => s.pickRipplePreset);
   return (
     <>
-      <div className="segmented" role="group" aria-label={t("chrome.tool_options.ripple_presets")}>
-        {RIPPLE_PRESETS.map((p) => (
-          <button
-            key={p}
-            type="button"
-            aria-pressed={preset === p}
-            title={t(RIPPLE_PRESET_ROWS[p].title)}
-            onClick={() => pick(p)}
-          >
-            {t(RIPPLE_PRESET_ROWS[p].label)}
-          </button>
-        ))}
-      </div>
+      <RadioButtons
+        label={t("chrome.tool_options.ripple_presets")}
+        value={preset}
+        onPick={pick}
+        choices={RIPPLE_PRESETS.map((p) => ({
+          value: p,
+          label: t(RIPPLE_PRESET_ROWS[p].label),
+          title: t(RIPPLE_PRESET_ROWS[p].title),
+        }))}
+      />
       <RippleProfile shape={shape} r={size / 2} />
       <SliderOption
         {...TOOL_OPTIONS.rippleHeight}

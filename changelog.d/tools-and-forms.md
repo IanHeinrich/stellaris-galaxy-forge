@@ -18,3 +18,10 @@
 - A picture that failed to load, or was still loading, shows after the game
   data loads again.
 - A screen reader reads out the highlighted search result.
+- The search always opens with its first row highlighted.
+- When nothing in the Open window matches your search, it says so instead of
+  showing empty headings.
+- The Shape tool's panel stays the same width when it says why it can't place
+  or arrange the systems.
+- Holding Enter in the window that fits fallen empire zones no longer opens it
+  again.

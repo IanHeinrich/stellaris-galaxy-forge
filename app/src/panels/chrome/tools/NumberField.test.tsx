@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react", async () => ({
   ...(await (await import("../../../test/hookHost")).hostedReact()),
@@ -13,11 +13,26 @@ import { NumberField } from "./NumberField";
 import type { NumberRange } from "./typedInto";
 
 const onApply = vi.fn<(n: number) => void>();
-beforeEach(() => onApply.mockClear());
+let page: EventTarget;
+beforeEach(() => {
+  onApply.mockClear();
+  page = new EventTarget();
+  vi.stubGlobal("document", page);
+});
+afterEach(() => vi.unstubAllGlobals());
 
-/** The field on `value`, with what the player does to it; `inForm` puts it in one. */
-function fieldOn(value: number, range?: NumberRange, inForm = false) {
+/** Whether `type` on what `matches` a selector goes on to it; `detail` counts the clicks. */
+function reaches(type: "mousedown" | "click" | "dblclick", matches = "", detail = 1): boolean {
+  const event = new Event(type, { cancelable: true });
+  const closest = (selector: string) => (selector.split(", ").includes(matches) ? {} : null);
+  Object.defineProperties(event, { target: { value: { closest } }, detail: { value: detail } });
+  return page.dispatchEvent(event);
+}
+
+/** The field on `value`, with what the player does to it; `inWindow` puts it in one. */
+function fieldOn(value: number, range?: NumberRange, inWindow = false) {
   const props = { value };
+  let blurs = 0;
   const host = hookHost(() =>
     NumberField({ label: "Radius", value: props.value, range, step: 0.1, onApply }),
   );
@@ -43,10 +58,18 @@ function fieldOn(value: number, range?: NumberRange, inForm = false) {
         key,
         preventDefault: stop,
         stopPropagation: stop,
-        currentTarget: { value: String(text), form: inForm ? {} : null, blur: () => onBlur() },
+        currentTarget: {
+          value: String(text),
+          closest: () => (inWindow ? {} : null),
+          blur: () => {
+            blurs += 1;
+            onBlur();
+          },
+        },
       });
       return stop.mock.calls.length === 0;
     },
+    blurs: () => blurs,
     set: (next: number) => (props.value = next),
   };
 }
@@ -109,5 +132,56 @@ describe("a number field", () => {
     field.type("320");
     expect(field.press("Enter")).toBe(true);
     expect(onApply.mock.calls).toEqual([[320]]);
+  });
+
+  it("keeps the focus on Enter in a window, whose keys work only from inside it", () => {
+    const field = fieldOn(1, { min: 0 }, true);
+    field.type("5");
+    field.press("Enter");
+    expect(onApply.mock.calls).toEqual([[5]]);
+    expect(field.blurs()).toBe(0);
+
+    const onMap = fieldOn(1, { min: 0 });
+    onMap.type("5");
+    onMap.press("Enter");
+    expect(onMap.blurs()).toBe(1);
+  });
+
+  it("settles what is typed before a press anywhere else does anything", () => {
+    const field = fieldOn(1, { min: 0 });
+    field.type("5");
+    expect(field.shows()).toBe("5");
+    expect(reaches("mousedown")).toBe(true);
+    expect(onApply.mock.calls).toEqual([[5]]);
+    expect(reaches("click", "button.primary")).toBe(true);
+    expect(reaches("dblclick", "", 2)).toBe(true);
+  });
+
+  it("stops the action a press is for when it can't take the number, and only that press", () => {
+    const field = fieldOn(400, { min: 1, max: 460 });
+    const press = (matches: string) => {
+      reaches("mousedown", matches);
+      return reaches("click", matches);
+    };
+    for (const action of ["button.primary", 'button[type="submit"]']) {
+      field.type("900");
+      expect(field.shows()).toBe("900");
+      expect(press(action)).toBe(false);
+      expect(field.note()).toBe("Enter 1 to 460");
+      expect(field.shows()).toBe("400");
+      expect(press(action)).toBe(true);
+    }
+
+    field.type("900");
+    field.shows();
+    expect(press("button.cancel")).toBe(true);
+
+    field.type("900");
+    field.shows();
+    press("");
+    reaches("mousedown", "", 2);
+    expect(reaches("dblclick", "", 2)).toBe(false);
+    expect(reaches("click", "button.primary", 0)).toBe(true);
+    expect(onApply).not.toHaveBeenCalled();
   });
 });

@@ -18,15 +18,18 @@ function rowOn(value: "a" | "b" | "c" | null) {
   const row = lastDrawn(({ props }) => props.role === "radiogroup", "the row") as unknown as {
     onKeyDown(e: unknown): void;
   };
+  let heard = true;
   const press = (key: string, held: object = {}) => {
     onPick.mockClear();
     const focused: number[] = [];
     const buttons = CHOICES.map((_, i) => ({ focus: () => focused.push(i) }));
     const currentTarget = { querySelectorAll: () => buttons };
-    row.onKeyDown({ key, preventDefault: () => {}, currentTarget, ...held });
+    const stopPropagation = vi.fn();
+    row.onKeyDown({ key, preventDefault: () => {}, stopPropagation, currentTarget, ...held });
+    heard = stopPropagation.mock.calls.length === 0;
     return { picked: onPick.mock.calls.flat(), focused };
   };
-  return { html, press };
+  return { html, press, heard: () => heard };
 }
 
 describe("a row of choices", () => {
@@ -47,9 +50,13 @@ describe("a row of choices", () => {
     expect(rowOn(null).press("ArrowLeft")).toEqual({ picked: ["c"], focused: [2] });
   });
 
-  it("leaves other keys and shortcuts alone", () => {
-    const { press } = rowOn("a");
+  it("leaves other keys and shortcuts to what is under it, and keeps those it answers", () => {
+    const { press, heard } = rowOn("a");
     expect(press("m")).toEqual({ picked: [], focused: [] });
+    expect(heard()).toBe(true);
     expect(press("ArrowRight", { ctrlKey: true })).toEqual({ picked: [], focused: [] });
+    expect(heard()).toBe(true);
+    press("Home");
+    expect(heard()).toBe(false);
   });
 });

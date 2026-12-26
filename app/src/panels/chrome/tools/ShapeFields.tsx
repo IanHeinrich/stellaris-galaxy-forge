@@ -36,8 +36,8 @@ function FieldRow<K extends ShapeKind>({
           step={field.step}
           value={value}
           onApply={apply}
+          unit={field.unit}
         />
-        {field.unit !== "" && <span className="muted">{field.unit}</span>}
       </label>
     );
   }
@@ -68,6 +68,6 @@ export function FieldRows<K extends ShapeKind>({
   exact: boolean;
 }) {
   return shapeFields(kind, fill, exact).map((f) => (
-    <FieldRow key={String(f.key)} kind={kind} shape={shape} field={f} />
+    <FieldRow key={`${kind}.${String(f.key)}`} kind={kind} shape={shape} field={f} />
   ));
 }

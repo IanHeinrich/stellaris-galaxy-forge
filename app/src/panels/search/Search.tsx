@@ -384,7 +384,10 @@ function SearchPanel() {
         aria-expanded={shown}
         aria-controls="search-palette"
         aria-activedescendant={shown && at >= 0 ? paletteRowId(at) : undefined}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true);
+          setActive(0);
+        }}
         onBlur={(e) => {
           if (!box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
         }}

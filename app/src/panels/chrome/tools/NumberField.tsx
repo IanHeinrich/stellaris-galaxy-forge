@@ -1,7 +1,8 @@
-import { useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type Ref } from "react";
 import { useT } from "../../../store/app/languageStore";
 import { ENTER, ESCAPE } from "../../keys";
 import { useDraft } from "../../useDraft";
+import { settleOnPress } from "./settleOnPress";
 import { typedInto, type NumberRange } from "./typedInto";
 import "../../panels.css";
 import "../chrome.css";
@@ -27,11 +28,21 @@ function widestChars(range: NumberRange | undefined, decimals: number): number {
 }
 
 /** Says which numbers a field takes, once it was given another. */
-function RangeNote({ id, range, decimals }: { id: string; range: NumberRange; decimals: number }) {
+function RangeNote({
+  id,
+  range,
+  decimals,
+  ref,
+}: {
+  id: string;
+  range: NumberRange;
+  decimals: number;
+  ref: Ref<HTMLSpanElement>;
+}) {
   const t = useT();
   const min = shownNumber(range.min, decimals);
   return (
-    <span id={id} className="number-field-note warn" role="alert">
+    <span ref={ref} id={id} className="number-field-note warn" role="alert">
       {range.max === undefined
         ? t("chrome.number_field.at_least", { min })
         : t("chrome.number_field.between", { min, max: shownNumber(range.max, decimals) })}
@@ -44,7 +55,9 @@ function RangeNote({ id, range, decimals }: { id: string; range: NumberRange; de
  * The field can be emptied while typing: it keeps its value until it is given another, and says
  * which numbers it takes when it can't take one. It shows its value to a decimal place, two for a
  * finer `step`, and is wide enough for any value of `range`; what is typed applies as typed, on
- * Enter even when it reads as the value shown.
+ * Enter even when it reads as the value shown, and before a press anywhere else acts. A field that
+ * can come to stand for something else takes a `key` that says what it stands for. `unit` is shown
+ * after the number.
  */
 export function NumberField({
   value,
@@ -53,6 +66,7 @@ export function NumberField({
   range,
   step = 1,
   title,
+  unit = "",
 }: {
   value: number;
   onApply(value: number): void;
@@ -60,6 +74,7 @@ export function NumberField({
   range?: NumberRange;
   step?: number;
   title?: string;
+  unit?: string;
 }) {
   const decimals = decimalsFor(step);
   const shown = shownNumber(value, decimals);
@@ -68,16 +83,33 @@ export function NumberField({
   const [keptAt, setKeptAt] = useState<number | null>(null);
   const refused = keptAt === value;
   const note = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const noteLine = useRef<HTMLSpanElement>(null);
   const apply = (text: string) => {
     const given = typedInto(text, range);
     if (given.kind === "taken") onApply(given.value);
     setKeptAt(given.kind === "refused" ? value : null);
   };
   const { draft, inputProps } = useDraft({ shown, onCommit: apply });
+  const settle = () => {
+    typed.current = false;
+    inputProps.onBlur();
+  };
+  useEffect(() => {
+    if (draft === null) return;
+    return settleOnPress(input, () => {
+      settle();
+      return typedInto(draft, range).kind !== "refused";
+    });
+  });
+  useEffect(() => {
+    if (refused) noteLine.current?.scrollIntoView({ block: "nearest" });
+  }, [refused]);
   return (
     <span className="number-field">
       <span className="edit-field edit-text" title={title}>
         <input
+          ref={input}
           type="number"
           min={range?.min}
           max={range?.max}
@@ -92,10 +124,7 @@ export function NumberField({
             setKeptAt(null);
             inputProps.onChange(e);
           }}
-          onBlur={() => {
-            typed.current = false;
-            inputProps.onBlur();
-          }}
+          onBlur={settle}
           onKeyDown={(e) => {
             if (e.key === ENTER && typed.current) {
               const text = e.currentTarget.value;
@@ -108,18 +137,19 @@ export function NumberField({
               }
             }
             if (e.key === ESCAPE) setKeptAt(null);
-            // Losing focus here would keep Enter from the field's form.
-            if (e.key === ENTER && e.currentTarget.form) {
-              typed.current = false;
-              inputProps.onBlur();
-            } else inputProps.onKeyDown(e);
+            // A window's keys and its form's Enter work only while the focus is inside.
+            if (e.key === ENTER && e.currentTarget.closest('form, [role="dialog"]')) settle();
+            else inputProps.onKeyDown(e);
           }}
         />
+        {unit !== "" && <span className="muted">{unit}</span>}
         <span className="edit-field-icon" aria-hidden="true">
           ✎
         </span>
       </span>
-      {refused && range !== undefined && <RangeNote id={note} range={range} decimals={decimals} />}
+      {refused && range !== undefined && (
+        <RangeNote ref={noteLine} id={note} range={range} decimals={decimals} />
+      )}
     </span>
   );
 }
