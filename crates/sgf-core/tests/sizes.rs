@@ -280,18 +280,13 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/ops/error.rs",
-        1200,
-        "One enum of refusals with their messages; those of megastructures are to move out, and variants that no caller handles differently are to be merged.",
+        1100,
+        "One enum of refusals with their messages; variants that no caller handles differently are to be merged.",
     ),
     (
         "crates/sgf-core/src/ops/op.rs",
-        1600,
-        "One enum with a variant for each op and its docs; what each op reaches is to move to ops/reach.rs.",
-    ),
-    (
-        "crates/sgf-core/src/ops/payload.rs",
-        1100,
-        "To be split by subject: the map, bodies, megastructures, empires and leaders.",
+        1300,
+        "One enum with a variant for each op and its docs.",
     ),
     ("crates/sgf-core/src/overlay.rs", 600, FIRST_DAY),
     (

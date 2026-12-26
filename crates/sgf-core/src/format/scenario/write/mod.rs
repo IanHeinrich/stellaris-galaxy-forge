@@ -52,18 +52,16 @@ use crate::views::DocumentKind;
 pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, OpError> {
     match op {
         Op::MoveSystem { system, x, y } => system::move_one(plan, s, *system, *x, *y),
-        Op::MoveSystems { moves } => system::move_many(plan, s, moves),
-        Op::SwapSystems { system, with } => swap_system::swap(plan, s, *system, *with),
         Op::AddLane { a, b, bridge } => lanes::add_lane(plan, s, *a, *b, *bridge),
         Op::AddLanes { from, to } => lanes::add_lanes(plan, s, *from, to),
-        Op::AddLanePairs { lanes } => lanes::add_lane_pairs(plan, s, lanes),
         Op::RemoveLane { a, b } => lanes::remove_lane(plan, s, *a, *b),
         Op::RemoveLanes { from, to } => lanes::remove_lanes(plan, s, *from, to),
-        Op::RemoveLanePairs { lanes } => lanes::remove_lane_pairs(plan, s, lanes),
         Op::IsolateSystem { system } => lanes::isolate_one(plan, s, *system),
+        Op::MoveSystems { moves } => system::move_many(plan, s, moves),
+        Op::SwapSystems { system, with } => swap_system::swap(plan, s, *system, *with),
+        Op::AddLanePairs { lanes } => lanes::add_lane_pairs(plan, s, lanes),
+        Op::RemoveLanePairs { lanes } => lanes::remove_lane_pairs(plan, s, lanes),
         Op::IsolateSystems { systems } => lanes::isolate_many(plan, s, systems),
-        Op::PreventLane { a, b } => lanes::prevent_lane(plan, s, *a, *b),
-        Op::AllowLane { a, b } => lanes::unprevent_lane(plan, s, *a, *b),
         Op::MoveNebula { index, x, y } => nebula::move_nebula(plan, s, *index, *x, *y),
         Op::AddNebula { x, y, radius, name } => {
             nebula::add_nebula(plan, s, *x, *y, *radius, name.as_deref())
@@ -71,6 +69,18 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         Op::RemoveNebula { index } => nebula::remove_nebula(plan, s, *index),
         Op::SetNebulaRadius { index, radius } => nebula::set_radius(plan, s, *index, *radius),
         Op::RenameNebula { index, name } => nebula::set_name(plan, s, *index, name),
+        Op::RemoveSystem { system } => system::remove_system(plan, s, *system),
+        Op::RemoveSystems { systems } => system::remove_systems(plan, s, systems),
+        Op::RenameSystem { system, name } => system::set_name(plan, s, *system, name),
+        Op::AddMegastructure { system, spec } => {
+            placements::add_megastructure(plan, s, *system, spec)
+        }
+        Op::RemoveMegastructure {
+            megastructure,
+        } => placements::remove_megastructure(plan, s, *megastructure),
+        Op::MoveMegastructure {
+            megastructure, at, ..
+        } => placements::move_megastructure(plan, s, *megastructure, *at),
         Op::AddSystem {
             system,
             x,
@@ -92,10 +102,7 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
                 spawn_script: spawn_script.as_ref(),
             },
         ),
-        Op::RemoveSystem { system } => system::remove_system(plan, s, *system),
         Op::AddSystems { systems } => system::add_systems(plan, s, systems),
-        Op::RemoveSystems { systems } => system::remove_systems(plan, s, systems),
-        Op::RenameSystem { system, name } => system::set_name(plan, s, *system, name),
         Op::SetInitializer {
             system,
             initializer,
@@ -113,15 +120,8 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         Op::SetFeLinks { anchor, linked } => fe_link::set_links(plan, s, *anchor, linked),
         Op::SetFeLinkFlags { entries } => fe_link::set_flags(plan, s, entries),
         Op::SetHomeSystem { system, home } => home::set_home_system(plan, s, *system, *home),
-        Op::AddMegastructure { system, spec } => {
-            placements::add_megastructure(plan, s, *system, spec)
-        }
-        Op::MoveMegastructure {
-            megastructure, at, ..
-        } => placements::move_megastructure(plan, s, *megastructure, *at),
-        Op::RemoveMegastructure {
-            megastructure,
-        } => placements::remove_megastructure(plan, s, *megastructure),
+        Op::PreventLane { a, b } => lanes::prevent_lane(plan, s, *a, *b),
+        Op::AllowLane { a, b } => lanes::unprevent_lane(plan, s, *a, *b),
         Op::AddAmbientObject { system, kind, x, y } => {
             placements::add_ambient_object(plan, s, *system, kind, (*x, *y))
         }
@@ -149,50 +149,30 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         | Op::SetLGateOutcome { .. }
         | Op::SetGalaxySetting { .. }
         | Op::SetDate { .. }
+        | Op::AddSystemFromSpec { .. }
+        | Op::ReplaceSystemFromSpec { .. }
+        | Op::SetNebulaTurbulent { .. }
+        | Op::MoveWormhole { .. }
+        | Op::AddWormholePair { .. }
+        | Op::RemoveWormholePair { .. }
+        | Op::MoveFleet { .. }
+        | Op::DeleteFleet { .. }
+        | Op::AddEventTarget { .. }
+        | Op::AddFlag { .. }
+        | Op::RemoveFlag { .. }
+        | Op::SetSystemHeights { .. }
         | Op::SetStarClass { .. }
         | Op::SetBodySize { .. }
         | Op::AddBodyModifier { .. }
         | Op::RemoveBodyModifier { .. }
         | Op::AddAnomaly { .. }
         | Op::RemoveAnomaly { .. }
-        | Op::SetSurveyed { .. }
-        | Op::SetSurveyedBodies { .. }
-        | Op::AddVisitedSystem { .. }
-        | Op::AddVisitedSystems { .. }
-        | Op::SetEmpireMapColors { .. }
-        | Op::SetEmpireFlag { .. }
-        | Op::SetPreFtlAge { .. }
-        | Op::DeletePreFtl { .. }
-        | Op::RenameEmpire { .. }
-        | Op::SetStoredResource { .. }
-        | Op::SetLeaderLevel { .. }
-        | Op::SetLeaderAge { .. }
-        | Op::RenameLeader { .. }
-        | Op::SetEmpireEthics { .. }
-        | Op::AddCivic { .. }
-        | Op::RemoveCivic { .. }
-        | Op::AddLeaderTrait { .. }
-        | Op::RemoveLeaderTrait { .. }
-        | Op::AddSpeciesTrait { .. }
-        | Op::RemoveSpeciesTrait { .. }
-        | Op::RecruitLeader { .. }
-        | Op::AddLeader { .. }
-        | Op::AddParagon { .. }
-        | Op::AddGray { .. }
-        | Op::RemoveLeader { .. }
-        | Op::SetLeaderEmpire { .. }
-        | Op::AddSystemFromSpec { .. }
         | Op::AddDeposit { .. }
         | Op::RemoveDeposit { .. }
         | Op::AddOrbitalLine { .. }
         | Op::RemoveOrbitalLine { .. }
-        | Op::ReplaceSystemFromSpec { .. }
-        | Op::SetNebulaTurbulent { .. }
         | Op::MoveBody { .. }
         | Op::SetBodyParent { .. }
-        | Op::MoveWormhole { .. }
-        | Op::AddWormholePair { .. }
-        | Op::RemoveWormholePair { .. }
         | Op::SetBodyRing { .. }
         | Op::SetBodyModel { .. }
         | Op::SetBodyLandscape { .. }
@@ -203,25 +183,45 @@ pub(crate) fn write(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, Op
         | Op::SetBeltKind { .. }
         | Op::SetInnerRadius { .. }
         | Op::MoveBodyToSystem { .. }
-        | Op::MoveFleet { .. }
-        | Op::DeleteFleet { .. }
         | Op::RenameBody { .. }
         | Op::RemoveColony { .. }
         | Op::DeleteBody { .. }
-        | Op::DeleteMegastructure { .. }
-        | Op::DeleteRingWorld { .. }
         | Op::AddBody { .. }
-        | Op::AddHabitat { .. }
-        | Op::AddRingWorld { .. }
         | Op::AddDigSite { .. }
         | Op::RemoveDigSite { .. }
-        | Op::AddEventTarget { .. }
-        | Op::AddFlag { .. }
-        | Op::RemoveFlag { .. }
+        | Op::DeleteMegastructure { .. }
+        | Op::DeleteRingWorld { .. }
+        | Op::AddHabitat { .. }
+        | Op::AddRingWorld { .. }
+        | Op::SetMegastructureType { .. }
+        | Op::SetSurveyed { .. }
+        | Op::SetSurveyedBodies { .. }
+        | Op::AddVisitedSystem { .. }
+        | Op::AddVisitedSystems { .. }
+        | Op::SetEmpireMapColors { .. }
+        | Op::SetEmpireFlag { .. }
+        | Op::SetPreFtlAge { .. }
+        | Op::DeletePreFtl { .. }
+        | Op::RenameEmpire { .. }
+        | Op::SetStoredResource { .. }
+        | Op::SetEmpireEthics { .. }
+        | Op::AddCivic { .. }
+        | Op::RemoveCivic { .. }
         | Op::AddPrecursor { .. }
         | Op::RemovePrecursor { .. }
-        | Op::SetMegastructureType { .. }
-        | Op::SetSystemHeights { .. } => Err(OpError::Unsupported {
+        | Op::SetLeaderLevel { .. }
+        | Op::SetLeaderAge { .. }
+        | Op::RenameLeader { .. }
+        | Op::AddLeaderTrait { .. }
+        | Op::RemoveLeaderTrait { .. }
+        | Op::AddSpeciesTrait { .. }
+        | Op::RemoveSpeciesTrait { .. }
+        | Op::RecruitLeader { .. }
+        | Op::AddLeader { .. }
+        | Op::AddParagon { .. }
+        | Op::AddGray { .. }
+        | Op::RemoveLeader { .. }
+        | Op::SetLeaderEmpire { .. } => Err(OpError::Unsupported {
             op: Message::text(op.name()),
             kind: DocumentKind::Scenario,
         }),

@@ -230,9 +230,6 @@ impl Format for Save {
             Op::IsolateSystem { system } => lanes::plan_isolate(plan, s, *system),
             Op::MoveSystems { moves } => bulk::plan_move_many(plan, s, moves),
             Op::SwapSystems { system, with } => swap_system::plan_swap(plan, s, *system, *with),
-            Op::SetSystemOwner { system, country } => {
-                system_owner::plan_set(plan, s, *system, *country)
-            }
             Op::AddLanePairs { lanes } => bulk::plan_add_pairs(plan, s, lanes),
             Op::RemoveLanePairs { lanes } => bulk::plan_remove_pairs(plan, s, lanes),
             Op::IsolateSystems { systems } => bulk::plan_isolate_many(plan, s, systems),
@@ -247,10 +244,226 @@ impl Format for Save {
                 nebula::plan_set_radius(plan, s, *index, *radius)
             }
             Op::RenameNebula { index, name } => nebula::plan_set_name(plan, s, *index, name),
+            Op::RemoveSystem { system } => remove_system::plan_remove(plan, s, &[*system]),
+            Op::RemoveSystems { systems } => remove_system::plan_remove(plan, s, systems),
+            Op::DeleteSystem { system } => delete_system::plan_delete(plan, s, *system),
+            Op::SetSystemOwner { system, country } => {
+                system_owner::plan_set(plan, s, *system, *country)
+            }
+            Op::RenameSystem { system, name } => rename_system::plan_rename(plan, s, *system, name),
             Op::SetLGateOutcome { outcome } => lgate::plan_set_outcome(plan, s, *outcome),
             Op::SetGalaxySetting { setting } => galaxy_setting::plan_set(plan, s, setting),
+            Op::SetDate { date } => set_date::plan_set(plan, s, *date),
+            Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
+            Op::ReplaceSystemFromSpec { system, spec } => {
+                replace_system::plan_strip(plan, s, *system, spec)
+            }
+            Op::SetNebulaTurbulent { nebula, turbulent } => {
+                nebula::plan_set_turbulent(plan, s, *nebula, *turbulent)
+            }
+            Op::MoveWormhole {
+                wormhole,
+                radius,
+                angle,
+            } => wormhole::plan_move(plan, s, *wormhole, *radius, *angle),
+            Op::AddWormholePair { a, b, at } => wormhole_pair::plan_add(plan, s, *a, *b, *at),
+            Op::RemoveWormholePair { a, b } => wormhole_pair::plan_remove(plan, s, *a, *b),
+            Op::MoveFleet {
+                fleet,
+                system,
+                at,
+                body,
+            } => move_fleet::plan_move(plan, s, *fleet, *system, *at, *body),
+            Op::DeleteFleet { fleet } => delete_fleet::plan_delete(plan, s, *fleet),
+            Op::AddEventTarget { name, target } => event_target::plan_add(plan, s, name, *target),
             Op::AddFlag { holder, name } => flags::plan_add(plan, s, *holder, name),
             Op::RemoveFlag { holder, name } => flags::plan_remove(plan, s, *holder, name),
+            Op::SetSystemHeights { heights } => system_height::plan_set(plan, s, heights),
+            Op::SetStarClass {
+                system,
+                class,
+                bodies,
+            } => star_class::plan_set(plan, s, *system, class, bodies),
+            Op::SetBodySize { body, size } => planet_size::plan_set(plan, s, *body, *size),
+            Op::AddBodyModifier {
+                body,
+                modifier,
+                days,
+                feature,
+                flags,
+            } => {
+                planet_modifier::plan_add(plan, s, *body, modifier, days, feature.as_deref(), flags)
+            }
+            Op::RemoveBodyModifier {
+                body,
+                modifier,
+                feature,
+                flags,
+            } => planet_modifier::plan_remove(plan, s, *body, modifier, feature.as_deref(), flags),
+            Op::AddAnomaly { body, category } => anomaly::plan_add(plan, s, *body, category, None),
+            Op::RemoveAnomaly { body } => anomaly::plan_remove(plan, s, *body),
+            Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
+            Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),
+            Op::AddOrbitalLine {
+                system,
+                orbit,
+                around,
+            } => write::orbital_lines::plan_add(plan, s, *system, *orbit, *around),
+            Op::RemoveOrbitalLine { system, line } => {
+                write::orbital_lines::plan_remove(plan, s, *system, *line)
+            }
+            Op::MoveBody {
+                system,
+                body,
+                radius,
+                angle,
+            } => bodies::plan_move(plan, s, *system, *body, *radius, *angle),
+            Op::SetBodyParent {
+                system,
+                body,
+                parent,
+                radius,
+                angle,
+            } => bodies::plan_parent(plan, s, *system, *body, *parent, *radius, *angle),
+            Op::SetBodyRing { body, ring } => planet_ring::plan_set(plan, s, *body, *ring),
+            Op::SetBodyModel { body, entity } => {
+                planet_entity::plan_set(plan, s, *body, entity.as_deref())
+            }
+            Op::SetBodyLandscape { body, landscape } => {
+                planet_landscape::plan_set(plan, s, *body, landscape.as_deref())
+            }
+            Op::SetBodyClass {
+                body,
+                from,
+                to,
+                districts,
+            } => planet_class::plan_set(plan, s, *body, from, to, districts),
+            Op::AddBelt {
+                system,
+                kind,
+                radius,
+            } => belts::plan_add(plan, s, *system, kind, *radius),
+            Op::RemoveBelt { system, index } => belts::plan_remove(plan, s, *system, *index),
+            Op::SetBeltRadius {
+                system,
+                index,
+                radius,
+            } => belts::plan_set_radius(plan, s, *system, *index, *radius),
+            Op::SetBeltKind {
+                system,
+                index,
+                kind,
+            } => belts::plan_set_kind(plan, s, *system, *index, kind),
+            Op::SetInnerRadius { system, radius } => {
+                belts::plan_inner_radius(plan, s, *system, *radius)
+            }
+            Op::MoveBodyToSystem { body, to, at } => {
+                move_planet::plan_move(plan, s, *body, *to, *at)
+            }
+            Op::RenameBody { body, name } => rename_planet::plan_rename(plan, s, *body, name),
+            Op::RemoveColony { body } => remove_planet::plan_remove_colony(plan, s, *body),
+            Op::DeleteBody { body } => remove_planet::plan_delete(plan, s, *body),
+            Op::AddBody { system, spec, at } => add_body::plan_add(plan, s, *system, spec, *at),
+            Op::AddDigSite {
+                body,
+                site_type,
+                difficulty,
+            } => dig_site::plan_add(plan, s, *body, site_type, *difficulty),
+            Op::RemoveDigSite { site } => dig_site::plan_remove(plan, s, *site),
+            Op::DeleteMegastructure {
+                megastructure,
+                dismantle,
+                marks,
+            } => delete_megastructure::plan_delete(
+                plan,
+                s,
+                *megastructure,
+                dismantle.as_ref(),
+                marks,
+            ),
+            Op::DeleteRingWorld {
+                system,
+                radius,
+                rings,
+            } => delete_ring_world::plan_delete(plan, s, *system, *radius, rings.as_deref()),
+            Op::AddHabitat { body, habitat } => add_habitat::plan_add(plan, s, *body, habitat),
+            Op::AddRingWorld {
+                system,
+                owner,
+                ring,
+            } => add_ring_world::plan_add(plan, s, *system, *owner, ring),
+            Op::AddMegastructure { system, spec } => {
+                add_megastructure::plan_add(plan, s, *system, spec)
+            }
+            Op::RemoveMegastructure { megastructure } => {
+                remove_megastructure::plan_remove(plan, s, *megastructure, &BodyMarks::default())
+            }
+            Op::MoveMegastructure {
+                megastructure,
+                at,
+                marks,
+            } => move_megastructure::plan_move(plan, s, *megastructure, *at, marks),
+            Op::SetMegastructureType {
+                megastructure,
+                kind,
+                kinds,
+                marks,
+                from,
+                to,
+            } => set_megastructure_type::plan_set_type(
+                plan,
+                s,
+                *megastructure,
+                kind,
+                kinds,
+                marks,
+                (from, to),
+            ),
+            Op::SetSurveyed {
+                country,
+                body,
+                surveyed,
+            } => surveys::plan_set(plan, s, *country, *body, *surveyed),
+            Op::SetSurveyedBodies {
+                country,
+                bodies,
+                surveyed,
+            } => surveys::plan_set_many(plan, s, *country, bodies, *surveyed),
+            Op::AddVisitedSystem { country, system } => {
+                visited::plan_add(plan, s, *country, *system)
+            }
+            Op::AddVisitedSystems { country, systems } => {
+                visited::plan_add_many(plan, s, *country, systems)
+            }
+            Op::SetEmpireMapColors { country, colors } => {
+                map_colors::plan_set(plan, s, *country, colors.as_ref())
+            }
+            Op::SetEmpireFlag { country, flag } => flag::plan_set(plan, s, *country, flag),
+            Op::SetPreFtlAge {
+                country,
+                age,
+                name,
+                start,
+            } => pre_ftl_age::plan_set(plan, s, *country, age, name.as_deref(), start),
+            Op::DeletePreFtl { country, leave } => {
+                delete_pre_ftl::plan_delete(plan, s, *country, leave)
+            }
+            Op::RenameEmpire { country, name } => empire_name::plan_rename(plan, s, *country, name),
+            Op::SetStoredResource {
+                country,
+                resource,
+                amount,
+                after,
+            } => stored_resources::plan_set(plan, s, *country, resource, *amount, after),
+            Op::SetEmpireEthics { country, ethics } => {
+                government::plan_ethics(plan, s, *country, ethics)
+            }
+            Op::AddCivic { country, civic } => government::plan_add_civic(plan, s, *country, civic),
+            Op::RemoveCivic {
+                country,
+                civic,
+                seat,
+            } => government::plan_remove_civic(plan, s, *country, civic, seat.as_deref()),
             Op::AddPrecursor {
                 country,
                 precursor: key,
@@ -283,57 +496,6 @@ impl Format for Save {
                 };
                 precursor::plan_remove(plan, s, &given)
             }
-            Op::SetStarClass {
-                system,
-                class,
-                bodies,
-            } => star_class::plan_set(plan, s, *system, class, bodies),
-            Op::SetBodySize { body, size } => planet_size::plan_set(plan, s, *body, *size),
-            Op::AddBodyModifier {
-                body,
-                modifier,
-                days,
-                feature,
-                flags,
-            } => {
-                planet_modifier::plan_add(plan, s, *body, modifier, days, feature.as_deref(), flags)
-            }
-            Op::RemoveBodyModifier {
-                body,
-                modifier,
-                feature,
-                flags,
-            } => planet_modifier::plan_remove(plan, s, *body, modifier, feature.as_deref(), flags),
-            Op::AddAnomaly { body, category } => anomaly::plan_add(plan, s, *body, category, None),
-            Op::RemoveAnomaly { body } => anomaly::plan_remove(plan, s, *body),
-            Op::SetSurveyed {
-                country,
-                body,
-                surveyed,
-            } => surveys::plan_set(plan, s, *country, *body, *surveyed),
-            Op::SetSurveyedBodies {
-                country,
-                bodies,
-                surveyed,
-            } => surveys::plan_set_many(plan, s, *country, bodies, *surveyed),
-            Op::AddVisitedSystem { country, system } => {
-                visited::plan_add(plan, s, *country, *system)
-            }
-            Op::AddVisitedSystems { country, systems } => {
-                visited::plan_add_many(plan, s, *country, systems)
-            }
-            Op::SetDate { date } => set_date::plan_set(plan, s, *date),
-            Op::SetEmpireMapColors { country, colors } => {
-                map_colors::plan_set(plan, s, *country, colors.as_ref())
-            }
-            Op::SetEmpireFlag { country, flag } => flag::plan_set(plan, s, *country, flag),
-            Op::RenameEmpire { country, name } => empire_name::plan_rename(plan, s, *country, name),
-            Op::SetStoredResource {
-                country,
-                resource,
-                amount,
-                after,
-            } => stored_resources::plan_set(plan, s, *country, resource, *amount, after),
             Op::SetLeaderLevel {
                 leader,
                 level,
@@ -341,15 +503,6 @@ impl Format for Save {
             } => leader_edits::plan_level(plan, s, *leader, *level, offer),
             Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
             Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
-            Op::SetEmpireEthics { country, ethics } => {
-                government::plan_ethics(plan, s, *country, ethics)
-            }
-            Op::AddCivic { country, civic } => government::plan_add_civic(plan, s, *country, civic),
-            Op::RemoveCivic {
-                country,
-                civic,
-                seat,
-            } => government::plan_remove_civic(plan, s, *country, civic, seat.as_deref()),
             Op::AddLeaderTrait {
                 leader,
                 r#trait,
@@ -372,159 +525,6 @@ impl Format for Save {
             Op::SetLeaderEmpire { leader, country } => {
                 leader_roster::plan_set_empire(plan, s, *leader, *country)
             }
-            Op::AddSystemFromSpec { spec } => add_system::plan_add(plan, s, spec),
-            Op::AddDeposit { body, kind } => deposits::plan_add(plan, s, *body, kind),
-            Op::RemoveDeposit { deposit } => deposits::plan_remove(plan, s, *deposit),
-            Op::AddOrbitalLine {
-                system,
-                orbit,
-                around,
-            } => write::orbital_lines::plan_add(plan, s, *system, *orbit, *around),
-            Op::RemoveOrbitalLine { system, line } => {
-                write::orbital_lines::plan_remove(plan, s, *system, *line)
-            }
-            Op::AddDigSite {
-                body,
-                site_type,
-                difficulty,
-            } => dig_site::plan_add(plan, s, *body, site_type, *difficulty),
-            Op::RemoveDigSite { site } => dig_site::plan_remove(plan, s, *site),
-            Op::AddEventTarget { name, target } => event_target::plan_add(plan, s, name, *target),
-            Op::RemoveSystem { system } => remove_system::plan_remove(plan, s, &[*system]),
-            Op::RemoveSystems { systems } => remove_system::plan_remove(plan, s, systems),
-            Op::MoveFleet {
-                fleet,
-                system,
-                at,
-                body,
-            } => move_fleet::plan_move(plan, s, *fleet, *system, *at, *body),
-            Op::DeleteFleet { fleet } => delete_fleet::plan_delete(plan, s, *fleet),
-            Op::DeleteSystem { system } => delete_system::plan_delete(plan, s, *system),
-            Op::ReplaceSystemFromSpec { system, spec } => {
-                replace_system::plan_strip(plan, s, *system, spec)
-            }
-            Op::RenameSystem { system, name } => rename_system::plan_rename(plan, s, *system, name),
-            Op::SetNebulaTurbulent { nebula, turbulent } => {
-                nebula::plan_set_turbulent(plan, s, *nebula, *turbulent)
-            }
-            Op::MoveBody {
-                system,
-                body,
-                radius,
-                angle,
-            } => bodies::plan_move(plan, s, *system, *body, *radius, *angle),
-            Op::MoveBodyToSystem { body, to, at } => {
-                move_planet::plan_move(plan, s, *body, *to, *at)
-            }
-            Op::RenameBody { body, name } => rename_planet::plan_rename(plan, s, *body, name),
-            Op::AddBody { system, spec, at } => add_body::plan_add(plan, s, *system, spec, *at),
-            Op::AddHabitat { body, habitat } => add_habitat::plan_add(plan, s, *body, habitat),
-            Op::AddRingWorld {
-                system,
-                owner,
-                ring,
-            } => add_ring_world::plan_add(plan, s, *system, *owner, ring),
-            Op::SetBodyParent {
-                system,
-                body,
-                parent,
-                radius,
-                angle,
-            } => bodies::plan_parent(plan, s, *system, *body, *parent, *radius, *angle),
-            Op::MoveWormhole {
-                wormhole,
-                radius,
-                angle,
-            } => wormhole::plan_move(plan, s, *wormhole, *radius, *angle),
-            Op::AddWormholePair { a, b, at } => wormhole_pair::plan_add(plan, s, *a, *b, *at),
-            Op::RemoveWormholePair { a, b } => wormhole_pair::plan_remove(plan, s, *a, *b),
-            Op::SetBodyRing { body, ring } => planet_ring::plan_set(plan, s, *body, *ring),
-            Op::SetPreFtlAge {
-                country,
-                age,
-                name,
-                start,
-            } => pre_ftl_age::plan_set(plan, s, *country, age, name.as_deref(), start),
-            Op::DeletePreFtl { country, leave } => {
-                delete_pre_ftl::plan_delete(plan, s, *country, leave)
-            }
-            Op::RemoveColony { body } => remove_planet::plan_remove_colony(plan, s, *body),
-            Op::DeleteBody { body } => remove_planet::plan_delete(plan, s, *body),
-            Op::DeleteMegastructure {
-                megastructure,
-                dismantle,
-                marks,
-            } => delete_megastructure::plan_delete(
-                plan,
-                s,
-                *megastructure,
-                dismantle.as_ref(),
-                marks,
-            ),
-            Op::DeleteRingWorld {
-                system,
-                radius,
-                rings,
-            } => delete_ring_world::plan_delete(plan, s, *system, *radius, rings.as_deref()),
-            Op::SetBodyModel { body, entity } => {
-                planet_entity::plan_set(plan, s, *body, entity.as_deref())
-            }
-            Op::SetBodyLandscape { body, landscape } => {
-                planet_landscape::plan_set(plan, s, *body, landscape.as_deref())
-            }
-            Op::SetBodyClass {
-                body,
-                from,
-                to,
-                districts,
-            } => planet_class::plan_set(plan, s, *body, from, to, districts),
-            Op::AddBelt {
-                system,
-                kind,
-                radius,
-            } => belts::plan_add(plan, s, *system, kind, *radius),
-            Op::RemoveBelt { system, index } => belts::plan_remove(plan, s, *system, *index),
-            Op::SetBeltRadius {
-                system,
-                index,
-                radius,
-            } => belts::plan_set_radius(plan, s, *system, *index, *radius),
-            Op::SetBeltKind {
-                system,
-                index,
-                kind,
-            } => belts::plan_set_kind(plan, s, *system, *index, kind),
-            Op::SetInnerRadius { system, radius } => {
-                belts::plan_inner_radius(plan, s, *system, *radius)
-            }
-            Op::SetSystemHeights { heights } => system_height::plan_set(plan, s, heights),
-            Op::AddMegastructure { system, spec } => {
-                add_megastructure::plan_add(plan, s, *system, spec)
-            }
-            Op::RemoveMegastructure { megastructure } => {
-                remove_megastructure::plan_remove(plan, s, *megastructure, &BodyMarks::default())
-            }
-            Op::MoveMegastructure {
-                megastructure,
-                at,
-                marks,
-            } => move_megastructure::plan_move(plan, s, *megastructure, *at, marks),
-            Op::SetMegastructureType {
-                megastructure,
-                kind,
-                kinds,
-                marks,
-                from,
-                to,
-            } => set_megastructure_type::plan_set_type(
-                plan,
-                s,
-                *megastructure,
-                kind,
-                kinds,
-                marks,
-                (from, to),
-            ),
             Op::Batch { .. } => Err(OpError::NestedBatch),
             // A rotation reaches a format as the moves it is made of.
             Op::RotateSystems { .. }

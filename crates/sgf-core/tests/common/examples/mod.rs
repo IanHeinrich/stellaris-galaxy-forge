@@ -15,8 +15,12 @@ use super::fixture::PAINTED;
 use super::open;
 
 pub mod bodies;
+mod empires;
 mod galaxy;
+mod leaders;
+mod megastructures;
 pub mod precursors;
+mod scenario;
 
 /// One variant's op for each document kind; `None` where that kind refuses the variant.
 pub struct Example {
@@ -580,6 +584,11 @@ pub fn scenario() -> Session {
 pub fn one_of_each() -> Vec<Example> {
     let mut examples = galaxy::examples();
     examples.extend(bodies::examples());
+    examples.extend(megastructures::examples());
+    examples.extend(empires::examples());
+    examples.extend(leaders::examples());
+    examples.extend(scenario::examples());
+    examples.push(batch());
     for example in &examples {
         for op in [&example.save, &example.scenario].into_iter().flatten() {
             assert_eq!(op.name(), example.name(), "one variant per example");
@@ -592,6 +601,35 @@ pub fn one_of_each() -> Vec<Example> {
         "one example of each variant, in declaration order"
     );
     examples
+}
+
+fn batch() -> Example {
+    Example::each(
+        Op::Batch {
+            description: sgf_core::message::Message::new("ops.moved")
+                .arg("what", "system 0 and cut its lane to 752"),
+            ops: vec![
+                Op::MoveSystem {
+                    system: 0,
+                    x: -150.0,
+                    y: 60.0,
+                },
+                Op::RemoveLane { a: 0, b: 752 },
+            ],
+        },
+        Op::Batch {
+            description: sgf_core::message::Message::new("ops.moved")
+                .arg("what", "system 0 and cut its lane to 5"),
+            ops: vec![
+                Op::MoveSystem {
+                    system: 0,
+                    x: -150.0,
+                    y: 60.0,
+                },
+                Op::RemoveLane { a: 0, b: 5 },
+            ],
+        },
+    )
 }
 
 fn moved(id: u32, x: f64, y: f64) -> SystemMove {
