@@ -15,11 +15,9 @@ use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::{event_target, flags, place, variables};
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
-use crate::ops::{Emitted, FlagHolder, OpError, Plan};
+use crate::ops::{Emitted, FlagHolder, NewLeader, NewParagon, OpError, Plan};
 use crate::session::Session;
-use crate::views::leader_roster::{
-    NewLeader, NewParagon, ParagonHints, ParagonPresence, ParagonSpecies,
-};
+use crate::views::leader_roster::{ParagonHints, ParagonPresence, ParagonSpecies};
 use crate::views::leaders::LeaderDesign;
 
 /// A paragon, a named leader the game's scripts make once, last in an empire's `owned_leaders`. The

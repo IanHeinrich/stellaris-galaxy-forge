@@ -3,10 +3,8 @@
 use std::collections::BTreeSet;
 
 use serde_json::json;
-use sgf_core::ops::Op;
-use sgf_core::views::leader_roster::{
-    LeaderCandidates, NewLeader, NewParagon, ParagonSpecies, ParagonStory,
-};
+use sgf_core::ops::{NewLeader, NewParagon, Op};
+use sgf_core::views::leader_roster::{LeaderCandidates, ParagonSpecies, ParagonStory};
 use sgf_core::views::leaders::LeaderView;
 use sgf_core::views::species::{EmpireSpecies, SpeciesView};
 use sgf_gamedata::paragons::{ParagonChoice, ParagonOffer, ParagonState};

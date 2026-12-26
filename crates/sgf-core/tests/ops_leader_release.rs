@@ -4,10 +4,9 @@
 
 use sgf_core::entity::get_new_leader_defaults;
 use sgf_core::entity::views::EntityKind;
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewLeader, Op};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::NewLeader;
 
 use crate::common;
 use crate::ops_delete_system::{HOMEWORLD, OCCIDAN, open_4_6_edited};

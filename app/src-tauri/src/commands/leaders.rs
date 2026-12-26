@@ -4,10 +4,10 @@
 use std::sync::Arc;
 
 use sgf_core::entity;
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewLeader, Op};
 use sgf_core::session::Session;
 use sgf_core::views::SgfError;
-use sgf_core::views::leader_roster::{LeaderCandidates, NewLeader};
+use sgf_core::views::leader_roster::LeaderCandidates;
 use sgf_core::views::leaders::{LeaderFace, LeaderView};
 use sgf_core::views::species::{EmpireSpecies, SpeciesView};
 use sgf_gamedata::paragons::ParagonChoice;

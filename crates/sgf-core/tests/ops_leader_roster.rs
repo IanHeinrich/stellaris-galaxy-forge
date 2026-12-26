@@ -4,10 +4,10 @@
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::entity::{get_leader_candidates, get_leaders, get_new_leader_defaults};
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewLeader, Op};
 use sgf_core::projections::name::{NameTemplate, NameVariable};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{LeaderBackground, NewLeader};
+use sgf_core::views::leader_roster::LeaderBackground;
 use sgf_core::views::leaders::{LeaderDesign, LeaderView};
 
 use crate::common;

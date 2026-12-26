@@ -4,8 +4,9 @@
 use super::{Lines, quoted};
 use crate::date::GameDate;
 use crate::keys;
+use crate::ops::NewLeader;
 use crate::projections::name::{NameTemplate, NameVariable};
-use crate::views::leader_roster::{LeaderBackground, NewLeader, NewSpecies};
+use crate::views::leader_roster::{LeaderBackground, NewSpecies};
 use crate::views::leaders::LeaderDesign;
 
 pub const DEFAULT_TIER: &str = "leader_tier_default";

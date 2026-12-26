@@ -6,7 +6,9 @@ use ts_rs::TS;
 use crate::date::GameDate;
 use crate::views::leaders::LeaderView;
 
-pub use crate::ops::{NewLeader, NewParagon};
+#[cfg(doc)]
+use crate::ops::NewLeader;
+use crate::ops::NewParagon;
 
 /// The leaders an empire may hire, as its pool lists them.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
