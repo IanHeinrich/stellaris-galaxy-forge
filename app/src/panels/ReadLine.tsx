@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { Read } from "../lib/read";
 import { useT } from "../store/languageStore";
 import { EditNote } from "./EditField";
+import { ENTER } from "./keys";
 import { menuItems } from "./menuKeys";
 
 /** What answers its keys only while it holds focus: a dialog, a menu, and a picker in its page. */
@@ -55,6 +56,10 @@ function RetryButton({ onRetry }: { onRetry: () => void }) {
       ref={ref}
       type="button"
       className="link in-text"
+      // A window's list and the map take Enter for themselves.
+      onKeyDown={(e) => {
+        if (e.key === ENTER) e.stopPropagation();
+      }}
       onClick={() => {
         pressed.current = true;
         onRetry();
