@@ -203,7 +203,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ("crates/sgf-core/src/format/save/alloc.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/format/save/details/extract.rs",
-        800,
+        700,
         "Reads what the save's tables say about one system; split it by table if it grows.",
     ),
     (

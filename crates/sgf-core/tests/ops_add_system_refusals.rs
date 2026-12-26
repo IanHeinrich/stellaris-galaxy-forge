@@ -324,10 +324,34 @@ fn the_version_is_read_with_or_without_a_release_name() {
         refused(with_version("v3.14.1"), dorellion()),
         OpError::VersionTooOld(v) if v == "v3.14.1"
     ));
-    assert!(matches!(
-        refused(with_version("Pegasus"), dorellion()),
-        OpError::UnknownVersion(v) if v == "Pegasus"
-    ));
+    for version in ["v4.7.0 (beta)", "Season 09 4.7", "Pegasus"] {
+        with_version(version)
+            .apply(add(dorellion()))
+            .unwrap_or_else(|e| panic!("{version}: {e}"));
+    }
+}
+
+/// A version nobody can read is a new one's way of writing it, so it turns nothing off.
+#[test]
+fn a_version_that_cant_be_read_takes_the_edits_of_the_newest() {
+    let nameless = |path: &str, version: &str| {
+        open_edited_sample(path, |gamestate, meta| {
+            for text in [gamestate, meta] {
+                assert!(text.contains(version));
+                *text = text.replace(version, "version=\"Pegasus\"");
+            }
+        })
+    };
+    let newest = Capabilities::of(common::open_4_6().doc());
+    let of = |session: Session| Capabilities::of(session.doc());
+    assert_eq!(
+        of(nameless(
+            common::SAMPLE_4_6,
+            "version=\"Corona Borealis v4.6.0\""
+        )),
+        newest
+    );
+    assert_eq!(of(nameless(SAMPLE, "version=\"Pegasus v4.4.6\"")), newest);
 }
 
 #[test]

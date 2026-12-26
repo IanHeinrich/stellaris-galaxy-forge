@@ -4,6 +4,7 @@ use super::game_data::draw_rolled_stars;
 use super::report::rows_written;
 use super::{Created, OpResult, Session};
 use crate::document::Document;
+use crate::format::save::details::DetailsProjection;
 use crate::format::{self, Format};
 use crate::ops::switches::Level;
 use crate::ops::{self, Applied, DetailsReach, Op, OpError, Subject};
@@ -93,7 +94,7 @@ impl Session {
         let Some(details) = self.details.get_mut() else {
             return;
         };
-        let refreshed = match reach {
+        match reach {
             DetailsReach::InPlace => {
                 let planets = result.subjects.iter().filter_map(|s| match *s {
                     Subject::Planet { id, system } => Some((id, system)),
@@ -101,10 +102,8 @@ impl Session {
                 });
                 let systems = result.subjects.iter().filter_map(|s| s.system());
                 let details = Arc::make_mut(details);
-                details
-                    .refresh_planets(&self.doc, planets)
-                    .and_then(|()| details.refresh_systems(&self.doc, systems))
-                    .is_ok()
+                details.refresh_planets(&self.doc, planets);
+                details.refresh_systems(&self.doc, systems);
             }
             DetailsReach::Owners => {
                 let systems = result.touched.iter().copied();
@@ -112,22 +111,17 @@ impl Session {
                     Subject::Country(id) => Some(id),
                     _ => None,
                 });
-                Arc::make_mut(details)
-                    .refresh_owners(&self.doc, &self.graph, systems, countries)
-                    .is_ok()
+                Arc::make_mut(details).refresh_owners(&self.doc, &self.graph, systems, countries);
             }
             DetailsReach::Untouched
             | DetailsReach::Bodies
             | DetailsReach::SaveBodies
             | DetailsReach::Rebuild
-            | DetailsReach::Placements => false,
-        };
-        if refreshed {
-            return;
+            | DetailsReach::Placements => {
+                let stars = Arc::clone(&self.stars);
+                *details = Arc::new(DetailsProjection::build(&self.doc, &self.graph, stars));
+            }
         }
-        self.details.take();
-        // A projection that fails to build is left unbuilt, as on open.
-        let _ = self.details();
     }
 }
 

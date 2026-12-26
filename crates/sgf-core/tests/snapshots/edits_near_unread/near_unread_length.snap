@@ -1,0 +1,68 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+MoveSystem { system: 121, x: 220.0, y: 25.0 }
+  Moved Jarad #121 from (218.35, 24.74) to (220, 25); updated 7 lane lengths
+  -    length=25
+  +    length=23
+  -   x=218.35
+  -   y=24.74
+  +   x=220
+  +   y=25
+  -    length=41
+  +    length=39
+  -    length=25
+  +    length=23
+  -    length=35
+  +    length=34
+  -    length=35
+  +    length=34
+
+MoveSystems { moves: [SystemMove { system: 1, x: 250.0, y: 10.0 }, SystemMove { system: 121, x: 220.0, y: 25.0 }] }
+  Moved 2 systems; updated 11 lane lengths
+  -   x=256.41
+  -   y=8.91
+  +   x=250
+  +   y=10
+  -    length=39
+  +    length=35
+  -    length=35
+  +    length=30
+  -    length=39
+  +    length=35
+  -    length=25
+  +    length=23
+  -    length=35
+  +    length=30
+  -   x=218.35
+  -   y=24.74
+  +   x=220
+  +   y=25
+  -    length=41
+  +    length=33
+  -    length=25
+  +    length=23
+  -    length=35
+  +    length=34
+  -    length=35
+  +    length=34
+
+NormaliseLaneLength { a: 1, b: 121 }
+  refused: system 1: no length of its lane to 121 can be read at byte 0
+
+NormaliseLaneLengths { systems: [1, 121] }
+  refused: every lane already has the length the game writes
+
+RemoveLane { a: 1, b: 121 }
+  Removed lane Elgerot #1 <-> Jarad #121 (2 entries)
+  -    to=121
+  -    size=41
+  -   }
+  - 
+  -   {
+  -   {
+  -    to=1
+  -    length=41
+  -   }
+  -

@@ -1,18 +1,17 @@
 //! Reading a save's `bypasses` table through the systems that own each bypass.
 
-use crate::format::save::added::{row, rows, statements};
+use crate::format::save::added::{each_row, readable_rows, row, rows, statements};
 use std::collections::{HashMap, HashSet};
 
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::Table;
+use crate::format::save::added::{Row, Table};
 use crate::format::save::alloc;
 use crate::keys;
 use crate::overlay::Anchor;
-use crate::projections::galaxy::{BypassLink, ProjectionError, SystemNode};
+use crate::projections::galaxy::{BypassLink, ProjectionError, Skipped, SystemNode};
 use crate::projections::read;
-use crate::scan::Index;
 
 /// The `natural_wormholes` table.
 pub(crate) const NATURAL: Table = Table::Entity(EntityKind::Wormhole);
@@ -20,43 +19,22 @@ pub(crate) const NATURAL: Table = Table::Entity(EntityKind::Wormhole);
 /// The bypass type of the one kind of natural wormhole that may be moved.
 pub(crate) const WORMHOLE: &str = "wormhole";
 
+/// Every link the `bypasses` rows give, from the bytes now standing for each, the rows ops
+/// wrote included.
 pub(super) fn extract(
-    index: &Index,
-    src: &[u8],
-    systems: &HashMap<u32, SystemNode>,
-) -> Result<Vec<BypassLink>, ProjectionError> {
-    let mut ends = Vec::new();
-    for entity in index.entities(keys::NATURAL_WORMHOLES) {
-        if let Some(node) = read::entity_node(entity, src, keys::NATURAL_WORMHOLES)? {
-            ends.extend(end(&node, src));
-        }
-    }
-    let mut rows = Vec::new();
-    for entity in index.entities(keys::BYPASSES) {
-        let Some(node) = read::entity_node(entity, src, keys::BYPASSES)? else {
-            continue;
-        };
-        if let Ok(id) = u32::try_from(entity.id) {
-            rows.push(bypass(id, &node, src));
-        }
-    }
-    Ok(links(&rows, &owners(systems, ends)))
-}
-
-/// [`extract`] from the bytes now standing for each row, the rows ops wrote included.
-pub(crate) fn extract_current(
     doc: &Document,
     systems: &HashMap<u32, SystemNode>,
-) -> Result<Vec<BypassLink>, ProjectionError> {
-    let ends = rows(doc, NATURAL)?
-        .iter()
-        .filter_map(|row| end(&row.node, row.src))
-        .collect::<Vec<_>>();
-    let rows: Vec<Bypass> = rows(doc, Table::Bypass)?
-        .iter()
-        .map(|row| bypass(row.id, &row.node, row.src))
-        .collect();
-    Ok(links(&rows, &owners(systems, ends)))
+    skipped: &mut Skipped,
+) -> Vec<BypassLink> {
+    let mut ends = Vec::new();
+    each_row(doc, NATURAL, skipped, |row, _| {
+        ends.extend(end(&row.node, row.src));
+    });
+    let mut rows = Vec::new();
+    each_row(doc, Table::Bypass, skipped, |row, _| {
+        rows.push(bypass(row.id, &row.node, row.src));
+    });
+    links(&rows, &owners(systems, ends))
 }
 
 /// What one `bypasses` row says that the links are read from.
@@ -162,22 +140,49 @@ pub(crate) struct NaturalWormhole {
 }
 
 /// Every entry of `natural_wormholes` that names its bypass, its system and its point, in
-/// file order, the entries ops wrote included.
+/// file order, the entries ops wrote included. One that can't be read refuses them all, because
+/// an edit can't tell which system it stands in.
 pub(crate) fn natural_wormholes(
     doc: &Document,
     systems: &HashMap<u32, SystemNode>,
 ) -> Result<Vec<NaturalWormhole>, ProjectionError> {
-    let naturals = rows(doc, NATURAL)?;
+    Ok(joined(
+        &rows(doc, NATURAL)?,
+        &rows(doc, Table::Bypass)?,
+        systems,
+    ))
+}
+
+/// The [`natural_wormholes`] whose entries can be read.
+pub(crate) fn readable_wormholes(
+    doc: &Document,
+    systems: &HashMap<u32, SystemNode>,
+    skipped: &mut Skipped,
+) -> Vec<NaturalWormhole> {
+    let naturals = readable_rows(doc, NATURAL, skipped);
+    joined(
+        &naturals,
+        &readable_rows(doc, Table::Bypass, skipped),
+        systems,
+    )
+}
+
+/// The wormholes the rows `naturals` hold, each with what its row of `bypasses` says.
+fn joined(
+    naturals: &[Row],
+    bypasses: &[Row],
+    systems: &HashMap<u32, SystemNode>,
+) -> Vec<NaturalWormhole> {
     let owner = owners(
         systems,
         naturals.iter().filter_map(|row| end(&row.node, row.src)),
     );
-    let bypasses: HashMap<u32, Bypass> = rows(doc, Table::Bypass)?
+    let bypasses: HashMap<u32, Bypass> = bypasses
         .iter()
         .map(|row| (row.id, bypass(row.id, &row.node, row.src)))
         .collect();
     let mut found = Vec::new();
-    for row in &naturals {
+    for row in naturals {
         let (Some((bypass, system)), Ok(at)) = (
             end(&row.node, row.src),
             read::coordinate(&row.node, row.src),
@@ -197,7 +202,7 @@ pub(crate) fn natural_wormholes(
             at,
         });
     }
-    Ok(found)
+    found
 }
 
 /// A live `bypasses` row in a slot another live row holds: see [`shared_slots`].

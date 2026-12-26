@@ -78,7 +78,8 @@ pub(crate) struct NebulaName {
 pub(crate) struct NebulaRadius {
     pub index: usize,
     pub name: String,
-    pub from: f64,
+    /// `None` when the save's own radius can't be read.
+    pub from: Option<f64>,
     pub to: f64,
     pub changes: Vec<Membership>,
 }
@@ -104,14 +105,20 @@ pub(crate) fn decide_move(
         graph
             .systems
             .values()
-            .filter(|s| (s.x - cx).hypot(s.y - cy) <= nebula.radius)
+            .filter(|s| s.knows_place() && (s.x - cx).hypot(s.y - cy) <= nebula.radius)
             .count()
     };
     Ok(NebulaMove {
         name: nebula.display_name(),
         to,
-        covered_before: reaches(nebula.x, nebula.y),
-        covered_after: reaches(to.0, to.1),
+        covered_before: match nebula.knows_extent() {
+            true => reaches(nebula.x, nebula.y),
+            false => nebula.systems.len(),
+        },
+        covered_after: match nebula.unplaced.radius {
+            None => reaches(to.0, to.1),
+            Some(_) => nebula.systems.len(),
+        },
     })
 }
 
@@ -140,6 +147,7 @@ pub(crate) fn decide_add(
         systems: Vec::new(),
         turbulence: None,
         unread: None,
+        unplaced: Default::default(),
     }));
     let changes = decide_membership(graph, &prospective, &all_systems(graph))?;
     let members = changes
@@ -166,7 +174,18 @@ pub(crate) fn decide_remove(graph: &GalaxyGraph, index: usize) -> Result<NebulaR
         .clone();
     let mut prospective = prospective(graph);
     prospective[index] = None;
-    let changes = decide_membership(graph, &prospective, &all_systems(graph))?;
+    let mut changes = decide_membership(graph, &prospective, &all_systems(graph))?;
+    let unplaced = |system: &u32| {
+        let system = &graph.systems[system];
+        !system.knows_place() && system.nebula == Some(index)
+    };
+    changes.extend(
+        (nebula.systems.iter().copied().filter(unplaced)).map(|system| Membership {
+            system,
+            nebula: index,
+            joined: false,
+        }),
+    );
     Ok(NebulaRemove {
         index,
         name: nebula.display_name(),
@@ -189,12 +208,13 @@ pub(crate) fn decide_radius(
     let mut prospective = prospective(graph);
     if let Some(patched) = &mut prospective[index] {
         patched.radius = to;
+        patched.unplaced.radius = None;
     }
     let changes = decide_membership(graph, &prospective, &all_systems(graph))?;
     Ok(NebulaRadius {
         index,
         name: nebula.display_name(),
-        from: nebula.radius,
+        from: nebula.unplaced.radius.is_none().then_some(nebula.radius),
         to,
         changes,
     })
@@ -223,7 +243,8 @@ pub(crate) fn decide_name(
 /// Who joins and who leaves when the nebula list becomes `prospective` (a gap stands for
 /// one the op erases) and each of `subjects` stands where it says. A system belongs to
 /// the nearest cloud covering it, which is what the game itself writes; leaves come
-/// before the join that follows them, systems ascending.
+/// before the join that follows them, systems ascending. A member of a cloud nobody knows the
+/// extent of stays in it.
 pub(crate) fn decide_membership(
     graph: &GalaxyGraph,
     prospective: &[Option<Nebula>],
@@ -235,6 +256,10 @@ pub(crate) fn decide_membership(
             .systems
             .get(&subject.id)
             .ok_or(OpError::UnknownSystem(subject.id))?;
+        let cloud = system.nebula.and_then(|nebula| prospective.get(nebula));
+        if cloud.is_some_and(|cloud| cloud.as_ref().is_some_and(|cloud| !cloud.knows_extent())) {
+            continue;
+        }
         let now = nearest_prospective(prospective, subject.x, subject.y);
         if now == system.nebula {
             continue;
@@ -262,9 +287,10 @@ pub(crate) fn prospective(graph: &GalaxyGraph) -> Vec<Option<Nebula>> {
     graph.nebulae.iter().cloned().map(Some).collect()
 }
 
-/// Every system the graph holds, at the position it holds, ascending.
+/// Every system the graph holds and knows the place of, at the position it holds, ascending.
 pub(crate) fn all_systems(graph: &GalaxyGraph) -> Vec<Prospect> {
-    let mut ids: Vec<u32> = graph.systems.keys().copied().collect();
+    let placed = graph.systems.values().filter(|system| system.knows_place());
+    let mut ids: Vec<u32> = placed.map(|system| system.id).collect();
     ids.sort_unstable();
     ids.into_iter()
         .map(|id| {
@@ -360,10 +386,11 @@ impl NebulaName {
 
 impl NebulaRadius {
     pub fn describe(&self) -> Message {
-        let set = Message::new("ops.set_nebula_radius")
-            .arg("nebula", &self.name)
-            .arg("radius", coord(self.to))
-            .arg("before", coord(self.from));
+        let set = match self.from {
+            Some(from) => Message::new("ops.set_nebula_radius").arg("before", coord(from)),
+            None => Message::new("ops.set_unread_nebula_radius"),
+        };
+        let set = set.arg("nebula", &self.name).arg("radius", coord(self.to));
         with_clauses(set, traffic(&self.changes, self.index))
     }
 }

@@ -31,7 +31,7 @@ use crate::format::save::write::shared::write_slot;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::nebula::{Membership, describe_membership, prospective};
-use crate::ops::rules::systems::check_reach;
+use crate::ops::rules::systems::{check_reach, with_places_known};
 use crate::ops::rules::{Form, check_name, check_text, labelled, with_clauses};
 use crate::ops::{Emitted, OpError, Plan, Subject, SystemMove};
 use crate::projections::galaxy::{GalaxyGraph, lane_length, nearest_prospective};
@@ -690,6 +690,7 @@ fn check_place(graph: &GalaxyGraph, x: f64, y: f64) -> Result<(), OpError> {
         graph
             .systems
             .values()
+            .filter(|other| other.knows_place())
             .map(|other| (other.id, other.x, other.y)),
     )
 }
@@ -751,7 +752,8 @@ fn check_apart(
     }
 }
 
-/// Each lane's other end with the floor of its length, as the generator writes it.
+/// Each lane's other end with the floor of its length, as the generator writes it. One whose
+/// place can't be read gets no lane.
 fn lane_lengths(
     graph: &GalaxyGraph,
     id: u32,
@@ -760,7 +762,7 @@ fn lane_lengths(
     targets: &[u32],
 ) -> Result<Vec<(u32, u32)>, OpError> {
     let mut lanes: Vec<(u32, u32)> = Vec::with_capacity(targets.len());
-    for &to in targets {
+    for &to in &with_places_known(graph, targets, |&to| [to])? {
         let other = graph.systems.get(&to).ok_or(OpError::UnknownSystem(to))?;
         if lanes.iter().any(|&(seen, _)| seen == to) {
             return Err(OpError::DuplicateLane(id, to));

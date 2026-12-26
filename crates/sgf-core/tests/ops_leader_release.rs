@@ -10,6 +10,7 @@ use sgf_core::session::Session;
 
 use crate::common;
 use crate::ops_delete_system::{HOMEWORLD, OCCIDAN, open_4_6_edited};
+use common::damage::rewrite;
 use common::diff::{consistent_step, snapshot_step};
 use common::edit::{insert_after, replace_once};
 use common::{current, entity_text, holds, open, open_4_6};
@@ -178,6 +179,30 @@ fn a_fleet_with_no_capital_goes_to_the_nearest_system() {
     });
     consistent_step(&mut session, "no_capital", dismiss(EXPLORING));
     assert!(present(&session, LEFT_FROM));
+}
+
+/// A system whose position can't be read stands nowhere, and not at the galaxy's centre, which
+/// this fleet is near.
+#[test]
+fn a_fleet_does_not_go_to_a_system_whose_position_cant_be_read() {
+    const NEAREST: u32 = 268;
+    let mut session = exploring(|text| {
+        replace_once(text, MIA_FROM, "");
+        without_capital(text, 16_777_223);
+        let missing = "\t\t\t\tx=-116.91\n\t\t\t\ty=-226.08\n\t\t\t\torigin=4294967295\n";
+        let near = "\t\t\t\tx=1\n\t\t\t\ty=1\n\t\t\t\torigin=4294967295\n";
+        replace_once(text, missing, near);
+        let position = "\n\t\t\tx=-116.91\n";
+        rewrite(
+            text,
+            "galactic_object",
+            LEFT_FROM,
+            position,
+            "\n\t\t\tx=far\n",
+        );
+    });
+    consistent_step(&mut session, "no_place", dismiss(EXPLORING));
+    assert!(present(&session, NEAREST));
 }
 
 /// Make the capital of country `country` the null colony.

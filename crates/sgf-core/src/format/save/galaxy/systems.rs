@@ -5,9 +5,9 @@ use std::collections::HashMap;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, read_rows};
+use crate::format::save::added::each_row;
 use crate::projections::galaxy::{
-    FeLinkFlags, Lane, Owners, ProjectionError, SystemNode, marauder,
+    FeLinkFlags, Lane, Owners, ProjectionError, Skipped, SystemNode, UnreadParts, marauder,
 };
 use crate::projections::read;
 use crate::{as_u32, keys};
@@ -19,27 +19,49 @@ pub(crate) const NEBULA_CLOAKING: &str = "nebula_cloaking";
 /// The modifiers a system's nebula footprint writes, which no other edit writes.
 pub const NEBULA_MODIFIERS: [&str; 2] = [NEBULA_CLOAKING, TURBULENT_NEBULA];
 
-/// The one extraction path for a system, used by `build` and `refresh_system`.
+/// The one extraction path for a system, used by `build` and `refresh_system`. The parts that
+/// can't be read are in its [`UnreadParts`] and listed in `skipped`.
 pub(super) fn extract(
     id: u32,
     node: &Node,
     src: &[u8],
     owners: &Owners,
-) -> Result<SystemNode, ProjectionError> {
-    let field = |reason: String| ProjectionError::EntityField {
-        section: keys::GALACTIC_OBJECT,
-        id: u64::from(id),
-        reason,
+    skipped: &mut Skipped,
+) -> SystemNode {
+    let mut list = |reason: String| {
+        let error = ProjectionError::EntityField {
+            section: keys::GALACTIC_OBJECT,
+            id: u64::from(id),
+            reason,
+        };
+        skipped.list_in(&[id], error);
     };
-    let (x, y) = read::coordinate(node, src).map_err(field)?;
+    let mut unread = UnreadParts::default();
+    let (x, y) = read::coordinate(node, src).unwrap_or_else(|reason| {
+        list(reason.clone());
+        unread.position = Some(reason);
+        (0.0, 0.0)
+    });
     let flags = read::entity_flags(node, src);
     let first_starbase = read::ids(node, keys::STARBASES, src).first().copied();
     let sector = read::scalar_u32(node, keys::SECTOR, src);
     let mut lanes = Vec::new();
     if let Some(hyperlane) = node.find(keys::HYPERLANE, src) {
         for entry in hyperlane.children() {
-            let to = read::required(entry, keys::TO, src).map_err(field)?;
-            let length = read::required(entry, keys::LENGTH, src).map_err(field)?;
+            let lane = |reason| format!("{}: {reason}", keys::HYPERLANE);
+            let to = match read::required(entry, keys::TO, src) {
+                Ok(to) => to,
+                Err(reason) => {
+                    list(lane(reason));
+                    unread.lanes += 1;
+                    continue;
+                }
+            };
+            let length = read::number(entry, keys::LENGTH, src).unwrap_or_else(|reason| {
+                list(lane(reason));
+                unread.lengths.push(to);
+                0.0
+            });
             let bridge = read::scalar(entry, keys::BRIDGE, src) == Some("yes");
             lanes.push(Lane {
                 to,
@@ -50,7 +72,7 @@ pub(super) fn extract(
         }
     }
     let initializer = read::text(node, keys::INITIALIZER, src);
-    Ok(SystemNode {
+    SystemNode {
         id,
         name: read::name(node, src),
         x,
@@ -77,6 +99,7 @@ pub(super) fn extract(
         prevented: Vec::new(),
         position_range: false,
         position_unread: None,
+        unread,
         effect_blocks: 0,
         flags,
         owner: owners.system(first_starbase, sector),
@@ -84,7 +107,7 @@ pub(super) fn extract(
         sector,
         added: false,
         turbulent: timed_modifiers(node, src).any(|m| m == TURBULENT_NEBULA),
-    })
+    }
 }
 
 /// The modifier every entry of the node's `timed_modifier.items` names, in file order.
@@ -95,8 +118,12 @@ pub(crate) fn timed_modifiers<'a>(node: &'a Node, src: &'a [u8]) -> impl Iterato
 }
 
 /// Sector id → owning country id, from the top-level `sectors` section as it now stands.
-pub(super) fn sector_owners(doc: &Document) -> Result<HashMap<u32, u32>, ProjectionError> {
-    read_rows(doc, Table::Entity(EntityKind::Sector), |row| {
-        read::scalar_u32(&row.node, keys::OWNER, row.src)
-    })
+pub(super) fn sector_owners(doc: &Document, skipped: &mut Skipped) -> HashMap<u32, u32> {
+    let mut owners = HashMap::new();
+    each_row(doc, EntityKind::Sector.into(), skipped, |row, _| {
+        if let Some(owner) = read::scalar_u32(&row.node, keys::OWNER, row.src) {
+            owners.insert(row.id, owner);
+        }
+    });
+    owners
 }

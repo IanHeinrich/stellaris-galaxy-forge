@@ -1,0 +1,26 @@
+---
+source: crates/sgf-core/tests/common/mod.rs
+expression: value
+---
+galactic_object 1, delete 121: Deleted Jarad #121 and 4 lanes
+  [1, 121] system 1 has a lane to 121, which does not exist
+country 234881028, delete 2: refused: country 234881028: '=' after '=' at byte 21
+starbase_mgr 24, delete 2: refused: save statement: '=' after '=' at byte 15
+fleet 42, delete 2: refused: save statement: '=' after '=' at byte 14
+ships 213, delete 2: refused: save statement: '=' after '=' at byte 15
+colony 5, delete 5: refused: save statement: '=' after '=' at byte 13
+pop_groups 27, delete 5: refused: save statement: '=' after '=' at byte 14
+leaders 234881082, delete 86: refused: save statement: '=' after '=' at byte 21
+planets 360, delete 1: refused: planet 360: '=' after '=' at byte 16
+deposit 334, delete 1: Deleted Elgerot #1 and 3 lanes
+natural_wormholes 1, delete 588: refused: natural_wormholes 1: '=' after '=' at byte 13
+bypasses 10, delete 588: refused: bypasses 10: '=' after '=' at byte 14
+megastructures 1, delete 17: refused: megastructures 1: '=' after '=' at byte 13
+archaeological_sites 0, delete 23: refused: archaeological_sites 0: '=' after '=' at byte 14
+country 234881028, delete 1: Deleted Elgerot #1 and 3 lanes
+natural_wormholes 1, delete 1: refused: natural_wormholes 1: '=' after '=' at byte 13
+colony 5, delete 1: Deleted Elgerot #1 and 3 lanes
+position of 1, delete 1: Deleted Elgerot #1 and 3 lanes
+position of 1, delete 121: Deleted Jarad #121 and 4 lanes
+lane length of 1, delete 1: Deleted Elgerot #1 and 3 lanes
+lane length of 1, delete 121: Deleted Jarad #121 and 4 lanes

@@ -8,20 +8,19 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::format::save::write::map::lanes::{
-    insert_entries, length_form, moved_length, pairs, remove_entries, wayline_note,
+    insert_entries, length_form, moved_length, new_lane, pairs, remove_entries, wayline_note,
 };
 use crate::format::save::write::map::move_system::splice_coordinate;
 use crate::format::save::write::map::nebula::plan_membership;
 use crate::message::Message;
 use crate::ops::rules::lanes::{
-    Touching, check_length, check_new_lane, decide_isolate, decide_remove_pairs, touching_lanes,
-    undirected,
+    Touching, check_length, decide_isolate, decide_remove_pairs, touching_lanes, undirected,
 };
 use crate::ops::rules::nebula::describe_membership;
-use crate::ops::rules::systems::decide_moves;
+use crate::ops::rules::systems::{check_place_known, decide_moves, with_places_known};
 use crate::ops::rules::{each_once, systems, with_clauses};
-use crate::ops::{LanePair, OpError, Plan, SystemMove, replace_lengths};
-use crate::projections::galaxy::lane_length;
+use crate::ops::{LanePair, OpError, Plan, Subject, SystemMove, replace_lengths};
+use crate::projections::galaxy::{SystemNode, lane_length};
 use crate::session::Session;
 
 pub(crate) fn plan_move_many(
@@ -29,6 +28,10 @@ pub(crate) fn plan_move_many(
     s: &Session,
     moves: &[SystemMove],
 ) -> Result<Message, OpError> {
+    let moves = &match moves {
+        [_] => moves.to_vec(),
+        _ => with_places_known(&s.graph, moves, |m| [m.system])?,
+    };
     let updated = move_systems(plan, s, moves)?;
     let membership = plan_membership(plan, s, moves)?;
     let updated = Message::new("ops.clause.updated")
@@ -39,8 +42,8 @@ pub(crate) fn plan_move_many(
     ))
 }
 
-/// Rewrite each system's coordinate and the length of every lane touching one of them.
-/// Returns the number of lengths rewritten.
+/// Rewrite each system's coordinate and the length of every lane touching one of them that
+/// leads to a system whose place is known. Returns the number of lengths rewritten.
 pub(crate) fn move_systems(
     plan: &mut Plan,
     s: &Session,
@@ -54,21 +57,42 @@ pub(crate) fn move_systems(
     }
 
     let position = |id: u32| {
-        destination.get(&id).copied().unwrap_or_else(|| {
-            let system = &s.graph.systems[&id];
-            (system.x, system.y)
-        })
+        let system = s
+            .graph
+            .systems
+            .get(&id)
+            .filter(|system| system.knows_place());
+        let moved = destination.get(&id).copied();
+        moved.or_else(|| system.map(SystemNode::position))
     };
     let mut updated = 0;
     for (a, b, _) in touching_lanes(&s.graph, moves.iter().map(|m| m.system)) {
-        if a == b || !s.graph.systems.contains_key(&b) {
+        if a == b {
             continue;
         }
-        let text = moved_length(position(a), position(b));
-        updated += replace_lengths(plan.edit(&s.doc, a)?, b, text)?;
-        updated += replace_lengths(plan.edit(&s.doc, b)?, a, text)?;
+        if let (Some(at), Some(to)) = (position(a), position(b)) {
+            updated += rewrite_lengths(plan, s, a, b, moved_length(at, to))?;
+        }
     }
     Ok(updated)
+}
+
+/// Rewrite the length of the lane between two systems `a` and `b` to `text` of the one it has, on
+/// each end that has one that can be read. Returns how many entries were rewritten.
+pub(crate) fn rewrite_lengths(
+    plan: &mut Plan,
+    s: &Session,
+    a: u32,
+    b: u32,
+    text: impl Fn(&str) -> String + Copy,
+) -> Result<usize, OpError> {
+    let mut rewritten = 0;
+    for (from, to) in [(a, b), (b, a)] {
+        if !s.graph.systems[&from].unread.lengths.contains(&to) {
+            rewritten += replace_lengths(plan.edit(&s.doc, from)?, to, text)?;
+        }
+    }
+    Ok(rewritten)
 }
 
 pub(crate) fn plan_add_pairs(
@@ -79,10 +103,11 @@ pub(crate) fn plan_add_pairs(
     if lanes.is_empty() {
         return Err(OpError::NoEntries);
     }
+    let lanes = &with_places_known(&s.graph, lanes, |lane| [lane.a, lane.b])?;
     let mut seen = BTreeSet::new();
     let mut entries: BTreeMap<u32, Vec<(u32, u32, bool)>> = BTreeMap::new();
     for lane in lanes {
-        let length = check_new_lane(&s.graph, lane.a, lane.b)?;
+        let length = new_lane(&s.graph, lane.a, lane.b)?;
         if !seen.insert(undirected(lane.a, lane.b)) {
             return Err(OpError::DuplicateLane(lane.a, lane.b));
         }
@@ -157,9 +182,7 @@ pub(crate) fn set_length(
     length: f64,
 ) -> Result<usize, OpError> {
     check_length(length)?;
-    let text = length_form(length);
-    Ok(replace_lengths(plan.edit(&s.doc, a)?, b, text)?
-        + replace_lengths(plan.edit(&s.doc, b)?, a, text)?)
+    rewrite_lengths(plan, s, a, b, length_form(length))
 }
 
 /// Rewrite every stale lane touching one of `systems` to `floor(distance)`, on both ends.
@@ -177,7 +200,11 @@ pub(crate) fn plan_normalise_lengths(
         let Some(there) = s.graph.systems.get(&b).filter(|_| a != b) else {
             continue;
         };
-        // A lane whose ends disagree has no one length to compare.
+        if check_place_known(&s.graph, a).is_err() || !there.knows_place() {
+            continue;
+        }
+        // A lane whose ends disagree, or with an end that can't be read, has no one length to
+        // compare.
         let Ok(old) = agreed_length(s, a, b) else {
             continue;
         };
@@ -195,8 +222,15 @@ pub(crate) fn plan_normalise_lengths(
 }
 
 /// The one length every entry of lane `a`-`b` holds, on both ends; refused when the entries
-/// disagree.
+/// disagree or one can't be read.
 pub(crate) fn agreed_length(s: &Session, a: u32, b: u32) -> Result<f64, OpError> {
+    for (from, to) in [(a, b), (b, a)] {
+        let system = s.graph.systems.get(&from);
+        if system.is_some_and(|system| system.unread.lengths.contains(&to)) {
+            let reason = format!("no length of its lane to {to} can be read");
+            return Err(Subject::System(from).parse_error(0, reason));
+        }
+    }
     let entries = |x: u32, y: u32| {
         s.graph
             .systems

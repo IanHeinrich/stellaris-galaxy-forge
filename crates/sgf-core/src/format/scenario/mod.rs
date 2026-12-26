@@ -508,6 +508,7 @@ fn system(id: u32, node: &Node, src: &[u8], variables: &Variables) -> SystemNode
         prevented: Vec::new(),
         position_range: position_range(node, src),
         position_unread: numbers.unread,
+        unread: Default::default(),
         effect_blocks: effect::blocks(node, src),
         flags: Vec::new(),
         owner: None,
@@ -565,6 +566,7 @@ fn nebula(node: &Node, src: &[u8], variables: &Variables) -> Nebula {
         systems: Vec::new(),
         turbulence: None,
         unread: numbers.unread,
+        unplaced: Default::default(),
     }
 }
 

@@ -115,7 +115,13 @@ fn corpus_round_trips_within_budget() {
         let validate_ms = t.elapsed().as_millis();
 
         let refs_ms = assert_holds_every_reference(&name, &raw.gamestate);
-        assert_eq!(session.unfamiliar(), [""; 0], "{name}: a shape we know");
+        let old =
+            "it is from before 4.0: its colonies, moons, rings and military fleets are not read";
+        let told: &[&str] = match Capabilities::of(session.doc()).colonies {
+            true => &[],
+            false => &[old],
+        };
+        assert_eq!(session.unfamiliar(), told, "{name}: a shape we know");
 
         let t = Instant::now();
         session.details().expect("details");

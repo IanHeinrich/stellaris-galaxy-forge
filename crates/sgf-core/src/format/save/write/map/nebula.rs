@@ -48,6 +48,7 @@ pub(crate) fn plan_move(
     if let Some(patched) = &mut prospective[index] {
         patched.x = x;
         patched.y = y;
+        patched.unplaced.centre = None;
     }
     let changes = decide_membership(&s.graph, &prospective, &all_systems(&s.graph))?;
     write_membership(plan, s, &changes, None)?;

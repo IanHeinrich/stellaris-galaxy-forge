@@ -205,7 +205,7 @@ impl Session {
     pub fn validate(&self) -> Vec<Issue> {
         let mut issues = validate_document(&self.doc, &self.graph);
         if let Some(details) = self.details.get() {
-            issues.extend(details.overlap_issues());
+            issues.extend(details.issues(&self.graph));
             validate::sort(&mut issues);
         }
         issues

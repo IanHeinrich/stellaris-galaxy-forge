@@ -16,7 +16,7 @@ impl Session {
             &self.doc,
             &self.graph,
             Arc::clone(&self.stars),
-        )?);
+        ));
         Ok(Arc::clone(self.details.get_or_init(|| built)))
     }
 

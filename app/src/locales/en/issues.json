@@ -115,5 +115,8 @@
   "issues.reference_broken.fix": "Undo your edits one at a time and save after each, until the save goes through. If you saved this as a copy, don't play the copy. If you didn't expect it, report a bug with the save you opened.",
   "issues.reference_mismatch.title": "Links in the save disagree",
   "issues.reference_mismatch.why": "One part of the save names something that is not there, or two parts disagree. This is rare in saves Stellaris wrote, and the game may cope with it. A colony on a planet that names no colony loses its stability and stops working.",
-  "issues.reference_mismatch.fix": "Keep a backup of the save you opened before you play this one. If you didn't expect this, report a bug with that save and the issue's text."
+  "issues.reference_mismatch.fix": "Keep a backup of the save you opened before you play this one. If you didn't expect this, report a bug with that save and the issue's text.",
+  "issues.entry_skipped.title": "Part of the save can't be read",
+  "issues.entry_skipped.why": "This part is damaged, or written in a way Galaxy Forge doesn't know. The map and the pages leave it out. It stays in the file as it was.",
+  "issues.entry_skipped.fix": "Load the save in the game and save it again there, then open the new save. If the issue is still there, report a bug with the save. A system whose position can't be read stands at the galaxy's centre, and moving it gives it a new position."
 }

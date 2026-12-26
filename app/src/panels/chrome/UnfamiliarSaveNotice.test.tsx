@@ -33,6 +33,20 @@ describe("the notice for a save in a shape the editor doesn't know", () => {
     expect(notice()).toBe("");
   });
 
+  it("says what a save from before 4.0 doesn't show", async () => {
+    mockedIpc.saveIsUnfamiliar.mockResolvedValue(true);
+    mockedIpc.openDocument.mockResolvedValue({
+      ...OPEN_RESULT,
+      capabilities: { ...OPEN_RESULT.capabilities, colonies: false },
+    });
+    await session().openSave(OPEN_RESULT.path);
+    await until(() =>
+      expect(notice()).toBe(
+        "This save is from before version 4.0 of the game. You can edit the map, but colonies, rings and some details of planets and fleets aren't shown. Report a bug Dismiss",
+      ),
+    );
+  });
+
   it("stays away when the core can't answer", async () => {
     mockedIpc.saveIsUnfamiliar.mockRejectedValue(new Error("closed"));
     await session().openSave(OPEN_RESULT.path);

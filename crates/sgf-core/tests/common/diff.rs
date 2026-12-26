@@ -321,16 +321,83 @@ pub fn assert_fresh(session: &Session, step: &str) {
     }
 }
 
+/// What a galaxy says beyond [`COMPARED`]: `baseline_component` and `baseline_components` count
+/// the components of the file each was opened from, and the systems' owners are what `owners`
+/// resolves to.
+const NOT_COMPARED: [&str; 3] = ["baseline_component", "baseline_components", "owners"];
+
+/// Every field [`assert_same_galaxy`] compares.
+const COMPARED: [&str; 18] = [
+    "bypasses",
+    "core_radius",
+    "countries",
+    "galaxy_radius",
+    "global_flags",
+    "header",
+    "kaleidoscope",
+    "kind",
+    "lgate",
+    "nebulae",
+    "order",
+    "player_countries",
+    "player_country",
+    "settings",
+    "setup",
+    "systems",
+    "waylines",
+    "waystations",
+];
+
 fn assert_same_galaxy(now: &GalaxyGraph, then: &GalaxyGraph, step: &str) {
+    // A line of the header is where it stood in the file as opened.
+    let header = |graph: &GalaxyGraph| -> Vec<(String, String)> {
+        let fields = graph.header.iter();
+        fields.map(|f| (f.key.clone(), f.value.clone())).collect()
+    };
     assert_eq!(now.systems, then.systems, "{step}: systems");
     assert_eq!(now.order, then.order, "{step}: order");
     assert_eq!(now.nebulae, then.nebulae, "{step}: nebulae");
-    assert_eq!(now.header.len(), then.header.len(), "{step}: header");
+    assert_eq!(header(now), header(then), "{step}: header");
+    assert_eq!(now.kind, then.kind, "{step}: kind");
     assert_eq!(now.bypasses, then.bypasses, "{step}: bypasses");
     assert_eq!(now.waystations, then.waystations, "{step}: waystations");
     assert_eq!(now.waylines, then.waylines, "{step}: waylines");
     assert_eq!(now.galaxy_radius, then.galaxy_radius, "{step}: radius");
     assert_eq!(now.core_radius, then.core_radius, "{step}: core radius");
+    assert_eq!(
+        now.countries.len(),
+        then.countries.len(),
+        "{step}: countries"
+    );
+    for (now, then) in now.countries.iter().zip(&then.countries) {
+        assert_eq!(now, then, "{step}: country {}", then.id);
+    }
+    assert_eq!(now.setup, then.setup, "{step}: setup");
+    assert_eq!(now.settings, then.settings, "{step}: settings");
+    assert_eq!(now.player_country, then.player_country, "{step}: player");
+    assert_eq!(
+        now.player_countries, then.player_countries,
+        "{step}: players"
+    );
+    assert_eq!(now.lgate, then.lgate, "{step}: L-Gate");
+    assert_eq!(now.kaleidoscope, then.kaleidoscope, "{step}: Kaleidoscope");
+    assert_eq!(now.global_flags, then.global_flags, "{step}: global flags");
+    assert_eq!(now.skipped(), then.skipped(), "{step}: skipped");
+}
+
+#[test]
+fn a_field_of_the_galaxy_is_compared_or_named_as_left_out() {
+    let graph = serde_json::to_value(super::open().graph()).expect("serialise");
+    let fields = |value: &serde_json::Value| -> Vec<String> {
+        let object = value.as_object().expect("an object");
+        object.keys().cloned().collect()
+    };
+    let mut held = fields(&graph["galaxy"]);
+    held.extend(fields(&graph).into_iter().filter(|key| key != "galaxy"));
+    held.sort();
+    let mut known = [&COMPARED[..], &NOT_COMPARED[..]].concat();
+    known.sort_unstable();
+    assert_eq!(held, known);
 }
 
 /// What a scenario's index says, without the anchors, which differ between an edited

@@ -26,49 +26,36 @@ use std::collections::{HashMap, HashSet};
 use crate::archive;
 use crate::cst::Node;
 use crate::document::Document;
+use crate::entity::views::EntityKind;
+use crate::format::save::added::{each_row, row};
 use crate::format::save::planet_statement;
 use crate::ops::Subject;
-use crate::projections::galaxy::{Galaxy, GalaxyGraph, GameSetup, Owners, ProjectionError};
+use crate::projections::galaxy::{
+    Galaxy, GalaxyGraph, GameSetup, Owners, ProjectionError, Skipped, SystemNode,
+};
 use crate::projections::read;
-use crate::scan::{Index, Section, Value};
+use crate::scan::{Section, Value};
 use crate::views::{DocumentKind, Flag};
 use crate::{NULL_ID, keys};
 
 impl Galaxy {
-    /// Project the galaxy from indexed bytes; `src` is what `index` was scanned over, so
-    /// a document with edits must pass its current bytes and index, not the originals.
-    ///
-    /// `owners` resolves each system's owner. `planets`, the inner index of the `planets`
-    /// section over the same `src`, gives each system its bodies.
-    pub(crate) fn build(
-        index: &Index,
-        planets: Option<&Index>,
-        src: &[u8],
-        owners: &Owners,
-    ) -> Result<Self, ProjectionError> {
+    /// Project the galaxy from a document no op has edited: see [`GalaxyGraph::build`].
+    /// `owners` resolves each system's owner. What can't be read is listed in `skipped`.
+    fn build(doc: &Document, owners: &Owners, skipped: &mut Skipped) -> Self {
+        let src = doc.original();
+        let index = doc.index();
+        let planets = skipped.keep(doc.inner_index(keys::PLANETS)).flatten();
         let mut systems = HashMap::new();
         let mut order = Vec::new();
         let mut starbase_system: HashMap<u32, u32> = HashMap::new();
         // A planet stands in one system. Read again for each line that names it, one with a
         // long class would take memory without end.
         let mut placed = HashSet::new();
-        for entity in index.entities(keys::GALACTIC_OBJECT) {
-            let Some(node) = read::entity_node(entity, src, keys::GALACTIC_OBJECT)? else {
-                continue;
-            };
-            let id = u32::try_from(entity.id).map_err(|_| ProjectionError::EntityField {
-                section: keys::GALACTIC_OBJECT,
-                id: entity.id,
-                reason: "id does not fit in u32".to_owned(),
-            })?;
-            for starbase in read::ids(&node, keys::STARBASES, src) {
-                if starbase != NULL_ID {
-                    starbase_system.entry(starbase).or_insert(id);
-                }
-            }
-            let mut system = systems::extract(id, &node, src, owners)?;
+        each_row(doc, EntityKind::System.into(), skipped, |row, skipped| {
+            waylines::add_starbases(&mut starbase_system, &row);
+            let mut system = systems::extract(row.id, &row.node, row.src, owners, skipped);
             system.bodies = Some(
-                bodies::planet_ids(&node, src)
+                bodies::planet_ids(&row.node, row.src)
                     .into_iter()
                     .filter(|&planet| placed.insert(planet))
                     .filter_map(|planet| planets.and_then(|p| bodies::planet(p, planet)))
@@ -77,22 +64,36 @@ impl Galaxy {
             );
             order.push(system.id);
             systems.insert(system.id, system);
+        });
+        for entity in index.entities(keys::GALACTIC_OBJECT) {
+            if u32::try_from(entity.id).is_err() {
+                skipped.list(ProjectionError::EntityField {
+                    section: keys::GALACTIC_OBJECT,
+                    id: entity.id,
+                    reason: "id does not fit in u32".to_owned(),
+                });
+            }
         }
 
-        let nebulae = nebulae::extract(index, src)?;
+        skipped.stand_in(keys::STARBASE_MGR, &starbase_system);
+
+        let nebulae = nebulae::extract(doc, skipped);
         let ids: Vec<u32> = systems.keys().copied().collect();
 
-        let bypasses = bypasses::extract(index, src, &systems)?;
-        let lgate = lgate::extract(index, src, &bypasses)?;
-        let galaxy_radius = index
-            .section(keys::GALAXY_RADIUS)
-            .map(|s| scalar_f64(s, src))
-            .transpose()?
-            .unwrap_or(0.0);
-        let galaxy_node = index
-            .section(keys::GALAXY)
-            .map(|section| read::section_node(keys::GALAXY, section, src))
-            .transpose()?;
+        let bypasses = bypasses::extract(doc, &systems, skipped);
+        let galaxy_radius = match index.section(keys::GALAXY_RADIUS) {
+            Some(section) => skipped
+                .keep(scalar_f64(section, src))
+                .unwrap_or_else(|| farthest(&systems)),
+            None => 0.0,
+        };
+        let mut block = |key| {
+            let section = index.section(key)?;
+            skipped.keep(read::section_node(key, section, src))
+        };
+        let galaxy_node = block(keys::GALAXY);
+        let player = block(keys::PLAYER);
+        let flags = block(keys::FLAGS);
         let core_radius = galaxy_node
             .as_ref()
             .and_then(|n| n.find(keys::CORE_RADIUS, src))
@@ -103,10 +104,7 @@ impl Galaxy {
         let settings = galaxy_node
             .as_ref()
             .map(|n| archive::galaxy_settings(n, src));
-        let player_countries: Vec<u32> = index
-            .section(keys::PLAYER)
-            .map(|section| read::section_node(keys::PLAYER, section, src))
-            .transpose()?
+        let player_countries: Vec<u32> = player
             .as_ref()
             .map(|n| {
                 n.children()
@@ -116,14 +114,20 @@ impl Galaxy {
             })
             .unwrap_or_default();
         let player_country = player_countries.first().copied();
-        let global_flags = global_flags_of_index(index, src)?;
+        let global_flags = flags
+            .as_ref()
+            .map(|flags| read::flag_list(flags, src))
+            .unwrap_or_default();
 
         let mut galaxy = Self {
             systems,
             order,
             nebulae,
+            lgate: flags
+                .as_ref()
+                .and_then(|flags| lgate::extract(flags, src, &bypasses)),
             bypasses,
-            waystations: waylines::extract(index, src, &starbase_system)?,
+            waystations: waylines::extract(doc, &starbase_system, skipped),
             // Derived from the waystations and the lanes by the refresh below.
             waylines: Vec::new(),
             galaxy_radius,
@@ -133,7 +137,6 @@ impl Galaxy {
             setup,
             player_country,
             player_countries,
-            lgate,
             kaleidoscope: kaleidoscope(&global_flags),
             global_flags,
             settings,
@@ -142,32 +145,44 @@ impl Galaxy {
         galaxy.assign_nebulae();
         galaxy.refresh_turbulence();
         galaxy.refresh_stale(&ids);
-        Ok(galaxy)
+        galaxy
     }
 }
 
-impl GalaxyGraph {
-    /// Project the galaxy from a freshly indexed document, one no op has edited: the
-    /// countries, sectors, starbases and stations are read from the current bytes and the
-    /// rest from the original ones, so an edited document would project a mix of the two.
-    /// After an op, the format's refresh brings what it touched up to date.
-    pub fn build(doc: &Document) -> Result<Self, ProjectionError> {
-        let src = doc.original();
-        let index = doc.index();
+/// How far the outermost system stands, which stands in for a radius that can't be read.
+fn farthest(systems: &HashMap<u32, SystemNode>) -> f64 {
+    let placed = systems.values().filter(|system| system.knows_place());
+    placed
+        .map(|system| system.x.hypot(system.y))
+        .fold(0.0, f64::max)
+        .ceil()
+}
 
-        let raw_countries = read::countries(doc)?;
-        let owners = starbases::owners(doc, &raw_countries)?;
+impl GalaxyGraph {
+    /// Project the galaxy from a freshly indexed document, one no op has edited: the bodies and
+    /// the sections with one value are read from the original bytes and the rest from the current
+    /// ones, so an edited document would project a mix of the two. After an op, the format's
+    /// refresh brings what it touched up to date. An entry that can't be read is left out and
+    /// listed in [`GalaxyGraph::skipped`]; the error is a save none of whose systems can be read.
+    pub fn build(doc: &Document) -> Result<Self, ProjectionError> {
+        let mut skipped = Skipped::default();
+        let raw_countries = read::countries(doc, &mut skipped);
+        let owners = starbases::owners(doc, &raw_countries, &mut skipped);
         let (mut countries, capitals) = countries::extract(raw_countries);
 
-        let planets = doc.inner_index(keys::PLANETS)?;
-        let galaxy = Galaxy::build(index, planets, src, &owners)?;
+        let galaxy = Galaxy::build(doc, &owners, &mut skipped);
+        if galaxy.systems.is_empty()
+            && let Some(error) = skipped.unread_system()
+        {
+            return Err(error.clone());
+        }
 
         let wanted = capitals
             .values()
             .copied()
             .filter(|&c| c != NULL_ID)
             .collect();
-        let colony_system = countries::colony_systems(doc, &wanted)?;
+        let colony_system = countries::colony_systems(doc, &wanted, &mut skipped);
         for country in &mut countries {
             country.capital_system = capitals
                 .get(&country.id)
@@ -175,6 +190,7 @@ impl GalaxyGraph {
         }
 
         let mut graph = Self::new(galaxy, countries, owners);
+        graph.skipped = skipped;
         graph.assign_owners();
         Ok(graph)
     }
@@ -188,7 +204,8 @@ impl GalaxyGraph {
         src: &[u8],
     ) -> Result<(), ProjectionError> {
         let entity = system_entity(id, node, src)?;
-        let mut refreshed = systems::extract(id, entity, src, &self.owners)?;
+        self.skipped.forget_entry(keys::GALACTIC_OBJECT, id);
+        let mut refreshed = systems::extract(id, entity, src, &self.owners, &mut self.skipped);
         if let Some(previous) = self.systems.get_mut(&id) {
             refreshed.nebula = previous.nebula;
             refreshed.bodies = previous.bodies.take();
@@ -239,6 +256,7 @@ impl GalaxyGraph {
     /// Forget system `id`, which the document no longer holds: an op deleted it, or an undo
     /// took back the op that added it.
     pub(crate) fn drop_system(&mut self, id: u32) {
+        self.skipped.forget_entry(keys::GALACTIC_OBJECT, id);
         if self.systems.remove(&id).is_some() {
             self.order.retain(|&held| held != id);
         }
@@ -246,25 +264,38 @@ impl GalaxyGraph {
 
     /// Re-extract every nebula from the document's current bytes and reassign each
     /// system's membership. Returns the systems whose `nebula` changed.
-    pub fn refresh_nebulae(&mut self, doc: &Document) -> Result<Vec<u32>, ProjectionError> {
-        self.nebulae = nebulae::extract_current(doc)?;
+    pub fn refresh_nebulae(&mut self, doc: &Document) -> Vec<u32> {
+        self.skipped.forget(keys::NEBULA);
+        self.nebulae = nebulae::extract(doc, &mut self.skipped);
         let reassigned = self.assign_nebulae();
         self.refresh_turbulence();
-        Ok(reassigned)
+        reassigned
     }
 
     /// Re-read every bypass link from the rows the document now holds, once the systems
     /// hold their `bypasses` lists as they now stand.
-    pub(crate) fn refresh_bypasses(&mut self, doc: &Document) -> Result<(), ProjectionError> {
-        self.bypasses = bypasses::extract_current(doc, &self.systems)?;
-        Ok(())
+    pub(crate) fn refresh_bypasses(&mut self, doc: &Document) {
+        let mut skipped = std::mem::take(&mut self.skipped);
+        skipped.forget(keys::BYPASSES);
+        skipped.forget(keys::NATURAL_WORMHOLES);
+        self.bypasses = bypasses::extract(doc, &self.systems, &mut skipped);
+        self.skipped = skipped;
     }
 
     /// Re-read every waystation from the networks and the systems' `starbases` as they now
     /// stand. [`GalaxyGraph::refresh_stale`] derives the waylines from them.
-    pub(crate) fn refresh_waystations(&mut self, doc: &Document) -> Result<(), ProjectionError> {
-        self.waystations = waylines::extract_current(doc)?;
-        Ok(())
+    pub(crate) fn refresh_waystations(&mut self, doc: &Document) {
+        self.skipped.forget(keys::WAYSTATION_NETWORKS);
+        let mut systems = HashMap::new();
+        each_row(
+            doc,
+            EntityKind::System.into(),
+            &mut self.skipped,
+            |row, _| {
+                waylines::add_starbases(&mut systems, &row);
+            },
+        );
+        self.waystations = waylines::extract(doc, &systems, &mut self.skipped);
     }
 
     /// Re-read the global flags, and what they say of the Kaleidoscope and the L-Gate, from
@@ -293,7 +324,8 @@ impl GalaxyGraph {
         id: u32,
         node: &Node,
         src: &[u8],
-    ) -> Result<Vec<Subject>, ProjectionError> {
+    ) -> Vec<Subject> {
+        self.skipped.forget_entry(keys::COUNTRY, id);
         let mut raw = read::country(id, node, src);
         self.owners
             .fleets
@@ -301,16 +333,16 @@ impl GalaxyGraph {
         let capital = raw.capital.filter(|&c| c != NULL_ID);
         if let Some(country) = self.countries.iter().find(|c| c.id == id) {
             let was = country.capital_system;
-            let now = countries::capital_system(doc, capital, was)?;
+            let now = countries::capital_system(doc, capital, was, &mut self.skipped);
             countries::refresh(&mut self.countries, raw, now);
             let moved = if was == now { [None, None] } else { [was, now] };
-            return Ok(moved.into_iter().flatten().map(Subject::System).collect());
+            return moved.into_iter().flatten().map(Subject::System).collect();
         }
         let (mut back, _) = countries::extract(vec![raw]);
         let Some(mut country) = back.pop() else {
-            return Ok(Vec::new());
+            return Vec::new();
         };
-        country.capital_system = countries::capital_system(doc, capital, None)?;
+        country.capital_system = countries::capital_system(doc, capital, None, &mut self.skipped);
         let at = |country: u32| {
             doc.index()
                 .entity(keys::COUNTRY, u64::from(country))
@@ -323,7 +355,7 @@ impl GalaxyGraph {
             .position(|c| at(c.id) > here)
             .unwrap_or(self.countries.len());
         self.countries.insert(position, country);
-        Ok(Vec::new())
+        Vec::new()
     }
 
     /// Forget country `id`, which the document now holds as a tombstone.
@@ -332,20 +364,47 @@ impl GalaxyGraph {
         self.owners.fleets.remove(&id);
     }
 
-    /// Bring every system's owner and every country's system count up to date with an edit
-    /// of `touched`, once its systems and countries are read again. Returns the systems whose
-    /// owner changed and the countries whose count did.
-    pub(crate) fn refresh_owners(
-        &mut self,
-        doc: &Document,
-        touched: &[Subject],
-    ) -> Result<Vec<Subject>, ProjectionError> {
-        starbases::refresh_owners(&mut self.owners, doc, touched)?;
-        let (systems, countries) = self.assign_owners();
+    /// Bring every system's owner, every country's system count and every capital's system up to
+    /// date with an edit of `touched`, once its systems and countries are read again. Returns the
+    /// systems whose owner changed and the countries whose count or capital did.
+    pub(crate) fn refresh_owners(&mut self, doc: &Document, touched: &[Subject]) -> Vec<Subject> {
+        starbases::refresh_owners(&mut self.owners, doc, touched, &mut self.skipped);
+        let (systems, mut countries) = self.assign_owners();
+        countries.extend(self.refresh_capitals(doc, touched));
+        countries.sort_unstable();
+        countries.dedup();
         let systems = systems.into_iter().map(Subject::System);
-        Ok(systems
+        systems
             .chain(countries.into_iter().map(Subject::Country))
-            .collect())
+            .collect()
+    }
+
+    /// Find again the system of each capital that stood in one of `touched` when a planet is
+    /// among them too, because a planet takes the capital on it along. Returns the countries whose
+    /// capital is elsewhere now.
+    fn refresh_capitals(&mut self, doc: &Document, touched: &[Subject]) -> Vec<u32> {
+        let planet = |subject: &Subject| matches!(subject, Subject::Planet { .. });
+        if !touched.iter().any(planet) {
+            return Vec::new();
+        }
+        let edited: HashSet<u32> = touched.iter().filter_map(|s| s.system()).collect();
+        let mut moved = Vec::new();
+        for country in &mut self.countries {
+            let Some(was) = country.capital_system.filter(|was| edited.contains(was)) else {
+                continue;
+            };
+            let read = row(doc, EntityKind::Country.into(), country.id);
+            let Some(read) = self.skipped.keep(read).flatten() else {
+                continue;
+            };
+            let capital = read::scalar_u32(&read.node, keys::CAPITAL, read.src);
+            let now = countries::capital_system(doc, capital, Some(was), &mut self.skipped);
+            if now != Some(was) {
+                country.capital_system = now;
+                moved.push(country.id);
+            }
+        }
+        moved
     }
 }
 
@@ -412,14 +471,6 @@ fn kaleidoscope(flags: &[Flag]) -> bool {
     flags.iter().any(|flag| flag.name == KALEIDOSCOPE_FLAG)
 }
 
-fn global_flags_of_index(index: &Index, src: &[u8]) -> Result<Vec<Flag>, ProjectionError> {
-    let Some(section) = index.section(keys::FLAGS) else {
-        return Ok(Vec::new());
-    };
-    let flags = read::section_node(keys::FLAGS, section, src)?;
-    Ok(read::flag_list(&flags, src))
-}
-
 fn scalar_f64(section: &Section, src: &[u8]) -> Result<f64, ProjectionError> {
     let Value::Scalar(span) = section.value else {
         return Err(ProjectionError::SectionField {
@@ -430,6 +481,7 @@ fn scalar_f64(section: &Section, src: &[u8]) -> Result<f64, ProjectionError> {
     std::str::from_utf8(span.slice(src))
         .ok()
         .and_then(|s| s.parse().ok())
+        .filter(|radius: &f64| radius.is_finite())
         .ok_or_else(|| ProjectionError::SectionField {
             section: keys::GALAXY_RADIUS,
             reason: "not a number".to_owned(),

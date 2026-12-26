@@ -98,8 +98,7 @@ fn fresh_details(session: &Session) -> BTreeMap<u32, RawSystemDetails> {
         session.doc(),
         session.graph(),
         Arc::clone(session.star_classes()),
-    )
-    .expect("a fresh build");
+    );
     session
         .graph()
         .systems
@@ -411,6 +410,7 @@ fn a_save_before_stellaris_4_refuses_the_ops_that_write_whole_entries() {
         Capabilities::of(common::open_3_4().doc()),
         Capabilities {
             added_systems: false,
+            colonies: false,
             set_system_owner: false,
             edit_fleets: false,
             leader_roster: false,

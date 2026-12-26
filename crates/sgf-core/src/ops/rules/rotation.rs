@@ -3,6 +3,7 @@
 
 use crate::emit::{coord, rounded};
 use crate::message::Message;
+use crate::ops::rules::systems::with_places_known;
 use crate::ops::rules::{each_once, systems};
 use crate::ops::{Op, OpError, SystemMove};
 use crate::projections::galaxy::GalaxyGraph;
@@ -46,7 +47,7 @@ impl Rotation {
 
 /// What the graph says about turning `systems` by `degrees` about `pivot`: each is listed
 /// once and exists, the turn is finite, and something moves once rounded as the file
-/// writes it. With `nebulae`, each nebula whose centre lies in or on the convex hull of the
+/// writes it. A system whose place can't be read is left out. With `nebulae`, each nebula whose centre lies in or on the convex hull of the
 /// systems where they stand turns too.
 pub(crate) fn decide(
     graph: &GalaxyGraph,
@@ -59,6 +60,7 @@ pub(crate) fn decide(
     if !pivot.0.is_finite() || !pivot.1.is_finite() || !degrees.is_finite() {
         return Err(OpError::NotFinite);
     }
+    let systems = &with_places_known(graph, systems, |&id| [id])?;
     let at = systems
         .iter()
         .map(|&id| {
@@ -80,7 +82,7 @@ pub(crate) fn decide(
     let carried: Vec<(usize, f64, f64)> = match nebulae {
         false => Vec::new(),
         true => (graph.nebulae.iter().enumerate())
-            .filter(|(_, n)| in_convex_hull((n.x, n.y), &hull))
+            .filter(|(_, n)| n.knows_extent() && in_convex_hull((n.x, n.y), &hull))
             .map(|(index, n)| {
                 let (x, y) = turned((n.x, n.y));
                 (index, x, y)
