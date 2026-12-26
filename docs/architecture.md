@@ -218,7 +218,7 @@ layer imports only from the layers below it. `lib/README.md` and
 
 | Path | What's in it |
 | --- | --- |
-| `panels/` | The React tree: `chrome/` (top bar, dock, status bar), `inspector/`, `browser/` (the dock's lists), `file/` (Open screen, New scenario), `search/`, `overlays/` (the dialogs and menus), `browseDialog/` (the frame of the large browse dialogs), `initializers/`, `specialPicker/` and `starPicker/` (what fills them), and `starBuilder/` |
+| `panels/` | The React tree: `chrome/` (top bar, dock, status bar), `inspector/`, `browser/` (the dock's lists), `file/` (Open screen, New scenario), `search/`, `overlays/` (the dialogs and menus), `browseDialog/` (the frame of the large windows over the map, and the browser and the builder made from it), `initializers/`, `specialPicker/` and `starPicker/` (what fills them), and `starBuilder/` |
 | `map/` | The PixiJS renderer. `MapController` runs the ticker and handles resize, the wheel and the pan keys for whichever scene is showing. `GalaxyScene` has the galaxy's camera, layers and bindings. `tilt.ts` and `drawnPositions.ts` say where the lean of the galaxy plane and the heights put each system, and every galaxy layer draws through them |
 | `map/interaction/` | The Select and brush models, and `pointerBridge.ts`, which feeds both scenes their input |
 | `map/layers/` | The galaxy map's layers, one file each. `highlights/` has the brush, drag and symmetry overlays |

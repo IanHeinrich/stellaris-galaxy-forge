@@ -120,6 +120,9 @@ function useNoCandidates() {
   return none && <div className="muted">{t("entity.leader_picker.no_candidates")}</div>;
 }
 
+const useLeaderChips = (rows: readonly LeaderPickRow[]) =>
+  useTextMemo(() => leaderPickChips(rows), [rows]);
+
 /**
  * The Add leader picker: a new leader of each class, the empire's candidates to hire, then the
  * paragons to add or move here.
@@ -140,7 +143,7 @@ export const LEADER_PICKER: PickerKind<LeaderPickRow, string, LeaderView, undefi
         needsGameData: "entity.leader_picker.opener_needs_game_data",
       },
     },
-    chips: leaderPickChips,
+    chips: useLeaderChips,
     idPrefix: (target) => `leader-pick-${target.key}`,
     useIsOpen: (target) => useLeaderPickerStore((s) => s.target?.key === target.key),
     open: (target) => useLeaderPickerStore.getState().open(target),

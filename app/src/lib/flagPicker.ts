@@ -69,14 +69,14 @@ const MOD_MENU: ChipMenu<FlagChip> = {
   any: messageChip("All", "edits.flag_picker.mod_any"),
 };
 
-/** All, then each group the level has, the mods' in one drop-down. */
+/** All, then each group the level has with its count, the mods' in one drop-down. */
 export function flagChips(groups: readonly FlagGroupCount[]): ChipItem<FlagChip>[] {
   return [
     messageChip("All", "edits.flag_picker.chip_all"),
-    ...groups.map(({ group }): ChipItem<FlagChip> =>
+    ...groups.map(({ group, count }): ChipItem<FlagChip> =>
       group.kind === "mod"
-        ? { chip: groupChip(group), text: group.name, menu: MOD_MENU }
-        : messageChip(group.kind, GROUP_LABELS[group.kind]),
+        ? { chip: groupChip(group), text: group.name, menu: MOD_MENU, count }
+        : { ...messageChip<FlagChip>(group.kind, GROUP_LABELS[group.kind]), count },
     ),
   ];
 }

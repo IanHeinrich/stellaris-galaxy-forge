@@ -9,7 +9,7 @@ import "../panels.css";
 const OUTCOMES: readonly Outcome[] = ["seat", "zone"];
 
 /**
- * What the map's rings mean, at its bottom left, with how many systems have each, while the map
+ * What the map's rings mean, at its bottom right, with how many systems have each, while the map
  * shows at least one new starting position or fallen empire zone; and a note while the map shows
  * the galaxy as the choices leave it.
  */

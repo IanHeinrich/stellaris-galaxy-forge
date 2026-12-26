@@ -428,4 +428,11 @@ describe("the stage the dialog has selected", () => {
       "dyson_sphere_0",
     );
   });
+
+  it("selects no other stage where a reload lost the one picked", () => {
+    const all = entries(star);
+    const left = all.filter((entry) => findStage([entry], "dyson_sphere_5") === null);
+    expect(selectedStage(left, left, "dyson_sphere_5", star, "think_tank_3")).toBeNull();
+    expect(selectedStage(left, left, null, star, "think_tank_3")?.stage.key).toBe("think_tank_3");
+  });
 });

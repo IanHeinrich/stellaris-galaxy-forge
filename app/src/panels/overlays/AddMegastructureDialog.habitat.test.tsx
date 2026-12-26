@@ -81,7 +81,7 @@ describe("the Add megastructure dialog on a habitat", () => {
     expect(html).toContain(writtenAsHabitat(true));
     expect(html).toContain(t(HABITAT_OWNER_NOTE));
     expect(html).not.toContain('aria-disabled="true"');
-    expect(html).not.toContain('type="submit" class="primary" disabled=""');
+    expect(html).not.toContain('type="button" class="primary" disabled=""');
   });
 
   describe("with a major orbital", () => {

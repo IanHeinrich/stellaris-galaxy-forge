@@ -96,7 +96,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "app/src/panels/overlays/overlays.css",
-        1000,
+        900,
         "To be split: the styles of the add dialogs move with them to a folder of their own.",
     ),
     (

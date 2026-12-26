@@ -60,7 +60,7 @@ export function RingWorldPicks({
       )}
       {size.refused !== null ? (
         <div className="ring-world-picks-area ring-world-picks-refused">
-          <p className="megastructure-add-refusal">{size.refused}</p>
+          <p className="add-refusal">{size.refused}</p>
           {otherFits && <p className="muted">{t(OTHER_SIZE)}</p>}
         </div>
       ) : (

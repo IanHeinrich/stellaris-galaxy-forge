@@ -211,8 +211,10 @@ function App() {
             {status === "ready" && tools && <ToolOptions />}
             {status === "ready" && shown !== null && <SceneCrumb system={shown} />}
             {status === "ready" && <CutBar />}
-            {status === "ready" && <PrepareLegend />}
-            <TiltControl />
+            <div className="map-corner">
+              {status === "ready" && <PrepareLegend />}
+              <TiltControl />
+            </div>
           </AreaBoundary>
           {status !== "ready" && (
             <AreaBoundary place="map">

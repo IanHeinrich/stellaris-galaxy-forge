@@ -12,6 +12,7 @@ import { addRandomSystemAt } from "../../store/editor/systemAddEdits";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { GAME_DATA_SCOPED } from "../../store/resetScopes";
+import { useGeneratorStore } from "../../store/gameData/generatorStore";
 import { useStarPickerStore, type StarOffer } from "../../store/pickers/starPickerStore";
 import { OPEN_RESULT } from "../../store/fixture";
 import { armSession, resetStores } from "../../store/storeFixture";
@@ -23,7 +24,7 @@ import { openWith } from "../../test/session";
 import { GroupTree, type GroupTreeProps } from "../browseDialog/GroupTree";
 import { useNewSystemPreview } from "../useNewSystemPreview";
 import { StarPicker } from "./StarPicker";
-import { ready } from "../../lib/read";
+import { ready, valueOf } from "../../lib/read";
 import { mockedIpc } from "../../test/ipc";
 import { until } from "../../test/wait";
 
@@ -208,8 +209,8 @@ describe("the star picker", () => {
     expect(picker().picking).toBeNull();
   });
 
-  it("lists one group, and closes when the game data is read again", () => {
-    openOne(ROLLED);
+  it("lists one group, and stays open on it and the star picked when the game data is read again", async () => {
+    openOne(ROLLED, "sc_binary_1");
     html();
     const tree = lastDrawn(({ type }) => type === GroupTree, "the groups");
     const { groups, onSelect } = tree as unknown as GroupTreeProps;
@@ -217,6 +218,24 @@ describe("the star picker", () => {
     expect(rows(html())).toEqual(["sc_binary_1"]);
     // The id holds in any language, so it is not the label.
     expect(picker().group).not.toBe("Binaries");
+    mockedIpc.getAddSystemPicks.mockClear();
+    for (const reset of GAME_DATA_SCOPED) reset();
+    expect(rows(html())).toEqual(["sc_binary_1"]);
+    expect(drawnButton("Use this star").disabled).toBe(false);
+    expect(mockedIpc.getAddSystemPicks).toHaveBeenCalledOnce();
+    await until(() => expect(useGeneratorStore.getState().picks.kind).not.toBe("waiting"));
+
+    const { rolledStarClasses } = useGameDataStore.getState();
+    const left = valueOf(rolledStarClasses)!.filter(({ key }) => key !== "sc_binary_1");
+    useGameDataStore.setState({ rolledStarClasses: ready(left) });
+    picker().setGroup(null);
+    expect(rows(html())).toEqual(["sc_g", "sc_m", "sc_o"]);
+    expect(drawnButton("Use this star").disabled).toBe(true);
+  });
+
+  it("closes once there is no game data to list stars from", () => {
+    openOne(ROLLED, "sc_g");
+    useGameDataStore.setState({ status: "error" });
     for (const reset of GAME_DATA_SCOPED) reset();
     expect(picker().picking).toBeNull();
   });

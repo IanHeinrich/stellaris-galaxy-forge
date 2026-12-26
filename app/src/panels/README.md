@@ -1,15 +1,15 @@
 # `panels/`
 
 One folder per slice of the UI: `browser/` (the dock's lists), `browseDialog/`
-(the large browse dialog's frame: search, group tree, list and keys), `chrome/`
+(the frames of the large windows over the map), `chrome/`
 (the top bar, its menus, the dock frame, the status bar and the map's tool
 rail), `dialogs/` (what several dialogs are made of), `file/` (the launch and open screens), `initializers/` (the initializer
 browser's rows, detail pane and actions, in a browse dialog), `inspector/` (the
 right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip),
 `search/` (the palette), `specialPicker/` (the Special picker's rows, detail
-pane and actions, in a browse dialog), `starBuilder/` (the builder of a multi-star system,
-beside the right-clicked point) and `starPicker/` (every star class a shape can roll, in a
-browse dialog). A file more than one
+pane and actions, in a browse dialog), `starBuilder/` (the choices and the
+result of the builder of a multi-star system) and `starPicker/` (every star class
+a shape can roll, in a browse dialog). A file more than one
 folder uses sits at the root of `panels/`. `ScriptSnippet` there shows every
 piece of script text the app shows: the Initializer sections' groups and the
 Inspector's Source tab. `ChangeList` is the numbered list of edits in the Changes
@@ -21,7 +21,12 @@ yellow button last. `overlays/AskedDialog` shows what `store/questionStore` asks
 `dialogs/focusBack.ts` gives the focus back to what opened a dialog as it closes.
 `dialogs/ProgressBar.tsx` is the one progress bar, `dialogs/folders.ts` picks the install and the mods and saves
 folder, and `overlays/usePlacedBeside.ts` places a menu, a submenu or a card in the window beside what
-opened it. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
+opened it. `browseDialog/WindowFrame` is the frame of
+every large window over the map: it alone says where one sits and what the keyboard does in it.
+`BrowseDialog` there is the browser, with a search, groups, a list and a detail pane, `KindBrowser` that
+browser for any `PickerKind`, `BuilderDialog` the builder, with its choices on the left and the
+result on the right, and `WindowFoot` the foot of a window that does one thing. `useBeside` places
+a window beside a point of the map. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
 `gridStep`) and `scrollParents.ts` the walk up to the boxes that scroll.
 `inspector/HoverCard.tsx` is the Inspector's hover card and
 `inspector/useHoverCard.ts` its wiring.
@@ -29,10 +34,11 @@ opened it. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
 puts a message in the place of an area, and `overlays/overlayList.ts` lists every dialog, menu and
 tooltip over the map with what closes it when it fails.
 `panels.css` holds `.pop-surface`, the surface every popover wears, and
-`.listbox-option`, the states an option or tile of a listbox shows.
+`.listbox-option`, the states an option or tile of a listbox shows, and `.check-row`, a checkbox
+and its words as a row to press.
 The root also holds `useBodyName` (the names a body shows), `useAddSystemPreview`
 (the spawn buffer drawn while a spot is offered for a new system), `useNewSystemPreview` (what
-the Special picker and the builder would add, drawn on the map), `StarDiagram` (a layout's stars
+the Special picker and the star picker would add, drawn on the map), `StarDiagram` (a layout's stars
 alone, each with its art), `StarPickers` (a star slot and the map icon picker), `useStarClassItems`
 (a star class picker's rows), `initializerEntry`
 (opening the initializer browser), `paintMod` (opening the Workshop pages),

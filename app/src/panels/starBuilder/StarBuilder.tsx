@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import type { Arrangement } from "../../generated/Arrangement";
 import type { StarType } from "../../generated/StarType";
 import { joinStarNames } from "../../lib/details/starBody";
@@ -14,27 +14,26 @@ import {
   gameSetsLabel,
   shapeName,
 } from "../../lib/multiStar";
-import type { NewSystems } from "../../lib/specialPicks";
-import { useGameDataStore } from "../../store/gameDataStore";
+import { useGameDataStore, useLoadedNow } from "../../store/gameDataStore";
 import { useT } from "../../store/app/languageStore";
 import { starsKey, useGeneratorStore } from "../../store/gameData/generatorStore";
-import type { PlacePoint } from "../../store/pickers/placePoint";
+import type { Pt } from "../../lib/geometry/pt";
 import { useSpecialPickerStore } from "../../store/pickers/specialPickerStore";
-import { builtStars, useStarBuilderStore } from "../../store/pickers/starBuilderStore";
-import { useBeside } from "../browseDialog/useBeside";
-import { Dialog, DialogFrame } from "../Dialog";
+import { builtStars, chosenClass, useStarBuilderStore } from "../../store/pickers/starBuilderStore";
+import { BuilderChoice, BuilderDialog } from "../browseDialog/BuilderDialog";
+import { WindowFoot } from "../browseDialog/WindowFoot";
 import { useAddSystemPreview } from "../useAddSystemPreview";
 import { useStarData } from "../useGeneratorData";
-import { useNewSystemPreview } from "../useNewSystemPreview";
 import { ReadLine } from "../ReadLine";
 import { StarDiagram } from "../StarDiagram";
 import { useOpenStarPicker } from "../starPicker/useMoreStars";
 import { MapIconPicker, StarSlot } from "../StarPickers";
+import "../panels.css";
 import "./starBuilder.css";
 
 const TILE_PX = 64;
 const TILE_STAR_PX = 14;
-const PREVIEW_PX = 200;
+const PREVIEW_PX = 240;
 const PREVIEW_STAR_PX = 32;
 
 /**
@@ -161,13 +160,15 @@ function Tile({
   );
 }
 
-function Building({ at, anchor, perUnit }: PlacePoint) {
+function Building({ at }: { at: Pt }) {
   const t = useT();
   const state = useStarBuilderStore();
   const { close, setStar, setStarClass, setNoPlanets, place } = state;
   const join = useSpecialPickerStore((s) => s.join);
   const setJoin = useSpecialPickerStore((s) => s.setJoin);
   const filed = useGeneratorStore((s) => s.filed);
+  const starClasses = useGameDataStore((s) => s.starClasses);
+  const loaded = useLoadedNow();
   const { arrangements, starTypes, read, retry } = useStarData();
   const reach = useMemo(() => systemReach(arrangements), [arrangements]);
   const { arrangement, slots, spare } = useMemo(
@@ -178,20 +179,9 @@ function Building({ at, anchor, perUnit }: PlacePoint) {
   const automatic = known?.kind === "filed" ? known.starClass : undefined;
   useEffect(() => {
     useGeneratorStore.getState().fileStars(slots);
-  }, [slots]);
+  }, [slots, loaded]);
 
   const refusal = useAddSystemPreview(at.x, at.y);
-  const added = useMemo(
-    (): NewSystems => ({
-      places: [{ x: at.x, y: at.y, star_class: null, refused: refusal?.reason ?? null }],
-      lanes: [],
-    }),
-    [at.x, at.y, refusal?.reason],
-  );
-  const { area } = useNewSystemPreview(added, join, at, anchor, perUnit);
-  const inner = useRef<HTMLDivElement>(null);
-  const placed = useBeside(area, inner, close);
-
   const names = slots.map((star) => starTypeName(starTypes, star));
   const blocked =
     refusal?.reason ?? (arrangement === null ? t("fields.star_builder.reading") : null);
@@ -199,129 +189,123 @@ function Building({ at, anchor, perUnit }: PlacePoint) {
   const spot = `${at.x.toFixed(2)}, ${at.y.toFixed(2)}`;
 
   return (
-    <Dialog className="sb" style={placed} label={t("fields.star_builder.title")} onClose={close}>
-      <div ref={inner} className="sb-inner">
-        <DialogFrame
-          title={t("fields.star_builder.title")}
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (canPlace) void place();
-          }}
-          actions={
-            <>
-              <button type="button" onClick={close}>
-                {t("fields.star_builder.cancel")}
-              </button>
-              <button
-                type="submit"
-                className="primary"
-                disabled={!canPlace}
-                title={blocked ?? undefined}
-              >
-                {t("fields.star_builder.place")}
-              </button>
-            </>
-          }
-          note={<span className="muted">{t("fields.star_builder.new_system_at", { spot })}</span>}
-        >
-          <div className="sb-cols">
-            <div className="sb-choices">
-              <h4>{t("fields.star_builder.arrangement")}</h4>
-              <ReadLine read={read} waiting={t("fields.star_builder.reading")} onRetry={retry} />
-              <div className="sb-tiles">
-                {(arrangements ?? []).map((a) => (
-                  <Tile
-                    key={a.layout}
-                    arrangement={a}
-                    slots={slots}
-                    starTypes={starTypes}
-                    reach={reach}
-                    chosen={a.layout === arrangement?.layout}
-                  />
-                ))}
-              </div>
-              <h4>{t("fields.star_builder.stars")}</h4>
-              {slots.map((star, i) => (
-                <div key={i} className="sb-slot">
-                  <span className="muted">{i + 1}</span>
-                  <StarSlot
-                    label={t("fields.star_builder.star_n", { n: String(i + 1) })}
-                    star={star}
-                    starTypes={starTypes}
-                    triggerClassName="edit-field"
-                    floating
-                    onPick={(key) => setStar(i, key)}
-                  />
-                </div>
-              ))}
-              {spare !== null && (
-                <div className="sb-slot off">
-                  <span className="muted">{slots.length + 1}</span>
-                  <StarSlot
-                    label={t("fields.star_builder.star_n", { n: String(slots.length + 1) })}
-                    star={spare}
-                    starTypes={starTypes}
-                    triggerClassName="edit-field"
-                    floating
-                    disabledReason={t("fields.star_builder.unused_slot")}
-                    onPick={() => undefined}
-                  />
-                </div>
-              )}
-              <h4>{t("fields.star_builder.map_icon")}</h4>
-              <MapIconPicker
-                label={t("fields.star_builder.map_icon")}
-                automatic={automatic}
-                chosen={state.starClass}
-                triggerClassName="edit-field"
-                floating
-                onPick={setStarClass}
-              />
-              <label className="sp-extras">
-                <input
-                  type="checkbox"
-                  checked={state.noPlanets}
-                  onChange={(e) => setNoPlanets(e.currentTarget.checked)}
-                />
-                {t("fields.star_builder.no_planets")}
-              </label>
-              <label className="sp-extras">
-                <input
-                  type="checkbox"
-                  checked={join}
-                  onChange={(e) => setJoin(e.currentTarget.checked)}
-                />
-                {t("fields.star_builder.join")}
-              </label>
-            </div>
-            <div className="sb-preview">
-              {arrangement && (
-                <StarDiagram
-                  diagram={arrangement.diagram}
-                  stars={slots}
-                  size={PREVIEW_PX}
+    <BuilderDialog
+      title={t("fields.star_builder.title")}
+      className="sb"
+      onClose={close}
+      onSubmit={() => {
+        if (canPlace) void place();
+      }}
+      choices={
+        <>
+          <BuilderChoice heading={t("fields.star_builder.arrangement")}>
+            <ReadLine read={read} waiting={t("fields.star_builder.reading")} onRetry={retry} />
+            <div className="sb-tiles">
+              {(arrangements ?? []).map((a) => (
+                <Tile
+                  key={a.layout}
+                  arrangement={a}
+                  slots={slots}
+                  starTypes={starTypes}
                   reach={reach}
-                  starSize={PREVIEW_STAR_PX}
-                  labels={slots.map((_, i) => `${i + 1}`)}
-                  label={joinStarNames(names)}
+                  chosen={a.layout === arrangement?.layout}
                 />
-              )}
-              <div className="muted sb-note">{t("fields.star_builder.planets_note")}</div>
-              {refusal && <div className="warn sb-note">{refusal.reason}</div>}
-              <GameSetsStack count={slots.length} starTypes={starTypes} />
+              ))}
             </div>
-          </div>
-        </DialogFrame>
-      </div>
-    </Dialog>
+          </BuilderChoice>
+          <BuilderChoice heading={t("fields.star_builder.stars")}>
+            {slots.map((star, i) => (
+              <div key={i} className="sb-slot">
+                <span className="muted">{i + 1}</span>
+                <StarSlot
+                  label={t("fields.star_builder.star_n", { n: String(i + 1) })}
+                  star={star}
+                  starTypes={starTypes}
+                  triggerClassName="edit-field"
+                  floating
+                  onPick={(key) => setStar(i, key)}
+                />
+              </div>
+            ))}
+            {spare !== null && (
+              <div className="sb-slot off">
+                <span className="muted">{slots.length + 1}</span>
+                <StarSlot
+                  label={t("fields.star_builder.star_n", { n: String(slots.length + 1) })}
+                  star={spare}
+                  starTypes={starTypes}
+                  triggerClassName="edit-field"
+                  floating
+                  disabledReason={t("fields.star_builder.unused_slot")}
+                  onPick={() => undefined}
+                />
+              </div>
+            )}
+            <GameSetsStack count={slots.length} starTypes={starTypes} />
+          </BuilderChoice>
+          <BuilderChoice heading={t("fields.star_builder.map_icon")}>
+            <MapIconPicker
+              label={t("fields.star_builder.map_icon")}
+              automatic={automatic}
+              chosen={chosenClass(state.starClass, starClasses)}
+              triggerClassName="edit-field"
+              floating
+              onPick={setStarClass}
+            />
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={state.noPlanets}
+                onChange={(e) => setNoPlanets(e.currentTarget.checked)}
+              />
+              {t("fields.star_builder.no_planets")}
+            </label>
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={join}
+                onChange={(e) => setJoin(e.currentTarget.checked)}
+              />
+              {t("fields.star_builder.join")}
+            </label>
+          </BuilderChoice>
+        </>
+      }
+      result={
+        <>
+          {arrangement && (
+            <StarDiagram
+              diagram={arrangement.diagram}
+              stars={slots}
+              size={PREVIEW_PX}
+              reach={reach}
+              starSize={PREVIEW_STAR_PX}
+              labels={slots.map((_, i) => `${i + 1}`)}
+              label={joinStarNames(names)}
+            />
+          )}
+          <div className="muted sb-note">{t("fields.star_builder.planets_note")}</div>
+          {refusal && <div className="warn sb-note">{refusal.reason}</div>}
+        </>
+      }
+      foot={
+        <WindowFoot
+          note={t("fields.star_builder.new_system_at", { spot })}
+          action={t("fields.star_builder.place")}
+          disabled={!canPlace}
+          blocked={blocked}
+          onCancel={close}
+        />
+      }
+    />
   );
 }
 
 /**
  * The builder: a system of two to four of the player's own stars in one of the game's arrangements,
- * beside the right-clicked point of a save, placed there.
+ * placed at the right-clicked point of a save.
  */
 export function StarBuilder() {
   const point = useStarBuilderStore((s) => s.point);
-  return point === null ? null : <Building {...point} />;
+  return point === null ? null : <Building at={point} />;
 }
