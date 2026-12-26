@@ -247,6 +247,29 @@ describe("editing a fleet on its page", () => {
     expect(old).not.toMatch(/<input|Delete fleet/);
   });
 
+  it("goes to the system it is moved to, whose page is under its own", async () => {
+    const TO = 2;
+    await drawn();
+    mockedIpc.getSystemDetails.mockResolvedValue([
+      details({ fleets_present: [fleet(DRAKE, "Ether Drake", { at: [0, 250] })] }),
+    ]);
+    const field = drawnField(ComboField, "System");
+    field.onPick(String(TO));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent()).toMatchObject({ type: "MoveFleet", fleet: DRAKE, system: TO });
+    expect(useEditorStore.getState()).toMatchObject({ selection: [TO], focus: { id: TO } });
+    expect(useInspectorStore.getState().stack.map(({ ref }) => ref)).toEqual([
+      { kind: "system", id: TO },
+      { kind: "fleet", id: DRAKE },
+    ]);
+
+    // One the core refuses to move leaves everything where it was.
+    mockedIpc.applyOp.mockRejectedValue(new Error("no"));
+    field.onPick("3");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(useEditorStore.getState().selection).toEqual([TO]);
+  });
+
   it("keeps its fields while an edit has it read again", async () => {
     await drawn();
     usePageStore.getState().clear();

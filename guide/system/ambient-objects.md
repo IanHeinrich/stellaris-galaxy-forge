@@ -43,7 +43,7 @@ in the list and a plain ring in the system view.
   Galaxy Forge asks first, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> puts it
   back.
 - Rows marked From the initializer or From the file can't be moved or
-  deleted. The system view leaves out the objects the initializer
+  deleted. Several of the same object share a row, with their number. The system view leaves out the objects the initializer
   places, because the game picks their spot.
 - To hide ambient objects, press <kbd>7</kbd> in a system view, or turn
   off Megastructures and starbases in the Layers menu. They share that

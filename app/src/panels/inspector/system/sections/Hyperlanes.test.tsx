@@ -22,7 +22,7 @@ describe("the lanes of a system", () => {
     ];
     const detail = { ...detailOf(1), neighbours };
     const html = renderToStaticMarkup(<HyperlaneSection detail={detail} />);
-    expect(shown(html)).toContain("Elgerot #24 (damaged) 31 — #25 12 —");
+    expect(shown(html)).toContain("Length Distance Elgerot #24 (damaged) 31 — #25 12 —");
     expect(html).not.toContain("ins-lane-cut");
     expect(html).not.toContain("Jump to");
   });

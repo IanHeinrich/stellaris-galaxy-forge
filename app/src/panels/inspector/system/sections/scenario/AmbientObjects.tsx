@@ -21,6 +21,7 @@ import { byText } from "../../../listFilter";
 import { DrillLink, DrillRow, Empty, Section } from "../../../parts";
 import { openBody } from "../../../entity/bodies/openBody";
 import { useSystemBodyNamer } from "../../../../useBodyName";
+import { openOnOverview } from "../../openOnOverview";
 
 /** The body an ambient object is created at, opening its page. */
 function AtBody({ system, body }: { system: number; body: number }) {
@@ -60,9 +61,30 @@ function Where({ system, place }: { system: number; place: AmbientPlace }) {
   }
 }
 
+/** A row of the section: an object with a page of its own, or `count` that read the same. */
+interface AmbientRow {
+  key: string;
+  object: AmbientObject;
+  count: number;
+}
+
+/** `objects` as rows in their order. One the editor edits has a row of its own. */
+function ambientRows(objects: readonly AmbientObject[]): AmbientRow[] {
+  const rows = new Map<string, AmbientRow>();
+  for (const object of objects) {
+    const { kind, place, origin } = object;
+    const at = place.place === "body" ? `body ${place.body}` : place.place;
+    const id = editableId(origin);
+    const key = id === null ? `${kind} ${at} ${origin.from}` : String(id);
+    rows.set(key, { key, object, count: (rows.get(key)?.count ?? 0) + 1 });
+  }
+  return [...rows.values()];
+}
+
 /**
  * The ambient objects the initializer and the scenario's own block create: each by its type, where
- * it stands and where it comes from. With none, a line on how to add one where the document can.
+ * it stands and where it comes from, those with nothing to tell them apart in one row with their
+ * number. With none, a line on how to add one where the document can.
  */
 export function AmbientObjectSection({
   system,
@@ -83,11 +105,11 @@ export function AmbientObjectSection({
     <Section id="system.ambientObjects" title={t("system.ambient.title")} count={objects.length}>
       <InspectorList
         id="system.ambientObjects"
-        items={objects}
-        itemKey={(object, i) => editableId(object.origin) ?? `${object.kind}-${i}`}
-        filter={{ pick: byText((object) => [named(object.kind)]) }}
+        items={ambientRows(objects)}
+        itemKey={(row) => row.key}
+        filter={{ pick: byText(({ object }) => [named(object.kind)]) }}
         empty={<Empty>{t(NO_AMBIENT_OBJECTS)}</Empty>}
-        row={(object) => {
+        row={({ object, count }) => {
           const mark = originMark(object.origin, editable);
           const id = editableId(object.origin);
           const name = named(object.kind);
@@ -96,7 +118,9 @@ export function AmbientObjectSection({
             <DrillRow
               requires="ambient_objects"
               inert={id === null}
-              onOpen={() => id !== null && open(ambientObjectEntry(system, id, name))}
+              onOpen={() => {
+                if (id !== null) openOnOverview(() => open(ambientObjectEntry(system, id, name)));
+              }}
             >
               {portrait === null ? (
                 <span className="pi ghost" aria-hidden="true" />
@@ -106,6 +130,7 @@ export function AmbientObjectSection({
               <span>
                 <span className="l1">
                   {name}
+                  {count > 1 && <span className="muted">×{count}</span>}
                   {mark !== null && <OriginMark mark={mark} />}
                 </span>
                 <Where system={system} place={object.place} />

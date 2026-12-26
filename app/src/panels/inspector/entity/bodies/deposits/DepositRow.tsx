@@ -190,7 +190,10 @@ export function DepositRow({
     return <PlainDepositRow group={group} removal={removal} spread={spread} />;
   }
   const extracted = view.yields.length > 0;
-  const effects = view.effects.map((e) => e.text).join(" · ");
+  const says = [
+    ...(view.blocker ? [t("entity.deposits.blocker")] : []),
+    ...view.effects.map((e) => e.text),
+  ].join(" · ");
   return (
     <>
       <div className={`pl-dep${view.blocker ? " blocker" : ""}`}>
@@ -200,10 +203,10 @@ export function DepositRow({
         </span>
         <span>
           <span className="l1">{extracted ? <Yields yields={view.yields} /> : view.name}</span>
-          {effects !== "" && (
+          {says !== "" && (
             <span className={`l2${view.blocker ? " neg" : ""}`}>
-              {effects}
-              {group.count > 1 && <> {t("entity.deposits.each")}</>}
+              {says}
+              {group.count > 1 && view.effects.length > 0 && <> {t("entity.deposits.each")}</>}
             </span>
           )}
           {view.side_effects.map((side) => (

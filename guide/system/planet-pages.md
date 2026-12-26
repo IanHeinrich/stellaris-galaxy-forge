@@ -6,7 +6,7 @@ aliases: [planet page, scenario planet page, never placed, planet name, ring cha
 # Planet pages <Badge type="tip" text="Save" />
 
 Click a body in a system's Planets list, or a moon in a body's own Moons
-list, to open its page in the Inspector. In a save,
+list, to open its page in the Inspector, on its Overview tab. In a save,
 [search](../map/search.md) finds a planet by name too.
 
 A star's page has its type, size and landscape to edit: see

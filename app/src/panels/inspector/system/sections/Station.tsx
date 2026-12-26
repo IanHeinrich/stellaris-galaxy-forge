@@ -17,6 +17,7 @@ import { useT } from "../../../../store/app/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
 import { Chip, Icon } from "../../../parts";
 import { DrillRow, FocusButton, Section, Swatch } from "../../parts";
+import { openOnOverview } from "../openOnOverview";
 
 type Text = ReturnType<typeof useT>;
 
@@ -65,7 +66,9 @@ export function StationSection({
     <Section id="system.station" title={t("system.station.title")}>
       <DrillRow
         requires={capabilityFor("starbase")}
-        onOpen={() => opener.open({ kind: "starbase", id: starbase.id }, name)}
+        onOpen={() =>
+          openOnOverview(() => opener.open({ kind: "starbase", id: starbase.id }, name))
+        }
       >
         <Icon className="stn" keys={starbaseKeys(starbase.level, levels, owner)} glyph="◉" />
         <span>

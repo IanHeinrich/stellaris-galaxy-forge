@@ -31,7 +31,7 @@ To remove all of a system's lanes, right-click the system and select
 
 Select two or more systems to add lanes between them or cut the ones
 they share. The Inspector's Hyperlanes section has an Add lanes block
-and a Remove lanes block.
+and an Existing lanes block.
 
 In Add lanes, Link sets which lanes the button adds:
 
@@ -48,7 +48,7 @@ lanes, as the game does. Untick it for an even spread of lanes.
 
 Point at the "Add N lanes" button to preview the new lanes on the map.
 
-Remove lanes has "Cut lanes between them" and "Isolate them". Cut lanes
+Existing lanes has "Cut lanes between them" and "Isolate them". Cut lanes
 removes only the lanes that join two selected systems. Isolate removes
 every lane from each selected system, including lanes to systems outside
 the selection. Each button shows how many lanes or systems it changes.

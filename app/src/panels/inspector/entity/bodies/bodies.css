@@ -212,10 +212,21 @@
   width: 64px;
 }
 
+/* The rows of the class list stand closer than its art is tall. */
+.pl-class-field .icon-picker-option .pi img {
+  width: 30px;
+  height: 30px;
+}
+
 /* The class art is taller than the field and overhangs it by 8px above and below; this room lets it clear the rows around it. */
 .pl-class-field {
   display: flex;
   margin: 10px 0;
+}
+
+/* An empire's checkbox, flag and name in the Surveyed by list. */
+.pl-surveyor > .edit-toggle {
+  display: flex;
 }
 
 .pl-pool-amounts {

@@ -20,7 +20,6 @@ import { keptSpread } from "../../../lib/details/orbitLines";
 import type { HeldFlags } from "../../../lib/gameFlags";
 import type { PickerTarget } from "../../../lib/details/picker";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
-import { BLOCKER_ICON } from "../../../lib/details/planetPage";
 import { t as translate } from "../../../lib/i18n";
 import { failed } from "../../../lib/read";
 import { useDetailsStore } from "../../../store/detailsStore";
@@ -33,7 +32,6 @@ import { bodiesEdits, type BodiesEditAdapter } from "../../../store/bodies/plane
 import { usePlanetDataStore } from "../../../store/bodies/planetDataStore";
 import type { BodySelection } from "../../../store/sceneStore";
 import { EditBlock, EditNote, EditRow, ToggleField } from "../../EditField";
-import { Icon } from "../../parts";
 import { Empty, Section } from "../parts";
 import { BODY_SOURCES, type BodyAnswer, type BodySource } from "../entity/bodies/bodySources";
 import { DEPOSIT_PICKERS } from "../entity/bodies/deposits/DepositPicker";
@@ -41,6 +39,7 @@ import { FlagSpreadBlock } from "../flags/FlagSpreadBlock";
 import { MODIFIER_PICKER } from "../entity/bodies/modifiers/ModifierPicker";
 import { PlanetClassField } from "../entity/bodies/class/PlanetClassField";
 import { DepositRow, RemovalConfirm } from "../entity/bodies/deposits/DepositRow";
+import { hiddenBlockers } from "../entity/bodies/deposits/hiddenBlockers";
 import { ModifierRowView } from "../entity/bodies/modifiers/ModifierRowView";
 import { EntityPicker } from "../entity/picker/EntityPicker";
 import { SpreadActions } from "../entity/RowParts";
@@ -225,7 +224,7 @@ function SpreadDepositRow({
   );
 }
 
-/** Every deposit type on any selected body, the blockers apart, and the pickers that add one to each body. */
+/** Every deposit type on any selected body, the blockers last, and the pickers that add one to each body. */
 function DepositsSection({
   bodies,
   edits,
@@ -251,30 +250,21 @@ function DepositsSection({
       setConfirming={setConfirming}
     />
   );
-  const among = [...features, ...blockers].map(({ group }) => group.kind);
-  const list = (id: string, items: readonly DepositSpread[]) => (
-    <InspectorList
-      id={id}
-      items={items}
-      itemKey={({ group }) => group.kind}
-      among={among}
-      filter={{ pick: byText(({ group }) => [group.view?.name ?? group.kind]) }}
-      row={row}
-    />
-  );
   const summary = [
     t("counts.type", { n: features.length }),
     ...(blockers.length > 0 ? [t("counts.blocker", { n: blockers.length })] : []),
   ].join(" · ");
   return (
     <Section id="bodies.deposits" title={t("entity.deposits.title")} summary={summary}>
-      {list("bodies.deposits", features)}
+      <InspectorList
+        id="bodies.deposits"
+        items={[...features, ...blockers]}
+        itemKey={({ group }) => group.kind}
+        filter={{ pick: byText(({ group }) => [group.view?.name ?? group.kind]) }}
+        hidden={(rest) => hiddenBlockers(rest.map(({ group }) => ({ ...group, count: 1 })))}
+        row={row}
+      />
       <EntityPicker kind={DEPOSIT_PICKERS.deposits} target={target} extra={extra} />
-      <div className="pl-sub-head">
-        <Icon className="gi" keys={[BLOCKER_ICON]} glyph="" />
-        {t("entity.deposits.blockers_heading", { count: String(blockers.length) })}
-      </div>
-      {list("bodies.blockers", blockers)}
       <EntityPicker kind={DEPOSIT_PICKERS.blockers} target={target} extra={extra} />
       {note !== null && <div className="muted ins-hint">{note}</div>}
     </Section>

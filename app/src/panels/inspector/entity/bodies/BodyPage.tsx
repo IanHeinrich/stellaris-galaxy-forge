@@ -43,6 +43,7 @@ import { InitializerSource } from "../InitializerSource";
 import { OrbitBlock } from "./orbit/OrbitBlock";
 import { OrbitLineBlock } from "./orbit/OrbitLineBlock";
 import { PlanetAbout } from "./PlanetAbout";
+import { SurveyedBy } from "./SurveyedBy";
 import { bodySize, rangeText } from "./bodyFields";
 import { PlanetAnomaly } from "./sites/PlanetAnomaly";
 import { PlanetColony } from "./PlanetColony";
@@ -277,6 +278,7 @@ const SECTIONS: readonly {
   { id: "modifiers", Component: PlanetModifiers, pooled: true },
   { id: "anomaly", Component: PlanetAnomaly },
   { id: "digSite", Component: PlanetDigSite },
+  { id: "surveyors", Component: SurveyedBy },
   { id: "planetFlags", Component: PlanetFlags },
   { id: "colony", Component: PlanetColony },
   { id: "about", Component: PlanetAbout },
