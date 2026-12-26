@@ -337,6 +337,29 @@ describe("installing", () => {
     expect(mocked.installUpdate).not.toHaveBeenCalled();
   });
 
+  describe("a save waiting on its issues, which the dialog would cover", () => {
+    const paused = () => ({ count: 1, keys: [], resume: async () => undefined });
+    beforeEach(() => session.setState({ dirty: true, pausedSave: paused() }));
+
+    it.each([null, "save"])(
+      "keeps the dialog over one from before, answering %s",
+      async (answer) => {
+        questions.mockReturnValueOnce(answer);
+        await update().install();
+        expect(update()).toMatchObject({ status: "available", dialog: true });
+      },
+    );
+
+    it("closes the dialog for one the save chosen here leaves", async () => {
+      questions.mockReturnValueOnce("save");
+      const save = async () => session.setState({ pausedSave: paused() });
+      session.setState({ save });
+      await update().install();
+      expect(update()).toMatchObject({ status: "available", dialog: false });
+      expect(mocked.installUpdate).not.toHaveBeenCalled();
+    });
+  });
+
   it.each(["downloadUpdate", "installUpdate"] as const)(
     "keeps the update when %s fails, with the reason over the buttons that retry it",
     async (step) => {

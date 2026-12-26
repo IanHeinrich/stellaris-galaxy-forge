@@ -12,7 +12,9 @@ import type {
   SaveAnywayPrompt,
   SaveIssuesAnswer,
 } from "../fileSessionStore";
+import { commitTyped, editsSettled } from "../editor/editQueue";
 import { issueKey, issuesDocument, newIssues, showIssues, useIssuesStore } from "../issuesStore";
+import { stillSo } from "../questionStore";
 import { useKnownProblemsStore } from "./knownProblemsStore";
 
 export type SessionApi = Pick<StoreApi<FileSessionState>, "getState" | "setState" | "subscribe">;
@@ -84,9 +86,11 @@ export async function confirmIssues(
   const keys = unresolved.map(issueKey);
   if (keys.every((key) => dismissedIssues.includes(key))) return true;
   const count = unresolved.length;
-  const answer = await new Promise<SaveIssuesAnswer>((resolve) => {
-    setState({ saveIssuesPrompt: { count, issues: listed(unresolved), resolve } });
-  });
+  const answer = await stillSo(
+    new Promise<SaveIssuesAnswer>((resolve) => {
+      setState({ saveIssuesPrompt: { count, issues: listed(unresolved), resolve } });
+    }),
+  );
   if (answer === "save") {
     setState({ dismissedIssues: [...new Set([...dismissedIssues, ...keys])] });
     return true;
@@ -166,7 +170,8 @@ export function savesHeld(state: FileSessionState): boolean {
  * Runs `ask`, the questions a save asks before it writes, holding `checkingSave` meanwhile so a
  * second save does nothing until they are answered. Resolves what `ask` resolves, or null when
  * another save is still asking, or when the document was closed, replaced or read again meanwhile,
- * or is being read again now.
+ * or is being read again now. It asks once the edits on their way have landed, since a question
+ * goes when one lands under it.
  */
 export async function checkSave<T>(
   { getState, setState }: SessionApi,
@@ -176,6 +181,9 @@ export async function checkSave<T>(
   const mine = issuesDocument();
   setState({ checkingSave: true });
   try {
+    commitTyped();
+    await editsSettled();
+    if (mine !== issuesDocument()) return null;
     const answer = await ask();
     return mine === issuesDocument() && !getState().rereading ? answer : null;
   } finally {
@@ -244,14 +252,14 @@ type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "more" |
 /**
  * Asks before a write, offering Save anyway and Cancel, with Cancel in focus, unless `asking` says
  * otherwise. False while one is already asking, and when the prompt is cleared unanswered, as
- * another document or a reload of this one does.
+ * another document, a reload of this one or an edit does.
  */
-export function askSaveAnyway(
+export async function askSaveAnyway(
   { getState, setState, subscribe }: SessionApi,
   asking: SaveAnywayQuestion,
 ): Promise<boolean> {
-  if (getState().saveAnywayPrompt !== null) return Promise.resolve(false);
-  return new Promise((resolve) => {
+  if (getState().saveAnywayPrompt !== null) return false;
+  const answered = new Promise<boolean>((resolve) => {
     const prompt: SaveAnywayPrompt = {
       ok: "status.save_anyway.ok",
       focus: "cancel",
@@ -265,10 +273,17 @@ export function askSaveAnyway(
     });
     setState({ saveAnywayPrompt: prompt });
   });
+  return (await stillSo(answered)) === true;
 }
 
 /** What the user says to a save refused because something else wrote its file; cancel while one is already asking. */
-export function askChangedOnDisk({ getState, setState }: SessionApi): Promise<ChangedOnDiskAnswer> {
-  if (getState().changedOnDiskPrompt !== null) return Promise.resolve("cancel");
-  return new Promise((resolve) => setState({ changedOnDiskPrompt: { resolve } }));
+export async function askChangedOnDisk({
+  getState,
+  setState,
+}: SessionApi): Promise<ChangedOnDiskAnswer> {
+  if (getState().changedOnDiskPrompt !== null) return "cancel";
+  const answered = new Promise<ChangedOnDiskAnswer>((resolve) =>
+    setState({ changedOnDiskPrompt: { resolve } }),
+  );
+  return (await stillSo(answered)) ?? "cancel";
 }

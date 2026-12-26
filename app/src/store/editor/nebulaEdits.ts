@@ -1,9 +1,11 @@
 /** Adding, changing and removing nebulae. A nebula is named by its place in the file's order. */
 import * as ipc from "../../api/ipc";
+import type { Nebula } from "../../generated/Nebula";
 import { t } from "../../lib/i18n/index";
 import { nodeName } from "../../lib/names";
 import { newSeed } from "../../lib/random";
 import { applyOp, runEdit } from "./editorEdits";
+import { editsSettled } from "./editQueue";
 import { useGalaxyStore } from "../galaxyStore";
 import { askToGoOn } from "../questionStore";
 import { PREF_KEYS } from "../app/prefKeys";
@@ -59,24 +61,22 @@ export function setNebulaTurbulent(index: number, turbulent: boolean): Promise<b
 
 /**
  * Removes the nebula at `index` once the user has agreed to the systems that leave it,
- * renumbering the ones after it, and deselects.
+ * renumbering the ones after it, and deselects. Does nothing when an edit asked for before this
+ * one gave the place to another nebula.
  */
 export async function removeNebula(index: number): Promise<boolean> {
-  const nebula = useGalaxyStore.getState().nebulae[index];
-  if (!nebula) return false;
+  const at = (): Nebula | undefined => useGalaxyStore.getState().nebulae[index];
+  const meant = at();
+  await editsSettled();
+  const nebula = at();
+  if (meant === undefined || nebula === undefined) return false;
   const name = nodeName(nebula.name);
+  if (name !== nodeName(meant.name)) return false;
   const asking = {
     title: t("details.removal.ask.delete", { what: name }),
     text: [t("status.nebula.leave", { n: nebula.systems.length })],
   };
   if (!(await askToGoOn(asking, t("overlays.menu.delete_nebula")))) return false;
-  // An edit asked for before this one can renumber the nebulae while the question is up.
-  const same = () => {
-    const now = useGalaxyStore.getState().nebulae[index];
-    return now !== undefined && nodeName(now.name) === name;
-  };
   // Removing renumbers everything after `index`, so no selection survives it.
-  return applyOp(() => (same() ? { type: "RemoveNebula", index } : null), {
-    select: () => ({ gone: "selectedNebula" }),
-  });
+  return applyOp({ type: "RemoveNebula", index }, { select: () => ({ gone: "selectedNebula" }) });
 }

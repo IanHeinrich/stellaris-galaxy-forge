@@ -42,6 +42,7 @@ import { useT } from "./store/app/languageStore";
 import { useLayoutStore } from "./store/app/layoutStore";
 import { usePaintModStore } from "./store/file/paintModStore";
 import { useBugReportStore } from "./store/app/bugReportStore";
+import { closeWindow } from "./store/app/closeWindow";
 import { useBarMode, useSceneSystem } from "./store/sceneStore";
 import { useUpdateStore } from "./store/app/updateStore";
 
@@ -176,11 +177,10 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const unlisten = getCurrentWindow().onCloseRequested(async (e) => {
-      const stay =
-        !(await useBugReportStore.getState().confirmLeave()) ||
-        !(await useFileSessionStore.getState().confirmDiscard());
-      if (stay) e.preventDefault();
+    const window = getCurrentWindow();
+    const unlisten = window.onCloseRequested(async (e) => {
+      e.preventDefault();
+      await closeWindow(() => window.destroy());
     });
     return () => void unlisten.then((f) => f());
   }, []);

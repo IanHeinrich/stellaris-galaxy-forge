@@ -340,11 +340,9 @@ describe("restoring the open file", () => {
     await session().noteDiskChange({ path: OPEN_RESULT.path, change: "changed", dirty: true });
     const reloading = session().answerDiskChange("reload");
     session().answerSaveAnyway(true);
-    await restoring;
-    expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
-
     reread.land(OPEN_RESULT);
-    await reloading;
+    await Promise.all([reloading, restoring]);
+    expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
     expect(session().checkingSave).toBe(false);
   });
 
@@ -430,8 +428,9 @@ describe("restoring the open file", () => {
     mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
     const editing = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     const restoring = screen().restore(BACKUP);
-    await until(() => expect(session().saving).toBe(true));
+    await until(() => expect(session().checkingSave).toBe(true));
     await new Promise((resolve) => setTimeout(resolve));
+    expect(asked).toEqual([]);
     expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
 
     landed.land(editResult());
@@ -441,12 +440,34 @@ describe("restoring the open file", () => {
     expect(useEditorStore.getState().history).toEqual({ undo: [], redo: [] });
   });
 
+  it("says the edit still being applied is lost, where nothing was unsaved before it", async () => {
+    useFileSessionStore.setState({ dirty: false });
+    const landed = later<EditResult>();
+    mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
+    const editing = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    const restoring = screen().restore(BACKUP);
+    landed.land(editResult());
+    await Promise.all([editing, restoring]);
+    expect(question()).toContain("Your unsaved changes to this file are lost.");
+    expect(mockedIpc.restoreBackup.mock.calls[0][2]).toBe(true);
+  });
+
+  it("is not tried when an edit lands while the question is up", async () => {
+    answers.saveAnyway = null;
+    const restoring = screen().restore(BACKUP);
+    await until(() => expect(session().saveAnywayPrompt).not.toBeNull());
+    await edit();
+    expect(session().saveAnywayPrompt).toBeNull();
+    await restoring;
+    expect(mockedIpc.restoreBackup).not.toHaveBeenCalled();
+  });
+
   it("is not tried once another document was opened while it waited for an edit", async () => {
     const landed = later<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
     const editing = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     const restoring = screen().restore(BACKUP);
-    await until(() => expect(session().saving).toBe(true));
+    await until(() => expect(session().checkingSave).toBe(true));
     useIssuesStore.getState().load([]);
     landed.land(editResult());
     await Promise.all([editing, restoring]);

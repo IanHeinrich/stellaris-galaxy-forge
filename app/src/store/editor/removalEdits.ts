@@ -17,11 +17,12 @@ import {
   systems,
   withTrackedSystems,
 } from "./editorEdits";
+import { editsSettled } from "./editQueue";
 import { useEditorStore, type EditorState, type LaneRef } from "../editorStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { issuesDocument } from "../issuesStore";
-import { askToGoOn } from "../questionStore";
+import { askToGoOn, documentMark } from "../questionStore";
 import { removeNebula } from "./nebulaEdits";
 import { symmetricIds } from "./symmetricEdits";
 
@@ -63,40 +64,35 @@ export async function deleteSelection(): Promise<boolean> {
  * the user has confirmed: under the global symmetry their counterparts too, and on a save the
  * ones it added, which the core alone checks when the edit runs. One system a save already had
  * is asked about only once the core would delete it, and its refusal shown. The ids are
- * followed through the edits queued before it.
+ * followed through the edits queued before it, which land before anything is asked.
  */
 export async function removeSystems(ids: readonly number[]): Promise<boolean> {
-  const target = deletableSystems(ids.filter((id) => systems().has(id)));
+  const mine = issuesDocument();
+  const present = await withTrackedSystems(
+    ids.filter((id) => systems().has(id)),
+    async (tracked) => {
+      await editsSettled();
+      return tracked.flatMap((t) => t.id ?? []);
+    },
+  );
+  const target = mine === issuesDocument() ? deletableSystems(present) : null;
   if (target === null) return false;
   const held = target.kind === "held";
   const save = target.kind !== "systems";
   const chosen = save ? target.ids : symmetricIds(target.ids);
   const one = held || (ids.length === 1 && chosen.length === 1);
   const what = msg("counts.system", { n: chosen.length });
-  const mine = issuesDocument();
-  return withTrackedSystems(chosen, async (tracked) => {
-    const described = held ? await describedAs(deleteSystemOp(chosen[0])) : null;
-    if (refused(described?.refusal ?? null)) return false;
-    const said = described?.question ?? null;
-    if (mine !== issuesDocument()) return false;
-    const yes = one ? t(DELETE_SYSTEM) : t("edits.selection.delete_systems", { systems: what });
-    if (!(await askToGoOn(question(chosen, save, one, said), yes))) return false;
-    const now = () => tracked.flatMap((t) => t.id ?? []);
-    if (save && !one) {
-      const removed = await runEdit(async () => {
-        const left = now();
-        return left.length === 0 ? null : ipc.removeAddedSystems(left);
-      });
-      return removed !== null;
-    }
-    return applyOp(() => {
-      const left = now();
-      if (left.length === 0) return null;
-      if (held) return deleteSystemOp(left[0]);
-      if (one) return { type: "RemoveSystem", system: left[0] };
-      return removeAll(left, msg("ops.deleted", { what }));
-    });
-  });
+  const mark = documentMark();
+  const described = held ? await describedAs(deleteSystemOp(chosen[0])) : null;
+  if (refused(described?.refusal ?? null)) return false;
+  if (mark !== documentMark()) return false;
+  const yes = one ? t(DELETE_SYSTEM) : t("edits.selection.delete_systems", { systems: what });
+  const asking = question(chosen, save, one, described?.question ?? null);
+  if (!(await askToGoOn(asking, yes))) return false;
+  if (save && !one) return (await runEdit(() => ipc.removeAddedSystems(chosen))) !== null;
+  if (held) return applyOp(deleteSystemOp(chosen[0]));
+  if (one) return applyOp({ type: "RemoveSystem", system: chosen[0] });
+  return applyOp(removeAll(chosen, msg("ops.deleted", { what })));
 }
 
 /**

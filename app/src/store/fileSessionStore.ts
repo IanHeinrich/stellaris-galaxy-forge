@@ -28,7 +28,8 @@ import {
 } from "../lib/scenario/paint";
 import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
 import { fileName, samePath } from "../lib/paths";
-import { leaveActions } from "./file/fileSessionStore.leave";
+import { enqueue } from "./editor/editQueue";
+import { leaveActions, newLeaving, type Leaving } from "./file/fileSessionStore.leave";
 import {
   documentState,
   followDiskChanges,
@@ -43,6 +44,7 @@ import { useGalaxyStore } from "./galaxyStore";
 import { chosenFolders, useGameDataStore } from "./gameDataStore";
 import { useIssuesStore } from "./issuesStore";
 import { useKnownProblemsStore } from "./file/knownProblemsStore";
+import { useQuestionStore } from "./questionStore";
 import { standingProfile, usePaintModStore } from "./file/paintModStore";
 import { latest } from "./reads";
 import { recentText, useRecentsStore } from "./file/recentsStore";
@@ -194,6 +196,10 @@ export interface FileSessionState {
   pendingOpen: string | null;
   /** The pending save is already taken as a scenario, so only the Paint a Galaxy choice is asked. */
   pendingAsScenario: boolean;
+  /** The backup being opened as a copy, which a save on the way there leaves in place. */
+  wantedBackup: string | null;
+  /** The leaving of the open document that pending open is a step of. */
+  pendingLeaving: Leaving | null;
   /** A scenario file waiting for the user to answer the Paint a Galaxy question. */
   scenarioPrompt: ScenarioPrompt | null;
   /** What an export would carry over under `profile`, waiting for the user to confirm or cancel it. */
@@ -275,10 +281,16 @@ export interface FileSessionState {
   /** Answers the pending export: writes the scenario under `profile`, or cancels on null. */
   confirmExport(profile: ScenarioProfile | null): Promise<void>;
   /**
-   * Resolves true when the document may be left, once every edit and save asked for has landed:
-   * nothing is unsaved, the player saved it here, or said to go without.
+   * Runs `go`, which leaves the open document, once it may be left: every edit and save asked for
+   * has landed, and nothing is unsaved, the player saved it here, or said to go without. Null
+   * when it stays. `go` runs in the same step as that is found, and has to stop edits as it
+   * starts: by opening another document, or by holding the edit queue. A leaving that waits on
+   * something else asks first and then hands `leaving` on, and is asked about again only for
+   * what changed since.
    */
-  confirmDiscard(): Promise<boolean>;
+  leave<T>(go: () => Promise<T>, leaving?: Leaving): Promise<{ left: T } | null>;
+  /** Asks ahead whether the document may be left; what goes on to leave it does so by `leave`. */
+  confirmDiscard(leaving?: Leaving): Promise<boolean>;
   /** Answers the dialog a save raised over its issues. */
   answerSaveIssues(answer: SaveIssuesAnswer): void;
   /** Answers the dialog a save raised over its file changing on disk. */
@@ -289,7 +301,10 @@ export interface FileSessionState {
   resumePausedSave(): Promise<void>;
   /** Drops the paused save, writing nothing and agreeing to nothing. */
   dismissPausedSave(): void;
-  /** What an edit left of the session; `meta` is null for a document without any. */
+  /**
+   * What an edit, an undo or a redo left of the session; `meta` is null for a document without
+   * any. Every question about the document goes, since what it says may no longer be so.
+   */
   noteEdit(patch: {
     issues: Issue[];
     dirty: boolean;
@@ -336,6 +351,8 @@ const INITIAL = {
   diskChange: null as DiskChangeNote | null,
   pendingOpen: null as string | null,
   pendingAsScenario: false,
+  pendingLeaving: null as Leaving | null,
+  wantedBackup: null as string | null,
   scenarioPrompt: null as ScenarioPrompt | null,
   pendingExport: null as { report: ExportReport; profile: ScenarioProfile } | null,
   painted: false,
@@ -355,8 +372,8 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
   },
 
   async openScenario(path, profile) {
-    if (get().saving || !(await get().confirmDiscard())) return false;
-    return get().openSave(path, profile);
+    if (get().saving) return false;
+    return (await leaveFor(() => get().openSave(path, profile))) ?? false;
   },
 
   openScenarioFrom(path, profile = "plain") {
@@ -369,48 +386,58 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
   },
 
   async openCopy(path, backup) {
-    if (get().saving || savesHeld(get()) || !(await get().confirmDiscard())) return false;
     if (get().saving || savesHeld(get())) return false;
     const copy = { file: path, backup };
     const name = documentName({ path: null, title: null, copy });
-    set({ loadingName: name });
-    let result: OpenResult;
-    try {
-      // The shell keeps the open document when this fails, so it is only left once this lands.
-      result = await reportingProgress(() => ipc.openBackupCopy(path, backup.path));
-    } catch (e) {
+    const read = async () => {
+      if (savesHeld(get())) return null;
+      set({ loadingName: name });
+      let result: OpenResult;
+      try {
+        // The shell keeps the open document when this fails, so it is only left once this lands.
+        result = await reportingProgress(() => ipc.openBackupCopy(path, backup.path));
+      } catch (e) {
+        set({ loadingName: null, progress: null });
+        void get().checkDisk();
+        throw e;
+      }
       set({ loadingName: null, progress: null });
-      void get().checkDisk();
-      throw e;
+      // Started before the queue is let go, so an edit waiting there is dropped, not made to the copy.
+      return { opening: openDocument(null, async () => result, { name, copy }) };
+    };
+    set({ wantedBackup: backup.path });
+    try {
+      const left = await get().leave(() => enqueue(read));
+      return (await left?.left?.opening) ?? false;
+    } finally {
+      set({ wantedBackup: null });
     }
-    set({ loadingName: null, progress: null });
-    return openDocument(null, async () => result, { name, copy });
   },
 
   async newScenario(name, radius, coreRadius, profile = "plain") {
-    if (get().saving || !(await get().confirmDiscard())) return false;
-    return openDocument(null, () => ipc.newScenario(name, radius, coreRadius, profile), {
-      name,
-      profile,
-    });
+    if (get().saving) return false;
+    const create = () => ipc.newScenario(name, radius, coreRadius, profile);
+    return (await leaveFor(() => openDocument(null, create, { name, profile }))) ?? false;
   },
 
   async openPath(path, mode, { asPaint = false, listings }) {
-    if (get().saving || !(await get().confirmDiscard())) return "cancelled";
-    return openAs(path, mode, asPaint, listings);
+    const leaving = newLeaving();
+    if (get().saving || !(await get().confirmDiscard(leaving))) return "cancelled";
+    return openAs(path, mode, asPaint, listings, leaving);
   },
 
   async requestOpen(path, { asScenario = false, listings }) {
-    if (get().saving || !(await get().confirmDiscard())) return;
-    if (asScenario) set({ pendingOpen: path, pendingAsScenario: true });
-    else await routeOpen(path, listings);
+    const leaving = newLeaving();
+    if (get().saving || !(await get().confirmDiscard(leaving))) return;
+    if (asScenario) set({ pendingOpen: path, pendingAsScenario: true, pendingLeaving: leaving });
+    else await routeOpen(path, listings, leaving);
   },
 
   async chooseOpenMode(mode) {
-    const path = get().pendingOpen;
-    set({ pendingOpen: null, pendingAsScenario: false });
+    const { pendingOpen: path, pendingLeaving } = get();
+    set({ pendingOpen: null, pendingAsScenario: false, pendingLeaving: null });
     if (path === null || mode === null) return;
-    await openAs(path, mode, false, null);
+    await openAs(path, mode, false, null, pendingLeaving ?? newLeaving());
   },
 
   answerScenarioPrompt(profile) {
@@ -424,7 +451,8 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
     profile: ScenarioProfile = standingProfile(),
     listings: readonly ScenarioListing[] | null = null,
   ) {
-    if (get().saving || !(await get().confirmDiscard())) return;
+    const leaving = newLeaving();
+    if (get().saving || !(await get().confirmDiscard(leaving))) return;
     const [defaultPath] = await ipc.saveDirs(chosenFolders()).catch(() => []);
     const picked = await open({
       defaultPath,
@@ -441,33 +469,44 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
     });
     if (typeof picked !== "string") return;
     if (mode === undefined) {
-      await routeOpen(picked, listings);
+      await routeOpen(picked, listings, leaving);
     } else {
-      await (mode === "scenario"
-        ? get().openScenarioFrom(picked, profile)
-        : get().openSave(picked));
+      const open = () =>
+        mode === "scenario" ? get().openScenarioFrom(picked, profile) : get().openSave(picked);
+      await get().leave(open, leaving);
     }
   },
 
   async reload() {
-    const { path, saving, paintChosen } = get();
-    if (path === null || saving || !(await get().confirmDiscard())) return;
-    // What the user said of the file when opening it is not in its bytes, so it is said again.
-    await openDocument(path, () => ipc.openDocument(path), {
-      profile: paintChosen ? "paint_a_galaxy" : "plain",
+    if (get().path === null || get().saving) return;
+    await get().leave(async () => {
+      // Saving on the way here can have given it another file.
+      const { path, paintChosen } = get();
+      if (path === null) return;
+      // What the user said of the file when opening it is not in its bytes, so it is said again.
+      await openDocument(path, () => ipc.openDocument(path), {
+        profile: paintChosen ? "paint_a_galaxy" : "plain",
+      });
     });
   },
 
   async close() {
-    if (get().saving || !(await get().confirmDiscard())) return;
-    try {
-      await ipc.closeDocument();
-    } finally {
-      set({ ...INITIAL });
-    }
+    if (get().saving) return;
+    const close = async () => {
+      try {
+        await ipc.closeDocument();
+      } finally {
+        set({ ...INITIAL });
+      }
+    };
+    await get().leave(() => enqueue(close));
   },
 
   noteEdit({ issues, dirty, title, meta }) {
+    useQuestionStore.getState().forgetDocument();
+    get().answerSaveIssues("cancel");
+    get().answerChangedOnDisk("cancel");
+    get().answerSaveAnyway(false);
     set({
       dirty,
       error: null,
@@ -668,18 +707,26 @@ async function askScenarioOpen(
 /** How a file of each kind is opened from its path: a save first asks how to open it. */
 const ROUTES: Record<
   DocumentKind,
-  (path: string, listings: readonly ScenarioListing[] | null) => Promise<void>
+  (path: string, listings: readonly ScenarioListing[] | null, leaving: Leaving) => Promise<void>
 > = {
-  save: async (path) =>
-    useFileSessionStore.setState({ pendingOpen: path, pendingAsScenario: false }),
-  scenario: async (path, listings) => {
-    await OPENERS.scenario(path, false, listings);
+  save: async (path, _listings, leaving) =>
+    useFileSessionStore.setState({
+      pendingOpen: path,
+      pendingAsScenario: false,
+      pendingLeaving: leaving,
+    }),
+  scenario: async (path, listings, leaving) => {
+    await OPENERS.scenario(path, false, listings, leaving);
   },
 };
 
 /** A scenario opens once any Paint a Galaxy question is answered; a save first asks how to open it. */
-async function routeOpen(path: string, listings: readonly ScenarioListing[] | null): Promise<void> {
-  await ROUTES[await kindOf(path)](path, listings);
+async function routeOpen(
+  path: string,
+  listings: readonly ScenarioListing[] | null,
+  leaving: Leaving,
+): Promise<void> {
+  await ROUTES[await kindOf(path)](path, listings, leaving);
 }
 
 /**
@@ -691,11 +738,13 @@ async function openAs(
   mode: OpenMode,
   asPaint: boolean,
   listings: readonly ScenarioListing[] | null,
+  leaving: Leaving,
 ): Promise<OpenOutcome> {
+  const { openScenarioFrom } = useFileSessionStore.getState();
   const opened =
     mode === "scenario"
-      ? await useFileSessionStore.getState().openScenarioFrom(path, standingProfile())
-      : await OPENERS[await kindOf(path)](path, asPaint, listings);
+      ? await leaveFor(() => openScenarioFrom(path, standingProfile()), leaving)
+      : await OPENERS[await kindOf(path)](path, asPaint, listings, leaving);
   if (opened === null) return "cancelled";
   return opened ? "opened" : "failed";
 }
@@ -705,18 +754,26 @@ function kindOf(path: string): Promise<DocumentKind> {
   return ipc.documentKind(path).catch(() => (isSavePath(path) ? "save" : "scenario"));
 }
 
+/** Leaves the open document for what `open` opens, and answers whether it did; null when it stays. */
+async function leaveFor(open: () => Promise<boolean>, leaving?: Leaving): Promise<boolean | null> {
+  return (await useFileSessionStore.getState().leave(open, leaving))?.left ?? null;
+}
+
 /** Opens a file of each kind as itself: true once it opened, null when the user cancelled. */
 type Opener = (
   path: string,
   asPaint: boolean,
   listings: readonly ScenarioListing[] | null,
+  leaving: Leaving,
 ) => Promise<boolean | null>;
 
 const OPENERS: Record<DocumentKind, Opener> = {
-  save: (path) => useFileSessionStore.getState().openSave(path),
-  async scenario(path, asPaint, listings) {
+  save: (path, _asPaint, _listings, leaving) =>
+    leaveFor(() => useFileSessionStore.getState().openSave(path), leaving),
+  async scenario(path, asPaint, listings, leaving) {
     const profile = await askScenarioOpen(path, listings, asPaint);
-    return profile === null ? null : useFileSessionStore.getState().openSave(path, profile);
+    if (profile === null) return null;
+    return leaveFor(() => useFileSessionStore.getState().openSave(path, profile), leaving);
   },
 };
 

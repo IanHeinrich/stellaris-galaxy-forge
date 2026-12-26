@@ -3,8 +3,8 @@ import type { Asking } from "../lib/asking";
 import { t } from "../lib/i18n";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useInspectorStore, type Entry, type GonePages } from "./inspectorStore";
-import { issuesDocument } from "./issuesStore";
-import { ask, type Answer } from "./questionStore";
+import { editsSettled } from "./editor/editQueue";
+import { ask, documentMark, type Answer } from "./questionStore";
 
 /** A failed read that knows which part it was: `stem` is the sentence the session error opens with. */
 export class Unreadable extends Error {
@@ -20,8 +20,7 @@ export class Unreadable extends Error {
  * Reads what a deletion takes, asks the user, applies it, and closes the inspector's pages on
  * what went. It answers whether the deletion was applied. A `read` that fails shows `unreadable`
  * with the reason and deletes nothing, and a `question` of null means there is nothing to delete.
- * Nothing is deleted either once the document it was asked of has been closed, replaced or read
- * again.
+ * Nothing is deleted either once the document has changed since `read` began.
  */
 export async function confirmDeletion<Loss, Way extends string = "yes">(deletion: {
   /** What goes, by name. */
@@ -40,7 +39,8 @@ export async function confirmDeletion<Loss, Way extends string = "yes">(deletion
   /** Where a stack rooted on a page that went restarts; the Galaxy page when left out. */
   root?: Entry;
 }): Promise<boolean> {
-  const mine = issuesDocument();
+  await editsSettled();
+  const mark = documentMark();
   let loss: Loss;
   try {
     loss = await deletion.read();
@@ -54,7 +54,7 @@ export async function confirmDeletion<Loss, Way extends string = "yes">(deletion
     return false;
   }
   const question = deletion.question(loss);
-  if (question === null || mine !== issuesDocument()) return false;
+  if (question === null || mark !== documentMark()) return false;
   const way = await ask({ ...question, answers: deletion.answers(loss) });
   if (way === null || !(await deletion.apply(way))) return false;
   useInspectorStore.getState().dropPages(deletion.gone(loss), deletion.root);

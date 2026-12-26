@@ -70,7 +70,7 @@ export function dropWaitingEdits(): void {
  */
 function inDocument<T>(run: () => Promise<T>): Promise<T | null> {
   const mine = restores.current();
-  let left = false;
+  let left = useFileSessionStore.getState().status === "loading";
   const unsubscribe = useFileSessionStore.subscribe((state, before) => {
     left ||= before.status === "ready" && state.status !== "ready";
   });

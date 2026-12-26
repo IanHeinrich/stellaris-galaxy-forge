@@ -19,6 +19,7 @@ import {
 } from "./fileSessionStore.saveGate";
 import { whileSaving } from "./fileSessionStore.writes";
 import { issuesDocument } from "../issuesStore";
+import { documentMark } from "../questionStore";
 import { useLayoutStore } from "../app/layoutStore";
 import { recentText, useRecentsStore } from "./recentsStore";
 
@@ -34,14 +35,23 @@ export interface RestoreNote {
  * when that file is its own, its view kept; any other is left alone. It runs in the edit queue,
  * so an edit asked for before it is made to the document it replaces, and one asked for during it
  * is dropped. Resolves null when nothing was tried: the player cancelled, a save, an open or
- * another restore was under way, or another document was opened while it waited for an edit.
+ * another restore was under way, or the document it replaces changed before it could be put back.
  */
 export async function restoreBackup(path: string, backup: BackupRow): Promise<RestoreNote | null> {
   const session = useFileSessionStore;
   if (writing(session.getState()) || savesHeld(session.getState())) return null;
-  const { status, dirty, path: open } = session.getState();
-  const discard = status === "ready" && dirty && open !== null && samePath(open, path);
-  const agreed = await checkSave(session, () => confirmRestore(session, path, backup, discard));
+  let open: string | null = null;
+  let own = false;
+  let discard = false;
+  let mark = 0;
+  const agreed = await checkSave(session, () => {
+    const { status, dirty, path: now } = session.getState();
+    open = now;
+    own = status === "ready" && now !== null && samePath(now, path);
+    discard = own && dirty;
+    mark = documentMark();
+    return confirmRestore(session, path, backup, discard);
+  });
   if (!agreed || writing(session.getState())) return null;
   const file = fileName(path);
   const meta = backupMeta(backup);
@@ -50,6 +60,7 @@ export async function restoreBackup(path: string, backup: BackupRow): Promise<Re
     const restored = await whileSaving(session, () =>
       enqueue(async () => {
         if (mine !== issuesDocument() || documentLoading(session.getState())) return null;
+        if (own && mark !== documentMark()) return null;
         const answer = await ipc.restoreBackup(path, backup.path, discard);
         // Another document may have started opening meanwhile, and it is the one to show.
         const now = session.getState();

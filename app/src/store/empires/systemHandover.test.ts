@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { detail, planetSummary, systemDetails } from "../../test/builders";
-import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
 import { until } from "../../test/wait";
+import { applyOp } from "../editor/editorEdits";
 import { openFixtureSave, sessionError } from "../editorFixture";
 import { countryNode, editResult, name } from "../fixture";
 import { useFileSessionStore } from "../fileSessionStore";
@@ -80,20 +80,42 @@ describe("giving a system away", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith({ ...OP, country: null });
   });
 
-  it("keeps the file open until its question is answered", async () => {
+  it("keeps nothing waiting behind its question: the file closes, and the question goes", async () => {
     owned(1, 1);
     questions.mockReset();
     const giving = giveSystem(SYS, 1);
     await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
-    const closing = useFileSessionStore.getState().close();
-    await flush();
-    expect(mockedIpc.closeDocument).not.toHaveBeenCalled();
-
-    useQuestionStore.getState().answer(null);
-    expect(await giving).toBe(false);
-    await closing;
-    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+    await useFileSessionStore.getState().close();
     expect(mockedIpc.closeDocument).toHaveBeenCalledOnce();
+    expect(useQuestionStore.getState().asked).toBeNull();
+    expect(await giving).toBe(false);
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("goes, and gives nothing, when an edit lands under it", async () => {
+    owned(1, 1);
+    questions.mockReset();
+    const giving = giveSystem(SYS, 1);
+    await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    expect(await giving).toBe(false);
+    expect(mockedIpc.applyOp).toHaveBeenCalledOnce();
+  });
+
+  it("gives nothing when the empire would lose its last colony only by the time it is sent", async () => {
+    owned(2, 1);
+    const colony = (n: number) => [
+      systemDetails({
+        id: SYS,
+        planets: Array.from({ length: n }, (_, id) =>
+          planetSummary({ id, colonised: true, owner: 3 }),
+        ),
+      }),
+    ];
+    mockedIpc.getSystemDetails.mockResolvedValueOnce(colony(1)).mockResolvedValueOnce(colony(2));
+    expect(await giveSystem(SYS, 1)).toBe(false);
+    expect(questions).not.toHaveBeenCalled();
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
   it("gives nothing when the user says no", async () => {

@@ -8,12 +8,16 @@ import {
   planetSummary,
   systemDetails,
 } from "../test/builders";
+import type { EditResult } from "../generated/EditResult";
 import type { Op } from "../generated/Op";
 import type { TombWorld } from "../generated/TombWorld";
 import { mockedIpc } from "../test/ipc";
-import { until } from "../test/wait";
+import { flush } from "../test/flush";
+import { later, until } from "../test/wait";
 import { msg } from "../lib/i18n";
 import { openFixtureSave, sessionError } from "./editorFixture";
+import { applyOp } from "./editor/editorEdits";
+import { useEditorStore } from "./editorStore";
 import { deleteFleet } from "./fleetEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { OPEN_RESULT, editResult, entityNode, entityView, scalar } from "./fixture";
@@ -214,6 +218,19 @@ const LEAVINGS = [
   },
 ];
 
+const MOVE: Op = { type: "MoveSystem", system: 0, x: 1, y: 1 };
+
+/** Each way the open document changes without another taking its place. */
+const STEPS = [
+  { what: "an edit", step: () => applyOp(MOVE) },
+  { what: "an undo", step: () => useEditorStore.getState().undo() },
+  { what: "a redo", step: () => useEditorStore.getState().redo() },
+];
+
+/** What `deletion` has sent, without the edit made under its question. */
+const sentBesides = (deletion: Deletion) =>
+  deletion.applied().mock.calls.filter(([sent]) => sent !== MOVE);
+
 const labels = () => useInspectorStore.getState().stack.map((e) => e.label);
 
 beforeEach(async () => {
@@ -221,6 +238,8 @@ beforeEach(async () => {
   useGameDataStore.setState({ ...useGameDataStore.getInitialState() });
   questions.mockImplementation(goOn);
   mockedIpc.applyOp.mockResolvedValue(editResult());
+  mockedIpc.undo.mockResolvedValue(editResult());
+  mockedIpc.redo.mockResolvedValue(editResult());
   mockedIpc.deleteMegastructure.mockResolvedValue(editResult());
   mockedIpc.deleteRingWorld.mockResolvedValue(editResult());
 });
@@ -262,6 +281,73 @@ describe.each(DELETIONS)("deleting $subject", (deletion) => {
     expect(useQuestionStore.getState().asked).toBeNull();
     expect(await deleting).toBe(false);
     expect(deletion.applied()).not.toHaveBeenCalled();
+  });
+
+  it.each(STEPS)("writes nothing when $what lands while it asks", async ({ step }) => {
+    deletion.arm();
+    questions.mockReset();
+    const deleting = deletion.run();
+    await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
+
+    await step();
+
+    expect(useQuestionStore.getState().asked).toBeNull();
+    expect(await deleting).toBe(false);
+    expect(sentBesides(deletion)).toEqual([]);
+  });
+
+  it("writes nothing when an edit asked for before the answer lands after it", async () => {
+    deletion.arm();
+    questions.mockReset();
+    const deleting = deletion.run();
+    await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
+    const landed = later<EditResult>();
+    mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
+    const editing = applyOp(MOVE);
+
+    useQuestionStore.getState().answer("yes");
+    useQuestionStore.getState().answer("planet");
+    landed.land(editResult());
+
+    expect(await deleting).toBe(false);
+    await editing;
+    expect(sentBesides(deletion)).toEqual([]);
+  });
+
+  it("writes nothing when the file is being read again as it is answered", async () => {
+    deletion.arm();
+    questions.mockReset();
+    const deleting = deletion.run();
+    await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
+    const read = later<typeof OPEN_RESULT>();
+    mockedIpc.reloadDocument.mockReturnValueOnce(read.promise);
+    const { noteDiskChange, answerDiskChange } = useFileSessionStore.getState();
+    await noteDiskChange({ path: OPEN_RESULT.path, change: "changed", dirty: true });
+    const noted = answerDiskChange("reload");
+    await until(() => expect(mockedIpc.reloadDocument).toHaveBeenCalled());
+
+    useQuestionStore.getState().answer("yes");
+    useQuestionStore.getState().answer("planet");
+    read.land(OPEN_RESULT);
+
+    await noted;
+    expect(await deleting).toBe(false);
+    expect(deletion.applied()).not.toHaveBeenCalled();
+  });
+
+  it("asks about the document as the edit before it left it", async () => {
+    deletion.arm();
+    const landed = later<EditResult>();
+    mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
+    const editing = applyOp(MOVE);
+    const deleting = deletion.run();
+    await flush();
+    expect(questions).not.toHaveBeenCalled();
+
+    landed.land(editResult());
+    expect(await deleting).toBe(true);
+    await editing;
+    expect(questions).toHaveBeenCalledOnce();
   });
 
   it("says what it could not read, and asks nothing", async () => {

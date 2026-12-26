@@ -30,7 +30,9 @@ the window is drawn from which slice.
 ## The open document
 
 - `fileSessionStore.ts`: opening and closing.
-  `file/fileSessionStore.leave.ts` asks about unsaved changes before the document goes,
+  `file/fileSessionStore.leave.ts` asks about unsaved changes before the document goes:
+  whatever leaves it goes through `leave`, which runs the leaving in the step that finds
+  nothing unsaved, and that has to stop edits as it starts,
   `file/fileSessionStore.saveGate.ts` asks the questions before a save,
   `file/fileSessionStore.writes.ts` writes the files,
   `file/fileSessionStore.restore.ts` puts a backup back and
@@ -79,7 +81,9 @@ the window is drawn from which slice.
   `leaders/leaderDismissal.ts`, `fleetEdits.ts`, `prepareStore.ts`.
   `confirmDeletion.ts` is the question the removals ask.
 - `questionStore.ts` asks a question in the app and hands back the answer. One about the
-  document cancels itself when that document closes, is replaced or is read again.
+  document cancels itself when that document closes, is replaced or is read again, and when
+  an edit, an undo or a redo lands. Don't ask one from inside the edit queue: its answer
+  waits for the queue.
 
 ## Pickers and browsers
 

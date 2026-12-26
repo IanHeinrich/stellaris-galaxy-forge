@@ -7,6 +7,7 @@ import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { useQuestionStore } from "../questionStore";
 import { SCENARIO_RESULT, SYSTEMS, editResult, node } from "../fixture";
+import { applyOp } from "./editorEdits";
 import { canDelete, deletableSelection, deleteSelection, removeSystems } from "./removalEdits";
 import { addSystemAt } from "./systemAddEdits";
 import { mockedIpc } from "../../test/ipc";
@@ -143,6 +144,18 @@ describe("adding and removing systems", () => {
     expect(useQuestionStore.getState().asked).toBeNull();
     expect(await removing).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("removes nothing when an edit lands while it asks", async () => {
+    questions.mockReset();
+    const removing = removeSystems([5]);
+    await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
+    mockedIpc.applyOp.mockResolvedValueOnce(editResult());
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+
+    expect(useQuestionStore.getState().asked).toBeNull();
+    expect(await removing).toBe(false);
+    expect(mockedIpc.applyOp).toHaveBeenCalledOnce();
   });
 
   it("removeSystems drops the system from the galaxy, the selection and the inspector", async () => {

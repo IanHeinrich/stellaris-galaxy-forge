@@ -10,6 +10,7 @@ import { DOCUMENT_KINDS, isPaintTarget } from "../../lib/documentKinds";
 import { t } from "../../lib/i18n/index";
 import { paintLayer, scenarioHeaderName } from "../../lib/scenario/paint";
 import { copyPath, fileName, isUnder, joinPath, samePath } from "../../lib/paths";
+import { editsSettled, enqueue } from "../editor/editQueue";
 import type { FileSessionState } from "../fileSessionStore";
 import {
   askChangedOnDisk,
@@ -26,7 +27,8 @@ import {
   type SessionApi,
 } from "./fileSessionStore.saveGate";
 import { useGalaxyStore } from "../galaxyStore";
-import { useIssuesStore } from "../issuesStore";
+import { issuesDocument, useIssuesStore } from "../issuesStore";
+import { documentMark } from "../questionStore";
 import { paintScenariosDir, standingProfile, usePaintModStore } from "./paintModStore";
 import { recentText, useRecentsStore } from "./recentsStore";
 
@@ -83,7 +85,7 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
       return (await confirmGameRunning(session)) ? chosen : null;
     });
     if (picked === null) return;
-    const saved = await writeOwnFile(session, (...consent) => ipc.saveAs(picked, ...consent));
+    const saved = await writeOwnFile(session, (...terms) => ipc.saveAs(picked, ...terms));
     if (saved) noteSavedIntoPaintMod(session);
   }
 
@@ -105,7 +107,7 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
           (await confirmGameRunning(session)),
       );
       if (!write) return;
-      await writeOwnFile(session, (...consent) => ipc.save(...consent));
+      await writeOwnFile(session, (...terms) => ipc.save(...terms));
     },
 
     async saveAs(defaultPath) {
@@ -236,9 +238,10 @@ function writeFailed(e: unknown): Partial<FileSessionState> {
 }
 
 /**
- * Runs `write` as `whileSaving` does; `settle` says what its result changes, and `failed` what a
- * failure does. Resolves the result once `write` answered, so a caller can act on a save that
- * actually happened.
+ * Runs `write` as `whileSaving` does, in the edit queue: the shell holds the document while it
+ * writes, and an edit it answered first would be marked as saved. `settle` says what its result
+ * changes, and `failed` what a failure does. Resolves the result once `write` answered, so a
+ * caller can act on a save that actually happened.
  */
 async function runWrite<T extends object>(
   session: SessionApi,
@@ -247,11 +250,13 @@ async function runWrite<T extends object>(
   failed: (e: unknown) => Partial<FileSessionState>,
 ): Promise<T | WriteFailure> {
   try {
-    return await whileSaving(session, async () => {
-      const result = await write();
-      session.setState({ ...settle(result), error: null, errorKind: null });
-      return result;
-    });
+    return await whileSaving(session, () =>
+      enqueue(async () => {
+        const result = await write();
+        session.setState({ ...settle(result), error: null, errorKind: null });
+        return result;
+      }),
+    );
   } catch (e) {
     if (isSgfError(e) && e.kind === "changed_on_disk") return "changed_on_disk";
     session.setState(failed(e));
@@ -261,6 +266,8 @@ async function runWrite<T extends object>(
 
 /** What the user has agreed to for a save, as `ipc.save` takes it after its own arguments. */
 type Consent = [force?: boolean, acceptMismatches?: boolean];
+/** Those, and the backup a save on the way to opening it leaves. */
+type SaveTerms = [...Consent, spare?: string];
 
 /**
  * Writes the session to its own file with `write`, and asks before it writes again with more
@@ -271,12 +278,23 @@ type Consent = [force?: boolean, acceptMismatches?: boolean];
  */
 async function writeOwnFile(
   session: SessionApi,
-  write: (...consent: Consent) => Promise<SaveReply>,
+  write: (...terms: SaveTerms) => Promise<SaveReply>,
   consent: Consent = [],
 ): Promise<boolean> {
   const [force = false, ...accepted] = consent;
-  const reply = await writeSave(session, () => write(...consent));
+  const mine = issuesDocument();
+  const { wantedBackup } = session.getState();
+  const terms: SaveTerms =
+    wantedBackup === null ? consent : [force, accepted[0] ?? false, wantedBackup];
+  const reply = await writeSave(session, () => write(...terms));
   if (reply === "failed") return false;
+  if (reply === "changed_on_disk" || reply.outcome !== "saved") {
+    // An edit asked for during the write lands now, and what the answer says is not about it.
+    const mark = documentMark();
+    await editsSettled();
+    if (mine !== issuesDocument()) return false;
+    if (mark !== documentMark()) return writeOwnFile(session, write, consent);
+  }
   if (reply === "changed_on_disk") {
     const answer = await askChangedOnDisk(session);
     if (answer === "overwrite") return writeOwnFile(session, write, [true, ...accepted]);

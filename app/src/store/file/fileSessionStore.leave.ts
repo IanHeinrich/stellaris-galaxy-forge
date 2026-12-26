@@ -1,13 +1,23 @@
 import { documentName } from "../../lib/backups";
 import { t } from "../../lib/i18n/index";
-import { editsSettled } from "../editor/editQueue";
+import { commitTyped, editsSettled, editsWaiting } from "../editor/editQueue";
 import type { FileSessionState } from "../fileSessionStore";
 import { issuesDocument } from "../issuesStore";
-import { ask } from "../questionStore";
+import { ask, documentMark } from "../questionStore";
 import type { SessionApi } from "./fileSessionStore.saveGate";
 
+/** One leaving of the open document, held across the steps it takes. */
+export interface Leaving {
+  /** The document as it stood when the player said to go without saving; null until they do. */
+  without: number | null;
+}
+
+export const newLeaving = (): Leaving => ({ without: null });
+
+type LeaveActions = Pick<FileSessionState, "confirmDiscard" | "leave">;
+
 /** Resolves once no write of the open document is in flight. */
-export function saveSettled({ getState, subscribe }: SessionApi): Promise<void> {
+function saveSettled({ getState, subscribe }: SessionApi): Promise<void> {
   return new Promise((resolve) => {
     if (!getState().saving) {
       resolve();
@@ -22,37 +32,49 @@ export function saveSettled({ getState, subscribe }: SessionApi): Promise<void> 
 }
 
 /** The question everything that leaves the open document asks while it has unsaved changes. */
-export function leaveActions(session: SessionApi): Pick<FileSessionState, "confirmDiscard"> {
+export function leaveActions(session: SessionApi): LeaveActions {
   const { getState } = session;
 
-  /** Saves as File > Save does, and answers whether every change is on disk. */
-  async function saved(): Promise<boolean> {
-    await saveSettled(session);
-    if (getState().dirty) await getState().save();
-    const { status, dirty, saving } = getState();
-    return status === "ready" && !dirty && !saving;
+  function askLeave(): Promise<"discard" | "save" | null> {
+    const save = getState().path === null ? "status.leave.save_as" : "status.leave.save";
+    return ask({
+      title: t("status.leave.title", { name: documentName(getState()) }),
+      text: [t("status.leave.text")],
+      answers: [
+        { answer: "discard", label: t("status.leave.discard") },
+        { answer: "save", label: t(save) },
+      ],
+    });
   }
 
   return {
-    async confirmDiscard() {
-      // An edit the shell has yet to answer is not in `dirty`, and neither is a save on its way.
-      await editsSettled();
-      await saveSettled(session);
-      if (!getState().dirty) return true;
-      const mine = issuesDocument();
-      const name = documentName(getState());
-      const save = getState().path === null ? "status.leave.save_as" : "status.leave.save";
-      const answer = await ask({
-        title: t("status.leave.title", { name }),
-        text: [t("status.leave.text")],
-        answers: [
-          { answer: "discard", label: t("status.leave.discard") },
-          { answer: "save", label: t(save) },
-        ],
-      });
-      if (answer === null || mine !== issuesDocument()) return false;
-      if (answer === "discard") return true;
-      return (await saved()) && mine === issuesDocument();
+    async confirmDiscard(leaving) {
+      return (await getState().leave(async () => undefined, leaving)) !== null;
+    },
+
+    async leave(go, leaving = newLeaving()) {
+      commitTyped();
+      let mine: number | null = null;
+      let saved = false;
+      for (;;) {
+        await editsSettled();
+        await saveSettled(session);
+        // Nothing is awaited from here to `go`, so no edit or save lands between the two.
+        if (editsWaiting() || getState().saving) continue;
+        mine ??= issuesDocument();
+        if (mine !== issuesDocument()) return null;
+        if (!getState().dirty || leaving.without === documentMark()) return { left: await go() };
+        if (saved) return null;
+        const mark = documentMark();
+        const answer = await askLeave();
+        if (answer === null) return null;
+        if (answer === "discard") {
+          leaving.without = mark;
+          continue;
+        }
+        if (getState().dirty) await getState().save();
+        saved = true;
+      }
     },
   };
 }

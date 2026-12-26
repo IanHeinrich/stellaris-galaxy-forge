@@ -16,8 +16,10 @@ import {
   setNebulaName,
   setNebulaRadius,
 } from "./nebulaEdits";
+import { applyOp } from "./editorEdits";
 import { deleteSelection } from "./removalEdits";
 import { mockedIpc } from "../../test/ipc";
+import { until } from "../../test/wait";
 import { detail } from "../../test/builders";
 import { stubPrefs } from "../../test/prefs";
 import { askedTexts, questions } from "../../test/questions";
@@ -193,11 +195,25 @@ describe("editing nebulae", () => {
   ])("removes nothing when %s while the question was up", async (_, nebulae) => {
     questions.mockReset();
     const removing = removeNebula(0);
-    useGalaxyStore.setState({ nebulae });
-    useQuestionStore.getState().answer("yes");
+    await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
+    mockedIpc.applyOp.mockResolvedValueOnce(editResult({ delta: { systems: [], nebulae } }));
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
 
+    expect(useQuestionStore.getState().asked).toBeNull();
     expect(await removing).toBe(false);
-    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+    expect(mockedIpc.applyOp).toHaveBeenCalledOnce();
+  });
+
+  it("asks nothing when an edit before it gave the nebula's place to another", async () => {
+    const shroud = { ...cloud, name: name("Shroud") };
+    mockedIpc.applyOp.mockResolvedValueOnce(
+      editResult({ delta: { systems: [], nebulae: [shroud] } }),
+    );
+    const editing = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    expect(await removeNebula(0)).toBe(false);
+    await editing;
+    expect(questions).not.toHaveBeenCalled();
+    expect(mockedIpc.applyOp).toHaveBeenCalledOnce();
   });
 
   it("removes nothing once the file it asked about is closed", async () => {
