@@ -239,7 +239,6 @@ You can't delete:
 
 - an empire's capital system, because the game would leave that empire
   without a capital
-- an empire's starting system
 - a system with a wormhole or a megastructure you added since you opened
   the file. Delete the wormhole or megastructure first.
 

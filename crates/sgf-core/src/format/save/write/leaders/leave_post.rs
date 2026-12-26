@@ -69,6 +69,14 @@ pub(crate) struct Leave {
     pub(crate) council: bool,
 }
 
+impl Leave {
+    /// The posting alone.
+    pub(crate) const POSTING: Self = Self {
+        posting: true,
+        council: false,
+    };
+}
+
 /// Take `leaders`, who stay with their country, off the posts `leave` names, both where the
 /// post names the leader and where the leader names the post. An idle leader has neither a
 /// `location` nor a `council_location`.
@@ -96,6 +104,17 @@ pub(crate) fn unassign(
     if leave.council {
         leave_council(plan, doc, leaders)?;
     }
+    leave_places(plan, doc, leaders, leave)
+}
+
+/// Have `leaders` name none of the posts `leave` names. A colony or an army that goes takes its
+/// own line with it, and the game leaves the `governor` of any other colony a freed leader has.
+pub(crate) fn leave_places(
+    plan: &mut Plan,
+    doc: &Document,
+    leaders: &[u32],
+    leave: Leave,
+) -> Result<(), OpError> {
     for &id in leaders {
         let Some(leader) = live(doc, Table::Leader, id)? else {
             continue;
@@ -116,7 +135,10 @@ pub(crate) fn unassign(
         }
         let edit = plan.edit_record(doc, leader.anchor)?;
         for span in gone {
-            edit.bytes().remove_statement(span);
+            // Two colonies that go can have the same governor.
+            if !edit.taken(span) {
+                edit.bytes().remove_statement(span);
+            }
         }
     }
     Ok(())

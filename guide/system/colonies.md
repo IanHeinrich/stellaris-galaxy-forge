@@ -15,7 +15,8 @@ an empire's capital or a species' home planet, read
 In a Stellaris 4.x save, click Remove colony in the planet's Colony
 section. The planet stays, with no owner. Its pops, jobs, districts, buildings, defence armies and
 Orbital Ring are removed. The system's starbase stays, even if it orbits
-the planet.
+the planet. Its governor and generals stay with their empire, free to take
+another post.
 
 A pre-FTL civilisation's homeworld has Remove civilisation there instead.
 See [Remove a pre-FTL civilisation](../edit/empires.md#remove-a-pre-ftl-civilisation).
@@ -40,14 +41,18 @@ back.
 - An anomaly on the planet goes too, and no empire lists it any more.
 - Deposits and survey records stay in the save. The game tidies them up
   when it loads.
-- Fleets parked at the planet stay where they are. I haven't tested
-  what the game does with them once the planet is gone.
+- A special project under way on the planet moves to its empire's
+  capital.
+- Fleets parked at the planet stay in the system. A space creature that
+  patrols it carries on with its patrol.
 
 ## Capitals and home planets
 
 You can delete a capital, home planet, habitat or occupied planet, or
 remove its colony. When an empire loses its capital, its colony with
-the most pops becomes the new one, as in the game. Galaxy Forge leaves the species' home
+the most pops becomes the new one, as in the game. A sector that loses
+its capital gets a new one the same way. If it has no other colony, the
+sector goes. Galaxy Forge leaves the species' home
 planet for the game to sort out. Anything the colony was building stays
 in the construction queue.
 

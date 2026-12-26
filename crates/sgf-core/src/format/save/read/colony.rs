@@ -3,8 +3,9 @@
 use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::format::save::read::table_rows::is_live;
+use crate::format::save::read::table_rows::{Found, is_live, live, some_id};
 use crate::keys;
+use crate::ops::OpError;
 use crate::projections::read;
 use crate::validate::links::Table;
 
@@ -17,4 +18,16 @@ pub(crate) fn colony_of(doc: &Document, node: &Node, src: &[u8]) -> Option<u32> 
 /// Whether colony `id` is live. A 3.x save has no `colony` table to say, and there it is.
 pub(crate) fn stands(doc: &Document, id: u32) -> bool {
     doc.index().section(keys::COLONY).is_none() || is_live(doc, Table::Colony, id).unwrap_or(false)
+}
+
+/// The leaders posted at colony `colony`: its governor and the commanders of those of `armies`.
+pub(crate) fn posted(doc: &Document, colony: &Found, armies: &[u32]) -> Result<Vec<u32>, OpError> {
+    let mut leaders = Vec::new();
+    for &army in armies {
+        if let Some(army) = live(doc, Table::Army, army)? {
+            leaders.extend(some_id(&army.node, keys::LEADER, army.src));
+        }
+    }
+    leaders.extend(some_id(&colony.node, keys::GOVERNOR, colony.src));
+    Ok(leaders)
 }

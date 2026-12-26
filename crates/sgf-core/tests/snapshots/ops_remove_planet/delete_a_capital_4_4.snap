@@ -5,7 +5,7 @@ expression: value
 Deleted planet Kreshhk planet #96, with its colony
 details stale: [537]
 
-  System: 537
+  System: 107 196 466 537 733
   Planet: 96
   Country: 16777221
   Colony: 5
@@ -16,14 +16,39 @@ details stale: [537]
   Building: 23 24 25 26
   Army: 90 91 92 93
   ConstructionQueue: 20 21
+  Leader: 244
+@@ -36445,5 +35832,5 @@
+ 			88 
+ 		}
+-		sector=5
++		sector=4294967295
+ 		index=20
+ 		storm=4294967295
+@@ -42774,5 +42161,5 @@
+ 			120 
+ 		}
+-		sector=5
++		sector=4294967295
+ 		index=21
+ 		storm=4294967295
+@@ -60965,5 +60352,5 @@
+ 			98 
+ 		}
+-		sector=5
++		sector=4294967295
+ 		index=19
+ 		storm=4294967295
 @@ -65682,5 +65069,4 @@
  		planet=94
  		planet=95
 -		planet=96
  		planet=97
  		planet=98
-@@ -65726,8 +65112,4 @@
- 		sector=5
+@@ -65724,10 +65110,6 @@
+ 			5 
+ 		}
+-		sector=5
++		sector=4294967295
  		index=20
 -		colonies=
 -		{
@@ -31,6 +56,13 @@ details stale: [537]
 -		}
  		storm=4294967295
  	}
+@@ -78819,5 +78201,5 @@
+ 			105 
+ 		}
+-		sector=5
++		sector=4294967295
+ 		index=20
+ 		storm=4294967295
 @@ -574748,5 +573876,4 @@
  			}
  		}
@@ -59,17 +91,38 @@ details stale: [537]
 +			85 86 94 89 90 98 97 87 1657 5169 253 2527 2533 2528 
  		}
  		ship_design_collection=
-@@ -858555,5 +857682,5 @@
+@@ -575971,8 +575098,4 @@
+ 		sectors=
+ 		{
+-			owned=
+-			{
+-				5 
+-			}
+ 		}
+ 		given_value=0
+@@ -858555,5 +857678,5 @@
  					100663324 
  				}
 -				owner=16777221
 +				owner=4294967295
  				location=
  				{
-@@ -858566,5 +857693,5 @@
+@@ -858566,5 +857689,5 @@
  			21=
  			{
 -				owner=16777221
 +				owner=4294967295
  				location=
  				{
+@@ -964791,11 +963914,4 @@
+ 		tier="leader_tier_default"
+ 		experience=524
+-		location=
+-		{
+-			type=planet
+-			assignment=none
+-			id=5
+-			position=0
+-		}
+ 		council_location=
+ 		{

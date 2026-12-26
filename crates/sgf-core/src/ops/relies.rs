@@ -269,7 +269,7 @@ const WORMHOLES: Relies = Relies::on(&[Table::Bypass, Table::Wormhole]);
 /// The countries that have begun a precursor, and the systems and dig sites of its story.
 const PRECURSOR: Relies = Relies::on(&[Table::Country, Table::Site, Table::System]);
 
-/// What goes with a colony.
+/// What goes with a colony, a sector it was the last of among it.
 const COLONY: Relies = Relies::taking(&[
     Table::Army,
     Table::Building,
@@ -280,6 +280,7 @@ const COLONY: Relies = Relies::taking(&[
     Table::PopJob,
     Table::Queue,
     Table::QueueItem,
+    Table::Sector,
     Table::Zone,
     Table::ZoneSlot,
 ]);
@@ -403,7 +404,10 @@ impl OpKind {
             Self::RemoveWormholePair => Relies::taking(&[Table::Bypass, Table::Wormhole]),
             Self::MoveFleet => Relies::taking(&[Table::Fleet, Table::Ship]),
             Self::DeleteFleet => FLEET,
-            Self::RemoveColony => COLONY,
+            // Its orbital ring goes too.
+            Self::RemoveColony => {
+                Relies::taking(&[Table::Fleet, Table::Ship, Table::Starbase]).and(COLONY)
+            }
             // Where a leader aboard a fleet goes, and the system the fleet leaves.
             Self::RemoveLeader | Self::SetLeaderEmpire => {
                 Relies::taking(&[Table::Leader]).and(Relies::on(&[Table::System]))

@@ -1,7 +1,7 @@
 //! What events and the stories they tell hold on to.
 
-use super::After::{Left, Taken, Unknown};
-use super::{GAMES_OWN, KEPT, Place, Table, WITHIN_A_MONTH, by_type, key, one};
+use super::After::{Left, Taken};
+use super::{GAMES_OWN, KEPT, Place, Table, WITHIN_A_DAY, WITHIN_A_MONTH, by_type, key, one};
 
 /// The word in the `type` of an event's scope, for the table its `id` belongs to.
 const SCOPES: &[(&str, Table)] = &[
@@ -35,8 +35,16 @@ pub(super) const PLACES: &[Place] = &[
         SCOPES,
         Taken,
     ),
-    by_type("astral_rifts/rifts/#/event/scope/../id", SCOPES, Taken),
-    by_type("astral_rifts/rifts/#/events/[]/scope/../id", SCOPES, Taken),
+    by_type(
+        "astral_rifts/rifts/#/event/scope/../id",
+        SCOPES,
+        Left(GAMES_OWN),
+    ),
+    by_type(
+        "astral_rifts/rifts/#/events/[]/scope/../id",
+        SCOPES,
+        Left(GAMES_OWN),
+    ),
     one("country/#/events/anomalies", Table::Planet, Taken),
     one("country/#/events/missions", Table::Mission, Taken),
     one("country/#/events/situations", Table::Situation, Taken),
@@ -53,7 +61,7 @@ pub(super) const PLACES: &[Place] = &[
     by_type(
         "country/#/events/special_project/scope/../id",
         SCOPES,
-        Unknown,
+        Left(GAMES_OWN),
     ),
     one(
         "country/#/events/special_project/planet",
@@ -63,7 +71,7 @@ pub(super) const PLACES: &[Place] = &[
     by_type(
         "country/#/events/special_project/carrier/reference",
         &[("planet", Table::Planet), ("ship", Table::Ship)],
-        Unknown,
+        Left(WITHIN_A_MONTH),
     ),
     one(
         "country/#/events/special_project/ambient_object",
@@ -83,7 +91,7 @@ pub(super) const PLACES: &[Place] = &[
             ("1", Table::AmbientObject),
             ("5", Table::Debris),
         ],
-        Unknown,
+        Left(WITHIN_A_MONTH),
     ),
     one(
         "country/#/events/special_project/species/[]/planet",
@@ -120,14 +128,14 @@ pub(super) const PLACES: &[Place] = &[
     by_type(
         "first_contacts/contacts/#/event/scope/../id",
         SCOPES,
-        Unknown,
+        Left(GAMES_OWN),
     ),
     by_type(
         "first_contacts/contacts/#/events/[]/scope/../id",
         SCOPES,
-        Unknown,
+        Left(GAMES_OWN),
     ),
-    by_type("fleet/#/actions/../scope/../id", SCOPES, Unknown),
+    by_type("fleet/#/actions/../scope/../id", SCOPES, Left(KEPT)),
     one("ideologies/ideologies/#/origin", Table::Country, Taken),
     one("ideologies/ideologies/#/custodian", Table::Country, Taken),
     one("ideologies/ideologies/#/advocates", Table::Leader, Taken),
@@ -189,8 +197,12 @@ pub(super) const PLACES: &[Place] = &[
     by_type("leaders/#/delayed_event/scope/../id", SCOPES, Taken),
     one("missions/#/issuer", Table::Country, Taken),
     one("missions/#/operator", Table::Country, Taken),
-    by_type("missions/#/location/id", &[("4", Table::System)], Taken),
-    by_type("missions/#/scope/../id", SCOPES, Unknown),
+    by_type(
+        "missions/#/location/id",
+        &[("4", Table::System)],
+        Left(WITHIN_A_DAY),
+    ),
+    by_type("missions/#/scope/../id", SCOPES, Left(KEPT)),
     one("contracts/available", Table::Mission, Taken),
     one("contracts/in_progress", Table::Mission, Taken),
     one(
@@ -203,16 +215,16 @@ pub(super) const PLACES: &[Place] = &[
     by_type(
         "planets/planet/#/delayed_event/scope/../id",
         SCOPES,
-        Unknown,
+        Left(GAMES_OWN),
     ),
     one("player_event/country", Table::Country, Taken),
     by_type("player_event/scope/../id", SCOPES, Left(KEPT)),
     by_type("saved_event_target/id", SCOPES, Left(GAMES_OWN)),
     one("saved_leaders/*", Table::Leader, Taken),
     one("situations/situations/#/country", Table::Country, Taken),
-    by_type("situations/situations/#/target/id", SCOPES, Unknown),
+    by_type("situations/situations/#/target/id", SCOPES, Left(KEPT)),
     one("last_created_ambient_object", Table::AmbientObject, Taken),
-    one("last_created_army", Table::Army, Unknown),
+    one("last_created_army", Table::Army, Left(KEPT)),
     one("last_created_cosmic_storm", Table::Storm, Taken),
     one(
         "last_created_cosmic_storm_influence_field",
@@ -221,11 +233,11 @@ pub(super) const PLACES: &[Place] = &[
     ),
     one("last_created_country", Table::Country, Left(GAMES_OWN)),
     one("last_created_design", Table::Design, Taken),
-    one("last_created_fleet", Table::Fleet, Unknown),
-    one("last_created_leader", Table::Leader, Unknown),
+    one("last_created_fleet", Table::Fleet, Left(KEPT)),
+    one("last_created_leader", Table::Leader, Left(KEPT)),
     one("last_created_pop", Table::Pop, Taken),
     one("last_created_pop_faction", Table::PopFaction, Taken),
-    one("last_created_ship", Table::Ship, Taken),
+    one("last_created_ship", Table::Ship, Left(KEPT)),
     one("last_created_species_ref", Table::Species, Taken),
     one("last_refugee_country", Table::Country, Taken),
 ];

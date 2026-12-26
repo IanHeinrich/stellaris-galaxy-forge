@@ -155,11 +155,10 @@ pub enum Op {
     },
     /// A save system the file held when it was opened, deleted with everything in it, as the game's
     /// `remove_system` leaves one a month on. Every id the file held stays as it is, and a system
-    /// added later takes the id past the last, never the tombstone's. Refused are an empire's
-    /// capital, a nomad empire's capital arkship, an empire's starting system, because deleting one
-    /// has not been tried in game, and a wormhole or megastructure added since the file was opened.
-    /// A system added since the file was opened goes as [`Op::RemoveSystem`] takes it. Save
-    /// documents from Stellaris 4.6 only.
+    /// added later takes the id past the last, never the tombstone's. A fleet elsewhere on its way
+    /// there loses its order. Refused are an empire's capital, a nomad empire's capital arkship and
+    /// a wormhole or megastructure added since the file was opened. A system added since the file
+    /// was opened goes as [`Op::RemoveSystem`] takes it. Save documents from Stellaris 4.6 only.
     DeleteSystem {
         system: u32,
     },
@@ -543,8 +542,9 @@ pub enum Op {
     },
     /// The colony on a save planet or moon, as the game's `destroy_colony` leaves it, while the
     /// planet stays. A country whose `capital` it was gets the colony with the most pops of those
-    /// it keeps. Refused for an army aboard a ship and a megastructure on or around the planet.
-    /// Stellaris 4.x save documents only.
+    /// it keeps, and a sector whose `local_capital` it was that of those left there, or goes when
+    /// it has none. Its governor and its armies' commanders are free. Refused for an army aboard a
+    /// ship and a megastructure on or around the planet. Stellaris 4.x save documents only.
     RemoveColony {
         body: u32,
     },
@@ -553,8 +553,9 @@ pub enum Op {
     /// orbits, a ring world segment, which goes with the whole ring as [`Op::DeleteRingWorld`]
     /// takes it, and a megastructure on or around it are refused, as is any colony
     /// [`Op::RemoveColony`] refuses. A body added since the file was opened gives its slots back, a
-    /// habitat among them with what its add tied to its host, and is refused while it has moons.
-    /// Stellaris 4.x save documents only.
+    /// habitat among them with what its add tied to its host, and is refused while it has moons. A
+    /// special project under way there goes on at its empire's capital planet, and a patrol there
+    /// starts its next step. Stellaris 4.x save documents only.
     DeleteBody {
         body: u32,
     },

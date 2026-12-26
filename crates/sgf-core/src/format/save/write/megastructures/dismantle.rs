@@ -10,7 +10,7 @@ use crate::format::save::read::table_rows::live;
 use crate::format::save::write::id_list::unlist;
 use crate::format::save::write::lists;
 use crate::format::save::write::place;
-use crate::format::save::write::table_rows::{country_edit, tombstoned};
+use crate::format::save::write::table_rows::{country_edit, tombstone};
 use crate::format::save::write::timed_modifiers::{ItemEdit, set_items};
 use crate::format::save::write::variables;
 use crate::format::save::{entity, entity_at, planet_statement, system_statement};
@@ -112,8 +112,7 @@ pub(crate) fn take_back(
         let ids: Vec<u32> = deposits.iter().map(|&(id, _)| id).collect();
         unlist(edit, &lists::planet::DEPOSITS, &ids)?;
         for (id, anchor) in deposits {
-            let bytes = tombstoned(doc, anchor, id)?;
-            plan.replace(doc, Subject::Record(anchor), anchor, bytes)?;
+            tombstone(plan, doc, Subject::Record(anchor), anchor, id)?;
         }
         taken.modifiers += items;
         taken.deposits += ids.len();
