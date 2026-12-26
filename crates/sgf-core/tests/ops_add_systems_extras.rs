@@ -52,6 +52,7 @@ fn with_extras() -> SystemAdd {
                 body: SpecBody::Planet { index: 2 },
                 site_type: "site_lost_moments".to_owned(),
                 difficulty: 1,
+                days: None,
             }],
             event_targets: vec![
                 target(

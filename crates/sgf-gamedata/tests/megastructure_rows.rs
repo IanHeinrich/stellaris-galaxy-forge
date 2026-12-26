@@ -99,6 +99,11 @@ fn a_type_says_how_far_built_it_is_and_which_ruin() {
     assert_eq!(state("dyson_swarm_2"), stage(2));
     assert_eq!(state("dyson_swarm_3"), (None, Progress::Finished));
     assert_eq!(state("hyper_relay"), (None, Progress::Finished));
+    // The next stage is spawned in its place, so its row never outlives its construction.
+    assert_eq!(state("ring_world_2_intermediate"), stage(1));
+    assert_eq!(state("ring_world_3_intermediate"), stage(3));
+    // Its completion leaves a starbase and removes the row from within the row's own scope.
+    assert_eq!(state("deep_space_citadel_0"), (None, Progress::Site));
     let variant = |key| state(key).0;
     assert_eq!(variant("dyson_sphere_ruined"), Some(Variant::Ruined));
     assert_eq!(
@@ -108,6 +113,18 @@ fn a_type_says_how_far_built_it_is_and_which_ruin() {
     assert_eq!(variant("dyson_gun_0_restored"), Some(Variant::Restored));
     assert_eq!(variant("gateway_derelict"), Some(Variant::Derelict));
     assert_eq!(variant("gateway_final"), None);
+}
+
+#[test]
+fn a_mods_type_the_game_builds_on_from_is_not_finished() {
+    let Some(gd) = common::giga() else {
+        return;
+    };
+    let progress = |key: &str| gd.megastructures.get(key).expect(key).progress;
+    assert_eq!(progress("alderson_disk_1"), Progress::Stage { stage: 1 });
+    assert_eq!(progress("asteroid_manufactory_0"), Progress::Site);
+    assert_eq!(progress("hyper_relay"), Progress::Finished);
+    assert_eq!(progress("dyson_sphere_5"), Progress::Finished);
 }
 
 /// Gigas builds a Dyson Sphere per star class by a swap of the one the player builds.

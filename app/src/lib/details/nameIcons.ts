@@ -100,6 +100,11 @@ function guardianIcon(d: SystemDetails, shipSizes: ShipSizes): GuardianIcon | nu
 type ShipSizes = ReadonlyMap<string, ShipSizeView>;
 type MegastructureTypes = ReadonlyMap<string, MegastructureView>;
 const NO_SHIP_SIZES: ShipSizes = new Map();
+/**
+ * A body draws no bypass icons, so only a gateway, an L-Gate and a hyper relay, which go by their
+ * keys, are left out of its structures: a catapult has no other mark there.
+ */
+const BY_KEY: MegastructureTypes = new Map();
 
 /** A system's icons, from its details and the bypasses touching it. */
 export function systemIcons(
@@ -123,13 +128,12 @@ export function bodyIcons(
   p: PlanetSummary,
   d: Pick<SystemDetails, "megastructures" | "sites">,
   names: Names,
-  types: MegastructureTypes,
 ): NameIconSubject {
   return {
     planets: [p],
     megastructures: shownMegastructures(
       d.megastructures.filter((m) => m.planet === p.id),
-      types,
+      BY_KEY,
     ),
     bypasses: NONE,
     sites: d.sites.filter((site) => site.planet === p.id),

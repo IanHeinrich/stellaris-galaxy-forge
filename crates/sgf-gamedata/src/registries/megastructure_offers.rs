@@ -16,6 +16,7 @@ use crate::install::walk::{self, CONDITIONAL, Scan, Script};
 pub use crate::mod_compatibility::NOT_OFFERED_YET;
 use crate::registries::megastructure_families::{Placed, closure, is_ruin, variant_stem};
 use crate::registries::megastructure_rows;
+use crate::registries::megastructure_swaps::{self, ROW};
 use crate::registries::megastructures::{
     ADDED_BYPASSES, MegastructureDef, MegastructureRead, MegastructureTypes, ReadTypes,
 };
@@ -158,13 +159,19 @@ fn leaves(script: &Script<'_>, block: &Node, scripts: &ScriptIndex) -> Option<Hi
     }
 }
 
-/// `remove_megastructure = fromfrom` below `block` outside a conditional block.
+/// `remove_megastructure = fromfrom`, or `fromfrom = { remove_megastructure = this }`, below
+/// `block` outside a conditional block.
 pub(crate) fn always_removes_row(script: &Script<'_>, block: &Node) -> bool {
     let mut removes = false;
     walk::scan(script, block, None, &mut |statement| {
         if statement.key == "remove_megastructure" {
-            removes = statement.value == Some("fromfrom");
+            removes = statement.value == Some(ROW);
             if removes { Scan::Stop } else { Scan::Skip }
+        } else if statement.key == ROW
+            && megastructure_swaps::removes(statement.node, script, "this")
+        {
+            removes = true;
+            Scan::Stop
         } else if CONDITIONAL.contains(&statement.key) {
             Scan::Skip
         } else {

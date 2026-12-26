@@ -168,7 +168,8 @@ function stationIcon(size: ShipSizeView | undefined): string | null {
   if (size === undefined) return null;
   if (size.role === "mining_station") return MINING_STATION_ICON_KEY;
   if (size.role === "research_station") return RESEARCH_STATION_ICON_KEY;
-  return size.icon_frame === null ? null : starbaseTileKey(size.icon_frame);
+  if (size.role !== "starbase" || size.icon_frame === null) return null;
+  return starbaseTileKey(size.icon_frame);
 }
 
 /**

@@ -115,12 +115,13 @@ pub(crate) fn progress(placed: &Placed, rows: &HashMap<String, Row>) -> HashMap<
                     (first, past, built_over.contains(key))
                 }
             };
+            let more = more || (built_over.contains(key) && idle(key));
             let from_site = first.is_some_and(idle);
+            // Such a row goes when it is built, so it is never seen finished.
+            let goes = def.completes.always_removes_row;
             let progress = match stage {
-                0 if (more && from_site) || (!more && def.completes.always_removes_row) => {
-                    Progress::Site
-                }
-                _ if !more => Progress::Finished,
+                0 if (more && from_site) || (!more && goes) => Progress::Site,
+                _ if !more && !goes => Progress::Finished,
                 _ => Progress::Stage {
                     stage: stage + u32::from(!from_site),
                 },

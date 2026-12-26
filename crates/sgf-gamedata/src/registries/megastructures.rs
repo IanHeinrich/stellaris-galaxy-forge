@@ -24,7 +24,7 @@ use crate::install::walk::{self, CONDITIONAL, Scan, Script, Statement};
 use crate::registries::megastructure_families::Resolved;
 use crate::registries::megastructure_offers::{Build, Offer, always_removes_row};
 use crate::registries::megastructure_rows::{Progress, Row, Variant};
-use crate::registries::megastructure_swaps::{self, Swap, removes_row};
+use crate::registries::megastructure_swaps::{self, ROW, Swap, removes_row};
 use crate::registries::registry::Registry;
 use crate::registries::scripted_triggers::ScriptedTriggers;
 
@@ -413,9 +413,6 @@ fn in_body_orbit(planet: &Node, src: &[u8]) -> bool {
     field("orbit_location") == Some("yes")
         && field("location").is_some_and(|at| !at.eq_ignore_ascii_case(ROW))
 }
-
-/// The scope a megastructure's own effects name its row by.
-const ROW: &str = "fromfrom";
 
 /// Whether `node` holds a `change_pc` or `set_planet_size`.
 fn converts(node: &Node, src: &[u8]) -> bool {

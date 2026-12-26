@@ -3,4 +3,4 @@
 /**
  * What a hull is for.
  */
-export type ShipRole = "military" | "constructor" | "science" | "colonizer" | "mining_station" | "research_station";
+export type ShipRole = "military" | "constructor" | "science" | "colonizer" | "mining_station" | "research_station" | "starbase";

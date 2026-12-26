@@ -6,6 +6,7 @@ use crate::common;
 use sgf_core::format::save::details::DetailsResolver;
 use sgf_core::views::details::{ClassPool, SpawnClass};
 use sgf_gamedata::Diagnostic;
+use sgf_gamedata::registries::ship_sizes::ShipRole;
 use sgf_gamedata::views::{MapColor, ShipSizeView, StarbaseLevelView, TerraformCandidateView};
 
 #[test]
@@ -337,6 +338,28 @@ fn ship_size_icon_is_read_and_absent_icon_is_none() {
     let view = ShipSizeView::from(hut);
     assert_eq!(view.key, "starbase_hut");
     assert_eq!(view.icon.as_deref(), Some("ship_size_military_1"));
+}
+
+#[test]
+fn only_a_hull_that_stays_in_place_is_a_starbase() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let role = |key: &str| gd.ship_sizes.get(key).expect(key).role;
+    for key in [
+        "starbase_outpost",
+        "starbase_citadel",
+        "starbase_waystation_3",
+        "orbital_ring_tier_1",
+        "starbase_deep_space_citadel_1",
+    ] {
+        assert_eq!(role(key), Some(ShipRole::Starbase), "{key}");
+    }
+    // The game gives these hulls a starbase's class too, and they fly.
+    for key in ["juggernaut", "civilian_arkship_tier_1"] {
+        assert_eq!(role(key), None, "{key}");
+    }
+    assert_eq!(role("crisis_corvette"), Some(ShipRole::Military));
 }
 
 #[test]

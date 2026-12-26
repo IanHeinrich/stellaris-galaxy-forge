@@ -36,17 +36,22 @@ pub enum ShipRole {
     Colonizer,
     MiningStation,
     ResearchStation,
+    Starbase,
 }
 
 impl ShipRole {
-    fn of_class(class: &str) -> Option<Self> {
-        Some(match class {
+    fn of(def: &Def) -> Option<Self> {
+        Some(match def.scalar("class")? {
             "shipclass_military" | "shipclass_military_special" => Self::Military,
             "shipclass_constructor" => Self::Constructor,
             "shipclass_science_ship" => Self::Science,
             "shipclass_colonizer" => Self::Colonizer,
             "shipclass_mining_station" => Self::MiningStation,
             "shipclass_research_station" => Self::ResearchStation,
+            // A juggernaut and an arkship share a starbase's class, and fly.
+            "shipclass_starbase" if def.number("max_speed").is_none_or(|speed| speed <= 0.0) => {
+                Self::Starbase
+            }
             _ => return None,
         })
     }
@@ -59,7 +64,7 @@ impl FromDef for ShipSizeDef {
         Self {
             key,
             icon: def.scalar("icon").map(str::to_owned),
-            role: def.scalar("class").and_then(ShipRole::of_class),
+            role: ShipRole::of(def),
             icon_frame: def
                 .scalar("icon_frame")
                 .and_then(|s| s.parse::<i64>().ok())

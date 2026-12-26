@@ -164,7 +164,14 @@ pub(crate) fn place(
 ) -> Result<(), OpError> {
     let start = &p.start.planet;
     if let Some(site) = &start.dig_site {
-        dig_site::plan_add(plan, s, on.body, &site.site_type, site.difficulty, None)?;
+        dig_site::plan_add(
+            plan,
+            s,
+            on.body,
+            &site.site_type,
+            site.difficulty,
+            site.days,
+        )?;
     }
     if let Some(kind) = &start.deposit {
         deposits::plan_add(plan, s, on.body, kind)?;

@@ -222,13 +222,18 @@ impl Visitor for Swaps<'_> {
 }
 
 /// The scope a stage's completion names its row by.
-const ROW: &str = "fromfrom";
+pub(crate) const ROW: &str = "fromfrom";
 
 /// Whether block `node` removes the row its completion runs for.
 pub(crate) fn removes_row(node: &Node, script: &Script<'_>) -> bool {
+    removes(node, script, ROW)
+}
+
+/// Whether block `node` itself removes the row it names `row`.
+pub(crate) fn removes(node: &Node, script: &Script<'_>, row: &str) -> bool {
     script.children(node).iter().any(|kept| {
         script.kept_key(kept).as_deref() == Some("remove_megastructure")
-            && script.kept_value(kept).as_deref() == Some(ROW)
+            && script.kept_value(kept).as_deref() == Some(row)
     })
 }
 

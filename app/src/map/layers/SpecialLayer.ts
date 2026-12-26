@@ -4,7 +4,6 @@ import type { MegastructureSummary } from "../../generated/MegastructureSummary"
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { SpecialSystem } from "../../generated/SpecialSystem";
 import type { SystemNode } from "../../generated/SystemNode";
-import { shownMegastructures } from "../../lib/megastructures/megastructureLabels";
 import { onTextChange } from "../../lib/i18n";
 import { kindLabel } from "../../lib/special";
 import { OwnedTooltip } from "../ownedTooltip";
@@ -85,11 +84,7 @@ export class SpecialLayer implements MapLayer {
       for (const s of ctx.systems.values()) this.place(s);
       return;
     }
-    if (
-      ctx.special !== prev.special ||
-      ctx.names !== prev.names ||
-      ctx.megastructureTypes !== prev.megastructureTypes
-    ) {
+    if (ctx.special !== prev.special || ctx.names !== prev.names) {
       this.replaceAll();
       return;
     }
@@ -213,10 +208,7 @@ export class SpecialLayer implements MapLayer {
   private megastructuresOf(id: number): readonly MegastructureSummary[] {
     this.landmarks.add(id);
     this.ctx.requestDetails([id]);
-    return shownMegastructures(
-      this.ctx.details.get(id)?.megastructures ?? [],
-      this.ctx.megastructureTypes,
-    );
+    return this.ctx.details.get(id)?.megastructures ?? [];
   }
 
   private iconFor(s: SystemNode, kind: SpecialKind, special: SpecialSystem): Texture | null {

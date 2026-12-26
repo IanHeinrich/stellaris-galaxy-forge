@@ -54,7 +54,7 @@ describe("bodyMarks", () => {
   const empty = details({});
   const names = new Map<string, string>();
   const marksOf = (p: ReturnType<typeof planet>, d = empty, n = names) =>
-    bodyMarks(p, countries, d, n, new Map());
+    bodyMarks(p, countries, d, n);
   const kinds = (p: ReturnType<typeof planet>, d = empty) =>
     marksOf(p, d).slots.map((slot) => slot.kind);
 

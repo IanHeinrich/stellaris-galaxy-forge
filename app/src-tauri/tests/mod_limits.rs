@@ -93,6 +93,23 @@ fn an_edit_takes_the_limits_a_mod_sets_and_the_games_without_one() {
 }
 
 #[test]
+fn a_precursors_dig_site_waits_the_days_a_mod_sets() {
+    let start = json!({ "type": "AddPrecursor", "country": 0, "precursor": "precursor_1",
+        "body": 585, "start": { "country_flags": [], "event_chains": [], "planet": { "dig_site":
+            { "site_type": "site_ancient_battlefield", "difficulty": 1 } } } });
+    let waits = |files: &[(&str, &str)]| {
+        let text = applied(files, std::slice::from_ref(&start));
+        let (_, sites) = (text.split_once("\narchaeological_sites=\n")).expect("the sites");
+        let (_, site) = sites.split_once("\t\t\t\tid=585\n").expect("the site");
+        let (_, days) = site.split_once("days_left=").expect("its days");
+        days.lines().next().map(str::to_owned)
+    };
+    let modded = [("common/defines/01_mod.txt", DEFINES)];
+    assert_eq!(waits(&modded).as_deref(), Some("45"));
+    assert_eq!(waits(&[]).as_deref(), Some("90"));
+}
+
+#[test]
 fn an_edit_that_names_its_limits_keeps_them() {
     let [mut raise, mut dig] = edits();
     raise["top_level"] = json!(5);

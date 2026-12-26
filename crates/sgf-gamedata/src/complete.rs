@@ -253,6 +253,24 @@ impl GameData {
                 difficulty,
                 days: days.or(Some(self.dig_site_days)),
             },
+            Op::AddPrecursor {
+                country,
+                precursor,
+                name,
+                body,
+                mut start,
+            } => {
+                if let Some(site) = &mut start.planet.dig_site {
+                    site.days = site.days.or(Some(self.dig_site_days));
+                }
+                Op::AddPrecursor {
+                    country,
+                    precursor,
+                    name,
+                    body,
+                    start,
+                }
+            }
             Op::AddLeaderTrait {
                 leader,
                 r#trait,

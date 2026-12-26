@@ -177,6 +177,10 @@ impl PrecursorPlanet {
 pub struct PrecursorSite {
     pub site_type: String,
     pub difficulty: i32,
+    /// As [`Op::AddDigSite`]'s `days`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub days: Option<u32>,
 }
 
 /// A flag an intro sets on the planet surveyed, its system or the empire, its name ending in

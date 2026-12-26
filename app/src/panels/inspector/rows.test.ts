@@ -19,9 +19,22 @@ const SHIP_SIZES = new Map<string, ShipSizeView>(
     shipSizeView("constructor", { icon: "ship_size_constructor", role: "constructor" }),
     shipSizeView("mining_station", { role: "mining_station" }),
     shipSizeView("research_station", { role: "research_station" }),
-    shipSizeView("starbase_outpost", { icon: "ship_size_military_station", icon_frame: 1 }),
-    shipSizeView("starbase_citadel", { icon: "ship_size_military_station", icon_frame: 5 }),
-    shipSizeView("juggernaut", { icon: "ship_size_military_station", role: "military" }),
+    shipSizeView("starbase_outpost", {
+      icon: "ship_size_military_station",
+      icon_frame: 1,
+      role: "starbase",
+    }),
+    shipSizeView("starbase_citadel", {
+      icon: "ship_size_military_station",
+      icon_frame: 5,
+      role: "starbase",
+    }),
+    shipSizeView("juggernaut", { icon: "ship_size_military_64", icon_frame: 7 }),
+    shipSizeView("civilian_arkship_tier_1", {
+      icon: "ship_size_civilian_arkship_tier_1",
+      icon_frame: 16,
+    }),
+    shipSizeView("ghost_ship", { icon_frame: 2, role: "science" }),
     shipSizeView("unknown_hull"),
   ].map((size) => [size.key, size]),
 );
@@ -115,7 +128,11 @@ describe("fleetIconKeys", () => {
 
   it("keeps every other ship's own ship-size icon, and nothing for a size without one", () => {
     expect(keys("constructor")).toEqual(["sprite:GFX_ship_size_constructor"]);
-    expect(keys("juggernaut")).toEqual(["sprite:GFX_ship_size_military_station"]);
+    expect(keys("juggernaut")).toEqual(["sprite:GFX_ship_size_military_64"]);
+    expect(keys("civilian_arkship_tier_1")).toEqual([
+      "sprite:GFX_ship_size_civilian_arkship_tier_1",
+    ]);
+    expect(keys("ghost_ship")).toEqual([]);
     expect(
       fleetIconKeys(
         fleet([
