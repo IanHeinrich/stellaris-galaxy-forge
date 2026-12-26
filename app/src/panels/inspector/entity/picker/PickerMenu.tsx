@@ -171,7 +171,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   sections: readonly PickerSection<R>[] | null;
   /** Starts each row's element id. */
   idPrefix: string;
-  /** Drawn under the chips. */
+  /** Drawn under the chips, before the row's own. */
   controls?: ReactNode;
   /** Drawn in place of the line saying what was added. */
   notice?: ReactNode;
@@ -253,7 +253,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   };
   const lit = hovered ?? at;
   const detailed = flat[lit];
-  const { more, card } = usePickerDetail(kind, detailed);
+  const { more, card, rowControls } = usePickerDetail(kind, detailed);
   const detail = detailed === undefined ? undefined : item(detailed);
   const pointed = hovered === null ? undefined : detail?.parts?.find(({ key }) => key === part);
   const detailsId = `${idPrefix}-details`;
@@ -310,6 +310,8 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
         </div>
       )}
       {controls}
+      {rowControls.underName}
+      {rowControls.underCard}
       {notice ??
         (added !== null && (
           <div className="dp-added" role="status">

@@ -23,8 +23,9 @@ export type WindowKeys<K extends string> =
 
 /** The search in a window's head. */
 export interface WindowSearch {
-  /** The field's label and placeholder. */
+  /** The field's label, and its placeholder where `placeholder` is left out. */
   label: string;
+  placeholder?: string;
   query: string;
   onQuery: (query: string) => void;
 }
@@ -86,7 +87,7 @@ export function WindowFrame<K extends string = never>({
             type="search"
             className="browse-search"
             aria-label={search.label}
-            placeholder={search.label}
+            placeholder={search.placeholder ?? search.label}
             autoComplete="off"
             autoFocus
             value={search.query}
@@ -118,8 +119,9 @@ export function WindowFrame<K extends string = never>({
       label={title}
       onClose={onClose}
       onDismiss={place.kind === "centre" ? onClose : undefined}
+      onKeyDown={form ? undefined : onKeyDown}
     >
-      <div ref={inner} className="browse-inner" onKeyDown={form ? undefined : onKeyDown}>
+      <div ref={inner} className="browse-inner">
         {form ? (
           <form
             className="browse-form"

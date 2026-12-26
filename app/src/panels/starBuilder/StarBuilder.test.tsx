@@ -64,7 +64,7 @@ const linksAt = (x: number, y: number) =>
 
 /** Opens the builder at the world point `at` once the arrangements and star types are read. */
 async function openBuilder(at = { x: -50, y: -20 }) {
-  builder().openAt(at, { x: 400, y: 300 });
+  builder().openAt(at);
   requestRegistry("arrangements");
   requestRegistry("starTypes");
   await until(() => expect(useGameDataStore.getState().starTypes.kind).toBe("ready"));

@@ -1,12 +1,14 @@
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { PickTarget } from "../../../../lib/details/picker";
 import { valueOf } from "../../../../lib/read";
 import type { CardItem } from "../../HoverCard";
-import type { PickerKind, PickerRead } from "./EntityPicker";
+import type { PickerKind, PickerRead, RowControls } from "./EntityPicker";
 
 const NO_CONTROLS = (): ReactNode => null;
 const NO_NOTICE = (): ReactNode => undefined;
 const NO_MORE = (): PickerRead[] => [];
+const NO_ROW_CONTROLS = (): RowControls => ({});
+const NO_ROWS: readonly never[] = [];
 const NO_CARD = (): CardItem | undefined => undefined;
 
 /**
@@ -28,10 +30,9 @@ export function usePickerKind<R, C extends string, T, X, G extends PickTarget>(
     kind.open(target);
   }, [kind, target]);
   const rows = kind.useRows(valueOf(choices), target);
-  const chips = useMemo(
-    () => (typeof kind.chips === "function" ? kind.chips(rows ?? []) : kind.chips),
-    [kind, rows],
-  );
+  const given = kind.chips;
+  const useChips = typeof given === "function" ? given : () => given;
+  const chips = useChips(rows ?? NO_ROWS);
   return {
     rows,
     chips,
@@ -41,12 +42,13 @@ export function usePickerKind<R, C extends string, T, X, G extends PickTarget>(
   };
 }
 
-/** What `kind` reads besides its choices, and the card of `row`, the one described, where it reads one. */
+/** What `kind` reads besides its choices, and the card and the controls of `row`, the one described. */
 export function usePickerDetail<R, C extends string, T, X, G extends PickTarget>(
   kind: PickerKind<R, C, T, X, G>,
   row: R | undefined,
 ) {
   const useMore = kind.useMore ?? NO_MORE;
   const useCard = kind.useCard ?? NO_CARD;
-  return { more: useMore(), card: useCard(row) };
+  const useRowControls = kind.useRowControls ?? NO_ROW_CONTROLS;
+  return { more: useMore(), card: useCard(row), rowControls: useRowControls(row) };
 }

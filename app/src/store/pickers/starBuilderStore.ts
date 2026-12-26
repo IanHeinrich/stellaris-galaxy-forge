@@ -8,7 +8,6 @@ import { hasGameData, useGameDataStore } from "../gameDataStore";
 import { useGeneratorStore } from "../gameData/generatorStore";
 import { PREF_KEYS } from "../app/prefKeys";
 import { isBoolean, prefField } from "../app/prefs";
-import { placePoint, type PlacePoint } from "./placePoint";
 import { useSpecialPickerStore } from "./specialPickerStore";
 import { addBuiltSystemAt } from "../editor/systemAddEdits";
 
@@ -33,10 +32,10 @@ const LAST = prefField<LastBuilt | null>(
 );
 const NO_PLANETS = prefField(PREF_KEYS.starBuilderNoPlanets, false, isBoolean);
 
-/** The builder: a binary or trinary of the player's own stars, placed beside a right-clicked point. */
+/** The builder: a binary or trinary of the player's own stars, placed at a right-clicked point. */
 export interface StarBuilderState {
   /** Where the system goes; null while the builder is closed. */
-  point: PlacePoint | null;
+  point: Pt | null;
   /** The arrangement chosen; the first one offered while none is, or it is gone. Remembered. */
   layout: string | null;
   /**
@@ -52,7 +51,7 @@ export interface StarBuilderState {
   /** Whether the stars are added alone, with no planets, moons or belts; remembered. */
   noPlanets: boolean;
 
-  openAt(at: Pt, anchor: Pt, perUnit?: Pt): void;
+  openAt(at: Pt): void;
   close(): void;
   /** The game data changed: an open builder keeps its choices, and closes where there is none left. */
   noteGameData(): void;
@@ -143,8 +142,8 @@ export const useStarBuilderStore = create<StarBuilderState>((set, get) => {
     starClass: null,
     noPlanets: NO_PLANETS.read(),
 
-    openAt(at, anchor, perUnit) {
-      set({ point: placePoint(at, anchor, perUnit), starClass: null });
+    openAt({ x, y }) {
+      set({ point: { x, y }, starClass: null });
     },
 
     close() {
@@ -192,8 +191,8 @@ export const useStarBuilderStore = create<StarBuilderState>((set, get) => {
       }
       const join = useSpecialPickerStore.getState().join;
       const added = await addBuiltSystemAt(
-        point.at.x,
-        point.at.y,
+        point.x,
+        point.y,
         { layout: arrangement.layout, stars: slots, starClass, planets: !noPlanets },
         join,
       );

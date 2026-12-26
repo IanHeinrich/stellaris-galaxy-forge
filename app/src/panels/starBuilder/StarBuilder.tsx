@@ -17,7 +17,7 @@ import {
 import { useGameDataStore, useLoadedNow } from "../../store/gameDataStore";
 import { useT } from "../../store/app/languageStore";
 import { starsKey, useGeneratorStore } from "../../store/gameData/generatorStore";
-import type { PlacePoint } from "../../store/pickers/placePoint";
+import type { Pt } from "../../lib/geometry/pt";
 import { useSpecialPickerStore } from "../../store/pickers/specialPickerStore";
 import { builtStars, chosenClass, useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { BuilderChoice, BuilderDialog } from "../browseDialog/BuilderDialog";
@@ -160,7 +160,7 @@ function Tile({
   );
 }
 
-function Building({ at }: PlacePoint) {
+function Building({ at }: { at: Pt }) {
   const t = useT();
   const state = useStarBuilderStore();
   const { close, setStar, setStarClass, setNoPlanets, place } = state;
@@ -307,5 +307,5 @@ function Building({ at }: PlacePoint) {
  */
 export function StarBuilder() {
   const point = useStarBuilderStore((s) => s.point);
-  return point === null ? null : <Building {...point} />;
+  return point === null ? null : <Building at={point} />;
 }

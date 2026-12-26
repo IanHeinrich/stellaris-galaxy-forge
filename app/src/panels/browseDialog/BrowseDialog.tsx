@@ -17,8 +17,9 @@ export interface BrowseDialogProps<K extends string> {
   /** An area of the map, in its pixels, to open beside; without one the dialog sits centred. */
   beside?: Rect;
   onClose: () => void;
-  /** The search field's label and placeholder. */
+  /** The search field's label, and its placeholder where `searchPlaceholder` is left out. */
   searchLabel: string;
+  searchPlaceholder?: string;
   query: string;
   onQuery: (query: string) => void;
   /** The line under the search. */
@@ -63,6 +64,7 @@ export function BrowseDialog<K extends string>({
   beside,
   onClose,
   searchLabel,
+  searchPlaceholder,
   query,
   onQuery,
   hint,
@@ -108,7 +110,7 @@ export function BrowseDialog<K extends string>({
       className={className}
       place={beside === undefined ? { kind: "centre" } : { kind: "beside", area: beside }}
       onClose={onClose}
-      search={{ label: searchLabel, query, onQuery }}
+      search={{ label: searchLabel, placeholder: searchPlaceholder, query, onQuery }}
       hint={hint}
       keyboard={{
         kind: "list",

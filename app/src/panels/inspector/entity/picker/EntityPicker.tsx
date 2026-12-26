@@ -43,7 +43,7 @@ export interface PickerKind<
 > {
   store: PickerHook<C, T, G>;
   words: PickerWords;
-  /** The chips, or a function of the rows where they follow them. */
+  /** The chips, or a hook giving them where they follow the rows or a read of the kind's own. */
   chips: readonly ChipItem<C>[] | ((rows: readonly R[]) => readonly ChipItem<C>[]);
   /** Left and Right step between a row's buttons, and typing goes to the search. */
   variants?: boolean;
@@ -60,12 +60,22 @@ export interface PickerKind<
   sections(rows: readonly R[], chip: C, query: string): PickerSection<R>[];
   item(row: R): PickerItem;
   onAdd(row: R, button: number, extra?: X): void;
-  /** Drawn under the chips. */
+  /** Said of the whole list, under the chips or the search. */
   useControls?(target: G): ReactNode;
+  /** The choices to make about the row described: beside it in a browser, under the chips in a menu. */
+  useRowControls?(row: R | undefined): RowControls;
   /** Drawn in place of the line saying what was added. */
   useNotice?(): ReactNode;
   /** The card of the row described, where the kind reads more for it than its row holds. */
   useCard?(row: R | undefined): CardItem | undefined;
+}
+
+/** Where a browser's details hold a kind's own controls. */
+export interface RowControls {
+  /** Under the row's name, before what it does, as for the level that changes that. */
+  underName?: ReactNode;
+  /** After all the card says. */
+  underCard?: ReactNode;
 }
 
 /** Something a picker's rows need besides its choices. */

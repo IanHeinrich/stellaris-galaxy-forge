@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { PickTarget } from "../../lib/details/picker";
+import { chipLine, type PickTarget } from "../../lib/details/picker";
 import { wordingText } from "../../lib/i18n";
 import { useT } from "../../store/app/languageStore";
 import { HoverCardBody } from "../inspector/HoverCard";
@@ -21,16 +21,17 @@ export type KindMode<R> =
   /** Closes and gives the row, with the button pressed, to a caller who asks for its place on the map. */
   | { kind: "place"; onPlace: (row: R, button: number) => void };
 
-/** Where the player stands: a row, where it was in the list, and one of its buttons. */
+/**
+ * Where the player stands: a row, by its key and its place in the list, which the row that takes
+ * its place inherits where it is gone, and one of its buttons.
+ */
 interface Cursor {
   key: string | null;
   at: number;
   button: number;
-  /** The row was added, so the one that takes its place in the list is next. */
-  added: boolean;
 }
 
-const NOWHERE: Cursor = { key: null, at: 0, button: 0, added: false };
+const START: Cursor = { key: null, at: 0, button: 0 };
 
 /**
  * A picker's kind in the browser: its chips as the groups, its rows under their headings, and the
@@ -63,7 +64,7 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
   const setChip = usePicker((s) => s.setChip);
   const closePicker = usePicker((s) => s.close);
   const { rows, chips, sections, controls, notice } = usePickerKind(kind, target);
-  const [cursor, setCursor] = useState<Cursor>(NOWHERE);
+  const [cursor, setCursor] = useState<Cursor>(START);
   const [part, setPart] = useState<{ row: string; key: string } | null>(null);
   useEffect(() => () => closePicker(), [closePicker]);
   // The picker closes itself where an add leaves nothing more to pick, and with its document.
@@ -87,51 +88,69 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
     ),
   );
   const keys = [...listed.keys()];
-  const taken = cursor.added ? (keys[Math.min(cursor.at, keys.length - 1)] ?? null) : null;
-  const lit = shownHighlight(keys, cursor.key, false) ?? taken;
+  const lit =
+    shownHighlight(keys, cursor.key, false) ?? keys[Math.min(cursor.at, keys.length - 1)] ?? null;
   const shown = lit === null ? undefined : listed.get(lit);
   const button = Math.min(cursor.button, (shown?.item.buttons.length ?? 1) - 1);
-  const { more, card } = usePickerDetail(kind, shown?.row);
+  const { more, card, rowControls } = usePickerDetail(kind, shown?.row);
   const pointed =
     part?.row === lit ? shown?.item.parts?.find(({ key }) => key === part?.key) : null;
   const pressed = shown?.item.buttons[button];
   const off = pressed === undefined || pressed.disabled === true;
 
-  const move = (key: string | null, by = 0) =>
-    setCursor({ key, at: key === null ? 0 : keys.indexOf(key), button: by, added: false });
+  const move = (key: string, by = 0) => setCursor({ key, at: keys.indexOf(key), button: by });
   const act = (key: string, by: number) => {
     const picked = listed.get(key);
-    if (picked === undefined || picked.item.buttons[by].disabled === true) return;
+    const add = picked?.item.buttons[by];
+    if (picked === undefined || add === undefined || add.disabled === true) return;
     if (mode.kind === "place") {
       onClose();
       mode.onPlace(picked.row, by);
       return;
     }
     kind.onAdd(picked.row, by, extra);
-    setCursor({ key, at: keys.indexOf(key), button: by, added: true });
+    move(key, by);
   };
 
   const all = "All" as C;
+  const own = chips.some((each) => each.count !== undefined);
   const counts = useMemo(() => {
     const count = (each: C) =>
       kind.sections(rows ?? [], each, "").reduce((sum, s) => sum + s.rows.length, 0);
-    return new Map([all, ...chips.map((each) => each.chip)].map((each) => [each, count(each)]));
-  }, [kind, rows, chips, all]);
-  const groups = chips
-    .filter((each) => each.chip !== all)
-    .map((each) => ({
-      id: each.chip,
-      label: wordingText(each),
-      count: counts.get(each.chip) ?? 0,
-    }));
+    return own ? null : new Map([all, ...chips.map((each) => each.chip)].map((c) => [c, count(c)]));
+  }, [kind, rows, chips, all, own]);
+  const groups = chipLine(chips).flatMap((place) => {
+    const [heading, held] =
+      "menu" in place ? [t(place.menu.label), place.choices] : [undefined, [place.chip]];
+    return held
+      .filter((each) => each.chip !== all)
+      .map((each) => ({
+        id: each.chip,
+        label: wordingText(each),
+        count: each.count ?? counts?.get(each.chip) ?? null,
+        heading,
+      }));
+  });
+  const waits = choices.kind !== "ready" && (
+    <ReadLine
+      read={choices}
+      waiting={t(words.reading)}
+      className={keys.length === 0 ? undefined : "browse-empty muted"}
+      onRetry={() => void readChoices()}
+    />
+  );
 
   return (
     <BrowseDialog
       title={t(words.name)}
       onClose={onClose}
       searchLabel={t(words.searchName)}
+      searchPlaceholder={t(words.placeholder)}
       query={query}
-      onQuery={setQuery}
+      onQuery={(text) => {
+        setQuery(text);
+        setCursor(START);
+      }}
       hint={controls ?? undefined}
       tree={
         groups.length === 0
@@ -139,9 +158,12 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
           : {
               label: t(words.chipsName),
               groups,
-              total: counts.get(all) ?? 0,
+              total: counts?.get(all) ?? null,
               selected: chip === all ? null : chip,
-              onSelect: (id) => setChip((id as C | null) ?? all),
+              onSelect: (id) => {
+                setChip((id as C | null) ?? all);
+                setCursor(START);
+              },
             }
       }
       keys={keys}
@@ -164,26 +186,29 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
             />
           );
         },
-        after: more.map(
-          ({ read, waiting, retry }, i) =>
-            (waiting !== null || read.kind === "failed") && (
-              <ReadLine
-                key={i}
-                read={read}
-                waiting={waiting === null ? "" : t(waiting)}
-                className="browse-empty muted"
-                onRetry={retry}
-              />
-            ),
+        after: (
+          <>
+            {waits}
+            {more.map(
+              ({ read, waiting, retry }, i) =>
+                (waiting !== null || read.kind === "failed") && (
+                  <ReadLine
+                    key={i}
+                    read={read}
+                    waiting={waiting === null ? "" : t(waiting)}
+                    className="browse-empty muted"
+                    onRetry={retry}
+                  />
+                ),
+            )}
+          </>
         ),
       }}
-      unread={
-        choices.kind !== "ready" && (
-          <ReadLine read={choices} waiting={t(words.reading)} onRetry={() => void readChoices()} />
-        )
-      }
+      unread={keys.length === 0 && waits}
       highlighted={lit}
-      onHighlight={(key) => move(key)}
+      onHighlight={(key) => {
+        if (key !== null) move(key);
+      }}
       onChoose={(_keepOpen, repeat) => {
         if (lit !== null && !(repeat && (addTakesRow || mode.kind !== "stay"))) act(lit, button);
       }}
@@ -198,10 +223,15 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
       detail={
         <div className="browse-detail browse-card">
           {shown !== undefined && (
-            <HoverCardBody
-              item={pointed?.card ?? card ?? shown.item}
-              lead={pointed ? pointed.art : <span className="dp-art">{shown.item.art}</span>}
-            />
+            <>
+              <HoverCardBody
+                item={pointed?.card ?? card ?? shown.item}
+                lead={pointed ? pointed.art : <span className="dp-art">{shown.item.art}</span>}
+              >
+                {rowControls.underName}
+              </HoverCardBody>
+              {rowControls.underCard}
+            </>
           )}
         </div>
       }

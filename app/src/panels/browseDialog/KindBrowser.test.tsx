@@ -5,18 +5,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("./useBeside", () => ({ useBeside: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
-vi.mock("react", async () => ({
-  ...(await (await import("../../test/hookHost")).hostedReact()),
-  useMemo: (make: () => unknown) => make(),
-}));
+vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact());
 
 import type { AnomalyChoice } from "../../generated/AnomalyChoice";
+import type { DepositChoice } from "../../generated/DepositChoice";
+import type { FlagRow } from "../../generated/FlagRow";
 import type { ModifierChoice } from "../../generated/ModifierChoice";
-import type { PickerTarget } from "../../lib/details/picker";
+import type { PickerTarget, PickTarget } from "../../lib/details/picker";
+import { t } from "../../lib/i18n";
 import { bindStores } from "../../store/bindStores";
 import { useAnomalyPickerStore } from "../../store/bodies/anomalyPickerStore";
 import { useModifierPickerStore } from "../../store/bodies/modifierPickerStore";
-import { modifierChoice } from "../../store/fixtures/planet";
+import { usePlanetDataStore } from "../../store/bodies/planetDataStore";
+import { depositTypeView, modifierChoice } from "../../store/fixtures/planet";
+import { useFlagPickerStore, type FlagPickTarget } from "../../store/pickers/flagPickerStore";
 import { resetStores } from "../../store/storeFixture";
 import { planetPage } from "../../test/builders";
 import { drawnBrowseKeys, drawnBy, drawnButton, lastDrawn } from "../../test/drawn";
@@ -24,10 +26,13 @@ import { hookHost } from "../../test/hookHost";
 import { mockedIpc } from "../../test/ipc";
 import { pickerTarget } from "../../test/pickerTarget";
 import { until } from "../../test/wait";
+import { DEPOSIT_PICKERS } from "../inspector/entity/bodies/deposits/DepositPicker";
 import { MODIFIER_PICKER } from "../inspector/entity/bodies/modifiers/ModifierPicker";
 import { ANOMALY_PICKER } from "../inspector/entity/bodies/sites/AnomalyPicker";
+import { FLAG_PICKER } from "../inspector/flags/FlagPicker";
 import type { PickerKind } from "../inspector/entity/picker/EntityPicker";
 import { BrowseDialog, type BrowseDialogProps } from "./BrowseDialog";
+import { GroupTree } from "./GroupTree";
 import { KindBrowser, type KindMode } from "./KindBrowser";
 
 bindStores();
@@ -48,6 +53,12 @@ const MODIFIERS: ModifierChoice[] = [
   modifierChoice("mineral_poor", "Mineral Poor"),
 ];
 
+const clearedBy = (key: string, tech: string, name: string) =>
+  depositTypeView(key, {
+    blocker: true,
+    clearing: { cost: [], days: 180, techs: [{ key: tech, name }] },
+  });
+
 /** The body the browser adds to, its adds answered with `true` and kept. */
 function body() {
   const target = pickerTarget(planetPage({ id: 40, class: "pc_barren", size: 12 }));
@@ -66,9 +77,9 @@ function run(element: ReactElement): ReactElement {
 }
 
 /** The browser of `kind` open on `target`, its effects and its frame's run after each render. */
-async function opened<R, C extends string, T>(
-  kind: PickerKind<R, C, T>,
-  target: PickerTarget,
+async function opened<R, C extends string, T, X, G extends PickTarget>(
+  kind: PickerKind<R, C, T, X, G>,
+  target: G,
   mode: KindMode<R>,
 ) {
   const onClose = vi.fn();
@@ -96,6 +107,7 @@ const list = () =>
     ({ type }) => type === BrowseDialog,
     "the window",
   ) as unknown as BrowseDialogProps<string>;
+const details = () => html(<>{list().detail}</>);
 const press = (key: string, repeat = false) =>
   drawnBrowseKeys()({ key, repeat, preventDefault: () => undefined, target: {} });
 const html = (of: ReactElement) => drawnBy(() => renderToStaticMarkup(of));
@@ -192,5 +204,127 @@ describe("a picker's kind in the browser", () => {
     drawnButton("Place on the map").onClick();
     expect(calls).toEqual(["closed", "ice_category 0"]);
     expect(addAnomaly).not.toHaveBeenCalled();
+  });
+
+  it("leaves a row without buttons alone", async () => {
+    const { target, addAnomaly } = body();
+    const kind = {
+      ...ANOMALY_PICKER,
+      item: (row: Parameters<typeof ANOMALY_PICKER.item>[0]) => ({
+        ...ANOMALY_PICKER.item(row),
+        buttons: [],
+      }),
+    };
+    await opened(kind, target, { kind: "stay" });
+    press("Enter");
+    list().onChoose(false, false);
+    expect(addAnomaly).not.toHaveBeenCalled();
+  });
+
+  it("stands on a row whatever the search brings, and counts the groups as the kind does", async () => {
+    const row = (name: string): FlagRow => ({
+      name,
+      label: name,
+      level: "system",
+      set: true,
+      sources: ["vanilla"],
+      template: null,
+    });
+    mockedIpc.getFlagGroups.mockResolvedValue([
+      { group: { kind: "spawn_markers" }, count: 7 },
+      { group: { kind: "mod", name: "Big Mod" }, count: 900 },
+    ]);
+    mockedIpc.getFlagsIn.mockResolvedValue([]);
+    mockedIpc.searchFlags.mockImplementation(async (_level, text) =>
+      text === "" ? [row("aaa"), row("bbb")] : [row("one_flag"), row("other_flag")],
+    );
+    const target: FlagPickTarget = {
+      key: "system:3",
+      holders: [{ holder: { kind: "system", system: 3 }, names: [] }],
+      level: "system",
+      system: 3,
+      sends: null,
+    };
+    const { draw } = await opened(FLAG_PICKER, target, { kind: "stay" });
+    await until(() => {
+      draw();
+      expect(list().tree?.groups).toEqual([
+        { id: "spawn_markers", label: "Spawn markers", count: 7, heading: undefined },
+        { id: "mod:Big Mod", label: "Big Mod", count: 900, heading: "Mod" },
+      ]);
+    });
+    expect(list().tree?.total).toBeNull();
+    press("ArrowDown");
+    draw();
+    expect(list().highlighted).toBe("bbb");
+
+    list().onQuery("flag");
+    draw();
+    await until(() => {
+      draw();
+      expect(list().keys).toEqual(["free:flag", "one_flag", "other_flag"]);
+    });
+    expect(list().highlighted).toBe("free:flag");
+    useFlagPickerStore.getState().close();
+  });
+
+  it("keeps the heading of a run of groups", async () => {
+    const { target } = body();
+    const blocker = (key: string): DepositChoice => ({
+      key,
+      family: key,
+      amount: null,
+      category: "Blockers",
+      usual: true,
+      description: null,
+      event_only: false,
+    });
+    mockedIpc.getDepositChoices.mockResolvedValue([blocker("d_swamp"), blocker("d_reef")]);
+    usePlanetDataStore.setState({
+      depositTypes: new Map([
+        ["d_swamp", clearedBy("d_swamp", "tech_swamp", "Swamp Draining")],
+        ["d_reef", clearedBy("d_reef", "tech_reef", "Reef Clearing")],
+      ]),
+    });
+    await opened(DEPOSIT_PICKERS.blockers, target, { kind: "stay" });
+    expect(list().tree?.groups.map(({ label, heading, count }) => [label, heading, count])).toEqual(
+      [
+        ["Usual here", undefined, 2],
+        ["Reef Clearing", "Cleared by", 1],
+        ["Swamp Draining", "Cleared by", 1],
+        ["Special", undefined, 2],
+      ],
+    );
+    const tree = html(<GroupTree {...list().tree!} />);
+    expect(tree.match(/<div class="browse-section"[^>]*>Cleared by<\/div>/g)).toHaveLength(1);
+  });
+
+  it("draws the kind's own controls in the details, under the name or the card", async () => {
+    const { target } = body();
+    await opened(MODIFIER_PICKER, target, { kind: "stay" });
+    expect(list().hint).toBeUndefined();
+    expect(details()).toContain(t("entity.modifier_duration.permanent"));
+
+    const kind = {
+      ...ANOMALY_PICKER,
+      useRowControls: (row: { label: string } | undefined) => ({
+        underName: <i>level of {row?.label}</i>,
+        underCard: <b>map</b>,
+      }),
+    };
+    await opened(kind, target, { kind: "stay" });
+    const shown = details();
+    const order = ["Abandoned Ice Mine", "<i>level of ", "Level 2", "<b>map</b>"].map((each) =>
+      shown.indexOf(each),
+    );
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("prompts in the search as the kind does", async () => {
+    const { target } = body();
+    await opened(MODIFIER_PICKER, target, { kind: "stay" });
+    const { searchLabel, searchPlaceholder } = list();
+    expect([searchLabel, searchPlaceholder]).toEqual(["Search modifiers", "Search name or effect"]);
   });
 });

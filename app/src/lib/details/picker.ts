@@ -20,6 +20,8 @@ export type ChipItem<C extends string> = Wording & {
   chip: C;
   /** The drop-down it is a choice in, in place of a chip of its own. */
   menu?: ChipMenu<C>;
+  /** How many choices it holds, where the rows read so far can't say. */
+  count?: number;
 };
 
 /** A chip whose label is the message `label`. */

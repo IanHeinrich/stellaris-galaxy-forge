@@ -37,6 +37,7 @@ function submitForm(root: HTMLElement): void {
  * request. Enter while it holds focus itself submits its form, as Enter in a field would, but not
  * a held key's repeats, which began before it opened. A dialog that opens without the player
  * asking, such as Update, has no form, so a key meant for the screen under it takes no action.
+ * `onKeyDown` takes every other key pressed in it, and Enter on the dialog itself in place of the form.
  * With `onDismiss` it sits on a scrim that answers a press on the backdrop; without one, `style`
  * can place it.
  */
@@ -47,6 +48,7 @@ export function Dialog({
   label,
   onClose,
   onDismiss,
+  onKeyDown: ownKeys,
   children,
 }: {
   className?: string;
@@ -55,6 +57,7 @@ export function Dialog({
   label: string;
   onClose: () => void;
   onDismiss?: () => void;
+  onKeyDown?: (e: KeyboardEvent) => void;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -79,6 +82,10 @@ export function Dialog({
     if (e.key === ESCAPE) {
       e.stopPropagation();
       onClose();
+      return;
+    }
+    if (ownKeys !== undefined && e.key !== "Tab") {
+      ownKeys(e);
       return;
     }
     if (e.key === ENTER && !e.repeat && e.target === ref.current) {

@@ -137,6 +137,10 @@
   text-align: left;
 }
 
+.browse-group.under {
+  padding-left: 22px;
+}
+
 .browse-group:hover:not(:disabled) {
   background: var(--bg-elevated);
   border-color: transparent;
@@ -239,6 +243,7 @@
 .browse-card {
   display: flex;
   flex-direction: column;
+  gap: 6px;
 }
 
 .browse-foot {

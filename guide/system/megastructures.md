@@ -35,9 +35,9 @@ enabled mods, ruins included.
 5. Click the Add button.
 
 <Annotated :marks="[
-  { n: 1, box: [10, 108, 228, 610], label: 'The megastructures, with a filter above' },
-  { n: 2, box: [244, 108, 512, 603], label: 'Its stages, ruins included' },
-  { n: 3, box: [761, 108, 268, 603], label: 'The picked stage' },
+  { n: 1, box: [10, 108, 228, 610], label: 'The megastructures, with a filter above and the groups on the left' },
+  { n: 2, box: [244, 108, 512, 603], label: 'Its stages, ruins included, with where it goes and its owner under them' },
+  { n: 3, box: [761, 108, 268, 603], label: 'The picked stage as the game shows it' },
   { n: 4, box: [812, 756, 216, 36], label: 'Add' }
 ]">
 
@@ -45,9 +45,9 @@ enabled mods, ruins included.
 
 </Annotated>
 
-The details under the tiles show the stage as the game's construction
-menu does, with its picture, description, monthly output and empire
-effects. They also list the modifiers and deposits it adds.
+The stage's picture is above the tiles. Its description, monthly output
+and empire effects are under them, as in the game's construction menu,
+with the modifiers and deposits it adds.
 
 The new megastructure's page opens in the Inspector. Press
 <kbd>Ctrl</kbd>+<kbd>Z</kbd> to take it out again, with everything it

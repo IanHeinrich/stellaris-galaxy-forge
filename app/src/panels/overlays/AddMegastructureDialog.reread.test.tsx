@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
@@ -7,6 +7,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 vi.mock("react", async () => ({
   ...(await (await import("../../test/hookHost")).hostedReact()),
   useMemo: (make: () => unknown) => make(),
+  useId: () => "stages",
 }));
 
 import type { MegastructureFit } from "../../generated/MegastructureFit";
@@ -122,4 +123,23 @@ it("picks no other megastructure once a reload loses the one it opened on", asyn
   draw();
   expect(stage().current).toBe("loom_5");
   expect(foot().disabled).toBe(false);
+});
+
+it("brings the stage picked into view as it changes, and leaves the details where they are otherwise", async () => {
+  const { draw } = opened();
+  draw();
+  await until(() => expect(useMegastructureAddStore.getState().fits).not.toBeNull());
+  draw();
+  const scrollIntoView = vi.fn();
+  vi.stubGlobal("document", { getElementById: () => ({ scrollIntoView }) });
+  let current = "dyson_sphere_5";
+  const props = stage() as unknown as ComponentProps<typeof MegastructureStages>;
+  const host = hookHost(() => MegastructureStages({ ...props, current }));
+  host.render();
+  host.render();
+  expect(scrollIntoView, "as it opens").toHaveBeenCalledTimes(1);
+  current = "dyson_sphere_0";
+  host.render();
+  expect(scrollIntoView).toHaveBeenCalledTimes(2);
+  vi.unstubAllGlobals();
 });

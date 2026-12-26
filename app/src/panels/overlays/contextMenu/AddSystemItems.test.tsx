@@ -93,17 +93,18 @@ describe("the Multi-star system submenu", () => {
     ) as { run(): void };
     build.run();
     const builder = useStarBuilderStore.getState();
-    expect(builder.point).toEqual({
-      at: { x: -50, y: -20 },
-      anchor: { x: 400, y: 300 },
-      perUnit: { x: 2, y: 2 },
-    });
+    expect(builder.point).toEqual({ x: -50, y: -20 });
   });
 
   it("offers a random quaternary once the install has a layout of four stars", () => {
     const four = arrangement("paired_1", 4, "Two distant companions", 1);
     useGameDataStore.setState({ arrangements: ready([four]) });
     const html = renderToStaticMarkup(<MultiStarRows x={-50} y={-20} />);
-    expect(texts(html)).toEqual(["Random binary", "Random trinary", "Random quaternary"]);
+    expect(texts(html)).toEqual([
+      "Random binary",
+      "Random trinary",
+      "Random quaternary",
+      "Build one…",
+    ]);
   });
 });

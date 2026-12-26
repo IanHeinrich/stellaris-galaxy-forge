@@ -3,11 +3,13 @@ import { useT } from "../../store/app/languageStore";
 
 /**
  * The foot of a window that does one thing with what is chosen in it: `note` on the left, then
- * Cancel and the action, with `blocked`, why it is off, as its title.
+ * Cancel, any other buttons and the action, with `blocked`, why it is off, as its title.
  */
 export function WindowFoot({
   note,
   noteClassName = "muted",
+  cancel,
+  children,
   action,
   disabled,
   blocked,
@@ -16,6 +18,10 @@ export function WindowFoot({
 }: {
   note?: ReactNode;
   noteClassName?: string;
+  /** The words of the first button, where they aren't "Cancel". */
+  cancel?: string;
+  /** Buttons between the first and the one that acts. */
+  children?: ReactNode;
   /** The words of the button that acts. */
   action: string;
   disabled: boolean;
@@ -29,8 +35,9 @@ export function WindowFoot({
     <>
       <span className={`browse-note ${noteClassName}`}>{note}</span>
       <button type="button" onClick={onCancel}>
-        {t("entity.common.cancel")}
+        {cancel ?? t("entity.common.cancel")}
       </button>
+      {children}
       <button
         type={onAct === undefined ? "submit" : "button"}
         className="primary"

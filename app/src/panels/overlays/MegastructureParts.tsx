@@ -112,9 +112,8 @@ export function MegastructureStages({
   const tileId = (key: string) => `${id}-tile-${key}`;
 
   useEffect(() => {
-    const tile = document.getElementById(tileId(current));
-    tile?.scrollIntoView({ block: "nearest" });
-  });
+    document.getElementById(`${id}-tile-${current}`)?.scrollIntoView({ block: "nearest" });
+  }, [id, current]);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === ENTER) {

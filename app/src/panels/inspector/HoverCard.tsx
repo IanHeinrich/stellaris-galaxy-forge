@@ -57,9 +57,17 @@ export function EffectSummary({ effects }: { effects: readonly string[] }) {
 
 /**
  * What the card says of a row: its name, its category, its sections, every effect, its note, then its
- * description where it has a place for one.
+ * description where it has a place for one. `children` go under the category.
  */
-export function HoverCardBody({ item, lead }: { item: CardItem; lead?: ReactNode }) {
+export function HoverCardBody({
+  item,
+  lead,
+  children,
+}: {
+  item: CardItem;
+  lead?: ReactNode;
+  children?: ReactNode;
+}) {
   const t = useT();
   return (
     <>
@@ -70,6 +78,7 @@ export function HoverCardBody({ item, lead }: { item: CardItem; lead?: ReactNode
       {item.category !== undefined && (
         <span className="dp-card-category muted">{item.category}</span>
       )}
+      {children}
       {item.sections !== undefined && item.sections.length > 0 && (
         <div className="dp-card-sections">
           {item.sections.map(({ heading, lines }, i) => (

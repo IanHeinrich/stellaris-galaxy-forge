@@ -48,9 +48,11 @@ export function ListBox<K extends string>({
       .filter(Boolean)
       .join(" ");
 
+  // By what the rows are: a caller may make a new array of the same ones each time it draws.
+  const listed = keys.join("\n");
   useEffect(() => {
     ref.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
-  }, [highlighted, keys]);
+  }, [highlighted, listed]);
 
   return (
     <div
