@@ -5,6 +5,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { DamagedSaveNotice } from "./DamagedSaveNotice";
 import { UnfamiliarSaveNotice } from "./UnfamiliarSaveNotice";
+import type { Issue } from "../../generated/Issue";
 import { filteredIssues, useIssuesStore } from "../../store/issuesStore";
 import { useLayoutStore } from "../../store/layoutStore";
 import { useUnfamiliarSaveStore } from "../../store/unfamiliarSaveStore";
@@ -69,6 +70,28 @@ describe("the notice for a save with a damaged part", () => {
     await until(() => expect(bars()).toBe(TEXT));
     const { issues, baseline } = useIssuesStore.getState();
     expect(filteredIssues(issues, baseline, "new", null)).toEqual([]);
+  });
+
+  it("comes back for a part that wasn't listed when it was dismissed, and for no other", async () => {
+    await opening();
+    buttonIn(BARS, "Dismiss")!.props.onClick();
+    const reread = async (issues: Issue[]) => {
+      mockedIpc.getIssues.mockResolvedValue(issues);
+      damageFound();
+      await until(() => expect(useIssuesStore.getState().issues).toEqual(issues));
+    };
+    // The same part under another name, as game data gives it.
+    await reread([damagedPart("country 0", "Empire #0")]);
+    expect(bars()).toBe("");
+
+    const army = damagedPart("army 0", "Army #0");
+    await reread([DAMAGED, army]);
+    expect(bars()).toBe(TEXT);
+    buttonIn(BARS, "Dismiss")!.props.onClick();
+    expect(bars()).toBe("");
+    await reread([army]);
+    await reread([DAMAGED, army]);
+    expect(bars()).toBe("");
   });
 
   it("stands before the notice for a save the editor doesn't recognise", async () => {

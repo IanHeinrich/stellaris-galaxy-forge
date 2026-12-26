@@ -8,7 +8,7 @@ use std::time::Duration;
 use sgf_core::backup::BackupCause;
 use sgf_core::document::SaveOutcome;
 use sgf_core::paths;
-use sgf_core::session::{DamageWatch, Session};
+use sgf_core::session::{Looked, Session};
 use sgf_core::views::HistoryView;
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
@@ -37,7 +37,8 @@ pub struct Held<'a> {
     log: &'a Log,
     /// The history when the first edit began.
     before: Option<HistoryView>,
-    watch: Option<DamageWatch>,
+    /// How much of the session had been looked through for damage that the app knows of.
+    looked: Option<Looked>,
     /// Tells the app that more of the save is damaged than it knows of.
     damage_found: Box<dyn Fn() + 'a>,
 }
@@ -56,7 +57,7 @@ pub fn held_within<R: Runtime>(app: &AppHandle<R>, wait: Duration) -> Option<Hel
 impl<'a> Held<'a> {
     fn new<R: Runtime>(app: &'a AppHandle<R>, open: MutexGuard<'a, Open>) -> Self {
         Self {
-            watch: open.session.as_ref().map(Session::damage_watch),
+            looked: open.session.as_ref().map(Session::looked),
             open,
             log: app.state::<Log>().inner(),
             before: None,
@@ -87,7 +88,7 @@ impl<'a> Held<'a> {
     /// Make `session` the open document, or leave none open.
     pub fn replace(&mut self, session: Option<Session>) {
         self.before = None;
-        self.watch = None;
+        self.looked = None;
         self.open.session = session;
         self.open.edit_crashed = false;
         self.open.first_backup = None;
@@ -96,8 +97,14 @@ impl<'a> Held<'a> {
     /// The session has read its file again, so nothing of an edit is left in it.
     pub fn reread(&mut self) {
         self.before = None;
+        self.looked = None;
         self.open.edit_crashed = false;
         self.open.first_backup = None;
+    }
+
+    /// What is known to be damaged so far is in what the command answers with.
+    pub fn damage_told(&mut self) {
+        self.looked = self.open.session.as_ref().map(Session::looked);
     }
 
     /// The session has been saved with `outcome`.
@@ -170,8 +177,10 @@ impl Drop for Held<'_> {
         for line in before.map_or_else(Vec::new, |before| steps(&before, &session.history())) {
             self.log.note(&line);
         }
-        if self.watch.as_ref().is_some_and(DamageWatch::grew) {
-            self.log.note(&damaged_line(&session.damaged()));
+        let looked = self.looked.as_ref();
+        let found = looked.map_or_else(Vec::new, |looked| session.damaged_since(looked));
+        if !found.is_empty() {
+            self.log.note(&damaged_line(&found));
             (self.damage_found)();
         }
     }

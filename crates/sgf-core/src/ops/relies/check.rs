@@ -190,18 +190,30 @@ fn unread_lanes(s: &Session, op: &Op) -> Option<u32> {
         .min()
 }
 
+/// Whether a line of `nebula` that names a system `op` takes away, or may, can't be read: a member
+/// line without an id or a key, or any when the nebula can't be read as a `whole`. Every removal but
+/// a deletion gives the systems after the first that goes new ids.
+fn names_one_that_goes(nebula: &Nebula, whole: bool, op: &Op) -> bool {
+    let named = op.names(Table::System);
+    let first = named.iter().min();
+    let goes = |id: &u32| match op {
+        Op::DeleteSystem { .. } => named.contains(id),
+        _ => first.is_none_or(|first| id >= first),
+    };
+    let unread = &nebula.unread_members;
+    unread.any || unread.these.iter().any(goes) || (!whole && nebula.systems.iter().any(goes))
+}
+
 /// Whether `op`, which relies on `relies`, is held back by `skip`: a part of an entry, a section or
-/// a nebula. The rows of the tables have [`loaded::Loaded::unread_in`]. A nebula whose member lines
-/// alone can't be read holds back a system's removal, and its writer the rest.
+/// a nebula. The rows of the tables have [`loaded::Loaded::unread_in`].
 fn relies_on_part(g: &GalaxyGraph, relies: Relies, op: &Op, skip: &Skip) -> bool {
     let part = matches!(skip.error, ProjectionError::EntityField { .. });
     match skip.error.place() {
         (keys::PLAYER, _) => relies.player,
         (keys::NEBULA, id) => {
-            let named = op.named_nebula().map(|index| index as u64);
             let nebula = id.and_then(|at| g.nebulae.get(usize::try_from(at).ok()?));
-            let known = nebula.is_some_and(Nebula::knows_extent);
-            relies.nebulae && id != named && (!known || relies.takes(Table::System))
+            let whole = !matches!(skip.error, ProjectionError::Entity { .. });
+            relies.nebulae && nebula.is_none_or(|nebula| names_one_that_goes(nebula, whole, op))
         }
         (keys::GALACTIC_OBJECT, Some(id)) if part => {
             let named = op.names(Table::System);

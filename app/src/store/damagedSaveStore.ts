@@ -1,23 +1,27 @@
 import { create } from "zustand";
-import { useIssuesStore } from "./issuesStore";
+import { issueKey, useIssuesStore } from "./issuesStore";
 
 export interface DamagedSaveState {
-  /** Whether the player has put away the notice on the open save's damaged parts. */
-  dismissed: boolean;
+  /** Keys of the issues listed when the player put away the notice on the open save's damaged parts. */
+  dismissed: ReadonlySet<string>;
   dismiss(): void;
   /** Forgets it, as for a new document. */
   reset(): void;
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 export const useDamagedSaveStore = create<DamagedSaveState>((set) => ({
-  dismissed: false,
-  dismiss: () => set({ dismissed: true }),
-  reset: () => set({ dismissed: false }),
+  dismissed: NONE,
+  // What is damaged always joins the baseline, which keeps a part that an undo hides for a while.
+  dismiss: () => set({ dismissed: useIssuesStore.getState().baseline }),
+  reset: () => set({ dismissed: NONE }),
 }));
 
-/** Whether to say that the open save has a damaged part. */
+/** Whether to say that the open save has a damaged part, one that wasn't listed at the last dismissal. */
 export function useDamagedSaveShown(): boolean {
-  const damaged = useIssuesStore((s) => s.issues.some((issue) => issue.code === "entry_skipped"));
   const dismissed = useDamagedSaveStore((s) => s.dismissed);
-  return damaged && !dismissed;
+  return useIssuesStore((s) =>
+    s.issues.some((issue) => issue.code === "entry_skipped" && !dismissed.has(issueKey(issue))),
+  );
 }

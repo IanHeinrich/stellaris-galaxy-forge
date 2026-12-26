@@ -48,8 +48,9 @@ pub(crate) trait Format: Sync {
     fn write(&self, plan: &mut Plan, session: &Session, op: &Op) -> Result<Message, OpError>;
 
     /// Plan together as many of the members a batch goes on with, `ops`, as this format writes
-    /// faster at once than one after another, to the same bytes; how many it planned, with the
-    /// one description of them all. `None` leaves the first to [`Self::write`].
+    /// better at once than one after another: faster, or by where they end and not by what stands
+    /// between them. How many it planned, with the one description of them all. `None` leaves the
+    /// first to [`Self::write`].
     fn write_run(
         &self,
         _plan: &mut Plan,

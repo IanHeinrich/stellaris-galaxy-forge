@@ -2,11 +2,12 @@
 //! can't be read, and the shapes its version writes.
 
 use std::collections::BTreeMap;
-use std::sync::{Arc, OnceLock};
+use std::sync::OnceLock;
 
 use crate::Span;
 use crate::cst;
 use crate::document::Document;
+use crate::keys;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Entity};
@@ -94,21 +95,24 @@ impl Loaded {
         self.unread_sections.get().map_or(&[], Vec::as_slice)
     }
 
-    /// How much damage has been found so far, which only grows.
-    fn found(&self) -> usize {
-        let tables = self.unread.values().filter_map(OnceLock::get);
-        let rows = tables.map(|found| found.as_ref().map_or(1, Vec::len));
-        rows.sum::<usize>() + self.found_sections().len()
+    /// Whether something has looked through `table`.
+    pub(crate) fn has_read(&self, table: Table) -> bool {
+        (self.unread.get(&table)).is_some_and(|found| found.get().is_some())
+    }
+
+    /// Whether something has asked for the sections that hold no table.
+    pub(crate) fn has_read_sections(&self) -> bool {
+        self.unread_sections.get().is_some()
     }
 
     /// The first section that holds no table, can name a row of one of `kinds` and can't be read
-    /// as it stands now.
+    /// as it stands now. Each nebula is a section of its own, and the galaxy lists it.
     pub(crate) fn unread_section(&self, doc: &Document, kinds: Tables) -> Option<&str> {
         let unread = self.unread_sections.get_or_init(|| {
             let src = doc.original();
             (doc.index().sections().iter())
                 .map(|section| (scan::key_name(src, section), section.stmt))
-                .filter(|(key, _)| links::section_names(key, Tables::ALL))
+                .filter(|(key, _)| key != keys::NEBULA && links::section_names(key, Tables::ALL))
                 .filter(|(_, stmt)| !cst::reads(stmt.slice(src)))
                 .map(|(key, stmt)| (key.into_owned(), stmt))
                 .collect()
@@ -117,24 +121,6 @@ impl Loaded {
         (unread.iter())
             .find(|(key, stmt)| links::section_names(key, kinds) && !reads(*stmt))
             .map(|(key, _)| key.as_str())
-    }
-}
-
-/// Tells whether damage has come to light in a save that nothing had found before.
-pub struct DamageWatch {
-    loaded: Arc<Loaded>,
-    found: usize,
-}
-
-impl DamageWatch {
-    pub(crate) fn new(loaded: Arc<Loaded>) -> Self {
-        let found = loaded.found();
-        Self { loaded, found }
-    }
-
-    /// Whether more is known to be damaged than when the watch began.
-    pub fn grew(&self) -> bool {
-        self.loaded.found() > self.found
     }
 }
 

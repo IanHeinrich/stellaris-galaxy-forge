@@ -138,6 +138,49 @@ fn a_galaxy_turned_with_its_nebulae_keeps_the_clouds_of_a_damaged_one() {
     }
 }
 
+fn turn(systems: &[u32], degrees: u32) -> Op {
+    Op::RotateSystems {
+        systems: systems.to_vec(),
+        pivot: (0.0, 0.0),
+        degrees: f64::from(degrees),
+        nebulae: true,
+    }
+}
+
+/// Nebulae pass over systems on their way. The last of the selections takes one system out of a
+/// nebula that stays.
+#[test]
+fn a_turn_is_refused_only_for_the_clouds_missing_at_its_end() {
+    let healthy = open_4_6();
+    let damaged_one = clouded("galactic_object=166\n", "galactic_object=1x6\n");
+    let mut all: Vec<u32> = healthy.graph().systems.keys().copied().collect();
+    all.sort_unstable();
+    let of = |index: usize| healthy.graph().nebulae[index].systems.clone();
+    let mut listed: Vec<u32> = (0..healthy.graph().nebulae.len()).flat_map(of).collect();
+    listed.sort_unstable();
+    let mut leaving = of(1);
+    leaving.push(of(3)[0]);
+    let mut held = 0;
+    for systems in [all, of(1), of(3), leaving] {
+        for degrees in (1..360).step_by(17) {
+            let op = turn(&systems, degrees);
+            let mut turned = healthy.clone();
+            applied(&mut turned, op.clone());
+            let lost = dressed(&turned, &listed)
+                .iter()
+                .any(|(cloaked, _)| !cloaked);
+            let mut session = damaged_one.clone();
+            let checked = session.check_op(&op).map(|refused| refused.to_string());
+            let expected = lost.then(|| damaged("Yothmore Shroud"));
+            assert_eq!(checked, expected, "{} at {degrees}", systems.len());
+            held += usize::from(lost);
+            let refused = session.apply(op).err().map(|refused| refused.to_string());
+            assert_eq!(refused, expected, "{} at {degrees}", systems.len());
+        }
+    }
+    assert!(held > 0);
+}
+
 /// The nebula says it has another member, and not which, so only an edit that would take a cloud
 /// from some system is held back. It stands nearest to 166, which joins it again with any edit.
 #[test]
@@ -167,6 +210,39 @@ fn a_member_line_that_cant_be_read_holds_back_the_edits_that_would_take_a_cloud(
     };
     assert_eq!(refusal(near), None);
     assert_eq!(dressed(&session, &[166]), [(true, "258".to_owned())]);
+}
+
+/// Its other members are all known, and none of these edits touches them.
+#[test]
+fn a_damaged_nebula_holds_back_no_removal_of_what_it_cant_list() {
+    let delete = |system| Op::DeleteSystem { system };
+    let gone = Op::RemoveNebula { index: 1 };
+    let whole = |s: &mut Session, op: &Op| applied(s, op.clone());
+    for (from, to) in [
+        ("radius=30\n", "radius=\n"),
+        ("radius=30\n", "radius=wide\n"),
+        ("{\n", "{\nspoilt==yes\n"),
+        ("galactic_object=166\n", "=166\n"),
+    ] {
+        for op in [&gone, &delete(5)] {
+            let mut session = clouded(from, to);
+            let before = issues(&session);
+            assert_eq!(session.check_op(op), None, "{to:?} {op:?}");
+            assert_eq!(
+                applied(&mut session, op.clone()),
+                whole(&mut open_4_6(), op)
+            );
+            assert_eq!(issues(&session), before, "{to:?} {op:?}");
+            session.undo().expect("undo").expect("an edit");
+            assert_eq!(issues(&session), before, "{to:?} {op:?}");
+        }
+    }
+    let held = damaged("Yothmore Shroud");
+    // It may be the member whose line gives no id, or its line can't be taken out.
+    let mut any = clouded("galactic_object=166\n", "galactic_object=1x6\n");
+    assert_eq!(refused(&mut any, delete(5)), held);
+    let mut one = clouded("galactic_object=166\n", "=166\n");
+    assert_eq!(refused(&mut one, delete(166)), held);
 }
 
 /// The number is still there, so only that system may be the member.

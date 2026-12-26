@@ -20,7 +20,7 @@ use tauri::{AppHandle, Manager, Runtime};
 
 use super::{
     DONE, START, VALIDATE_AT, applied, blocking, file_name, fit_to_game_data, io_error, opened,
-    progress, require, timed, with_open, with_open_mut, with_open_without_edits, with_session,
+    progress, require, timed, with_open, with_open_mut, with_session,
 };
 use crate::log;
 use crate::state::backups::BackupRecords;
@@ -298,8 +298,11 @@ const SNIFFED_BYTES: u64 = 4;
 /// issues with the findings that read the details; idempotent.
 #[tauri::command]
 pub async fn warm_details<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Issue>, SgfError> {
-    with_open_without_edits(app, |session| {
-        Ok(session.warm_details().map_err(SessionError::from)?)
+    with_session(app, |mut guard| {
+        let session = (guard.as_mut_without_edits()).ok_or_else(SgfError::no_session)?;
+        let issues = session.warm_details().map_err(SessionError::from)?;
+        guard.damage_told();
+        Ok(issues)
     })
     .await
 }

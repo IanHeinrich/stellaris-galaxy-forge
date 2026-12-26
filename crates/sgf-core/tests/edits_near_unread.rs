@@ -567,8 +567,7 @@ fn a_damaged_system_or_nebula_holds_back_only_what_touches_it() {
     };
     assert_eq!(refusal(&every, nebula), None);
     let gone = Op::RemoveNebula { index: 1 };
-    let refused = refusal(&gone, nebula);
-    assert_eq!(refused, Some(damaged("Yothmore Shroud")));
+    assert_eq!(refusal(&gone, nebula), None);
 }
 
 /// The edits of a belt read all of its system's.

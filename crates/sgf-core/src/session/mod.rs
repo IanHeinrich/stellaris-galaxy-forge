@@ -26,7 +26,6 @@ use crate::backup;
 use crate::document::{self, Document};
 use crate::entity::EntityAddr;
 use crate::format::save::details::DetailsProjection;
-pub use crate::format::save::loaded::DamageWatch;
 use crate::format::save::ring_world::RingWorldTypes;
 use crate::format::{self, Format};
 use crate::message::Message;
@@ -37,6 +36,8 @@ use crate::ops::{OpError, Subject, SystemRadii};
 use crate::projections::galaxy::{
     BypassLink, GalaxyGraph, ProjectionError, StarClasses, SystemNode, Wayline, Waystation,
 };
+pub use crate::validate::unread::Looked;
+use crate::validate::unread::found;
 use crate::validate::{self, Issue, validate};
 use crate::views::{DocumentKind, ErrorKind, HistoryEntry, HistoryView, SgfError};
 use file::DiskStamp;
@@ -204,12 +205,19 @@ impl Session {
     /// Once the details are built, their cached overlap findings are appended too: a plain
     /// open validates before anything has read the details, so it never shows one.
     pub fn validate(&self) -> Vec<Issue> {
+        let mut issues = self.shown_issues();
+        let looked = Looked::so_far(&self.doc);
+        issues.extend(found(&self.doc, &self.graph, &issues, &looked));
+        validate::sort(&mut issues);
+        issues
+    }
+
+    /// The issues of the galaxy and of the details as far as they are built.
+    fn shown_issues(&self) -> Vec<Issue> {
         let mut issues = validate_document(&self.doc, &self.graph);
         if let Some(details) = self.details.get() {
             issues.extend(details.issues(&self.doc, &self.graph));
         }
-        issues.extend(validate::unread::found(&self.doc, &self.graph, &issues));
-        validate::sort(&mut issues);
         issues
     }
 
@@ -220,9 +228,22 @@ impl Session {
         self.validate().iter().filter_map(Issue::detail).collect()
     }
 
-    /// Notices what any copy of this session comes upon from now on that can't be read.
-    pub fn damage_watch(&self) -> DamageWatch {
-        DamageWatch::new(Arc::clone(self.doc.loaded()))
+    /// How much of the save has been looked through, for [`Self::damaged_since`].
+    pub fn looked(&self) -> Looked {
+        Looked::so_far(&self.doc)
+    }
+
+    /// Those of [`Self::damaged`] that this session or a copy of it came upon since `then`, and
+    /// that no issue named before.
+    pub fn damaged_since(&self, then: &Looked) -> Vec<String> {
+        let looked = self.looked();
+        if looked == *then {
+            return Vec::new();
+        }
+        let mut listed = self.shown_issues();
+        listed.extend(found(&self.doc, &self.graph, &listed, then));
+        let news = found(&self.doc, &self.graph, &listed, &looked);
+        news.iter().filter_map(Issue::detail).collect()
     }
 
     pub fn history(&self) -> HistoryView {

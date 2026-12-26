@@ -197,7 +197,11 @@ fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {
     op.check_kind(session.kind())?;
     check_read(session, &op)?;
     let (description, ops) = batch?;
-    let applied = apply_batch(session, description, ops.clone())?;
+    let mut plan = Plan::new();
+    let applied = match plan_whole(&mut plan, session, &ops)? {
+        true => plan.commit(session, op.clone(), description)?,
+        false => apply_batch(session, description, ops.clone())?,
+    };
     Ok(Applied {
         op,
         parts: ops,
@@ -212,6 +216,21 @@ pub(crate) fn plan_one(plan: &mut Plan, session: &Session, op: &Op) -> Result<Me
     let description = description.map_err(|e| relies::by_name(session, e))?;
     relies::check_planned(session, slice::from_ref(op), searched)?;
     Ok(description)
+}
+
+/// Plan in one all of `ops`, which one op is made of; `false`, with nothing planned, where the
+/// format doesn't write them so.
+pub(crate) fn plan_whole(plan: &mut Plan, session: &Session, ops: &[Op]) -> Result<bool, OpError> {
+    for op in ops {
+        check_read(session, op)?;
+    }
+    let (run, searched) = searched::during(|| session.format().write_run(plan, session, ops));
+    let Some((count, _)) = run.map_err(|e| relies::by_name(session, e))? else {
+        return Ok(false);
+    };
+    debug_assert_eq!(count, ops.len(), "all of them or none");
+    relies::check_planned(session, ops, searched)?;
+    Ok(true)
 }
 
 /// Apply together the members `ops`, what is left of a batch, goes on with that the format

@@ -15,6 +15,7 @@ use crate::message::Message;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError, Skip};
 use crate::validate::links::Table;
 
+pub use found::Looked;
 pub(crate) use found::found;
 pub(crate) use name::{entry, nebula, row, section, statement};
 

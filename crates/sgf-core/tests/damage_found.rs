@@ -84,6 +84,27 @@ fn a_row_a_refusal_names_is_an_issue_from_then_on() {
     }
 }
 
+/// Each goes by its kind in the game's words.
+#[test]
+fn a_row_no_page_shows_is_called_what_it_is() {
+    for (section, entry) in [
+        ("spy_networks", "Spy network #0"),
+        ("exhibits", "Exhibit #0"),
+        ("patron_relations", "Shroud Patron relation #0"),
+        ("pop_jobs", "Job #0"),
+        ("fleet_template", "Fleet template #0"),
+    ] {
+        let mut session = opened(|gamestate| spoil(gamestate, section, 0));
+        let refused = session.apply(delete(86)).expect_err("refused");
+        let said = format!("{entry} is damaged");
+        assert_eq!(
+            refused.to_string(),
+            format!("{said}, so this can't be done. See Issues.")
+        );
+        assert_eq!(unread(&session), [said]);
+    }
+}
+
 /// The table is read whole, so each of its rows that can't be read is known.
 #[test]
 fn every_damaged_row_of_the_table_is_listed_with_the_one_named() {
@@ -198,4 +219,54 @@ fn an_edit_of_a_damaged_entry_is_refused_by_its_name() {
         refusal(given),
         "Red Giant Empire #0 is damaged, so this can't be done. See Issues."
     );
+}
+
+/// A nebula is a section of its own, which the galaxy lists by its name.
+#[test]
+fn a_damaged_nebula_is_listed_once_after_an_edit() {
+    for (from, to) in [
+        ("radius=30\n", "radius=\n"),
+        ("{\n", "{\nspoilt==yes\n"),
+        ("galactic_object=166\n", "=166\n"),
+    ] {
+        let mut session = opened(|gamestate| {
+            let nebula = section(gamestate, "nebula");
+            let at = nebula.start + gamestate[nebula].find(from).expect("the text to rewrite");
+            gamestate.replace_range(at..at + from.len(), to);
+        });
+        let said = ["Yothmore Shroud is damaged"];
+        assert_eq!(unread(&session), said, "{to:?}");
+        let moved = Op::MoveSystem {
+            system: 1,
+            x: 200.0,
+            y: 0.0,
+        };
+        session.apply(moved).expect("the edit");
+        assert_eq!(unread(&session), said, "{to:?} after an edit");
+        assert_eq!(session.damaged().len(), 1, "{to:?}");
+    }
+}
+
+/// The galaxy lists a damaged system from the start, and an edit that looks through the systems
+/// comes upon it again.
+#[test]
+fn only_damage_that_was_not_listed_is_news() {
+    let mut session = opened(|gamestate| {
+        spoil(gamestate, "galactic_object", 1);
+        spoil(gamestate, "army", 0);
+        spoil(gamestate, "leaders", 234_881_082);
+    });
+    let listed = unread(&session);
+    assert_eq!(listed, ["Elgerot #1 is damaged"]);
+    let then = session.looked();
+    session.check_op(&Op::RemoveNebula { index: 1 });
+    assert_eq!(session.damaged_since(&then), [""; 0]);
+    assert_eq!(unread(&session), listed);
+
+    let army = "army 0: '=' after '=' at byte 13";
+    for (system, news) in [(121, vec![army]), (121, vec![])] {
+        let then = session.looked();
+        session.apply(delete(system)).expect_err("refused");
+        assert_eq!(session.damaged_since(&then), news);
+    }
 }

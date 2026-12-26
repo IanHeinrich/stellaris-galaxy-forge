@@ -23,7 +23,7 @@ pub(crate) fn entry(doc: &Document, g: &GalaxyGraph, skip: &Skip) -> Message {
         (keys::NEBULA, Some(at), _) => nebula(doc, g, usize::try_from(at).unwrap_or(usize::MAX)),
         (_, Some(id), Some(table)) => match u32::try_from(id) {
             Ok(id) => row(doc, g, table, id),
-            Err(_) => Message::new("validation.damaged.other").arg("id", id.to_string()),
+            Err(_) => Message::new(kind(table)).arg("id", id.to_string()),
         },
         _ => self::section(section),
     }
@@ -141,62 +141,79 @@ pub(crate) fn section(section: &str) -> Message {
     })
 }
 
-/// The message that calls a row of `table` by its id. The rows no edit names and no page shows
-/// share one.
+/// The message that calls a row of `table` by its id, each table's its own.
 const fn kind(table: Table) -> &'static str {
     match table {
+        Table::Agreement => "validation.damaged.agreement",
         Table::AmbientObject => "validation.damaged.ambient_object",
         Table::Army => "validation.damaged.army",
+        Table::Asset => "validation.damaged.asset",
         Table::Building => "validation.damaged.building",
         Table::Bypass => "validation.damaged.bypass",
         Table::Colony => "validation.damaged.colony",
         Table::CouncilPosition => "validation.damaged.council_position",
         Table::Country => "validation.damaged.empire",
+        Table::Debris => "validation.damaged.debris",
         Table::Deposit => "validation.damaged.deposit",
         Table::Design => "validation.damaged.design",
         Table::District => "validation.damaged.district",
+        Table::Exhibit => "validation.damaged.exhibit",
         Table::Federation => "validation.damaged.federation",
+        Table::FirstContact => "validation.damaged.first_contact",
         Table::Fleet => "validation.damaged.fleet",
+        Table::FleetTemplate => "validation.damaged.fleet_template",
+        Table::Focus => "validation.damaged.focus",
+        Table::Ideology => "validation.damaged.ideology",
         Table::Leader => "validation.damaged.leader",
         Table::Megastructure => "validation.damaged.megastructure",
-        Table::Planet => "validation.damaged.planet",
+        Table::Missile => "validation.damaged.missile",
+        Table::Mission => "validation.damaged.mission",
+        Table::Operation => "validation.damaged.operation",
         Table::OrbitalLine => "validation.damaged.orbital_line",
+        Table::PatronRelation => "validation.damaged.patron_relation",
+        Table::Planet => "validation.damaged.planet",
+        Table::Pop => "validation.damaged.pop",
+        Table::PopFaction => "validation.damaged.pop_faction",
         Table::PopGroup => "validation.damaged.pop_group",
-        Table::Queue | Table::QueueItem => "validation.damaged.queue",
+        Table::PopJob => "validation.damaged.pop_job",
+        Table::PsionicAura => "validation.damaged.psionic_aura",
+        Table::Queue => "validation.damaged.queue",
+        Table::QueueItem => "validation.damaged.queue_item",
+        Table::Resolution => "validation.damaged.resolution",
         Table::Rift => "validation.damaged.rift",
         Table::Sector => "validation.damaged.sector",
         Table::Ship => "validation.damaged.ship",
         Table::Site => "validation.damaged.site",
         Table::Situation => "validation.damaged.situation",
         Table::Species => "validation.damaged.species",
+        Table::SpyNetwork => "validation.damaged.spy_network",
         Table::Starbase => "validation.damaged.starbase",
+        Table::Storm => "validation.damaged.storm",
+        Table::StormField => "validation.damaged.storm_field",
+        Table::StrikeCraft => "validation.damaged.strike_craft",
         Table::System => "validation.damaged.system",
+        Table::TradeRoute => "validation.damaged.trade_route",
+        Table::Truce => "validation.damaged.truce",
         Table::War => "validation.damaged.war",
+        Table::WaystationNetwork => "validation.damaged.waystation_network",
         Table::Wormhole => "validation.damaged.wormhole",
-        Table::Zone | Table::ZoneSlot => "validation.damaged.zone",
-        Table::Agreement
-        | Table::Asset
-        | Table::Debris
-        | Table::Exhibit
-        | Table::FirstContact
-        | Table::FleetTemplate
-        | Table::Focus
-        | Table::Ideology
-        | Table::Missile
-        | Table::Mission
-        | Table::Operation
-        | Table::PatronRelation
-        | Table::Pop
-        | Table::PopFaction
-        | Table::PopJob
-        | Table::PsionicAura
-        | Table::Resolution
-        | Table::SpyNetwork
-        | Table::Storm
-        | Table::StormField
-        | Table::StrikeCraft
-        | Table::TradeRoute
-        | Table::Truce
-        | Table::WaystationNetwork => "validation.damaged.other",
+        Table::Zone => "validation.damaged.zone",
+        Table::ZoneSlot => "validation.damaged.zone_slot",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use super::kind;
+    use crate::message::Message;
+    use crate::validate::links::Table;
+
+    #[test]
+    fn no_two_tables_call_a_row_the_same() {
+        let called = |table| Message::new(kind(table)).arg("id", "0").to_string();
+        let names: BTreeSet<String> = Table::all().map(called).collect();
+        assert_eq!(names.len(), Table::all().count(), "{names:?}");
     }
 }

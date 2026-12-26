@@ -13,13 +13,47 @@ use crate::message::{Message, MessageArg};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::GalaxyGraph;
 use crate::scan::key_name;
-use crate::validate::links::Table;
+use crate::validate::links::{Table, Tables};
 
 const WHOLE: &str = "validation.entry_skipped.whole";
 
-/// The issues of all that is known to be unreadable now and that no issue of `listed` names, from
-/// what has been read so far.
-pub(crate) fn found(doc: &Document, g: &GalaxyGraph, listed: &[Issue]) -> Vec<Issue> {
+/// How much of a save something has looked through, which only grows.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Looked {
+    /// The tables whose rows were read.
+    rows: Tables,
+    /// The tables further in, which the scan of the section around them went through.
+    inner: Tables,
+    /// The sections that hold no table.
+    sections: bool,
+}
+
+impl Looked {
+    /// All of `doc` that has been looked through so far.
+    pub(crate) fn so_far(doc: &Document) -> Self {
+        let tables = |known: &dyn Fn(Table) -> bool| {
+            let known: Vec<Table> = Table::all().filter(|&table| known(table)).collect();
+            Tables::of(&known)
+        };
+        Self {
+            rows: tables(&|table| doc.loaded().has_read(table)),
+            inner: tables(&|table| {
+                let inner = table.inner();
+                inner.is_some_and(|(above, _)| doc.scanned_inner(above).is_some())
+            }),
+            sections: doc.loaded().has_read_sections(),
+        }
+    }
+}
+
+/// The issues of all that can't be read now in what was `looked` through, and that no issue of
+/// `listed` names.
+pub(crate) fn found(
+    doc: &Document,
+    g: &GalaxyGraph,
+    listed: &[Issue],
+    looked: &Looked,
+) -> Vec<Issue> {
     let mut issues: Vec<Issue> = Vec::new();
     let mut list = |found: Issue| {
         if !listed
@@ -30,10 +64,10 @@ pub(crate) fn found(doc: &Document, g: &GalaxyGraph, listed: &[Issue]) -> Vec<Is
             issues.push(found);
         }
     };
-    for (key, reason) in sections(doc) {
+    for (key, reason) in sections(doc, looked) {
         list(issue(WHOLE, section(&key), key.into_owned(), reason));
     }
-    for table in Table::all() {
+    for table in looked.rows.iter() {
         let Some(Ok(rows)) = doc.loaded().found_in(doc, table) else {
             continue;
         };
@@ -54,7 +88,7 @@ pub(crate) fn found(doc: &Document, g: &GalaxyGraph, listed: &[Issue]) -> Vec<Is
 }
 
 /// Each section that can't be read as a whole, by its key, and why.
-fn sections(doc: &Document) -> Vec<(Cow<'_, str>, Message)> {
+fn sections<'d>(doc: &'d Document, looked: &Looked) -> Vec<(Cow<'d, str>, Message)> {
     let mut found = Vec::new();
     for (section, stray) in doc.index().strays() {
         let key = key_name(doc.original(), section);
@@ -64,12 +98,13 @@ fn sections(doc: &Document) -> Vec<(Cow<'_, str>, Message)> {
         }
     }
     for table in Table::all() {
-        let scanned = table.inner().and_then(|(above, key)| {
+        let inner = table.inner().filter(|_| looked.inner.has(table));
+        let scanned = inner.and_then(|(above, key)| {
             let stray = doc.scanned_inner(above)?.stray(key)?;
             Some(stray.message())
         });
         let asked = match doc.loaded().found_in(doc, table) {
-            Some(Err(error)) => Some(error.reason()),
+            Some(Err(error)) if looked.rows.has(table) => Some(error.reason()),
             _ => None,
         };
         if let Some(reason) = scanned.or(asked) {
@@ -77,7 +112,9 @@ fn sections(doc: &Document) -> Vec<(Cow<'_, str>, Message)> {
         }
     }
     for (key, stmt) in doc.loaded().found_sections() {
-        if let Some(reason) = unread(doc, *stmt) {
+        if looked.sections
+            && let Some(reason) = unread(doc, *stmt)
+        {
             found.push((key.into(), reason));
         }
     }

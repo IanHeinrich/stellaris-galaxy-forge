@@ -26,7 +26,7 @@ pub struct Relies {
     takes: Tables,
     /// The tables it relies on for more than the names of what it takes away.
     tables: Tables,
-    /// The `nebula` sections.
+    /// The `nebula` sections, which name the systems it takes away.
     pub nebulae: bool,
     /// Where every system stands.
     pub places: bool,
@@ -146,9 +146,9 @@ impl Relies {
     }
 }
 
-/// Who stands in each nebula, for one that goes. The star and the clouds of a system that comes or
-/// goes are read by its writer, which refuses them itself.
-const MEMBERS: Relies = Relies::on(&[Table::System]).with_nebulae().with_places();
+/// Where its members go, for a nebula that is removed. The star and the clouds of a system that
+/// comes or goes are read by its writer, which refuses them itself.
+const MEMBERS: Relies = Relies::on(&[Table::System]).with_places();
 
 /// The lanes of the systems it names, each written at both ends. Which nebula a system stands in is
 /// not among what an edit relies on: the game writes saves that list one outside the nebula or

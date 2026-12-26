@@ -69,6 +69,55 @@ fn damage_a_refused_edit_finds_is_told_of_logged_and_listed() {
     assert_eq!(log.collect::<String>().matches(line).count(), 1);
 }
 
+/// The map lists the system from the start, and removing a nebula looks through the systems.
+#[test]
+fn damage_listed_already_is_not_told_of_or_logged_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("damaged.sav");
+    let save = archive::read_sav(SAMPLE_46).expect("read");
+    let mut text = String::from_utf8(save.gamestate).expect("text");
+    for (section, head) in [
+        ("army", "\n\t0=\n\t{\n"),
+        ("galactic_object", "\n\t1=\n\t{\n"),
+    ] {
+        let start = text
+            .find(&format!("\n{section}=\n{{"))
+            .expect("the section");
+        let at = start + text[start..].find(head).expect("the row") + head.len();
+        text.insert_str(at, "spoilt==yes\n");
+    }
+    archive::write_sav(&path, [text.as_bytes()].into_iter(), &save.meta).expect("write");
+
+    let w = webview();
+    start_in(w.app_handle(), dir.path().join("logs"), None);
+    let told = Arc::new(AtomicUsize::new(0));
+    let heard = Arc::clone(&told);
+    w.app_handle().listen_any(DAMAGE_FOUND_EVENT, move |_| {
+        heard.fetch_add(1, Ordering::SeqCst);
+    });
+    let logged = || {
+        let log = std::fs::read_dir(dir.path().join("logs")).expect("the log folder");
+        let log = log.map(|file| std::fs::read_to_string(file.unwrap().path()).unwrap());
+        let log = log.collect::<String>();
+        let damaged = log
+            .lines()
+            .filter_map(|line| line.split_once("Damaged save: "));
+        damaged.map(|(_, said)| said.to_owned()).collect::<Vec<_>>()
+    };
+    open(&w, &path);
+    assert_eq!(damaged(&w), ["Elgerot #1 is damaged"]);
+
+    let nebula = json!({ "op": { "type": "RemoveNebula", "index": 1 } });
+    let _ = invoke::<serde_json::Value>(&w, "check_op", nebula);
+    assert_eq!(told.load(Ordering::SeqCst), 0);
+    assert_eq!(logged(), [""; 0]);
+
+    let delete = json!({ "op": { "type": "DeleteSystem", "system": 121 } });
+    let _ = invoke::<EditResult>(&w, "apply_op", delete);
+    assert_eq!(told.load(Ordering::SeqCst), 1);
+    assert_eq!(logged(), ["army 0: '=' after '=' at byte 13"]);
+}
+
 fn damaged(w: &tauri::WebviewWindow<tauri::test::MockRuntime>) -> Vec<String> {
     let issues = invoke::<Vec<Issue>>(w, "get_issues", json!({})).expect("the issues");
     let damaged = issues

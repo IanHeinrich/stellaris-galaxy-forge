@@ -27,12 +27,12 @@ use crate::keys;
 use crate::message::{Message, MessageList};
 use crate::ops::relies::{unread_nebula, unread_row};
 use crate::ops::rules::nebula::{
-    Membership, Prospect, all_systems, decide_add, decide_membership, decide_move, decide_name,
-    decide_radius, decide_remove, prospective,
+    Membership, NebulaMove, Prospect, all_systems, decide_add, decide_membership, decide_move,
+    decide_name, decide_radius, decide_remove, prospective,
 };
 use crate::ops::rules::{named, with_clauses};
 use crate::ops::{Edit, Emitted, OpError, Plan, Subject, SystemMove};
-use crate::projections::galaxy::UnreadMembers;
+use crate::projections::galaxy::{Nebula, UnreadMembers};
 use crate::projections::name::looks_like_key;
 use crate::session::Session;
 use crate::validate::links::Table;
@@ -44,38 +44,59 @@ pub(crate) fn plan_move(
     x: f64,
     y: f64,
 ) -> Result<Message, OpError> {
-    let moved = decide_move(&s.graph, index, x, y)?;
-    let (x, y) = moved.to;
-    splice_coordinate(plan.edit_nebula(&s.doc, index)?, x, y)?;
-
     let mut prospective = prospective(&s.graph);
-    if let Some(patched) = &mut prospective[index] {
-        patched.x = x;
-        patched.y = y;
-        patched.unplaced.centre = None;
-    }
+    let moved = write_centre(plan, s, &mut prospective, (index, x, y))?;
     let changes = decide_membership(&s.graph, &prospective, &all_systems(&s.graph))?;
     write_membership(plan, s, &changes, None)?;
     Ok(moved.describe())
 }
 
-/// Keep the member lists in step with `moves`: a member that lands outside its nebula's
-/// radius leaves it, and a system joins the nearest cloud its new position falls in.
+/// Write the centre of the `index`th nebula, and put it at (x, y) in `prospective` too.
+fn write_centre(
+    plan: &mut Plan,
+    s: &Session,
+    prospective: &mut [Option<Nebula>],
+    (index, x, y): (usize, f64, f64),
+) -> Result<NebulaMove, OpError> {
+    let moved = decide_move(&s.graph, index, x, y)?;
+    let (x, y) = moved.to;
+    splice_coordinate(plan.edit_nebula(&s.doc, index)?, x, y)?;
+    if let Some(patched) = &mut prospective[index] {
+        patched.x = x;
+        patched.y = y;
+        patched.unplaced.centre = None;
+    }
+    Ok(moved)
+}
+
+/// Keep the member lists in step with `moves` and with `nebulae`, each moved to the centre it
+/// comes with: a member that lands outside its nebula's radius leaves it, and a system joins the
+/// nearest cloud its new position falls in. Only a nebula that moves changes what holds the systems
+/// that stay.
 pub(crate) fn plan_membership(
     plan: &mut Plan,
     s: &Session,
     moves: &[SystemMove],
+    nebulae: &[(usize, f64, f64)],
 ) -> Result<Vec<Membership>, OpError> {
-    let mut subjects: Vec<Prospect> = moves
-        .iter()
-        .map(|m| Prospect {
-            id: m.system,
-            x: m.x,
-            y: m.y,
-        })
+    let mut prospective = prospective(&s.graph);
+    for &nebula in nebulae {
+        write_centre(plan, s, &mut prospective, nebula)?;
+    }
+    let staying = match nebulae {
+        [] => Vec::new(),
+        _ => all_systems(&s.graph),
+    };
+    let moving = moves.iter().map(|m| Prospect {
+        id: m.system,
+        x: m.x,
+        y: m.y,
+    });
+    let subjects: BTreeMap<u32, Prospect> = (staying.into_iter().chain(moving))
+        .map(|subject| (subject.id, subject))
         .collect();
-    subjects.sort_by_key(|p| p.id);
-    let changes = decide_membership(&s.graph, &prospective(&s.graph), &subjects)?;
+    let subjects: Vec<Prospect> = subjects.into_values().collect();
+    let changes = decide_membership(&s.graph, &prospective, &subjects)?;
     write_membership(plan, s, &changes, None)?;
     Ok(changes)
 }
@@ -84,8 +105,10 @@ pub(crate) fn plan_membership(
 /// is adding, whose members go into its own text, or the one it is erasing, whose lines
 /// go with it. A system that enters its first nebula or leaves its last gets or loses its
 /// footprint, counting every section that lists it, since a hand-edited save can list one
-/// system in two. One whose member lines can't be read may list it too, and then nothing is
-/// taken from it.
+/// system in two. One with a member line that can't be read may list it too, so an edit that would
+/// take a footprint such a line may stand for is refused. That line stays as it is and counts for
+/// no member, so a system it does stand for gets a second line of its own from the first edit that
+/// finds it nearest that nebula.
 fn write_membership(
     plan: &mut Plan,
     s: &Session,

@@ -49,7 +49,7 @@ pub(crate) fn plan_swap(
             retarget_entries(plan.edit(&s.doc, id)?, &renamed)?;
         }
     }
-    let membership = plan_membership(plan, s, &swap.moves)?;
+    let membership = plan_membership(plan, s, &swap.moves, &[])?;
     Ok(with_clauses(
         swap.describe(),
         describe_membership(&s.graph, &membership, true),
