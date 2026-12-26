@@ -5,7 +5,7 @@ import type { BodyPlacement, Ring } from "../../../lib/details/orbits";
 import type { Camera } from "../../Camera";
 import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
 import { drawnDisc, onBodyModels, ringGroups } from "../geometry";
-import { overlaps, plateScaleAt, ringReach, type LabelBox } from "./labelSlots";
+import { overlaps, plateScaleAt, ringReach, type Box } from "./labelSlots";
 import { standTag, TagCache, tagBox } from "./plate";
 import type { SystemLayer } from "./SystemLayer";
 
@@ -32,7 +32,7 @@ interface Disc {
   r: number;
 }
 
-function covers(box: LabelBox, disc: Disc): boolean {
+function covers(box: Box, disc: Disc): boolean {
   const nx = Math.max(box.x, Math.min(disc.x, box.x + box.w));
   const ny = Math.max(box.y, Math.min(disc.y, box.y + box.h));
   return Math.hypot(disc.x - nx, disc.y - ny) < disc.r;
@@ -67,7 +67,7 @@ export class RadiiLayer implements SystemLayer {
   /** The bodies with a readout, in layout order. */
   private ringed: BodyPlacement[] = [];
   private moons = new Set<number>();
-  /** Each shown ring's plate, by the ring's first body. */
+  /** Each ring's plate, by the ring's first body, kept while the body has a ring. */
   private readonly tags = new TagCache<number>(this.container);
   private cam: Camera | null = null;
   private drawnRev = -1;
@@ -84,11 +84,11 @@ export class RadiiLayer implements SystemLayer {
     this.bodies = ctx.bodies;
     this.shown = ctx.sceneLayers.orbitRadii;
     this.fitRadius = ctx.layout.fitRadius;
-    this.tags.clear();
     const drawn = new Set(ctx.bodies.flatMap((b) => (b.readout ? [b.placement.id] : [])));
     this.ringed = ctx.sceneLayers.orbitRadii
       ? ctx.layout.bodies.filter((b) => drawn.has(b.id))
       : [];
+    this.tags.keep(new Set(this.ringed.map((b) => b.id)));
     this.moons = new Set(ctx.bodies.flatMap((b) => (b.moon ? [b.placement.id] : [])));
     this.drawnRev = -1;
     this.place();
@@ -113,12 +113,12 @@ export class RadiiLayer implements SystemLayer {
     this.drawnRev = cam.rev;
     this.tags.hideAll();
     const k = plateScaleAt(cam, this.fitRadius);
-    const placed: LabelBox[] = [];
+    const placed: Box[] = [];
     const discs: Disc[] = this.bodies.map(({ placement: { x, y, disc }, look }) => {
       const at = cam.worldToScreen(x, y);
       return { x: at.x, y: at.y, r: ringReach(drawnDisc(disc, cam.scale, look) * cam.scale) };
     });
-    const clear = (box: LabelBox) =>
+    const clear = (box: Box) =>
       !placed.some((other) => overlaps(box, other)) && !discs.some((disc) => covers(box, disc));
     for (const { id, ring, moon, span } of this.groups(1 / cam.scale)) {
       const r = ring.radius * cam.scale;
@@ -127,7 +127,7 @@ export class RadiiLayer implements SystemLayer {
       if (!tag) continue;
       const centre = cam.worldToScreen(ring.cx, ring.cy);
       const at = (a: number) =>
-        tagBox(id, tag, centre.x + r * Math.cos(a), centre.y + r * Math.sin(a), k);
+        tagBox(tag, centre.x + r * Math.cos(a), centre.y + r * Math.sin(a), k);
       const box = SLIDES.map((off) => at(LABEL_ANGLE + off)).find(clear);
       if (!box) continue;
       placed.push(box);

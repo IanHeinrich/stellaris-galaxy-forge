@@ -8,8 +8,9 @@ import type { Tip } from "../../layers/details/Hover";
 import type { ResourceReach } from "../../layers/details/resources";
 import { shownModel } from "../geometry";
 import { plateUnder, type SceneTarget } from "../picking";
-import type { SceneStructure } from "../structures";
+import type { SceneStructure } from "../structures/structure";
 import { LabelRow } from "./labelRow";
+import type { SceneLabel } from "./labelSlots";
 import {
   drawPlate,
   drawResources,
@@ -55,16 +56,8 @@ export interface StructurePlatePick {
 export const BASE_OUTPUT_LINE: MessageKey = "map.system.structure_base_output";
 
 /** A structure that stands on no body: its block alone, slotted with the bodies' plates. */
-export interface StructureLabel {
+export interface StructureLabel extends SceneLabel {
   block: StructureBlock;
-  holder: Container;
-}
-
-/** Where a lone structure's label takes part in the slotting: below every wormhole's. */
-const STRUCTURE_SLOTS = -1_000_000;
-
-export function structureSlot(index: number): number {
-  return STRUCTURE_SLOTS - index;
 }
 
 /** Whether `a` and `b` show the same structure plates and rows, wherever each stands. */
@@ -144,7 +137,7 @@ export function makeStructureLabel(
     return null;
   }
   block.layout(block.w, 0);
-  return { block, holder };
+  return { block, holder, scale: 1, w: block.w, h: block.h };
 }
 
 /** Points each lone structure's label at its structure in `structures`; whether any moved. */

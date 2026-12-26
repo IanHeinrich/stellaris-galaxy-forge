@@ -13,6 +13,7 @@ import type {
   SaveIssuesAnswer,
 } from "../fileSessionStore";
 import { commitTyped, editsSettled } from "../editor/editQueue";
+import { useLayoutStore } from "../app/layoutStore";
 import { issueKey, issuesDocument, newIssues, showIssues, useIssuesStore } from "../issuesStore";
 import { stillSo } from "../questionStore";
 import { useKnownProblemsStore } from "./knownProblemsStore";
@@ -91,7 +92,7 @@ export async function confirmIssues(
   const count = unresolved.length;
   const answer = await stillSo(
     new Promise<SaveIssuesAnswer>((resolve) => {
-      setState({ saveIssuesPrompt: { count, issues: listed(unresolved), resolve } });
+      setState({ saveIssuesPrompt: { count, issues: unresolved, resolve } });
     }),
   );
   if (answer === "save") {
@@ -99,6 +100,9 @@ export async function confirmIssues(
     return true;
   }
   if (answer === "review") {
+    // The player may be on the way out of the document from one of these, which cover the tab.
+    useLayoutStore.getState().hideOpenDialog();
+    useLayoutStore.getState().hideScenarioDialog();
     showIssues(all ? "all" : "new");
     setState({ pausedSave: { count, keys, resume } });
   }
@@ -242,13 +246,17 @@ export function confirmCopy(session: SessionApi, findings: Issue[]): Promise<boo
 }
 
 /** How many findings a prompt spells out before it counts the rest. */
-const LISTED = 3;
+export const LISTED = 3;
 
 /** What `findings` say, a line each. */
 function listed(findings: AppIssue[]): string {
   const lines = findings.slice(0, LISTED).map(issueMessage);
-  const more = findings.length - LISTED;
-  return [...lines, ...(more > 0 ? [t("status.links.more", { n: more })] : [])].join("\n");
+  return [...lines, ...moreThanListed(findings.length)].join("\n");
+}
+
+/** The line that counts what a prompt over `n` findings leaves out, or none. */
+export function moreThanListed(n: number): string[] {
+  return n > LISTED ? [t("status.links.more", { n: n - LISTED })] : [];
 }
 
 type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "more" | "args"> &

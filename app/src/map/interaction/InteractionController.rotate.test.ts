@@ -13,7 +13,7 @@ import { applyOp } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useToolStore } from "../../store/toolStore";
-import type { DragState, MapLayer } from "../layers/MapLayer";
+import type { DragState } from "../drawnPositions";
 import { rotateGizmo } from "../rotateGizmo";
 import { installControllerHooks, key, mapOver } from "./controllerHarness";
 
@@ -41,8 +41,8 @@ function selected(selection: number[], systems = SYSTEMS) {
     });
   vi.mocked(cutLanes).mockReset().mockResolvedValue(true);
   const drags: Array<DragState | null> = [];
-  const layer = { setDragState: (d: DragState | null) => drags.push(d) } as unknown as MapLayer;
-  const { cam, surface, positions } = mapOver(systems, [layer]);
+  const { cam, surface, positions } = mapOver(systems);
+  positions.onDrag(() => drags.push(positions.drag));
   useEditorStore.setState({ selection });
   const all = { selection: [1, 2, 3], rotatePivot: null };
   const gizmo = rotateGizmo(useGalaxyStore.getState().systems, all, cam, positions.at)!;

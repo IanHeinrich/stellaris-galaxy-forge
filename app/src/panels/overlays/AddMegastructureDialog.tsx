@@ -3,6 +3,7 @@ import {
   NO_MEGASTRUCTURE_FITS,
   READING_FITS,
   addLabel,
+  entryHeading,
   fitsUnread,
   footerLine,
   ownerLine,
@@ -40,6 +41,7 @@ import {
 } from "../../lib/megastructures/megastructurePreview";
 import { documentCapabilities } from "../../lib/capabilities";
 import { templateName } from "../../lib/names";
+import { failed, WAITING } from "../../lib/read";
 import { useSystemNames } from "../../store/browserRows";
 import { useT, useTextMemo } from "../../store/app/languageStore";
 import { useDetailsStore } from "../../store/detailsStore";
@@ -53,15 +55,16 @@ import {
 import { useOpCheckStore } from "../../store/app/opCheckStore";
 import { useSystemBodyNames } from "../useBodyName";
 import { useNamed } from "../useNamed";
-import {
-  MegastructureList,
-  MegastructurePreviewPane,
-  MegastructureStages,
-} from "./MegastructureBrowser";
+import { BrowseDialog } from "../browseDialog/BrowseDialog";
+import { useHeadingTree } from "../browseDialog/useHeadingTree";
+import { WindowFoot } from "../browseDialog/WindowFoot";
+import { ReadLine } from "../ReadLine";
+import { AddRow, WhereField } from "./AddParts";
 import { HostMoonsPicks } from "./HostMoonsPicks";
-import { PlaceDialog } from "./PlaceDialog";
+import { MegastructureDetail, MegastructureStages } from "./MegastructureParts";
 import { PlanetChangePicks } from "./PlanetChangePicks";
 import { RingWorldPicks } from "./RingWorldPicks";
+import "../panels.css";
 import "./overlays.css";
 
 const NO_KEYS: readonly string[] = [];
@@ -79,7 +82,7 @@ function ringPreview(
     : preview;
 }
 
-/** The Add megastructure dialog, while the system view's menu has asked for it. */
+/** The Add megastructure window, while the system view's menu has asked for it. */
 export function AddMegastructureDialog() {
   const prompt = useMegastructureAddStore((s) => s.prompt);
   return prompt === null ? null : <AddMegastructureForm prompt={prompt} />;
@@ -87,8 +90,8 @@ export function AddMegastructureDialog() {
 
 /**
  * Adds a megastructure where the system view's menu was opened: a megastructure picked from the
- * list, one of its stages from the tiles beside it, shown in the preview. It goes to the system's
- * owner, as the game gives it on load.
+ * list and one of its stages from the tiles beside it, with what that stage is and does. It goes to
+ * the system's owner, as the game gives it on load.
  */
 function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   const t = useT();
@@ -125,8 +128,16 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   );
   const [picked, setPicked] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const visible = useMemo(() => matchingEntries(entries, query), [entries, query]);
+  const { tree, inGroup } = useHeadingTree(
+    t("overlays.megastructure.groups"),
+    matchingEntries(entries, ""),
+    entryHeading,
+  );
+  const visible = matchingEntries(entries, query).filter(inGroup);
+  const byKey = new Map(visible.map((entry) => [entry.key, entry]));
   const found = selectedStage(entries, visible, picked, spot, last);
+  // What the window opened on is a pick from then on: a reload that loses it picks no other.
+  if (picked === null && found !== null) setPicked(found.stage.key);
   const text = useGameTexts(
     found === null
       ? NO_KEYS
@@ -188,100 +199,123 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
     else void add(found.stage.variant, found.stage.key);
   };
 
-  return (
-    <PlaceDialog
-      title={t("overlays.megastructure.title", { system: systemName })}
-      where={where}
-      addLabel={
-        found === null ? t("overlays.megastructure.add") : addLabel(found.stage, found.chain)
-      }
-      addable={addable}
-      onCancel={cancel}
-      onConfirm={confirm}
-    >
-      {form.owner && (
-        <div className="field">
-          <span>{t("overlays.megastructure.owner")}</span>
-          <output>
-            {owning.name} <span className="muted">{owning.note}</span>
-          </output>
-        </div>
+  const stagePicks = ({ entry, stage }: NonNullable<typeof found>) => (
+    <>
+      <MegastructureStages
+        entry={entry}
+        types={types}
+        culture={culture}
+        current={stage.key}
+        onSelect={setPicked}
+        onConfirm={confirm}
+      />
+      {size !== null && (ring || entry.sizes.length > 1) && (
+        <RingWorldPicks sizes={entry.sizes} size={size} ring={ring} clearBlocked={clearBlocked} />
       )}
-      {fits === null && fitsError === null ? (
-        <div className="megastructure-add-loading" role="status" aria-busy="true">
-          <span className="spinner" aria-hidden="true" />
-          {t(READING_FITS)}
-        </div>
-      ) : entries.length === 0 ? (
-        <div className="field">
-          <span>{t("overlays.megastructure.type")}</span>
-          <output className="muted">
-            {fitsError !== null ? fitsUnread(fitsError) : t(NO_MEGASTRUCTURE_FITS)}
-          </output>
-        </div>
-      ) : (
-        <div className="megastructure-add-browse">
-          <MegastructureList
-            entries={visible}
-            current={found?.entry ?? null}
-            query={query}
-            onQuery={setQuery}
-            onSelect={(entry) => setPicked(entryDefault(entry))}
-            onConfirm={confirm}
-          />
-          {found === null ? (
-            <div className="muted">{t("overlays.megastructure.no_match")}</div>
-          ) : (
-            <div className="megastructure-add-middle">
-              <MegastructureStages
-                entry={found.entry}
-                types={types}
-                culture={culture}
-                current={found.stage.key}
-                onSelect={setPicked}
-                onConfirm={confirm}
-              />
-              {size !== null && (ring || found.entry.sizes.length > 1) && (
-                <RingWorldPicks
-                  sizes={found.entry.sizes}
-                  size={size}
-                  ring={ring}
-                  clearBlocked={clearBlocked}
-                />
+      {planetChange !== null && (
+        <PlanetChangePicks change={planetChange} planetClass={spotClass} names={names} />
+      )}
+      {moonsChoice !== null && <HostMoonsPicks kind={stage.variant} choice={moonsChoice} />}
+    </>
+  );
+  const fitsLine = (
+    <ReadLine
+      read={fitsError === null ? WAITING : failed(fitsError)}
+      waiting={t(READING_FITS)}
+      failed={fitsUnread}
+      onRetry={() => void loadFits(generation)}
+    />
+  );
+  const unread =
+    fits === null
+      ? fitsLine
+      : entries.length === 0 && <span className="muted">{t(NO_MEGASTRUCTURE_FITS)}</span>;
+
+  return (
+    <BrowseDialog
+      title={t("overlays.megastructure.title", { system: systemName })}
+      className="megastructure-window"
+      onClose={cancel}
+      searchLabel={t("overlays.megastructure.filter")}
+      query={query}
+      onQuery={setQuery}
+      hint={fits !== null && fitsError !== null ? fitsLine : undefined}
+      tree={tree}
+      keys={[...byKey.keys()]}
+      rows={{
+        label: t("overlays.megastructure.list"),
+        idPrefix: "megastructure-row-",
+        rowClassName: "add-row",
+        heading: (key) => entryHeading(byKey.get(key)!),
+        none: t("overlays.megastructure.no_match"),
+        renderRow: (key) => {
+          const { portrait, label, category, summary } = byKey.get(key)!;
+          return (
+            <AddRow portrait={portrait} name={label}>
+              {category !== null && (
+                <span className="add-category muted" title={category}>
+                  {category}
+                </span>
               )}
-              {planetChange !== null && (
-                <PlanetChangePicks change={planetChange} planetClass={spotClass} names={names} />
-              )}
-              {moonsChoice !== null && (
-                <HostMoonsPicks kind={found.stage.variant} choice={moonsChoice} />
-              )}
+              <span className="add-summary muted">{summary}</span>
+            </AddRow>
+          );
+        },
+      }}
+      unread={unread}
+      highlighted={found?.entry.key ?? null}
+      onHighlight={(key) => {
+        const entry = key === null ? undefined : byKey.get(key);
+        if (entry !== undefined) setPicked(entryDefault(entry));
+      }}
+      onChoose={confirm}
+      detail={
+        <MegastructureDetail
+          preview={
+            found === null
+              ? null
+              : ringPreview(
+                  megastructurePreview(
+                    found.stage,
+                    found.chain,
+                    found.entry,
+                    type,
+                    names,
+                    icons,
+                    text,
+                  ),
+                  found.stage,
+                )
+          }
+          type={type}
+          culture={culture}
+        >
+          {found === null
+            ? !unread && <div className="muted">{t("overlays.megastructure.none_selected")}</div>
+            : stagePicks(found)}
+          <WhereField where={where} />
+          {form.owner && (
+            <div className="field">
+              <span>{t("overlays.megastructure.owner")}</span>
+              <output>
+                {owning.name} <span className="muted">{owning.note}</span>
+              </output>
             </div>
           )}
-          {found !== null && (
-            <MegastructurePreviewPane
-              preview={ringPreview(
-                megastructurePreview(
-                  found.stage,
-                  found.chain,
-                  found.entry,
-                  type,
-                  names,
-                  icons,
-                  text,
-                ),
-                found.stage,
-              )}
-              type={type}
-              culture={culture}
-            />
-          )}
-        </div>
-      )}
-      {clears && clearing !== null ? (
-        <div className="megastructure-add-refusal">{clearingWarning(clearing, nameOf)}</div>
-      ) : (
-        footer !== "" && <div className="muted">{footer}</div>
-      )}
-    </PlaceDialog>
+        </MegastructureDetail>
+      }
+      foot={
+        <WindowFoot
+          note={clears && clearing !== null ? clearingWarning(clearing, nameOf) : footer}
+          noteClassName={clears ? "warn" : undefined}
+          action={
+            found === null ? t("overlays.megastructure.add") : addLabel(found.stage, found.chain)
+          }
+          disabled={!addable}
+          onCancel={cancel}
+          onAct={confirm}
+        />
+      }
+    />
   );
 }

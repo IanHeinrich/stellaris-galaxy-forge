@@ -1,6 +1,10 @@
 import { BitmapText, type Container, DOMAdapter, type Graphics, Texture } from "pixi.js";
+import type { Pt } from "../../lib/geometry/pt";
 import { Camera } from "../Camera";
+import type { DragState } from "../drawnPositions";
+import type { MoveGhost } from "../moveGhosts";
 import { EMPTY_CONTEXT } from "../RenderContext";
+import { hoverAnswer, type Tip } from "./hoverMarks";
 import type { MapLayer } from "./MapLayer";
 
 export { mapContext, mapNode } from "./contextFixture";
@@ -16,6 +20,16 @@ export function viewport(layer: MapLayer, scale: number, at = { x: 0, y: 0 }): v
   layer.onViewport(cam, EMPTY_CONTEXT);
 }
 
+/** What `mark` says under the pointer, if anything. */
+export function tipOf(mark: Container | undefined): Tip | null {
+  return (mark && hoverAnswer(mark)?.tip()) ?? null;
+}
+
+/** A move drag of `ghosts`, for `DrawnPositions.setDrag`. */
+export function dragOf(...ghosts: MoveGhost[]): DragState {
+  return { ghosts, byId: new Map(ghosts.map((ghost) => [ghost.id, ghost])), turn: null };
+}
+
 /** One fill or stroke a graphics has recorded, read out of PixiJS's own instruction list. */
 export interface DrawOp {
   action: string;
@@ -28,6 +42,8 @@ export interface DrawOp {
   steps: string[];
   /** One `[ax, ay, bx, by, …]` per straight the path lays down. */
   segments: number[][];
+  /** Every point a straight runs to and every centre a circle or arc is drawn about. */
+  points: Pt[];
 }
 
 interface PathStep {
@@ -39,6 +55,9 @@ interface DrawData {
   style?: { color?: number; alpha?: number; width?: number; pixelLine?: boolean };
   path?: { instructions: PathStep[] };
 }
+
+/** The path steps whose first two numbers are a point. */
+const POINTED = new Set(["moveTo", "lineTo", "circle", "arc"]);
 
 /** What the graphics has been told to draw, in order. */
 export function drawOps(graphics: Graphics): DrawOp[] {
@@ -59,6 +78,9 @@ export function drawOps(graphics: Graphics): DrawOp[] {
       pixelLine: style?.pixelLine,
       steps: steps.map((step) => step.action),
       segments,
+      points: steps.flatMap(({ action, data: [x, y] }) =>
+        POINTED.has(action) ? [{ x: x as number, y: y as number }] : [],
+      ),
     };
   });
 }

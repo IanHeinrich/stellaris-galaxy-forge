@@ -60,7 +60,7 @@ export function lastDrawn(
 export function drawnBrowseKeys(): (e: unknown) => void {
   return lastDrawn(
     ({ type, props }) =>
-      type === "div" && typeof props.onKeyDown === "function" && props.role === undefined,
+      (type as { name?: string }).name === "Dialog" && typeof props.onKeyDown === "function",
     "the browse dialog's key handler",
   ).onKeyDown as never;
 }

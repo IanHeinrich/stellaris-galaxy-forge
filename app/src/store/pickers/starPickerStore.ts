@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { Pt } from "../../lib/geometry/pt";
 import { useGeneratorStore } from "../gameData/generatorStore";
+import { hasGameData, useGameDataStore } from "../gameDataStore";
 
 /** The stars the star picker lists. */
 export type StarOffer =
@@ -34,12 +35,14 @@ export interface StarPickerState {
   /** Opens the picker on `highlighted`, with no search and every group listed. */
   open(picking: StarPicking, highlighted?: string | null): void;
   close(): void;
+  /** The game data changed: an open picker keeps its star, and closes where there is none left. */
+  noteGameData(): void;
   setQuery(query: string): void;
   setGroup(group: string | null): void;
   highlight(key: string | null): void;
 }
 
-export const useStarPickerStore = create<StarPickerState>((set) => ({
+export const useStarPickerStore = create<StarPickerState>((set, get) => ({
   picking: null,
   query: "",
   group: null,
@@ -52,6 +55,13 @@ export const useStarPickerStore = create<StarPickerState>((set) => ({
     }
   },
   close: () => set({ picking: null }),
+  noteGameData() {
+    const { picking, close } = get();
+    if (picking === null) return;
+    if (!hasGameData(useGameDataStore.getState())) close();
+    else if (picking.kind === "add" || (picking.kind === "one" && picking.offer.kind === "rolled"))
+      useGeneratorStore.getState().refreshPicks();
+  },
   setQuery: (query) => set({ query }),
   setGroup: (group) => set({ group }),
   highlight: (highlighted) => set({ highlighted }),

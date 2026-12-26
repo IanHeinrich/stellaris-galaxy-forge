@@ -33,7 +33,7 @@ function saveSettled({ getState, subscribe }: SessionApi): Promise<void> {
 
 /** The question everything that leaves the open document asks while it has unsaved changes. */
 export function leaveActions(session: SessionApi): LeaveActions {
-  const { getState } = session;
+  const { getState, setState } = session;
 
   function askLeave(): Promise<"discard" | "save" | null> {
     const save = getState().path === null ? "status.leave.save_as" : "status.leave.save";
@@ -44,6 +44,25 @@ export function leaveActions(session: SessionApi): LeaveActions {
         { answer: "discard", label: t("status.leave.discard") },
         { answer: "save", label: t(save) },
       ],
+    });
+  }
+
+  /** Saves, and says why where that failed: the player is looking at the way out, not the status bar. */
+  async function saveOnTheWay(): Promise<void> {
+    const { saveError: standing } = getState();
+    setState({ saveError: null });
+    await getState().save();
+    const { saveError, dirty } = getState();
+    if (saveError === null) {
+      // It was never written, so the failure before it stands.
+      if (dirty) setState({ saveError: standing });
+      return;
+    }
+    await ask({
+      title: t("status.leave.not_saved", { name: documentName(getState()) }),
+      text: [saveError],
+      cancel: null,
+      answers: [{ answer: "ok", label: t("chrome.known_problems.ok") }],
     });
   }
 
@@ -72,7 +91,7 @@ export function leaveActions(session: SessionApi): LeaveActions {
           leaving.without = mark;
           continue;
         }
-        if (getState().dirty) await getState().save();
+        if (getState().dirty) await saveOnTheWay();
         saved = true;
       }
     },

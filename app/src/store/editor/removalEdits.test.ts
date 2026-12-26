@@ -13,6 +13,11 @@ import { detail } from "../../test/builders";
 import { askedTexts, questions } from "../../test/questions";
 
 const effects = { focusSearch: vi.fn(), browseInitializers: vi.fn() };
+/** What the core calls the system it deletes, which has a name of the install's: id and all. */
+const WITH_LANES = {
+  join: "and" as const,
+  items: [msg("core.entity_hash.system", { id: "1" }), msg("counts.lane", { n: 4 })],
+};
 const REFUSAL = "system 1 cannot be deleted: it has an owner, and that hasn't been tested in game";
 
 /** The fixture save as one whose own systems can be deleted, or as one too old for that. */
@@ -34,9 +39,7 @@ describe("deleting a system the save already had", () => {
   });
 
   it("asks the core once and then the user, and sends one DeleteSystem", async () => {
-    mockedIpc.describeOp.mockResolvedValueOnce(
-      msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
-    );
+    mockedIpc.describeOp.mockResolvedValueOnce(msg("ops.deleted", { what: WITH_LANES }));
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: CUT, removed: [1], renumbered: [[1, null]] } }),
     );
@@ -58,7 +61,7 @@ describe("deleting a system the save already had", () => {
   it("puts what goes with the system in the question the core describes", async () => {
     mockedIpc.describeOp.mockResolvedValueOnce(
       msg("ops.with", {
-        edit: msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
+        edit: msg("ops.deleted", { what: WITH_LANES }),
         what: "2 colonies, 3 starbases and 5 fleets",
       }),
     );
@@ -85,9 +88,7 @@ describe("deleting a system the save already had", () => {
   });
 
   it("comes back with its lanes on undo", async () => {
-    mockedIpc.describeOp.mockResolvedValueOnce(
-      msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
-    );
+    mockedIpc.describeOp.mockResolvedValueOnce(msg("ops.deleted", { what: WITH_LANES }));
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: CUT, removed: [1], renumbered: [[1, null]] } }),
     );
@@ -127,9 +128,7 @@ describe("deleting a system the save already had", () => {
   });
 
   it("sends nothing when declined", async () => {
-    mockedIpc.describeOp.mockResolvedValueOnce(
-      msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
-    );
+    mockedIpc.describeOp.mockResolvedValueOnce(msg("ops.deleted", { what: WITH_LANES }));
     questions.mockReturnValueOnce(null);
 
     expect(await removeSystems([1])).toBe(false);

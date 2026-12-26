@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { MessageKey } from "../../lib/i18n";
 import { groupInitializers, modRefs } from "../../lib/initializer/initializerGroups";
 import {
@@ -13,6 +13,7 @@ import { useT, useTextMemo } from "../../store/app/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { FilterField } from "../parts";
 import { ESCAPE } from "../keys";
+import { usePlacedBeside } from "../overlays/usePlacedBeside";
 import { useOutsidePress } from "../useOutsidePress";
 import "./chrome.css";
 import type { Pressed } from "./layerState";
@@ -24,8 +25,11 @@ import "../panels.css";
 /** What the legend flyout and the chevron that opens it are called. */
 export const LEGEND_LABEL: MessageKey = "chrome.legend.label";
 
-/** The gap the flyout keeps from the menu it hangs beside and from the window's edges. */
+/** The gap the flyout keeps from the menu it stands beside. */
 const FLYOUT_GAP = 6;
+
+/** The Layers menu, which the flyout never covers. */
+const MENU = ".menu-pop";
 
 function KeyRow({ count, hidden }: { count: InitializerCount; hidden: boolean }) {
   const toggleInitializer = useMapChromeStore((s) => s.toggleInitializer);
@@ -56,43 +60,6 @@ function GroupRow({ label, keys }: { label: string; keys: string[] }) {
 }
 
 /**
- * Puts the flyout beside the menu, level with the row it belongs to, or under that row when the
- * window has no room to its right. Laid out before the paint, so it never shows anywhere else,
- * and again whenever the window, the anchor row or the flyout's own content moves under it.
- */
-function useFlyoutPlace(anchor: RefObject<HTMLDivElement | null>) {
-  const self = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const node = self.current;
-    const parent = node?.parentElement;
-    if (!node || !parent) return;
-    const place = () => {
-      const row = anchor.current?.getBoundingClientRect();
-      const pane = parent.getBoundingClientRect();
-      if (!row) return;
-      const box = node.getBoundingClientRect();
-      const below = pane.right + FLYOUT_GAP + box.width > window.innerWidth - FLYOUT_GAP;
-      const top = below ? row.bottom - pane.top : row.top - pane.top;
-      const lowest = window.innerHeight - FLYOUT_GAP - box.height - pane.top;
-      node.style.left = `${below ? 0 : pane.width + FLYOUT_GAP}px`;
-      node.style.top = `${Math.max(FLYOUT_GAP - pane.top, Math.min(top, lowest))}px`;
-    };
-    place();
-    const body = parent.querySelector<HTMLElement>(".menu-body");
-    const resize = new ResizeObserver(place);
-    resize.observe(node);
-    window.addEventListener("resize", place);
-    body?.addEventListener("scroll", place);
-    return () => {
-      resize.disconnect();
-      window.removeEventListener("resize", place);
-      body?.removeEventListener("scroll", place);
-    };
-  }, [anchor]);
-  return self;
-}
-
-/**
  * The initializers legend, beside the menu rather than in it: every key in the document with
  * its count, each hiding the label of the systems that carry it and dimming their stars.
  * Grouped as the loaded game data groups them, flat and most used first without it, and
@@ -115,7 +82,22 @@ export function InitializerLegend({
   const initializers = valueOf(read);
   const summary = useGameDataStore((s) => s.summary);
   const [query, setQuery] = useState("");
-  const self = useFlyoutPlace(anchor);
+  const self = useRef<HTMLDivElement>(null);
+  const placed = usePlacedBeside(
+    anchor,
+    self,
+    () => {
+      const row = anchor.current;
+      if (row === null) return null;
+      const menu = row.closest(MENU) ?? row;
+      return { rect: menu.getBoundingClientRect(), top: row.getBoundingClientRect().top };
+    },
+    { overlap: -FLYOUT_GAP, scroller: () => anchor.current?.closest(".menu-body") ?? null },
+  );
+  const style =
+    placed === null
+      ? { left: 0, top: 0, visibility: "hidden" as const }
+      : { left: placed.left, top: placed.top };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -144,7 +126,13 @@ export function InitializerLegend({
   const flat = needle === "" ? named : named.filter(matches);
   const grouped = needle === "" && groups.length > 0;
   return (
-    <div className="menu-flyout pop-surface" role="dialog" aria-label={t(LEGEND_LABEL)} ref={self}>
+    <div
+      className="menu-flyout pop-surface"
+      role="dialog"
+      aria-label={t(LEGEND_LABEL)}
+      style={style}
+      ref={self}
+    >
       {counts.length > INITIALIZER_SEARCH_MIN && (
         <FilterField
           label={t("chrome.legend.filter", { n: counts.length })}

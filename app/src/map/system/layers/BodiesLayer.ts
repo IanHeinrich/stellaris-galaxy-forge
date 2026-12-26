@@ -6,12 +6,8 @@ import { MAP_FONT } from "../../../lib/visual/style";
 import { getTexture, onTextures, requestTextures } from "../../../lib/visual/textures";
 import type { Camera } from "../../Camera";
 import { STAR_ART_BLEND } from "../../layers/StarClusters";
-import {
-  EMPTY_SYSTEM_CONTEXT,
-  type Atmosphere,
-  type SceneBody,
-  type SystemContext,
-} from "../context";
+import type { Atmosphere, SceneBody } from "../bodies";
+import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
 import { bodyTier, drawnDisc, dressModelSprite, landedModel, UPRIGHT } from "../geometry";
 import { drawHalo } from "./halo";
 import { RING_TILT, ringStrip, sizeRing, type RingParts } from "./ring";

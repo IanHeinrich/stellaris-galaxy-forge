@@ -1,9 +1,8 @@
 import { BitmapText, Graphics } from "pixi.js";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { L_CLUSTER, SCENARIO_HALF_EXTENT } from "../../lib/guides";
 import { t } from "../../lib/i18n";
 import { useLGateStore } from "../../store/galaxy/lgateStore";
-import { useMapChromeStore } from "../../store/mapChromeStore";
 import { L_CLUSTER_LABEL, LClusterLayer, MAP_BORDER_LABEL, MapBorderLayer } from "./GuideLayers";
 import { dayOneFlags } from "../../test/builders";
 import {
@@ -13,7 +12,9 @@ import {
   strokes,
   stubTextMeasurement,
   viewport,
+  tipOf,
 } from "./fixture";
+import { hoverAnswer } from "./hoverMarks";
 
 stubTextMeasurement();
 
@@ -40,7 +41,6 @@ function reach(g: Graphics): number {
 
 beforeEach(() => {
   useLGateStore.setState({ revealed: false });
-  useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
 });
 
 describe("the map border guide", () => {
@@ -112,7 +112,7 @@ describe("the L-Cluster reveal link", () => {
     expect(link(layer).visible).toBe(false);
   });
 
-  it("offers to reveal the outcome, and reveals it on a click, without the click reaching the map", () => {
+  it("offers to reveal the outcome, and reveals it on a click", () => {
     const layer = new LClusterLayer();
     const lgate = { outcome: "l_drakes", opened: false } as const;
     layer.rebuild(mapContext(PLAIN, { lgate }));
@@ -122,13 +122,7 @@ describe("the L-Cluster reveal link", () => {
     expect(link(layer).text).toBe("Reveal outcome");
     expect(label(layer).text).toBe(t(L_CLUSTER_LABEL));
 
-    const native = new Event("pointerdown");
-    const stopImmediatePropagation = vi.spyOn(native, "stopImmediatePropagation");
-    link(layer).emit("pointerdown", {
-      stopImmediatePropagation: () => {},
-      nativeEvent: native,
-    } as never);
-    expect(stopImmediatePropagation).toHaveBeenCalled();
+    hoverAnswer(link(layer))?.click?.();
     expect(useLGateStore.getState().revealed).toBe(true);
   });
 
@@ -138,17 +132,13 @@ describe("the L-Cluster reveal link", () => {
     layer.rebuild(mapContext(PLAIN, { lgate }));
     viewport(layer, 1);
 
-    link(layer).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(link(layer))).toMatchObject({
       title: t(L_CLUSTER_LABEL),
       lines: ["Reveal which outcome the L-Cluster rolled on day one"],
     });
-    link(layer).emit("pointerout", {} as never);
-    expect(useMapChromeStore.getState().tooltip).toBeNull();
 
     layer.setLGateRevealed(true);
-    link(layer).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(link(layer))).toMatchObject({
       lines: ["Hide the outcome again"],
     });
   });
@@ -163,7 +153,7 @@ describe("the L-Cluster reveal link", () => {
     expect(link(layer).text).toBe("L-Drakes, opened · Hide");
     expect(label(layer).text).toBe(t(L_CLUSTER_LABEL));
 
-    link(layer).emit("pointerdown", { stopImmediatePropagation: () => {} } as never);
+    hoverAnswer(link(layer))?.click?.();
     expect(useLGateStore.getState().revealed).toBe(false);
     layer.setLGateRevealed(false);
     expect(link(layer).text).toBe("Reveal outcome");

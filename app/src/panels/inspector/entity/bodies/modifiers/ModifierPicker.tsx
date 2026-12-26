@@ -132,7 +132,11 @@ export const MODIFIER_PICKER: PickerKind<ModifierPickRow, ModifierChip, Modifier
   onAdd(row) {
     if (!row.held) void useModifierPickerStore.getState().add(row);
   },
-  useControls: (target) => target.edits.timedModifiers && <ModifierDuration />,
+  useRowControls: () => ({
+    underCard: useModifierPickerStore((s) => s.target?.edits.timedModifiers) && (
+      <ModifierDuration />
+    ),
+  }),
 };
 
 /** A modifier a system's picker offers, with the system's name its Add button words. */
@@ -157,6 +161,9 @@ function useSystemModifierRows(
   );
 }
 
+const useSystemModifierChips = (rows: readonly SystemModifierPickRow[]) =>
+  useMemo(() => systemModifierChips(rows), [rows]);
+
 /**
  * The modifier picker on a scenario system's page, with a chip for each category the rows fall
  * in. Every add lasts for good.
@@ -174,7 +181,7 @@ export const SYSTEM_MODIFIER_PICKER: PickerKind<
     name: "entity.modifier_picker.system_name",
     opener: { ...MODIFIER_WORDS.opener, title: "entity.modifier_picker.system_opener_title" },
   },
-  chips: systemModifierChips,
+  chips: useSystemModifierChips,
   idPrefix: (target) => `smp-row-${target.key}`,
   useIsOpen: (target) => useSystemModifierPickerStore((s) => s.target?.key === target.key),
   open: (target) => useSystemModifierPickerStore.getState().open(target),

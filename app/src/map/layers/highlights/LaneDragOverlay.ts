@@ -101,7 +101,7 @@ export class LaneDragOverlay {
   /** The centre of the ring `anchor` anchors, or undefined when it anchors none. */
   private zoneCentre(anchor: number): Pt | undefined {
     const s = this.systems.get(anchor);
-    return s?.fe_zone ? feZoneCentre(s, s.fe_zone) : undefined;
+    return s?.fe_zone ? feZoneCentre(this.at(s), s.fe_zone) : undefined;
   }
 
   /** A dashed ring in the middle of the port band: a star's in marker units, a zone's outside its ring band. */

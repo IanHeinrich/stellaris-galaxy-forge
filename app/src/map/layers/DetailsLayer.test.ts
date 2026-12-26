@@ -12,11 +12,10 @@ import { showText, t } from "../../lib/i18n";
 import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
 import { PSEUDO } from "../../lib/i18n/pseudo";
 import { clearTextures } from "../../lib/visual/textures";
-import { useMapChromeStore } from "../../store/mapChromeStore";
 import { megastructureSummary, planetSummary, systemDetails } from "../../test/builders";
 import { getTextures, resetTextureFetch, textureFetch } from "../../test/textures";
 import { DetailsLayer } from "./DetailsLayer";
-import { mapContext, stubTextMeasurement, mapNode, viewport } from "./fixture";
+import { mapContext, stubTextMeasurement, mapNode, viewport, tipOf } from "./fixture";
 
 stubTextMeasurement();
 
@@ -149,8 +148,7 @@ describe("a row's bypass icon", () => {
     viewport(layer, CLOSE);
     const title = () => {
       const glyph = texts(layer.container).find((c) => c.text === "◎");
-      glyph?.emit("pointerover", { global: { x: 4, y: 6 } } as never);
-      return useMapChromeStore.getState().tooltip?.title;
+      return tipOf(glyph)?.title;
     };
     const english = t("details.bypass.gateway_inactive");
     await until(() => expect(title()).toBe(english));

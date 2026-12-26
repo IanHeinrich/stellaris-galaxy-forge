@@ -26,7 +26,7 @@ Objects the game's initializers place come first, under Placed in
 systems. Every other object, including your enabled mods' ones, is under
 Other objects. The preview beside the list says whether the game shows
 the object's name, whether you can select it in the game, and which
-initializers place it.
+initializers place it. Click a group on the left to list only its objects.
 
 When two objects have the same name, each shows its key under the name.
 Above the key is whether the game shows its name and lets you select it,

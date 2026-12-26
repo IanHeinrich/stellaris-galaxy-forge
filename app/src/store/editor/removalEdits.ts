@@ -67,7 +67,7 @@ export async function removeSystems(ids: readonly number[]): Promise<boolean> {
   const one = held || (ids.length === 1 && chosen.length === 1);
   const what = msg("counts.system", { n: chosen.length });
   const mark = documentMark();
-  const described = held ? await describedAs(deleteSystemOp(chosen[0])) : null;
+  const described = held ? await describedAs(chosen[0]) : null;
   if (refused(described?.refusal ?? null)) return false;
   if (mark !== documentMark()) return false;
   const yes = one ? t(DELETE_SYSTEM) : t("edits.selection.delete_systems", { systems: what });
@@ -81,12 +81,16 @@ export async function removeSystems(ids: readonly number[]): Promise<boolean> {
 }
 
 /**
- * Asks the core once what deleting with `op` would do: its question, null when the
+ * Asks the core once what deleting `system` would do: its question, null when the
  * description is not a deletion's, or the refusal, or why the core could not be asked.
  */
-async function describedAs(op: Op): Promise<{ question: Asking | null; refusal: string | null }> {
+async function describedAs(
+  system: number,
+): Promise<{ question: Asking | null; refusal: string | null }> {
   try {
-    return { question: deleteQuestion(await ipc.describeOp(op)), refusal: null };
+    const description = await ipc.describeOp(deleteSystemOp(system));
+    const name = useGalaxyStore.getState().systemName(system);
+    return { question: deleteQuestion(description, name), refusal: null };
   } catch (e) {
     return { question: null, refusal: ipc.errorMessage(e) };
   }
