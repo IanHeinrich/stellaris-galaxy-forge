@@ -1,11 +1,13 @@
-//! A sector that loses colonies or a system. The game keeps one only while it has systems and its
-//! `local_capital` is a live colony.
+//! A sector that loses colonies or a system. The game keeps one whose `local_capital` goes only when
+//! the empire's new capital is in it. Any other it drops within a day, whatever colonies are left
+//! there, and makes a new one of the systems within the month. Keeping a normal sector is the editor's
+//! choice, because its name and settings are the player's.
 
 use crate::NULL_ID;
 use crate::document::Document;
 use crate::format::save::added::{Row, rows};
 use crate::format::save::read::table_rows::{is_live, some_id};
-use crate::format::save::write::empires::holdings::most_pops;
+use crate::format::save::write::empires::holdings::{capital_without, most_pops};
 use crate::format::save::write::id_list::{held, unlist};
 use crate::format::save::write::lists;
 use crate::format::save::write::table_rows::{country_edit, tombstone_all};
@@ -16,9 +18,12 @@ use crate::projections::read;
 use crate::session::Session;
 use crate::validate::links::Table;
 
+/// The `type` of the sector an empire has around its capital.
+const CORE: &str = "core_sector";
+
 /// Take system `system`, which goes, out of its sector, and give each sector whose
-/// `local_capital` is one of the colonies `going` its colony with the most pops of those left. One
-/// left with no colony or no system goes, as the game takes it: its systems are in no sector.
+/// `local_capital` is one of the colonies `going` its [`next_capital`]. One that gets none or has no
+/// system left goes, as the game takes it: its systems are in no sector.
 pub(crate) fn lose(
     plan: &mut Plan,
     s: &Session,
@@ -58,7 +63,8 @@ pub(crate) fn lose(
     Ok(())
 }
 
-/// The colony with the most pops of those the sector's owner has in `systems`, but for `going`.
+/// The empire's capital when it is in `systems`, or else the colony with the most pops of those the
+/// sector's owner has there, but for `going`. A core sector gets the empire's capital or none.
 fn next_capital(
     plan: &mut Plan,
     doc: &Document,
@@ -67,10 +73,11 @@ fn next_capital(
     going: &[u32],
 ) -> Result<Option<u32>, OpError> {
     let owner = some_id(&sector.node, keys::OWNER, sector.src);
-    let owned = match owner {
+    let (owned, empires) = match owner {
         Some(owner) if is_live(doc, Table::Country, owner)? => {
             let edit = country_edit(plan, doc, owner)?;
-            held(edit, &lists::country::OWNED_PLANETS)?
+            let empires = capital_without(doc, edit.entity()?, &edit.buf, going)?;
+            (held(edit, &lists::country::OWNED_PLANETS)?, empires)
         }
         _ => return Ok(None),
     };
@@ -83,7 +90,13 @@ fn next_capital(
         colonies.extend(read::ids(&node, keys::COLONIES, src));
     }
     colonies.retain(|colony| owned.contains(colony));
-    most_pops(doc, &colonies, going)
+    if let Some(capital) = empires.filter(|capital| colonies.contains(capital)) {
+        return Ok(Some(capital));
+    }
+    match read::scalar(&sector.node, keys::TYPE, sector.src) {
+        Some(CORE) => Ok(None),
+        _ => most_pops(doc, &colonies, going),
+    }
 }
 
 /// Leave the sector's tombstone, its owner without it and `systems` in no sector.

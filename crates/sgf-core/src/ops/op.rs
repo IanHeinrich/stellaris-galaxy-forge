@@ -542,9 +542,10 @@ pub enum Op {
     },
     /// The colony on a save planet or moon, as the game's `destroy_colony` leaves it, while the
     /// planet stays. A country whose `capital` it was gets the colony with the most pops of those
-    /// it keeps, and a sector whose `local_capital` it was that of those left there, or goes when
-    /// it has none. Its governor and its armies' commanders are free. Refused for an army aboard a
-    /// ship and a megastructure on or around the planet. Stellaris 4.x save documents only.
+    /// it keeps, and a sector whose `local_capital` it was that of those left there. The sector goes
+    /// when it has none, and so does a core sector the country's capital moves out of. Its governor
+    /// and its armies' commanders are free. Refused for an army aboard a ship and a megastructure on
+    /// or around the planet. Stellaris 4.x save documents only.
     RemoveColony {
         body: u32,
     },

@@ -121,7 +121,7 @@ pub(super) const PLACES: &[Place] = &[
     one(
         "fleet/#/combat/in_combat_with/[]/fleet",
         Table::Fleet,
-        Taken,
+        Left(WITHIN_A_DAY),
     ),
     one(
         "fleet/#/combat/in_combat_with/[]/debris",
@@ -225,7 +225,11 @@ pub(super) const PLACES: &[Place] = &[
         Table::Starbase,
         Left(WITHIN_A_DAY),
     ),
-    one("fleet/#/current_order/../colony", Table::Colony, Taken),
+    one(
+        "fleet/#/current_order/../colony",
+        Table::Colony,
+        Left(WITHIN_A_DAY),
+    ),
     one("fleet/#/current_order/../bypass", Table::Bypass, Taken),
     one(
         "fleet/#/current_order/../galactic_object",
@@ -334,7 +338,7 @@ pub(super) const PLACES: &[Place] = &[
     by_type(
         "ships/#/targeting_module/target/id",
         &[("0", Table::Ship)],
-        Taken,
+        Left(WITHIN_A_DAY),
     ),
     by_type(
         "ships/#/section/weapon/target/id",

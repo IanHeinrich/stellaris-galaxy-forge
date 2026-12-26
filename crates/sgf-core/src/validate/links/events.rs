@@ -24,6 +24,10 @@ const SCOPES: &[(&str, Table)] = &[
     ("storms", Table::Storm),
 ];
 
+/// What was seen of a special project at a planet that is gone.
+const PROJECT: &str = "the game drops a project nobody has begun within a month, and keeps one begun, \
+    at a standstill, whose empire has no capital left (4.6.2)";
+
 pub(super) const PLACES: &[Place] = &[
     by_type(
         "archaeological_sites/sites/#/events/[]/scope/../id",
@@ -71,7 +75,7 @@ pub(super) const PLACES: &[Place] = &[
     by_type(
         "country/#/events/special_project/carrier/reference",
         &[("planet", Table::Planet), ("ship", Table::Ship)],
-        Left(WITHIN_A_MONTH),
+        Left(PROJECT),
     ),
     one(
         "country/#/events/special_project/ambient_object",
@@ -91,12 +95,12 @@ pub(super) const PLACES: &[Place] = &[
             ("1", Table::AmbientObject),
             ("5", Table::Debris),
         ],
-        Left(WITHIN_A_MONTH),
+        Left(PROJECT),
     ),
     one(
         "country/#/events/special_project/species/[]/planet",
         Table::Colony,
-        Taken,
+        Left(WITHIN_A_DAY),
     ),
     one(
         "country/#/events/special_project/species/[]/species",

@@ -581,9 +581,10 @@ for planets or deposits.
   `buildable_*` block, and its queues are the planet's `build_queue` and
   the colony's `army_build_queue`. A queue lists its items in `items`.
   When the capital's colony is destroyed the game makes the colony with
-  the highest `num_sapient_pops` the new `capital`, and gives its sector's
-  `local_capital` a live colony. A sector naming a dead one is rebuilt
-  within a day of loading. It does not repair a `capital` that
+  the highest `num_sapient_pops` the new `capital`, and the `local_capital`
+  of the sector it is in. What it does with a sector naming a dead one is
+  under [Ids of what is gone](#ids-of-what-is-gone). It does not repair a
+  `capital` that
   names a dead colony: two months later the key was unchanged (4.4 save in
   4.6.2). The editor leaves a species' `home_planet` and the items in queues
   it leaves without an owner for the game. In 4.6.2 the `home_planet` stayed
@@ -2535,20 +2536,39 @@ does with the id there. `sgf links <save>` prints the places a save uses.
   - the `carrier` and `coordinate` of a special project in progress or
     completed. The project stays at the dead planet for ever. The game's
     own delete moves both to the empire's capital planet, and takes the
-    project out when the capital is aboard an arkship.
+    project out when the capital is aboard an arkship. An empire that loses
+    its last colony has no capital to move it to, so an edit leaves the
+    project. It loses its `status` within a day and was still there after
+    six months. The game's own delete ends such an empire within a day.
   - a deleted fleet in another fleet's `incoming_merges`. It stays there
     without harm, but the game's own delete takes it out.
-  - the dead `local_capital` of a sector, which the game replaces with the
-    most populous colony left in the sector. It drops a sector that has
-    none: the row turns to `none`, the country's `sectors.owned` loses the
-    id, and the systems' `sector` holds the null id.
+  - the dead `local_capital` of a sector. The game keeps the sector only
+    when the empire's new capital is in it, and makes that its
+    `local_capital`. It drops any other within a day, whatever colonies are
+    left there: the row turns to `none`, the country's `sectors.owned` loses
+    the id, and the systems' `sector` holds the null id. Within the month it
+    makes a new `normal_sector` of the systems with colonies left, under the
+    most populous one. An empire whose capital moves out of its
+    `core_sector` still had none a year later.
+  - The editor keeps a `normal_sector` under its most populous colony. That
+    is the editor's choice, because the sector keeps its name and settings,
+    and the game played a year with one. A sector with no colony left goes,
+    and so does a `core_sector` the empire's new capital is not in. With
+    such a core sector left under another colony, the game kept it for a
+    month beside the capital's own sector.
 - The rest an edit leaves to the game. I played saves with 20 to 30
   deletes each for a day and a month, and one for six months, in 4.6.2.
   - Gone on load: a country's `location`, the `source` of a ship's `auras`
     and the `home_base` of a fleet template.
   - Gone within a day: the starbase a construction item or an order names,
-    the planet an order or `auto_move_target` names, the fleet or the system
-    an order is aimed at, and `ai.last_diplo_actions`.
+    the planet an order or `auto_move_target` names, the fleet, the system
+    or the colony an order is aimed at, and `ai.last_diplo_actions`. The
+    fleet stays and gets a new order, or goes on to the next in its queue.
+  - Gone within a day, in a fight: the deleted fleet in `in_combat_with`
+    and the deleted ship in a `targeting_module`. The other fleet fights on
+    against what is left. With nobody left it stops fighting.
+  - Gone within a day, with the row: a project whose `species` names a
+    removed colony, even one in progress.
   - Gone within a day, with the row: a contract whose `location` is a deleted
     system. It ends as it does after the game's own delete, and the operator's
     event chain with it. A contract type that looks into the system, such as

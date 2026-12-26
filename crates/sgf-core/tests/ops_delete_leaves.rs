@@ -104,11 +104,10 @@ fn planet_of(session: &Session, colony: u32) -> u32 {
     id.trim_matches(['\t', '=']).parse().expect("a number")
 }
 
-/// Sector 23, seven systems of country 16777220 whose one colony is on planet 1050.
-#[test]
-fn a_sector_with_no_colony_left_goes() {
+/// Remove the colony on planet `body`, and check that sector `id` of `count` systems goes.
+fn sector_goes(id: u32, count: usize, body: u32) -> Session {
     let mut session = late();
-    let sector = entity_text(&session, EntityKind::Sector, 23);
+    let sector = entity_text(&session, EntityKind::Sector, id);
     let numbers = |key: &str| -> Vec<u32> {
         let list = &sector[sector.find(key).expect(key) + key.len()..];
         let list = &list[..list.find('}').expect("its close")];
@@ -117,19 +116,22 @@ fn a_sector_with_no_colony_left_goes() {
             .collect()
     };
     let systems = numbers("systems=\n\t\t{");
-    assert_eq!(systems.len(), 7);
+    assert_eq!(systems.len(), count);
     let before: Vec<String> = (systems.iter())
         .map(|&id| entity_text(&session, EntityKind::System, id))
         .collect();
-    applied(&mut session, Op::RemoveColony { body: 1050 });
+    applied(&mut session, Op::RemoveColony { body });
     let now = text(&session);
-    assert!(now[now.find("\nsectors=\n").expect("sectors")..].contains("\n\t23=none\n"));
-    for (&id, was) in systems.iter().zip(&before) {
-        let left = was.replacen("\t\tsector=23\n", "\t\tsector=4294967295\n", 1);
-        let system = entity_text(&session, EntityKind::System, id);
-        match system.contains("colonies=") == was.contains("colonies=") {
-            true => assert_eq!(system, left),
-            false => assert!(system.contains("\t\tsector=4294967295\n")),
+    assert!(
+        now[now.find("\nsectors=\n").expect("sectors")..].contains(&format!("\n\t{id}=none\n"))
+    );
+    let was_in = format!("\t\tsector={id}\n");
+    for (&system, was) in systems.iter().zip(&before) {
+        let left = was.replacen(&was_in, "\t\tsector=4294967295\n", 1);
+        let system = entity_text(&session, EntityKind::System, system);
+        match was.contains(&format!("\t\tplanet={body}\n")) {
+            true => assert!(system.contains("\t\tsector=4294967295\n")),
+            false => assert_eq!(system, left),
         }
     }
     let owner = sector.split("\t\towner=").nth(1).expect("its owner");
@@ -142,7 +144,43 @@ fn a_sector_with_no_colony_left_goes() {
     let country = entity_text(&session, EntityKind::Country, owner);
     let owned = country.split("\t\tsectors=\n").nth(1).expect("its sectors");
     let owned = owned.split("\n\t\t}\n").next().expect("its close");
-    assert!(!owned.split_whitespace().any(|id| id == "23"), "{owned}");
+    assert!(
+        !owned
+            .split_whitespace()
+            .any(|owned| owned == id.to_string()),
+        "{owned}"
+    );
+    session
+}
+
+/// Sector 23, seven systems of country 16777220 whose one colony is on planet 1050.
+#[test]
+fn a_sector_with_no_colony_left_goes() {
+    sector_goes(23, 7, 1050);
+}
+
+/// Colony 7, on planet 116, is the capital of country 16777223 and of its core sector 5, which has
+/// three more. Colony 25, in sector 14, has the most pops of those the empire keeps.
+#[test]
+fn a_core_sector_goes_when_the_empires_capital_moves_to_another() {
+    let session = sector_goes(5, 20, 116);
+    let country = entity_text(&session, EntityKind::Country, 16_777_223);
+    assert!(country.contains("\t\tcapital=25\n"));
+    let sector = entity_text(&session, EntityKind::Sector, 14);
+    assert_eq!(sector, entity_text(&late(), EntityKind::Sector, 14));
+}
+
+/// Colony 1, on planet 26, is the capital of country 16777217 and of its core sector 1. Colony 38,
+/// in the same sector, has the most pops of those the empire keeps.
+#[test]
+fn a_core_sector_stays_with_the_empires_capital_in_it() {
+    let mut session = late();
+    let sector = entity_text(&session, EntityKind::Sector, 1);
+    applied(&mut session, Op::RemoveColony { body: 26 });
+    assert_eq!(
+        entity_text(&session, EntityKind::Sector, 1),
+        sector.replacen("\t\tlocal_capital=1\n", "\t\tlocal_capital=38\n", 1)
+    );
 }
 
 /// The empire of country 16777219 started in system 172 and has its capital aboard an arkship.

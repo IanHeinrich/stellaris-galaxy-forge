@@ -50,11 +50,17 @@ back.
 
 You can delete a capital, home planet, habitat or occupied planet, or
 remove its colony. When an empire loses its capital, its colony with
-the most pops becomes the new one, as in the game. A sector that loses
-its capital gets a new one the same way. If it has no other colony, the
-sector goes. Galaxy Forge leaves the species' home
-planet for the game to sort out. Anything the colony was building stays
-in the construction queue.
+the most pops becomes the new one, as in the game.
+
+A sector that loses its capital keeps its name and settings, and its
+colony with the most pops becomes its capital. The game would drop the
+sector and make a new one. The sector goes if it has no other colony. An
+empire's core sector also goes if the empire's new capital is in another
+sector. The game puts the colonies left over in a new sector within a
+month.
+
+Galaxy Forge leaves the species' home planet for the game to sort out.
+Anything the colony was building stays in the construction queue.
 
 ## What can't be deleted
 
