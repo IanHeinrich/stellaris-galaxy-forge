@@ -25,7 +25,7 @@ opened it. `browseDialog/WindowFrame` is the frame of
 every large window over the map: it alone says where one sits and what the keyboard does in it.
 `BrowseDialog` there is the browser, with a search, groups, a list and a detail pane, `KindBrowser` that
 browser for any `PickerKind`, `BuilderDialog` the builder, with its choices on the left and the
-result on the right, and `WindowFoot` the foot of a window that does one thing. `useBeside` places
+result on the right (`overlays/builders/` holds those that aren't a folder of their own), and `WindowFoot` the foot of a window that does one thing. `useBeside` places
 a window beside a point of the map. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
 `gridStep`) and `scrollParents.ts` the walk up to the boxes that scroll.
 `inspector/HoverCard.tsx` is the Inspector's hover card and
@@ -55,7 +55,7 @@ primitives three or more panels use (`.badge`, `.swatch`, `.tri`, `.filter-input
 `aria-checked` or `aria-selected`). Everything else belongs to the folder that draws it, imported
 by the components that folder owns. A folder has at most one stylesheet of its
 own, nested folders included. `overlays/` is the exception, with `loading.css`
-beside `overlays.css`. `inspector/selection/` and `overlays/contextMenu/` have no
+beside `overlays.css` and `builders/builders.css` for the builders there. `inspector/selection/` and `overlays/contextMenu/` have no
 stylesheet, and `inspector/system/sections/` has none of its own. The
 `panels/` root's own components, such as `IconPicker`, keep theirs in
 `panels.css`.
@@ -88,6 +88,18 @@ moves cut planets, and so changes the system a planet page's System field shows.
 - Prepare for a new game, on the Galaxy page, is the exception. Its rows choose
   one batch that changes many systems at once, so the player reviews it first.
   Apply writes it as one edit, and Undo takes it back.
+
+- A planet's look is another. Its Look row says what is set, and Edit look opens a builder window
+  over the map, because a model and a landscape are chosen by eye. Save changes writes it as one edit.
+
+`overlays/builders/` holds that window. `LookPanes` (the model and landscape tiles, with the line that
+only the look changes) and `LookResult` (the large pictures and the ring) take a `LookPlanet` and a
+`PlanetLook` and give back the part that was chosen. They send no edit, so a window for a planet that
+isn't there yet can show them too. `LookField` is the page's row, which opens `LookWindow` through
+`planetLookStore`. The window reads its planet as the page does and holds only what the player chose,
+so an edit made meanwhile shows in it and Save changes doesn't take that edit back. It closes when
+the planet or the document goes. Its pictures come from `planetLook` in `map/system/look.ts`, the
+rule the system view draws by. A star's page still has a Landscape field.
 
 ## Entity pages
 

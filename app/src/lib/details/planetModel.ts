@@ -1,6 +1,6 @@
 /**
- * The Model field of a save planet's page: the models it offers, those the game uses on the
- * planet's class first.
+ * The models a save planet can take, those the game uses on its class first, and how its page and
+ * the window that changes its look name them.
  */
 import type { PlanetModelChoice } from "../../generated/PlanetModelChoice";
 import { t, type MessageKey } from "../i18n";
@@ -11,13 +11,13 @@ import type { GroupedRow } from "./picker";
 export const DEFAULT_MODEL = "";
 export const DEFAULT_MODEL_LABEL: MessageKey = "details.model.default";
 
-/** The Model field's hover text. */
+/** The hover text of the button that opens the window. */
 export const MODEL_TITLE: MessageKey = "details.model.title";
 
-/** The Model field's hover text while no game data lists the models. */
+/** What stands in the list's place while no game data lists the models. */
 export const MODELS_NEED_GAME_DATA: MessageKey = "details.model.needs_game_data";
 
-/** The label the field shows for `current`: its model's, its key where no model matches, or Default. */
+/** The label of `current`: its model's, its key where no model matches, or Default. */
 export function modelLabel(find: Find<PlanetModelChoice> | null, current: string | null): string {
   if (current === null) return t(DEFAULT_MODEL_LABEL);
   return find?.((m) => m.entity === current)?.label ?? current;

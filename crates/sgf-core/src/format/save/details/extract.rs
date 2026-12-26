@@ -90,6 +90,8 @@ pub struct RawPlanet {
     pub anomaly: Option<String>,
     /// The planet's `flags`.
     pub flags: Vec<Flag>,
+    /// `entity`: which of its class's models the planet has, from 0.
+    pub entity: Option<u32>,
     /// `entity_name`: the model the planet is drawn as, in place of its class's.
     pub entity_name: Option<String>,
     /// Its owner's `graphical_culture`.
@@ -312,6 +314,7 @@ fn raw_planet(id: u32, planet: &PlanetFacts, node: &Node, src: &[u8], role: Body
         permanent_modifiers: permanent_modifiers(node, src),
         anomaly: planet.anomaly.clone(),
         flags: read::entity_flags(node, src),
+        entity: read::scalar_u32(node, keys::ENTITY, src),
         entity_name: planet.entity_name.clone(),
         culture: None,
         station: planet.station,

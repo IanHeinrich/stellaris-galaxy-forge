@@ -1,7 +1,6 @@
 import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import { discRadius } from "../../lib/details/discs";
-import { PLANET_ICON_KEYS } from "../../lib/details/icons";
 import { boundsText, isColony, shownBodyName } from "../../lib/details/labels";
 import { bodyMarks, NO_MARKS, type BodyMarks } from "../../lib/details/layout";
 import type { BodyPlacement, SystemLayout } from "../../lib/details/orbits";
@@ -12,7 +11,7 @@ import type { Ownership } from "../../lib/empires/ownership";
 import { bodyModelKey } from "../../lib/megastructures/structures";
 import { clusterOffsets } from "../../lib/visual/starCluster";
 import { drawnStarClass } from "../../lib/visual/starGlyphs";
-import { bodyLook, type BodyLook } from "./look";
+import { bodyLook, planetIconKeys, planetLook, type BodyLook } from "./look";
 import type { SystemSources } from "./sources";
 
 /**
@@ -108,6 +107,8 @@ interface DrawnClass {
   /** The star class a star is drawn as; null for a planet. */
   starClass: string | null;
   drawn: boolean;
+  /** Which of its class's numbered models a save says a planet has, from 0. */
+  entity: number;
   /** The model a save names for a planet, drawn in place of its class's; null for none. */
   model: string | null;
   /** The texture key of the model drawn in place of its disc; null for a body drawn as a disc. */
@@ -142,6 +143,7 @@ function artOf(drawn: DrawnClass, src: ArtSources, planet: PlanetSummary | null)
     kept.drawn.planetClass === drawn.planetClass &&
     kept.drawn.starClass === drawn.starClass &&
     kept.drawn.drawn === drawn.drawn &&
+    kept.drawn.entity === drawn.entity &&
     kept.drawn.model === drawn.model &&
     kept.drawn.bodyModel === drawn.bodyModel &&
     kept.drawn.id === drawn.id &&
@@ -189,7 +191,7 @@ function atmosphereOf(view: PlanetClassView | undefined): Atmosphere | null {
 
 /** A star's art is its star class's; a planet's is its class's icons and haze, none for a draw. */
 function freshArt(
-  { planetClass, starClass, drawn, model, bodyModel, id }: DrawnClass,
+  { planetClass, starClass, drawn, entity, model, bodyModel, id }: DrawnClass,
   src: ArtSources,
 ): BodyArt {
   if (starClass !== null) {
@@ -206,22 +208,8 @@ function freshArt(
     };
   }
   const view = drawn ? undefined : src.planetClasses.get(planetClass);
-  const seed = view?.shattered === true ? id : null;
-  const look = bodyLook({
-    planetClass,
-    starClass: null,
-    drawn,
-    flat: view?.flat_art === true,
-    hidden: view?.hidden_model === true,
-    asteroid: view?.asteroid === true,
-    model,
-    shatterSeed: seed,
-    bodyModel,
-    segment: view?.ringworld === true,
-  });
-  const sprite = view?.icon_sprite ? [`sprite:${view.icon_sprite}`] : [];
-  const small = view?.hidden_model === true ? [...sprite, ...PLANET_ICON_KEYS] : sprite;
-  const large = view?.icon_large_sprite ? [`sprite:${view.icon_large_sprite}`, ...small] : small;
+  const look = planetLook(planetClass, view, { id, entity, model, bodyModel, drawn });
+  const { small, large } = planetIconKeys(view);
   return {
     surfaceClass: planetClass,
     starClass: null,
@@ -294,6 +282,7 @@ function galaxyStars(src: Pick<SystemSources, "node" | "scales"> & ArtSources): 
           planetClass: star.class,
           starClass,
           drawn: false,
+          entity: 0,
           model: null,
           bodyModel: null,
           id: null,
@@ -412,6 +401,7 @@ export function sceneBodies(
             planetClass: planet.class,
             starClass,
             drawn,
+            entity: planet.entity ?? 0,
             model: planet.entity_name ?? null,
             bodyModel,
             id: planet.id,

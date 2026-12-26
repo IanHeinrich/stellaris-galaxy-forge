@@ -67,6 +67,7 @@
   "ops.bodies_and_belts": "{bodies}, {belts}",
   "ops.bypass": "bypass {bypass}",
   "ops.changed_fe_zone": "Changed fallen empire zone of {system}",
+  "ops.changed_look": "Changed the look of {body}",
   "ops.changed_megastructure_type": "Changed megastructure #{id} ({old}) in {system} to {new}",
   "ops.changed_owners": "Changed the owner of {systems}",
   "ops.changed_to": "Changed {bodies} to {to}",

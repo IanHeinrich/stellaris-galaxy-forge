@@ -116,19 +116,25 @@ describe("a save body's fields", () => {
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
-  it("gives a model, takes its own off with Default, and sends nothing unchanged", async () => {
-    expect((await sent(save().setModel("pm_x", null)))[1]).toEqual({
-      type: "SetBodyModel",
-      body: 41,
-      entity: "pm_x",
-    });
-    expect((await sent(save().setModel("", "pm_x")))[1]).toEqual({
+  it("gives the parts of a look that change as one edit, and sends nothing unchanged", async () => {
+    const current = { model: "pm_x", landscape: null, ring: false };
+    const look = (part: object) => save().setLook("Olbers", part, current);
+    expect((await sent(look({ model: null })))[1]).toEqual({
       type: "SetBodyModel",
       body: 41,
       entity: null,
     });
+    expect((await sent(look({ model: "pm_y", landscape: null, ring: true })))[1]).toEqual({
+      type: "Batch",
+      description: { key: "ops.changed_look", args: { body: "Olbers" } },
+      ops: [
+        { type: "SetBodyModel", body: 41, entity: "pm_y" },
+        { type: "SetBodyRing", body: 41, ring: true },
+      ],
+    });
     mockedIpc.applyOp.mockClear();
-    expect(await save().setModel("", null)).toBe(false);
+    expect(await look(current)).toBe(false);
+    expect(await look({})).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
@@ -441,7 +447,13 @@ describe("the adapter a document's kind picks", () => {
       planetEditAdapterFor(null, BODY),
     ]) {
       expect(await edits.rename("Nova", "Olbers")).toBe(false);
-      expect(await edits.setRing(true)).toBe(false);
+      expect(
+        await edits.setLook(
+          "Olbers",
+          { ring: true },
+          { model: null, landscape: null, ring: false },
+        ),
+      ).toBe(false);
       expect(await edits.remove("Olbers", false)).toBe(false);
     }
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
