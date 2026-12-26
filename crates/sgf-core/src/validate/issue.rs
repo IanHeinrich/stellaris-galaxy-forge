@@ -3,6 +3,7 @@
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
+use strum::IntoStaticStr;
 use ts_rs::TS;
 
 #[cfg(doc)]
@@ -29,9 +30,12 @@ impl fmt::Display for Severity {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS, IntoStaticStr,
+)]
 #[ts(export)]
 #[serde(rename_all = "snake_case")]
+#[strum(serialize_all = "snake_case")]
 pub enum IssueCode {
     LaneAsymmetric,
     LaneEndpointMissing,
@@ -177,46 +181,9 @@ impl IssueCode {
         matches!(self, Self::ExportDropped | Self::HomeInitializer)
     }
 
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::LaneAsymmetric => "lane_asymmetric",
-            Self::LaneEndpointMissing => "lane_endpoint_missing",
-            Self::LaneSelf => "lane_self",
-            Self::LaneDuplicate => "lane_duplicate",
-            Self::SystemIsolated => "system_isolated",
-            Self::OutOfBounds => "out_of_bounds",
-            Self::Disconnected => "disconnected",
-            Self::NebulaMembership => "nebula_membership",
-            Self::CoordinateTransform => "coordinate_transform",
-            Self::PositionRange => "position_range",
-            Self::PositionUnread => "position_unread",
-            Self::DuplicateSystemEffect => "duplicate_system_effect",
-            Self::ExportDropped => "export_dropped",
-            Self::HomeInitializer => "home_initializer",
-            Self::FeZoneBlocked => "fe_zone_blocked",
-            Self::FeZoneOverlap => "fe_zone_overlap",
-            Self::FeZoneOffMap => "fe_zone_off_map",
-            Self::FeZoneNoAutomatic => "fe_zone_no_automatic",
-            Self::FeLinkIsolated => "fe_link_isolated",
-            Self::FeLinkDangling => "fe_link_dangling",
-            Self::FeLinkShared => "fe_link_shared",
-            Self::FeLinkFar => "fe_link_far",
-            Self::HeaderEmpireCount => "header_empire_count",
-            Self::SeatLetterDuplicate => "seat_letter_duplicate",
-            Self::PlayerSeatDuplicate => "player_seat_duplicate",
-            Self::LClusterSystem => "l_cluster_system",
-            Self::MarauderHomeDuplicate => "marauder_home_duplicate",
-            Self::MarauderBaseOrphan => "marauder_base_orphan",
-            Self::MarauderBasesMissing => "marauder_bases_missing",
-            Self::MarauderNearSeat => "marauder_near_seat",
-            Self::RolledNearSeat => "rolled_near_seat",
-            Self::BodiesOverlap => "bodies_overlap",
-            Self::BypassSlotShared => "bypass_slot_shared",
-            Self::MegastructureAwayFromPlanet => "megastructure_away_from_planet",
-            Self::ReferenceBroken => "reference_broken",
-            Self::ReferenceMismatch => "reference_mismatch",
-            Self::EntrySkipped => "entry_skipped",
-        }
+    /// The wire name, as `serde` writes it.
+    pub fn as_str(self) -> &'static str {
+        self.into()
     }
 }
 
