@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ReferenceVia } from "../../../../../generated/ReferenceVia";
 import type { ScriptRow } from "../../../../../generated/ScriptRow";
 import type { ScriptRowKind } from "../../../../../generated/ScriptRowKind";
-import { groupRows, KIND_CAP, summaryLine } from "./scriptRows";
+import { matchingRows, summaryLine } from "./scriptRows";
 
 function row(
   kind: ScriptRowKind,
@@ -35,47 +35,18 @@ function row(
   };
 }
 
-const NONE: ReadonlySet<ScriptRowKind> = new Set();
-
-describe("groupRows", () => {
-  it("lists the pinned rows first, uncapped, and caps each kind's group", () => {
-    const pinned = [
-      row("initializer", "own_init", { pinned: true }),
-      row("scenario_effect", "effect", { pinned: true }),
-    ];
-    const effects = Array.from({ length: KIND_CAP + 3 }, (_, i) =>
-      row("scripted_effect", `fx_${i}`),
-    );
-    const grouped = groupRows([...pinned, ...effects, row("event", "distar.1")], "", NONE);
-
-    expect(grouped.pinned.map((r) => r.name)).toEqual(["own_init", "effect"]);
-    expect(grouped.groups.map((g) => g.kind)).toEqual(["scripted_effect", "event"]);
-    expect(grouped.groups[0].rows).toHaveLength(KIND_CAP);
-    expect(grouped.groups[0].hidden).toBe(3);
-    expect(grouped.matched).toBe(KIND_CAP + 6);
-
-    const opened = groupRows([...pinned, ...effects], "", new Set(["scripted_effect"]));
-    expect(opened.groups[0].rows).toHaveLength(KIND_CAP + 3);
-    expect(opened.groups[0].hidden).toBe(0);
-  });
-
-  it("filters on the name, the title and the path, and lifts the caps while it is typed in", () => {
+describe("matchingRows", () => {
+  it("filters on the name, the title and the path", () => {
     const rows = [
       row("event", "distar.290", { title: "The Beacon Wakes" }),
       row("event", "distar.291"),
-      ...Array.from({ length: KIND_CAP + 1 }, (_, i) => row("scripted_effect", `swnd_fx_${i}`)),
+      row("scripted_effect", "swnd_fx_3"),
     ];
-
-    expect(groupRows(rows, "beacon", NONE).groups[0].rows.map((r) => r.name)).toEqual([
-      "distar.290",
-    ]);
-    expect(groupRows(rows, "DISTAR.291", NONE).matched).toBe(1);
-    expect(groupRows(rows, "common/swnd_fx_3.txt", NONE).matched).toBe(1);
-
-    const wide = groupRows(rows, "swnd", NONE);
-    expect(wide.groups[0].rows).toHaveLength(KIND_CAP + 1);
-    expect(wide.groups[0].hidden).toBe(0);
-    expect(groupRows(rows, "nothing", NONE).matched).toBe(0);
+    const names = (query: string) => matchingRows(rows, query).map((r) => r.name);
+    expect(names("beacon")).toEqual(["distar.290"]);
+    expect(names(" DISTAR.291 ")).toEqual(["distar.291"]);
+    expect(names("common/swnd_fx_3.txt")).toEqual(["swnd_fx_3"]);
+    expect(names("nothing")).toEqual([]);
   });
 });
 

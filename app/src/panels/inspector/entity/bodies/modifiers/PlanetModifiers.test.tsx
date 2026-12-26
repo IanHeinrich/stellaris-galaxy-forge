@@ -45,7 +45,7 @@ describe("a planet's modifiers", () => {
     await landPage(OLBERS);
 
     const html = drawnBy(() => render(WORLD));
-    expect(html.match(/class="pl-dep-remove pl-mod-remove"/g)).toHaveLength(1);
+    expect(html.match(/class="row-remove pl-dep-remove pl-mod-remove"/g)).toHaveLength(1);
     expect(html).toContain("+ Add modifier…");
     expect(html).not.toContain("Terraforming candidate");
 

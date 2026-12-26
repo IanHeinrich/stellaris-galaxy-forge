@@ -13,6 +13,7 @@ import { retryPage, usePage } from "../../../store/pages/usePage";
 import { DataTab } from "./DataTab";
 import { Icon } from "../../parts";
 import { ReadLine } from "../../ReadLine";
+import { PageHead } from "../PageHead";
 import { ChangedBadge, DrillLink, DrillRow, Empty, Properties, PropertyRow } from "../parts";
 import { SourceTab } from "./SourceTab";
 import "./entity.css";
@@ -39,15 +40,17 @@ function Head({
 }) {
   const t = useT();
   return (
-    <>
-      <div className="ins-head">
-        <span className="name">{label}</span>
-        <span className="muted mono">#{addr.id}</span>
-        {chips}
-        {view?.dirty === true && <ChangedBadge title={t("entity.view.rewritten")} />}
-      </div>
-      <div className="ins-sub muted">{kindWords(addr.kind)}</div>
-    </>
+    <PageHead
+      name={label}
+      id={addr.id}
+      badges={
+        <>
+          {chips}
+          {view?.dirty === true && <ChangedBadge title={t("entity.view.rewritten")} />}
+        </>
+      }
+      sub={kindWords(addr.kind)}
+    />
   );
 }
 
@@ -259,12 +262,7 @@ export function EntityView({
   if (ref.kind === "nodelist") {
     return (
       <>
-        <div className="ins-head">
-          <span className="name">{entry.label}</span>
-          <span className="muted mono">
-            {addr.kind} #{addr.id}
-          </span>
-        </div>
+        <PageHead name={entry.label} id={`${addr.kind} #${addr.id}`} />
         <DataTab addr={addr} path={ref.path} listOf={ref.of} />
       </>
     );

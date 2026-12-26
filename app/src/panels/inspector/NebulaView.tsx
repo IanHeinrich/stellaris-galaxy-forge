@@ -12,7 +12,8 @@ import {
 } from "../../store/editor/nebulaEdits";
 import { NEBULA_RADIUS_INPUT_ID } from "../nebula";
 import { EditBlock, EditRow, TextField, ToggleField } from "../EditField";
-import { Empty, Properties, PropertyRow, Swatch } from "./parts";
+import { HeadClose, PageHead } from "./PageHead";
+import { BlockTitle, Empty, Properties, PropertyRow, Swatch } from "./parts";
 import { shortcutLabel } from "../../lib/keys";
 import type { MessageKey } from "../../lib/i18n";
 
@@ -34,17 +35,16 @@ export function NebulaView({ index }: { index: number }) {
   if (!nebula) return <Empty>{t("inspector.nebula.loading", { index: String(index) })}</Empty>;
   return (
     <>
-      <div className="ins-head">
-        <span className="name">{nodeName(nebula.name)}</span>
-        <span className="muted mono">#{index}</span>
-        <button
-          className="link ins-close"
-          onClick={() => selectNebula(null)}
-          title={t("inspector.nebula.clear", { shortcut: shortcutLabel("clearSelection") })}
-        >
-          ×
-        </button>
-      </div>
+      <PageHead
+        name={nodeName(nebula.name)}
+        id={index}
+        action={
+          <HeadClose
+            title={t("inspector.nebula.clear", { shortcut: shortcutLabel("clearSelection") })}
+            onClose={() => selectNebula(null)}
+          />
+        }
+      />
       <EditBlock title={t("inspector.nebula.title")}>
         <EditRow label={t("inspector.nebula.name")}>
           <TextField
@@ -77,7 +77,7 @@ export function NebulaView({ index }: { index: number }) {
           />
         )}
       </EditBlock>
-      <div className="edit-block-title ins-about">{t("inspector.nebula.about")}</div>
+      <BlockTitle>{t("inspector.nebula.about")}</BlockTitle>
       <Properties>
         <PropertyRow label="x" mono>
           {nebula.x.toFixed(2)}

@@ -1,9 +1,11 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import type { CapabilityFlag } from "../../lib/capabilities";
 import { documentCapabilities, supports } from "../../lib/capabilities";
+import { openSystem } from "../../store/commands";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { refKey, useInspectorStore } from "../../store/inspectorStore";
+import { useGalaxyStore } from "../../store/galaxyStore";
+import { useInspectorStore } from "../../store/inspectorStore";
 import { useT } from "../../store/app/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import {
@@ -15,10 +17,10 @@ import {
 import { ENTER, SPACE } from "../keys";
 import { LockGlyph } from "../Glyph";
 import { Twisty } from "../Twisty";
-import { Icon, SourceChip } from "../parts";
-import { useTextureFailed } from "../useTextureUrl";
+import { SourceChip } from "../parts";
 import { useOwnerCss } from "./ownerCss";
 import { Hinted } from "./states";
+import { usePageFold } from "./usePageFold";
 
 /** The one colour that stands for a country, as the legend and the map labels use it. */
 export function Swatch({ owner }: { owner: number | null }) {
@@ -142,17 +144,10 @@ export function Group({
   folded?: boolean;
   children: ReactNode;
 }) {
-  const key = useInspectorStore((s) => `${id}@${refKey(s.stack[s.stack.length - 1].ref)}`);
-  const collapsed = useInspectorStore((s) => s.groups[key] ?? folded);
-  const toggleGroup = useInspectorStore((s) => s.toggleGroup);
+  const [collapsed, toggle] = usePageFold(id, folded);
   return (
     <div className="ins-group">
-      <button
-        type="button"
-        className="ins-group-head"
-        aria-expanded={!collapsed}
-        onClick={() => toggleGroup(key, folded)}
-      >
+      <button type="button" className="ins-group-head" aria-expanded={!collapsed} onClick={toggle}>
         <Twisty open={!collapsed} />
         <span className="ins-group-title">
           <HeadTitle title={title} hint={hint} />
@@ -190,60 +185,9 @@ export function Properties({ children, mono }: { children: ReactNode; mono?: boo
   return <div className={`ins-kv${mono ? " mono" : ""}`}>{children}</div>;
 }
 
-/** Whoever a page is about, at the left of its card. */
-export interface PagePortrait {
-  /** Its texture key. */
-  art: string;
-  /** What it says on hover. */
-  title?: string;
-}
-
-/**
- * The card that heads a page, across the width of the pane: what it is about by name and id, any
- * `badges` after them, and `children` under them, over the game's art where the page has some.
- */
-export function PageHead({
-  name,
-  id,
-  badges,
-  backdrop,
-  portrait,
-  bar,
-  children,
-}: {
-  name: string;
-  id: number;
-  badges?: ReactNode;
-  /** The texture key of the art behind the card. */
-  backdrop?: string | null;
-  /** Its room is kept while the picture loads, and given up only when there is none. */
-  portrait?: PagePortrait;
-  /** The texture key of the strip along its foot. */
-  bar?: string | null;
-  children?: ReactNode;
-}) {
-  const missing = useTextureFailed(portrait?.art ?? "");
-  const pictured = portrait !== undefined && !missing;
-  return (
-    <div className={`page-head${backdrop == null ? "" : " art"}${pictured ? " pictured" : ""}`}>
-      {backdrop != null && <Icon className="page-head-art" keys={[backdrop]} />}
-      {pictured && (
-        <Icon
-          key={portrait.art}
-          className="page-head-portrait"
-          keys={[portrait.art]}
-          title={portrait.title}
-        />
-      )}
-      <div className="ins-head">
-        <span className="name">{name}</span>
-        <span className="muted mono">#{id}</span>
-        {badges}
-      </div>
-      {children !== undefined && <div className="page-head-lines">{children}</div>}
-      {bar != null && <Icon className="page-head-bar" keys={[bar]} />}
-    </div>
-  );
+/** The heading over a part of a page that has no box around it. */
+export function BlockTitle({ children }: { children: ReactNode }) {
+  return <div className="edit-block-title ins-about">{children}</div>;
 }
 
 export function Empty({ children }: { children: ReactNode }) {
@@ -380,6 +324,21 @@ export function LinkRow({
   );
 }
 
+/** The system a page's subject is in, opening that system's page. */
+export function SystemLinkRow({ system }: { system: number }) {
+  const t = useT();
+  const systemName = useGalaxyStore((s) => s.systemName);
+  return (
+    <LinkRow
+      label={t("core.field.system")}
+      title={t("entity.common.open_system_page")}
+      onOpen={() => openSystem(system)}
+    >
+      {systemName(system)}
+    </LinkRow>
+  );
+}
+
 /**
  * A property row the user would expect to edit but cannot yet: its value, and a muted lock that
  * says so. Only for such values; the rest of a page's information carries no mark.
@@ -428,26 +387,6 @@ export function FocusButton({ name, system }: { name: string; system: number }) 
       }}
     >
       ⌖
-    </button>
-  );
-}
-
-/** The foot of a list that stops at a limit: what is left, and where the rest is. */
-export function MoreButton({
-  count,
-  where,
-  onClick,
-}: {
-  count: number;
-  where?: string;
-  onClick: () => void;
-}) {
-  const t = useT();
-  return (
-    <button type="button" className="link ins-more" onClick={onClick}>
-      {where === undefined
-        ? t("inspector.parts.show_more", { count: String(count) })
-        : t("inspector.parts.show_more_where", { count: String(count), where })}
     </button>
   );
 }

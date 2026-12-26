@@ -5,6 +5,7 @@ import { rounded } from "../../../../lib/details/orbits";
 import { applyOp } from "../../../../store/editor/editorEdits";
 import { useT } from "../../../../store/app/languageStore";
 import { EditRow } from "../../../EditField";
+import { RemoveButton } from "../../entity/RowParts";
 import { Section } from "../../parts";
 
 /**
@@ -31,15 +32,13 @@ export function OrbitLineSection({ details }: { details: SystemDetails }) {
                         name: nameOf(line.around) ?? `#${line.around}`,
                       })}
                 </span>
-                <button
-                  type="button"
-                  className="link"
-                  title={t("system.orbit_lines.remove_title")}
-                  aria-label={t("system.orbit_lines.remove_label", { orbit })}
-                  onClick={() => void applyOp(removeLineOp(details.id, line.id))}
-                >
-                  ×
-                </button>
+                <RemoveButton
+                  remove={{
+                    title: t("system.orbit_lines.remove_title"),
+                    label: t("system.orbit_lines.remove_label", { orbit }),
+                    run: () => void applyOp(removeLineOp(details.id, line.id)),
+                  }}
+                />
               </span>
             </EditRow>
           );

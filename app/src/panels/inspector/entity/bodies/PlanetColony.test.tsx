@@ -70,7 +70,7 @@ describe("a colony's page", () => {
     expect(html).toContain("+ Add archaeological site…");
     expect(html).toContain("Add deposit");
     expect(html).toContain("+ Add anomaly…");
-    expect(html.match(/pl-dep-remove/g)).toHaveLength(3);
+    expect(html.match(/class="row-remove/g)).toHaveLength(3);
 
     mockedIpc.applyOp.mockResolvedValue(editResult());
     drawnBy(() => render(WORLD));

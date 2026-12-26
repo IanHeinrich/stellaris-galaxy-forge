@@ -8,6 +8,7 @@ import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useT } from "../../../../../store/app/languageStore";
 import { richMessage } from "../../../../richMessage";
+import { RemoveButton } from "../../../entity/RowParts";
 import { Section } from "../../../parts";
 
 export const FE_LINKS_INTRO: MessageKey = "system.fe_links.intro";
@@ -41,15 +42,13 @@ export function FeLinksSection({ system }: { system: SystemNode }) {
               </button>
             ),
           })}
-          <button
-            type="button"
-            className="link"
-            aria-label={t("system.fe_links.unlink", { name: names[i] })}
-            title={t("system.fe_links.unlink", { name: names[i] })}
-            onClick={() => void unlinkFromFeZone(a.id, system.id)}
-          >
-            ×
-          </button>
+          <RemoveButton
+            remove={{
+              title: t("system.fe_links.unlink", { name: names[i] }),
+              label: t("system.fe_links.unlink", { name: names[i] }),
+              run: () => void unlinkFromFeZone(a.id, system.id),
+            }}
+          />
         </div>
       ))}
       <div className="muted ins-hint">{t(FE_LINKS_INTRO)}</div>

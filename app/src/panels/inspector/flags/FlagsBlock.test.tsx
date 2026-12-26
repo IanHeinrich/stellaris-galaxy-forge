@@ -13,7 +13,6 @@ import { lastDrawn } from "../../../test/drawn";
 import { mockedIpc } from "../../../test/ipc";
 import { until } from "../../../test/wait";
 import { openWith } from "../../../test/session";
-import { FLAGS_FOLDED } from "./flagLists";
 import { FlagsBlock } from "./FlagsBlock";
 import { FlagSpreadBlock } from "./FlagSpreadBlock";
 import { PrecursorRegionsBlock } from "./PrecursorRegionsBlock";
@@ -88,13 +87,13 @@ describe("a Flags block", () => {
 });
 
 describe("a long Flags block", () => {
-  it("lists the first dozen with a Show all, and lets a name break after its underscores", () => {
+  it("lists the first eight with a button for the rest, and lets a name break after its underscores", () => {
     const many = dayOneFlags(...Array.from({ length: 20 }, (_, i) => `painted_galaxy_flag_${i}`));
     const html = renderToStaticMarkup(
       <FlagsBlock holder={{ kind: "galaxy" }} flags={many} system={null} />,
     );
-    expect(html.match(/class="flag-row"/g)).toHaveLength(FLAGS_FOLDED);
-    expect(html).toContain("Show all 20");
+    expect(html.match(/class="flag-row"/g)).toHaveLength(8);
+    expect(html).toContain("Show 12 more");
     expect(html).toContain("painted_<wbr/>galaxy_<wbr/>flag_<wbr/>0");
   });
 });

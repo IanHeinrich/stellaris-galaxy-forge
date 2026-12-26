@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import type { Fact } from "../../../../generated/Fact";
 import type { FleetSummary } from "../../../../generated/FleetSummary";
 import type { SystemDetails } from "../../../../generated/SystemDetails";
@@ -15,7 +15,6 @@ import { orderLabel } from "../../../../lib/entities";
 import { messageText } from "../../../../lib/i18n";
 import { valueOf } from "../../../../lib/read";
 import { capitalised, keyWords } from "../../../../lib/text";
-import { openSystem } from "../../../../store/commands";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
@@ -25,13 +24,15 @@ import { useT } from "../../../../store/app/languageStore";
 import { usePage } from "../../../../store/pages/usePage";
 import { Chip } from "../../../parts";
 import { useNamed } from "../../../useNamed";
-import { LinkRow, Properties, PropertyRow } from "../../parts";
+import { BlockTitle, LinkRow, Properties, PropertyRow, SystemLinkRow } from "../../parts";
 import { shipSizeChips } from "../../rows";
 import { EntityView } from "../EntityView";
 import { FleetPosition, FleetSystemBlock, SystemBlock } from "./FleetEdits";
 import { openBody } from "../bodies/openBody";
 import { CountryRow } from "../RowParts";
 import { RemovalAction } from "../RemovalAction";
+import { SystemContentsLine } from "../SystemContentsLine";
+import { useSystemContents } from "../useSystemContents";
 
 /** The path of a fleet's `System` fact among its Overview facts, joined with `/`. */
 const SYSTEM_FACT = "movement_manager/coordinate/origin";
@@ -85,7 +86,6 @@ function FleetFacts({
   placed: boolean;
 }) {
   const t = useT();
-  const systemName = useGalaxyStore((s) => s.systemName);
   const names = useGameDataStore((s) => s.names);
   const system = details.id;
   const place = fleet.at && polarAbout({ x: fleet.at[0], y: fleet.at[1] }, { x: 0, y: 0 });
@@ -93,13 +93,7 @@ function FleetFacts({
   return (
     <Properties>
       {fleet.owner !== null && <CountryRow label={t("core.field.owner")} id={fleet.owner} />}
-      <LinkRow
-        label={t("core.field.system")}
-        title={t("entity.common.open_system_page")}
-        onOpen={() => openSystem(system)}
-      >
-        {systemName(system)}
-      </LinkRow>
+      <SystemLinkRow system={system} />
       {place && !placed && (
         <>
           <PropertyRow
@@ -166,12 +160,7 @@ function FleetOverview({ entry, id }: { entry: Entry; id: number }) {
   const editable = useCanEdit("edit_fleets");
   const place = useFleetPlace(id);
   const system = typeof place === "number" ? place : null;
-  const request = useDetailsStore((s) => s.request);
-  const version = useDetailsStore((s) => s.version);
-  const details = useDetailsStore((s) => (system === null ? undefined : s.details.get(system)));
-  useEffect(() => {
-    if (system !== null) request([system]);
-  }, [system, request, version]);
+  const contents = useSystemContents(system);
   if (editable && typeof place === "object" && place !== null) {
     return (
       <>
@@ -185,8 +174,14 @@ function FleetOverview({ entry, id }: { entry: Entry; id: number }) {
       </>
     );
   }
+  const details = valueOf(contents);
   const fleet = details?.fleets_present.find((f) => f.id === id);
-  if (!details || !fleet) return <EntityView entry={entry} read={read} />;
+  if (!details || !fleet) {
+    const unread = system !== null && contents.kind === "failed" && (
+      <SystemContentsLine system={system} read={contents} />
+    );
+    return <EntityView entry={entry} read={read} fields={unread} />;
+  }
   const edits = editable && standsAlone(fleet);
   return (
     <>
@@ -199,7 +194,7 @@ function FleetOverview({ entry, id }: { entry: Entry; id: number }) {
               <>
                 <FleetSystemBlock fleet={fleet} system={details.id} name={entry.label} />
                 <FleetPosition fleet={fleet} details={details} />
-                <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
+                <BlockTitle>{t("entity.common.about")}</BlockTitle>
               </>
             )}
             <FleetFacts fleet={fleet} details={details} placed={edits} />

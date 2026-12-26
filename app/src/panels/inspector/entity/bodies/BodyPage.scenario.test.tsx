@@ -117,7 +117,7 @@ describe("a scenario body's page", () => {
     expect(head).not.toContain("pre-FTL");
     expect(html).toContain("Deposits · 2");
     expect(html).toContain('<span class="l1 mono">d_mineral_fields</span>');
-    expect(html).not.toContain("pl-dep-remove");
+    expect(html).not.toContain("row-remove");
     expect(html).not.toContain("+ Add deposit…");
     expect(html).not.toContain("Orbits");
     expect(html).not.toContain("Terraforming");

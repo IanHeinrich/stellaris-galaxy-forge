@@ -96,6 +96,45 @@ moves cut planets, and so changes the system a planet page's System field shows.
 objects) and `picker/`, the list and rows every picker is built from. What
 several subjects share stays at its root.
 
+Every page is made of the same parts, so a page holds only what is its own:
+
+- `inspector/PageHead.tsx` is the head: the name or the field that edits it, the id, icon and
+  badges, an action such as closing the page, and the line below. `HeadClose` is the ×.
+- `entity/ReadPage.tsx` is the frame of a page that is one read of its own (leader, species,
+  wormhole): its head stands while the rest is read, and says why when it can't be.
+- `entity/PageBlock.tsx` is a block that stands on a read of its own. When the read fails, the
+  block keeps its title, says why and has "Try again", and the rest of the page stays.
+  `entity/useSystemContents.ts` and `SystemContentsLine` do the same for a page that shows
+  part of its system's contents. A read that fails after an edit says so as a first one does,
+  though the older answer is still held.
+- `inspector/parts.tsx` has `BlockTitle`, `SystemLinkRow` and the rows, sections and links, and
+  `entity/RowParts.tsx` has `RemoveButton` and `ConfirmLine`. `HoverRow.tsx` is a row with a
+  hover card.
+
+## Lists
+
+`inspector/InspectorList.tsx` draws every list of rows in the inspector. The caller gives the
+items, a key for each and what draws one, and may give a limit, a filter, groups and an Add
+button. It shows 8 rows (`TALL_LIST_LIMIT`, 5, for tall ones) and a button for the rest, and the
+filter from 10. A group has its own heading and button, and can start folded.
+
+`useKeptScroll` opens each page at its top, and Back returns to where the page was.
+`usePageFold` keeps what was opened, by page and list, through edits and the pages opened from it.
+Another document starts folded.
+
+A row an edit adds is shown past the limit and scrolled to. `store/follow/landedEdits.ts`
+says which rows those are: the ones that come as an edit made on this page and selection lands, or
+with an answer it had read again. A redo counts as an edit. Rows that come with a selection, a first
+read, a reload or an undo are not added ones, and nor are the bodies of a new initializer or of a
+system rolled again: the list starts afresh. This goes by a row's key, so a key is the row's id and
+not its place in the list. `among` lists the keys where a row stands for several things, once for
+each, so that another copy of a deposit counts. It also takes the keys of every list a row can move
+between as more is read of it, as a new blocker does. A list that can gain its first row stays up
+while it is empty, with `empty` in its place.
+
+`inspector/oneList.test.ts` fails on another list that cuts its rows short or has a filter of its
+own, and names the few that aren't rows: tables of fields, chips and names in a sentence.
+
 ## The body page
 
 `inspector/entity/bodies/BodyPage.tsx` is the one page for a planet, moon or star,

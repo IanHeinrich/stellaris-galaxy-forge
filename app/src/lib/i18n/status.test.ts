@@ -179,8 +179,7 @@ describe("the status command", () => {
 });
 
 describe("the app's own translations", () => {
-  // It reads every language's files, which takes seconds on a busy machine.
-  it("have no broken lines", { timeout: 30_000 }, () => {
+  it("have no broken lines", () => {
     const results = status(readLocales(LOCALES_DIR));
     expect(results.flatMap((r) => r.broken)).toEqual([]);
     expect(formatReport(results)).toBeTruthy();

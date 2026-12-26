@@ -41,7 +41,9 @@ the window is drawn from which slice.
   `precursors.ts` and `preparedMap.ts` compose what the map draws from it.
 - `pages/kinds.ts` has a row for each kind of read, with what it asks for, its
   key and what makes it stale. `pages/pageStore.ts` keeps the answers, and
-  `pages/usePage.ts` is how a page asks.
+  `pages/usePage.ts` is how a page asks. `pages/pagePlace.ts` says which page and
+  selection the inspector is on, and `pages/landedEditsStore.ts` counts what the
+  edits made there bring it.
 - `detailsStore.ts`: a system's bodies and roll.
 - `issuesStore.ts` (with `issueNotes.ts`), `file/knownProblemsStore.ts`,
   `file/unfamiliarSaveStore.ts`, `file/damagedSaveStore.ts`: what is wrong with

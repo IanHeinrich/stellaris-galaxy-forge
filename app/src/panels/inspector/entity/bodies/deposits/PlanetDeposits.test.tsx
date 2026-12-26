@@ -135,7 +135,7 @@ describe("an unowned world's deposits", () => {
 
     const html = drawnBy(() => render(WORLD));
     expect(html).toMatch(/<input type="number"[^>]*aria-label="Size"[^>]*value="16"/);
-    expect(html.match(/class="pl-dep-remove"/g)).toHaveLength(3);
+    expect(html.match(/class="row-remove"[^>]*aria-label="Remove d_/g)).toHaveLength(3);
     expect(html).toContain("+ Add deposit…");
 
     mockedIpc.applyOp.mockResolvedValue(editResult());

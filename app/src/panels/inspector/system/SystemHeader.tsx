@@ -21,6 +21,7 @@ import { useOwnership } from "../../../store/empires/ownership";
 import { deletableSystems } from "../../../store/editor/removalEdits";
 import { EditBlock, EditRow, TextField } from "../../EditField";
 import { Chip, SourceChip } from "../../parts";
+import { HeadClose, PageHead } from "../PageHead";
 import { DrillLink, Swatch } from "../parts";
 import { StateValue } from "../states";
 import { AddedSystemBlock } from "./AddedSystemBlock";
@@ -73,20 +74,12 @@ function NameText({ system }: { system: SystemNode }) {
 }
 
 /**
- * The name at the head: a field that writes it as the file states it, a literal, or the key a
- * plain system has none of. A document that cannot name a system shows text.
+ * The name at the head as a field that writes it as the file states it, a literal, or the key a
+ * plain system has none of.
  */
-function HeadName({ system }: { system: SystemNode }) {
+function NameField({ system }: { system: SystemNode }) {
   const t = useT();
-  const editable = useCanEdit("rename_systems");
   const unnamed = system.name.key === "";
-  if (!editable) {
-    return (
-      <span className="name">
-        <NameText system={system} />
-      </span>
-    );
-  }
   return (
     <TextField
       kind="text"
@@ -137,6 +130,7 @@ export function Header({ detail }: { detail: SystemDetail }) {
   const scripted = useCanEdit("scripts");
   const rolled = useCanEdit("rolled_layout");
   const deletesHeld = useCanEdit("delete_systems");
+  const renames = useCanEdit("rename_systems");
   const details = useDetailsStore((s) => s.details.get(system.id));
   const capital = details?.planets.some((p) => p.capital && p.owner === system.owner) ?? false;
   const countPlanets = usePlanetCounter();
@@ -147,17 +141,17 @@ export function Header({ detail }: { detail: SystemDetail }) {
   const kinds = special?.kinds ?? [];
   return (
     <>
-      <div className="ins-head">
-        <HeadName key={system.id} system={system} />
-        <span className="muted mono">#{system.id}</span>
-        <button
-          className="link ins-close"
-          onClick={() => void select(null)}
-          title={t("system.head.clear_title", { shortcut: shortcutLabel("clearSelection") })}
-        >
-          ×
-        </button>
-      </div>
+      <PageHead
+        name={<NameText system={system} />}
+        field={renames ? <NameField key={system.id} system={system} /> : undefined}
+        id={system.id}
+        action={
+          <HeadClose
+            title={t("system.head.clear_title", { shortcut: shortcutLabel("clearSelection") })}
+            onClose={() => void select(null)}
+          />
+        }
+      />
       {system.name.key === "" && (
         <div className="ins-sub muted">{t("system.head.random_name_note")}</div>
       )}

@@ -251,17 +251,17 @@ describe("an empire's Leaders block", () => {
     expect(top()).toEqual({ kind: "leader", country: EMPIRE.id, id: COUNCILLOR.id });
   });
 
-  it("shows 8 and a button for the rest, and a filter past 20", async () => {
+  it("shows 5 and a button for the rest, and a filter from 10", async () => {
     const many = (n: number) =>
       Array.from({ length: n }, (_, i) => leaderView({ id: 100 + i, level: 50 - i }));
-    await reads(many(20));
+    await reads(many(9));
     const html = empirePage();
-    expect(html.match(/class="ins-leader-level"/g)).toHaveLength(8);
-    expect(html).toContain("show 12 more");
+    expect(html.match(/class="ins-leader-level"/g)).toHaveLength(5);
+    expect(html).toContain("Show 4 more");
     expect(() => lastDrawn((el) => el.type === FilterField, "the filter")).toThrow();
 
     usePageStore.getState().clear();
-    await reads(many(21));
+    await reads(many(10));
     empirePage();
     lastDrawn((el) => el.type === FilterField, "the filter");
   });
