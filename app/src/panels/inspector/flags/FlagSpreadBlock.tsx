@@ -16,7 +16,7 @@ import { selectSystemsWithFlag, setFlagOn, type FlagSends } from "../../../store
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
-import { PlanetPicker } from "../entity/PlanetPicker";
+import { EntityPicker } from "../entity/picker/EntityPicker";
 import { SpreadActions } from "../entity/RowParts";
 import { useHoverCard } from "../useHoverCard";
 import { FLAG_PICKER } from "./FlagPicker";
@@ -157,7 +157,7 @@ export function FlagSpreadBlock({
       )}
       {toggle}
       <div className="edit-wide">
-        <PlanetPicker kind={FLAG_PICKER} target={target} />
+        <EntityPicker kind={FLAG_PICKER} target={target} />
       </div>
     </EditBlock>
   );

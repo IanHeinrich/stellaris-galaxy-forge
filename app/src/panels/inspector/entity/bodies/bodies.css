@@ -1,0 +1,357 @@
+.ins-head.pl-head,
+.ins-head.ins-star-head {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.ins-head-action {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.pl-head .pi {
+  align-self: center;
+  display: inline-flex;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow:
+    inset -4px -4px 8px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.pl-head .pi.shattered img {
+  width: 100%;
+  height: 100%;
+}
+
+.pl-head .pi.shattered {
+  overflow: visible;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pl-head .pi img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pl-caps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 2px 0 6px;
+  font-size: var(--text-hint);
+  color: var(--fg-soft);
+}
+
+.pl-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pl-cap b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.pl-cap.neg b {
+  color: var(--warn);
+}
+
+.pl-dep {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  column-gap: 8px;
+  align-items: center;
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--ins-rule);
+}
+
+.pl-dep.plain {
+  grid-template-columns: 1fr auto;
+}
+
+.pl-dep > :nth-child(2) {
+  min-width: 0;
+}
+
+.pl-dep-art {
+  position: relative;
+  width: 46px;
+  height: 35px;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.pl-dep.blocker .pl-dep-art {
+  box-shadow:
+    0 0 0 1px var(--warn),
+    0 0 0 2px var(--accent-bg);
+}
+
+.pl-art img {
+  display: block;
+  width: 46px;
+  height: 35px;
+  object-fit: cover;
+}
+
+.pl-bmark {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+}
+
+.pl-bmark img {
+  width: 100%;
+  height: 100%;
+}
+
+.pl-dep .l1,
+.pl-dep .l2,
+.pl-dep .l3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.25;
+}
+
+.pl-dep .l1 {
+  font-size: var(--text-control);
+}
+
+.pl-dep .l2 {
+  margin-top: 2px;
+  font-size: var(--text-small);
+  color: var(--fg-soft);
+}
+
+.pl-dep .l3 {
+  margin-top: 2px;
+  font-size: var(--text-small);
+  color: var(--fg-muted);
+}
+
+.pl-dep .neg {
+  color: var(--warn);
+}
+
+.pl-dep .pl-hides {
+  font-style: italic;
+}
+
+.pl-yield .res {
+  font-size: var(--text-note);
+}
+
+.pl-count {
+  padding: 0 5px;
+  font-size: var(--text-hint);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-soft);
+  background: var(--bg-elevated);
+  border-radius: 7px;
+}
+
+.pl-dep-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pl-dep-confirm,
+.dp-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  font-size: var(--text-hint);
+  color: var(--warn);
+  border-left: 2px solid var(--warn);
+}
+
+.dp-confirm {
+  margin: 0 0 4px;
+}
+
+.pl-dep-note {
+  padding: 4px 2px;
+  font-size: var(--text-hint);
+  color: var(--fg-soft);
+}
+
+.pl-sub-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 2px;
+  font-size: var(--text-small);
+  color: var(--fg-muted);
+}
+
+.pl-mod-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.mp-duration {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0 6px;
+  font-size: var(--text-control);
+}
+
+.mp-duration label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mp-duration input[type="number"] {
+  width: 64px;
+}
+
+/* The class art is taller than the field and overhangs it by 8px above and below; this room lets it clear the rows around it. */
+.pl-class-field {
+  display: flex;
+  margin: 10px 0;
+}
+
+.pl-pool-amounts {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A deposit row's card: one line per amount. */
+.dp-card .pl-pool-line {
+  display: grid;
+  grid-template-columns: 10px 28px 1fr auto;
+  gap: 2px 6px;
+  align-items: center;
+  margin-top: 4px;
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+.pl-pool-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.pl-pool-amount {
+  font-weight: 600;
+}
+
+.pl-pool-mini {
+  display: flex;
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.pl-pool-mini > span {
+  border-radius: 2px;
+}
+
+.pl-pool-line-chance {
+  text-align: right;
+}
+
+.pl-pool-deposits {
+  grid-column: 2 / -1;
+}
+
+/* Classes listed without odds, too many for a row each: their icons wrap, each named in its card. */
+.pl-class-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 4px;
+}
+
+.pl-class-strip > .ins-hinted {
+  display: inline-flex;
+  padding: 1px;
+  border-radius: 3px;
+  text-decoration: none;
+}
+
+.pl-class-strip > .ins-hinted:hover,
+.pl-class-strip > .ins-hinted:focus-visible {
+  background: var(--bg-elevated);
+}
+
+/*
+ * A class list that picks the class a body's page shows it as: Any first, each a button with a
+ * hairline, the picked one ringed.
+ */
+.pl-class-strip > .ins-hinted-toggle {
+  display: inline-flex;
+}
+
+.pl-class-pick,
+.pl-class-strip .ins-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px;
+  border: none;
+  border-radius: 3px;
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pl-class-pick:hover,
+.pl-class-pick:focus-visible,
+.pl-class-strip .ins-toggle:hover,
+.pl-class-strip .ins-toggle:focus-visible {
+  background: var(--bg-elevated);
+}
+
+.pl-class-any {
+  padding: 1px 6px;
+  color: var(--fg);
+}
+
+.pl-class-pick[aria-pressed="true"],
+.pl-class-strip .ins-toggle[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Blockers and other deposits a roll can give, counted on one line each, and features as names. */
+.pl-pool-kinds,
+.pl-pool-names {
+  margin-top: 4px;
+  font-size: var(--text-note);
+  color: var(--fg-muted);
+}
+
+/* A resource whose odds are unknown: a dashed chip, its card under it where the window has no room. */
+.chip.pl-pool-chip {
+  flex-wrap: wrap;
+  border-style: dashed;
+  background: none;
+  font-size: var(--text-note);
+}
+
+.pl-pool-chip > .dp-card.under {
+  flex-basis: 100%;
+}

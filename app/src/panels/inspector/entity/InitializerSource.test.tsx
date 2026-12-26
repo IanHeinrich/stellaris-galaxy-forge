@@ -25,7 +25,7 @@ import {
   SYSTEM,
 } from "../inspectorFixture";
 import { useInitializerDefinitions } from "../../../store/initializerDefinitionStore";
-import { answerPage, render } from "./bodyPageFixture";
+import { answerPage, render } from "./bodies/bodyPageFixture";
 import { name, planetPage } from "../../../store/fixture";
 
 bindStores();

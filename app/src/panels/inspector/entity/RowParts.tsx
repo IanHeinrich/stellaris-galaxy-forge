@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
+import { capabilityFor } from "../../../lib/entities";
+import { useCountryLabel } from "../../../store/browserRows";
 import { useT } from "../../../store/languageStore";
+import { DrillLink, PropertyRow, Swatch } from "../parts";
+import { useOpenEntity } from "./useEntity";
 
 /** The button that takes a row's thing off its body. */
 export interface RemoveAction {
@@ -80,5 +84,33 @@ export function SpreadActions({
         {t("entity.spread.remove_from", { count: holders })}
       </button>
     </>
+  );
+}
+
+/** A row naming a country, whose name opens its page. */
+export function CountryRow({ label, id }: { label: string; id: number }) {
+  return (
+    <PropertyRow label={label}>
+      <span className="pl-country">
+        <Swatch owner={id} />
+        <CountryLink id={id} />
+      </span>
+    </PropertyRow>
+  );
+}
+
+/** Country `id`'s name, opening its page. */
+export function CountryLink({ id }: { id: number }) {
+  const opener = useOpenEntity();
+  const name = useCountryLabel(id);
+  const t = useT();
+  return (
+    <DrillLink
+      requires={capabilityFor("country")}
+      title={t("entity.colony.open_empire")}
+      onOpen={() => opener.open({ kind: "country", id }, name)}
+    >
+      {name}
+    </DrillLink>
   );
 }

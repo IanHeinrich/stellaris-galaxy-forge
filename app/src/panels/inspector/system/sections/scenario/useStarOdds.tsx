@@ -4,7 +4,7 @@ import { readableTint } from "../../../../../lib/visual/color";
 import { starOdds } from "../../../../../lib/details/spawnFacts";
 import { starGlyph } from "../../../../../lib/visual/starGlyphs";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import type { ShownOdds } from "../../../entity/OddsBar";
+import type { ShownOdds } from "../../../entity/picker/OddsBar";
 import { useNamed } from "../../../../useNamed";
 import { StarArt } from "./StarArt";
 

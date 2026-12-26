@@ -16,7 +16,7 @@ import { Icon, OriginMark } from "../../../../parts";
 import { useNamed } from "../../../../useNamed";
 import { richMessage } from "../../../../richMessage";
 import { DrillLink, DrillRow, Empty, Section } from "../../../parts";
-import { openBody } from "../../../entity/openBody";
+import { openBody } from "../../../entity/bodies/openBody";
 import { useSystemBodyNamer } from "../../../../useBodyName";
 
 /** The body an ambient object is created at, opening its page. */

@@ -11,8 +11,8 @@ import { useLanguageStore } from "../../../store/languageStore";
 import { bodiesStale } from "../../../store/planetEditAdapter";
 import type { PlanetDataKeys } from "../../../store/planetDataStore";
 import type { BodySelection } from "../../../store/sceneStore";
-import type { BodyAnswer, Listed } from "../entity/bodySources";
-import { usePlanetData } from "../entity/usePlanetData";
+import type { BodyAnswer, Listed } from "../entity/bodies/bodySources";
+import { usePlanetData } from "../entity/bodies/usePlanetData";
 
 /** A selected body its system's details list, as a body's source is handed it. */
 export interface ListedBody {
