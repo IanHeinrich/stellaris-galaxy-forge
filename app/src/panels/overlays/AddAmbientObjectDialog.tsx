@@ -8,8 +8,8 @@ import {
   matchingAmbientObjects,
   NO_AMBIENT_OBJECT_MATCHES,
   NO_AMBIENT_OBJECT_TYPES,
+  namesakes,
   READING_AMBIENT_OBJECTS,
-  sharedNameKeys,
 } from "../../lib/megastructures/ambientObjectAdd";
 import { aboutMainStar, mainStarPoint } from "../../lib/megastructures/ambientObjects";
 import { valueOf } from "../../lib/read";
@@ -19,7 +19,7 @@ import {
   type AmbientObjectAddPrompt,
 } from "../../store/ambientObjectAdd";
 import { useSystemNames } from "../../store/browserRows";
-import { useT } from "../../store/languageStore";
+import { useT, useTextMemo } from "../../store/languageStore";
 import { requestRegistry } from "../../store/registryReads";
 import { useSystemGeometry } from "../../store/systemGeometry";
 import { GameText } from "../GameText";
@@ -102,7 +102,7 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
   const { frame } = useSystemGeometry(prompt.system);
   const [systemName] = useSystemNames([prompt.system]);
   const entries = useMemo(() => (views === null ? [] : ambientObjectEntries(views)), [views]);
-  const keyed = useMemo(() => sharedNameKeys(entries), [entries]);
+  const shared = useTextMemo(() => namesakes(entries), [entries]);
   const at = aboutMainStar(prompt, mainStarPoint(frame.layout, frame.details));
   const [picked, setPicked] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -157,7 +157,18 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
             heading={ambientObjectGroup}
             portrait={(view) => view.portrait}
             name={(view) => view.name}
-            details={(view) => (keyed.has(view.key) ? <KeyLine view={view} /> : null)}
+            details={(view) => {
+              const apart = shared.get(view.key);
+              if (apart === undefined) return null;
+              return (
+                <>
+                  {apart !== null && (
+                    <span className="megastructure-add-summary muted">{apart}</span>
+                  )}
+                  <KeyLine view={view} />
+                </>
+              );
+            }}
             filterLabel={t("overlays.ambient.filter")}
             listLabel={t("overlays.ambient.list")}
             noMatch={t(NO_AMBIENT_OBJECT_MATCHES)}
@@ -169,7 +180,7 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
           {found === null ? (
             <div className="muted">{t(NO_AMBIENT_OBJECT_MATCHES)}</div>
           ) : (
-            <AmbientObjectPreview view={found} keyed={keyed.has(found.key)} />
+            <AmbientObjectPreview view={found} keyed={shared.has(found.key)} />
           )}
         </div>
       )}

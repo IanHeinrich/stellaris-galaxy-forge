@@ -65,9 +65,10 @@ export function isHome(s: SystemNode): boolean {
   return s.marauder !== null && "home" in s.marauder;
 }
 
-/** Which of the two sites a base's initializer names; `_3` for anything but `_2`. */
+/** Which of the two sites a base's initializer names. */
 export function baseSite(base: SystemNode): BaseSite {
-  return base.initializer.endsWith("_2") ? 2 : 3;
+  const { marauder } = base;
+  return marauder !== null && base.initializer === baseInitializer(clanOf(marauder), 2) ? 2 : 3;
 }
 
 /** Clan → the systems carrying its home, ascending; a clan with none is absent. */

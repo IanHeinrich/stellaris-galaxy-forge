@@ -37,7 +37,7 @@ import {
 import { detail, inRows, megastructureFits, megastructureTypeView } from "../../test/builders";
 
 describe("the megastructures the Add megastructure dialog lists", () => {
-  it("lists every Dyson Sphere as one base game megastructure, star classes a mod builds over its site as labelled rows", () => {
+  it("lists every Dyson Sphere as one base game megastructure, the chains a mod builds over its site as labelled rows", () => {
     const sphere = named(entries(star), "Dyson Sphere");
     expect(shape(sphere)).toEqual({
       label: "Dyson Sphere",
@@ -46,7 +46,7 @@ describe("the megastructures the Add megastructure dialog lists", () => {
         ["build", "Dyson Sphere", ["dyson_sphere_0", "dyson_sphere_5"]],
         [
           "variant",
-          "A-class star",
+          "A star",
           [
             "dyson_sphere_0_a_star",
             "dyson_sphere_1_a_star",
@@ -54,16 +54,16 @@ describe("the megastructures the Add megastructure dialog lists", () => {
             "dyson_sphere_5_a_star",
           ],
         ],
-        ["variant", "O-class star", ["dyson_sphere_0_o_star", "dyson_sphere_5_o_star"]],
+        ["variant", "O-Class Dyson Sphere", ["dyson_sphere_0_o_star", "dyson_sphere_5_o_star"]],
         ["ruins", "Ruined", ["dyson_sphere_ruined", "dyson_sphere_restored"]],
         [
           "ruins",
-          "Ruined (A-class star)",
+          "Ruined (A star)",
           ["dyson_sphere_ruined_a_star", "dyson_sphere_restored_a_star"],
         ],
       ],
     });
-    expect(sphere?.summary).toBe("2 stages · by star class · ruins");
+    expect(sphere?.summary).toBe("2 stages · 2 variants · ruins");
     expect(named(entries(star), "Dyson Sphere", "Zeta Structures")).toBeDefined();
   });
 
@@ -72,17 +72,14 @@ describe("the megastructures the Add megastructure dialog lists", () => {
     expect(titles(sphere)).toEqual([
       ["Dyson Sphere Site | Site", "Dyson Sphere | Finished"],
       [
-        "Dyson Sphere Site (A-class star) | Site",
+        "Dyson Sphere Site (A star) | Site",
         "Dyson Sphere Frame | Frame",
         "Dyson Sphere: Initial | Initial",
-        "Dyson Sphere (A-class star) | Finished",
+        "Dyson Sphere (A star) | Finished",
       ],
       ["O-Class Dyson Sphere Site | O-Class Site", "O-Class Dyson Sphere | O-Class"],
       ["Ruined Dyson Sphere | Ruined", "Dyson Sphere (Restored) | Restored"],
-      [
-        "Ruined Dyson Sphere (A-class star) | Ruined",
-        "Dyson Sphere (A-class star, restored) | Restored",
-      ],
+      ["Ruined Dyson Sphere (A star) | Ruined", "Dyson Sphere (A star, restored) | Restored"],
     ]);
     const frame = sphere!.chains[1].stages[1];
     expect([frame.index, frame.count]).toEqual([2, 4]);
@@ -105,7 +102,7 @@ describe("the megastructures the Add megastructure dialog lists", () => {
     const sphere = named(megastructureEntries(TYPES, russian, fitsAt(star)), "Сфера Дайсона");
     expect(sphere?.chains.slice(3).map((chain) => chain.stages.map((s) => s.label))).toEqual([
       ["Разрушенная Сфера Дайсона", "Сфера Дайсона (Restored)"],
-      ["Разрушенная Сфера Дайсона (A-class star)", "Сфера Дайсона (A-class star, restored)"],
+      ["Разрушенная Сфера Дайсона (A star)", "Сфера Дайсона (A star, restored)"],
     ]);
   });
 
@@ -126,12 +123,12 @@ describe("the megastructures the Add megastructure dialog lists", () => {
         shape(sphere)
           ?.rows.slice(3)
           .map(([, label]) => label),
-      ).toEqual(["Zerstört", "Zerstört (A-class star)"]);
+      ).toEqual(["Zerstört", "Zerstört (A star)"]);
       expect(titles(sphere)?.slice(3)).toEqual([
         ["Ruined Dyson Sphere | Ruined", "Dyson Sphere (Wiederhergestellt) | Wiederhergestellt"],
         [
-          "Ruined Dyson Sphere (A-class star) | Ruined",
-          "Dyson Sphere (A-class star, wiederhergestellt) | Wiederhergestellt",
+          "Ruined Dyson Sphere (A star) | Ruined",
+          "Dyson Sphere (A star, wiederhergestellt) | Wiederhergestellt",
         ],
       ]);
     });
@@ -297,6 +294,53 @@ describe("the megastructures the Add megastructure dialog lists", () => {
     expect(listed[0].chains[1].stages.map((stage) => stage.label)).toEqual([
       "Disabled Gateway",
       "Gateway (Ness)",
+    ]);
+  });
+
+  it("tells the ruined gateways of a scenario apart, and pictures each ruin on a shared card by its model", () => {
+    const card = "sprite:GFX_construction";
+    const ruined = (key: string, over = {}) =>
+      megastructureTypeView(key, { variant: "ruined", portrait: card, ...over });
+    const types = [
+      ruined("gateway_ness_ruined"),
+      ruined("gateway_ruined", { variant_of: "gateway_0" }),
+      ruined("mega_shipyard_ruined", { variant_of: "mega_shipyard_0" }),
+      ruined("mod_wreck_ruined", { entity: null }),
+      ruined("ehof_ruined", { portrait: "sprite:GFX_ehof" }),
+      megastructureTypeView("mod_beacon", { portrait: card }),
+    ];
+    const listed = megastructureEntries(
+      inRows(new Map(types.map((type) => [type.key, type])), [
+        [["build", "gateway_ness_ruined"]],
+        [["ruins", "gateway_ruined"]],
+        [["ruins", "mega_shipyard_ruined"]],
+      ]),
+      new Map([
+        ["gateway_ness_ruined", "Disabled Gateway"],
+        ["gateway_ruined", "Disabled Gateway"],
+        ["mega_shipyard_ruined", "Ruined Mega Shipyard"],
+        ["mod_wreck_ruined", "Wreck"],
+        ["ehof_ruined", "Ruined E.H.O.F."],
+        ["mod_beacon", "Beacon"],
+      ]),
+      megastructureFits(types.map((type) => type.key)),
+    );
+    const gateway = named(listed, "Disabled Gateway");
+    expect(shape(gateway)?.rows).toEqual([
+      ["build", "Ness", ["gateway_ness_ruined"]],
+      ["ruins", "Ruined", ["gateway_ruined"]],
+    ]);
+    expect(titles(gateway)).toEqual([
+      ["Disabled Gateway (Ness) | Finished"],
+      ["Disabled Gateway | Ruined"],
+    ]);
+    expect(gateway?.summary).toBe("1 stage · ruins");
+    expect(listed.map((entry) => [entry.label, entry.portrait])).toEqual([
+      ["Beacon", card],
+      ["Disabled Gateway", "model:none:gateway_ness_ruined_entity:tilt40:px256"],
+      ["Ruined E.H.O.F.", "sprite:GFX_ehof"],
+      ["Ruined Mega Shipyard", "model:none:mega_shipyard_ruined_entity:tilt40:px256"],
+      ["Wreck", card],
     ]);
   });
 

@@ -5,7 +5,8 @@
  */
 import type { MegastructureView } from "../../generated/MegastructureView";
 import type { RingStage } from "../../generated/RingStage";
-import { cleanName, megastructureLabel, megastructureName } from "./megastructureLabels";
+import { cleanName, isRuin, megastructureLabel, megastructureName } from "./megastructureLabels";
+import { modelThumbKey } from "./structures";
 import { FINISHED, RING_WORLD_LABEL, RING_WORLD_SUMMARY } from "./megastructureCopy";
 import { t } from "../i18n";
 import { offeredStages } from "./ringWorldAdd";
@@ -115,7 +116,8 @@ export interface MegastructureEntry {
   summary: string;
   chains: MegastructureChain[];
   /** The texture key of the game's picture of its main chain's finished stage, else of the last
-   * stage before it that has one; null when none has. */
+   * stage before it that has one, or of a ruin's model where others share its picture; null when
+   * there is none. */
   portrait: string | null;
   /** The kind and categories the game's build tooltip gives the first stage of its main chain
    * that has them, such as `Kilostructure · Science Production`; null when none has. */
@@ -137,6 +139,23 @@ function cardOf(
     portrait: built.reverse().find((type) => type?.portrait)?.portrait ?? null,
     category: stages.find((type) => type?.category)?.category ?? null,
   };
+}
+
+/**
+ * Gives each ruin whose card picture another megastructure of `entries` shares the picture of its
+ * model: the game shows every ruin on one card.
+ */
+function picturedRuins(
+  entries: MegastructureEntry[],
+  types: ReadonlyMap<string, MegastructureView>,
+): void {
+  const cards = entries.map((entry) => entry.portrait);
+  const shared = new Set(cards.filter((card, i) => cards.indexOf(card) !== i));
+  for (const entry of entries) {
+    const type = types.get(entry.chains[0].finished);
+    if (type === undefined || !isRuin(type) || !shared.has(entry.portrait)) continue;
+    entry.portrait = modelThumbKey(type, null) ?? entry.portrait;
+  }
 }
 
 /** Whether some stage of `keys` swaps its row by the star's class. */
@@ -184,7 +203,7 @@ export function megastructureEntries(
     { label: string; section: string | null; unnamed: boolean; byClass: boolean; rows: Row[] }
   >();
   const rings: RingGroup[] = [];
-  for (const built of familyRows(fitting)) {
+  for (const { id, rows: built } of familyRows(fitting)) {
     const shown = shownRows(built, types);
     if (shown === null) continue;
     const byClass = swapsByStarClass(built[0].keys, types);
@@ -206,7 +225,7 @@ export function megastructureEntries(
     const label = unnamed ? megastructureLabel(stem(finished)) : nameOf(namedStage ?? finished);
     const top = types.get(finished)!;
     const section = top.base_game ? null : top.source;
-    const key = `${section ?? ""}/${unnamed ? `?${stem(finished)}` : label}`;
+    const key = `${section ?? ""}/${unnamed ? `?${id}` : label}`;
     const family = families.get(key);
     if (!family) {
       families.set(key, { label, section, unnamed, byClass, rows });
@@ -214,12 +233,12 @@ export function megastructureEntries(
     }
     family.byClass ||= byClass;
     const [first, ...rest] = rows;
-    family.rows.push({ ...first, kind: "variant" }, ...rest);
+    family.rows.push(first.kind === "ruins" ? first : { ...first, kind: "variant" }, ...rest);
     family.rows.sort((a, b) => Number(a.kind === "ruins") - Number(b.kind === "ruins"));
   }
   const chainsOf = (rows: Row[], label: string): MegastructureChain[] => {
     labelRows(rows, label, nameOf, named, variantOf);
-    const titles = stageTitles(rows, nameOf, variantOf);
+    const titles = stageTitles(rows, label, nameOf, variantOf);
     return rows.map((row): MegastructureChain => {
       const working = row.keys.filter((k) => !isVariant(types.get(k)!)).length;
       const finishedAt = new Set<number>();
@@ -309,6 +328,7 @@ export function megastructureEntries(
       size: chosen.size,
     });
   }
+  picturedRuins(entries, types);
   return entries.sort(
     (a, b) =>
       Number(a.unnamed) - Number(b.unnamed) ||

@@ -29,6 +29,8 @@ the object's name, whether you can select it in the game, and which
 initializers place it.
 
 When two objects have the same name, each shows its key under the name.
+Above the key is whether the game shows its name and lets you select it,
+if the two differ in that.
 
 Objects with no model, such as clouds and storms, show as a plain square
 in the list and a plain ring in the system view.
