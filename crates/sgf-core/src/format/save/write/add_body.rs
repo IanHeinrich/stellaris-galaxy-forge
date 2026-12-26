@@ -6,25 +6,23 @@
 
 use std::collections::BTreeSet;
 
-use crate::document::Document;
 use crate::emit::roman;
-use crate::emit::system::{FIXED_NAME_FLAG, MOON_FLAG, Orbiting, RING_FLAG};
+use crate::emit::system::Orbiting;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::row;
 use crate::format::save::alloc::{Slot, SlotTable};
+use crate::format::save::read::asteroid_names::{self, Pool};
+use crate::format::save::read::bodies::{Stored, frame};
+use crate::format::save::read::megastructures::check_planet;
+use crate::format::save::read::planet_entry::{body_is_star, named_entity, named_planet};
 use crate::format::save::system_spec::{BodyKind, BodySpec};
 use crate::format::save::write::add_system::{
     self, MOON_NAME, NUMERAL_VAR, PARENT_VAR, PLANET_NAME, check_body, satellite_name, write_body,
 };
-use crate::format::save::write::asteroid_names::{self, Pool};
-use crate::format::save::write::bodies::{Stored, frame, grow_past};
+use crate::format::save::write::bodies::grow_past;
 use crate::format::save::write::id_list::{list_planets, unlist_planets};
 use crate::format::save::write::orbital_lines::remove_lines;
-use crate::format::save::write::planet_entry::{
-    body_is_star, list_moon, named_entity, named_planet, unlist_moon,
-};
+use crate::format::save::write::planet_entry::{list_moon, unlist_moon};
 use crate::format::save::write::planet_modifier;
-use crate::format::save::write::remove_planet::check_planet;
 use crate::format::save::write::remove_system::return_asteroid_names_of;
 use crate::format::save::write::shared::FreedDeposits;
 use crate::format::save::write::table_rows::Gone;
@@ -350,18 +348,6 @@ fn written_name(name: &BodyName) -> NameTemplate {
     }
 }
 
-/// How a spec names a body named `name`: `None` for a name built from variables, which the
-/// add numbers again.
-pub(crate) fn body_name(name: NameTemplate) -> Option<BodyName> {
-    if !name.variables.is_empty() {
-        return None;
-    }
-    Some(match name.literal {
-        true => BodyName::Typed(name.key),
-        false => BodyName::Fixed(name.key),
-    })
-}
-
 /// Take out `planet`, a planet or moon added since the file was opened that stands in `slot`: its
 /// entry and its deposits' give their slots back as a removed system's bodies do, its `planet=` line
 /// goes, and so do its id in its planet's `moons`, the orbit lines about it and what
@@ -585,65 +571,4 @@ fn asteroid_name(s: &Session, system: u32) -> Result<asteroid_names::Pick, OpErr
         .unwrap_or_default();
     let mut picks = Pool::read(&s.doc).pick(&s.doc, &key, 1)?;
     Ok(picks.remove(0))
-}
-
-/// The spec that adds the body `node` holds back, its moons aside: its class, size, ring,
-/// model, landscape, live deposits, modifiers and features, and its name unless it was numbered.
-pub(crate) fn spec_of(
-    doc: &Document,
-    node: &crate::cst::Node,
-    src: &[u8],
-    moon_of: Option<u32>,
-) -> NewBody {
-    let flags = read::scalar_u32(node, keys::BINARY_FLAGS, src).unwrap_or(0);
-    let name = read::name(node, src);
-    let naming = match body_name(name.clone()) {
-        _ if asteroid_names::parts(&name).is_some() => BodyNaming::Asteroid,
-        Some(name) => BodyNaming::Named(GivenName {
-            name,
-            fixed: flags & FIXED_NAME_FLAG != 0,
-        }),
-        None => BodyNaming::Numbered,
-    };
-    NewBody {
-        class: read::text(node, keys::PLANET_CLASS, src),
-        size: read::scalar_u32(node, keys::PLANET_SIZE, src).unwrap_or_default(),
-        moon_of,
-        naming,
-        deposits: read::ids(node, keys::DEPOSITS, src)
-            .into_iter()
-            .filter_map(|id| deposit_kind(doc, id))
-            .collect(),
-        ring: flags & RING_FLAG != 0 && flags & MOON_FLAG == 0,
-        entity: read::scalar_u32(node, keys::ENTITY, src),
-        entity_name: read::scalar(node, keys::ENTITY_NAME, src).map(str::to_owned),
-        picture: read::scalar(node, keys::PICTURE, src).map(str::to_owned),
-        modifiers: planet_modifier::read_all(node, src),
-        moons: Vec::new(),
-    }
-}
-
-/// The spec that adds the moon `node` holds back, as [`spec_of`] reads a body: a moon
-/// named from the asteroid pool is lettered instead.
-pub(crate) fn moon_spec_of(doc: &Document, node: &crate::cst::Node, src: &[u8]) -> MoonSpec {
-    let body = spec_of(doc, node, src, None);
-    MoonSpec {
-        class: body.class,
-        size: body.size,
-        name: match body.naming {
-            BodyNaming::Named(given) => Some(given),
-            BodyNaming::Numbered | BodyNaming::Asteroid => None,
-        },
-        deposits: body.deposits,
-        entity: body.entity,
-        entity_name: body.entity_name,
-        picture: body.picture,
-        modifiers: body.modifiers,
-    }
-}
-
-/// Deposit `id`'s type, when the save holds it live.
-fn deposit_kind(doc: &Document, id: u32) -> Option<String> {
-    let deposit = row(doc, EntityKind::Deposit.into(), id).ok()??;
-    read::scalar(&deposit.node, keys::TYPE, deposit.src).map(str::to_owned)
 }

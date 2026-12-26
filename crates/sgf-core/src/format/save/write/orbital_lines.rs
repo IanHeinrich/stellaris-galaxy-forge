@@ -12,11 +12,11 @@ use crate::emit::system::{OrbitalLineEntry, orbital_line_entry};
 use crate::format::save::added::{Table, rows};
 use crate::format::save::alloc::{self, SlotTable};
 use crate::format::save::orbital_lines::{self, Stood, listed};
+use crate::format::save::read::planet_entry::named_planet;
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::id_list::{Emptied, items, statement, unlist_in};
 use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::planet_entry::named_planet;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{

@@ -10,6 +10,7 @@ mod connectivity;
 mod countries;
 mod header;
 mod lgate;
+pub mod marauder;
 mod nebulae;
 mod owners;
 mod spawn;
@@ -39,7 +40,7 @@ pub use nebulae::{Nebula, Turbulence};
 pub(crate) use owners::{Owners, Station};
 pub use spawn::{PaintSpawnKind, SpawnModifier, SpawnScript};
 pub(crate) use systems::draw_scenario_stars;
-pub use systems::{Lane, StarClasses, SystemBody, SystemNode, lane_length};
+pub use systems::{FeLinkFlags, Lane, StarClasses, SystemBody, SystemNode, lane_length};
 pub(crate) use waylines::bypass_between;
 pub use waylines::{Wayline, Waystation};
 

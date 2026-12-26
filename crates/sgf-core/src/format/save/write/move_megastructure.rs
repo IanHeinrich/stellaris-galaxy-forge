@@ -9,17 +9,19 @@
 use crate::cst::Node;
 use crate::entity::facts::planet;
 use crate::format::save::added::{Table, row};
+use crate::format::save::read::bodies::frame;
+use crate::format::save::read::megastructures::{
+    self, BYPASS_KINDS, HAS_ORBITAL, Tied, takes_orbital, typed_rows_on,
+};
+use crate::format::save::read::planet_entry::{body_is_star, named_entity, named_planet};
 use crate::format::save::write::add_megastructure::same_point;
-use crate::format::save::write::bodies::frame;
 use crate::format::save::write::flags::add_flags;
 use crate::format::save::write::megastructure_links::{
-    self, BYPASS_KINDS, HAS_ORBITAL, Takes, Tied, hides, leaves, left_flags, takes_orbital,
-    typed_rows_on, unlink_body,
+    Takes, hides, leaves, left_flags, unlink_body,
 };
 use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entity::write_entity_name;
-use crate::format::save::write::planet_entry::{body_is_star, named_entity, named_planet};
 use crate::format::save::write::shared::name_row;
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
@@ -60,7 +62,7 @@ pub(crate) fn plan_move(
     marks: &BodyMarks,
 ) -> Result<Message, OpError> {
     let doc = &s.doc;
-    let tied = megastructure_links::read(doc, id)?.ok_or(OpError::UnknownEntity {
+    let tied = megastructures::read(doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
         id,
     })?;

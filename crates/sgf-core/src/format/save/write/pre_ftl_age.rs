@@ -3,21 +3,21 @@
 //! its age twice, as its `preftl_age` and as a flag of the same name, which the game's scripts
 //! read, so the two are always written together.
 
-use crate::cst::Node;
 use crate::document::Document;
-use crate::format::save::write::delete_pre_ftl::capital_planet;
+use crate::format::save::read::dates::today;
+use crate::format::save::read::pre_ftl::{capital_planet, progress};
+use crate::format::save::read::table_rows::{Found, live};
 use crate::format::save::write::deposits;
 use crate::format::save::write::flag;
-use crate::format::save::write::flags::{replace_flags, today};
+use crate::format::save::write::flags::replace_flags;
 use crate::format::save::write::government::write_government;
 use crate::format::save::write::place;
 use crate::format::save::write::planet_entry::write_quoted;
-use crate::format::save::write::table_rows::{Found, country_edit, live};
-use crate::format::save::write::teardown::some_ids;
+use crate::format::save::write::table_rows::country_edit;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{OpError, Plan, PreFtlAgeStart, SavedTable, TECH_PROGRESS_SITUATION};
+use crate::ops::{OpError, Plan, PreFtlAgeStart, SavedTable};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -98,32 +98,6 @@ pub(crate) fn plan_set(
     }
     .arg("empire", named_country(&s.graph, country));
     Ok(description)
-}
-
-/// Whether country `country` has the situation that moves it to its next age.
-pub(crate) fn progresses(doc: &Document, country: u32) -> Result<bool, OpError> {
-    let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
-    Ok(!progress(doc, &found.node, found.src)?.is_empty())
-}
-
-/// The situations of the country `node` that move it to its next age.
-fn progress<'d>(
-    doc: &'d Document,
-    node: &Node,
-    src: &[u8],
-) -> Result<Vec<(u32, Found<'d>)>, OpError> {
-    let running = node
-        .find(keys::EVENTS, src)
-        .map_or_else(Vec::new, |events| some_ids(events, keys::SITUATIONS, src));
-    let mut progress = Vec::new();
-    for id in running {
-        if let Some(found) = live(doc, SavedTable::Situation, id)?
-            && read::scalar(&found.node, keys::TYPE, found.src) == Some(TECH_PROGRESS_SITUATION)
-        {
-            progress.push((id, found));
-        }
-    }
-    Ok(progress)
 }
 
 /// Start each of `situations` again.

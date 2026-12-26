@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 use crate::Span;
 use crate::cst;
 use crate::document::Document;
-use crate::format::save::write::surveys::surveyed_planets;
+use crate::format::save::read::surveys::surveyed_planets;
 use crate::keys;
 use crate::overlay::Anchor;
 use crate::projections::read;

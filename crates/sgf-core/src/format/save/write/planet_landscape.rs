@@ -2,10 +2,9 @@
 //! place of its class's own. A key names the art under `gfx/portraits/environments`, and
 //! the game keeps one with no art and shows black.
 
+use crate::format::save::read::planet_entry::{PlanetEntry, named_entity, named_planet};
 use crate::format::save::write::place;
-use crate::format::save::write::planet_entry::{
-    PlanetEntry, named_entity, named_planet, write_quoted,
-};
+use crate::format::save::write::planet_entry::write_quoted;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};

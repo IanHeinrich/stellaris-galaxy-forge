@@ -3,40 +3,19 @@
 //! country, and the marker flags other ops write beside what they add.
 
 use crate::Span;
-use crate::archive;
 use crate::cst::Node;
-use crate::date::GameDate;
 use crate::document::Document;
 use crate::emit::{Lines, inline};
-use crate::format::save::entity_at;
+use crate::format::save::read::dates::today;
+use crate::format::save::read::planet_entry::PlanetEntry;
 use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::place::{self, Place, insert_key};
-use crate::format::save::write::planet_entry::PlanetEntry;
-use crate::format::save::write::table_rows::is_live;
-use crate::keys::{self, GAME_STARTED};
+use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Edit, FlagHolder, OpError, ParseAt, Plan, SavedTable};
-use crate::overlay::Anchor;
+use crate::ops::{Edit, FlagHolder, OpError, Plan};
 use crate::session::Session;
 use crate::views::{Capabilities, FlagValue};
-
-/// The save's day one: the date of its global `game_started` flag, which a mod that moves the
-/// start year moves too, or [`GameDate::START`] once that flag is gone.
-pub(crate) fn day_one(doc: &Document) -> String {
-    doc.index()
-        .section(keys::FLAGS)
-        .and_then(|section| {
-            entity_at(doc, Anchor::Original(section.stmt))
-                .ok()
-                .flatten()
-        })
-        .and_then(|(flags, bytes)| {
-            let date = flags.find(GAME_STARTED, bytes)?.scalar_str(bytes)?;
-            Some(date.to_owned())
-        })
-        .unwrap_or_else(|| GameDate::START.hours().to_string())
-}
 
 /// The flags of entity `node` that `gone` picks, or its whole `flags` block when they are
 /// all it holds.
@@ -362,16 +341,6 @@ pub(crate) fn holder_edit<'p>(
     }
 }
 
-/// Whether the save still holds `holder`.
-pub(crate) fn stands(s: &Session, holder: FlagHolder) -> Result<bool, OpError> {
-    match holder {
-        FlagHolder::Galaxy => Ok(true),
-        FlagHolder::System { system } => Ok(s.graph.systems.contains_key(&system)),
-        FlagHolder::Body { body } => is_live(&s.doc, SavedTable::Planet, body),
-        FlagHolder::Country { country } => is_live(&s.doc, SavedTable::Country, country),
-    }
-}
-
 /// The lines of the flag `name` in `holder`'s `flags` block as `edit` holds it, in file
 /// order.
 fn lines(edit: &Edit, holder: FlagHolder, name: &str) -> Result<Vec<Node>, OpError> {
@@ -383,13 +352,4 @@ fn lines(edit: &Edit, holder: FlagHolder, name: &str) -> Result<Vec<Node>, OpErr
     Ok(block
         .map(|block| block.find_all(name, &edit.buf).cloned().collect())
         .unwrap_or_default())
-}
-
-/// The save's current date, as its `meta` repeats it.
-pub(crate) fn today(doc: &Document) -> Result<GameDate, OpError> {
-    let date = archive::parse_meta(doc.meta())
-        .map(|meta| meta.date)
-        .map_err(|_| OpError::MissingKey(keys::meta::DATE))?;
-    date.parse()
-        .map_err(|_| OpError::parse(ParseAt::Meta, 0, format!("date {date:?} is not a date")))
 }

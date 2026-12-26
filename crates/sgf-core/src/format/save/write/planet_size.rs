@@ -1,7 +1,7 @@
 //! A save planet's size: `planet_size` in its `planets.planet` entity, star bodies
 //! included. The size is written as given; the game is the judge of what a class allows.
 
-use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_planet};
+use crate::format::save::read::planet_entry::{PlanetEntry, named_entity, named_planet};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::{OpError, ParseAt, Plan};

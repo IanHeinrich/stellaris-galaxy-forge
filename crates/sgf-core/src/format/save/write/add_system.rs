@@ -15,12 +15,13 @@ use crate::emit::system::{
 use crate::emit::{coord, roman, rounded};
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, Slot, SlotTable, TableEnd};
+use crate::format::save::read::asteroid_names::Pool;
+use crate::format::save::read::dates::day_one;
+use crate::format::save::read::initializer_counter::counted;
 use crate::format::save::system_spec::{
     BodyKind, BodySpec, PrimaryName, SpecBody, SpecStar, SystemSpec, polar,
 };
-use crate::format::save::write::asteroid_names::Pool;
 use crate::format::save::write::deposits::check_deposit_kind;
-use crate::format::save::write::flags::day_one;
 use crate::format::save::write::game_tables::SPAWN_BUFFER;
 use crate::format::save::write::initializer_counter;
 use crate::format::save::write::lanes::insert_entries;
@@ -259,7 +260,7 @@ pub(crate) fn check_capped(
     let Some(other) = other else {
         return Ok(());
     };
-    let capped = initializer_counter::counted(&s.doc, &spec.initializer);
+    let capped = counted(&s.doc, &spec.initializer);
     if capped == spec.capped {
         return Ok(());
     }

@@ -3,11 +3,11 @@
 //! type's leaves written.
 
 use crate::cst::Node;
+use crate::format::save::read::dates::today;
+use crate::format::save::read::megastructures::{self, typed_rows_on, typed_rows_where};
 use crate::format::save::write::construction::{change, check};
-use crate::format::save::write::flags::{holder_edit, replace_flags, today};
-use crate::format::save::write::megastructure_links::{
-    self, leaves, typed_rows_on, typed_rows_where,
-};
+use crate::format::save::write::flags::{holder_edit, replace_flags};
+use crate::format::save::write::megastructure_links::leaves;
 use crate::format::save::write::place::{self, Place};
 use crate::keys;
 use crate::message::Message;
@@ -42,7 +42,7 @@ pub(crate) fn plan_set_type(
     (from, to): (&MegastructureLeaves, &MegastructureLeaves),
 ) -> Result<Message, OpError> {
     let doc = &s.doc;
-    let tied = megastructure_links::read(doc, id)?.ok_or(OpError::UnknownEntity {
+    let tied = megastructures::read(doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
         id,
     })?;

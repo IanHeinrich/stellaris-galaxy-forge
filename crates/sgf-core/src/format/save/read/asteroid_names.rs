@@ -6,7 +6,7 @@
 use std::collections::HashSet;
 
 use crate::document::Document;
-use crate::format::save::write::name_pool::name_lists;
+use crate::format::save::read::name_pool::name_lists;
 use crate::keys;
 use crate::lexer::scalar_text;
 use crate::ops::OpError;

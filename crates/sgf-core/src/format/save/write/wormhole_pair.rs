@@ -12,13 +12,13 @@ use crate::emit::system::{WormholeEnd, natural_wormhole_entry, wormhole_bypass_e
 use crate::format::save::added::Table;
 use crate::format::save::added::row;
 use crate::format::save::alloc::{TableEnd, next_id};
+use crate::format::save::galaxy::bypasses::WORMHOLE;
 use crate::format::save::galaxy::bypasses::{
     NATURAL, NaturalWormhole, natural_wormholes, shared_slots,
 };
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place;
 use crate::format::save::write::table_rows::Gone;
-use crate::format::save::write::wormhole::WORMHOLE;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::named;

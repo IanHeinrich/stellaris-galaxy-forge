@@ -5,10 +5,11 @@ use std::collections::BTreeSet;
 
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::SlotTable;
+use crate::format::save::read::megastructures::{self, Tied};
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::add_habitat::{self, Orbital};
 use crate::format::save::write::forget;
-use crate::format::save::write::megastructure_links::{self, Takes, Tied};
+use crate::format::save::write::megastructure_links::Takes;
 use crate::format::save::write::remove_megastructure;
 use crate::format::save::write::shared::FreedDeposits;
 use crate::format::save::write::system_kept::system_rows;
@@ -113,7 +114,7 @@ fn megastructures(s: &Session, system: u32) -> Result<Vec<Tied>, OpError> {
     let mut rows = Vec::new();
     for id in system_rows(doc, system, &node, src)? {
         if doc.added().get(EntityKind::Megastructure, id).is_some() {
-            rows.extend(megastructure_links::read(doc, id)?);
+            rows.extend(megastructures::read(doc, id)?);
         }
     }
     Ok(rows)

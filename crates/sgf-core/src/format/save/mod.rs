@@ -3,7 +3,6 @@
 mod abundance;
 pub(crate) mod added;
 pub(crate) mod alloc;
-pub(crate) mod colony;
 pub mod details;
 pub(crate) mod dig_sites;
 pub(crate) mod event_chains;
@@ -13,6 +12,7 @@ pub(crate) mod marks;
 pub(crate) mod orbital_lines;
 pub(crate) mod pending_events;
 pub(crate) mod planet_extras;
+pub(crate) mod read;
 pub(crate) mod read_spec;
 pub mod ring_world;
 pub mod site;
@@ -22,6 +22,7 @@ pub(crate) mod write;
 pub use galaxy::KALEIDOSCOPE_FLAG;
 pub use galaxy::lgate::{OPENED_FLAG, flags_of};
 pub use galaxy::systems::NEBULA_MODIFIERS;
+pub use read::megastructures::{BODY_FLAGS, BYPASS_KINDS, DELETED_BYPASS_KINDS, HALL_FLAGS};
 pub use write::add_habitat::{HABITAT, HAS_HABITAT, ORBITAL_TYPES};
 pub use write::delete_system::SHROUD_TUNNEL;
 pub use write::dig_site::DISCOVERY_DAYS;
@@ -29,7 +30,6 @@ pub use write::galaxy_setting::{OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SI
 pub use write::game_tables::{
     CALM_KINDS, CLASS_A, FIRST_CONTACT, OCEAN_PARADISE, TURBULENT_KINDS, turbulent_of,
 };
-pub use write::megastructure_links::{BODY_FLAGS, BYPASS_KINDS, DELETED_BYPASS_KINDS, HALL_FLAGS};
 pub use write::outpost::OUTPOST_SIZE;
 pub use write::system_kept::CAPITAL_ARKSHIP;
 pub use write::teardown::ORBITAL_RING_LEVEL;
@@ -56,8 +56,8 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::{BodyMarks, DetailsReach, Op, OpError, ParseAt, Plan, Subject};
 use crate::overlay::Anchor;
+use crate::projections;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
-use crate::projections::read;
 use crate::scan::{self, Index, ScanError, Value};
 use crate::session::Session;
 use crate::validate::{self, Issue, references, unfamiliar};
@@ -947,7 +947,7 @@ pub(crate) fn planet_entity(doc: &Document, id: u32) -> Result<(Node, &[u8]), Op
 
 /// The system planet `id`, whose entity is `node`, is a body of: its `coordinate.origin`.
 pub(crate) fn planet_system(node: &Node, src: &[u8], id: u32) -> Result<u32, OpError> {
-    read::origin(node, src).ok_or_else(|| {
+    projections::read::origin(node, src).ok_or_else(|| {
         let reason = format!("missing {}.{}", keys::COORDINATE, keys::ORIGIN);
         OpError::parse(ParseAt::Body(id), node.span().start, reason)
     })

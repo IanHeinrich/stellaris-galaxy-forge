@@ -17,16 +17,18 @@ use crate::entity::facts::megastructure;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, Written, rows};
 use crate::format::save::alloc::{TableEnd, next_id};
-use crate::format::save::write::bodies::{Stored, frame, grow_past};
-use crate::format::save::write::construction;
-use crate::format::save::write::flags::{add_flags, day_one, today};
-use crate::format::save::write::id_list::append;
-use crate::format::save::write::megastructure_links::{
-    self, BODY_FLAGS, BYPASS_KINDS, GATEWAY, HAS_ORBITAL, NewRow, RELAY, system_flag,
-    takes_orbital, write_rows,
+use crate::format::save::read::bodies::{Stored, frame};
+use crate::format::save::read::dates::{day_one, today};
+use crate::format::save::read::megastructures::{
+    BODY_FLAGS, BYPASS_KINDS, GATEWAY, HAS_ORBITAL, RELAY, system_flag, takes_orbital,
 };
+use crate::format::save::read::planet_entry::{body_is_star, named_entity};
+use crate::format::save::write::bodies::grow_past;
+use crate::format::save::write::construction;
+use crate::format::save::write::flags::add_flags;
+use crate::format::save::write::id_list::append;
+use crate::format::save::write::megastructure_links::{self, NewRow, write_rows};
 use crate::format::save::write::place;
-use crate::format::save::write::planet_entry::{body_is_star, named_entity};
 use crate::format::save::write::shared::{check_culture, row_culture, tie};
 use crate::format::save::write::spawned_planet::{self, Spawned, add_round};
 use crate::format::save::{planet_entity, planet_system};

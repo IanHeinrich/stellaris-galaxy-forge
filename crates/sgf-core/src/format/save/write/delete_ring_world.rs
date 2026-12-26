@@ -7,13 +7,15 @@
 use crate::entity::facts::megastructure;
 use crate::format::save::added::rows;
 use crate::format::save::galaxy::fleets::orbited_planet;
+use crate::format::save::read::bodies::frame_bodies;
+use crate::format::save::read::megastructures::{self, MEGASTRUCTURES, Tied};
+use crate::format::save::read::table_rows::live;
 use crate::format::save::ring_world::{BASE_RING, RING_SLACK, is_segment, on_ring};
-use crate::format::save::write::bodies::frame_bodies;
 use crate::format::save::write::flags::{drop_flags, flag_spans};
 use crate::format::save::write::fleets::present_fleets;
-use crate::format::save::write::megastructure_links::{self, MEGASTRUCTURES, Tied, unlink_all};
+use crate::format::save::write::megastructure_links::unlink_all;
 use crate::format::save::write::remove_planet::{Deletion, Scope, dug};
-use crate::format::save::write::table_rows::{live, tombstoned};
+use crate::format::save::write::table_rows::tombstoned;
 use crate::format::save::write::teardown::Teardown;
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
@@ -241,7 +243,7 @@ fn ring_rows(s: &Session, system: u32, radius: Option<f64>) -> Result<Vec<Tied>,
         let facts = megastructure::read(&row.node, row.src);
         let ringed = facts.at.map_or(radius.is_none(), |at| on_ring(at, radius));
         if facts.origin == Some(system) && s.ring_world_types().is_ring_row(&facts.kind) && ringed {
-            found.extend(megastructure_links::read(&s.doc, row.id)?);
+            found.extend(megastructures::read(&s.doc, row.id)?);
         }
     }
     Ok(found)

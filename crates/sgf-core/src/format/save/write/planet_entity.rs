@@ -5,10 +5,9 @@
 //! model it marked.
 
 use crate::emit::system::ENTITY_NAME_FLAG;
+use crate::format::save::read::planet_entry::{PlanetEntry, named_entity, named_planet};
 use crate::format::save::write::place;
-use crate::format::save::write::planet_entry::{
-    PlanetEntry, named_entity, named_planet, set_flag, write_quoted,
-};
+use crate::format::save::write::planet_entry::{set_flag, write_quoted};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};

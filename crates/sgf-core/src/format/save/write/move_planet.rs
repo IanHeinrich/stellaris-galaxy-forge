@@ -12,22 +12,24 @@
 use crate::cst::Node;
 use crate::emit::coord;
 use crate::emit::system::MOON_FLAG;
-use crate::format::save::colony::colony_of;
+use crate::format::save::read::bodies::{Stored, frame, frame_bodies};
+use crate::format::save::read::body_specs::normalised_set;
+use crate::format::save::read::colony::colony_of;
+use crate::format::save::read::megastructures::names_holder;
+use crate::format::save::read::planet_entry::{
+    body_is_star, check_segment_stays, named_planet_as, star_refused,
+};
 use crate::format::save::read_spec::bodies as listed;
 use crate::format::save::write::belts;
-use crate::format::save::write::bodies::{Stored, frame, frame_bodies, grow};
+use crate::format::save::write::bodies::grow;
 use crate::format::save::write::fleets::{
     Orbiting, carry_build_orders, move_fleets, move_starbases, orbiting, stationed,
 };
 use crate::format::save::write::id_list::{Emptied, append, list_planets, unlist, unlist_planets};
-use crate::format::save::write::megastructure_links::names_holder;
 use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::orbital_lines::{carry_lines, move_lines};
 use crate::format::save::write::place;
-use crate::format::save::write::planet_entry::{
-    and_its_moons, body_is_star, named_planet_as, set_flag, set_moon_of, star_refused, unlist_moon,
-};
-use crate::format::save::write::remove_planet::check_segment_stays;
+use crate::format::save::write::planet_entry::{and_its_moons, set_flag, set_moon_of, unlist_moon};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
@@ -365,33 +367,6 @@ fn member_ops(
             at: if i == 0 { at } else { None },
         })
         .collect())
-}
-
-/// `planets` without repeats, and without a body whose parent, at any depth, is also
-/// among them.
-pub(crate) fn normalised_set(s: &Session, planets: &[u32]) -> Vec<u32> {
-    let mut kept = Vec::new();
-    for &planet in planets {
-        if !kept.contains(&planet) && !parents(s, planet).iter().any(|p| planets.contains(p)) {
-            kept.push(planet);
-        }
-    }
-    kept
-}
-
-/// The chain of `moon_of` bodies above `planet`, nearest first.
-fn parents(s: &Session, planet: u32) -> Vec<u32> {
-    let mut chain = Vec::new();
-    let mut at = planet;
-    while let Ok((node, src)) = planet_entity(&s.doc, at)
-        && let Some(parent) = read::scalar_u32(&node, keys::MOON_OF, src)
-        && parent != planet
-        && !chain.contains(&parent)
-    {
-        chain.push(parent);
-        at = parent;
-    }
-    chain
 }
 
 /// The system planet `planet` stands in.

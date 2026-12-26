@@ -3,7 +3,7 @@
 use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::format::save::write::table_rows::is_live;
+use crate::format::save::read::table_rows::is_live;
 use crate::keys;
 use crate::ops::SavedTable;
 use crate::projections::read;

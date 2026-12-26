@@ -8,9 +8,10 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row};
+use crate::format::save::read::megastructures::{self, DELETED_BYPASS_KINDS, Tied};
 use crate::format::save::write::dismantle::{self, TakenBack};
 use crate::format::save::write::megastructure_links::{
-    self, DELETED_BYPASS_KINDS, Takes, Tied, drop_bypasses, unlink_beside, unlist_elsewhere,
+    Takes, drop_bypasses, unlink_beside, unlist_elsewhere,
 };
 use crate::format::save::write::remove_megastructure;
 use crate::format::save::write::table_rows::{Gone, tombstoned};
@@ -63,7 +64,7 @@ pub(crate) fn plan_delete(
     if doc.added().get(EntityKind::Megastructure, id).is_some() {
         return remove_megastructure::plan_remove(plan, s, id, marks);
     }
-    let tied = megastructure_links::read(doc, id)?.ok_or(OpError::UnknownEntity {
+    let tied = megastructures::read(doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
         id,
     })?;

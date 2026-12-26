@@ -7,13 +7,12 @@ use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::format::save::galaxy::fleets::position;
+use crate::format::save::read::table_rows::{Found, IdLines, live, live_where, some_id};
 use crate::format::save::write::fleets::fleet_owners;
 use crate::format::save::write::id_list::{Emptied, unlist, unlist_in};
 use crate::format::save::write::leaders::{drop_leaders, leaders, ship_leaders};
-use crate::format::save::write::table_rows::{
-    Found, IdLines, country_edit, live, live_where, tombstone_all,
-};
-use crate::format::save::write::teardown::{Teardown, some_id, unlist_fleet};
+use crate::format::save::write::table_rows::{country_edit, tombstone_all};
+use crate::format::save::write::teardown::{Teardown, unlist_fleet};
 use crate::keys;
 use crate::ops::{Edit, OpError, Plan, SavedTable};
 use crate::overlay::Anchor;

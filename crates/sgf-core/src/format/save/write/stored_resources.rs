@@ -5,35 +5,12 @@
 
 use crate::cst::Node;
 use crate::emit;
+use crate::format::save::read::stored_resources::module;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
 use crate::ops::{Edit, OpError, Plan};
 use crate::session::Session;
-use crate::views::details::ResourceAmount;
-
-/// The `standard_economy_module` of the country `entity`, which alone holds stored resources.
-fn module<'n>(entity: &'n Node, src: &[u8]) -> Option<&'n Node> {
-    entity
-        .find(keys::MODULES, src)?
-        .find(keys::STANDARD_ECONOMY_MODULE, src)
-        .filter(|module| module.scalar_span().is_none())
-}
-
-/// What the country `entity` has of each resource, in file order; `None` for one that keeps
-/// no resources.
-pub(crate) fn read(entity: &Node, src: &[u8]) -> Option<Vec<ResourceAmount>> {
-    let Some(block) = module(entity, src)?.find(keys::RESOURCES, src) else {
-        return Some(Vec::new());
-    };
-    let amount = |line: &Node| {
-        Some(ResourceAmount {
-            resource: line.key_str(src)?.to_owned(),
-            amount: line.scalar_str(src)?.parse().ok()?,
-        })
-    };
-    Some(block.children().iter().filter_map(amount).collect())
-}
 
 /// What an empire has of one resource: the `<resource>=<amount>` line of its
 /// `modules.standard_economy_module.resources`, written to five decimals. An `amount` of 0 takes

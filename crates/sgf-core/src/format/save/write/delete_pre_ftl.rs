@@ -4,21 +4,19 @@
 //! as [`super::delete_system`] does. Other countries' observation posts stay.
 
 use crate::NULL_ID;
-use crate::document::Document;
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, rows_where};
-use crate::format::save::colony::colony_of;
+use crate::format::save::read::dates::today;
+use crate::format::save::read::megastructures::check_planet;
+use crate::format::save::read::planet_entry::PlanetEntry;
+use crate::format::save::read::pre_ftl::colony_planets;
+use crate::format::save::read::table_rows::{live, some_id, some_ids};
 use crate::format::save::write::delete_fleet::FleetDeletion;
 use crate::format::save::write::deposits;
-use crate::format::save::write::flags::{add_flags, today};
+use crate::format::save::write::flags::add_flags;
 use crate::format::save::write::place;
 use crate::format::save::write::planet_class::write_own_look;
-use crate::format::save::write::planet_entry::PlanetEntry;
 use crate::format::save::write::pre_ftl::{drop_dependents, tombstone_country};
-use crate::format::save::write::remove_planet::check_planet;
 use crate::format::save::write::system_kept::PRIMITIVE;
-use crate::format::save::write::table_rows::{IdLines, live};
-use crate::format::save::write::teardown::{Teardown, remove_colonies, some_id, some_ids};
+use crate::format::save::write::teardown::{Teardown, remove_colonies};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
@@ -91,32 +89,6 @@ pub(crate) fn plan_delete(
     }
     .arg("empire", named_country(&s.graph, country));
     Ok(description)
-}
-
-/// The planet the capital of country `country` stands on, `None` when it has none.
-pub(crate) fn capital_planet(doc: &Document, country: u32) -> Result<Option<u32>, OpError> {
-    let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
-    let capital = some_id(&found.node, keys::CAPITAL, found.src);
-    let planets = colony_planets(doc, capital.as_slice())?;
-    Ok(planets.first().map(|&(_, planet)| planet))
-}
-
-/// Each of `colonies` a planet holds, with that planet.
-fn colony_planets(doc: &Document, colonies: &[u32]) -> Result<Vec<(u32, u32)>, OpError> {
-    if colonies.is_empty() {
-        return Ok(Vec::new());
-    }
-    let lines = IdLines::new(keys::COLONY, colonies);
-    let planets = rows_where(doc, Table::Entity(EntityKind::Planet), |bytes| {
-        lines.found_in(bytes)
-    })?;
-    Ok(planets
-        .iter()
-        .filter_map(|planet| {
-            let colony = colony_of(doc, &planet.node, planet.src)?;
-            colonies.contains(&colony).then_some((colony, planet.id))
-        })
-        .collect())
 }
 
 /// Leave planet `planet`, whose colony goes, as `world` says.

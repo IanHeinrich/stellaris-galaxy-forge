@@ -12,12 +12,11 @@ use crate::document::Document;
 use crate::emit::system::{SpawnedEntry, spawned_entry};
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::planet_entity;
-use crate::format::save::write::bodies::Stored;
+use crate::format::save::read::bodies::Stored;
+use crate::format::save::read::planet_entry::{body_is_star, named_entity, named_planet};
 use crate::format::save::write::id_list::list_planets;
 use crate::format::save::write::megastructure_links;
-use crate::format::save::write::planet_entry::{
-    body_is_star, list_moon, named_entity, named_planet,
-};
+use crate::format::save::write::planet_entry::list_moon;
 use crate::format::save::write::shared::write_slot;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::modifiers::{check_flags, check_timed, listed_once};

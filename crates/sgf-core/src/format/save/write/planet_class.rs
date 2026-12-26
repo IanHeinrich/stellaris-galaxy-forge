@@ -15,16 +15,16 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::quoted;
 use crate::entity::ColonyLoss;
-use crate::format::save::colony::colony_of;
 use crate::format::save::planet_entity;
+use crate::format::save::read::colony::colony_of;
+use crate::format::save::read::megastructures::names_holder;
+use crate::format::save::read::planet_entry::{PlanetEntry, named_entity, named_planet};
+use crate::format::save::read::table_rows::{Found, live, some_id, some_ids};
 use crate::format::save::write::id_list::{Emptied, unlist};
-use crate::format::save::write::megastructure_links::names_holder;
 use crate::format::save::write::planet_entity::write_entity_name;
-use crate::format::save::write::planet_entry::{
-    PlanetEntry, named_entity, named_planet, write_class,
-};
-use crate::format::save::write::table_rows::{Found, live, tombstone_all};
-use crate::format::save::write::teardown::{district_records, some_id, some_ids};
+use crate::format::save::write::planet_entry::write_class;
+use crate::format::save::write::table_rows::tombstone_all;
+use crate::format::save::write::teardown::district_records;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, with_removed};

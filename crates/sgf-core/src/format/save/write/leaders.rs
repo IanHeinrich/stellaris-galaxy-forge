@@ -4,10 +4,10 @@
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
+use crate::format::save::read::table_rows::{IdLines, live, live_where, locate, some_id};
 use crate::format::save::write::id_list::{drop_statements_naming, own_id};
 use crate::format::save::write::leader_release::{Going, forget_saved, release};
-use crate::format::save::write::table_rows::{IdLines, live, live_where, locate, tombstone_all};
-use crate::format::save::write::teardown::some_id;
+use crate::format::save::write::table_rows::tombstone_all;
 use crate::keys;
 use crate::ops::{OpError, Plan, SavedTable};
 use crate::overlay::Anchor;
@@ -167,7 +167,7 @@ pub(crate) fn ship_leaders(doc: &Document, ships: &[u32]) -> Result<Vec<u32>, Op
 #[cfg(test)]
 mod tests {
     use super::{Leave, unassign};
-    use crate::format::save::write::table_rows::live;
+    use crate::format::save::read::table_rows::live;
     use crate::message::Message;
     use crate::ops::{Op, Plan, SavedTable};
     use crate::overlay::Anchor;

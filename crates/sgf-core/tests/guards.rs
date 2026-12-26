@@ -1,6 +1,7 @@
 //! Rules of the codebase that a test holds rather than a reviewer: kind checks stay in the
-//! format seam, every op is named with a verb from the engineering rules, and every test file in
-//! a subfolder of `tests/` is declared as a module.
+//! format seam, code that only reads a save imports no writer of one, every op is named with a
+//! verb from the engineering rules, and every test file in a subfolder of `tests/` is declared as
+//! a module.
 
 use std::path::{Path, PathBuf};
 
@@ -130,6 +131,170 @@ fn production_code_asks_capabilities_not_the_document_kind() {
     assert!(
         cleared.is_empty(),
         "These files no longer compare a kind; delete their KIND_OFFENDERS line: {cleared:?}"
+    );
+}
+
+const SAVE: &str = "crates/sgf-core/src/format/save/";
+
+/// Who imports the save's writers from outside `format/save/write/`: the file, the module of
+/// `write/`, and why.
+const WRITER_IMPORTS: &[(&str, &str, &str)] = &[
+    (
+        "crates/sgf-core/src/ops/mod.rs",
+        "game_tables",
+        "a value copied from the game",
+    ),
+    (
+        "crates/sgf-core/src/ops/mod.rs",
+        "planet_class",
+        "`colony_loss` is a read to move to `read/`",
+    ),
+    (
+        "crates/sgf-core/src/session/save.rs",
+        "add_megastructure",
+        "words the batch an add goes in",
+    ),
+    (
+        "crates/sgf-core/src/session/save.rs",
+        "add_ring_world",
+        "builds the op",
+    ),
+    (
+        "crates/sgf-core/src/session/save.rs",
+        "add_system",
+        "asks the add's own check",
+    ),
+    (
+        "crates/sgf-core/src/session/save.rs",
+        "add_systems",
+        "builds the op",
+    ),
+    (
+        "crates/sgf-core/src/session/save.rs",
+        "copy_bodies",
+        "builds the op",
+    ),
+    (
+        "crates/sgf-core/src/session/save.rs",
+        "move_planet",
+        "plans the move to check it",
+    ),
+    (
+        "crates/sgf-core/src/session/save.rs",
+        "wormhole_pair",
+        "builds the op",
+    ),
+];
+
+/// `source` without its comment lines and its whitespace.
+fn squeezed(source: &str) -> String {
+    source
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.starts_with("//"))
+        .flat_map(str::chars)
+        .filter(|c| !c.is_whitespace())
+        .collect()
+}
+
+/// The names a path goes on to after its `::`: the one there, or the first of each branch of a
+/// `{…}` group.
+fn next_names(rest: &str) -> Vec<String> {
+    let name = |text: &str| -> String {
+        text.chars()
+            .take_while(|c| c.is_alphanumeric() || matches!(c, '_' | '*'))
+            .collect()
+    };
+    let Some(group) = rest.strip_prefix('{') else {
+        return vec![name(rest)];
+    };
+    let mut depth = 0;
+    let mut names = vec![name(group)];
+    for (at, c) in group.char_indices() {
+        match c {
+            '{' => depth += 1,
+            '}' if depth == 0 => break,
+            '}' => depth -= 1,
+            ',' if depth == 0 => names.push(name(&group[at + 1..])),
+            _ => {}
+        }
+    }
+    names.retain(|name| !name.is_empty());
+    names
+}
+
+/// The modules of `format/save/write/` that `file` names in `source`; `self` or an empty name
+/// when it names the folder itself.
+fn save_writers(file: &str, source: &str) -> Vec<String> {
+    let code = squeezed(source);
+    let mut writers = Vec::new();
+    for (at, _) in code.match_indices("save::") {
+        let rest = &code[at + "save::".len()..];
+        if let Some(rest) = rest.strip_prefix("write") {
+            if let Some(rest) = rest.strip_prefix("::") {
+                writers.extend(next_names(rest));
+            } else if !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_') {
+                writers.push(String::new());
+            }
+        } else if next_names(rest).iter().any(|name| name == "write") {
+            writers.push(String::new());
+        }
+    }
+    if file.starts_with(SAVE) {
+        let path = "super::write::";
+        for (at, _) in code.match_indices(path) {
+            writers.extend(next_names(&code[at + path.len()..]));
+        }
+    }
+    writers
+}
+
+#[test]
+fn only_a_write_imports_the_saves_writers() {
+    let mut reading = Vec::new();
+    let mut unlisted = Vec::new();
+    let mut found = Vec::new();
+    for file in files("crates/sgf-core/src", &[".rs"]) {
+        // The save format's entry point hands each op to its writer.
+        if file == format!("{SAVE}mod.rs") || file.starts_with(&format!("{SAVE}write/")) {
+            continue;
+        }
+        for writer in save_writers(&file, &read(&file)) {
+            if file.starts_with(&format!("{SAVE}read/")) {
+                reading.push(format!("{file}: write::{writer}"));
+            } else if WRITER_IMPORTS
+                .iter()
+                .any(|(listed, module, _)| *listed == file && *module == writer)
+            {
+                found.push((file.clone(), writer));
+            } else {
+                unlisted.push(format!("{file}: write::{writer}"));
+            }
+        }
+    }
+    let cleared: Vec<_> = WRITER_IMPORTS
+        .iter()
+        .filter(|(listed, module, _)| {
+            !found
+                .iter()
+                .any(|(file, writer)| file == listed && writer == module)
+        })
+        .map(|(listed, module, _)| format!("{listed}: write::{module}"))
+        .collect();
+    assert!(
+        reading.is_empty(),
+        "Nothing in {SAVE}read/ imports a writer. Move what these read into read/:\n{}",
+        reading.join("\n")
+    );
+    assert!(
+        unlisted.is_empty(),
+        "Code that only reads a save imports from {SAVE}read/, not write/. These import a \
+         writer:\n{}",
+        unlisted.join("\n")
+    );
+    assert!(
+        cleared.is_empty(),
+        "These imports are gone; delete their WRITER_IMPORTS lines: {cleared:?}"
     );
 }
 

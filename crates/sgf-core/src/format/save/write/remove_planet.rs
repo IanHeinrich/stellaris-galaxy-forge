@@ -18,27 +18,25 @@
 //! never deleted with its colony standing: the game crashes on load when a colony's planet is gone.
 
 use crate::cst::Node;
-use crate::document::Document;
 use crate::emit::system::MOON_FLAG;
 use crate::entity::views::EntityKind;
-use crate::format::save::colony::colony_of;
 use crate::format::save::dig_sites::{self, DigSite};
+use crate::format::save::read::bodies::frame_bodies;
+use crate::format::save::read::colony::colony_of;
+use crate::format::save::read::megastructures::{check_megastructures, check_planet};
+use crate::format::save::read::planet_entry::{
+    PlanetEntry, is_star, named_planet, named_planet_as, role, star_refused,
+};
+use crate::format::save::read::table_rows::some_id;
 use crate::format::save::ring_world;
 use crate::format::save::write::add_habitat::{HABITAT, HAS_HABITAT, is_habitat};
-use crate::format::save::write::bodies::frame_bodies;
 use crate::format::save::write::flags::drop_flags;
 use crate::format::save::write::fleet_teardown::{leave_systems, ships_of};
 use crate::format::save::write::fleets::fleet_owners;
 use crate::format::save::write::id_list::{Emptied, unlist, unlist_planets};
-use crate::format::save::write::megastructure_links::rows_on;
-use crate::format::save::write::planet_entry::{
-    PlanetEntry, and_its_moons, named_planet, named_planet_as,
-};
-use crate::format::save::write::planet_entry::{is_star, role, star_refused};
+use crate::format::save::write::planet_entry::and_its_moons;
 use crate::format::save::write::table_rows::{Gone, country_edit, tombstone_planets};
-use crate::format::save::write::teardown::{
-    Stationed, Teardown, fleet_records, remove_colonies, some_id,
-};
+use crate::format::save::write::teardown::{Stationed, Teardown, fleet_records, remove_colonies};
 use crate::format::save::write::{add_body, anomaly, forget};
 use crate::format::save::{entity_at, planet_entity, planet_statement};
 use crate::keys;
@@ -422,18 +420,6 @@ pub(crate) fn dug(edit: Message, sites: usize) -> Message {
 /// Why a ring world segment is not deleted alone.
 pub(crate) const SEGMENT_GOES_WHOLE: &str = "errors.reason.segment_goes_whole";
 
-/// What refuses a colony's removal and a copy: a megastructure on or around the body, which is
-/// a live row naming it. The body itself can name a row the save no longer holds, and then
-/// refuses nothing. A habitat is a planet class with no megastructure entry of its own, so it
-/// passes.
-pub(crate) fn check_planet(
-    s: &Session,
-    planet: u32,
-    refuse: impl Fn(Message) -> OpError,
-) -> Result<(), OpError> {
-    check_megastructures(&s.doc, planet, &[], refuse)
-}
-
 /// Refuse a ring world segment, for the reason the message keyed `reason` gives.
 pub(crate) fn check_segment(
     node: &Node,
@@ -443,27 +429,6 @@ pub(crate) fn check_segment(
 ) -> Result<(), OpError> {
     if ring_world::is_segment(&read::text(node, keys::PLANET_CLASS, src)) {
         return Err(refuse(Message::new(reason)));
-    }
-    Ok(())
-}
-
-/// Refuse moving or copying ring world segment `body` on its own.
-pub(crate) fn check_segment_stays(node: &Node, src: &[u8], body: u32) -> Result<(), OpError> {
-    if ring_world::is_segment(&read::text(node, keys::PLANET_CLASS, src)) {
-        return Err(OpError::RingSegment(body));
-    }
-    Ok(())
-}
-
-/// Refuse `planet` when a live row of `megastructures` other than those in `going` names it.
-fn check_megastructures(
-    doc: &Document,
-    planet: u32,
-    going: &[u32],
-    refuse: impl Fn(Message) -> OpError,
-) -> Result<(), OpError> {
-    if rows_on(doc, planet)?.iter().any(|id| !going.contains(id)) {
-        return Err(refuse(Message::new("errors.reason.holds_megastructure")));
     }
     Ok(())
 }

@@ -4,6 +4,7 @@
 //! turns it up, so one added to a planet the player has surveyed is listed for the player
 //! here; on a planet the player has not surveyed, the survey lists it.
 
+use crate::format::save::read::planet_entry::{PlanetEntry, anomaly_on, named_planet};
 use std::collections::BTreeSet;
 
 use crate::Span;
@@ -14,11 +15,10 @@ use crate::emit::quoted;
 use crate::emit::system::anomalies_list;
 use crate::format;
 use crate::format::save::entity;
+use crate::format::save::read::surveys;
 use crate::format::save::write::id_list::{Emptied, append_in, unlist_in};
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::planet_entry::{PlanetEntry, named_planet};
 use crate::format::save::write::precursor_marks;
-use crate::format::save::write::surveys;
 use crate::format::save::write::table_rows::country_edit;
 use crate::keys;
 use crate::message::Message;
@@ -100,11 +100,6 @@ pub(crate) fn take_off(
         unlist(plan.edit_country(&s.doc, country)?, &[id])?;
     }
     Ok(category)
-}
-
-/// The category of the anomaly on the planet whose entity is `node`, which refuses another.
-pub(crate) fn anomaly_on<'s>(node: &Node, src: &'s [u8]) -> Option<&'s str> {
-    read::scalar(node, keys::ANOMALY, src)
 }
 
 /// The planet `id`'s entity and system, once the save is known to be 4.x. A star takes an

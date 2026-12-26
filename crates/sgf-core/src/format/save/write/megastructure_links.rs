@@ -5,6 +5,9 @@
 //! A bypass row the file held is emptied and one an op wrote is erased. Either way nothing is
 //! left in the table, since a tombstone there shows a broken bypass on the galaxy map.
 
+use crate::format::save::read::megastructures::{
+    BODY_FLAGS, HALL_FLAGS, Tied, rows_on, typed_rows_on,
+};
 use std::collections::BTreeSet;
 
 use crate::NULL_ID;
@@ -12,72 +15,26 @@ use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::megastructure::{MegastructureRow, megastructure_row};
-use crate::entity::facts::{megastructure, planet};
+use crate::entity::facts::planet;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row, rows, rows_containing};
 use crate::format::save::alloc::SlotTable;
+use crate::format::save::read::table_rows::live;
 use crate::format::save::write::flags;
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place;
 use crate::format::save::write::shared::{unname_rows, write_slot};
-use crate::format::save::write::table_rows::{Gone, live};
-use crate::format::save::{entity_at, planet_entity, planet_statement, planet_system};
+use crate::format::save::write::table_rows::Gone;
+use crate::format::save::{entity_at, planet_statement, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::FURNACE_ENTITY;
 use crate::ops::{
     BodyMarks, Emitted, MegastructureRefusal, OpError, Plan, RefusedStructure, SavedTable, Subject,
 };
-use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::session::Session;
-
-/// The `megastructures` table.
-pub(crate) const MEGASTRUCTURES: Table = Table::Entity(EntityKind::Megastructure);
-
-/// The bypass types a row the editor adds or moves may stand for: those tried in game.
-pub const BYPASS_KINDS: [&str; 3] = [GATEWAY, RELAY, LGATE];
-/// The bypass types a row the editor deletes may stand for: those whose row links nothing
-/// but the row, or a gateway's or relay's partners.
-pub const DELETED_BYPASS_KINDS: [&str; 4] = [GATEWAY, RELAY, LGATE, QUANTUM_CATAPULT];
-pub(crate) const GATEWAY: &str = "gateway";
-pub(crate) const RELAY: &str = "relay_bypass";
-pub(crate) const LGATE: &str = "lgate";
-pub(crate) const QUANTUM_CATAPULT: &str = "quantum_catapult";
-
-/// The system flag a system needs for a bypass of type `kind` in it to work.
-pub(crate) fn system_flag(kind: &str) -> Option<&'static str> {
-    // The game links an L-Gate to the L-Cluster only in a system with the flag `lgate`.
-    (kind == LGATE).then_some(LGATE)
-}
-
-/// The planet flag the game's habitat orbitals set on their body when they are spawned.
-pub(crate) const HAS_ORBITAL: &str = "has_orbital";
-
-/// Whether body `node` takes an orbital: it lacks [`HAS_ORBITAL`], as the game keeps one orbital
-/// to a body and lets it share with any other megastructure.
-pub(crate) fn takes_orbital(node: &Node, src: &[u8]) -> bool {
-    !read::has_flag(node, src, HAS_ORBITAL)
-}
-
-/// Whether save body `body` takes an orbital, as [`takes_orbital`] says.
-pub(crate) fn body_takes_orbital(doc: &Document, body: u32) -> Result<bool, OpError> {
-    let (node, src) = planet_entity(doc, body)?;
-    Ok(takes_orbital(&node, src))
-}
-
-/// The planet flags a built or ruined megastructure leaves on its body.
-pub const BODY_FLAGS: [&str; 4] = [
-    keys::HAS_MEGASTRUCTURE,
-    keys::HAS_ARC_FURNACE,
-    keys::RUINED_ORBITAL_RING_PLANET,
-    HAS_ORBITAL,
-];
-
-/// The planet flags the game sets with `has_megastructure` on the body under a Galactic Hall,
-/// and takes off with the Hall.
-pub const HALL_FLAGS: [&str; 2] = [keys::MEGASTRUCTURE, keys::HAS_GALACTIC_HALL];
 
 /// What refuses an add of `kind`, for the reason it is given.
 pub(crate) fn refuse(kind: RefusedStructure) -> impl Fn(Message) -> OpError {
@@ -90,54 +47,6 @@ pub(crate) fn refused(kind: &RefusedStructure, reason: MegastructureRefusal) -> 
         kind: kind.clone(),
         reason: Box::new(reason),
     }
-}
-
-/// Whether body `body`, whose entry is `node`, names a row that holds it: a `megastructure` key,
-/// whatever it names, or a list with the id of a live row on the body. 0.27.8 left ids of rows
-/// it deleted or moved away in the list.
-pub(crate) fn names_holder(
-    doc: &Document,
-    body: u32,
-    node: &Node,
-    src: &[u8],
-) -> Result<bool, OpError> {
-    let listed = read::ids(node, keys::MEGASTRUCTURES, src);
-    Ok(node.find(keys::MEGASTRUCTURE, src).is_some()
-        || (!listed.is_empty() && rows_on(doc, body)?.iter().any(|id| listed.contains(id))))
-}
-
-/// The live rows whose `planet` is body `body`, in table order.
-pub(crate) fn rows_on(doc: &Document, body: u32) -> Result<Vec<u32>, OpError> {
-    Ok(typed_rows_on(doc, body)?
-        .into_iter()
-        .map(|(id, _)| id)
-        .collect())
-}
-
-/// The live rows whose `planet` is body `body`, each with its `type`, in table order.
-pub(crate) fn typed_rows_on(doc: &Document, body: u32) -> Result<Vec<(u32, String)>, OpError> {
-    // A row's planet is written in decimal, so a row without the body's digits is not on it.
-    let digits = body.to_string();
-    Ok(rows_containing(doc, MEGASTRUCTURES, digits.as_bytes())?
-        .iter()
-        .filter(|row| read::scalar_u32(&row.node, keys::PLANET, row.src) == Some(body))
-        .map(|row| (row.id, read::text(&row.node, keys::TYPE, row.src)))
-        .collect())
-}
-
-/// The live rows whose system and owner, as `coordinate.origin` and `owner` name them, `keep`
-/// picks, each with its `type`, in table order.
-pub(crate) fn typed_rows_where(
-    doc: &Document,
-    keep: impl Fn(Option<u32>, Option<u32>) -> bool,
-) -> Result<Vec<(u32, String)>, OpError> {
-    Ok(rows(doc, MEGASTRUCTURES)?
-        .iter()
-        .filter_map(|row| {
-            let facts = megastructure::read(&row.node, row.src);
-            keep(facts.origin, facts.owner).then_some((row.id, facts.kind))
-        })
-        .collect())
 }
 
 /// The live row on body `body` besides those in `going` that a 4.5 body's `megastructure` key
@@ -198,41 +107,6 @@ pub(crate) fn hides(marks: &BodyMarks, kind: &str) -> Option<bool> {
 fn goes_from_shared(going: &[&str], staying: &[&str], mark: impl Fn(&str) -> Option<bool>) -> bool {
     going.iter().any(|kind| mark(kind) == Some(true))
         && staying.iter().all(|kind| mark(kind) == Some(false))
-}
-
-/// One live `megastructures` row and what it names.
-#[derive(Debug, Clone)]
-pub(crate) struct Tied {
-    pub(crate) id: u32,
-    pub(crate) anchor: Anchor,
-    /// The `type`, such as `think_tank_3`.
-    pub(crate) kind: String,
-    /// `coordinate.origin`; `None` when the row names no system.
-    pub(crate) system: Option<u32>,
-    pub(crate) owner: Option<u32>,
-    pub(crate) planet: Option<u32>,
-    pub(crate) bypass: Option<u32>,
-    /// `save_on_death=1`: the game logs the row in `dead_mega_structure` when it goes.
-    pub(crate) save_on_death: bool,
-}
-
-/// Row `id` as the bytes now standing for it hold it; `None` when the save holds no such
-/// row, holds its tombstone, or an op took it out.
-pub(crate) fn read(doc: &Document, id: u32) -> Result<Option<Tied>, OpError> {
-    let Some(row) = row(doc, MEGASTRUCTURES, id)? else {
-        return Ok(None);
-    };
-    let facts = megastructure::read(&row.node, row.src);
-    Ok(Some(Tied {
-        id,
-        anchor: row.anchor,
-        kind: facts.kind,
-        system: facts.origin,
-        owner: facts.owner,
-        planet: facts.planet,
-        bypass: facts.bypass,
-        save_on_death: read::scalar(&row.node, keys::SAVE_ON_DEATH, row.src) == Some("1"),
-    }))
 }
 
 /// A `megastructures` row [`write_rows`] writes finished.

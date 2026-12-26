@@ -6,6 +6,7 @@
 use crate::cst::Node;
 use crate::emit::system::{belt_entry, belts_block};
 use crate::emit::{coord, inline, quoted};
+use crate::format::save::read::bodies::frame_bodies;
 use crate::format::save::write::bodies;
 use crate::format::save::write::place::{self, insert_key};
 use crate::keys;
@@ -28,7 +29,7 @@ pub(crate) fn plan_add(
 ) -> Result<Message, OpError> {
     check_radius(radius, "errors.what.belt_inner_radius")?;
     check_text("errors.what.belt_type", kind, Form::Bare)?;
-    let before = bodies::frame_bodies(s, system)?;
+    let before = frame_bodies(s, system)?;
     let edit = plan.edit(&s.doc, system)?;
     let entity = edit.entity()?;
     let block = entity.find(keys::ASTEROID_BELTS, &edit.buf);
@@ -92,7 +93,7 @@ pub(crate) fn plan_set_radius(
     radius: f64,
 ) -> Result<Message, OpError> {
     check_radius(radius, "errors.what.belt_inner_radius")?;
-    let before = bodies::frame_bodies(s, system)?;
+    let before = frame_bodies(s, system)?;
     let edit = plan.edit(&s.doc, system)?;
     let entity = edit.entity()?;
     let block = entity
@@ -173,7 +174,7 @@ pub(crate) fn plan_inner_radius(
 ) -> Result<Message, OpError> {
     check_radius(radius, "errors.what.system_inner_radius")?;
     let radii = s.radii();
-    let frame = bodies::frame_bodies(s, system)?;
+    let frame = frame_bodies(s, system)?;
     let edit = plan.edit(&s.doc, system)?;
     let entity = edit.entity()?;
     let span = entity

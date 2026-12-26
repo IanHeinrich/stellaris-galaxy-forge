@@ -2,6 +2,7 @@
 //! anomalies, dig sites, megastructures and global event targets their layouts' scripts make,
 //! and the lanes between them.
 
+use crate::ops::rules::systems::BULK_ADD_CAP;
 use std::collections::BTreeSet;
 
 use crate::format::save::alloc;
@@ -16,9 +17,6 @@ use crate::ops::{
     SpecBody, SpecStar,
 };
 use crate::session::Session;
-
-/// The most systems one bulk add writes into a save.
-pub const BULK_ADD_CAP: usize = 200;
 
 /// The op that adds `systems` to the save: an [`Op::AddSystemFromSpec`] per system in order,
 /// the `j`th taking the next system id plus `j` and each spec's own lanes dropped; then for
