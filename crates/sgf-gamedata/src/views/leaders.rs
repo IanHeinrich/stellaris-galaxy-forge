@@ -160,7 +160,9 @@ impl GameData {
             })
             .collect();
         let loc = Arc::clone(&self.loc);
+        let formats = Arc::clone(&self.loc);
         LocalisedNames::new(move |key| loc.get(key).or_else(|| tiers.get(key).cloned()))
+            .with_format(move |name| formats.resolve_template(name))
     }
 
     /// Every trait a leader can have, in definition order.

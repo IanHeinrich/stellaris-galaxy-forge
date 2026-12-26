@@ -10,6 +10,7 @@ import { AreaBoundary } from "./panels/Boundary";
 import { browseInitializers } from "./panels/initializerEntry";
 import { CopyNotice } from "./panels/chrome/CopyNotice";
 import { CrashNotice } from "./panels/chrome/CrashNotice";
+import { DamagedSaveNotice } from "./panels/chrome/DamagedSaveNotice";
 import { DiskChangeNotice } from "./panels/chrome/DiskChangeNotice";
 import { Dock } from "./panels/chrome/Dock";
 import { EditMenu } from "./panels/chrome/EditMenu";
@@ -194,6 +195,7 @@ function App() {
         <PaintNotice />
         <DiskChangeNotice />
         <KnownProblemsNotice />
+        <DamagedSaveNotice />
         <UnfamiliarSaveNotice />
       </AreaBoundary>
       <div className="main">

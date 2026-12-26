@@ -236,9 +236,10 @@ h3 {
   text-overflow: ellipsis;
 }
 
-/* The hint gives way before the counts, the selection and the buttons at either end. */
+/* The hint takes only the room the rest leaves. Shrinking it instead cuts the last letter of each. */
 .status-bar > .status-hint {
-  flex-shrink: 1000;
+  flex: 1000 1 0;
+  max-width: max-content;
 }
 
 .status-bar > button {

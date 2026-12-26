@@ -1,5 +1,6 @@
 import { useAnomalyPickerStore } from "./anomalyPickerStore";
 import { useCivicPickerStore } from "./civicPickerStore";
+import { useDamagedSaveStore } from "./damagedSaveStore";
 import { useDepositPickerStore } from "./depositPickerStore";
 import { useDigSitePickerStore } from "./digSitePickerStore";
 import { forgetReclassify } from "./editorEdits";
@@ -67,6 +68,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useOpCheckStore.getState().reset(),
   () => useKnownProblemsStore.getState().reset(),
   () => useUnfamiliarSaveStore.getState().reset(),
+  () => useDamagedSaveStore.getState().reset(),
   forgetReclassify,
   forgetPlanetOpens,
   forgetShownSystemModifiers,

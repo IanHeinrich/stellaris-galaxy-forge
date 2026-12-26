@@ -132,7 +132,7 @@ describe("a second question while one is up", () => {
 
   it("a paused Save as picked up meanwhile writes nothing", async () => {
     answers.saveIssues = null;
-    withIssues([OPEN_RESULT.issues[0]]);
+    withIssues([{ ...OPEN_RESULT.issues[0], systems: [3] }]);
     const paused = session().saveAs();
     await until(() => expect(session().saveIssuesPrompt).not.toBeNull());
     session().answerSaveIssues("review");

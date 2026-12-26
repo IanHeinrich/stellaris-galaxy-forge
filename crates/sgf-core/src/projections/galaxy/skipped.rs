@@ -12,8 +12,6 @@ pub struct Skip {
     pub error: ProjectionError,
     /// The systems it is known to stand in.
     pub systems: Vec<u32>,
-    /// The name it goes by, when it has no id: a nebula's.
-    pub name: Option<String>,
 }
 
 /// Every entry and section the readers left out, each once.
@@ -48,26 +46,15 @@ impl Skipped {
 
     /// [`Self::list`] of something that stands in `systems`.
     pub(crate) fn list_in(&mut self, systems: &[u32], error: ProjectionError) {
-        self.add(systems, error);
-    }
-
-    /// [`Self::list_in`] of something that goes by the name `name`.
-    pub(crate) fn list_named(&mut self, name: String, systems: &[u32], error: ProjectionError) {
-        self.add(systems, error).name = Some(name);
-    }
-
-    fn add(&mut self, systems: &[u32], error: ProjectionError) -> &mut Skip {
         let skip = self.0.entry(error.place()).or_insert(Skip {
             error,
             systems: Vec::new(),
-            name: None,
         });
         for &system in systems {
             if !skip.systems.contains(&system) {
                 skip.systems.push(system);
             }
         }
-        skip
     }
 
     /// Forget what was left out of `section`, which is about to be read again.
@@ -101,6 +88,11 @@ impl Skipped {
             .map(|(_, skip)| &skip.error)
     }
 
+    /// Entry `id` of `section`, where it or a part of it can't be read.
+    pub(crate) fn entry(&self, section: &'static str, id: u64) -> Option<&Skip> {
+        self.0.get(&(section, Some(id)))
+    }
+
     /// Whether system `id`'s entry was left out: the save holds it, and the galaxy doesn't.
     pub(crate) fn holds_system(&self, id: u32) -> bool {
         self.0
@@ -120,11 +112,11 @@ impl Skipped {
         self.0.values()
     }
 
-    /// Each entry left out, less the ones `known` lists too.
+    /// Each entry left out, less the ones `known` lists for that or another part of them.
     pub(crate) fn beyond<'s>(&'s self, known: &'s Self) -> impl Iterator<Item = &'s Skip> {
         self.0
             .iter()
-            .filter(|(place, skip)| known.0.get(place).is_none_or(|k| k.error != skip.error))
+            .filter(|(place, _)| !known.0.contains_key(place))
             .map(|(_, skip)| skip)
     }
 }

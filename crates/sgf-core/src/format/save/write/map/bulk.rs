@@ -20,14 +20,40 @@ use crate::ops::rules::lanes::{
 use crate::ops::rules::nebula::describe_membership;
 use crate::ops::rules::systems::{check_place_known, decide_moves};
 use crate::ops::rules::{each_once, refused_between, systems, with_clauses};
-use crate::ops::{LanePair, OpError, Plan, Subject, SystemMove, replace_lengths};
+use crate::ops::{LanePair, Op, OpError, Plan, Subject, SystemMove, replace_lengths};
 use crate::projections::galaxy::{SystemNode, lane_length};
 use crate::session::Session;
 
+/// Plan together the `MoveSystems` that `ops` opens with and the `MoveNebula`s behind it, as a
+/// turned selection is written. A system one nebula passes on the way to another keeps its cloud.
+pub(crate) fn plan_turn(
+    plan: &mut Plan,
+    s: &Session,
+    ops: &[Op],
+) -> Result<Option<(usize, Message)>, OpError> {
+    let [Op::MoveSystems { moves }, rest @ ..] = ops else {
+        return Ok(None);
+    };
+    let nebulae: Vec<(usize, f64, f64)> = rest
+        .iter()
+        .map_while(|op| match *op {
+            Op::MoveNebula { index, x, y } => Some((index, x, y)),
+            _ => None,
+        })
+        .collect();
+    if nebulae.is_empty() {
+        return Ok(None);
+    }
+    let description = plan_move_many(plan, s, moves, &nebulae)?;
+    Ok(Some((1 + nebulae.len(), description)))
+}
+
+/// Move each system of `moves`, and each of `nebulae` to its new centre with them.
 pub(crate) fn plan_move_many(
     plan: &mut Plan,
     s: &Session,
     moves: &[SystemMove],
+    nebulae: &[(usize, f64, f64)],
 ) -> Result<Message, OpError> {
     // On its own, a system whose place can't be read is given one.
     if moves.len() > 1 {
@@ -36,7 +62,7 @@ pub(crate) fn plan_move_many(
         }
     }
     let updated = move_systems(plan, s, moves)?;
-    let membership = plan_membership(plan, s, moves)?;
+    let membership = plan_membership(plan, s, moves, nebulae)?;
     let updated = Message::new("ops.clause.updated")
         .arg("what", Message::new("counts.lane_length").count(updated));
     Ok(with_clauses(

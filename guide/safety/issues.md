@@ -1,7 +1,7 @@
 ---
 title: Issues
 description: What each problem in the Issues tab means and how to fix it.
-aliases: [issues, errors, warnings, validate, problems, broken lanes, isolated system, disconnected galaxy, fix map, crash on load]
+aliases: [issues, errors, warnings, validate, problems, broken lanes, isolated system, disconnected galaxy, fix map, crash on load, damaged save, corrupt save]
 ---
 # Issues <Badge type="tip" text="Save" /> <Badge type="info" text="Scenario" />
 
@@ -115,36 +115,44 @@ If you didn't expect this,
 [report a bug](../reference/report-a-bug.md) with that
 save and the issue's text.
 
-### Part of the save can't be read
+### Part of the save is damaged
 
 Load the save in Stellaris and save it again there, then open the new
-save. This part is damaged, or written in a way Galaxy Forge doesn't know.
+save. The part is damaged, or written in a way Galaxy Forge doesn't know.
 The map and the pages leave it out and show the rest, and it stays in the
 file as it was. If the issue is still there after that,
 [report a bug](../reference/report-a-bug.md) with the save.
 
-You can edit everything that doesn't depend on the part. An edit that does
-is refused. While a system can't be read, for example, you can draw
-hyperlanes between the others and rename them, but you can't move or delete
-one.
+A line under the top bar tells you when you open a save like this. Click
+"View issues" to see which parts are damaged. Click an issue to go to its
+system, if the map still shows it. Some damage shows up only when an edit
+needs the damaged part. The line and the issue appear then.
 
-Deleting something, moving a fleet or giving something to another empire
-needs every entry that could name it. You can't delete a fleet while a
-planet or an empire can't be read, for example.
+You can edit everything that doesn't need the damaged part. An edit that
+does is refused, and the message names the part:
 
-A planet or nebula cloud that can't be read holds back fewer moves. You
-can't move its own system into or out of a nebula, and the other systems
-move as usual.
+- A damaged system can't be edited. A system with a hyperlane to it can't
+  be moved, swapped or isolated. The other systems move as usual.
+- You can't delete a system, a fleet or a planet while a part that could
+  name it is damaged. The same goes for moving a fleet or giving
+  something to another empire. You can't delete a fleet while a planet or
+  an empire is damaged, for example. A damaged nebula doesn't stop you
+  deleting a system that was there when you opened the save.
+- You can't move a system into or out of a nebula while its planets or
+  its nebula cloud are damaged.
+- While one of a system's hyperlanes is damaged, you can't remove
+  hyperlanes from that system or its neighbours.
 
-While one of a system's hyperlanes can't be read, you can't remove
-hyperlanes from that system or its neighbours.
+A system with a damaged position is shown at the galaxy's centre. Move it
+to give it a new position. Until then it gets no new hyperlanes, and you
+can't move its neighbours.
 
-A system whose position can't be read stands at the galaxy's centre. Move
-it to give it a new position. Until then it gets no new hyperlanes, and you
-can't move the other systems or change a nebula.
+Moving a system or a nebula repairs its position only if the position is
+there and isn't a number. The same goes for setting a nebula's radius. If
+the position or the radius is missing from the file, the edit is refused.
 
-A nebula whose position or radius can't be read holds back the same moves
-until you move it or set its radius.
+The systems of a damaged empire keep it as their owner, with "(damaged)"
+after its name. You can't give them to another empire.
 
 ## Positions and space
 

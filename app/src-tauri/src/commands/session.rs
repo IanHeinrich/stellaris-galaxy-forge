@@ -20,10 +20,11 @@ use tauri::{AppHandle, Manager, Runtime};
 
 use super::{
     DONE, START, VALIDATE_AT, applied, blocking, file_name, fit_to_game_data, io_error, opened,
-    progress, require, timed, with_open, with_open_mut, with_open_without_edits, with_session,
+    progress, require, timed, with_open, with_open_mut, with_session,
 };
 use crate::log;
 use crate::state::backups::BackupRecords;
+use crate::state::document::damaged_line;
 use crate::state::game_data::GameDataState;
 use crate::views::DocumentChanged;
 use crate::watch::document as watched;
@@ -297,17 +298,24 @@ const SNIFFED_BYTES: u64 = 4;
 /// issues with the findings that read the details; idempotent.
 #[tauri::command]
 pub async fn warm_details<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Issue>, SgfError> {
-    with_open_without_edits(app, |session| {
-        Ok(session.warm_details().map_err(SessionError::from)?)
+    with_session(app, |mut guard| {
+        let session = (guard.as_mut_without_edits()).ok_or_else(SgfError::no_session)?;
+        let issues = session.warm_details().map_err(SessionError::from)?;
+        guard.damage_told();
+        Ok(issues)
     })
     .await
 }
 
 /// Whether the open save has parts in a shape the editor doesn't know. Which ones goes in the
-/// log, for a bug report.
+/// log, for a bug report, and so do the parts that are damaged, with why each can't be read.
 #[tauri::command]
 pub async fn save_is_unfamiliar<R: Runtime>(app: AppHandle<R>) -> Result<bool, SgfError> {
-    let found = with_open(app.clone(), |session| Ok(session.unfamiliar())).await?;
+    let read = |session: &Session| Ok((session.unfamiliar(), session.damaged()));
+    let (found, damaged) = with_open(app.clone(), read).await?;
+    if !damaged.is_empty() {
+        log::note(&app, &damaged_line(&damaged));
+    }
     if !found.is_empty() {
         log::note(&app, &format!("Unfamiliar save: {}", found.join("; ")));
     }

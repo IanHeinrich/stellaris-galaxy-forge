@@ -1,6 +1,6 @@
 //! Reading a save's `country` entities, and the system each one's capital colony sits in.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use crate::document::Document;
 use crate::entity::views::EntityKind;
@@ -11,6 +11,7 @@ use crate::keys;
 use crate::projections::galaxy::{CountryNode, Skipped};
 use crate::projections::read::{self, RawCountry};
 use crate::validate::links::Table;
+use crate::validate::unread;
 
 /// The countries with a `name`, and the `capital` colony of each, for [`colony_systems`].
 pub(super) fn extract(raw: Vec<RawCountry>) -> (Vec<CountryNode>, HashMap<u32, u32>) {
@@ -128,7 +129,15 @@ pub(super) fn colony_systems(
         if colony.is_none() && planet.is_none() {
             continue;
         }
-        let row = skipped.keep(row_at(doc, table, id, anchor)).flatten();
+        let read = row_at(doc, table, id, anchor);
+        let stands_in = match read {
+            Ok(_) => BTreeSet::new(),
+            Err(_) => unread::ids_after(
+                unread::block(bytes, keys::COORDINATE).unwrap_or_default(),
+                keys::ORIGIN,
+            ),
+        };
+        let row = skipped.keep_in(&Vec::from_iter(stands_in), read).flatten();
         let Some(origin) = row.and_then(|row| read::origin(&row.node, row.src)) else {
             continue;
         };

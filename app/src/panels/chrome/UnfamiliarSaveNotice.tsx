@@ -2,12 +2,14 @@ import { useT } from "../../store/languageStore";
 import { documentCapabilities } from "../../lib/capabilities";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useBugReportStore } from "../../store/bugReportStore";
+import { useDamagedSaveShown } from "../../store/damagedSaveStore";
 import { useUnfamiliarSaveStore } from "../../store/unfamiliarSaveStore";
 import { NoticeBar } from "./NoticeBar";
 
 /**
  * Says the open save has parts the editor doesn't know, or is too old for all of its pages, until
- * the player dismisses it.
+ * the player dismisses it. A damaged save is told of first: that notice names what is wrong, and the
+ * damage can be what the editor doesn't know.
  */
 export function UnfamiliarSaveNotice() {
   const t = useT();
@@ -15,7 +17,8 @@ export function UnfamiliarSaveNotice() {
   const shown = useUnfamiliarSaveStore((s) => s.shown);
   const dismiss = useUnfamiliarSaveStore((s) => s.dismiss);
   const openReport = useBugReportStore((s) => s.openReport);
-  if (!shown) return null;
+  const damaged = useDamagedSaveShown();
+  if (!shown || damaged) return null;
 
   return (
     <NoticeBar

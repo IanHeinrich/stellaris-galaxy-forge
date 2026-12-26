@@ -1,5 +1,5 @@
-//! Systems in the undo list and the Issues tab are named by the install's localisation, as
-//! the map names them.
+//! Systems and empires in the undo list and the Issues tab are named by the install's
+//! localisation, as the map names them.
 
 use crate::common;
 
@@ -49,4 +49,29 @@ fn a_paste_and_a_nebula_issue_name_the_system_as_the_install_does() {
         "{}",
         messages[0]
     );
+}
+
+/// Country 1 of the 4.5 sample is named by a format the install fills in, `%ADJECTIVE%`.
+#[test]
+fn a_damaged_empire_is_called_what_the_install_makes_of_its_name() {
+    let install = [
+        ("common/defines/00_defines.txt", ""),
+        (
+            "localisation/english/names_l_english.yml",
+            "l_english:\n SPEC_Nagyari:0 \"Nagyar\"\n Nations:0 \"Union\"\n",
+        ),
+    ];
+    let (_dir, gd) = common::hand_written(&install);
+    let mut session = common::open_4_5_edited(|gamestate| {
+        let countries = gamestate.find("\ncountry=\n{").expect("the countries");
+        let row = "\n\t1=\n\t{\n";
+        let at = countries + gamestate[countries..].find(row).expect("country 1");
+        gamestate.insert_str(at + row.len(), "spoilt==yes\n");
+    });
+    session.set_names(gd.session_names());
+
+    let issues = session.validate();
+    let damaged = issues.iter().filter(|i| i.code == IssueCode::EntrySkipped);
+    let said: Vec<String> = damaged.map(|issue| issue.message.to_string()).collect();
+    assert_eq!(said, ["Nagyar Allied Union #1 is damaged"]);
 }

@@ -264,18 +264,26 @@ pub(crate) fn row(
     table: Table,
     id: u32,
 ) -> Result<Option<Row<'_>>, ProjectionError> {
-    let anchor = match doc.added().get(table, id) {
-        Some(anchor) => Some(anchor),
-        None => table
-            .loaded(doc)?
-            .and_then(|(index, key)| index.entity(key, u64::from(id)))
-            .map(|entity| Anchor::Original(entity.stmt))
-            .filter(|&anchor| !doc.overlay().removed(anchor, doc.original())),
-    };
-    match anchor {
+    match row_anchor(doc, table, id)? {
         Some(anchor) => row_at(doc, table, id, anchor),
         None => Ok(None),
     }
+}
+
+/// Where row `id` of `table` stands now, whether or not it can be read; `None` as [`row`] says.
+pub(crate) fn row_anchor(
+    doc: &Document,
+    table: Table,
+    id: u32,
+) -> Result<Option<Anchor>, ProjectionError> {
+    if let Some(anchor) = doc.added().get(table, id) {
+        return Ok(Some(anchor));
+    }
+    let loaded = table.loaded(doc)?;
+    Ok(loaded
+        .and_then(|(index, key)| index.entity(key, u64::from(id)))
+        .map(|entity| Anchor::Original(entity.stmt))
+        .filter(|&anchor| !doc.overlay().removed(anchor, doc.original())))
 }
 
 /// The entity `anchor` holds, when it is row `id` of `table`.

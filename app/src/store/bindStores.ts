@@ -1,5 +1,6 @@
 import { followGalaxySize, followNotes, followSession, followWatchlist } from "./follow/document";
 import {
+  followDamage,
   followDetails,
   followGameData,
   followMissedIssues,
@@ -51,6 +52,7 @@ export function bindStores(): void {
   followFlagBrush();
   followGameData();
   followMissedIssues();
+  followDamage();
   followDetails();
   followSpecial();
   followLocks();

@@ -148,6 +148,7 @@ pub(crate) fn decide_add(
         turbulence: None,
         unread: None,
         unplaced: Default::default(),
+        unread_members: Default::default(),
     }));
     let changes = decide_membership(graph, &prospective, &all_systems(graph))?;
     let members = changes

@@ -17,7 +17,7 @@ import { until } from "../../test/wait";
 import { Launch } from "./Launch";
 
 const PATH = "C:/saves/terran/2206.11.16.sav";
-const WHY = "This save is damaged or incomplete.";
+const WHY = "C:\\saves\\2206.11.16.sav is damaged or incomplete.";
 const OFFER = "You can restore a backup of this file, or open one as a copy. Show backups";
 
 bindStores();

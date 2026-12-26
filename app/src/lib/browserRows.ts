@@ -315,7 +315,9 @@ export interface IssueGroup {
   rows: IssueRow[];
 }
 
-/** Issues grouped by code, errors first and the biggest group next, as the design sorts them. */
+/**
+ * Issues grouped by code: errors first, then what of the save is damaged, then the biggest group.
+ */
 export function issueGroups(issues: AppIssue[], nameOf: (id: number) => string): IssueGroup[] {
   const groups = new Map<AppIssueCode, IssueGroup>();
   for (const issue of issues) {
@@ -339,6 +341,7 @@ export function issueGroups(issues: AppIssue[], nameOf: (id: number) => string):
   return [...groups.values()].sort(
     (a, b) =>
       Number(b.error) - Number(a.error) ||
+      Number(b.code === "entry_skipped") - Number(a.code === "entry_skipped") ||
       b.rows.length - a.rows.length ||
       a.code.localeCompare(b.code),
   );

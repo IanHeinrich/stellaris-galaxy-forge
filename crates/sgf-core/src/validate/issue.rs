@@ -8,7 +8,7 @@ use ts_rs::TS;
 
 #[cfg(doc)]
 use super::references;
-use crate::message::Message;
+use crate::message::{Message, MessageArg};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -223,6 +223,20 @@ impl Issue {
             message,
             systems,
             note: code.is_note(),
+        }
+    }
+
+    /// What the message of an entry that can't be read keeps back from the player: where the entry
+    /// stands in the file and why it can't be read. `None` for any other issue.
+    pub fn detail(&self) -> Option<String> {
+        let arg = |name: &str| match self.message.args.get(name)? {
+            MessageArg::Text(text) => Some(text.clone()),
+            MessageArg::Message(message) => Some(message.to_string()),
+            MessageArg::Number(_) | MessageArg::List(_) => None,
+        };
+        match self.code {
+            IssueCode::EntrySkipped => Some(format!("{}: {}", arg("at")?, arg("detail")?)),
+            _ => None,
         }
     }
 }

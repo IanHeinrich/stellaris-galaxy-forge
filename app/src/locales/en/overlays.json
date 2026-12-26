@@ -32,8 +32,8 @@
   "overlays.save_issues.title": "Save this map?",
   "overlays.save_issues.help_topic": "Saving",
   "overlays.save_issues.body": {
-    "one": "This map has {n} issue that may change how it plays.",
-    "other": "This map has {n} issues that may change how it plays."
+    "one": "This map has {n} new issue that may change how it plays.",
+    "other": "This map has {n} new issues that may change how it plays."
   },
   "overlays.save_issues.view": "View issues",
   "overlays.save_issues.save": "Save anyway",

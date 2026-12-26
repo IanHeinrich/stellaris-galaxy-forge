@@ -104,7 +104,7 @@ pub(crate) fn plan_join(
 ) -> Result<Option<Message>, OpError> {
     let id = alloc::system_counter(&s.doc)?.last;
     let (x, y) = (rounded(spec.x), rounded(spec.y));
-    let joined = plan_membership(plan, s, &[SystemMove { system: id, x, y }])?;
+    let joined = plan_membership(plan, s, &[SystemMove { system: id, x, y }], &[])?;
     Ok(describe_membership(&s.graph, &joined, true)
         .into_iter()
         .next())

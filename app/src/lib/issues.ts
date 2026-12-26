@@ -2,7 +2,7 @@ import type { GalaxySizeView } from "../generated/GalaxySizeView";
 import type { IssueCode } from "../generated/IssueCode";
 import type { Severity } from "../generated/Severity";
 import type { SystemNode } from "../generated/SystemNode";
-import { messageText, msg, type MessageRef } from "./i18n";
+import { messageText, msg, t, type MessageRef } from "./i18n";
 
 /** The codes the app raises on its own, which the validator's list does not carry. */
 export type NoteCode =
@@ -30,6 +30,31 @@ export interface AppIssue {
 /** What `issue` says, in the language shown. */
 export function issueMessage(issue: AppIssue): string {
   return messageText(issue.message);
+}
+
+/** Where in the save the entry stands that `issue` says can't be read, such as `country 0`. */
+export function damagedPlace(issue: AppIssue): string | null {
+  const at = issue.code === "entry_skipped" ? issue.message.args?.at : undefined;
+  return typeof at === "string" ? at : null;
+}
+
+/** Whether `issue` is of a system whose position can't be read, which the map shows at the centre. */
+export function isPositionDamaged(issue: AppIssue): boolean {
+  return issue.message.key === "validation.entry_skipped.position";
+}
+
+/**
+ * The name of entry `id` of the save's `section`, marked as damaged, or null where none of `issues`
+ * says it can't be read.
+ */
+export function damagedName(
+  issues: readonly AppIssue[],
+  section: "country" | "galactic_object",
+  id: number,
+): string | null {
+  const place = `${section} ${id}`;
+  const entry = issues.find((issue) => damagedPlace(issue) === place)?.message.args?.entry;
+  return entry === undefined ? null : t("entity.damaged", { name: entry });
 }
 
 /** Whether `a` and `b` say the same thing. */
