@@ -1,7 +1,14 @@
 import { isEditableTarget } from "../../lib/keys";
 
+/**
+ * The one place that knows which edits were asked for and have not landed. Saving and leaving ask
+ * it, so an edit is queued in the step that asks for it, and what it must read first is read in
+ * its turn.
+ */
 let edits: Promise<unknown> = Promise.resolve();
 let waiting = 0;
+/** The edits agreed to that are not in the queue yet. */
+const agreed = new Set<Promise<void>>();
 
 /** Runs edits one at a time, so their results apply in the order they were asked for. */
 export function enqueue<T>(run: () => Promise<T>): Promise<T> {
@@ -16,12 +23,33 @@ export function enqueue<T>(run: () => Promise<T>): Promise<T> {
 
 /** Whether an edit asked for has yet to be answered and applied. */
 export function editsWaiting(): boolean {
-  return waiting > 0;
+  return waiting > 0 || agreed.size > 0;
 }
 
 /** Resolves once every edit asked for has been answered and applied, those asked for meanwhile included. */
 export async function editsSettled(): Promise<void> {
-  while (editsWaiting()) await edits;
+  while (editsWaiting()) await Promise.all([edits, ...agreed]);
+}
+
+/**
+ * Makes the edit the player has just agreed to with `send`, which queues it at once, when `still`
+ * says it may be made after the edits asked for before the answer have landed. It counts as asked
+ * for from the answer on, though it is in the queue only then. Null when it may not be made.
+ */
+export async function sendAgreed<T>(
+  still: () => boolean,
+  send: () => Promise<T>,
+): Promise<T | null> {
+  let queued = () => undefined as void;
+  const held = new Promise<void>((resolve) => (queued = resolve));
+  agreed.add(held);
+  try {
+    while (waiting > 0) await edits;
+    return still() ? send() : null;
+  } finally {
+    agreed.delete(held);
+    queued();
+  }
 }
 
 /**

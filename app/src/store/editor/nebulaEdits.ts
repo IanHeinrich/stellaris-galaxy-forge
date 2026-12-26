@@ -7,6 +7,7 @@ import { newSeed } from "../../lib/random";
 import { applyOp, runEdit } from "./editorEdits";
 import { editsSettled } from "./editQueue";
 import { useGalaxyStore } from "../galaxyStore";
+import { issuesDocument } from "../issuesStore";
 import { askToGoOn } from "../questionStore";
 import { PREF_KEYS } from "../app/prefKeys";
 import { isFiniteNumber, prefField } from "../app/prefs";
@@ -62,12 +63,14 @@ export function setNebulaTurbulent(index: number, turbulent: boolean): Promise<b
 /**
  * Removes the nebula at `index` once the user has agreed to the systems that leave it,
  * renumbering the ones after it, and deselects. Does nothing when an edit asked for before this
- * one gave the place to another nebula.
+ * one gave the place to another nebula, or the file was closed, replaced or read again first.
  */
 export async function removeNebula(index: number): Promise<boolean> {
   const at = (): Nebula | undefined => useGalaxyStore.getState().nebulae[index];
   const meant = at();
+  const pressedOn = issuesDocument();
   await editsSettled();
+  if (pressedOn !== issuesDocument()) return false;
   const nebula = at();
   if (meant === undefined || nebula === undefined) return false;
   const name = nodeName(nebula.name);
@@ -76,7 +79,8 @@ export async function removeNebula(index: number): Promise<boolean> {
     title: t("details.removal.ask.delete", { what: name }),
     text: [t("status.nebula.leave", { n: nebula.systems.length })],
   };
-  if (!(await askToGoOn(asking, t("overlays.menu.delete_nebula")))) return false;
-  // Removing renumbers everything after `index`, so no selection survives it.
-  return applyOp({ type: "RemoveNebula", index }, { select: () => ({ gone: "selectedNebula" }) });
+  return askToGoOn(asking, t("overlays.menu.delete_nebula"), () =>
+    // Removing renumbers everything after `index`, so no selection survives it.
+    applyOp({ type: "RemoveNebula", index }, { select: () => ({ gone: "selectedNebula" }) }),
+  );
 }

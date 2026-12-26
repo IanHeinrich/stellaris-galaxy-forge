@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { Asking } from "../lib/asking";
-import { editsSettled } from "./editor/editQueue";
+import { editsSettled, sendAgreed } from "./editor/editQueue";
 
 /** One answer to a question: what `ask` resolves, and what its button reads. */
 export interface Answer<A extends string = string> {
@@ -72,23 +72,53 @@ export async function stillSo<A>(answered: Promise<A>): Promise<A | null> {
   return mark === documentMark() ? answer : null;
 }
 
+function answerTo<A extends string>(
+  question: Question<A>,
+  scope: QuestionScope,
+): Promise<A | null> {
+  if (useQuestionStore.getState().asked !== null) return Promise.resolve(null);
+  return new Promise<string | null>((resolve) =>
+    useQuestionStore.setState({ asked: { question, scope, resolve } }),
+  ) as Promise<A | null>;
+}
+
 /**
  * Asks `question` in a dialog over the whole window and resolves the answer chosen, or null when
  * the player cancelled, when the document it is about changed before the answer could be acted on,
- * or while another question is up.
+ * or while another question is up. One whose answer makes an edit is asked with `askToEdit`.
  */
-export async function ask<A extends string>(
+export function ask<A extends string>(
   question: Question<A>,
   scope: QuestionScope = "document",
 ): Promise<A | null> {
-  if (useQuestionStore.getState().asked !== null) return null;
-  const answered = new Promise<string | null>((resolve) =>
-    useQuestionStore.setState({ asked: { question, scope, resolve } }),
-  );
-  return (await (scope === "document" ? stillSo(answered) : answered)) as A | null;
+  const answered = answerTo(question, scope);
+  return scope === "document" ? stillSo(answered) : answered;
 }
 
-/** Asks `asking` with one way on, which `yes` names on its button, and answers whether it was taken. */
-export async function askToGoOn(asking: Asking, yes: string): Promise<boolean> {
-  return (await ask({ ...asking, answers: [{ answer: "yes", label: yes }] })) === "yes";
+/**
+ * Asks `question` as `ask` does, and makes the edit `send` makes of the answer, which it queues
+ * without waiting for anything. Answers whether it was made.
+ */
+export async function askToEdit<A extends string>(
+  question: Question<A>,
+  send: (answer: A) => Promise<boolean>,
+): Promise<boolean> {
+  const mark = documentMark();
+  const answer = await answerTo(question, "document");
+  if (answer === null) return false;
+  return (
+    (await sendAgreed(
+      () => mark === documentMark(),
+      () => send(answer),
+    )) ?? false
+  );
+}
+
+/** `askToEdit` with one way on, which `yes` names on its button. */
+export function askToGoOn(
+  asking: Asking,
+  yes: string,
+  send: () => Promise<boolean>,
+): Promise<boolean> {
+  return askToEdit({ ...asking, answers: [{ answer: "yes", label: yes }] }, send);
 }

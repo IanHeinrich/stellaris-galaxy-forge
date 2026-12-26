@@ -9,19 +9,10 @@ import { documentCapabilities } from "../../lib/capabilities";
 import { DELETE_SYSTEM, deleteQuestion, deleteSystemOp } from "../../lib/details/systemRemoval";
 import { PairSet } from "../../lib/geometry/pairs";
 import { msg, t, type MessageRef } from "../../lib/i18n/index";
-import {
-  applyOp,
-  applySymmetric,
-  refused,
-  runEdit,
-  systems,
-  withTrackedSystems,
-} from "./editorEdits";
-import { editsSettled } from "./editQueue";
+import { applyOp, applySymmetric, refused, runEdit, settledSystems, systems } from "./editorEdits";
 import { useEditorStore, type EditorState, type LaneRef } from "../editorStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
-import { issuesDocument } from "../issuesStore";
 import { askToGoOn, documentMark } from "../questionStore";
 import { removeNebula } from "./nebulaEdits";
 import { symmetricIds } from "./symmetricEdits";
@@ -67,15 +58,8 @@ export async function deleteSelection(): Promise<boolean> {
  * followed through the edits queued before it, which land before anything is asked.
  */
 export async function removeSystems(ids: readonly number[]): Promise<boolean> {
-  const mine = issuesDocument();
-  const present = await withTrackedSystems(
-    ids.filter((id) => systems().has(id)),
-    async (tracked) => {
-      await editsSettled();
-      return tracked.flatMap((t) => t.id ?? []);
-    },
-  );
-  const target = mine === issuesDocument() ? deletableSystems(present) : null;
+  const present = await settledSystems(ids.filter((id) => systems().has(id)));
+  const target = present && deletableSystems(present);
   if (target === null) return false;
   const held = target.kind === "held";
   const save = target.kind !== "systems";
@@ -88,11 +72,12 @@ export async function removeSystems(ids: readonly number[]): Promise<boolean> {
   if (mark !== documentMark()) return false;
   const yes = one ? t(DELETE_SYSTEM) : t("edits.selection.delete_systems", { systems: what });
   const asking = question(chosen, save, one, described?.question ?? null);
-  if (!(await askToGoOn(asking, yes))) return false;
-  if (save && !one) return (await runEdit(() => ipc.removeAddedSystems(chosen))) !== null;
-  if (held) return applyOp(deleteSystemOp(chosen[0]));
-  if (one) return applyOp({ type: "RemoveSystem", system: chosen[0] });
-  return applyOp(removeAll(chosen, msg("ops.deleted", { what })));
+  return askToGoOn(asking, yes, async () => {
+    if (save && !one) return (await runEdit(() => ipc.removeAddedSystems(chosen))) !== null;
+    if (held) return applyOp(deleteSystemOp(chosen[0]));
+    if (one) return applyOp({ type: "RemoveSystem", system: chosen[0] });
+    return applyOp(removeAll(chosen, msg("ops.deleted", { what })));
+  });
 }
 
 /**

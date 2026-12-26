@@ -34,7 +34,9 @@ describe("a question", () => {
 
   it("asked while another is up cancels, and leaves the first one up", async () => {
     const first = ask(WAYS);
-    expect(await askToGoOn({ title: "Delete it?", text: [] }, "Delete it")).toBe(false);
+    const send = vi.fn(async () => true);
+    expect(await askToGoOn({ title: "Delete it?", text: [] }, "Delete it", send)).toBe(false);
+    expect(send).not.toHaveBeenCalled();
     expect(up()).toBe(WAYS);
     useQuestionStore.getState().answer("right");
     expect(await first).toBe("right");

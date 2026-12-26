@@ -13,7 +13,7 @@ import {
   type RingWorldParts,
 } from "../../lib/megastructures/ringWorldRemoval";
 import { confirmDeletion, onlyWay } from "../confirmDeletion";
-import { runEdit } from "../editor/editorEdits";
+import { runEdit, settledSystems } from "../editor/editorEdits";
 import { useGalaxyStore } from "../galaxyStore";
 import { useGameDataStore } from "../gameDataStore";
 
@@ -27,8 +27,10 @@ async function lossOf(system: number): Promise<{ parts: RingWorldParts; colonies
   return { parts, colonies };
 }
 
-/** Deletes every ring world of `system` once the user confirms, then shows the system's page. */
-export function deleteRingWorld(system: number): Promise<boolean> {
+/** Deletes every ring world of system `pressed` once the user confirms, then shows the system's page. */
+export async function deleteRingWorld(pressed: number): Promise<boolean> {
+  const [system] = (await settledSystems([pressed])) ?? [];
+  if (system === undefined) return false;
   const name = useGalaxyStore.getState().systemName(system);
   return confirmDeletion({
     name,

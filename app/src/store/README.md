@@ -57,6 +57,11 @@ the window is drawn from which slice.
   `editor/editQueue.ts`, show its refusal in the status bar and select what it
   says, and it resolves to whether it applied. `editRoutes.test.ts` fails on any
   other route.
+- `editor/editQueue.ts` is the one place that knows which edits were asked for and
+  have not landed, and saving, closing and opening wait for it. Ask for an edit in
+  the step that wants it, and read what it needs in the function given to `applyOp`,
+  which runs in its turn. An edit asked for after a wait can be lost, and
+  `editRoutes.test.ts` fails on one.
 - `editorStore.ts`: the selection, hover, search rings and history, with undo
   and redo. `editor/editorStore.search.ts` runs the search.
 - `editor/symmetricEdits.ts` widens an edit under symmetry, and
@@ -84,6 +89,8 @@ the window is drawn from which slice.
   document cancels itself when that document closes, is replaced or is read again, and when
   an edit, an undo or a redo lands. Don't ask one from inside the edit queue: its answer
   waits for the queue.
+  A question that leads to an edit is asked with `askToGoOn` or `askToEdit`, which count the
+  edit as asked for from the answer on.
 
 ## Pickers and browsers
 

@@ -7,10 +7,11 @@ import type { Op } from "../../generated/Op";
 import { t } from "../../lib/i18n/index";
 import { coloniesOf, emptiedEmpires, marksOp, type Marks } from "../../lib/territoryMarks";
 import { listed } from "../../lib/text";
-import { applyOp } from "../editor/editorEdits";
-import { editsSettled } from "../editor/editQueue";
+import type { Asking } from "../../lib/asking";
+import { applyOp, withTrackedSystem } from "../editor/editorEdits";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
+import { issuesDocument } from "../issuesStore";
 import { askToGoOn, documentMark } from "../questionStore";
 import { useToolStore } from "../toolStore";
 
@@ -43,53 +44,60 @@ async function emptiedBy(marks: Marks): Promise<number[] | null> {
   }
 }
 
-/** Asks before `marks` take the last colonies of `emptied`, and answers whether to go on. */
-function askToEmpty(marks: Marks, emptied: readonly number[]): Promise<boolean> {
+/** What to ask before `marks` take the last colonies of `emptied`. */
+function emptying(marks: Marks, emptied: readonly number[]): Asking {
   const { systemName, countryName } = useGalaxyStore.getState();
   const [one] = marks.size === 1 ? marks.keys() : [];
   const empires = listed(emptied.map(countryName), "and");
-  const asking =
-    one === undefined
-      ? {
-          title: t("status.handover.ask_systems"),
-          text: [t("status.handover.last_colonies", { empires, n: emptied.length })],
-        }
-      : {
-          title: t("status.handover.ask_system", { system: systemName(one) }),
-          text: [t("status.handover.last_colony", { system: systemName(one), empire: empires })],
-        };
-  return askToGoOn(asking, t("status.handover.give"));
+  return one === undefined
+    ? {
+        title: t("status.handover.ask_systems"),
+        text: [t("status.handover.last_colonies", { empires, n: emptied.length })],
+      }
+    : {
+        title: t("status.handover.ask_system", { system: systemName(one) }),
+        text: [t("status.handover.last_colony", { system: systemName(one), empire: empires })],
+      };
 }
 
 /**
- * Sends the edit `build` makes of the marks `read` answers, once the player has agreed to the
- * empires they empty. It asks when the edits before it have landed and before its own is queued,
- * so nothing waits behind the question. The marks and what they empty are read again in the
- * queue, and nothing is sent when that is no longer what was agreed to.
+ * Sends the edit `build` makes of the marks `read` answers, asking first about the empires they
+ * empty. What they empty is read in the edit's own turn, which sends it at once when that is none.
+ * Otherwise the turn ends without it, so nothing waits behind the question, and the player's yes
+ * sends it. Nothing is asked or sent when the document was closed, replaced or read again since.
  */
-async function give(read: () => Marks, build: (marks: Marks) => Op | null): Promise<boolean> {
-  await editsSettled();
-  const mark = documentMark();
-  const marks = read();
-  const agreed = await emptiedBy(marks);
-  if (agreed === null || mark !== documentMark()) return false;
-  if (agreed.length > 0 && !(await askToEmpty(marks, agreed))) return false;
-  return applyOp(async () => {
-    const now = read();
-    const emptied = await emptiedBy(now);
-    return emptied !== null && sameIds(emptied, agreed) ? build(now) : null;
+async function give(
+  read: () => Marks | null,
+  build: (marks: Marks) => Op | null,
+): Promise<boolean> {
+  const pressedOn = issuesDocument();
+  let ask = null as { marks: Marks; emptied: readonly number[]; mark: number } | null;
+  const given = await applyOp(async () => {
+    const marks = pressedOn === issuesDocument() ? read() : null;
+    const emptied = marks && (await emptiedBy(marks));
+    if (marks === null || emptied === null) return null;
+    if (emptied.length === 0) return build(marks);
+    ask = { marks, emptied, mark: documentMark() };
+    return null;
   });
+  if (ask === null) return given;
+  const { marks, emptied, mark } = ask;
+  if (mark !== documentMark()) return false;
+  return askToGoOn(emptying(marks, emptied), t("status.handover.give"), () =>
+    applyOp(() => build(marks)),
+  );
 }
 
-const sameIds = (a: readonly number[], b: readonly number[]) =>
-  a.length === b.length && a.every((id) => b.includes(id));
-
-/** Gives `system` to `country`, or makes it unowned for null, and answers whether it was done. */
+/**
+ * Gives `system` to `country`, or makes it unowned for null, and answers whether it was done. The
+ * system is followed through the edits asked for before this one.
+ */
 export function giveSystem(system: number, country: number | null): Promise<boolean> {
-  const marks: Marks = new Map([[system, country ?? "unowned"]]);
-  return give(
-    () => marks,
-    () => ({ type: "SetSystemOwner", system, country }),
+  return withTrackedSystem(system, (tracked) =>
+    give(
+      () => (tracked.id === null ? null : new Map([[tracked.id, country ?? "unowned"]])),
+      (marks) => ({ type: "SetSystemOwner", system: [...marks.keys()][0], country }),
+    ),
   );
 }
 

@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { EditResult } from "../../generated/EditResult";
 import { detail, planetSummary, systemDetails } from "../../test/builders";
 import { mockedIpc } from "../../test/ipc";
-import { until } from "../../test/wait";
+import { flush } from "../../test/flush";
+import { later, until } from "../../test/wait";
 import { applyOp } from "../editor/editorEdits";
 import { openFixtureSave, sessionError } from "../editorFixture";
-import { countryNode, editResult, name } from "../fixture";
+import { OPEN_RESULT, countryNode, editResult, name } from "../fixture";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { useQuestionStore } from "../questionStore";
@@ -80,6 +82,40 @@ describe("giving a system away", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith({ ...OP, country: null });
   });
 
+  it("gives nothing, and asks nothing, when the file is read again before its turn", async () => {
+    owned(1, 1);
+    const read = later<typeof OPEN_RESULT>();
+    mockedIpc.reloadDocument.mockReturnValueOnce(read.promise);
+    const { noteDiskChange, answerDiskChange } = useFileSessionStore.getState();
+    await noteDiskChange({ path: OPEN_RESULT.path, change: "changed", dirty: true });
+    const noted = answerDiskChange("reload");
+    await until(() => expect(mockedIpc.reloadDocument).toHaveBeenCalled());
+    const giving = giveSystem(SYS, null);
+    read.land(OPEN_RESULT);
+    await noted;
+    expect(await giving).toBe(false);
+    expect(questions).not.toHaveBeenCalled();
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("gives the system it was asked of when the edit before it renumbers that one", async () => {
+    mockedIpc.applyOp.mockResolvedValueOnce(
+      editResult({
+        delta: {
+          systems: [],
+          renumbered: [
+            [1, null],
+            [SYS, 1],
+          ],
+        },
+      }),
+    );
+    const removing = applyOp({ type: "RemoveSystem", system: 1 });
+    expect(await giveSystem(SYS, null)).toBe(true);
+    await removing;
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({ ...OP, system: 1, country: null });
+  });
+
   it("keeps nothing waiting behind its question: the file closes, and the question goes", async () => {
     owned(1, 1);
     questions.mockReset();
@@ -102,20 +138,20 @@ describe("giving a system away", () => {
     expect(mockedIpc.applyOp).toHaveBeenCalledOnce();
   });
 
-  it("gives nothing when the empire would lose its last colony only by the time it is sent", async () => {
+  it("asks by what the edit before it leaves the empire", async () => {
     owned(2, 1);
-    const colony = (n: number) => [
-      systemDetails({
-        id: SYS,
-        planets: Array.from({ length: n }, (_, id) =>
-          planetSummary({ id, colonised: true, owner: 3 }),
-        ),
-      }),
-    ];
-    mockedIpc.getSystemDetails.mockResolvedValueOnce(colony(1)).mockResolvedValueOnce(colony(2));
-    expect(await giveSystem(SYS, 1)).toBe(false);
-    expect(questions).not.toHaveBeenCalled();
-    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+    const landed = later<EditResult>();
+    mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
+    const editing = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    questions.mockReturnValue(null);
+    const giving = giveSystem(SYS, 1);
+    await flush();
+    owned(1, 1);
+    landed.land(editResult());
+    expect(await giving).toBe(false);
+    await editing;
+    expect(askedTexts()).toHaveLength(1);
+    expect(mockedIpc.applyOp).toHaveBeenCalledOnce();
   });
 
   it("gives nothing when the user says no", async () => {

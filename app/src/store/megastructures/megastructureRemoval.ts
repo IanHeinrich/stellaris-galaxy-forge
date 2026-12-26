@@ -14,7 +14,7 @@ import {
   removeRuinOp,
   type MegastructureLoss,
 } from "../../lib/megastructures/megastructureRemoval";
-import { originOf } from "../../lib/megastructures/placedRows";
+import { placedRuinRows } from "../../lib/megastructures/placedRows";
 import { confirmDeletion, onlyWay } from "../confirmDeletion";
 import { removePlaced } from "./placedRemoval";
 import { runEdit } from "../editor/editorEdits";
@@ -68,7 +68,7 @@ export function removeRuin(id: number, name: string, system: number | null): Pro
     id,
     name,
     system,
-    origins: (details) => (details?.megastructures ?? []).map(originOf),
+    rows: placedRuinRows,
     action: t(DELETE_MEGASTRUCTURE),
     op: removeRuinOp(id),
     gone: (ruins) => ({ megastructures: ruins, colonies: [] }),

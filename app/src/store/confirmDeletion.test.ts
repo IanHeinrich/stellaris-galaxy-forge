@@ -210,7 +210,6 @@ const LEAVINGS = [
   {
     how: "read again",
     leave: async () => {
-      mockedIpc.reloadDocument.mockResolvedValue(OPEN_RESULT);
       const { noteDiskChange, answerDiskChange } = useFileSessionStore.getState();
       await noteDiskChange({ path: OPEN_RESULT.path, change: "changed", dirty: true });
       await answerDiskChange("reload");
@@ -242,6 +241,7 @@ beforeEach(async () => {
   mockedIpc.redo.mockResolvedValue(editResult());
   mockedIpc.deleteMegastructure.mockResolvedValue(editResult());
   mockedIpc.deleteRingWorld.mockResolvedValue(editResult());
+  mockedIpc.reloadDocument.mockResolvedValue(OPEN_RESULT);
 });
 
 describe.each(DELETIONS)("deleting $subject", (deletion) => {
@@ -332,6 +332,24 @@ describe.each(DELETIONS)("deleting $subject", (deletion) => {
 
     await noted;
     expect(await deleting).toBe(false);
+    expect(deletion.applied()).not.toHaveBeenCalled();
+  });
+
+  it.each(LEAVINGS)("asks nothing when the document is being $how already", async ({ leave }) => {
+    deletion.arm();
+    const landed = later<typeof OPEN_RESULT>();
+    mockedIpc.openDocument.mockReturnValue(landed.promise);
+    mockedIpc.closeDocument.mockImplementation(async () => void (await landed.promise));
+    mockedIpc.reloadDocument.mockReturnValue(landed.promise);
+    const leaving = leave();
+    await flush();
+    const deleting = deletion.run();
+    await flush();
+    landed.land(OPEN_RESULT);
+    await leaving;
+
+    expect(await deleting).toBe(false);
+    expect(questions).not.toHaveBeenCalled();
     expect(deletion.applied()).not.toHaveBeenCalled();
   });
 

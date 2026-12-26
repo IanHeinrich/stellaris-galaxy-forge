@@ -17,7 +17,10 @@ import { issueKey, issuesDocument, newIssues, showIssues, useIssuesStore } from 
 import { stillSo } from "../questionStore";
 import { useKnownProblemsStore } from "./knownProblemsStore";
 
-export type SessionApi = Pick<StoreApi<FileSessionState>, "getState" | "setState" | "subscribe">;
+export type SessionApi = Pick<StoreApi<FileSessionState>, "getState" | "setState" | "subscribe"> & {
+  /** What the player agreed to for the save under way, which starts its questions over after an edit. */
+  agreed?: Set<string>;
+};
 
 type SaveGateActions = Pick<
   FileSessionState,
@@ -217,23 +220,25 @@ export function askUnchecked(session: SessionApi, question: MessageKey): Promise
 
 /** Resolves true when the save may be written with `findings`, links its edits left disagreeing. */
 export function confirmDisagreeingLinks(session: SessionApi, findings: Issue[]): Promise<boolean> {
-  return askSaveAnyway(session, {
+  const asking = {
     title: "status.links_disagree.title",
     question: "status.links_disagree.question",
     args: { findings: listed(findings) },
-  });
+  } as const;
+  return askSaveAnyway(session, asking, findings);
 }
 
 /** Resolves true when a save refused for `findings` is to be written as a copy. */
 export function confirmCopy(session: SessionApi, findings: Issue[]): Promise<boolean> {
   const broken = findings.filter((finding) => finding.severity === "error");
-  return askSaveAnyway(session, {
+  const asking = {
     title: "status.links_broken.title",
     question: "status.links_broken.question",
     args: { findings: listed(broken) },
     ok: "status.links_broken.copy",
     focus: "ok",
-  });
+  } as const;
+  return askSaveAnyway(session, asking, broken);
 }
 
 /** How many findings a prompt spells out before it counts the rest. */
@@ -252,12 +257,16 @@ type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "more" |
 /**
  * Asks before a write, offering Save anyway and Cancel, with Cancel in focus, unless `asking` says
  * otherwise. False while one is already asking, and when the prompt is cleared unanswered, as
- * another document, a reload of this one or an edit does.
+ * another document, a reload of this one or an edit does. True without asking when this save has
+ * asked it before and the player agreed, about the same `subject` when it names one.
  */
 export async function askSaveAnyway(
-  { getState, setState, subscribe }: SessionApi,
+  { getState, setState, subscribe, agreed }: SessionApi,
   asking: SaveAnywayQuestion,
+  subject: Issue[] = [],
 ): Promise<boolean> {
+  const key = JSON.stringify([asking, subject]);
+  if (agreed?.has(key)) return true;
   if (getState().saveAnywayPrompt !== null) return false;
   const answered = new Promise<boolean>((resolve) => {
     const prompt: SaveAnywayPrompt = {
@@ -273,7 +282,9 @@ export async function askSaveAnyway(
     });
     setState({ saveAnywayPrompt: prompt });
   });
-  return (await stillSo(answered)) === true;
+  const ok = (await stillSo(answered)) === true;
+  if (ok) agreed?.add(key);
+  return ok;
 }
 
 /** What the user says to a save refused because something else wrote its file; cancel while one is already asking. */

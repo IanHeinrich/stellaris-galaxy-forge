@@ -2,7 +2,6 @@
  * A system's geometry as the scene, the panels and the nudge read it, and the one way an intent to
  * change it reaches the editor.
  */
-import type { SystemDetails } from "../../generated/SystemDetails";
 import { documentCapabilities } from "../../lib/capabilities";
 import { geometryOf, type SystemGeometry } from "../../lib/details/geometry";
 import {
@@ -54,7 +53,7 @@ export function useSystemGeometry(system: number | null): SystemGeometry {
   return geometryOf({ details, roll, planetClasses, scales, radii, megastructureTypes, adapter });
 }
 
-/** How long an edit waits for its system's fresh details before the next one builds anyway. */
+/** How long an edit waits for its system's fresh details before it builds anyway. */
 const REFRESH_WAIT_MS = 3000;
 
 /** Says why an intent was refused. */
@@ -62,84 +61,54 @@ export type RefusalSink = (reason: string) => void;
 
 const inSceneHint: RefusalSink = (reason) => useMapChromeStore.getState().setSceneHint(reason);
 
-/** The geometry edits in the order they were asked for, each after the last has settled. */
-let queue: Promise<unknown> = Promise.resolve();
-
-function serialised(run: () => Promise<boolean>): Promise<boolean> {
-  const next = queue.then(run);
-  queue = next.catch(() => false);
-  return next;
-}
-
 /**
- * Resolves once system `system`'s details are no longer `read`, or once none are on their way.
- * It gives up after `REFRESH_WAIT_MS`, so a lost answer holds nothing up for long.
+ * Resolves once system `system`'s details are as the last edit left them, or none are on their
+ * way. It gives up after `REFRESH_WAIT_MS`, so a lost answer holds nothing up for long.
  */
-function detailsAfter(system: number, read: SystemDetails | null): Promise<void> {
+function freshDetails(system: number): Promise<void> {
+  const waits = () => useDetailsStore.getState().pending.has(system);
+  useDetailsStore.getState().request([system]);
+  if (!waits()) return Promise.resolve();
   return new Promise((resolve) => {
-    const settled = () => {
-      const s = useDetailsStore.getState();
-      return s.details.get(system) !== read || !s.pending.has(system);
-    };
-    let unsubscribe = () => {};
     const done = () => {
       clearTimeout(timer);
       unsubscribe();
       resolve();
     };
     const timer = setTimeout(done, REFRESH_WAIT_MS);
-    useDetailsStore.getState().request([system]);
-    if (settled()) {
-      done();
-      return;
-    }
-    unsubscribe = useDetailsStore.subscribe(() => {
-      if (settled()) done();
+    const unsubscribe = useDetailsStore.subscribe(() => {
+      if (!waits()) done();
     });
   });
 }
 
 /**
- * Builds the intent from system `system`'s geometry as it stands when the edits before it have
- * landed, and sends the op it makes. After an applied op it waits for the system's fresh details,
- * so the next edit builds on what this one did.
- */
-async function applyBuilt(
-  system: number,
-  build: (geometry: SystemGeometry) => GeometryIntent | null,
-  onRefused: RefusalSink,
-): Promise<boolean> {
-  const geometry = systemGeometry(system);
-  const intent = build(geometry);
-  if (intent === null) return false;
-  const made = geometry.adapter.op(intent, {
-    ...geometry.frame,
-    systemLabel: systemLabelOf(system),
-  });
-  if (made === null) return false;
-  if ("refused" in made) {
-    onRefused(made.refused);
-    return false;
-  }
-  const applied = await applyOp(made.op);
-  if (applied) await detailsAfter(system, geometry.frame.details);
-  return applied;
-}
-
-/**
- * Sends the op `build` makes of system `system`'s geometry, read once the geometry edits asked for
- * before it have landed. Resolves as `applyGeometry` does.
+ * Sends the op `build` makes of system `system`'s geometry as the edits asked for before it left
+ * it, read again in its turn when one of them changed it. Resolves as `applyGeometry` does.
  */
 export function applyGeometryFrom(
   system: number,
   build: (geometry: SystemGeometry) => GeometryIntent | null,
   onRefused: RefusalSink = inSceneHint,
 ): Promise<boolean> {
-  return serialised(() => applyBuilt(system, build, onRefused));
+  return applyOp(async () => {
+    await freshDetails(system);
+    const geometry = systemGeometry(system);
+    const intent = build(geometry);
+    if (intent === null) return null;
+    const made = geometry.adapter.op(intent, {
+      ...geometry.frame,
+      systemLabel: systemLabelOf(system),
+    });
+    if (made === null) return null;
+    if (!("refused" in made)) return made.op;
+    onRefused(made.refused);
+    return null;
+  });
 }
 
 /**
- * Sends the op `intent` makes, after the geometry edits asked for before it. Resolves true when it
+ * Sends the op `intent` makes, after the edits asked for before it. Resolves true when it
  * applied; a refusal goes to `onRefused` (the status bar unless a caller says it itself), and it,
  * an intent that changes nothing and an op the editor refuses all resolve false.
  */

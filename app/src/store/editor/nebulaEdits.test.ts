@@ -19,7 +19,7 @@ import {
 import { applyOp } from "./editorEdits";
 import { deleteSelection } from "./removalEdits";
 import { mockedIpc } from "../../test/ipc";
-import { until } from "../../test/wait";
+import { later, until } from "../../test/wait";
 import { detail } from "../../test/builders";
 import { stubPrefs } from "../../test/prefs";
 import { askedTexts, questions } from "../../test/questions";
@@ -187,6 +187,21 @@ describe("editing nebulae", () => {
 
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(editor().selectedNebula).toBe(0);
+  });
+
+  it("asks nothing when the file is read again before its turn", async () => {
+    const read = later<typeof OPEN_RESULT>();
+    mockedIpc.reloadDocument.mockReturnValueOnce(read.promise);
+    const { noteDiskChange, answerDiskChange } = useFileSessionStore.getState();
+    await noteDiskChange({ path: OPEN_RESULT.path, change: "changed", dirty: true });
+    const noted = answerDiskChange("reload");
+    await until(() => expect(mockedIpc.reloadDocument).toHaveBeenCalled());
+    const removing = removeNebula(0);
+    read.land(OPEN_RESULT);
+    await noted;
+    expect(await removing).toBe(false);
+    expect(questions).not.toHaveBeenCalled();
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
   it.each([

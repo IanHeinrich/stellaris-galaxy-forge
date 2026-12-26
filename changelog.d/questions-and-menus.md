@@ -13,6 +13,8 @@
 
 - Saving or closing from the keyboard includes the text you are still typing in
   a field.
+- Moving things in a system several times and saving or closing right after no
+  longer loses the last moves.
 - Clicking a menu entry with a submenu no longer closes the submenu.
 - The keyboard goes back to where it was when a menu closes.
 - Screen readers say which layers are on in the Layers menu.

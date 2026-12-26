@@ -10,6 +10,7 @@ import { openFixtureSave, openFixtureScenario } from "../editorFixture";
 import { polar } from "../../lib/details/orbits";
 import type { MegastructurePlace } from "../../generated/MegastructurePlace";
 import type { AmbientObject } from "../../generated/AmbientObject";
+import type { SystemDetails } from "../../generated/SystemDetails";
 import {
   megastructureSummary,
   offCentreMainStar,
@@ -28,6 +29,8 @@ import { useMapChromeStore } from "../mapChromeStore";
 import { useSceneStore } from "../sceneStore";
 import { applyGeometry, nudgeBody, systemGeometry } from "./systemGeometry";
 import { mockedIpc } from "../../test/ipc";
+import { later } from "../../test/wait";
+import { applyOp } from "../editor/editorEdits";
 import { described } from "../../test/builders";
 
 /** Sol of the fixture galaxy, read as the save system with moons and belts. */
@@ -385,6 +388,38 @@ describe("quick edits in a row", () => {
       system: SOL,
       index: 1,
     });
+  });
+
+  it("goes in the order asked for with the edits a page makes", async () => {
+    answerWith({});
+    const rename = { type: "RenameSystem", system: SOL, name: "Kel" } as const;
+    const remove = { kind: "removeBelt", system: SOL, index: 0 } as const;
+    const edits = Promise.all([
+      applyGeometry(remove),
+      applyGeometry(remove),
+      applyOp(rename),
+      applyGeometry(remove),
+    ]);
+    for (let i = 0; i < 3; i++) await vi.advanceTimersByTimeAsync(DETAILS_DEBOUNCE_MS);
+    expect(await edits).toEqual([true, true, true, true]);
+    expect(mockedIpc.applyOp.mock.calls.map(([op]) => op.type)).toEqual([
+      "RemoveBelt",
+      "RemoveBelt",
+      "RenameSystem",
+      "RemoveBelt",
+    ]);
+  });
+
+  it("waits three seconds at most for details that don't come", async () => {
+    answerWith({});
+    mockedIpc.getSystemDetails.mockReturnValue(later<SystemDetails[]>().promise);
+    const remove = { kind: "removeBelt", system: SOL, index: 0 } as const;
+    expect(await applyGeometry(remove)).toBe(true);
+    const second = applyGeometry(remove);
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(mockedIpc.applyOp).toHaveBeenCalledOnce();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await second).toBe(true);
   });
 
   it("nudges twice from where each press left the body", async () => {
