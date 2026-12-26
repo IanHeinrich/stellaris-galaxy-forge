@@ -16,6 +16,10 @@ const held = vi.hoisted(() => ({ over: {} as Partial<RenderContext> }));
 
 vi.mock("../../api/invoke");
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
+vi.mock("../../lib/geometry/territoryClient", async (original) => {
+  const actual = await original<typeof import("../../lib/geometry/territoryClient")>();
+  return { ...actual, WorkerTerritoryClient: actual.InlineTerritoryClient };
+});
 vi.mock("../RenderContext", async (original) => {
   const actual = await original<typeof import("../RenderContext")>();
   return { ...actual, renderContext: () => ({ ...actual.renderContext(), ...held.over }) };
@@ -37,6 +41,7 @@ import type { SystemNode } from "../../generated/SystemNode";
 import type { Pt } from "../../lib/geometry/pt";
 import { appIssue, lanesTo, placedNode, systemDetails } from "../../test/builders";
 import { recordingCanvas, stubWindowKeys } from "../../test/canvas";
+import { readTree } from "../../test/files";
 import { GalaxyScene } from "../GalaxyScene";
 import { drawOps, stubTextMeasurement } from "./fixture";
 import { hoverAnswer } from "./hoverMarks";
@@ -160,14 +165,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const PLACES = ["mark", "star", "ground"] as const;
+type Place = (typeof PLACES)[number];
+
 interface Case {
   kind: "save" | "scenario";
   scale: number;
   tilt: number;
   /** The layers that draw nothing of a system at this zoom. */
   silent: readonly MapLayerId[];
-  /** The layers with a mark here that says something under the pointer, clear of the star. */
-  tips: readonly MapLayerId[];
+  /** The layers that say something here, and what the pointer rests on to hear it. */
+  tips: readonly `${MapLayerId} ${Place}`[];
 }
 
 /** A scene over a system with everything on it that a layer can mark, and one lane to the next. */
@@ -252,7 +260,13 @@ function open({ kind, scale, tilt }: Case) {
   return { made, canvas, node: systems[0] };
 }
 
-const SAVE_TIPS: MapLayerId[] = ["bypasses", "issues", "special"];
+const SAVE_TIPS: Case["tips"] = [
+  "bypasses mark",
+  "issues mark",
+  "special mark",
+  "precursors star",
+  "precursors ground",
+];
 
 const CASES: Case[] = [
   { kind: "save", scale: DETAIL_SCALE * 2, tilt: 0, silent: [], tips: SAVE_TIPS },
@@ -263,14 +277,14 @@ const CASES: Case[] = [
     tilt: 40,
     silent: ["labels", "details", "precursorRings"],
     // A waystation's badge is a ring alone once names show.
-    tips: [...SAVE_TIPS, "waylines"],
+    tips: [...SAVE_TIPS, "waylines mark"],
   },
   {
     kind: "scenario",
     scale: DETAIL_SCALE * 2,
     tilt: 0,
     silent: [],
-    tips: ["bypasses", "feZones", "issues", "special", "spawns"],
+    tips: ["bypasses mark", "feZones mark", "issues mark", "special mark", "spawns mark"],
   },
 ];
 
@@ -349,7 +363,7 @@ function pointOn(made: GalaxyScene, item: Container, star: Pt): Pt | null {
 
 type Opened = ReturnType<typeof open>;
 
-/** Something that takes the pointer off a mark at `at`, and what gives it back, if anything does. */
+/** Something that takes the pointer off what it rests on at `at`, and what gives it back, if anything does. */
 interface Interruption {
   start(opened: Opened, at: Pt, layer: MapLayer): void;
   end?(opened: Opened, at: Pt): void;
@@ -416,24 +430,62 @@ describe("what a layer says under the pointer", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  /** Opens `open_` and rests the pointer on one mark of `id`, clear of any other layer's. */
-  function restingOn(open_: Case, id: MapLayerId) {
-    scene?.dispose();
-    const opened = open(open_);
-    const { made, canvas, node } = opened;
-    for (const each of made.layers) if (each.id !== id) each.setVisible(false);
-    frame();
-    const layer = made.layers.find((each) => each.id === id)!;
+  /** Rests the pointer where `layer` alone says something of `place`, and says what it says. */
+  function rest({ made, canvas, node }: Opened, layer: MapLayer, place: Place) {
+    const point = (at: Pt) => canvas.fire("pointermove", at.x, at.y);
+    if (place === "star") {
+      const star = useGalaxyStore.getState().systems.get(NEIGHBOUR)!;
+      const at = made.cam.worldToScreen(star.x, made.drawn.y(star));
+      point(at);
+      return { at, says: () => layer.systemTip?.(NEIGHBOUR) ?? null };
+    }
+    if (place === "ground") {
+      for (let x = 10; x < 800; x += 20) {
+        for (let y = 10; y < 600; y += 20) {
+          point({ x, y });
+          if (layer.groundTip?.() && useEditorStore.getState().hover === null) {
+            return { at: { x, y }, says: () => layer.groundTip?.() ?? null };
+          }
+        }
+      }
+      return null;
+    }
     const star = made.cam.worldToScreen(node.x, made.drawn.y(node));
-    const says = layerItems(layer).filter((item) => hoverAnswer(item)?.tip());
-    for (const item of says) {
-      const at = pointOn(made, item, star);
-      if (!at) continue;
-      canvas.fire("pointermove", at.x, at.y);
-      return { opened, layer, at, answer: hoverAnswer(item)! };
+    for (const item of layerItems(layer)) {
+      const answer = hoverAnswer(item);
+      const at = answer?.tip() && pointOn(made, item, star);
+      if (!answer || !at) continue;
+      point(at);
+      expect([layer.id, canvas.style.cursor]).toEqual([layer.id, answer.cursor ?? "help"]);
+      return { at, says: () => answer.tip() };
     }
     return null;
   }
+
+  /** Opens `open_` and rests the pointer on what `id` says something of there. */
+  function restingOn(open_: Case, id: MapLayerId, place: Place) {
+    scene?.dispose();
+    const opened = open(open_);
+    const { layers } = opened.made;
+    for (const each of layers) if (each.id !== id) each.setVisible(false);
+    frame();
+    const layer = layers.find((each) => each.id === id)!;
+    const resting = rest(opened, layer, place);
+    const said = resting?.says();
+    return resting && said ? { opened, layer, at: resting.at, said } : null;
+  }
+
+  it("is shown by no layer itself", () => {
+    const files = readTree(
+      import.meta.dirname,
+      (path) => /\.ts$/.test(path) && !path.endsWith(".test.ts"),
+    );
+    expect(Object.keys(files)).toContain("PrecursorsLayer.ts");
+    const showing = Object.keys(files).filter((path) =>
+      /ownedTooltip|showTooltip|\btooltip:/i.test(files[path]),
+    );
+    expect(showing).toEqual([]);
+  });
 
   it.each(CASES)("goes through one place, on a $kind at scale $scale leaning $tilt", (open_) => {
     const { made } = open(open_);
@@ -448,29 +500,31 @@ describe("what a layer says under the pointer", () => {
       }
     }
     const ids = made.layers.map(({ id }) => id);
-    const telling = ids.filter((id) => restingOn(open_, id) !== null);
+    const telling = ids.flatMap((id) =>
+      PLACES.filter((place) => restingOn(open_, id, place)).map((place) => `${id} ${place}`),
+    );
     expect(telling.sort()).toEqual([...open_.tips].sort());
   });
 
   describe.each(Object.entries(INTERRUPTIONS))("is gone in %s", (_how, { start, end, cursor }) => {
     it.each(CASES)("on a $kind at scale $scale leaning $tilt", (open_) => {
-      for (const id of open_.tips) {
-        const { opened, layer, at, answer } = restingOn(open_, id)!;
+      for (const tip of open_.tips) {
+        const [id, place] = tip.split(" ") as [MapLayerId, Place];
+        const { opened, layer, at, said } = restingOn(open_, id, place)!;
         const { canvas } = opened;
-        const said = answer.tip();
-        expect([id, tooltip()]).toMatchObject([id, said!]);
-        expect([id, canvas.style.cursor]).toEqual([id, answer.cursor ?? "help"]);
+        const resting = canvas.style.cursor;
+        expect([tip, tooltip()]).toMatchObject([tip, said]);
 
         start(opened, at, layer);
         frame();
-        expect([id, tooltip()]).toEqual([id, null]);
-        if (cursor) expect([id, canvas.style.cursor]).toEqual([id, cursor]);
+        expect([tip, tooltip()]).toEqual([tip, null]);
+        if (cursor) expect([tip, canvas.style.cursor]).toEqual([tip, cursor]);
 
         if (!end) continue;
         end(opened, at);
         for (let i = 0; i < 3; i++) frame();
-        expect([id, tooltip()]).toMatchObject([id, said!]);
-        expect([id, canvas.style.cursor]).toEqual([id, answer.cursor ?? "help"]);
+        expect([tip, tooltip()]).toMatchObject([tip, said]);
+        expect([tip, canvas.style.cursor]).toEqual([tip, resting]);
       }
     });
   });

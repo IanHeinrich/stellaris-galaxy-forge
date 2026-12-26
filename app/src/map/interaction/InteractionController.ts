@@ -148,7 +148,7 @@ export class InteractionController {
     private readonly drawn: DrawnPositions,
     root: Container,
   ) {
-    this.tips = new PointerTips(root);
+    this.tips = new PointerTips(root, layers, cam, drawn);
     this.index = new PickIndex(drawn);
     this.brushes = new BrushStrokes(cam, highlights.brush, highlights.guide, drawn);
     this.shapes = new ShapeDrags(cam, highlights.shape, drawn);
@@ -267,13 +267,19 @@ export class InteractionController {
       return;
     }
     if (this.wasGoing || this.rev !== this.cam.rev) this.lookIn = LOOK_TICKS;
+    if (this.rev !== this.cam.rev && this.lastMove && PICKS[this.tool] === "map") {
+      const { x, y } = this.cam.screenToWorld(this.lastMove.sx, this.lastMove.sy, this.at);
+      this.setHoverPoint({ x, y });
+    }
     this.wasGoing = false;
     this.rev = this.cam.rev;
     if (this.tips.dropGone(() => this.starUnder())) {
       this.pointer.showCursor();
       this.lookIn = LOOK_TICKS;
     }
-    if (this.lookIn > 0 && --this.lookIn === 0) this.lookAgain();
+    this.tips.lookAtGround();
+    // A button held keeps the look waiting, or its release would leave the pointer on nothing.
+    if (this.lookIn > 0 && !this.model.busy() && --this.lookIn === 0) this.lookAgain();
   }
 
   /** Whether the map pans, or a press has become a drag: nothing answers the pointer meanwhile. */
@@ -283,7 +289,7 @@ export class InteractionController {
 
   /** The pointer finds what it is over now, without having moved. */
   private lookAgain(): void {
-    if (this.lastMove && !this.model.busy()) this.pointer.move(this.remeasure(this.lastMove));
+    if (this.lastMove) this.pointer.move(this.remeasure(this.lastMove));
   }
 
   /** Nothing answers the pointer until what is going on has ended. */
@@ -439,9 +445,13 @@ export class InteractionController {
     this.highlights.setHoverEdge(edge);
     this.highlights.laneDrag.setHoverFeZone(input?.feZone?.anchor ?? null);
     this.highlights.laneDrag.setPortHot(input?.zone === "port");
-    const at = input ? { x: input.wx, y: input.wy } : null;
-    for (const layer of this.layers) layer.setHoverPoint?.(at);
+    this.setHoverPoint(input && { x: input.wx, y: input.wy });
+    this.tips.lookAtGround();
     this.gesture.hover(edge !== null);
+  }
+
+  private setHoverPoint(at: Pt | null): void {
+    for (const layer of this.layers) layer.setHoverPoint?.(at);
   }
 
   private moved(input: MapInput): void {

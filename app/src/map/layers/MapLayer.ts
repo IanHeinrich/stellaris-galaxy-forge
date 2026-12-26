@@ -10,6 +10,7 @@ import type { Marks } from "../../lib/territoryMarks";
 import type { MapLayerId } from "../../lib/visual/layerIds";
 import type { WatchRings } from "../../lib/watchlist";
 import type { RenderContext } from "../RenderContext";
+import type { Tip } from "./hoverMarks";
 
 /** Whether two sets, or the keys of two maps, hold the same ids. */
 export function sameKeys(
@@ -52,6 +53,10 @@ export interface MapLayer {
   setTerritoryMarks?(marks: Marks): void;
   /** Systems whose label is placed before any other, whatever their rank. */
   setPinned?(ids: readonly number[]): void;
+  /** What the layer says of a system while the pointer is on its star; `PointerTips` shows it. */
+  systemTip?(id: number): Tip | null;
+  /** What it says of the ground at the hover point; `PointerTips` asks on every frame. */
+  groundTip?(): Tip | null;
   /** The system under the pointer, for a layer that labels it whatever its rank. */
   setHovered?(id: number | null): void;
   /**

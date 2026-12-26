@@ -7,10 +7,8 @@ import { InlineTerritoryClient } from "../../lib/geometry/territoryClient";
 import { NO_PRECURSORS, type PrecursorRegions } from "../../lib/empires/precursors";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
 import { precursorColor } from "../../lib/visual/precursorColors";
-import { useMapChromeStore } from "../../store/mapChromeStore";
 import { countryNode } from "../../test/builders";
 import { VANILLA_BORDER } from "../RenderContext";
-import { DrawnPositions } from "../drawnPositions";
 import { OwnersLayer } from "./OwnersLayer";
 import { PrecursorsLayer } from "./PrecursorsLayer";
 import { layerIdsFor, layersFor } from "./registry";
@@ -24,7 +22,6 @@ import {
 stubTextMeasurement();
 
 beforeEach(() => {
-  useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
   vi.stubGlobal("requestAnimationFrame", () => 0);
   vi.stubGlobal("cancelAnimationFrame", () => undefined);
 });
@@ -65,7 +62,7 @@ function drawn(
   scale = CLOSE,
 ): { layer: PrecursorsLayer; client: CountingClient } {
   const client = new CountingClient();
-  const layer = new PrecursorsLayer(new DrawnPositions(), () => client);
+  const layer = new PrecursorsLayer(() => client);
   layer.rebuild(context(regions, hidden));
   viewport(layer, scale);
   return { layer, client };
@@ -158,7 +155,7 @@ function bothRegions(): { owners: OwnersLayer; precursors: PrecursorsLayer } {
     countryName: () => "Vultaum",
   });
   const owners = new OwnersLayer(new InlineTerritoryClient());
-  const precursors = new PrecursorsLayer(new DrawnPositions());
+  const precursors = new PrecursorsLayer();
   for (const layer of [owners, precursors]) {
     layer.rebuild(ctx);
     viewport(layer, FAR);
@@ -219,7 +216,7 @@ describe("the precursors layer", () => {
 
   it("names a soloed region whose outline arrives after it was soloed", () => {
     const client = new DeferredClient();
-    const layer = new PrecursorsLayer(new DrawnPositions(), () => client);
+    const layer = new PrecursorsLayer(() => client);
     layer.rebuild(context(REGIONS));
     viewport(layer, FAR);
     layer.setSoloPrecursor("precursor_1");
@@ -314,73 +311,44 @@ describe("the precursors layer", () => {
     expect(client.asked).toBe(0);
   });
 
-  it("lists a hovered system's precursors, or says it is in none", () => {
+  it("lists a system's precursors, or says it is in none", () => {
     const { layer } = drawn(REGIONS);
-    const tooltip = () => useMapChromeStore.getState().tooltip;
-
-    layer.setHovered(1);
-    expect(tooltip()).toMatchObject({
+    expect(layer.systemTip(1)).toMatchObject({
       title: "Both",
       lines: [{ label: "Precursors", value: "Vultaum, Zroni" }],
     });
-    layer.setHovered(2);
-    expect(tooltip()).toMatchObject({ title: "Neither", lines: ["No precursor"] });
+    expect(layer.systemTip(2)).toMatchObject({ title: "Neither", lines: ["No precursor"] });
 
     layer.setVisible(false);
-    expect(tooltip()).toBeNull();
-    layer.setVisible(true);
-    layer.setHovered(null);
-    expect(tooltip()).toBeNull();
+    expect(layer.systemTip(1)).toBeNull();
   });
 
   it("brings the regions under the pointer to the front and names them in the legend's order", () => {
     const { layer } = drawn(REGIONS);
-    const tooltip = () => useMapChromeStore.getState().tooltip;
     const vultaum = precursorColor(0);
     const zroni = precursorColor(6);
     const resting = fillAlphas(layer).get(vultaum) ?? 0;
 
     layer.setHoverPoint({ x: 10, y: 0 });
-    expect(tooltip()).toMatchObject({ title: "Vultaum · Zroni", lines: [] });
+    expect(layer.groundTip()).toMatchObject({ title: "Vultaum · Zroni", lines: [] });
     expect(fillAlphas(layer).get(vultaum)).toBeGreaterThan(resting);
     expect(fillAlphas(layer).get(zroni)).toBeGreaterThan(resting);
 
     layer.setHoverPoint({ x: -10, y: 0 });
-    expect(tooltip()).toMatchObject({ title: "Vultaum" });
+    expect(layer.groundTip()).toMatchObject({ title: "Vultaum" });
     expect(fillAlphas(layer).get(zroni)).toBeLessThan(resting);
     expect(edgeAlphas(layer).get(zroni)).toBeLessThan(1);
     expect(edgeAlphas(layer).get(vultaum)).toBe(1);
 
     layer.setHoverPoint({ x: 30, y: 0 });
-    expect(tooltip()).toBeNull();
+    expect(layer.groundTip()).toBeNull();
     expect([...fillAlphas(layer).values()]).toEqual([resting, resting]);
     expect([...edgeAlphas(layer).values()]).toEqual([1, 1]);
 
     layer.setHoverPoint({ x: 10, y: 0 });
     layer.setHoverPoint(null);
-    expect(tooltip()).toBeNull();
+    expect(layer.groundTip()).toBeNull();
     expect([...fillAlphas(layer).values()]).toEqual([resting, resting]);
-  });
-
-  it("leaves a hovered system's tooltip and another part of the map's in place", () => {
-    const { layer } = drawn(REGIONS);
-    const chrome = () => useMapChromeStore.getState();
-
-    layer.setHovered(1);
-    layer.setHoverPoint({ x: 10, y: 0 });
-    expect(chrome().tooltip).toMatchObject({ title: "Both" });
-    layer.setHovered(null);
-    expect(chrome().tooltip).toMatchObject({ title: "Vultaum · Zroni" });
-
-    chrome().showTooltip({ x: 0, y: 0, title: "Waystation", lines: [] });
-    layer.setHoverPoint({ x: -10, y: 0 });
-    expect(chrome().tooltip).toMatchObject({ title: "Waystation" });
-    chrome().hideTooltip();
-    layer.setHoverPoint({ x: -12, y: 0 });
-    expect(chrome().tooltip).toMatchObject({ title: "Vultaum" });
-
-    layer.setVisible(false);
-    expect(chrome().tooltip).toBeNull();
   });
 
   it("is drawn above the empires and under the lanes", () => {

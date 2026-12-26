@@ -66,7 +66,7 @@ export const LAYER_REGISTRY: readonly LayerEntry[] = [
     id: "precursors",
     requires: "precursors",
     requiresGameData: true,
-    create: (_renderer, drawn) => new PrecursorsLayer(drawn, () => new WorkerTerritoryClient()),
+    create: () => new PrecursorsLayer(() => new WorkerTerritoryClient()),
   },
   {
     id: "territoryMarks",
