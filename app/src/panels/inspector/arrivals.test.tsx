@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact("place"));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
-vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("../useTextureUrl", () => ({
+  useTextureUrl: () => undefined,
+  useTextureFailed: () => false,
+}));
 
 import type { DepositTypeView } from "../../generated/DepositTypeView";
 import type { EditResult } from "../../generated/EditResult";

@@ -262,7 +262,7 @@ describe("the Add leader picker", () => {
     });
     usePageStore.getState().request("leaders", HOME.id);
     await settled();
-    expect(shown(draw())).toContain("Bea No posting Level 1 · age 31");
+    expect(shown(draw())).toContain("Bea Scientist · No posting Level 1");
     expect(stack()).toEqual([HOME_PAGE]);
     expect(useLeaderPickerStore.getState().target).not.toBeNull();
   });
