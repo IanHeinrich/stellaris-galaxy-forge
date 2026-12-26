@@ -80,6 +80,7 @@ fn others_go_by_level_and_then_by_the_name_the_install_gives() {
             leader: last,
             level: 4,
             offer: Vec::new(),
+            top_level: None,
         })
         .expect("raise");
     assert_eq!(ids(&session)[0], last);

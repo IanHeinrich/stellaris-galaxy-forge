@@ -1,16 +1,21 @@
 //! `common/districts`: the planets each district stands on, by its `potential`, and what it
 //! turns into when its planet's class changes, by its `convert_to`.
 
+use serde::{Deserialize, Serialize};
 use sgf_core::document::Document;
 use sgf_core::entity::{ClassLoss, ColonyLoss, PlanetPage};
 use sgf_core::ops::{ClassChange, ConvertedDistrict, DistrictChange, OpError, colony_loss};
+use ts_rs::TS;
 
 use crate::GameData;
-use crate::condition::{Condition, MAX_DEPTH, Subject};
+use crate::condition::{Condition, Subject};
 use crate::install::script::Def;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::registry::{FromDef, Registry};
 use crate::registries::scripted_triggers::ScriptedTriggers;
+
+/// The modifier that adds to how many districts a planet has room for.
+const ALL_DISTRICTS: &str = "planet_max_districts_add";
 
 pub type Districts = Registry<DistrictDef>;
 
@@ -22,6 +27,10 @@ pub struct DistrictDef {
     pub convert_to: Vec<String>,
     /// How many levels one of its own makes of the district it turns into, 1 when not given.
     pub conversion_ratio: f64,
+    /// Where nothing caps how many are built.
+    pub uncapped: Condition,
+    /// `shared_capacity_modifier`: the district whose cap it counts against, its own when `None`.
+    pub shared_cap: Option<String>,
 }
 
 impl FromDef for DistrictDef {
@@ -40,6 +49,13 @@ impl FromDef for DistrictDef {
                 .filter_map(|item| item.scalar_str(&def.src).map(str::to_owned))
                 .collect(),
             conversion_ratio: def.number("conversion_ratio").unwrap_or(1.0),
+            uncapped: def
+                .node
+                .find("is_uncapped", &def.src)
+                .map_or(Condition::Always(false), |node| {
+                    Condition::of_def(node, def)
+                }),
+            shared_cap: def.scalar("shared_capacity_modifier").map(str::to_owned),
             key,
         }
     }
@@ -52,15 +68,29 @@ impl DistrictDef {
     /// else than the class, such as an empire's perk, and counts as one no class has.
     fn fits(&self, class: &PlanetClassDef, triggers: &ScriptedTriggers) -> bool {
         let colony = Colony { class, triggers };
-        asks_for_set(&self.potential, triggers, MAX_DEPTH)
-            && self.potential.evaluate(&colony) != Some(false)
+        asks_for_set(&self.potential, triggers) && self.potential.evaluate(&colony) != Some(false)
     }
 }
 
+/// What a modifier that changes a planet's district cap changes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct DistrictCap {
+    /// The modifier, as its effect is keyed.
+    pub key: String,
+    /// The district it caps; `None` for the planet's districts of every kind together.
+    pub district: Option<String>,
+    /// The districts that count against the cap.
+    pub counts: Vec<String>,
+    /// The planet classes with no such cap.
+    pub uncapped: Vec<String>,
+}
+
 /// A colony of a class, whoever owns it.
-struct Colony<'a> {
-    class: &'a PlanetClassDef,
-    triggers: &'a ScriptedTriggers,
+#[derive(Clone, Copy)]
+pub(crate) struct Colony<'a> {
+    pub(crate) class: &'a PlanetClassDef,
+    pub(crate) triggers: &'a ScriptedTriggers,
 }
 
 impl Subject for Colony<'_> {
@@ -80,6 +110,33 @@ impl Subject for Colony<'_> {
 }
 
 impl GameData {
+    /// The cap modifier `key` changes, when it is one.
+    pub(crate) fn district_cap(&self, key: &str) -> Option<DistrictCap> {
+        if key == ALL_DISTRICTS {
+            return Some(DistrictCap {
+                key: key.to_owned(),
+                district: None,
+                counts: self.districts.iter().map(|d| d.key.clone()).collect(),
+                uncapped: Vec::new(),
+            });
+        }
+        let capped = self.districts.get(key.strip_suffix("_max_add")?)?;
+        let counts = self.districts.iter().filter(|district| {
+            district.shared_cap.as_ref().unwrap_or(&district.key) == &capped.key
+        });
+        let triggers = &self.scripted_triggers;
+        let uncapped = self
+            .planet_classes
+            .iter()
+            .filter(|class| capped.uncapped.evaluate(&Colony { class, triggers }) == Some(true));
+        Some(DistrictCap {
+            key: key.to_owned(),
+            district: Some(capped.key.clone()),
+            counts: counts.map(|district| district.key.clone()).collect(),
+            uncapped: uncapped.map(|class| class.key.clone()).collect(),
+        })
+    }
+
     /// What each district of a built world of class `from` turns into when the planet becomes
     /// `to`, as the game's `convert_to` has it: each that `to` rules out takes the first of its
     /// `convert_to` that `to` can have, or goes when there is none. Empty unless both are built
@@ -132,16 +189,11 @@ impl GameData {
     }
 }
 
-/// Whether `condition` asks for a district set, through scripted triggers at most `depth` deep.
-fn asks_for_set(condition: &Condition, triggers: &ScriptedTriggers, depth: usize) -> bool {
-    let asks = |inner: &Condition| asks_for_set(inner, triggers, depth);
-    match condition {
-        Condition::DistrictSet(_) => true,
-        Condition::Not(inner) => asks(inner),
-        Condition::All(items) | Condition::Any(items) => items.iter().any(asks),
-        Condition::Call(name, _) if depth > 0 => triggers
-            .get(name)
-            .is_some_and(|called| asks_for_set(&called.condition, triggers, depth - 1)),
-        _ => false,
-    }
+/// Whether `condition` asks for a district set, itself or through a scripted trigger.
+fn asks_for_set(condition: &Condition, triggers: &ScriptedTriggers) -> bool {
+    let mut asks = false;
+    condition.leaves(triggers, &mut |leaf| {
+        asks |= matches!(leaf, Condition::DistrictSet(_));
+    });
+    asks
 }

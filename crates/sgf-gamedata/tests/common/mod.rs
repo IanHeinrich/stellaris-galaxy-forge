@@ -21,6 +21,7 @@ use sgf_core::ops::Op;
 use sgf_core::overlay::Anchor;
 use sgf_core::session::Session;
 use sgf_core::views::details::Bounds;
+use sgf_gamedata::Diagnostic;
 use sgf_gamedata::install::discovery::find_install;
 use sgf_gamedata::{GameData, LoadOptions, Meter, Phase};
 
@@ -158,6 +159,12 @@ pub fn sample_install() -> &'static GameData {
     static SAMPLE_INSTALL: LazyLock<GameData> =
         LazyLock::new(|| load_tree(&fixture("sample_install"), None, false));
     &SAMPLE_INSTALL
+}
+
+/// What `gd` reported, without the defines a part-written install never gives.
+pub fn reported(gd: &GameData) -> Vec<&Diagnostic> {
+    let given = |d: &&Diagnostic| !matches!(d, Diagnostic::DefinesMissing { .. });
+    gd.diagnostics.iter().filter(given).collect()
 }
 
 /// `files`, each a path under the install and its text, written into a temporary install

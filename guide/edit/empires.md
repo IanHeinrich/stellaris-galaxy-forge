@@ -60,8 +60,10 @@ level. Raising it again brings picks again, even for levels whose picks
 the leader has already made.
 
 You can go over 10, the highest level in Stellaris, but those levels bring
-no picks. Picks need a save from Stellaris 4.0 or later. Without the game
-data, a raise brings picks only if some are already waiting.
+no picks. A mod can set another top level. With your game data loaded, the
+picks stop there instead. Picks need a save from Stellaris 4.0 or later.
+Without the game data, a raise brings picks only if some are already
+waiting.
 
 You can rename an envoy and change their age, but not their level.
 

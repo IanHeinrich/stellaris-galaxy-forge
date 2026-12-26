@@ -25,6 +25,7 @@ use sgf_core::ops::{
     BELT_SCATTER, BULK_ADD_CAP, MOON_RING_FIRST, MOON_RING_STEP, OVERLAP_TOLERANCE, SPAWN_BUFFER,
     STORED_ORBIT_SLACK, SystemRadii,
 };
+use sgf_core::planet_art;
 use sgf_core::prepare::{PrepareChoice, PreparePreset, PrepareRow};
 use sgf_core::views::Capabilities;
 
@@ -258,6 +259,28 @@ fn the_rules_the_app_shares_are_exported_as_constants() {
         "How far out, as a share of its system's inner radius, a megastructure built outside the gravity well stands.",
         "RELAY_RADIUS_FACTOR",
         RELAY_RADIUS_FACTOR.to_string(),
+    );
+    constant(
+        "A planet's ring about its disc: its outer half width in radii of the disc, its half height as a share of that, its inner edge as a share of its outer one, and its turn on screen in radians.",
+        "RING_ART",
+        format!(
+            "{{ major: {}, flattening: {}, inner: {}, tilt: {} }} as const",
+            planet_art::RING_MAJOR,
+            planet_art::RING_FLATTENING,
+            planet_art::RING_INNER,
+            planet_art::RING_TILT
+        ),
+    );
+    constant(
+        "The light a planet's atmosphere adds about its limb: its reach in radii of the disc for each unit of the class's width, its strength for each unit of the class's intensity, the circles it fades out over, and how far inside the limb it starts as a share of its reach.",
+        "HAZE_ART",
+        format!(
+            "{{ width: {}, alpha: {}, steps: {}, inset: {} }} as const",
+            planet_art::HAZE_WIDTH,
+            planet_art::HAZE_ALPHA,
+            planet_art::HAZE_STEPS,
+            planet_art::HAZE_INSET
+        ),
     );
     constant(
         "The model the game swaps an Arc Furnace's planet to, which hides it inside the furnace.",

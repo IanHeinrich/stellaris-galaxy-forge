@@ -1,6 +1,6 @@
 import type { MegastructureSummary } from "../../../generated/MegastructureSummary";
 import { documentCapabilities, supports } from "../../../lib/capabilities";
-import { megastructureName } from "../../../lib/details/labels";
+import { megastructureName } from "../../../lib/megastructures/megastructureLabels";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
 import { ADD_MEGASTRUCTURE_HERE_LABEL } from "../../../lib/megastructures/megastructureCopy";
 import { snapBody, snapLabel } from "../../../lib/megastructures/megastructureMoves";

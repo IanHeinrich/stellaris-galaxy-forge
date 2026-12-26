@@ -9,7 +9,7 @@ use crate::document::Document;
 use crate::entity::facts::leader::{owned_text, row};
 use crate::entity::facts::reference;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::rows_containing;
+use crate::format::save::added::{Row, rows_containing};
 use crate::format::save::event_targets;
 use crate::keys;
 use crate::ops::SavedTable;
@@ -35,12 +35,16 @@ pub(crate) fn species_row(doc: &Document, id: u32) -> Option<(Node, &[u8])> {
 pub(crate) fn named_by_target(doc: &Document, name: &str) -> Option<SpeciesLook> {
     let id = event_targets::find(doc, name)?.1.species?;
     let (row, src) = species_row(doc, id)?;
-    Some(SpeciesLook {
+    Some(look(id, &row, src))
+}
+
+fn look(id: u32, row: &Node, src: &[u8]) -> SpeciesLook {
+    SpeciesLook {
         id,
-        class: owned_text(&row, keys::CLASS, src),
-        portrait: read::text(&row, keys::PORTRAIT, src),
-        gender: owned_text(&row, keys::GENDER, src),
-    })
+        class: owned_text(row, keys::CLASS, src),
+        portrait: read::text(row, keys::PORTRAIT, src),
+        gender: owned_text(row, keys::GENDER, src),
+    }
 }
 
 /// The name of species `id`, empty when the save has no such row.
@@ -123,17 +127,48 @@ pub(crate) fn of_country(
             *held.entry(species).or_default() += pops;
         }
     }
+    let bases = bases(&base_rows(doc)?);
     let mut species: Vec<EmpireSpecies> = held
         .into_iter()
-        .map(|(id, pops)| EmpireSpecies {
-            id,
-            name: species_name(doc, id),
-            pops,
-            founder: founder == Some(id),
+        .map(|(id, pops)| {
+            let row = species_row(doc, id);
+            let row = row.as_ref();
+            let (gained, lost) = row
+                .and_then(|(node, src)| against_base(doc, &bases, id, node, src))
+                .unwrap_or_default();
+            EmpireSpecies {
+                id,
+                name: row.map_or_else(NameTemplate::default, |(node, src)| read::name(node, src)),
+                pops,
+                founder: founder == Some(id),
+                gained,
+                lost,
+                face: None,
+                look: row.map_or_else(SpeciesLook::default, |(node, src)| look(id, node, src)),
+            }
         })
         .collect();
     species.sort_by_key(|each| (!each.founder, Reverse(each.pops)));
     Ok(species)
+}
+
+/// The traits species `id`, `node` being its row, has and its base doesn't, then those its base
+/// has and it doesn't; `None` for a species made from no other, or from one without a row.
+fn against_base(
+    doc: &Document,
+    bases: &HashMap<u32, u32>,
+    id: u32,
+    node: &Node,
+    src: &[u8],
+) -> Option<(Vec<String>, Vec<String>)> {
+    let base = Some(first_base(bases, id)).filter(|&base| base != id)?;
+    let (base, base_src) = species_row(doc, base)?;
+    let (own, before) = (species_traits(node, src), species_traits(&base, base_src));
+    let without = |some: &[String], others: &[String]| -> Vec<String> {
+        let kept = some.iter().filter(|each| !others.contains(each));
+        kept.cloned().collect()
+    };
+    Some((without(&own, &before), without(&before, &own)))
 }
 
 /// The pops of each species in each home, `(species, home)`: a colony in a 4.x save, whose
@@ -186,15 +221,24 @@ fn each_row(
     Ok(())
 }
 
+/// The rows of the species that may name one they were made from.
+fn base_rows(doc: &Document) -> Result<Vec<Row<'_>>, ProjectionError> {
+    rows_containing(doc, EntityKind::Species.into(), keys::BASE_REF.as_bytes())
+}
+
+/// The species each of `rows` was made from, those made from none left out.
+fn bases(rows: &[Row<'_>]) -> HashMap<u32, u32> {
+    rows.iter()
+        .filter_map(|row| Some((row.id, reference(&row.node, keys::BASE_REF, row.src)?)))
+        .filter(|&(_, base)| base != NOBODY)
+        .collect()
+}
+
 /// The species the family of species `id` comes from, itself when it is that one, and the id and
 /// name of every other species of the family the save holds.
 fn family(doc: &Document, id: u32) -> Result<(u32, Vec<(u32, NameTemplate)>), ProjectionError> {
-    let rows = rows_containing(doc, EntityKind::Species.into(), keys::BASE_REF.as_bytes())?;
-    let bases: HashMap<u32, u32> = rows
-        .iter()
-        .filter_map(|row| Some((row.id, reference(&row.node, keys::BASE_REF, row.src)?)))
-        .filter(|&(_, base)| base != NOBODY)
-        .collect();
+    let rows = base_rows(doc)?;
+    let bases = bases(&rows);
     let base = first_base(&bases, id);
     let mut family: BTreeMap<u32, NameTemplate> = rows
         .iter()

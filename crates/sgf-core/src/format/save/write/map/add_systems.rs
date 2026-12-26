@@ -149,6 +149,7 @@ fn planted(
                     body: body(site.body)?,
                     site_type: site.site_type.clone(),
                     difficulty: site.difficulty,
+                    days: site.days,
                 });
             }
             for row in &add.extras.megastructures {

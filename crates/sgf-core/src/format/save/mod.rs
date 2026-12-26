@@ -376,11 +376,7 @@ impl Format for Save {
             Op::RemoveColony { body } => remove_planet::plan_remove_colony(plan, s, *body),
             Op::DeleteBody { body } => remove_planet::plan_delete(plan, s, *body),
             Op::AddBody { system, spec, at } => add_body::plan_add(plan, s, *system, spec, *at),
-            Op::AddDigSite {
-                body,
-                site_type,
-                difficulty,
-            } => dig_site::plan_add(plan, s, *body, site_type, *difficulty),
+            Op::AddDigSite { .. } => dig_site::plan_op(plan, s, op),
             Op::RemoveDigSite { site } => dig_site::plan_remove(plan, s, *site),
             Op::DeleteMegastructure {
                 megastructure,
@@ -512,7 +508,8 @@ impl Format for Save {
                 leader,
                 level,
                 offer,
-            } => leader_edits::plan_level(plan, s, *leader, *level, offer),
+                top_level,
+            } => leader_edits::plan_level(plan, s, *leader, *level, offer, *top_level),
             Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
             Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
             Op::AddLeaderTrait {

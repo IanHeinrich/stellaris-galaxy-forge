@@ -13,11 +13,29 @@ use crate::format::save::read::planet_entry::{PlanetEntry, label_planet, named_p
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Emitted, OpError, Plan, StarEdit, Subject};
+use crate::ops::{Emitted, Op, OpError, Plan, StarEdit, Subject};
 use crate::session::Session;
+use crate::views::DocumentKind;
 
-/// `ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS`, which every untouched site's `days_left` holds.
+/// The base game's `ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS`, which every untouched site's `days_left`
+/// holds.
 pub const DISCOVERY_DAYS: u32 = 90;
+
+/// [`Op::AddDigSite`] as a save takes it.
+pub(crate) fn plan_op(plan: &mut Plan, s: &Session, op: &Op) -> Result<Message, OpError> {
+    match op {
+        Op::AddDigSite {
+            body,
+            site_type,
+            difficulty,
+            days,
+        } => plan_add(plan, s, *body, site_type, *difficulty, *days),
+        _ => Err(OpError::Unsupported {
+            op: Message::text(op.name()),
+            kind: DocumentKind::Save,
+        }),
+    }
+}
 
 pub(crate) fn plan_add(
     plan: &mut Plan,
@@ -25,6 +43,7 @@ pub(crate) fn plan_add(
     planet: u32,
     kind: &str,
     difficulty: i32,
+    days: Option<u32>,
 ) -> Result<Message, OpError> {
     check_text("errors.what.dig_site_type", kind, Form::Bare)?;
     let PlanetEntry { system, .. } = PlanetEntry::open_unless_star(s, planet, StarEdit::DigSite)?;
@@ -38,7 +57,8 @@ pub(crate) fn plan_add(
     }
     let id = next_id(&s.doc, Table::DigSite)?;
     let mut end = TableEnd::of(&s.doc, Table::DigSite)?;
-    let entry = site_entry(end.indent(), id, planet, kind, difficulty);
+    let days = days.unwrap_or(DISCOVERY_DAYS);
+    let entry = site_entry(end.indent(), id, planet, kind, (difficulty, days));
     plan.emit(Emitted::Record, end.at(), end.shape(entry.into_bytes()));
     plan.stale(Subject::Planet { id: planet, system });
     Ok(Message::new("ops.added_dig_site")
@@ -81,7 +101,13 @@ fn planet_of(s: &Session, id: u32) -> Result<u32, OpError> {
 }
 
 /// Site `id`'s entry, each line indented from `indent` and the last ending its line.
-fn site_entry(indent: &[u8], id: u32, planet: u32, kind: &str, difficulty: i32) -> String {
+fn site_entry(
+    indent: &[u8],
+    id: u32,
+    planet: u32,
+    kind: &str,
+    (difficulty, days): (i32, u32),
+) -> String {
     let mut w = Lines::new(indent);
     w.open(0, &id.to_string());
     w.open(1, keys::LOCATION);
@@ -94,7 +120,7 @@ fn site_entry(indent: &[u8], id: u32, planet: u32, kind: &str, difficulty: i32) 
     w.pair(1, keys::INDEX, "0");
     w.pair(1, keys::CLUES, "0");
     w.pair(1, keys::LAST_ROLL, "0");
-    w.pair(1, keys::DAYS_LEFT, &DISCOVERY_DAYS.to_string());
+    w.pair(1, keys::DAYS_LEFT, &days.to_string());
     w.pair(1, keys::DIFFICULTY, &difficulty.to_string());
     w.close(0);
     String::from_utf8_lossy(&w.into_bytes()).into_owned()

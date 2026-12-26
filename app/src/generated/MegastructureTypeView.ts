@@ -4,7 +4,10 @@ import type { MegastructureDismantle } from "./MegastructureDismantle";
 import type { MegastructureOffer } from "./MegastructureOffer";
 import type { MegastructurePlacement } from "./MegastructurePlacement";
 import type { MegastructurePlanetChange } from "./MegastructurePlanetChange";
+import type { MegastructureProgress } from "./MegastructureProgress";
+import type { MegastructureRow } from "./MegastructureRow";
 import type { MegastructureSwap } from "./MegastructureSwap";
+import type { MegastructureVariant } from "./MegastructureVariant";
 
 /**
  * A megastructure type with everything the registry resolves across types, as the add
@@ -130,6 +133,19 @@ base_game: boolean,
  * to, as the files or their keys link them.
  */
 variant_of: string | null, 
+/**
+ * The state its key says it is in; `None` for a working type.
+ */
+variant: MegastructureVariant | null, 
+/**
+ * How far built a row of it is.
+ */
+progress: MegastructureProgress, 
+/**
+ * Where it stands in its megastructure; `None` for a type the game makes only by swapping
+ * a finished row, and for the ruins of a star class's.
+ */
+row: MegastructureRow | null, 
 /**
  * A stage, row or variant of a ring world's chain, its site included: a chain one of
  * whose stages spawns rows round the system that a stage built over them turns into

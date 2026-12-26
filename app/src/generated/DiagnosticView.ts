@@ -4,6 +4,6 @@ import type { MessageRef } from "./MessageRef";
 export type DiagnosticView = { 
 /**
  * `"override"`, `"parse_error"`, `"unreadable"`, `"mod_missing"`, `"rebuild_failed"`,
- * `"no_playset"` or `"game_data_path_ignored"`.
+ * `"no_playset"`, `"defines_missing"` or `"game_data_path_ignored"`.
  */
 kind: string, message: MessageRef, };

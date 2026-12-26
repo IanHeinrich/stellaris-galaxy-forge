@@ -105,6 +105,7 @@ fn a_dig_site_deposit_and_flags_named_by_scope_are_placed_and_research_is_left_o
             dig_site: Some(PrecursorSite {
                 site_type: "fx_digsite".to_owned(),
                 difficulty: 3,
+                days: None,
             }),
             deposit: Some("d_fx".to_owned()),
             anomaly: None,
@@ -375,6 +376,7 @@ fn a_dig_site_start_refuses_a_planet_holding_a_site() {
             body: free.body,
             site_type: "fx_other_site".to_owned(),
             difficulty: 1,
+            days: None,
         })
         .expect("a site");
     let after = gd

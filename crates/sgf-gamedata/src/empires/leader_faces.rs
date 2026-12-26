@@ -6,6 +6,7 @@
 
 use sgf_core::rng::unit;
 use sgf_core::views::leaders::{LeaderEmpire, LeaderFace, LeaderView};
+use sgf_core::views::species::EmpireSpecies;
 
 use crate::GameData;
 use crate::condition::{Condition, Subject};
@@ -223,6 +224,14 @@ impl GameData {
         let gender = gender.filter(|gender| gender != BOTH_GENDERS);
         let (one, empire) = unattached(species, portrait, class, gender);
         self.leader_face(&one, &empire)
+    }
+
+    /// Gives each of `list` the portrait [`Self::species_face`] draws it with.
+    pub fn resolve_species_faces(&self, list: &mut [EmpireSpecies]) {
+        for species in list {
+            let look = species.look.clone();
+            species.face = self.species_face(look.id, look.portrait, look.class, look.gender);
+        }
     }
 
     /// The portrait of a leader of a species of class `class` with portrait `name`: that one, or

@@ -1,3 +1,4 @@
+import type { EmpireSpecies } from "../../generated/EmpireSpecies";
 import type { LeaderTraitView } from "../../generated/LeaderTraitView";
 import type { LeaderView } from "../../generated/LeaderView";
 import type { SpeciesTraitView } from "../../generated/SpeciesTraitView";
@@ -96,6 +97,20 @@ export function speciesView(over: Partial<SpeciesView> = {}): SpeciesView {
     empires: [],
     base: null,
     relatives: [],
+    ...over,
+  };
+}
+
+/** The one `EmpireSpecies` builder: a founder species with no pops, its traits as its base has them. */
+export function empireSpecies(over: Partial<EmpireSpecies> = {}): EmpireSpecies {
+  return {
+    id: 5,
+    name: name("SPEC_Korinth"),
+    pops: 0,
+    founder: true,
+    gained: [],
+    lost: [],
+    face: null,
     ...over,
   };
 }

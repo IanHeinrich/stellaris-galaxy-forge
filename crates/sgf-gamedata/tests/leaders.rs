@@ -34,6 +34,7 @@ const SPRITES: &str = r#"spriteTypes = {
 	spriteType = { name = "GFX_trait_frame" texturefile = "gfx/icon.dds" }
 	spriteType = { name = "GFX_trait_tier" texturefile = "gfx/icon.dds" noOfFrames = 2 }
 	spriteType = { name = "GFX_trait_tier_2" sprite_sheet_sprite_type = "GFX_trait_tier" default_frame = 2 }
+	spriteType = { name = "GFX_leader_rarity_horizontal" texturefile = "gfx/sheet.dds" noOfFrames = 3 }
 	spriteType = { name = "GFX_wrecker" texturefile = "gfx/icon.dds" }
 	spriteType = { name = "GFX_admiral_small" texturefile = "gfx/ground.dds" }
 	spriteType = { name = "GFX_admiral_medium" texturefile = "gfx/medium.dds" }
@@ -153,7 +154,7 @@ fn definitions() -> Vec<(&'static str, &'static str)> {
         ("common/leader_classes/00_classes.txt", CLASSES),
         (
             "common/leader_tiers/00_tiers.txt",
-            "leader_tier_default = {\n\ttier = 1\n}\nleader_tier_renowned = {\n\ttier = 2\n\ttexture_postfix = \"_renowned\"\n}\n",
+            "leader_tier_default = {\n\ttier = 1\n}\nleader_tier_renowned = {\n\ttier = 2\n\ttexture_postfix = \"_renowned\"\n}\nleader_tier_mod = {\n\ttier = 4\n\ttexture_postfix = \"_mod\"\n}\n",
         ),
         ("common/traits/00_traits.txt", TRAITS),
         ("common/named_colors/00_colours.txt", COLOURS),
@@ -375,6 +376,7 @@ fn tiers_and_council_seats_carry_the_art_the_install_has() {
         name: name.to_owned(),
         tier,
         bar: bar.map(str::to_owned),
+        mark: Some(format!("sprite:GFX_leader_rarity_horizontal#{tier}")),
     };
     assert_eq!(
         gd.leader_tier_views(),
@@ -386,6 +388,10 @@ fn tiers_and_council_seats_carry_the_art_the_install_has() {
                 Some("leader_tier:none")
             ),
             tier("leader_tier_renowned", "Renowned Paragon", 2, None),
+            LeaderTierView {
+                mark: None,
+                ..tier("leader_tier_mod", "Mod", 4, None)
+            },
         ]
     );
     let seat = |key: &str, name: &str, icon: &str| CouncilPositionView {
@@ -490,6 +496,12 @@ fn the_real_install_names_every_class_tier_and_seat_and_draws_its_art() {
 
     let tiers = gd.leader_tier_views();
     assert!(tiers.iter().all(|tier| tier.bar.is_some()), "{tiers:?}");
+    let (_cache, textures) = common::temp_textures();
+    let marks = tiers.iter().map(|tier| {
+        let view = gd.texture(&textures, tier.mark.as_deref().expect("a mark"));
+        (view.width, view.height)
+    });
+    assert_eq!(marks.collect::<Vec<_>>(), [(15, 95); 3]);
     let seats = gd.council_position_views();
     assert!(seats.len() > 150, "{}", seats.len());
     for seat in &seats {

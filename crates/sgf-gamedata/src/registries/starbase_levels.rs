@@ -4,6 +4,7 @@
 //! 1..5; swarm and the other special sizes use `-1`, meaning none) and the
 //! slot whose section template names the station's model.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use crate::Diagnostic;
@@ -29,17 +30,32 @@ pub struct StarbaseLevelDef {
     pub station_entity: Option<String>,
     /// Its ship size's `scales_with_planet`: the station grows with the planet it rings.
     pub scales_with_planet: bool,
+    /// The map shows an icon for it: every level but one with `display_map_icon = no`.
+    pub map_icon: bool,
+    /// `is_waystation = yes`: it joins a wayline network.
+    pub waystation: bool,
+    /// An empire builds it: the level a new starbase starts at, or one that is upgraded to.
+    pub owner_built: bool,
 }
 
 pub(crate) fn load(
     layout: &Layout,
     sizes: &ShipSizes,
     templates: &SectionTemplates,
+    base_level: &str,
     globals: &Arc<Variables>,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> StarbaseLevels {
-    script::parse_dir(layout, DIR, globals, diagnostics)
-        .into_iter()
+    let defs = script::parse_dir(layout, DIR, globals, diagnostics);
+    let mut built = BTreeSet::new();
+    let mut at = defs.get_key_value(base_level);
+    while let Some((key, def)) = at.filter(|(key, _)| !built.contains(*key)) {
+        built.insert(key.clone());
+        at = def
+            .scalar("next_level")
+            .and_then(|next| defs.get_key_value(next));
+    }
+    defs.into_iter()
         .map(|(key, def)| {
             let ship_size = def.scalar("ship_size").map(str::to_owned);
             let size = ship_size.as_deref().and_then(|s| sizes.get(s));
@@ -51,6 +67,9 @@ pub(crate) fn load(
             (
                 key.clone(),
                 StarbaseLevelDef {
+                    map_icon: def.scalar("display_map_icon") != Some("no"),
+                    waystation: def.flag("is_waystation"),
+                    owner_built: built.contains(&key),
                     key,
                     ship_size,
                     icon_frame,

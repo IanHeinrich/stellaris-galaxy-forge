@@ -16,9 +16,8 @@ import { MEGASTRUCTURE_ICON_KEY } from "../../lib/details/icons";
 import {
   megastructureName,
   randomlyPlacedLabel,
-  starbaseKeys,
-  starbaseName,
-} from "../../lib/details/labels";
+} from "../../lib/megastructures/megastructureLabels";
+import { starbaseKeys, starbaseName } from "../../lib/details/starbaseLabels";
 import {
   floatsFree,
   megastructureMove,

@@ -676,6 +676,7 @@ impl Reader<'_> {
         let site = PrecursorSite {
             site_type,
             difficulty,
+            days: None,
         };
         self.written(at, &what, |start| start.planet.dig_site = Some(site));
         None

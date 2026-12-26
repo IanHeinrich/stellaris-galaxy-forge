@@ -456,6 +456,7 @@ fn extras(
                         body,
                         site_type,
                         difficulty,
+                        days: Some(gd.dig_site_days),
                     })
                 }));
         }

@@ -6,7 +6,14 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 import { useEntityStore } from "../../../store/entityStore";
 import { editResult } from "../../../store/fixture";
 import type { EntityAddr } from "../../../generated/EntityAddr";
-import { governmentView, leaderView, name, planetPage, speciesView } from "../../../test/builders";
+import {
+  empireSpecies,
+  governmentView,
+  leaderView,
+  name,
+  planetPage,
+  speciesView,
+} from "../../../test/builders";
 import { hookHost } from "../../../test/hookHost";
 import { mockedIpc } from "../../../test/ipc";
 import { until } from "../../../test/wait";
@@ -102,7 +109,7 @@ describe("a species' pops", () => {
       "on an empire's",
       mockedIpc.getEmpireSpecies,
       () => useEmpireSpecies(EMPIRE)?.[0].pops,
-      (pops: number) => [{ id: 5, name: name("SPEC_Korinth"), pops, founder: true }],
+      (pops: number) => [empireSpecies({ pops })],
     ],
   ])("%s are read when it opens and again after an edit", async (_, command, hook, answer) => {
     mockedIpc.getSpeciesFace.mockResolvedValue(null);

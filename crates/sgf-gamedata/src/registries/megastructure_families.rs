@@ -10,6 +10,7 @@ use sgf_core::format::save::ring_world;
 
 use crate::Meter;
 use crate::construction::{self, Construction, PlanetChange, UnsurePlanetChange};
+use crate::registries::megastructure_rows::Variant;
 use crate::registries::megastructures::{
     ADDED_BYPASSES, BuildType, MegastructureDef, MegastructureRead, Placement, ReadTypes,
     Unsupported, changes_body, effect_reaches, flags_megastructure,
@@ -133,7 +134,7 @@ where
 }
 
 /// Each key of `pairs` with every key paired with it, either way round.
-fn joined<'k>(
+pub(crate) fn joined<'k>(
     pairs: impl IntoIterator<Item = (&'k str, &'k str)>,
 ) -> BTreeMap<&'k str, Vec<&'k str>> {
     let mut links: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
@@ -145,7 +146,7 @@ fn joined<'k>(
 }
 
 /// The keys `links` joins to `key`.
-fn linked<'k>(links: &BTreeMap<&'k str, Vec<&'k str>>, key: &str) -> Vec<&'k str> {
+pub(crate) fn linked<'k>(links: &BTreeMap<&'k str, Vec<&'k str>>, key: &str) -> Vec<&'k str> {
     links.get(key).cloned().unwrap_or_default()
 }
 
@@ -166,30 +167,17 @@ pub enum Linked {
     Stem,
 }
 
-/// The suffixes a variant's key adds to its family's stem.
-const VARIANT_SUFFIXES: [&str; 5] = [
-    "_permanently_ruined",
-    "_ruined",
-    "_restored",
-    "_destroyed",
-    "_derelict",
-];
-
 /// A ruined, destroyed or derelict variant: one a restore is built over.
 pub(crate) fn is_ruin(key: &str) -> bool {
-    VARIANT_SUFFIXES
+    Variant::SUFFIXES
         .iter()
-        .any(|suffix| *suffix != "_restored" && key.contains(suffix))
+        .any(|(suffix, variant)| *variant != Variant::Restored && key.contains(suffix))
 }
 
 /// The stem of a variant's key: what stands before its variant suffix. `None` for a
 /// working type.
 pub(crate) fn variant_stem(key: &str) -> Option<&str> {
-    VARIANT_SUFFIXES
-        .iter()
-        .filter_map(|suffix| key.find(suffix))
-        .min()
-        .map(|at| &key[..at])
+    Variant::of_key(key).map(|(at, _)| &key[..at])
 }
 
 /// The types [`placed`] resolved, ready for the add dialog's offers.

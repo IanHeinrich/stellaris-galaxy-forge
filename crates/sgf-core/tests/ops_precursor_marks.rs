@@ -67,6 +67,7 @@ fn baol_site(body: u32) -> Op {
         body,
         site_type: site.site_type,
         difficulty: site.difficulty,
+        days: None,
     }
 }
 

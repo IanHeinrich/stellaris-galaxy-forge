@@ -6,7 +6,7 @@ import {
   starbaseKeys,
   starbaseName,
   waystationType,
-} from "../../../../lib/details/labels";
+} from "../../../../lib/details/starbaseLabels";
 import { capabilityFor } from "../../../../lib/entities";
 import { msg } from "../../../../lib/i18n";
 import { templateName, type Names } from "../../../../lib/names";
@@ -59,7 +59,7 @@ export function StationSection({
   const owner = starbase.owner === null ? undefined : countries.get(starbase.owner);
   const name = templateName(starbase);
   const level = starbaseName(starbase.level, levels, names);
-  const waystation = isWaystationLevel(starbase.level);
+  const waystation = isWaystationLevel(starbase.level, levels);
   const network = waystation ? waystationLine(starbase.kind, system, waystations, names, t) : null;
   return (
     <Section id="system.station" title={t("system.station.title")}>

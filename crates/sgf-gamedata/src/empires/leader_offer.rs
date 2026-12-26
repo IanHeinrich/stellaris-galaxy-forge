@@ -45,6 +45,7 @@ pub fn leader_level_op(
         leader,
         level,
         offer,
+        top_level: None,
     })
 }
 
