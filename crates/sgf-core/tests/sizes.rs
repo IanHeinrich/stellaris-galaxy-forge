@@ -146,16 +146,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split by subject into folders, leaving at the root the stores that every layer reads.",
     ),
     (
-        "app/src/store/bindStores.ts",
-        900,
-        "To be split by what follows: the session, the map, the inspector and the tools.",
-    ),
-    (
-        "app/src/store/entityStore.ts",
-        800,
-        "To be shrunk: its caches become one cache type and a table with a row for each kind of read.",
-    ),
-    (
         "app/src/store/fileSessionStore.ts",
         800,
         "One subject: the open document, from opening it through the questions a save asks.",

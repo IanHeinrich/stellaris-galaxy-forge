@@ -46,19 +46,28 @@ describe("the planet page's game data", () => {
     expect(getDepositTypes).toHaveBeenCalledTimes(2);
   });
 
-  it("forgets what it read when the game data reloads, and asks again", async () => {
+  it("keeps what it read until the reloaded game data answers, and drops what that has none of", async () => {
     planetData().request(keys(GLACIER));
     await flush();
     const before = planetData().generation;
 
+    const read = planetData().depositTypes.get("d_massive_glacier");
     await useGameDataStore.getState().load();
-    expect(planetData().depositTypes.size).toBe(0);
+    expect(planetData().depositTypes.get("d_massive_glacier")).toBe(read);
     expect(planetData().generation).toBeGreaterThan(before);
 
+    getDepositTypes.mockResolvedValueOnce([]);
     planetData().request(keys(GLACIER));
     await flush();
-    expect(planetData().depositTypes.has("d_massive_glacier")).toBe(true);
+    expect(planetData().depositTypes.size).toBe(0);
     expect(getDepositTypes).toHaveBeenCalledTimes(2);
+  });
+
+  it("forgets what it read with the game data", async () => {
+    planetData().request(keys(GLACIER));
+    await flush();
+    await useGameDataStore.getState().unload();
+    expect(planetData().depositTypes.size).toBe(0);
   });
 
   it("reads the anomaly and dig site lists once, whatever categories and types the pages show", async () => {

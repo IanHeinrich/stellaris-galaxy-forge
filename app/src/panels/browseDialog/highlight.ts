@@ -1,8 +1,19 @@
-/** Where a list moves its highlight: to the first row when the highlighted one is not shown. */
+/** The row a list shows highlighted: none while it is `unread`, or where it no longer lists it. */
+export function shownHighlight<K extends string>(
+  keys: readonly K[],
+  highlighted: K | null,
+  unread: boolean,
+): K | null {
+  return !unread && highlighted !== null && keys.includes(highlighted) ? highlighted : null;
+}
+
+/**
+ * What a list highlights as it opens or the player narrows it to `keys`: the row `highlighted`
+ * where it is among them, else the first, or null for none.
+ */
 export function fallbackHighlight<K extends string>(
-  shown: readonly K[],
+  keys: readonly K[],
   highlighted: K | null,
 ): K | null {
-  if (shown.length === 0) return null;
-  return highlighted !== null && shown.includes(highlighted) ? null : shown[0];
+  return shownHighlight(keys, highlighted, false) ?? keys[0] ?? null;
 }

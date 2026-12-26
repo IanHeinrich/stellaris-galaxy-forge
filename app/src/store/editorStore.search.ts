@@ -2,6 +2,7 @@ import type { StoreApi } from "zustand";
 import * as ipc from "../api/ipc";
 import type { SearchResult } from "../generated/SearchResult";
 import type { EditorState } from "./editorStore";
+import { latest } from "./reads";
 
 type SearchActions = Pick<
   EditorState,
@@ -12,33 +13,33 @@ export function searchActions(
   set: StoreApi<EditorState>["setState"],
   get: StoreApi<EditorState>["getState"],
 ): SearchActions {
-  let latest = 0;
+  const shown = latest();
   const unring = () => {
     if (get().searchRings.length > 0) set({ searchRings: [] });
   };
   return {
     async runSearch(text, limit) {
-      const seq = ++latest;
+      const mine = shown.next();
       let result: SearchResult;
       try {
         result = await ipc.search(text, limit);
       } catch (e) {
-        if (seq !== latest) return null;
+        if (!shown.is(mine)) return null;
         unring();
         throw e;
       }
-      if (seq !== latest) return null;
+      if (!shown.is(mine)) return null;
       set({ searchRings: result.systems, heldRings: [], heldLabel: "" });
       return result;
     },
 
     clearSearch() {
-      latest++;
+      shown.next();
       unring();
     },
 
     ringSystems(ids, label) {
-      latest++;
+      shown.next();
       unring();
       set({
         heldRings: ids,

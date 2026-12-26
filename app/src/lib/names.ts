@@ -1,5 +1,5 @@
 import type { NameTemplate } from "../generated/NameTemplate";
-import { useGameDataStore } from "../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../store/gameDataStore";
 import { t } from "./i18n";
 
 /** A name table: localisation keys to the text the game shows for them. */
@@ -70,7 +70,7 @@ export type ResolveTemplate = (t: NameTemplate) => string | undefined;
 
 /**
  * A templated name resolved against `names`, else the save's stand-in localised token-wise.
- * `ready` says whether game data is loaded; `resolve` gives the backend's text for a template.
+ * `ready` says whether there is game data; `resolve` gives the backend's text for a template.
  */
 export function templateNameIn(
   names: Names,
@@ -122,7 +122,7 @@ function resolved(t: NameTemplate): string | undefined {
 export function displayTemplate(t: NameTemplate): string {
   const text = resolved(t);
   if (text === undefined) return "";
-  return useGameDataStore.getState().status === "ready" ? text : displayNameExpr(text);
+  return hasGameData(useGameDataStore.getState()) ? text : displayNameExpr(text);
 }
 
 /** What comes before the name in a name list's key: the list, then that it names a character. */
@@ -145,7 +145,7 @@ function leaderStandIn(name: NameTemplate): string {
 
 /** A leader's name: the backend's text with game data, else what their name list's keys say. */
 export function leaderName({ id, name }: { id: number; name: NameTemplate }): string {
-  const text = useGameDataStore.getState().status === "ready" ? resolved(name) : undefined;
+  const text = hasGameData(useGameDataStore.getState()) ? resolved(name) : undefined;
   return text || leaderStandIn(name) || t("entity.leader.unnamed", { id: String(id) });
 }
 
@@ -191,5 +191,5 @@ export function templateKeys(t: NameTemplate): string[] {
 /** A templated name resolved with game data, else the save's stand-in localised token-wise. */
 export function templateName(named: Named): string {
   const state = useGameDataStore.getState();
-  return templateNameIn(state.names, state.status === "ready", resolved, named);
+  return templateNameIn(state.names, hasGameData(state), resolved, named);
 }

@@ -18,18 +18,21 @@ import {
 import { moveLeaderOp } from "../../../../lib/leaders/leaderRoster";
 import { removeLeaderTraitOp } from "../../../../lib/leaders/leaderTraits";
 import { leaderName } from "../../../../lib/names";
+import { valueOf, WAITING } from "../../../../lib/read";
 import { useCountryName } from "../../../../store/browserRows";
 import { openCountry } from "../../../../store/commands";
 import { applyOp } from "../../../../store/editorEdits";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
-import { useGameDataStore } from "../../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/languageStore";
 import { useLeaderEditsStore } from "../../../../store/leaderEdits";
+import { retryPage, usePage } from "../../../../store/pages/usePage";
 import type { TraitTarget } from "../../../../store/traitPickerStore";
 import { EditBlock, EditKey, EditNote, EditRow, TextField } from "../../../EditField";
 import { Chip, Icon } from "../../../parts";
+import { ReadLine } from "../../../ReadLine";
 import { useOpCheck } from "../../../useOpCheck";
 import { EmpireField } from "../../EmpireField";
 import { Empty, LinkRow, PageHead, Properties, PropertyRow } from "../../parts";
@@ -40,7 +43,7 @@ import { RemovalAction } from "../RemovalAction";
 import { TRAIT_PICKER } from "./TraitPicker";
 import { traitCard } from "./traitCard";
 import { TraitRow } from "./TraitRow";
-import { useEmpireKind, useLeaders } from "../useEntity";
+import { useEmpireKind } from "../useEntity";
 import { useLeaderData } from "./useLeaderData";
 import "../entity.css";
 
@@ -52,7 +55,7 @@ function GameIcon({ icon }: { icon: string | null | undefined }) {
  * The leader's card: their portrait, class and office over their class's background, their tier
  * under it.
  */
-function Head({ leader }: { leader: LeaderData }) {
+function Head({ leader, name }: { leader: LeaderData; name: string }) {
   const t = useT();
   const data = useLeaderData();
   const tiers = useGameDataStore((s) => s.leaderTiers);
@@ -61,7 +64,7 @@ function Head({ leader }: { leader: LeaderData }) {
   const seat = leader.council_seat === null ? undefined : data.seats.get(leader.council_seat);
   return (
     <PageHead
-      name={leaderName(leader)}
+      name={name}
       id={leader.id}
       backdrop={leaderBackdrop(leader, data)}
       portrait={
@@ -122,7 +125,7 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
   const send = (op: Op | null) => {
     if (op !== null) applyOp(op);
   };
-  const ready = useGameDataStore((s) => s.status === "ready");
+  const ready = useGameDataStore(hasGameData);
   const capable = useCanEdit("leader_traits");
   const movable = useMovable(leader);
   const setLevel = useLeaderEditsStore((s) => s.setLevel);
@@ -237,12 +240,20 @@ function About({ leader, country }: { leader: LeaderData; country: number }) {
   );
 }
 
-function LeaderOverview({ leader, country }: { leader: LeaderData; country: number }) {
+function LeaderOverview({
+  leader,
+  name,
+  country,
+}: {
+  leader: LeaderData;
+  name: string;
+  country: number;
+}) {
   const dismissable = useMovable(leader);
   const empire = useCountryName(country) ?? `#${country}`;
   return (
     <>
-      <Head leader={leader} />
+      <Head leader={leader} name={name} />
       <Fields leader={leader} country={country} />
       {!isEnvoy(leader) && <Traits leader={leader} country={country} />}
       <About leader={leader} country={country} />
@@ -256,21 +267,22 @@ function LeaderPage({ entry, country, id }: { entry: Entry; country: number; id:
   const t = useT();
   const tab = useInspectorStore((s) => s.tab);
   useLeaderData();
-  const { value: leaders, error } = useLeaders(country);
-  const leader = leaders?.find((each) => each.id === id);
-  if (tab !== "overview") {
-    const label = leader === undefined ? entry.label : leaderName(leader);
-    return <EntityView entry={{ ...entry, label }} />;
+  const leaders = usePage("leaders", country);
+  const leader = valueOf(leaders)?.find((each) => each.id === id);
+  if (tab !== "overview") return <EntityView entry={entry} />;
+  if (leader !== undefined) {
+    return <LeaderOverview key={id} leader={leader} name={entry.label} country={country} />;
   }
-  if (leader !== undefined) return <LeaderOverview key={id} leader={leader} country={country} />;
   return (
     <>
       <PageHead name={entry.label} id={id} />
-      <Empty>
-        {error === undefined
-          ? t(ENTITY_MESSAGES.reading.leader)
-          : t(ENTITY_MESSAGES.unreadable.leader, { error })}
-      </Empty>
+      <ReadLine
+        read={leaders.kind === "ready" ? WAITING : leaders}
+        waiting={t(ENTITY_MESSAGES.reading.leader)}
+        failed={(error) => t(ENTITY_MESSAGES.unreadable.leader, { error })}
+        className="muted ins-empty"
+        onRetry={retryPage("leaders", country)}
+      />
     </>
   );
 }

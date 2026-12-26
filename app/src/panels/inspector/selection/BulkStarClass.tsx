@@ -10,7 +10,7 @@ import {
 import { useDetailsStore } from "../../../store/detailsStore";
 import { applyOp } from "../../../store/editorEdits";
 import { useGalaxyStore } from "../../../store/galaxyStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { EditNote, EditRow, PickerField } from "../../EditField";
 import { useShortStarItems } from "../../starPicker/useMoreStars";
@@ -33,7 +33,7 @@ export function BulkStarClass({ ids }: { ids: readonly number[] }) {
   const failed = useDetailsStore((s) => s.failed);
   const stale = useDetailsStore((s) => s.stale);
   const systems = useGalaxyStore((s) => s.systems);
-  const gameData = useGameDataStore((s) => s.status === "ready");
+  const gameData = useGameDataStore(hasGameData);
   const names = useGameDataStore((s) => s.names);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const planetClasses = useGameDataStore((s) => s.planetClasses);

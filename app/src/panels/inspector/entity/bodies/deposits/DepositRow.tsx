@@ -5,8 +5,10 @@ import { messageText, msg } from "../../../../../lib/i18n";
 import { BLOCKER_ICON, type DepositGroup } from "../../../../../lib/details/planetPage";
 import { capabilityFor } from "../../../../../lib/entities";
 import { templateName } from "../../../../../lib/names";
+import { valueOf } from "../../../../../lib/read";
 import { listed, thousands } from "../../../../../lib/text";
 import { useT } from "../../../../../store/languageStore";
+import { usePage } from "../../../../../store/pages/usePage";
 import { usePlanetDataStore } from "../../../../../store/planetDataStore";
 import { richMessage } from "../../../../richMessage";
 import { Icon } from "../../../../parts";
@@ -14,7 +16,7 @@ import { DrillLink } from "../../../parts";
 import { ConfirmLine } from "../../ConfirmLine";
 import { RemoveButton, SpreadLines, type RemoveAction, type Spread } from "../../RowParts";
 import { ResourceIcon } from "../../ResourceIcon";
-import { useEntityView, useOpenEntity } from "../../useEntity";
+import { useOpenEntity } from "../../useEntity";
 import { signed } from "./signed";
 
 const ROOT: readonly string[] = [];
@@ -52,12 +54,12 @@ export function RemovalConfirm({
 /** The station a planet's extractable deposits are worked by, named as its fleet is. */
 function StationLink({ id }: { id: number }) {
   const addr = useMemo(() => ({ kind: "fleet" as const, id }), [id]);
-  const { value: view } = useEntityView(addr, ROOT);
+  const view = valueOf(usePage("view", { addr, path: ROOT }));
   const opener = useOpenEntity();
   const t = useT();
   const name =
     view?.name == null
-      ? t("entity.deposits.station_fallback", { id: String(id) })
+      ? msg("entity.deposits.station_fallback", { id: String(id) })
       : templateName({ name: view.name, name_key: messageText(view.label) });
   return (
     <span className="l2">
@@ -67,7 +69,7 @@ function StationLink({ id }: { id: number }) {
         title={t("entity.deposits.open_station_fleet")}
         onOpen={() => opener.open(addr, name)}
       >
-        {name}
+        {typeof name === "string" ? name : messageText(name)}
       </DrillLink>
     </span>
   );

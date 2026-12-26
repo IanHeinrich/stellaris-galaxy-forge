@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { currentKeys } from "../../lib/initializer/initializerBrowser";
 import { initializerCounts } from "../../lib/initializer/initializerLabels";
+import { findsName } from "../../lib/initializer/initializerSearch";
 import { valueOf } from "../../lib/read";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -8,12 +9,12 @@ import { useT } from "../../store/languageStore";
 import {
   RANDOM_KEY,
   useBrowserGroups,
-  useHighlightedEntry,
   useInitializerBrowserStore,
   useVisibleEntries,
 } from "../../store/initializerBrowserStore";
 import { requestRegistry, useRegistry } from "../../store/registryReads";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
+import { shownHighlight } from "../browseDialog/highlight";
 import { HelpLink } from "../HelpLink";
 import { ReadLine } from "../ReadLine";
 import "./browser.css";
@@ -39,9 +40,6 @@ function Browsing() {
   const defaultKey = useInitializerBrowserStore((s) => s.defaultKey);
   const setDefault = useInitializerBrowserStore((s) => s.setDefault);
   const pinnedKeys = useInitializerBrowserStore((s) => s.pinned);
-  const pinnedNow = highlighted !== null && pinnedKeys.includes(highlighted);
-  const isDefault = highlighted === RANDOM_KEY ? defaultKey === null : highlighted === defaultKey;
-  const clearsDefault = highlighted === RANDOM_KEY || isDefault;
 
   const read = useRegistry("initializers");
   const systems = useGalaxyStore((s) => s.systems);
@@ -54,17 +52,23 @@ function Browsing() {
   );
   const entries = useVisibleEntries(tree);
   const byKey = useMemo(() => new Map(entries.map((entry) => [entry.name, entry])), [entries]);
-  const keys = useMemo(() => {
-    const listed = entries.map((entry) => entry.name);
-    return group === null ? [RANDOM_KEY, ...listed] : listed;
-  }, [entries, group]);
+  const listed = useMemo(() => entries.map((entry) => entry.name), [entries]);
+  const keys = useMemo(() => (group === null ? [RANDOM_KEY, ...listed] : listed), [listed, group]);
+  // Random is listed whatever is typed. Picking it takes a system's initializer away, so a search
+  // goes to it by its own name alone, and only where it finds no initializer.
+  const searched = listed.length > 0 || !findsName(t("fields.initializers.random"), query);
+  const found = query.trim() !== "" && searched ? listed : keys;
+  const lit = shownHighlight(keys, highlighted, read.kind !== "ready");
+  const pinnedNow = lit !== null && pinnedKeys.includes(lit);
+  const isDefault = lit !== null && lit === (defaultKey ?? RANDOM_KEY);
+  const clearsDefault = lit === RANDOM_KEY || isDefault;
 
   const uses = useMemo(
     () => new Map(initializerCounts(systems.values()).map((c) => [c.key, c.count])),
     [systems],
   );
   const current = useMemo(() => currentKeys(targets, systems), [targets, systems]);
-  const entry = useHighlightedEntry();
+  const entry = (lit === null ? undefined : byKey.get(lit)) ?? null;
 
   const pin = (key: string) => {
     if (key !== RANDOM_KEY) togglePin(key);
@@ -100,6 +104,7 @@ function Browsing() {
         onSelect: setGroup,
       }}
       keys={keys}
+      found={found}
       rows={{
         label: t("fields.initializers.list"),
         idPrefix: "ib-row-",
@@ -121,11 +126,17 @@ function Browsing() {
           />
         )
       }
-      highlighted={highlighted}
+      highlighted={lit}
       onHighlight={highlight}
       onChoose={(keepOpen) => void assign(keepOpen)}
       onPin={pin}
-      detail={<Detail entry={entry} uses={entry === null ? 0 : (uses.get(entry.name) ?? 0)} />}
+      detail={
+        lit === null ? (
+          <div className="browse-detail" />
+        ) : (
+          <Detail entry={entry} uses={entry === null ? 0 : (uses.get(entry.name) ?? 0)} />
+        )
+      }
       foot={
         <>
           <span className="ib-summary">{summary}</span>
@@ -135,9 +146,9 @@ function Browsing() {
           <button
             type="button"
             className={`ib-default-button${isDefault ? " on" : ""}`}
-            disabled={highlighted === null || (clearsDefault && defaultKey === null)}
+            disabled={lit === null || (clearsDefault && defaultKey === null)}
             title={t("fields.initializers.default_title")}
-            onClick={() => setDefault(clearsDefault ? null : highlighted)}
+            onClick={() => setDefault(clearsDefault ? null : lit)}
           >
             {t(
               clearsDefault
@@ -148,10 +159,10 @@ function Browsing() {
           <button
             type="button"
             className={`ib-pin-button${pinnedNow ? " on" : ""}`}
-            disabled={highlighted === null || highlighted === RANDOM_KEY}
+            disabled={lit === null || lit === RANDOM_KEY}
             title="Ctrl+D"
             onClick={() => {
-              if (highlighted !== null) pin(highlighted);
+              if (lit !== null) pin(lit);
             }}
           >
             {t(pinnedNow ? "fields.initializers.unpin_button" : "fields.initializers.pin_button")}
@@ -159,7 +170,7 @@ function Browsing() {
           <button
             type="button"
             className="ib-assign primary"
-            disabled={highlighted === null}
+            disabled={lit === null}
             onClick={() => void assign()}
           >
             {t(creating ? "fields.initializers.create" : "fields.initializers.assign")}

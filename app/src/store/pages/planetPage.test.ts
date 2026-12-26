@@ -1,16 +1,18 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { Op } from "../generated/Op";
-import { applyOp } from "./editorEdits";
-import { editor, openFixtureSave } from "./editorFixture";
-import { useEntityStore } from "./entityStore";
-import { editResult, planetPage } from "./fixture";
-import { name } from "../test/builders";
-import { mockedIpc } from "../test/ipc";
-import { until } from "../test/wait";
+import type { Op } from "../../generated/Op";
+import { applyOp } from "../editorEdits";
+import { editor, openFixtureSave } from "../editorFixture";
+import { editResult, planetPage } from "../fixture";
+import { name } from "../../test/builders";
+import { mockedIpc } from "../../test/ipc";
+import { until } from "../../test/wait";
+import { staleAsks } from "./pageFixture";
+import { lastAnswer, usePageStore } from "./pageStore";
 
 const getPlanetPage = mockedIpc.getPlanetPage;
-const entities = () => useEntityStore.getState();
+const pages = () => usePageStore.getState();
+const shown = (id: number) => lastAnswer(pages().held, "planet", id);
 
 /** A star of Alpha Centauri and a world of Sol, whose pages the tests read. */
 const STAR = 101;
@@ -28,14 +30,14 @@ const ALPHA_EDITED = editResult({
 });
 
 async function readPages(): Promise<void> {
-  entities().requestPlanetPage(STAR);
-  entities().requestPlanetPage(WORLD);
-  await until(() => expect(entities().pages.size).toBe(2));
+  pages().request("planet", STAR);
+  pages().request("planet", WORLD);
+  await until(() => expect(staleAsks("planet")).toEqual([]));
 }
 
 beforeEach(async () => {
   await openFixtureSave();
-  entities().clear();
+  pages().clear();
   getPlanetPage.mockImplementation(async (id) =>
     planetPage({ id, system: id === STAR ? ALPHA : SOL, class: "pc_a_star" }),
   );
@@ -44,12 +46,12 @@ beforeEach(async () => {
 describe("a planet page after an edit", () => {
   it("stays while it is read again after a star-type edit to its system, then is swapped", async () => {
     await readPages();
-    const before = entities().pages.get(STAR);
+    const before = shown(STAR);
     mockedIpc.applyOp.mockResolvedValue(ALPHA_EDITED);
 
     await applyOp(RETYPE);
-    expect(entities().pages.get(STAR)).toBe(before);
-    expect([...entities().stalePages]).toEqual([STAR]);
+    expect(shown(STAR)).toBe(before);
+    expect(staleAsks("planet")).toEqual([STAR]);
 
     let answer = (): void => undefined;
     getPlanetPage.mockImplementationOnce(
@@ -58,14 +60,14 @@ describe("a planet page after an edit", () => {
           answer = () => resolve(planetPage({ id: STAR, system: ALPHA, class: "pc_b_star" }));
         }),
     );
-    entities().requestPlanetPage(STAR);
-    expect(entities().pages.get(STAR)).toBe(before);
+    pages().request("planet", STAR);
+    expect(shown(STAR)).toBe(before);
     answer();
-    await until(() => expect(entities().pages.get(STAR)?.class).toBe("pc_b_star"));
-    expect(entities().stalePages.size).toBe(0);
+    await until(() => expect(shown(STAR)?.class).toBe("pc_b_star"));
+    expect(staleAsks("planet")).toEqual([]);
     expect(getPlanetPage).toHaveBeenCalledTimes(3);
 
-    entities().requestPlanetPage(STAR);
+    pages().request("planet", STAR);
     expect(getPlanetPage).toHaveBeenCalledTimes(3);
   });
 
@@ -81,11 +83,11 @@ describe("a planet page after an edit", () => {
     getPlanetPage.mockImplementation(async (id) =>
       planetPage({ id, system: SOL, moons: id === WORLD ? [moon] : [] }),
     );
-    entities().requestPlanetPage(WORLD);
-    await until(() => expect(entities().pages.has(WORLD)).toBe(true));
+    pages().request("planet", WORLD);
+    await until(() => expect(shown(WORLD)).toBeDefined());
 
-    entities().noteEdit(editResult({ touched_entities: [{ kind: "planet", id: MOON }] }));
-    expect([...entities().stalePages]).toEqual([WORLD]);
+    pages().noteEdit(editResult({ touched_entities: [{ kind: "planet", id: MOON }] }));
+    expect(staleAsks("planet")).toEqual([WORLD]);
   });
 
   it("is made stale by an undo to its system as by the edit", async () => {
@@ -93,10 +95,10 @@ describe("a planet page after an edit", () => {
     mockedIpc.undo.mockResolvedValue(ALPHA_EDITED);
 
     await editor().undo();
-    expect([...entities().stalePages]).toEqual([STAR]);
+    expect(staleAsks("planet")).toEqual([STAR]);
 
-    entities().requestPlanetPage(STAR);
-    await until(() => expect(entities().stalePages.size).toBe(0));
+    pages().request("planet", STAR);
+    await until(() => expect(staleAsks("planet")).toEqual([]));
     expect(getPlanetPage).toHaveBeenCalledTimes(3);
   });
 
@@ -108,13 +110,12 @@ describe("a planet page after an edit", () => {
           answer = () => resolve(planetPage({ id: STAR, system: ALPHA }));
         }),
     );
-    entities().requestPlanetPage(STAR);
-    entities().noteEdit(ALPHA_EDITED);
+    pages().request("planet", STAR);
+    pages().noteEdit(ALPHA_EDITED);
     answer();
     await Promise.resolve();
 
-    expect(entities().pages.has(STAR)).toBe(false);
-    expect(entities().pending.size).toBe(0);
-    expect(entities().stalePages.size).toBe(0);
+    expect(shown(STAR)).toBeUndefined();
+    expect(staleAsks("planet")).toEqual([STAR]);
   });
 });

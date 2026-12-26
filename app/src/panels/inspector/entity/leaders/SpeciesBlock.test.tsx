@@ -5,7 +5,8 @@ vi.mock("react", async () => (await import("../../../../test/hookHost")).hostedR
 vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
 
 import type { EmpireSpecies } from "../../../../generated/EmpireSpecies";
-import { useEntityStore } from "../../../../store/entityStore";
+import { holdPage } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { OPEN_RESULT } from "../../../../store/fixture";
 import { useInspectorStore } from "../../../../store/inspectorStore";
 import { empireSpecies, name } from "../../../../test/builders";
@@ -18,12 +19,11 @@ import { SpeciesBlock } from "./SpeciesBlock";
 
 const EMPIRE = 7;
 
-const has = (list: EmpireSpecies[]) =>
-  useEntityStore.setState({ empireSpecies: new Map([[EMPIRE, list]]) });
+const has = (list: EmpireSpecies[]) => holdPage("empireSpecies", EMPIRE, list);
 const block = () => hookHost(() => renderToStaticMarkup(<SpeciesBlock country={EMPIRE} />));
 
 beforeEach(() => {
-  useEntityStore.setState(useEntityStore.getInitialState());
+  usePageStore.getState().clear();
   readyAs(OPEN_RESULT);
 });
 

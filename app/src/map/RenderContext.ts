@@ -43,7 +43,7 @@ import { shownBypasses } from "../store/bypassSelectors";
 import { useDetailsStore } from "../store/detailsStore";
 import { getPaintLayer, useFileSessionStore } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";
-import { useGameDataStore } from "../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../store/gameDataStore";
 import { useMapChromeStore } from "../store/mapChromeStore";
 import { mapDetails, mapInputs, mapOwnership, mapPrecursors } from "../store/preparedMap";
 import { SpatialGrid } from "../lib/spatialGrid";
@@ -351,7 +351,7 @@ export function renderContext(): RenderContext {
     displayName: (key: string) => displayNameIn(names, key),
     nodeName: (name: NameTemplate) => nodeNameIn(names, name),
     templateName: (named: { name: NameTemplate; name_key: string }) =>
-      templateNameIn(names, ready, resolve, named),
+      templateNameIn(names, hasGameData(data), resolve, named),
     names,
     starClasses: data.starClasses,
     mapColors: data.mapColors,

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { documentCapabilities, supports } from "../lib/capabilities";
-import type { Read } from "../lib/read";
+import { ready, type Find, type Read } from "../lib/read";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
 import {
@@ -23,6 +23,29 @@ export function useRegistry<N extends FirstUse>(name: N, wanted = true): Read<Fi
     if (wanted && used && waiting && loaded !== null) requestRegistry(name);
   }, [name, wanted, used, waiting, loaded]);
   return read;
+}
+
+/** What a list or a map of a registry's holds. */
+type EntryOf<V> =
+  V extends ReadonlyMap<unknown, infer T> ? T : V extends readonly (infer T)[] ? T : never;
+
+/**
+ * The registry `name` for a page to word what it shows by: what the list held stays until it is
+ * read again. It looks entries up and never gives the list, because an edit picked from the old
+ * one could name something the game data no longer has. What offers a choice takes `useRegistry`.
+ */
+export function useShownRegistry<N extends FirstUse>(
+  name: N,
+  wanted = true,
+): Read<Find<EntryOf<FirstUseValue<N>>>> {
+  type Entry = EntryOf<FirstUseValue<N>>;
+  const now = useRegistry(name, wanted);
+  const held = useGameDataStore((s) => s.heldLists[name]) as Read<FirstUseValue<N>> | undefined;
+  const read = now.kind === "waiting" ? (held ?? now) : now;
+  if (read.kind !== "ready") return read;
+  const entries: Iterable<unknown> = read.value.values();
+  const list = [...entries] as Entry[];
+  return ready((is) => list.find(is));
 }
 
 /** Reads the registry `name` unless it is here or on its way: after a failure, again. */

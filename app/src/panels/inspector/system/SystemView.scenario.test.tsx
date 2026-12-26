@@ -25,7 +25,7 @@ import { DETAILS_DEBOUNCE_MS } from "../../../store/batching";
 import { bindStores } from "../../../store/bindStores";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useEditorStore } from "../../../store/editorStore";
-import { addrKey, useEntityStore, viewKey } from "../../../store/entityStore";
+import { holdPage } from "../../../store/pages/pageFixture";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -290,10 +290,8 @@ function landEntity(line?: number): void {
     addr,
     nodes: [entityNode("initializer", scalar("basic_init_01"))],
   });
-  useEntityStore.setState({
-    views: new Map([[viewKey(addr, []), view]]),
-    sources: new Map([[addrKey(addr), entitySource("system", { addr, text: "id=1", line })]]),
-  });
+  holdPage("view", { addr, path: [] }, view);
+  holdPage("source", addr, entitySource("system", { addr, text: "id=1", line }));
 }
 
 describe("a scenario system's source", () => {

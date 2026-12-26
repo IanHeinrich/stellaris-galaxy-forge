@@ -2,6 +2,7 @@
   "overlays.place.cancel": "Cancel",
   "overlays.place.where": "Where",
   "overlays.ambient.selected": "Selected ambient object",
+  "overlays.ambient.none_selected": "No object selected.",
   "overlays.ambient.in_game": "In game",
   "overlays.ambient.placed_by": "Placed by",
   "overlays.ambient.title": "Add an ambient object in {system}",

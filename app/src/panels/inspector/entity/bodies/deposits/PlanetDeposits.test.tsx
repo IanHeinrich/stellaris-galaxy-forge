@@ -8,7 +8,7 @@ vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 vi.mock("react/jsx-dev-runtime", () => import("../../../../../test/drawn"));
 
 import { bindStores } from "../../../../../store/bindStores";
-import { useEntityStore, viewKey } from "../../../../../store/entityStore";
+import { holdPage } from "../../../../../store/pages/pageFixture";
 import {
   ALL_DISTRICTS,
   districtCap,
@@ -314,14 +314,11 @@ describe("a gas giant's deposits", () => {
     );
     const station = { kind: "fleet" as const, id: STATION };
     const stationName = { key: "Nekkar VIII Mining Station", literal: true, variables: [] };
-    useEntityStore.setState({
-      views: new Map([
-        [
-          viewKey(station),
-          entityView("fleet", { addr: station, name: stationName, label: detail(stationName.key) }),
-        ],
-      ]),
-    });
+    holdPage(
+      "view",
+      { addr: station, path: [] },
+      entityView("fleet", { addr: station, name: stationName, label: detail(stationName.key) }),
+    );
     usePlanetDataStore.setState({
       depositTypes: new Map([
         [

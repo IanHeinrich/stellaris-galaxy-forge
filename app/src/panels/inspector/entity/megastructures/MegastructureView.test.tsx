@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
 
-import { useEntityStore, viewKey } from "../../../../store/entityStore";
+import { holdPage } from "../../../../store/pages/pageFixture";
 import { entityView, fact, megastructureSummary } from "../../../../store/fixture";
 import { megastructureEntry, useInspectorStore } from "../../../../store/inspectorStore";
 import type { InspectorTab } from "../../../../store/inspectorStore";
@@ -50,7 +50,7 @@ beforeEach(async () => {
     addr: { kind: "megastructure", id: NEXUS },
     overview: [fact("Type", "Science Nexus")],
   });
-  useEntityStore.setState({ views: new Map([[viewKey(view.addr, view.path), view]]) });
+  holdPage("view", { addr: view.addr, path: view.path }, view);
 });
 
 describe("a megastructure's page", () => {

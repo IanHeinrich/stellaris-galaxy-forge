@@ -11,9 +11,10 @@ import {
   setTextureDecoder,
 } from "../../lib/visual/textures";
 import { starClassView } from "../../test/builders";
+import { flush } from "../../test/flush";
 import { resetTextureFetch, textureFetch } from "../../test/textures";
 import { DrawnPositions } from "../drawnPositions";
-import { mapContext, mapNode } from "./fixture";
+import { dead, mapContext, mapNode, textured } from "./fixture";
 import { SystemsLayer } from "./SystemsLayer";
 
 const renderer = { generateTexture: () => Texture.EMPTY } as unknown as Renderer;
@@ -47,5 +48,41 @@ describe("the galaxy map's systems layer as textures land", () => {
 
     clearTextures();
     expect(placed).toHaveBeenCalled();
+  });
+
+  it("shows a star's art that was on its way when the textures were dropped, as a load of game data drops them", async () => {
+    setTextureDecoder((view) => Promise.resolve(new Texture({ label: view.key })));
+    const layer = new SystemsLayer(renderer, new DrawnPositions());
+    layer.rebuild(
+      mapContext([mapNode(1, 0, "S1")], {
+        starClasses: new Map([["sc_g", starClassView("sc_g")]]),
+      }),
+    );
+    clearTextures();
+    await until(() =>
+      expect(textured(layer.container).map(({ texture }) => texture.label)).toEqual([STAR]),
+    );
+    layer.destroy();
+  });
+
+  it("keeps a dragged star's ghost fit to be drawn when the textures are dropped", async () => {
+    setTextureDecoder((view) => Promise.resolve(new Texture({ label: view.key })));
+    const layer = new SystemsLayer(renderer, new DrawnPositions());
+    layer.rebuild(
+      mapContext([mapNode(1, 0, "S1")], {
+        starClasses: new Map([["sc_g", starClassView("sc_g")]]),
+      }),
+    );
+    const drawnFrom = () =>
+      textured(layer.container).filter(({ texture }) => texture.label === STAR).length;
+    await until(() => expect(drawnFrom()).toBe(1));
+    const ghost = { id: 1, x: 20, y: 0 };
+    layer.setDragState({ ghosts: [ghost], byId: new Map([[1, ghost]]), turn: null });
+    expect(drawnFrom()).toBe(2);
+
+    clearTextures();
+    await flush();
+    expect(dead(layer.container)).toEqual([]);
+    layer.destroy();
   });
 });

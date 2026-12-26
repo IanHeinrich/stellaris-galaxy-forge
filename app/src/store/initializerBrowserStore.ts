@@ -140,16 +140,6 @@ export function highlightedEntryOf(
   return list.find((entry) => entry.name === highlighted) ?? null;
 }
 
-/** The detail pane's entry. */
-export function useHighlightedEntry(): InitializerView | null {
-  const list = useGameDataStore((s) => valueOf(s.initializers));
-  const highlighted = useInitializerBrowserStore((s) => s.highlighted);
-  return useMemo(
-    () => highlightedEntryOf(list ?? NO_INITIALIZERS, highlighted),
-    [list, highlighted],
-  );
-}
-
 /** The initializer last assigned or created with, or `null` when nothing has been picked yet. */
 export function lastUsed(): string | null {
   return useInitializerBrowserStore.getState().recent[0] ?? null;

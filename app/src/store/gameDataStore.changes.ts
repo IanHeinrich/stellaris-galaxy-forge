@@ -9,11 +9,12 @@ import type { GameDataSummary } from "../generated/GameDataSummary";
 import { setMapNameFont } from "../lib/visual/mapFont";
 import { clearTextures } from "../lib/visual/textures";
 import { useDetailsStore } from "./detailsStore";
-import { freshData, useGameDataStore } from "./gameDataStore";
-import { countryNames, nameKeys } from "./gameDataStore.names";
+import { freshData, useGameDataStore, type GameDataState } from "./gameDataStore";
+import { countryNames, nameKeys, renewWords } from "./gameDataStore.names";
 import {
   readLoaded,
   UNREAD,
+  type FirstUse,
   type FirstUseRegistries,
   type LoadedRegistries,
 } from "./gameDataStore.registries";
@@ -88,6 +89,17 @@ export async function dropChanges(): Promise<void> {
   }
 }
 
+/** Takes `lists` as unread, with what each held kept for the pages that show it. */
+function unread(
+  lists: Partial<FirstUseRegistries>,
+): Partial<FirstUseRegistries> & Pick<GameDataState, "heldLists"> {
+  const state = useGameDataStore.getState();
+  const names = Object.keys(lists) as FirstUse[];
+  const here = names.filter((name) => state[name].kind === "ready");
+  const held = Object.fromEntries(here.map((name) => [name, state[name]]));
+  return { ...lists, heldLists: { ...state.heldLists, ...held } };
+}
+
 /** The refetch that may still write. A newer one, or the game data changing hands, abandons it. */
 const tail = latest();
 
@@ -116,7 +128,7 @@ export function startLoad(): number {
  * core holds the new game data already, so no list read from the old one is given out.
  */
 export async function adopt(summary: GameDataSummary, mine: number): Promise<boolean> {
-  useGameDataStore.setState(UNREAD);
+  useGameDataStore.setState(unread(UNREAD));
   watchChanges();
   let registries: LoadedRegistries;
   try {
@@ -167,7 +179,7 @@ async function gameDataChanged(changed: GameDataChanged): Promise<void> {
   }
   const { registries, version, watch } = changed;
   useGameDataStore.setState({
-    ...(version > seen ? staleLists(registries) : {}),
+    ...(version > seen ? unread(staleLists(registries)) : {}),
     version: Math.max(seen, version),
     watching: watch.watching,
     autoReloadPaused: watch.paused,
@@ -217,5 +229,7 @@ export async function refetch(alive: () => boolean): Promise<void> {
   await state().fetchNames(nameKeys(state()));
   if (!alive()) return;
   await state().resolveNames(countryNames(), alive);
-  if (alive()) owed.document = false;
+  if (!alive()) return;
+  renewWords();
+  owed.document = false;
 }

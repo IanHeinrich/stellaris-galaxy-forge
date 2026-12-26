@@ -221,13 +221,14 @@ describe("resolveNames", () => {
   it("a fresh load resolves everything again, so another install leaves no stale text", async () => {
     await useGameDataStore.getState().load();
     await useGameDataStore.getState().resolveNames([country(4001)]);
-    expect(useGameDataStore.getState().names.size).toBe(1);
+    const name = () => useGameDataStore.getState().names.get(templateKey(country(4001)));
+    expect(name()).toBe("SPEC_4001");
 
-    await useGameDataStore.getState().load("D:/Other/Stellaris");
-    expect(useGameDataStore.getState().names.size).toBe(0);
     mockedIpc.resolveNames.mockClear();
-    await useGameDataStore.getState().resolveNames([country(4001)]);
-    expect(mockedIpc.resolveNames).toHaveBeenCalledWith([country(4001)]);
+    mockedIpc.resolveNames.mockResolvedValue(["Other install"]);
+    await useGameDataStore.getState().load("D:/Other/Stellaris");
+    await until(() => expect(name()).toBe("Other install"));
+    expect(mockedIpc.resolveNames.mock.calls).toEqual([[[country(4001)]]]);
   });
 
   it("caches by template, asks once, and batches at most 500 per call", async () => {

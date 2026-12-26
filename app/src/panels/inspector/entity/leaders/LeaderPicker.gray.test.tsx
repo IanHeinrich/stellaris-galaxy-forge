@@ -13,7 +13,8 @@ import type { ParagonChoice } from "../../../../generated/ParagonChoice";
 import type { ParagonState } from "../../../../generated/ParagonState";
 import { bindStores } from "../../../../store/bindStores";
 import { useEditorStore } from "../../../../store/editorStore";
-import { useEntityStore } from "../../../../store/entityStore";
+import { pagesSettled } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
@@ -69,8 +70,8 @@ async function openOn(country: number, at: ParagonState = ABSENT): Promise<void>
   useLeaderPickerStore.getState().reset();
   useInspectorStore.setState({ stack: [pageOf(country)], tab: "overview" });
   draw();
-  useEntityStore.getState().requestLeaders(country);
-  await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+  usePageStore.getState().request("leaders", country);
+  await pagesSettled();
   draw();
   drawnButton("+ Add leader…").onClick();
   await until(() => {

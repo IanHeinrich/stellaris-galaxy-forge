@@ -1,15 +1,35 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { countryNode, OPEN_RESULT, planetPage } from "../../store/fixture";
+import { NULL_ID } from "../../generated/constants";
+import {
+  countryNode,
+  megastructureSummary,
+  OPEN_RESULT,
+  planetPage,
+  planetSummary,
+  systemDetails,
+} from "../../store/fixture";
 
+vi.mock("../useTextureUrl", () => ({
+  useTextureUrl: () => undefined,
+  useTextureFailed: () => false,
+}));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { bindStores } from "../../store/bindStores";
-import { useEntityStore } from "../../store/entityStore";
-import { useInspectorStore, type Entry } from "../../store/inspectorStore";
+import { holdPage, readPage } from "../../store/pages/pageFixture";
+import { usePageStore } from "../../store/pages/pageStore";
+import {
+  openPlanet,
+  useInspectorStore,
+  type EntityRef,
+  type Entry,
+} from "../../store/inspectorStore";
 import { armSession, resetStores } from "../../store/storeFixture";
-import { openWith } from "../../test/session";
-import { Breadcrumb } from "./Inspector";
+import { detail } from "../../test/builders";
+import { mockedIpc } from "../../test/ipc";
+import { inSystem, openWith } from "../../test/session";
+import { Breadcrumb, Inspector } from "./Inspector";
 
 bindStores();
 
@@ -50,21 +70,71 @@ describe("the breadcrumb", () => {
     await openWith(OPEN_RESULT, { galaxy: { countries: [] } });
     const MOON: Entry = { ref: { kind: "body", system: 1, id: 141 }, label: "Shuckon Ia" };
     useInspectorStore.setState({ stack: [{ ref: { kind: "system", id: 1 }, label: "Sol" }, MOON] });
-    useEntityStore.setState({
-      pages: new Map([
-        [
-          141,
-          planetPage({
-            id: 141,
-            name: { key: "Pebble", literal: true, variables: [] },
-            name_key: "Pebble",
-          }),
-        ],
-      ]),
-    });
+    holdPage(
+      "planet",
+      141,
+      planetPage({
+        id: 141,
+        name: { key: "Pebble", literal: true, variables: [] },
+        name_key: "Pebble",
+      }),
+    );
     expect(renderToStaticMarkup(<Breadcrumb />)).toContain('<span class="here">Pebble</span>');
 
-    useEntityStore.setState({ pages: new Map() });
+    usePageStore.getState().clear();
     expect(renderToStaticMarkup(<Breadcrumb />)).toContain('<span class="here">Shuckon Ia</span>');
+  });
+});
+
+describe("a page's heading", () => {
+  const WORMHOLE = { bypass: 1, kind: "wormhole", partner: null, x: 0, y: 200 };
+
+  it.each<[EntityRef, string]>([
+    [{ kind: "megastructure", id: 6 }, "Think Tank (stage 3)"],
+    [{ kind: "wormhole", system: 1, id: 31 }, "Alpha Centauri Wormhole"],
+  ])("names %j as its crumb does, whatever it was opened as", async (ref, name) => {
+    await openWith(OPEN_RESULT);
+    inSystem(
+      systemDetails({
+        id: 1,
+        megastructures: [megastructureSummary({ id: 6, kind: "think_tank_3" })],
+        wormholes: [{ id: 31, ...WORMHOLE }],
+      }),
+    );
+    useInspectorStore.setState({ stack: [{ ref, label: "as opened" }], tab: "overview" });
+
+    const html = renderToStaticMarkup(<Inspector />);
+    expect(html).toContain(`<span class="here">${name}</span>`);
+    expect(html).toContain(`<span class="name">${name}</span>`);
+    expect(html).not.toContain("as opened");
+  });
+});
+
+describe("the page of a planet no system lists", () => {
+  it("says so where the planet is gone", async () => {
+    await openWith(OPEN_RESULT);
+    const why = { kind: "not_found", message: detail("planet #141 not found") };
+    mockedIpc.getPlanetPage.mockRejectedValue(why);
+    mockedIpc.getEntity.mockRejectedValue(why);
+    openPlanet(141, "Pebble");
+    await readPage("view", { addr: { kind: "planet", id: 141 }, path: [] });
+
+    const html = renderToStaticMarkup(<Inspector />);
+    expect(html).toContain('<span class="here">Pebble</span>');
+    expect(html).toContain("planet #141 not found");
+  });
+
+  it("is drawn from its own read, with no system to open", async () => {
+    await openWith(OPEN_RESULT);
+    const page = planetPage({ id: 141, system: null });
+    holdPage("planet", 141, page);
+    const alone = [planetSummary({ id: 141, name: page.name, name_key: page.name_key })];
+    const ask = { id: 141, system: NULL_ID };
+    holdPage("unlisted", ask, systemDetails({ id: NULL_ID, planets: alone }));
+    openPlanet(141, "Pebble");
+
+    const html = renderToStaticMarkup(<Inspector />);
+    expect(html).toContain(">About<");
+    expect(html).not.toContain(String(NULL_ID));
   });
 });

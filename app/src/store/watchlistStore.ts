@@ -5,6 +5,7 @@ import { nextColour, pinnedEntry, type WatchEntry } from "../lib/watchlist";
 import { useFileSessionStore } from "./fileSessionStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, isFiniteNumber, prefField } from "./prefs";
+import { latest } from "./reads";
 
 /** Only the located systems are read, and no limit caps those. */
 const HITS = 1;
@@ -58,7 +59,7 @@ async function systemsFor(query: string): Promise<readonly [string, readonly num
 }
 
 export const useWatchlistStore = create<WatchlistState>((set, get) => {
-  let latest = 0;
+  const runs = latest();
   const keep = (entries: WatchEntry[]) => {
     set({ entries });
     ENTRIES.save(entries);
@@ -95,7 +96,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => {
     },
 
     clear() {
-      latest++;
+      runs.next();
       keep([]);
       set({ results: NO_RESULTS });
     },
@@ -109,9 +110,9 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => {
     },
 
     async refresh() {
-      const seq = ++latest;
+      const mine = runs.next();
       const answers = await Promise.all(get().entries.map((entry) => systemsFor(entry.query)));
-      if (seq !== latest) return;
+      if (!runs.is(mine)) return;
       set({ results: answers.length === 0 ? NO_RESULTS : new Map(answers) });
     },
 
@@ -128,7 +129,7 @@ export const useWatchlistStore = create<WatchlistState>((set, get) => {
     },
 
     clearResults() {
-      latest++;
+      runs.next();
       if (get().results.size > 0) set({ results: NO_RESULTS });
     },
   };

@@ -6,9 +6,7 @@ import { applyOp } from "./editorEdits";
 import { addedNode, editor, openFixtureSave, withAddedSystems } from "./editorFixture";
 import { useEditorStore } from "./editorStore";
 import { useWatchlistStore } from "./watchlistStore";
-import { classRollsKey, useClassRollsStore } from "./classRollsStore";
 import { useDetailsStore } from "./detailsStore";
-import { useEntityStore } from "./entityStore";
 import { GALAXY_ENTRY, classPickKey, useInspectorStore } from "./inspectorStore";
 import { useGalaxyStore } from "./galaxyStore";
 import {
@@ -27,6 +25,8 @@ import { classRolls } from "../test/rolls";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { detail } from "../test/builders";
+import { holdPage, pagesSettled, staleAsks } from "./pages/pageFixture";
+import { lastAnswer, pagesOf, usePageStore } from "./pages/pageStore";
 
 beforeEach(openFixtureSave);
 
@@ -113,20 +113,20 @@ describe("re-classifying after an edit", () => {
 describe("a change of the save's date", () => {
   const FLEET = { kind: "fleet", id: 21 } as const;
   const EMPIRE = 7;
-  const entities = () => useEntityStore.getState();
+  const pages = () => usePageStore.getState();
   const dated = (date: string) => editResult({ meta: saveMeta({ ...OPEN_RESULT.meta, date }) });
   const move = (date: string) => applyOp({ type: "SetDate", date });
 
   /** Reads fleet `FLEET`, its text and the leaders of `EMPIRE`, as their pages do. */
   async function readAll(): Promise<void> {
-    entities().request(FLEET);
-    entities().requestSource(FLEET);
-    entities().requestLeaders(EMPIRE);
-    await until(() => expect(entities().pending.size).toBe(0));
+    pages().request("view", { addr: FLEET, path: [] });
+    pages().request("source", FLEET);
+    pages().request("leaders", EMPIRE);
+    await pagesSettled();
   }
 
   beforeEach(async () => {
-    entities().clear();
+    pages().clear();
     mockedIpc.getEntity.mockResolvedValue(entityView("fleet", { addr: FLEET }));
     mockedIpc.getEntitySource.mockResolvedValue(entitySource("fleet"));
     mockedIpc.getLeaders.mockResolvedValue([leaderView()]);
@@ -150,22 +150,22 @@ describe("a change of the save's date", () => {
     ];
     for (const step of steps) {
       await step();
-      expect(entities().views.size).toBe(0);
-      expect(entities().sources.size).toBe(0);
+      expect(staleAsks("view")).toEqual([{ addr: FLEET, path: [] }]);
+      expect(staleAsks("source")).toEqual([FLEET]);
+      expect(staleAsks("leaders")).toEqual([EMPIRE]);
       // Shown until the fresh read lands, as after any edit.
-      expect(entities().leaders.has(EMPIRE)).toBe(true);
-      expect(entities().staleLeaders.has(EMPIRE)).toBe(true);
+      expect(lastAnswer(pages().held, "leaders", EMPIRE)).toHaveLength(1);
       await readAll();
-      expect(entities().staleLeaders.size).toBe(0);
+      expect(staleAsks("leaders")).toEqual([]);
     }
   });
 
   it("is told apart from an edit that leaves the date alone", async () => {
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
     await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 2 });
-    expect(entities().views.size).toBe(1);
-    expect(entities().sources.size).toBe(1);
-    expect(entities().staleLeaders.size).toBe(0);
+    expect(staleAsks("view")).toEqual([]);
+    expect(staleAsks("source")).toEqual([]);
+    expect(staleAsks("leaders")).toEqual([]);
   });
 });
 
@@ -207,20 +207,19 @@ describe("following a delete that renumbers", () => {
     expect(editor().inspected?.system.id).toBe(6);
   });
 
-  it("forgets every class picked on a body page, and what each rolls", async () => {
+  it("forgets every class picked on a body page, and what one rolls in a system it moved", async () => {
     const [, seven] = withAddedSystems();
     useInspectorStore.setState({ classPicks: { [classPickKey(3, 30)]: "pc_toxic" } });
-    useClassRollsStore.setState({
-      answers: new Map([
-        [classRollsKey(3, 30, "pc_toxic"), { rolls: classRolls({ body: 30, class: "pc_toxic" }) }],
-      ]),
-      pending: new Set(),
-    });
+    holdPage(
+      "classRolls",
+      { system: 7, body: 70, className: "pc_toxic" },
+      classRolls({ body: 70, class: "pc_toxic" }),
+    );
 
     await removeSix(seven);
 
     expect(useInspectorStore.getState().classPicks).toEqual({});
-    expect(useClassRollsStore.getState().answers.size).toBe(0);
+    expect(pagesOf(usePageStore.getState().held, "classRolls")).toEqual([]);
   });
 
   it("closes the page of the system it removed and clears the selection", async () => {

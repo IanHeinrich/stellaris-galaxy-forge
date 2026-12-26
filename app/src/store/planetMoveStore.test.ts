@@ -6,7 +6,8 @@ import { run, type CommandEffects } from "./commands";
 import { applyOp } from "./editorEdits";
 import { openFixtureScenario } from "./editorFixture";
 import { useEditorStore } from "./editorStore";
-import { useEntityStore } from "./entityStore";
+import { staleAsks } from "./pages/pageFixture";
+import { lastAnswer, usePageStore } from "./pages/pageStore";
 import { editResult } from "./fixture";
 import { bodyEntry, useInspectorStore } from "./inspectorStore";
 import { useLayoutStore } from "./layoutStore";
@@ -178,8 +179,10 @@ describe("a moved planet's page", () => {
   /** Earth's page as its read says, standing in `system`. */
   async function readEarth(system: number): Promise<void> {
     mockedIpc.getPlanetPage.mockResolvedValueOnce(planetPage({ id: EARTH, system }));
-    useEntityStore.getState().requestPlanetPage(EARTH);
-    await until(() => expect(useEntityStore.getState().pages.get(EARTH)?.system).toBe(system));
+    usePageStore.getState().request("planet", EARTH);
+    await until(() =>
+      expect(lastAnswer(usePageStore.getState().held, "planet", EARTH)?.system).toBe(system),
+    );
   }
 
   /** Earth's page open above Sol's, and Earth moved to Barnard's Star from it. */
@@ -196,7 +199,7 @@ describe("a moved planet's page", () => {
     mockedIpc.applyOp.mockResolvedValueOnce(MOVED);
     mockedIpc.getPlanetPage.mockResolvedValueOnce(planetPage({ id: EARTH, system: BARNARD }));
     await moves().movePlanet(EARTH, BARNARD);
-    await until(() => expect(useEntityStore.getState().stalePages.has(EARTH)).toBe(false));
+    await until(() => expect(staleAsks("planet")).toEqual([]));
     expect(topPage()).toEqual({ kind: "body", system: BARNARD, id: EARTH });
   }
 

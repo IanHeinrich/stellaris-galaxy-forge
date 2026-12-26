@@ -1,4 +1,4 @@
-import { BitmapText, type Container, DOMAdapter, type Graphics } from "pixi.js";
+import { BitmapText, type Container, DOMAdapter, type Graphics, Texture } from "pixi.js";
 import { Camera } from "../Camera";
 import { EMPTY_CONTEXT } from "../RenderContext";
 import type { MapLayer } from "./MapLayer";
@@ -86,6 +86,24 @@ export function drawnText(container: Container): string[] {
   return drawnLabels(container)
     .map((label) => label.text)
     .sort();
+}
+
+/** Everything at or under `root` that draws from a texture, hidden or not: sprites, plates and meshes. */
+export function textured(root: Container): (Container & { texture: Texture })[] {
+  const own =
+    "texture" in root && root.texture instanceof Texture
+      ? [root as Container & { texture: Texture }]
+      : [];
+  return [...own, ...root.children.flatMap(textured)];
+}
+
+/** What at or under `root` would throw in PixiJS once drawn, its texture having been destroyed. */
+export function dead(root: Container): string[] {
+  return textured(root)
+    .filter(
+      ({ texture }) => texture.destroyed || texture.source === null || texture.source.destroyed,
+    )
+    .map((item) => item.label);
 }
 
 /** Width of one character in the stub's measurements; the tests care about layout, not metrics. */

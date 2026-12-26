@@ -24,6 +24,7 @@ import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
 import { Hinted, HintedRow, StateValue, Why } from "../../../states";
 import { PlanetIcon } from "../../../PlanetIcon";
+import { ReadLine } from "../../../../ReadLine";
 import { useStarOdds } from "../../../system/sections/scenario/useStarOdds";
 import type { BodyRead } from "../bodySources";
 import { OddsList, type Press, type ShownOdds } from "../../picker/OddsBar";
@@ -41,7 +42,7 @@ interface ClassChoice extends ShownOdds {
 }
 
 /** A class list that picks a class: which one is picked, how to pick another, and why its rolls failed. */
-type ClassPick = Pick<ClassPreview, "picked" | "pick" | "error">;
+type ClassPick = Pick<ClassPreview, "picked" | "pick" | "rolls" | "retry">;
 
 /**
  * The classes a body's class can be: a strip of icons, each named in its card, or an odds list.
@@ -103,12 +104,14 @@ function ClassChoices({
         />
       )}
       {pickedName !== null && <div className="muted ins-hint">{ifItRolls(pickedName)}</div>}
-      {pickedName !== null && offered?.error != null && (
-        <div className="ins-warn">
-          <Hinted label={pickedName} hint={offered.error}>
-            {classRollsFailed(pickedName)}
-          </Hinted>
-        </div>
+      {pickedName !== null && offered?.rolls?.kind === "failed" && (
+        <ReadLine
+          read={offered.rolls}
+          waiting=""
+          failed={(error) => classRollsFailed(pickedName, error)}
+          className="muted ins-hint"
+          onRetry={offered.retry}
+        />
       )}
     </Why>
   );

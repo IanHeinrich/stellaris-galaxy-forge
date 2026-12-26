@@ -6,7 +6,8 @@ vi.mock("react", async () => (await import("../../../../test/hookHost")).hostedR
 vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
 
 import type { ComponentProps } from "react";
-import { useEntityStore } from "../../../../store/entityStore";
+import { holdPage } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { leaderView, name } from "../../../../test/builders";
 import { lastDrawn } from "../../../../test/drawn";
 import { shown } from "../../../../test/elements";
@@ -28,10 +29,8 @@ const SCIENTIST = leaderView({ id: 2, posting: { kind: "army", id: 4, name: null
 const ENVOY = leaderView({ id: 3, name: name("HUM1_CHR_Monnobaki"), class: "envoy" });
 
 beforeEach(() => {
-  useEntityStore.setState({
-    ...useEntityStore.getInitialState(),
-    leaders: new Map([[EMPIRE, [RULER, SCIENTIST, ...OTHERS, ENVOY]]]),
-  });
+  usePageStore.getState().clear();
+  holdPage("leaders", EMPIRE, [RULER, SCIENTIST, ...OTHERS, ENVOY]);
 });
 
 describe("the filter of an empire's leaders", () => {

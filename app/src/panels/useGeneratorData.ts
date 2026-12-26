@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { bothRead, valueOf } from "../lib/read";
-import { useGameDataStore, useLoadedNow } from "../store/gameDataStore";
+import { hasGameData, useGameDataStore, useLoadedNow } from "../store/gameDataStore";
 import { starClassPicks, useGeneratorStore } from "../store/generatorStore";
 import { requestRegistry, useRegistry } from "../store/registryReads";
 import { useStarClassLabel } from "./useStarClassLabel";
@@ -19,7 +19,7 @@ function retryGenerator(): void {
  * changes what the galaxy holds. `read` says whether both are here, and `retry` asks again.
  */
 export function useGeneratorData(fresh = false) {
-  const gameData = useGameDataStore((s) => s.status === "ready");
+  const gameData = useGameDataStore(hasGameData);
   const loaded = useLoadedNow();
   const starClasses = useRegistry("rolledStarClasses");
   const picksRead = useGeneratorStore((s) => s.picks);

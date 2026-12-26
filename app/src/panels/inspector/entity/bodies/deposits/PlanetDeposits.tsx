@@ -13,7 +13,7 @@ import {
   depositLines,
   depositsWithClass,
 } from "../../../../../lib/details/spawnFacts";
-import { useGameDataStore } from "../../../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
 import { usePlanetDataStore } from "../../../../../store/planetDataStore";
 import { Icon } from "../../../../parts";
@@ -55,7 +55,7 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
   const { deposits } = read.rows;
   const { target } = read;
   const t = useT();
-  const ready = useGameDataStore((s) => s.status === "ready");
+  const ready = useGameDataStore(hasGameData);
   const views = usePlanetDataStore((s) => s.depositTypes);
   const [confirming, setConfirming] = useState<string | null>(null);
   useNamed(editable ? deposits.nameKeys : []);

@@ -48,6 +48,11 @@ export function decodeByKey(): (key: string) => Texture {
   return textureFor;
 }
 
+/** A new texture for each answer, named by its key, as the app decodes a picture read again. */
+export function decodeAfresh(): void {
+  setTextureDecoder((view) => Promise.resolve(new Texture({ label: view.key })));
+}
+
 export function resetTextures(): void {
   clearTextures();
   resetTextureFetch();

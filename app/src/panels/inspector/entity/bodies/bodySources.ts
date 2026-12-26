@@ -4,7 +4,7 @@
  * gives back to remove it, the adapter that edits the body, and the save's own read for the
  * sections only a save has.
  */
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import type { DepositTypeView } from "../../../../generated/DepositTypeView";
 import type { DocumentKind } from "../../../../generated/DocumentKind";
 import type { ModifierView } from "../../../../generated/ModifierView";
@@ -29,14 +29,15 @@ import {
 } from "../../../../lib/details/planetPage";
 import type { Names } from "../../../../lib/names";
 import { t } from "../../../../lib/i18n";
+import { valueOf, type Read } from "../../../../lib/read";
 import {
   poolKeys,
   statedModifierKeys,
   statedModifierRows,
 } from "../../../../lib/details/spawnFacts";
-import { unlistedKey, useEntityStore } from "../../../../store/entityStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../../store/languageStore";
+import { retryPage, usePage } from "../../../../store/pages/usePage";
 import {
   bodyPickerTarget,
   heldAnomaly,
@@ -44,7 +45,6 @@ import {
   savePickerTarget,
 } from "../../../../store/planetEditAdapter";
 import { usePlanetDataStore, type PlanetDataKeys } from "../../../../store/planetDataStore";
-import { usePlanetPage } from "../useEntity";
 
 /** Deposits of one type hiding the same feature, and how the page takes one of them off. */
 export interface HeldDeposit extends DepositGroup {
@@ -115,8 +115,15 @@ export interface BodyRead {
 export type Listed =
   { details: SystemDetails; summary: PlanetSummary } | { waiting: string; settled: boolean };
 
-/** A source's answer: the body, the line to show while it waits, or the generic entity view. */
-export type BodyAnswer = { read: BodyRead } | { waiting: string } | { generic: true };
+/**
+ * A source's answer: the body, the line to show while it waits, why it couldn't be read, or the
+ * generic entity view.
+ */
+export type BodyAnswer =
+  | { read: BodyRead }
+  | { waiting: string }
+  | { refused: Read<unknown>; retry: () => void }
+  | { generic: true };
 
 export interface BodySource {
   /** Body `id` of system `system` as `listed` has it, with what the source adds. */
@@ -174,55 +181,43 @@ function saveDataKeys(page: PlanetPage): PlanetDataKeys {
   };
 }
 
-/**
- * Save body `id` and its moons as the core reads them alone, asked for once `wanted`: where its
- * system's details won't list it. `undefined` while it is read, `null` where it can't be.
- */
-function useUnlisted(
-  id: number,
-  system: number,
-  wanted: boolean,
-): SystemDetails | null | undefined {
-  const request = useEntityStore((s) => s.requestUnlisted);
-  const alone = useEntityStore((s) => s.unlisted.get(id));
-  const failed = useEntityStore((s) => s.errors.has(unlistedKey(id)));
-  const version = useEntityStore((s) => s.version);
-  useEffect(() => {
-    if (wanted) request(id, system);
-  }, [wanted, request, id, system, version]);
-  return failed ? null : alone;
-}
-
 function useSaveRead(system: number, id: number, listed: Listed): BodyAnswer {
   const t = useT();
-  const { value: page, error } = usePlanetPage(id);
+  const pageRead = usePage("planet", id);
+  const page = valueOf(pageRead);
   const views = usePlanetDataStore((s) => s.depositTypes);
   const modifiers = usePlanetDataStore((s) => s.modifiers);
   const names = useGameDataStore((s) => s.names);
-  const alone = useUnlisted(id, system, "waiting" in listed && listed.settled);
+  // Read alone where its system's details won't list it.
+  const unlisted = "waiting" in listed && listed.settled;
+  const aloneRead = usePage("unlisted", { id, system }, unlisted);
+  const alone = valueOf(aloneRead);
   const own = useMemo(() => {
-    if (page === undefined) return null;
+    if (page === null) return null;
     if (!("waiting" in listed)) return { ...listed, listed: true };
     const summary = alone?.planets.find((p) => p.id === id);
-    if (!listed.settled || alone == null || summary === undefined) return null;
+    if (!listed.settled || alone === null || summary === undefined) return null;
     return { details: alone, summary, listed: false };
   }, [page, listed, alone, id]);
-  const anomaly = useMemo(() => (page === undefined ? null : heldAnomaly(page)), [page]);
+  const anomaly = useMemo(() => (page === null ? null : heldAnomaly(page)), [page]);
   const target = useMemo(
     () =>
-      page === undefined || own === null
+      page === null || own === null
         ? null
         : savePickerTarget(own.details.id, own.summary, page, anomaly),
     [page, own, anomaly],
   );
   const rows = useTextMemo(
-    () => (page === undefined ? null : saveRows(page, anomaly, views, modifiers, names)),
+    () => (page === null ? null : saveRows(page, anomaly, views, modifiers, names)),
     [page, anomaly, views, modifiers, names],
   );
-  const dataKeys = useMemo(() => (page === undefined ? null : saveDataKeys(page)), [page]);
-  const unreadable = "waiting" in listed && listed.settled && alone === null;
-  if (error !== undefined || unreadable) return { generic: true };
-  if (page === undefined || rows === null || dataKeys === null) {
+  const dataKeys = useMemo(() => (page === null ? null : saveDataKeys(page)), [page]);
+  if (pageRead.kind === "failed") return { refused: pageRead, retry: retryPage("planet", id) };
+  if (unlisted && aloneRead.kind === "failed") {
+    return { refused: aloneRead, retry: retryPage("unlisted", { id, system }) };
+  }
+  if (unlisted && aloneRead.kind === "ready" && alone === null) return { generic: true };
+  if (page === null || rows === null || dataKeys === null) {
     return { waiting: t("entity.body_sources.reading_planet") };
   }
   if (own === null || target === null) {

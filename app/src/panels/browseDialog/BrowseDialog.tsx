@@ -33,11 +33,17 @@ export interface BrowseDialogProps<K extends string> {
   tree: GroupTreeProps;
   /** Every row the search and the group leave, in order; the list draws the first few hundred. */
   keys: readonly K[];
+  /** The rows a search finds, where `keys` lists others beside them: it highlights only these. */
+  found?: readonly K[];
   rows: Pick<ListBoxProps<K>, "label" | "idPrefix" | "rowClassName" | "renderRow">;
   /** Shown in place of the list until its rows are here: what is read, or why it couldn't be. */
   unread?: ReactNode;
+  /**
+   * The row of `keys` shown highlighted, which every action is for; null for none, as while the
+   * rows are read. The caller keeps the row picked last meanwhile.
+   */
   highlighted: K | null;
-  onHighlight: (key: K) => void;
+  onHighlight: (key: K | null) => void;
   /** Picks the highlighted row, keeping the browser open when asked. */
   onChoose: (keepOpen: boolean) => void;
   /** Ctrl+D pins the highlighted row, in a browser that keeps pins. */
@@ -63,6 +69,7 @@ export function BrowseDialog<K extends string>({
   hint,
   tree,
   keys,
+  found = keys,
   rows,
   unread,
   highlighted,
@@ -75,20 +82,34 @@ export function BrowseDialog<K extends string>({
   const t = useT();
   const inner = useRef<HTMLDivElement>(null);
   const placed = useBeside(beside, inner, onClose);
-  const shown = useMemo(() => keys.slice(0, MAX_ROWS), [keys]);
+  // A highlighted row past the first few hundred is drawn after them: a choice is never out of sight.
+  const shown = useMemo(() => {
+    const first = keys.slice(0, MAX_ROWS);
+    return highlighted === null || first.includes(highlighted) ? first : [...first, highlighted];
+  }, [keys, highlighted]);
   const more = keys.length - shown.length;
-  const { search, onKeyDown } = useBrowserKeys({
+  const waits = Boolean(unread);
+  const choose = (keepOpen: boolean) => {
+    if (highlighted !== null) onChoose(keepOpen);
+  };
+  const { search, onKeyDown } = useBrowserKeys<K>({
     keys: shown,
     highlighted,
     onHighlight,
-    onChoose,
+    onChoose: choose,
     onPin,
   });
 
+  // Only the player's own search or group moves the highlight: rows that change under it, as when
+  // the game data is read again, would leave a choice highlighted that they never made.
+  const asked = JSON.stringify([tree.selected, query]);
+  const settled = useRef<string | null>(null);
   useEffect(() => {
-    const to = fallbackHighlight(shown, highlighted);
-    if (to !== null) onHighlight(to);
-  }, [shown, highlighted, onHighlight]);
+    if (waits || keys.length === 0 || settled.current === asked) return;
+    settled.current = asked;
+    const to = fallbackHighlight(found, highlighted);
+    if (to !== highlighted) onHighlight(to);
+  }, [waits, keys, found, asked, highlighted, onHighlight]);
 
   return (
     <Dialog
@@ -134,7 +155,7 @@ export function BrowseDialog<K extends string>({
               highlighted={highlighted}
               more={more}
               onHighlight={onHighlight}
-              onChoose={() => onChoose(false)}
+              onChoose={() => choose(false)}
             />
           )}
           {detail}

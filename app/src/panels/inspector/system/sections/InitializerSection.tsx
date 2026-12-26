@@ -4,10 +4,11 @@ import type { SystemSpawn } from "../../../../generated/SystemSpawn";
 import { hasStatedRows } from "../../../../lib/details/spawnFacts";
 import { displayName } from "../../../../lib/names";
 import { fileName, normalise } from "../../../../lib/paths";
+import { valueOf } from "../../../../lib/read";
 import { kindLabel } from "../../../../lib/special";
 import { applySymmetric } from "../../../../store/editorEdits";
 import { useCanEdit } from "../../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../../initializerEntry";
 import { useNamed } from "../../../useNamed";
@@ -16,7 +17,7 @@ import { OpenButton } from "../../../OpenButton";
 import { showInFolder } from "../../../openGameFile";
 import { Properties, PropertyRow, Section } from "../../parts";
 import { Hinted } from "../../states";
-import { useInitializerDefinition } from "../../../../store/initializerDefinitionStore";
+import { useInitializerDefinition } from "../../../../store/pages/usePage";
 import { kindHover } from "./kindHover";
 import { InitializerSpawn } from "./scenario/Initializer";
 import { StatedGroups, StatedRows } from "./scenario/InitializerFacts";
@@ -73,7 +74,8 @@ function CountriesRow({ label, countries }: { label: string; countries: readonly
  * or where it is in another file.
  */
 function useDefinitionLine(system: SystemNode, file: string | null): number | null {
-  const at = useInitializerDefinition(system.initializer)?.value?.at;
+  const read = useInitializerDefinition(system.initializer);
+  const at = read === null ? undefined : valueOf(read)?.at;
   if (file === null || at === undefined || normalise(at.file) !== normalise(file)) return null;
   return at.line;
 }
@@ -132,11 +134,11 @@ export function InitializerSection({
 }) {
   const t = useT();
   const special = useGameDataStore((s) => s.special.get(system.id));
-  const ready = useGameDataStore((s) => s.status === "ready");
+  const loaded = useGameDataStore(hasGameData);
   const scripted = useCanEdit("scripts");
   const editable = useCanEdit("create_systems");
   const file = useInitializerFile(system.initializer);
-  const unknown = ready && special?.initializer_known === false;
+  const unknown = loaded && special?.initializer_known === false;
   const countries = special?.countries ?? [];
   const named = system.initializer !== "";
   const seat =
@@ -158,14 +160,14 @@ export function InitializerSection({
               </>
             )}
           </span>
-          {editable && ready && (
+          {editable && loaded && (
             <button type="button" onClick={() => browseInitializers([system.id])}>
               {named ? t("system.initializer.change") : t("system.initializer.choose")}
             </button>
           )}
         </div>
         <SubLine system={system} file={file} />
-        {editable && !ready && <InitializerField system={system} />}
+        {editable && !loaded && <InitializerField system={system} />}
         {seat && (
           <div className="muted ins-hint">
             <Hinted

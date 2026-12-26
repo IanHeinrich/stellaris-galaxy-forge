@@ -545,7 +545,7 @@
   "details.spawn.can_roll_title": "What it can roll",
   "details.spawn.any_class": "Any",
   "details.spawn.if_it_rolls": "If it rolls {name}",
-  "details.spawn.class_rolls_failed": "Galaxy Forge can't work out what it rolls as {name}.",
+  "details.spawn.class_rolls_unreadable": "What it rolls as {name} could not be read: {error}",
   "details.spawn.blockers_label": "Blockers",
   "details.spawn.other_deposits_label": "Other",
   "details.spawn.stopped_label": "Stopped",

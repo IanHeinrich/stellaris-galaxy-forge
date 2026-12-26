@@ -7,6 +7,7 @@ import { refusal, restoreBackup, type RestoreNote } from "./fileSessionStore.res
 import { savesHeld } from "./fileSessionStore.saveGate";
 import { useLayoutStore } from "./layoutStore";
 import type { OpenScreenState } from "./openScreenStore";
+import { latest } from "./reads";
 
 /** The backups of the file the details pane shows. */
 export interface ShownBackups {
@@ -32,8 +33,8 @@ export function backupActions(
   { getState: get, setState: set }: Pick<StoreApi<OpenScreenState>, "getState" | "setState">,
   rereadLists: () => Promise<void>,
 ): BackupActions {
-  /** Counts the reads, so the answer of any but the last is dropped. */
-  let reads = 0;
+  /** The answer of any read but the last is dropped. */
+  const reads = latest();
   /** The paths of the backups being renamed, none of which is renamed again, restored or opened until it is. */
   const renaming = new Set<string>();
 
@@ -58,12 +59,12 @@ export function backupActions(
     },
 
     async rereadBackups() {
-      const mine = ++reads;
+      const mine = reads.next();
       const shown = get().backups;
       if (shown === null) return;
       const rows = await ipc.listBackups(shown.path).catch(() => shown.rows);
       const { backups } = get();
-      if (mine === reads && backups !== null) set({ backups: { ...backups, rows } });
+      if (reads.is(mine) && backups !== null) set({ backups: { ...backups, rows } });
     },
 
     async restore(backup) {

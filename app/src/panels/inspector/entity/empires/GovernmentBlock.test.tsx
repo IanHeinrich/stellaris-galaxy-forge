@@ -13,7 +13,8 @@ import type { GovernmentView } from "../../../../generated/GovernmentView";
 import type { Op } from "../../../../generated/Op";
 import { bindStores } from "../../../../store/bindStores";
 import { useCivicPickerStore } from "../../../../store/civicPickerStore";
-import { useEntityStore } from "../../../../store/entityStore";
+import { pagesSettled } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { useEthicPickerStore } from "../../../../store/ethicPickerStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
@@ -132,9 +133,9 @@ function page(): string {
 /** Lands `view` as every read of the government, and draws the page. */
 async function pageWith(view: GovernmentView | null): Promise<string> {
   mockedIpc.getGovernment.mockResolvedValue(view);
-  useEntityStore.getState().clear();
-  useEntityStore.getState().requestGovernment(EMPIRE.id);
-  await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+  usePageStore.getState().clear();
+  usePageStore.getState().request("government", EMPIRE.id);
+  await pagesSettled();
   return page();
 }
 
@@ -174,7 +175,7 @@ beforeEach(async () => {
   resetStores();
   armSession();
   mockedIpc.applyOp.mockResolvedValue(editResult());
-  useEntityStore.getState().clear();
+  usePageStore.getState().clear();
   useGameDataStore.setState({
     status: "ready",
     ethics: new Map(ETHICS.map((def) => [def.key, def])),

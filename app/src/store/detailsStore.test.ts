@@ -219,6 +219,30 @@ describe("invalidate", () => {
   });
 });
 
+describe("invalidateAll", () => {
+  it("keeps every system shown until it is read again, one that failed or was missing included", async () => {
+    getSystemDetails.mockRejectedValueOnce({ kind: "no_session", message: detail("nothing open") });
+    useDetailsStore.getState().request([7]);
+    await vi.advanceTimersByTimeAsync(100);
+    getSystemDetails.mockResolvedValueOnce([systemDetails({ id: 1 })]);
+    useDetailsStore.getState().request([1, 9]);
+    await vi.advanceTimersByTimeAsync(100);
+    useDetailsStore.getState().request([2]);
+    const before = useDetailsStore.getState().details.get(1);
+
+    useDetailsStore.getState().invalidateAll();
+    expect(useDetailsStore.getState().details.get(1)).toBe(before);
+    await vi.advanceTimersByTimeAsync(100);
+    getSystemDetails.mockClear();
+
+    useDetailsStore.getState().request([1, 2, 7, 9]);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(getSystemDetails.mock.calls).toEqual([[[1, 2, 7, 9]]]);
+    expect([...useDetailsStore.getState().details.keys()].sort()).toEqual([1, 2, 7, 9]);
+    expect(useDetailsStore.getState().failed.size).toBe(0);
+  });
+});
+
 describe("clear", () => {
   it("drops a recorded failure, so the next document asks for that system again", async () => {
     getSystemDetails.mockRejectedValueOnce({ kind: "no_session", message: detail("nothing open") });

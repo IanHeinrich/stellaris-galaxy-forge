@@ -10,7 +10,7 @@ import {
 import { valueOf } from "../../../../../lib/read";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
-import { requestRegistry, useRegistry } from "../../../../../store/registryReads";
+import { requestRegistry, useRegistry, useShownRegistry } from "../../../../../store/registryReads";
 import { EditRow, PickerField } from "../../../../EditField";
 import { ReadNote } from "../../../../ReadLine";
 import { useUnread } from "./useUnread";
@@ -30,18 +30,20 @@ export function PlanetModelField({
 }) {
   const t = useT();
   const read = useRegistry("planetModels");
+  const label = modelLabel(valueOf(useShownRegistry("planetModels", false)), current);
   const names = useGameDataStore((s) => s.names);
-  const list = valueOf(read) ?? [];
-  const rows = modelRows(list, planetClass, bodyClassName(planetClass, names), current);
-  const unread = useUnread(read, MODELS_NEED_GAME_DATA, "details.model.reading");
+  const className = bodyClassName(planetClass, names);
+  const rows = modelRows(valueOf(read) ?? [], planetClass, className, current);
+  const clearable = current !== null;
+  const unread = useUnread(read, MODELS_NEED_GAME_DATA, "details.model.reading", clearable);
   return (
     <>
       <EditRow label={t("entity.model.label")}>
         <PickerField
           label={t("entity.model.label")}
           title={t(MODEL_TITLE)}
-          disabledReason={current === null ? unread : undefined}
-          current={{ key: current ?? DEFAULT_MODEL, label: modelLabel(list, current) }}
+          disabledReason={unread}
+          current={{ key: current ?? DEFAULT_MODEL, label }}
           items={rows}
           onPick={(key) => void edits.setModel(key, current)}
         />

@@ -13,6 +13,7 @@ import { bodyName } from "../../../../lib/details/labels";
 import { polarAbout, rounded } from "../../../../lib/details/orbits";
 import { orderLabel } from "../../../../lib/entities";
 import { messageText } from "../../../../lib/i18n";
+import { valueOf } from "../../../../lib/read";
 import { capitalised, keyWords } from "../../../../lib/text";
 import { openSystem } from "../../../../store/commands";
 import { useDetailsStore } from "../../../../store/detailsStore";
@@ -21,6 +22,7 @@ import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/languageStore";
+import { usePage } from "../../../../store/pages/usePage";
 import { Chip } from "../../../parts";
 import { useNamed } from "../../../useNamed";
 import { LinkRow, Properties, PropertyRow } from "../../parts";
@@ -30,7 +32,6 @@ import { FleetPosition, FleetSystemBlock, SystemBlock } from "./FleetEdits";
 import { openBody } from "../bodies/openBody";
 import { CountryRow } from "../RowParts";
 import { RemovalAction } from "../RemovalAction";
-import { useEntityView } from "../useEntity";
 
 /** The path of a fleet's `System` fact among its Overview facts, joined with `/`. */
 const SYSTEM_FACT = "movement_manager/coordinate/origin";
@@ -51,9 +52,9 @@ interface Hyperspace {
  */
 function useFleetPlace(id: number): number | Hyperspace | null {
   const addr = useMemo(() => ({ kind: "fleet" as const, id }), [id]);
-  const { value } = useEntityView(addr, ROOT);
+  const value = valueOf(usePage("view", { addr, path: ROOT }));
   const held = useDetailsStore((s) => systemOfFleet(s.details, id));
-  if (value === undefined) return held;
+  if (value === null) return held;
   const fact = value.overview.find((f) => f.path?.join("/") === SYSTEM_FACT);
   if (fact === undefined) return null;
   if (fact.link !== null) return fact.link.id;
@@ -139,7 +140,7 @@ const stanceName = (key: string) => `FLEET_STANCE_${key.toUpperCase()}`;
 /** Words for the facts the core gives of fleet `id` as the save's own keys and long numbers. */
 function useFleetWords(id: number): (fact: Fact) => string {
   const addr = useMemo(() => ({ kind: "fleet" as const, id }), [id]);
-  const { value: view } = useEntityView(addr, ROOT);
+  const view = valueOf(usePage("view", { addr, path: ROOT }));
   const textAt = (key: string) => {
     const fact = view?.overview.find((f) => f.path?.[0] === key);
     return fact === undefined ? "" : messageText(fact.value);

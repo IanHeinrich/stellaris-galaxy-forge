@@ -5,7 +5,8 @@ import type { ColonyTypeView } from "../generated/ColonyTypeView";
 import type { DepositTypeView } from "../generated/DepositTypeView";
 import type { DigSiteChoice } from "../generated/DigSiteChoice";
 import type { ModifierView } from "../generated/ModifierView";
-import { useGameDataStore } from "./gameDataStore";
+import { hasGameData, useGameDataStore } from "./gameDataStore";
+import { keyedReads } from "./reads";
 
 /** The game data keys one planet page shows, each read once per loaded game data. */
 export interface PlanetDataKeys {
@@ -24,136 +25,108 @@ export interface PlanetDataState {
   colonyTypes: Map<string, ColonyTypeView>;
   anomalies: Map<string, AnomalyChoice>;
   digSites: Map<string, DigSiteChoice>;
-  /** Bumped by `clear`, so a page asks again for what the new game data defines. */
+  /** Bumped as reads are dropped, so a page asks again for what the new game data defines. */
   generation: number;
   /** Reads the keys not yet asked for; a no-op without game data. */
   request(keys: PlanetDataKeys): void;
+  /** The core answers from other game data: what was read stays shown until its keys are read again. */
+  noteGameData(): void;
   clear(): void;
 }
 
-type KeyedKind = "deposits" | "modifiers" | "colonyTypes";
-type ListedKind = "anomalies" | "digSites";
-
-/** Every key already asked for, so one the game data does not define is asked for once. */
-const requested: Record<KeyedKind, Set<string>> = {
-  deposits: new Set<string>(),
-  modifiers: new Set<string>(),
-  colonyTypes: new Set<string>(),
-};
-
-/** The lists read whole on the first key a page shows, since the game data offers no read by key. */
-const listed: Record<ListedKind, boolean> = { anomalies: false, digSites: false };
-
-function unasked(kind: KeyedKind, keys: readonly string[]): string[] {
-  const asked = requested[kind];
-  const wanted = [...new Set(keys)].filter((key) => !asked.has(key));
-  for (const key of wanted) asked.add(key);
-  return wanted;
-}
-
-/** Hands `views` to `land` while `alive`; a read that failed is asked again on the next render. */
-function settle<T>(
-  kind: string,
-  views: Promise<T[]>,
-  alive: () => boolean,
-  land: (views: T[]) => void,
-  retry: () => void,
-): void {
-  views.then(
-    (read) => {
-      if (alive()) land(read);
-    },
-    (e: unknown) => {
-      if (alive()) retry();
-      console.warn("planet page", kind, ipc.errorMessage(e));
-    },
-  );
-}
-
-/** Reads the keys of `kind` not asked for yet and hands their views to `land`, while `alive`. */
-function read<T>(
-  kind: KeyedKind,
-  keys: readonly string[],
+/** The reads of one kind of what a page shows, each key once per loaded game data, defined there or not. */
+function kindReads<T>(
+  kind: keyof PlanetDataKeys,
   fetch: (keys: string[]) => Promise<T[]>,
-  alive: () => boolean,
-  land: (views: T[]) => void,
-): void {
-  const wanted = unasked(kind, keys);
-  if (wanted.length === 0) return;
-  settle(kind, fetch(wanted), alive, land, () => {
-    for (const key of wanted) requested[kind].delete(key);
+  land: (views: T[], keys: string[]) => void,
+) {
+  const answered = new Set<string>();
+  const reads = keyedReads(fetch, {
+    answered(keys, views) {
+      for (const key of keys) answered.add(key);
+      land(views, keys);
+    },
+    // Asked again as the page is next drawn.
+    failed: (_, message) => console.warn("planet page", kind, message),
   });
+  return {
+    request: (keys: readonly string[]) => void reads.read(keys.filter((key) => !answered.has(key))),
+    clear() {
+      answered.clear();
+      reads.clear();
+    },
+  };
 }
 
-/** Reads the whole list of `kind` the first time a page shows any of its keys. */
-function readList<T>(
-  kind: ListedKind,
-  keys: readonly string[],
+/** The reads of a list read whole on the first key a page shows, since the game data offers no read by key. */
+function listReads<T>(
+  kind: keyof PlanetDataKeys,
   fetch: () => Promise<T[]>,
-  alive: () => boolean,
   land: (views: T[]) => void,
-): void {
-  if (keys.length === 0 || listed[kind]) return;
-  listed[kind] = true;
-  settle(kind, fetch(), alive, land, () => {
-    listed[kind] = false;
-  });
+) {
+  const { request, clear } = kindReads(kind, fetch, land);
+  return { request: (keys: readonly string[]) => request(keys.length > 0 ? [kind] : []), clear };
 }
 
-/** Views by their key, laid over what was already read. */
+/** What the read of `keys` answered by key, laid over what was already read. */
 function merged<T extends { key: string }>(
   known: Map<string, T>,
   views: readonly T[],
+  keys: readonly string[] = [],
 ): Map<string, T> {
   const next = new Map(known);
+  for (const key of keys) next.delete(key);
   for (const view of views) next.set(view.key, view);
   return next;
 }
 
-export const usePlanetDataStore = create<PlanetDataState>((set, get) => ({
-  depositTypes: new Map(),
-  modifiers: new Map(),
-  colonyTypes: new Map(),
-  anomalies: new Map(),
-  digSites: new Map(),
-  generation: 0,
+const NOTHING_READ = {
+  depositTypes: new Map<string, DepositTypeView>(),
+  modifiers: new Map<string, ModifierView>(),
+  colonyTypes: new Map<string, ColonyTypeView>(),
+  anomalies: new Map<string, AnomalyChoice>(),
+  digSites: new Map<string, DigSiteChoice>(),
+};
 
-  request(keys) {
-    if (useGameDataStore.getState().status !== "ready") return;
-    const generation = get().generation;
-    const alive = () => get().generation === generation;
-    read("deposits", keys.deposits, ipc.getDepositTypes, alive, (views) =>
-      set({ depositTypes: merged(get().depositTypes, views) }),
-    );
-    read("modifiers", keys.modifiers, ipc.getModifiers, alive, (views) =>
-      set({ modifiers: merged(get().modifiers, views) }),
-    );
-    read("colonyTypes", keys.colonyTypes, ipc.getColonyTypes, alive, (views) =>
-      set({ colonyTypes: merged(get().colonyTypes, views) }),
-    );
-    readList(
+export const usePlanetDataStore = create<PlanetDataState>((set, get) => {
+  const reads = {
+    deposits: kindReads("deposits", ipc.getDepositTypes, (views, keys) =>
+      set({ depositTypes: merged(get().depositTypes, views, keys) }),
+    ),
+    modifiers: kindReads("modifiers", ipc.getModifiers, (views, keys) =>
+      set({ modifiers: merged(get().modifiers, views, keys) }),
+    ),
+    colonyTypes: kindReads("colonyTypes", ipc.getColonyTypes, (views, keys) =>
+      set({ colonyTypes: merged(get().colonyTypes, views, keys) }),
+    ),
+    anomalies: listReads(
       "anomalies",
-      keys.anomalies,
       () => ipc.getAnomalyChoices(null, null, false),
-      alive,
       (views) => set({ anomalies: merged(new Map(), views) }),
-    );
-    readList("digSites", keys.digSites, ipc.getDigSiteChoices, alive, (views) =>
+    ),
+    digSites: listReads("digSites", ipc.getDigSiteChoices, (views) =>
       set({ digSites: merged(new Map(), views) }),
-    );
-  },
+    ),
+  } satisfies Record<keyof PlanetDataKeys, unknown>;
+  const kinds = Object.keys(reads) as (keyof PlanetDataKeys)[];
+  return {
+    ...NOTHING_READ,
+    generation: 0,
 
-  clear() {
-    for (const asked of Object.values(requested)) asked.clear();
-    listed.anomalies = false;
-    listed.digSites = false;
-    set({
-      depositTypes: new Map(),
-      modifiers: new Map(),
-      colonyTypes: new Map(),
-      anomalies: new Map(),
-      digSites: new Map(),
-      generation: get().generation + 1,
-    });
-  },
-}));
+    request(keys) {
+      if (!hasGameData(useGameDataStore.getState())) return;
+      for (const kind of kinds) reads[kind].request(keys[kind]);
+    },
+
+    noteGameData() {
+      if (!hasGameData(useGameDataStore.getState())) return get().clear();
+      for (const kind of kinds) reads[kind].clear();
+      set({ generation: get().generation + 1 });
+    },
+
+    clear() {
+      for (const kind of kinds) reads[kind].clear();
+      set({ ...NOTHING_READ, generation: get().generation + 1 });
+    },
+  };
+});

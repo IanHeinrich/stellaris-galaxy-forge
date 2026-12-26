@@ -60,12 +60,9 @@ export function inGameLines(view: AmbientObjectView): string[] {
   ];
 }
 
-/** What an object of type `kind` is called: its game data name, else its key made readable. */
-export function ambientObjectName(
-  kind: string,
-  views: ReadonlyMap<string, AmbientObjectView> | null,
-): string {
-  return views?.get(kind)?.name ?? keyWords(kind);
+/** What an object of type `kind` is called: its name as the game data has it, `view`, else its key made readable. */
+export function ambientObjectName(kind: string, view: AmbientObjectView | undefined): string {
+  return view?.name ?? keyWords(kind);
 }
 
 /** What the browser and the page say when the ambient objects couldn't be read. */

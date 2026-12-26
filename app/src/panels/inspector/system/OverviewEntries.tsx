@@ -1,13 +1,14 @@
-import { useEffect } from "react";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { editsFlags } from "../../../lib/gameFlags";
 import { ambientObjectsOf } from "../../../lib/megastructures/ambientObjects";
 import { systemModifiersOf } from "../../../lib/details/systemModifiers";
+import type { Read } from "../../../lib/read";
+import type { SystemScripts } from "../../../generated/SystemScripts";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
 import { useT } from "../../../store/languageStore";
-import { useScriptsStore } from "../../../store/scriptsStore";
+import { usePage } from "../../../store/pages/usePage";
 import { SourceChip } from "../../parts";
 import { SystemFlags } from "../flags/SystemFlags";
 import type { OverviewProps } from "./overviewSections";
@@ -36,30 +37,16 @@ import { WormholePairSection } from "./sections/WormholePair";
 const OVERVIEW_LANES = 5;
 
 /** What the closed row says for the count: still reading, unavailable, or what came back. */
-function scriptsCount(
-  scripts: { rows: unknown[] } | undefined,
-  missing: boolean,
-  failed: boolean,
-  t: ReturnType<typeof useT>,
-): string {
-  if (failed) return t("system.scripts_row.unavailable");
-  if (scripts !== undefined) return String(scripts.rows.length);
-  return missing ? "0" : "…";
+function scriptsCount(read: Read<SystemScripts | null>, t: ReturnType<typeof useT>): string {
+  if (read.kind === "failed") return t("system.scripts_row.unavailable");
+  return read.kind === "waiting" ? "…" : String(read.value?.rows.length ?? 0);
 }
 
 /** The closed row the overview ends with: how many scripts reach the system, and the way to them. */
 function ScriptsRow({ system }: { system: number }) {
   const t = useT();
   const setTab = useInspectorStore((s) => s.setTab);
-  const request = useScriptsStore((s) => s.request);
-  const scripts = useScriptsStore((s) => s.scripts.get(system));
-  const missing = useScriptsStore((s) => s.missing.has(system));
-  const failed = useScriptsStore((s) => s.failed.has(system));
-  const version = useScriptsStore((s) => s.version);
-
-  // The cache bumps its version when it drops what it held, and asking again is how it refills.
-  useEffect(() => request(system), [system, request, version]);
-
+  const scripts = usePage("scripts", system);
   return (
     <button
       type="button"
@@ -67,8 +54,8 @@ function ScriptsRow({ system }: { system: number }) {
       title={t(SCRIPTS_TAB_TITLE)}
       onClick={() => setTab("scripts")}
     >
-      <span className={`ins-sec-title${failed ? " muted" : ""}`}>
-        {t("system.scripts_row.title", { count: scriptsCount(scripts, missing, failed, t) })}
+      <span className={`ins-sec-title${scripts.kind === "failed" ? " muted" : ""}`}>
+        {t("system.scripts_row.title", { count: scriptsCount(scripts, t) })}
       </span>
       <SourceChip source="scripts" />
     </button>
@@ -76,8 +63,8 @@ function ScriptsRow({ system }: { system: number }) {
 }
 
 export function Scripts({ detail }: OverviewProps) {
-  const ready = useGameDataStore((s) => s.status === "ready");
-  return ready ? <ScriptsRow system={detail.system.id} /> : null;
+  const loaded = useGameDataStore(hasGameData);
+  return loaded ? <ScriptsRow system={detail.system.id} /> : null;
 }
 
 export function Lanes({ detail }: OverviewProps) {

@@ -2,20 +2,17 @@ import { create } from "zustand";
 import type { EntityAddr } from "../generated/EntityAddr";
 import type { Capabilities } from "../generated/Capabilities";
 import type { EntityKind } from "../generated/EntityKind";
+import type { MessageRef } from "../generated/MessageRef";
+import { NULL_ID } from "../generated/constants";
 import { documentCapabilities } from "../lib/capabilities";
+import { messageText } from "../lib/i18n";
 import { renumberedId, renumberedLane, type Renumbering } from "../lib/renumber";
-import { useClassRollsStore } from "./classRollsStore";
+import { latest } from "./reads";
 import { useDetailsStore } from "./detailsStore";
-import {
-  planetPageKey,
-  speciesKey,
-  useEntityStore,
-  viewKey,
-  type EntityState,
-} from "./entityStore";
 import { useFileSessionStore } from "./fileSessionStore";
-import { useGameDataStore } from "./gameDataStore";
+import { hasGameData, useGameDataStore } from "./gameDataStore";
 import { useLayoutStore, type DockTab } from "./layoutStore";
+import { freshAnswer, heldPage, usePageStore, type PageAsk } from "./pages/pageStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isBooleanRecord, prefField } from "./prefs";
 
@@ -53,7 +50,10 @@ export type EntityRef =
   | { kind: "species"; id: number }
   /** A natural wormhole or shroud tunnel, keyed by its own id; the map focuses its system. */
   | { kind: "wormhole"; system: number; id: number }
-  /** A body, by the id its system's details give it: a save's planet id, or a scenario's own. */
+  /**
+   * A body, by the id its system's details give it: a save's planet id, or a scenario's own. Its
+   * system is `NULL_ID` while nothing says which it is in.
+   */
   | { kind: "body"; system: number; id: number }
   /** An ambient object a scenario system's own block places, by the id the ops address it by. */
   | { kind: "ambient_object"; system: number; id: number }
@@ -64,6 +64,8 @@ export interface Entry {
   ref: EntityRef;
   /** The breadcrumb text; the entity's name where it has one. */
   label: string;
+  /** The message `label` words, where one did, to word again in another language. */
+  message?: MessageRef;
   /** The dock tab the page was opened from, which Back returns to. */
   from?: DockTab;
   /** The ids of the list the page was opened from, in the order it had then, which its steps keep. */
@@ -76,8 +78,8 @@ export const GALAXY_ENTRY: Entry = { ref: { kind: "galaxy" }, label: "Galaxy" };
 
 /** What a change took away, by the pages that showed it. */
 export interface GonePages {
-  /** Bodies the document rolls: those in these systems, or every one for `true`. A document with planets of its own keeps them. */
-  bodies?: readonly number[] | true;
+  /** Bodies the document rolls, by their systems. A document with planets of its own keeps them. */
+  bodies?: readonly number[];
   /** Save planets and moons, by id. */
   planets?: readonly number[];
   megastructures?: readonly number[];
@@ -103,17 +105,16 @@ export type RefHome =
   | { listedIn: "fleets_present" | "megastructures"; id: number }
   | null;
 
-/** A read a page stands on: the page closes once it has landed and reading it again is refused. */
+/** An entry's label, and the message it words where it is one. */
+export function labelled(label: string | MessageRef): Pick<Entry, "label" | "message"> {
+  return typeof label === "string" ? { label } : { label: messageText(label), message: label };
+}
+
+/** A read a page stands on: the page closes once it has landed and the document then holds no such thing. */
 export interface PageRead {
-  /** Its key among the entity store's errors. */
-  key: string;
-  /** Whether `state` holds an answer to it, stale or not. */
-  held(state: EntityState): boolean;
-  /**
-   * Reads it again where an edit made its answer stale, though another page is on top; null where
-   * only the page itself does, as it is shown.
-   */
-  ask: ((state: EntityState) => void) | null;
+  page: PageAsk;
+  /** Read again once an edit makes it stale though another page is on top, and not only as it is shown. */
+  covered: boolean;
 }
 
 /** What closes a page of one kind, besides the system its ref names going, which `renumber` says. */
@@ -161,12 +162,7 @@ function namedIn(list: Exclude<keyof GonePages, "bodies">) {
 
 /** The view of `addr` at `path`, as the read a page stands on. */
 function viewRead(addr: EntityAddr, path: readonly string[] = []): PageRead {
-  const key = viewKey(addr, path);
-  return {
-    key,
-    held: (state) => state.views.has(key),
-    ask: (state) => state.request(addr, path),
-  };
+  return { page: { kind: "view", ask: { addr, path } }, covered: true };
 }
 
 /** A ref that only the map knows about, with no system to follow. */
@@ -262,11 +258,7 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
     ...entity<RefOf<"species">>(unnamed),
     closes: {
       gone: unnamed,
-      read: ({ id }) => ({
-        key: speciesKey(id),
-        held: (state) => state.species.has(id),
-        ask: null,
-      }),
+      read: ({ id }) => ({ page: { kind: "species", ask: id }, covered: false }),
     },
   },
   wormhole: inSystem<RefOf<"wormhole">>(byId, addrOf, "leaf", {
@@ -279,19 +271,11 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
     "body",
     {
       gone(ref, gone) {
-        const inSystem = gone.bodies === true || gone.bodies?.includes(ref.system) === true;
+        const inSystem = gone.bodies?.includes(ref.system) === true;
         return (inSystem && !planetPages()) || gone.planets?.includes(ref.id) === true;
       },
       read: ({ id }) =>
-        planetPages()
-          ? {
-              key: planetPageKey(id),
-              held: (state) => state.pages.has(id),
-              ask(state) {
-                if (state.stalePages.has(id)) state.requestPlanetPage(id);
-              },
-            }
-          : null,
+        planetPages() ? { page: { kind: "planet", ask: id }, covered: true } : null,
     },
   ),
   ambient_object: inSystem<RefOf<"ambient_object">>(
@@ -354,9 +338,8 @@ function planetPages(): boolean {
  * while no fresh read places it.
  */
 function planetSystem(id: number): number | null {
-  const { pages, stalePages } = useEntityStore.getState();
-  const page = pages.get(id);
-  if (page?.system != null && !stalePages.has(id)) return page.system;
+  const page = freshAnswer(usePageStore.getState().held, "planet", id);
+  if (page?.system != null) return page.system;
   const { details, stale } = useDetailsStore.getState();
   for (const read of details.values()) {
     if (!stale.has(read.id) && read.planets.some((p) => p.id === id)) return read.id;
@@ -375,21 +358,22 @@ export function refFor(addr: EntityAddr, system: number | null): EntityRef | nul
   return system === null ? null : { kind: addr.kind, system, id: addr.id };
 }
 
-/** Bumped by every `openPlanet` and by another document, so only the last click opens its page. */
-let planetAsk = 0;
+/** Every `openPlanet`, and another document, starts a new one, so only the last click opens its page. */
+const planetOpens = latest();
 
 /** Forgets the planet pages `openPlanet` is waiting on. */
 export function forgetPlanetOpens(): void {
-  planetAsk += 1;
+  planetOpens.next();
 }
 
 /**
  * Drills onto save planet `id` from a link that knows only its id. A planet that no fresh read
- * places yet opens once its page is read, on the system the page names, unless another page or
- * another such link was opened meanwhile.
+ * places yet opens once its page is read, on the system the page names, or on `NULL_ID` where it
+ * names none or couldn't be read, to say why. It doesn't open once another page or another such link
+ * was opened meanwhile.
  */
 export function openPlanet(id: number, label: string): void {
-  const ask = ++planetAsk;
+  const mine = planetOpens.next();
   const inspector = useInspectorStore.getState();
   const known = planetSystem(id);
   if (known !== null) {
@@ -397,19 +381,18 @@ export function openPlanet(id: number, label: string): void {
     return;
   }
   const top = inspector.stack[inspector.stack.length - 1];
-  const land = (state: EntityState) => {
-    if (ask !== planetAsk || state.errors.has(planetPageKey(id))) return stop();
-    const page = state.pages.get(id);
-    if (page === undefined || state.stalePages.has(id)) return;
+  const land = () => {
+    const { held, request } = usePageStore.getState();
+    const page = heldPage(held, "planet", id);
+    if (!planetOpens.is(mine)) return stop();
+    if (page?.at.kind !== "fresh" && page?.at.kind !== "refused") return request("planet", id);
     stop();
+    const system = page.answer?.value.system ?? NULL_ID;
     const { stack, open } = useInspectorStore.getState();
-    if (page.system !== null && stack[stack.length - 1] === top) {
-      open(bodyEntry(page.system, id, label));
-    }
+    if (stack[stack.length - 1] === top) open(bodyEntry(system, id, label));
   };
-  const stop = useEntityStore.subscribe(land);
-  useEntityStore.getState().requestPlanetPage(id);
-  land(useEntityStore.getState());
+  const stop = usePageStore.subscribe(land);
+  land();
 }
 
 /** The page body `id` of `system` opens. */
@@ -613,7 +596,7 @@ export function systemTabsOf(capabilities: Capabilities, gameDataReady: boolean)
 function systemTabsNow(): SystemTabs {
   return systemTabsOf(
     documentCapabilities(useFileSessionStore.getState()),
-    useGameDataStore.getState().status === "ready",
+    hasGameData(useGameDataStore.getState()),
   );
 }
 
@@ -847,7 +830,7 @@ export const useInspectorStore = create<InspectorState>((set, get) => ({
       return;
     }
     set({ classPicks: { ...rest, [key]: className } });
-    useClassRollsStore.getState().request(system, body, className);
+    usePageStore.getState().request("classRolls", { system, body, className });
   },
 
   resetSections(keys) {

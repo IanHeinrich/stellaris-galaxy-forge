@@ -153,7 +153,7 @@ export function followDiskChanges(note: (changed: DocumentChanged) => void): voi
  * history, the issues and what was read from the old bytes are dropped. Prepare's choices stay
  * and its preview follows the cleared history.
  */
-export function keepView({ setState }: SessionApi, result: OpenResult): void {
+export function keepView(session: SessionApi, result: OpenResult): void {
   const ids = new Set(result.galaxy.systems.map((s) => s.id));
   const editor = useEditorStore.getState();
   const selection = editor.selection.filter((id) => ids.has(id));
@@ -162,14 +162,8 @@ export function keepView({ setState }: SessionApi, result: OpenResult): void {
   const nebula = editor.selectedNebula;
   const selectedNebula = nebula !== null && nebula < result.galaxy.nebulae.length ? nebula : null;
 
-  setState({
-    path: result.path,
-    cloud: result.cloud,
-    kind: result.kind,
-    title: result.title,
-    meta: result.meta,
-    capabilities: result.capabilities,
-    painted: result.painted,
+  session.setState({
+    ...documentState(result),
     dirty: false,
     error: null,
     errorKind: null,
@@ -188,15 +182,32 @@ export function keepView({ setState }: SessionApi, result: OpenResult): void {
   void selectSystems(selection, false);
   useEditorStore.setState({ selectedLane, selectedNebula });
   void useGameDataStore.getState().onDocumentOpened();
+  warmDocument(session);
+}
+
+/** What the session shows of the document `result` holds. */
+export function documentState(result: OpenResult) {
+  const { path, cloud, kind, title, meta, capabilities, painted } = result;
+  return { path, cloud, kind, title, meta, capabilities, painted };
+}
+
+/**
+ * Reads the details of every system of the document just landed, for the findings and the owners
+ * only they give: the classifier can't name an event-spawned country before.
+ */
+export function warmDocument({ getState }: SessionApi): void {
   const opened = issuesDocument();
+  const current = () => opened === issuesDocument();
   void ipc
     .warmDetails()
     .then((findings) => {
-      if (opened === issuesDocument()) useIssuesStore.getState().warmed(findings);
+      if (current()) useIssuesStore.getState().warmed(findings);
       return useGameDataStore.getState().refreshSpecial();
     })
-    .catch(() => undefined)
+    .catch((e: unknown) => {
+      if (current() && getState().status === "ready") getState().setError(ipc.errorMessage(e));
+    })
     .finally(() => {
-      if (opened === issuesDocument()) void useUnfamiliarSaveStore.getState().read();
+      if (current()) void useUnfamiliarSaveStore.getState().read();
     });
 }

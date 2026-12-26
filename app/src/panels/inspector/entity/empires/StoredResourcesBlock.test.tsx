@@ -10,7 +10,8 @@ vi.mock("react", async () => (await import("../../../../test/hookHost")).hostedR
 import type { ResourceAmount } from "../../../../generated/ResourceAmount";
 import type { StrategicResourceView } from "../../../../generated/StrategicResourceView";
 import { bindStores } from "../../../../store/bindStores";
-import { useEntityStore } from "../../../../store/entityStore";
+import { pagesSettled } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useResourcePickerStore, type ResourceTarget } from "../../../../store/resourcePickerStore";
@@ -62,9 +63,9 @@ function page(): string {
 /** Lands `held` as the read the page asks for when it opens, and draws the page. */
 async function pageWith(held: ResourceAmount[] | null): Promise<string> {
   mockedIpc.getStoredResources.mockResolvedValueOnce(held);
-  useEntityStore.getState().clear();
-  useEntityStore.getState().requestStored(EMPIRE.id);
-  await until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+  usePageStore.getState().clear();
+  usePageStore.getState().request("stored", EMPIRE.id);
+  await pagesSettled();
   return page();
 }
 
@@ -83,7 +84,7 @@ function pickerTarget(): ResourceTarget {
 beforeEach(async () => {
   resetStores();
   armSession();
-  useEntityStore.getState().clear();
+  usePageStore.getState().clear();
   useGameDataStore.setState({ status: "ready", strategicResources: DEFINED });
   await openWith(OPEN_RESULT, { galaxy: { countries: [EMPIRE] } });
 });

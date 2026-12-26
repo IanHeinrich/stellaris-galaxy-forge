@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { InitializerView } from "../../../../../generated/InitializerView";
 import {
   initializerNameKeys,
@@ -10,7 +10,7 @@ import { valueOf } from "../../../../../lib/read";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../../../store/languageStore";
-import { requestRegistry, useRegistry } from "../../../../../store/registryReads";
+import { requestRegistry, useShownRegistry } from "../../../../../store/registryReads";
 import { useNamed } from "../../../../useNamed";
 import { Chip, FILTER_MIN, FilterField, Icon } from "../../../../parts";
 import { ReadLine } from "../../../../ReadLine";
@@ -77,16 +77,12 @@ function StarRow({ entry }: { entry: InitializerView }) {
 export function InitializerSpawn({ name }: { name: string }) {
   const t = useT();
   const [query, setQuery] = useState("");
-  const read = useRegistry("initializers");
-  const initializers = valueOf(read);
+  const read = useShownRegistry("initializers");
   const classes = useGameDataStore((s) => s.planetClasses);
   const deposits = useGameDataStore((s) => s.deposits);
   const icons = useDetailsStore((s) => s.resourceIcons);
 
-  const entry = useMemo(
-    () => initializers?.find((e) => e.name === name) ?? null,
-    [initializers, name],
-  );
+  const entry = valueOf(read)?.((e) => e.name === name) ?? null;
   const rows = useTextMemo(
     () => (entry === null ? [] : initializerRows(entry, classes, deposits, icons)),
     [entry, classes, deposits, icons],

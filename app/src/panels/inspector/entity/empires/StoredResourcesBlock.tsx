@@ -8,18 +8,20 @@ import {
   storedSections,
   type StoredRow,
 } from "../../../../lib/empires/storedResources";
+import { valueOf } from "../../../../lib/read";
 import { applyOp } from "../../../../store/editorEdits";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { refKey, useInspectorStore } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/languageStore";
+import { retryPage, usePage } from "../../../../store/pages/usePage";
 import type { ResourceTarget } from "../../../../store/resourcePickerStore";
 import { EditBlock, EditNote, EditRow, TextField } from "../../../EditField";
+import { ReadLine } from "../../../ReadLine";
 import { FILTER_MIN, FilterField } from "../../../parts";
 import { Empty, Group } from "../../parts";
 import { EntityPicker } from "../picker/EntityPicker";
 import { ResourceIcon } from "../ResourceIcon";
 import { RESOURCE_PICKER } from "./ResourcePicker";
-import { useStoredResources } from "../useEntity";
 
 const MOD_GROUP = "country.mod_resources";
 
@@ -114,6 +116,19 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
 
 /** What an empire has stored of each resource; nothing for one that keeps none. */
 export function StoredResourcesBlock({ country }: { country: number }) {
-  const held = useStoredResources(country);
-  return held == null ? null : <Rows country={country} held={held} />;
+  const t = useT();
+  const read = usePage("stored", country);
+  if (read.kind === "failed") {
+    return (
+      <ReadLine
+        read={read}
+        waiting=""
+        failed={(error) => t("entity.stored.unreadable", { error })}
+        className="edit-note warn"
+        onRetry={retryPage("stored", country)}
+      />
+    );
+  }
+  const held = valueOf(read);
+  return held === null ? null : <Rows country={country} held={held} />;
 }

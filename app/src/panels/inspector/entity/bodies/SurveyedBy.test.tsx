@@ -9,7 +9,7 @@ import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
 import { t } from "../../../../lib/i18n";
 import { bindStores } from "../../../../store/bindStores";
 import { useEditorStore } from "../../../../store/editorStore";
-import { useEntityStore } from "../../../../store/entityStore";
+import { lastAnswer, usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { countryNode, editResult, name, planetPage } from "../../../../store/fixture";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
@@ -84,7 +84,7 @@ describe("Surveyed by on a save body's page", () => {
 
   it("shows the empire a pick adds, though the edit names only that empire, and drops it on undo", async () => {
     await openWorld({ surveyed_by: 1, surveyors: [1] });
-    const page = useEntityStore.getState().pages.get(WORLD)!;
+    const page = lastAnswer(usePageStore.getState().held, "planet", WORLD)!;
     const touched = editResult({ touched_entities: [{ kind: "country", id: PLAYER }] });
     // The open page reads itself again as soon as the edit lands.
     const answers = (surveyors: number[]) =>
@@ -116,10 +116,14 @@ describe("Surveyed by on a save body's page", () => {
     expect(html).toContain(WAITS);
 
     patchSystem(SYSTEM, { owner: 1 });
-    useEntityStore.getState().clear();
-    await landPage(
+    // The open page reads itself again as soon as the edit lands.
+    mockedIpc.getPlanetPage.mockResolvedValueOnce(
       planetPage({ id: WORLD, class: "pc_arctic", anomaly: { ...waiting, found_by: [2] } }),
     );
+    usePageStore
+      .getState()
+      .noteEdit(editResult({ touched_entities: [{ kind: "planet", id: WORLD }] }));
+    await vi.advanceTimersByTimeAsync(0);
     expect(draw()).toContain(OWNED);
     expect(draw()).not.toContain(WAITS);
   });

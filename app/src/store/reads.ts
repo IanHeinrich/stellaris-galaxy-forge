@@ -39,8 +39,11 @@ export interface KeyedReadOptions<A, T, K extends Key> {
   wait?: number;
   /** Lands the answer to `asks`, those of the read still wanted, which are no longer pending. */
   answered(asks: A[], answer: T): void;
-  /** Lands a failed read of `asks`, which are no longer pending, so asking again reads them again. */
-  failed(asks: A[], message: string): void;
+  /**
+   * Lands a failed read of `asks`, which are no longer pending, so asking again reads them again.
+   * `error` is what `message` words.
+   */
+  failed(asks: A[], message: string, error: unknown): void;
 }
 
 /** Reads once per key: an ask already on its way is not sent again, and a reply nobody wants is dropped. */
@@ -104,11 +107,11 @@ export function keyedReads<A, T, K extends Key>(
 
   async function send(asks: [A, number][]): Promise<void> {
     const mine = epoch.current();
-    let reply: { answer: T } | { message: string };
+    let reply: { answer: T } | { error: unknown };
     try {
       reply = { answer: await fetch(asks.map(([ask]) => ask)) };
     } catch (e) {
-      reply = { message: errorMessage(e) };
+      reply = { error: e };
     }
     inScope();
     if (!epoch.is(mine)) return;
@@ -116,7 +119,7 @@ export function keyedReads<A, T, K extends Key>(
     if (wanted.length === 0) return;
     for (const ask of wanted) marks.delete(keyOf(ask));
     if ("answer" in reply) options.answered(wanted, reply.answer);
-    else options.failed(wanted, reply.message);
+    else options.failed(wanted, errorMessage(reply.error), reply.error);
   }
 
   async function flush(): Promise<void> {

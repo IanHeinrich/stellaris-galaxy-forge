@@ -5,7 +5,7 @@ import type { PlanetEditAdapter } from "../../../../../lib/details/picker";
 import { starTypeChoices, starTypeRows } from "../../../../../lib/details/starBody";
 import { currentStarBodies, STARS_NEED_GAME_DATA } from "../../../../../lib/details/starClass";
 import { useDetailsStore } from "../../../../../store/detailsStore";
-import { useGameDataStore } from "../../../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
 import { EditBlock, EditRow, PickerField } from "../../../../EditField";
 import type { IconPickerItem } from "../../../../IconPicker";
@@ -32,7 +32,7 @@ function StarTypeField({
 }) {
   const t = useT();
   const singles = useSingleStarClasses();
-  const gameData = useGameDataStore((s) => s.status === "ready");
+  const gameData = useGameDataStore(hasGameData);
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const stale = useDetailsStore((s) => s.stale.has(system.id));

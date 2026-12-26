@@ -7,7 +7,7 @@ import type { FlagSends } from "../../../store/flagStore";
 import { useCanEdit, useFileSessionStore } from "../../../store/fileSessionStore";
 import { useSystemNames } from "../../../store/browserRows";
 import { linkedSystems, selectionLanes, useGalaxyStore } from "../../../store/galaxyStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { deleteSystemsLabel } from "../../../lib/selectionCopy";
 import { msg } from "../../../lib/i18n";
@@ -87,7 +87,7 @@ export function SelectionView() {
 function SetForAllSection() {
   const t = useT();
   const selection = useEditorStore((s) => s.selection);
-  const gameData = useGameDataStore((s) => s.status === "ready");
+  const gameData = useGameDataStore(hasGameData);
   const canAssign = useCanEdit("create_systems");
   const bodies = useCanEdit("bodies");
   const flags = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "system"));

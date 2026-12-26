@@ -3,6 +3,7 @@ import type { EntityAddr } from "../../../generated/EntityAddr";
 import type { EntityKind } from "../../../generated/EntityKind";
 import type { EntityNode } from "../../../generated/EntityNode";
 import type { FieldSchema } from "../../../generated/FieldSchema";
+import type { MessageRef } from "../../../generated/MessageRef";
 import {
   capabilityFor,
   referenceText,
@@ -11,16 +12,21 @@ import {
   type ValueText,
 } from "../../../lib/entities";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
-import { messageText } from "../../../lib/i18n";
-import { useInspectorStore } from "../../../store/inspectorStore";
+import { messageText, msg } from "../../../lib/i18n";
+import { valueOf } from "../../../lib/read";
+import { labelled, useInspectorStore } from "../../../store/inspectorStore";
 import { useT } from "../../../store/languageStore";
+import { retryPage, usePage } from "../../../store/pages/usePage";
 import { FILTER_MIN, FilterField } from "../../parts";
+import { ReadLine } from "../../ReadLine";
 import { ChangedBadge, DrillLink, Empty, Properties, PropertyRow } from "../parts";
-import { useEntitySchema, useEntityView, useOpenEntity } from "./useEntity";
+import { useEntitySchema, useOpenEntity } from "./useEntity";
 
 interface DataRow {
   node: EntityNode;
   label: string;
+  /** What `label` words, where the schema names the field. */
+  message: MessageRef | null;
   field: FieldSchema | undefined;
   /** The kind this row's value names, from the schema or from the list it was drilled into. */
   reference: EntityKind | null;
@@ -51,6 +57,7 @@ function rowOf(
   return {
     node,
     label: labelOf(node, field),
+    message: field?.label ?? null,
     field,
     reference,
     text: node.value.kind === "scalar" ? node.value.text : String(node.value.count),
@@ -72,7 +79,7 @@ function ScalarCell({ row }: { row: DataRow }) {
       </span>
     );
   }
-  const label = t(ENTITY_MESSAGES.reference[reference], { id: shown.text });
+  const label = msg(ENTITY_MESSAGES.reference[reference], { id: shown.text });
   return (
     <DrillLink
       requires={capabilityFor(reference)}
@@ -96,7 +103,7 @@ function BlockCell({ row, parent }: { row: DataRow; parent: EntityAddr }) {
       onOpen={() =>
         open({
           ref: { kind: "nodelist", parent, path: row.node.path, of: row.reference },
-          label: row.label,
+          ...labelled(row.message ?? row.label),
         })
       }
     >
@@ -118,16 +125,22 @@ export function DataTab({
   path: readonly string[];
   listOf?: EntityKind | null;
 }) {
-  const { value: view, error } = useEntityView(addr, path);
+  const page = usePage("view", { addr, path });
+  const view = valueOf(page);
   const fields = useEntitySchema(addr.kind);
   const [query, setQuery] = useState("");
   const t = useT();
 
-  if (error !== undefined) {
-    return <Empty>{t(ENTITY_MESSAGES.unreadable[addr.kind], { error })}</Empty>;
-  }
-  if (view === undefined) {
-    return <Empty>{t(ENTITY_MESSAGES.reading[addr.kind])}</Empty>;
+  if (view === null) {
+    return (
+      <ReadLine
+        read={page}
+        waiting={t(ENTITY_MESSAGES.reading[addr.kind])}
+        failed={(error) => t(ENTITY_MESSAGES.unreadable[addr.kind], { error })}
+        className="muted ins-empty"
+        onRetry={retryPage("view", { addr, path })}
+      />
+    );
   }
 
   const rows = view.nodes.map((node) => rowOf(node, fields, listOf));

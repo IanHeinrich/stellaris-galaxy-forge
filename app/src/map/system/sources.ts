@@ -28,7 +28,12 @@ import type { SceneLayerId } from "../../lib/visual/layerIds";
 import { shownRoll, useDetailsStore } from "../../store/detailsStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { bodyScalesOf, systemRadiiOf, useGameDataStore } from "../../store/gameDataStore";
+import {
+  bodyScalesOf,
+  hasGameData,
+  systemRadiiOf,
+  useGameDataStore,
+} from "../../store/gameDataStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { subscribeOwnership } from "../../store/ownership";
 import { mapDetails, mapInputs, mapOwnership } from "../../store/preparedMap";
@@ -353,7 +358,7 @@ export function readSystemSources(id: number | null, subject: SubjectProvider): 
     countries: shown.countries,
     nodeName: (name: NameTemplate) => nodeNameIn(names, name),
     templateName: (named: { name: NameTemplate; name_key: string }) =>
-      templateNameIn(names, ready, resolve, named),
+      templateNameIn(names, hasGameData(data), resolve, named),
     countryName: galaxy.countryName,
     geometry: geometryAdapterFor(capabilities, id),
     lockedBodies,

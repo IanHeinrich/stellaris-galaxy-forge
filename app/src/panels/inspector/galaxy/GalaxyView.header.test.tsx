@@ -26,7 +26,7 @@ import {
 import { addHeaderField, DUPLICATE_KEY_TITLE, HEADER_KEY_NOTES, NAME_HINT } from "./header";
 import { mockedIpc } from "../../../test/ipc";
 import { until } from "../../../test/wait";
-import { ready } from "../../../lib/read";
+import { ready, WAITING } from "../../../lib/read";
 
 /** A header as a scenario writes one: a name, its shapes, and a key the file states twice. */
 const HEADER: HeaderField[] = [
@@ -314,8 +314,8 @@ describe("the game setup grid", () => {
 });
 
 describe("the shapes row", () => {
-  const box = (name: string, ticked: boolean) =>
-    `<input type="checkbox" aria-label="${name} shape"${ticked ? ' checked=""' : ""}/>`;
+  const box = (name: string, ticked: boolean, disabled = false) =>
+    `<input type="checkbox" aria-label="${name} shape"${disabled ? ' disabled=""' : ""}${ticked ? ' checked=""' : ""}/>`;
 
   it("ticks the game data's shapes the header lists and keeps them out of the raw list", async () => {
     await open("scenario");
@@ -332,6 +332,19 @@ describe("the shapes row", () => {
     expect(html).not.toContain(t(NO_SHAPES_HINT));
     expect(html).not.toContain('aria-label="supports_shape value"');
     expect(html).not.toContain('aria-label="Remove supports_shape"');
+  });
+
+  it("keeps every row, and lets none be ticked, while the game data's shapes are read again", async () => {
+    await open("scenario");
+    useGameDataStore.setState({
+      status: "ready",
+      galaxyShapes: WAITING,
+      heldLists: { galaxyShapes: ready(SHAPES) },
+    });
+    const html = galaxy();
+    expect(html).toContain(box("elliptical", true, true));
+    expect(html).toContain(box("ring", true, true));
+    expect(html).toContain(box("spiral_2", false, true));
   });
 
   it("marks a shape the header lists that the game data lacks", async () => {

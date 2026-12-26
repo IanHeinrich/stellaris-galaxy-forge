@@ -36,7 +36,7 @@ export interface StarPickerState {
   close(): void;
   setQuery(query: string): void;
   setGroup(group: string | null): void;
-  highlight(key: string): void;
+  highlight(key: string | null): void;
 }
 
 export const useStarPickerStore = create<StarPickerState>((set) => ({

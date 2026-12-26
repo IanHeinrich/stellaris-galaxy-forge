@@ -1,7 +1,7 @@
 import { bodyClassName } from "../../../../../lib/details/labels";
 import type { PlanetEditAdapter } from "../../../../../lib/details/picker";
 import {
-  DEFAULT_LANDSCAPE,
+  landscapeRow,
   landscapeRows,
   LANDSCAPE_TITLE,
   LANDSCAPES_NEED_GAME_DATA,
@@ -10,7 +10,7 @@ import {
 import { valueOf } from "../../../../../lib/read";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
-import { requestRegistry, useRegistry } from "../../../../../store/registryReads";
+import { requestRegistry, useRegistry, useShownRegistry } from "../../../../../store/registryReads";
 import { EditRow, PickerField } from "../../../../EditField";
 import { ReadNote } from "../../../../ReadLine";
 import { useUnread } from "./useUnread";
@@ -36,18 +36,20 @@ export function PlanetLandscapeField({
 }) {
   const t = useT();
   const read = useRegistry("planetLandscapes");
+  const find = valueOf(useShownRegistry("planetLandscapes", false));
   const names = useGameDataStore((s) => s.names);
-  const list = valueOf(read) ?? [];
-  const rows = landscapeRows(list, planetClass, bodyClassName(planetClass, names), current);
-  const shown = rows.find((row) => row.key === (current ?? DEFAULT_LANDSCAPE)) ?? rows[0];
-  const unread = useUnread(read, LANDSCAPES_NEED_GAME_DATA, "details.landscape.reading");
+  const className = bodyClassName(planetClass, names);
+  const shown = landscapeRow(find, planetClass, className, current);
+  const rows = landscapeRows(valueOf(read) ?? [], planetClass, className, current);
+  const clearable = current !== null;
+  const unread = useUnread(read, LANDSCAPES_NEED_GAME_DATA, "details.landscape.reading", clearable);
   return (
     <>
       <EditRow label={t("entity.landscape.label")}>
         <PickerField
           label={t("entity.landscape.label")}
           title={t(LANDSCAPE_TITLE)}
-          disabledReason={current === null ? unread : undefined}
+          disabledReason={unread}
           current={item(shown)}
           items={rows.map(item)}
           onPick={(key) => void edits.setLandscape(key, current)}

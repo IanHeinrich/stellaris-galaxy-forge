@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("react", async () => (await import("../../../test/hookHost")).hostedReact());
-vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
+vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact());
+vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import { useEntityStore } from "../../../store/entityStore";
-import { editResult } from "../../../store/fixture";
-import type { EntityAddr } from "../../../generated/EntityAddr";
+import { editResult } from "../fixture";
+import type { EntityAddr } from "../../generated/EntityAddr";
 import {
   empireSpecies,
   governmentView,
@@ -13,19 +12,14 @@ import {
   name,
   planetPage,
   speciesView,
-} from "../../../test/builders";
-import { hookHost } from "../../../test/hookHost";
-import { mockedIpc } from "../../../test/ipc";
-import { until } from "../../../test/wait";
-import {
-  useEmpireSpecies,
-  useGovernment,
-  useLeaders,
-  useMapKnowledge,
-  usePlanetPage,
-  useSpecies,
-  useStoredResources,
-} from "./useEntity";
+} from "../../test/builders";
+import { valueOf } from "../../lib/read";
+import { hookHost } from "../../test/hookHost";
+import { mockedIpc } from "../../test/ipc";
+import { until } from "../../test/wait";
+import type { AskOf, PageKind } from "./kinds";
+import { usePageStore } from "./pageStore";
+import { usePage } from "./usePage";
 
 const EMPIRE = 7;
 const energy = (amount: number) => [{ resource: "energy", amount }];
@@ -41,24 +35,29 @@ const known = (bodies_surveyed: number) => ({
   anomalies_waiting: 0,
 });
 
+/** The answer a page draws, null while there is none. */
+const useAnswer = <K extends PageKind>(kind: K, ask: AskOf<K>) => valueOf(usePage(kind, ask));
+const useKnowledge = (country: number, systems: number[] | null = null) =>
+  useAnswer("knowledge", { country, systems });
+
 const touch = (...touched_entities: EntityAddr[]) =>
-  useEntityStore.getState().noteEdit(editResult({ touched_entities }));
+  usePageStore.getState().noteEdit(editResult({ touched_entities }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  useEntityStore.getState().clear();
+  usePageStore.getState().clear();
 });
 
 describe.each([
-  ["stored resources", mockedIpc.getStoredResources, () => useStoredResources(EMPIRE), energy],
+  ["stored resources", mockedIpc.getStoredResources, () => useAnswer("stored", EMPIRE), energy],
   [
     "government",
     mockedIpc.getGovernment,
-    () => useGovernment(EMPIRE),
+    () => useAnswer("government", EMPIRE),
     (n: number) => governmentView({ civics: [`civic_${n}`] }),
   ],
-  ["leaders", mockedIpc.getLeaders, () => useLeaders(EMPIRE).value, scientist],
-  ["map knowledge", mockedIpc.getMapKnowledge, () => useMapKnowledge(EMPIRE).value, known],
+  ["leaders", mockedIpc.getLeaders, () => useAnswer("leaders", EMPIRE), scientist],
+  ["map knowledge", mockedIpc.getMapKnowledge, () => useKnowledge(EMPIRE), known],
 ] as const)("an empire's %s on its page", (_, spy, hook, answer) => {
   const command = spy as unknown as typeof mockedIpc.getLeaders;
   const reads = (n: number) => answer(n) as ReturnType<typeof scientist>;
@@ -66,7 +65,7 @@ describe.each([
   it("are read when it opens and again after an edit, undo or redo to that empire alone", async () => {
     const host = hookHost<unknown>(hook);
     command.mockResolvedValueOnce(reads(100));
-    expect(host.render()).toBeUndefined();
+    expect(host.render() ?? null).toBeNull();
     await until(() => expect(host.render()).toEqual(reads(100)));
 
     touch({ kind: "country", id: EMPIRE + 1 });
@@ -86,12 +85,12 @@ describe.each([
 
 describe("an empire's government", () => {
   it("is read again when the game data changes, which says what fits it", async () => {
-    const host = hookHost(() => useGovernment(EMPIRE));
+    const host = hookHost(() => useAnswer("government", EMPIRE));
     mockedIpc.getGovernment.mockResolvedValue(governmentView());
     host.render();
     await until(() => expect(host.render()).toEqual(governmentView()));
 
-    useEntityStore.getState().staleAllGovernments();
+    usePageStore.getState().noteGameData();
     expect(host.render()).toEqual(governmentView());
     expect(mockedIpc.getGovernment).toHaveBeenCalledTimes(2);
   });
@@ -102,20 +101,20 @@ describe("a species' pops", () => {
     [
       "on its own page",
       mockedIpc.getSpecies as unknown as typeof mockedIpc.getEmpireSpecies,
-      () => useSpecies(5).value?.pops,
+      () => useAnswer("species", 5)?.pops,
       (pops: number) => speciesView({ pops }) as never,
     ],
     [
       "on an empire's",
       mockedIpc.getEmpireSpecies,
-      () => useEmpireSpecies(EMPIRE)?.[0].pops,
+      () => useAnswer("empireSpecies", EMPIRE)?.[0].pops,
       (pops: number) => [empireSpecies({ pops })],
     ],
   ])("%s are read when it opens and again after an edit", async (_, command, hook, answer) => {
     mockedIpc.getSpeciesFace.mockResolvedValue(null);
     const host = hookHost(hook);
     command.mockResolvedValueOnce(answer(100));
-    expect(host.render()).toBeUndefined();
+    expect(host.render() ?? null).toBeNull();
     await until(() => expect(host.render()).toBe(100));
 
     command.mockResolvedValueOnce(answer(5));
@@ -128,7 +127,7 @@ describe("a species' pops", () => {
 
 describe("an empire's leaders", () => {
   it("are read again after an edit to a planet one is posted to, whose name their row shows", async () => {
-    const host = hookHost(() => useLeaders(EMPIRE).value);
+    const host = hookHost(() => useAnswer("leaders", EMPIRE));
     mockedIpc.getLeaders.mockResolvedValue(scientist(1));
     host.render();
     await until(() => expect(host.render()).toEqual(scientist(1)));
@@ -144,7 +143,7 @@ describe("an empire's leaders", () => {
 
 describe("an empire's map knowledge", () => {
   it("is read again after an edit to any system, whose bodies it counts", async () => {
-    const host = hookHost(() => useMapKnowledge(EMPIRE).value);
+    const host = hookHost(() => useKnowledge(EMPIRE));
     mockedIpc.getMapKnowledge.mockResolvedValue(known(1));
     host.render();
     await until(() => expect(host.render()).toEqual(known(1)));
@@ -159,7 +158,7 @@ describe("an empire's map knowledge", () => {
 
   it("of some systems never shows what was counted for others or another empire", async () => {
     let asked: [number, number[]] = [EMPIRE, [1, 2]];
-    const host = hookHost(() => useMapKnowledge(...asked).value);
+    const host = hookHost(() => useKnowledge(...asked));
     mockedIpc.getMapKnowledge.mockResolvedValueOnce(known(1));
     host.render();
     await until(() => expect(host.render()).toEqual(known(1)));
@@ -174,7 +173,7 @@ describe("an empire's map knowledge", () => {
       asked = next;
       n += 1;
       mockedIpc.getMapKnowledge.mockResolvedValueOnce(known(n));
-      expect(host.render()).toBeUndefined();
+      expect(host.render() ?? null).toBeNull();
       await until(() => expect(host.render()).toEqual(known(n)));
       expect(mockedIpc.getMapKnowledge).toHaveBeenLastCalledWith(...next);
     }
@@ -182,7 +181,7 @@ describe("an empire's map knowledge", () => {
 
   it("of some systems goes with an edit that gives their ids to others", async () => {
     const asked = [6];
-    const host = hookHost(() => useMapKnowledge(EMPIRE, asked).value);
+    const host = hookHost(() => useKnowledge(EMPIRE, asked));
     mockedIpc.getMapKnowledge.mockResolvedValueOnce(known(1));
     host.render();
     await until(() => expect(host.render()).toEqual(known(1)));
@@ -193,14 +192,14 @@ describe("an empire's map knowledge", () => {
       [7, 6],
     ];
     const delta = { systems: [], removed: [7], renumbered };
-    useEntityStore.getState().noteEdit(editResult({ delta }));
-    expect(host.render()).toBeUndefined();
+    usePageStore.getState().noteEdit(editResult({ delta }));
+    expect(host.render() ?? null).toBeNull();
     await until(() => expect(host.render()).toEqual(known(2)));
   });
 
   it("of some systems drops the answer for a selection already left", async () => {
     let asked = [1];
-    const host = hookHost(() => useMapKnowledge(EMPIRE, asked).value);
+    const host = hookHost(() => useKnowledge(EMPIRE, asked));
     let answer: (read: ReturnType<typeof known>) => void = () => undefined;
     mockedIpc.getMapKnowledge.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
     host.render();
@@ -211,14 +210,14 @@ describe("an empire's map knowledge", () => {
     answer(known(1));
     await Promise.resolve();
     expect(host.render()).toEqual(known(2));
-    expect(useEntityStore.getState().knowledge.size).toBe(1);
+    expect(usePageStore.getState().held.size).toBe(1);
   });
 });
 
 describe("a planet's page", () => {
   it("is read again after a survey that names only the empire, its undo and its redo", async () => {
     const page = (surveyors: number[]) => planetPage({ id: 3, surveyors });
-    const host = hookHost(() => usePlanetPage(3).value?.surveyors);
+    const host = hookHost(() => useAnswer("planet", 3)?.surveyors);
     mockedIpc.getPlanetPage.mockResolvedValueOnce(page([1]));
     host.render();
     await until(() => expect(host.render()).toEqual([1]));

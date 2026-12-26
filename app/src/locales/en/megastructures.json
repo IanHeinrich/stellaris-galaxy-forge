@@ -23,6 +23,7 @@
   "megastructures.unnamed_types": "Unnamed megastructures",
   "megastructures.finished": "Finished",
   "megastructures.stage_line": "Stage {index} of {count}: {short}",
+  "megastructures.stage_place": "Stage {index} of {count}",
   "megastructures.add_label": "Add {name}",
   "megastructures.add_stage_label": "Add {name}, stage {index} of {count}",
   "megastructures.owner_note": "It goes to the empire that owns the system.",

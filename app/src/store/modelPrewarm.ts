@@ -9,6 +9,7 @@ import { modelKeysOf, type ModelSources } from "../lib/megastructures/structures
 import { getTexture, onTextures, requestTextures, textureLoading } from "../lib/visual/textures";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
+import { latest } from "./reads";
 
 /** How long after both are in the first models are asked for: the galaxy map's own come first. */
 export const PREWARM_DELAY_MS = 1500;
@@ -27,8 +28,8 @@ interface Subject {
 
 /** What was last warmed, so a store change that leaves both as they were starts nothing. */
 let warmed: Subject | null = null;
-/** Bumped by each start, so the run it replaced stops at its next step. */
-let run = 0;
+/** Each start is a new run, and the one it replaced stops at its next step. */
+const runs = latest();
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -38,7 +39,7 @@ const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  */
 function settled(keys: readonly string[], mine: number): Promise<void> {
   const done = () =>
-    mine !== run || keys.every((key) => getTexture(key) !== undefined || !textureLoading(key));
+    !runs.is(mine) || keys.every((key) => getTexture(key) !== undefined || !textureLoading(key));
   if (done()) return Promise.resolve();
   return new Promise((resolve) => {
     const finish = () => {
@@ -84,11 +85,11 @@ function sameSubject(a: Subject | null, b: Subject | null): boolean {
 
 async function warm(mine: number, sources: ModelSources): Promise<void> {
   await pause(PREWARM_DELAY_MS);
-  if (mine !== run) return;
+  if (!runs.is(mine)) return;
   const uses = await ipc.getModelUses().catch(() => []);
-  if (mine !== run) return;
+  if (!runs.is(mine)) return;
   const keys = modelKeysOf(uses, sources);
-  for (let i = 0; i < keys.length && mine === run; i += PREWARM_BATCH) {
+  for (let i = 0; i < keys.length && runs.is(mine); i += PREWARM_BATCH) {
     const batch = keys.slice(i, i + PREWARM_BATCH);
     requestTextures(batch);
     await settled(batch, mine);
@@ -100,8 +101,8 @@ function follow(): void {
   const now = subject();
   if (sameSubject(now, warmed)) return;
   warmed = now;
-  run++;
-  if (now !== null) void warm(run, now.sources);
+  const mine = runs.next();
+  if (now !== null) void warm(mine, now.sources);
 }
 
 /** Warms the models of each document opened, once per document and game data. */
@@ -114,5 +115,5 @@ export function followModelPrewarm(): void {
 /** Forgets what was warmed and stops a run, for a test that starts afresh. */
 export function resetModelPrewarm(): void {
   warmed = null;
-  run++;
+  runs.next();
 }

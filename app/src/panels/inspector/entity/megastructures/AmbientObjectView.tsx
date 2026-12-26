@@ -1,7 +1,7 @@
 import {
-  ambientObjectName,
-  inGameLines,
+  AMBIENT_OBJECTS_NEED_GAME_DATA,
   ambientObjectsUnread,
+  inGameLines,
 } from "../../../../lib/megastructures/ambientObjectAdd";
 import { documentCapabilities } from "../../../../lib/capabilities";
 import {
@@ -17,10 +17,10 @@ import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useT } from "../../../../store/languageStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import type { Entry } from "../../../../store/inspectorStore";
-import { requestRegistry } from "../../../../store/registryReads";
+import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
+import { requestRegistry, useShownRegistry } from "../../../../store/registryReads";
 import { useSystemGeometry } from "../../../../store/systemGeometry";
 import { Icon } from "../../../parts";
-import { useAmbientObjectViews } from "../../../useAmbientObjectViews";
 import { Empty, LinkRow, Properties, PropertyRow } from "../../parts";
 import { useGeometryEdit } from "../../useGeometryEdit";
 import { RemovalAction } from "../RemovalAction";
@@ -63,14 +63,14 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
   const system = ref.kind === "ambient_object" ? ref.system : null;
   const id = ref.kind === "ambient_object" ? ref.id : null;
   const { frame } = useSystemGeometry(system);
-  const { read, problem } = useAmbientObjectViews();
-  const views = valueOf(read);
+  const ready = useGameDataStore(hasGameData);
+  const read = useShownRegistry("ambientObjects");
   const systemName = useGalaxyStore((s) => s.systemName);
   const t = useT();
   const removable = useFileSessionStore((s) => documentCapabilities(s).ambient_objects);
   const object = id === null ? undefined : placedAmbientObject(frame.details, id);
-  const view = object === undefined ? undefined : views?.get(object.kind);
-  const name = object === undefined ? entry.label : ambientObjectName(object.kind, views);
+  const view = object && valueOf(read)?.(({ key }) => key === object.kind);
+  const name = entry.label;
   const head = (
     <div className="ins-head">
       <span className="name">{name}</span>
@@ -91,7 +91,7 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
         {t("entity.ambient.in_system", { system: systemName(system) })}
       </div>
       {view?.portrait != null && <Icon className="ins-ambient-picture" keys={[view.portrait]} />}
-      {problem !== null && <div className="muted">{problem}</div>}
+      {!ready && <div className="muted">{t(AMBIENT_OBJECTS_NEED_GAME_DATA)}</div>}
       {read.kind === "failed" && (
         <ReadLine
           read={read}

@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReferenceVia } from "../../../../../generated/ReferenceVia";
 import type { ScriptRow } from "../../../../../generated/ScriptRow";
 import type { ScriptRowKind } from "../../../../../generated/ScriptRowKind";
 import type { ScriptSite } from "../../../../../generated/ScriptSite";
 import type { ScriptTiming } from "../../../../../generated/ScriptTiming";
 import type { MessageKey } from "../../../../../lib/i18n";
-import { useScriptsStore } from "../../../../../store/scriptsStore";
+import { valueOf } from "../../../../../lib/read";
+import { retryPage, usePage } from "../../../../../store/pages/usePage";
 import { useT } from "../../../../../store/languageStore";
 import { Twisty } from "../../../../Twisty";
 import { Chip, FILTER_MIN, FilterField } from "../../../../parts";
+import { ReadLine } from "../../../../ReadLine";
 import { Empty, MoreButton } from "../../../parts";
 import { ScriptActions } from "./scriptActions";
 import { groupRows, rowKey, summaryLine } from "./scriptRows";
@@ -178,22 +180,25 @@ function Row({ row }: { row: ScriptRow }) {
  */
 export function ScriptsTab({ system }: { system: number }) {
   const t = useT();
-  const request = useScriptsStore((s) => s.request);
-  const scripts = useScriptsStore((s) => s.scripts.get(system));
-  const missing = useScriptsStore((s) => s.missing.has(system));
-  const failed = useScriptsStore((s) => s.failed.get(system));
-  const version = useScriptsStore((s) => s.version);
+  const read = usePage("scripts", system);
+  const scripts = valueOf(read);
   const [query, setQuery] = useState("");
   const [uncapped, setUncapped] = useState<ReadonlySet<ScriptRowKind>>(new Set());
-
-  useEffect(() => request(system), [system, request, version]);
 
   const rows = useMemo(() => scripts?.rows ?? [], [scripts]);
   const grouped = useMemo(() => groupRows(rows, query, uncapped), [rows, query, uncapped]);
   return (
     <>
-      {scripts === undefined ? (
-        <Empty>{waitingText(missing, failed, t)}</Empty>
+      {read.kind !== "ready" ? (
+        <ReadLine
+          read={read}
+          waiting={t("system.scripts.reading")}
+          failed={(error) => t("system.scripts.failed", { error })}
+          className="muted ins-empty"
+          onRetry={retryPage("scripts", system)}
+        />
+      ) : scripts === null ? (
+        <Empty>{t("system.scripts.none_reach")}</Empty>
       ) : (
         <>
           {rows.length > FILTER_MIN && (
@@ -230,11 +235,4 @@ export function ScriptsTab({ system }: { system: number }) {
       <Empty>{t(SCRIPTS_LIMITS)}</Empty>
     </>
   );
-}
-
-/** What stands in for the rows: still reading, nothing to read, or why the reading failed. */
-function waitingText(missing: boolean, failed: string | undefined, t: Text): string {
-  if (failed !== undefined) return t("system.scripts.failed", { error: failed });
-  if (missing) return t("system.scripts.none_reach");
-  return t("system.scripts.reading");
 }

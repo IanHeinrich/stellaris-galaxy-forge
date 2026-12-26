@@ -1,9 +1,8 @@
-import { useClassRollsStore } from "./classRollsStore";
 import { useEmpirePrecursorStore } from "./empirePrecursorStore";
-import { useEntityStore } from "./entityStore";
 import { useFlagStore } from "./flagStore";
 import { useGeneratorStore } from "./generatorStore";
 import { useInspectorStore } from "./inspectorStore";
+import { usePageStore } from "./pages/pageStore";
 import { usePlanetDataStore } from "./planetDataStore";
 import { usePrepareStore } from "./prepareStore";
 import { FILE_SCOPED, PICKERS } from "./resetScopes.file";
@@ -30,16 +29,14 @@ export const DOCUMENT_SCOPED: readonly (() => void)[] = [
  * reloads or goes away.
  */
 export const GAME_DATA_SCOPED: readonly (() => void)[] = [
-  () => usePlanetDataStore.getState().clear(),
+  () => usePlanetDataStore.getState().noteGameData(),
   () => useGeneratorStore.getState().clear(),
   () => useSpecialPickerStore.getState().close(),
   () => useStarBuilderStore.getState().close(),
   () => useStarPickerStore.getState().close(),
-  () => useInspectorStore.getState().dropPages({ bodies: true }),
   () => useInspectorStore.getState().dropClassPicks(),
-  () => useClassRollsStore.getState().clear(),
   () => useFlagStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().dropReads(),
-  () => useEntityStore.getState().staleAllGovernments(),
+  () => usePageStore.getState().noteGameData(),
   ...PICKERS,
 ];

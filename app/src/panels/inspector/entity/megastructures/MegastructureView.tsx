@@ -10,10 +10,7 @@ import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
-import {
-  useMegastructureKind,
-  useMegastructureTypeField,
-} from "../../../../store/megastructureType";
+import { useMegastructureTypeField } from "../../../../store/megastructureType";
 import { Icon } from "../../../parts";
 import { Empty, LinkRow, Properties, PropertyRow } from "../../parts";
 import { ChildView } from "../ChildView";
@@ -37,21 +34,17 @@ function DeleteAction({ id, name }: { id: number; name: string }) {
 }
 
 /**
- * A save's megastructure: the generic entity view, titled by its type as it stands, its type and
- * its position where it has one, its deletion. The Type field replaces the Overview's Type row.
+ * A save's megastructure: the generic entity view, its type and its position where it has one, its deletion. The Type field replaces the Overview's Type row.
  */
 function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
   const tab = useInspectorStore((s) => s.tab);
   const removable = useFileSessionStore((s) => documentCapabilities(s).remove_megastructures);
-  const kind = useMegastructureKind(id);
-  const names = useGameDataStore((s) => s.names);
   const field = useMegastructureTypeField(id);
-  const titled = kind === undefined ? entry : { ...entry, label: megastructureName(kind, names) };
-  if (tab !== "overview") return <EntityView entry={titled} />;
+  if (tab !== "overview") return <EntityView entry={entry} />;
   return (
     <>
       <EntityView
-        entry={titled}
+        entry={entry}
         hidden={field === null ? undefined : [TYPE_FACT]}
         fields={
           <>
@@ -60,7 +53,7 @@ function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
           </>
         }
       />
-      {removable && <DeleteAction id={id} name={titled.label} />}
+      {removable && <DeleteAction id={id} name={entry.label} />}
     </>
   );
 }

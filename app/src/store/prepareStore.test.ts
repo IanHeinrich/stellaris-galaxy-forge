@@ -10,7 +10,7 @@ import { summaryLine } from "../lib/scenario/prepareCopy";
 import { stubPrefs } from "../test/prefs";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
-import { PREPARE_SETTLE_MS } from "./bindStores";
+import { PREPARE_SETTLE_MS } from "./follow/prepare";
 import { applyOp } from "./editorEdits";
 import { deferred, editor, openFixtureScenario } from "./editorFixture";
 import { editResult, historyEntry, OPEN_RESULT, SCENARIO_RESULT } from "./fixture";

@@ -17,9 +17,7 @@ import type { LanguagePick } from "../lib/i18n/languages";
 import { aboveModFolder, USER_DIR_REFUSED } from "../lib/userDir";
 import { setMapNameFont } from "../lib/visual/mapFont";
 import { clearTextures } from "../lib/visual/textures";
-import { NAMES_BATCH } from "./batching";
 import { useDetailsStore } from "./detailsStore";
-import { useScriptsStore } from "./scriptsStore";
 import {
   adopt,
   claimTail,
@@ -32,7 +30,13 @@ import {
   type Problem,
 } from "./gameDataStore.changes";
 import { documentActions, NO_DOCUMENT } from "./gameDataStore.document";
-import { forgetNames, nameActions } from "./gameDataStore.names";
+import {
+  forgetNames,
+  forgetTexts,
+  nameActions,
+  staleNamesIn,
+  staleTextsIn,
+} from "./gameDataStore.names";
 import { PREF_KEYS } from "./prefKeys";
 import { useLanguageStore } from "./languageStore";
 import { keyedReads, latest } from "./reads";
@@ -57,6 +61,8 @@ export type AutoLoad = "ask" | "on" | "off";
 export type Startup = "pending" | "setup" | "ready";
 
 export interface GameDataState extends LoadedRegistries, FirstUseRegistries {
+  /** Each list read on first use as it was before it went stale, for a page to show meanwhile. */
+  heldLists: Partial<FirstUseRegistries>;
   status: GameDataStatus;
   summary: GameDataSummary | null;
   /** Why the game data couldn't be loaded or unloaded. */
@@ -172,6 +178,7 @@ const UNLOADED = {
   texts: new Map<string, string>(),
   ...NO_REGISTRIES,
   ...UNREAD,
+  heldLists: {} as Partial<FirstUseRegistries>,
   scenarioOwners: null as ScenarioOwners | null,
   scenarioOwnersPending: false,
   scenarioBypasses: null as ScenarioBypasses | null,
@@ -184,6 +191,11 @@ const UNLOADED = {
   hotCount: 0,
 };
 
+/** Whether there is game data to answer from: loaded, or loaded before and being read again. */
+export function hasGameData({ status, summary }: GameDataState): boolean {
+  return status === "ready" || (status === "loading" && summary !== null);
+}
+
 export function loadedNow(): string {
   const { status, version } = useGameDataStore.getState();
   return `${status}/${version}`;
@@ -194,18 +206,6 @@ export function useLoadedNow(): string {
   return useGameDataStore((s) => `${s.status}/${s.version}`);
 }
 
-const textReads = keyedReads((keys: string[]) => ipc.getGameTexts(keys), {
-  scope: loadedNow,
-  batch: NAMES_BATCH,
-  answered(keys, resolved) {
-    const texts = new Map(useGameDataStore.getState().texts);
-    for (const key of keys) texts.set(key, resolved[key] ?? "");
-    useGameDataStore.setState({ texts });
-    noteRead("texts", keys);
-  },
-  failed: (keys, message) => noteUnread("texts", message, keys),
-});
-
 /** A reply that comes back after the game data changed is dropped, its field by then unread again. */
 const firstReads = keyedReads(([name]: FirstUse[]) => readFirstUse(name), {
   scope: loadedNow,
@@ -214,19 +214,16 @@ const firstReads = keyedReads(([name]: FirstUse[]) => readFirstUse(name), {
   failed: ([name], message) => useGameDataStore.setState({ [name]: failed(message) }),
 });
 
-function forgetTexts(): Map<string, string> {
-  textReads.clear();
-  return new Map();
-}
-
 /**
- * The fields game data that has just landed starts from, with the details and scripts read from
- * what it replaces dropped.
+ * The fields game data that has just landed starts from, with the details read from what it
+ * replaces to be read again. What that named stays shown until `renewWords` has the new words;
+ * what the core made up without any game data goes.
  */
 export function freshData(): Pick<GameDataState, "names" | "texts"> {
-  useDetailsStore.getState().clear();
-  useScriptsStore.getState().clear();
-  return { names: forgetNames(), texts: forgetTexts() };
+  const state = useGameDataStore.getState();
+  useDetailsStore.getState().invalidateAll();
+  if (!hasGameData(state)) return { names: forgetNames(), texts: forgetTexts() };
+  return { names: staleNamesIn(state.names), texts: staleTextsIn(state.texts) };
 }
 
 function unloaded(): typeof UNLOADED {
@@ -383,8 +380,7 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
     }
     clearTextures();
     void setMapNameFont(null);
-    useDetailsStore.getState().clear();
-    useScriptsStore.getState().clear();
+    useDetailsStore.getState().invalidateAll();
     await get().refreshSpecial();
     await get().refreshScenarioOwners();
   },
@@ -408,12 +404,6 @@ export const useGameDataStore = create<GameDataState>((set, get) => ({
 
   ...documentActions(set, get),
   ...nameActions(set, get),
-
-  async fetchTexts(keys) {
-    const { status, texts } = get();
-    if (status !== "ready") return;
-    await textReads.read(keys.filter((key) => key !== "" && !texts.has(key)));
-  },
 }));
 
 /**

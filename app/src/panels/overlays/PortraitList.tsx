@@ -36,8 +36,8 @@ export function PortraitList<T>({
   details?: (entry: T) => ReactNode;
   filterLabel: string;
   listLabel: string;
-  /** What the list says when nothing matches the filter. */
-  noMatch: string;
+  /** What the list says when nothing matches the filter; null for nothing, while it is read. */
+  noMatch: string | null;
   query: string;
   onQuery: (query: string) => void;
   onSelect: (entry: T) => void;
@@ -77,7 +77,7 @@ export function PortraitList<T>({
         tabIndex={0}
         onKeyDown={onKey}
       >
-        {entries.length === 0 && (
+        {entries.length === 0 && noMatch !== null && (
           <li className="muted" role="presentation">
             {noMatch}
           </li>

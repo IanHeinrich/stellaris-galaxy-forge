@@ -3,7 +3,7 @@ import { fallbackHighlight } from "./highlight";
 
 describe("fallbackHighlight", () => {
   it("keeps a highlighted row the list shows", () => {
-    expect(fallbackHighlight(["a", "b"], "b")).toBe(null);
+    expect(fallbackHighlight(["a", "b"], "b")).toBe("b");
   });
 
   it("moves to the first row off one it does not, or from none", () => {
@@ -11,7 +11,7 @@ describe("fallbackHighlight", () => {
     expect(fallbackHighlight(["a", "b"], null)).toBe("a");
   });
 
-  it("leaves the highlight alone on an empty list", () => {
+  it("highlights nothing on an empty list", () => {
     expect(fallbackHighlight([], "c")).toBe(null);
     expect(fallbackHighlight([], null)).toBe(null);
   });

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, type ComponentType, type ReactNode } from "react";
 import type { Bounds } from "../../../../generated/Bounds";
+import { NULL_ID } from "../../../../generated/constants";
 import type { DocumentKind } from "../../../../generated/DocumentKind";
 import type { ClassLoss } from "../../../../generated/ClassLoss";
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
@@ -11,6 +12,8 @@ import { hasRingCheckbox } from "../../../../lib/details/ring";
 import { ringValue } from "../../../../lib/details/scenarioValues";
 import { neverSpawns } from "../../../../lib/details/spawnFacts";
 import { COLONY_SIZE } from "../../../../lib/details/planetEdits";
+import { ENTITY_MESSAGES } from "../../../../lib/entityMessages";
+import type { Read } from "../../../../lib/read";
 import { documentCapabilities } from "../../../../lib/capabilities";
 import { bodyOrbit } from "../../../../lib/details/orbitIntent";
 import { hasLineOrbit } from "../../../../lib/details/orbitLines";
@@ -21,9 +24,11 @@ import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { canEnterSystem, useBodyShown, useSceneStore } from "../../../../store/sceneStore";
 import { useT } from "../../../../store/languageStore";
+import { usePage } from "../../../../store/pages/usePage";
 import { useSystemGeometry } from "../../../../store/systemGeometry";
 import { Chip } from "../../../parts";
 import { EditBlock, EditKey, EditRow, TextField, ToggleField } from "../../../EditField";
+import { ReadLine } from "../../../ReadLine";
 import { useNamed } from "../../../useNamed";
 import { Empty, Properties, PropertyRow } from "../../parts";
 import { StarRowIcon } from "../../../StarIcon";
@@ -329,7 +334,7 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
         ? { planetClass: summary.class, current: read.page.landscape }
         : null,
     ring: offers.ring ? summary.ring === true : null,
-    system: offers.move ? details.id : null,
+    system: offers.move && details.id !== NULL_ID ? details.id : null,
   };
   const editsAny =
     offers.deposits ||
@@ -407,16 +412,44 @@ function useListed(system: number, id: number): Listed {
   const reading = t("entity.body_page.reading_system");
   const gone = t("entity.body_page.body_gone");
   useEffect(() => {
-    request([system]);
+    if (system !== NULL_ID) request([system]);
   }, [system, request, version]);
   return useMemo(() => {
+    if (system === NULL_ID) return { waiting: gone, settled: true };
     if (details === undefined) {
       return { waiting: failed ?? reading, settled: failed !== undefined };
     }
     const summary = details.planets.find((p) => p.id === id);
     if (summary === undefined) return { waiting: gone, settled: true };
     return { details, summary };
-  }, [details, failed, id, reading, gone]);
+  }, [system, details, failed, id, reading, gone]);
+}
+
+/** The generic entity view of a save body whose page couldn't be read, under why it couldn't. */
+function RefusedBody({
+  entry,
+  id,
+  refused,
+  retry,
+}: {
+  entry: Entry;
+  id: number;
+  refused: Read<unknown>;
+  retry: () => void;
+}) {
+  const t = useT();
+  const view = usePage("view", { addr: { kind: "planet", id }, path: [] });
+  // The view says so itself where it couldn't be read either.
+  const line = view.kind !== "failed" && (
+    <ReadLine
+      read={refused}
+      waiting=""
+      failed={(error) => t(ENTITY_MESSAGES.unreadable.planet, { error })}
+      className="muted ins-empty"
+      onRetry={retry}
+    />
+  );
+  return <EntityView entry={entry} fields={line} />;
 }
 
 /**
@@ -439,6 +472,7 @@ export function BodyPage({
   const source = BODY_SOURCES[kind];
   const answer = source.useRead(system, id, listed);
   if ("generic" in answer) return <EntityView entry={entry} />;
+  if ("refused" in answer) return <RefusedBody entry={entry} id={id} {...answer} />;
   if ("waiting" in answer) {
     return (
       <>

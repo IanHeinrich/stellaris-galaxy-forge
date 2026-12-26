@@ -1,5 +1,6 @@
 import { bodyName } from "../../../../lib/details/labels";
 import { capabilityFor } from "../../../../lib/entities";
+import { msg } from "../../../../lib/i18n";
 import { sharedNames } from "../../../../lib/names";
 import { useCountryLabel } from "../../../../store/browserRows";
 import { useGameDataStore } from "../../../../store/gameDataStore";
@@ -62,7 +63,7 @@ export function PlanetColony({ read, offers }: PlanetSectionProps) {
           onOpen={() =>
             opener.open(
               { kind: "colony", id: colony.id },
-              t("entity.colony.colony_label", { id: String(colony.id) }),
+              msg("entity.colony.colony_label", { id: String(colony.id) }),
             )
           }
         >

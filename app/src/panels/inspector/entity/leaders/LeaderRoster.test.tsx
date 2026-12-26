@@ -20,7 +20,8 @@ import type { ParagonVersion } from "../../../../generated/ParagonVersion";
 import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
 import { bindStores } from "../../../../store/bindStores";
 import { useEditorStore } from "../../../../store/editorStore";
-import { useEntityStore } from "../../../../store/entityStore";
+import { pagesSettled, staleAsks } from "../../../../store/pages/pageFixture";
+import { usePageStore } from "../../../../store/pages/pageStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
@@ -85,7 +86,7 @@ function draw(): string {
   return drawnBy(() => renderToStaticMarkup(<Inspector />));
 }
 const stack = () => useInspectorStore.getState().stack;
-const settled = () => until(() => expect(useEntityStore.getState().pending.size).toBe(0));
+const settled = () => pagesSettled();
 
 /** An edit, undo or redo that leaves the save as `after` says, having touched `touched`. */
 function edited(after: () => void, touched: EntityAddr[]) {
@@ -106,7 +107,7 @@ const has = (home: LeaderView[], away: LeaderView[]) => () =>
 async function homePage(): Promise<string> {
   useInspectorStore.setState({ stack: [HOME_PAGE], tab: "overview" });
   draw();
-  useEntityStore.getState().requestLeaders(HOME.id);
+  usePageStore.getState().request("leaders", HOME.id);
   await settled();
   return draw();
 }
@@ -566,7 +567,7 @@ describe("a leader's Empire field", () => {
       until(() => {
         expect(stack()).toHaveLength(2);
         expect(stack()[1].ref).toEqual({ kind: "leader", country: id, id: ADA.id });
-        expect(useEntityStore.getState().staleLeaders.size).toBe(0);
+        expect(staleAsks("leaders")).toEqual([]);
       });
 
     mockedIpc.applyOp.mockImplementationOnce(moved);

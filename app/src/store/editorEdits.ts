@@ -14,12 +14,10 @@ import {
   type Renumbering,
 } from "../lib/renumber";
 import type { GalaxyLayerId } from "../lib/visual/layerIds";
-import { useClassRollsStore } from "./classRollsStore";
 import { useDetailsStore } from "./detailsStore";
 import { editsSettled, enqueue } from "./editQueue";
 import { selectSystems, useEditorStore } from "./editorStore";
 import { useEmpirePrecursorStore } from "./empirePrecursorStore";
-import { useEntityStore } from "./entityStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { linked, useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -28,8 +26,8 @@ import { useKnownProblemsStore } from "./knownProblemsStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { useOpCheckStore } from "./opCheckStore";
 import { latest } from "./reads";
+import { usePageStore } from "./pages/pageStore";
 import { useSceneStore } from "./sceneStore";
-import { useScriptsStore } from "./scriptsStore";
 import { symmetricOp, symmetricSeat } from "./symmetricEdits";
 import { useWatchlistStore } from "./watchlistStore";
 import { listing } from "../lib/details/listing";
@@ -58,12 +56,12 @@ export interface EditShown {
   select?(result: EditResult, held: ReadonlySet<number>): Selected | null;
 }
 
-/** How many restores have put another version in place of the open document. */
-let restores = 0;
+/** Each restore puts another version in place of the open document. */
+const restores = latest();
 
 /** Drops the edits still waiting: a restored version takes the place of what they were asked on. */
 export function dropWaitingEdits(): void {
-  restores++;
+  restores.next();
 }
 
 /**
@@ -71,14 +69,14 @@ export function dropWaitingEdits(): void {
  * replaced the document it was asked on first, where an id may be another thing's, and says so.
  */
 function inDocument<T>(run: () => Promise<T>): Promise<T | null> {
-  const mine = restores;
+  const mine = restores.current();
   let left = false;
   const unsubscribe = useFileSessionStore.subscribe((state, before) => {
     left ||= before.status === "ready" && state.status !== "ready";
   });
   return enqueue(async () => {
     unsubscribe();
-    if (!left && mine === restores) return run();
+    if (!left && restores.is(mine)) return run();
     useFileSessionStore.getState().setNotice(t("status.edit_dropped"));
     return null;
   });
@@ -97,13 +95,12 @@ function applyEdit(result: EditResult): void {
   noteEdit({ issues, dirty, title, meta });
   useEditorStore.setState({ history: result.history });
   const touched = touchedSystems(result);
-  useScriptsStore.getState().invalidate([...touched]);
-  if (redated) useEntityStore.getState().invalidateAll();
-  else useEntityStore.getState().noteEdit(result);
   useEmpirePrecursorStore.getState().noteEdit(result);
   const before = useEditorStore.getState().selection;
   const pairs = renumbering(result.delta);
   if (pairs.length > 0) followRenumbering(pairs);
+  // After the pages follow the renumbering, so what is read again is asked for by the new ids.
+  usePageStore.getState().noteEdit(result, redated);
   const { selection, selectedLane } = useEditorStore.getState();
   const kept = selection.filter((id) => systems().has(id));
   // Only a single selection re-reads anything; a lane or the galaxy follows galaxyStore's version.
@@ -118,7 +115,6 @@ function applyEdit(result: EditResult): void {
   // An edit of what a scenario system's effect block places leaves its rolled bodies as they were.
   if (result.details_stale.length > 0 && result.keeps_bodies !== true) {
     useInspectorStore.getState().dropPages({ bodies: restaled(result.details_stale, pairs) });
-    useClassRollsStore.getState().forget(result.details_stale);
     useInspectorStore.getState().dropClassPicks(result.details_stale);
   }
   if (stale) void selectSystems(kept, false);
@@ -152,7 +148,6 @@ function followRenumbering(pairs: Renumbering): void {
     tracked.id = tracked.id === null ? null : renumberedId(pairs, tracked.id);
   useInspectorStore.getState().renumber(pairs);
   useInspectorStore.getState().dropClassPicks();
-  useClassRollsStore.getState().clear();
   useWatchlistStore.getState().renumber(pairs);
 }
 
