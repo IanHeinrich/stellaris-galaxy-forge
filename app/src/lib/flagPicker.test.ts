@@ -28,6 +28,7 @@ const at = {
   query: "",
   chip: "All" as const,
   regions: new Map([["precursor_1", 0]]),
+  systems: null,
   groups: groupsByName(
     new Map<FlagGroupKind, string[]>([
       ["precursor_regions", ["precursor_1"]],
@@ -131,5 +132,20 @@ describe("the flag picker's chips", () => {
       name: "Giga",
     });
     expect(chipGroup("All")).toBeNull();
+  });
+
+  it("count the systems with a system's flag, none of them for a flag of anything else", () => {
+    const systems = new Map([["guardian", 4]]);
+    const rows = [row("guardian"), row("precursor_1")];
+    const counts = (of: Map<string, number> | null) =>
+      flagPickRows("system", rows, { ...at, systems: of }).map((each) => [each.name, each.systems]);
+    expect(counts(systems)).toEqual([
+      ["guardian", 4],
+      ["precursor_1", 0],
+    ]);
+    expect(counts(null)).toEqual([
+      ["guardian", null],
+      ["precursor_1", null],
+    ]);
   });
 });

@@ -11,8 +11,8 @@ import {
   type FlagGroupKind,
   type FlagPickRow,
 } from "../../../lib/flagPicker";
-import { flagReadCard, heldByAll } from "../../../lib/gameFlags";
-import { t } from "../../../lib/i18n";
+import { flagReadCard, heldByAll, systemsPerFlag } from "../../../lib/gameFlags";
+import { msg, t, type MessageKey } from "../../../lib/i18n";
 import { valueOf } from "../../../lib/read";
 import { regionIndex } from "../../../lib/empires/precursors";
 import { toCss } from "../../../lib/visual/color";
@@ -25,6 +25,7 @@ import {
   type FlagPickTarget,
 } from "../../../store/pickers/flagPickerStore";
 import { flagKey, useFlagStore } from "../../../store/flagStore";
+import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useOpCheck } from "../../useOpCheck";
 import type { CardItem } from "../HoverCard";
@@ -64,14 +65,19 @@ function useFlagRows(choices: FlagRow[] | null, target: FlagPickTarget): FlagPic
     useOpCheck(probes.remove, system),
   );
   const regions = useMemo(() => regionIndex(defs), [defs]);
+  const systems = useGalaxyStore((s) => s.systems);
+  const counts = useMemo(
+    () => (target.level === "system" ? systemsPerFlag(systems.values()) : null),
+    [target.level, systems],
+  );
   const holders = choosesOnly(target) ? null : target.holders;
   const held = useMemo(() => new Set(holders === null ? [] : heldByAll(holders)), [holders]);
   const groups = valueOf(grouped) ?? NO_GROUPS;
   return useTextMemo(() => {
-    const at = { held, query, chip, regions, groups, freeRefusal };
+    const at = { held, query, chip, regions, systems: counts, groups, freeRefusal };
     const rows = flagPickRows(target.level, choices, at);
     return choices === null && rows.length === 0 ? null : rows;
-  }, [choices, target.level, held, query, chip, regions, groups, freeRefusal]);
+  }, [choices, target.level, held, query, chip, regions, counts, groups, freeRefusal]);
 }
 
 /** The chips, one to a group once the catalogue's are read. */
@@ -96,6 +102,20 @@ function useGroupReads(): PickerRead[] {
   return [{ read, waiting: null, retry }];
 }
 
+/** `card` with how many systems have the flag of `row` before what it does, and where it is from after. */
+function withPlaces(card: CardItem, { systems, from }: FlagPickRow): CardItem {
+  const line = (what: MessageKey, names: string) =>
+    t("edits.flag_card.effect_line", { what: msg(what), names });
+  return {
+    ...card,
+    effects: [
+      ...(systems === null ? [] : [line("edits.flag_card.on", t("counts.system", { n: systems }))]),
+      ...card.effects,
+      ...(from === "" ? [] : [line("edits.flag_card.from", from)]),
+    ],
+  };
+}
+
 /** The card of the row described: what the catalogue read of its flag, once it has. */
 function useFlagCard(row: FlagPickRow | undefined): CardItem | undefined {
   const asked = row === undefined || row.free ? null : row;
@@ -110,9 +130,9 @@ function useFlagCard(row: FlagPickRow | undefined): CardItem | undefined {
   }, [requestView, level, name]);
   if (row === undefined) return undefined;
   if (asked === null || view === undefined) {
-    return { label: row.name, category: row.label ?? undefined, effects: [] };
+    return withPlaces({ label: row.name, category: row.label ?? undefined, effects: [] }, row);
   }
-  return flagReadCard(row.name, view);
+  return withPlaces(flagReadCard(row.name, view), row);
 }
 
 /** A row, its button saying Add or, where `paint`, Paint. */
@@ -124,6 +144,7 @@ function flagItem(row: FlagPickRow, paint = false): PickerItem {
       ? t(paint ? "flags.picker.paint_new" : "flags.picker.add_new", { name: row.name })
       : row.name,
     mono: !row.free,
+    tags: row.systems ? [t("counts.system", { n: row.systems })] : [],
     effects: [],
     description: null,
     line: <span className="muted">{row.line}</span>,
@@ -146,11 +167,12 @@ function flagItem(row: FlagPickRow, paint = false): PickerItem {
   };
 }
 
-type FlagPickerKind = PickerKind<FlagPickRow, FlagChip, FlagRow, undefined, FlagPickTarget>;
+type FlagPickerKind = PickerKind<FlagPickRow, FlagChip, FlagRow, FlagPickTarget>;
 
 /** The Add flag picker: search, the catalogue's groups as chips, and any name typed. */
 export const FLAG_PICKER: FlagPickerKind = {
   store: useFlagPickerStore,
+  window: "stay",
   words: {
     name: "flags.picker.name",
     searchName: "flags.picker.search_name",
@@ -166,8 +188,6 @@ export const FLAG_PICKER: FlagPickerKind = {
   },
   chips: useFlagChips,
   idPrefix: (target) => `flag-pick-${target.key}`,
-  useIsOpen: (target) => useFlagPickerStore((s) => s.target?.key === target.key),
-  open: (target) => useFlagPickerStore.getState().open(target),
   useRows: useFlagRows,
   sections: (rows) => flagSections(rows),
   item: flagItem,
@@ -183,9 +203,11 @@ export const FLAG_PICKER: FlagPickerKind = {
  */
 export const FLAG_CHOICE_PICKER: FlagPickerKind = {
   ...FLAG_PICKER,
+  window: "one",
   words: {
     ...FLAG_PICKER.words,
     name: "flags.picker.paint_name",
+    act: "flags.picker.use",
     opener: {
       label: "flags.picker.paint_opener_label",
       title: "flags.picker.paint_opener_title",

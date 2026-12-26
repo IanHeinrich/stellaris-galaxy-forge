@@ -16,29 +16,30 @@ section shows the district capacity they add up to. A blocked deposit
 shows a blocker mark, the tech and resources needed to clear it, and
 how long clearing takes.
 
-Remove a deposit with the ✕ on its row. To add one, click Add deposit
-under the deposits. It lists every deposit type except blockers, which
-have a list of their own. The ones the game places on that body come
-first, under "Usual for this planet". Type to search by name, resource
-or category, or pick a category button. Special holds the deposits only
-events place. Orbital deposits of one resource, such as +1 to +10
-Energy, share a row: click an amount to add that one.
+Remove a deposit or blocker with the ✕ on its row. To add one, click Add
+deposit or blocker. A window opens with every type. The deposits the
+game places on that body come first, under "Usual for this planet", and
+the blockers come last. Type to search by name, resource or effect, or
+pick a group on the left. Special holds the deposits only events place.
+Orbital deposits of one resource, such as +1 to +10 Energy, share a row:
+click an amount to add that one.
 
-![The Add deposit list open, with its search box, category buttons and the deposits usual for this planet](../images/system/deposit-picker.png)
+![The window that adds deposits and blockers, with its search box, groups and the deposits usual for this planet](../images/system/deposit-picker.png)
 
-To add a blocker, click Add blocker under the Blockers heading. The
-heading shows even when the body has none. Its buttons pick the blockers
-a tech clears, the ones that need no tech or can't be cleared, and
-Special for blockers that do more than take away districts.
+The Blockers groups pick every blocker, the ones that need no tech, the
+ones that can't be cleared, or Special for blockers that do more than
+take away districts. The Cleared by groups pick the blockers a tech
+clears.
 
-Both lists stay open until you click Done or press <kbd>Esc</kbd>.
+The window stays open until you click Done or press <kbd>Esc</kbd>, so you
+can add several.
 
 If you remove a deposit under a mining or research station, the station
 stays in the game and still costs about 1 energy a month.
 
-The bottom of the deposit, blocker, modifier and archaeological site
-lists shows the game's description of the row you hover over. Without
-the pointer on a row, it describes the row the arrow keys are on.
+The right of the window shows everything the selected row does, and the
+game's description of it. Click a row or use the arrow keys to select it,
+and press <kbd>Enter</kbd> to add it.
 
 ## Change deposits on a colony
 
@@ -67,8 +68,8 @@ days are left. Remove one with the ✕ on its row.
 
 To add one, click Add modifier under the list. It lists the modifiers
 that act on a planet, its pops or its jobs. Search by name or effect, or
-pick a button: Features, Terraforming, Positive, Negative or Other. Pick
-Permanent or a number of days, then click Add. A timed modifier ends in
+pick a group: Features, Terraforming, Positive, Negative or Other. Pick
+Permanent or a number of days on the right, then click Add. A timed modifier ends in
 the game after that many days. Adding or removing a timed modifier does
 what the console's `add_modifier` and `remove_modifier` do. A planet
 feature also has a line of its own, which is added and removed with it.
@@ -156,10 +157,11 @@ In a Stellaris 4.x save, the Anomaly section shows the anomaly on a
 planet, moon or star: its name, which empires have found it, and the
 game's description of it. Remove it with the ✕ on its row. When the
 body has none, click Add anomaly to list the anomalies you can add.
-Search by name, or pick a level button. The ones that can turn up on that body come first,
-under "Usual for this planet". Some only turn up on stars, such as the
-ones around pulsars and black holes. A body holds one anomaly, so the
-list closes after you add one.
+Search by name or description, or pick a group of levels. The ones that
+can turn up on that body come first, under "Usual for this planet". Some
+only turn up on stars, such as the ones around pulsars and black holes.
+Select one and click Add anomaly. A body holds one anomaly, so the window
+closes after you add one.
 
 If you have surveyed the planet, the added anomaly shows in the game
 right away, ready for a science ship to research. If you haven't, it turns up
@@ -181,7 +183,8 @@ If a science ship is excavating it, the ship stops on the game's first
 day and waits in orbit.
 
 On a planet without a site, click Add archaeological site. Search by
-name, or pick Found by surveys or Event only. A planet holds one site,
-so the list closes after you add one. Sites that run a script when the game
+name or description, or pick Found by surveys or Event only. Select one
+and click Add site. A planet holds one site, so the window closes after
+you add one. Sites that run a script when the game
 creates them, such as Ruined Station and The Library, aren't listed,
 because the game wouldn't run that script for an added site.

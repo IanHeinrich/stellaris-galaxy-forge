@@ -20,6 +20,7 @@ import { SystemFlags } from "./SystemFlags";
 import { described } from "../../../test/builders";
 import { useFlagPickerStore } from "../../../store/pickers/flagPickerStore";
 import { PickerOpener } from "../entity/picker/PickerMenu";
+import { PickerWindows } from "../../../test/pickerWindows";
 import { WAITING, failed } from "../../../lib/read";
 
 bindStores();
@@ -69,9 +70,9 @@ describe("a Flags block", () => {
     country();
     (lastDrawn(({ type }) => type === PickerOpener, "the opener").onOpen as () => void)();
     useFlagPickerStore.setState({ choices });
-    expect(country()).not.toContain("Add “");
+    expect(renderToStaticMarkup(<PickerWindows />)).not.toContain("Add “");
     useFlagPickerStore.setState({ query: "my_flag" });
-    const html = country();
+    const html = renderToStaticMarkup(<PickerWindows />);
     expect(html).toContain("Add “my_flag”");
     expect(html).toContain(said);
     expect(html).not.toContain("Nothing in your game sets or tests it");

@@ -106,11 +106,15 @@ export interface SpeciesTraitPickRow extends PickRow {
   view: SpeciesTraitView;
   /** What stands under its name: what it does, else its kind. */
   effects: string[];
-  /** What the card lists: every trait it excludes. */
-  facts: string[];
+  /** The traits it excludes; `null` for none. */
+  excludes: string | null;
+  /** The trait points it takes or gives; `null` for a free one. */
+  cost: string | null;
+  /** The species has it. */
+  held: boolean;
 }
 
-/** Every trait the game lists that `species` lacks, by name. */
+/** Every trait the game lists, by name. */
 export function speciesTraitPickRows(
   defs: readonly SpeciesTraitView[],
   species: Pick<SpeciesView, "class" | "portrait" | "traits">,
@@ -118,7 +122,7 @@ export function speciesTraitPickRows(
   const views: TraitViews = new Map(defs.map((view) => [view.key, view]));
   const has = new Set(species.traits);
   const rows = defs
-    .filter((view) => !view.hidden && !has.has(view.key))
+    .filter((view) => !view.hidden)
     .map((view): SpeciesTraitPickRow => {
       const does = view.effects.flatMap(({ lines }) => lines.map(plainGameText));
       const excluded = view.opposites.map((key) => views.get(key)?.name ?? traitWords(key));
@@ -131,7 +135,9 @@ export function speciesTraitPickRows(
           !view.barred_classes.includes(species.class) ||
           view.portraits.includes(species.portrait),
         effects: does.length === 0 ? [t(SPECIES_TRAIT_KINDS[view.kind])] : does,
-        facts: excluded.length === 0 ? [] : [t("entity.trait_picker.excludes", { names })],
+        excludes: excluded.length === 0 ? null : t("entity.trait_picker.excludes", { names }),
+        cost: !view.cost ? null : t("entity.species_picker.points", { n: view.cost }),
+        held: has.has(view.key),
         search: searchText([view.name, view.key, ...does]),
       };
     });

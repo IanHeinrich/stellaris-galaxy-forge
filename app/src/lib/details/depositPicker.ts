@@ -1,12 +1,13 @@
 /**
- * The deposit picker on a planet's page: one row per deposit family, the chips that narrow the
- * rows to a category, and the search that narrows them further.
+ * The picker of deposits and blockers: one row per deposit family, the chips that narrow the rows to
+ * a category, and the search that narrows them further.
  */
 import type { DepositCategory } from "../../generated/DepositCategory";
 import type { DepositChoice } from "../../generated/DepositChoice";
 import type { DepositTypeView } from "../../generated/DepositTypeView";
 import {
   byLabel,
+  chipLabel,
   COMMON_CHIPS,
   EVERYTHING_ELSE,
   messageChip,
@@ -22,18 +23,15 @@ import { t } from "../i18n";
 import { formatAmount } from "./resources";
 import { effectText } from "./planetEdits";
 
-/** What a picker adds: any deposit but a blocker, or a blocker. */
-export type PickerMode = "deposits" | "blockers";
-
 /**
- * A chip above the rows: every row, the rows the roll could place here, or one category. The
- * blocker picker's chips are the techs that clear its blockers, as `tech:<key>`, `NoTech` and
- * `Uncleared`, and `Special`.
+ * A chip that narrows the rows: every row, the rows the roll could place here, one category, or a
+ * blocker's own, the techs that clear one as `tech:<key>`.
  */
-export type DepositChip = CommonChip | DepositCategory | "NoTech" | "Uncleared" | `tech:${string}`;
+export type DepositChip =
+  CommonChip | DepositCategory | "NoTech" | "Uncleared" | "SpecialBlockers" | `tech:${string}`;
 
-/** The chips the deposit picker shows, in order, each with its label. */
-export const DEPOSIT_CHIPS: readonly ChipItem<DepositChip>[] = [
+/** The chips every list of deposits has, in order, each with its label. */
+const CATEGORY_CHIPS: readonly ChipItem<DepositChip>[] = [
   ...COMMON_CHIPS,
   messageChip("Energy", "details.deposit.chip_energy"),
   messageChip("Minerals", "details.deposit.chip_minerals"),
@@ -71,8 +69,8 @@ export interface DepositRow {
   /** Its first type's category that is not Special, else Special. */
   category: DepositCategory;
   /**
-   * The Special chip keeps it: a type no roll places, or a blocker that does more, or other, than
-   * take away districts of every kind.
+   * A type no roll places, or a blocker that does more, or other, than take away districts of every
+   * kind.
    */
   special: boolean;
   /**
@@ -132,15 +130,13 @@ function familyEffects(view: DepositTypeView | undefined): string[] {
   return [t("details.deposit.per_month", { names: yieldNames(view.yields.map((y) => y.name)) })];
 }
 
-/** The offered types `mode` adds as rows, one per family, by name; a family's types by amount. */
+/** The offered types as rows, one per family, by name; a family's types by amount. */
 export function depositRows(
   choices: readonly DepositChoice[],
   views: ReadonlyMap<string, DepositTypeView>,
-  mode: PickerMode,
 ): DepositRow[] {
   const families = new Map<string, DepositChoice[]>();
-  const wanted = choices.filter((c) => (c.category === "Blockers") === (mode === "blockers"));
-  for (const choice of wanted) {
+  for (const choice of choices) {
     const members = families.get(choice.family);
     if (members === undefined) families.set(choice.family, [choice]);
     else members.push(choice);
@@ -194,45 +190,61 @@ function plainBlock(view: DepositTypeView | undefined): boolean {
   );
 }
 
-/** The drop-down that holds the blocker picker's techs. */
-export const CLEARED_BY: ChipMenu<DepositChip> = {
+const isBlocker = (row: DepositRow) => row.category === "Blockers";
+
+/** The headings the blockers' chips stand under: every blocker by kind, then the techs that clear them. */
+const BLOCKERS: ChipMenu<DepositChip> = {
+  label: "details.deposit.blockers",
+  any: messageChip("All", "details.picker.chip_all"),
+};
+const CLEARED_BY: ChipMenu<DepositChip> = {
   label: "details.deposit.cleared_by",
   any: messageChip("All", "details.deposit.any_technology"),
 };
 
 /**
- * The blocker picker's chips: All, Usual here, one per tech that clears a blocker by its name, in
- * the Cleared by drop-down, then No tech needed, Can't be cleared and Special where a blocker is so.
+ * The chips for `rows`: the categories, then where some row is a blocker, All blockers and No tech
+ * needed, Can't be cleared and Special where a blocker is so, and one per tech that clears a blocker
+ * by its name.
  */
-export function blockerChips(rows: readonly DepositRow[]): ChipItem<DepositChip>[] {
+export function depositChips(rows: readonly DepositRow[]): ChipItem<DepositChip>[] {
+  const blockers = rows.filter(isBlocker);
+  if (blockers.length === 0) return [...CATEGORY_CHIPS];
   const techs = new Map<string, string>();
-  for (const row of rows) for (const tech of row.clearedBy ?? []) techs.set(tech.key, tech.name);
-  const byName = [...techs].sort((a, b) => a[1].localeCompare(b[1]));
-  const some = (test: (row: DepositRow) => boolean) => rows.some(test);
-  return [
-    ...COMMON_CHIPS,
-    ...byName.map(([key, name]): ChipItem<DepositChip> => ({
-      chip: `tech:${key}`,
-      text: name,
-      menu: CLEARED_BY,
-    })),
-    ...(some((r) => r.clearedBy?.length === 0)
-      ? [messageChip<DepositChip>("NoTech", "details.deposit.no_tech")]
-      : []),
-    ...(some((r) => r.clearedBy === null)
-      ? [messageChip<DepositChip>("Uncleared", "details.deposit.uncleared")]
-      : []),
-    ...(some((r) => r.special)
-      ? [messageChip<DepositChip>("Special", "details.deposit.chip_special")]
-      : []),
+  for (const row of blockers) {
+    for (const tech of row.clearedBy ?? []) techs.set(tech.key, tech.name);
+  }
+  const own = [
+    messageChip<DepositChip>("Blockers", "details.deposit.all_blockers", BLOCKERS),
+    messageChip<DepositChip>("NoTech", "details.deposit.no_tech", BLOCKERS),
+    messageChip<DepositChip>("Uncleared", "details.deposit.uncleared", BLOCKERS),
+    messageChip<DepositChip>("SpecialBlockers", "details.deposit.chip_special", BLOCKERS),
   ];
+  return [
+    ...CATEGORY_CHIPS,
+    ...own.filter(({ chip }) => blockers.some((row) => kept(row, chip))),
+    ...[...techs]
+      .sort((a, b) => a[1].localeCompare(b[1]))
+      .map(([key, name]): ChipItem<DepositChip> => ({
+        chip: `tech:${key}`,
+        text: name,
+        menu: CLEARED_BY,
+      })),
+  ];
+}
+
+/** What kind of deposit `row` is, as its card says it. */
+export function depositCategory({ category }: DepositRow): string {
+  return category === "Blockers"
+    ? t("details.deposit.blocker")
+    : chipLabel(CATEGORY_CHIPS, category);
 }
 
 /** Whether `row` stays under `chip`, one of the deposit picker's own. */
 function kept(row: DepositRow, chip: DepositChip): boolean {
-  if (chip === "Special") return row.special;
+  if (chip === "SpecialBlockers") return isBlocker(row) && row.special;
   if (chip === "NoTech") return row.clearedBy?.length === 0;
-  if (chip === "Uncleared") return row.category === "Blockers" && row.clearedBy === null;
+  if (chip === "Uncleared") return isBlocker(row) && row.clearedBy === null;
   if (chip.startsWith("tech:")) {
     const tech = chip.slice("tech:".length);
     return row.clearedBy?.some((each) => each.key === tech) === true;
@@ -241,15 +253,23 @@ function kept(row: DepositRow, chip: DepositChip): boolean {
 }
 
 /**
- * The rows `chip` and `query` leave, as the list shows them: under All, those the roll could place
- * here first, then everything else, which keeps its heading when none is usual.
+ * The rows `chip` and `query` leave, as the list shows them: under All, the deposits the roll could
+ * place here first, then every other, which keep their heading when none is usual, then the
+ * blockers, the usual ones first.
  */
 export function depositSections(
   rows: readonly DepositRow[],
   chip: DepositChip,
   query: string,
 ): PickerSection<DepositRow>[] {
-  return pickerSections(rows, chip, query, kept, t(EVERYTHING_ELSE));
+  const sections = (of: readonly DepositRow[]) =>
+    pickerSections(of, chip, query, kept, t(EVERYTHING_ELSE));
+  if (chip !== "All" && chip !== "Usual") return sections(rows);
+  const blockers = sections(rows.filter(isBlocker)).flatMap((section) => section.rows);
+  return [
+    ...sections(rows.filter((row) => !isBlocker(row))),
+    ...(blockers.length === 0 ? [] : [{ title: t(BLOCKERS.label), rows: blockers }]),
+  ];
 }
 
 /** The line that confirms an add: "Added +3 Energy", or "Added Rich Mountains". */
@@ -257,6 +277,11 @@ export function addedLine(row: DepositRow, amount: DepositAmount): string {
   return amount.amount === null
     ? t("details.deposit.added", { name: row.label })
     : t("details.deposit.added_amount", { amount: signed(amount.amount), name: row.label });
+}
+
+/** What a run of adds calls one of them: "+3 Energy", or "Rich Mountains". */
+export function addedName(row: DepositRow, amount: DepositAmount): string {
+  return amount.amount === null ? row.label : `${signed(amount.amount)} ${row.label}`;
 }
 
 /** An amount button's text. */

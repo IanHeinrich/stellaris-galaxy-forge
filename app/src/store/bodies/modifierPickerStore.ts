@@ -21,6 +21,7 @@ export const useModifierPickerStore = create<ModifierPickerState>((set, get) => 
   ...pickerSlice<ModifierChip, ModifierChoice>(set, get, {
     keyOf: () => "",
     read: () => registry("modifierChoices"),
+    addsOnce: true,
   }),
   days: null,
 
@@ -33,7 +34,7 @@ export const useModifierPickerStore = create<ModifierPickerState>((set, get) => 
     if (target === null) return;
     const days = target.edits.timedModifiers ? get().days : null;
     if ((await target.edits.addModifier(row.choice, days)) && stillOn(get(), target)) {
-      get().say(addedModifierLine(row, days));
+      get().say(addedModifierLine(row, days), row.label);
     }
   },
 }));

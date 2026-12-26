@@ -24,7 +24,7 @@ surveyed it are on [Surveys and map knowledge](../edit/surveys.md).
   { n: 3, box: [8, 255, 330, 22], label: 'The system it is in' },
   { n: 4, box: [8, 298, 330, 70], label: 'Orbit radius and angle' },
   { n: 5, box: [8, 388, 330, 340], label: 'Deposits and blockers' },
-  { n: 6, box: [10, 736, 110, 24], label: 'Add deposit…' }
+  { n: 6, box: [10, 736, 110, 24], label: 'Add deposit or blocker…' }
 ]">
 
 ![The page of the planet Baloryz, with its Name, Size, Class, Model, Ring, Orbit and Deposits](../images/system/planet-page.png)

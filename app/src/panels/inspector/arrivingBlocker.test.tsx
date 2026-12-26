@@ -38,7 +38,7 @@ function listed(html: string): [deposits: string, blockers: string] {
       .map(([all, added, key]) => (key === undefined ? all : added ? `[${key}]` : key))
       .join(" ")
       .replace(/d_blocker_/g, "");
-  const [before, after] = html.split("Blockers · ");
+  const [before, after = ""] = html.split("Blockers · ");
   return [rows(before), rows(after)];
 }
 

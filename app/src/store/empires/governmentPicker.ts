@@ -34,13 +34,14 @@ export function governmentPicker<C extends string, T, Row extends PickRow>(
     ...pickerSlice<C, T, GovernmentTarget>(set, get, {
       keyOf: () => "",
       read: () => Promise.resolve([...defs()]),
+      addsOnce: true,
     }),
 
     async add(row) {
       const target = get().target;
       if (target === null) return;
       if ((await addTo(target.country, row)) && stillOn(get(), target)) {
-        get().say(t(added, { name: row.label }));
+        get().say(t(added, { name: row.label }), row.label);
       }
     },
   };

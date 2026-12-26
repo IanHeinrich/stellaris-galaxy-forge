@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   BLOCKER_ICON,
   districtTotals,
@@ -22,7 +22,7 @@ import { InspectorList } from "../../../InspectorList";
 import { byText } from "../../../listFilter";
 import { Section } from "../../../parts";
 import type { HeldDeposit } from "../bodySources";
-import { DEPOSIT_PICKERS } from "./DepositPicker";
+import { DEPOSIT_PICKER } from "./DepositPicker";
 import { EntityPicker } from "../../picker/EntityPicker";
 import type { PlanetSectionProps } from "../planetSection";
 import { depositPoolTail } from "../../../../../lib/details/depositBars";
@@ -56,6 +56,8 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
   const editable = offers.deposits;
   const { deposits } = read.rows;
   const { target } = read;
+  const { addWarnings } = deposits;
+  const adding = useMemo(() => ({ ...target, addWarnings }), [target, addWarnings]);
   const t = useT();
   const ready = useGameDataStore(hasGameData);
   const views = usePlanetDataStore((s) => s.depositTypes);
@@ -142,14 +144,7 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
         tail={(picks) => depositPoolTail(picks, views)}
         body={(picks) => <DepositPoolBars picks={picks} picked={picked} />}
       />
-      {editable && (
-        <EntityPicker
-          kind={DEPOSIT_PICKERS.deposits}
-          target={target}
-          extra={deposits.addWarnings}
-        />
-      )}
-      {(blockers.length > 0 || editable || stated.blockers !== null) && (
+      {(blockers.length > 0 || stated.blockers !== null) && (
         <>
           <div className="pl-sub-head">
             <Icon className="gi" keys={[BLOCKER_ICON]} glyph="" />
@@ -159,13 +154,7 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
           {stated.blockers !== null && <div className="muted ins-hint">{stated.blockers}</div>}
         </>
       )}
-      {editable && (
-        <EntityPicker
-          kind={DEPOSIT_PICKERS.blockers}
-          target={target}
-          extra={deposits.addWarnings}
-        />
-      )}
+      {editable && <EntityPicker kind={DEPOSIT_PICKER} target={adding} />}
     </Section>
   );
 }

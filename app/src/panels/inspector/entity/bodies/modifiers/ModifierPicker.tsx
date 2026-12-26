@@ -16,44 +16,35 @@ import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useModifierPickerStore } from "../../../../../store/bodies/modifierPickerStore";
 import { useSystemModifierPickerStore } from "../../../../../store/pickers/systemModifierPickerStore";
 import { ModifierDuration } from "./ModifierDuration";
-import type { PickerItem } from "../../picker/PickerMenu";
+import { addButton } from "../../picker/pickerItem";
+import type { PickerButton, PickerItem } from "../../picker/PickerMenu";
+import { useBodyTitle } from "../../picker/useBodyTitle";
 import { ModifierArt } from "./ModifierArt";
 import type { PickerKind, PickerWords } from "../../picker/EntityPicker";
-import { useTextMemo } from "../../../../../store/app/languageStore";
+import { useT, useTextMemo } from "../../../../../store/app/languageStore";
 
-/** What a row's Add button says and its hover, for one planet or for several. */
-function addButtonText(row: ModifierPickRow): { text: string; title: string } {
+/** A row's Add button, for one planet or for several, which says how many it reaches. */
+function modifierButton(row: ModifierPickRow): PickerButton {
   if (row.lacking === null) {
-    return row.held
-      ? {
-          text: t("entity.modifier_picker.has_it"),
-          title: t("entity.modifier_picker.planet_has_it"),
-        }
-      : { text: t("entity.picker.add"), title: t("entity.picker.add_named", { name: row.label }) };
+    return addButton(row.label, {
+      held: row.held ? t("entity.modifier_picker.planet_has_it") : null,
+    });
   }
-  return row.held
-    ? {
-        text: t("entity.modifier_picker.all_have_it"),
-        title: t("entity.modifier_picker.all_selected_have_it"),
-      }
-    : {
-        text: t("entity.modifier_picker.add_to_count", { count: row.lacking }),
-        title: t("entity.modifier_picker.add_to_lacking", { name: row.label }),
-      };
+  if (row.held) {
+    return {
+      ...addButton(row.label, { held: t("entity.modifier_picker.all_selected_have_it") }),
+      text: t("entity.modifier_picker.all_have_it"),
+    };
+  }
+  return {
+    ...addButton(row.label),
+    text: t("entity.modifier_picker.add_to_count", { count: row.lacking }),
+    title: t("entity.modifier_picker.add_to_lacking", { name: row.label }),
+  };
 }
 
-/** What a system's row's Add button says and its hover. */
-function systemAddButtonText(row: SystemModifierPickRow): { text: string; title: string } {
-  return row.held
-    ? {
-        text: t("entity.modifier_picker.has_it"),
-        title: t("entity.modifier_picker.system_has_it", { system: row.system }),
-      }
-    : { text: t("entity.picker.add"), title: t("entity.picker.add_named", { name: row.label }) };
-}
-
-/** A modifier's row: its icon in its frame, and one Add button, spent once `row` is held. */
-function modifierItem(row: ModifierPickRow, button: { text: string; title: string }): PickerItem {
+/** A modifier's row: its icon in its frame, and its Add button. */
+function modifierItem(row: ModifierPickRow, button: PickerButton): PickerItem {
   const view = row.choice.view;
   return {
     key: row.key,
@@ -63,14 +54,7 @@ function modifierItem(row: ModifierPickRow, button: { text: string; title: strin
     description: row.description,
     artClass: "pl-mod-icon",
     art: <ModifierArt icon={view.icon} frame={view.icon_frame} />,
-    buttons: [
-      {
-        text: button.text,
-        label: t("entity.picker.add_named", { name: row.label }),
-        title: button.title,
-        disabled: row.held,
-      },
-    ],
+    buttons: [button],
   };
 }
 
@@ -121,14 +105,14 @@ const MODIFIER_WORDS: PickerWords = {
  */
 export const MODIFIER_PICKER: PickerKind<ModifierPickRow, ModifierChip, ModifierChoice> = {
   store: useModifierPickerStore,
+  window: "stay",
+  useTitle: (target) => useBodyTitle(target, "entity.modifier_picker.title"),
   words: MODIFIER_WORDS,
   chips: MODIFIER_CHIPS,
   idPrefix: (target) => `mp-row-${target.key}`,
-  useIsOpen: (target) => useModifierPickerStore((s) => s.target?.key === target.key),
-  open: (target) => useModifierPickerStore.getState().open(target),
   useRows: useModifierRows,
   sections: modifierSections,
-  item: (row) => modifierItem(row, addButtonText(row)),
+  item: (row) => modifierItem(row, modifierButton(row)),
   onAdd(row) {
     if (!row.held) void useModifierPickerStore.getState().add(row);
   },
@@ -139,7 +123,7 @@ export const MODIFIER_PICKER: PickerKind<ModifierPickRow, ModifierChip, Modifier
   }),
 };
 
-/** A modifier a system's picker offers, with the system's name its Add button words. */
+/** A modifier a system's picker offers, with the system's name its Add button says. */
 interface SystemModifierPickRow extends ModifierPickRow {
   system: string;
 }
@@ -172,10 +156,11 @@ export const SYSTEM_MODIFIER_PICKER: PickerKind<
   SystemModifierPickRow,
   ModifierChip,
   ModifierChoice,
-  undefined,
   SystemModifierTarget
 > = {
   store: useSystemModifierPickerStore,
+  window: "stay",
+  useTitle: ({ name }) => useT()("entity.modifier_picker.title", { name }),
   words: {
     ...MODIFIER_WORDS,
     name: "entity.modifier_picker.system_name",
@@ -183,11 +168,12 @@ export const SYSTEM_MODIFIER_PICKER: PickerKind<
   },
   chips: useSystemModifierChips,
   idPrefix: (target) => `smp-row-${target.key}`,
-  useIsOpen: (target) => useSystemModifierPickerStore((s) => s.target?.key === target.key),
-  open: (target) => useSystemModifierPickerStore.getState().open(target),
   useRows: useSystemModifierRows,
   sections: modifierSections,
-  item: (row) => modifierItem(row, systemAddButtonText(row)),
+  item: (row) => {
+    const held = t("entity.modifier_picker.system_has_it", { system: row.system });
+    return modifierItem(row, addButton(row.label, { held: row.held ? held : null }));
+  },
   onAdd(row) {
     if (!row.held) void useSystemModifierPickerStore.getState().add(row);
   },

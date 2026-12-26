@@ -41,6 +41,7 @@ function typed(name: string) {
     query: name,
     chip: "All",
     regions: new Map(),
+    systems: null,
     groups: new Map(),
     freeRefusal: null,
   });

@@ -217,6 +217,7 @@ export function bodyPickerTarget<R extends RowRefs>(
 ): PickerTarget<R> {
   return {
     key: `${kind}:${system}:${summary.id}`,
+    body: summary,
     planetClass: summary.class,
     size: summary.size,
     moon: summary.moon,

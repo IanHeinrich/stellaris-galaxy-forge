@@ -21,8 +21,9 @@ flag allows or blocks, and which event sets it.
 
 - Click ✕ on a row to remove the flag.
 - Click "Add flag…" to add one. Search by name, or pick a group such as
-  Spawn markers or a mod's flags. The list stays open, so you can add
-  several in a row.
+  Spawn markers or a mod's flags. The details on the right say what sets
+  the flag. For a system's flag, they also say how many systems have it.
+  The window stays open, so you can add several in a row.
 - You can type any name. If nothing in your game uses it, the row says
   so.
 

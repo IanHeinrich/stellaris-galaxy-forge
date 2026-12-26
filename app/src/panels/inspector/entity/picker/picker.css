@@ -135,6 +135,10 @@
   opacity: 0.5;
 }
 
+.dp-art {
+  position: relative;
+}
+
 .dp-art img {
   display: block;
   width: 32px;
@@ -143,10 +147,35 @@
   border-radius: 2px;
 }
 
+.dp-art .gi {
+  width: 32px;
+  height: 24px;
+  margin: 0;
+}
+
+.dp-art .gi img {
+  object-fit: contain;
+}
+
 .dp-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+/* A tag stands at the end of the name's line, and under the name where it is long. */
+.dp-text .l1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.dp-tag {
+  margin-left: auto;
+  font-family: var(--font-ui);
+  font-size: var(--text-hint);
+  color: var(--fg-muted);
 }
 
 .dp-text .l2 {

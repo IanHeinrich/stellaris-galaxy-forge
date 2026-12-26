@@ -12,6 +12,7 @@ import type { DepositChoice } from "../../generated/DepositChoice";
 import type { FlagRow } from "../../generated/FlagRow";
 import type { ModifierChoice } from "../../generated/ModifierChoice";
 import type { PickerTarget, PickTarget } from "../../lib/details/picker";
+import { addButton } from "../inspector/entity/picker/pickerItem";
 import { t } from "../../lib/i18n";
 import { bindStores } from "../../store/bindStores";
 import { useAnomalyPickerStore } from "../../store/bodies/anomalyPickerStore";
@@ -26,7 +27,7 @@ import { hookHost } from "../../test/hookHost";
 import { mockedIpc } from "../../test/ipc";
 import { pickerTarget } from "../../test/pickerTarget";
 import { until } from "../../test/wait";
-import { DEPOSIT_PICKERS } from "../inspector/entity/bodies/deposits/DepositPicker";
+import { DEPOSIT_PICKER } from "../inspector/entity/bodies/deposits/DepositPicker";
 import { MODIFIER_PICKER } from "../inspector/entity/bodies/modifiers/ModifierPicker";
 import { ANOMALY_PICKER } from "../inspector/entity/bodies/sites/AnomalyPicker";
 import { FLAG_PICKER } from "../inspector/flags/FlagPicker";
@@ -77,8 +78,8 @@ function run(element: ReactElement): ReactElement {
 }
 
 /** The browser of `kind` open on `target`, its effects and its frame's run after each render. */
-async function opened<R, C extends string, T, X, G extends PickTarget>(
-  kind: PickerKind<R, C, T, X, G>,
+async function opened<R, C extends string, T, G extends PickTarget>(
+  kind: PickerKind<R, C, T, G>,
   target: G,
   mode: KindMode<R>,
 ) {
@@ -123,7 +124,7 @@ describe("a picker's kind in the browser", () => {
   it("lists its rows under their headings, by the groups its chips are", async () => {
     const { target } = body();
     const { draw } = await opened(ANOMALY_PICKER, target, { kind: "one" });
-    expect(list().title).toBe("Add an anomaly");
+    expect(list().title).toBe("Add an anomaly to Planet");
     expect(list().tree).toMatchObject({
       total: 2,
       selected: null,
@@ -173,12 +174,40 @@ describe("a picker's kind in the browser", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("says Added on the row an add turned off, and why another is off in its details", async () => {
+    const { target, addModifier } = body();
+    const kind: typeof MODIFIER_PICKER = {
+      ...MODIFIER_PICKER,
+      useRowControls: undefined,
+      item: (row) => {
+        const added = addModifier.mock.calls.length > 0;
+        const held = added || row.label !== "Lush" ? "This planet already has it" : null;
+        return { ...MODIFIER_PICKER.item(row), buttons: [addButton(row.label, { held })] };
+      },
+    };
+    const { draw } = await opened(kind, target, { kind: "stay" });
+    const texts = () => {
+      const { keys, rows } = list();
+      const drawn = keys.map((key) => html(<>{rows.renderRow(key, false)}</>));
+      return drawn.map((row) => /<button[^>]*>([^<]*)</.exec(row)?.[1]);
+    };
+    expect(texts()).toEqual(["Add", "Has it"]);
+    draw();
+    press("Enter");
+    draw();
+    expect(texts()).toEqual(["Added", "Has it"]);
+    draw();
+    press("ArrowDown");
+    draw();
+    expect(details()).toContain('<span class="dp-card-warn">This planet already has it</span>');
+  });
+
   it("picks one, and closes once it is there", async () => {
     const { target, addAnomaly } = body();
     const { draw, onClose } = await opened(ANOMALY_PICKER, target, { kind: "one" });
     html(<>{list().foot}</>);
     addAnomaly.mockResolvedValueOnce(false);
-    drawnButton("Add Abandoned Ice Mine").onClick();
+    drawnButton("Add anomaly").onClick();
     await until(() => expect(addAnomaly).toHaveBeenCalledTimes(1));
     draw();
     expect(onClose, "a refused add leaves it open").not.toHaveBeenCalled();
@@ -318,13 +347,17 @@ describe("a picker's kind in the browser", () => {
         ["d_reef", clearedBy("d_reef", "tech_reef", "Reef Clearing")],
       ]),
     });
-    await opened(DEPOSIT_PICKERS.blockers, target, { kind: "stay" });
+    await opened(DEPOSIT_PICKER, target, { kind: "stay" });
     expect(list().tree?.groups.map(({ label, heading, count }) => [label, heading, count])).toEqual(
       [
         ["Usual here", undefined, 2],
+        ...["Energy", "Minerals", "Food", "Research", "Strategic", "Features", "Special"].map(
+          (each) => [each, undefined, 0],
+        ),
+        ["All blockers", "Blockers", 2],
+        ["Special", "Blockers", 2],
         ["Reef Clearing", "Cleared by", 1],
         ["Swamp Draining", "Cleared by", 1],
-        ["Special", undefined, 2],
       ],
     );
     const tree = html(<GroupTree {...list().tree!} />);
@@ -346,7 +379,7 @@ describe("a picker's kind in the browser", () => {
     };
     await opened(kind, target, { kind: "stay" });
     const shown = details();
-    const order = ["Abandoned Ice Mine", "<i>level of ", "Level 2", "<b>map</b>"].map((each) =>
+    const order = ["Abandoned Ice Mine", "Level 2", "<i>level of ", "<b>map</b>"].map((each) =>
       shown.indexOf(each),
     );
     expect(order.every((at) => at >= 0)).toBe(true);

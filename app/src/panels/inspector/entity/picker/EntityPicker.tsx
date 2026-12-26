@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import type {
   ChipItem,
   PickerSection,
@@ -17,7 +17,7 @@ import {
 } from "./PickerMenu";
 import { usePickerKind } from "./usePickerKind";
 
-/** What a picker says, as message keys: the menu's words, for a screen reader and the screen, and the opener's. */
+/** What a picker says, as message keys: the list's words, for a screen reader and the screen, and the opener's. */
 export interface PickerWords {
   name: MessageKey;
   searchName: MessageKey;
@@ -26,32 +26,33 @@ export interface PickerWords {
   /** Shown while the choices are read. */
   reading: MessageKey;
   noneMatch: MessageKey;
+  /** What the button of a window that takes one choice says. */
+  act?: MessageKey;
   opener: PickerOpenerWords;
 }
 
 /**
- * One kind of picker on a page: its store, its words, and how it lists its choices and adds one.
- * `X` is what the page hands the add, such as the warnings to confirm first, and `G` what it adds
- * to, a planet's body unless the kind says otherwise.
+ * One kind of picker: its store, its words, and how it lists its choices and adds one. `G` is what it
+ * adds to, a planet's body unless the kind says otherwise.
  */
-export interface PickerKind<
-  R,
-  C extends string,
-  T,
-  X = undefined,
-  G extends PickTarget = PickerTarget,
-> {
+export interface PickerKind<R, C extends string, T, G extends PickTarget = PickerTarget> {
   store: PickerHook<C, T, G>;
   words: PickerWords;
+  /**
+   * It lists in a large window over the map: one that stays open for more adds, or takes one choice
+   * and closes. Without it, it lists in a menu on the page.
+   */
+  window?: "stay" | "one";
+  /** The window's title, naming what it adds to; the kind's name where it is null. */
+  useTitle?(target: G): string | null;
   /** The chips, or a hook giving them where they follow the rows or a read of the kind's own. */
   chips: readonly ChipItem<C>[] | ((rows: readonly R[]) => readonly ChipItem<C>[]);
   /** Left and Right step between a row's buttons, and typing goes to the search. */
   variants?: boolean;
+  /** Left and Right in a window step between a row's levels, picked beside it. */
+  step?(row: R, by: 1 | -1): void;
   /** Starts each row's element id. */
   idPrefix(target: G): string;
-  /** Whether the kind's picker is open on `target`. */
-  useIsOpen(target: G): boolean;
-  open(target: G): void;
   /** The rows for the choices read, `null` until they are and where they couldn't be. */
   useRows(choices: T[] | null, target: G): R[] | null;
   /** What the kind reads besides its choices, each with a line in the list until it is here. */
@@ -59,7 +60,7 @@ export interface PickerKind<
   /** The rows `chip` and `query` leave, under their headings. */
   sections(rows: readonly R[], chip: C, query: string): PickerSection<R>[];
   item(row: R): PickerItem;
-  onAdd(row: R, button: number, extra?: X): void;
+  onAdd(row: R, button: number): void;
   /** Said of the whole list, under the chips or the search. */
   useControls?(target: G): ReactNode;
   /** The choices to make about the row described: beside it in a browser, under the chips in a menu. */
@@ -86,20 +87,17 @@ export interface PickerRead {
   retry(): void;
 }
 
-function PickerOpen<R, C extends string, T, X, G extends PickTarget>({
+function PickerOpen<R, C extends string, T, G extends PickTarget>({
   kind,
   target,
-  extra,
 }: {
-  kind: PickerKind<R, C, T, X, G>;
+  kind: PickerKind<R, C, T, G>;
   target: G;
-  extra?: X;
 }) {
   const { chips, sections, controls, notice } = usePickerKind(kind, target);
   return (
     <PickerMenu
       kind={kind}
-      extra={extra}
       chips={chips}
       sections={sections}
       idPrefix={kind.idPrefix(target)}
@@ -109,15 +107,36 @@ function PickerOpen<R, C extends string, T, X, G extends PickTarget>({
   );
 }
 
-/** A picker's button, and its menu below it while open on `target`. */
-export function EntityPicker<
-  R,
-  C extends string,
-  T,
-  X = undefined,
-  G extends PickTarget = PickerTarget,
->({ kind, target, extra }: { kind: PickerKind<R, C, T, X, G>; target: G; extra?: X }) {
-  const open = kind.useIsOpen(target);
-  if (open) return <PickerOpen kind={kind} target={target} extra={extra} />;
-  return <PickerOpener words={kind.words.opener} onOpen={() => kind.open(target)} />;
+/** Keeps the open window on the page's own target, which each edit makes anew. */
+function WindowTarget<C extends string, T, G extends PickTarget>({
+  store,
+  target,
+}: {
+  store: PickerHook<C, T, G>;
+  target: G;
+}) {
+  useEffect(() => void store.getState().open(target), [store, target]);
+  return null;
+}
+
+/**
+ * A picker's button, which opens the kind's window over the map, or its menu in place of the button.
+ * The window is drawn by `pickerWindows.tsx`, and lists for `target` as the page last read it.
+ */
+export function EntityPicker<R, C extends string, T, G extends PickTarget = PickerTarget>({
+  kind,
+  target,
+}: {
+  kind: PickerKind<R, C, T, G>;
+  target: G;
+}) {
+  const { store } = kind;
+  const open = store((s) => s.target?.key === target.key);
+  if (open && kind.window === undefined) return <PickerOpen kind={kind} target={target} />;
+  return (
+    <>
+      <PickerOpener words={kind.words.opener} onOpen={() => void store.getState().open(target)} />
+      {open && <WindowTarget store={store} target={target} />}
+    </>
+  );
 }

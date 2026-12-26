@@ -135,6 +135,7 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
   const slice = pickerSlice<FlagChip, FlagRow, FlagPickTarget>(set, get, {
     keyOf: (target) => `${target.level}|${get().chip}|${get().query.trim()}`,
     read: (target) => readRows(target.level, get().chip, get().query.trim()),
+    addsOnce: true,
   });
   const versioned = (level: FlagLevel) => `${useGameDataStore.getState().version}|${level}`;
   const groupings = heldRead(
@@ -148,11 +149,12 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
     versioned,
     (groups: Read<readonly FlagGroupCount[]>) => set({ groups }),
   );
-  const readGroups = async ({ level }: FlagPickTarget): Promise<void> => {
-    await groupReads.read(level);
+  /** Reads the groups of `target`'s level; with `keep`, those held stay until the new ones land. */
+  const readGroups = async ({ level }: FlagPickTarget, keep = false): Promise<void> => {
+    await groupReads.read(level, keep);
     const { target, groups } = get();
     if (target?.level === level && groups.kind === "ready") {
-      await groupings.read({ level, groups: groups.value });
+      await groupings.read({ level, groups: groups.value }, keep);
     }
   };
   return {
@@ -198,8 +200,18 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
                 name: row.name,
                 holders: msg(HOLDER_COUNTS[lacking[0].kind], { n: lacking.length }),
               });
-        get().say(added);
+        get().say(added, row.name);
       }
+    },
+
+    noteGameData() {
+      const { target } = get();
+      if (target === null) {
+        groupReads.clear();
+        groupings.clear();
+      }
+      slice.noteGameData();
+      if (get().target !== null) void readGroups(get().target!, true);
     },
 
     close() {

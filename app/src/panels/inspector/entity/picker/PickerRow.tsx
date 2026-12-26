@@ -1,7 +1,16 @@
 import { useLayoutEffect, useRef } from "react";
+import { plainGameText } from "../../../../lib/gameText";
 import { EffectSummary } from "../../HoverCard";
 import type { PickerItem } from "./PickerMenu";
 import { pickerRowClass } from "./pickerRowClass";
+
+/** What a row says under its name: its own line, its first effects, or for want of any its description. */
+function RowLine({ line, effects, description, unsure }: PickerItem) {
+  if (line !== undefined) return line;
+  if (unsure && effects.length === 0 && !description) return null;
+  if (effects.length > 0 || !description) return <EffectSummary effects={effects} />;
+  return <span className="dp-line">{plainGameText(description)}</span>;
+}
 
 /** What a picker's row shows: its art, its name and what it gives, the parts it has and its add buttons. */
 export function PickerRowCells({
@@ -26,10 +35,17 @@ export function PickerRowCells({
         {item.art}
       </span>
       <span className="dp-text">
-        <span className={item.mono ? "l1 mono" : "l1"}>{item.label}</span>
+        <span className={item.mono ? "l1 mono" : "l1"}>
+          <span>{item.label}</span>
+          {item.tags?.map((tag) => (
+            <span key={tag} className="dp-tag">
+              {tag}
+            </span>
+          ))}
+        </span>
         <span className="l2">
           {item.yields}
-          {item.line ?? <EffectSummary effects={item.effects} />}
+          <RowLine {...item} />
         </span>
         {item.parts !== undefined && item.parts.length > 0 && (
           <span className="dp-parts" onMouseLeave={() => onPart(null)}>

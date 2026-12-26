@@ -14,6 +14,7 @@ import {
   type PickerSection,
   type PickRow,
 } from "../details/picker";
+import { plainGameText } from "../gameText";
 import { t, type MessageKey } from "../i18n";
 import { classWords } from "./leaders";
 import { readableKey } from "../names";
@@ -84,69 +85,109 @@ export const TRAIT_CHIPS: readonly ChipItem<TraitChip>[] = [
   ...Object.entries(KIND_CHIPS).map(([kind, label]) => messageChip(kind as TraitChip, label)),
 ];
 
-/** One trait the picker offers. */
+/** One trait the picker offers, with its levels where it has some. */
 export interface TraitPickRow extends PickRow {
+  /** Its lowest level's key, which tells it from other traits. */
+  family: string;
+  /** Its levels, lowest first; one for a trait without any. */
+  levels: readonly LeaderTraitView[];
+  /** The level picked, which is what an add gives. */
   view: LeaderTraitView;
+  /** Whether the leader has that level already, or a higher one. */
+  held: "this" | "higher" | null;
   /** The class of the leader it is offered to. */
   leaderClass: string;
   /** The kind of empire they work for, `null` where it can't be told. */
   empire: EmpireKind | null;
   /** The heading it stands under: its mod, else the leader's class or the others. */
   group: string;
-  /** What stands under its name: another class's, what it replaces, what the leader has against it. */
-  line: string;
-  /** What the card lists: every trait it excludes, and the DLC the game offers it with. */
+  /** The classes it is for, where the leader's isn't one, and the traits they have against it. */
+  tags: string[];
+  /** What the card warns of: the level it replaces, every trait it excludes, and its DLC. */
   facts: string[];
 }
 
-/** Every trait `leader` lacks, by name, but for a lower tier of one they have. */
+/** `defs` by the trait they are a level of, each trait's levels lowest first. */
+function traitFamilies(defs: readonly LeaderTraitView[]): Map<string, LeaderTraitView[]> {
+  const families = new Map<string, LeaderTraitView[]>();
+  for (const view of defs) {
+    const family = view.replaces.at(-1) ?? view.key;
+    families.set(family, [...(families.get(family) ?? []), view]);
+  }
+  for (const levels of families.values()) {
+    levels.sort((a, b) => a.replaces.length - b.replaces.length);
+  }
+  return families;
+}
+
+/**
+ * Every trait as a row, by name. Each shows the level `picked` holds for its family, else the one
+ * after the level `leader` has.
+ */
 export function traitPickRows(
   defs: readonly LeaderTraitView[],
   leader: Pick<LeaderView, "class" | "traits">,
   empire: EmpireKind | null,
   classes: ReadonlyMap<string, LeaderClassView>,
+  picked: ReadonlyMap<string, string>,
 ): TraitPickRow[] {
   const views: TraitViews = new Map(defs.map((view) => [view.key, view]));
   const has = new Set(leader.traits);
-  const lower = new Set(leader.traits.flatMap((key) => views.get(key)?.replaces ?? []));
   const names = (keys: readonly string[]) =>
     listed([...new Set(keys.map((key) => views.get(key)?.name ?? traitWords(key)))], "and");
   const own = t("entity.trait_picker.class_title", { class: classWords(leader.class, classes) });
-  const rows = defs
-    .filter((view) => !has.has(view.key) && !lower.has(view.key))
-    .map((view): TraitPickRow => {
-      const usual = view.classes.includes(leader.class);
-      const of = view.classes.map((key) => classWords(key, classes));
-      const replaced = view.replaces.filter((key) => has.has(key));
-      const against = view.opposites.filter((key) => has.has(key));
-      // A trait against another is against its higher tiers too, which go without saying.
-      const excluded = view.opposites.filter(
-        (key) => !views.get(key)?.replaces.some((each) => view.opposites.includes(each)),
-      );
-      const line = [
-        usual ? "" : listed(of, "comma"),
-        replaced.length === 0 ? "" : t("entity.trait_picker.replaces", { names: names(replaced) }),
-        against.length === 0 ? "" : t("entity.trait_picker.excludes", { names: names(against) }),
-      ];
-      const facts = [
-        excluded.length === 0 ? "" : t("entity.trait_picker.excludes", { names: names(excluded) }),
-        view.dlcs.length === 0
-          ? ""
-          : t("entity.trait_picker.needs_dlc", { dlc: listed(view.dlcs, "and") }),
-      ];
-      return {
-        view,
-        leaderClass: leader.class,
-        empire,
-        group: view.source ?? (usual ? own : t("entity.trait_picker.other_classes")),
-        label: view.name,
-        usual,
-        line: line.filter(Boolean).join(" · "),
-        facts: facts.filter(Boolean),
-        search: searchText([view.name, view.key, ...of]),
-      };
-    });
+  const rows = [...traitFamilies(defs)].map(([family, levels]): TraitPickRow => {
+    const top = levels.map(({ key }) => has.has(key)).lastIndexOf(true);
+    const chosen = levels.findIndex(({ key }) => key === picked.get(family));
+    const at = chosen >= 0 ? chosen : Math.min(top + 1, levels.length - 1);
+    const view = levels[at];
+    const usual = levels.some((level) => level.classes.includes(leader.class));
+    const of = view.classes.map((key) => classWords(key, classes));
+    const replaced = view.replaces.filter((key) => has.has(key));
+    const against = view.opposites.filter((key) => has.has(key));
+    // A trait against another is against its higher levels too, which go without saying.
+    const excluded = view.opposites.filter(
+      (key) => !views.get(key)?.replaces.some((each) => view.opposites.includes(each)),
+    );
+    const tags = [
+      usual ? "" : listed(of, "comma"),
+      against.length === 0 ? "" : t("entity.trait_picker.excludes", { names: names(against) }),
+    ];
+    const facts = [
+      replaced.length === 0 ? "" : t("entity.trait_picker.replaces", { names: names(replaced) }),
+      excluded.length === 0 ? "" : t("entity.trait_picker.excludes", { names: names(excluded) }),
+      view.dlcs.length === 0
+        ? ""
+        : t("entity.trait_picker.needs_dlc", { dlc: listed(view.dlcs, "and") }),
+    ];
+    return {
+      family,
+      levels,
+      view,
+      held: at === top ? "this" : at < top ? "higher" : null,
+      leaderClass: leader.class,
+      empire,
+      group: view.source ?? (usual ? own : t("entity.trait_picker.other_classes")),
+      label: view.name,
+      usual,
+      tags: tags.filter(Boolean),
+      facts: facts.filter(Boolean),
+      search: searchText([
+        ...levels.flatMap(({ name, key, effects }) => [
+          name,
+          key,
+          ...effects.flatMap(({ lines }) => lines.map(plainGameText)),
+        ]),
+        ...of,
+      ]),
+    };
+  });
   return byLabel(rows);
+}
+
+/** The key of the level `by` from the one `row` shows; `null` past its first and last. */
+export function traitLevelBy({ levels, view }: TraitPickRow, by: number): string | null {
+  return levels[levels.indexOf(view) + by]?.key ?? null;
 }
 
 /**
@@ -160,7 +201,9 @@ export function traitPickSections(
 ): PickerSection<TraitPickRow>[] {
   const words = query.trim().toLowerCase();
   const matching = rows.filter(
-    (row) => (chip === "All" || row.view.kind === chip) && row.search.includes(words),
+    (row) =>
+      (chip === "All" || row.levels.some(({ kind }) => kind === chip)) &&
+      row.search.includes(words),
   );
   const from = (source: string | null, usual: boolean) =>
     matching.filter((row) => row.view.source === source && row.usual === usual);

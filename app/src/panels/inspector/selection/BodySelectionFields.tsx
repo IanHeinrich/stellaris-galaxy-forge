@@ -36,7 +36,7 @@ import { EditBlock, EditNote, EditRow, ToggleField } from "../../EditField";
 import { Icon } from "../../parts";
 import { Empty, Section } from "../parts";
 import { BODY_SOURCES, type BodyAnswer, type BodySource } from "../entity/bodies/bodySources";
-import { DEPOSIT_PICKERS } from "../entity/bodies/deposits/DepositPicker";
+import { DEPOSIT_PICKER } from "../entity/bodies/deposits/DepositPicker";
 import { FlagSpreadBlock } from "../flags/FlagSpreadBlock";
 import { MODIFIER_PICKER } from "../entity/bodies/modifiers/ModifierPicker";
 import { PlanetClassField } from "../entity/bodies/class/PlanetClassField";
@@ -225,7 +225,7 @@ function SpreadDepositRow({
   );
 }
 
-/** Every deposit type on any selected body, the blockers apart, and the pickers that add one to each body. */
+/** Every deposit type on any selected body, the blockers apart, and the picker that adds one to each body. */
 function DepositsSection({
   bodies,
   edits,
@@ -241,7 +241,6 @@ function DepositsSection({
   const views = usePlanetDataStore((s) => s.depositTypes);
   const [confirming, setConfirming] = useState<string | null>(null);
   const { features, blockers } = depositSpread(bodies, views);
-  const extra = (key: string) => addDepositWarnings(bodies, key);
   const row = (spread: DepositSpread) => (
     <SpreadDepositRow
       bodies={bodies}
@@ -269,13 +268,12 @@ function DepositsSection({
   return (
     <Section id="bodies.deposits" title={t("entity.deposits.title")} summary={summary}>
       {list("bodies.deposits", features)}
-      <EntityPicker kind={DEPOSIT_PICKERS.deposits} target={target} extra={extra} />
       <div className="pl-sub-head">
         <Icon className="gi" keys={[BLOCKER_ICON]} glyph="" />
         {t("entity.deposits.blockers_heading", { count: String(blockers.length) })}
       </div>
       {list("bodies.blockers", blockers)}
-      <EntityPicker kind={DEPOSIT_PICKERS.blockers} target={target} extra={extra} />
+      <EntityPicker kind={DEPOSIT_PICKER} target={target} />
       {note !== null && <div className="muted ins-hint">{note}</div>}
     </Section>
   );
@@ -491,7 +489,11 @@ function SelectedFields({
       spread: takers(bodies, "modifiers").map((b) => b.held.modifiers),
       edits,
     });
-    return { deposits: target(adapters.deposits), modifiers: target(adapters.modifiers) };
+    const addWarnings = (kind: string) => addDepositWarnings(bodies, kind);
+    return {
+      deposits: { ...target(adapters.deposits), addWarnings },
+      modifiers: target(adapters.modifiers),
+    };
   }, [bodies, adapters, key]);
 
   const flagHolders = useMemo(

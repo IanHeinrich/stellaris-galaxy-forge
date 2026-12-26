@@ -40,5 +40,5 @@ export const GAME_DATA_SCOPED: readonly (() => void)[] = [
   () => useFlagStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().dropReads(),
   () => usePageStore.getState().noteGameData(),
-  ...PICKERS,
+  ...PICKERS.map((picker) => () => picker.getState().noteGameData()),
 ];

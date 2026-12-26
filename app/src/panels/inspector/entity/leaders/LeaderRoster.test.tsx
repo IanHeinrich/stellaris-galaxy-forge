@@ -28,6 +28,8 @@ import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/in
 import { useLeaderPickerStore } from "../../../../store/leaders/leaderPickerStore";
 import { useOpCheckStore } from "../../../../store/app/opCheckStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
+import { PickerWindows } from "../../../../test/pickerWindows";
+import { windowList } from "../../../../test/windowText";
 import { detail, leaderView, name } from "../../../../test/builders";
 import { drawnBy, drawnButton, drawnField } from "../../../../test/drawn";
 import { shown } from "../../../../test/elements";
@@ -84,7 +86,14 @@ const CANDIDATE = leaderView({
 let save: { leaders: Map<number, LeaderView[]>; pool: LeaderView[]; paragons: ParagonChoice[] };
 
 function draw(): string {
-  return drawnBy(() => renderToStaticMarkup(<Inspector />));
+  return drawnBy(() =>
+    renderToStaticMarkup(
+      <>
+        <Inspector />
+        <PickerWindows />
+      </>,
+    ),
+  );
 }
 const stack = () => useInspectorStore.getState().stack;
 const settled = () => pagesSettled();
@@ -152,9 +161,9 @@ beforeEach(async () => {
 describe("the Add leader picker", () => {
   it("lists a new leader of each class but envoys, then the candidates, and narrows both by class", async () => {
     const html = await openPicker();
-    const text = shown(html);
+    const text = windowList(html);
     expect(text).toMatch(
-      /New leader · 2 Commander Add Scientist Add Candidates · 1 Oskel Commander · Level 2 · age 38 Hire/,
+      /New leader Commander Add Scientist Add Candidates Oskel Commander · Level 2 · age 38 Hire/,
     );
     expect(html).toContain("portrait:human_1");
 
@@ -177,7 +186,7 @@ describe("the Add leader picker", () => {
     const text = shown(draw());
     expect(text).toContain("This empire has no candidates.");
     expect(text).toContain("✓ Hired Oskel");
-    expect(text).toContain("New leader · 2");
+    expect(text).toContain("New leader Commander Add Scientist Add");
   });
 
   it("doesn't say there are no candidates when they couldn't be read", async () => {
@@ -185,7 +194,7 @@ describe("the Add leader picker", () => {
     const text = shown(await openPicker());
     expect(text).toContain("Couldn't read this list: unreadable Try again");
     expect(text).not.toContain("no candidates");
-    expect(text).toContain("New leader · 2");
+    expect(text).toContain("New leader Commander Add Scientist Add");
   });
 
   it("takes one add at a time, until the candidates it left are read", async () => {
@@ -200,7 +209,9 @@ describe("the Add leader picker", () => {
     drawnButton("Hire Oskel").onClick();
     drawnButton("Add Scientist").onClick();
     await until(() => expect(useLeaderPickerStore.getState().added).toBe("Hired Oskel"));
-    expect(shown(draw()), "the old list stays up").toContain("Candidates · 2");
+    expect(shown(draw()), "the old list stays up").toContain(
+      "Candidates Oskel Commander · Level 2 · age 38 Hire Ibsen",
+    );
     drawnButton("Hire Ibsen").onClick();
     await flush();
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
@@ -211,7 +222,7 @@ describe("the Add leader picker", () => {
     await flush();
     draw();
     drawnButton("Hire Ibsen").onClick();
-    await until(() => expect(useLeaderPickerStore.getState().added).toBe("Hired Ibsen"));
+    await until(() => expect(useLeaderPickerStore.getState().added).toBe("Added 2: Oskel, Ibsen"));
   });
 
   it("takes another add after one that was refused", async () => {
@@ -225,7 +236,7 @@ describe("the Add leader picker", () => {
     await until(() => expect(useLeaderPickerStore.getState().added).toBe("Hired Oskel"));
   });
 
-  it("adds a rolled leader of a class and opens their page", async () => {
+  it("adds a rolled leader of a class and stays open", async () => {
     const rolled: NewLeader = {
       class: "scientist",
       species: 1,
@@ -241,9 +252,7 @@ describe("the Add leader picker", () => {
       edited(has([RULER, ADA, bea], []), [HOMES, { kind: "leader", id: 30 }]),
     );
     drawnButton("Add Scientist").onClick();
-    await until(() =>
-      expect(stack().at(-1)?.ref).toEqual({ kind: "leader", country: HOME.id, id: 30 }),
-    );
+    await until(() => expect(useLeaderPickerStore.getState().added).toBe("Added Scientist"));
     await settled();
     expect(mockedIpc.rollNewLeader).toHaveBeenCalledWith(HOME.id, "scientist", expect.any(Number));
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
@@ -251,14 +260,11 @@ describe("the Add leader picker", () => {
       country: HOME.id,
       leader: rolled,
     });
-    expect(shown(draw())).toContain("Bea #30");
-    expect(useLeaderPickerStore.getState().target).toBeNull();
-
-    mockedIpc.undo.mockImplementationOnce(
-      edited(has([RULER, ADA], []), [HOMES, { kind: "leader", id: 30 }]),
-    );
-    await useEditorStore.getState().undo();
-    await until(() => expect(stack()).toEqual([HOME_PAGE]));
+    usePageStore.getState().request("leaders", HOME.id);
+    await settled();
+    expect(shown(draw())).toContain("Bea No posting Level 1 · age 31");
+    expect(stack()).toEqual([HOME_PAGE]);
+    expect(useLeaderPickerStore.getState().target).not.toBeNull();
   });
 
   it("shows why a leader wasn't added, and stays open", async () => {
@@ -335,7 +341,7 @@ describe("the paragons in the Add leader picker", () => {
   });
   const SHIP = { kind: "refused", reason: "ship" } as const;
   /** The Paragons group of the open picker, as text. */
-  const group = () => shown(draw()).split("Paragons · ")[1];
+  const group = () => windowList(draw()).split("Paragons ")[1];
   const paragonsRead = () =>
     until(() => expect(useLeaderPickerStore.getState().paragons).toEqual(ready(save.paragons)));
 
@@ -357,8 +363,7 @@ describe("the paragons in the Add leader picker", () => {
     expect(group()).toMatch(
       new RegExp(
         [
-          "^5",
-          "Hox Scientist · Level 4 · age 61 Add",
+          "^Hox Scientist · Level 4 · age 61 Add",
           "Keides Scientist · Level 7 · age 90 Serves Away Empire Move here",
           "Zulyn Scientist · Level 4 They died or left, and can be added again Add",
           "Bemat Scientist · Level 7 · age 90 Already in this empire",
@@ -373,15 +378,15 @@ describe("the paragons in the Add leader picker", () => {
     expect(html.match(/dp-row off/g)).toHaveLength(1);
 
     useLeaderPickerStore.getState().setChip("commander");
-    expect(group()).toMatch(/^1 Azaryn/);
+    expect(group()).toMatch(/^Azaryn/);
     useLeaderPickerStore.getState().setQuery("hox");
     useLeaderPickerStore.getState().setChip("All");
-    expect(group()).toMatch(/^1 Hox/);
+    expect(group()).toMatch(/^Hox/);
     useLeaderPickerStore.getState().setQuery("warlike");
-    expect(group()).toMatch(/^2 Hox .* Zulyn/);
+    expect(group()).toMatch(/^Hox .* Zulyn/);
     useLeaderPickerStore.getState().setQuery("");
     useLeaderPickerStore.getState().setChip("Paragons");
-    expect(group()).toMatch(/^5 Hox/);
+    expect(group()).toMatch(/^Hox/);
     expect(shown(draw())).not.toContain("New leader");
   });
 
@@ -398,7 +403,7 @@ describe("the paragons in the Add leader picker", () => {
       choice("Sidni", offered(paragon("Sidni")), ABSENT, { source: "More Paragons" }),
     );
     const text = group();
-    expect(text).toMatch(/^2 Sidni .*Commander · Level 4.* Sidni Scientist · Level 4/);
+    expect(text).toMatch(/^Sidni .*Commander · Level 4.* Sidni Scientist · Level 4/);
     expect(text).toContain("May lose heart or leave if the empire's ethics change");
     expect(text).toContain("Hiring them in the game does more than adding them here");
     expect(text).not.toContain("paint_it");
@@ -433,7 +438,7 @@ describe("the paragons in the Add leader picker", () => {
     );
     const text = group();
     expect(text).toMatch(
-      /^3 Hox Scientist · Level 4 · age 61 Add Keides .* Seralune Scientist · Level 4 · age 61 Their story won't start Add/,
+      /^Hox Scientist · Level 4 · age 61 Add Keides .* Seralune Scientist · Level 4 · age 61 Their story won't start Add/,
     );
     expect(text).toMatch(
       /Keides Scientist · Level 4 · age 61 Their story won't start.*Joins without the traits the game would roll for them.*Hiring them in the game does more than adding them here Add/,
@@ -464,7 +469,7 @@ describe("the paragons in the Add leader picker", () => {
     expect(text).not.toContain("won't start");
   });
 
-  it("adds one and opens their page, then has them as the empire's own until undone", async () => {
+  it("adds one and stays open, then has them as the empire's own until undone", async () => {
     const hox = choice("Hox", offered(paragon("Hox")));
     await openOn(hox);
     const joined = leaderView({ id: 50, name: name("Hox") });
@@ -476,19 +481,16 @@ describe("the paragons in the Add leader picker", () => {
       }, touched),
     );
     drawnButton("Add Hox").onClick();
-    await until(() =>
-      expect(stack().at(-1)?.ref).toEqual({ kind: "leader", country: HOME.id, id: 50 }),
-    );
+    await until(() => expect(useLeaderPickerStore.getState().added).toBe("Added Hox"));
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "AddParagon",
       country: HOME.id,
       paragon: paragon("Hox"),
     });
-    expect(useLeaderPickerStore.getState().target).toBeNull();
+    expect(stack()).toEqual([HOME_PAGE]);
 
-    await openPicker();
     await paragonsRead();
-    expect(group()).toMatch(/^1 Hox Scientist · Level 7 · age 90 Already in this empire/);
+    expect(group()).toMatch(/^Hox Scientist · Level 7 · age 90 Already in this empire/);
     expect(() => drawnButton("Add Hox")).toThrow();
 
     mockedIpc.undo.mockImplementationOnce(
@@ -503,10 +505,10 @@ describe("the paragons in the Add leader picker", () => {
     // The page hands the open picker a target with the new count, from an effect no test runs.
     open({ ...target!, edits: useOpCheckStore.getState().edits });
     await paragonsRead();
-    expect(group()).toMatch(/^1 Hox Scientist .* Add/);
+    expect(group()).toMatch(/^Hox Scientist .* Add/);
   });
 
-  it("moves one over from another empire and opens their page", async () => {
+  it("moves one over from another empire and stays open", async () => {
     const keides = choice("Keides", SHIP, alive(AWAY.id, 41, "Keides"));
     await openOn(keides);
     const moved = leaderView({ id: 41, name: name("Keides") });
@@ -514,9 +516,7 @@ describe("the paragons in the Add leader picker", () => {
       edited(has([RULER, ADA, moved], []), [HOMES, AWAYS, { kind: "leader", id: 41 }]),
     );
     drawnButton("Move Keides here").onClick();
-    await until(() =>
-      expect(stack().at(-1)?.ref).toEqual({ kind: "leader", country: HOME.id, id: 41 }),
-    );
+    await until(() => expect(useLeaderPickerStore.getState().added).toBe("Moved Keides here"));
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "SetLeaderEmpire",
       leader: 41,
@@ -547,7 +547,7 @@ describe("the paragons in the Add leader picker", () => {
     const text = shown(draw());
     expect(text).toContain("Couldn't read this list: unreadable Try again");
     expect(text).not.toContain("Paragons");
-    expect(text).toContain("Candidates · 1");
+    expect(text).toContain("Candidates Oskel");
   });
 });
 

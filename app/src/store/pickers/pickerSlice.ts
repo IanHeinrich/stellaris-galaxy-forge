@@ -1,28 +1,27 @@
 import type { PickerTarget, PickTarget } from "../../lib/details/picker";
+import { t } from "../../lib/i18n/index";
 import { WAITING, type Read } from "../../lib/read";
-import { useGameDataStore } from "../gameDataStore";
+import { listed } from "../../lib/text";
+import { hasGameData, useGameDataStore } from "../gameDataStore";
 import { heldRead } from "./heldRead";
 import { useOpCheckStore } from "../app/opCheckStore";
 
 /**
- * What every picker on a planet's or a system's page keeps. It lives in a store rather than the
- * component because an add makes the page read its target again, which draws the page anew: the
- * picker stays open, with its search, its chip and the line saying what was added.
+ * What every picker keeps. It lives in a store because the page opens the picker and a window over
+ * the map draws it, and because an add makes the page read its target again, which draws the page
+ * anew: the picker stays open, with its search, its chip and the line saying what was added.
  */
 export interface PickerState<C extends string, T, G extends PickTarget = PickerTarget> {
   /** The target whose picker is open; `null` when none is. */
   target: G | null;
   query: string;
   chip: C;
-  /** What the last add added, until the next edit, undo or redo. */
+  /** What the last add added, or each of a run of adds, until another edit, undo or redo. */
   added: string | null;
   /** What the picker offers its target. While the same one's is read again, the last list stays. */
   choices: Read<T[]>;
-  /**
-   * An add takes its row out of the list, and the next row takes its place, so a held Enter adds
-   * once.
-   */
-  addTakesRow: boolean;
+  /** A row is added once, so a held Enter adds one and stops. */
+  addsOnce: boolean;
   setQuery(query: string): void;
   setChip(chip: C): void;
   /**
@@ -32,9 +31,17 @@ export interface PickerState<C extends string, T, G extends PickTarget = PickerT
   open(target: G): Promise<void>;
   /** Reads the list for the open target as the picker now stands: again, where it failed. */
   readChoices(): Promise<void>;
-  /** Says what was added, until another edit, undo or redo. */
-  say(added: string): void;
+  /**
+   * Says what was added, until another edit, undo or redo. Adds one after another are said as one
+   * line of their names.
+   */
+  say(added: string, name: string): void;
   close(): void;
+  /**
+   * The game data changed: an open picker reads its list again and keeps the rest, and closes where
+   * there is no game data left.
+   */
+  noteGameData(): void;
   /** Closed, with nothing read. */
   reset(): void;
 }
@@ -44,12 +51,19 @@ export interface ChoicesSource<T, G extends PickTarget = PickerTarget> {
   /** What the list depends on in a target, besides the game data. */
   keyOf(target: G): string;
   read(target: G): Promise<T[]>;
-  /** See `PickerState.addTakesRow`; false when left out. */
-  addTakesRow?: boolean;
+  /** See `PickerState.addsOnce`; false when left out. */
+  addsOnce?: boolean;
 }
 
 /** A closed picker's state, its search and chip cleared. */
 export const PICKER_CLOSED = { target: null, query: "", chip: "All", added: null } as const;
+
+/** The names of the adds made one after another, and how many edits there had been by the last. */
+interface Run {
+  names: readonly string[];
+  edits: number;
+}
+const NO_RUN: Run = { names: [], edits: -1 };
 
 /** The closed state and the actions every picker's store shares; each store adds its `add`. */
 export function pickerSlice<C extends string, T, G extends PickTarget = PickerTarget>(
@@ -63,18 +77,21 @@ export function pickerSlice<C extends string, T, G extends PickTarget = PickerTa
     (target) => `${useGameDataStore.getState().version}|${source.keyOf(target)}`,
     (choices: Read<T[]>) => set({ choices }),
   );
+  let run = NO_RUN;
   return {
     ...closed,
     choices: WAITING,
-    addTakesRow: source.addTakesRow === true,
+    addsOnce: source.addsOnce === true,
     setQuery: (query) => set({ query }),
     setChip: (chip) => set({ chip }),
 
     open(target) {
       const was = get().target;
       const same = was?.key === target.key;
-      if (!same) set({ ...closed, target });
-      else if (was !== target) set({ target });
+      if (!same) {
+        run = NO_RUN;
+        set({ ...closed, target });
+      } else if (was !== target) set({ target });
       return list.read(target, same);
     },
 
@@ -83,8 +100,17 @@ export function pickerSlice<C extends string, T, G extends PickTarget = PickerTa
       return target === null ? Promise.resolve() : list.read(target, true);
     },
 
-    say(added) {
+    say(line, name) {
       const { edits } = useOpCheckStore.getState();
+      const names = edits === run.edits + 1 ? [...run.names, name] : [name];
+      run = { names, edits };
+      const added =
+        names.length === 1
+          ? line
+          : t("entity.picker.added_run", {
+              count: String(names.length),
+              names: listed(names, "comma"),
+            });
       set({ added });
       const stop = useOpCheckStore.subscribe((now) => {
         if (now.edits === edits) return;
@@ -95,11 +121,19 @@ export function pickerSlice<C extends string, T, G extends PickTarget = PickerTa
 
     close() {
       list.drop();
+      run = NO_RUN;
       set({ ...closed });
+    },
+
+    noteGameData() {
+      if (!hasGameData(useGameDataStore.getState())) get().reset();
+      else if (get().target === null) list.clear();
+      else void get().readChoices();
     },
 
     reset() {
       list.clear();
+      run = NO_RUN;
       set({ ...closed });
     },
   };

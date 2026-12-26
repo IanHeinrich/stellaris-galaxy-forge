@@ -231,6 +231,7 @@ describe("the Add flag picker", () => {
       query: "first",
       chip: "All",
       regions: new Map(),
+      systems: null,
       groups: new Map(),
       freeRefusal: null,
     }).find((each) => !each.free)!;
@@ -264,6 +265,7 @@ describe("the Add flag picker", () => {
       query: "sgf_probe",
       chip: "All",
       regions: new Map(),
+      systems: null,
       groups: new Map(),
       freeRefusal: null,
     });

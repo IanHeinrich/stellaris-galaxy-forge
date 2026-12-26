@@ -24,7 +24,7 @@ folder, and `overlays/usePlacedBeside.ts` places a menu, a submenu or a card in 
 opened it. `browseDialog/WindowFrame` is the frame of
 every large window over the map: it alone says where one sits and what the keyboard does in it.
 `BrowseDialog` there is the browser, with a search, groups, a list and a detail pane, `KindBrowser` that
-browser for any `PickerKind`, `BuilderDialog` the builder, with its choices on the left and the
+browser for any `PickerKind` with a `window`, `BuilderDialog` the builder, with its choices on the left and the
 result on the right, and `WindowFoot` the foot of a window that does one thing. `useBeside` places
 a window beside a point of the map. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
 `gridStep`) and `scrollParents.ts` the walk up to the boxes that scroll.
@@ -144,7 +144,12 @@ initializer and delete. Each section takes the same
 `PlanetSectionProps`, and leaves itself out where it has nothing to show.
 `planetOffers` says which edits the page offers. The deposit, modifier, anomaly
 and dig site pickers are each a `PickerKind` (its store, its words and its
-chips) given to one `EntityPicker`.
+chips) given to one `EntityPicker`, which draws the button. A kind with a
+`window` lists in a large window over the map, which stays open for more adds
+or takes one choice. `picker/pickerWindows.tsx` lists those windows for
+`overlays/overlayList.ts`, and a new kind goes there too. A kind without one,
+such as ethics and resources, lists in a `PickerMenu` in place of its button.
+Every row's button is made by `addButton` in `picker/pickerItem.ts`.
 
 The sections are in folders of `bodies/`: `deposits/`, `modifiers/`, `sites/`
 (anomaly and dig site), `class/` (class, size, look and star), `orbit/` (orbit,

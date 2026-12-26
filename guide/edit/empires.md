@@ -77,9 +77,10 @@ with a fallen empire, the card lists every effect and says which empires get
 it. Some effects depend on more of the empire or the game than the card can
 show, and the card says when a trait has any.
 
-To remove a trait, click the ✕ beside it. To add one, click Add trait and
-pick it from the list. Traits for the leader's class come first, then the
-other classes', then those from your mods.
+To remove a trait, click the ✕ beside it. To add one, click Add trait.
+Search by name, class or effect. Traits for the leader's class come first,
+then the other classes', then those from your mods. A trait with several
+levels has one row. Pick the level on the right, then click Add.
 
 You can add any trait. In Stellaris 4.6, the game kept a trait of another
 class, two traits that exclude each other and more traits than a leader
@@ -98,8 +99,8 @@ from Stellaris 4.0 or later for all four.
 
 Click Add leader at the foot of the Leaders section. New leader has a row
 for each class. Click Add, and a level 1 leader of the empire's main species
-joins with a name, age and starting trait of their own. The leader's page
-opens, where you can change all of these.
+joins with a name, age and starting trait of their own. To change these,
+open the leader's page from the Leaders section.
 
 Candidates lists the leaders the empire could hire in the game right now.
 Click Hire to take one on. Stellaris rolls new candidates every few years,
@@ -171,10 +172,10 @@ The Species section of an empire's page lists the species of its pops, with
 the founder species first. Click a species to open its page. A species' name
 in the Pops row of a colony opens it too.
 
-To remove a trait, click the ✕ beside it. To add one, click Add trait and
-pick it from the list. Traits the game doesn't offer this species come last,
-under their own heading, and you can add those too. Point at a trait to see
-what it does.
+To remove a trait, click the ✕ beside it. To add one, click Add trait. Each
+row shows the trait points it costs or gives. Select a trait to see what it
+does and which traits it can't go with. Traits the game doesn't offer this
+species come last, under their own heading, and you can add those too.
 
 A trait with no ✕ is one the game gives back to the species, such as
 Organic or Machine Unit.
@@ -211,7 +212,8 @@ When a pick would go over, remove an ethic first. An empire's only ethic is
 replaced instead.
 
 Click Add civic to pick a civic. The ones that fit come first, then the
-rest with what each one needs, such as a DLC the save doesn't have. You
+rest with what each one needs, such as a DLC the save doesn't have. Select
+one to see everything it does. You
 can pick any of them, and go over the number of civic slots. In Stellaris
 4.6, a civic whose needs aren't met stays but is inactive, and it blocks
 the next reform. The page marks an inactive civic and says what it needs.

@@ -11,14 +11,12 @@ import {
   type LeaderPick,
   type LeaderPickRow,
 } from "../../lib/leaders/leaderRoster";
-import { leaderName } from "../../lib/names";
 import { applyOp } from "../editor/editorEdits";
 import { WAITING, type Read } from "../../lib/read";
 import { useGameDataStore } from "../gameDataStore";
 import { heldRead } from "../pickers/heldRead";
-import { leaderEntry, useInspectorStore } from "../inspectorStore";
 import { useOpCheckStore } from "../app/opCheckStore";
-import { addLeader, addParagon, type AddedLeader } from "./leaderEdits";
+import { addLeader, addParagon } from "./leaderEdits";
 import { pickerSlice, stillOn, type PickerState } from "../pickers/pickerSlice";
 
 /** The empire page a picked leader joins. */
@@ -38,8 +36,8 @@ export interface LeaderPickerState extends PickerState<string, LeaderView, Leade
   /** Reads the paragons again after a read that failed. */
   readParagons(): void;
   /**
-   * Hires `row`'s candidate or sends for Gray and stays open, or takes the leader it adds or moves
-   * here and opens their page. Does nothing while another add runs, or until what it left is read.
+   * Hires, adds or moves `row`'s leader here, and says so. Does nothing while another add runs, or
+   * until what it left is read.
    */
   add(row: LeaderPickRow): Promise<void>;
 }
@@ -47,23 +45,21 @@ export interface LeaderPickerState extends PickerState<string, LeaderView, Leade
 /** Whether an add runs, or the candidates it left are still being read. */
 let adding = false;
 
-/** Takes the leader `pick` adds or moves to country `country`, or null when that was refused. */
+/** Adds or moves the leader of `pick` to country `country`; false when that was refused. */
 async function take(
   pick: Exclude<LeaderPick, { kind: "candidate" }>,
   country: number,
-): Promise<AddedLeader | null> {
-  if (pick.kind === "new") return addLeader(country, pick.view.key);
+): Promise<boolean> {
+  if (pick.kind === "new") return (await addLeader(country, pick.view.key)) !== null;
   switch (pick.act.kind) {
+    case "move":
+      return applyOp(moveLeaderOp(pick.act.leader.id, country));
     case "add":
-      return addParagon(country, pick.act.paragon);
-    case "move": {
-      const { leader } = pick.act;
-      return (await applyOp(moveLeaderOp(leader.id, country))) ? leader : null;
-    }
+      return (await addParagon(country, pick.act.paragon)) !== null;
     case "gray":
     case "here":
     case "refused":
-      return null;
+      return false;
   }
 }
 
@@ -71,7 +67,7 @@ export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
   const slice = pickerSlice<string, LeaderView, LeaderTarget>(set, get, {
     keyOf: ({ country, edits }) => `${country}|${edits}`,
     read: async ({ country }) => (await ipc.getLeaderCandidates(country)).leaders,
-    addTakesRow: true,
+    addsOnce: true,
   });
 
   const paragons = heldRead(
@@ -93,6 +89,13 @@ export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
       if (target !== null) void paragons.read(target);
     },
 
+    noteGameData() {
+      if (get().target === null) paragons.clear();
+      slice.noteGameData();
+      const { target } = get();
+      if (target !== null) void paragons.read(target, true);
+    },
+
     close() {
       paragons.drop();
       slice.close();
@@ -109,7 +112,7 @@ export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
       if (pick.kind === "paragon" && paragons.reading()) return;
       const stayOpen = async (added: string) => {
         if (!stillOn(get(), target)) return;
-        get().say(added);
+        get().say(added, label);
         await get().open({ ...target, edits: useOpCheckStore.getState().edits });
       };
       adding = true;
@@ -124,10 +127,11 @@ export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
           await stayOpen(t("entity.leader_picker.gray_added", { name: label }));
           return;
         }
-        const added = await take(pick, target.country);
-        if (added === null || !stillOn(get(), target)) return;
-        get().close();
-        useInspectorStore.getState().open(leaderEntry(target.country, added.id, leaderName(added)));
+        if (!(await take(pick, target.country))) return;
+        const moved = pick.kind === "paragon" && pick.act.kind === "move";
+        await stayOpen(
+          t(moved ? "entity.leader_picker.moved" : "entity.leader_picker.added", { name: label }),
+        );
       } finally {
         adding = false;
       }

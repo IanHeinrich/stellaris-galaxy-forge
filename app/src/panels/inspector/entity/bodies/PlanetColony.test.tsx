@@ -61,7 +61,6 @@ describe("a colony's page", () => {
       'class="edit-field dp-open"',
       'class="edit-field dp-open"',
       'class="edit-field dp-open"',
-      'class="edit-field dp-open"',
       'class="edit-field edit-text combo-box"',
       'class="edit-field edit-key-sample"',
     ]);

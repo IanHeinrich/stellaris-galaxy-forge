@@ -4,6 +4,8 @@ import { wordingText } from "../../lib/i18n";
 import { useT } from "../../store/app/languageStore";
 import { HoverCardBody } from "../inspector/HoverCard";
 import type { PickerKind } from "../inspector/entity/picker/EntityPicker";
+import { pickerCard } from "../inspector/entity/picker/pickerItem";
+import type { PickerItem } from "../inspector/entity/picker/PickerMenu";
 import { PickerRowCells } from "../inspector/entity/picker/PickerRow";
 import { pickerRowClass } from "../inspector/entity/picker/pickerRowClass";
 import { usePickerDetail, usePickerKind } from "../inspector/entity/picker/usePickerKind";
@@ -31,44 +33,54 @@ interface Cursor {
   button: number;
 }
 
+const NONE_PICKED: ReadonlySet<string> = new Set();
+const NO_TITLE = (): string | null => null;
+
 const START: Cursor = { key: null, at: 0, button: 0 };
+
+/** `item` with `text` on each button an add turned off. */
+function saidAdded(item: PickerItem, text: string): PickerItem {
+  const buttons = item.buttons.map((button) => (button.disabled ? { ...button, text } : button));
+  return { ...item, buttons };
+}
 
 /**
  * A picker's kind in the browser: its chips as the groups, its rows under their headings, and the
  * card of the one highlighted beside them. `mode` says what a pick does. It has the kind's picker
  * open on `target` while it is up, and calls `onClose` as it closes.
  */
-export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
+export function KindBrowser<R, C extends string, T, G extends PickTarget>({
   kind,
   target,
-  extra,
   mode,
   onClose,
 }: {
-  kind: PickerKind<R, C, T, X, G>;
+  kind: PickerKind<R, C, T, G>;
   target: G;
-  /** What the caller hands the kind's add. */
-  extra?: X;
   mode: KindMode<R>;
   onClose: () => void;
 }) {
   const t = useT();
   const { store: usePicker, words } = kind;
+  const useTitle = kind.useTitle ?? NO_TITLE;
+  const title = useTitle(target) ?? t(words.name);
   const query = usePicker((s) => s.query);
   const chip = usePicker((s) => s.chip);
   const added = usePicker((s) => s.added);
   const choices = usePicker((s) => s.choices);
-  const addTakesRow = usePicker((s) => s.addTakesRow);
+  const addsOnce = usePicker((s) => s.addsOnce);
   const readChoices = usePicker((s) => s.readChoices);
   const setQuery = usePicker((s) => s.setQuery);
   const setChip = usePicker((s) => s.setChip);
   const closePicker = usePicker((s) => s.close);
   const { rows, chips, sections, controls, notice } = usePickerKind(kind, target);
   const [cursor, setCursor] = useState<Cursor>(START);
+  /** The rows whose button the player pressed, which say Added where that turned it off. */
+  const [picked, setPicked] = useState<ReadonlySet<string>>(NONE_PICKED);
   const [part, setPart] = useState<{ row: string; key: string } | null>(null);
   useEffect(() => () => closePicker(), [closePicker]);
   // The picker closes itself where an add leaves nothing more to pick, and with its document.
-  const isOpen = kind.useIsOpen(target);
+  const isOpen = usePicker((s) => s.target?.key === target.key);
   const openOn = useRef<string | null>(null);
   const done = mode.kind === "one" && added !== null;
   useEffect(() => {
@@ -100,15 +112,16 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
 
   const move = (key: string, by = 0) => setCursor({ key, at: keys.indexOf(key), button: by });
   const act = (key: string, by: number) => {
-    const picked = listed.get(key);
-    const add = picked?.item.buttons[by];
-    if (picked === undefined || add === undefined || add.disabled === true) return;
+    const row = listed.get(key);
+    const add = row?.item.buttons[by];
+    if (row === undefined || add === undefined || add.disabled === true) return;
     if (mode.kind === "place") {
       onClose();
-      mode.onPlace(picked.row, by);
+      mode.onPlace(row.row, by);
       return;
     }
-    kind.onAdd(picked.row, by, extra);
+    setPicked((before) => new Set(before).add(key));
+    kind.onAdd(row.row, by);
     move(key, by);
   };
 
@@ -142,7 +155,7 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
 
   return (
     <BrowseDialog
-      title={t(words.name)}
+      title={title}
       onClose={onClose}
       searchLabel={t(words.searchName)}
       searchPlaceholder={t(words.placeholder)}
@@ -178,7 +191,7 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
           const several = mode.kind === "stay" || item.buttons.length > 1;
           return (
             <PickerRowCells
-              item={item}
+              item={picked.has(key) ? saidAdded(item, t("entity.picker.added")) : item}
               cursor={active ? button : null}
               buttons={several ? "pointer" : "none"}
               onPart={(at) => setPart(at === null ? null : { row: key, key: at })}
@@ -210,7 +223,7 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
         if (key !== null) move(key);
       }}
       onChoose={(_keepOpen, repeat) => {
-        if (lit !== null && !(repeat && (addTakesRow || mode.kind !== "stay"))) act(lit, button);
+        if (lit !== null && !(repeat && (addsOnce || mode.kind !== "stay"))) act(lit, button);
       }}
       onStep={
         kind.variants
@@ -218,14 +231,14 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
               const last = (shown?.item.buttons.length ?? 1) - 1;
               if (lit !== null) move(lit, Math.max(0, Math.min(button + by, last)));
             }
-          : undefined
+          : kind.step && ((by) => shown !== undefined && kind.step?.(shown.row, by))
       }
       detail={
         <div className="browse-detail browse-card">
           {shown !== undefined && (
             <>
               <HoverCardBody
-                item={pointed?.card ?? card ?? shown.item}
+                item={pointed?.card ?? pickerCard(card ?? shown.item, pressed)}
                 lead={pointed ? pointed.art : <span className="dp-art">{shown.item.art}</span>}
               >
                 {rowControls.underName}
@@ -254,7 +267,9 @@ export function KindBrowser<R, C extends string, T, X, G extends PickTarget>({
             action={
               mode.kind === "place"
                 ? t("browser.kind.place")
-                : (pressed?.label ?? t("entity.picker.add"))
+                : words.act === undefined
+                  ? (pressed?.label ?? t("entity.picker.add"))
+                  : t(words.act)
             }
             disabled={off}
             blocked={off ? pressed?.title : null}

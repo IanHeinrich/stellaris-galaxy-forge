@@ -176,6 +176,8 @@
   "edits.flag_card.blocks": "Blocks",
   "edits.flag_card.weights": "Weights",
   "edits.flag_card.set_by": "Set by",
+  "edits.flag_card.on": "On",
+  "edits.flag_card.from": "From",
   "edits.flag_card.effect_line": "{what}: {names}",
   "edits.ambient.add_here": "Add ambient object here…",
   "edits.ambient.needs_game_data": "Load game data to add an ambient object.",

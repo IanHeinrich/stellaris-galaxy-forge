@@ -159,18 +159,21 @@ export interface CivicPickRow extends PickRow {
   fit: CivicFit;
   /** Why it would be inactive, a sentence each; empty where it would not. */
   reasons: string[];
+  /** The empire has it. */
+  held: boolean;
 }
 
-/** The civics `view`'s empire does not have, by name. */
+/** Every civic `view` judges for its empire, by name. */
 export function civicPickRows(view: GovernmentView, defs: Definitions<CivicView>): CivicPickRow[] {
   const rows = view.civics.flatMap(({ civic, fit, reasons }): CivicPickRow[] => {
     const def = defs.get(civic);
-    if (def === undefined || view.held.civics.includes(civic)) return [];
+    if (def === undefined) return [];
     return [
       {
         def,
         fit,
         reasons: reasonLines(reasons),
+        held: view.held.civics.includes(civic),
         label: def.name,
         usual: fit === "fits",
         search: searchText([def.name, def.key, ...def.effects]),

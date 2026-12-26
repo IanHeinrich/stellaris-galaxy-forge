@@ -17,7 +17,7 @@ import {
 } from "../../../../store/leaders/traitPickerStore";
 import { drawnBy, lastDrawn } from "../../../../test/drawn";
 import { hookHost } from "../../../../test/hookHost";
-import { DEPOSIT_PICKERS } from "../bodies/deposits/DepositPicker";
+import { DEPOSIT_PICKER } from "../bodies/deposits/DepositPicker";
 import { LEADER_PICKER } from "../leaders/LeaderPicker";
 import { SPECIES_TRAIT_PICKER } from "../leaders/SpeciesTraitPicker";
 import { TRAIT_PICKER } from "../leaders/TraitPicker";
@@ -48,7 +48,7 @@ type Hook = PickerHook<string, unknown, PickTarget>;
 const LEADERS = { store: useLeaderPickerStore as unknown as Hook, words: LEADER_PICKER.words };
 const DEPOSITS = {
   store: useDepositPickerStore as unknown as Hook,
-  words: DEPOSIT_PICKERS.deposits.words,
+  words: DEPOSIT_PICKER.words,
 };
 const LEADER_TRAITS = { store: useTraitPickerStore as unknown as Hook, words: TRAIT_PICKER.words };
 const SPECIES_TRAITS = {
@@ -59,7 +59,9 @@ const SPECIES_TRAITS = {
 const button = { text: "Add", label: "Add", title: "Add" };
 
 /** A menu listing `rows` with one picker's store and words, its search drawn as `search`. */
-function menuOf(of: Pick<PickerKind<string, string, unknown>, "words"> & { store: Hook }) {
+function menuOf(
+  of: Pick<PickerKind<string, string, unknown, PickTarget>, "words"> & { store: Hook },
+) {
   const onAdd = vi.fn();
   const kind = {
     ...of,
@@ -73,7 +75,7 @@ function menuOf(of: Pick<PickerKind<string, string, unknown>, "words"> & { store
       buttons: [button],
     }),
     onAdd,
-  } as unknown as PickerKind<string, string, unknown, undefined, PickTarget>;
+  } as unknown as PickerKind<string, string, unknown, PickTarget>;
   let rows: string[] | null = ["a", "b"];
   const host = hookHost(() =>
     drawnBy(() => {
