@@ -128,11 +128,13 @@ export function RouteHelp() {
   );
 }
 
-/** The primary action of each route; a blank scenario needs a name before it has one. */
+/**
+ * The primary action of each route; a blank scenario needs a name before it has one. The form goes
+ * once its scenario starts to open, so cancelling on the way keeps what was typed.
+ */
 function start(route: Route, blank: Blank): void {
   if (route === "blank" && blank.name === "") return;
   const file = useFileSessionStore.getState();
-  useLayoutStore.getState().hideScenarioDialog();
   switch (route) {
     case "blank":
       void file.newScenario(blank.name, blank.radius, blank.coreRadius, blank.profile);
