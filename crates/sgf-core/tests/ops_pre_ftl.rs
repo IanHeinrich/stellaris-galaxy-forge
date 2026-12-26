@@ -13,8 +13,8 @@ use sgf_core::session::{OpResult, Session};
 use sgf_core::views::{GalaxyDelta, GalaxyView};
 
 use crate::common;
-use common::diff::{consistent_step, snapshot_step};
-use common::references::assert_consistent;
+use common::diff::{consistent_step, round_trip_step, snapshot_step};
+use common::references::{assert_consistent, introduced};
 use common::{
     SAMPLE_4_5, entity_text, holds, names, open, open_3_4, open_4_5, open_4_6, open_edited_sample,
 };
@@ -476,7 +476,11 @@ fn a_civilisation_of_several_colonies_leaves_no_empty_list() {
         gamestate.replace_range(at..at + kind.len(), "\n\t\ttype=\"primitive\"");
     });
     let mut session = common::warm(session);
-    let result = consistent_step(&mut session, "several colonies", remove(EMPIRE));
+    let result = round_trip_step(&mut session, "several colonies", remove(EMPIRE));
+    // An empire stands in the market, a sector and its patrons' rows, which a civilisation doesn't.
+    let mut left = introduced(&session);
+    left.retain(|(_, what, _)| !what.contains("names country 53, which is gone"));
+    assert!(left.is_empty(), "{left:#?}");
     let session = settled(
         session,
         "several colonies",

@@ -13,8 +13,10 @@ usage: scripts/game-update.sh <save> [--late <sav>] [--against <sav>]...
   byte and exports. Its key paths are compared with every 4.x and later
   sample save (or the ones --against names), then with the newest of
   its kind alone, late game or not, and its numbers that read as a day
-  or an hour are listed. The install must parse and the workspace tests
-  must pass with it required. The playset report is printed and never fails.
+  or an hour are listed. So are the places where it names a row by its
+  id and that newest sample doesn't, and the paths the table of links
+  lacks. The install must parse and the workspace tests must pass with
+  it required. The playset report is printed and never fails.
 
   One PASS, FAIL, LOOK or SKIP line per step. LOOK is a save that passes
   `sgf check` with warnings, or with something the editor doesn't know.
@@ -127,6 +129,17 @@ lacks() {
 	"$sgf" shape "$1" --diff "$newest" | sed -n '/^- /p'
 }
 
+# The places that name a row by its id, a path and a table to a line. The paths the table of
+# links lacks follow with a ? after the table.
+links_of() {
+	"$sgf" links "$1" >"$tmp/links" && sed -n 's/^\(.* -> [^ :]*\).*/\1/p' "$tmp/links" | sort
+}
+
+new_links() {
+	links_of "$newest" >"$tmp/links-before" && links_of "$1" >"$tmp/links-after" &&
+		comm -13 "$tmp/links-before" "$tmp/links-after"
+}
+
 # All of what a command says, for a person to read; it fails only if the command does.
 info() {
 	local name="$1" log="$tmp/info.log"
@@ -154,6 +167,7 @@ save_checks() {
 	step "$label save exports" "^validate:" export_validates "$sav"
 	info "$label save: key paths against ${against[*]}" "$sgf" shape "$sav" "${diff_args[@]}"
 	info "$label save: key paths $newest has and this one lacks" lacks "$sav"
+	info "$label save: what it names by id and $newest does not" new_links "$sav"
 	info "$label save: days and hours" "$sgf" shape "$sav" --dates
 }
 

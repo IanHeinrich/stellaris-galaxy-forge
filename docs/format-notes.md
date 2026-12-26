@@ -542,9 +542,9 @@ for planets or deposits.
   such as a fallen empire's citadel (4.5 sample, planet 318); that one
   stays and the planet only loses the key.
   Branch offices, faction members, fleets parked at the planet and caches
-  are left to the game. After its own removal the game dropped the first
-  two within a month; left by the editor, they have not been tried in
-  game.
+  are left to the game, which drops the faction members on load and the
+  branch offices within a month (4.6.2). See
+  [Ids of what is gone](#ids-of-what-is-gone).
 - A colony's `districts` name rows of the top-level `districts`, and its
   buildings hang off those. Up to 4.5 a district lists its zones in
   `zones={ }`. From 4.6 it lists `zone_slots={ }`, rows of a top-level
@@ -581,7 +581,9 @@ for planets or deposits.
   within a day of loading. It does not repair a `capital` that
   names a dead colony: two months later the key was unchanged (4.4 save in
   4.6.2). The editor leaves a species' `home_planet` and the items in queues
-  it leaves without an owner for the game. That has not been tried in game.
+  it leaves without an owner for the game. In 4.6.2 the `home_planet` stayed
+  through a year of play without harm, and such items were gone within a
+  month.
 - A body's own orbit line comes from its planet class: `orbit_lines = no`
   turns it off, as on a habitat, a ring world segment, a Cybrex world and
   the shielded classes. A star class draws none either, though none says
@@ -2453,6 +2455,52 @@ Id-keyed tables cross-reference each other, often in both directions.
   type 3 names.
 - Many fields are caches the game recomputes: `produces`, `profits`,
   `stability`, `buildings_cache`, `military_power` and `economy_power`.
+
+## Ids of what is gone
+
+`crates/sgf-core/src/validate/links/` lists the places that name a row of
+another table by its id. Each one says what an edit that deletes the row
+does with the id there. `sgf links <save>` prints the places a save uses.
+
+- The game leaves many such ids itself. A 4.6.2 save of the year 2300 that
+  nobody edited names gone rows at 39 of these places: 2678 countries in
+  `intel_manager.intel`, 1215 ships as weapon targets, 987 countries in
+  `ai.attitude`, 25 planets in the `location` of a construction queue.
+- I compared saves the editor had made with an untouched one, both loaded
+  in 4.6.2 and played for a month, and one of them for a year.
+  - Gone on load: `hyperlane_systems`, `usable_bypasses`,
+    `sensor_range_fleets`, `ai.strategy`, a deposit's `deposit_holder`, a
+    faction's `members` and a pop group's `planet`.
+  - Gone within a month: `visited_objects`, `holding_planets`,
+    `pops_ethics_on_colonies`, a faction's `last_month_colony_pops`, an
+    ideology's `emitters`, a removed colony's construction items, and a
+    fleet's path, target, last jump and orbit of a starbase.
+  - Kept, without harm: `surveyed_deposit_holders`, `seen_bypasses`,
+    `terra_incognita.systems`, `starting_system`, an ambient object's
+    `origin` and `attach`, a system's `init_parent`, a leader's
+    `background_planet` and `location`, a species' `home_planet` and a
+    storm's `storm_influence_groups`.
+- What the game makes of the rest is not known. These are the places an
+  edit leaves an id at that no such save has shown:
+  - after a system is deleted: `rim_galactic_objects`,
+    `restricted_systems`, a cluster's `position`, a fleet's `mia_from` and
+    the `coordinate` of its combat or its order, a debris field's
+    `coordinate`, the starbase a construction item names, and the systems
+    in the events of a first contact;
+  - after a planet is deleted: a country's `location`, a special project's
+    `carrier` and `coordinate`, and the planet a fleet's order, action or
+    `auto_move_target` names;
+  - after a colony is removed: the `capital` of a country that doesn't own
+    it, the `battles` of a war, a situation's `target`, and the `scope` of
+    a mission, a special project, a fleet's action or a first contact;
+  - after a fleet or station is deleted: another fleet's
+    `incoming_merges`, the starbase an order names, a ship's `auras`, a
+    fleet template's `home_base`, and the `scope` of a mission or a
+    special project;
+  - after a pre-FTL civilisation is deleted: `ai.last_diplo_actions` and
+    a planet's `delayed_event`;
+  - `last_created_army`, `last_created_fleet` and `last_created_leader`
+    when the newest row goes.
 
 ## 4.5 (Cygnus)
 

@@ -76,6 +76,7 @@ fn run(cli: Cli) -> commands::Run {
             core_radius,
             profile,
         }) => commands::export::create(&name, core_radius, &out, profile),
+        Some(Command::Links { sav }) => commands::links::run(&sav),
         Some(Command::Shape {
             sav,
             diff,

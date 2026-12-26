@@ -260,7 +260,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ("crates/sgf-core/src/overlay.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/validate/references/read.rs",
-        800,
+        700,
         "Reads what the reference rules need, table by table.",
     ),
     (
