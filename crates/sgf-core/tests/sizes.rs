@@ -236,17 +236,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         700,
         FIRST_DAY,
     ),
-    (
-        "crates/sgf-core/src/format/scenario/index.rs",
-        700,
-        FIRST_DAY,
-    ),
-    ("crates/sgf-core/src/format/scenario/mod.rs", 700, FIRST_DAY),
-    (
-        "crates/sgf-core/src/format/scenario/paint.rs",
-        600,
-        FIRST_DAY,
-    ),
     ("crates/sgf-core/src/keys.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/keys/paths.rs",

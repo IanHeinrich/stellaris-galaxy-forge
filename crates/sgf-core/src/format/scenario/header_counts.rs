@@ -62,6 +62,18 @@ impl SeatCounts {
         }
     }
 
+    /// The seats among `systems`, each given as its script and its plain weight.
+    pub(crate) fn among<'a>(
+        systems: impl IntoIterator<Item = (Option<&'a SpawnScript>, Option<f64>)>,
+    ) -> Self {
+        let scripts: Vec<Option<&SpawnScript>> = systems
+            .into_iter()
+            .filter(|&(script, weight)| is_seated(script, weight))
+            .map(|(script, _)| script)
+            .collect();
+        Self::from_scripts(crate::as_u32(scripts.len()), scripts.into_iter().flatten())
+    }
+
     /// The most empires the seats hold: all but the player's.
     pub fn most(self) -> u32 {
         self.seats.saturating_sub(1)
@@ -123,12 +135,8 @@ pub(crate) fn fallen_count(zones: u32) -> u32 {
 
 /// The seats `galaxy` holds, the reserved ones and the player's among them.
 pub fn seat_counts(galaxy: &Galaxy) -> SeatCounts {
-    let seats = galaxy.systems.values().filter(|s| is_seat(s)).count();
-    let scripts = galaxy
-        .systems
-        .values()
-        .filter_map(|s| s.spawn_script.as_ref());
-    SeatCounts::from_scripts(crate::as_u32(seats), scripts)
+    let systems = galaxy.systems.values();
+    SeatCounts::among(systems.map(|s| (s.spawn_script.as_ref(), s.spawn_weight)))
 }
 
 /// How many fallen empire zones `galaxy` holds, placed by hand or by the rule.
@@ -204,7 +212,11 @@ pub(crate) fn header_mismatch(
 
 /// A seat: a system with a scripted Paint a Galaxy seat or a positive plain weight.
 pub fn is_seat(system: &SystemNode) -> bool {
-    system.spawn_script.is_some() || system.spawn_weight.is_some_and(|w| w > 0.0)
+    is_seated(system.spawn_script.as_ref(), system.spawn_weight)
+}
+
+fn is_seated(script: Option<&SpawnScript>, weight: Option<f64>) -> bool {
+    script.is_some() || weight.is_some_and(|w| w > 0.0)
 }
 
 /// A script seating one empire: a 1st Player seat, a reserved seat or Sol.

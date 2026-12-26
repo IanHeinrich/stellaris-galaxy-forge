@@ -6,18 +6,27 @@
 //! same standing as one the file already held. The id map is rebuilt from the bytes
 //! currently standing for each statement, never from a running tally.
 
+mod error;
+mod header;
+mod lanes;
+mod variables;
+
+pub use error::Error;
+pub use header::{HeaderStmt, ScenarioHeader};
+pub use lanes::LaneStmt;
+
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crate::NULL_ID;
 use crate::Span;
-use crate::cst::{self, CstError, Node};
+use crate::cst::{self, Node};
 use crate::document::Document;
 use crate::keys::scenario as keys;
 use crate::lexer::{self, Mode};
-use crate::message::Message;
 use crate::overlay::{Anchor, Overlay, OverlayError};
 use crate::projections::galaxy::HeaderField;
 use crate::scan::{self, Index, Section, Value};
+use variables::{Variable, file_variables};
 
 /// The sign each axis is read with: a scenario's `position` runs the same way as a
 /// save's `coordinate`, checked in-game (`docs/adr/0004-scenario-documents.md`). This is
@@ -45,105 +54,6 @@ pub(crate) const ENTITY_KEYS: [&str; 4] = [
     keys::PREVENT_HYPERLANE,
     keys::NEBULA,
 ];
-
-#[derive(Debug, thiserror::Error)]
-pub enum Error {
-    Dynamic,
-    NotAScenario,
-    NotOneStatement { count: usize },
-    NotABlock,
-    SystemId { offset: usize, text: String },
-    MissingId { offset: usize },
-    InvalidName(String),
-    Scan(#[from] scan::ScanError),
-    Cst(#[from] CstError),
-    Overlay(#[from] OverlayError),
-}
-
-impl Error {
-    /// Why the file is not a scenario the editor opens, as the player reads it; `Display` is
-    /// its English.
-    pub fn message(&self) -> Message {
-        match self {
-            Self::Dynamic => Message::new("errors.scenario.dynamic"),
-            Self::NotAScenario => Message::new("errors.scenario.not_a_scenario"),
-            Self::NotOneStatement { count } => {
-                Message::new("errors.scenario.not_one_statement").count(*count)
-            }
-            Self::NotABlock => Message::new("errors.scenario.not_a_block"),
-            Self::SystemId { offset, text } => Message::new("errors.scenario.system_id")
-                .arg("text", text)
-                .arg("offset", offset.to_string()),
-            Self::MissingId { offset } => {
-                Message::new("errors.scenario.missing_id").arg("offset", offset.to_string())
-            }
-            Self::InvalidName(name) => {
-                Message::new("errors.scenario.invalid_name").arg("name", format!("{name:?}"))
-            }
-            Self::Scan(e) => e.message(),
-            Self::Cst(e) => e.message(),
-            Self::Overlay(e) => e.message(),
-        }
-    }
-}
-
-impl std::fmt::Display for Error {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.message().fmt(f)
-    }
-}
-
-/// One header statement: the field the app sees and the slot an op rewrites.
-#[derive(Clone, Debug, PartialEq)]
-pub struct HeaderStmt {
-    pub field: HeaderField,
-    pub anchor: Anchor,
-}
-
-/// The scalars a scenario carries before its systems, as the current bytes read them.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct ScenarioHeader {
-    /// Every statement that is not a system, hyperlane or nebula, in file order,
-    /// duplicates kept: the game takes the first of a repeated key.
-    pub statements: Vec<HeaderStmt>,
-    pub name: String,
-    pub core_radius: Option<f64>,
-    /// `coordinate_transform` is present, so the positions in the file are not the ones
-    /// the game plots.
-    pub has_coordinate_transform: bool,
-    /// Where a key the header lacks is inserted: the line start of the first system,
-    /// hyperlane or nebula statement, else the scenario's own insertion slot.
-    pub insert_at: usize,
-    /// What such a statement is indented with: the last header statement's indentation.
-    pub indent: Vec<u8>,
-}
-
-impl ScenarioHeader {
-    /// The header as the app lists it.
-    pub fn fields(&self) -> Vec<HeaderField> {
-        self.statements.iter().map(|s| s.field.clone()).collect()
-    }
-
-    /// The first statement of `key`, which is the one the game reads.
-    pub fn get(&self, key: &str) -> Option<&HeaderStmt> {
-        self.statements.iter().find(|s| s.field.key == key)
-    }
-
-    /// Every statement of `key`, in file order.
-    pub fn all<'a>(&'a self, key: &'a str) -> impl Iterator<Item = &'a HeaderStmt> {
-        self.statements.iter().filter(move |s| s.field.key == key)
-    }
-}
-
-/// One `add_hyperlane` or `prevent_hyperlane` statement as it currently reads.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct LaneStmt {
-    pub anchor: Anchor,
-    pub from: u32,
-    pub to: u32,
-    /// `prevent_hyperlane` rather than `add_hyperlane`.
-    pub prevent: bool,
-}
 
 /// What one body statement reads as.
 #[derive(Clone, Debug, PartialEq)]
@@ -173,13 +83,6 @@ pub(crate) struct Changes {
     /// A variable changed, so any system or nebula can stand elsewhere without its own
     /// statement changing.
     pub variables: bool,
-}
-
-/// An `@name = value` scalar's value and where it stands.
-#[derive(Clone, Debug, PartialEq)]
-struct Variable {
-    anchor: Anchor,
-    value: String,
 }
 
 #[derive(Clone, Debug)]
@@ -410,23 +313,6 @@ impl ScenarioIndex {
         &self.nebulae
     }
 
-    /// Every hyperlane statement as its current bytes read it, in file order; one whose
-    /// ends do not parse is left out.
-    pub fn lane_statements(&self) -> impl DoubleEndedIterator<Item = LaneStmt> + '_ {
-        self.stmts
-            .iter()
-            .filter_map(|(&anchor, stmt)| lane_stmt(anchor, stmt))
-    }
-
-    /// Every hyperlane statement naming system `id` at either end, in file order.
-    pub fn lanes_naming(&self, id: u32) -> impl Iterator<Item = LaneStmt> + '_ {
-        self.lanes_of
-            .get(&id)
-            .into_iter()
-            .flatten()
-            .filter_map(|&anchor| lane_stmt(anchor, self.stmts.get(&anchor)?))
-    }
-
     /// The value of the variable `name`, `@` stripped, to the statement at `by`: the game
     /// reads the file once, so one defined below its use gives nothing. A name the file does
     /// not define can stand in `common/scripted_variables`, which a document does not read.
@@ -508,27 +394,6 @@ impl ScenarioIndex {
         (self.body_span.start..=self.body_span.end).contains(&anchor.start())
     }
 
-    /// File `anchor` under the systems its hyperlane statement names, or take it away.
-    fn index_lanes(&mut self, anchor: Anchor, stmt: &Stmt, add: bool) {
-        let Stmt::Lane {
-            ends: Some((from, to)),
-            ..
-        } = *stmt
-        else {
-            return;
-        };
-        for id in [from, to] {
-            if add {
-                self.lanes_of.entry(id).or_default().insert(anchor);
-            } else if let Some(anchors) = self.lanes_of.get_mut(&id) {
-                anchors.remove(&anchor);
-                if anchors.is_empty() {
-                    self.lanes_of.remove(&id);
-                }
-            }
-        }
-    }
-
     /// A repeated id keeps the place of its first statement and names its last.
     fn list_systems(&mut self) {
         self.systems.clear();
@@ -566,7 +431,7 @@ impl ScenarioIndex {
                 });
             }
         }
-        read_scalars(&mut header);
+        header::read_scalars(&mut header);
         self.variables.clear();
         let block = header.statements.iter().filter_map(|stmt| {
             let name = stmt.field.key.strip_prefix(VARIABLE)?;
@@ -592,53 +457,6 @@ impl ScenarioIndex {
                 cst::line_start(original, anchor.start().min(original.len()))
             })
     }
-}
-
-/// The name, `@` stripped, and value of each of `sections` that is a scalar.
-fn file_variables(bytes: &[u8], sections: &[&Section]) -> Vec<(String, Variable)> {
-    sections
-        .iter()
-        .filter_map(|section| {
-            let key = scan::key_name(bytes, section);
-            let name = key.strip_prefix(VARIABLE)?;
-            let Value::Scalar(value) = section.value else {
-                return None;
-            };
-            let value = lexer::scalar_text(value.slice(bytes)).into_owned();
-            let anchor = Anchor::Original(section.stmt);
-            Some((name.to_owned(), Variable { anchor, value }))
-        })
-        .collect()
-}
-
-fn lane_stmt(anchor: Anchor, stmt: &Stmt) -> Option<LaneStmt> {
-    let Stmt::Lane {
-        prevent,
-        ends: Some((from, to)),
-    } = *stmt
-    else {
-        return None;
-    };
-    Some(LaneStmt {
-        anchor,
-        from,
-        to,
-        prevent,
-    })
-}
-
-/// The few header keys the editor reads as values rather than as raw text, from the
-/// fields just listed.
-fn read_scalars(header: &mut ScenarioHeader) {
-    let scalar = |key: &str| {
-        let text = &header.get(key)?.field.value;
-        (!text.starts_with('{')).then(|| lexer::scalar_text(text.as_bytes()).into_owned())
-    };
-    let name = scalar(keys::NAME).unwrap_or_default();
-    let core_radius = scalar(keys::CORE_RADIUS).and_then(|s| s.parse().ok());
-    header.has_coordinate_transform = header.get(keys::COORDINATE_TRANSFORM).is_some();
-    header.name = name;
-    header.core_radius = core_radius;
 }
 
 /// The indentation the statement at `anchor` carries; an inserted one brought its own

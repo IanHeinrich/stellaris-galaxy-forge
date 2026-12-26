@@ -28,17 +28,18 @@ pub use crate::format::scenario::emit::{
     ScenarioOptions, SpawnStmt as SpawnDraft, SystemStmt as SystemDraft,
 };
 use crate::format::scenario::header_counts::SeatCounts;
+use crate::format::scenario::home::{HOME_SYSTEM_EFFECT, is_seat_initializer};
 use crate::format::scenario::index::{self as scenario, SCENARIO_X_SIGN, SCENARIO_Y_SIGN};
+use crate::format::scenario::marauder::clans;
 use crate::format::scenario::provenance;
-use crate::format::scenario::{HOME_SYSTEM_EFFECT, is_seat_initializer};
 use crate::keys::scenario as keys;
 use crate::ops::rules::check_name;
-use crate::projections::galaxy::marauder::{self, MarauderRole};
+use crate::projections::galaxy::marauder;
 use crate::projections::galaxy::{Galaxy, GalaxyGraph, ProjectionError};
 use crate::projections::name::NameTemplate;
 use crate::search::NameResolver;
 use crate::session::{Session, SessionError};
-use crate::views::DocumentKind;
+use crate::views::Capabilities;
 pub use paint::FE_KINDS;
 use policy::Category;
 pub use report::{
@@ -94,9 +95,9 @@ pub fn scenario_text(
         ScenarioProfile::Plain => mark_home_systems(&mut draft),
         ScenarioProfile::PaintAGalaxy => {
             paint::decorate(&mut draft, &mut report, options, graph, resolve);
-            report.finish(graph, &draft);
         }
     }
+    report.finish(graph, &draft);
     let mut text = match &options.exported_from {
         Some(save) => comment_block(save, &draft, &report).into_bytes(),
         None => format!("{}\n", provenance::created(None)).into_bytes(),
@@ -108,8 +109,9 @@ pub fn scenario_text(
 /// The galaxy as the plain profile writes it: an empire seat on every home system, the
 /// start `profile` gives a seat on one the report says was replaced, everything else as
 /// the save holds it but the L-Cluster, which the game adds by itself. A lane to itself
-/// or to a system the draft does not hold is skipped, since the game would refuse it.
-pub fn draft(
+/// or to a system the draft does not hold is skipped, since the game would refuse it. The
+/// report is left for [`ExportReport::finish`] to count.
+fn draft(
     graph: &GalaxyGraph,
     options: &ScenarioOptions,
     resolve: NameResolver<'_>,
@@ -177,18 +179,14 @@ pub fn draft(
     if let Some(crises) = crises(graph) {
         sliders.crisis_strength = crises;
     }
-    let mut header = header(options, &sliders);
-    if let Some(setup) = &galaxy.setup {
-        shape_first(&mut header, &setup.shape);
-    }
+    let shape = galaxy.setup.as_ref().map(|setup| setup.shape.as_str());
     report.setup_from_save = galaxy.setup.is_some();
     let draft = Draft {
-        header,
+        header: header(options, &sliders, shape),
         systems,
         lanes: lane_pairs(galaxy, &omitted),
         nebulae,
     };
-    report.finish(graph, &draft);
     (draft, report)
 }
 
@@ -215,15 +213,8 @@ fn mark_home_systems(draft: &mut Draft) {
 
 /// The marauder clans whose home systems `systems` hold: the most the game can spawn.
 fn clan_count(systems: &[SystemDraft]) -> u32 {
-    let clans: BTreeSet<u8> = systems
-        .iter()
-        .filter_map(|system| system.initializer.as_deref())
-        .filter_map(|initializer| match marauder::role(initializer) {
-            Some(MarauderRole::Home(clan)) => Some(clan),
-            _ => None,
-        })
-        .collect();
-    as_u32(clans.len())
+    let initializers = systems.iter().map(|system| system.initializer.as_deref());
+    clans(initializers.map(|initializer| marauder::role(initializer?)))
 }
 
 /// The crisis strength the save was started with; `None` for a scenario.
@@ -232,33 +223,6 @@ fn crises(galaxy: &Galaxy) -> Option<f64> {
         .settings
         .as_ref()
         .and_then(|settings| settings.crises)
-}
-
-/// Move the `supports_shape` line naming `shape` ahead of the others, when the header
-/// lists it.
-fn shape_first(header: &mut Vec<u8>, shape: &str) {
-    let Ok(text) = std::str::from_utf8(header) else {
-        return;
-    };
-    let line = format!(
-        "	supports_shape = {shape}
-"
-    );
-    let Some(at) = text.find(&line) else {
-        return;
-    };
-    let first = text
-        .find("	supports_shape = ")
-        .expect("the line found is one");
-    if first == at {
-        return;
-    }
-    let mut moved = String::with_capacity(text.len());
-    moved.push_str(&text[..first]);
-    moved.push_str(&line);
-    moved.push_str(&text[first..at]);
-    moved.push_str(&text[at + line.len()..]);
-    *header = moved.into_bytes();
 }
 
 /// The lines above a save's export that say where it came from and what it lacks.
@@ -293,7 +257,7 @@ fn comment_block(save: &str, draft: &Draft, report: &ExportReport) -> String {
 }
 
 /// The draft as file text.
-pub fn render(draft: &Draft) -> Vec<u8> {
+fn render(draft: &Draft) -> Vec<u8> {
     let mut out = draft.header.clone();
     for system in &draft.systems {
         out.extend(system_stmt(INDENT, system));
@@ -382,7 +346,7 @@ pub fn new_scenario(
     };
     let mut text = format!("{}\n", provenance::created(None)).into_bytes();
     text.extend(match profile {
-        ScenarioProfile::Plain => header(&options, &Sliders::fixed(options.num_empires.1)),
+        ScenarioProfile::Plain => header(&options, &Sliders::fixed(options.num_empires.1), None),
         ScenarioProfile::PaintAGalaxy => {
             let seats = SeatCounts::from_scripts(0, []);
             paint::header(&options, &paint::HeaderCounts::sized(0, seats, 0, 0))
@@ -403,7 +367,7 @@ pub fn open_save_as_scenario(
     profile: ScenarioProfile,
 ) -> Result<(Session, ExportReport), SessionError> {
     let save = Session::open(path)?;
-    if save.kind() != DocumentKind::Save {
+    if !Capabilities::of(&save.doc).export {
         return Err(SessionError::Projection(ProjectionError::SectionField {
             section: keys::STATIC_GALAXY_SCENARIO,
             reason: format!(

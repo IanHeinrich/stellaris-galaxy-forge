@@ -2251,6 +2251,13 @@ for planets or deposits.
   `x = { min max }`. Ids are quoted decimal strings.
   They are arbitrary and non-contiguous, unlike the save's contiguous
   `galactic_object` ids.
+- The game loads a scenario when one system has no number. With no `id`,
+  `id = ""` or `id = "alpha"` on one of seven systems, the new game had
+  all seven, each with the same position, lanes and place in
+  `galactic_object` as when that system was numbered. It logged no error
+  (checked on 4.6.2). The save numbers systems by their order in the file.
+  The system had no `add_hyperlane` in the file, and two such systems in
+  one file are untested.
 - A seat on one of the game's random empire starts
   (`random_empire_init_0N`) gets a homeworld built before the game knows
   the species. On a plain map most empires on one start at 30 to 50%

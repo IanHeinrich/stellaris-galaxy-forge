@@ -7,10 +7,10 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::format::scenario::home::{is_seat_initializer, seat_initializer, seat_initializer_at};
 use crate::format::scenario::paint::{
     RL_BASIC, SOL_INITIALIZER, is_painted, random_empire_start, random_empire_start_at,
 };
-use crate::format::scenario::{is_seat_initializer, seat_initializer, seat_initializer_at};
 use crate::ops::Op;
 use crate::projections::galaxy::{PaintSpawnKind, SpawnScript, SystemNode};
 use crate::session::Session;
