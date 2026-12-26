@@ -67,14 +67,14 @@ fn what_is_refused() {
             at: None,
         })
         .expect("add a pair");
-    let added = "Can't delete Occidan #516, because it has a wormhole added since the file was opened, so remove the wormhole first.";
+    let added = "Can't delete Occidan #516, because it has a wormhole added since the file was opened. Remove the wormhole first.";
     assert_refusals(&mut paired, [(delete(OCCIDAN), added)]);
 
     let mut built = open_4_6();
     built
         .apply(on_body(OCCIDAN, "think_tank_3", 5440))
         .expect("add a megastructure");
-    let added = "Can't delete Occidan #516, because it has a megastructure added since the file was opened, so remove it first.";
+    let added = "Can't delete Occidan #516, because it has a megastructure added since the file was opened. Remove it first.";
     assert_refusals(&mut built, [(delete(OCCIDAN), added)]);
 }
 

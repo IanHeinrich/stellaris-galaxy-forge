@@ -410,7 +410,7 @@ fn what_an_add_and_a_removal_refuse() {
             (owned, "Country #999 doesn't exist."),
             (
                 two_words,
-                "Can't use \"two words\" as a graphical culture, because the file can't hold it there.",
+                "Can't use \"two words\" as a graphical culture. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 on_body(1, "think_tank_3", 6),

@@ -102,7 +102,7 @@ fn what_an_add_refuses() {
             (add(5, nan), "Use a finite number."),
             (
                 add(5, model),
-                "Can't use \"two words\" as a model, because the file can't hold it there.",
+                "Can't use \"two words\" as a model. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 add(999_999, habitat_at(9.899)),
@@ -399,7 +399,7 @@ fn an_unowned_orbital_is_written_in_its_own_culture() {
         &mut open_4_5(),
         [(
             restored_unowned(Some("two words")),
-            "Can't use \"two words\" as a graphical culture, because the file can't hold it there.",
+            "Can't use \"two words\" as a graphical culture. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         )],
     );
 }

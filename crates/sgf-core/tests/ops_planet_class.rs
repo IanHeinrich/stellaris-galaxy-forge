@@ -456,8 +456,11 @@ fn a_built_world_takes_the_model_it_is_given() {
 #[test]
 fn a_model_that_is_no_identifier_is_refused() {
     let refusals = [
-        ("", "empty text for: a planet model"),
-        ("a\"b", "\"a\\\"b\" cannot be written as a planet model"),
+        ("", "Nothing was entered for a planet model."),
+        (
+            "a\"b",
+            "Can't use \"a\\\"b\" as a planet model. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
+        ),
     ];
     common::assert_refusals(
         &mut open_4_5(),

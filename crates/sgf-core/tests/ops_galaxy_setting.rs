@@ -224,7 +224,7 @@ fn a_setting_is_refused_where_it_changes_nothing_or_would_break_the_file() {
             ),
             (
                 set(GalaxySetting::CrisisType("con\"tingency".to_owned())),
-                "Can't use \"con\\\"tingency\" as a galaxy setting, because the file can't hold it there.",
+                "Can't use \"con\\\"tingency\" as a galaxy setting. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 set(GalaxySetting::Scaling(String::new())),

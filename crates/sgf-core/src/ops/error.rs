@@ -12,9 +12,11 @@ use crate::projections::galaxy::ProjectionError;
 use crate::views::{DocumentKind, ErrorKind};
 
 mod megastructure;
+mod text;
 
 pub(crate) use megastructure::MegastructureEdit;
 pub use megastructure::{MegastructureRefusal, RefusedStructure, RingPart};
+pub use text::TextFault;
 
 #[derive(Debug, thiserror::Error)]
 pub enum OpError {
@@ -33,6 +35,7 @@ pub enum OpError {
     InvalidText {
         what: &'static str,
         text: String,
+        fault: TextFault,
     },
     UnknownNebula(usize),
     /// Each system of these four is named as [`crate::ops::rules::named`] names it.
@@ -82,10 +85,10 @@ pub enum OpError {
         last: u32,
         count: usize,
     },
-    /// `name` is what system `id` is called.
+    /// `name` is what system `id` is called, or none for one the same edit adds.
     TooClose {
         id: u32,
-        name: Message,
+        name: Option<Message>,
         distance: f64,
     },
     TooManySystems {
@@ -265,9 +268,7 @@ impl OpError {
             Self::EmptyText { what } => {
                 Message::new("errors.op.empty_text").arg("what", Message::new(what))
             }
-            Self::InvalidText { what, text } => Message::new("errors.op.invalid_text")
-                .arg("text", format!("{text:?}"))
-                .arg("what", Message::new(what)),
+            Self::InvalidText { what, text, fault } => fault.message(what, text),
             Self::UnknownNebula(nebula) => {
                 Message::new("errors.op.unknown_nebula").arg("nebula", nebula.to_string())
             }
@@ -345,9 +346,11 @@ impl OpError {
                     .count(*count)
                     .arg("last", id(last))
             }
-            Self::TooClose { name, distance, .. } => Message::new("errors.op.too_close")
-                .arg("system", name)
-                .arg("distance", format!("{distance:.2}")),
+            Self::TooClose { name, distance, .. } => match name {
+                Some(name) => Message::new("errors.op.too_close").arg("system", name),
+                None => Message::new("errors.op.too_close_together"),
+            }
+            .arg("distance", format!("{distance:.2}")),
             Self::TooManySystems { count, cap } => Message::new("errors.op.too_many_systems")
                 .count(*count)
                 .arg("cap", *cap),

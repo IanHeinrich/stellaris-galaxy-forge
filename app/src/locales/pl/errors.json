@@ -777,10 +777,6 @@
     "text": "miejsce zarezerwowane nazywa się literą od a do z albo nazwą greckiej litery od alpha do omega, a nie {name}",
     "from": "e97d632e"
   },
-  "errors.op.invalid_text": {
-    "text": "nie można zapisać tekstu {text} jako: {what}",
-    "from": "f5b8908d"
-  },
   "errors.op.l_gate_opened": {
     "text": "brama się otworzyła: wynik już się pojawił",
     "from": "a3060761"

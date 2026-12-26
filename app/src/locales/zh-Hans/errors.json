@@ -759,10 +759,6 @@
     "text": "预留出生位以字母a到z或希腊字母alpha到omega命名，而不是{name}",
     "from": "e97d632e"
   },
-  "errors.op.invalid_text": {
-    "text": "{text}无法写成{what}",
-    "from": "f5b8908d"
-  },
   "errors.op.l_gate_opened": {
     "text": "已有L-星门开启：其结局已经生成",
     "from": "a3060761"

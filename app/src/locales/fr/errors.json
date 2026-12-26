@@ -771,10 +771,6 @@
     "text": "une place réservée se nomme par une lettre de a à z ou par une lettre grecque, de Alpha à Omega, et non {name}",
     "from": "e97d632e"
   },
-  "errors.op.invalid_text": {
-    "text": "{text} n'est pas valable comme {what}",
-    "from": "f5b8908d"
-  },
   "errors.op.l_gate_opened": {
     "text": "la Porte-L s'est ouverte : l'issue est déjà apparue",
     "from": "a3060761"

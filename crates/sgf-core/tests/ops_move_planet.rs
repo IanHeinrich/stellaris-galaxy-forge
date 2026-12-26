@@ -215,7 +215,7 @@ fn an_added_system_holding_a_planet_from_the_save_is_not_removed() {
         let error = session.apply(op).expect_err("it holds 99");
         assert_eq!(
             error.to_string(),
-            "Move planet #99 out of Mura #601 first. It was in the save when you opened it."
+            "Move planet #99 out of Mura #601 first. It was in the save when you opened it, and an added system can only be removed or rerolled once nothing from the save is in it."
         );
     }
     assert_eq!(session.history().undo.len(), 2);

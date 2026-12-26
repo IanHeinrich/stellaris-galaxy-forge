@@ -763,7 +763,7 @@ fn check_apart(
     match nearest {
         Some((id, distance)) if distance < SPAWN_BUFFER => Err(OpError::TooClose {
             id,
-            name: named(graph, id),
+            name: graph.systems.contains_key(&id).then(|| named(graph, id)),
             distance,
         }),
         _ => Ok(()),

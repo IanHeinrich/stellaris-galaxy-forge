@@ -285,11 +285,11 @@ fn what_the_ops_refuse() {
         (add(3, ""), "Nothing was entered for a deposit type."),
         (
             add(3, "d minerals"),
-            "Can't use \"d minerals\" as a deposit type, because the file can't hold it there.",
+            "Can't use \"d minerals\" as a deposit type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (
             add(3, "d_\"x"),
-            "Can't use \"d_\\\"x\" as a deposit type, because the file can't hold it there.",
+            "Can't use \"d_\\\"x\" as a deposit type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
     ];
     common::assert_refusals(&mut session, cases);

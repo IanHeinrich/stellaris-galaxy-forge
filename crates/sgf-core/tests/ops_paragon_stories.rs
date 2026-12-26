@@ -417,11 +417,11 @@ fn an_event_the_save_cannot_take_is_refused() {
             ),
             (
                 add(PLAYER, with("a\"b", 1)),
-                "Can't use \"a\\\"b\" as an event, because the file can't hold it there.",
+                "Can't use \"a\\\"b\" as an event. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 add(PLAYER, with("nomads.1585", u32::MAX)),
-                "Can't use \"4294967295\" as the days an event waits, because the file can't hold it there.",
+                "Can't use 4294967295 as the days an event waits, because the game can't hold a number above 2147483647.",
             ),
         ],
     );

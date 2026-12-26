@@ -184,7 +184,7 @@ fn an_anomaly_is_refused_for_a_held_one_none_or_a_bad_category() {
         (add(585, ""), "Nothing was entered for an anomaly category."),
         (
             add(585, "two words"),
-            "Can't use \"two words\" as an anomaly category, because the file can't hold it there.",
+            "Can't use \"two words\" as an anomaly category. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);

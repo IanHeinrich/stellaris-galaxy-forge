@@ -777,10 +777,6 @@
     "text": "зарезервированное место называется буквой от a до z или греческой буквой от alpha до omega, а не {name}",
     "from": "e97d632e"
   },
-  "errors.op.invalid_text": {
-    "text": "{text} нельзя записать как {what}",
-    "from": "f5b8908d"
-  },
   "errors.op.l_gate_opened": {
     "text": "врата открылись: исход уже появился",
     "from": "a3060761"

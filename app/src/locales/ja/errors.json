@@ -759,10 +759,6 @@
     "text": "予約枠の名前は、aからzの文字か、alphaからomegaのギリシャ文字で付けます ({name}は使えません)",
     "from": "e97d632e"
   },
-  "errors.op.invalid_text": {
-    "text": "{text}を{what}として書き込めません",
-    "from": "f5b8908d"
-  },
   "errors.op.l_gate_opened": {
     "text": "Lゲートがすでに開通しています：結果はすでに出現しています",
     "from": "a3060761"

@@ -546,7 +546,7 @@ fn what_would_not_read_back_is_refused() {
             ),
             (
                 set(STONE_4_4.0, "stone age", None, stone()),
-                "Can't use \"stone age\" as a pre-FTL age, because the file can't hold it there.",
+                "Can't use \"stone age\" as a pre-FTL age. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (remove(999_999), "Country #999999 doesn't exist."),
             (

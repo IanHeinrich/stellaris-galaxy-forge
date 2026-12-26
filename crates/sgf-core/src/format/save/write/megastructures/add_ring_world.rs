@@ -29,7 +29,7 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::modifiers::check_flags;
-use crate::ops::rules::{Form, check_text, listed, named, with_parts};
+use crate::ops::rules::{Form, check_text, listed, named, named_megastructure, with_parts};
 use crate::ops::{
     BodyMarks, MegastructureRefusal, NewRingWorld, Op, OpError, Plan, RefusedStructure, RingPart,
     RingQuadrant, RingRow, Subject,
@@ -420,7 +420,7 @@ fn check_room(
         {
             let part = RingPart::Row {
                 megastructure: row.id,
-                kind: facts.kind,
+                name: named_megastructure(&s.graph.names, &facts.kind, row.id),
             };
             return Err(overlap(part, x.hypot(y)));
         }

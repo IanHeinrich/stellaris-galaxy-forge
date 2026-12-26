@@ -5,6 +5,7 @@
 use sgf_core::entity::{PlanetPageDigSite, get_planet_page};
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
+use sgf_core::views::ErrorKind;
 
 use crate::common;
 use common::diff::{plain_report, round_trip, snapshot_step};
@@ -219,11 +220,13 @@ fn a_site_is_refused_for_a_star_a_planet_with_one_or_an_unknown_id() {
         ),
         (
             add(BARREN, "two words", 1),
-            "Can't use \"two words\" as a dig site type, because the file can't hold it there.",
+            "Can't use \"two words\" as a dig site type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (remove(99), "Dig site #99 doesn't exist."),
     ];
     common::assert_refusals(&mut session, refusals);
+    let missing = session.apply(remove(99)).expect_err("no such site");
+    assert_eq!(missing.kind(), ErrorKind::NotFound);
 }
 
 #[test]

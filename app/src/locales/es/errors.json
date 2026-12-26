@@ -771,10 +771,6 @@
     "text": "una plaza reservada se nombra con una letra de la a a la z o con una letra griega de alpha a omega, no con {name}",
     "from": "e97d632e"
   },
-  "errors.op.invalid_text": {
-    "text": "{text} no se puede escribir como {what}",
-    "from": "f5b8908d"
-  },
   "errors.op.l_gate_opened": {
     "text": "se abrió un Portal-L: el resultado ya apareció",
     "from": "a3060761"

@@ -133,7 +133,7 @@ fn belt_edits_are_refused() {
         ),
         (
             set_belt_kind(140, 0, "bad kind"),
-            "Can't use \"bad kind\" as a belt type, because the file can't hold it there.",
+            "Can't use \"bad kind\" as a belt type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (
             set_belt_kind(140, 0, ""),

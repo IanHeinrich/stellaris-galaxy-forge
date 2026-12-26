@@ -78,7 +78,7 @@ fn what_is_refused() {
             "ring world",
             open_4_5,
             delete(2445),
-            "Can't delete Ring Section #2445, because it is a ring world section, so delete the whole ring world instead.",
+            "Can't delete Ring Section #2445, because it is a ring world section. Delete the whole ring world instead.",
         ),
         (
             "no colony",
@@ -90,7 +90,7 @@ fn what_is_refused() {
             "megastructure",
             open_4_5,
             delete(936),
-            "Can't delete Sargas II #936, because it has a megastructure, so delete the megastructure first.",
+            "Can't delete Sargas II #936, because it has a megastructure. Delete the megastructure first.",
         ),
         (
             "3.x",

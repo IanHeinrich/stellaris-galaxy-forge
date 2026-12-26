@@ -545,8 +545,9 @@ fn what_the_save_cannot_take_is_refused() {
             (flag, "a flag"),
             (country_flag, "a flag"),
         ] {
-            let message =
-                format!("Can't use {shown:?} as {what}, because the file can't hold it there.");
+            let message = format!(
+                "Can't use {shown:?} as {what}. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol."
+            );
             assert_refusals(&mut session, [(add(PLAYER, paragon), &*message)]);
         }
     }

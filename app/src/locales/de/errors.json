@@ -765,10 +765,6 @@
     "text": "ein reservierter Startplatz wird durch einen Buchstaben a bis z oder einen griechischen Buchstaben alpha bis omega benannt, nicht durch {name}",
     "from": "e97d632e"
   },
-  "errors.op.invalid_text": {
-    "text": "{text} kann nicht als {what} geschrieben werden",
-    "from": "f5b8908d"
-  },
   "errors.op.l_gate_opened": {
     "text": "ein Tor hat sich geöffnet: das Ergebnis ist bereits erschienen",
     "from": "a3060761"

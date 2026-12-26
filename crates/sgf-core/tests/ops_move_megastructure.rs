@@ -305,7 +305,7 @@ fn a_row_tied_to_a_planet_stands_at_a_point_of_its_own_and_back() {
         &mut session,
         [(
             to_body(ADDED_MEGASTRUCTURE, 6),
-            "Megastructure #16 (think_tank_3) already stands at planet #6.",
+            "Think tank 3 #16 already stands at planet #6.",
         )],
     );
 }
@@ -362,29 +362,29 @@ fn what_is_refused() {
             (to_point(999, 30.0, 30.0), "There's no megastructure 999."),
             (
                 to_point(10, 30.0, 30.0),
-                "Can't move megastructure #10 (ring_world_ruined), because it is part of a ring world, which stays where it is.",
+                "Can't move Ring world ruined #10, because it is part of a ring world, which stays where it is.",
             ),
             (
                 to_body(6, 1646),
-                "Can't move megastructure #6 (gateway_ruined), because it sits in empty space and can't go on a planet or star.",
+                "Can't move Gateway ruined #6, because it sits in empty space and can't go on a planet or star.",
             ),
             (
                 to_point(4, 30.0, 30.0),
-                "Can't move megastructure #4 (orbital_ring_ruined), because it is built at Sargas II #936, so it has to stay at a planet or star.",
+                "Can't move Orbital ring ruined #4, because it is built at Sargas II #936, so it has to stay at a planet or star.",
             ),
             (to_body(4, 517), "Planet #517 isn't in system #38."),
             (
                 to_body(4, 936),
-                "Megastructure #4 (orbital_ring_ruined) already stands at Sargas II #936.",
+                "Orbital ring ruined #4 already stands at Sargas II #936.",
             ),
             (
                 to_point(6, 301.69487, 84.54792),
-                "Megastructure #6 (gateway_ruined) already stands there.",
+                "Gateway ruined #6 already stands there.",
             ),
             (to_point(6, f64::NAN, 0.0), "Use a finite number."),
             (
                 beside(6, 1646, 10.0, 10.0),
-                "Can't move megastructure #6 (gateway_ruined), because it sits in empty space and can't go on a planet or star.",
+                "Can't move Gateway ruined #6, because it sits in empty space and can't go on a planet or star.",
             ),
             (beside(4, 933, f64::NAN, 0.0), "Use a finite number."),
         ],
@@ -487,7 +487,7 @@ fn a_hidden_planet_without_the_furnace_flag_keeps_its_row_off_a_star() {
         &mut furnace(unflagged),
         [(
             to_body(16, 511),
-            "Can't move megastructure #16 (orbital_arc_furnace_4), because it hides Vinh III #517 without the Arc Furnace's flag, and only an Arc Furnace goes on a star such as Vinh #511.",
+            "Can't move Orbital arc furnace 4 #16, because it hides Vinh III #517 without the Arc Furnace's flag, and only an Arc Furnace goes on a star such as Vinh #511.",
         )],
     );
     let mut session = furnace(unflagged);
@@ -569,9 +569,17 @@ fn a_hall_moves_off_a_habitat_and_back() {
 /// Grand Archive's planet too.
 #[test]
 fn a_structure_on_a_body_with_the_flag_is_refused() {
-    for (kind, flags) in [
-        ("cosmogenesis_world_0", &["megastructure"][..]),
-        ("grand_archive_0", &["megastructure", "has_megastructure"]),
+    for (kind, name, flags) in [
+        (
+            "cosmogenesis_world_0",
+            "Cosmogenesis world 0",
+            &["megastructure"][..],
+        ),
+        (
+            "grand_archive_0",
+            "Grand archive 0",
+            &["megastructure", "has_megastructure"],
+        ),
     ] {
         let mut session =
             open_4_5_edited(|text| structure_at_colony(text, kind, "pc_tropical", flags));
@@ -586,7 +594,7 @@ fn a_structure_on_a_body_with_the_flag_is_refused() {
             .expect("row 16");
         assert!(made.made_body, "{kind}: the details say it made its planet");
         let refusal = &*format!(
-            "Can't move megastructure #16 ({kind}), because building it created Vinh III #517, so it stays with that planet."
+            "Can't move {name} #16, because building it created Vinh III #517, so it stays with that planet."
         );
         assert_refusals(
             &mut session,

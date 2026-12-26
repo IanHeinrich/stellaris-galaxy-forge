@@ -317,7 +317,7 @@ fn what_the_save_cannot_hold_is_refused() {
             ),
             (
                 with(|p| p.variables[0].name = "a}b".to_owned()),
-                "Can't use \"a}b\" as a variable, because the file can't hold it there.",
+                "Can't use \"a}b\" as a variable. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 with(|p| p.variables[0].value = f64::NAN),

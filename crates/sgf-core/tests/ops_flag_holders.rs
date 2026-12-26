@@ -238,19 +238,19 @@ fn a_flag_already_held_or_not_held_and_a_name_that_is_not_one_key_are_refused() 
             (add(system(0), ""), "Nothing was entered for a flag."),
             (
                 add(system(0), "two words"),
-                "Can't use \"two words\" as a flag, because the file can't hold it there.",
+                "Can't use \"two words\" as a flag. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 add(system(0), "a=b"),
-                "Can't use \"a=b\" as a flag, because the file can't hold it there.",
+                "Can't use \"a=b\" as a flag. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 add(system(0), "{x}"),
-                "Can't use \"{x}\" as a flag, because the file can't hold it there.",
+                "Can't use \"{x}\" as a flag. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 remove(system(0), "\"precursor_3\""),
-                "Can't use \"\\\"precursor_3\\\"\" as a flag, because the file can't hold it there.",
+                "Can't use \"\\\"precursor_3\\\"\" as a flag. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
         ],
     );

@@ -471,7 +471,7 @@ fn what_is_refused() {
             ),
             (
                 Op::DeleteBody { body: 2445 },
-                "Can't delete Ring Section #2445, because it is a ring world section, so delete the whole ring world instead.",
+                "Can't delete Ring Section #2445, because it is a ring world section. Delete the whole ring world instead.",
             ),
             (
                 Op::DeleteMegastructure {
@@ -479,7 +479,7 @@ fn what_is_refused() {
                     dismantle: None,
                     marks: Default::default(),
                 },
-                "Can't delete megastructure #10 (ring_world_ruined), because it is part of a ring world, so delete the whole ring world instead.",
+                "Can't delete Ring world ruined #10, because it is part of a ring world. Delete the whole ring world instead.",
             ),
             (move_body(LACHIUM, 2446, 45.0, 10.0), SEGMENT_2446_STAYS),
             (
@@ -597,7 +597,7 @@ fn the_installs_ring_world_types_decide_which_rows_are_rings() {
         [
             (
                 alone.clone(),
-                "Can't delete megastructure #16 (my_ring_frame), because it is part of a ring world, so delete the whole ring world instead.",
+                "Can't delete My ring frame #16, because it is part of a ring world. Delete the whole ring world instead.",
             ),
             (
                 Op::MoveMegastructure {
@@ -605,7 +605,7 @@ fn the_installs_ring_world_types_decide_which_rows_are_rings() {
                     at: MegastructurePlace::Free { x: 5.0, y: 5.0 },
                     marks: Default::default(),
                 },
-                "Can't move megastructure #16 (my_ring_frame), because it is part of a ring world, which stays where it is.",
+                "Can't move My ring frame #16, because it is part of a ring world, which stays where it is.",
             ),
         ],
     );

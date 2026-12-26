@@ -177,7 +177,7 @@ fn a_star_class_is_refused_where_it_names_no_body_of_the_system_or_changes_nothi
         ),
         (
             set(1, "sc_\"pulsar", &[(748, "pc_pulsar")]),
-            "Can't use \"sc_\\\"pulsar\" as a star class, because the file can't hold it there.",
+            "Can't use \"sc_\\\"pulsar\" as a star class. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (set(1, "sc_pulsar", &[]), "No star was given to change."),
         (

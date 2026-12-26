@@ -11,7 +11,7 @@ use crate::format::save::write::megastructures::megastructure_links::leaves;
 use crate::format::save::write::place::{self, Place};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, named};
+use crate::ops::rules::{Form, check_text, named, named_megastructure};
 use crate::ops::{
     BodyMarks, Edit, FlagHolder, MegastructureEdit, MegastructureLeaves, MegastructureMarks,
     ModifierHost, OpError, Plan, SavedTable, Subject,
@@ -50,33 +50,36 @@ pub(crate) fn plan_set_type(
     if tied.kind == kind {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.megastructure_type")
-                .arg("id", id.to_string())
-                .arg("kind", kind),
+                .arg("megastructure", shown(s, &tied)),
         ));
     }
     if s.ring_world_types().is_ring_row(&tied.kind) {
         return Err(refused(
+            s,
             &tied,
             Message::new("errors.reason.ring_row_changes_whole"),
         ));
     }
     let system = tied
         .system
-        .ok_or_else(|| refused(&tied, Message::new("errors.reason.in_no_system")))?;
+        .ok_or_else(|| refused(s, &tied, Message::new("errors.reason.in_no_system")))?;
     if !kinds.is_empty() && !kinds.contains(&tied.kind) {
         return Err(refused(
+            s,
             &tied,
             Message::new("errors.reason.type_undefined").arg("kind", &tied.kind),
         ));
     }
     if kinds.is_empty() {
         return Err(refused(
+            s,
             &tied,
             Message::new("errors.reason.types_need_game_data"),
         ));
     }
     if !kinds.iter().any(|linked| linked == kind) {
         return Err(refused(
+            s,
             &tied,
             Message::new("errors.reason.not_a_stage")
                 .arg("kind", kind)
@@ -190,8 +193,12 @@ pub(crate) fn plan_set_type(
         .arg("new", kind))
 }
 
-fn refused(tied: &Tied, reason: Message) -> OpError {
-    MegastructureEdit::SetType.refused(tied.id, &tied.kind, reason)
+fn shown(s: &Session, tied: &Tied) -> Message {
+    named_megastructure(&s.graph.names, &tied.kind, tied.id)
+}
+
+fn refused(s: &Session, tied: &Tied, reason: Message) -> OpError {
+    MegastructureEdit::SetType.refused(shown(s, tied), reason)
 }
 
 /// Take each flag of `going` that `coming` does not hold off the entity `edit` holds, and give

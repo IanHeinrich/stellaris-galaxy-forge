@@ -759,10 +759,6 @@
     "text": "예약 자리 이름은 a~z 문자 또는 alpha~omega 그리스 문자여야 합니다: {name}",
     "from": "e97d632e"
   },
-  "errors.op.invalid_text": {
-    "text": "{what}(으)로 쓸 수 없는 텍스트: {text}",
-    "from": "f5b8908d"
-  },
   "errors.op.l_gate_opened": {
     "text": "게이트가 열렸습니다: 결과가 이미 생성됨",
     "from": "a3060761"

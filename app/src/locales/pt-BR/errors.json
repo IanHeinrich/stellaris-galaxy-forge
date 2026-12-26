@@ -771,10 +771,6 @@
     "text": "uma vaga reservada tem como nome uma letra de a a z ou uma letra grega de alpha a omega, não {name}",
     "from": "e97d632e"
   },
-  "errors.op.invalid_text": {
-    "text": "{text} não pode ser escrito como {what}",
-    "from": "f5b8908d"
-  },
   "errors.op.l_gate_opened": {
     "text": "um portão foi aberto: o resultado já surgiu",
     "from": "a3060761"

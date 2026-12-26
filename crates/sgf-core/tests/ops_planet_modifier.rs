@@ -268,7 +268,7 @@ fn a_modifier_is_refused_for_a_star_an_unknown_planet_or_no_change() {
         (add(585, "", &[-1]), "Nothing was entered for a modifier."),
         (
             add(585, "two words", &[-1]),
-            "Can't use \"two words\" as a modifier, because the file can't hold it there.",
+            "Can't use \"two words\" as a modifier. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (
             add(585, CANDIDATE, &[0]),
@@ -439,7 +439,7 @@ fn a_flag_is_refused_when_it_cannot_be_written() {
     let refusals = [
         (
             with_flags(add(585, CANDIDATE, &[-1]), &["two words"]),
-            "Can't use \"two words\" as a planet flag, because the file can't hold it there.",
+            "Can't use \"two words\" as a planet flag. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (
             with_flags(add(585, CANDIDATE, &[-1]), &[MARKER, MARKER]),

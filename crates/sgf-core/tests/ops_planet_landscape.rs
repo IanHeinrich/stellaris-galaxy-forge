@@ -155,7 +155,7 @@ fn a_landscape_is_refused_for_no_change_an_unknown_planet_or_text_that_breaks_th
         ),
         (
             set(585, Some("pc_junk\"heap")),
-            "Can't use \"pc_junk\\\"heap\" as a landscape, because the file can't hold it there.",
+            "Can't use \"pc_junk\\\"heap\" as a landscape. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (set(585, Some("")), "Nothing was entered for a landscape."),
     ];

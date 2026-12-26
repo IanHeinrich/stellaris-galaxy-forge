@@ -3,6 +3,7 @@
 
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
+use sgf_core::views::ErrorKind;
 use sgf_core::views::details::WormholeSummary;
 
 use crate::common;
@@ -106,6 +107,9 @@ fn wormhole_moves_are_refused() {
         ),
     ];
     common::assert_refusals(&mut session, refusals);
+    let missing = session.apply(move_wormhole(99, 100.0, 0.0));
+    let missing = missing.expect_err("no such wormhole");
+    assert_eq!(missing.kind(), ErrorKind::NotFound);
 }
 
 #[test]

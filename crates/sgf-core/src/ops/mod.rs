@@ -50,6 +50,7 @@ pub(crate) use edit::{BufEdit, Edit, blank_slot, replace_lengths};
 pub(crate) use error::MegastructureEdit;
 pub use error::{
     AddedKind, MegastructureRefusal, OpError, ParseAt, RefusedStructure, RingPart, StarEdit,
+    TextFault,
 };
 pub use op::Op;
 pub use payload::*;

@@ -4,6 +4,7 @@
 
 use sgf_core::ops::Op;
 use sgf_core::projections::galaxy::PaintSpawnKind;
+use sgf_core::views::ErrorKind;
 
 use crate::common;
 use common::batch::{spawn_scripts, spawn_weights};
@@ -111,6 +112,7 @@ fn a_block_of_modifiers_is_neither_written_over_nor_cleared() {
             error.message(),
             "Can't change the spawn weight of Coruscant #2, because its script has modifiers that the app can't rewrite. Edit the block by hand."
         );
+        assert_eq!(error.kind(), ErrorKind::Format);
     }
     assert!(!session.is_dirty());
 }

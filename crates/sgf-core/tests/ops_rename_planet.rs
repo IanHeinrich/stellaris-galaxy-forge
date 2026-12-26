@@ -149,7 +149,7 @@ fn what_a_rename_refuses() {
         (rename(140, ""), "Nothing was entered for a name."),
         (
             rename(140, "Nova \"Terra\""),
-            "Can't use \"Nova \\\"Terra\\\"\" as a name, because the file can't hold it there.",
+            "Can't use \"Nova \\\"Terra\\\"\" as a name. Take out any quotation marks, backslashes and line breaks.",
         ),
     ];
     for (op, message) in refusals {

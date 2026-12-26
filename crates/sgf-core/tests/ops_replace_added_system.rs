@@ -315,7 +315,7 @@ fn a_reroll_refuses_a_system_a_planet_of_the_save_was_moved_into() {
         .expect_err("planet 12 is the save's");
     assert_eq!(
         error.message(),
-        "Move planet #12 out of Mura #601 first. It was in the save when you opened it."
+        "Move planet #12 out of Mura #601 first. It was in the save when you opened it, and an added system can only be removed or rerolled once nothing from the save is in it."
     );
     assert_eq!(current(&session), written, "a refusal writes nothing");
 }

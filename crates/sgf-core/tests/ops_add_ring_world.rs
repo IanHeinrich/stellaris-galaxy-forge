@@ -252,7 +252,7 @@ fn what_an_add_refuses() {
             ),
             (
                 add(HABRAQ, no_planets),
-                "Can't add a ring world there, because a quadrant with no planets.",
+                "Can't add a ring world there, because one of its quadrants has no planets.",
             ),
             (add(HABRAQ, sizeless), "A planet's size can't be zero."),
             (

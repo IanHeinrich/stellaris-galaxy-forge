@@ -25,7 +25,7 @@ use crate::entity::views::{EntityAddr, EntityKind};
 use crate::lexer::closing_quote;
 use crate::message::{Message, MessageArg, MessageList};
 use crate::number;
-use crate::ops::OpError;
+use crate::ops::{OpError, TextFault};
 use crate::projections::galaxy::{Galaxy, GalaxyGraph, LocalisedNames, display_name};
 use crate::projections::geometry::written_angle;
 use crate::projections::name::{NameTemplate, looks_like_key};
@@ -131,16 +131,20 @@ pub(crate) fn check_text(what: &'static str, text: &str, form: Form) -> Result<(
     if text.is_empty() {
         return Err(OpError::EmptyText { what });
     }
-    let fits = match form {
-        Form::Quoted => quotable(text),
-        Form::Bare => text.bytes().all(|b| {
-            b.is_ascii_graphic() && !matches!(b, b'{' | b'}' | b'=' | b'"' | b'#' | b'\\')
-        }),
+    let (fits, fault) = match form {
+        Form::Quoted => (quotable(text), TextFault::Quoted),
+        Form::Bare => (
+            text.bytes().all(|b| {
+                b.is_ascii_graphic() && !matches!(b, b'{' | b'}' | b'=' | b'"' | b'#' | b'\\')
+            }),
+            TextFault::Bare,
+        ),
     };
     if !fits {
         return Err(OpError::InvalidText {
             what,
             text: text.to_owned(),
+            fault,
         });
     }
     Ok(())
@@ -275,16 +279,27 @@ pub(crate) fn named_entity(
 /// What a description calls the leader or species trait `key`: its name as `names` gives it, or
 /// its key made readable ("Spark of genius").
 pub(crate) fn named_trait(names: &LocalisedNames, key: &str) -> String {
-    let named = names
-        .get(key)
-        .filter(|text| !text.is_empty() && !text.contains(['%', '$', '[', ']']));
-    named.unwrap_or_else(|| {
+    installed_name(names, key).unwrap_or_else(|| {
         let bare = ["leader_trait_", "trait_"]
             .iter()
             .find_map(|prefix| key.strip_prefix(prefix))
             .unwrap_or(key);
         capitalised(&display_name(bare))
     })
+}
+
+/// The text of `key` in `names`, when it has one that reads as a name.
+fn installed_name(names: &LocalisedNames, key: &str) -> Option<String> {
+    names
+        .get(key)
+        .filter(|text| !text.is_empty() && !text.contains(['%', '$', '[', ']']))
+}
+
+/// What a refusal calls megastructure `id` of type `kind`: the type's name as `names` gives it, or
+/// its key made readable, and the id ("Ring world ruined #4").
+pub(crate) fn named_megastructure(names: &LocalisedNames, kind: &str, id: u32) -> Message {
+    let name = installed_name(names, kind).unwrap_or_else(|| capitalised(&display_name(kind)));
+    name_and_id(name, id)
 }
 
 /// `a` as `A` and `alpha` as `Alpha`.

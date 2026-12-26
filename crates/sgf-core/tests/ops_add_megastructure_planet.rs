@@ -86,19 +86,19 @@ fn what_an_add_with_a_planet_refuses() {
             ),
             (
                 with_planet(|planet| planet.class = "two words".to_owned()),
-                "Can't use \"two words\" as a planet class, because the file can't hold it there.",
+                "Can't use \"two words\" as a planet class. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 with_planet(|planet| planet.name = "a \"quoted\" name".to_owned()),
-                r#"Can't use "a \"quoted\" name" as a name key, because the file can't hold it there."#,
+                r#"Can't use "a \"quoted\" name" as a name key. Take out any quotation marks, backslashes and line breaks."#,
             ),
             (
                 with_planet(|planet| planet.model = Some("two words".to_owned())),
-                "Can't use \"two words\" as a model, because the file can't hold it there.",
+                "Can't use \"two words\" as a model. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 with_planet(|planet| planet.flags = vec!["two words".to_owned()]),
-                "Can't use \"two words\" as a planet flag, because the file can't hold it there.",
+                "Can't use \"two words\" as a planet flag. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 timed(&[Some(0)]),

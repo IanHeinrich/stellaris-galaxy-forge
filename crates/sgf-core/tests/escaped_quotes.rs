@@ -143,7 +143,7 @@ fn a_typed_quote_is_refused() {
                 country: PLAYER,
                 name: "The \"Free\" Realm".to_owned(),
             },
-            r#"Can't use "The \"Free\" Realm" as a name, because the file can't hold it there."#,
+            r#"Can't use "The \"Free\" Realm" as a name. Take out any quotation marks, backslashes and line breaks."#,
         )],
     );
 }

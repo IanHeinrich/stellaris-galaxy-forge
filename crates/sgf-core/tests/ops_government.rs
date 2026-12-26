@@ -135,7 +135,7 @@ fn ethics_are_refused_for_what_would_not_read_back() {
             ),
             (
                 ethics(PLAYER, &["ethic xenophile"]),
-                "Can't use \"ethic xenophile\" as an ethic, because the file can't hold it there.",
+                "Can't use \"ethic xenophile\" as an ethic. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (ethics(PLAYER, &[""]), "Nothing was entered for an ethic."),
         ],
@@ -328,7 +328,7 @@ fn civics_are_refused_for_what_would_not_read_back() {
             ),
             (
                 add(PLAYER, "a b"),
-                "Can't use \"a b\" as a civic, because the file can't hold it there.",
+                "Can't use \"a b\" as a civic. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 remove(PLAYER, "civic_technocracy", None),
@@ -344,7 +344,7 @@ fn civics_are_refused_for_what_would_not_read_back() {
             ),
             (
                 remove(PLAYER, held, Some("a b")),
-                "Can't use \"a b\" as a council seat, because the file can't hold it there.",
+                "Can't use \"a b\" as a council seat. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
         ],
     );

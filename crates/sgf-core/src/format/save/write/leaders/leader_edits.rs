@@ -18,7 +18,7 @@ use crate::message::Message;
 use crate::ops::rules::{
     Form, TOP_LEADER_LEVEL, check_name, check_text, listed, named_leader, named_trait,
 };
-use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
+use crate::ops::{Edit, OpError, Plan, SavedTable, Subject, TextFault};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -157,6 +157,7 @@ pub(crate) fn check_fits(what: &'static str, number: i64) -> Result<(), OpError>
         .map_err(|_| OpError::InvalidText {
             what,
             text: number.to_string(),
+            fault: TextFault::Number,
         })
 }
 

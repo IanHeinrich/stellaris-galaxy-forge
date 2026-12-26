@@ -312,14 +312,14 @@ fn a_ruin_the_editor_does_not_write_is_neither_moved_nor_removed() {
     });
     assert_eq!(
         moved.message(),
-        "Can't move megastructure #1476395073 (dyson_sphere_ruined), because the scenario writes it in a way the editor can't change."
+        "Can't move Dyson sphere ruined #1476395073, because the scenario writes it in a way the editor can't change."
     );
     let removed = refusal(Op::RemoveMegastructure {
         megastructure: owned,
     });
     assert_eq!(
         removed.message(),
-        "Can't delete megastructure #1476395073 (dyson_sphere_ruined), because the scenario writes it in a way the editor can't change."
+        "Can't delete Dyson sphere ruined #1476395073, because the scenario writes it in a way the editor can't change."
     );
 }
 
@@ -333,7 +333,7 @@ fn a_move_refuses_what_does_not_fit() {
     });
     assert_eq!(
         error.message(),
-        "Can't move megastructure #1476395072 (gateway_ruined), because a ruin at a point of its own goes to another point."
+        "Can't move Gateway ruined #1476395072, because a ruin at a point of its own goes to another point."
     );
     let same = refusal(Op::MoveMegastructure {
         megastructure: held,
@@ -534,7 +534,7 @@ fn a_statement_holding_a_comment_stays_as_written() {
     });
     assert_eq!(
         moved.unwrap_err().message(),
-        "Can't move megastructure #1476395072 (gateway_ruined), because the scenario writes it in a way the editor can't change."
+        "Can't move Gateway ruined #1476395072, because the scenario writes it in a way the editor can't change."
     );
     let moved = session.apply(Op::MoveAmbientObject {
         ambient_object: ambient_object(1, 0),
