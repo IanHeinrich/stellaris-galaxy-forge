@@ -28,7 +28,7 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::time::timeout_at;
 
-use crate::commands::refit_open_session;
+use crate::commands::{blocking, refit_open_session};
 use crate::events::GAME_DATA_CHANGED_EVENT;
 use crate::state::game_data::GameDataState;
 use crate::state::relock;
@@ -302,7 +302,10 @@ async fn rebuild<R: Runtime>(
         return;
     }
     if state.swap(from, Arc::new(rebuilt)).is_some() {
-        refit_open_session(app);
+        let refitted = app.clone();
+        if let Err(e) = blocking(move || refit_open_session(&refitted)).await {
+            note_rebuild(app, Some(e.message));
+        }
         let registries = replaced.iter().map(|k| k.as_str().to_owned()).collect();
         announce(app, registries, None);
     }

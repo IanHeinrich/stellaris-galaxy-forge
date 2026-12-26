@@ -72,6 +72,7 @@
   "errors.at.record": "part of the save",
   "errors.at.settings": "the galaxy settings",
   "errors.at_byte": "{reason} at byte {offset}",
+  "errors.batch_one_at_a_time": "Make these edits one at a time. An edit that takes values from the game data has to come first in its batch.",
   "errors.check.batch": "Can't check a batch. Check each of its ops.",
   "errors.check.follow_up": "Can't check {op}, because its second step needs its first applied.",
   "errors.class_rolls.no_body": "body {body} does not exist",

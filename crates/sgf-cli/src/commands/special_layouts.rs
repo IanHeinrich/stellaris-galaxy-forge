@@ -3,16 +3,15 @@
 
 use std::path::Path;
 
-use sgf_core::session::Session;
 use sgf_gamedata::LoadOptions;
 use sgf_gamedata::generate::menu::special_layouts;
 use sgf_gamedata::generate::summary::layout_summary;
 
-use super::{Outcome, Run, game_data};
+use super::{Outcome, Run, game_data, open_fitted};
 
 pub fn run(sav: &Path, opts: &LoadOptions) -> Run {
     let gd = game_data(opts)?;
-    let session = Session::open(sav)?;
+    let session = open_fitted(sav, &gd)?;
     let layouts = special_layouts(&gd, &session);
     for layout in &layouts {
         let card = layout_summary(&gd, &layout.key, &session)?;

@@ -3,22 +3,17 @@
 use std::path::Path;
 
 use sgf_core::session::Session;
-use sgf_gamedata::LoadOptions;
 use sgf_gamedata::special::classify_session;
+use sgf_gamedata::{GameData, LoadOptions};
 
-use super::{Outcome, Run, join};
+use super::{Outcome, Run, game_data_or_warn, join};
 
 pub fn run(sav: &Path, opts: &LoadOptions, with_gamedata: bool) -> Run {
-    let session = Session::open(sav)?;
+    let mut session = Session::open(sav)?;
     let gd = with_gamedata
-        .then(|| match super::game_data(opts) {
-            Ok(gd) => Some(gd),
-            Err(e) => {
-                eprintln!("warning: {e}; classifying from save flags only");
-                None
-            }
-        })
+        .then(|| game_data_or_warn(opts, "classifying from save flags only"))
         .flatten();
+    GameData::fit(gd.as_ref(), &mut session);
     let result = classify_session(&session, gd.as_ref());
     for s in &result.systems {
         println!(
