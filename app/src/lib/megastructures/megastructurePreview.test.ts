@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   countryNode,
+  inRows,
   megastructureFits,
   megastructureSummary,
   megastructureSwap,
@@ -19,20 +20,29 @@ import {
   ownerCulture,
 } from "./megastructurePreview";
 
-const TYPES = new Map(
+const TYPES = inRows(
+  new Map(
+    [
+      megastructureTypeView("mega_shipyard_0"),
+      megastructureTypeView("mega_shipyard_1", { upgrade_from: ["mega_shipyard_0"] }),
+      megastructureTypeView("mega_shipyard_restored", {
+        variant: "restored",
+        variant_of: "mega_shipyard_0",
+        upgrade_from: ["mega_shipyard_1"],
+        produces: [
+          ["alloys", 20],
+          ["energy", -5],
+        ],
+      }),
+      megastructureTypeView("orbital_ring_tier_1", { entity: null }),
+    ].map((t) => [t.key, t]),
+  ),
   [
-    megastructureTypeView("mega_shipyard_0"),
-    megastructureTypeView("mega_shipyard_1", { upgrade_from: ["mega_shipyard_0"] }),
-    megastructureTypeView("mega_shipyard_restored", {
-      variant_of: "mega_shipyard_0",
-      upgrade_from: ["mega_shipyard_1"],
-      produces: [
-        ["alloys", 20],
-        ["energy", -5],
-      ],
-    }),
-    megastructureTypeView("orbital_ring_tier_1", { entity: null }),
-  ].map((t) => [t.key, t]),
+    [
+      ["build", "mega_shipyard_0", "mega_shipyard_1"],
+      ["ruins", "mega_shipyard_restored"],
+    ],
+  ],
 );
 
 const shipyard = (names: ReadonlyMap<string, string>) => {
@@ -157,32 +167,35 @@ describe("the preview of the selected type", () => {
   });
 
   it("names the variant Add writes, with its description first, its empire effects and what it also writes", () => {
-    const types = new Map(
-      [
-        megastructureTypeView("dyson_swarm_0", { placement: { place: "body", star_only: true } }),
-        megastructureTypeView("dyson_swarm_3", {
-          upgrade_from: ["dyson_swarm_0"],
-          placement: { place: "body", star_only: true },
-          swaps: [megastructureSwap("dyson_swarm_3_b_star", { classes: ["pc_b_star"] })],
-        }),
-        megastructureTypeView("dyson_swarm_3_b_star", {
-          upgrade_from: ["dyson_swarm_3"],
-          placement: { place: "body", star_only: true },
-          country_effects: [
-            { key: "country_energy_produces_mult", value: 0.1, text: "+10% Energy Credits" },
-          ],
-          construction_summary: [
-            {
-              on: "body",
-              kind: "modifier",
-              key: "dyson_swarm_3_mod",
-              name: "Dyson Swarm",
-              permanent: true,
-              conditional: false,
-            },
-          ],
-        }),
-      ].map((t) => [t.key, t]),
+    const types = inRows(
+      new Map(
+        [
+          megastructureTypeView("dyson_swarm_0", { placement: { place: "body", star_only: true } }),
+          megastructureTypeView("dyson_swarm_3", {
+            upgrade_from: ["dyson_swarm_0"],
+            placement: { place: "body", star_only: true },
+            swaps: [megastructureSwap("dyson_swarm_3_b_star", { classes: ["pc_b_star"] })],
+          }),
+          megastructureTypeView("dyson_swarm_3_b_star", {
+            upgrade_from: ["dyson_swarm_3"],
+            placement: { place: "body", star_only: true },
+            country_effects: [
+              { key: "country_energy_produces_mult", value: 0.1, text: "+10% Energy Credits" },
+            ],
+            construction_summary: [
+              {
+                on: "body",
+                kind: "modifier",
+                key: "dyson_swarm_3_mod",
+                name: "Dyson Swarm",
+                permanent: true,
+                conditional: false,
+              },
+            ],
+          }),
+        ].map((t) => [t.key, t]),
+      ),
+      [[["build", "dyson_swarm_0", "dyson_swarm_3"]]],
     );
     const names = new Map([
       ["dyson_swarm_0", "Dyson Swarm Site"],

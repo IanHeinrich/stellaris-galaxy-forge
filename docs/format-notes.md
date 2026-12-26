@@ -316,6 +316,11 @@ for planets or deposits.
   planet shows as mined while its station stays in the old system. A
   station moved with its planet into another empire's system passes to
   that empire in game (4.5.1).
+- An occupied planet moved to a system of its owner, of its occupier or
+  of nobody keeps its owner, controller, occupation armies and governor
+  through a month. In a third empire's system it passes to that empire
+  at the month's turn, with its armies and governor gone and stability
+  at 30 (4.6.2).
 - A fleet's in-system axes run the way the galaxy's do. For a fleet
   leaving its system, the bearing from the centre to the first node of
   `movement_manager.path` is the galaxy bearing to the next system (all 61
@@ -1293,6 +1298,22 @@ for planets or deposits.
   AI's system becomes the AI's, an unowned row in the player's system
   becomes the player's, and a player's row in an unowned system loses
   its owner. Nothing changed a month later. Tested in Stellaris 4.5.2.
+- The game never moves a row with its planet. With a planet moved to
+  another system and its rows left, the rows still have the old system
+  and point a month later. Rows moved with their planet hold too: an
+  upgrade under way goes on, and an Orbital Ring's starbase stays with
+  the planet. A habitat in the system a major orbital leaves loses one
+  district level. Tested in Stellaris 4.6.2.
+- An Arc Furnace works on the system its row stands in. One moved with
+  its planet went from 57.2 minerals and 55 alloys a month to 5.2 and 5.
+  The bodies it left keep its deposit and modifier, and the ones at its
+  new place get neither, because the game adds them only as the furnace
+  is built or upgraded (4.6.2).
+- The debris round a ruined Orbital Ring is two ambient objects,
+  `medium_debris_01_object` and `medium_debris_02_object`, whose
+  `properties.coordinate` is the ring's point. That is the planet's
+  point too in three of the four samples with such a ring. In the late
+  4.6 one, planet 677 stands about 1 to the side of its ring.
 - Key order, where present: `save_on_death`, `type`, `coordinate`,
   `owner`, `graphical_culture`, `planet`, `bypass`, `orbitals`,
   `build_queue`, `dismantle_progress`, `dismantle_finish_date`. A 4.5.0
@@ -1325,11 +1346,25 @@ for planets or deposits.
   `active_connections` lists the same ids; a relay with none has neither
   block. On load, 4.5.2 rebuilds a relay's `connections` from its lanes:
   after a swap of two relay systems the game's re-save lists each
-  relay's new neighbours. A gateway's lists every other gateway bypass. Ruined gateways
-  have `active=no` and no `active_connections`. A gateway type whose
-  `on_build_complete` runs `activate_gateway` is active once built.
+  relay's new neighbours. A gateway's lists every other gateway bypass.
+  Ruined gateways have `active=no` and no `active_connections`. A
+  gateway type whose `on_build_complete` runs `activate_gateway` is
+  active once built.
   The game fills in `lock_country`, `lock_remaining_days` and
   `is_manual_lock` on load, as it does for wormholes.
+- `connection_type` in `common/bypass` says what a gateway type lists.
+  With `any_other`, each lists every other of its type and no other
+  type, as the base game's `gateway` and Gigastructural Engineering's
+  `pgate` do. On load the game fills in a `pgate` row's `connections`
+  and `active_connections` when they are missing, and gives an
+  inactive one the active ones as `active_connections`. The base
+  game's `gateway_ness` has `one_to_one`. The game writes none of its
+  rows `connections`, with several in the galaxy, until a script's
+  `link_to` joins two: each end then has the other's id in
+  `linked_to`, `connections` and `active_connections`.
+  `gateway_ness_ruined` has `active=no` and `gateway_ness_restored`
+  `active=yes`. When one end goes, the game takes a link left on the
+  other out on load. Tested in Stellaris 4.6.2.
 - What a structure's construction added stays in the save after its row
   goes, unless its dismantle takes it back. An Arc Furnace leaves
   `orbital_arc_furnace_<n>_mod` as a `timed_modifier` item with

@@ -12,6 +12,7 @@ describe("countryKinds", () => {
     generate_borders: true,
     is_enclave: false,
     fallen_empire: false,
+    awakened: false,
     playable: false,
     leviathan: false,
     ...over,

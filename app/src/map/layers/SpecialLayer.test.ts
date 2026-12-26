@@ -5,6 +5,7 @@ import { showText, t } from "../../lib/i18n";
 import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
 import { PSEUDO } from "../../lib/i18n/pseudo";
 import { useMapChromeStore } from "../../store/mapChromeStore";
+import { megastructureSummary, megastructureTypeView, systemDetails } from "../../test/builders";
 import { DrawnPositions } from "../drawnPositions";
 import { mapContext, mapNode, stubTextMeasurement, viewport } from "./fixture";
 import { SpecialLayer } from "./SpecialLayer";
@@ -52,6 +53,25 @@ describe("a special system's badge", () => {
     showText(PSEUDO, null);
     expect(textsIn(layer.container)).toContain(t("edits.special.holy_world.label"));
     expect(textsIn(layer.container)).not.toContain(english);
+  });
+
+  it("names a landmark after its first structure, a catapult the game data says is a bypass included", () => {
+    const type = megastructureTypeView("quantum_catapult_3", { bypass_type: "quantum_catapult" });
+    const landmark: SpecialSystem = { ...HOLY, primary: "landmark", kinds: ["landmark"] };
+    layer = new SpecialLayer(new DrawnPositions());
+    layer.setShownKinds(new Set(["landmark"]));
+    layer.rebuild(
+      mapContext([mapNode(0, 0, "Sol")], {
+        special: new Map([[0, landmark]]),
+        details: new Map([
+          [0, systemDetails({ id: 0, megastructures: [megastructureSummary({ kind: type.key })] })],
+        ]),
+        megastructureTypes: new Map([[type.key, type]]),
+        names: new Map([[type.key, "Quantum Catapult"]]),
+      }),
+    );
+    viewport(layer, 3);
+    expect(textsIn(layer.container)).toContain("Quantum Catapult");
   });
 
   it("takes its tooltip down when another galaxy replaces it", () => {

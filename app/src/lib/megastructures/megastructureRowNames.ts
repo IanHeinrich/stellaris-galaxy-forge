@@ -1,11 +1,14 @@
+import type { MegastructureVariant } from "../../generated/MegastructureVariant";
 import { t, type MessageKey } from "../i18n";
-import { VARIANT_WORDS, stemWords, stem, type Row } from "./megastructureRows";
+import { stemWords, stem, type Row } from "./megastructureRows";
 
 /**
- * What a variant's key words say of it, alone and after what tells its row apart: `ruined` as
- * `Ruined` and `A-class star, ruined`.
+ * What a variant's state is called, alone and after what tells its row apart: `Ruined` and
+ * `A-class star, ruined`.
  */
-const VARIANT_STATES: Readonly<Record<string, { alone: MessageKey; tagged: MessageKey }>> = {
+const VARIANT_STATES: Readonly<
+  Record<MegastructureVariant, { alone: MessageKey; tagged: MessageKey }>
+> = {
   ruined: {
     alone: "megastructures.variant.ruined",
     tagged: "megastructures.variant_tagged.ruined",
@@ -89,22 +92,28 @@ export function shortName(name: string, family: string): string {
   return left === "" ? "" : left.charAt(0).toUpperCase() + left.slice(1);
 }
 
-/** The variant words of `key`: `think_tank_permanently_ruined` → permanently ruined. */
-const variantKeyWords = (key: string) => key.split("_").filter((word) => VARIANT_WORDS.has(word));
+/** The state a type is in, by its key; null for a working type. */
+export type VariantOf = (key: string) => MegastructureVariant | null;
 
-/** The variant words of `key`, as the player says them: `permanently_ruined` → Permanently ruined. */
-export function variantWords(key: string): string {
-  const words = variantKeyWords(key);
-  const state = VARIANT_STATES[words.join("_")];
-  return state === undefined ? keyWords(words) : t(state.alone);
+/** `words` without those of `variant` they end in, unless they have no others: `ness ruined` → ness. */
+function withoutState(
+  words: readonly string[],
+  variant: MegastructureVariant | null,
+): readonly string[] {
+  const state = variant?.split("_") ?? [];
+  const kept = words.slice(0, words.length - state.length);
+  const ends = state.every((word, i) => words[kept.length + i] === word);
+  return kept.length > 0 && ends ? kept : words;
 }
 
-/** `tag` with the variant words of `key` after it: `A-class star, restored`. */
-function taggedState(tag: string, key: string): string {
-  const words = variantKeyWords(key);
-  const state = VARIANT_STATES[words.join("_")];
-  if (state !== undefined) return t(state.tagged, { tag });
-  return t("megastructures.tag_state", { tag, state: keyWords(words).toLowerCase() });
+/** A variant's state as the player says it: `Permanently ruined`. */
+export function variantWords(variant: MegastructureVariant | null): string {
+  return variant === null ? keyWords([]) : t(VARIANT_STATES[variant].alone);
+}
+
+/** `tag` with a variant's state after it: `A-class star, restored`. */
+function taggedState(tag: string, variant: MegastructureVariant | null): string {
+  return variant === null ? tag : t(VARIANT_STATES[variant].tagged, { tag });
 }
 
 /**
@@ -117,6 +126,7 @@ export function labelRows(
   family: string,
   nameOf: (key: string) => string,
   named: (key: string) => boolean,
+  variantOf: VariantOf,
 ): void {
   if (rows.length < 2) return;
   const [main] = rows;
@@ -133,7 +143,10 @@ export function labelRows(
   };
   const leafNames = variants.map(leafName);
   for (const row of variants) {
-    const keyed = pastShared(stemWords(row.keys[0]), mainWords);
+    const keyed = withoutState(
+      pastShared(stemWords(row.keys[0]), mainWords),
+      variantOf(row.keys[0]),
+    );
     const fromKeys = keyWords(keyed);
     const name = leafName(row);
     const unique = name !== null && leafNames.filter((n) => n === name).length === 1;
@@ -147,15 +160,17 @@ export function labelRows(
   const ruins = rows.filter((row) => row.kind === "ruins");
   for (const row of ruins) {
     const root = row.keys[0];
+    const variant = variantOf(root);
+    const state = variant?.split("_") ?? [];
     const bare = stemWords(root)
-      .filter((word) => !VARIANT_WORDS.has(word))
+      .filter((word) => !state.includes(word))
       .join("_");
     const owner =
       stem(main.keys[0]) === bare
         ? undefined
         : variants.find((other) => stem(other.keys[0]) === bare);
     row.attached = owner?.label ?? null;
-    row.label = owner ? qualified(variantWords(root), owner.label!) : variantWords(root);
+    row.label = owner ? qualified(variantWords(variant), owner.label!) : variantWords(variant);
   }
   const byLabel = new Map<string, Row[]>();
   for (const row of ruins) byLabel.set(row.label!, [...(byLabel.get(row.label!) ?? []), row]);
@@ -186,6 +201,7 @@ export function labelRows(
 export function stageTitles(
   rows: readonly Row[],
   nameOf: (key: string) => string,
+  variantOf: VariantOf,
 ): Map<string, string> {
   const titles = new Map<string, string>();
   const working = new Set(
@@ -223,7 +239,8 @@ export function stageTitles(
       } else if (s.row.kind === "variant" && s.row.label !== null && s.row.label !== name) {
         part = s.row.label;
       } else if (s.row.kind === "ruins") {
-        part = tag === undefined ? variantWords(s.key) : stated ? tag : taggedState(tag, s.key);
+        const variant = variantOf(s.key);
+        part = tag === undefined ? variantWords(variant) : stated ? tag : taggedState(tag, variant);
       } else {
         part = keyWords(own);
       }

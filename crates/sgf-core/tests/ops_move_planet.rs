@@ -8,6 +8,7 @@ use sgf_core::views::OrbitPlacement;
 
 use crate::common;
 use common::diff::{round_trip, snapshot_step};
+use common::edit::planet_text;
 use common::spec::mura;
 use common::{findings, open, open_4_5, open_edited_sample, planet_ids, planets};
 
@@ -115,10 +116,6 @@ fn moves_are_refused() {
             "Can't move Scorom #807 to another system, because it's a star. Only a planet can be moved.",
         ),
         (
-            move_planet(936, 216),
-            "Can't move or copy Sargas II #936, because it has a megastructure.",
-        ),
-        (
             move_planet(619, 216),
             "Can't move Tuzhik #619 to another system, because it's a star. Only a planet can be moved.",
         ),
@@ -144,16 +141,25 @@ fn a_colony_moves_to_any_system() {
     round_trip(session, move_planet(402, 174));
 }
 
+/// Colony 402 of country 16777226 as country 11 occupies it. Both keys stay as they are in a
+/// system of its owner, its occupier, another country or nobody.
 #[test]
-fn an_occupied_planet_is_refused() {
-    let mut session = with_planet(402, |entity| {
-        entity.replace("controller=16777226", "controller=11")
-    });
-    let error = session.apply(move_planet(402, 378)).expect_err("occupied");
-    assert_eq!(
-        error.to_string(),
-        "Can't move Linkirk I #402 while it's occupied. It belongs to empire #16777226, but empire #11 controls it."
-    );
+fn an_occupied_planet_moves_and_stays_occupied() {
+    let occupied = || {
+        with_planet(402, |entity| {
+            entity.replace("controller=16777226", "controller=11")
+        })
+    };
+    for to in [378, 174, 169, 216] {
+        round_trip(occupied(), move_planet(402, to));
+        let mut session = occupied();
+        session.apply(move_planet(402, to)).expect("the move");
+        let planet = planet_text(&session, 402);
+        for key in ["\t\t\towner=16777226\n", "\t\t\tcontroller=11\n"] {
+            assert_eq!(planet.matches(key).count(), 1, "{to}: {planet}");
+        }
+        assert!(planet_ids(&session, to).contains(&402));
+    }
 }
 
 /// Gas giant 59 of the 4.4 sample's system 189 has no owner, but its moon 61 is colony 3

@@ -435,6 +435,8 @@
   "edits.planet_move.paste_as_planet_at": "Paste {what} here as a planet ({orbit})",
   "edits.planet_move.warning_colony": "{planet} will change ownership to {country} about a month after you load",
   "edits.planet_move.warning_station": "{planet}'s station will change ownership to {country}",
+  "edits.planet_move.warning_megastructure": "{planet}'s megastructure will change ownership to {country}",
+  "edits.planet_move.warning_unowned": "{planet}'s megastructure will lose its owner",
   "edits.planet_move.moons_along": {
     "one": "{n} moon comes along",
     "other": "{n} moons come along"

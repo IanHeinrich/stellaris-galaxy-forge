@@ -6,7 +6,8 @@
 //! takes the id past the highest the `bypasses` table has held this session, and is
 //! connected both ways to the bypasses it reaches: every other gateway, or the relays of
 //! the systems a lane joins to its own. An L-Gate's reaches none: the game links it when it
-//! opens. The game fills in the lock fields on load.
+//! opens. A gateway of another type reaches every other of its type, or none when the type leads
+//! to one other, which only a script links. The game fills in the lock fields on load.
 
 use std::collections::BTreeMap;
 
@@ -20,7 +21,7 @@ use crate::format::save::alloc::{TableEnd, next_id};
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::dates::{day_one, today};
 use crate::format::save::read::megastructures::{
-    BODY_FLAGS, BYPASS_KINDS, GATEWAY, HAS_ORBITAL, RELAY, system_flag, takes_orbital,
+    BODY_FLAGS, BYPASS_KINDS, GATEWAY, HAS_ORBITAL, RELAY, system_flag, takes_bypass, takes_orbital,
 };
 use crate::format::save::read::planet_entry::{body_is_star, named_entity};
 use crate::format::save::write::bodies::move_body::grow_past;
@@ -58,9 +59,10 @@ use crate::session::Session;
 /// list, and gets the place's `body_flags`. The body may hold other rows. The system lists the row
 /// in `megastructures`. With `bypass`, a `bypasses` row owned by the new row is written past the
 /// highest, connected both ways to the relays of the systems a lane joins to `system` or to every
-/// other gateway, and to nothing for an L-Gate, which the game links when it opens. The system
-/// lists it in `bypasses`, and for an L-Gate gets the flag `lgate`, dated the save's day one, when
-/// it has none; the game fills in the bypass's lock fields on load.
+/// other of its type for a gateway, and to nothing for an L-Gate, which the game links when it opens,
+/// or for a type that leads to one other, which only a script links. The system lists it in
+/// `bypasses`, and for an L-Gate gets the flag `lgate`, dated the save's day one, when it has none;
+/// the game fills in the bypass's lock fields on load.
 ///
 /// With `construction`, what the type's construction adds is written as the game leaves it: each
 /// modifier as an item of its body's or the system's `timed_modifier`, which the entity gains when
@@ -78,8 +80,8 @@ use crate::session::Session;
 /// An unknown country, a body outside the system, a row whose `body_flags` hold `has_orbital` on a
 /// body that has that flag, as the game keeps one orbital to a body, a body that is not a star for
 /// a `star_only` type, a body flag that is not one a megastructure leaves or that is listed twice,
-/// a bypass other than a gateway, a relay or an L-Gate, a second bypass of that kind in the system,
-/// a type or culture that is not an identifier, a point that is not finite and a save before
+/// a bypass other than a gateway of any type, a relay or an L-Gate, a second bypass of that kind in
+/// the system, a type or culture that is not an identifier, a point that is not finite and a save before
 /// Stellaris 4.0 are refused, and so are a construction modifier the entity has already or that is
 /// listed twice, one that lasts no days, a construction body outside the system, a variable with no
 /// owner or raised by 0, and a modifier, deposit type or variable that is not an identifier. With a
@@ -185,7 +187,7 @@ pub(crate) fn plan_add(
         (Some(_), Some(body)) => Some(spawned_planet::host(s, &stored, system, body, &kind)?),
     };
     if let Some((bypass, live)) = &bypass {
-        if !BYPASS_KINDS.contains(&bypass.kind.as_str()) {
+        if !takes_bypass(s, &BYPASS_KINDS, &bypass.kind) {
             return Err(refuse(Message::new("errors.reason.add_untested")));
         }
         if live.bypass_in(system, &bypass.kind).is_some() {
@@ -335,8 +337,9 @@ pub(crate) fn counts(built: &MegastructureConstruction) -> Vec<Message> {
 }
 
 /// Write the new bypass `bypass_id`, owned by row `id` in `system`, and its id into the
-/// lists of every bypass it connects to: every other gateway for a gateway, the relays of
-/// the systems a lane joins to `system` for a relay, and none for an L-Gate.
+/// lists of every bypass it connects to: every other of its type for a gateway and for a type
+/// the install says leads to every other, the relays of the systems a lane joins to `system` for a
+/// relay, and none for an L-Gate or a type that leads to one other.
 fn connect(
     plan: &mut Plan,
     s: &Session,
@@ -347,11 +350,10 @@ fn connect(
     bypass: &NewBypass,
 ) -> Result<(), OpError> {
     let partners: Vec<&LiveBypass> = match bypass.kind.as_str() {
-        GATEWAY => live
-            .bypasses
-            .values()
-            .filter(|b| b.kind == GATEWAY)
-            .collect(),
+        kind if kind == GATEWAY || s.ring_world_types().leads_to_every_other(kind) => {
+            let others = live.bypasses.values();
+            others.filter(|b| b.kind == kind).collect()
+        }
         RELAY => {
             let neighbours: Vec<u32> = s
                 .graph

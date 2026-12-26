@@ -3,6 +3,7 @@
 pub(crate) mod add_habitat;
 pub(crate) mod add_megastructure;
 pub(crate) mod add_ring_world;
+pub(crate) mod carried_rows;
 pub(crate) mod construction;
 pub(crate) mod construction_deposits;
 pub(crate) mod delete_megastructure;

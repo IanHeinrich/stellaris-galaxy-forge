@@ -268,6 +268,8 @@ pub struct SpecDigSite {
     pub body: SpecBody,
     pub site_type: String,
     pub difficulty: i32,
+    /// How many days its first excavation waits, as [`crate::ops::Op::AddDigSite`]'s `days`.
+    pub days: Option<u32>,
 }
 
 /// What a global event target the script saves names: the system, or a body of it.

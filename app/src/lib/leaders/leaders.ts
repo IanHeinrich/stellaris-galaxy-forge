@@ -1,5 +1,4 @@
 /** An empire's leaders: what their rows and their page say, and the ops a change sends. */
-import { TOP_LEADER_LEVEL } from "../../generated/constants";
 import type { CouncilPositionView } from "../../generated/CouncilPositionView";
 import type { LeaderClassView } from "../../generated/LeaderClassView";
 import type { LeaderPosting } from "../../generated/LeaderPosting";
@@ -140,16 +139,17 @@ export function changesLevel(leader: LeaderView, level: number): boolean {
 
 /**
  * What the page says of `leader`'s trait picks: how many wait, else that a raise brings none, where
- * `rolls` says the app can't roll one or the last raise, to level `raised`, brought none; `null` for
+ * `rolls` says the app can't roll one or the last raise, to level `raised` and no higher than the `top` one, brought none; `null` for
  * nothing to say.
  */
 export function picksNote(
   leader: LeaderView,
   rolls: boolean,
   raised: number | null,
+  top: number,
 ): string | null {
   if (leader.trait_picks > 0) return t("entity.leader.trait_picks", { n: leader.trait_picks });
-  const none = raised === leader.level && raised <= TOP_LEADER_LEVEL;
+  const none = raised === leader.level && raised <= top;
   return rolls && !none ? null : t("entity.leader.no_trait_picks");
 }
 

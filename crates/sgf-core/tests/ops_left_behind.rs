@@ -125,6 +125,7 @@ fn naming(system: u32, body: u32) -> Vec<(&'static str, Vec<Op>)> {
                 body,
                 site_type: "site_lost_moments".to_owned(),
                 difficulty: 1,
+                days: None,
             }],
         ),
         (

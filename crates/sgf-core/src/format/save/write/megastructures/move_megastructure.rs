@@ -11,7 +11,7 @@ use crate::entity::facts::planet;
 use crate::format::save::added::{Table, row};
 use crate::format::save::read::bodies::frame;
 use crate::format::save::read::megastructures::{
-    self, BYPASS_KINDS, HAS_ORBITAL, Tied, takes_orbital, typed_rows_on,
+    self, BYPASS_KINDS, HAS_ORBITAL, Tied, takes_bypass, takes_orbital, typed_rows_on,
 };
 use crate::format::save::read::planet_entry::{body_is_star, named_entity, named_planet};
 use crate::format::save::write::bodies::body_model::write_entity_name;
@@ -47,13 +47,13 @@ use crate::session::Session;
 /// it already, and an Arc Furnace's model in place of any of its own when the row hid its old body,
 /// unless the new body is a star, which keeps its model. An Arc Furnace is a row whose planet has
 /// that model and the flag `has_arc_furnace`, or on a star the flag alone. A row with no system, a
-/// ring world's row, a bypass other than a gateway, a relay or an L-Gate, a row at a point sent to
-/// a body or a row on a body sent to a free point, a row on the body it made, which has the planet
-/// flag `megastructure` without `has_galactic_hall_megastructure`, a row whose planet has the
-/// furnace's model without its flag sent to a star, a body outside the system, a row that leaves
-/// `has_orbital` sent to a body that has it, a move onto or off a body another row holds unless
-/// `marks` hold the type of every row on both bodies, a point that is not finite and the place it
-/// stands at already are refused.
+/// ring world's row, a bypass other than a gateway of any type, a relay or an L-Gate, a row at a
+/// point sent to a body or a row on a body sent to a free point, a row on the body it made, which
+/// has the planet flag `megastructure` without `has_galactic_hall_megastructure`, a row whose
+/// planet has the furnace's model without its flag sent to a star, a body outside the system, a row
+/// that leaves `has_orbital` sent to a body that has it, a move onto or off a body another row
+/// holds unless `marks` hold the type of every row on both bodies, a point that is not finite and
+/// the place it stands at already are refused.
 pub(crate) fn plan_move(
     plan: &mut Plan,
     s: &Session,
@@ -80,7 +80,7 @@ pub(crate) fn plan_move(
         && let Some(found) = row(doc, Table::Bypass, bypass)?
     {
         let kind = read::text(&found.node, keys::TYPE, found.src);
-        if !BYPASS_KINDS.contains(&kind.as_str()) {
+        if !takes_bypass(s, &BYPASS_KINDS, &kind) {
             return Err(refused(
                 s,
                 &tied,

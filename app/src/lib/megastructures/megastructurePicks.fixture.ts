@@ -3,6 +3,7 @@
  * what the shell offers at each spot: what the Add megastructure dialog's tests list from.
  */
 import type { MegastructureFit } from "../../generated/MegastructureFit";
+import type { MegastructureVariant } from "../../generated/MegastructureVariant";
 import type { MegastructureView } from "../../generated/MegastructureView";
 import {
   megastructureEntries,
@@ -10,7 +11,12 @@ import {
   type MegastructureSpot,
 } from "./megastructurePicks";
 import { msg } from "../i18n";
-import { megastructureFits, megastructureSwap, megastructureTypeView } from "../../test/builders";
+import {
+  inRows,
+  megastructureFits,
+  megastructureSwap,
+  megastructureTypeView,
+} from "../../test/builders";
 
 export const onStar = { place: "body", star_only: true } as const;
 const onAny = { place: "body", star_only: false } as const;
@@ -20,8 +26,12 @@ export const ringWorld = { place: "unsupported", why: { kind: "ring_world" } } a
 export const GIGA = "Gigastructural Engineering";
 export const giga = { source: GIGA, base_game: false } as const;
 
-export const ruin = (key: string, of: string, over: Partial<MegastructureView> = {}) =>
-  megastructureTypeView(key, { variant_of: of, ...over });
+export const ruin = (
+  key: string,
+  variant: MegastructureVariant,
+  of: string,
+  over: Partial<MegastructureView> = {},
+) => megastructureTypeView(key, { variant, variant_of: of, ...over });
 const hidden = (why: "not_built" | "ship_entity" | "leaves_fleet" | "not_offered_yet") =>
   ({ offer: "hidden", why }) as const;
 
@@ -41,139 +51,188 @@ function chain(
  * Giga's star-class Dyson Spheres are built over the base game's site, its Star Lifter turns
  * into one per star class, and a Dyson Sphere stage is built over a finished Dyson Swarm.
  */
-export const TYPES: ReadonlyMap<string, MegastructureView> = new Map(
+export const TYPES: ReadonlyMap<string, MegastructureView> = inRows(
+  new Map(
+    [
+      megastructureTypeView("think_tank_1", { upgrade_from: ["think_tank_0"], placement: onAny }),
+      megastructureTypeView("think_tank_0", { placement: onAny }),
+      megastructureTypeView("think_tank_3", { upgrade_from: ["think_tank_1"], placement: onAny }),
+      megastructureTypeView("think_tank_4", {
+        upgrade_from: ["think_tank_3"],
+        placement: onAny,
+        script_only: true,
+        offer: hidden("not_built"),
+      }),
+      ...chain(
+        [
+          "mega_art_installation_0",
+          "mega_art_installation_1",
+          "mega_art_installation_2",
+          "mega_art_installation_3",
+        ],
+        { placement: onAny },
+      ),
+      ruin("think_tank_ruined", "ruined", "think_tank_1", { placement: onAny }),
+      ruin("think_tank_permanently_ruined", "permanently_ruined", "think_tank_1", {
+        placement: onAny,
+      }),
+      ruin("think_tank_restored", "restored", "think_tank_1", {
+        upgrade_from: ["think_tank_ruined"],
+        placement: onAny,
+      }),
+      ...chain(["dyson_sphere_0", "dyson_sphere_5"], { placement: onStar, source: GIGA }),
+      ruin("dyson_sphere_ruined", "ruined", "dyson_sphere_0", { placement: onStar, source: GIGA }),
+      ruin("dyson_sphere_restored", "restored", "dyson_sphere_0", {
+        upgrade_from: ["dyson_sphere_ruined"],
+        placement: onStar,
+        source: GIGA,
+      }),
+      ...chain(
+        ["dyson_sphere_0_a_star", "dyson_sphere_1_a_star", "dyson_sphere_2_a_star"],
+        { placement: onStar, ...giga },
+        ["dyson_sphere_0"],
+      ).map((type) =>
+        type.key === "dyson_sphere_2_a_star"
+          ? { ...type, upgrade_from: [...type.upgrade_from, "dyson_swarm_3"] }
+          : type,
+      ),
+      megastructureTypeView("dyson_sphere_5_a_star", {
+        upgrade_from: ["dyson_sphere_2_a_star"],
+        placement: onStar,
+        ...giga,
+      }),
+      ...chain(["dyson_sphere_0_o_star", "dyson_sphere_5_o_star"], { placement: onStar, ...giga }, [
+        "dyson_sphere_0",
+      ]),
+      ruin("dyson_sphere_ruined_a_star", "ruined", "dyson_sphere_0", {
+        placement: onStar,
+        ...giga,
+      }),
+      ruin("dyson_sphere_restored_a_star", "restored", "dyson_sphere_0", {
+        upgrade_from: ["dyson_sphere_ruined_a_star"],
+        placement: onStar,
+        ...giga,
+      }),
+      ...chain(["dyson_swarm_1", "dyson_swarm_3"], { placement: onStar, ...giga }),
+      megastructureTypeView("star_lifter_0", {
+        placement: onStar,
+        turns_into: ["star_lifter_0_o_star"],
+        swaps: [megastructureSwap("star_lifter_0_o_star", { classes: ["pc_o_star"] })],
+        ...giga,
+      }),
+      megastructureTypeView("star_lifter_5", {
+        upgrade_from: ["star_lifter_0"],
+        placement: onStar,
+        ...giga,
+      }),
+      ...chain(["star_lifter_0_o_star", "star_lifter_5_o_star"], { placement: onStar, ...giga }),
+      megastructureTypeView("automated_stripmine_1", {
+        planet_change: { class: "pc_strip_mined", size: null },
+        ...giga,
+      }),
+
+      megastructureTypeView("alderson_disk_1", {
+        placement: { place: "unsupported", why: { kind: "whole_structure", star_only: true } },
+        ...giga,
+      }),
+      megastructureTypeView("uf_hyperlane_a", { placement: onStar, ...giga }),
+      megastructureTypeView("gateway_0", { placement: outside, source: GIGA }),
+      megastructureTypeView("gateway_final", {
+        upgrade_from: ["gateway_0"],
+        placement: outside,
+        bypass_type: "gateway",
+        source: GIGA,
+      }),
+      ruin("gateway_derelict", "derelict", "gateway_0", {
+        placement: outside,
+        bypass_type: "gateway",
+        offer: hidden("not_built"),
+      }),
+      megastructureTypeView("blokkat_dummy_mega", {
+        upgrade_from: ["gateway_final"],
+        placement: outside,
+        script_only: true,
+        source: GIGA,
+      }),
+      megastructureTypeView("hyper_relay", { placement: outside, bypass_type: "relay_bypass" }),
+      megastructureTypeView("shroud_seal", { placement: inside, offer: hidden("not_offered_yet") }),
+      megastructureTypeView("colossus_dummy", {
+        placement: onStar,
+        script_only: true,
+        offer: hidden("ship_entity"),
+      }),
+      megastructureTypeView("giga_battleship_ruined", { placement: inside, ...giga }),
+      megastructureTypeView("giga_battleship_restored", {
+        upgrade_from: ["giga_battleship_ruined"],
+        placement: inside,
+        offer: hidden("leaves_fleet"),
+        ...giga,
+      }),
+      megastructureTypeView("mod_beacon", {
+        placement: onStar,
+        source: "Zeta Structures",
+        base_game: false,
+      }),
+      megastructureTypeView("lgate_base", { bypass_type: "lgate", placement: outside }),
+      megastructureTypeView("ring_world_1", { placement: onStar }),
+      megastructureTypeView("ring_world_2_intermediate", {
+        upgrade_from: ["ring_world_1"],
+        placement: ringWorld,
+      }),
+      megastructureTypeView("ring_world_2", {
+        upgrade_from: ["ring_world_2_intermediate"],
+        placement: ringWorld,
+        script_only: true,
+      }),
+      megastructureTypeView("ring_world_ruined", { placement: ringWorld, script_only: true }),
+      megastructureTypeView("ring_world_restored", {
+        upgrade_from: ["ring_world_ruined"],
+        placement: ringWorld,
+      }),
+    ].map((t) => [t.key, t]),
+  ),
   [
-    megastructureTypeView("think_tank_1", { upgrade_from: ["think_tank_0"], placement: onAny }),
-    megastructureTypeView("think_tank_0", { placement: onAny }),
-    megastructureTypeView("think_tank_3", { upgrade_from: ["think_tank_1"], placement: onAny }),
-    megastructureTypeView("think_tank_4", {
-      upgrade_from: ["think_tank_3"],
-      placement: onAny,
-      script_only: true,
-      offer: hidden("not_built"),
-    }),
-    ...chain(
+    [
+      ["build", "think_tank_0", "think_tank_1", "think_tank_3", "think_tank_4"],
+      ["ruins", "think_tank_ruined", "think_tank_restored"],
+      ["ruins", "think_tank_permanently_ruined"],
+    ],
+    [
       [
+        "build",
         "mega_art_installation_0",
         "mega_art_installation_1",
         "mega_art_installation_2",
         "mega_art_installation_3",
       ],
-      { placement: onAny },
-    ),
-    ruin("think_tank_ruined", "think_tank_1", { placement: onAny }),
-    ruin("think_tank_permanently_ruined", "think_tank_1", { placement: onAny }),
-    ruin("think_tank_restored", "think_tank_1", {
-      upgrade_from: ["think_tank_ruined"],
-      placement: onAny,
-    }),
-    ...chain(["dyson_sphere_0", "dyson_sphere_5"], { placement: onStar, source: GIGA }),
-    ruin("dyson_sphere_ruined", "dyson_sphere_0", { placement: onStar, source: GIGA }),
-    ruin("dyson_sphere_restored", "dyson_sphere_0", {
-      upgrade_from: ["dyson_sphere_ruined"],
-      placement: onStar,
-      source: GIGA,
-    }),
-    ...chain(
-      ["dyson_sphere_0_a_star", "dyson_sphere_1_a_star", "dyson_sphere_2_a_star"],
-      { placement: onStar, ...giga },
-      ["dyson_sphere_0"],
-    ).map((type) =>
-      type.key === "dyson_sphere_2_a_star"
-        ? { ...type, upgrade_from: [...type.upgrade_from, "dyson_swarm_3"] }
-        : type,
-    ),
-    megastructureTypeView("dyson_sphere_5_a_star", {
-      upgrade_from: ["dyson_sphere_2_a_star"],
-      placement: onStar,
-      ...giga,
-    }),
-    ...chain(["dyson_sphere_0_o_star", "dyson_sphere_5_o_star"], { placement: onStar, ...giga }, [
-      "dyson_sphere_0",
-    ]),
-    ruin("dyson_sphere_ruined_a_star", "dyson_sphere_0", { placement: onStar, ...giga }),
-    ruin("dyson_sphere_restored_a_star", "dyson_sphere_0", {
-      upgrade_from: ["dyson_sphere_ruined_a_star"],
-      placement: onStar,
-      ...giga,
-    }),
-    ...chain(["dyson_swarm_1", "dyson_swarm_3"], { placement: onStar, ...giga }),
-    megastructureTypeView("star_lifter_0", {
-      placement: onStar,
-      turns_into: ["star_lifter_0_o_star"],
-      swaps: [megastructureSwap("star_lifter_0_o_star", { classes: ["pc_o_star"] })],
-      ...giga,
-    }),
-    megastructureTypeView("star_lifter_5", {
-      upgrade_from: ["star_lifter_0"],
-      placement: onStar,
-      ...giga,
-    }),
-    ...chain(["star_lifter_0_o_star", "star_lifter_5_o_star"], { placement: onStar, ...giga }),
-    megastructureTypeView("automated_stripmine_1", {
-      planet_change: { class: "pc_strip_mined", size: null },
-      ...giga,
-    }),
-
-    megastructureTypeView("alderson_disk_1", {
-      placement: { place: "unsupported", why: { kind: "whole_structure", star_only: true } },
-      ...giga,
-    }),
-    megastructureTypeView("uf_hyperlane_a", { placement: onStar, ...giga }),
-    megastructureTypeView("gateway_0", { placement: outside, source: GIGA }),
-    megastructureTypeView("gateway_final", {
-      upgrade_from: ["gateway_0"],
-      placement: outside,
-      bypass_type: "gateway",
-      source: GIGA,
-    }),
-    ruin("gateway_derelict", "gateway_0", {
-      placement: outside,
-      bypass_type: "gateway",
-      offer: hidden("not_built"),
-    }),
-    megastructureTypeView("blokkat_dummy_mega", {
-      upgrade_from: ["gateway_final"],
-      placement: outside,
-      script_only: true,
-      source: GIGA,
-    }),
-    megastructureTypeView("hyper_relay", { placement: outside, bypass_type: "relay_bypass" }),
-    megastructureTypeView("shroud_seal", { placement: inside, offer: hidden("not_offered_yet") }),
-    megastructureTypeView("colossus_dummy", {
-      placement: onStar,
-      script_only: true,
-      offer: hidden("ship_entity"),
-    }),
-    megastructureTypeView("giga_battleship_ruined", { placement: inside, ...giga }),
-    megastructureTypeView("giga_battleship_restored", {
-      upgrade_from: ["giga_battleship_ruined"],
-      placement: inside,
-      offer: hidden("leaves_fleet"),
-      ...giga,
-    }),
-    megastructureTypeView("mod_beacon", {
-      placement: onStar,
-      source: "Zeta Structures",
-      base_game: false,
-    }),
-    megastructureTypeView("lgate_base", { bypass_type: "lgate", placement: outside }),
-    megastructureTypeView("ring_world_1", { placement: onStar }),
-    megastructureTypeView("ring_world_2_intermediate", {
-      upgrade_from: ["ring_world_1"],
-      placement: ringWorld,
-    }),
-    megastructureTypeView("ring_world_2", {
-      upgrade_from: ["ring_world_2_intermediate"],
-      placement: ringWorld,
-      script_only: true,
-    }),
-    megastructureTypeView("ring_world_ruined", { placement: ringWorld, script_only: true }),
-    megastructureTypeView("ring_world_restored", {
-      upgrade_from: ["ring_world_ruined"],
-      placement: ringWorld,
-    }),
-  ].map((t) => [t.key, t]),
+    ],
+    [
+      ["build", "dyson_sphere_0", "dyson_sphere_5"],
+      [
+        "variant",
+        "dyson_sphere_0_a_star",
+        "dyson_sphere_1_a_star",
+        "dyson_sphere_2_a_star",
+        "dyson_sphere_5_a_star",
+      ],
+      ["variant", "dyson_sphere_0_o_star", "dyson_sphere_5_o_star"],
+      ["ruins", "dyson_sphere_ruined", "dyson_sphere_restored"],
+      ["ruins", "dyson_sphere_ruined_a_star", "dyson_sphere_restored_a_star"],
+    ],
+    [["build", "dyson_swarm_1", "dyson_swarm_3"]],
+    [["build", "star_lifter_0", "star_lifter_5"]],
+    [
+      ["build", "gateway_0", "gateway_final"],
+      ["variant", "blokkat_dummy_mega"],
+      ["ruins", "gateway_derelict"],
+    ],
+    [["build", "giga_battleship_ruined", "giga_battleship_restored"]],
+    [
+      ["build", "ring_world_1", "ring_world_2_intermediate", "ring_world_2"],
+      ["ruins", "ring_world_ruined", "ring_world_restored"],
+    ],
+  ],
+  ["star_lifter_0_o_star", "star_lifter_5_o_star"],
 );
 
 export const NAMES = new Map([

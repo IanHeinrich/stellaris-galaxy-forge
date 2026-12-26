@@ -36,18 +36,20 @@ pub struct PlanetMoveTarget {
     pub warnings: Vec<PlanetMoveWarning>,
 }
 
-/// A colony or station that a move takes into a system another country owns, which the
-/// game then hands to that country.
+/// A colony, station or megastructure that a move takes into a system another country owns,
+/// which the game then hands to that country. A megastructure in a system nobody owns loses its
+/// owner.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct PlanetMoveWarning {
-    /// The moved body with the colony or station.
+    /// The moved body with the colony, station or megastructure.
     pub planet: u32,
     pub kind: PlanetMoveWarningKind,
-    /// The colony's owner, or the country that controls the body through its station.
+    /// The owner of the colony or megastructure, or the country that controls the body through its
+    /// station.
     pub owner: u32,
-    /// The owner of the system it moves to.
-    pub new_owner: u32,
+    /// The owner of the system it moves to; `None` when nobody owns it.
+    pub new_owner: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -56,6 +58,7 @@ pub struct PlanetMoveWarning {
 pub enum PlanetMoveWarningKind {
     Colony,
     Station,
+    Megastructure,
 }
 
 /// What a move of a set of planets to one system meets: its refusal, or else its

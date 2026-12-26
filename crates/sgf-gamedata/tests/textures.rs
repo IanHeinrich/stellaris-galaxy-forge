@@ -90,7 +90,12 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "planet_disc:pc_continental",
         "planet_disc_shattered:pc_shattered:42",
         "planet_model:ocean_paradise_planet_01_entity",
+        "planet_disc:pc_continental:model2",
+        "planet_disc:pc_continental:px512",
+        "planet_disc:pc_continental:model3:ring:haze:pc_continental:px512",
+        "planet_model:ocean_paradise_planet_01_entity:ring:haze:pc_ocean:px512",
         "landscape:pc_junkheap",
+        "landscape:pc_junkheap:px600",
         "star_disc:pc_g_star",
         "model:none:box_entity",
         "model:mammalian_01:box_entity:yaw90",
@@ -151,6 +156,14 @@ fn keys_round_trip_and_bad_ones_are_rejected() {
         "planet_disc_shattered:a/b:4",
         "planet_model:",
         "planet_model:a/b",
+        "planet_model:a:model2",
+        "planet_disc:pc_x:model0",
+        "planet_disc:pc_x:px0",
+        "planet_disc:pc_x:px512:ring",
+        "planet_disc:pc_x:haze",
+        "planet_disc:pc_x:ring:ring",
+        "landscape:pc_x:512",
+        "landscape:pc_x:px512:px512",
         "landscape:",
         "landscape:a/b",
         "leader_trait:",
@@ -493,6 +506,8 @@ fn starting_up_removes_cached_pngs_nobody_has_used_for_a_month() {
         "00000000000000bb.png",
         "notes.txt",
         "nested/00000000000000cc.png",
+        ".00000000000000dd.png.1.0.tmp",
+        ".00000000000000ee.png.1.1.tmp",
     ];
     for name in files {
         fs::write(cache.join(name), b"x").unwrap();
@@ -501,6 +516,7 @@ fn starting_up_removes_cached_pngs_nobody_has_used_for_a_month() {
         "00000000000000aa.png",
         "notes.txt",
         "nested/00000000000000cc.png",
+        ".00000000000000dd.png.1.0.tmp",
     ] {
         age(&cache.join(name), 90);
     }
@@ -509,6 +525,12 @@ fn starting_up_removes_cached_pngs_nobody_has_used_for_a_month() {
 
     assert!(!cache.join("00000000000000aa.png").exists(), "old png");
     assert!(cache.join("00000000000000bb.png").exists(), "recent png");
+    let half = |name: &str| cache.join(name).exists();
+    assert!(
+        !half(".00000000000000dd.png.1.0.tmp"),
+        "an old cut-off write"
+    );
+    assert!(half(".00000000000000ee.png.1.1.tmp"), "one under way");
     assert!(cache.join("notes.txt").exists(), "not a cached texture");
     assert!(
         cache.join("nested/00000000000000cc.png").exists(),

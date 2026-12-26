@@ -108,6 +108,29 @@ pub(crate) fn append(edit: &mut Edit, place: &Place, ids: &[u32]) -> Result<(), 
     insert_key(edit, &[], place, |indent| statement(indent, place.key, ids))
 }
 
+/// [`append`] for a list the game writes after a system's `planet` lines: a system with neither the
+/// list nor a key `place` puts it after gets it after the last of them.
+pub(crate) fn append_past_planets(
+    edit: &mut Edit,
+    place: &Place,
+    ids: &[u32],
+) -> Result<(), OpError> {
+    let entity = edit.entity()?;
+    let mut beside = std::iter::once(&place.key).chain(place.after);
+    let last_planet = match beside.any(|key| entity.find(key, &edit.buf).is_some()) {
+        true => None,
+        false => entity.find_all(keys::PLANET, &edit.buf).last(),
+    };
+    match last_planet.map(Node::span) {
+        Some(planet) if !ids.is_empty() => {
+            let line = statement(&edit.indent(planet.start), place.key, ids);
+            edit.bytes().insert_after(planet.end, &line);
+            Ok(())
+        }
+        _ => append(edit, place, ids),
+    }
+}
+
 /// Put `ids` last in `block`, the list `key`.
 pub(crate) fn append_in(
     edit: &mut Edit,

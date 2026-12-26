@@ -4,6 +4,7 @@ pub(crate) mod bodies;
 pub(crate) mod bypasses;
 mod issue;
 pub mod links;
+pub(crate) mod megastructures;
 mod paint;
 pub mod references;
 mod scenario;
@@ -12,10 +13,19 @@ pub(crate) mod unread;
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
+use crate::document::Document;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::GALAXY_REACH;
 use crate::projections::galaxy::{BypassLink, GalaxyGraph, Nebula, covers};
 pub use issue::{Issue, IssueCode, Severity};
+
+/// The issues of a save's own tables, beside those [`validate`] finds in the graph.
+pub(crate) fn save_issues(doc: &Document, g: &GalaxyGraph) -> Vec<Issue> {
+    let mut issues = bypasses::shared_bypass_slots(doc, g);
+    issues.extend(megastructures::away_from_planet(doc, g));
+    issues.extend(unread::unread_entries(doc, g));
+    issues
+}
 
 /// Check the graph by the rules every kind of document shares; issues come back sorted by
 /// code then by the systems involved. A document's format adds its own (see

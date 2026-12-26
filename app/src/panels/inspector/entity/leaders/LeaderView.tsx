@@ -131,7 +131,8 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
   const raised = useLeaderEditsStore((s) =>
     s.raised?.leader === leader.id ? s.raised.level : null,
   );
-  const note = picksNote(leader, ready && capable, raised);
+  const top = useGameDataStore((s) => s.summary?.top_leader_level ?? TOP_LEADER_LEVEL);
+  const note = picksNote(leader, ready && capable, raised, top);
   return (
     <EditBlock title={t("entity.leader.title")}>
       <EditRow label={t("core.field.name")}>
@@ -156,10 +157,8 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
             />
           </EditRow>
           {note !== null && <EditNote>{note}</EditNote>}
-          {leader.level > TOP_LEADER_LEVEL && (
-            <EditNote>
-              {t("entity.leader.over_top_level", { level: String(TOP_LEADER_LEVEL) })}
-            </EditNote>
+          {leader.level > top && (
+            <EditNote>{t("entity.leader.over_top_level", { level: String(top) })}</EditNote>
           )}
         </>
       )}

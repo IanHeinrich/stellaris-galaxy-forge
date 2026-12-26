@@ -195,6 +195,7 @@ function countryType(playable: boolean) {
     generate_borders: true,
     is_enclave: false,
     fallen_empire: false,
+    awakened: false,
     playable,
     leviathan: false,
   };

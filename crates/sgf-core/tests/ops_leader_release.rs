@@ -359,6 +359,42 @@ fn a_deleted_rifts_explorer_is_never_stranded() {
     }
 }
 
+/// Two explorers of the deleted system's rifts who come out in one system, which had no fleet,
+/// are in one `fleet_presence` there.
+#[test]
+fn two_explorers_come_back_to_one_list() {
+    const SECOND: u32 = 4_000_000;
+    const EMPTY: u32 = 1;
+    let mut session = exploring_occidan(|text| {
+        let left = |system: u32| format!("\t\t\tx=10\n\t\t\ty=20\n\t\t\torigin={system}\n");
+        let rifts = "\nastral_rifts=\n{\n\trifts=\n\t{\n";
+        let start = text.find(rifts).expect("the rifts") + rifts.len();
+        let end = start + text[start..].find("\n\t\t}\n").expect("the rift's end") + 5;
+        let rift = text[start..end]
+            .replacen("\t\t0=", "\t\t1=", 1)
+            .replace("fleet=1\n", &format!("fleet={SECOND}\n"));
+        text.insert_str(end, &rift);
+        let fleets = text.find("\nfleet=\n{\n").expect("the fleets");
+        let start = fleets + text[fleets..].find("\n\t1=\n").expect("fleet 1") + 1;
+        let end = start + text[start..].find("\n\t}\n").expect("its end") + 4;
+        let first = text[start..end].replace(&left(OCCIDAN), &left(EMPTY));
+        let second = first.replacen("\t1=", &format!("\t{SECOND}="), 1).replacen(
+            "\t\tships=\n\t\t{\n\t\t\t1 \n",
+            "\t\tships=\n\t\t{\n",
+            1,
+        );
+        text.replace_range(start..end, &format!("{first}{second}"));
+    });
+    let empty = entity_text(&session, EntityKind::System, EMPTY);
+    assert!(!empty.contains("fleet_presence="));
+    let delete = Op::DeleteSystem { system: OCCIDAN };
+    consistent_step(&mut session, "two_explorers", delete);
+    let now = entity_text(&session, EntityKind::System, EMPTY);
+    let list = format!("\t\tfleet_presence=\n\t\t{{\n\t\t\t1 {SECOND} \n\t\t}}\n");
+    assert_eq!(now.matches("fleet_presence=").count(), 1, "{now}");
+    assert!(now.contains(&list), "{now}");
+}
+
 fn new_leader(session: &Session, name: &str) -> Box<NewLeader> {
     let defaults = get_new_leader_defaults(session.doc(), 0)
         .expect("the player")

@@ -1,4 +1,5 @@
 import { BitmapText, Container, Graphics, Mesh, Sprite, TextStyle, Texture } from "pixi.js";
+import { HAZE_ART } from "../../../generated/constants";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../../lib/geometry/geometry";
 import { mixColor } from "../../../lib/visual/color";
 import { MAP_FONT } from "../../../lib/visual/style";
@@ -38,17 +39,8 @@ const CHANCE_RING_ALPHA = 0.4;
 const CUT_ALPHA = 0.3;
 /** A body the game never places shows faint, behind its dashed halo. */
 const NEVER_ALPHA = 0.4;
-/**
- * The atmosphere haze: its reach past the limb in disc radii per unit of the class's
- * `atmosphere_width`, never under two pixels, its alpha at the limb per unit of
- * `atmosphere_intensity`, the strokes it fades out over, and how far it starts inside the limb
- * as a share of that reach, so the limb has no edge.
- */
-const RIM_WIDTH = 0.3;
+/** The atmosphere haze never reaches less than this far past the limb, in pixels. */
 const RIM_MIN_PX = 2;
-const RIM_ALPHA = 0.45;
-const RIM_STEPS = 12;
-const RIM_INSET = 0.25;
 /** The game's ring texture, a radial strip wrapped round the ring. */
 const RING_KEY = "planet_ring";
 /** The baked ring's warm neutral, and how far it leans towards the body's own tint. */
@@ -476,12 +468,12 @@ export class BodiesLayer implements SystemLayer {
    */
   private drawRim(rim: Graphics, atmosphere: Atmosphere, radius: number): void {
     rim.clear();
-    const width = Math.max(RIM_WIDTH * atmosphere.width * radius, RIM_MIN_PX / this.scale);
-    const step = width / RIM_STEPS;
-    const inset = Math.round(RIM_STEPS * RIM_INSET);
-    const peak = Math.min(1, RIM_ALPHA * atmosphere.intensity);
-    for (let i = -inset; i < RIM_STEPS; i++) {
-      const out = i < 0 ? -i / (inset + 1) : (i + 0.5) / RIM_STEPS;
+    const width = Math.max(HAZE_ART.width * atmosphere.width * radius, RIM_MIN_PX / this.scale);
+    const step = width / HAZE_ART.steps;
+    const inset = Math.round(HAZE_ART.steps * HAZE_ART.inset);
+    const peak = Math.min(1, HAZE_ART.alpha * atmosphere.intensity);
+    for (let i = -inset; i < HAZE_ART.steps; i++) {
+      const out = i < 0 ? -i / (inset + 1) : (i + 0.5) / HAZE_ART.steps;
       const fade = (1 - out) ** 2;
       rim
         .circle(0, 0, radius + (i + 0.5) * step)

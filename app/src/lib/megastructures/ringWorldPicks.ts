@@ -1,5 +1,5 @@
 import type { MegastructureView } from "../../generated/MegastructureView";
-import { megastructureName } from "../details/labels";
+import { megastructureName } from "./megastructureLabels";
 import { RING_STAGE, RING_WORLD_LABEL } from "./megastructureCopy";
 import { t } from "../i18n";
 import type { MegastructureStage, MegastructureChain } from "./megastructurePicks";

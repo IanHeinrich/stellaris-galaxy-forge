@@ -86,6 +86,7 @@ pub fn baol_start() -> PrecursorStart {
                 dig_site: Some(PrecursorSite {
                     site_type: "grunur_digsite_1".to_owned(),
                     difficulty: 2,
+                    days: None,
                 }),
                 flags: vec![placed(
                     PrecursorScope::System,
@@ -107,6 +108,7 @@ pub fn zroni_start() -> PrecursorStart {
             dig_site: Some(PrecursorSite {
                 site_type: "zroni_digsite_1".to_owned(),
                 difficulty: 1,
+                days: None,
             }),
             deposit: Some("d_zro_deposit_2".to_owned()),
             prevent_anomaly: true,
@@ -177,6 +179,7 @@ pub fn scoped_start() -> PrecursorStart {
             dig_site: Some(PrecursorSite {
                 site_type: "sgf_start_digsite".to_owned(),
                 difficulty: 1,
+                days: None,
             }),
             flags: holders.into_iter().flat_map(named).collect(),
             ..PrecursorPlanet::default()

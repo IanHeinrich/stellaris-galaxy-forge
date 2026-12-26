@@ -2,6 +2,7 @@ import type { AmbientObjectView } from "../../generated/AmbientObjectView";
 import type { RowOrigin } from "../../generated/RowOrigin";
 import type { StructureSpawn } from "../../generated/StructureSpawn";
 import type { MegastructureFit } from "../../generated/MegastructureFit";
+import type { MegastructureRowKind } from "../../generated/MegastructureRowKind";
 import type { MegastructureSummary } from "../../generated/MegastructureSummary";
 import type { MegastructureSwap } from "../../generated/MegastructureSwap";
 import type { MegastructureView } from "../../generated/MegastructureView";
@@ -97,6 +98,9 @@ export function megastructureTypeView(
     source: null,
     base_game: true,
     variant_of: null,
+    variant: null,
+    progress: { progress: "finished" },
+    row: { family: key, row: 0, kind: "build", stage: 0 },
     ring_world: false,
     ...over,
   };
@@ -107,6 +111,28 @@ export function megastructureTypeView(
     floats_free_on_star:
       over.floats_free_on_star ?? (!view.scales_with_planet && (dx !== 0 || dy !== 0)),
   };
+}
+
+/**
+ * `types` with the types of each family placed in its rows, as the game data places them. Those
+ * keyed in `unplaced` have no row, and any other stays a megastructure of its own.
+ */
+export function inRows(
+  types: ReadonlyMap<string, MegastructureView>,
+  families: readonly (readonly (readonly [MegastructureRowKind, ...string[]])[])[],
+  unplaced: readonly string[] = [],
+): Map<string, MegastructureView> {
+  const placed = new Map(types);
+  for (const rows of families) {
+    const [, family] = rows[0];
+    rows.forEach(([kind, ...keys], row) =>
+      keys.forEach((key, stage) =>
+        placed.set(key, { ...types.get(key)!, row: { family, row, kind, stage } }),
+      ),
+    );
+  }
+  for (const key of unplaced) placed.set(key, { ...types.get(key)!, row: null });
+  return placed;
 }
 
 /** The one `MegastructureSwap` builder: a swap into `into` that asks nothing. */

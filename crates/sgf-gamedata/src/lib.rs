@@ -39,6 +39,7 @@ use std::sync::{Arc, OnceLock};
 use generate::layouts::Eligibility;
 use install::script::{Def, ParsedDir, Variables};
 use install::{discovery, mods, script};
+use registries::defines::Defines;
 use registries::galaxy_sizes::GalaxySizes;
 use registries::megastructure_offers;
 use registries::megastructures::{self, MegastructureDef, Placement, Unsupported};
@@ -66,6 +67,7 @@ pub use registries::asteroid_belts::AsteroidBelts;
 pub use registries::authorities::Authorities;
 pub use registries::bypasses::Bypasses;
 pub use registries::civics::Civics;
+pub use registries::colony_needs::ColonyNeeds;
 pub use registries::colony_types::ColonyTypes;
 pub use registries::colors::Colors;
 pub use registries::council_positions::CouncilPositions;
@@ -153,6 +155,8 @@ pub struct GameData {
     pub planet_classes: Arc<PlanetClasses>,
     /// `common/districts`: the planets each district stands on and what it converts to.
     pub districts: Arc<Districts>,
+    /// `common/zones` and `common/buildings`: the deposits one of which each needs.
+    pub colony_needs: Arc<ColonyNeeds>,
     /// `common/planet_classes`' `rl_` lists an initializer's body draws its class from.
     pub planet_lists: Arc<PlanetLists>,
     /// `common/terraform`: the modifier that lets a planet class be terraformed, by class.
@@ -214,6 +218,8 @@ pub struct GameData {
     pub leader_picks: LeaderPicks,
     /// `NGameplay`'s ages of a new leader whose species sets none.
     pub leader_ages: LeaderAges,
+    /// `NGameplay.ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS`: what an untouched dig site has left.
+    pub dig_site_days: u32,
     /// `common/scripted_triggers`, which a deposit's `potential` and `drop_weight` call.
     pub scripted_triggers: Arc<ScriptedTriggers>,
     /// `common/script_values`, which a leader trait scales what it does by.
@@ -339,6 +345,8 @@ pub enum Diagnostic {
     /// Mods are on, and the user folder is missing or holds neither `dlc_load.json` nor
     /// `mod/`.
     NoPlayset { dir: PathBuf },
+    /// Defines no file gives or that hold no value, for which vanilla's are used.
+    DefinesMissing { keys: Vec<String> },
     /// The install's `gameDataPath` in `file` could not be followed; the default user
     /// folder is read instead.
     GameDataPathIgnored {
@@ -356,6 +364,7 @@ impl Diagnostic {
             Self::ModMissing { .. } => "mod_missing",
             Self::RebuildFailed { .. } => "rebuild_failed",
             Self::NoPlayset { .. } => "no_playset",
+            Self::DefinesMissing { .. } => "defines_missing",
             Self::GameDataPathIgnored { .. } => "game_data_path_ignored",
         }
     }
@@ -388,6 +397,9 @@ impl Diagnostic {
                 .arg("reason", reason),
             Self::NoPlayset { dir } => {
                 Message::new("core.diagnostic.no_playset").arg("dir", dir.display().to_string())
+            }
+            Self::DefinesMissing { keys } => {
+                Message::new("core.diagnostic.defines_missing").arg("keys", keys.join(", "))
             }
             Self::GameDataPathIgnored { file, ignored } => {
                 Message::new("core.diagnostic.game_data_path_ignored")
@@ -535,16 +547,38 @@ impl GameData {
         let ship_sizes = registry::load(&layout, &vars, &mut diagnostics);
         meter.step("section_templates");
         let section_templates = section_templates::load(&layout, &mut diagnostics, meter);
+        meter.step("defines");
+        let define_files = ParsedDir::load(&layout, DEFINES_DIR, &mut diagnostics);
+        let defines = Defines::new(&define_files);
+        let border = GraphicsDefines::load(&defines);
+        let deposit_defines = DepositDefines::load(&defines);
+        let system_radii = registries::defines::system_radii(&defines);
+        let setting_ranges = registries::defines::setting_ranges(&defines);
+        let ethic_points = registries::defines::ethic_points(&defines);
+        let leader_picks = LeaderPicks::load(&defines);
+        let leader_ages = registries::defines::leader_ages(&defines);
+        let dig_site_days = registries::defines::dig_site_days(&defines);
+        let starbase_base_level = registries::defines::starbase_base_level(&defines);
+        diagnostics.extend(defines.report());
         meter.step("starbase_levels");
         let starbase_levels = starbase_levels::load(
             &layout,
             &ship_sizes,
             &section_templates,
+            &starbase_base_level,
             &vars,
             &mut diagnostics,
         );
         meter.step("scripted_triggers");
         let scripted_triggers = registry::load(&layout, &vars, &mut diagnostics);
+        meter.step("colony_needs");
+        let colony_needs = ColonyNeeds::load(
+            &layout,
+            &vars,
+            &planet_classes,
+            &scripted_triggers,
+            &mut diagnostics,
+        );
         meter.step("megastructures");
         let megastructure_dir = ParsedDir::load(&layout, MegastructureDef::DIR, &mut diagnostics);
         let vanilla_megastructures = megastructure_dir.vanilla_keys(&layout);
@@ -591,15 +625,6 @@ impl GameData {
         let colors = colors::load(&layout, &mut diagnostics);
         meter.step("flags");
         let flags = flags::Flags::load(&layout);
-        meter.step("defines");
-        let define_files = ParsedDir::load(&layout, DEFINES_DIR, &mut diagnostics);
-        let border = GraphicsDefines::load(&define_files);
-        let deposit_defines = DepositDefines::load(&define_files);
-        let system_radii = registries::defines::system_radii(&define_files);
-        let setting_ranges = registries::defines::setting_ranges(&define_files);
-        let ethic_points = registries::defines::ethic_points(&define_files);
-        let leader_picks = LeaderPicks::load(&define_files);
-        let leader_ages = registries::defines::leader_ages(&define_files);
         meter.step("models");
         let models = textures::Assets::read(&layout, &mut diagnostics, meter);
         let planet_classes = Arc::new(planet_classes);
@@ -632,6 +657,7 @@ impl GameData {
             bypasses: Arc::new(bypasses),
             planet_classes: Arc::clone(&planet_classes),
             districts: Arc::new(districts),
+            colony_needs: Arc::new(colony_needs),
             planet_lists: Arc::new(planet_lists),
             terraform_links: Arc::new(terraform_links),
             starbase_levels: Arc::new(starbase_levels),
@@ -665,6 +691,7 @@ impl GameData {
             setting_ranges: Arc::new(setting_ranges),
             leader_picks,
             leader_ages,
+            dig_site_days,
             scripted_triggers: Arc::new(scripted_triggers),
             script_values: Arc::new(script_values),
             loc: Arc::default(),
@@ -709,8 +736,15 @@ impl GameData {
             &self.layout,
             meter,
         );
-        let placed = megastructures::placed(types, &self.scripts, &self.read_classes, meter);
-        let megastructures = megastructure_offers::offered(placed, &self.scripted_triggers);
+        let placed = megastructures::placed(
+            types,
+            &self.scripts,
+            &self.read_classes,
+            &self.bypasses,
+            meter,
+        );
+        let megastructures =
+            megastructure_offers::offered(placed, &self.scripted_triggers, &self.bypasses);
         meter.tick();
         let models = &self.models;
         let planet_classes =

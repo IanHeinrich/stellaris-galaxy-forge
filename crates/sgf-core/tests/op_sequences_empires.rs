@@ -78,6 +78,7 @@ pub fn op(session: &Session, (kind, a, b): Step) -> Option<Op> {
                 0 => Vec::new(),
                 _ => TRAITS[..2].iter().map(|&key| key.to_owned()).collect(),
             },
+            top_level: None,
         },
         Kind::SetLeaderAge => Op::SetLeaderAge {
             leader: leader()?.id,

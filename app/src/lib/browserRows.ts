@@ -75,7 +75,9 @@ function isEnclave(country: CountryNode, types: CountryTypes): boolean {
 export function empireGroup(country: CountryNode, types: CountryTypes): EmpireGroupKey | null {
   if (isMarauder(country)) return "marauder";
   if (territoryKind(country, types) === "fallen_empire") {
-    return country.country_type.startsWith("awakened") ? "awakened" : "fallen";
+    const awakened =
+      types.get(country.country_type)?.awakened ?? country.country_type.startsWith("awakened");
+    return awakened ? "awakened" : "fallen";
   }
   if (country.country_type.startsWith("caravaneer")) return "caravaneer";
   if (isEnclave(country, types)) return null;

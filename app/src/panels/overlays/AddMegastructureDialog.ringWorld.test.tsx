@@ -18,7 +18,13 @@ import {
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
-import { detail, megastructureTypeView, planetSummary, systemDetails } from "../../test/builders";
+import {
+  detail,
+  inRows,
+  megastructureTypeView,
+  planetSummary,
+  systemDetails,
+} from "../../test/builders";
 import { inSystem } from "../../test/session";
 import {
   SYSTEM,
@@ -61,7 +67,9 @@ describe("the Add megastructure dialog on a ring world", () => {
       }),
     ];
     useGameDataStore.setState({
-      megastructureTypes: new Map(types.map((t) => [t.key, t])),
+      megastructureTypes: inRows(new Map(types.map((t) => [t.key, t])), [
+        [["build", "ring_world_1", "ring_world_2_intermediate"]],
+      ]),
       names: new Map([
         ["ring_world_1", "Ring World Site"],
         ["ring_world_2_intermediate", "Ring World Frame"],
@@ -179,7 +187,9 @@ describe("the Add megastructure dialog on a ring world", () => {
         types.set(type.key, type);
       }
       useGameDataStore.setState({
-        megastructureTypes: types,
+        megastructureTypes: inRows(types, [
+          [["build", "ringworld_titanic_0", "ringworld_titanic_1"]],
+        ]),
         names: new Map([
           ...useGameDataStore.getState().names,
           ["ringworld_titanic_0", "Titanic Ringworld Site"],

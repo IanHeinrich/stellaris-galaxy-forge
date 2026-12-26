@@ -345,6 +345,7 @@ describe("a wayline network", () => {
     );
     const level = starbaseLevelView("starbase_level_waystation_2", {
       ship_size: "starbase_waystation_2",
+      waystation: true,
     });
     useGameDataStore.setState({
       starbaseLevels: new Map([[level.key, level]]),

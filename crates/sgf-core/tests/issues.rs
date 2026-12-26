@@ -5,7 +5,8 @@
 //! cannot raise: `disconnected` needs an edit in the session, `export_dropped` and
 //! `home_initializer` are made at export, `fe_zone_no_automatic` cannot share a file with the
 //! other zone codes, `bodies_overlap` reads the system details, which an open does not build,
-//! `bypass_slot_shared` crashes the game the save came from, so its test builds the save, and
+//! `bypass_slot_shared` crashes the game the save came from, so its test builds the save, as the
+//! test of `megastructure_away_from_planet` does, and
 //! `reference_broken` and `reference_mismatch` come from the reference check, which an open
 //! does not run (`references.rs` breaks a save for each rule group).
 //! `header_empire_count` reports only its first mismatch, so the fixture shows one of them.
@@ -325,6 +326,7 @@ const RAISED_ELSEWHERE: [&str; 9] = [
     "fe_zone_no_automatic",
     "bodies_overlap",
     "bypass_slot_shared",
+    "megastructure_away_from_planet",
     "reference_broken",
     "reference_mismatch",
     "entry_skipped",

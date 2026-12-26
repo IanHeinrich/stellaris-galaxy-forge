@@ -248,6 +248,48 @@ fn a_planet_flag_written_from_a_scope_at_run_time_is_not_written() {
     assert_eq!(flags, ["fx_kept"]);
 }
 
+#[test]
+fn a_dig_site_waits_the_days_the_install_sets() {
+    let mut files = FILES.to_vec();
+    files.push((
+        SCOPES,
+        "fx_dug_system = {
+	class = rl_single
+	usage = misc_system_init
+	usage_odds = 5
+	max_instances = 1
+	planet = { count = 1 class = star orbit_distance = 0 }
+	change_orbit = 40
+	planet = {
+		count = 1
+		orbit_distance = 40
+		init_effect = { create_archaeological_site = site_fx }
+	}
+}
+",
+    ));
+    files.push((
+        "common/archaeological_site_types/fx.txt",
+        "site_fx = { stages = 1 stage = { difficulty = 2 icon = GFX_fx event = fx.1 } }\n",
+    ));
+    files.push((
+        "common/defines/01_fx.txt",
+        "NGameplay = { ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS = 45 }\n",
+    ));
+    let (_dir, gd) = hand_written(&files);
+    let session = open_4_5();
+    let op = special_op(&gd, &session, 1, SPOT, "fx_dug_system", true, &[]).expect("the op");
+    let dug: Vec<_> = (members(&op).iter())
+        .filter_map(|op| match op {
+            Op::AddDigSite {
+                difficulty, days, ..
+            } => Some((*difficulty, *days)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(dug, [(2, Some(45))]);
+}
+
 /// Random and Shape adds draw from the plain layouts, so they write a body's planet flags and
 /// nothing a layout's script plants: no anomaly, dig site or event target.
 #[test]

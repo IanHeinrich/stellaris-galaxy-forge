@@ -36,7 +36,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "One system's and one body's details, with the modules behind each field of their pages.",
     ),
     ("app/src/lib/details/bodiesEdit.ts", 600, FIRST_DAY),
-    ("app/src/lib/details/labels.ts", 600, FIRST_DAY),
     (
         "app/src/lib/details/spawnFacts.ts",
         1000,
@@ -263,7 +262,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         900,
         "One function for each reference rule.",
     ),
-    ("crates/sgf-gamedata/src/condition.rs", 600, FIRST_DAY),
     (
         "crates/sgf-gamedata/src/construction.rs",
         1100,
@@ -374,7 +372,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     (
         "crates/sgf-gamedata/src/textures/mod.rs",
         800,
-        "Plans, bakes and caches the textures; the disk cache can move out.",
+        "Plans and bakes the textures.",
     ),
     (
         "crates/sgf-gamedata/src/textures/model/assets.rs",

@@ -17,6 +17,7 @@
   "core.cluster.sol_neighbours.added": "Added Sol and its neighbours: {systems} and {lanes}",
   "core.cluster.sol_neighbours.label": "Sol and Its Neighbours",
   "core.cluster.sol_neighbours.story_kept": "Sol and its neighbours are already in this galaxy, so their event chain stays with those.",
+  "core.diagnostic.defines_missing": "The game's files give no value for {keys}, so the base game's usual one is used",
   "core.diagnostic.game_data_path_ignored": "{file}: {ignored}, so the default user folder is read",
   "core.diagnostic.mod_missing": "{name} ({id}): directory not found",
   "core.diagnostic.no_playset": "No playset or mods found in {dir}",

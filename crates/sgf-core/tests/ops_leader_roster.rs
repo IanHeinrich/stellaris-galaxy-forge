@@ -271,6 +271,7 @@ fn a_new_leader_may_take_the_slot_of_one_dismissed() {
         leader,
         level: 3,
         offer: Vec::new(),
+        top_level: None,
     };
     assert_refusals(
         &mut session,

@@ -12,4 +12,16 @@ station_entity: string | null,
 /**
  * The station grows with the planet it rings, as an orbital ring does.
  */
-scales_with_planet: boolean, };
+scales_with_planet: boolean, 
+/**
+ * The map shows an icon for it, which a plain outpost has none of.
+ */
+map_icon: boolean, 
+/**
+ * It joins a wayline network.
+ */
+waystation: boolean, 
+/**
+ * An empire builds it, as an outpost or an upgrade of one.
+ */
+owner_built: boolean, };

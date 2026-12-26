@@ -142,7 +142,10 @@ describe("the waylines layer", () => {
     const starbaseLevels = new Map([
       [
         "starbase_level_waystation_2",
-        starbaseLevelView("starbase_level_waystation_2", { ship_size: "starbase_waystation_2" }),
+        starbaseLevelView("starbase_level_waystation_2", {
+          ship_size: "starbase_waystation_2",
+          waystation: true,
+        }),
       ],
     ]);
     layer.rebuild(context(LINES, STATIONS, { details: DETAILS, names, starbaseLevels }));

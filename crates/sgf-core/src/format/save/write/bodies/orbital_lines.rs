@@ -14,9 +14,11 @@ use crate::format::save::alloc::{self, SlotTable};
 use crate::format::save::orbital_lines::{self, Stood, listed};
 use crate::format::save::read::planet_entry::named_planet;
 use crate::format::save::read_spec::bodies;
-use crate::format::save::write::id_list::{Emptied, items, statement, unlist_in};
+use crate::format::save::write::id_list::{
+    Emptied, append_in, append_past_planets, items, unlist_in,
+};
 use crate::format::save::write::map::move_system::splice_coordinate;
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{
@@ -70,7 +72,7 @@ pub(crate) fn plan_add(
     };
     let text = |indent: &[u8]| orbital_line_entry(indent, &entry);
     write_slot(plan, &s.doc, slot, &mut table, Emitted::Record, text)?;
-    list(plan.edit(&s.doc, system)?, id)?;
+    list_lines(plan.edit(&s.doc, system)?, &[id])?;
     Ok(match around {
         Some(body) => Message::new("ops.added_orbit_line_around").arg("body", body_name(s, body)?),
         None => Message::new("ops.added_orbit_line").arg("system", named(&s.graph, system)),
@@ -225,8 +227,9 @@ pub(crate) fn remove_lines(
 
 /// Carry to `orbit` the lines system `from` lists at `old`'s orbit about what it orbits, unless
 /// another body of `bodies`, `from`'s, shares that orbit or system `to` already lists a line at
-/// `orbit` about the same centre, and return whether it carried any. A line moving to another
-/// system leaves `from`'s list for `to`'s. A player keeps a line for the body it was added for.
+/// `orbit` about the same centre, and return their ids. A line moving to another system leaves
+/// `from`'s list, and [`list_lines`] puts it on `to`'s with whatever else goes there. A player
+/// keeps a line for the body it was added for.
 pub(crate) fn carry_lines(
     plan: &mut Plan,
     doc: &Document,
@@ -234,7 +237,7 @@ pub(crate) fn carry_lines(
     bodies: &[Body],
     old: &Body,
     orbit: f64,
-) -> Result<bool, OpError> {
+) -> Result<Vec<u32>, OpError> {
     let shared = bodies.iter().any(|b| {
         b.id != old.id
             && b.parent == old.parent
@@ -244,7 +247,7 @@ pub(crate) fn carry_lines(
         .iter()
         .any(|stood| stood.line.at(orbit, old.parent));
     if shared || taken || (from == to && coord(orbit) == coord(old.orbit)) {
-        return Ok(false);
+        return Ok(Vec::new());
     }
     let carried: Vec<Stood> = system_lines(doc, from)?
         .into_iter()
@@ -255,14 +258,13 @@ pub(crate) fn carry_lines(
             .set_scalar(&[keys::ORBIT], coord(orbit))?;
         if from != to {
             unlist(plan.edit(doc, from)?, stood.line.id)?;
-            list(plan.edit(doc, to)?, stood.line.id)?;
         }
     }
     if !carried.is_empty() {
         plan.stale(Subject::System(from));
         plan.stale(Subject::System(to));
     }
-    Ok(!carried.is_empty())
+    Ok(carried.iter().map(|stood| stood.line.id).collect())
 }
 
 /// Point the lines system `old` lists about its bodies at its new id, `new`.
@@ -282,15 +284,15 @@ pub(crate) fn renumber_lines(
 }
 
 /// Move the lines system `from` lists about a body of `bodies` to system `to`, as the bodies
-/// move there: off `from`'s list and onto `to`'s, their origin `to` and their point moved by
-/// `step`.
+/// move there, their origin `to` and their point moved by `step`, and return their ids. They leave
+/// `from`'s list, and [`list_lines`] puts them on `to`'s with whatever else goes there.
 pub(crate) fn move_lines(
     plan: &mut Plan,
     doc: &Document,
     [from, to]: [u32; 2],
     bodies: &[u32],
     step: (f64, f64),
-) -> Result<(), OpError> {
+) -> Result<Vec<u32>, OpError> {
     let moving: Vec<Stood> = system_lines(doc, from)?
         .into_iter()
         .filter(|stood| stood.line.around.is_some_and(|body| bodies.contains(&body)))
@@ -301,40 +303,30 @@ pub(crate) fn move_lines(
         splice_coordinate(edit, x + step.0, y + step.1)?;
         edit.set_scalar(&[keys::COORDINATE, keys::ORIGIN], to.to_string())?;
         unlist(plan.edit(doc, from)?, stood.line.id)?;
-        list(plan.edit(doc, to)?, stood.line.id)?;
     }
-    Ok(())
+    Ok(moving.iter().map(|stood| stood.line.id).collect())
 }
 
-/// Put `id` in the system's `orbital_line` in ascending order, writing the list after its
+/// Put `ids` in the system's `orbital_line` in ascending order, writing the list after its
 /// last `planet` line when it has none.
-fn list(edit: &mut Edit, id: u32) -> Result<(), OpError> {
-    let entity = edit.entity()?;
-    let block = entity.find(keys::ORBITAL_LINE, &edit.buf).cloned();
-    let last_planet = entity
-        .find_all(keys::PLANET, &edit.buf)
-        .last()
-        .map(Node::span);
-    let text = |indent: &[u8]| statement(indent, keys::ORBITAL_LINE, &[id]);
+pub(crate) fn list_lines(edit: &mut Edit, ids: &[u32]) -> Result<(), OpError> {
+    let mut ids = ids.to_vec();
+    ids.sort_unstable();
+    let block = edit.entity()?.find(keys::ORBITAL_LINE, &edit.buf).cloned();
     let Some(block) = block else {
-        return match last_planet {
-            Some(planet) => {
-                let line = text(&edit.indent(planet.start));
-                edit.bytes().insert_after(planet.end, &line);
-                Ok(())
-            }
-            None => insert_key(edit, &[], &place::system::ORBITAL_LINE, text),
-        };
+        return append_past_planets(edit, &place::system::ORBITAL_LINE, &ids);
     };
-    let later = items(edit, &block).into_iter().find(|&(item, _)| item > id);
-    match later {
-        Some((_, span)) => {
-            edit.insert(span.start, format!("{id} ").into_bytes());
-            Ok(())
+    let held = items(edit, &block);
+    let mut last = Vec::new();
+    for id in ids {
+        match held.iter().find(|&&(item, _)| item > id) {
+            Some((_, span)) => edit.insert(span.start, format!("{id} ").into_bytes()),
+            None => last.push(id),
         }
-        None => {
-            crate::format::save::write::id_list::append_in(edit, &block, keys::ORBITAL_LINE, &[id])
-        }
+    }
+    match last.is_empty() {
+        true => Ok(()),
+        false => append_in(edit, &block, keys::ORBITAL_LINE, &last),
     }
 }
 

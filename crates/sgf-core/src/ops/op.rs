@@ -521,10 +521,11 @@ pub enum Op {
     /// A save planet and its moons taken from their system into system `to`, with their colonies,
     /// stations, orbit lines and the fleets parked there. The planet keeps its angle about the
     /// centre on an orbit past the new system's reach, or goes to `at` when given. A moon, or a
-    /// planet of a companion star, becomes a planet of the new system's centre. A star, a system
-    /// with no bodies to join, a ring world segment and a planet or moon with a megastructure are
-    /// refused, and so is an owned planet or moon another country controls. Stellaris 4.x save
-    /// documents only.
+    /// planet of a companion star, becomes a planet of the new system's centre. The megastructures
+    /// and ambient objects at a moved body go along. Refused are a star, a system with no bodies to
+    /// join, a ring world segment, and a planet or moon with a ring world's row, a megastructure
+    /// that works on its whole system or one that stands for a bypass. Stellaris 4.x save documents
+    /// only.
     MoveBodyToSystem {
         body: u32,
         to: u32,
@@ -572,13 +573,17 @@ pub enum Op {
     /// A new archaeological dig site of type `site_type` on a save planet, a moon or colony
     /// included: an entry last in `archaeological_sites.sites`, its id one past the highest the
     /// save has held since it was opened, written as the game writes a site nobody has dug, with
-    /// `difficulty` its first stage's. The game fills in which countries see it. The type is
+    /// `difficulty` its first stage's and `days` the days until it can be dug. The game fills in which countries see it. The type is
     /// written as given: only an empty one, or one that is not an identifier, is refused, and so
     /// are a star, a planet that has a site and a save before Stellaris 4.0. Save documents only.
     AddDigSite {
         body: u32,
         site_type: String,
         difficulty: i32,
+        /// What the install gives a site nobody has dug; left out, the base game's.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        days: Option<u32>,
     },
     /// A dig site's entry, dug or not, taken out whole. Nothing else is written: the order of a
     /// fleet excavating the site, which names its id, is left for the game to drop on its first
@@ -654,11 +659,11 @@ pub enum Op {
     /// The game's other build effects do not run, and on load it gives every row to the owner of
     /// its system. Refused are an unknown owner, a body outside the system, one that is not a star
     /// for a `star_only` type, a second orbital on a body, a body flag no megastructure leaves, a
-    /// bypass other than a gateway, a relay or an L-Gate, a second bypass of that kind in the
-    /// system, a construction the system or its owner cannot take, a planet round no body or round
-    /// one that orbits a planet, one with a size of 0, a placement that is not finite or not past 0
-    /// or a modifier of 0 days or of more than a save holds, anything listed twice or that cannot
-    /// be written, and a save before Stellaris 4.0.
+    /// bypass other than a relay, an L-Gate or a gateway of any type the install defines, a second
+    /// bypass of that kind in the system, a construction the system or its owner cannot take, a
+    /// planet round no body or round one that orbits a planet, one with a size of 0, a placement
+    /// that is not finite or not past 0 or a modifier of 0 days or of more than a save holds,
+    /// anything listed twice or that cannot be written, and a save before Stellaris 4.0.
     ///
     /// In a scenario, a ruin: on the main star, [`MegastructurePlace::Body`] naming
     /// [`STAR_BODY`](crate::format::scenario::placed::STAR_BODY), or at a free point about the
@@ -686,11 +691,11 @@ pub enum Op {
     /// a point of its own, and what marks it on its body goes with it. Which types the game draws
     /// on their body whatever their point is, and which stage of an Arc Furnace may stand on a
     /// star, are the caller's to know. Refused are a row with no system, a ring world's row, a
-    /// bypass other than a gateway, a relay or an L-Gate, a row on the body it made, a point sent
-    /// to a body or the reverse, a body outside the system, a second orbital on a body, a body
-    /// shared with another row unless `marks` hold the type of every row on both bodies, a furnace
-    /// without its flag sent to a star, a point that is not finite and the place it stands at
-    /// already. Stellaris 4.x save documents.
+    /// bypass other than a relay, an L-Gate or a gateway of any type the install defines, a row on
+    /// the body it made, a point sent to a body or the reverse, a body outside the system, a second
+    /// orbital on a body, a body shared with another row unless `marks` hold the type of every row
+    /// on both bodies, a furnace without its flag sent to a star, a point that is not finite and
+    /// the place it stands at already. Stellaris 4.x save documents.
     ///
     /// A scenario's ruin the editor writes at a free point goes to another free point; one on the
     /// star stays there. A ruin in another shape, a body or a place beside one, and the point it
@@ -910,7 +915,7 @@ pub enum Op {
     },
     /// A living leader's `level`. In a Stellaris 4.x save, and but for an envoy, a raise adds trait
     /// picks and lowering takes as many of the waiting ones back; a raise that starts the picks
-    /// offers `offer`. A level of 0, one past 32 bits with a sign, a leader the save does not hold
+    /// offers `offer`, and no level past `top_level` is a pick. A level of 0, one past 32 bits with a sign, a leader the save does not hold
     /// or keeps as dead, the level it has already and an `offer` with a key that is not an
     /// identifier are refused; a level over the top one is not, because the game loads it. Save
     /// documents only.
@@ -921,6 +926,10 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         #[ts(optional, as = "Option<Vec<String>>")]
         offer: Vec<String>,
+        /// The highest level a leader earns, from the install; left out, the base game's.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[ts(optional)]
+        top_level: Option<u32>,
     },
     /// A living leader's age on the save's date. An age the save would store past 32 bits with a
     /// sign, a leader the save does not hold or keeps as dead and the age it has already are

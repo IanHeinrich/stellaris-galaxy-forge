@@ -41,9 +41,9 @@ use crate::registries::static_modifiers::StaticModifierDef;
 use crate::registries::strategic_resources::StrategicResourceDef;
 use crate::registries::trait_effects::ScriptValueDef;
 use crate::registries::{
-    ambient_objects, background_weights, colors, council_positions, flags, galaxy_shapes, gfx,
-    leader_classes, name_lists, portraits, precursors, registry, section_templates, star_names,
-    starbase_levels, terraform_links, traits,
+    ambient_objects, background_weights, colony_needs, colors, council_positions, flags,
+    galaxy_shapes, gfx, leader_classes, name_lists, portraits, precursors, registry,
+    section_templates, star_names, starbase_levels, terraform_links, traits,
 };
 use crate::scripts::{ScriptIndex, index};
 use crate::textures::{self, MODELS_DIR, WORLDGFX};
@@ -123,6 +123,8 @@ const DIRS: &[(&str, RegistryKind)] = &[
     (ColonyTypeDef::DIR, RegistryKind::Definitions),
     (DigSiteTypeDef::DIR, RegistryKind::Definitions),
     (DistrictDef::DIR, RegistryKind::Definitions),
+    (colony_needs::ZONES_DIR, RegistryKind::Definitions),
+    (colony_needs::BUILDINGS_DIR, RegistryKind::Definitions),
     (AsteroidBeltDef::DIR, RegistryKind::Definitions),
     (ShipSizeDef::DIR, RegistryKind::Definitions),
     (starbase_levels::DIR, RegistryKind::Definitions),
@@ -300,7 +302,23 @@ impl GameData {
                 &mut fresh,
             );
         }
-        if replaced.contains(&RegistryKind::Scripts) || replaced.contains(&RegistryKind::Graphics) {
+        if kinds.contains(&RegistryKind::Bypasses) {
+            let built = registry::load(&self.layout, &self.variables, &mut fresh);
+            out.bypasses = kept(
+                RegistryKind::Bypasses,
+                &self.bypasses,
+                built,
+                Bypasses::is_empty,
+                &mut replaced,
+                &mut fresh,
+            );
+        }
+        let derived_from = [
+            RegistryKind::Scripts,
+            RegistryKind::Graphics,
+            RegistryKind::Bypasses,
+        ];
+        if derived_from.iter().any(|kind| replaced.contains(kind)) {
             out.derive(&mut Meter::silent());
         }
         if replaced.contains(&RegistryKind::Scripts) {
@@ -320,17 +338,6 @@ impl GameData {
                 &self.country_types,
                 built,
                 CountryTypes::is_empty,
-                &mut replaced,
-                &mut fresh,
-            );
-        }
-        if kinds.contains(&RegistryKind::Bypasses) {
-            let built = registry::load(&self.layout, &self.variables, &mut fresh);
-            out.bypasses = kept(
-                RegistryKind::Bypasses,
-                &self.bypasses,
-                built,
-                Bypasses::is_empty,
                 &mut replaced,
                 &mut fresh,
             );
@@ -451,6 +458,7 @@ fn superseded(d: &Diagnostic, layout: &Layout, kinds: &BTreeSet<RegistryKind>) -
         Diagnostic::Override { to, .. } => of_file(to),
         Diagnostic::ParseError { file, .. } | Diagnostic::Unreadable { file, .. } => of_file(file),
         Diagnostic::RebuildFailed { kind, .. } => kinds.iter().any(|k| k.as_str() == kind),
+        Diagnostic::DefinesMissing { .. } => kinds.contains(&RegistryKind::Definitions),
         Diagnostic::ModMissing { .. }
         | Diagnostic::NoPlayset { .. }
         | Diagnostic::GameDataPathIgnored { .. } => false,

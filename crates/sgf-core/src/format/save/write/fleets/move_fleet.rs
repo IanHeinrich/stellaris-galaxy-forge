@@ -6,6 +6,8 @@
 //! standing. So each goes with the path and target. A fleet in hyperspace stands at a point of
 //! the galaxy's own frame, with a date it returns on, and comes out as one that never left.
 
+use std::collections::BTreeMap;
+
 use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
@@ -165,22 +167,50 @@ fn carry(
     Ok(())
 }
 
+/// Bring each of `fleets` back from the astral rift it was exploring, as [`come_back`] does, and
+/// list those that come out in one system there together.
+pub(crate) fn bring_back(
+    plan: &mut Plan,
+    s: &Session,
+    fleets: &[u32],
+    but: Option<u32>,
+) -> Result<(), OpError> {
+    let mut joining: BTreeMap<u32, Vec<u32>> = BTreeMap::new();
+    for &fleet in fleets {
+        if let Some(to) = come_back(plan, s, fleet, but)? {
+            joining.entry(to).or_default().push(fleet);
+        }
+    }
+    for (to, mut fleets) in joining {
+        let present = present_fleets(s, to)?;
+        fleets.retain(|fleet| !present.contains(fleet));
+        append(
+            plan.edit(&s.doc, to)?,
+            &place::system::FLEET_PRESENCE,
+            &fleets,
+        )?;
+        plan.stale(Subject::System(to));
+    }
+    Ok(())
+}
+
 /// Bring fleet `fleet` back from the astral rift it was exploring, which keeps a fleet missing
 /// in action until 9999: idle at the point it went missing from, else at its owner's capital,
 /// else at the centre of the system nearest to where it is missing. None is in system `but`,
-/// which a caller deletes. A fleet that is not missing stays where it is.
-pub(crate) fn bring_back(
+/// which a caller deletes. Returns the system, whose `fleet_presence` is the caller's, or `None`
+/// for a fleet that is not missing, which stays where it is.
+fn come_back(
     plan: &mut Plan,
     s: &Session,
     fleet: u32,
     but: Option<u32>,
-) -> Result<(), OpError> {
+) -> Result<Option<u32>, OpError> {
     let doc = &s.doc;
     let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
-        return Ok(());
+        return Ok(None);
     };
     let Some((NULL_ID, Some(point))) = position(doc, fleet) else {
-        return Ok(());
+        return Ok(None);
     };
     let stands =
         |&(system, _): &Point| s.graph.systems.contains_key(&system) && Some(system) != but;
@@ -198,7 +228,7 @@ pub(crate) fn bring_back(
     };
     let nearest = || Some((nearest_system(s, point, but)?, (0.0, 0.0)));
     let Some((to, at)) = place.or_else(nearest) else {
-        return Ok(());
+        return Ok(None);
     };
     let ships = some_ids(&found.node, keys::SHIPS, found.src);
     carry(plan, s, fleet, &ships, (NULL_ID, point), (to, at))?;
@@ -212,15 +242,7 @@ pub(crate) fn bring_back(
             format!("{}=yes", keys::VALID_FOR_COMBAT)
         })?;
     }
-    if !present_fleets(s, to)?.contains(&fleet) {
-        append(
-            plan.edit(doc, to)?,
-            &place::system::FLEET_PRESENCE,
-            &[fleet],
-        )?;
-    }
-    plan.stale(Subject::System(to));
-    Ok(())
+    Ok(Some(to))
 }
 
 /// The system and point the coordinate block `at` names.

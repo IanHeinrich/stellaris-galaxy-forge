@@ -276,7 +276,7 @@ fn a_ring_moved_into_another_countrys_system_warns() {
         planet: 316,
         kind,
         owner: 16_777_226,
-        new_owner: 0,
+        new_owner: Some(0),
     };
     assert_eq!(
         warnings(169),

@@ -23,7 +23,8 @@ use crate::install::script::{self, Def};
 use crate::install::walk::{self, CONDITIONAL, Scan, Script, Statement};
 use crate::registries::megastructure_families::Resolved;
 use crate::registries::megastructure_offers::{Build, Offer, always_removes_row};
-use crate::registries::megastructure_swaps::{self, Swap, removes_row};
+use crate::registries::megastructure_rows::{Progress, Row, Variant};
+use crate::registries::megastructure_swaps::{self, ROW, Swap, removes_row};
 use crate::registries::registry::Registry;
 use crate::registries::scripted_triggers::ScriptedTriggers;
 
@@ -108,6 +109,13 @@ pub struct MegastructureDef {
     /// For a ruined, restored, destroyed or derelict variant, the working type it belongs
     /// to, as the files or their keys link them.
     pub variant_of: Option<String>,
+    /// The state its key says it is in; `None` for a working type.
+    pub variant: Option<Variant>,
+    /// How far built a row of it is.
+    pub progress: Progress,
+    /// Where it stands in its megastructure; `None` for a type the game makes only by swapping
+    /// a finished row, and for the ruins of a star class's.
+    pub row: Option<Row>,
     /// A stage, row or variant of a ring world's chain, its site included: a chain one of
     /// whose stages spawns rows round the system that a stage built over them turns into
     /// ring world segments.
@@ -136,7 +144,13 @@ impl MegastructureDef {
     pub const DIR: &'static str = "common/megastructures";
 
     /// The type `read` reads, as [`placed`] resolved it and with the add dialog's `offer`.
-    pub(crate) fn resolved(read: &MegastructureRead, resolved: Resolved, offer: Offer) -> Self {
+    pub(crate) fn resolved(
+        read: &MegastructureRead,
+        resolved: Resolved,
+        offer: Offer,
+        row: Option<Row>,
+        progress: Progress,
+    ) -> Self {
         Self {
             key: read.key.clone(),
             entity: read.entity.clone(),
@@ -171,6 +185,9 @@ impl MegastructureDef {
                 .family
                 .as_ref()
                 .map(|family| family.working.clone()),
+            variant: Variant::of_key(&read.key).map(|(_, variant)| variant),
+            progress,
+            row,
             ring_world: resolved.ring_world,
             construction: resolved.construction,
             family: resolved.family.filter(|_| resolved.takes_placement),
@@ -397,9 +414,6 @@ fn in_body_orbit(planet: &Node, src: &[u8]) -> bool {
         && field("location").is_some_and(|at| !at.eq_ignore_ascii_case(ROW))
 }
 
-/// The scope a megastructure's own effects name its row by.
-const ROW: &str = "fromfrom";
-
 /// Whether `node` holds a `change_pc` or `set_planet_size`.
 fn converts(node: &Node, src: &[u8]) -> bool {
     CONVERTS.iter().any(|key| {
@@ -506,7 +520,7 @@ pub enum Placement {
 #[serde(tag = "kind", rename_all = "snake_case")]
 #[ts(export, rename = "MegastructureUnsupported")]
 pub enum Unsupported {
-    /// It stands for a bypass other than a gateway, a relay or an L-Gate.
+    /// It stands for a bypass that is no gateway, relay or L-Gate.
     Bypass { bypass: String },
     /// A ring world past its site, which the game writes as several rows and planets.
     RingWorld,
@@ -527,7 +541,8 @@ pub enum Unsupported {
 /// The bypass type a relay stands for.
 pub const RELAY_BYPASS: &str = "relay_bypass";
 
-/// The bypass types a row the editor adds may stand for, as the core adds them.
+/// The bypass types a row the editor adds may stand for whatever the install says of them, as
+/// the core adds them.
 pub use sgf_core::format::save::BYPASS_KINDS as ADDED_BYPASSES;
 
 /// Where a type is placed when it is built: `build_type`, or `outside_gravity_well` for the

@@ -15,8 +15,6 @@ use crate::registries::name_lists::{self, FEMALE, MALE, NameLists};
 use crate::registries::species_classes::LeaderAges;
 use crate::rng::Rng;
 
-/// The traits a new leader has: `LEADER_TRAIT_SELECTION_LEVELS` counts level 1.
-pub const FIRST_TRAITS: usize = 1;
 /// What a stratum weighs that sets no weight for every leader, and what a job adds to its 1.
 const STRATUM_WEIGHT: f64 = 1.0;
 const JOB_WEIGHT: f64 = 0.0;
@@ -76,7 +74,7 @@ pub fn roll_new_leader(
         .new_leader_ages(origin.species_class.as_deref(), &origin.species_traits)
         .draw(&mut rng);
     let traits = match def.traited {
-        true => candidate.draw_usual(&mut rng, FIRST_TRAITS),
+        true => candidate.draw_usual(&mut rng, gd.leader_picks.first_traits),
         false => Vec::new(),
     };
     let from = Background::draw(gd, &candidate, class, &origin, &mut rng);
