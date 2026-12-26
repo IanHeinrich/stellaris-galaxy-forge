@@ -588,6 +588,7 @@
   {"q": "cosmic storms", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
   {"q": "technology cost", "expect": "edit/game-setup#cosmic-storms-technology-cost-and-other-numbers"},
   {"q": "check a save", "expect": "reference/command-line#check-a-save"},
+  {"q": "sgf apply", "expect": "reference/command-line#edit-files"},
   {"q": "sgf check", "expect": "reference/command-line#check-a-save"},
   {"q": "sgf restore", "expect": "reference/command-line#restore-a-backup"},
   {"q": "change pre-ftl age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},

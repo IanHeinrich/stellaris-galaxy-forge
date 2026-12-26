@@ -27,6 +27,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use sgf_core::document;
+use sgf_core::session::{Session, SessionError};
 use sgf_core::validate::{Issue, Severity};
 use sgf_gamedata::{GameData, LoadError, LoadOptions};
 
@@ -56,6 +57,20 @@ impl From<Outcome> for ExitCode {
 /// The install's definitions and localisation, with no progress reporting.
 pub fn game_data(opts: &LoadOptions) -> Result<GameData, LoadError> {
     sgf_gamedata::load(opts, sgf_gamedata::Meter::silent())
+}
+
+/// [`game_data`], or `None` once a warning has said what is done `without` it.
+pub fn game_data_or_warn(opts: &LoadOptions, without: &str) -> Option<GameData> {
+    game_data(opts)
+        .inspect_err(|e| eprintln!("warning: {e}; {without}"))
+        .ok()
+}
+
+/// The save or scenario at `path`, fitted to `gd` as the app fits the document it has open.
+pub fn open_fitted(path: &Path, gd: &GameData) -> Result<Session, SessionError> {
+    let mut session = Session::open(path)?;
+    GameData::fit(Some(gd), &mut session);
+    Ok(session)
 }
 
 /// A save-only command's refusal, printed and returned when `path` holds anything but a save.

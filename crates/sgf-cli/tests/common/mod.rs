@@ -3,6 +3,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::LazyLock;
 
 use sgf_core::document::Document;
 use tempfile::TempDir;
@@ -35,6 +36,24 @@ pub fn sgf(args: &[&str]) -> Output {
         .args(args)
         .output()
         .expect("run sgf")
+}
+
+/// An install that defines nothing, so what `sgf apply` writes is the same on every machine.
+static BARE_INSTALL: LazyLock<PathBuf> = LazyLock::new(|| {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("bare-install");
+    let names = dir.join("localisation/english");
+    std::fs::create_dir_all(dir.join("common")).expect("the common folder");
+    std::fs::create_dir_all(&names).expect("the names' folder");
+    std::fs::write(names.join("bare_l_english.yml"), "l_english:\n").expect("the names");
+    dir
+});
+
+/// `sgf apply` with `args`, on an install that defines nothing.
+pub fn apply(args: &[&str]) -> Output {
+    let install = BARE_INSTALL.to_str().expect("a UTF-8 path");
+    let mut all = vec!["apply", "--install", install, "--no-mods"];
+    all.extend(args);
+    sgf(&all)
 }
 
 pub fn stdout(out: &Output) -> String {
@@ -76,6 +95,11 @@ pub fn without_install(out: &Output) -> bool {
 
 /// Run `sgf` with `args` and `-o` a new file, expecting success; what it printed and the file.
 pub fn edited(args: &[&str]) -> (String, tempfile::TempPath) {
+    edited_by(sgf, args)
+}
+
+/// [`edited`] through `run`, such as [`apply`].
+pub fn edited_by(run: impl Fn(&[&str]) -> Output, args: &[&str]) -> (String, tempfile::TempPath) {
     let out = tempfile::Builder::new()
         .suffix(".sav")
         .tempfile()
@@ -83,7 +107,7 @@ pub fn edited(args: &[&str]) -> (String, tempfile::TempPath) {
         .into_temp_path();
     let mut args = args.to_vec();
     args.extend(["-o", out.to_str().expect("a UTF-8 path")]);
-    let out_run = sgf(&args);
+    let out_run = run(&args);
     ok(&out_run);
     (stdout(&out_run), out)
 }

@@ -49,15 +49,18 @@ pub async fn load_game_data<R: Runtime>(
         sgf_gamedata::load(&opts, Meter::new(&mut report)).map_err(load_error)
     })
     .await??;
-    let gd = Arc::new(gd);
-    app.state::<GameDataState>().store(Some(Arc::clone(&gd)));
-    refit_open_session(&app);
-    known_problems::follow_install(&app);
-    watch::start(&app, &gd);
-    log::note(&app, &loaded_line(&gd, started.elapsed()));
-    let summary = summary(&app, &gd);
-    progress(&app, ProgressPhase::Done, DONE);
-    Ok(summary)
+    blocking(move || {
+        let gd = Arc::new(gd);
+        app.state::<GameDataState>().store(Some(Arc::clone(&gd)));
+        refit_open_session(&app);
+        known_problems::follow_install(&app);
+        watch::start(&app, &gd);
+        log::note(&app, &loaded_line(&gd, started.elapsed()));
+        let summary = summary(&app, &gd);
+        progress(&app, ProgressPhase::Done, DONE);
+        summary
+    })
+    .await
 }
 
 fn loaded_line(gd: &GameData, took: Duration) -> String {
@@ -79,12 +82,15 @@ pub fn game_data_summary<R: Runtime>(app: AppHandle<R>) -> Option<GameDataSummar
     Some(summary(&app, &gd))
 }
 
-#[tauri::command(async)]
-pub fn unload_game_data<R: Runtime>(app: AppHandle<R>) {
-    watch::stop(&app);
-    app.state::<GameDataState>().store(None);
-    refit_open_session(&app);
-    known_problems::follow_install(&app);
+#[tauri::command]
+pub async fn unload_game_data<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfError> {
+    blocking(move || {
+        watch::stop(&app);
+        app.state::<GameDataState>().store(None);
+        refit_open_session(&app);
+        known_problems::follow_install(&app);
+    })
+    .await
 }
 
 /// Rebuild again after the auto-reload breaker paused the watcher; nothing

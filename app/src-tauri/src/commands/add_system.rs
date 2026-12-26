@@ -12,7 +12,7 @@ use sgf_gamedata::generate::{
 };
 use tauri::{AppHandle, Runtime, State};
 
-use super::{applied, game_data, listed, require, with_capable, with_session};
+use super::{applied, blocking, game_data, listed, require, with_capable, with_session};
 use crate::state::game_data::GameDataState;
 
 const ADD_A_SYSTEM: &str = "errors.action.add_system";
@@ -204,6 +204,15 @@ pub async fn reroll_system<R: Runtime>(
     .await
 }
 
+/// Refuses a document that takes no built systems. The session is free again after it, so what
+/// only the game data answers holds nothing up.
+async fn takes_built<R: Runtime>(app: AppHandle<R>) -> Result<(), SgfError> {
+    with_session(app, |guard| {
+        require(guard.as_ref(), |c| c.added_systems, NO_BUILT).map(drop)
+    })
+    .await
+}
+
 /// The plain layouts of more than one star the builder arranges stars in, each with its
 /// shape, its share of the draw among the layouts of as many stars, and where its stars stand.
 #[tauri::command]
@@ -211,22 +220,16 @@ pub async fn get_star_arrangements<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<Vec<Arrangement>, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |guard| {
-        require(guard.as_ref(), |c| c.added_systems, NO_BUILT)?;
-        Ok(multi_star::arrangements(&gd))
-    })
-    .await
+    takes_built(app).await?;
+    blocking(move || multi_star::arrangements(&gd)).await
 }
 
 /// Every star type a slot of the builder offers, the ones a galaxy draws first.
 #[tauri::command]
 pub async fn get_star_types<R: Runtime>(app: AppHandle<R>) -> Result<Vec<StarType>, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |guard| {
-        require(guard.as_ref(), |c| c.added_systems, NO_BUILT)?;
-        Ok(multi_star::star_types(&gd))
-    })
-    .await
+    takes_built(app).await?;
+    blocking(move || multi_star::star_types(&gd)).await
 }
 
 /// The star class a system of `stars`, in slot order, is filed under. Refused for no stars and
@@ -237,13 +240,13 @@ pub async fn file_star_class<R: Runtime>(
     stars: Vec<String>,
 ) -> Result<String, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
-    with_session(app, move |guard| {
-        require(guard.as_ref(), |c| c.added_systems, NO_BUILT)?;
+    takes_built(app).await?;
+    blocking(move || {
         let filed = multi_star::file_star_class(&gd, &stars, None)
             .map_err(|e| SgfError::from(ForSaveError::from(e)))?;
         Ok(filed.class)
     })
-    .await
+    .await?
 }
 
 /// Build a system at (`x`, `y`) from `seed` in the plain layout `layout` with the planet

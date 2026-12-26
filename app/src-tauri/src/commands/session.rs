@@ -16,12 +16,11 @@ use sgf_core::views::{
     OpenResult, ProgressPhase, SaveReply, SaveResult, SgfError, TurnedOffEdit,
 };
 use sgf_gamedata::GameData;
-use sgf_gamedata::construction::body_marks::with_body_marks;
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{
-    DONE, START, VALIDATE_AT, blocking, file_name, fit_to_game_data, io_error, opened, progress,
-    require, timed, with_open, with_open_mut, with_open_without_edits, with_session,
+    DONE, START, VALIDATE_AT, applied, blocking, file_name, fit_to_game_data, io_error, opened,
+    progress, require, timed, with_open, with_open_mut, with_open_without_edits, with_session,
 };
 use crate::log;
 use crate::state::backups::BackupRecords;
@@ -329,14 +328,14 @@ pub async fn get_model_uses<R: Runtime>(app: AppHandle<R>) -> Result<Vec<ModelUs
     .await
 }
 
+/// Apply `op` to the open document, with what it needs from the loaded game data filled in as
+/// `GameData::complete` fills it.
 #[tauri::command]
 pub async fn apply_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<EditResult, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
     with_open_mut(app, move |mut session| {
-        let op = GameData::with_class_rules(gd.as_deref(), &session, op)?;
-        let op = with_body_marks(gd.as_deref(), &session, op);
-        let result = session.apply(op)?;
-        Ok(session.edit_result(result))
+        let op = GameData::complete(gd.as_deref(), &session, op)?;
+        applied(&mut session, op)
     })
     .await
 }
@@ -346,8 +345,7 @@ pub async fn apply_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<EditResul
 pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<Message>, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
-        let op = GameData::with_class_rules(gd.as_deref(), session, op)?;
-        let op = with_body_marks(gd.as_deref(), session, op);
+        let op = GameData::complete(gd.as_deref(), session, op)?;
         Ok(session.check_op(&op))
     })
     .await
@@ -359,8 +357,7 @@ pub async fn check_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Option<Me
 pub async fn describe_op<R: Runtime>(app: AppHandle<R>, op: Op) -> Result<Message, SgfError> {
     let gd = app.state::<GameDataState>().loaded();
     with_open(app, move |session| {
-        let op = GameData::with_class_rules(gd.as_deref(), session, op)?;
-        let op = with_body_marks(gd.as_deref(), session, op);
+        let op = GameData::complete(gd.as_deref(), session, op)?;
         session
             .describe_op(&op)
             .map_err(|refusal| SgfError::new(ErrorKind::Op, refusal))
