@@ -2,7 +2,7 @@ import type { SystemDetails } from "../../../../generated/SystemDetails";
 import { useSystemBodyNamer } from "../../../useBodyName";
 import { removeLineOp, strayLines } from "../../../../lib/details/orbitLines";
 import { rounded } from "../../../../lib/details/orbits";
-import { useEditorStore } from "../../../../store/editorStore";
+import { applyOp } from "../../../../store/editorEdits";
 import { useT } from "../../../../store/languageStore";
 import { EditRow } from "../../../EditField";
 import { Section } from "../../parts";
@@ -14,7 +14,6 @@ import { Section } from "../../parts";
 export function OrbitLineSection({ details }: { details: SystemDetails }) {
   const t = useT();
   const nameOf = useSystemBodyNamer(details.id);
-  const applyOp = useEditorStore((s) => s.applyOp);
   const lines = strayLines(details);
   if (lines.length === 0) return null;
   return (

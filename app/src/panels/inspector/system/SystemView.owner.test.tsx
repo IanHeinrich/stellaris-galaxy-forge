@@ -9,7 +9,7 @@ import type { SystemNode } from "../../../generated/SystemNode";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
-import { useEditorStore } from "../../../store/editorStore";
+import { applyOp } from "../../../store/editorEdits";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { countryNode, detailOf, editResult, name } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";
@@ -216,7 +216,7 @@ describe("the Owner row", () => {
 
     mockedIpc.checkOp.mockResolvedValue(null);
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    await useEditorStore.getState().applyOp({ type: "MoveSystem", system: 5, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 5, x: 1, y: 1 });
     expect(editRow(await drawAnswered(), OWNER)).not.toContain("disabled");
   });
 });

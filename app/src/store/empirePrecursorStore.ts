@@ -10,7 +10,7 @@ import * as ipc from "../api/ipc";
 import type { EditResult } from "../generated/EditResult";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
 import type { PlanetsRead } from "../lib/empires/empirePrecursors";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore } from "./inspectorStore";
 import { keyedReads } from "./reads";
@@ -225,7 +225,7 @@ export function givePrecursor(
   body: number | null = null,
 ): Promise<boolean> {
   return showGiving({ country, precursor, change: "add" }, () =>
-    useEditorStore.getState().applyOp(() => ipc.addPrecursorOp(country, precursor, body)),
+    applyOp(() => ipc.addPrecursorOp(country, precursor, body)),
   );
 }
 
@@ -235,7 +235,7 @@ export function givePrecursor(
  */
 export function removePrecursor(country: number, precursor: string): Promise<boolean> {
   return showGiving({ country, precursor, change: "remove" }, () =>
-    useEditorStore.getState().applyOp(() => ipc.removePrecursorOp(country, precursor)),
+    applyOp(() => ipc.removePrecursorOp(country, precursor)),
   );
 }
 

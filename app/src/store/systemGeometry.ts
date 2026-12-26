@@ -8,7 +8,7 @@ import { geometryOf, type SystemGeometry } from "../lib/details/geometry";
 import { bodyOrbit, inspectedBody, nudged, type GeometryIntent } from "../lib/details/orbitIntent";
 import { geometryAdapterFor } from "../lib/details/geometryAdapters";
 import { shownRoll, useDetailsStore } from "./detailsStore";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { systemLabelOf } from "./galaxyStore";
 import { bodyScalesOf, systemRadiiOf, useGameDataStore } from "./gameDataStore";
@@ -116,7 +116,7 @@ async function applyBuilt(
     onRefused(made.refused);
     return false;
   }
-  const applied = await useEditorStore.getState().applyOp(made.op);
+  const applied = await applyOp(made.op);
   if (applied) await detailsAfter(system, geometry.frame.details);
   return applied;
 }

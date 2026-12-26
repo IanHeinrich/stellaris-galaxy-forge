@@ -20,6 +20,7 @@ import {
   type FlagWords,
   type HeldFlags,
 } from "../lib/gameFlags";
+import { applyOp } from "./editorEdits";
 import { useEditorStore } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
@@ -104,12 +105,12 @@ export const useFlagStore = create<FlagState>((set, get) => ({
 
 /** Adds flag `name` to `holder`, dated the save's date. */
 export function addFlag(holder: FlagHolder, name: string): Promise<boolean> {
-  return useEditorStore.getState().applyOp(addFlagOp(holder, name));
+  return applyOp(addFlagOp(holder, name));
 }
 
 /** Takes flag `name` off `holder`. */
 export function removeFlag(holder: FlagHolder, name: string): Promise<boolean> {
-  return useEditorStore.getState().applyOp(removeFlagOp(holder, name));
+  return applyOp(removeFlagOp(holder, name));
 }
 
 /** How a block over several holders sends its flag edits: one at a time, each saying what it did. */
@@ -142,7 +143,7 @@ export async function setFlagOn(
   if (op === null) return false;
   if (sends !== null) sends.lock.sending = true;
   try {
-    const applied = await useEditorStore.getState().applyOp(op);
+    const applied = await applyOp(op);
     if (applied) sends?.report(flagDone(change, words, holders));
     return applied;
   } finally {

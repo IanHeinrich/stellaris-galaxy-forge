@@ -9,6 +9,7 @@ import type { Fact } from "../../../../generated/Fact";
 import type { FleetSummary } from "../../../../generated/FleetSummary";
 import { bindStores } from "../../../../store/bindStores";
 import { useDetailsStore } from "../../../../store/detailsStore";
+import { applyOp } from "../../../../store/editorEdits";
 import { useEditorStore } from "../../../../store/editorStore";
 import { useEntityStore, viewKey } from "../../../../store/entityStore";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
@@ -286,8 +287,7 @@ describe("a fleet that is gone", () => {
     await vi.advanceTimersByTimeAsync(0);
   }
   const read = () => step(true, async () => useEntityStore.getState().request(ADDR));
-  const remove = () =>
-    step(false, () => useEditorStore.getState().applyOp({ type: "DeleteFleet", fleet: DRAKE }));
+  const remove = () => step(false, () => applyOp({ type: "DeleteFleet", fleet: DRAKE }));
   const undo = () => step(true, () => useEditorStore.getState().undo());
   const redo = (held = false) => step(held, () => useEditorStore.getState().redo());
   const shown = () => useInspectorStore.getState().stack;

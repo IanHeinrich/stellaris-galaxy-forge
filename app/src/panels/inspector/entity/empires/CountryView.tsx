@@ -19,6 +19,7 @@ import {
 import { governmentLabel } from "../../../../lib/empires/government";
 import { readableKey, templateName } from "../../../../lib/names";
 import type { MessageKey } from "../../../../lib/i18n";
+import { applyOp } from "../../../../store/editorEdits";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
@@ -36,7 +37,6 @@ import {
   type Swatch,
 } from "../../../EditField";
 import { TilePicker, type TileGroup, type TileItem } from "../../../TilePicker";
-import { useApplyOp } from "../../../useApplyOp";
 import { useNamed } from "../../../useNamed";
 import { useOwnerCss } from "../../ownerCss";
 import { Icon } from "../../../parts";
@@ -78,7 +78,6 @@ function editableFlag(
 /** A save empire's flag: its emblem, its background and its two colours. */
 function FlagFields({ country }: { country: CountryNode }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const [panel, setPanel] = useState<FlagPanel>(null);
   const parts = useGameDataStore((s) => s.flagParts);
   const palette = useGameDataStore((s) => s.mapColors);
@@ -184,7 +183,6 @@ function FlagFields({ country }: { country: CountryNode }) {
 /** A save empire's map border and fill, or its flag colours in their place. */
 function MapColorFields({ country }: { country: CountryNode }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const palette = useGameDataStore((s) => s.mapColors);
   const source = useGameDataStore((s) => s.mapColorSource);
   const reason = country.has_map_colors ? undefined : t(MAP_COLORS_NEED_4_5);
@@ -269,7 +267,6 @@ function FlagColourText({ swatch, source }: { swatch: Swatch; source: string }) 
 /** A save empire's name, as the game shows it: what the player types is written as it stands. */
 function NameFields({ country }: { country: CountryNode }) {
   const t = useT();
-  const applyOp = useApplyOp();
   const shown = templateName(country);
   const rename = (typed: string) => {
     const name = typed.trim();

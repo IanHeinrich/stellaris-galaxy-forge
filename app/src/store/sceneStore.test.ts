@@ -15,6 +15,7 @@ import {
   type CommandEffects,
 } from "./commands";
 import { useDetailsStore } from "./detailsStore";
+import { applyOp } from "./editorEdits";
 import { editor, openFixtureSave, openFixtureScenario, withAddedSystems } from "./editorFixture";
 import { useFileSessionStore } from "./fileSessionStore";
 import { OPEN_RESULT, editResult, name, planetSummary, systemDetails } from "./fixture";
@@ -67,7 +68,7 @@ function removeSix(seven: SystemNode) {
       },
     }),
   );
-  return editor().applyOp({ type: "RemoveSystem", system: 6 });
+  return applyOp({ type: "RemoveSystem", system: 6 });
 }
 
 /** The map's canvas, as far as Enter asks about it. */
@@ -482,7 +483,7 @@ describe("a body's lock", () => {
     const [, seven] = withAddedSystems();
     scene().lockBody(1207);
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
     expect(scene().lockedBodies.has(1207)).toBe(true);
 
     await removeSix(seven);

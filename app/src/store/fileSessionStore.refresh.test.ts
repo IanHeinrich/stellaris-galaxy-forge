@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DocumentChanged } from "../generated/DocumentChanged";
 import type { EditResult } from "../generated/EditResult";
 import type { OpenResult } from "../generated/OpenResult";
+import { applyOp } from "./editorEdits";
 import { useEditorStore } from "./editorStore";
 import { diskChangeShown } from "./fileSessionStore.refresh";
 import { editResult, OPEN_RESULT, SCENARIO_RESULT, saveResult } from "./fixture";
@@ -128,7 +129,7 @@ describe("a scenario with no unsaved changes", () => {
     const applied = later<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(applied.promise);
     const move = { type: "MoveSystem", system: 0, x: 1, y: 1 } as const;
-    const editing = useEditorStore.getState().applyOp(move);
+    const editing = applyOp(move);
     const noted = session().noteDiskChange(changed());
     applied.land(editResult());
     await Promise.all([editing, noted]);
@@ -242,7 +243,7 @@ describe("a save", () => {
     const applied = later<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(applied.promise);
     const move = { type: "MoveSystem", system: 0, x: 1, y: 1 } as const;
-    const editing = useEditorStore.getState().applyOp(move);
+    const editing = applyOp(move);
     const reloading = session().answerDiskChange("reload");
     applied.land(editResult());
     await Promise.all([editing, reloading]);

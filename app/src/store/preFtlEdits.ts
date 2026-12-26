@@ -9,7 +9,7 @@ import {
 import { msg, t } from "../lib/i18n";
 import { oneStep } from "../lib/systemsBatch";
 import { confirmDeletion } from "./confirmDeletion";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 
@@ -18,7 +18,7 @@ import { useGameDataStore } from "./gameDataStore";
  * none left to move nothing is applied.
  */
 export function setPreFtlAge(civilisations: readonly number[], age: string): Promise<boolean> {
-  return useEditorStore.getState().applyOp(async () => {
+  return applyOp(async () => {
     const { countries } = useGalaxyStore.getState();
     const due = civilisations.filter((id) => {
       const held = countries.get(id)?.preftl_age;
@@ -57,9 +57,7 @@ export function removeCivilisation(country: number, name: string): Promise<boole
     question: (leaves) => removeCivilisationQuestion(name, leaves),
     ways: (leaves) => (leaves === "choice" ? civilisationWays() : null),
     apply: (way) =>
-      useEditorStore
-        .getState()
-        .applyOp(way === 0 ? removeCivilisationOp(country) : () => ipc.nukePreFtlOp(country)),
+      applyOp(way === 0 ? removeCivilisationOp(country) : () => ipc.nukePreFtlOp(country)),
     gone: () => ({ countries: [country] }),
   });
 }

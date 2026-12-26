@@ -1,15 +1,15 @@
+import { applyOp } from "../../store/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useT } from "../../store/languageStore";
+import { deleteSelection } from "../../store/removalEdits";
 import { Chip } from "../parts";
 import { Empty, Properties, PropertyRow } from "./parts";
 
 /** One hyperlane: its length against the distance it spans, and the two edits it allows. */
 export function LaneView({ a, b }: { a: number; b: number }) {
   const select = useEditorStore((s) => s.select);
-  const deleteSelection = useEditorStore((s) => s.deleteSelection);
-  const applyOp = useEditorStore((s) => s.applyOp);
   const systems = useGalaxyStore((s) => s.systems);
   const [nameA, nameB] = useSystemNames([a, b]);
   const t = useT();

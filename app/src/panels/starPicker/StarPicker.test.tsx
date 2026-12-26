@@ -1,11 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../../store/systemAddEdits", { spy: true });
+
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { SAVE_CAPABILITIES } from "../../lib/capabilities";
-import { useEditorStore } from "../../store/editorStore";
+import { addRandomSystemAt } from "../../store/systemAddEdits";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useGeneratorStore } from "../../store/generatorStore";
@@ -137,8 +139,7 @@ describe("the star picker", () => {
     armSession();
     await openWith(OPEN_RESULT);
     load();
-    const addRandomSystemAt = vi.fn().mockResolvedValue(true);
-    useEditorStore.setState({ addRandomSystemAt });
+    vi.mocked(addRandomSystemAt).mockReset().mockResolvedValue(true);
     picker().open({ kind: "add", at: { x: -50, y: -20 }, anchor: { x: 400, y: 300 } }, "sc_o");
     expect(html()).toContain("New system at -50.00, -20.00");
     drawnButton("Place").onClick();

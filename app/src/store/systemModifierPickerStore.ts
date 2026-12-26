@@ -15,7 +15,7 @@ import {
   removeSystemModifierOp,
   type SystemModifierTarget,
 } from "../lib/details/systemModifiers";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
 
 export interface SystemModifierPickerState extends PickerState<
@@ -63,7 +63,7 @@ export const useSystemModifierPickerStore = create<SystemModifierPickerState>((s
     const target = get().target;
     if (target === null) return;
     const op = addSystemModifierOp(target.system, row.choice.modifier);
-    if ((await useEditorStore.getState().applyOp(op)) && stillOn(get(), target)) {
+    if ((await applyOp(op)) && stillOn(get(), target)) {
       set({ added: addedModifierLine(row, null) });
     }
   },
@@ -71,5 +71,5 @@ export const useSystemModifierPickerStore = create<SystemModifierPickerState>((s
 
 /** Takes `modifier` out of scenario system `system`'s own effect block. */
 export function removeSystemModifier(system: number, modifier: string): Promise<boolean> {
-  return useEditorStore.getState().applyOp(removeSystemModifierOp(system, modifier));
+  return applyOp(removeSystemModifierOp(system, modifier));
 }

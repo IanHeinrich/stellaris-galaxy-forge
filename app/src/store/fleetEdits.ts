@@ -3,7 +3,7 @@ import * as ipc from "../api/ipc";
 import { arrivalPoint, deleteFleetOp, entryPoint, moveFleetOp } from "../lib/details/fleetMoves";
 import { deleteQuestion } from "../lib/details/systemRemoval";
 import { confirmDeletion } from "./confirmDeletion";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { sceneSystem, useSceneStore } from "./sceneStore";
 
 /**
@@ -16,7 +16,7 @@ export async function moveFleetToSystem(
   from: number | null,
   to: number,
 ): Promise<boolean> {
-  const applied = await useEditorStore.getState().applyOp(async () => {
+  const applied = await applyOp(async () => {
     const details = await ipc.getSystemDetails(from === null ? [to] : [from, to]);
     const innerRadius = details.find((d) => d.id === to)?.inner_radius ?? null;
     if (from === null) return moveFleetOp(id, to, entryPoint(innerRadius));
@@ -35,7 +35,7 @@ export function deleteFleet(id: number, name: string): Promise<boolean> {
     title: name,
     read: () => ipc.describeOp(op),
     question: deleteQuestion,
-    apply: () => useEditorStore.getState().applyOp(op),
+    apply: () => applyOp(op),
     gone: () => ({ fleets: [id] }),
   });
 }

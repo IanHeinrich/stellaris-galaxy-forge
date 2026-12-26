@@ -8,7 +8,7 @@ import type { PickTarget } from "../lib/details/picker";
 import { t } from "../lib/i18n";
 import { addLeaderTraitOp, type TraitChip } from "../lib/leaders/leaderTraits";
 import { addSpeciesTraitOp, type SpeciesTraitChip } from "../lib/leaders/speciesTraits";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useGameDataStore } from "./gameDataStore";
 import { useOpCheckStore } from "./opCheckStore";
 import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
@@ -57,7 +57,7 @@ function traitPicker<C extends string, V, G extends PickTarget>(source: {
     async add(row) {
       const target = get().target;
       if (target === null) return;
-      const applied = await useEditorStore.getState().applyOp(source.op(target, row.view));
+      const applied = await applyOp(source.op(target, row.view));
       if (!applied || !stillOn(get(), target)) return;
       const { edits } = useOpCheckStore.getState();
       set({ added: t("entity.trait_picker.added", { name: row.label }) });

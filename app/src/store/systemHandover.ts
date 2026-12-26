@@ -7,7 +7,7 @@ import * as ipc from "../api/ipc";
 import { t } from "../lib/i18n";
 import { coloniesOf, emptiedEmpires, marksOp, type Marks } from "../lib/territoryMarks";
 import { listed } from "../lib/text";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useToolStore } from "./toolStore";
@@ -58,11 +58,9 @@ async function mayTakeColonies(marks: Marks): Promise<boolean> {
 /** Gives `system` to `country`, or makes it unowned for null, and answers whether it was done. */
 export async function giveSystem(system: number, country: number | null): Promise<boolean> {
   const marks: Marks = new Map([[system, country ?? "unowned"]]);
-  return useEditorStore
-    .getState()
-    .applyOp(async () =>
-      (await mayTakeColonies(marks)) ? { type: "SetSystemOwner", system, country } : null,
-    );
+  return applyOp(async () =>
+    (await mayTakeColonies(marks)) ? { type: "SetSystemOwner", system, country } : null,
+  );
 }
 
 /**
@@ -77,7 +75,7 @@ export async function giveMarkedSystems(): Promise<boolean> {
   let given = false;
   try {
     // Built in the queue, from the marks an edit sent before it leaves.
-    given = await useEditorStore.getState().applyOp(async () => {
+    given = await applyOp(async () => {
       const { marks } = useToolStore.getState();
       const go = await mayTakeColonies(marks);
       return go ? marksOp(marks, useGalaxyStore.getState().countryName) : null;

@@ -12,9 +12,11 @@ import { specOf } from "../lib/shapes/specs";
 import { flush } from "../test/flush";
 import { mockedIpc } from "../test/ipc";
 import { run } from "./commands";
+import { applyOp } from "./editorEdits";
 import { deferred, editor, openFixtureSave, openFixtureScenario } from "./editorFixture";
 import { editResult, SYSTEMS } from "./fixture";
 import { useGalaxyStore } from "./galaxyStore";
+import { placePendingShape } from "./shapeEdits";
 import { shapePreview } from "./shapePreview";
 import { useToolStore } from "./toolStore";
 import { described } from "../test/builders";
@@ -75,7 +77,7 @@ describe("arranging a selection", () => {
   it("moves each system to its point as one Batch, keeping the lanes, and puts the tool back", async () => {
     arrange();
     const preview = shapePreview()!;
-    expect(await editor().placePendingShape()).toBe(true);
+    expect(await placePendingShape()).toBe(true);
 
     const batch = sentBatch();
     expect(batch.description).toEqual(described("Arranged 4 systems in a ring"));
@@ -90,7 +92,7 @@ describe("arranging a selection", () => {
   it("sends each system to the nearest free point, so a ring far off keeps their order round it", async () => {
     arrange({ x: 200, y: 200 });
     tools().setShapeField("circle", "radius", 100);
-    await editor().placePendingShape();
+    await placePendingShape();
     const moves = opOf(sentBatch(), "MoveSystems")!.moves;
     const angleOf = (id: number) => {
       const m = moves.find((move) => move.system === id)!;
@@ -105,7 +107,7 @@ describe("arranging a selection", () => {
     arrange();
     tools().setArrangeLanes("rebuild");
     expect(tools().pendingShape!.purpose).toMatchObject({ lanes: "rebuild" });
-    expect(await editor().placePendingShape()).toBe(true);
+    expect(await placePendingShape()).toBe(true);
 
     const batch = sentBatch();
     expect(batch.ops.map((o) => o.type)).toEqual([
@@ -133,7 +135,7 @@ describe("arranging a selection", () => {
     tools().setArrangeLanes("clear");
     const status = shapeStatus(tools().pendingShape!, shapePreview()!, "statements");
     expect(status.summary).toBe("Circle · Arrange 4 systems · 3 lanes out");
-    await editor().placePendingShape();
+    await placePendingShape();
     const batch = sentBatch();
     expect(batch.ops.map((o) => o.type)).toEqual(["RemoveLanePairs", "MoveSystems"]);
     expect(opOf(batch, "RemoveLanePairs")!.lanes).toEqual(INNER);
@@ -146,7 +148,7 @@ describe("arranging a selection", () => {
     tools().setArrangeAlsoOuter(true);
     const status = shapeStatus(tools().pendingShape!, shapePreview()!, "statements");
     expect(status.summary).toBe("Circle · Arrange 4 systems · 4 lanes out (1 to another system)");
-    await editor().placePendingShape();
+    await placePendingShape();
     const batch = sentBatch();
     expect(batch.description).toEqual(
       described("Arranged 4 systems in a ring and cut 4 lanes (1 to another system)"),
@@ -197,7 +199,7 @@ describe("arranging a selection", () => {
     expect(shapePreview()!.arranged!.refusal).toBe(
       "Only 3 of 4 systems fit: 1 too close to other systems. Move or resize the shape.",
     );
-    expect(await editor().placePendingShape()).toBe(false);
+    expect(await placePendingShape()).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
@@ -205,8 +207,8 @@ describe("arranging a selection", () => {
     arrange();
     const ahead = deferred<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(ahead.promise);
-    const deleting = editor().applyOp({ type: "RemoveSystems", systems: [3] });
-    const placing = editor().placePendingShape();
+    const deleting = applyOp({ type: "RemoveSystems", systems: [3] });
+    const placing = placePendingShape();
     await flush();
     ahead.resolve(editResult({ delta: { systems: [], removed: [3] } }));
     await deleting;
@@ -222,7 +224,7 @@ describe("arranging a selection", () => {
     arrange();
     const landing = deferred<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(landing.promise);
-    const placing = editor().placePendingShape();
+    const placing = placePendingShape();
     tools().drawShape({ x: 0, y: 0 }, { x: 50, y: 0 }, { snap: false, constrain: false });
     const drawn = tools().pendingShape;
     expect(drawn!.purpose).toEqual({ kind: "add" });
@@ -242,7 +244,7 @@ describe("arranging a selection", () => {
 
   it("is one undo step", async () => {
     arrange();
-    await editor().placePendingShape();
+    await placePendingShape();
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     await editor().undo();
     expect(mockedIpc.undo).toHaveBeenCalledTimes(1);
@@ -280,7 +282,7 @@ describe("arranging a selection", () => {
     arrange();
     tools().setSymmetry({ kind: "rotate", n: 4 });
     expect(shapePreview()!.arranged!.refusal).toBe(t(ARRANGE_SYMMETRY));
-    expect(await editor().placePendingShape()).toBe(false);
+    expect(await placePendingShape()).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 });
@@ -310,7 +312,7 @@ describe("arranging in a save", () => {
 
   it("moves the systems with an op, as a scenario does", async () => {
     arrange({ x: 0, y: 0 });
-    expect(await editor().placePendingShape()).toBe(true);
+    expect(await placePendingShape()).toBe(true);
     expect(mockedIpc.addRandomSystems).not.toHaveBeenCalled();
     expect(opOf(sentBatch(), "MoveSystems")!.moves).toHaveLength(4);
   });
@@ -324,7 +326,7 @@ describe("arranging in a save", () => {
     expect(shapePreview()!.arranged!.refusal).toBe(
       "Only 3 of 4 systems fit: 1 too close to other systems. Move or resize the shape.",
     );
-    expect(await editor().placePendingShape()).toBe(false);
+    expect(await placePendingShape()).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(tools().pendingShape).not.toBeNull();
     expect(SYSTEMS.map((s) => useGalaxyStore.getState().systems.get(s.id)?.x)).toEqual(

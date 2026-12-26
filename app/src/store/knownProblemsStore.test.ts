@@ -5,9 +5,9 @@ import type { TurnedOffEdit } from "../generated/TurnedOffEdit";
 import { detail, knownProblem } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
-import { useEditorStore } from "./editorStore";
 import { editResult, OPEN_RESULT, saveResult } from "./fixture";
 import { listShown, uncheckedShown, useKnownProblemsStore } from "./knownProblemsStore";
+import { moveNebula } from "./nebulaEdits";
 import { PREF_KEYS } from "./prefKeys";
 import { answers, asked, edit, resetSession, session, stored, wording } from "./sessionFixture";
 
@@ -96,7 +96,7 @@ describe("the notice of what is known to be broken", () => {
 describe("making an edit with a known problem", () => {
   beforeEach(open);
 
-  const move = () => useEditorStore.getState().moveNebula(0, 5, 5);
+  const move = () => moveNebula(0, 5, 5);
 
   it("tells why one turned off is refused, each time, and changes nothing", async () => {
     const refusal = { kind: "op", message: CRASH.message, problem: CRASH };

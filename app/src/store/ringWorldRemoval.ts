@@ -12,7 +12,7 @@ import {
   type RingWorldParts,
 } from "../lib/megastructures/ringWorldRemoval";
 import { confirmDeletion } from "./confirmDeletion";
-import { useEditorStore } from "./editorStore";
+import { runEdit } from "./editorEdits";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 
@@ -35,7 +35,7 @@ export function deleteRingWorld(system: number): Promise<boolean> {
     read: () => lossOf(system),
     question: ({ parts, colonies }) =>
       deleteRingWorldQuestion(name, parts.planets.length, colonies),
-    apply: () => useEditorStore.getState().deleteRingWorld(system),
+    apply: async () => (await runEdit(() => ipc.deleteRingWorld(system))) !== null,
     gone: ({ parts, colonies }) => ({
       planets: parts.planets,
       megastructures: parts.rows,

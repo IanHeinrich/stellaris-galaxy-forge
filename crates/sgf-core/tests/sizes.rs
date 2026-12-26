@@ -151,11 +151,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split by what follows: the session, the map, the inspector and the tools.",
     ),
     (
-        "app/src/store/editorStore.ts",
-        800,
-        "To be split: each edit becomes a plain function, leaving the selection, hover and history in the store.",
-    ),
-    (
         "app/src/store/entityStore.ts",
         800,
         "To be shrunk: its caches become one cache type and a table with a row for each kind of read.",

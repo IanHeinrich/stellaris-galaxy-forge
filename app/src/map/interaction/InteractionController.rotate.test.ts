@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../../store/brushEdits", { spy: true });
+vi.mock("../../store/editorEdits", { spy: true });
 import { systemNode } from "../../test/builders";
 import { until } from "../../test/wait";
 
 import type { Op } from "../../generated/Op";
 import { rotateAbout } from "../../lib/geometry/rotate";
 import { rotationPreview } from "../../lib/rotation";
-import type { OpSource } from "../../store/editorEdits";
+import { cutLanes } from "../../store/brushEdits";
+import { applyOp } from "../../store/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useToolStore } from "../../store/toolStore";
@@ -28,13 +32,14 @@ const SYSTEMS = [
  */
 function selected(selection: number[], systems = SYSTEMS) {
   const ops: Op[] = [];
-  const applyOp = vi.fn(async (source: OpSource) => {
-    const op = typeof source === "function" ? await source() : source;
-    if (op) ops.push(op);
-    return true;
-  });
-  const cutLanes = vi.fn(async () => true);
-  useEditorStore.setState({ applyOp, cutLanes });
+  vi.mocked(applyOp)
+    .mockReset()
+    .mockImplementation(async (source) => {
+      const op = typeof source === "function" ? await source() : source;
+      if (op) ops.push(op);
+      return true;
+    });
+  vi.mocked(cutLanes).mockReset().mockResolvedValue(true);
   const drags: Array<DragState | null> = [];
   const layer = { setDragState: (d: DragState | null) => drags.push(d) } as unknown as MapLayer;
   const { cam, surface, positions } = mapOver(systems, [layer]);
@@ -50,7 +55,7 @@ function selected(selection: number[], systems = SYSTEMS) {
     surface.fire("pointermove", b.x, b.y, { shiftKey });
     surface.fire("pointerup", b.x, b.y, { shiftKey });
   };
-  return { ops, applyOp, drags, gizmo, cam, surface, screen, drag };
+  return { ops, drags, gizmo, cam, surface, screen, drag };
 }
 
 /** Where the selection lands turned `degrees` about its centroid. */
@@ -60,7 +65,7 @@ function landing(degrees: number) {
 
 describe("a drag on the rotate handle", () => {
   it("previews the turned systems as ghosts, then sends one rotation where they land", async () => {
-    const { ops, applyOp, drags, gizmo, surface, screen } = selected([1, 2, 3]);
+    const { ops, drags, gizmo, surface, screen } = selected([1, 2, 3]);
     expect(gizmo.pivot).toEqual({ x: 0, y: 20 });
     const a = screen(gizmo.handle);
     const b = screen(rotateAbout(gizmo.handle, gizmo.pivot, 30));
@@ -114,7 +119,7 @@ describe("a drag on the rotate handle", () => {
 
 describe("a drag on the pivot", () => {
   it("moves the pivot and sends no edit", () => {
-    const { applyOp, drag, gizmo } = selected([1, 2, 3]);
+    const { drag, gizmo } = selected([1, 2, 3]);
 
     drag(gizmo.pivot, { x: -50, y: 80 });
 

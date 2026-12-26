@@ -54,12 +54,12 @@ import type {
 } from "../../lib/shapes/types";
 import { messageText, msg } from "../../lib/i18n";
 import { iconTitle, TOOL_OPTIONS } from "../../lib/toolCopy";
-import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/languageStore";
 
+import { placePendingShape } from "../../store/shapeEdits";
 import { needsStarClasses, shapeRefusal, useShapePreview } from "../../store/shapePreview";
 import { COUNT_RANGE, rememberedFor, SHAPE_SIZE_MIN } from "../../store/toolStore.shape";
 import {
@@ -511,7 +511,6 @@ function PlaceButton({
   const t = useT();
   const preview = useShapePreview();
   const gameData = useGameDataStore((s) => s.status === "ready");
-  const place = useEditorStore((s) => s.placePendingShape);
   const refusal = preview && shapeRefusal(preview, path);
   // With game data loaded, the star classes are only a moment away.
   const reason = preview && gameData && needsStarClasses(preview, path) ? null : refusal;
@@ -528,7 +527,7 @@ function PlaceButton({
         className="primary"
         disabled={preview === null || preview.points.length === 0 || refusal !== null}
         title={reason ?? t(arranging ? ARRANGE_HINT : PLACE_HINT)}
-        onClick={() => void place()}
+        onClick={() => void placePendingShape()}
       >
         {label}
       </button>

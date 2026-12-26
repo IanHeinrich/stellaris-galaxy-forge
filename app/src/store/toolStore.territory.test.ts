@@ -9,10 +9,10 @@ import { flush } from "../test/flush";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { run } from "./commands";
+import { applyOp } from "./editorEdits";
 import { openFixtureSave, openFixtureScenario, sessionError } from "./editorFixture";
 import { useDetailsStore } from "./detailsStore";
 import { countryNode, editResult, name, OPEN_RESULT, SYSTEMS } from "./fixture";
-import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { giveMarkedSystems } from "./systemHandover";
@@ -266,9 +266,7 @@ describe("Confirm", () => {
         },
       }),
     );
-    const before = useEditorStore
-      .getState()
-      .applyOp({ type: "SetSystemOwner", system: 3, country: UNE });
+    const before = applyOp({ type: "SetSystemOwner", system: 3, country: UNE });
     await Promise.all([before, giveMarkedSystems()]);
     expect(confirm).toHaveBeenCalledOnce();
   });
@@ -315,7 +313,7 @@ describe("Confirm", () => {
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: [{ ...four, owner: UNE }] } }),
     );
-    void useEditorStore.getState().applyOp({ type: "SetSystemOwner", system: 4, country: UNE });
+    void applyOp({ type: "SetSystemOwner", system: 4, country: UNE });
     expect(await giveMarkedSystems()).toBe(true);
     await flush();
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({

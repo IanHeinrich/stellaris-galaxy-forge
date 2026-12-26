@@ -41,7 +41,7 @@ import type {
 import { heldModifiers, type ModifierRow } from "../lib/details/planetPage";
 import { useDetailsStore } from "./detailsStore";
 import type { OpSource } from "./editorEdits";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { planetPageKey, useEntityStore } from "./entityStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { modifierChoices } from "./modifierPickerStore";
@@ -140,7 +140,7 @@ const PLANET_EDITS: Readonly<Record<DocumentKind, BodyOps>> = {
 };
 
 function apply(op: OpSource | null): Promise<boolean> {
-  return op === null ? NOTHING : useEditorStore.getState().applyOp(op);
+  return op === null ? NOTHING : applyOp(op);
 }
 
 /**
@@ -308,7 +308,7 @@ export function bodiesEdits(
     lock.sending = true;
     const built: { plan?: BodiesPlan } = {};
     try {
-      const applied = await useEditorStore.getState().applyOp(async () => {
+      const applied = await applyOp(async () => {
         built.plan = await planned();
         return built.plan.op;
       });

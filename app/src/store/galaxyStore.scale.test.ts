@@ -4,6 +4,7 @@ import type { SystemNode } from "../generated/SystemNode";
 import { editor, openFixtureSave } from "./editorFixture";
 import { editResult, OPEN_RESULT, systemNode } from "./fixture";
 import { galaxyIslandCount, galaxyLaneCount, selectionLanes, useGalaxyStore } from "./galaxyStore";
+import { cutLanesBetweenSelected } from "./laneEdits";
 import { mockedIpc } from "../test/ipc";
 
 /** A 94 x 94 lattice: 8,836 systems, each laned to its right and lower neighbours. */
@@ -77,7 +78,7 @@ describe("a galaxy of 8,836 systems and 17,390 lanes, all of it selected", () =>
 
   it("cuts every lane between the selected systems in one op", async () => {
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    await editor().cutLanesBetweenSelected();
+    await cutLanesBetweenSelected();
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     const op = mockedIpc.applyOp.mock.calls[0][0];
     expect(op.type === "RemoveLanePairs" && op.lanes.length).toBe(LANE_COUNT);

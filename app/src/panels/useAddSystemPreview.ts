@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { AddRefusal } from "../lib/addSystem";
-import { useAddSystemRefusal } from "../store/editorStore";
 import { useMapChromeStore } from "../store/mapChromeStore";
+import { useAddSystemRefusal } from "../store/systemAddEdits";
 
 /**
  * Why a system cannot go at the world point, or null when it can, while the map draws the spawn

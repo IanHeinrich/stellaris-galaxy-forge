@@ -10,21 +10,22 @@ import {
   sessionError,
   withAddedSystems,
 } from "./editorFixture";
-import { addSystemRefusalAt } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { loadGameData } from "./gameDataFixture";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
-import { useGeneratorStore } from "./generatorStore";
-import { useInspectorStore } from "./inspectorStore";
 import { editResult, saveMeta } from "./fixture";
+import {
+  addRandomSystemAt,
+  addSpecialSystemAt,
+  addSystemRefusalAt,
+  renameAddedSystem,
+  rerollSystem,
+} from "./systemAddEdits";
 import { mockedIpc } from "../test/ipc";
-import { until } from "../test/wait";
-import { detail } from "../test/builders";
 
 const addRandomSystem = mockedIpc.addRandomSystem;
 const addSpecialSystem = mockedIpc.addSpecialSystem;
-const rerollSystem = mockedIpc.rerollSystem;
 beforeEach(async () => {
   await openFixtureSave();
   await loadGameData();
@@ -36,7 +37,7 @@ describe("adding a system to a save", () => {
     addRandomSystem.mockResolvedValueOnce(editResult({ delta: { systems: [system] } }));
     mockedIpc.getSystem.mockResolvedValueOnce({ system, neighbours: [], nebula: null });
 
-    expect(await editor().addRandomSystemAt(-50, -20, "sc_m")).toBe(true);
+    expect(await addRandomSystemAt(-50, -20, "sc_m")).toBe(true);
 
     const [seed, x, y, pick] = addRandomSystem.mock.calls[0];
     expect(Number.isSafeInteger(seed)).toBe(true);
@@ -47,8 +48,8 @@ describe("adding a system to a save", () => {
 
   it("gives each roll a fresh seed", async () => {
     addRandomSystem.mockResolvedValue(editResult({ delta: { systems: [] } }));
-    await editor().addRandomSystemAt(-50, -20);
-    await editor().addRandomSystemAt(-50, -20);
+    await addRandomSystemAt(-50, -20);
+    await addRandomSystemAt(-50, -20);
     const [first, second] = addRandomSystem.mock.calls.map(([seed]) => seed);
     expect(first).not.toBe(second);
   });
@@ -57,7 +58,7 @@ describe("adding a system to a save", () => {
     const system = addedNode(6, -50, -20);
     addRandomSystem.mockResolvedValueOnce(editResult({ delta: { systems: [system] } }));
     mockedIpc.getSystem.mockResolvedValueOnce({ system, neighbours: [], nebula: null });
-    await editor().addRandomSystemAt(-50, -20);
+    await addRandomSystemAt(-50, -20);
     mockedIpc.undo.mockResolvedValueOnce(
       editResult({ delta: { systems: [], removed: [6] }, history: { undo: [], redo: [] } }),
     );
@@ -69,76 +70,9 @@ describe("adding a system to a save", () => {
   });
 
   it("reports a refused spot without asking the core", async () => {
-    expect(await editor().addRandomSystemAt(0, 0)).toBe(false);
+    expect(await addRandomSystemAt(0, 0)).toBe(false);
     expect(addRandomSystem).not.toHaveBeenCalled();
     expect(sessionError()).toMatch(/^.+ is already at this point$/);
-  });
-});
-
-describe("adding a planet or moon to a save system", () => {
-  const at = { radius: 150, angle: 307 };
-
-  it("rolls the body in one edit and shows it alone, with its page open", async () => {
-    mockedIpc.addBody.mockResolvedValueOnce({
-      edit: editResult({ details_stale: [0] }),
-      planets: [20],
-      megastructures: [],
-      ambient_objects: [],
-    });
-
-    expect(await editor().addBodyAt(0, at, null, "pc_desert")).toBe(true);
-
-    const [system, parent, planetClass, size, radius, angle, seed] =
-      mockedIpc.addBody.mock.calls[0];
-    expect([system, parent, planetClass, size, radius, angle]).toEqual([
-      0,
-      null,
-      "pc_desert",
-      null,
-      150,
-      307,
-    ]);
-    expect(Number.isSafeInteger(seed)).toBe(true);
-    expect(editor().history.undo).toHaveLength(1);
-    const { stack } = useInspectorStore.getState();
-    expect(stack[stack.length - 1].ref).toEqual({ kind: "body", system: 0, id: 20 });
-  });
-
-  it("asks for a random moon of a planet", async () => {
-    mockedIpc.addBody.mockResolvedValueOnce({
-      edit: editResult(),
-      planets: [21],
-      megastructures: [],
-      ambient_objects: [],
-    });
-    expect(await editor().addBodyAt(0, { radius: 25, angle: 0 }, 2)).toBe(true);
-    expect(mockedIpc.addBody.mock.calls[0].slice(0, 6)).toEqual([0, 2, null, null, 25, 0]);
-  });
-
-  it("reports a refusal and opens nothing", async () => {
-    const stack = useInspectorStore.getState().stack;
-    mockedIpc.addBody.mockRejectedValueOnce({ kind: "op", message: detail("planet 1 is a star") });
-    expect(await editor().addBodyAt(0, at, 1)).toBe(false);
-    expect(sessionError()).toBe("planet 1 is a star");
-    expect(useInspectorStore.getState().stack).toEqual(stack);
-  });
-
-  it("is refused without game data, without asking the core", async () => {
-    useGameDataStore.setState({ status: "idle" });
-    expect(await editor().addBodyAt(0, at)).toBe(false);
-    expect(mockedIpc.addBody).not.toHaveBeenCalled();
-    expect(sessionError()).toBe("Load game data to add a planet or moon.");
-  });
-
-  it("reads the classes a planet and a moon may take once per loaded game data", async () => {
-    const desert = { key: "pc_desert", name: "Desert", min_size: 10, max_size: 25 };
-    const barren = { key: "pc_barren", name: "Barren", min_size: 5, max_size: 8 };
-    mockedIpc.getBodyClasses.mockImplementation(async (moon) => (moon ? [barren] : [desert]));
-    useGeneratorStore.getState().requestBodyClasses();
-    useGeneratorStore.getState().requestBodyClasses();
-    await until(() => expect(useGeneratorStore.getState().moonClasses).toEqual([barren]));
-    expect(useGeneratorStore.getState().planetClasses).toEqual([desert]);
-    expect(mockedIpc.getBodyClasses).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -151,9 +85,7 @@ describe("placing a special layout", () => {
     addSpecialSystem.mockResolvedValueOnce(editResult({ delta: { systems: [system] } }));
     mockedIpc.getSystem.mockResolvedValue({ system, neighbours: [], nebula: null });
 
-    expect(await editor().addSpecialSystemAt(-50, -20, "trappist_initializer", false, false)).toBe(
-      true,
-    );
+    expect(await addSpecialSystemAt(-50, -20, "trappist_initializer", false, false)).toBe(true);
 
     const [seed, x, y, layout, extras, links] = addSpecialSystem.mock.calls[0];
     expect(Number.isSafeInteger(seed)).toBe(true);
@@ -165,13 +97,13 @@ describe("placing a special layout", () => {
 
   it("rolls it again as it was built, and a new class rolls a regular system", async () => {
     useGalaxyStore.getState().applyDelta({ systems: [trappist()] });
-    rerollSystem.mockResolvedValue(editResult());
+    mockedIpc.rerollSystem.mockResolvedValue(editResult());
 
-    expect(await editor().rerollSystem(6)).toBe(true);
-    expect(await editor().rerollSystem(6, "sc_g")).toBe(true);
-    expect(await editor().rerollSystem(6, null)).toBe(true);
+    expect(await rerollSystem(6)).toBe(true);
+    expect(await rerollSystem(6, "sc_g")).toBe(true);
+    expect(await rerollSystem(6, null)).toBe(true);
 
-    expect(rerollSystem.mock.calls.map(([id, , pick]) => [id, pick])).toEqual([
+    expect(mockedIpc.rerollSystem.mock.calls.map(([id, , pick]) => [id, pick])).toEqual([
       [6, { kind: "same" }],
       [6, { kind: "class", star_class: "sc_g" }],
       [6, { kind: "random" }],
@@ -179,7 +111,7 @@ describe("placing a special layout", () => {
   });
 
   it("reports a refused spot without asking the core", async () => {
-    expect(await editor().addSpecialSystemAt(0, 0, "trappist_initializer", true, true)).toBe(false);
+    expect(await addSpecialSystemAt(0, 0, "trappist_initializer", true, true)).toBe(false);
     expect(addSpecialSystem).not.toHaveBeenCalled();
     expect(sessionError()).toMatch(/^.+ is already at this point$/);
   });
@@ -238,22 +170,22 @@ describe("why a system cannot be added", () => {
 describe("editing a system added this session", () => {
   it("rolls it again with the class asked for", async () => {
     const [six] = withAddedSystems();
-    rerollSystem.mockResolvedValueOnce(
+    mockedIpc.rerollSystem.mockResolvedValueOnce(
       editResult({ delta: { systems: [{ ...six, star_class: "sc_m" }] } }),
     );
 
-    expect(await editor().rerollSystem(6, "sc_m")).toBe(true);
+    expect(await rerollSystem(6, "sc_m")).toBe(true);
 
-    const [id, seed, pick] = rerollSystem.mock.calls[0];
+    const [id, seed, pick] = mockedIpc.rerollSystem.mock.calls[0];
     expect([id, pick]).toEqual([6, { kind: "class", star_class: "sc_m" }]);
     expect(Number.isSafeInteger(seed)).toBe(true);
     expect(useGalaxyStore.getState().systems.get(6)?.star_class).toBe("sc_m");
   });
 
   it("leaves a system the file already held alone", async () => {
-    expect(await editor().rerollSystem(0, null)).toBe(false);
-    expect(await editor().renameAddedSystem(0, "Dorellion")).toBe(false);
-    expect(rerollSystem).not.toHaveBeenCalled();
+    expect(await rerollSystem(0, null)).toBe(false);
+    expect(await renameAddedSystem(0, "Dorellion")).toBe(false);
+    expect(mockedIpc.rerollSystem).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
@@ -261,7 +193,7 @@ describe("editing a system added this session", () => {
     withAddedSystems();
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
 
-    expect(await editor().renameAddedSystem(6, "  Dorellion ")).toBe(true);
+    expect(await renameAddedSystem(6, "  Dorellion ")).toBe(true);
 
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "RenameSystem",

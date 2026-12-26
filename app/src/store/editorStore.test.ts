@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { EditResult } from "../generated/EditResult";
 import type { SearchHit } from "../generated/SearchHit";
 
+import { applyOp } from "./editorEdits";
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
 import { RECENT_HITS } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
@@ -9,8 +9,8 @@ import { useInspectorStore } from "./inspectorStore";
 import { useLayoutStore } from "./layoutStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { OPEN_RESULT, SYSTEMS, editResult, withLaneLength } from "./fixture";
+import { deleteSelection } from "./removalEdits";
 import { mockedIpc } from "../test/ipc";
-import { flush } from "../test/flush";
 import { detail } from "../test/builders";
 
 beforeEach(openFixtureSave);
@@ -99,53 +99,6 @@ describe("selection and navigation", () => {
   });
 });
 
-describe("nudge", () => {
-  beforeEach(() => {
-    mockedIpc.applyOp.mockResolvedValue(editResult());
-  });
-
-  it("moves a single selected system with MoveSystem and several with one MoveSystems", async () => {
-    await editor().select(2);
-    await editor().nudgeSelection(-1, 10);
-    expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "MoveSystem", system: 2, x: 19, y: 20 });
-
-    mockedIpc.applyOp.mockClear();
-    await editor().setSelection([0, 5], "replace");
-    await editor().nudgeSelection(1, -1);
-    expect(mockedIpc.applyOp).toHaveBeenCalledWith({
-      type: "MoveSystems",
-      moves: [
-        { system: 0, x: 1, y: -1 },
-        { system: 5, x: -39, y: 39 },
-      ],
-    });
-  });
-
-  it("moves on from where the last nudge left the system when a second press comes before it lands", async () => {
-    await editor().select(2);
-    let land: (result: EditResult) => void = () => undefined;
-    mockedIpc.applyOp.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
-    const first = editor().nudgeSelection(-1, 10);
-    const second = editor().nudgeSelection(-1, 10);
-    await flush();
-
-    land(editResult({ delta: { systems: [{ ...SYSTEMS[2], x: 19, y: 20 }] } }));
-    await Promise.all([first, second]);
-
-    expect(mockedIpc.applyOp.mock.calls.map(([op]) => op)).toEqual([
-      { type: "MoveSystem", system: 2, x: 19, y: 20 },
-      { type: "MoveSystem", system: 2, x: 18, y: 30 },
-    ]);
-  });
-
-  it("does nothing with no selection or a lane selected", async () => {
-    await editor().nudgeSelection(1, 0);
-    editor().selectLane({ a: 0, b: 1 });
-    await editor().nudgeSelection(1, 0);
-    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
-  });
-});
-
 describe("lane selection", () => {
   it("selectLane clears the system selection and inspected system, and select clears the lane", async () => {
     await editor().select(1);
@@ -167,7 +120,7 @@ describe("lane selection", () => {
     editor().selectLane({ a: 0, b: 1 });
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
 
-    await editor().deleteSelection();
+    await deleteSelection();
 
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "RemoveLane", a: 0, b: 1 });
     expect(editor().selectedLane).toBeNull();
@@ -177,7 +130,7 @@ describe("lane selection", () => {
     editor().selectLane({ a: 0, b: 1 });
     mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: detail("refused") });
 
-    await editor().deleteSelection();
+    await deleteSelection();
 
     expect(editor().selectedLane).toEqual({ a: 0, b: 1 });
     expect(sessionError()).toBe("refused");
@@ -188,7 +141,7 @@ describe("lane selection", () => {
     const isolatedSol = { ...SYSTEMS[0], lanes: [] };
     mockedIpc.applyOp.mockResolvedValueOnce(editResult({ delta: { systems: [isolatedSol] } }));
 
-    await editor().applyOp({ type: "IsolateSystem", system: 0 });
+    await applyOp({ type: "IsolateSystem", system: 0 });
 
     expect(editor().selectedLane).toBeNull();
   });
@@ -202,7 +155,7 @@ describe("lane selection", () => {
       editResult({ delta: { systems: withLaneLength(0, 1, 42) } }),
     );
 
-    await editor().applyOp({ type: "NormaliseLaneLength", a: 0, b: 1 });
+    await applyOp({ type: "NormaliseLaneLength", a: 0, b: 1 });
 
     expect(editor().selectedLane).toEqual({ a: 0, b: 1 });
     expect(mockedIpc.getSystem).not.toHaveBeenCalled();
@@ -256,7 +209,7 @@ describe("multi-selection", () => {
   });
 
   it("Delete does nothing with nothing selected", async () => {
-    await editor().deleteSelection();
+    await deleteSelection();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
@@ -265,13 +218,13 @@ describe("multi-selection", () => {
     mockedIpc.applyOp.mockResolvedValueOnce(
       editResult({ delta: { systems: [{ ...SYSTEMS[0], x: -5, y: 5 }] } }),
     );
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: -5, y: 5 });
+    await applyOp({ type: "MoveSystem", system: 0, x: -5, y: 5 });
     expect(editor().selection).toEqual([0, 2, 5]);
     expect(mockedIpc.getSystem).not.toHaveBeenCalled();
 
     useGalaxyStore.getState().load({ ...OPEN_RESULT.galaxy, systems: SYSTEMS.slice(0, 5) });
     mockedIpc.applyOp.mockResolvedValueOnce(editResult());
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 0, y: 0 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 0, y: 0 });
     expect(editor().selection).toEqual([0, 2]);
   });
 });
@@ -296,7 +249,7 @@ describe("the dock follows the selection", () => {
     mockedIpc.applyOp.mockResolvedValue(
       editResult({ delta: { systems: [{ ...SYSTEMS[0], x: 5, y: 5 }] } }),
     );
-    await editor().applyOp({ type: "MoveSystem", system: 0, x: 5, y: 5 });
+    await applyOp({ type: "MoveSystem", system: 0, x: 5, y: 5 });
     expect(useLayoutStore.getState().tab).toBe("changes");
   });
 

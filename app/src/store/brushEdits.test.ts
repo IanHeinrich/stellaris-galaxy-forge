@@ -8,10 +8,20 @@ import { stampsAlong } from "../lib/brush/stroke";
 import type { Symmetry } from "../lib/geometry/symmetry";
 import { segmentsCross } from "../lib/geometry/segments";
 import type { Pt } from "../lib/geometry/pt";
+import {
+  connectStroke,
+  cutLanes,
+  eraseStroke,
+  flagStroke,
+  joinIslands,
+  paintStroke,
+  spreadStroke,
+} from "./brushEdits";
 import { editor, openFixtureSave, openFixtureScenario, sessionError } from "./editorFixture";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { SCENARIO_RESULT, SYSTEMS, editResult, node, placedNode } from "./fixture";
+import { sculptHeights } from "./positionEdits";
 import { openPlaced, sent, sym } from "./symmetryFixture";
 import { spreadBrush, useToolStore } from "./toolStore";
 import { placementBoundsNow } from "./toolStore.shape";
@@ -47,7 +57,7 @@ describe("a paint stroke", () => {
       { x: 200, y: 200 },
       { x: 212.5, y: 200 },
     ];
-    await editor().paintStroke(points, [
+    await paintStroke(points, [
       [-2, -1],
       [-1, 3],
     ]);
@@ -78,7 +88,7 @@ describe("a paint stroke", () => {
   });
 
   it("names one system and no lanes in the singular", async () => {
-    await editor().paintStroke([{ x: 200, y: 200 }], []);
+    await paintStroke([{ x: 200, y: 200 }], []);
     expect(mockedIpc.applyOp.mock.calls[0][0]).toMatchObject({
       type: "Batch",
       description: described("Painted 1 system"),
@@ -88,14 +98,14 @@ describe("a paint stroke", () => {
 
 describe("an erase stroke", () => {
   it("removes the systems it swept as one edit", async () => {
-    await editor().eraseStroke([0]);
+    await eraseStroke([0]);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "Batch",
       description: described("Erased 1 system"),
       ops: [{ type: "RemoveSystems", systems: [0] }],
     });
 
-    await editor().eraseStroke([0, 1]);
+    await eraseStroke([0, 1]);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
       type: "Batch",
       description: described("Erased 2 systems"),
@@ -105,7 +115,7 @@ describe("an erase stroke", () => {
 
   it("a refused stroke reports why and leaves the galaxy as it was", async () => {
     mockedIpc.applyOp.mockRejectedValueOnce({ kind: "op", message: detail("no such system") });
-    expect(await editor().eraseStroke([0])).toBe(false);
+    expect(await eraseStroke([0])).toBe(false);
     expect(sessionError()).toBe("no such system");
     expect(useGalaxyStore.getState().systems.has(0)).toBe(true);
   });
@@ -113,7 +123,7 @@ describe("an erase stroke", () => {
 
 describe("a connect stroke", () => {
   it("adds the lanes it found as one edit, on a save too", async () => {
-    await editor().connectStroke([
+    await connectStroke([
       [0, 2],
       [2, 3],
     ]);
@@ -133,7 +143,7 @@ describe("a connect stroke", () => {
 
     await openFixtureSave();
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    expect(await editor().connectStroke([[2, 3]])).toBe(true);
+    expect(await connectStroke([[2, 3]])).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
       description: described("Connected 1 lane"),
@@ -146,7 +156,7 @@ describe("a cut stroke", () => {
   it("cuts the lanes it passes over as one edit, on a save too", async () => {
     await openFixtureSave();
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    await editor().cutLanes([[0, 1]]);
+    await cutLanes([[0, 1]]);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
       description: described("Cut 1 lane"),
@@ -167,7 +177,7 @@ describe("a flag stroke", () => {
 
   it("adds the flag to every swept system that lacks it as one edit", async () => {
     await openFlagged();
-    expect(await editor().flagStroke("guardian", [0, 2, 3], false)).toBe(true);
+    expect(await flagStroke("guardian", [0, 2, 3], false)).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
@@ -181,7 +191,7 @@ describe("a flag stroke", () => {
 
   it("with Alt, removes it from every swept system that has it", async () => {
     await openFlagged();
-    expect(await editor().flagStroke("guardian", [0, 2, 3], true)).toBe(true);
+    expect(await flagStroke("guardian", [0, 2, 3], true)).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
       description: described("Removed flag guardian from 1 system"),
@@ -191,9 +201,9 @@ describe("a flag stroke", () => {
 
   it("sends nothing when no swept system would change", async () => {
     await openFlagged();
-    expect(await editor().flagStroke("guardian", [2], false)).toBe(false);
-    expect(await editor().flagStroke("guardian", [0, 3], true)).toBe(false);
-    expect(await editor().flagStroke("guardian", [], false)).toBe(false);
+    expect(await flagStroke("guardian", [2], false)).toBe(false);
+    expect(await flagStroke("guardian", [0, 3], true)).toBe(false);
+    expect(await flagStroke("guardian", [], false)).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
@@ -207,8 +217,8 @@ describe("a flag stroke", () => {
       useGalaxyStore.setState({ systems });
       return editResult();
     });
-    const removed = editor().flagStroke("guardian", [0, 2, 3], true);
-    const added = editor().flagStroke("guardian", [0, 2, 3], false);
+    const removed = flagStroke("guardian", [0, 2, 3], true);
+    const added = flagStroke("guardian", [0, 2, 3], false);
     expect(await removed).toBe(true);
     expect(await added).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenLastCalledWith({
@@ -310,7 +320,7 @@ describe("a symmetric paint stroke", () => {
       { x: 260, y: 140 },
     ]);
     if (painted.kind !== "paint") throw new Error(painted.kind);
-    await editor().paintStroke(painted.points, painted.pairs);
+    await paintStroke(painted.points, painted.pairs);
     const sent = sentPaint();
     expect(sent.lanes.length).toBeGreaterThan(0);
     expect(sent.description).toEqual(
@@ -325,7 +335,7 @@ describe("a symmetric paint stroke", () => {
       { x: 200, y: 40 },
     ]);
     if (painted.kind !== "paint") throw new Error(painted.kind);
-    await editor().paintStroke(painted.points, painted.pairs);
+    await paintStroke(painted.points, painted.pairs);
     const sent = sentPaint();
     expectSymmetric(sent, 2, mirrorX);
     for (const s of sent.systems) expect(Math.abs(2 * s.y)).toBeGreaterThanOrEqual(20);
@@ -341,7 +351,7 @@ describe("a symmetric paint stroke", () => {
       { x: 250, y: 90 },
     ]);
     if (painted.kind !== "paint") throw new Error(painted.kind);
-    await editor().paintStroke(painted.points, painted.pairs);
+    await paintStroke(painted.points, painted.pairs);
     const sent = sentPaint();
     expect(sent.lanes.length).toBeGreaterThan(0);
     expectSymmetric(sent, 4, quarterTurn);
@@ -357,7 +367,7 @@ describe("a symmetric paint stroke", () => {
       { x: 330, y: 120 },
     ]);
     if (painted.kind !== "paint") throw new Error(painted.kind);
-    await editor().paintStroke(painted.points, painted.pairs);
+    await paintStroke(painted.points, painted.pairs);
     const sent = sentPaint();
     expectSymmetric(
       sent,
@@ -406,7 +416,7 @@ describe("a symmetric paint stroke", () => {
       { x: 250, y: 50 },
     ]);
     if (painted.kind !== "paint") throw new Error(painted.kind);
-    await editor().paintStroke(painted.points, painted.pairs);
+    await paintStroke(painted.points, painted.pairs);
     const sent = sentPaint();
     expectSymmetric(sent, 3, third, turnedEarlier, true);
     expect(sent.lanes.some(([a]) => turnedEarlier.has(a))).toBe(true);
@@ -415,7 +425,7 @@ describe("a symmetric paint stroke", () => {
 
 describe("joining islands", () => {
   it("links the isolated Deneb to its nearest neighbour as one edit", async () => {
-    expect(await editor().joinIslands()).toBe(true);
+    expect(await joinIslands()).toBe(true);
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "Batch",
@@ -428,7 +438,7 @@ describe("joining islands", () => {
   it("works on a save", async () => {
     await openFixtureSave();
     mockedIpc.applyOp.mockResolvedValue(editResult());
-    expect(await editor().joinIslands()).toBe(true);
+    expect(await joinIslands()).toBe(true);
     expect(mockedIpc.applyOp.mock.calls[0][0]).toMatchObject({
       description: described("Joined 2 islands"),
     });
@@ -448,7 +458,7 @@ describe("joining islands", () => {
     ];
     useGalaxyStore.getState().load({ ...SCENARIO_RESULT.galaxy, systems });
 
-    expect(await editor().joinIslands()).toBe(true);
+    expect(await joinIslands()).toBe(true);
     expect(useFileSessionStore.getState().notice).toMatch(/^\d islands remain: /);
     expect(sessionError()).toBeNull();
   });
@@ -463,7 +473,7 @@ describe("joining islands", () => {
         { ...SYSTEMS[5], lanes: [{ to: 0, length: 56, bridge: false, stale: false }] },
       ],
     });
-    expect(await editor().joinIslands()).toBe(false);
+    expect(await joinIslands()).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 });
@@ -478,7 +488,7 @@ describe("a height stroke", () => {
       { x: 0, y: 0 },
     ]);
     if (result.kind !== "height") throw new Error(result.kind);
-    await editor().sculptHeights(result.over);
+    await sculptHeights(result.over);
 
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
@@ -535,7 +545,7 @@ describe("a spread stroke", () => {
     const before = useGalaxyStore.getState().systems;
     const result = spread();
     expect(result.moves.length).toBeGreaterThan(0);
-    await editor().spreadStroke(result.over, result.gather);
+    await spreadStroke(result.over, result.gather);
 
     expect(mockedIpc.applyOp).toHaveBeenCalledTimes(1);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
@@ -586,10 +596,7 @@ describe("a spread stroke", () => {
     const first = spread();
     // Laid over the same galaxy, as a stroke begun before the first lands is.
     const second = spread();
-    const sending = [
-      editor().spreadStroke(first.over, false),
-      editor().spreadStroke(second.over, false),
-    ];
+    const sending = [spreadStroke(first.over, false), spreadStroke(second.over, false)];
     await flush();
     const before = useGalaxyStore.getState().systems;
     const moved = first.moves.map((m) => ({ ...before.get(m.system)!, x: m.x, y: m.y }));
@@ -608,7 +615,7 @@ describe("a spread stroke", () => {
     sym(QUARTER);
     const before = useGalaxyStore.getState().systems;
     const result = spread();
-    await editor().spreadStroke(result.over, result.gather);
+    await spreadStroke(result.over, result.gather);
     const op = sent() as Extract<Op, { type: "Batch" }>;
     const moves = op.ops[0].type === "MoveSystems" ? op.ops[0].moves : [];
     const shift = (id: number) => {
@@ -631,16 +638,16 @@ describe("a spread stroke", () => {
 
 describe("an empty stroke", () => {
   it.each([
-    ["paint", () => editor().paintStroke([], [])],
-    ["erase", () => editor().eraseStroke([])],
-    ["cut", () => editor().cutLanes([])],
-    ["connect", () => editor().connectStroke([])],
-    ["spread", () => editor().spreadStroke(() => [], false)],
+    ["paint", () => paintStroke([], [])],
+    ["erase", () => eraseStroke([])],
+    ["cut", () => cutLanes([])],
+    ["connect", () => connectStroke([])],
+    ["spread", () => spreadStroke(() => [], false)],
     [
       "height",
       async () => {
         await openFixtureSave();
-        return editor().sculptHeights(() => new Map());
+        return sculptHeights(() => new Map());
       },
     ],
   ])("of the %s brush sends nothing", async (_brush, stroke) => {

@@ -8,7 +8,7 @@ import { documentCapabilities } from "../lib/capabilities";
 import { systemOfMegastructure } from "../lib/megastructures/megastructureRemoval";
 import { typeChoices, type TypeChoice } from "../lib/megastructures/megastructureCopy";
 import { useDetailsStore } from "./detailsStore";
-import { useEditorStore } from "./editorStore";
+import { applyOp } from "./editorEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
 
@@ -39,9 +39,7 @@ export function useMegastructureTypeChoices(
 
 /** Changes megastructure `id` to type `kind`; resolves whether it applied. */
 export function changeMegastructureType(id: number, kind: string): Promise<boolean> {
-  return useEditorStore
-    .getState()
-    .applyOp({ type: "SetMegastructureType", megastructure: id, kind });
+  return applyOp({ type: "SetMegastructureType", megastructure: id, kind });
 }
 
 /** What megastructure `id`'s Type field offers: its type and the types it may become. */
