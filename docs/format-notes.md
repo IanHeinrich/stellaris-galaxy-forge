@@ -742,7 +742,10 @@ for planets or deposits.
   alone.
 - A layout's `entity = "…"` is written as `entity_name="…"` after
   `entity=`, and `entity=` is still written. `entity=N` is the index of
-  the class's random variant.
+  the class's random variant, from 0: `entity=1` draws
+  `<model>_02_entity`. On load the game puts a valid index in place of
+  one past the class's last model. I found no rule for which it picks.
+  Checked in game on 4.6.2 with `pc_toxic` and `pc_molten`.
 - Bit 2 of `binary_flags` marks a model an initializer set, not every
   `entity_name`. The effect `set_planet_entity` writes `entity_name`
   without it, as on habitats and arc furnace worlds. The game draws
