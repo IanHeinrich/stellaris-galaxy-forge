@@ -9,6 +9,7 @@ use std::collections::HashSet;
 
 use sgf_core::cst::Node;
 
+use crate::condition::Condition;
 use crate::install::inline_script::{Kept, kept_children, put_params_in};
 use crate::install::script::{Def, Names, written, written_key};
 use crate::scripts::ScriptIndex;
@@ -223,6 +224,31 @@ pub(crate) fn block<V: Visitor>(
     Flow::Go
 }
 
+/// What must hold for `branch` to run: that no earlier branch of the chain did, and its own
+/// limit as `read` reads it, `None` for an `else`. The limit joins those in `earlier`.
+pub(crate) fn guards(
+    script: &Script<'_>,
+    branch: Branch,
+    node: &Node,
+    earlier: &mut Vec<Condition>,
+    read: impl FnOnce(Option<Condition>) -> Condition,
+) -> (Condition, Option<Condition>) {
+    let not_earlier = Condition::Not(Box::new(Condition::Any(earlier.clone())));
+    let limit = match branch {
+        Branch::If | Branch::ElseIf => {
+            let limit = node.find("limit", script.src());
+            let limit = read(limit.map(|limit| Condition::in_walk(limit, script)));
+            earlier.push(limit.clone());
+            Some(limit)
+        }
+        Branch::Else => {
+            earlier.clear();
+            None
+        }
+    };
+    (not_earlier, limit)
+}
+
 /// Walk the scripted effect `key` names, when it names one and the walk is less than
 /// [`MAX_DEPTH`] calls deep; `false` when it does not.
 pub(crate) fn follow<V: Visitor>(
@@ -407,7 +433,7 @@ pub(crate) fn line(origin: &str, what: &str) -> String {
 }
 
 /// Add `line` to `lines` unless it is listed.
-pub(crate) fn once(lines: &mut Vec<String>, line: String) {
+pub(crate) fn once<T: PartialEq>(lines: &mut Vec<T>, line: T) {
     if !lines.contains(&line) {
         lines.push(line);
     }

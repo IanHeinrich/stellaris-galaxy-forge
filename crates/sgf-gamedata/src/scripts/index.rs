@@ -12,6 +12,7 @@ use sgf_core::cst::{self, Node};
 use sgf_core::projections::galaxy::FlagRef;
 
 use crate::empires::paragons;
+use crate::empires::precursor_intros::{IntroError, IntroReplay};
 use crate::initializers::Initializers;
 use crate::install::layers::{Layout, VANILLA};
 use crate::install::scenarios::SCENARIO_DIR;
@@ -106,10 +107,13 @@ pub struct ParsedScript {
 impl ParsedScript {
     /// The depth-0 statement covering `offset`.
     pub fn at(&self, offset: usize) -> Option<&Node> {
-        self.root
-            .children()
-            .iter()
-            .find(|n| n.span().range().contains(&offset))
+        self.root.children().get(self.place_of(offset)?)
+    }
+
+    /// Which depth-0 statement covers `offset`.
+    pub(crate) fn place_of(&self, offset: usize) -> Option<usize> {
+        let mut statements = self.root.children().iter();
+        statements.position(|node| node.span().range().contains(&offset))
     }
 }
 
@@ -202,6 +206,8 @@ pub struct ScriptIndex {
     parsed: Mutex<HashMap<PathBuf, Option<Arc<ParsedScript>>>>,
     /// Initializer chains walked on demand, one per initializer key.
     chains: Mutex<HashMap<String, Arc<Chain>>>,
+    /// Precursor intros replayed on demand, by the precursor's region flag.
+    intros: Mutex<HashMap<String, Result<IntroReplay, IntroError>>>,
     layout: Layout,
 }
 
@@ -413,6 +419,23 @@ impl ScriptIndex {
             .entry(initializer.to_owned())
             .or_insert(walked)
             .clone()
+    }
+
+    /// What `replay` reads of `precursor`'s intro, kept per index. The replay reads the
+    /// variables, dig sites and anomalies too, and a change to any of those reads everything
+    /// again, this index included.
+    pub(crate) fn intro(
+        &self,
+        precursor: &str,
+        replay: impl FnOnce() -> Result<IntroReplay, IntroError>,
+    ) -> Result<IntroReplay, IntroError> {
+        let intros = || self.intros.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(done) = intros().get(precursor) {
+            return done.clone();
+        }
+        let read = replay();
+        intros().insert(precursor.to_owned(), read.clone());
+        read
     }
 
     /// The systems the game-start events claim before the player's first frame.

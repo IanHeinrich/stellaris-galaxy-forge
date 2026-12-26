@@ -5,7 +5,8 @@ use std::collections::{HashSet, VecDeque};
 
 use sgf_core::cst::Node;
 
-use super::read::{HIRE, MAKERS, STATEMENTS, fields, script_of, tagged};
+use super::find::{HIRE, MAKERS, tagged};
+use super::read::{STATEMENTS, fields};
 use crate::GameData;
 use crate::condition::Condition;
 use crate::install::script::find_deep;
@@ -37,7 +38,7 @@ impl Offer<'_> {
     /// way to that event in one that leads to it.
     pub(super) fn closed_by(&self, flag: &Condition) -> bool {
         let mut search = Search::new(self.gd, Some(flag));
-        let script = script_of(self.gd, self.parsed);
+        let script = self.parsed.script(&self.gd.variables);
         [self.event, self.option]
             .iter()
             .any(|node| search.guarded(&script, node))
@@ -59,7 +60,7 @@ impl Offer<'_> {
         let files = gd.layout.files_in(AnomalyCategoryDef::DIR);
         let mut parsed = files.iter().filter_map(|file| gd.scripts.parsed(file));
         parsed.any(|parsed| {
-            let script = script_of(gd, &parsed);
+            let script = parsed.script(&gd.variables);
             let mut chances = Vec::new();
             find_deep(&parsed.root, "spawn_chance", &parsed.src, &mut chances);
             let mut modifiers =
@@ -84,16 +85,10 @@ impl Offer<'_> {
                 if seen.len() >= MAKERS || !seen.insert(caller.clone()) {
                     continue;
                 }
-                let Some(loc) = gd.scripts.event(&caller) else {
+                let Some(event) = gd.scripts.event_script(&caller) else {
                     continue;
                 };
-                let Some(parsed) = gd.scripts.parsed(&loc.file) else {
-                    continue;
-                };
-                let Some(event) = parsed.at(loc.offset) else {
-                    continue;
-                };
-                match search.leads(&script_of(gd, &parsed), event, &fired) {
+                match search.leads(&event.script(&gd.variables), event.node(), &fired) {
                     Some(true) => return true,
                     Some(false) => next.push_back(caller),
                     None => {}

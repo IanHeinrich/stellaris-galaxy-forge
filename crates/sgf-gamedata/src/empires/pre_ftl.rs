@@ -27,6 +27,7 @@ use crate::install::walk::{self, Branch, Flow, Script, Statement, Visitor, said}
 use crate::registries::governments::Assigned;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::scripted_triggers::ScriptedTriggers;
+use crate::scripts::said::when;
 use crate::scripts::scope::{CHANCE_FIELDS, FlagVerb, Wrapper, planet_flag, wrapper};
 
 /// The scripted effect that sets a pre-FTL country's age.
@@ -207,13 +208,7 @@ impl<'a> Replay<'a> {
     }
 
     fn leave_out(&mut self, at: &At, what: &str) {
-        let line = match at.conditional {
-            true => format!("{what} behind a condition"),
-            false => what.to_owned(),
-        };
-        if !self.left_out.contains(&line) {
-            self.left_out.push(line);
-        }
+        walk::once(&mut self.left_out, when(what, at.conditional));
     }
 
     /// Whether the country holds `flag` where the replay stands.

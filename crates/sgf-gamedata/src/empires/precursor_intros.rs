@@ -28,12 +28,14 @@ use sgf_core::message::{Message, MessageList};
 use sgf_core::ops::{Op, PrecursorFlag, PrecursorScope, PrecursorSite, PrecursorStart};
 
 use crate::GameData;
-use crate::install::script::{Names, Variables};
-use crate::install::walk::{self, Branch, Flow, Scan, Script, Statement, Visitor};
+use crate::install::script::Variables;
+use crate::install::walk::{self, Branch, Flow, Scan, Script, Statement, Visitor, once};
 use crate::scripts::ScriptIndex;
+use crate::scripts::event::{EFFECT_BLOCKS, OPTION_FIELDS};
+use crate::scripts::said::when;
 use crate::scripts::scope::{
-    CHANCE_FIELDS, FlagVerb, PLANET_HOLDERS, Wrapper, fires_event, flag_word, is_guard,
-    planet_flag, wrapper,
+    CHANCE_FIELDS, FlagVerb, Link, PLANET_HOLDERS, Wrapper, fires_event, flag_word, is_guard,
+    planet_flag, scope_links, wrapper,
 };
 
 /// The on_action whose `random_events` hold the intros.
@@ -52,20 +54,6 @@ pub const CATCH_UP_EVENTS: [&str; 2] = ["precursor.301", "precursor.320"];
 
 /// The condition the catch-up events test a chain with.
 const HAS_EVENT_CHAIN: &str = "has_event_chain";
-
-/// The blocks of an event that run its effects.
-const EFFECT_BLOCKS: [&str; 3] = ["immediate", "option", "after"];
-
-/// The keys of an option that are not effects, beside its trigger, its tooltips and
-/// [`CHANCE_FIELDS`].
-const OPTION_FIELDS: [&str; 6] = [
-    "name",
-    "allow",
-    "ai_chance",
-    "response_text",
-    "is_dialog_only",
-    "default_hide_option",
-];
 
 /// One precursor's intro, replayed.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -145,14 +133,17 @@ impl fmt::Display for IntroError {
 impl std::error::Error for IntroError {}
 
 impl GameData {
-    /// The intro of precursor `precursor`, by its region flag, replayed.
+    /// The intro of precursor `precursor`, by its region flag, replayed. The first call follows
+    /// the scripts and the rest share what it read.
     pub fn precursor_intro(&self, precursor: &str) -> Result<IntroReplay, IntroError> {
-        let event = intro_event(&self.scripts, precursor)?;
-        Ok(replay(self, &event).unwrap_or(IntroReplay {
-            unknown: vec![format!("{event}, which cannot be read")],
-            event,
-            ..IntroReplay::default()
-        }))
+        self.scripts.intro(precursor, || {
+            let event = intro_event(&self.scripts, precursor)?;
+            Ok(replay(self, &event).unwrap_or(IntroReplay {
+                unknown: vec![format!("{event}, which cannot be read")],
+                event,
+                ..IntroReplay::default()
+            }))
+        })
     }
 
     /// What precursor `precursor`'s intro leaves on an empire, with the flags its chain's
@@ -174,14 +165,8 @@ impl GameData {
     pub fn catch_up_chains(&self) -> Vec<String> {
         let mut chains = Vec::new();
         for id in CATCH_UP_EVENTS {
-            let Some(found) = self.scripts.event(id) else {
-                continue;
-            };
-            let Some(parsed) = self.scripts.parsed(&found.file) else {
-                continue;
-            };
-            if let Some(event) = parsed.at(found.offset) {
-                named_chains(event, &parsed.src, &mut chains);
+            if let Some(event) = self.scripts.event_script(id) {
+                named_chains(event.node(), event.src(), &mut chains);
             }
         }
         chains
@@ -275,12 +260,9 @@ fn intro_event(scripts: &ScriptIndex, precursor: &str) -> Result<String, IntroEr
 /// Event `id` replayed; `None` when its file cannot be read.
 fn replay(gd: &GameData, id: &str) -> Option<IntroReplay> {
     let (scripts, globals) = (&gd.scripts, &gd.variables);
-    let found = scripts.event(id)?;
-    let parsed = scripts.parsed(&found.file)?;
-    let event = parsed.at(found.offset)?;
-    let src = &parsed.src;
-    let names = Names::of_file(parsed.root.children(), src, globals.clone());
-    let script = Script::of_file(src, names);
+    let found = scripts.event_script(id)?;
+    let (event, src) = (found.node(), found.src());
+    let script = found.script(globals);
     let scope = match event.key_str(src) {
         Some("ship_event") => Scope::Ship,
         Some("planet_event" | "carrier_event") => Scope::Planet,
@@ -431,42 +413,33 @@ fn set_flags(
     flags: &mut Vec<String>,
     chains: &mut Vec<String>,
 ) {
-    let Some(found) = scripts.event(id) else {
+    let Some(event) = scripts.event_script(id) else {
         return;
     };
-    let Some(parsed) = scripts.parsed(&found.file) else {
-        return;
-    };
-    let Some(event) = parsed.at(found.offset) else {
-        return;
-    };
-    let names = Names::of_file(parsed.root.children(), &parsed.src, globals.clone());
-    let script = Script::of_file(&parsed.src, names);
-    for block in EFFECT_BLOCKS {
-        for effects in event.find_all(block, &parsed.src) {
-            walk::scan(
-                &script,
-                effects,
-                Some(scripts),
-                &mut |statement| match statement.key {
-                    "set_country_flag" => {
-                        let plain = statement.value.filter(|flag| !named_by_scope(flag));
-                        if let Some(flag) = plain {
-                            once(flags, flag.to_owned());
-                        }
-                        Scan::Skip
+    let script = event.script(globals);
+    for effects in event.blocks(&EFFECT_BLOCKS) {
+        walk::scan(
+            &script,
+            effects,
+            Some(scripts),
+            &mut |statement| match statement.key {
+                "set_country_flag" => {
+                    let plain = statement.value.filter(|flag| !named_by_scope(flag));
+                    if let Some(flag) = plain {
+                        once(flags, flag.to_owned());
                     }
-                    "begin_event_chain" => {
-                        if let Some(chain) = script.field(statement.node, "event_chain") {
-                            once(chains, chain.trim_matches('"').to_owned());
-                        }
-                        Scan::Skip
+                    Scan::Skip
+                }
+                "begin_event_chain" => {
+                    if let Some(chain) = script.field(statement.node, "event_chain") {
+                        once(chains, chain.trim_matches('"').to_owned());
                     }
-                    key if is_guard(key) || fires_event(key) => Scan::Skip,
-                    _ => Scan::Enter,
-                },
-            );
-        }
+                    Scan::Skip
+                }
+                key if is_guard(key) || fires_event(key) => Scan::Skip,
+                _ => Scan::Enter,
+            },
+        );
     }
 }
 
@@ -474,12 +447,6 @@ fn set_flags(
 /// `[scope]`.
 pub(crate) fn named_by_scope(flag: &str) -> bool {
     flag.contains(['@', '$', '['])
-}
-
-fn once(list: &mut Vec<String>, item: String) {
-    if !list.contains(&item) {
-        list.push(item);
-    }
 }
 
 /// The scope the replay stands in.
@@ -525,21 +492,24 @@ impl At {
     /// names no scope the replay knows.
     fn scope_of(&self, key: &str) -> Option<Scope> {
         let mut scope = self.scope.clone();
-        let lower = key.to_ascii_lowercase();
-        for (i, link) in lower.split('.').enumerate() {
+        for (i, link) in scope_links(key).iter().enumerate() {
             scope = match (link, &scope) {
-                ("this", _) if i == 0 => scope,
-                ("root", _) if i == 0 => self.root.clone(),
-                ("prev", _) if i == 0 => match &self.prev {
+                (Link::This, _) if i == 0 => scope,
+                (Link::Root, _) if i == 0 => self.root.clone(),
+                (Link::Prev(1), _) if i == 0 => match &self.prev {
                     Some(prev) => (**prev).clone(),
                     None => Scope::Other(key.to_owned()),
                 },
-                ("from", _) if i == 0 && self.root == Scope::Ship => Scope::Planet,
-                ("owner" | "controller", Scope::Ship | Scope::Planet | Scope::Country) => {
+                (Link::From(1), _) if i == 0 && self.root == Scope::Ship => Scope::Planet,
+                (Link::Owner, Scope::Ship | Scope::Planet | Scope::Country) => Scope::Country,
+                (Link::Other(name), Scope::Ship | Scope::Planet | Scope::Country)
+                    if name == "controller" =>
+                {
                     Scope::Country
                 }
-                ("solar_system", Scope::Ship | Scope::Planet) => Scope::System,
-                ("from" | "fromfrom" | "prev" | "space_owner" | "capital_scope", _) => {
+                (Link::SolarSystem, Scope::Ship | Scope::Planet) => Scope::System,
+                (Link::From(1 | 2) | Link::Prev(1), _) => Scope::Other(key.to_owned()),
+                (Link::Other(name), _) if ["space_owner", "capital_scope"].contains(&&**name) => {
                     Scope::Other(key.to_owned())
                 }
                 _ if i > 0 => Scope::Other(key.to_owned()),
@@ -579,11 +549,7 @@ struct Reader<'a> {
 
 impl Reader<'_> {
     fn unknown(&mut self, at: &At, what: &str) {
-        let line = match at.conditional {
-            true => format!("{what} behind a condition"),
-            false => what.to_owned(),
-        };
-        once(&mut self.out.unknown, line);
+        once(&mut self.out.unknown, when(what, at.conditional));
     }
 
     fn skip(&mut self, what: String) {
