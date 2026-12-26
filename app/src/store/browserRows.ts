@@ -15,7 +15,7 @@ import { currentOwnership, useOwnership } from "./empires/ownership";
 import { useT, useTextMemo } from "./app/languageStore";
 
 export { issueCopy } from "../lib/issueCopy";
-export { issueGroups, issueTitle } from "../lib/browserRows";
+export { issueGroups, issueRowText, issueTitle } from "../lib/browserRows";
 export type { EmpireRow, PointGroup, PointRow } from "../lib/browserRows";
 
 /** What the browser rows look up, from a galaxy and a localisation handed in. */

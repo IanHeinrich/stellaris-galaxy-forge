@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type {
   ChipItem,
   PickerSection,
@@ -6,7 +6,7 @@ import type {
   PickTarget,
 } from "../../../../lib/details/picker";
 import type { MessageKey } from "../../../../lib/i18n";
-import { valueOf, type Read } from "../../../../lib/read";
+import type { Read } from "../../../../lib/read";
 import type { CardItem } from "../../HoverCard";
 import {
   PickerMenu,
@@ -15,6 +15,7 @@ import {
   type PickerItem,
   type PickerOpenerWords,
 } from "./PickerMenu";
+import { usePickerKind } from "./usePickerKind";
 
 /** What a picker says, as message keys: the menu's words, for a screen reader and the screen, and the opener's. */
 export interface PickerWords {
@@ -42,7 +43,7 @@ export interface PickerKind<
 > {
   store: PickerHook<C, T, G>;
   words: PickerWords;
-  /** The chips, or a function of the rows where they follow them. */
+  /** The chips, or a hook giving them where they follow the rows or a read of the kind's own. */
   chips: readonly ChipItem<C>[] | ((rows: readonly R[]) => readonly ChipItem<C>[]);
   /** Left and Right step between a row's buttons, and typing goes to the search. */
   variants?: boolean;
@@ -59,12 +60,22 @@ export interface PickerKind<
   sections(rows: readonly R[], chip: C, query: string): PickerSection<R>[];
   item(row: R): PickerItem;
   onAdd(row: R, button: number, extra?: X): void;
-  /** Drawn under the chips. */
+  /** Said of the whole list, under the chips or the search. */
   useControls?(target: G): ReactNode;
+  /** The choices to make about the row described: beside it in a browser, under the chips in a menu. */
+  useRowControls?(row: R | undefined): RowControls;
   /** Drawn in place of the line saying what was added. */
   useNotice?(): ReactNode;
   /** The card of the row described, where the kind reads more for it than its row holds. */
   useCard?(row: R | undefined): CardItem | undefined;
+}
+
+/** Where a browser's details hold a kind's own controls. */
+export interface RowControls {
+  /** Under the row's name, before what it does, as for the level that changes that. */
+  underName?: ReactNode;
+  /** After all the card says. */
+  underCard?: ReactNode;
 }
 
 /** Something a picker's rows need besides its choices. */
@@ -75,9 +86,6 @@ export interface PickerRead {
   retry(): void;
 }
 
-const NO_CONTROLS = (): ReactNode => null;
-const NO_NOTICE = (): ReactNode => undefined;
-
 function PickerOpen<R, C extends string, T, X, G extends PickTarget>({
   kind,
   target,
@@ -87,23 +95,13 @@ function PickerOpen<R, C extends string, T, X, G extends PickTarget>({
   target: G;
   extra?: X;
 }) {
-  const query = kind.store((s) => s.query);
-  const chip = kind.store((s) => s.chip);
-  const choices = kind.store((s) => s.choices);
-  const useControls = kind.useControls ?? NO_CONTROLS;
-  const useNotice = kind.useNotice ?? NO_NOTICE;
-  const controls = useControls(target);
-  const notice = useNotice();
-  useEffect(() => {
-    kind.open(target);
-  }, [kind, target]);
-  const rows = kind.useRows(valueOf(choices), target);
+  const { chips, sections, controls, notice } = usePickerKind(kind, target);
   return (
     <PickerMenu
       kind={kind}
       extra={extra}
-      chips={typeof kind.chips === "function" ? kind.chips(rows ?? []) : kind.chips}
-      sections={rows === null ? null : kind.sections(rows, chip, query)}
+      chips={chips}
+      sections={sections}
       idPrefix={kind.idPrefix(target)}
       controls={controls}
       notice={notice}

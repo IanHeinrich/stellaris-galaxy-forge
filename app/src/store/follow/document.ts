@@ -34,7 +34,10 @@ export function followSession(): void {
       useGalaxyStore.getState().clear();
       useGameDataStore.getState().onDocumentClosed();
     }
-    if (state.status !== "ready") useLayoutStore.getState().hideOpenDialog();
+    if (state.status !== "ready") {
+      useLayoutStore.getState().hideOpenDialog();
+      useLayoutStore.getState().hideScenarioDialog();
+    }
     if (state.status === "empty") startOpenScreen();
     useEditorStore.getState().resetSession();
     useMapChromeStore.getState().clearOverlays();

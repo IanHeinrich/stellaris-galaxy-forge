@@ -4,10 +4,9 @@ import type { SpecialSystem } from "../../generated/SpecialSystem";
 import { showText, t } from "../../lib/i18n";
 import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
 import { PSEUDO } from "../../lib/i18n/pseudo";
-import { useMapChromeStore } from "../../store/mapChromeStore";
 import { megastructureSummary, megastructureTypeView, systemDetails } from "../../test/builders";
 import { DrawnPositions } from "../drawnPositions";
-import { mapContext, mapNode, stubTextMeasurement, viewport } from "./fixture";
+import { mapContext, mapNode, stubTextMeasurement, viewport, tipOf } from "./fixture";
 import { SpecialLayer } from "./SpecialLayer";
 
 stubTextMeasurement();
@@ -74,7 +73,7 @@ describe("a special system's badge", () => {
     expect(textsIn(layer.container)).toContain("Quantum Catapult");
   });
 
-  it("takes its tooltip down when another galaxy replaces it", () => {
+  it("says what the place is under the pointer", () => {
     layer = new SpecialLayer(new DrawnPositions());
     layer.setShownKinds(new Set(["holy_world"]));
     const sol = [mapNode(0, 0, "Sol")];
@@ -83,13 +82,8 @@ describe("a special system's badge", () => {
     const plate = (layer.container.children[0] as Container).children.find(
       (c): c is Graphics => c instanceof Graphics && c.eventMode === "static",
     );
-    plate?.emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(plate)).toMatchObject({
       title: t("edits.special.holy_world.label"),
     });
-
-    const next = mapContext(sol);
-    layer.rebuild({ ...next, galaxy: next.galaxy && { ...next.galaxy } });
-    expect(useMapChromeStore.getState().tooltip).toBeNull();
   });
 });

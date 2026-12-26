@@ -1,38 +1,28 @@
-import { Container, Sprite, TextStyle } from "pixi.js";
-import { type BodyMarks, marked, NO_MARKS, sameMarks } from "../../../lib/details/layout";
-import type { ResourceRow } from "../../../lib/details/resources";
-import type { Names } from "../../../lib/names";
-import { MAP_FONT } from "../../../lib/visual/style";
+import { Container } from "pixi.js";
+import { NO_MARKS } from "../../../lib/details/layout";
+import type { Pt } from "../../../lib/geometry/pt";
 import { onTextures, requestTextures } from "../../../lib/visual/textures";
 import type { Camera } from "../../Camera";
-import { NO_TEXTURES, queuedTextures } from "../../layers/details/cell";
+import { queuedTextures } from "../../layers/details/cell";
 import type { Tip } from "../../layers/details/Hover";
-import type { ResourceReach, ResourceStyles } from "../../layers/details/resources";
 import type { FlagContext } from "../../layers/details/ownerFlag";
-import { NAME_STYLE } from "../../layers/nameWidth";
-import {
-  EMPTY_SYSTEM_CONTEXT,
-  type SceneBody,
-  type SceneWormhole,
-  type SystemContext,
-} from "../context";
-import type { SceneStructure } from "../structures";
-import { bodyTier, drawnDisc, drawnPoint, drawnWormhole } from "../geometry";
+import type { SceneBody } from "../bodies";
+import { EMPTY_SYSTEM_CONTEXT, type SystemContext } from "../context";
+import { drawnDisc, drawnPoint, drawnWormhole } from "../geometry";
 import { idOf, plateUnder, type PlatePick } from "../picking";
-import { LabelRow } from "./labelRow";
-import { placeLabels, plateScaleAt, type LabelItem } from "./labelSlots";
-import { NameMarks } from "./nameMarks";
+import type { SceneStructure } from "../structures/structure";
+import type { SceneWormhole } from "../wormholes";
 import {
-  colonyBarReach,
-  drawPlate,
-  drawResources,
-  nameplate,
-  PLAIN_RESOURCE_STYLES,
-  PLANET_STYLE,
-  RESOURCE_GAP_PX,
-  type Nameplate,
-  type Plate,
-} from "./plate";
+  dressBodyLabel,
+  groupLabels,
+  labelledAlike,
+  makeBodyLabel,
+  rank,
+  type BodyLabel,
+  type LabelGroups,
+} from "./bodyLabels";
+import { placeLabels, plateScaleAt, type LabelBox, type LabelItem } from "./labelSlots";
+import { drawPlate } from "./plate";
 import {
   dressBlock,
   makeStructureLabel,
@@ -42,83 +32,20 @@ import {
   structureBlock,
   structurePick,
   structureReach,
-  structureSlot,
   structureTip,
-  type StructureBlock,
   type StructureLabel,
   type StructurePlatePick,
 } from "./structureLabels";
 import { NO_HIGHLIGHT, type SceneHighlight, type SystemLayer } from "./SystemLayer";
+import {
+  dressWormholeLabel,
+  labelsName,
+  makeWormholeLabel,
+  type WormholeLabel,
+} from "./wormholeLabels";
 
-/**
- * A marked body's label is drawn as the galaxy draws a system's name row, at this share of that
- * row's size, so a moon's reads smaller than its planet's.
- */
-const MARKED_LABEL_SCALE = { star: 1, planet: 1, moon: 0.85 } as const;
-
-/** One shared instance each: PixiJS keys a stroked dynamic bitmap font by the style object. */
-const STAR_STYLE = new TextStyle({
-  fontFamily: MAP_FONT,
-  fontSize: 14,
-  fontWeight: "600",
-  fill: 0xf2f5f9,
-  stroke: { color: 0x000000, width: 2 },
-});
-const MOON_STYLE = new TextStyle({
-  fontFamily: MAP_FONT,
-  fontSize: 11,
-  fill: 0xe4e9ef,
-  stroke: { color: 0x000000, width: 2 },
-});
-/** How far a wormhole's glyph stands past its plate, and how far it reaches above and below it. */
-const WORMHOLE_GLYPH_GAP_PX = 2;
-const WORMHOLE_GLYPH_OVERHANG_PX = 2;
-/**
- * A body's plate with its name, its resource row, or both, then the blocks of the structures that
- * stand on it, in unscaled pixels from the box's top-left.
- */
-interface Label {
-  body: SceneBody;
-  holder: Container;
-  /** The blocks of the megastructures and the starbase that stand on it, under its own rows. */
-  blocks: StructureBlock[];
-  /** How far down the label its own plate and rows reach, the blocks under them left out. */
-  ownH: number;
-  plate: Plate | null;
-  /** The marks about its plate; null for a body with none, or none shown. */
-  marks: NameMarks | null;
-  /** The resources under its plate; null for a body with none, or none shown. */
-  resources: LabelRow | null;
-  /** Its resource row's styles; unset for the galaxy row's. */
-  resourceStyles: ResourceStyles | undefined;
-  /** Screen pixels per unscaled pixel at full plate size: 1 for a plain label. */
-  scale: number;
-  w: number;
-  h: number;
-}
-
-/**
- * A wormhole's name on a plate, with its kind's glyph at the plate's right end, in unscaled
- * pixels from the box's top-left.
- */
-interface WormholeLabel {
-  hole: SceneWormhole;
-  holder: Container;
-  plate: Plate;
-  /** The glyph, shown once its texture lands; null for a kind with none. */
-  glyph: Sprite | null;
-  glyphPx: number;
-  w: number;
-  h: number;
-}
-
-/**
- * Where a wormhole's label takes part in the slotting: its own ids below zero, so none meets a
- * body's, and none is picked as a body's plate.
- */
-function wormholeSlot(index: number): number {
-  return -1 - index;
-}
+/** What the layer slots: a body's label, a wormhole's, or that of a structure on no body. */
+type ScenePlate = BodyLabel | WormholeLabel | StructureLabel;
 
 /** The model keys of `ctx`'s structures and bodies. */
 export function sceneModels(ctx: Pick<SystemContext, "structures" | "bodies">): Set<string> {
@@ -128,154 +55,15 @@ export function sceneModels(ctx: Pick<SystemContext, "structures" | "bodies">): 
   return keys;
 }
 
-function styleOf(body: SceneBody): TextStyle {
-  if (body.placement.star) return STAR_STYLE;
-  return body.moon ? MOON_STYLE : PLANET_STYLE;
+/** What the labels' tooltips read from `ctx`. */
+function tipContext(ctx: SystemContext): FlagContext {
+  const { planetClasses, names, templateName, countryName } = ctx;
+  return { planetClasses, names, templateName, countryName, table: ctx.ownership.table };
 }
 
-function markedScale(body: SceneBody): number {
-  if (body.placement.star) return MARKED_LABEL_SCALE.star;
-  return body.moon ? MARKED_LABEL_SCALE.moon : MARKED_LABEL_SCALE.planet;
-}
-
-/** Whether `b`'s label reads and ranks as `a`'s does, wherever each stands. */
-function labelledAlike(a: SceneBody, b: SceneBody): boolean {
-  return (
-    a.name === b.name &&
-    a.moon === b.moon &&
-    a.colony === b.colony &&
-    a.resources === b.resources &&
-    sameMarks(a.marks, b.marks) &&
-    a.placement.star === b.placement.star &&
-    a.placement.disc === b.placement.disc
-  );
-}
-
-/** What the labels' tooltips read from `ctx`, with what `templateName` is made from. */
-interface TipContext extends FlagContext {
-  readonly gameDataReady: boolean;
-}
-
-function tipContext(ctx: SystemContext): TipContext {
-  const { planetClasses, names, templateName, countryName, gameDataReady } = ctx;
-  const table = ctx.ownership.table;
-  return { planetClasses, names, templateName, countryName, gameDataReady, table };
-}
-
-/** Whether the tooltips read `ctx` as they read `was`; `templateName` is made anew on each read. */
-function sameTipContext(was: TipContext, ctx: SystemContext): boolean {
-  return (
-    was.planetClasses === ctx.planetClasses &&
-    was.names === ctx.names &&
-    was.gameDataReady === ctx.gameDataReady &&
-    was.countryName === ctx.countryName &&
-    was.table === ctx.ownership.table
-  );
-}
-
-/** Stars first, then planets from the largest, then moons from the largest. */
-function rank(a: Label, b: Label): number {
-  return bodyTier(a.body) - bodyTier(b.body) || b.body.placement.disc - a.body.placement.disc;
-}
-
-/** The galaxy's name and plate for a marked body; a smaller name on a snug plate for another. */
-function nameplateOf(body: SceneBody, big: boolean): Nameplate {
-  return nameplate(body.name, big ? NAME_STYLE : styleOf(body), big, body.colony);
-}
-
-/** A wormhole's name on a planet's snug plate, room for its glyph at the right end. */
-function makeWormholeLabel(hole: SceneWormhole): WormholeLabel {
-  const holder = new Container();
-  const { plate, name, nameY } = nameplate(hole.plateName, PLANET_STYLE, false, null);
-  holder.addChild(plate.g, name);
-  const glyphPx = plate.h + 2 * WORMHOLE_GLYPH_OVERHANG_PX;
-  const top = hole.iconKey === null ? 0 : WORMHOLE_GLYPH_OVERHANG_PX;
-  plate.g.position.set(0, top);
-  name.position.set(plate.w / 2, top + nameY);
-  let glyph: Sprite | null = null;
-  let w = plate.w;
-  if (hole.iconKey !== null) {
-    glyph = new Sprite();
-    glyph.label = "glyph";
-    glyph.anchor.set(0, 0.5);
-    glyph.visible = false;
-    glyph.position.set(plate.w + WORMHOLE_GLYPH_GAP_PX, top + plate.h / 2);
-    holder.addChild(glyph);
-    w += WORMHOLE_GLYPH_GAP_PX + glyphPx;
-  }
-  return { hole, holder, plate, glyph, glyphPx, w, h: plate.h + 2 * top };
-}
-
-/**
- * One body's label: its name on a plate when `named`, with `marks` about the plate, and under it
- * the resources in `rows`, each icon over its amount, then the plates of the structures in
- * `standing` that stand on it. A named body with marks is drawn at its kind's share of the
- * galaxy's system name row, and a plain one smaller.
- */
-function makeLabel(
-  body: SceneBody,
-  named: boolean,
-  rows: readonly ResourceRow[],
-  marks: BodyMarks,
-  names: Names,
-  standing: readonly StructureBlock[] = [],
-  holder: Container = new Container(),
-): Label {
-  const big = named && marked(marks);
-  const nameplate = named ? nameplateOf(body, big) : null;
-  const nameMarks = big && nameplate ? new NameMarks(marks, nameplate.plate.w) : null;
-  if (nameplate) {
-    if (nameMarks?.under) holder.addChild(nameMarks.under);
-    holder.addChild(nameplate.plate.g);
-    if (nameMarks) holder.addChild(nameMarks.over);
-    holder.addChild(nameplate.name);
-  }
-
-  const resourceStyles = big ? undefined : PLAIN_RESOURCE_STYLES;
-  let resources: LabelRow | null = null;
-  let reach: ResourceReach = { half: 0, height: 0 };
-  if (rows.length > 0) {
-    resources = new LabelRow("resources");
-    reach = drawResources(resources.row, names, NO_TEXTURES, rows, resourceStyles);
-    holder.addChild(resources.root);
-  }
-
-  const plate = nameplate?.plate ?? null;
-  const side = nameMarks?.side ?? 0;
-  const top = nameMarks?.above ?? 0;
-  const w = Math.max(plate ? plate.w + 2 * side : 0, 2 * reach.half, ...standing.map((b) => b.w));
-  let bottom = 0;
-  if (nameplate && plate) {
-    plate.x = (w - plate.w) / 2;
-    plate.g.position.set(0, top);
-    const nameX = w / 2 + colonyBarReach(plate.colony) / 2;
-    nameplate.name.position.set(nameX, top + nameplate.nameY);
-    nameMarks?.place(plate.x, top);
-    bottom = top + plate.h;
-  }
-  const rowY = plate ? bottom + RESOURCE_GAP_PX : 0;
-  resources?.root.position.set(w / 2, rowY);
-  let h = Math.max(bottom + (nameMarks?.below ?? 0), resources ? rowY + reach.height : 0);
-  const ownH = h;
-  for (const block of standing) {
-    const blockTop = h > 0 ? h + RESOURCE_GAP_PX : 0;
-    block.layout(w, blockTop);
-    h = blockTop + block.h;
-  }
-  const scale = big ? markedScale(body) : 1;
-  return {
-    body,
-    holder,
-    blocks: [...standing],
-    ownH,
-    plate,
-    marks: nameMarks,
-    resources,
-    resourceStyles,
-    scale,
-    w,
-    h,
-  };
+/** Whether the tooltips read the same from `a` and `b`. */
+function sameTips(a: FlagContext, b: FlagContext): boolean {
+  return (Object.keys(a) as (keyof FlagContext)[]).every((key) => a[key] === b[key]);
 }
 
 /**
@@ -292,17 +80,14 @@ function makeLabel(
 export class LabelsLayer implements SystemLayer {
   readonly container = new Container();
   private bodies: readonly SceneBody[] = EMPTY_SYSTEM_CONTEXT.bodies;
-  private tips: TipContext = tipContext(EMPTY_SYSTEM_CONTEXT);
+  private tips: FlagContext = tipContext(EMPTY_SYSTEM_CONTEXT);
   private detailsShown = EMPTY_SYSTEM_CONTEXT.sceneLayers.details;
   private labelsShown = EMPTY_SYSTEM_CONTEXT.sceneLayers.labels;
   /** The locale its labels were drawn in. */
   private text = EMPTY_SYSTEM_CONTEXT.text;
   private fitRadius = EMPTY_SYSTEM_CONTEXT.layout.fitRadius;
-  private labels: Label[] = [];
-  /** The labels of bodies that are not moons of a labelled planet, which head their groups. */
-  private heads: Label[] = [];
-  /** Each labelled planet's moons' labels, the outermost orbit first. */
-  private moonsOf = new Map<number, Label[]>();
+  private labels: BodyLabel[] = [];
+  private groups: LabelGroups = groupLabels([]);
   private wormholes: readonly SceneWormhole[] = EMPTY_SYSTEM_CONTEXT.wormholes;
   private wormholeLabels: WormholeLabel[] = [];
   private structures: readonly SceneStructure[] = EMPTY_SYSTEM_CONTEXT.structures;
@@ -408,7 +193,7 @@ export class LabelsLayer implements SystemLayer {
           return [];
         }
         const marks = details ? body.marks : NO_MARKS;
-        const label = makeLabel(body, named, rows, marks, ctx.names, standing, holder);
+        const label = makeBodyLabel(body, named, rows, marks, ctx.names, standing, holder);
         this.container.addChild(label.holder);
         return [label];
       })
@@ -419,7 +204,7 @@ export class LabelsLayer implements SystemLayer {
       if (label) this.container.addChild(label.holder);
       return label ? [label] : [];
     });
-    this.group();
+    this.groups = groupLabels(this.labels);
     for (const label of this.labels) this.mark(label);
     this.markStructures();
     this.labelWormholes(ctx);
@@ -436,12 +221,7 @@ export class LabelsLayer implements SystemLayer {
   private labelWormholes(ctx: SystemContext): void {
     const holes = ctx.sceneLayers.labels ? ctx.wormholes : [];
     this.wormholes = ctx.wormholes;
-    const alike =
-      holes.length === this.wormholeLabels.length &&
-      this.wormholeLabels.every(
-        (l, i) => l.hole.id === holes[i].id && l.hole.plateName === holes[i].plateName,
-      );
-    if (alike) {
+    if (labelsName(this.wormholeLabels, holes)) {
       this.wormholeLabels.forEach((l, i) => (l.hole = holes[i]));
       return;
     }
@@ -468,12 +248,12 @@ export class LabelsLayer implements SystemLayer {
     };
     if (!this.bodies.every(alike)) return false;
     const stale =
-      !sameTipContext(this.tips, ctx) ||
+      !sameTips(this.tips, tipContext(ctx)) ||
       this.labels.some((l) => byId.get(l.body.placement.id)?.planet !== l.body.planet);
     this.bodies = ctx.bodies;
     this.fitRadius = ctx.layout.fitRadius;
     for (const label of this.labels) label.body = byId.get(label.body.placement.id)!;
-    this.group();
+    this.groups = groupLabels(this.labels);
     if (stale) {
       this.tips = tipContext(ctx);
       this.redress();
@@ -481,24 +261,6 @@ export class LabelsLayer implements SystemLayer {
     this.drawnRev = -1;
     this.place();
     return true;
-  }
-
-  /** Puts each moon's label in a group under its planet's, where its planet has one. */
-  private group(): void {
-    const byId = new Map(this.labels.map((l) => [l.body.placement.id, l]));
-    const parentOf = (l: Label) => {
-      const parent = l.body.placement.parent;
-      return l.body.moon && parent !== null && byId.has(parent) ? parent : null;
-    };
-    const moonsOf = new Map<number, Label[]>();
-    for (const l of this.labels) {
-      const parent = parentOf(l);
-      if (parent !== null) moonsOf.set(parent, [...(moonsOf.get(parent) ?? []), l]);
-    }
-    const orbit = (l: Label) => l.body.placement.ring?.radius ?? 0;
-    for (const moons of moonsOf.values()) moons.sort((a, b) => orbit(b) - orbit(a));
-    this.moonsOf = moonsOf;
-    this.heads = this.labels.filter((l) => parentOf(l) === null);
   }
 
   /**
@@ -509,21 +271,9 @@ export class LabelsLayer implements SystemLayer {
   private redress(): void {
     const wanted = new Set<string>();
     const tex = queuedTextures(wanted);
-    for (const { body, blocks, marks, resources, resourceStyles } of this.labels) {
-      marks?.dress(tex, body.marks, this.tips);
-      for (const block of blocks) dressBlock(block, this.tips.names, tex);
-      if (!resources) continue;
-      drawResources(resources.row, this.tips.names, tex, body.resources, resourceStyles);
-    }
+    for (const label of this.labels) dressBodyLabel(label, this.tips, tex);
     for (const { block } of this.structureLabels) dressBlock(block, this.tips.names, tex);
-    for (const { hole, glyph, glyphPx } of this.wormholeLabels) {
-      if (!glyph || hole.iconKey === null) continue;
-      const texture = tex.texture(hole.iconKey);
-      glyph.visible = Boolean(texture);
-      if (!texture) continue;
-      glyph.texture = texture;
-      glyph.scale.set(glyphPx / Math.max(texture.width, texture.height, 1));
-    }
+    for (const label of this.wormholeLabels) dressWormholeLabel(label, tex);
     if (wanted.size > 0) requestTextures(wanted);
   }
 
@@ -561,7 +311,7 @@ export class LabelsLayer implements SystemLayer {
     this.place();
   }
 
-  private mark({ body, plate }: Label): void {
+  private mark({ body, plate }: BodyLabel): void {
     if (!plate) return;
     const id = body.placement.id;
     const hovered = idOf(this.ref.hover, "body");
@@ -590,96 +340,74 @@ export class LabelsLayer implements SystemLayer {
     if (!cam) return;
     this.drawnRev = cam.rev;
     const k = plateScaleAt(cam, this.fitRadius);
-    const moonsOfLabel = (l: Label) => this.moonsOf.get(l.body.placement.id) ?? [];
+    const { heads, moonsOf } = this.groups;
+    const moonsOfLabel = (l: BodyLabel) => moonsOf.get(l.body.placement.id) ?? [];
     const hovered = idOf(this.ref.hover, "body");
-    const pinned = (l: Label) => {
+    const pinned = (l: BodyLabel) => {
       const id = l.body.placement.id;
       return id === this.ref.selectedBody || (this.hoverPinned && id === hovered);
     };
-    const groupPinned = (l: Label) => pinned(l) || moonsOfLabel(l).some(pinned);
-    const heads = this.heads;
-    const order = [...heads.filter(groupPinned), ...heads.filter((l) => !groupPinned(l))];
-    const item = (l: Label): LabelItem => {
-      const { x, y, disc } = l.body.placement;
-      const at = cam.worldToScreen(x, y);
-      return {
-        id: l.body.placement.id,
-        x: at.x,
-        y: at.y,
-        r: drawnDisc(disc, cam.scale, l.body.look) * cam.scale,
-        w: l.w * k * l.scale,
-        h: l.h * k * l.scale,
-      };
-    };
-    const withMoons = (l: Label) => ({ ...item(l), moons: moonsOfLabel(l).map(item) });
-    const holes = this.wormholeLabels.map((l, i): LabelItem => {
-      const at = cam.worldToScreen(l.hole.x, l.hole.y);
-      const r = drawnWormhole(cam.scale) * cam.scale;
-      return { id: wormholeSlot(i), x: at.x, y: at.y, r, w: l.w * k, h: l.h * k };
-    });
-    const lone = this.structureLabels.map((l, i): LabelItem => {
-      const { structure } = l.block;
-      const point = drawnPoint(structure, cam.scale);
+    const groupPinned = (l: BodyLabel) => pinned(l) || moonsOfLabel(l).some(pinned);
+    const selectedHole = (l: WormholeLabel) => l.hole.id === this.ref.selectedWormhole;
+
+    const item = (label: ScenePlate, point: Pt, r: number): LabelItem<ScenePlate> => {
       const at = cam.worldToScreen(point.x, point.y);
-      const r = structureReach(structure, cam);
-      return { id: structureSlot(i), x: at.x, y: at.y, r, w: l.block.w * k, h: l.block.h * k };
-    });
-    const chosen = this.wormholeLabels.findIndex((l) => l.hole.id === this.ref.selectedWormhole);
-    const selectedHole = (item: LabelItem) => chosen >= 0 && item.id === wormholeSlot(chosen);
-    const items = [
-      ...holes.filter(selectedHole),
-      ...order.filter(groupPinned).map(withMoons),
-      ...holes.filter((item) => !selectedHole(item)),
-      ...order.filter((l) => !groupPinned(l)).map(withMoons),
-      ...lone,
-    ];
-    const placed = placeLabels(items);
-    const boxes = placed.map((box) => {
-      const at = cam.screenToWorld(box.x, box.y);
-      return { id: box.id, x: at.x, y: at.y, w: box.w, h: box.h };
-    });
-    const labelOf = new Map(this.labels.map((l) => [l.body.placement.id, l]));
-    const picks: StructurePlatePick[] = [];
-    const pickOf = (block: StructureBlock, x: number, y: number, w: number, scale: number) => {
-      const pick = structurePick(block, cam, x, y, w, scale);
-      if (pick) picks.push(pick);
-    };
-    this.shown = placed.flatMap((box, i) => {
-      const label = box.id >= 0 ? labelOf.get(box.id) : undefined;
-      if (!label) return [];
       const scale = k * label.scale;
-      for (const block of label.blocks) pickOf(block, box.x, box.y, box.w, scale);
-      return [{ ...boxes[i], h: label.ownH * scale }];
-    });
-    this.structureLabels.forEach((l, i) => {
-      const box = placed.find((b) => b.id === structureSlot(i));
-      if (box) pickOf(l.block, box.x, box.y, box.w, k);
-    });
-    this.shownStructures = picks;
-    const size = cam.childScale(k);
-    this.structureLabels.forEach(({ holder }, i) => {
-      const box = boxes.find((b) => b.id === structureSlot(i));
-      holder.visible = box !== undefined;
-      if (!box) return;
-      holder.position.set(box.x, box.y);
-      holder.scale.set(size.x, size.y);
-    });
-    this.wormholeLabels.forEach(({ holder }, i) => {
-      const box = boxes.find((b) => b.id === wormholeSlot(i));
-      holder.visible = box !== undefined;
-      if (!box) return;
-      holder.position.set(box.x, box.y);
-      holder.scale.set(size.x, size.y);
-    });
-    const shown = new Map(this.shown.map((plate) => [plate.id, plate]));
-    for (const { body, holder, scale } of this.labels) {
-      const plate = shown.get(body.placement.id);
-      holder.visible = plate !== undefined;
-      if (!plate) continue;
-      const size = cam.childScale(k * scale);
-      holder.position.set(plate.x, plate.y);
-      holder.scale.set(size.x, size.y);
+      return { of: label, x: at.x, y: at.y, r, w: label.w * scale, h: label.h * scale };
+    };
+    const ofBody = (l: BodyLabel) => {
+      const { placement, look } = l.body;
+      return item(l, placement, drawnDisc(placement.disc, cam.scale, look) * cam.scale);
+    };
+    const withMoons = (l: BodyLabel) => ({ ...ofBody(l), moons: moonsOfLabel(l).map(ofBody) });
+    const holeReach = drawnWormhole(cam.scale) * cam.scale;
+    const ofHole = (l: WormholeLabel) => item(l, l.hole, holeReach);
+    const ofStructure = (l: StructureLabel) => {
+      const { structure } = l.block;
+      return item(l, drawnPoint(structure, cam.scale), structureReach(structure, cam));
+    };
+    const placed = placeLabels([
+      ...this.wormholeLabels.filter(selectedHole).map(ofHole),
+      ...heads.filter(groupPinned).map(withMoons),
+      ...this.wormholeLabels.filter((l) => !selectedHole(l)).map(ofHole),
+      ...heads.filter((l) => !groupPinned(l)).map(withMoons),
+      ...this.structureLabels.map(ofStructure),
+    ]);
+    this.stand(cam, k, placed);
+    this.notePicks(cam, k, placed);
+  }
+
+  /** Stands each label in its box of `placed` at plate scale `k`, and hides those with none. */
+  private stand(cam: Camera, k: number, placed: readonly LabelBox<ScenePlate>[]): void {
+    const boxOf = new Map(placed.map((box) => [box.of, box]));
+    for (const label of [...this.labels, ...this.structureLabels, ...this.wormholeLabels]) {
+      const box = boxOf.get(label);
+      label.holder.visible = box !== undefined;
+      if (!box) continue;
+      const at = cam.screenToWorld(box.x, box.y);
+      const size = cam.childScale(k * label.scale);
+      label.holder.position.set(at.x, at.y);
+      label.holder.scale.set(size.x, size.y);
     }
+  }
+
+  /** Keeps where each plate stands for picking: the bodies' own, and every structure's. */
+  private notePicks(cam: Camera, k: number, placed: readonly LabelBox<ScenePlate>[]): void {
+    const plates: PlatePick[] = [];
+    const onBodies: (StructurePlatePick | null)[] = [];
+    const alone: (StructurePlatePick | null)[] = [];
+    for (const { of: label, x, y, w } of placed) {
+      const scale = k * label.scale;
+      if ("body" in label) {
+        const at = cam.screenToWorld(x, y);
+        plates.push({ id: label.body.placement.id, x: at.x, y: at.y, w, h: label.ownH * scale });
+        for (const block of label.blocks) onBodies.push(structurePick(block, cam, x, y, w, scale));
+      } else if ("block" in label) {
+        alone.push(structurePick(label.block, cam, x, y, w, scale));
+      }
+    }
+    this.shown = plates;
+    this.shownStructures = [...onBodies, ...alone].filter((pick) => pick !== null);
   }
 
   destroy(): void {

@@ -146,13 +146,15 @@
   "details.removal.ask.remove_civilisation": "Remove {name} from the galaxy?",
   "details.removal.goes.planet": "The planet is removed from the save.",
   "details.removal.goes.moon": "The moon is removed from the save.",
+  "details.removal.goes.only_moon_colony": "The colony on its moon goes with it, with its pops, buildings, defence armies and any orbital rings.",
   "details.removal.goes.moon_colonies": {
-    "one": "The colony on 1 of its moons goes with it, with its pops, buildings, defence armies and any orbital rings.",
+    "one": "The colony on one of its moons goes with it, with its pops, buildings, defence armies and any orbital rings.",
     "other": "The colonies on {n} of its moons go with it, with their pops, buildings, defence armies and any orbital rings."
   },
   "details.removal.goes.colony": "Its colony goes with it: {parts}.",
+  "details.removal.goes.colony_and_only_moon": "Its colony goes with it: {parts}. The colony on its moon goes too.",
   "details.removal.goes.colony_and_moons": {
-    "one": "Its colony goes with it: {parts}. The colony on 1 of its moons goes too.",
+    "one": "Its colony goes with it: {parts}. The colony on one of its moons goes too.",
     "other": "Its colony goes with it: {parts}. The colonies on {n} of its moons go too."
   },
   "details.removal.goes.removed_colony": "It goes with {parts}. The planet stays, with no owner.",

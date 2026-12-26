@@ -1,14 +1,14 @@
 import { Container } from "pixi.js";
-import type { Pt } from "../../lib/geometry/pt";
 import { NO_PRECURSOR } from "../../lib/empires/precursors";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";
 import { RING_RADIUS } from "../../lib/visual/style";
 import type { Camera } from "../Camera";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
-import { DrawnPositions, type DrawnChange } from "../drawnPositions";
-import { RingBatches, type RingSpec } from "./highlights/RingBatch";
-import { markerScale, type MapLayer } from "./MapLayer";
+import type { DrawnChange, DrawnPositions } from "../drawnPositions";
+import type { RingSpec } from "./highlights/RingBatch";
+import type { MapLayer } from "./MapLayer";
+import { SystemRings } from "./SystemRings";
 
 const RING = { width: 2.5, alpha: 0.9 };
 const NONE_RING: RingSpec = {
@@ -53,22 +53,24 @@ function ringShare(scale: number): number {
 export class PrecursorRingsLayer implements MapLayer {
   readonly id = "precursorRings" as const;
   readonly container = new Container({ label: "rings" });
-  private readonly batches = new RingBatches(this.container, "precursor.");
+  private readonly rings: SystemRings;
   private ctx: RenderContext = EMPTY_CONTEXT;
-  private readonly scale = { x: 1, y: 1 };
 
-  constructor(private readonly drawn: DrawnPositions) {}
+  constructor(drawn: DrawnPositions) {
+    this.rings = new SystemRings(this.container, "precursor.", drawn);
+  }
 
   rebuild(ctx: RenderContext): void {
     const previous = this.ctx;
     this.ctx = ctx;
+    this.rings.rebuild(ctx);
     if (
       ctx.galaxy !== previous.galaxy ||
       ctx.systems !== previous.systems ||
       ctx.precursors !== previous.precursors ||
       ctx.hiddenPrecursors !== previous.hiddenPrecursors
     ) {
-      this.place();
+      this.rings.sync(this.wanted());
     }
   }
 
@@ -77,14 +79,13 @@ export class PrecursorRingsLayer implements MapLayer {
   }
 
   onViewport(cam: Camera): void {
-    cam.childScale(markerScale(cam.scale), this.scale);
-    this.batches.setScale(this.scale);
+    this.rings.onViewport(cam);
     this.container.alpha = ringShare(cam.scale);
     this.container.renderable = this.container.alpha > 0;
   }
 
-  onDrawn({ moved }: DrawnChange): void {
-    if (moved.size > 0) this.place();
+  onDrawn(change: DrawnChange): void {
+    this.rings.onDrawn(change);
   }
 
   setVisible(v: boolean): void {
@@ -92,41 +93,37 @@ export class PrecursorRingsLayer implements MapLayer {
   }
 
   destroy(): void {
-    this.batches.destroy();
+    this.rings.destroy();
     this.container.destroy({ children: true });
   }
 
-  /** The points each ring kind goes round, by batch key, with the spec it draws. */
-  private wanted(): Map<string, { spec: RingSpec; points: Pt[] }> {
+  /** The systems each kind of ring goes round. */
+  private wanted(): Map<string, { spec: RingSpec; systems: number[] }> {
     const { precursors, hiddenPrecursors: hidden, systems } = this.ctx;
-    const wanted = new Map<string, { spec: RingSpec; points: Pt[] }>();
+    const wanted = new Map<string, { spec: RingSpec; systems: number[] }>();
     if (precursors.legend.length === 0 && precursors.none === 0) return wanted;
     const colors = new Map(precursors.legend.map((region) => [region.key, region.index]));
-    const add = (key: string, spec: () => RingSpec, at: Pt) => {
+    const add = (key: string, spec: () => RingSpec, system: number) => {
       let entry = wanted.get(key);
       if (!entry) {
-        entry = { spec: spec(), points: [] };
+        entry = { spec: spec(), systems: [] };
         wanted.set(key, entry);
       }
-      entry.points.push(at);
+      entry.systems.push(system);
     };
     for (const system of systems.values()) {
       const keys = precursors.bySystem.get(system.id);
       if (!keys) {
-        if (!hidden.has(NO_PRECURSOR)) add("none", () => NONE_RING, this.drawn.at(system));
+        if (!hidden.has(NO_PRECURSOR)) add("none", () => NONE_RING, system.id);
         continue;
       }
       const shown = keys.filter((key) => !hidden.has(key));
       shown.forEach((key, slot) => {
         const color = precursorColor(colors.get(key) ?? 0);
         const batchKey = `${key}:${color}:${slot}/${shown.length}`;
-        add(batchKey, () => specOf(color, slot, shown.length), this.drawn.at(system));
+        add(batchKey, () => specOf(color, slot, shown.length), system.id);
       });
     }
     return wanted;
-  }
-
-  private place(): void {
-    this.batches.sync(this.wanted());
   }
 }

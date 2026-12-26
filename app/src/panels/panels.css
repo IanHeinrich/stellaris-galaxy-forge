@@ -968,6 +968,25 @@ button.link.snippet-more .tri {
   box-shadow: var(--shadow-pop);
 }
 
+/* A checkbox and its words as a row to press, as the windows' options are. */
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 7px 8px;
+  font-size: var(--text-note);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.check-row input {
+  flex: none;
+  margin: 2px 0 0;
+}
+
 /* An option of a listbox or a tile of a grid: raised while the arrows or the pointer are on it,
    ringed while its list has the keyboard, and in the accent while it is the one chosen. */
 .listbox-option {

@@ -25,8 +25,8 @@ If a save fails, the status bar says why until a save works. See
 
 When you close a file with unsaved changes, open another one or close
 Galaxy Forge, it asks whether to save your changes. "Save" writes them and
-goes on. If that save fails, or you cancel a question it asks, the file
-stays open with your changes. "Don't save" loses them, and Cancel leaves
+goes on. If that save fails, Galaxy Forge says why. The file then stays
+open with your changes, as it does if you cancel a question it asks. "Don't save" loses them, and Cancel leaves
 the file open.
 
 When your edits cause [issues](issues.md), Save asks "Save this map?"
@@ -143,9 +143,8 @@ its box until you untick it.
 ![Two backups of a save, the newer one with its "Never delete" box and the older one marked Original with its two edits listed](../images/safety/backups.png)
 
 The file you restored over becomes a backup itself, so you can restore it
-again. If the file is open with unsaved changes, those are lost, and
-Galaxy Forge says so before you confirm. Undo starts again from the
-restored file.
+again. If the file is open with unsaved changes, Galaxy Forge asks
+whether to save them first. Undo starts again from the restored file.
 
 If Stellaris is running, quit to the main menu or close it before you
 play the restored save. Stellaris can save over the file while it runs.

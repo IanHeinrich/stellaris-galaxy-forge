@@ -54,8 +54,6 @@ function useFlagRows(choices: FlagRow[] | null, target: FlagPickTarget): FlagPic
   const query = useFlagPickerStore((s) => s.query);
   const chip = useFlagPickerStore((s) => s.chip);
   const grouped = useFlagPickerStore((s) => s.grouped);
-  // The chips are drawn from the groups, so the list is drawn again once they land.
-  useFlagPickerStore((s) => s.groups);
   const defs = useGameDataStore((s) => s.precursors);
   const name = query.trim();
   const settled = useSettled(name, CHECK_DELAY_MS);
@@ -75,6 +73,12 @@ function useFlagRows(choices: FlagRow[] | null, target: FlagPickTarget): FlagPic
     const rows = flagPickRows(target.level, choices, at);
     return choices === null && rows.length === 0 ? null : rows;
   }, [choices, target.level, held, query, chip, regions, groups, freeRefusal]);
+}
+
+/** The chips, one to a group once the catalogue's are read. */
+function useFlagChips() {
+  const groups = useFlagPickerStore((s) => s.groups);
+  return useTextMemo(() => flagChips(valueOf(groups) ?? []), [groups]);
 }
 
 /** The line over a list cut short. */
@@ -161,7 +165,7 @@ export const FLAG_PICKER: FlagPickerKind = {
       needsGameData: "flags.picker.opener_needs_game_data",
     },
   },
-  chips: () => flagChips(valueOf(useFlagPickerStore.getState().groups) ?? []),
+  chips: useFlagChips,
   idPrefix: (target) => `flag-pick-${target.key}`,
   useIsOpen: (target) => useFlagPickerStore((s) => s.target?.key === target.key),
   open: (target) => useFlagPickerStore.getState().open(target),

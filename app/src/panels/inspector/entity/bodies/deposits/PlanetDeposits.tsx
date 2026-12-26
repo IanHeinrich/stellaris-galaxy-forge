@@ -104,7 +104,9 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
   const { features, blockers } = deposits;
   const totals = ready ? districtTotals([...features, ...blockers]) : [];
   const blocked = blockers.reduce((n, g) => n + g.count, 0);
-  const among = [...features, ...blockers].map(groupKey);
+  const among = [...features, ...blockers].flatMap((group) =>
+    Array.from({ length: group.count }, () => groupKey(group)),
+  );
   const list = (id: string, groups: readonly HeldDeposit[]) => (
     <InspectorList
       id={id}

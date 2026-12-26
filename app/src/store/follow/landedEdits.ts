@@ -1,6 +1,6 @@
 /** Which edits bring something to the inspector's page. */
 import { useDetailsStore } from "../detailsStore";
-import { askedHere } from "../editor/editorEdits";
+import { askedHere, replacesBodies } from "../editor/landing";
 import { useEditorStore } from "../editorStore";
 import { useInspectorStore } from "../inspectorStore";
 import { useLandedEdits } from "../pages/landedEditsStore";
@@ -63,6 +63,11 @@ export function followLandedEdits(): void {
   useEditorStore.subscribe((state, before) => {
     if (state.selection !== before.selection) follow();
     if (state.history !== before.history) {
+      if (askedHere() && replacesBodies()) {
+        awaited = null;
+        useLandedEdits.setState({ brought: 0 });
+        return;
+      }
       const { undo } = state.history;
       // An undo leaves fewer behind, and another document none.
       if (undo.length > 0 && undo.length >= before.history.undo.length) landed();

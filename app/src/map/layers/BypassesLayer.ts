@@ -1,4 +1,4 @@
-import { Circle, Container, type FederatedPointerEvent, Graphics } from "pixi.js";
+import { Circle, Container, Graphics } from "pixi.js";
 import type { BypassLink } from "../../generated/BypassLink";
 import { onTextChange, t, type MessageKey } from "../../lib/i18n";
 import type { Camera } from "../Camera";
@@ -9,12 +9,12 @@ import { badgeGeometry, badgeSide } from "../../lib/visual/specialStyle";
 import { WORMHOLE_COLOR } from "../../lib/visual/style";
 import { onTextures } from "../../lib/visual/textures";
 import { useLGateStore } from "../../store/galaxy/lgateStore";
-import { OwnedTooltip } from "../ownedTooltip";
 import { lgateOutcomeLine } from "../../lib/lgate";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
-import { DrawnPositions, type DrawnChange } from "../drawnPositions";
+import { DrawnPositions, movedAny, type DrawnChange } from "../drawnPositions";
 import { Badge, badgeTexture, otherSide, BADGE_RING_RADIUS } from "./badge";
 import { dashedLine } from "./dashes";
+import { answerHover, type Tip } from "./hoverMarks";
 import { markerScale, type MapLayer } from "./MapLayer";
 
 const WORMHOLE = { color: WORMHOLE_COLOR, alpha: 0.8, dash: 5, gap: 4 };
@@ -104,10 +104,6 @@ export class BypassesLayer implements MapLayer {
   private ringScale = 1;
   private tier = labelTier(0);
   private detailsShown = true;
-  private hovered: Badged | null = null;
-  private hoveredMarker: Marker | null = null;
-  private readonly badgeTip = new OwnedTooltip();
-  private readonly markerTip = new OwnedTooltip();
   private readonly unsubscribeText = onTextChange(() => this.placeBadges());
   private readonly unsubscribeTextures = onTextures((keys) => this.onTexturesLanded(keys));
 
@@ -131,10 +127,6 @@ export class BypassesLayer implements MapLayer {
     this.badgeLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.markers.length = 0;
     this.badges.length = 0;
-    this.hovered = null;
-    this.hoveredMarker = null;
-    this.badgeTip.hide();
-    this.markerTip.hide();
     this.wormholes = [];
     const slots = new Map<number, number>();
     for (const link of ctx.bypasses) {
@@ -179,10 +171,11 @@ export class BypassesLayer implements MapLayer {
   }
 
   onDrawn({ moved }: DrawnChange): void {
-    if (moved.size === 0) return;
-    this.placeMarkers();
-    this.placeBadges();
-    this.drawLines();
+    for (const { link, g } of this.markers) if (moved.has(link.system)) this.stand(g, link.system);
+    for (const { link, badge } of this.badges) {
+      if (moved.has(link.system)) this.stand(badge.root, link.system);
+    }
+    if (this.wormholes.some(({ a, b }) => movedAny(moved, [a, b]))) this.drawLines();
   }
 
   setVisible(v: boolean): void {
@@ -207,32 +200,29 @@ export class BypassesLayer implements MapLayer {
   }
 
   private placeMarkers(): void {
-    for (const { link, g } of this.markers) {
-      const s = this.systems.get(link.system);
-      g.visible = s !== undefined;
-      if (s) g.position.set(s.x, this.drawn.y(s));
-    }
+    for (const { link, g } of this.markers) this.stand(g, link.system);
+  }
+
+  /** Puts a marker or a badge where `system` draws; whether the document still holds it. */
+  private stand(mark: Container, system: number): boolean {
+    const s = this.systems.get(system);
+    mark.visible = s !== undefined;
+    if (s) this.drawn.stand(mark, s);
+    return s !== undefined;
   }
 
   private makeMarker(link: Marker): Graphics {
     const marker = new Graphics();
     drawMarker(marker, link.kind);
     marker.scale.set(this.scale.x, this.scale.y);
-    marker.eventMode = "static";
-    marker.cursor = "help";
     marker.hitArea = HIT;
-    marker.on("pointerover", (e: FederatedPointerEvent) => this.hoverMarker(link, e.global));
-    marker.on("pointerout", () => this.unhoverMarker(link));
+    answerHover(marker, { tip: () => this.markerTip(link) });
     this.markerLayer.addChild(marker);
     return marker;
   }
 
   private makeBadge(link: Badged): Badge {
-    const badge = new Badge(badgeGeometry(this.tier));
-    badge.onPlateHover(
-      (at) => this.hover(link, at),
-      () => this.unhover(link),
-    );
+    const badge = new Badge(badgeGeometry(this.tier), () => this.badgeTip(link));
     this.badgeLayer.addChild(badge.root);
     return badge;
   }
@@ -247,10 +237,7 @@ export class BypassesLayer implements MapLayer {
   private placeBadges(): void {
     const geo = badgeGeometry(this.tier);
     for (const { link, style, slot, badge } of this.badges) {
-      const s = this.systems.get(link.system);
-      badge.root.visible = s !== undefined;
-      if (!s) continue;
-      badge.root.position.set(s.x, this.drawn.y(s));
+      if (!this.stand(badge.root, link.system)) continue;
       badge.setScale(this.badgeScale, this.ringScale);
       badge.setLabel(geo, t(style.label));
       badge.setIcon(style.icon === null ? null : badgeTexture(style.icon), geo.icon, style.color);
@@ -259,48 +246,27 @@ export class BypassesLayer implements MapLayer {
     }
   }
 
-  private hover(link: Badged, at: { x: number; y: number }): void {
+  private badgeTip(link: Badged): Tip | null {
     const s = this.systems.get(link.system);
-    if (!s) return;
-    this.hovered = link;
+    if (!s) return null;
     const lines = [this.nodeName(s.name)];
     const lgate = this.lgate;
     if (link.type === "l_gate" && lgate && useLGateStore.getState().revealed) {
       lines.push(lgateOutcomeLine(lgate));
     }
-    this.badgeTip.show({
-      x: at.x,
-      y: at.y,
-      title: t(badgeStyle(link, this.bypassKinds).label),
-      lines,
-    });
+    return { title: t(badgeStyle(link, this.bypassKinds).label), lines };
   }
 
-  private unhover(link: Badged): void {
-    if (this.hovered !== link) return;
-    this.hovered = null;
-    this.badgeTip.hide();
-  }
-
-  private hoverMarker(link: Marker, at: { x: number; y: number }): void {
+  private markerTip(link: Marker): Tip | null {
     const s = this.systems.get(link.system);
-    if (!s) return;
-    this.hoveredMarker = link;
-    this.markerTip.show({
-      x: at.x,
-      y: at.y,
+    if (!s) return null;
+    return {
       title: bypassName(link.kind),
       lines:
         link.kind === "wormhole"
           ? [t("map.bypasses.wormhole_alone_note"), this.nodeName(s.name)]
           : [this.nodeName(s.name)],
-    });
-  }
-
-  private unhoverMarker(link: Marker): void {
-    if (this.hoveredMarker !== link) return;
-    this.hoveredMarker = null;
-    this.markerTip.hide();
+    };
   }
 
   private drawLines(): void {

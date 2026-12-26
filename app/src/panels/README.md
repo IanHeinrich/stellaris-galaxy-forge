@@ -1,15 +1,15 @@
 # `panels/`
 
 One folder per slice of the UI: `browser/` (the dock's lists), `browseDialog/`
-(the large browse dialog's frame: search, group tree, list and keys), `chrome/`
+(the frames of the large windows over the map), `chrome/`
 (the top bar, its menus, the dock frame, the status bar and the map's tool
 rail), `dialogs/` (what several dialogs are made of), `file/` (the launch and open screens), `initializers/` (the initializer
 browser's rows, detail pane and actions, in a browse dialog), `inspector/` (the
 right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip),
 `search/` (the palette), `specialPicker/` (the Special picker's rows, detail
-pane and actions, in a browse dialog), `starBuilder/` (the builder of a multi-star system,
-beside the right-clicked point) and `starPicker/` (every star class a shape can roll, in a
-browse dialog). A file more than one
+pane and actions, in a browse dialog), `starBuilder/` (the choices and the
+result of the builder of a multi-star system) and `starPicker/` (every star class
+a shape can roll, in a browse dialog). A file more than one
 folder uses sits at the root of `panels/`. `ScriptSnippet` there shows every
 piece of script text the app shows: the Initializer sections' groups and the
 Inspector's Source tab. `ChangeList` is the numbered list of edits in the Changes
@@ -18,9 +18,15 @@ title, body and foot of buttons (Cancel first, the primary action last) every
 dialog with a form uses; its rules (`.dialog*`, `button.primary`) are in
 `App.css`. `dialogs/QuestionDialog.tsx` is every question and notice: Cancel first with the focus, the
 yellow button last. `overlays/AskedDialog` shows what `store/questionStore` asks in one.
+`dialogs/focusBack.ts` gives the focus back to what opened a dialog as it closes.
 `dialogs/ProgressBar.tsx` is the one progress bar, `dialogs/folders.ts` picks the install and the mods and saves
 folder, and `overlays/usePlacedBeside.ts` places a menu, a submenu or a card in the window beside what
-opened it. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
+opened it. `browseDialog/WindowFrame` is the frame of
+every large window over the map: it alone says where one sits and what the keyboard does in it.
+`BrowseDialog` there is the browser, with a search, groups, a list and a detail pane, `KindBrowser` that
+browser for any `PickerKind`, `BuilderDialog` the builder, with its choices on the left and the
+result on the right, and `WindowFoot` the foot of a window that does one thing. `useBeside` places
+a window beside a point of the map. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
 `gridStep`) and `scrollParents.ts` the walk up to the boxes that scroll.
 `inspector/HoverCard.tsx` is the Inspector's hover card and
 `inspector/useHoverCard.ts` its wiring.
@@ -28,10 +34,11 @@ opened it. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
 puts a message in the place of an area, and `overlays/overlayList.ts` lists every dialog, menu and
 tooltip over the map with what closes it when it fails.
 `panels.css` holds `.pop-surface`, the surface every popover wears, and
-`.listbox-option`, the states an option or tile of a listbox shows.
+`.listbox-option`, the states an option or tile of a listbox shows, and `.check-row`, a checkbox
+and its words as a row to press.
 The root also holds `useBodyName` (the names a body shows), `useAddSystemPreview`
 (the spawn buffer drawn while a spot is offered for a new system), `useNewSystemPreview` (what
-the Special picker and the builder would add, drawn on the map), `StarDiagram` (a layout's stars
+the Special picker and the star picker would add, drawn on the map), `StarDiagram` (a layout's stars
 alone, each with its art), `StarPickers` (a star slot and the map icon picker), `useStarClassItems`
 (a star class picker's rows), `initializerEntry`
 (opening the initializer browser), `paintMod` (opening the Workshop pages),
@@ -114,15 +121,18 @@ items, a key for each and what draws one, and may give a limit, a filter, groups
 button. It shows 8 rows (`TALL_LIST_LIMIT`, 5, for tall ones) and a button for the rest, and the
 filter from 10. A group has its own heading and button, and can start folded.
 
+`useKeptScroll` opens each page at its top, and Back returns to where the page was.
 `usePageFold` keeps what was opened, by page and list, through edits and the pages opened from it.
 Another document starts folded.
 
 A row an edit adds is shown past the limit and scrolled to. `store/follow/landedEdits.ts`
 says which rows those are: the ones that come as an edit made on this page and selection lands, or
 with an answer it had read again. A redo counts as an edit. Rows that come with a selection, a first
-read, a reload or an undo are not added ones. This goes by a row's key, so a key is the row's id and
-not its place in the list. Lists a row can move between as more is read of it, as a new blocker
-does, are each given the keys of all of them in `among`. A list that can gain its first row stays up
+read, a reload or an undo are not added ones, and nor are the bodies of a new initializer or of a
+system rolled again: the list starts afresh. This goes by a row's key, so a key is the row's id and
+not its place in the list. `among` lists the keys where a row stands for several things, once for
+each, so that another copy of a deposit counts. It also takes the keys of every list a row can move
+between as more is read of it, as a new blocker does. A list that can gain its first row stays up
 while it is empty, with `empty` in its place.
 
 `inspector/oneList.test.ts` fails on another list that cuts its rows short or has a filter of its

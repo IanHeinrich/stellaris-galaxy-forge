@@ -83,7 +83,8 @@ export function defaultStage(
  * The stage the dialog has selected among the megastructures `visible` through the filter: the
  * one `picked`, else the one it opens on, when visible; else the first visible megastructure's
  * opening stage. Null when the filter hides every megastructure, so Add and Enter act only on a
- * stage the player can see.
+ * stage the player can see, and when `entries` no longer has the one picked, so a reload that
+ * loses it picks no other.
  */
 export function selectedStage(
   entries: readonly MegastructureEntry[],
@@ -92,6 +93,7 @@ export function selectedStage(
   spot: MegastructureSpot,
   last: string | null,
 ): { entry: MegastructureEntry; chain: MegastructureChain; stage: MegastructureStage } | null {
+  if (picked !== null && findStage(entries, picked) === null) return null;
   return (
     findStage(visible, picked ?? defaultStage(entries, spot, last)) ??
     findStage(visible, defaultStage(visible, spot, null))
