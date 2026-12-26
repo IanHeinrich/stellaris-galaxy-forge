@@ -4,7 +4,6 @@ import { empireFlagKey } from "../../../../lib/details/fleets";
 import { governmentLabel } from "../../../../lib/empires/government";
 import { readableKey, templateName } from "../../../../lib/names";
 import { valueOf } from "../../../../lib/read";
-import { applyOp } from "../../../../store/editor/editorEdits";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
@@ -12,15 +11,16 @@ import { useT } from "../../../../store/app/languageStore";
 import { openSystem } from "../../../../store/commands";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
-import { EditBlock, EditKey, EditRow, TextField } from "../../../EditField";
+import { EditKey } from "../../../EditField";
 import { ReadLine } from "../../../ReadLine";
 import { useNamed } from "../../../useNamed";
 import { useOwnerCss } from "../../ownerCss";
 import { Icon } from "../../../parts";
+import { FoldBlock } from "../../FoldBlock";
 import { PageHead } from "../../PageHead";
-import { BlockTitle, LinkRow, Properties, PropertyRow } from "../../parts";
+import { Dotted, LinkRow, Properties, PropertyRow } from "../../parts";
 import { EntityView } from "../EntityView";
-import { FlagFields, MapColorFields } from "./EmpireFlagBlock";
+import { EditLook, LookFields } from "./EmpireLook";
 import { GovernmentBlock } from "./GovernmentBlock";
 import { LeadersBlock } from "../leaders/LeadersBlock";
 import { MapKnowledgeBlock } from "./MapKnowledgeBlock";
@@ -29,29 +29,6 @@ import { PrecursorBlock } from "./PrecursorBlock";
 import { SpeciesBlock } from "../leaders/SpeciesBlock";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
 import "../entity.css";
-
-/** A save empire's name, as the game shows it: what the player types is written as it stands. */
-function NameFields({ country }: { country: CountryNode }) {
-  const t = useT();
-  const shown = templateName(country);
-  const rename = (typed: string) => {
-    const name = typed.trim();
-    if (name !== "" && name !== shown) applyOp({ type: "RenameEmpire", country: country.id, name });
-  };
-  return (
-    <EditBlock title={t("entity.country.empire")}>
-      <EditRow label={t("core.field.name")}>
-        <TextField
-          kind="text"
-          label={t("entity.country.empire_name")}
-          title={t("entity.country.empire_name_hint")}
-          value={shown}
-          onCommit={rename}
-        />
-      </EditRow>
-    </EditBlock>
-  );
-}
 
 /** A pre-FTL civilisation's age, as the game names it. */
 function Age({ age }: { age: string }) {
@@ -92,28 +69,55 @@ function About({ country }: { country: CountryNode }) {
   const editsAge = useCanEdit("pre_ftl_ages");
   const capital = country.capital_system;
   return (
-    <>
-      <BlockTitle>{t("entity.common.about")}</BlockTitle>
-      <Properties>
-        {capital === null ? (
-          <PropertyRow label={t("entity.country.capital")}>{t("entity.country.none")}</PropertyRow>
-        ) : (
-          <LinkRow
-            label={t("entity.country.capital")}
-            title={t("entity.country.select_capital")}
-            onOpen={() => openSystem(capital)}
-          >
-            {systemName(capital)}
-          </LinkRow>
-        )}
-        <PropertyRow label={t("entity.country.systems")}>
-          {t("counts.system", { n: country.system_count })}
-        </PropertyRow>
-        {country.preftl_age !== undefined && !editsAge && <Age age={country.preftl_age} />}
-        <Origin id={country.id} />
-      </Properties>
-    </>
+    <FoldBlock
+      id="country.about"
+      title={t("entity.common.about")}
+      tail={
+        capital === null
+          ? undefined
+          : t("entity.country.capital_named", { name: systemName(capital) })
+      }
+      folded
+    >
+      <div className="edit-wide">
+        <Properties>
+          {capital === null ? (
+            <PropertyRow label={t("entity.country.capital")}>
+              {t("entity.country.none")}
+            </PropertyRow>
+          ) : (
+            <LinkRow
+              label={t("entity.country.capital")}
+              title={t("entity.country.select_capital")}
+              onOpen={() => openSystem(capital)}
+            >
+              {systemName(capital)}
+            </LinkRow>
+          )}
+          <PropertyRow label={t("entity.country.systems")}>
+            {t("counts.system", { n: country.system_count })}
+          </PropertyRow>
+          {country.preftl_age !== undefined && !editsAge && <Age age={country.preftl_age} />}
+          <Origin id={country.id} />
+        </Properties>
+      </div>
+    </FoldBlock>
   );
+}
+
+/** What stands beside an empire's flag: how many systems it has, its authority and its id. */
+function Facts({ country }: { country: CountryNode }) {
+  const t = useT();
+  const authority = valueOf(usePage("government", country.id))?.held.authority ?? null;
+  const def = useGameDataStore((s) =>
+    authority === null ? undefined : s.authorities.get(authority),
+  );
+  const parts = [
+    t("counts.system", { n: country.system_count }),
+    ...(authority === null ? [] : [def?.name ?? governmentLabel(authority)]),
+    <span className="mono">#{country.id}</span>,
+  ];
+  return <Dotted parts={parts} />;
 }
 
 /** A save empire's own page: what can be edited first, then what it is. */
@@ -123,30 +127,31 @@ function EmpireOverview({ country }: { country: CountryNode }) {
   return (
     <>
       <PageHead
-        className="ins-country-head"
-        icon={
-          <Icon
-            className="ins-emblem"
-            keys={flag === null ? [] : [flag]}
-            style={{ background: color }}
-          />
-        }
+        picture={{
+          art: (
+            <Icon
+              className="ins-flag"
+              keys={flag === null ? [] : [flag]}
+              style={{ background: color }}
+            />
+          ),
+          foot: <EditLook />,
+        }}
         name={templateName(country)}
-        id={country.id}
+        sub={<Facts country={country} />}
       />
-      <NameFields country={country} />
+      <LookFields country={country} />
       <PreFtlBlock country={country} />
       <StoredResourcesBlock key={country.id} country={country.id} />
       <LeadersBlock key={`leaders:${country.id}`} country={country.id} />
       <SpeciesBlock key={`species:${country.id}`} country={country.id} />
       <GovernmentBlock country={country.id} />
       <PrecursorBlock country={country} />
-      <FlagFields country={country} />
-      <MapColorFields country={country} />
       <FlagsBlock
         holder={{ kind: "country", country: country.id }}
         flags={country.flags}
         system={null}
+        section="country.flags"
       />
       <MapKnowledgeBlock country={country.id} />
       <About country={country} />

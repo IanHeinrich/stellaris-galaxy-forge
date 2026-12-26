@@ -28,11 +28,13 @@ import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { drawnBy, drawnButton, drawnField } from "../../../../test/drawn";
+import { shown } from "../../../../test/elements";
 import { mockedIpc } from "../../../../test/ipc";
 import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
 import { PickerField } from "../../../EditField";
 import { PrecursorRegionsBlock } from "../../flags/PrecursorRegionsBlock";
+import { openPageFold } from "../../usePageFold";
 import { CountryView } from "./CountryView";
 import { ready } from "../../../../lib/read";
 
@@ -114,6 +116,7 @@ function page(read: EmpirePrecursors): string {
     stack: [{ ref: { kind: "system", id: 1 }, label: "Alpha Centauri" }, PAGE],
     tab: "overview",
   });
+  openPageFold("country.precursors");
   return drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
 }
 
@@ -140,14 +143,10 @@ describe("the empire page's Precursors block", () => {
     expect(useEmpirePrecursorStore.getState().unread).toBeNull();
   });
 
-  it("shows None and Add precursor, first after the name, listing the regions with the refused disabled", () => {
+  it("shows None and Add precursor, before the script flags, listing the regions with the refused disabled", () => {
     const html = page(readAs([]));
-    expect(html).toContain("None");
+    expect(shown(html)).toMatch(/▾ Precursors None .*▸ Script flags/);
     expect(html).toContain('aria-label="Add precursor: Choose a precursor"');
-    expect(html.indexOf('aria-label="Precursors"')).toBeLessThan(html.indexOf('aria-label="Flag"'));
-    expect(html.indexOf('aria-label="Empire"')).toBeLessThan(
-      html.indexOf('aria-label="Precursors"'),
-    );
     const field = drawnField(PickerField, "Add precursor");
     expect(field.items.map((item) => [item.label, item.disabledReason])).toEqual([
       ["Vultaum", undefined],
@@ -206,6 +205,16 @@ describe("the empire page's Precursors block", () => {
     expect(html).not.toContain("No Vultaum systems");
   });
 
+  it("starts folded, saying which it has", () => {
+    useEmpirePrecursorStore.setState({
+      read: readAs([given("precursor_5"), given("precursor_1")]),
+      stale: false,
+    });
+    useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
+    const text = shown(renderToStaticMarkup(<CountryView entry={PAGE} />));
+    expect(text).toContain("▸ Precursors Cybrex, Vultaum ▸ Script flags");
+  });
+
   it("shows each held precursor's colour before its name", () => {
     const html = page(readAs([given("precursor_5")]));
     expect(html).toMatch(/class="precursor-held-name"><span class="swatch"[^>]*><\/span>Cybrex/);
@@ -235,7 +244,7 @@ describe("the empire page's Precursors block", () => {
 
   it("is not offered for an AI empire", () => {
     const html = page(readAs([], EMPIRE.id + 1));
-    expect(html).not.toContain('aria-label="Precursors"');
+    expect(html).not.toContain("Precursors");
   });
 
   it("waits on one click for a precursor a link chose", async () => {

@@ -287,6 +287,10 @@
     "one": "{n} station",
     "other": "{n} stations"
   },
+  "counts.subspecies": {
+    "one": "{n} subspecies",
+    "other": "{n} subspecies"
+  },
   "counts.system": {
     "one": "{n} system",
     "other": "{n} systems"

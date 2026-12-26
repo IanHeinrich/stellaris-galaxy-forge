@@ -31,8 +31,8 @@ export interface PrecursorFocus {
   system: number | null;
   /** The planet the player picked for `chosen`; null until one is picked. */
   body: number | null;
-  /** Bumped on every request, so a second click on the same link scrolls the block again. */
-  nonce: number;
+  /** Whether the block has yet to open and scroll into view for a link, which it does once. */
+  arriving: boolean;
 }
 
 /** A change sent and not yet read back, which the block shows in place of the stale read. */
@@ -86,6 +86,8 @@ export interface EmpirePrecursorState {
   openBlock(country: number, label: string, chosen?: string | null, system?: number | null): void;
   /** Holds precursor `precursor`, chosen in country `country`'s block, until a planet is confirmed. */
   wait(country: number, precursor: string): void;
+  /** Notes that the block has opened and scrolled into view for the link. */
+  arrive(): void;
   /** Picks planet `body` for the precursor waiting. */
   pickPlanet(body: number): void;
   /** Forgets the request once the block has shown it, or the player has answered it. */
@@ -165,12 +167,18 @@ export const useEmpirePrecursorStore = create<EmpirePrecursorState>((set, get) =
 
   openBlock(country, label, chosen = null, system = null) {
     useInspectorStore.getState().openPage({ ref: { kind: "country", id: country }, label });
-    set({ focus: { country, chosen, system, body: null, nonce: (get().focus?.nonce ?? 0) + 1 } });
+    set({ focus: { country, chosen, system, body: null, arriving: true } });
   },
 
   wait(country, precursor) {
-    const nonce = get().focus?.nonce ?? 0;
-    set({ focus: { country, chosen: precursor, system: null, body: null, nonce } });
+    set({
+      focus: { country, chosen: precursor, system: null, body: null, arriving: false },
+    });
+  },
+
+  arrive() {
+    const { focus } = get();
+    if (focus !== null) set({ focus: { ...focus, arriving: false } });
   },
 
   pickPlanet(body) {

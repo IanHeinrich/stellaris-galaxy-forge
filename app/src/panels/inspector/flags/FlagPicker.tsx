@@ -32,6 +32,7 @@ import type { CardItem } from "../HoverCard";
 import type { PickerItem } from "../entity/picker/PickerMenu";
 import type { PickerKind, PickerRead } from "../entity/picker/EntityPicker";
 import { useTextMemo } from "../../../store/app/languageStore";
+import "./flags.css";
 
 /** How long the search rests on a name before the core is asked whether it takes it. */
 const CHECK_DELAY_MS = 150;

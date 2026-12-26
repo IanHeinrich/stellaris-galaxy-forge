@@ -12,10 +12,11 @@ the top of one of its systems.
 
 ## Rename an empire
 
-Type a new name in the Name field at the top of an empire's page.
-Renaming your own empire also renames the save on the load game screen.
+Click Edit name, flag and colours at the top of an empire's page and type a
+new name. Renaming your own empire also renames the save on the load game
+screen.
 
-![An empire's page, with its Name, Flag and Map colours sections](../images/edit/empire-page.png)
+![An empire's page, with its flag, stored resources, leaders and species](../images/edit/empire-page.png)
 
 ## Change stored resources
 
@@ -40,7 +41,8 @@ their pages don't have this section.
 ## Leaders
 
 The Leaders section of an empire's page lists its ruler, its council, its
-other leaders and its envoys. Click a leader to open their page, then type
+other leaders and its envoys. Renowned and legendary leaders have the same
+coloured stripe as in the game. Click a leader to open their page, then type
 a new name, level or age, or change their traits. The page also shows where
 they are posted and when they were hired.
 
@@ -169,8 +171,14 @@ number of them, and puts the number right within a day of loading the save.
 ## Species traits
 
 The Species section of an empire's page lists the species of its pops, with
-the founder species first. Click a species to open its page. A species' name
-in the Pops row of a colony opens it too.
+the founder species first. A species and its subspecies share a row. Click
+it to see the traits each subspecies gained in green and the ones it lost in
+red. Subspecies with the same name and traits share a row too, which opens
+to list each one. To find the species with a trait, type the trait in the
+filter.
+
+Click a species to open its page. A species' name in the Pops row of a
+colony opens it too.
 
 To remove a trait, click the ✕ beside it. To add one, click Add trait. Each
 row shows the trait points it costs or gives. Select a trait to see what it
@@ -182,8 +190,8 @@ Organic or Machine Unit.
 
 Every pop of the species changes, in every empire that has it. The page
 lists those empires, and says so when there is more than one. Subspecies,
-the other versions of a species, keep their own traits. The page links to
-each subspecies that has pops under Other versions.
+the other versions of a species, keep their own traits. Other versions lists
+each one that has pops, with the traits it gained and lost.
 
 A note under a trait tells you when the game doesn't offer it with another
 trait the species has, or when the species has more than one climate
@@ -234,17 +242,18 @@ hive mind or machine intelligence, or stop being one.
 
 ## Change an empire's flag
 
-In the Flag section of an empire's page, pick its emblem, its
-background, and its primary and secondary colours. For your own empire,
-the load game screen shows the new flag too.
+Click Edit name, flag and colours at the top of an empire's page. Pick its
+emblem, its background, and its primary and secondary colours. For your own
+empire, the load game screen shows the new flag too.
 
 ![The Emblem list open on an empire's page, showing the emblems of one category](../images/edit/emblem-picker.png)
 
 ## Change an empire's map colours
 
-In a save from Stellaris 4.5 or later, tick "Independent map colour" on
-the empire's page to pick separate border and fill colours. Untick it to
-use the flag's primary and secondary colours.
+In a save from Stellaris 4.5 or later, click Edit name, flag and colours at
+the top of an empire's page. Tick "Independent map colour" to pick separate
+border and fill colours. Untick it to use the flag's primary and secondary
+colours.
 
 ## Give a system to another empire
 
@@ -303,8 +312,8 @@ is the same as when you [give one away](#give-a-system-to-another-empire).
 
 ## Survey or reveal the galaxy for an empire
 
-The Map knowledge block shows how many systems the empire knows and how
-many bodies it has surveyed. See
+Open the Map knowledge section to see how many systems the empire knows and
+how many bodies it has surveyed. See
 [Surveys and map knowledge](surveys.md).
 
 ## Change a pre-FTL civilisation's age

@@ -1,0 +1,255 @@
+/* A planet page's Look row: what is set, then the button. */
+.look-set {
+  overflow-wrap: anywhere;
+}
+
+.edit-cell > .look-edit {
+  flex: none;
+}
+
+/* The look window's panes each scroll by themselves, side by side, and fill the choices' side. */
+.look-window .builder-choices {
+  overflow: hidden;
+}
+
+.look-window .builder-flow {
+  height: 100%;
+  columns: auto;
+}
+
+.look-panes {
+  height: 100%;
+  container-type: inline-size;
+}
+
+.look-panes-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.look-row {
+  flex: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-height: 0;
+}
+
+.look-only {
+  margin: 0;
+  font-size: var(--text-note);
+}
+
+.look-pane {
+  min-width: 0;
+  min-height: 0;
+}
+
+.look-pane > .builder-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  margin: 0;
+}
+
+/* The heading holds the chosen one's name, so it reads as written. */
+.look-pane > .builder-choice > h2 {
+  margin: 0;
+  font-size: var(--text-note);
+  text-transform: none;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.look-pane .filter-input {
+  flex: none;
+  margin: 0;
+}
+
+.look-note:empty {
+  display: none;
+}
+
+.look-list {
+  flex: 1;
+  min-height: 0;
+  padding: 2px;
+  overflow-y: auto;
+}
+
+.look-list:focus-visible {
+  outline: 1px solid var(--accent-dim);
+  outline-offset: -1px;
+}
+
+.look-group {
+  margin: 8px 0 4px;
+  font-size: var(--text-fine);
+}
+
+.look-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--look-tile), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.look-models {
+  --look-tile: 78px;
+}
+
+.look-landscapes {
+  --look-tile: 104px;
+}
+
+.look-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.look-thumb {
+  width: 64px;
+  height: 64px;
+}
+
+.look-landscapes .look-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+}
+
+.look-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.look-caption {
+  max-width: 100%;
+  font-size: var(--text-fine);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Too narrow for two panes: one column that scrolls as a whole. */
+@container (max-width: 400px) {
+  .look-panes-inner {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .look-row {
+    display: block;
+  }
+
+  .look-pane {
+    margin-top: 14px;
+  }
+
+  .look-pane > .builder-choice {
+    height: auto;
+  }
+
+  .look-list {
+    overflow: visible;
+  }
+}
+
+/* Both pictures stay in view: they give way as the window gets shorter. */
+.look-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+}
+
+.look-planet,
+.look-landscape {
+  position: relative;
+  flex: 0 1 auto;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.look-planet {
+  min-height: 120px;
+  aspect-ratio: 5 / 4;
+}
+
+.look-landscape {
+  min-height: 80px;
+  aspect-ratio: 2 / 1;
+}
+
+.look-planet.none,
+.look-landscape.none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.look-planet img,
+.look-landscape img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* About the size of the planet in a picture with room for a ring. */
+.look-planet:not(.framed) img,
+.look-ring {
+  position: absolute;
+  inset: 20%;
+  width: 60%;
+  height: 60%;
+}
+
+/* Reaches past its own box, which is the planet's. */
+.look-ring {
+  overflow: visible;
+  fill: rgb(216 198 160 / 18%);
+}
+
+/* The picture is as tall as a ring is wide, and a ring leaves its top and bottom empty. */
+.look-planet.framed img {
+  top: -12.5%;
+  height: 125%;
+}
+
+.look-under {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.look-under label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}

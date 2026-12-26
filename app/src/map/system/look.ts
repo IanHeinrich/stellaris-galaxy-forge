@@ -2,8 +2,9 @@
  * How the system view draws a class, read from its key once the scene has resolved which class a
  * body is. The layers draw from what this gives and never from a key.
  */
+import type { PlanetClassView } from "../../generated/PlanetClassView";
 import type { StarClassView } from "../../generated/StarClassView";
-import { planetTint, shatteredDiscKey } from "../../lib/details/icons";
+import { PLANET_ICON_KEYS, planetTint, shatteredDiscKey } from "../../lib/details/icons";
 import { starFlare, starGlyph, type StarFlare } from "../../lib/visual/starGlyphs";
 
 export const ICY_TINT = 0xbfd9ee;
@@ -38,7 +39,7 @@ export interface BodyLook {
   readonly tint: number;
   /**
    * Texture keys for its surface baked as a disc, the first that renders drawn: its model's, then
-   * its class's. None for a black hole, a draw or an irregular body.
+   * its class's. None for a black hole, a draw or an irregular body that names no model.
    */
   readonly surfaceKeys: readonly string[];
   /** Drawn black with its swirl behind it, where every other star shines. */
@@ -101,6 +102,8 @@ export interface LookOf {
   readonly hidden?: boolean;
   /** Its class is an asteroid, as the install's class says. */
   readonly asteroid?: boolean;
+  /** Which of its class's numbered models it has, from 0. */
+  readonly variant?: number;
   /** The model the save names for it. */
   readonly model?: string | null;
   /** What breaks a shattered class apart: the planet's id. */
@@ -114,9 +117,10 @@ export interface LookOf {
 /**
  * How a body of `planetClass` is drawn: a star as `starClass`, a body whose class is left to a
  * draw with no surface of its own, and a `flat` or `hidden` class or an asteroid from its icon
- * alone. A planet whose save names a `model` shows that model's surface where the install has
- * one, else its class's. A class the install draws broken apart shows its shattered disc, broken as
- * `shatterSeed`, the planet's id, says, so each planet breaks its own way and always the same way.
+ * alone. A planet whose save names a `model` shows that model's surface whatever its class, and its
+ * class's where the install has none for it, unless a `bodyModel` is drawn in place of its disc. A
+ * class the install draws broken apart shows its shattered disc, broken as `shatterSeed`, the
+ * planet's id, says, so each planet breaks its own way and always the same way.
  */
 export function bodyLook({
   planetClass,
@@ -126,6 +130,7 @@ export function bodyLook({
   flat = false,
   hidden = false,
   asteroid = false,
+  variant = 0,
   model = null,
   shatterSeed = null,
   bodyModel = null,
@@ -133,30 +138,83 @@ export function bodyLook({
 }: LookOf): BodyLook {
   const blackHole = starClass !== null && starGlyph(starClass, starClasses).ring;
   const luminous = /astral_scar/.test(planetClass);
-  const flatArt = (flat || hidden) && starClass === null && !drawn && !luminous;
-  const irregular = asteroid || luminous || flatArt;
-  const baked = !blackHole && !drawn && !irregular;
+  const planet = starClass === null && !drawn;
+  const flatClass = (flat || hidden) && planet && !luminous;
+  const shownModel = planet ? bodyModel : null;
+  // A planet that names a model is drawn as that model is, not as its class.
+  const replaced = planet && model !== null && shownModel === null;
+  const baked = !blackHole && !drawn && !asteroid && !luminous && !flatClass;
+  const seed = planet && baked ? shatterSeed : null;
   const kind = starClass !== null ? "star_disc" : "planet_disc";
-  const seed = starClass === null && baked ? shatterSeed : null;
-  const shattered = seed !== null;
-  const modelKeys = model !== null && starClass === null ? [`planet_model:${model}`] : [];
-  const shownModel = starClass === null && !drawn ? bodyModel : null;
-  const keys =
-    seed !== null
-      ? [shatteredDiscKey(planetClass, seed)]
-      : [...modelKeys, `${kind}:${planetClass}`];
+  const numbered = planet && variant > 0 ? `:model${variant + 1}` : "";
+  const classKey =
+    seed !== null ? shatteredDiscKey(planetClass, seed) : `${kind}:${planetClass}${numbered}`;
+  const flatArt = flatClass && !replaced;
   return {
     tint: classTint(planetClass, starClass, starClasses),
-    surfaceKeys: baked ? keys : [],
+    surfaceKeys: [...(replaced ? [`planet_model:${model}`] : []), ...(baked ? [classKey] : [])],
     blackHole,
     flare: starClass !== null ? starFlare(starClass) : null,
-    irregular,
+    irregular: !replaced && (asteroid || luminous || flatClass),
     flat: flatArt,
-    shattered,
+    shattered: seed !== null && !replaced,
     luminous,
     gloss: !/gas_giant/.test(planetClass),
     glaze: ASTEROID_GLAZES.find(([pattern]) => pattern.test(planetClass))?.[1] ?? null,
     model: shownModel,
     waitsForModel: shownModel !== null && segment,
   };
+}
+
+/** What a planet's record says of its look, besides its class. */
+export interface PlanetOf {
+  /** Its id, which a shattered class breaks by. */
+  readonly id: number | null;
+  /** Its `entity`: which of its class's numbered models it has, from 0. */
+  readonly entity: number;
+  /** The model its save names for it; null for its class's. */
+  readonly model: string | null;
+  /** The texture key of the model drawn in place of its disc; null for a body drawn as a disc. */
+  readonly bodyModel: string | null;
+  /** Its class is left to a draw. */
+  readonly drawn?: boolean;
+}
+
+/**
+ * How a planet of `planetClass`, which the install has as `view`, is drawn, in the system view and
+ * wherever else it is pictured. An `entity` past the class's models, as a class change can leave,
+ * is drawn as the first.
+ */
+export function planetLook(
+  planetClass: string,
+  view: PlanetClassView | undefined,
+  { id, entity, model, bodyModel, drawn = false }: PlanetOf,
+): BodyLook {
+  return bodyLook({
+    planetClass,
+    starClass: null,
+    drawn,
+    flat: view?.flat_art === true,
+    hidden: view?.hidden_model === true,
+    asteroid: view?.asteroid === true,
+    variant: entity < (view?.models ?? 0) ? entity : 0,
+    model,
+    shatterSeed: view?.shattered === true ? id : null,
+    bodyModel,
+    segment: view?.ringworld === true,
+  });
+}
+
+/**
+ * The texture keys of a planet class's icon, small and for a body drawn large, the first that
+ * renders drawn. A class whose model draws nothing has the planet marker behind its own.
+ */
+export function planetIconKeys(view: PlanetClassView | undefined): {
+  small: readonly string[];
+  large: readonly string[];
+} {
+  const sprite = view?.icon_sprite ? [`sprite:${view.icon_sprite}`] : [];
+  const small = view?.hidden_model === true ? [...sprite, ...PLANET_ICON_KEYS] : sprite;
+  const large = view?.icon_large_sprite ? [`sprite:${view.icon_large_sprite}`, ...small] : small;
+  return { small, large };
 }

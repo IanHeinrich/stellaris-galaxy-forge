@@ -75,7 +75,7 @@ function NameRow({ read, spawn, noun }: { read: BodyRead; spawn: BodySpawn; noun
   );
 }
 
-/** The Model row of a model the initializer names: its name as the save's Model field shows it, its key in the card. */
+/** The Model row of a model the initializer names: its name as a save planet's Look row shows it, its key in the card. */
 function ModelRow({ entity }: { entity: string }) {
   const t = useT();
   const models = valueOf(useShownRegistry("planetModels"));

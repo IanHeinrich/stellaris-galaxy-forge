@@ -25,6 +25,7 @@ import { useTraitPickerStore } from "../../../../store/leaders/traitPickerStore"
 import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
 import {
   gameDataSummary,
+  leaderTierView,
   leaderTraitView as trait,
   leaderView,
   name,
@@ -132,14 +133,8 @@ const GAME_DATA = {
   ),
   leaderTraits: new Map(TRAITS.map((view) => [view.key, view])),
   leaderTiers: [
-    { key: "leader_tier_default", name: "Common", tier: 1, bar: "leader_tier:none", mark: null },
-    {
-      key: "leader_tier_renowned",
-      name: "Renowned Paragon",
-      tier: 2,
-      bar: "leader_tier:renowned",
-      mark: null,
-    },
+    leaderTierView("default", 1, { name: "Common" }),
+    leaderTierView("renowned", 2, { color: "#a382ff" }),
   ],
   councilPositions: new Map([
     [
@@ -232,7 +227,7 @@ const nameField = () => {
   return props;
 };
 const block = (html: string) =>
-  shown(html.slice(html.indexOf('aria-label="Leaders'), html.indexOf('aria-label="Flag"')));
+  shown(html.slice(html.indexOf("Leaders · "), html.indexOf("Script flags")));
 const top = () => useInspectorStore.getState().stack.at(-1)?.ref;
 
 beforeEach(async () => {
@@ -245,14 +240,14 @@ beforeEach(async () => {
 });
 
 describe("an empire's Leaders block", () => {
-  it("lists them in the order read, each a link with their role, level and age", async () => {
+  it("lists them in the order read, each a link with their class, role, traits and level", async () => {
     await reads(LEADERS);
     const text = block(empirePage());
 
     expect(text).toMatch(
-      /^.*Leaders · 3 Linntyla Ruler Level 2 · age 34 Haghonon Head of Research/,
+      /^Leaders · 3 Linntyla Official · Ruler Level 2 Haghonon Renowned Scientist · Head of Research/,
     );
-    expect(text).toContain("Level 7 · age 43");
+    expect(text).toContain("Level 7");
     expect(text).toContain("▸ Envoys 1");
     expect(text).not.toContain("Monnobaki");
 
@@ -291,13 +286,14 @@ describe("a leader's page", () => {
     const html = pageOf(COUNCILLOR.id);
 
     const text = shown(html);
-    expect(text).toContain("Haghonon #2 Renowned Paragon Scientist Head of Research");
+    expect(text).toContain("Haghonon #2 Renowned Scientist Head of Research");
     expect(text).toMatch(
       /Traits Resilient ✕ From a mod ✕ \+ Add trait… About Class Scientist Posting Ship.* Hired 2200\.01\.01/,
     );
     expect(text).not.toContain("Empire Test Empire ›");
     for (const key of ["bg_scientist", "seat_research"]) expect(html).toContain(`sprite:${key}`);
-    expect(html).toContain('src="leader_tier:renowned"');
+    expect(html).toContain('class="rank-mark" style="--rank:#a382ff"');
+    expect(html).toContain('src="sprite:rank#2"');
     expect(numberField("Level").value).toBe(7);
     expect(numberField("Age").value).toBe(43);
     expect(html).not.toContain("trait pick");
@@ -462,7 +458,7 @@ describe("a leader's page", () => {
       title: "Adding a trait needs the game data",
     });
     expect(text).not.toContain("Hired");
-    expect(block(empirePage())).toContain("Haghonon Councilor research · Ship Level 7 · age 43");
+    expect(block(empirePage())).toContain("Haghonon Scientist · Councilor research · Ship Level 7");
   });
 
   it("describes a trait in the hover card, by its kind, what it does for their class and the game's text", async () => {

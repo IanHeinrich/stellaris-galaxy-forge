@@ -29,6 +29,7 @@ import {
 import { msg } from "../../../../lib/i18n";
 import { failed, valueOf } from "../../../../lib/read";
 import type { PrecursorChoice } from "../../../../lib/empires/precursors";
+import { listed } from "../../../../lib/text";
 import { toCss } from "../../../../lib/visual/color";
 import { precursorColor } from "../../../../lib/visual/precursorColors";
 import {
@@ -45,8 +46,12 @@ import { useOpenedPrecursors } from "../../../../store/precursors";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../../EditField";
 import type { IconPickerItem } from "../../../IconPicker";
 import { ReadNote } from "../../../ReadLine";
+import { FoldBlock } from "../../FoldBlock";
 import { LockedMark } from "../../parts";
+import { openPageFold } from "../../usePageFold";
 import { ConfirmLine } from "../ConfirmLine";
+
+const SECTION = "country.precursors";
 
 function swatch(index: number) {
   return <span className="swatch" style={{ background: toCss(precursorColor(index)) }} />;
@@ -160,15 +165,20 @@ function PrecursorFields({
   const focus = useEmpirePrecursorStore((s) => s.focus);
   const settle = useEmpirePrecursorStore((s) => s.settle);
   const wait = useEmpirePrecursorStore((s) => s.wait);
+  const arrive = useEmpirePrecursorStore((s) => s.arrive);
   const pickPlanet = useEmpirePrecursorStore((s) => s.pickPlanet);
   const retryPlanets = useEmpirePrecursorStore((s) => s.retryPlanets);
   const giving = useEmpirePrecursorStore((s) => s.giving);
   const systems = useGalaxyStore((s) => s.systems);
   const mine = focus !== null && focus.country === country.id ? focus : null;
-  const nonce = mine?.nonce;
+  const arriving = mine?.arriving === true;
   useEffect(() => {
-    if (nonce !== undefined) box.current?.scrollIntoView?.({ block: "nearest" });
-  }, [nonce]);
+    if (!arriving) return;
+    arrive();
+    openPageFold(SECTION);
+    // Once it is open, which it is by the next frame.
+    requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
+  }, [arriving, arrive]);
 
   const names = precursorNames(regions);
   const nameOf = (key: string) => names.get(key) ?? key;
@@ -205,7 +215,21 @@ function PrecursorFields({
 
   return (
     <div ref={box} className="precursor-block">
-      <EditBlock title={t("entity.precursor.title")}>
+      <FoldBlock
+        id={SECTION}
+        title={t("entity.precursor.title")}
+        tail={
+          held === null
+            ? undefined
+            : held.length === 0
+              ? t(NO_PRECURSOR_LABEL)
+              : listed(
+                  held.map((one) => nameOf(one.precursor)),
+                  "comma",
+                )
+        }
+        folded
+      >
         {held?.map((one) => (
           <Fragment key={one.precursor}>
             <HeldRow
@@ -246,20 +270,22 @@ function PrecursorFields({
         {pending !== null && far(pending) && <EditNote>{notNearLine(pendingName)}</EditNote>}
         {held?.some((one) => one.kind === "other") && <EditNote>{t(OTHER_REASON)}</EditNote>}
         {hint !== null && <EditNote>{hint}</EditNote>}
-      </EditBlock>
-      {pending !== null && (
-        <ConfirmLine
-          tone="accent"
-          warnings={[]}
-          confirmLabel={t("entity.precursor.give", { name: pendingName })}
-          confirmDisabledReason={blocked ?? undefined}
-          onConfirm={() => {
-            if (planetFor === null) give(pending);
-            else if (blocked === null && body !== null) give(pending, body);
-          }}
-          onCancel={settle}
-        />
-      )}
+        {pending !== null && (
+          <div className="edit-wide">
+            <ConfirmLine
+              tone="accent"
+              warnings={[]}
+              confirmLabel={t("entity.precursor.give", { name: pendingName })}
+              confirmDisabledReason={blocked ?? undefined}
+              onConfirm={() => {
+                if (planetFor === null) give(pending);
+                else if (blocked === null && body !== null) give(pending, body);
+              }}
+              onCancel={settle}
+            />
+          </div>
+        )}
+      </FoldBlock>
     </div>
   );
 }
