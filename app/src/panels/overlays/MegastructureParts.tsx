@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import type { MegastructureView } from "../../generated/MegastructureView";
 import {
   formatAmount,
@@ -6,12 +6,7 @@ import {
   resourceLabel,
   type ResourceRow,
 } from "../../lib/details/resources";
-import {
-  entryHeading,
-  NO_MODEL,
-  NO_MODEL_NOTE,
-  stageLine,
-} from "../../lib/megastructures/megastructureCopy";
+import { NO_MODEL, NO_MODEL_NOTE, stageLine } from "../../lib/megastructures/megastructureCopy";
 import {
   type MegastructureChain,
   type MegastructureEntry,
@@ -30,58 +25,7 @@ import { GameText } from "../GameText";
 import { Icon } from "../parts";
 import { useNamed } from "../useNamed";
 import "../panels.css";
-import { PortraitList } from "./PortraitList";
-
-/**
- * The megastructure list: a filter over every megastructure and stage name, and the
- * megastructures that match under their section's heading, the base game's first, each with the
- * game's picture of it or an empty square, its name, its kind and categories where the game gives
- * them, and a summary of its stages. Up and Down move the selection.
- */
-export function MegastructureList({
-  entries,
-  current,
-  query,
-  onQuery,
-  onSelect,
-  onConfirm,
-}: {
-  entries: readonly MegastructureEntry[];
-  current: MegastructureEntry | null;
-  query: string;
-  onQuery: (query: string) => void;
-  onSelect: (entry: MegastructureEntry) => void;
-  onConfirm: () => void;
-}) {
-  const t = useT();
-  return (
-    <PortraitList
-      entries={entries}
-      current={current}
-      keyOf={(entry) => entry.key}
-      heading={entryHeading}
-      portrait={(entry) => entry.portrait}
-      name={(entry) => entry.label}
-      details={(entry) => (
-        <>
-          {entry.category !== null && (
-            <span className="megastructure-add-category muted" title={entry.category}>
-              {entry.category}
-            </span>
-          )}
-          <span className="megastructure-add-summary muted">{entry.summary}</span>
-        </>
-      )}
-      filterLabel={t("overlays.megastructure.filter")}
-      listLabel={t("overlays.megastructure.list")}
-      noMatch={t("overlays.megastructure.no_match")}
-      query={query}
-      onQuery={onQuery}
-      onSelect={onSelect}
-      onConfirm={onConfirm}
-    />
-  );
-}
+import "./overlays.css";
 
 /**
  * A tile's caption: its stage's short name, as the row's label already names the megastructure.
@@ -117,28 +61,24 @@ function Tile({
     <li
       id={id}
       role="option"
-      className={
-        refused
-          ? "megastructure-add-tile listbox-option megastructure-add-refused"
-          : "megastructure-add-tile listbox-option"
-      }
+      className={refused ? "stage-tile listbox-option refused" : "stage-tile listbox-option"}
       aria-selected={selected}
       aria-disabled={refused || undefined}
       title={stage.refused ?? stage.label}
       onClick={() => onSelect(stage.key)}
       onDoubleClick={refused ? undefined : onConfirm}
     >
-      <Icon className="megastructure-add-thumb" keys={megastructureThumbKeys(type, culture)} lazy />
+      <Icon className="stage-thumb" keys={megastructureThumbKeys(type, culture)} lazy />
       {numbered && (
-        <span className="megastructure-add-count muted">
+        <span className="stage-count muted">
           {t("overlays.megastructure.stage_of", {
             index: String(stage.index),
             count: String(stage.count),
           })}
         </span>
       )}
-      <span className="megastructure-add-caption">{tileCaption(stage, chain)}</span>
-      {!hasModel(type) && <span className="megastructure-add-mark muted">{t(NO_MODEL)}</span>}
+      <span className="stage-caption">{tileCaption(stage, chain)}</span>
+      {!hasModel(type) && <span className="stage-mark muted">{t(NO_MODEL)}</span>}
     </li>
   );
 }
@@ -172,16 +112,15 @@ export function MegastructureStages({
   const tileId = (key: string) => `${id}-tile-${key}`;
 
   useEffect(() => {
-    const tile = document.getElementById(tileId(current));
-    tile?.scrollIntoView({ block: "nearest" });
-  });
+    document.getElementById(`${id}-tile-${current}`)?.scrollIntoView({ block: "nearest" });
+  }, [id, current]);
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === ENTER) {
       if (active >= 0 && stages[active].refused === null) onConfirm();
     } else {
       const rows = entry.chains.map((chain) => ({ items: chain.stages }));
-      const row = grid.current?.querySelector<HTMLElement>(".megastructure-add-row");
+      const row = grid.current?.querySelector<HTMLElement>(".stage-row");
       const to = groupedGridStep(rows, current, e.key, row ? columnsOf(row) : 1);
       if (to === null) return;
       onSelect(to);
@@ -196,10 +135,8 @@ export function MegastructureStages({
       role="group"
       aria-label={chain.label ?? t("overlays.megastructure.stages", { name: entry.label })}
     >
-      {chain.label !== null && (
-        <div className="megastructure-add-row-label muted">{chain.label}</div>
-      )}
-      <ul className="megastructure-add-row" role="presentation">
+      {chain.label !== null && <div className="stage-row-label muted">{chain.label}</div>}
+      <ul className="stage-row" role="presentation">
         {chain.stages.map((stage) => (
           <Tile
             key={stage.key}
@@ -219,7 +156,7 @@ export function MegastructureStages({
 
   return (
     <div
-      className="megastructure-add-grid"
+      className="stage-grid"
       role="listbox"
       aria-label={t("overlays.megastructure.stages", { name: entry.label })}
       aria-activedescendant={active >= 0 ? tileId(current) : undefined}
@@ -251,7 +188,7 @@ function Produced({ row }: { row: ResourceRow }) {
 function Lines({ title, lines }: { title: string; lines: string[] }) {
   if (lines.length === 0) return null;
   return (
-    <div className="megastructure-add-lines">
+    <div className="add-lines">
       <span className="muted">{title}</span>
       <ul>
         {lines.map((line) => (
@@ -265,48 +202,61 @@ function Lines({ title, lines }: { title: string; lines: string[] }) {
 }
 
 /**
- * The selected stage: its model, the game's picture of it, its full name and stage, why the save would refuse it here, the
- * game's description, what it produces each month, what it gives its owner and what adding it
- * also writes. A part with nothing to say is left out.
+ * What the selected stage is: the game's picture of it or its model, its full name and stage, and
+ * why the save would refuse it here; then `children`, the choices about it; then the game's
+ * description, what it produces each month, what it gives its owner and what adding it also
+ * writes. A part with nothing to say is left out, and all but `children` with no stage selected.
  */
-export function MegastructurePreviewPane({
+export function MegastructureDetail({
   preview,
   type,
   culture,
+  children,
 }: {
-  preview: MegastructurePreview;
+  preview: MegastructurePreview | null;
   type: MegastructureView | undefined;
+  /** The culture the model is drawn in: the system owner's, null for none. */
   culture: string | null;
+  children: ReactNode;
 }) {
   const t = useT();
   return (
-    <aside className="megastructure-add-preview" aria-label={t("overlays.megastructure.selected")}>
-      {type?.portrait ? (
-        <Icon className="megastructure-add-banner" keys={[type.portrait]} />
-      ) : (
-        <Icon className="megastructure-add-picture" keys={megastructureThumbKeys(type, culture)} />
+    <aside className="browse-detail add-detail" aria-label={t("overlays.megastructure.selected")}>
+      {preview !== null && (
+        <>
+          {type?.portrait ? (
+            <Icon className="add-banner" keys={[type.portrait]} />
+          ) : (
+            <Icon className="add-picture" keys={megastructureThumbKeys(type, culture)} />
+          )}
+          <h2>{preview.label}</h2>
+          {preview.stage !== null && <div className="muted">{preview.stage}</div>}
+          {preview.refused !== null && <p className="add-refusal">{preview.refused}</p>}
+          {!preview.model && <p className="muted">{t(NO_MODEL_NOTE)}</p>}
+        </>
       )}
-      <h2>{preview.label}</h2>
-      {preview.stage !== null && <div className="muted">{preview.stage}</div>}
-      {preview.refused !== null && <p className="megastructure-add-refusal">{preview.refused}</p>}
-      {!preview.model && <p className="muted">{t(NO_MODEL_NOTE)}</p>}
-      {preview.description !== null && (
-        <p className="megastructure-add-description">
-          <GameText text={preview.description} />
-        </p>
+      {children}
+      {preview !== null && (
+        <>
+          {preview.description !== null && (
+            <p className="add-description">
+              <GameText text={preview.description} />
+            </p>
+          )}
+          {preview.produces.length > 0 && (
+            <div className="add-produces">
+              <span className="muted">{t("overlays.megastructure.produces")}</span>
+              <ul>
+                {preview.produces.map((produced) => (
+                  <Produced key={produced.resource} row={produced} />
+                ))}
+              </ul>
+            </div>
+          )}
+          <Lines title={t("overlays.megastructure.effects")} lines={preview.effects} />
+          <Lines title={t("overlays.megastructure.also_adds")} lines={preview.writes} />
+        </>
       )}
-      {preview.produces.length > 0 && (
-        <div className="megastructure-add-produces">
-          <span className="muted">{t("overlays.megastructure.produces")}</span>
-          <ul>
-            {preview.produces.map((produced) => (
-              <Produced key={produced.resource} row={produced} />
-            ))}
-          </ul>
-        </div>
-      )}
-      <Lines title={t("overlays.megastructure.effects")} lines={preview.effects} />
-      <Lines title={t("overlays.megastructure.also_adds")} lines={preview.writes} />
     </aside>
   );
 }

@@ -20,9 +20,9 @@ import { drawnBy, lastDrawn } from "../../test/drawn";
 import { hookHost } from "../../test/hookHost";
 import { mockedIpc } from "../../test/ipc";
 import { inSystem, openWith } from "../../test/session";
+import { BrowseDialog, type BrowseDialogProps } from "../browseDialog/BrowseDialog";
+import { WindowFoot } from "../browseDialog/WindowFoot";
 import { AddAmbientObjectDialog } from "./AddAmbientObjectDialog";
-import { PlaceDialog } from "./PlaceDialog";
-import { PortraitList } from "./PortraitList";
 
 bindStores();
 
@@ -34,31 +34,32 @@ function run(element: ReactElement): ReactElement {
 function opened() {
   const host = hookHost(() =>
     drawnBy(() => {
-      run(run(<AddAmbientObjectDialog />));
+      run(run(run(<AddAmbientObjectDialog />)));
       return "";
     }),
   );
-  host.render();
-  return { draw: () => host.render() };
-}
-
-interface Listed {
-  entries: readonly AmbientObjectView[];
-  query: string;
-  current: AmbientObjectView | null;
-  onSelect(view: AmbientObjectView): void;
-  onQuery(query: string): void;
-}
-
-const dialog = () =>
-  lastDrawn(({ type }) => type === PlaceDialog, "the dialog") as unknown as {
-    addable: boolean;
-    onConfirm(): void;
+  const draw = () => {
+    host.render();
+    // A row highlighted by an effect is drawn by the render after it.
+    host.render();
   };
-const list = () => lastDrawn(({ type }) => type === PortraitList, "the list") as unknown as Listed;
+  draw();
+  return { draw };
+}
+
+const list = () =>
+  lastDrawn(
+    ({ type }) => type === BrowseDialog,
+    "the window",
+  ) as unknown as BrowseDialogProps<string>;
+const foot = () =>
+  lastDrawn(({ type }) => type === WindowFoot, "its foot") as unknown as {
+    disabled: boolean;
+    onAct(): void;
+  };
 
 /** The object the list shows picked, and whether Add can be pressed. */
-const choice = () => ({ picked: list().current?.key ?? null, add: dialog().addable });
+const choice = () => ({ picked: list().highlighted, add: !foot().disabled });
 
 const views = (...keys: string[]): Read<Map<string, AmbientObjectView>> =>
   ready(new Map(keys.map((key) => [key, ambientObjectView(key, { name: key })])));
@@ -85,7 +86,7 @@ it.each([
   ["picked in the dialog", null],
 ])("picks nothing once a reload loses the object %s", (_, last) => {
   const { draw } = open(last);
-  if (last === null) list().onSelect(ambientObjectView("mod_statue"));
+  if (last === null) list().onHighlight("mod_statue");
   draw();
   expect(choice()).toEqual({ picked: "mod_statue", add: true });
 
@@ -94,14 +95,14 @@ it.each([
     heldLists: { ambientObjects: OLD },
   });
   draw();
-  expect(dialog().addable).toBe(false);
-  dialog().onConfirm();
+  expect(choice()).toEqual({ picked: "mod_statue", add: false });
+  foot().onAct();
 
   useGameDataStore.setState({ ambientObjects: views("a_wreck", "z_statue"), heldLists: {} });
   draw();
   draw();
   expect(choice()).toEqual({ picked: null, add: false });
-  dialog().onConfirm();
+  foot().onAct();
   expect(mockedIpc.addAmbientObject).not.toHaveBeenCalled();
 });
 
@@ -111,7 +112,7 @@ it("keeps its search and its list while the objects are read again, so neither l
   draw();
   useGameDataStore.setState({ ambientObjects: WAITING, heldLists: { ambientObjects: OLD } });
   draw();
-  expect(list()).toMatchObject({ entries: [], query: "statue", current: null });
+  expect(list()).toMatchObject({ keys: ["mod_statue"], query: "statue", unread: false });
   list().onQuery("stat");
   draw();
   expect(list().query).toBe("stat");

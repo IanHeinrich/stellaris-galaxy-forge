@@ -2,10 +2,11 @@ import { Container } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import { WATCH_COLOURS, type WatchRings } from "../../lib/watchlist";
 import type { Camera } from "../Camera";
-import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
-import { DrawnPositions, movedAny, type DrawnChange } from "../drawnPositions";
-import { pointsOf, RingBatches, type RingSpec, type WantedRings } from "./highlights/RingBatch";
-import { markerScale, type MapLayer } from "./MapLayer";
+import type { RenderContext } from "../RenderContext";
+import type { DrawnChange, DrawnPositions } from "../drawnPositions";
+import type { RingSpec } from "./highlights/RingBatch";
+import type { MapLayer } from "./MapLayer";
+import { SystemRings } from "./SystemRings";
 import { RING_RADIUS, WATCH_RING_STEP } from "../../lib/visual/style";
 
 const WATCH_RING = { width: 2, alpha: 0.85 };
@@ -30,38 +31,34 @@ function batchKey(rings: WatchRings): string {
 export class WatchlistLayer implements MapLayer {
   readonly id = "watchlist" as const;
   readonly container = new Container();
-  private readonly batches = new RingBatches(this.container, "watch.");
-  private galaxy = EMPTY_CONTEXT.galaxy;
-  private systems: Systems = EMPTY_CONTEXT.systems;
-  private rings: readonly WatchRings[] = [];
-  private readonly scale = { x: 1, y: 1 };
+  private readonly rings: SystemRings;
 
-  constructor(private readonly drawn: DrawnPositions) {}
+  constructor(drawn: DrawnPositions) {
+    this.rings = new SystemRings(this.container, "watch.", drawn);
+  }
 
   rebuild(ctx: RenderContext): void {
-    const loaded = ctx.galaxy !== this.galaxy;
-    this.galaxy = ctx.galaxy;
-    this.systems = ctx.systems;
-    if (loaded) this.place();
+    this.rings.rebuild(ctx);
   }
 
   applyDelta(d: GalaxyDelta): void {
-    const moved = new Set([...d.systems.map((s) => s.id), ...(d.removed ?? [])]);
-    if (this.rings.some((r) => r.systems.some((id) => moved.has(id)))) this.place();
+    this.rings.applyDelta(d);
   }
 
   setWatchlist(rings: readonly WatchRings[]): void {
-    this.rings = rings;
-    this.place();
+    this.rings.sync(
+      new Map(
+        rings.map((entry) => [batchKey(entry), { spec: specOf(entry), systems: entry.systems }]),
+      ),
+    );
   }
 
   onViewport(cam: Camera): void {
-    cam.childScale(markerScale(cam.scale), this.scale);
-    this.batches.setScale(this.scale);
+    this.rings.onViewport(cam);
   }
 
-  onDrawn({ moved }: DrawnChange): void {
-    if (this.rings.some((r) => movedAny(moved, r.systems))) this.place();
+  onDrawn(change: DrawnChange): void {
+    this.rings.onDrawn(change);
   }
 
   setVisible(v: boolean): void {
@@ -69,18 +66,7 @@ export class WatchlistLayer implements MapLayer {
   }
 
   destroy(): void {
+    this.rings.destroy();
     this.container.destroy({ children: true });
-    this.batches.destroy();
-  }
-
-  private place(): void {
-    const wanted = new Map<string, WantedRings>();
-    for (const rings of this.rings) {
-      wanted.set(batchKey(rings), {
-        spec: specOf(rings),
-        points: pointsOf(this.systems, rings.systems, this.drawn.at),
-      });
-    }
-    this.batches.sync(wanted);
   }
 }

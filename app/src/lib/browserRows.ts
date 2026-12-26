@@ -1,6 +1,6 @@
 import type { CountryNode } from "../generated/CountryNode";
-import { issueTitle } from "./issueCopy";
-import type { AppIssue, AppIssueCode } from "./issues";
+import { issueCopy, issueTitle } from "./issueCopy";
+import { issueMessage, type AppIssue, type AppIssueCode } from "./issues";
 import type { SpecialSystem } from "../generated/SpecialSystem";
 import { badgeLabel, humaniseInitializer, initializerName } from "./visual/specialStyle";
 import {
@@ -313,6 +313,16 @@ export interface IssueGroup {
   /** Whether the rows differ in severity, so each one needs a mark of its own. */
   mixed: boolean;
   rows: IssueRow[];
+}
+
+/**
+ * What a row reads: its systems, with the message under them where that adds to the group's title,
+ * or the message alone. A damaged part's message names the part, so its system isn't named too.
+ */
+export function issueRowText({ issue, systems }: IssueRow): { name: string; detail?: string } {
+  const message = issueMessage(issue);
+  if (issue.systems.length === 0 || issue.code === "entry_skipped") return { name: message };
+  return issueCopy(issue.code).detail ? { name: systems, detail: message } : { name: systems };
 }
 
 /**

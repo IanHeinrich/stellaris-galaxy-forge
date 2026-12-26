@@ -1,4 +1,4 @@
-import type { Sprite, Texture } from "pixi.js";
+import type { Graphics, Sprite, Texture } from "pixi.js";
 import type { Bounds } from "../../generated/Bounds";
 import { WORMHOLE_RADIUS } from "../../lib/details/discs";
 import type { BodyPlacement, Ring, SystemLayout } from "../../lib/details/orbits";
@@ -6,8 +6,11 @@ import { modelSize } from "../../lib/megastructures/structures";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../lib/geometry/geometry";
 import type { Pt } from "../../lib/geometry/pt";
 import { getModelPlacement, getTexture, onTextures } from "../../lib/visual/textures";
+import type { Camera } from "../Camera";
+import { dashedCircle } from "../layers/dashes";
 import { markerScale } from "../layers/MapLayer";
-import type { Exit, SceneBody } from "./context";
+import type { SceneBody } from "./bodies";
+import type { Exit } from "./context";
 import type { BodyLook } from "./look";
 
 /** The smallest a body's disc radius is drawn, in screen pixels, before the marker factor. */
@@ -213,6 +216,25 @@ export function drawnDisc(
   if (model !== null) return Math.max(model, floor);
   const r = Math.max(disc, floor);
   return look.flat ? Math.min(r, FLAT_BODY_MAX_PX / 2 / scale) : r;
+}
+
+/**
+ * Traces on `g` a circle `gap` screen pixels past `body`'s drawn disc, in `dashes` dashes when
+ * given; returns its radius.
+ */
+export function ringRound(
+  g: Graphics,
+  body: SceneBody,
+  cam: Camera,
+  gap: number,
+  dashes?: number,
+): number {
+  const { x, y, disc } = body.placement;
+  const px = 1 / cam.scale;
+  const r = drawnDisc(disc, cam.scale, body.look) + gap * px;
+  if (dashes === undefined) g.circle(x, y, r);
+  else dashedCircle(g, x, y, r, dashes);
+  return r;
 }
 
 /** The look of a body drawn as a bare disc, with no model and no flat art: a rolled planet's. */

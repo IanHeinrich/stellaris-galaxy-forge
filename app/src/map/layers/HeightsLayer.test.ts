@@ -4,6 +4,7 @@ import { absoluteHeight, heightTint } from "../../lib/height";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
 import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { systemNode } from "../../test/builders";
+import { useGalaxyStore } from "../../store/galaxyStore";
 import { HeightsLayer, heightText } from "./HeightsLayer";
 import { RingBatch } from "./highlights/RingBatch";
 import { layerIdsFor } from "./registry";
@@ -28,6 +29,7 @@ function drawn(
   const nodes = heights.map((height, id) =>
     systemNode({ id, x: id * 10, ...(height === undefined ? {} : { height }) }),
   );
+  useGalaxyStore.setState({ systems: new Map(nodes.map((n) => [n.id, n])) });
   const layer = new HeightsLayer(positions);
   positions.onChange((change) => layer.onDrawn(change));
   layer.rebuild(mapContext(nodes, { kind: "save" }));
@@ -43,6 +45,7 @@ function rings(layer: HeightsLayer): Graphics[] {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  useGalaxyStore.setState(useGalaxyStore.getInitialState());
 });
 
 describe("the heights layer", () => {

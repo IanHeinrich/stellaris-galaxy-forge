@@ -45,6 +45,9 @@ function depositItem(row: DepositRow): PickerItem {
   };
 }
 
+const useBlockerChips = (rows: readonly DepositRow[]) =>
+  useTextMemo(() => blockerChips(rows), [rows]);
+
 /** The confirm for the add waiting on what the game will take away for it; undefined when none waits. */
 function usePendingConfirm() {
   const pending = useDepositPickerStore((s) => s.pending);
@@ -96,7 +99,7 @@ function depositPicker(
         needsGameData: "entity.deposit_picker.opener_needs_game_data",
       },
     },
-    chips: blockers ? blockerChips : DEPOSIT_CHIPS,
+    chips: blockers ? useBlockerChips : DEPOSIT_CHIPS,
     variants: true,
     idPrefix: (target) => `dp-row-${target.key}-${mode}`,
     useIsOpen: (target) =>

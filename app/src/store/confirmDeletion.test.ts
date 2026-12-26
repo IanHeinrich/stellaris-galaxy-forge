@@ -140,7 +140,7 @@ const DELETIONS: Deletion[] = [
     args: [{ type: "DeleteFleet", fleet: 21 }],
     stack: [SOL, { ref: { kind: "fleet", id: 21 }, label: "Ether Drake" }],
     left: ["Sol"],
-    asks: "Delete Ether Drake #21, with 1 ship?",
+    asks: "Delete Ether Drake, with 1 ship?",
     couldNotRead: "Couldn't read Ether Drake, so nothing was deleted: nothing there",
   },
   {

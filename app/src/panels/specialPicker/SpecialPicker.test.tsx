@@ -201,6 +201,36 @@ describe("the Special picker", () => {
     expect(rowKeys(render()).length).toBeGreaterThanOrEqual(layouts.length);
   });
 
+  it("stays open on the row picked while the game data is read again, and on nothing once it is gone", async () => {
+    await openPicker({ x: -50, y: -20 }, { x: 0, y: 0 });
+    picker().setQuery("r");
+    picker().highlight(RATLINGS_KEY);
+    await until(() => expect(picker().roll?.kind).toBe("rolled"));
+    const listed = rowKeys(render());
+    const { seed } = picker();
+
+    let answer: (picks: SpecialPick[]) => void = () => undefined;
+    mockedIpc.getSpecialLayouts.mockReturnValueOnce(new Promise((done) => (answer = done)));
+    useGameDataStore.setState({ version: 1 });
+    expect(rowKeys(render())).toEqual(listed);
+    answer(PICKS.slice(1));
+    await until(() => expect(rowKeys(render())).toEqual(listed.filter((key) => key !== "ring")));
+    await until(() => expect(rolledWith()).toEqual([seed, seed]));
+    await flush();
+    expect(picker()).toMatchObject({ query: "r", highlighted: RATLINGS_KEY });
+    expect(drawnButton("Place").disabled).toBe(false);
+
+    mockedIpc.getSpecialClusters.mockResolvedValue([LEADER]);
+    useGameDataStore.setState({ version: 2 });
+    await until(() => expect(rowKeys(render())).not.toContain(RATLINGS_KEY));
+    expect(render()).toContain("Nothing highlighted.");
+    expect(drawnButton("Place").disabled).toBe(true);
+    expect(picker().point).not.toBeNull();
+
+    useGameDataStore.setState({ status: "idle" });
+    expect(picker().point).toBeNull();
+  });
+
   it("groups the clusters and layouts, pinned and recent first, each group in label order", async () => {
     useSpecialPickerStore.setState({ pinned: ["metal"], recent: [RATLINGS_KEY, "ring", "gone"] });
     await openPicker({ x: -50, y: -20 }, { x: 0, y: 0 });

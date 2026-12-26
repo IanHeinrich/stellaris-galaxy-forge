@@ -1,9 +1,17 @@
 import type { KeyboardEvent } from "react";
 import { listStep } from "./gridKeys";
 
-/** The items of a menu a key can move to: every enabled one under `root`, in order. */
+/**
+ * The items of a menu a key can move to: every enabled one under `root`, in order, but those of a
+ * menu open inside it.
+ */
 export function menuItems(root: HTMLElement | null): HTMLElement[] {
-  return [...(root?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled])') ?? [])];
+  if (root === null) return [];
+  const items = [...root.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled])')];
+  return items.filter((item) => {
+    const menu = item.closest('[role="menu"]');
+    return menu === null || menu === root || !root.contains(menu);
+  });
 }
 
 /** Moves focus through the items under `root` on the arrow keys, Home and End, wrapping round. */
@@ -15,5 +23,7 @@ export function menuKeyDown(root: HTMLElement | null, e: KeyboardEvent): void {
   const to = listStep(e.key, at < 0 && e.key === "ArrowUp" ? 0 : at, items.length, { wrap: true });
   if (to === null) return;
   e.preventDefault();
+  // The menu around this one would move too.
+  e.stopPropagation();
   items[to].focus();
 }

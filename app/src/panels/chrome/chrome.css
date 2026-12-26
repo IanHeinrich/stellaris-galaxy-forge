@@ -283,7 +283,7 @@ button.master.init[aria-pressed="true"] {
 
 /* The initializers legend hangs beside the menu, scrolling on its own. */
 .menu-flyout {
-  position: absolute;
+  position: fixed;
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -709,7 +709,9 @@ button.badge.paint-badge:hover {
   }
 }
 
-.tilt-control {
+/* The map's bottom right: the Prepare legend above the Tilt slider, clear of the tool options at the
+   top left, which reach the bottom of a small window. */
+.map-corner {
   position: absolute;
   right: 8px;
   bottom: 8px;
@@ -717,7 +719,12 @@ button.badge.paint-badge:hover {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tilt-control {
+  pointer-events: auto;
 }
 
 .tilt-slider {
@@ -788,15 +795,10 @@ button.badge.paint-badge:hover {
 }
 
 .prepare-legend {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
-  z-index: 2;
   display: grid;
   gap: 2px;
   padding: 6px 10px;
   font-size: var(--text-control);
-  pointer-events: none;
 }
 
 .prepare-legend.pop-surface {

@@ -26,6 +26,7 @@ import {
   scenarioOpenPrompt,
   type ScenarioOpenPrompt,
 } from "../lib/scenario/paint";
+import type { AppIssue } from "../lib/issues";
 import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
 import { fileName, samePath } from "../lib/paths";
 import { enqueue } from "./editor/editQueue";
@@ -84,8 +85,7 @@ export type SaveIssuesAnswer = "review" | "save" | "cancel";
 /** A save waiting on that answer; `resolve` hands it back to the save that asked. */
 export interface SaveIssuesPrompt {
   count: number;
-  /** What the first of them say, a line each. */
-  issues: string;
+  issues: AppIssue[];
   resolve(answer: SaveIssuesAnswer): void;
 }
 
@@ -196,7 +196,7 @@ export interface FileSessionState {
   pendingOpen: string | null;
   /** The pending save is already taken as a scenario, so only the Paint a Galaxy choice is asked. */
   pendingAsScenario: boolean;
-  /** The backup being opened as a copy, which a save on the way there leaves in place. */
+  /** The backup being restored or opened as a copy, which a save on the way there leaves in place. */
   wantedBackup: string | null;
   /** The leaving of the open document that pending open is a step of. */
   pendingLeaving: Leaving | null;
