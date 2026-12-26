@@ -31,7 +31,7 @@ impl Stored {
 }
 
 /// The system's bodies as their entries stand, for a caller with no one body of its own to
-/// check, such as [`crate::format::save::write::belts::plan_inner_radius`].
+/// check, such as [`crate::format::save::write::bodies::belts::plan_inner_radius`].
 pub(crate) fn frame(s: &Session, system: u32) -> Result<Vec<Stored>, OpError> {
     let mut frame = Vec::new();
     for id in listed(&s.doc, system)? {

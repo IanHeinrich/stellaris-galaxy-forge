@@ -5,7 +5,7 @@ use crate::document::Document;
 use crate::format::save::alloc;
 use crate::format::save::planet_statement;
 use crate::format::save::read::table_rows::locate;
-use crate::format::save::write::precursor_marks;
+use crate::format::save::write::empires::precursor_marks;
 use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
 use crate::overlay::Anchor;
 
