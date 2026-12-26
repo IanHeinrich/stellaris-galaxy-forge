@@ -1,16 +1,9 @@
-import {
-  BitmapText,
-  Container,
-  Graphics,
-  Sprite,
-  type FederatedPointerEvent,
-  Texture,
-  TextStyle,
-} from "pixi.js";
+import { BitmapText, Container, Graphics, Sprite, Texture, TextStyle } from "pixi.js";
 import type { Pt } from "../../lib/geometry/pt";
 import type { BadgeGeometry, BadgeSide } from "../../lib/visual/specialStyle";
 import { MAP_FONT, PLATE_COLOR, RING_RADIUS } from "../../lib/visual/style";
 import { getTexture, requestTextures } from "../../lib/visual/textures";
+import { answerHover, type Tip } from "./hoverMarks";
 
 export const BADGE_RING_RADIUS = RING_RADIUS.joining;
 const RING_WIDTH = 1.5;
@@ -60,7 +53,10 @@ export function badgeTexture(key: string): Texture | null {
   return getTexture(key) ?? null;
 }
 
-/** One system's marker: halo and ring on the star, a plate with icon and label led off it. */
+/**
+ * One system's marker: halo and ring on the star, a plate with icon and label led off it, which
+ * says `tip` under the pointer.
+ */
 export class Badge {
   readonly root = new Container();
   readonly halo = new Graphics();
@@ -73,7 +69,7 @@ export class Badge {
   private hasIcon = false;
   private plated = true;
 
-  constructor(geo: BadgeGeometry) {
+  constructor(geo: BadgeGeometry, tip: () => Tip | null) {
     this.root.eventMode = "passive";
     this.text = new BitmapText({ text: "", style: badgeTextStyle(geo) });
     this.text.anchor.set(0, 0.5);
@@ -82,8 +78,7 @@ export class Badge {
     for (const c of [this.halo, this.ring, this.leader, this.icon, this.dot, this.text]) {
       c.eventMode = "none";
     }
-    this.plate.eventMode = "static";
-    this.plate.cursor = "help";
+    answerHover(this.plate, { tip });
     this.root.addChild(
       this.halo,
       this.ring,
@@ -93,12 +88,6 @@ export class Badge {
       this.dot,
       this.text,
     );
-  }
-
-  /** Calls `over` with the pointer's canvas point as it comes onto the plate, and `out` as it leaves. */
-  onPlateHover(over: (at: Pt) => void, out: () => void): void {
-    this.plate.on("pointerover", (e: FederatedPointerEvent) => over(e.global));
-    this.plate.on("pointerout", out);
   }
 
   /** The zoom's scales: `root` for the whole badge, `ring` for the ring on the star. */

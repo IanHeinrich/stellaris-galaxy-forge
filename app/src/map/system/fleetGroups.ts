@@ -7,7 +7,7 @@ import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../lib/geometry/geometry";
 import type { Pt } from "../../lib/geometry/pt";
 import type { SystemContext } from "./context";
 import { drawnDisc, drawnPoint, shownModel } from "./geometry";
-import type { SceneStructure } from "./structures";
+import type { SceneStructure } from "./structures/structure";
 
 /** The most fleets a group shows one by one. */
 const MOST_FANNED = 4;

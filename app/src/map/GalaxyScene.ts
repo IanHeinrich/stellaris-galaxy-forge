@@ -4,7 +4,7 @@ import { NO_HEIGHT_PREVIEW, type HeightPreview } from "../lib/height";
 import { useEditorStore } from "../store/editorStore";
 import { useFileSessionStore } from "../store/fileSessionStore";
 import { Camera } from "./Camera";
-import { DrawnPositions } from "./drawnPositions";
+import { DrawnPositions, type DrawnChange } from "./drawnPositions";
 import { InteractionController } from "./interaction/InteractionController";
 import { HighlightsLayer } from "./layers/HighlightsLayer";
 import type { MapLayer } from "./layers/MapLayer";
@@ -55,13 +55,13 @@ export class GalaxyScene implements Scene, MapView {
         this.highlights,
         this.layers,
         this.drawn,
+        this.root,
       );
       this.cleanups.push(() => this.interaction.dispose());
-      this.cleanups.push(
-        this.drawn.onChange((change) => {
-          for (const layer of this.layers) layer.onDrawn?.(change);
-        }),
-      );
+      const redraw = (change: DrawnChange) => {
+        for (const layer of this.layers) layer.onDrawn?.(change);
+      };
+      this.cleanups.push(this.drawn.onChange(redraw), this.drawn.onDrag(redraw));
       this.cleanups.push(bindViewState(this));
     } catch (error) {
       this.dispose();
@@ -78,12 +78,17 @@ export class GalaxyScene implements Scene, MapView {
     this.interaction.deactivate();
   }
 
+  panKeys(held: boolean): void {
+    this.interaction.panKeys(held);
+  }
+
   /** Lets go of everything, of a scene only partly made too: the highlights join the layers last. */
   dispose(): void {
     const layers = new Set([...this.layers.splice(0), this.highlights]);
     runEach([
       ...this.cleanups.splice(0),
       ...[...layers].map((layer) => () => layer.destroy()),
+      () => this.drawn.front.destroy(),
       () => this.root.destroy(),
     ]);
   }
@@ -103,7 +108,7 @@ export class GalaxyScene implements Scene, MapView {
     }
     for (const layer of this.layers) if (layer.overlay) this.root.addChild(layer.overlay);
     this.layers.push(this.highlights);
-    this.root.addChild(this.highlights.container);
+    this.root.addChild(this.highlights.container, this.drawn.front.layer);
     for (const layer of this.layers) layer.rebuild(this.ctx);
     dressLayers(this);
   }
@@ -179,10 +184,13 @@ export class GalaxyScene implements Scene, MapView {
   }
 
   tick(): void {
-    this.interaction.follow();
+    this.interaction.tick();
     this.drawn.setPreview(this.wantedPreview);
-    if (this.cam.rev === this.appliedRev) return;
-    this.appliedRev = this.cam.rev;
-    for (const layer of this.layers) layer.onViewport(this.cam, this.ctx);
+    if (this.cam.rev !== this.appliedRev) {
+      this.appliedRev = this.cam.rev;
+      for (const layer of this.layers) layer.onViewport(this.cam, this.ctx);
+    }
+    // The highlights lowest, so a ghost's ring doesn't cut through its own name.
+    this.drawn.front.settle(this.highlights.container);
   }
 }
