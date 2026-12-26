@@ -654,6 +654,15 @@
   color: var(--fg-muted);
 }
 
+.save-issues p {
+  margin: 2px 0 0;
+}
+
+.save-issues span {
+  display: block;
+  color: var(--fg-muted);
+}
+
 .problem-group ul {
   margin: 6px 0 0;
   padding: 0;

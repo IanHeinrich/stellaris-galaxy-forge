@@ -108,3 +108,37 @@ it("words the foot's first button and puts others between it and the action", ()
   drawnButton("Back").onClick();
   expect(back).toHaveBeenCalledTimes(1);
 });
+
+it("shows another row's details from the top, and leaves the same row's where they were", () => {
+  const pane = { scrollTop: 0 };
+  let highlighted: string | null = "a";
+  const host = hookHost(() =>
+    BrowseDialog({
+      title: "Stars",
+      onClose: () => undefined,
+      searchLabel: "Search",
+      query: "",
+      onQuery: () => undefined,
+      keys: ["a", "b"],
+      rows: { label: "Stars", idPrefix: "star-", renderRow: (key) => key },
+      highlighted,
+      onHighlight: () => undefined,
+      onChoose: () => undefined,
+      detail: <div className="browse-detail" />,
+      foot: null,
+    }),
+  );
+  const window = host.render() as ReactElement<{
+    children: ReactElement<{ ref: { current: unknown } }>;
+  }>;
+  window.props.children.props.ref.current = { querySelector: () => pane };
+  const scrolledAfter = (next: string | null) => {
+    highlighted = next;
+    host.render();
+    return pane.scrollTop;
+  };
+  pane.scrollTop = 40;
+  // Nothing is highlighted while the rows are read again.
+  expect([scrolledAfter("a"), scrolledAfter(null), scrolledAfter("a")]).toEqual([40, 40, 40]);
+  expect(scrolledAfter("b")).toBe(0);
+});

@@ -12,6 +12,7 @@ export function AskedDialog() {
       title={title}
       cancel={cancel}
       onCancel={() => answer(null)}
+      focus={cancel === null ? "last" : "cancel"}
       answers={answers.map((way) => ({ label: way.label, onPick: () => answer(way.answer) }))}
     >
       <QuestionText text={text} />

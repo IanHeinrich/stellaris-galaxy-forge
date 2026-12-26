@@ -220,6 +220,34 @@ describe("saving on the way out", () => {
     expect(session().dirty).toBe(!leaves);
   });
 
+  it("says that the save failed, and why, before the player goes on with the file", async () => {
+    mockedIpc.save.mockRejectedValueOnce({ kind: "io", message: detail("disk full") });
+    questions.mockReset();
+    const leaving = session().confirmDiscard();
+    await asked();
+    answer("save");
+    await until(() => expect(question()?.cancel).toBeNull());
+    expect(question()).toEqual({
+      title: "2206.11.16.sav wasn't saved",
+      text: ["The last save failed: disk full"],
+      cancel: null,
+      answers: [{ answer: "ok", label: "OK" }],
+    });
+    answer(null);
+    expect(await leaving).toBe(false);
+  });
+
+  it("says nothing of an earlier save that failed when this one was only cancelled", async () => {
+    mockedIpc.save.mockRejectedValueOnce({ kind: "io", message: detail("disk full") });
+    await session().save();
+    mockedIpc.stellarisPid.mockResolvedValue(4242);
+    answers.saveAnyway = false;
+    questions.mockReturnValue("save");
+    expect(await session().confirmDiscard()).toBe(false);
+    expect(askedTitles()).toEqual([TITLE]);
+    expect(session().saveError).toBe("The last save failed: disk full");
+  });
+
   it("isn't left when another document took its place while it was written", async () => {
     const write = later<SaveReply>();
     mockedIpc.save.mockReturnValueOnce(write.promise);

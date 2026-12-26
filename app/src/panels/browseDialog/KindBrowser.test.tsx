@@ -268,6 +268,38 @@ describe("a picker's kind in the browser", () => {
     useFlagPickerStore.getState().close();
   });
 
+  it("moves to the row that takes the place of one that goes", async () => {
+    const { target } = body();
+    mockedIpc.getAnomalyChoices.mockResolvedValue([
+      anomaly("a_category", "A", 2),
+      anomaly("b_category", "B", 2),
+      anomaly("c_category", "C", 2),
+    ]);
+    const gone = new Set<string>();
+    const kind: typeof ANOMALY_PICKER = {
+      ...ANOMALY_PICKER,
+      useControls: () => false,
+      sections: (rows, chip, query) =>
+        ANOMALY_PICKER.sections(
+          rows.filter(({ key }) => !gone.has(key)),
+          chip,
+          query,
+        ),
+    };
+    const { draw } = await opened(kind, target, { kind: "stay" });
+    expect(list().hint, "a kind without controls just now has no line for them").toBeUndefined();
+    press("ArrowDown");
+    draw();
+    expect(list().highlighted).toBe("b_category");
+
+    gone.add("b_category");
+    draw();
+    expect(list().highlighted).toBe("c_category");
+    gone.add("c_category");
+    draw();
+    expect(list().highlighted).toBe("a_category");
+  });
+
   it("keeps the heading of a run of groups", async () => {
     const { target } = body();
     const blocker = (key: string): DepositChoice => ({

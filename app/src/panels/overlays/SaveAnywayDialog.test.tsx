@@ -53,13 +53,13 @@ describe("the Save anyway dialog", () => {
   it("gives what follows the question a paragraph each, with the same arguments", () => {
     ask({
       question: "status.restore.question",
-      more: ["status.restore.loses_edits"],
+      more: ["status.restore.keeps_current"],
       args: { file: "a.sav", when: "today" },
     });
     const html = renderToStaticMarkup(<SaveAnywayDialog />);
     expect(html.match(/<p[^>]*>[^<]*/g)?.map((p) => p.replace(/<p[^>]*>/, ""))).toEqual([
       "a.sav goes back to the version replaced today.",
-      "Your unsaved changes to this file are lost.",
+      "The file as it is now becomes a backup, so you can restore it again.",
     ]);
   });
 

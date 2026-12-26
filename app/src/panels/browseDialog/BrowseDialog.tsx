@@ -103,6 +103,16 @@ export function BrowseDialog<K extends string>({
     if (to !== highlighted) onHighlight(to);
   }, [waits, keys, found, asked, highlighted, onHighlight]);
 
+  // The pane stays as the row changes, so it would open the next one as far down as the last.
+  const cols = useRef<HTMLDivElement>(null);
+  const detailed = useRef(highlighted);
+  useEffect(() => {
+    if (highlighted === null || highlighted === detailed.current) return;
+    detailed.current = highlighted;
+    const pane = cols.current?.querySelector(".browse-detail");
+    if (pane) pane.scrollTop = 0;
+  }, [highlighted]);
+
   const columns = ["browse-cols", tree ? "" : "no-tree", detail === undefined ? "no-detail" : ""];
   return (
     <WindowFrame<K>
@@ -118,7 +128,7 @@ export function BrowseDialog<K extends string>({
       }}
       foot={foot}
     >
-      <div className={columns.filter(Boolean).join(" ")}>
+      <div ref={cols} className={columns.filter(Boolean).join(" ")}>
         {tree && <GroupTree {...tree} />}
         {unread ? (
           <div className="browse-empty">{unread}</div>
