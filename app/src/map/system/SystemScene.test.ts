@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
-vi.mock("../../store/systemGeometry", async (original) => ({
-  ...(await original<typeof import("../../store/systemGeometry")>()),
+vi.mock("../../store/galaxy/systemGeometry", async (original) => ({
+  ...(await original<typeof import("../../store/galaxy/systemGeometry")>()),
   applyGeometry: vi.fn(() => Promise.resolve(true)),
 }));
 
@@ -19,7 +19,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useInspectorStore } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useSceneStore } from "../../store/sceneStore";
-import { applyGeometry } from "../../store/systemGeometry";
+import { applyGeometry } from "../../store/galaxy/systemGeometry";
 import {
   byId,
   megastructureSummary,

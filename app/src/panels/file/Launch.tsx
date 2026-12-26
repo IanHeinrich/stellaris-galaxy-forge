@@ -1,8 +1,8 @@
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { phaseLabel } from "../../lib/text";
-import { showFileBackups } from "../../store/openScreenStore";
+import { showFileBackups } from "../../store/file/openScreenStore";
 import { OpenSave } from "./OpenSave";
 import { Setup } from "./Setup";
 import "./open.css";

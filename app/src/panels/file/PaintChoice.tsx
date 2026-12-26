@@ -1,6 +1,6 @@
 import { PAINT_CHECK, PAINT_CHOICE_WHY, PAINT_UNTICKED } from "../../lib/scenario/paintCopy";
-import { useT } from "../../store/languageStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { useT } from "../../store/app/languageStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { PaintModStatus } from "../chrome/PaintModStatus";
 import { HelpLink } from "../HelpLink";
 

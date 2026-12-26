@@ -28,7 +28,7 @@ import {
 import type { LaneRef } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
-import { PREF_KEYS, type PrefKey } from "./prefKeys";
+import { PREF_KEYS, type PrefKey } from "./app/prefKeys";
 import {
   isBoolean,
   isBooleanRecord,
@@ -37,7 +37,7 @@ import {
   prefField,
   readPref,
   writePref,
-} from "./prefs";
+} from "./app/prefs";
 
 /**
  * What a right-click landed on; `space` carries the world point the pointer was over. `body` and

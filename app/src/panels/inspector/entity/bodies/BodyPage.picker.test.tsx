@@ -16,9 +16,9 @@ import { hintOf } from "../../../../test/hints";
 import { mockedIpc } from "../../../../test/ipc";
 import { depositRowsOf, poolRows, type ShownPoolRow } from "../../../../test/poolRows";
 import { classRolls } from "../../../../test/rolls";
-import { useNameFormatsStore } from "../../../../store/nameFormatsStore";
+import { useNameFormatsStore } from "../../../../store/gameData/nameFormatsStore";
 import { depositTypeView, resourceAmount } from "../../../../store/fixtures/planet";
-import { usePlanetDataStore } from "../../../../store/planetDataStore";
+import { usePlanetDataStore } from "../../../../store/bodies/planetDataStore";
 import { starClassView } from "../../../../test/builders";
 import { bodySpawn, systemSpawn } from "../../../../test/spawn";
 import {

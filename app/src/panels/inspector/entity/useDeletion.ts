@@ -30,14 +30,17 @@ import { DISMISS_LEADER, dismissLeaderOp } from "../../../lib/leaders/leaderRost
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { deleteFleet } from "../../../store/fleetEdits";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
-import { dismissLeader } from "../../../store/leaderDismissal";
-import { deleteMegastructure, removeRuin } from "../../../store/megastructureRemoval";
-import { removeAmbientObject } from "../../../store/placedRemoval";
-import { planetEditAdapterFor } from "../../../store/planetEditAdapter";
-import { removeCivilisation } from "../../../store/preFtlEdits";
-import { removeSystems } from "../../../store/removalEdits";
-import { deleteRingWorld } from "../../../store/ringWorldRemoval";
+import { useT } from "../../../store/app/languageStore";
+import { dismissLeader } from "../../../store/leaders/leaderDismissal";
+import {
+  deleteMegastructure,
+  removeRuin,
+} from "../../../store/megastructures/megastructureRemoval";
+import { removeAmbientObject } from "../../../store/megastructures/placedRemoval";
+import { planetEditAdapterFor } from "../../../store/bodies/planetEditAdapter";
+import { removeCivilisation } from "../../../store/empires/preFtlEdits";
+import { removeSystems } from "../../../store/editor/removalEdits";
+import { deleteRingWorld } from "../../../store/megastructures/ringWorldRemoval";
 import { useOpCheck } from "../../useOpCheck";
 
 /**

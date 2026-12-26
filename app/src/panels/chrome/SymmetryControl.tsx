@@ -2,7 +2,7 @@ import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
 import type { Symmetry } from "../../lib/geometry/symmetry";
 import { messageText } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useToolStore } from "../../store/toolStore";
 import { Glyph } from "../Glyph";
 import { HelpLink } from "../HelpLink";

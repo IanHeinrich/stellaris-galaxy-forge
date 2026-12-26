@@ -11,13 +11,13 @@ import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { bodyEntry, useInspectorStore, type Entry } from "../../../store/inspectorStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import {
   cutAvailability,
   cutBlocked,
   cutPlanets,
   usePlanetMoveStore,
-} from "../../../store/planetMoveStore";
+} from "../../../store/bodies/planetMoveStore";
 import { useSceneStore, type BodySelection } from "../../../store/sceneStore";
 import { ReadLine } from "../../ReadLine";
 import { useSystemBodyNamer } from "../../useBodyName";

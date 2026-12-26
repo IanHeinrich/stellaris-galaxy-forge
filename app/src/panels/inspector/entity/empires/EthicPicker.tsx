@@ -5,9 +5,9 @@ import {
   type EthicPickRow,
 } from "../../../../lib/empires/government";
 import { t } from "../../../../lib/i18n";
-import { useEthicPickerStore } from "../../../../store/ethicPickerStore";
-import type { GovernmentTarget } from "../../../../store/governmentPicker";
-import { useTextMemo } from "../../../../store/languageStore";
+import { useEthicPickerStore } from "../../../../store/empires/ethicPickerStore";
+import type { GovernmentTarget } from "../../../../store/empires/governmentPicker";
+import { useTextMemo } from "../../../../store/app/languageStore";
 import { Icon } from "../../../parts";
 import type { PickerItem } from "../picker/PickerMenu";
 import type { PickerKind } from "../picker/EntityPicker";

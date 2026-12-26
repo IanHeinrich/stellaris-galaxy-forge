@@ -9,7 +9,7 @@ import type { MegastructureSpot } from "../../lib/megastructures/megastructurePi
 import { OPEN_RESULT } from "../../store/fixture";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { armSession, resetStores } from "../../store/storeFixture";
 import {
   inRows,

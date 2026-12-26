@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { PositionField } from "../../../lib/details/orbitIntent";
 import { polarAbout } from "../../../lib/details/orbits";
 import type { MessageKey } from "../../../lib/i18n";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { EditBlock } from "../../EditField";
 import { RadiusAngleFields } from "../RadiusAngleFields";
 

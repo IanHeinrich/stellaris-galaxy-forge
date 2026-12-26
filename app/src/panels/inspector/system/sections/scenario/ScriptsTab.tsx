@@ -7,7 +7,7 @@ import type { ScriptTiming } from "../../../../../generated/ScriptTiming";
 import type { MessageKey } from "../../../../../lib/i18n";
 import { valueOf } from "../../../../../lib/read";
 import { retryPage, usePage } from "../../../../../store/pages/usePage";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { Twisty } from "../../../../Twisty";
 import { Chip, FILTER_MIN, FilterField } from "../../../../parts";
 import { ReadLine } from "../../../../ReadLine";

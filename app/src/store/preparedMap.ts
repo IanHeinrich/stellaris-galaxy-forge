@@ -17,9 +17,9 @@ import { useDetailsStore } from "./detailsStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { countryMap, stampOwners, useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
-import { ownerMap } from "./gameDataStore.document";
+import { ownerMap } from "./gameData/gameDataStore.document";
 import { useIssuesStore } from "./issuesStore";
-import { currentOwnership } from "./ownership";
+import { currentOwnership } from "./empires/ownership";
 import { currentPrecursors } from "./precursors";
 import { shownProjection, usePrepareStore } from "./prepareStore";
 

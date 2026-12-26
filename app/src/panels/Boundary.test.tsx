@@ -7,8 +7,8 @@ vi.mock("zustand", () => import("../test/zustandSnapshot"));
 
 import { logAppError } from "../api/invoke";
 import { useFileSessionStore } from "../store/fileSessionStore";
-import { askSaveAnyway } from "../store/fileSessionStore.saveGate";
-import { useBugReportStore } from "../store/bugReportStore";
+import { askSaveAnyway } from "../store/file/fileSessionStore.saveGate";
+import { useBugReportStore } from "../store/app/bugReportStore";
 import { armSession, resetStores } from "../store/storeFixture";
 import { buttonIn, buttons, shown } from "../test/elements";
 import { mockedIpc } from "../test/ipc";

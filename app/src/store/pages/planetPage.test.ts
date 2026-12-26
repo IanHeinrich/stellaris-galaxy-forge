@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { Op } from "../../generated/Op";
-import { applyOp } from "../editorEdits";
+import { applyOp } from "../editor/editorEdits";
 import { editor, openFixtureSave } from "../editorFixture";
 import { editResult, planetPage } from "../fixture";
 import { name } from "../../test/builders";

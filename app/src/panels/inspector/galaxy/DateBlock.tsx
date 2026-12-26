@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { typedDate } from "../../../lib/gameDate";
-import { applyOp } from "../../../store/editorEdits";
-import { useT } from "../../../store/languageStore";
+import { applyOp } from "../../../store/editor/editorEdits";
+import { useT } from "../../../store/app/languageStore";
 import { EditBlock, EditNote, EditRow, TextField } from "../../EditField";
 
 /** The save's date, moved by typing another. Text that is no date is refused under the field. */

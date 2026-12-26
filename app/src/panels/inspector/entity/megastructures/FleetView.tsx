@@ -21,7 +21,7 @@ import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { usePage } from "../../../../store/pages/usePage";
 import { Chip } from "../../../parts";
 import { useNamed } from "../../../useNamed";

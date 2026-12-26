@@ -1,6 +1,6 @@
 import type { MapKnowledge } from "../../../generated/MapKnowledge";
 import { valueOf, type Read } from "../../../lib/read";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { EditNote } from "../../EditField";
 import { ReadLine } from "../../ReadLine";
 

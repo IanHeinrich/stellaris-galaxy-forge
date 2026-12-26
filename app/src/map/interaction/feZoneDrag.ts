@@ -1,6 +1,6 @@
 import { feDirectionLabel, feZoneRefusal } from "../../lib/scenario/feZone";
 import { t } from "../../lib/i18n";
-import { moveFeZone } from "../../store/feZoneEdits";
+import { moveFeZone } from "../../store/editor/feZoneEdits";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import type { MapTooltip } from "../../store/mapChromeStore";
 import type { Camera } from "../Camera";

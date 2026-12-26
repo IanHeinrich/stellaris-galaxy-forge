@@ -19,9 +19,9 @@ import {
   resourceAmount,
 } from "../../../../../store/fixture";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { usePlanetDataStore } from "../../../../../store/planetDataStore";
+import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { TERRAFORMING_NOTE } from "../../../../../lib/details/depositWarnings";
-import { useDepositPickerStore } from "../../../../../store/depositPickerStore";
+import { useDepositPickerStore } from "../../../../../store/bodies/depositPickerStore";
 import { open, resetStores } from "../../../inspectorFixture";
 import { drawnBy, drawnButton, drawnField } from "../../../../../test/drawn";
 import { IconPicker } from "../../../../IconPicker";

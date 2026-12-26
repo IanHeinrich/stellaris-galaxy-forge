@@ -12,7 +12,10 @@ vi.mock("react", async () => ({
 import { editResult, initializerView, initPlanetView, SYSTEMS } from "../../store/fixture";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { RANDOM_KEY, useInitializerBrowserStore } from "../../store/initializerBrowserStore";
+import {
+  RANDOM_KEY,
+  useInitializerBrowserStore,
+} from "../../store/pickers/initializerBrowserStore";
 import { drawnBrowseKeys, drawnBy, drawnButton, lastDrawn } from "../../test/drawn";
 import { hookHost } from "../../test/hookHost";
 import { mockedIpc } from "../../test/ipc";

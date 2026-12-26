@@ -8,7 +8,7 @@ import { useCanEdit, useFileSessionStore } from "../../../store/fileSessionStore
 import { useSystemNames } from "../../../store/browserRows";
 import { linkedSystems, selectionLanes, useGalaxyStore } from "../../../store/galaxyStore";
 import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { deleteSystemsLabel } from "../../../lib/selectionCopy";
 import { msg } from "../../../lib/i18n";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";

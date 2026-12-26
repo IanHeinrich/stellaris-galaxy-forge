@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../store/brushEdits", { spy: true });
-vi.mock("../../store/editorEdits", { spy: true });
-vi.mock("../../store/positionEdits", { spy: true });
-import { applyOp } from "../../store/editorEdits";
-import { connectStroke, cutLanes } from "../../store/brushEdits";
+vi.mock("../../store/editor/brushEdits", { spy: true });
+vi.mock("../../store/editor/editorEdits", { spy: true });
+vi.mock("../../store/editor/positionEdits", { spy: true });
+import { applyOp } from "../../store/editor/editorEdits";
+import { connectStroke, cutLanes } from "../../store/editor/brushEdits";
 import { editResult } from "../../store/fixture";
 import { systemNode } from "../../test/builders";
 import { until } from "../../test/wait";
@@ -12,8 +12,8 @@ import { until } from "../../test/wait";
 import type { Graphics } from "pixi.js";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { useHeightPreviewStore } from "../../store/heightPreviewStore";
-import { sculptHeights } from "../../store/positionEdits";
+import { useHeightPreviewStore } from "../../store/editor/heightPreviewStore";
+import { sculptHeights } from "../../store/editor/positionEdits";
 import { useToolStore } from "../../store/toolStore";
 import { lanesTo } from "../../test/builders";
 import { strokes } from "../layers/fixture";

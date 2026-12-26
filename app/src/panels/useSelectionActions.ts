@@ -6,9 +6,9 @@ import { documentCapabilities } from "../lib/capabilities";
 import { everyPairLimit, type LinkChoice } from "../lib/selectionCopy";
 import { arrangeRefusal, spreadOf } from "../lib/shapes/arrange";
 import { useCanEdit, useFileSessionStore } from "../store/fileSessionStore";
-import { CONNECT_ALL_MAX, connectSelected, connectSelectedMesh } from "../store/laneEdits";
+import { CONNECT_ALL_MAX, connectSelected, connectSelectedMesh } from "../store/editor/laneEdits";
 import { useMapChromeStore } from "../store/mapChromeStore";
-import { deletableSystems, removeSystems } from "../store/removalEdits";
+import { deletableSystems, removeSystems } from "../store/editor/removalEdits";
 import { useBarMode } from "../store/sceneStore";
 import { toolAllowed, useToolStore } from "../store/toolStore";
 import {
@@ -19,7 +19,7 @@ import {
   unlinkedPairs,
   useGalaxyStore,
 } from "../store/galaxyStore";
-import { useTextMemo } from "../store/languageStore";
+import { useTextMemo } from "../store/app/languageStore";
 
 /** Above this many selected systems the nearby lanes are worked out only while they are previewed. */
 const MESH_COUNT_MAX = 1000;

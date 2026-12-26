@@ -9,7 +9,7 @@ vi.mock("react/jsx-dev-runtime", () => import("../../../../../test/drawn"));
 import { bindStores } from "../../../../../store/bindStores";
 import { modifierView, editResult } from "../../../../../store/fixture";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
-import { usePlanetDataStore } from "../../../../../store/planetDataStore";
+import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { open, resetStores } from "../../../inspectorFixture";
 import { drawnBy, drawnButton, lastDrawn } from "../../../../../test/drawn";
 import { hover } from "../../../../../test/hoverCard";

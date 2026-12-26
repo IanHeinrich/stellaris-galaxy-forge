@@ -1,5 +1,5 @@
 import type { GuidePlace } from "../lib/guideLinks";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 import { openGuide } from "./helpLinks";
 import "./panels.css";
 

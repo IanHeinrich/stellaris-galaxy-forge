@@ -7,7 +7,7 @@ import { useDetailsStore } from "../../store/detailsStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import type { EntityRef } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { applyGeometry } from "../../store/systemGeometry";
+import { applyGeometry } from "../../store/galaxy/systemGeometry";
 import { Camera } from "../Camera";
 import type { Tip } from "../layers/details/Hover";
 import type { Scene } from "../Scene";

@@ -1,7 +1,7 @@
 import { useCountryLabel, useCountryName } from "../../../../store/browserRows";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
-import { useT } from "../../../../store/languageStore";
-import { surveyBody } from "../../../../store/surveys";
+import { useT } from "../../../../store/app/languageStore";
+import { surveyBody } from "../../../../store/empires/surveys";
 import { EditBlock, EditNote } from "../../../EditField";
 import { Emblem } from "../../../Emblem";
 import { Chip } from "../../../parts";

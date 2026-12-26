@@ -9,7 +9,7 @@ import { bodySpawn, systemSpawn } from "../../../../test/spawn";
 import { bindStores } from "../../../../store/bindStores";
 import { drawnBy, lastDrawn } from "../../../../test/drawn";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
-import { usePlanetDataStore } from "../../../../store/planetDataStore";
+import { usePlanetDataStore } from "../../../../store/bodies/planetDataStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { bodyLayout, planetClassView } from "../../../../test/builders";
 import { hintOf } from "../../../../test/hints";

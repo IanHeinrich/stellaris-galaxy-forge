@@ -2,7 +2,7 @@ import type { EntityAddr } from "../../../generated/EntityAddr";
 import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
 import { valueOf } from "../../../lib/read";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { retryPage, usePage } from "../../../store/pages/usePage";
 import { ReadLine } from "../../ReadLine";
 import { ScriptSnippet } from "../../ScriptSnippet";

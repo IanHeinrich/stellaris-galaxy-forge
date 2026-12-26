@@ -20,7 +20,10 @@ import {
 } from "../../../../lib/empires/empirePrecursors";
 import { t } from "../../../../lib/i18n";
 import { bindStores } from "../../../../store/bindStores";
-import { planetsKey, useEmpirePrecursorStore } from "../../../../store/empirePrecursorStore";
+import {
+  planetsKey,
+  useEmpirePrecursorStore,
+} from "../../../../store/empires/empirePrecursorStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";

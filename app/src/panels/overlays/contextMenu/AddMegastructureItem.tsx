@@ -10,8 +10,8 @@ import type { MegastructureSpot } from "../../../lib/megastructures/megastructur
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
-import { useMegastructureAddStore } from "../../../store/megastructureAdd";
+import { useT } from "../../../store/app/languageStore";
+import { useMegastructureAddStore } from "../../../store/megastructures/megastructureAdd";
 import { RefusableMenuItem } from "./MenuItem";
 
 /**

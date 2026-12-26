@@ -16,7 +16,7 @@ import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { issuesDocument, useIssuesStore } from "./issuesStore";
-import { paintScenariosDir, usePaintModStore } from "./paintModStore";
+import { paintScenariosDir, usePaintModStore } from "./file/paintModStore";
 
 /**
  * Notes every other file in the Paint a Galaxy mod's scenarios folder whose header lists the

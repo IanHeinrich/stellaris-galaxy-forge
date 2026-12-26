@@ -11,10 +11,10 @@ import { latest } from "./reads";
 import { useDetailsStore } from "./detailsStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { hasGameData, useGameDataStore } from "./gameDataStore";
-import { useLayoutStore, type DockTab } from "./layoutStore";
+import { useLayoutStore, type DockTab } from "./app/layoutStore";
 import { freshAnswer, heldPage, usePageStore, type PageAsk } from "./pages/pageStore";
-import { PREF_KEYS } from "./prefKeys";
-import { isBooleanRecord, prefField } from "./prefs";
+import { PREF_KEYS } from "./app/prefKeys";
+import { isBooleanRecord, prefField } from "./app/prefs";
 
 export const INSPECTOR_TABS = [
   "overview",

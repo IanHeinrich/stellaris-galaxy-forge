@@ -7,7 +7,7 @@ import { useCountryName } from "../../../../store/browserRows";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
 import { Icon } from "../../../parts";
 import { DrillRow, FocusButton, MoreButton, Section, Swatch } from "../../parts";

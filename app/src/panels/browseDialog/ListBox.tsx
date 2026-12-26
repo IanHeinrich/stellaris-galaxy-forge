@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 
 export interface ListBoxProps<K extends string> {
   /** What the list is called to a screen reader. */

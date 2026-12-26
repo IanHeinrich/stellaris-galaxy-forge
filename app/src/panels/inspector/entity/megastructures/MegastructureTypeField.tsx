@@ -1,5 +1,8 @@
-import { changeMegastructureType, type TypeField } from "../../../../store/megastructureType";
-import { useT } from "../../../../store/languageStore";
+import {
+  changeMegastructureType,
+  type TypeField,
+} from "../../../../store/megastructures/megastructureType";
+import { useT } from "../../../../store/app/languageStore";
 import { EditBlock, EditRow, PickerField } from "../../../EditField";
 
 /** Megastructure `id`'s Type field, offering what `field` holds. */

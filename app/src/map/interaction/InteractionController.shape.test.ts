@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../store/brushEdits", { spy: true });
+vi.mock("../../store/editor/brushEdits", { spy: true });
 
-import { eraseStroke } from "../../store/brushEdits";
+import { eraseStroke } from "../../store/editor/brushEdits";
 import { openFixtureSave, openFixtureScenario } from "../../store/editorFixture";
 import { useToolStore } from "../../store/toolStore";
 import { systemNode } from "../../test/builders";

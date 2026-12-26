@@ -7,7 +7,7 @@ import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { hasGameData, useGameDataStore } from "../../store/gameDataStore";
-import { useT, useTextMemo } from "../../store/languageStore";
+import { useT, useTextMemo } from "../../store/app/languageStore";
 import { lastAnswer, usePageStore } from "../../store/pages/pageStore";
 import {
   entityAddr,

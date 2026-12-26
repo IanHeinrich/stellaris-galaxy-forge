@@ -13,7 +13,7 @@ import {
 import { DOCUMENT_KINDS } from "../../lib/documentKinds";
 import type { MessageKey } from "../../lib/i18n";
 import { CLOUD_TITLE } from "../../lib/sessionCopy";
-import { useOpenScreenStore } from "../../store/openScreenStore";
+import { useOpenScreenStore } from "../../store/file/openScreenStore";
 import { Twisty } from "../Twisty";
 import type { SaveMeta } from "../../generated/SaveMeta";
 import type { ScenarioListing } from "../../generated/ScenarioListing";
@@ -21,7 +21,7 @@ import { saveFlagKey } from "../../lib/empires/flagKey";
 import { SCENARIO_FOR_PAINT, SCENARIO_PLAIN } from "../../lib/scenario/paintCopy";
 import { formatSize, formatWhen, savedAgo } from "../../lib/text";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useTextureUrl } from "../useTextureUrl";
 import { useForPaint } from "./useForPaint";
 import { messageText } from "../../lib/i18n";

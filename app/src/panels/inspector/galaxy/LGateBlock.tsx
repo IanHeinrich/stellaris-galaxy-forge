@@ -9,10 +9,10 @@ import {
   lgateModWarningLine,
   lgateModWarnings,
 } from "../../../lib/lgate";
-import { applyOp } from "../../../store/editorEdits";
+import { applyOp } from "../../../store/editor/editorEdits";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
-import { useLGateStore } from "../../../store/lgateStore";
+import { useT } from "../../../store/app/languageStore";
+import { useLGateStore } from "../../../store/galaxy/lgateStore";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../EditField";
 
 /** The outcome day one rolled for the L-Cluster, behind Reveal, and editable until a gate opens. */

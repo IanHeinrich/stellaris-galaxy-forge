@@ -1,7 +1,10 @@
 import type { InitializerView } from "../../generated/InitializerView";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
-import { RANDOM_KEY, useInitializerBrowserStore } from "../../store/initializerBrowserStore";
+import { useT } from "../../store/app/languageStore";
+import {
+  RANDOM_KEY,
+  useInitializerBrowserStore,
+} from "../../store/pickers/initializerBrowserStore";
 import { Icon } from "../parts";
 import { entryLabel, RANDOM_LABEL, sourceBadge } from "./rows";
 

@@ -28,19 +28,24 @@ import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
-import { useInitializerBrowserStore } from "./initializerBrowserStore";
+import { useInitializerBrowserStore } from "./pickers/initializerBrowserStore";
 import { refKey, useInspectorStore, type Entry } from "./inspectorStore";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 import { useMapChromeStore } from "./mapChromeStore";
-import { moveNebula, setNebulaRadius } from "./nebulaEdits";
-import { showOpenScreen, useOpenScreenStore } from "./openScreenStore";
-import { bodiesCanCopy, pastesInto, pointerPlacement, usePlanetMoveStore } from "./planetMoveStore";
-import { nudgeSelection } from "./positionEdits";
-import { deleteSelection } from "./removalEdits";
+import { moveNebula, setNebulaRadius } from "./editor/nebulaEdits";
+import { showOpenScreen, useOpenScreenStore } from "./file/openScreenStore";
+import {
+  bodiesCanCopy,
+  pastesInto,
+  pointerPlacement,
+  usePlanetMoveStore,
+} from "./bodies/planetMoveStore";
+import { nudgeSelection } from "./editor/positionEdits";
+import { deleteSelection } from "./editor/removalEdits";
 import { canEnterSystem, currentBarMode, sceneSystem, useSceneStore } from "./sceneStore";
-import { placePendingShape } from "./shapeEdits";
-import { nudgeBody } from "./systemGeometry";
-import { giveMarkedSystems } from "./systemHandover";
+import { placePendingShape } from "./editor/shapeEdits";
+import { nudgeBody } from "./galaxy/systemGeometry";
+import { giveMarkedSystems } from "./empires/systemHandover";
 import { symmetryAllowed, toolAllowed, useToolStore } from "./toolStore";
 
 export interface CommandEffects {

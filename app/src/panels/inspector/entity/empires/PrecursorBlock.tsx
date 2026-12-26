@@ -38,9 +38,9 @@ import {
   useEmpirePrecursorStore,
   usePrecursorPlanets,
   type PrecursorGiving,
-} from "../../../../store/empirePrecursorStore";
+} from "../../../../store/empires/empirePrecursorStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { useOpenedPrecursors } from "../../../../store/precursors";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../../EditField";
 import type { IconPickerItem } from "../../../IconPicker";

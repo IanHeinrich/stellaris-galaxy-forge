@@ -12,9 +12,9 @@ import {
 import type { MessageKey } from "../../../lib/i18n";
 import { toCss } from "../../../lib/visual/color";
 import { useCanEdit } from "../../../store/fileSessionStore";
-import { useHeightPreviewStore } from "../../../store/heightPreviewStore";
-import { useT } from "../../../store/languageStore";
-import { setSystemHeight } from "../../../store/positionEdits";
+import { useHeightPreviewStore } from "../../../store/editor/heightPreviewStore";
+import { useT } from "../../../store/app/languageStore";
+import { setSystemHeight } from "../../../store/editor/positionEdits";
 import { EditNote, EditRow, TextField } from "../../EditField";
 import { HeightMark } from "../../HeightMark";
 

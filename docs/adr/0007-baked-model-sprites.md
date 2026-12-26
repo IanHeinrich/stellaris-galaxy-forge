@@ -31,8 +31,8 @@ where the model's origin falls, kept in a text chunk of the PNG (`ModelPlacement
   additive or scrolling extras are not drawn.
 - The app turns a model by asking for the key with a yaw in whole degrees, so a structure faces the star. It draws the
   sprite at its placement in the `StructuresLayer`, and draws the structure's map icon where the model is unknown or
-  fails to bake. `store/modelPrewarm.ts` asks for a document's models in the background once the save and the game
-  data are both in, so the system view finds them baked.
+  fails to bake. `store/megastructures/modelPrewarm.ts` asks for a document's models in the
+  background once the save and the game data are both in, so the system view finds them baked.
 - A baked sprite is cached as a PNG in the platform cache directory. Its name is a hash of the key, the layer roots,
   the mesh files and textures the model draws with their lengths and modification times, and a `BAKE` version that
   is raised when the baker changes. A file nobody has asked for in thirty days is deleted at start-up. The cache

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import {
   NEVER_WARN,
   NEVER_WARN_WHY,

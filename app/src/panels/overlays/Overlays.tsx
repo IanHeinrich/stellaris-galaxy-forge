@@ -1,5 +1,5 @@
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { documentLoading } from "../../store/fileSessionStore.saveGate";
+import { documentLoading } from "../../store/file/fileSessionStore.saveGate";
 import { Boundary } from "../Boundary";
 import { LoadingOverlay } from "./LoadingOverlay";
 import { closeFailed, OVERLAYS, type Overlay } from "./overlayList";

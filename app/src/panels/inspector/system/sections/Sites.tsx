@@ -1,7 +1,7 @@
 import type { ArchaeologySite } from "../../../../generated/ArchaeologySite";
 import { siteName } from "../../../../lib/details/labels";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { Empty, Section } from "../../parts";
 
 /**

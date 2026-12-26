@@ -8,7 +8,7 @@ import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
 import { messageText } from "../../../lib/i18n";
 import { valueOf } from "../../../lib/read";
 import { entityAddr, labelled, useInspectorStore, type Entry } from "../../../store/inspectorStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { retryPage, usePage } from "../../../store/pages/usePage";
 import { DataTab } from "./DataTab";
 import { Icon } from "../../parts";

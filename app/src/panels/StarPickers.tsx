@@ -5,11 +5,11 @@ import { eachStarKeys, joinStarNames } from "../lib/details/starBody";
 import { shortStarNames, starTypeName } from "../lib/multiStar";
 import { valueOf } from "../lib/read";
 import { useGameDataStore } from "../store/gameDataStore";
-import { useT, useTextMemo } from "../store/languageStore";
+import { useT, useTextMemo } from "../store/app/languageStore";
 import { IconPicker, type IconPickerItem } from "./IconPicker";
 import { StarArt } from "./StarDiagram";
 import { useShortStarItems } from "./starPicker/useMoreStars";
-import type { StarOffer } from "../store/starPickerStore";
+import type { StarOffer } from "../store/pickers/starPickerStore";
 import { useStarClassItems } from "./useStarClassItems";
 
 /** The map icon picker's choice while the automatic class is still being asked for. */

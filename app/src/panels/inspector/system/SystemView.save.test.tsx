@@ -13,7 +13,7 @@ import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useGeneratorStore, type FiledClass } from "../../../store/generatorStore";
+import { useGeneratorStore, type FiledClass } from "../../../store/gameData/generatorStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import {

@@ -2,9 +2,9 @@ import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "re
 import type { ScenarioProfile } from "../../generated/ScenarioProfile";
 import type { MessageKey } from "../../lib/i18n";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
-import { useLayoutStore } from "../../store/layoutStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { useT } from "../../store/app/languageStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { Glyph } from "../Glyph";
 import { Dialog, DialogFrame } from "../Dialog";
 import { HelpLink } from "../HelpLink";

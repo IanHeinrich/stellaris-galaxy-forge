@@ -11,7 +11,7 @@ import { countryNode, systemDetails } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { GALAXY_ENTRY, useInspectorStore, type Entry } from "../../../store/inspectorStore";
-import { usePlanetMoveStore } from "../../../store/planetMoveStore";
+import { usePlanetMoveStore } from "../../../store/bodies/planetMoveStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import { drawnBy, drawnButton } from "../../../test/drawn";
 import { escaped, shown } from "../../../test/elements";

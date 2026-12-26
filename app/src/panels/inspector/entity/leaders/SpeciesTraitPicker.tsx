@@ -6,11 +6,11 @@ import {
   type SpeciesTraitChip,
   type SpeciesTraitPickRow,
 } from "../../../../lib/leaders/speciesTraits";
-import { useTextMemo } from "../../../../store/languageStore";
+import { useTextMemo } from "../../../../store/app/languageStore";
 import {
   useSpeciesTraitPickerStore,
   type SpeciesTraitTarget,
-} from "../../../../store/traitPickerStore";
+} from "../../../../store/leaders/traitPickerStore";
 import type { PickerKind } from "../picker/EntityPicker";
 import { speciesTraitCard } from "./traitCard";
 import { TRAIT_WORDS, traitItem } from "./TraitPicker";

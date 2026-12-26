@@ -1,14 +1,14 @@
-import { useEmpirePrecursorStore } from "./empirePrecursorStore";
+import { useEmpirePrecursorStore } from "./empires/empirePrecursorStore";
 import { useFlagStore } from "./flagStore";
-import { useGeneratorStore } from "./generatorStore";
+import { useGeneratorStore } from "./gameData/generatorStore";
 import { useInspectorStore } from "./inspectorStore";
 import { usePageStore } from "./pages/pageStore";
-import { usePlanetDataStore } from "./planetDataStore";
+import { usePlanetDataStore } from "./bodies/planetDataStore";
 import { usePrepareStore } from "./prepareStore";
 import { FILE_SCOPED, PICKERS } from "./resetScopes.file";
-import { useSpecialPickerStore } from "./specialPickerStore";
-import { useStarBuilderStore } from "./starBuilderStore";
-import { useStarPickerStore } from "./starPickerStore";
+import { useSpecialPickerStore } from "./pickers/specialPickerStore";
+import { useStarBuilderStore } from "./pickers/starBuilderStore";
+import { useStarPickerStore } from "./pickers/starPickerStore";
 import { useToolStore } from "./toolStore";
 
 /**

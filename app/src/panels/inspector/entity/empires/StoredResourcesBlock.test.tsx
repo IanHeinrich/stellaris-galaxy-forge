@@ -14,7 +14,10 @@ import { pagesSettled } from "../../../../store/pages/pageFixture";
 import { usePageStore } from "../../../../store/pages/pageStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
-import { useResourcePickerStore, type ResourceTarget } from "../../../../store/resourcePickerStore";
+import {
+  useResourcePickerStore,
+  type ResourceTarget,
+} from "../../../../store/empires/resourcePickerStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
 import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../../../test/drawn";
 import { toggleGroup } from "../../../../test/groups";

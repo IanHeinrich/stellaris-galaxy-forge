@@ -8,7 +8,7 @@ import { until } from "../test/wait";
 import { openFixtureSave } from "./editorFixture";
 import { useDetailsStore } from "./detailsStore";
 import { editResult, systemDetails } from "./fixture";
-import { useFlagPickerStore } from "./flagPickerStore";
+import { useFlagPickerStore } from "./pickers/flagPickerStore";
 import { dayOneFlags, systemNode } from "../test/builders";
 import { useEditorStore } from "./editorStore";
 import {

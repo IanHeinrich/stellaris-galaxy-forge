@@ -1,6 +1,6 @@
 import type { Op } from "../generated/Op";
-import { useT } from "../store/languageStore";
-import { opCheckKey, useOpCheckStore } from "../store/opCheckStore";
+import { useT } from "../store/app/languageStore";
+import { opCheckKey, useOpCheckStore } from "../store/app/opCheckStore";
 import { messageText } from "../lib/i18n";
 
 /**

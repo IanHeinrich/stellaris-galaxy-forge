@@ -8,14 +8,14 @@ import { documentName } from "../lib/backups";
 import { backupRow, detail, paintModView } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { later, until } from "../test/wait";
-import { applyOp } from "./editorEdits";
+import { applyOp } from "./editor/editorEdits";
 import { getPaintLayer, useFileSessionStore } from "./fileSessionStore";
-import { restoreBackup, restoreCopy } from "./fileSessionStore.restore";
+import { restoreBackup, restoreCopy } from "./file/fileSessionStore.restore";
 import { editResult, OPEN_RESULT, SCENARIO_RESULT, saveResult } from "./fixture";
 import { useEditorStore } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";
-import { useLayoutStore } from "./layoutStore";
-import { useRecentsStore } from "./recentsStore";
+import { useLayoutStore } from "./app/layoutStore";
+import { useRecentsStore } from "./file/recentsStore";
 import {
   answers,
   asked,

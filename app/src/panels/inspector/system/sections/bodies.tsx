@@ -5,7 +5,7 @@ import {
   resourceAbbrev,
   resourceLabel,
 } from "../../../../lib/details/resources";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { useNamed } from "../../../useNamed";
 import { useTextureUrl } from "../../../useTextureUrl";
 import { Icon } from "../../../parts";

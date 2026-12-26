@@ -11,7 +11,7 @@ import type { MessageKey } from "../lib/i18n";
 import { ORIGIN_MARK_TEXT, type OriginMark as Mark } from "../lib/megastructures/placedRows";
 import { splitsBySource, type Source } from "../lib/visual/layerGroups";
 import { useFileSessionStore } from "../store/fileSessionStore";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 import { useTextureUrl } from "./useTextureUrl";
 import "./panels.css";
 

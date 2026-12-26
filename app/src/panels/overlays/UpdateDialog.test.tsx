@@ -6,7 +6,7 @@ import { buttonIn } from "../../test/elements";
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { UpdateView } from "../../generated/UpdateView";
-import { useUpdateStore, type UpdateStatus } from "../../store/updateStore";
+import { useUpdateStore, type UpdateStatus } from "../../store/app/updateStore";
 import { UpdateBody, UpdateDialog, type UpdateBodyProps } from "./UpdateDialog";
 
 const UPDATE: UpdateView = {

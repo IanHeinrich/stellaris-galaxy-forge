@@ -13,13 +13,13 @@ import { chipLabel, type PickerTarget } from "../../../../../lib/details/picker"
 import type { SystemModifierTarget } from "../../../../../lib/details/systemModifiers";
 import { terraformCandidateTitle } from "../../../../../lib/details/terraform";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { useModifierPickerStore } from "../../../../../store/modifierPickerStore";
-import { useSystemModifierPickerStore } from "../../../../../store/systemModifierPickerStore";
+import { useModifierPickerStore } from "../../../../../store/bodies/modifierPickerStore";
+import { useSystemModifierPickerStore } from "../../../../../store/pickers/systemModifierPickerStore";
 import { ModifierDuration } from "./ModifierDuration";
 import type { PickerItem } from "../../picker/PickerMenu";
 import { ModifierArt } from "./ModifierArt";
 import type { PickerKind, PickerWords } from "../../picker/EntityPicker";
-import { useTextMemo } from "../../../../../store/languageStore";
+import { useTextMemo } from "../../../../../store/app/languageStore";
 
 /** What a row's Add button says and its hover, for one planet or for several. */
 function addButtonText(row: ModifierPickRow): { text: string; title: string } {

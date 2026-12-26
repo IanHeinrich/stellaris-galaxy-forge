@@ -10,7 +10,7 @@ vi.mock("react", async () => ({
 
 import type { AmbientObjectView } from "../../generated/AmbientObjectView";
 import { ready, WAITING, type Read } from "../../lib/read";
-import { useAmbientObjectAddStore } from "../../store/ambientObjectAdd";
+import { useAmbientObjectAddStore } from "../../store/megastructures/ambientObjectAdd";
 import { bindStores } from "../../store/bindStores";
 import { SCENARIO_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";

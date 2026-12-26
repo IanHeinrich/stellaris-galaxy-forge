@@ -7,11 +7,11 @@ import {
 } from "../../../../../lib/details/anomalyPicker";
 import type { AnomalyChoice } from "../../../../../generated/AnomalyChoice";
 import { t } from "../../../../../lib/i18n";
-import { useAnomalyPickerStore } from "../../../../../store/anomalyPickerStore";
+import { useAnomalyPickerStore } from "../../../../../store/bodies/anomalyPickerStore";
 import { Icon } from "../../../../parts";
 import type { PickerItem } from "../../picker/PickerMenu";
 import type { PickerKind } from "../../picker/EntityPicker";
-import { useTextMemo } from "../../../../../store/languageStore";
+import { useTextMemo } from "../../../../../store/app/languageStore";
 
 /** A category's row: its level, and one Add button. */
 function anomalyItem(row: AnomalyPickRow): PickerItem {

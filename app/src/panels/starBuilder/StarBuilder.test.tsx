@@ -7,11 +7,11 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 import { bindStores } from "../../store/bindStores";
 import { editResult, OPEN_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useGeneratorStore } from "../../store/generatorStore";
-import { specialLinksNow } from "../../store/specialLinks";
-import { useSpecialPickerStore } from "../../store/specialPickerStore";
-import { useStarBuilderStore } from "../../store/starBuilderStore";
-import { useStarPickerStore } from "../../store/starPickerStore";
+import { useGeneratorStore } from "../../store/gameData/generatorStore";
+import { specialLinksNow } from "../../store/galaxy/specialLinks";
+import { useSpecialPickerStore } from "../../store/pickers/specialPickerStore";
+import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
+import { useStarPickerStore } from "../../store/pickers/starPickerStore";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { arrangement, starClassesOf, starClassView, starType } from "../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../test/drawn";
@@ -22,7 +22,7 @@ import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
 import { StarDiagram } from "../StarDiagram";
 import { StarBuilder } from "./StarBuilder";
-import { requestRegistry } from "../../store/registryReads";
+import { requestRegistry } from "../../store/gameData/registryReads";
 
 bindStores();
 

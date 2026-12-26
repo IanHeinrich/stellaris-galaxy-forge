@@ -8,14 +8,18 @@ import {
   type AppIssueCode,
 } from "../../lib/issues";
 import { issueCopy, issueGroups, issueTitle } from "../../store/browserRows";
-import { joinIslands } from "../../store/brushEdits";
+import { joinIslands } from "../../store/editor/brushEdits";
 import { useEditorStore } from "../../store/editorStore";
-import { dropDanglingFeLinks, resetFeLinks, useFeZoneFitStore } from "../../store/feZoneEdits";
+import {
+  dropDanglingFeLinks,
+  resetFeLinks,
+  useFeZoneFitStore,
+} from "../../store/editor/feZoneEdits";
 import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { updateEmpireCounts } from "../../store/headerEdits";
-import { useT } from "../../store/languageStore";
+import { updateEmpireCounts } from "../../store/editor/headerEdits";
+import { useT } from "../../store/app/languageStore";
 import {
   baselineIssues,
   filteredIssues,
@@ -23,8 +27,8 @@ import {
   useIssuesStore,
   type IssueFilter,
 } from "../../store/issuesStore";
-import { addMarauderBases } from "../../store/marauderEdits";
-import { renumberWormholePair } from "../../store/wormholeEdits";
+import { addMarauderBases } from "../../store/editor/marauderEdits";
+import { renumberWormholePair } from "../../store/editor/wormholeEdits";
 import { openReservedSpawnsWorkshop } from "../paintMod";
 import { HelpLink } from "../HelpLink";
 import { Select } from "../Select";

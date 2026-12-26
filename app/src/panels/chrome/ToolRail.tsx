@@ -6,7 +6,7 @@ import { barShows } from "../../lib/visual/barMode";
 import { t } from "../../lib/i18n";
 import { redo, undo } from "../../store/commands";
 import { nextRedo, nextUndo, useEditorStore } from "../../store/editorStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
 import { useBarMode } from "../../store/sceneStore";
 import { useToolStore } from "../../store/toolStore";

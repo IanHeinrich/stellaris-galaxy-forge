@@ -1,6 +1,6 @@
 import { groupCount, problemGroups } from "../../lib/knownProblems";
-import { useKnownProblemsStore } from "../../store/knownProblemsStore";
-import { useT } from "../../store/languageStore";
+import { useKnownProblemsStore } from "../../store/file/knownProblemsStore";
+import { useT } from "../../store/app/languageStore";
 import { Dialog } from "../Dialog";
 import { dropRepeat } from "../keys";
 import { ProblemLink } from "../ProblemLink";

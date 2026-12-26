@@ -1,22 +1,22 @@
 import { newSystemRows } from "../../../lib/initializer/initializerBrowser";
 import { ALL_CLANS_PLACED, nextFreeClan } from "../../../lib/scenario/marauder";
 import { useSystemNames } from "../../../store/browserRows";
-import { nearestSystem } from "../../../store/editorEdits";
-import { addFeZoneAt } from "../../../store/feZoneEdits";
+import { nearestSystem } from "../../../store/editor/editorEdits";
+import { addFeZoneAt } from "../../../store/editor/feZoneEdits";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import {
   lastUsed,
   spawnWeightFor,
   useInitializerBrowserStore,
-} from "../../../store/initializerBrowserStore";
+} from "../../../store/pickers/initializerBrowserStore";
 import { useMapChromeStore, type ContextTarget } from "../../../store/mapChromeStore";
-import { addMarauderClanAt } from "../../../store/marauderEdits";
-import { addNebulaAt } from "../../../store/nebulaEdits";
-import { useSpecialPickerStore } from "../../../store/specialPickerStore";
-import { addSystemAt } from "../../../store/systemAddEdits";
+import { addMarauderClanAt } from "../../../store/editor/marauderEdits";
+import { addNebulaAt } from "../../../store/editor/nebulaEdits";
+import { useSpecialPickerStore } from "../../../store/pickers/specialPickerStore";
+import { addSystemAt } from "../../../store/editor/systemAddEdits";
 import { createSystemFrom, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { focusNebulaRadius } from "../../nebula";
 import { AddSystemItems } from "./AddSystemItems";

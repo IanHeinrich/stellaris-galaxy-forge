@@ -28,7 +28,7 @@ import {
 } from "../lib/scenario/paint";
 import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
 import { fileName, samePath } from "../lib/paths";
-import { editsSettled } from "./editQueue";
+import { editsSettled } from "./editor/editQueue";
 import {
   documentState,
   followDiskChanges,
@@ -36,16 +36,16 @@ import {
   warmDocument,
   type DiskChangeAnswer,
   type DiskChangeNote,
-} from "./fileSessionStore.refresh";
-import { documentLoading, saveGateActions, savesHeld } from "./fileSessionStore.saveGate";
-import { SAVE_FILTER, SCENARIO_FILTER, writeActions } from "./fileSessionStore.writes";
+} from "./file/fileSessionStore.refresh";
+import { documentLoading, saveGateActions, savesHeld } from "./file/fileSessionStore.saveGate";
+import { SAVE_FILTER, SCENARIO_FILTER, writeActions } from "./file/fileSessionStore.writes";
 import { useGalaxyStore } from "./galaxyStore";
 import { chosenFolders, useGameDataStore } from "./gameDataStore";
 import { useIssuesStore } from "./issuesStore";
-import { useKnownProblemsStore } from "./knownProblemsStore";
-import { standingProfile, usePaintModStore } from "./paintModStore";
+import { useKnownProblemsStore } from "./file/knownProblemsStore";
+import { standingProfile, usePaintModStore } from "./file/paintModStore";
 import { latest } from "./reads";
-import { recentText, useRecentsStore } from "./recentsStore";
+import { recentText, useRecentsStore } from "./file/recentsStore";
 
 export type Status = "empty" | "loading" | "ready" | "error";
 

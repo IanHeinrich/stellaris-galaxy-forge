@@ -14,14 +14,14 @@ import {
 import { valueOf } from "../../../lib/read";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import {
   cutAvailability,
   cutBlocked,
   cutPlanets,
   usePasteCheck,
   usePlanetMoveStore,
-} from "../../../store/planetMoveStore";
+} from "../../../store/bodies/planetMoveStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import { useClipboard, useMovedPlanets, useWarningNames } from "../../useCut";
 import { MenuItem } from "./MenuItem";

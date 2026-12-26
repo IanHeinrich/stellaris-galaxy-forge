@@ -8,10 +8,10 @@ import {
   type StarClassTarget,
 } from "../../../lib/details/starClass";
 import { useDetailsStore } from "../../../store/detailsStore";
-import { applyOp } from "../../../store/editorEdits";
+import { applyOp } from "../../../store/editor/editorEdits";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { EditNote, EditRow, PickerField } from "../../EditField";
 import { useShortStarItems } from "../../starPicker/useMoreStars";
 import { useStarClassItems } from "../../useStarClassItems";

@@ -7,13 +7,13 @@ import { DamagedSaveNotice } from "./DamagedSaveNotice";
 import { UnfamiliarSaveNotice } from "./UnfamiliarSaveNotice";
 import type { Issue } from "../../generated/Issue";
 import { filteredIssues, useIssuesStore } from "../../store/issuesStore";
-import { useLayoutStore } from "../../store/layoutStore";
-import { useUnfamiliarSaveStore } from "../../store/unfamiliarSaveStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
+import { useUnfamiliarSaveStore } from "../../store/file/unfamiliarSaveStore";
 import { appIssue, damagedPart } from "../../test/builders";
 import { buttonIn, shown } from "../../test/elements";
 import { mockedIpc } from "../../test/ipc";
 import { until } from "../../test/wait";
-import { applyOp } from "../../store/editorEdits";
+import { applyOp } from "../../store/editor/editorEdits";
 import { OPEN_RESULT, editResult } from "../../store/fixture";
 import { resetSession, session } from "../../store/sessionFixture";
 

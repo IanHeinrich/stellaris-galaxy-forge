@@ -1,6 +1,6 @@
 import { valueOf } from "../../../../../lib/read";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
-import { useShownRegistry } from "../../../../../store/registryReads";
+import { useShownRegistry } from "../../../../../store/gameData/registryReads";
 
 /**
  * The file the install defines initializer `name` in, where the open document reads scripts and

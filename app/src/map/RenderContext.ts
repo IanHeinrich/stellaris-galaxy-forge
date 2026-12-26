@@ -39,7 +39,7 @@ import {
   templateNameIn,
   type Names,
 } from "../lib/names";
-import { shownBypasses } from "../store/bypassSelectors";
+import { shownBypasses } from "../store/galaxy/bypassSelectors";
 import { useDetailsStore } from "../store/detailsStore";
 import { getPaintLayer, useFileSessionStore } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";

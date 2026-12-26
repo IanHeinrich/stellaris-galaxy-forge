@@ -17,10 +17,10 @@ import { deleteFleet } from "./fleetEdits";
 import { editResult, entityNode, entityView, scalar } from "./fixture";
 import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore, type Entry } from "./inspectorStore";
-import { deleteMegastructure } from "./megastructureRemoval";
-import { deletePlanet, removeColony } from "./planetRemoval";
-import { removeCivilisation } from "./preFtlEdits";
-import { deleteRingWorld } from "./ringWorldRemoval";
+import { deleteMegastructure } from "./megastructures/megastructureRemoval";
+import { deletePlanet, removeColony } from "./bodies/planetRemoval";
+import { removeCivilisation } from "./empires/preFtlEdits";
+import { deleteRingWorld } from "./megastructures/ringWorldRemoval";
 import { detail } from "../test/builders";
 
 const FAILED = { kind: "entity", message: detail("nothing there") };

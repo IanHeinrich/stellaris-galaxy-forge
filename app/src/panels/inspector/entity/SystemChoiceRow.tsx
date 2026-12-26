@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { jumpsFrom, jumpsText, nearestFirst } from "../../../lib/planetMove";
 import { useGalaxyStore } from "../../../store/galaxyStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { ComboEditRow, type ComboItem } from "../../ComboField";
 
 /**

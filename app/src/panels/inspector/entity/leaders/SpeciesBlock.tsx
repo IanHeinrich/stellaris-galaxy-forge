@@ -2,7 +2,7 @@ import type { EmpireSpecies } from "../../../../generated/EmpireSpecies";
 import { sharedNames } from "../../../../lib/names";
 import { valueOf } from "../../../../lib/read";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
 import { EditBlock } from "../../../EditField";
 import { ReadLine } from "../../../ReadLine";

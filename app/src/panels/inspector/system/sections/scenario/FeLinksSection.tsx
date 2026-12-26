@@ -3,10 +3,10 @@ import type { MessageKey } from "../../../../../lib/i18n";
 import { linkedAnchors } from "../../../../../lib/scenario/feLinks";
 import { useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
-import { unlinkFromFeZone } from "../../../../../store/feZoneEdits";
+import { unlinkFromFeZone } from "../../../../../store/editor/feZoneEdits";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { richMessage } from "../../../../richMessage";
 import { Section } from "../../../parts";
 

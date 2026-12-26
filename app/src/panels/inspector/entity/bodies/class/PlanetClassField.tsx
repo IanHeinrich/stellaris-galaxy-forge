@@ -17,7 +17,7 @@ import {
   type ClassBody,
 } from "../../../../../lib/details/planetClass";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { EditNote, EditRow, PickerField } from "../../../../EditField";
 import type { IconPickerItem } from "../../../../IconPicker";
 import { useNamed } from "../../../../useNamed";

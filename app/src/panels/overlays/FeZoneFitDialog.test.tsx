@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { bindStores } from "../../store/bindStores";
-import { useFeZoneFitStore } from "../../store/feZoneEdits";
+import { useFeZoneFitStore } from "../../store/editor/feZoneEdits";
 import { FeZoneFitDialog } from "./FeZoneFitDialog";
 
 bindStores();

@@ -21,7 +21,7 @@ import {
 } from "../../../../../lib/details/spawnFacts";
 import { t } from "../../../../../lib/i18n";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { Hinted, HintedRow, StateValue, Why } from "../../../states";
 import { PlanetIcon } from "../../../PlanetIcon";
 import { ReadLine } from "../../../../ReadLine";

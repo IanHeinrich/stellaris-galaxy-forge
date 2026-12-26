@@ -41,7 +41,7 @@ import {
 } from "../../../lib/scenario/prepareCopy";
 import { usePaintLayer } from "../../../store/fileSessionStore";
 import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
-import { useT, useTextMemo } from "../../../store/languageStore";
+import { useT, useTextMemo } from "../../../store/app/languageStore";
 import {
   cutOffSeats,
   draws,

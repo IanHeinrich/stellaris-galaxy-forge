@@ -1,7 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { msg } from "../../lib/i18n";
-import { fitFeZones, useFeZoneFitStore, type FeZoneFitPrompt } from "../../store/feZoneEdits";
-import { useT } from "../../store/languageStore";
+import {
+  fitFeZones,
+  useFeZoneFitStore,
+  type FeZoneFitPrompt,
+} from "../../store/editor/feZoneEdits";
+import { useT } from "../../store/app/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import "./overlays.css";
 

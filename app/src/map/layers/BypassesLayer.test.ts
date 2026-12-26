@@ -11,7 +11,7 @@ vi.mock("../../lib/visual/textures", async (importOriginal) => {
 import type { BypassLink } from "../../generated/BypassLink";
 import type { BypassKinds } from "../../lib/details/icons";
 import { clearTextures, requestTextures, setTextureDecoder } from "../../lib/visual/textures";
-import { useLGateStore } from "../../store/lgateStore";
+import { useLGateStore } from "../../store/galaxy/lgateStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { resetTextureFetch, textureFetch } from "../../test/textures";
 import { until } from "../../test/wait";

@@ -21,7 +21,7 @@ import {
   type HeldFlags,
 } from "../lib/gameFlags";
 import { failed, ready, type Read } from "../lib/read";
-import { applyOp } from "./editorEdits";
+import { applyOp } from "./editor/editorEdits";
 import { useEditorStore } from "./editorStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";

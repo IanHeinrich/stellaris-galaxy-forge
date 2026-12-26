@@ -1,7 +1,7 @@
 import type { LiHTMLAttributes } from "react";
 import type { HistoryEntry } from "../generated/HistoryEntry";
 import { messageText } from "../lib/i18n";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 import { ENTER, SPACE } from "./keys";
 
 /** One line of the list: a change by its number, and what a click on it does, if anything. */

@@ -11,14 +11,14 @@ import {
 } from "../../../../lib/leaders/speciesTraits";
 import { useCountryLabel } from "../../../../store/browserRows";
 import { openCountry } from "../../../../store/commands";
-import { applyOp } from "../../../../store/editorEdits";
+import { applyOp } from "../../../../store/editor/editorEdits";
 import { useCanEdit, useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import type { SpeciesRead } from "../../../../store/pages/kinds";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
-import type { SpeciesTraitTarget } from "../../../../store/traitPickerStore";
+import type { SpeciesTraitTarget } from "../../../../store/leaders/traitPickerStore";
 import { EditBlock, EditKey, EditNote } from "../../../EditField";
 import { useNamed } from "../../../useNamed";
 import { ReadLine } from "../../../ReadLine";

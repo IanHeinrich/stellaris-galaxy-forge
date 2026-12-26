@@ -26,7 +26,7 @@ import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
-import { useLGateStore } from "../../../store/lgateStore";
+import { useLGateStore } from "../../../store/galaxy/lgateStore";
 import {
   PREPARE_ROWS,
   PREPARE_SECTION,

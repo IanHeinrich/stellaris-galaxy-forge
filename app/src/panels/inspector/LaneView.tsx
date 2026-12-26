@@ -1,9 +1,9 @@
-import { applyOp } from "../../store/editorEdits";
+import { applyOp } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { useT } from "../../store/languageStore";
-import { deleteSelection } from "../../store/removalEdits";
+import { useT } from "../../store/app/languageStore";
+import { deleteSelection } from "../../store/editor/removalEdits";
 import { Chip } from "../parts";
 import { Empty, Properties, PropertyRow } from "./parts";
 

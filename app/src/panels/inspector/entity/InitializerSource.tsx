@@ -3,7 +3,7 @@ import type { InitializerDefinition } from "../../../generated/InitializerDefini
 import type { SourceLine } from "../../../generated/SourceLine";
 import { fileName, normalise } from "../../../lib/paths";
 import { useGalaxyStore } from "../../../store/galaxyStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { ScriptSnippet, type LineLink, type SnippetMark } from "../../ScriptSnippet";
 import { retryPage, useInitializerDefinition } from "../../../store/pages/usePage";
 import { ReadLine } from "../../ReadLine";

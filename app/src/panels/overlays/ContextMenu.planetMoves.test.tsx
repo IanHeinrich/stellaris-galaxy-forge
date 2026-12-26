@@ -16,7 +16,7 @@ import { buttons, escaped } from "../../test/elements";
 import { ContextMenu } from "./ContextMenu";
 import { MapTooltip } from "./MapTooltip";
 import type { PlanetMoveTargets } from "../../generated/PlanetMoveTargets";
-import { usePlanetMoveStore } from "../../store/planetMoveStore";
+import { usePlanetMoveStore } from "../../store/bodies/planetMoveStore";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import { flush } from "../../test/flush";
 import { detail } from "../../test/builders";

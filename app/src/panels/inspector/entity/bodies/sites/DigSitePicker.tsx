@@ -7,11 +7,11 @@ import {
   type DigSitePickRow,
 } from "../../../../../lib/details/digSitePicker";
 import { t } from "../../../../../lib/i18n";
-import { useDigSitePickerStore } from "../../../../../store/digSitePickerStore";
+import { useDigSitePickerStore } from "../../../../../store/bodies/digSitePickerStore";
 import type { PickerItem } from "../../picker/PickerMenu";
 import type { PickerKind } from "../../picker/EntityPicker";
 import { SiteArt } from "./SiteArt";
-import { useTextMemo } from "../../../../../store/languageStore";
+import { useTextMemo } from "../../../../../store/app/languageStore";
 
 /** A site type's row: its name, how many stages and how it is found, and one Add button. */
 function digSiteItem(row: DigSitePickRow): PickerItem {

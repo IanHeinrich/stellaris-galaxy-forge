@@ -1,7 +1,7 @@
 import type { NameTemplate } from "../../../../generated/NameTemplate";
 import { capabilityFor } from "../../../../lib/entities";
 import { speciesName } from "../../../../lib/names";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { DrillLink, DrillRow } from "../../parts";
 import { useOpenEntity } from "../useEntity";
 

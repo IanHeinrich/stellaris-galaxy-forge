@@ -41,7 +41,7 @@ import {
 import { documentCapabilities } from "../../lib/capabilities";
 import { templateName } from "../../lib/names";
 import { useSystemNames } from "../../store/browserRows";
-import { useT, useTextMemo } from "../../store/languageStore";
+import { useT, useTextMemo } from "../../store/app/languageStore";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -49,8 +49,8 @@ import { useGameDataStore, useGameTexts } from "../../store/gameDataStore";
 import {
   useMegastructureAddStore,
   type MegastructureAddPrompt,
-} from "../../store/megastructureAdd";
-import { useOpCheckStore } from "../../store/opCheckStore";
+} from "../../store/megastructures/megastructureAdd";
+import { useOpCheckStore } from "../../store/app/opCheckStore";
 import { useSystemBodyNames } from "../useBodyName";
 import { useNamed } from "../useNamed";
 import {

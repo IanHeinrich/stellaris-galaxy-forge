@@ -1,5 +1,5 @@
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { Dialog } from "../Dialog";
 import { dropRepeat } from "../keys";
 import "./overlays.css";

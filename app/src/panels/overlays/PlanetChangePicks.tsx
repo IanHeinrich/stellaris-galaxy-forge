@@ -6,8 +6,8 @@ import {
   keepPlanetText,
   PLANET_CHANGE_LABEL,
 } from "../../lib/megastructures/planetChangeAdd";
-import { useT } from "../../store/languageStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useT } from "../../store/app/languageStore";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { useNamed } from "../useNamed";
 import { RadioChoice } from "./RadioChoice";
 

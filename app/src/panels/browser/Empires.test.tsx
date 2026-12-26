@@ -19,7 +19,7 @@ import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useInspectorStore } from "../../store/inspectorStore";
-import { useLayoutStore } from "../../store/layoutStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { drawnBy, drawnButton } from "../../test/drawn";
 import { openWith } from "../../test/session";

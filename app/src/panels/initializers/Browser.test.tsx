@@ -9,7 +9,10 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { RANDOM_KEY, useInitializerBrowserStore } from "../../store/initializerBrowserStore";
+import {
+  RANDOM_KEY,
+  useInitializerBrowserStore,
+} from "../../store/pickers/initializerBrowserStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { drawnBrowseKeys, drawnBy, drawnButton, lastDrawn } from "../../test/drawn";
 import { shown } from "../../test/elements";

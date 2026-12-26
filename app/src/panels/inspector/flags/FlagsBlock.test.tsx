@@ -19,7 +19,7 @@ import { FlagSpreadBlock } from "./FlagSpreadBlock";
 import { PrecursorRegionsBlock } from "./PrecursorRegionsBlock";
 import { SystemFlags } from "./SystemFlags";
 import { described } from "../../../test/builders";
-import { useFlagPickerStore } from "../../../store/flagPickerStore";
+import { useFlagPickerStore } from "../../../store/pickers/flagPickerStore";
 import { PickerOpener } from "../entity/picker/PickerMenu";
 import { WAITING, failed } from "../../../lib/read";
 

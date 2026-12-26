@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { capabilityFor } from "../../../lib/entities";
 import { useCountryLabel } from "../../../store/browserRows";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { DrillLink, PropertyRow, Swatch } from "../parts";
 import { useOpenEntity } from "./useEntity";
 

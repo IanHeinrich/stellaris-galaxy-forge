@@ -6,7 +6,7 @@ import { toCss } from "../../lib/visual/color";
 import { KIND_STYLE } from "../../lib/visual/specialStyle";
 import { type PointGroup, type PointRow } from "../../store/browserRows";
 import { useEditorStore } from "../../store/editorStore";
-import { useT, useTextMemo } from "../../store/languageStore";
+import { useT, useTextMemo } from "../../store/app/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useCanEdit } from "../../store/fileSessionStore";

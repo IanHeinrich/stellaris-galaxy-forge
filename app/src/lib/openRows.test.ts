@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RecentDoc } from "../store/recentsStore";
+import type { RecentDoc } from "../store/file/recentsStore";
 import {
   campaignListing,
   campaignSave,

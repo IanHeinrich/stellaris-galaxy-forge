@@ -7,7 +7,7 @@ import {
   type AppIssueCode,
   type NoteCode,
 } from "../lib/issues";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 
 /** Which issues the tab lists: the ones an edit introduced, the ones the save arrived with, or both. */
 export type IssueFilter = "new" | "baseline" | "all";

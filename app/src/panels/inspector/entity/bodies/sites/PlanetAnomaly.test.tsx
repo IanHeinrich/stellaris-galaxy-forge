@@ -8,7 +8,7 @@ import { bindStores } from "../../../../../store/bindStores";
 import { editResult } from "../../../../../store/fixture";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { usePlanetDataStore } from "../../../../../store/planetDataStore";
+import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
 import { SAVE_CAPABILITIES } from "../../../../../lib/capabilities";
 import { open, resetStores } from "../../../inspectorFixture";

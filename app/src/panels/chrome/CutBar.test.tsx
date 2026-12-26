@@ -7,7 +7,7 @@ vi.mock("./GameDataPanel", () => ({ GameDataPanel: () => "[game data]" }));
 import { bindStores } from "../../store/bindStores";
 import { useDetailsStore } from "../../store/detailsStore";
 import { OPEN_RESULT, name, planetSummary, systemDetails } from "../../store/fixture";
-import { usePlanetMoveStore } from "../../store/planetMoveStore";
+import { usePlanetMoveStore } from "../../store/bodies/planetMoveStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { shown } from "../../test/elements";

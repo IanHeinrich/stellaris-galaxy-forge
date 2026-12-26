@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubPrefs } from "../test/prefs";
 
-import { applyOp } from "./editorEdits";
+import { applyOp } from "./editor/editorEdits";
 import {
   bodyEntry,
   classPickKey,
@@ -26,7 +26,7 @@ import { lastAnswer, usePageStore } from "./pages/pageStore";
 import { mockedIpc } from "../test/ipc";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 import { until } from "../test/wait";
 
 const inspector = () => useInspectorStore.getState();

@@ -35,7 +35,7 @@ import {
   useGameDataStore,
 } from "../../store/gameDataStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { subscribeOwnership } from "../../store/ownership";
+import { subscribeOwnership } from "../../store/empires/ownership";
 import { mapDetails, mapInputs, mapOwnership } from "../../store/preparedMap";
 import { shownProjection, usePrepareStore } from "../../store/prepareStore";
 import { useSceneStore } from "../../store/sceneStore";
@@ -43,7 +43,7 @@ import { follows, sameFields, type Binding } from "../follows";
 import type { Systems } from "../RenderContext";
 import type { GivenName } from "../../lib/details/spawnNames";
 import { valueOf } from "../../lib/read";
-import { givenNamesNow, useNameFormatsStore } from "../../store/nameFormatsStore";
+import { givenNamesNow, useNameFormatsStore } from "../../store/gameData/nameFormatsStore";
 
 /** A system a hyperlane leads to from the one the scene shows. */
 export interface Neighbour {

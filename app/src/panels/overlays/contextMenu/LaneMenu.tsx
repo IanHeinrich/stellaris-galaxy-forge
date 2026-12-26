@@ -1,10 +1,10 @@
 import { laneLabel } from "../../../lib/names";
 import { useSystemNames } from "../../../store/browserRows";
-import { applyOp, applySymmetric } from "../../../store/editorEdits";
+import { applyOp, applySymmetric } from "../../../store/editor/editorEdits";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
-import { preventLanes } from "../../../store/laneEdits";
-import { useT } from "../../../store/languageStore";
+import { preventLanes } from "../../../store/editor/laneEdits";
+import { useT } from "../../../store/app/languageStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";

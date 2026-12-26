@@ -5,8 +5,8 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
-import { useStarBuilderStore } from "../../../store/starBuilderStore";
-import { useStarPickerStore } from "../../../store/starPickerStore";
+import { useStarBuilderStore } from "../../../store/pickers/starBuilderStore";
+import { useStarPickerStore } from "../../../store/pickers/starPickerStore";
 import { drawnBy, lastDrawn } from "../../../test/drawn";
 import { resetStores } from "../../../store/storeFixture";
 import { arrangement, regularStarView, starClassView } from "../../../test/builders";

@@ -22,7 +22,7 @@ import { bindStores } from "../../store/bindStores";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { detail, megastructureFits, megastructureTypeView } from "../../test/builders";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { AddMegastructureDialog } from "./AddMegastructureDialog";
 import { OWNER, dialog, openAt, ownSystem, setUpDialog, space } from "./addMegastructureFixture";
 import { t } from "../../lib/i18n";

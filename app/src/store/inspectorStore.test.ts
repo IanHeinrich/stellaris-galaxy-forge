@@ -16,7 +16,7 @@ import { DOCUMENT_SCOPED } from "./resetScopes";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 import { until } from "../test/wait";
 
 const inspector = () => useInspectorStore.getState();

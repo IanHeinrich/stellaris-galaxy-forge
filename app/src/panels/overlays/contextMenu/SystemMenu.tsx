@@ -4,8 +4,8 @@ import { linkToZoneLabel } from "../../../lib/scenario/feLinks";
 import { addFeZoneRefusal } from "../../../lib/scenario/feZone";
 import { clanOf, REMOVE_CLAN_HINT } from "../../../lib/scenario/marauder";
 import { useSystemNames } from "../../../store/browserRows";
-import { applySymmetric } from "../../../store/editorEdits";
-import { addFeZone } from "../../../store/feZoneEdits";
+import { applySymmetric } from "../../../store/editor/editorEdits";
+import { addFeZone } from "../../../store/editor/feZoneEdits";
 import { useCanEdit, useFileSessionStore, usePaintLayer } from "../../../store/fileSessionStore";
 import {
   linkedTo,
@@ -20,12 +20,12 @@ import {
   connectSelectedTo,
   cutLanesToSelected,
   preventLanesToSelected,
-} from "../../../store/laneEdits";
-import { useT } from "../../../store/languageStore";
+} from "../../../store/editor/laneEdits";
+import { useT } from "../../../store/app/languageStore";
 import { useMapChromeStore, type ContextTarget } from "../../../store/mapChromeStore";
-import { removeMarauderClan } from "../../../store/marauderEdits";
-import { swapSystems } from "../../../store/positionEdits";
-import { deletableSystems, removeSystems } from "../../../store/removalEdits";
+import { removeMarauderClan } from "../../../store/editor/marauderEdits";
+import { swapSystems } from "../../../store/editor/positionEdits";
+import { deletableSystems, removeSystems } from "../../../store/editor/removalEdits";
 import { canEnterSystem, useSceneStore } from "../../../store/sceneStore";
 import { browseInitializers, INITIALIZERS_NEED_GAME_DATA } from "../../initializerEntry";
 import { MarauderClanButton } from "../../BulkActions";

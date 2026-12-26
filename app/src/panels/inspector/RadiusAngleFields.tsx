@@ -1,7 +1,7 @@
 import type { Bounds } from "../../generated/Bounds";
 import { rounded } from "../../lib/details/orbits";
 import { BoundsField } from "../BoundsField";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { EditRow } from "../EditField";
 
 /**

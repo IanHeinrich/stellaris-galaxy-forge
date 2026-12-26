@@ -10,7 +10,7 @@ import {
   valueSources,
   type ValueSource,
 } from "../../lib/details/spawnFacts";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { OpenButton } from "../OpenButton";
 import { Chip } from "../parts";
 import type { Press } from "./entity/picker/OddsBar";

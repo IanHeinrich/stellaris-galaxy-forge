@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { wordingText } from "../../lib/i18n";
 import { LOCATE_USER_DIR, lacksPlayset, USER_DIR_LABEL, userDirShown } from "../../lib/userDir";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { HelpLink } from "../HelpLink";
 import "./open.css";
 

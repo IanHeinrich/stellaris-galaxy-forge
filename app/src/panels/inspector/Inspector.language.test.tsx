@@ -42,7 +42,7 @@ import {
   type Entry,
   type InspectorTab,
 } from "../../store/inspectorStore";
-import { useLanguageStore } from "../../store/languageStore";
+import { useLanguageStore } from "../../store/app/languageStore";
 import { holdPage, refusePage } from "../../store/pages/pageFixture";
 import { megastructureSummary } from "../../test/builders";
 import { flush } from "../../test/flush";

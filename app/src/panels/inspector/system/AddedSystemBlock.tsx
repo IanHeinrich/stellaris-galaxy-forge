@@ -12,18 +12,22 @@ import { arrangementOf, fitSlots, shapeName } from "../../../lib/multiStar";
 import { nodeName } from "../../../lib/names";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
-import { specialFor, starsKey, useGeneratorStore } from "../../../store/generatorStore";
-import { removeSystems } from "../../../store/removalEdits";
-import { spareStar } from "../../../store/starBuilderStore";
+import { useT } from "../../../store/app/languageStore";
+import { specialFor, starsKey, useGeneratorStore } from "../../../store/gameData/generatorStore";
+import { removeSystems } from "../../../store/editor/removalEdits";
+import { spareStar } from "../../../store/pickers/starBuilderStore";
 import { EditBlock, EditNote, EditRow, PickerField, TextField } from "../../EditField";
 import type { IconPickerItem } from "../../IconPicker";
 import { useGeneratorData, useStarData } from "../../useGeneratorData";
 import { StarRowIcon, StarTriggerIcon } from "../../StarIcon";
 import { MapIconPicker, StarSlot } from "../../StarPickers";
 import { useShortStarItems } from "../../starPicker/useMoreStars";
-import type { StarOffer } from "../../../store/starPickerStore";
-import { rebuildSystem, renameAddedSystem, rerollSystem } from "../../../store/systemAddEdits";
+import type { StarOffer } from "../../../store/pickers/starPickerStore";
+import {
+  rebuildSystem,
+  renameAddedSystem,
+  rerollSystem,
+} from "../../../store/editor/systemAddEdits";
 import { ReadNote } from "../../ReadLine";
 
 /** The added system's star is any the generator rolls. */

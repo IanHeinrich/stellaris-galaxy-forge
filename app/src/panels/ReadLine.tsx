@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Read } from "../lib/read";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 import { EditNote } from "./EditField";
 import { focusLeft } from "./focusLeft";
 import { ENTER } from "./keys";

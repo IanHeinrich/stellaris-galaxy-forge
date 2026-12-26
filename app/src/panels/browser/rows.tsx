@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { Twisty } from "../Twisty";
 import "./browser.css";
 

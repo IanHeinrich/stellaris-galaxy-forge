@@ -1,0 +1,274 @@
+import type { StoreApi } from "zustand";
+import * as ipc from "../../api/ipc";
+import { documentCapabilities } from "../../lib/capabilities";
+import type { Issue } from "../../generated/Issue";
+import { t, type MessageKey } from "../../lib/i18n/index";
+import { blocksSave, issueMessage } from "../../lib/issues";
+import { turnedOffLines } from "../../lib/knownProblems";
+import { CLOUD_SAVE_ANYWAY } from "../../lib/sessionCopy";
+import type {
+  ChangedOnDiskAnswer,
+  FileSessionState,
+  SaveAnywayPrompt,
+  SaveIssuesAnswer,
+} from "../fileSessionStore";
+import { issueKey, issuesDocument, newIssues, showIssues, useIssuesStore } from "../issuesStore";
+import { useKnownProblemsStore } from "./knownProblemsStore";
+
+export type SessionApi = Pick<StoreApi<FileSessionState>, "getState" | "setState" | "subscribe">;
+
+type SaveGateActions = Pick<
+  FileSessionState,
+  | "answerSaveIssues"
+  | "answerChangedOnDisk"
+  | "answerSaveAnyway"
+  | "resumePausedSave"
+  | "dismissPausedSave"
+>;
+
+/** What the user says to the questions a save asks before it writes. */
+export function saveGateActions({ getState, setState }: SessionApi): SaveGateActions {
+  return {
+    answerSaveIssues(answer) {
+      const prompt = getState().saveIssuesPrompt;
+      if (prompt === null) return;
+      setState({ saveIssuesPrompt: null });
+      prompt.resolve(answer);
+    },
+
+    answerChangedOnDisk(answer) {
+      const prompt = getState().changedOnDiskPrompt;
+      if (prompt === null) return;
+      setState({ changedOnDiskPrompt: null });
+      prompt.resolve(answer);
+    },
+
+    answerSaveAnyway(ok) {
+      const prompt = getState().saveAnywayPrompt;
+      if (prompt === null) return;
+      prompt.resolve(ok);
+      setState({ saveAnywayPrompt: null });
+    },
+
+    async resumePausedSave() {
+      const { pausedSave, dismissedIssues } = getState();
+      if (pausedSave === null) return;
+      setState({
+        pausedSave: null,
+        dismissedIssues: [...new Set([...dismissedIssues, ...pausedSave.keys])],
+      });
+      await pausedSave.resume();
+    },
+
+    dismissPausedSave() {
+      if (getState().pausedSave !== null) setState({ pausedSave: null });
+    },
+  };
+}
+
+/**
+ * Resolves true when the document may be saved with the warnings and errors its edits caused: every
+ * one of them was already agreed to, or the user agreed now. A scenario taken from a save has no
+ * file until its first save, which asks about them all. `resume` is the save itself, kept for the bar
+ * the Issues tab shows when the user goes to look at them instead.
+ */
+export async function confirmIssues(
+  { getState, setState }: SessionApi,
+  resume: () => Promise<void>,
+): Promise<boolean> {
+  const { dismissedIssues, saveIssuesPrompt, fromSave, path } = getState();
+  if (saveIssuesPrompt !== null) return false;
+  const { issues, baseline } = useIssuesStore.getState();
+  const all = fromSave && path === null;
+  const unresolved = (all ? issues : newIssues(issues, baseline)).filter(blocksSave);
+  const keys = unresolved.map(issueKey);
+  if (keys.every((key) => dismissedIssues.includes(key))) return true;
+  const count = unresolved.length;
+  const answer = await new Promise<SaveIssuesAnswer>((resolve) => {
+    setState({ saveIssuesPrompt: { count, resolve } });
+  });
+  if (answer === "save") {
+    setState({ dismissedIssues: [...new Set([...dismissedIssues, ...keys])] });
+    return true;
+  }
+  if (answer === "review") {
+    showIssues(all ? "all" : "new");
+    setState({ pausedSave: { count, keys, resume } });
+  }
+  return false;
+}
+
+/**
+ * Resolves true when the document may be saved with the edits it has had since the last save that
+ * are turned off now: there are none, the user agreed to these, or agrees now. A check that fails
+ * asks too.
+ */
+export async function confirmTurnedOff(session: SessionApi): Promise<boolean> {
+  const { getState, setState } = session;
+  const edits = await ipc.turnedOffEdits().catch(() => null);
+  if (edits === null) return askUnchecked(session, "status.check_failed.turned_off");
+  if (edits.length === 0) return true;
+  const agreed = JSON.stringify([edits, useKnownProblemsStore.getState().problems]);
+  if (getState().turnedOffAcknowledged === agreed) return true;
+  const ok = await askSaveAnyway(session, {
+    title: "status.turned_off.title",
+    question: "status.turned_off.question",
+    args: { n: edits.length, edits: turnedOffLines(edits).join("\n\n") },
+  });
+  if (ok) setState({ turnedOffAcknowledged: agreed });
+  return ok;
+}
+
+/**
+ * Resolves true when the document may be saved over its own file: no crash may have left it half
+ * changed, or the user agrees now. A check that fails asks too.
+ */
+export async function confirmEditCrashed(session: SessionApi): Promise<boolean> {
+  const crashed = await ipc.editCrashed().catch(() => null);
+  if (crashed === null) return askUnchecked(session, "status.check_failed.edit_crashed");
+  if (!crashed) return true;
+  return askSaveAnyway(session, {
+    title: "status.edit_crashed.title",
+    question: "status.edit_crashed.question",
+  });
+}
+
+/** Resolves true when `path` may be written: already acknowledged this session, or the user agreed now. */
+export async function confirmCloudWrite(session: SessionApi, path: string): Promise<boolean> {
+  const { getState, setState } = session;
+  if (getState().cloudAcknowledged === path) return true;
+  const ok = await askSaveAnyway(session, {
+    title: "status.cloud_save.title",
+    question: CLOUD_SAVE_ANYWAY,
+  });
+  if (ok) setState({ cloudAcknowledged: path });
+  return ok;
+}
+
+/** Whether a document is on its way in: the open one has made room for it, or stays until it lands. */
+export function documentLoading({
+  status,
+  loadingName,
+  settling,
+}: Pick<FileSessionState, "status" | "loadingName" | "settling">): boolean {
+  return status === "loading" || (loadingName !== null && !settling);
+}
+
+/**
+ * Whether a save or a restore has to wait: one is asking its questions, or the file is being read
+ * again, or another document is loading.
+ */
+export function savesHeld(state: FileSessionState): boolean {
+  return state.checkingSave || state.rereading || documentLoading(state);
+}
+
+/**
+ * Runs `ask`, the questions a save asks before it writes, holding `checkingSave` meanwhile so a
+ * second save does nothing until they are answered. Resolves what `ask` resolves, or null when
+ * another save is still asking, or when the document was closed, replaced or read again meanwhile,
+ * or is being read again now.
+ */
+export async function checkSave<T>(
+  { getState, setState }: SessionApi,
+  ask: () => Promise<T>,
+): Promise<T | null> {
+  if (savesHeld(getState())) return null;
+  const mine = issuesDocument();
+  setState({ checkingSave: true });
+  try {
+    const answer = await ask();
+    return mine === issuesDocument() && !getState().rereading ? answer : null;
+  } finally {
+    setState({ checkingSave: false });
+  }
+}
+
+/**
+ * Resolves true when the document may be written while Stellaris runs: it is not a file the game
+ * writes, the game is not running, the user agreed for this run of the game, or agrees now.
+ * A check that fails asks too.
+ */
+export async function confirmGameRunning(session: SessionApi): Promise<boolean> {
+  const { getState, setState } = session;
+  if (!documentCapabilities(getState()).game_writes) return true;
+  const pid = await ipc.stellarisPid().catch(() => undefined);
+  if (pid === undefined) return askUnchecked(session, "status.check_failed.game_running");
+  if (pid === null || getState().gameAcknowledged === pid) return true;
+  const ok = await askSaveAnyway(session, {
+    title: "status.game_running.title",
+    question: "status.game_running.question",
+  });
+  if (ok) setState({ gameAcknowledged: pid });
+  return ok;
+}
+
+/** Resolves true when the document may be written though a check failed, as `question` says. */
+export function askUnchecked(session: SessionApi, question: MessageKey): Promise<boolean> {
+  return askSaveAnyway(session, { title: "status.check_failed.title", question });
+}
+
+/** Resolves true when the save may be written with `findings`, links its edits left disagreeing. */
+export function confirmDisagreeingLinks(session: SessionApi, findings: Issue[]): Promise<boolean> {
+  return askSaveAnyway(session, {
+    title: "status.links_disagree.title",
+    question: "status.links_disagree.question",
+    args: { findings: listed(findings) },
+  });
+}
+
+/** Resolves true when a save refused for `findings` is to be written as a copy. */
+export function confirmCopy(session: SessionApi, findings: Issue[]): Promise<boolean> {
+  const broken = findings.filter((finding) => finding.severity === "error");
+  return askSaveAnyway(session, {
+    title: "status.links_broken.title",
+    question: "status.links_broken.question",
+    args: { findings: listed(broken) },
+    ok: "status.links_broken.copy",
+    focus: "ok",
+  });
+}
+
+/** How many findings a prompt spells out before it counts the rest. */
+const LISTED = 3;
+
+/** What `findings` say, a line each. */
+function listed(findings: Issue[]): string {
+  const lines = findings.slice(0, LISTED).map(issueMessage);
+  const more = findings.length - LISTED;
+  return [...lines, ...(more > 0 ? [t("status.links.more", { n: more })] : [])].join("\n");
+}
+
+type SaveAnywayQuestion = Pick<SaveAnywayPrompt, "title" | "question" | "more" | "args"> &
+  Partial<Pick<SaveAnywayPrompt, "ok" | "focus">>;
+
+/**
+ * Asks before a write, offering Save anyway and Cancel, with Cancel in focus, unless `asking` says
+ * otherwise. False while one is already asking, and when the prompt is cleared unanswered, as
+ * another document or a reload of this one does.
+ */
+export function askSaveAnyway(
+  { getState, setState, subscribe }: SessionApi,
+  asking: SaveAnywayQuestion,
+): Promise<boolean> {
+  if (getState().saveAnywayPrompt !== null) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const prompt: SaveAnywayPrompt = {
+      ok: "status.save_anyway.ok",
+      focus: "cancel",
+      ...asking,
+      resolve,
+    };
+    const unsubscribe = subscribe((state) => {
+      if (state.saveAnywayPrompt === prompt) return;
+      unsubscribe();
+      resolve(false);
+    });
+    setState({ saveAnywayPrompt: prompt });
+  });
+}
+
+/** What the user says to a save refused because something else wrote its file; cancel while one is already asking. */
+export function askChangedOnDisk({ getState, setState }: SessionApi): Promise<ChangedOnDiskAnswer> {
+  if (getState().changedOnDiskPrompt !== null) return Promise.resolve("cancel");
+  return new Promise((resolve) => setState({ changedOnDiskPrompt: { resolve } }));
+}

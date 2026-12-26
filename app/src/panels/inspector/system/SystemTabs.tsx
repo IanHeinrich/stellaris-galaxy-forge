@@ -3,7 +3,7 @@ import type { SystemDetails } from "../../../generated/SystemDetails";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { nodeName } from "../../../lib/names";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { DataTab } from "../entity/DataTab";
 import { SourceTab } from "../entity/SourceTab";
 import { Empty, Properties, PropertyRow, Section } from "../parts";

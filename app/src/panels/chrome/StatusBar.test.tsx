@@ -4,7 +4,7 @@ import { buttonIn } from "../../test/elements";
 
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 const SHAPE_PREVIEW = vi.hoisted(() => ({ current: null as null | object }));
-vi.mock("../../store/shapePreview", async (actual) => ({
+vi.mock("../../store/editor/shapePreview", async (actual) => ({
   ...(await actual<object>()),
   shapePreview: () => SHAPE_PREVIEW.current,
   useShapePreview: () => SHAPE_PREVIEW.current,
@@ -14,7 +14,7 @@ vi.mock("./GameDataPanel", () => ({ GameDataPanel: () => "[game data]" }));
 import { DETAILS_DEBOUNCE_MS } from "../../store/batching";
 import { bindStores } from "../../store/bindStores";
 import { useDetailsStore } from "../../store/detailsStore";
-import { applyOp } from "../../store/editorEdits";
+import { applyOp } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";

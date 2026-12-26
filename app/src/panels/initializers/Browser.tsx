@@ -5,14 +5,14 @@ import { findsName } from "../../lib/initializer/initializerSearch";
 import { valueOf } from "../../lib/read";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import {
   RANDOM_KEY,
   useBrowserGroups,
   useInitializerBrowserStore,
   useVisibleEntries,
-} from "../../store/initializerBrowserStore";
-import { requestRegistry, useRegistry } from "../../store/registryReads";
+} from "../../store/pickers/initializerBrowserStore";
+import { requestRegistry, useRegistry } from "../../store/gameData/registryReads";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import { shownHighlight } from "../browseDialog/highlight";
 import { HelpLink } from "../HelpLink";

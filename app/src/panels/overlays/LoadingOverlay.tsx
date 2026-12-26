@@ -1,8 +1,8 @@
 import type { Progress } from "../../generated/Progress";
 import { t, type MessageKey } from "../../lib/i18n";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { documentLoading } from "../../store/fileSessionStore.saveGate";
-import { useT } from "../../store/languageStore";
+import { documentLoading } from "../../store/file/fileSessionStore.saveGate";
+import { useT } from "../../store/app/languageStore";
 import { Dialog } from "../Dialog";
 import "./loading.css";
 

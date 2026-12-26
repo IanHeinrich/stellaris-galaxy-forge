@@ -14,14 +14,14 @@ import {
 import { specialStars, systemReach } from "../../lib/multiStar";
 import { valueOf } from "../../lib/read";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useCanEdit } from "../../store/fileSessionStore";
 import {
   useHighlightedSpecial,
   useSpecialPickerStore,
   useSpecialTree,
   useVisibleSpecials,
-} from "../../store/specialPickerStore";
+} from "../../store/pickers/specialPickerStore";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import { LockGlyph } from "../Glyph";
 import { useAddSystemPreview } from "../useAddSystemPreview";

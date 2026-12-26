@@ -5,7 +5,7 @@ import type { ShapePreview } from "../lib/shapes/types";
 import { previewArea, specialPlacement, type NewSystems } from "../lib/specialPicks";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { useMapChromeStore } from "../store/mapChromeStore";
-import { useSpecialLinks } from "../store/specialLinks";
+import { useSpecialLinks } from "../store/galaxy/specialLinks";
 
 /**
  * Draws `added` on the map, with its lanes to the systems near it when `join`, as the Shape tool

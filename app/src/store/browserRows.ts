@@ -11,8 +11,8 @@ import {
 } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useIssuesStore } from "./issuesStore";
-import { currentOwnership, useOwnership } from "./ownership";
-import { useT, useTextMemo } from "./languageStore";
+import { currentOwnership, useOwnership } from "./empires/ownership";
+import { useT, useTextMemo } from "./app/languageStore";
 
 export { issueCopy } from "../lib/issueCopy";
 export { issueGroups, issueTitle } from "../lib/browserRows";

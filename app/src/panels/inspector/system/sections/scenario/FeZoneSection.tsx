@@ -20,11 +20,11 @@ import {
   resetFeLinks,
   setFeZone,
   unlinkFromFeZone,
-} from "../../../../../store/feZoneEdits";
+} from "../../../../../store/editor/feZoneEdits";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useIssuesStore } from "../../../../../store/issuesStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { Select } from "../../../../Select";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";

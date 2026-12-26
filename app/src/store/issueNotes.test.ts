@@ -5,7 +5,7 @@ import type { SystemNode } from "../generated/SystemNode";
 import { SAVE_CAPABILITIES } from "../generated/constants";
 import { paintModView } from "../test/builders";
 import { issueMessage, type AppIssue } from "../lib/issues";
-import { applyOp } from "./editorEdits";
+import { applyOp } from "./editor/editorEdits";
 import {
   OPEN_RESULT,
   SCENARIO_RESULT,

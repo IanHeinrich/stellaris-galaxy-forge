@@ -24,10 +24,10 @@ import { canEdit, useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { openedPrecursors } from "./precursors";
-import { PREF_KEYS } from "./prefKeys";
-import { isBoolean, isFiniteNumber, isOneOf, prefField, type PrefField } from "./prefs";
-import { placementBoundsNow, shapeSlice, type ShapeState } from "./toolStore.shape";
-import { territorySlice, type TerritoryState } from "./toolStore.territory";
+import { PREF_KEYS } from "./app/prefKeys";
+import { isBoolean, isFiniteNumber, isOneOf, prefField, type PrefField } from "./app/prefs";
+import { placementBoundsNow, shapeSlice, type ShapeState } from "./editor/toolStore.shape";
+import { territorySlice, type TerritoryState } from "./editor/toolStore.territory";
 
 /** What Shift+M turns on before any symmetry has been picked. */
 export const DEFAULT_SYMMETRY: ActiveSymmetry = { kind: "rotate", n: 4 };

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useEditorStore } from "../../../store/editorStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { useNamed } from "../../useNamed";
 import { Empty } from "../parts";
 import "./system.css";

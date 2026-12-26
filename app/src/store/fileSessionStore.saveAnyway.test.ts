@@ -6,7 +6,7 @@ import { detail } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { useFileSessionStore } from "./fileSessionStore";
-import { confirmGameRunning } from "./fileSessionStore.saveGate";
+import { confirmGameRunning } from "./file/fileSessionStore.saveGate";
 import { OPEN_RESULT, saveResult } from "./fixture";
 import { answers, asked, edit, resetSession, session, withIssues } from "./sessionFixture";
 

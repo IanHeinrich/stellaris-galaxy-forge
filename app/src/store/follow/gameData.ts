@@ -6,7 +6,7 @@ import { documentCapabilities } from "../../lib/capabilities";
 import { initializerNameKey } from "../../lib/visual/specialStyle";
 import { setRollWithin, useDetailsStore } from "../detailsStore";
 import { redrawStars, useFileSessionStore } from "../fileSessionStore";
-import { documentLoading } from "../fileSessionStore.saveGate";
+import { documentLoading } from "../file/fileSessionStore.saveGate";
 import { systemRadiiOf, useGameDataStore } from "../gameDataStore";
 import { noteInitializerLimits } from "../issueNotes";
 import { issuesDocument, useIssuesStore } from "../issuesStore";

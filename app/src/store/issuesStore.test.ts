@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Issue } from "../generated/Issue";
-import { applyOp } from "./editorEdits";
+import { applyOp } from "./editor/editorEdits";
 import { OPEN_RESULT, appIssue, editResult } from "./fixture";
 
 import { mockedIpc } from "../test/ipc";

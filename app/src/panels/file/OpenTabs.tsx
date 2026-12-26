@@ -1,8 +1,8 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import type { Tab } from "../../lib/openRows";
 import { listStep } from "../gridKeys";
-import { useT } from "../../store/languageStore";
-import { useOpenScreenStore } from "../../store/openScreenStore";
+import { useT } from "../../store/app/languageStore";
+import { useOpenScreenStore } from "../../store/file/openScreenStore";
 import { tabKeyLabel } from "./openKeys";
 
 const PANEL_ID = "open-panel";

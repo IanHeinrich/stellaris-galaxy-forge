@@ -6,8 +6,8 @@ import { fellBackNotice, openLabel, SAVE_TO_OPEN_AT_LINE, STEAM_REPLACES } from 
 import { t } from "../lib/i18n";
 import { samePath } from "../lib/paths";
 import { useFileSessionStore } from "./fileSessionStore";
-import { PREF_KEYS } from "./prefKeys";
-import { prefField } from "./prefs";
+import { PREF_KEYS } from "./app/prefKeys";
+import { prefField } from "./app/prefs";
 import { latest } from "./reads";
 
 /** A file to open, at a line or at its top. */

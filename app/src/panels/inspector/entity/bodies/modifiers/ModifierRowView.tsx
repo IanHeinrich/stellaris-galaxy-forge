@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { ModifierRow } from "../../../../../lib/details/planetPage";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { ModifierArt } from "./ModifierArt";
 import { PickedCardRow } from "../../picker/PickedCardRow";
 import type { Spread } from "../../RowParts";

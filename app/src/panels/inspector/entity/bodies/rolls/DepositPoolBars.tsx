@@ -13,8 +13,8 @@ import {
   percent,
   type PoolPick,
 } from "../../../../../lib/details/spawnFacts";
-import { useT } from "../../../../../store/languageStore";
-import { usePlanetDataStore } from "../../../../../store/planetDataStore";
+import { useT } from "../../../../../store/app/languageStore";
+import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { richMessage } from "../../../../richMessage";
 import { DependsOnClass, Hinted } from "../../../states";
 import { BarTrack, PoolList, PoolRow } from "../../picker/OddsBar";

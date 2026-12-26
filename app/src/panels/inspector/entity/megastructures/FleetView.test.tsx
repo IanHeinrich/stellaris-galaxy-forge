@@ -9,7 +9,7 @@ import type { Fact } from "../../../../generated/Fact";
 import type { FleetSummary } from "../../../../generated/FleetSummary";
 import { bindStores } from "../../../../store/bindStores";
 import { useDetailsStore } from "../../../../store/detailsStore";
-import { applyOp } from "../../../../store/editorEdits";
+import { applyOp } from "../../../../store/editor/editorEdits";
 import { useEditorStore } from "../../../../store/editorStore";
 import { holdPage } from "../../../../store/pages/pageFixture";
 import { usePageStore } from "../../../../store/pages/pageStore";

@@ -15,7 +15,7 @@ import {
   planetPage,
 } from "../../../../store/fixture";
 import { useInspectorStore, type Entry, type InspectorTab } from "../../../../store/inspectorStore";
-import { usePlanetDataStore } from "../../../../store/planetDataStore";
+import { usePlanetDataStore } from "../../../../store/bodies/planetDataStore";
 import { armStarClasses as armClasses } from "../../../../store/storeFixture";
 import { pickerTarget as sharedPickerTarget } from "../../../../test/pickerTarget";
 import { details, land, planet, SYSTEM } from "../../inspectorFixture";

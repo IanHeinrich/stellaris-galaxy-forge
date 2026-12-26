@@ -9,12 +9,12 @@ vi.mock("react", async () => ({
 }));
 
 import type { PickTarget } from "../../../../lib/details/picker";
-import { useDepositPickerStore } from "../../../../store/depositPickerStore";
-import { useLeaderPickerStore } from "../../../../store/leaderPickerStore";
+import { useDepositPickerStore } from "../../../../store/bodies/depositPickerStore";
+import { useLeaderPickerStore } from "../../../../store/leaders/leaderPickerStore";
 import {
   useSpeciesTraitPickerStore,
   useTraitPickerStore,
-} from "../../../../store/traitPickerStore";
+} from "../../../../store/leaders/traitPickerStore";
 import { drawnBy, lastDrawn } from "../../../../test/drawn";
 import { hookHost } from "../../../../test/hookHost";
 import { DEPOSIT_PICKERS } from "../bodies/deposits/DepositPicker";

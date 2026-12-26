@@ -7,12 +7,16 @@ import { PREPARE_MENU_ITEM } from "../../lib/scenario/prepareCopy";
 import { closeDocument, save, saveAs } from "../../store/commands";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useLayoutStore } from "../../store/layoutStore";
-import { showFileBackups, showOpenScreen, useOpenScreenStore } from "../../store/openScreenStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
+import {
+  showFileBackups,
+  showOpenScreen,
+  useOpenScreenStore,
+} from "../../store/file/openScreenStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { usePrepareStore } from "../../store/prepareStore";
-import { useT } from "../../store/languageStore";
-import { useRecentsStore, type RecentDoc } from "../../store/recentsStore";
+import { useT } from "../../store/app/languageStore";
+import { useRecentsStore, type RecentDoc } from "../../store/file/recentsStore";
 import { formatWhen } from "../../lib/text";
 import "./chrome.css";
 import { Menu, MenuItem } from "./Menu";

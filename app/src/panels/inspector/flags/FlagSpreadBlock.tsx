@@ -11,10 +11,10 @@ import {
   type HeldFlags,
 } from "../../../lib/gameFlags";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import type { FlagTarget } from "../../../store/flagPickerStore";
+import type { FlagTarget } from "../../../store/pickers/flagPickerStore";
 import { selectSystemsWithFlag, setFlagOn, type FlagSends } from "../../../store/flagStore";
 import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
 import { EntityPicker } from "../entity/picker/EntityPicker";
 import { SpreadActions } from "../entity/RowParts";

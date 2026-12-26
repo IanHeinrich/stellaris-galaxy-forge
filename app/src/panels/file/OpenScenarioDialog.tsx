@@ -8,8 +8,8 @@ import {
 } from "../../lib/scenario/paintCopy";
 import { fileName } from "../../lib/paths";
 import { useFileSessionStore, type ScenarioPrompt } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
-import { standingProfile, usePaintModStore } from "../../store/paintModStore";
+import { useT } from "../../store/app/languageStore";
+import { standingProfile, usePaintModStore } from "../../store/file/paintModStore";
 import { PaintModStatus } from "../chrome/PaintModStatus";
 import { Dialog, DialogFrame } from "../Dialog";
 import { PaintChoice } from "./PaintChoice";

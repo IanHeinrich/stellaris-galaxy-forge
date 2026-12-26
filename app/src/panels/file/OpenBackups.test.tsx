@@ -6,8 +6,8 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { BackupRow } from "../../generated/BackupRow";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import type { RestoreNote } from "../../store/fileSessionStore.restore";
-import { useOpenScreenStore } from "../../store/openScreenStore";
+import type { RestoreNote } from "../../store/file/fileSessionStore.restore";
+import { useOpenScreenStore } from "../../store/file/openScreenStore";
 import { backupRow, saveFile, saveMeta } from "../../test/builders";
 import { buttonIn, buttons, elements, shown } from "../../test/elements";
 import { OpenBackups } from "./OpenBackups";

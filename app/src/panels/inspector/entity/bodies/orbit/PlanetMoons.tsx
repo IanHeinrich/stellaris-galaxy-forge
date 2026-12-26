@@ -1,7 +1,7 @@
 import { bodyEditHint } from "../../../../../lib/details/planetEdits";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { Section } from "../../../parts";
 import { PlanetRow } from "../../../system/sections/Planets";
 import type { PlanetSectionProps } from "../planetSection";

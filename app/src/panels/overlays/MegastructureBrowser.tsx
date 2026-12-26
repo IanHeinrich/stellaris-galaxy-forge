@@ -23,7 +23,7 @@ import {
   megastructureThumbKeys,
   type MegastructurePreview,
 } from "../../lib/megastructures/megastructurePreview";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { columnsOf, groupedGridStep } from "../gridKeys";
 import { ENTER } from "../keys";
 import { GameText } from "../GameText";

@@ -11,7 +11,7 @@ import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { modifierView } from "../../../store/fixtures/planet";
-import { usePlanetDataStore } from "../../../store/planetDataStore";
+import { usePlanetDataStore } from "../../../store/bodies/planetDataStore";
 import { systemSpawn } from "../../../test/spawn";
 import { details, land, open, overview, resetStores, sections } from "../inspectorFixture";
 

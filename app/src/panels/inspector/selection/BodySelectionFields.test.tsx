@@ -23,8 +23,8 @@ import {
 import { systemLabelOf } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import type { Entry } from "../../../store/inspectorStore";
-import { useModifierPickerStore } from "../../../store/modifierPickerStore";
-import { usePlanetDataStore } from "../../../store/planetDataStore";
+import { useModifierPickerStore } from "../../../store/bodies/modifierPickerStore";
+import { usePlanetDataStore } from "../../../store/bodies/planetDataStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../../test/drawn";
 import { escaped, shown } from "../../../test/elements";

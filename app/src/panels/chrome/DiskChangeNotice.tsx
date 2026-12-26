@@ -2,8 +2,8 @@ import { diskChangeLine } from "../../lib/documentKinds";
 import type { DocumentKind } from "../../generated/DocumentKind";
 import { t } from "../../lib/i18n";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
-import { diskChangeShown } from "../../store/fileSessionStore.refresh";
+import { useT } from "../../store/app/languageStore";
+import { diskChangeShown } from "../../store/file/fileSessionStore.refresh";
 import { NoticeBar } from "./NoticeBar";
 
 /** What the banner says about the file, and what Reload costs, before the buttons. */

@@ -6,7 +6,7 @@ import { toCss } from "../../lib/visual/color";
 import { useCountryName, useEmpireGroups, useNewOwnerRows } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useOwnership } from "../../store/ownership";
+import { useOwnership } from "../../store/empires/ownership";
 import type { EmpireChoice } from "./EmpireField";
 
 /** What an empire field shows of country `id`, named `name`. */

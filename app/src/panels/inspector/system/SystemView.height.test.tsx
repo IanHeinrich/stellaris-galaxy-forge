@@ -10,7 +10,7 @@ import { DEFAULT_SYSTEM_HEIGHT } from "../../../generated/constants";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
-import { useHeightPreviewStore } from "../../../store/heightPreviewStore";
+import { useHeightPreviewStore } from "../../../store/editor/heightPreviewStore";
 import { open, overview, resetStores, SYSTEM } from "../inspectorFixture";
 import { mockedIpc } from "../../../test/ipc";
 import { heightToSlider } from "../../../lib/height";

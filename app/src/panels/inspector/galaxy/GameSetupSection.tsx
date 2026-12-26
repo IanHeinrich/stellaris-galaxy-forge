@@ -3,12 +3,12 @@ import type { HeaderField } from "../../../generated/HeaderField";
 import { issueMessage, type AppIssue } from "../../../lib/issues";
 import type { MessageKey } from "../../../lib/i18n";
 import { valueOf } from "../../../lib/read";
-import { applyOp } from "../../../store/editorEdits";
-import { useFeZoneFitStore } from "../../../store/feZoneEdits";
+import { applyOp } from "../../../store/editor/editorEdits";
+import { useFeZoneFitStore } from "../../../store/editor/feZoneEdits";
 import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
-import { updateEmpireCounts } from "../../../store/headerEdits";
-import { useT } from "../../../store/languageStore";
-import { requestRegistry, useRegistry } from "../../../store/registryReads";
+import { updateEmpireCounts } from "../../../store/editor/headerEdits";
+import { useT } from "../../../store/app/languageStore";
+import { requestRegistry, useRegistry } from "../../../store/gameData/registryReads";
 import { ReadLine } from "../../ReadLine";
 import { Section } from "../parts";
 import {

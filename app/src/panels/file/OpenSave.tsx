@@ -2,8 +2,8 @@ import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode 
 import { useShallow } from "zustand/react/shallow";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { openRoute } from "./openRoute";
-import { useT } from "../../store/languageStore";
-import { useLayoutStore } from "../../store/layoutStore";
+import { useT } from "../../store/app/languageStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
 import {
   OPEN_TABS,
   navigableRows,
@@ -19,8 +19,8 @@ import {
   useOpenScreenStore,
   watchWindowFocus,
   type OpenScreenState,
-} from "../../store/openScreenStore";
-import { useRecentsStore } from "../../store/recentsStore";
+} from "../../store/file/openScreenStore";
+import { useRecentsStore } from "../../store/file/recentsStore";
 import { Dialog } from "../Dialog";
 import { OpenDetails } from "./OpenDetails";
 import { OpenFooter } from "./OpenFooter";

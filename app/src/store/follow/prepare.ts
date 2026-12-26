@@ -1,7 +1,7 @@
 import { useEditorStore } from "../editorStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useInspectorStore } from "../inspectorStore";
-import { useLayoutStore } from "../layoutStore";
+import { useLayoutStore } from "../app/layoutStore";
 import { outcomeInView, usePrepareStore } from "../prepareStore";
 import { onGameData } from "./gameData";
 

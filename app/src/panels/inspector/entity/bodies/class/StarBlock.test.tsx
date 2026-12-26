@@ -9,7 +9,7 @@ import { bindStores } from "../../../../../store/bindStores";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { depositTypeView, name, planetPage, resourceAmount } from "../../../../../store/fixture";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { usePlanetDataStore } from "../../../../../store/planetDataStore";
+import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { land, open, resetStores, SYSTEM } from "../../../inspectorFixture";
 import { READING_STARS } from "../../../system/StarClassLine";
 import { STARS_NEED_GAME_DATA } from "../../../../../lib/details/starClass";

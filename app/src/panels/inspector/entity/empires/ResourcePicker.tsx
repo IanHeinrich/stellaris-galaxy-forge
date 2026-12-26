@@ -5,8 +5,11 @@ import {
   resourcePickSections,
   type ResourcePickRow,
 } from "../../../../lib/empires/storedResources";
-import { useTextMemo } from "../../../../store/languageStore";
-import { useResourcePickerStore, type ResourceTarget } from "../../../../store/resourcePickerStore";
+import { useTextMemo } from "../../../../store/app/languageStore";
+import {
+  useResourcePickerStore,
+  type ResourceTarget,
+} from "../../../../store/empires/resourcePickerStore";
 import type { PickerItem } from "../picker/PickerMenu";
 import type { PickerKind } from "../picker/EntityPicker";
 import { ResourceIcon } from "../ResourceIcon";

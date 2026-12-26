@@ -1,5 +1,5 @@
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useLayoutStore } from "../../store/layoutStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
 import { OpenSave } from "./OpenSave";
 
 /** The Open screen over the open document. */

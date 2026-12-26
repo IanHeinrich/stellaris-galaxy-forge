@@ -13,11 +13,15 @@ import { ready, valueOf } from "../../lib/read";
 import { chosenStars, withTicks } from "../../lib/shapes/starList";
 import type { NewSystems } from "../../lib/specialPicks";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useGeneratorStore } from "../../store/generatorStore";
-import { useT } from "../../store/languageStore";
-import { requestRegistry, useRegistry } from "../../store/registryReads";
-import { useStarPickerStore, type StarOffer, type StarPicking } from "../../store/starPickerStore";
-import { addRandomSystemAt } from "../../store/systemAddEdits";
+import { useGeneratorStore } from "../../store/gameData/generatorStore";
+import { useT } from "../../store/app/languageStore";
+import { requestRegistry, useRegistry } from "../../store/gameData/registryReads";
+import {
+  useStarPickerStore,
+  type StarOffer,
+  type StarPicking,
+} from "../../store/pickers/starPickerStore";
+import { addRandomSystemAt } from "../../store/editor/systemAddEdits";
 import { useToolStore } from "../../store/toolStore";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import type { TreeGroup } from "../browseDialog/GroupTree";

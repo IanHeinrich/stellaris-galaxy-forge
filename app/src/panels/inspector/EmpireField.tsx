@@ -1,4 +1,4 @@
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { ComboField, type ComboItem } from "../ComboField";
 import { EditRow } from "../EditField";
 import { Emblem } from "../Emblem";

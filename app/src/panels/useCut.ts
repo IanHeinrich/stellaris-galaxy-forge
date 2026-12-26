@@ -2,7 +2,7 @@ import { documentCapabilities } from "../lib/capabilities";
 import type { MovedPlanet, WarningNames } from "../lib/planetMove";
 import { useFileSessionStore } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";
-import { usePlanetMoveStore } from "../store/planetMoveStore";
+import { usePlanetMoveStore } from "../store/bodies/planetMoveStore";
 import { useBodyLookup } from "./useBodyName";
 
 const NONE: readonly number[] = [];

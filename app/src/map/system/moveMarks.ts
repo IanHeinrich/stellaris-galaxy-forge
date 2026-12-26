@@ -6,7 +6,7 @@ import { useDetailsStore } from "../../store/detailsStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { bodyScalesOf, useGameDataStore } from "../../store/gameDataStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { usePlanetMoveStore, type PlanetCut } from "../../store/planetMoveStore";
+import { usePlanetMoveStore, type PlanetCut } from "../../store/bodies/planetMoveStore";
 import { useSceneStore } from "../../store/sceneStore";
 import type { PasteGhost, SceneHighlight } from "./layers/SystemLayer";
 

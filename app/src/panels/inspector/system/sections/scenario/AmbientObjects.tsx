@@ -10,9 +10,9 @@ import {
 import { valueOf } from "../../../../../lib/read";
 import { keyWords } from "../../../../../lib/text";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { ambientObjectEntry, useInspectorStore } from "../../../../../store/inspectorStore";
-import { useShownRegistry } from "../../../../../store/registryReads";
+import { useShownRegistry } from "../../../../../store/gameData/registryReads";
 import { Icon, OriginMark } from "../../../../parts";
 import { useNamed } from "../../../../useNamed";
 import { richMessage } from "../../../../richMessage";

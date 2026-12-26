@@ -1,8 +1,8 @@
 import type { PlanetPageDigSite } from "../../../../../generated/PlanetPageDigSite";
 import { digSiteLine } from "../../../../../lib/details/digSitePicker";
 import { siteLabel } from "../../../../../lib/details/labels";
-import { useT } from "../../../../../store/languageStore";
-import { usePlanetDataStore } from "../../../../../store/planetDataStore";
+import { useT } from "../../../../../store/app/languageStore";
+import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { useNamed } from "../../../../useNamed";
 import { Section } from "../../../parts";
 import { DIG_SITE_PICKER } from "./DigSitePicker";

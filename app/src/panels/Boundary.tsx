@@ -1,8 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { errorText } from "../api/errors";
 import { logAppError } from "../api/invoke";
-import { useT } from "../store/languageStore";
-import { useBugReportStore } from "../store/bugReportStore";
+import { useT } from "../store/app/languageStore";
+import { useBugReportStore } from "../store/app/bugReportStore";
 import "./panels.css";
 
 interface BoundaryProps {

@@ -3,7 +3,7 @@ import * as ipc from "../api/ipc";
 import { arrivalPoint, deleteFleetOp, entryPoint, moveFleetOp } from "../lib/details/fleetMoves";
 import { deleteQuestion } from "../lib/details/systemRemoval";
 import { confirmDeletion } from "./confirmDeletion";
-import { applyOp } from "./editorEdits";
+import { applyOp } from "./editor/editorEdits";
 import { sceneSystem, useSceneStore } from "./sceneStore";
 
 /**

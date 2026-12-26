@@ -10,13 +10,13 @@ import {
   noteReservedSpawns,
 } from "../issueNotes";
 import { useIssuesStore } from "../issuesStore";
-import { useLayoutStore } from "../layoutStore";
-import { useLGateStore } from "../lgateStore";
+import { useLayoutStore } from "../app/layoutStore";
+import { useLGateStore } from "../galaxy/lgateStore";
 import { useMapChromeStore } from "../mapChromeStore";
-import { startOpenScreen } from "../openScreenStore";
+import { startOpenScreen } from "../file/openScreenStore";
 import { DOCUMENT_SCOPED } from "../resetScopes";
 import { useSceneStore } from "../sceneStore";
-import { useWatchlistStore } from "../watchlistStore";
+import { useWatchlistStore } from "../galaxy/watchlistStore";
 
 /** How long after the last edit the watchlist runs its searches again. */
 const WATCHLIST_SETTLE_MS = 400;

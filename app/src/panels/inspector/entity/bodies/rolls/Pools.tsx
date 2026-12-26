@@ -11,7 +11,7 @@ import {
   poolTitle,
   type PoolPick,
 } from "../../../../../lib/details/spawnFacts";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { richMessage } from "../../../../richMessage";
 import { DependsOnClass, Hinted, Rolled, StateValue } from "../../../states";
 import { OddsList } from "../../picker/OddsBar";

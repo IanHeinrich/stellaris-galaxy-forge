@@ -6,11 +6,11 @@ import type { SearchHit } from "../generated/SearchHit";
 import type { SearchResult } from "../generated/SearchResult";
 import type { SystemDetail } from "../generated/SystemDetail";
 import type { Pt } from "../lib/geometry/pt";
-import { redoStep, redoStepsTo, undoStep, undoStepsTo } from "./editorEdits";
-import { searchActions } from "./editorStore.search";
+import { redoStep, redoStepsTo, undoStep, undoStepsTo } from "./editor/editorEdits";
+import { searchActions } from "./editor/editorStore.search";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 
 export interface Focus {
   id: number;

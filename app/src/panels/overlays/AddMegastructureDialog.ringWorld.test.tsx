@@ -17,7 +17,7 @@ import {
 } from "../../lib/megastructures/ringWorldAdd";
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import {
   detail,
   inRows,

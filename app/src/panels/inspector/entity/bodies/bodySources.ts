@@ -36,15 +36,15 @@ import {
   statedModifierRows,
 } from "../../../../lib/details/spawnFacts";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useT, useTextMemo } from "../../../../store/languageStore";
+import { useT, useTextMemo } from "../../../../store/app/languageStore";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
 import {
   bodyPickerTarget,
   heldAnomaly,
   planetEditAdapterFor,
   savePickerTarget,
-} from "../../../../store/planetEditAdapter";
-import { usePlanetDataStore, type PlanetDataKeys } from "../../../../store/planetDataStore";
+} from "../../../../store/bodies/planetEditAdapter";
+import { usePlanetDataStore, type PlanetDataKeys } from "../../../../store/bodies/planetDataStore";
 
 /** Deposits of one type hiding the same feature, and how the page takes one of them off. */
 export interface HeldDeposit extends DepositGroup {

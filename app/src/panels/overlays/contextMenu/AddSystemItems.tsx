@@ -6,14 +6,14 @@ import {
   randomStarsLabel,
   type StarCount,
 } from "../../../lib/multiStar";
-import type { StarClassPick } from "../../../store/generatorStore";
+import type { StarClassPick } from "../../../store/gameData/generatorStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT, useTextMemo } from "../../../store/languageStore";
+import { useT, useTextMemo } from "../../../store/app/languageStore";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
-import { useSpecialPickerStore } from "../../../store/specialPickerStore";
-import { useStarBuilderStore } from "../../../store/starBuilderStore";
-import { useStarPickerStore } from "../../../store/starPickerStore";
-import { addRandomStarsAt, addRandomSystemAt } from "../../../store/systemAddEdits";
+import { useSpecialPickerStore } from "../../../store/pickers/specialPickerStore";
+import { useStarBuilderStore } from "../../../store/pickers/starBuilderStore";
+import { useStarPickerStore } from "../../../store/pickers/starPickerStore";
+import { addRandomStarsAt, addRandomSystemAt } from "../../../store/editor/systemAddEdits";
 import { ReadLine } from "../../ReadLine";
 import { useAddSystemPreview } from "../../useAddSystemPreview";
 import { useRegularStar } from "../../starPicker/useMoreStars";
