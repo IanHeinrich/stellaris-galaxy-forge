@@ -10,14 +10,17 @@ import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useLayoutStore } from "../../store/app/layoutStore";
 import { usePaintModStore } from "../../store/file/paintModStore";
 import { PAINT_CHECK } from "../../lib/scenario/paintCopy";
-import { OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
+import type { SaveReply } from "../../generated/SaveReply";
+import { OPEN_RESULT, saveResult, SCENARIO_RESULT } from "../../store/fixture";
 import { followSession } from "../../store/follow/document";
 import { useQuestionStore } from "../../store/questionStore";
 import { edit, resetSession, session } from "../../store/sessionFixture";
+import { lastDrawn } from "../../test/drawn";
 import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
 import { questions } from "../../test/questions";
 import { until } from "../../test/wait";
+import { Dialog } from "../Dialog";
 import { NewScenarioDialog, RouteCards, RouteHelp, ScenarioFrame } from "./NewScenarioDialog";
 import { t } from "../../lib/i18n";
 
@@ -158,6 +161,32 @@ describe("starting over a file with unsaved changes", () => {
     await flush();
     expect(useLayoutStore.getState().scenarioDialog).toBe(open);
     expect(mockedIpc.newScenario).toHaveBeenCalledTimes(made);
+  });
+
+  it("waits, with nothing to cancel, while the file is saved on the way", async () => {
+    questions.mockReturnValue("save");
+    let land: (reply: SaveReply) => void = noop;
+    mockedIpc.save.mockReturnValueOnce(new Promise((resolve) => (land = resolve)));
+    const button = (label: string) =>
+      new RegExp(`<button[^>]*?( disabled="")?>${label}</button>`).exec(
+        renderToStaticMarkup(<NewScenarioDialog />),
+      )?.[1];
+    expect([button("Cancel"), button("Create")]).toEqual([undefined, undefined]);
+
+    submit(frameOf("blank", BLANK));
+    await until(() => expect(mockedIpc.save).toHaveBeenCalledTimes(1));
+    expect([button("Cancel"), button("Create")]).toEqual([' disabled=""', ' disabled=""']);
+    const { onClose, onDismiss } = lastDrawn(({ type }) => type === Dialog, "the form") as {
+      onClose: () => void;
+      onDismiss: () => void;
+    };
+    onClose();
+    onDismiss();
+    expect(useLayoutStore.getState().scenarioDialog).toBe(true);
+
+    land(saveResult({ dirty: false }));
+    await until(() => expect(useLayoutStore.getState().scenarioDialog).toBe(false));
+    expect(mockedIpc.newScenario).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the form when the player cancels on the way to a save to pick", async () => {

@@ -4,6 +4,7 @@ import type { MessageKey } from "../../lib/i18n";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useT } from "../../store/app/languageStore";
 import { useLayoutStore } from "../../store/app/layoutStore";
+import { savesHeld } from "../../store/file/fileSessionStore.saveGate";
 import { usePaintModStore } from "../../store/file/paintModStore";
 import { Glyph } from "../Glyph";
 import { Dialog, DialogFrame } from "../Dialog";
@@ -145,14 +146,26 @@ function start(route: Route, blank: Blank): void {
   }
 }
 
+/** Whether the open file is being saved, as on the way to the new one: too late to cancel that. */
+const useSaving = () => useFileSessionStore((s) => s.saving || savesHeld(s));
+
 function RouteFoot({ route, blank }: { route: Route; blank: Blank }) {
   const t = useT();
+  const saving = useSaving();
   return (
     <>
-      <button type="button" onClick={() => useLayoutStore.getState().hideScenarioDialog()}>
+      <button
+        type="button"
+        disabled={saving}
+        onClick={() => useLayoutStore.getState().hideScenarioDialog()}
+      >
         {t("file.new_scenario.cancel")}
       </button>
-      <button type="submit" className="primary" disabled={route === "blank" && blank.name === ""}>
+      <button
+        type="submit"
+        className="primary"
+        disabled={saving || (route === "blank" && blank.name === "")}
+      >
         {t(ROUTES.find((r) => r.id === route)?.primary ?? "file.new_scenario.blank_primary")}
       </button>
     </>
@@ -196,6 +209,7 @@ export function NewScenarioDialog() {
 function NewScenarioForm() {
   const t = useT();
   const hide = useLayoutStore((s) => s.hideScenarioDialog);
+  const saving = useSaving();
   const [route, setRoute] = useState<Route>("blank");
   const [name, setName] = useState(DEFAULT_NAME);
   const [preset, setPreset] = useState<Preset>("medium");
@@ -214,8 +228,17 @@ function NewScenarioForm() {
     profile: paint ? "paint_a_galaxy" : "plain",
   };
 
+  const close = () => {
+    if (!saving) hide();
+  };
+
   return (
-    <Dialog className="dialog" label={t("file.new_scenario.title")} onClose={hide} onDismiss={hide}>
+    <Dialog
+      className="dialog"
+      label={t("file.new_scenario.title")}
+      onClose={close}
+      onDismiss={close}
+    >
       <ScenarioFrame route={route} blank={blank}>
         <RouteCards route={route} onRoute={setRoute} />
         {route === "blank" ? (
