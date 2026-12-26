@@ -48,7 +48,8 @@ doesn't need Paint a Galaxy.
 
 With the box ticked, opening and saving still write nothing on their
 own. Your edits are written for Paint a Galaxy instead. For example, a
-new system with a spawn weight gets the mod's spawn script.
+new system with an empire's starting initializer gets the mod's spawn
+script.
 
 A bar under the top bar suggests saving the map into Paint a Galaxy.
 Click "Not for me" to hide it for good.

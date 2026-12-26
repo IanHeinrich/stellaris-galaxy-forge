@@ -25,6 +25,7 @@ import {
 } from "../../store/empires/empirePrecursorStore";
 import { useOpenedPrecursors } from "../../store/precursors";
 import type { MessageKey } from "../../lib/i18n";
+import { shortcutLabel } from "../../lib/keys";
 import { useNamed } from "../useNamed";
 import { useOutsidePress } from "../useOutsidePress";
 import { RowIcon, StarTypeIcon, type RowKind } from "./icons";
@@ -33,6 +34,7 @@ import {
   GROUP_LABELS,
   KIND_ORDER,
   nextPrefix,
+  paletteRowId,
   parseQuery,
   prefixLabel,
   sublineKeys,
@@ -58,7 +60,6 @@ interface Row {
   /** Resolved at render so a row picks up localisation as it arrives. */
   name(): string;
   subline: string;
-  /** Jump to the hit, or add it to the selection instead. */
   /** `add` is Shift+Enter: take the row without closing the palette. */
   activate(add: boolean): void;
 }
@@ -341,6 +342,7 @@ function SearchPanel() {
     if (!add) close();
   };
 
+  const findKey = shortcutLabel("focusSearch");
   const wide = open || query !== "";
   const placeholder = t(kind === null ? "browser.search.placeholder" : PLACEHOLDER[kind]);
   const hints =
@@ -365,7 +367,7 @@ function SearchPanel() {
       <SearchGlyph />
       {!wide && (
         <kbd className="search-key" aria-hidden="true">
-          F
+          {findKey}
         </kbd>
       )}
       <input
@@ -375,13 +377,17 @@ function SearchPanel() {
         className="palette-field"
         placeholder={wide ? placeholder : ""}
         aria-label={t("browser.search.label")}
-        title={wide ? t("browser.search.tab_hint") : t("browser.search.titled", { key: "F" })}
+        title={wide ? t("browser.search.tab_hint") : t("browser.search.titled", { key: findKey })}
         value={query}
         autoComplete="off"
         role="combobox"
         aria-expanded={shown}
         aria-controls="search-palette"
-        onFocus={() => setOpen(true)}
+        aria-activedescendant={shown && at >= 0 ? paletteRowId(at) : undefined}
+        onFocus={() => {
+          setOpen(true);
+          setActive(0);
+        }}
         onBlur={(e) => {
           if (!box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
         }}
@@ -460,6 +466,7 @@ function SearchPanel() {
                   </div>
                 )}
                 <div
+                  id={paletteRowId(pins.length + i)}
                   role="option"
                   aria-selected={row === current}
                   className={row === current ? "palette-row active" : "palette-row"}

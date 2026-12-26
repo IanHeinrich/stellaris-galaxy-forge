@@ -30,7 +30,8 @@ function radiogroup(tree: ReactNode): ReactElement<{ onKeyDown: (e: unknown) => 
 const arrow = (key: string) => ({
   key,
   preventDefault: vi.fn(),
-  currentTarget: { querySelector: () => null },
+  stopPropagation: vi.fn(),
+  currentTarget: { querySelectorAll: () => [] },
 });
 
 const checked = (tree: ReactNode) =>

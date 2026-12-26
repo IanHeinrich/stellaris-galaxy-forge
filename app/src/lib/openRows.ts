@@ -418,9 +418,15 @@ function everySection(state: OpenLists, recents: RecentDoc[]): Section[] {
   ];
 }
 
-/** What the chosen tab lists, in order, with the filter applied; All leaves out an empty Recent. */
+/**
+ * What the chosen tab lists, in order, with the filter applied; All leaves out an empty Recent, and
+ * a filter every section it leaves nothing to show in.
+ */
 export function openSections(state: OpenLists, recents: RecentDoc[]): Section[] {
-  const all = everySection(state, recents);
+  const filtered = filterWords(state.filter).length > 0;
+  const all = everySection(state, recents).filter(
+    (s) => !filtered || s.rows.length > 0 || s.note !== null || s.notices.length > 0,
+  );
   if (state.tab !== "all") return all.filter((s) => s.id === state.tab);
   return withLatest(state, all)
     .filter((s) => s.id !== "recent" || s.rows.length > 0)
@@ -429,6 +435,14 @@ export function openSections(state: OpenLists, recents: RecentDoc[]): Section[] 
         ? { ...s, rows: s.rows.slice(0, ALL_TAB_RECENTS), more: s.rows.length - ALL_TAB_RECENTS }
         : s,
     );
+}
+
+/** Whether the filter leaves nothing in `sections`, and none of them says why it is empty. */
+export function nothingMatches(state: OpenLists, sections: Section[]): boolean {
+  return (
+    filterWords(state.filter).length > 0 &&
+    sections.every((s) => s.rows.length === 0 && s.note === null)
+  );
 }
 
 /** The rail's tabs, each counting what the filter leaves whichever tab is chosen. */

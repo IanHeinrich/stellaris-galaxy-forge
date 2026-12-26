@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { ENTER, ESCAPE } from "./keys";
+import { dropHeldKey, ENTER, ESCAPE } from "./keys";
 import { useKeptFocus } from "./useKeptFocus";
 
 const FOCUSABLE =
@@ -65,8 +65,13 @@ export function Dialog({
 
   useEffect(() => {
     if (ref.current && !ref.current.contains(document.activeElement)) ref.current.focus();
+    // The key that opened it may still be down.
+    dropHeldKey();
     return () => {
-      if (previous?.isConnected) previous.focus();
+      if (!previous?.isConnected) return;
+      previous.focus();
+      // The key that closed it may still be down.
+      dropHeldKey();
     };
   }, [previous]);
 
@@ -77,6 +82,8 @@ export function Dialog({
       return;
     }
     if (e.key === ENTER && !e.repeat && e.target === ref.current) {
+      // Its keypress would go to what has the focus once the form has closed the dialog.
+      e.preventDefault();
       submitForm(ref.current);
       return;
     }

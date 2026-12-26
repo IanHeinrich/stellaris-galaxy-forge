@@ -46,7 +46,7 @@ function SpawnPoint({ system }: { system: SystemNode }) {
   return (
     <>
       <div className="ins-spawn-point">
-        <label>
+        <label className={none ? "edit-field edit-toggle disabled" : "edit-field edit-toggle"}>
           <input
             type="checkbox"
             checked={scripted || weight !== null}
