@@ -54,40 +54,9 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "One entry for each kind of shape with all that differs between them; each entry can move to a file of its own.",
     ),
     (
-        "app/src/map/interaction/InteractionController.ts",
-        600,
-        FIRST_DAY,
-    ),
-    (
         "app/src/map/layers/",
         40,
         "The layers of the galaxy map, one file each, and the drawing helpers they share.",
-    ),
-    (
-        "app/src/map/layers/HighlightsLayer.ts",
-        700,
-        "To be split: the rotate handle, the nebula ghost and the new system's preview move to layers/highlights/.",
-    ),
-    ("app/src/map/system/SystemInteraction.ts", 600, FIRST_DAY),
-    (
-        "app/src/map/system/context.ts",
-        800,
-        "Builds what the system view draws; the exits, handles and wormholes can move out.",
-    ),
-    (
-        "app/src/map/system/layers/HighlightLayer.ts",
-        600,
-        "To be split: the class that draws the walk marks moves to a file of its own.",
-    ),
-    (
-        "app/src/map/system/layers/LabelsLayer.ts",
-        700,
-        "To be split: the wormholes' labels move to a file of their own, as the structures' labels did.",
-    ),
-    (
-        "app/src/map/system/structures.ts",
-        600,
-        "To be split into a file for each kind it builds: megastructures, starbases, ambient objects and fleets.",
     ),
     (
         "app/src/panels/",

@@ -9,16 +9,8 @@ import type { Outcome } from "../../lib/scenario/prepareCopy";
 import type { Marks } from "../../lib/territoryMarks";
 import type { MapLayerId } from "../../lib/visual/layerIds";
 import type { WatchRings } from "../../lib/watchlist";
-import type { MoveGhost } from "../moveGhosts";
 import type { RenderContext } from "../RenderContext";
-
-/** The systems being dragged: where each is previewed, and the same ghosts by system id. */
-export interface DragState {
-  readonly ghosts: readonly MoveGhost[];
-  readonly byId: ReadonlyMap<number, MoveGhost>;
-  /** The degrees a rotate drag turns the ghosts by, clockwise on screen; null for a move. */
-  readonly turn: number | null;
-}
+import type { Tip } from "./hoverMarks";
 
 /** Whether two sets, or the keys of two maps, hold the same ids. */
 export function sameKeys(
@@ -45,8 +37,6 @@ export interface MapLayer {
   applyDelta(d: GalaxyDelta): void;
   onViewport(cam: Camera, ctx: RenderContext): void;
   setVisible(v: boolean): void;
-  /** A drag in progress: preview every ghost, fade what it leaves behind. `null` ends it. */
-  setDragState?(drag: DragState | null): void;
   /** The point-of-interest kinds switched on in the Layers menu. */
   setShownKinds?(kinds: ReadonlySet<SpecialKind>): void;
   /** The selected nebula, by file-order index, drawn with its resize handles; `null` when none. */
@@ -63,6 +53,10 @@ export interface MapLayer {
   setTerritoryMarks?(marks: Marks): void;
   /** Systems whose label is placed before any other, whatever their rank. */
   setPinned?(ids: readonly number[]): void;
+  /** What the layer says of a system while the pointer is on its star; `PointerTips` shows it. */
+  systemTip?(id: number): Tip | null;
+  /** What it says of the ground at the hover point; `PointerTips` asks on every frame. */
+  groundTip?(): Tip | null;
   /** The system under the pointer, for a layer that labels it whatever its rank. */
   setHovered?(id: number | null): void;
   /**
@@ -79,8 +73,8 @@ export interface MapLayer {
   /** Whether the L-Cluster guide's chip shows the L-Gate outcome, for `LClusterLayer`. */
   setLGateRevealed?(revealed: boolean): void;
   /**
-   * Systems draw somewhere else, as the map leans or a height is previewed; a layer redraws only
-   * what the change names.
+   * Systems draw somewhere else, as the map leans, a height is previewed or a drag moves them; a
+   * layer redraws only what the change names.
    */
   onDrawn?(change: DrawnChange): void;
   destroy(): void;

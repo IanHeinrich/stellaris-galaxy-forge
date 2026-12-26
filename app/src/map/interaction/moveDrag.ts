@@ -11,8 +11,7 @@ import {
   type MoveOp,
   type MovePlan,
 } from "../../store/editor/symmetricEdits";
-import type { DrawnPositions } from "../drawnPositions";
-import type { DragState, MapLayer } from "../layers/MapLayer";
+import type { DragState, DrawnPositions } from "../drawnPositions";
 import type { SystemMove } from "../../generated/SystemMove";
 import type { MoveGhost } from "../moveGhosts";
 import { SettlingPreview } from "./settlingPreview";
@@ -34,11 +33,10 @@ function turnedGhosts(degrees: number): SystemMove[] {
 }
 
 /**
- * Previews `ghosts` on `layers`, each where its system would draw at its destination, with what
+ * Previews `ghosts` on the map, each where its system would draw at its destination, with what
  * they leave behind faded, and the `turn` a rotate drag gives them; none ends the preview.
  */
 export function showGhosts(
-  layers: readonly MapLayer[],
   drawn: DrawnPositions,
   ghosts: readonly MoveGhost[],
   turn: number | null = null,
@@ -52,23 +50,20 @@ export function showGhosts(
     });
     drag = { ghosts: placed, byId: new Map(placed.map((g) => [g.id, g])), turn };
   }
-  for (const layer of layers) layer.setDragState?.(drag);
+  drawn.setDrag(drag);
 }
 
 /**
- * The move side of `MapIntent`: one system or a group dragged, with the counterparts symmetry
+ * The move side of `SelectIntent`: one system or a group dragged, with the counterparts symmetry
  * carries found once when the drag starts, or the selection turned about its pivot, shown as
- * ghosts on `layers` until the edit it sends settles. A move is a place on the plane; each ghost
+ * ghosts until the edit it sends settles. A move is a place on the plane; each ghost
  * draws where its system would draw there.
  */
 export class MoveDrag {
   private readonly preview: SettlingPreview;
   private plan: MovePlan | null = null;
 
-  constructor(
-    private readonly layers: readonly MapLayer[],
-    private readonly drawn: DrawnPositions,
-  ) {
+  constructor(private readonly drawn: DrawnPositions) {
     this.preview = new SettlingPreview(() => this.show([]));
   }
 
@@ -127,6 +122,6 @@ export class MoveDrag {
   }
 
   private show(ghosts: MoveGhost[], turn: number | null = null): void {
-    showGhosts(this.layers, this.drawn, ghosts, turn);
+    showGhosts(this.drawn, ghosts, turn);
   }
 }

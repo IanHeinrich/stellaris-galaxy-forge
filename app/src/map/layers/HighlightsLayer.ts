@@ -1,41 +1,40 @@
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, GraphicsContext } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { LaneRef } from "../../store/editorStore";
 import type { AddSystemPreview } from "../../store/mapChromeStore";
 import type { Camera } from "../Camera";
-import { edgeEnds, sameEdge, sameLane, type MapEdge } from "../picking/edges";
-import { MIDPOINT_HIT_PX, PICK_RADIUS_PX } from "../picking/zones";
-import { rotateGizmo } from "../rotateGizmo";
+import type { MapEdge } from "../picking/edges";
 import { portCapable as portsAt } from "../../lib/visual/labels";
 import type { Pt } from "../../lib/geometry/pt";
-import { ghostLaneSegments, type MoveGhost } from "../moveGhosts";
+import { ghostLaneSegments } from "../moveGhosts";
 import type { FeZonePreview } from "../feZonePreview";
 import type { NebulaPreview } from "../nebulaPreview";
-import type { Segment } from "../../lib/geometry/segments";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
 import { DrawnPositions, movedAny, type DrawnChange } from "../drawnPositions";
 import {
   ACCENT_COLOR,
   ALLOWED_COLOR,
   CAUTION_COLOR,
-  HANDLE_COLOR,
   MATCHED_COLOR,
-  NEBULA_COLOR,
   PREPARE_COLOR,
-  REFUSED_COLOR,
   RING_RADIUS,
   SEARCHED_COLOR,
 } from "../../lib/visual/style";
 import { mapExtent, mapReach } from "../../lib/guides";
-import { AddedMarks } from "./highlights/AddedMarks";
+import { AddSystemMark } from "./highlights/AddSystemMark";
 import { BrushOverlay } from "./highlights/BrushOverlay";
 import { dashedCircle } from "./dashes";
+import { EdgeOverlay } from "./highlights/EdgeOverlay";
 import { FeZoneDragOverlay } from "./highlights/FeZoneDragOverlay";
 import { LaneDragOverlay } from "./highlights/LaneDragOverlay";
-import { pointsOf, RingBatch, type RingSpec, ZoneMarks, zoneMarksOf } from "./highlights/RingBatch";
+import { NebulaGhost } from "./highlights/NebulaGhost";
+import { placeAt } from "./highlights/placeAt";
+import { type RingAt, RingBatch, type RingSpec } from "./highlights/RingBatch";
+import { RotateHandle } from "./highlights/RotateHandle";
 import { ShapeOverlay } from "./highlights/ShapeOverlay";
 import { SymmetryGuide } from "./highlights/SymmetryGuide";
-import { markerScale, sameKeys, type DragState, type MapLayer } from "./MapLayer";
+import { markerScale, type MapLayer } from "./MapLayer";
+import { type RingsRound, SystemRings } from "./SystemRings";
 
 const SELECTION: RingSpec = {
   color: ACCENT_COLOR,
@@ -54,28 +53,23 @@ const SEARCHED = { color: SEARCHED_COLOR, radius: RING_RADIUS.searched, width: 2
 /** Systems a nebula drag would take in, and those it would let go. */
 const JOINING = { color: ALLOWED_COLOR, radius: RING_RADIUS.joining, width: 2, alpha: 0.85 };
 const LEAVING = { color: CAUTION_COLOR, radius: RING_RADIUS.joining, width: 2, alpha: 0.85 };
+const SYSTEM_RINGS = {
+  matchedRings: MATCHED,
+  searchedRings: SEARCHED,
+  preparedRings: PREPARE,
+  joiningRings: JOINING,
+  leavingRings: LEAVING,
+};
 const GHOST_LANE = { color: ACCENT_COLOR, alpha: 0.9 };
-const HOVER_LANE = { color: 0xffffff, alpha: 0.5, widthPx: 3 };
-const SELECTED_LANE = { color: ACCENT_COLOR, alpha: 0.9, widthPx: 4 };
-const MIDPOINT = { fill: HANDLE_COLOR, stroke: 0xffffff, arm: 3.5 };
 const MARQUEE = { color: ACCENT_COLOR, strokeAlpha: 0.9, fillAlpha: 0.08 };
-/** The dashed ring a nebula drag proposes, until the pointer comes up. */
-const GHOST_RING = { color: NEBULA_COLOR, alpha: 0.9 };
-const GHOST_RING_DASHES = 48;
 const ORIGIN_MARK = { color: 0xffffff, alpha: 0.3, armPx: 7 };
-/** Where a system is being added, and how far out a system may stand when it is past it. */
-const ADD_CLEAR = { color: ALLOWED_COLOR, alpha: 0.9 };
-const ADD_REFUSED = { color: REFUSED_COLOR, alpha: 0.9 };
-const ADD_MARKER_DASHES = 12;
-const ADD_MARKER_WIDTH = 1.5;
-const ADD_EDGE_DASHES = 160;
 /** The system planets were cut from, until they are pasted: dashed, past the selection ring. */
 const CUT_SOURCE = { color: ACCENT_COLOR, radius: RING_RADIUS.target, width: 1.5, alpha: 0.9 };
 const CUT_SOURCE_DASHES = 16;
 /** "Keep stars outside": the galaxy's core radius, as thin and faint as the origin mark. */
 const CORE_RING = { color: ORIGIN_MARK.color, alpha: ORIGIN_MARK.alpha };
-/** A multi-selection's pivot, a dark disc on a cross, and its rotate handle, a solid knob on a stalk; in screen pixels. */
-const ROTATE = { color: ACCENT_COLOR, fill: HANDLE_COLOR, discPx: 5, armPx: 9, knobPx: 5 };
+/** The plus on a system added this session: where it sits from the star's centre, and its arm, in marker units. */
+const ADDED = { color: ALLOWED_COLOR, alpha: 0.6, x: 7, y: -7, arm: 2 };
 
 /** A world-space rectangle with `x0 <= x1` and `y0 <= y1`. */
 export interface WorldRect {
@@ -109,36 +103,14 @@ function originCross(): Graphics {
   return g;
 }
 
-function midpointButton(): Graphics {
-  const g = new Graphics({ label: "midpoint" });
-  const a = MIDPOINT.arm;
-  g.circle(0, 0, MIDPOINT_HIT_PX).fill({ color: MIDPOINT.fill, alpha: 0.85 });
-  g.circle(0, 0, MIDPOINT_HIT_PX).stroke({ color: MIDPOINT.stroke, width: 1, alpha: 0.6 });
-  g.moveTo(-a, -a).lineTo(a, a).moveTo(a, -a).lineTo(-a, a);
-  g.stroke({ color: MIDPOINT.stroke, width: 1.5, alpha: 0.9 });
-  g.visible = false;
-  return g;
-}
-
-function pivotMark(): Graphics {
-  const g = new Graphics({ label: "rotatePivot" });
-  const a = ROTATE.armPx;
-  g.moveTo(-a, 0).lineTo(a, 0).moveTo(0, -a).lineTo(0, a);
-  g.stroke({ color: ROTATE.color, width: 1.5, alpha: 0.9 });
-  g.circle(0, 0, ROTATE.discPx)
-    .fill({ color: ROTATE.fill, alpha: 0.9 })
-    .stroke({ color: ROTATE.color, width: 1.5, alpha: 1 });
-  g.visible = false;
-  return g;
-}
-
-function rotateKnob(): Graphics {
-  const g = new Graphics({ label: "rotateHandle" });
-  g.circle(0, 0, ROTATE.knobPx)
-    .fill({ color: ROTATE.color, alpha: 1 })
-    .stroke({ color: ROTATE.fill, width: 1, alpha: 0.9 });
-  g.visible = false;
-  return g;
+function addedPlus(): GraphicsContext {
+  const { color, alpha, x, y, arm } = ADDED;
+  return new GraphicsContext()
+    .moveTo(x - arm, y)
+    .lineTo(x + arm, y)
+    .moveTo(x, y - arm)
+    .lineTo(x, y + arm)
+    .stroke({ color, width: 1, alpha });
 }
 
 function touches(d: GalaxyDelta, ids: ReadonlySet<number>): boolean {
@@ -149,42 +121,33 @@ function touches(d: GalaxyDelta, ids: ReadonlySet<number>): boolean {
 /**
  * Screen-sized rings around systems (selection, hover, move ghosts, the system planets were cut
  * from), the port ring and the snap target's ring around a star or a zone's ring, plus the
- * previews of an interaction in
- * progress: the ghosts' lanes, the rubber lines of a pending lane or link, the lanes a mesh
- * action would add, the marquee, and the hovered edge (a lane or a zone's link) with its "×"
- * and the selected lane, the brush circle with what a held stroke would add, remove or cut, and
- * the Shape tool's pending shape, and a multi-selection's pivot and rotate handle while the
- * Select tool is out. It also marks the galaxy origin and, where the galaxy sets one, the
- * core radius stars are meant to stay outside of.
+ * previews of an interaction in progress: the ghosts' lanes, the rubber lines of a pending lane or
+ * link, the lanes a mesh action would add, the marquee, and the hovered edge (a lane or a zone's
+ * link) with its "×" and the selected lane, the brush circle with what a held stroke would add,
+ * remove or cut, and the Shape tool's pending shape, and a multi-selection's pivot and rotate
+ * handle while the Select tool is out. It also marks the galaxy origin and, where the galaxy sets
+ * one, the core radius stars are meant to stay outside of.
  */
 export class HighlightsLayer implements MapLayer {
   readonly id = "highlights" as const;
   readonly container = new Container();
   private readonly hover = ring(HOVER);
   private readonly cutRing = dashedRing(CUT_SOURCE, CUT_SOURCE_DASHES);
-  private readonly selectionRings = new RingBatch(SELECTION, "selectionRings");
-  private readonly ghostRings = new RingBatch(GHOST, "ghostRings");
-  private readonly matchedRings = new RingBatch(MATCHED, "matchedRings");
-  private readonly searchedRings = new RingBatch(SEARCHED, "searchedRings");
-  private readonly preparedRings = new RingBatch(PREPARE, "preparedRings");
-  private readonly preparedZones = new ZoneMarks(PREPARE, "preparedZones");
-  private readonly joiningRings = new RingBatch(JOINING, "joiningRings");
-  private readonly leavingRings = new RingBatch(LEAVING, "leavingRings");
-  private readonly midpoint = midpointButton();
+  private readonly selectionRings = new RingBatch(SELECTION, "selectionRings", null);
+  private readonly ghostRings: RingBatch;
+  private readonly systemRings = new Container({ label: "systemRings" });
+  /** The rings of the matched, searched, prepared, joining and leaving systems. */
+  private readonly rings: SystemRings;
   private readonly previewLines = new Graphics({ label: "previewLines" });
-  private readonly laneLines = new Graphics({ label: "laneLines" });
+  private readonly edges: EdgeOverlay;
   private readonly marqueeBox = new Graphics();
-  private readonly ghostRing = new Graphics();
+  private readonly nebulaGhost = new NebulaGhost();
   private readonly origin = originCross();
   private readonly coreRing = new Graphics();
-  /** Where the system will stand, the size of a star's click area on screen, and the galaxy's reach. */
-  private readonly addMarker = new Graphics({ label: "addSystemMarker" });
-  private readonly addEdge = new Graphics({ label: "addSystemEdge" });
-  private readonly rotateStalk = new Graphics({ label: "rotateStalk" });
-  private readonly pivotMark = pivotMark();
-  private readonly rotateKnob = rotateKnob();
+  private readonly addSystem = new AddSystemMark();
+  private readonly rotate: RotateHandle;
   /** The plus on every system added this session. */
-  private readonly added = new AddedMarks();
+  private readonly added: RingBatch;
   /** The brush circle and what a held stroke would do. */
   readonly brush = new BrushOverlay();
   /** The Shape tool's pending shape, its handles and what placing it would add. */
@@ -197,28 +160,12 @@ export class HighlightsLayer implements MapLayer {
   private galaxy = EMPTY_CONTEXT.galaxy;
   private systems: Systems = EMPTY_CONTEXT.systems;
   private selection: ReadonlySet<number> = new Set();
-  private selectionIds: readonly number[] = [];
-  private rotatePivot: Pt | null = null;
-  /** Whether the Select tool is out, which alone offers the pivot and rotate handle. */
-  private rotateShown = true;
   private hoverId: number | null = null;
   private cutSource: number | null = null;
-  private matched: ReadonlySet<number> = new Set();
-  private searched: ReadonlySet<number> = new Set();
-  private prepared: ReadonlySet<number> = new Set();
-  private preparedOnZones = false;
-  private ghosts: readonly MoveGhost[] = [];
-  /** The turn a rotate drag previews, which the handle follows; null for any other drag. */
-  private turn: number | null = null;
-  private dragged: ReadonlyMap<number, MoveGhost> = new Map();
   private lanePreview: Array<[number, number]> | null = null;
-  private addPreview: AddSystemPreview | null = null;
   private marquee: WorldRect | null = null;
   private nebula: NebulaPreview | null = null;
-  private hoverEdge: MapEdge | null = null;
-  private selectedLane: LaneRef | null = null;
   private camScale = 1;
-  private camSquash = 1;
   private markerK = 1;
   private portCapable = false;
   private readonly scale = { x: 1, y: 1 };
@@ -226,18 +173,26 @@ export class HighlightsLayer implements MapLayer {
 
   constructor(private readonly drawn: DrawnPositions) {
     this.laneDrag = new LaneDragOverlay(drawn.at);
+    this.edges = new EdgeOverlay(drawn);
+    this.rotate = new RotateHandle(drawn);
+    this.ghostRings = new RingBatch(GHOST, "ghostRings", drawn);
+    this.added = new RingBatch(addedPlus(), "addedMarks", drawn);
+    this.rings = new SystemRings(this.systemRings, "", drawn);
+    // Each kind draws over the ones named before it.
+    for (const [kind, spec] of Object.entries(SYSTEM_RINGS)) {
+      this.rings.set(kind, { spec, systems: [] });
+    }
     this.container.addChild(
       this.coreRing,
       this.guide.graphics,
       this.origin,
-      this.laneLines,
+      this.edges.lines,
       this.previewLines,
       this.laneDrag.lines,
-      this.addEdge,
-      this.addMarker,
+      this.addSystem.container,
       this.marqueeBox,
       this.feZoneDrag.container,
-      this.ghostRing,
+      this.nebulaGhost.graphics,
       this.laneDrag.port,
       this.hover,
       this.cutRing,
@@ -248,17 +203,10 @@ export class HighlightsLayer implements MapLayer {
     this.container.addChild(
       this.selectionRings.container,
       this.ghostRings.container,
-      this.matchedRings.container,
-      this.searchedRings.container,
-      this.preparedRings.container,
-      this.preparedZones.graphics,
-      this.joiningRings.container,
-      this.leavingRings.container,
+      this.systemRings,
       this.added.container,
-      this.midpoint,
-      this.rotateStalk,
-      this.pivotMark,
-      this.rotateKnob,
+      this.edges.midpoint,
+      this.rotate.container,
     );
   }
 
@@ -267,6 +215,7 @@ export class HighlightsLayer implements MapLayer {
     this.galaxy = ctx.galaxy;
     this.systems = ctx.systems;
     this.laneDrag.setSystems(ctx.systems);
+    this.rings.rebuild(ctx);
     if (ctx.coreRadius !== this.coreRadius) {
       this.coreRadius = ctx.coreRadius;
       this.drawCoreRing();
@@ -275,27 +224,16 @@ export class HighlightsLayer implements MapLayer {
     this.shape.setExtent(mapExtent(ctx.kind, ctx.radius));
     this.shape.setStarClasses(ctx.starClasses);
     if (!loaded) return;
-    this.added.place(this.systems, this.drawn.at);
-    this.drawAddPreview();
+    this.placeAdded();
     this.placeSelection();
-    this.placeMatched();
-    this.placeSearched();
-    this.placePrepared();
-    this.placeAll();
-    this.drawPreviews();
-    this.drawLanes();
+    this.placeMarks();
   }
 
   applyDelta(d: GalaxyDelta): void {
     if (touches(d, this.selection)) this.placeSelection();
-    if (touches(d, this.matched)) this.placeMatched();
-    if (touches(d, this.searched)) this.placeSearched();
-    if (touches(d, this.prepared)) this.placePrepared();
-    this.added.place(this.systems, this.drawn.at);
-    this.drawAddPreview();
-    this.placeAll();
-    this.drawPreviews();
-    this.drawLanes();
+    this.rings.applyDelta(d);
+    this.placeAdded();
+    this.placeMarks();
   }
 
   onViewport(cam: Camera): void {
@@ -303,28 +241,22 @@ export class HighlightsLayer implements MapLayer {
     cam.childScale(this.markerK, this.scale);
     this.hover.scale.set(this.scale.x, this.scale.y);
     this.cutRing.scale.set(this.scale.x, this.scale.y);
-    for (const rings of this.batches()) rings.setScale(this.scale);
-    this.preparedZones.setCamScale(cam.scale);
+    this.selectionRings.setScale(this.scale);
+    this.ghostRings.setScale(this.scale);
+    this.rings.onViewport(cam);
     this.added.setScale(this.scale);
     cam.childScale(1, this.pixelScale);
-    this.midpoint.scale.set(this.pixelScale.x, this.pixelScale.y);
-    this.addMarker.scale.set(this.pixelScale.x, this.pixelScale.y);
-    this.pivotMark.scale.set(this.pixelScale.x, this.pixelScale.y);
-    this.rotateKnob.scale.set(this.pixelScale.x, this.pixelScale.y);
+    this.edges.midpoint.scale.set(this.pixelScale.x, this.pixelScale.y);
+    this.addSystem.setPixelScale(this.pixelScale);
     this.origin.scale.set(this.pixelScale.x, this.pixelScale.y);
     this.shape.onViewport(cam);
+    this.rotate.onViewport(cam, this.systems);
     const portCapable = portsAt(cam.scale);
-    if (cam.squash !== this.camSquash) {
-      this.camSquash = cam.squash;
-      this.placeRotate();
-    }
     if (cam.scale !== this.camScale || portCapable !== this.portCapable) {
       this.camScale = cam.scale;
-      this.placeRotate();
       this.portCapable = portCapable;
       this.laneDrag.onScale(cam.scale, this.markerK, portCapable);
-      this.placeAll();
-      this.drawLanes();
+      this.edges.onScale(cam.scale, this.systems);
       this.feZoneDrag.onScale(cam.scale);
       this.brush.onScale(cam.scale);
     }
@@ -335,30 +267,31 @@ export class HighlightsLayer implements MapLayer {
   }
 
   destroy(): void {
+    this.rings.destroy();
+    for (const rings of [this.selectionRings, this.ghostRings, this.added]) rings.destroy();
     this.container.destroy({ children: true });
-    for (const rings of this.batches()) rings.destroy();
-    this.added.destroy();
   }
 
   /** Re-places only the rings and lines of the systems drawn somewhere else now. */
-  onDrawn({ moved }: DrawnChange): void {
+  onDrawn(change: DrawnChange): void {
+    const { moved, drag } = change;
     if (moved.size === 0) return;
-    if (movedAny(moved, this.selection)) this.placeSelection();
-    if (movedAny(moved, this.matched)) this.placeMatched();
-    if (movedAny(moved, this.searched)) this.placeSearched();
-    if (movedAny(moved, this.prepared)) this.placePrepared();
-    this.placeAll();
-    this.drawPreviews();
-    this.drawLanes();
-    this.laneDrag.redraw();
-    if ([...moved].some((id) => this.systems.get(id)?.added)) {
-      this.added.place(this.systems, this.drawn.at);
+    if (drag) this.laneDrag.setMoving(this.drawn.drag !== null);
+    // The selection's own rings and the rotate handle stay where the systems rest.
+    if ((!drag || drag.regrabbed) && movedAny(moved, this.selection)) this.placeSelection();
+    else if (drag) this.rotate.place(this.systems);
+    this.rings.onDrawn(change);
+    for (const id of moved) {
+      const s = this.systems.get(id);
+      if (s?.added) this.added.move(id, this.drawn.at(s));
     }
+    this.placeMarks();
+    this.laneDrag.redraw();
   }
 
   setSelection(ids: readonly number[]): void {
     this.selection = new Set(ids);
-    this.selectionIds = ids;
+    this.rotate.setSelection(ids);
     this.placeSelection();
     this.placeHover();
   }
@@ -377,29 +310,14 @@ export class HighlightsLayer implements MapLayer {
     this.place(this.cutRing, id);
   }
 
-  setDragState(drag: DragState | null): void {
-    const dragged = drag?.byId ?? new Map<number, MoveGhost>();
-    const same = sameKeys(dragged, this.dragged);
-    this.ghosts = drag?.ghosts ?? [];
-    this.laneDrag.setMoving(this.ghosts.length > 0);
-    this.dragged = dragged;
-    if (!same) this.placeSelection();
-    this.turn = drag?.turn ?? null;
-    this.placeRotate();
-    this.placeAll();
-    this.drawPreviews();
-  }
-
   /** The point the selection turns about, as the store holds it; null for its centroid. */
   setRotatePivot(pivot: Pt | null): void {
-    this.rotatePivot = pivot;
-    this.placeRotate();
+    this.rotate.setPivot(pivot, this.systems);
   }
 
   /** Whether the pivot and rotate handle are offered: only while the Select tool is out. */
   setRotateShown(shown: boolean): void {
-    this.rotateShown = shown;
-    this.placeRotate();
+    this.rotate.setOffered(shown, this.systems);
   }
 
   setLanePreview(pairs: Array<[number, number]> | null): void {
@@ -408,18 +326,15 @@ export class HighlightsLayer implements MapLayer {
   }
 
   setAddSystemPreview(preview: AddSystemPreview | null): void {
-    this.addPreview = preview;
-    this.drawAddPreview();
+    this.addSystem.set(preview);
   }
 
   setMatched(ids: ReadonlySet<number>): void {
-    this.matched = ids;
-    this.placeMatched();
+    this.ringSystems("matchedRings", { systems: ids });
   }
 
   setSearched(ids: ReadonlySet<number>): void {
-    this.searched = ids;
-    this.placeSearched();
+    this.ringSystems("searchedRings", { systems: ids });
   }
 
   /**
@@ -427,22 +342,21 @@ export class HighlightsLayer implements MapLayer {
    * anchoring a fallen empire zone is ringed round its zone.
    */
   setPrepared(ids: ReadonlySet<number>, onZones = false): void {
-    this.prepared = ids;
-    this.preparedOnZones = onZones;
-    this.placePrepared();
+    this.ringSystems("preparedRings", { systems: ids, onZones });
   }
 
   /** The ghost ring a nebula drag is proposing, with the systems it would gain and lose. */
   setNebulaPreview(preview: NebulaPreview | null): void {
     this.nebula = preview;
-    this.placeAll();
-    this.drawGhostRing();
+    this.ringSystems("joiningRings", { systems: preview?.joining ?? [] });
+    this.placeLeaving();
+    this.nebulaGhost.set(preview);
   }
 
   /** The ring a zone drag is proposing, with the system it would cover ringed as leaving. */
   setFeZonePreview(preview: FeZonePreview | null): void {
     this.feZoneDrag.set(preview);
-    this.placeAll();
+    this.placeLeaving();
   }
 
   setMarquee(rect: WorldRect | null): void {
@@ -451,82 +365,46 @@ export class HighlightsLayer implements MapLayer {
   }
 
   setHoverEdge(edge: MapEdge | null): void {
-    if (sameEdge(this.hoverEdge, edge)) return;
-    this.hoverEdge = edge;
-    this.drawLanes();
+    this.edges.setHovered(edge, this.systems);
   }
 
   setSelectedLane(lane: LaneRef | null): void {
-    if (sameLane(this.selectedLane, lane)) return;
-    this.selectedLane = lane;
-    this.drawLanes();
+    this.edges.setSelected(lane, this.systems);
   }
 
-  private batches(): RingBatch[] {
-    return [
-      this.selectionRings,
-      this.ghostRings,
-      this.matchedRings,
-      this.searchedRings,
-      this.preparedRings,
-      this.joiningRings,
-      this.leavingRings,
-    ];
+  private ringSystems(kind: keyof typeof SYSTEM_RINGS, round: Omit<RingsRound, "spec">): void {
+    this.rings.set(kind, { spec: SYSTEM_RINGS[kind], ...round });
+  }
+
+  /** The systems a nebula drag would let go, or the one a zone drag would cover. */
+  private placeLeaving(): void {
+    const covered = this.feZoneDrag.preview?.blocked;
+    const systems = [...(this.nebula?.leaving ?? []), ...(covered ? [covered.id] : [])];
+    this.ringSystems("leavingRings", { systems });
+  }
+
+  private placeAdded(): void {
+    const added: RingAt[] = [];
+    for (const s of this.systems.values()) {
+      if (!s.added) continue;
+      const { x, y } = this.drawn.at(s);
+      added.push({ id: s.id, x, y });
+    }
+    this.added.place(added);
   }
 
   /** The selection's rings, the dragged ones dimmed; redrawn only when it, a drag or the zoom changes. */
   private placeSelection(): void {
-    const bright: Pt[] = [];
-    const dimmed: Pt[] = [];
+    const bright: RingAt[] = [];
+    const dimmed: RingAt[] = [];
     for (const id of this.selection) {
       const s = this.systems.get(id);
-      if (s) (this.dragged.has(id) ? dimmed : bright).push(this.drawn.at(s));
+      if (!s) continue;
+      const { x, y } = this.drawn.restAt(s);
+      (this.drawn.isDragged(id) ? dimmed : bright).push({ id, x, y });
     }
     this.selectionRings.place(bright, dimmed);
-    this.placeRotate();
-  }
-
-  /**
-   * The pivot, the stalk and the rotate handle of two or more selected systems, the handle turned
-   * with a rotate drag; hidden under a move drag, whose ghosts leave them behind.
-   */
-  private placeRotate(): void {
-    const moving = this.ghosts.length > 0 && this.turn === null;
-    const gizmo =
-      this.rotateShown && !moving
-        ? rotateGizmo(
-            this.systems,
-            { selection: this.selectionIds, rotatePivot: this.rotatePivot },
-            { scale: this.camScale, squash: this.camSquash },
-            this.drawn.at,
-            this.turn ?? 0,
-          )
-        : null;
-    const g = this.rotateStalk;
-    g.clear();
-    this.placeAt(this.pivotMark, gizmo?.pivot);
-    this.placeAt(this.rotateKnob, gizmo?.handle);
-    if (!gizmo) return;
-    const { base, handle } = gizmo;
-    g.moveTo(base.x, base.y)
-      .lineTo(handle.x, handle.y)
-      .stroke({ color: ROTATE.color, alpha: 0.9, pixelLine: true });
-  }
-
-  private placeMatched(): void {
-    this.matchedRings.place(pointsOf(this.systems, this.matched, this.drawn.at));
-  }
-
-  private placeSearched(): void {
-    this.searchedRings.place(pointsOf(this.systems, this.searched, this.drawn.at));
-  }
-
-  private placePrepared(): void {
-    const { zones, points } = this.preparedOnZones
-      ? zoneMarksOf(this.systems, this.prepared, this.drawn.at)
-      : { zones: [], points: pointsOf(this.systems, this.prepared, this.drawn.at) };
-    this.preparedRings.place(points);
-    this.preparedZones.place(zones);
+    this.rotate.place(this.systems);
   }
 
   /** The hover ring, unless the selection already rings that system, and the port ring. */
@@ -535,37 +413,25 @@ export class HighlightsLayer implements MapLayer {
     this.place(this.hover, hoverId);
   }
 
-  /** Everything but the selection, matched, searched and prepared systems: a handful of rings at most. */
-  private placeAll(): void {
+  /** What a handful of systems have at most: the hover, the cut, a drag's ghosts and the edges. */
+  private placeMarks(): void {
     this.placeHover();
     this.place(this.cutRing, this.cutSource);
-    this.ghostRings.place(this.ghosts);
-    this.joiningRings.place(pointsOf(this.systems, this.nebula?.joining ?? [], this.drawn.at));
-    const covered = this.feZoneDrag.preview?.blocked;
-    this.leavingRings.place([
-      ...pointsOf(this.systems, this.nebula?.leaving ?? [], this.drawn.at),
-      ...(covered ? [covered] : []),
-    ]);
+    this.ghostRings.place(this.drawn.drag?.ghosts ?? []);
+    this.drawPreviews();
+    this.edges.draw(this.systems);
   }
 
   private place(g: Graphics, id: number | null): void {
     const s = id === null ? undefined : this.systems.get(id);
-    this.placeAt(g, s && this.drawn.at(s));
-  }
-
-  private placeAt(g: Graphics, at: Pt | null | undefined): void {
-    if (!at) {
-      g.visible = false;
-      return;
-    }
-    g.position.set(at.x, at.y);
-    g.visible = true;
+    placeAt(g, s && this.drawn.at(s));
+    if (s) this.drawn.raise(g, s.id);
   }
 
   private drawPreviews(): void {
     const g = this.previewLines;
     g.clear();
-    const segments = ghostLaneSegments(this.systems, this.ghosts, this.drawn.at);
+    const segments = ghostLaneSegments(this.systems, this.drawn.drag?.ghosts ?? [], this.drawn.at);
     for (const [a, b] of this.lanePreview ?? []) {
       const from = this.systems.get(a);
       const to = this.systems.get(b);
@@ -573,31 +439,6 @@ export class HighlightsLayer implements MapLayer {
     }
     for (const [a, b] of segments) g.moveTo(a.x, a.y).lineTo(b.x, b.y);
     if (segments.length > 0) g.stroke({ ...GHOST_LANE, pixelLine: true });
-  }
-
-  private drawAddPreview(): void {
-    this.addMarker.clear();
-    this.addEdge.clear();
-    const p = this.addPreview;
-    this.placeAt(this.addMarker, p);
-    if (!p) return;
-    const refused = p.tooClose || p.edge !== null;
-    dashedCircle(this.addMarker, 0, 0, PICK_RADIUS_PX, ADD_MARKER_DASHES);
-    this.addMarker.stroke({ ...(refused ? ADD_REFUSED : ADD_CLEAR), width: ADD_MARKER_WIDTH });
-    if (p.edge !== null) {
-      dashedCircle(this.addEdge, 0, 0, p.edge, ADD_EDGE_DASHES);
-      this.addEdge.stroke({ ...ADD_REFUSED, pixelLine: true });
-    }
-  }
-
-  private drawGhostRing(): void {
-    const g = this.ghostRing;
-    g.clear();
-    const n = this.nebula;
-    if (n && n.radius > 0) {
-      dashedCircle(g, n.x, n.y, n.radius, GHOST_RING_DASHES);
-      g.stroke({ ...GHOST_RING, pixelLine: true });
-    }
   }
 
   /** A world-space circle of the core radius, stroked one screen pixel wide at any zoom. */
@@ -616,43 +457,5 @@ export class HighlightsLayer implements MapLayer {
     g.rect(r.x0, r.y0, r.x1 - r.x0, r.y1 - r.y0)
       .fill({ color: MARQUEE.color, alpha: MARQUEE.fillAlpha })
       .stroke({ color: MARQUEE.color, alpha: MARQUEE.strokeAlpha, pixelLine: true });
-  }
-
-  private drawLanes(): void {
-    const g = this.laneLines;
-    g.clear();
-    this.midpoint.visible = false;
-    const selected = this.endpoints(this.selectedLane);
-    if (selected) {
-      g.moveTo(selected.a.x, selected.a.y)
-        .lineTo(selected.b.x, selected.b.y)
-        .stroke({
-          color: SELECTED_LANE.color,
-          alpha: SELECTED_LANE.alpha,
-          width: SELECTED_LANE.widthPx / this.camScale,
-        });
-    }
-    const hovered = edgeEnds(this.systems, this.hoverEdge, this.drawn.at);
-    const hoveredIsSelected =
-      this.hoverEdge?.kind === "lane" && sameLane(this.hoverEdge.lane, this.selectedLane);
-    if (hovered && !hoveredIsSelected) {
-      g.moveTo(hovered.a.x, hovered.a.y)
-        .lineTo(hovered.b.x, hovered.b.y)
-        .stroke({
-          color: HOVER_LANE.color,
-          alpha: HOVER_LANE.alpha,
-          width: HOVER_LANE.widthPx / this.camScale,
-        });
-    }
-    if (hovered) {
-      this.placeAt(this.midpoint, {
-        x: (hovered.a.x + hovered.b.x) / 2,
-        y: (hovered.a.y + hovered.b.y) / 2,
-      });
-    }
-  }
-
-  private endpoints(lane: LaneRef | null): Segment | null {
-    return edgeEnds(this.systems, lane && { kind: "lane", lane }, this.drawn.at);
   }
 }

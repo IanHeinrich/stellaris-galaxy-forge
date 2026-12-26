@@ -30,7 +30,7 @@ function radiusTo(index: number, x: number, y: number): NebulaGeometry {
 }
 
 /**
- * The nebula side of `MapIntent`: a ring moved by its centre or resized from a handle, with the
+ * The nebula side of `SelectIntent`: a ring moved by its centre or resized from a handle, with the
  * systems it would take in and let go, until the edit it sends settles.
  */
 export class NebulaDrag {

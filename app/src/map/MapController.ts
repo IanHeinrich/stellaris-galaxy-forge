@@ -120,6 +120,7 @@ export class MapController {
     const { cam } = this.scene;
     const { width, height } = this.app.renderer;
     cam.setViewport(width, height);
+    this.scene.panKeys?.(this.heldKeys.size > 0);
     if (this.heldKeys.size > 0) {
       let dx = 0;
       let dy = 0;

@@ -1,23 +1,17 @@
-import {
-  BitmapText,
-  Circle,
-  Container,
-  type FederatedPointerEvent,
-  Graphics,
-  TextStyle,
-} from "pixi.js";
+import { BitmapText, Circle, Container, Graphics, TextStyle } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SpawnScript } from "../../generated/SpawnScript";
 import type { SystemNode } from "../../generated/SystemNode";
 import { t } from "../../lib/i18n";
 import { SEAT_KINDS, seatKindOf, spawnScriptLabel } from "../../lib/scenario/paint";
 import { isSpawnPoint } from "../../lib/scenario/spawn";
-import { CAUTION_COLOR, GHOST_ALPHA, MAP_FONT } from "../../lib/visual/style";
+import { CAUTION_COLOR, MAP_FONT } from "../../lib/visual/style";
 import type { Camera } from "../Camera";
-import { OwnedTooltip } from "../ownedTooltip";
-import type { MoveGhost } from "../moveGhosts";
+import type { DrawnChange, DrawnPositions } from "../drawnPositions";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
-import { markerScale, type DragState, type MapLayer } from "./MapLayer";
+import { answerHover, type Tip } from "./hoverMarks";
+import { KeyedPool } from "./KeyedPool";
+import { markerScale, type MapLayer } from "./MapLayer";
 
 const MARKER = { size: 4.5, width: 1.5, alpha: 0.95, dot: 1.4 };
 
@@ -25,8 +19,6 @@ const MARKER_COLOR = CAUTION_COLOR;
 
 /** Marker centre relative to the star, in marker units: clear of the ring, opposite the bypasses. */
 const OFFSET = { x: -12, y: -12 };
-
-const NO_GHOSTS: ReadonlyMap<number, MoveGhost> = new Map();
 
 /** The mark's own hit area, around its offset centre, so the star's hover and drag stay free. */
 const HIT = new Circle(OFFSET.x, OFFSET.y, MARKER.size + 2.5);
@@ -129,17 +121,13 @@ export class SpawnsLayer implements MapLayer {
   private readonly markers = new Map<number, Graphics>();
   private readonly tagsContainer = new Container({ label: "tags" });
   private readonly tags = new Map<number, Graphics>();
-  private readonly tagLabels = new Map<number, BitmapText>();
+  private readonly tagLabels = new KeyedPool<number, BitmapText>(() => this.makeTagLabel());
   private readonly tagKeys = new Map<number, string>();
-  private readonly freeTagLabels: BitmapText[] = [];
   private ctx: RenderContext = EMPTY_CONTEXT;
   private systems: Systems = EMPTY_CONTEXT.systems;
-  private ghosts: ReadonlyMap<number, MoveGhost> = NO_GHOSTS;
-  private hovered: number | null = null;
-  private readonly tip = new OwnedTooltip();
   private readonly scale = { x: 1, y: 1 };
 
-  constructor() {
+  constructor(private readonly drawn: DrawnPositions) {
     this.container.eventMode = "passive";
     this.container.addChild(this.tagsContainer);
   }
@@ -164,7 +152,7 @@ export class SpawnsLayer implements MapLayer {
     cam.childScale(markerScale(cam.scale), this.scale);
     for (const g of this.markers.values()) g.scale.set(this.scale.x, this.scale.y);
     for (const g of this.tags.values()) g.scale.set(this.scale.x, this.scale.y);
-    for (const [id, label] of this.tagLabels) {
+    for (const [id, label] of this.tagLabels.entries()) {
       const g = this.tags.get(id);
       if (g) this.placeLabel(label, g.position);
     }
@@ -176,12 +164,8 @@ export class SpawnsLayer implements MapLayer {
     label.scale.set(this.scale.x, this.scale.y);
   }
 
-  /** The dragged systems' marks follow their ghosts, dimmed. */
-  setDragState(drag: DragState | null): void {
-    const byId = drag?.byId ?? NO_GHOSTS;
-    const affected = new Set([...this.ghosts.keys(), ...byId.keys()]);
-    this.ghosts = byId;
-    for (const id of affected) {
+  onDrawn({ moved }: DrawnChange): void {
+    for (const id of moved) {
       const s = this.systems.get(id);
       if (s) this.place(s);
     }
@@ -206,16 +190,13 @@ export class SpawnsLayer implements MapLayer {
       drawSeat(g);
       this.markers.set(s.id, g);
     }
-    const ghost = this.ghosts.get(s.id);
-    const at = ghost ?? s;
-    g.position.set(at.x, at.y);
-    g.alpha = ghost ? GHOST_ALPHA : 1;
+    this.drawn.stand(g, s);
     g.scale.set(this.scale.x, this.scale.y);
-    this.placeTag(s, at, ghost !== undefined);
+    this.placeTag(s, g.position, g.alpha);
   }
 
   /** The scripted seat's kind, drawn beside the marker and moved, dimmed or dropped with it. */
-  private placeTag(s: SystemNode, at: { x: number; y: number }, ghosted: boolean): void {
+  private placeTag(s: SystemNode, at: { x: number; y: number }, alpha: number): void {
     const tag = s.spawn_script === null ? null : tagOf(s.spawn_script);
     const key = tagKey(tag);
     if (this.tagKeys.get(s.id) !== key) {
@@ -224,14 +205,15 @@ export class SpawnsLayer implements MapLayer {
     }
     const g = this.tags.get(s.id);
     if (g) {
-      g.position.set(at.x, at.y);
-      g.alpha = ghosted ? GHOST_ALPHA : 1;
+      this.drawn.stand(g, s);
+      g.alpha = alpha;
       g.scale.set(this.scale.x, this.scale.y);
     }
     const label = this.tagLabels.get(s.id);
     if (label) {
       this.placeLabel(label, at);
-      label.alpha = ghosted ? GHOST_ALPHA : 1;
+      this.drawn.raise(label, s.id);
+      label.alpha = alpha;
     }
   }
 
@@ -246,11 +228,10 @@ export class SpawnsLayer implements MapLayer {
       return;
     }
     drawChip(g, tag.weighted);
-    const label = this.freeTagLabels.pop() ?? this.makeTagLabel();
+    const label = this.tagLabels.take(id);
     label.text = tag.letters;
-    label.visible = true;
+    // Its chip was made after it, so it goes on top again.
     this.tagsContainer.addChild(label);
-    this.tagLabels.set(id, label);
   }
 
   private makeTagLabel(): BitmapText {
@@ -265,52 +246,31 @@ export class SpawnsLayer implements MapLayer {
       this.tags.delete(id);
       g.destroy();
     }
-    const label = this.tagLabels.get(id);
-    if (label) {
-      this.tagLabels.delete(id);
-      label.visible = false;
-      this.freeTagLabels.push(label);
-    }
+    this.tagLabels.release(id);
   }
 
   private makeMarker(id: number): Graphics {
     const g = new Graphics();
-    g.eventMode = "static";
-    g.cursor = "help";
     g.hitArea = HIT;
-    g.on("pointerover", (e: FederatedPointerEvent) => this.hover(id, e.global));
-    g.on("pointerout", () => this.unhover(id));
+    answerHover(g, { tip: () => this.tip(id) });
     this.container.addChild(g);
     return g;
   }
 
-  private hover(id: number, at: { x: number; y: number }): void {
+  private tip(id: number): Tip | null {
     const s = this.systems.get(id);
-    if (!s || !isSpawnPoint(s)) return;
-    this.hovered = id;
+    if (!s || !isSpawnPoint(s)) return null;
     const name = this.ctx.nodeName(s.name);
     const weight =
       s.spawn_script === null
         ? t("map.spawns.weight_line", { weight: String(s.spawn_weight ?? 0) })
         : t("map.spawns.script_line", { script: spawnScriptLabel(s.spawn_script) });
-    this.tip.show({
-      x: at.x,
-      y: at.y,
-      title: name === "" ? t("map.spawns.title") : name,
-      lines: [weight],
-    });
-  }
-
-  private unhover(id: number): void {
-    if (this.hovered !== id) return;
-    this.hovered = null;
-    this.tip.hide();
+    return { title: name === "" ? t("map.spawns.title") : name, lines: [weight] };
   }
 
   private remove(id: number): void {
     const g = this.markers.get(id);
     if (!g) return;
-    this.unhover(id);
     g.destroy();
     this.markers.delete(id);
     this.releaseTag(id);

@@ -12,7 +12,7 @@ import {
   type ResourceStyles,
 } from "../../layers/details/resources";
 import type { Row } from "../../layers/details/Row";
-import type { LabelBox } from "./labelSlots";
+import type { Box } from "./labelSlots";
 import { NAME_FRAME } from "./nameMarks";
 
 /** The plate behind a name: a dark wash with a faint edge, raised a little while hovered. */
@@ -130,21 +130,25 @@ export class TagCache<K> {
     for (const { tag } of this.tags.values()) tag.holder.visible = false;
   }
 
-  clear(): void {
-    for (const { tag } of this.tags.values()) tag.holder.destroy({ children: true });
-    this.tags.clear();
+  /** Lets go of every plate but those of `keys`. */
+  keep(keys: ReadonlySet<K>): void {
+    for (const [key, { tag }] of this.tags) {
+      if (keys.has(key)) continue;
+      tag.holder.destroy({ children: true });
+      this.tags.delete(key);
+    }
   }
 }
 
-/** The screen box of body `id`'s tag at plate scale `k`, centred on the screen point (sx, sy). */
-export function tagBox(id: number, tag: RadiusTag, sx: number, sy: number, k: number): LabelBox {
+/** The screen box of `tag` at plate scale `k`, centred on the screen point (sx, sy). */
+export function tagBox(tag: RadiusTag, sx: number, sy: number, k: number): Box {
   const w = tag.w * k;
   const h = tag.h * k;
-  return { id, x: sx - w / 2, y: sy - h / 2, w, h };
+  return { x: sx - w / 2, y: sy - h / 2, w, h };
 }
 
 /** Stands `tag` in the screen box `box`, upright at plate scale `k`. */
-export function standTag(tag: RadiusTag, cam: Camera, box: LabelBox, k: number): void {
+export function standTag(tag: RadiusTag, cam: Camera, box: Box, k: number): void {
   const at = cam.screenToWorld(box.x, box.y);
   const scale = cam.childScale(k);
   tag.holder.position.set(at.x, at.y);

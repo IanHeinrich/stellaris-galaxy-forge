@@ -1,5 +1,5 @@
 import type { ShapeDragMods, ShapePick } from "../../lib/shapes/types";
-import type { MapInput, MapIntent, MapModel, ShapeDrag } from "./MapIntent";
+import type { MapInput, MapModel, ShapeDrag, ShapeIntent } from "./MapIntent";
 import { pastThreshold, type Tap } from "./press";
 
 /** A left-button press: what it would drag, and whether it has moved far enough to. */
@@ -39,37 +39,37 @@ function idleCursor(pick: ShapePick | null): string {
 /**
  * The Shape tool: a press on a handle drags it, inside the pending shape moves it, and elsewhere
  * draws a new one; with Alt, where `erases` says the document erases systems, a drag draws a
- * shape that erases what is inside it. The middle button pans. A press that never travels past
- * the drag threshold leaves the shape as it was.
+ * shape that erases what is inside it. A press that never travels past the drag threshold leaves
+ * the shape as it was.
  */
 export class ShapeModel implements MapModel {
   private held: Held | null = null;
-  private panning = false;
   private idle = "crosshair";
 
-  constructor(private readonly erases: () => boolean = () => false) {}
+  constructor(
+    private readonly intent: ShapeIntent,
+    private readonly erases: () => boolean = () => false,
+  ) {}
 
-  handle(input: MapInput, intent: MapIntent): "consumed" | "pan" {
+  handle(input: MapInput): void {
     if (!this.held) this.idle = idleCursor(input.shape);
     switch (input.kind) {
       case "down":
         this.down(input);
-        return "consumed";
+        return;
       case "move":
-        if (this.panning) return "pan";
-        this.drag(input, intent);
-        return "consumed";
+        this.drag(input);
+        return;
       case "up":
-        this.up(input, intent);
-        return "consumed";
+        this.up(input);
+        return;
       case "cancel":
-        this.reset(intent);
-        return "consumed";
+        this.reset();
+        return;
     }
   }
 
   cursor(): string {
-    if (this.panning) return "grabbing";
     if (this.held?.started) {
       const drawing = this.held.drag.kind === "draw" || this.held.drag.kind === "erase";
       return drawing ? "crosshair" : "grabbing";
@@ -78,45 +78,41 @@ export class ShapeModel implements MapModel {
   }
 
   busy(): boolean {
-    return this.held !== null || this.panning;
+    return this.held !== null;
   }
 
-  reset(intent: MapIntent): void {
-    if (this.held?.started) intent.endShapeDrag(true);
+  dragging(): boolean {
+    return this.held?.started ?? false;
+  }
+
+  reset(): void {
+    if (this.held?.started) this.intent.endShapeDrag(true);
     this.held = null;
-    this.panning = false;
   }
 
   private down(input: MapInput): void {
-    if (this.busy()) return;
-    if (input.button === 0) {
-      this.held = {
-        drag: pressDrag(input.shape, input, this.erases()),
-        tap: { sx: input.sx, sy: input.sy, time: input.time },
-        snap: !input.ctrl,
-        started: false,
-      };
-    } else if (input.button === 1) {
-      this.panning = true;
-    }
+    if (input.button !== 0 || this.held) return;
+    this.held = {
+      drag: pressDrag(input.shape, input, this.erases()),
+      tap: { sx: input.sx, sy: input.sy, time: input.time },
+      snap: !input.ctrl,
+      started: false,
+    };
   }
 
-  private drag(input: MapInput, intent: MapIntent): void {
+  private drag(input: MapInput): void {
     const held = this.held;
     if (!held) return;
     if (!held.started && !pastThreshold(held.tap, input)) return;
     held.started = true;
     const mods: ShapeDragMods = { snap: held.snap, constrain: input.shift };
-    intent.shapeDrag(held.drag, input.wx, input.wy, mods);
+    this.intent.shapeDrag(held.drag, input.wx, input.wy, mods);
   }
 
-  private up(input: MapInput, intent: MapIntent): void {
-    if (input.button === 1 && this.panning) {
-      this.panning = false;
-    } else if (input.button === 0 && this.held) {
-      if (this.held.started) intent.endShapeDrag(false);
-      this.held = null;
-      this.idle = idleCursor(input.shape);
-    }
+  private up(input: MapInput): void {
+    if (input.button !== 0 || !this.held) return;
+    if (this.held.started) this.intent.endShapeDrag(false);
+    this.held = null;
+    this.idle = idleCursor(input.shape);
   }
 }

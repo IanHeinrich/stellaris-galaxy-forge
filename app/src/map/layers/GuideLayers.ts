@@ -1,4 +1,4 @@
-import { BitmapText, Container, type FederatedPointerEvent, Graphics, TextStyle } from "pixi.js";
+import { BitmapText, Container, Graphics, TextStyle } from "pixi.js";
 import type { Guide } from "../../generated/Guide";
 import type { LGate } from "../../generated/LGate";
 import { lClusterGuide, mapExtent } from "../../lib/guides";
@@ -6,11 +6,11 @@ import { onTextChange, t, type MessageKey } from "../../lib/i18n";
 import type { LayerId } from "../../lib/visual/layerIds";
 import { ACCENT_COLOR, MAP_FONT } from "../../lib/visual/style";
 import { useLGateStore } from "../../store/galaxy/lgateStore";
-import { OwnedTooltip } from "../ownedTooltip";
 import type { Camera } from "../Camera";
 import { lgateOutcomeLine } from "../../lib/lgate";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import { dashedCircle, dashedLine } from "./dashes";
+import { answerHover } from "./hoverMarks";
 import type { MapLayer } from "./MapLayer";
 
 /** A neutral grey no other layer draws in, faint enough to sit under everything. */
@@ -172,7 +172,7 @@ export class MapBorderLayer extends GuideLayer {
  * Where the game builds the L-Cluster: the fixed circle it spawns into for every galaxy size,
  * or, on a save that already has one, the circle about the systems marked as the cluster. When
  * the document has an L-Gate outcome, a link just inside the circle's top reveals or hides it,
- * in step with the reveal `useLGateStore` holds; a click never reaches the map.
+ * in step with the reveal `useLGateStore` holds.
  */
 export class LClusterLayer extends GuideLayer {
   readonly id = "lCluster" as const;
@@ -180,8 +180,6 @@ export class LClusterLayer extends GuideLayer {
   private lgate: LGate | null = null;
   private revealed = useLGateStore.getState().revealed;
   private readonly link: BitmapText;
-  private linkHovered = false;
-  private readonly tip = new OwnedTooltip();
 
   constructor() {
     super(L_CLUSTER_LABEL);
@@ -191,11 +189,15 @@ export class LClusterLayer extends GuideLayer {
     this.link.label = "lgateLink";
     this.link.anchor.set(0.5, 0);
     this.link.alpha = LINK_ALPHA;
-    this.link.eventMode = "static";
-    this.link.cursor = "pointer";
-    this.link.on("pointerdown", (e: FederatedPointerEvent) => this.clickLink(e));
-    this.link.on("pointerover", (e: FederatedPointerEvent) => this.hoverLink(e));
-    this.link.on("pointerout", () => this.unhoverLink());
+    answerHover(this.link, {
+      tip: () => ({
+        title: t(L_CLUSTER_LABEL),
+        lines: [t(this.revealed ? "map.guides.hide_tooltip" : "map.guides.reveal_tooltip")],
+      }),
+      cursor: "pointer",
+      lit: (on) => (this.link.alpha = on ? 1 : LINK_ALPHA),
+      click: () => this.toggle(),
+    });
     this.container.addChild(this.link);
   }
 
@@ -232,11 +234,6 @@ export class LClusterLayer extends GuideLayer {
     this.placeLink();
   }
 
-  destroy(): void {
-    this.unhoverLink();
-    super.destroy();
-  }
-
   protected override retext(): void {
     super.retext();
     this.placeLink();
@@ -255,31 +252,8 @@ export class LClusterLayer extends GuideLayer {
     this.link.visible = true;
   }
 
-  private clickLink(e: FederatedPointerEvent): void {
-    // The map's own pointer handling listens on the canvas outside PixiJS's event system, so
-    // the native event must be stopped too or the click would start a marquee or a drag.
-    e.stopImmediatePropagation();
-    if (e.nativeEvent instanceof Event) e.nativeEvent.stopImmediatePropagation();
+  private toggle(): void {
     if (this.revealed) useLGateStore.getState().hide();
     else useLGateStore.getState().reveal();
-    this.unhoverLink();
-  }
-
-  private hoverLink(e: FederatedPointerEvent): void {
-    this.linkHovered = true;
-    this.link.alpha = 1;
-    this.tip.show({
-      x: e.global.x,
-      y: e.global.y,
-      title: t(L_CLUSTER_LABEL),
-      lines: [t(this.revealed ? "map.guides.hide_tooltip" : "map.guides.reveal_tooltip")],
-    });
-  }
-
-  private unhoverLink(): void {
-    if (!this.linkHovered) return;
-    this.linkHovered = false;
-    this.link.alpha = LINK_ALPHA;
-    this.tip.hide();
   }
 }

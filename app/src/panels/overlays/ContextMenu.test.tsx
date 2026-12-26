@@ -7,6 +7,7 @@ import * as ipc from "../../api/ipc";
 import { bindStores } from "../../store/bindStores";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
+import { systemNode } from "../../test/builders";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { OPEN_RESULT, SCENARIO_RESULT, detailOf, editResult, node } from "../../store/fixture";
 import type { MarauderRole } from "../../generated/MarauderRole";
@@ -199,6 +200,27 @@ describe("the fallen empire zone items", () => {
     expect(menu()).not.toContain("fallen empire zone");
     chrome.openContextMenu({ target: { kind: "space", x: 0, y: 200 }, x: 0, y: 0 });
     expect(menu()).not.toContain("allen empire zone");
+  });
+
+  it("says on empty space why the ring can't go there, and offers it where it can", async () => {
+    await openPainted();
+    const systems = [
+      systemNode({ id: 1 }),
+      systemNode({ id: 2, x: 55 }),
+      systemNode({ id: 3, x: -450 }),
+    ];
+    useGalaxyStore.setState({ systems: new Map(systems.map((s) => [s.id, s])) });
+    const item = (x: number, y: number) => {
+      const target = { kind: "space", x, y } as const;
+      useMapChromeStore.getState().openContextMenu({ target, x: 0, y: 0 });
+      return menu().match(/<button[^>]*>Add fallen empire zone.*?<\/button>/)![0];
+    };
+    expect(item(0, 40)).not.toContain("disabled=");
+    expect(item(25, 0)).toContain("disabled=");
+    expect(item(25, 0)).toMatch(
+      /<span class="muted">The ring would cover .*\. A fallen empire zone must be empty space\.<\/span>/,
+    );
+    expect(item(-485, 0)).toContain('<span class="muted">The ring would lie off the map.</span>');
   });
 
   it("refuses a second zone on an anchor, and says so", async () => {

@@ -5,17 +5,15 @@ import { nameRowY, plateBox, plateKey } from "../../lib/details/layout";
 import { onTextChange } from "../../lib/i18n";
 import type { Camera } from "../Camera";
 import { compareImportance, labelTier } from "../../lib/visual/labels";
-import type { MoveGhost } from "../moveGhosts";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
 import { DrawnPositions, type DrawnChange } from "../drawnPositions";
 import { dimmedByInitializer, initializerLabel } from "../../lib/initializer/initializerLabels";
-import { FILTERED_ALPHA, GHOST_ALPHA, INITIALIZER_ALPHA } from "../../lib/visual/style";
+import { FILTERED_ALPHA, INITIALIZER_ALPHA } from "../../lib/visual/style";
 import { getTexture, onTextures, requestTextures } from "../../lib/visual/textures";
 import { fitPlate, namePlate } from "./details/namePlate";
-import type { DragState, MapLayer } from "./MapLayer";
+import { KeyedPool } from "./KeyedPool";
+import type { MapLayer } from "./MapLayer";
 import { NAME_STYLE, nameHalf } from "./nameWidth";
-
-const NO_GHOSTS: ReadonlyMap<number, MoveGhost> = new Map();
 
 /** Screen margin around the view within which a system still gets a label. */
 const VIEW_PAD_PX = 64;
@@ -51,10 +49,10 @@ export class LabelsLayer implements MapLayer {
   /** Each system as it was when ranked, so a delta can find it in `order` again. */
   private readonly ranked = new Map<number, SystemNode>();
   private readonly inView = new Set<number>();
-  private readonly shown = new Map<number, BitmapText>();
-  private readonly free: BitmapText[] = [];
-  private readonly shownPlates = new Map<number, NineSliceSprite>();
-  private readonly freePlates: NineSliceSprite[] = [];
+  private readonly shown = new KeyedPool<number, BitmapText>(() => this.make());
+  private readonly shownPlates = new KeyedPool<number, NineSliceSprite>(() =>
+    this.plates.addChild(namePlate()),
+  );
   private readonly wanted = new Set<number>();
   private readonly bounds = [0, 0, 0, 0];
   private readonly scale = { x: 1, y: 1 };
@@ -62,7 +60,6 @@ export class LabelsLayer implements MapLayer {
   private offsetY = nameRowY(1);
   private lastRev = -1;
   private visible = true;
-  private ghosts: ReadonlyMap<number, MoveGhost> = NO_GHOSTS;
   private pinned: ReadonlySet<number> = new Set();
   private readonly pinnedInView = new Set<number>();
   private hovered: number | null = null;
@@ -159,16 +156,11 @@ export class LabelsLayer implements MapLayer {
         ranked++;
       }
     }
-    for (const [id, label] of this.shown) {
-      if (!wanted.has(id) && id !== this.hovered) {
-        this.shown.delete(id);
-        this.release(label);
-      }
-    }
+    this.shown.keep({ has: (id) => wanted.has(id) || id === this.hovered });
     for (const id of wanted) this.show(id);
     if (this.hovered !== null) this.show(this.hovered);
     if (this.namesDirty) {
-      for (const [id, label] of this.shown) {
+      for (const [id, label] of this.shown.entries()) {
         const s = this.systems.get(id);
         if (s) this.assign(label, s);
       }
@@ -206,12 +198,6 @@ export class LabelsLayer implements MapLayer {
     if (!label) return;
     this.fit(label);
     this.placePlate(id, label);
-  }
-
-  /** The dragged systems' names follow their ghosts. */
-  setDragState(drag: DragState | null): void {
-    this.ghosts = drag?.byId ?? NO_GHOSTS;
-    this.restyleShown();
   }
 
   setVisible(v: boolean): void {
@@ -285,10 +271,8 @@ export class LabelsLayer implements MapLayer {
     if (this.shown.has(id)) return null;
     const s = this.systems.get(id);
     if (!s || this.textOf(s) === "") return null;
-    const label = this.free.pop() ?? this.make();
-    label.visible = true;
+    const label = this.shown.take(id);
     this.assign(label, s);
-    this.shown.set(id, label);
     return label;
   }
 
@@ -311,38 +295,17 @@ export class LabelsLayer implements MapLayer {
   }
 
   private style(label: BitmapText, s: SystemNode): void {
-    const ghost = this.ghosts.get(s.id);
     const named = this.nameOf(s) !== "";
     const filtered = dimmedByInitializer(s, this.ctx.hiddenInitializers);
-    if (ghost) {
-      label.position.set(ghost.x, ghost.y);
-      label.alpha = GHOST_ALPHA;
-    } else {
-      label.position.set(s.x, this.drawn.y(s));
-      label.alpha = named ? (filtered ? FILTERED_ALPHA : 1) : INITIALIZER_ALPHA;
-    }
-  }
-
-  private restyleShown(): void {
-    for (const [id, label] of this.shown) {
-      const s = this.systems.get(id);
-      if (s) this.style(label, s);
-    }
-    this.placePlates();
+    const resting = named ? (filtered ? FILTERED_ALPHA : 1) : INITIALIZER_ALPHA;
+    this.drawn.stand(label, s);
+    label.alpha = resting;
   }
 
   /** A system the document no longer holds takes its label and its plate with it. */
   private drop(id: number): void {
-    const label = this.shown.get(id);
-    if (label) {
-      this.shown.delete(id);
-      this.release(label);
-    }
-    const plate = this.shownPlates.get(id);
-    if (plate) {
-      this.shownPlates.delete(id);
-      this.releasePlate(plate);
-    }
+    this.shown.release(id);
+    this.shownPlates.release(id);
   }
 
   private schedulePlates(): void {
@@ -356,13 +319,8 @@ export class LabelsLayer implements MapLayer {
 
   /** A plate under every shown label whose system is colonised, while colonies are shown. */
   private placePlates(): void {
-    for (const [id, plate] of this.shownPlates) {
-      if (!this.shown.has(id)) {
-        this.shownPlates.delete(id);
-        this.releasePlate(plate);
-      }
-    }
-    for (const [id, label] of this.shown) this.placePlate(id, label);
+    this.shownPlates.keep(this.shown);
+    for (const [id, label] of this.shown.entries()) this.placePlate(id, label);
   }
 
   private placePlate(id: number, label: BitmapText): void {
@@ -371,45 +329,19 @@ export class LabelsLayer implements MapLayer {
     const key = s && d && this.ctx.coloniesShown ? plateKey(d) : null;
     const texture = key === null ? null : getTexture(key);
     if (key !== null && texture === undefined) requestTextures([key]);
-    let plate = this.shownPlates.get(id);
     if (!texture || !s || !d) {
-      if (plate) {
-        this.shownPlates.delete(id);
-        this.releasePlate(plate);
-      }
+      this.shownPlates.release(id);
       return;
     }
-    if (!plate) {
-      plate = this.freePlates.pop() ?? this.makePlate();
-      plate.visible = true;
-      this.shownPlates.set(id, plate);
-    }
+    const plate = this.shownPlates.take(id);
     fitPlate(plate, texture, plateBox(nameHalf(label.text), this.offsetY));
-    plate.position.copyFrom(label.position);
+    this.drawn.stand(plate, s);
     plate.scale.set(this.scale.x, this.scale.y);
     plate.alpha = label.alpha;
   }
 
-  private makePlate(): NineSliceSprite {
-    const plate = namePlate();
-    this.plates.addChild(plate);
-    return plate;
-  }
-
-  private release(label: BitmapText): void {
-    label.visible = false;
-    this.free.push(label);
-  }
-
-  private releasePlate(plate: NineSliceSprite): void {
-    plate.visible = false;
-    this.freePlates.push(plate);
-  }
-
   private releaseAll(): void {
-    for (const label of this.shown.values()) this.release(label);
     this.shown.clear();
-    for (const plate of this.shownPlates.values()) this.releasePlate(plate);
     this.shownPlates.clear();
   }
 }

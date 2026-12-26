@@ -77,6 +77,42 @@ describe("the system scene's radius labels", () => {
     closer.destroy();
   });
 
+  it("keeps each plate through a drag, making only the dragged body's again as its radius changes", () => {
+    const base = systemContext({
+      ...context({ planets: [SUN, EARTH, MARS] }),
+      sceneLayers: RADII_SHOWN,
+    });
+    const layer = new RadiiLayer();
+    layer.rebuild(base);
+    viewport(layer, 2);
+    const plate = (text: string) =>
+      layer.container.children.find((h) =>
+        h.children.some((c) => c instanceof BitmapText && c.text === text),
+      );
+    const [earth, mars] = [plate("90"), plate("130")];
+    expect([earth?.visible, mars?.visible]).toEqual([true, true]);
+
+    const drag = (radius: number, angle: number) => {
+      const bodies = new Map([[EARTH.id, { parent: SUN.id, radius, angle }]]);
+      layer.rebuild(systemContext(base, { override: { bodies }, marks: null }));
+    };
+    drag(90, 40);
+    expect(plate("90")).toBe(earth);
+    expect(plate("130")).toBe(mars);
+    drag(100, 40);
+    expect(readouts(layer.container).sort()).toEqual(["100", "130"]);
+    expect(plate("90")).toBeUndefined();
+    expect(plate("130")).toBe(mars);
+
+    layer.rebuild(
+      systemContext({ ...context({ planets: [SUN, MARS] }), sceneLayers: RADII_SHOWN }),
+    );
+    expect(layer.container.children).toEqual([mars]);
+    layer.rebuild(context({ planets: [SUN, MARS] }));
+    expect(layer.container.children).toEqual([]);
+    layer.destroy();
+  });
+
   it("gives rings drawn as one a single label spanning every radius on them", () => {
     const fixedOn = scenarioBody(2, "pc_arid", { orbit: fixed(100), angle: fixed(0) }, 1);
     const banded = scenarioBody(

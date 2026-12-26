@@ -7,7 +7,6 @@ import type { SystemDetails } from "../../generated/SystemDetails";
 import type { Wayline } from "../../generated/Wayline";
 import type { Waystation } from "../../generated/Waystation";
 import { SAVE_CAPABILITIES } from "../../lib/capabilities";
-import { useMapChromeStore } from "../../store/mapChromeStore";
 import { name, starbaseLevelView, starbaseSummary, systemDetails } from "../../test/builders";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
 import type { RenderContext } from "../RenderContext";
@@ -18,6 +17,7 @@ import {
   strokes,
   stubTextMeasurement,
   viewport,
+  tipOf,
 } from "./fixture";
 import { layersFor } from "./registry";
 import { WaylinesLayer } from "./WaylinesLayer";
@@ -105,9 +105,7 @@ function side(root: Container): "above" | "below" {
   return plate(root).bounds.maxY < 0 ? "above" : "below";
 }
 
-beforeEach(() => {
-  useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
-});
+beforeEach(() => {});
 
 describe("the waylines layer", () => {
   it("lays one grey band along every wayline", () => {
@@ -186,24 +184,10 @@ describe("the waylines layer", () => {
     const layer = drawn(LINES, STATIONS, { details: DETAILS });
     const [badge] = badges(layer);
 
-    plate(badge).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(plate(badge))).toMatchObject({
       title: "Wayport",
       lines: ["Sol", "Network 1 · 3 waystations"],
     });
-
-    plate(badge).emit("pointerout", {} as never);
-    expect(useMapChromeStore.getState().tooltip).toBeNull();
-  });
-
-  it("takes the tooltip down when the station under the pointer goes", () => {
-    const layer = drawn(LINES, STATIONS, { details: DETAILS });
-    const [badge] = badges(layer);
-    plate(badge).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({ title: "Wayport" });
-
-    layer.rebuild(context([], []));
-    expect(useMapChromeStore.getState().tooltip).toBeNull();
   });
 
   it("hands bands and badges to the one switch, so nothing shows with the layer off", () => {

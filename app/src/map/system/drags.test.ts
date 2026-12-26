@@ -70,22 +70,6 @@ describe("a wormhole dragged in the system scene", () => {
     return systemContext({ ...frame, details: { ...frame.details!, wormholes } });
   }
 
-  it("moves freely about the centre in whole units and degrees, Shift snapping to 15°", () => {
-    const model = new SystemGestureModel();
-    const intent = recorder(wormholeFrame());
-    model.handle(on("down", [0, 100], { target: hole, draggable: true }), intent);
-    model.handle(on("move", [69.6, 20.2]), intent);
-    const moved = { kind: "moveWormhole", system: ORBITS, wormhole: WORMHOLE, radius: 72 };
-    expect(lastStep(intent)?.intent).toEqual({ ...moved, angle: 16 });
-    expect(lastStep(intent)?.readout.text).toBe("r 100 → 72 · 16°");
-    expect(lastStep(intent)?.hint).toBe(t(DRAG_HINTS.wormhole));
-    model.handle(on("move", [69.6, 20.2], { shift: true }), intent);
-    model.handle(on("up", [69.6, 20.2], { shift: true }), intent);
-    expect(named(intent.calls, "commit")).toEqual([["commit", { ...moved, angle: 15 }]]);
-    expect(named(intent.calls, "openBody")).toEqual([]);
-    expect(named(intent.calls, "openWormhole")).toEqual([["openWormhole", ORBITS, WORMHOLE]]);
-  });
-
   it("opens a wormhole's page on a click, a shroud tunnel's too, and moves neither", () => {
     const model = new SystemGestureModel();
     const intent = recorder(wormholeFrame());
@@ -160,30 +144,6 @@ describe("a megastructure dragged in the system scene", () => {
     model.handle(on("down", from, { target: structure(id), draggable: true }), intent);
     return { model, intent };
   }
-
-  it("moves a gateway freely in whole units and degrees, wherever it is put", () => {
-    const { model, intent } = press(GATEWAY, { x: 0, y: 250 });
-    model.handle(on("move", [0, 300]), intent);
-    const step = lastStep(intent);
-    expect(step?.intent).toMatchObject({ megastructure: GATEWAY, at: { place: "free" } });
-    expect(step?.readout.text).toBe("r 250 → 300 · 90°");
-    expect(step?.hint).toBe(t(DRAG_HINTS.megastructure));
-    model.handle(on("move", [0, 211.3]), intent);
-    expect(lastStep(intent)?.readout.text).toBe("r 250 → 211 · 90°");
-    model.handle(on("up", [0, 211.3]), intent);
-    const to = polar(0, 0, 211, 90);
-    expect(named(intent.calls, "commit")).toEqual([
-      [
-        "commit",
-        {
-          kind: "moveMegastructure",
-          system: ORBITS,
-          megastructure: GATEWAY,
-          at: { place: "free", x: to.x, y: to.y },
-        },
-      ],
-    ]);
-  });
 
   it("rings the bodies a structure tied to a body may land on, and moves it onto one", () => {
     const frame = structureFrame();

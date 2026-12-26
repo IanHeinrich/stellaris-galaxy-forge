@@ -38,11 +38,11 @@ import {
 } from "../../lib/brush/brushStroke";
 import type { Camera } from "../Camera";
 import type { DrawnPositions } from "../drawnPositions";
-import type { MapLayer } from "../layers/MapLayer";
 import type { BrushOverlay, BrushPreview } from "../layers/highlights/BrushOverlay";
 import type { SymmetryGuide } from "../layers/highlights/SymmetryGuide";
 import type { Systems } from "../RenderContext";
 import type { SystemMove } from "../../generated/SystemMove";
+import type { BrushIntent } from "./MapIntent";
 import { showGhosts } from "./moveDrag";
 import { SettlingPreview } from "./settlingPreview";
 
@@ -160,7 +160,7 @@ function send(result: StrokeResult): Promise<boolean> {
 }
 
 /**
- * The brush's side of `MapIntent`: the circle at the pointer, one stroke at a time previewed at
+ * What the brushes ask of the map: the circle at the pointer, one stroke at a time previewed at
  * most once per frame, and the edit it sends on release, whose preview stays until it settles.
  * The height brush previews through the map's height preview, under the resting pointer as well
  * as during a stroke, and a held ripple follows the pointer until it is let go. A spread stroke
@@ -168,7 +168,7 @@ function send(result: StrokeResult): Promise<boolean> {
  * it moves where they would stand. A flag stroke rings the systems it changes, and the regions it
  * edits redraw once it lands rather than at each stamp.
  */
-export class BrushStrokes {
+export class BrushStrokes implements BrushIntent {
   private stroke: BrushStroke | null = null;
   /** The symmetry the held stroke was begun with, which a change mid-stroke leaves alone. */
   private held: Symmetry | null = null;
@@ -185,7 +185,7 @@ export class BrushStrokes {
   private settling = false;
   /** The latest height edit sent, so only its landing takes the preview down. */
   private sent = 0;
-  /** Whether moved systems are previewed on the map's layers. */
+  /** Whether moved systems are previewed on the map. */
   private ghosted = false;
   private readonly preview: SettlingPreview;
 
@@ -194,7 +194,6 @@ export class BrushStrokes {
     private readonly overlay: BrushOverlay,
     private readonly guide: SymmetryGuide,
     private readonly drawn: DrawnPositions,
-    private readonly layers: readonly MapLayer[],
   ) {
     this.preview = new SettlingPreview(() => {
       overlay.setPreview(null);
@@ -202,7 +201,7 @@ export class BrushStrokes {
     });
   }
 
-  hover(tool: BrushTool, x: number, y: number, flipped: boolean): void {
+  hoverBrush(tool: BrushTool, x: number, y: number, flipped: boolean): void {
     this.at = { tool, x, y, flipped };
     this.drawCursor();
   }
@@ -244,7 +243,7 @@ export class BrushStrokes {
     this.drawCursor();
   }
 
-  begin(tool: BrushTool, x: number, y: number, flipped: boolean): void {
+  beginStroke(tool: BrushTool, x: number, y: number, flipped: boolean): void {
     const { systems, grid } = useGalaxyStore.getState();
     const swept = this.drawn.sweptSystems();
     if (!grid || !swept) return;
@@ -260,11 +259,11 @@ export class BrushStrokes {
     this.hold(settings.symmetry);
     this.last = null;
     if (flows(settings)) this.flowed = { at: { x, y }, time: performance.now() };
-    this.extend(x, y);
+    this.extendStroke(x, y);
   }
 
-  extend(x: number, y: number): void {
-    this.hover(this.tool, x, y, this.flipped);
+  extendStroke(x: number, y: number): void {
+    this.hoverBrush(this.tool, x, y, this.flipped);
     if (!this.stroke) return;
     const next = { x, y };
     if (this.redrop) {
@@ -277,7 +276,7 @@ export class BrushStrokes {
     this.requestFrame();
   }
 
-  commit(): void {
+  commitStroke(): void {
     const stroke = this.stroke;
     if (!stroke) return;
     this.stopFrame();
@@ -293,7 +292,7 @@ export class BrushStrokes {
     this.preview.settle(sent);
   }
 
-  cancel(): void {
+  cancelStroke(): void {
     this.stroke = null;
     this.redrop = null;
     this.flowed = null;
@@ -303,7 +302,7 @@ export class BrushStrokes {
     this.clearHeights();
   }
 
-  end(): void {
+  endBrush(): void {
     this.at = null;
     this.drawCursor();
     if (!this.stroke && !this.settling) this.clearHeights();
@@ -392,7 +391,7 @@ export class BrushStrokes {
     if (moves.length === 0 && !this.ghosted) return;
     this.ghosted = moves.length > 0;
     const ghosts = moves.map((m) => ({ id: m.system, x: m.x, y: m.y }));
-    showGhosts(this.layers, this.drawn, ghosts);
+    showGhosts(this.drawn, ghosts);
   }
 
   private draw(result: StrokeResult): void {
