@@ -16,7 +16,7 @@ import {
   type PickTarget,
 } from "../../../../lib/details/picker";
 import { wordingText, type MessageKey } from "../../../../lib/i18n";
-import { useGameDataStore } from "../../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 import type { PickerState } from "../../../../store/pickerSlice";
 import { listStep } from "../../../gridKeys";
@@ -478,7 +478,7 @@ export interface PickerOpenerWords {
 /** A closed picker's button, which needs the game data to open. */
 export function PickerOpener({ words, onOpen }: { words: PickerOpenerWords; onOpen: () => void }) {
   const t = useT();
-  const ready = useGameDataStore((s) => s.status === "ready");
+  const ready = useGameDataStore(hasGameData);
   return (
     <div className="pl-dep-add">
       <button

@@ -31,17 +31,21 @@ import {
   SCENARIO_RESULT,
   SYSTEM_SCRIPTS,
 } from "../../store/fixture";
+import { useDetailsStore } from "../../store/detailsStore";
 import { useEditorStore } from "../../store/editorStore";
-import { armGameData, releaseGameData, SUMMARY } from "../../store/gameDataFixture";
+import { armGameData, releaseGameData, RIHINAR, SUMMARY } from "../../store/gameDataFixture";
 import { useGameDataStore } from "../../store/gameDataStore";
 import {
   labelled,
   useInspectorStore,
   type EntityRef,
+  type Entry,
   type InspectorTab,
 } from "../../store/inspectorStore";
 import { useLanguageStore } from "../../store/languageStore";
 import { holdPage, refusePage } from "../../store/pages/pageFixture";
+import { megastructureSummary } from "../../test/builders";
+import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
 import { inSystem, openWith } from "../../test/session";
 import { until } from "../../test/wait";
@@ -141,6 +145,56 @@ describe("after a change of language", () => {
     await useGameDataStore.getState().chooseLanguage("german");
     await until(() => expect(useLanguageStore.getState().text).toBe("de"));
     expect(unmarked()).toEqual(names);
+  });
+});
+
+describe("while game data is read again", () => {
+  const SWARM = "dyson_swarm_2";
+  const MEGASTRUCTURE = 16;
+  const worded = (key: string) => `${key.replace(/[%$_]/g, " ").trim()} in words`;
+
+  it.each<[string, Entry]>([
+    [
+      "megastructure",
+      { ref: { kind: "megastructure", id: MEGASTRUCTURE }, label: "Dyson Swarm (stage 1)" },
+    ],
+    ["planet", { ref: PLANET, label: "Planet" }],
+    ["leader", { ref: { kind: "leader", country: EMPIRE, id: 9 }, label: "Haghonon" }],
+  ])("a %s's page keeps every name it shows until the new ones are here", async (_, page) => {
+    const { name } = RIHINAR;
+    mockedIpc.getNames.mockImplementation(async (keys) =>
+      Object.fromEntries(keys.map((key) => [key, worded(key)])),
+    );
+    mockedIpc.resolveNames.mockImplementation(async (names) => names.map((n) => worded(n.key)));
+    await useGameDataStore.getState().load();
+    await openWith(OPEN_RESULT);
+    const world = planetPage({ id: WORLD, system: SYSTEM, name });
+    inSystem(
+      details({
+        planets: [{ ...planet(WORLD, world.name_key), name }],
+        megastructures: [megastructureSummary({ id: MEGASTRUCTURE, kind: SWARM })],
+      }),
+    );
+    mockedIpc.getSystemDetails.mockResolvedValue([...useDetailsStore.getState().details.values()]);
+    const leaders = [leaderView({ id: 9, name })];
+    mockedIpc.getPlanetPage.mockResolvedValue(world);
+    mockedIpc.getLeaders.mockResolvedValue(leaders);
+    holdPage("planet", WORLD, world);
+    holdPage("leaders", EMPIRE, leaders);
+    openPage(page.ref, labelled(page.label));
+    const drawn = () => renderToStaticMarkup(<Inspector />);
+    drawn();
+    await useGameDataStore.getState().fetchNames([SWARM, world.class]);
+    await until(() => expect(drawn()).toContain(" in words"));
+    await flush();
+    const before = drawn();
+
+    const seen = new Set<string>();
+    const stop = useGameDataStore.subscribe(() => seen.add(drawn()));
+    await useGameDataStore.getState().load();
+    await flush();
+    stop();
+    expect([...seen]).toEqual([before]);
   });
 });
 

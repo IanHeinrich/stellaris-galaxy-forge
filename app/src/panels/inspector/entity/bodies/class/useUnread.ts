@@ -1,6 +1,6 @@
 import type { MessageKey } from "../../../../../lib/i18n";
 import type { Read } from "../../../../../lib/read";
-import { useGameDataStore } from "../../../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
 
 /**
@@ -13,7 +13,7 @@ export function useUnread(
   reading: MessageKey,
 ): string | undefined {
   const t = useT();
-  const ready = useGameDataStore((s) => s.status === "ready");
+  const ready = useGameDataStore(hasGameData);
   switch (read.kind) {
     case "ready":
       return undefined;

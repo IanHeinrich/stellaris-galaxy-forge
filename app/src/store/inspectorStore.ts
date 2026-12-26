@@ -78,8 +78,8 @@ export const GALAXY_ENTRY: Entry = { ref: { kind: "galaxy" }, label: "Galaxy" };
 
 /** What a change took away, by the pages that showed it. */
 export interface GonePages {
-  /** Bodies the document rolls: those in these systems, or every one for `true`. A document with planets of its own keeps them. */
-  bodies?: readonly number[] | true;
+  /** Bodies the document rolls, by their systems. A document with planets of its own keeps them. */
+  bodies?: readonly number[];
   /** Save planets and moons, by id. */
   planets?: readonly number[];
   megastructures?: readonly number[];
@@ -271,7 +271,7 @@ const REF_KINDS: { [K in EntityRef["kind"]]: RefKind<RefOf<K>> } = {
     "body",
     {
       gone(ref, gone) {
-        const inSystem = gone.bodies === true || gone.bodies?.includes(ref.system) === true;
+        const inSystem = gone.bodies?.includes(ref.system) === true;
         return (inSystem && !planetPages()) || gone.planets?.includes(ref.id) === true;
       },
       read: ({ id }) =>

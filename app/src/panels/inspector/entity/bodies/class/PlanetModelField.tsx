@@ -10,7 +10,7 @@ import {
 import { valueOf } from "../../../../../lib/read";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
-import { requestRegistry, useRegistry } from "../../../../../store/registryReads";
+import { requestRegistry, useShownRegistry } from "../../../../../store/registryReads";
 import { EditRow, PickerField } from "../../../../EditField";
 import { ReadNote } from "../../../../ReadLine";
 import { useUnread } from "./useUnread";
@@ -29,7 +29,7 @@ export function PlanetModelField({
   current: string | null;
 }) {
   const t = useT();
-  const read = useRegistry("planetModels");
+  const read = useShownRegistry("planetModels");
   const names = useGameDataStore((s) => s.names);
   const list = valueOf(read) ?? [];
   const rows = modelRows(list, planetClass, bodyClassName(planetClass, names), current);

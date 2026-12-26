@@ -40,7 +40,7 @@ import {
   type RowCopy,
 } from "../../../lib/scenario/prepareCopy";
 import { usePaintLayer } from "../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../store/languageStore";
 import {
   cutOffSeats,
@@ -422,7 +422,7 @@ function Footer({ setup }: { setup: boolean }) {
   const apply = usePrepareStore((s) => s.apply);
   const dismiss = usePrepareStore((s) => s.dismiss);
   const error = usePrepareStore((s) => s.error);
-  const gameData = useGameDataStore((s) => s.status === "ready");
+  const gameData = useGameDataStore(hasGameData);
   const counting = !current && (changes !== null || (gameData && error === null));
   const closes = setup && current && changes === 0;
   return (
@@ -476,7 +476,7 @@ function PrepareBody({ profile, footer }: { profile: ScenarioProfile; footer?: R
   const refresh = usePrepareStore((s) => s.refresh);
   const hovered = usePrepareStore((s) => s.hovered);
   const rowsOpen = usePrepareStore((s) => s.rowsOpen);
-  const gameData = useGameDataStore((s) => s.status === "ready");
+  const gameData = useGameDataStore(hasGameData);
   const [active, setActive] = useState<ActiveItem | null>(null);
   const onActive = useCallback((row: PrepareRow, choice: PrepareChoice | null) => {
     setActive((was) => {

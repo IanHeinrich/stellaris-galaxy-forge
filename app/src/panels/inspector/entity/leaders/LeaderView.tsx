@@ -24,7 +24,7 @@ import { openCountry } from "../../../../store/commands";
 import { applyOp } from "../../../../store/editorEdits";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
-import { useGameDataStore } from "../../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/languageStore";
 import { useLeaderEditsStore } from "../../../../store/leaderEdits";
@@ -125,7 +125,7 @@ function Fields({ leader, country }: { leader: LeaderData; country: number }) {
   const send = (op: Op | null) => {
     if (op !== null) applyOp(op);
   };
-  const ready = useGameDataStore((s) => s.status === "ready");
+  const ready = useGameDataStore(hasGameData);
   const capable = useCanEdit("leader_traits");
   const movable = useMovable(leader);
   const setLevel = useLeaderEditsStore((s) => s.setLevel);

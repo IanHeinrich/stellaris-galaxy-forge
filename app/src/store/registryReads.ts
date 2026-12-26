@@ -25,6 +25,16 @@ export function useRegistry<N extends FirstUse>(name: N, wanted = true): Read<Fi
   return read;
 }
 
+/** `useRegistry` for a page rather than a picker: what the list held stays until it is read again. */
+export function useShownRegistry<N extends FirstUse>(
+  name: N,
+  wanted = true,
+): Read<FirstUseValue<N>> {
+  const read = useRegistry(name, wanted);
+  const held = useGameDataStore((s) => s.heldLists[name]) as Read<FirstUseValue<N>> | undefined;
+  return read.kind === "waiting" ? (held ?? read) : read;
+}
+
 /** Reads the registry `name` unless it is here or on its way: after a failure, again. */
 export function requestRegistry(name: FirstUse): void {
   void useGameDataStore.getState().request(name);

@@ -10,7 +10,7 @@ import { valueOf } from "../../../../../lib/read";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../../../store/languageStore";
-import { requestRegistry, useRegistry } from "../../../../../store/registryReads";
+import { requestRegistry, useShownRegistry } from "../../../../../store/registryReads";
 import { useNamed } from "../../../../useNamed";
 import { Chip, FILTER_MIN, FilterField, Icon } from "../../../../parts";
 import { ReadLine } from "../../../../ReadLine";
@@ -77,7 +77,7 @@ function StarRow({ entry }: { entry: InitializerView }) {
 export function InitializerSpawn({ name }: { name: string }) {
   const t = useT();
   const [query, setQuery] = useState("");
-  const read = useRegistry("initializers");
+  const read = useShownRegistry("initializers");
   const initializers = valueOf(read);
   const classes = useGameDataStore((s) => s.planetClasses);
   const deposits = useGameDataStore((s) => s.deposits);

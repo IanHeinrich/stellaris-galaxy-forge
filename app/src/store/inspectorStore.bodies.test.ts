@@ -19,7 +19,8 @@ import { editResult, OPEN_RESULT } from "./fixture";
 import { listeners, loadGameData, SUMMARY } from "./gameDataFixture";
 import type { PlanetPage } from "../generated/PlanetPage";
 import { NULL_ID } from "../generated/constants";
-import { detail, planetPage } from "../test/builders";
+import { detail, planetPage, planetSummary, systemDetails } from "../test/builders";
+import { useDetailsStore } from "./detailsStore";
 import { pagesSettled } from "./pages/pageFixture";
 import { lastAnswer, usePageStore } from "./pages/pageStore";
 import { mockedIpc } from "../test/ipc";
@@ -147,13 +148,7 @@ describe("a body opened from the system view", () => {
     expect(refs()).toEqual([{ kind: "system", id: 6 }]);
   });
 
-  it("closes a scenario body's page when the game data reloads, and keeps a save's planet page", async () => {
-    await openFixtureScenario();
-    inspector().setRoot(ALPHA);
-    inspector().openFromMap(bodyEntry(1, 100, "Tarkin"));
-    await loadGameData();
-    expect(refs()).toEqual([ALPHA.ref]);
-
+  it("keeps a save's planet page when the game data reloads", async () => {
     await openFixtureSave();
     inspector().setRoot(SOL);
     inspector().openFromMap(bodyEntry(452, 1207, "Earth"));
@@ -173,6 +168,9 @@ describe("a body opened from the system view", () => {
   it("closes a scenario body's page when a rebuilt registry finds the game data gone", async () => {
     await openFixtureScenario();
     await loadGameData();
+    const tarkin = systemDetails({ id: 1, planets: [planetSummary({ id: 100 })] });
+    useDetailsStore.setState({ details: new Map([[1, tarkin]]) });
+    mockedIpc.getSystemDetails.mockResolvedValue([systemDetails({ id: 1 })]);
     await until(() => expect(listeners.changed).not.toBeNull());
     inspector().setRoot(ALPHA);
     inspector().openFromMap(bodyEntry(1, 100, "Tarkin"));
@@ -278,10 +276,6 @@ describe("a scenario body's page", () => {
     expect(labels()).toEqual(["Alpha Centauri", "Tarkin", "Yavin"]);
 
     inspector().dropPages({ bodies: [1] });
-    expect(labels()).toEqual(["Alpha Centauri"]);
-
-    inspector().openFromMap(TARKIN);
-    inspector().dropPages({ bodies: true });
     expect(labels()).toEqual(["Alpha Centauri"]);
   });
 });

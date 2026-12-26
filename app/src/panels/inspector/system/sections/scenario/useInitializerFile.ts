@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { valueOf } from "../../../../../lib/read";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
-import { useRegistry } from "../../../../../store/registryReads";
+import { useShownRegistry } from "../../../../../store/registryReads";
 
 /**
  * The file the install defines initializer `name` in, where the open document reads scripts and
@@ -9,7 +9,7 @@ import { useRegistry } from "../../../../../store/registryReads";
  */
 export function useInitializerFile(name: string): string | null {
   const scripted = useCanEdit("scripts");
-  const initializers = valueOf(useRegistry("initializers", scripted));
+  const initializers = valueOf(useShownRegistry("initializers", scripted));
 
   return useMemo(
     () =>

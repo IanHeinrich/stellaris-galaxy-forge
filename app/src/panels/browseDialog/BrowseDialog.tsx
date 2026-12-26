@@ -3,7 +3,7 @@ import { Dialog } from "../Dialog";
 import { GroupTree, type GroupTreeProps } from "./GroupTree";
 import { ListBox, type ListBoxProps } from "./ListBox";
 import "./browse.css";
-import { fallbackHighlight } from "./highlight";
+import { fallbackHighlight, shownHighlight } from "./highlight";
 import type { Rect } from "../../lib/menuAim";
 import { useT } from "../../store/languageStore";
 import { useBeside } from "./useBeside";
@@ -36,6 +36,7 @@ export interface BrowseDialogProps<K extends string> {
   rows: Pick<ListBoxProps<K>, "label" | "idPrefix" | "rowClassName" | "renderRow">;
   /** Shown in place of the list until its rows are here: what is read, or why it couldn't be. */
   unread?: ReactNode;
+  /** The row picked last, which stays the caller's while the list is read again without it. */
   highlighted: K | null;
   onHighlight: (key: K) => void;
   /** Picks the highlighted row, keeping the browser open when asked. */
@@ -77,18 +78,28 @@ export function BrowseDialog<K extends string>({
   const placed = useBeside(beside, inner, onClose);
   const shown = useMemo(() => keys.slice(0, MAX_ROWS), [keys]);
   const more = keys.length - shown.length;
+  const waits = Boolean(unread);
+  const lit = shownHighlight(keys, highlighted, waits);
   const { search, onKeyDown } = useBrowserKeys({
     keys: shown,
-    highlighted,
+    highlighted: lit,
     onHighlight,
-    onChoose,
+    onChoose: (keepOpen) => {
+      if (lit !== null) onChoose(keepOpen);
+    },
     onPin,
   });
 
+  // Only the player's own search or group moves the highlight: rows that change under it, as when
+  // the game data is read again, would leave a choice highlighted that they never made.
+  const asked = JSON.stringify([tree.selected, query]);
+  const settled = useRef<string | null>(null);
   useEffect(() => {
-    const to = fallbackHighlight(shown, highlighted);
+    if (waits || keys.length === 0 || settled.current === asked) return;
+    settled.current = asked;
+    const to = fallbackHighlight(keys, highlighted);
     if (to !== null) onHighlight(to);
-  }, [shown, highlighted, onHighlight]);
+  }, [waits, keys, asked, highlighted, onHighlight]);
 
   return (
     <Dialog
@@ -131,7 +142,7 @@ export function BrowseDialog<K extends string>({
             <ListBox
               {...rows}
               keys={shown}
-              highlighted={highlighted}
+              highlighted={lit}
               more={more}
               onHighlight={onHighlight}
               onChoose={() => onChoose(false)}

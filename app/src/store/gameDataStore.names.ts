@@ -3,7 +3,7 @@ import * as ipc from "../api/ipc";
 import type { NameTemplate } from "../generated/NameTemplate";
 import { templateKey } from "../lib/names";
 import { NAMES_BATCH } from "./batching";
-import { loadedNow, useGameDataStore, type GameDataState } from "./gameDataStore";
+import { hasGameData, loadedNow, useGameDataStore, type GameDataState } from "./gameDataStore";
 import { noteRead, noteUnread } from "./gameDataStore.changes";
 import { useGalaxyStore } from "./galaxyStore";
 import { keyedReads } from "./reads";
@@ -23,37 +23,108 @@ function unnamedNow(): Set<string> {
   return unnamed.keys;
 }
 
+/** The names the game data before this one gave, shown until this one's are here. */
+let staleNames = new Set<string>();
+/** The templates resolved so far by their `templateKey`, to resolve them again. */
+const templates = new Map<string, NameTemplate>();
+
+/** Whether `names` holds `key` as the game data loaded now has it. */
+function known(names: GameDataState["names"], key: string): boolean {
+  return names.has(key) && !staleNames.has(key);
+}
+
 const nameReads = keyedReads((keys: string[]) => ipc.getNames(keys), {
   scope: loadedNow,
   batch: NAMES_BATCH,
   answered(keys, resolved) {
     const missing = unnamedNow();
-    const found = keys.filter((key) => key in resolved);
-    for (const key of keys) if (!(key in resolved)) missing.add(key);
+    const held = useGameDataStore.getState().names;
+    for (const key of keys) {
+      staleNames.delete(key);
+      if (!(key in resolved)) missing.add(key);
+    }
     noteRead("names", keys);
-    if (found.length === 0) return;
-    const names = new Map(useGameDataStore.getState().names);
-    for (const key of found) names.set(key, resolved[key]);
+    const changed = keys.filter((key) => held.get(key) !== resolved[key]);
+    if (changed.length === 0) return;
+    const names = new Map(held);
+    for (const key of changed) {
+      if (key in resolved) names.set(key, resolved[key]);
+      else names.delete(key);
+    }
     useGameDataStore.setState({ names });
   },
   failed: (keys, message) => noteUnread("names", message, keys),
 });
 
-/** Drops what was resolved from the game data that is going away, and what was asked for. */
-export function forgetNames(): Map<string, string> {
+/** The texts the game data before this one gave, shown until this one's are here. */
+let staleTexts = new Set<string>();
+
+const textReads = keyedReads((keys: string[]) => ipc.getGameTexts(keys), {
+  scope: loadedNow,
+  batch: NAMES_BATCH,
+  answered(keys, resolved) {
+    const texts = new Map(useGameDataStore.getState().texts);
+    for (const key of keys) {
+      staleTexts.delete(key);
+      texts.set(key, resolved[key] ?? "");
+    }
+    useGameDataStore.setState({ texts });
+    noteRead("texts", keys);
+  },
+  failed: (keys, message) => noteUnread("texts", message, keys),
+});
+
+function dropAsks(): void {
   nameReads.clear();
   unnamed.keys.clear();
   requested.clear();
   queued = [];
+}
+
+/** Drops what was resolved from the game data that is going away, and what was asked for. */
+export function forgetNames(): Map<string, string> {
+  dropAsks();
+  staleNames.clear();
+  templates.clear();
   return new Map();
+}
+
+/** Marks every name in `names` as from game data that others replace; `renewWords` asks for theirs. */
+export function staleNamesIn(names: Map<string, string>): Map<string, string> {
+  dropAsks();
+  staleNames = new Set(names.keys());
+  return new Map(names);
+}
+
+/** Drops the texts read from the game data that is going away, and what was asked for. */
+export function forgetTexts(): Map<string, string> {
+  textReads.clear();
+  staleTexts.clear();
+  return new Map();
+}
+
+/** `staleNamesIn` for `texts`. */
+export function staleTextsIn(texts: Map<string, string>): Map<string, string> {
+  textReads.clear();
+  staleTexts = new Set(texts.keys());
+  return new Map(texts);
+}
+
+/** Asks again for every name and text still shown from the game data before this one. */
+export function renewWords(): void {
+  const { fetchNames, resolveNames, fetchTexts } = useGameDataStore.getState();
+  const stale = [...staleNames];
+  void fetchNames(stale.filter((key) => !templates.has(key)));
+  void resolveNames(stale.flatMap((key) => templates.get(key) ?? []));
+  void fetchTexts([...staleTexts]);
 }
 
 type NameActions = Pick<
   GameDataState,
-  "fetchNames" | "resolveNames" | "requestName" | "displayNameOf"
+  "fetchNames" | "resolveNames" | "requestName" | "displayNameOf" | "fetchTexts"
 >;
 
-/** Name resolution: localisation keys and name templates, each asked for once per game data. */
+/** Localisation keys, name templates and game texts, each asked for once per game data. */
 export function nameActions(
   set: StoreApi<GameDataState>["setState"],
   get: StoreApi<GameDataState>["getState"],
@@ -69,16 +140,16 @@ export function nameActions(
 
   return {
     async fetchNames(keys) {
-      const { status, names } = get();
-      if (status !== "ready") return;
+      if (!hasGameData(get())) return;
+      const { names } = get();
       const missing = unnamedNow();
-      await nameReads.read(keys.filter((key) => !names.has(key) && !missing.has(key)));
+      await nameReads.read(keys.filter((key) => !known(names, key) && !missing.has(key)));
     },
 
     async resolveNames(names, alive) {
       const wanted = names.filter((name) => {
         const key = templateKey(name);
-        if (get().names.has(key) || requested.has(key)) return false;
+        if (known(get().names, key) || requested.has(key)) return false;
         requested.add(key);
         return true;
       });
@@ -89,7 +160,12 @@ export function nameActions(
           const resolved = await ipc.resolveNames(batch);
           if (!still()) return;
           const names = new Map(get().names);
-          batch.forEach((name, n) => names.set(templateKey(name), resolved[n] ?? ""));
+          batch.forEach((name, n) => {
+            const key = templateKey(name);
+            staleNames.delete(key);
+            templates.set(key, name);
+            names.set(key, resolved[n] ?? "");
+          });
           set({ names });
           noteRead("names", batch.map(templateKey));
         } catch (e) {
@@ -102,7 +178,7 @@ export function nameActions(
 
     requestName(name) {
       const key = templateKey(name);
-      if (get().names.has(key) || requested.has(key)) return;
+      if (known(get().names, key) || requested.has(key)) return;
       queued.push(name);
       flushing ??= setTimeout(() => {
         flushing = null;
@@ -114,6 +190,14 @@ export function nameActions(
 
     displayNameOf(key) {
       return get().names.get(key);
+    },
+
+    async fetchTexts(keys) {
+      if (!hasGameData(get())) return;
+      const { texts } = get();
+      await textReads.read(
+        keys.filter((key) => key !== "" && (!texts.has(key) || staleTexts.has(key))),
+      );
     },
   };
 }

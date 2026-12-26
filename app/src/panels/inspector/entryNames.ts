@@ -12,6 +12,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import type { EntityRef, Entry } from "../../store/inspectorStore";
 import { useT } from "../../store/languageStore";
 import { lastAnswer, usePageStore } from "../../store/pages/pageStore";
+import { useShownRegistry } from "../../store/registryReads";
 import { useSceneStore } from "../../store/sceneStore";
 
 /** The first `find` answers with, over every system whose details are read. */
@@ -38,7 +39,7 @@ export function useEntryName(): (entry: Entry) => string {
   const countries = useGalaxyStore((s) => s.countries);
   const systemName = useGalaxyStore((s) => s.systemName);
   const names = useGameDataStore((s) => s.names);
-  const objects = useGameDataStore((s) => s.ambientObjects);
+  const objects = useShownRegistry("ambientObjects", false);
   const selectedBodies = useSceneStore((s) => s.bodySelection?.ids.length ?? 0);
 
   function nameNow(ref: EntityRef): string | undefined {

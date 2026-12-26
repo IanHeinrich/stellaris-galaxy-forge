@@ -13,7 +13,7 @@ import {
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import type { FlagTarget } from "../../../store/flagPickerStore";
 import { selectSystemsWithFlag, setFlagOn, type FlagSends } from "../../../store/flagStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
 import { EntityPicker } from "../entity/picker/EntityPicker";
@@ -49,7 +49,7 @@ function SpreadLine({
 }) {
   const t = useT();
   const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
-  const ready = useGameDataStore((s) => s.status === "ready");
+  const ready = useGameDataStore(hasGameData);
   const { name, have } = spread;
   const titles = SPREAD_TITLES[kind];
   return (

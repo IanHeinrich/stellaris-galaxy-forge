@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { LeaderData } from "../../../../lib/leaders/leaders";
-import { useGameDataStore } from "../../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/languageStore";
 
 /**
@@ -10,7 +10,7 @@ import { useT } from "../../../../store/languageStore";
 export function useLeaderData(): LeaderData {
   useT();
   useGameDataStore((s) => s.names);
-  const ready = useGameDataStore((s) => s.status === "ready");
+  const ready = useGameDataStore(hasGameData);
   const classes = useGameDataStore((s) => s.leaderClasses);
   const seats = useGameDataStore((s) => s.councilPositions);
   return useMemo(() => ({ ready, classes, seats }), [ready, classes, seats]);

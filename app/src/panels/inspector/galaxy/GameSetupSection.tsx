@@ -5,10 +5,10 @@ import type { MessageKey } from "../../../lib/i18n";
 import { valueOf } from "../../../lib/read";
 import { applyOp } from "../../../store/editorEdits";
 import { useFeZoneFitStore } from "../../../store/feZoneEdits";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { updateEmpireCounts } from "../../../store/headerEdits";
 import { useT } from "../../../store/languageStore";
-import { requestRegistry, useRegistry } from "../../../store/registryReads";
+import { requestRegistry, useShownRegistry } from "../../../store/registryReads";
 import { ReadLine } from "../../ReadLine";
 import { Section } from "../parts";
 import {
@@ -46,8 +46,8 @@ function SetupRow({ view }: { view: SetupView }) {
 /** The shapes the header names, one checkbox each. */
 function ShapesRow({ header }: { header: readonly HeaderField[] }) {
   const t = useT();
-  const ready = useGameDataStore((s) => s.status === "ready");
-  const read = useRegistry("galaxyShapes");
+  const ready = useGameDataStore(hasGameData);
+  const read = useShownRegistry("galaxyShapes");
   const shapes = valueOf(read);
   const choices = shapeChoices(header, shapes);
   return (

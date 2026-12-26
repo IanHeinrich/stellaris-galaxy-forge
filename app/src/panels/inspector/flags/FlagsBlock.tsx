@@ -7,7 +7,7 @@ import { editsFlags, flagLevel, flagReadCard, flagWhen, holderKey } from "../../
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { flagKey, removeFlag, selectSystemsWithFlag, useFlagStore } from "../../../store/flagStore";
 import type { FlagTarget } from "../../../store/flagPickerStore";
-import { useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
+import { hasGameData, useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
 import { EntityPicker } from "../entity/picker/EntityPicker";
@@ -115,7 +115,7 @@ function FlagLine({
 }) {
   const t = useT();
   const { id, cardId, shown, describedBy, hover, focus } = useHoverCard();
-  const ready = useGameDataStore((s) => s.status === "ready");
+  const ready = useGameDataStore(hasGameData);
   const focusable = onRemove === null;
   return (
     <div

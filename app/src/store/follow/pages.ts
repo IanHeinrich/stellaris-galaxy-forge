@@ -1,4 +1,6 @@
 /** The inspector's pages, which follow what they show as edits move it or take it away. */
+import { documentCapabilities } from "../../lib/capabilities";
+import { listing } from "../../lib/details/listing";
 import { t } from "../../lib/i18n";
 import {
   placedObjectRows,
@@ -8,7 +10,7 @@ import {
 import { useDetailsStore } from "../detailsStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
-import { entityAddr, pageRead, useInspectorStore, type Entry } from "../inspectorStore";
+import { entityAddr, pageRead, refHome, useInspectorStore, type Entry } from "../inspectorStore";
 import { sceneSystem, useSceneStore, type BodySelection } from "../sceneStore";
 import {
   freshAnswer,
@@ -188,16 +190,53 @@ export function followReadPages(): void {
   });
 }
 
-// A wormhole's page is drawn from its system's details, so it closes once a fresh read of them no
-// longer lists it, as after the undo of an added pair.
-export function followWormholePages(): void {
+/**
+ * The systems whose details say what `ref`'s page shows: for something keyed by its own id, the one
+ * last read that lists it.
+ */
+function detailsBehind(ref: Entry["ref"]): readonly number[] {
+  const home = refHome(ref);
+  if (home === null) return [];
+  if ("systems" in home) return home.systems;
+  const listed = listing(useDetailsStore.getState().details, home.listedIn, home.id);
+  return listed === null ? [] : [listed.system];
+}
+
+// An edit, undo, redo or change of the game data stales details, which stay shown until they are
+// asked for again. The pages in the stack and the crumbs over them take names and types from
+// details, so those of each are asked for whether or not its own page is drawn.
+export function followStaleDetails(): void {
+  const renew = () => {
+    const { stale, request } = useDetailsStore.getState();
+    if (stale.size === 0) return;
+    const behind = useInspectorStore.getState().stack.flatMap(({ ref }) => detailsBehind(ref));
+    request(behind.filter((system) => stale.has(system)));
+  };
+  useDetailsStore.subscribe((state, previous) => {
+    if (state.stale !== previous.stale) renew();
+  });
+  useInspectorStore.subscribe((state, previous) => {
+    if (state.stack !== previous.stack) renew();
+  });
+}
+
+// A wormhole's page and a scenario body's are drawn from their system's details, so each closes
+// once a fresh read of them no longer lists it: after the undo of an added pair, or a load of game
+// data that gives the system other bodies.
+export function followListedPages(): void {
   useDetailsStore.subscribe((state, previous) => {
     if (state.details === previous.details) return;
-    const listed = ({ details }: typeof state, ref: { system: number; id: number }) =>
-      details.get(ref.system)?.wormholes.some((w) => w.id === ref.id);
-    closePages(
-      pagesOn("wormhole").filter((ref) => listed(previous, ref) && listed(state, ref) === false),
-    );
+    const gone = (list: "wormholes" | "planets") => (ref: { system: number; id: number }) => {
+      const listed = ({ details }: typeof state) =>
+        details.get(ref.system)?.[list].some(({ id }) => id === ref.id);
+      return listed(previous) === true && listed(state) === false;
+    };
+    // A save's planet can have moved, and its own read says when it is gone.
+    const rolled = documentCapabilities(useFileSessionStore.getState()).rolled_layout;
+    closePages([
+      ...pagesOn("wormhole").filter(gone("wormholes")),
+      ...(rolled ? pagesOn("body").filter(gone("planets")) : []),
+    ]);
   });
 }
 

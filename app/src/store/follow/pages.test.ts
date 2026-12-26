@@ -2,17 +2,30 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { EntityAddr } from "../../generated/EntityAddr";
 import type { EntityKind } from "../../generated/EntityKind";
+import type { SystemDetails } from "../../generated/SystemDetails";
 import type { WormholeSummary } from "../../generated/WormholeSummary";
-import { detail, planetPage, speciesView, systemDetails } from "../../test/builders";
+import {
+  detail,
+  fleetSummary,
+  megastructureSummary,
+  planetPage,
+  planetSummary,
+  speciesView,
+  systemDetails,
+} from "../../test/builders";
 import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
+import { until } from "../../test/wait";
 import { useDetailsStore } from "../detailsStore";
-import { editor, openFixtureSave } from "../editorFixture";
+import { editor, openFixtureSave, openFixtureScenario } from "../editorFixture";
 import { editResult, entityView } from "../fixture";
+import { loadGameData } from "../gameDataFixture";
 import {
+  ambientObjectEntry,
   bodyEntry,
   fleetEntry,
   megastructureEntry,
+  starbaseEntry,
   useInspectorStore,
   wormholeEntry,
   type Entry,
@@ -21,6 +34,7 @@ import { heldPage, readOf, usePageStore } from "../pages/pageStore";
 
 const SYSTEM = 1;
 const ROOT: Entry = { ref: { kind: "system", id: SYSTEM }, label: "Alpha Centauri" };
+const COUNTRY: Entry = { ref: { kind: "country", id: 3 }, label: "Yongarim" };
 const GONE = { kind: "not_found", message: detail("gone") };
 
 const pages = () => usePageStore.getState();
@@ -41,6 +55,71 @@ beforeEach(async () => {
   vi.clearAllMocks();
   await openFixtureSave();
   pages().clear();
+});
+
+describe("a page named from its system's details", () => {
+  const read = (extra: Partial<SystemDetails>) => systemDetails({ id: SYSTEM, ...extra });
+
+  it.each<[string, Entry, SystemDetails]>([
+    [
+      "megastructure",
+      megastructureEntry(16, "Dyson Swarm"),
+      read({ megastructures: [megastructureSummary({ id: 16, kind: "dyson_swarm_2" })] }),
+    ],
+    ["fleet", fleetEntry(16, "Scouts"), read({ fleets_present: [fleetSummary({ id: 16 })] })],
+    ["starbase", starbaseEntry(SYSTEM, 16, "Sol Station"), read({})],
+    ["ambient object", ambientObjectEntry(SYSTEM, 16, "Gate"), read({})],
+  ])("has them read again after an undo for a %s, under another page too", async (_, page, was) => {
+    const now = { ...was, planets: [planetSummary({ id: 99 })] };
+    mockedIpc.getSystemDetails.mockResolvedValue([now]);
+    useDetailsStore.setState({ details: new Map([[SYSTEM, was]]) });
+    useInspectorStore.setState({
+      stack: [{ ref: { kind: "galaxy" }, label: "Galaxy" }, page, COUNTRY],
+    });
+
+    mockedIpc.undo.mockResolvedValueOnce(editResult({ details_stale: [SYSTEM] }));
+    await editor().undo();
+    await until(() => expect(useDetailsStore.getState().details.get(SYSTEM)).toBe(now));
+    expect(mockedIpc.getSystemDetails.mock.calls).toEqual([[[SYSTEM]]]);
+  });
+
+  it("asks for none that the page has nothing to do with", async () => {
+    useDetailsStore.setState({ details: new Map([[2, systemDetails({ id: 2 })]]) });
+    show(megastructureEntry(16, "Dyson Swarm"));
+    useDetailsStore.getState().invalidateAll();
+    await flush();
+    expect(useDetailsStore.getState().pending.size).toBe(0);
+  });
+});
+
+describe("a scenario body's page once its system is read again", () => {
+  const TARKIN = 0x40000001;
+  const page = bodyEntry(SYSTEM, TARKIN, "Tarkin");
+  const read = (...ids: number[]) =>
+    systemDetails({ id: SYSTEM, planets: ids.map((id) => planetSummary({ id })) });
+
+  beforeEach(async () => {
+    await openFixtureScenario();
+    await loadGameData();
+    useDetailsStore.setState({ details: new Map([[SYSTEM, read(TARKIN)]]) });
+    show(page);
+  });
+
+  it("stays through a load of the game data that still has the body", async () => {
+    const now = read(TARKIN);
+    mockedIpc.getSystemDetails.mockResolvedValue([now]);
+    await loadGameData();
+    expect(stack()).toEqual([ROOT, page]);
+    await until(() => expect(useDetailsStore.getState().details.get(SYSTEM)).toBe(now));
+    expect(stack()).toEqual([ROOT, page]);
+  });
+
+  it("closes once one without the body has landed", async () => {
+    mockedIpc.getSystemDetails.mockResolvedValue([read(TARKIN + 1)]);
+    await loadGameData();
+    expect(stack()).toEqual([ROOT, page]);
+    await until(() => expect(stack()).toEqual([ROOT]));
+  });
 });
 
 describe("a page on something undo took out of the save", () => {

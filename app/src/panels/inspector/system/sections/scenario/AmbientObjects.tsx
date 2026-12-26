@@ -12,7 +12,7 @@ import { keyWords } from "../../../../../lib/text";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
 import { useT } from "../../../../../store/languageStore";
 import { ambientObjectEntry, useInspectorStore } from "../../../../../store/inspectorStore";
-import { useRegistry } from "../../../../../store/registryReads";
+import { useShownRegistry } from "../../../../../store/registryReads";
 import { Icon, OriginMark } from "../../../../parts";
 import { useNamed } from "../../../../useNamed";
 import { richMessage } from "../../../../richMessage";
@@ -75,7 +75,7 @@ export function AmbientObjectSection({
     objects.map((o) => o.kind),
     keyWords,
   );
-  const views = valueOf(useRegistry("ambientObjects", objects.length > 0));
+  const views = valueOf(useShownRegistry("ambientObjects", objects.length > 0));
   const open = useInspectorStore((s) => s.open);
   return (
     <Section id="system.ambientObjects" title={t("system.ambient.title")} count={objects.length}>

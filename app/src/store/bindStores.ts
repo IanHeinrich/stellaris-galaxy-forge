@@ -23,9 +23,10 @@ import {
   followBodySelectionPage,
   followCountryPages,
   followLeaderPages,
+  followListedPages,
   followPlacedRows,
   followReadPages,
-  followWormholePages,
+  followStaleDetails,
 } from "./follow/pages";
 import { followExportProfile, followPaintMod, followUserDir } from "./follow/paintMod";
 import { followPrepare } from "./follow/prepare";
@@ -69,7 +70,8 @@ export function bindStores(): void {
   followBodyPages();
   followLeaderPages();
   followReadPages();
-  followWormholePages();
+  followStaleDetails();
+  followListedPages();
   followCountryPages();
   followHeightPreview();
   followPrepare();
