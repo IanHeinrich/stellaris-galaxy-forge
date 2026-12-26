@@ -48,6 +48,8 @@ systems, lanes and nebulae. It changes nothing.
   planets, each with its moons, into system 216. `--at RADIUS,ANGLE`
   places a single copy, and `--from <other.sav>` copies from another
   save.
+- Save a system to a file: `save-system`. See
+  [Copy a system to another save](#copy-a-system-to-another-save).
 - Decode a game texture to a PNG: `texture <key> -o <file.png>`, with a
   key such as `star_class:g_star`.
 
@@ -121,6 +123,32 @@ If the backup is damaged, `restore` says so and changes nothing.
 | `--then-reroll N` | Rolls the system again from seed N before saving, keeping its name, position and lanes. |
 
 For example: `sgf add-system game.sav --seed 7 --at -310,-95 --lane 169 -o out.sav`.
+
+## Copy a system to another save
+
+1. Run `sgf save-system game.sav --system 123 -o reach.json` to write
+   system 123 to `reach.json`. If the file is already there, it's
+   replaced.
+2. Run `sgf add-system other.sav --file reach.json --at -310,-95 -o out.sav`
+   to add it to another save.
+
+The file has the system's stars, planets, moons, asteroids and belts, with
+their names, deposits and modifiers. Colonies, starbases, fleets and
+megastructures stay behind. `save-system` lists what it left out.
+
+It reads your game data to leave out what megastructures added to the
+planets, and to note which mods the system uses. If it can't find
+Stellaris, it prints a warning and keeps those deposits and modifiers.
+
+With `--file`, `add-system` also takes `--lane` and `--name`. Without
+`--name`, the system keeps the name it had. The options that roll a
+system, such as `--seed` and `--layout`, don't work with `--file`.
+
+`add-system` prints a warning for each planet class, star class, deposit
+or modifier that isn't in your game data, with the name of its mod if the
+file has it. The system is still added.
+
+`--no-mods` and `--install <folder>` work with both commands.
 
 ## Edit files
 

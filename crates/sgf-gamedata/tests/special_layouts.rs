@@ -6,13 +6,13 @@ use crate::common;
 
 use std::collections::BTreeSet;
 
-use sgf_core::ops::{BodyKind, Op, PrimaryName};
+use sgf_core::ops::{BodyKind, NewModifier, Op, PrimaryName};
 use sgf_gamedata::generate::GenerateError;
 use sgf_gamedata::generate::layouts::{
     CONVERTED_LAYOUTS, Eligibility, SaveFacts, Unsupported, odds, special_initializers,
 };
 
-use common::layouts::{self, by_name, of};
+use common::layouts::{self, by_name, fixed_key, of};
 use common::{INSTALL, SPOT};
 
 #[test]
@@ -129,16 +129,16 @@ fn a_special_layout_gives_its_bodies_names_models_modifiers_rings_and_deposits()
             panic!("seed {seed}: five planets, {:?}", spec.planets);
         };
         assert_eq!(husk.class, "pc_husk");
-        assert_eq!(husk.name.as_deref(), Some("NAME_Husk"));
+        assert_eq!(fixed_key(husk), Some("NAME_Husk"));
         assert_eq!(husk.entity_name.as_deref(), Some("husk_entity"));
-        assert_eq!(husk.modifiers, ["fx_mod"]);
+        assert_eq!(husk.modifiers, [NewModifier::permanent("fx_mod")]);
         assert_eq!(husk.deposits, ["d_fx_gem"], "set_deposit after the roll");
         assert!(husk.ring, "has_ring = yes");
         assert_ne!(husk.kind, BodyKind::Asteroid);
         assert_eq!(husk.moons.len(), 1);
         let moon = &husk.moons[0];
         assert_eq!(
-            (moon.class.as_str(), moon.name.as_deref(), moon.ring),
+            (moon.class.as_str(), fixed_key(moon), moon.ring),
             ("pc_husk", Some("NAME_Husk_Moon"), false),
             "a list of one"
         );

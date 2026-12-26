@@ -1,11 +1,14 @@
 use super::Session;
-use crate::format::save::read::{body_specs, megastructures, pre_ftl, ring_world_clearing};
+use crate::format::save::read::{
+    body_specs, keep_system, megastructures, pre_ftl, ring_world_clearing,
+};
 use crate::format::save::write::bodies::{copy_bodies, move_planet};
 use crate::format::save::write::map::{add_system, add_systems, wormhole_pair};
 use crate::format::save::write::megastructures::{add_megastructure, add_ring_world};
 use crate::format::save::{alloc, event_targets, site};
 use crate::message::Message;
-use crate::ops::{LaneEnd, NewBody, NewRingWorld, Op, OpError, SystemAdd};
+use crate::ops::{LaneEnd, MegastructureDismantle, NewBody, NewRingWorld, Op, OpError, SystemAdd};
+use crate::saved_system::Kept;
 use crate::views::details::ConstructionSite;
 use crate::views::{OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, RingWorldClearing};
 
@@ -236,6 +239,14 @@ impl SaveQueries<'_> {
     /// around it or a moon that has one, a ring world segment, and a save before Stellaris 4.0.
     pub fn copy_bodies(&self, bodies: &[u32]) -> Result<Vec<NewBody>, OpError> {
         body_specs::copy(self.session, bodies)
+    }
+
+    /// Everything of system `system` an add can write again, as it stands with the unsaved edits,
+    /// and a count of what is left behind. The modifiers and deposits `gone` lists, which the
+    /// system's megastructures put on its bodies, are left off them; its variables are not read.
+    /// Refused when the body at the system's centre can't be written again.
+    pub fn keep_system(&self, system: u32, gone: &MegastructureDismantle) -> Result<Kept, OpError> {
+        keep_system::keep(self.session, system, gone)
     }
 
     /// The op that pastes `copies` into system `system`: one [`Op::AddBody`] per copy,

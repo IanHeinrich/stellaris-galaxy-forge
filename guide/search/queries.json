@@ -598,6 +598,8 @@
   {"q": "check a save", "expect": "reference/command-line#check-a-save"},
   {"q": "sgf apply", "expect": "reference/command-line#edit-files"},
   {"q": "sgf check", "expect": "reference/command-line#check-a-save"},
+  {"q": "save a system to a file", "expect": "reference/command-line#copy-a-system-to-another-save"},
+  {"q": "sgf save-system", "expect": "reference/command-line#copy-a-system-to-another-save"},
   {"q": "sgf restore", "expect": "reference/command-line#restore-a-backup"},
   {"q": "change pre-ftl age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},
   {"q": "pre-ftl age", "expect": "edit/empires#change-a-pre-ftl-civilisation-s-age"},

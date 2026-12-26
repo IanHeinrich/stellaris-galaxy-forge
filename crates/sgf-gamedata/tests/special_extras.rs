@@ -12,6 +12,7 @@ use sgf_gamedata::generate::summary::{Planting, PlantingKind, layout_summary};
 use sgf_gamedata::generate::{SystemAsk, special_op, systems_op};
 
 use common::generate::FILES;
+use common::layouts::fixed_key;
 use common::prepare::current;
 use common::{
     SPOT, hand_written, members, names, open_4_5, open_4_5_edited, sample_install, written,
@@ -72,7 +73,7 @@ fn without_extras_seddom_keeps_its_flags_and_leaves_its_anomaly() {
     let ariph = spec
         .planets
         .iter()
-        .find(|p| p.name.as_deref() == Some("NAME_Ariph"));
+        .find(|p| fixed_key(p) == Some("NAME_Ariph"));
     assert_eq!(
         ariph.expect("Ariph").flags,
         ["planet_Ariph", "suppress_archaeological_sites"]

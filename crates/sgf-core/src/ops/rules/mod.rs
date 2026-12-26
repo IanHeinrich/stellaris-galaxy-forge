@@ -176,7 +176,7 @@ pub(crate) fn open_quote(node: &Node, src: &[u8]) -> bool {
 /// Whether `text` can be written between quotes as it is. The game writes a quote as `\"`, but
 /// no name typed with one has been checked in the game, so a new name holds none.
 fn quotable(text: &str) -> bool {
-    !text.contains(['"', '\\', '\n', '\r'])
+    !text.contains(|c: char| matches!(c, '"' | '\\') || c.is_control())
 }
 
 /// A point about a system's centre as a description names it: `100 at 180°`.
