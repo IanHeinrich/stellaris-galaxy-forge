@@ -2,7 +2,7 @@ import type { MouseEvent } from "react";
 import type { ScriptRef } from "../../../../../generated/ScriptRef";
 import { fileName } from "../../../../../lib/paths";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { OpenButton } from "../../../../OpenButton";
 import { showInFolder } from "../../../../openGameFile";
 

@@ -1,6 +1,6 @@
 import type { LeaderTraitView } from "../../../../generated/LeaderTraitView";
 import { traitWords } from "../../../../lib/leaders/leaderTraits";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import type { CardItem } from "../../HoverCard";
 import { PickedCardRow } from "../picker/PickedCardRow";
 import { PickedRow, type PickedLine } from "../picker/PickedRow";

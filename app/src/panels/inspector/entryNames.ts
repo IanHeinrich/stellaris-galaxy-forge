@@ -10,9 +10,9 @@ import { useDetailsStore } from "../../store/detailsStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import type { EntityRef, Entry } from "../../store/inspectorStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { lastAnswer, usePageStore } from "../../store/pages/pageStore";
-import { useShownRegistry } from "../../store/registryReads";
+import { useShownRegistry } from "../../store/gameData/registryReads";
 import { useSceneStore } from "../../store/sceneStore";
 
 /** The first `find` answers with, over every system whose details are read. */

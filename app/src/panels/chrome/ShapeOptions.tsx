@@ -57,11 +57,11 @@ import { iconTitle, TOOL_OPTIONS } from "../../lib/toolCopy";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 
-import { placePendingShape } from "../../store/shapeEdits";
-import { needsStarClasses, shapeRefusal, useShapePreview } from "../../store/shapePreview";
-import { COUNT_RANGE, rememberedFor, SHAPE_SIZE_MIN } from "../../store/toolStore.shape";
+import { placePendingShape } from "../../store/editor/shapeEdits";
+import { needsStarClasses, shapeRefusal, useShapePreview } from "../../store/editor/shapePreview";
+import { COUNT_RANGE, rememberedFor, SHAPE_SIZE_MIN } from "../../store/editor/toolStore.shape";
 import {
   SPACING_RANGE,
   sliderOfSpacing,
@@ -82,6 +82,7 @@ import {
 } from "./toolFields";
 import { StarsRow } from "./ShapeStars";
 import "./chrome.css";
+import "./tools/tools.css";
 
 /** What the Small chip sets, as a fraction of the galaxy's radius. */
 const SMALL_FRACTION = 0.1;

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../store/brushEdits", { spy: true });
-vi.mock("../../store/editorEdits", { spy: true });
+vi.mock("../../store/editor/brushEdits", { spy: true });
+vi.mock("../../store/editor/editorEdits", { spy: true });
 import { name, systemNode } from "../../test/builders";
 import { stubModalDialog } from "../../test/canvas";
 import { until } from "../../test/wait";
@@ -9,8 +9,8 @@ import { until } from "../../test/wait";
 import type { Nebula } from "../../generated/Nebula";
 import { DEFAULT_LAYERS } from "../../lib/visual/layerIds";
 import { ACCENT_COLOR, REFUSED_COLOR } from "../../lib/visual/style";
-import { applyOp } from "../../store/editorEdits";
-import { cutLanes } from "../../store/brushEdits";
+import { applyOp } from "../../store/editor/editorEdits";
+import { cutLanes } from "../../store/editor/brushEdits";
 import { run } from "../../store/commands";
 import { useEditorStore } from "../../store/editorStore";
 import { OPEN_RESULT } from "../../store/fixture";

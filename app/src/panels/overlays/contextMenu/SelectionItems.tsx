@@ -15,8 +15,8 @@ import {
   cutLanesBetweenSelected,
   isolateSelected,
   resetSelectedLaneLengths,
-} from "../../../store/laneEdits";
-import { useT } from "../../../store/languageStore";
+} from "../../../store/editor/laneEdits";
+import { useT } from "../../../store/app/languageStore";
 import {
   ArrangeButton,
   CountedButton,

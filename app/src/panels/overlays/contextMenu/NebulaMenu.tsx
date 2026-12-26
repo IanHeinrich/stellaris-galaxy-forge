@@ -1,7 +1,7 @@
 import { useEditorStore } from "../../../store/editorStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
-import { removeNebula } from "../../../store/nebulaEdits";
+import { removeNebula } from "../../../store/editor/nebulaEdits";
 import { focusNebulaRadius, nebulaLabel } from "../../nebula";
 import { MenuFrame, type Frame } from "./MenuFrame";
 import { MenuItem } from "./MenuItem";

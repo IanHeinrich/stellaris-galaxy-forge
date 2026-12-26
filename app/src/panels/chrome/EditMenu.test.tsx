@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../store/removalEdits", { spy: true });
+vi.mock("../../store/editor/removalEdits", { spy: true });
 import { historyEntry as entry } from "../../test/builders";
 import { menuItem } from "../../test/elements";
 
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import { deleteSelection } from "../../store/removalEdits";
+import { deleteSelection } from "../../store/editor/removalEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";

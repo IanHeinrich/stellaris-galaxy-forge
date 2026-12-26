@@ -1,36 +1,36 @@
-import { useAmbientObjectAddStore } from "./ambientObjectAdd";
-import { useAnomalyPickerStore } from "./anomalyPickerStore";
-import { useCivicPickerStore } from "./civicPickerStore";
-import { useDamagedSaveStore } from "./damagedSaveStore";
-import { useDepositPickerStore } from "./depositPickerStore";
-import { useDigSitePickerStore } from "./digSitePickerStore";
-import { forgetReclassify } from "./editorEdits";
-import { useFeZoneFitStore } from "./feZoneEdits";
-import { useFlagPickerStore } from "./flagPickerStore";
-import { useEmpirePrecursorStore } from "./empirePrecursorStore";
-import { useEthicPickerStore } from "./ethicPickerStore";
-import { useGeneratorStore } from "./generatorStore";
-import { useHeightPreviewStore } from "./heightPreviewStore";
+import { useAmbientObjectAddStore } from "./megastructures/ambientObjectAdd";
+import { useAnomalyPickerStore } from "./bodies/anomalyPickerStore";
+import { useCivicPickerStore } from "./empires/civicPickerStore";
+import { useDamagedSaveStore } from "./file/damagedSaveStore";
+import { useDepositPickerStore } from "./bodies/depositPickerStore";
+import { useDigSitePickerStore } from "./bodies/digSitePickerStore";
+import { forgetReclassify } from "./editor/editorEdits";
+import { useFeZoneFitStore } from "./editor/feZoneEdits";
+import { useFlagPickerStore } from "./pickers/flagPickerStore";
+import { useEmpirePrecursorStore } from "./empires/empirePrecursorStore";
+import { useEthicPickerStore } from "./empires/ethicPickerStore";
+import { useGeneratorStore } from "./gameData/generatorStore";
+import { useHeightPreviewStore } from "./editor/heightPreviewStore";
 import { forgetPlanetOpens } from "./inspectorStore";
-import { useKnownProblemsStore } from "./knownProblemsStore";
-import { useMegastructureAddStore } from "./megastructureAdd";
-import { useModifierPickerStore } from "./modifierPickerStore";
-import { useOpCheckStore } from "./opCheckStore";
-import { useLeaderEditsStore } from "./leaderEdits";
-import { useLeaderPickerStore } from "./leaderPickerStore";
+import { useKnownProblemsStore } from "./file/knownProblemsStore";
+import { useMegastructureAddStore } from "./megastructures/megastructureAdd";
+import { useModifierPickerStore } from "./bodies/modifierPickerStore";
+import { useOpCheckStore } from "./app/opCheckStore";
+import { useLeaderEditsStore } from "./leaders/leaderEdits";
+import { useLeaderPickerStore } from "./leaders/leaderPickerStore";
 import { usePageStore } from "./pages/pageStore";
-import { usePlanetMoveStore } from "./planetMoveStore";
-import { useResourcePickerStore } from "./resourcePickerStore";
+import { usePlanetMoveStore } from "./bodies/planetMoveStore";
+import { useResourcePickerStore } from "./empires/resourcePickerStore";
 import { useSceneStore } from "./sceneStore";
-import { useSpecialPickerStore } from "./specialPickerStore";
-import { useStarBuilderStore } from "./starBuilderStore";
-import { useStarPickerStore } from "./starPickerStore";
+import { useSpecialPickerStore } from "./pickers/specialPickerStore";
+import { useStarBuilderStore } from "./pickers/starBuilderStore";
+import { useStarPickerStore } from "./pickers/starPickerStore";
 import {
   forgetShownSystemModifiers,
   useSystemModifierPickerStore,
-} from "./systemModifierPickerStore";
-import { useSpeciesTraitPickerStore, useTraitPickerStore } from "./traitPickerStore";
-import { useUnfamiliarSaveStore } from "./unfamiliarSaveStore";
+} from "./pickers/systemModifierPickerStore";
+import { useSpeciesTraitPickerStore, useTraitPickerStore } from "./leaders/traitPickerStore";
+import { useUnfamiliarSaveStore } from "./file/unfamiliarSaveStore";
 
 /** The pages' pickers: what each read and where each is open. */
 export const PICKERS: readonly (() => void)[] = [

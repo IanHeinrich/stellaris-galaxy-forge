@@ -17,8 +17,8 @@ import {
 } from "../../../../lib/details/picker";
 import { wordingText, type MessageKey } from "../../../../lib/i18n";
 import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
-import { useT } from "../../../../store/languageStore";
-import type { PickerState } from "../../../../store/pickerSlice";
+import { useT } from "../../../../store/app/languageStore";
+import type { PickerState } from "../../../../store/pickers/pickerSlice";
 import { listStep } from "../../../gridKeys";
 import { ENTER, ESCAPE } from "../../../keys";
 import { scrollParents } from "../../../scrollParents";

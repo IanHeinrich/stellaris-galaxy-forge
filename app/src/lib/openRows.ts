@@ -9,7 +9,7 @@ import type { ScenarioSource } from "../generated/ScenarioSource";
 import type { DocumentKind } from "../generated/DocumentKind";
 import type { Setting } from "../generated/Setting";
 import type { OpenMode } from "../store/fileSessionStore";
-import type { RecentDoc } from "../store/recentsStore";
+import type { RecentDoc } from "../store/file/recentsStore";
 import { msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { displayName, readableKey, type Names } from "./names";
 import { scenarioForPaint } from "./scenario/paint";

@@ -106,8 +106,8 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "app/src/panels/chrome/chrome.css",
-        1300,
-        "To be split: the styles of the tool options, the layers and the notices each move to a sheet of their own.",
+        900,
+        "To be split: the styles of the layers and the notices each move to a sheet of their own.",
     ),
     ("app/src/panels/file/OpenDetails.tsx", 600, FIRST_DAY),
     (
@@ -140,10 +140,11 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         1200,
         "To be split: the script colours, the game's text colours and the field styles move out.",
     ),
+    ("app/src/store/editor/symmetricEdits.ts", 600, FIRST_DAY),
     (
-        "app/src/store/",
-        120,
-        "To be split by subject into folders, leaving at the root the stores that every layer reads.",
+        "app/src/store/editor/toolStore.shape.ts",
+        900,
+        "To be split: reading the remembered settings can move to lib/shapes, leaving the tool's slice.",
     ),
     (
         "app/src/store/fileSessionStore.ts",
@@ -157,12 +158,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "The page stack and a table of what each kind of page does; the table can move out.",
     ),
     ("app/src/store/mapChromeStore.ts", 600, FIRST_DAY),
-    ("app/src/store/symmetricEdits.ts", 600, FIRST_DAY),
-    (
-        "app/src/store/toolStore.shape.ts",
-        900,
-        "To be split: reading the remembered settings can move to lib/shapes, leaving the tool's slice.",
-    ),
     (
         "crates/sgf-cli/src/cli.rs",
         600,

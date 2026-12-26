@@ -12,7 +12,7 @@ import {
   withIssues,
   wording,
 } from "./sessionFixture";
-import { useRecentsStore } from "./recentsStore";
+import { useRecentsStore } from "./file/recentsStore";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { detail } from "../test/builders";

@@ -1,5 +1,5 @@
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { moveNebula, setNebulaRadius } from "../../store/nebulaEdits";
+import { moveNebula, setNebulaRadius } from "../../store/editor/nebulaEdits";
 import type { Camera } from "../Camera";
 import { nebulaPreview, type NebulaGeometry, type NebulaPreview } from "../nebulaPreview";
 import { SettlingPreview } from "./settlingPreview";

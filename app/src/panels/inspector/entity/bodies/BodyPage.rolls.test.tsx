@@ -13,7 +13,7 @@ import { hintOf } from "../../../../test/hints";
 import { mockedIpc } from "../../../../test/ipc";
 import { classRowsOf } from "../../../../test/poolRows";
 import { rolledBody, systemRoll } from "../../../../test/rolls";
-import { useNameFormatsStore } from "../../../../store/nameFormatsStore";
+import { useNameFormatsStore } from "../../../../store/gameData/nameFormatsStore";
 import { bodyLayout } from "../../../../test/builders";
 import { bodySpawn, systemSpawn } from "../../../../test/spawn";
 import {

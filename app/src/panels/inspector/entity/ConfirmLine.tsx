@@ -1,4 +1,4 @@
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 
 /** What the game will take away for an edit waiting on the user, and the buttons that make it or drop it. */
 export function ConfirmLine({

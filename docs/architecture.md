@@ -224,7 +224,7 @@ layer imports only from the layers below it. `lib/README.md` and
 | `map/layers/` | The galaxy map's layers, one file each. `highlights/` has the brush, drag and symmetry overlays |
 | `map/picking/` | What lies under the pointer |
 | `map/system/` | The system view. `sources.ts` reads one `SceneSubject` (the system's details, roll, node and neighbours) for either kind of document, and `context.ts` turns it into what the layers draw. `picking.ts` names what lies under the pointer as one `SceneTarget`. `bodyDrag.ts` and `drags.ts` hold the drags. `camera.ts` fits the view to the system. `structures.ts` and `structureKinds.ts` say what a megastructure or a starbase is drawn from and what a click, a menu and a drag do with it. `layers/` has bodies, structures, orbits, belts, labels, radii, exits, handles, locks, wormholes, nebula, the highlight and the rolled placeholders |
-| `store/` | Zustand stores and the functions that send edits. Every edit runs through the queue in `store/editorEdits.ts`. `store/README.md` says which file holds what |
+| `store/` | Zustand stores and the functions that send edits. Every edit runs through the queue in `store/editor/editorEdits.ts`. `store/README.md` says which file holds what |
 | `lib/` | Pure helpers over the generated types: `geometry/`, `brush/`, `placement/`, `shapes/`, `i18n/`, `scenario/`, `megastructures/`, `empires/`, `leaders/`, `initializer/`, `details/`, `visual/`, `keys.ts`. `lib/README.md` says what each holds |
 | `api/` | One function per Tauri command, one file per module of `src-tauri/src/commands`, all re-exported by `ipc.ts`. They call the shell through `invoke.ts`, which logs what fails |
 | `generated/` | ts-rs output, `constants.ts` and `shell.ts`. `cargo test --workspace` rewrites it, so don't edit it by hand |
@@ -419,7 +419,7 @@ turns off. Undo and redo never ask. A debug build downloads nothing; set
 The app lists what holds for the open document in a notice, from
 `knownProblemsStore`. No control knows its op: a refusal and an
 `EditResult` hold the known problem, and the edit queue in
-`store/editorEdits.ts` shows it in a dialog. Before a save,
+`store/editor/editorEdits.ts` shows it in a dialog. Before a save,
 `Session::turned_off_edits` says which edits made since the last one are
 off now.
 
@@ -512,7 +512,7 @@ wrote for the mod.
 
 In the app, `lib/scenario/paint.ts` decides whether a document is a Paint one. It
 goes by the file's content, the choice made when the file was created,
-and where the file is. `store/paintModStore.ts` holds the standing
+and where the file is. `store/file/paintModStore.ts` holds the standing
 choice and the mod's install state. `sgf-gamedata` finds the mod itself
 (`install/mods.rs`).
 

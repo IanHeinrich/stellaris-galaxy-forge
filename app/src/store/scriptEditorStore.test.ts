@@ -7,7 +7,7 @@ import * as ipc from "../api/ipc";
 import type { EditorChoices } from "../generated/EditorChoices";
 import { useFileSessionStore } from "./fileSessionStore";
 import { openLabel } from "../lib/editorCopy";
-import { PREF_KEYS } from "./prefKeys";
+import { PREF_KEYS } from "./app/prefKeys";
 import {
   openInEditor,
   rememberedName,

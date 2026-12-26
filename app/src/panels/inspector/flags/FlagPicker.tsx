@@ -23,14 +23,14 @@ import {
   nameRefusal,
   useFlagPickerStore,
   type FlagPickTarget,
-} from "../../../store/flagPickerStore";
+} from "../../../store/pickers/flagPickerStore";
 import { flagKey, useFlagStore } from "../../../store/flagStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useOpCheck } from "../../useOpCheck";
 import type { CardItem } from "../HoverCard";
 import type { PickerItem } from "../entity/picker/PickerMenu";
 import type { PickerKind, PickerRead } from "../entity/picker/EntityPicker";
-import { useTextMemo } from "../../../store/languageStore";
+import { useTextMemo } from "../../../store/app/languageStore";
 
 /** How long the search rests on a name before the core is asked whether it takes it. */
 const CHECK_DELAY_MS = 150;

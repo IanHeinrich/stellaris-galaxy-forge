@@ -1,8 +1,8 @@
 import type { Op } from "../../../generated/Op";
 import type { SystemNode } from "../../../generated/SystemNode";
 import { useCanEdit } from "../../../store/fileSessionStore";
-import { useT } from "../../../store/languageStore";
-import { giveSystem } from "../../../store/systemHandover";
+import { useT } from "../../../store/app/languageStore";
+import { giveSystem } from "../../../store/empires/systemHandover";
 import { EditBlock } from "../../EditField";
 import { useOpCheck } from "../../useOpCheck";
 import { EmpireField } from "../EmpireField";

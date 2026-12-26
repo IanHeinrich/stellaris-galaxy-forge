@@ -10,7 +10,7 @@ import type { BugReportFile } from "../../generated/BugReportFile";
 import type { BugReportOutcome } from "../../generated/BugReportOutcome";
 import type { BugReportPhase } from "../../generated/BugReportPhase";
 import { BUG_REPORTS_URL } from "../../generated/shell";
-import { useBugReportStore } from "../../store/bugReportStore";
+import { useBugReportStore } from "../../store/app/bugReportStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { OPEN_RESULT } from "../../store/fixture";
 import { armSession, resetStores } from "../../store/storeFixture";

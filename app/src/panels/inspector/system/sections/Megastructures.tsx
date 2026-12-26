@@ -18,7 +18,7 @@ import { useCountryName } from "../../../../store/browserRows";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { useOpenEntity } from "../../entity/useEntity";
 import { Chip, Icon, OriginMark } from "../../../parts";
 import { DrillRow, Empty, FocusButton, MoreButton, Section, Swatch } from "../../parts";

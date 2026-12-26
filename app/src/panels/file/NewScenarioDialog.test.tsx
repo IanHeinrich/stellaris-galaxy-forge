@@ -7,8 +7,8 @@ import { stubPrefs } from "../../test/prefs";
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useLayoutStore } from "../../store/layoutStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { PAINT_CHECK } from "../../lib/scenario/paintCopy";
 import { NewScenarioDialog, RouteCards, RouteHelp, ScenarioFrame } from "./NewScenarioDialog";
 import { t } from "../../lib/i18n";

@@ -6,14 +6,14 @@ import { ADD_MEGASTRUCTURE_HERE_LABEL } from "../../../lib/megastructures/megast
 import { snapBody, snapLabel } from "../../../lib/megastructures/megastructureMoves";
 import { megastructurePageNeeds, originOf } from "../../../lib/megastructures/placedRows";
 import { backToGalaxy } from "../../../store/commands";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { megastructureEntry, useInspectorStore } from "../../../store/inspectorStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { useSceneStore } from "../../../store/sceneStore";
-import { applyGeometry, useSystemGeometry } from "../../../store/systemGeometry";
+import { applyGeometry, useSystemGeometry } from "../../../store/galaxy/systemGeometry";
 import { useSystemBodyNames } from "../../useBodyName";
 import { AddMegastructureItem, BodyMegastructureItem } from "./AddMegastructureItem";
 import { DeleteItem } from "./DeleteItem";

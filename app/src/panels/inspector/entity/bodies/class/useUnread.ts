@@ -1,7 +1,7 @@
 import type { MessageKey } from "../../../../../lib/i18n";
 import type { Read } from "../../../../../lib/read";
 import { hasGameData, useGameDataStore } from "../../../../../store/gameDataStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 
 /**
  * Why a field picking from the list `read` can't be used: `needsGameData` without any, `reading`

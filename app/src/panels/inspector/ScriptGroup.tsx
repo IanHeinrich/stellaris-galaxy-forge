@@ -9,7 +9,7 @@ import {
   SCRIPT_HINT,
   SCRIPT_TITLE,
 } from "../../lib/details/spawnFacts";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { ScriptSnippet, type SnippetSource } from "../ScriptSnippet";
 import { Group } from "./parts";
 

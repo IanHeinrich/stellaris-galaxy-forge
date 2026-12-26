@@ -6,7 +6,7 @@ import { mockedIpc } from "../test/ipc";
 import { resizeBrush, resizeNebula, run } from "./commands";
 import { session } from "./sessionFixture";
 import { armSession, resetStores } from "./storeFixture";
-import { PREF_KEYS } from "./prefKeys";
+import { PREF_KEYS } from "./app/prefKeys";
 import {
   SPACING_RANGE,
   SPACING_SLIDER_MAX,

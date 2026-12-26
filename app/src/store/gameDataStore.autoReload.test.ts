@@ -27,10 +27,10 @@ import { flush } from "../test/flush";
 import { until } from "../test/wait";
 import { detail } from "../test/builders";
 import { ready as readyRead, WAITING } from "../lib/read";
-import { registry } from "./registryReads";
+import { registry } from "./gameData/registryReads";
 import { modifierChoice } from "./fixtures/planet";
-import { useGeneratorStore } from "./generatorStore";
-import { useEmpirePrecursorStore } from "./empirePrecursorStore";
+import { useGeneratorStore } from "./gameData/generatorStore";
+import { useEmpirePrecursorStore } from "./empires/empirePrecursorStore";
 
 beforeEach(armGameData);
 afterEach(releaseGameData);

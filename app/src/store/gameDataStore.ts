@@ -28,19 +28,19 @@ import {
   startLoad,
   type GameDataPart,
   type Problem,
-} from "./gameDataStore.changes";
-import { documentActions, NO_DOCUMENT } from "./gameDataStore.document";
+} from "./gameData/gameDataStore.changes";
+import { documentActions, NO_DOCUMENT } from "./gameData/gameDataStore.document";
 import {
   forgetNames,
   forgetTexts,
   nameActions,
   staleNamesIn,
   staleTextsIn,
-} from "./gameDataStore.names";
-import { PREF_KEYS } from "./prefKeys";
-import { useLanguageStore } from "./languageStore";
+} from "./gameData/gameDataStore.names";
+import { PREF_KEYS } from "./app/prefKeys";
+import { useLanguageStore } from "./app/languageStore";
 import { keyedReads, latest } from "./reads";
-import { pathPref, prefField } from "./prefs";
+import { pathPref, prefField } from "./app/prefs";
 import type { MessageRef } from "../lib/i18n";
 import { failed, WAITING } from "../lib/read";
 import {
@@ -50,7 +50,7 @@ import {
   type FirstUse,
   type FirstUseRegistries,
   type LoadedRegistries,
-} from "./gameDataStore.registries";
+} from "./gameData/gameDataStore.registries";
 
 export type GameDataStatus = "idle" | "loading" | "ready" | "error";
 

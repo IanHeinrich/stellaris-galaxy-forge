@@ -1,6 +1,6 @@
 import type { ScenarioListing } from "../../generated/ScenarioListing";
 import { scenarioForPaint } from "../../lib/scenario/paint";
-import { usePaintModStore } from "../../store/paintModStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 
 /** Whether the scenario file at `path` is for Paint a Galaxy, by `listings` and the mod's folder. */
 export function useForPaint(

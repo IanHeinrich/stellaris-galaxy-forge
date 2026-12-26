@@ -15,9 +15,9 @@ import { until } from "../test/wait";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
 import { armGameData, listeners, loadGameData, releaseGameData, SUMMARY } from "./gameDataFixture";
-import { useOpenScreenStore } from "./openScreenStore";
-import { listed } from "./openScreenStore.fixture";
-import { usePaintModStore } from "./paintModStore";
+import { useOpenScreenStore } from "./file/openScreenStore";
+import { listed } from "./file/openScreenStore.fixture";
+import { usePaintModStore } from "./file/paintModStore";
 import { detail } from "../test/builders";
 
 const MOVED = "E:/Paradox/Stellaris";

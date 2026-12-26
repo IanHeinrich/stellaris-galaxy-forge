@@ -6,9 +6,9 @@ import {
   systemModifierTarget,
 } from "../../../../../lib/details/systemModifiers";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
-import { useT } from "../../../../../store/languageStore";
-import { usePlanetDataStore } from "../../../../../store/planetDataStore";
-import { removeSystemModifier } from "../../../../../store/systemModifierPickerStore";
+import { useT } from "../../../../../store/app/languageStore";
+import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
+import { removeSystemModifier } from "../../../../../store/pickers/systemModifierPickerStore";
 import { OriginMark } from "../../../../parts";
 import { ModifierRowView } from "../../../entity/bodies/modifiers/ModifierRowView";
 import { SYSTEM_MODIFIER_PICKER } from "../../../entity/bodies/modifiers/ModifierPicker";

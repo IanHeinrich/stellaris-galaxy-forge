@@ -19,7 +19,7 @@ import { countryNode, editResult, OPEN_RESULT } from "../../../../store/fixture"
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
-import { useSpeciesTraitPickerStore } from "../../../../store/traitPickerStore";
+import { useSpeciesTraitPickerStore } from "../../../../store/leaders/traitPickerStore";
 import { speciesTraitView as trait, speciesView } from "../../../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../../../test/drawn";
 import { shown } from "../../../../test/elements";

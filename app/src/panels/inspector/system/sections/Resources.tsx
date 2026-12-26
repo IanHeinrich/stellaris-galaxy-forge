@@ -1,7 +1,7 @@
 import type { SystemDetails } from "../../../../generated/SystemDetails";
 import { resourceRows } from "../../../../lib/details/resources";
 import { useDetailsStore } from "../../../../store/detailsStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { Section } from "../../parts";
 import { Pills } from "./bodies";
 

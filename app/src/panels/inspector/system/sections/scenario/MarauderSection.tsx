@@ -12,12 +12,12 @@ import {
 import { useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import {
   addMarauderBases,
   removeMarauderClan,
   renumberMarauderClan,
-} from "../../../../../store/marauderEdits";
+} from "../../../../../store/editor/marauderEdits";
 import { richMessage } from "../../../../richMessage";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";

@@ -11,7 +11,7 @@ import {
   SYSTEM_DEFAULT,
 } from "../../lib/editorCopy";
 import { fileName } from "../../lib/paths";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import {
   useScriptEditorStore,
   type EditorChoice,

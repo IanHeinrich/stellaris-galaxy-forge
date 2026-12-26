@@ -6,7 +6,7 @@ import {
   modifierLine,
 } from "../../../../../lib/details/spawnFacts";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { Section } from "../../../parts";
 import { MODIFIER_PICKER } from "./ModifierPicker";
 import { ModifierRowView } from "./ModifierRowView";

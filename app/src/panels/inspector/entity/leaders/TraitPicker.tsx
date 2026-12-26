@@ -8,8 +8,8 @@ import {
   type TraitPickRow,
 } from "../../../../lib/leaders/leaderTraits";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useTextMemo } from "../../../../store/languageStore";
-import { useTraitPickerStore, type TraitTarget } from "../../../../store/traitPickerStore";
+import { useTextMemo } from "../../../../store/app/languageStore";
+import { useTraitPickerStore, type TraitTarget } from "../../../../store/leaders/traitPickerStore";
 import type { PickerItem } from "../picker/PickerMenu";
 import type { PickerKind, PickerWords } from "../picker/EntityPicker";
 import { TraitIcon } from "./TraitIcon";

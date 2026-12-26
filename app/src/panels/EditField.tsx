@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { typedNumber } from "../lib/text";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 import { IconPicker, PickerTrigger, type IconPickerItem } from "./IconPicker";
 import { useDraft } from "./useDraft";
 import "./panels.css";

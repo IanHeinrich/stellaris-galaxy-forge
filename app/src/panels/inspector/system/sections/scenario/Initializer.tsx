@@ -9,8 +9,8 @@ import {
 import { valueOf } from "../../../../../lib/read";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { useT, useTextMemo } from "../../../../../store/languageStore";
-import { requestRegistry, useShownRegistry } from "../../../../../store/registryReads";
+import { useT, useTextMemo } from "../../../../../store/app/languageStore";
+import { requestRegistry, useShownRegistry } from "../../../../../store/gameData/registryReads";
 import { useNamed } from "../../../../useNamed";
 import { Chip, FILTER_MIN, FilterField, Icon } from "../../../../parts";
 import { ReadLine } from "../../../../ReadLine";

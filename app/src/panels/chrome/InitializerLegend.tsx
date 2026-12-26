@@ -9,7 +9,7 @@ import {
 } from "../../lib/initializer/initializerLabels";
 import { valueOf } from "../../lib/read";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT, useTextMemo } from "../../store/languageStore";
+import { useT, useTextMemo } from "../../store/app/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { FilterField } from "../parts";
 import { ESCAPE } from "../keys";
@@ -18,7 +18,7 @@ import "./chrome.css";
 import type { Pressed } from "./layerState";
 import { EyeRow } from "./Menu";
 import { ReadLine } from "../ReadLine";
-import { requestRegistry } from "../../store/registryReads";
+import { requestRegistry } from "../../store/gameData/registryReads";
 import "../panels.css";
 
 /** What the legend flyout and the chevron that opens it are called. */

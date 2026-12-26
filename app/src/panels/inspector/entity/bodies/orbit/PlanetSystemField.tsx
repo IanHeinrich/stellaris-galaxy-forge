@@ -4,8 +4,8 @@ import type { PlanetMoveWarning } from "../../../../../generated/PlanetMoveWarni
 import { refusalLine, warningLine, warningLines } from "../../../../../lib/planetMove";
 import { messageText, type MessageKey } from "../../../../../lib/i18n";
 import { valueOf, type Read } from "../../../../../lib/read";
-import { useT } from "../../../../../store/languageStore";
-import { usePlanetMoveStore, usePlanetTargets } from "../../../../../store/planetMoveStore";
+import { useT } from "../../../../../store/app/languageStore";
+import { usePlanetMoveStore, usePlanetTargets } from "../../../../../store/bodies/planetMoveStore";
 import { ReadNote } from "../../../../ReadLine";
 import { useWarningNames } from "../../../../useCut";
 import { SystemChoiceRow } from "../../SystemChoiceRow";

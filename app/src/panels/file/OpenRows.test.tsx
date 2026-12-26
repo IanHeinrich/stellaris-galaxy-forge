@@ -5,8 +5,8 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: vi.fn(() => undefined) }));
 
 import { SCENARIO_FOR_PAINT, SCENARIO_PLAIN } from "../../lib/scenario/paintCopy";
-import { useOpenScreenStore } from "../../store/openScreenStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { useOpenScreenStore } from "../../store/file/openScreenStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import {
   campaignListing,
   latestRow,

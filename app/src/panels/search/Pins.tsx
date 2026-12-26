@@ -2,8 +2,8 @@ import type { MouseEvent, ReactNode } from "react";
 import type { MessageKey } from "../../lib/i18n";
 import { toCss } from "../../lib/visual/color";
 import { pinnedEntry, shownLabel, unpinLabel, type WatchEntry } from "../../lib/watchlist";
-import { useT } from "../../store/languageStore";
-import { useWatchlistStore } from "../../store/watchlistStore";
+import { useT } from "../../store/app/languageStore";
+import { useWatchlistStore } from "../../store/galaxy/watchlistStore";
 import { PinGlyph } from "./icons";
 
 export const PINNED_GROUP: MessageKey = "browser.pins.group";

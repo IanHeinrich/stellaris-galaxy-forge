@@ -1,6 +1,6 @@
 import { useInspectorStore, type EntityRef } from "../../store/inspectorStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { usePlanetMoveStore } from "../../store/planetMoveStore";
+import { usePlanetMoveStore } from "../../store/bodies/planetMoveStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { bindAll, follows, type Binding } from "../follows";
 import { SOURCE_FOLLOWS } from "./sources";

@@ -7,7 +7,7 @@ import { WATCH_COLOURS } from "../../lib/watchlist";
 import { toCss } from "../../lib/visual/color";
 import { OPEN_RESULT } from "../../store/fixture";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
-import { useWatchlistStore } from "../../store/watchlistStore";
+import { useWatchlistStore } from "../../store/galaxy/watchlistStore";
 import { t } from "../../lib/i18n";
 import { PALETTE_KEYS } from "../paletteKeys";
 import { Watchlist, WATCHLIST_EMPTY } from "./Watchlist";

@@ -2,13 +2,14 @@ import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
 import type { Symmetry } from "../../lib/geometry/symmetry";
 import { messageText } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useToolStore } from "../../store/toolStore";
 import { Glyph } from "../Glyph";
 import { HelpLink } from "../HelpLink";
 import { outsidePressRef } from "../useOutsidePress";
 import { choiceOf, MIRRORS, ROTATIONS, SYMMETRY_OFF, type SymmetryChoice } from "./symmetryChoices";
 import "./chrome.css";
+import "./tools/tools.css";
 
 function focusButton(from: HTMLElement): void {
   from.closest(".symmetry-control")?.querySelector<HTMLElement>(".symmetry-toggle")?.focus();

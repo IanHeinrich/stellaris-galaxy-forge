@@ -14,7 +14,7 @@ import {
   userDirShown,
 } from "../../lib/userDir";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { HelpLink } from "../HelpLink";
 import { FilterField } from "../parts";
 import { Twisty } from "../Twisty";

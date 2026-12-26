@@ -4,7 +4,7 @@ import { backToGalaxy } from "../../../store/commands";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { fleetEntry, useInspectorStore } from "../../../store/inspectorStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";
 import { useSceneStore } from "../../../store/sceneStore";
 import { FLEET_SYSTEM_FIELD } from "../../inspector/entity/megastructures/FleetEdits";

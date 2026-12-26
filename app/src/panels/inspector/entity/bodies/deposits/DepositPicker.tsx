@@ -11,14 +11,14 @@ import {
 } from "../../../../../lib/details/depositPicker";
 import { chipLabel } from "../../../../../lib/details/picker";
 import { t } from "../../../../../lib/i18n";
-import { useDepositPickerStore } from "../../../../../store/depositPickerStore";
-import { usePlanetDataStore } from "../../../../../store/planetDataStore";
+import { useDepositPickerStore } from "../../../../../store/bodies/depositPickerStore";
+import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { Icon } from "../../../../parts";
 import { ConfirmLine } from "../../ConfirmLine";
 import type { PickerItem } from "../../picker/PickerMenu";
 import type { PickerKind } from "../../picker/EntityPicker";
 import { ResourceIcon } from "../../ResourceIcon";
-import { useTextMemo } from "../../../../../store/languageStore";
+import { useTextMemo } from "../../../../../store/app/languageStore";
 
 /** What the game will take away for adding the deposit type `key`, for the user to confirm. */
 export type DepositWarnings = (key: string) => readonly string[];

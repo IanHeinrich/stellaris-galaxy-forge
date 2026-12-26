@@ -8,7 +8,7 @@ vi.mock("../lib/visual/textures", async (importOriginal) => {
 
 import { useGameDataStore } from "./gameDataStore";
 import { armGameData, listeners, releaseGameData, SUMMARY } from "./gameDataFixture";
-import { useLanguageStore } from "./languageStore";
+import { useLanguageStore } from "./app/languageStore";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 

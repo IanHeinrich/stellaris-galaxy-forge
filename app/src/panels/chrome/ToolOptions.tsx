@@ -34,7 +34,7 @@ import {
   spacingOfSlider,
   useToolStore,
 } from "../../store/toolStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { HelpLink } from "../HelpLink";
 import { Select } from "../Select";
 import { FlagChoice } from "./FlagBrushOptions";
@@ -49,6 +49,7 @@ import {
   SliderOption,
 } from "./toolFields";
 import "./chrome.css";
+import "./tools/tools.css";
 import "../panels.css";
 
 /** The brush diameter as a slider and a number. */

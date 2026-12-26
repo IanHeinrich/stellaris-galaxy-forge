@@ -5,7 +5,7 @@ import { ListBox, type ListBoxProps } from "./ListBox";
 import "./browse.css";
 import { fallbackHighlight } from "./highlight";
 import type { Rect } from "../../lib/menuAim";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useBeside } from "./useBeside";
 import { useBrowserKeys } from "./useBrowserKeys";
 

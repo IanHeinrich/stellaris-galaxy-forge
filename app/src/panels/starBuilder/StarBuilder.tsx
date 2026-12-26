@@ -17,10 +17,10 @@ import {
 } from "../../lib/multiStar";
 import type { NewSystems } from "../../lib/specialPicks";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
-import { starsKey, useGeneratorStore } from "../../store/generatorStore";
-import { useSpecialPickerStore } from "../../store/specialPickerStore";
-import { builtStars, useStarBuilderStore } from "../../store/starBuilderStore";
+import { useT } from "../../store/app/languageStore";
+import { starsKey, useGeneratorStore } from "../../store/gameData/generatorStore";
+import { useSpecialPickerStore } from "../../store/pickers/specialPickerStore";
+import { builtStars, useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useBeside } from "../browseDialog/useBeside";
 import { Dialog, DialogFrame } from "../Dialog";
 import { useAddSystemPreview } from "../useAddSystemPreview";

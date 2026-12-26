@@ -6,9 +6,9 @@ import { ethicCost, governmentLabel, reasonLines } from "../../../../lib/empires
 import type { MessageKey } from "../../../../lib/i18n";
 import { valueOf } from "../../../../lib/read";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { removeCivic, removeEthic } from "../../../../store/governmentEdits";
-import type { GovernmentTarget } from "../../../../store/governmentPicker";
-import { useT } from "../../../../store/languageStore";
+import { removeCivic, removeEthic } from "../../../../store/empires/governmentEdits";
+import type { GovernmentTarget } from "../../../../store/empires/governmentPicker";
+import { useT } from "../../../../store/app/languageStore";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
 import { EditBlock, EditNote, EditRow } from "../../../EditField";
 import { ReadLine } from "../../../ReadLine";

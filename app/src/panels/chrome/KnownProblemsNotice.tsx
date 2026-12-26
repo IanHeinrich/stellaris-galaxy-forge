@@ -1,7 +1,11 @@
 import { groupCount, problemGroups } from "../../lib/knownProblems";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { listShown, uncheckedShown, useKnownProblemsStore } from "../../store/knownProblemsStore";
-import { useT } from "../../store/languageStore";
+import {
+  listShown,
+  uncheckedShown,
+  useKnownProblemsStore,
+} from "../../store/file/knownProblemsStore";
+import { useT } from "../../store/app/languageStore";
 import { NoticeBar } from "./NoticeBar";
 
 /**

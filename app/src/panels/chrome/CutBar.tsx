@@ -1,6 +1,6 @@
 import { shortcutLabel } from "../../lib/keys";
 import { copiedLabel, movingLabel } from "../../lib/planetMove";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { richMessage } from "../richMessage";
 import { useClipboard } from "../useCut";
 import "./chrome.css";

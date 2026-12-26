@@ -1,7 +1,7 @@
 import type { MessageKey } from "../lib/i18n";
 import { canEdit } from "../store/fileSessionStore";
 import { hasGameData, useGameDataStore } from "../store/gameDataStore";
-import { useInitializerBrowserStore } from "../store/initializerBrowserStore";
+import { useInitializerBrowserStore } from "../store/pickers/initializerBrowserStore";
 
 /** What an entry point says while the initializers cannot be read. */
 export const INITIALIZERS_NEED_GAME_DATA: MessageKey = "fields.initializers.needs_game_data";

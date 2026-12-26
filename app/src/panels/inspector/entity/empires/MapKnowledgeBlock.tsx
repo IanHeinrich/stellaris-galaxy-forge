@@ -1,7 +1,7 @@
 import { useCanEdit } from "../../../../store/fileSessionStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
-import { revealGalaxy, surveyGalaxy } from "../../../../store/surveys";
+import { revealGalaxy, surveyGalaxy } from "../../../../store/empires/surveys";
 import { CountedButton } from "../../../BulkActions";
 import { EditBlock, EditRow } from "../../../EditField";
 import { KnowledgeNote } from "../KnowledgeNote";

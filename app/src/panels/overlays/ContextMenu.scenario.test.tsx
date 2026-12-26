@@ -15,7 +15,7 @@ import {
   MAIN_STAR_ONLY,
   ROLLED_BODY_REFUSAL,
 } from "../../lib/megastructures/megastructureCopy";
-import { useAmbientObjectAddStore } from "../../store/ambientObjectAdd";
+import { useAmbientObjectAddStore } from "../../store/megastructures/ambientObjectAdd";
 import { bindStores } from "../../store/bindStores";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import {
@@ -28,7 +28,7 @@ import {
 import { useGameDataStore } from "../../store/gameDataStore";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { armSession, resetStores } from "../../store/storeFixture";
 import {
   megastructureSummary,

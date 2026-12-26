@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import { useKnownProblemsStore } from "../../store/knownProblemsStore";
+import { useKnownProblemsStore } from "../../store/file/knownProblemsStore";
 import { resetStores } from "../../store/storeFixture";
 import { knownProblem } from "../../test/builders";
 import { buttonIn, shown } from "../../test/elements";

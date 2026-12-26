@@ -1,5 +1,5 @@
 import { keyWords } from "../../../../../lib/text";
-import { usePlanetDataStore } from "../../../../../store/planetDataStore";
+import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 
 /** A planet feature's name, as its game data gives it. */
 export function useFeatureNamer(): (key: string) => string {

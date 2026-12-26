@@ -7,7 +7,7 @@ vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 
 import type { PlanetMoveTargets } from "../../../../../generated/PlanetMoveTargets";
 import { bindStores } from "../../../../../store/bindStores";
-import { applyOp } from "../../../../../store/editorEdits";
+import { applyOp } from "../../../../../store/editor/editorEdits";
 import { editResult, planetPage } from "../../../../../store/fixture";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
 import { SAVE_CAPABILITIES } from "../../../../../lib/capabilities";

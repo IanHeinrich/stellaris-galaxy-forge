@@ -21,7 +21,7 @@ import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { leaderEntry, useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
-import { useTraitPickerStore } from "../../../../store/traitPickerStore";
+import { useTraitPickerStore } from "../../../../store/leaders/traitPickerStore";
 import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
 import {
   gameDataSummary,

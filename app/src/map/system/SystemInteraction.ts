@@ -14,7 +14,7 @@ import {
   type MapTooltip,
   type MapTooltipLine,
 } from "../../store/mapChromeStore";
-import { noteScenePointer, planetsCanMove } from "../../store/planetMoveStore";
+import { noteScenePointer, planetsCanMove } from "../../store/bodies/planetMoveStore";
 import { canEnterSystem, useSceneStore } from "../../store/sceneStore";
 import type { Camera } from "../Camera";
 import type { InputKind } from "../interaction/MapIntent";

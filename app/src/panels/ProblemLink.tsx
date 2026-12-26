@@ -1,7 +1,7 @@
 import * as ipc from "../api/ipc";
 import type { KnownProblem } from "../generated/KnownProblem";
 import { reportFailure } from "../store/fileSessionStore";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 
 /** A link to the issue of the edit titled `title`; nothing for one without. */
 export function ProblemLink({ title, issue }: Pick<KnownProblem, "title" | "issue">) {

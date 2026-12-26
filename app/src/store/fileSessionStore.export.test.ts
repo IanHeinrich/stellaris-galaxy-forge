@@ -7,7 +7,7 @@ import { OPEN_RESULT, SCENARIO_RESULT, exportReport, saveResult } from "./fixtur
 import { edit, resetSession, session, withPaintMod } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
-import { usePaintModStore } from "./paintModStore";
+import { usePaintModStore } from "./file/paintModStore";
 import { detail } from "../test/builders";
 
 beforeEach(resetSession);

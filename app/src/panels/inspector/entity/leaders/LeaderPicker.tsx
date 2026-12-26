@@ -13,8 +13,11 @@ import {
 import { countryNameIn } from "../../../../store/browserRows";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useT, useTextMemo } from "../../../../store/languageStore";
-import { useLeaderPickerStore, type LeaderTarget } from "../../../../store/leaderPickerStore";
+import { useT, useTextMemo } from "../../../../store/app/languageStore";
+import {
+  useLeaderPickerStore,
+  type LeaderTarget,
+} from "../../../../store/leaders/leaderPickerStore";
 import { LeaderPickArt } from "./LeaderPickArt";
 import type { PickerButton, PickerItem, PickerPart } from "../picker/PickerMenu";
 import type { PickerKind } from "../picker/EntityPicker";

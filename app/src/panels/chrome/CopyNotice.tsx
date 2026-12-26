@@ -1,8 +1,8 @@
 import { replacedAt } from "../../lib/backups";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { restoreCopy } from "../../store/fileSessionStore.restore";
-import { savesHeld } from "../../store/fileSessionStore.saveGate";
-import { useT } from "../../store/languageStore";
+import { restoreCopy } from "../../store/file/fileSessionStore.restore";
+import { savesHeld } from "../../store/file/fileSessionStore.saveGate";
+import { useT } from "../../store/app/languageStore";
 import { NoticeBar } from "./NoticeBar";
 
 /** What the open document is while it is a copy of a backup. */

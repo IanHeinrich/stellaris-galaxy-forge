@@ -1,10 +1,10 @@
 import { Fragment } from "react";
 import type { GalaxySettings } from "../../../generated/GalaxySettings";
 import type { SettingRange } from "../../../generated/SettingRange";
-import { applyOp } from "../../../store/editorEdits";
+import { applyOp } from "../../../store/editor/editorEdits";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { EditBlock, EditNote, EditRow, PickerField, TextField } from "../../EditField";
 import { useNamed } from "../../useNamed";
 import { Section } from "../parts";

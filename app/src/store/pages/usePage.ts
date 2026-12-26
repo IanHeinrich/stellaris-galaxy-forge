@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import type { InitializerDefinition } from "../../generated/InitializerDefinition";
 import type { Read } from "../../lib/read";
 import { hasGameData, useGameDataStore } from "../gameDataStore";
-import { useT } from "../languageStore";
+import { useT } from "../app/languageStore";
 import type { AskOf, PageKind, ValueOf } from "./kinds";
 import { heldPage, readOf, usePageStore } from "./pageStore";
 

@@ -6,7 +6,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useEditorStore } from "../../store/editorStore";
 import { OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
-import { useLayoutStore } from "../../store/layoutStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { armSession, resetStores } from "../../store/storeFixture";

@@ -1,8 +1,8 @@
 import { isPaintTarget } from "../../lib/documentKinds";
 import { PAINT_NOTICE_WHY } from "../../lib/scenario/paintCopy";
 import { useFileSessionStore, usePaintLayer } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { useT } from "../../store/app/languageStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { NoticeBar } from "./NoticeBar";
 import { PaintModStatus } from "./PaintModStatus";
 

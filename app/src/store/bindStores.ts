@@ -31,7 +31,7 @@ import {
 } from "./follow/pages";
 import { followExportProfile, followPaintMod, followUserDir } from "./follow/paintMod";
 import { followPrepare } from "./follow/prepare";
-import { followModelPrewarm } from "./modelPrewarm";
+import { followModelPrewarm } from "./megastructures/modelPrewarm";
 
 let bound = false;
 

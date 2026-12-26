@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { LeaderData } from "../../../../lib/leaders/leaders";
 import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 
 /**
  * What the game data says of leaders. A component that reads it is drawn again as the names it

@@ -4,7 +4,7 @@ import { documentCapabilities, supports } from "../../lib/capabilities";
 import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { refKey, useInspectorStore } from "../../store/inspectorStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import {
   SECTION_SOURCES,

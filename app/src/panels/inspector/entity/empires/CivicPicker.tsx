@@ -7,9 +7,9 @@ import {
   type CivicPickRow,
 } from "../../../../lib/empires/government";
 import { t } from "../../../../lib/i18n";
-import { useCivicPickerStore } from "../../../../store/civicPickerStore";
-import type { GovernmentTarget } from "../../../../store/governmentPicker";
-import { useTextMemo } from "../../../../store/languageStore";
+import { useCivicPickerStore } from "../../../../store/empires/civicPickerStore";
+import type { GovernmentTarget } from "../../../../store/empires/governmentPicker";
+import { useTextMemo } from "../../../../store/app/languageStore";
 import { Icon } from "../../../parts";
 import { civicCard } from "./civicCard";
 import type { PickerItem } from "../picker/PickerMenu";

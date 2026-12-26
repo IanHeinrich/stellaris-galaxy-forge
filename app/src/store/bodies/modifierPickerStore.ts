@@ -1,0 +1,39 @@
+import { create } from "zustand";
+import type { ModifierChoice } from "../../generated/ModifierChoice";
+import {
+  addedModifierLine,
+  type ModifierChip,
+  type ModifierPickRow,
+} from "../../lib/details/modifierPicker";
+import { pickerSlice, stillOn, type PickerState } from "../pickers/pickerSlice";
+import { registry } from "../gameData/registryReads";
+
+/** The modifier picker on a planet's page, and how long its next add lasts. */
+export interface ModifierPickerState extends PickerState<ModifierChip, ModifierChoice> {
+  /** How many days the next add lasts; `null` for ever. */
+  days: number | null;
+  setDays(days: number | null): void;
+  /** Adds `row` to the open body for the days set, where its source can time one, and says so. */
+  add(row: ModifierPickRow): Promise<void>;
+}
+
+export const useModifierPickerStore = create<ModifierPickerState>((set, get) => ({
+  ...pickerSlice<ModifierChip, ModifierChoice>(set, get, {
+    keyOf: () => "",
+    read: () => registry("modifierChoices"),
+  }),
+  days: null,
+
+  setDays(days) {
+    set({ days });
+  },
+
+  async add(row) {
+    const target = get().target;
+    if (target === null) return;
+    const days = target.edits.timedModifiers ? get().days : null;
+    if ((await target.edits.addModifier(row.choice, days)) && stillOn(get(), target)) {
+      get().say(addedModifierLine(row, days));
+    }
+  },
+}));

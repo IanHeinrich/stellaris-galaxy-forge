@@ -11,8 +11,8 @@ import {
   offeredFiles,
   useBugReportStore,
   type BugReportStage,
-} from "../../store/bugReportStore";
-import { useT } from "../../store/languageStore";
+} from "../../store/app/bugReportStore";
+import { useT } from "../../store/app/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import { dropRepeat } from "../keys";
 import "./loading.css";

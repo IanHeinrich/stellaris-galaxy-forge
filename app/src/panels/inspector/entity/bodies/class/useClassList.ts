@@ -1,7 +1,7 @@
 import { classListOf, type ClassList } from "../../../../../lib/details/classList";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import type { BodyRead } from "../bodySources";
-import { useTextMemo } from "../../../../../store/languageStore";
+import { useTextMemo } from "../../../../../store/app/languageStore";
 import { useNamed } from "../../../../useNamed";
 
 /** The list of what body `read`'s class can be, as its Class row shows it; null where it has none. */

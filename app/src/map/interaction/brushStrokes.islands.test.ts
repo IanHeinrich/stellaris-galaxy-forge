@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../store/brushEdits", { spy: true });
+vi.mock("../../store/editor/brushEdits", { spy: true });
 
 // One seed for every stroke, so a stroke laid twice places the same systems.
 vi.mock("../../lib/random", async (actual) => ({
@@ -10,7 +10,7 @@ vi.mock("../../lib/random", async (actual) => ({
 
 import type { Pt } from "../../lib/geometry/pt";
 import type { BrushTool } from "../../lib/brush/brushTools";
-import { connectStroke, paintStroke } from "../../store/brushEdits";
+import { connectStroke, paintStroke } from "../../store/editor/brushEdits";
 import { openFixtureScenario } from "../../store/editorFixture";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useToolStore } from "../../store/toolStore";

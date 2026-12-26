@@ -10,8 +10,8 @@ import {
   SET_ALL,
   SIZE_LABEL,
 } from "../../lib/megastructures/ringWorldAdd";
-import { useT } from "../../store/languageStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useT } from "../../store/app/languageStore";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { RadioChoice } from "./RadioChoice";
 
 /**

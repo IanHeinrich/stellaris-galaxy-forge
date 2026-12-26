@@ -16,9 +16,9 @@ import {
 } from "../../lib/megastructures/ambientObjectAdd";
 import { mainStarPoint } from "../../lib/megastructures/ambientObjects";
 import { bindStores } from "../../store/bindStores";
-import { systemGeometry } from "../../store/systemGeometry";
+import { systemGeometry } from "../../store/galaxy/systemGeometry";
 import { escaped } from "../../test/elements";
-import { useAmbientObjectAddStore } from "../../store/ambientObjectAdd";
+import { useAmbientObjectAddStore } from "../../store/megastructures/ambientObjectAdd";
 import { SCENARIO_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { armSession, resetStores } from "../../store/storeFixture";

@@ -13,10 +13,10 @@ import {
   weightedDescription,
   weightedScript,
 } from "../../../../../lib/scenario/paint";
-import { setSeat } from "../../../../../store/editorEdits";
+import { setSeat } from "../../../../../store/editor/editorEdits";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { openLocalClusterWorkshop, openReservedSpawnsWorkshop } from "../../../../paintMod";
 import { richMessage } from "../../../../richMessage";
 

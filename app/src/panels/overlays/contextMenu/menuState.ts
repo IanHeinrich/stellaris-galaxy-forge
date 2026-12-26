@@ -4,7 +4,7 @@ import { linkChange, type LinkChange } from "../../../lib/scenario/feLinks";
 import type { Side } from "../../../lib/menuAim";
 import { useSystemNames } from "../../../store/browserRows";
 import { useEditorStore } from "../../../store/editorStore";
-import { linkToFeZone, unlinkFromFeZone } from "../../../store/feZoneEdits";
+import { linkToFeZone, unlinkFromFeZone } from "../../../store/editor/feZoneEdits";
 import { useCanEdit, usePaintLayer } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 

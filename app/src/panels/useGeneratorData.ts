@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { bothRead, valueOf } from "../lib/read";
 import { hasGameData, useGameDataStore, useLoadedNow } from "../store/gameDataStore";
-import { starClassPicks, useGeneratorStore } from "../store/generatorStore";
-import { requestRegistry, useRegistry } from "../store/registryReads";
+import { starClassPicks, useGeneratorStore } from "../store/gameData/generatorStore";
+import { requestRegistry, useRegistry } from "../store/gameData/registryReads";
 import { useStarClassLabel } from "./useStarClassLabel";
 
 /** Asks for whichever of the star classes and the picks couldn't be read. */

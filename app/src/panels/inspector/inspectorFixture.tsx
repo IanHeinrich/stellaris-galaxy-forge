@@ -14,7 +14,7 @@ import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useInspectorStore, type Entry } from "../../store/inspectorStore";
-import { usePlanetDataStore } from "../../store/planetDataStore";
+import { usePlanetDataStore } from "../../store/bodies/planetDataStore";
 import { armSession, resetStores as resetEveryStore } from "../../store/storeFixture";
 import {
   detailOf,

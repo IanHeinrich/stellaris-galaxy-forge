@@ -16,7 +16,7 @@ import {
   type Across,
   type Down,
 } from "./iconPickerPlace";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 import { listStep } from "./gridKeys";
 import { activeRow, hasFilter, iconPickerRows } from "./iconPickerRows";
 import { ENTER, ESCAPE, SPACE } from "./keys";

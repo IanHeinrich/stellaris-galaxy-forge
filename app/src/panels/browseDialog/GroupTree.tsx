@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { listStep } from "../gridKeys";
 
 /** One group a browser lists down its left edge, with how many entries it holds. */

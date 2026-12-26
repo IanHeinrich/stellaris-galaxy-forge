@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { planetEditAdapterFor } from "../../../../../store/planetEditAdapter";
+import { planetEditAdapterFor } from "../../../../../store/bodies/planetEditAdapter";
 import { planetSummary } from "../../../../../test/builders";
 import { OrbitLineBlock } from "./OrbitLineBlock";
 

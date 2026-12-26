@@ -1,8 +1,8 @@
 import { rotationPreview } from "../../lib/rotation";
-import { applyOp } from "../../store/editorEdits";
+import { applyOp } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
-import { rotateSelection } from "../../store/positionEdits";
+import { rotateSelection } from "../../store/editor/positionEdits";
 import {
   movedIds,
   movePlan,
@@ -10,7 +10,7 @@ import {
   plannedMoves,
   type MoveOp,
   type MovePlan,
-} from "../../store/symmetricEdits";
+} from "../../store/editor/symmetricEdits";
 import type { DrawnPositions } from "../drawnPositions";
 import type { DragState, MapLayer } from "../layers/MapLayer";
 import type { SystemMove } from "../../generated/SystemMove";

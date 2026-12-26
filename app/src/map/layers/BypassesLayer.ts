@@ -8,7 +8,7 @@ import { labelTier } from "../../lib/visual/labels";
 import { badgeGeometry, badgeSide } from "../../lib/visual/specialStyle";
 import { WORMHOLE_COLOR } from "../../lib/visual/style";
 import { onTextures } from "../../lib/visual/textures";
-import { useLGateStore } from "../../store/lgateStore";
+import { useLGateStore } from "../../store/galaxy/lgateStore";
 import { OwnedTooltip } from "../ownedTooltip";
 import { lgateOutcomeLine } from "../../lib/lgate";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";

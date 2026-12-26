@@ -7,11 +7,11 @@ import { useEditorStore } from "../editorStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { useGameDataStore } from "../gameDataStore";
-import { useHeightPreviewStore } from "../heightPreviewStore";
+import { useHeightPreviewStore } from "../editor/heightPreviewStore";
 import { useInspectorStore } from "../inspectorStore";
-import { useLayoutStore } from "../layoutStore";
+import { useLayoutStore } from "../app/layoutStore";
 import { useMapChromeStore } from "../mapChromeStore";
-import { usePlanetMoveStore } from "../planetMoveStore";
+import { usePlanetMoveStore } from "../bodies/planetMoveStore";
 import { currentBarMode, sceneSystem, useSceneStore } from "../sceneStore";
 import {
   flagBrushPaintsRegion,

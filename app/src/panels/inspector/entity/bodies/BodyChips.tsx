@@ -1,6 +1,6 @@
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
 import { HOME_PLANET_TITLE, START_PLANET_TITLE } from "../../../../lib/details/spawnFacts";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { Chip } from "../../../parts";
 import { Hinted } from "../../states";
 

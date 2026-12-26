@@ -1,6 +1,6 @@
 import { fileName } from "../../lib/paths";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import { PaintChoice } from "./PaintChoice";
 import "./open.css";

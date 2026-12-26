@@ -9,7 +9,7 @@ const SOURCES = readTree(
 );
 
 /** The one file that sends an op, an undo or a redo to the core. */
-const SENDER = "store/editorEdits.ts";
+const SENDER = "store/editor/editorEdits.ts";
 const SENDER_ONLY = new Set(["applyOp", "undo", "redo", "invoke"]);
 
 /** What runs an edit the core builds itself, in its turn and with its refusal shown. */

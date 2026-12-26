@@ -1,6 +1,6 @@
 import type { PlanetSummary } from "../../../../../generated/PlanetSummary";
 import type { PlanetEditAdapter } from "../../../../../lib/details/picker";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { EditBlock, EditNote, EditRow, ToggleField } from "../../../../EditField";
 
 /** A body's orbit line: whether its class has one, and the line the system keeps at its orbit. */

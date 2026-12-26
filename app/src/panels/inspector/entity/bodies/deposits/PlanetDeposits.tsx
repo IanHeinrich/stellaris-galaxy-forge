@@ -14,8 +14,8 @@ import {
   depositsWithClass,
 } from "../../../../../lib/details/spawnFacts";
 import { hasGameData, useGameDataStore } from "../../../../../store/gameDataStore";
-import { useT } from "../../../../../store/languageStore";
-import { usePlanetDataStore } from "../../../../../store/planetDataStore";
+import { useT } from "../../../../../store/app/languageStore";
+import { usePlanetDataStore } from "../../../../../store/bodies/planetDataStore";
 import { Icon } from "../../../../parts";
 import { useNamed } from "../../../../useNamed";
 import { Section } from "../../../parts";

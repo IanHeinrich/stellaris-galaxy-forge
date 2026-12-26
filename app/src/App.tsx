@@ -37,12 +37,12 @@ import { TrafficLightInset, WindowControls } from "./panels/chrome/WindowControl
 import { pressKey, type CommandEffects } from "./store/commands";
 import { useFileSessionStore } from "./store/fileSessionStore";
 import { useGameDataStore } from "./store/gameDataStore";
-import { useT } from "./store/languageStore";
-import { useLayoutStore } from "./store/layoutStore";
-import { usePaintModStore } from "./store/paintModStore";
-import { useBugReportStore } from "./store/bugReportStore";
+import { useT } from "./store/app/languageStore";
+import { useLayoutStore } from "./store/app/layoutStore";
+import { usePaintModStore } from "./store/file/paintModStore";
+import { useBugReportStore } from "./store/app/bugReportStore";
 import { useBarMode, useSceneSystem } from "./store/sceneStore";
-import { useUpdateStore } from "./store/updateStore";
+import { useUpdateStore } from "./store/app/updateStore";
 
 function FileState() {
   const t = useT();

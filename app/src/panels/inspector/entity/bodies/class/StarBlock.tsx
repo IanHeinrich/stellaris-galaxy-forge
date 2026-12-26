@@ -6,7 +6,7 @@ import { starTypeChoices, starTypeRows } from "../../../../../lib/details/starBo
 import { currentStarBodies, STARS_NEED_GAME_DATA } from "../../../../../lib/details/starClass";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { hasGameData, useGameDataStore } from "../../../../../store/gameDataStore";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { EditBlock, EditRow, PickerField } from "../../../../EditField";
 import type { IconPickerItem } from "../../../../IconPicker";
 import { StarRowIcon, StarTriggerIcon } from "../../../../StarIcon";

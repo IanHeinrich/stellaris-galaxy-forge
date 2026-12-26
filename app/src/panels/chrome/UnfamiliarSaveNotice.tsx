@@ -1,9 +1,9 @@
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { documentCapabilities } from "../../lib/capabilities";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { useBugReportStore } from "../../store/bugReportStore";
-import { useDamagedSaveShown } from "../../store/damagedSaveStore";
-import { useUnfamiliarSaveStore } from "../../store/unfamiliarSaveStore";
+import { useBugReportStore } from "../../store/app/bugReportStore";
+import { useDamagedSaveShown } from "../../store/file/damagedSaveStore";
+import { useUnfamiliarSaveStore } from "../../store/file/unfamiliarSaveStore";
 import { NoticeBar } from "./NoticeBar";
 
 /**

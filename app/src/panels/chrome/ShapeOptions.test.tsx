@@ -16,7 +16,7 @@ const PREVIEW = vi.hoisted(() => ({
     classes: readonly string[] | null;
   },
 }));
-vi.mock("../../store/shapePreview", async (actual) => ({
+vi.mock("../../store/editor/shapePreview", async (actual) => ({
   ...(await actual<object>()),
   shapePreview: () => PREVIEW.current,
   useShapePreview: () => PREVIEW.current,

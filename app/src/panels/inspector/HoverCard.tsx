@@ -12,7 +12,7 @@ import {
   pickerCardPlace,
   visibleSpan,
 } from "../../lib/details/picker";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { GameText } from "../GameText";
 import { scrollParents } from "../scrollParents";
 import "../panels.css";

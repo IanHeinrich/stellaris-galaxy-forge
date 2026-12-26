@@ -11,7 +11,7 @@ import { useDetailsStore } from "../detailsStore";
 import { entityAddrOf, planetSummary, systemDetails } from "../fixture";
 import { armGameData, releaseGameData, SUMMARY } from "../gameDataFixture";
 import { useGameDataStore } from "../gameDataStore";
-import { useLanguageStore } from "../languageStore";
+import { useLanguageStore } from "../app/languageStore";
 import { PAGE_KINDS, type AskOf, type PageKind } from "./kinds";
 import { usePageStore } from "./pageStore";
 import { usePage } from "./usePage";

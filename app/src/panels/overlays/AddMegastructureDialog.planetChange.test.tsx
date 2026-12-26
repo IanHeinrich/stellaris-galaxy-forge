@@ -10,7 +10,7 @@ import type { MegastructureSpot } from "../../lib/megastructures/megastructurePi
 import { PLANET_CHANGE_LABEL, PLANET_KEPT_NOTE } from "../../lib/megastructures/planetChangeAdd";
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { megastructureTypeView } from "../../test/builders";
 import { dialog, openAt, setUpDialog } from "./addMegastructureFixture";
 import { t } from "../../lib/i18n";

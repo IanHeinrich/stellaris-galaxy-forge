@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT } from "../../store/languageStore";
-import { useStarPickerStore, type StarOffer, type StarPicking } from "../../store/starPickerStore";
+import { useT } from "../../store/app/languageStore";
+import {
+  useStarPickerStore,
+  type StarOffer,
+  type StarPicking,
+} from "../../store/pickers/starPickerStore";
 import type { IconPickerItem } from "../IconPicker";
 import { useSingleStarClasses } from "../useSingleStarClasses";
 

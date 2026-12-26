@@ -6,10 +6,10 @@ vi.mock("../useTextureUrl", () => ({ useTextureUrl: vi.fn(() => undefined) }));
 
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useLayoutStore } from "../../store/layoutStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
 import { PAINT_CHECK } from "../../lib/scenario/paintCopy";
-import { useOpenScreenStore } from "../../store/openScreenStore";
-import { useRecentsStore, type RecentDoc } from "../../store/recentsStore";
+import { useOpenScreenStore } from "../../store/file/openScreenStore";
+import { useRecentsStore, type RecentDoc } from "../../store/file/recentsStore";
 import { buttons, shown } from "../../test/elements";
 import { saveFile, scenarioListing } from "../../test/builders";
 import { OpenSave } from "./OpenSave";

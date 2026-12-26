@@ -9,12 +9,12 @@ import {
   type StoredRow,
 } from "../../../../lib/empires/storedResources";
 import { valueOf } from "../../../../lib/read";
-import { applyOp } from "../../../../store/editorEdits";
+import { applyOp } from "../../../../store/editor/editorEdits";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { refKey, useInspectorStore } from "../../../../store/inspectorStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
-import type { ResourceTarget } from "../../../../store/resourcePickerStore";
+import type { ResourceTarget } from "../../../../store/empires/resourcePickerStore";
 import { EditBlock, EditNote, EditRow, TextField } from "../../../EditField";
 import { ReadLine } from "../../../ReadLine";
 import { FILTER_MIN, FilterField } from "../../../parts";

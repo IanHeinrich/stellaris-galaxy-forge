@@ -9,8 +9,12 @@ import {
 } from "../../../../../lib/details/planetModel";
 import { valueOf } from "../../../../../lib/read";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
-import { useT } from "../../../../../store/languageStore";
-import { requestRegistry, useRegistry, useShownRegistry } from "../../../../../store/registryReads";
+import { useT } from "../../../../../store/app/languageStore";
+import {
+  requestRegistry,
+  useRegistry,
+  useShownRegistry,
+} from "../../../../../store/gameData/registryReads";
 import { EditRow, PickerField } from "../../../../EditField";
 import { ReadNote } from "../../../../ReadLine";
 import { useUnread } from "./useUnread";

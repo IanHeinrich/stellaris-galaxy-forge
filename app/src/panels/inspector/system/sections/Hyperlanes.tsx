@@ -17,8 +17,8 @@ import {
   bypassesOf,
 } from "../../../../lib/scenario/scenarioBypasses";
 import { displayName } from "../../../../lib/names";
-import { applySymmetric } from "../../../../store/editorEdits";
-import { useShownBypasses } from "../../../../store/bypassSelectors";
+import { applySymmetric } from "../../../../store/editor/editorEdits";
+import { useShownBypasses } from "../../../../store/galaxy/bypassSelectors";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useEditorStore } from "../../../../store/editorStore";
 import { useCanEdit } from "../../../../store/fileSessionStore";
@@ -26,7 +26,7 @@ import { useMapChromeStore } from "../../../../store/mapChromeStore";
 import { useGalaxyVersion, useSystemName } from "../../../../store/browserRows";
 import { missingName, useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { useInspectorStore, wormholeEntry } from "../../../../store/inspectorStore";
 import { Chip, Icon, SourceChip } from "../../../parts";
 import { DrillLink, DrillRow, Empty, MoreButton, Section } from "../../parts";

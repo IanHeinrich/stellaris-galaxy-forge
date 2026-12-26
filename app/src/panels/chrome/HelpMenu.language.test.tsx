@@ -8,7 +8,7 @@ vi.mock("../../lib/i18n/catalogue", async (original) => {
   return { ...real, hasAppText: (tag: string) => tag !== "ru" && real.hasAppText(tag) };
 });
 
-import { useLanguageStore } from "../../store/languageStore";
+import { useLanguageStore } from "../../store/app/languageStore";
 import { buttons, menuItem } from "../../test/elements";
 import { stubPrefs } from "../../test/prefs";
 import { until } from "../../test/wait";

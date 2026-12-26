@@ -7,14 +7,14 @@ import { t } from "../lib/i18n";
 import type { AppIssue, NoteCode } from "../lib/issues";
 import { stubPrefs } from "../test/prefs";
 import { bindStores } from "./bindStores";
-import { applyOp } from "./editorEdits";
+import { applyOp } from "./editor/editorEdits";
 import {
   useFileSessionStore,
   type SaveAnywayPrompt,
   type SaveIssuesAnswer,
 } from "./fileSessionStore";
 import { useIssuesStore } from "./issuesStore";
-import { usePaintModStore } from "./paintModStore";
+import { usePaintModStore } from "./file/paintModStore";
 import { editResult } from "./fixture";
 import { armSession, resetStores } from "./storeFixture";
 import { mockedIpc } from "../test/ipc";

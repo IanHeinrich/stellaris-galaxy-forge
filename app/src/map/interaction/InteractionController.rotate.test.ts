@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../store/brushEdits", { spy: true });
-vi.mock("../../store/editorEdits", { spy: true });
+vi.mock("../../store/editor/brushEdits", { spy: true });
+vi.mock("../../store/editor/editorEdits", { spy: true });
 import { systemNode } from "../../test/builders";
 import { until } from "../../test/wait";
 
 import type { Op } from "../../generated/Op";
 import { rotateAbout } from "../../lib/geometry/rotate";
 import { rotationPreview } from "../../lib/rotation";
-import { cutLanes } from "../../store/brushEdits";
-import { applyOp } from "../../store/editorEdits";
+import { cutLanes } from "../../store/editor/brushEdits";
+import { applyOp } from "../../store/editor/editorEdits";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useToolStore } from "../../store/toolStore";

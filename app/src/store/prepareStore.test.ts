@@ -11,15 +11,15 @@ import { stubPrefs } from "../test/prefs";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { PREPARE_SETTLE_MS } from "./follow/prepare";
-import { applyOp } from "./editorEdits";
+import { applyOp } from "./editor/editorEdits";
 import { deferred, editor, openFixtureScenario } from "./editorFixture";
 import { editResult, historyEntry, OPEN_RESULT, SCENARIO_RESULT } from "./fixture";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { GALAXY_ENTRY, useInspectorStore } from "./inspectorStore";
-import { useLayoutStore } from "./layoutStore";
-import { PREF_KEYS } from "./prefKeys";
+import { useLayoutStore } from "./app/layoutStore";
+import { PREF_KEYS } from "./app/prefKeys";
 import { mapDetails, mapInputs } from "./preparedMap";
 import {
   cutOffSeats,

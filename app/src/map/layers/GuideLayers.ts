@@ -5,7 +5,7 @@ import { lClusterGuide, mapExtent } from "../../lib/guides";
 import { onTextChange, t, type MessageKey } from "../../lib/i18n";
 import type { LayerId } from "../../lib/visual/layerIds";
 import { ACCENT_COLOR, MAP_FONT } from "../../lib/visual/style";
-import { useLGateStore } from "../../store/lgateStore";
+import { useLGateStore } from "../../store/galaxy/lgateStore";
 import { OwnedTooltip } from "../ownedTooltip";
 import type { Camera } from "../Camera";
 import { lgateOutcomeLine } from "../../lib/lgate";

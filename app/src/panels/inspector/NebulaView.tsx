@@ -3,13 +3,13 @@ import { useEditorStore } from "../../store/editorStore";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useCanEdit } from "../../store/fileSessionStore";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import {
   removeNebula,
   setNebulaName,
   setNebulaRadius,
   setNebulaTurbulent,
-} from "../../store/nebulaEdits";
+} from "../../store/editor/nebulaEdits";
 import { NEBULA_RADIUS_INPUT_ID } from "../nebula";
 import { EditBlock, EditRow, TextField, ToggleField } from "../EditField";
 import { Empty, Properties, PropertyRow, Swatch } from "./parts";

@@ -2,8 +2,8 @@ import type { SystemDetails } from "../../../../generated/SystemDetails";
 import { useSystemBodyNamer } from "../../../useBodyName";
 import { removeLineOp, strayLines } from "../../../../lib/details/orbitLines";
 import { rounded } from "../../../../lib/details/orbits";
-import { applyOp } from "../../../../store/editorEdits";
-import { useT } from "../../../../store/languageStore";
+import { applyOp } from "../../../../store/editor/editorEdits";
+import { useT } from "../../../../store/app/languageStore";
 import { EditRow } from "../../../EditField";
 import { Section } from "../../parts";
 

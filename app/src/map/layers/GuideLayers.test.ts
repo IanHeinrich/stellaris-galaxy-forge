@@ -2,7 +2,7 @@ import { BitmapText, Graphics } from "pixi.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { L_CLUSTER, SCENARIO_HALF_EXTENT } from "../../lib/guides";
 import { t } from "../../lib/i18n";
-import { useLGateStore } from "../../store/lgateStore";
+import { useLGateStore } from "../../store/galaxy/lgateStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { L_CLUSTER_LABEL, LClusterLayer, MAP_BORDER_LABEL, MapBorderLayer } from "./GuideLayers";
 import { dayOneFlags } from "../../test/builders";

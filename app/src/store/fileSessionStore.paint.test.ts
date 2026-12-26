@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { paintModView } from "../test/builders";
 import { getPaintLayer } from "./fileSessionStore";
 import { OPEN_RESULT, SCENARIO_RESULT, saveResult } from "./fixture";
-import { usePaintModStore } from "./paintModStore";
+import { usePaintModStore } from "./file/paintModStore";
 import { resetSession, session, withPaintMod } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 

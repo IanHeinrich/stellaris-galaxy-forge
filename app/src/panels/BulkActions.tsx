@@ -1,10 +1,10 @@
 import { clanMenuItem, nextFreeClan } from "../lib/scenario/marauder";
-import { useWormholePairAction } from "../store/bypassSelectors";
+import { useWormholePairAction } from "../store/galaxy/bypassSelectors";
 import { useGalaxyStore } from "../store/galaxyStore";
-import { useT } from "../store/languageStore";
-import { makeMarauderClan } from "../store/marauderEdits";
-import { swapSystems } from "../store/positionEdits";
-import { linkWormholePair, unlinkWormholePair } from "../store/wormholeEdits";
+import { useT } from "../store/app/languageStore";
+import { makeMarauderClan } from "../store/editor/marauderEdits";
+import { swapSystems } from "../store/editor/positionEdits";
+import { linkWormholePair, unlinkWormholePair } from "../store/editor/wormholeEdits";
 import { useArrange } from "./useSelectionActions";
 import "./panels.css";
 

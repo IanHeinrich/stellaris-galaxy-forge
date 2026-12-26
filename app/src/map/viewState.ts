@@ -14,12 +14,12 @@ import { useEditorStore } from "../store/editorStore";
 import { useFileSessionStore } from "../store/fileSessionStore";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { useGameDataStore } from "../store/gameDataStore";
-import { useHeightPreviewStore } from "../store/heightPreviewStore";
+import { useHeightPreviewStore } from "../store/editor/heightPreviewStore";
 import { useIssuesStore } from "../store/issuesStore";
-import { useLGateStore } from "../store/lgateStore";
+import { useLGateStore } from "../store/galaxy/lgateStore";
 import { useMapChromeStore } from "../store/mapChromeStore";
-import { usePaintModStore } from "../store/paintModStore";
-import { usePlanetMoveStore } from "../store/planetMoveStore";
+import { usePaintModStore } from "../store/file/paintModStore";
+import { usePlanetMoveStore } from "../store/bodies/planetMoveStore";
 import { mapDelta, mapIssues, projectionDelta } from "../store/preparedMap";
 import {
   ringedSystems,
@@ -28,7 +28,7 @@ import {
   usePrepareStore,
 } from "../store/prepareStore";
 import { useToolStore } from "../store/toolStore";
-import { useWatchlistStore } from "../store/watchlistStore";
+import { useWatchlistStore } from "../store/galaxy/watchlistStore";
 import { bindAll, follows, type Binding, type Store } from "./follows";
 import type { HighlightsLayer } from "./layers/HighlightsLayer";
 import type { MapLayer } from "./layers/MapLayer";

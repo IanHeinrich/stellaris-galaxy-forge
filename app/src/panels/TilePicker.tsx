@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { useT } from "../store/languageStore";
+import { useT } from "../store/app/languageStore";
 import { EditRow } from "./EditField";
 import { columnsOf, gridPlace, gridStep } from "./gridKeys";
 import { groupItems } from "./tileGroups";

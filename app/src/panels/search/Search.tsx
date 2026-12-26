@@ -9,7 +9,7 @@ import type { DocumentKind } from "../../generated/DocumentKind";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore, type Systems } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useWatchlistStore } from "../../store/watchlistStore";
+import { useWatchlistStore } from "../../store/galaxy/watchlistStore";
 import type { CountryNode } from "../../generated/CountryNode";
 import type { EmpirePrecursor } from "../../generated/EmpirePrecursor";
 import {
@@ -19,7 +19,10 @@ import {
   searchRowName,
   SEARCH_ROW_SUBLINE,
 } from "../../lib/empires/empirePrecursors";
-import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../store/empirePrecursorStore";
+import {
+  useEmpirePrecursors,
+  useEmpirePrecursorStore,
+} from "../../store/empires/empirePrecursorStore";
 import { useOpenedPrecursors } from "../../store/precursors";
 import type { MessageKey } from "../../lib/i18n";
 import { useNamed } from "../useNamed";
@@ -38,7 +41,7 @@ import {
 import "./search.css";
 import { paletteHint, paletteKey } from "../paletteKeys";
 import { messageText, t } from "../../lib/i18n";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 
 export const SEARCH_INPUT_ID = "system-search";
 const DEBOUNCE_MS = 120;

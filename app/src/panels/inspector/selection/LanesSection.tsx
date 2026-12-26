@@ -9,14 +9,14 @@ import {
   type LinkChoice,
 } from "../../../lib/selectionCopy";
 import { TOOL_OPTIONS } from "../../../lib/toolCopy";
-import { useWormholePairAction } from "../../../store/bypassSelectors";
+import { useWormholePairAction } from "../../../store/galaxy/bypassSelectors";
 import { useEditorStore } from "../../../store/editorStore";
 import {
   cutLanesBetweenSelected,
   isolateSelected,
   resetSelectedLaneLengths,
-} from "../../../store/laneEdits";
-import { useT } from "../../../store/languageStore";
+} from "../../../store/editor/laneEdits";
+import { useT } from "../../../store/app/languageStore";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { CountedButton, WormholePairButton } from "../../BulkActions";
 import {

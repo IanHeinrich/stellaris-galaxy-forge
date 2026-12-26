@@ -15,14 +15,14 @@ import {
   type CommandEffects,
 } from "./commands";
 import { useDetailsStore } from "./detailsStore";
-import { applyOp } from "./editorEdits";
+import { applyOp } from "./editor/editorEdits";
 import { editor, openFixtureSave, openFixtureScenario, withAddedSystems } from "./editorFixture";
 import { useFileSessionStore } from "./fileSessionStore";
 import { OPEN_RESULT, editResult, name, planetSummary, systemDetails } from "./fixture";
 import { loadGameData } from "./gameDataFixture";
 import { useGalaxyStore } from "./galaxyStore";
 import { bodyEntry, useInspectorStore, type Entry } from "./inspectorStore";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { GALAXY_SCENE, currentBarMode, useSceneStore } from "./sceneStore";
 import { useToolStore } from "./toolStore";

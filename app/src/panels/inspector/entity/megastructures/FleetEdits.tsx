@@ -8,7 +8,7 @@ import { moveFleetToSystem } from "../../../../store/fleetEdits";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore } from "../../../../store/inspectorStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { EditBlock, EditNote, EditRow, PickerField } from "../../../EditField";
 import { useSystemBodyNamer } from "../../../useBodyName";
 import { useGeometryEdit } from "../../useGeometryEdit";

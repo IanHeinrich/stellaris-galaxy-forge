@@ -18,12 +18,12 @@ import { whereText } from "../../lib/megastructures/megastructureCopy";
 import {
   useAmbientObjectAddStore,
   type AmbientObjectAddPrompt,
-} from "../../store/ambientObjectAdd";
+} from "../../store/megastructures/ambientObjectAdd";
 import { useSystemNames } from "../../store/browserRows";
 import { hasGameData, useGameDataStore } from "../../store/gameDataStore";
-import { useT, useTextMemo } from "../../store/languageStore";
-import { requestRegistry, useRegistry } from "../../store/registryReads";
-import { useSystemGeometry } from "../../store/systemGeometry";
+import { useT, useTextMemo } from "../../store/app/languageStore";
+import { requestRegistry, useRegistry } from "../../store/gameData/registryReads";
+import { useSystemGeometry } from "../../store/galaxy/systemGeometry";
 import { GameText } from "../GameText";
 import { Icon } from "../parts";
 import { ReadLine } from "../ReadLine";

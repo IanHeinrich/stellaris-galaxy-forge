@@ -3,7 +3,7 @@ import type { Capabilities } from "../../generated/Capabilities";
 import type { CapabilityFlag } from "../../lib/capabilities";
 import { supports } from "../../lib/capabilities";
 import type { MessageKey } from "../../lib/i18n";
-import type { DockTab } from "../../store/layoutStore";
+import type { DockTab } from "../../store/app/layoutStore";
 import { Empires } from "../browser/Empires";
 import { HistoryPanel } from "../browser/HistoryPanel";
 import { Issues } from "../browser/Issues";

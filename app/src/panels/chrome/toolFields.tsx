@@ -4,7 +4,7 @@ import type { LaneMode } from "../../lib/placement/lanes";
 import { typedNumber } from "../../lib/text";
 import { LANE_MODE_CHOICES, TOOL_OPTIONS, type OptionCopy } from "../../lib/toolCopy";
 import { TOOL_ENTRY, type Tool } from "../../lib/tools";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { useToolStore } from "../../store/toolStore";
 import { HelpLink } from "../HelpLink";
 import { ENTER } from "../keys";

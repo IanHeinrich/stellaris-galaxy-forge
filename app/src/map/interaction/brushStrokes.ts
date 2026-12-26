@@ -17,12 +17,12 @@ import {
   flagStroke,
   paintStroke,
   spreadStroke,
-} from "../../store/brushEdits";
+} from "../../store/editor/brushEdits";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useHeightPreviewStore } from "../../store/heightPreviewStore";
+import { useHeightPreviewStore } from "../../store/editor/heightPreviewStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
-import { sculptHeights } from "../../store/positionEdits";
+import { sculptHeights } from "../../store/editor/positionEdits";
 import {
   effectiveSpacing,
   flagBrush,

@@ -3,8 +3,8 @@ import { PLANET_ICON_KEYS, planetTint } from "../../../lib/details/icons";
 import { valueOf } from "../../../lib/read";
 import { toCss } from "../../../lib/visual/color";
 import { useGameDataStore } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
-import { requestRegistry, useRegistry } from "../../../store/registryReads";
+import { useT } from "../../../store/app/languageStore";
+import { requestRegistry, useRegistry } from "../../../store/gameData/registryReads";
 
 import { Icon } from "../../parts";
 import { ReadLine } from "../../ReadLine";

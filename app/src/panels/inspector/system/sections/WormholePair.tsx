@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { useWormholePair } from "../../../../store/bypassSelectors";
+import { useWormholePair } from "../../../../store/galaxy/bypassSelectors";
 import { useSystemName } from "../../../../store/browserRows";
 import { useEditorStore } from "../../../../store/editorStore";
 import { useCanEdit } from "../../../../store/fileSessionStore";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { richMessage } from "../../../richMessage";
 import { Section } from "../../parts";
 

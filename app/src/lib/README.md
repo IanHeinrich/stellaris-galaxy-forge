@@ -13,7 +13,7 @@ concept or the screen it serves.
   pending shape would place, and its words.
 - `lib/i18n/`: the app's text in the language shown, read with `t()` from
   `locales/`, and the language table. A component reads it through `useT()`
-  from `store/languageStore`.
+  from `store/app/languageStore`.
 - `lib/scenario/`: what a scenario adds to the map: fallen empire zones and
   their links, marauder clans, bypasses, spawn weights, Paint a Galaxy, and
   preparing a new game.

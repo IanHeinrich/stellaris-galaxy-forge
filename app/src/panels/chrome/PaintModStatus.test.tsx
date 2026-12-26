@@ -5,7 +5,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import * as ipc from "../../api/ipc";
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { usePaintModStore } from "../../store/paintModStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { paintModView, workshopLinks } from "../../test/builders";
 import { elements } from "../../test/elements";
 import { until } from "../../test/wait";

@@ -1,5 +1,5 @@
 import type { SystemNode } from "../../../../generated/SystemNode";
-import { useT } from "../../../../store/languageStore";
+import { useT } from "../../../../store/app/languageStore";
 import { useFlagFilter, useHiddenContentLines } from "../../flags/flagLists";
 import { Empty, Section } from "../../parts";
 

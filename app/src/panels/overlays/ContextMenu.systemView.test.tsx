@@ -25,7 +25,7 @@ import { inSystem, openWith } from "../../test/session";
 import { useSceneStore } from "../../store/sceneStore";
 import { useDetailsStore } from "../../store/detailsStore";
 import { useInspectorStore } from "../../store/inspectorStore";
-import { useLayoutStore } from "../../store/layoutStore";
+import { useLayoutStore } from "../../store/app/layoutStore";
 import { buttons, menuItem } from "../../test/elements";
 import { drawnBy, lastDrawn } from "../../test/drawn";
 import {
@@ -52,8 +52,8 @@ import { MegastructureMenu } from "./contextMenu/MegastructureMenu";
 import { SceneSpaceMenu } from "./contextMenu/SceneSpaceMenu";
 import { MenuItem } from "./contextMenu/MenuItem";
 import type { BodyClassPick } from "../../generated/BodyClassPick";
-import { usePlanetMoveStore } from "../../store/planetMoveStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { usePlanetMoveStore } from "../../store/bodies/planetMoveStore";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import {
   ADD_MEGASTRUCTURE_HERE_LABEL,
   ADD_MEGASTRUCTURE_LABEL,

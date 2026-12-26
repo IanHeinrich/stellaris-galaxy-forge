@@ -4,7 +4,7 @@ import type { SystemNode } from "../generated/SystemNode";
 import { editor, openFixtureSave } from "./editorFixture";
 import { editResult, OPEN_RESULT, systemNode } from "./fixture";
 import { galaxyIslandCount, galaxyLaneCount, selectionLanes, useGalaxyStore } from "./galaxyStore";
-import { cutLanesBetweenSelected } from "./laneEdits";
+import { cutLanesBetweenSelected } from "./editor/laneEdits";
 import { mockedIpc } from "../test/ipc";
 
 /** A 94 x 94 lattice: 8,836 systems, each laned to its right and lower neighbours. */

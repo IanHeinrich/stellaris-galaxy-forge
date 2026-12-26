@@ -114,7 +114,7 @@ Several bodies selected in the system view open
 capabilities have `edit_bodies`, its `BodySelectionFields` draws the planet page's Size, Class, Ring, Deposits
 and Modifiers for all of them, with the body page's own field, row and
 picker components. Their adapter, `bodiesEdits` in
-`store/planetEditAdapter.ts`, sends each change as one batch. In a save it
+`store/bodies/planetEditAdapter.ts`, sends each change as one batch. In a save it
 then draws `flags/FlagSpreadBlock`, the Flags block the system selection's
 "Set for all" also uses, which sends each change as one batch through
 `setFlagOn` in `store/flagStore.ts`. Both hold the page's lock, so a second

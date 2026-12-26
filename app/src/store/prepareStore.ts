@@ -12,15 +12,15 @@ import type { RowChoice } from "../generated/RowChoice";
 import type { ScenarioProfile } from "../generated/ScenarioProfile";
 import type { Outcome } from "../lib/scenario/prepareCopy";
 import { newSeed } from "../lib/random";
-import { runAnswered } from "./editorEdits";
+import { runAnswered } from "./editor/editorEdits";
 import { useEditorStore } from "./editorStore";
 import { documentCapabilities } from "../lib/capabilities";
 import { getPaintLayer, useFileSessionStore, type FileSessionState } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore } from "./inspectorStore";
-import { useLayoutStore } from "./layoutStore";
-import { PREF_KEYS } from "./prefKeys";
-import { isBoolean, prefField } from "./prefs";
+import { useLayoutStore } from "./app/layoutStore";
+import { PREF_KEYS } from "./app/prefKeys";
+import { isBoolean, prefField } from "./app/prefs";
 import { latest } from "./reads";
 
 /** The Galaxy page's section key, which the inspector keeps open or closed. */

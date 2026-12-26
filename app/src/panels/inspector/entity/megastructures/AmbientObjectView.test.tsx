@@ -11,7 +11,7 @@ import { bindStores } from "../../../../store/bindStores";
 import { editResult, orbitClasses } from "../../../../store/fixture";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { ambientObjectEntry, useInspectorStore } from "../../../../store/inspectorStore";
-import { systemGeometry } from "../../../../store/systemGeometry";
+import { systemGeometry } from "../../../../store/galaxy/systemGeometry";
 import { ambientObjectView, offCentreMainStar, rowOrigin } from "../../../../test/builders";
 import { drawnBy, drawnField } from "../../../../test/drawn";
 import { mockedIpc } from "../../../../test/ipc";

@@ -3,9 +3,9 @@ import { documentCapabilities } from "../../lib/capabilities";
 import { getPaintLayer, useFileSessionStore } from "../fileSessionStore";
 import { useGameDataStore } from "../gameDataStore";
 import { noteReservedSpawns } from "../issueNotes";
-import { useLayoutStore } from "../layoutStore";
-import { rereadOpenScreen } from "../openScreenStore";
-import { usePaintModStore } from "../paintModStore";
+import { useLayoutStore } from "../app/layoutStore";
+import { rereadOpenScreen } from "../file/openScreenStore";
+import { usePaintModStore } from "../file/paintModStore";
 
 // Game data landing, at start or on a reload, means the launcher's playset was read again, and
 // what it says of the playset decides whether the open scenario's reserved seats are noted.

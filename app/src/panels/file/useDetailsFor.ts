@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { backedUpFile, detailsSave, type OpenLists, type Row } from "../../lib/openRows";
-import { useOpenScreenStore } from "../../store/openScreenStore";
+import { useOpenScreenStore } from "../../store/file/openScreenStore";
 
 /** How long the selection rests on a save before its galaxy settings are read. */
 const DETAILS_DELAY_MS = 150;

@@ -9,7 +9,7 @@ import type { SystemNode } from "../../../generated/SystemNode";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
-import { applyOp } from "../../../store/editorEdits";
+import { applyOp } from "../../../store/editor/editorEdits";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { countryNode, detailOf, editResult, name } from "../../../store/fixture";
 import { useGalaxyStore } from "../../../store/galaxyStore";

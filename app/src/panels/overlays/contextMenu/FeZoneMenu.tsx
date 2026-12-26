@@ -4,8 +4,8 @@ import {
   USE_NEAREST_LABEL,
 } from "../../../lib/scenario/feLinks";
 import { useSystemNames } from "../../../store/browserRows";
-import { resetFeLinks, setFeZone } from "../../../store/feZoneEdits";
-import { useT } from "../../../store/languageStore";
+import { resetFeLinks, setFeZone } from "../../../store/editor/feZoneEdits";
+import { useT } from "../../../store/app/languageStore";
 import { useEditorStore } from "../../../store/editorStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import type { ContextTarget } from "../../../store/mapChromeStore";

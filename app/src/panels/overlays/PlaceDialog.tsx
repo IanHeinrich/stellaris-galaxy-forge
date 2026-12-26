@@ -1,5 +1,5 @@
 import type { FormEvent, ReactNode } from "react";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import { Dialog, DialogFrame } from "../Dialog";
 import "./overlays.css";
 

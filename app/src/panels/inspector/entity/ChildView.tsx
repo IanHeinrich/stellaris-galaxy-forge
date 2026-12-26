@@ -1,5 +1,5 @@
 import type { Entry } from "../../../store/inspectorStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { Placeholder } from "../parts";
 
 /** What an entity the open document cannot answer for shows in place of its body. */

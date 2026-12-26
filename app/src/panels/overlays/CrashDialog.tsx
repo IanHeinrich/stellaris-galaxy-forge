@@ -1,5 +1,5 @@
-import { useT } from "../../store/languageStore";
-import { useBugReportStore } from "../../store/bugReportStore";
+import { useT } from "../../store/app/languageStore";
+import { useBugReportStore } from "../../store/app/bugReportStore";
 import { Dialog } from "../Dialog";
 import { dropRepeat } from "../keys";
 import "./overlays.css";

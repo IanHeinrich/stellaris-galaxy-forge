@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { parseDays } from "../../../../../lib/details/modifierPicker";
-import { useT } from "../../../../../store/languageStore";
-import { useModifierPickerStore } from "../../../../../store/modifierPickerStore";
+import { useT } from "../../../../../store/app/languageStore";
+import { useModifierPickerStore } from "../../../../../store/bodies/modifierPickerStore";
 import { richMessage } from "../../../../richMessage";
 
 const DEFAULT_DAYS = 360;

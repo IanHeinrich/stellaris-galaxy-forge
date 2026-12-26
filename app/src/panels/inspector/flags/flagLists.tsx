@@ -4,7 +4,7 @@ import { flagTemplate } from "../../../lib/gameFlags";
 import { hiddenContentLines } from "../../../lib/special";
 import { useFlagStore } from "../../../store/flagStore";
 import { useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { FilterField, FILTER_MIN } from "../../parts";
 
 /** How many flags a block lists before the rest wait behind Show all. */

@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SearchHit } from "../generated/SearchHit";
 
-import { applyOp } from "./editorEdits";
+import { applyOp } from "./editor/editorEdits";
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
 import { RECENT_HITS } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useInspectorStore } from "./inspectorStore";
-import { useLayoutStore } from "./layoutStore";
+import { useLayoutStore } from "./app/layoutStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { OPEN_RESULT, SYSTEMS, editResult, withLaneLength } from "./fixture";
-import { deleteSelection } from "./removalEdits";
+import { deleteSelection } from "./editor/removalEdits";
 import { mockedIpc } from "../test/ipc";
 import { detail } from "../test/builders";
 

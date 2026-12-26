@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 const PREVIEW = vi.hoisted(() => ({ current: null as unknown }));
-vi.mock("../../store/shapePreview", async (actual) => ({
+vi.mock("../../store/editor/shapePreview", async (actual) => ({
   ...(await actual<object>()),
   shapePreview: () => PREVIEW.current,
   useShapePreview: () => PREVIEW.current,

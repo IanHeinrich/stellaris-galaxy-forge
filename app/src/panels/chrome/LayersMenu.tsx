@@ -20,11 +20,14 @@ import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorCo
 import { KIND_STYLE } from "../../lib/visual/specialStyle";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useT, useTextMemo } from "../../store/languageStore";
+import { useT, useTextMemo } from "../../store/app/languageStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { usePrecursors, useOpenedPrecursors } from "../../store/precursors";
-import { useEmpirePrecursors, useEmpirePrecursorStore } from "../../store/empirePrecursorStore";
-import { useRegistry } from "../../store/registryReads";
+import {
+  useEmpirePrecursors,
+  useEmpirePrecursorStore,
+} from "../../store/empires/empirePrecursorStore";
+import { useRegistry } from "../../store/gameData/registryReads";
 import { useBarMode } from "../../store/sceneStore";
 import "./chrome.css";
 import { InitializerLegend, LEGEND_LABEL } from "./InitializerLegend";

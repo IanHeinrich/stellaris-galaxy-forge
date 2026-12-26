@@ -7,7 +7,7 @@ import type { SystemScripts } from "../../../generated/SystemScripts";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { usePage } from "../../../store/pages/usePage";
 import { SourceChip } from "../../parts";
 import { SystemFlags } from "../flags/SystemFlags";

@@ -1,18 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../store/systemAddEdits", { spy: true });
+vi.mock("../../store/editor/systemAddEdits", { spy: true });
 vi.mock("../useNewSystemPreview", { spy: true });
 
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { SAVE_CAPABILITIES } from "../../lib/capabilities";
-import { addRandomSystemAt } from "../../store/systemAddEdits";
+import { addRandomSystemAt } from "../../store/editor/systemAddEdits";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { GAME_DATA_SCOPED } from "../../store/resetScopes";
-import { useStarPickerStore, type StarOffer } from "../../store/starPickerStore";
+import { useStarPickerStore, type StarOffer } from "../../store/pickers/starPickerStore";
 import { OPEN_RESULT } from "../../store/fixture";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { useToolStore } from "../../store/toolStore";

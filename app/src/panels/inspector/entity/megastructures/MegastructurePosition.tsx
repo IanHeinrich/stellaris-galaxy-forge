@@ -3,7 +3,7 @@ import { systemOfMegastructure } from "../../../../lib/megastructures/megastruct
 import { megastructureFieldIntent, type PositionField } from "../../../../lib/details/orbitIntent";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
-import { useSystemGeometry } from "../../../../store/systemGeometry";
+import { useSystemGeometry } from "../../../../store/galaxy/systemGeometry";
 import { useGeometryEdit } from "../../useGeometryEdit";
 import { PositionBlock } from "../PositionBlock";
 

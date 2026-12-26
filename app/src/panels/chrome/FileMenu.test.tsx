@@ -7,7 +7,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { readyAs } from "../../test/session";
 import { OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
-import { usePaintModStore } from "../../store/paintModStore";
+import { usePaintModStore } from "../../store/file/paintModStore";
 import { backupRow, paintModView } from "../../test/builders";
 import { FileMenuItems } from "./FileMenu";
 

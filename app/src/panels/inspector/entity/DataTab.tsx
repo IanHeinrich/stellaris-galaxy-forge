@@ -15,7 +15,7 @@ import { ENTITY_MESSAGES } from "../../../lib/entityMessages";
 import { messageText, msg } from "../../../lib/i18n";
 import { valueOf } from "../../../lib/read";
 import { labelled, useInspectorStore } from "../../../store/inspectorStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { retryPage, usePage } from "../../../store/pages/usePage";
 import { FILTER_MIN, FilterField } from "../../parts";
 import { ReadLine } from "../../ReadLine";

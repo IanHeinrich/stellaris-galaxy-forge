@@ -5,12 +5,12 @@ import { scenarioHeaderName, seatSummary, type SeatSummary } from "../../../lib/
 import { t as text } from "../../../lib/i18n";
 import { fileName } from "../../../lib/paths";
 import { randomBypassLine } from "../../../lib/scenario/scenarioBypasses";
-import { joinIslands } from "../../../store/brushEdits";
-import { useShownBypasses } from "../../../store/bypassSelectors";
-import { applyOp } from "../../../store/editorEdits";
+import { joinIslands } from "../../../store/editor/brushEdits";
+import { useShownBypasses } from "../../../store/galaxy/bypassSelectors";
+import { applyOp } from "../../../store/editor/editorEdits";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit, useFileSessionStore, usePaintLayer } from "../../../store/fileSessionStore";
-import { useT } from "../../../store/languageStore";
+import { useT } from "../../../store/app/languageStore";
 import { useGalaxyVersion } from "../../../store/browserRows";
 import { galaxyIslandCount, galaxyLaneCount, useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";

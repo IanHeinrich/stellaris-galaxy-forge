@@ -16,7 +16,7 @@ import {
 import type { MegastructureSpot } from "../../lib/megastructures/megastructurePicks";
 import { bindStores } from "../../store/bindStores";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useMegastructureAddStore } from "../../store/megastructureAdd";
+import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { megastructureSummary, megastructureTypeView, systemDetails } from "../../test/builders";
 import { inSystem } from "../../test/session";
 import {

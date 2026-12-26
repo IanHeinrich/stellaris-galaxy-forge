@@ -1,7 +1,7 @@
 import type { Bounds } from "../../../../../generated/Bounds";
 import type { PlanetEditAdapter } from "../../../../../lib/details/picker";
 import { typedNumber } from "../../../../../lib/text";
-import { useT } from "../../../../../store/languageStore";
+import { useT } from "../../../../../store/app/languageStore";
 import { BoundsField } from "../../../../BoundsField";
 import { TextField } from "../../../../EditField";
 import { rangeText } from "../bodyFields";

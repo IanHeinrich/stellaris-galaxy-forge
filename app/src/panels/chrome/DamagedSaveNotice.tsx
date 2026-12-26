@@ -1,5 +1,5 @@
-import { useDamagedSaveShown, useDamagedSaveStore } from "../../store/damagedSaveStore";
-import { useT } from "../../store/languageStore";
+import { useDamagedSaveShown, useDamagedSaveStore } from "../../store/file/damagedSaveStore";
+import { useT } from "../../store/app/languageStore";
 import { showIssues } from "../../store/issuesStore";
 import { NoticeBar } from "./NoticeBar";
 

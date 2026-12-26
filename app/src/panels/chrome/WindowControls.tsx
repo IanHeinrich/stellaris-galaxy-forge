@@ -1,6 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useState } from "react";
-import { useT } from "../../store/languageStore";
+import { useT } from "../../store/app/languageStore";
 import "./chrome.css";
 
 /** macOS keeps its own traffic lights over the bar, so the bar draws no controls there. */
