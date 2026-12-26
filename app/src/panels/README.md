@@ -18,6 +18,7 @@ title, body and foot of buttons (Cancel first, the primary action last) every
 dialog with a form uses; its rules (`.dialog*`, `button.primary`) are in
 `App.css`. `dialogs/QuestionDialog.tsx` is every question and notice: Cancel first with the focus, the
 yellow button last. `overlays/AskedDialog` shows what `store/questionStore` asks in one.
+`dialogs/focusBack.ts` gives the focus back to what opened a dialog as it closes.
 `dialogs/ProgressBar.tsx` is the one progress bar, `dialogs/folders.ts` picks the install and the mods and saves
 folder, and `overlays/usePlacedBeside.ts` places a menu, a submenu or a card in the window beside what
 opened it. `browseDialog/WindowFrame` is the frame of

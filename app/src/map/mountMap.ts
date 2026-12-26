@@ -32,7 +32,11 @@ export function mountMap(host: HTMLElement, onFail: (error: unknown) => void): (
       background: 0x05070d,
       antialias: true,
       preference: "webgl",
+      // The scenes take the canvas's pointer events themselves, and find what the pointer is on.
+      eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
     });
+    // The scene shown says the canvas's cursor, a pan's hand among them.
+    app.renderer.events.setCursor = () => {};
     ready = true;
     cleanups.push(() => app.destroy(true, { children: true }));
     if (stopped) {

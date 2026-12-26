@@ -35,7 +35,7 @@ export function deleteFleet(id: number, name: string): Promise<boolean> {
   return confirmDeletion({
     name,
     read: () => ipc.describeOp(op),
-    question: deleteQuestion,
+    question: (description) => deleteQuestion(description, name),
     answers: onlyWay(t("details.removal.delete_fleet")),
     apply: () => applyOp(op),
     gone: () => ({ fleets: [id] }),

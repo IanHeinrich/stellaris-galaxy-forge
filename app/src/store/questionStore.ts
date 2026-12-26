@@ -10,8 +10,8 @@ export interface Answer<A extends string = string> {
 
 /** A question the app asks before it goes on, worded already. */
 export interface Question<A extends string = string> extends Asking {
-  /** What the button that changes nothing reads; "Cancel" when left out. */
-  cancel?: string;
+  /** What the button that changes nothing reads; "Cancel" when left out, and null for a notice, which has none. */
+  cancel?: string | null;
   /** The buttons that go on, the yellow one last. */
   answers: readonly Answer<A>[];
 }

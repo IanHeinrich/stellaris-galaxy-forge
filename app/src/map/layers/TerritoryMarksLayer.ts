@@ -1,16 +1,13 @@
 import { Container, Graphics } from "pixi.js";
-import type { BorderDefines } from "../../generated/BorderDefines";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { Region } from "../../lib/geometry/polygon";
-import type { Reply } from "../../lib/geometry/territories";
-import { territoryParams } from "../../lib/geometry/territory";
 import { InlineTerritoryClient, type TerritoryClient } from "../../lib/geometry/territoryClient";
 import { NO_MARKS, type Marks } from "../../lib/territoryMarks";
 import { ALLOWED_COLOR, REFUSED_COLOR } from "../../lib/visual/style";
 import type { Camera } from "../Camera";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import type { MapLayer } from "./MapLayer";
-import { groundMoved, groundOf, type Ground } from "./regionGround";
+import { RegionTracer } from "./RegionTracer";
 import {
   fillRegion,
   strokeInside,
@@ -65,28 +62,27 @@ export class TerritoryMarksLayer implements MapLayer {
   private outlines = new Map<Fate, Region>();
   private ctx: RenderContext = EMPTY_CONTEXT;
   private marks: Marks = NO_MARKS;
-  private ground: Ground = new Map();
-  private border: BorderDefines | null = null;
   private period = stripePeriod(1);
   private unit = strokeUnit(1);
-  /** Bumped with every request, so an answer that was overtaken is dropped. */
-  private epoch = 0;
-  private destroyed = false;
+  private readonly tracer: RegionTracer;
 
-  constructor(private readonly client: TerritoryClient = new InlineTerritoryClient()) {
+  constructor(connect: () => TerritoryClient = () => new InlineTerritoryClient()) {
     for (const drawn of [this.fills, this.edges]) {
       this.container.addChild(drawn.given, drawn.unowned);
     }
-    client.onReply((reply) => this.onReply(reply));
+    this.tracer = new RegionTracer(connect, (regions) => {
+      this.outlines = new Map(regions.map(([key, { outline }]) => [FATES[key], outline]));
+      this.paint();
+    });
   }
 
   rebuild(ctx: RenderContext): void {
     this.ctx = ctx;
-    if (this.marks.size > 0 && ctx.border !== this.border) this.ask();
+    if (this.marks.size > 0 && this.tracer.isStale(ctx)) this.ask();
   }
 
   applyDelta(d: GalaxyDelta): void {
-    if (this.marks.size > 0 && groundMoved(this.ground, d)) this.ask();
+    if (this.marks.size > 0 && this.tracer.applyDelta(d)) this.ask();
   }
 
   setTerritoryMarks(marks: Marks): void {
@@ -97,7 +93,7 @@ export class TerritoryMarksLayer implements MapLayer {
       return;
     }
     // An answer still to come is for marks that are gone.
-    this.epoch++;
+    this.tracer.forget();
     this.outlines = new Map();
     this.paint();
   }
@@ -120,30 +116,18 @@ export class TerritoryMarksLayer implements MapLayer {
   }
 
   destroy(): void {
-    this.destroyed = true;
-    this.client.destroy();
+    this.tracer.destroy();
     this.container.destroy({ children: true });
   }
 
   private ask(): void {
-    this.border = this.ctx.border;
-    this.ground = groundOf(this.ctx.systems.values());
     const systems: Record<Fate, number[]> = { given: [], unowned: [] };
     for (const [id, to] of this.marks) systems[to === "unowned" ? "unowned" : "given"].push(id);
     const groups = FATES.map((fate, key): [number, number[]] => [key, systems[fate]]);
-    this.epoch++;
-    this.client.regions(
-      this.ground.values(),
-      territoryParams(this.border),
+    this.tracer.trace(
+      this.ctx,
       groups.filter(([, ids]) => ids.length > 0),
-      this.epoch,
     );
-  }
-
-  private onReply(reply: Reply): void {
-    if (this.destroyed || reply.kind !== "regions" || reply.epoch !== this.epoch) return;
-    this.outlines = new Map(reply.outlines.map(([key, { outline }]) => [FATES[key], outline]));
-    this.paint();
   }
 
   private paint(): void {

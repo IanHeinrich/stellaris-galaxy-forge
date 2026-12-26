@@ -6,9 +6,12 @@ import { PointerBridge } from "./pointerBridge";
 
 function bridged() {
   const canvas = recordingCanvas();
-  const model = { handle: () => "consumed" as const, cursor: () => "" };
+  const model = { handle: () => "consumed" as const, cursor: () => "", busy: () => false };
   const pick = (kind: InputKind, e: PointerEvent) => ({ kind, sx: e.offsetX, sy: e.offsetY });
-  new PointerBridge(canvas, new Camera(), pick, model, { left: () => undefined }).bind();
+  new PointerBridge(canvas, new Camera(), pick, model, {
+    left: () => undefined,
+    rest: () => undefined,
+  }).bind();
   return canvas;
 }
 
