@@ -11,6 +11,7 @@ import type { Camera } from "../Camera";
 import type { OwnerColors } from "../../lib/visual/ownerColors";
 import { regionsShown } from "../../lib/empires/precursors";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
+import { mixColor } from "../../lib/visual/color";
 import { EMPHASIS_COLOR } from "../../lib/visual/specialStyle";
 import { EmpireLabels } from "./EmpireLabels";
 import { sameKeys, type MapLayer } from "./MapLayer";
@@ -61,6 +62,12 @@ const RIM_ALPHA = 0.5;
 /** The outer quarter of the band is darkened, the seam between two neighbours: a band of its own. */
 const SEAM_SHARE = 0.25;
 const SEAM_DARKEN = 0.14;
+/**
+ * How far a darker rim of the border colour reaches past the outline, in world units. It shows
+ * where three rounded corners meet, which the game leaves a soft dark spot rather than empty.
+ */
+const GAP_WORLD = 1.4;
+const GAP_DARKEN = 0.4;
 const EMPHASIS_PX = 3;
 const EMPHASIS_GLOW_PX = 18;
 const EMPHASIS_GLOW_ALPHA = 0.3;
@@ -78,6 +85,7 @@ interface CountryShape extends Stroked {
   seam: Region;
   inner: Region;
   colors: OwnerColors;
+  gap: Graphics;
   fill: Graphics;
   edge: Graphics;
   emphasis: Graphics;
@@ -117,6 +125,7 @@ export class OwnersLayer implements MapLayer {
   readonly container = new Container();
   /** The painted regions, hidden with the layer; the emphasis between them and the badges stays. */
   private readonly territories = new Container({ label: "territories" });
+  private readonly gaps = new Container({ label: "gaps" });
   private readonly fills = new Container({ label: "fills" });
   private readonly edges = new Container({ label: "edges" });
   private readonly emphases = new Container({ label: "emphases" });
@@ -145,7 +154,7 @@ export class OwnersLayer implements MapLayer {
     this.fills.alpha = this.fillAlpha();
     this.labels = new EmpireLabels();
     this.overlay = this.labels.container;
-    this.territories.addChild(this.fills, this.edges);
+    this.territories.addChild(this.gaps, this.fills, this.edges);
     this.container.addChild(this.territories, this.emphases);
     client.onReply((reply) => this.onReply(reply));
   }
@@ -159,6 +168,7 @@ export class OwnersLayer implements MapLayer {
     this.labels.setDim(under ? UNDER_PRECURSORS_ALPHA : 1);
     if (under !== this.underPrecursors) {
       this.underPrecursors = under;
+      this.gaps.visible = !under;
       for (const [id, shape] of this.shapes) this.paint(id, shape);
     }
     if (
@@ -211,7 +221,7 @@ export class OwnersLayer implements MapLayer {
     if (unit !== this.unit) {
       this.unit = unit;
       this.fills.alpha = this.fillAlpha();
-      for (const shape of this.shapes.values()) this.tintFill(shape);
+      for (const shape of this.shapes.values()) this.tint(shape);
       const widths = this.bandWidths();
       if (widths.band !== this.widths.band || widths.seam !== this.widths.seam) {
         this.widths = widths;
@@ -323,6 +333,7 @@ export class OwnersLayer implements MapLayer {
         seam: [],
         inner: [],
         colors: { outline: 0, fill: 0 },
+        gap: new Graphics(),
         fill: new Graphics(),
         edge: new Graphics(),
         emphasis: new Graphics(),
@@ -330,6 +341,7 @@ export class OwnersLayer implements MapLayer {
         bounds: [0, 0, 0, 0],
         points: 0,
       };
+      this.gaps.addChild(shape.gap);
       this.fills.addChild(shape.fill);
       this.edges.addChild(shape.edge);
       this.emphases.addChild(shape.emphasis);
@@ -356,6 +368,7 @@ export class OwnersLayer implements MapLayer {
   private applyHidden(id: number, shape: CountryShape): void {
     const listed = !this.ctx.hiddenCountries.has(id);
     const painted = listed && (this.isClan(id) ? this.clansShown : this.shown);
+    shape.gap.visible = painted;
     shape.fill.visible = painted;
     shape.edge.visible = painted;
     shape.emphasis.visible = listed;
@@ -368,6 +381,7 @@ export class OwnersLayer implements MapLayer {
   private remove(id: number): void {
     const shape = this.shapes.get(id);
     if (!shape) return;
+    shape.gap.destroy();
     shape.fill.destroy();
     shape.edge.destroy();
     shape.emphasis.destroy();
@@ -384,13 +398,18 @@ export class OwnersLayer implements MapLayer {
   }
 
   private drawFill(shape: CountryShape): void {
-    shape.fill.clear();
-    fillRegion(shape.fill, shape.outline, { color: 0xffffff });
-    this.tintFill(shape);
+    const { gap, fill, outline } = shape;
+    gap.clear();
+    for (const ring of outline.flat()) gap.poly(ring, true);
+    gap.stroke({ color: 0xffffff, width: 2 * GAP_WORLD, join: "round" });
+    fill.clear();
+    fillRegion(fill, outline, { color: 0xffffff });
+    this.tint(shape);
   }
 
-  /** Recolours the white fill for the camera's distance without tessellating it again. */
-  private tintFill({ fill, colors }: CountryShape): void {
+  /** Recolours the white rim and fill for the camera's distance without tessellating them again. */
+  private tint({ gap, fill, colors }: CountryShape): void {
+    gap.tint = mixColor(this.shownColor(colors.outline), 0x000000, GAP_DARKEN);
     const target = this.shownColor(colors.fill, fillOpacity(cameraFar(this.unit)));
     fill.tint = this.underPrecursors ? target : seenThrough(target, this.fillAlpha(), SPACE);
   }

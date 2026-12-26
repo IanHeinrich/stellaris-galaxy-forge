@@ -842,6 +842,11 @@ less.
   two empires and an unowned system meet. A tighter radius read as a
   point beside the game's zoomed-out band. Two neighbours both near the
   edge of their influence then leave a hairline gap between them.
+- Where three empires meet, the game leaves a soft dark spot. On a 4.6.2
+  save with 75 empires, mostly in `black` borders, its darkest point reads
+  about 37 and the border 64. The editor's rounder corners leave a larger
+  gap, so it draws a rim of the darkened border colour under every
+  territory to fill it.
 - A sparse ring of one empire's systems can leave the band's inner
   edge closing round a patch that is still territory. The editor drops
   any such band piece unless it surrounds a real hole, as the game

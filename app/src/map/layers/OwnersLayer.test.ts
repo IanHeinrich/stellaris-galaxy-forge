@@ -329,6 +329,19 @@ describe("an owner's territory", () => {
     layer.destroy();
   });
 
+  it("reaches past its outline with a darker rim, which softens the gap where three meet", () => {
+    const layer = new OwnersLayer();
+    layer.rebuild(mapContext([OWNED], { countries: COUNTRIES }));
+    const territories = childByLabel(layer.container, "territories");
+    const [gap] = childByLabel(territories, "gaps").children as Graphics[];
+    const [edge] = childByLabel(territories, "edges").children as Graphics[];
+    expect(strokes(gap)).toHaveLength(1);
+    expect(gap.getLocalBounds().width).toBeGreaterThan(edge.getLocalBounds().width);
+    const { edge: band } = paintOf(layer);
+    channels(gap.tint).forEach((c, i) => expect(c).toBeLessThan(band[i]));
+    layer.destroy();
+  });
+
   it("deepens its fill as the camera pulls back", () => {
     const layer = new OwnersLayer();
     layer.rebuild(mapContext([OWNED], { countries: COUNTRIES }));
