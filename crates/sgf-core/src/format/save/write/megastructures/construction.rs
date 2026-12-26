@@ -15,7 +15,7 @@ use crate::format::save::write::megastructures::construction_deposits::{
 };
 use crate::format::save::write::megastructures::megastructure_links;
 use crate::format::save::write::place::{self, Place};
-use crate::format::save::write::shared::FreedDeposits;
+use crate::format::save::write::shared::{FreedDeposits, live_country};
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::write::timed_modifiers::{End, ItemEdit, set_items};
 use crate::format::save::write::variables;
@@ -303,7 +303,7 @@ pub(crate) fn write_rest(
     if let Some(owner) = owner
         && !construction.variables.is_empty()
     {
-        variables::raise(plan.edit_country(&s.doc, owner)?, &construction.variables)?;
+        variables::raise(live_country(plan, &s.doc, owner)?, &construction.variables)?;
     }
     Ok(())
 }
