@@ -235,6 +235,11 @@ function SystemIcon() {
   );
 }
 
+function InitializerHint() {
+  const t = useT();
+  return <div className="muted ins-hint">{t("system.planets.initializer_hint")}</div>;
+}
+
 export function PlanetSection({ details }: { details: SystemDetails }) {
   const t = useT();
   const icons = useDetailsStore((s) => s.resourceIcons);
@@ -335,7 +340,17 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
         </div>
       )}
       {addable && <div className="muted ins-hint">{t("system.planets.add_hint")}</div>}
-      {rolled && <div className="muted ins-hint">{t("system.planets.initializer_hint")}</div>}
+      {rolled && <InitializerHint />}
+    </Section>
+  );
+}
+
+/** The Planets section of a system whose list is empty, as its initializer decides them. */
+export function InitializerPlanetSection() {
+  const t = useT();
+  return (
+    <Section id="system.planets" title={t("system.planets.title")}>
+      <InitializerHint />
     </Section>
   );
 }

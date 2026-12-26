@@ -159,7 +159,9 @@ describe("a save system's overview", () => {
   it("says under its name that a system the save came with keeps it, and not on one added", async () => {
     const kept = "You can&#x27;t rename a system that was already in the save.";
     await open("save");
-    expect(overview()).toContain(kept);
+    const html = overview();
+    const underName = html.slice(html.indexOf("</div>"));
+    expect(underName.startsWith(`</div><div class="ins-sub muted">${kept}`)).toBe(true);
     mockedIpc.getSystem.mockResolvedValue({
       ...detailOf(SYSTEM),
       system: { ...detailOf(SYSTEM).system, added: true },

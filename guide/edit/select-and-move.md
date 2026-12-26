@@ -57,8 +57,8 @@ where they were, so each system takes over the other's neighbours. A
 hyperlane between the two stays.
 
 1. Select the two systems.
-2. Right-click one of them and choose Swap systems, or click Swap systems
-   in the Swap block of the Inspector's Position section.
+2. Right-click one of them and choose Swap systems, or open Position in
+   the Inspector and click Swap systems in its Swap block.
 
 With one system selected, you can also right-click another system and
 choose Swap with and the selected system's name.
