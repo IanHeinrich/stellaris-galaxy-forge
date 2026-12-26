@@ -9,8 +9,8 @@
 //! whatever the setting, and the game rolls up to [`CLANS`] more into systems left
 //! without an initializer.
 
-use crate::format::scenario::marauder::CLANS;
 use crate::keys::scenario as keys;
+use crate::projections::galaxy::marauder::CLANS;
 use crate::projections::galaxy::{Galaxy, GameSetup, PaintSpawnKind, SpawnScript, SystemNode};
 
 /// The nine keys [`empire_counts`] writes, in the order it lists them.

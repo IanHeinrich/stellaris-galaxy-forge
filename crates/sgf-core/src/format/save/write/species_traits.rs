@@ -2,8 +2,8 @@
 
 use crate::emit::{Lines, inline, quoted};
 use crate::entity::{EntityAddr, EntityKind};
+use crate::format::save::read::table_rows::live;
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::table_rows::live;
 use crate::format::save::write::traits;
 use crate::keys;
 use crate::message::Message;

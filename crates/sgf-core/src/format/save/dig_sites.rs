@@ -71,3 +71,11 @@ pub(crate) fn on_planet(doc: &Document, planet: u32) -> Result<Option<DigSite>, 
         .map(|(_, site)| site)
         .find(|site| site.planet == Some(planet)))
 }
+
+/// The dig site of `sites` on planet `planet`, which refuses another.
+pub(crate) fn site_on(sites: &[(Anchor, DigSite)], planet: u32) -> Option<&DigSite> {
+    sites
+        .iter()
+        .find(|(_, site)| site.planet == Some(planet))
+        .map(|(_, site)| site)
+}

@@ -6,9 +6,9 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, read_rows};
-use crate::format::scenario::FeLinkFlags;
-use crate::format::scenario::marauder;
-use crate::projections::galaxy::{Lane, Owners, ProjectionError, SystemNode};
+use crate::projections::galaxy::{
+    FeLinkFlags, Lane, Owners, ProjectionError, SystemNode, marauder,
+};
 use crate::projections::read;
 use crate::{as_u32, keys};
 

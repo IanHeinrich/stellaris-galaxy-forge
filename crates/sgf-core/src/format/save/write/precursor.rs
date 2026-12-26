@@ -9,10 +9,12 @@ use crate::emit::scope::country_scope;
 use crate::emit::{Lines, inline, quoted};
 use crate::format::save::event_chains::chain_of;
 use crate::format::save::marks::PrecursorMarks;
+use crate::format::save::read::dates::today;
+use crate::format::save::read::planet_entry::named_planet;
+use crate::format::save::read::precursors::{Held, holding, precursor_taken, region_systems};
 use crate::format::save::write::event_target::target_named;
-use crate::format::save::write::flags::{self, add_flags, drop_flags, today};
+use crate::format::save::write::flags::{self, add_flags, drop_flags};
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::planet_entry::named_planet;
 use crate::format::save::write::precursor_planet::{self as planet, OnPlanet};
 use crate::keys;
 use crate::message::Message;
@@ -59,7 +61,7 @@ impl Precursor<'_> {
 /// are the origin's and are not written.
 pub(crate) fn plan_add(plan: &mut Plan, s: &Session, p: &Precursor) -> Result<Message, OpError> {
     let named = checked(s, p, "AddPrecursor")?;
-    if planet::region_systems(s, p.precursor).next().is_none() {
+    if region_systems(s, p.precursor).next().is_none() {
         return Err(OpError::NoPrecursorRegion(p.precursor.to_owned()));
     }
     let edit = plan.edit_country(&s.doc, p.country)?;
@@ -224,67 +226,6 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, p: &Precursor) -> Result
         .arg("planet", named_planet(s, on.body)?))
 }
 
-/// Whether the galaxy of `session` holds one of `start`'s global flags, which keep its
-/// precursor to one empire of a galaxy, and then who has it: the empire holding one of its
-/// intro flags, else the one whose origin chose it.
-pub fn precursor_taken(session: &Session, start: &PrecursorStart) -> Option<PrecursorTaker> {
-    let graph = &session.graph;
-    let held = start
-        .global_flags
-        .iter()
-        .any(|flag| graph.global_flags.iter().any(|held| &held.name == flag));
-    if !held {
-        return None;
-    }
-    if let Some(country) = holding(session, &start.country_flags) {
-        return Some(PrecursorTaker::Given(country));
-    }
-    let reserved = holding(session, &start.chosen_flags);
-    Some(reserved.map_or(PrecursorTaker::Unknown, PrecursorTaker::Reserved))
-}
-
-/// Whether save country `country` of `session` holds any mark of `start`: one of its country,
-/// chosen or progress flags, or one of its chains or progress chains begun or completed.
-pub fn holds_precursor(
-    session: &Session,
-    country: u32,
-    start: &PrecursorStart,
-) -> Result<bool, OpError> {
-    let caps = Capabilities::of(&session.doc);
-    if !caps.precursors || !caps.flags.country {
-        return Err(OpError::Unsupported {
-            op: Message::new("errors.doing.precursor_marks"),
-            kind: session.doc.kind(),
-        });
-    }
-    let mut plan = Plan::new();
-    let held = Held::of(plan.edit_country(&session.doc, country)?)?;
-    let flags: Vec<String> = [
-        &start.country_flags,
-        &start.chosen_flags,
-        &start.progress_flags,
-    ]
-    .into_iter()
-    .flatten()
-    .cloned()
-    .collect();
-    let chains: Vec<String> = [&start.event_chains, &start.progress_chains]
-        .into_iter()
-        .flatten()
-        .cloned()
-        .collect();
-    Ok(held.first_of(&flags, &chains).is_some())
-}
-
-/// The first empire holding one of `flags`.
-fn holding(session: &Session, flags: &[String]) -> Option<u32> {
-    let countries = session.graph.countries.iter();
-    countries
-        .filter(|country| country.flags.iter().any(|flag| flags.contains(&flag.name)))
-        .map(|country| country.id)
-        .next()
-}
-
 /// Whether an empire's origin chose the precursor of `start`: its global flags are then
 /// the origin's, set at the start of the game.
 fn reserved_anywhere(s: &Session, start: &PrecursorStart) -> bool {
@@ -335,132 +276,6 @@ fn checked(s: &Session, p: &Precursor, op: &'static str) -> Result<Message, OpEr
         check_text("errors.what.event_chain", chain, Form::Bare)?;
     }
     target_named(s, EventTargetOf::Country { country: p.country })
-}
-
-/// The country's flags, and its event chains begun and completed.
-struct Held {
-    flags: Vec<String>,
-    /// Each `event_chain` record, by the chain it names.
-    chains: Vec<(String, Node)>,
-    completed: Vec<String>,
-    src: Vec<u8>,
-}
-
-impl Held {
-    fn of(edit: &Edit) -> Result<Self, OpError> {
-        let entity = edit.entity()?;
-        let src = &edit.buf;
-        let flags = entity
-            .find(keys::FLAGS, src)
-            .into_iter()
-            .flat_map(Node::children)
-            .filter_map(|flag| flag.key_str(src).map(str::to_owned))
-            .collect();
-        let events = entity.find(keys::EVENTS, src);
-        let chains = events
-            .into_iter()
-            .flat_map(Node::children)
-            .filter_map(|record| Some((chain_of(record, src)?, record.clone())))
-            .collect();
-        let completed = events
-            .into_iter()
-            .flat_map(|events| events.find_all(keys::COMPLETED_EVENT_CHAIN, src))
-            .filter_map(|line| line.scalar_str(src).map(unquoted))
-            .collect();
-        Ok(Self {
-            flags,
-            chains,
-            completed,
-            src: src.to_vec(),
-        })
-    }
-
-    /// The first of `flags` the country holds, else the first of `chains` it has begun or
-    /// completed.
-    fn first_of(&self, flags: &[String], chains: &[String]) -> Option<Mark> {
-        if let Some(flag) = flags.iter().find(|flag| self.flags.contains(flag)) {
-            return Some(Mark::Flag(flag.clone()));
-        }
-        chains.iter().find_map(|chain| {
-            if self.chains.iter().any(|(held, _)| held == chain) {
-                Some(Mark::Chain(chain.clone()))
-            } else if self.completed.contains(chain) {
-                Some(Mark::CompletedChain(chain.clone()))
-            } else {
-                None
-            }
-        })
-    }
-
-    /// How the start's chain has gone on, when it has: a counter of one of its records
-    /// above 0, one of its chains completed, or one of its progress flags held.
-    fn progress(&self, start: &PrecursorStart) -> Option<Message> {
-        for (chain, record) in &self.chains {
-            if !start.event_chains.contains(chain) {
-                continue;
-            }
-            let counters = record.find(keys::COUNTER, &self.src).into_iter();
-            for counter in counters.flat_map(Node::children) {
-                let value = counter
-                    .scalar_str(&self.src)
-                    .and_then(|v| v.parse::<f64>().ok());
-                if value.is_some_and(|value| value > 0.0) {
-                    let name = counter.key_str(&self.src).unwrap_or_default();
-                    return Some(
-                        Message::new("errors.reason.chain_counter")
-                            .arg("chain", chain)
-                            .arg("counter", name),
-                    );
-                }
-            }
-        }
-        if let Some(chain) = start
-            .event_chains
-            .iter()
-            .find(|chain| self.completed.contains(chain))
-        {
-            return Some(Message::new("errors.reason.chain_completed").arg("chain", chain));
-        }
-        if let Some(chain) = start.progress_chains.iter().find(|chain| {
-            self.completed.contains(chain) || self.chains.iter().any(|(held, _)| held == *chain)
-        }) {
-            return Some(Message::new("errors.reason.chain_begun").arg("chain", chain.as_str()));
-        }
-        start
-            .progress_flags
-            .iter()
-            .find(|flag| self.flags.contains(flag))
-            .map(|flag| Message::new("errors.reason.holds_progress_flag").arg("flag", flag))
-    }
-}
-
-/// What shows a country holds a precursor's start.
-enum Mark {
-    Flag(String),
-    /// Begun.
-    Chain(String),
-    CompletedChain(String),
-}
-
-impl Mark {
-    /// The refusal of a precursor the country holds, for its arguments `precursor` and `empire`.
-    fn held(&self) -> Message {
-        match self {
-            Self::Flag(flag) => {
-                Message::new("errors.unchanged.precursor_held.flag").arg("flag", flag)
-            }
-            Self::Chain(chain) => {
-                Message::new("errors.unchanged.precursor_held.chain").arg("chain", chain)
-            }
-            Self::CompletedChain(chain) => {
-                Message::new("errors.unchanged.precursor_held.completed_chain").arg("chain", chain)
-            }
-        }
-    }
-}
-
-fn unquoted(text: &str) -> String {
-    text.trim_matches('"').to_owned()
 }
 
 /// Write an `event_chain` record of `chain` in the country's `events`, after the last it

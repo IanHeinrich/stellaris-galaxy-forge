@@ -3,7 +3,8 @@
 //! A moon is refused one: no save or vanilla initializer writes a ringed moon.
 
 use crate::emit::system::{MOON_FLAG, RING_FLAG};
-use crate::format::save::write::planet_entry::{PlanetEntry, named_entity, named_planet, set_flag};
+use crate::format::save::read::planet_entry::{PlanetEntry, named_entity, named_planet};
+use crate::format::save::write::planet_entry::set_flag;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::{OpError, Plan};

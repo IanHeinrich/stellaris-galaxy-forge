@@ -1,6 +1,7 @@
 //! `MoveWormhole`: where a save's natural wormhole stands in its system.
 
 use crate::emit::coord;
+use crate::format::save::galaxy::bypasses::WORMHOLE;
 use crate::format::save::galaxy::bypasses::natural_wormholes;
 use crate::format::save::read_spec::written_angle;
 use crate::format::save::write::move_system::splice_coordinate;
@@ -13,9 +14,6 @@ use crate::ops::{Edit, OpError, Plan, Subject};
 use crate::projections::geometry::{normalised, point};
 use crate::projections::read;
 use crate::session::Session;
-
-/// The bypass type of the one kind of natural wormhole that may be moved.
-pub(crate) const WORMHOLE: &str = "wormhole";
 
 pub(crate) fn plan_move(
     plan: &mut Plan,

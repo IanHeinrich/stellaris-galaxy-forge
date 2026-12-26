@@ -11,6 +11,7 @@ use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::facts::paragon::{EventStory, stories_leaving};
+use crate::format::save::read::table_rows::{Found, IdLines, live_where, locate, some_id};
 use crate::format::save::write::flags;
 use crate::format::save::write::fleet_teardown::{explored, stop_exploring};
 use crate::format::save::write::id_list::{
@@ -19,8 +20,7 @@ use crate::format::save::write::id_list::{
 use crate::format::save::write::leaders::{Leave, unassign};
 use crate::format::save::write::move_fleet::bring_back;
 use crate::format::save::write::pending_event;
-use crate::format::save::write::table_rows::{Found, IdLines, country_edit, live_where, locate};
-use crate::format::save::write::teardown::some_id;
+use crate::format::save::write::table_rows::country_edit;
 use crate::keys;
 use crate::ops::{Edit, OpError, Plan, SavedTable};
 use crate::projections::read;

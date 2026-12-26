@@ -11,14 +11,16 @@ use std::collections::BTreeSet;
 use crate::cst::Node;
 use crate::entity::views::EntityKind;
 use crate::format::save::marks::HabitatMarks;
+use crate::format::save::read::bodies::{Stored, frame};
+use crate::format::save::read::dates::today;
+use crate::format::save::read::flags::stands;
+use crate::format::save::read::megastructures::{self, HAS_ORBITAL, Tied, rows_on, takes_orbital};
+use crate::format::save::read::planet_entry::body_is_star;
 use crate::format::save::read_spec::bodies;
-use crate::format::save::write::bodies::{Stored, frame, grow_past};
-use crate::format::save::write::flags::{add_flags, drop_flags, holder_edit, stands, today};
-use crate::format::save::write::megastructure_links::{
-    self, HAS_ORBITAL, NewRow, Takes, Tied, newest_besides, rows_on, takes_orbital, write_rows,
-};
+use crate::format::save::write::bodies::grow_past;
+use crate::format::save::write::flags::{add_flags, drop_flags, holder_edit};
+use crate::format::save::write::megastructure_links::{NewRow, Takes, newest_besides, write_rows};
 use crate::format::save::write::place;
-use crate::format::save::write::planet_entry::body_is_star;
 use crate::format::save::write::remove_megastructure;
 use crate::format::save::write::shared::{
     FreedDeposits, check_culture, row_culture, tie, unname_rows,
@@ -296,7 +298,7 @@ pub(crate) fn orbitals(s: &Session, gone: Gone) -> Result<Vec<Orbital>, OpError>
             if added.get(EntityKind::Megastructure, id).is_none() || added.written(id).is_some() {
                 continue;
             }
-            if let Some(row) = megastructure_links::read(&s.doc, id)?
+            if let Some(row) = megastructures::read(&s.doc, id)?
                 && ORBITAL_TYPES.contains(&row.kind.as_str())
             {
                 orbitals.push(Orbital { row, host });

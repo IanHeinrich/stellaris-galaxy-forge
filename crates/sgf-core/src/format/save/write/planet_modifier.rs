@@ -6,24 +6,21 @@
 
 use crate::cst::Node;
 use crate::emit::quoted;
+use crate::format::save::read::dates::today;
+use crate::format::save::read::planet_entry::{PlanetEntry, named_planet, star_refused};
 use crate::format::save::read_spec::bodies;
-use crate::format::save::write::flags::{add_flags, drop_flags, today};
+use crate::format::save::write::flags::{add_flags, drop_flags};
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::planet_entry::{PlanetEntry, named_planet, star_refused};
 use crate::format::save::write::timed_modifiers::{self, End, ItemEdit};
 use crate::keys;
 use crate::message::Message;
+use crate::ops::rules::modifiers::MAX_MODIFIER_COPIES;
 use crate::ops::rules::modifiers::{check_days, check_flags, check_modifier};
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Edit, NewModifier, OpError, ParseAt, Plan, PlanetFlag, StarEdit};
+use crate::ops::{Edit, OpError, ParseAt, Plan, PlanetFlag, StarEdit};
 use crate::projections::read;
 use crate::session::Session;
 use crate::span::Span;
-
-/// The most items of one modifier an op adds or removes. The console adds one per
-/// `add_modifier`, so a save holds one or two; the bound keeps a hand-typed op from writing
-/// thousands.
-pub(crate) const MAX_MODIFIER_COPIES: u32 = 16;
 
 /// The planet `id`'s entity and system, once the save is known to be 4.x, the modifier,
 /// feature and flags are checked and the planet is known not to be its system's star.
@@ -211,45 +208,6 @@ pub(crate) fn check_new(
         check_text("errors.what.planet_feature", feature, Form::Bare)?;
     }
     check_items(days, feature)
-}
-
-/// The modifiers and features of planet `node`, as a [`NewBody`] writes them back: a feature
-/// pairs with the modifier its name holds after `pm_`, as the game names them, when the
-/// planet has that; the others stand alone. An item whose days are not a number is left out.
-pub(crate) fn read_all(node: &Node, src: &[u8]) -> Vec<NewModifier> {
-    let mut modifiers: Vec<NewModifier> = Vec::new();
-    for item in read::timed_items(node, src) {
-        let modifier = read::text(item, keys::MODIFIER, src);
-        let Ok(days) = read::text(item, keys::DAYS, src).parse() else {
-            continue;
-        };
-        match modifiers.iter_mut().find(|m| m.modifier == modifier) {
-            Some(held) => held.days.push(days),
-            None => modifiers.push(NewModifier {
-                modifier,
-                days: vec![days],
-                feature: None,
-            }),
-        }
-    }
-    let features = node
-        .find_all(keys::PLANET_MODIFIER, src)
-        .filter_map(|line| line.scalar_str(src));
-    for feature in features {
-        let named = feature.strip_prefix("pm_").unwrap_or(feature);
-        match modifiers
-            .iter_mut()
-            .find(|m| m.modifier == named && m.feature.is_none())
-        {
-            Some(held) => held.feature = Some(feature.to_owned()),
-            None => modifiers.push(NewModifier {
-                modifier: named.to_owned(),
-                days: Vec::new(),
-                feature: Some(feature.to_owned()),
-            }),
-        }
-    }
-    modifiers
 }
 
 fn add_description(named: Message, modifier: &str, days: &[i32], feature: Option<&str>) -> Message {

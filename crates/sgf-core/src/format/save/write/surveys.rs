@@ -3,14 +3,16 @@
 //! planet when it is the first to: `surveyed_by`, which names it, and the surveyed bit of
 //! `binary_flags`, or `surveyed=yes` in a save of 3.10 to 3.14.
 
+use crate::format::save::read::surveys::Holder;
 use std::collections::BTreeSet;
 
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::system::{PLANET_HOLDER, SURVEYED_FLAG};
+use crate::format::save::read::planet_entry::{PlanetEntry, named_planet};
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::planet_entry::{PlanetEntry, named_planet, set_flag};
+use crate::format::save::write::planet_entry::set_flag;
 use crate::format::save::write::precursor_marks;
 use crate::format::save::write::shared::live_country;
 use crate::format::save::{version, writes_binary_flags};
@@ -218,37 +220,6 @@ pub(crate) fn rename_surveyor(edit: &mut Edit, from: u32, to: u32) -> Result<boo
     Ok(named)
 }
 
-/// One entry of a country's `surveyed_deposit_holders`.
-struct Holder {
-    kind: u32,
-    id: u32,
-    span: Span,
-}
-
-impl Holder {
-    fn read(node: &Node, src: &[u8]) -> Self {
-        let number = |key| read::scalar_u32(node, key, src).unwrap_or(u32::MAX);
-        Self {
-            kind: number(keys::TYPE),
-            id: number(keys::ID),
-            span: node.span(),
-        }
-    }
-
-    /// The planet it holds, when it holds one.
-    fn planet(&self) -> Option<u32> {
-        (self.kind == PLANET_KIND).then_some(self.id)
-    }
-
-    /// Whether the game writes it after planet `body`.
-    fn follows(&self, body: u32) -> bool {
-        (self.kind, self.id) > (PLANET_KIND, body)
-    }
-}
-
-/// [`PLANET_HOLDER`], the lowest type.
-const PLANET_KIND: u32 = 0;
-
 /// The entries of the country's `surveyed_deposit_holders`, none for a country without.
 fn holders(edit: &Edit) -> Result<Vec<Holder>, OpError> {
     let Some(block) = edit
@@ -262,21 +233,6 @@ fn holders(edit: &Edit) -> Result<Vec<Holder>, OpError> {
         .iter()
         .map(|node| Holder::read(node, &edit.buf))
         .collect())
-}
-
-/// The planets the `surveyed_deposit_holders` whose statement is `list` holds.
-pub(crate) fn surveyed_planets(list: &Node, src: &[u8]) -> Vec<u32> {
-    let entries = list.children().iter();
-    entries
-        .filter_map(|node| Holder::read(node, src).planet())
-        .collect()
-}
-
-/// Whether the country whose entity is `country` lists planet `body` as surveyed.
-pub(crate) fn holds(country: &Node, src: &[u8], body: u32) -> bool {
-    country
-        .find(keys::SURVEYED_DEPOSIT_HOLDERS, src)
-        .is_some_and(|list| surveyed_planets(list, src).contains(&body))
 }
 
 /// Put the planets `bodies` in the country's `surveyed_deposit_holders`, each before the

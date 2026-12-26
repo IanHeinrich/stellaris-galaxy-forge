@@ -7,13 +7,13 @@ use crate::NULL_ID;
 use crate::emit::{Lines, quoted};
 use crate::format::save::added::Table;
 use crate::format::save::alloc::{TableEnd, next_id};
-use crate::format::save::dig_sites::{self, DigSite, PLANET_LOCATION};
-use crate::format::save::write::planet_entry::{PlanetEntry, named_planet};
+use crate::format::save::dig_sites::site_on;
+use crate::format::save::dig_sites::{self, PLANET_LOCATION};
+use crate::format::save::read::planet_entry::{PlanetEntry, named_planet};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Emitted, OpError, Plan, StarEdit, Subject};
-use crate::overlay::Anchor;
 use crate::session::Session;
 
 /// `ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS`, which every untouched site's `days_left` holds.
@@ -44,14 +44,6 @@ pub(crate) fn plan_add(
         .arg("site", kind)
         .arg("id", id.to_string())
         .arg("planet", named_planet(s, planet)?))
-}
-
-/// The dig site of `sites` on planet `planet`, which refuses another.
-pub(crate) fn site_on(sites: &[(Anchor, DigSite)], planet: u32) -> Option<&DigSite> {
-    sites
-        .iter()
-        .find(|(_, site)| site.planet == Some(planet))
-        .map(|(_, site)| site)
 }
 
 pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, site: u32) -> Result<Message, OpError> {

@@ -18,6 +18,7 @@ use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows, rows_where};
 use crate::format::save::planet_system;
+use crate::format::save::read::table_rows::{IdLines, is_live, live, live_where, some_id};
 use crate::format::save::write::fleet_teardown::{
     Dead, FleetTeardown, leave_networks, leave_sites, leave_systems, networks, ships_of,
 };
@@ -25,10 +26,8 @@ use crate::format::save::write::fleets::named_fleet;
 use crate::format::save::write::id_list::{Emptied, items, unlist};
 use crate::format::save::write::place::{self, insert_key};
 use crate::format::save::write::system_kept::{CAPITAL, carries_capital};
-use crate::format::save::write::table_rows::{
-    IdLines, country_edit, is_live, live, live_where, tombstone_all,
-};
-use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records, some_id};
+use crate::format::save::write::table_rows::{country_edit, tombstone_all};
+use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::with_parts;

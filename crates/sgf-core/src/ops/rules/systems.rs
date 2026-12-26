@@ -10,6 +10,9 @@ use crate::ops::rules::{each_once, named};
 use crate::ops::{OpError, SystemHeight, SystemMove};
 use crate::projections::galaxy::GalaxyGraph;
 
+/// The most systems one bulk add writes into a save.
+pub const BULK_ADD_CAP: usize = 200;
+
 /// How far from the centre a new system in a save may be placed, as a share of the galaxy's
 /// radius. A move has no such limit: the game takes systems far past the radius.
 pub const GALAXY_REACH: f64 = 1.5;

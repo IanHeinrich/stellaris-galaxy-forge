@@ -218,13 +218,8 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-core/src/format/save/write/add_body.rs",
-        700,
-        "Writes a planet and its moons and takes them out again; the checks and the names can move out.",
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/add_ring_world.rs",
         600,
-        FIRST_DAY,
+        "Writes a planet and its moons and takes them out again; the checks and the names can move out.",
     ),
     (
         "crates/sgf-core/src/format/save/write/add_system.rs",
@@ -237,22 +232,12 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         FIRST_DAY,
     ),
     (
-        "crates/sgf-core/src/format/save/write/megastructure_links.rs",
-        600,
-        FIRST_DAY,
-    ),
-    (
         "crates/sgf-core/src/format/save/write/move_planet.rs",
         600,
         FIRST_DAY,
     ),
     (
         "crates/sgf-core/src/format/save/write/place.rs",
-        600,
-        FIRST_DAY,
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/precursor.rs",
         600,
         FIRST_DAY,
     ),

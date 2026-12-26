@@ -30,9 +30,11 @@ use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row, rows_containing};
 use crate::format::save::dig_sites;
 use crate::format::save::galaxy::bypasses::{NaturalWormhole, natural_wormholes};
+use crate::format::save::read::bodies::frame_bodies;
+use crate::format::save::read::megastructures::{self, Tied};
+use crate::format::save::read::table_rows::{IdLines, live, live_where, some_id, some_ids};
 use crate::format::save::read_spec;
 use crate::format::save::write::anomaly;
-use crate::format::save::write::bodies::frame_bodies;
 use crate::format::save::write::delete_fleet::{leave_bodies, leave_rifts, leave_starbases};
 use crate::format::save::write::delete_megastructure::write_rows;
 use crate::format::save::write::fleet_teardown::{
@@ -43,16 +45,16 @@ use crate::format::save::write::forget;
 use crate::format::save::write::id_list::{
     Emptied, drop_statements_naming, items, own_id, statements_naming, unlist, unlist_in,
 };
-use crate::format::save::write::megastructure_links::{self, Takes, Tied};
+use crate::format::save::write::megastructure_links::Takes;
 use crate::format::save::write::move_fleet::bring_back;
 use crate::format::save::write::pre_ftl::{drop_dependents, tombstone_country};
 use crate::format::save::write::remove_planet::{Deletion, Scope};
 use crate::format::save::write::remove_system;
 use crate::format::save::write::system_kept::{self, capitals, system_rows};
 use crate::format::save::write::table_rows::{
-    Gone, IdLines, country_edit, live, live_where, tombstone_all, tombstone_planets, tombstoned,
+    Gone, country_edit, tombstone_all, tombstone_planets, tombstoned,
 };
-use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records, some_id, some_ids};
+use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records};
 use crate::format::save::write::wormhole_pair::empty_end;
 use crate::format::save::{check_delete_systems, entity, planet_entity, system_statement};
 use crate::keys;
@@ -169,7 +171,7 @@ impl Contents {
         let (node, src) = entity(doc, Subject::System(system), anchor)?;
         let mut rows = Vec::new();
         for id in system_rows(doc, system, &node, src)? {
-            rows.extend(megastructure_links::read(doc, id)?);
+            rows.extend(megastructures::read(doc, id)?);
         }
         let ids: Vec<u32> = rows.iter().map(|tied| tied.id).collect();
         let frame = frame_bodies(s, system)?;

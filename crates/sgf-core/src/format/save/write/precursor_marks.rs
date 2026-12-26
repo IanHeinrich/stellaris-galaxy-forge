@@ -6,7 +6,8 @@
 use crate::document::Document;
 use crate::emit::system::{PREVENT_ANOMALY_FLAG, SURVEYED_FLAG};
 use crate::format::save::marks::{BinaryFlagsBefore, PrecursorMarks};
-use crate::format::save::write::planet_entry::{PlanetEntry, put_flags_back, set_flag};
+use crate::format::save::read::planet_entry::PlanetEntry;
+use crate::format::save::write::planet_entry::{put_flags_back, set_flag};
 use crate::format::save::write::surveys;
 use crate::format::save::{dig_sites, writes_binary_flags};
 use crate::keys;

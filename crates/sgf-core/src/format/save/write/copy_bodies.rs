@@ -1,59 +1,16 @@
-//! Copying save planets as specs and pasting them as new bodies. A copy is the physical
+//! Pasting copies of save planets as new bodies. A copy is the physical
 //! planet only, read back as the [`NewBody`] that writes it with its moons placed about it:
 //! no colony, owner, station, anomaly or dig site goes with it. A paste is one
 //! [`Op::AddBody`] per copy, built from the specs alone, so it can go into another save.
 
-use crate::cst::Node;
+use crate::format::save::read::bodies::frame;
 use crate::format::save::read_spec::belts;
-use crate::format::save::write::add_body::{moon_spec_of, spec_of};
-use crate::format::save::write::bodies::frame;
-use crate::format::save::write::move_planet::normalised_set;
-use crate::format::save::write::planet_entry::{body_is_star, star_refused};
-use crate::format::save::write::remove_planet::{check_planet, check_segment_stays};
-use crate::format::save::write::shared::placement;
-use crate::format::save::{planet_entity, planet_system};
-use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::named;
-use crate::ops::{NewBody, NewMoon, Op, OpError, StarEdit};
+use crate::ops::{NewBody, Op, OpError};
 use crate::projections::geometry::system_reach;
-use crate::projections::read;
 use crate::session::Session;
 use crate::views::OrbitPlacement;
-
-/// The bodies of `bodies` as specs, each planet with its moons: see
-/// [`Session::copy_bodies`].
-pub(crate) fn copy(s: &Session, bodies: &[u32]) -> Result<Vec<NewBody>, OpError> {
-    let bodies = normalised_set(s, bodies);
-    if bodies.is_empty() {
-        return Err(OpError::NoEntries);
-    }
-    bodies.into_iter().map(|body| copy_one(s, body)).collect()
-}
-
-fn copy_one(s: &Session, body: u32) -> Result<NewBody, OpError> {
-    let (node, src) = planet_entity(&s.doc, body)?;
-    let system = planet_system(&node, src, body)?;
-    let stored = frame(s, system)?;
-    if body_is_star(s, &stored, body)? {
-        return Err(star_refused(&node, src, body, StarEdit::Copy));
-    }
-    copyable(s, body, &node, src)?;
-    let mut spec = spec_of(&s.doc, &node, src, None);
-    for moon in stored.iter().filter(|b| b.body.parent == Some(body)) {
-        let id = moon.body.id;
-        if stored.iter().any(|b| b.body.parent == Some(id)) {
-            return Err(OpError::MoonsNotAllowed("errors.what.moon"));
-        }
-        let (node, src) = planet_entity(&s.doc, id)?;
-        copyable(s, id, &node, src)?;
-        spec.moons.push(NewMoon {
-            spec: moon_spec_of(&s.doc, &node, src),
-            at: placement(&stored, &moon.body, Some(body)),
-        });
-    }
-    Ok(spec)
-}
 
 /// The op that pastes `copies` into system `system`: see [`Session::paste_bodies_op`].
 pub(crate) fn paste_op(
@@ -111,15 +68,4 @@ fn outer_reach(s: &Session, system: u32) -> Result<f64, OpError> {
         .map(|belt| belt.inner_radius)
         .collect();
     Ok(system_reach(&bodies, &belt_radii))
-}
-
-/// Refuse a body a copy leaves out: a ring world segment, a megastructure on or around it,
-/// and a habitat, whose flags name the megastructure it is.
-fn copyable(s: &Session, body: u32, node: &Node, src: &[u8]) -> Result<(), OpError> {
-    check_segment_stays(node, src, body)?;
-    check_planet(s, body, |_| OpError::MegastructurePlanet(body))?;
-    match read::has_flag(node, src, keys::MEGASTRUCTURE) {
-        true => Err(OpError::MegastructurePlanet(body)),
-        false => Ok(()),
-    }
 }

@@ -7,13 +7,11 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows_where};
+use crate::format::save::read::table_rows::{IdLines, live, live_where, some_id};
 use crate::format::save::write::fleet_teardown::FleetTeardown;
 use crate::format::save::write::id_list::{drop_statements_naming, statements_naming};
 use crate::format::save::write::leaders::{drop_leaders, leaders};
-use crate::format::save::write::table_rows::{
-    IdLines, country_edit, live, live_where, tombstone_all, tombstoned,
-};
-use crate::format::save::write::teardown::some_id;
+use crate::format::save::write::table_rows::{country_edit, tombstone_all, tombstoned};
 use crate::keys;
 use crate::ops::{OpError, Plan, SavedTable, Subject};
 use crate::overlay::Anchor;

@@ -7,10 +7,10 @@ use super::seats::seat_counts_after;
 use super::{PrepareChoice, PrepareRow};
 use crate::as_u32;
 use crate::format::scenario::header_counts::fallen_count;
-use crate::format::scenario::marauder::{self, MarauderRole};
 use crate::keys::scenario as keys;
 use crate::ops::Op;
 use crate::projections::galaxy::GalaxyGraph;
+use crate::projections::galaxy::marauder::{self, MarauderRole};
 
 /// The fallen empire zones and the marauder clans the map holds once `ops` apply.
 struct Counted {

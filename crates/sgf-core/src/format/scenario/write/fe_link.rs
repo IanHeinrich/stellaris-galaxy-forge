@@ -4,11 +4,12 @@
 use std::collections::BTreeSet;
 
 use super::flags::rewrite_flags;
-use crate::format::scenario::fe_link::{self, FeLinkFlags, MOST_IDS, flags, is_link_flag};
+use crate::format::scenario::fe_link::{self, MOST_IDS, flags, is_link_flag};
 use crate::message::Message;
 use crate::ops::rules::each_once;
 use crate::ops::rules::{named, systems};
 use crate::ops::{OpError, Plan};
+use crate::projections::galaxy::FeLinkFlags;
 use crate::projections::galaxy::SystemNode;
 use crate::session::Session;
 

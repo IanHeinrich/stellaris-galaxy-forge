@@ -11,13 +11,14 @@ use crate::emit::outpost::{Condition, OUTPOST_LEVEL, Outpost, Section};
 use crate::entity::views::EntityKind;
 use crate::format::save::added::Table;
 use crate::format::save::alloc::SlotTable;
+use crate::format::save::read::dates::today;
+use crate::format::save::read::table_rows::{is_live, live, some_id};
 use crate::format::save::read_spec::bodies;
-use crate::format::save::write::flags::today;
 use crate::format::save::write::id_list::{Emptied, append, append_in, items, missing, unlist};
 use crate::format::save::write::place::{country as at, insert_key, planet, system as within};
 use crate::format::save::write::shared::write_slot;
-use crate::format::save::write::table_rows::{country_edit, is_live, live};
-use crate::format::save::write::teardown::{list_fleets, some_id};
+use crate::format::save::write::table_rows::country_edit;
+use crate::format::save::write::teardown::list_fleets;
 use crate::format::save::{
     entity_at, fleet_kind_block, planet_entity, writes_randomized, writes_required_components,
 };

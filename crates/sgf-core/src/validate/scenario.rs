@@ -6,11 +6,12 @@ use std::collections::BTreeSet;
 
 use super::{Issue, IssueCode, Severity};
 use crate::format::scenario::header_counts::is_seat;
-use crate::format::scenario::marauder::{self, MarauderRole};
+use crate::format::scenario::marauder;
 use crate::guides::Guide;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::fe_zone::label;
 use crate::prepare::CLEAR_JUMPS;
+use crate::projections::galaxy::marauder::MarauderRole;
 use crate::projections::galaxy::{GalaxyGraph, SystemNode};
 
 /// What the marauder initializers say against each other: one home per clan, and a raid

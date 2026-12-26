@@ -7,8 +7,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::document::Document;
-use crate::format::save::colony::colony_of;
 use crate::format::save::galaxy::fleets::position;
+use crate::format::save::read::colony::colony_of;
+use crate::format::save::read::table_rows::{is_live, live, locate, some_id, some_ids};
 use crate::format::save::read_spec::bodies as listed;
 use crate::format::save::write::delete_fleet::{FleetDeletion, counts, remove};
 use crate::format::save::write::fleets::stationed;
@@ -17,9 +18,9 @@ use crate::format::save::write::leaders::{Leave, unassign};
 use crate::format::save::write::outpost::{Star, Yard};
 use crate::format::save::write::place::{country as at, insert_key};
 use crate::format::save::write::system_kept::CAPITAL;
-use crate::format::save::write::table_rows::{country_edit, is_live, live, locate};
+use crate::format::save::write::table_rows::country_edit;
 use crate::format::save::write::teardown::{
-    list_fleets, move_capital, some_id, some_ids, starbase_queues, unlist_fleet,
+    list_fleets, move_capital, starbase_queues, unlist_fleet,
 };
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;

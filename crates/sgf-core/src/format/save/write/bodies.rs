@@ -6,6 +6,10 @@ use crate::emit::coord;
 use crate::emit::system::{MOON_FLAG, Orbiting};
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows};
+use crate::format::save::read::bodies::{Stored, frame};
+use crate::format::save::read::planet_entry::{
+    body_is_star, check_segment_stays, named_planet, named_planet_as,
+};
 use crate::format::save::read_spec::{bodies as listed, written_angle};
 use crate::format::save::write::belts;
 use crate::format::save::write::fleets::{
@@ -13,41 +17,20 @@ use crate::format::save::write::fleets::{
 };
 use crate::format::save::write::move_system::splice_coordinate;
 use crate::format::save::write::orbital_lines::{carry_lines, system_lines};
-use crate::format::save::write::planet_entry::{
-    body_is_star, list_moon, named_planet, named_planet_as, set_flag, set_moon_of, unlist_moon,
-};
-use crate::format::save::write::remove_planet::check_segment_stays;
+use crate::format::save::write::planet_entry::{list_moon, set_flag, set_moon_of, unlist_moon};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::number;
 use crate::ops::rules::bodies::{check_parent, check_placement, movable, placed};
 use crate::ops::rules::{BodyWord, listed as listing, named, with_clauses};
-use crate::ops::{Edit, OpError, Parent, ParseAt, Plan};
+use crate::ops::{Edit, OpError, Parent, Plan};
 use crate::overlay::Anchor;
 use crate::projections::geometry::{
     Body, centre, descendants, drawn_radius, moved_reach, normalised, system_reach,
 };
 use crate::projections::read;
 use crate::session::Session;
-
-/// A body of the system as its entry stands, with the text a move would rewrite.
-pub(crate) struct Stored {
-    pub(crate) body: Body,
-    /// It holds the moon bit of `binary_flags`: a planet orbiting a star names it as
-    /// `moon_of` without the bit.
-    pub(crate) moon: bool,
-    orbit: String,
-    x: String,
-    y: String,
-}
-
-impl Stored {
-    /// Whether writing `body` would leave this entry's text as it is.
-    fn holds(&self, body: &Body) -> bool {
-        coord(body.orbit) == self.orbit && coord(body.at.0) == self.x && coord(body.at.1) == self.y
-    }
-}
 
 /// The body's `orbit` becomes the radius, and every moon under it moves by the same step with its
 /// own `orbit` kept. So does each fleet parked in orbit of a body that moves, one in the system's
@@ -164,49 +147,6 @@ fn frame_of(
     }
     check_segment_stays(&node, src, body)?;
     frame(s, system)
-}
-
-/// The system's bodies as their entries stand, for a caller with no one body of its own to
-/// check, such as [`crate::format::save::write::belts::plan_inner_radius`].
-pub(crate) fn frame(s: &Session, system: u32) -> Result<Vec<Stored>, OpError> {
-    let mut frame = Vec::new();
-    for id in listed(&s.doc, system)? {
-        match planet_entity(&s.doc, id) {
-            Ok((node, src)) => frame.push(stored(&node, src, id)?),
-            Err(OpError::UnknownPlanet(_)) => {}
-            Err(error) => return Err(error),
-        }
-    }
-    Ok(frame)
-}
-
-/// The system's bodies as their entries stand.
-pub(crate) fn frame_bodies(s: &Session, system: u32) -> Result<Vec<Body>, OpError> {
-    Ok(frame(s, system)?.into_iter().map(|b| b.body).collect())
-}
-
-fn stored(node: &Node, src: &[u8], id: u32) -> Result<Stored, OpError> {
-    let parse_error = |reason: String| OpError::parse(ParseAt::Body(id), node.span().start, reason);
-    let at = read::coordinate(node, src).map_err(parse_error)?;
-    let orbit = read::required(node, keys::ORBIT, src).map_err(parse_error)?;
-    let axis = |key| {
-        node.find(keys::COORDINATE, src)
-            .and_then(|c| read::scalar(c, key, src))
-            .unwrap_or_default()
-            .to_owned()
-    };
-    Ok(Stored {
-        body: Body {
-            id,
-            parent: read::scalar_u32(node, keys::MOON_OF, src),
-            at,
-            orbit,
-        },
-        moon: read::scalar_u32(node, keys::BINARY_FLAGS, src).is_some_and(|f| f & MOON_FLAG != 0),
-        orbit: read::text(node, keys::ORBIT, src),
-        x: axis(keys::X),
-        y: axis(keys::Y),
-    })
 }
 
 /// "moon" for a body holding the moon bit, else "planet".

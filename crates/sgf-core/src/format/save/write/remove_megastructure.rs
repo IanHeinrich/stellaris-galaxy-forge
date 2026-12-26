@@ -7,12 +7,11 @@ use crate::document::Document;
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row};
 use crate::format::save::alloc::SlotTable;
+use crate::format::save::read::megastructures::{self, Tied, system_flag};
 use crate::format::save::write::add_megastructure::counts;
 use crate::format::save::write::construction;
 use crate::format::save::write::flags::drop_flags;
-use crate::format::save::write::megastructure_links::{
-    self, Takes, Tied, drop_bypasses, system_flag, unlink_beside,
-};
+use crate::format::save::write::megastructure_links::{Takes, drop_bypasses, unlink_beside};
 use crate::format::save::write::shared::FreedDeposits;
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{entity_in, system_statement};
@@ -43,7 +42,7 @@ pub(crate) fn plan_remove(
     id: u32,
     marks: &BodyMarks,
 ) -> Result<Message, OpError> {
-    let tied = megastructure_links::read(&s.doc, id)?.ok_or(OpError::UnknownEntity {
+    let tied = megastructures::read(&s.doc, id)?.ok_or(OpError::UnknownEntity {
         table: SavedTable::Megastructure,
         id,
     })?;

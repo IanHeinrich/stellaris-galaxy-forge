@@ -17,6 +17,9 @@ use crate::scan::Index;
 /// The `natural_wormholes` table.
 pub(crate) const NATURAL: Table = Table::Entity(EntityKind::Wormhole);
 
+/// The bypass type of the one kind of natural wormhole that may be moved.
+pub(crate) const WORMHOLE: &str = "wormhole";
+
 pub(super) fn extract(
     index: &Index,
     src: &[u8],

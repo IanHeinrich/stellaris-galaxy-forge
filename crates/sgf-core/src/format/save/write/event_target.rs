@@ -8,7 +8,7 @@ use crate::document::Document;
 use crate::emit::{Lines, quoted};
 use crate::format::save::country_statement;
 use crate::format::save::event_targets;
-use crate::format::save::write::planet_entry::named_planet;
+use crate::format::save::read::planet_entry::named_planet;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named, named_country};
