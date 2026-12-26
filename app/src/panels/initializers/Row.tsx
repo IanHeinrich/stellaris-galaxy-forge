@@ -6,7 +6,8 @@ import {
   useInitializerBrowserStore,
 } from "../../store/pickers/initializerBrowserStore";
 import { Icon } from "../parts";
-import { entryLabel, RANDOM_LABEL, sourceBadge } from "./rows";
+import { PinStar } from "../specialPicker/Pin";
+import { entryLabel, RANDOM_LABEL } from "./rows";
 
 function StarGlyph({ entry }: { entry: InitializerView | null }) {
   const starClasses = useGameDataStore((s) => s.starClasses);
@@ -32,7 +33,6 @@ export function Row({
   const togglePin = useInitializerBrowserStore((s) => s.togglePin);
   const key = entry === null ? RANDOM_KEY : entry.name;
   const label = entry === null ? null : entryLabel(entry, names);
-  const pin = pinned.includes(key);
   const isDefault = entry === null ? defaultKey === null : entry.name === defaultKey;
   return (
     <>
@@ -53,28 +53,11 @@ export function Row({
             {t("fields.initializers.bodies_badge", { n: String(entry.planet_count) })}
           </span>
         )}
-        {entry !== null && (
-          <span className="ib-badge file" title={entry.source}>
-            {sourceBadge(entry.source)}
-          </span>
-        )}
       </span>
       {isDefault && <span className="ib-default">{t("fields.initializers.default")}</span>}
       {current && <span className="ib-current">{t("fields.initializers.current")}</span>}
       {entry !== null && (
-        <button
-          type="button"
-          tabIndex={-1}
-          className={`link ib-pin${pin ? " on" : ""}`}
-          aria-label={t(pin ? "fields.initializers.unpin_named" : "fields.initializers.pin_named", {
-            name: entry.name,
-          })}
-          title={t(pin ? "fields.initializers.unpin_titled" : "fields.initializers.pin_titled")}
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={() => togglePin(key)}
-        >
-          {pin ? "★" : "☆"}
-        </button>
+        <PinStar name={entry.name} pinned={pinned.includes(key)} onToggle={() => togglePin(key)} />
       )}
     </>
   );

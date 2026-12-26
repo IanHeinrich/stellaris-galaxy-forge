@@ -9,11 +9,12 @@ import { useT } from "../../store/app/languageStore";
 import { requestRegistry, useRegistry } from "../../store/gameData/registryReads";
 import { useToolStore } from "../../store/toolStore";
 import { ReadLine } from "../ReadLine";
-import { Select, type SelectChoice } from "../Select";
+import type { SelectChoice } from "../Select";
 import { useOpenStarPicker, useRegularStar } from "../starPicker/useMoreStars";
 import { useStarClassLabel } from "../useStarClassLabel";
-import { CheckOption } from "./toolFields";
 import { useGameDataStore } from "../../store/gameDataStore";
+import { CheckOption } from "./toolFields";
+import { SelectField } from "./tools/SelectField";
 
 /** What the Stars drop-down's value starts with for one star class, before the class's key. */
 const ONE_PREFIX = "one:";
@@ -137,7 +138,7 @@ export function StarsRow({ stars }: { stars: StarChoice }) {
     <>
       <label className="tool-option" title={t(SHAPE_OPTIONS.stars.hint)}>
         {t(SHAPE_OPTIONS.stars.label)}
-        <Select
+        <SelectField
           value={chosen === null ? stars.kind : ONE_PREFIX + chosen}
           choices={options}
           label={t(SHAPE_OPTIONS.stars.label)}

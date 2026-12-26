@@ -7,6 +7,8 @@ import { editResult, gameDataSummary, initializerView, SYSTEMS } from "../../sto
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
+import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
+import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import {
@@ -92,6 +94,23 @@ beforeEach(() => {
 });
 
 describe("the dialog", () => {
+  it("offers a spawn weight only where it is written: a new system of a plain scenario", () => {
+    const WEIGHT = 'aria-label="Spawn weight"';
+    const shownFor = (paint: boolean, open: () => void) => {
+      useFileSessionStore.setState({
+        kind: "scenario",
+        capabilities: SCENARIO_CAPABILITIES,
+        painted: paint,
+      });
+      open();
+      browser().highlight(HOME.name);
+      return render().includes(WEIGHT);
+    };
+    expect(shownFor(false, () => browser().openToCreate(0, 0))).toBe(true);
+    expect(shownFor(true, () => browser().openToCreate(0, 0))).toBe(false);
+    expect(shownFor(false, () => browser().openFor([0]))).toBe(false);
+  });
+
   it("draws nothing while closed", () => {
     expect(render()).toBe("");
   });

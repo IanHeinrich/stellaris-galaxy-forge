@@ -24,8 +24,3 @@ export function entryLabel(
   }
   return null;
 }
-
-/** The file an entry is defined in, short enough to sit in a badge. */
-export function sourceBadge(source: string): string {
-  return source.replace(/\\/g, "/").split("/").pop() ?? source;
-}

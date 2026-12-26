@@ -61,6 +61,7 @@ export function ScriptedSeat({ system }: { system: SystemNode }) {
         <label>
           {t("system.seat.seat")}
           <select
+            className="edit-field edit-select"
             aria-label={t("system.seat.kind_label")}
             value={paintKindKey(script)}
             disabled={!editable}
@@ -114,7 +115,9 @@ export function ScriptedSeat({ system }: { system: SystemNode }) {
       {canBeWeighted(kind) && (
         <>
           <div className="ins-spawn-point">
-            <label>
+            <label
+              className={editable ? "edit-field edit-toggle" : "edit-field edit-toggle disabled"}
+            >
               <input
                 type="checkbox"
                 checked={player}

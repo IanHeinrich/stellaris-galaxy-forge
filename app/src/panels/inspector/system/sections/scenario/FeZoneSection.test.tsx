@@ -141,7 +141,7 @@ describe("a scenario system's fallen empire zone", () => {
     expect(hintOf("Fallback")).toBe(
       "If no fallen empire is placed here, the mod creates a few ordinary systems in the ring instead.",
     );
-    const labels = html.match(/<label>[\s\S]*?<\/label>/g) ?? [];
+    const labels = html.match(/<label[^>]*>[\s\S]*?<\/label>/g) ?? [];
     expect(labels.length).toBeGreaterThanOrEqual(4);
     for (const label of labels) expect(label).not.toContain("tabindex");
     expect(html).not.toContain(t(AUTOMATIC_NOTE));

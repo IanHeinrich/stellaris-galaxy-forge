@@ -243,7 +243,9 @@ describe("the shape options", () => {
   it("show Systems for an outline, and System density with an exact Spacing for a fill", () => {
     useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
     const outline = options();
-    expect(outline).toMatch(/<label class="tool-option" title="[^"]*">How many<input/);
+    expect(outline).toMatch(
+      /<label class="tool-option" title="[^"]*">How many<span class="number-field">/,
+    );
     expect(outline).toMatch(/min="2" max="1000"[^>]*aria-label="Systems along the outline"/);
     expect(outline).not.toContain("System density");
     expect(outline).not.toContain(">Spacing<");
@@ -253,9 +255,11 @@ describe("the shape options", () => {
     });
     const scattered = options();
     expect(scattered).toMatch(
-      />System density<span class="shape-density"><span class="muted">sparse<.*>dense</,
+      />System density<span class="density-slider"><span class="muted">sparse<.*>dense</,
     );
-    expect(scattered).toMatch(/<details.*>Spacing<input[^>]*aria-label="Spacing between/);
+    expect(scattered).toMatch(
+      /<details.*>Spacing<span class="number-field">.*aria-label="Spacing between/,
+    );
     expect(scattered).not.toContain("Systems along the outline");
   });
 
@@ -481,7 +485,7 @@ describe("the shape options", () => {
       "Centre x",
     ) as { value: string; onChange(e: unknown): void; onKeyDown(e: unknown): void };
     expect(field.value).toBe("0");
-    const input = { value: "0", blur: () => {} };
+    const input = { value: "0", blur: () => {}, closest: () => null };
     field.onKeyDown({ key: "Enter", currentTarget: input });
     expect(useToolStore.getState().pendingShape!.shape).toMatchObject({ centre: { x: 0.04 } });
 
@@ -495,7 +499,7 @@ describe("the shape options", () => {
       pendingShape: pend("rect", OUTLINE, {
         shape: {
           kind: "rect",
-          centre: { x: -1234.5678, y: 1.24 },
+          centre: { x: -734.5678, y: 1.24 },
           width: 101.3456,
           height: 101.84,
           rotation: 0,
@@ -507,8 +511,8 @@ describe("the shape options", () => {
       new RegExp(`aria-label="${label}" style="--chars:(\\d+)" value="([^"]*)"`)
         .exec(rect)!
         .slice(1);
-    expect(field("Centre x in game units")).toEqual(["7", "-1234.6"]);
-    expect(field("Centre y in game units")).toEqual(["7", "1.2"]);
+    expect(field("Centre x in game units")).toEqual(["6", "-734.6"]);
+    expect(field("Centre y in game units")).toEqual(["6", "1.2"]);
     expect(field("Width in game units")).toEqual(["6", "101.3"]);
     expect(field("Height in game units")).toEqual(["6", "101.8"]);
     expect(field("Rotation in degrees")).toEqual(["5", "0"]);

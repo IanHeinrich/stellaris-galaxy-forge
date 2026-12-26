@@ -67,13 +67,6 @@
   color: var(--accent-dim);
 }
 
-.ib-badge.file {
-  max-width: 150px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .ib-current {
   color: var(--accent);
   font-size: var(--text-small);
@@ -84,24 +77,10 @@
   font-size: var(--text-small);
 }
 
-.ib-pin {
-  padding: 0;
-  opacity: 0.45;
-}
-
-.ib-pin.on,
-.browse-row:hover .ib-pin,
-.browse-row.active .ib-pin {
-  opacity: 1;
-}
-
-.ib-pin.on,
-.ib-pin-button.on,
 .ib-default-button.on {
   color: var(--accent);
 }
 
-.ib-pin-button,
 .ib-default-button {
   flex: none;
 }
@@ -133,10 +112,6 @@
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 4px;
-}
-
-.ib-weight input {
-  width: 72px;
 }
 
 .ib-hints {

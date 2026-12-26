@@ -29,6 +29,8 @@ import { useNewSystemPreview } from "../useNewSystemPreview";
 import { StarDiagram } from "../StarDiagram";
 import { useNamed } from "../useNamed";
 import { useStarNamedSummary } from "../useStarClassLabel";
+import { BrowseFact, PickNotes } from "./PickNotes";
+import { PinButton, PinStar } from "./Pin";
 import "./specialPicker.css";
 import { listed } from "../../lib/text";
 import { ReadLine } from "../ReadLine";
@@ -75,7 +77,6 @@ function Row({ entry, how }: { entry: SpecialEntry; how: LayoutAdd["kind"] }) {
   const owner = entry.kind === "layout" ? entry.pick.layout : entry.pick.cluster;
   const marks = specialMarks(owner, entry.pick.summary.max_instances, how);
   const dlc = owner.dlc?.name ?? "";
-  const pin = pinned.includes(key);
   return (
     <>
       <span className="sp-label">{label}</span>
@@ -109,22 +110,7 @@ function Row({ entry, how }: { entry: SpecialEntry; how: LayoutAdd["kind"] }) {
           />
         )}
       </span>
-      <button
-        type="button"
-        tabIndex={-1}
-        className={`link sp-pin${pin ? " on" : ""}`}
-        aria-label={t(
-          pin ? "fields.special_picker.unpin_named" : "fields.special_picker.pin_named",
-          {
-            name: label,
-          },
-        )}
-        title={t(pin ? "fields.special_picker.unpin_titled" : "fields.special_picker.pin_titled")}
-        onMouseDown={(e) => e.stopPropagation()}
-        onClick={() => togglePin(key)}
-      >
-        {pin ? "★" : "☆"}
-      </button>
+      <PinStar name={label} pinned={pinned.includes(key)} onToggle={() => togglePin(key)} />
     </>
   );
 }
@@ -133,19 +119,19 @@ function Row({ entry, how }: { entry: SpecialEntry; how: LayoutAdd["kind"] }) {
 function ClusterRefusals({ roll }: { roll: ClusterRollState | null }) {
   const t = useT();
   if (roll === null || roll.kind === "rolling") return null;
-  if (roll.kind === "failed") return <div className="sp-note warn">{roll.reason}</div>;
+  if (roll.kind === "failed") return <div className="pick-note warn">{roll.reason}</div>;
   const refused = roll.roll.members.flatMap(({ name, refused: reason }) =>
     reason === null ? [] : [{ name, reason }],
   );
   return (
     <>
       {refused.map((member, i) => (
-        <div key={i} className="sp-note warn">
+        <div key={i} className="pick-note warn">
           {t("fields.special_picker.refused", member)}
         </div>
       ))}
       {refused.length > 0 && (
-        <div className="sp-note muted">{t("fields.special_picker.shuffle_or_move")}</div>
+        <div className="pick-note muted">{t("fields.special_picker.shuffle_or_move")}</div>
       )}
     </>
   );
@@ -199,35 +185,24 @@ function Detail({
       <SpecialStars entry={entry} />
       <div className="browse-facts">
         {card.lines.map((line) => (
-          <div key={line.label} className="browse-fact">
-            <span className="k">{line.label}</span>
-            <span>{line.text}</span>
-          </div>
+          <BrowseFact key={line.label} label={line.label}>
+            {line.text}
+          </BrowseFact>
         ))}
         {roll?.kind === "rolled" && (
-          <div className="browse-fact">
-            <span className="k">{t("fields.special_picker.systems")}</span>
-            <span>
-              {listed(
-                roll.roll.members.map((m) => memberName(m, how)),
-                "comma",
-              )}
-            </span>
-          </div>
+          <BrowseFact label={t("fields.special_picker.systems")}>
+            {listed(
+              roll.roll.members.map((m) => memberName(m, how)),
+              "comma",
+            )}
+          </BrowseFact>
         )}
       </div>
-      {card.unique && (
-        <div className={card.unique.warn ? "sp-note warn" : "sp-note muted"}>
-          {card.unique.text}
-        </div>
-      )}
-      {card.clusterSystems && <div className="sp-note muted">{card.clusterSystems}</div>}
-      {card.storyKept && <div className="sp-note warn">{card.storyKept}</div>}
-      {card.missingDlc && <div className="sp-note muted">{card.missingDlc}</div>}
+      <PickNotes card={card} />
       {cluster ? (
         <ClusterRefusals roll={roll} />
       ) : (
-        refusal && <div className="sp-note warn">{refusal.reason}</div>
+        refusal && <div className="pick-note warn">{refusal.reason}</div>
       )}
       <label className="sp-extras">
         <input type="checkbox" checked={join} onChange={(e) => setJoin(e.currentTarget.checked)} />
@@ -356,19 +331,7 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
                 : t("fields.special_picker.new_system_at", { spot })}
           </span>
           <span className="muted sp-hints">{t("fields.special_picker.hints")}</span>
-          <button
-            type="button"
-            className={`sp-pin-button${pinnedNow ? " on" : ""}`}
-            disabled={lit === null}
-            title="Ctrl+D"
-            onClick={() => {
-              if (lit !== null) togglePin(lit);
-            }}
-          >
-            {t(
-              pinnedNow ? "fields.special_picker.unpin_button" : "fields.special_picker.pin_button",
-            )}
-          </button>
+          <PinButton pinned={pinnedNow} onToggle={lit === null ? null : () => togglePin(lit)} />
           {cluster && (
             <button type="button" className="sp-shuffle" onClick={shuffle}>
               {t("fields.special_picker.shuffle")}

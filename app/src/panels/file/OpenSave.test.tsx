@@ -4,12 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: vi.fn(() => undefined) }));
 
+import type { CampaignListing } from "../../generated/CampaignListing";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useLayoutStore } from "../../store/app/layoutStore";
 import { PAINT_CHECK } from "../../lib/scenario/paintCopy";
 import { useOpenScreenStore } from "../../store/file/openScreenStore";
 import { useRecentsStore, type RecentDoc } from "../../store/file/recentsStore";
+import { drawnBy, lastDrawn } from "../../test/drawn";
 import { buttons, shown } from "../../test/elements";
 import { saveFile, scenarioListing } from "../../test/builders";
 import { OpenSave } from "./OpenSave";
@@ -54,5 +56,43 @@ describe("the open screen's footer", () => {
 
     useOpenScreenStore.setState({ tab: "scenarios", scenarios: [scenarioListing()] });
     expect(renderToStaticMarkup(<OpenSave modal={false} />)).not.toContain("Open as scenario");
+  });
+});
+
+const CAMPAIGN: CampaignListing = {
+  dir: "C:/saves/terran_1",
+  name: "terran_1",
+  empire: "Terran Federation",
+  file_names: ["2300.01.01.sav"],
+  newest: 5,
+  meta: null,
+  cloud: false,
+};
+
+describe("Left and Right on a campaign", () => {
+  const press = (key: string) => {
+    drawnBy(() => renderToStaticMarkup(<OpenSave modal={false} />));
+    const { onKeyDown } = lastDrawn(({ props }) => props.className === "open-frame", "the frame");
+    const preventDefault = vi.fn();
+    const e = { key, target: null, currentTarget: {}, preventDefault };
+    (onKeyDown as (e: unknown) => void)(e);
+    return preventDefault.mock.calls.length > 0;
+  };
+
+  it("open and close it, but move the caret while there is a filter to edit", () => {
+    const expand = vi.fn();
+    useOpenScreenStore.setState({
+      tab: "saves",
+      campaigns: [CAMPAIGN],
+      selected: null,
+      expand,
+    });
+    expect(press("ArrowRight")).toBe(true);
+    expect(expand).toHaveBeenCalledOnce();
+
+    useOpenScreenStore.setState({ filter: "terran" });
+    expect(press("ArrowRight")).toBe(false);
+    expect(press("ArrowLeft")).toBe(false);
+    expect(expand).toHaveBeenCalledOnce();
   });
 });

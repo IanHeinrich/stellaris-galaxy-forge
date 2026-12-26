@@ -5,6 +5,7 @@ import { pinnedEntry, shownLabel, unpinLabel, type WatchEntry } from "../../lib/
 import { useT } from "../../store/app/languageStore";
 import { useWatchlistStore } from "../../store/galaxy/watchlistStore";
 import { PinGlyph } from "./icons";
+import { paletteRowId } from "./query";
 
 export const PINNED_GROUP: MessageKey = "browser.pins.group";
 
@@ -74,6 +75,7 @@ export function PinnedRows({
           <li key={entry.query}>
             {i === 0 && <div className="palette-group">{t(PINNED_GROUP)}</div>}
             <div
+              id={paletteRowId(i)}
               role="option"
               aria-selected={i === active}
               className={classes.join(" ")}

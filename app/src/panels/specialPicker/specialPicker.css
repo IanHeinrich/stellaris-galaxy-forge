@@ -1,4 +1,4 @@
-/* The Special picker's rows, detail pane and actions, inside the browse dialog. */
+/* The Special picker's rows, detail pane and actions, inside the browse dialog, and the pin and notes the other pickers share. */
 .sp-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 22px;
@@ -37,23 +37,23 @@
   white-space: nowrap;
 }
 
-.sp-pin {
+.pin-star {
   padding: 0;
   opacity: 0.45;
 }
 
-.sp-pin.on,
-.browse-row:hover .sp-pin,
-.browse-row.active .sp-pin {
+.pin-star.on,
+.browse-row:hover .pin-star,
+.browse-row.active .pin-star {
   opacity: 1;
 }
 
-.sp-pin.on,
-.sp-pin-button.on {
+.pin-star.on,
+.pin-button.on {
   color: var(--accent);
 }
 
-.sp-note {
+.pick-note {
   margin-top: 5px;
   font-size: var(--text-note);
 }
@@ -89,7 +89,7 @@
   white-space: nowrap;
 }
 
-.sp-pin-button,
+.pin-button,
 .sp-shuffle,
 .sp-place {
   flex: none;

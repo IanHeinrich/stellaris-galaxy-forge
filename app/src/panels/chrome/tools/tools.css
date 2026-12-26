@@ -67,6 +67,9 @@
 }
 
 .symmetry-row.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   min-width: 24px;
   padding: 2px 6px;
 }
@@ -163,10 +166,51 @@
   color: var(--warn);
 }
 
-/* --chars is the widest value the field takes; the rest is the spin buttons and padding. */
-.tool-option input[type="number"] {
-  width: calc(var(--chars, 4) * 1ch + 24px);
-  font-variant-numeric: tabular-nums;
+.density-slider {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* The field and its note are laid out by the row they are in, so the field keeps its place there. */
+.number-field {
+  display: contents;
+}
+
+/* --chars is the widest value the field takes. */
+.number-field .edit-text input {
+  flex: none;
+  width: calc(var(--chars, 4) * 1ch + 2px);
+}
+
+/* Under the whole row, wrapping in the width the row has without it. */
+.number-field-note {
+  grid-column: 1 / -1;
+  order: 1;
+  width: 0;
+  min-width: 100%;
+  font-size: var(--text-note);
+  white-space: normal;
+  scroll-margin-top: 32px;
+}
+
+.tool-option:has(.number-field-note) {
+  flex-wrap: wrap;
+}
+
+.tool-options:has(.number-field-note) {
+  align-items: flex-start;
+}
+
+.edit-select {
+  max-width: 100%;
+}
+
+/* The list opens outside the field, where the field's tint would show what is behind it. */
+.edit-select option {
+  color: var(--fg);
+  background: var(--bg-elevated);
 }
 
 .tool-value {
@@ -203,10 +247,12 @@
   font-size: var(--text-note);
 }
 
-/* The panel stays inside the map area: its options scroll and the foot with Place stays put. */
+/* The panel stays inside the map area: its options scroll and the foot with Place stays put,
+   with room for it under what is scrolled to. */
 .tool-options:has(> .shape-options) {
   max-height: calc(100% - 16px);
   overflow: hidden auto;
+  scroll-padding-bottom: 80px;
 }
 
 /* One grid for the whole panel, so labels, sliders and values line up across the sections. */
@@ -220,7 +266,8 @@
 }
 
 .shape-options > *,
-.shape-section > * {
+.shape-section > *,
+.shape-exact > * {
   grid-column: 1 / -1;
 }
 
@@ -248,7 +295,7 @@
 }
 
 /* A labelled row takes the panel's columns: label | slider or field | value. A box spans its row. */
-.shape-section > .tool-option:not(:has(> input[type="checkbox"])) {
+:is(.shape-section, .shape-exact) > .tool-option:not(:has(> input[type="checkbox"])) {
   display: grid;
   grid-template-columns: subgrid;
   column-gap: 8px;
@@ -259,18 +306,22 @@
   min-width: 0;
 }
 
-.shape-section > .tool-option > :is(input[type="number"], select, .tool-value, .muted) {
+.shape-section > .tool-option.edit-toggle,
+.shape-section > .tool-option > :is(select, .tool-value, .muted),
+.shape-options .number-field > .edit-field {
   justify-self: start;
 }
 
-.shape-density {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
+/* One width for every number, which the longest takes with its unit. */
+.shape-options .number-field > .edit-field {
+  width: 88px;
 }
 
-.shape-density input[type="range"] {
+.shape-options .number-field input {
+  flex: 1;
+}
+
+.shape-section .density-slider input[type="range"] {
   flex: 1;
   width: auto;
   min-width: 0;
@@ -281,6 +332,10 @@
   grid-column: 2 / -1;
   width: 0;
   min-width: 100%;
+  white-space: normal;
+}
+
+.shape-section > .edit-toggle {
   white-space: normal;
 }
 
@@ -360,16 +415,22 @@
   background: var(--accent-bg-strong);
 }
 
+/* A closed section's rows sit in a box of their own, which passes the panel's columns on. */
+.shape-exact,
+.shape-exact::details-content {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: 4px;
+  align-items: center;
+}
+
 .shape-exact {
   font-size: var(--text-control);
 }
 
 .shape-exact > summary {
   cursor: pointer;
-}
-
-.shape-exact .tool-option {
-  margin-top: 4px;
 }
 
 .shape-foot {
@@ -388,6 +449,14 @@
   place-items: center;
   align-self: stretch;
   padding: 0 6px;
+}
+
+/* A reason of any length wraps in the panel's width. */
+.shape-options .tool-hint {
+  flex-basis: auto;
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
 }
 
 .shape-status {

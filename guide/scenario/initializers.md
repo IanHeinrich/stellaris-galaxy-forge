@@ -20,7 +20,7 @@ also sets their initializer.
 <Annotated :marks="[
   { n: 1, box: [15, 13, 1115, 36], label: 'Search, with the filter prefixes listed under it' },
   { n: 2, box: [2, 80, 185, 690], label: 'Groups' },
-  { n: 3, box: [203, 80, 555, 690], label: 'Initializers, with how often each is used, its planet count and its file' },
+  { n: 3, box: [203, 80, 555, 690], label: 'Initializers, with how often each is used and its planet count' },
   { n: 4, box: [775, 80, 400, 450], label: 'What the selected initializer places' },
   { n: 5, box: [918, 775, 240, 30], label: 'Set as default, Pin and Assign' }
 ]">

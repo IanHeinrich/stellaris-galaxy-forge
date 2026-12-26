@@ -101,6 +101,7 @@ function Home({ system, clan }: { system: SystemNode; clan: number }) {
         <label>
           {t("system.marauder.clan")}
           <select
+            className="edit-field edit-select"
             aria-label={t("system.marauder.label")}
             value={clan}
             onChange={(e) => void renumberMarauderClan(system.id, Number(e.currentTarget.value))}
