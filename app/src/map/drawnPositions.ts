@@ -1,3 +1,4 @@
+import type { Container } from "pixi.js";
 import type { SystemNode } from "../generated/SystemNode";
 import type { SweptGround } from "../lib/brush/brushStroke";
 import { SAVE_Y_SIGN } from "../lib/geometry/geometry";
@@ -6,6 +7,7 @@ import { isFlat, NO_HEIGHT_PREVIEW, relativeHeight, type HeightPreview } from ".
 import { SpatialGrid } from "../lib/spatialGrid";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { Camera } from "./Camera";
+import { DragFront } from "./dragFront";
 import type { MoveGhost } from "./moveGhosts";
 import type { Systems } from "./RenderContext";
 import type { Tilt } from "./tilt";
@@ -34,11 +36,6 @@ export interface DrawnChange {
    * drag holds other systems than before, as it starts and as it ends.
    */
   readonly drag: { readonly regrabbed: boolean } | null;
-}
-
-/** What `DrawnPositions.stand` places: any PixiJS container. */
-interface Mark {
-  readonly position: { set(x: number, y: number): void };
 }
 
 const NONE: ReadonlySet<number> = new Set();
@@ -116,12 +113,15 @@ class PlacedGrid implements SweptGround {
  * squashes in y by `cos θ` so the star rises `height · LIFT_SCALE · sin θ` on screen. A system
  * being dragged draws at its ghost.
  *
- * Layers draw systems where `at` says, and redraw what a `DrawnChange` names, which is all it
- * takes to follow a drag. What a drag leaves behind draws where `restAt` says. The pointer finds
- * systems and lanes in pick space, the world container with y squashed as the screen squashes
- * it, so a pick radius in pixels stays round. A brush sweeps the systems where they draw.
+ * Layers draw systems where `at` says, put their marks there with `stand`, and redraw what a
+ * `DrawnChange` names, which is all it takes to follow a drag. What a drag leaves behind draws
+ * where `restAt` says. The pointer finds systems and lanes in pick space, the world container
+ * with y squashed as the screen squashes it, so a pick radius in pixels stays round. A brush
+ * sweeps the systems where they draw.
  */
 export class DrawnPositions {
+  /** Where the marks of the systems being dragged draw, over all that stands. */
+  readonly front = new DragFront();
   private tilt: Tilt;
   private shown: HeightPreview = NO_HEIGHT_PREVIEW;
   /** World-container y a system moves per unit of shown height: 0 while the map lies flat. */
@@ -188,6 +188,7 @@ export class DrawnPositions {
     const moved = new Set([...before.keys(), ...after.keys()]);
     if (moved.size === 0) return;
     const regrabbed = moved.size !== before.size || moved.size !== after.size;
+    if (regrabbed) this.front.clear();
     const change = { moved, heights: NONE, leaned: false, drag: { regrabbed } };
     for (const listener of this.dragListeners) listener(change);
   }
@@ -197,10 +198,19 @@ export class DrawnPositions {
     return this.held?.byId.has(id) ?? false;
   }
 
-  /** Puts `mark` where system `s` draws. */
-  stand(mark: Mark, s: SystemNode): void {
+  /** Puts `mark` where system `s` draws, over all that stands while it is dragged. */
+  stand(mark: Container, s: SystemNode): void {
     const { x, y } = this.at(s);
     mark.position.set(x, y);
+    this.raise(mark, s.id);
+  }
+
+  /**
+   * Draws `mark`, which moves with system `id`, over all that stands while that is dragged. A mark
+   * that isn't placed at its system calls this itself, whenever it is placed.
+   */
+  raise(mark: Container, id: number): void {
+    this.front.put(mark, this.isDragged(id));
   }
 
   /** Calls `listener` with every change of where systems rest, until the returned call. */

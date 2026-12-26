@@ -4,6 +4,7 @@ import {
   EventBoundary,
   Graphics,
   Matrix,
+  RenderLayer,
   type Renderer,
   Sprite,
   Texture,
@@ -43,6 +44,7 @@ import { appIssue, lanesTo, placedNode, systemDetails } from "../../test/builder
 import { recordingCanvas, stubWindowKeys } from "../../test/canvas";
 import { readTree } from "../../test/files";
 import { GalaxyScene } from "../GalaxyScene";
+import { showGhosts } from "../interaction/moveDrag";
 import { drawOps, stubTextMeasurement } from "./fixture";
 import { hoverAnswer } from "./hoverMarks";
 import type { MapLayer } from "./MapLayer";
@@ -340,6 +342,101 @@ function itemsUnder(root: Container): Container[] {
   return [root, ...root.children.flatMap(itemsUnder)];
 }
 
+/** Everything under `c` in the order PixiJS draws it, the last on top. */
+function drawOrder(c: Container, within: RenderLayer | null = null): Container[] {
+  if (c.parentRenderLayer && c.parentRenderLayer !== within) return [];
+  const [drawn, into] =
+    c instanceof RenderLayer ? [c.renderLayerChildren, c] : [c.children, within];
+  return [c, ...drawn.flatMap((child) => drawOrder(child, into))];
+}
+
+/** Whether `item`, or what holds it, is lifted out of its own place in the drawing order. */
+function isRaised(item: Container): boolean {
+  for (let c: Container | null = item; c; c = c.parent) if (c.parentRenderLayer) return true;
+  return false;
+}
+
+describe("what moves with a dragged system", () => {
+  const ghostsOf = (ids: readonly number[]) =>
+    ids.map((id) => {
+      const { x, y } = useGalaxyStore.getState().systems.get(id)!;
+      return { id, x: x + 9, y: y + 7 };
+    });
+  const DRAGS: Record<string, { ids: readonly number[]; turn: number | null }> = {
+    "one system": { ids: [DRAGGED], turn: null },
+    "a group": { ids: [DRAGGED, NEIGHBOUR], turn: null },
+    "a rotation": { ids: [DRAGGED, NEIGHBOUR], turn: 30 },
+  };
+
+  describe.each(Object.entries(DRAGS))("in a drag of %s", (_name, { ids, turn }) => {
+    it.each(CASES)(
+      "is drawn over all that stands on a $kind at scale $scale leaning $tilt",
+      (open_) => {
+        const { made } = open(open_);
+        made.highlights.setSelection(ids);
+        frame();
+        const usual = drawOrder(made.root);
+        showGhosts(made.drawn, ghostsOf(ids), turn);
+        frame();
+
+        const order = drawOrder(made.root);
+        const raised = new Set(order.filter(isRaised));
+        const ringed = new Set(itemsUnder(made.highlights.container));
+        const follows = (item: Container) => raised.has(item) && !ringed.has(item);
+        const known = new Set(usual);
+        expect(order.filter((item) => known.has(item) && follows(item))).toEqual(
+          usual.filter(follows),
+        );
+        const drawnNow = new Set(order);
+        expect(usual.filter((item) => !drawnNow.has(item))).toEqual([]);
+        const place = new Map(order.map((item, i) => [item, i]));
+        const lastStanding = Math.max(...order.map((item, i) => (isRaised(item) ? 0 : i)));
+        for (const id of ids) {
+          const at = made.drawn.at(useGalaxyStore.getState().systems.get(id)!);
+          const under = made.layers.flatMap((layer) =>
+            [...layerMarks(layer, at).keys()]
+              .filter((item) => near(item, at) && place.get(item)! < lastStanding)
+              .map((item) => `${layer.id}: ${item.label || item.constructor.name}`),
+          );
+          expect(under).toEqual([]);
+
+          const top = (layerId: string) =>
+            Math.max(
+              -1,
+              ...made.layers
+                .filter((layer) => layer.id === layerId)
+                .flatMap((layer) =>
+                  [...layerMarks(layer, at).keys()].map((item) => place.get(item)!),
+                ),
+            );
+          const names = [top("labels"), top("details")].filter((i) => i >= 0);
+          for (const name of names) expect(name).toBeGreaterThan(top("highlights"));
+        }
+
+        const { systems, applyDelta } = useGalaxyStore.getState();
+        const before = ids.map((id) => systems.get(id)!);
+        const ENDS: Record<string, () => void> = {
+          "a cancel": () => {},
+          "a drop": () => applyDelta({ systems: before.map((s) => ({ ...s, x: s.x + 9 })) }),
+          "an undo": () => applyDelta({ systems: before }),
+        };
+        for (const [end, edit] of Object.entries(ENDS)) {
+          if (end !== "an undo") showGhosts(made.drawn, ghostsOf(ids), turn);
+          frame();
+          edit();
+          showGhosts(made.drawn, []);
+          frame();
+          const after = drawOrder(made.root);
+          expect([end, after.filter(isRaised)]).toEqual([end, []]);
+          expect(after.filter((item) => known.has(item))).toEqual(
+            usual.filter((item) => after.includes(item)),
+          );
+        }
+      },
+    );
+  });
+});
+
 function layerItems({ container, overlay }: MapLayer): Container[] {
   return [...itemsUnder(container), ...(overlay ? itemsUnder(overlay) : [])];
 }
@@ -494,7 +591,7 @@ describe("what a layer says under the pointer", () => {
       for (const item of layerItems(layer)) {
         const heard = item
           .eventNames()
-          .filter((name) => /over|out|enter|leave|move/.test(String(name)));
+          .filter((name) => /pointer|mouse|touch|tap|click/.test(String(name)));
         expect([layer.id, heard, item.cursor]).toEqual([layer.id, [], undefined]);
         if (item.isInteractive()) expect([layer.id, !!hoverAnswer(item)]).toEqual([layer.id, true]);
       }

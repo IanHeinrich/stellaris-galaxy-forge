@@ -12,3 +12,6 @@
   map.
 - Dragging a system while its file closes or reloads no longer moves a
   system in the file that opens next.
+- The link that shows or hides the L-Gate outcome on the map now takes only a
+  left click with the Select tool. The right button opens the map's menu there
+  and the middle one pans.

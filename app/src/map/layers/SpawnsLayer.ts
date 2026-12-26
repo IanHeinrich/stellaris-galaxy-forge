@@ -205,13 +205,14 @@ export class SpawnsLayer implements MapLayer {
     }
     const g = this.tags.get(s.id);
     if (g) {
-      g.position.set(at.x, at.y);
+      this.drawn.stand(g, s);
       g.alpha = alpha;
       g.scale.set(this.scale.x, this.scale.y);
     }
     const label = this.tagLabels.get(s.id);
     if (label) {
       this.placeLabel(label, at);
+      this.drawn.raise(label, s.id);
       label.alpha = alpha;
     }
   }

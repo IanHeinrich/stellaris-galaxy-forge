@@ -14,6 +14,8 @@ export interface Hovered {
   readonly cursor?: string;
   /** Lights the mark up, or puts it back. */
   lit?(on: boolean): void;
+  /** What a left click on it does while the Select tool is out; other tools find no mark there. */
+  click?(): void;
 }
 
 const hovered = new WeakMap<Container, Hovered>();

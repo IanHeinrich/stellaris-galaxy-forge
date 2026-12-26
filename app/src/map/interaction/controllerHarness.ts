@@ -81,15 +81,10 @@ function mapOver(systems: SystemNode[], layers: MapLayer[] = [], nebulae: Nebula
   const surface = recordingCanvas();
   const positions = new DrawnPositions(cam);
   const highlights = new HighlightsLayer(positions);
-  controller = new InteractionController(
-    surface,
-    cam,
-    highlights,
-    layers,
-    positions,
-    new Container(),
-  );
-  return { cam, surface, highlights, positions };
+  const root = new Container();
+  for (const layer of layers) root.addChild(layer.container);
+  controller = new InteractionController(surface, cam, highlights, layers, positions, root);
+  return { cam, surface, highlights, positions, root };
 }
 
 /** A system with something of each kind that can be dragged, none near another. */

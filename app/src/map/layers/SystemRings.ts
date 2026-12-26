@@ -91,13 +91,13 @@ export class SystemRings {
       kind = {
         systems: new Set(),
         onZones: false,
-        batch: new RingBatch(round.spec, label, this.hover),
-        zones: new ZoneMarks(round.spec, `${label}.zones`),
+        batch: new RingBatch(round.spec, label, this.drawn, this.hover),
+        zones: new ZoneMarks(round.spec, `${label}.zones`, this.drawn),
       };
       kind.batch.setScale(this.scale);
       kind.zones.setCamScale(this.camScale);
       this.kinds.set(key, kind);
-      this.parent.addChild(kind.batch.container, kind.zones.graphics);
+      this.parent.addChild(kind.batch.container, kind.zones.graphics, kind.zones.dragged);
     }
     kind.systems = new Set(round.systems);
     kind.onZones = round.onZones ?? false;
@@ -109,7 +109,7 @@ export class SystemRings {
     for (const [key, { batch, zones }] of this.kinds) {
       if (wanted.has(key)) continue;
       batch.destroy();
-      zones.graphics.destroy();
+      zones.destroy();
       this.kinds.delete(key);
     }
     for (const [key, round] of wanted) this.set(key, round);
@@ -121,15 +121,15 @@ export class SystemRings {
 
   private place({ systems, onZones, batch, zones }: Kind): void {
     const rings: RingAt[] = [];
-    const centres: Pt[] = [];
+    const onZone: RingAt[] = [];
     for (const id of systems) {
       const s = this.systems.get(id);
       if (!s) continue;
       const at = this.drawn.at(s);
-      if (onZones && s.fe_zone) centres.push(feZoneCentre(at, s.fe_zone));
+      if (onZones && s.fe_zone) onZone.push({ id, ...feZoneCentre(at, s.fe_zone) });
       else rings.push({ id, x: at.x, y: at.y });
     }
     batch.place(rings);
-    zones.place(centres);
+    zones.place(onZone);
   }
 }

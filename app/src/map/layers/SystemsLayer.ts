@@ -193,14 +193,15 @@ export class SystemsLayer implements MapLayer {
     }
     this.previews.forEach((preview, i) => {
       const ghost = ghosts[i];
+      const node = ghost && this.nodes.get(ghost.id);
       const source = ghost && this.sprites.get(ghost.id);
       preview.visible = source !== undefined;
-      if (!source) return;
+      if (!node || !source) return;
       preview.texture = source.texture;
       preview.blendMode = source.blendMode;
       preview.tint = source.tint;
       preview.scale.copyFrom(source.scale);
-      preview.position.set(ghost.x, ghost.y);
+      this.drawn.stand(preview, node);
     });
   }
 

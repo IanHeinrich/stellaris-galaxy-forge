@@ -88,6 +88,7 @@ export class GalaxyScene implements Scene, MapView {
     runEach([
       ...this.cleanups.splice(0),
       ...[...layers].map((layer) => () => layer.destroy()),
+      () => this.drawn.front.destroy(),
       () => this.root.destroy(),
     ]);
   }
@@ -107,7 +108,7 @@ export class GalaxyScene implements Scene, MapView {
     }
     for (const layer of this.layers) if (layer.overlay) this.root.addChild(layer.overlay);
     this.layers.push(this.highlights);
-    this.root.addChild(this.highlights.container);
+    this.root.addChild(this.highlights.container, this.drawn.front.layer);
     for (const layer of this.layers) layer.rebuild(this.ctx);
     dressLayers(this);
   }
@@ -185,8 +186,11 @@ export class GalaxyScene implements Scene, MapView {
   tick(): void {
     this.interaction.tick();
     this.drawn.setPreview(this.wantedPreview);
-    if (this.cam.rev === this.appliedRev) return;
-    this.appliedRev = this.cam.rev;
-    for (const layer of this.layers) layer.onViewport(this.cam, this.ctx);
+    if (this.cam.rev !== this.appliedRev) {
+      this.appliedRev = this.cam.rev;
+      for (const layer of this.layers) layer.onViewport(this.cam, this.ctx);
+    }
+    // The highlights lowest, so a ghost's ring doesn't cut through its own name.
+    this.drawn.front.settle(this.highlights.container);
   }
 }

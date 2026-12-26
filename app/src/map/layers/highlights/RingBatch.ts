@@ -6,6 +6,7 @@ import { destroyChildren } from "../destroyChildren";
 import { answerHover, type Tip } from "../hoverMarks";
 import { KeyedPool } from "../KeyedPool";
 import { markerScale } from "../MapLayer";
+import type { DrawnPositions } from "../../drawnPositions";
 
 /** One kind of ring: its colour, its radius in marker units, and its stroke. */
 export interface RingSpec {
@@ -57,6 +58,8 @@ export class RingBatch {
   constructor(
     look: RingSpec | GraphicsContext,
     label: string,
+    /** Raises the rings of dragged systems; null for rings that stay where the systems rest. */
+    private readonly drawn: DrawnPositions | null,
     private readonly hover: RingHover | null = null,
   ) {
     this.container = new Container({ label });
@@ -72,7 +75,10 @@ export class RingBatch {
 
   /** Moves the ring of `id` alone, if there is one. */
   move(id: number, to: Pt): void {
-    this.rings.get(id)?.position.set(to.x, to.y);
+    const ring = this.rings.get(id);
+    if (!ring) return;
+    ring.position.set(to.x, to.y);
+    this.drawn?.raise(ring, id);
   }
 
   setScale(scale: Pt): void {
@@ -90,6 +96,7 @@ export class RingBatch {
   private put(at: RingAt, alpha: number): void {
     const ring = this.rings.take(at.id);
     ring.position.set(at.x, at.y);
+    this.drawn?.raise(ring, at.id);
     ring.scale.set(this.scale.x, this.scale.y);
     ring.alpha = alpha;
   }
@@ -120,34 +127,52 @@ const ZONE_MARK_GAP = 4;
  */
 export class ZoneMarks {
   readonly graphics: Graphics;
+  /** The marks of dragged zones, on their own so they can be drawn over the rest. */
+  readonly dragged: Graphics;
   private centres: readonly Pt[] = [];
+  private draggedCentres: readonly Pt[] = [];
   private camScale = 1;
 
   constructor(
     private readonly spec: Pick<RingSpec, "color" | "width" | "alpha">,
     label: string,
+    private readonly drawn: DrawnPositions,
   ) {
     this.graphics = new Graphics({ label });
+    this.dragged = new Graphics({ label: `${label}.dragged` });
   }
 
-  place(centres: readonly Pt[]): void {
-    this.centres = centres;
+  /** Marks the zones of the anchors `zones` names, each at its zone's centre. */
+  place(zones: readonly RingAt[]): void {
+    const isDragged = ({ id }: RingAt) => this.drawn.isDragged(id);
+    this.centres = zones.filter((zone) => !isDragged(zone));
+    this.draggedCentres = zones.filter(isDragged);
+    this.drawn.front.put(this.dragged, this.draggedCentres.length > 0);
     this.draw();
+  }
+
+  destroy(): void {
+    this.graphics.destroy();
+    this.dragged.destroy();
   }
 
   setCamScale(camScale: number): void {
     if (camScale === this.camScale) return;
     this.camScale = camScale;
-    if (this.centres.length > 0) this.draw();
+    if (this.centres.length + this.draggedCentres.length > 0) this.draw();
   }
 
   private draw(): void {
-    const g = this.graphics;
+    this.drawRound(this.graphics, this.centres);
+    this.drawRound(this.dragged, this.draggedCentres);
+  }
+
+  private drawRound(g: Graphics, centres: readonly Pt[]): void {
     g.clear();
-    if (this.centres.length === 0) return;
+    if (centres.length === 0) return;
     const unit = markerScale(this.camScale) / this.camScale;
     const radius = FE_ZONE_RADIUS + ZONE_MARK_GAP * unit;
-    for (const c of this.centres) g.circle(c.x, c.y, radius);
+    for (const c of centres) g.circle(c.x, c.y, radius);
     g.stroke({ color: this.spec.color, width: this.spec.width * unit, alpha: this.spec.alpha });
   }
 }

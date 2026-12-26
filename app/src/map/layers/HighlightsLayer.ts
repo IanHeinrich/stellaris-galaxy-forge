@@ -133,8 +133,8 @@ export class HighlightsLayer implements MapLayer {
   readonly container = new Container();
   private readonly hover = ring(HOVER);
   private readonly cutRing = dashedRing(CUT_SOURCE, CUT_SOURCE_DASHES);
-  private readonly selectionRings = new RingBatch(SELECTION, "selectionRings");
-  private readonly ghostRings = new RingBatch(GHOST, "ghostRings");
+  private readonly selectionRings = new RingBatch(SELECTION, "selectionRings", null);
+  private readonly ghostRings: RingBatch;
   private readonly systemRings = new Container({ label: "systemRings" });
   /** The rings of the matched, searched, prepared, joining and leaving systems. */
   private readonly rings: SystemRings;
@@ -147,7 +147,7 @@ export class HighlightsLayer implements MapLayer {
   private readonly addSystem = new AddSystemMark();
   private readonly rotate: RotateHandle;
   /** The plus on every system added this session. */
-  private readonly added = new RingBatch(addedPlus(), "addedMarks");
+  private readonly added: RingBatch;
   /** The brush circle and what a held stroke would do. */
   readonly brush = new BrushOverlay();
   /** The Shape tool's pending shape, its handles and what placing it would add. */
@@ -175,6 +175,8 @@ export class HighlightsLayer implements MapLayer {
     this.laneDrag = new LaneDragOverlay(drawn.at);
     this.edges = new EdgeOverlay(drawn);
     this.rotate = new RotateHandle(drawn);
+    this.ghostRings = new RingBatch(GHOST, "ghostRings", drawn);
+    this.added = new RingBatch(addedPlus(), "addedMarks", drawn);
     this.rings = new SystemRings(this.systemRings, "", drawn);
     // Each kind draws over the ones named before it.
     for (const [kind, spec] of Object.entries(SYSTEM_RINGS)) {
@@ -423,6 +425,7 @@ export class HighlightsLayer implements MapLayer {
   private place(g: Graphics, id: number | null): void {
     const s = id === null ? undefined : this.systems.get(id);
     placeAt(g, s && this.drawn.at(s));
+    if (s) this.drawn.raise(g, s.id);
   }
 
   private drawPreviews(): void {

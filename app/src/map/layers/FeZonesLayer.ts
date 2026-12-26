@@ -202,7 +202,7 @@ export class FeZonesLayer implements MapLayer {
     }
   }
 
-  /** A dragged anchor's ring follows its ghost, dimmed; a dragged linked system takes its line along. */
+  /** A dragged anchor's ring follows its ghost; a dragged linked system takes its line along. */
   onDrawn({ moved }: DrawnChange): void {
     for (const id of new Set([...moved, ...this.anchorsLinkedFrom(moved, [])])) {
       const s = this.systems.get(id);
@@ -252,6 +252,7 @@ export class FeZonesLayer implements MapLayer {
     const centre = feZoneCentre(at, zone);
     draw(g, at.x - centre.x, at.y - centre.y, this.selection.has(s.id));
     g.position.set(centre.x, centre.y);
+    this.drawn.raise(g, s.id);
     g.alpha = zone.preferred ? 1 : GHOST_ALPHA;
     this.placeSpawnGhosts(s.id, zone.kind, centre, g.alpha);
     this.placeTag(s.id, centreText(zone.kind), centre, g.alpha);
@@ -314,6 +315,7 @@ export class FeZonesLayer implements MapLayer {
       drawSpawnGhosts(g, id, kind);
     }
     g.position.set(at.x, at.y);
+    this.drawn.raise(g, id);
     g.alpha = ringAlpha * SPAWN_GHOST_ALPHA_FRACTION;
   }
 
@@ -321,6 +323,7 @@ export class FeZonesLayer implements MapLayer {
     const tag = this.tags.take(id);
     if (tag.text !== text) tag.text = text;
     tag.position.set(at.x, at.y);
+    this.drawn.raise(tag, id);
     tag.alpha = alpha;
     tag.scale.set(this.scale.x, this.scale.y);
   }

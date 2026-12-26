@@ -41,6 +41,7 @@ import type {
   ShapeIntent,
   TerritoryIntent,
 } from "./MapIntent";
+import { MarkClick } from "./markClick";
 import { MarkStrokes } from "./markStrokes";
 import { PointerBridge } from "./pointerBridge";
 import { PointerTips } from "./PointerTips";
@@ -123,6 +124,7 @@ export class InteractionController {
   private readonly pickAt: Pt = { x: 0, y: 0 };
   private readonly pointer: PointerBridge<MapInput>;
   private readonly tips: PointerTips;
+  private readonly click: MarkClick;
   /** Whether a pan or a drag has gone on since the last tick. */
   private wasGoing = false;
   /** The ticks left before the pointer looks again; 0 for none due. */
@@ -149,6 +151,7 @@ export class InteractionController {
     root: Container,
   ) {
     this.tips = new PointerTips(root, layers, cam, drawn);
+    this.click = new MarkClick(this.tips);
     this.index = new PickIndex(drawn);
     this.brushes = new BrushStrokes(cam, highlights.brush, highlights.guide, drawn);
     this.shapes = new ShapeDrags(cam, highlights.shape, drawn);
@@ -164,7 +167,8 @@ export class InteractionController {
         handle: (input) => {
           // First, so what the tool says of the same point stands over it.
           if (input.kind === "move" && !this.going()) this.look(input);
-          this.model.handle(input);
+          const free = this.tool === "select" && !this.going();
+          if (!this.click.takes(input, free)) this.model.handle(input);
           return "consumed";
         },
         cursor: () => this.model.cursor() || this.tips.cursor(),
@@ -238,6 +242,7 @@ export class InteractionController {
 
   private dropDrag(): void {
     this.pointer.drop();
+    this.click.drop();
     this.select.released();
     this.model.reset();
   }
@@ -299,7 +304,8 @@ export class InteractionController {
   }
 
   private look(input: MapInput): void {
-    this.tips.look(input.sx, input.sy, PICKS[this.tool] === "map" ? input.system : null);
+    const select = PICKS[this.tool] === "map";
+    this.tips.look(input.sx, input.sy, select ? input.system : null, select);
   }
 
   /** The system whose star is under the last move. */
@@ -464,7 +470,8 @@ export class InteractionController {
     const down = (e: KeyboardEvent) => {
       if (e.key === "Alt") this.altChanged(true);
       if (e.key !== "Escape" || isEditableTarget(e.target) || modalDialogOpen()) return;
-      if (this.model.busy() || this.pointer.panning) e.stopImmediatePropagation();
+      if (this.model.busy() || this.click.held || this.pointer.panning)
+        e.stopImmediatePropagation();
       this.cancelDrag();
     };
     const up = (e: KeyboardEvent) => {

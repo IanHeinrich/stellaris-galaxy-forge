@@ -1,4 +1,4 @@
-import { BitmapText, Container, type FederatedPointerEvent, Graphics, TextStyle } from "pixi.js";
+import { BitmapText, Container, Graphics, TextStyle } from "pixi.js";
 import type { Guide } from "../../generated/Guide";
 import type { LGate } from "../../generated/LGate";
 import { lClusterGuide, mapExtent } from "../../lib/guides";
@@ -172,7 +172,7 @@ export class MapBorderLayer extends GuideLayer {
  * Where the game builds the L-Cluster: the fixed circle it spawns into for every galaxy size,
  * or, on a save that already has one, the circle about the systems marked as the cluster. When
  * the document has an L-Gate outcome, a link just inside the circle's top reveals or hides it,
- * in step with the reveal `useLGateStore` holds; a click never reaches the map.
+ * in step with the reveal `useLGateStore` holds.
  */
 export class LClusterLayer extends GuideLayer {
   readonly id = "lCluster" as const;
@@ -189,7 +189,6 @@ export class LClusterLayer extends GuideLayer {
     this.link.label = "lgateLink";
     this.link.anchor.set(0.5, 0);
     this.link.alpha = LINK_ALPHA;
-    this.link.on("pointerdown", (e: FederatedPointerEvent) => this.clickLink(e));
     answerHover(this.link, {
       tip: () => ({
         title: t(L_CLUSTER_LABEL),
@@ -197,6 +196,7 @@ export class LClusterLayer extends GuideLayer {
       }),
       cursor: "pointer",
       lit: (on) => (this.link.alpha = on ? 1 : LINK_ALPHA),
+      click: () => this.toggle(),
     });
     this.container.addChild(this.link);
   }
@@ -252,11 +252,7 @@ export class LClusterLayer extends GuideLayer {
     this.link.visible = true;
   }
 
-  private clickLink(e: FederatedPointerEvent): void {
-    // The map's own pointer handling listens on the canvas outside PixiJS's event system, so
-    // the native event must be stopped too or the click would start a marquee or a drag.
-    e.stopImmediatePropagation();
-    if (e.nativeEvent instanceof Event) e.nativeEvent.stopImmediatePropagation();
+  private toggle(): void {
     if (this.revealed) useLGateStore.getState().hide();
     else useLGateStore.getState().reveal();
   }

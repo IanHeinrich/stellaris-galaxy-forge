@@ -295,11 +295,10 @@ export class LabelsLayer implements MapLayer {
   }
 
   private style(label: BitmapText, s: SystemNode): void {
-    const { x, y } = this.drawn.at(s);
     const named = this.nameOf(s) !== "";
     const filtered = dimmedByInitializer(s, this.ctx.hiddenInitializers);
     const resting = named ? (filtered ? FILTERED_ALPHA : 1) : INITIALIZER_ALPHA;
-    label.position.set(x, y);
+    this.drawn.stand(label, s);
     label.alpha = resting;
   }
 
@@ -336,7 +335,7 @@ export class LabelsLayer implements MapLayer {
     }
     const plate = this.shownPlates.take(id);
     fitPlate(plate, texture, plateBox(nameHalf(label.text), this.offsetY));
-    plate.position.copyFrom(label.position);
+    this.drawn.stand(plate, s);
     plate.scale.set(this.scale.x, this.scale.y);
     plate.alpha = label.alpha;
   }

@@ -54,8 +54,17 @@ export class PointerTips {
     this.boundary = new EventBoundary(root);
   }
 
-  /** The pointer is at (x, y) on the screen, over the star of `system`, if any. */
-  look(x: number, y: number, system: number | null): void {
+  /** The mark at (x, y) on the screen, where the star of `system` there says nothing over it. */
+  markAt(x: number, y: number, system: number | null): Container | null {
+    if (system !== null && this.starTip(system)) return null;
+    return (this.boundary.hitTest(x, y) as Container | undefined) ?? null;
+  }
+
+  /**
+   * The pointer is at (x, y) on the screen, over the star of `system`, if any. A mark made to be
+   * clicked says nothing unless `clicks` reach it.
+   */
+  look(x: number, y: number, system: number | null, clicks: boolean): void {
     this.at.x = x;
     this.at.y = y;
     const { subject } = this;
@@ -63,7 +72,7 @@ export class PointerTips {
     const item = this.boundary.hitTest(x, y) as Container | undefined;
     if (item && subject?.kind === "mark" && item === subject.item) return;
     const answer = item && hoverAnswer(item);
-    const said = answer?.tip() ?? null;
+    const said = answer && (clicks || !answer.click) ? answer.tip() : null;
     if (item && answer && said) {
       this.turnTo({ kind: "mark", said, item, answer });
       this.tip.show({ x, y, ...said });

@@ -183,7 +183,7 @@ export class HeightsLayer implements MapLayer {
       const group = this.groups.get(groupKey(entry));
       if (this.preview.has(id)) previewed.push(id);
       else if (group) groups.add(group);
-      if (this.written.has(id)) this.write(entry, this.at(entry));
+      if (this.written.has(id)) this.write(entry);
     }
     for (const group of groups) this.drawDrops(group);
     if (previewed.length > 0) this.drawPreview(previewed);
@@ -348,8 +348,7 @@ export class HeightsLayer implements MapLayer {
     }
     const spec = ringSpec(entry.tint, levelOf(entry.height));
     mark.clear().circle(0, 0, spec.radius).stroke(spec);
-    const { x, y } = this.at(entry);
-    mark.position.set(x, y);
+    this.drawn.stand(mark, entry.node);
     mark.scale.set(this.scale.x, this.scale.y);
   }
 
@@ -378,7 +377,7 @@ export class HeightsLayer implements MapLayer {
         return;
       }
       wanted.add(entry.node.id);
-      this.write(entry, at);
+      this.write(entry);
     };
     for (const entry of this.previewed.values()) consider(entry);
     for (const entry of this.settled()) consider(entry);
@@ -388,16 +387,16 @@ export class HeightsLayer implements MapLayer {
   /** System `id`'s value alone, after its previewed height moved. */
   private placeValue(id: number): void {
     const entry = this.named ? this.entryOf(id) : null;
-    if (entry) this.write(entry, this.at(entry));
+    if (entry) this.write(entry);
     else this.written.release(id);
   }
 
-  private write(entry: Lifted, at: Pt): void {
+  private write(entry: Lifted): void {
     const value = this.written.take(entry.node.id);
     const text = heightText(entry.height);
     if (value.text !== text) value.text = text;
     value.tint = entry.tint;
-    value.position.set(at.x, at.y);
+    this.drawn.stand(value, entry.node);
     value.scale.set(this.valueScale.x, this.valueScale.y);
     value.pivot.set(-this.valueOffset, this.valueOffset);
   }
