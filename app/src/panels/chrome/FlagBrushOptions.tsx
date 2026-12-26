@@ -10,6 +10,7 @@ import { useOpenedPrecursors } from "../../store/precursors";
 import { useToolStore } from "../../store/toolStore";
 import { FLAG_CHOICE_PICKER } from "../inspector/flags/FlagPicker";
 import { EntityPicker } from "../inspector/entity/picker/EntityPicker";
+import { RadioButtons } from "./tools/RadioButtons";
 
 /** The picker choosing the flag the brush paints, which adds to no holder. */
 const BRUSH_TARGET: FlagChoiceTarget = {
@@ -30,25 +31,20 @@ function RegionChoices({
   const setFlag = useToolStore((s) => s.setFlagName);
   if (choices.length === 0) return null;
   return (
-    <div
+    <RadioButtons
       className="segmented flag-choices"
-      role="radiogroup"
-      aria-label={t("chrome.flag_brush.regions")}
-    >
-      {choices.map((choice) => (
-        <button
-          key={choice.key}
-          type="button"
-          role="radio"
-          aria-checked={flag === choice.key}
-          aria-label={choice.name}
-          title={choice.name}
-          onClick={() => setFlag(choice.key)}
-        >
+      label={t("chrome.flag_brush.regions")}
+      value={flag}
+      onPick={setFlag}
+      choices={choices.map((choice) => ({
+        value: choice.key,
+        name: choice.name,
+        title: choice.name,
+        label: (
           <span className="swatch" style={{ background: toCss(precursorColor(choice.index)) }} />
-        </button>
-      ))}
-    </div>
+        ),
+      }))}
+    />
   );
 }
 

@@ -11,11 +11,14 @@ type React = typeof import("react");
 export interface HookHost<T> {
   /** Renders again, with the state set since, then runs each effect whose deps changed. */
   render(): T;
+  /** Runs what each effect left to clean up, as taking it off the screen does. */
+  unmount(): void;
 }
 
 interface Slot {
   value?: unknown;
   deps?: readonly unknown[];
+  cleanup?: void | (() => void);
 }
 
 let slots: Slot[] = [];
@@ -40,7 +43,7 @@ function useRef(initial: unknown) {
   return slot(() => ({ value: { current: initial } })).value;
 }
 
-function useEffect(run: () => void, deps?: readonly unknown[]) {
+function useEffect(run: () => void | (() => void), deps?: readonly unknown[]) {
   const effect = slot(() => ({}));
   const same =
     deps !== undefined &&
@@ -48,7 +51,10 @@ function useEffect(run: () => void, deps?: readonly unknown[]) {
     deps.every((dep, i) => Object.is(dep, effect.deps?.[i]));
   if (same) return;
   effect.deps = deps ?? [];
-  effects.push(run);
+  effects.push(() => {
+    effect.cleanup?.();
+    effect.cleanup = run();
+  });
 }
 
 export async function hostedReact(): Promise<object> {
@@ -65,6 +71,9 @@ export function hookHost<T>(body: () => T): HookHost<T> {
       const result = body();
       for (const run of effects) run();
       return result;
+    },
+    unmount() {
+      for (const effect of mine) effect.cleanup?.();
     },
   };
 }

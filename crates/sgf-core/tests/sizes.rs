@@ -69,11 +69,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split by subject: the tools, the layers and the notices each move to a folder of their own.",
     ),
     (
-        "app/src/panels/chrome/ShapeOptions.tsx",
-        800,
-        "The Shape tool's whole panel; its sections can each move to a file of their own.",
-    ),
-    (
         "app/src/panels/chrome/chrome.css",
         900,
         "To be split: the styles of the layers and the notices each move to a sheet of their own.",

@@ -1,5 +1,11 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { firstTextureUrl, getTexture, onTextures, requestTextures } from "../lib/visual/textures";
+
+/** Requests those of `keys` the cache knows nothing of. */
+function requestMissing(keys: readonly string[]): void {
+  const missing = keys.filter((key) => key !== "" && getTexture(key) === undefined);
+  if (missing.length > 0) requestTextures(missing);
+}
 
 /**
  * The first of `keys` whose texture has landed, as a data URL for an `<img>`, waiting on a key
@@ -7,11 +13,21 @@ import { firstTextureUrl, getTexture, onTextures, requestTextures } from "../lib
  * map uses, and the caller redraws when they settle.
  */
 export function useTextureUrl(keys: readonly string[]): string | undefined {
-  // Every render, so a cleared cache is asked again as the map layers ask from their render path.
+  const latest = useRef(keys);
   useEffect(() => {
-    const missing = keys.filter((key) => key !== "" && getTexture(key) === undefined);
-    if (missing.length > 0) requestTextures(missing);
+    latest.current = keys;
+    requestMissing(keys);
   });
+
+  // A picture that had failed or was on its way has no URL before a clear or after it, so nothing
+  // renders again and the clear itself has to ask.
+  useEffect(
+    () =>
+      onTextures((changed) => {
+        if (latest.current.some((key) => changed.includes(key))) requestMissing(latest.current);
+      }),
+    [],
+  );
 
   return useSyncExternalStore(onTextures, () => firstTextureUrl(keys));
 }
