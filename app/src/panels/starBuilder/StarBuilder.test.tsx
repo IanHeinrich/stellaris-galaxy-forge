@@ -157,7 +157,7 @@ describe("the builder", () => {
     builder().setLayout(PAIR.layout);
     render();
     submit();
-    await until(() => expect(builder().open).toBe(false));
+    await until(() => expect(builder().point).toBeNull());
     expect(mockedIpc.addBuiltSystem.mock.calls[0][3]).toMatchObject({
       layout: PAIR.layout,
       stars: ["pc_a_star", "pc_a_star"],
@@ -319,7 +319,7 @@ describe("the builder", () => {
     builder().setLayout(COMPANION.layout);
     builder().fillStars(["pc_black_hole", "pc_k_star"]);
     submit();
-    await until(() => expect(builder().open).toBe(false));
+    await until(() => expect(builder().point).toBeNull());
 
     const [seed, x, y, built, links] = mockedIpc.addBuiltSystem.mock.calls[0];
     expect(Number.isSafeInteger(seed)).toBe(true);
@@ -354,7 +354,7 @@ describe("the builder", () => {
     submit();
     await flush();
     expect(mockedIpc.addBuiltSystem).not.toHaveBeenCalled();
-    expect(builder().open).toBe(true);
+    expect(builder().point).not.toBeNull();
   });
 
   it("leaves out a remembered star the install no longer offers", async () => {

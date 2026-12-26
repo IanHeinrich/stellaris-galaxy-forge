@@ -2,6 +2,7 @@
 import * as ipc from "../../api/ipc";
 import {
   civilisationWays,
+  REMOVE_CIVILISATION,
   removeCivilisationOp,
   removeCivilisationQuestion,
   type CivilisationLeaves,
@@ -51,13 +52,16 @@ async function leavesOf(country: number): Promise<CivilisationLeaves> {
  */
 export function removeCivilisation(country: number, name: string): Promise<boolean> {
   return confirmDeletion({
-    title: name,
+    name,
     unreadable: t("status.deletion.unreadable_colony", { name }),
     read: () => leavesOf(country),
     question: (leaves) => removeCivilisationQuestion(name, leaves),
-    ways: (leaves) => (leaves === "choice" ? civilisationWays() : null),
+    answers: (leaves) =>
+      leaves === "choice"
+        ? civilisationWays()
+        : [{ answer: "planet", label: t(REMOVE_CIVILISATION) }],
     apply: (way) =>
-      applyOp(way === 0 ? removeCivilisationOp(country) : () => ipc.nukePreFtlOp(country)),
+      applyOp(way === "planet" ? removeCivilisationOp(country) : () => ipc.nukePreFtlOp(country)),
     gone: () => ({ countries: [country] }),
   });
 }

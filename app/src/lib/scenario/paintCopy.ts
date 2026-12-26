@@ -41,10 +41,7 @@ export const OPEN_PAINT_MOD_OFF: MessageKey = "tools.paint_mod.open_mod_off";
 /** Opening a plain scenario for the mod while the mod is off. */
 export const OPEN_FOR_PAINT_MOD_OFF: MessageKey = "tools.paint_mod.open_for_mod_off";
 
-/** Opening a scenario that is not for the mod, above the checkbox. */
-export const OPEN_NOT_FOR_PAINT: MessageKey = "tools.paint_mod.open_not_for";
-
-/** The checkbox that turns off the question above, and where to turn it back on. */
+/** The checkbox that turns off the question about a scenario not for the mod, and where to turn it back on. */
 export const NEVER_WARN: MessageKey = "tools.paint_mod.never_warn";
 export const NEVER_WARN_WHY: MessageKey = "tools.paint_mod.never_warn_why";
 

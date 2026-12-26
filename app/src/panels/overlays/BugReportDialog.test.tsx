@@ -22,6 +22,7 @@ import { CrashNotice } from "../chrome/CrashNotice";
 import { HelpMenuItems } from "../chrome/HelpMenu";
 import { CrashDialog } from "./CrashDialog";
 import { BugReportDialog } from "./BugReportDialog";
+import { askedTexts, questions } from "../../test/questions";
 
 const REPORT = 'Galaxy Forge 0.32.0\n\n  Moved Sol #1 & "Deneb"\n';
 
@@ -255,16 +256,16 @@ describe("the bug report form", () => {
 describe("closing the window", () => {
   it("asks first while a report is being sent, and only then", async () => {
     expect(await state().confirmLeave()).toBe(true);
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     const { promise, land } = later<BugReportOutcome>();
     mockedIpc.sendBugReport.mockReturnValue(promise);
     await state().openReport();
     fillIn("In Galaxy Forge");
     press("Send");
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     expect(await state().confirmLeave()).toBe(false);
-    expect(mockedIpc.confirm.mock.calls[0][0]).toBe(
-      "Your bug report is still being sent. Stop and close Galaxy Forge?",
+    expect(askedTexts()[0]).toBe(
+      "Stop sending your bug report? It isn't sent if you close Galaxy Forge now.",
     );
     land({ outcome: "cancelled" });
     await until(() => expect(state().stage.at).toBe("form"));
@@ -347,7 +348,7 @@ describe("the dialog when something crashed and the app goes on", () => {
   it("says so, and warns only of a change that may be incomplete", () => {
     expect(crash()).toBe("");
     useBugReportStore.setState({ crash: { editIncomplete: false } });
-    expect(crash()).toBe("Galaxy Forge hit a problem You can keep working. Report a bug Close");
+    expect(crash()).toBe("Galaxy Forge hit a problem You can keep working. Close Report a bug");
     useBugReportStore.setState({ crash: { editIncomplete: true } });
     expect(crash()).toContain("Your last change may be incomplete.");
     buttonIn(<CrashDialog />, "Close")!.props.onClick();

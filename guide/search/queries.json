@@ -607,5 +607,7 @@
   {"q": "primitives", "expect": "edit/empires"},
   {"q": "turn a pre-ftl planet into a tomb world", "expect": "edit/empires#remove-a-pre-ftl-civilisation"},
   {"q": "doesn't recognise parts of this save", "expect": "reference/versions#galaxy-forge-doesn-t-recognise-parts-of-a-save"},
-  {"q": "save not recognised after game update", "expect": "reference/versions"}
+  {"q": "save not recognised after game update", "expect": "reference/versions"},
+  {"q": "close without saving", "expect": "safety/saving"},
+  {"q": "save changes before closing", "expect": "safety/saving"}
 ]

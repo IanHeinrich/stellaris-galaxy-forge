@@ -32,21 +32,18 @@ If you open a scenario that isn't written for Paint a Galaxy, Galaxy Forge
 asks whether to edit it for the
 [Paint a Galaxy mod](paint-a-galaxy.md). For your own mod, answer no:
 
-![The Open dialog for a plain scenario with For the Paint a Galaxy mod unticked, and the warning that shows under it](../images/scenario/plain-scenario-unticked.png)
+![The question a plain scenario opens with, offering Open as it is and Open for the mod](../images/scenario/plain-scenario-unticked.png)
 
 1. On the Open screen, click "Browse…" and pick the scenario in your
    mod's folder or git checkout.
-2. Untick "For the Paint a Galaxy mod". The warning under the box
-   says to go on only for a mod of your own that handles homeworlds,
-   marauders and fallen empires.
-3. To skip the question next time, tick "Don't warn me again".
-4. Click Continue.
+2. To skip the question next time, tick "Don't warn me again".
+3. Click "Open as it is". Your mod has to handle homeworlds, marauders
+   and fallen empires itself.
 
-Galaxy Forge remembers the box on this computer, for new scenarios too.
-With the box unticked, your edits are written as a plain scenario that
-doesn't need Paint a Galaxy.
+Your edits are then written as a plain scenario that doesn't need Paint a
+Galaxy.
 
-With the box ticked, opening and saving still write nothing on their
+With "Open for the mod", opening and saving still write nothing on their
 own. Your edits are written for Paint a Galaxy instead. For example, a
 new system with an empire's starting initializer gets the mod's spawn
 script.

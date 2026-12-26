@@ -6,7 +6,7 @@ use sgf_core::backup::{self, BACKUP_CAP, BackupMark, BackupRow};
 use sgf_core::document;
 use sgf_core::export;
 use sgf_core::ops::Op;
-use sgf_core::session::Session;
+use sgf_core::session::{SaveConsent, Session};
 use tempfile::TempDir;
 
 use crate::common::contents;
@@ -142,6 +142,33 @@ fn a_backup_open_as_a_copy_outlives_saving_the_copy_over_the_file() {
 
         assert_eq!(on.rows().len(), BACKUP_CAP, "another was pruned");
         assert_eq!(std::fs::read(&backup).unwrap(), scenario(DENSEST));
+    }
+}
+
+/// Saving first is one of the answers to opening a backup, so the save must leave that one.
+#[test]
+fn a_backup_about_to_be_opened_outlives_the_save_before_it() {
+    for kept in [false, true] {
+        let on = Scenario::with(&STAMPS);
+        let loose = on.backup(DENSEST);
+        let mut asked = loose.clone();
+        if kept {
+            asked = backup::keep(&loose, true).expect("keep");
+            backup::keep(&asked, false).expect("let go");
+        }
+        let mut open = Session::open(&on.path).expect("open");
+        open.apply(Op::SetHeaderField {
+            key: "priority".to_owned(),
+            value: Some("7".to_owned()),
+        })
+        .expect("edit");
+
+        open.save_sparing(None, Some(&asked), SaveConsent::default(), |_| {})
+            .expect("save in place");
+
+        assert_eq!(on.rows().len(), BACKUP_CAP, "another was pruned");
+        let copy = Session::open_copy(&on.path, &asked).expect("open a copy");
+        assert_eq!(copy.doc().original(), scenario(DENSEST));
     }
 }
 

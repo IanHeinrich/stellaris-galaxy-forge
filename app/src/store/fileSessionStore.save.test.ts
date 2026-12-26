@@ -16,6 +16,7 @@ import { useRecentsStore } from "./file/recentsStore";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
 import { detail } from "../test/builders";
+import { goOn, questions } from "../test/questions";
 
 beforeEach(resetSession);
 
@@ -148,7 +149,7 @@ describe("Steam Cloud", () => {
   it("open sets cloud from the result and close resets it", async () => {
     await openCloudSave();
     expect(session().cloud).toBe(true);
-    mockedIpc.confirm.mockResolvedValueOnce(true);
+    questions.mockImplementationOnce(goOn);
     await session().close();
     expect(session().cloud).toBe(false);
   });
@@ -160,8 +161,8 @@ describe("Steam Cloud", () => {
 
     expect(asked.map(wording)).toEqual([
       {
-        title: "Steam Cloud save",
-        question: expect.stringContaining("Steam can overwrite it with the cloud copy"),
+        title: "Save into Steam's cloud folder?",
+        question: expect.stringContaining("Steam can overwrite this file with the cloud copy."),
         ok: "Save anyway",
       },
     ]);
@@ -218,9 +219,9 @@ describe("Steam Cloud", () => {
     await session().saveAs();
     expect(asked.map(wording)).toEqual([
       {
-        title: "A check before saving failed",
+        title: "Save without this check?",
         question:
-          "Galaxy Forge couldn't check whether this file is in Steam's cloud folder. Steam can overwrite a file there with the cloud copy. Save anyway?",
+          "Galaxy Forge couldn't check whether this file is in Steam's cloud folder. Steam can overwrite a file there with the cloud copy.",
         ok: "Save anyway",
       },
     ]);
@@ -234,8 +235,8 @@ describe("Steam Cloud", () => {
 
 describe("Stellaris running", () => {
   const RUNNING = {
-    title: "Stellaris is running",
-    question: expect.stringContaining("Stellaris can save over this file"),
+    title: "Save while the game is running?",
+    question: expect.stringContaining("The game can save over this file"),
     ok: "Save anyway",
   };
 
@@ -331,24 +332,24 @@ describe("Stellaris running", () => {
     [
       "the game running",
       () => mockedIpc.stellarisPid.mockRejectedValue(NO_ANSWER),
-      "Galaxy Forge couldn't check whether Stellaris is running. Stellaris can save over this file while it runs and undo your edits. Save anyway?",
+      "Galaxy Forge couldn't check whether the game is running. The game can save over this file while it runs and undo your edits.",
     ],
     [
       "edits turned off",
       () => mockedIpc.turnedOffEdits.mockRejectedValue(NO_ANSWER),
-      "Galaxy Forge couldn't check whether any of your edits are turned off. A turned off edit can damage the save. Save anyway?",
+      "Galaxy Forge couldn't check whether any of your edits are turned off. A turned off edit can damage the save.",
     ],
     [
       "an edit that crashed",
       () => mockedIpc.editCrashed.mockRejectedValue(NO_ANSWER),
-      'Galaxy Forge couldn\'t check whether one of your changes is incomplete. To leave this file as it is, click Cancel and save a copy with "Save as…". Save anyway?',
+      'Galaxy Forge couldn\'t check whether one of your changes is incomplete. To leave this file as it is, click Cancel and save a copy with "Save as…".',
     ],
   ])("a check for %s that fails asks", async (_, fails, question) => {
     fails();
     answers.saveAnyway = false;
     await session().save();
     expect(asked.map(wording)).toEqual([
-      { title: "A check before saving failed", question, ok: "Save anyway" },
+      { title: "Save without this check?", question, ok: "Save anyway" },
     ]);
     expect(mockedIpc.save).not.toHaveBeenCalled();
 

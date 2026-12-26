@@ -494,8 +494,7 @@ describe("the add system item", () => {
     drawnButton("New special system…").onClick();
 
     const picker = useSpecialPickerStore.getState();
-    expect(picker.open).toBe(true);
-    expect(picker.at).toEqual({ x: -50, y: -20 });
+    expect(picker.point?.at).toEqual({ x: -50, y: -20 });
     expect(useInitializerBrowserStore.getState().open).toBe(false);
   });
 

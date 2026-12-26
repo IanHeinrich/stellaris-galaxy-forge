@@ -1,7 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useMapChromeStore, type ContextMenu as MenuAt } from "../../store/mapChromeStore";
+import { useEffect, useRef, type ReactElement } from "react";
+import type { Side } from "../../lib/menuAim";
+import { useMapChromeStore, type ContextTarget } from "../../store/mapChromeStore";
 import { useOutsidePress } from "../useOutsidePress";
 import { menuItems, menuKeyDown } from "../menuKeys";
+import { usePlacedBeside } from "./usePlacedBeside";
 import { BeltMenu } from "./contextMenu/BeltMenu";
 import { BodyMenu } from "./contextMenu/BodyMenu";
 import { BodyRowMenu } from "./contextMenu/BodyRowMenu";
@@ -10,6 +12,7 @@ import { FleetMenu } from "./contextMenu/FleetMenu";
 import { LaneMenu } from "./contextMenu/LaneMenu";
 import { MegastructureMenu } from "./contextMenu/MegastructureMenu";
 import type { Frame } from "./contextMenu/MenuFrame";
+import { MenuSide } from "./contextMenu/menuState";
 import { NebulaMenu } from "./contextMenu/NebulaMenu";
 import { PreventedMenu } from "./contextMenu/PreventedMenu";
 import { SceneSpaceMenu } from "./contextMenu/SceneSpaceMenu";
@@ -17,36 +20,46 @@ import { SpaceMenu } from "./contextMenu/SpaceMenu";
 import { SystemMenu } from "./contextMenu/SystemMenu";
 import "./overlays.css";
 
-const EDGE_PX = 8;
+/** Whether the menu was asked for on a row of an Inspector list rather than on the map. */
+function onRow(target: ContextTarget): boolean {
+  return target.kind === "bodyRow" || target.kind === "fleetRow";
+}
 
 /**
- * The gesture model's right-click menu (ADR 0003), anchored in `.map-area` pixels and moved in
- * where it would run past the right or the bottom of the map area.
+ * The gesture model's right-click menu (ADR 0003). Its place comes in `.map-area` pixels, and it
+ * opens right of the pointer, or left of it on a row, since the rows are in the dock at the
+ * window's right edge; `usePlacedBeside` keeps it in the window. A menu a row opened gives the
+ * focus back to that row as it closes. The map takes no focus, so one opened there gives none.
  */
 export function ContextMenu() {
   const contextMenu = useMapChromeStore((s) => s.contextMenu);
   const closeContextMenu = useMapChromeStore((s) => s.closeContextMenu);
   const ref = useRef<HTMLDivElement>(null);
-  const [moved, setMoved] = useState<{ menu: MenuAt; left: number; top: number } | null>(null);
+  const prefer: Side = contextMenu !== null && onRow(contextMenu.target) ? "left" : "right";
+  const placed = usePlacedBeside(
+    contextMenu,
+    ref,
+    () => {
+      const area = ref.current?.parentElement?.getBoundingClientRect();
+      if (contextMenu === null || area === undefined) return null;
+      const left = area.left + contextMenu.x;
+      const top = area.top + contextMenu.y;
+      return { rect: { left, top, right: left, bottom: top }, top };
+    },
+    { prefer },
+  );
 
   useOutsidePress(contextMenu !== null, closeContextMenu, ref);
   useEffect(() => {
-    if (contextMenu) menuItems(ref.current)[0]?.focus();
-  }, [contextMenu]);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    const area = el?.parentElement;
-    if (!contextMenu || !el || !area) return;
-    const { x, y } = contextMenu;
-    const rightmost = area.clientWidth - EDGE_PX - el.offsetWidth;
-    const lowest = area.clientHeight - EDGE_PX - el.offsetHeight;
-    if (x > rightmost || y > lowest) {
-      setMoved({
-        menu: contextMenu,
-        left: x > rightmost ? Math.max(EDGE_PX, rightmost) : x,
-        top: y > lowest ? Math.max(EDGE_PX, lowest) : y,
-      });
-    }
+    if (contextMenu === null) return undefined;
+    const opener = onRow(contextMenu.target) ? (document.activeElement as HTMLElement) : null;
+    menuItems(ref.current)[0]?.focus();
+    if (opener === null) return undefined;
+    // As it closes, and before the item picked runs, so a dialog that opens gives focus back too.
+    return useMapChromeStore.subscribe((now, was) => {
+      if (was.contextMenu === contextMenu && now.contextMenu === null && opener.isConnected)
+        opener.focus({ preventScroll: true });
+    });
   }, [contextMenu]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -54,11 +67,19 @@ export function ContextMenu() {
   };
 
   if (!contextMenu) return null;
-  const { target } = contextMenu;
-  const { left, top } =
-    moved?.menu === contextMenu ? moved : { left: contextMenu.x, top: contextMenu.y };
   // Its own width, or the edge squeezes it narrow before it can be measured.
-  const frame: Frame = { ref, onKeyDown, style: { left, top, width: "max-content" } };
+  const at = placed ?? { left: contextMenu.x, top: contextMenu.y, side: prefer };
+  const style = {
+    position: placed === null ? undefined : ("fixed" as const),
+    left: at.left,
+    top: at.top,
+    width: "max-content",
+  };
+  const frame = { ref, onKeyDown, style };
+  return <MenuSide value={at.side}>{menuOf(contextMenu.target, frame)}</MenuSide>;
+}
+
+function menuOf(target: ContextTarget, frame: Frame): ReactElement {
   switch (target.kind) {
     case "space":
       return <SpaceMenu target={target} frame={frame} />;

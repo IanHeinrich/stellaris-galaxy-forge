@@ -7,16 +7,12 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { focusBack, openerNow } from "./dialogs/focusBack";
 import { dropHeldKey, ENTER, ESCAPE } from "./keys";
 import { useKeptFocus } from "./useKeptFocus";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-/** What has focus, or null where there is no page, as in the tests. */
-function focusedNow(): HTMLElement | null {
-  return typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null);
-}
 
 function focusable(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)];
@@ -33,7 +29,7 @@ function submitForm(root: HTMLElement): void {
 /**
  * A modal dialog: takes focus itself on open unless a control inside asked for it, so a choice
  * is never outlined before the keyboard reaches it; traps Tab inside it, keeps focus when the
- * control that has it goes, restores it to whatever had it on close, and treats Escape as a close
+ * control that has it goes, gives it back on close by `focusBack`, and treats Escape as a close
  * request. Enter while it holds focus itself submits its form, as Enter in a field would, but not
  * a held key's repeats, which began before it opened. A dialog that opens without the player
  * asking, such as Update, has no form, so a key meant for the screen under it takes no action.
@@ -61,18 +57,13 @@ export function Dialog({
   const onFocus = useKeptFocus(ref);
 
   // Read as it first renders: a field that takes focus itself has it by the time an effect runs.
-  const [previous] = useState(focusedNow);
+  const [previous] = useState(openerNow);
 
   useEffect(() => {
     if (ref.current && !ref.current.contains(document.activeElement)) ref.current.focus();
     // The key that opened it may still be down.
     dropHeldKey();
-    return () => {
-      if (!previous?.isConnected) return;
-      previous.focus();
-      // The key that closed it may still be down.
-      dropHeldKey();
-    };
+    return () => focusBack(previous);
   }, [previous]);
 
   const onKeyDown = (e: KeyboardEvent) => {

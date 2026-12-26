@@ -13,6 +13,7 @@ import { useToolStore } from "../toolStore";
 import { mockedIpc } from "../../test/ipc";
 import { later, until } from "../../test/wait";
 import { detail } from "../../test/builders";
+import { goOn, questions } from "../../test/questions";
 
 let heard: ((changed: DocumentChanged) => void) | null = null;
 
@@ -219,7 +220,7 @@ describe("a scenario with unsaved changes", () => {
     await session().noteDiskChange(changed({ dirty: true }));
     await session().answerDiskChange("keep");
     mockedIpc.save.mockResolvedValueOnce(saveResult({ path: SCENARIO_RESULT.path }));
-    mockedIpc.confirm.mockResolvedValue(true);
+    questions.mockImplementation(goOn);
 
     await session().save();
     expect(diskChangeShown(session())).toBeNull();

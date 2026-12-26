@@ -1,8 +1,9 @@
 /**
- * The ops that delete a save body or remove its colony, and the sentences their confirms ask.
+ * The ops that delete a save body or remove its colony, and what their questions say.
  */
 import type { Op } from "../../generated/Op";
 import type { PlanetPage } from "../../generated/PlanetPage";
+import type { Asking } from "../asking";
 import { msg, t, type MessageKey } from "../i18n";
 
 /** What a body in a system's list is, as its Delete names it. */
@@ -43,7 +44,7 @@ export function colonyParts(page: PlanetPage): string {
 }
 
 /**
- * The confirm for deleting the body `page` shows, named `name`, with its moons, of which
+ * The question before deleting the body `page` shows, named `name`, with its moons, of which
  * `colonisedMoons` have colonies.
  */
 export function deleteQuestion(
@@ -51,24 +52,34 @@ export function deleteQuestion(
   name: string,
   moon: boolean,
   colonisedMoons = 0,
-): string {
+): Asking {
   const moons = page.moons.length;
   const what = moons === 0 ? name : t("details.removal.with_moons", { name, n: moons });
-  if (page.colony === null) {
-    if (colonisedMoons === 0) {
-      return t(moon ? "details.removal.delete_moon_plain" : "details.removal.delete_planet_plain", {
-        what,
-      });
-    }
-    return t("details.removal.delete_moon_colonies", { what, n: colonisedMoons });
-  }
-  const parts = colonyParts(page);
-  return colonisedMoons === 0
-    ? t("details.removal.delete_colony", { what, parts })
-    : t("details.removal.delete_colony_and_moons", { what, parts, n: colonisedMoons });
+  return {
+    title: t("details.removal.ask.delete", { what }),
+    text: [goes(page, moon, colonisedMoons)],
+  };
 }
 
-/** The confirm for removing the colony on the body `page` shows, named `name`. */
-export function removeColonyQuestion(page: PlanetPage, name: string): string {
-  return t("details.removal.remove_colony_question", { name, parts: colonyParts(page) });
+/** What goes with the body `page` shows, as a sentence. */
+function goes(page: PlanetPage, moon: boolean, colonisedMoons: number): string {
+  const onlyMoon = colonisedMoons === 1 && page.moons.length === 1;
+  if (page.colony === null) {
+    if (onlyMoon) return t("details.removal.goes.only_moon_colony");
+    if (colonisedMoons > 0) return t("details.removal.goes.moon_colonies", { n: colonisedMoons });
+    return t(moon ? "details.removal.goes.moon" : "details.removal.goes.planet");
+  }
+  const parts = colonyParts(page);
+  if (onlyMoon) return t("details.removal.goes.colony_and_only_moon", { parts });
+  return colonisedMoons === 0
+    ? t("details.removal.goes.colony", { parts })
+    : t("details.removal.goes.colony_and_moons", { parts, n: colonisedMoons });
+}
+
+/** The question before removing the colony on the body `page` shows, named `name`. */
+export function removeColonyQuestion(page: PlanetPage, name: string): Asking {
+  return {
+    title: t("details.removal.ask.remove_colony", { name }),
+    text: [t("details.removal.goes.removed_colony", { parts: colonyParts(page) })],
+  };
 }

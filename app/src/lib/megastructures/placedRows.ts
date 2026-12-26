@@ -69,6 +69,7 @@ export const AT_A_RANDOM_SPOT: MessageKey = "details.placed.at_a_random_spot";
 /** A row of a scenario system's own block: the id the ops address it by, and what and where it is. */
 export interface PlacedRow {
   id: number;
+  kind: string;
   what: string;
 }
 
@@ -76,7 +77,9 @@ export interface PlacedRow {
 export function placedRuinRows(details: SystemDetails): PlacedRow[] {
   return details.megastructures.flatMap((row) => {
     const origin = originOf(row);
-    return origin?.from === "effect" ? [{ id: origin.id, what: `${row.kind}|${row.at}` }] : [];
+    return origin?.from === "effect"
+      ? [{ id: origin.id, kind: row.kind, what: `${row.kind}|${row.at}` }]
+      : [];
   });
 }
 
@@ -84,7 +87,7 @@ export function placedRuinRows(details: SystemDetails): PlacedRow[] {
 export function placedObjectRows(details: SystemDetails): PlacedRow[] {
   return (details.spawn?.ambient_objects ?? []).flatMap((o) =>
     o.origin.from === "effect"
-      ? [{ id: o.origin.id, what: `${o.kind}|${JSON.stringify(o.place)}` }]
+      ? [{ id: o.origin.id, kind: o.kind, what: `${o.kind}|${JSON.stringify(o.place)}` }]
       : [],
   );
 }
@@ -101,4 +104,22 @@ export function renumberedPlaced(
   if (before.length === after.length) return [];
   const now = new Map(after.map((row) => [row.id, row.what]));
   return before.filter((row) => now.get(row.id) !== row.what).map((row) => row.id);
+}
+
+/**
+ * Whether `id` still names in `after` the row it named in `before`. One of the same kind that stands
+ * somewhere else is that row moved, as long as no row was added or taken out and none stands where
+ * it stood.
+ */
+export function keepsPlace(
+  before: readonly PlacedRow[],
+  after: readonly PlacedRow[],
+  id: number,
+): boolean {
+  const was = before.find((row) => row.id === id);
+  const is = after.find((row) => row.id === id);
+  if (was === undefined || is === undefined) return false;
+  if (was.what === is.what) return true;
+  const elsewhere = after.some((row) => row.what === was.what);
+  return before.length === after.length && was.kind === is.kind && !elsewhere;
 }

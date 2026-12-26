@@ -8,6 +8,7 @@ import { editResult } from "../fixture";
 import { useInspectorStore } from "../inspectorStore";
 import { deletePlanet, removeColony } from "./planetRemoval";
 import { detail } from "../../test/builders";
+import { askedTexts, goOn, questions } from "../../test/questions";
 
 const MOON = {
   id: 1208,
@@ -32,30 +33,49 @@ const labels = () => useInspectorStore.getState().stack.map((e) => e.label);
 
 beforeEach(async () => {
   await openFixtureSave();
-  mockedIpc.confirm.mockResolvedValue(true);
+  questions.mockImplementation(goOn);
   mockedIpc.applyOp.mockResolvedValue(editResult());
 });
 
 describe("the confirms say what goes", () => {
   it("adds the colonies on its moons to a colonised planet's", () => {
     const colonised = planetPage({ colony: colonyPage(), owner: 0, moons: [MOON, MOON] });
-    expect(deleteQuestion(colonised, "Terra", false, 2)).toBe(
-      "Delete Terra and its 2 moons? Its colony goes with it: 3,400 pops, 2 buildings, its defence armies and any orbital ring. The colonies on 2 of its moons go too.",
-    );
+    expect(deleteQuestion(colonised, "Terra", false, 2)).toEqual({
+      title: "Delete Terra and its 2 moons?",
+      text: [
+        "Its colony goes with it: 3,400 pops, 2 buildings, its defence armies and any orbital ring. The colonies on 2 of its moons go too.",
+      ],
+    });
+  });
+
+  it("says a colony is on the planet's one moon, or on one of several", () => {
+    const texts = (moons: (typeof MOON)[], colony: boolean) =>
+      deleteQuestion(planetPage({ moons, colony: colony ? colonyPage() : null }), "Terra", false, 1)
+        .text;
+    expect(texts([MOON], true)[0]).toMatch(/ The colony on its moon goes too\.$/);
+    expect(texts([MOON, MOON], true)[0]).toMatch(/ The colony on one of its moons goes too\.$/);
+    expect(texts([MOON, MOON], false)[0]).toMatch(/^The colony on one of its moons goes with it,/);
   });
 
   it("names the moons, and the colony's pops, buildings, armies and ring", () => {
     const bare = planetPage({ moons: [MOON] });
-    expect(deleteQuestion(bare, "Terra", false)).toBe(
-      "Delete Terra and its 1 moon? The planet is removed from the save.",
-    );
+    expect(deleteQuestion(bare, "Terra", false)).toEqual({
+      title: "Delete Terra and its 1 moon?",
+      text: ["The planet is removed from the save."],
+    });
     const colonised = planetPage({ colony: colonyPage(), owner: 0 });
-    expect(deleteQuestion(colonised, "Luna", true)).toBe(
-      "Delete Luna? Its colony goes with it: 3,400 pops, 2 buildings, its defence armies and any orbital ring.",
-    );
-    expect(removeColonyQuestion(colonised, "Terra")).toBe(
-      "Remove the colony on Terra? It goes with 3,400 pops, 2 buildings, its defence armies and any orbital ring. The planet stays, with no owner.",
-    );
+    expect(deleteQuestion(colonised, "Luna", true)).toEqual({
+      title: "Delete Luna?",
+      text: [
+        "Its colony goes with it: 3,400 pops, 2 buildings, its defence armies and any orbital ring.",
+      ],
+    });
+    expect(removeColonyQuestion(colonised, "Terra")).toEqual({
+      title: "Remove the colony on Terra?",
+      text: [
+        "It goes with 3,400 pops, 2 buildings, its defence armies and any orbital ring. The planet stays, with no owner.",
+      ],
+    });
   });
 });
 
@@ -68,10 +88,7 @@ describe("deleting a planet", () => {
 
     expect(await deletePlanet(1207, "Terra", false)).toBe(true);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(
-      expect.stringContaining("Its colony goes with it"),
-      expect.objectContaining({ title: "Terra", kind: "warning" }),
-    );
+    expect(askedTexts()).toEqual([expect.stringContaining("Its colony goes with it")]);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "DeleteBody", body: 1207 });
     expect(labels()).toEqual(["Sol"]);
   });
@@ -92,10 +109,9 @@ describe("deleting a planet", () => {
 
     expect(await deletePlanet(1207, "Terra", false)).toBe(true);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(
-      "Delete Terra and its 1 moon? The colony on 1 of its moons goes with it, with its pops, buildings, defence armies and any orbital rings.",
-      expect.anything(),
-    );
+    expect(askedTexts()).toEqual([
+      "Delete Terra and its 1 moon? The colony on its moon goes with it, with its pops, buildings, defence armies and any orbital rings.",
+    ]);
     expect(labels()).toEqual(["Sol"]);
   });
 
@@ -112,7 +128,7 @@ describe("deleting a planet", () => {
     expect(sessionError()).toBe(
       "Couldn't read Luna, a moon of Terra, so nothing was deleted: no planet 1208",
     );
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(labels()).toEqual(["Sol", "Terra", "Colony #18"]);
   });
@@ -134,7 +150,7 @@ describe("removing a colony", () => {
 
     expect(await removeColony(1207, "Terra")).toBe(false);
 
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 });

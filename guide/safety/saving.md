@@ -23,8 +23,14 @@ Galaxy Forge asks before overwriting it. See
 If a save fails, the status bar says why until a save works. See
 [The last save failed](../reference/troubleshooting.md#the-last-save-failed).
 
+When you close a file with unsaved changes, open another one or close
+Galaxy Forge, it asks whether to save your changes. "Save" writes them and
+goes on. If that save fails, Galaxy Forge says why. The file then stays
+open with your changes, as it does if you cancel a question it asks. "Don't save" loses them, and Cancel leaves
+the file open.
+
 When your edits cause [issues](issues.md), Save asks "Save this map?"
-first. It doesn't ask about the ones the file already had. The first save
+first and lists the first three. It doesn't ask about the ones the file already had. The first save
 of a scenario made from a save asks about all of its issues.
 
 "Save anyway" saves the map as it is. "View issues" opens the Issues tab
@@ -38,11 +44,11 @@ edited save that name each other still agree, such as a colony and its
 planet. Only links that your edits broke count. Problems the save already
 had when you opened it never stop a save.
 
-- "Broken link in the save" means the save could crash Stellaris or break
-  a wormhole. Galaxy Forge doesn't write it, and your edits stay open.
+- "Save the edited version as a copy?" means the save could crash
+  Stellaris or break a wormhole. Galaxy Forge doesn't write it, and your edits stay open.
   "Save as a copy" writes the edited save to another file, so you can send
   it with a bug report. Don't play the copy.
-- "Links in the save disagree" means the game may cope, or part of it may
+- "Save with links that disagree?" means the game may cope, or part of it may
   stop working. "Save anyway" writes the save and keeps a backup as usual.
   Galaxy Forge doesn't ask about the same links again until you open the
   save again.
@@ -137,9 +143,8 @@ its box until you untick it.
 ![Two backups of a save, the newer one with its "Never delete" box and the older one marked Original with its two edits listed](../images/safety/backups.png)
 
 The file you restored over becomes a backup itself, so you can restore it
-again. If the file is open with unsaved changes, those are lost, and
-Galaxy Forge says so before you confirm. Undo starts again from the
-restored file.
+again. If the file is open with unsaved changes, Galaxy Forge asks
+whether to save them first. Undo starts again from the restored file.
 
 If Stellaris is running, quit to the main menu or close it before you
 play the restored save. Stellaris can save over the file while it runs.

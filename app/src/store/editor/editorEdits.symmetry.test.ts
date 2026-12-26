@@ -21,6 +21,7 @@ import {
 } from "../symmetryFixture";
 import { addSystemAt } from "./systemAddEdits";
 import { described } from "../../test/builders";
+import { askedTexts } from "../../test/questions";
 
 beforeEach(openPlaced);
 
@@ -238,10 +239,7 @@ describe("deleting systems under symmetry", () => {
     sym(QUARTER);
     link([20, 0]);
     await removeSystems([20]);
-    expect(mockedIpc.confirm).toHaveBeenCalledWith("Delete 4 systems and their 1 lane?", {
-      title: "Delete systems",
-      kind: "warning",
-    });
+    expect(askedTexts()).toEqual(["Delete 4 systems and their 1 lane?"]);
     expect(sent()).toEqual({
       type: "Batch",
       description: described("Deleted 4 systems"),
@@ -260,7 +258,7 @@ describe("deleting systems under symmetry", () => {
   it("deletes a system with no counterpart as before", async () => {
     sym(MIRROR_X);
     await removeSystems([13]);
-    expect(mockedIpc.confirm).toHaveBeenCalledWith("Delete Lone?", expect.anything());
+    expect(askedTexts()).toEqual(["Delete Lone?"]);
     expect(sent()).toEqual({ type: "RemoveSystem", system: 13 });
   });
 });

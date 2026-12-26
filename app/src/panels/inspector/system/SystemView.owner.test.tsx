@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
-import { confirm } from "@tauri-apps/plugin-dialog";
 import type { SystemNode } from "../../../generated/SystemNode";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { t } from "../../../lib/i18n";
@@ -21,6 +20,7 @@ import { escaped } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
 import { ComboField } from "../../ComboField";
 import { details, editRow, land, open, overview, resetStores, SYSTEM } from "../inspectorFixture";
+import { questions } from "../../../test/questions";
 
 bindStores();
 
@@ -187,7 +187,7 @@ describe("the Owner row", () => {
     mockedIpc.applyOp.mockResolvedValue(editResult());
     combo().onPick(combo().items[0].key);
     await vi.advanceTimersByTimeAsync(0);
-    expect(confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith({
       type: "SetSystemOwner",
       system: SYSTEM,

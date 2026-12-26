@@ -23,6 +23,7 @@ import { renameAddedSystem, rerollSystem } from "./systemAddEdits";
 import { mockedIpc } from "../../test/ipc";
 import { until } from "../../test/wait";
 import { said } from "../../test/builders";
+import { askedTexts, questions } from "../../test/questions";
 
 const removeAddedSystems = mockedIpc.removeAddedSystems;
 
@@ -45,7 +46,7 @@ describe("pressing Delete on a save", () => {
     run("deleteSelection", false, effects);
 
     await until(() => expect(useGalaxyStore.getState().systems.has(7)).toBe(false));
-    expect(mockedIpc.confirm).toHaveBeenCalled();
+    expect(questions).toHaveBeenCalled();
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "RemoveSystem", system: 7 });
   });
 
@@ -57,10 +58,7 @@ describe("pressing Delete on a save", () => {
     run("deleteSelection", false, effects);
 
     await until(() => expect(removeAddedSystems).toHaveBeenCalledWith([7]));
-    expect(mockedIpc.confirm).toHaveBeenCalledWith("Delete 1 added system?", {
-      title: "Delete added systems",
-      kind: "warning",
-    });
+    expect(askedTexts()).toEqual(["Delete 1 added system?"]);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
@@ -103,10 +101,7 @@ describe("deleting several added systems at once", () => {
 
     expect(await removeSystems([0, 6, 8])).toBe(true);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledWith("Delete 2 added systems?", {
-      title: "Delete added systems",
-      kind: "warning",
-    });
+    expect(askedTexts()).toEqual(["Delete 2 added systems?"]);
     expect(removeAddedSystems).toHaveBeenCalledTimes(1);
     expect(removeAddedSystems).toHaveBeenCalledWith([6, 8]);
     const systems = useGalaxyStore.getState().systems;
@@ -123,9 +118,9 @@ describe("deleting several added systems at once", () => {
   it("sends nothing without an added system among them, or when not confirmed", async () => {
     withThreeAdded();
     expect(await removeSystems([0, 3])).toBe(false);
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
 
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     expect(await removeSystems([6, 8])).toBe(false);
     expect(removeAddedSystems).not.toHaveBeenCalled();
   });

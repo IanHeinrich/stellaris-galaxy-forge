@@ -10,6 +10,7 @@ import {
   STEAM_REPLACES,
   SYSTEM_DEFAULT,
 } from "../../lib/editorCopy";
+import type { MessageKey } from "../../lib/i18n";
 import { fileName } from "../../lib/paths";
 import { useT } from "../../store/app/languageStore";
 import {
@@ -17,8 +18,9 @@ import {
   type EditorChoice,
   type OpenTarget,
 } from "../../store/scriptEditorStore";
-import { Dialog } from "../Dialog";
+import { Dialog, DialogFrame } from "../Dialog";
 import "./overlays.css";
+import { RadioChoice, type RadioOption } from "./RadioChoice";
 
 const SYSTEM = "system_default";
 const OTHER = "other";
@@ -45,13 +47,27 @@ export function EditorChooser() {
   const cancel = useScriptEditorStore((s) => s.cancel);
   const pickProgram = useScriptEditorStore((s) => s.pickProgram);
   if (chooser === null) return null;
+  const title = t(titleOf(chooser.target));
   return (
-    <Dialog className="notice-dialog" label={t(CHOOSER_TITLE)} onClose={cancel} onDismiss={cancel}>
+    <Dialog
+      className="dialog question-dialog"
+      scrim="launch over-window"
+      label={title}
+      onClose={cancel}
+      onDismiss={cancel}
+    >
       {choices === null ? (
-        <>
-          <h1>{t(CHOOSER_TITLE)}</h1>
+        <DialogFrame
+          title={title}
+          bodyClassName="question-body"
+          actions={
+            <button type="button" onClick={cancel}>
+              {t("overlays.editor_chooser.cancel")}
+            </button>
+          }
+        >
           <p className="muted">{t("overlays.editor_chooser.looking")}</p>
-        </>
+        </DialogFrame>
       ) : (
         <ChooserBody
           target={chooser.target}
@@ -64,6 +80,11 @@ export function EditorChooser() {
       )}
     </Dialog>
   );
+}
+
+/** The window's title: what to open `target` with, or, for null, the Help menu's Change editor. */
+function titleOf(target: OpenTarget | null): MessageKey {
+  return target === null ? "overlays.editor_chooser.change" : CHOOSER_TITLE;
 }
 
 export interface ChooserBodyProps {
@@ -111,21 +132,29 @@ export function ChooserBody({
     if (editor) onChoose({ kind: "found", id: editor.id }, editor.name, remember);
   };
 
-  const radio = (key: string, label: string) => (
-    <label key={key} className="editor-chooser-row">
-      <input
-        type="radio"
-        name="editor"
-        checked={selected === key}
-        onChange={() => setSelected(key)}
-      />
-      <span>{label}</span>
-    </label>
-  );
+  const radio = (key: string, label: string): RadioOption => ({
+    key,
+    label,
+    checked: selected === key,
+    onPick: () => setSelected(key),
+  });
 
   return (
-    <form className="editor-chooser" onSubmit={submit}>
-      <h1>{t(CHOOSER_TITLE)}</h1>
+    <DialogFrame
+      title={t(titleOf(target))}
+      bodyClassName="question-body"
+      onSubmit={submit}
+      actions={
+        <>
+          <button type="button" onClick={onCancel}>
+            {t("overlays.editor_chooser.cancel")}
+          </button>
+          <button type="submit" className="primary" autoFocus disabled={other && program === null}>
+            {t(target === null ? "overlays.editor_chooser.change" : "overlays.editor_chooser.open")}
+          </button>
+        </>
+      }
+    >
       {target !== null && (
         <p className="muted">
           {target.line == null
@@ -137,15 +166,16 @@ export function ChooserBody({
         </p>
       )}
       {choices.steam_replaces && <p className="warn">{t(STEAM_REPLACES)}</p>}
-      <div
-        role="radiogroup"
-        aria-label={t("overlays.editor_chooser.editors")}
-        className="editor-chooser-list"
-      >
-        {choices.editors.map((e) => radio(`found:${e.id}`, e.name))}
-        {radio(SYSTEM, t(SYSTEM_DEFAULT))}
-        {radio(OTHER, t(OTHER_EDITOR))}
-      </div>
+      <RadioChoice
+        stacked
+        label={t("overlays.editor_chooser.editors")}
+        name="editor"
+        options={[
+          ...choices.editors.map((e) => radio(`found:${e.id}`, e.name)),
+          radio(SYSTEM, t(SYSTEM_DEFAULT)),
+          radio(OTHER, t(OTHER_EDITOR)),
+        ]}
+      />
       {other && (
         <div className="editor-chooser-other">
           <span className="editor-chooser-program">
@@ -176,14 +206,6 @@ export function ChooserBody({
         />
         <span>{t(REMEMBER_CHOICE)}</span>
       </label>
-      <div className="notice-actions">
-        <button type="submit" autoFocus disabled={other && program === null}>
-          {t(target === null ? "overlays.editor_chooser.save" : "overlays.editor_chooser.open")}
-        </button>
-        <button type="button" onClick={onCancel}>
-          {t("overlays.editor_chooser.cancel")}
-        </button>
-      </div>
-    </form>
+    </DialogFrame>
   );
 }

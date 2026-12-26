@@ -93,10 +93,11 @@ describe("the Multi-star system submenu", () => {
     ) as { run(): void };
     build.run();
     const builder = useStarBuilderStore.getState();
-    expect(builder.open).toBe(true);
-    expect(builder.at).toEqual({ x: -50, y: -20 });
-    expect(builder.anchor).toEqual({ x: 400, y: 300 });
-    expect(builder.perUnit).toEqual({ x: 2, y: 2 });
+    expect(builder.point).toEqual({
+      at: { x: -50, y: -20 },
+      anchor: { x: 400, y: 300 },
+      perUnit: { x: 2, y: 2 },
+    });
   });
 
   it("offers a random quaternary once the install has a layout of four stars", () => {

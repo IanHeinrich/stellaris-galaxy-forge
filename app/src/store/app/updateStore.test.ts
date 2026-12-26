@@ -4,7 +4,6 @@ import type { UpdateCheck } from "../../generated/UpdateCheck";
 import type { UpdateProgress } from "../../generated/UpdateProgress";
 import type { UpdateView } from "../../generated/UpdateView";
 
-import { confirm } from "@tauri-apps/plugin-dialog";
 import { onKnownProblemsChanged, onUpdateProgress } from "../../api/events";
 import * as ipc from "../../api/ipc";
 import { applyOp } from "../editor/editorEdits";
@@ -13,8 +12,9 @@ import { opCheckKey, useOpCheckStore } from "./opCheckStore";
 import { PREF_KEYS } from "./prefKeys";
 import { readPref } from "./prefs";
 import { updateReady, useUpdateStore } from "./updateStore";
-import { until } from "../../test/wait";
+import { later, until } from "../../test/wait";
 import { detail } from "../../test/builders";
+import { goOn, questions } from "../../test/questions";
 
 const mocked = {
   checkForUpdate: vi.mocked(ipc.checkForUpdate),
@@ -26,7 +26,6 @@ const mocked = {
   checkOp: vi.mocked(ipc.checkOp),
   onKnownProblemsChanged: vi.mocked(onKnownProblemsChanged),
   onUpdateProgress: vi.mocked(onUpdateProgress),
-  confirm: vi.mocked(confirm),
 };
 
 const RELEASES = "https://github.com/IanHeinrich/stellaris-galaxy-forge/releases/latest";
@@ -59,7 +58,7 @@ beforeEach(() => {
     progressHandler = h;
     return unlisten;
   });
-  mocked.confirm.mockResolvedValue(true);
+  questions.mockImplementation(goOn);
   useUpdateStore.setState({ ...useUpdateStore.getInitialState() });
   useFileSessionStore.setState({ ...useFileSessionStore.getInitialState() });
 });
@@ -199,9 +198,9 @@ describe("installing", () => {
 
   /** Holds the next question open until the answer it returns is called. */
   function asked() {
-    let answer: (ok: boolean) => void = () => undefined;
-    mocked.confirm.mockReturnValueOnce(new Promise<boolean>((resolve) => (answer = resolve)));
-    return (ok: boolean) => answer(ok);
+    const { promise, land } = later<string | null>();
+    questions.mockReturnValueOnce(promise);
+    return land;
   }
 
   beforeEach(async () => {
@@ -213,20 +212,20 @@ describe("installing", () => {
 
   it("asks about edits made while the update downloaded, and a no keeps them", async () => {
     const { installing, land } = await downloading();
-    expect(mocked.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     session.setState({ dirty: true });
-    mocked.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
 
     land();
     await installing;
 
-    expect(mocked.confirm).toHaveBeenCalledTimes(1);
+    expect(questions).toHaveBeenCalledTimes(1);
     expect(mocked.installUpdate).not.toHaveBeenCalled();
     expect(session.getState().dirty).toBe(true);
     expect(update()).toMatchObject({ status: "available", dialog: true, error: null });
 
     await update().install();
-    expect(mocked.confirm).toHaveBeenCalledTimes(2);
+    expect(questions).toHaveBeenCalledTimes(2);
     expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
   });
 
@@ -241,7 +240,7 @@ describe("installing", () => {
     land();
     await installing;
 
-    expect(mocked.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
     expect(unlisten).toHaveBeenCalledTimes(1);
   });
@@ -254,13 +253,13 @@ describe("installing", () => {
     const answer = asked();
 
     land();
-    await until(() => expect(mocked.confirm).toHaveBeenCalled());
+    await until(() => expect(questions).toHaveBeenCalled());
     expect(update()).toMatchObject({ status: "installing", dialog: true });
     update().dismissDialog();
     update().skip();
     expect(update()).toMatchObject({ dialog: true, skipped: "" });
 
-    answer(true);
+    answer("discard");
     await installing;
     expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
     update().dismissDialog();
@@ -273,12 +272,12 @@ describe("installing", () => {
     const installing = update().install();
     await until(() => expect(update().status).toBe("installing"));
     await new Promise((resolve) => setTimeout(resolve));
-    expect(mocked.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mocked.installUpdate).not.toHaveBeenCalled();
 
     session.setState({ dirty: false, saving: false });
     await installing;
-    expect(mocked.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mocked.installUpdate).toHaveBeenCalledTimes(1);
   });
 
@@ -286,10 +285,10 @@ describe("installing", () => {
     session.setState({ dirty: true });
     const answer = asked();
     const installing = update().install();
-    await until(() => expect(mocked.confirm).toHaveBeenCalled());
+    await until(() => expect(questions).toHaveBeenCalled());
 
     session.setState({ saving: true });
-    answer(true);
+    answer("discard");
     await new Promise((resolve) => setTimeout(resolve));
     expect(mocked.installUpdate).not.toHaveBeenCalled();
 
@@ -305,14 +304,14 @@ describe("installing", () => {
       session.setState({ dirty: true });
       return null;
     });
-    mocked.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
 
     const installing = update().install();
     await until(() => expect(update().status).toBe("installing"));
     applied();
     await installing;
 
-    expect(mocked.confirm).toHaveBeenCalledTimes(1);
+    expect(questions).toHaveBeenCalledTimes(1);
     expect(mocked.installUpdate).not.toHaveBeenCalled();
   });
 
@@ -330,12 +329,35 @@ describe("installing", () => {
           }),
       );
     });
-    mocked.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
 
     await update().install();
 
-    expect(mocked.confirm).toHaveBeenCalledTimes(1);
+    expect(questions).toHaveBeenCalledTimes(1);
     expect(mocked.installUpdate).not.toHaveBeenCalled();
+  });
+
+  describe("a save waiting on its issues, which the dialog would cover", () => {
+    const paused = () => ({ count: 1, keys: [], resume: async () => undefined });
+    beforeEach(() => session.setState({ dirty: true, pausedSave: paused() }));
+
+    it.each([null, "save"])(
+      "keeps the dialog over one from before, answering %s",
+      async (answer) => {
+        questions.mockReturnValueOnce(answer);
+        await update().install();
+        expect(update()).toMatchObject({ status: "available", dialog: true });
+      },
+    );
+
+    it("closes the dialog for one the save chosen here leaves", async () => {
+      questions.mockReturnValueOnce("save");
+      const save = async () => session.setState({ pausedSave: paused() });
+      session.setState({ save });
+      await update().install();
+      expect(update()).toMatchObject({ status: "available", dialog: false });
+      expect(mocked.installUpdate).not.toHaveBeenCalled();
+    });
   });
 
   it.each(["downloadUpdate", "installUpdate"] as const)(

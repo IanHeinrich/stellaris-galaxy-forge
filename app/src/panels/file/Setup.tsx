@@ -1,9 +1,9 @@
-import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useRef, useState } from "react";
 import { wordingText } from "../../lib/i18n";
 import { LOCATE_USER_DIR, lacksPlayset, USER_DIR_LABEL, userDirShown } from "../../lib/userDir";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/app/languageStore";
+import { locateInstall, locateUserDir } from "../dialogs/folders";
 import { HelpLink } from "../HelpLink";
 import "./open.css";
 
@@ -13,13 +13,10 @@ export function Setup() {
   const status = useGameDataStore((s) => s.status);
   const error = useGameDataStore((s) => s.error);
   const installPath = useGameDataStore((s) => s.installPath);
-  const setInstallPath = useGameDataStore((s) => s.setInstallPath);
   const continueSetup = useGameDataStore((s) => s.continueSetup);
-  const load = useGameDataStore((s) => s.load);
   const summary = useGameDataStore((s) => s.summary);
   const userDir = useGameDataStore((s) => s.userDir);
   const userDirRefusal = useGameDataStore((s) => s.userDirRefusal);
-  const chooseUserDir = useGameDataStore((s) => s.chooseUserDir);
   const forgetUserDir = useGameDataStore((s) => s.forgetUserDir);
   const [wanted, setWanted] = useState(true);
   const go = useRef<HTMLButtonElement>(null);
@@ -29,22 +26,6 @@ export function Setup() {
   const noPlayset = lacksPlayset(summary);
 
   useEffect(() => go.current?.focus(), []);
-
-  const change = async () => {
-    const picked = await open({
-      directory: true,
-      multiple: false,
-      title: t("file.setup.locate_title"),
-    });
-    if (typeof picked !== "string") return;
-    if (notFound) await load(picked);
-    else setInstallPath(picked);
-  };
-
-  const changeUserDir = async () => {
-    const picked = await open({ directory: true, multiple: false, title: t(LOCATE_USER_DIR) });
-    if (typeof picked === "string") await chooseUserDir(picked);
-  };
 
   return (
     <div className="launch">
@@ -73,17 +54,19 @@ export function Setup() {
         </label>
         <div className="setup-install">
           <span className="muted setup-label">{t("file.setup.install")}</span>
-          <span className="setup-path">
+          <span className="setup-path" title={installPath ?? undefined}>
             {installPath ?? <span className="muted">{t("file.setup.found_automatically")}</span>}
           </span>
           {notFound && <span className="warn">{t("file.setup.not_found")}</span>}
-          <button type="button" className="link" onClick={() => void change()}>
-            {t(notFound ? "file.setup.locate" : "file.setup.change_install")}
-          </button>
+          {!loading && (
+            <button type="button" onClick={locateInstall}>
+              {t(notFound ? "file.setup.locate" : "file.setup.change_install")}
+            </button>
+          )}
         </div>
         <div className="setup-install">
           <span className="muted setup-label">{t(USER_DIR_LABEL)}</span>
-          <span className="setup-path">
+          <span className="setup-path" title={shownDir?.path}>
             {shownDir?.path ?? (
               <span className="muted">
                 {summary ? t("file.setup.none_found") : t("file.setup.found_automatically")}
@@ -93,14 +76,14 @@ export function Setup() {
           {shownDir?.note && <span className="muted">{shownDir.note}</span>}
           {noPlayset && <span className="warn">{t("file.setup.no_mods")}</span>}
           {!loading && (
-            <button type="button" className="link" onClick={() => void changeUserDir()}>
+            <button type="button" onClick={locateUserDir}>
               {noPlayset
                 ? t("file.setup.locate_user_dir", { label: t(LOCATE_USER_DIR) })
                 : t("file.setup.change_folder")}
             </button>
           )}
           {!loading && userDir !== undefined && (
-            <button type="button" className="link" onClick={() => void forgetUserDir()}>
+            <button type="button" onClick={() => void forgetUserDir()}>
               {t("file.setup.use_default_folder")}
             </button>
           )}
@@ -108,7 +91,7 @@ export function Setup() {
         {userDirRefusal && <div className="error-box">{wordingText(userDirRefusal)}</div>}
         <div className="dialog-actions">
           <span className="hint">{t("file.setup.hint")}</span>
-          <button type="submit" ref={go} disabled={status === "loading"}>
+          <button type="submit" className="primary" ref={go} disabled={loading}>
             {t("file.setup.continue")}
           </button>
         </div>

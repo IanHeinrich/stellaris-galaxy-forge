@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { confirm } from "@tauri-apps/plugin-dialog";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemNode } from "../../generated/SystemNode";
 import { SAVE_CAPABILITIES } from "../../lib/capabilities";
@@ -17,6 +16,7 @@ import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { giveMarkedSystems } from "../empires/systemHandover";
 import { useToolStore } from "../toolStore";
+import { askedTexts, questions } from "../../test/questions";
 
 const UNE = 1;
 const BLORG = 2;
@@ -202,7 +202,7 @@ describe("Confirm", () => {
     tools().setTerritoryTo("unowned");
     tools().markSystem(4);
     expect(await giveMarkedSystems()).toBe(true);
-    expect(confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith({
       type: "Batch",
       description: {
@@ -232,14 +232,13 @@ describe("Confirm", () => {
   });
 
   it("asks when the marks together take an empire's last colonies", async () => {
-    vi.mocked(confirm).mockResolvedValue(false);
+    questions.mockReturnValue(null);
     tools().markSystem(2);
     tools().markSystem(3);
     expect(await giveMarkedSystems()).toBe(false);
-    expect(confirm).toHaveBeenCalledExactlyOnceWith(
+    expect(askedTexts()).toEqual([
       expect.stringContaining("Blorg Commonality would have no colonies left."),
-      { title: "Territory", kind: "warning" },
-    );
+    ]);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(marked()).toEqual({ 2: UNE, 3: UNE });
   });
@@ -250,7 +249,7 @@ describe("Confirm", () => {
     tools().setTerritoryTo(BLORG);
     tools().markSystem(0);
     expect(await giveMarkedSystems()).toBe(true);
-    expect(confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
   });
 
   it("counts the colonies an edit before it in the queue moves", async () => {
@@ -268,7 +267,7 @@ describe("Confirm", () => {
     );
     const before = applyOp({ type: "SetSystemOwner", system: 3, country: UNE });
     await Promise.all([before, giveMarkedSystems()]);
-    expect(confirm).toHaveBeenCalledOnce();
+    expect(questions).toHaveBeenCalledOnce();
   });
 
   it("holds the marks while the edit is on its way, whatever Esc does", async () => {

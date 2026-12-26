@@ -7,14 +7,15 @@ import { t } from "../../lib/i18n/index";
 import type { MegastructureDismantle } from "../../generated/MegastructureDismantle";
 import {
   addedThisSession,
+  DELETE_MEGASTRUCTURE,
   deleteMegastructureQuestion,
   EMPTY_DISMANTLE,
   megastructureRow,
   removeRuinOp,
   type MegastructureLoss,
 } from "../../lib/megastructures/megastructureRemoval";
-import { originOf } from "../../lib/megastructures/placedRows";
-import { confirmDeletion } from "../confirmDeletion";
+import { placedRuinRows } from "../../lib/megastructures/placedRows";
+import { confirmDeletion, onlyWay } from "../confirmDeletion";
 import { removePlaced } from "./placedRemoval";
 import { runEdit } from "../editor/editorEdits";
 import { useGalaxyStore } from "../galaxyStore";
@@ -44,13 +45,14 @@ export function deleteMegastructure(
   system: number | null,
 ): Promise<boolean> {
   return confirmDeletion({
-    title: name,
+    name,
     unreadable: t("status.deletion.unreadable", { name }),
     read: () => lossOf(id),
     question(loss) {
       const where = system === null ? null : useGalaxyStore.getState().systemName(system);
       return deleteMegastructureQuestion(name, where, loss);
     },
+    answers: onlyWay(t(DELETE_MEGASTRUCTURE)),
     apply: async () => (await runEdit(() => ipc.deleteMegastructure(id))) !== null,
     gone: () => ({ megastructures: [id] }),
   });
@@ -66,7 +68,8 @@ export function removeRuin(id: number, name: string, system: number | null): Pro
     id,
     name,
     system,
-    origins: (details) => (details?.megastructures ?? []).map(originOf),
+    rows: placedRuinRows,
+    action: t(DELETE_MEGASTRUCTURE),
     op: removeRuinOp(id),
     gone: (ruins) => ({ megastructures: ruins, colonies: [] }),
   });

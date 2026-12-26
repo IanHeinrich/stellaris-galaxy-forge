@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { EDGE_PX } from "../../lib/menuAim";
 import { getTextureUrl } from "../../lib/visual/textures";
 import {
   useMapChromeStore,
@@ -8,7 +9,6 @@ import {
 import "./overlays.css";
 
 const OFFSET_PX = 14;
-const EDGE_PX = 8;
 
 function text(value: MapTooltipText) {
   if (typeof value === "string") return value;

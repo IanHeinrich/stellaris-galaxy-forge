@@ -414,35 +414,38 @@ pub async fn redo<R: Runtime>(app: AppHandle<R>) -> Result<Option<EditResult>, S
 /// Write the open session in place, backing up any file already there. Refuses with
 /// `changed_on_disk` when something else wrote the file since it was opened or last saved,
 /// unless `force`. Answers with the links the edits broke, writing nothing, when one can break
-/// the game, or when none can and `accept_mismatches` is not set. Emits `sgf://progress`.
+/// the game, or when none can and `accept_mismatches` is not set. Room for the new backup is made
+/// without the one at `spare`, which is about to be opened. Emits `sgf://progress`.
 #[tauri::command]
 pub async fn save<R: Runtime>(
     app: AppHandle<R>,
     force: bool,
     accept_mismatches: bool,
+    spare: Option<String>,
 ) -> Result<SaveReply, SgfError> {
     let consent = SaveConsent {
         force,
         mismatches: accept_mismatches,
     };
-    save_to(app, None, consent).await
+    save_to(app, None, spare, consent).await
 }
 
 /// Write the open session to `path`, which becomes the session's path. When `path` is the
 /// session's own file it refuses and takes `force` as `save` does, and links the edits broke
-/// hold it back as they do `save`. Emits `sgf://progress`.
+/// hold it back as they do `save`, and `spare` is left as `save` leaves it. Emits `sgf://progress`.
 #[tauri::command]
 pub async fn save_as<R: Runtime>(
     app: AppHandle<R>,
     path: String,
     force: bool,
     accept_mismatches: bool,
+    spare: Option<String>,
 ) -> Result<SaveReply, SgfError> {
     let consent = SaveConsent {
         force,
         mismatches: accept_mismatches,
     };
-    save_to(app, Some(path), consent).await
+    save_to(app, Some(path), spare, consent).await
 }
 
 /// Write a copy of the open session to `path`, whatever links its edits broke. The session
@@ -476,6 +479,7 @@ pub fn stellaris_pid() -> Result<Option<u32>, SgfError> {
 async fn save_to<R: Runtime>(
     app: AppHandle<R>,
     path: Option<String>,
+    spare: Option<String>,
     consent: SaveConsent,
 ) -> Result<SaveReply, SgfError> {
     progress(&app, ProgressPhase::Write, START);
@@ -493,7 +497,12 @@ async fn save_to<R: Runtime>(
         let saved = guard
             .as_mut_without_edits()
             .ok_or_else(SgfError::no_session)?
-            .save_to_with(path.as_deref().map(Path::new), consent, report);
+            .save_sparing(
+                path.as_deref().map(Path::new),
+                spare.as_deref().map(Path::new),
+                consent,
+                report,
+            );
         if let Ok(outcome) = &saved {
             task_app.state::<BackupRecords>().record(outcome);
             guard.saved(outcome);

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { open } from "@tauri-apps/plugin-dialog";
 import type { DiagnosticView } from "../../generated/DiagnosticView";
 import type { GameDataSummary } from "../../generated/GameDataSummary";
 import type { ModView } from "../../generated/ModView";
@@ -15,8 +14,10 @@ import {
 } from "../../lib/userDir";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/app/languageStore";
+import { locateInstall, locateUserDir } from "../dialogs/folders";
 import { HelpLink } from "../HelpLink";
 import { FilterField } from "../parts";
+import { ProgressBar } from "../dialogs/ProgressBar";
 import { Twisty } from "../Twisty";
 import "./chrome.css";
 import { EyeRow, Menu, MenuItem } from "./Menu";
@@ -157,22 +158,7 @@ export function GameDataPanel() {
   const setAutoLoad = useGameDataStore((s) => s.setAutoLoad);
   const userDir = useGameDataStore((s) => s.userDir);
   const userDirRefusal = useGameDataStore((s) => s.userDirRefusal);
-  const chooseUserDir = useGameDataStore((s) => s.chooseUserDir);
   const forgetUserDir = useGameDataStore((s) => s.forgetUserDir);
-
-  const locate = async () => {
-    const picked = await open({
-      directory: true,
-      multiple: false,
-      title: t("chrome.game_data.locate_title"),
-    });
-    if (typeof picked === "string") await load(picked);
-  };
-
-  const locateUserDir = async () => {
-    const picked = await open({ directory: true, multiple: false, title: t(LOCATE_USER_DIR) });
-    if (typeof picked === "string") await chooseUserDir(picked);
-  };
 
   const install = summary?.install ?? installPath;
   const shownDir = userDirShown(summary, userDir);
@@ -261,7 +247,11 @@ export function GameDataPanel() {
               dismiss={dismiss}
               onClick={unload}
             />
-            <MenuItem label={t("chrome.game_data.locate")} dismiss={dismiss} onClick={locate} />
+            <MenuItem
+              label={t("chrome.game_data.locate")}
+              dismiss={dismiss}
+              onClick={locateInstall}
+            />
             {status !== "loading" && (
               <MenuItem
                 label={t("chrome.game_data.locate_user_dir", { label: t(LOCATE_USER_DIR) })}
@@ -280,12 +270,10 @@ export function GameDataPanel() {
         )}
       </Menu>
       {status === "loading" && (
-        <div className="progress-bar">
-          <div
-            className="progress-fill"
-            style={{ width: `${Math.round((progress?.fraction ?? 0) * 100)}%` }}
-          />
-        </div>
+        <ProgressBar
+          label={pillLabel(status, summary, progress)}
+          fraction={progress?.fraction ?? 0}
+        />
       )}
     </div>
   );

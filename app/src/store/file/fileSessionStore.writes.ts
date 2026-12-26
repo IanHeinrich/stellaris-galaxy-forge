@@ -10,6 +10,7 @@ import { DOCUMENT_KINDS, isPaintTarget } from "../../lib/documentKinds";
 import { t } from "../../lib/i18n/index";
 import { paintLayer, scenarioHeaderName } from "../../lib/scenario/paint";
 import { copyPath, fileName, isUnder, joinPath, samePath } from "../../lib/paths";
+import { editsSettled, enqueue } from "../editor/editQueue";
 import type { FileSessionState } from "../fileSessionStore";
 import {
   askChangedOnDisk,
@@ -26,7 +27,8 @@ import {
   type SessionApi,
 } from "./fileSessionStore.saveGate";
 import { useGalaxyStore } from "../galaxyStore";
-import { useIssuesStore } from "../issuesStore";
+import { issuesDocument, useIssuesStore } from "../issuesStore";
+import { documentMark } from "../questionStore";
 import { paintScenariosDir, standingProfile, usePaintModStore } from "./paintModStore";
 import { recentText, useRecentsStore } from "./recentsStore";
 
@@ -72,18 +74,19 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
     defaultPath: string | undefined,
     filter: { name: string; extensions: string[] },
   ): Promise<void> {
-    const picked = await checkSave(session, async () => {
-      if (!(await confirmIssues(session, () => saveTo(defaultPath, filter)))) return null;
-      if (!(await confirmTurnedOff(session))) return null;
-      const chosen = await pickPath(session, defaultPath, filter);
-      if (chosen === null) return null;
+    let picked: string | null = null;
+    const saved = await writeOwnFile(session, async (asking) => {
+      if (!(await confirmIssues(asking, () => saveTo(picked ?? defaultPath, filter)))) return null;
+      if (!(await confirmTurnedOff(asking))) return null;
+      picked ??= await pickPath(asking, defaultPath, filter);
+      if (picked === null) return null;
+      const chosen = picked;
       const { path } = get();
       const over = path !== null && samePath(chosen, path);
-      if (over && !(await confirmEditCrashed(session))) return null;
-      return (await confirmGameRunning(session)) ? chosen : null;
+      if (over && !(await confirmEditCrashed(asking))) return null;
+      if (!(await confirmGameRunning(asking))) return null;
+      return (...terms) => ipc.saveAs(chosen, ...terms);
     });
-    if (picked === null) return;
-    const saved = await writeOwnFile(session, (...consent) => ipc.saveAs(picked, ...consent));
     if (saved) noteSavedIntoPaintMod(session);
   }
 
@@ -95,17 +98,15 @@ export function writeActions(session: SessionApi, opens: () => number): WriteAct
         await get().saveAs();
         return;
       }
-      const write = await checkSave(
-        session,
-        async () =>
-          (await confirmIssues(session, () => get().save())) &&
-          (await confirmEditCrashed(session)) &&
-          (await confirmTurnedOff(session)) &&
-          (!cloud || (await confirmCloudWrite(session, path))) &&
-          (await confirmGameRunning(session)),
-      );
-      if (!write) return;
-      await writeOwnFile(session, (...consent) => ipc.save(...consent));
+      await writeOwnFile(session, async (asking) => {
+        const ok =
+          (await confirmIssues(asking, () => get().save())) &&
+          (await confirmEditCrashed(asking)) &&
+          (await confirmTurnedOff(asking)) &&
+          (!cloud || (await confirmCloudWrite(asking, path))) &&
+          (await confirmGameRunning(asking));
+        return ok ? (...terms) => ipc.save(...terms) : null;
+      });
     },
 
     async saveAs(defaultPath) {
@@ -202,9 +203,10 @@ function noteSavedIntoPaintMod({ getState }: SessionApi): void {
 
 /**
  * How a write that did not land ended: it failed with the error shown, or it was refused because
- * something else wrote the session's file since, which is left to the caller to ask about.
+ * something else wrote the session's file since, which is left to the caller to ask about, or it
+ * was never tried, since the document had changed by its turn.
  */
-type WriteFailure = "failed" | "changed_on_disk";
+type WriteFailure = "failed" | "changed_on_disk" | "outdated";
 
 /** Runs `write` with the session marked as saving, reporting its progress until it settles. */
 export async function whileSaving<T>(
@@ -236,22 +238,28 @@ function writeFailed(e: unknown): Partial<FileSessionState> {
 }
 
 /**
- * Runs `write` as `whileSaving` does; `settle` says what its result changes, and `failed` what a
- * failure does. Resolves the result once `write` answered, so a caller can act on a save that
- * actually happened.
+ * Runs `write` as `whileSaving` does, in the edit queue: the shell holds the document while it
+ * writes, and an edit it answered first would be marked as saved. `settle` says what its result
+ * changes, and `failed` what a failure does. Resolves the result once `write` answered, so a
+ * caller can act on a save that actually happened. With `mark` it writes only the document as it
+ * stood then.
  */
 async function runWrite<T extends object>(
   session: SessionApi,
   write: () => Promise<T>,
   settle: (result: T) => Partial<FileSessionState>,
   failed: (e: unknown) => Partial<FileSessionState>,
+  mark?: number,
 ): Promise<T | WriteFailure> {
   try {
-    return await whileSaving(session, async () => {
-      const result = await write();
-      session.setState({ ...settle(result), error: null, errorKind: null });
-      return result;
-    });
+    return await whileSaving(session, () =>
+      enqueue(async (): Promise<T | WriteFailure> => {
+        if (mark !== undefined && mark !== documentMark()) return "outdated";
+        const result = await write();
+        session.setState({ ...settle(result), error: null, errorKind: null });
+        return result;
+      }),
+    );
   } catch (e) {
     if (isSgfError(e) && e.kind === "changed_on_disk") return "changed_on_disk";
     session.setState(failed(e));
@@ -259,45 +267,75 @@ async function runWrite<T extends object>(
   }
 }
 
-/** What the user has agreed to for a save, as `ipc.save` takes it after its own arguments. */
-type Consent = [force?: boolean, acceptMismatches?: boolean];
+/** What `ipc.save` takes after its own arguments: what the user agreed to, and a backup to leave. */
+type SaveTerms = [force?: boolean, acceptMismatches?: boolean, spare?: string];
+
+/** Asks what a save asks before it writes, and answers what writes it; null when it may not. */
+type SaveCheck = (
+  asking: SessionApi,
+) => Promise<((...terms: SaveTerms) => Promise<SaveReply>) | null>;
 
 /**
- * Writes the session to its own file with `write`, and asks before it writes again with more
- * agreed to. When something else wrote that file since it was opened or last saved, the user can
- * write over it or pick another with Save As. Links the edits left disagreeing are written once
- * the user agrees; ones known to break the game never are, and the user can save a copy instead.
- * Resolves true once a write landed here.
+ * Writes the session to its own file once `check` has asked its questions, which start over
+ * whenever an edit lands before the write does, without repeating what the user has agreed to.
+ * When something else wrote that file since it was opened or last saved, the user can write over
+ * it or pick another with Save As. Links the edits left disagreeing are written once the user
+ * agrees; ones known to break the game never are, and the user can save a copy instead. Resolves
+ * true once a write landed here.
  */
-async function writeOwnFile(
-  session: SessionApi,
-  write: (...consent: Consent) => Promise<SaveReply>,
-  consent: Consent = [],
-): Promise<boolean> {
-  const [force = false, ...accepted] = consent;
-  const reply = await writeSave(session, () => write(...consent));
-  if (reply === "failed") return false;
-  if (reply === "changed_on_disk") {
-    const answer = await askChangedOnDisk(session);
-    if (answer === "overwrite") return writeOwnFile(session, write, [true, ...accepted]);
-    if (answer === "save_as") await session.getState().saveAs();
-    return false;
-  }
+async function writeOwnFile(session: SessionApi, check: SaveCheck): Promise<boolean> {
+  const asking: SessionApi = { ...session, agreed: new Set() };
   const { setLinks } = useIssuesStore.getState();
-  switch (reply.outcome) {
-    case "saved":
-      if (accepted[0] !== true) setLinks([]);
+  const copy: CopyPath = { picked: null };
+  const mine = issuesDocument();
+  let force = false;
+  /** The document whose disagreeing links the user agreed to. */
+  let accepted: number | null = null;
+  while (mine === issuesDocument()) {
+    let mark = documentMark();
+    const write = await checkSave(session, () => {
+      mark = documentMark();
+      return check(asking);
+    });
+    if (write === null) return false;
+    const accept = accepted === mark;
+    const { wantedBackup } = session.getState();
+    const reply = await writeSave(session, mark, () =>
+      write(...saveTerms(force, accept, wantedBackup)),
+    );
+    if (reply === "failed") return false;
+    if (reply === "outdated") continue;
+    if (reply !== "changed_on_disk" && reply.outcome === "saved") {
+      if (!accept) setLinks([]);
       return true;
-    case "links_disagree":
-      setLinks(reply.findings);
-      if (!(await checkSave(session, () => confirmDisagreeingLinks(session, reply.findings))))
-        return false;
-      return writeOwnFile(session, write, [force, true]);
-    case "links_broken":
-      setLinks(reply.findings);
-      await offerCopy(session, reply.findings);
+    }
+    // An edit asked for during the write lands now, and what the answer says is not about it.
+    await editsSettled();
+    if (mark !== documentMark()) continue;
+    if (reply === "changed_on_disk") {
+      const answer = await askChangedOnDisk(session);
+      if (answer === "save_as") await session.getState().saveAs();
+      if (answer !== "overwrite") return false;
+      force = true;
+      continue;
+    }
+    setLinks(reply.findings);
+    if (reply.outcome === "links_broken") {
+      if ((await offerCopy(asking, reply.findings, copy, mark)) === "outdated") continue;
       return false;
+    }
+    if (!(await checkSave(session, () => confirmDisagreeingLinks(asking, reply.findings)))) {
+      return false;
+    }
+    accepted = mark;
   }
+  return false;
+}
+
+function saveTerms(force: boolean, accept: boolean, spare: string | null): SaveTerms {
+  if (spare !== null) return [force, accept, spare];
+  if (accept) return [force, true];
+  return force ? [true] : [];
 }
 
 /** Lists the open document's file in Recent as just opened, or the file that didn't open. */
@@ -322,6 +360,7 @@ export function noteOpenInRecents({ getState }: SessionApi): void {
  */
 async function writeSave(
   session: SessionApi,
+  mark: number,
   write: () => Promise<SaveReply>,
 ): Promise<SaveReply | WriteFailure> {
   const before = session.getState().path;
@@ -342,20 +381,37 @@ async function writeSave(
           }
         : {},
     saveFailed,
+    mark,
   );
   if (session.getState().path !== before) noteOpenInRecents(session);
   return reply;
 }
 
-/** Offers a copy of a save refused for `findings`; the session keeps its own file and its edits. */
-async function offerCopy(session: SessionApi, findings: Issue[]): Promise<void> {
+/** Where the player picked to write a copy, kept while a save starts over. */
+interface CopyPath {
+  picked: string | null;
+}
+
+/**
+ * Offers a copy of a save refused for `findings`, the document as it stood at `mark`; the session
+ * keeps its own file and its edits. Resolves "outdated" when an edit landed before the copy was
+ * written, which leaves it unwritten.
+ */
+async function offerCopy(
+  session: SessionApi,
+  findings: Issue[],
+  copy: CopyPath,
+  mark: number,
+): Promise<"outdated" | "done"> {
   const own = savePath(session.getState());
-  const picked = await checkSave(session, async () => {
+  copy.picked = await checkSave(session, async () => {
     if (!(await confirmCopy(session, findings))) return null;
+    if (copy.picked !== null) return copy.picked;
     return pickPath(session, own === null ? undefined : copyPath(own), SAVE_FILTER);
   });
-  if (picked === null) return;
-  await runWrite(
+  const { picked } = copy;
+  if (picked === null) return "done";
+  const end = await runWrite(
     session,
     () => ipc.saveCopy(picked),
     (result) => ({
@@ -363,5 +419,7 @@ async function offerCopy(session: SessionApi, findings: Issue[]): Promise<void> 
       saveError: null,
     }),
     saveFailed,
+    mark,
   );
+  return end === "outdated" ? end : "done";
 }

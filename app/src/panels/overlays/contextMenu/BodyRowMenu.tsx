@@ -37,10 +37,8 @@ export function BodyRowMenu({
   const goToBody = useSceneStore((s) => s.goToBody);
   const name = useSystemBodyNamer(target.system)(target.id);
   const star = planet !== undefined && isStar(planet, { planetClasses, starClasses });
-  // The rows sit in the dock at the window's right edge, so the menu opens left of the pointer.
-  const style = { ...frame.style, transform: "translateX(-100%)" };
   return (
-    <MenuFrame {...frame} style={style} label={name}>
+    <MenuFrame {...frame} label={name}>
       {name !== undefined && <div className="context-menu-header">{name}</div>}
       {enterable && planet !== undefined && (
         <MenuItem run={() => goToBody(target.system, target.id)}>

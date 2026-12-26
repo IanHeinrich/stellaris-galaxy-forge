@@ -218,15 +218,9 @@
   text-align: left;
 }
 
-.pick-card-note {
-  margin-top: 5px;
-}
-
-/* The notes take the height left over and scroll, so the title and the buttons stay in view. */
-.notice-dialog.update-dialog {
+.dialog.update-dialog {
   width: min(720px, 100%);
   max-height: min(86vh, 800px);
-  overflow-y: auto;
 }
 
 .update-rate {
@@ -239,10 +233,7 @@
 }
 
 .update-notes {
-  flex: 0 1 auto;
-  min-height: 0;
   padding: 8px 10px;
-  overflow-y: auto;
   overflow-wrap: anywhere;
   font-size: var(--text-control);
   background: var(--bg);
@@ -571,6 +562,25 @@
   font-size: var(--text-note);
 }
 
+.radio-choice.stacked {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.radio-choice.stacked label {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.radio-choice.stacked label > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.45;
+}
+
 .radio-choice label {
   display: inline-flex;
   align-items: center;
@@ -720,48 +730,65 @@
   z-index: 9;
 }
 
+/* Over every other window: a question about leaving comes up while the update has the whole of it. */
+.launch.question-scrim {
+  z-index: 11;
+}
+
 /* A short dialog: a title, a few lines and a row of buttons. */
-.notice-dialog {
-  width: min(420px, 100%);
+.dialog.question-dialog {
+  width: min(460px, 100%);
+  max-height: min(86vh, 640px);
+}
+
+.question-dialog h1,
+.question-body p {
+  overflow-wrap: anywhere;
+}
+
+.dialog-body.question-body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: var(--shadow-dialog);
+  padding: 12px 14px;
+  line-height: 1.45;
 }
 
-.notice-dialog h1 {
-  font-size: 15px;
+.dialog-body.question-body:empty {
+  display: none;
+}
+
+/* A scrolling column would squeeze what is in it first. */
+.question-body > * {
+  flex: none;
   margin: 0;
 }
 
-.notice-dialog p {
-  margin: 0;
-}
-
-.notice-dialog .notice-lines {
+.question-lines {
   white-space: pre-line;
 }
 
-.problems-dialog {
-  max-height: 80vh;
-  overflow-y: auto;
-}
-
-.problems-dialog p {
+.problem-group p {
+  margin: 0;
   color: var(--fg-muted);
 }
 
-.problems-dialog ul {
+.save-issues p {
+  margin: 2px 0 0;
+}
+
+.save-issues span {
+  display: block;
+  color: var(--fg-muted);
+}
+
+.problem-group ul {
   margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.problems-dialog li {
+.problem-group li {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -769,7 +796,7 @@
   padding: 3px 0;
 }
 
-.problems-dialog li button.link {
+.problem-group li button.link {
   flex: none;
   padding: 0;
 }
@@ -859,18 +886,19 @@
   font-size: var(--text-control);
 }
 
-.notice-actions {
+.question-answers {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 8px 10px;
 }
 
 /* :focus, because a dialog opened with the mouse gives its first focus no :focus-visible. */
-.notice-actions button:focus {
+.question-answers button:not(.link):focus {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 /* An entry set apart from the rest of the menu by a rule under it. */
@@ -905,14 +933,7 @@
   white-space: normal;
 }
 
-/* The editor chooser: a radio a row, and the program the user picked under Other…. */
-.editor-chooser {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.editor-chooser-list,
+/* The editor chooser's program, picked under Other…. */
 .editor-chooser-other {
   display: flex;
   flex-direction: column;

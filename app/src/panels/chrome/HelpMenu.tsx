@@ -139,6 +139,7 @@ export function LanguageChoices({ dismiss }: { dismiss: () => void }) {
     <EyeRow
       key={choice ?? ""}
       className="menu-item sub"
+      radio
       pressed={pick === choice}
       onClick={() => void chooseLanguage(choice)}
     >

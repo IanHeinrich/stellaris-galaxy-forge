@@ -138,6 +138,11 @@ export class SubmenuAim {
     if (open) this.setOpen(true);
   }
 
+  /** The entry was clicked: the submenu stays open, or opens. */
+  openNow(): void {
+    this.enter(true);
+  }
+
   /** The pointer left both at `at`: the submenu closes unless it comes back or heads for it. */
   leave(at: Pt): void {
     this.from = at;

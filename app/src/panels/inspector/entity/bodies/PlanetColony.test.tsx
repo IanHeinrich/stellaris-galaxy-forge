@@ -24,6 +24,7 @@ import {
   armColonyData,
 } from "./bodyPageFixture";
 import { detail, name } from "../../../../test/builders";
+import { askedTexts } from "../../../../test/questions";
 
 bindStores();
 
@@ -191,7 +192,7 @@ describe("a colony's removal and a planet's deletion", () => {
     mockedIpc.getPlanetPage.mockResolvedValue(COLONY);
     drawnButton("Remove colony").onClick();
     await vi.advanceTimersByTimeAsync(0);
-    expect(mockedIpc.confirm.mock.calls.map(([question]) => question)).toEqual([
+    expect(askedTexts()).toEqual([
       "Remove the colony on Nekkar I? It goes with 1,600 pops, 9 buildings, its defence armies and any orbital ring. The planet stays, with no owner.",
     ]);
   });

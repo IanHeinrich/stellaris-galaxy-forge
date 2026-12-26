@@ -378,37 +378,37 @@ button.master.init[aria-pressed="true"] {
   color: var(--fg-muted);
 }
 
-.menu-item[aria-pressed="true"] .eye,
-.menu-item[aria-pressed="true"] .layer-icon,
-.menu-item[aria-pressed="true"] .layer-text {
+.menu-item[aria-checked="true"] .eye,
+.menu-item[aria-checked="true"] .layer-icon,
+.menu-item[aria-checked="true"] .layer-text {
   color: var(--accent);
 }
 
-.menu-item[aria-pressed="mixed"] .eye,
-.menu-item[aria-pressed="mixed"] .layer-icon {
+.menu-item[aria-checked="mixed"] .eye,
+.menu-item[aria-checked="mixed"] .layer-icon {
   color: var(--accent-dim);
 }
 
 /* A row for what a source decides reads in that source's hue, as its icon in the bar does. */
-.menu-item.src[aria-pressed="true"] .eye,
-.menu-item.src[aria-pressed="true"] .layer-icon,
-.menu-item.src[aria-pressed="true"] .layer-text {
+.menu-item.src[aria-checked="true"] .eye,
+.menu-item.src[aria-checked="true"] .layer-icon,
+.menu-item.src[aria-checked="true"] .layer-text {
   color: var(--src);
 }
 
-.menu-item.src[aria-pressed="mixed"] .eye,
-.menu-item.src[aria-pressed="mixed"] .layer-icon {
+.menu-item.src[aria-checked="mixed"] .eye,
+.menu-item.src[aria-checked="mixed"] .layer-icon {
   color: var(--src-dim);
 }
 
-.menu-item.init[aria-pressed="true"] .eye,
-.menu-item.init[aria-pressed="true"] .layer-icon,
-.menu-item.init[aria-pressed="true"] .layer-text {
+.menu-item.init[aria-checked="true"] .eye,
+.menu-item.init[aria-checked="true"] .layer-icon,
+.menu-item.init[aria-checked="true"] .layer-text {
   color: var(--init);
 }
 
-.menu-item.init[aria-pressed="mixed"] .eye,
-.menu-item.init[aria-pressed="mixed"] .layer-icon {
+.menu-item.init[aria-checked="mixed"] .eye,
+.menu-item.init[aria-checked="mixed"] .layer-icon {
   color: var(--init-dim);
 }
 
@@ -460,13 +460,13 @@ button.master.init[aria-pressed="true"] {
   border-radius: 9px;
 }
 
-.menu-section .master-pill.src[aria-pressed="true"] > span {
+.menu-section .master-pill.src[aria-checked="true"] > span {
   color: var(--bg);
   background: var(--src);
   border-color: var(--src);
 }
 
-.menu-section .master-pill.init[aria-pressed="true"] > span {
+.menu-section .master-pill.init[aria-checked="true"] > span {
   color: var(--bg);
   background: var(--init);
   border-color: var(--init);

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { confirm } from "@tauri-apps/plugin-dialog";
 import type { AmbientObject } from "../../generated/AmbientObject";
+import type { EditResult } from "../../generated/EditResult";
 import {
   megastructureSummary,
   rowOrigin,
@@ -15,7 +15,12 @@ import { useDetailsStore } from "../detailsStore";
 import { openFixtureScenario } from "../editorFixture";
 import { editResult } from "../fixture";
 import { useInspectorStore } from "../inspectorStore";
+import { removeRuin } from "./megastructureRemoval";
 import { removeAmbientObject } from "./placedRemoval";
+import { applyOp } from "../editor/editorEdits";
+import { flush } from "../../test/flush";
+import { later } from "../../test/wait";
+import { askedTexts, goOn, questions } from "../../test/questions";
 
 bindStores();
 
@@ -53,13 +58,10 @@ beforeEach(async () => {
 
 describe("deleting an ambient object", () => {
   it("asks, then takes it out with RemoveAmbientObject and closes its page", async () => {
-    vi.mocked(confirm).mockResolvedValue(true);
+    questions.mockImplementation(goOn);
     pages(OBJECT);
     expect(await removeAmbientObject(OBJECT, "Derelict Ship", null)).toBe(true);
-    expect(confirm).toHaveBeenCalledWith(
-      "Delete Derelict Ship? It is removed from the scenario.",
-      expect.objectContaining({ kind: "warning" }),
-    );
+    expect(askedTexts()).toEqual(["Delete Derelict Ship? It is removed from the scenario."]);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "RemoveAmbientObject",
       ambient_object: OBJECT,
@@ -68,7 +70,7 @@ describe("deleting an ambient object", () => {
   });
 
   it("closes the page of every later object of the system, whose ids move down, and keeps an earlier one's", async () => {
-    vi.mocked(confirm).mockResolvedValue(true);
+    questions.mockImplementation(goOn);
     pages(OBJECT + 1);
     expect(await removeAmbientObject(OBJECT, "Derelict Ship", SYS)).toBe(true);
     expect(labels()).toEqual(["Kel"]);
@@ -79,9 +81,130 @@ describe("deleting an ambient object", () => {
   });
 
   it("leaves it when the player says no", async () => {
-    vi.mocked(confirm).mockResolvedValue(false);
+    questions.mockReturnValue(null);
     expect(await removeAmbientObject(OBJECT, "Derelict Ship", SYS)).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleting a ruin or an ambient object while an edit is landing", () => {
+  const RUIN = 0x5800_0081;
+  const object = (kind: string, i: number, x: number): AmbientObject => ({
+    kind,
+    place: { place: "point", x, y: 30 },
+    origin: rowOrigin(OBJECT + i),
+  });
+  const ruin = (kind: string, i: number, x: number) =>
+    megastructureSummary({
+      id: RUIN + i,
+      kind,
+      at: [x, 0],
+      spawn: structureSpawn(rowOrigin(RUIN + i)),
+    });
+  /** The system with a row of its own block for each [what, where], as objects and as ruins. */
+  const holding = (rows: [string, number][]) =>
+    systemDetails({
+      id: SYS,
+      megastructures: rows.map(([kind, x], i) => ruin(kind, i, x)),
+      spawn: systemSpawn({ ambient_objects: rows.map(([kind, x], i) => object(kind, i, x)) }),
+    });
+
+  const ROWS: Record<string, { run: () => Promise<boolean>; op: object }> = {
+    "an ambient object": {
+      run: () => removeAmbientObject(OBJECT + 1, "B", SYS),
+      op: { type: "RemoveAmbientObject", ambient_object: OBJECT + 1 },
+    },
+    "a ruin": {
+      run: () => removeRuin(RUIN + 1, "B", SYS),
+      op: { type: "RemoveMegastructure", megastructure: RUIN + 1 },
+    },
+  };
+
+  /** Presses Delete on the second of A, B and C while an edit that leaves `after` lands. */
+  async function deletedOver(run: () => Promise<boolean>, after: [string, number][]) {
+    questions.mockImplementation(goOn);
+    const before = holding([
+      ["a", 0],
+      ["b", 1],
+      ["b", 2],
+    ]);
+    useDetailsStore.setState({ details: new Map([[SYS, before]]) });
+    mockedIpc.getSystemDetails.mockResolvedValue([holding(after)]);
+    const landed = later<EditResult>();
+    mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
+    const editing = applyOp({ type: "MoveSystem", system: 0, x: 1, y: 1 });
+    const deleting = run();
+    await flush();
+    landed.land(editResult({ details_stale: [SYS] }));
+    await editing;
+    return deleting;
+  }
+
+  const LEFT: [string, [string, number][], boolean][] = [
+    [
+      "another was added",
+      [
+        ["a", 0],
+        ["b", 1],
+        ["b", 2],
+        ["d", 3],
+      ],
+      true,
+    ],
+    [
+      "it was moved",
+      [
+        ["a", 0],
+        ["b", 9],
+        ["b", 2],
+      ],
+      true,
+    ],
+    [
+      "another was moved",
+      [
+        ["a", 5],
+        ["b", 1],
+        ["b", 2],
+      ],
+      true,
+    ],
+    [
+      "the one before it went",
+      [
+        ["b", 1],
+        ["b", 2],
+      ],
+      false,
+    ],
+    [
+      "the one before it went and another was added",
+      [
+        ["b", 1],
+        ["b", 2],
+        ["d", 3],
+      ],
+      false,
+    ],
+    [
+      "it went",
+      [
+        ["a", 0],
+        ["b", 2],
+      ],
+      false,
+    ],
+    ["it and all after it went", [["a", 0]], false],
+  ];
+
+  describe.each(Object.keys(ROWS))("%s", (what) => {
+    it.each(LEFT)("when %s", async (_, after, gone) => {
+      const { run, op } = ROWS[what];
+      expect(await deletedOver(run, after)).toBe(gone);
+      expect(questions).toHaveBeenCalledTimes(gone ? 1 : 0);
+      expect(mockedIpc.applyOp).toHaveBeenCalledTimes(gone ? 2 : 1);
+      if (gone) expect(mockedIpc.applyOp).toHaveBeenLastCalledWith(op);
+    });
   });
 });
 

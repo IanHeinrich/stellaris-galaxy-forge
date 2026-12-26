@@ -37,7 +37,7 @@
   "edits.selection.rotate_note": "Or drag the handle on the map. Shift snaps to 15°.",
   "edits.selection.flatten_title": "Back to the game's default height",
   "edits.cloud.title": "In Steam's cloud folder: Steam can overwrite an edited file with its cloud copy. Close Steam or disable Steam Cloud for Stellaris before playing it.",
-  "edits.cloud.save_anyway": "This file is in Steam's cloud folder. Steam can overwrite it with the cloud copy. Close Steam or disable Steam Cloud for Stellaris before you play it. Save anyway?",
+  "edits.cloud.save_anyway": "Steam can overwrite this file with the cloud copy. Close Steam or disable Steam Cloud for Stellaris before you play it.",
   "edits.add_system.needs_game_data": "Load game data to add a system.",
   "edits.add_system.needs_stellaris_4": "Adding systems needs a Stellaris 4 save",
   "edits.add_system.added_this_session": "Added this session",
