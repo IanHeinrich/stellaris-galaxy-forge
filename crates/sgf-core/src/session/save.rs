@@ -173,8 +173,8 @@ impl SaveQueries<'_> {
     /// It is one [`Op::Batch`] described as `description`, or by what it adds when that is
     /// `None`, and then a lone system with nothing beside it is its add alone. Refused
     /// before any op is built when there are none or more than
-    /// [`crate::ops::BULK_ADD_CAP`], when one stands nearer than the game spawns a system
-    /// to another or to a new one before it, and when a lane end names no system.
+    /// [`crate::ops::BULK_ADD_CAP`], when one stands on the point of another system or
+    /// of a new one before it, and when a lane end names no system.
     pub fn add_systems_op(
         &self,
         systems: Vec<SystemAdd>,
@@ -186,8 +186,8 @@ impl SaveQueries<'_> {
     }
 
     /// Why [`Self::add_systems_op`] would refuse the place of each of `points`, systems added
-    /// together in that order, or `None` for each place it takes: one nearer than the game
-    /// spawns a system to another, or to one of `points` before it, or outside the galaxy.
+    /// together in that order, or `None` for each place it takes: the point of another system
+    /// or one of `points` before it, or one outside the galaxy.
     pub fn place_refusals(&self, points: &[(f64, f64)]) -> Result<Vec<Option<OpError>>, OpError> {
         let s = self.session;
         let first = alloc::next_system(&s.doc)?;

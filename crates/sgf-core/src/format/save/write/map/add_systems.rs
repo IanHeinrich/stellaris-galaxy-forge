@@ -30,10 +30,9 @@ use crate::session::Session;
 /// planet table hands out next, in the order the specs list them. All of it is one
 /// [`Op::Batch`] described as `description`. Without one it is described by what it adds,
 /// and a lone system with nothing beside it is its [`Op::AddSystemFromSpec`] alone. Refused
-/// with nothing applied when there are no systems, more than [`BULK_ADD_CAP`], a system
-/// nearer than the game spawns one to another or to a new one before it, a lane end that
-/// names neither a new system nor one the document holds, or an extra on a body its spec
-/// lacks.
+/// with nothing applied when there are no systems, more than [`BULK_ADD_CAP`], a system on the
+/// point of another or of a new one before it, a lane end that names neither a new system nor
+/// one the document holds, or an extra on a body its spec lacks.
 pub(crate) fn add_op(
     s: &Session,
     mut systems: Vec<SystemAdd>,

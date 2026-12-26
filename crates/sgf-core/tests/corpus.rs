@@ -284,7 +284,7 @@ fn add_and_remove(session: &mut Session, name: &str) -> Option<(u128, u128)> {
                 );
                 return Some((add_ms, remove_ms));
             }
-            Err(OpError::TooClose { .. } | OpError::OutsideGalaxy { .. }) => {}
+            Err(OpError::SamePoint { .. } | OpError::OutsideGalaxy { .. }) => {}
             Err(e) => panic!("{name}: add: {e}"),
         }
     }

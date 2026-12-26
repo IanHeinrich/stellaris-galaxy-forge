@@ -116,10 +116,10 @@ const ROLL: ClusterRoll = {
     [0, 2],
   ],
 };
-const TOO_CLOSE = "Too close to Ostrava: 4 away, the game needs 10";
+const SAME_POINT = "Ostrava is already at this point";
 const REFUSED: ClusterRoll = {
   ...ROLL,
-  members: ROLL.members.map((m, i) => (i === 2 ? { ...m, refused: detail(TOO_CLOSE) } : m)),
+  members: ROLL.members.map((m, i) => (i === 2 ? { ...m, refused: detail(SAME_POINT) } : m)),
 };
 
 const picker = () => useSpecialPickerStore.getState();
@@ -366,10 +366,10 @@ describe("the Special picker", () => {
   });
 
   it("shows why a refused point can't take a system, and won't place there", async () => {
-    await openPicker({ x: 3, y: 0 }, { x: 0, y: 0 });
+    await openPicker({ x: 0, y: 0 }, { x: 0, y: 0 });
     picker().highlight(METAL.layout.key);
     const html = render();
-    expect(html).toMatch(/Too close to [^<]+: 3 away, the game needs 10/);
+    expect(html).toMatch(/>[^<]+ is already at this point</);
     expect(drawnButton("Place").disabled).toBe(true);
 
     press("Enter");
@@ -432,10 +432,10 @@ describe("a cluster in the Special picker", () => {
     await until(() => expect(picker().roll).toEqual({ kind: "rolled", roll: REFUSED }));
 
     const html = render();
-    expect(shown(html)).toContain(`Silent Colony: ${TOO_CLOSE}`);
+    expect(shown(html)).toContain(`Silent Colony: ${SAME_POINT}`);
     const place = drawnButton("Place") as { disabled?: boolean; title?: string };
     expect(place.disabled).toBe(true);
-    expect(place.title).toBe(`Silent Colony: ${TOO_CLOSE}`);
+    expect(place.title).toBe(`Silent Colony: ${SAME_POINT}`);
     expect(await picker().place()).toBe(false);
 
     picker().shuffle();

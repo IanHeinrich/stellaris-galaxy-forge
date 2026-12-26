@@ -89,8 +89,8 @@ fn what_the_op_refuses() {
     let cases: Vec<Case> = vec![
         (|s| s.x = f64::NAN, |e| matches!(e, OpError::NotFinite)),
         (
-            |s| (s.x, s.y) = (397.39 + 6.0, -180.25),
-            |e| matches!(e, OpError::TooClose { id: 217, .. }),
+            |s| (s.x, s.y) = (397.39, -180.25),
+            |e| matches!(e, OpError::SamePoint { id: 217, .. }),
         ),
         (
             |s| s.name = String::new(),
@@ -238,14 +238,35 @@ fn a_system_is_added_up_to_half_again_past_the_galaxy_radius() {
     );
 }
 
+/// The same bytes as with a pool, but for the asteroids' names and what they take from it.
 #[test]
-fn a_save_without_an_asteroid_pool_takes_no_asteroids() {
+fn a_save_without_an_asteroid_pool_names_asteroids_plainly() {
     round_trip(with_asteroid_pool(""), add(dorellion()));
-    assert!(matches!(
-        refused(with_asteroid_pool(""), belted(dorellion())),
-        OpError::MissingKey("asteroid_prefix")
-    ));
+
+    let named_from = |pool: &str| {
+        let mut session = with_asteroid_pool(pool);
+        round_trip_step(&mut session, "add", add(belted(dorellion())));
+        session
+    };
+    let mut pooled = text(&named_from(ONE_NAME));
+    assert_eq!(pooled.matches(ONE_NAME_WRITTEN).count(), 4);
+    pooled = pooled.replace(ONE_NAME_WRITTEN, "\t\t\t\tkey=\"pc_asteroid\"\n");
+    for (pool, left) in [("", ""), (NO_SUFFIXES, NO_SUFFIXES)] {
+        assert_eq!(
+            text(&named_from(pool)),
+            pooled.replace(&ONE_NAME.replace("\t\t\"1\"\n", ""), left),
+            "{pool:?}"
+        );
+    }
 }
+
+/// A pool of the one name `BB-1`, and an asteroid's name entry that holds it.
+const ONE_NAME: &str =
+    "\tasteroid_prefix=\n\t{\n\t\t\"BB-\"\n\t}\n\tasteroid_postfix=\n\t{\n\t\t\"1\"\n\t}\n";
+const ONE_NAME_WRITTEN: &str = "\t\t\t\tkey=\"ASTEROID_NAME_FORMAT\"\n\t\t\t\tvariables=\n\t\t\t\t{\n\t\t\t\t\t\n\t\t\t\t\t{\n\t\t\t\t\t\tkey=\"prefix\"\n\t\t\t\t\t\tvalue=\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tkey=\"BB-\"\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n \n\t\t\t\t\t{\n\t\t\t\t\t\tkey=\"suffix\"\n\t\t\t\t\t\tvalue=\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tkey=\"1\"\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n \n\t\t\t\t}\n";
+/// A pool whose one prefix never had a suffix.
+const NO_SUFFIXES: &str =
+    "\tasteroid_prefix=\n\t{\n\t\t\"BB-\"\n\t}\n\tasteroid_postfix=\n\t{\n\t}\n";
 
 /// The 4.4 sample with a top-level section swapped for `replacement`, which is empty
 /// when the section goes.

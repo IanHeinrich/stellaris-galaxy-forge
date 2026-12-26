@@ -9,13 +9,14 @@ use crate::document::Document;
 use crate::format::save::read::name_pool::name_lists;
 use crate::keys;
 use crate::lexer::scalar_text;
-use crate::ops::OpError;
 use crate::overlay::Anchor;
 use crate::projections::name::{NameTemplate, NameVariable};
 use crate::rng::{GOLDEN, mix};
 use crate::span::Span;
 
 pub(crate) const FORMAT: &str = "ASTEROID_NAME_FORMAT";
+/// What the game calls any asteroid, for one no pool names.
+const PLAIN: &str = "pc_asteroid";
 const PREFIX_VAR: &str = "prefix";
 const SUFFIX_VAR: &str = "suffix";
 
@@ -50,14 +51,9 @@ impl Pool {
     /// Names for `count` asteroids of the system named `system`. Each is looked for from
     /// a prefix and a suffix the system's name and the asteroid's place choose, so the
     /// same pool gives the same system the same names. When no block has a free suffix
-    /// left, a name is used again and takes no entry.
-    pub fn pick(&self, doc: &Document, system: &str, count: usize) -> Result<Vec<Pick>, OpError> {
-        if count == 0 {
-            return Ok(Vec::new());
-        }
-        if self.prefixes.is_empty() {
-            return Err(OpError::MissingKey(keys::ASTEROID_PREFIX));
-        }
+    /// left, a name is used again and takes no entry, and from a pool that never had one an
+    /// asteroid is called [`PLAIN`].
+    pub fn pick(&self, doc: &Document, system: &str, count: usize) -> Vec<Pick> {
         let src = doc.original();
         let mut taken: HashSet<Span> = HashSet::new();
         let mut picks = Vec::with_capacity(count);
@@ -66,33 +62,30 @@ impl Pool {
             let free = |span: &Span| {
                 !taken.contains(span) && !doc.overlay().removed(Anchor::Original(*span), src)
             };
-            let found = self.walk(seed).find_map(|(prefix, block)| {
+            let unused = self.walk(seed).find_map(|(prefix, block)| {
                 block.into_iter().find(|s| free(s)).map(|s| (prefix, s))
             });
-            let (prefix, suffix, entry) = match found {
-                Some((prefix, suffix)) => (prefix, suffix, Some(Anchor::Original(suffix))),
-                None => {
-                    let (prefix, suffix) = self
-                        .walk(seed)
-                        .find_map(|(prefix, block)| Some((prefix, *block.first()?)))
-                        .ok_or(OpError::MissingKey(keys::ASTEROID_POSTFIX))?;
-                    (prefix, suffix, None)
-                }
-            };
-            taken.insert(suffix);
+            let found = unused.or_else(|| {
+                self.walk(seed)
+                    .find_map(|(prefix, block)| Some((prefix, *block.first()?)))
+            });
+            taken.extend(found.map(|(_, suffix)| suffix));
             picks.push(Pick {
-                name: name(prefix, &text(src, suffix)),
-                entry,
+                name: match found {
+                    Some((prefix, suffix)) => name(prefix, &text(src, suffix)),
+                    None => NameTemplate::plain(PLAIN),
+                },
+                entry: unused.map(|(_, suffix)| Anchor::Original(suffix)),
             });
         }
-        Ok(picks)
+        picks
     }
 
     /// Every prefix from the one `seed` chooses on, each with its block's suffixes from
     /// the one `seed` chooses on.
     fn walk(&self, seed: u64) -> impl Iterator<Item = (&str, Vec<Span>)> {
         let count = self.prefixes.len();
-        let first = (seed % count as u64) as usize;
+        let first = seed.checked_rem(count as u64).unwrap_or(0) as usize;
         (0..count).map(move |i| {
             let (prefix, block) = &self.prefixes[(first + i) % count];
             let start = match block.len() {

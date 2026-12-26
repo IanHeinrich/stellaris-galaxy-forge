@@ -15,6 +15,7 @@ pub(crate) mod pending_events;
 pub(crate) mod planet_extras;
 pub(crate) mod read;
 pub(crate) mod read_spec;
+pub(crate) mod reference;
 pub mod ring_world;
 pub(crate) mod searched;
 pub mod site;

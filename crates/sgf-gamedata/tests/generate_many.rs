@@ -143,14 +143,14 @@ fn a_shape_is_added_to_a_save_in_one_step_and_reopens_with_its_findings() {
 }
 
 #[test]
-fn a_shape_too_close_together_is_refused_and_the_save_is_untouched() {
+fn a_shape_with_two_systems_on_one_point_is_refused_and_the_save_is_untouched() {
     let Some(gd) = INSTALL.as_ref() else {
         return;
     };
     let session = common::open_4_5();
     let (x, y) = free_spots(&session, 1)[0];
     let class = &star_classes(gd)[0];
-    let asks = [ask(x, y, class), ask(x + SPAWN_BUFFER - 0.1, y, class)];
+    let asks = [ask(x, y, class), ask(x, y, class)];
 
     let refused = systems_op(
         gd,
@@ -164,7 +164,7 @@ fn a_shape_too_close_together_is_refused_and_the_save_is_untouched() {
     assert!(
         matches!(
             refused,
-            Err(ForSaveError::Refused(OpError::TooClose { .. }))
+            Err(ForSaveError::Refused(OpError::SamePoint { .. }))
         ),
         "{refused:?}"
     );

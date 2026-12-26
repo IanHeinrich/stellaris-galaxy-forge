@@ -10,7 +10,7 @@ use crate::document::Document;
 use crate::emit::coord;
 use crate::emit::system::{OrbitalLineEntry, orbital_line_entry};
 use crate::format::save::added::rows;
-use crate::format::save::alloc::{self, SlotTable};
+use crate::format::save::alloc::SlotTable;
 use crate::format::save::orbital_lines::{self, Stood, listed};
 use crate::format::save::read::planet_entry::named_planet;
 use crate::format::save::read_spec::bodies;
@@ -174,22 +174,11 @@ fn row_randomized(doc: &Document) -> Result<bool, OpError> {
 
 /// Leave each line's slot as a tombstone, or give back the slot an add took.
 fn free_entries(plan: &mut Plan, doc: &Document, lines: &[(u32, Anchor)]) -> Result<(), OpError> {
-    let mut table: Option<SlotTable> = None;
+    let mut table = SlotTable::orbital_lines(doc)?;
     for &(id, anchor) in lines {
-        let subject = Subject::Record(anchor);
-        if doc.added().get(Table::OrbitalLine, id).is_none() {
-            plan.replace(doc, subject, anchor, alloc::tombstone(id).into_bytes())?;
-            continue;
-        }
-        let table = match &mut table {
-            Some(table) => table,
-            None => table.insert(SlotTable::orbital_lines(doc)?),
-        };
-        table.free(plan, doc, subject, id, anchor)?;
+        table.free(plan, doc, Subject::Record(anchor), id, anchor)?;
     }
-    if let Some(table) = table {
-        table.settle(plan, doc)?;
-    }
+    table.settle(plan, doc)?;
     Ok(())
 }
 

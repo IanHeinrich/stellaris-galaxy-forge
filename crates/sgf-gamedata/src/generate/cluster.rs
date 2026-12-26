@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 use sgf_core::message::Message;
 use sgf_core::ops::rules::added_group;
-use sgf_core::ops::{LaneEnd, LanePair, NewSystem, Op, OpError, SystemAdd};
+use sgf_core::ops::{LaneEnd, LanePair, NewSystem, Op, OpError, SPAWN_BUFFER, SystemAdd};
 use sgf_core::session::Session;
 use ts_rs::TS;
 
@@ -25,7 +25,7 @@ const ONE_LANE: Range = Range {
     min: 20.0,
     max: 50.0,
 };
-/// How many places a system is drawn at before it keeps one the add refuses.
+/// How many places a system is drawn at before it keeps the best of them.
 const PLACE_TRIES: usize = 32;
 
 /// A cluster rolled at a spot, as the picker previews it.
@@ -96,9 +96,10 @@ impl RolledCluster {
 
 /// The cluster keyed `key` rolled for `session`'s document from `seed`, its home at `at`: the
 /// systems [`Cluster::plan`] writes into the document. Each other system is drawn inside the
-/// range its chain gives from the system its lane leads from, again until the add takes its
-/// place or [`PLACE_TRIES`] draws have been made, and is then built from its layout with
-/// [`for_save_many`], which names them all from one draw. The same seed gives the same
+/// range its chain gives from the system its lane leads from, again until it is [`SPAWN_BUFFER`]
+/// from every other or [`PLACE_TRIES`] draws have been made, when it takes the one furthest from
+/// its nearest neighbour. It is then built from its layout with [`for_save_many`], which names
+/// them all from one draw. The same seed gives the same
 /// cluster; another rolls places and systems again. Refused for a key the Special menu offers
 /// the document no cluster for.
 pub fn roll_cluster(
@@ -124,16 +125,25 @@ pub fn roll_cluster(
         let reach = link_reach(gd, layouts[from], layout);
         let (ox, oy) = points[from];
         let mut point = (ox, oy);
+        let mut widest = None;
         for _ in 0..PLACE_TRIES {
             let distance = draw::distance(&mut rng, reach);
             let angle = draw::any_angle(&mut rng).to_radians();
-            point = (ox + distance * angle.cos(), oy + distance * angle.sin());
+            let drawn = (ox + distance * angle.cos(), oy + distance * angle.sin());
             let mut trial = points.clone();
-            trial.push(point);
-            if refusals(session, &trial)?
+            trial.push(drawn);
+            let taken = refusals(session, &trial)?
                 .last()
-                .is_some_and(Option::is_none)
-            {
+                .is_some_and(Option::is_none);
+            // One the add refuses is kept only while no other has been drawn.
+            let gap = match taken {
+                true => Some(clearance(session, &points, drawn)),
+                false => None,
+            };
+            if widest.is_none() || gap > widest {
+                (point, widest) = (drawn, gap);
+            }
+            if gap.is_some_and(|gap| gap >= SPAWN_BUFFER) {
                 break;
             }
         }
@@ -285,6 +295,20 @@ fn link_reach(gd: &GameData, from: &str, to: &str) -> Range {
                 .and_then(|(_, reach)| *reach)
         })
         .unwrap_or(ONE_LANE)
+}
+
+/// How far `point` stands from the nearest system of `session`'s save or of `points`; without
+/// limit in a document that places its systems where it is told.
+fn clearance(session: &Session, points: &[(f64, f64)], point: (f64, f64)) -> f64 {
+    if runs_scripts(session) {
+        return f64::INFINITY;
+    }
+    let held = session.graph().systems.values();
+    held.filter(|system| system.knows_place())
+        .map(|system| (system.x, system.y))
+        .chain(points.iter().copied())
+        .map(|(x, y)| (x - point.0).hypot(y - point.1))
+        .fold(f64::INFINITY, f64::min)
 }
 
 /// Why the add refuses each of `points` in `session`'s save, or `None` for each in a document

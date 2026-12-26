@@ -1,6 +1,6 @@
 //! What adding or replacing with a special layout refuses: a layout added both capped and
 //! uncapped, the fixed names, modifiers, entity names and rings the spec may not carry,
-//! and a capped layout in a save without a counter.
+//! and a save without a counter, which takes a capped layout uncounted.
 
 use std::collections::BTreeMap;
 
@@ -9,10 +9,9 @@ use sgf_core::ops::{Op, OpError, SystemSpec, initializer_counts};
 use crate::common;
 use crate::ops_add_special_system::{add, black_hole, free_spots, larionessi, opened, trappist};
 use common::Refused;
-use common::current;
-use common::diff::round_trip;
-use common::open;
+use common::diff::{round_trip, round_trip_step};
 use common::spec::{SAMPLES, dorellion};
+use common::{current, open, text};
 
 #[test]
 fn a_layout_added_capped_and_uncapped_in_one_session_is_refused() {
@@ -137,28 +136,41 @@ fn what_the_op_refuses_of_the_new_fields() {
     }
 }
 
-/// A save without `system_initializer_counter` takes an uncapped layout and refuses a
-/// capped one.
+fn without_counter(text: &mut String) {
+    let start = text
+        .find("\nsystem_initializer_counter=")
+        .expect("the counter")
+        + 1;
+    let end = start + text[start..].find("\n}\n").expect("its end") + 3;
+    text.replace_range(start..end, "");
+}
+
+/// A save without `system_initializer_counter` takes a capped layout twice, writing what a save
+/// with one takes less the counter, and gives it all back.
 #[test]
-fn a_save_without_a_counter_refuses_only_a_capped_layout() {
-    let without = || {
-        common::open_edited(|text| {
-            let start = text
-                .find("\nsystem_initializer_counter=")
-                .expect("the counter")
-                + 1;
-            let end = start + text[start..].find("\n}\n").expect("its end") + 3;
-            text.replace_range(start..end, "");
-        })
-    };
+fn a_save_without_a_counter_takes_a_capped_layout_uncounted() {
     let at = dorellion();
-    round_trip(without(), add(black_hole(&at)));
-    let mut session = without();
-    assert!(initializer_counts(session.doc()).is_empty());
-    let error = session.apply(add(trappist(&at))).expect_err("refused");
-    assert!(matches!(
-        error,
-        OpError::MissingKey("system_initializer_counter")
-    ));
+    let second = SystemSpec {
+        name: "Sgf_Second".to_owned(),
+        x: at.x + 20.0,
+        ..trappist(&at)
+    };
+    let mut session = common::open_edited(without_counter);
+    let mut counted = open();
+    round_trip(common::open_edited(without_counter), add(black_hole(&at)));
+    for (label, spec) in [("the first", trappist(&at)), ("the second", second)] {
+        round_trip_step(&mut session, label, add(spec.clone()));
+        counted.apply(add(spec)).expect("add");
+    }
     assert_eq!(BTreeMap::new(), initializer_counts(session.doc()));
+    let mut expected = text(&counted);
+    without_counter(&mut expected);
+    assert_eq!(text(&session), expected);
+
+    for _ in 0..2 {
+        session
+            .apply(Op::RemoveSystem { system: 791 })
+            .expect("remove");
+    }
+    assert_eq!(current(&session), session.doc().original());
 }
