@@ -11,6 +11,7 @@ import { shown } from "../../test/elements";
 import { hookHost } from "../../test/hookHost";
 import { FilterField } from "../parts";
 import { InspectorList, type ListProps } from "./InspectorList";
+import { useLandedEdits } from "./landedEdits";
 import { byText } from "./listFilter";
 
 const numbered = (n: number) => Array.from({ length: n }, (_, i) => `r${i + 1}`);
@@ -88,16 +89,21 @@ describe("the rows of a list", () => {
   });
 });
 
-describe("a row just added", () => {
+/** An edit made on the page lands, or an answer it had read again. */
+const landEdit = () => useLandedEdits.setState(({ brought }) => ({ brought: brought + 1 }));
+
+describe("a row an edit adds", () => {
   it("shows whatever the button hides, until the filter changes", () => {
     const draw = list({ items: numbered(12), filter: FILTER });
     draw();
     const more = [...numbered(12), "new"];
+    landEdit();
     expect(draw({ items: more })).toBe("r1 r2 r3 r4 r5 r6 r7 r8 new Show 4 more");
     expect(draw()).toBe("r1 r2 r3 r4 r5 r6 r7 r8 new Show 4 more");
 
     filter("r1");
     expect(draw()).toBe("r1 r10 r11 r12");
+    landEdit();
     expect(draw({ items: [...more, "newer"] })).toBe("r1 r10 r11 r12 newer");
     filter("");
     expect(draw()).toBe("r1 r2 r3 r4 r5 r6 r7 r8 Show 6 more");
@@ -107,16 +113,19 @@ describe("a row just added", () => {
     const groups = [{ id: "n", title: "News", folded: true, has: (i: string) => i.includes("n") }];
     const draw = list({ items: [...numbered(2), "n1"], groups });
     expect(draw()).toMatch(/^r1 r2 ▸ News 1$/);
+    landEdit();
     draw({ items: [...numbered(2), "n1", "n2"] });
     expect(draw()).toMatch(/News 2 n1 n2$/);
   });
 
-  it("isn't every row of another list, or of a file read again", () => {
+  it("is none that comes without an edit, nor one that comes back once it was gone", () => {
     const draw = list({ items: numbered(12) });
     draw();
-    const others = numbered(12).map((r) => `other-${r}`);
-    expect(draw({ items: others })).toMatch(/other-r8 Show 4 more$/);
-    expect(draw({ items: [...others, ...numbered(12)] })).toMatch(/other-r8 Show 16 more$/);
+    expect(draw({ items: [...numbered(12), "read"] })).toMatch(/r8 Show 5 more$/);
+    landEdit();
+    expect(draw({ items: [...numbered(12), "new"] })).toMatch(/r8 new Show 4 more$/);
+    draw({ items: numbered(12) });
+    expect(draw({ items: [...numbered(12), "new"] })).toMatch(/r8 Show 5 more$/);
   });
 });
 

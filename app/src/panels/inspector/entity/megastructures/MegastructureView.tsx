@@ -43,6 +43,8 @@ function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
   const tab = useInspectorStore((s) => s.tab);
   const removable = useFileSessionStore((s) => documentCapabilities(s).remove_megastructures);
   const field = useMegastructureTypeField(id);
+  const system = useDetailsStore((s) => systemOfMegastructure(s.details, id));
+  const contents = useSystemContents(tab === "overview" ? system : null);
   if (tab !== "overview") return <EntityView entry={entry} />;
   return (
     <>
@@ -52,7 +54,11 @@ function SaveMegastructure({ entry, id }: { entry: Entry; id: number }) {
         fields={
           <>
             {field !== null && <MegastructureTypeField id={id} field={field} />}
-            <MegastructurePosition id={id} />
+            {system !== null && contents.kind === "failed" ? (
+              <SystemContentsLine system={system} read={contents} />
+            ) : (
+              <MegastructurePosition id={id} />
+            )}
           </>
         }
       />

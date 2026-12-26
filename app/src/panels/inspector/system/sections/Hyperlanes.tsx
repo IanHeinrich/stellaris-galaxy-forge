@@ -175,56 +175,49 @@ export function HyperlaneSection({
       count={neighbours.length}
       startClosed={startClosed}
     >
-      {neighbours.length === 0 ? (
-        <Empty>{t("system.lanes.isolated")}</Empty>
-      ) : (
-        <>
-          <InspectorList
-            id="system.hyperlanes"
-            items={neighbours}
-            // A system can name another twice.
-            itemKey={(n, i) =>
-              neighbours.findIndex(({ id }) => id === n.id) === i ? n.id : `${n.id}-${i}`
-            }
-            limit={limit}
-            filter={{ pick: byText((n) => [nameOf(n)]) }}
-            row={(n) => {
-              const mismatch = lanes.find((l) => l.to === n.id)?.stale ?? false;
-              const missing = !systems.has(n.id);
-              return (
-                <LaneRow
-                  className="ins-lane"
-                  title={missing ? undefined : t("system.lanes.jump", { id: String(n.id) })}
-                  onOpen={missing ? undefined : () => void jumpTo(n.id)}
-                  onPointerEnter={() => setLanePreview([[system.id, n.id]])}
-                  onPointerLeave={() => setLanePreview(null)}
-                  name={
-                    <>
-                      {nameOf(n)} {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}{" "}
-                      {wayline(n.id) && (
-                        <Chip title={t("system.lanes.wayline_title")}>
-                          {t("system.lanes.wayline")}
-                        </Chip>
-                      )}
-                    </>
-                  }
-                >
-                  <span className="num">{n.length}</span>
-                  <span className="num">{n.distance === null ? "—" : n.distance.toFixed(1)}</span>
-                  <span className="num">
-                    {mismatch && (
-                      <Chip warn title={t("system.lanes.length_differs")}>
-                        !
-                      </Chip>
-                    )}
-                  </span>
-                  <CutLane a={system.id} b={n.id} missing={missing} />
-                </LaneRow>
-              );
-            }}
-          />
-        </>
-      )}
+      <InspectorList
+        id="system.hyperlanes"
+        items={neighbours}
+        // A system can name another twice.
+        itemKey={(n, i) =>
+          neighbours.findIndex(({ id }) => id === n.id) === i ? n.id : `${n.id}-${i}`
+        }
+        limit={limit}
+        empty={<Empty>{t("system.lanes.isolated")}</Empty>}
+        filter={{ pick: byText((n) => [nameOf(n)]) }}
+        row={(n) => {
+          const mismatch = lanes.find((l) => l.to === n.id)?.stale ?? false;
+          const missing = !systems.has(n.id);
+          return (
+            <LaneRow
+              className="ins-lane"
+              title={missing ? undefined : t("system.lanes.jump", { id: String(n.id) })}
+              onOpen={missing ? undefined : () => void jumpTo(n.id)}
+              onPointerEnter={() => setLanePreview([[system.id, n.id]])}
+              onPointerLeave={() => setLanePreview(null)}
+              name={
+                <>
+                  {nameOf(n)} {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}{" "}
+                  {wayline(n.id) && (
+                    <Chip title={t("system.lanes.wayline_title")}>{t("system.lanes.wayline")}</Chip>
+                  )}
+                </>
+              }
+            >
+              <span className="num">{n.length}</span>
+              <span className="num">{n.distance === null ? "—" : n.distance.toFixed(1)}</span>
+              <span className="num">
+                {mismatch && (
+                  <Chip warn title={t("system.lanes.length_differs")}>
+                    !
+                  </Chip>
+                )}
+              </span>
+              <CutLane a={system.id} b={n.id} missing={missing} />
+            </LaneRow>
+          );
+        }}
+      />
       {canPrevent && <Prevented system={system.id} prevented={node?.prevented ?? []} />}
     </Section>
   );

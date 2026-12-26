@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { InitializerView } from "../../../../../generated/InitializerView";
 import {
   initializerNameKeys,
@@ -12,8 +11,10 @@ import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../../../store/app/languageStore";
 import { requestRegistry, useShownRegistry } from "../../../../../store/gameData/registryReads";
 import { useNamed } from "../../../../useNamed";
-import { Chip, FILTER_MIN, FilterField, Icon } from "../../../../parts";
+import { Chip, Icon } from "../../../../parts";
 import { ReadLine } from "../../../../ReadLine";
+import { InspectorList } from "../../../InspectorList";
+import { byText } from "../../../listFilter";
 import { INLINE_RESOURCES } from "../../../rows";
 import { Rolled } from "../../../states";
 import { PlanetIcon } from "../../../PlanetIcon";
@@ -76,7 +77,6 @@ function StarRow({ entry }: { entry: InitializerView }) {
 /** What the initializer spawns here: its star, then every planet and moon it places. */
 export function InitializerSpawn({ name }: { name: string }) {
   const t = useT();
-  const [query, setQuery] = useState("");
   const read = useShownRegistry("initializers");
   const classes = useGameDataStore((s) => s.planetClasses);
   const deposits = useGameDataStore((s) => s.deposits);
@@ -93,13 +93,6 @@ export function InitializerSpawn({ name }: { name: string }) {
     return <ReadLine read={read} waiting="" onRetry={() => requestRegistry("initializers")} />;
   }
   if (entry === null) return null;
-  const needle = query.trim().toLowerCase();
-  const shown =
-    needle === ""
-      ? rows
-      : rows.filter((row) =>
-          `${row.nameKey ?? ""} ${row.classLabel}`.toLowerCase().includes(needle),
-        );
   return (
     <>
       <StarRow entry={entry} />
@@ -108,16 +101,17 @@ export function InitializerSpawn({ name }: { name: string }) {
           {t("system.initializer_spawn.planets", { n: rows.length })}
         </div>
       )}
-      {rows.length > FILTER_MIN && (
-        <FilterField
-          label={t("system.initializer_spawn.filter", { n: rows.length })}
-          value={query}
-          onChange={setQuery}
-        />
-      )}
-      {shown.map((row) => (
-        <BodyRow key={row.id} row={row} />
-      ))}
+      <InspectorList
+        key={name}
+        id={`initializer.${name}`}
+        items={rows}
+        itemKey={(row) => row.id}
+        filter={{
+          label: t("system.initializer_spawn.filter", { n: rows.length }),
+          pick: byText((row) => [row.nameKey ?? "", row.classLabel]),
+        }}
+        row={(row) => <BodyRow row={row} />}
+      />
     </>
   );
 }

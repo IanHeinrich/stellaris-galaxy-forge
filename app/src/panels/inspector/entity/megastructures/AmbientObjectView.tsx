@@ -74,7 +74,7 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
   const object = id === null ? undefined : placedAmbientObject(frame.details, id);
   const view = object && valueOf(read)?.(({ key }) => key === object.kind);
   const name = entry.label;
-  if (system === null || id === null || object === undefined) {
+  if (system === null || id === null || contents.kind === "failed" || object === undefined) {
     return (
       <>
         <PageHead name={name} />

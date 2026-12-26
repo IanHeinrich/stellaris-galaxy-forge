@@ -385,10 +385,10 @@ export function BodySelectionFields({
   // Held here: the fields below remount whenever the selection's size changes.
   const [lock] = useState(() => ({ sending: false }));
   const [note, setNote] = useState<Note | null>(null);
+  if (refused !== undefined) {
+    return <SystemContentsLine system={selection.system} read={failed(refused)} />;
+  }
   if (listing === null || read === undefined) {
-    if (refused !== undefined) {
-      return <SystemContentsLine system={selection.system} read={failed(refused)} />;
-    }
     return <Empty>{t("selection.fields.reading")}</Empty>;
   }
   const fields = (answers: readonly BodyAnswer[]) => (

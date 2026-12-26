@@ -13,7 +13,8 @@ import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import type { ResourceTarget } from "../../../../store/empires/resourcePickerStore";
 import { EditBlock, EditNote, EditRow, TextField } from "../../../EditField";
-import { FILTER_MIN, FilterField } from "../../../parts";
+import { FilterField } from "../../../parts";
+import { LIST_FILTER_FROM } from "../../InspectorList";
 import { Empty, Group } from "../../parts";
 import { openPageFold } from "../../usePageFold";
 import { PageBlock } from "../PageBlock";
@@ -77,7 +78,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
       {fromMods > 0 && (
         <div className="edit-wide">
           <Group id={MOD_GROUP} title={t("entity.stored.from_mods")} tail={String(fromMods)} folded>
-            {(fromMods > FILTER_MIN || query !== "") && (
+            {(fromMods >= LIST_FILTER_FROM || query !== "") && (
               <FilterField label={t("entity.stored.filter")} value={query} onChange={setQuery} />
             )}
             {mods.length === 0 && <Empty>{t("entity.resource_picker.none_match")}</Empty>}

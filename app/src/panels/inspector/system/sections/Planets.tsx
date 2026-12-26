@@ -284,55 +284,52 @@ export function PlanetSection({ details }: { details: SystemDetails }) {
       summary={summary}
       action={openView}
     >
-      {planets.length === 0 ? (
-        <Empty>{t("system.planets.none")}</Empty>
-      ) : (
-        <>
-          <div className="ins-total wide">
-            <SystemIcon />
-            <span>
-              <span className="l1">{t("system.resources.total")}</span>
-              <span className="l2">
-                {total}
-                <SizeAndPops size={null} pops={totals.pops} />
-              </span>
-              <span className="l3">
-                <Pills rows={resourceRows(details, icons)} />
-              </span>
+      {planets.length > 0 && (
+        <div className="ins-total wide">
+          <SystemIcon />
+          <span>
+            <span className="l1">{t("system.resources.total")}</span>
+            <span className="l2">
+              {total}
+              <SizeAndPops size={null} pops={totals.pops} />
             </span>
-          </div>
-          <InspectorList
-            id="system.planets"
-            items={blocks}
-            itemKey={({ body }) => body.id}
-            filter={{
-              pick: byText(({ body, copies, count }) => [
-                rowLabel(body, given.get(body.id), count, spanOf(copies), wording).name,
-              ]),
-            }}
-            row={({ body, copies, count, moons }) => (
-              <PlanetRow
-                planet={body}
-                details={details}
-                editHint={bodyEditHint(body.class, bodies, classes, starClasses)}
-                count={count}
-                moons={moons}
-                given={given.get(body.id)}
-                span={spanOf(copies)}
-              />
-            )}
+            <span className="l3">
+              <Pills rows={resourceRows(details, icons)} />
+            </span>
+          </span>
+        </div>
+      )}
+      <InspectorList
+        id="system.planets"
+        items={blocks}
+        empty={<Empty>{t("system.planets.none")}</Empty>}
+        itemKey={({ body }) => body.id}
+        filter={{
+          pick: byText(({ body, copies, count }) => [
+            rowLabel(body, given.get(body.id), count, spanOf(copies), wording).name,
+          ]),
+        }}
+        row={({ body, copies, count, moons }) => (
+          <PlanetRow
+            planet={body}
+            details={details}
+            editHint={bodyEditHint(body.class, bodies, classes, starClasses)}
+            count={count}
+            moons={moons}
+            given={given.get(body.id)}
+            span={spanOf(copies)}
           />
-          {details.spawn?.from_script != null && (
-            <div className="muted ins-hint">
-              <Hinted
-                label={t("system.planets.shared_script")}
-                hint={sharedScriptHint(details.spawn.from_script)}
-              >
-                {t(EVERY_BODY_FROM)}
-              </Hinted>
-            </div>
-          )}
-        </>
+        )}
+      />
+      {planets.length > 0 && details.spawn?.from_script != null && (
+        <div className="muted ins-hint">
+          <Hinted
+            label={t("system.planets.shared_script")}
+            hint={sharedScriptHint(details.spawn.from_script)}
+          >
+            {t(EVERY_BODY_FROM)}
+          </Hinted>
+        </div>
       )}
     </Section>
   );

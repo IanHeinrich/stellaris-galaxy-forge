@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SpawnModifier } from "../../../generated/SpawnModifier";
 import type { SystemNode } from "../../../generated/SystemNode";
-import { detailOf } from "../../../store/fixture";
+import { ready } from "../../../lib/read";
+import { detailOf, initializerView, initPlanetView } from "../../../store/fixture";
 
 // The row icons come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
@@ -9,6 +10,7 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
+import { useGameDataStore } from "../../../store/gameDataStore";
 import { useInspectorStore } from "../../../store/inspectorStore";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { open, overview, patchSystem, resetStores, sections, SYSTEM } from "../inspectorFixture";
@@ -55,6 +57,25 @@ describe("a scenario system's initializer hint for a seat", () => {
       "An empire that spawns here brings its own starting system.",
     );
   });
+});
+
+it("an initializer's bodies past eight are behind a button, with a filter from ten", async () => {
+  withWeight(null);
+  await open("scenario");
+  const place = (count: number) => {
+    const planets = Array.from({ length: count }, (_, i) =>
+      initPlanetView({ name: `Body ${i + 1}`, class: "pc_barren" }),
+    );
+    const view = initializerView({ name: "basic_init_01", planets, planet_count: count });
+    useGameDataStore.setState({ initializers: ready([view]) });
+    return overview();
+  };
+  expect(place(9)).toContain(">Show 1 more</button>");
+  expect(place(9)).not.toContain('type="search"');
+  const html = place(10);
+  expect(html).toContain(">Body 8<");
+  expect(html).not.toContain(">Body 9<");
+  expect(html).toContain('type="search"');
 });
 
 describe("a scenario system's spawn weight", () => {

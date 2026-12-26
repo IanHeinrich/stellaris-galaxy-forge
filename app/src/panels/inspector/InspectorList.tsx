@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useT } from "../../store/app/languageStore";
 import { FilterField } from "../parts";
+import { sameIds, useLandedEdits, useSelectedOnPage } from "./landedEdits";
 import { Empty, Group } from "./parts";
 import { openPageFold, usePageFold, usePageKey } from "./usePageFold";
 
@@ -55,31 +56,35 @@ interface Keyed<T> {
   item: T;
 }
 
-/** The keys a list had, and those that came to it. */
+/** The keys a list had, and those an edit brought it. */
 interface Held {
   keys: readonly Key[];
-  /** Those that came since its filter last changed. */
+  /** What was selected on its page. */
+  selected: readonly number[];
+  /** `brought` of `useLandedEdits` when it was last drawn. */
+  brought: number;
+  /** Those an edit brought since the selection or its filter last changed. */
   arrived: ReadonlySet<Key>;
-  /** Those that came last. */
+  /** Those the last edit brought. */
   latest: ReadonlySet<Key>;
 }
 
 const NONE: ReadonlySet<Key> = new Set();
 
-/**
- * `held` once the list has `keys`. A handful of new ones among the old is something added. A list
- * that keeps none of its old keys, or gains more than `most`, is another list.
- */
-function heldNow(held: Held, keys: readonly Key[], most: number): Held {
-  if (keys.length === held.keys.length && keys.every((key, i) => key === held.keys[i])) return held;
+/** `held` as the list is drawn with `now`. Its new keys are an edit's if `brought` grew with them. */
+function heldNow(held: Held, now: Pick<Held, "keys" | "selected" | "brought">): Held {
+  const { keys, selected, brought } = now;
+  const same = keys.length === held.keys.length && keys.every((key, i) => key === held.keys[i]);
+  if (same && selected === held.selected && brought === held.brought) return held;
+  if (!sameIds(selected, held.selected)) return { ...now, arrived: NONE, latest: NONE };
+  if (same) return { ...held, selected, brought };
   const before = new Set(held.keys);
-  const latest = new Set(keys.filter((key) => !before.has(key)));
-  const another = before.size > 0 && latest.size === keys.length;
-  if (another || latest.size > most) return { keys, arrived: NONE, latest: NONE };
-  return { keys, arrived: new Set([...held.arrived, ...latest]), latest };
+  const latest = brought === held.brought ? NONE : new Set(keys.filter((key) => !before.has(key)));
+  const kept = keys.filter((key) => held.arrived.has(key));
+  return { ...now, arrived: new Set([...kept, ...latest]), latest };
 }
 
-/** A row just added to the list, which comes into view. */
+/** A row an edit brought the list, which comes into view. */
 function Arrived({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.scrollIntoView({ block: "nearest" }), []);
@@ -158,11 +163,14 @@ function PageList<T>({
   const [query, setQuery] = useState("");
   const all = items.map((item, i): Keyed<T> => ({ key: itemKey(item, i), item }));
   const keys = all.map(({ key }) => key);
-  const [last, setLast] = useState<Held>(() => ({ keys, arrived: NONE, latest: NONE }));
-  const held = heldNow(last, keys, limit);
+  const selected = useSelectedOnPage();
+  const brought = useLandedEdits((s) => s.brought);
+  const now = { keys, selected, brought };
+  const [last, setLast] = useState<Held>(() => ({ ...now, arrived: NONE, latest: NONE }));
+  const held = heldNow(last, now);
   if (held !== last) setLast(held);
   const { arrived, latest } = held;
-  // An item just added to a folded group opens it.
+  // An item an edit adds to a folded group opens it.
   const joined = all.filter(({ key }) => latest.has(key));
   const opened = groups
     .filter((group) => group.folded === true && joined.some(({ item }) => group.has(item)))
@@ -190,7 +198,7 @@ function PageList<T>({
           value={query}
           onChange={(typed) => {
             setQuery(typed);
-            setLast({ keys, arrived: NONE, latest: NONE });
+            setLast({ ...now, arrived: NONE, latest: NONE });
           }}
         />
       )}
@@ -232,7 +240,7 @@ function PageList<T>({
 /**
  * The rows of an inspector page's list: the first `limit` with a button for the rest, a filter
  * once it is long, its groups under their headings, and Add at its foot. What was opened stays
- * open on its page, and an item just added shows whatever the button hides. Every list of rows in
+ * open on its page, and an item an edit adds there shows whatever the button hides. Every list of rows in
  * the inspector is one of these.
  */
 export function InspectorList<T>(props: ListProps<T>) {

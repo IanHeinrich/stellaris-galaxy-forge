@@ -25,6 +25,7 @@ import { Empty } from "./parts";
 import { ChildView } from "./entity/ChildView";
 import { INSPECTOR_VIEWS } from "./entity/views";
 import { useEntryName } from "./entryNames";
+import { followLandedEdits } from "./landedEdits";
 
 /** The label of each tab, by key. */
 const TAB_LABELS: Record<InspectorTab, MessageKey> = {
@@ -228,6 +229,7 @@ export function Inspector() {
   }, [selection, selectedLane, selectedNebula, systems, nebulae, names, t]);
 
   useEffect(() => setRoot(root), [root, setRoot]);
+  useEffect(() => followLandedEdits(), []);
 
   // An entity that turns out to list nothing drops its Contents tab from under the reader.
   useEffect(() => {

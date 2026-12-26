@@ -98,7 +98,8 @@ Every page is made of the same parts, so a page holds only what is its own:
 - `entity/PageBlock.tsx` is a block that stands on a read of its own. When the read fails, the
   block keeps its title, says why and has "Try again", and the rest of the page stays.
   `entity/useSystemContents.ts` and `SystemContentsLine` do the same for a page that shows
-  part of its system's contents.
+  part of its system's contents. A read that fails after an edit says so as a first one does,
+  though the older answer is still held.
 - `inspector/parts.tsx` has `BlockTitle`, `SystemLinkRow` and the rows, sections and links, and
   `entity/RowParts.tsx` has `RemoveButton` and `ConfirmLine`. `HoverRow.tsx` is a row with a
   hover card.
@@ -111,12 +112,16 @@ button. It shows 8 rows (`TALL_LIST_LIMIT`, 5, for tall ones) and a button for t
 filter from 10. A group has its own heading and button, and can start folded.
 
 `usePageFold` keeps what was opened, by page and list, through edits and the pages opened from it.
-Another document starts folded. A row that appears while the page is open is shown past the limit
-and scrolled to, so what was just added is in view. That goes by its key, so a key is the
-row's id and not its place in the list.
+Another document starts folded.
 
-`inspector/oneList.test.ts` fails on another list that cuts its rows short, and names the few that
-aren't rows.
+A row an edit adds is shown past the limit and scrolled to. `inspector/landedEdits.ts` says which
+rows those are: the ones that come as an edit made on this page and selection lands, or with an
+answer it had read again. Rows that come with a selection, a first read, a reload or an undo are
+not. This goes by a row's key, so a key is the row's id and not its place in the list. A list that
+can gain its first row stays up while it is empty, with `empty` in its place.
+
+`inspector/oneList.test.ts` fails on another list that cuts its rows short or has a filter of its own, and
+names the few that aren't rows: tables of fields, chips and names in a sentence.
 
 ## The body page
 

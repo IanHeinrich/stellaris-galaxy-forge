@@ -25,12 +25,14 @@ import { useSceneStore } from "../../store/sceneStore";
 import { drawnBy, drawnButton } from "../../test/drawn";
 import { shown } from "../../test/elements";
 import { mockedIpc } from "../../test/ipc";
+import { systemSpawn } from "../../test/spawn";
+import { rowOrigin } from "../../test/builders";
 import { PlanetView } from "./entity/bodies/PlanetView";
 import { AmbientObjectView } from "./entity/megastructures/AmbientObjectView";
 import { FleetView } from "./entity/megastructures/FleetView";
 import { MegastructureView } from "./entity/megastructures/MegastructureView";
 import { WormholeView } from "./entity/megastructures/WormholeView";
-import { details, land, open, overview, resetStores, SYSTEM } from "./inspectorFixture";
+import { details, land, open, overview, planet, resetStores, SYSTEM } from "./inspectorFixture";
 import { BodySelectionView } from "./selection/BodySelectionView";
 
 bindStores();
@@ -125,13 +127,41 @@ it.each<[string, "save" | "scenario", InspectorTab, () => string, string]>([
   },
 );
 
-it("a ruin's page says so when its system can't be read again", async () => {
-  await open("scenario");
-  await land(details({ megastructures: [megastructureSummary({ id: 6, kind: "think_tank_3" })] }));
+const PLACED = {
+  megastructures: [megastructureSummary({ id: 6, kind: "think_tank_3" })],
+  spawn: systemSpawn({
+    ambient_objects: [
+      {
+        kind: "derelict_ship_object",
+        place: { place: "point", x: 50, y: 0 },
+        origin: rowOrigin(5),
+      },
+    ],
+  }),
+  planets: [planet(4, "Kepler"), planet(1, "Alpha"), planet(2, "Beta")],
+};
+const KEPLER: Entry = { ref: { kind: "body", system: SYSTEM, id: 4 }, label: "Kepler" };
+const RUIN = megastructureEntry(6, "Science Nexus");
+
+it.each<[string, "save" | "scenario", () => string]>([
+  ["a ruin's page", "scenario", draw(MegastructureView, RUIN)],
+  ["a save megastructure's page", "save", draw(MegastructureView, RUIN)],
+  [
+    "an ambient object's page",
+    "scenario",
+    draw(AmbientObjectView, ambientObjectEntry(SYSTEM, 5, "Derelict")),
+  ],
+  ["a scenario body's page", "scenario", draw(PlanetView, KEPLER)],
+  ["the fields of selected bodies", "save", bodySelection],
+  ["a system's Overview", "save", overview],
+])("%s says so too when its system couldn't be read again", async (_, kind, page) => {
+  await open(kind);
+  await land(details(PLACED));
+  expect(shown(page())).not.toContain("could not be read");
+
   mockedIpc.getSystemDetails.mockRejectedValue(new Error("disk full"));
   useDetailsStore.getState().invalidate([SYSTEM]);
   useDetailsStore.getState().request([SYSTEM]);
   await vi.advanceTimersByTimeAsync(DETAILS_DEBOUNCE_MS);
-  const page = draw(MegastructureView, megastructureEntry(6, "Science Nexus"));
-  expect(shown(page())).toMatch(/^◈ Science Nexus .*could not be read: .*disk full Try again$/);
+  expect(shown(page())).toMatch(/could not be read: .*disk full Try again/);
 });

@@ -12,11 +12,20 @@ const OWN_LIMIT = [
   "selection/SelectionView.tsx",
 ];
 
-it("folds every list of rows through InspectorList", () => {
+/** What has a filter of its own over fields in a table, or chips. */
+const OWN_FILTER = [
+  "entity/DataTab.tsx",
+  "entity/empires/StoredResourcesBlock.tsx",
+  "selection/SelectionView.tsx",
+];
+
+it("folds and filters every list of rows through InspectorList", () => {
   const sources = readTree(
     resolve("src/panels/inspector"),
     (path) => /\.tsx?$/.test(path) && !/\.test\.|Fixture/.test(path) && !path.includes("/picker/"),
   );
+  const filtering = Object.keys(sources).filter((path) => sources[path].includes("<FilterField"));
+  expect(filtering.sort()).toEqual(["InspectorList.tsx", ...OWN_FILTER].sort());
   const folding = Object.entries(sources)
     .filter(([, text]) => /\.slice\(0, [A-Za-z_.]*[A-Za-z]\)|\bi < limit\b/.test(text))
     .map(([path]) => path)

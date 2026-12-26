@@ -19,11 +19,10 @@ export function useListed(system: number, id: number): Listed {
   }, [system, request, version]);
   return useMemo(() => {
     if (system === NULL_ID) return { waiting: gone, settled: true };
-    if (details === undefined) {
-      return refused === undefined
-        ? { waiting: reading, settled: false }
-        : { waiting: reading, settled: true, unread: failed(refused) };
+    if (refused !== undefined) {
+      return { waiting: reading, settled: true, unread: failed(refused) };
     }
+    if (details === undefined) return { waiting: reading, settled: false };
     const summary = details.planets.find((p) => p.id === id);
     if (summary === undefined) return { waiting: gone, settled: true };
     return { details, summary };
