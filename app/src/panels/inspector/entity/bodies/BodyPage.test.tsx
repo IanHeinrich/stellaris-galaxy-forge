@@ -252,7 +252,7 @@ describe("a save body its system's details can't list", () => {
     expect(html).toContain("+ Add modifier…");
     expect(html).toContain("Moons · 1");
     expect(html).toContain("Nekkar I a");
-    expect(html).not.toContain("Reading the");
+    expect(html).not.toContain("Reading the planet");
     expect(html).not.toMatch(/Ring/);
   }
 

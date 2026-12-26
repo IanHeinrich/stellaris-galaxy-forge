@@ -694,12 +694,6 @@ button.link.ins-drill:hover {
   color: var(--fg-muted);
 }
 
-.rotate-pivot button.link {
-  padding: 0 2px;
-  color: var(--fg);
-  text-decoration: underline;
-}
-
 .lane-density {
   display: flex;
   align-items: center;

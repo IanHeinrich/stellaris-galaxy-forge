@@ -21,6 +21,7 @@ import {
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
 import { described } from "../test/builders";
+import { valueOf } from "../lib/read";
 
 const HOLDERS: FlagHolder[] = [
   { kind: "galaxy" },
@@ -286,8 +287,8 @@ describe("the Add flag picker", () => {
     picker().open(target);
     picker().setChip("set_by_event");
     picker().setQuery("one");
-    await until(() => expect(picker().choices?.list.map((r) => r.name)).toEqual(["a_one"]));
+    await until(() => expect(valueOf(picker().choices)?.map((r) => r.name)).toEqual(["a_one"]));
     expect(mockedIpc.getFlagsIn).toHaveBeenLastCalledWith("country", { kind: "set_by_event" });
-    expect(picker().choices?.list.map((r) => r.name)).toEqual(["a_one"]);
+    expect(valueOf(picker().choices)?.map((r) => r.name)).toEqual(["a_one"]);
   });
 });

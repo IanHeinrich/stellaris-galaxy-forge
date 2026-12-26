@@ -162,11 +162,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     ("app/src/store/galaxyStore.ts", 600, FIRST_DAY),
     (
-        "app/src/store/gameDataStore.ts",
-        900,
-        "To be split: the registries and their reads become a table of their own.",
-    ),
-    (
         "app/src/store/inspectorStore.ts",
         900,
         "The page stack and a table of what each kind of page does; the table can move out.",

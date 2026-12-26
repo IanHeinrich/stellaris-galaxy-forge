@@ -25,7 +25,8 @@ import { scrollParents } from "../../../scrollParents";
 import { IconPicker } from "../../../IconPicker";
 import { useOutsidePress } from "../../../useOutsidePress";
 import { EffectSummary, HoverCard, type CardItem } from "../../HoverCard";
-import type { PickerKind } from "./EntityPicker";
+import { ReadLine } from "../../../ReadLine";
+import type { PickerKind, PickerRead } from "./EntityPicker";
 
 /** The open picker's height where the page has room for it. */
 export const PICKER_HEIGHT = 520;
@@ -78,6 +79,7 @@ export interface PickerPart {
   card: CardItem;
 }
 
+const NO_MORE = (): PickerRead[] => [];
 const NO_CARD = (): CardItem | undefined => undefined;
 
 /** Where the keyboard stands in the list: a row, and one of its buttons. */
@@ -243,7 +245,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   extra?: X;
   /** The chips above the rows, resolved from the rows where the kind's follow them. */
   chips: readonly ChipItem<C>[];
-  /** The rows the chip and search leave; `null` while the choices are read. */
+  /** The rows the chip and search leave; `null` until the choices are read. */
   sections: readonly PickerSection<R>[] | null;
   /** Starts each row's element id. */
   idPrefix: string;
@@ -259,6 +261,8 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   const query = usePicker((s) => s.query);
   const chip = usePicker((s) => s.chip);
   const added = usePicker((s) => s.added);
+  const choices = usePicker((s) => s.choices);
+  const readChoices = usePicker((s) => s.readChoices);
   const addTakesRow = usePicker((s) => s.addTakesRow);
   const setQuery = usePicker((s) => s.setQuery);
   const setChip = usePicker((s) => s.setChip);
@@ -327,6 +331,8 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   };
   const lit = hovered ?? at;
   const detailed = flat[lit];
+  const useMore = kind.useMore ?? NO_MORE;
+  const more = useMore();
   const useCard = kind.useCard ?? NO_CARD;
   const card = useCard(detailed);
   const detail = detailed === undefined ? undefined : item(detailed);
@@ -392,8 +398,13 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
           </div>
         ))}
       <div className="dp-list">
-        {sections === null && <div className="dp-empty muted">{t(reading)}</div>}
-        {sections !== null && flat.length === 0 && (
+        <ReadLine
+          read={choices}
+          waiting={t(reading)}
+          className="dp-empty muted"
+          onRetry={() => void readChoices()}
+        />
+        {choices.kind === "ready" && flat.length === 0 && (
           <div className="dp-empty muted">{t(noneMatch)}</div>
         )}
         {(sections ?? []).map((section) => (
@@ -437,6 +448,18 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
             })}
           </div>
         ))}
+        {more.map(
+          ({ read, waiting, retry }, i) =>
+            (waiting !== null || read.kind === "failed") && (
+              <ReadLine
+                key={i}
+                read={read}
+                waiting={waiting === null ? "" : t(waiting)}
+                className="dp-empty muted"
+                onRetry={retry}
+              />
+            ),
+        )}
       </div>
       {detail !== undefined && (
         <HoverCard id={detailsId} item={pointed?.card ?? card ?? detail} rowId={rowId(lit)} />

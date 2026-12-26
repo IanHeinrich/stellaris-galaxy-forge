@@ -159,14 +159,14 @@ const target = (view: GovernmentView) => ({
 async function ethicPicker(view: GovernmentView): Promise<string> {
   await pageWith(view);
   useEthicPickerStore.getState().open(target(view));
-  await until(() => expect(useEthicPickerStore.getState().choices).not.toBeNull());
+  await until(() => expect(useEthicPickerStore.getState().choices.kind).toBe("ready"));
   return page();
 }
 
 async function civicPicker(): Promise<string> {
   await pageWith(VIEW);
   useCivicPickerStore.getState().open(target(VIEW));
-  await until(() => expect(useCivicPickerStore.getState().choices).not.toBeNull());
+  await until(() => expect(useCivicPickerStore.getState().choices.kind).toBe("ready"));
   return page();
 }
 

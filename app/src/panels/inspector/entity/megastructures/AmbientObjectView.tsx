@@ -1,4 +1,8 @@
-import { ambientObjectName, inGameLines } from "../../../../lib/megastructures/ambientObjectAdd";
+import {
+  ambientObjectName,
+  inGameLines,
+  ambientObjectsUnread,
+} from "../../../../lib/megastructures/ambientObjectAdd";
 import { documentCapabilities } from "../../../../lib/capabilities";
 import {
   ambientObjectPoint,
@@ -7,11 +11,13 @@ import {
 } from "../../../../lib/megastructures/ambientObjects";
 import { ambientObjectFieldIntent, type PositionField } from "../../../../lib/details/orbitIntent";
 import { editableId } from "../../../../lib/megastructures/placedRows";
+import { valueOf } from "../../../../lib/read";
 import { openSystem } from "../../../../store/commands";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useT } from "../../../../store/languageStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import type { Entry } from "../../../../store/inspectorStore";
+import { requestRegistry } from "../../../../store/registryReads";
 import { useSystemGeometry } from "../../../../store/systemGeometry";
 import { Icon } from "../../../parts";
 import { useAmbientObjectViews } from "../../../useAmbientObjectViews";
@@ -20,6 +26,7 @@ import { useGeometryEdit } from "../../useGeometryEdit";
 import { RemovalAction } from "../RemovalAction";
 import { PositionBlock } from "../PositionBlock";
 import { listed } from "../../../../lib/text";
+import { ReadLine } from "../../../ReadLine";
 
 /**
  * The Position block of ambient object `id` of `system`, measured from the system's main star as
@@ -56,7 +63,8 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
   const system = ref.kind === "ambient_object" ? ref.system : null;
   const id = ref.kind === "ambient_object" ? ref.id : null;
   const { frame } = useSystemGeometry(system);
-  const { views, problem } = useAmbientObjectViews();
+  const { read, problem } = useAmbientObjectViews();
+  const views = valueOf(read);
   const systemName = useGalaxyStore((s) => s.systemName);
   const t = useT();
   const removable = useFileSessionStore((s) => documentCapabilities(s).ambient_objects);
@@ -84,6 +92,14 @@ export function AmbientObjectView({ entry }: { entry: Entry }) {
       </div>
       {view?.portrait != null && <Icon className="ins-ambient-picture" keys={[view.portrait]} />}
       {problem !== null && <div className="muted">{problem}</div>}
+      {read.kind === "failed" && (
+        <ReadLine
+          read={read}
+          waiting=""
+          failed={ambientObjectsUnread}
+          onRetry={() => requestRegistry("ambientObjects")}
+        />
+      )}
       <AmbientObjectPosition system={system} id={id} />
       <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
       <Properties>

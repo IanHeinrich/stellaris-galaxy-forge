@@ -15,6 +15,7 @@ import {
 } from "./empirePrecursorStore";
 import { useGameDataStore } from "./gameDataStore";
 import { editResult } from "./fixture";
+import { ready } from "../lib/read";
 
 const COUNTRY = 0;
 const TOUCHED = editResult({ touched_entities: [{ kind: "country", id: COUNTRY }] });
@@ -74,7 +75,7 @@ describe("an empire's precursors", () => {
 
   it("reads a precursor's planets once, and again after any edit", async () => {
     const planets = [{ body: 7, system: 1, name: "Kel", class: "pc_barren", class_name: "Barren" }];
-    const landed = { kind: "read", planets };
+    const landed = ready(planets);
     mockedIpc.getPrecursorPlanets.mockResolvedValue(planets);
     store().requestPlanets(COUNTRY, "precursor_zroni_1");
     store().requestPlanets(COUNTRY, "precursor_zroni_1");
@@ -121,7 +122,7 @@ describe("an empire's precursors", () => {
     await until(() => expect(store().planets.get(key)?.kind).toBe("failed"));
     mockedIpc.getPrecursorPlanets.mockResolvedValue([]);
     store().retryPlanets(COUNTRY, "precursor_zroni_1");
-    await until(() => expect(store().planets.get(key)).toEqual({ kind: "read", planets: [] }));
+    await until(() => expect(store().planets.get(key)).toEqual(ready([])));
   });
 
   it("shows a change as sent until the empires are read again, or until it fails", async () => {

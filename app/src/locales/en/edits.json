@@ -158,6 +158,7 @@
   "edits.flag_picker.verb_paint": "Paint",
   "edits.flag_picker.add_title": "Add {name}",
   "edits.flag_picker.paint_title": "Paint {name}",
+  "edits.flag_card.unread": "Couldn't read what this flag does: {message}",
   "edits.flag_card.timed": "timed, {days}",
   "edits.flag_card.timed_left": {
     "one": "timed, {n} day left",

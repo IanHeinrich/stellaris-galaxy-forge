@@ -8,6 +8,8 @@ import { loadGameData } from "./gameDataFixture";
 import { useGeneratorStore } from "./generatorStore";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { valueOf } from "../lib/read";
+import { WAITING } from "../lib/read";
 
 const getAddSystemPicks = mockedIpc.getAddSystemPicks;
 
@@ -50,25 +52,25 @@ describe("the Add system menu's picks", () => {
     const generator = () => useGeneratorStore.getState();
 
     generator().refreshPicks();
-    await until(() => expect(generator().picks?.random.planets.max).toBe(1));
+    await until(() => expect(valueOf(generator().picks)?.random.planets.max).toBe(1));
     generator().refreshPicks();
     await Promise.resolve();
-    expect(generator().picks?.random.planets.max).toBe(1);
+    expect(valueOf(generator().picks)?.random.planets.max).toBe(1);
     generator().refreshPicks();
-    await until(() => expect(generator().picks?.random.planets.max).toBe(3));
+    await until(() => expect(valueOf(generator().picks)?.random.planets.max).toBe(3));
     answerSecond(picks(2));
     await Promise.resolve();
 
-    expect(generator().picks?.random.planets.max).toBe(3);
+    expect(valueOf(generator().picks)?.random.planets.max).toBe(3);
   });
 
   it("are forgotten when the document closes", async () => {
     getAddSystemPicks.mockResolvedValueOnce(picks(1));
     useGeneratorStore.getState().refreshPicks();
-    await until(() => expect(useGeneratorStore.getState().picks).not.toBeNull());
+    await until(() => expect(useGeneratorStore.getState().picks.kind).toBe("ready"));
 
     await useFileSessionStore.getState().close();
 
-    expect(useGeneratorStore.getState().picks).toBeNull();
+    expect(useGeneratorStore.getState().picks).toEqual(WAITING);
   });
 });

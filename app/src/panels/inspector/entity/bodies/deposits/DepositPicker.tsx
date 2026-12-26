@@ -105,7 +105,7 @@ function depositPicker(
     useRows(choices) {
       const views = usePlanetDataStore((s) => s.depositTypes);
       return useTextMemo(
-        () => (choices === null ? null : depositRows(choices.list, views, mode)),
+        () => (choices === null ? null : depositRows(choices, views, mode)),
         [choices, views],
       );
     },

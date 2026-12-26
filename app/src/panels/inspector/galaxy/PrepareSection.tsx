@@ -58,9 +58,11 @@ import {
 } from "../../../store/prepareStore";
 import { PickerField } from "../../EditField";
 import { HelpLink } from "../../HelpLink";
+import { ReadLine } from "../../ReadLine";
 import { Twisty } from "../../Twisty";
 import { HoverCard, type CardItem } from "../HoverCard";
 import { Section } from "../parts";
+import { failed } from "../../../lib/read";
 
 /** The list item the pointer or the arrows are on in a row's open picker. */
 interface ActiveItem {
@@ -419,15 +421,18 @@ function Footer({ setup }: { setup: boolean }) {
   const applying = usePrepareStore((s) => s.applying);
   const apply = usePrepareStore((s) => s.apply);
   const dismiss = usePrepareStore((s) => s.dismiss);
+  const error = usePrepareStore((s) => s.error);
+  const gameData = useGameDataStore((s) => s.status === "ready");
+  const counting = !current && (changes !== null || (gameData && error === null));
   const closes = setup && current && changes === 0;
   return (
     <div className="prep-footer">
       <div className="prep-apply">
         <span className="muted">
-          {changes === null
-            ? ""
-            : !current
-              ? t(COUNTING)
+          {counting
+            ? t(COUNTING)
+            : changes === null
+              ? ""
               : changes === 0
                 ? t(NOTHING_TO_CHANGE)
                 : t("galaxy.prepare.changes_one_step", {
@@ -468,6 +473,7 @@ function Footer({ setup }: { setup: boolean }) {
 function PrepareBody({ profile, footer }: { profile: ScenarioProfile; footer?: ReactNode }) {
   const t = useT();
   const error = usePrepareStore((s) => s.error);
+  const refresh = usePrepareStore((s) => s.refresh);
   const hovered = usePrepareStore((s) => s.hovered);
   const rowsOpen = usePrepareStore((s) => s.rowsOpen);
   const gameData = useGameDataStore((s) => s.status === "ready");
@@ -487,7 +493,15 @@ function PrepareBody({ profile, footer }: { profile: ScenarioProfile; footer?: R
       <ClearAroundSeats />
       <Reroll />
       {!gameData && <div className="muted ins-hint">{t(PREPARE_NEEDS_GAME_DATA)}</div>}
-      {gameData && error !== null && <div className="ins-warn">{error}</div>}
+      {gameData && error !== null && (
+        <ReadLine
+          read={failed(error)}
+          waiting=""
+          failed={(message) => t("galaxy.prepare.count_failed", { message })}
+          className="ins-warn"
+          onRetry={() => void refresh()}
+        />
+      )}
       <RowByRow copy={copy} profile={profile} onActive={onActive} />
       {hovered === "clear_around" && <ClearAroundCard />}
       {cardRow !== null && (

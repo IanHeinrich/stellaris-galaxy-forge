@@ -36,7 +36,7 @@ describe("the planet page's game data", () => {
     planetData().request(keys(GLACIER));
     await flush();
     expect(planetData().depositTypes.size).toBe(0);
-    expect(useGameDataStore.getState().error).toBeNull();
+    expect(useGameDataStore.getState().problems.size).toBe(0);
 
     planetData().request(keys(GLACIER));
     await flush();

@@ -22,6 +22,10 @@ import { openWith } from "../../test/session";
 import { LayersMenu, LayersMenuBody } from "./LayersMenu";
 import { LayerToggles } from "./LayerToggles";
 import { t } from "../../lib/i18n";
+import { InitializerLegend } from "./InitializerLegend";
+import { failed } from "../../lib/read";
+import { drawnButton, drawnBy } from "../../test/drawn";
+import { useGameDataStore } from "../../store/gameDataStore";
 
 const bar = () => renderToStaticMarkup(<LayerToggles />);
 const menu = () => renderToStaticMarkup(<LayersMenu />);
@@ -243,5 +247,25 @@ describe("the split layer bar", () => {
     readyAs(SCENARIO_RESULT);
     expect(bar()).not.toBe("");
     expect(menu()).toContain("Layers");
+  });
+});
+
+describe("the initializers legend", () => {
+  it("says why the groups couldn't be read, over a flat list, and reads them again", () => {
+    const request = vi.fn(async () => undefined);
+    useGameDataStore.setState({ status: "ready", initializers: failed("busy"), request });
+    const html = drawnBy(() =>
+      renderToStaticMarkup(
+        <InitializerLegend
+          counts={[{ key: "basic_init_01", count: 2 }]}
+          anchor={{ current: null }}
+          onClose={() => undefined}
+        />,
+      ),
+    );
+    expect(html).toContain("Couldn&#x27;t read this list: busy");
+    expect(html).toContain("basic_init_01");
+    drawnButton("Try again").onClick();
+    expect(request).toHaveBeenCalledExactlyOnceWith("initializers");
   });
 });

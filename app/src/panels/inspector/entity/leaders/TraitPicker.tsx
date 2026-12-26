@@ -66,7 +66,7 @@ export const TRAIT_PICKER: PickerKind<
     const empire = useEmpireKind(country);
     const classes = useGameDataStore((s) => s.leaderClasses);
     return useTextMemo(
-      () => (choices === null ? null : traitPickRows(choices.list, leader, empire, classes)),
+      () => (choices === null ? null : traitPickRows(choices, leader, empire, classes)),
       [choices, leader, empire, classes],
     );
   },

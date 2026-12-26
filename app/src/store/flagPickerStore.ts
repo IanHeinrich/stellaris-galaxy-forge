@@ -12,6 +12,7 @@ import type { FlagRow } from "../generated/FlagRow";
 import type { Op } from "../generated/Op";
 import type { PickTarget } from "../lib/details/picker";
 import { msg, t } from "../lib/i18n";
+import { WAITING, type Read } from "../lib/read";
 import {
   chipGroup,
   groupsByName,
@@ -29,8 +30,8 @@ import {
 } from "../lib/gameFlags";
 import { setFlagOn, type FlagSends } from "./flagStore";
 import { useGameDataStore } from "./gameDataStore";
+import { heldRead } from "./heldRead";
 import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
-import { latest } from "./reads";
 
 /** What the flag picker adds to: one holder, or several of one kind, each that lacks the flag. */
 export interface FlagTarget extends PickTarget {
@@ -97,13 +98,12 @@ export function nameRefusal(
 }
 
 export interface FlagPickerState extends PickerState<FlagChip, FlagRow, FlagPickTarget> {
-  /** The groups of the level last opened on, `null` until read. */
-  groups: { level: FlagLevel; list: readonly FlagGroupCount[] } | null;
-  /** The group each flag of the level opened on is named by, `null` until read. */
-  grouped: { level: FlagLevel; names: ReadonlyMap<string, FlagGroupKind> } | null;
-  /** The rows last read, shown while the next chip or search is read. */
-  shown: readonly FlagRow[] | null;
-  open(target: FlagPickTarget): void;
+  /** The groups of the level opened on, whose chips narrow the rows. */
+  groups: Read<readonly FlagGroupCount[]>;
+  /** The group each flag of the level opened on is named by. */
+  grouped: Read<ReadonlyMap<string, FlagGroupKind>>;
+  /** Reads the groups again after a read that failed. */
+  readGroups(): void;
   /**
    * Adds `row` to each open holder that lacks it, and says so; for a choice, hands over its name
    * and closes, sending nothing.
@@ -121,67 +121,63 @@ async function readRows(level: FlagLevel, chip: FlagChip, text: string): Promise
   return inGroup.filter((row) => found.has(row.name));
 }
 
-const groupReads = latest();
-const rowReads = latest();
+/** The group of each flag `groups` counts, by its name. */
+async function readGrouped(
+  level: FlagLevel,
+  groups: readonly FlagGroupCount[],
+): Promise<ReadonlyMap<string, FlagGroupKind>> {
+  const kinds = ROW_GROUPS.filter((kind) => groups.some(({ group }) => group.kind === kind));
+  const lists = await Promise.all(kinds.map((kind) => ipc.getFlagsIn(level, { kind })));
+  return groupsByName(new Map(kinds.map((kind, i) => [kind, lists[i].map((row) => row.name)])));
+}
 
 export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
   const slice = pickerSlice<FlagChip, FlagRow, FlagPickTarget>(set, get, {
     keyOf: (target) => `${target.level}|${get().chip}|${get().query.trim()}`,
     read: (target) => readRows(target.level, get().chip, get().query.trim()),
-    loggedAs: "flag choices",
   });
-  const reload = () => {
-    const target = get().target;
-    if (target === null) return;
-    const token = rowReads.next();
-    void get()
-      .load(target)
-      .then(
-        (list) => {
-          if (rowReads.is(token) && stillOn(get(), target)) set({ shown: list });
-        },
-        () => undefined,
-      );
+  const versioned = (level: FlagLevel) => `${useGameDataStore.getState().version}|${level}`;
+  const groupings = heldRead(
+    ({ level, groups }: { level: FlagLevel; groups: readonly FlagGroupCount[] }) =>
+      readGrouped(level, groups),
+    ({ level }) => versioned(level),
+    (grouped: Read<ReadonlyMap<string, FlagGroupKind>>) => set({ grouped }),
+  );
+  const groupReads = heldRead(
+    (level: FlagLevel) => ipc.getFlagGroups(level),
+    versioned,
+    (groups: Read<readonly FlagGroupCount[]>) => set({ groups }),
+  );
+  const readGroups = async ({ level }: FlagPickTarget): Promise<void> => {
+    await groupReads.read(level);
+    const { target, groups } = get();
+    if (target?.level === level && groups.kind === "ready") {
+      await groupings.read({ level, groups: groups.value });
+    }
   };
   return {
     ...slice,
-    groups: null,
-    grouped: null,
-    shown: null,
+    groups: WAITING,
+    grouped: WAITING,
 
     setQuery(query) {
       set({ query });
-      reload();
+      void get().readChoices();
     },
 
     setChip(chip) {
       set({ chip });
-      reload();
+      void get().readChoices();
     },
 
-    open(target) {
-      const was = get().target;
-      get().openOn(target);
-      if (was?.key !== target.key) set({ shown: null });
-      reload();
-      const version = useGameDataStore.getState().version;
-      const { groups } = get();
-      if (groups?.level === target.level && groupsVersion === version) return;
-      set({ groups: null, grouped: null });
-      const token = groupReads.next();
-      groupsVersion = version;
-      const { level } = target;
-      void ipc.getFlagGroups(level).then(
-        async (list) => {
-          if (!groupReads.is(token)) return;
-          set({ groups: { level, list } });
-          const kinds = ROW_GROUPS.filter((kind) => list.some(({ group }) => group.kind === kind));
-          const lists = await Promise.all(kinds.map((kind) => ipc.getFlagsIn(level, { kind })));
-          const names = new Map(kinds.map((kind, i) => [kind, lists[i].map((row) => row.name)]));
-          if (groupReads.is(token)) set({ grouped: { level, names: groupsByName(names) } });
-        },
-        () => undefined,
-      );
+    readGroups() {
+      const { target } = get();
+      if (target !== null) void readGroups(target);
+    },
+
+    async open(target) {
+      if (get().target?.level !== target.level) groupings.clear();
+      await Promise.all([slice.open(target), readGroups(target)]);
     },
 
     async add(row) {
@@ -202,23 +198,20 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
                 name: row.name,
                 holders: msg(HOLDER_COUNTS[lacking[0].kind], { n: lacking.length }),
               });
-        set({ added });
+        get().say(added);
       }
     },
 
     close() {
+      groupReads.drop();
+      groupings.drop();
       slice.close();
-      set({ shown: null });
     },
 
     reset() {
+      groupReads.clear();
+      groupings.clear();
       slice.reset();
-      groupReads.next();
-      groupsVersion = null;
-      set({ groups: null, grouped: null, shown: null });
     },
   };
 });
-
-/** The game data version the held groups were read at. */
-let groupsVersion: number | null = null;

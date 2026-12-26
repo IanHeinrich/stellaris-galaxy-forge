@@ -425,6 +425,17 @@ button.master.init[aria-pressed="true"] {
   color: var(--fg-muted);
 }
 
+/* A heading that folds the list under it. */
+.menu-disclosure {
+  width: 100%;
+  background: none;
+  border: none;
+}
+
+.menu-disclosure:hover {
+  color: var(--fg);
+}
+
 /* The group's switch on its heading line: the key, then the pill that reads on, mixed or off. */
 .menu-section .master-pill {
   display: inline-flex;
@@ -1085,6 +1096,14 @@ button.badge.paint-badge:hover {
   flex: 1;
   width: auto;
   min-width: 0;
+}
+
+/* Wraps in the width the other rows give the panel, which its own text doesn't widen. */
+.shape-section > .tool-option > .shape-unread {
+  grid-column: 2 / -1;
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
 }
 
 /* The size presets and the mix's boxes sit under the slider column. */

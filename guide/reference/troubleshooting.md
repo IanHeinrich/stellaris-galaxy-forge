@@ -94,6 +94,11 @@ your Stellaris install. The button says "Game data off" or "Game data
 unavailable".
 See [Game data and mods](../start/game-data.md).
 
+## A list couldn't be read
+
+Click "Try again" beside the message. If it comes back, click the Game
+data button in the status bar and then Reload.
+
 ## Put the original save back
 
 Each time Galaxy Forge saves, it keeps the file it replaces as a

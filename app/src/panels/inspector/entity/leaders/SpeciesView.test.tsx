@@ -263,7 +263,7 @@ describe("the picker of a species' traits", () => {
   async function openPicker(over: Partial<SpeciesView> = {}): Promise<string> {
     await pageOf(over);
     drawnButton("+ Add trait…").onClick();
-    await until(() => expect(useSpeciesTraitPickerStore.getState().choices).not.toBeNull());
+    await until(() => expect(useSpeciesTraitPickerStore.getState().choices.kind).toBe("ready"));
     return draw();
   }
 

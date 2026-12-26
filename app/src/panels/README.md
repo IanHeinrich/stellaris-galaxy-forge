@@ -30,8 +30,9 @@ The root also holds `useBodyName` (the names a body shows), `useAddSystemPreview
 the Special picker and the builder would add, drawn on the map), `StarDiagram` (a layout's stars
 alone, each with its art), `StarPickers` (a star slot and the map icon picker), `useStarClassItems`
 (a star class picker's rows), `initializerEntry`
-(opening the initializer browser), `paintMod` (opening the Workshop pages) and
-`Select`. `PlanetIcon` sits in `inspector/`, because only its pages use it.
+(opening the initializer browser), `paintMod` (opening the Workshop pages),
+`ReadLine` (the line in place of a list that is being read or couldn't be, with
+"Try again"), `ReadNote` (the same under a field of an edit block) and `Select`. `PlanetIcon` sits in `inspector/`, because only its pages use it.
 
 ## Stylesheets
 

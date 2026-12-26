@@ -26,6 +26,7 @@ import {
 import { addHeaderField, DUPLICATE_KEY_TITLE, HEADER_KEY_NOTES, NAME_HINT } from "./header";
 import { mockedIpc } from "../../../test/ipc";
 import { until } from "../../../test/wait";
+import { ready } from "../../../lib/read";
 
 /** A header as a scenario writes one: a name, its shapes, and a key the file states twice. */
 const HEADER: HeaderField[] = [
@@ -318,7 +319,7 @@ describe("the shapes row", () => {
 
   it("ticks the game data's shapes the header lists and keeps them out of the raw list", async () => {
     await open("scenario");
-    useGameDataStore.setState({ status: "ready", galaxyShapes: SHAPES });
+    useGameDataStore.setState({ status: "ready", galaxyShapes: ready(SHAPES) });
 
     const html = galaxy();
     expect(html).toContain(`title="${t(SHAPES_TITLE)}"`);
@@ -342,7 +343,7 @@ describe("the shapes row", () => {
       },
     });
     await open("scenario");
-    useGameDataStore.setState({ status: "ready", galaxyShapes: SHAPES });
+    useGameDataStore.setState({ status: "ready", galaxyShapes: ready(SHAPES) });
 
     const html = galaxy();
     expect(html).toContain(
@@ -367,7 +368,7 @@ describe("the shapes row", () => {
       galaxy: { ...SCENARIO_RESULT.galaxy, header: [HEADER[0]] },
     });
     await open("scenario");
-    useGameDataStore.setState({ status: "ready", galaxyShapes: SHAPES });
+    useGameDataStore.setState({ status: "ready", galaxyShapes: ready(SHAPES) });
 
     const html = galaxy();
     expect(html).toContain(box("elliptical", false));

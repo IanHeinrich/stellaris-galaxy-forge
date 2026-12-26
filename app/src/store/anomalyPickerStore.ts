@@ -14,7 +14,6 @@ export const useAnomalyPickerStore = create<AnomalyPickerState>((set, get) =>
     {
       keyOf: (target) => [target.planetClass, target.size, target.moon].join("|"),
       read: (target) => ipc.getAnomalyChoices(target.planetClass, target.size, target.moon),
-      loggedAs: "anomaly choices",
     },
     (edits, row) => edits.addAnomaly(row.key),
   ),

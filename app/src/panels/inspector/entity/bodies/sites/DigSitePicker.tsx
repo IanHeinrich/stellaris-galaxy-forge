@@ -53,7 +53,7 @@ export const DIG_SITE_PICKER: PickerKind<DigSitePickRow, DigSiteChip, DigSiteCho
   useIsOpen: (target) => useDigSitePickerStore((s) => s.target?.key === target.key),
   open: (target) => useDigSitePickerStore.getState().open(target),
   useRows: (choices) =>
-    useTextMemo(() => (choices === null ? null : digSitePickRows(choices.list)), [choices]),
+    useTextMemo(() => (choices === null ? null : digSitePickRows(choices)), [choices]),
   sections: digSiteSections,
   item: digSiteItem,
   onAdd: (row) => void useDigSitePickerStore.getState().add(row),

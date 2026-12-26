@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import type { OrbitPlacement } from "../../../generated/OrbitPlacement";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { shortcutLabel } from "../../../lib/keys";
@@ -10,11 +11,13 @@ import {
   warningLine,
   warningLines,
 } from "../../../lib/planetMove";
+import { valueOf } from "../../../lib/read";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useT } from "../../../store/languageStore";
 import {
   cutAvailability,
+  cutBlocked,
   cutPlanets,
   usePasteCheck,
   usePlanetMoveStore,
@@ -71,7 +74,10 @@ export function PasteItem({
   return <CheckedPaste system={system} place={place} label={label} className={className} />;
 }
 
-/** Paste into another system, with what the core says a paste there meets. */
+/**
+ * Paste into another system, with what the core says a paste there meets. A check that couldn't be
+ * made leaves Paste to the core, which checks again as it moves the planets.
+ */
 function CheckedPaste({
   system,
   place,
@@ -85,7 +91,8 @@ function CheckedPaste({
 }) {
   const t = useT();
   const paste = usePlanetMoveStore((s) => s.paste);
-  const check = usePasteCheck(system, place);
+  const read = usePasteCheck(system, place);
+  const check = valueOf(read);
   const names = useWarningNames();
   const refusal = check?.refusal ? messageText(check.refusal) : null;
   const warnings = refusal === null ? (check?.warnings ?? []) : [];
@@ -94,9 +101,12 @@ function CheckedPaste({
   return (
     <MenuItem
       className={classes === "" ? undefined : classes}
-      disabled={check === null || refusal !== null}
+      disabled={read.kind === "waiting" || refusal !== null}
       title={
-        refusal ?? (warnings.length > 0 ? warningLines(warnings, names).join("\n") : undefined)
+        read.kind === "failed"
+          ? read.message
+          : (refusal ??
+            (warnings.length > 0 ? warningLines(warnings, names).join("\n") : undefined))
       }
       shortcut={PASTE_KEY}
       run={() => paste(system, place)}
@@ -109,7 +119,8 @@ function CheckedPaste({
 
 /**
  * Cut, on a body of the selection. It stays disabled while the core is asked where the selection
- * may go, and says why when the core refuses it.
+ * may go, and says why when the core refuses it. Where that couldn't be read, opening the menu
+ * asks again.
  */
 export function CutItem({ system }: { system: number }) {
   const selection = useSceneStore((s) => s.bodySelection);
@@ -118,11 +129,15 @@ export function CutItem({ system }: { system: number }) {
   const read = useDetailsStore((s) => s.details.get(system));
   const availability = cutAvailability(selection, selectionTargets);
   const planets = useMovedPlanets(cutPlanets(selection, selectionTargets, read));
+  useEffect(() => {
+    const moves = usePlanetMoveStore.getState();
+    if (moves.selectionTargets.kind === "failed") moves.followSelection();
+  }, []);
   if (availability.kind === "none" || selection === null) return null;
   return (
     <MenuItem
       disabled={availability.kind !== "ready"}
-      title={availability.kind === "refused" ? messageText(availability.reason) : undefined}
+      title={cutBlocked(availability)}
       shortcut={CUT_KEY}
       run={cutSelection}
     >

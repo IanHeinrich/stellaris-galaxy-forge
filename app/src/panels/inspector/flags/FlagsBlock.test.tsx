@@ -19,6 +19,9 @@ import { FlagSpreadBlock } from "./FlagSpreadBlock";
 import { PrecursorRegionsBlock } from "./PrecursorRegionsBlock";
 import { SystemFlags } from "./SystemFlags";
 import { described } from "../../../test/builders";
+import { useFlagPickerStore } from "../../../store/flagPickerStore";
+import { PickerOpener } from "../entity/picker/PickerMenu";
+import { WAITING, failed } from "../../../lib/read";
 
 bindStores();
 
@@ -58,6 +61,21 @@ describe("a Flags block", () => {
     expect(html).toContain("timed, 15 days left");
     expect(html).toContain('aria-label="Remove recent_envoy_cooldown"');
     expect(html).toContain("Add flag…");
+  });
+
+  it.each([
+    ["is being read", WAITING, "Reading the flags…"],
+    ["couldn't be read", failed("busy"), "Couldn&#x27;t read this list: busy"],
+  ])("offers a typed name while the catalogue %s", (_name, choices, said) => {
+    country();
+    (lastDrawn(({ type }) => type === PickerOpener, "the opener").onOpen as () => void)();
+    useFlagPickerStore.setState({ choices });
+    expect(country()).not.toContain("Add “");
+    useFlagPickerStore.setState({ query: "my_flag" });
+    const html = country();
+    expect(html).toContain("Add “my_flag”");
+    expect(html).toContain(said);
+    expect(html).not.toContain("Nothing in your game sets or tests it");
   });
 
   it("only lists the flags where the document doesn't edit them", async () => {

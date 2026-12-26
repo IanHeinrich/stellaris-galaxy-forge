@@ -31,11 +31,11 @@ import { useEditorStore } from "../../store/editorStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { regularStarView } from "../../test/builders";
-import { useGeneratorStore } from "../../store/generatorStore";
 import { useToolStore } from "../../store/toolStore";
 import { drawnBy, lastDrawn } from "../../test/drawn";
 import { ShapeOptions } from "./ShapeOptions";
 import { ToolOptions } from "./ToolOptions";
+import { ready, failed, WAITING } from "../../lib/read";
 
 const options = () => renderToStaticMarkup(<ShapeOptions />);
 
@@ -536,9 +536,9 @@ describe("the shape options", () => {
 describe("the shape options on a save", () => {
   beforeEach(() => {
     onSave();
-    useGeneratorStore.setState({ starClasses: STAR_CLASSES });
     useGameDataStore.setState({
       status: "ready",
+      rolledStarClasses: ready(STAR_CLASSES),
       starClasses: new Map(
         STAR_CLASSES.map(({ key }) => [key, regularStarView(key, key.replace("sc_", "pc_"))]),
       ),
@@ -563,6 +563,16 @@ describe("the shape options on a save", () => {
     expect(options()).not.toContain('aria-label="Stars"');
   });
 
+  it("keep the Stars label beside why the classes couldn't be read", () => {
+    useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
+    useGameDataStore.setState({ rolledStarClasses: failed("busy") });
+    expect(options()).toMatch(
+      /<div class="tool-option"[^>]*>Stars<div class="muted shape-unread" role="status">Couldn&#x27;t read this list: busy /,
+    );
+    useGameDataStore.setState({ rolledStarClasses: WAITING });
+    expect(options()).toMatch(/<div class="tool-option"[^>]*>Stars</);
+  });
+
   it("show one class chosen, and a mix as a box per class with the ticked ones checked", () => {
     useToolStore.setState({
       pendingShape: pend("circle", OUTLINE, { stars: { kind: "one", class: "sc_m" } }),
@@ -581,9 +591,8 @@ describe("the shape options on a save", () => {
 
   it("list the regular stars and the one chosen, and leave the rest to More stars…", () => {
     const modded = (key: string, label: string) => ({ key, label, odds: 5, randomOdds: 5 });
-    useGeneratorStore.setState({
-      starClasses: [...STAR_CLASSES, modded("sc_o", "O · blue"), modded("sc_binary_1", "Binary")],
-    });
+    const rolled = [...STAR_CLASSES, modded("sc_o", "O · blue"), modded("sc_binary_1", "Binary")];
+    useGameDataStore.setState({ rolledStarClasses: ready(rolled) });
     const listed = (html: string) => {
       const row = /aria-label="Stars"[^>]*>(.*?)<\/select>/.exec(html)![1];
       return [...row.matchAll(/>([^<]+)<\/option>/g)].map((m) => m[1]);
@@ -604,7 +613,7 @@ describe("the shape options on a save", () => {
     expect(mix).not.toMatch(/\/>O · blue/);
     expect(mix).toMatch(/<button[^>]*>More stars… \(1 ticked\)<\/button>/);
 
-    const every = useGeneratorStore.getState().starClasses!.map((c) => c.key);
+    const every = rolled.map((c) => c.key);
     useToolStore.setState({
       pendingShape: pend("circle", OUTLINE, { stars: { kind: "mix", classes: every } }),
     });

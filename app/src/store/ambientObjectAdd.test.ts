@@ -13,6 +13,7 @@ import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore } from "./inspectorStore";
 import { useMapChromeStore } from "./mapChromeStore";
 import { systemGeometry } from "./systemGeometry";
+import { ready } from "../lib/read";
 
 const SYSTEM = 0;
 const CREATED = 0x6000_0001;
@@ -27,7 +28,7 @@ beforeEach(async () => {
   useGameDataStore.setState({
     status: "ready",
     planetClasses: orbitClasses(),
-    ambientObjects: new Map([[derelict.key, derelict]]),
+    ambientObjects: ready(new Map([[derelict.key, derelict]])),
   });
   useMapChromeStore.setState({
     sceneLayers: { ...useMapChromeStore.getState().sceneLayers, megastructures: false },

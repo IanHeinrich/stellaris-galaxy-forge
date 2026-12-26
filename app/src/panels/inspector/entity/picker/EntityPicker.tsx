@@ -6,6 +6,7 @@ import type {
   PickTarget,
 } from "../../../../lib/details/picker";
 import type { MessageKey } from "../../../../lib/i18n";
+import { valueOf, type Read } from "../../../../lib/read";
 import type { CardItem } from "../../HoverCard";
 import {
   PickerMenu,
@@ -50,8 +51,10 @@ export interface PickerKind<
   /** Whether the kind's picker is open on `target`. */
   useIsOpen(target: G): boolean;
   open(target: G): void;
-  /** The rows for the choices read, `null` until they are. */
-  useRows(choices: { list: T[] } | null, target: G): R[] | null;
+  /** The rows for the choices read, `null` until they are and where they couldn't be. */
+  useRows(choices: T[] | null, target: G): R[] | null;
+  /** What the kind reads besides its choices, each with a line in the list until it is here. */
+  useMore?(): PickerRead[];
   /** The rows `chip` and `query` leave, under their headings. */
   sections(rows: readonly R[], chip: C, query: string): PickerSection<R>[];
   item(row: R): PickerItem;
@@ -62,6 +65,14 @@ export interface PickerKind<
   useNotice?(): ReactNode;
   /** The card of the row described, where the kind reads more for it than its row holds. */
   useCard?(row: R | undefined): CardItem | undefined;
+}
+
+/** Something a picker's rows need besides its choices. */
+export interface PickerRead {
+  read: Read<unknown>;
+  /** Shown while it is read; `null` where the rows do without it until then. */
+  waiting: MessageKey | null;
+  retry(): void;
 }
 
 const NO_CONTROLS = (): ReactNode => null;
@@ -86,7 +97,7 @@ function PickerOpen<R, C extends string, T, X, G extends PickTarget>({
   useEffect(() => {
     kind.open(target);
   }, [kind, target]);
-  const rows = kind.useRows(choices, target);
+  const rows = kind.useRows(valueOf(choices), target);
   return (
     <PickerMenu
       kind={kind}

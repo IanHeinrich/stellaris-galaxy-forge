@@ -27,6 +27,7 @@ import {
 import { useInitializerDefinitions } from "../../../store/initializerDefinitionStore";
 import { answerPage, render } from "./bodies/bodyPageFixture";
 import { name, planetPage } from "../../../store/fixture";
+import { ready } from "../../../lib/read";
 
 bindStores();
 
@@ -84,7 +85,7 @@ beforeEach(() => {
   useScriptEditorStore.setState({ ...useScriptEditorStore.getInitialState() });
   useInitializerDefinitions.setState({ ...useInitializerDefinitions.getInitialState() });
   useGameDataStore.setState({
-    initializers: [initializerView({ name: "basic_init_01", source: FILE })],
+    initializers: ready([initializerView({ name: "basic_init_01", source: FILE })]),
   });
 });
 

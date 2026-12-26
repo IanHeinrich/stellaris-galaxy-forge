@@ -7,11 +7,12 @@ import {
   NO_AMBIENT_OBJECTS,
   originMark,
 } from "../../../../../lib/megastructures/placedRows";
+import { valueOf } from "../../../../../lib/read";
 import { keyWords } from "../../../../../lib/text";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
 import { ambientObjectEntry, useInspectorStore } from "../../../../../store/inspectorStore";
+import { useRegistry } from "../../../../../store/registryReads";
 import { Icon, OriginMark } from "../../../../parts";
 import { useNamed } from "../../../../useNamed";
 import { richMessage } from "../../../../richMessage";
@@ -74,7 +75,7 @@ export function AmbientObjectSection({
     objects.map((o) => o.kind),
     keyWords,
   );
-  const views = useGameDataStore((s) => s.ambientObjects);
+  const views = valueOf(useRegistry("ambientObjects", objects.length > 0));
   const open = useInspectorStore((s) => s.open);
   return (
     <Section id="system.ambientObjects" title={t("system.ambient.title")} count={objects.length}>

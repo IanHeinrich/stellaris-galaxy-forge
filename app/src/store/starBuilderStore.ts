@@ -3,6 +3,8 @@ import type { Arrangement } from "../generated/Arrangement";
 import type { StarType } from "../generated/StarType";
 import type { Pt } from "../lib/geometry/pt";
 import { arrangementOf, fitSlots } from "../lib/multiStar";
+import { valueOf } from "../lib/read";
+import { useGameDataStore } from "./gameDataStore";
 import { useGeneratorStore } from "./generatorStore";
 import { PREF_KEYS } from "./prefKeys";
 import { isBoolean, prefField } from "./prefs";
@@ -109,8 +111,8 @@ export function builtStars(
 export const useStarBuilderStore = create<StarBuilderState>((set, get) => {
   /** The builder's arrangement and slots as the generator's lists stand now. */
   function viewNow(layout = get().layout, stars: readonly string[] = get().stars): BuiltView {
-    const { arrangements, starTypes } = useGeneratorStore.getState();
-    return builtStars(layout, stars, arrangements, starTypes);
+    const { arrangements, starTypes } = useGameDataStore.getState();
+    return builtStars(layout, stars, valueOf(arrangements), valueOf(starTypes));
   }
 
   /**
@@ -144,7 +146,6 @@ export const useStarBuilderStore = create<StarBuilderState>((set, get) => {
         perUnit: { ...perUnit },
         starClass: null,
       });
-      useGeneratorStore.getState().requestStars();
     },
 
     close() {

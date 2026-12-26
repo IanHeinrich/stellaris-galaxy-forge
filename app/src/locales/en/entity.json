@@ -338,6 +338,7 @@
   "entity.leader_picker.search_name": "Search leaders",
   "entity.leader_picker.placeholder": "Search name, class or trait",
   "entity.leader_picker.chips_name": "Leader classes",
+  "entity.leader_picker.reading_paragons": "Reading the paragons…",
   "entity.leader_picker.reading": "Reading the candidates…",
   "entity.leader_picker.candidates": "Candidates",
   "entity.leader_picker.new_leader": "New leader",

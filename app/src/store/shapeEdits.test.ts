@@ -10,13 +10,14 @@ import { editor, openFixtureSave, openFixtureScenario, sessionError } from "./ed
 import { editResult, node, SYSTEMS } from "./fixture";
 import { loadGameData } from "./gameDataFixture";
 import { useGalaxyStore } from "./galaxyStore";
-import { useGeneratorStore } from "./generatorStore";
 import { useSceneStore } from "./sceneStore";
 import { t } from "../lib/i18n";
 import { placePendingShape } from "./shapeEdits";
 import { SHAPE_NEEDS_GAME_DATA, shapePreview } from "./shapePreview";
 import { useToolStore } from "./toolStore";
 import { described } from "../test/builders";
+import { ready, WAITING } from "../lib/read";
+import { useGameDataStore } from "./gameDataStore";
 
 const tools = () => useToolStore.getState();
 const effects = { focusSearch: vi.fn(), browseInitializers: vi.fn() };
@@ -135,11 +136,11 @@ describe("placing a shape in a save", () => {
   beforeEach(async () => {
     await openFixtureSave();
     await loadGameData();
-    useGeneratorStore.setState({
-      starClasses: [
+    useGameDataStore.setState({
+      rolledStarClasses: ready([
         { key: "sc_g", label: "G", odds: 10, randomOdds: 10 },
         { key: "sc_m", label: "M", odds: 20, randomOdds: 20 },
-      ],
+      ]),
     });
     mockedIpc.addRandomSystems.mockImplementation(async ({ systems }) =>
       editResult({
@@ -222,7 +223,7 @@ describe("placing a shape in a save", () => {
   });
 
   it("is refused without the star classes game data gives, and keeps the shape", async () => {
-    useGeneratorStore.setState({ starClasses: null });
+    useGameDataStore.setState({ rolledStarClasses: WAITING });
     const before = tools().pendingShape;
     expect(await placePendingShape()).toBe(false);
     expect(mockedIpc.addRandomSystems).not.toHaveBeenCalled();

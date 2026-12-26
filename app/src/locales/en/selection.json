@@ -69,6 +69,7 @@
   "selection.bodies.none": "No bodies are selected.",
   "selection.bodies.planets": "Planets",
   "selection.bodies.show_all": "Show all {count}",
+  "selection.bodies.targets_failed": "Couldn't read where these can move: {message}",
   "selection.bodies.show_fewer": "Show fewer",
   "selection.bodies.and_more": "and {count} more",
   "selection.bodies.actions": "Actions",

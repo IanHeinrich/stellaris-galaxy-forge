@@ -12,7 +12,6 @@ export const useCivicPickerStore = create<
   governmentPicker(
     set,
     get,
-    "civics",
     () => useGameDataStore.getState().civics.values(),
     (country, row) => addCivic(country, row.def.key),
     "entity.government.added",

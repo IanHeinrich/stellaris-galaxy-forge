@@ -12,7 +12,7 @@ import { editResult, planetPage } from "../../../../../store/fixture";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
 import { SAVE_CAPABILITIES } from "../../../../../lib/capabilities";
 import { open, resetStores, SYSTEM } from "../../../inspectorFixture";
-import type { TargetsRead } from "../../../../../store/planetMoveStore";
+import { failed, ready, WAITING, type Read } from "../../../../../lib/read";
 import { t } from "../../../../../lib/i18n";
 import { READING_TARGETS, SystemChoice, TARGETS_FAILED } from "./PlanetSystemField";
 import { escaped as escapedText } from "../../../../../test/elements";
@@ -44,7 +44,7 @@ describe("the System field", () => {
     ],
     ...over,
   });
-  const field = (read: TargetsRead | null) =>
+  const field = (read: Read<PlanetMoveTargets>) =>
     renderToStaticMarkup(<SystemChoice id={WORLD} system={SYSTEM} read={read} />);
 
   it("is on the page only where the document moves planets", async () => {
@@ -59,15 +59,15 @@ describe("the System field", () => {
 
   it("shows the planet's system, and waits for where it can move", async () => {
     await open("save");
-    expect(field(null)).toContain(`title="${t(READING_TARGETS)}"`);
-    const html = field({ targets: targets() });
+    expect(field(WAITING)).toContain(`title="${t(READING_TARGETS)}"`);
+    const html = field(ready(targets()));
     expect(html).toContain('value="Alpha Centauri"');
     expect(html).not.toContain("disabled");
   });
 
   it("lists each system by name, owner and jumps, with no icon", async () => {
     await open("save");
-    drawnBy(() => field({ targets: targets() }));
+    drawnBy(() => field(ready(targets())));
     const { items } = drawnField(ComboField, "System");
     expect(items.map((item) => item.key).sort()).toEqual(["0", "3"]);
     for (const item of items) {
@@ -81,7 +81,7 @@ describe("the System field", () => {
   it("keeps the picked system's warning under the field until the next edit", async () => {
     await open("save");
     const warning = { planet: WORLD, kind: "station", owner: 1, new_owner: EMPIRE } as const;
-    const read = { targets: targets({ systems: [{ system: 3, warnings: [warning] }] }) };
+    const read = ready(targets({ systems: [{ system: 3, warnings: [warning] }] }));
     mockedIpc.planetMoveOp.mockResolvedValue({
       type: "Batch",
       description: said("Moved"),
@@ -100,17 +100,19 @@ describe("the System field", () => {
 
   it("says so when the core could not say where the planet can move", async () => {
     await open("save");
-    const html = field({ failed: true });
+    const html = field(failed("busy"));
     expect(html).toContain("disabled");
-    expect(html).toContain(escapedText(t(TARGETS_FAILED)));
+    expect(html).toContain(`title="${escapedText(t(TARGETS_FAILED))}"`);
+    expect(html).toContain("Couldn&#x27;t read this list: busy");
+    expect(html).toContain('<button type="button" class="link in-text">Try again</button>');
   });
 
   it("is disabled with the core's refusal for a planet that cannot move", async () => {
     await open("save");
     const reason = "Nekkar I has an arc furnace: planets with a megastructure can't move";
-    const html = field({
-      targets: targets({ refused: [{ planet: WORLD, reason: detail(reason) }], systems: [] }),
-    });
+    const html = field(
+      ready(targets({ refused: [{ planet: WORLD, reason: detail(reason) }], systems: [] })),
+    );
     expect(html).toContain("disabled");
     expect(html).toContain(escapedText(reason));
   });

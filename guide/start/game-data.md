@@ -55,10 +55,12 @@ Forge loaded, such as "Game data v4.5.1 · 0 mods".
 - Install shows the Stellaris folder it reads.
 - Mods and saves shows the folder your mods, playset and saves are in.
   "Locate mods and saves folder…" picks another one.
-- Diagnostics lists files it couldn't read, when there are any.
 - Mods lists the mods in the playset Stellaris last started with, in
   load order. A mod marked "missing" is in your playset but its files
   aren't on this machine.
+- Diagnostics lists files it couldn't read, when there are any.
+- Overrides counts the things that more than one mod or file defines.
+  Click it to see which one the game uses for each.
 - Load at start reads game data each time the app starts.
 - Reload reads the install and your playset again. After you change
   your playset in the launcher, start Stellaris once with it, then click

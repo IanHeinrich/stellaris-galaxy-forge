@@ -11,6 +11,8 @@ import { editor, openFixtureScenario } from "./editorFixture";
 import { editResult, modifierChoice, systemDetails } from "./fixture";
 import { useGameDataStore } from "./gameDataStore";
 import { removeSystemModifier, useSystemModifierPickerStore } from "./systemModifierPickerStore";
+import { ready } from "../lib/read";
+import { flush } from "../test/flush";
 
 bindStores();
 
@@ -39,30 +41,31 @@ beforeEach(async () => {
 describe("a scenario system's modifiers", () => {
   it("are offered with what the system's own block holds, which the list keeps once read", async () => {
     picker().open(TARGET);
-    expect(await picker().load(TARGET)).toEqual(CHOICES);
+    await flush();
+    expect(picker().choices).toEqual(ready(CHOICES));
     expect(mockedIpc.getSystemModifierChoices).toHaveBeenCalledWith(["vluur_storm"]);
 
     picker().open(systemModifierTarget(SYS, "Kel", []));
-    await picker().load(TARGET);
+    await flush();
     expect(mockedIpc.getSystemModifierChoices).toHaveBeenCalledTimes(1);
   });
 
   it("keep offering a modifier the file held once it is taken out, through another system's list and a game data reload", async () => {
     picker().open(TARGET);
-    await picker().load(TARGET);
+    await flush();
     picker().open(systemModifierTarget(SYS + 1, "Pel", []));
-    await picker().load(systemModifierTarget(SYS + 1, "Pel", []));
+    await flush();
     picker().reset();
 
     const emptied = systemModifierTarget(SYS, "Kel", []);
     picker().open(emptied);
-    await picker().load(emptied);
+    await flush();
     expect(mockedIpc.getSystemModifierChoices).toHaveBeenLastCalledWith(["vluur_storm"]);
 
     await openFixtureScenario();
     mockedIpc.getSystemModifierChoices.mockResolvedValue(CHOICES);
     picker().open(emptied);
-    await picker().load(emptied);
+    await flush();
     expect(
       mockedIpc.getSystemModifierChoices,
       "another file holds what it holds",

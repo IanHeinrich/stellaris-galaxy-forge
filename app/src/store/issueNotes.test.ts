@@ -23,6 +23,7 @@ import { useIssuesStore } from "./issuesStore";
 import { resetSession, session, withPaintMod } from "./sessionFixture";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { ready } from "../lib/read";
 
 const SCENARIO_PATH = SCENARIO_RESULT.path;
 const PAINT_DIR = "C:/mods/pag/map/setup_scenarios";
@@ -260,10 +261,10 @@ describe("the initializer limit note", () => {
     expect(limited()).toEqual([]);
 
     useGameDataStore.setState({
-      initializers: [
+      initializers: ready([
         initializerView({ name: "distar_crystal_system", max_instances: 2 }),
         initializerView({ name: "basic_init_01" }),
-      ],
+      ]),
     });
     expect(limited()).toEqual([
       {

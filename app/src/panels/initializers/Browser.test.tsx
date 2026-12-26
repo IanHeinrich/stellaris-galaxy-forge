@@ -17,6 +17,7 @@ import { mockedIpc } from "../../test/ipc";
 import { stubPrefs } from "../../test/prefs";
 import { until } from "../../test/wait";
 import { InitializerBrowser } from "./Browser";
+import { ready, WAITING } from "../../lib/read";
 
 const VANILLA = "C:/Stellaris/common/solar_system_initializers/";
 
@@ -66,8 +67,7 @@ beforeEach(() => {
   useGameDataStore.setState({
     status: "ready",
     summary: gameDataSummary({ install: "C:/Stellaris", mods: [] }),
-    initializers: LIST,
-    initializersPending: false,
+    initializers: ready(LIST),
     names: new Map(),
     starClasses: new Map(),
   });
@@ -126,7 +126,7 @@ describe("the dialog", () => {
   });
 
   it("says it is reading until the initializers land", () => {
-    useGameDataStore.setState({ initializers: null, initializersPending: true });
+    useGameDataStore.setState({ initializers: WAITING });
     browser().openToCreate(0, 0);
     expect(render()).toContain("Reading the initializers…");
   });
@@ -140,7 +140,7 @@ describe("the dialog", () => {
 
   it("caps the list and counts the rows it left out", () => {
     const long = Array.from({ length: 305 }, (_, i) => entry(`init_${String(i).padStart(3, "0")}`));
-    useGameDataStore.setState({ initializers: long });
+    useGameDataStore.setState({ initializers: ready(long) });
     browser().openToCreate(0, 0);
     const html = render();
 

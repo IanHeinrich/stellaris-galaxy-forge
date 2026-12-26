@@ -33,6 +33,7 @@ import { RolledMark } from "./states";
 import { SystemView } from "./system/SystemView";
 import { mockedIpc } from "../../test/ipc";
 import { bodySpawn } from "../../test/spawn";
+import { ready } from "../../lib/read";
 
 /** The system every test opens: Alpha Centauri, four lanes and the `basic_init_01` initializer. */
 export const SYSTEM = 1;
@@ -77,7 +78,7 @@ export function resetStores(): void {
   armSession();
   // A test lands the special systems it needs itself, and no answer overwrites them.
   mockedIpc.getSpecialSystems.mockReset();
-  useGameDataStore.setState({ status: "ready", initializers: [INITIALIZER] });
+  useGameDataStore.setState({ status: "ready", initializers: ready([INITIALIZER]) });
   mockedIpc.openAsScenario.mockResolvedValue(SCENARIO_RESULT);
   mockedIpc.getSystem.mockImplementation(async (id) => detailOf(id));
 }

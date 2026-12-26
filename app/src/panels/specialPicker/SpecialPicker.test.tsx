@@ -31,6 +31,7 @@ import { openWith } from "../../test/session";
 import { flush } from "../../test/flush";
 import { until } from "../../test/wait";
 import { SpecialPicker } from "./SpecialPicker";
+import { failed } from "../../lib/read";
 
 bindStores();
 
@@ -134,7 +135,7 @@ const linksAt = (x: number, y: number) =>
 /** Opens the picker at the world point `at`, beside `anchor`, once its rows are read. */
 async function openPicker(at: { x: number; y: number }, anchor: { x: number; y: number }) {
   picker().openAt(at, anchor);
-  await until(() => expect(picker().entries).not.toBeNull());
+  await until(() => expect(picker().entries.kind).toBe("ready"));
 }
 const render = () => drawnBy(() => renderToStaticMarkup(<SpecialPicker />));
 const rowKeys = (html: string) => [...html.matchAll(/id="sp-row-([^"]+)"/g)].map((m) => m[1]);
@@ -182,6 +183,22 @@ describe("the Special picker", () => {
     expect(html).toMatch(/role="dialog" aria-modal="true" aria-label="Add a special system"/);
     expect(html).not.toContain("browse-scrim");
     expect(html).toContain("New system at -50.00, -20.00");
+  });
+
+  it("stays open with why its rows couldn't be read, and reads them again when asked", async () => {
+    const layouts = await mockedIpc.getSpecialLayouts();
+    mockedIpc.getSpecialLayouts.mockRejectedValueOnce(new Error("busy"));
+    picker().openAt({ x: -50, y: -20 }, { x: 0, y: 0 });
+    expect(render()).toContain("Reading the special systems…");
+    await until(() => expect(picker().entries).toEqual(failed("busy")));
+    expect(picker().open).toBe(true);
+    const html = render();
+    expect(html).toContain("Couldn&#x27;t read this list: busy");
+    expect(html).not.toContain("Nothing matches that search.");
+
+    drawnButton("Try again").onClick();
+    await until(() => expect(picker().entries.kind).toBe("ready"));
+    expect(rowKeys(render()).length).toBeGreaterThanOrEqual(layouts.length);
   });
 
   it("groups the clusters and layouts, pinned and recent first, each group in label order", async () => {

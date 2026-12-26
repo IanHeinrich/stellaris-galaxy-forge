@@ -140,15 +140,16 @@ export interface FlagRowsFor {
 }
 
 /**
- * The picker's rows for the catalogue's `rows`: under All, the typed name first where the
- * catalogue lists no flag of that name, then the rows as the catalogue ordered them.
+ * The picker's rows for the catalogue's `rows`, null while they are read and where they couldn't
+ * be: under All, the typed name first where the catalogue lists no flag of that name, then the
+ * rows as the catalogue ordered them.
  */
 export function flagPickRows(
   level: FlagLevel,
-  rows: readonly FlagRow[],
+  rows: readonly FlagRow[] | null,
   at: FlagRowsFor,
 ): FlagPickRow[] {
-  const listed = rows.filter(addableFlag).map((row): FlagPickRow => ({
+  const listed = (rows ?? []).filter(addableFlag).map((row): FlagPickRow => ({
     key: row.name,
     level,
     name: row.name,
@@ -160,14 +161,14 @@ export function flagPickRows(
     region: at.regions.get(row.name) ?? null,
   }));
   const name = at.query.trim();
-  if (at.chip !== "All" || name === "" || rows.some((row) => row.name === name)) return listed;
+  if (at.chip !== "All" || name === "" || rows?.some((row) => row.name === name)) return listed;
   const refusal = at.held.has(name) ? null : at.freeRefusal;
   const free: FlagPickRow = {
     key: `free:${name}`,
     level,
     name,
     label: null,
-    line: refusal ?? t(NOTHING_SETS_IT),
+    line: refusal ?? (rows === null ? "" : t(NOTHING_SETS_IT)),
     held: at.held.has(name),
     free: true,
     refusal,

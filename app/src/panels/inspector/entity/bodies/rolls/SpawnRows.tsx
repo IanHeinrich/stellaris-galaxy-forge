@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import type { BodySpawn } from "../../../../../generated/BodySpawn";
 import { bodyName } from "../../../../../lib/details/labels";
 import {
@@ -33,10 +33,12 @@ import {
 } from "../../../../../lib/details/spawnFacts";
 import { depositKinds, depositKindsTail } from "../../../../../lib/details/depositBars";
 import { templateName } from "../../../../../lib/names";
+import { valueOf } from "../../../../../lib/read";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/languageStore";
 import { usePlanetDataStore } from "../../../../../store/planetDataStore";
+import { useRegistry } from "../../../../../store/registryReads";
 import { OpenButton } from "../../../../OpenButton";
 import { Group, Properties, PropertyRow, Section } from "../../../parts";
 import { OtherLinesGroup, ScriptGroup } from "../../../ScriptGroup";
@@ -76,9 +78,7 @@ function NameRow({ read, spawn, noun }: { read: BodyRead; spawn: BodySpawn; noun
 /** The Model row of a model the initializer names: its name as the save's Model field shows it, its key in the card. */
 function ModelRow({ entity }: { entity: string }) {
   const t = useT();
-  const ready = useGameDataStore((s) => s.status === "ready");
-  const models = useGameDataStore((s) => s.planetModels);
-  useEffect(() => void useGameDataStore.getState().loadPlanetModels(), [ready]);
+  const models = valueOf(useRegistry("planetModels"));
   return (
     <HintedRow label={t("entity.model.label")} hint={<span className="mono">{entity}</span>}>
       {modelLabel(models ?? [], entity)}

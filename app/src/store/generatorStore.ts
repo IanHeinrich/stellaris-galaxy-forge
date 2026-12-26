@@ -1,13 +1,11 @@
 import { create } from "zustand";
 import * as ipc from "../api/ipc";
 import type { AddSystemPicks } from "../generated/AddSystemPicks";
-import type { Arrangement } from "../generated/Arrangement";
-import type { BodyClassPick } from "../generated/BodyClassPick";
 import type { PickSummary } from "../generated/PickSummary";
 import type { SpecialLayout } from "../generated/SpecialLayout";
-import type { StarType } from "../generated/StarType";
-import { canEdit } from "./fileSessionStore";
+import { WAITING, type Read } from "../lib/read";
 import { useGameDataStore } from "./gameDataStore";
+import { heldRead } from "./heldRead";
 import { keyedReads } from "./reads";
 
 /** A star class a rolled system can have, named as the game names it, with its odds. */
@@ -26,31 +24,12 @@ export interface StarClassPick extends Pick<GeneratorStarClass, "key" | "label">
 }
 
 export interface GeneratorState {
-  /** Null until read for the loaded game data. */
-  starClasses: GeneratorStarClass[] | null;
-  /** What the Add system menu offers for the open save, each with its card; null until read. */
-  picks: AddSystemPicks | null;
-  /** The classes an added planet may take, by name; null until read. */
-  planetClasses: BodyClassPick[] | null;
-  /** The classes an added moon may take, by name; null until read. */
-  moonClasses: BodyClassPick[] | null;
-  /** The arrangements a binary or trinary is built in; null until read. */
-  arrangements: Arrangement[] | null;
-  /** Every star type a star slot offers, the usual ones first; null until read. */
-  starTypes: StarType[] | null;
+  /** What the Add system menu offers for the open save, each with its card. */
+  picks: Read<AddSystemPicks>;
   /** What `file_star_class` answered for each set of stars asked of `fileStars`, by `starsKey`. */
   filed: ReadonlyMap<string, FiledClass>;
-  /** Reads the classes once per loaded game data; a no-op without it. */
-  request(): void;
-  /**
-   * Reads the arrangements and star types once per loaded game data, for a document that builds
-   * systems from chosen stars; a no-op otherwise.
-   */
-  requestStars(): void;
   /** Asks which class `stars`, in slot order, are filed under, unless it is known or on its way. */
   fileStars(stars: readonly string[]): void;
-  /** Reads the planet and moon classes once per loaded game data; a no-op without it. */
-  requestBodyClasses(): void;
   /**
    * Reads the picks for the open save again, since each add changes what the galaxy holds. The
    * last ones stay until the new ones land; a no-op without game data.
@@ -70,10 +49,6 @@ export function starsKey(stars: readonly string[]): string {
 }
 
 export const useGeneratorStore = create<GeneratorState>((set, get) => {
-  let generation = 0;
-  let asked = false;
-  let bodiesAsked = false;
-  let starsAsked = false;
   const filing = keyedReads((asks: string[][]) => ipc.fileStarClass(asks[0]), {
     key: starsKey,
     batch: 1,
@@ -86,70 +61,16 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => {
       set({ filed: new Map(get().filed).set(starsKey(stars), refused) });
     },
   });
-  /** The latest picks read asked for; an older answer landing after it is dropped. */
-  let picksAsked = 0;
+  /** How many times the picks were asked for: each ask reads them afresh. */
+  let asks = 0;
+  const picksRead = heldRead<number, AddSystemPicks>(
+    () => ipc.getAddSystemPicks(),
+    String,
+    (picks) => set({ picks }),
+  );
   return {
-    starClasses: null,
-    picks: null,
-    planetClasses: null,
-    moonClasses: null,
-    arrangements: null,
-    starTypes: null,
+    picks: WAITING,
     filed: new Map(),
-
-    request() {
-      if (asked || useGameDataStore.getState().status !== "ready") return;
-      asked = true;
-      const mine = generation;
-      ipc.getGeneratorStarClasses().then(
-        (picks) => {
-          if (mine !== generation) return;
-          set({
-            starClasses: picks.map(({ key, name, odds, random_odds }) => ({
-              key,
-              label: name,
-              odds,
-              randomOdds: random_odds,
-            })),
-          });
-        },
-        (e: unknown) => {
-          if (mine === generation) asked = false;
-          console.warn("generator star classes", ipc.errorMessage(e));
-        },
-      );
-    },
-
-    requestBodyClasses() {
-      if (bodiesAsked || useGameDataStore.getState().status !== "ready") return;
-      bodiesAsked = true;
-      const mine = generation;
-      Promise.all([ipc.getBodyClasses(false), ipc.getBodyClasses(true)]).then(
-        ([planetClasses, moonClasses]) => {
-          if (mine === generation) set({ planetClasses, moonClasses });
-        },
-        (e: unknown) => {
-          if (mine === generation) bodiesAsked = false;
-          console.warn("body classes", ipc.errorMessage(e));
-        },
-      );
-    },
-
-    requestStars() {
-      if (starsAsked || useGameDataStore.getState().status !== "ready") return;
-      if (!canEdit("added_systems")) return;
-      starsAsked = true;
-      const mine = generation;
-      Promise.all([ipc.getStarArrangements(), ipc.getStarTypes()]).then(
-        ([arrangements, starTypes]) => {
-          if (mine === generation) set({ arrangements, starTypes });
-        },
-        (e: unknown) => {
-          if (mine === generation) starsAsked = false;
-          console.warn("star arrangements", ipc.errorMessage(e));
-        },
-      );
-    },
 
     fileStars(stars) {
       if (stars.length === 0 || get().filed.get(starsKey(stars))?.kind === "filed") return;
@@ -158,36 +79,17 @@ export const useGeneratorStore = create<GeneratorState>((set, get) => {
 
     refreshPicks() {
       if (useGameDataStore.getState().status !== "ready") return;
-      picksAsked += 1;
-      const mine = picksAsked;
-      ipc.getAddSystemPicks().then(
-        (picks) => {
-          if (mine === picksAsked) set({ picks });
-        },
-        (e: unknown) => {
-          if (mine === picksAsked) console.warn("add system picks", ipc.errorMessage(e));
-        },
-      );
+      asks += 1;
+      void picksRead.read(asks, true);
     },
 
     clearPicks() {
-      picksAsked += 1;
-      if (get().picks !== null) set({ picks: null });
+      picksRead.clear();
     },
 
     clear() {
-      generation += 1;
-      asked = false;
-      bodiesAsked = false;
-      starsAsked = false;
       filing.clear();
-      if (get().arrangements !== null || get().starTypes !== null || get().filed.size > 0) {
-        set({ arrangements: null, starTypes: null, filed: new Map() });
-      }
-      if (get().starClasses !== null) set({ starClasses: null });
-      if (get().planetClasses !== null || get().moonClasses !== null) {
-        set({ planetClasses: null, moonClasses: null });
-      }
+      if (get().filed.size > 0) set({ filed: new Map() });
       get().clearPicks();
     },
   };

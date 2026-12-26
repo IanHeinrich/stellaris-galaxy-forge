@@ -157,7 +157,7 @@ describe("the Add resource picker", () => {
     await pageWith(HELD);
     const choose = vi.fn<(resource: string) => void>();
     useResourcePickerStore.getState().open({ ...pickerTarget(), choose });
-    await until(() => expect(useResourcePickerStore.getState().choices).not.toBeNull());
+    await until(() => expect(useResourcePickerStore.getState().choices.kind).toBe("ready"));
 
     const html = page();
     expect(html).toContain("Stellaris · 1");

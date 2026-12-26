@@ -10,8 +10,9 @@ import * as ipc from "../api/ipc";
 import type { EditResult } from "../generated/EditResult";
 import type { EmpirePrecursors } from "../generated/EmpirePrecursors";
 import type { PlanetsRead } from "../lib/empires/empirePrecursors";
+import { failed, ready, WAITING } from "../lib/read";
 import { applyOp } from "./editorEdits";
-import { useGameDataStore } from "./gameDataStore";
+import { useGameDataStore, useLoadedNow } from "./gameDataStore";
 import { useInspectorStore } from "./inspectorStore";
 import { keyedReads } from "./reads";
 
@@ -56,6 +57,8 @@ export function planetsKey(country: number, precursor: string): string {
 export interface EmpirePrecursorState {
   /** What the save's human empires hold; null until read. */
   read: EmpirePrecursors | null;
+  /** Why the last read failed; null once one lands. */
+  unread: string | null;
   /** Whether an edit to an empire has made `read` stale; it is kept until the fresh read lands. */
   stale: boolean;
   focus: PrecursorFocus | null;
@@ -90,13 +93,13 @@ export interface EmpirePrecursorState {
   clear(): void;
 }
 
-const NO_EMPIRES: EmpirePrecursors = { empires: [], offers: [], taken: [] };
-
 const reads = keyedReads(async () => ipc.getEmpirePrecursors(), {
   scope: () => useGameDataStore.getState().version,
   batch: 1,
-  answered: (_, read) => useEmpirePrecursorStore.setState({ read, stale: false, giving: null }),
-  failed: () => useEmpirePrecursorStore.setState({ read: NO_EMPIRES, stale: false, giving: null }),
+  answered: (_, read) =>
+    useEmpirePrecursorStore.setState({ read, unread: null, stale: false, giving: null }),
+  failed: (_, message) =>
+    useEmpirePrecursorStore.setState({ read: null, unread: message, stale: false, giving: null }),
 });
 
 const planetReads = keyedReads(
@@ -105,8 +108,8 @@ const planetReads = keyedReads(
     key: (ask) => planetsKey(ask.country, ask.precursor),
     scope: () => useGameDataStore.getState().version,
     batch: 1,
-    answered: (asks, planets) => landPlanets(asks, { kind: "read", planets }),
-    failed: (asks, message) => landPlanets(asks, { kind: "failed", message }),
+    answered: (asks, planets) => landPlanets(asks, ready(planets)),
+    failed: (asks, message) => landPlanets(asks, failed(message)),
   },
 );
 
@@ -120,6 +123,7 @@ const NO_PLANETS: ReadonlyMap<string, PlanetsRead> = new Map();
 
 export const useEmpirePrecursorStore = create<EmpirePrecursorState>((set, get) => ({
   read: null,
+  unread: null,
   stale: false,
   focus: null,
   giving: null,
@@ -181,7 +185,7 @@ export const useEmpirePrecursorStore = create<EmpirePrecursorState>((set, get) =
   clear() {
     reads.clear();
     planetReads.clear();
-    set({ read: null, stale: false, focus: null, giving: null, planets: NO_PLANETS });
+    set({ read: null, unread: null, stale: false, focus: null, giving: null, planets: NO_PLANETS });
   },
 }));
 
@@ -192,26 +196,27 @@ export const useEmpirePrecursorStore = create<EmpirePrecursorState>((set, get) =
 export function useEmpirePrecursors(wanted = true): EmpirePrecursors | null {
   const read = useEmpirePrecursorStore((s) => s.read);
   const stale = useEmpirePrecursorStore((s) => s.stale);
-  const version = useGameDataStore((s) => s.version);
+  const loaded = useLoadedNow();
   const request = useEmpirePrecursorStore((s) => s.request);
   useEffect(() => {
     if (wanted) request();
-  }, [request, wanted, stale, version]);
+  }, [request, wanted, stale, loaded]);
   return read;
 }
 
 /**
  * The planets precursor `precursor` can go on for country `country`, read when first wanted and
- * again after an edit; null while reading, or with no precursor.
+ * again after an edit; waiting with no precursor.
  */
-export function usePrecursorPlanets(country: number, precursor: string | null): PlanetsRead | null {
+export function usePrecursorPlanets(country: number, precursor: string | null): PlanetsRead {
   const key = precursor === null ? null : planetsKey(country, precursor);
   const planets = useEmpirePrecursorStore((s) => (key === null ? undefined : s.planets.get(key)));
   const requestPlanets = useEmpirePrecursorStore((s) => s.requestPlanets);
+  const loaded = useLoadedNow();
   useEffect(() => {
     if (precursor !== null && planets === undefined) requestPlanets(country, precursor);
-  }, [requestPlanets, country, precursor, planets]);
-  return planets ?? null;
+  }, [requestPlanets, country, precursor, planets, loaded]);
+  return planets ?? WAITING;
 }
 
 /**

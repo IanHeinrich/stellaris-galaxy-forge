@@ -12,8 +12,8 @@ import {
   type SpecialEntry,
 } from "../../lib/specialPicks";
 import { specialStars, systemReach } from "../../lib/multiStar";
+import { valueOf } from "../../lib/read";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { useGeneratorStore } from "../../store/generatorStore";
 import { useT } from "../../store/languageStore";
 import { useCanEdit } from "../../store/fileSessionStore";
 import {
@@ -31,6 +31,7 @@ import { useNamed } from "../useNamed";
 import { useStarNamedSummary } from "../useStarClassLabel";
 import "./specialPicker.css";
 import { listed } from "../../lib/text";
+import { ReadLine } from "../ReadLine";
 
 const DIAGRAM_PX = 160;
 const DIAGRAM_STAR_PX = 32;
@@ -48,7 +49,7 @@ function SpecialStars({ entry }: { entry: SpecialEntry }) {
           diagram.stars.length,
         );
   const named = useNamed(stars);
-  const reach = useGeneratorStore((s) => systemReach(s.arrangements));
+  const reach = useGameDataStore((s) => systemReach(valueOf(s.arrangements)));
   if (diagram === undefined || stars.length === 0) return null;
   return (
     <div className="sp-diagram">
@@ -275,7 +276,8 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
   const place = useSpecialPickerStore((s) => s.place);
   const shuffle = useSpecialPickerStore((s) => s.shuffle);
   const roll = useSpecialPickerStore((s) => s.roll);
-  const read = useSpecialPickerStore((s) => s.entries !== null);
+  const read = useSpecialPickerStore((s) => s.entries);
+  const readEntries = useSpecialPickerStore((s) => s.readEntries);
   const how: LayoutAdd["kind"] = useCanEdit("create_systems") ? "script" : "built";
   const refusal = useAddSystemPreview(at.x, at.y);
 
@@ -327,7 +329,15 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
           return row === undefined ? null : <Row entry={row} how={how} />;
         },
       }}
-      waiting={read ? undefined : t("fields.special_picker.reading")}
+      unread={
+        read.kind !== "ready" && (
+          <ReadLine
+            read={read}
+            waiting={t("fields.special_picker.reading")}
+            onRetry={readEntries}
+          />
+        )
+      }
       highlighted={highlighted}
       onHighlight={highlight}
       onChoose={choose}

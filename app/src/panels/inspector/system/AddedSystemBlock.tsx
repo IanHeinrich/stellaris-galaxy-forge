@@ -11,7 +11,7 @@ import { DELETE_SYSTEM } from "../../../lib/details/systemRemoval";
 import { arrangementOf, fitSlots, shapeName } from "../../../lib/multiStar";
 import { nodeName } from "../../../lib/names";
 import { useCanEdit } from "../../../store/fileSessionStore";
-import { useGameDataStore } from "../../../store/gameDataStore";
+import { useGameDataStore, useLoadedNow } from "../../../store/gameDataStore";
 import { useT } from "../../../store/languageStore";
 import { specialFor, starsKey, useGeneratorStore } from "../../../store/generatorStore";
 import { removeSystems } from "../../../store/removalEdits";
@@ -24,6 +24,7 @@ import { MapIconPicker, StarSlot } from "../../StarPickers";
 import { useShortStarItems } from "../../starPicker/useMoreStars";
 import type { StarOffer } from "../../../store/starPickerStore";
 import { rebuildSystem, renameAddedSystem, rerollSystem } from "../../../store/systemAddEdits";
+import { ReadNote } from "../../ReadLine";
 
 /** The added system's star is any the generator rolls. */
 const ROLLED: StarOffer = { kind: "rolled" };
@@ -70,9 +71,9 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
   const deletesHeld = useCanEdit("delete_systems");
   const views = useGameDataStore((s) => s.starClasses);
   const names = useGameDataStore((s) => s.names);
-  const { gameData, picks, stars: classes } = useGeneratorData();
+  const { gameData, picks, stars: classes, ...generator } = useGeneratorData();
   const special = specialFor(picks, system.initializer)?.label;
-  const { arrangements, starTypes } = useStarData();
+  const { arrangements, starTypes, ...starData } = useStarData();
   const { stars, arrangement, planets } = useAddedStars(system, arrangements);
   const filed = useGeneratorStore((s) => s.filed);
   const built = arrangement !== null && stars.length === arrangement.stars ? arrangement : null;
@@ -80,9 +81,10 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
   const automatic = known?.kind === "filed" ? known.starClass : undefined;
   const override =
     automatic !== undefined && system.star_class !== automatic ? system.star_class : null;
+  const loaded = useLoadedNow();
   useEffect(() => {
     if (built) useGeneratorStore.getState().fileStars(stars);
-  }, [built, stars]);
+  }, [built, stars, loaded]);
   const reason = gameData ? undefined : t(NEEDS_GAME_DATA);
   // A change keeps a chosen map icon, which tells only once the automatic class is known.
   const builtReason =
@@ -154,6 +156,8 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
           onCommit={(name) => void renameAddedSystem(system.id, name)}
         />
       </EditRow>
+      <ReadNote read={generator.read} onRetry={generator.retry} />
+      <ReadNote read={starData.read} onRetry={starData.retry} />
       {offersArrangement && arrangements !== null && arrangements.length > 0 && (
         <EditRow label={t("system.added.arrangement")}>
           <PickerField
