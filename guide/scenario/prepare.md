@@ -98,7 +98,7 @@ custom map gets no fallen empires without Paint a Galaxy.
 
 Galaxy Forge draws New random positions and New random zones. The map
 rings each new starting position and each new fallen empire zone,
-and a legend at its bottom left counts them. Click Reroll to draw them
+and a legend at its bottom right counts them. Click Reroll to draw them
 again.
 
 ## Keep leviathans, marauders and L-Gates away from starting positions

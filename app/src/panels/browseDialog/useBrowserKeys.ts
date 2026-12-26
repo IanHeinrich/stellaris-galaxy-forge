@@ -11,39 +11,50 @@ export interface BrowserKeys<K extends string> {
   keys: readonly K[];
   highlighted: K | null;
   onHighlight(key: K): void;
-  /** Enter picks the highlighted row, and Shift+Enter picks it and keeps the browser open. */
-  onChoose(keepOpen: boolean): void;
+  /**
+   * Enter picks the highlighted row, and Shift+Enter picks it and keeps the browser open; `repeat`
+   * for a held key's repeats.
+   */
+  onChoose(keepOpen: boolean, repeat: boolean): void;
+  /** Left and Right step between the highlighted row's buttons, except in a search being typed. */
+  onStep?(by: 1 | -1): void;
   /** Ctrl+D on the highlighted row, where the browser keeps pins. */
   onPin?(key: K): void;
 }
 
-/** Whether `target` is a checkbox, which leaves the list its keys: only Space is its own. */
-function isCheckbox(target: EventTarget): boolean {
-  return (target as Partial<HTMLInputElement>).type === "checkbox";
+/**
+ * Whether a field leaves the list `key`: a checkbox every key, as only Space is its own, and a
+ * radio button Enter, as the arrows are its own too.
+ */
+function leavesKey(target: EventTarget, key: string): boolean {
+  const { type } = target as Partial<HTMLInputElement>;
+  return type === "checkbox" || (type === "radio" && key === ENTER);
 }
 
-/** Whether `target` is in the row of actions, whose buttons take Enter themselves. */
-function inFoot(target: EventTarget): boolean {
-  return Boolean((target as Partial<Element>).closest?.(".browse-foot"));
+/** Whether `target` is a button that takes Enter itself, as all do but the list's and the groups'. */
+function pressesOnEnter(target: EventTarget): boolean {
+  const button = (target as Partial<Element>).closest?.("button");
+  return Boolean(button) && button?.closest(".browse-tree, .browse-list") === null;
 }
 
 /**
  * The keyboard of a browser dialog: the arrows, Home, End, PgUp and PgDn move the highlight, Enter
- * picks and Ctrl+D pins. The search field keeps Home and End, any other field but a checkbox all
- * its keys, and a button of the foot Enter.
+ * picks and Ctrl+D pins. The search field keeps Home and End, any other field its keys, less what
+ * `leavesKey` says, and a button outside the list and the groups Enter.
  */
 export function useBrowserKeys<K extends string>({
   keys,
   highlighted,
   onHighlight,
   onChoose,
+  onStep,
   onPin,
 }: BrowserKeys<K>) {
   const search = useRef<HTMLInputElement>(null);
 
   const onKeyDown = (e: KeyboardEvent) => {
     const fromSearch = e.target === search.current;
-    if (!fromSearch && isEditableTarget(e.target) && !isCheckbox(e.target)) return;
+    if (!fromSearch && isEditableTarget(e.target) && !leavesKey(e.target, e.key)) return;
     if (e.ctrlKey || e.metaKey) {
       if (e.key.toLowerCase() !== "d") return;
       e.preventDefault();
@@ -51,9 +62,15 @@ export function useBrowserKeys<K extends string>({
       return;
     }
     if (e.key === ENTER) {
-      if (!fromSearch && inFoot(e.target)) return;
+      if (!fromSearch && pressesOnEnter(e.target)) return;
       e.preventDefault();
-      onChoose(e.shiftKey);
+      onChoose(e.shiftKey, e.repeat);
+      return;
+    }
+    if (onStep !== undefined && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      if (fromSearch && search.current?.value) return;
+      e.preventDefault();
+      onStep(e.key === "ArrowLeft" ? -1 : 1);
       return;
     }
     if (fromSearch && (e.key === "Home" || e.key === "End")) return;

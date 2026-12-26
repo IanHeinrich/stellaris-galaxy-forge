@@ -22,6 +22,7 @@ import { heldRead } from "./heldRead";
 import { placePoint, type PlacePoint } from "./placePoint";
 import { latest } from "../reads";
 import { useTextMemo } from "../app/languageStore";
+import { hasGameData, loadedNow, useGameDataStore } from "../gameDataStore";
 import { addSpecialClusterAt, addSpecialSystemAt } from "../editor/systemAddEdits";
 
 /** The Special picker, whose `highlighted` is a row's `specialKey`. */
@@ -47,6 +48,11 @@ export interface SpecialPickerState extends BrowseState {
   close(): void;
   /** Reads the rows again after a read that failed. */
   readEntries(): void;
+  /**
+   * The game data changed: an open picker reads its rows again, the old ones and the row picked
+   * staying meanwhile, and closes where there is none left to read.
+   */
+  noteGameData(): void;
   setExtras(extras: boolean): void;
   setJoin(join: boolean): void;
   /** Rolls the highlighted cluster's places again from a new seed. */
@@ -92,7 +98,7 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
 
   /** Reads the rows the open document offers, then rolls a cluster left highlighted. */
   async function readEntries() {
-    await entries.read("");
+    await entries.read(loadedNow(), true);
     void rollCluster();
   }
 
@@ -158,6 +164,12 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
 
     readEntries() {
       void readEntries();
+    },
+
+    noteGameData() {
+      if (get().point === null) return;
+      if (hasGameData(useGameDataStore.getState())) void readEntries();
+      else get().close();
     },
 
     setExtras(extras) {

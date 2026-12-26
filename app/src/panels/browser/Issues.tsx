@@ -7,7 +7,7 @@ import {
   type AppIssue,
   type AppIssueCode,
 } from "../../lib/issues";
-import { issueCopy, issueGroups, issueTitle } from "../../store/browserRows";
+import { issueCopy, issueGroups, issueRowText, issueTitle } from "../../store/browserRows";
 import { useEditorStore } from "../../store/editorStore";
 import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
@@ -164,8 +164,6 @@ export function Issues() {
       )}
       {issueGroups(shown, nameOf).map((group) => {
         const copy = issueCopy(group.code);
-        // Its message names the part, so the row needs no name of the system it is in.
-        const damaged = group.code === "entry_skipped";
         const atCentre = group.rows.some(({ issue }) => isPositionDamaged(issue));
         return (
           <Group
@@ -188,15 +186,17 @@ export function Issues() {
             open={!collapse.collapsed(group.code)}
             onToggle={() => collapse.toggle(group.code)}
           >
-            {group.rows.map(({ issue, systems: named }, i) => {
+            {group.rows.map((row, i) => {
+              const { issue } = row;
+              const { name, detail } = issueRowText(row);
               const here = issue.systems.length > 0;
               return (
                 <Row
                   key={`${group.code}-${i}`}
                   lead={group.mixed ? <SeverityDot severity={issue.severity} /> : undefined}
-                  name={here && !damaged ? named : issueMessage(issue)}
+                  name={name}
                   title={issueMessage(issue)}
-                  subline={here && !damaged && copy.detail ? issueMessage(issue) : undefined}
+                  subline={detail}
                   stacked
                   onName={here ? () => void go(issue) : null}
                   actions={

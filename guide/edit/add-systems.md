@@ -48,10 +48,10 @@ then has Random quaternary too, and the builder has a four-star
 arrangement. The base game's one four-star system, Stewart's Resolve, is
 under [Special…](#add-a-special-system).
 
-To choose the stars yourself, select "Build one…". A picker opens beside
-the spot.
+To choose the stars yourself, select "Build one…". A window with all
+the choices opens over the map.
 
-![The binary and trinary builder beside the right-clicked spot, with Two distant companions chosen, three star slots, the preview of where each star goes and the map icon the system will show](../images/edit/star-builder.png)
+![The binary and trinary builder, with Two distant companions chosen, three star slots, the preview of where each star goes and the map icon the system will show](../images/edit/star-builder.png)
 
 1. Pick an arrangement. In a close pair or close trio the stars sit near
    the middle. A distant companion is a star far out with planets of its

@@ -63,11 +63,14 @@ export function deleteQuestion(
 
 /** What goes with the body `page` shows, as a sentence. */
 function goes(page: PlanetPage, moon: boolean, colonisedMoons: number): string {
+  const onlyMoon = colonisedMoons === 1 && page.moons.length === 1;
   if (page.colony === null) {
+    if (onlyMoon) return t("details.removal.goes.only_moon_colony");
     if (colonisedMoons > 0) return t("details.removal.goes.moon_colonies", { n: colonisedMoons });
     return t(moon ? "details.removal.goes.moon" : "details.removal.goes.planet");
   }
   const parts = colonyParts(page);
+  if (onlyMoon) return t("details.removal.goes.colony_and_only_moon", { parts });
   return colonisedMoons === 0
     ? t("details.removal.goes.colony", { parts })
     : t("details.removal.goes.colony_and_moons", { parts, n: colonisedMoons });

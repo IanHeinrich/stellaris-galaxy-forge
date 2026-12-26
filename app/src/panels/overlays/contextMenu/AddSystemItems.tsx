@@ -98,7 +98,6 @@ function RandomStarsRow({ x, y, count }: { x: number; y: number; count: StarCoun
 /** What Multi-star system offers: a random system of each star count, and the builder. */
 export function MultiStarRows({ x, y }: { x: number; y: number }) {
   const t = useT();
-  const menu = useMapChromeStore((s) => s.contextMenu);
   const openBuilder = useStarBuilderStore((s) => s.openAt);
   const { arrangements, read, retry } = useStarData();
   return (
@@ -109,14 +108,9 @@ export function MultiStarRows({ x, y }: { x: number; y: number }) {
       {offeredCounts(arrangements).map((count) => (
         <RandomStarsRow key={count} x={x} y={y} count={count} />
       ))}
-      {menu && (
-        <MenuItem
-          className="menu-item context-menu-separated"
-          run={() => openBuilder({ x, y }, { x: menu.x, y: menu.y }, menu.perUnit)}
-        >
-          {t("overlays.menu.build_stars")}
-        </MenuItem>
-      )}
+      <MenuItem className="menu-item context-menu-separated" run={() => openBuilder({ x, y })}>
+        {t("overlays.menu.build_stars")}
+      </MenuItem>
     </>
   );
 }

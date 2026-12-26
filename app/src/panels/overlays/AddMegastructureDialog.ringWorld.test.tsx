@@ -126,7 +126,7 @@ describe("the Add megastructure dialog on a ring world", () => {
       "Clearing deletes 3 planets, 1 moon and 1 belt, and the colony on Lachium I.",
     );
     expect(page.indexOf("Clearing deletes")).toBeLessThan(page.indexOf(">Add Ring World</button>"));
-    expect(page).not.toContain('type="submit" class="primary" disabled=""');
+    expect(page).not.toContain('type="button" class="primary" disabled=""');
   });
 
   it("names the megastructure on a planet clearing deletes", () => {
@@ -150,7 +150,7 @@ describe("the Add megastructure dialog on a ring world", () => {
     );
     expect(page).toMatch(/<input type="radio" disabled="" name="ring-planets"\/>/);
     expect(page).not.toContain("Clearing deletes");
-    expect(page).toContain('type="submit" class="primary" disabled=""');
+    expect(page).toContain('type="button" class="primary" disabled=""');
   });
 
   it("greys out the Ring with the reason the shell refuses its ring world", () => {
@@ -202,7 +202,7 @@ describe("the Add megastructure dialog on a ring world", () => {
     const picksArea = (page: string) => {
       const start = page.indexOf('<div class="ring-world-picks-area');
       expect(start).toBeGreaterThan(-1);
-      return page.slice(start, page.indexOf('<aside class="megastructure-add-preview', start));
+      return page.slice(start, page.indexOf("<span>Where</span>", start));
     };
     const sizeFirst = (page: string) =>
       page.indexOf('class="ring-world-picks"') < page.indexOf('aria-label="Size"') &&
@@ -245,7 +245,7 @@ describe("the Add megastructure dialog on a ring world", () => {
       expect(page).toContain(">Add Ring World Site</button>");
       const area = picksArea(page);
       expect(area).toContain("ring-world-picks-refused");
-      expect(area).toContain(`<p class="megastructure-add-refusal">${refused}</p>`);
+      expect(area).toContain(`<p class="add-refusal">${refused}</p>`);
       expect(area).toContain(t(OTHER_SIZE));
       expect(area).not.toContain("ring-world-quadrants");
       expect(page).not.toContain(t(SET_ALL));
@@ -257,7 +257,7 @@ describe("the Add megastructure dialog on a ring world", () => {
       expect(picksArea(titanic)).toContain("ring-world-quadrants");
       expect(titanic).toContain(t(SET_ALL));
       expect(sizeFirst(titanic)).toBe(true);
-      expect(titanic).not.toContain('type="submit" class="primary" disabled=""');
+      expect(titanic).not.toContain('type="button" class="primary" disabled=""');
     });
   });
 });

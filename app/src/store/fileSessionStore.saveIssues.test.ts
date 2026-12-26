@@ -55,6 +55,12 @@ describe("issues a save stops on", () => {
     expect(filteredIssues(issues, baseline, filter, code)).toEqual([CAUSED]);
   });
 
+  it("View issues closes the window the player was leaving the file from, which covers the tab", async () => {
+    useLayoutStore.setState({ openDialog: true, scenarioDialog: true });
+    await answering("review", () => session().save());
+    expect(useLayoutStore.getState()).toMatchObject({ openDialog: false, scenarioDialog: false });
+  });
+
   it("View issues shows the tab, flashes the list and pauses the save, leaving the dock preference", async () => {
     useLayoutStore.getState().toggleDock();
     expect(await answering("review", () => session().save())).toBe(1);

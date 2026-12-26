@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState, type KeyboardEvent, type React
 import { SubmenuAim } from "../../../lib/menuAim";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { MenuSide } from "./menuState";
-import { menuItems } from "../../menuKeys";
+import { menuItems, menuKeyDown } from "../../menuKeys";
 import { usePlacedBeside } from "../usePlacedBeside";
 
 /** How far above its entry a submenu's list starts, so its first item lines up with the entry. */
@@ -16,8 +16,8 @@ const OVERLAP_PX = 2;
  * one never opens, and `hint` reads under its label. The list is fixed to the window, so it
  * escapes a scrolling list it sits in. It opens on the side its own menu did, and on the other
  * where that side has no room. The keyboard goes in on Enter, Space or the right arrow, and the
- * left arrow comes back to the entry. Its entry becomes the menu's active row, so a card beside the
- * menu around it hides.
+ * left arrow comes back to the entry; the up and down arrows, Home and End stay in the list. Its
+ * entry becomes the menu's active row, so a card beside the menu around it hides.
  */
 export function Submenu({
   label,
@@ -50,8 +50,11 @@ export function Submenu({
     else focusFirst.current = true;
     aim.openNow();
   };
-  const leaveList = (e: KeyboardEvent) => {
-    if (e.key !== "ArrowLeft") return;
+  const onListKey = (e: KeyboardEvent) => {
+    if (e.key !== "ArrowLeft") {
+      menuKeyDown(list.current, e);
+      return;
+    }
     e.stopPropagation();
     e.preventDefault();
     aim.closeNow();
@@ -132,7 +135,7 @@ export function Submenu({
           className="context-menu context-submenu-list pop-surface"
           role="menu"
           aria-label={label}
-          onKeyDown={leaveList}
+          onKeyDown={onListKey}
           style={place ? { position: "fixed", left: place.left, top: place.top } : undefined}
         >
           <MenuSide value={place?.side ?? side}>{children}</MenuSide>

@@ -14,7 +14,7 @@ import { starClassView } from "../../test/builders";
 import { flush } from "../../test/flush";
 import { resetTextureFetch, textureFetch } from "../../test/textures";
 import { DrawnPositions } from "../drawnPositions";
-import { dead, mapContext, mapNode, textured } from "./fixture";
+import { dead, dragOf, mapContext, mapNode, textured } from "./fixture";
 import { SystemsLayer } from "./SystemsLayer";
 
 const renderer = { generateTexture: () => Texture.EMPTY } as unknown as Renderer;
@@ -67,7 +67,9 @@ describe("the galaxy map's systems layer as textures land", () => {
 
   it("keeps a dragged star's ghost fit to be drawn when the textures are dropped", async () => {
     setTextureDecoder((view) => Promise.resolve(new Texture({ label: view.key })));
-    const layer = new SystemsLayer(renderer, new DrawnPositions());
+    const positions = new DrawnPositions();
+    const layer = new SystemsLayer(renderer, positions);
+    positions.onDrag((change) => layer.onDrawn(change));
     layer.rebuild(
       mapContext([mapNode(1, 0, "S1")], {
         starClasses: new Map([["sc_g", starClassView("sc_g")]]),
@@ -76,8 +78,7 @@ describe("the galaxy map's systems layer as textures land", () => {
     const drawnFrom = () =>
       textured(layer.container).filter(({ texture }) => texture.label === STAR).length;
     await until(() => expect(drawnFrom()).toBe(1));
-    const ghost = { id: 1, x: 20, y: 0 };
-    layer.setDragState({ ghosts: [ghost], byId: new Map([[1, ghost]]), turn: null });
+    positions.setDrag(dragOf({ id: 1, x: 20, y: 0 }));
     expect(drawnFrom()).toBe(2);
 
     clearTextures();

@@ -5,7 +5,7 @@ type React = typeof import("react");
 /**
  * Runs a hook or a component's body through several renders and its effects, which the static
  * renderer does not do. `vi.mock("react", async () => (await import(...)).hostedReact())` puts its
- * `useState`, `useRef` and `useEffect` in place of React's; every other hook stays React's own and
+ * `useState`, `useRef`, `useMemo` and `useEffect` in place of React's; every other hook stays React's own and
  * needs a renderer.
  *
  * State is kept by the order the hooks run in, which a row that comes or goes shifts for all after
@@ -50,13 +50,21 @@ function useRef(initial: unknown) {
   return slot(() => ({ value: { current: initial } })).value;
 }
 
+const unchanged = (deps?: readonly unknown[], before?: readonly unknown[]) =>
+  deps !== undefined &&
+  before?.length === deps.length &&
+  deps.every((dep, i) => Object.is(dep, before[i]));
+
+function useMemo(make: () => unknown, deps?: readonly unknown[]) {
+  const memo = slot(() => ({}));
+  if (!unchanged(deps, memo.deps)) memo.value = make();
+  memo.deps = deps;
+  return memo.value;
+}
+
 function useEffect(run: () => void | (() => void), deps?: readonly unknown[]) {
   const effect = slot(() => ({}));
-  const same =
-    deps !== undefined &&
-    effect.deps?.length === deps.length &&
-    deps.every((dep, i) => Object.is(dep, effect.deps?.[i]));
-  if (same) return;
+  if (unchanged(deps, effect.deps)) return;
   effect.deps = deps ?? [];
   effects.push(() => {
     effect.cleanup?.();
@@ -67,7 +75,7 @@ function useEffect(run: () => void | (() => void), deps?: readonly unknown[]) {
 export async function hostedReact(by: "order" | "place" = "order"): Promise<object> {
   const react = await vi.importActual<React>("react");
   if (by === "place") placeOf = react.useId;
-  return { ...react, useState, useRef, useEffect };
+  return { ...react, useState, useRef, useMemo, useEffect };
 }
 
 export function hookHost<T>(body: () => T): HookHost<T> {

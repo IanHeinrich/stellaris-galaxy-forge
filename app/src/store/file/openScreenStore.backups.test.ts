@@ -18,7 +18,7 @@ import { showFileBackups } from "./openScreenStore";
 import { listed, screen } from "./openScreenStore.fixture";
 import { useRecentsStore } from "./recentsStore";
 import { answers, asked, edit, listen, resetSession, session, wording } from "../sessionFixture";
-import { questions } from "../../test/questions";
+import { askedTitles, questions } from "../../test/questions";
 
 const FILE = campaignSave().path;
 const OTHER = "C:/saves/void/2300.01.01.sav";
@@ -276,7 +276,7 @@ describe("restoring the open file", () => {
     mockedIpc.restoreBackup.mockResolvedValue({ written: true, opened: RESTORED });
   });
 
-  it("warns that the edits go, then shows the restored file with its history started again", async () => {
+  it("asks about the edits, then shows the restored file with its history started again", async () => {
     useEditorStore.setState({ selection: [2, 3] });
     useFileSessionStore.setState({
       savedAt: 1,
@@ -285,7 +285,7 @@ describe("restoring the open file", () => {
     });
     await screen().restore(BACKUP);
 
-    expect(question()).toContain("Your unsaved changes to this file are lost.");
+    expect(askedTitles()).toEqual(["Save your changes to 2206.11.16.sav?"]);
     expect(mockedIpc.restoreBackup.mock.calls[0][2]).toBe(true);
     expect(session()).toMatchObject({
       status: "ready",
@@ -440,7 +440,7 @@ describe("restoring the open file", () => {
     expect(useEditorStore.getState().history).toEqual({ undo: [], redo: [] });
   });
 
-  it("says the edit still being applied is lost, where nothing was unsaved before it", async () => {
+  it("asks about the edit still being applied, where nothing was unsaved before it", async () => {
     useFileSessionStore.setState({ dirty: false });
     const landed = later<EditResult>();
     mockedIpc.applyOp.mockReturnValueOnce(landed.promise);
@@ -448,7 +448,7 @@ describe("restoring the open file", () => {
     const restoring = screen().restore(BACKUP);
     landed.land(editResult());
     await Promise.all([editing, restoring]);
-    expect(question()).toContain("Your unsaved changes to this file are lost.");
+    expect(askedTitles()).toEqual(["Save your changes to 2206.11.16.sav?"]);
     expect(mockedIpc.restoreBackup.mock.calls[0][2]).toBe(true);
   });
 

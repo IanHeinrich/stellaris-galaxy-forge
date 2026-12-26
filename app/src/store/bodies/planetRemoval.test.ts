@@ -48,6 +48,15 @@ describe("the confirms say what goes", () => {
     });
   });
 
+  it("says a colony is on the planet's one moon, or on one of several", () => {
+    const texts = (moons: (typeof MOON)[], colony: boolean) =>
+      deleteQuestion(planetPage({ moons, colony: colony ? colonyPage() : null }), "Terra", false, 1)
+        .text;
+    expect(texts([MOON], true)[0]).toMatch(/ The colony on its moon goes too\.$/);
+    expect(texts([MOON, MOON], true)[0]).toMatch(/ The colony on one of its moons goes too\.$/);
+    expect(texts([MOON, MOON], false)[0]).toMatch(/^The colony on one of its moons goes with it,/);
+  });
+
   it("names the moons, and the colony's pops, buildings, armies and ring", () => {
     const bare = planetPage({ moons: [MOON] });
     expect(deleteQuestion(bare, "Terra", false)).toEqual({
@@ -101,7 +110,7 @@ describe("deleting a planet", () => {
     expect(await deletePlanet(1207, "Terra", false)).toBe(true);
 
     expect(askedTexts()).toEqual([
-      "Delete Terra and its 1 moon? The colony on 1 of its moons goes with it, with its pops, buildings, defence armies and any orbital rings.",
+      "Delete Terra and its 1 moon? The colony on its moon goes with it, with its pops, buildings, defence armies and any orbital rings.",
     ]);
     expect(labels()).toEqual(["Sol"]);
   });
