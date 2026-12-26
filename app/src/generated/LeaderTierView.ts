@@ -3,7 +3,16 @@
 /**
  * How renowned a leader is.
  */
-export type LeaderTierView = { key: string, name: string, tier: number, 
+export type LeaderTierView = { key: string, name: string, 
+/**
+ * The word the game puts before the class of a leader of it, such as `Renowned`; `name`
+ * where it has none.
+ */
+rank: string, 
+/**
+ * The colour the game writes `name` in, as `#rrggbb`; `None` when it has none of its own.
+ */
+color: string | null, tier: number, 
 /**
  * A `leader_tier:` texture key, the bar under the portrait.
  */

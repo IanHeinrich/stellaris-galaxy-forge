@@ -1,6 +1,7 @@
 {
   "flags.block.none": "No flags.",
   "flags.block.title": "Flags",
+  "flags.block.script_title": "Script flags",
   "flags.block.title_count": "Flags · {n}",
   "flags.filter_label": {
     "one": "Filter {n} flag",

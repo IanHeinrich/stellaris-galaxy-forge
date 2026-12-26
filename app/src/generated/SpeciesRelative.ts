@@ -8,4 +8,13 @@ export type SpeciesRelative = { id: number, name: NameTemplate,
 /**
  * Its pops in the whole galaxy.
  */
-pops: number, };
+pops: number, 
+/**
+ * The traits it has and the species its family comes from doesn't, as
+ * [`EmpireSpecies::gained`].
+ */
+gained: Array<string>, 
+/**
+ * The traits the species its family comes from has and it doesn't, as `gained`.
+ */
+lost: Array<string>, };

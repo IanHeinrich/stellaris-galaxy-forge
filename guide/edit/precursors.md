@@ -12,7 +12,7 @@ and move each precursor's region.
 
 1. Open your empire's page. The Empires tab lists it, and so does the
    owner's name at the top of one of your systems.
-2. Under the Name field, find the Precursors block. It lists the
+2. Click Precursors to open that section. Its heading names the
    precursors your empire has, or None.
 3. Open the Add precursor field and pick one. The list has every
    precursor whose region the save has, in its map colour, except those
@@ -85,7 +85,7 @@ block says "No Cybrex systems near your space". To fix that,
 
 ## Other ways to the Precursors block
 
-Each of these opens your empire's page at the Precursors block. None of
+Each of these opens your empire's page at the Precursors section. None of
 them changes anything until you pick or confirm in the block.
 
 - In the Layers menu, with Precursors on, the first line under

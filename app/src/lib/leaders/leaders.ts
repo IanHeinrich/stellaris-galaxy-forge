@@ -5,8 +5,9 @@ import type { LeaderPosting } from "../../generated/LeaderPosting";
 import type { LeaderTierView } from "../../generated/LeaderTierView";
 import type { LeaderView } from "../../generated/LeaderView";
 import type { Op } from "../../generated/Op";
-import { t, type MessageKey } from "../i18n";
+import { formatLocale, t, type MessageKey } from "../i18n";
 import { displayTemplate, leaderName, readableKey } from "../names";
+import { listed } from "../text";
 
 /** The class whose number Stellaris fixes for each empire, so one added or removed is undone. */
 export const ENVOY = "envoy";
@@ -17,6 +18,8 @@ export interface LeaderData {
   ready: boolean;
   classes: ReadonlyMap<string, LeaderClassView>;
   seats: ReadonlyMap<string, CouncilPositionView>;
+  /** Every tier a leader can be of, a new one's first. */
+  tiers: readonly LeaderTierView[];
 }
 
 export function isEnvoy(leader: Pick<LeaderView, "class">): boolean {
@@ -30,6 +33,35 @@ export function classWords(key: string, classes: ReadonlyMap<string, LeaderClass
 
 export function leaderClassName(leader: LeaderView, { classes }: LeaderData): string {
   return classWords(leader.class, classes);
+}
+
+/** The tier of a leader above a new one's; `null` for any other, and for one the game data lacks. */
+export function leaderRank(
+  leader: Pick<LeaderView, "tier">,
+  { tiers }: Pick<LeaderData, "tiers">,
+): LeaderTierView | null {
+  const at = tiers.findIndex((tier) => tier.key === leader.tier);
+  return at > 0 ? tiers[at] : null;
+}
+
+/** A leader's class with their rank, as "Renowned Scientist", or their class alone. */
+export function rankedClass(leader: LeaderView, data: LeaderData): string {
+  const name = leaderClassName(leader, data);
+  const rank = leaderRank(leader, data);
+  return rank === null ? name : t("entity.leader.ranked_class", { rank: rank.rank, class: name });
+}
+
+/** How many of `leaders` are of each rank, the highest first; `null` where none has one. */
+export function rankCounts(leaders: readonly LeaderView[], data: LeaderData): string | null {
+  const ranks = leaders.flatMap((leader) => leaderRank(leader, data) ?? []);
+  const counts = data.tiers
+    .map((tier) => ({ tier, n: ranks.filter((rank) => rank === tier).length }))
+    .filter(({ n }) => n > 0)
+    .reverse()
+    .map(({ tier, n }) =>
+      t("entity.leaders.of_rank", { n, rank: tier.rank.toLocaleLowerCase(formatLocale()) }),
+    );
+  return counts.length === 0 ? null : listed(counts, "and");
 }
 
 /** The office a leader holds, ruler before heir before a council seat; `null` for none. */
@@ -93,7 +125,7 @@ export function matchingLeaders(
   const needle = query.trim().toLowerCase();
   if (needle === "") return leaders;
   return leaders.filter((leader) =>
-    [leaderName(leader), leaderClassName(leader, data), leaderRole(leader, data)].some((text) =>
+    [leaderName(leader), rankedClass(leader, data), leaderRole(leader, data)].some((text) =>
       text.toLowerCase().includes(needle),
     ),
   );
@@ -109,15 +141,6 @@ export function leaderBackdrop(leader: LeaderView, { classes }: LeaderData): str
   const flagged = view.flag_backgrounds.find(({ flag }) => leader.flags.includes(flag));
   if (flagged !== undefined) return flagged.background;
   return (leader.ruler ? view.ruler_background : null) ?? view.background;
-}
-
-/** A leader's tier, and whether it is above the first of `tiers`, a new leader's. */
-export function leaderTier(
-  leader: LeaderView,
-  tiers: readonly LeaderTierView[],
-): { view: LeaderTierView; raised: boolean } | null {
-  const at = tiers.findIndex((tier) => tier.key === leader.tier);
-  return at < 0 ? null : { view: tiers[at], raised: at > 0 };
 }
 
 /** The op that renames a leader; `null` for no name, or the one they have. */

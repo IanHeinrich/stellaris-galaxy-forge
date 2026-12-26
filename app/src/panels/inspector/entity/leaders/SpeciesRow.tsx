@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import type { NameTemplate } from "../../../../generated/NameTemplate";
 import { capabilityFor } from "../../../../lib/entities";
 import { speciesName } from "../../../../lib/names";
 import { useT } from "../../../../store/app/languageStore";
+import { Twisty } from "../../../Twisty";
 import { DrillLink, DrillRow } from "../../parts";
 import { useOpenEntity } from "../useEntity";
 
@@ -16,34 +18,45 @@ function SpeciesId({ id }: { id: number }) {
   return <span className="muted mono">#{id}</span>;
 }
 
-/** Whoever has pops, and how many, opening their page; `line` stands under the name. */
+/**
+ * Whoever has pops, and how many; `line` stands under the name. The row opens their page, or with
+ * `expanded` the rows under it.
+ */
 export function PopsRow({
   name,
   id,
+  art,
   line,
   pops,
   opens,
+  expanded,
   title,
   onOpen,
 }: {
   name: string;
   /** Shown beside a name that others in the list have. */
   id?: number;
-  line?: string;
+  /** Their portrait, in a list that has them. */
+  art?: ReactNode;
+  line?: ReactNode;
   pops: string;
-  opens: "country" | "species";
-  title: string;
+  opens?: "country" | "species";
+  expanded?: boolean;
+  title?: string;
   onOpen(): void;
 }) {
   return (
     <DrillRow
-      className="ins-prow ins-pops"
-      requires={capabilityFor(opens)}
+      className={art === undefined ? "ins-prow ins-pops" : "ins-prow faced"}
+      requires={opens && capabilityFor(opens)}
+      expanded={expanded}
       title={title}
       onOpen={onOpen}
     >
+      {art !== undefined && <span className="row-face">{art}</span>}
       <span>
         <span className="l1">
+          {expanded !== undefined && <Twisty open={expanded} />}
           <span className="ins-leader-name" title={name}>
             {name}
           </span>
@@ -59,13 +72,15 @@ export function PopsRow({
 /** A species and its pops, opening its page. */
 export function SpeciesRow({
   species,
-  shared,
+  numbered = false,
+  art,
   line,
 }: {
   species: ListedSpecies;
-  /** The names that need an id beside them. */
-  shared: ReadonlySet<string>;
-  line?: string;
+  /** Its id stands beside its name, which others in the list have. */
+  numbered?: boolean;
+  art?: ReactNode;
+  line?: ReactNode;
 }) {
   const t = useT();
   const opener = useOpenEntity();
@@ -73,7 +88,8 @@ export function SpeciesRow({
   return (
     <PopsRow
       name={name}
-      id={shared.has(name) ? species.id : undefined}
+      id={numbered ? species.id : undefined}
+      art={art}
       line={line}
       pops={t("counts.pop", { n: species.pops })}
       opens="species"

@@ -53,7 +53,7 @@ You can't hide a system again, except with Undo.
 
 ## Survey or reveal the whole galaxy
 
-The Map knowledge block on an [empire's page](empires.md) shows how many
+The Map knowledge section of an [empire's page](empires.md) shows how many
 systems the empire knows and how many bodies it has surveyed.
 
 - Click Survey every body to survey every planet, moon and star in the

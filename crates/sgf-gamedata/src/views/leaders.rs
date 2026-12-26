@@ -91,6 +91,11 @@ pub struct LeaderTraitView {
 pub struct LeaderTierView {
     pub key: String,
     pub name: String,
+    /// The word the game puts before the class of a leader of it, such as `Renowned`; `name`
+    /// where it has none.
+    pub rank: String,
+    /// The colour the game writes `name` in, as `#rrggbb`; `None` when it has none of its own.
+    pub color: Option<String>,
     pub tier: u32,
     /// A `leader_tier:` texture key, the bar under the portrait.
     pub bar: Option<String>,
@@ -253,13 +258,19 @@ impl GameData {
         };
         let view = |def: &LeaderTierDef| {
             let word = def.key.strip_prefix("leader_tier_").unwrap_or(&def.key);
-            let title = format!("CLASS_TIER_{}", word.to_ascii_uppercase());
+            let upper = word.to_ascii_uppercase();
+            let title = format!("CLASS_TIER_{upper}");
+            let name = self.loc.name(&title);
+            let name = name.unwrap_or_else(|| self.loc.name_or_readable(word));
+            let rank = self.loc.name(&format!("CLASS_PREFIX_{upper}"));
+            let written = self.loc.rich(&title);
             LeaderTierView {
                 key: def.key.clone(),
-                name: self
-                    .loc
-                    .name(&title)
-                    .unwrap_or_else(|| self.loc.name_or_readable(word)),
+                rank: rank.unwrap_or_else(|| name.clone()),
+                name,
+                color: written
+                    .and_then(|text| self.text_colors.first_in(&text))
+                    .map(super::hex),
                 tier: def.tier,
                 bar: TextureKey::leader_tier(def.texture.as_deref().unwrap_or("none"))
                     .filter(|key| key.exists(&self.layout))

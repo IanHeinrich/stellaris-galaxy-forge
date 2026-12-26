@@ -141,6 +141,8 @@
   {"q": "government", "expect": "edit/empires#government-ethics-and-civics"},
   {"q": "inactive civic", "expect": "edit/empires#government-ethics-and-civics"},
   {"q": "reform", "expect": "edit/empires#government-ethics-and-civics"},
+  {"q": "renowned leader", "expect": "edit/empires#leaders"},
+  {"q": "subspecies traits", "expect": "edit/empires#species-traits"},
   {"q": "leader portrait", "expect": "edit/empires#leaders"},
   {"q": "add leader", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},
   {"q": "hire leader", "expect": "edit/empires#hire-add-dismiss-or-move-a-leader"},

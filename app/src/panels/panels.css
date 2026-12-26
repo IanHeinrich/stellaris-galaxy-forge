@@ -356,10 +356,39 @@
   gap: 6px;
 }
 
-/* A block whose labels are the game's own names: the labels take the room and the fields, a number
-   each, a set width. */
-.edit-block.long-labels > .edit-grid {
-  grid-template-columns: minmax(0, 1fr) 100px;
+/* Amounts by the game's own names, two side by side where there is room: the names take what the
+   fields leave, and are cut short. */
+.edit-grid.amounts {
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr) 62px);
+  gap: 4px 6px;
+}
+
+.amounts > .edit-label > .label-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amounts > .edit-label.led {
+  gap: 4px;
+}
+
+.amounts > .edit-label.led .gi {
+  width: 16px;
+}
+
+/* The pencil's room goes to the number, which can have seven digits. */
+.amounts .edit-field-icon {
+  display: none;
+}
+
+.amounts .edit-text {
+  padding: 0 3px;
+}
+
+/* The field stands closer to its own name than to the next one. */
+.amounts > .edit-cell {
+  margin-right: 4px;
 }
 
 /* Wide enough for the letters that stand in for a missing icon, so the labels line up either way. */

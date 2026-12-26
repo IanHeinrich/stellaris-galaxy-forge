@@ -1,61 +1,18 @@
 import { useMemo } from "react";
 import type { LeaderView } from "../../../../generated/LeaderView";
-import { capabilityFor } from "../../../../lib/entities";
-import {
-  isEnvoy,
-  leaderRole,
-  leaderStanding,
-  matchingLeaders,
-  type LeaderData,
-} from "../../../../lib/leaders/leaders";
-import { leaderName } from "../../../../lib/names";
+import { isEnvoy, matchingLeaders, rankCounts } from "../../../../lib/leaders/leaders";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { leaderEntry, useInspectorStore } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/app/languageStore";
 import type { LeaderTarget } from "../../../../store/leaders/leaderPickerStore";
 import { useOpCheckStore } from "../../../../store/app/opCheckStore";
-import { EditBlock } from "../../../EditField";
-import { Icon } from "../../../parts";
+import { FoldBlock } from "../../FoldBlock";
 import { InspectorList, TALL_LIST_LIMIT } from "../../InspectorList";
-import { DrillRow } from "../../parts";
 import { PageBlock } from "../PageBlock";
 import { LEADER_PICKER } from "./LeaderPicker";
+import { LeaderRow } from "./LeaderRow";
 import { EntityPicker } from "../picker/EntityPicker";
 import { useLeaderData } from "./useLeaderData";
-
-function LeaderRow({
-  country,
-  leader,
-  order,
-  data,
-}: {
-  country: number;
-  leader: LeaderView;
-  /** The ids of every leader the block lists, for the page's arrows to step through. */
-  order: readonly number[];
-  data: LeaderData;
-}) {
-  const open = useInspectorStore((s) => s.open);
-  const icon = data.classes.get(leader.class)?.icon ?? null;
-  const name = leaderName(leader);
-  return (
-    <DrillRow
-      requires={capabilityFor("leader")}
-      onOpen={() => open({ ...leaderEntry(country, leader.id, name), order })}
-    >
-      <Icon className="ins-emblem" keys={icon === null ? [] : [icon]} />
-      <span>
-        <span className="l1">
-          <span className="ins-leader-name" title={name}>
-            {name}
-          </span>
-        </span>
-        <span className="l2">{leaderRole(leader, data)}</span>
-      </span>
-      <span className="ins-leader-level">{leaderStanding(leader)}</span>
-    </DrillRow>
-  );
-}
 
 /** The Add leader button and its picker. */
 function AddLeader({ country }: { country: number }) {
@@ -70,10 +27,14 @@ function AddLeader({ country }: { country: number }) {
 function Leaders({ country, leaders }: { country: number; leaders: readonly LeaderView[] }) {
   const t = useT();
   const data = useLeaderData();
+  const open = useInspectorStore((s) => s.open);
   const editable = useCanEdit("leader_roster");
   const order = leaders.map((leader) => leader.id);
   return (
-    <EditBlock title={t("entity.leaders.title", { count: String(leaders.length) })}>
+    <FoldBlock
+      id="country.leaders"
+      title={t("entity.leaders.title", { count: String(leaders.length) })}
+    >
       <div className="edit-wide">
         <InspectorList
           id="country.leaders"
@@ -87,12 +48,17 @@ function Leaders({ country, leaders }: { country: number; leaders: readonly Lead
           }}
           groups={[{ id: "envoys", title: t("entity.leaders.envoys"), folded: true, has: isEnvoy }]}
           row={(leader) => (
-            <LeaderRow country={country} leader={leader} order={order} data={data} />
+            <LeaderRow
+              leader={leader}
+              data={data}
+              onOpen={(name) => open({ ...leaderEntry(country, leader.id, name), order })}
+            />
           )}
+          hidden={(rest) => rankCounts(rest, data)}
           add={editable && <AddLeader country={country} />}
         />
       </div>
-    </EditBlock>
+    </FoldBlock>
   );
 }
 

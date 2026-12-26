@@ -96,8 +96,8 @@ describe("an empire's stored resources", () => {
   it("lists the usual resources the install defines after the name, 0 where it has none", async () => {
     const html = await pageWith(HELD);
 
-    expect(html.indexOf("Empire name")).toBeLessThan(html.indexOf("Stored resources"));
-    expect(html.indexOf("Stored resources")).toBeLessThan(html.indexOf('aria-label="Flag"'));
+    expect(html.indexOf("Edit name")).toBeLessThan(html.indexOf("Stored resources"));
+    expect(html.indexOf("Stored resources")).toBeLessThan(html.indexOf("Script flags"));
     expect(field("Energy Credits")).toMatchObject({ value: 1073 });
     expect(field("Minerals")).toMatchObject({ value: 0 });
     expect(field("Unity").value).toBe(0);

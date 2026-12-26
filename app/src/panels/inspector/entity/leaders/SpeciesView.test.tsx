@@ -162,7 +162,7 @@ describe("a species' page", () => {
     ]);
   });
 
-  it("links the empires with its pops and the versions that have any, by id where names repeat", async () => {
+  it("links the empires with its pops and the versions that have any, each with its difference", async () => {
     const html = await pageOf({
       name: literal("Korinth"),
       pops: 30,
@@ -171,15 +171,22 @@ describe("a species' page", () => {
         { country: 2, pops: 10 },
       ],
       relatives: [
-        { id: 265, name: literal("Korinth"), pops: 32593 },
-        { id: 469, name: literal("Korinth Mutatis"), pops: 4 },
-        { id: 470, name: literal("Korinth Extinct"), pops: 0 },
+        { id: 265, name: literal("Korinth"), pops: 32593, gained: [], lost: [] },
+        {
+          id: 469,
+          name: literal("Korinth Mutatis"),
+          pops: 4,
+          gained: ["trait_rapid_breeders"],
+          lost: ["trait_slow_breeders"],
+        },
+        { id: 470, name: literal("Korinth Extinct"), pops: 0, gained: [], lost: [] },
       ],
     });
     expect(shown(html)).toContain(
       "Changes apply in all 2 empires with this species. " +
         "Pops by empire Test Empire 1,200 Zenak Core 10 " +
-        "Other versions of Korinth Korinth #265 32,593 pops Korinth Mutatis 4 pops",
+        "Other versions of Korinth Korinth Same traits as the base species 32,593 pops " +
+        "Korinth Mutatis +Rapid Breeders −Slow Breeders 4 pops",
     );
     expect(html).not.toContain("Extinct");
     const rows = (title: string) =>
@@ -194,6 +201,25 @@ describe("a species' page", () => {
       { kind: "species", id: 469 },
       { kind: "country", id: 2 },
     ]);
+  });
+
+  it("marks the species its family comes from, and doesn't guess at a difference without it", async () => {
+    const version = (id: number) => ({
+      id,
+      name: literal("Korinth"),
+      pops: 9,
+      gained: [],
+      lost: [],
+    });
+    const versions = async (relatives: SpeciesView["relatives"]) =>
+      shown(await pageOf({ name: literal("Korinth"), base: 2, relatives })).split(
+        "versions of ",
+      )[1];
+    expect(await versions([version(2), version(7)])).toContain(
+      "Korinth Korinth Base species 9 pops Korinth Same traits as the base species 9 pops",
+    );
+    const unread = await versions([version(7), version(8)]);
+    expect(unread).toContain("Korinth ▾ Korinth 2 subspecies 18 pops Korinth #7 9 pops");
   });
 
   it("says nothing of other empires for a species of one", async () => {

@@ -20,6 +20,7 @@ const LOC: &str = "\u{feff}l_english:
  councilor_empty:0 \"\"
  civic_plain:0 \"Plain Civic\"
  CLASS_TIER_RENOWNED:0 \"§rRenowned Paragon§!\"
+ CLASS_PREFIX_RENOWNED:1 \"§rRenowned \"
 ";
 
 const SPRITES: &str = r#"spriteTypes = {
@@ -39,6 +40,12 @@ const SPRITES: &str = r#"spriteTypes = {
 	spriteType = { name = "GFX_admiral_small" texturefile = "gfx/ground.dds" }
 	spriteType = { name = "GFX_admiral_medium" texturefile = "gfx/medium.dds" }
 	spriteType = { name = "GFX_admiral_large" texturefile = "gfx/ground.dds" }
+}
+bitmapfonts = {
+	textcolors = {
+		R = { 252 86 70 }
+		r = { 163 130 255 }
+	}
 }
 "#;
 
@@ -374,6 +381,8 @@ fn tiers_and_council_seats_carry_the_art_the_install_has() {
     let tier = |key: &str, name: &str, tier, bar: Option<&str>| LeaderTierView {
         key: key.to_owned(),
         name: name.to_owned(),
+        rank: name.to_owned(),
+        color: None,
         tier,
         bar: bar.map(str::to_owned),
         mark: Some(format!("sprite:GFX_leader_rarity_horizontal#{tier}")),
@@ -387,7 +396,11 @@ fn tiers_and_council_seats_carry_the_art_the_install_has() {
                 1,
                 Some("leader_tier:none")
             ),
-            tier("leader_tier_renowned", "Renowned Paragon", 2, None),
+            LeaderTierView {
+                rank: "Renowned".to_owned(),
+                color: Some("#a382ff".to_owned()),
+                ..tier("leader_tier_renowned", "Renowned Paragon", 2, None)
+            },
             LeaderTierView {
                 mark: None,
                 ..tier("leader_tier_mod", "Mod", 4, None)
@@ -496,6 +509,15 @@ fn the_real_install_names_every_class_tier_and_seat_and_draws_its_art() {
 
     let tiers = gd.leader_tier_views();
     assert!(tiers.iter().all(|tier| tier.bar.is_some()), "{tiers:?}");
+    let ranks = tiers.iter().map(|t| (t.rank.as_str(), t.color.as_deref()));
+    assert_eq!(
+        ranks.collect::<Vec<_>>(),
+        [
+            ("Default", None),
+            ("Renowned", Some("#a382ff")),
+            ("Legendary", Some("#b2ec68")),
+        ]
+    );
     let (_cache, textures) = common::temp_textures();
     let marks = tiers.iter().map(|tier| {
         let view = gd.texture(&textures, tier.mark.as_deref().expect("a mark"));

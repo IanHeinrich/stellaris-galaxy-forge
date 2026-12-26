@@ -23,6 +23,7 @@ import { InspectorList } from "../InspectorList";
 import { FLAG_PICKER } from "./FlagPicker";
 import { BreakableName, FlagCard, SelectWithFlag } from "./FlagsBlock";
 import { flagFilter, useFlagTemplates } from "./flagLists";
+import "./flags.css";
 
 /** What a button over several holders of each kind says when it adds or removes the flag. */
 const SPREAD_TITLES: Readonly<Record<FlagHolderKind, { add: MessageKey; remove: MessageKey }>> = {

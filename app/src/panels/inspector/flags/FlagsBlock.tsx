@@ -12,11 +12,13 @@ import { useT } from "../../../store/app/languageStore";
 import { EditBlock, EditNote } from "../../EditField";
 import { EntityPicker } from "../entity/picker/EntityPicker";
 import { RemoveButton } from "../entity/RowParts";
+import { FoldBlock } from "../FoldBlock";
 import { HoverCard } from "../HoverCard";
 import { HoverRow } from "../HoverRow";
 import { InspectorList } from "../InspectorList";
 import { FLAG_PICKER } from "./FlagPicker";
 import { flagFilter, useFlagTemplates } from "./flagLists";
+import "./flags.css";
 
 /** A flag's name, free to break after each underscore rather than inside a word. */
 export function BreakableName({ name }: { name: string }) {
@@ -152,7 +154,7 @@ function FlagLine({
 /**
  * A holder's flags, each with its date or timer, its card and, where the document edits this
  * holder's flags, its ✕ and the Add flag picker. `hidden` leaves out flags another block shows,
- * and `notes` go above the rows.
+ * and `notes` go above the rows. As a `section` of a page of many it starts folded.
  */
 export function FlagsBlock({
   holder,
@@ -160,6 +162,7 @@ export function FlagsBlock({
   system,
   hidden,
   notes,
+  section,
 }: {
   holder: FlagHolder;
   flags: readonly Flag[];
@@ -167,6 +170,8 @@ export function FlagsBlock({
   system: number | null;
   hidden?: (name: string) => boolean;
   notes?: ReactNode;
+  /** What the section is called on its page. */
+  section?: string;
 }) {
   const t = useT();
   const level = flagLevel(holder);
@@ -189,16 +194,11 @@ export function FlagsBlock({
     [key, level, heldNames, system],
   );
   if (!editable && shown.length === 0 && notes === undefined) return null;
-  return (
-    <EditBlock
-      title={
-        shown.length === 0
-          ? t("flags.block.title")
-          : t("flags.block.title_count", { n: shown.length })
-      }
-    >
+  const count = shown.length;
+  const rows = (
+    <>
       {notes}
-      {shown.length === 0 && <EditNote>{t("flags.block.none")}</EditNote>}
+      {count === 0 && <EditNote>{t("flags.block.none")}</EditNote>}
       <div className="flag-list">
         <InspectorList
           id="flags"
@@ -220,6 +220,20 @@ export function FlagsBlock({
           add={editable && <EntityPicker kind={FLAG_PICKER} target={target} />}
         />
       </div>
+    </>
+  );
+  if (section !== undefined) {
+    return (
+      <FoldBlock id={section} title={t("flags.block.script_title")} tail={String(count)} folded>
+        {rows}
+      </FoldBlock>
+    );
+  }
+  return (
+    <EditBlock
+      title={count === 0 ? t("flags.block.title") : t("flags.block.title_count", { n: count })}
+    >
+      {rows}
     </EditBlock>
   );
 }

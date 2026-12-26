@@ -13,5 +13,6 @@ export function useLeaderData(): LeaderData {
   const ready = useGameDataStore(hasGameData);
   const classes = useGameDataStore((s) => s.leaderClasses);
   const seats = useGameDataStore((s) => s.councilPositions);
-  return useMemo(() => ({ ready, classes, seats }), [ready, classes, seats]);
+  const tiers = useGameDataStore((s) => s.leaderTiers);
+  return useMemo(() => ({ ready, classes, seats, tiers }), [ready, classes, seats, tiers]);
 }

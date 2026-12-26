@@ -118,7 +118,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     (
         "app/src/panels/inspector/inspector.css",
         1200,
-        "To be split: the resource and flag styles move beside their components.",
+        "What the pages share; the card and hover card styles can move out.",
     ),
     (
         "app/src/panels/inspector/selection/BodySelectionFields.tsx",
