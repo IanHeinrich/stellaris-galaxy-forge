@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { emptyRefs } from "./drawn";
 
 type React = typeof import("react");
 
@@ -10,7 +11,8 @@ type React = typeof import("react");
  *
  * State is kept by the order the hooks run in, which a row that comes or goes shifts for all after
  * it. `hostedReact("place")` keeps it by each component's place in the tree instead, for a body
- * that renders one.
+ * that renders one. It then gives each ref on an element a stand-in for one, and what is no longer
+ * drawn leaves the screen as React takes it off. A layout effect runs there as any other does.
  */
 export interface HookHost<T> {
   /** Renders again, with the state set since, then runs each effect whose deps changed. */
@@ -25,6 +27,30 @@ interface Slot {
   cleanup?: void | (() => void);
 }
 
+/** Cleans up as React does: whatever an effect returned, but for nothing, is called. */
+function cleanUp(effect: Slot): void {
+  if (effect.cleanup !== undefined) (effect.cleanup as () => void)();
+  effect.cleanup = undefined;
+}
+
+/** An element as a ref holds one. Scrolling answers a promise, as it does in newer browsers. */
+export const elementStandIn = () => ({ scrollIntoView: vi.fn(() => Promise.resolve()) });
+
+/** What every element the refs hold scrolls in. */
+export const scroller = { scrollTop: 0 };
+
+/** Called as the element after one a ref holds is scrolled to. */
+export const scrolledTo = vi.fn(() => Promise.resolve());
+
+/** What each ref holds in place of an element. */
+const refStandIn = {
+  ...elementStandIn(),
+  nextElementSibling: { scrollIntoView: scrolledTo },
+  closest: () => scroller,
+};
+
+/** The slots the last render came by. */
+let used = new Set<Slot>();
 let slots = new Map<string | number, Slot>();
 let at = 0;
 /** Names the hook about to run by its component's place; null where the order names it. */
@@ -35,6 +61,7 @@ function slot(first: () => Slot): Slot {
   const key = placeOf?.() ?? at++;
   const mine = slots.get(key) ?? first();
   slots.set(key, mine);
+  used.add(mine);
   return mine;
 }
 
@@ -67,15 +94,17 @@ function useEffect(run: () => void | (() => void), deps?: readonly unknown[]) {
   if (unchanged(deps, effect.deps)) return;
   effect.deps = deps ?? [];
   effects.push(() => {
-    effect.cleanup?.();
+    cleanUp(effect);
     effect.cleanup = run();
   });
 }
 
 export async function hostedReact(by: "order" | "place" = "order"): Promise<object> {
   const react = await vi.importActual<React>("react");
-  if (by === "place") placeOf = react.useId;
-  return { ...react, useState, useRef, useMemo, useEffect };
+  const hosted = { ...react, useState, useRef, useMemo, useEffect };
+  if (by === "order") return hosted;
+  placeOf = react.useId;
+  return { ...hosted, useLayoutEffect: useEffect };
 }
 
 export function hookHost<T>(body: () => T): HookHost<T> {
@@ -85,12 +114,21 @@ export function hookHost<T>(body: () => T): HookHost<T> {
       slots = mine;
       at = 0;
       effects = [];
+      used = new Set();
       const result = body();
+      if (placeOf !== null) {
+        for (const ref of emptyRefs()) ref.current = refStandIn;
+        for (const [key, gone] of mine) {
+          if (used.has(gone)) continue;
+          cleanUp(gone);
+          mine.delete(key);
+        }
+      }
       for (const run of effects) run();
       return result;
     },
     unmount() {
-      for (const effect of mine.values()) effect.cleanup?.();
+      for (const effect of mine.values()) cleanUp(effect);
     },
   };
 }

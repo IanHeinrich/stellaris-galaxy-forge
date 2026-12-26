@@ -46,8 +46,8 @@ export function ComboRowContent({ item }: { item: ComboItem }) {
 }
 
 /**
- * A choice typed for: the field shows `value`, and focusing it lists `items` in their order,
- * filtered by what is typed. Arrows move, Enter picks, Escape or leaving the field closes it.
+ * A choice typed for: the field shows `value` until something is typed, and focusing it lists
+ * `items` in their order, filtered by what is typed. Arrows move, Enter picks, Escape or leaving the field closes it.
  * Given the focus back as a dialog closes, it stays closed until it is typed in, clicked or an
  * arrow is pressed.
  * `note` is told the highlighted row while the list is open, and shows as the list's last line;
@@ -146,6 +146,7 @@ export function ComboField({
           aria-autocomplete="list"
           disabled={disabled}
           value={query ?? value}
+          placeholder={value}
           onFocus={(e) => {
             if (focusReturning()) e.currentTarget.select();
             else show();

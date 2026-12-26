@@ -18,3 +18,5 @@
 - A megastructure's page shows the names of its owner, planet and system. It
   used to show their numbers.
 - The pictures in a planet's Class list no longer overlap.
+- The System field on a planet's page keeps showing its system while its list
+  is open. It used to go blank until you picked one or left the field.

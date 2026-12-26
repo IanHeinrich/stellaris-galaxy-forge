@@ -25,6 +25,7 @@ import { Empty } from "./parts";
 import { ChildView } from "./entity/ChildView";
 import { INSPECTOR_VIEWS } from "./entity/views";
 import { useEntryName } from "./entryNames";
+import { useKeptScroll } from "./useKeptScroll";
 
 /** The label of each tab, by key. */
 const TAB_LABELS: Record<InspectorTab, MessageKey> = {
@@ -195,6 +196,7 @@ export function Inspector() {
   const tab = useInspectorStore((s) => s.tab);
   const setTab = useInspectorStore((s) => s.setTab);
   const entry = stack[stack.length - 1];
+  const page = useKeptScroll();
   const t = useT();
   const hasContents = useHasContents(entry.ref);
   const siblings = useSiblings(entry);
@@ -236,7 +238,7 @@ export function Inspector() {
 
   if (status !== "ready") return <Empty>{t("inspector.empty.open_a_save")}</Empty>;
   return (
-    <div className="inspector">
+    <div className="inspector" ref={page}>
       <TabStrip tabs={tabs} />
       <div className="ins-body">
         <Breadcrumb siblings={siblings} />

@@ -102,8 +102,9 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
     };
   };
   const { features, blockers } = deposits;
-  const totals = ready ? districtTotals([...features, ...blockers]) : [];
   const blocked = blockers.reduce((n, g) => n + g.count, 0);
+  const groups = [...features, ...blockers];
+  const totals = ready ? districtTotals(groups) : [];
   return (
     <Section
       id="planet.deposits"
@@ -120,8 +121,11 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
         ))}
       <InspectorList
         id="planet.deposits"
-        items={[...features, ...blockers]}
+        items={groups}
         itemKey={groupKey}
+        among={groups.flatMap((group) =>
+          Array.from({ length: group.count }, () => groupKey(group)),
+        )}
         filter={{ pick: byText((g) => [g.view?.name ?? g.kind]) }}
         hidden={hiddenBlockers}
         row={(g) => <DepositRow group={g} station={deposits.station} removal={removal(g)} />}
@@ -134,7 +138,7 @@ export function PlanetDeposits({ read, offers }: PlanetSectionProps) {
       {stated.blockers !== null && <div className="muted ins-hint">{stated.blockers}</div>}
       <PoolLines
         pool={pool}
-        stated={features.length + blockers.length}
+        stated={groups.length}
         noun={noun}
         tail={(picks) => depositPoolTail(picks, views)}
         body={(picks) => <DepositPoolBars picks={picks} picked={picked} />}

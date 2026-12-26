@@ -260,6 +260,7 @@ function DepositsSection({
         id="bodies.deposits"
         items={[...features, ...blockers]}
         itemKey={({ group }) => group.kind}
+        among={bodies.flatMap(({ held }) => held.deposits)}
         filter={{ pick: byText(({ group }) => [group.view?.name ?? group.kind]) }}
         hidden={(rest) => hiddenBlockers(rest.map(({ group }) => ({ ...group, count: 1 })))}
         row={row}
@@ -293,6 +294,7 @@ function ModifiersSection({
         id="bodies.modifiers"
         items={rows}
         itemKey={({ row }) => row.key}
+        among={rows.flatMap(({ row, holders }) => holders.map(() => row.key))}
         filter={{ pick: byText(({ row }) => [row.view?.name ?? row.key]) }}
         row={({ row, holders }) => {
           const lacking = planets.length - holders.length;

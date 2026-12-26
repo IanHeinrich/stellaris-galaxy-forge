@@ -8,7 +8,7 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 import { useInspectorStore } from "../../store/inspectorStore";
 import { drawnButton, forgetDrawn, lastDrawn } from "../../test/drawn";
 import { shown } from "../../test/elements";
-import { hookHost } from "../../test/hookHost";
+import { elementStandIn, hookHost } from "../../test/hookHost";
 import { FilterField } from "../parts";
 import { InspectorList, type ListProps } from "./InspectorList";
 import { useLandedEdits } from "../../store/pages/landedEditsStore";
@@ -35,7 +35,7 @@ function list(props: Partial<ListProps<string>>) {
   };
 }
 
-const BUTTON = { scrollIntoView: vi.fn() };
+const BUTTON = elementStandIn();
 const press = (name: string) =>
   (drawnButton(name).onClick as (e: unknown) => void)({ currentTarget: BUTTON });
 
