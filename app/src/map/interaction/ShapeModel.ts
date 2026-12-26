@@ -81,6 +81,10 @@ export class ShapeModel implements MapModel {
     return this.held !== null;
   }
 
+  dragging(): boolean {
+    return this.held?.started ?? false;
+  }
+
   reset(): void {
     if (this.held?.started) this.intent.endShapeDrag(true);
     this.held = null;

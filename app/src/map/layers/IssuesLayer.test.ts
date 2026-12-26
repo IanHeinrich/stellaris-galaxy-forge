@@ -3,9 +3,8 @@ import { Graphics } from "pixi.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Issue } from "../../generated/Issue";
 import { appIssue, detail } from "../../test/builders";
-import { useMapChromeStore } from "../../store/mapChromeStore";
 import { IssuesLayer, SEVERITY_COLOR } from "./IssuesLayer";
-import { mapContext, mapNode, strokes, viewport } from "./fixture";
+import { mapContext, mapNode, strokes, viewport, tipOf } from "./fixture";
 
 const SOL = mapNode(0, 0, "Sol");
 
@@ -27,9 +26,7 @@ function ringAt(layer: IssuesLayer, x: number): Graphics {
   return ring;
 }
 
-beforeEach(() => {
-  useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
-});
+beforeEach(() => {});
 
 describe("the issues layer", () => {
   it("names the issue's severity, what it is and why it matters, on the ring", () => {
@@ -39,17 +36,13 @@ describe("the issues layer", () => {
     layer.setIssues([ISOLATED]);
     const ring = ringAt(layer, SOL.x);
 
-    ring.emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(ring)).toMatchObject({
       title: "Error",
       lines: [
         "System with no hyperlanes",
         "Nothing links this system to the rest of the galaxy. Fleets can reach it only through a wormhole, a gateway or a jump drive.",
       ],
     });
-
-    ring.emit("pointerout", {} as never);
-    expect(useMapChromeStore.getState().tooltip).toBeNull();
   });
 
   it("rings a system in the colour of its worst issue, whatever order they come in", () => {

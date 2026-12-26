@@ -1,4 +1,14 @@
-import { Container, Graphics, Sprite, BitmapText, Texture, type Renderer } from "pixi.js";
+import {
+  BitmapText,
+  Container,
+  EventBoundary,
+  Graphics,
+  Matrix,
+  type Renderer,
+  Sprite,
+  Texture,
+} from "pixi.js";
+import "pixi.js/events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RenderContext } from "../RenderContext";
 
@@ -29,6 +39,7 @@ import { appIssue, lanesTo, placedNode, systemDetails } from "../../test/builder
 import { recordingCanvas, stubWindowKeys } from "../../test/canvas";
 import { GalaxyScene } from "../GalaxyScene";
 import { drawOps, stubTextMeasurement } from "./fixture";
+import { hoverAnswer } from "./hoverMarks";
 import type { MapLayer } from "./MapLayer";
 
 stubTextMeasurement();
@@ -115,10 +126,14 @@ const renderer = {
 let scene: GalaxyScene | null = null;
 let frames: FrameRequestCallback[] = [];
 
-/** Draws the frame every move since the last one asked for. */
+/** Draws the frame every move since the last one asked for, as the map's controller would. */
 function frame(): void {
   for (const draw of frames.splice(0)) draw(0);
-  scene?.tick();
+  if (!scene) return;
+  scene.tick();
+  const at = scene.cam.worldTransform({ x: 0, y: 0, scaleX: 1, scaleY: 1 });
+  scene.root.position.set(at.x, at.y);
+  scene.root.scale.set(at.scaleX, at.scaleY);
 }
 
 beforeEach(() => {
@@ -151,7 +166,7 @@ interface Case {
   tilt: number;
   /** The layers that draw nothing of a system at this zoom. */
   silent: readonly MapLayerId[];
-  /** The layers with a mark here that says something under the pointer. */
+  /** The layers with a mark here that says something under the pointer, clear of the star. */
   tips: readonly MapLayerId[];
 }
 
@@ -289,6 +304,11 @@ describe("a system dragged on the galaxy map", () => {
       }
       const missing = marking.filter((layer) => layerMarks(layer, to).size === 0);
       expect(missing.map(({ id }) => id).sort()).toEqual(["lanes", ...open_.silent].sort());
+      const strongest = (marks: Marks) => Math.max(0, ...marks.values());
+      const faint = marking.filter(
+        (layer) => strongest(layerMarks(layer, to)) < strongest(before.get(layer.id)!) - 1e-6,
+      );
+      expect(faint.map(({ id }) => id)).toEqual(["lanes"]);
 
       canvas.fire("pointercancel", press.x, press.y);
       frame();
@@ -302,37 +322,156 @@ describe("a system dragged on the galaxy map", () => {
   );
 });
 
-/** Every item under `root` that the pointer can be on. */
-function hoverable(root: Container): Container[] {
-  const own = root.listenerCount("pointerover") > 0 && root.visible ? [root] : [];
-  return [...own, ...root.children.flatMap(hoverable)];
+function itemsUnder(root: Container): Container[] {
+  return [root, ...root.children.flatMap(itemsUnder)];
 }
 
-describe("a mark's tooltip", () => {
+function layerItems({ container, overlay }: MapLayer): Container[] {
+  return [...itemsUnder(container), ...(overlay ? itemsUnder(overlay) : [])];
+}
+
+/** Places tried on a mark, from one edge of its bounds to the other, for one the pointer can rest on. */
+const TRIED = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1];
+
+/** A point of the canvas where `item` is what the pointer finds, and no star is. */
+function pointOn(made: GalaxyScene, item: Container, star: Pt): Pt | null {
+  const boundary = new EventBoundary(made.root);
+  const { minX, minY, maxX, maxY } = item.getLocalBounds();
+  for (const kx of TRIED) {
+    for (const ky of TRIED) {
+      const at = item.toGlobal({ x: minX + kx * (maxX - minX), y: minY + ky * (maxY - minY) });
+      if (Math.hypot(at.x - star.x, at.y - star.y) < 15) continue;
+      if (boundary.hitTest(at.x, at.y) === item) return { x: at.x, y: at.y };
+    }
+  }
+  return null;
+}
+
+type Opened = ReturnType<typeof open>;
+
+/** Something that takes the pointer off a mark at `at`, and what gives it back, if anything does. */
+interface Interruption {
+  start(opened: Opened, at: Pt, layer: MapLayer): void;
+  end?(opened: Opened, at: Pt): void;
+  cursor?: string;
+}
+
+const INTERRUPTIONS: Record<string, Interruption> = {
+  "a drag that starts on it": {
+    start: ({ canvas }, at) => {
+      canvas.fire("pointerdown", at.x, at.y);
+      canvas.fire("pointermove", at.x + 90, at.y + 70);
+      canvas.fire("pointermove", at.x, at.y);
+    },
+    end: ({ canvas }, at) => canvas.fire("pointercancel", at.x, at.y),
+  },
+  "a selection box drawn across it": {
+    start: ({ canvas }, at) => {
+      canvas.fire("pointerdown", 5, 5);
+      canvas.fire("pointermove", 90, 90);
+      canvas.fire("pointermove", at.x, at.y);
+    },
+    end: ({ canvas }, at) => canvas.fire("pointerup", at.x, at.y, { buttons: 0 }),
+  },
+  "a pan with the middle button": {
+    start: ({ canvas }, at) => {
+      canvas.fire("pointerdown", at.x, at.y, { button: 1, buttons: 4 });
+      canvas.fire("pointermove", at.x + 30, at.y, { buttons: 4 });
+      canvas.fire("pointermove", at.x, at.y, { buttons: 4 });
+    },
+    end: ({ canvas }, at) => canvas.fire("pointerup", at.x, at.y, { button: 1, buttons: 0 }),
+    cursor: "grabbing",
+  },
+  "a pan with the keys, the pointer moving on": {
+    start: ({ made, canvas }, at) => {
+      made.panKeys(true);
+      canvas.fire("pointermove", at.x + 1, at.y);
+      canvas.fire("pointermove", at.x, at.y);
+    },
+    end: ({ made }) => made.panKeys(false),
+    cursor: "grabbing",
+  },
+  "its layer turned off": { start: (_opened, _at, layer) => layer.setVisible(false) },
+  "its layer taken away": { start: (_opened, _at, layer) => layer.destroy() },
+  "the camera taking it elsewhere": {
+    start: ({ made }) => {
+      made.cam.panBy(400, 0);
+      frame();
+    },
+  },
+  "another galaxy": { start: () => useGalaxyStore.getState().clear() },
+};
+
+describe("what a layer says under the pointer", () => {
   const tooltip = () => useMapChromeStore.getState().tooltip;
 
-  it.each(CASES)(
-    "goes with the layer it is on, on a $kind at scale $scale leaning $tilt",
-    (open_) => {
-      const seen = new Set<MapLayerId>();
-      const stuck = new Set<MapLayerId>();
-      const count = open(open_).made.layers.flatMap(({ container }) => hoverable(container)).length;
-      for (let i = 0; i < count; i++) {
-        scene?.dispose();
-        const { made } = open(open_);
-        const marks = made.layers.flatMap(({ id, container }) =>
-          hoverable(container).map((item) => ({ id, item })),
-        );
-        const { id, item } = marks[i];
-        item.emit("pointerover", { global: { x: 1, y: 1 } } as never);
-        if (tooltip() === null) continue;
-        seen.add(id);
-        made.dispose();
-        if (tooltip() !== null) stuck.add(id);
-        useMapChromeStore.getState().hideTooltip();
+  beforeEach(() => {
+    // Nothing renders here, so a mark's place is worked out when it is asked for.
+    vi.spyOn(Container.prototype, "worldTransform", "get").mockImplementation(function (
+      this: Container,
+    ) {
+      return this.getGlobalTransform(new Matrix(), false);
+    });
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  /** Opens `open_` and rests the pointer on one mark of `id`, clear of any other layer's. */
+  function restingOn(open_: Case, id: MapLayerId) {
+    scene?.dispose();
+    const opened = open(open_);
+    const { made, canvas, node } = opened;
+    for (const each of made.layers) if (each.id !== id) each.setVisible(false);
+    frame();
+    const layer = made.layers.find((each) => each.id === id)!;
+    const star = made.cam.worldToScreen(node.x, made.drawn.y(node));
+    const says = layerItems(layer).filter((item) => hoverAnswer(item)?.tip());
+    for (const item of says) {
+      const at = pointOn(made, item, star);
+      if (!at) continue;
+      canvas.fire("pointermove", at.x, at.y);
+      return { opened, layer, at, answer: hoverAnswer(item)! };
+    }
+    return null;
+  }
+
+  it.each(CASES)("goes through one place, on a $kind at scale $scale leaning $tilt", (open_) => {
+    const { made } = open(open_);
+    frame();
+    for (const layer of made.layers) {
+      for (const item of layerItems(layer)) {
+        const heard = item
+          .eventNames()
+          .filter((name) => /over|out|enter|leave|move/.test(String(name)));
+        expect([layer.id, heard, item.cursor]).toEqual([layer.id, [], undefined]);
+        if (item.isInteractive()) expect([layer.id, !!hoverAnswer(item)]).toEqual([layer.id, true]);
       }
-      expect([...stuck]).toEqual([]);
-      expect([...seen].sort()).toEqual([...open_.tips].sort());
-    },
-  );
+    }
+    const ids = made.layers.map(({ id }) => id);
+    const telling = ids.filter((id) => restingOn(open_, id) !== null);
+    expect(telling.sort()).toEqual([...open_.tips].sort());
+  });
+
+  describe.each(Object.entries(INTERRUPTIONS))("is gone in %s", (_how, { start, end, cursor }) => {
+    it.each(CASES)("on a $kind at scale $scale leaning $tilt", (open_) => {
+      for (const id of open_.tips) {
+        const { opened, layer, at, answer } = restingOn(open_, id)!;
+        const { canvas } = opened;
+        const said = answer.tip();
+        expect([id, tooltip()]).toMatchObject([id, said!]);
+        expect([id, canvas.style.cursor]).toEqual([id, answer.cursor ?? "help"]);
+
+        start(opened, at, layer);
+        frame();
+        expect([id, tooltip()]).toEqual([id, null]);
+        if (cursor) expect([id, canvas.style.cursor]).toEqual([id, cursor]);
+
+        if (!end) continue;
+        end(opened, at);
+        for (let i = 0; i < 3; i++) frame();
+        expect([id, tooltip()]).toMatchObject([id, said!]);
+        expect([id, canvas.style.cursor]).toEqual([id, answer.cursor ?? "help"]);
+      }
+    });
+  });
 });

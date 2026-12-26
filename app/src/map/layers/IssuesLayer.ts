@@ -8,7 +8,7 @@ import type { Camera } from "../Camera";
 import type { RenderContext } from "../RenderContext";
 import type { DrawnChange, DrawnPositions } from "../drawnPositions";
 import type { RingSpec } from "./highlights/RingBatch";
-import type { Tip } from "./HoverTips";
+import type { Tip } from "./hoverMarks";
 import type { MapLayer } from "./MapLayer";
 import { SystemRings } from "./SystemRings";
 import { RING_RADIUS } from "../../lib/visual/style";

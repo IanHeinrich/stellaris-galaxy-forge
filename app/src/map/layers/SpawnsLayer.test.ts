@@ -2,10 +2,9 @@ import { Graphics } from "pixi.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { SpawnScript } from "../../generated/SpawnScript";
-import { useMapChromeStore } from "../../store/mapChromeStore";
 import { DrawnPositions } from "../drawnPositions";
 import { SpawnsLayer } from "./SpawnsLayer";
-import { childByLabel, drawnText, mapContext, mapNode, strokes, viewport } from "./fixture";
+import { childByLabel, drawnText, mapContext, mapNode, strokes, viewport, tipOf } from "./fixture";
 
 function weighted(id: number, x: number, weight: number | null): SystemNode {
   return { ...mapNode(id, x, `S${id}`), spawn_weight: weight };
@@ -86,9 +85,7 @@ function drawn(nodes: readonly SystemNode[]): SpawnsLayer {
   return layer;
 }
 
-beforeEach(() => {
-  useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
-});
+beforeEach(() => {});
 
 describe("the spawn points layer", () => {
   it("marks a system the generator may start an empire in, and leaves the rest bare", () => {
@@ -141,14 +138,10 @@ describe("the spawn points layer", () => {
     const mark = markOf(layer, START.x);
     expect(mark.hitArea?.contains(0, 0)).toBe(false);
 
-    mark.emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(mark)).toMatchObject({
       title: "S0",
       lines: ["Spawn point · weight 10"],
     });
-
-    mark.emit("pointerout", {} as never);
-    expect(useMapChromeStore.getState().tooltip).toBeNull();
   });
 
   it("marks a seat Paint a Galaxy scripts, and names the seat rather than its zero weight", () => {
@@ -159,8 +152,7 @@ describe("the spawn points layer", () => {
     const layer = drawn([scripted, PLAIN]);
     expect(marks(layer)).toEqual([40]);
 
-    markOf(layer, 40).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(markOf(layer, 40))).toMatchObject({
       title: "S2",
       lines: ["Spawn point · Paint a Galaxy reserved B"],
     });
@@ -175,8 +167,7 @@ describe("the spawn points layer", () => {
     const layer = drawn([scaled(START)]);
     const mark = markOf(layer, START.x);
 
-    mark.emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(mark)).toMatchObject({
       lines: ["Spawn point · weight 10"],
     });
   });
@@ -211,8 +202,7 @@ describe("the spawn points layer", () => {
     expect(drawnText(tagsOf(layer))).toEqual(["α"]);
     expect(tagsOf(layer).children.filter((c) => c instanceof Graphics)).toHaveLength(1);
 
-    markOf(layer, 40).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(markOf(layer, 40))).toMatchObject({
       lines: ["Spawn point · Paint a Galaxy reserved α (Alpha)"],
     });
   });
@@ -228,8 +218,7 @@ describe("the spawn points layer", () => {
     expect(drawnText(tagsOf(layer))).toEqual(["P"]);
     expect(strokes(chipOf(layer))).toHaveLength(1);
 
-    markOf(layer, 40).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(markOf(layer, 40))).toMatchObject({
       lines: ["Spawn point · Paint a Galaxy 1st Player, weighted"],
     });
   });

@@ -10,7 +10,7 @@ import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContex
 import { DrawnPositions, movedAny, type DrawnChange } from "../drawnPositions";
 import { Badge, BADGE_RING_RADIUS } from "./badge";
 import { evenDashedLine } from "./dashes";
-import { HoverTips, type Tip } from "./HoverTips";
+import type { Tip } from "./hoverMarks";
 import { markerScale, type MapLayer } from "./MapLayer";
 import { msg, onTextChange, t } from "../../lib/i18n";
 
@@ -53,7 +53,6 @@ export class WaylinesLayer implements MapLayer {
   private readonly badgeScale = { x: 1, y: 1 };
   private ringScale = 1;
   private tier = labelTier(0);
-  private readonly hover = new HoverTips();
   private readonly unsubscribeText = onTextChange(() => this.place());
 
   constructor(private readonly drawn: DrawnPositions) {
@@ -128,8 +127,7 @@ export class WaylinesLayer implements MapLayer {
   }
 
   private makeBadge(station: Waystation): Badge {
-    const badge = new Badge(badgeGeometry(this.tier));
-    badge.onPlateHover(this.hover, () => this.tip(station));
+    const badge = new Badge(badgeGeometry(this.tier), () => this.tip(station));
     this.badgeLayer.addChild(badge.root);
     return badge;
   }

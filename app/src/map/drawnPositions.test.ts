@@ -3,7 +3,6 @@ import { OPEN_RESULT } from "../store/fixture";
 import { systemNode } from "../test/builders";
 
 import { absoluteHeight } from "../lib/height";
-import { GHOST_ALPHA } from "../lib/visual/style";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { Camera } from "./Camera";
 import { DrawnPositions, LIFT_SCALE, type DrawnChange } from "./drawnPositions";
@@ -94,7 +93,6 @@ describe("drawn positions", () => {
     expect(drawn.at(RAISED)).toEqual({ id: 1, x: 70, y: 50 + lift });
     expect(drawn.foot(RAISED)).toEqual({ x: 70, y: 50 });
     expect(drawn.restAt(RAISED)).toEqual(rest);
-    expect([drawn.markAlpha(1), drawn.markAlpha(2)]).toEqual([GHOST_ALPHA, 1]);
 
     drawn.setDrag(dragOf({ ...ghost, x: 80 }));
     drawn.setDrag(dragOf({ id: 2, x: 0, y: 0 }));

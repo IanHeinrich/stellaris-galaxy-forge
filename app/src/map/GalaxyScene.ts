@@ -55,6 +55,7 @@ export class GalaxyScene implements Scene, MapView {
         this.highlights,
         this.layers,
         this.drawn,
+        this.root,
       );
       this.cleanups.push(() => this.interaction.dispose());
       const redraw = (change: DrawnChange) => {
@@ -182,7 +183,7 @@ export class GalaxyScene implements Scene, MapView {
   }
 
   tick(): void {
-    this.interaction.follow();
+    this.interaction.tick();
     this.drawn.setPreview(this.wantedPreview);
     if (this.cam.rev === this.appliedRev) return;
     this.appliedRev = this.cam.rev;

@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { L_CLUSTER, SCENARIO_HALF_EXTENT } from "../../lib/guides";
 import { t } from "../../lib/i18n";
 import { useLGateStore } from "../../store/galaxy/lgateStore";
-import { useMapChromeStore } from "../../store/mapChromeStore";
 import { L_CLUSTER_LABEL, LClusterLayer, MAP_BORDER_LABEL, MapBorderLayer } from "./GuideLayers";
 import { dayOneFlags } from "../../test/builders";
 import {
@@ -13,6 +12,7 @@ import {
   strokes,
   stubTextMeasurement,
   viewport,
+  tipOf,
 } from "./fixture";
 
 stubTextMeasurement();
@@ -40,7 +40,6 @@ function reach(g: Graphics): number {
 
 beforeEach(() => {
   useLGateStore.setState({ revealed: false });
-  useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
 });
 
 describe("the map border guide", () => {
@@ -138,17 +137,13 @@ describe("the L-Cluster reveal link", () => {
     layer.rebuild(mapContext(PLAIN, { lgate }));
     viewport(layer, 1);
 
-    link(layer).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(link(layer))).toMatchObject({
       title: t(L_CLUSTER_LABEL),
       lines: ["Reveal which outcome the L-Cluster rolled on day one"],
     });
-    link(layer).emit("pointerout", {} as never);
-    expect(useMapChromeStore.getState().tooltip).toBeNull();
 
     layer.setLGateRevealed(true);
-    link(layer).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(link(layer))).toMatchObject({
       lines: ["Hide the outcome again"],
     });
   });

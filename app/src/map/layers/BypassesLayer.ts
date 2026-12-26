@@ -14,7 +14,7 @@ import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContex
 import { DrawnPositions, movedAny, type DrawnChange } from "../drawnPositions";
 import { Badge, badgeTexture, otherSide, BADGE_RING_RADIUS } from "./badge";
 import { dashedLine } from "./dashes";
-import { HoverTips, type Tip } from "./HoverTips";
+import { answerHover, type Tip } from "./hoverMarks";
 import { markerScale, type MapLayer } from "./MapLayer";
 
 const WORMHOLE = { color: WORMHOLE_COLOR, alpha: 0.8, dash: 5, gap: 4 };
@@ -104,7 +104,6 @@ export class BypassesLayer implements MapLayer {
   private ringScale = 1;
   private tier = labelTier(0);
   private detailsShown = true;
-  private readonly hover = new HoverTips();
   private readonly unsubscribeText = onTextChange(() => this.placeBadges());
   private readonly unsubscribeTextures = onTextures((keys) => this.onTexturesLanded(keys));
 
@@ -216,17 +215,14 @@ export class BypassesLayer implements MapLayer {
     const marker = new Graphics();
     drawMarker(marker, link.kind);
     marker.scale.set(this.scale.x, this.scale.y);
-    marker.eventMode = "static";
-    marker.cursor = "help";
     marker.hitArea = HIT;
-    this.hover.watch(marker, () => this.markerTip(link));
+    answerHover(marker, { tip: () => this.markerTip(link) });
     this.markerLayer.addChild(marker);
     return marker;
   }
 
   private makeBadge(link: Badged): Badge {
-    const badge = new Badge(badgeGeometry(this.tier));
-    badge.onPlateHover(this.hover, () => this.badgeTip(link));
+    const badge = new Badge(badgeGeometry(this.tier), () => this.badgeTip(link));
     this.badgeLayer.addChild(badge.root);
     return badge;
   }

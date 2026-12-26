@@ -18,7 +18,7 @@ import { FE_ZONE_RING_HIT_PX } from "../picking/zones";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
 import { type LaneStyle, laneStyleAt, tinted } from "./LanesLayer";
 import { dashedCircle, dashedLine } from "./dashes";
-import { HoverTips, type Tip } from "./HoverTips";
+import { answerHover, type Tip } from "./hoverMarks";
 import { KeyedPool } from "./KeyedPool";
 import type { MapLayer } from "./MapLayer";
 
@@ -149,7 +149,6 @@ export class FeZonesLayer implements MapLayer {
   private ctx: RenderContext = EMPTY_CONTEXT;
   private systems: Systems = EMPTY_CONTEXT.systems;
   private selection: ReadonlySet<number> = new Set();
-  private readonly hover = new HoverTips();
   private camScale = 1;
   private linkStyle = linkStyleAt(1);
   private readonly scale = { x: 1, y: 1 };
@@ -253,7 +252,7 @@ export class FeZonesLayer implements MapLayer {
     const centre = feZoneCentre(at, zone);
     draw(g, at.x - centre.x, at.y - centre.y, this.selection.has(s.id));
     g.position.set(centre.x, centre.y);
-    g.alpha = this.drawn.markAlpha(s.id, zone.preferred ? 1 : GHOST_ALPHA);
+    g.alpha = zone.preferred ? 1 : GHOST_ALPHA;
     this.placeSpawnGhosts(s.id, zone.kind, centre, g.alpha);
     this.placeTag(s.id, centreText(zone.kind), centre, g.alpha);
     this.placeLinks(s, centre, g.alpha);
@@ -337,10 +336,8 @@ export class FeZonesLayer implements MapLayer {
     const band = new RingBand();
     band.band = FE_ZONE_RING_HIT_PX / this.camScale;
     this.bands.set(id, band);
-    g.eventMode = "static";
-    g.cursor = "move";
     g.hitArea = band;
-    this.hover.watch(g, () => this.tip(id));
+    answerHover(g, { tip: () => this.tip(id), cursor: "move" });
     this.container.addChildAt(g, 0);
     return g;
   }

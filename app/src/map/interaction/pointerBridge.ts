@@ -78,6 +78,11 @@ export class PointerBridge<I extends ScreenInput> {
     return this.listeners.length > 0;
   }
 
+  /** Whether the map pans, by the middle button or the pan keys. */
+  get panned(): boolean {
+    return this.middlePan || this.keyPan;
+  }
+
   /** Whether the middle button is panning the map. */
   get panning(): boolean {
     return this.middlePan;
@@ -158,7 +163,7 @@ export class PointerBridge<I extends ScreenInput> {
 
   /** The cursor of a pan, or else the one the model asks for. */
   showCursor(): void {
-    this.canvas.style.cursor = this.middlePan || this.keyPan ? "grabbing" : this.model.cursor();
+    this.canvas.style.cursor = this.panned ? "grabbing" : this.model.cursor();
   }
 
   /** Hands `input` to the model and shows the cursor it asks for. */
@@ -184,7 +189,7 @@ export class PointerBridge<I extends ScreenInput> {
 
   /** The pointer is at `input`: a held gesture follows it, and with none the model sees it at rest. */
   move(input: I): void {
-    if (!this.model.busy() && (this.middlePan || this.keyPan)) {
+    if (!this.model.busy() && this.panned) {
       this.hooks.moved?.(input, true);
       return;
     }
@@ -198,7 +203,7 @@ export class PointerBridge<I extends ScreenInput> {
     this.lastMove = null;
     this.handle(input);
     this.hooks.released?.();
-    if (this.middlePan || this.keyPan) this.rest();
+    if (this.panned) this.rest();
   }
 
   /** Cancels what a button holds, whose release went somewhere else. */

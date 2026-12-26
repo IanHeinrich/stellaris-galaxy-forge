@@ -1,3 +1,4 @@
+import type { Container } from "pixi.js";
 import { shallow } from "zustand/shallow";
 import type { BrushTool } from "../../lib/brush/brushTools";
 import type { Pt } from "../../lib/geometry/pt";
@@ -27,7 +28,6 @@ import { PickIndex } from "../picking/pickIndex";
 import { pickShape } from "../picking/shapeHandles";
 import { trackGalaxy } from "../picking/trackGalaxy";
 import { rotateGizmo } from "../rotateGizmo";
-import { AddedTooltip } from "./addedTooltip";
 import { BrushModel } from "./BrushModel";
 import { BrushStrokes } from "./brushStrokes";
 import { GestureModel } from "./GestureModel";
@@ -43,6 +43,7 @@ import type {
 } from "./MapIntent";
 import { MarkStrokes } from "./markStrokes";
 import { PointerBridge } from "./pointerBridge";
+import { PointerTips } from "./PointerTips";
 import { SelectEdits } from "./selectEdits";
 import { ShapeDrags } from "./shapeDrags";
 import { ShapeModel } from "./ShapeModel";
@@ -50,7 +51,7 @@ import { TerritoryModel } from "./TerritoryModel";
 
 const editor = () => useEditorStore.getState();
 
-type Models = Record<Tool, MapModel> & { select: GestureModel };
+type Models = Record<Tool, MapModel>;
 
 /**
  * One control model per tool, each over what it asks of the map; the brushes read the erase
@@ -100,6 +101,12 @@ const PICKS: Record<Tool, Picks> = {
 };
 
 /**
+ * Ticks from a change to when the pointer looks again at what it is over: the first draws the
+ * change, and what is under the pointer is found as it was last drawn.
+ */
+const LOOK_TICKS = 2;
+
+/**
  * Turns the canvas's pointer events into `MapInput`, feeds them to the active tool's model
  * (ADRs 0003 and 0005), and shows what the pointer rests on.
  */
@@ -115,7 +122,13 @@ export class InteractionController {
   /** The pointer in pick space, where systems and lanes are found as they draw; rewritten per pick. */
   private readonly pickAt: Pt = { x: 0, y: 0 };
   private readonly pointer: PointerBridge<MapInput>;
-  private readonly addedTip = new AddedTooltip();
+  private readonly tips: PointerTips;
+  /** Whether a pan or a drag has gone on since the last tick. */
+  private wasGoing = false;
+  /** The ticks left before the pointer looks again; 0 for none due. */
+  private lookIn = 0;
+  /** The camera's revision at the last tick. */
+  private rev = -1;
   private hoverEdge: MapEdge | null = null;
   /** The last move over the canvas, so Alt going down or up can be replayed there. */
   private lastMove: MapInput | null = null;
@@ -133,7 +146,9 @@ export class InteractionController {
     private readonly highlights: HighlightsLayer,
     private readonly layers: readonly MapLayer[],
     private readonly drawn: DrawnPositions,
+    root: Container,
   ) {
+    this.tips = new PointerTips(root);
     this.index = new PickIndex(drawn);
     this.brushes = new BrushStrokes(cam, highlights.brush, highlights.guide, drawn);
     this.shapes = new ShapeDrags(cam, highlights.shape, drawn);
@@ -147,15 +162,17 @@ export class InteractionController {
       (kind, e) => this.input(kind, e),
       {
         handle: (input) => {
+          // First, so what the tool says of the same point stands over it.
+          if (input.kind === "move" && !this.going()) this.look(input);
           this.model.handle(input);
           return "consumed";
         },
-        cursor: () => this.model.cursor(),
+        cursor: () => this.model.cursor() || this.tips.cursor(),
         busy: () => this.model.busy(),
       },
       {
         pressed: (input) => this.select.pressed(input),
-        moved: (input, panned) => this.moved(input, panned),
+        moved: (input) => this.moved(input),
         released: () => this.select.released(),
         left: () => {
           this.lastMove = null;
@@ -188,12 +205,14 @@ export class InteractionController {
     this.cleanups.push(
       useGalaxyStore.subscribe((state, previous) => {
         if (state.galaxy !== previous.galaxy) this.cancelDrag();
+        if (state.version !== previous.version) this.lookIn = LOOK_TICKS;
       }),
     );
     this.cleanups.push(
       this.drawn.onChange(({ moved, leaned }) => {
         if (leaned) this.index.build(useGalaxyStore.getState().systems);
         else this.index.moved(moved);
+        this.lookIn = LOOK_TICKS;
       }),
       useToolStore.subscribe((state, previous) => {
         if (state.tool !== previous.tool) this.swapModel(state.tool);
@@ -238,6 +257,49 @@ export class InteractionController {
   /** Keeps a drag under the pointer when the camera moved without it. */
   follow(): void {
     this.pointer.follow();
+  }
+
+  /** Runs each frame, before the layers are drawn for the camera. */
+  tick(): void {
+    this.follow();
+    if (this.going()) {
+      if (!this.wasGoing) this.leaveBe();
+      return;
+    }
+    if (this.wasGoing || this.rev !== this.cam.rev) this.lookIn = LOOK_TICKS;
+    this.wasGoing = false;
+    this.rev = this.cam.rev;
+    if (this.tips.dropGone(() => this.starUnder())) {
+      this.pointer.showCursor();
+      this.lookIn = LOOK_TICKS;
+    }
+    if (this.lookIn > 0 && --this.lookIn === 0) this.lookAgain();
+  }
+
+  /** Whether the map pans, or a press has become a drag: nothing answers the pointer meanwhile. */
+  private going(): boolean {
+    return this.pointer.panned || this.model.dragging();
+  }
+
+  /** The pointer finds what it is over now, without having moved. */
+  private lookAgain(): void {
+    if (this.lastMove && !this.model.busy()) this.pointer.move(this.remeasure(this.lastMove));
+  }
+
+  /** Nothing answers the pointer until what is going on has ended. */
+  private leaveBe(): void {
+    this.wasGoing = true;
+    this.hover(null);
+  }
+
+  private look(input: MapInput): void {
+    this.tips.look(input.sx, input.sy, PICKS[this.tool] === "map" ? input.system : null);
+  }
+
+  /** The system whose star is under the last move. */
+  private starUnder(): number | null {
+    const last = this.lastMove;
+    return last && this.pickSystem(this.cam.screenToWorld(last.sx, last.sy, this.at)).system;
   }
 
   /** The pan keys are held, or not: the map pans under a resting pointer as the middle button pans it. */
@@ -373,8 +435,7 @@ export class InteractionController {
     const edge = input?.edge ?? null;
     this.hoverEdge = edge;
     editor().setHover(input?.system ?? null);
-    if (input) this.addedTip.update(input.system, input.sx, input.sy);
-    else this.addedTip.drop();
+    if (!input) this.tips.clear();
     this.highlights.setHoverEdge(edge);
     this.highlights.laneDrag.setHoverFeZone(input?.feZone?.anchor ?? null);
     this.highlights.laneDrag.setPortHot(input?.zone === "port");
@@ -383,13 +444,10 @@ export class InteractionController {
     this.gesture.hover(edge !== null);
   }
 
-  private moved(input: MapInput, panned: boolean): void {
+  private moved(input: MapInput): void {
     this.lastMove = input;
-    if (panned || this.models.select.dragging() || PICKS[this.tool] !== "map") {
-      this.hover(null);
-    } else {
-      this.hover(input);
-    }
+    if (this.going()) this.leaveBe();
+    else if (PICKS[this.tool] === "map") this.hover(input);
   }
 
   private bindKeyboard(): void {

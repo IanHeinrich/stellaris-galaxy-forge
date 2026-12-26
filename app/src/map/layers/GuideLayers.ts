@@ -10,7 +10,7 @@ import type { Camera } from "../Camera";
 import { lgateOutcomeLine } from "../../lib/lgate";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import { dashedCircle, dashedLine } from "./dashes";
-import { HoverTips } from "./HoverTips";
+import { answerHover } from "./hoverMarks";
 import type { MapLayer } from "./MapLayer";
 
 /** A neutral grey no other layer draws in, faint enough to sit under everything. */
@@ -180,7 +180,6 @@ export class LClusterLayer extends GuideLayer {
   private lgate: LGate | null = null;
   private revealed = useLGateStore.getState().revealed;
   private readonly link: BitmapText;
-  private readonly hover = new HoverTips();
 
   constructor() {
     super(L_CLUSTER_LABEL);
@@ -190,15 +189,15 @@ export class LClusterLayer extends GuideLayer {
     this.link.label = "lgateLink";
     this.link.anchor.set(0.5, 0);
     this.link.alpha = LINK_ALPHA;
-    this.link.eventMode = "static";
-    this.link.cursor = "pointer";
     this.link.on("pointerdown", (e: FederatedPointerEvent) => this.clickLink(e));
-    this.link.on("pointerover", () => (this.link.alpha = 1));
-    this.link.on("pointerout", () => (this.link.alpha = LINK_ALPHA));
-    this.hover.watch(this.link, () => ({
-      title: t(L_CLUSTER_LABEL),
-      lines: [t(this.revealed ? "map.guides.hide_tooltip" : "map.guides.reveal_tooltip")],
-    }));
+    answerHover(this.link, {
+      tip: () => ({
+        title: t(L_CLUSTER_LABEL),
+        lines: [t(this.revealed ? "map.guides.hide_tooltip" : "map.guides.reveal_tooltip")],
+      }),
+      cursor: "pointer",
+      lit: (on) => (this.link.alpha = on ? 1 : LINK_ALPHA),
+    });
     this.container.addChild(this.link);
   }
 
@@ -260,7 +259,5 @@ export class LClusterLayer extends GuideLayer {
     if (e.nativeEvent instanceof Event) e.nativeEvent.stopImmediatePropagation();
     if (this.revealed) useLGateStore.getState().hide();
     else useLGateStore.getState().reveal();
-    this.link.alpha = LINK_ALPHA;
-    this.hover.leave(this.link);
   }
 }

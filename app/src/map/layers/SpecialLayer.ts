@@ -21,7 +21,7 @@ import {
 } from "../../lib/visual/specialStyle";
 import { onTextures } from "../../lib/visual/textures";
 import { Badge, badgeTexture, BADGE_RING_RADIUS } from "./badge";
-import { HoverTips, type Tip } from "./HoverTips";
+import type { Tip } from "./hoverMarks";
 import { markerScale, type MapLayer } from "./MapLayer";
 
 /** What the badge's tooltip says beyond the kind: the classifier's label, its countries, its initializer. */
@@ -52,7 +52,6 @@ export class SpecialLayer implements MapLayer {
   private ctx: RenderContext = EMPTY_CONTEXT;
   private systems: Systems = EMPTY_CONTEXT.systems;
   private shown: ReadonlySet<SpecialKind> = new Set();
-  private readonly hover = new HoverTips();
   private readonly pxScale = { x: 1, y: 1 };
   private ringScale = 1;
   private tier: LabelTier = "none";
@@ -197,8 +196,7 @@ export class SpecialLayer implements MapLayer {
   }
 
   private makeBadge(id: number, geo: BadgeGeometry): Badge {
-    const badge = new Badge(geo);
-    badge.onPlateHover(this.hover, () => this.tip(id));
+    const badge = new Badge(geo, () => this.tip(id));
     this.container.addChild(badge.root);
     return badge;
   }

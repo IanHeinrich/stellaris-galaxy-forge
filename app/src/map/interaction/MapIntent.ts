@@ -178,6 +178,8 @@ export interface MapModel {
   cursor(): string;
   /** True while a press or a drag is in progress. */
   busy(): boolean;
+  /** Whether the press has become a drag or a stroke. */
+  dragging(): boolean;
   /** Drops any half-finished action and clears its preview. */
   reset(): void;
   /**

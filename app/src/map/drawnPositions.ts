@@ -4,7 +4,6 @@ import { SAVE_Y_SIGN } from "../lib/geometry/geometry";
 import type { Pt } from "../lib/geometry/pt";
 import { isFlat, NO_HEIGHT_PREVIEW, relativeHeight, type HeightPreview } from "../lib/height";
 import { SpatialGrid } from "../lib/spatialGrid";
-import { GHOST_ALPHA } from "../lib/visual/style";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { Camera } from "./Camera";
 import type { MoveGhost } from "./moveGhosts";
@@ -40,7 +39,6 @@ export interface DrawnChange {
 /** What `DrawnPositions.stand` places: any PixiJS container. */
 interface Mark {
   readonly position: { set(x: number, y: number): void };
-  alpha: number;
 }
 
 const NONE: ReadonlySet<number> = new Set();
@@ -199,16 +197,10 @@ export class DrawnPositions {
     return this.held?.byId.has(id) ?? false;
   }
 
-  /** How strongly a badge or name of system `id` draws: `resting`, or dimmed while it is dragged. */
-  markAlpha(id: number, resting = 1): number {
-    return this.isDragged(id) ? GHOST_ALPHA : resting;
-  }
-
-  /** Puts `mark` where system `s` draws, dimmed while it is dragged. */
-  stand(mark: Mark, s: SystemNode, resting = 1): void {
+  /** Puts `mark` where system `s` draws. */
+  stand(mark: Mark, s: SystemNode): void {
     const { x, y } = this.at(s);
     mark.position.set(x, y);
-    mark.alpha = this.markAlpha(s.id, resting);
   }
 
   /** Calls `listener` with every change of where systems rest, until the returned call. */

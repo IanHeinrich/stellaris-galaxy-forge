@@ -12,7 +12,7 @@ export const ORIGIN_LANE_ALPHA = 0.08;
 /** A system whose initializer the initializers legend filters out: star and name recede. */
 export const FILTERED_ALPHA = 0.25;
 
-/** What follows a drag ghost to its destination: the previewed name, badge and details row. */
+/** What stands back: an automatic zone, and the place a dragged wormhole leaves. */
 export const GHOST_ALPHA = 0.4;
 
 /** A system with no name of its own: the initializer key standing in for it sits a step back. */

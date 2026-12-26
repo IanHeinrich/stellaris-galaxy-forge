@@ -9,7 +9,7 @@ import { CAUTION_COLOR, MAP_FONT } from "../../lib/visual/style";
 import type { Camera } from "../Camera";
 import type { DrawnChange, DrawnPositions } from "../drawnPositions";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
-import { HoverTips, type Tip } from "./HoverTips";
+import { answerHover, type Tip } from "./hoverMarks";
 import { KeyedPool } from "./KeyedPool";
 import { markerScale, type MapLayer } from "./MapLayer";
 
@@ -125,7 +125,6 @@ export class SpawnsLayer implements MapLayer {
   private readonly tagKeys = new Map<number, string>();
   private ctx: RenderContext = EMPTY_CONTEXT;
   private systems: Systems = EMPTY_CONTEXT.systems;
-  private readonly hover = new HoverTips();
   private readonly scale = { x: 1, y: 1 };
 
   constructor(private readonly drawn: DrawnPositions) {
@@ -251,10 +250,8 @@ export class SpawnsLayer implements MapLayer {
 
   private makeMarker(id: number): Graphics {
     const g = new Graphics();
-    g.eventMode = "static";
-    g.cursor = "help";
     g.hitArea = HIT;
-    this.hover.watch(g, () => this.tip(id));
+    answerHover(g, { tip: () => this.tip(id) });
     this.container.addChild(g);
     return g;
   }

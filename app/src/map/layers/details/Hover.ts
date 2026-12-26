@@ -1,5 +1,5 @@
 import type { BitmapText, Graphics, Sprite } from "pixi.js";
-import { HoverTips, type Tip } from "../HoverTips";
+import { answerHover, type Tip } from "../hoverMarks";
 
 export type { Tip };
 
@@ -14,21 +14,18 @@ export interface TipSink {
 /** Routes hover on the items carrying a tooltip to the editor's `MapTooltip`. */
 export class Hover implements TipSink {
   private readonly tips = new Map<Item, Tip>();
-  private readonly hover = new HoverTips();
 
   bind(item: Item): void {
-    this.hover.watch(item, () => this.tips.get(item) ?? null);
+    answerHover(item, { tip: () => this.tips.get(item) ?? null });
   }
 
   set(item: Item, tip: Tip | null): void {
     if (tip) {
       this.tips.set(item, tip);
       item.eventMode = "static";
-      item.cursor = "help";
     } else {
       this.tips.delete(item);
       item.eventMode = "none";
-      this.hover.leave(item);
     }
   }
 }

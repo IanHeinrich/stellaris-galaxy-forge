@@ -4,6 +4,7 @@ import { Camera } from "../Camera";
 import type { DragState } from "../drawnPositions";
 import type { MoveGhost } from "../moveGhosts";
 import { EMPTY_CONTEXT } from "../RenderContext";
+import { hoverAnswer, type Tip } from "./hoverMarks";
 import type { MapLayer } from "./MapLayer";
 
 export { mapContext, mapNode } from "./contextFixture";
@@ -17,6 +18,11 @@ export function viewport(layer: MapLayer, scale: number, at = { x: 0, y: 0 }): v
   cam.y = at.y;
   cam.rev++;
   layer.onViewport(cam, EMPTY_CONTEXT);
+}
+
+/** What `mark` says under the pointer, if anything. */
+export function tipOf(mark: Container | undefined): Tip | null {
+  return (mark && hoverAnswer(mark)?.tip()) ?? null;
 }
 
 /** A move drag of `ghosts`, for `DrawnPositions.setDrag`. */

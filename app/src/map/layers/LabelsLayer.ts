@@ -300,7 +300,7 @@ export class LabelsLayer implements MapLayer {
     const filtered = dimmedByInitializer(s, this.ctx.hiddenInitializers);
     const resting = named ? (filtered ? FILTERED_ALPHA : 1) : INITIALIZER_ALPHA;
     label.position.set(x, y);
-    label.alpha = this.drawn.markAlpha(s.id, resting);
+    label.alpha = resting;
   }
 
   /** A system the document no longer holds takes its label and its plate with it. */

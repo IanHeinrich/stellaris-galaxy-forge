@@ -47,6 +47,10 @@ export class BrushModel implements MapModel {
     return this.stroke !== null;
   }
 
+  dragging(): boolean {
+    return this.stroke !== null;
+  }
+
   reset(): void {
     if (this.stroke) this.intent.cancelStroke();
     this.stroke = null;

@@ -3,7 +3,7 @@ import { FE_ZONE_RADIUS } from "../../../lib/scenario/feZone";
 import type { Pt } from "../../../lib/geometry/pt";
 import { ORIGIN_ALPHA } from "../../../lib/visual/style";
 import { destroyChildren } from "../destroyChildren";
-import { HoverTips, type Tip } from "../HoverTips";
+import { answerHover, type Tip } from "../hoverMarks";
 import { KeyedPool } from "../KeyedPool";
 import { markerScale } from "../MapLayer";
 
@@ -51,11 +51,7 @@ const SPARE_RINGS = 256;
 export class RingBatch {
   readonly container: Container;
   private readonly shape: GraphicsContext;
-  private readonly tips = new HoverTips();
-  private readonly rings = new KeyedPool<number, Graphics>(
-    () => this.make(),
-    (ring) => this.tips.leave(ring),
-  );
+  private readonly rings = new KeyedPool<number, Graphics>(() => this.make());
   private readonly scale: Pt = { x: 1, y: 1 };
 
   constructor(
@@ -103,12 +99,12 @@ export class RingBatch {
     this.container.addChild(ring);
     const { hover } = this;
     if (hover) {
-      ring.eventMode = "static";
-      ring.cursor = "help";
       ring.hitArea = hover.area;
-      this.tips.watch(ring, () => {
-        const id = this.rings.keyOf(ring);
-        return id === undefined ? null : hover.tip(id);
+      answerHover(ring, {
+        tip: () => {
+          const id = this.rings.keyOf(ring);
+          return id === undefined ? null : hover.tip(id);
+        },
       });
     }
     return ring;

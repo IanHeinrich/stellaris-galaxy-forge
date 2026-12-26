@@ -101,7 +101,6 @@ export class GestureModel implements MapModel {
     return this.press !== null;
   }
 
-  /** Whether the press has become a drag. */
   dragging(): boolean {
     return this.drag !== null;
   }

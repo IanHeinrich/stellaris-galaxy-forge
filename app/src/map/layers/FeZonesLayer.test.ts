@@ -6,11 +6,10 @@ import type { SystemNode } from "../../generated/SystemNode";
 import { newFeZone } from "../../lib/scenario/feZone";
 import { t } from "../../lib/i18n";
 import { GHOST_ALPHA } from "../../lib/visual/style";
-import { useMapChromeStore } from "../../store/mapChromeStore";
 import { DrawnPositions } from "../drawnPositions";
 import { AUTOMATIC_NOTE, FeZonesLayer } from "./FeZonesLayer";
 import { laneStyleAt, tinted } from "./LanesLayer";
-import { childByLabel, dragOf, drawOps, mapContext, mapNode, viewport } from "./fixture";
+import { childByLabel, dragOf, drawOps, mapContext, mapNode, viewport, tipOf } from "./fixture";
 
 /** An anchor at `x` whose ring lies east at 40: centred at (x - 40, 0) unless `over` says otherwise. */
 function anchored(id: number, x: number, over: Partial<FeZone> = {}): SystemNode {
@@ -100,9 +99,7 @@ function edit(layer: FeZonesLayer, nodes: readonly SystemNode[], delta: GalaxyDe
   return next;
 }
 
-beforeEach(() => {
-  useMapChromeStore.setState({ ...useMapChromeStore.getInitialState() });
-});
+beforeEach(() => {});
 
 describe("the fallen empire zones layer", () => {
   it("draws a ring at each zone's centre and nothing for a system that anchors none", () => {
@@ -198,7 +195,7 @@ describe("the fallen empire zones layer", () => {
     const positions = new DrawnPositions();
     const layer = drawn([ZONED], true, positions);
     positions.setDrag(dragOf({ id: 0, x: 100, y: 50 }));
-    expect(rings(layer).map((g) => [g.x, g.y, g.alpha])).toEqual([[60, 50, GHOST_ALPHA]]);
+    expect(rings(layer).map((g) => [g.x, g.y, g.alpha])).toEqual([[60, 50, 1]]);
     positions.setDrag(null);
     expect(rings(layer).map((g) => [g.x, g.y, g.alpha])).toEqual([[-40, 0, 1]]);
   });
@@ -215,16 +212,12 @@ describe("the fallen empire zones layer", () => {
       anchored(0, 0, { kind: "xenophile" }),
       anchored(1, 200, { preferred: false }),
     ]);
-    ringAt(layer, -40).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(ringAt(layer, -40))).toMatchObject({
       title: "Fallen empire zone",
       lines: ["Xenophile · S0 · the mod creates the empire's systems here"],
     });
-    ringAt(layer, -40).emit("pointerout", {} as never);
-    expect(useMapChromeStore.getState().tooltip).toBeNull();
 
-    ringAt(layer, 160).emit("pointerover", { global: { x: 4, y: 6 } } as never);
-    expect(useMapChromeStore.getState().tooltip).toMatchObject({
+    expect(tipOf(ringAt(layer, 160))).toMatchObject({
       lines: [`Random · S1 · the mod creates the empire's systems here · ${t(AUTOMATIC_NOTE)}`],
     });
   });

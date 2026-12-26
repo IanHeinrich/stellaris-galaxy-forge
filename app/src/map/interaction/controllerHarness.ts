@@ -1,6 +1,7 @@
 /** The canvas, galaxy and hooks an interaction controller test runs over. */
 import { afterEach, beforeEach, vi } from "vitest";
-import { Texture, type Graphics, type Renderer } from "pixi.js";
+import "pixi.js/events";
+import { Container, Texture, type Graphics, type Renderer } from "pixi.js";
 import type { Nebula } from "../../generated/Nebula";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemNode } from "../../generated/SystemNode";
@@ -80,7 +81,14 @@ function mapOver(systems: SystemNode[], layers: MapLayer[] = [], nebulae: Nebula
   const surface = recordingCanvas();
   const positions = new DrawnPositions(cam);
   const highlights = new HighlightsLayer(positions);
-  controller = new InteractionController(surface, cam, highlights, layers, positions);
+  controller = new InteractionController(
+    surface,
+    cam,
+    highlights,
+    layers,
+    positions,
+    new Container(),
+  );
   return { cam, surface, highlights, positions };
 }
 
