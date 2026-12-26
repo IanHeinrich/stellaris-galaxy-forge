@@ -34,7 +34,7 @@ describe("GestureModel", () => {
     const model = new GestureModel(intent);
     model.handle(at("down", 10, 10, { system: 7 }));
     model.handle(at("move", 12, 12));
-    expect(model.busy()).toBe(false);
+    expect(model.dragging()).toBe(false);
     model.handle(at("up", 12, 12));
     expect(intent.calls).toEqual([["select", 7]]);
   });
