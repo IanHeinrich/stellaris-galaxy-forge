@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact());
+vi.mock("react", async () => (await import("../test/hookHost")).hostedReact());
 
-import { hookHost } from "../../test/hookHost";
+import { hookHost } from "../test/hookHost";
 import { useKeptFocus } from "./useKeptFocus";
 
 const search = { focus: vi.fn(), tabIndex: 0 };

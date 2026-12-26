@@ -8,7 +8,6 @@ import type { Rect } from "../../lib/menuAim";
 import { useT } from "../../store/languageStore";
 import { useBeside } from "./useBeside";
 import { useBrowserKeys } from "./useBrowserKeys";
-import { useKeptFocus } from "./useKeptFocus";
 
 /** How many rows are drawn before the list asks for a narrower search. */
 const MAX_ROWS = 300;
@@ -83,7 +82,6 @@ export function BrowseDialog<K extends string>({
   const t = useT();
   const inner = useRef<HTMLDivElement>(null);
   const placed = useBeside(beside, inner, onClose);
-  const onFocus = useKeptFocus(inner);
   // A highlighted row past the first few hundred is drawn after them: a choice is never out of sight.
   const shown = useMemo(() => {
     const first = keys.slice(0, MAX_ROWS);
@@ -122,7 +120,7 @@ export function BrowseDialog<K extends string>({
       onClose={onClose}
       onDismiss={beside === undefined ? onClose : undefined}
     >
-      <div ref={inner} className="browse-inner" onKeyDown={onKeyDown} onFocus={onFocus}>
+      <div ref={inner} className="browse-inner" onKeyDown={onKeyDown}>
         <div className="browse-head">
           <button
             type="button"

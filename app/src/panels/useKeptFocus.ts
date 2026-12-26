@@ -1,10 +1,10 @@
 import { useEffect, useRef, type FocusEvent, type RefObject } from "react";
-import { focusLeft } from "../focusLeft";
+import { focusLeft } from "./focusLeft";
 
 /**
- * Keeps the focus in the dialog `inner` fills when the control that has it is taken away, as a
- * group and the list are while the rows are read again: its keys work only with the focus inside.
- * Returns what `inner` calls on focus.
+ * Keeps the focus in the dialog `inner` when the control that has it is taken away, as a list is
+ * while its rows are read again: its keys work only with the focus inside. Returns what `inner`
+ * calls on focus.
  */
 export function useKeptFocus(inner: RefObject<HTMLElement | null>): (e: FocusEvent) => void {
   const focused = useRef<Element | null>(null);

@@ -117,6 +117,7 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
 
   const search = (typed: string) => {
     setQuery(typed);
+    if (views === null) return;
     const matches = matchingAmbientObjects(entries, typed);
     if (!matches.some((v) => v.key === shown)) setPicked(matches[0]?.key ?? null);
   };
@@ -149,12 +150,7 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
             onRetry={() => requestRegistry("ambientObjects")}
           />
         </div>
-      ) : views === null ? (
-        <div className="megastructure-add-loading" role="status" aria-busy="true">
-          <span className="spinner" aria-hidden="true" />
-          {t(READING_AMBIENT_OBJECTS)}
-        </div>
-      ) : entries.length === 0 ? (
+      ) : views !== null && entries.length === 0 ? (
         <div className="field">
           <span>{t("overlays.ambient.type")}</span>
           <output className="muted">{t(NO_AMBIENT_OBJECT_TYPES)}</output>
@@ -182,13 +178,18 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
             }}
             filterLabel={t("overlays.ambient.filter")}
             listLabel={t("overlays.ambient.list")}
-            noMatch={t(NO_AMBIENT_OBJECT_MATCHES)}
+            noMatch={views === null ? null : t(NO_AMBIENT_OBJECT_MATCHES)}
             query={query}
             onQuery={search}
             onSelect={(view) => setPicked(view.key)}
             onConfirm={confirm}
           />
-          {found === null ? (
+          {views === null ? (
+            <div className="megastructure-add-loading" role="status" aria-busy="true">
+              <span className="spinner" aria-hidden="true" />
+              {t(READING_AMBIENT_OBJECTS)}
+            </div>
+          ) : found === null ? (
             <div className="muted">
               {t(
                 visible.length === 0 ? NO_AMBIENT_OBJECT_MATCHES : "overlays.ambient.none_selected",

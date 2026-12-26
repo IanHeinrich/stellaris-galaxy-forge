@@ -1,3 +1,4 @@
+import { useAmbientObjectAddStore } from "./ambientObjectAdd";
 import { useAnomalyPickerStore } from "./anomalyPickerStore";
 import { useCivicPickerStore } from "./civicPickerStore";
 import { useDamagedSaveStore } from "./damagedSaveStore";
@@ -57,6 +58,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useSceneStore.getState().clearBodies(),
   () => usePlanetMoveStore.getState().reset(),
   () => useMegastructureAddStore.getState().cancel(),
+  () => useAmbientObjectAddStore.getState().cancel(),
   () => useFeZoneFitStore.getState().cancel(),
   () => usePageStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().clear(),

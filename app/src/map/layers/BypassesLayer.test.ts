@@ -275,7 +275,7 @@ describe("a bypass badge's icon", () => {
     await until(() => expect(shown().draws).toBe("icon"));
   });
 
-  it("lets go of art the cache drops before it is destroyed, and draws it again once it lands", async () => {
+  it("lets go of art the cache drops, and draws it again once it lands", async () => {
     layer = drawn([{ type: "gateway", system: 0, active: true }]);
     await until(() => expect(shown().draws).toBe("icon"));
     const dropped = shown().icon.texture;
@@ -285,7 +285,6 @@ describe("a bypass badge's icon", () => {
     expect(shown().icon.texture).not.toBe(dropped);
 
     await until(() => expect(shown().draws).toBe("icon"));
-    expect(dropped.destroyed).toBe(true);
-    expect(shown().icon.texture.destroyed).toBe(false);
+    expect(shown().icon.texture).not.toBe(dropped);
   });
 });

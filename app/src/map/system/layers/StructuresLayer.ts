@@ -109,7 +109,10 @@ export class StructuresLayer implements SystemLayer {
 
   constructor() {
     this.container.label = "structures";
-    this.unsubTextures = onTextures(() => this.dress());
+    this.unsubTextures = onTextures(() => {
+      this.ask();
+      this.dress();
+    });
   }
 
   rebuild(ctx: SystemContext): void {
@@ -181,12 +184,17 @@ export class StructuresLayer implements SystemLayer {
       return { structure, holder, model, icon, halo, mark, swatch, heading, count };
     });
     for (const child of previous) child.destroy({ children: true });
+    this.ask();
+    this.dress();
+  }
+
+  /** Asks for every model and icon not in the cache: all of them once it was cleared. */
+  private ask(): void {
     requestTextures(
-      ctx.structures.flatMap((s) =>
+      this.structures.flatMap((s) =>
         s.modelKey === null ? s.iconKeys : [s.modelKey, ...s.iconKeys],
       ),
     );
-    this.dress();
   }
 
   /** Stands each holder at its structure's new point, and resizes the models when a size changed. */

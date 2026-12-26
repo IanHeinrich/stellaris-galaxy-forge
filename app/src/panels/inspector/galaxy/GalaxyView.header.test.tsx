@@ -314,8 +314,8 @@ describe("the game setup grid", () => {
 });
 
 describe("the shapes row", () => {
-  const box = (name: string, ticked: boolean) =>
-    `<input type="checkbox" aria-label="${name} shape"${ticked ? ' checked=""' : ""}/>`;
+  const box = (name: string, ticked: boolean, disabled = false) =>
+    `<input type="checkbox" aria-label="${name} shape"${disabled ? ' disabled=""' : ""}${ticked ? ' checked=""' : ""}/>`;
 
   it("ticks the game data's shapes the header lists and keeps them out of the raw list", async () => {
     await open("scenario");
@@ -334,7 +334,7 @@ describe("the shapes row", () => {
     expect(html).not.toContain('aria-label="Remove supports_shape"');
   });
 
-  it("offers no shape of the old list while the game data's shapes are read again", async () => {
+  it("keeps every row, and lets none be ticked, while the game data's shapes are read again", async () => {
     await open("scenario");
     useGameDataStore.setState({
       status: "ready",
@@ -342,9 +342,9 @@ describe("the shapes row", () => {
       heldLists: { galaxyShapes: ready(SHAPES) },
     });
     const html = galaxy();
-    expect(html).toContain(box("elliptical", true));
-    expect(html).toContain(box("ring", true));
-    expect(html).not.toContain("spiral_2 shape");
+    expect(html).toContain(box("elliptical", true, true));
+    expect(html).toContain(box("ring", true, true));
+    expect(html).toContain(box("spiral_2", false, true));
   });
 
   it("marks a shape the header lists that the game data lacks", async () => {

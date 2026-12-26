@@ -5,7 +5,9 @@ vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
 import { MEGASTRUCTURE_ICON_KEY } from "../../../lib/details/icons";
 import { SAVE_GEOMETRY } from "../../../lib/details/saveGeometry";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../../lib/geometry/geometry";
+import { clearTextures } from "../../../lib/visual/textures";
 import { megastructureSummary, starbaseSummary } from "../../../test/builders";
+import { flush } from "../../../test/flush";
 import { textureFetch } from "../../../test/textures";
 import { until } from "../../../test/wait";
 import { systemContext, type SystemContext } from "../context";
@@ -18,8 +20,16 @@ import {
   STARPORT,
   structuredSave,
 } from "../contextFixture";
+import { dead } from "../drawFixture";
 import { EARTH, MARS, SYSTEM, viewport } from "../fixture";
-import { answerFetch, decodeByKey, holderAt, resetTextures, sprite } from "./bodiesFixture";
+import {
+  answerFetch,
+  decodeAfresh,
+  decodeByKey,
+  holderAt,
+  resetTextures,
+  sprite,
+} from "./bodiesFixture";
 import { StructuresLayer } from "./StructuresLayer";
 
 beforeEach(resetTextures);
@@ -86,6 +96,49 @@ describe("how a megastructure or a starbase is drawn", () => {
     viewport(layer, 2);
     await until(() => expect(drawnPart(layer, ctx, "icon").visible).toBe(true));
     expect(drawnPart(layer, ctx, "model").visible).toBe(false);
+    layer.destroy();
+  });
+});
+
+describe("what a structure shows when the textures are dropped, as by a reload of game data", () => {
+  it("keeps its last bake fit to be drawn until the new one lands", async () => {
+    decodeAfresh();
+    textureFetch.model = () => PLACEMENT;
+    const layer = new StructuresLayer();
+    const ctx = structuredSave([megastructureSummary({ id: 1, kind: RELAY.key })]);
+    layer.rebuild(ctx);
+    viewport(layer, 2);
+    await answerFetch();
+    const model = drawnPart(layer, ctx, "model");
+    await until(() => expect(model.visible).toBe(true));
+    const was = model.texture;
+
+    clearTextures();
+    await flush();
+    expect(model.visible).toBe(true);
+    expect(dead(layer.container)).toEqual([]);
+
+    await answerFetch();
+    await until(() => expect(model.texture).not.toBe(was));
+    expect(model.visible).toBe(true);
+    layer.destroy();
+  });
+
+  it("asks for its icon again and shows it once it lands", async () => {
+    decodeAfresh();
+    textureFetch.mode = "views";
+    textureFetch.fails = (key) => key.startsWith("model:");
+    const layer = new StructuresLayer();
+    const ctx = structuredSave([megastructureSummary({ id: 1, kind: RELAY.key })]);
+    layer.rebuild(ctx);
+    viewport(layer, 2);
+    const icon = drawnPart(layer, ctx, "icon");
+    await until(() => expect(icon.visible).toBe(true));
+
+    clearTextures();
+    expect(icon.visible).toBe(false);
+    await until(() => expect(icon.visible).toBe(true));
+    expect(dead(layer.container)).toEqual([]);
     layer.destroy();
   });
 });

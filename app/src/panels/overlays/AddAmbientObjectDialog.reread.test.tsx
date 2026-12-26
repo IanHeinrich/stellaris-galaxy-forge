@@ -43,6 +43,8 @@ function opened() {
 }
 
 interface Listed {
+  entries: readonly AmbientObjectView[];
+  query: string;
   current: AmbientObjectView | null;
   onSelect(view: AmbientObjectView): void;
   onQuery(query: string): void;
@@ -101,6 +103,22 @@ it.each([
   expect(choice()).toEqual({ picked: null, add: false });
   dialog().onConfirm();
   expect(mockedIpc.addAmbientObject).not.toHaveBeenCalled();
+});
+
+it("keeps its search and its list while the objects are read again, so neither loses the focus", () => {
+  const { draw } = open("mod_statue");
+  list().onQuery("statue");
+  draw();
+  useGameDataStore.setState({ ambientObjects: WAITING, heldLists: { ambientObjects: OLD } });
+  draw();
+  expect(list()).toMatchObject({ entries: [], query: "statue", current: null });
+  list().onQuery("stat");
+  draw();
+  expect(list().query).toBe("stat");
+
+  useGameDataStore.setState({ ambientObjects: OLD, heldLists: {} });
+  draw();
+  expect(choice()).toEqual({ picked: "mod_statue", add: true });
 });
 
 it("keeps the first object picked when a reload lists another before it", () => {

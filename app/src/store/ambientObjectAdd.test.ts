@@ -69,6 +69,12 @@ describe("adding an ambient object", () => {
     expect(useMapChromeStore.getState().sceneLayers.megastructures, "it shows").toBe(true);
   });
 
+  it("closes with the file it was opened over", async () => {
+    adds().open(SYSTEM, 10, 10);
+    await openFixtureScenario();
+    expect(adds().prompt).toBeNull();
+  });
+
   it("opens no page when the core refuses the add", async () => {
     mockedIpc.addAmbientObject.mockRejectedValue(new Error("refused"));
     adds().open(SYSTEM, 120, 40);

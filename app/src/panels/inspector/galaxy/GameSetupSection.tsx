@@ -43,13 +43,17 @@ function SetupRow({ view }: { view: SetupView }) {
   );
 }
 
-/** The shapes the header names, one checkbox each. */
+/**
+ * The shapes the header names, one checkbox each. While the game data's list is read again its old
+ * rows stay, disabled, since a shape ticked in them could be one it no longer has.
+ */
 function ShapesRow({ header }: { header: readonly HeaderField[] }) {
   const t = useT();
   const ready = useGameDataStore(hasGameData);
   const read = useRegistry("galaxyShapes");
-  const shapes = valueOf(read);
-  const choices = shapeChoices(header, shapes);
+  const held = useGameDataStore((s) => s.heldLists.galaxyShapes);
+  const waiting = ready && read.kind === "waiting";
+  const choices = shapeChoices(header, valueOf(waiting && held ? held : read));
   return (
     <>
       <div className="ins-shapes" title={t(SHAPES_TITLE)}>
@@ -61,6 +65,7 @@ function ShapesRow({ header }: { header: readonly HeaderField[] }) {
                 type="checkbox"
                 aria-label={t("galaxy.shapes.shape_label", { name: choice.name })}
                 checked={choice.ticked}
+                disabled={waiting}
                 onChange={() => applyOp(toggleShape(choices, choice.name))}
               />
               <span className="mono">{choice.name}</span>
