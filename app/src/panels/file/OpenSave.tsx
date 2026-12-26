@@ -146,6 +146,7 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const tab = tabOfKey(e);
     const onControl = e.target !== field.current && e.target !== e.currentTarget;
+    const editing = e.target === field.current && lists.filter !== "";
     const enter = OPEN_KEYS.open.matches(e) || OPEN_KEYS.asScenario.matches(e);
     // Only a window too narrow for the pane draws the sheet's button, so elsewhere Esc closes the screen.
     if (OPEN_KEYS.close.matches(e) && lists.sheet && closeSheet.current?.offsetParent) {
@@ -160,7 +161,11 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
     } else if (enter && !onControl) {
       e.preventDefault();
       activate(current, OPEN_KEYS.asScenario.matches(e));
-    } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && current?.kind === "campaign") {
+    } else if (
+      (e.key === "ArrowRight" || e.key === "ArrowLeft") &&
+      current?.kind === "campaign" &&
+      !editing
+    ) {
       e.preventDefault();
       if (e.key === "ArrowLeft" && current.expanded) actions.collapse();
       if (e.key === "ArrowRight" && !current.expanded) void actions.expand(current.campaign.dir);
@@ -186,6 +191,7 @@ export function OpenSave({ modal = false, footnote }: { modal?: boolean; footnot
             type="button"
             className="link"
             title={t("file.open_screen.close", { key: OPEN_KEYS.close.label })}
+            aria-label={t("file.open_screen.close", { key: OPEN_KEYS.close.label })}
             onClick={hide}
           >
             ✕

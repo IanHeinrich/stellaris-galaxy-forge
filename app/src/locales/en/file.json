@@ -127,7 +127,7 @@
   "file.new_scenario.size": "Size",
   "file.new_scenario.radius": "Radius",
   "file.new_scenario.core_radius": "Core radius",
-  "file.new_scenario.radius_note": "The radius only sizes the canvas until the systems you add give it an extent. The core radius is written to the file and drawn as a ring: keep stars outside it.",
+  "file.new_scenario.radius_note": "The core radius is drawn as a ring on the map. Keep stars outside it.",
   "file.open_mode.heading": "Open {name}",
   "file.open_mode.heading_scenario": "Open {name} as a scenario",
   "file.open_mode.as_scenario_note": "Take its galaxy into a new static galaxy scenario. The save is left untouched.",

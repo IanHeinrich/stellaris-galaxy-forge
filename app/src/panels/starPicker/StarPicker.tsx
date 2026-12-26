@@ -26,6 +26,7 @@ import { useToolStore } from "../../store/toolStore";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import type { TreeGroup } from "../browseDialog/GroupTree";
 import { ReadLine } from "../ReadLine";
+import { BrowseFact } from "../specialPicker/PickNotes";
 import { StarRowIcon } from "../StarIcon";
 import { useAddSystemPreview } from "../useAddSystemPreview";
 import { useNamed } from "../useNamed";
@@ -214,10 +215,9 @@ function StarDetail({ row }: { row: StarRow | undefined }) {
       {named && (
         <div className="browse-facts">
           {pickCard(named, row.label).lines.map((line) => (
-            <div key={line.label} className="browse-fact">
-              <span className="k">{line.label}</span>
-              <span>{line.text}</span>
-            </div>
+            <BrowseFact key={line.label} label={line.label}>
+              {line.text}
+            </BrowseFact>
           ))}
         </div>
       )}

@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import type { ScenarioProfile } from "../../generated/ScenarioProfile";
 import type { MessageKey } from "../../lib/i18n";
 import { useFileSessionStore } from "../../store/fileSessionStore";
@@ -8,6 +8,10 @@ import { usePaintModStore } from "../../store/file/paintModStore";
 import { Glyph } from "../Glyph";
 import { Dialog, DialogFrame } from "../Dialog";
 import { HelpLink } from "../HelpLink";
+import type { SelectChoice } from "../Select";
+import { NumberField } from "../chrome/tools/NumberField";
+import { RadioButtons } from "../chrome/tools/RadioButtons";
+import { SelectField } from "../chrome/tools/SelectField";
 import "./open.css";
 import { PaintChoice } from "./PaintChoice";
 
@@ -15,26 +19,23 @@ const MAX_RADIUS = 460;
 const DEFAULT_NAME = "new_galaxy";
 
 /** The galaxy sizes the generator offers, by the radius each one lays out. */
-const PRESETS: { id: string; label: MessageKey; radius: number }[] = [
-  { id: "tiny", label: "file.new_scenario.size_tiny", radius: 200 },
-  { id: "small", label: "file.new_scenario.size_small", radius: 300 },
-  { id: "medium", label: "file.new_scenario.size_medium", radius: 400 },
-  { id: "large", label: "file.new_scenario.size_large", radius: 450 },
-  { id: "huge", label: "file.new_scenario.size_huge", radius: 450 },
-];
+const PRESETS = [
+  { value: "tiny", label: "file.new_scenario.size_tiny", radius: 200 },
+  { value: "small", label: "file.new_scenario.size_small", radius: 300 },
+  { value: "medium", label: "file.new_scenario.size_medium", radius: 400 },
+  { value: "large", label: "file.new_scenario.size_large", radius: 450 },
+  { value: "huge", label: "file.new_scenario.size_huge", radius: 450 },
+] as const;
 
-function clampRadius(radius: number): number {
-  if (!Number.isFinite(radius)) return MAX_RADIUS;
-  return Math.min(MAX_RADIUS, Math.max(1, Math.round(radius)));
-}
+type Preset = (typeof PRESETS)[number]["value"] | "custom";
+
+const SIZE_CHOICES: readonly SelectChoice<Preset>[] = [
+  ...PRESETS.map(({ value, label }) => ({ value, label })),
+  { value: "custom", label: "file.new_scenario.size_custom" },
+];
 
 /** The shapes keep a quarter of the radius clear of stars; a new scenario starts there. */
 const CORE_FRACTION = 0.25;
-
-function clampCore(core: number, radius: number): number {
-  if (!Number.isFinite(core)) return 0;
-  return Math.min(radius, Math.max(0, Math.round(core)));
-}
 
 type Route = "blank" | "game";
 
@@ -86,51 +87,29 @@ function glyphOf(route: Route): ReactNode {
   }
 }
 
-const ARROW: Record<string, number | undefined> = {
-  ArrowRight: 1,
-  ArrowDown: 1,
-  ArrowLeft: -1,
-  ArrowUp: -1,
-};
-
 /** The two ways to start, as a radio group: arrows move the choice, Enter and Space take it. */
 export function RouteCards({ route, onRoute }: { route: Route; onRoute: (route: Route) => void }) {
   const t = useT();
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = ARROW[e.key];
-    if (step === undefined) return;
-    e.preventDefault();
-    const at = ROUTES.findIndex((r) => r.id === route);
-    const next = ROUTES[(at + step + ROUTES.length) % ROUTES.length].id;
-    onRoute(next);
-    e.currentTarget.querySelector<HTMLElement>(`[data-route="${next}"]`)?.focus();
-  };
-
   return (
-    <div
+    <RadioButtons
       className="route-cards"
-      role="radiogroup"
-      aria-label={t("file.new_scenario.how_to_start")}
-      onKeyDown={onKeyDown}
-    >
-      {ROUTES.map((r) => (
-        <button
-          key={r.id}
-          type="button"
-          role="radio"
-          aria-checked={route === r.id}
-          data-route={r.id}
-          className="route-card"
-          onClick={() => onRoute(r.id)}
-        >
-          <span className="route-head">
-            {glyphOf(r.id)}
-            <span className="route-title">{t(r.title)}</span>
-          </span>
-          <span className="muted">{t(r.copy)}</span>
-        </button>
-      ))}
-    </div>
+      buttonClassName="route-card"
+      label={t("file.new_scenario.how_to_start")}
+      value={route}
+      onPick={onRoute}
+      choices={ROUTES.map((r) => ({
+        value: r.id,
+        label: (
+          <>
+            <span className="route-head">
+              {glyphOf(r.id)}
+              <span className="route-title">{t(r.title)}</span>
+            </span>
+            <span className="muted">{t(r.copy)}</span>
+          </>
+        ),
+      }))}
+    />
   );
 }
 
@@ -217,14 +196,15 @@ function NewScenarioForm() {
   const hide = useLayoutStore((s) => s.hideScenarioDialog);
   const [route, setRoute] = useState<Route>("blank");
   const [name, setName] = useState(DEFAULT_NAME);
-  const [preset, setPreset] = useState("medium");
+  const [preset, setPreset] = useState<Preset>("medium");
   const [custom, setCustom] = useState(400);
   const [core, setCore] = useState<number | null>(null);
   const paint = usePaintModStore((s) => s.paintChoice);
 
   const radius =
-    preset === "custom" ? clampRadius(custom) : (PRESETS.find((p) => p.id === preset)?.radius ?? 0);
-  const coreRadius = clampCore(core ?? radius * CORE_FRACTION, radius);
+    preset === "custom" ? custom : (PRESETS.find((p) => p.value === preset)?.radius ?? custom);
+  // A smaller size chosen after the core was typed holds the core inside it.
+  const coreRadius = Math.min(radius, core ?? Math.round(radius * CORE_FRACTION));
   const blank: Blank = {
     name: name.trim(),
     radius,
@@ -238,46 +218,42 @@ function NewScenarioForm() {
         <RouteCards route={route} onRoute={setRoute} />
         {route === "blank" ? (
           <>
-            <label className="field">
+            <label className="field scenario-field">
               <span>{t("file.new_scenario.name")}</span>
-              <input
-                value={name}
-                required
-                onChange={(e) => setName(e.currentTarget.value)}
-                placeholder={DEFAULT_NAME}
-              />
+              <span className="edit-field edit-text">
+                <input
+                  value={name}
+                  required
+                  onChange={(e) => setName(e.currentTarget.value)}
+                  placeholder={DEFAULT_NAME}
+                />
+                <span className="edit-field-icon" aria-hidden="true">
+                  ✎
+                </span>
+              </span>
             </label>
-            <label className="field">
+            <label className="field scenario-field">
               <span>{t("file.new_scenario.size")}</span>
-              <select value={preset} onChange={(e) => setPreset(e.currentTarget.value)}>
-                {PRESETS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {t(p.label)}
-                  </option>
-                ))}
-                <option value="custom">{t("file.new_scenario.size_custom")}</option>
-              </select>
+              <SelectField<Preset> value={preset} choices={SIZE_CHOICES} onChange={setPreset} />
             </label>
             {preset === "custom" && (
-              <label className="field">
+              <label className="field scenario-field">
                 <span>{t("file.new_scenario.radius")}</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={MAX_RADIUS}
+                <NumberField
+                  label={t("file.new_scenario.radius")}
+                  range={{ min: 1, max: MAX_RADIUS }}
                   value={custom}
-                  onChange={(e) => setCustom(e.currentTarget.valueAsNumber)}
+                  onApply={(n) => setCustom(Math.round(n))}
                 />
               </label>
             )}
-            <label className="field">
+            <label className="field scenario-field">
               <span>{t("file.new_scenario.core_radius")}</span>
-              <input
-                type="number"
-                min={0}
-                max={radius}
+              <NumberField
+                label={t("file.new_scenario.core_radius")}
+                range={{ min: 0, max: radius }}
                 value={coreRadius}
-                onChange={(e) => setCore(e.currentTarget.valueAsNumber)}
+                onApply={(n) => setCore(Math.round(n))}
               />
             </label>
             <div className="muted">{t("file.new_scenario.radius_note")}</div>

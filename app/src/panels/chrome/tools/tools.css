@@ -67,6 +67,9 @@
 }
 
 .symmetry-row.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   min-width: 24px;
   padding: 2px 6px;
 }
@@ -163,10 +166,41 @@
   color: var(--warn);
 }
 
-/* --chars is the widest value the field takes; the rest is the spin buttons and padding. */
-.tool-option input[type="number"] {
-  width: calc(var(--chars, 4) * 1ch + 24px);
-  font-variant-numeric: tabular-nums;
+.density-slider {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* The note stands under the field it is about, wrapping rather than being cut off. */
+.number-field {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* --chars is the widest value the field takes. */
+.number-field .edit-text input {
+  flex: none;
+  width: calc(var(--chars, 4) * 1ch + 2px);
+}
+
+.number-field-note {
+  max-width: 14em;
+  font-size: var(--text-note);
+  white-space: normal;
+}
+
+.edit-select {
+  max-width: 100%;
+}
+
+/* The list opens outside the field, where the field's tint would show what is behind it. */
+.edit-select option {
+  color: var(--fg);
+  background: var(--bg-elevated);
 }
 
 .tool-value {
@@ -259,18 +293,12 @@
   min-width: 0;
 }
 
-.shape-section > .tool-option > :is(input[type="number"], select, .tool-value, .muted) {
+.shape-section > .tool-option.edit-toggle,
+.shape-section > .tool-option > :is(.number-field, select, .tool-value, .muted) {
   justify-self: start;
 }
 
-.shape-density {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-.shape-density input[type="range"] {
+.shape-section .density-slider input[type="range"] {
   flex: 1;
   width: auto;
   min-width: 0;
@@ -281,6 +309,10 @@
   grid-column: 2 / -1;
   width: 0;
   min-width: 100%;
+  white-space: normal;
+}
+
+.shape-section > .edit-toggle {
   white-space: normal;
 }
 

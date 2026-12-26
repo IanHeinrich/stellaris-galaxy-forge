@@ -144,6 +144,8 @@ describe("the tool rail", () => {
     expect(html).toContain('aria-expanded="true"');
     expect(html).toContain('role="menu" aria-label="Symmetry"');
     expect(html).toMatch(/>Off<.*Mirror.*>↔<.*>↕<.*Rotate.*>2<.*>3<.*>4<.*>6<.*>8</);
+    const dots = (label: string) => button(label).match(/<circle/g)?.length;
+    expect(["Off", "Mirror left–right", "3-fold rotation"].map(dots)).toEqual([1, 2, 3]);
     expect(button("4-fold rotation")).toContain('aria-checked="true"');
     expect(button("Off")).toContain('aria-checked="false"');
   });
@@ -212,8 +214,8 @@ describe("the brush options", () => {
     expect(html).toContain('aria-label="Brush size" value="60"');
     // Dense is small spacing, so the density slider runs against it, log-mapped for fine control.
     expect(html).toMatch(/aria-label="Density" value="592"/);
-    expect(html).toContain(
-      'aria-label="Spacing between painted systems in game units" title="Distance between painted systems, in game units" style="--chars:5" value="20"',
+    expect(html).toMatch(
+      /title="Distance between painted systems, in game units"><input[^>]*aria-label="Spacing between painted systems in game units" style="--chars:5" value="20"/,
     );
     expect(html).toContain('<option value="new" selected="">Among new</option>');
     expect(html).toMatch(/<input type="range"[^>]*aria-label="Lane density"/);
@@ -235,7 +237,9 @@ describe("the brush options", () => {
     useToolStore.setState({ spacing: 10 });
     const cut = options();
     expect(cut).toContain("limited by brush size");
-    expect(cut).toMatch(/title="Distance between painted systems, in game units"[^>]*value="38.3"/);
+    expect(cut).toMatch(
+      /title="Distance between painted systems, in game units"><input[^>]*value="38.3"/,
+    );
   });
 
   it("give the connect brush its size and lane density, and the cut brush its size", () => {

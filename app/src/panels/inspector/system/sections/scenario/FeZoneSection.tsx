@@ -25,7 +25,7 @@ import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";
 import { useIssuesStore } from "../../../../../store/issuesStore";
 import { useT } from "../../../../../store/app/languageStore";
-import { Select } from "../../../../Select";
+import { SelectField } from "../../../../chrome/tools/SelectField";
 import { Section } from "../../../parts";
 import { Hinted } from "../../../states";
 import { FE_ZONE_CARD, FE_ZONE_LINE } from "./sectionCopy";
@@ -115,7 +115,7 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
           <Hinted label={t("system.fe_zone.type")} hint={t(KIND_HINT)} focusable={false}>
             {t("system.fe_zone.type")}
           </Hinted>
-          <Select
+          <SelectField
             label={t("system.fe_zone.type_label")}
             value={zone.kind}
             choices={kindChoices}
@@ -128,7 +128,7 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
           <Hinted label={t("system.fe_zone.direction")} hint={placement} focusable={false}>
             {t("system.fe_zone.direction")}
           </Hinted>
-          <Select
+          <SelectField
             label={t("system.fe_zone.direction_label")}
             value={zone.direction}
             choices={directionChoices}
@@ -139,21 +139,16 @@ function Zone({ system, zone }: { system: SystemNode; zone: FeZone }) {
           <Hinted label={t("system.fe_zone.distance")} hint={placement} focusable={false}>
             {t("system.fe_zone.distance")}
           </Hinted>
-          <select
-            aria-label={t("system.fe_zone.distance_label")}
-            value={zone.distance}
-            onChange={(e) => write({ distance: Number(e.currentTarget.value) })}
-          >
-            {FE_ZONE_DISTANCES.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
+          <SelectField
+            label={t("system.fe_zone.distance_label")}
+            value={String(zone.distance)}
+            choices={FE_ZONE_DISTANCES.map((d) => ({ value: String(d), text: String(d) }))}
+            onChange={(distance) => write({ distance: Number(distance) })}
+          />
         </label>
       </div>
       <div className="ins-fe-zone">
-        <label>
+        <label className="edit-field edit-toggle">
           <input
             type="checkbox"
             checked={zone.fallback}

@@ -286,6 +286,8 @@
   "chrome.tool_options.ripple_profile": "Ripple height from the centre to the brush edge",
   "chrome.tool_options.ripple_presets": "Ripple presets",
   "chrome.tool_options.height_field": "Height to set, 0 on the game's default plane",
+  "chrome.number_field.at_least": "Enter {min} or more",
+  "chrome.number_field.between": "Enter {min} to {max}",
   "chrome.status.kind_scenario": "static galaxy scenario",
   "chrome.status.idle_hint": "middle-drag to pan · wheel to zoom · WASD/arrows · {fit} to fit · {fitSelection} fits the selection · {search} to search",
   "chrome.status.leave_hint": "{key} back to galaxy",

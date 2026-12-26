@@ -735,6 +735,18 @@
   min-width: 0;
 }
 
+.scenario-field > span:first-child {
+  flex: none;
+  width: auto;
+  min-width: 72px;
+}
+
+.scenario-field > :is(.edit-field, .number-field) {
+  flex: 1;
+  width: auto;
+  color: var(--fg);
+}
+
 .export-report {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

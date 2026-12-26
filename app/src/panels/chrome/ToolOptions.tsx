@@ -36,18 +36,20 @@ import {
 } from "../../store/toolStore";
 import { useT } from "../../store/app/languageStore";
 import { HelpLink } from "../HelpLink";
-import { Select } from "../Select";
 import { FlagChoice } from "./FlagBrushOptions";
 import { ShapeOptions } from "./ShapeOptions";
 import { TerritoryOptions } from "./TerritoryOptions";
 import {
   CheckOption,
-  DraftNumber,
+  DensityEnds,
   LaneDensityOption,
   LaneIslandsOption,
   LaneModeOption,
   SliderOption,
 } from "./toolFields";
+import { NumberField } from "./tools/NumberField";
+import { RadioButtons } from "./tools/RadioButtons";
+import { SelectField } from "./tools/SelectField";
 import "./chrome.css";
 import "./tools/tools.css";
 import "../panels.css";
@@ -57,26 +59,15 @@ function SizeOption() {
   const t = useT();
   const size = useToolStore((s) => s.size);
   const setSize = useToolStore((s) => s.setSize);
-  const { label, hint } = TOOL_OPTIONS.size;
   return (
-    <label className="tool-option" title={t(hint)}>
-      {t(label)}
-      <input
-        type="range"
-        min={SIZE_RANGE.min}
-        max={SIZE_RANGE.max}
-        value={size}
-        onChange={(e) => setSize(Number(e.target.value))}
-        aria-label={t("chrome.tool_options.brush_size")}
-      />
-      <DraftNumber
-        min={SIZE_RANGE.min}
-        max={SIZE_RANGE.max}
-        value={size}
-        onApply={setSize}
-        aria-label={t("chrome.tool_options.brush_size_units")}
-      />
-    </label>
+    <SliderOption
+      {...TOOL_OPTIONS.size}
+      name="chrome.tool_options.brush_size"
+      range={SIZE_RANGE}
+      value={size}
+      onChange={setSize}
+      field={t("chrome.tool_options.brush_size_units")}
+    />
   );
 }
 
@@ -97,26 +88,25 @@ function PaintOptions() {
       <SizeOption />
       <label className="tool-option" title={t(hint)}>
         {t(label)}
-        <span className="muted">{t("chrome.tool_options.sparse")}</span>
-        <span className="density-track" style={{ "--reach": `${reach * 100}%` } as CSSProperties}>
-          <input
-            type="range"
-            min={0}
-            max={SPACING_SLIDER_MAX}
-            value={sliderOfSpacing(spacing)}
-            onChange={(e) => setSpacing(spacingOfSlider(Number(e.target.value)))}
-            aria-label={t("chrome.tool_options.density")}
-          />
-          {reach < 1 && <span className="density-blocked" title={why} aria-hidden="true" />}
-        </span>
-        <span className="muted">{t("chrome.tool_options.dense")}</span>
-        <DraftNumber
-          min={SPACING_RANGE.min}
-          max={SPACING_RANGE.max}
+        <DensityEnds>
+          <span className="density-track" style={{ "--reach": `${reach * 100}%` } as CSSProperties}>
+            <input
+              type="range"
+              min={0}
+              max={SPACING_SLIDER_MAX}
+              value={sliderOfSpacing(spacing)}
+              onChange={(e) => setSpacing(spacingOfSlider(Number(e.target.value)))}
+              aria-label={t("chrome.tool_options.density")}
+            />
+            {reach < 1 && <span className="density-blocked" title={why} aria-hidden="true" />}
+          </span>
+        </DensityEnds>
+        <NumberField
+          label={t("chrome.tool_options.spacing_units")}
+          range={SPACING_RANGE}
           step={0.1}
           value={spacing}
           onApply={setSpacing}
-          aria-label={t("chrome.tool_options.spacing_units")}
           title={t("chrome.tool_options.spacing_title")}
         />
         {limited && (
@@ -144,7 +134,7 @@ function EraseOptions() {
       <SizeOption />
       <label className="tool-option" title={t(target.hint)}>
         {t(target.label)}
-        <Select value={eraseTarget} choices={ERASE_TARGET_CHOICES} onChange={setEraseTarget} />
+        <SelectField value={eraseTarget} choices={ERASE_TARGET_CHOICES} onChange={setEraseTarget} />
       </label>
       <CheckOption
         copy={TOOL_OPTIONS.eraseSpecials}
@@ -171,20 +161,16 @@ function HeightModeOption() {
   const mode = useToolStore((s) => s.heightMode);
   const setMode = useToolStore((s) => s.setHeightMode);
   return (
-    <div className="segmented" role="radiogroup" aria-label={t("chrome.tool_options.height_mode")}>
-      {HEIGHT_MODES.map((m) => (
-        <button
-          key={m}
-          type="button"
-          role="radio"
-          aria-checked={mode === m}
-          title={t(HEIGHT_MODE_ROWS[m].title)}
-          onClick={() => setMode(m)}
-        >
-          {t(HEIGHT_MODE_ROWS[m].label)}
-        </button>
-      ))}
-    </div>
+    <RadioButtons
+      label={t("chrome.tool_options.height_mode")}
+      value={mode}
+      onPick={setMode}
+      choices={HEIGHT_MODES.map((m) => ({
+        value: m,
+        label: t(HEIGHT_MODE_ROWS[m].label),
+        title: t(HEIGHT_MODE_ROWS[m].title),
+      }))}
+    />
   );
 }
 

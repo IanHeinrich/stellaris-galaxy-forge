@@ -17,6 +17,7 @@ import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import { shownHighlight } from "../browseDialog/highlight";
 import { HelpLink } from "../HelpLink";
 import { ReadLine } from "../ReadLine";
+import { PinButton } from "../specialPicker/Pin";
 import "./browser.css";
 import { Detail } from "./Detail";
 import { Row } from "./Row";
@@ -156,17 +157,10 @@ function Browsing() {
                 : "fields.initializers.set_default",
             )}
           </button>
-          <button
-            type="button"
-            className={`ib-pin-button${pinnedNow ? " on" : ""}`}
-            disabled={lit === null || lit === RANDOM_KEY}
-            title="Ctrl+D"
-            onClick={() => {
-              if (lit !== null) pin(lit);
-            }}
-          >
-            {t(pinnedNow ? "fields.initializers.unpin_button" : "fields.initializers.pin_button")}
-          </button>
+          <PinButton
+            pinned={pinnedNow}
+            onToggle={lit === null || lit === RANDOM_KEY ? null : () => pin(lit)}
+          />
           <button
             type="button"
             className="ib-assign primary"

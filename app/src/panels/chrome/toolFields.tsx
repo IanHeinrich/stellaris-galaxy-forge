@@ -1,16 +1,14 @@
-import { useId, useRef, type CSSProperties, type InputHTMLAttributes, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { MessageKey } from "../../lib/i18n";
 import type { LaneMode } from "../../lib/placement/lanes";
-import { typedNumber } from "../../lib/text";
 import { LANE_MODE_CHOICES, TOOL_OPTIONS, type OptionCopy } from "../../lib/toolCopy";
 import { TOOL_ENTRY, type Tool } from "../../lib/tools";
 import { useT } from "../../store/app/languageStore";
 import { useToolStore } from "../../store/toolStore";
 import { HelpLink } from "../HelpLink";
-import { ENTER } from "../keys";
 import { LaneDensitySlider, LaneIslandsCheckbox } from "../LaneDensitySlider";
-import { Select } from "../Select";
-import { useDraft } from "../useDraft";
+import { NumberField } from "./tools/NumberField";
+import { SelectField } from "./tools/SelectField";
 
 /** One section of a tool's panel under its heading, which carries the help link of tool `helpFor`. */
 export function OptionsSection({
@@ -36,75 +34,15 @@ export function OptionsSection({
   );
 }
 
-/** The decimals a field shows for `step`: one, or two where the step is finer. */
-function decimalsFor(step: number): number {
-  const finer = String(step).split(".")[1]?.length ?? 0;
-  return Math.min(2, Math.max(1, finer));
-}
-
-/** `value` as a field shows it, to `decimals` places with trailing zeros dropped: 101.3, 0, -1234.5. */
-function shownNumber(value: number, decimals: number): string {
-  return String(Number(value.toFixed(decimals)));
-}
-
-/** How many characters the widest value between `min` and `max` takes; an open end leaves room for -1234. */
-function widestChars(min: number | undefined, max: number | undefined, decimals: number): number {
-  const digits = (v: number | undefined) =>
-    v === undefined ? 4 : String(Math.trunc(Math.abs(v))).length;
-  const sign = min === undefined || min < 0 ? 1 : 0;
-  return sign + Math.max(digits(min), digits(max)) + 1 + decimals;
-}
-
-function numberOr(v: number | string | undefined): number | undefined {
-  return v === undefined ? undefined : Number(v);
-}
-
-/**
- * A number field that applies on Enter or when it loses focus, and drops what Escape abandons.
- * It shows its value to a decimal place, two for a finer `step`, and is wide enough for any
- * value between `min` and `max`; what is typed applies as typed, on Enter even when it reads
- * as the value shown.
- */
-export function DraftNumber({
-  value,
-  onApply,
-  ...input
-}: { value: number; onApply(value: number): void } & Omit<
-  InputHTMLAttributes<HTMLInputElement>,
-  "type" | "value" | "onChange" | "onBlur" | "onKeyDown"
->) {
-  const decimals = decimalsFor(numberOr(input.step) ?? 1);
-  const shown = shownNumber(value, decimals);
-  const typed = useRef(false);
-  const apply = (text: string) => {
-    const n = typedNumber(text);
-    if (n !== null) onApply(n);
-  };
-  const { draft, inputProps } = useDraft({ shown, onCommit: apply });
-  const chars = widestChars(numberOr(input.min), numberOr(input.max), decimals);
+/** The slider in `children` with a word at each end: sparse on the left, dense on the right. */
+export function DensityEnds({ children }: { children: ReactNode }) {
+  const t = useT();
   return (
-    <input
-      type="number"
-      {...input}
-      style={{ "--chars": chars } as CSSProperties}
-      value={draft ?? shown}
-      {...inputProps}
-      onChange={(e) => {
-        typed.current = true;
-        inputProps.onChange(e);
-      }}
-      onBlur={() => {
-        typed.current = false;
-        inputProps.onBlur();
-      }}
-      onKeyDown={(e) => {
-        // The draft only commits when it differs from the shown text, which is rounded: 0 typed over 0.04 must still apply.
-        if (e.key === ENTER && typed.current && e.currentTarget.value === shown) {
-          apply(e.currentTarget.value);
-        }
-        inputProps.onKeyDown(e);
-      }}
-    />
+    <span className="density-slider">
+      <span className="muted">{t("chrome.tool_options.sparse")}</span>
+      {children}
+      <span className="muted">{t("chrome.tool_options.dense")}</span>
+    </span>
   );
 }
 
@@ -118,6 +56,7 @@ export function SliderOption({
   step = 1,
   field,
   unit = "",
+  name = label,
 }: {
   label: MessageKey;
   hint: MessageKey;
@@ -127,6 +66,8 @@ export function SliderOption({
   step?: number;
   field?: string;
   unit?: string;
+  /** What the slider is called where `label` alone doesn't say. */
+  name?: MessageKey;
 }) {
   const t = useT();
   return (
@@ -139,19 +80,12 @@ export function SliderOption({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        aria-label={t(label)}
+        aria-label={t(name)}
       />
       {field === undefined ? (
         <span className="tool-value">{`${value}${unit}`}</span>
       ) : (
-        <DraftNumber
-          min={range.min}
-          max={range.max}
-          step={step}
-          value={value}
-          onApply={onChange}
-          aria-label={field}
-        />
+        <NumberField label={field} range={range} step={step} value={value} onApply={onChange} />
       )}
     </label>
   );
@@ -170,7 +104,7 @@ export function LaneModeSelect({
   return (
     <label className="tool-option" title={t(hint)}>
       {t(label)}
-      <Select value={value} choices={LANE_MODE_CHOICES} onChange={onChange} />
+      <SelectField value={value} choices={LANE_MODE_CHOICES} onChange={onChange} />
     </label>
   );
 }
@@ -189,14 +123,19 @@ export function LaneDensityOption({ disabled = false }: { disabled?: boolean }) 
   return (
     <label className="tool-option" title={t(hint)}>
       {t(label)}
-      <LaneDensitySlider label={t(label)} disabled={disabled} />
+      <DensityEnds>
+        <LaneDensitySlider label={t(label)} disabled={disabled} />
+      </DensityEnds>
     </label>
   );
 }
 
+/** A checkbox in the style of every field the player can edit. */
+const CHECK_FIELD = "tool-option edit-field edit-toggle";
+
 /** Whether the lanes a brush adds are grouped into islands as the game does, shared with the selection's mesh. */
 export function LaneIslandsOption() {
-  return <LaneIslandsCheckbox className="tool-option" />;
+  return <LaneIslandsCheckbox className={CHECK_FIELD} />;
 }
 
 /** A tool's checkbox with its label and tooltip. */
@@ -216,7 +155,7 @@ export function CheckOption({
 }) {
   const t = useT();
   return (
-    <label className="tool-option" title={t(copy.hint)}>
+    <label className={disabled ? `${CHECK_FIELD} disabled` : CHECK_FIELD} title={t(copy.hint)}>
       <input
         type="checkbox"
         checked={checked}

@@ -1,13 +1,16 @@
 import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
-import type { Symmetry } from "../../lib/geometry/symmetry";
+import type { Pt } from "../../lib/geometry/pt";
+import { guideLines, images, type Symmetry } from "../../lib/geometry/symmetry";
 import { messageText } from "../../lib/i18n";
 import { shortcutLabel } from "../../lib/keys";
 import { useT } from "../../store/app/languageStore";
 import { useToolStore } from "../../store/toolStore";
 import { Glyph } from "../Glyph";
 import { HelpLink } from "../HelpLink";
+import { ESCAPE } from "../keys";
 import { outsidePressRef } from "../useOutsidePress";
 import { choiceOf, MIRRORS, ROTATIONS, SYMMETRY_OFF, type SymmetryChoice } from "./symmetryChoices";
+import { radioStep } from "./tools/radioStep";
 import "./chrome.css";
 import "./tools/tools.css";
 
@@ -17,23 +20,37 @@ function focusButton(from: HTMLElement): void {
 
 /** Arrow keys walk the flyout's choices in reading order, Home and End jump to its ends. */
 function onMenuKey(e: KeyboardEvent<HTMLDivElement>, close: () => void): void {
-  const step: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-  const items = () => [...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
-  if (e.key === "Escape") {
+  if (e.key === ESCAPE) {
     e.preventDefault();
     e.stopPropagation();
     focusButton(e.currentTarget);
     close();
-  } else if (e.key in step) {
-    e.preventDefault();
-    const all = items();
-    const at = all.indexOf(document.activeElement as HTMLElement);
-    all[(at + step[e.key] + all.length) % all.length]?.focus();
-  } else if (e.key === "Home" || e.key === "End") {
-    e.preventDefault();
-    const all = items();
-    all[e.key === "Home" ? 0 : all.length - 1]?.focus();
+    return;
   }
+  const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+  const to = radioStep(e, items.indexOf(document.activeElement as HTMLElement), items.length);
+  if (to === null) return;
+  e.preventDefault();
+  items[to].focus();
+}
+
+/** The mark a choice's picture copies, off the lines it is copied across. */
+const MARK: Pt = { x: 4.6, y: 1.9 };
+
+/** What a choice does to one system: its copies about the centre, and the lines between them. */
+function SymmetryPicture({ symmetry }: { symmetry: Symmetry }) {
+  return (
+    <Glyph className="symmetry-picture">
+      <g transform="translate(8 8)">
+        {guideLines(symmetry, 7).map(([a, b], i) => (
+          <path key={i} opacity="0.4" strokeWidth="0.8" d={`M${a.x} ${a.y}L${b.x} ${b.y}`} />
+        ))}
+        {images(MARK, symmetry).map((p, i) => (
+          <circle key={i} cx={p.x} cy={p.y} r="1.2" fill="currentColor" stroke="none" />
+        ))}
+      </g>
+    </Glyph>
+  );
 }
 
 function Choice({ choice, current }: { choice: SymmetryChoice; current: Symmetry }) {
@@ -55,6 +72,7 @@ function Choice({ choice, current }: { choice: SymmetryChoice; current: Symmetry
         setMenu(false);
       }}
     >
+      <SymmetryPicture symmetry={choice.symmetry} />
       {messageText(choice.short)}
     </button>
   );

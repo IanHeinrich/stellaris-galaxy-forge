@@ -8,17 +8,10 @@ import {
   type AppIssueCode,
 } from "../../lib/issues";
 import { issueCopy, issueGroups, issueTitle } from "../../store/browserRows";
-import { joinIslands } from "../../store/editor/brushEdits";
 import { useEditorStore } from "../../store/editorStore";
-import {
-  dropDanglingFeLinks,
-  resetFeLinks,
-  useFeZoneFitStore,
-} from "../../store/editor/feZoneEdits";
 import { useCanEdit, useFileSessionStore } from "../../store/fileSessionStore";
 import { systemNameOf, useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
-import { updateEmpireCounts } from "../../store/editor/headerEdits";
 import { useT } from "../../store/app/languageStore";
 import {
   baselineIssues,
@@ -27,12 +20,10 @@ import {
   useIssuesStore,
   type IssueFilter,
 } from "../../store/issuesStore";
-import { addMarauderBases } from "../../store/editor/marauderEdits";
-import { renumberWormholePair } from "../../store/editor/wormholeEdits";
-import { openReservedSpawnsWorkshop } from "../paintMod";
 import { HelpLink } from "../HelpLink";
-import { Select } from "../Select";
+import { SelectField } from "../chrome/tools/SelectField";
 import { useCollapse } from "./collapse";
+import { fixFor } from "./issueFixes";
 import { Action, Group, Row } from "./rows";
 
 const FILTER_LABELS: Record<IssueFilter, MessageKey> = {
@@ -71,8 +62,7 @@ function CodeFilter({ codes }: { codes: AppIssueCode[] }) {
   const setCode = useIssuesStore((s) => s.setCode);
   if (codes.length < 2) return null;
   return (
-    <Select<AppIssueCode | "">
-      className="browser-code-filter"
+    <SelectField<AppIssueCode | "">
       label={t("browser.issues.filter_kind")}
       value={code ?? ""}
       choices={[
@@ -91,37 +81,10 @@ function SeverityDot({ severity }: { severity: Severity }) {
   return <span className={`browser-dot ${severity}`} role="img" aria-label={label} title={label} />;
 }
 
-/** What a row can do about its issue, by code; most codes have nothing but the jump. */
-function IssueFix({ issue }: { issue: AppIssue }) {
+/** What a row can do about its issue, where there is more than the jump. */
+function FixButton({ issue }: { issue: AppIssue }) {
   const t = useT();
-  const promptFeZoneFit = useFeZoneFitStore((s) => s.ask);
-  const renumbers = useCanEdit("wormhole_pairs");
-  const { code } = issue;
-  const [first, second] = issue.systems;
-  const fix: { label: MessageKey; run: () => unknown } | null =
-    code === "header_empire_count"
-      ? { label: "browser.issues.fix_update_counts", run: updateEmpireCounts }
-      : code === "fe_zone_no_automatic"
-        ? { label: "browser.issues.fix_fit_zones", run: promptFeZoneFit }
-        : code === "reserved_spawns_missing"
-          ? { label: "browser.issues.fix_subscribe", run: openReservedSpawnsWorkshop }
-          : code === "marauder_bases_missing" && first !== undefined
-            ? { label: "browser.issues.fix_add_outposts", run: () => addMarauderBases(first) }
-            : code === "fe_link_isolated" && first !== undefined
-              ? { label: "browser.issues.fix_nearest", run: () => resetFeLinks(first) }
-              : code === "fe_link_dangling" && first !== undefined
-                ? { label: "browser.issues.fix_unlink", run: () => dropDanglingFeLinks(first) }
-                : code === "disconnected"
-                  ? { label: "browser.issues.fix_join_islands", run: joinIslands }
-                  : code === "bypass_slot_shared" &&
-                      renumbers &&
-                      first !== undefined &&
-                      second !== undefined
-                    ? {
-                        label: "browser.issues.fix_renumber",
-                        run: () => renumberWormholePair(first, second),
-                      }
-                    : null;
+  const fix = fixFor(issue, { wormhole_pairs: useCanEdit("wormhole_pairs") });
   if (fix === null) return null;
   return (
     <button type="button" className="browser-fix" onClick={() => void fix.run()}>
@@ -238,7 +201,7 @@ export function Issues() {
                   onName={here ? () => void go(issue) : null}
                   actions={
                     <>
-                      <IssueFix issue={issue} />
+                      <FixButton issue={issue} />
                       {here && (
                         <Action
                           glyph="⌖"

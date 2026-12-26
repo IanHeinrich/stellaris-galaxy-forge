@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import type { InitializerView } from "../../generated/InitializerView";
 import { initializerTotals } from "../../lib/initializer/initializerBrowser";
 import {
@@ -13,19 +13,12 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/app/languageStore";
 import { useInitializerBrowserStore } from "../../store/pickers/initializerBrowserStore";
 import { richMessage } from "../richMessage";
+import { NumberField } from "../chrome/tools/NumberField";
+import { BrowseFact } from "../specialPicker/PickNotes";
 import { useNamed } from "../useNamed";
 import { InitializerSpawn } from "../inspector/system/sections/scenario/Initializer";
 import { Pills } from "../inspector/system/sections/bodies";
 import { entryLabel, nameKeysOf } from "./rows";
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="browse-fact">
-      <span className="k">{label}</span>
-      <span>{children}</span>
-    </div>
-  );
-}
 
 /** The weight an empire spawn is written with, which is the only number the browser sets. */
 function SpawnWeight() {
@@ -40,16 +33,11 @@ function SpawnWeight() {
           code: <span className="mono">spawn_weight = &#123; base = N &#125;</span>,
         })}
       </span>
-      <input
-        type="number"
-        min={0}
-        step={1}
-        aria-label={t("fields.initializers.spawn_weight_label")}
+      <NumberField
+        label={t("fields.initializers.spawn_weight_label")}
+        range={{ min: 0 }}
         value={spawnWeight ?? 1}
-        onChange={(e) => {
-          const value = Number(e.currentTarget.value);
-          setSpawnWeight(Number.isFinite(value) ? value : null);
-        }}
+        onApply={setSpawnWeight}
       />
     </div>
   );
@@ -109,37 +97,41 @@ export function Detail({ entry, uses }: { entry: InitializerView | null; uses: n
       )}
       <div className="browse-facts">
         {about.countries.length > 0 && (
-          <Row label={t("fields.initializers.spawns")}>
+          <BrowseFact label={t("fields.initializers.spawns")}>
             {about.countries.map((country, i) => (
               <span key={`${country.name_key}-${i}`} className="ib-country">
                 {displayName(country.name_key)}{" "}
                 <span className="muted">{country.country_type}</span>
               </span>
             ))}
-          </Row>
+          </BrowseFact>
         )}
-        {about.usage !== null && <Row label={t("fields.initializers.usage")}>{about.usage}</Row>}
+        {about.usage !== null && (
+          <BrowseFact label={t("fields.initializers.usage")}>{about.usage}</BrowseFact>
+        )}
         {about.maxInstances !== null && (
-          <Row label={t("fields.initializers.max_instances")}>{about.maxInstances}</Row>
+          <BrowseFact label={t("fields.initializers.max_instances")}>
+            {about.maxInstances}
+          </BrowseFact>
         )}
         {about.flags.length > 0 && (
-          <Row label={t("fields.initializers.flags")}>
+          <BrowseFact label={t("fields.initializers.flags")}>
             <span className="mono">{about.flags.join(" ")}</span>
-          </Row>
+          </BrowseFact>
         )}
         {entry.spawns.length > 0 && (
-          <Row label={t("fields.initializers.neighbours")}>
+          <BrowseFact label={t("fields.initializers.neighbours")}>
             <span className="mono">{entry.spawns.join(" ")}</span>
-          </Row>
+          </BrowseFact>
         )}
-        <Row label={t("fields.initializers.source")}>
+        <BrowseFact label={t("fields.initializers.source")}>
           <span className="mono">{relativeSource(about.source, roots)}</span>
-        </Row>
-        <Row label={t("fields.initializers.in_use")}>
+        </BrowseFact>
+        <BrowseFact label={t("fields.initializers.in_use")}>
           {uses === 0
             ? t("fields.initializers.unused")
             : t("fields.initializers.used", { n: uses })}
-        </Row>
+        </BrowseFact>
       </div>
       {isEmpireSpawn(entry) && <SpawnWeight />}
     </div>

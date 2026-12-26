@@ -536,6 +536,7 @@ export function OpenDetails({
             type="button"
             className="icon"
             title={t("file.open_screen.close", { key: OPEN_KEYS.close.label })}
+            aria-label={t("file.open_screen.close", { key: OPEN_KEYS.close.label })}
             onClick={() => setSheet(false)}
           >
             ✕

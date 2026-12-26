@@ -243,7 +243,9 @@ describe("the shape options", () => {
   it("show Systems for an outline, and System density with an exact Spacing for a fill", () => {
     useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
     const outline = options();
-    expect(outline).toMatch(/<label class="tool-option" title="[^"]*">How many<input/);
+    expect(outline).toMatch(
+      /<label class="tool-option" title="[^"]*">How many<span class="number-field">/,
+    );
     expect(outline).toMatch(/min="2" max="1000"[^>]*aria-label="Systems along the outline"/);
     expect(outline).not.toContain("System density");
     expect(outline).not.toContain(">Spacing<");
@@ -253,9 +255,11 @@ describe("the shape options", () => {
     });
     const scattered = options();
     expect(scattered).toMatch(
-      />System density<span class="shape-density"><span class="muted">sparse<.*>dense</,
+      />System density<span class="density-slider"><span class="muted">sparse<.*>dense</,
     );
-    expect(scattered).toMatch(/<details.*>Spacing<input[^>]*aria-label="Spacing between/);
+    expect(scattered).toMatch(
+      /<details.*>Spacing<span class="number-field">.*aria-label="Spacing between/,
+    );
     expect(scattered).not.toContain("Systems along the outline");
   });
 
