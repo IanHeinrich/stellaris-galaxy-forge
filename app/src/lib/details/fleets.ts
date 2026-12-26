@@ -9,7 +9,7 @@ import { flagKey } from "../empires/flagKey";
 import { t, type MessageKey } from "../i18n";
 import { canonicalResource, resourceSprite } from "../resources";
 import { thousands } from "../text";
-import { MINING_STATION_ICON_KEY, RESEARCH_STATION_ICON_KEY, starbaseTileKey } from "./icons";
+import { MINING_STATION_ICON_KEY, RESEARCH_STATION_ICON_KEY, starbaseTileKeys } from "./icons";
 
 export interface FleetGroup {
   owner: number | null;
@@ -163,13 +163,13 @@ function badgeSize(
   return best ?? first;
 }
 
-/** The game's picture of a station of `size`; null for a hull that is no station. */
-function stationIcon(size: ShipSizeView | undefined): string | null {
-  if (size === undefined) return null;
-  if (size.role === "mining_station") return MINING_STATION_ICON_KEY;
-  if (size.role === "research_station") return RESEARCH_STATION_ICON_KEY;
-  if (size.role !== "starbase" || size.icon_frame === null) return null;
-  return starbaseTileKey(size.icon_frame);
+/** The game's pictures of a station of `size`, in order; none for a hull that is no station. */
+function stationIcons(size: ShipSizeView | undefined): string[] {
+  if (size === undefined) return [];
+  if (size.role === "mining_station") return [MINING_STATION_ICON_KEY];
+  if (size.role === "research_station") return [RESEARCH_STATION_ICON_KEY];
+  if (size.role !== "starbase" || size.icon_frame === null) return [];
+  return [...starbaseTileKeys(size.icon_frame), ...(size.icon ? [`sprite:GFX_${size.icon}`] : [])];
 }
 
 /**
@@ -181,11 +181,11 @@ export function fleetIconKeys(
   shipSizes: ReadonlyMap<string, ShipSizeView>,
   resourceIcons: ReadonlyMap<string, string> = new Map(),
 ): string[] {
-  const station = stationIcon(shipSizes.get(f.ship_sizes[0]?.key ?? ""));
-  if (station) {
+  const station = stationIcons(shipSizes.get(f.ship_sizes[0]?.key ?? ""));
+  if (station.length > 0) {
     const worked = f.works[0];
-    if (worked === undefined) return [station];
-    return [resourceSprite(canonicalResource(worked), resourceIcons), station];
+    if (worked === undefined) return station;
+    return [resourceSprite(canonicalResource(worked), resourceIcons), ...station];
   }
   const icon = fleetIcon(f, shipSizes);
   return icon ? [`sprite:GFX_${icon}`] : [];

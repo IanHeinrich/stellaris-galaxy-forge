@@ -60,7 +60,8 @@ impl NameTemplate {
     }
 
     /// `name` is the `name=` node: a `{ key=… literal=… variables={…} }` block or a scalar.
-    /// The variables of a name past [`DEEPEST_NAME`] are left out.
+    /// The variables of a name past [`DEEPEST_NAME`] are left out. A variable with no value, as a
+    /// station that orbits no planet has for `PLANET`, is empty text.
     pub fn parse(name: &Node, src: &[u8]) -> Self {
         Self::parse_to(name, src, DEEPEST_NAME)
     }
@@ -82,16 +83,16 @@ impl NameTemplate {
             .map(|vars| {
                 vars.children()
                     .iter()
-                    .filter_map(|var| {
-                        let value = var.find(keys::VALUE, src)?;
-                        Some(NameVariable {
-                            name: var
-                                .find(keys::KEY, src)
-                                .and_then(|k| k.text(src))
-                                .unwrap_or_default()
-                                .into_owned(),
-                            value: Self::parse_to(value, src, deeper - 1),
-                        })
+                    .map(|var| NameVariable {
+                        name: var
+                            .find(keys::KEY, src)
+                            .and_then(|k| k.text(src))
+                            .unwrap_or_default()
+                            .into_owned(),
+                        value: var.find(keys::VALUE, src).map_or_else(
+                            || self::literal(""),
+                            |v| Self::parse_to(v, src, deeper - 1),
+                        ),
                     })
                     .collect()
             })

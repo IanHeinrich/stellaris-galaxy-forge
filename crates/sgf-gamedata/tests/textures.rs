@@ -265,6 +265,62 @@ fn a_frame_crops_its_slice_of_the_strip() {
     );
 }
 
+/// A sheet has tiles its game never drew. One counts as missing, so the app shows its next key.
+#[test]
+fn a_tile_with_nothing_drawn_on_it_counts_as_missing() {
+    let half: [[u8; 4]; 16] = std::array::from_fn(|i| match i % 4 {
+        0 | 1 => [200, 40, 20, 1],
+        _ => [200, 40, 20, 0],
+    });
+    let (_dir, gd) = common::hand_written_bytes(&[
+        ("common/defines/00_fx.txt", Vec::new()),
+        (
+            "interface/fx.gfx",
+            b"spriteTypes = { spriteType = { name = \"GFX_half\" \
+              textureFile = \"gfx/interface/icons/half.dds\" noOfFrames = 2 } }"
+                .to_vec(),
+        ),
+        (
+            "gfx/interface/icons/half.dds",
+            common::dds(4, &[half.to_vec()]),
+        ),
+    ]);
+    let (_cache, textures) = common::temp_textures();
+    let faint = decode(&gd, &textures, "sprite:GFX_half#1");
+    assert_eq!(faint.dimensions(), (2, 4));
+    let blank = gd.texture_png(&textures, "sprite:GFX_half#2");
+    assert!(
+        matches!(&blank, Err(TextureError::BlankTile { frame: 2, .. })),
+        "{blank:?}"
+    );
+    assert_eq!(fs::read_dir(textures.cache_dir()).unwrap().count(), 1);
+}
+
+/// The sheet the game shows a station's size with has no art for the orbital rings (7 to 9) and
+/// the deep space citadels (10 to 12), and its outliner's sheet has.
+#[test]
+fn install_rings_and_citadels_have_art_on_the_outliner_sheet_alone() {
+    let Some(gd) = common::INSTALL.as_ref() else {
+        return;
+    };
+    let (_dir, textures) = common::temp_textures();
+    for size in ["orbital_ring_tier_1", "starbase_deep_space_citadel_1"] {
+        let frame = gd.ship_sizes.get(size).and_then(|size| size.icon_frame);
+        let frame = frame.unwrap_or_else(|| panic!("{size} has a frame"));
+        let small = gd.texture(
+            &textures,
+            &format!("sprite:GFX_starbase_ship_size_small#{frame}"),
+        );
+        assert!(small.png_base64.is_none(), "{size}");
+        decode(
+            gd,
+            &textures,
+            &format!("sprite:GFX_starbase_outliner#{frame}"),
+        );
+    }
+    decode(gd, &textures, "sprite:GFX_starbase_ship_size_small#5");
+}
+
 #[test]
 fn failures_are_errors_in_the_view_never_panics() {
     let gd = common::cached_fixture();
