@@ -4,6 +4,7 @@ mod common;
 
 mod ambient_objects;
 mod anomaly_choices;
+mod batches;
 mod belt_kinds;
 mod converted_layouts;
 mod copied_from_game;

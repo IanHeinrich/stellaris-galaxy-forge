@@ -119,6 +119,7 @@ The user's install and mods, read at runtime.
 | `install/` | Finds Steam, the install and the mods (Paint a Galaxy by its Workshop id), and works out load order and overrides. `layers.rs` is the one `Layout` of vanilla and mod layers that every reader goes through. `script.rs` parses definition folders and keeps the last definition of a key, except in the two first-wins folders. `walk.rs` is the one walk over an effect block. `inline_script.rs` reads `inline_script` calls |
 | `lib.rs`, `meter.rs` | `GameData`, with every registry behind an `Arc`. `GameData::read` loads them, and `GameData::derive` works out the ones read from other registries: the megastructure types and the marked planet classes. `meter.rs` counts how far a load has got |
 | `reload.rs` | Rereads only the registry a changed file belongs to. `RegistryKind` names the kinds |
+| `complete.rs` | What the app and `sgf` take from the install for an edit. `GameData::complete` fills in the parts of an op its caller left out, and `GameData::fit` tells a session the install's sizes, star classes, names and ring world types |
 | `mod_compatibility/` | The one place that names a mod: the megastructure families the add dialog holds back, the shader tables of the model baker, the wormhole event of Paint a Galaxy, and the Workshop items the app links to |
 | **Definitions** | |
 | `registries/` | One file for each kind of definition: star and planet classes, deposits, resources, ship sizes, starbase levels, country types, bypasses, galaxy shapes, defines, gfx, scripted triggers, and what empires, leaders and species are made of (governments, civics, ethics, traits, portraits, precursors). `terraform_links.rs` says which modifier makes a planet a terraforming candidate |
@@ -146,7 +147,7 @@ The user's install and mods, read at runtime.
 | `initializers/stated.rs` | What an initializer block states beyond its bodies, and every statement the reader does not model |
 | `initializers/spawn_rolls.rs`, `initializers/rolls.rs`, `initializers/feature_roll.rs` | What the game can roll for each body of a scenario system: the class, the ring, the deposits and the planet features |
 | **Rolling a system for Add system** | |
-| `generate/` | Rolls a system from the install's rules, with its random numbers from `rng.rs` at the root. `save.rs` builds the bodies and systems added to a save, and the class rules a class change takes |
+| `generate/` | Rolls a system from the install's rules, with its random numbers from `rng.rs` at the root. `save.rs` builds the bodies and systems added to a save |
 | `generate/multi_star.rs`, `generate/cluster.rs` | A binary or trinary built star by star, and a cluster of systems from the Special menu |
 | `generate/picks.rs` | The classes the Add system and Add body menus offer |
 | `initializers/orbit_walk.rs` | Places each planet and moon of an initializer as the engine does. The roller, the example roll and the scenario details all use it |

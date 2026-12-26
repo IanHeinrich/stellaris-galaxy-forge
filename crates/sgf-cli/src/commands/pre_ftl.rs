@@ -7,12 +7,12 @@ use sgf_core::session::Session;
 use sgf_gamedata::LoadOptions;
 use sgf_gamedata::empires::pre_ftl::PreFtlEdit;
 
-use super::{Run, game_data, mutate};
+use super::{Run, game_data, mutate, open_fitted};
 
 /// Move country `country` to `age`, and print what the scripts do for that age that is left out.
 pub fn set_age(sav: &Path, out: Option<&Path>, country: u32, age: &str, opts: &LoadOptions) -> Run {
     let gd = game_data(opts)?;
-    let session = Session::open(sav)?;
+    let session = open_fitted(sav, &gd)?;
     let edit = gd.set_pre_ftl_age(&session, country, age);
     apply(session, out, edit)
 }
@@ -26,7 +26,7 @@ pub fn remove(
     opts: &LoadOptions,
 ) -> Run {
     let gd = game_data(opts)?;
-    let session = Session::open(sav)?;
+    let session = open_fitted(sav, &gd)?;
     let edit = gd.delete_pre_ftl(&session, country, tomb_world);
     apply(session, out, edit)
 }

@@ -78,7 +78,7 @@ pub fn opened(path: impl Serialize) -> WebviewWindow<MockRuntime> {
 
 /// The install's game data without mods, which may shadow what a test reads, loaded once
 /// per binary; `None` without an install.
-static GAME_DATA: LazyLock<Option<Arc<GameData>>> = LazyLock::new(|| {
+pub static GAME_DATA: LazyLock<Option<Arc<GameData>>> = LazyLock::new(|| {
     have_install().then(|| {
         let opts = LoadOptions {
             mods: false,

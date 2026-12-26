@@ -373,9 +373,8 @@ fn a_shattered_ring_becomes_a_segment_by_the_installs_rules() {
     assert_eq!(page.entity_name, None);
 }
 
-/// Habitat 6268 made a Synaptic Lathe has the model the install's megastructure gives one, and
-/// not the one the caller sends. Its system has no owner to build a habitat, so a habitat again
-/// has its class's own.
+/// Habitat 6268 made a Synaptic Lathe has the model the install's megastructure gives one. Its
+/// system has no owner to build a habitat, so a habitat again has its class's own.
 #[test]
 fn a_habitat_made_a_lathe_takes_the_installs_model() {
     let Some((w, _)) = with_game_data(SAMPLE_45) else {
@@ -387,7 +386,6 @@ fn a_habitat_made_a_lathe_takes_the_installs_model() {
             "body": 6268,
             "from": { "class": from, "change": "never", "models": 1 },
             "to": { "class": to, "change": "never", "models": 1 },
-            "model": "a_lie",
         });
         invoke::<EditResult>(&w, "apply_op", json!({ "op": op })).expect("another of its shape");
         let page: PlanetPage =

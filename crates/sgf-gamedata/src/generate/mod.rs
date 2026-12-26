@@ -47,10 +47,11 @@ pub use megastructure::{
     megastructure_fits, megastructure_op, ring_world_op,
 };
 pub(crate) use megastructure::{SpawnedAt, layout_structures, spawned_row};
+pub(crate) use save::model_built;
 pub use save::{
-    BodyAsk, BuiltSystem, ClassRulesError, ForSaveError, Pick, PickAt, StarCount, SystemAsk,
-    SystemPick, added_among, body_for_save, for_save, for_save_many, joined_op, pick_op, reroll,
-    settle_name, special_op, systems_op,
+    BodyAsk, BuiltSystem, ForSaveError, Pick, PickAt, StarCount, SystemAsk, SystemPick,
+    added_among, body_for_save, for_save, for_save_many, joined_op, pick_op, reroll, settle_name,
+    special_op, systems_op,
 };
 
 /// Separates the deposit draw from the system draw of the same seed.

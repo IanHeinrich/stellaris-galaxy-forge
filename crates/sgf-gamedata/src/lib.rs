@@ -8,6 +8,7 @@
 
 pub mod ambient_object_views;
 pub mod choices;
+pub mod complete;
 pub mod condition;
 pub mod construction;
 pub mod empires;

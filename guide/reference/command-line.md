@@ -136,6 +136,26 @@ moves system 123:
 they're applied in the order listed. A `Batch` holds a list of edits
 under `ops` and applies them as one step.
 
+`apply` reads your game data and enabled mods, and fills in what an edit
+needs from them, as the app does. A `DeleteMegastructure` with only its
+`megastructure` also takes back the modifiers and deposits that
+megastructure left. `--no-mods` reads the base game only, and
+`--install <folder>` points at Stellaris.
+
+A value your file gives itself is kept. There are two special cases:
+
+- The rules in a `SetBodyClass`'s `from` and `to` always come from your
+  game data. Its `districts` and `model` are kept.
+- A `SetMegastructureType` with its own `kinds` is applied exactly as the
+  file gives it, so include its `marks`, `from` and `to` as well.
+
+If `apply` can't find Stellaris, it prints a warning and applies every
+edit as the file gives it. A `SetBodyClass` then needs the rules of both
+classes, and a `SetMegastructureType` needs its own `kinds`.
+
+An edit that takes values from your game data has to come first in its
+`Batch`, or stand in a file of its own.
+
 `apply` saves in place with the same backup as the app, or writes
 elsewhere with `-o <file>`. If an edit is refused, `apply` names the
 file and the edit, and writes nothing.
@@ -154,6 +174,8 @@ Some common edits:
 | `RemoveLane` | `a`, `b` |
 | `IsolateSystem` | `system` |
 | `RenameSystem` | `system`, `name` |
+| `DeleteMegastructure` | `megastructure` |
+| `SetMegastructureType` | `megastructure`, `kind` |
 
 Every edit and its fields are in the `Op` enum in
 `crates/sgf-core/src/ops/op.rs`.
