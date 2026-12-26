@@ -6,8 +6,7 @@ import { messageText, type MessageKey } from "../../../../../lib/i18n";
 import { valueOf, type Read } from "../../../../../lib/read";
 import { useT } from "../../../../../store/languageStore";
 import { usePlanetMoveStore, usePlanetTargets } from "../../../../../store/planetMoveStore";
-import { EditNote } from "../../../../EditField";
-import { ReadLine } from "../../../../ReadLine";
+import { ReadNote } from "../../../../ReadLine";
 import { useWarningNames } from "../../../../useCut";
 import { SystemChoiceRow } from "../../SystemChoiceRow";
 
@@ -82,11 +81,7 @@ export function SystemChoice({
         note={note}
         onPick={(to) => void movePlanet(id, to, warningsOf(to))}
       />
-      {read.kind === "failed" && (
-        <EditNote>
-          <ReadLine read={read} waiting="" onRetry={() => followPlanet(id)} />
-        </EditNote>
-      )}
+      <ReadNote read={read} onRetry={() => followPlanet(id)} />
     </>
   );
 }

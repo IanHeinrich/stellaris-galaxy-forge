@@ -139,7 +139,7 @@ export function customLine(nearest: PreparePreset, differing: number): string {
 
 /**
  * The closed section's summary: what the choices would change, else what the last Apply
- * changed, else that nothing changed.
+ * changed. A count of none says nothing changed, and one not read yet leaves the preset alone.
  */
 export function summaryLine(
   preset: PreparePreset | "custom",
@@ -158,6 +158,7 @@ export function summaryLine(
       n: applied.changed,
     });
   }
+  if (pending === null) return t(PRESET_LABELS[preset]);
   return t("prepare.summary_unchanged", { preset: msg(PRESET_LABELS[preset]) });
 }
 

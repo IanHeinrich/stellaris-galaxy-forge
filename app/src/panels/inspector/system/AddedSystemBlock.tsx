@@ -24,7 +24,7 @@ import { MapIconPicker, StarSlot } from "../../StarPickers";
 import { useShortStarItems } from "../../starPicker/useMoreStars";
 import type { StarOffer } from "../../../store/starPickerStore";
 import { rebuildSystem, renameAddedSystem, rerollSystem } from "../../../store/systemAddEdits";
-import { ReadLine } from "../../ReadLine";
+import { ReadNote } from "../../ReadLine";
 
 /** The added system's star is any the generator rolls. */
 const ROLLED: StarOffer = { kind: "rolled" };
@@ -156,12 +156,8 @@ export function AddedSystemBlock({ system }: { system: SystemNode }) {
           onCommit={(name) => void renameAddedSystem(system.id, name)}
         />
       </EditRow>
-      {generator.read.kind === "failed" && (
-        <ReadLine read={generator.read} waiting="" onRetry={generator.retry} />
-      )}
-      {starData.read.kind === "failed" && (
-        <ReadLine read={starData.read} waiting="" onRetry={starData.retry} />
-      )}
+      <ReadNote read={generator.read} onRetry={generator.retry} />
+      <ReadNote read={starData.read} onRetry={starData.retry} />
       {offersArrangement && arrangements !== null && arrangements.length > 0 && (
         <EditRow label={t("system.added.arrangement")}>
           <PickerField

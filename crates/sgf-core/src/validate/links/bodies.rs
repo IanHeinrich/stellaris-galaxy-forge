@@ -1,6 +1,6 @@
 //! The planets, and what stands on them or beside them.
 
-use super::After::{Left, Taken, Unknown};
+use super::After::{Left, Taken};
 use super::{GAMES_OWN, KEPT, ON_LOAD, Place, Table, by_type, key, one};
 
 pub(super) const PLACES: &[Place] = &[
@@ -119,14 +119,18 @@ pub(super) const PLACES: &[Place] = &[
         &[("2", Table::Planet), ("0", Table::Ship)],
         Left(KEPT),
     ),
-    one("orbital_line/#/coordinate/origin", Table::System, Taken),
+    one(
+        "orbital_line/#/coordinate/origin",
+        Table::System,
+        Left(KEPT),
+    ),
     one("orbital_line/#/moon_of", Table::Planet, Left(GAMES_OWN)),
     one("megastructures/#/coordinate/origin", Table::System, Taken),
     one("megastructures/#/planet", Table::Planet, Taken),
     one("megastructures/#/owner", Table::Country, Taken),
     one("megastructures/#/bypass", Table::Bypass, Taken),
     one("megastructures/#/build_queue", Table::Queue, Taken),
-    one("debris/#/coordinate/origin", Table::System, Unknown),
+    one("debris/#/coordinate/origin", Table::System, Left(KEPT)),
     one("debris/#/country", Table::Country, Taken),
     one("debris/#/from_country", Table::Country, Left(GAMES_OWN)),
     by_type(

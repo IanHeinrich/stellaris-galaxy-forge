@@ -110,6 +110,21 @@ describe("the star picker", () => {
     expect(html()).not.toContain("browse-detail");
   });
 
+  it("says why what a system holds couldn't be read, and reads it again", async () => {
+    mockedIpc.getAddSystemPicks.mockRejectedValueOnce(new Error("busy"));
+    openOne(ROLLED, "sc_o");
+    await until(() => expect(html()).toContain("Couldn&#x27;t read this list: busy"));
+    expect(html()).toMatch(/class="browse-detail">.*Couldn&#x27;t read this list: busy/);
+    mockedIpc.getAddSystemPicks.mockResolvedValue({
+      random: pickSummary(),
+      star_classes: [{ key: "sc_o", name: "Class O", summary: pickSummary() }],
+      special: [],
+      clusters: [],
+    });
+    drawnButton("Try again").onClick();
+    await until(() => expect(html()).toContain("browse-fact"));
+  });
+
   it("gives the highlighted star to whoever opened it, and closes", () => {
     openOne(ROLLED, "sc_o");
     html();

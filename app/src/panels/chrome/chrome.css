@@ -1098,6 +1098,14 @@ button.badge.paint-badge:hover {
   min-width: 0;
 }
 
+/* Wraps in the width the other rows give the panel, which its own text doesn't widen. */
+.shape-section > .tool-option > .shape-unread {
+  grid-column: 2 / -1;
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
+}
+
 /* The size presets and the mix's boxes sit under the slider column. */
 .shape-section > :is(.shape-chips, .shape-mix) {
   grid-column: 2 / -1;

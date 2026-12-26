@@ -13,6 +13,7 @@ import { Select, type SelectChoice } from "../Select";
 import { useOpenStarPicker, useRegularStar } from "../starPicker/useMoreStars";
 import { useStarClassLabel } from "../useStarClassLabel";
 import { CheckOption } from "./toolFields";
+import { useGameDataStore } from "../../store/gameDataStore";
 
 /** What the Stars drop-down's value starts with for one star class, before the class's key. */
 const ONE_PREFIX = "one:";
@@ -99,10 +100,11 @@ function MixBoxes({ classes, ticked }: { classes: readonly OfferedStar[]; ticked
 /**
  * Which stars a save's shape rolls: the game's usual mix, one class for all, or a mix of the
  * ticked classes. It lists the regular stars and the one chosen; the star picker has the rest.
- * Shown once the generator's classes are read.
+ * Until the generator's classes are read, its label stands beside why they aren't here.
  */
 export function StarsRow({ stars }: { stars: StarChoice }) {
   const t = useT();
+  const gameData = useGameDataStore((s) => s.status === "ready");
   const read = useRegistry("rolledStarClasses");
   const rolled = valueOf(read);
   const setShapeStars = useToolStore((s) => s.setShapeStars);
@@ -115,10 +117,20 @@ export function StarsRow({ stars }: { stars: StarChoice }) {
   );
   const short = classes?.filter((c) => c.regular || c.key === chosen) ?? [];
   const label = useStarClassLabel(short.map((c) => c.key));
-  if (read.kind === "failed") {
-    return <ReadLine read={read} waiting="" onRetry={() => requestRegistry("rolledStarClasses")} />;
+  if (classes === null) {
+    if (!gameData) return null;
+    return (
+      <div className="tool-option" title={t(SHAPE_OPTIONS.stars.hint)}>
+        {t(SHAPE_OPTIONS.stars.label)}
+        <ReadLine
+          read={read}
+          waiting=""
+          className="muted shape-unread"
+          onRetry={() => requestRegistry("rolledStarClasses")}
+        />
+      </div>
+    );
   }
-  if (classes === null) return null;
   const listed = short.map((c) => ({ ...c, label: label(c.key, c.label) }));
   const options = starOptions(classes, listed, stars);
   return (

@@ -35,7 +35,7 @@ import { useToolStore } from "../../store/toolStore";
 import { drawnBy, lastDrawn } from "../../test/drawn";
 import { ShapeOptions } from "./ShapeOptions";
 import { ToolOptions } from "./ToolOptions";
-import { ready } from "../../lib/read";
+import { ready, failed, WAITING } from "../../lib/read";
 
 const options = () => renderToStaticMarkup(<ShapeOptions />);
 
@@ -561,6 +561,16 @@ describe("the shape options on a save", () => {
 
     useFileSessionStore.setState({ kind: "scenario", capabilities: SCENARIO_CAPABILITIES });
     expect(options()).not.toContain('aria-label="Stars"');
+  });
+
+  it("keep the Stars label beside why the classes couldn't be read", () => {
+    useToolStore.setState({ pendingShape: pend("circle", OUTLINE) });
+    useGameDataStore.setState({ rolledStarClasses: failed("busy") });
+    expect(options()).toMatch(
+      /<div class="tool-option"[^>]*>Stars<div class="muted shape-unread" role="status">Couldn&#x27;t read this list: busy /,
+    );
+    useGameDataStore.setState({ rolledStarClasses: WAITING });
+    expect(options()).toMatch(/<div class="tool-option"[^>]*>Stars</);
   });
 
   it("show one class chosen, and a mix as a box per class with the ticked ones checked", () => {

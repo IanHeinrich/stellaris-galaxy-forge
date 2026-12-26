@@ -1,12 +1,18 @@
 //! The empires, their leaders, and what stands between empires.
 
-use super::After::{Left, Taken, Unknown};
-use super::{GAMES_OWN, KEPT, ON_LOAD, Place, Table, WITHIN_A_MONTH, by_type, key, one};
+use super::After::{Left, Taken};
+use super::{
+    GAMES_OWN, KEPT, ON_LOAD, Place, Table, WITHIN_A_DAY, WITHIN_A_MONTH, by_type, key, one,
+};
 
 pub(super) const PLACES: &[Place] = &[
-    one("country/#/capital", Table::Colony, Unknown),
+    one("country/#/capital", Table::Colony, Left(KEPT)),
     one("country/#/faction/country", Table::Country, Taken),
-    by_type("country/#/location/id", &[("2", Table::Planet)], Unknown),
+    by_type(
+        "country/#/location/id",
+        &[("2", Table::Planet)],
+        Left(ON_LOAD),
+    ),
     one("country/#/starting_system", Table::System, Left(KEPT)),
     one("country/#/owned_planets", Table::Colony, Taken),
     one("country/#/controlled_planets", Table::Planet, Taken),
@@ -62,7 +68,7 @@ pub(super) const PLACES: &[Place] = &[
     one(
         "country/#/fleets_manager/decloaked_nonallied_fleets",
         Table::Fleet,
-        Taken,
+        Left(KEPT),
     ),
     one(
         "country/#/fleet_template_manager/fleet_template",
@@ -80,7 +86,7 @@ pub(super) const PLACES: &[Place] = &[
         &[("2", Table::Planet)],
         Left(KEPT),
     ),
-    one("country/#/astral_rifts", Table::Rift, Taken),
+    one("country/#/astral_rifts", Table::Rift, Left(KEPT)),
     by_type(
         "country/#/surveyed_deposit_holders/[]/id",
         &[("0", Table::Planet), ("1", Table::Rift), ("2", Table::Ship)],
@@ -92,7 +98,7 @@ pub(super) const PLACES: &[Place] = &[
         Left(WITHIN_A_MONTH),
     ),
     one("country/#/hyperlane_systems", Table::System, Left(ON_LOAD)),
-    one("country/#/restricted_systems", Table::System, Unknown),
+    one("country/#/restricted_systems", Table::System, Left(KEPT)),
     one(
         "country/#/terra_incognita/systems",
         Table::System,
@@ -115,7 +121,11 @@ pub(super) const PLACES: &[Place] = &[
         Table::AmbientObject,
         Taken,
     ),
-    one("country/#/detection_intel/[]/star", Table::System, Taken),
+    one(
+        "country/#/detection_intel/[]/star",
+        Table::System,
+        Left(GAMES_OWN),
+    ),
     one(
         "country/#/detection_intel/[]/intel/[]/country",
         Table::Country,
@@ -150,7 +160,7 @@ pub(super) const PLACES: &[Place] = &[
     one(
         "country/#/ai/last_diplo_actions/[]/country",
         Table::Country,
-        Unknown,
+        Left(WITHIN_A_DAY),
     ),
     one("country/#/ai/target", Table::Country, Taken),
     one("country/#/ai/nemesis", Table::Country, Taken),
@@ -451,7 +461,7 @@ pub(super) const PLACES: &[Place] = &[
     one("war/#/defender_war_goal/target", Table::Country, Taken),
     one("war/#/battles/[]/system", Table::System, Taken),
     one("war/#/battles/[]/planet", Table::Planet, Taken),
-    one("war/#/battles/[]/colony", Table::Colony, Unknown),
+    one("war/#/battles/[]/colony", Table::Colony, Left(KEPT)),
     one("war/#/battles/[]/attackers", Table::Country, Taken),
     one("war/#/battles/[]/defenders", Table::Country, Taken),
     one("market/id", Table::Country, Taken),

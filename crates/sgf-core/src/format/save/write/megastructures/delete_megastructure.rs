@@ -14,7 +14,7 @@ use crate::format::save::write::megastructures::megastructure_links::{
     Takes, drop_bypasses, unlink_beside, unlist_elsewhere,
 };
 use crate::format::save::write::megastructures::remove_megastructure;
-use crate::format::save::write::table_rows::{Gone, tombstoned};
+use crate::format::save::write::table_rows::{Gone, tombstone};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{named, named_megastructure};
@@ -137,8 +137,13 @@ pub(crate) fn write_rows(
 ) -> Result<(), OpError> {
     let doc = &s.doc;
     for tied in rows {
-        let bytes = tombstoned(doc, tied.anchor, tied.id)?;
-        plan.replace(doc, Subject::Record(tied.anchor), tied.anchor, bytes)?;
+        tombstone(
+            plan,
+            doc,
+            Subject::Record(tied.anchor),
+            tied.anchor,
+            tied.id,
+        )?;
     }
     unlink_beside(plan, s, rows, gone, takes)?;
     let mut bypasses = Vec::new();

@@ -3454,10 +3454,41 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  	452984846=
  	{
  		name=
-@@ -699796,70 +697342,7 @@
- 		level=1
- 		bonus_skill_level=0
- 	}
+@@ -697987,13 +695533,6 @@
+ 		class="scientist"
+ 		tier="leader_tier_default"
+ 		experience=79
+-		location=
+-		{
+-			type=planet
+-			assignment=none
+-			id=28
+-			position=0
+-		}
+ 		date=		"2182.01.29"
+ 		recruitment_date=		"2200.01.29"
+ 		age=0
+@@ -699650,13 +697189,6 @@
+ 		class="official"
+ 		tier="leader_tier_default"
+ 		experience=78
+-		location=
+-		{
+-			type=planet
+-			assignment=none
+-			id=29
+-			position=0
+-		}
+ 		date_added=		"2200.01.01"
+ 		date=		"2166.01.01"
+ 		recruitment_date=		"2200.02.15"
+@@ -699793,73 +697325,10 @@
+ 			reference=2010
+ 		}
+ 		traits="leader_trait_enlister"
+-		level=1
+-		bonus_skill_level=0
+-	}
 -	168=
 -	{
 -		name=
@@ -3519,24 +3550,17 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
 -			reference=12
 -		}
 -		traits="leader_trait_unyielding"
--		level=1
--		bonus_skill_level=0
--	}
+ 		level=1
+ 		bonus_skill_level=0
+ 	}
 +	168=none
  	169=
  	{
  		name=
-@@ -710755,242 +708238,6 @@
-  
- 			}
- 		}
--		aura_modifier=
--		{
--			ships_logistics_mult=-0.75
--		}
--		construction_date=		"2200.01.01"
--		maturation_date=		"0.01.01"
--	}
+@@ -710762,242 +708231,8 @@
+ 		construction_date=		"2200.01.01"
+ 		maturation_date=		"0.01.01"
+ 	}
 -	13=
 -	{
 -		auras=
@@ -3766,19 +3790,19 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
 -		{
 -		}
 -		combat_action=1
- 		aura_modifier=
- 		{
- 			ships_logistics_mult=-0.75
-@@ -710998,6 +708245,8 @@
- 		construction_date=		"2200.01.01"
- 		maturation_date=		"0.01.01"
- 	}
+-		aura_modifier=
+-		{
+-			ships_logistics_mult=-0.75
+-		}
+-		construction_date=		"2200.01.01"
+-		maturation_date=		"0.01.01"
+-	}
 +	13=none
 +	14=none
  	15=
  	{
  		fleet=11
-@@ -928657,507 +925906,11 @@
+@@ -928657,507 +925892,11 @@
  		combat_action=1
  		disable_at_health=0
  		enable_at_health=0.05
@@ -4288,7 +4312,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  	2012=
  	{
  		fleet=333
-@@ -957017,542 +953770,8 @@
+@@ -957017,542 +953756,8 @@
  				date=				"0.01.01"
  			}
  		}
@@ -4833,7 +4857,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  		space_fauna_growth_stance=excessive
  		mia_from=
  		{
-@@ -957565,105 +953784,60 @@
+@@ -957565,105 +953770,60 @@
  			formation=
  			{
  				scale=1
@@ -4964,7 +4988,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  		current_order=
  		{
  			scripted_fleet_order=
-@@ -957671,64 +953845,36 @@
+@@ -957671,64 +953831,36 @@
  				target=
  				{
  					type=planet
@@ -5041,7 +5065,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  	11=
  	{
  		name=
-@@ -1026011,174 +1022157,7 @@
+@@ -1026011,174 +1022143,7 @@
  				date=				"0.01.01"
  			}
  		}
@@ -5217,7 +5241,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  		ship_class=shipclass_starbase
  		space_fauna_growth_stance=excessive
  		mia_from=
-@@ -1026192,14 +1022171,14 @@
+@@ -1026192,14 +1022157,14 @@
  			formation=
  			{
  				scale=1
@@ -5236,7 +5260,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  			}
  			target=
  			{
-@@ -1026216,267 +1022195,44 @@
+@@ -1026216,267 +1022181,44 @@
  				y=0
  				origin=4294967295
  			}
@@ -5512,7 +5536,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  	333=
  	{
  		name=
-@@ -1402757,11 +1398513,7 @@
+@@ -1402757,11 +1398499,7 @@
  	}
  	226=none
  	227=none
@@ -5525,7 +5549,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  	229=none
  	16777446=
  	{
-@@ -1402777,12 +1398529,8 @@
+@@ -1402777,12 +1398515,8 @@
  	{
  		type="building_research_lab_1"
  		position=1
@@ -5539,7 +5563,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  	234=none
  	235=
  	{
-@@ -1403657,42 +1399405,10 @@
+@@ -1403657,42 +1399391,10 @@
  		type="district_city"
  		level=1
  	}
@@ -5586,7 +5610,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  	99=
  	{
  		zones=
-@@ -1404608,27 +1400324,10 @@
+@@ -1404608,27 +1400310,10 @@
  	113=
  	{
  		type="zone_ark_food"
@@ -5617,7 +5641,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  	117=
  	{
  		type="zone_default"
-@@ -1405584,7 +1401283,7 @@
+@@ -1405584,7 +1401269,7 @@
  		radius=120
  		objects=
  		{
@@ -5626,7 +5650,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  		}
  	}
   
-@@ -1405659,7 +1401358,7 @@
+@@ -1405659,7 +1401344,7 @@
  		radius=0
  		objects=
  		{
@@ -5635,7 +5659,7 @@ Deleted Scorpio #239 and 4 lanes, with 2 colonies, 2 starbases and 2 fleets
  		}
  	}
   
-@@ -1405749,7 +1401448,7 @@
+@@ -1405749,7 +1401434,7 @@
  		radius=0
  		objects=
  		{

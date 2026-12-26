@@ -68,8 +68,7 @@ pub(crate) fn plan_delete(
     let armies: Vec<u32> = teardowns.iter().flat_map(|t| t.armies.clone()).collect();
     let gone = FleetDeletion::read(s, fleets, &armies)?;
 
-    let aboard = (gone.with.ships.as_slice(), &*gone.with.colonies());
-    remove_colonies(plan, s, &teardowns, &gone.fleets, aboard)?;
+    remove_colonies(plan, s, &teardowns, gone.with.presence(&gone.fleets))?;
     gone.write_beside(plan, s, Some(country))?;
     let ruined = match (leave, homeworld) {
         (PreFtlRemains::TombWorld(world), Some(planet)) => {

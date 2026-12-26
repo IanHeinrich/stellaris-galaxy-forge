@@ -1,14 +1,12 @@
-//! Why a system the file held is not deleted: an empire's capital or starting system is in
-//! it, or it holds a wormhole or a megastructure added since the file was opened.
+//! Why a system the file held is not deleted: an empire's capital is in it, or it holds a wormhole
+//! or a megastructure added since the file was opened.
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::entity::views::EntityKind;
 use crate::format::save::added::{row, rows_containing, rows_where};
 use crate::format::save::galaxy::bypasses::natural_wormholes;
 use crate::format::save::read::colony::colony_of;
 use crate::format::save::read::table_rows::{IdLines, live, some_id, some_ids};
-use crate::format::save::searched;
 use crate::format::save::write::fleets::standing_fleets::present_fleets;
 use crate::format::save::write::teardown::StarbaseTeardown;
 use crate::format::save::{entity, planet_entity, system_statement};
@@ -17,7 +15,6 @@ use crate::message::Message;
 use crate::ops::rules::named;
 use crate::ops::{OpError, Subject};
 use crate::projections::read;
-use crate::scan::{self, Value};
 use crate::session::Session;
 use crate::validate::links::Table;
 
@@ -27,36 +24,23 @@ pub(crate) const PRIMITIVE: &str = "primitive";
 pub(crate) const CAPITAL: &str = "errors.reason.holds_capital";
 const ADDED_WORMHOLE: &str = "errors.reason.holds_added_wormhole";
 const ADDED_MEGASTRUCTURE: &str = "errors.reason.holds_added_megastructure";
-const START: &str = "errors.reason.starting_system";
 /// The starbase `type` of a nomad empire's capital arkship.
 pub const CAPITAL_ARKSHIP: &str = "sarkship_capital";
 
-/// Why a system is kept, by the key of the message that says so.
-enum Kept {
-    /// Deleting it would leave the save broken, or it holds a row an op added.
-    Refused(&'static str),
-    /// No deletion of a system holding it has been tried in game.
-    Untried(&'static str),
-}
-
 /// Refuse the deletion of system `system`, whose planets are `planets`.
 pub(crate) fn check(s: &Session, system: u32, planets: &[u32]) -> Result<(), OpError> {
-    let reason = match holds(s, system, planets)? {
-        Some(Kept::Refused(reason)) => Message::new(reason),
-        Some(Kept::Untried(reason)) => {
-            Message::new("errors.reason.untested").arg("reason", Message::new(reason))
-        }
-        None => return Ok(()),
+    let Some(reason) = holds(s, system, planets)? else {
+        return Ok(());
     };
     Err(OpError::refused(
         Message::new("errors.op.system_kept")
             .arg("system", named(&s.graph, system))
-            .arg("reason", reason),
+            .arg("reason", Message::new(reason)),
     ))
 }
 
-/// What system `system` holds, or what names it, that keeps it.
-fn holds(s: &Session, system: u32, planets: &[u32]) -> Result<Option<Kept>, OpError> {
+/// Why system `system` is kept, by the key of the message that says so.
+fn holds(s: &Session, system: u32, planets: &[u32]) -> Result<Option<&'static str>, OpError> {
     let doc = &s.doc;
     let anchor = system_statement(doc, system).ok_or(OpError::UnknownSystem(system))?;
     let (node, src) = entity(doc, Subject::System(system), anchor)?;
@@ -66,7 +50,7 @@ fn holds(s: &Session, system: u32, planets: &[u32]) -> Result<Option<Kept>, OpEr
         .any(|&(_, primitive)| !primitive)
         || holds_capital_arkship(s, system, &some_ids(&node, keys::STARBASES, src))?
     {
-        return Ok(Some(Kept::Refused(CAPITAL)));
+        return Ok(Some(CAPITAL));
     }
     let naturals = natural_wormholes(doc, &s.graph.systems)?;
     let added = |id| doc.added().get(Table::Wormhole, id).is_some();
@@ -74,17 +58,14 @@ fn holds(s: &Session, system: u32, planets: &[u32]) -> Result<Option<Kept>, OpEr
         .iter()
         .any(|end| end.system == system && added(end.id))
     {
-        return Ok(Some(Kept::Refused(ADDED_WORMHOLE)));
+        return Ok(Some(ADDED_WORMHOLE));
     }
     let rows = system_rows(doc, system, &node, src)?;
     if rows
         .iter()
         .any(|&id| doc.added().get(Table::Megastructure, id).is_some())
     {
-        return Ok(Some(Kept::Refused(ADDED_MEGASTRUCTURE)));
-    }
-    if starts_an_empire(doc, system) {
-        return Ok(Some(Kept::Untried(START)));
+        return Ok(Some(ADDED_MEGASTRUCTURE));
     }
     Ok(None)
 }
@@ -98,7 +79,7 @@ fn holds_capital_arkship(s: &Session, system: u32, starbases: &[u32]) -> Result<
         found.extend(StarbaseTeardown::read(doc, id)?);
     }
     for fleet in present_fleets(s, system)? {
-        found.extend(StarbaseTeardown::of_fleet(doc, fleet)?);
+        found.extend(StarbaseTeardown::of_fleet(s, fleet)?);
     }
     for starbase in &found {
         if carries_capital(doc, starbase)? {
@@ -180,18 +161,4 @@ pub(crate) fn system_rows(
         }
     }
     Ok(ids)
-}
-
-/// Whether a country's `starting_system`, which no op writes, is the system.
-fn starts_an_empire(doc: &Document, system: u32) -> bool {
-    searched::note(EntityKind::Country.into());
-    let src = doc.original();
-    doc.index().entities(keys::COUNTRY).iter().any(|country| {
-        let Value::Block { open, close } = country.value else {
-            return false;
-        };
-        let inner = scan::scan_range(src, open + 1..close).ok();
-        let start = inner.and_then(|inner| Some(inner.section(keys::STARTING_SYSTEM)?.value));
-        matches!(start, Some(Value::Scalar(id)) if id.slice(src) == system.to_string().as_bytes())
-    })
 }

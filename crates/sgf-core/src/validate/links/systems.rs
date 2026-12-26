@@ -1,11 +1,11 @@
 //! The systems, what is listed in them, and what stands between them.
 
-use super::After::{Left, Taken, Unknown};
-use super::{GAMES_OWN, KEPT, Place, Table, WITHIN_A_DAY, by_type, one};
+use super::After::{Left, Taken};
+use super::{GAMES_OWN, KEPT, Place, Table, by_type, one};
 
 pub(super) const PLACES: &[Place] = &[
-    one("last_created_system", Table::System, Taken),
-    one("rim_galactic_objects", Table::System, Unknown),
+    one("last_created_system", Table::System, Left(KEPT)),
+    one("rim_galactic_objects", Table::System, Left(KEPT)),
     one("galactic_object/#/planet", Table::Planet, Taken),
     one("galactic_object/#/hyperlane/[]/to", Table::System, Taken),
     one("galactic_object/#/init_parent", Table::System, Left(KEPT)),
@@ -95,9 +95,9 @@ pub(super) const PLACES: &[Place] = &[
     one("natural_wormholes/#/bypass", Table::Bypass, Taken),
     one("nebula/galactic_object", Table::System, Left(KEPT)),
     one("clusters/[]/objects", Table::System, Taken),
-    one("clusters/[]/position/origin", Table::System, Unknown),
+    one("clusters/[]/position/origin", Table::System, Left(KEPT)),
     one("sectors/#/systems", Table::System, Taken),
-    one("sectors/#/local_capital", Table::Colony, Left(WITHIN_A_DAY)),
+    one("sectors/#/local_capital", Table::Colony, Taken),
     one("sectors/#/owner", Table::Country, Taken),
     one("sectors/#/governor", Table::Leader, Taken),
     one("starbase_mgr/starbases/#/station", Table::Ship, Taken),
