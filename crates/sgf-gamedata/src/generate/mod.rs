@@ -32,6 +32,7 @@ pub mod menu;
 pub mod multi_star;
 pub mod naming;
 pub mod picks;
+mod placing;
 mod roller;
 mod ruin;
 mod save;
@@ -47,6 +48,7 @@ pub use megastructure::{
     megastructure_fits, megastructure_op, ring_world_op,
 };
 pub(crate) use megastructure::{SpawnedAt, layout_structures, spawned_row};
+pub use placing::{PlacedSystem, Placing};
 pub(crate) use save::model_built;
 pub use save::{
     BodyAsk, BuiltSystem, ForSaveError, Pick, PickAt, StarCount, SystemAsk, SystemPick,

@@ -11,12 +11,13 @@ import { systemNode } from "../../test/builders";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { OPEN_RESULT, SCENARIO_RESULT, detailOf, editResult, node } from "../../store/fixture";
 import type { MarauderRole } from "../../generated/MarauderRole";
+import { SPECIAL_GROUP } from "../../lib/addSystemRows";
 import { newFeZone } from "../../lib/scenario/feZone";
 import { clanOf } from "../../lib/scenario/marauder";
 import { useEditorStore } from "../../store/editorStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useInitializerBrowserStore } from "../../store/pickers/initializerBrowserStore";
-import { useSpecialPickerStore } from "../../store/pickers/specialPickerStore";
+import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { drawnBy, drawnButton } from "../../test/drawn";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { buttons, escaped } from "../../test/elements";
@@ -485,16 +486,17 @@ describe("the add system item", () => {
     expect(menu()).not.toContain("Add system here");
   });
 
-  it("on a scenario, opens the Special picker at the spot", async () => {
+  it("on a scenario, opens the window at the special systems", async () => {
     await openWith(SCENARIO_RESULT);
     vi.mocked(ipc.getSpecialLayouts).mockResolvedValue([]);
     vi.mocked(ipc.getSpecialClusters).mockResolvedValue([]);
     space(-50, -20);
     drawnBy(menu);
-    drawnButton("New special system…").onClick();
+    drawnButton("Special systems…").onClick();
 
-    const picker = useSpecialPickerStore.getState();
-    expect(picker.point?.at).toEqual({ x: -50, y: -20 });
+    const picker = useAddSystemStore.getState();
+    expect(picker.point).toEqual({ x: -50, y: -20 });
+    expect(picker.group).toBe(SPECIAL_GROUP);
     expect(useInitializerBrowserStore.getState().open).toBe(false);
   });
 

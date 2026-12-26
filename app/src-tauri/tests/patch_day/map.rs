@@ -256,7 +256,8 @@ fn add_system(run: &mut Run, seed: u64) -> Result<u32, Miss> {
 fn random_system(run: &mut Run, seed: u64) -> Tried {
     let picks = (run.free_spots(ROOM).into_iter())
         .map(|(x, y)| {
-            let args = json!({ "seed": seed, "x": x, "y": y, "pick": { "kind": "random" } });
+            let args =
+                json!({ "seed": seed, "x": x, "y": y, "pick": { "kind": "random" }, "links": [] });
             (Vec::new(), Edit::Command("add_random_system", args))
         })
         .collect();

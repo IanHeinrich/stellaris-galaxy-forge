@@ -1,4 +1,4 @@
-import { Fragment, useRef } from "react";
+import { Fragment, useRef, type ReactNode } from "react";
 import { useT } from "../../store/app/languageStore";
 import { listStep } from "../gridKeys";
 
@@ -9,6 +9,10 @@ export interface TreeGroup {
   count: number | null;
   /** The heading it stands under, drawn above the first of each run. */
   heading?: string;
+  /** It is a part of the group before it that isn't one, and sits in from it. */
+  part?: boolean;
+  /** It starts a new run of groups, set apart from the one before. */
+  apart?: boolean;
 }
 
 export interface GroupTreeProps {
@@ -19,13 +23,15 @@ export interface GroupTreeProps {
   total: number | null;
   selected: string | null;
   onSelect: (id: string | null) => void;
+  /** Stands under the groups, always in view however far they scroll. */
+  under?: ReactNode;
 }
 
 /**
  * The groups a browser lists down its left edge: All first, then the groups it is given. One
  * button is tabbable, and the arrows move between them.
  */
-export function GroupTree({ label, groups, total, selected, onSelect }: GroupTreeProps) {
+export function GroupTree({ label, groups, total, selected, onSelect, under }: GroupTreeProps) {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const rows: (Omit<TreeGroup, "id"> & { id: string | null })[] = [
@@ -43,7 +49,7 @@ export function GroupTree({ label, groups, total, selected, onSelect }: GroupTre
     ref.current?.querySelectorAll<HTMLElement>("button")[rows.indexOf(row)]?.focus();
   };
 
-  return (
+  const tree = (
     <div
       ref={ref}
       className="browse-tree"
@@ -69,7 +75,12 @@ export function GroupTree({ label, groups, total, selected, onSelect }: GroupTre
             role="option"
             aria-selected={i === at}
             tabIndex={i === at ? 0 : -1}
-            className={["browse-group", row.heading && "under", i === at && "active"]
+            className={[
+              "browse-group",
+              (row.heading || row.part) && "under",
+              row.apart && "apart",
+              i === at && "active",
+            ]
               .filter(Boolean)
               .join(" ")}
             onClick={() => onSelect(row.id)}
@@ -79,6 +90,13 @@ export function GroupTree({ label, groups, total, selected, onSelect }: GroupTre
           </button>
         </Fragment>
       ))}
+    </div>
+  );
+  if (under === undefined) return tree;
+  return (
+    <div className="browse-side">
+      {tree}
+      <div className="browse-side-foot">{under}</div>
     </div>
   );
 }

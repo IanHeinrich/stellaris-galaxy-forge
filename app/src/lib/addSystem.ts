@@ -135,7 +135,8 @@ function featureText(features: Feature[]): string {
   );
 }
 
-function starText(names: string[]): string {
+/** The star classes a pick can have: "Class G Star or Class K Star", or how many when they are many. */
+export function starText(names: string[]): string {
   if (names.length > 3) return t("edits.add_system.one_of_classes", { n: names.length });
   return listed(names, "or");
 }
@@ -226,7 +227,7 @@ export function pickCard(
   return { lines, unique, storyKept, missingDlc, clusterSystems };
 }
 
-/** The marks a row of the Special picker carries. */
+/** The tags the row of a special system carries. */
 export interface SpecialMarks {
   /** A layout the galaxy already holds as many of as the game places, `cap`. */
   inGalaxy: boolean;

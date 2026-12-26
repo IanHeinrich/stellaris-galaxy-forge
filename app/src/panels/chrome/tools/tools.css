@@ -339,8 +339,8 @@
   white-space: normal;
 }
 
-/* The size presets and the mix's boxes sit under the slider column. */
-.shape-section > :is(.shape-chips, .shape-mix) {
+/* The size presets, the mix's boxes and a choice's hint sit under the slider column. */
+.shape-section > :is(.shape-chips, .shape-mix, .shape-odds) {
   grid-column: 2 / -1;
 }
 

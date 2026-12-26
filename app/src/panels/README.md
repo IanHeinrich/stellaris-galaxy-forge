@@ -1,13 +1,14 @@
 # `panels/`
 
-One folder per slice of the UI: `browser/` (the dock's lists), `browseDialog/`
+One folder per slice of the UI: `addSystem/` (the "Add a system" window: its rows, their stars,
+and the pictures, facts and options of the one highlighted), `browser/` (the dock's lists), `browseDialog/`
 (the frames of the large windows over the map), `chrome/`
 (the top bar, its menus, the dock frame, the status bar and the map's tool
 rail), `dialogs/` (what several dialogs are made of), `file/` (the launch and open screens), `initializers/` (the initializer
 browser's rows, detail pane and actions, in a browse dialog), `inspector/` (the
 right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip),
-`search/` (the palette), `specialPicker/` (the Special picker's rows, detail
-pane and actions, in a browse dialog), `starBuilder/` (the choices and the
+`search/` (the palette), `specialPicker/` (the pin of a row and the notes on a
+pick, which several browse dialogs show), `starBuilder/` (the choices and the
 result of the builder of a multi-star system) and `starPicker/` (every star class
 a shape can roll, in a browse dialog). A file more than one
 folder uses sits at the root of `panels/`. `ScriptSnippet` there shows every
@@ -36,8 +37,7 @@ tooltip over the map with what closes it when it fails.
 `.listbox-option`, the states an option or tile of a listbox shows, and `.check-row`, a checkbox
 and its words as a row to press.
 The root also holds `useBodyName` (the names a body shows), `useAddSystemPreview`
-(the spawn buffer drawn while a spot is offered for a new system), `useNewSystemPreview` (what
-the Special picker and the star picker would add, drawn on the map), `StarDiagram` (a layout's stars
+(the spawn buffer drawn while a spot is offered for a new system), `StarDiagram` (a layout's stars
 alone, each with its art), `StarPickers` (a star slot and the map icon picker), `useStarClassItems`
 (a star class picker's rows), `initializerEntry`
 (opening the initializer browser), `paintMod` (opening the Workshop pages),

@@ -10,6 +10,8 @@ import type { ClusterRoll } from "../generated/ClusterRoll";
 import type { EditResult } from "../generated/EditResult";
 import type { LaneEnd } from "../generated/LaneEnd";
 import type { MessageRef } from "../generated/MessageRef";
+import type { PlacedSystem } from "../generated/PlacedSystem";
+import type { Placing } from "../generated/Placing";
 import type { SpecialPick } from "../generated/SpecialPick";
 import type { StarClassPick } from "../generated/StarClassPick";
 import type { StarType } from "../generated/StarType";
@@ -17,16 +19,31 @@ import type { SystemAsk } from "../generated/SystemAsk";
 import type { SystemPick } from "../generated/SystemPick";
 
 /**
- * Calls `add_random_system`: roll a system at (x, y) from `seed` as `pick` says. The command's
- * doc says what it refuses.
+ * Calls `add_random_system`: roll a system at (x, y) from `seed` as `pick` says, joined by a lane
+ * to each system of `links`. The command's doc says what it refuses.
  */
 export function addRandomSystem(
   seed: number,
   x: number,
   y: number,
   pick: SystemPick,
+  links: number[],
 ): Promise<EditResult> {
-  return invoke<EditResult>("add_random_system", { seed, x, y, pick });
+  return invoke<EditResult>("add_random_system", { seed, x, y, pick, links });
+}
+
+/**
+ * Calls `show_new_systems`: the systems `placing` adds at (x, y) from `seed`, as the edit would
+ * leave them, a cluster's home first. Nothing is written.
+ */
+export function showNewSystems(
+  seed: number,
+  x: number,
+  y: number,
+  placing: Placing,
+  extras: boolean,
+): Promise<PlacedSystem[]> {
+  return invoke<PlacedSystem[]>("show_new_systems", { seed, x, y, placing, extras });
 }
 
 /** What `addRandomSystems` sends: each system's place and star class, and the lanes between them. */
