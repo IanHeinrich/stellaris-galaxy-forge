@@ -147,7 +147,7 @@ describe("a system's Source tab", () => {
     useInspectorStore.setState({ tab: "source" });
 
     expect(overview()).toContain(
-      '<div class="muted ins-hint" role="status">The initializer basic_init_01&#x27;s definition could not be read: no initializer basic_init_01 <button type="button" class="link">Try again</button></div>',
+      '<div class="muted ins-hint" role="status">The initializer basic_init_01&#x27;s definition could not be read: no initializer basic_init_01 <button type="button" class="link in-text">Try again</button></div>',
     );
   });
 
