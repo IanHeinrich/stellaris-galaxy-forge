@@ -4,9 +4,9 @@ use sgf_core::entity::{
     get_empire_species, get_government, get_leader_candidates, get_leaders,
     get_new_leader_defaults, get_species,
 };
-use sgf_core::ops::{Op, PreFtlAgeStart, PreFtlRemains, TombWorld};
+use sgf_core::ops::{NewParagon, Op, PreFtlAgeStart, PreFtlRemains, TombWorld};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{NewParagon, PendingEvent};
+use sgf_core::views::leader_roster::PendingEvent;
 
 use crate::common::{jariden, new_leader};
 use crate::op_sequences::{Kind, Step, pick};

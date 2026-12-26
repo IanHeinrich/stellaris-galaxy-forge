@@ -1,10 +1,10 @@
 //! The new leader an empire is given: what a throwaway install says of one for the players of the
 //! samples, then what the real one does.
 
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewLeader, Op};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{LeaderBackground, NewLeader};
+use sgf_core::views::leader_roster::LeaderBackground;
 use sgf_gamedata::GameData;
 use sgf_gamedata::leader_roll::roll_new_leader;
 

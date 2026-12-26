@@ -79,7 +79,7 @@ by the reason.
 
 An op is a verb and a subject, in the game's words: `MoveBody`,
 `SetBeltRadius`, `RenameSystem`, `AddDeposit`. The name doesn't say which
-kind of document takes it. Its row in `ops/op.rs` lists the kinds that
+kind of document takes it. Its row in `ops/reach.rs` lists the kinds that
 accept it, and the session refuses it for any other kind before the
 format sees it.
 

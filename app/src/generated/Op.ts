@@ -37,59 +37,21 @@ import type { SystemHeight } from "./SystemHeight";
 import type { SystemMove } from "./SystemMove";
 import type { SystemSpec } from "./SystemSpec";
 
-export type Op = { "type": "MoveSystem", system: number, x: number, y: number, } | { "type": "AddLane", a: number, b: number, bridge: boolean, } | { "type": "AddLanes", from: number, to: Array<[number, boolean]>, } | { "type": "RemoveLane", a: number, b: number, } | { "type": "RemoveLanes", from: number, to: Array<number>, } | { "type": "IsolateSystem", system: number, } | { "type": "MoveSystems", moves: Array<SystemMove>, } | { "type": "SwapSystems", system: number, with: number, } | { "type": "AddLanePairs", lanes: Array<LanePair>, } | { "type": "RemoveLanePairs", lanes: Array<[number, number]>, } | { "type": "IsolateSystems", systems: Array<number>, } | { "type": "NormaliseLaneLength", a: number, b: number, } | { "type": "NormaliseLaneLengths", systems: Array<number>, } | { "type": "MoveNebula", index: number, x: number, y: number, } | { "type": "AddNebula", x: number, y: number, radius: number, name: string | null, } | { "type": "RemoveNebula", index: number, } | { "type": "SetNebulaRadius", index: number, radius: number, } | { "type": "RenameNebula", index: number, name: string, } | { "type": "RotateSystems", systems: Array<number>, pivot: [number, number], degrees: number, nebulae: boolean, } | { "type": "AddSystem", system: number | null, x: number, y: number, name: string | null, initializer: string | null, spawn_weight: number | null, spawn_script: SpawnScript | null, } | { "type": "RemoveSystem", system: number, } | { "type": "AddSystems", systems: Array<NewSystem>, } | { "type": "RemoveSystems", systems: Array<number>, } | { "type": "DeleteSystem", system: number, } | { "type": "SetSystemOwner", system: number, 
+export type Op = { "type": "MoveSystem", system: number, x: number, y: number, } | { "type": "AddLane", a: number, b: number, bridge: boolean, } | { "type": "AddLanes", from: number, to: Array<[number, boolean]>, } | { "type": "RemoveLane", a: number, b: number, } | { "type": "RemoveLanes", from: number, to: Array<number>, } | { "type": "IsolateSystem", system: number, } | { "type": "MoveSystems", moves: Array<SystemMove>, } | { "type": "SwapSystems", system: number, with: number, } | { "type": "AddLanePairs", lanes: Array<LanePair>, } | { "type": "RemoveLanePairs", lanes: Array<[number, number]>, } | { "type": "IsolateSystems", systems: Array<number>, } | { "type": "NormaliseLaneLength", a: number, b: number, } | { "type": "NormaliseLaneLengths", systems: Array<number>, } | { "type": "MoveNebula", index: number, x: number, y: number, } | { "type": "AddNebula", x: number, y: number, radius: number, name: string | null, } | { "type": "RemoveNebula", index: number, } | { "type": "SetNebulaRadius", index: number, radius: number, } | { "type": "RenameNebula", index: number, name: string, } | { "type": "RotateSystems", systems: Array<number>, pivot: [number, number], degrees: number, nebulae: boolean, } | { "type": "RemoveSystem", system: number, } | { "type": "RemoveSystems", systems: Array<number>, } | { "type": "DeleteSystem", system: number, } | { "type": "SetSystemOwner", system: number, 
 /**
  * Written out even when `None`: a payload that lacks the key is refused, since no
  * owner takes stations away.
  */
-country: number | null, } | { "type": "RenameSystem", system: number, name: string, } | { "type": "SetInitializer", system: number, initializer: string | null, } | { "type": "SetHeaderField", key: string, value: string | null, } | { "type": "SetHeaderKeys", entries: Array<[string, string]>, } | { "type": "SetHeaderList", key: string, values: Array<string>, } | { "type": "SetSpawnWeight", system: number, base: number | null, } | { "type": "SetSpawnScript", system: number, script: SpawnScript | null, } | { "type": "SetFeZone", system: number, zone: FeZone | null, } | { "type": "SetWormholePair", a: number, b: number, pair: number | null, } | { "type": "SetWormholeEnds", entries: Array<[number, number | null]>, } | { "type": "SetFeLinks", anchor: number, linked: Array<number>, } | { "type": "SetFeLinkFlags", entries: Array<[number, FeLinkFlags]>, } | { "type": "SetHomeSystem", system: number, home: boolean, } | { "type": "PreventLane", a: number, b: number, } | { "type": "AllowLane", a: number, b: number, } | { "type": "SetLGateOutcome", outcome: LGateOutcome, } | { "type": "SetGalaxySetting", setting: GalaxySetting, } | { "type": "SetDate", date: GameDate, } | { "type": "SetStarClass", system: number, class: string, bodies: Array<StarBody>, } | { "type": "SetBodySize", body: number, size: number, } | { "type": "AddBodyModifier", body: number, modifier: string, days: Array<number>, feature?: string, flags?: Array<PlanetFlag>, } | { "type": "RemoveBodyModifier", body: number, modifier: string, feature?: string, flags?: Array<PlanetFlag>, } | { "type": "AddAnomaly", body: number, category: string, } | { "type": "RemoveAnomaly", body: number, } | { "type": "SetSurveyed", country: number, body: number, surveyed: boolean, } | { "type": "SetSurveyedBodies", country: number, bodies: Array<number>, surveyed: boolean, } | { "type": "AddVisitedSystem", country: number, system: number, } | { "type": "AddVisitedSystems", country: number, systems: Array<number>, } | { "type": "SetEmpireMapColors", country: number, colors: MapColorPair | null, } | { "type": "SetEmpireFlag", country: number, flag: EmpireFlag, } | { "type": "SetPreFtlAge", country: number, 
-/**
- * The age's key, `bronze_age`.
- */
-age: string, 
-/**
- * The age's name, for the description only; without it the description names `age`.
- */
-name?: string, 
-/**
- * What the age brings; filled from the install.
- */
-start?: PreFtlAgeStart, } | { "type": "DeletePreFtl", country: number, leave: PreFtlRemains, } | { "type": "RenameEmpire", country: number, name: string, } | { "type": "SetStoredResource", country: number, resource: string, amount: number, 
-/**
- * The resources the game lists before `resource`; filled from the install's definition
- * order.
- */
-after?: Array<string>, } | { "type": "SetLeaderLevel", leader: number, level: number, 
-/**
- * The traits the leader picks from first; rolled from the install.
- */
-offer?: Array<string>, } | { "type": "SetLeaderAge", leader: number, age: number, } | { "type": "RenameLeader", leader: number, name: string, } | { "type": "SetEmpireEthics", country: number, ethics: Array<string>, } | { "type": "AddCivic", country: number, civic: string, } | { "type": "RemoveCivic", country: number, civic: string, 
-/**
- * The councillor type the civic brings; filled from the install's councillors.
- */
-seat?: string, } | { "type": "AddLeaderTrait", leader: number, trait: string, 
-/**
- * The lower tiers of `trait`, held or not; filled from the install.
- */
-replaces?: Array<string>, } | { "type": "RemoveLeaderTrait", leader: number, trait: string, } | { "type": "AddSpeciesTrait", species: number, trait: string, } | { "type": "RemoveSpeciesTrait", species: number, trait: string, } | { "type": "RecruitLeader", leader: number, } | { "type": "AddLeader", country: number, leader: NewLeader, } | { "type": "AddParagon", country: number, paragon: NewParagon, } | { "type": "AddGray", country: number, } | { "type": "RemoveLeader", leader: number, } | { "type": "SetLeaderEmpire", leader: number, country: number, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | { "type": "AddDeposit", body: number, kind: string, } | { "type": "RemoveDeposit", deposit: number, } | { "type": "AddOrbitalLine", system: number, orbit: number, around: number | null, } | { "type": "RemoveOrbitalLine", system: number, line: number, } | { "type": "ReplaceSystemFromSpec", system: number, spec: SystemSpec, } | { "type": "SetNebulaTurbulent", nebula: number, turbulent: boolean, } | { "type": "MoveBody", system: number, body: number, radius: number, angle: number, } | { "type": "SetBodyParent", system: number, body: number, parent: Parent, radius: number, angle: number, } | { "type": "MoveWormhole", wormhole: number, radius: number, angle: number, } | { "type": "AddWormholePair", a: number, b: number, 
+country: number | null, } | { "type": "RenameSystem", system: number, name: string, } | { "type": "SetLGateOutcome", outcome: LGateOutcome, } | { "type": "SetGalaxySetting", setting: GalaxySetting, } | { "type": "SetDate", date: GameDate, } | { "type": "AddSystemFromSpec", spec: SystemSpec, } | { "type": "ReplaceSystemFromSpec", system: number, spec: SystemSpec, } | { "type": "SetNebulaTurbulent", nebula: number, turbulent: boolean, } | { "type": "MoveWormhole", wormhole: number, radius: number, angle: number, } | { "type": "AddWormholePair", a: number, b: number, 
 /**
  * The two ends' points in place of the ones the op picks, as when a pair is written again
  * at fresh ids where it stood.
  */
-at?: PairPoints, } | { "type": "RemoveWormholePair", a: number, b: number, } | { "type": "SetBodyRing", body: number, ring: boolean, } | { "type": "SetBodyModel", body: number, entity: string | null, } | { "type": "SetBodyLandscape", body: number, landscape: string | null, } | { "type": "SetBodyClass", body: number, from: PlanetClassRule, to: PlanetClassRule, districts?: Array<DistrictChange>, model?: string, } | { "type": "AddBelt", system: number, kind: string, radius: number, } | { "type": "RemoveBelt", system: number, index: number, } | { "type": "SetBeltRadius", system: number, index: number, radius: number, } | { "type": "SetBeltKind", system: number, index: number, kind: string, } | { "type": "SetInnerRadius", system: number, radius: number, } | { "type": "MoveBodyToSystem", body: number, to: number, at?: OrbitPlacement, } | { "type": "MoveFleet", fleet: number, system: number, at: [number, number], body?: number, } | { "type": "DeleteFleet", fleet: number, } | { "type": "RenameBody", body: number, name: string, } | { "type": "RemoveColony", body: number, } | { "type": "DeleteBody", body: number, } | { "type": "DeleteMegastructure", megastructure: number, dismantle?: MegastructureDismantle, 
+at?: PairPoints, } | { "type": "RemoveWormholePair", a: number, b: number, } | { "type": "MoveFleet", fleet: number, system: number, at: [number, number], body?: number, } | { "type": "DeleteFleet", fleet: number, } | { "type": "AddEventTarget", name: string, target: EventTargetOf, } | { "type": "AddFlag", holder: FlagHolder, name: string, } | { "type": "RemoveFlag", holder: FlagHolder, name: string, } | { "type": "SetSystemHeights", heights: Array<SystemHeight>, } | { "type": "SetStarClass", system: number, class: string, bodies: Array<StarBody>, } | { "type": "SetBodySize", body: number, size: number, } | { "type": "AddBodyModifier", body: number, modifier: string, days: Array<number>, feature?: string, flags?: Array<PlanetFlag>, } | { "type": "RemoveBodyModifier", body: number, modifier: string, feature?: string, flags?: Array<PlanetFlag>, } | { "type": "AddAnomaly", body: number, category: string, } | { "type": "RemoveAnomaly", body: number, } | { "type": "AddDeposit", body: number, kind: string, } | { "type": "RemoveDeposit", deposit: number, } | { "type": "AddOrbitalLine", system: number, orbit: number, around: number | null, } | { "type": "RemoveOrbitalLine", system: number, line: number, } | { "type": "MoveBody", system: number, body: number, radius: number, angle: number, } | { "type": "SetBodyParent", system: number, body: number, parent: Parent, radius: number, angle: number, } | { "type": "SetBodyRing", body: number, ring: boolean, } | { "type": "SetBodyModel", body: number, entity: string | null, } | { "type": "SetBodyLandscape", body: number, landscape: string | null, } | { "type": "SetBodyClass", body: number, from: PlanetClassRule, to: PlanetClassRule, districts?: Array<DistrictChange>, model?: string, } | { "type": "AddBelt", system: number, kind: string, radius: number, } | { "type": "RemoveBelt", system: number, index: number, } | { "type": "SetBeltRadius", system: number, index: number, radius: number, } | { "type": "SetBeltKind", system: number, index: number, kind: string, } | { "type": "SetInnerRadius", system: number, radius: number, } | { "type": "MoveBodyToSystem", body: number, to: number, at?: OrbitPlacement, } | { "type": "RenameBody", body: number, name: string, } | { "type": "RemoveColony", body: number, } | { "type": "DeleteBody", body: number, } | { "type": "AddBody", system: number, spec: NewBody, at: OrbitPlacement, } | { "type": "AddDigSite", body: number, site_type: string, difficulty: number, } | { "type": "RemoveDigSite", site: number, } | { "type": "DeleteMegastructure", megastructure: number, dismantle?: MegastructureDismantle, 
 /**
  * What the types of the rows on its body leave there; filled from the install.
  */
-marks?: BodyMarks, } | { "type": "DeleteRingWorld", system: number, radius?: number, rings?: Array<RingFlags>, } | { "type": "AddBody", system: number, spec: NewBody, at: OrbitPlacement, } | { "type": "AddHabitat", body: number, habitat: NewHabitat, } | { "type": "AddRingWorld", system: number, owner?: number, ring: NewRingWorld, } | { "type": "AddDigSite", body: number, site_type: string, difficulty: number, } | { "type": "RemoveDigSite", site: number, } | { "type": "AddEventTarget", name: string, target: EventTargetOf, } | { "type": "AddFlag", holder: FlagHolder, name: string, } | { "type": "RemoveFlag", holder: FlagHolder, name: string, } | { "type": "AddPrecursor", country: number, precursor: string, 
-/**
- * The precursor's name, for the description only; without it the description names
- * `precursor`.
- */
-name?: string, body?: number, start: PrecursorStart, } | { "type": "RemovePrecursor", country: number, precursor: string, 
-/**
- * The precursor's name, for the description only.
- */
-name?: string, body?: number, start: PrecursorStart, } | { "type": "AddMegastructure", system: number, spec: NewMegastructure, } | { "type": "RemoveMegastructure", megastructure: number, } | { "type": "MoveMegastructure", megastructure: number, at: MegastructurePlace, 
+marks?: BodyMarks, } | { "type": "DeleteRingWorld", system: number, radius?: number, rings?: Array<RingFlags>, } | { "type": "AddHabitat", body: number, habitat: NewHabitat, } | { "type": "AddRingWorld", system: number, owner?: number, ring: NewRingWorld, } | { "type": "AddMegastructure", system: number, spec: NewMegastructure, } | { "type": "RemoveMegastructure", megastructure: number, } | { "type": "MoveMegastructure", megastructure: number, at: MegastructurePlace, 
 /**
  * What the types of the rows on its old and new body leave there; filled from the
  * install.
@@ -113,4 +75,42 @@ from?: MegastructureLeaves,
 /**
  * What `kind` leaves; filled from the install.
  */
-to?: MegastructureLeaves, } | { "type": "SetSystemHeights", heights: Array<SystemHeight>, } | { "type": "AddAmbientObject", system: number, kind: string, x: number, y: number, } | { "type": "MoveAmbientObject", ambient_object: number, x: number, y: number, } | { "type": "RemoveAmbientObject", ambient_object: number, } | { "type": "AddSystemModifier", system: number, modifier: string, } | { "type": "RemoveSystemModifier", system: number, modifier: string, } | { "type": "Batch", description: MessageRef, ops: Array<Op>, };
+to?: MegastructureLeaves, } | { "type": "SetSurveyed", country: number, body: number, surveyed: boolean, } | { "type": "SetSurveyedBodies", country: number, bodies: Array<number>, surveyed: boolean, } | { "type": "AddVisitedSystem", country: number, system: number, } | { "type": "AddVisitedSystems", country: number, systems: Array<number>, } | { "type": "SetEmpireMapColors", country: number, colors: MapColorPair | null, } | { "type": "SetEmpireFlag", country: number, flag: EmpireFlag, } | { "type": "SetPreFtlAge", country: number, 
+/**
+ * The age's key, `bronze_age`.
+ */
+age: string, 
+/**
+ * The age's name, for the description only; without it the description names `age`.
+ */
+name?: string, 
+/**
+ * What the age brings; filled from the install.
+ */
+start?: PreFtlAgeStart, } | { "type": "DeletePreFtl", country: number, leave: PreFtlRemains, } | { "type": "RenameEmpire", country: number, name: string, } | { "type": "SetStoredResource", country: number, resource: string, amount: number, 
+/**
+ * The resources the game lists before `resource`; filled from the install's definition
+ * order.
+ */
+after?: Array<string>, } | { "type": "SetEmpireEthics", country: number, ethics: Array<string>, } | { "type": "AddCivic", country: number, civic: string, } | { "type": "RemoveCivic", country: number, civic: string, 
+/**
+ * The councillor type the civic brings; filled from the install's councillors.
+ */
+seat?: string, } | { "type": "AddPrecursor", country: number, precursor: string, 
+/**
+ * The precursor's name, for the description only; without it the description names
+ * `precursor`.
+ */
+name?: string, body?: number, start: PrecursorStart, } | { "type": "RemovePrecursor", country: number, precursor: string, 
+/**
+ * The precursor's name, for the description only.
+ */
+name?: string, body?: number, start: PrecursorStart, } | { "type": "SetLeaderLevel", leader: number, level: number, 
+/**
+ * The traits the leader picks from first; rolled from the install.
+ */
+offer?: Array<string>, } | { "type": "SetLeaderAge", leader: number, age: number, } | { "type": "RenameLeader", leader: number, name: string, } | { "type": "AddLeaderTrait", leader: number, trait: string, 
+/**
+ * The lower tiers of `trait`, held or not; filled from the install.
+ */
+replaces?: Array<string>, } | { "type": "RemoveLeaderTrait", leader: number, trait: string, } | { "type": "AddSpeciesTrait", species: number, trait: string, } | { "type": "RemoveSpeciesTrait", species: number, trait: string, } | { "type": "RecruitLeader", leader: number, } | { "type": "AddLeader", country: number, leader: NewLeader, } | { "type": "AddParagon", country: number, paragon: NewParagon, } | { "type": "AddGray", country: number, } | { "type": "RemoveLeader", leader: number, } | { "type": "SetLeaderEmpire", leader: number, country: number, } | { "type": "AddSystem", system: number | null, x: number, y: number, name: string | null, initializer: string | null, spawn_weight: number | null, spawn_script: SpawnScript | null, } | { "type": "AddSystems", systems: Array<NewSystem>, } | { "type": "SetInitializer", system: number, initializer: string | null, } | { "type": "SetHeaderField", key: string, value: string | null, } | { "type": "SetHeaderKeys", entries: Array<[string, string]>, } | { "type": "SetHeaderList", key: string, values: Array<string>, } | { "type": "SetSpawnWeight", system: number, base: number | null, } | { "type": "SetSpawnScript", system: number, script: SpawnScript | null, } | { "type": "SetFeZone", system: number, zone: FeZone | null, } | { "type": "SetWormholePair", a: number, b: number, pair: number | null, } | { "type": "SetWormholeEnds", entries: Array<[number, number | null]>, } | { "type": "SetFeLinks", anchor: number, linked: Array<number>, } | { "type": "SetFeLinkFlags", entries: Array<[number, FeLinkFlags]>, } | { "type": "SetHomeSystem", system: number, home: boolean, } | { "type": "PreventLane", a: number, b: number, } | { "type": "AllowLane", a: number, b: number, } | { "type": "AddAmbientObject", system: number, kind: string, x: number, y: number, } | { "type": "MoveAmbientObject", ambient_object: number, x: number, y: number, } | { "type": "RemoveAmbientObject", ambient_object: number, } | { "type": "AddSystemModifier", system: number, modifier: string, } | { "type": "RemoveSystemModifier", system: number, modifier: string, } | { "type": "Batch", description: MessageRef, ops: Array<Op>, };

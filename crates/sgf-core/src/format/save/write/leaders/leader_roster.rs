@@ -31,12 +31,12 @@ use crate::format::save::{event_targets, pending_events};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader};
-use crate::ops::{Edit, Emitted, OpError, Plan, SavedTable, ScriptVariable};
+use crate::ops::{Edit, Emitted, NewLeader, OpError, Plan, SavedTable, ScriptVariable};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
 use crate::projections::read::{self, flag_value};
 use crate::session::Session;
-use crate::views::leader_roster::{LeaderBackground, NewLeader, PendingEvent};
+use crate::views::leader_roster::{LeaderBackground, PendingEvent};
 
 pub(crate) fn plan_recruit(plan: &mut Plan, s: &Session, leader: u32) -> Result<Message, OpError> {
     let doc = &s.doc;

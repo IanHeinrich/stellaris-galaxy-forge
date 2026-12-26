@@ -3,8 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use sgf_core::ops::ScriptVariable;
-use sgf_core::views::leader_roster::NewParagon;
+use sgf_core::ops::{NewParagon, ScriptVariable};
 use sgf_gamedata::paragons::{ParagonOffer, ParagonRefusal};
 
 use crate::common;

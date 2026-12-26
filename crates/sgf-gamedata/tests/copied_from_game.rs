@@ -20,10 +20,9 @@ use sgf_core::format::save::{
     START_YEAR,
 };
 use sgf_core::ops::rules::TOP_LEADER_LEVEL;
-use sgf_core::ops::{SPAWN_BUFFER, TECH_PROGRESS_SITUATION};
+use sgf_core::ops::{NewParagon, SPAWN_BUFFER, TECH_PROGRESS_SITUATION};
 use sgf_core::prepare::RANDOM_START_DISTANCE;
 use sgf_core::views::government::{RULER_SEAT, STANDARD_SEATS, standard_seat};
-use sgf_core::views::leader_roster::NewParagon;
 use sgf_gamedata::GameData;
 use sgf_gamedata::body_effects::HOME_EFFECTS;
 use sgf_gamedata::construction::layout::CLEARING_NOOPS;

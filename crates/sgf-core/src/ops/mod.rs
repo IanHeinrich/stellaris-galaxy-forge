@@ -15,6 +15,7 @@ mod op;
 mod payload;
 mod plan;
 mod planet_class;
+mod reach;
 pub mod rules;
 pub mod switches;
 mod values;
@@ -49,10 +50,11 @@ pub use error::{
     AddedKind, MegastructureEdit, MegastructureRefusal, OpError, ParseAt, PrecursorTaker,
     RefusedStructure, RingPart, StarEdit,
 };
-pub use op::{DetailsReach, Kinds, Op, OpReach};
+pub use op::Op;
 pub use payload::*;
 pub(crate) use plan::{Emitted, Plan, anchors};
 pub use planet_class::*;
+pub use reach::{DetailsReach, Kinds, OpReach};
 pub use rules::systems::BULK_ADD_CAP;
 use values::Slots;
 pub(crate) use values::{Recorded, Replaced, Values};

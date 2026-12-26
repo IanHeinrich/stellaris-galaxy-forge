@@ -4,9 +4,9 @@
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::entity::{get_leader_empire, get_leaders, get_paragon_presence};
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewParagon, Op};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{NewParagon, ParagonHints, ParagonPresence};
+use sgf_core::views::leader_roster::{ParagonHints, ParagonPresence};
 
 use crate::common;
 use common::diff::snapshot_step;

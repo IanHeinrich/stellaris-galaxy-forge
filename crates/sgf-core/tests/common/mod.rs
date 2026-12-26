@@ -26,13 +26,13 @@ use sgf_core::archive::{self, MetaFlag};
 use sgf_core::document::Document;
 use sgf_core::entity::{EntityAddr, EntityKind, get_entity_source};
 use sgf_core::format::save::details::{HeuristicResolver, RawPlanet};
-use sgf_core::ops::{Op, OpError};
+use sgf_core::ops::{NewLeader, NewParagon, Op, OpError};
 use sgf_core::projections::galaxy::{CountryNode, GalaxyGraph};
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::{OpResult, Session};
 use sgf_core::validate::{Issue, IssueCode};
 use sgf_core::views::details::WormholeSummary;
-use sgf_core::views::leader_roster::{NewLeader, NewParagon, NewSpecies, ParagonSpecies};
+use sgf_core::views::leader_roster::{NewSpecies, ParagonSpecies};
 use sgf_core::views::{DocumentKind, OrbitPlacement};
 
 pub const SAMPLE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.4-early.sav");

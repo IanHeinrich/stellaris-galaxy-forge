@@ -18,8 +18,9 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 use sgf_core::entity::{GRAY, event_story, trait_story};
+use sgf_core::ops::NewParagon;
 use sgf_core::projections::name::NameTemplate;
-use sgf_core::views::leader_roster::{NewParagon, ParagonHints, ParagonSpecies, ParagonStory};
+use sgf_core::views::leader_roster::{ParagonHints, ParagonSpecies, ParagonStory};
 use ts_rs::TS;
 
 use crate::GameData;

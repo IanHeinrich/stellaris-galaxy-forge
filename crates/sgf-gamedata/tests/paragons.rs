@@ -4,8 +4,9 @@
 use std::collections::BTreeMap;
 
 use sgf_core::entity::GRAY;
+use sgf_core::ops::NewParagon;
 use sgf_core::projections::name::NameTemplate;
-use sgf_core::views::leader_roster::{NewParagon, NewSpecies, ParagonSpecies, ParagonStory};
+use sgf_core::views::leader_roster::{NewSpecies, ParagonSpecies, ParagonStory};
 use sgf_gamedata::GameData;
 use sgf_gamedata::paragons::{ParagonOffer, ParagonRefusal, ParagonVersion, ParagonView};
 
