@@ -1,0 +1,134 @@
+import { useMemo } from "react";
+import type { FleetSummary } from "../../../../generated/FleetSummary";
+import type { SystemDetails } from "../../../../generated/SystemDetails";
+import { orbitPoint } from "../../../../lib/details/fleetMoves";
+import { fleetKind } from "../../../../lib/details/fleets";
+import { fleetFieldIntent, type PositionField } from "../../../../lib/details/orbitIntent";
+import { moveFleetToSystem } from "../../../../store/fleetEdits";
+import { useGalaxyStore } from "../../../../store/galaxyStore";
+import { useGameDataStore } from "../../../../store/gameDataStore";
+import { useInspectorStore } from "../../../../store/inspectorStore";
+import { useT } from "../../../../store/languageStore";
+import { EditBlock, EditNote, EditRow, PickerField } from "../../../EditField";
+import { useSystemBodyNamer } from "../../../useBodyName";
+import { useGeometryEdit } from "../../useGeometryEdit";
+import { PositionBlock } from "../PositionBlock";
+import { SystemChoiceRow } from "../SystemChoiceRow";
+
+const CENTRE = { x: 0, y: 0 };
+/** The key of the Orbits row for a fleet in orbit of no planet or star. */
+const NO_ORBIT = "none";
+/** What `useInspectorStore`'s `reveal` calls a fleet's System field. */
+export const FLEET_SYSTEM_FIELD = "fleet.system";
+
+/** The system `fleet`, named `name`, stands in, moved to another picked by name. */
+export function FleetSystemBlock({
+  fleet,
+  system,
+  name,
+}: {
+  fleet: FleetSummary;
+  system: number;
+  name: string;
+}) {
+  const countries = useGalaxyStore((s) => s.countries);
+  const types = useGameDataStore((s) => s.countryTypes);
+  const busy =
+    fleet.order !== null ||
+    fleet.heading !== undefined ||
+    fleetKind(fleet, countries, types) !== null;
+  return <SystemBlock fleet={fleet.id} system={system} name={name} busy={busy} />;
+}
+
+/**
+ * Fleet `fleet`, named `name`, moved from `system`, or from none where it reads `place`. A `busy`
+ * one has orders or a patrol to lose.
+ */
+export function SystemBlock({
+  fleet,
+  system,
+  place,
+  name,
+  busy,
+}: {
+  fleet: number;
+  system: number | null;
+  place?: string;
+  name: string;
+  busy: boolean;
+}) {
+  const t = useT();
+  const systems = useGalaxyStore((s) => s.systems);
+  const sought = useInspectorStore((s) => s.reveal === FLEET_SYSTEM_FIELD);
+  const revealed = useInspectorStore((s) => s.revealed);
+  const targets = useMemo(
+    () => [...systems.keys()].filter((id) => id !== system),
+    [systems, system],
+  );
+  return (
+    <EditBlock title={t("entity.fleet.title")}>
+      <SystemChoiceRow
+        system={system}
+        place={place}
+        targets={targets}
+        title={t("entity.fleet.find_hint")}
+        onSought={sought ? revealed : undefined}
+        onPick={(to) => void moveFleetToSystem(fleet, name, system, to)}
+      />
+      {busy && <EditNote>{t("entity.fleet.orders_go")}</EditNote>}
+    </EditBlock>
+  );
+}
+
+/** Where `fleet` stands about its system's centre, and the planet, moon or star it orbits. */
+export function FleetPosition({ fleet, details }: { fleet: FleetSummary; details: SystemDetails }) {
+  const t = useT();
+  const system = details.id;
+  const named = useSystemBodyNamer(system);
+  const { send, note } = useGeometryEdit(system);
+  if (fleet.at === undefined) return null;
+  const [x, y] = fleet.at;
+  const commit = (field: PositionField, typed: number) =>
+    send(({ frame }) => {
+      const at = frame.details?.fleets_present.find((f) => f.id === fleet.id)?.at;
+      if (at === undefined) return null;
+      return fleetFieldIntent(system, fleet.id, { x: at[0], y: at[1] }, field, typed);
+    });
+  const orbit = (key: string) =>
+    send(({ frame, layout }) => {
+      const body = Number(key);
+      const summary = frame.details?.planets.find((p) => p.id === body);
+      const placed = layout.bodies.find((b) => b.id === body);
+      if (summary === undefined || placed === undefined) return null;
+      return { kind: "moveFleet", system, fleet: fleet.id, ...orbitPoint(summary, placed), body };
+    });
+  const leaveOrbit = () =>
+    send(({ frame }) => {
+      const at = frame.details?.fleets_present.find((f) => f.id === fleet.id)?.at;
+      if (at === undefined) return null;
+      return { kind: "moveFleet", system, fleet: fleet.id, x: at[0], y: at[1] };
+    });
+  const items = [
+    { key: NO_ORBIT, label: t("entity.fleet.no_orbit") },
+    ...details.planets.map((p) => ({ key: String(p.id), label: named(p.id) ?? `#${p.id}` })),
+  ];
+  const current = items.find((item) => item.key === String(fleet.orbits)) ?? items[0];
+  return (
+    <PositionBlock centre={CENTRE} at={{ x, y }} about="centre" onCommit={commit}>
+      <EditRow label={t("core.field.orbits")}>
+        <PickerField
+          label={t("core.field.orbits")}
+          title={t("entity.fleet.orbits_hint")}
+          current={current}
+          items={items}
+          onPick={(key) => {
+            if (key === current.key) return;
+            if (key === NO_ORBIT) leaveOrbit();
+            else orbit(key);
+          }}
+        />
+      </EditRow>
+      {note()}
+    </PositionBlock>
+  );
+}

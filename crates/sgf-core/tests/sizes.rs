@@ -117,16 +117,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "The styles of opening a file, from the launch screen to the choices made on the way; the export report's can move out.",
     ),
     (
-        "app/src/panels/inspector/entity/",
-        100,
-        "To be split by subject: bodies, empires, leaders, megastructures and the pickers each move to a folder of their own.",
-    ),
-    (
-        "app/src/panels/inspector/entity/entity.css",
-        1000,
-        "To be split into a sheet for each subject's pages.",
-    ),
-    (
         "app/src/panels/inspector/galaxy/PrepareSection.tsx",
         600,
         FIRST_DAY,

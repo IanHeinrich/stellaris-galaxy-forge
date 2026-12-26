@@ -1,7 +1,7 @@
 import type { RolledStar } from "../../../../../lib/details/classList";
 import { starListSource } from "../../../../../lib/details/spawnFacts";
 import { useT } from "../../../../../store/languageStore";
-import { OddsList } from "../../../entity/OddsBar";
+import { OddsList } from "../../../entity/picker/OddsBar";
 import { Section } from "../../../parts";
 import { Hinted, Rolled } from "../../../states";
 import { useStarOdds } from "./useStarOdds";

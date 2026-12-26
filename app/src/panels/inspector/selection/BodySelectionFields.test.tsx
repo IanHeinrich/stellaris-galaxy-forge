@@ -29,8 +29,8 @@ import { drawnBy, drawnButton, drawnField, lastDrawn } from "../../../test/drawn
 import { escaped, shown } from "../../../test/elements";
 import { mockedIpc } from "../../../test/ipc";
 import { PickerField, TextField } from "../../EditField";
-import { MODIFIER_PICKER } from "../entity/ModifierPicker";
-import { PlanetPicker } from "../entity/PlanetPicker";
+import { MODIFIER_PICKER } from "../entity/bodies/modifiers/ModifierPicker";
+import { EntityPicker } from "../entity/picker/EntityPicker";
 import { details, land, open, planet, resetStores, SYSTEM } from "../inspectorFixture";
 import { BodySelectionView } from "./BodySelectionView";
 import { described } from "../../../test/builders";
@@ -289,7 +289,7 @@ describe("several selected bodies' modifiers", () => {
   it("has the picker count the planets an add reaches, and add to those without it", async () => {
     page();
     const { target } = lastDrawn(
-      ({ type, props }) => type === PlanetPicker && props.kind === MODIFIER_PICKER,
+      ({ type, props }) => type === EntityPicker && props.kind === MODIFIER_PICKER,
       "modifier picker",
     ) as { target: PickerTarget };
     const choice = modifierChoice("terraforming_candidate", "Terraforming Candidate", {
