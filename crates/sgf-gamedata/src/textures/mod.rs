@@ -7,7 +7,7 @@
 //! `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>` (an empty emblem draws the background alone), `planet_disc:<class>[:model<n>]<dress>`,
 //! `planet_disc_shattered:<class>:<seed>`, `planet_model:<entity><dress>`, `landscape:<key>[:px<pixels>]`,
 //! `star_disc:<class>`, `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]`,
-//! `leader_trait:<key>`, `leader_tier:<name>`,
+//! `leader_trait:<key>`,
 //! `portrait:<name>[:tex<i>][:clothes<i>][:attach<i>][:px<pixels>]` and `planet_ring`, where a
 //! dress is `[:ring][:haze:<class>][:px<pixels>]`.
 
@@ -70,7 +70,6 @@ impl TextureKey {
             Self::StarClass { icon } => Ok(format!("gfx/map/star_classes/{icon}.dds")),
             Self::Deposit { icon } => Ok(format!("{DEPOSIT_ICONS}/{icon}.dds")),
             Self::Icon { path } => Ok(format!("{ICONS}/{path}")),
-            Self::LeaderTier { name } => Ok(format!("{LEADER_ART}/leader_tier_{name}.dds")),
             Self::PlanetRing => Ok(PLANET_RING.to_owned()),
             Self::Flag { category, file } | Self::Symbol { category, file } => {
                 Ok(emblem_path(category, file))
@@ -375,7 +374,6 @@ enum Job {
 
 pub(crate) const ICONS: &str = "gfx/interface/icons";
 const DEPOSIT_ICONS: &str = "gfx/interface/icons/deposits";
-const LEADER_ART: &str = "gfx/interface/leaders";
 const PLANET_RING: &str = "gfx/models/planets/ring_tiling_diffuse.dds";
 
 impl Job {

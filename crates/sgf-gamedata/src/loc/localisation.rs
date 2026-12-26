@@ -354,7 +354,7 @@ fn unescape(value: &str) -> String {
 /// has no scope to fill it from.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Scopes {
-    /// Remove it, as a name wants.
+    /// Remove it, as a name wants, but for words of its own that need nothing filled in.
     Drop,
     /// Put a stand-in for what it names, as running text wants.
     StandIn,
@@ -399,7 +399,8 @@ pub(super) fn markup(text: &str, scopes: Scopes, keep: bool) -> String {
                 let rest = &text[i + 1..];
                 match rest.find(']') {
                     Some(end) if rest[..end].contains("::") => {
-                        if scopes != Scopes::Drop {
+                        let own = !rest[..end].contains('<');
+                        if own || scopes != Scopes::Drop {
                             out.push_str(&worded(&rest[..end], scopes));
                         }
                         skip_to(&mut chars, i + 1 + end + 1);

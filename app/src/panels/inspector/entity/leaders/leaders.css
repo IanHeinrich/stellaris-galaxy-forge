@@ -10,6 +10,68 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+/* The game's stripe for a rank, down the left edge of a row or a card, with its colour fading across. */
+.rank-mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--rank) 24%, transparent),
+    transparent 45%
+  );
+}
+
+.rank-mark img,
+.ins-prow .rank-mark img {
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 12px;
+  height: 100%;
+  object-fit: fill;
+}
+
+.ins-prow.leader-row {
+  position: relative;
+  padding-left: 9px;
+  isolation: isolate;
+}
+
+.leader-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.leader-traits > span,
+.leader-traits > span > span {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+/* The species of a family, or those alike, under the row that opened them. */
+.species-under {
+  margin-left: 18px;
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+}
+
+.trait-gained,
+.trait-lost {
+  white-space: nowrap;
+}
+
+.trait-gained {
+  color: var(--allowed);
+}
+
+.trait-lost {
+  color: var(--warn);
+}
+
 /* A leader's level and age, or a species' pops, at the end of their row. */
 .ins-leader-level {
   font-size: var(--text-hint);

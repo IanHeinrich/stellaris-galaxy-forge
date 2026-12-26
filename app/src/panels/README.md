@@ -99,7 +99,8 @@ several subjects share stays at its root.
 Every page is made of the same parts, so a page holds only what is its own:
 
 - `inspector/PageHead.tsx` is the head: the name or the field that edits it, the id, icon and
-  badges, an action such as closing the page, and the line below. `HeadClose` is the ×.
+  badges, an action such as closing the page, and the line below. `HeadClose` is the ×. An empire's
+  has a `picture`, with its button under the name.
 - `entity/ReadPage.tsx` is the frame of a page that is one read of its own (leader, species,
   wormhole): its head stands while the rest is read, and says why when it can't be.
 - `entity/PageBlock.tsx` is a block that stands on a read of its own. When the read fails, the
@@ -107,6 +108,8 @@ Every page is made of the same parts, so a page holds only what is its own:
   `entity/useSystemContents.ts` and `SystemContentsLine` do the same for a page that shows
   part of its system's contents. A read that fails after an edit says so as a first one does,
   though the older answer is still held.
+- `inspector/FoldBlock.tsx` is a section that folds, remembered as a list's rows are. A link that
+  leads to one opens it with `openPageFold`.
 - `inspector/parts.tsx` has `BlockTitle`, `SystemLinkRow` and the rows, sections and links, and
   `entity/RowParts.tsx` has `RemoveButton` and `ConfirmLine`. `HoverRow.tsx` is a row with a
   hover card.
@@ -133,6 +136,15 @@ is empty, with `empty` in its place.
 
 `inspector/oneList.test.ts` fails on another list that cuts its rows short or has a filter of its
 own, and names the few that aren't rows: tables of fields, chips and names in a sentence.
+
+## Leader and species rows
+
+`entity/leaders/LeaderRow.tsx` draws a leader, and `LeaderRank.tsx` the game's mark and colour for a
+renowned or legendary one, on the row and on their own page.
+
+`lib/leaders/speciesFamilies.ts` puts a species and its subspecies in one family, and those of one
+name and one difference in traits in one row. `SpeciesVersions.tsx` draws the rows, for the empire's
+Species section and a species page's Other versions.
 
 ## The body page
 

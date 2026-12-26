@@ -11,9 +11,10 @@ happened, or switch a mod's game rule on.
 
 ## Edit flags
 
-The Galaxy page, a system's page, a planet's page and an empire's page
-each have a Flags section. Clear the selection to see the Galaxy page,
-whose flags apply to the whole galaxy.
+The Galaxy page, a system's page and a planet's page each have a Flags
+section. On an empire's page it is called Script flags, and you click it to
+open it. Clear the selection to see the Galaxy page, whose flags apply to
+the whole galaxy.
 
 Each row shows the flag's name and the date it was set. A flag that runs
 out shows how many days it has left. Hover over a row to see what the

@@ -12,8 +12,9 @@ import { applyOp } from "../../../../store/editor/editorEdits";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT } from "../../../../store/app/languageStore";
 import type { ResourceTarget } from "../../../../store/empires/resourcePickerStore";
-import { EditBlock, EditNote, EditRow, TextField } from "../../../EditField";
+import { EditNote, EditRow, TextField } from "../../../EditField";
 import { FilterField } from "../../../parts";
+import { FoldBlock } from "../../FoldBlock";
 import { LIST_FILTER_FROM } from "../../InspectorList";
 import { Empty, Group } from "../../parts";
 import { openPageFold } from "../../usePageFold";
@@ -73,8 +74,8 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
     </EditRow>
   );
   return (
-    <EditBlock className="long-labels" title={t("entity.stored.title")}>
-      {base.map(field)}
+    <FoldBlock id="country.resources" title={t("entity.stored.title")}>
+      <div className="edit-wide edit-grid amounts">{base.map(field)}</div>
       {fromMods > 0 && (
         <div className="edit-wide">
           <Group id={MOD_GROUP} title={t("entity.stored.from_mods")} tail={String(fromMods)} folded>
@@ -90,7 +91,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
                     count: String(section.rows.length),
                   })}
                 </div>
-                <div className="edit-grid">{section.rows.map(field)}</div>
+                <div className="edit-grid amounts">{section.rows.map(field)}</div>
               </div>
             ))}
           </Group>
@@ -102,7 +103,7 @@ function Rows({ country, held }: { country: number; held: readonly ResourceAmoun
       {rows.some((row) => row.max !== null && row.amount > row.max) && (
         <EditNote>{t("entity.stored.over_limit")}</EditNote>
       )}
-    </EditBlock>
+    </FoldBlock>
   );
 }
 
