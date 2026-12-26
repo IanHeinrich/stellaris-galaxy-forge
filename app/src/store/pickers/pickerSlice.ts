@@ -1,9 +1,9 @@
 import type { PickerTarget, PickTarget } from "../../lib/details/picker";
 import { t } from "../../lib/i18n/index";
-import { WAITING, type Read } from "../../lib/read";
+import { ready, WAITING, type Read } from "../../lib/read";
 import { listed } from "../../lib/text";
-import { hasGameData, useGameDataStore } from "../gameDataStore";
-import { heldRead } from "./heldRead";
+import { hasGameData, useGameDataStore, type GameDataState } from "../gameDataStore";
+import { heldRead, type HeldRead } from "./heldRead";
 import { useOpCheckStore } from "../app/opCheckStore";
 
 /**
@@ -38,8 +38,8 @@ export interface PickerState<C extends string, T, G extends PickTarget = PickerT
   say(added: string, name: string): void;
   close(): void;
   /**
-   * The game data changed: an open picker reads its list again and keeps the rest, and closes where
-   * there is no game data left.
+   * The game data changed, or its registries read again landed: an open picker reads its list again
+   * and keeps the rest, and closes where there is no game data left.
    */
   noteGameData(): void;
   /** Closed, with nothing read. */
@@ -53,6 +53,39 @@ export interface ChoicesSource<T, G extends PickTarget = PickerTarget> {
   read(target: G): Promise<T[]>;
   /** See `PickerState.addsOnce`; false when left out. */
   addsOnce?: boolean;
+}
+
+/** A registry the game data store has read already, as it holds it. */
+type HeldRegistry<T> = ReadonlyMap<string, T> | readonly T[];
+
+/** A picker's list that is all of one registry read with the game data. */
+export interface RegistrySource<T> {
+  registry(data: GameDataState): HeldRegistry<T>;
+  /** See `PickerState.addsOnce`; false when left out. */
+  addsOnce?: boolean;
+}
+
+/** What `registry` holds as a picker's list, which changes when a registry read again lands. */
+function registryList<T>(
+  registry: RegistrySource<T>["registry"],
+  land: (read: Read<T[]>) => void,
+): Pick<HeldRead<unknown>, "read" | "drop" | "clear"> {
+  let held: HeldRegistry<T> | null = null;
+  return {
+    read() {
+      const now = registry(useGameDataStore.getState());
+      if (now !== held) {
+        held = now;
+        land(ready([...now.values()]));
+      }
+      return Promise.resolve();
+    },
+    drop: () => undefined,
+    clear() {
+      held = null;
+      land(WAITING);
+    },
+  };
 }
 
 /** A closed picker's state, its search and chip cleared. */
@@ -69,14 +102,18 @@ const NO_RUN: Run = { names: [], edits: -1 };
 export function pickerSlice<C extends string, T, G extends PickTarget = PickerTarget>(
   set: (partial: Partial<PickerState<C, T, G>>) => void,
   get: () => PickerState<C, T, G>,
-  source: ChoicesSource<T, G>,
+  source: ChoicesSource<T, G> | RegistrySource<T>,
 ): PickerState<C, T, G> {
   const closed = { ...PICKER_CLOSED, chip: "All" as C };
-  const list = heldRead(
-    (target: G) => source.read(target),
-    (target) => `${useGameDataStore.getState().version}|${source.keyOf(target)}`,
-    (choices: Read<T[]>) => set({ choices }),
-  );
+  const land = (choices: Read<T[]>) => set({ choices });
+  const list =
+    "registry" in source
+      ? registryList(source.registry, land)
+      : heldRead(
+          (target: G) => source.read(target),
+          (target) => `${useGameDataStore.getState().version}|${source.keyOf(target)}`,
+          land,
+        );
   let run = NO_RUN;
   return {
     ...closed,

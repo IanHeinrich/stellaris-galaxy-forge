@@ -33,13 +33,11 @@ export function usePickerKind<R, C extends string, T, G extends PickTarget>(
   const given = kind.chips;
   const useChips = typeof given === "function" ? given : () => given;
   const chips = useChips(rows ?? NO_ROWS);
+  const names = (row: R) => kind.names?.(row) ?? [kind.item(row).label];
   return {
     rows,
     chips,
-    sections:
-      rows === null
-        ? null
-        : nameFirst(kind.sections(rows, chip, query), query, (row) => kind.item(row).label),
+    sections: rows === null ? null : nameFirst(kind.sections(rows, chip, query), query, names),
     controls,
     notice,
   };

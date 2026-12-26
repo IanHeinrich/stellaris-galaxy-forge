@@ -60,6 +60,8 @@ export interface PickerKind<R, C extends string, T, G extends PickTarget = Picke
   /** The rows `chip` and `query` leave, under their headings. */
   sections(rows: readonly R[], chip: C, query: string): PickerSection<R>[];
   item(row: R): PickerItem;
+  /** The names a search finds a row by, where it has more than its item's label. */
+  names?(row: R): readonly string[];
   onAdd(row: R, button: number): void;
   /** Said of the whole list, under the chips or the search. */
   useControls?(target: G): ReactNode;

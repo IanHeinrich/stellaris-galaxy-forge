@@ -7,7 +7,6 @@ import type { LeaderView } from "../../generated/LeaderView";
 import type { Op } from "../../generated/Op";
 import type { TraitAudience } from "../../generated/TraitAudience";
 import {
-  byLabel,
   messageChip,
   searchText,
   type ChipItem,
@@ -87,32 +86,33 @@ export const TRAIT_CHIPS: readonly ChipItem<TraitChip>[] = [
 
 /** One trait the picker offers, with its levels where it has some. */
 export interface TraitPickRow extends PickRow {
-  /** Its lowest level's key, which tells it from other traits. */
+  /** Its family's key, which tells it from other traits. */
   family: string;
   /** Its levels, lowest first; one for a trait without any. */
   levels: readonly LeaderTraitView[];
   /** The level picked, which is what an add gives. */
   view: LeaderTraitView;
-  /** Whether the leader has that level already, or a higher one. */
+  /** Whether the leader has that level already, or a trait that replaces it. */
   held: "this" | "higher" | null;
   /** The class of the leader it is offered to. */
   leaderClass: string;
   /** The kind of empire they work for, `null` where it can't be told. */
   empire: EmpireKind | null;
+  /** The mod its lowest level is from; `null` for the base game. */
+  source: string | null;
   /** The heading it stands under: its mod, else the leader's class or the others. */
   group: string;
-  /** The classes it is for, where the leader's isn't one, and the traits they have against it. */
+  /** The classes the level is for, where the leader's isn't one, and the traits they have against it. */
   tags: string[];
   /** What the card warns of: the level it replaces, every trait it excludes, and its DLC. */
   facts: string[];
 }
 
-/** `defs` by the trait they are a level of, each trait's levels lowest first. */
+/** `defs` by their family, each one's levels lowest first. */
 function traitFamilies(defs: readonly LeaderTraitView[]): Map<string, LeaderTraitView[]> {
   const families = new Map<string, LeaderTraitView[]>();
   for (const view of defs) {
-    const family = view.replaces.at(-1) ?? view.key;
-    families.set(family, [...(families.get(family) ?? []), view]);
+    families.set(view.family, [...(families.get(view.family) ?? []), view]);
   }
   for (const levels of families.values()) {
     levels.sort((a, b) => a.replaces.length - b.replaces.length);
@@ -121,8 +121,8 @@ function traitFamilies(defs: readonly LeaderTraitView[]): Map<string, LeaderTrai
 }
 
 /**
- * Every trait as a row, by name. Each shows the level `picked` holds for its family, else the one
- * after the level `leader` has.
+ * Every trait as a row, by its lowest level's name. Each shows the level `picked` holds for its family, else the one
+ * after those `leader` has or has in a trait that replaces them.
  */
 export function traitPickRows(
   defs: readonly LeaderTraitView[],
@@ -133,28 +133,35 @@ export function traitPickRows(
 ): TraitPickRow[] {
   const views: TraitViews = new Map(defs.map((view) => [view.key, view]));
   const has = new Set(leader.traits);
+  const replaced = new Set(leader.traits.flatMap((key) => views.get(key)?.replaces ?? []));
+  const heldAs = ({ key }: LeaderTraitView) =>
+    has.has(key) ? "this" : replaced.has(key) ? "higher" : null;
   const names = (keys: readonly string[]) =>
     listed([...new Set(keys.map((key) => views.get(key)?.name ?? traitWords(key)))], "and");
+  const classOf = (key: string) => classWords(key, classes);
   const own = t("entity.trait_picker.class_title", { class: classWords(leader.class, classes) });
-  const rows = [...traitFamilies(defs)].map(([family, levels]): TraitPickRow => {
-    const top = levels.map(({ key }) => has.has(key)).lastIndexOf(true);
+  const families = [...traitFamilies(defs)].sort(([, [a]], [, [b]]) =>
+    a.name.localeCompare(b.name),
+  );
+  return families.map(([family, levels]): TraitPickRow => {
+    const top = levels.map((level) => heldAs(level) !== null).lastIndexOf(true);
     const chosen = levels.findIndex(({ key }) => key === picked.get(family));
     const at = chosen >= 0 ? chosen : Math.min(top + 1, levels.length - 1);
     const view = levels[at];
     const usual = levels.some((level) => level.classes.includes(leader.class));
-    const of = view.classes.map((key) => classWords(key, classes));
-    const replaced = view.replaces.filter((key) => has.has(key));
+    const { source } = levels[0];
+    const lower = view.replaces.filter((key) => has.has(key));
     const against = view.opposites.filter((key) => has.has(key));
     // A trait against another is against its higher levels too, which go without saying.
     const excluded = view.opposites.filter(
       (key) => !views.get(key)?.replaces.some((each) => view.opposites.includes(each)),
     );
     const tags = [
-      usual ? "" : listed(of, "comma"),
+      view.classes.includes(leader.class) ? "" : listed(view.classes.map(classOf), "comma"),
       against.length === 0 ? "" : t("entity.trait_picker.excludes", { names: names(against) }),
     ];
     const facts = [
-      replaced.length === 0 ? "" : t("entity.trait_picker.replaces", { names: names(replaced) }),
+      lower.length === 0 ? "" : t("entity.trait_picker.replaces", { names: names(lower) }),
       excluded.length === 0 ? "" : t("entity.trait_picker.excludes", { names: names(excluded) }),
       view.dlcs.length === 0
         ? ""
@@ -164,25 +171,25 @@ export function traitPickRows(
       family,
       levels,
       view,
-      held: at === top ? "this" : at < top ? "higher" : null,
+      held: heldAs(view),
       leaderClass: leader.class,
       empire,
-      group: view.source ?? (usual ? own : t("entity.trait_picker.other_classes")),
+      source,
+      group: source ?? (usual ? own : t("entity.trait_picker.other_classes")),
       label: view.name,
       usual,
       tags: tags.filter(Boolean),
       facts: facts.filter(Boolean),
       search: searchText([
-        ...levels.flatMap(({ name, key, effects }) => [
+        ...levels.flatMap(({ name, key, classes, effects }) => [
           name,
           key,
+          ...classes.map(classOf),
           ...effects.flatMap(({ lines }) => lines.map(plainGameText)),
         ]),
-        ...of,
       ]),
     };
   });
-  return byLabel(rows);
 }
 
 /** The key of the level `by` from the one `row` shows; `null` past its first and last. */
@@ -206,8 +213,8 @@ export function traitPickSections(
       row.search.includes(words),
   );
   const from = (source: string | null, usual: boolean) =>
-    matching.filter((row) => row.view.source === source && row.usual === usual);
-  const mods = [...new Set(matching.flatMap((row) => row.view.source ?? []))];
+    matching.filter((row) => row.source === source && row.usual === usual);
+  const mods = [...new Set(matching.flatMap((row) => row.source ?? []))];
   return [
     from(null, true),
     from(null, false),

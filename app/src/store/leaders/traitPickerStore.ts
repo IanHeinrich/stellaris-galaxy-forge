@@ -9,8 +9,12 @@ import { t } from "../../lib/i18n/index";
 import { addLeaderTraitOp, type TraitChip } from "../../lib/leaders/leaderTraits";
 import { addSpeciesTraitOp, type SpeciesTraitChip } from "../../lib/leaders/speciesTraits";
 import { applyOp } from "../editor/editorEdits";
-import { useGameDataStore } from "../gameDataStore";
-import { pickerSlice, stillOn, type PickerState } from "../pickers/pickerSlice";
+import {
+  pickerSlice,
+  stillOn,
+  type PickerState,
+  type RegistrySource,
+} from "../pickers/pickerSlice";
 
 /** The leader a picked trait goes to. */
 export interface TraitTarget extends PickTarget {
@@ -43,13 +47,12 @@ export interface TraitPickerState<C extends string, V, G extends PickTarget> ext
 const NO_LEVELS: ReadonlyMap<string, string> = new Map();
 
 function traitPicker<C extends string, V extends { key: string }, G extends PickTarget>(source: {
-  read(): Iterable<V>;
+  registry: RegistrySource<V>["registry"];
   op(target: G, view: V): Op;
 }) {
   return create<TraitPickerState<C, V, G>>((set, get) => {
     const slice = pickerSlice<C, V, G>(set, get, {
-      keyOf: () => "",
-      read: () => Promise.resolve([...source.read()]),
+      registry: source.registry,
       addsOnce: true,
     });
     return {
@@ -78,7 +81,7 @@ function traitPicker<C extends string, V extends { key: string }, G extends Pick
 }
 
 export const useTraitPickerStore = traitPicker<TraitChip, LeaderTraitView, TraitTarget>({
-  read: () => useGameDataStore.getState().leaderTraits.values(),
+  registry: (data) => data.leaderTraits,
   op: ({ leader }, view) => addLeaderTraitOp(leader.id, view),
 });
 
@@ -87,6 +90,6 @@ export const useSpeciesTraitPickerStore = traitPicker<
   SpeciesTraitView,
   SpeciesTraitTarget
 >({
-  read: () => useGameDataStore.getState().speciesTraits.values(),
+  registry: (data) => data.speciesTraits,
   op: ({ species }, view) => addSpeciesTraitOp(species.id, view.key),
 });

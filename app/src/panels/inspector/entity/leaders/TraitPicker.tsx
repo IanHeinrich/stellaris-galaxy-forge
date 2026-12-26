@@ -90,6 +90,7 @@ export const TRAIT_PICKER: PickerKind<TraitPickRow, TraitChip, LeaderTraitView, 
   },
   sections: traitPickSections,
   item: leaderTraitItem,
+  names: ({ levels }) => levels.map((level) => level.name),
   onAdd: (row) => void useTraitPickerStore.getState().add(row),
   step(row, by) {
     const key = traitLevelBy(row, by);

@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import type { CivicView } from "../../generated/CivicView";
 import type { CivicChip, CivicPickRow } from "../../lib/empires/government";
-import { useGameDataStore } from "../gameDataStore";
 import { addCivic } from "./governmentEdits";
 import { governmentPicker, type GovernmentPickerState } from "./governmentPicker";
 
@@ -12,7 +11,7 @@ export const useCivicPickerStore = create<
   governmentPicker(
     set,
     get,
-    () => useGameDataStore.getState().civics.values(),
+    (data) => data.civics,
     (country, row) => addCivic(country, row.def.key),
     "entity.government.added",
   ),

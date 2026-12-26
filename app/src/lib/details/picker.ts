@@ -184,17 +184,17 @@ export function pickerSections<R extends PickRow, C extends string>(
 }
 
 /**
- * `sections` with the rows `query` finds in their name first, each under its own heading, then those
+ * `sections` with the rows `query` finds in one of their names first, each under its own heading, then those
  * it finds by anything else under one. As they were where the search finds only one of the two.
  */
 export function nameFirst<R>(
   sections: readonly PickerSection<R>[],
   query: string,
-  nameOf: (row: R) => string,
+  namesOf: (row: R) => readonly string[],
 ): readonly PickerSection<R>[] {
   const words = query.trim().toLowerCase();
   if (words === "") return sections;
-  const named = (row: R) => nameOf(row).toLowerCase().includes(words);
+  const named = (row: R) => namesOf(row).some((name) => name.toLowerCase().includes(words));
   const first = sections
     .map(({ title, rows }) => ({ title, rows: rows.filter(named) }))
     .filter(({ rows }) => rows.length > 0);

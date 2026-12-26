@@ -8,9 +8,11 @@ import { setRollWithin, useDetailsStore } from "../detailsStore";
 import { redrawStars, useFileSessionStore } from "../fileSessionStore";
 import { documentLoading } from "../file/fileSessionStore.saveGate";
 import { systemRadiiOf, useGameDataStore } from "../gameDataStore";
+import { loadedAnew } from "../gameData/gameDataStore.registries";
 import { noteInitializerLimits } from "../issueNotes";
 import { issuesDocument, useIssuesStore } from "../issuesStore";
 import { GAME_DATA_SCOPED } from "../resetScopes";
+import { PICKERS } from "../resetScopes.file";
 
 /**
  * Runs `then` once each time the core has come to answer from other game data, or from none. While
@@ -34,6 +36,14 @@ export function followGameData(): void {
     for (const reset of GAME_DATA_SCOPED) reset();
     void redrawStars();
     renameIssues();
+  });
+}
+
+// The registries land after the change that made them stale, and the pickers list them.
+export function followRegistries(): void {
+  useGameDataStore.subscribe((state, previous) => {
+    if (!loadedAnew(state, previous)) return;
+    for (const picker of PICKERS) picker.getState().noteGameData();
   });
 }
 

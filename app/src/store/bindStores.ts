@@ -4,6 +4,7 @@ import {
   followDetails,
   followGameData,
   followMissedIssues,
+  followRegistries,
   followScenarioInitializers,
   followSpecial,
 } from "./follow/gameData";
@@ -52,6 +53,7 @@ export function bindStores(): void {
   followIssuesTab();
   followFlagBrush();
   followGameData();
+  followRegistries();
   followMissedIssues();
   followDamage();
   followDetails();
