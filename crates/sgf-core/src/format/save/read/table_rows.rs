@@ -5,89 +5,27 @@ use std::collections::HashSet;
 
 use memchr::memmem::Finder;
 
+use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::entity::views::EntityKind;
-use crate::format::save::added::Table;
 use crate::format::save::alloc::{self, TableEnd};
-use crate::format::save::read::megastructures::MEGASTRUCTURES;
+use crate::format::save::loaded::loaded_rows;
 use crate::format::save::searched;
 use crate::format::save::{entity_at, planet_statement, system_statement};
-use crate::ops::{OpError, SavedTable, Subject};
+use crate::ops::{OpError, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
-use crate::scan::Index;
-use crate::{NULL_ID, keys};
+use crate::scan::Value;
+use crate::validate::links::Table;
 
-/// Where entity `id` of `table` stands now; the entry there may be a tombstone.
-pub(crate) fn locate(
-    doc: &Document,
-    table: SavedTable,
-    id: u32,
-) -> Result<Option<Anchor>, OpError> {
-    let section = match table {
-        SavedTable::System => return Ok(system_statement(doc, id)),
-        SavedTable::Planet => return Ok(planet_statement(doc, id)?),
-        SavedTable::Fleet => return locate_appended(doc, EntityKind::Fleet.into(), id),
-        SavedTable::Ship => return locate_appended(doc, EntityKind::Ship.into(), id),
-        SavedTable::Starbase => return locate_appended(doc, EntityKind::Starbase.into(), id),
-        SavedTable::ConstructionQueue => {
-            return locate_appended(doc, Table::ConstructionQueue, id);
-        }
-        SavedTable::ConstructionItem => {
-            return inner_entry(doc, keys::ITEM_MGR, keys::ITEMS, id);
-        }
-        SavedTable::Megastructure => {
-            return Ok(doc
-                .added()
-                .get(MEGASTRUCTURES, id)
-                .or_else(|| entry(doc.index(), keys::MEGASTRUCTURES, id)));
-        }
-        SavedTable::DigSite => {
-            if let Some(anchor) = doc.added().get(Table::DigSite, id) {
-                return Ok(Some(anchor));
-            }
-            let inner = doc.inner_index(keys::ARCHAEOLOGICAL_SITES)?;
-            return Ok(inner.and_then(|i| entry(i, keys::SITES, id)));
-        }
-        SavedTable::Leader => return locate_appended(doc, EntityKind::Leader.into(), id),
-        SavedTable::FirstContact => {
-            return inner_entry(doc, keys::FIRST_CONTACTS, keys::CONTACTS, id);
-        }
-        SavedTable::GalacticCommunity => return Ok(whole(doc, keys::GALACTIC_COMMUNITY)),
-        SavedTable::SavedLeaders => return Ok(whole(doc, keys::SAVED_LEADERS)),
-        SavedTable::Ideology => return inner_entry(doc, keys::IDEOLOGIES, keys::IDEOLOGIES, id),
-        SavedTable::CouncilPosition => {
-            return inner_entry(doc, keys::COUNCIL_POSITIONS, keys::COUNCIL_POSITIONS, id);
-        }
-        SavedTable::Situation => return inner_entry(doc, keys::SITUATIONS, keys::SITUATIONS, id),
-        SavedTable::Storm => return inner_entry(doc, keys::STORMS, keys::STORMS, id),
-        SavedTable::PsionicAura => {
-            return inner_entry(doc, keys::PSIONIC_AURAS, keys::PSIONIC_AURAS, id);
-        }
-        SavedTable::AstralRift => return inner_entry(doc, keys::ASTRAL_RIFTS, keys::RIFTS, id),
-        SavedTable::Species => return locate_appended(doc, EntityKind::Species.into(), id),
-        SavedTable::Country => keys::COUNTRY,
-        SavedTable::Colony => keys::COLONY,
-        SavedTable::PopGroup => keys::POP_GROUPS,
-        SavedTable::PopJob => keys::POP_JOBS,
-        SavedTable::District => keys::DISTRICTS,
-        SavedTable::ZoneSlot => keys::ZONE_SLOTS,
-        SavedTable::Zone => keys::ZONES,
-        SavedTable::Building => keys::BUILDINGS,
-        SavedTable::Army => keys::ARMY,
-        SavedTable::Federation => keys::FEDERATION,
-        SavedTable::PatronRelation => keys::PATRON_RELATIONS,
-        SavedTable::SpyNetwork => keys::SPY_NETWORKS,
-        SavedTable::WaystationNetwork => keys::WAYSTATION_NETWORKS,
-        SavedTable::FleetTemplate => keys::FLEET_TEMPLATE,
-    };
-    Ok(entry(doc.index(), section, id))
-}
-
-/// Where row `id` of `table` stands: one an op added, one the file held, or the tombstone of an
-/// added one.
-fn locate_appended(doc: &Document, table: Table, id: u32) -> Result<Option<Anchor>, OpError> {
+/// Where entity `id` of `table` stands now: one an op added, one the file held, or the tombstone
+/// of either.
+pub(crate) fn locate(doc: &Document, table: Table, id: u32) -> Result<Option<Anchor>, OpError> {
+    match table {
+        Table::System => return Ok(system_statement(doc, id)),
+        Table::Planet => return Ok(planet_statement(doc, id)?),
+        _ => {}
+    }
     if let Some(anchor) = doc.added().get(table, id) {
         return Ok(Some(anchor));
     }
@@ -95,24 +33,23 @@ fn locate_appended(doc: &Document, table: Table, id: u32) -> Result<Option<Ancho
         return Ok(None);
     };
     // The slot of a dead row the file held may hold one an op added since.
-    if let Some(anchor) = entry(index, key, id).filter(|&slot| !doc.added().holds(slot)) {
+    let held = index.entity(key, u64::from(id));
+    let held = held.map(|entity| Anchor::Original(entity.stmt));
+    if let Some(anchor) = held.filter(|&slot| !doc.added().holds(slot)) {
         return Ok(Some(anchor));
     }
-    if index.section(key).is_none() {
+    if !matches!(index.section(key), Some(section) if matches!(section.value, Value::Block { .. }))
+    {
         return Ok(None);
     }
     let rows = alloc::appended(doc, TableEnd::of(doc, table)?.at());
     Ok(rows.iter().find(|row| row.id == id).map(|row| row.anchor))
 }
 
-/// The statement of row `id` under `key` in the top-level section `section`.
-fn inner_entry(
-    doc: &Document,
-    section: &str,
-    key: &str,
-    id: u32,
-) -> Result<Option<Anchor>, OpError> {
-    Ok(doc.inner_index(section)?.and_then(|i| entry(i, key, id)))
+/// The top-level statement `key`.
+pub(crate) fn whole(doc: &Document, key: &str) -> Option<Anchor> {
+    let section = doc.index().section(key)?;
+    Some(Anchor::Original(section.stmt))
 }
 
 /// A line `key=<id>` per id, which passes over a row whose original bytes name none of the ids
@@ -155,25 +92,18 @@ impl IdLines {
     }
 }
 
-/// The live rows of `table`, one the file held and no op wrote, standing under `key` in
-/// `index`, whose original bytes `bytes` accepts and whose current entity `keep` accepts.
+/// The live rows of `table`, one the file held and no op wrote, whose original bytes `bytes`
+/// accepts and whose current entity `keep` accepts.
 pub(crate) fn live_where<'d>(
     doc: &'d Document,
-    table: SavedTable,
-    index: Option<&Index>,
-    key: &str,
+    table: Table,
     bytes: impl Fn(&[u8]) -> bool,
     keep: impl Fn(&Node, &[u8]) -> bool,
 ) -> Result<Vec<(u32, Found<'d>)>, OpError> {
-    if let Some(table) = table.link() {
-        searched::note(table);
-    }
-    let Some(index) = index else {
-        return Ok(Vec::new());
-    };
+    searched::note(table);
     let src = doc.original();
     let mut found = Vec::new();
-    for entity in index.entities(key) {
+    for entity in loaded_rows(doc, table)? {
         let Ok(id) = u32::try_from(entity.id) else {
             continue;
         };
@@ -189,25 +119,8 @@ pub(crate) fn live_where<'d>(
     Ok(found)
 }
 
-/// The top-level statement `key`.
-fn whole(doc: &Document, key: &str) -> Option<Anchor> {
-    let section = doc.index().section(key)?;
-    Some(Anchor::Original(section.stmt))
-}
-
-/// The statement of entity `id` in `index`'s section `section`.
-fn entry(index: &Index, section: &str, id: u32) -> Option<Anchor> {
-    index
-        .entity(section, u64::from(id))
-        .map(|e| Anchor::Original(e.stmt))
-}
-
 /// The live entity entity `id` of `table` stands for now, with its statement.
-pub(crate) fn live(
-    doc: &Document,
-    table: SavedTable,
-    id: u32,
-) -> Result<Option<Found<'_>>, OpError> {
+pub(crate) fn live(doc: &Document, table: Table, id: u32) -> Result<Option<Found<'_>>, OpError> {
     let Some(anchor) = locate(doc, table, id)? else {
         return Ok(None);
     };
@@ -218,7 +131,7 @@ pub(crate) fn live(
 
 /// Whether entity `id` of `table` is live, read off the brace its entry opens with: [`live`]
 /// parses the whole of it, and a late save's country is megabytes.
-pub(crate) fn is_live(doc: &Document, table: SavedTable, id: u32) -> Result<bool, OpError> {
+pub(crate) fn is_live(doc: &Document, table: Table, id: u32) -> Result<bool, OpError> {
     let Some(anchor) = locate(doc, table, id)? else {
         return Ok(false);
     };

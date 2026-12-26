@@ -5,19 +5,18 @@
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, rows_where};
+use crate::format::save::added::rows_where;
 use crate::format::save::read::table_rows::{IdLines, live, live_where, some_id};
 use crate::format::save::write::fleets::fleet_teardown::FleetTeardown;
 use crate::format::save::write::id_list::{drop_statements_naming, statements_naming};
 use crate::format::save::write::leaders::leave_post::{drop_leaders, leaders};
 use crate::format::save::write::table_rows::{country_edit, tombstone_all, tombstoned};
 use crate::keys;
-use crate::ops::{OpError, Plan, SavedTable, Subject};
+use crate::ops::{OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
-use crate::scan::Index;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// Take out what goes with country `country`, a pre-FTL country whose homeworld is gone: its
 /// leaders but those `going` takes with their fleets, its council seats, situations and spy
@@ -29,37 +28,21 @@ pub(crate) fn drop_dependents(
     going: &FleetTeardown,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
-    let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
+    let found = live(doc, Table::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
     let mut owned = read::ids(&found.node, keys::OWNED_LEADERS, found.src);
     owned.retain(|&leader| !going.takes_leader(leader));
     let led = leaders(doc, &owned)?;
     drop_leaders(plan, s, &led)?;
-    let seats = naming(
-        doc,
-        SavedTable::CouncilPosition,
-        doc.inner_index(keys::COUNCIL_POSITIONS)?,
-        keys::COUNCIL_POSITIONS,
-        country,
-        &[keys::COUNTRY],
-    )?;
+    let seats = naming(doc, Table::CouncilPosition, country, &[keys::COUNTRY])?;
     // A seat whose leader went has been edited above, so its tombstone goes over that.
     for (_, id, anchor) in seats {
         let bytes = tombstoned(doc, anchor, id)?;
         plan.supersede(doc, Subject::Record(anchor), anchor, bytes)?;
     }
-    let mut dead = naming(
-        doc,
-        SavedTable::Situation,
-        doc.inner_index(keys::SITUATIONS)?,
-        keys::SITUATIONS,
-        country,
-        &[keys::COUNTRY],
-    )?;
+    let mut dead = naming(doc, Table::Situation, country, &[keys::COUNTRY])?;
     dead.extend(naming(
         doc,
-        SavedTable::SpyNetwork,
-        Some(doc.index()),
-        keys::SPY_NETWORKS,
+        Table::SpyNetwork,
         country,
         &[keys::OWNER, keys::TARGET],
     )?);
@@ -74,27 +57,22 @@ pub(crate) fn tombstone_country(
     doc: &Document,
     country: u32,
 ) -> Result<(), OpError> {
-    let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
+    let found = live(doc, Table::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
     let bytes = tombstoned(doc, found.anchor, country)?;
     plan.supersede(doc, Subject::Country(country), found.anchor, bytes)
 }
 
-/// The live rows of `table`, standing under `section` in `index`, one of whose `keys` is
-/// `country`.
+/// The live rows of `table`, one of whose `keys` is `country`.
 fn naming(
     doc: &Document,
-    table: SavedTable,
-    index: Option<&Index>,
-    section: &str,
+    table: Table,
     country: u32,
     keys: &[&str],
-) -> Result<Vec<(SavedTable, u32, Anchor)>, OpError> {
+) -> Result<Vec<(Table, u32, Anchor)>, OpError> {
     let lines = IdLines::new("", &[country]);
     let rows = live_where(
         doc,
         table,
-        index,
-        section,
         |bytes| lines.found_in(bytes),
         |node, src| {
             keys.iter()
@@ -111,9 +89,7 @@ fn naming(
 fn leave_relations(plan: &mut Plan, s: &Session, country: u32) -> Result<(), OpError> {
     let doc = &s.doc;
     let lines = IdLines::new(keys::COUNTRY, &[country]);
-    let others = rows_where(doc, Table::Entity(EntityKind::Country), |bytes| {
-        lines.found_in(bytes)
-    })?;
+    let others = rows_where(doc, Table::Country, |bytes| lines.found_in(bytes))?;
     for other in others {
         if other.id == country {
             continue;

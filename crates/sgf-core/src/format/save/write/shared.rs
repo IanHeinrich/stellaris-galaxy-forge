@@ -10,8 +10,9 @@ use crate::emit::inline;
 use crate::format::save::alloc::{self, Slot, SlotTable};
 use crate::format::save::lists_planet_megastructures;
 use crate::format::save::write::flags::add_flags;
-use crate::format::save::write::id_list::{Emptied, append, unlist};
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::id_list::{append, unlist};
+use crate::format::save::write::lists;
+use crate::format::save::write::place::{self, write_key};
 use crate::keys;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Edit, Emitted, OpError, Plan, Subject};
@@ -150,6 +151,18 @@ pub(crate) fn row_culture(
     Ok(own.map(str::to_owned).or(owners))
 }
 
+/// Refuse a country without an `events` block.
+pub(crate) fn check_events(edit: &Edit) -> Result<(), OpError> {
+    let entity = edit.entity()?;
+    let events = entity
+        .find(keys::EVENTS, &edit.buf)
+        .ok_or_else(|| edit.parse_error(entity.span().start, "the country has no events"))?;
+    if events.scalar_span().is_some() {
+        return Err(edit.parse_error(events.span().start, "events is not a block"));
+    }
+    Ok(())
+}
+
 /// Tie the body `edit` holds to row `id`, with the planet flags `flags`, each with its date.
 pub(crate) fn tie(
     doc: &Document,
@@ -171,14 +184,15 @@ pub(crate) fn name_row(doc: &Document, edit: &mut Edit, id: u32) -> Result<(), O
     }
     let listed = planet.find(keys::MEGASTRUCTURES, &edit.buf).is_some();
     let named = planet.find(keys::MEGASTRUCTURE, &edit.buf).is_some();
-    if named && !listed {
-        edit.set_scalar(&[keys::MEGASTRUCTURE], id.to_string())
-    } else if listed || lists_planet_megastructures(doc) {
-        append(edit, &place::planet::MEGASTRUCTURES, &[id])
+    if listed || (!named && lists_planet_megastructures(doc)) {
+        append(edit, &lists::planet::MEGASTRUCTURES, &[id])
     } else {
-        insert_key(edit, &[], &place::planet::MEGASTRUCTURE, |_| {
-            format!("{}={id}", keys::MEGASTRUCTURE)
-        })
+        write_key(
+            edit,
+            &[],
+            &place::planet::MEGASTRUCTURE,
+            Some(&id.to_string()),
+        )
     }
 }
 
@@ -213,6 +227,6 @@ pub(crate) fn unname_rows(
     for span in spans.into_iter().skip(kept) {
         edit.bytes().remove_statement(span);
     }
-    unlist(edit, keys::MEGASTRUCTURES, ids, Emptied::Drop)?;
+    unlist(edit, &lists::planet::MEGASTRUCTURES, ids)?;
     Ok(())
 }

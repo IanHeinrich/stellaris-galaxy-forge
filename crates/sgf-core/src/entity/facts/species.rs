@@ -12,11 +12,11 @@ use crate::entity::views::EntityKind;
 use crate::format::save::added::{Row, rows_containing};
 use crate::format::save::event_targets;
 use crate::keys;
-use crate::ops::SavedTable;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
+use crate::validate::links::Table;
 use crate::views::species::{
     EmpireSpecies, SpeciesEmpire, SpeciesLook, SpeciesRelative, SpeciesView,
 };
@@ -26,7 +26,7 @@ const NOBODY: u32 = 0;
 
 /// Row `id` of `species_db`.
 pub(crate) fn species_row(doc: &Document, id: u32) -> Option<(Node, &[u8])> {
-    let found = row(doc, SavedTable::Species, id)?;
+    let found = row(doc, Table::Species, id)?;
     Some((found.node, found.src))
 }
 

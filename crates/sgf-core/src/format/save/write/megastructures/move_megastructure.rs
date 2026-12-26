@@ -8,7 +8,7 @@
 
 use crate::cst::Node;
 use crate::entity::facts::planet;
-use crate::format::save::added::{Table, row};
+use crate::format::save::added::row;
 use crate::format::save::read::bodies::frame;
 use crate::format::save::read::megastructures::{
     self, BYPASS_KINDS, HAS_ORBITAL, Tied, takes_bypass, takes_orbital, typed_rows_on,
@@ -28,10 +28,11 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{FURNACE_ENTITY, FURNACE_FLAG, named, named_megastructure, polar};
 use crate::ops::{
-    BodyMarks, MegastructureEdit, MegastructurePlace, OpError, ParseAt, Plan, SavedTable, Subject,
+    BodyMarks, MegastructureEdit, MegastructurePlace, OpError, ParseAt, Plan, Subject,
 };
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A save `megastructures` row moved within its system, the file's own or one `AddMegastructure`
 /// added. A row standing at a point of its own, such as a gateway, a Hyper Relay, an L-Gate or the
@@ -63,7 +64,7 @@ pub(crate) fn plan_move(
 ) -> Result<Message, OpError> {
     let doc = &s.doc;
     let tied = megastructures::read(doc, id)?.ok_or(OpError::UnknownEntity {
-        table: SavedTable::Megastructure,
+        table: Table::Megastructure,
         id,
     })?;
     if s.ring_world_types().is_ring_row(&tied.kind) {

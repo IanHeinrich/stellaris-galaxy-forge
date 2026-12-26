@@ -8,6 +8,8 @@
 use crate::format::save::read::megastructures::{
     BODY_FLAGS, HALL_FLAGS, Tied, rows_on, typed_rows_on,
 };
+use crate::format::save::write::lists;
+use crate::validate::links::Table;
 use std::collections::BTreeSet;
 
 use crate::NULL_ID;
@@ -17,20 +19,19 @@ use crate::document::Document;
 use crate::emit::megastructure::{MegastructureRow, megastructure_row};
 use crate::entity::facts::planet;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row, rows, rows_containing};
+use crate::format::save::added::{row, rows, rows_containing};
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::read::table_rows::live;
 use crate::format::save::write::flags;
-use crate::format::save::write::id_list::{Emptied, append, unlist};
-use crate::format::save::write::place;
-use crate::format::save::write::shared::{unname_rows, write_slot};
+use crate::format::save::write::id_list::{append, unlist};
+use crate::format::save::write::shared::{live_country, unname_rows, write_slot};
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{entity_at, planet_statement, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::FURNACE_ENTITY;
 use crate::ops::{
-    BodyMarks, Emitted, MegastructureRefusal, OpError, Plan, RefusedStructure, SavedTable, Subject,
+    BodyMarks, Emitted, MegastructureRefusal, OpError, Plan, RefusedStructure, Subject,
 };
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
@@ -152,7 +153,7 @@ pub(crate) fn write_rows(
     }
     append(
         plan.edit(&s.doc, system)?,
-        &place::system::MEGASTRUCTURES,
+        &lists::system::MEGASTRUCTURES,
         &ids,
     )?;
     let mut owners: Vec<u32> = rows.iter().filter_map(|new| new.owner).collect();
@@ -166,8 +167,8 @@ pub(crate) fn write_rows(
             .map(|(_, &id)| id)
             .collect();
         append(
-            plan.edit_country(&s.doc, owner)?,
-            &place::country::OWNED_MEGASTRUCTURES,
+            live_country(plan, &s.doc, owner)?,
+            &lists::country::OWNED_MEGASTRUCTURES,
             &owned,
         )?;
     }
@@ -203,13 +204,12 @@ pub(crate) fn unlink_beside(
         }
         unlist(
             plan.edit(doc, system)?,
-            keys::MEGASTRUCTURES,
+            &lists::system::MEGASTRUCTURES,
             &naming(|tied| tied.system, system),
-            Emptied::Drop,
         )?;
     }
     for owner in distinct(rows, |tied| tied.owner) {
-        let Some(country) = live(doc, SavedTable::Country, owner)? else {
+        let Some(country) = live(doc, Table::Country, owner)? else {
             continue;
         };
         let listed = read::ids(&country.node, keys::OWNED_MEGASTRUCTURES, country.src);
@@ -222,9 +222,8 @@ pub(crate) fn unlink_beside(
         }
         unlist(
             plan.edit_country(doc, owner)?,
-            keys::OWNED_MEGASTRUCTURES,
+            &lists::country::OWNED_MEGASTRUCTURES,
             &gone,
-            Emptied::Drop,
         )?;
     }
     let going: Vec<u32> = rows.iter().map(|tied| tied.id).collect();
@@ -248,7 +247,7 @@ pub(crate) fn unlist_elsewhere(
     gone: Gone,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
-    let planets = Table::Entity(EntityKind::Planet);
+    let planets = Table::Planet;
     for row in rows_containing(doc, planets, b"\tmegastructures=")? {
         if Some(row.id) == planet
             || gone.planets.contains(&row.id)
@@ -258,7 +257,7 @@ pub(crate) fn unlist_elsewhere(
         }
         let system = planet_system(&row.node, row.src, row.id)?;
         let edit = plan.edit_planet(doc, row.id, system)?;
-        unlist(edit, keys::MEGASTRUCTURES, &[id], Emptied::Drop)?;
+        unlist(edit, &lists::planet::MEGASTRUCTURES, &[id])?;
     }
     Ok(())
 }
@@ -418,8 +417,8 @@ pub(crate) fn drop_bypasses(
             continue;
         }
         let edit = plan.edit_record(doc, other.anchor)?;
-        unlist(edit, keys::CONNECTIONS, &going, Emptied::Drop)?;
-        unlist(edit, keys::ACTIVE_CONNECTIONS, &going, Emptied::Drop)?;
+        unlist(edit, &lists::bypass::CONNECTIONS, &going)?;
+        unlist(edit, &lists::bypass::ACTIVE_CONNECTIONS, &going)?;
         let linked: Vec<Span> = edit
             .entity()?
             .find_all(keys::LINKED_TO, &edit.buf)
@@ -435,12 +434,7 @@ pub(crate) fn drop_bypasses(
     }
     let systems: BTreeSet<u32> = bypasses.iter().map(|&(system, _)| system).collect();
     for system in systems.into_iter().filter(|id| !gone.systems.contains(id)) {
-        unlist(
-            plan.edit(doc, system)?,
-            keys::BYPASSES,
-            &going,
-            Emptied::Drop,
-        )?;
+        unlist(plan.edit(doc, system)?, &lists::system::BYPASSES, &going)?;
     }
     Ok(())
 }

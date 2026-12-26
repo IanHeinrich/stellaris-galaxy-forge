@@ -11,20 +11,22 @@ use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::facts::paragon::{EventStory, stories_leaving};
-use crate::format::save::read::table_rows::{Found, IdLines, live_where, locate, some_id};
+use crate::format::save::read::table_rows::{Found, IdLines, live_where, some_id, whole};
 use crate::format::save::write::flags;
 use crate::format::save::write::fleets::fleet_teardown::{explored, stop_exploring};
 use crate::format::save::write::fleets::move_fleet::bring_back;
 use crate::format::save::write::id_list::{
-    Emptied, drop_statements_naming, items, own_id, unlist, unlist_in,
+    drop_statements_naming, items, own_id, unlist, unlist_in,
 };
 use crate::format::save::write::leaders::leave_post::{Leave, unassign};
 use crate::format::save::write::leaders::pending_event;
+use crate::format::save::write::lists;
 use crate::format::save::write::table_rows::country_edit;
 use crate::keys;
-use crate::ops::{Edit, OpError, Plan, SavedTable};
+use crate::ops::{Edit, OpError, Plan};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// The `status` of a first contact an envoy is at work on.
 const IN_PROGRESS: &str = "in_progress";
@@ -93,8 +95,7 @@ pub(crate) fn forget_saved(
     doc: &Document,
     leaders: &[u32],
 ) -> Result<(), OpError> {
-    let table = SavedTable::SavedLeaders;
-    let Some(anchor) = locate(doc, table, 0)? else {
+    let Some(anchor) = whole(doc, keys::SAVED_LEADERS) else {
         return Ok(());
     };
     let edit = plan.edit_record(doc, anchor)?;
@@ -117,7 +118,7 @@ pub(crate) fn forget_saved(
 /// Take the leaders off the country's `owned_leaders`, its `ruler` and its `heir`. On the first
 /// day the heir takes over, or the game makes a new ruler.
 fn leave_country(edit: &mut Edit, leaders: &[u32]) -> Result<(), OpError> {
-    unlist(edit, keys::OWNED_LEADERS, leaders, Emptied::Keep)?;
+    unlist(edit, &lists::country::OWNED_LEADERS, leaders)?;
     let country = edit.entity()?.clone();
     drop_statements_naming(edit, &country, keys::RULER, leaders, own_id);
     if let Some(government) = country.find(keys::GOVERNMENT, &edit.buf) {
@@ -140,9 +141,7 @@ fn leave_story(edit: &mut Edit, story: &EventStory) -> Result<(), OpError> {
 fn leave_embassies(plan: &mut Plan, doc: &Document, envoys: &[u32]) -> Result<(), OpError> {
     let hosts = live_where(
         doc,
-        SavedTable::Country,
-        Some(doc.index()),
-        keys::COUNTRY,
+        Table::Country,
         |bytes| listed(bytes, keys::FOREIGN_ENVOYS, envoys),
         |_, _| true,
     )?;
@@ -156,15 +155,14 @@ fn leave_embassies(plan: &mut Plan, doc: &Document, envoys: &[u32]) -> Result<()
             .filter_map(|relation| relation.find(keys::FOREIGN_ENVOYS, src).cloned())
             .collect();
         for list in lists {
-            unlist_in(edit, &list, envoys, Emptied::Drop);
+            unlist_in(edit, &list, &lists::country::FOREIGN_ENVOYS, envoys);
         }
     }
     Ok(())
 }
 
 fn leave_spy_networks(plan: &mut Plan, doc: &Document, envoys: &[u32]) -> Result<(), OpError> {
-    let table = SavedTable::SpyNetwork;
-    for (_, network) in led(doc, table, keys::SPY_NETWORKS, None, envoys)? {
+    for (_, network) in led(doc, Table::SpyNetwork, envoys)? {
         let edit = plan.edit_record(doc, network.anchor)?;
         drop_statements_naming(edit, &network.node, keys::LEADER, envoys, own_id);
     }
@@ -174,9 +172,7 @@ fn leave_spy_networks(plan: &mut Plan, doc: &Document, envoys: &[u32]) -> Result
 /// Write the null id over an envoy in each first contact still under way, as one that waits for
 /// an envoy has. One that is over keeps its leader, whoever is gone since.
 fn leave_contacts(plan: &mut Plan, doc: &Document, envoys: &[u32]) -> Result<(), OpError> {
-    let table = SavedTable::FirstContact;
-    let section = Some(keys::FIRST_CONTACTS);
-    for (_, contact) in led(doc, table, keys::CONTACTS, section, envoys)? {
+    for (_, contact) in led(doc, Table::FirstContact, envoys)? {
         if read::scalar(&contact.node, keys::STATUS, contact.src) != Some(IN_PROGRESS) {
             continue;
         }
@@ -188,12 +184,9 @@ fn leave_contacts(plan: &mut Plan, doc: &Document, envoys: &[u32]) -> Result<(),
 
 /// Write the null id over an envoy in each shroud patron's `leaders`, whose places are fixed.
 fn leave_patrons(plan: &mut Plan, doc: &Document, envoys: &[u32]) -> Result<(), OpError> {
-    let table = SavedTable::PatronRelation;
     let patrons = live_where(
         doc,
-        table,
-        Some(doc.index()),
-        keys::PATRON_RELATIONS,
+        Table::PatronRelation,
         |bytes| listed(bytes, keys::LEADERS, envoys),
         |patron, src| {
             let held = read::ids(patron, keys::LEADERS, src);
@@ -215,53 +208,40 @@ fn leave_patrons(plan: &mut Plan, doc: &Document, envoys: &[u32]) -> Result<(), 
 }
 
 fn leave_federations(plan: &mut Plan, doc: &Document, envoys: &[u32]) -> Result<(), OpError> {
-    let table = SavedTable::Federation;
     let federations = live_where(
         doc,
-        table,
-        Some(doc.index()),
-        keys::FEDERATION,
+        Table::Federation,
         |bytes| listed(bytes, keys::ENVOY, envoys),
         |_, _| true,
     )?;
     for (_, federation) in federations {
-        let progression = federation
-            .node
-            .find(keys::FEDERATION_PROGRESSION, federation.src);
-        let list = progression.and_then(|p| p.find(keys::ENVOY, federation.src));
-        if let Some(list) = list {
-            let edit = plan.edit_record(doc, federation.anchor)?;
-            unlist_in(edit, list, envoys, Emptied::Drop);
-        }
+        let edit = plan.edit_record(doc, federation.anchor)?;
+        unlist(edit, &lists::other::ENVOY, envoys)?;
     }
     Ok(())
 }
 
 fn leave_community(plan: &mut Plan, doc: &Document, envoys: &[u32]) -> Result<(), OpError> {
-    let table = SavedTable::GalacticCommunity;
-    if let Some(anchor) = locate(doc, table, 0)?
+    if let Some(anchor) = whole(doc, keys::GALACTIC_COMMUNITY)
         && listed(doc.current(anchor)?, keys::EMISSARIES, envoys)
     {
         let edit = plan.edit_record(doc, anchor)?;
-        unlist(edit, keys::EMISSARIES, envoys, Emptied::Drop)?;
+        unlist(edit, &lists::other::EMISSARIES, envoys)?;
     }
     Ok(())
 }
 
 /// Take the leaders out of the `advocates` of each ideology.
 fn leave_ideologies(plan: &mut Plan, doc: &Document, leaders: &[u32]) -> Result<(), OpError> {
-    let table = SavedTable::Ideology;
     let ideologies = live_where(
         doc,
-        table,
-        doc.inner_index(keys::IDEOLOGIES)?,
-        keys::IDEOLOGIES,
+        Table::Ideology,
         |bytes| listed(bytes, keys::ADVOCATES, leaders),
         |_, _| true,
     )?;
     for (_, ideology) in ideologies {
         let edit = plan.edit_record(doc, ideology.anchor)?;
-        unlist(edit, keys::ADVOCATES, leaders, Emptied::Drop)?;
+        unlist(edit, &lists::other::ADVOCATES, leaders)?;
     }
     Ok(())
 }
@@ -270,10 +250,8 @@ fn leave_ideologies(plan: &mut Plan, doc: &Document, leaders: &[u32]) -> Result<
 /// it keeps its progress and waits for another, and the fleet comes back.
 fn leave_rifts(plan: &mut Plan, s: &Session, leaders: &[u32]) -> Result<(), OpError> {
     let doc = &s.doc;
-    let table = SavedTable::AstralRift;
-    let section = Some(keys::ASTRAL_RIFTS);
     let mut back = Vec::new();
-    for (_, rift) in led(doc, table, keys::RIFTS, section, leaders)? {
+    for (_, rift) in led(doc, Table::Rift, leaders)? {
         if !explored(&rift.node, rift.src) {
             continue;
         }
@@ -285,25 +263,16 @@ fn leave_rifts(plan: &mut Plan, s: &Session, leaders: &[u32]) -> Result<(), OpEr
     bring_back(plan, s, &back, None)
 }
 
-/// The rows of `table` whose `leader` is one of `leaders`, standing under `key` at the top level or
-/// in the block `section`.
+/// The rows of `table` whose `leader` is one of `leaders`.
 fn led<'d>(
     doc: &'d Document,
-    table: SavedTable,
-    key: &str,
-    section: Option<&'static str>,
+    table: Table,
     leaders: &[u32],
 ) -> Result<Vec<(u32, Found<'d>)>, OpError> {
-    let index = match section {
-        Some(section) => doc.inner_index(section)?,
-        None => Some(doc.index()),
-    };
     let lines = IdLines::new(keys::LEADER, leaders);
     live_where(
         doc,
         table,
-        index,
-        key,
         |bytes| lines.found_in(bytes),
         |row, src| some_id(row, keys::LEADER, src).is_some_and(|id| leaders.contains(&id)),
     )
@@ -325,12 +294,12 @@ fn listed(bytes: &[u8], key: &str, ids: &[u32]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::APPOINTMENTS;
-    use crate::entity::views::EntityKind;
-    use crate::format::save::added::{Table, rows};
+    use crate::format::save::added::rows;
     use crate::format::save::write::leaders::leave_post::is_post;
     use crate::keys;
     use crate::projections::read;
     use crate::session::Session;
+    use crate::validate::links::Table;
 
     /// A game update that gives leaders a new kind of post fails here, and the post then needs
     /// a way out in [`APPOINTMENTS`].
@@ -339,7 +308,7 @@ mod tests {
         for sample in ["4.4-early", "4.5-day-one", "4.6-day-one"] {
             let path = format!("{}/../../testdata/{sample}.sav", env!("CARGO_MANIFEST_DIR"));
             let session = Session::open(&path).expect("the sample");
-            let leaders = rows(&session.doc, Table::Entity(EntityKind::Leader)).expect("parses");
+            let leaders = rows(&session.doc, Table::Leader).expect("parses");
             let mut posted = 0;
             for leader in leaders {
                 let Some(location) = leader.node.find(keys::LOCATION, leader.src) else {

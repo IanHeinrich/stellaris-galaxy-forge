@@ -39,6 +39,11 @@ fn held<'n>(statements: impl Iterator<Item = &'n Node>, src: &[u8]) -> Vec<Held>
         .collect()
 }
 
+/// The `key` lines of `node`.
+pub(crate) fn lines(node: &Node, key: &str, src: &[u8]) -> Vec<Held> {
+    held(node.find_all(key, src), src)
+}
+
 /// The keys of the list block `list`.
 pub(crate) fn items(list: &Node, src: &[u8]) -> Vec<Held> {
     held(
@@ -52,7 +57,7 @@ pub(crate) fn items(list: &Node, src: &[u8]) -> Vec<Held> {
 pub(crate) fn held_ethics(ethos: &Node, src: &[u8]) -> (Vec<Held>, bool) {
     match block(ethos, keys::ETHICS, src) {
         Some(list) => (items(list, src), false),
-        None => (held(ethos.find_all(keys::ETHIC, src), src), true),
+        None => (lines(ethos, keys::ETHIC, src), true),
     }
 }
 

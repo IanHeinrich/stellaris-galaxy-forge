@@ -3,9 +3,10 @@
 
 use sgf_core::entity::views::{EntityAddr, EntityKind};
 use sgf_core::entity::{get_entity_source, get_leaders};
-use sgf_core::ops::{Op, OpError, SavedTable};
+use sgf_core::ops::{Op, OpError};
 use sgf_core::projections::galaxy::LocalisedNames;
 use sgf_core::session::Session;
+use sgf_core::validate::links::Table;
 use sgf_core::views::leaders::LeaderView;
 
 use crate::common;
@@ -434,7 +435,7 @@ fn an_edit_that_changes_nothing_or_cannot_be_written_is_refused() {
         matches!(
             e,
             OpError::UnknownEntity {
-                table: SavedTable::Leader,
+                table: Table::Leader,
                 ..
             }
         )

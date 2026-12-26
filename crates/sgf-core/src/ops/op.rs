@@ -1198,6 +1198,14 @@ pub enum Op {
 }
 
 impl Op {
+    /// `ops` as one edit: the op itself for a lone one, else a batch described as `description`.
+    pub(crate) fn one_or_batch(description: Message, mut ops: Vec<Self>) -> Self {
+        match ops.len() {
+            1 => ops.remove(0),
+            _ => Self::Batch { description, ops },
+        }
+    }
+
     /// The variant's name, for an error that has to name the op.
     pub fn name(&self) -> &'static str {
         self.into()

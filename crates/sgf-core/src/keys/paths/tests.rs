@@ -1,3 +1,4 @@
+use crate::validate::links::Table;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -177,11 +178,17 @@ fn the_paths_and_the_keys_name_the_same_words() {
     let unplaced: Vec<_> = ALL.iter().filter(|key| !named.contains(*key)).collect();
     assert!(unplaced.is_empty(), "no path in KEY_PATHS: {unplaced:?}");
 
-    let known = |word: &&str| ALL.contains(word) || SIGNS.contains(word) || NAMES.contains(word);
+    let tables: HashSet<&str> = Table::all().flat_map(|t| t.path().split('/')).collect();
+    let known = |word: &&str| {
+        [ALL, &SIGNS[..], NAMES]
+            .iter()
+            .any(|words| words.contains(word))
+            || tables.contains(word)
+    };
     let unknown: Vec<_> = named.iter().filter(|word| !known(word)).collect();
     assert!(
         unknown.is_empty(),
-        "neither a key nor in NAMES: {unknown:?}"
+        "neither a key, nor in the path of a table, nor in NAMES: {unknown:?}"
     );
 }
 

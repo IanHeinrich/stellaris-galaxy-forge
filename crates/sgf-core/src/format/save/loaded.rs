@@ -79,13 +79,8 @@ impl Loaded {
 
 /// The rows of `table` that `doc` was opened with, none when it has no such table.
 pub(crate) fn loaded_rows(doc: &Document, table: Table) -> Result<&[Entity], ProjectionError> {
-    Ok(match table.inner() {
-        None => doc.index().entities(table.section()),
-        Some((above, key)) => match doc.inner_index(above)? {
-            Some(index) => index.entities(key),
-            None => &[],
-        },
-    })
+    let loaded = table.loaded(doc)?;
+    Ok(loaded.map_or(&[], |(index, key)| index.entities(key)))
 }
 
 /// Whether row `id` of `table` can be read as it stands now. One the table doesn't hold can't be

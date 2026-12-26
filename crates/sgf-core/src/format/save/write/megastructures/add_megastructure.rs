@@ -15,8 +15,7 @@ use crate::document::Document;
 use crate::emit::coord;
 use crate::emit::megastructure::{BypassRow, bypass_row};
 use crate::entity::facts::megastructure;
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, Written, rows};
+use crate::format::save::added::{Written, rows};
 use crate::format::save::alloc::{TableEnd, next_id};
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::dates::{day_one, today};
@@ -27,6 +26,7 @@ use crate::format::save::read::planet_entry::{body_is_star, named_entity};
 use crate::format::save::write::bodies::move_body::grow_past;
 use crate::format::save::write::flags::add_flags;
 use crate::format::save::write::id_list::append;
+use crate::format::save::write::lists;
 use crate::format::save::write::megastructures::construction;
 use crate::format::save::write::megastructures::megastructure_links::{self, NewRow, write_rows};
 use crate::format::save::write::megastructures::spawned_planet::{self, Spawned, add_round};
@@ -35,8 +35,8 @@ use crate::format::save::write::shared::{check_culture, row_culture, tie};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::{Message, MessageArg};
-use crate::ops::rules::BodyWord;
 use crate::ops::rules::modifiers::listed_once;
+use crate::ops::rules::{BodyWord, counted};
 use crate::ops::rules::{Form, check_text, listed, named, named_as, with_parts};
 use crate::ops::{
     Emitted, MegastructureConstruction, MegastructurePlace, MegastructureRefusal, NewBypass,
@@ -47,6 +47,7 @@ use crate::projections::geometry::normalised;
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A new `megastructures` row of type `spec.kind` in save system `system`, written finished: at the
 /// slot past the highest the table has used, at generation 0, with no `save_on_death`. With an
@@ -323,17 +324,11 @@ pub(crate) fn same_point(a: (f64, f64), b: (f64, f64)) -> bool {
 
 /// "12 modifiers, 12 deposits and a counter", or nothing for an empty construction.
 pub(crate) fn counts(built: &MegastructureConstruction) -> Vec<Message> {
-    let mut parts = Vec::new();
-    if !built.modifiers.is_empty() {
-        parts.push(Message::new("counts.modifier").count(built.modifiers.len()));
-    }
-    if !built.deposits.is_empty() {
-        parts.push(Message::new("counts.deposit").count(built.deposits.len()));
-    }
-    if !built.variables.is_empty() {
-        parts.push(Message::new("counts.counter").count(built.variables.len()));
-    }
-    parts
+    counted(&[
+        (built.modifiers.len(), "counts.modifier"),
+        (built.deposits.len(), "counts.deposit"),
+        (built.variables.len(), "counts.counter"),
+    ])
 }
 
 /// Write the new bypass `bypass_id`, owned by row `id` in `system`, and its id into the
@@ -392,14 +387,14 @@ fn connect(
     plan.emit(Emitted::Record, end.at(), end.shape(entry));
     for partner in partners {
         let edit = plan.edit_record(&s.doc, partner.anchor)?;
-        append(edit, &place::bypass::CONNECTIONS, &[bypass_id])?;
+        append(edit, &lists::bypass::CONNECTIONS, &[bypass_id])?;
         if partner.active && bypass.active {
-            append(edit, &place::bypass::ACTIVE_CONNECTIONS, &[bypass_id])?;
+            append(edit, &lists::bypass::ACTIVE_CONNECTIONS, &[bypass_id])?;
         }
     }
     append(
         plan.edit(&s.doc, system)?,
-        &place::system::BYPASSES,
+        &lists::system::BYPASSES,
         &[bypass_id],
     )?;
     Ok(())
@@ -422,7 +417,7 @@ struct Live {
 impl Live {
     fn read(doc: &Document) -> Result<Self, OpError> {
         let mut bypass_system = BTreeMap::new();
-        for row in rows(doc, Table::Entity(EntityKind::Megastructure))? {
+        for row in rows(doc, Table::Megastructure)? {
             let facts = megastructure::read(&row.node, row.src);
             if let (Some(bypass), Some(system)) = (facts.bypass, facts.origin) {
                 bypass_system.insert(bypass, system);

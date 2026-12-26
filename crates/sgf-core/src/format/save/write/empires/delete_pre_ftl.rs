@@ -21,9 +21,10 @@ use crate::format::save::write::teardown::{Teardown, remove_colonies};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, refused_of};
-use crate::ops::{OpError, Plan, PreFtlRemains, SavedTable, TombWorld};
+use crate::ops::{OpError, Plan, PreFtlRemains, TombWorld};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// Each colony it owns goes as `RemoveColony` takes one, each fleet it owns, such as the station it
 /// has in orbit in the early space age, as `DeleteFleet` takes one, but that its system gets no
@@ -41,7 +42,7 @@ pub(crate) fn plan_delete(
     leave: &PreFtlRemains,
 ) -> Result<Message, OpError> {
     let doc = &s.doc;
-    let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
+    let found = live(doc, Table::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
     if read::text(&found.node, keys::TYPE, found.src) != PRIMITIVE {
         return Err(refused_of(&s.graph, "errors.op.not_pre_ftl", country));
     }

@@ -6,7 +6,8 @@ use crate::emit::scope::country_scope;
 use crate::emit::{Lines, inline, quoted};
 use crate::format::save::pending_events::{module, waiting};
 use crate::format::save::write::leaders::leader_edits::check_fits;
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place;
+use crate::format::save::write::text_list::append_statement;
 use crate::keys;
 use crate::ops::rules::{Form, check_text, refused_of};
 use crate::ops::{Edit, OpError};
@@ -32,24 +33,16 @@ pub(crate) fn add(
     if new.is_empty() {
         return Ok(());
     }
-    let last = module.find_all(keys::DELAYED_EVENT, src).last();
-    let (last, first) = (
-        last.map(|event| event.span()),
-        module.children().first().map(|other| other.span()),
-    );
+    let first = module.children().first().map(Node::span);
+    let waits_already = module.find(keys::DELAYED_EVENT, src).is_some();
     let text = |indent: &[u8]| blocks(indent, country, &new);
-    if let Some(last) = last {
-        let text = text(&edit.indent(last.start));
-        edit.bytes().insert_after(last.end, &text);
-        return Ok(());
-    }
-    if let Some(first) = first {
+    if let Some(first) = first.filter(|_| !waits_already) {
         let text = text(&edit.indent(first.start));
         edit.bytes().insert_before(first, &text);
         return Ok(());
     }
     let path = [keys::MODULES, keys::STANDARD_EVENT_MODULE];
-    insert_key(edit, &path, &place::country::DELAYED_EVENT, text)
+    append_statement(edit, &path, &place::country::DELAYED_EVENT, text)
 }
 
 /// Take `event` out of those waiting in the country `edit` holds. Whether any was.

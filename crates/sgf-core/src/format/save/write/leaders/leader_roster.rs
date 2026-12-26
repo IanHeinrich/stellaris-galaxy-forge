@@ -18,11 +18,12 @@ use crate::format::save::read::dates::today;
 use crate::format::save::read::table_rows::{Found, live, some_id, some_ids};
 use crate::format::save::write::bodies::deposits;
 use crate::format::save::write::flags;
-use crate::format::save::write::id_list::{Emptied, append_in, items, own_id, unlist_in};
+use crate::format::save::write::id_list::{append, items, own_id, unlist};
 use crate::format::save::write::leaders::leader_edits::{check_fits, check_trait};
 use crate::format::save::write::leaders::leader_release::{Going, forget_saved, release};
 use crate::format::save::write::leaders::leave_post::is_post;
 use crate::format::save::write::leaders::pending_event;
+use crate::format::save::write::lists;
 use crate::format::save::write::place;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::table_rows::{country_edit, take_out, tombstone_all};
@@ -31,11 +32,12 @@ use crate::format::save::{event_targets, pending_events};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country, named_leader, refused_of};
-use crate::ops::{Edit, Emitted, NewLeader, OpError, Plan, SavedTable, ScriptVariable};
+use crate::ops::{Edit, Emitted, NewLeader, OpError, Plan, ScriptVariable};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
 use crate::projections::read::{self, flag_value};
 use crate::session::Session;
+use crate::validate::links::Table;
 use crate::views::leader_roster::{LeaderBackground, PendingEvent};
 
 pub(crate) fn plan_recruit(plan: &mut Plan, s: &Session, leader: u32) -> Result<Message, OpError> {
@@ -87,7 +89,7 @@ pub(crate) fn write_new(
     paragon: Option<ParagonLines>,
 ) -> Result<u32, OpError> {
     let doc = &s.doc;
-    if live(doc, SavedTable::Country, country)?.is_none() {
+    if live(doc, Table::Country, country)?.is_none() {
         return Err(OpError::UnknownCountry(country));
     }
     let today = today(doc)?;
@@ -136,7 +138,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, leader: u32) -> Result<M
     if doc.added().get(EntityKind::Leader, leader).is_some() {
         give_back(plan, doc, leader, anchor)?;
     } else {
-        let dead = (SavedTable::Leader, leader, anchor);
+        let dead = (Table::Leader, leader, anchor);
         tombstone_all(plan, doc, &[dead])?;
     }
     Ok(description)
@@ -162,7 +164,7 @@ pub(crate) fn plan_set_empire(
     let doc = &s.doc;
     let moved = Leader::living(s, leader)?;
     let from = moved.owner(doc)?;
-    if live(doc, SavedTable::Country, country)?.is_none() {
+    if live(doc, Table::Country, country)?.is_none() {
         return Err(OpError::UnknownCountry(country));
     }
     if from == country {
@@ -185,7 +187,7 @@ pub(crate) fn plan_set_empire(
     carried.extend(progress.map(|progress| progress.country_flag));
     let waits = (stories_leaving(doc, from, &[leader]).into_iter())
         .find(|story| story_can_start(doc, country, story));
-    if let Some(old) = live(doc, SavedTable::Country, from)? {
+    if let Some(old) = live(doc, Table::Country, from)? {
         if let Some(story) = waits
             && let Some(event) = pending_events::waiting(&old.node, old.src, story.event).next()
         {
@@ -245,10 +247,10 @@ pub(crate) struct Leader<'d> {
 
 impl<'d> Leader<'d> {
     pub(crate) fn living(s: &'d Session, id: u32) -> Result<Self, OpError> {
-        let found = live(&s.doc, SavedTable::Leader, id)?
+        let found = live(&s.doc, Table::Leader, id)?
             .filter(|found| !died(&found.node, found.src))
             .ok_or(OpError::UnknownEntity {
-                table: SavedTable::Leader,
+                table: Table::Leader,
                 id,
             })?;
         let name = leader_name(&found.node, found.src);
@@ -269,7 +271,7 @@ impl<'d> Leader<'d> {
         let Some(id) = some_id(&self.found.node, keys::COUNTRY, self.found.src) else {
             return Ok(None);
         };
-        let country = live(doc, SavedTable::Country, id)?;
+        let country = live(doc, Table::Country, id)?;
         Ok(country
             .filter(|country| holds(&country.node, country.src))
             .map(|_| id))
@@ -293,24 +295,26 @@ fn kept(leader: &Message, reason: &'static str) -> OpError {
 
 /// Put `leader` last among the leaders of country `country`, which `edit` holds.
 fn join(edit: &mut Edit, s: &Session, country: u32, leader: u32) -> Result<(), OpError> {
-    let list = edit.entity()?.find(keys::OWNED_LEADERS, &edit.buf).cloned();
-    let list = list.ok_or_else(|| refused_of(&s.graph, "errors.op.no_owned_leaders", country))?;
-    append_in(edit, &list, keys::OWNED_LEADERS, &[leader])
+    let list = &lists::country::OWNED_LEADERS;
+    if list.find(edit)?.is_none() {
+        return Err(refused_of(&s.graph, "errors.op.no_owned_leaders", country));
+    }
+    append(edit, list, &[leader])
 }
 
 /// Take `leader` out of the country's pool, whose last leader takes the place left, as the game
 /// keeps it. The list goes with its last id.
 fn leave_pool(edit: &mut Edit, leader: u32) -> Result<(), OpError> {
-    let Some(pool) = pool(edit.entity()?, &edit.buf).cloned() else {
+    let Some(pool) = lists::country::POOL.find(edit)? else {
         return Ok(());
     };
-    let listed = items(edit, &pool);
+    let listed = items(edit, pool);
     let place = listed.iter().find(|&&(id, _)| id == leader);
     if let (Some(&(_, place)), Some(&(last, _))) = (place, listed.last()) {
         if last != leader {
             edit.replace_span(place, last.to_string());
         }
-        unlist_in(edit, &pool, &[last], Emptied::Drop);
+        unlist(edit, &lists::country::POOL, &[last])?;
     }
     Ok(())
 }
@@ -325,7 +329,7 @@ fn give_back(plan: &mut Plan, doc: &Document, leader: u32, anchor: Anchor) -> Re
     if !targeted && (highest || alloc::tombstone_id(leader) != leader) {
         take_out(plan, doc, leader, anchor)?;
     } else {
-        tombstone_all(plan, doc, &[(SavedTable::Leader, leader, anchor)])?;
+        tombstone_all(plan, doc, &[(Table::Leader, leader, anchor)])?;
     }
     let counter = alloc::counter(doc, keys::LAST_CREATED_LEADER)?;
     if counter.last == leader {
@@ -396,10 +400,10 @@ fn check_origin(doc: &Document, leader: &NewLeader) -> Result<(), OpError> {
     }
     let unknown = match leader.background {
         Some(LeaderBackground::Planet { planet }) => {
-            (SavedTable::Planet, planet, OpError::UnknownPlanet(planet))
+            (Table::Planet, planet, OpError::UnknownPlanet(planet))
         }
         Some(LeaderBackground::Ship { ship }) => {
-            let table = SavedTable::Ship;
+            let table = Table::Ship;
             (table, ship, OpError::UnknownEntity { table, id: ship })
         }
         None => return Ok(()),

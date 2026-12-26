@@ -8,22 +8,23 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::coord;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Row, Table, rows_containing, rows_where};
+use crate::format::save::added::{Row, rows_containing, rows_where};
 use crate::format::save::galaxy::fleets::{IDLE, position, record};
 use crate::format::save::read::colony::colony_of;
 use crate::format::save::read::table_rows::{IdLines, live, some_ids};
 use crate::format::save::write::fleets::move_fleet::stand_down;
-use crate::format::save::write::id_list::{Emptied, append, append_in, held, unlist};
-use crate::format::save::write::place;
+use crate::format::save::write::id_list::{append, held, unlist};
+use crate::format::save::write::lists;
 use crate::format::save::write::teardown::StarbaseTeardown;
 use crate::format::save::{entity, entity_at, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::name_and_id;
-use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
+use crate::ops::{Edit, OpError, Plan, Subject};
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// The key of an `orbitable` naming the starbase a fleet is docked at.
 const STARBASE: &str = "starbase";
@@ -168,16 +169,16 @@ pub(crate) fn move_starbases(
         return Ok(());
     }
     let edit = plan.edit(&s.doc, from)?;
-    unlist(edit, keys::STARBASES, starbases, Emptied::Keep)?;
+    unlist(edit, &lists::system::STARBASES, starbases)?;
     let edit = plan.edit(&s.doc, to)?;
-    let Some(list) = edit.entity()?.find(keys::STARBASES, &edit.buf).cloned() else {
+    let Some(list) = lists::system::STARBASES.find(edit)? else {
         return Err(edit.parse_error(0, "missing starbases"));
     };
     let joining = match list.children().is_empty() {
         true => [&[NULL_ID], starbases].concat(),
         false => starbases.to_vec(),
     };
-    append_in(edit, &list, keys::STARBASES, &joining)
+    append(edit, &lists::system::STARBASES, &joining)
 }
 
 /// The country owning each of `fleets` that a country's `fleets_manager.owned_fleets` lists.
@@ -187,9 +188,7 @@ pub(crate) fn fleet_owners(s: &Session, fleets: &[u32]) -> Result<HashMap<u32, u
         return Ok(owners);
     }
     let lines = IdLines::new(keys::FLEET, fleets);
-    let countries = rows_where(&s.doc, Table::Entity(EntityKind::Country), |bytes| {
-        lines.found_in(bytes)
-    })?;
+    let countries = rows_where(&s.doc, Table::Country, |bytes| lines.found_in(bytes))?;
     for country in countries {
         for fleet in read::owned_fleets(&country.node, country.src) {
             if fleets.contains(&fleet) {
@@ -223,7 +222,7 @@ pub(crate) fn named_fleet(node: &Node, src: &[u8], id: u32) -> Message {
 
 /// What a refusal calls fleet `id`: [`named_fleet`], or the id alone for one the save has not.
 pub(crate) fn label_fleet(doc: &Document, id: u32) -> Message {
-    match live(doc, SavedTable::Fleet, id) {
+    match live(doc, Table::Fleet, id) {
         Ok(Some(found)) => named_fleet(&found.node, found.src, id),
         _ => Message::new("core.entity_hash.fleet").arg("id", id.to_string()),
     }
@@ -278,30 +277,30 @@ pub(crate) fn move_fleets(
     let mut colonies = Vec::new();
     for &fleet in fleets {
         move_fleet(plan, s, fleet, [from, to], Some(step))?;
-        let Some(found) = live(&s.doc, SavedTable::Fleet, fleet)? else {
+        let Some(found) = live(&s.doc, Table::Fleet, fleet)? else {
             continue;
         };
         for ship in some_ids(&found.node, keys::SHIPS, found.src) {
             ships.push(ship);
-            if let Some(ship) = live(&s.doc, SavedTable::Ship, ship)? {
+            if let Some(ship) = live(&s.doc, Table::Ship, ship)? {
                 colonies.extend(colony_of(&s.doc, &ship.node, ship.src));
             }
         }
     }
     let edit = plan.edit(&s.doc, from)?;
-    unlist(edit, keys::FLEET_PRESENCE, fleets, Emptied::Drop)?;
+    unlist(edit, &lists::system::FLEET_PRESENCE, fleets)?;
     let edit = plan.edit(&s.doc, to)?;
-    append(edit, &place::system::FLEET_PRESENCE, fleets)?;
-    for (place, moving) in [
-        (&place::system::AURA_PRESENCE, &ships),
-        (&place::system::FTL_INHIBITOR_PRESENCE, &ships),
-        (&place::system::SHIP_COLONIES, &colonies),
+    append(edit, &lists::system::FLEET_PRESENCE, fleets)?;
+    for (list, moving) in [
+        (&lists::system::AURA_PRESENCE, &ships),
+        (&lists::system::FTL_INHIBITOR_PRESENCE, &ships),
+        (&lists::system::SHIP_COLONIES, &colonies),
     ] {
         let edit = plan.edit(&s.doc, from)?;
-        let mut here = held(edit, place.key)?;
+        let mut here = held(edit, list)?;
         here.retain(|id| moving.contains(id));
-        unlist(edit, place.key, &here, Emptied::Drop)?;
-        append(plan.edit(&s.doc, to)?, place, &here)?;
+        unlist(edit, list, &here)?;
+        append(plan.edit(&s.doc, to)?, list, &here)?;
     }
     Ok(())
 }
@@ -375,7 +374,7 @@ const BUILD_AT: [&str; 3] = [
 /// The fleets under order to build a megastructure.
 fn building(doc: &Document) -> Result<Vec<Row<'_>>, ProjectionError> {
     let order = keys::BUILD_MEGASTRUCTURE_FLEET_ORDER.as_bytes();
-    rows_containing(doc, Table::Entity(EntityKind::Fleet), order)
+    rows_containing(doc, Table::Fleet, order)
 }
 
 /// Give the coordinate at `path` origin `to` when its origin is `from`, and shift its point

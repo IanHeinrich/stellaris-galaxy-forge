@@ -237,6 +237,7 @@ impl Plan {
     ) -> Result<(), OpError> {
         if let Some(edit) = self.edits.get_mut(&subject) {
             edit.splices.clear();
+            edit.begun.clear();
         }
         self.replace(doc, subject, anchor, bytes)
     }

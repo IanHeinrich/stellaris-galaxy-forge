@@ -13,7 +13,7 @@ use crate::emit::system::{PLANET_HOLDER, SURVEYED_FLAG};
 use crate::format::save::read::planet_entry::{PlanetEntry, named_planet};
 use crate::format::save::write::bodies::planet_entry::set_flag;
 use crate::format::save::write::empires::precursor_marks;
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place::{self, insert_key, write_key};
 use crate::format::save::write::shared::live_country;
 use crate::format::save::{version, writes_binary_flags};
 use crate::keys;
@@ -177,8 +177,7 @@ fn write_line(edit: &mut Edit) -> Result<(), OpError> {
     if edit.entity()?.find(keys::SURVEYED, &edit.buf).is_some() {
         return Ok(());
     }
-    let text = format!("{}=yes", keys::SURVEYED);
-    insert_key(edit, &[], &place::planet::SURVEYED, |_| text)
+    write_key(edit, &[], &place::planet::SURVEYED, Some("yes"))
 }
 
 /// Write `surveyed_by=<country>` where the game does, on a planet that names nobody. Whether
@@ -193,8 +192,7 @@ pub(crate) fn name_surveyor(edit: &mut Edit, country: u32) -> Result<bool, OpErr
         Some(_) => &place::planet::SURVEYED_BY_3_X,
         None => &place::planet::SURVEYED_BY,
     };
-    let text = format!("{}={country}", keys::SURVEYED_BY);
-    insert_key(edit, &[], place, |_| text)?;
+    write_key(edit, &[], place, Some(&country.to_string()))?;
     Ok(true)
 }
 

@@ -36,7 +36,8 @@ use crate::format::save::write::flags::drop_flags;
 use crate::format::save::write::fleets::fleet_teardown::{leave_systems, ships_of};
 use crate::format::save::write::fleets::standing_fleets::fleet_owners;
 use crate::format::save::write::forget;
-use crate::format::save::write::id_list::{Emptied, unlist, unlist_planets};
+use crate::format::save::write::id_list::{unlist, unlist_planets};
+use crate::format::save::write::lists;
 use crate::format::save::write::megastructures::add_habitat::{HABITAT, HAS_HABITAT, is_habitat};
 use crate::format::save::write::table_rows::{Gone, country_edit, tombstone_planets};
 use crate::format::save::write::teardown::{Stationed, Teardown, fleet_records, remove_colonies};
@@ -44,11 +45,12 @@ use crate::format::save::{entity_at, planet_entity, planet_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::BodyWord;
-use crate::ops::{Edit, OpError, Plan, SavedTable, StarEdit, Subject};
+use crate::ops::{Edit, OpError, Plan, StarEdit, Subject};
 use crate::overlay::Anchor;
 use crate::projections::geometry::{Body, descendants};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// The colony on a save planet or moon, as the game's `destroy_colony` leaves it, while the planet
 /// stays: the planet loses `colony`, `owner`, `controller`, `colonize_date` and `orbital_defence`.
@@ -267,7 +269,7 @@ impl Deletion {
         }
         for &(country, body) in &self.controlled {
             let edit = country_edit(plan, doc, country)?;
-            unlist(edit, keys::CONTROLLED_PLANETS, &[body], Emptied::Keep)?;
+            unlist(edit, &lists::country::CONTROLLED_PLANETS, &[body])?;
         }
         Ok(())
     }
@@ -278,19 +280,14 @@ impl Deletion {
     fn unlist_from_system(&self, edit: &mut Edit) -> Result<(), OpError> {
         unlist_planets(edit, &self.bodies)?;
         let colonies: Vec<u32> = self.teardowns.iter().map(|t| t.colony).collect();
-        unlist(edit, keys::COLONIES, &colonies, Emptied::Drop)?;
+        unlist(edit, &lists::system::COLONIES, &colonies)?;
         let starbases: Vec<u32> = self
             .teardowns
             .iter()
             .filter_map(|t| t.ring.map(|(starbase, _)| starbase))
             .collect();
-        unlist(edit, keys::STARBASES, &starbases, Emptied::Null)?;
-        unlist(
-            edit,
-            keys::FLEET_PRESENCE,
-            &self.gone_fleets(),
-            Emptied::Drop,
-        )?;
+        unlist(edit, &lists::system::STARBASES, &starbases)?;
+        unlist(edit, &lists::system::FLEET_PRESENCE, &self.gone_fleets())?;
         Ok(())
     }
 
@@ -303,7 +300,7 @@ impl Deletion {
     }
 
     /// The rows the colonies and stations make tombstones.
-    pub(crate) fn dead(&self) -> impl Iterator<Item = &(SavedTable, u32, Anchor)> {
+    pub(crate) fn dead(&self) -> impl Iterator<Item = &(Table, u32, Anchor)> {
         self.teardowns
             .iter()
             .flat_map(|t| &t.dead)
@@ -352,7 +349,7 @@ impl Deletion {
                 .collect();
             let flags: Vec<String> = children.iter().map(|id| format!("{HABITAT}{id}")).collect();
             let edit = plan.edit_planet(doc, parent, self.system)?;
-            unlist(edit, keys::MOONS, &children, Emptied::Drop)?;
+            unlist(edit, &lists::planet::MOONS, &children)?;
             drop_flags(edit, |flag| flags.iter().any(|f| f == flag))?;
         }
         Ok(())

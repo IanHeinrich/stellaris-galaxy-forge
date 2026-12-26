@@ -7,20 +7,20 @@
 use crate::format::save::read::planet_entry::{
     PlanetEntry, anomaly_on, label_planet, named_planet, refused_on,
 };
+use crate::format::save::write::lists;
+use crate::format::save::write::shared::check_events;
 use std::collections::BTreeSet;
 
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::emit::inline;
 use crate::emit::quoted;
-use crate::emit::system::anomalies_list;
 use crate::format;
 use crate::format::save::entity;
 use crate::format::save::read::surveys;
 use crate::format::save::write::empires::precursor_marks;
-use crate::format::save::write::id_list::{Emptied, append_in, unlist_in};
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::id_list::{append, unlist};
+use crate::format::save::write::place::{self, write_key};
 use crate::format::save::write::table_rows::country_edit;
 use crate::keys;
 use crate::message::Message;
@@ -56,7 +56,7 @@ pub(crate) fn plan_add(
     let listed = s.doc.anomaly_finders(id);
 
     let edit = plan.edit_planet(&s.doc, id, system)?;
-    write_key(edit, category)?;
+    write_key(edit, &[], &place::planet::ANOMALY, Some(&quoted(category)))?;
     if let Some(country) = finder.filter(|c| !listed.contains(c)) {
         list(plan.edit_country(&s.doc, country)?, id)?;
     }
@@ -103,7 +103,11 @@ pub(crate) fn take_off(
         edit.bytes().remove_lines(span);
     }
     for &country in finders {
-        unlist(plan.edit_country(&s.doc, country)?, &[id])?;
+        unlist(
+            plan.edit_country(&s.doc, country)?,
+            &lists::country::ANOMALIES,
+            &[id],
+        )?;
     }
     Ok(category)
 }
@@ -136,28 +140,11 @@ fn surveyed(s: &Session, node: &Node, src: &[u8], id: u32, country: u32) -> Resu
     Ok(surveys::holds(&entity, buf, id))
 }
 
-/// Write `anomaly="<category>"` where the game does.
-fn write_key(edit: &mut Edit, category: &str) -> Result<(), OpError> {
-    let text = format!("{}={}", keys::ANOMALY, quoted(category));
-    insert_key(edit, &[], &place::planet::ANOMALY, |_| text)
-}
-
 /// Put planet `id` last in the country's `events.anomalies`, writing the list where the
 /// game does when the country has none.
 fn list(edit: &mut Edit, id: u32) -> Result<(), OpError> {
-    let entity = edit.entity()?;
-    let events = entity
-        .find(keys::EVENTS, &edit.buf)
-        .ok_or_else(|| edit.parse_error(entity.span().start, "the country has no events"))?;
-    if events.scalar_span().is_some() {
-        return Err(edit.parse_error(events.span().start, "events is not a block"));
-    }
-    let Some(anomalies) = events.find(keys::ANOMALIES, &edit.buf) else {
-        let text = |indent: &[u8]| inline(indent, &anomalies_list(indent, &[id]));
-        return insert_key(edit, &[keys::EVENTS], &place::country::ANOMALIES, text);
-    };
-    let anomalies = anomalies.clone();
-    append_in(edit, &anomalies, keys::ANOMALIES, &[id])
+    check_events(edit)?;
+    append(edit, &lists::country::ANOMALIES, &[id])
 }
 
 /// Take `bodies`, which are going, out of the `events.anomalies` of every country, each list in
@@ -165,21 +152,11 @@ fn list(edit: &mut Edit, id: u32) -> Result<(), OpError> {
 pub(crate) fn forget(plan: &mut Plan, doc: &Document, bodies: &[u32]) -> Result<(), OpError> {
     let finders = bodies.iter().flat_map(|&body| doc.anomaly_finders(body));
     for country in finders.collect::<BTreeSet<u32>>() {
-        unlist(country_edit(plan, doc, country)?, bodies)?;
-    }
-    Ok(())
-}
-
-/// Take planets `ids` out of the country's `events.anomalies`, and the list with it when
-/// nothing else is left in it, as the game writes no empty one.
-pub(crate) fn unlist(edit: &mut Edit, ids: &[u32]) -> Result<(), OpError> {
-    let anomalies = edit
-        .entity()?
-        .find(keys::EVENTS, &edit.buf)
-        .and_then(|events| events.find(keys::ANOMALIES, &edit.buf))
-        .cloned();
-    if let Some(anomalies) = anomalies {
-        unlist_in(edit, &anomalies, ids, Emptied::Drop);
+        unlist(
+            country_edit(plan, doc, country)?,
+            &lists::country::ANOMALIES,
+            bodies,
+        )?;
     }
     Ok(())
 }

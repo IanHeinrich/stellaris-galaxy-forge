@@ -51,7 +51,7 @@ pub use crate::projections::geometry::{
     SystemRadii,
 };
 pub use edit::Subject;
-pub(crate) use edit::{BufEdit, Edit, blank_slot, replace_lengths};
+pub(crate) use edit::{BufEdit, Edit, ListBegun, blank_slot, replace_lengths};
 pub(crate) use error::MegastructureEdit;
 pub use error::{
     AddedKind, MegastructureRefusal, OpError, ParseAt, RefusedStructure, RingPart, StarEdit,

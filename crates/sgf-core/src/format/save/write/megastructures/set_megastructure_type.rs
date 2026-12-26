@@ -14,9 +14,10 @@ use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named, named_megastructure};
 use crate::ops::{
     BodyMarks, Edit, FlagHolder, MegastructureEdit, MegastructureLeaves, MegastructureMarks,
-    ModifierHost, OpError, Plan, SavedTable, Subject,
+    ModifierHost, OpError, Plan, Subject,
 };
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A save `megastructures` row given type `kind` in place, as the game upgrades one: its `type` is
 /// rewritten and its id, owner, point, body and `save_on_death` stay. Its `upgrade` block goes, so
@@ -43,7 +44,7 @@ pub(crate) fn plan_set_type(
 ) -> Result<Message, OpError> {
     let doc = &s.doc;
     let tied = megastructures::read(doc, id)?.ok_or(OpError::UnknownEntity {
-        table: SavedTable::Megastructure,
+        table: Table::Megastructure,
         id,
     })?;
     check_text("errors.what.megastructure_type", kind, Form::Bare)?;

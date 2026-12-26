@@ -1980,9 +1980,5 @@
   "errors.what_found.initializer": {
     "text": "イニシャライザー {initializer}",
     "from": "c4473d49"
-  },
-  "errors.what_found.table_entry": {
-    "text": "{table}の項目 {id}",
-    "from": "1ea41178"
   }
 }

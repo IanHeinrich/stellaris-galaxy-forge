@@ -33,17 +33,17 @@ use crate::format::save::write::bodies::planet_entry::{
 use crate::format::save::write::fleets::standing_fleets::{
     Orbiting, carry_build_orders, move_fleets, move_starbases, orbiting, stationed,
 };
-use crate::format::save::write::id_list::{Emptied, append, list_planets, unlist, unlist_planets};
+use crate::format::save::write::id_list::{append, list_planets, unlist, unlist_planets};
+use crate::format::save::write::lists;
 use crate::format::save::write::map::move_system::splice_coordinate;
 use crate::format::save::write::megastructures::carried_rows::{carry_rows, going_with};
-use crate::format::save::write::place;
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
 use crate::message::MessageArg;
 use crate::ops::rules::bodies::check_placement;
-use crate::ops::rules::named;
 use crate::ops::rules::{BodyWord, with_parts};
+use crate::ops::rules::{counted, named};
 use crate::ops::{Op, OpError, Plan, StarEdit, plan_one};
 use crate::projections::geometry::{
     Body, angle_about, descendants, drawn_radius, normalised, point, system_reach,
@@ -134,11 +134,10 @@ pub(crate) fn plan_move(
     list_planets(plan.edit(&s.doc, to)?, &moved)?;
     unlist(
         plan.edit(&s.doc, from)?,
-        keys::COLONIES,
+        &lists::system::COLONIES,
         &colonies,
-        Emptied::Drop,
     )?;
-    append(plan.edit(&s.doc, to)?, &place::system::COLONIES, &colonies)?;
+    append(plan.edit(&s.doc, to)?, &lists::system::COLONIES, &colonies)?;
     let going = [&stations[..], &fleets].concat();
     move_fleets(plan, s, &going, [from, to], step)?;
     let starbases: Vec<u32> = starbases.iter().map(|starbase| starbase.id).collect();
@@ -212,28 +211,20 @@ pub(crate) fn plan_move(
             .arg("subject", subject)
             .into(),
     };
+    let others = counted(&[
+        (starbases.len(), "counts.starbase"),
+        (fleets.len() - starbases.len(), "counts.fleet"),
+        (megastructures.len(), "counts.megastructure"),
+    ]);
     let description = with_parts(
         moved
             .arg("planet", subject)
             .arg("from", named(&s.graph, from))
             .arg("to", named(&s.graph, to))
             .arg("orbit", coord(orbit)),
-        [
-            counted_stations,
-            counted("counts.starbase", starbases.len()),
-            counted("counts.fleet", fleets.len() - starbases.len()),
-            counted("counts.megastructure", megastructures.len()),
-        ]
-        .into_iter()
-        .flatten()
-        .collect(),
+        counted_stations.into_iter().chain(others).collect(),
     );
     grow(plan, s, to, &before, reach, description)
-}
-
-/// `n` of what the message `key` counts, or nothing for none.
-fn counted(key: &'static str, n: usize) -> Option<Message> {
-    (n > 0).then(|| Message::new(key).count(n))
 }
 
 /// Where the planets of `planets` may move together: see [`PlanetMoveTargets`].
@@ -329,16 +320,11 @@ pub(crate) fn move_op(
     to: u32,
     at: Option<OrbitPlacement>,
 ) -> Result<Op, OpError> {
-    let mut ops = member_ops(s, planets, to, at)?;
-    if ops.len() == 1 {
-        return Ok(ops.remove(0));
-    }
-    Ok(Op::Batch {
-        description: Message::new("ops.moved_planets")
-            .count(ops.len())
-            .arg("system", named(&s.graph, to)),
-        ops,
-    })
+    let ops = member_ops(s, planets, to, at)?;
+    let description = Message::new("ops.moved_planets")
+        .count(ops.len())
+        .arg("system", named(&s.graph, to));
+    Ok(Op::one_or_batch(description, ops))
 }
 
 /// Why [`move_op`] would be refused, or else what changes hands in `to`.

@@ -28,13 +28,13 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use crate::cst;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::Table;
 use crate::keys;
 use crate::lexer::{self, Token, TokenKind};
 use crate::ops::{OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Entity, Value};
+use crate::validate::links::Table;
 use crate::{Span, as_u32};
 
 const GENERATION_SHIFT: u32 = 24;
@@ -469,8 +469,8 @@ impl SlotTable {
 
     fn tombstone_id(&self, id: u32) -> u32 {
         match self.table {
-            Table::AmbientObject | Table::DigSite | Table::Bypass | Table::OrbitalLine => id,
-            Table::Entity(_) | Table::ConstructionQueue => tombstone_id(id),
+            Table::AmbientObject | Table::Site | Table::Bypass | Table::OrbitalLine => id,
+            _ => tombstone_id(id),
         }
     }
 }

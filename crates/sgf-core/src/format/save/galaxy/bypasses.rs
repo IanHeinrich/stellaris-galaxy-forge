@@ -1,20 +1,17 @@
 //! Reading a save's `bypasses` table through the systems that own each bypass.
 
 use crate::format::save::added::{each_row, readable_rows, row, rows, statements};
+use crate::validate::links::Table;
 use std::collections::{HashMap, HashSet};
 
 use crate::cst::Node;
 use crate::document::Document;
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Row, Table};
+use crate::format::save::added::Row;
 use crate::format::save::alloc;
 use crate::keys;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{BypassLink, ProjectionError, Skipped, SystemNode};
 use crate::projections::read;
-
-/// The `natural_wormholes` table.
-pub(crate) const NATURAL: Table = Table::Entity(EntityKind::Wormhole);
 
 /// The bypass type of the one kind of natural wormhole that may be moved.
 pub(crate) const WORMHOLE: &str = "wormhole";
@@ -27,7 +24,7 @@ pub(super) fn extract(
     skipped: &mut Skipped,
 ) -> Vec<BypassLink> {
     let mut ends = Vec::new();
-    each_row(doc, NATURAL, skipped, |row, _| {
+    each_row(doc, Table::Wormhole, skipped, |row, _| {
         ends.extend(end(&row.node, row.src));
     });
     let mut rows = Vec::new();
@@ -148,7 +145,7 @@ pub(crate) fn natural_wormholes(
     systems: &HashMap<u32, SystemNode>,
 ) -> Result<Vec<NaturalWormhole>, ProjectionError> {
     Ok(joined(
-        &rows(doc, NATURAL)?,
+        &rows(doc, Table::Wormhole)?,
         &rows(doc, Table::Bypass)?,
         systems,
     ))
@@ -160,7 +157,7 @@ pub(crate) fn readable_wormholes(
     systems: &HashMap<u32, SystemNode>,
     skipped: &mut Skipped,
 ) -> Vec<NaturalWormhole> {
-    let naturals = readable_rows(doc, NATURAL, skipped);
+    let naturals = readable_rows(doc, Table::Wormhole, skipped);
     joined(
         &naturals,
         &readable_rows(doc, Table::Bypass, skipped),
@@ -251,7 +248,7 @@ pub(crate) fn shared_slots(
         return Ok(Vec::new());
     }
     found.sort_unstable_by_key(|row| row.id);
-    let ends = readable_rows(doc, NATURAL, &mut Skipped::default())
+    let ends = readable_rows(doc, Table::Wormhole, &mut Skipped::default())
         .iter()
         .filter_map(|row| end(&row.node, row.src))
         .collect::<Vec<_>>();

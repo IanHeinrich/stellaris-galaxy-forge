@@ -8,4 +8,3 @@ pub(crate) mod leave_post;
 pub(crate) mod paragon;
 pub(crate) mod pending_event;
 pub(crate) mod species_traits;
-pub(crate) mod traits;

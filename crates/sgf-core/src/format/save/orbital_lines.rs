@@ -5,11 +5,12 @@
 use crate::NULL_ID;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::format::save::added::{Table, row};
+use crate::format::save::added::row;
 use crate::keys;
 use crate::overlay::Anchor;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
+use crate::validate::links::Table;
 use crate::views::details::OrbitLine;
 
 /// One line as its entry stands, with the slot it stands in.

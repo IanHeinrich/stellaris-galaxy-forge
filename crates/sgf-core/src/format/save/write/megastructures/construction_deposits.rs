@@ -3,21 +3,22 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::emit::system::{DepositEntry, deposit_entry};
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row};
+use crate::format::save::added::row;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::planet_entity;
-use crate::format::save::write::id_list::{Emptied, append, items, statement, unlist};
+use crate::format::save::write::bodies::deposits::write_deposit;
+use crate::format::save::write::id_list::{append, items, statement, unlist};
+use crate::format::save::write::lists;
 use crate::format::save::write::megastructures::construction::{deleted, still_in};
-use crate::format::save::write::place;
-use crate::format::save::write::shared::{FreedDeposits, write_slot};
+use crate::format::save::write::shared::FreedDeposits;
 use crate::format::save::write::table_rows::tombstoned;
 use crate::keys;
-use crate::ops::{ConstructionDeposit, Edit, Emitted, OpError, Plan, Subject};
+use crate::ops::{ConstructionDeposit, Edit, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// Take the deposits `going` out of the save and write `coming`, each planet's list changed in
 /// one edit. An added deposit gives its slot back, and one of the file's leaves a tombstone.
@@ -48,16 +49,7 @@ pub(crate) fn swap_deposits(
         }
     }
     for deposit in coming {
-        let slot = table.take();
-        let id = slot.id();
-        let entry = DepositEntry {
-            id,
-            kind: &deposit.kind,
-            holder: deposit.body,
-        };
-        write_slot(plan, doc, slot, &mut table, Emitted::Record, |indent| {
-            deposit_entry(indent, &entry)
-        })?;
+        let id = write_deposit(plan, doc, &mut table, &deposit.kind, deposit.body)?;
         if !deleted(s, deposit.body)? {
             lists.entry(deposit.body).or_default()[1].push(id);
         }
@@ -75,8 +67,8 @@ pub(crate) fn swap_deposits(
 fn relist(edit: &mut Edit, out: &[u32], into: &[u32]) -> Result<(), OpError> {
     let block = edit.entity()?.find(keys::DEPOSITS, &edit.buf).cloned();
     let Some(block) = block.filter(|_| !out.is_empty() && !into.is_empty()) else {
-        unlist(edit, keys::DEPOSITS, out, Emptied::Drop)?;
-        return append(edit, &place::planet::DEPOSITS, into);
+        unlist(edit, &lists::planet::DEPOSITS, out)?;
+        return append(edit, &lists::planet::DEPOSITS, into);
     };
     let mut ids: Vec<u32> = items(edit, &block).into_iter().map(|(id, _)| id).collect();
     ids.retain(|id| !out.contains(id));
@@ -130,7 +122,7 @@ pub(crate) fn find_deposits<'c>(
     deposits: &'c [ConstructionDeposit],
     written: Written<'_>,
 ) -> Result<Vec<(&'c ConstructionDeposit, u32, Anchor)>, OpError> {
-    let table = Table::Entity(EntityKind::Deposit);
+    let table = Table::Deposit;
     let mut taken: Vec<u32> = Vec::new();
     let mut found = Vec::new();
     for deposit in deposits {
@@ -171,7 +163,7 @@ pub(crate) fn find_deposits<'c>(
 
 /// The ids of the added deposits whose holder is planet `body`, lowest first.
 fn held_by(s: &Session, body: u32) -> Result<Vec<u32>, OpError> {
-    let table = Table::Entity(EntityKind::Deposit);
+    let table = Table::Deposit;
     let mut ids: Vec<u32> = s.doc.added().entries(table).map(|(id, _)| id).collect();
     ids.sort_unstable();
     let mut held = Vec::new();

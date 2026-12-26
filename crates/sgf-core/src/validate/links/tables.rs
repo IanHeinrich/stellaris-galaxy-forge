@@ -2,6 +2,11 @@
 
 use strum::{EnumIter, IntoEnumIterator};
 
+use crate::document::Document;
+use crate::entity::views::EntityKind;
+use crate::projections::galaxy::ProjectionError;
+use crate::scan::Index;
+
 /// A block of rows, each under its id.
 #[derive(Clone, Copy, Debug, EnumIter, Hash, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Table {
@@ -142,6 +147,24 @@ impl Table {
         Some((above.rsplit('/').next().unwrap_or(above), key))
     }
 
+    /// The index the rows a save was opened with stand in, and the key they stand under; `None`
+    /// when the save has no block that holds them.
+    pub(crate) fn loaded(
+        self,
+        doc: &Document,
+    ) -> Result<Option<(&Index, &'static str)>, ProjectionError> {
+        Ok(match self.inner() {
+            None => Some((doc.index(), self.section())),
+            Some((above, key)) => doc.inner_index(above)?.map(|index| (index, key)),
+        })
+    }
+
+    /// The table whose rows an op writes in the top-level section `key`: of the two in
+    /// `construction`, the queues.
+    pub(crate) fn in_section(key: &str) -> Option<Self> {
+        Self::iter().find(|table| table.section() == key)
+    }
+
     pub(super) fn at(path: &str) -> Option<Self> {
         Self::iter().find(|table| table.path() == path)
     }
@@ -151,6 +174,27 @@ impl Table {
         Self::iter().any(|table| {
             (table.path().strip_prefix(path)).is_some_and(|rest| rest.starts_with('/'))
         })
+    }
+}
+
+impl From<EntityKind> for Table {
+    fn from(kind: EntityKind) -> Self {
+        match kind {
+            EntityKind::System => Self::System,
+            EntityKind::Planet => Self::Planet,
+            EntityKind::Colony => Self::Colony,
+            EntityKind::Fleet => Self::Fleet,
+            EntityKind::Ship => Self::Ship,
+            EntityKind::Starbase => Self::Starbase,
+            EntityKind::Megastructure => Self::Megastructure,
+            EntityKind::Country => Self::Country,
+            EntityKind::PopGroup => Self::PopGroup,
+            EntityKind::Sector => Self::Sector,
+            EntityKind::Deposit => Self::Deposit,
+            EntityKind::Wormhole => Self::Wormhole,
+            EntityKind::Leader => Self::Leader,
+            EntityKind::Species => Self::Species,
+        }
     }
 }
 

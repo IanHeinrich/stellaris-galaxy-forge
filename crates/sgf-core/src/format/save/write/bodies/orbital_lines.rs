@@ -9,16 +9,14 @@ use crate::cst::Node;
 use crate::document::Document;
 use crate::emit::coord;
 use crate::emit::system::{OrbitalLineEntry, orbital_line_entry};
-use crate::format::save::added::{Table, rows};
+use crate::format::save::added::rows;
 use crate::format::save::alloc::{self, SlotTable};
 use crate::format::save::orbital_lines::{self, Stood, listed};
 use crate::format::save::read::planet_entry::named_planet;
 use crate::format::save::read_spec::bodies;
-use crate::format::save::write::id_list::{
-    Emptied, append_in, append_past_planets, items, unlist_in,
-};
+use crate::format::save::write::id_list::{self, insert_sorted};
+use crate::format::save::write::lists;
 use crate::format::save::write::map::move_system::splice_coordinate;
-use crate::format::save::write::place;
 use crate::format::save::write::shared::write_slot;
 use crate::format::save::write::table_rows::Gone;
 use crate::format::save::{
@@ -34,6 +32,7 @@ use crate::overlay::Anchor;
 use crate::projections::geometry::{Body, STORED_ORBIT_SLACK};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A line about the centre names the null id as its `moon_of` and stands at 0, 0; one about a body
 /// names the body, its point and the system. The coordinate ends `randomized=no` as the table's
@@ -310,32 +309,14 @@ pub(crate) fn move_lines(
 /// Put `ids` in the system's `orbital_line` in ascending order, writing the list after its
 /// last `planet` line when it has none.
 pub(crate) fn list_lines(edit: &mut Edit, ids: &[u32]) -> Result<(), OpError> {
-    let mut ids = ids.to_vec();
-    ids.sort_unstable();
-    let block = edit.entity()?.find(keys::ORBITAL_LINE, &edit.buf).cloned();
-    let Some(block) = block else {
-        return append_past_planets(edit, &place::system::ORBITAL_LINE, &ids);
-    };
-    let held = items(edit, &block);
-    let mut last = Vec::new();
-    for id in ids {
-        match held.iter().find(|&&(item, _)| item > id) {
-            Some((_, span)) => edit.insert(span.start, format!("{id} ").into_bytes()),
-            None => last.push(id),
-        }
-    }
-    match last.is_empty() {
-        true => Ok(()),
-        false => append_in(edit, &block, keys::ORBITAL_LINE, &last),
-    }
+    insert_sorted(edit, &lists::system::ORBITAL_LINE, ids)
 }
 
 /// Take `id` out of the system's `orbital_line`, and the list with it when nothing else is
 /// left in it.
 fn unlist(edit: &mut Edit, id: u32) -> Result<(), OpError> {
-    let block = edit.entity()?.find(keys::ORBITAL_LINE, &edit.buf).cloned();
-    match block.map(|block| unlist_in(edit, &block, &[id], Emptied::Drop)) {
-        Some(1..) => Ok(()),
+    match id_list::unlist(edit, &lists::system::ORBITAL_LINE, &[id])? {
+        1.. => Ok(()),
         _ => Err(edit.parse_error(0, format!("the system lists no orbit line {id}"))),
     }
 }

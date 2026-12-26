@@ -4,12 +4,13 @@ use std::collections::{HashMap, HashSet};
 
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Row, Table, row, row_at, statements};
+use crate::format::save::added::{Row, row, row_at, statements};
 use crate::format::save::galaxy::bodies::head_values;
 use crate::format::save::read::colony::stands;
 use crate::keys;
 use crate::projections::galaxy::{CountryNode, Skipped};
 use crate::projections::read::{self, RawCountry};
+use crate::validate::links::Table;
 
 /// The countries with a `name`, and the `capital` colony of each, for [`colony_systems`].
 pub(super) fn extract(raw: Vec<RawCountry>) -> (Vec<CountryNode>, HashMap<u32, u32>) {
@@ -114,7 +115,7 @@ pub(super) fn colony_systems(
     if wanted.is_empty() {
         return by_colony;
     }
-    let table = Table::Entity(EntityKind::Planet);
+    let table = Table::Planet;
     let mut colonies_written = false;
     for (id, anchor) in skipped.keep(statements(doc, table)).unwrap_or_default() {
         let Ok(bytes) = doc.current(anchor) else {

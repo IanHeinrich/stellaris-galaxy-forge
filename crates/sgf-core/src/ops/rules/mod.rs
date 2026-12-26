@@ -92,6 +92,15 @@ pub(crate) fn with_parts<T: Into<MessageArg>>(edit: Message, parts: Vec<T>) -> M
     }
 }
 
+/// A count of each of `parts` there is any of: "2 moons", "3 deposits".
+pub(crate) fn counted(parts: &[(usize, &'static str)]) -> Vec<Message> {
+    parts
+        .iter()
+        .filter(|&&(n, _)| n > 0)
+        .map(|&(n, key)| Message::new(key).count(n))
+        .collect()
+}
+
 /// `edit`, with what `parts` list gone: "Set the class of …, removing 5 districts", or `edit`
 /// alone for none.
 pub(crate) fn with_removed<T: Into<MessageArg>>(edit: Message, parts: Vec<T>) -> Message {

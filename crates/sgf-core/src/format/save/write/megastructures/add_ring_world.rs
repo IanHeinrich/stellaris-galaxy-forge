@@ -12,7 +12,6 @@ use crate::format::save::added::rows;
 use crate::format::save::alloc::SlotTable;
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::dates::today;
-use crate::format::save::read::megastructures::MEGASTRUCTURES;
 use crate::format::save::read::planet_entry::{body_is_star, label_planet, named_entity};
 use crate::format::save::read::ring_world_clearing::clearing;
 use crate::format::save::ring_world::{RING_SLACK, is_segment};
@@ -22,14 +21,16 @@ use crate::format::save::write::id_list::list_planets;
 use crate::format::save::write::megastructures::megastructure_links::{self, NewRow, write_rows};
 use crate::format::save::write::megastructures::spawned_planet::{self, Spawned};
 use crate::format::save::write::place;
-use crate::format::save::write::shared::check_culture;
+use crate::format::save::write::shared::{check_culture, live_country};
 use crate::format::save::write::variables;
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::modifiers::check_flags;
-use crate::ops::rules::{Form, check_text, listed, named, named_megastructure, with_parts};
+use crate::ops::rules::{
+    Form, check_text, counted, listed, named, named_megastructure, with_parts,
+};
 use crate::ops::{
     BodyMarks, MegastructureRefusal, NewRingWorld, Op, OpError, Plan, RefusedStructure, RingPart,
     RingQuadrant, RingRow, Subject,
@@ -38,6 +39,7 @@ use crate::projections::geometry::{Body, normalised, point, reach};
 use crate::projections::name::NameTemplate;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 use crate::views::RingWorldClearing;
 
 /// The radius the game spawns the base game's ring world at, which the points below are for.
@@ -98,7 +100,7 @@ pub(crate) fn plan_add(
     let star = the_star(s, system, &stored)?;
     check_room(s, system, &stored, ring)?;
     if let Some(owner) = owner {
-        plan.edit_country(&s.doc, owner)?;
+        live_country(plan, &s.doc, owner)?;
     }
 
     let date = today(&s.doc)?.hours().to_string();
@@ -239,15 +241,11 @@ impl RingWorldClearing {
     /// megastructure #3", or `edit` alone when there is nothing to clear.
     fn removing(&self, edit: Message) -> Message {
         let planets = self.bodies.len() - self.moons as usize;
-        let parts: Vec<Message> = [
+        let parts = counted(&[
             (planets, "counts.planet"),
             (self.moons as usize, "counts.moon"),
             (self.belts as usize, "counts.belt"),
-        ]
-        .into_iter()
-        .filter(|&(n, _)| n > 0)
-        .map(|(n, key)| Message::new(key).count(n))
-        .collect();
+        ]);
         let Some(listed) = listed(parts) else {
             return edit;
         };
@@ -300,18 +298,13 @@ fn description(s: &Session, system: u32, quadrants: &[RingQuadrant]) -> Message 
         };
         return added.arg("system", place);
     }
-    let sections = [
-        "counts.finished_section",
-        "counts.frame_section",
-        "counts.ruined_section",
-        "counts.damaged_section",
-    ];
-    let parts: Vec<Message> = counts
-        .iter()
-        .zip(sections)
-        .filter(|&(&n, _)| n > 0)
-        .map(|(&n, key)| Message::new(key).count(n))
-        .collect();
+    let [finished, frame, ruined, damaged] = counts;
+    let parts = counted(&[
+        (finished, "counts.finished_section"),
+        (frame, "counts.frame_section"),
+        (ruined, "counts.ruined_section"),
+        (damaged, "counts.damaged_section"),
+    ]);
     Message::new("ops.added_ring_world_with")
         .arg("system", place)
         .arg("sections", listed(parts).expect("two stages or more"))
@@ -410,7 +403,7 @@ fn check_room(
             return Err(overlap(RingPart::Segment { planet, name }, distance));
         }
     }
-    for row in rows(&s.doc, MEGASTRUCTURES)? {
+    for row in rows(&s.doc, Table::Megastructure)? {
         let facts = megastructure::read(&row.node, row.src);
         if facts.origin != Some(system) || !s.ring_world_types().is_ring_row(&facts.kind) {
             continue;

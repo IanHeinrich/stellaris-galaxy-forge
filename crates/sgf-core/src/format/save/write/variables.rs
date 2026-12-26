@@ -10,10 +10,11 @@ use crate::format::save::write::place::{self, Place, insert_key};
 use crate::keys;
 use crate::ops::rules::modifiers::listed_once;
 use crate::ops::rules::{Form, check_text};
-use crate::ops::{Edit, OpError, Plan, SavedTable, ScriptVariable, VariableStep};
+use crate::ops::{Edit, OpError, Plan, ScriptVariable, VariableStep};
 use crate::overlay::Anchor;
 use crate::session::Session;
 use crate::span::Span;
+use crate::validate::links::Table;
 
 /// Set each of `variables`, a held one to its value and a new one in its place by name,
 /// writing the block at `place` when the entity has none.
@@ -162,7 +163,7 @@ pub(crate) fn change(
     owner: u32,
     [lowering, raising]: [&[VariableStep]; 2],
 ) -> Result<Vec<VariableStep>, OpError> {
-    let country = match live(&s.doc, SavedTable::Country, owner)? {
+    let country = match live(&s.doc, Table::Country, owner)? {
         Some(country) => country,
         None if raising.is_empty() => return Ok(Vec::new()),
         None => return Err(OpError::UnknownCountry(owner)),

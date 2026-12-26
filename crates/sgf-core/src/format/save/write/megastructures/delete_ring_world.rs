@@ -8,7 +8,7 @@ use crate::entity::facts::megastructure;
 use crate::format::save::added::rows;
 use crate::format::save::galaxy::fleets::orbited_planet;
 use crate::format::save::read::bodies::frame_bodies;
-use crate::format::save::read::megastructures::{self, MEGASTRUCTURES, Tied};
+use crate::format::save::read::megastructures::{self, Tied};
 use crate::format::save::read::table_rows::live;
 use crate::format::save::ring_world::{BASE_RING, RING_SLACK, is_segment, on_ring};
 use crate::format::save::write::bodies::remove_planet::{Deletion, Scope, dug};
@@ -21,11 +21,12 @@ use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
 use crate::number;
-use crate::ops::rules::{named, named_body, with_parts};
-use crate::ops::{OpError, Plan, RingFlags, SavedTable, Subject};
+use crate::ops::rules::{counted, named, named_body, with_parts};
+use crate::ops::{OpError, Plan, RingFlags, Subject};
 use crate::projections::geometry::{Body, descendants};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A save system's ring world, whole: each segment, a body whose class starts with `pc_ringworld`
 /// (the damaged ones too) or `pc_shattered_ring`, goes as `DeleteBody` takes a body, with its
@@ -98,14 +99,10 @@ pub(crate) fn plan_delete(
         None => Message::new("ops.deleted_ring_world"),
     }
     .arg("system", named(&s.graph, system));
-    let mut parts: Vec<Message> = [
+    let mut parts = counted(&[
         (deletion.bodies.len(), "counts.planet"),
         (rows.len(), "counts.section"),
-    ]
-    .into_iter()
-    .filter(|&(n, _)| n > 0)
-    .map(|(n, key)| Message::new(key).count(n))
-    .collect();
+    ]);
     let colonised = deletion.teardowns.as_slice();
     match colonised.first().and_then(Teardown::planet) {
         Some(planet) if colonised.len() == 1 => {
@@ -153,7 +150,7 @@ fn rings_flags(
         .filter(|body| bodies.contains(&body.id))
         .map(|body| body.at.0.hypot(body.at.1))
         .collect();
-    for row in rows(&s.doc, MEGASTRUCTURES)? {
+    for row in rows(&s.doc, Table::Megastructure)? {
         if going.contains(&row.id)
             && let Some((x, y)) = megastructure::read(&row.node, row.src).at
         {
@@ -207,7 +204,7 @@ fn rings_left(
             return Ok(true);
         }
     }
-    for row in rows(&s.doc, MEGASTRUCTURES)? {
+    for row in rows(&s.doc, Table::Megastructure)? {
         let facts = megastructure::read(&row.node, row.src);
         if facts.origin == Some(system)
             && s.ring_world_types().is_ring_row(&facts.kind)
@@ -238,7 +235,7 @@ fn segments(s: &Session, frame: &[Body], radius: Option<f64>) -> Result<Vec<u32>
 /// The live ring world rows of `system` on the ring of `radius`, or of every ring.
 fn ring_rows(s: &Session, system: u32, radius: Option<f64>) -> Result<Vec<Tied>, OpError> {
     let mut found = Vec::new();
-    for row in rows(&s.doc, MEGASTRUCTURES)? {
+    for row in rows(&s.doc, Table::Megastructure)? {
         let facts = megastructure::read(&row.node, row.src);
         let ringed = facts.at.map_or(radius.is_none(), |at| on_ring(at, radius));
         if facts.origin == Some(system) && s.ring_world_types().is_ring_row(&facts.kind) && ringed {
@@ -252,7 +249,7 @@ fn ring_rows(s: &Session, system: u32, radius: Option<f64>) -> Result<Vec<Tied>,
 /// ring that named it took the flag with it already.
 fn free_star(plan: &mut Plan, s: &Session, system: u32, star: u32) -> Result<(), OpError> {
     let doc = &s.doc;
-    let named = rows(doc, MEGASTRUCTURES)?
+    let named = rows(doc, Table::Megastructure)?
         .iter()
         .any(|row| read::scalar_u32(&row.node, keys::PLANET, row.src) == Some(star));
     if named {
@@ -286,7 +283,7 @@ fn reorbit(
         if gone.contains(&fleet) || !orbits {
             continue;
         }
-        let Some(found) = live(doc, SavedTable::Fleet, fleet)? else {
+        let Some(found) = live(doc, Table::Fleet, fleet)? else {
             continue;
         };
         plan.edit_record(doc, found.anchor)?.set_scalar(

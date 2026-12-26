@@ -11,13 +11,14 @@ use crate::format::save::galaxy::fleets::position;
 use crate::format::save::read::colony::colony_of;
 use crate::format::save::read::table_rows::{is_live, live, locate, some_id, some_ids};
 use crate::format::save::read_spec::bodies as listed;
-use crate::format::save::write::fleets::delete_fleet::{FleetDeletion, counts, remove};
+use crate::format::save::write::fleets::delete_fleet::{FleetDeletion, remove};
 use crate::format::save::write::fleets::standing_fleets::stationed;
-use crate::format::save::write::id_list::{Emptied, append, held, missing, unlist};
+use crate::format::save::write::id_list::{append, held, missing, unlist};
 use crate::format::save::write::leaders::leave_post::{Leave, unassign};
+use crate::format::save::write::lists;
 use crate::format::save::write::map::outpost::{Star, Yard};
 use crate::format::save::write::map::system_kept::CAPITAL;
-use crate::format::save::write::place::{country as at, insert_key};
+use crate::format::save::write::place::{self, write_key};
 use crate::format::save::write::table_rows::country_edit;
 use crate::format::save::write::teardown::{
     list_fleets, move_capital, starbase_queues, unlist_fleet,
@@ -25,10 +26,11 @@ use crate::format::save::write::teardown::{
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::{Message, MessageList};
-use crate::ops::rules::{named, named_country, refused_at, systems, with_parts};
-use crate::ops::{Edit, Op, OpError, Plan, SavedTable, Subject};
+use crate::ops::rules::{counted, named, named_country, refused_at, systems, with_parts};
+use crate::ops::{Edit, Op, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// To hand it over, the owner gives `country` what it holds there: the starbases' and orbital
 /// stations' fleets, out of its `owned_fleets` and `sensor_range_fleets` and into `country`'s, the
@@ -155,7 +157,7 @@ impl Change {
             .get(&system)
             .ok_or(OpError::UnknownSystem(system))?;
         if let Some(country) = country
-            && !is_live(&s.doc, SavedTable::Country, country)?
+            && !is_live(&s.doc, Table::Country, country)?
         {
             return Err(OpError::UnknownCountry(country));
         }
@@ -216,14 +218,14 @@ impl Change {
     }
 
     /// Every entity the change writes but the countries.
-    fn writes(&self, doc: &Document) -> Vec<(SavedTable, u32)> {
+    fn writes(&self, doc: &Document) -> Vec<(Table, u32)> {
         match self {
             Self::Give { system, star, .. } => {
-                vec![(SavedTable::System, *system), (SavedTable::Planet, star.id)]
+                vec![(Table::System, *system), (Table::Planet, star.id)]
             }
             // Each fleet goes from the list of the system it stands in.
             Self::Take { system, held } => {
-                let stands = |&fleet: &u32| Some((SavedTable::System, position(doc, fleet)?.0));
+                let stands = |&fleet: &u32| Some((Table::System, position(doc, fleet)?.0));
                 let mut writes = held.writes(*system);
                 writes.extend(held.fleets.iter().filter_map(stands));
                 writes
@@ -249,7 +251,7 @@ impl Change {
 #[derive(Default)]
 struct Run {
     changes: Vec<Change>,
-    written: BTreeSet<(SavedTable, u32)>,
+    written: BTreeSet<(Table, u32)>,
     losing: BTreeSet<u32>,
     gaining: BTreeSet<u32>,
 }
@@ -293,14 +295,14 @@ impl Run {
 /// Whether the country has a capital and an id in each list a system adds to, so that whatever
 /// is added lands after the last one.
 fn takes_more(edit: &Edit) -> Result<bool, OpError> {
-    for key in [
-        keys::SENSOR_RANGE_FLEETS,
-        keys::OWNED_ARMIES,
-        keys::OWNED_PLANETS,
-        keys::CONTROLLED_COLONIES,
-        keys::CONTROLLED_PLANETS,
+    for list in [
+        &lists::country::SENSOR_RANGE_FLEETS,
+        &lists::country::OWNED_ARMIES,
+        &lists::country::OWNED_PLANETS,
+        &lists::country::CONTROLLED_COLONIES,
+        &lists::country::CONTROLLED_PLANETS,
     ] {
-        if held(edit, key)?.is_empty() {
+        if held(edit, list)?.is_empty() {
             return Ok(false);
         }
     }
@@ -327,7 +329,7 @@ fn relieve(plan: &mut Plan, s: &Session, leaders: &[u32]) -> Result<(), OpError>
 fn take(plan: &mut Plan, s: &Session, system: u32, held: &Holdings) -> Result<Message, OpError> {
     let going = write_taken(plan, s, &[(system, held)])?;
     let starbases = going.starbase_count();
-    let mut parts = counts([
+    let mut parts = counted(&[
         (starbases, "counts.starbase"),
         (held.fleets.len() - starbases, "counts.station"),
     ]);
@@ -364,7 +366,7 @@ fn write_taken(
             }
             remove(plan.edit_planet(doc, planet, system)?, keys::CONTROLLER)?;
             let edit = country_edit(plan, doc, held.owner)?;
-            unlist(edit, keys::CONTROLLED_PLANETS, &[planet], Emptied::Keep)?;
+            unlist(edit, &lists::country::CONTROLLED_PLANETS, &[planet])?;
         }
         plan.stale(Subject::System(system));
     }
@@ -432,7 +434,7 @@ impl Holdings {
                 continue;
             };
             held.fleets.push(fleet);
-            if let Some(starbase) = live(doc, SavedTable::Starbase, id)? {
+            if let Some(starbase) = live(doc, Table::Starbase, id)? {
                 let own = starbase_queues(&starbase.node, starbase.src);
                 queues.extend(own.into_iter().map(|queue| (queue, None)));
             }
@@ -477,11 +479,11 @@ impl Holdings {
     /// The garrison of colony `id` and the leaders posted there, whose army queue it returns.
     fn read_colony(&mut self, s: &Session, id: u32) -> Result<Option<u32>, OpError> {
         let doc = &s.doc;
-        let Some(colony) = live(doc, SavedTable::Colony, id)? else {
+        let Some(colony) = live(doc, Table::Colony, id)? else {
             return Ok(None);
         };
         for army in some_ids(&colony.node, keys::ARMY, colony.src) {
-            if let Some(found) = live(doc, SavedTable::Army, army)?
+            if let Some(found) = live(doc, Table::Army, army)?
                 && some_id(&found.node, keys::OWNER, found.src) == Some(self.owner)
                 && some_id(&found.node, keys::SHIP, found.src).is_none()
             {
@@ -499,7 +501,7 @@ impl Holdings {
     fn read_queues(&mut self, s: &Session, queues: &[(u32, Option<u32>)]) -> Result<(), OpError> {
         let doc = &s.doc;
         for &(id, occupier) in queues {
-            let Some(anchor) = locate(doc, SavedTable::ConstructionQueue, id)? else {
+            let Some(anchor) = locate(doc, Table::Queue, id)? else {
                 continue;
             };
             let (node, src) = entity(doc, Subject::Record(anchor), anchor)?;
@@ -509,7 +511,7 @@ impl Holdings {
             }
             let mut paid = Vec::new();
             for item in some_ids(&node, keys::ITEMS, src) {
-                let Some(anchor) = locate(doc, SavedTable::ConstructionItem, item)? else {
+                let Some(anchor) = locate(doc, Table::QueueItem, item)? else {
                     continue;
                 };
                 let (node, src) = entity(doc, Subject::Record(anchor), anchor)?;
@@ -529,20 +531,20 @@ impl Holdings {
     }
 
     /// Every entity the holdings are written in but the countries, with the system itself.
-    fn writes(&self, system: u32) -> Vec<(SavedTable, u32)> {
-        let mut writes = vec![(SavedTable::System, system)];
+    fn writes(&self, system: u32) -> Vec<(Table, u32)> {
+        let mut writes = vec![(Table::System, system)];
         for (table, ids) in [
-            (SavedTable::Fleet, &self.fleets),
-            (SavedTable::Planet, &self.planets()),
-            (SavedTable::Army, &self.armies),
-            (SavedTable::Leader, &self.leaders),
+            (Table::Fleet, &self.fleets),
+            (Table::Planet, &self.planets()),
+            (Table::Army, &self.armies),
+            (Table::Leader, &self.leaders),
         ] {
             writes.extend(ids.iter().map(|&id| (table, id)));
         }
         for queue in &self.queues {
-            writes.push((SavedTable::ConstructionQueue, queue.id));
+            writes.push((Table::Queue, queue.id));
             let items = queue.items.iter();
-            writes.extend(items.map(|&(item, _)| (SavedTable::ConstructionItem, item)));
+            writes.extend(items.map(|&(item, _)| (Table::QueueItem, item)));
         }
         writes
     }
@@ -556,11 +558,11 @@ impl Holdings {
     /// Whether a ship of the fleets has a colony, an army or a leader aboard.
     fn carries(&self, doc: &Document) -> Result<bool, OpError> {
         for &fleet in &self.fleets {
-            let Some(fleet) = live(doc, SavedTable::Fleet, fleet)? else {
+            let Some(fleet) = live(doc, Table::Fleet, fleet)? else {
                 continue;
             };
             for ship in some_ids(&fleet.node, keys::SHIPS, fleet.src) {
-                let Some(ship) = live(doc, SavedTable::Ship, ship)? else {
+                let Some(ship) = live(doc, Table::Ship, ship)? else {
                     continue;
                 };
                 if colony_of(doc, &ship.node, ship.src).is_some()
@@ -592,20 +594,10 @@ impl Holdings {
     fn leave(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
         let edit = country_edit(plan, &s.doc, self.owner)?;
         move_capital(&s.doc, edit, &self.colonies)?;
-        unlist(edit, keys::OWNED_ARMIES, &self.armies, Emptied::Keep)?;
-        unlist(edit, keys::OWNED_PLANETS, &self.colonies, Emptied::Keep)?;
-        unlist(
-            edit,
-            keys::CONTROLLED_COLONIES,
-            &self.colonies,
-            Emptied::Keep,
-        )?;
-        unlist(
-            edit,
-            keys::CONTROLLED_PLANETS,
-            &self.planets(),
-            Emptied::Keep,
-        )?;
+        unlist(edit, &lists::country::OWNED_ARMIES, &self.armies)?;
+        unlist(edit, &lists::country::OWNED_PLANETS, &self.colonies)?;
+        unlist(edit, &lists::country::CONTROLLED_COLONIES, &self.colonies)?;
+        unlist(edit, &lists::country::CONTROLLED_PLANETS, &self.planets())?;
         for &fleet in &self.fleets {
             unlist_fleet(edit, fleet)?;
         }
@@ -630,7 +622,7 @@ impl Holdings {
             edit.set_scalar(&[keys::CONTROLLER], to.to_string())?;
         }
         for &id in &self.armies {
-            let Some(anchor) = locate(doc, SavedTable::Army, id)? else {
+            let Some(anchor) = locate(doc, Table::Army, id)? else {
                 continue;
             };
             plan.edit_record(doc, anchor)?
@@ -657,22 +649,12 @@ impl Holdings {
         let doc = &s.doc;
         for (&occupier, lists) in self.occupiers.iter().filter(|&(&o, _)| o != to) {
             let edit = country_edit(plan, doc, occupier)?;
-            unlist(
-                edit,
-                keys::CONTROLLED_COLONIES,
-                &lists.colonies,
-                Emptied::Keep,
-            )?;
-            unlist(
-                edit,
-                keys::CONTROLLED_PLANETS,
-                &lists.planets,
-                Emptied::Keep,
-            )?;
+            unlist(edit, &lists::country::CONTROLLED_COLONIES, &lists.colonies)?;
+            unlist(edit, &lists::country::CONTROLLED_PLANETS, &lists.planets)?;
         }
         let seen = held(
             country_edit(plan, doc, self.owner)?,
-            keys::SENSOR_RANGE_FLEETS,
+            &lists::country::SENSOR_RANGE_FLEETS,
         )?;
         let edit = country_edit(plan, doc, to)?;
         let sensed: Vec<u32> = self
@@ -681,23 +663,27 @@ impl Holdings {
             .copied()
             .filter(|f| seen.contains(f))
             .collect();
-        let sensed = missing(edit, keys::SENSOR_RANGE_FLEETS, &sensed)?;
+        let sensed = missing(edit, &lists::country::SENSOR_RANGE_FLEETS, &sensed)?;
         list_fleets(edit, &self.fleets, &sensed)?;
         // In file order, since those the country lacks are written one after another.
-        for (place, ids) in [
-            (&at::OWNED_ARMIES, &self.armies),
-            (&at::OWNED_PLANETS, &self.colonies),
-            (&at::CONTROLLED_COLONIES, &self.colonies),
-            (&at::CONTROLLED_PLANETS, &self.planets()),
+        for (list, ids) in [
+            (&lists::country::OWNED_ARMIES, &self.armies),
+            (&lists::country::OWNED_PLANETS, &self.colonies),
+            (&lists::country::CONTROLLED_COLONIES, &self.colonies),
+            (&lists::country::CONTROLLED_PLANETS, &self.planets()),
         ] {
-            let ids = missing(edit, place.key, ids)?;
-            append(edit, place, &ids)?;
+            let ids = missing(edit, list, ids)?;
+            append(edit, list, &ids)?;
         }
         if let Some(first) = self.colonies.first()
             && edit.entity()?.find(keys::CAPITAL, &edit.buf).is_none()
         {
-            let line = |_: &[u8]| format!("{}={first}", keys::CAPITAL);
-            insert_key(edit, &[], &at::CAPITAL, line)?;
+            write_key(
+                edit,
+                &[],
+                &place::country::CAPITAL,
+                Some(&first.to_string()),
+            )?;
         }
         Ok(())
     }

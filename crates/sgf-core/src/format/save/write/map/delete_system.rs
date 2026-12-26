@@ -27,7 +27,7 @@ use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row, rows_containing};
+use crate::format::save::added::{row, rows_containing};
 use crate::format::save::dig_sites;
 use crate::format::save::galaxy::bypasses::{NaturalWormhole, natural_wormholes};
 use crate::format::save::read::bodies::frame_bodies;
@@ -47,8 +47,9 @@ use crate::format::save::write::fleets::move_fleet::bring_back;
 use crate::format::save::write::fleets::standing_fleets::present_fleets;
 use crate::format::save::write::forget;
 use crate::format::save::write::id_list::{
-    Emptied, drop_statements_naming, items, own_id, statements_naming, unlist, unlist_in,
+    drop_statements_naming, items, own_id, statements_naming, unlist, unlist_in,
 };
+use crate::format::save::write::lists;
 use crate::format::save::write::map::remove_system;
 use crate::format::save::write::map::system_kept::{self, capitals, system_rows};
 use crate::format::save::write::map::wormhole_pair::empty_end;
@@ -61,11 +62,12 @@ use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records};
 use crate::format::save::{check_delete_systems, entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::{Message, MessageArg};
-use crate::ops::rules::{listed, named, with_parts};
-use crate::ops::{OpError, Plan, SavedTable, Subject};
+use crate::ops::rules::{counted, listed, named, with_parts};
+use crate::ops::{OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// The `type` of the bypass a shroud tunnel's one end brings.
 pub const SHROUD_TUNNEL: &str = "shroud_tunnel";
@@ -254,30 +256,28 @@ impl Contents {
             .map(|(country, _)| country)
             .collect();
         let sector = match some_id(&node, keys::SECTOR, src) {
-            Some(id) => row(doc, Table::Entity(EntityKind::Sector), id)?.map(|row| row.anchor),
+            Some(id) => row(doc, Table::Sector, id)?.map(|row| row.anchor),
             None => None,
         };
         let sites = dig_sites::sites(doc)?
             .into_iter()
             .filter(|(_, site)| site.planet.is_some_and(|p| planets.contains(&p)))
-            .map(|(anchor, site)| (SavedTable::DigSite, site.id, anchor))
+            .map(|(anchor, site)| (Table::Site, site.id, anchor))
             .collect();
         let (auras, in_auras) = auras(doc, system)?;
         let mut listed_rifts = Vec::new();
         for id in some_ids(&node, keys::ASTRAL_RIFTS, src) {
-            let rift = live(doc, SavedTable::AstralRift, id)?;
-            listed_rifts.extend(rift.map(|rift| (SavedTable::AstralRift, id, rift.anchor)));
+            let rift = live(doc, Table::Rift, id)?;
+            listed_rifts.extend(rift.map(|rift| (Table::Rift, id, rift.anchor)));
         }
         let rifts = live_where(
             doc,
-            SavedTable::AstralRift,
-            doc.inner_index(keys::ASTRAL_RIFTS)?,
-            keys::RIFTS,
+            Table::Rift,
             |_| true,
             |rift, src| read::origin(rift, src) == Some(system),
         )?
         .into_iter()
-        .map(|(id, rift)| (SavedTable::AstralRift, id, rift.anchor))
+        .map(|(id, rift)| (Table::Rift, id, rift.anchor))
         .chain(listed_rifts)
         .fold(Vec::new(), |mut rifts: Vec<Dead>, rift| {
             if !rifts.iter().any(|taken| taken.1 == rift.1) {
@@ -352,7 +352,7 @@ impl Contents {
             tombstone_all(plan, doc, &[dead])?;
             if let Some(country) = country {
                 let edit = country_edit(plan, doc, country)?;
-                unlist(edit, keys::PSIONIC_AURAS, &[dead.1], Emptied::Keep)?;
+                unlist(edit, &lists::country::PSIONIC_AURAS, &[dead.1])?;
             }
         }
         for &(other, aura) in &self.in_auras {
@@ -362,7 +362,7 @@ impl Contents {
         }
         let mut back = Vec::new();
         for &(_, rift, _) in &self.rifts {
-            let explorer = live(doc, SavedTable::AstralRift, rift)?
+            let explorer = live(doc, Table::Rift, rift)?
                 .filter(|rift| explored(&rift.node, rift.src))
                 .and_then(|rift| some_id(&rift.node, keys::EXPLORER_FLEET, rift.src))
                 .filter(|fleet| !self.all_fleets.contains(fleet));
@@ -373,7 +373,7 @@ impl Contents {
         leave_networks(plan, doc, &self.networks, &self.all_starbases)?;
         if let Some(anchor) = self.sector {
             let edit = plan.edit_record(doc, anchor)?;
-            unlist(edit, keys::SYSTEMS, &[system], Emptied::Keep)?;
+            unlist(edit, &lists::other::SECTOR_SYSTEMS, &[system])?;
         }
         for &country in &self.countries {
             tombstone_country(plan, doc, country)?;
@@ -392,7 +392,7 @@ impl Contents {
             .filter(|end| end.kind == SHROUD_TUNNEL)
             .count();
         let pairs = (self.ends.len() - tunnels).div_ceil(2);
-        let parts: Vec<Message> = [
+        let parts = counted(&[
             (colonies, "counts.colony"),
             (starbases, "counts.starbase"),
             (fleets, "counts.fleet"),
@@ -400,11 +400,7 @@ impl Contents {
             (pairs, "counts.wormhole_pair"),
             (tunnels, "counts.shroud_tunnel"),
             (self.countries.len(), "counts.pre_ftl_country"),
-        ]
-        .into_iter()
-        .filter(|&(n, _)| n > 0)
-        .map(|(n, key)| Message::new(key).count(n))
-        .collect();
+        ]);
         with_parts(edit, parts)
     }
 }
@@ -415,9 +411,7 @@ fn storms(doc: &Document, system: u32) -> Result<Vec<Anchor>, OpError> {
     let finder = Finder::new(digits.as_bytes());
     let rows = live_where(
         doc,
-        SavedTable::Storm,
-        doc.inner_index(keys::STORMS)?,
-        keys::STORMS,
+        Table::Storm,
         |bytes| finder.find(bytes).is_some(),
         |storm, src| {
             let cluster = storm.find(keys::CLUSTER, src);
@@ -433,19 +427,13 @@ fn storms(doc: &Document, system: u32) -> Result<Vec<Anchor>, OpError> {
 /// left when it stood past them.
 fn leave_storm(edit: &mut crate::ops::Edit, system: u32) -> Result<(), OpError> {
     let storm = edit.entity()?.clone();
-    if let Some(objects) = storm
-        .find(keys::CLUSTER, &edit.buf)
-        .and_then(|cluster| cluster.find(keys::OBJECTS, &edit.buf))
-        .cloned()
-    {
-        unlist_in(edit, &objects, &[system], Emptied::Keep);
-    }
+    unlist(edit, &lists::other::STORM_OBJECTS, &[system])?;
     let Some(path) = storm.find(keys::PATH, &edit.buf).cloned() else {
         return Ok(());
     };
     let steps = items(edit, &path);
     let index = read::scalar_u32(&storm, keys::STORM_CURRENT_PATH_INDEX, &edit.buf);
-    unlist_in(edit, &path, &[system], Emptied::Keep);
+    unlist(edit, &lists::other::STORM_PATH, &[system])?;
     if let Some(index) = index {
         let taken = |steps: &[(u32, Span)]| steps.iter().filter(|&&(id, _)| id == system).count();
         let before = taken(&steps[..steps.len().min(index as usize)]);
@@ -468,9 +456,7 @@ fn auras(
     let lines = IdLines::new(keys::SYSTEM, &[system]);
     let rows = live_where(
         doc,
-        SavedTable::PsionicAura,
-        doc.inner_index(keys::PSIONIC_AURAS)?,
-        keys::PSIONIC_AURAS,
+        Table::PsionicAura,
         |bytes| lines.found_in(bytes),
         |aura, src| read::scalar_u32(aura, keys::SYSTEM, src) == Some(system),
     )?;
@@ -478,9 +464,9 @@ fn auras(
     let mut in_auras = Vec::new();
     for (id, aura) in rows {
         let country = some_id(&aura.node, keys::COUNTRY, aura.src);
-        auras.push(((SavedTable::PsionicAura, id, aura.anchor), country));
+        auras.push(((Table::PsionicAura, id, aura.anchor), country));
         let key = format!("{}={id}\n", keys::PSIONIC_AURA);
-        for other in rows_containing(doc, Table::Entity(EntityKind::System), key.as_bytes())? {
+        for other in rows_containing(doc, Table::System, key.as_bytes())? {
             let naming =
                 statements_naming(&other.node, other.src, keys::PSIONIC_AURA, &[id], own_id);
             if other.id != system && !naming.is_empty() {
@@ -516,7 +502,7 @@ fn leave_clusters(plan: &mut Plan, doc: &Document, system: u32) -> Result<(), Op
         .filter_map(|cluster| cluster.find(keys::OBJECTS, &edit.buf).cloned())
         .collect();
     for list in lists {
-        unlist_in(edit, &list, &[system], Emptied::Drop);
+        unlist_in(edit, &list, &lists::other::CLUSTER_OBJECTS, &[system]);
     }
     Ok(())
 }

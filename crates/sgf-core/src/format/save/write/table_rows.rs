@@ -6,8 +6,9 @@ use crate::format::save::alloc;
 use crate::format::save::planet_statement;
 use crate::format::save::read::table_rows::locate;
 use crate::format::save::write::empires::precursor_marks;
-use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
+use crate::ops::{Edit, OpError, Plan, Subject};
 use crate::overlay::Anchor;
+use crate::validate::links::Table;
 
 /// Take out row `id`, which an op added, at `anchor`. A slot it took from a dead row gets that
 /// one's tombstone back, and one inserted past the end of the table goes with it.
@@ -56,7 +57,7 @@ pub(crate) fn country_edit<'p>(
     doc: &Document,
     country: u32,
 ) -> Result<&'p mut Edit, OpError> {
-    if locate(doc, SavedTable::Country, country)?.is_none() {
+    if locate(doc, Table::Country, country)?.is_none() {
         return Err(OpError::UnknownCountry(country));
     }
     plan.edit_country(doc, country)
@@ -83,7 +84,7 @@ pub(crate) fn tombstone_planets(
 pub(crate) fn tombstone_all(
     plan: &mut Plan,
     doc: &Document,
-    dead: &[(SavedTable, u32, Anchor)],
+    dead: &[(Table, u32, Anchor)],
 ) -> Result<(), OpError> {
     for &(_, id, anchor) in dead {
         let bytes = tombstoned(doc, anchor, id)?;

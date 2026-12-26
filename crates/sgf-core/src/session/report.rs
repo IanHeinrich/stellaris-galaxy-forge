@@ -2,7 +2,6 @@ use std::collections::HashSet;
 
 use super::{OpResult, Session};
 use crate::document::{self, Document, SaveOutcome};
-use crate::entity::address;
 use crate::entity::views::{EntityAddr, EntityKind};
 use crate::format::save::alloc::entity_id;
 use crate::library;
@@ -10,6 +9,7 @@ use crate::ops::{Applied, Recorded, Replaced, Subject};
 use crate::overlay::Anchor;
 use crate::projections::galaxy::{BypassLink, Wayline, Waystation};
 use crate::span::Span;
+use crate::validate::links::Table;
 use crate::views::{
     Capabilities, EditResult, GalaxyDelta, GalaxyView, OpenResult, SaveReply, SaveResult, SgfError,
 };
@@ -167,7 +167,7 @@ fn touched_entities(result: &OpResult) -> Vec<EntityAddr> {
 pub(super) fn rows_written(doc: &Document, applied: &Applied) -> Vec<EntityAddr> {
     let tables: Vec<(Span, EntityKind)> = EntityKind::ALL
         .into_iter()
-        .filter_map(|kind| Some((doc.index().section(address(kind).section)?.stmt, kind)))
+        .filter_map(|kind| Some((doc.index().section(Table::from(kind).section())?.stmt, kind)))
         .collect();
     let kind_at = |slot: Anchor| {
         let mut tables = tables.iter();

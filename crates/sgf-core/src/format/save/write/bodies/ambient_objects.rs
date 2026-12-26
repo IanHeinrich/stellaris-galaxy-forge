@@ -2,16 +2,17 @@
 //! which the game clears when the ring is repaired.
 
 use crate::emit::coord;
-use crate::format::save::added::{Table, row};
+use crate::format::save::added::row;
 use crate::format::save::read::megastructures::tied_in;
 use crate::format::save::write::game_tables::is_cloud_kind;
-use crate::format::save::write::id_list::{Emptied, append_past_planets, unlist};
-use crate::format::save::write::place;
+use crate::format::save::write::id_list::{append, unlist};
+use crate::format::save::write::lists;
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::ops::{OpError, Plan, Subject};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// The `type` of an `attach` block that names a planet.
 const PLANET: &str = "2";
@@ -92,11 +93,10 @@ pub(crate) fn carry_ambient_objects(
     let ids: Vec<u32> = going.iter().map(|&(id, ..)| id).collect();
     unlist(
         plan.edit(&s.doc, from)?,
-        keys::AMBIENT_OBJECT,
+        &lists::system::AMBIENT_OBJECT,
         &ids,
-        Emptied::Drop,
     )?;
-    append_past_planets(plan.edit(&s.doc, to)?, &place::system::AMBIENT_OBJECT, &ids)
+    append(plan.edit(&s.doc, to)?, &lists::system::AMBIENT_OBJECT, &ids)
 }
 
 /// The ambient objects system `id` lists.

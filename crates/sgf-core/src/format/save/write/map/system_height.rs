@@ -2,9 +2,8 @@
 //! galactic plane the map draws its star. Lanes are drawn between the stars where they
 //! stand, so nothing else is written.
 
-use crate::cst::Node;
 use crate::emit::coord;
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place::{self, write_key};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::bulk_description;
@@ -57,28 +56,10 @@ fn height_text(height: f64) -> String {
 /// written, put after the last key of `coordinate` where it is not, and taken out for
 /// `None`.
 pub(crate) fn write_height(edit: &mut Edit, text: Option<&str>) -> Result<(), OpError> {
-    let coordinate = edit
-        .entity()?
-        .find(keys::COORDINATE, &edit.buf)
-        .ok_or_else(|| edit.parse_error(0, format!("missing {}", keys::COORDINATE)))?;
-    let written = coordinate
-        .find(keys::VISUAL_HEIGHT, &edit.buf)
-        .map(Node::span);
-    match (written, text) {
-        (Some(span), None) => edit.bytes().remove_statement(span),
-        (Some(_), Some(text)) => {
-            edit.set_scalar(&[keys::COORDINATE, keys::VISUAL_HEIGHT], text)?;
-        }
-        (None, Some(text)) => {
-            let text = format!("{}={text}", keys::VISUAL_HEIGHT);
-            insert_key(
-                edit,
-                &[keys::COORDINATE],
-                &place::system::VISUAL_HEIGHT,
-                |_| text,
-            )?;
-        }
-        (None, None) => {}
-    }
-    Ok(())
+    write_key(
+        edit,
+        &[keys::COORDINATE],
+        &place::system::VISUAL_HEIGHT,
+        text,
+    )
 }

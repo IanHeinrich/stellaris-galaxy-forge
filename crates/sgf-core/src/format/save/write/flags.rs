@@ -10,6 +10,7 @@ use crate::format::save::read::dates::today;
 use crate::format::save::read::planet_entry::PlanetEntry;
 use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::place::{self, Place, insert_key};
+use crate::format::save::write::shared::live_country;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text};
@@ -337,7 +338,7 @@ pub(crate) fn holder_edit<'p>(
             let system = plan.system_after(PlanetEntry::open(s, body)?.system);
             plan.edit_planet(&s.doc, body, system)
         }
-        FlagHolder::Country { country } => plan.edit_country(&s.doc, country),
+        FlagHolder::Country { country } => live_country(plan, &s.doc, country),
     }
 }
 

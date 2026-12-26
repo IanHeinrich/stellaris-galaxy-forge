@@ -13,7 +13,7 @@ use crate::format::save::write::map::add_system::{
 };
 use crate::format::save::write::map::nebula::written_literal;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, labelled, listed, systems as counted_systems};
+use crate::ops::rules::{Form, check_text, counted, labelled, listed, systems as counted_systems};
 use crate::ops::{
     EventTargetOf, LaneEnd, LanePair, NewMegastructure, NewMegastructurePlace, Op, OpError,
     SpecBody, SpecStar,
@@ -90,10 +90,10 @@ pub(crate) fn add_op(
     if !lanes.is_empty() {
         ops.push(Op::AddLanePairs { lanes });
     }
-    if ops.len() == 1 && !described {
-        return Ok(ops.remove(0));
-    }
-    Ok(Op::Batch { description, ops })
+    Ok(match described {
+        true => Op::Batch { description, ops },
+        false => Op::one_or_batch(description, ops),
+    })
 }
 
 /// The ops that write each system's extras, the `j`th system taking id `first + j`: its anomalies,
@@ -217,22 +217,17 @@ fn describe(
     let sites = count(|op| matches!(op, Op::AddDigSite { .. }));
     let rows = count(|op| matches!(op, Op::AddMegastructure { .. }));
     let rings = count(|op| matches!(op, Op::AddRingWorld { .. }));
-    let parts: Vec<Message> = [
+    let mut parts = counted(&[
         (anomalies, "counts.anomaly"),
         (sites, "counts.dig_site"),
         (rows, "counts.megastructure"),
         (rings, "counts.ring_world"),
-    ]
-    .into_iter()
-    .filter(|&(n, _)| n > 0)
-    .map(|(n, key)| Message::new(key).count(n))
-    .collect();
+    ]);
     if let [one] = systems
         && parts.is_empty()
     {
         return add_description(s, first, &one.spec, lanes);
     }
-    let mut parts = parts;
     if lanes > 0 {
         parts.push(Message::new("counts.lane").count(lanes));
     }

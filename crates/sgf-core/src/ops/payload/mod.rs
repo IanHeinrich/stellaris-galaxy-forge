@@ -6,11 +6,9 @@ mod empires;
 mod leaders;
 mod map;
 mod megastructures;
-mod restore;
 
 pub use bodies::*;
 pub use empires::*;
 pub use leaders::*;
 pub use map::*;
 pub use megastructures::*;
-pub use restore::*;

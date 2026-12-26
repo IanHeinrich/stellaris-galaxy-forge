@@ -46,6 +46,7 @@ mod index;
 mod index_limits;
 mod issues;
 mod kaleidoscope;
+mod keys_placed_last;
 mod known_problems;
 mod leader_roster;
 mod leaders;

@@ -15,25 +15,26 @@ use std::collections::BTreeMap;
 
 use crate::NULL_ID;
 use crate::document::Document;
-use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, rows, rows_where};
+use crate::format::save::added::{rows, rows_where};
 use crate::format::save::planet_system;
 use crate::format::save::read::table_rows::{IdLines, is_live, live, live_where, some_id};
 use crate::format::save::write::fleets::fleet_teardown::{
     Dead, FleetTeardown, leave_networks, leave_sites, leave_systems, networks, ships_of,
 };
 use crate::format::save::write::fleets::standing_fleets::named_fleet;
-use crate::format::save::write::id_list::{Emptied, items, unlist};
+use crate::format::save::write::id_list::{items, unlist};
+use crate::format::save::write::lists;
 use crate::format::save::write::map::system_kept::{CAPITAL, carries_capital};
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::write::place::{self, write_key};
 use crate::format::save::write::table_rows::{country_edit, tombstone_all};
 use crate::format::save::write::teardown::{StarbaseTeardown, fleet_records};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::with_parts;
-use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
+use crate::ops::rules::{counted, with_parts};
+use crate::ops::{Edit, OpError, Plan, Subject};
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// A save fleet deleted as `DeleteSystem` takes one in its system: the fleet, its ships, its
 /// template, the armies aboard and the leaders of both become tombstones, and leave their
@@ -50,8 +51,8 @@ use crate::session::Session;
 /// those orbiting the starbase and saved event targets are left for the game.
 pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Message, OpError> {
     let doc = &s.doc;
-    let found = live(doc, SavedTable::Fleet, fleet)?.ok_or(OpError::UnknownEntity {
-        table: SavedTable::Fleet,
+    let found = live(doc, Table::Fleet, fleet)?.ok_or(OpError::UnknownEntity {
+        table: Table::Fleet,
         id: fleet,
     })?;
     let going = FleetDeletion::read(s, vec![fleet], &[])?;
@@ -66,7 +67,7 @@ pub(crate) fn plan_delete(plan: &mut Plan, s: &Session, fleet: u32) -> Result<Me
 
     let named = named_fleet(&found.node, found.src, fleet);
     let ships = going.with.ships.len();
-    let mut parts = counts([
+    let mut parts = counted(&[
         (going.starbase_count(), "counts.starbase"),
         (if ships > 1 { ships } else { 0 }, "counts.ship"),
     ]);
@@ -131,7 +132,7 @@ impl FleetDeletion {
 
     /// The colonies, armies and leaders that go, for the description.
     pub(crate) fn aboard(&self) -> Vec<Message> {
-        counts([
+        counted(&[
             (self.with.colony_count(), "counts.colony"),
             (self.with.army_count(), "counts.army"),
             (self.with.leader_count(), "counts.leader"),
@@ -177,15 +178,6 @@ impl FleetDeletion {
     }
 }
 
-/// A message counting each of `parts` there is one of.
-pub(crate) fn counts<const N: usize>(parts: [(usize, &'static str); N]) -> Vec<Message> {
-    parts
-        .into_iter()
-        .filter(|&(n, _)| n > 0)
-        .map(|(n, key)| Message::new(key).count(n))
-        .collect()
-}
-
 /// Take the names of `fleets` off each body one is the starbase or the station of, wherever the
 /// fleet stands now, and the controller it gave the body. The bodies of `but` are left to a
 /// caller that deletes them. Returns the bodies left with no controller.
@@ -198,7 +190,7 @@ pub(crate) fn leave_bodies(
     const STATIONS: [&str; 2] = [keys::ORBITAL_DEFENCE, keys::SHIPCLASS_ORBITAL_STATION];
     let goes = |station: Option<u32>| station.is_some_and(|id| fleets.contains(&id));
     let lines = STATIONS.map(|key| IdLines::new(key, fleets));
-    let bodies = rows_where(doc, Table::Entity(EntityKind::Planet), |bytes| {
+    let bodies = rows_where(doc, Table::Planet, |bytes| {
         lines.iter().any(|lines| lines.found_in(bytes))
     })?;
     let mut freed = Vec::new();
@@ -220,9 +212,9 @@ pub(crate) fn leave_bodies(
         if let Some(country) = controller {
             remove(edit, keys::CONTROLLER)?;
             freed.push(body.id);
-            if is_live(doc, SavedTable::Country, country)? {
+            if is_live(doc, Table::Country, country)? {
                 let edit = country_edit(plan, doc, country)?;
-                unlist(edit, keys::CONTROLLED_PLANETS, &[body.id], Emptied::Keep)?;
+                unlist(edit, &lists::country::CONTROLLED_PLANETS, &[body.id])?;
             }
         }
     }
@@ -236,9 +228,7 @@ pub(crate) fn leave_rifts(plan: &mut Plan, doc: &Document, fleets: &[u32]) -> Re
     let lines = IdLines::new(STATION, fleets);
     let rifts = live_where(
         doc,
-        SavedTable::AstralRift,
-        doc.inner_index(keys::ASTRAL_RIFTS)?,
-        keys::RIFTS,
+        Table::Rift,
         |bytes| lines.found_in(bytes),
         |rift, src| some_id(rift, STATION, src).is_some_and(|id| fleets.contains(&id)),
     )?;
@@ -272,7 +262,7 @@ pub(crate) fn leave_starbases(
     if owned.is_empty() {
         return Ok(());
     }
-    for system in rows(doc, Table::Entity(EntityKind::System))? {
+    for system in rows(doc, Table::System)? {
         let starbases = read::ids(&system.node, keys::STARBASES, system.src);
         let (first, rest) = match starbases.split_first() {
             Some((first, rest)) => (owned.get(first), rest),
@@ -287,7 +277,7 @@ pub(crate) fn leave_starbases(
             continue;
         }
         let edit = plan.edit(doc, system.id)?;
-        unlist(edit, keys::STARBASES, &rest, Emptied::Keep)?;
+        unlist(edit, &lists::system::STARBASES, &rest)?;
         let Some(owner) = first else { continue };
         let place = edit
             .entity()?
@@ -297,13 +287,8 @@ pub(crate) fn leave_starbases(
             edit.replace_span(span, NULL_ID.to_string());
         }
         let Some(owner) = *owner else { continue };
-        let previous = edit.entity()?.find(keys::PREVIOUS_OWNER, &edit.buf);
-        match previous.is_some() {
-            true => edit.set_scalar(&[keys::PREVIOUS_OWNER], owner.to_string())?,
-            false => insert_key(edit, &[], &place::system::PREVIOUS_OWNER, |_| {
-                format!("{}={owner}", keys::PREVIOUS_OWNER)
-            })?,
-        }
+        let owner = owner.to_string();
+        write_key(edit, &[], &place::system::PREVIOUS_OWNER, Some(&owner))?;
         plan.stale(Subject::System(system.id));
     }
     Ok(())

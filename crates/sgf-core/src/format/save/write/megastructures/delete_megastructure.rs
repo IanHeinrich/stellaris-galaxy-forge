@@ -7,7 +7,7 @@
 use crate::cst::Node;
 use crate::document::Document;
 use crate::entity::views::EntityKind;
-use crate::format::save::added::{Table, row};
+use crate::format::save::added::row;
 use crate::format::save::read::megastructures::{self, DELETED_BYPASS_KINDS, Tied, takes_bypass};
 use crate::format::save::write::megastructures::dismantle::{self, TakenBack};
 use crate::format::save::write::megastructures::megastructure_links::{
@@ -19,11 +19,12 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{named, named_megastructure};
 use crate::ops::{
-    BodyMarks, Edit, MegastructureDismantle, MegastructureEdit, OpError, Plan, SavedTable, Subject,
+    BodyMarks, Edit, MegastructureDismantle, MegastructureEdit, OpError, Plan, Subject,
 };
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// Why a ring world's row is not deleted alone.
 pub(crate) const RING_ROW: &str = "errors.reason.ring_row_goes_whole";
@@ -65,7 +66,7 @@ pub(crate) fn plan_delete(
         return remove_megastructure::plan_remove(plan, s, id, marks);
     }
     let tied = megastructures::read(doc, id)?.ok_or(OpError::UnknownEntity {
-        table: SavedTable::Megastructure,
+        table: Table::Megastructure,
         id,
     })?;
     let name = named_megastructure(&s.graph.names, &tied.kind, id);

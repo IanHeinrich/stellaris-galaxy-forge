@@ -9,15 +9,12 @@
 //! behind shows a broken wormhole on the galaxy map.
 
 use crate::emit::system::{WormholeEnd, natural_wormhole_entry, wormhole_bypass_entry};
-use crate::format::save::added::Table;
 use crate::format::save::added::row;
 use crate::format::save::alloc::{TableEnd, next_id};
 use crate::format::save::galaxy::bypasses::WORMHOLE;
-use crate::format::save::galaxy::bypasses::{
-    NATURAL, NaturalWormhole, natural_wormholes, shared_slots,
-};
-use crate::format::save::write::id_list::{Emptied, append, unlist};
-use crate::format::save::write::place;
+use crate::format::save::galaxy::bypasses::{NaturalWormhole, natural_wormholes, shared_slots};
+use crate::format::save::write::id_list::{append, unlist};
+use crate::format::save::write::lists;
 use crate::format::save::write::table_rows::Gone;
 use crate::keys;
 use crate::message::Message;
@@ -25,6 +22,7 @@ use crate::ops::rules::{named, refused_at, refused_between};
 use crate::ops::{Emitted, Op, OpError, PairPoints, Plan, Subject};
 use crate::projections::geometry::point;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// How far past its system's `inner_radius` the game puts a wormhole it spawns without a
 /// random position: 0.9 to 1.9 in the samples.
@@ -80,7 +78,7 @@ pub(crate) fn plan_add(
             outside(plan, s, b, SECOND_ANGLE)?,
         ),
     };
-    let natural = next_id(&s.doc, NATURAL)?;
+    let natural = next_id(&s.doc, Table::Wormhole)?;
     let bypass = next_id(&s.doc, Table::Bypass)?;
     let ends = [
         WormholeEnd {
@@ -98,7 +96,7 @@ pub(crate) fn plan_add(
             at: second,
         },
     ];
-    let mut naturals = TableEnd::of(&s.doc, NATURAL)?;
+    let mut naturals = TableEnd::of(&s.doc, Table::Wormhole)?;
     let mut bypasses = TableEnd::of(&s.doc, Table::Bypass)?;
     for end in &ends {
         let text = natural_wormhole_entry(naturals.indent(), end);
@@ -107,7 +105,7 @@ pub(crate) fn plan_add(
         plan.emit(Emitted::Record, bypasses.at(), bypasses.shape(text));
         append(
             plan.edit(&s.doc, end.system)?,
-            &place::system::NATURAL_WORMHOLES,
+            &lists::system::NATURAL_WORMHOLES,
             &[end.id],
         )?;
     }
@@ -253,8 +251,8 @@ pub(crate) fn empty_end(
         return Ok(());
     }
     let edit = plan.edit(doc, end.system)?;
-    unlist(edit, keys::NATURAL_WORMHOLES, &[end.id], Emptied::Drop)?;
-    unlist(edit, keys::BYPASSES, &[end.bypass], Emptied::Drop)?;
+    unlist(edit, &lists::system::NATURAL_WORMHOLES, &[end.id])?;
+    unlist(edit, &lists::system::BYPASSES, &[end.bypass])?;
     Ok(())
 }
 
@@ -266,9 +264,9 @@ fn take_out(plan: &mut Plan, s: &Session, end: &NaturalWormhole) -> Result<(), O
         plan.erase(&s.doc, Subject::Record(bypass.anchor), bypass.anchor)?;
     }
     let edit = plan.edit(&s.doc, end.system)?;
-    unlist(edit, keys::NATURAL_WORMHOLES, &[end.id], Emptied::Drop)?;
+    unlist(edit, &lists::system::NATURAL_WORMHOLES, &[end.id])?;
     // A list that does not name the bypass is left alone: the game writes a bypass into
     // its system's `bypasses` only when it loads the save.
-    unlist(edit, keys::BYPASSES, &[end.bypass], Emptied::Drop)?;
+    unlist(edit, &lists::system::BYPASSES, &[end.bypass])?;
     Ok(())
 }
