@@ -31,9 +31,9 @@ export const DOCUMENT_SCOPED: readonly (() => void)[] = [
 export const GAME_DATA_SCOPED: readonly (() => void)[] = [
   () => usePlanetDataStore.getState().noteGameData(),
   () => useGeneratorStore.getState().clear(),
-  () => useSpecialPickerStore.getState().close(),
-  () => useStarBuilderStore.getState().close(),
-  () => useStarPickerStore.getState().close(),
+  () => useSpecialPickerStore.getState().noteGameData(),
+  () => useStarBuilderStore.getState().noteGameData(),
+  () => useStarPickerStore.getState().noteGameData(),
   () => useInspectorStore.getState().dropClassPicks(),
   () => useFlagStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().dropReads(),

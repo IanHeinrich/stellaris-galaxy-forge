@@ -95,12 +95,12 @@ beforeEach(async () => {
 });
 
 describe("the builder", () => {
-  it("draws nothing until Build one… opens it, then opens beside the point with no scrim", async () => {
+  it("draws nothing until Build one… opens it, then fills the map over a scrim", async () => {
     expect(render()).toBe("");
     await openBuilder();
     const html = render();
     expect(html).toMatch(/role="dialog" aria-modal="true" aria-label="Build a multi-star system"/);
-    expect(html).not.toContain("browse-scrim");
+    expect(html).toContain('<div class="browse-scrim"><div class="browse browse-fill sb"');
     expect(html).toContain("Planets are generated to suit the stars you choose.");
     expect(html).toContain("New system at -50.00, -20.00");
     const numbers = [...html.matchAll(/class="star-diagram-label"[^>]*>([^<]+)</g)].map(
@@ -363,6 +363,28 @@ describe("the builder", () => {
     const html = render();
     expect(html).toContain('aria-label="Star 1: Named pc_m_star"');
     expect(html).toContain('aria-label="Star 2: Named pc_m_star"');
+  });
+
+  it("stays open as it was while the game data is read again, less a map icon that is gone", async () => {
+    await openBuilder();
+    builder().setLayout(COMPANION.layout);
+    builder().fillStars(["pc_black_hole", "pc_k_star"]);
+    builder().setStarClass("sc_trio");
+    useGameDataStore.setState({ version: 1 });
+    expect(render()).toContain('aria-label="Star 1: Named pc_black_hole"');
+    expect(render()).toContain('aria-label="Star 2: Named pc_k_star"');
+    expect(builder()).toMatchObject({ layout: COMPANION.layout, starClass: "sc_trio" });
+
+    const starClasses = new Map(useGameDataStore.getState().starClasses);
+    starClasses.delete("sc_trio");
+    useGameDataStore.setState({ version: 2, starClasses });
+    submit();
+    await until(() => expect(builder().point).toBeNull());
+    expect(mockedIpc.addBuiltSystem.mock.calls[0][3]).toMatchObject({
+      layout: COMPANION.layout,
+      stars: ["pc_black_hole", "pc_k_star"],
+      starClass: null,
+    });
   });
 
   it("starts with Join unticked, shared with the Special picker", async () => {

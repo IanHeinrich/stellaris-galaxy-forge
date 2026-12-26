@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import { useT } from "../../store/app/languageStore";
 
 export interface ListBoxProps<K extends string> {
@@ -9,8 +9,14 @@ export interface ListBoxProps<K extends string> {
   highlighted: K | null;
   /** Prefixes a row's key to make its element id. */
   idPrefix: string;
-  /** A class of the caller's own beside every row's `browse-row`. */
-  rowClassName?: string;
+  /** A class of the caller's own beside each row's `browse-row`. */
+  rowClassName?: string | ((key: K) => string);
+  /** The heading a row stands under, drawn above the first of each run; rows have none without it. */
+  heading?: (key: K) => string;
+  /** What the list says when nothing matches, in place of the usual line. */
+  none?: string;
+  /** Drawn after the rows. */
+  after?: ReactNode;
   /** What a row shows. */
   renderRow: (key: K, active: boolean) => ReactNode;
   /** How many rows the list left out. */
@@ -27,6 +33,9 @@ export function ListBox<K extends string>({
   highlighted,
   idPrefix,
   rowClassName,
+  heading,
+  none,
+  after,
   renderRow,
   more,
   onHighlight,
@@ -34,7 +43,10 @@ export function ListBox<K extends string>({
 }: ListBoxProps<K>) {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
-  const rowClass = rowClassName === undefined ? "browse-row" : `browse-row ${rowClassName}`;
+  const rowClass = (key: K) =>
+    ["browse-row", typeof rowClassName === "function" ? rowClassName(key) : rowClassName]
+      .filter(Boolean)
+      .join(" ");
 
   useEffect(() => {
     ref.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
@@ -50,17 +62,18 @@ export function ListBox<K extends string>({
       tabIndex={0}
     >
       {keys.length === 0 && (
-        <div className="muted browse-empty">{t("browser.dialog.no_matches")}</div>
+        <div className="muted browse-empty">{none ?? t("browser.dialog.no_matches")}</div>
       )}
-      {keys.map((key) => {
+      {keys.map((key, i) => {
         const active = key === highlighted;
-        return (
+        const title = heading?.(key) ?? "";
+        const row = (
           <div
             key={key}
             id={idPrefix + key}
             role="option"
             aria-selected={active}
-            className={`${rowClass}${active ? " active" : ""}`}
+            className={`${rowClass(key)}${active ? " active" : ""}`}
             onMouseDown={(e) => {
               e.preventDefault();
               onHighlight(key);
@@ -70,12 +83,22 @@ export function ListBox<K extends string>({
             {renderRow(key, active)}
           </div>
         );
+        if (title === "" || (i > 0 && heading?.(keys[i - 1]) === title)) return row;
+        return (
+          <Fragment key={key}>
+            <div className="browse-section" role="presentation">
+              {title}
+            </div>
+            {row}
+          </Fragment>
+        );
       })}
       {more > 0 && (
         <div className="muted browse-empty">
           {t("browser.dialog.more", { count: String(more) })}
         </div>
       )}
+      {after}
     </div>
   );
 }

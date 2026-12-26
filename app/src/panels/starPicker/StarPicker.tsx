@@ -156,7 +156,7 @@ function StarBrowser({
   const { query, group, setQuery, setGroup, highlight, close } = useStarPickerStore();
   return (
     <BrowseDialog
-      label={title}
+      title={title}
       className="star-picker"
       beside={beside}
       onClose={close}

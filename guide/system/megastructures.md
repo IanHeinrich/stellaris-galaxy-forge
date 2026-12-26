@@ -30,7 +30,7 @@ enabled mods, ruins included.
    - For a Hyper Relay, a Gateway or an L-Gate, right-click empty space
      and select Add megastructure here.
 3. Pick a megastructure from the list. Type in the box above the list to
-   filter it.
+   filter it, or click a group on the left, such as a mod's.
 4. Click a stage in the tiles beside the list.
 5. Click the Add button.
 
@@ -45,7 +45,7 @@ enabled mods, ruins included.
 
 </Annotated>
 
-The details beside the tiles show the stage as the game's construction
+The details under the tiles show the stage as the game's construction
 menu does, with its picture, description, monthly output and empire
 effects. They also list the modifiers and deposits it adds.
 
@@ -179,7 +179,7 @@ colonies. The dialog opens with Keep picked.
 4. Pick a stage for each quadrant, A to D, or give them all one stage
    with Set all.
 5. Under Planets, pick Keep or Clear system. With Clear system, the line
-   above the button lists what goes.
+   beside the button lists what goes.
 6. Click Add Ring World.
 
 <Annotated :marks="[

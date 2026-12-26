@@ -1,27 +1,20 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { Dialog } from "../Dialog";
 import { GroupTree, type GroupTreeProps } from "./GroupTree";
 import { ListBox, type ListBoxProps } from "./ListBox";
-import "./browse.css";
 import { fallbackHighlight } from "./highlight";
 import type { Rect } from "../../lib/menuAim";
-import { useT } from "../../store/app/languageStore";
-import { useBeside } from "./useBeside";
-import { useBrowserKeys } from "./useBrowserKeys";
+import type { BrowserKeys } from "./useBrowserKeys";
+import { WindowFrame } from "./WindowFrame";
 
 /** How many rows are drawn before the list asks for a narrower search. */
 const MAX_ROWS = 300;
 
 export interface BrowseDialogProps<K extends string> {
-  /** What the dialog is called to a screen reader. */
-  label: string;
+  /** What the dialog is called, in its head and to a screen reader. */
+  title: string;
   /** A class of the caller's own beside the dialog's. */
   className?: string;
-  /**
-   * An area of the map, in its pixels, to open beside, with no scrim, so it stays in view;
-   * a press or a wheel turn outside the dialog closes it. Without one the dialog sits centred on
-   * a scrim.
-   */
+  /** An area of the map, in its pixels, to open beside; without one the dialog sits centred. */
   beside?: Rect;
   onClose: () => void;
   /** The search field's label and placeholder. */
@@ -30,12 +23,16 @@ export interface BrowseDialogProps<K extends string> {
   onQuery: (query: string) => void;
   /** The line under the search. */
   hint?: ReactNode;
-  tree: GroupTreeProps;
+  /** The groups down the left; left out where the rows are all of one. */
+  tree?: GroupTreeProps;
   /** Every row the search and the group leave, in order; the list draws the first few hundred. */
   keys: readonly K[];
   /** The rows a search finds, where `keys` lists others beside them: it highlights only these. */
   found?: readonly K[];
-  rows: Pick<ListBoxProps<K>, "label" | "idPrefix" | "rowClassName" | "renderRow">;
+  rows: Pick<
+    ListBoxProps<K>,
+    "label" | "idPrefix" | "rowClassName" | "heading" | "none" | "after" | "renderRow"
+  >;
   /** Shown in place of the list until its rows are here: what is read, or why it couldn't be. */
   unread?: ReactNode;
   /**
@@ -45,7 +42,8 @@ export interface BrowseDialogProps<K extends string> {
   highlighted: K | null;
   onHighlight: (key: K | null) => void;
   /** Picks the highlighted row, keeping the browser open when asked. */
-  onChoose: (keepOpen: boolean) => void;
+  onChoose: BrowserKeys<K>["onChoose"];
+  onStep?: BrowserKeys<K>["onStep"];
   /** Ctrl+D pins the highlighted row, in a browser that keeps pins. */
   onPin?: (key: K) => void;
   /** The pane right of the list, in a browser that has one. */
@@ -56,10 +54,11 @@ export interface BrowseDialogProps<K extends string> {
 
 /**
  * A large browser dialog over the map: a search with its hint across the top, the groups down
- * the left, the list of rows, a detail pane and a foot of actions. Its keys are `useBrowserKeys`.
+ * the left, the list of rows, a detail pane and a foot of actions. `WindowFrame` places it and
+ * gives it its keys.
  */
 export function BrowseDialog<K extends string>({
-  label,
+  title,
   className,
   beside,
   onClose,
@@ -75,13 +74,11 @@ export function BrowseDialog<K extends string>({
   highlighted,
   onHighlight,
   onChoose,
+  onStep,
   onPin,
   detail,
   foot,
 }: BrowseDialogProps<K>) {
-  const t = useT();
-  const inner = useRef<HTMLDivElement>(null);
-  const placed = useBeside(beside, inner, onClose);
   // A highlighted row past the first few hundred is drawn after them: a choice is never out of sight.
   const shown = useMemo(() => {
     const first = keys.slice(0, MAX_ROWS);
@@ -89,20 +86,13 @@ export function BrowseDialog<K extends string>({
   }, [keys, highlighted]);
   const more = keys.length - shown.length;
   const waits = Boolean(unread);
-  const choose = (keepOpen: boolean) => {
-    if (highlighted !== null) onChoose(keepOpen);
+  const choose = (keepOpen: boolean, repeat: boolean) => {
+    if (highlighted !== null) onChoose(keepOpen, repeat);
   };
-  const { search, onKeyDown } = useBrowserKeys<K>({
-    keys: shown,
-    highlighted,
-    onHighlight,
-    onChoose: choose,
-    onPin,
-  });
 
   // Only the player's own search or group moves the highlight: rows that change under it, as when
   // the game data is read again, would leave a choice highlighted that they never made.
-  const asked = JSON.stringify([tree.selected, query]);
+  const asked = JSON.stringify([tree?.selected ?? null, query]);
   const settled = useRef<string | null>(null);
   useEffect(() => {
     if (waits || keys.length === 0 || settled.current === asked) return;
@@ -111,57 +101,37 @@ export function BrowseDialog<K extends string>({
     if (to !== highlighted) onHighlight(to);
   }, [waits, keys, found, asked, highlighted, onHighlight]);
 
+  const columns = ["browse-cols", tree ? "" : "no-tree", detail === undefined ? "no-detail" : ""];
   return (
-    <Dialog
-      className={["browse", beside && "browse-beside", className].filter(Boolean).join(" ")}
-      style={placed}
-      scrim="browse-scrim"
-      label={label}
+    <WindowFrame<K>
+      title={title}
+      className={className}
+      place={beside === undefined ? { kind: "centre" } : { kind: "beside", area: beside }}
       onClose={onClose}
-      onDismiss={beside === undefined ? onClose : undefined}
+      search={{ label: searchLabel, query, onQuery }}
+      hint={hint}
+      keyboard={{
+        kind: "list",
+        list: { keys: shown, highlighted, onHighlight, onChoose: choose, onStep, onPin },
+      }}
+      foot={foot}
     >
-      <div ref={inner} className="browse-inner" onKeyDown={onKeyDown}>
-        <div className="browse-head">
-          <button
-            type="button"
-            className="link browse-close"
-            onClick={onClose}
-            title={t("browser.dialog.close_titled", { key: "Esc" })}
-            aria-label={t("browser.dialog.close")}
-          >
-            ×
-          </button>
-          <input
-            ref={search}
-            type="search"
-            className="browse-search"
-            aria-label={searchLabel}
-            placeholder={searchLabel}
-            autoComplete="off"
-            autoFocus
-            value={query}
-            onChange={(e) => onQuery(e.currentTarget.value)}
+      <div className={columns.filter(Boolean).join(" ")}>
+        {tree && <GroupTree {...tree} />}
+        {unread ? (
+          <div className="browse-empty">{unread}</div>
+        ) : (
+          <ListBox
+            {...rows}
+            keys={shown}
+            highlighted={highlighted}
+            more={more}
+            onHighlight={onHighlight}
+            onChoose={() => choose(false, false)}
           />
-          {hint !== undefined && <div className="muted browse-hint">{hint}</div>}
-        </div>
-        <div className="browse-cols">
-          <GroupTree {...tree} />
-          {unread ? (
-            <div className="browse-empty">{unread}</div>
-          ) : (
-            <ListBox
-              {...rows}
-              keys={shown}
-              highlighted={highlighted}
-              more={more}
-              onHighlight={onHighlight}
-              onChoose={() => choose(false)}
-            />
-          )}
-          {detail}
-        </div>
-        <div className="browse-foot">{foot}</div>
+        )}
+        {detail}
       </div>
-    </Dialog>
+    </WindowFrame>
   );
 }

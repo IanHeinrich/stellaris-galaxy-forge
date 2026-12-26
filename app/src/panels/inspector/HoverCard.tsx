@@ -59,7 +59,7 @@ export function EffectSummary({ effects }: { effects: readonly string[] }) {
  * What the card says of a row: its name, its category, its sections, every effect, its note, then its
  * description where it has a place for one.
  */
-function HoverCardBody({ item, lead }: { item: CardItem; lead?: ReactNode }) {
+export function HoverCardBody({ item, lead }: { item: CardItem; lead?: ReactNode }) {
   const t = useT();
   return (
     <>

@@ -24,9 +24,11 @@ import { ENTER, ESCAPE } from "../../../keys";
 import { scrollParents } from "../../../scrollParents";
 import { IconPicker } from "../../../IconPicker";
 import { useOutsidePress } from "../../../useOutsidePress";
-import { EffectSummary, HoverCard, type CardItem } from "../../HoverCard";
+import { HoverCard, type CardItem } from "../../HoverCard";
 import { ReadLine } from "../../../ReadLine";
-import type { PickerKind, PickerRead } from "./EntityPicker";
+import type { PickerKind } from "./EntityPicker";
+import { PickerRow } from "./PickerRow";
+import { usePickerDetail } from "./usePickerKind";
 
 /** The open picker's height where the page has room for it. */
 export const PICKER_HEIGHT = 520;
@@ -79,90 +81,10 @@ export interface PickerPart {
   card: CardItem;
 }
 
-const NO_MORE = (): PickerRead[] => [];
-const NO_CARD = (): CardItem | undefined => undefined;
-
 /** Where the keyboard stands in the list: a row, and one of its buttons. */
 interface Cursor {
   row: number;
   button: number;
-}
-
-function PickerRow({
-  item,
-  id,
-  lit,
-  keyed,
-  cursor,
-  describedBy,
-  onHover,
-  onPart,
-  onAdd,
-}: {
-  item: PickerItem;
-  id: string;
-  /** The card describes this row. */
-  lit: boolean;
-  /** The keyboard stands on this row, which scrolls into view before the card measures it. */
-  keyed: boolean;
-  /** The button the keyboard stands on, when it stands on this row and nothing else is lit. */
-  cursor: number | null;
-  /** The card's id, when it describes the row the keyboard stands on. */
-  describedBy: string | undefined;
-  onHover: () => void;
-  /** Points at the part `key` names, or at none. */
-  onPart: (key: string | null) => void;
-  /** Adds by `button`, pressed in the row drawn as `el`. */
-  onAdd: (button: number, el: HTMLElement | null) => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (keyed) ref.current?.scrollIntoView?.({ block: "nearest" });
-  }, [keyed]);
-  return (
-    <div
-      ref={ref}
-      id={id}
-      className={`dp-row${item.buttons.length > 1 ? " family" : ""}${lit ? " active" : ""}${item.off ? " off" : ""}`}
-      aria-describedby={describedBy}
-      onMouseEnter={onHover}
-    >
-      <span className={`dp-art${item.artClass === undefined ? "" : ` ${item.artClass}`}`}>
-        {item.art}
-      </span>
-      <span className="dp-text">
-        <span className={item.mono ? "l1 mono" : "l1"}>{item.label}</span>
-        <span className="l2">
-          {item.yields}
-          {item.line ?? <EffectSummary effects={item.effects} />}
-        </span>
-        {item.parts !== undefined && item.parts.length > 0 && (
-          <span className="dp-parts" onMouseLeave={() => onPart(null)}>
-            {item.parts.map(({ key, art, card }) => (
-              <span key={key} role="img" aria-label={card.label} onMouseEnter={() => onPart(key)}>
-                {art}
-              </span>
-            ))}
-          </span>
-        )}
-      </span>
-      <span className="dp-amounts">
-        {item.buttons.map((button, i) => (
-          <button
-            key={i}
-            type="button"
-            className={`dp-amount${cursor === i ? " active" : ""}`}
-            aria-label={button.label}
-            disabled={button.disabled}
-            title={button.title}
-            onClick={() => onAdd(i, ref.current)}
-          >
-            {button.text}
-          </button>
-        ))}
-      </span>
-    </div>
-  );
 }
 
 /** A drop-down on the chip line: `menu`'s label, then the choice picked of `choices`, else its first. */
@@ -331,10 +253,7 @@ export function PickerMenu<R, C extends string, T, X, G extends PickTarget>({
   };
   const lit = hovered ?? at;
   const detailed = flat[lit];
-  const useMore = kind.useMore ?? NO_MORE;
-  const more = useMore();
-  const useCard = kind.useCard ?? NO_CARD;
-  const card = useCard(detailed);
+  const { more, card } = usePickerDetail(kind, detailed);
   const detail = detailed === undefined ? undefined : item(detailed);
   const pointed = hovered === null ? undefined : detail?.parts?.find(({ key }) => key === part);
   const detailsId = `${idPrefix}-details`;

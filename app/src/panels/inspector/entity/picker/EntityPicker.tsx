@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type {
   ChipItem,
   PickerSection,
@@ -6,7 +6,7 @@ import type {
   PickTarget,
 } from "../../../../lib/details/picker";
 import type { MessageKey } from "../../../../lib/i18n";
-import { valueOf, type Read } from "../../../../lib/read";
+import type { Read } from "../../../../lib/read";
 import type { CardItem } from "../../HoverCard";
 import {
   PickerMenu,
@@ -15,6 +15,7 @@ import {
   type PickerItem,
   type PickerOpenerWords,
 } from "./PickerMenu";
+import { usePickerKind } from "./usePickerKind";
 
 /** What a picker says, as message keys: the menu's words, for a screen reader and the screen, and the opener's. */
 export interface PickerWords {
@@ -75,9 +76,6 @@ export interface PickerRead {
   retry(): void;
 }
 
-const NO_CONTROLS = (): ReactNode => null;
-const NO_NOTICE = (): ReactNode => undefined;
-
 function PickerOpen<R, C extends string, T, X, G extends PickTarget>({
   kind,
   target,
@@ -87,23 +85,13 @@ function PickerOpen<R, C extends string, T, X, G extends PickTarget>({
   target: G;
   extra?: X;
 }) {
-  const query = kind.store((s) => s.query);
-  const chip = kind.store((s) => s.chip);
-  const choices = kind.store((s) => s.choices);
-  const useControls = kind.useControls ?? NO_CONTROLS;
-  const useNotice = kind.useNotice ?? NO_NOTICE;
-  const controls = useControls(target);
-  const notice = useNotice();
-  useEffect(() => {
-    kind.open(target);
-  }, [kind, target]);
-  const rows = kind.useRows(valueOf(choices), target);
+  const { chips, sections, controls, notice } = usePickerKind(kind, target);
   return (
     <PickerMenu
       kind={kind}
       extra={extra}
-      chips={typeof kind.chips === "function" ? kind.chips(rows ?? []) : kind.chips}
-      sections={rows === null ? null : kind.sections(rows, chip, query)}
+      chips={chips}
+      sections={sections}
       idPrefix={kind.idPrefix(target)}
       controls={controls}
       notice={notice}
