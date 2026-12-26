@@ -1,9 +1,8 @@
 use super::Session;
 use crate::format::save::read::{body_specs, megastructures, pre_ftl, ring_world_clearing};
-use crate::format::save::write::{
-    add_megastructure, add_ring_world, add_system, add_systems, copy_bodies, move_planet,
-    wormhole_pair,
-};
+use crate::format::save::write::bodies::{copy_bodies, move_planet};
+use crate::format::save::write::map::{add_system, add_systems, wormhole_pair};
+use crate::format::save::write::megastructures::{add_megastructure, add_ring_world};
 use crate::format::save::{alloc, event_targets, site};
 use crate::message::Message;
 use crate::ops::{LaneEnd, NewBody, NewRingWorld, Op, OpError, SystemAdd};
