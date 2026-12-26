@@ -59,7 +59,7 @@ import {
   ADD_MEGASTRUCTURE_HERE_LABEL,
   ADD_MEGASTRUCTURE_LABEL,
   MEGASTRUCTURES_NEED_GAME_DATA,
-} from "../../lib/megastructureCopy";
+} from "../../lib/megastructures/megastructureCopy";
 import { placementAt } from "../../lib/planetMove";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import { until } from "../../test/wait";

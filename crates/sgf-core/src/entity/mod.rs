@@ -16,7 +16,7 @@ use crate::cst::{CstError, Node};
 use crate::document::Document;
 use crate::entity::node::Baseline;
 use crate::format;
-use crate::format::save::write::stored_resources;
+use crate::format::save::read::stored_resources;
 use crate::keys;
 use crate::message::Message;
 use crate::overlay::OverlayError;

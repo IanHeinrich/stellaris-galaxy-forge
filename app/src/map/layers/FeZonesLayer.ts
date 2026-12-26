@@ -2,14 +2,14 @@ import { BitmapText, Container, type FederatedPointerEvent, Graphics, TextStyle 
 import type { FeKind } from "../../generated/FeKind";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SystemNode } from "../../generated/SystemNode";
-import { linkedTo, takesCustomLinks } from "../../lib/feLinks";
+import { linkedTo, takesCustomLinks } from "../../lib/scenario/feLinks";
 import {
   HOME_STAR_RADIUS,
   SATELLITE_RADIUS,
   SPAWN_GHOST_ALPHA_FRACTION,
   spawnSatellites,
-} from "../../lib/feSpawnGhosts";
-import { FE_ZONE_RADIUS, feKindLabel, feZoneCentre } from "../../lib/feZone";
+} from "../../lib/scenario/feSpawnGhosts";
+import { FE_ZONE_RADIUS, feKindLabel, feZoneCentre } from "../../lib/scenario/feZone";
 import { onTextChange, t, type MessageKey } from "../../lib/i18n";
 import { FE_ZONE_COLOR, GHOST_ALPHA, MAP_FONT } from "../../lib/visual/style";
 import type { Camera } from "../Camera";

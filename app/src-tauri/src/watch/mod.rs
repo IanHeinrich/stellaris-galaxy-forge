@@ -28,8 +28,10 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::time::timeout_at;
 
-use crate::commands::{GAME_DATA_CHANGED_EVENT, refit_open_session};
-use crate::state::{GameDataState, relock};
+use crate::commands::refit_open_session;
+use crate::events::GAME_DATA_CHANGED_EVENT;
+use crate::state::game_data::GameDataState;
+use crate::state::relock;
 use guard::{Action, Guard};
 use sgf_core::message::{Message, MessageList};
 use sgf_core::paths::Case;

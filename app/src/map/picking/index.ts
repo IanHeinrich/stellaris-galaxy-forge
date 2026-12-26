@@ -7,8 +7,8 @@ import { dist2, type Pt } from "../../lib/geometry/pt";
 import type { Segment } from "../../lib/geometry/segments";
 import type { Camera } from "../Camera";
 import type { LaneSource, LaneTarget } from "../interaction/MapIntent";
-import { linkRefusal } from "../../lib/feLinks";
-import { FE_ZONE_RADIUS, feZoneCentre } from "../../lib/feZone";
+import { linkRefusal } from "../../lib/scenario/feLinks";
+import { FE_ZONE_RADIUS, feZoneCentre } from "../../lib/scenario/feZone";
 import type { MapEdge } from "./edges";
 import { laneRef, type PickIndex } from "./pickIndex";
 import {

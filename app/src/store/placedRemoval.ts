@@ -6,8 +6,8 @@
 import type { Op } from "../generated/Op";
 import type { RowOrigin } from "../generated/RowOrigin";
 import type { SystemDetails } from "../generated/SystemDetails";
-import { ambientObjectsOf, removeAmbientObjectOp } from "../lib/details/ambientObjects";
-import { placedFrom, removePlacedQuestion } from "../lib/details/megastructureRemoval";
+import { ambientObjectsOf, removeAmbientObjectOp } from "../lib/megastructures/ambientObjects";
+import { placedFrom, removePlacedQuestion } from "../lib/megastructures/megastructureRemoval";
 import { confirmDeletion } from "./confirmDeletion";
 import { useDetailsStore } from "./detailsStore";
 import { useEditorStore } from "./editorStore";

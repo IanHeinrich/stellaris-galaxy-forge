@@ -1,4 +1,4 @@
-import type { RingWorldSize } from "../../lib/megastructurePicks";
+import type { RingWorldSize } from "../../lib/megastructures/megastructurePicks";
 import {
   CLEAR_PLANETS,
   LEAVE_PLANETS,
@@ -9,7 +9,7 @@ import {
   RING_STAGES,
   SET_ALL,
   SIZE_LABEL,
-} from "../../lib/ringWorldAdd";
+} from "../../lib/megastructures/ringWorldAdd";
 import { useT } from "../../store/languageStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { RadioChoice } from "./RadioChoice";

@@ -1,5 +1,5 @@
 import type { SystemNode } from "../../generated/SystemNode";
-import type { PrecursorChoice } from "../precursors";
+import type { PrecursorChoice } from "../empires/precursors";
 import { precursorColor } from "../visual/precursorColors";
 import { ACCENT_COLOR, REFUSED_COLOR } from "../visual/style";
 

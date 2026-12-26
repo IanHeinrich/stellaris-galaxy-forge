@@ -15,9 +15,9 @@ import {
   nextFreeClan,
   placeBases,
   type BaseSite,
-} from "../lib/marauder";
+} from "../lib/scenario/marauder";
 import { t } from "../lib/i18n";
-import { nextSystemId } from "../lib/paint";
+import { nextSystemId } from "../lib/scenario/paint";
 import { initializersOp } from "../lib/systemsBatch";
 import { refuseOr, systems } from "./editorEdits";
 import type { EditorState } from "./editorStore";

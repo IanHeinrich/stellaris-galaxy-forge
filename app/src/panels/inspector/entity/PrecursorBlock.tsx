@@ -25,9 +25,9 @@ import {
   regionNearEmpire,
   type PlanetsRead,
   type PrecursorOption,
-} from "../../../lib/empirePrecursors";
+} from "../../../lib/empires/empirePrecursors";
 import { msg } from "../../../lib/i18n";
-import type { PrecursorChoice } from "../../../lib/precursors";
+import type { PrecursorChoice } from "../../../lib/empires/precursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
 import {

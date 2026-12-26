@@ -1,5 +1,5 @@
-import { megastructureMove } from "../../../lib/details/megastructureMoves";
-import { systemOfMegastructure } from "../../../lib/details/megastructureRemoval";
+import { megastructureMove } from "../../../lib/megastructures/megastructureMoves";
+import { systemOfMegastructure } from "../../../lib/megastructures/megastructureRemoval";
 import { megastructureFieldIntent, type PositionField } from "../../../lib/details/orbitIntent";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useGameDataStore } from "../../../store/gameDataStore";

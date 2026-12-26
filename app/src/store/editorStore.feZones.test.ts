@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import type { EditResult } from "../generated/EditResult";
 import type { FeZone } from "../generated/FeZone";
-import { NO_FREE_DIRECTION, newFeZone } from "../lib/feZone";
+import { NO_FREE_DIRECTION, newFeZone } from "../lib/scenario/feZone";
 import { t } from "../lib/i18n";
 import { editor, openFixtureSave, sessionError } from "./editorFixture";
 import { NEEDS_A_SYSTEM, NOTHING_TO_FIT } from "./editorStore";

@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use sgf_app_lib::bug_report::{BugReportState, Origin};
-use sgf_app_lib::commands::BUG_REPORT_EVENT;
+use sgf_app_lib::events::BUG_REPORT_EVENT;
 use sgf_app_lib::log::start_in;
 use sgf_core::views::{EditResult, SaveReply};
 use tauri::test::MockRuntime;

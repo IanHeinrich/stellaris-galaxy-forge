@@ -15,7 +15,7 @@ import {
   READING_FITS,
   WRITTEN_FINISHED,
   fitsUnread,
-} from "../../lib/megastructureCopy";
+} from "../../lib/megastructures/megastructureCopy";
 import { SCENARIO_STAR_BODY } from "../../generated/constants";
 import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { bindStores } from "../../store/bindStores";

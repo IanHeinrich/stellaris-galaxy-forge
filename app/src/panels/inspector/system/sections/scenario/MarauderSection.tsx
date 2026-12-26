@@ -8,7 +8,7 @@ import {
   clanHomes,
   homeBeside,
   type BaseSite,
-} from "../../../../../lib/marauder";
+} from "../../../../../lib/scenario/marauder";
 import { useSystemNames } from "../../../../../store/browserRows";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";

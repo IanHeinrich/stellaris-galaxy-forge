@@ -13,9 +13,7 @@
 
 use std::collections::HashSet;
 
-use serde::{Deserialize, Serialize};
-use ts_rs::TS;
-
+pub use crate::projections::galaxy::FeLinkFlags;
 use crate::projections::galaxy::Galaxy;
 
 pub(crate) const CUSTOM_CONNECTIONS: &str = "painted_galaxy_fe_custom_connections";
@@ -25,17 +23,6 @@ pub(crate) const TO_PREFIX: &str = "painted_galaxy_fe_custom_connection_to_";
 pub const MOST_IDS: u8 = 100;
 /// How far the mod's own rule reaches when it links a fallen empire to its neighbours.
 pub(crate) const LINK_REACH: f64 = 100.0;
-
-/// One system's custom connection flags, exactly as the file has them: whether it takes
-/// custom connections for the zone it anchors, the id it takes them under, and the ids
-/// it links to, ascending.
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct FeLinkFlags {
-    pub custom: bool,
-    pub id: Option<u8>,
-    pub to: Vec<u8>,
-}
 
 /// The number after `prefix`, when the flag is one the mod reads: `0` to `99`, written
 /// as the mod writes it.

@@ -15,7 +15,7 @@ use tokio::sync::mpsc;
 use super::DOCUMENT_WAIT;
 use crate::log::Log;
 use crate::shared_folder::SharedFolder;
-use crate::state::held_within;
+use crate::state::document::held_within;
 use crate::views::{BugReportFile, BugReportFileKind as Kind};
 
 /// The most of a log that is sent: its end. The server takes a little more.

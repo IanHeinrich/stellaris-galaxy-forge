@@ -1,4 +1,4 @@
-import { feDirectionLabel, feZoneRefusal } from "../../lib/feZone";
+import { feDirectionLabel, feZoneRefusal } from "../../lib/scenario/feZone";
 import { t } from "../../lib/i18n";
 import { useEditorStore } from "../../store/editorStore";
 import { useGalaxyStore } from "../../store/galaxyStore";

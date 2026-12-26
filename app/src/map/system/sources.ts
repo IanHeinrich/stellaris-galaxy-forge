@@ -15,7 +15,7 @@ import type { SystemRadii } from "../../generated/SystemRadii";
 import { VANILLA_SYSTEM_RADII } from "../../generated/constants";
 import type { SystemRoll } from "../../generated/SystemRoll";
 import { documentCapabilities } from "../../lib/capabilities";
-import { ambientObjectsOf } from "../../lib/details/ambientObjects";
+import { ambientObjectsOf } from "../../lib/megastructures/ambientObjects";
 import { VANILLA_BODY_SCALES, type BodyScales } from "../../lib/details/discs";
 import type { BypassKinds } from "../../lib/details/icons";
 import type { GeometryAdapter } from "../../lib/details/orbitIntent";
@@ -23,7 +23,7 @@ import { geometryAdapterFor, NO_GEOMETRY } from "../../lib/details/geometryAdapt
 import { onTextChange, shownLocale } from "../../lib/i18n";
 import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
 import { nodeNameIn, stripped, templateKey, templateNameIn } from "../../lib/names";
-import { NO_OWNERSHIP, type Ownership } from "../../lib/ownership";
+import { NO_OWNERSHIP, type Ownership } from "../../lib/empires/ownership";
 import type { SceneLayerId } from "../../lib/visual/layerIds";
 import { shownRoll, useDetailsStore } from "../../store/detailsStore";
 import { useFileSessionStore } from "../../store/fileSessionStore";

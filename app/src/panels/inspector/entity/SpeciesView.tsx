@@ -7,7 +7,7 @@ import {
   lacksClimate,
   removeSpeciesTraitOp,
   traitNotes,
-} from "../../../lib/speciesTraits";
+} from "../../../lib/leaders/speciesTraits";
 import { useCountryLabel } from "../../../store/browserRows";
 import { openCountry } from "../../../store/commands";
 import type { SpeciesRead } from "../../../store/entityStore";

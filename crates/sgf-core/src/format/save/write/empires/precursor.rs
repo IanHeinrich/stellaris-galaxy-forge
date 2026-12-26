@@ -1,0 +1,322 @@
+//! `AddPrecursor` and `RemovePrecursor`: the start of a precursor's chain on an empire, as
+//! the precursor's intro event leaves it when a survey fires it. What the intro writes is
+//! read from the install by sgf-gamedata and reaches the op as its payload. What it places on
+//! the planet surveyed is written by [`super::precursor_planet`].
+
+use crate::Span;
+use crate::cst::Node;
+use crate::emit::scope::country_scope;
+use crate::emit::{Lines, inline, quoted};
+use crate::format::save::event_chains::chain_of;
+use crate::format::save::marks::PrecursorMarks;
+use crate::format::save::read::dates::today;
+use crate::format::save::read::planet_entry::named_planet;
+use crate::format::save::read::precursors::{Held, holding, precursor_taken, region_systems};
+use crate::format::save::write::empires::precursor_planet::{self as planet, OnPlanet};
+use crate::format::save::write::event_target::target_named;
+use crate::format::save::write::flags::{self, add_flags, drop_flags};
+use crate::format::save::write::place::{self, insert_key};
+use crate::keys;
+use crate::message::Message;
+use crate::ops::rules::{Form, check_text, named_country};
+use crate::ops::{
+    Edit, EventTargetOf, FlagHolder, OpError, ParseAt, Plan, PrecursorStart, PrecursorTaker,
+};
+use crate::session::Session;
+use crate::views::Capabilities;
+
+/// What an add or a removal is given.
+pub(crate) struct Precursor<'a> {
+    pub country: u32,
+    pub precursor: &'a str,
+    pub name: Option<&'a str>,
+    pub body: Option<u32>,
+    pub start: &'a PrecursorStart,
+}
+
+impl Precursor<'_> {
+    /// Whether `marks` are what an add of this precursor to this country set.
+    pub fn is_of(&self, marks: &PrecursorMarks) -> bool {
+        marks.country == self.country && marks.precursor == self.precursor
+    }
+
+    /// "the Vultaum precursor", or the key in place of a name the payload does not give.
+    fn shown(&self) -> Message {
+        Message::new("core.the_precursor").arg("name", self.name.unwrap_or(self.precursor))
+    }
+}
+
+/// The start of precursor `precursor`'s chain for save country `country`, as the precursor's intro
+/// leaves it when a survey fires it: each of `start.country_flags` on the country, dated the save's
+/// date, each of `start.global_flags` in the global flags, and for each of `start.event_chains` an
+/// `event_chain` record in the country's `events`, its scope the country alone. What `start.planet`
+/// places goes on planet `body`: the dig site as `AddDigSite` writes one, the deposit as
+/// `AddDeposit` does, the anomaly as `AddAnomaly` does, found by the country, `surveyed_by` naming
+/// the country with a site or an anomaly when the planet names nobody, so the game shows the site,
+/// the `prevent_anomaly` bit of `binary_flags`, and the flags on the planet, its system and the
+/// country, a flag named by a scope ending in that one's id, all dated the save's date. A country
+/// that holds other precursors keeps them, and is given this one beside them. One of
+/// `start.chosen_flags` on the country, a Lost Makers origin's choice of this precursor, lets it
+/// past the global flags, as the intro's trigger does; while any empire holds one, the global flags
+/// are the origin's and are not written.
+pub(crate) fn plan_add(plan: &mut Plan, s: &Session, p: &Precursor) -> Result<Message, OpError> {
+    let named = checked(s, p, "AddPrecursor")?;
+    if region_systems(s, p.precursor).next().is_none() {
+        return Err(OpError::NoPrecursorRegion(p.precursor.to_owned()));
+    }
+    let edit = plan.edit_country(&s.doc, p.country)?;
+    let held = Held::of(edit)?;
+    if let Some(mark) = held.first_of(&p.start.country_flags, &p.start.event_chains) {
+        return Err(OpError::unchanged(
+            mark.held()
+                .arg("precursor", p.precursor)
+                .arg("empire", named.clone()),
+        ));
+    }
+    let reserved = held
+        .flags
+        .iter()
+        .any(|flag| p.start.chosen_flags.contains(flag));
+    if let Some(holder) = precursor_taken(s, p.start).filter(|_| !reserved) {
+        let refusal = match holder {
+            PrecursorTaker::Given(country) => Message::new("errors.op.precursor_taken.given")
+                .arg("empire", named_country(&s.graph, country)),
+            PrecursorTaker::Reserved(country) => Message::new("errors.op.precursor_taken.reserved")
+                .arg("empire", named_country(&s.graph, country)),
+            PrecursorTaker::Unknown => Message::new("errors.op.precursor_taken.unknown"),
+        };
+        return Err(OpError::PrecursorTaken {
+            holder,
+            refusal: refusal.arg("precursor", p.shown()),
+        });
+    }
+    let on = match p.body {
+        Some(body) => Some(OnPlanet::open(s, p, body)?),
+        None if !p.start.planet.is_empty() => {
+            return Err(OpError::PrecursorNeedsPlanet(p.precursor.to_owned()));
+        }
+        None => None,
+    };
+    if let Some(on) = &on {
+        planet::check_free(plan, s, on)?;
+    }
+    let scoped = on.as_ref().map(OnPlanet::country_flags).unwrap_or_default();
+    let date = today(&s.doc)?.hours().to_string();
+    let edit = plan.edit_country(&s.doc, p.country)?;
+    let dated: Vec<(&str, String)> = p
+        .start
+        .country_flags
+        .iter()
+        .chain(&scoped)
+        .map(|flag| (flag.as_str(), date.clone()))
+        .collect();
+    add_flags(edit, &dated, &place::country::FLAGS)?;
+    for chain in &p.start.event_chains {
+        write_chain(edit, p.country, chain)?;
+    }
+    // A global an origin's choice set stays the origin's.
+    let origins = reserved_anywhere(s, p.start);
+    let fresh =
+        p.start.global_flags.iter().filter(|name| {
+            !origins && !s.graph.global_flags.iter().any(|held| &held.name == *name)
+        });
+    for name in fresh {
+        flags::plan_add(plan, s, FlagHolder::Galaxy, name)?;
+    }
+    let Some(on) = on else {
+        return Ok(Message::new("ops.added_precursor")
+            .arg("precursor", p.shown())
+            .arg("empire", named));
+    };
+    let date = date
+        .parse()
+        .map_err(|_| OpError::parse(ParseAt::Meta, 0, "the date is past the flags' range"))?;
+    planet::place(plan, s, p, &on, date)?;
+    Ok(Message::new("ops.added_precursor_on")
+        .arg("precursor", p.shown())
+        .arg("empire", named)
+        .arg("planet", named_planet(s, on.body)?))
+}
+
+/// What `AddPrecursor` writes, taken out: the start's country flags and global flags, the country's
+/// `event_chain` records of its chains, and what `start.planet` placed on planet `body`, or on the
+/// one [`planet::find`] finds when `body` is omitted: the site, a deposit of the type, the anomaly,
+/// and the flags. Refused once the chain has gone on
+/// (`OpError::PrecursorProgressed`): a counter of one of those records above 0, one of the chains
+/// or `start.progress_chains` begun or completed, one of `start.progress_flags` on the country, the
+/// dig site gone, dug, or past its first stage or clue, or the anomaly gone. The start's global
+/// flags stay while an empire holds one of `start.chosen_flags`.
+pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, p: &Precursor) -> Result<Message, OpError> {
+    let named = checked(s, p, "RemovePrecursor")?;
+    let edit = plan.edit_country(&s.doc, p.country)?;
+    let held = Held::of(edit)?;
+    if held
+        .first_of(&p.start.country_flags, &p.start.event_chains)
+        .is_none()
+    {
+        return Err(OpError::unchanged(
+            Message::new("errors.unchanged.precursor_not_held")
+                .arg("precursor", p.precursor)
+                .arg("empire", named.clone()),
+        ));
+    }
+    let progressed = |progress| OpError::PrecursorProgressed {
+        country: p.country,
+        name: named.clone(),
+        progress,
+    };
+    if let Some(progress) = held.progress(p.start) {
+        return Err(progressed(progress));
+    }
+    let on = match (p.body, p.start.planet.is_empty()) {
+        (_, true) => None,
+        (Some(body), false) => Some(OnPlanet::started(s, p, body)?),
+        (None, false) => {
+            let found = found_anomalies(edit)?;
+            Some(OnPlanet::started(
+                s,
+                p,
+                planet::find(s, p, &named, &found)?,
+            )?)
+        }
+    };
+    if let Some(on) = &on
+        && let Some(progress) = planet::progress(s, p, on)?
+    {
+        return Err(progressed(progress));
+    }
+    let scoped = on.as_ref().map(OnPlanet::country_flags).unwrap_or_default();
+    let ours = |flag: &str| {
+        p.start
+            .country_flags
+            .iter()
+            .chain(&scoped)
+            .any(|f| f == flag)
+    };
+    let edit = plan.edit_country(&s.doc, p.country)?;
+    let records: Vec<Span> = edit
+        .entity()?
+        .find(keys::EVENTS, &edit.buf)
+        .into_iter()
+        .flat_map(Node::children)
+        .filter(|record| {
+            chain_of(record, &edit.buf).is_some_and(|c| p.start.event_chains.contains(&c))
+        })
+        .map(Node::span)
+        .collect();
+    drop_flags(edit, ours)?;
+    for record in records {
+        edit.bytes().remove_statement(record);
+    }
+    if !reserved_anywhere(s, p.start) {
+        let held = s.graph.global_flags.iter();
+        for flag in held.filter(|held| p.start.global_flags.contains(&held.name)) {
+            flags::plan_remove(plan, s, FlagHolder::Galaxy, &flag.name)?;
+        }
+    }
+    let Some(on) = on else {
+        return Ok(Message::new("ops.removed_precursor")
+            .arg("precursor", p.shown())
+            .arg("empire", named));
+    };
+    planet::take(plan, s, p, &on)?;
+    Ok(Message::new("ops.removed_precursor_on")
+        .arg("precursor", p.shown())
+        .arg("empire", named)
+        .arg("planet", named_planet(s, on.body)?))
+}
+
+/// Whether an empire's origin chose the precursor of `start`: its global flags are then
+/// the origin's, set at the start of the game.
+fn reserved_anywhere(s: &Session, start: &PrecursorStart) -> bool {
+    holding(s, &start.chosen_flags).is_some()
+}
+
+/// The planets the country lists in its `events.anomalies`.
+fn found_anomalies(edit: &Edit) -> Result<Vec<u32>, OpError> {
+    let entity = edit.entity()?;
+    let list = entity
+        .find(keys::EVENTS, &edit.buf)
+        .and_then(|events| events.find(keys::ANOMALIES, &edit.buf));
+    Ok(list
+        .into_iter()
+        .flat_map(Node::children)
+        .filter_map(|id| id.scalar_str(&edit.buf)?.parse().ok())
+        .collect())
+}
+
+/// What a description calls the country, once the document is known to take the op, the
+/// country to exist and every name to read as one key; a `body` is refused for a start that
+/// places nothing on a planet.
+fn checked(s: &Session, p: &Precursor, op: &'static str) -> Result<Message, OpError> {
+    let caps = Capabilities::of(&s.doc);
+    if !caps.precursors || !caps.flags.country {
+        return Err(OpError::Unsupported {
+            op: Message::text(op),
+            kind: s.doc.kind(),
+        });
+    }
+    if p.body.is_some() && p.start.planet.is_empty() {
+        return Err(OpError::PrecursorPlacesNothing(p.precursor.to_owned()));
+    }
+    check_text("errors.what.precursor", p.precursor, Form::Bare)?;
+    let start = p.start;
+    let names = [
+        &start.country_flags,
+        &start.global_flags,
+        &start.progress_flags,
+        &start.chosen_flags,
+    ];
+    let placed = start.planet.flags.iter().map(|flag| &flag.name);
+    for name in names.into_iter().flatten().chain(placed) {
+        check_text("errors.what.flag", name, Form::Bare)?;
+    }
+    let chains = [&start.event_chains, &start.progress_chains];
+    for chain in chains.into_iter().flatten() {
+        check_text("errors.what.event_chain", chain, Form::Bare)?;
+    }
+    target_named(s, EventTargetOf::Country { country: p.country })
+}
+
+/// Write an `event_chain` record of `chain` in the country's `events`, after the last it
+/// holds, or where the game writes the first.
+fn write_chain(edit: &mut Edit, country: u32, chain: &str) -> Result<(), OpError> {
+    let text = |indent: &[u8]| inline(indent, &chain_record(indent, country, chain));
+    let last = events(edit)?
+        .find_all(keys::EVENT_CHAIN, &edit.buf)
+        .last()
+        .map(Node::span);
+    match last {
+        Some(last) => {
+            let text = text(&edit.indent(last.start));
+            edit.bytes().insert_after(last.end, &text);
+            Ok(())
+        }
+        None => insert_key(edit, &[keys::EVENTS], &place::country::EVENT_CHAIN, text),
+    }
+}
+
+/// The country's `events` block.
+fn events(edit: &Edit) -> Result<Node, OpError> {
+    let entity = edit.entity()?;
+    let events = entity
+        .find(keys::EVENTS, &edit.buf)
+        .ok_or_else(|| edit.parse_error(entity.span().start, "the country has no events"))?;
+    if events.scalar_span().is_some() {
+        return Err(edit.parse_error(events.span().start, "events is not a block"));
+    }
+    Ok(events.clone())
+}
+
+/// The record of `chain` begun for `country`, as the game writes one whose scope is the
+/// country alone, indented with `indent` and ending its line.
+fn chain_record(indent: &[u8], country: u32, chain: &str) -> Vec<u8> {
+    let mut w = Lines::new(indent);
+    w.open(0, keys::EVENT_CHAIN);
+    w.pair(1, keys::EVENT_CHAIN, &quoted(chain));
+    w.open(1, keys::SCOPE);
+    country_scope(&mut w, 2, country, chain);
+    w.close(1);
+    w.close(0);
+    w.into_bytes()
+}

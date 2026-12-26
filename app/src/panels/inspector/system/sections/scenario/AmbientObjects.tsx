@@ -6,7 +6,7 @@ import {
   editableId,
   NO_AMBIENT_OBJECTS,
   originMark,
-} from "../../../../../lib/details/placedRows";
+} from "../../../../../lib/megastructures/placedRows";
 import { keyWords } from "../../../../../lib/text";
 import { useFileSessionStore } from "../../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";

@@ -1,6 +1,6 @@
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SystemNode } from "../../generated/SystemNode";
-import { linkSegment, takesCustomLinks } from "../../lib/feLinks";
+import { linkSegment, takesCustomLinks } from "../../lib/scenario/feLinks";
 import { distToSegmentSq } from "../../lib/geometry/geometry";
 import { pairKey, pairOf } from "../../lib/geometry/pairs";
 import type { Pt } from "../../lib/geometry/pt";

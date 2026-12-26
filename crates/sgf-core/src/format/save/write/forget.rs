@@ -5,14 +5,15 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::entity::views::EntityKind;
 use crate::format::save::marks::Namesake;
-use crate::format::save::write::fleets::parked;
-use crate::format::save::write::move_fleet::leave_orbit;
-use crate::format::save::write::orbital_lines::remove_lines;
+use crate::format::save::write::bodies::anomaly;
+use crate::format::save::write::bodies::orbital_lines::remove_lines;
+use crate::format::save::write::empires::{named_flags, precursor_marks, surveys};
+use crate::format::save::write::event_target;
+use crate::format::save::write::fleets::move_fleet::leave_orbit;
+use crate::format::save::write::fleets::standing_fleets::parked;
+use crate::format::save::write::megastructures::add_habitat;
 use crate::format::save::write::shared::{FreedDeposits, rewritten_countries};
 use crate::format::save::write::table_rows::Gone;
-use crate::format::save::write::{
-    add_habitat, anomaly, event_target, named_flags, precursor_marks, surveys,
-};
 use crate::format::save::{dig_sites, planet_entity};
 use crate::keys;
 use crate::ops::{OpError, Plan, Subject};

@@ -5,8 +5,8 @@ use sgf_core::views::{EditResult, SgfError};
 use sgf_gamedata::naming;
 use tauri::{AppHandle, Manager, Runtime};
 
-use super::with_open_mut;
-use crate::state::GameDataState;
+use super::{applied, with_open_mut};
+use crate::state::game_data::GameDataState;
 
 /// Add a nebula at (`x`, `y`) with `radius` as one `AddNebula`, named from `seed` as
 /// [`naming::nebula_name`] names it.
@@ -21,13 +21,15 @@ pub async fn add_nebula<R: Runtime>(
     let gd = app.state::<GameDataState>().loaded();
     with_open_mut(app, move |mut session| {
         let name = naming::nebula_name(&session, gd.as_deref(), seed);
-        let result = session.apply(Op::AddNebula {
-            x,
-            y,
-            radius,
-            name: Some(name),
-        })?;
-        Ok(session.edit_result(result))
+        applied(
+            &mut session,
+            Op::AddNebula {
+                x,
+                y,
+                radius,
+                name: Some(name),
+            },
+        )
     })
     .await
 }

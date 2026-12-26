@@ -5,7 +5,7 @@ import {
   removeCivilisationOp,
   removeCivilisationQuestion,
   type CivilisationLeaves,
-} from "../lib/details/preFtl";
+} from "../lib/empires/preFtl";
 import { msg, t } from "../lib/i18n";
 import { oneStep } from "../lib/systemsBatch";
 import { confirmDeletion } from "./confirmDeletion";

@@ -20,7 +20,7 @@ import {
   PREPARE_TITLE,
   PRESET_ANSWERS,
   REROLL_HINT,
-} from "../../../lib/prepareCopy";
+} from "../../../lib/scenario/prepareCopy";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";

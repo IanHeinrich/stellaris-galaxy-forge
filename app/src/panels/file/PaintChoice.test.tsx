@@ -5,7 +5,7 @@ import { stubPrefs } from "../../test/prefs";
 
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import { PAINT_CHECK, PAINT_CHOICE_WHY, PAINT_UNTICKED } from "../../lib/paintCopy";
+import { PAINT_CHECK, PAINT_CHOICE_WHY, PAINT_UNTICKED } from "../../lib/scenario/paintCopy";
 import { usePaintModStore } from "../../store/paintModStore";
 import { paintModView } from "../../test/builders";
 import { elements, shown } from "../../test/elements";

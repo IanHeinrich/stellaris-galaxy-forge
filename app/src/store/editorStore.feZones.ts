@@ -3,7 +3,7 @@ import * as ipc from "../api/ipc";
 import { t, type MessageKey } from "../lib/i18n";
 import type { FeZone } from "../generated/FeZone";
 import type { SystemNode } from "../generated/SystemNode";
-import { linkedAnchors, linkedTo, linkRefusal, unlinkRefusal } from "../lib/feLinks";
+import { linkedAnchors, linkedTo, linkRefusal, unlinkRefusal } from "../lib/scenario/feLinks";
 import {
   feZoneBlocked,
   feZoneCentre,
@@ -12,7 +12,7 @@ import {
   newFeZone,
   NO_FREE_DIRECTION,
   snapFeZone,
-} from "../lib/feZone";
+} from "../lib/scenario/feZone";
 import { feZoneOps } from "../lib/systemsBatch";
 import { nearestSystem, refuseOr, systems, type RunEdit } from "./editorEdits";
 import type { EditorState } from "./editorStore";

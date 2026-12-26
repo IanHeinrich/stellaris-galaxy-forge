@@ -3,9 +3,12 @@
  * opens the new object's page once the edit lands.
  */
 import { create } from "zustand";
-import { ambientObjectName, AMBIENT_OBJECTS_NEED_GAME_DATA } from "../lib/ambientObjectAdd";
+import {
+  ambientObjectName,
+  AMBIENT_OBJECTS_NEED_GAME_DATA,
+} from "../lib/megastructures/ambientObjectAdd";
 import { t } from "../lib/i18n";
-import { aboutMainStar, mainStarPoint } from "../lib/details/ambientObjects";
+import { aboutMainStar, mainStarPoint } from "../lib/megastructures/ambientObjects";
 import { useEditorStore } from "./editorStore";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";

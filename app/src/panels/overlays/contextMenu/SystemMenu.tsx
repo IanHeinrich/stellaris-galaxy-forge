@@ -1,8 +1,8 @@
 import { documentCapabilities } from "../../../lib/capabilities";
 import { DELETE_SYSTEM } from "../../../lib/details/systemRemoval";
-import { linkToZoneLabel } from "../../../lib/feLinks";
-import { addFeZoneRefusal } from "../../../lib/feZone";
-import { clanOf, REMOVE_CLAN_HINT } from "../../../lib/marauder";
+import { linkToZoneLabel } from "../../../lib/scenario/feLinks";
+import { addFeZoneRefusal } from "../../../lib/scenario/feZone";
+import { clanOf, REMOVE_CLAN_HINT } from "../../../lib/scenario/marauder";
 import { useSystemNames } from "../../../store/browserRows";
 import { deletableSystems, useEditorStore } from "../../../store/editorStore";
 import { useCanEdit, useFileSessionStore, usePaintLayer } from "../../../store/fileSessionStore";

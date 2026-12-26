@@ -11,7 +11,7 @@ use sgf_gamedata::install::{discovery, scenarios};
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{blocking, io_error};
-use crate::state::GameDataState;
+use crate::state::game_data::GameDataState;
 
 /// The save directory of the user folder `user_dir`, or of the one the loaded game data read,
 /// else of the one the launcher settings of the install (`install_path`, else discovered)

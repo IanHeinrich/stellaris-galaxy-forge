@@ -14,13 +14,21 @@ concept or the screen it serves.
 - `lib/i18n/`: the app's text in the language shown, read with `t()` from
   `locales/`, and the language table. A component reads it through `useT()`
   from `store/languageStore`.
+- `lib/scenario/`: what a scenario adds to the map: fallen empire zones and
+  their links, marauder clans, bypasses, spawn weights, Paint a Galaxy, and
+  preparing a new game.
+- `lib/megastructures/`: what the Add megastructure and Add ambient object
+  dialogs offer and say, and moving and removing what is built in a system.
+- `lib/empires/`: countries, who owns a system, their flags, government, stored
+  resources and precursors.
+- `lib/leaders/`: leaders, their traits and species traits.
 - `lib/initializer/`: how the game's initializers group, search and read.
 - `lib/details/`: one system's and one body's detail, the system view's
   layout, and the pickers and edit adapters a body's page uses.
 - `lib/visual/`: how things look, shared by the map and the panels: colours,
   fonts, textures, layer ids and badge styles.
-- The root: one module per game concept (`feZone`, `marauder`, `wormholes`,
-  `height` and the rest), the sentences each screen uses (`*Copy`), and the
+- The root: one module per game concept (`wormholes`, `height`,
+  `lgate` and the rest), the sentences each screen uses (`*Copy`), and the
   editor's own vocabulary (`tools`, `keys`, `capabilities`, `documentKinds`).
 
 A rule the core owns as well, such as the L-Cluster circle, the spawn buffer

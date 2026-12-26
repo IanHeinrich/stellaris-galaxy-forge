@@ -12,7 +12,7 @@ import {
   seatSummary,
   weightedDescription,
   weightedScript,
-} from "../../../../../lib/paint";
+} from "../../../../../lib/scenario/paint";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../../store/galaxyStore";

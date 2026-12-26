@@ -3,9 +3,11 @@
 pub mod bug_report;
 pub mod commands;
 pub mod editors;
+pub mod events;
 pub mod game;
 pub mod known_problems;
 pub mod link;
+pub mod links;
 pub mod log;
 pub mod shared_folder;
 pub mod state;
@@ -20,13 +22,13 @@ use tauri::{AppHandle, Builder, Env, Manager, RunEvent, Runtime};
 pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
     builder
         .manage(log::Log::default())
-        .manage(state::AppState::default())
-        .manage(state::GameDataState::default())
-        .manage(state::BackupRecords::default())
-        .manage(state::TextureState(Textures::new(None)))
+        .manage(state::document::AppState::default())
+        .manage(state::game_data::GameDataState::default())
+        .manage(state::backups::BackupRecords::default())
+        .manage(state::game_data::TextureState(Textures::new(None)))
         .manage(watch::WatchState::default())
         .manage(watch::document::DocumentWatchState::default())
-        .manage(state::UpdateState::default())
+        .manage(commands::UpdateState::default())
         .manage(known_problems::KnownProblemsState::default())
         .manage(bug_report::BugReportState::default())
         .manage(link::LinkState::default())
@@ -256,7 +258,7 @@ pub fn run() {
         bug_reports.copy_to(dir.join("bug-report"));
     }
     if let Ok(dir) = app.path().app_local_data_dir() {
-        app.state::<state::BackupRecords>()
+        app.state::<state::backups::BackupRecords>()
             .keep_in(dir.join("backup-records.json"));
     }
     if let Some(link) = link {
@@ -285,6 +287,6 @@ pub fn run() {
 /// What the app does last, whether it exits or an installer ends it. Returns whether this run had
 /// crashed, for [`log::Log::reopen`] when it goes on after all.
 pub fn closing<R: Runtime>(app: &AppHandle<R>) -> bool {
-    app.state::<state::BackupRecords>().flushed();
+    app.state::<state::backups::BackupRecords>().flushed();
     app.state::<log::Log>().close()
 }

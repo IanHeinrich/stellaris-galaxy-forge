@@ -9,8 +9,6 @@ use crate::document::Document;
 use crate::emit::inline;
 use crate::format::save::alloc::{self, Slot, SlotTable};
 use crate::format::save::lists_planet_megastructures;
-use crate::format::save::read_spec::written_angle;
-use crate::format::save::write::bodies::Stored;
 use crate::format::save::write::flags::add_flags;
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place::{self, insert_key};
@@ -18,10 +16,8 @@ use crate::keys;
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Edit, Emitted, OpError, Plan, Subject};
 use crate::overlay::Anchor;
-use crate::projections::geometry::{Body, drawn_radius};
 use crate::projections::read;
 use crate::scan::Value;
-use crate::views::OrbitPlacement;
 
 /// The deposits an op added earlier that this one takes out, whichever writer finds them, their
 /// slots settled together.
@@ -219,16 +215,4 @@ pub(crate) fn unname_rows(
     }
     unlist(edit, keys::MEGASTRUCTURES, ids, Emptied::Drop)?;
     Ok(())
-}
-
-/// Where `body` stands about the point a spec with `moon_of` places it from.
-pub(crate) fn placement(stored: &[Stored], body: &Body, moon_of: Option<u32>) -> OrbitPlacement {
-    let centre = moon_of
-        .and_then(|parent| stored.iter().find(|b| b.body.id == parent))
-        .map_or((0.0, 0.0), |parent| parent.body.at);
-    let radius = drawn_radius(body.at, centre, Some(body.orbit));
-    OrbitPlacement {
-        radius,
-        angle: written_angle(centre, body.at, radius),
-    }
 }

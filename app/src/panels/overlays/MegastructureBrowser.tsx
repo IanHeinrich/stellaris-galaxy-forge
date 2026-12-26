@@ -6,18 +6,23 @@ import {
   resourceLabel,
   type ResourceRow,
 } from "../../lib/details/resources";
-import { entryHeading, NO_MODEL, NO_MODEL_NOTE, stageLine } from "../../lib/megastructureCopy";
 import {
-  entryStages,
+  entryHeading,
+  NO_MODEL,
+  NO_MODEL_NOTE,
+  stageLine,
+} from "../../lib/megastructures/megastructureCopy";
+import {
   type MegastructureChain,
   type MegastructureEntry,
   type MegastructureStage,
-} from "../../lib/megastructurePicks";
+} from "../../lib/megastructures/megastructurePicks";
+import { entryStages } from "../../lib/megastructures/megastructureStagePick";
 import {
   hasModel,
   megastructureThumbKeys,
   type MegastructurePreview,
-} from "../../lib/megastructurePreview";
+} from "../../lib/megastructures/megastructurePreview";
 import { useT } from "../../store/languageStore";
 import { columnsOf, groupedGridStep } from "../gridKeys";
 import { ENTER } from "../keys";

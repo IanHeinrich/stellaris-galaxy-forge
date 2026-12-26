@@ -6,7 +6,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::entity::facts::planet::is_star_class;
-use crate::format::scenario::{FeLinkFlags, FeZone, MarauderRole};
+use crate::format::scenario::FeZone;
+use crate::projections::galaxy::marauder::MarauderRole;
 use crate::projections::galaxy::{SpawnModifier, SpawnScript, display_template};
 use crate::projections::name::NameTemplate;
 use crate::views::Flag;
@@ -66,6 +67,17 @@ pub(super) fn mark_stale(systems: &mut HashMap<u32, SystemNode>, ids: &[u32]) {
             }
         }
     }
+}
+
+/// One system's custom connection flags, exactly as the file has them: whether it takes
+/// custom connections for the zone it anchors, the id it takes them under, and the ids
+/// it links to, ascending.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct FeLinkFlags {
+    pub custom: bool,
+    pub id: Option<u8>,
+    pub to: Vec<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]

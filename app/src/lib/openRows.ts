@@ -12,7 +12,7 @@ import type { OpenMode } from "../store/fileSessionStore";
 import type { RecentDoc } from "../store/recentsStore";
 import { msg, t, type MessageKey, type MessageRef } from "./i18n";
 import { displayName, readableKey, type Names } from "./names";
-import { scenarioForPaint } from "./paint";
+import { scenarioForPaint } from "./scenario/paint";
 import { fileName, joinPath, normalise, samePath } from "./paths";
 import { versionShort } from "./version";
 

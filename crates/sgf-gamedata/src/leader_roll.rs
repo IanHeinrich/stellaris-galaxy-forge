@@ -2,9 +2,10 @@
 //! first trait. What the game's modifiers add to a leader's age or level is not in the save.
 
 use sgf_core::entity::{EntityError, get_new_leader_origin};
+use sgf_core::ops::NewLeader;
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{LeaderBackground, NewLeader, NewLeaderOrigin, OriginPops};
+use sgf_core::views::leader_roster::{LeaderBackground, NewLeaderOrigin, OriginPops};
 use sgf_core::views::leaders::LeaderView;
 
 use crate::GameData;

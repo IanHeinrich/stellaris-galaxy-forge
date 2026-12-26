@@ -2,7 +2,11 @@ import * as ipc from "../api/ipc";
 import { followModelPrewarm } from "./modelPrewarm";
 import { t } from "../lib/i18n";
 import { detailNameKeys } from "../lib/details/labels";
-import { placedObjectRows, placedRuinRows, renumberedPlaced } from "../lib/details/placedRows";
+import {
+  placedObjectRows,
+  placedRuinRows,
+  renumberedPlaced,
+} from "../lib/megastructures/placedRows";
 import { SOURCES, groupState, sectionIdsOf, splitsBySource } from "../lib/visual/layerGroups";
 import { documentCapabilities } from "../lib/capabilities";
 import type { GalaxyLayerId } from "../lib/visual/layerIds";

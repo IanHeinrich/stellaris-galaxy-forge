@@ -15,6 +15,7 @@ mod op;
 mod payload;
 mod plan;
 mod planet_class;
+mod reach;
 pub mod rules;
 pub mod switches;
 mod values;
@@ -27,20 +28,18 @@ use crate::overlay::Anchor;
 use crate::projections::galaxy::{GalaxyGraph, Lane};
 use crate::session::Session;
 
+pub use crate::format::save::read::initializer_counter::initializer_counts;
+pub use crate::format::save::read::name_pool::{free_nebula_names, free_star_names};
+pub use crate::format::save::read::precursors::{
+    PrecursorPlanetRefusal, RegionPlanet, holds_precursor, precursor_taken, region_planets,
+};
 pub use crate::format::save::system_spec::{
     BeltSpec, BodyKind, BodySpec, PrimaryName, SpecAnomaly, SpecBody, SpecDigSite, SpecEventTarget,
     SpecMegastructure, SpecMegastructurePlace, SpecStar, SpecTarget, SystemAdd, SystemExtras,
     SystemSpec,
 };
-pub use crate::format::save::write::add_systems::BULK_ADD_CAP;
+pub use crate::format::save::write::bodies::planet_class::colony_loss;
 pub use crate::format::save::write::game_tables::SPAWN_BUFFER;
-pub use crate::format::save::write::initializer_counter::initializer_counts;
-pub use crate::format::save::write::name_pool::{free_nebula_names, free_star_names};
-pub use crate::format::save::write::planet_class::colony_loss;
-pub use crate::format::save::write::precursor::{holds_precursor, precursor_taken};
-pub use crate::format::save::write::precursor_planet::{
-    PrecursorPlanetRefusal, RegionPlanet, region_planets,
-};
 pub use crate::projections::geometry::{
     BELT_SCATTER, MOON_RING_FIRST, MOON_RING_STEP, OVERLAP_TOLERANCE, STORED_ORBIT_SLACK,
     SystemRadii,
@@ -51,10 +50,12 @@ pub use error::{
     AddedKind, MegastructureEdit, MegastructureRefusal, OpError, ParseAt, PrecursorTaker,
     RefusedStructure, RingPart, StarEdit,
 };
-pub use op::{DetailsReach, Kinds, Op, OpReach};
+pub use op::Op;
 pub use payload::*;
 pub(crate) use plan::{Emitted, Plan, anchors};
 pub use planet_class::*;
+pub use reach::{DetailsReach, Kinds, OpReach};
+pub use rules::systems::BULK_ADD_CAP;
 use values::Slots;
 pub(crate) use values::{Recorded, Replaced, Values};
 

@@ -4,9 +4,9 @@
 use std::collections::BTreeSet;
 
 use sgf_core::entity::get_target_species;
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewParagon, Op};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{NewParagon, ParagonSpecies};
+use sgf_core::views::leader_roster::ParagonSpecies;
 use sgf_gamedata::paragons::{ParagonChoice, ParagonOffer, ParagonRefusal, ParagonState};
 use sgf_gamedata::{Diagnostic, GameData};
 

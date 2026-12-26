@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
 
 import { polar } from "../../lib/details/orbits";
-import { mainStarPoint } from "../../lib/details/ambientObjects";
+import { mainStarPoint } from "../../lib/megastructures/ambientObjects";
 import {
   fleetSummary,
   megastructureSummary,

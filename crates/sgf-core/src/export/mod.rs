@@ -29,11 +29,11 @@ pub use crate::format::scenario::emit::{
 };
 use crate::format::scenario::header_counts::SeatCounts;
 use crate::format::scenario::index::{self as scenario, SCENARIO_X_SIGN, SCENARIO_Y_SIGN};
-use crate::format::scenario::marauder::{self, MarauderRole};
 use crate::format::scenario::provenance;
 use crate::format::scenario::{HOME_SYSTEM_EFFECT, is_seat_initializer};
 use crate::keys::scenario as keys;
 use crate::ops::rules::check_name;
+use crate::projections::galaxy::marauder::{self, MarauderRole};
 use crate::projections::galaxy::{Galaxy, GalaxyGraph, ProjectionError};
 use crate::projections::name::NameTemplate;
 use crate::search::NameResolver;

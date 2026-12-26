@@ -1,5 +1,5 @@
 import type { CountryNode } from "../../../generated/CountryNode";
-import { AGES_NEED_GAME_DATA } from "../../../lib/details/preFtl";
+import { AGES_NEED_GAME_DATA } from "../../../lib/empires/preFtl";
 import { readableKey, templateName } from "../../../lib/names";
 import { useCanEdit } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";

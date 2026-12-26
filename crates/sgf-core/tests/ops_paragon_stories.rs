@@ -2,9 +2,9 @@
 //! hire sets beside it, and what becomes of both when the leader is moved or dismissed.
 
 use sgf_core::entity::{EntityKind, event_story, get_leaders, story_can_start};
-use sgf_core::ops::Op;
+use sgf_core::ops::{NewParagon, Op};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{NewParagon, ParagonStory, PendingEvent};
+use sgf_core::views::leader_roster::{ParagonStory, PendingEvent};
 
 use crate::common;
 use crate::ops_paragon::{ADDED, add, step};

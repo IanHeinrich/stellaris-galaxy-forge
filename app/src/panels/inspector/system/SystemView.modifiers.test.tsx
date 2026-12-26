@@ -6,7 +6,7 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import type { EffectModifier } from "../../../generated/EffectModifier";
 import { documentCapabilities } from "../../../lib/capabilities";
-import { NO_SYSTEM_MODIFIERS, ORIGIN_MARK_TEXT } from "../../../lib/details/placedRows";
+import { NO_SYSTEM_MODIFIERS, ORIGIN_MARK_TEXT } from "../../../lib/megastructures/placedRows";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";

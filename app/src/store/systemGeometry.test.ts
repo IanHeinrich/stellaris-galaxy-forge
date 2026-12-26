@@ -19,7 +19,7 @@ import {
   structureSpawn,
 } from "../test/builders";
 import { systemSpawn } from "../test/spawn";
-import { MEGASTRUCTURE_FIXED } from "../lib/details/megastructureMoves";
+import { MEGASTRUCTURE_FIXED } from "../lib/megastructures/megastructureMoves";
 import { SCENARIO_CAPABILITIES } from "../lib/capabilities";
 import { editResult, orbitClasses } from "./fixture";
 import { useGameDataStore } from "./gameDataStore";

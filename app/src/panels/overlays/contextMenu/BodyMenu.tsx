@@ -2,7 +2,7 @@ import { ADD_MOON_LABEL, takesMoons } from "../../../lib/addBody";
 import { lockedToName } from "../../../lib/details/orbitIntent";
 import { nextMoonRing, orbitParent } from "../../../lib/details/orbitReach";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
-import { isRingSegment } from "../../../lib/details/ringWorldRemoval";
+import { isRingSegment } from "../../../lib/megastructures/ringWorldRemoval";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { isStar } from "../../../lib/details/starBody";
 import { backToGalaxy } from "../../../store/commands";

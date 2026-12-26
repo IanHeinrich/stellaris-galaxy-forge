@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { SystemNode } from "../../../generated/SystemNode";
-import { regionIndex } from "../../../lib/precursors";
+import { regionIndex } from "../../../lib/empires/precursors";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { EditNote } from "../../EditField";
 import { useHiddenContentLines } from "./flagLists";

@@ -7,7 +7,7 @@ vi.mock("zustand", () => import("../../../test/zustandSnapshot"));
 
 import type { StarbaseSummary } from "../../../generated/StarbaseSummary";
 import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
-import { NO_MEGASTRUCTURES } from "../../../lib/details/placedRows";
+import { NO_MEGASTRUCTURES } from "../../../lib/megastructures/placedRows";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
 import { useFileSessionStore } from "../../../store/fileSessionStore";

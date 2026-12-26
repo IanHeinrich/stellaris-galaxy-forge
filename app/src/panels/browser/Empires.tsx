@@ -4,7 +4,7 @@ import type { Territory } from "../../generated/Territory";
 import { t } from "../../lib/i18n";
 import { empireGroups, specialSystemOfCountry } from "../../lib/browserRows";
 import { empireFlagKey } from "../../lib/details/fleets";
-import { ASSUMED_CLAIM_TITLE, systemsOf, type Ownership } from "../../lib/ownership";
+import { ASSUMED_CLAIM_TITLE, systemsOf, type Ownership } from "../../lib/empires/ownership";
 import { toCss } from "../../lib/visual/color";
 import { ownerColor } from "../../lib/visual/ownerColors";
 import { rowLookups, type EmpireRow } from "../../store/browserRows";

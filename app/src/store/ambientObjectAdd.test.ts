@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AMBIENT_OBJECTS_NEED_GAME_DATA } from "../lib/ambientObjectAdd";
+import { AMBIENT_OBJECTS_NEED_GAME_DATA } from "../lib/megastructures/ambientObjectAdd";
 import { t } from "../lib/i18n";
-import { mainStarPoint } from "../lib/details/ambientObjects";
+import { mainStarPoint } from "../lib/megastructures/ambientObjects";
 import { ambientObjectView, offCentreMainStar } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
 import { inSystem } from "../test/session";

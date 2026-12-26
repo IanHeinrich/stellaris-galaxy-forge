@@ -1,6 +1,6 @@
 import type { CapabilityFlag } from "../../lib/capabilities";
-import { placedAmbientObject } from "../../lib/details/ambientObjects";
-import { editableId, megastructurePageNeeds, originOf } from "../../lib/details/placedRows";
+import { placedAmbientObject } from "../../lib/megastructures/ambientObjects";
+import { editableId, megastructurePageNeeds, originOf } from "../../lib/megastructures/placedRows";
 import { capabilityFor } from "../../lib/entities";
 import type { Pt } from "../../lib/geometry/pt";
 import {

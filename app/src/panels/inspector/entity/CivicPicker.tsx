@@ -5,7 +5,7 @@ import {
   civicPickSections,
   type CivicChip,
   type CivicPickRow,
-} from "../../../lib/government";
+} from "../../../lib/empires/government";
 import { t } from "../../../lib/i18n";
 import { useCivicPickerStore } from "../../../store/civicPickerStore";
 import type { GovernmentTarget } from "../../../store/governmentPicker";

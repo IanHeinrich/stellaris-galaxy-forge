@@ -24,7 +24,8 @@ use super::{
     require, timed, with_open, with_open_mut, with_open_without_edits, with_session,
 };
 use crate::log;
-use crate::state::{BackupRecords, GameDataState};
+use crate::state::backups::BackupRecords;
+use crate::state::game_data::GameDataState;
 use crate::views::DocumentChanged;
 use crate::watch::document as watched;
 

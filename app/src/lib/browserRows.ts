@@ -9,8 +9,8 @@ import {
   isMarauder,
   territoryKind,
   type CountryTypes,
-} from "./countryKinds";
-import { supersededCountry, systemsOf, type Ownership } from "./ownership";
+} from "./empires/countryKinds";
+import { supersededCountry, systemsOf, type Ownership } from "./empires/ownership";
 import { kindLabel, POINT_KINDS, pointLabel, type PointKind } from "./special";
 import { msg, t, type MessageKey } from "./i18n";
 import { listed, titleCase } from "./text";

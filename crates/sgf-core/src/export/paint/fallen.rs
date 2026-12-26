@@ -13,11 +13,12 @@ use crate::export::policy::Category;
 use crate::export::{
     Draft, ExportReport, FallenEmpireReport, SpawnDraft, SystemDraft, name_of, report,
 };
-use crate::format::scenario::fe_link::{self, FeLinkFlags, LINK_REACH, MOST_IDS, TO_PREFIX};
+use crate::format::scenario::fe_link::{self, LINK_REACH, MOST_IDS, TO_PREFIX};
 use crate::format::scenario::fe_zone::{
     self, DEFAULT_DISTANCE, FE_ZONE_DISTANCES, FeDirection, FeKind, FeZone, Site,
 };
 use crate::format::scenario::paint::{AUTOMATIC_INITIALIZER_FLAG, RL_BASIC};
+use crate::projections::galaxy::FeLinkFlags;
 use crate::projections::galaxy::GalaxyGraph;
 use crate::search::NameResolver;
 

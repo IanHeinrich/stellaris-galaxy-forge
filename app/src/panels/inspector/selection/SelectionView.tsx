@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { documentCapabilities } from "../../../lib/capabilities";
 import { editsFlags, systemHeld } from "../../../lib/gameFlags";
-import { regionIndex } from "../../../lib/precursors";
+import { regionIndex } from "../../../lib/empires/precursors";
 import { useEditorStore } from "../../../store/editorStore";
 import type { FlagSends } from "../../../store/flagStore";
 import { useCanEdit, useFileSessionStore } from "../../../store/fileSessionStore";

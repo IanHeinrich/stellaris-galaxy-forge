@@ -7,7 +7,7 @@ vi.mock("../useTextureUrl", () => ({ useTextureUrl: vi.fn(() => undefined) }));
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useLayoutStore } from "../../store/layoutStore";
-import { PAINT_CHECK } from "../../lib/paintCopy";
+import { PAINT_CHECK } from "../../lib/scenario/paintCopy";
 import { useOpenScreenStore } from "../../store/openScreenStore";
 import { useRecentsStore, type RecentDoc } from "../../store/recentsStore";
 import { buttons, shown } from "../../test/elements";

@@ -1,4 +1,4 @@
-import { MAP_PREVIEW_NOTE, OUTCOME_LABELS, type Outcome } from "../../lib/prepareCopy";
+import { MAP_PREVIEW_NOTE, OUTCOME_LABELS, type Outcome } from "../../lib/scenario/prepareCopy";
 import { toCss } from "../../lib/visual/color";
 import { OUTCOME_COLORS, OUTCOME_STROKE } from "../../lib/visual/outcomeColors";
 import { useT } from "../../store/languageStore";

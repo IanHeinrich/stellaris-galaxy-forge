@@ -3,9 +3,9 @@
 
 use sgf_core::entity::views::EntityKind;
 use sgf_core::entity::{get_leaders, get_target_species};
-use sgf_core::ops::{Op, ScriptVariable};
+use sgf_core::ops::{NewParagon, Op, ScriptVariable};
 use sgf_core::session::Session;
-use sgf_core::views::leader_roster::{NewParagon, ParagonSpecies};
+use sgf_core::views::leader_roster::ParagonSpecies;
 
 use crate::common;
 use crate::ops_paragon::{ADDED, add};

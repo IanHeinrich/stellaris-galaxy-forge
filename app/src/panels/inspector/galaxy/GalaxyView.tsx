@@ -1,10 +1,10 @@
 import { Fragment, useState } from "react";
 import type { HeaderField } from "../../../generated/HeaderField";
 import { DOCUMENT_KINDS } from "../../../lib/documentKinds";
-import { scenarioHeaderName, seatSummary, type SeatSummary } from "../../../lib/paint";
+import { scenarioHeaderName, seatSummary, type SeatSummary } from "../../../lib/scenario/paint";
 import { t as text } from "../../../lib/i18n";
 import { fileName } from "../../../lib/paths";
-import { randomBypassLine } from "../../../lib/scenarioBypasses";
+import { randomBypassLine } from "../../../lib/scenario/scenarioBypasses";
 import { useShownBypasses } from "../../../store/bypassSelectors";
 import { useEditorStore } from "../../../store/editorStore";
 import { useCanEdit, useFileSessionStore, usePaintLayer } from "../../../store/fileSessionStore";

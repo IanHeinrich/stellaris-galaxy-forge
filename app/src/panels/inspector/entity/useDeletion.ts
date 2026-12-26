@@ -2,15 +2,15 @@ import type { DocumentKind } from "../../../generated/DocumentKind";
 import type { LeaderView } from "../../../generated/LeaderView";
 import type { MegastructureView } from "../../../generated/MegastructureView";
 import type { Op } from "../../../generated/Op";
-import { DELETE_AMBIENT_OBJECT } from "../../../lib/ambientObjectAdd";
+import { DELETE_AMBIENT_OBJECT } from "../../../lib/megastructures/ambientObjectAdd";
 import { t } from "../../../lib/i18n";
-import { removeAmbientObjectOp } from "../../../lib/details/ambientObjects";
+import { removeAmbientObjectOp } from "../../../lib/megastructures/ambientObjects";
 import { DELETE_FLEET, deleteFleetOp } from "../../../lib/details/fleetMoves";
 import {
   deleteMegastructureOp,
   DELETE_MEGASTRUCTURE,
   removeRuinOp,
-} from "../../../lib/details/megastructureRemoval";
+} from "../../../lib/megastructures/megastructureRemoval";
 import {
   deleteLabel,
   deleteOp,
@@ -18,15 +18,15 @@ import {
   removeColonyOp,
   type DeletedBody,
 } from "../../../lib/details/planetRemoval";
-import { REMOVE_CIVILISATION, removeCivilisationOp } from "../../../lib/details/preFtl";
+import { REMOVE_CIVILISATION, removeCivilisationOp } from "../../../lib/empires/preFtl";
 import {
   DELETE_RING_WORLD,
   deleteRingWorldOp,
   isRingRow,
   isRingSegment,
-} from "../../../lib/details/ringWorldRemoval";
+} from "../../../lib/megastructures/ringWorldRemoval";
 import { DELETE_SYSTEM, deleteSystemOp } from "../../../lib/details/systemRemoval";
-import { DISMISS_LEADER, dismissLeaderOp } from "../../../lib/leaderRoster";
+import { DISMISS_LEADER, dismissLeaderOp } from "../../../lib/leaders/leaderRoster";
 import { useEditorStore } from "../../../store/editorStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { deleteFleet } from "../../../store/fleetEdits";

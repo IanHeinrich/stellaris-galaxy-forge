@@ -1,10 +1,9 @@
-//! The examples of the ops on lanes, nebulae, systems and the scenario alone.
-use sgf_core::format::scenario::FeLinkFlags;
-use sgf_core::ops::Op;
+//! The examples of the ops on the map: lanes, nebulae, systems, wormholes, fleets, flags and settings.
+use sgf_core::ops::{EventTargetOf, FlagHolder, GalaxySetting, Op, SystemHeight};
+use sgf_core::projections::galaxy::LGateOutcome;
 
-use super::{Example, moved, pair, seat};
+use super::{Example, moved, pair};
 use crate::common::NEW_NEBULA;
-use crate::common::brush::new_system;
 
 pub(super) fn examples() -> Vec<Example> {
     vec![
@@ -150,22 +149,10 @@ pub(super) fn examples() -> Vec<Example> {
                 nebulae: true,
             },
         ),
-        Example::scenario(Op::AddSystem {
-            system: None,
-            x: 200.0,
-            y: 200.0,
-            name: Some("Fresh".to_owned()),
-            initializer: Some("basic_init_01".to_owned()),
-            spawn_weight: None,
-            spawn_script: None,
-        }),
         Example::each_added(
             Op::RemoveSystem { system: 791 },
             Op::RemoveSystem { system: 10 },
         ),
-        Example::scenario(Op::AddSystems {
-            systems: vec![new_system(20, 200.0, 200.0), new_system(21, 210.0, 200.0)],
-        }),
         Example::each_added(
             Op::RemoveSystems { systems: vec![791] },
             Op::RemoveSystems {
@@ -187,63 +174,61 @@ pub(super) fn examples() -> Vec<Example> {
                 name: "Renamed".to_owned(),
             },
         ),
-        Example::scenario(Op::SetInitializer {
-            system: 10,
-            initializer: Some("misc_system_init_01".to_owned()),
+        Example::save(Op::SetLGateOutcome {
+            outcome: LGateOutcome::LDrakes,
         }),
-        Example::scenario(Op::SetHeaderField {
-            key: "name".to_owned(),
-            value: Some("\"Renamed Reach\"".to_owned()),
+        Example::save(Op::SetGalaxySetting {
+            setting: GalaxySetting::Difficulty("cadet".to_owned()),
         }),
-        Example::scenario(Op::SetHeaderKeys {
-            entries: vec![
-                ("priority".to_owned(), "11".to_owned()),
-                ("crisis_strength".to_owned(), "1.5".to_owned()),
-            ],
+        Example::save_4_5(Op::SetDate {
+            date: "2301.03.25".parse().expect("a date"),
         }),
-        Example::scenario(Op::SetHeaderList {
-            key: "supports_shape".to_owned(),
-            values: vec!["elliptical".to_owned(), "ring".to_owned()],
+        Example::save(Op::AddSystemFromSpec {
+            spec: crate::common::spec::dorellion(),
         }),
-        Example::scenario(Op::SetSpawnWeight {
-            system: 10,
-            base: Some(5.0),
+        Example::added(Op::ReplaceSystemFromSpec {
+            system: 791,
+            spec: crate::common::spec::rerolled(crate::common::spec::dorellion()),
         }),
-        Example::scenario(Op::SetSpawnScript {
-            system: 10,
-            script: seat(1),
+        Example::save(Op::SetNebulaTurbulent {
+            nebula: 0,
+            turbulent: true,
         }),
-        Example::scenario(Op::SetFeZone {
-            system: 9,
-            zone: None,
+        Example::save_4_5(Op::MoveWormhole {
+            wormhole: 1,
+            radius: 300.0,
+            angle: 45.0,
         }),
-        Example::scenario(Op::SetWormholePair {
-            a: 10,
-            b: 11,
-            pair: Some(3),
+        Example::save_4_5(Op::AddWormholePair {
+            a: 1,
+            b: 140,
+            at: None,
         }),
-        Example::scenario(Op::SetWormholeEnds {
-            entries: vec![(7, None)],
+        Example::save_4_5(Op::RemoveWormholePair { a: 489, b: 152 }),
+        Example::save_4_6(Op::MoveFleet {
+            fleet: 170,
+            system: 56,
+            at: (40.0, 0.0),
+            body: None,
         }),
-        Example::scenario(Op::SetFeLinks {
-            anchor: 9,
-            linked: vec![10],
+        Example::save_4_6(Op::DeleteFleet { fleet: 170 }),
+        Example::save(Op::AddEventTarget {
+            name: "sgf_other_target".to_owned(),
+            target: EventTargetOf::Body { body: 749 },
         }),
-        Example::scenario(Op::SetFeLinkFlags {
-            entries: vec![(
-                10,
-                FeLinkFlags {
-                    custom: true,
-                    id: Some(5),
-                    to: vec![],
-                },
-            )],
+        Example::save(Op::AddFlag {
+            holder: FlagHolder::Body { body: 749 },
+            name: "sgf_example_flag".to_owned(),
         }),
-        Example::scenario(Op::SetHomeSystem {
-            system: 10,
-            home: true,
+        Example::save(Op::RemoveFlag {
+            holder: FlagHolder::Galaxy,
+            name: "game_started".to_owned(),
         }),
-        Example::scenario(Op::PreventLane { a: 0, b: 1 }),
-        Example::scenario(Op::AllowLane { a: 10, b: 12 }),
+        Example::save(Op::SetSystemHeights {
+            heights: vec![SystemHeight {
+                system: 0,
+                height: Some(10.0),
+            }],
+        }),
     ]
 }
