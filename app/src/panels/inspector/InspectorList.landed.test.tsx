@@ -45,7 +45,8 @@ function leaderList() {
       />,
     );
   });
-  return () => [...host.render().matchAll(/<div><i>(\d+)<\/i><\/div>/g)].map((m) => Number(m[1]));
+  return () =>
+    [...host.render().matchAll(/<span hidden=""><\/span><i>(\d+)<\/i>/g)].map((m) => Number(m[1]));
 }
 
 /** The leaders read again, with `n` of them. */
@@ -152,9 +153,11 @@ it("the flags of another selected system aren't added ones, and a flag added to 
     ),
   );
   const added = () =>
-    [...host.render().matchAll(/<div><div id="[^"]*" role="group" aria-label="([^"]*)"/g)].map(
-      (m) => m[1],
-    );
+    [
+      ...host
+        .render()
+        .matchAll(/<span hidden=""><\/span><div id="[^"]*" role="group" aria-label="([^"]*)"/g),
+    ].map((m) => m[1]);
   added();
   useEditorStore.setState({ selection: [1, 2, 3] });
   expect(added()).toEqual([]);

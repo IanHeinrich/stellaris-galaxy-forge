@@ -251,7 +251,7 @@ function DepositsSection({
       setConfirming={setConfirming}
     />
   );
-  const among = [...features, ...blockers].map(({ group }) => group.kind);
+  const among = bodies.flatMap(({ held }) => held.deposits);
   const list = (id: string, items: readonly DepositSpread[]) => (
     <InspectorList
       id={id}
@@ -303,6 +303,7 @@ function ModifiersSection({
         id="bodies.modifiers"
         items={rows}
         itemKey={({ row }) => row.key}
+        among={rows.flatMap(({ row, holders }) => holders.map(() => row.key))}
         filter={{ pick: byText(({ row }) => [row.view?.name ?? row.key]) }}
         row={({ row, holders }) => {
           const lacking = planets.length - holders.length;

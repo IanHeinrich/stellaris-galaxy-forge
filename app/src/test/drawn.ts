@@ -20,6 +20,14 @@ export const jsxDEV: Runtime["jsxDEV"] = (type, props, ...rest) => {
   return actual.jsxDEV(type, props, ...rest);
 };
 
+/** The refs of the page elements drawn that nothing stands behind yet. */
+export function emptyRefs(): { current: unknown }[] {
+  return drawn.flatMap(({ type, props }) => {
+    const ref = props.ref as { current: unknown } | null | undefined;
+    return typeof type === "string" && ref?.current === null ? [ref] : [];
+  });
+}
+
 /** Forgets every element drawn so far. */
 export function forgetDrawn(): void {
   drawn.length = 0;

@@ -140,6 +140,7 @@ export function FlagSpreadBlock({
           id={`flags.${kind}`}
           items={spreads}
           itemKey={(spread) => spread.name}
+          among={held.flatMap(({ names }) => names)}
           filter={flagFilter(spreads, (spread) => spread.name)}
           row={(spread) => (
             <SpreadLine
