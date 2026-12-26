@@ -8,7 +8,7 @@ import type { SystemNode } from "../generated/SystemNode";
 import { pairOf, PairMap, type Pair } from "../lib/geometry/pairs";
 import { orbitsOf, type Orbit } from "../lib/geometry/orbits";
 import { copies, counterpartAt, imageOf, type Symmetry } from "../lib/geometry/symmetry";
-import { enabledScriptFor, nextSystemId } from "../lib/paint";
+import { enabledScriptFor, nextSystemId } from "../lib/scenario/paint";
 import { symmetricCopies } from "../lib/placement/symmetricCopies";
 import { initializersOp, spawnScriptsOp, spawnWeightsOp } from "../lib/systemsBatch";
 import { msg, type MessageKey, type MessageRef } from "../lib/i18n";

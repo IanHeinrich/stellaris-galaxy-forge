@@ -1,12 +1,12 @@
-import { ambientObjectName, inGameLines } from "../../../lib/ambientObjectAdd";
+import { ambientObjectName, inGameLines } from "../../../lib/megastructures/ambientObjectAdd";
 import { documentCapabilities } from "../../../lib/capabilities";
 import {
   ambientObjectPoint,
   mainStarPoint,
   placedAmbientObject,
-} from "../../../lib/details/ambientObjects";
+} from "../../../lib/megastructures/ambientObjects";
 import { ambientObjectFieldIntent, type PositionField } from "../../../lib/details/orbitIntent";
-import { editableId } from "../../../lib/details/placedRows";
+import { editableId } from "../../../lib/megastructures/placedRows";
 import { openSystem } from "../../../store/commands";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useT } from "../../../store/languageStore";

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FeZone } from "../../generated/FeZone";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SystemNode } from "../../generated/SystemNode";
-import { newFeZone } from "../../lib/feZone";
+import { newFeZone } from "../../lib/scenario/feZone";
 import { t } from "../../lib/i18n";
 import { GHOST_ALPHA } from "../../lib/visual/style";
 import { useMapChromeStore } from "../../store/mapChromeStore";

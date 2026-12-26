@@ -1,6 +1,6 @@
 import { createContext } from "react";
 import type { SystemNode } from "../../../generated/SystemNode";
-import { linkChange, type LinkChange } from "../../../lib/feLinks";
+import { linkChange, type LinkChange } from "../../../lib/scenario/feLinks";
 import type { Side } from "../../../lib/menuAim";
 import { useSystemNames } from "../../../store/browserRows";
 import { useEditorStore } from "../../../store/editorStore";

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { useFileSessionStore } from "../../store/fileSessionStore";
-import { NEVER_WARN, PAINT_CHECK } from "../../lib/paintCopy";
+import { NEVER_WARN, PAINT_CHECK } from "../../lib/scenario/paintCopy";
 import { buttons, shown } from "../../test/elements";
 import { saveFile } from "../../test/builders";
 import { OpenModeDialog } from "./OpenModeDialog";

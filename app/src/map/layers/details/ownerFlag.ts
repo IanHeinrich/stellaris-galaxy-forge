@@ -4,7 +4,7 @@ import type { SystemDetails } from "../../../generated/SystemDetails";
 import type { SystemNode } from "../../../generated/SystemNode";
 import { isColony } from "../../../lib/details/labels";
 import { type Box, type NameEmblem, nameEmblem } from "../../../lib/details/layout";
-import type { Ownership } from "../../../lib/ownership";
+import type { Ownership } from "../../../lib/empires/ownership";
 import type { RenderContext } from "../../RenderContext";
 import { DISC_PX, ICON_PX, type RowY, type Textures } from "./cell";
 import type { Tip } from "./Hover";

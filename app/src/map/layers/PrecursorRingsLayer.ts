@@ -1,6 +1,6 @@
 import { Container } from "pixi.js";
 import type { Pt } from "../../lib/geometry/pt";
-import { NO_PRECURSOR } from "../../lib/precursors";
+import { NO_PRECURSOR } from "../../lib/empires/precursors";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
 import { NO_PRECURSOR_COLOR, precursorColor } from "../../lib/visual/precursorColors";
 import { RING_RADIUS } from "../../lib/visual/style";

@@ -5,9 +5,9 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::format::scenario::marauder::MARAUDER_PREFIX;
 use crate::format::scenario::paint::SOL_INITIALIZER;
 pub use crate::format::scenario::profile::{is_generic_home, is_random_empire_start};
+use crate::projections::galaxy::marauder::MARAUDER_PREFIX;
 
 /// Initializer prefixes of the game's standard generated systems.
 pub const GENERIC_INITIALIZER_PREFIXES: [&str; 16] = [

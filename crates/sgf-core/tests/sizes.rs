@@ -22,23 +22,18 @@ const WHY: &str = "why it is one subject";
 /// lines or files, and why it is that long.
 const OVERSIZED: &[(&str, usize, &str)] = &[
     ("app/src-tauri/src/bug_report/mod.rs", 600, FIRST_DAY),
-    (
-        "app/src-tauri/src/commands/gamedata.rs",
-        700,
-        "To be split by subject: names and texts, art, and catalogues.",
-    ),
     ("app/src-tauri/src/commands/session.rs", 600, FIRST_DAY),
     ("app/src-tauri/src/watch/mod.rs", 600, FIRST_DAY),
     ("app/src/App.css", 700, FIRST_DAY),
     (
         "app/src/lib/",
-        90,
-        "To be split by subject: the scenario, megastructure, empire and leader modules each move to a folder of their own.",
+        60,
+        "What several subjects share, and subjects with too few modules for a folder of their own.",
     ),
     (
         "app/src/lib/details/",
-        60,
-        "One system's and one body's details; the megastructure modules are to move to a folder of their own.",
+        50,
+        "One system's and one body's details, with the modules behind each field of their pages.",
     ),
     ("app/src/lib/details/bodiesEdit.ts", 600, FIRST_DAY),
     ("app/src/lib/details/labels.ts", 600, FIRST_DAY),
@@ -46,11 +41,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "app/src/lib/details/spawnFacts.ts",
         1000,
         "Words what a scenario leaves to chance; the star class odds and the deposit pools can each move out.",
-    ),
-    (
-        "app/src/lib/megastructurePicks.ts",
-        1100,
-        "To be shrunk: what it works out about each megastructure type is to be read in Rust, leaving the dialog's list.",
     ),
     ("app/src/lib/openRows.ts", 700, FIRST_DAY),
     ("app/src/lib/shapes/arrange.ts", 600, FIRST_DAY),
@@ -205,25 +195,11 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split: reading the remembered settings can move to lib/shapes, leaving the tool's slice.",
     ),
     (
-        "app/src/test/builders.ts",
-        1300,
-        "To be split into a file for each subject, all re-exported from here so that no test changes its import.",
-    ),
-    (
         "crates/sgf-cli/src/cli.rs",
         600,
         "The command line's arguments: every command, what it takes and how each value is read.",
     ),
-    (
-        "crates/sgf-core/src/archive.rs",
-        1100,
-        "To be split into archive/: reading, writing, the meta member and the galaxy settings.",
-    ),
-    ("crates/sgf-core/src/archive/replace.rs", 700, FIRST_DAY),
-    ("crates/sgf-core/src/backup.rs", 700, FIRST_DAY),
-    ("crates/sgf-core/src/cst.rs", 600, FIRST_DAY),
     ("crates/sgf-core/src/document.rs", 700, FIRST_DAY),
-    ("crates/sgf-core/src/emit/system.rs", 700, FIRST_DAY),
     ("crates/sgf-core/src/format/save/alloc.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/format/save/details/extract.rs",
@@ -236,54 +212,34 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split: the version checks and the entity lookups can move out, leaving the format's own methods.",
     ),
     (
-        "crates/sgf-core/src/format/save/write/",
-        100,
-        "To be split by subject: the map, bodies, megastructures, empires, leaders and fleets.",
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/add_body.rs",
-        700,
+        "crates/sgf-core/src/format/save/write/bodies/add_body.rs",
+        600,
         "Writes a planet and its moons and takes them out again; the checks and the names can move out.",
     ),
     (
-        "crates/sgf-core/src/format/save/write/add_ring_world.rs",
+        "crates/sgf-core/src/format/save/write/bodies/move_planet.rs",
         600,
         FIRST_DAY,
     ),
     (
-        "crates/sgf-core/src/format/save/write/add_system.rs",
+        "crates/sgf-core/src/format/save/write/map/add_system.rs",
         800,
         "Writes one new system; the checks of what was asked for can move out.",
     ),
     (
-        "crates/sgf-core/src/format/save/write/delete_system.rs",
+        "crates/sgf-core/src/format/save/write/map/delete_system.rs",
         600,
         FIRST_DAY,
     ),
     (
-        "crates/sgf-core/src/format/save/write/megastructure_links.rs",
-        600,
-        FIRST_DAY,
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/move_planet.rs",
-        600,
-        FIRST_DAY,
+        "crates/sgf-core/src/format/save/write/map/system_owner.rs",
+        800,
+        "One edit; what an empire holds in the system can move out, leaving the plan of the change.",
     ),
     (
         "crates/sgf-core/src/format/save/write/place.rs",
         600,
         FIRST_DAY,
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/precursor.rs",
-        600,
-        FIRST_DAY,
-    ),
-    (
-        "crates/sgf-core/src/format/save/write/system_owner.rs",
-        800,
-        "One edit; what an empire holds in the system can move out, leaving the plan of the change.",
     ),
     (
         "crates/sgf-core/src/format/save/write/teardown.rs",
@@ -307,8 +263,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         1000,
         "A table with a row for each path in a save that the editor reads or writes.",
     ),
-    ("crates/sgf-core/src/library.rs", 600, FIRST_DAY),
-    ("crates/sgf-core/src/message.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/ops/edit.rs",
         700,
@@ -330,19 +284,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "To be split by subject: the map, bodies, megastructures, empires and leaders.",
     ),
     ("crates/sgf-core/src/overlay.rs", 600, FIRST_DAY),
-    ("crates/sgf-core/src/prepare/mod.rs", 600, FIRST_DAY),
-    (
-        "crates/sgf-core/src/projections/galaxy/mod.rs",
-        600,
-        FIRST_DAY,
-    ),
-    (
-        "crates/sgf-core/src/scan.rs",
-        800,
-        "One scanner and the index it builds, with its unit tests.",
-    ),
-    ("crates/sgf-core/src/search.rs", 600, FIRST_DAY),
-    ("crates/sgf-core/src/validate/mod.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/validate/references/read.rs",
         800,
@@ -352,16 +293,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "crates/sgf-core/src/validate/references/rules.rs",
         900,
         "One function for each reference rule.",
-    ),
-    (
-        "crates/sgf-core/src/views.rs",
-        1000,
-        "To be split into views/ by subject: capabilities, search, edit results, planet moves and errors.",
-    ),
-    (
-        "crates/sgf-core/src/views/details.rs",
-        1100,
-        "To be split: the types for what a scenario leaves to chance move to views/spawn.rs.",
     ),
     (
         "crates/sgf-gamedata/src/",

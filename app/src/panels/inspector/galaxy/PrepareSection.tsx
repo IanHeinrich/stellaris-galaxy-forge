@@ -38,7 +38,7 @@ import {
   type Answers,
   type Placer,
   type RowCopy,
-} from "../../../lib/prepareCopy";
+} from "../../../lib/scenario/prepareCopy";
 import { usePaintLayer } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../store/languageStore";

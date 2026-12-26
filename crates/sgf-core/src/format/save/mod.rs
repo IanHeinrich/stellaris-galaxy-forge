@@ -3,7 +3,6 @@
 mod abundance;
 pub(crate) mod added;
 pub(crate) mod alloc;
-pub(crate) mod colony;
 pub mod details;
 pub(crate) mod dig_sites;
 pub(crate) mod event_chains;
@@ -13,6 +12,7 @@ pub(crate) mod marks;
 pub(crate) mod orbital_lines;
 pub(crate) mod pending_events;
 pub(crate) mod planet_extras;
+pub(crate) mod read;
 pub(crate) mod read_spec;
 pub mod ring_world;
 pub mod site;
@@ -22,16 +22,16 @@ pub(crate) mod write;
 pub use galaxy::KALEIDOSCOPE_FLAG;
 pub use galaxy::lgate::{OPENED_FLAG, flags_of};
 pub use galaxy::systems::NEBULA_MODIFIERS;
-pub use write::add_habitat::{HABITAT, HAS_HABITAT, ORBITAL_TYPES};
-pub use write::delete_system::SHROUD_TUNNEL;
-pub use write::dig_site::DISCOVERY_DAYS;
+pub use read::megastructures::{BODY_FLAGS, BYPASS_KINDS, DELETED_BYPASS_KINDS, HALL_FLAGS};
+pub use write::bodies::dig_site::DISCOVERY_DAYS;
 pub use write::galaxy_setting::{OLD_SCALING_OFF, SETTING_WORDS, SETTING_WORDS_SINCE, START_YEAR};
 pub use write::game_tables::{
     CALM_KINDS, CLASS_A, FIRST_CONTACT, OCEAN_PARADISE, TURBULENT_KINDS, turbulent_of,
 };
-pub use write::megastructure_links::{BODY_FLAGS, BYPASS_KINDS, DELETED_BYPASS_KINDS, HALL_FLAGS};
-pub use write::outpost::OUTPOST_SIZE;
-pub use write::system_kept::CAPITAL_ARKSHIP;
+pub use write::map::delete_system::SHROUD_TUNNEL;
+pub use write::map::outpost::OUTPOST_SIZE;
+pub use write::map::system_kept::CAPITAL_ARKSHIP;
+pub use write::megastructures::add_habitat::{HABITAT, HAS_HABITAT, ORBITAL_TYPES};
 pub use write::teardown::ORBITAL_RING_LEVEL;
 
 use std::collections::BTreeSet;
@@ -40,24 +40,35 @@ use crate::archive::{self, Place, Written};
 use crate::cst::{self, CstError, Node};
 use crate::document::{self, Document, Review};
 use crate::entity::views::EntityKind;
-use crate::format::save::write::{
-    add_body, add_habitat, add_megastructure, add_ring_world, add_system, anomaly, belts, bodies,
-    bulk, delete_fleet, delete_megastructure, delete_pre_ftl, delete_ring_world, delete_system,
-    deposits, dig_site, empire_name, event_target, flag, flags, galaxy_setting, government, gray,
-    lanes, leader_edits, leader_roster, lgate, map_colors, move_fleet, move_megastructure,
-    move_planet, move_system, nebula, paragon, planet_class, planet_entity, planet_landscape,
-    planet_modifier, planet_ring, planet_size, pre_ftl_age, precursor, remove_megastructure,
-    remove_planet, remove_system, rename_planet, rename_system, replace_system, set_date,
-    set_megastructure_type, species_traits, star_class, stored_resources, surveys, swap_system,
-    system_height, system_owner, visited, wormhole, wormhole_pair,
+use crate::format::save::write::bodies::{
+    add_body, anomaly, belts, body_model, deposits, dig_site, move_body, move_planet, planet_class,
+    planet_landscape, planet_modifier, planet_ring, planet_size, remove_planet, rename_planet,
+    star_class,
 };
+use crate::format::save::write::empires::{
+    delete_pre_ftl, empire_flag, empire_name, government, map_colors, pre_ftl_age, precursor,
+    stored_resources, surveys, visited,
+};
+use crate::format::save::write::fleets::{delete_fleet, move_fleet};
+use crate::format::save::write::leaders::{
+    gray, leader_edits, leader_roster, paragon, species_traits,
+};
+use crate::format::save::write::map::{
+    add_system, bulk, delete_system, lanes, move_system, nebula, remove_system, rename_system,
+    replace_system, swap_system, system_height, system_owner, wormhole, wormhole_pair,
+};
+use crate::format::save::write::megastructures::{
+    add_habitat, add_megastructure, add_ring_world, delete_megastructure, delete_ring_world,
+    move_megastructure, remove_megastructure, set_megastructure_type,
+};
+use crate::format::save::write::{event_target, flags, galaxy_setting, lgate, set_date};
 use crate::format::{self, Format};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::{BodyMarks, DetailsReach, Op, OpError, ParseAt, Plan, Subject};
 use crate::overlay::Anchor;
+use crate::projections;
 use crate::projections::galaxy::{GalaxyGraph, ProjectionError};
-use crate::projections::read;
 use crate::scan::{self, Index, ScanError, Value};
 use crate::session::Session;
 use crate::validate::{self, Issue, references, unfamiliar};
@@ -326,7 +337,7 @@ impl Format for Save {
             Op::SetEmpireMapColors { country, colors } => {
                 map_colors::plan_set(plan, s, *country, colors.as_ref())
             }
-            Op::SetEmpireFlag { country, flag } => flag::plan_set(plan, s, *country, flag),
+            Op::SetEmpireFlag { country, flag } => empire_flag::plan_set(plan, s, *country, flag),
             Op::RenameEmpire { country, name } => empire_name::plan_rename(plan, s, *country, name),
             Op::SetStoredResource {
                 country,
@@ -379,9 +390,9 @@ impl Format for Save {
                 system,
                 orbit,
                 around,
-            } => write::orbital_lines::plan_add(plan, s, *system, *orbit, *around),
+            } => write::bodies::orbital_lines::plan_add(plan, s, *system, *orbit, *around),
             Op::RemoveOrbitalLine { system, line } => {
-                write::orbital_lines::plan_remove(plan, s, *system, *line)
+                write::bodies::orbital_lines::plan_remove(plan, s, *system, *line)
             }
             Op::AddDigSite {
                 body,
@@ -412,7 +423,7 @@ impl Format for Save {
                 body,
                 radius,
                 angle,
-            } => bodies::plan_move(plan, s, *system, *body, *radius, *angle),
+            } => move_body::plan_move(plan, s, *system, *body, *radius, *angle),
             Op::MoveBodyToSystem { body, to, at } => {
                 move_planet::plan_move(plan, s, *body, *to, *at)
             }
@@ -430,7 +441,7 @@ impl Format for Save {
                 parent,
                 radius,
                 angle,
-            } => bodies::plan_parent(plan, s, *system, *body, *parent, *radius, *angle),
+            } => move_body::plan_parent(plan, s, *system, *body, *parent, *radius, *angle),
             Op::MoveWormhole {
                 wormhole,
                 radius,
@@ -467,7 +478,7 @@ impl Format for Save {
                 rings,
             } => delete_ring_world::plan_delete(plan, s, *system, *radius, rings.as_deref()),
             Op::SetBodyModel { body, entity } => {
-                planet_entity::plan_set(plan, s, *body, entity.as_deref())
+                body_model::plan_set(plan, s, *body, entity.as_deref())
             }
             Op::SetBodyLandscape { body, landscape } => {
                 planet_landscape::plan_set(plan, s, *body, landscape.as_deref())
@@ -948,7 +959,7 @@ pub(crate) fn planet_entity(doc: &Document, id: u32) -> Result<(Node, &[u8]), Op
 
 /// The system planet `id`, whose entity is `node`, is a body of: its `coordinate.origin`.
 pub(crate) fn planet_system(node: &Node, src: &[u8], id: u32) -> Result<u32, OpError> {
-    read::origin(node, src).ok_or_else(|| {
+    projections::read::origin(node, src).ok_or_else(|| {
         let reason = format!("missing {}.{}", keys::COORDINATE, keys::ORIGIN);
         OpError::parse(ParseAt::Body(id), node.span().start, reason)
     })

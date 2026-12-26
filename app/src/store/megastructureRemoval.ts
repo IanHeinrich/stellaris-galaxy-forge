@@ -12,8 +12,8 @@ import {
   megastructureRow,
   removeRuinOp,
   type MegastructureLoss,
-} from "../lib/details/megastructureRemoval";
-import { originOf } from "../lib/details/placedRows";
+} from "../lib/megastructures/megastructureRemoval";
+import { originOf } from "../lib/megastructures/placedRows";
 import { confirmDeletion } from "./confirmDeletion";
 import { removePlaced } from "./placedRemoval";
 import { useEditorStore } from "./editorStore";

@@ -4,6 +4,11 @@
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{OpError, TimedModifier};
 
+/// The most items of one modifier an op adds or removes. The console adds one per
+/// `add_modifier`, so a save holds one or two; the bound keeps a hand-typed op from writing
+/// thousands.
+pub(crate) const MAX_MODIFIER_COPIES: u32 = 16;
+
 /// Refuse a modifier's name that is not an identifier.
 pub(crate) fn check_modifier(modifier: &str) -> Result<(), OpError> {
     check_text("errors.what.modifier", modifier, Form::Bare)

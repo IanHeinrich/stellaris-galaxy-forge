@@ -6,7 +6,7 @@ use std::sync::{Arc, LazyLock};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
-use sgf_app_lib::state::GameDataState;
+use sgf_app_lib::state::game_data::GameDataState;
 use sgf_core::views::{ErrorKind, OpenResult, SgfError};
 use sgf_gamedata::{GameData, LoadOptions};
 use tauri::ipc::{CallbackFn, InvokeBody, InvokeResponseBody};

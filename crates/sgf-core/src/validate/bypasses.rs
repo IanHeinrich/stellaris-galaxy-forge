@@ -7,9 +7,9 @@ use std::collections::BTreeSet;
 
 use super::{Issue, IssueCode};
 use crate::document::Document;
+use crate::format::save::galaxy::bypasses::WORMHOLE;
 use crate::format::save::galaxy::bypasses::{SharedSlot, shared_slots};
-use crate::format::save::write::megastructure_links::{DELETED_BYPASS_KINDS, GATEWAY, RELAY};
-use crate::format::save::write::wormhole::WORMHOLE;
+use crate::format::save::read::megastructures::{DELETED_BYPASS_KINDS, GATEWAY, RELAY};
 use crate::message::Message;
 use crate::ops::rules::named;
 use crate::projections::galaxy::GalaxyGraph;

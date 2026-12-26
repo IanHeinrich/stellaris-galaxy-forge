@@ -1,5 +1,9 @@
 import type { EthicView } from "../../../generated/EthicView";
-import { ethicPickRows, ethicPickSections, type EthicPickRow } from "../../../lib/government";
+import {
+  ethicPickRows,
+  ethicPickSections,
+  type EthicPickRow,
+} from "../../../lib/empires/government";
 import { t } from "../../../lib/i18n";
 import { useEthicPickerStore } from "../../../store/ethicPickerStore";
 import type { GovernmentTarget } from "../../../store/governmentPicker";

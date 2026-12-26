@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { PreparePreview } from "../../generated/PreparePreview";
-import { OUTCOME_LABELS } from "../../lib/prepareCopy";
+import { OUTCOME_LABELS } from "../../lib/scenario/prepareCopy";
 import { PREPARE_ROWS, usePrepareStore } from "../../store/prepareStore";
 import { resetStores } from "../../store/storeFixture";
 import { PrepareLegend } from "./PrepareLegend";

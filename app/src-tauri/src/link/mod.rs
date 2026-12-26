@@ -12,7 +12,7 @@ use std::sync::{Mutex, OnceLock};
 
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
-use crate::commands::LINK_EVENT;
+use crate::events::LINK_EVENT;
 use crate::shared_folder::SharedFolder;
 use crate::state::relock;
 use crate::watch::file::{FolderWatch, watch_folder};

@@ -13,7 +13,7 @@ import {
 } from "../../../lib/flagPicker";
 import { flagCard, heldByAll } from "../../../lib/gameFlags";
 import { t } from "../../../lib/i18n";
-import { regionIndex } from "../../../lib/precursors";
+import { regionIndex } from "../../../lib/empires/precursors";
 import { toCss } from "../../../lib/visual/color";
 import { precursorColor } from "../../../lib/visual/precursorColors";
 import {

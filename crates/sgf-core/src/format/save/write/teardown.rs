@@ -1,6 +1,7 @@
 //! A colony taken down as the game's `destroy_colony` takes it, and a station at a deleted
 //! body taken with it.
 
+use crate::format::save::read::table_rows::{Found, IdLines, live, some_id, some_ids};
 use std::collections::BTreeMap;
 
 use crate::NULL_ID;
@@ -10,11 +11,11 @@ use crate::document::Document;
 use crate::emit::{Lines, inline};
 use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows_where};
-use crate::format::save::colony::colony_of;
-use crate::format::save::write::fleet_teardown::{leave_systems, ships_of};
+use crate::format::save::read::colony::colony_of;
+use crate::format::save::write::fleets::fleet_teardown::{leave_systems, ships_of};
 use crate::format::save::write::id_list::{Emptied, append, unlist};
 use crate::format::save::write::place::{self, insert_key};
-use crate::format::save::write::table_rows::{Found, IdLines, country_edit, live, tombstone_all};
+use crate::format::save::write::table_rows::{country_edit, tombstone_all};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::with_parts;
@@ -96,19 +97,6 @@ pub(crate) fn district_records(
     }
     doomed(doc, &mut dead, SavedTable::Building, &buildings)?;
     Ok(dead)
-}
-
-/// `node.<key>` as an id, `None` when it is missing or the null id.
-pub(crate) fn some_id(node: &Node, key: &str, src: &[u8]) -> Option<u32> {
-    read::scalar_u32(node, key, src).filter(|&id| id != NULL_ID)
-}
-
-/// `node.<key>` as a list of ids, the null id left out.
-pub(crate) fn some_ids(node: &Node, key: &str, src: &[u8]) -> Vec<u32> {
-    read::ids(node, key, src)
-        .into_iter()
-        .filter(|&id| id != NULL_ID)
-        .collect()
 }
 
 /// A mining or research station at a deleted body: its fleet, which goes with the body.

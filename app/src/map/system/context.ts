@@ -32,10 +32,10 @@ import {
 import { planetResourceRows, type ResourceRow } from "../../lib/details/resources";
 import { maySpawn, neverSpawns } from "../../lib/details/spawnFacts";
 import { isStarBody, singleStarClasses, STAR_BODY_CLASS } from "../../lib/details/starBody";
-import { bodyModelKey } from "../../lib/details/structures";
+import { bodyModelKey } from "../../lib/megastructures/structures";
 import { shownLocale } from "../../lib/i18n";
 import { lastOf } from "../../lib/memo";
-import type { Ownership } from "../../lib/ownership";
+import type { Ownership } from "../../lib/empires/ownership";
 import { SAVE_X_SIGN, SAVE_Y_SIGN } from "../../lib/geometry/geometry";
 import { clusterOffsets } from "../../lib/visual/starCluster";
 import { drawnStarClass } from "../../lib/visual/starGlyphs";

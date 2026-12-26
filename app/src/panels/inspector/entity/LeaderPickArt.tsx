@@ -1,4 +1,4 @@
-import type { LeaderPick } from "../../../lib/leaderRoster";
+import type { LeaderPick } from "../../../lib/leaders/leaderRoster";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { Icon } from "../../parts";
 import { useTextureFailed } from "../../useTextureUrl";

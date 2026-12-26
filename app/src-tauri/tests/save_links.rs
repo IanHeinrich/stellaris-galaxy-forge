@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use sgf_app_lib::state::held;
+use sgf_app_lib::state::document::held;
 use sgf_core::document::Document;
 use sgf_core::session::Session;
 use sgf_core::validate::IssueCode;

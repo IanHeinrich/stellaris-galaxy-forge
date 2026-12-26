@@ -3,7 +3,7 @@ import { DOCUMENT_KINDS, isPaintTarget } from "../../lib/documentKinds";
 import { shortcutLabel } from "../../lib/keys";
 import { recentLine, recentTitle } from "../../lib/openRows";
 import { isUnder } from "../../lib/paths";
-import { PREPARE_MENU_ITEM } from "../../lib/prepareCopy";
+import { PREPARE_MENU_ITEM } from "../../lib/scenario/prepareCopy";
 import { closeDocument, save, saveAs } from "../../store/commands";
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useGameDataStore } from "../../store/gameDataStore";

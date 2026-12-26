@@ -6,7 +6,7 @@ import type { PreparedMap } from "../generated/PreparedMap";
 import type { PrepareRow } from "../generated/PrepareRow";
 import type { SpecialSystems } from "../generated/SpecialSystems";
 import { PREPARE_PRESETS } from "../generated/constants";
-import { summaryLine } from "../lib/prepareCopy";
+import { summaryLine } from "../lib/scenario/prepareCopy";
 import { stubPrefs } from "../test/prefs";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";

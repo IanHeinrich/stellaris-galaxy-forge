@@ -1,7 +1,7 @@
 import type { CountryNode } from "../../generated/CountryNode";
 import { countryRows } from "../../lib/browserRows";
 import { empireFlagKey } from "../../lib/details/fleets";
-import { ownerSwatch } from "../../lib/ownership";
+import { ownerSwatch } from "../../lib/empires/ownership";
 import { toCss } from "../../lib/visual/color";
 import { useCountryName, useEmpireGroups, useNewOwnerRows } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";

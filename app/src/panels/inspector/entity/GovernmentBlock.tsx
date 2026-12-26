@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { CivicFitView } from "../../../generated/CivicFitView";
 import type { CivicSeat } from "../../../generated/CivicSeat";
 import type { GovernmentView } from "../../../generated/GovernmentView";
-import { ethicCost, governmentLabel, reasonLines } from "../../../lib/government";
+import { ethicCost, governmentLabel, reasonLines } from "../../../lib/empires/government";
 import type { MessageKey } from "../../../lib/i18n";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { removeCivic, removeEthic } from "../../../store/governmentEdits";

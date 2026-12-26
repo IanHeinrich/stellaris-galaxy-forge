@@ -5,7 +5,7 @@ vi.mock("../../api/gamedata", () => import("../../test/textures"));
 import { showText, t } from "../../lib/i18n";
 import { ENGLISH_TAG } from "../../lib/i18n/catalogue";
 import { PSEUDO } from "../../lib/i18n/pseudo";
-import { MEGASTRUCTURE_FIXED } from "../../lib/details/megastructureMoves";
+import { MEGASTRUCTURE_FIXED } from "../../lib/megastructures/megastructureMoves";
 import { SAVE_GEOMETRY } from "../../lib/details/saveGeometry";
 import { megastructureSummary } from "../../test/builders";
 import { systemContext } from "./context";

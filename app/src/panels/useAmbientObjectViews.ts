@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 import type { AmbientObjectView } from "../generated/AmbientObjectView";
-import { AMBIENT_OBJECTS_NEED_GAME_DATA, ambientObjectsUnread } from "../lib/ambientObjectAdd";
+import {
+  AMBIENT_OBJECTS_NEED_GAME_DATA,
+  ambientObjectsUnread,
+} from "../lib/megastructures/ambientObjectAdd";
 import { t } from "../lib/i18n";
 import { useGameDataStore } from "../store/gameDataStore";
 

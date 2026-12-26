@@ -9,7 +9,7 @@ import {
   settledOwnership,
   type Ownership,
   type OwnershipInput,
-} from "../lib/ownership";
+} from "../lib/empires/ownership";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGalaxyStore } from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { EffectModifier } from "../../../../../generated/EffectModifier";
-import { effectMark, NO_SYSTEM_MODIFIERS } from "../../../../../lib/details/placedRows";
+import { effectMark, NO_SYSTEM_MODIFIERS } from "../../../../../lib/megastructures/placedRows";
 import {
   systemModifierRow,
   systemModifierTarget,

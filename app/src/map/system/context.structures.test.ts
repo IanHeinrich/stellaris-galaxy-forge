@@ -4,12 +4,12 @@ vi.mock("../../api/gamedata", () => import("../../test/textures"));
 
 import type { AmbientObject } from "../../generated/AmbientObject";
 import type { SpawnPlace } from "../../generated/SpawnPlace";
-import { mainStarPoint } from "../../lib/details/ambientObjects";
+import { mainStarPoint } from "../../lib/megastructures/ambientObjects";
 import type { StructureSpawn } from "../../generated/StructureSpawn";
 import type { SystemRoll } from "../../generated/SystemRoll";
 import { MEGASTRUCTURE_ICON_KEY } from "../../lib/details/icons";
 import { SAVE_GEOMETRY } from "../../lib/details/saveGeometry";
-import { facingYaw, PLANET_SCALED_DISC } from "../../lib/details/structures";
+import { facingYaw, PLANET_SCALED_DISC } from "../../lib/megastructures/structures";
 import {
   megastructureSummary,
   megastructureTypeView,

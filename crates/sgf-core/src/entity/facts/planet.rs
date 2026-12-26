@@ -17,8 +17,8 @@ use crate::entity::views::{
     PlanetPageDeposit, PlanetPageDigSite, PlanetPageDistrict, PlanetPageMoon, PlanetPageSpecies,
     PlanetPageTimedModifier,
 };
-use crate::format::save::colony::colony_of;
 use crate::format::save::dig_sites;
+use crate::format::save::read::colony::colony_of;
 use crate::keys;
 use crate::projections::galaxy::StarClasses;
 use crate::projections::name::NameTemplate;

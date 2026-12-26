@@ -6,7 +6,7 @@ use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, row};
 use crate::format::save::galaxy::bodies::planet_ids;
 use crate::format::save::galaxy::systems::timed_modifiers;
-use crate::format::save::write::planet_entry::{is_star, role};
+use crate::format::save::read::planet_entry::{is_star, role};
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::ops::{OpError, Subject};

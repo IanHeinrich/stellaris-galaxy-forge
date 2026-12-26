@@ -8,7 +8,7 @@ use crate::entity::facts::leader::{PLANET, SHIP, carrier, date, died, owned_text
 use crate::entity::facts::species::{species_row, species_traits};
 use crate::entity::facts::{other, reference, table_entry};
 use crate::entity::views::{EntityAddr, EntityKind};
-use crate::format::save::write::flags::today;
+use crate::format::save::read::dates::today;
 use crate::format::save::writes_background_stratum;
 use crate::keys;
 use crate::ops::SavedTable;

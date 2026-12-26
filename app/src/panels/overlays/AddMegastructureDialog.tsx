@@ -7,31 +7,37 @@ import {
   footerLine,
   ownerLine,
   whereText,
-} from "../../lib/megastructureCopy";
-import { megastructureAddForm } from "../../lib/megastructureAddForm";
+} from "../../lib/megastructures/megastructureCopy";
+import { megastructureAddForm } from "../../lib/megastructures/megastructureAddForm";
+import {
+  megastructureEntries,
+  type MegastructureStage,
+} from "../../lib/megastructures/megastructurePicks";
 import {
   entryDefault,
   entryStages,
   matchingEntries,
-  orbitalComes,
-  megastructureEntries,
   selectedStage,
-  type MegastructureStage,
-} from "../../lib/megastructurePicks";
+} from "../../lib/megastructures/megastructureStagePick";
+import { orbitalComes } from "../../lib/megastructures/megastructureFits";
 import {
   CLEARING_LOADING,
   clearRefusal,
   clearingUnread,
   clearingWarning,
-} from "../../lib/ringWorldAdd";
-import { hostMoonsChoice, hostMoonsOf } from "../../lib/hostMoonsAdd";
-import { PLANET_KEPT_NOTE, planetChangeAt, planetChangeNote } from "../../lib/planetChangeAdd";
+} from "../../lib/megastructures/ringWorldAdd";
+import { hostMoonsChoice, hostMoonsOf } from "../../lib/megastructures/hostMoonsAdd";
+import {
+  PLANET_KEPT_NOTE,
+  planetChangeAt,
+  planetChangeNote,
+} from "../../lib/megastructures/planetChangeAdd";
 import {
   megastructureDescriptionKeys,
   megastructurePreview,
   ownerCulture,
   type MegastructurePreview,
-} from "../../lib/megastructurePreview";
+} from "../../lib/megastructures/megastructurePreview";
 import { documentCapabilities } from "../../lib/capabilities";
 import { templateName } from "../../lib/names";
 import { useSystemNames } from "../../store/browserRows";

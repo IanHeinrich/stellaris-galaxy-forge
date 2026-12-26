@@ -10,8 +10,8 @@ import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SpawnScript } from "../../generated/SpawnScript";
 import type { SystemNode } from "../../generated/SystemNode";
 import { t } from "../../lib/i18n";
-import { SEAT_KINDS, seatKindOf, spawnScriptLabel } from "../../lib/paint";
-import { isSpawnPoint } from "../../lib/spawn";
+import { SEAT_KINDS, seatKindOf, spawnScriptLabel } from "../../lib/scenario/paint";
+import { isSpawnPoint } from "../../lib/scenario/spawn";
 import { CAUTION_COLOR, GHOST_ALPHA, MAP_FONT } from "../../lib/visual/style";
 import type { Camera } from "../Camera";
 import { OwnedTooltip } from "../ownedTooltip";
@@ -120,7 +120,7 @@ function drawRobot(g: Graphics, x: number, y: number, s: number, color: number):
 
 /**
  * Where the galaxy generator may put an empire: a screen-sized mark beside every scenario
- * system the generator draws on, as `lib/spawn` decides it. A save has none, so the layer is
+ * system the generator draws on, as `lib/scenario/spawn` decides it. A save has none, so the layer is
  * registered only for a document whose systems can be written.
  */
 export class SpawnsLayer implements MapLayer {

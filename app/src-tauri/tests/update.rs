@@ -7,9 +7,9 @@ use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use sgf_app_lib::commands::{UPDATE_PROGRESS_EVENT, UpdateLimits};
+use sgf_app_lib::commands::{UpdateLimits, UpdateState};
+use sgf_app_lib::events::UPDATE_PROGRESS_EVENT;
 use sgf_app_lib::log::{Log, start_in};
-use sgf_app_lib::state::UpdateState;
 use sgf_app_lib::views::UpdateProgress;
 use sgf_core::views::{ErrorKind, SgfError};
 use tauri::test::{MockRuntime, mock_builder, mock_context, noop_assets};

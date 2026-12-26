@@ -4,7 +4,7 @@ import type { SystemNode } from "../../generated/SystemNode";
 import type { Request } from "../../lib/geometry/territories";
 import { SAVE_CAPABILITIES, SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { InlineTerritoryClient } from "../../lib/geometry/territoryClient";
-import { NO_PRECURSORS, type PrecursorRegions } from "../../lib/precursors";
+import { NO_PRECURSORS, type PrecursorRegions } from "../../lib/empires/precursors";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
 import { precursorColor } from "../../lib/visual/precursorColors";
 import { useMapChromeStore } from "../../store/mapChromeStore";

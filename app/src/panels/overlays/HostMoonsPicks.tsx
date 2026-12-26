@@ -5,7 +5,7 @@ import {
   keepMoonsText,
   moonsRefusal,
   removeMoonsText,
-} from "../../lib/hostMoonsAdd";
+} from "../../lib/megastructures/hostMoonsAdd";
 import { useT } from "../../store/languageStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { RadioChoice } from "./RadioChoice";

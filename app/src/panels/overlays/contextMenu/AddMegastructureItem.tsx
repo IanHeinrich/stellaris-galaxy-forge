@@ -1,12 +1,12 @@
 import { documentCapabilities } from "../../../lib/capabilities";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
 import { isStar } from "../../../lib/details/starBody";
-import { megastructureAddForm, rolledBody } from "../../../lib/megastructureAddForm";
+import { megastructureAddForm, rolledBody } from "../../../lib/megastructures/megastructureAddForm";
 import {
   ADD_MEGASTRUCTURE_LABEL,
   MEGASTRUCTURES_NEED_GAME_DATA,
-} from "../../../lib/megastructureCopy";
-import type { MegastructureSpot } from "../../../lib/megastructurePicks";
+} from "../../../lib/megastructures/megastructureCopy";
+import type { MegastructureSpot } from "../../../lib/megastructures/megastructurePicks";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../store/gameDataStore";

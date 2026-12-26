@@ -1,4 +1,4 @@
-import { clanMenuItem, nextFreeClan } from "../lib/marauder";
+import { clanMenuItem, nextFreeClan } from "../lib/scenario/marauder";
 import { useWormholePairAction } from "../store/bypassSelectors";
 import { useEditorStore } from "../store/editorStore";
 import { useGalaxyStore } from "../store/galaxyStore";

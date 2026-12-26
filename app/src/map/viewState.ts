@@ -4,7 +4,7 @@ import type { SpecialKind } from "../generated/SpecialKind";
 import { onTextChange } from "../lib/i18n";
 import type { HeightPreview } from "../lib/height";
 import type { AppIssue } from "../lib/issues";
-import type { Outcome } from "../lib/prepareCopy";
+import type { Outcome } from "../lib/scenario/prepareCopy";
 import { documentCapabilities } from "../lib/capabilities";
 import type { GalaxyLayers } from "../lib/visual/layerIds";
 import { shownTilt } from "../lib/visual/tilt";

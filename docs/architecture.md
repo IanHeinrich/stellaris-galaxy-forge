@@ -70,11 +70,11 @@ The document model. It knows nothing about a UI.
 | Path | What's in it |
 | --- | --- |
 | **Reading the file** | |
-| `archive.rs` | The `.sav` zip: inflates `gamestate` and `meta`, and writes backup-then-persist |
+| `archive/` | The `.sav` zip: inflates `gamestate` and `meta`, and writes backup-then-persist |
 | `document.rs` | A loaded document (original bytes, index, overlay), and whether it is a save or a scenario |
 | `scan.rs` | The index, built in one pass: the span of every statement and id-keyed block |
 | `lexer.rs` | Tokens: bare and quoted scalars, braces, equals |
-| `cst.rs` | A concrete syntax tree for the statements an edit has to read |
+| `cst.rs`, `cst/` | A concrete syntax tree for the statements an edit has to read |
 | `span.rs` | Byte ranges |
 | `keys.rs` | The statement keys the formats read |
 | **Editing** | |
@@ -82,7 +82,7 @@ The document model. It knows nothing about a UI.
 | `ops/` | Every edit. `op.rs` has the `Op` enum, and `Op::reach` gives each op the document kinds that take it and how its details go stale. The planners under `format/*/write` build each op's edits and description. `edit.rs` is what they plan in, `plan.rs` commits all of an op's edits or none of them, and `error.rs` holds the refusals. `rules/` decides what an edit may do to the graph. `history.rs` puts bytes back for undo. `Created` lists the systems, planets, megastructure rows and ambient objects an op added, as its writer names them |
 | `overlay.rs` | Patches keyed to original offsets: replace a span or insert at one |
 | `emit/` | Writes the bytes of an edited statement, copying its indentation. `megastructure.rs` writes a `megastructures` row and the bypass it stands for |
-| `format/` | The `Format` trait. `save/` and `scenario/` are the only per-format code. `save/details/` projects a system's planets, fleets and starbase. `save/write/` writes the save ops, and `game_tables.rs` holds what is copied from the game's files. `save/site.rs` reads the bodies of a system with their classes, deposits, modifiers and flags as a `ConstructionSite`, which gamedata replays a build chain against. `save/ring_world.rs` says which bodies and rows make up a ring world. `save/planet_extras.rs`, `abundance.rs` and `dig_sites.rs` read what other tables of a save say of a planet |
+| `format/` | The `Format` trait. `save/` and `scenario/` are the only per-format code. `save/details/` projects a system's planets, fleets and starbase. `save/read/` holds what both a writer and a page need to read. `save/write/` writes the save ops, in a folder for each subject, and `game_tables.rs` holds what is copied from the game's files. `save/site.rs` reads the bodies of a system with their classes, deposits, modifiers and flags as a `ConstructionSite`, which gamedata replays a build chain against. `save/ring_world.rs` says which bodies and rows make up a ring world. `save/planet_extras.rs`, `abundance.rs` and `dig_sites.rs` read what other tables of a save say of a planet |
 | **Reading the galaxy back** | |
 | `projections/` | Caches read from the index: the galaxy graph and names, the readers they share, and `geometry.rs`, where a system's bodies stand about their parents |
 | `entity/` | Finds any entity in the file for the inspector |
@@ -93,9 +93,9 @@ The document model. It knows nothing about a UI.
 | `prepare/` | Preparing a scenario for a new game: the rows its systems sort into, the choices each row offers, the presets, and the one batch that writes a set of choices. Which systems stand in each row is sgf-gamedata's `prepare.rs` |
 | `export/` | Writes a save's galaxy out as a scenario, as a draft with a report. `policy.rs` decides what is kept. `paint/` adds the Paint a Galaxy header, seats and fallen empire zones |
 | `backup.rs`, `backup/` | The backups beside a saved file: which are kept (the original, the three newest and four spread over the rest), listing them and putting one back. `backup/records.rs` keeps what each save changed, in a file outside the save folder |
-| `library.rs` | Where this machine keeps its saves, and what each campaign folder holds, for the Open screen |
+| `library.rs`, `library/` | Where this machine keeps its saves, and what each campaign folder holds, for the Open screen |
 | **Tooling** | |
-| `views.rs` | The IPC types. ts-rs exports them to `app/src/generated` |
+| `views/` | The IPC types. ts-rs exports them to `app/src/generated` |
 | `shape.rs` | Every key path of a gamestate with its count, and the difference between two |
 | `synth.rs` | Synthetic saves for stress tests |
 | `../tests/` | Each op applied to the sample saves and snapshotted with insta, the round trip, corpus timing, and `constants.rs`, which writes `app/src/generated/constants.ts` |
@@ -163,25 +163,28 @@ The Tauri 2 shell, `sgf-app`.
 
 | Path | What's in it |
 | --- | --- |
-| `src/commands/mod.rs` | What the command modules share: running a closure over the open session off the caller's thread (`with_session`, `with_open`, `with_open_mut`), `require`, which refuses a command when the open document's `Capabilities` lack what it needs, and `game_data`, which refuses one that needs game data when none is loaded. Also the event names and `fit_to_game_data`, which sizes the open session by the loaded defines |
+| `src/commands/mod.rs` | What the command modules share: running a closure over the open session off the caller's thread (`with_session`, `with_open`, `with_open_mut`), `require` and `with_capable`, which refuse a command when the open document's `Capabilities` lack what it needs, and `game_data`, which refuses one that needs game data when none is loaded. Also `fit_to_game_data`, which sizes the open session by the loaded defines |
 | `src/commands/session.rs` | Opening, reloading, editing, undoing and saving the one open document, exporting a scenario, and checking the file on disk |
 | `src/commands/backup.rs` | Listing a file's backups and restoring one, over the open session when the file is its own |
 | `src/commands/listing.rs` | The save, campaign and scenario listings |
-| `src/commands/entity.rs` | Reading the open document: a system, one entity, search, where a save's planets can move, and copies of them to paste |
+| `src/commands/entity.rs` | Reading the open document: a system, one entity and search |
+| `src/commands/leaders.rs`, `empires.rs` | The leaders and species of the open save, and its empires: government, resources, map knowledge, pre-FTL ages and precursors |
+| `src/commands/bodies.rs` | A planet's or moon's page, where a save's planets can move, copies of them to paste, and rolling a new one |
 | `src/commands/scenario.rs` | What the loaded scripts say about a scenario's systems: owners, bypasses, details and rolls |
-| `src/commands/gamedata.rs` | Loading the install's game data, and serving what the loaded data holds, textures included |
-| `src/commands/add_system.rs`, `add_body.rs`, `nebula.rs` | Rolling a system, a planet or a moon, and placing a nebula |
-| `src/commands/add_megastructure.rs`, `add_habitat.rs`, `add_ring_world.rs`, `megastructure_fits.rs` | The megastructure adds and the list of types that go at a spot. Each calls the join in sgf-gamedata's `generate/megastructure.rs` and applies the op it returns |
-| `src/commands/megastructure.rs` | Deleting a megastructure with what its dismantle takes back, and a ring world with the flags each ring leaves |
+| `src/commands/gamedata.rs` | Loading, reloading and unloading the install's game data, and its textures and map font |
+| `src/commands/registries.rs`, `names.rs`, `choices.rs` | What the loaded data holds: a list for each registry, the localisation, and what the pickers offer |
+| `src/commands/add_system.rs`, `nebula.rs` | Rolling a system, and placing a nebula |
+| `src/commands/megastructures.rs` | The megastructure, habitat, ring world and ambient object adds, and the list of types that go at a spot. The megastructure ones call the join in sgf-gamedata's `generate/megastructure.rs` and apply the op it returns. Also deleting a megastructure with what its dismantle takes back, and a ring world with the flags each ring leaves |
 | `src/commands/prepare.rs` | Preparing the open scenario for a new game |
 | `src/commands/paint.rs` | A Paint a Galaxy scenario's fallen empire zones and header counts |
 | `src/commands/editors.rs` | Opening script files in the user's editor, and the app's links in the browser |
 | `src/commands/bug_report.rs` | The bug report the player reads and sends, its files, and what the web view logs |
-| `src/commands/update.rs` | The updater, and the setting that also lets the list of broken edits be downloaded |
+| `src/commands/update.rs` | The updater, with the update it found, and the setting that also lets the list of broken edits be downloaded |
+| `src/events.rs`, `src/links.rs` | The names of the events the shell emits, and the app's own links with the check of which URLs it opens |
 | `src/editors/` | Which text editors this machine has, and how each opens a file at a line |
-| `src/state.rs` | The open session, game data and texture cache behind mutexes. Game data carries a generation that counts every load and accepted rebuild. `BackupRecords` writes what each save changed on a thread of its own, in order, and `flushed` waits for it |
+| `src/state/` | What the shell keeps between commands, behind mutexes: the open session (`document.rs`), and the game data and texture cache (`game_data.rs`). Game data carries a generation that counts every load and accepted rebuild. `BackupRecords` (`backups.rs`) writes what each save changed on a thread of its own, in order, and `flushed` waits for it |
 | `src/known_problems.rs` | Downloading the list of edits known to be broken (`compat/known-problems.json`), keeping its last good copy, and matching it to the installed Stellaris version for the open session |
-| `src/bug_report/` | Sending a bug report. `mod.rs` takes it through its steps, `server.rs` asks the report server and reads its answers, and `files.rs` finds the files and copies what is sent |
+| `src/bug_report/` | Sending a bug report. `mod.rs` takes it through its steps, `server.rs` asks the report server and reads its answers, `report.rs` writes the report the player reads, and `files.rs` finds the files and copies what is sent |
 | `src/web.rs` | The set-up of the HTTP client that the two above share |
 | `src/link/` | The `galaxyforge://report-a-bug` link. `mod.rs` reads it and gives it to the web view, and `handover.rs` passes it to a copy of the app that already runs |
 | `src/shared_folder.rs` | A folder the running copies of the app share, and whether another copy runs |
@@ -213,7 +216,7 @@ layer imports only from the layers below it. `lib/README.md` and
 | `store/openScreenStore.backups.ts` | The backups of the file the Open screen shows |
 | `store/planetEditAdapter.ts` | Chooses the row of body edits for the document's kind and applies it to a body. `planetEditAdapter.save.ts` holds the save's row, the ops a save body's page sends. `systemGeometry.ts` applies a system's geometry edits, and `resetScopes.ts` says which stores a closed document or reloaded game data resets |
 | `store/megastructureAdd.ts`, `megastructureRemoval.ts`, `ringWorldRemoval.ts`, `prepareStore.ts`, `modelPrewarm.ts` | The megastructure adds and deletions, and the Prepare flow. `modelPrewarm.ts` asks for the models of a document's structures in the background once the save and the game data are both in, so the system view finds them baked |
-| `lib/` | Pure helpers over the generated types: `geometry/`, `initializer/`, `details/`, `visual/`, `brush/`, `keys.ts`. `lib/README.md` says what each holds |
+| `lib/` | Pure helpers over the generated types: `geometry/`, `scenario/`, `megastructures/`, `empires/`, `leaders/`, `initializer/`, `details/`, `visual/`, `brush/`, `keys.ts`. `lib/README.md` says what each holds |
 | `api/` | One function per Tauri command, one file per module of `src-tauri/src/commands`, all re-exported by `ipc.ts`. They call the shell through `invoke.ts`, which logs what fails |
 | `generated/` | ts-rs output, `constants.ts` and `shell.ts`. `cargo test --workspace` rewrites it, so don't edit it by hand |
 | `test/` | Builders and stand-ins the tests of every layer share, and `ipc.ts`, the one set of command spies. `setup.ts` mocks the dialog plugin once for every test file, and `README.md` says how to open a document in a test. `store/storeFixture.ts` resets every store for a test |
@@ -441,7 +444,7 @@ is copied before it is sent, so a save can replace it meanwhile. The copies
 are in the app's cache folder, which a start empties when no other copy of
 the app runs.
 
-`Held::before_edits` in `state.rs` knows the backup with the file as it was
+`Held::before_edits` in `state/document.rs` knows the backup with the file as it was
 before this session's edits. A debug build sends to the address in
 `SGF_REPORTS_URL` when it is set.
 
@@ -474,7 +477,7 @@ names. `sgf-gamedata` works out what that text means at game start: the
 scripted owners and day-one claims that its initializer chains and
 events hand out.
 
-In the app, `composeOwnership` in `lib/ownership.ts` merges the two into
+In the app, `composeOwnership` in `lib/empires/ownership.ts` merges the two into
 a single owner table. A scenario's marauder clan (a home and the raid
 bases hyperlaned to it) becomes one synthetic owner in that table, and
 the scripted marauder country behind it is dropped. A single map layer
@@ -493,7 +496,7 @@ mod's statements from the bytes (`format/scenario/paint.rs`,
 `fe_zone.rs`), so the editor keeps them in a scenario another tool
 wrote for the mod.
 
-In the app, `lib/paint.ts` decides whether a document is a Paint one. It
+In the app, `lib/scenario/paint.ts` decides whether a document is a Paint one. It
 goes by the file's content, the choice made when the file was created,
 and where the file is. `store/paintModStore.ts` holds the standing
 choice and the mod's install state. `sgf-gamedata` finds the mod itself

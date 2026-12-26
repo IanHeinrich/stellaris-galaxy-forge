@@ -41,7 +41,7 @@ editor cannot place are listed, not guessed, and the game's other build effects 
 - `dismantle.rs` reads a type's `on_dismantle_complete` as the modifiers and deposits it removes and the owner variables
   it lowers. Events are not followed and conditions are not judged, so a removal behind an `if` counts.
   `DeleteMegastructure` takes them back.
-- The core only writes the payload it is given (`format/save/write/construction.rs`, `dismantle.rs`). What the install
+- The core only writes the payload it is given (`format/save/write/megastructures/construction.rs`, `dismantle.rs`). What the install
   says stays in `sgf-gamedata`. The document keeps an added row's construction beside it, so removing the row takes
   back what the add wrote.
 - The join of gamedata and session is `generate/megastructure.rs`. The shell's commands check the capability, call it

@@ -1,8 +1,8 @@
 use super::Session;
-use crate::format::save::write::{
-    add_megastructure, add_ring_world, add_system, add_systems, copy_bodies, delete_pre_ftl,
-    megastructure_links, move_planet, pre_ftl_age, wormhole_pair,
-};
+use crate::format::save::read::{body_specs, megastructures, pre_ftl, ring_world_clearing};
+use crate::format::save::write::bodies::{copy_bodies, move_planet};
+use crate::format::save::write::map::{add_system, add_systems, wormhole_pair};
+use crate::format::save::write::megastructures::{add_megastructure, add_ring_world};
 use crate::format::save::{alloc, event_targets, site};
 use crate::message::Message;
 use crate::ops::{LaneEnd, NewBody, NewRingWorld, Op, OpError, SystemAdd};
@@ -39,7 +39,7 @@ impl SaveQueries<'_> {
     /// The `type` of save megastructure row `id` as it stands now; `None` when the document
     /// holds no such row.
     pub fn megastructure_kind(&self, id: u32) -> Option<String> {
-        megastructure_links::read(&self.session.doc, id)
+        megastructures::read(&self.session.doc, id)
             .ok()
             .flatten()
             .map(|tied| tied.kind)
@@ -48,7 +48,7 @@ impl SaveQueries<'_> {
     /// Where save megastructure row `id` stands and who owns it; `None` when the document holds
     /// no such row or the row names no system.
     pub fn megastructure_standing(&self, id: u32) -> Option<MegastructureStanding> {
-        let tied = megastructure_links::read(&self.session.doc, id).ok()??;
+        let tied = megastructures::read(&self.session.doc, id).ok()??;
         let graph = &self.session.graph;
         Some(MegastructureStanding {
             kind: tied.kind,
@@ -63,12 +63,12 @@ impl SaveQueries<'_> {
     /// it onto `onto`, reads. Empty when the document holds no such row.
     pub fn megastructure_types_around(&self, id: u32, onto: Option<u32>) -> Vec<String> {
         let doc = &self.session.doc;
-        let Ok(Some(tied)) = megastructure_links::read(doc, id) else {
+        let Ok(Some(tied)) = megastructures::read(doc, id) else {
             return Vec::new();
         };
         let mut kinds = vec![tied.kind];
         for body in tied.planet.into_iter().chain(onto) {
-            let on = megastructure_links::typed_rows_on(doc, body).unwrap_or_default();
+            let on = megastructures::typed_rows_on(doc, body).unwrap_or_default();
             for (_, kind) in on {
                 if !kinds.contains(&kind) {
                     kinds.push(kind);
@@ -83,13 +83,13 @@ impl SaveQueries<'_> {
     /// when the document holds no such row.
     pub fn megastructure_types_sharing(&self, id: u32) -> Vec<String> {
         let doc = &self.session.doc;
-        let Ok(Some(tied)) = megastructure_links::read(doc, id) else {
+        let Ok(Some(tied)) = megastructures::read(doc, id) else {
             return Vec::new();
         };
         let mut kinds = self.megastructure_types_around(id, None);
         let graph = &self.session.graph;
         let held = graph.megastructure_owner(tied.system, tied.owner);
-        let sharing = megastructure_links::typed_rows_where(doc, |origin, owner| {
+        let sharing = megastructures::typed_rows_where(doc, |origin, owner| {
             (origin.is_some() && origin == tied.system)
                 || (held.is_some() && graph.megastructure_owner(origin, owner) == held)
         })
@@ -106,19 +106,19 @@ impl SaveQueries<'_> {
     /// to a body. [`Op::AddHabitat`] writes a restored complex's orbital only then, and
     /// [`Op::AddMegastructure`] refuses a second.
     pub fn takes_orbital(&self, body: u32) -> Result<bool, OpError> {
-        megastructure_links::body_takes_orbital(&self.session.doc, body)
+        megastructures::body_takes_orbital(&self.session.doc, body)
     }
 
     /// The planet the capital of save country `country` stands on; `None` when the country has no
     /// capital the save holds, or it is aboard a ship.
     pub fn capital_planet(&self, country: u32) -> Result<Option<u32>, OpError> {
-        delete_pre_ftl::capital_planet(&self.session.doc, country)
+        pre_ftl::capital_planet(&self.session.doc, country)
     }
 
     /// Whether save country `country` has the situation that moves a pre-FTL civilisation to its
     /// next age.
     pub fn progresses(&self, country: u32) -> Result<bool, OpError> {
-        pre_ftl_age::progresses(&self.session.doc, country)
+        pre_ftl::progresses(&self.session.doc, country)
     }
 
     /// Save system `system` as a megastructure's construction scripts look at it.
@@ -146,7 +146,7 @@ impl SaveQueries<'_> {
     /// What clearing save system `system` for a ring world takes, as the game's frame
     /// clears it: every body that is not a star, with the colonies on them, and every belt.
     pub fn ring_world_clearing(&self, system: u32) -> Result<RingWorldClearing, OpError> {
-        add_ring_world::clearing(self.session, system)
+        ring_world_clearing::clearing(self.session, system)
     }
 
     /// The op that adds `ring` round save system `system`'s star for `owner`: one
@@ -235,7 +235,7 @@ impl SaveQueries<'_> {
     /// for the paste to number again. Refused for a star, a body with a megastructure on or
     /// around it or a moon that has one, a ring world segment, and a save before Stellaris 4.0.
     pub fn copy_bodies(&self, bodies: &[u32]) -> Result<Vec<NewBody>, OpError> {
-        copy_bodies::copy(self.session, bodies)
+        body_specs::copy(self.session, bodies)
     }
 
     /// The op that pastes `copies` into system `system`: one [`Op::AddBody`] per copy,

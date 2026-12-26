@@ -7,7 +7,7 @@ import {
   NO_MEGASTRUCTURES,
   originMark,
   originOf,
-} from "../../../../lib/details/placedRows";
+} from "../../../../lib/megastructures/placedRows";
 import { documentCapabilities, supports } from "../../../../lib/capabilities";
 import { templateName } from "../../../../lib/names";
 import { useDetailsStore } from "../../../../store/detailsStore";

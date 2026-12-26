@@ -12,7 +12,7 @@ import {
   OPEN_PAINT_MOD_OFF,
   PAINT_CHECK,
   PAINT_MOD_NOT_ENABLED,
-} from "../../lib/paintCopy";
+} from "../../lib/scenario/paintCopy";
 import { paintModView, scenarioListing } from "../../test/builders";
 import { buttons, shown } from "../../test/elements";
 import { OpenScenarioDialog } from "./OpenScenarioDialog";

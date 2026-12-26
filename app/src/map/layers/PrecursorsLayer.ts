@@ -12,7 +12,7 @@ import {
   samePrecursorSystems,
   type PrecursorRegion,
   type PrecursorRegions,
-} from "../../lib/precursors";
+} from "../../lib/empires/precursors";
 import { t } from "../../lib/i18n";
 import { precursorColor } from "../../lib/visual/precursorColors";
 import type { Camera } from "../Camera";

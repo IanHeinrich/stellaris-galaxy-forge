@@ -27,7 +27,7 @@ use tauri::{AppHandle, Emitter, Manager, Runtime};
 pub use files::KEPT_FILES;
 use redact::Redactor;
 
-use crate::commands::CRASHED_EVENT;
+use crate::events::CRASHED_EVENT;
 use crate::state::{relock, relock_within};
 
 /// The size a file stops growing at, but for a panic.

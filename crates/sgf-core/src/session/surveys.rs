@@ -6,9 +6,9 @@ use memchr::memmem::Finder;
 
 use super::Session;
 use crate::as_u32;
+use crate::format::save::read::planet_entry::anomaly_on;
+use crate::format::save::read::surveys::surveyed_planets;
 use crate::format::save::read_spec::bodies;
-use crate::format::save::write::anomaly::anomaly_on;
-use crate::format::save::write::surveys::surveyed_planets;
 use crate::format::save::{country_statement, entity, planet_entity, planet_statement};
 use crate::keys;
 use crate::ops::{Op, OpError, Subject};

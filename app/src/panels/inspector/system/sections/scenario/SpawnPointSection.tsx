@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { SystemNode } from "../../../../../generated/SystemNode";
-import { enabledScript } from "../../../../../lib/paint";
-import { isSpawnWeight } from "../../../../../lib/spawn";
+import { enabledScript } from "../../../../../lib/scenario/paint";
+import { isSpawnWeight } from "../../../../../lib/scenario/spawn";
 import { useEditorStore } from "../../../../../store/editorStore";
 import { usePaintLayer } from "../../../../../store/fileSessionStore";
 import { useT } from "../../../../../store/languageStore";

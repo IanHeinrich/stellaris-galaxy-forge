@@ -5,7 +5,7 @@
  */
 import * as ipc from "../api/ipc";
 import { documentCapabilities } from "../lib/capabilities";
-import { modelKeysOf, type ModelSources } from "../lib/details/structures";
+import { modelKeysOf, type ModelSources } from "../lib/megastructures/structures";
 import { getTexture, onTextures, requestTextures, textureLoading } from "../lib/visual/textures";
 import { useFileSessionStore } from "./fileSessionStore";
 import { useGameDataStore } from "./gameDataStore";
