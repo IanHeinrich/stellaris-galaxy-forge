@@ -87,8 +87,8 @@ back. The colony stays.
   before you pick.
 - A Synaptic Lathe looks like one built in the game. A Lathe changed to
   a habitat takes the look of its owner's habitats. It is a plain station
-  if nobody owns the system, or if the game has no habitat in that
-  empire's style.
+  if it has no owner, or if the game has no habitat in that empire's
+  style.
 - A colony changed to or from a Synaptic Lathe has no housing until the
   end of its first month.
 - A ring segment changed to a shattered one loses all its districts and

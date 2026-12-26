@@ -35,7 +35,7 @@ import { canEnterSystem, useSceneStore, useSceneSystem } from "../../../../store
 import { Icon } from "../../../parts";
 import { DrillRow, Empty, MoreButton, Section, Swatch } from "../../parts";
 import { Hinted, NeverPlaced, StateValue } from "../../states";
-import { BodyChips } from "../../entity/BodyChips";
+import { BodyChips } from "../../entity/bodies/BodyChips";
 import { useGivenNames } from "../../../useBodyName";
 import { openRowMenu } from "../rowMenu";
 import { usePlanetCounter } from "../usePlanetCounter";

@@ -1,0 +1,36 @@
+.ins-leader-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A row of pops: whose they are, then how many. */
+.ins-prow.ins-pops {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* A leader's level and age, or a species' pops, at the end of their row. */
+.ins-leader-level {
+  font-size: var(--text-hint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--fg-muted);
+}
+
+.pl-species {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.pl-mod-icon .leader-pick-face img {
+  height: 35px;
+  object-fit: cover;
+}
+
+.leader-pick-lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}

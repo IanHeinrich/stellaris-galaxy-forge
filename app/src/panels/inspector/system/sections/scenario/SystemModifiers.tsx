@@ -10,10 +10,10 @@ import { useT } from "../../../../../store/languageStore";
 import { usePlanetDataStore } from "../../../../../store/planetDataStore";
 import { removeSystemModifier } from "../../../../../store/systemModifierPickerStore";
 import { OriginMark } from "../../../../parts";
-import { ModifierRowView } from "../../../entity/PlanetModifiers";
-import { SYSTEM_MODIFIER_PICKER } from "../../../entity/ModifierPicker";
-import { PlanetPicker } from "../../../entity/PlanetPicker";
-import { usePlanetData } from "../../../entity/usePlanetData";
+import { ModifierRowView } from "../../../entity/bodies/modifiers/ModifierRowView";
+import { SYSTEM_MODIFIER_PICKER } from "../../../entity/bodies/modifiers/ModifierPicker";
+import { EntityPicker } from "../../../entity/picker/EntityPicker";
+import { usePlanetData } from "../../../entity/bodies/usePlanetData";
 import { Empty, Section } from "../../../parts";
 
 /**
@@ -63,7 +63,7 @@ export function SystemModifierSection({
           />
         );
       })}
-      <PlanetPicker kind={SYSTEM_MODIFIER_PICKER} target={target} />
+      <EntityPicker kind={SYSTEM_MODIFIER_PICKER} target={target} />
     </Section>
   );
 }
