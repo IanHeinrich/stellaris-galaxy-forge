@@ -148,14 +148,15 @@ impl Session {
     /// for its own reasons or for the first of its ops'.
     fn planned(&self, op: &Op) -> Result<Message, OpError> {
         match ops::composed(&self.graph, op) {
-            Some(Ok((description, members))) => {
+            Some(composed) => {
+                ops::check_read(self, op)?;
+                let (description, members) = composed?;
                 match members.iter().find_map(|member| self.refusal(member)) {
                     Some(error) => Err(error),
                     None => Ok(description),
                 }
             }
-            Some(Err(error)) => Err(error),
-            None => self.format().write(&mut Plan::new(), self, op),
+            None => ops::plan_one(&mut Plan::new(), self, op),
         }
     }
 }

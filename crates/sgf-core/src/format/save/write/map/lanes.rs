@@ -14,7 +14,7 @@ use crate::format::save::write::map::bulk;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::lanes as rules;
-use crate::ops::rules::systems::{check_place_known, with_places_known};
+use crate::ops::rules::systems::check_place_known;
 use crate::ops::rules::{named, with_clauses};
 use crate::ops::{Edit, OpError, Plan};
 use crate::projections::galaxy::bypass_between;
@@ -58,7 +58,6 @@ pub(crate) fn plan_add_many(
     if to.is_empty() {
         return Err(OpError::NoEntries);
     }
-    let to = &with_places_known(&s.graph, to, |&(other, _)| [from, other])?;
     let mut entries = Vec::with_capacity(to.len());
     for (i, &(other, bridge)) in to.iter().enumerate() {
         if to[..i].iter().any(|&(seen, _)| seen == other) {

@@ -123,6 +123,23 @@ impl Table {
         }
     }
 
+    pub fn all() -> impl Iterator<Item = Self> {
+        Self::iter()
+    }
+
+    /// The top-level section its rows stand in: `planets`.
+    pub(crate) fn section(self) -> &'static str {
+        let path = self.path();
+        path.split_once('/').map_or(path, |(section, _)| section)
+    }
+
+    /// The block its rows stand in and the one that block stands in, `("planets", "planet")`;
+    /// `None` when the rows stand in a top-level section.
+    pub(crate) fn inner(self) -> Option<(&'static str, &'static str)> {
+        let (above, key) = self.path().rsplit_once('/')?;
+        Some((above.rsplit('/').next().unwrap_or(above), key))
+    }
+
     pub(super) fn at(path: &str) -> Option<Self> {
         Self::iter().find(|table| table.path() == path)
     }

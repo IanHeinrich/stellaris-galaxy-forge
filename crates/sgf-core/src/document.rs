@@ -14,9 +14,9 @@ use std::sync::{Arc, OnceLock};
 use crate::Span;
 use crate::archive::{self, DiskStamp, Place, RawSave, Written};
 use crate::backup::{self, BackupCause};
-use crate::entity::inner_sections;
 use crate::format;
 use crate::format::save::added::Added;
+use crate::format::save::loaded::Loaded;
 use crate::format::save::planet_extras::PlanetExtras;
 use crate::format::scenario::index::{self as scenario, Changes, ScenarioIndex};
 use crate::keys;
@@ -24,6 +24,7 @@ use crate::message::Message;
 use crate::overlay::{Anchor, Content, Overlay, OverlayError};
 use crate::projections::galaxy::ProjectionError;
 use crate::scan::{self, Index, ScanError, Value, key_name};
+use crate::validate::links::Table;
 use crate::validate::{Issue, Severity};
 use crate::views::DocumentKind;
 
@@ -278,27 +279,16 @@ pub struct Document {
     /// See [`Self::inner_index`]; one cell per section, so a damaged one is nobody
     /// else's business.
     inner: HashMap<&'static str, OnceLock<Option<Index>>>,
+    /// Shared by the copies of the document, which were opened with the same bytes.
+    loaded: Arc<Loaded>,
 }
 
-/// An empty cell for each section [`Document::inner_index`] answers for: those an entity
-/// address is reached through, `archaeological_sites`, which only a projection reads, the
-/// tables a system's deletion takes rows out of or a leader's names the leader in, and the
-/// queues and items of `construction`.
+/// An empty cell for each block of rows that stands inside another section, which is what
+/// [`Document::inner_index`] answers for.
 fn inner_cells() -> HashMap<&'static str, OnceLock<Option<Index>>> {
-    inner_sections()
-        .chain([
-            keys::ARCHAEOLOGICAL_SITES,
-            keys::COUNCIL_POSITIONS,
-            keys::SITUATIONS,
-            keys::STORMS,
-            keys::PSIONIC_AURAS,
-            keys::ASTRAL_RIFTS,
-            keys::FIRST_CONTACTS,
-            keys::IDEOLOGIES,
-            keys::QUEUE_MGR,
-            keys::ITEM_MGR,
-        ])
-        .map(|name| (name, OnceLock::new()))
+    Table::all()
+        .filter_map(Table::inner)
+        .map(|(name, _)| (name, OnceLock::new()))
         .collect()
 }
 
@@ -388,6 +378,7 @@ impl Document {
                 extras: Box::default(),
             },
             inner: inner_cells(),
+            loaded: Arc::default(),
         })
     }
 
@@ -402,6 +393,7 @@ impl Document {
             overlay: Overlay::new(),
             body: Body::Scenario(Box::new(scenario)),
             inner: inner_cells(),
+            loaded: Arc::default(),
         })
     }
 
@@ -586,6 +578,15 @@ impl Document {
             Body::Save { extras, .. } => extras.clearing_cost(self, deposit),
             Body::Scenario(_) => None,
         }
+    }
+
+    /// The ids of the rows of a save's `table` that can't be read; none for a scenario.
+    pub(crate) fn unread_rows(&self, table: Table) -> Vec<u32> {
+        self.loaded.unread_rows(self, table)
+    }
+
+    pub(crate) fn loaded(&self) -> &Loaded {
+        &self.loaded
     }
 
     pub fn overlay(&self) -> &Overlay {

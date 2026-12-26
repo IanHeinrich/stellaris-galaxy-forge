@@ -18,7 +18,7 @@ use crate::ops::rules::lanes::{
     undirected,
 };
 use crate::ops::rules::nebula::describe_membership;
-use crate::ops::rules::systems::{check_place_known, decide_moves, with_places_known};
+use crate::ops::rules::systems::{check_place_known, decide_moves};
 use crate::ops::rules::{each_once, refused_between, systems, with_clauses};
 use crate::ops::{LanePair, OpError, Plan, Subject, SystemMove, replace_lengths};
 use crate::projections::galaxy::{SystemNode, lane_length};
@@ -29,10 +29,12 @@ pub(crate) fn plan_move_many(
     s: &Session,
     moves: &[SystemMove],
 ) -> Result<Message, OpError> {
-    let moves = &match moves {
-        [_] => moves.to_vec(),
-        _ => with_places_known(&s.graph, moves, |m| [m.system])?,
-    };
+    // On its own, a system whose place can't be read is given one.
+    if moves.len() > 1 {
+        for moved in moves {
+            check_place_known(&s.graph, moved.system)?;
+        }
+    }
     let updated = move_systems(plan, s, moves)?;
     let membership = plan_membership(plan, s, moves)?;
     let updated = Message::new("ops.clause.updated")
@@ -104,7 +106,6 @@ pub(crate) fn plan_add_pairs(
     if lanes.is_empty() {
         return Err(OpError::NoEntries);
     }
-    let lanes = &with_places_known(&s.graph, lanes, |lane| [lane.a, lane.b])?;
     let mut seen = BTreeSet::new();
     let mut entries: BTreeMap<u32, Vec<(u32, u32, bool)>> = BTreeMap::new();
     for lane in lanes {
@@ -201,11 +202,10 @@ pub(crate) fn plan_normalise_lengths(
         let Some(there) = s.graph.systems.get(&b).filter(|_| a != b) else {
             continue;
         };
-        if check_place_known(&s.graph, a).is_err() || !there.knows_place() {
-            continue;
-        }
-        // A lane whose ends disagree, or with an end that can't be read, has no one length to
-        // compare.
+        check_place_known(&s.graph, a)?;
+        check_place_known(&s.graph, b)?;
+        check_lengths_read(s, a, b)?;
+        // A lane whose ends disagree has no one length to compare.
         let Ok(old) = agreed_length(s, a, b) else {
             continue;
         };
@@ -222,9 +222,8 @@ pub(crate) fn plan_normalise_lengths(
         .arg("what", Message::new("counts.lane_length").count(normalised)))
 }
 
-/// The one length every entry of lane `a`-`b` holds, on both ends; refused when the entries
-/// disagree or one can't be read.
-pub(crate) fn agreed_length(s: &Session, a: u32, b: u32) -> Result<f64, OpError> {
+/// Refuse lane `a`-`b` when an end of it has a length that can't be read.
+fn check_lengths_read(s: &Session, a: u32, b: u32) -> Result<(), OpError> {
     for (from, to) in [(a, b), (b, a)] {
         let system = s.graph.systems.get(&from);
         if system.is_some_and(|system| system.unread.lengths.contains(&to)) {
@@ -232,6 +231,13 @@ pub(crate) fn agreed_length(s: &Session, a: u32, b: u32) -> Result<f64, OpError>
             return Err(Subject::System(from).parse_error(0, reason));
         }
     }
+    Ok(())
+}
+
+/// The one length every entry of lane `a`-`b` holds, on both ends; refused when the entries
+/// disagree or one can't be read.
+pub(crate) fn agreed_length(s: &Session, a: u32, b: u32) -> Result<f64, OpError> {
+    check_lengths_read(s, a, b)?;
     let entries = |x: u32, y: u32| {
         s.graph
             .systems

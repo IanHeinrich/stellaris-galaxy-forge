@@ -46,28 +46,6 @@ pub(crate) fn check_place_known(graph: &GalaxyGraph, id: u32) -> Result<(), OpEr
     }
 }
 
-/// Those of `items` whose systems, as `ends` names them, all pass [`check_place_known`]; its
-/// refusal when none does.
-pub(crate) fn with_places_known<T: Clone, const N: usize>(
-    graph: &GalaxyGraph,
-    items: &[T],
-    ends: impl Fn(&T) -> [u32; N],
-) -> Result<Vec<T>, OpError> {
-    let mut known = Vec::with_capacity(items.len());
-    let mut refused = None;
-    for item in items {
-        let checked = ends(item).map(|id| check_place_known(graph, id));
-        match checked.into_iter().find_map(Result::err) {
-            Some(error) => refused = refused.or(Some(error)),
-            None => known.push(item.clone()),
-        }
-    }
-    match refused.filter(|_| known.is_empty()) {
-        Some(error) => Err(error),
-        None => Ok(known),
-    }
-}
-
 /// Where a system stands and where it is going, with the name a description calls it by.
 pub(crate) struct Move {
     pub name: Message,

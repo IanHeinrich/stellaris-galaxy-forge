@@ -45,14 +45,19 @@ pub(crate) fn unread_entry(skip: &Skip) -> Issue {
 }
 
 /// What `skip` is called: `planet 42`, a nebula's name, or the section it stands in.
-fn entry(skip: &Skip) -> Message {
+pub(crate) fn entry(skip: &Skip) -> Message {
     let (section, id) = skip.error.place();
     if let Some(name) = &skip.name {
         return Message::new("validation.entry_skipped.nebula").arg("name", name.as_str());
     }
-    let Some(id) = id.filter(|_| section != keys::NEBULA) else {
-        return Message::text(section);
-    };
+    match id.filter(|_| section != keys::NEBULA) {
+        Some(id) => entry_of(section, id),
+        None => Message::text(section),
+    }
+}
+
+/// What entry `id` of `section` is called: `planet 42`.
+pub(crate) fn entry_of(section: &str, id: u64) -> Message {
     let kind = EntityKind::ALL
         .into_iter()
         .find(|&kind| Table::from(kind).section() == section);

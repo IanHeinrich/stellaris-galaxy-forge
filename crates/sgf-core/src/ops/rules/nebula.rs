@@ -174,18 +174,7 @@ pub(crate) fn decide_remove(graph: &GalaxyGraph, index: usize) -> Result<NebulaR
         .clone();
     let mut prospective = prospective(graph);
     prospective[index] = None;
-    let mut changes = decide_membership(graph, &prospective, &all_systems(graph))?;
-    let unplaced = |system: &u32| {
-        let system = &graph.systems[system];
-        !system.knows_place() && system.nebula == Some(index)
-    };
-    changes.extend(
-        (nebula.systems.iter().copied().filter(unplaced)).map(|system| Membership {
-            system,
-            nebula: index,
-            joined: false,
-        }),
-    );
+    let changes = decide_membership(graph, &prospective, &all_systems(graph))?;
     Ok(NebulaRemove {
         index,
         name: nebula.display_name(),

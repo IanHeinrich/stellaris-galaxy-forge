@@ -31,7 +31,7 @@ use crate::format::save::write::shared::write_slot;
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::nebula::{Membership, describe_membership, prospective};
-use crate::ops::rules::systems::{check_reach, with_places_known};
+use crate::ops::rules::systems::{check_place_known, check_reach};
 use crate::ops::rules::{Form, check_name, check_text, labelled, named, with_clauses};
 use crate::ops::{Emitted, OpError, Plan, Subject, SystemMove};
 use crate::projections::galaxy::{GalaxyGraph, lane_length, nearest_prospective};
@@ -781,8 +781,9 @@ fn lane_lengths(
     targets: &[u32],
 ) -> Result<Vec<(u32, u32)>, OpError> {
     let mut lanes: Vec<(u32, u32)> = Vec::with_capacity(targets.len());
-    for &to in &with_places_known(graph, targets, |&to| [to])? {
+    for &to in targets {
         let other = graph.systems.get(&to).ok_or(OpError::UnknownSystem(to))?;
+        check_place_known(graph, to)?;
         if lanes.iter().any(|&(seen, _)| seen == to) {
             return Err(OpError::DuplicateLane(id, to));
         }

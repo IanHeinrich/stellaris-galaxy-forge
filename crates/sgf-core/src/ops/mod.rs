@@ -11,11 +11,13 @@
 mod edit;
 mod error;
 pub(crate) mod history;
+mod names;
 mod op;
 mod payload;
 mod plan;
 mod planet_class;
 mod reach;
+mod relies;
 pub mod rules;
 pub mod switches;
 mod values;
@@ -57,6 +59,8 @@ pub use payload::*;
 pub(crate) use plan::{Emitted, Plan, anchors};
 pub use planet_class::*;
 pub use reach::{DetailsReach, Kinds, OpReach};
+pub use relies::Relies;
+pub(crate) use relies::check_read;
 pub use rules::systems::BULK_ADD_CAP;
 use values::Slots;
 pub(crate) use values::{Recorded, Replaced, Values};
@@ -188,6 +192,7 @@ fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {
         return commit_one(session, op);
     };
     op.check_kind(session.kind())?;
+    check_read(session, &op)?;
     let (description, ops) = batch?;
     let applied = apply_batch(session, description, ops.clone())?;
     Ok(Applied {
@@ -197,6 +202,14 @@ fn apply_member(session: &mut Session, op: Op) -> Result<Applied, OpError> {
     })
 }
 
+/// Plan `op` against the session, refused first while an entry it relies on can't be read.
+pub(crate) fn plan_one(plan: &mut Plan, session: &Session, op: &Op) -> Result<Message, OpError> {
+    check_read(session, op)?;
+    let description = session.format().write(plan, session, op)?;
+    relies::check_named(session, op)?;
+    Ok(description)
+}
+
 /// Apply together the members `ops`, what is left of a batch, goes on with that the format
 /// plans in one; returns how many that was. The document is unchanged on an error.
 fn apply_run(session: &mut Session, ops: &[Op]) -> Result<Option<(usize, Applied)>, OpError> {
@@ -204,6 +217,10 @@ fn apply_run(session: &mut Session, ops: &[Op]) -> Result<Option<(usize, Applied
     let Some((count, description)) = session.format().write_run(&mut plan, session, ops)? else {
         return Ok(None);
     };
+    for op in &ops[..count] {
+        check_read(session, op)?;
+        relies::check_named(session, op)?;
+    }
     let applied = plan.commit(session, ops[0].clone(), description)?;
     Ok(Some((count, applied)))
 }
@@ -211,7 +228,7 @@ fn apply_run(session: &mut Session, ops: &[Op]) -> Result<Option<(usize, Applied
 fn commit_one(session: &mut Session, op: Op) -> Result<Applied, OpError> {
     op.check_kind(session.kind())?;
     let mut plan = Plan::new();
-    let description = session.format().write(&mut plan, session, &op)?;
+    let description = plan_one(&mut plan, session, &op)?;
     let first = plan.commit(session, op, description)?;
     let mut plan = Plan::new();
     let second = match session.format().follow_up(&mut plan, session, &first.op) {

@@ -117,7 +117,17 @@ pub fn parse_script(bytes: &[u8], base: usize) -> Result<Node, CstError> {
     parse_with(bytes, base, Mode::Script, MOST_NODES)
 }
 
+/// Whether [`parse`] can read `bytes`, found out without building the tree.
+pub(crate) fn reads(bytes: &[u8]) -> bool {
+    walk(bytes, 0, Mode::Save, MOST_NODES, false).is_ok()
+}
+
 fn parse_with(bytes: &[u8], base: usize, mode: Mode, most: usize) -> Result<Node, CstError> {
+    walk(bytes, base, mode, most, true)
+}
+
+/// Read `bytes`, and keep the nodes only with `keep`.
+fn walk(bytes: &[u8], base: usize, mode: Mode, most: usize, keep: bool) -> Result<Node, CstError> {
     let mut parser = Parser {
         stack: vec![Frame {
             key: None,
@@ -129,6 +139,7 @@ fn parse_with(bytes: &[u8], base: usize, mode: Mode, most: usize) -> Result<Node
         mode,
         nodes: 0,
         most,
+        keep,
     };
     for token in lexer::tokens_with(bytes, base, mode) {
         parser.push(token)?;
@@ -196,6 +207,8 @@ struct Parser {
     /// How many nodes were made, and how many may be.
     nodes: usize,
     most: usize,
+    /// Whether the nodes are kept, or only counted.
+    keep: bool,
 }
 
 impl Parser {
@@ -214,7 +227,7 @@ impl Parser {
 
     fn emit(&mut self, node: Node) {
         self.nodes += 1;
-        if let Some(frame) = self.stack.last_mut() {
+        if let Some(frame) = self.stack.last_mut().filter(|_| self.keep) {
             frame.children.push(node);
         }
     }

@@ -104,26 +104,33 @@ pub(crate) fn check_delete_systems(doc: &Document) -> Result<(), OpError> {
 /// Whether a planet lists its rows in `megastructures`, as one of 4.6 with any does.
 pub(crate) fn lists_planet_megastructures(doc: &Document) -> bool {
     let planets = || doc.inner_index(keys::PLANETS).ok().flatten();
-    SaveVersion::of(doc).at_least((4, 6))
-        || planets().is_some_and(|index| {
-            any_writes(doc, index.entities(keys::PLANET), keys::MEGASTRUCTURES)
-        })
+    *(doc.loaded().shapes.planet_megastructures).get_or_init(|| {
+        SaveVersion::of(doc).at_least((4, 6))
+            || planets().is_some_and(|index| {
+                any_writes(doc, index.entities(keys::PLANET), keys::MEGASTRUCTURES)
+            })
+    })
 }
 
 /// Whether a leader writes its `background_stratum`, as some of 4.6 do.
 pub(crate) fn writes_background_stratum(doc: &Document) -> bool {
     let leaders = || doc.index().entities(keys::LEADERS);
-    SaveVersion::of(doc).at_least((4, 6)) || any_writes(doc, leaders(), keys::BACKGROUND_STRATUM)
+    *(doc.loaded().shapes.background_stratum).get_or_init(|| {
+        SaveVersion::of(doc).at_least((4, 6))
+            || any_writes(doc, leaders(), keys::BACKGROUND_STRATUM)
+    })
 }
 
 /// Whether a starbase writes its `design_required_components`, as most of 4.6 do.
 pub(crate) fn writes_required_components(doc: &Document) -> bool {
     let manager = || doc.inner_index(keys::STARBASE_MGR).ok().flatten();
-    SaveVersion::of(doc).at_least((4, 6))
-        || manager().is_some_and(|index| {
-            let starbases = index.entities(keys::STARBASES);
-            any_writes(doc, starbases, keys::DESIGN_REQUIRED_COMPONENTS)
-        })
+    *(doc.loaded().shapes.required_components).get_or_init(|| {
+        SaveVersion::of(doc).at_least((4, 6))
+            || manager().is_some_and(|index| {
+                let starbases = index.entities(keys::STARBASES);
+                any_writes(doc, starbases, keys::DESIGN_REQUIRED_COMPONENTS)
+            })
+    })
 }
 
 /// The block of a fleet that says it is a station: `properties` from 4.5, `settings` before. A
@@ -133,15 +140,14 @@ pub(crate) fn fleet_kind_block(doc: &Document) -> &'static str {
         let mut fleets = doc.index().entities(keys::FLEET).iter();
         fleets.any(|fleet| has_key(doc, fleet, key))
     };
-    let newer = match has(keys::PROPERTIES) {
+    let newer = || match has(keys::PROPERTIES) {
         true => true,
         false => !has(keys::SETTINGS) && SaveVersion::of(doc).at_least((4, 5)),
     };
-    if newer {
-        keys::PROPERTIES
-    } else {
-        keys::SETTINGS
-    }
+    (doc.loaded().shapes.fleet_kind_block).get_or_init(|| match newer() {
+        true => keys::PROPERTIES,
+        false => keys::SETTINGS,
+    })
 }
 
 /// Whether the coordinate of an orbit line, a fleet or a ship ends with `randomized=no`, as in
@@ -152,21 +158,23 @@ pub(crate) fn writes_randomized(doc: &Document) -> bool {
     let mut placed = ships
         .map(|ship| ship.stmt.slice(doc.original()))
         .filter(|ship| coordinate.find(ship).is_some());
-    match placed.next() {
+    *(doc.loaded().shapes.randomized).get_or_init(|| match placed.next() {
         Some(ship) => writes(ship, keys::RANDOMIZED),
         None => {
             let version = SaveVersion::of(doc);
             !version.at_least((WHOLE_ENTRIES_FROM_MAJOR, 0)) || version.at_least((4, 6))
         }
-    }
+    })
 }
 
 /// Whether the save's planets write `binary_flags`, as those of 4.x do and no 3.x planet does.
 /// The day a galaxy starts, its moons and ringed planets already write it.
 pub(crate) fn writes_binary_flags(doc: &Document) -> Result<bool, ProjectionError> {
     let planets = doc.inner_index(keys::PLANETS)?;
-    Ok(planets
-        .is_some_and(|index| any_writes(doc, index.entities(keys::PLANET), keys::BINARY_FLAGS)))
+    Ok(*(doc.loaded().shapes.binary_flags).get_or_init(|| {
+        planets
+            .is_some_and(|index| any_writes(doc, index.entities(keys::PLANET), keys::BINARY_FLAGS))
+    }))
 }
 
 /// Whether one of `rows` has a line that starts with `key`, at any depth.

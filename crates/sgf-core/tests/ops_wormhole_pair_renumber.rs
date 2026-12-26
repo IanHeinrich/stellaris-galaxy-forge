@@ -9,6 +9,7 @@ use sgf_core::validate::{IssueCode, Severity};
 
 use crate::common;
 use crate::ops_add_megastructure::{add as add_megastructure, at_point};
+use common::damage::spoil;
 use common::diff::snapshot_step;
 use common::edit::{
     bypass_ids, bypass_table, open_4_5_edited, replace_once, reuse_bypass_slot_1, system_text,
@@ -107,6 +108,22 @@ fn renumber(session: &Session, a: u32, b: u32) -> Result<Op, String> {
         .save("errors.doing.renumber_wormhole")
         .and_then(|queries| queries.renumber_wormhole_op(a, b))
         .map_err(|e| e.to_string())
+}
+
+/// The issue stays while another wormhole, or a bypass in one of the two slots, can't be read.
+#[test]
+fn a_shared_slot_is_an_error_beside_a_row_that_cant_be_read() {
+    let session = both_ends_shared();
+    let shared = |session: &Session| {
+        let issues = session.validate();
+        let shared = common::coded(&issues, IssueCode::BypassSlotShared).into_iter();
+        shared.map(|i| i.message.to_string()).collect::<Vec<_>>()
+    };
+    let crashes = "The wormhole between Xu Nur #1 and Tharbarite system #140 uses an id the game already uses, so the game crashes on load.";
+    for (section, id) in [("natural_wormholes", 0), ("bypasses", 2)] {
+        let damaged = reopened(&session, |text| spoil(text, section, id));
+        assert_eq!(shared(&damaged), [crashes], "{section} {id}");
+    }
 }
 
 #[test]

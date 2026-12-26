@@ -38,6 +38,7 @@ pub(super) fn extract(
 }
 
 /// What one `bypasses` row says that the links are read from.
+#[derive(Default)]
 struct Bypass {
     id: u32,
     kind: String,
@@ -233,8 +234,14 @@ pub(crate) fn shared_slots(
     for ids in alloc::shared_slots(ids) {
         let mut live = Vec::new();
         for id in ids {
-            if let Some(row) = row(doc, Table::Bypass, id)? {
-                live.push(bypass(id, &row.node, row.src));
+            // One that can't be read fills the slot all the same.
+            match row(doc, Table::Bypass, id) {
+                Ok(Some(row)) => live.push(bypass(id, &row.node, row.src)),
+                Ok(None) => {}
+                Err(_) => live.push(Bypass {
+                    id,
+                    ..Bypass::default()
+                }),
             }
         }
         live.sort_unstable_by_key(|row| row.id);
@@ -244,7 +251,7 @@ pub(crate) fn shared_slots(
         return Ok(Vec::new());
     }
     found.sort_unstable_by_key(|row| row.id);
-    let ends = rows(doc, NATURAL)?
+    let ends = readable_rows(doc, NATURAL, &mut Skipped::default())
         .iter()
         .filter_map(|row| end(&row.node, row.src))
         .collect::<Vec<_>>();

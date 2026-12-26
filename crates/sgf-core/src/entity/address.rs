@@ -42,15 +42,6 @@ pub(crate) const fn address(kind: EntityKind) -> Address {
     Address { section, inner }
 }
 
-/// The sections an entity is reached through an inner index in, each one a section
-/// [`Document::inner_index`] keeps a scan of.
-pub(crate) fn inner_sections() -> impl Iterator<Item = &'static str> {
-    EntityKind::ALL.into_iter().filter_map(|kind| {
-        let table = address(kind);
-        table.inner.map(|_| table.section)
-    })
-}
-
 /// Where an entity's bytes stand: the anchor they are read through, and the original span
 /// behind it. A statement an op inserted has no original, so it reads as entirely new.
 pub(crate) struct Located {

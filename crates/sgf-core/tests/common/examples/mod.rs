@@ -28,6 +28,8 @@ pub struct Example {
     pub scenario: Option<Op>,
     /// Opens the save the save example applies to.
     pub open_save: fn() -> Session,
+    /// The edit `open_save` made to its sample, when it made one.
+    pub first: Option<fn() -> Op>,
 }
 
 impl Example {
@@ -36,6 +38,7 @@ impl Example {
             save: Some(op.clone()),
             scenario: Some(op),
             open_save: save,
+            first: None,
         }
     }
 
@@ -44,6 +47,7 @@ impl Example {
             save: Some(save_op),
             scenario: Some(scenario),
             open_save: save,
+            first: None,
         }
     }
 
@@ -52,6 +56,7 @@ impl Example {
             save: Some(op),
             scenario: None,
             open_save: save,
+            first: None,
         }
     }
 
@@ -61,6 +66,7 @@ impl Example {
             save: Some(op),
             scenario: None,
             open_save: save_4_5,
+            first: None,
         }
     }
 
@@ -70,6 +76,7 @@ impl Example {
             save: Some(op),
             scenario: None,
             open_save: super::open_4_6,
+            first: None,
         }
     }
 
@@ -79,6 +86,7 @@ impl Example {
             save: Some(op),
             scenario: None,
             open_save: precursors::save_4_6_with_added_precursor,
+            first: Some(precursors::add_vultaum),
         }
     }
 
@@ -88,6 +96,7 @@ impl Example {
             save: Some(op),
             scenario: None,
             open_save: save_4_5_with_added_megastructure,
+            first: Some(sol_nexus),
         }
     }
 
@@ -97,6 +106,7 @@ impl Example {
             save: Some(save_op),
             scenario: Some(scenario),
             open_save: save_with_added,
+            first: Some(dorellion),
         }
     }
 
@@ -106,6 +116,7 @@ impl Example {
             save: Some(op),
             scenario: None,
             open_save: save_with_added,
+            first: Some(dorellion),
         }
     }
 
@@ -114,6 +125,7 @@ impl Example {
             save: None,
             scenario: Some(op),
             open_save: save,
+            first: None,
         }
     }
 
@@ -148,14 +160,16 @@ pub fn save() -> Session {
 pub fn save_with_added() -> Session {
     static ADDED: LazyLock<Mutex<Session>> = LazyLock::new(|| {
         let mut session = open();
-        session
-            .apply(Op::AddSystemFromSpec {
-                spec: super::spec::dorellion(),
-            })
-            .expect("add Dorellion");
+        session.apply(dorellion()).expect("add Dorellion");
         Mutex::new(session)
     });
     held(&ADDED).clone()
+}
+
+fn dorellion() -> Op {
+    Op::AddSystemFromSpec {
+        spec: super::spec::dorellion(),
+    }
 }
 
 /// What `cell` holds, which each binary builds once.

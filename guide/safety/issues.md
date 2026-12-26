@@ -123,13 +123,17 @@ The map and the pages leave it out and show the rest, and it stays in the
 file as it was. If the issue is still there after that,
 [report a bug](../reference/report-a-bug.md) with the save.
 
-You can edit everything else. An edit that would have to change the part
-itself is refused, such as deleting a system with a fleet in it that can't
-be read.
+You can edit everything that doesn't depend on the part. An edit that does
+is refused. While a system can't be read, for example, you can draw
+hyperlanes between the others and rename them, but you can't move or delete
+one.
 
 A system whose position can't be read stands at the galaxy's centre. Move
-it to give it a new position. Until then it gets no new hyperlanes, and
-moving, turning or joining several systems at once leaves it out.
+it to give it a new position. Until then it gets no new hyperlanes, and you
+can't move the other systems or change a nebula.
+
+A nebula whose position or radius can't be read holds back the same moves
+until you move it or set its radius.
 
 ## Positions and space
 

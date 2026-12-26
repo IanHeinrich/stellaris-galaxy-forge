@@ -1,14 +1,15 @@
-//! Edits on and beside a system or a nebula of which a part can't be read. An edit leaves out what
-//! it would have to work out from that part and does the rest, and is refused only when nothing
-//! is left of it. In the 4.6 sample system 1 has lanes to 84, 100 and 121.
+//! Edits on and beside a system or a nebula of which a part can't be read. An edit that would have
+//! to work something out from that part is refused, and one that writes the part anew is not. In
+//! the 4.6 sample system 1 has lanes to 84, 100 and 121.
 
 use std::fmt::Write as _;
 
+use sgf_core::message::Message;
 use sgf_core::ops::{LanePair, Op, SystemMove};
 use sgf_core::session::Session;
 
 use crate::common;
-use common::damage::{rewrite, section, spoil};
+use common::damage::{NONSENSE, rewrite, section, spoil};
 use common::diff::round_trip_step;
 use common::line_diff::line_diff;
 use common::spec::dorellion;
@@ -145,7 +146,7 @@ fn edits_beside_a_system_whose_position_cant_be_read() {
 }
 
 #[test]
-fn a_member_of_a_nebula_whose_position_cant_be_read_moves_out_of_it_or_stays() {
+fn a_member_of_a_nebula_whose_position_cant_be_read_is_moved_before_the_nebula_changes() {
     let nebula = |x: f64, y: f64| Op::MoveNebula { index: 0, x, y };
     let ops = [
         Op::MoveSystem {
@@ -215,8 +216,8 @@ fn a_nebula_whose_centre_or_radius_cant_be_read_is_moved_and_resized() {
     common::snapshot("near_unread_radius", &radius);
 }
 
-/// A new system keeps its distance from those whose place is known, and gets no lane to one whose
-/// place isn't.
+/// A new system keeps its distance from those whose place is known, and is refused with a lane to
+/// one whose place isn't.
 #[test]
 fn a_system_is_added_beside_one_whose_position_cant_be_read() {
     let near = |lanes: &[u32]| {
@@ -226,18 +227,151 @@ fn a_system_is_added_beside_one_whose_position_cant_be_read() {
         Op::AddSystemFromSpec { spec }
     };
     let mut session = unplaced(1, "256.41");
-    let refused = session
-        .apply(near(&[1]))
-        .expect_err("the only lane has no length");
-    assert_eq!(
-        refused.to_string(),
-        "system 1: coordinate.x is not a number at byte 0"
-    );
-    let added = round_trip_step(&mut session, "add", near(&[1, 84]));
+    for lanes in [&[1][..], &[1, 84]] {
+        let refused = session.apply(near(lanes)).expect_err("a lane to 1");
+        assert_eq!(
+            refused.to_string(),
+            "Can't read system 1: coordinate.x is not a number at byte 0."
+        );
+    }
+    let added = round_trip_step(&mut session, "add", near(&[84]));
     let &id = added.touched.last().expect("the new system");
     let lanes = &session.graph().systems[&id].lanes;
     let ends: Vec<(u32, f64)> = lanes.iter().map(|lane| (lane.to, lane.length)).collect();
     assert_eq!(ends, [(84, 38.0)]);
+}
+
+/// An edit that would read an entry as gone is refused, and names the entry. One that has nothing
+/// to do with it is not.
+#[test]
+fn an_edit_that_would_miss_an_entry_names_it() {
+    let owner = |system, country| Op::SetSystemOwner { system, country };
+    let to = |body, to| Op::MoveBodyToSystem { body, to, at: None };
+    let (x, y, radius) = (256.0, 10.0, 40.0);
+    let cloud = Op::AddNebula {
+        x,
+        y,
+        radius,
+        name: None,
+    };
+    let cases = [
+        ("starbase_mgr", 24, owner(2, Some(0)), "starbase 24"),
+        ("starbase_mgr", 19, owner(277, Some(0)), "starbase 19"),
+        ("ships", 213, owner(2, Some(0)), "ship 213"),
+        ("fleet", 42, owner(2, None), "fleet 42"),
+        (
+            "country",
+            234_881_028,
+            owner(2, Some(0)),
+            "country 234881028",
+        ),
+        ("fleet", 42, to(9, 56), "fleet 42"),
+        (
+            "galactic_object",
+            1,
+            Op::DeleteSystem { system: 121 },
+            "system 1",
+        ),
+        (
+            "galactic_object",
+            1,
+            Op::IsolateSystem { system: 121 },
+            "system 1",
+        ),
+        (
+            "galactic_object",
+            1,
+            Op::RemoveLanes {
+                from: 121,
+                to: vec![1],
+            },
+            "system 1",
+        ),
+        (
+            "galactic_object",
+            1,
+            Op::RemoveLanePairs {
+                lanes: vec![(121, 1)],
+            },
+            "system 1",
+        ),
+        (
+            "galactic_object",
+            1,
+            Op::SwapSystems {
+                system: 121,
+                with: 2,
+            },
+            "system 1",
+        ),
+    ];
+    for (section, id, op, entry) in cases {
+        let mut session = open_edited_sample(SAMPLE_4_6, |gamestate, _| {
+            spoil(gamestate, section, id);
+        });
+        let refused = format!("Can't do this while part of the save can't be read: {entry}.");
+        let checked = session.check_op(&op).map(|message| message.to_string());
+        assert_eq!(checked.as_ref(), Some(&refused), "{op:?}");
+        let batch = Op::Batch {
+            description: Message::text("one edit"),
+            ops: vec![op.clone()],
+        };
+        for op in [op, batch] {
+            assert_eq!(session.apply(op).expect_err("refused").to_string(), refused);
+        }
+        let lane = Op::AddLane {
+            a: 162,
+            b: 573,
+            bridge: false,
+        };
+        session.apply(lane).expect("a lane");
+    }
+    let mut session = clouded("x=-323.08", "x==-323.08");
+    let refused = session.apply(cloud).expect_err("refused").to_string();
+    assert_eq!(
+        refused,
+        "Can't do this while part of the save can't be read: nebula."
+    );
+    // The player's empire is shown in `meta` too.
+    let mut session = open_edited_sample(SAMPLE_4_6, |gamestate, _| {
+        let player = section(gamestate, "player");
+        let name = player.start + gamestate[player].find("name=").expect("a name");
+        gamestate.insert_str(name, NONSENSE);
+    });
+    let (country, name) = (0, "Sgf Dominion".to_owned());
+    let refused = session.apply(Op::RenameEmpire { country, name });
+    assert_eq!(
+        refused.expect_err("refused").to_string(),
+        "Can't do this while part of the save can't be read: player."
+    );
+}
+
+/// Two places that can't be read don't hold each other back: each is given a new one in turn, and
+/// then nothing is held back.
+#[test]
+fn each_of_two_places_that_cant_be_read_is_given_a_new_one() {
+    let (x, unread) = (position_x(121), "x=far\n");
+    let mut session = open_edited_sample(SAMPLE_4_6, |gamestate, _| {
+        let system = "galactic_object";
+        rewrite(gamestate, system, 1, "x=256.41\n", unread);
+        rewrite(gamestate, system, 121, &format!("x={x}\n"), unread);
+        let nebula = section(gamestate, "nebula");
+        let at = nebula.start + gamestate[nebula].find("x=-323.08\n").expect("its centre");
+        gamestate.replace_range(at.."x=-323.08\n".len() + at, unread);
+    });
+    let place = |system, x, y| Op::MoveSystem { system, x, y };
+    let held = |session: &Session, op: &Op| session.check_op(op).map(|refused| refused.to_string());
+    let other = place(84, 200.0, 40.0);
+    let mut waits = |op: Op, entry: Option<&str>| {
+        session.apply(op).expect("the repair");
+        let refused = entry
+            .map(|entry| format!("Can't do this while part of the save can't be read: {entry}."));
+        assert_eq!(held(&session, &other), refused);
+    };
+    waits(place(121, 220.0, 25.0), Some("system 1"));
+    waits(place(1, 256.0, 10.0), Some("nebula Yothmore Shroud"));
+    let (index, x, y) = (0, -323.08, -4.46);
+    waits(Op::MoveNebula { index, x, y }, None);
 }
 
 /// The edits of a belt read all of its system's.
@@ -254,7 +388,7 @@ fn the_edits_of_a_belt_are_refused_while_its_radius_cant_be_read() {
     });
     assert_eq!(
         refused.expect_err("refused").to_string(),
-        "system 2: inner_radius is not a number at byte 806"
+        "Can't read system 2: inner_radius is not a number at byte 806."
     );
     assert!(common::holds(&session, session.doc().original()));
 }

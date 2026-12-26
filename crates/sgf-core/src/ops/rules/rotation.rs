@@ -3,7 +3,7 @@
 
 use crate::emit::{coord, rounded};
 use crate::message::Message;
-use crate::ops::rules::systems::with_places_known;
+use crate::ops::rules::systems::check_place_known;
 use crate::ops::rules::{each_once, systems};
 use crate::ops::{Op, OpError, SystemMove};
 use crate::projections::galaxy::GalaxyGraph;
@@ -60,11 +60,11 @@ pub(crate) fn decide(
     if !pivot.0.is_finite() || !pivot.1.is_finite() || !degrees.is_finite() {
         return Err(OpError::NotFinite);
     }
-    let systems = &with_places_known(graph, systems, |&id| [id])?;
     let at = systems
         .iter()
         .map(|&id| {
             let system = graph.systems.get(&id).ok_or(OpError::UnknownSystem(id))?;
+            check_place_known(graph, id)?;
             Ok((system.x, system.y))
         })
         .collect::<Result<Vec<_>, OpError>>()?;
@@ -82,7 +82,7 @@ pub(crate) fn decide(
     let carried: Vec<(usize, f64, f64)> = match nebulae {
         false => Vec::new(),
         true => (graph.nebulae.iter().enumerate())
-            .filter(|(_, n)| n.knows_extent() && in_convex_hull((n.x, n.y), &hull))
+            .filter(|(_, n)| in_convex_hull((n.x, n.y), &hull))
             .map(|(index, n)| {
                 let (x, y) = turned((n.x, n.y));
                 (index, x, y)
