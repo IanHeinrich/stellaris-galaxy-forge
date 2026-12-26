@@ -2,7 +2,6 @@
  * Giving save systems to an empire or making them unowned, one from the Inspector or several the
  * Territory tool has marked, asking first when an empire would have no colony left.
  */
-import { confirm } from "@tauri-apps/plugin-dialog";
 import * as ipc from "../../api/ipc";
 import { t } from "../../lib/i18n/index";
 import { coloniesOf, emptiedEmpires, marksOp, type Marks } from "../../lib/territoryMarks";
@@ -10,6 +9,8 @@ import { listed } from "../../lib/text";
 import { applyOp } from "../editor/editorEdits";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
+import { issuesDocument } from "../issuesStore";
+import { askToGoOn } from "../questionStore";
 import { useToolStore } from "../toolStore";
 
 /**
@@ -26,6 +27,7 @@ async function mayTakeColonies(marks: Marks): Promise<boolean> {
     return to !== "unowned" && colonies ? [id] : [];
   });
   if (held.length === 0) return true;
+  const mine = issuesDocument();
   let emptied: number[];
   try {
     const read = await ipc.getSystemDetails(held);
@@ -40,19 +42,20 @@ async function mayTakeColonies(marks: Marks): Promise<boolean> {
     useFileSessionStore.getState().setError(t("status.deletion.failed", { stem, why }));
     return false;
   }
+  if (mine !== issuesDocument()) return false;
   if (emptied.length === 0) return true;
   const empires = listed(emptied.map(countryName), "and");
-  const [title, question] =
+  const asking =
     one === undefined
-      ? [
-          t("tools.tool.territory"),
-          t("status.handover.last_colonies", { empires, n: emptied.length }),
-        ]
-      : [
-          systemName(one),
-          t("status.handover.last_colony", { system: systemName(one), empire: empires }),
-        ];
-  return confirm(question, { title, kind: "warning" });
+      ? {
+          title: t("status.handover.ask_systems"),
+          text: [t("status.handover.last_colonies", { empires, n: emptied.length })],
+        }
+      : {
+          title: t("status.handover.ask_system", { system: systemName(one) }),
+          text: [t("status.handover.last_colony", { system: systemName(one), empire: empires })],
+        };
+  return askToGoOn(asking, t("status.handover.give"));
 }
 
 /** Gives `system` to `country`, or makes it unowned for null, and answers whether it was done. */

@@ -65,8 +65,8 @@ appear in it.
 These files go with the report unless you untick them:
 
 - The two newest log files. Each start of Galaxy Forge begins a new one.
-- The save or scenario you have open, as it was last saved. Save first if
-  the bug is in an edit you haven't saved.
+- The save or scenario you have open, as it was last saved. Edits you
+  haven't saved aren't in it.
 - The backup from before your edits, if you've saved them.
 - Stellaris's error log, if you saw the bug in Stellaris.
 

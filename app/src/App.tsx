@@ -7,6 +7,7 @@ import { barShows } from "./lib/visual/barMode";
 import { MapCanvas } from "./map/MapCanvas";
 import { Loading, Overlays } from "./panels/overlays/Overlays";
 import { AreaBoundary } from "./panels/Boundary";
+import { ProgressBar } from "./panels/dialogs/ProgressBar";
 import { browseInitializers } from "./panels/initializerEntry";
 import { CopyNotice } from "./panels/chrome/CopyNotice";
 import { CrashNotice } from "./panels/chrome/CrashNotice";
@@ -57,9 +58,7 @@ function FileState() {
     return (
       <div className="save-progress" title={t("chrome.top_bar.saving_title")}>
         <span>{t("chrome.top_bar.saving", { percent: String(percent) })}</span>
-        <div className="progress-bar">
-          <div className="progress-fill" style={{ width: `${percent}%` }} />
-        </div>
+        <ProgressBar label={t("chrome.top_bar.saving_title")} fraction={progress?.fraction ?? 0} />
       </div>
     );
   }

@@ -98,6 +98,16 @@ describe("when a submenu opens and closes", () => {
     expect(open).toBe(false);
   });
 
+  it("stays open on a click, whether the pointer opened it or is leaving", () => {
+    aim.enter(true);
+    aim.openNow();
+    expect(open).toBe(true);
+    aim.leave(LEFT_AT);
+    aim.openNow();
+    vi.advanceTimersByTime(SUBMENU_CLOSE_MS * 2);
+    expect(open).toBe(true);
+  });
+
   it("closes at once when asked, and a move after that opens nothing", () => {
     aim.enter(true);
     aim.closeNow();

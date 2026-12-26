@@ -3,7 +3,7 @@
 One folder per slice of the UI: `browser/` (the dock's lists), `browseDialog/`
 (the large browse dialog's frame: search, group tree, list and keys), `chrome/`
 (the top bar, its menus, the dock frame, the status bar and the map's tool
-rail), `file/` (the launch and open screens), `initializers/` (the initializer
+rail), `dialogs/` (what several dialogs are made of), `file/` (the launch and open screens), `initializers/` (the initializer
 browser's rows, detail pane and actions, in a browse dialog), `inspector/` (the
 right-hand pane), `overlays/` (dialogs, the context menu, the map tooltip),
 `search/` (the palette), `specialPicker/` (the Special picker's rows, detail
@@ -16,7 +16,11 @@ Inspector's Source tab. `ChangeList` is the numbered list of edits in the Change
 tab and under a backup on the Open screen. `Dialog.tsx` holds `Dialog` and `DialogFrame`, the
 title, body and foot of buttons (Cancel first, the primary action last) every
 dialog with a form uses; its rules (`.dialog*`, `button.primary`) are in
-`App.css`. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
+`App.css`. `dialogs/QuestionDialog.tsx` is every question and notice: Cancel first with the focus, the
+yellow button last. `overlays/AskedDialog` shows what `store/questionStore` asks in one.
+`dialogs/ProgressBar.tsx` is the one progress bar, `dialogs/folders.ts` picks the install and the mods and saves
+folder, and `overlays/usePlacedBeside.ts` places a menu, a submenu or a card in the window beside what
+opened it. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
 `gridStep`) and `scrollParents.ts` the walk up to the boxes that scroll.
 `inspector/HoverCard.tsx` is the Inspector's hover card and
 `inspector/useHoverCard.ts` its wiring.

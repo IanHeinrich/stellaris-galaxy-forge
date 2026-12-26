@@ -1,12 +1,12 @@
 /** Deleting what is selected, or systems by id, once the user confirms. */
-import { confirm } from "@tauri-apps/plugin-dialog";
 import * as ipc from "../../api/ipc";
 import type { Capabilities } from "../../generated/Capabilities";
 import type { Op } from "../../generated/Op";
 import type { SystemNode } from "../../generated/SystemNode";
 import { addedAmong } from "../../lib/addSystem";
+import type { Asking } from "../../lib/asking";
 import { documentCapabilities } from "../../lib/capabilities";
-import { deleteQuestion, deleteSystemOp } from "../../lib/details/systemRemoval";
+import { DELETE_SYSTEM, deleteQuestion, deleteSystemOp } from "../../lib/details/systemRemoval";
 import { PairSet } from "../../lib/geometry/pairs";
 import { msg, t, type MessageRef } from "../../lib/i18n/index";
 import {
@@ -20,6 +20,8 @@ import {
 import { useEditorStore, type EditorState, type LaneRef } from "../editorStore";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
+import { issuesDocument } from "../issuesStore";
+import { askToGoOn } from "../questionStore";
 import { removeNebula } from "./nebulaEdits";
 import { symmetricIds } from "./symmetricEdits";
 
@@ -70,11 +72,15 @@ export async function removeSystems(ids: readonly number[]): Promise<boolean> {
   const save = target.kind !== "systems";
   const chosen = save ? target.ids : symmetricIds(target.ids);
   const one = held || (ids.length === 1 && chosen.length === 1);
+  const what = msg("counts.system", { n: chosen.length });
+  const mine = issuesDocument();
   return withTrackedSystems(chosen, async (tracked) => {
     const described = held ? await describedAs(deleteSystemOp(chosen[0])) : null;
     if (refused(described?.refusal ?? null)) return false;
     const said = described?.question ?? null;
-    if (!(await confirm(...question(chosen, save, one, said)))) return false;
+    if (mine !== issuesDocument()) return false;
+    const yes = one ? t(DELETE_SYSTEM) : t("edits.selection.delete_systems", { systems: what });
+    if (!(await askToGoOn(question(chosen, save, one, said), yes))) return false;
     const now = () => tracked.flatMap((t) => t.id ?? []);
     if (save && !one) {
       const removed = await runEdit(async () => {
@@ -83,7 +89,6 @@ export async function removeSystems(ids: readonly number[]): Promise<boolean> {
       });
       return removed !== null;
     }
-    const what = msg("counts.system", { n: chosen.length });
     return applyOp(() => {
       const left = now();
       if (left.length === 0) return null;
@@ -95,10 +100,10 @@ export async function removeSystems(ids: readonly number[]): Promise<boolean> {
 }
 
 /**
- * Asks the core once what deleting with `op` would do: the confirm question, null when the
+ * Asks the core once what deleting with `op` would do: its question, null when the
  * description is not a deletion's, or the refusal, or why the core could not be asked.
  */
-async function describedAs(op: Op): Promise<{ question: string | null; refusal: string | null }> {
+async function describedAs(op: Op): Promise<{ question: Asking | null; refusal: string | null }> {
   try {
     return { question: deleteQuestion(await ipc.describeOp(op)), refusal: null };
   } catch (e) {
@@ -148,41 +153,31 @@ export function canDelete(
 }
 
 /**
- * The confirm dialog's question and options for deleting `ids`, the added systems of a save when
- * `save`; `one` names the one system asked about, and `said` is the core's question for it when
- * it gave one.
+ * What is asked before deleting `ids`, the added systems of a save when `save`; `one` names the one
+ * system asked about, and `said` is the core's question for it when it gave one.
  */
 function question(
   ids: readonly number[],
   save: boolean,
   one: boolean,
-  said: string | null,
-): [string, { title: string; kind: "warning" }] {
+  said: Asking | null,
+): Asking {
+  if (one && said !== null) return said;
+  return { title: title(ids, save, one), text: [] };
+}
+
+function title(ids: readonly number[], save: boolean, one: boolean): string {
   const lanes = distinctLanes(ids);
   if (one) {
     const name = useGalaxyStore.getState().systemName(ids[0]);
-    if (said !== null) return [said, { title: name, kind: "warning" }];
-    const text =
-      lanes === 0
-        ? t("status.remove.one", { name })
-        : t("status.remove.one_with_lanes", { name, n: lanes });
-    return [text, { title: name, kind: "warning" }];
+    return lanes === 0
+      ? t("status.remove.one", { name })
+      : t("status.remove.one_with_lanes", { name, n: lanes });
   }
   const what = msg(save ? "counts.added_system" : "counts.system", { n: ids.length });
-  const text =
-    lanes === 0
-      ? t("status.remove.many", { systems: what })
-      : t("status.remove.many_with_lanes", {
-          systems: what,
-          n: lanes,
-        });
-  return [
-    text,
-    {
-      title: t(save ? "status.remove.title_added" : "status.remove.title_systems"),
-      kind: "warning",
-    },
-  ];
+  return lanes === 0
+    ? t("status.remove.many", { systems: what })
+    : t("status.remove.many_with_lanes", { systems: what, n: lanes });
 }
 
 export function removeAll(ids: readonly number[], description: MessageRef): Op {

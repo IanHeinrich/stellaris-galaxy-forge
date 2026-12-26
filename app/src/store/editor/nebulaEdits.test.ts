@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { editor, openFixtureSave, sessionError } from "../editorFixture";
 import { useEditorStore } from "../editorStore";
+import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
+import { useQuestionStore } from "../questionStore";
 import { useLayoutStore } from "../app/layoutStore";
 import { useMapChromeStore } from "../mapChromeStore";
 import { OPEN_RESULT, SYSTEMS, editResult, name } from "../fixture";
@@ -18,6 +20,7 @@ import { deleteSelection } from "./removalEdits";
 import { mockedIpc } from "../../test/ipc";
 import { detail } from "../../test/builders";
 import { stubPrefs } from "../../test/prefs";
+import { askedTexts, questions } from "../../test/questions";
 
 const addNebula = mockedIpc.addNebula;
 
@@ -167,10 +170,7 @@ describe("editing nebulae", () => {
     editor().selectNebula(0);
     await deleteSelection();
 
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(
-      "Delete Cloud? 1 system will leave it.",
-      expect.objectContaining({ kind: "warning" }),
-    );
+    expect(askedTexts()).toEqual(["Delete Cloud? 1 system will leave it."]);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "RemoveNebula", index: 0 });
     expect(useGalaxyStore.getState().nebulae).toEqual([]);
     expect(useGalaxyStore.getState().systems.get(5)?.nebula).toBeNull();
@@ -178,13 +178,36 @@ describe("editing nebulae", () => {
   });
 
   it("deleteSelection asks first, and a declined question keeps the nebula", async () => {
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
 
     editor().selectNebula(0);
     await deleteSelection();
 
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(editor().selectedNebula).toBe(0);
+  });
+
+  it.each([
+    ["another nebula took its place", [{ ...cloud, name: name("Shroud") }]],
+    ["it went", []],
+  ])("removes nothing when %s while the question was up", async (_, nebulae) => {
+    questions.mockReset();
+    const removing = removeNebula(0);
+    useGalaxyStore.setState({ nebulae });
+    useQuestionStore.getState().answer("yes");
+
+    expect(await removing).toBe(false);
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("removes nothing once the file it asked about is closed", async () => {
+    questions.mockReset();
+    const removing = removeNebula(0);
+    await useFileSessionStore.getState().close();
+
+    expect(useQuestionStore.getState().asked).toBeNull();
+    expect(await removing).toBe(false);
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
   it("a refused RemoveNebula keeps the nebula selected", async () => {

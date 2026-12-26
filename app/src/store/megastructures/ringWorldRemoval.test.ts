@@ -13,6 +13,7 @@ import { openFixtureSave } from "../editorFixture";
 import { editResult } from "../fixture";
 import { useInspectorStore } from "../inspectorStore";
 import { deleteRingWorld } from "./ringWorldRemoval";
+import { askedTexts, goOn, questions } from "../../test/questions";
 
 const SOL = 0;
 
@@ -57,11 +58,11 @@ function armRing(colonised: readonly number[]): void {
 }
 
 const labels = () => useInspectorStore.getState().stack.map((e) => e.label);
-const asked = () => mockedIpc.confirm.mock.calls[0]?.[0];
+const asked = () => askedTexts()[0];
 
 beforeEach(async () => {
   await openFixtureSave();
-  mockedIpc.confirm.mockResolvedValue(true);
+  questions.mockImplementation(goOn);
   mockedIpc.deleteRingWorld.mockResolvedValue(editResult());
 });
 

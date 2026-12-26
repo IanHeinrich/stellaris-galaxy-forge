@@ -1,4 +1,3 @@
-import { confirm } from "@tauri-apps/plugin-dialog";
 import { create, type StoreApi } from "zustand";
 import { onBugReportPhase, onCrashed, onLink } from "../../api/events";
 import * as ipc from "../../api/ipc";
@@ -15,6 +14,7 @@ import { useFileSessionStore } from "../fileSessionStore";
 import { documentLoading } from "../file/fileSessionStore.saveGate";
 import { chosenFolders } from "../gameDataStore";
 import { useLanguageStore } from "./languageStore";
+import { ask } from "../questionStore";
 import { latest } from "../reads";
 import { useUpdateStore } from "./updateStore";
 
@@ -325,12 +325,17 @@ export const useBugReportStore = create<BugReportState>((set, get) => {
 
     async confirmLeave() {
       if (get().stage.at !== "sending") return true;
-      return confirm(t("chrome.report.leave"), {
-        title: t("chrome.report.open"),
-        kind: "warning",
-        okLabel: t("chrome.report.leave_ok"),
-        cancelLabel: t("chrome.report.leave_cancel"),
-      });
+      // It belongs to the app: another document opening leaves it up.
+      const answer = await ask(
+        {
+          title: t("chrome.report.leave"),
+          text: [t("chrome.report.leave_text")],
+          cancel: t("chrome.report.leave_cancel"),
+          answers: [{ answer: "stop", label: t("chrome.report.leave_ok") }],
+        },
+        "app",
+      );
+      return answer === "stop";
     },
 
     async copy() {

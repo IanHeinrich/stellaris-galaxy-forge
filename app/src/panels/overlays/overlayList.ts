@@ -8,6 +8,7 @@ import { useLayoutStore } from "../../store/app/layoutStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useMegastructureAddStore } from "../../store/megastructures/megastructureAdd";
 import { useBugReportStore } from "../../store/app/bugReportStore";
+import { useQuestionStore } from "../../store/questionStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
 import { useSpecialPickerStore } from "../../store/pickers/specialPickerStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
@@ -24,6 +25,7 @@ import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
 import { AddAmbientObjectDialog } from "./AddAmbientObjectDialog";
 import { AddMegastructureDialog } from "./AddMegastructureDialog";
+import { AskedDialog } from "./AskedDialog";
 import { ChangedOnDiskDialog } from "./ChangedOnDiskDialog";
 import { ContextMenu } from "./ContextMenu";
 import { CrashDialog } from "./CrashDialog";
@@ -171,6 +173,11 @@ export const OVERLAYS: readonly Overlay[] = [
     useOpen: () => useBugReportStore((s) => s.open),
     close: () => report().closeReport(),
     quiet: true,
+  },
+  {
+    Shown: AskedDialog,
+    useOpen: () => useQuestionStore((s) => s.asked),
+    close: () => useQuestionStore.getState().answer(null),
   },
 ];
 

@@ -139,9 +139,29 @@
   "details.removal.delete_star": "Delete",
   "details.removal.remove_colony": "Remove colony",
   "details.removal.remove_civilisation": "Remove civilisation",
-  "details.removal.remove_civilisation_choice": "Remove {name} from the galaxy? Its colonies, pops and fleets go with it. Its homeworld can stay as it is, or become a tomb world.",
-  "details.removal.remove_civilisation_planet": "Remove {name} from the galaxy? Its colonies, pops and fleets go with it. Its homeworld stays, with no owner.",
-  "details.removal.remove_civilisation_unread": "Remove {name} from the galaxy? Its colonies, pops and fleets go with it. Its homeworld stays, with no owner. To leave a tomb world instead, load game data first.",
+  "details.removal.ask.delete": "Delete {what}?",
+  "details.removal.ask.delete_in": "Delete {name} in {system}?",
+  "details.removal.ask.delete_ring_world": "Delete the ring world in {system}?",
+  "details.removal.ask.remove_colony": "Remove the colony on {name}?",
+  "details.removal.ask.remove_civilisation": "Remove {name} from the galaxy?",
+  "details.removal.goes.planet": "The planet is removed from the save.",
+  "details.removal.goes.moon": "The moon is removed from the save.",
+  "details.removal.goes.moon_colonies": {
+    "one": "The colony on 1 of its moons goes with it, with its pops, buildings, defence armies and any orbital rings.",
+    "other": "The colonies on {n} of its moons go with it, with their pops, buildings, defence armies and any orbital rings."
+  },
+  "details.removal.goes.colony": "Its colony goes with it: {parts}.",
+  "details.removal.goes.colony_and_moons": {
+    "one": "Its colony goes with it: {parts}. The colony on 1 of its moons goes too.",
+    "other": "Its colony goes with it: {parts}. The colonies on {n} of its moons go too."
+  },
+  "details.removal.goes.removed_colony": "It goes with {parts}. The planet stays, with no owner.",
+  "details.removal.goes.from_save": "It is removed from the save.",
+  "details.removal.goes.from_save_kept": "It is removed from the save. Game data isn't loaded, so the modifiers from building it stay.",
+  "details.removal.goes.from_scenario": "It is removed from the scenario.",
+  "details.removal.goes.civilisation_choice": "Its colonies, pops and fleets go with it. Its homeworld can stay as it is, or become a tomb world.",
+  "details.removal.goes.civilisation_planet": "Its colonies, pops and fleets go with it. Its homeworld stays, with no owner.",
+  "details.removal.goes.civilisation_unread": "Its colonies, pops and fleets go with it. Its homeworld stays, with no owner. To leave a tomb world instead, load game data first.",
   "details.removal.leave_planet": "Keep the planet",
   "details.removal.leave_tomb_world": "Leave a tomb world",
   "details.removal.colony_parts": "{pops}, its defence armies and any orbital ring",
@@ -150,35 +170,15 @@
     "one": "{name} and its {n} moon",
     "other": "{name} and its {n} moons"
   },
-  "details.removal.delete_planet_plain": "Delete {what}? The planet is removed from the save.",
-  "details.removal.delete_moon_plain": "Delete {what}? The moon is removed from the save.",
-  "details.removal.delete_moon_colonies": {
-    "one": "Delete {what}? The colony on 1 of its moons goes with it, with its pops, buildings, defence armies and any orbital rings.",
-    "other": "Delete {what}? The colonies on {n} of its moons go with it, with their pops, buildings, defence armies and any orbital rings."
-  },
-  "details.removal.delete_colony": "Delete {what}? Its colony goes with it: {parts}.",
-  "details.removal.delete_colony_and_moons": {
-    "one": "Delete {what}? Its colony goes with it: {parts}. The colony on 1 of its moons goes too.",
-    "other": "Delete {what}? Its colony goes with it: {parts}. The colonies on {n} of its moons go too."
-  },
-  "details.removal.remove_colony_question": "Remove the colony on {name}? It goes with {parts}. The planet stays, with no owner.",
   "details.removal.delete_ring_world": "Delete ring world",
   "details.removal.ring_removed_none": "It is removed from the save.",
   "details.removal.ring_removed": {
     "one": "Its {n} planet is removed from the save.",
     "other": "Its {n} planets are removed from the save."
   },
-  "details.removal.ring_question": "Delete the ring world in {system}? {removed}",
-  "details.removal.ring_question_settled": "Delete the ring world in {system}? {removed} {settled}",
   "details.removal.ring_colony": "The colony on {planet} goes with it: {parts}.",
   "details.removal.ring_colonies": "The colonies on {names} go with it, with their pops, buildings and defence armies.",
   "details.removal.delete_megastructure": "Delete megastructure",
-  "details.removal.megastructure_save": "Delete {name}? It is removed from the save.",
-  "details.removal.megastructure_save_in": "Delete {name} in {system}? It is removed from the save.",
-  "details.removal.megastructure_save_kept": "Delete {name}? It is removed from the save. Game data isn't loaded, so the modifiers from building it stay.",
-  "details.removal.megastructure_save_in_kept": "Delete {name} in {system}? It is removed from the save. Game data isn't loaded, so the modifiers from building it stay.",
-  "details.removal.megastructure_scenario": "Delete {name}? It is removed from the scenario.",
-  "details.removal.megastructure_scenario_in": "Delete {name} in {system}? It is removed from the scenario.",
   "details.removal.delete_system": "Delete system",
   "details.removal.delete_fleet": "Delete fleet",
   "details.geometry_reason.star": "The star at the system's centre stays where it is",

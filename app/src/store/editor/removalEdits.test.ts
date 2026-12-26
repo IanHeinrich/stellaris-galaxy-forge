@@ -10,6 +10,7 @@ import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
 import { msg } from "../../lib/i18n/index";
 import { detail } from "../../test/builders";
+import { askedTexts, questions } from "../../test/questions";
 
 const effects = { focusSearch: vi.fn(), browseInitializers: vi.fn() };
 const REFUSAL = "system 1 cannot be deleted: it has an owner, and that hasn't been tested in game";
@@ -47,9 +48,7 @@ describe("deleting a system the save already had", () => {
     await until(() => expect(useGalaxyStore.getState().systems.has(1)).toBe(false));
     expect(mockedIpc.describeOp.mock.calls).toEqual([[{ type: "DeleteSystem", system: 1 }]]);
     expect(mockedIpc.checkOp).not.toHaveBeenCalled();
-    expect(mockedIpc.confirm.mock.calls).toEqual([
-      ["Delete Alpha Centauri and 4 lanes?", { title: "Alpha Centauri", kind: "warning" }],
-    ]);
+    expect(askedTexts()).toEqual(["Delete Alpha Centauri and 4 lanes?"]);
     expect(mockedIpc.applyOp.mock.calls).toEqual([[{ type: "DeleteSystem", system: 1 }]]);
     expect(mockedIpc.removeAddedSystems).not.toHaveBeenCalled();
     expect(useGalaxyStore.getState().systems.get(0)?.lanes).toEqual([]);
@@ -69,11 +68,8 @@ describe("deleting a system the save already had", () => {
 
     expect(await removeSystems([1])).toBe(true);
 
-    expect(mockedIpc.confirm.mock.calls).toEqual([
-      [
-        "Delete Alpha Centauri and 4 lanes, with 2 colonies, 3 starbases and 5 fleets?",
-        { title: "Alpha Centauri", kind: "warning" },
-      ],
+    expect(askedTexts()).toEqual([
+      "Delete Alpha Centauri and 4 lanes, with 2 colonies, 3 starbases and 5 fleets?",
     ]);
   });
 
@@ -85,9 +81,7 @@ describe("deleting a system the save already had", () => {
 
     expect(await removeSystems([1])).toBe(true);
 
-    expect(mockedIpc.confirm.mock.calls).toEqual([
-      ["Delete Alpha Centauri and its 4 lanes?", { title: "Alpha Centauri", kind: "warning" }],
-    ]);
+    expect(askedTexts()).toEqual(["Delete Alpha Centauri and its 4 lanes?"]);
   });
 
   it("comes back with its lanes on undo", async () => {
@@ -116,7 +110,7 @@ describe("deleting a system the save already had", () => {
     expect(await removeSystems([1])).toBe(false);
 
     expect(sessionError()).toBe(REFUSAL);
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
@@ -129,14 +123,14 @@ describe("deleting a system the save already had", () => {
     expect(await removeSystems([1])).toBe(false);
 
     expect(sessionError()).toBe("no file is open");
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
   });
 
   it("sends nothing when declined", async () => {
     mockedIpc.describeOp.mockResolvedValueOnce(
       msg("ops.deleted", { what: "Alpha Centauri and 4 lanes" }),
     );
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
 
     expect(await removeSystems([1])).toBe(false);
 
@@ -148,7 +142,7 @@ describe("deleting a system the save already had", () => {
     await editor().setSelection([0, 1], "replace");
     expect(canDelete(editor())).toBe(false);
     expect(await removeSystems([0, 1])).toBe(false);
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
 
     await editor().setSelection([1, 7], "replace");
     expect(deletableSelection(editor())).toEqual({ kind: "added", ids: [7] });
@@ -176,6 +170,6 @@ describe("deleting a system the save already had", () => {
     expect(canDelete(editor())).toBe(false);
     expect(await removeSystems([1])).toBe(false);
     expect(mockedIpc.checkOp).not.toHaveBeenCalled();
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
   });
 });

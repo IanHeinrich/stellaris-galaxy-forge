@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { confirm } from "@tauri-apps/plugin-dialog";
 import { detail, planetSummary, systemDetails } from "../../test/builders";
+import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
+import { until } from "../../test/wait";
 import { openFixtureSave, sessionError } from "../editorFixture";
 import { countryNode, editResult, name } from "../fixture";
+import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
+import { useQuestionStore } from "../questionStore";
 import { giveSystem } from "./systemHandover";
+import { askedTexts, goOn, questions } from "../../test/questions";
 
 const SYS = 2;
 const OP = { type: "SetSystemOwner", system: SYS, country: 1 };
@@ -55,31 +59,46 @@ describe("giving a system away", () => {
   ])("asks nothing when its owner %s", async (_, colonies, here) => {
     owned(colonies, here);
     expect(await giveSystem(SYS, 1)).toBe(true);
-    expect(confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith(OP);
   });
 
   it("warns before an empire's last colonies go, and gives them once confirmed", async () => {
     owned(2, 2);
-    vi.mocked(confirm).mockResolvedValue(true);
+    questions.mockImplementation(goOn);
     expect(await giveSystem(SYS, 1)).toBe(true);
-    expect(confirm).toHaveBeenCalledExactlyOnceWith(
+    expect(askedTexts()).toEqual([
       expect.stringContaining("Blorg Commonality has no colonies outside Kel."),
-      { title: "Kel", kind: "warning" },
-    );
+    ]);
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith(OP);
   });
 
   it("makes a system unowned without a question", async () => {
     owned(1, 1);
     expect(await giveSystem(SYS, null)).toBe(true);
-    expect(confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith({ ...OP, country: null });
+  });
+
+  it("keeps the file open until its question is answered", async () => {
+    owned(1, 1);
+    questions.mockReset();
+    const giving = giveSystem(SYS, 1);
+    await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
+    const closing = useFileSessionStore.getState().close();
+    await flush();
+    expect(mockedIpc.closeDocument).not.toHaveBeenCalled();
+
+    useQuestionStore.getState().answer(null);
+    expect(await giving).toBe(false);
+    await closing;
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+    expect(mockedIpc.closeDocument).toHaveBeenCalledOnce();
   });
 
   it("gives nothing when the user says no", async () => {
     owned(1, 1);
-    vi.mocked(confirm).mockResolvedValue(false);
+    questions.mockReturnValue(null);
     expect(await giveSystem(SYS, 1)).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });

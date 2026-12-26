@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
-import * as dialog from "@tauri-apps/plugin-dialog";
 import * as ipc from "../../api/ipc";
 import { bindStores } from "../../store/bindStores";
 import { useFileSessionStore } from "../../store/fileSessionStore";
@@ -66,6 +65,7 @@ import { flush } from "../../test/flush";
 import { t } from "../../lib/i18n";
 import { said } from "../../test/builders";
 import { ready } from "../../lib/read";
+import { askedTexts, goOn, questions } from "../../test/questions";
 
 bindStores();
 
@@ -149,14 +149,11 @@ describe("the system view's menus", () => {
     expect(menu()).toContain(">Delete moon</button>");
 
     vi.mocked(ipc.getPlanetPage).mockResolvedValue(planetPage({ id: 13 }));
-    vi.mocked(dialog.confirm).mockResolvedValue(true);
+    questions.mockImplementation(goOn);
     vi.mocked(ipc.applyOp).mockResolvedValue(editResult());
     menuItem(<BodyMenu target={body} frame={{}} />, "Delete moon").props.onClick();
     await until(() => expect(ipc.applyOp).toHaveBeenCalledWith({ type: "DeleteBody", body: 13 }));
-    expect(dialog.confirm).toHaveBeenCalledWith(
-      "Delete Luna? The moon is removed from the save.",
-      expect.objectContaining({ kind: "warning" }),
-    );
+    expect(askedTexts()).toEqual(["Delete Luna? The moon is removed from the save."]);
   });
 });
 
@@ -246,7 +243,7 @@ describe("a megastructure in the system view", () => {
     vi.mocked(ipc.getEntity).mockResolvedValue(
       entityView("megastructure", { nodes: [entityNode("type", scalar("think_tank_3"))] }),
     );
-    vi.mocked(dialog.confirm).mockResolvedValue(true);
+    questions.mockImplementation(goOn);
     vi.mocked(ipc.deleteMegastructure).mockResolvedValue(editResult());
     await flush();
     menuItem(
@@ -254,10 +251,7 @@ describe("a megastructure in the system view", () => {
       "Delete megastructure",
     ).props.onClick();
     await until(() => expect(ipc.deleteMegastructure).toHaveBeenCalledWith(6));
-    expect(dialog.confirm).toHaveBeenCalledWith(
-      expect.stringMatching(/^Delete Science Nexus in Sol\? It is removed from the save\./),
-      expect.objectContaining({ kind: "warning" }),
-    );
+    expect(askedTexts()).toEqual(["Delete Science Nexus in Sol? It is removed from the save."]);
     expect(useInspectorStore.getState().stack.map((e) => e.ref.kind)).not.toContain(
       "megastructure",
     );

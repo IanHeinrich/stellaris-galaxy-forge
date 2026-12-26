@@ -18,6 +18,7 @@ import { showFileBackups } from "./openScreenStore";
 import { listed, screen } from "./openScreenStore.fixture";
 import { useRecentsStore } from "./recentsStore";
 import { answers, asked, edit, listen, resetSession, session, wording } from "../sessionFixture";
+import { questions } from "../../test/questions";
 
 const FILE = campaignSave().path;
 const OTHER = "C:/saves/void/2300.01.01.sav";
@@ -487,7 +488,7 @@ describe("Open a copy", () => {
     await session().openSave(OPEN_RESULT.path);
     await edit();
     useLayoutStore.getState().showOpenDialog();
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     await screen().openCopy(BACKUP);
 
     expect(mockedIpc.openBackupCopy).not.toHaveBeenCalled();

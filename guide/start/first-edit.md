@@ -25,7 +25,8 @@ edited copy.
 1. Start the app. If a card asks about game data, leave "Load Stellaris
    game data" ticked and click Continue. The Open screen lists the saves
    and scenarios it found on this machine.
-2. Pick a save, press <kbd>Enter</kbd> and choose "Edit as save".
+2. Pick a save, press <kbd>Enter</kbd> and click Open with "Edit as save"
+   picked.
 3. Drag a star to move its system. Its planets and fleets move with it,
    and its hyperlanes stay connected.
 4. Zoom in until a ring appears around a star. Drag from the ring to

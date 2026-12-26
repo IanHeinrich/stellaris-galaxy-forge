@@ -1,6 +1,7 @@
-/** A save's pre-FTL civilisations: their removal, and the confirm it asks. */
+/** A save's pre-FTL civilisations: their removal, and the question it asks. */
 import type { CountryNode } from "../../generated/CountryNode";
 import type { Op } from "../../generated/Op";
+import type { Asking } from "../asking";
 import { t, type MessageKey } from "../i18n";
 
 export const REMOVE_CIVILISATION: MessageKey = "details.removal.remove_civilisation";
@@ -17,19 +18,25 @@ export function removeCivilisationOp(country: number): Op {
  */
 export type CivilisationLeaves = "choice" | "planet" | "unread";
 
-/** The confirm for removing civilisation `name`. */
-export function removeCivilisationQuestion(name: string, leaves: CivilisationLeaves): string {
-  const questions: Record<CivilisationLeaves, MessageKey> = {
-    choice: "details.removal.remove_civilisation_choice",
-    planet: "details.removal.remove_civilisation_planet",
-    unread: "details.removal.remove_civilisation_unread",
+/** The question before removing civilisation `name`. */
+export function removeCivilisationQuestion(name: string, leaves: CivilisationLeaves): Asking {
+  const goes: Record<CivilisationLeaves, MessageKey> = {
+    choice: "details.removal.goes.civilisation_choice",
+    planet: "details.removal.goes.civilisation_planet",
+    unread: "details.removal.goes.civilisation_unread",
   };
-  return t(questions[leaves], { name });
+  return { title: t("details.removal.ask.remove_civilisation", { name }), text: [t(goes[leaves])] };
 }
 
-/** The two ways its planet can be left, as the confirm's buttons name them. */
-export function civilisationWays(): readonly [string, string] {
-  return [t("details.removal.leave_planet"), t("details.removal.leave_tomb_world")];
+/** What its planet is left as, where the player chooses. */
+export type CivilisationWay = "planet" | "tomb_world";
+
+/** The two ways its planet can be left, as the question's buttons name them, the safer one last. */
+export function civilisationWays(): readonly { answer: CivilisationWay; label: string }[] {
+  return [
+    { answer: "tomb_world", label: t("details.removal.leave_tomb_world") },
+    { answer: "planet", label: t("details.removal.leave_planet") },
+  ];
 }
 
 /** The civilisations whose homeworld is in one of `systems`. */

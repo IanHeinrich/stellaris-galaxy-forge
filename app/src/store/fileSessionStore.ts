@@ -1,4 +1,4 @@
-import { confirm, open } from "@tauri-apps/plugin-dialog";
+import { open } from "@tauri-apps/plugin-dialog";
 import { create } from "zustand";
 import { isSgfError } from "../api/errors";
 import { onProgress } from "../api/events";
@@ -28,7 +28,7 @@ import {
 } from "../lib/scenario/paint";
 import { t, type MessageArgs, type MessageKey } from "../lib/i18n";
 import { fileName, samePath } from "../lib/paths";
-import { editsSettled } from "./editor/editQueue";
+import { leaveActions } from "./file/fileSessionStore.leave";
 import {
   documentState,
   followDiskChanges,
@@ -82,6 +82,8 @@ export type SaveIssuesAnswer = "review" | "save" | "cancel";
 /** A save waiting on that answer; `resolve` hands it back to the save that asked. */
 export interface SaveIssuesPrompt {
   count: number;
+  /** What the first of them say, a line each. */
+  issues: string;
   resolve(answer: SaveIssuesAnswer): void;
 }
 
@@ -273,8 +275,8 @@ export interface FileSessionState {
   /** Answers the pending export: writes the scenario under `profile`, or cancels on null. */
   confirmExport(profile: ScenarioProfile | null): Promise<void>;
   /**
-   * Resolves true when it is safe to discard the session, once every edit asked for has landed:
-   * not dirty, or the user confirmed.
+   * Resolves true when the document may be left, once every edit and save asked for has landed:
+   * nothing is unsaved, the player saved it here, or said to go without.
    */
   confirmDiscard(): Promise<boolean>;
   /** Answers the dialog a save raised over its issues. */
@@ -345,6 +347,7 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
   ...INITIAL,
   ...writeActions(session, () => opens.current()),
   ...saveGateActions(session),
+  ...leaveActions(session),
   ...refreshActions(session),
 
   openSave(path, profile) {
@@ -462,18 +465,6 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
     } finally {
       set({ ...INITIAL });
     }
-  },
-
-  async confirmDiscard() {
-    // An edit the shell has yet to answer is not in `dirty`.
-    await editsSettled();
-    if (!get().dirty) return true;
-    return confirm(t("status.discard.question"), {
-      title: documentName(get()),
-      kind: "warning",
-      okLabel: t("status.discard.ok"),
-      cancelLabel: t("status.discard.cancel"),
-    });
   },
 
   noteEdit({ issues, dirty, title, meta }) {

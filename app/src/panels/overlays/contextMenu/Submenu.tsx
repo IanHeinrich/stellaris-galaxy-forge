@@ -1,8 +1,9 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { placeBeside, SubmenuAim, type Placed } from "../../../lib/menuAim";
+import { useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { SubmenuAim } from "../../../lib/menuAim";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
 import { MenuSide } from "./menuState";
 import { menuItems } from "../../menuKeys";
+import { usePlacedBeside } from "../usePlacedBeside";
 
 /** How far above its entry a submenu's list starts, so its first item lines up with the entry. */
 const LIST_INSET_PX = 7;
@@ -14,7 +15,8 @@ const OVERLAP_PX = 2;
  * It stays open a moment after the pointer leaves, and while the pointer heads for it. A disabled
  * one never opens, and `hint` reads under its label. The list is fixed to the window, so it
  * escapes a scrolling list it sits in. It opens on the side its own menu did, and on the other
- * where that side has no room. Its entry becomes the menu's active row, so a card beside the
+ * where that side has no room. The keyboard goes in on Enter, Space or the right arrow, and the
+ * left arrow comes back to the entry. Its entry becomes the menu's active row, so a card beside the
  * menu around it hides.
  */
 export function Submenu({
@@ -36,49 +38,44 @@ export function Submenu({
   const [aim] = useState(() => new SubmenuAim(setOpen));
   const focusFirst = useRef(false);
   const entry = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const side = useContext(MenuSide);
   const enterMenuRow = useMapChromeStore((s) => s.enterMenuRow);
   const leaveMenuRow = useMapChromeStore((s) => s.leaveMenuRow);
-  const [place, setPlace] = useState<Placed | null>(null);
   const focusList = () => menuItems(list.current)[0]?.focus();
+  /** Opens the list, if it isn't open, and moves the focus into it. */
+  const enterList = () => {
+    if (open) focusList();
+    else focusFirst.current = true;
+    aim.openNow();
+  };
+  const leaveList = (e: KeyboardEvent) => {
+    if (e.key !== "ArrowLeft") return;
+    e.stopPropagation();
+    e.preventDefault();
+    aim.closeNow();
+    button.current?.focus();
+  };
   useEffect(() => {
     if (!open || !focusFirst.current) return;
     focusFirst.current = false;
     focusList();
   }, [open]);
   useEffect(() => () => aim.cancel(), [aim]);
-  // Rows landing change the list's size, and scrolling the list the entry sits in moves the entry.
-  useLayoutEffect(() => {
-    const from = entry.current;
-    const menu = list.current;
-    if (!open || !from || !menu) return undefined;
-    const place = () => {
-      const at = from.getBoundingClientRect();
-      const next = placeBeside(
-        at,
-        at.top - LIST_INSET_PX,
-        { width: menu.offsetWidth, height: menu.offsetHeight },
-        { width: window.innerWidth, height: window.innerHeight },
-        OVERLAP_PX,
-        side,
-      );
-      setPlace((was) =>
-        was?.left === next.left && was.top === next.top && was.side === next.side ? was : next,
-      );
-    };
-    place();
-    const resized = new ResizeObserver(place);
-    resized.observe(menu);
-    const scroller = from.closest(".context-submenu-list");
-    scroller?.addEventListener("scroll", place);
-    window.addEventListener("resize", place);
-    return () => {
-      resized.disconnect();
-      scroller?.removeEventListener("scroll", place);
-      window.removeEventListener("resize", place);
-    };
-  }, [open, side]);
+  const place = usePlacedBeside(
+    open ? list : null,
+    list,
+    () => {
+      const at = entry.current?.getBoundingClientRect();
+      return at === undefined ? null : { rect: at, top: at.top - LIST_INSET_PX };
+    },
+    {
+      overlap: OVERLAP_PX,
+      prefer: side,
+      scroller: () => entry.current?.closest(".context-submenu-list") ?? null,
+    },
+  );
   useEffect(() => {
     if (!open) return;
     const onMove = (e: PointerEvent) =>
@@ -97,6 +94,7 @@ export function Submenu({
     >
       <button
         type="button"
+        ref={button}
         role="menuitem"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -107,21 +105,15 @@ export function Submenu({
         onFocus={(e) => enterMenuRow({ el: e.currentTarget, card: null })}
         onPointerLeave={(e) => leaveMenuRow(e.currentTarget)}
         onBlur={(e) => leaveMenuRow(e.currentTarget)}
-        onClick={() => {
-          aim.cancel();
-          setOpen(!open);
-        }}
+        // A press of Enter or Space arrives as a click of no presses.
+        onClick={(e) => (e.detail === 0 ? enterList() : aim.openNow())}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight" && !disabled) {
             e.preventDefault();
-            aim.cancel();
-            if (open) {
-              focusList();
-            } else {
-              focusFirst.current = true;
-              setOpen(true);
-            }
+            enterList();
           } else if (e.key === "ArrowLeft") {
+            // Closed already, the press is the list's round it.
+            if (open) e.stopPropagation();
             aim.closeNow();
           }
         }}
@@ -140,6 +132,7 @@ export function Submenu({
           className="context-menu context-submenu-list pop-surface"
           role="menu"
           aria-label={label}
+          onKeyDown={leaveList}
           style={place ? { position: "fixed", left: place.left, top: place.top } : undefined}
         >
           <MenuSide value={place?.side ?? side}>{children}</MenuSide>

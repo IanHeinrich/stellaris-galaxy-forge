@@ -61,29 +61,13 @@ const SKIPPED = prefField(PREF_KEYS.skippedUpdate, "", isString);
 const NOTICED = prefField(PREF_KEYS.noticedUpdate, "", isString);
 const CHECK_AT_START = prefField(PREF_KEYS.checkAtStart, true, isBoolean);
 
-/** Resolves once no write of the open document is in flight. */
-function saveSettled(): Promise<void> {
-  return new Promise((resolve) => {
-    if (!useFileSessionStore.getState().saving) {
-      resolve();
-      return;
-    }
-    const unsubscribe = useFileSessionStore.subscribe((s) => {
-      if (s.saving) return;
-      unsubscribe();
-      resolve();
-    });
-  });
-}
-
-/** Whether the session as it stands can go: every edit and save has landed, and any changes left may be discarded. */
+/** Whether the session as it stands can go: every edit and save has landed, and any changes left may go. */
 async function readyToClose(): Promise<boolean> {
   // The dialog has to mount first: it takes the focus, and a field that loses it commits its text.
   await new Promise((resolve) => setTimeout(resolve));
   // An edit that builds no op changes nothing, and lands after every edit queued before it.
   await applyOp(() => null);
   do {
-    await saveSettled();
     if (!(await useFileSessionStore.getState().confirmDiscard())) return false;
   } while (useFileSessionStore.getState().saving);
   return true;
@@ -206,8 +190,13 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       // hook never runs, so this is where discarding is asked. The dialog holds the whole window
       // from here, so nothing can be edited after the answer.
       set({ status: "installing", dialog: true });
-      if (await readyToClose()) await ipc.installUpdate();
-      else set({ status: "available" });
+      if (await readyToClose()) {
+        await ipc.installUpdate();
+        return;
+      }
+      // A save left waiting on its issues shows them in the dock, which the dialog would cover.
+      const { saveError, pausedSave } = useFileSessionStore.getState();
+      set({ status: "available", error: saveError, dialog: pausedSave === null });
     } catch (e) {
       // The backend keeps the update parked, so the dialog comes back with the error over a retry.
       set({ status: "available", error: ipc.errorMessage(e), dialog: true });

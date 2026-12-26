@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { confirm } from "@tauri-apps/plugin-dialog";
 import type { AmbientObject } from "../../generated/AmbientObject";
 import {
   megastructureSummary,
@@ -16,6 +15,7 @@ import { openFixtureScenario } from "../editorFixture";
 import { editResult } from "../fixture";
 import { useInspectorStore } from "../inspectorStore";
 import { removeAmbientObject } from "./placedRemoval";
+import { askedTexts, goOn, questions } from "../../test/questions";
 
 bindStores();
 
@@ -53,13 +53,10 @@ beforeEach(async () => {
 
 describe("deleting an ambient object", () => {
   it("asks, then takes it out with RemoveAmbientObject and closes its page", async () => {
-    vi.mocked(confirm).mockResolvedValue(true);
+    questions.mockImplementation(goOn);
     pages(OBJECT);
     expect(await removeAmbientObject(OBJECT, "Derelict Ship", null)).toBe(true);
-    expect(confirm).toHaveBeenCalledWith(
-      "Delete Derelict Ship? It is removed from the scenario.",
-      expect.objectContaining({ kind: "warning" }),
-    );
+    expect(askedTexts()).toEqual(["Delete Derelict Ship? It is removed from the scenario."]);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "RemoveAmbientObject",
       ambient_object: OBJECT,
@@ -68,7 +65,7 @@ describe("deleting an ambient object", () => {
   });
 
   it("closes the page of every later object of the system, whose ids move down, and keeps an earlier one's", async () => {
-    vi.mocked(confirm).mockResolvedValue(true);
+    questions.mockImplementation(goOn);
     pages(OBJECT + 1);
     expect(await removeAmbientObject(OBJECT, "Derelict Ship", SYS)).toBe(true);
     expect(labels()).toEqual(["Kel"]);
@@ -79,7 +76,7 @@ describe("deleting an ambient object", () => {
   });
 
   it("leaves it when the player says no", async () => {
-    vi.mocked(confirm).mockResolvedValue(false);
+    questions.mockReturnValue(null);
     expect(await removeAmbientObject(OBJECT, "Derelict Ship", SYS)).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });

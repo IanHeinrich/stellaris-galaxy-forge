@@ -3,7 +3,7 @@ import * as ipc from "../../api/ipc";
 import { documentCapabilities } from "../../lib/capabilities";
 import type { Issue } from "../../generated/Issue";
 import { t, type MessageKey } from "../../lib/i18n/index";
-import { blocksSave, issueMessage } from "../../lib/issues";
+import { blocksSave, issueMessage, type AppIssue } from "../../lib/issues";
 import { turnedOffLines } from "../../lib/knownProblems";
 import { CLOUD_SAVE_ANYWAY } from "../../lib/sessionCopy";
 import type {
@@ -85,7 +85,7 @@ export async function confirmIssues(
   if (keys.every((key) => dismissedIssues.includes(key))) return true;
   const count = unresolved.length;
   const answer = await new Promise<SaveIssuesAnswer>((resolve) => {
-    setState({ saveIssuesPrompt: { count, resolve } });
+    setState({ saveIssuesPrompt: { count, issues: listed(unresolved), resolve } });
   });
   if (answer === "save") {
     setState({ dismissedIssues: [...new Set([...dismissedIssues, ...keys])] });
@@ -232,7 +232,7 @@ export function confirmCopy(session: SessionApi, findings: Issue[]): Promise<boo
 const LISTED = 3;
 
 /** What `findings` say, a line each. */
-function listed(findings: Issue[]): string {
+function listed(findings: AppIssue[]): string {
   const lines = findings.slice(0, LISTED).map(issueMessage);
   const more = findings.length - LISTED;
   return [...lines, ...(more > 0 ? [t("status.links.more", { n: more })] : [])].join("\n");

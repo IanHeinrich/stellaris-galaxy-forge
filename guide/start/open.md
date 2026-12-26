@@ -17,9 +17,9 @@ the filter. On the All tab, Recent leaves that save out.
 ## Pick a save or scenario
 
 Double-click a row, or select it and press <kbd>Enter</kbd>. For a save,
-then choose "Edit as save" or "Edit as scenario". "Edit as scenario"
-starts a new scenario from the save's galaxy and leaves the save
-unchanged.
+then choose "Edit as save" or "Edit as scenario" and click Open. "Edit
+as scenario" starts a new scenario from the save's galaxy and leaves the
+save unchanged.
 
 The list holds your saves by campaign, newest first, and the scenarios
 in your install and your mods. Saves come from the game's save folder
@@ -41,7 +41,7 @@ date underneath.
 
 </Annotated>
 
-![The dialog a save opens with, offering Edit as save or Edit as scenario, with the Paint a Galaxy checkbox ticked](../images/start/open-mode.png)
+![The dialog a save opens with, offering Edit as save or Edit as scenario, with the Paint a Galaxy checkbox under it](../images/start/open-mode.png)
 
 The details also list the file's backups, once it has any. See
 [Restore a backup](../safety/saving.md#restore-a-backup). In a narrow

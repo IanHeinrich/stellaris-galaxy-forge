@@ -1,9 +1,9 @@
 import type { KeyboardEvent } from "react";
 import { listStep } from "./gridKeys";
 
-/** The items of a menu a key can move to: every enabled `menuitem` under `root`, in order. */
+/** The items of a menu a key can move to: every enabled one under `root`, in order. */
 export function menuItems(root: HTMLElement | null): HTMLElement[] {
-  return [...(root?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? [])];
+  return [...(root?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled])') ?? [])];
 }
 
 /** Moves focus through the items under `root` on the arrow keys, Home and End, wrapping round. */

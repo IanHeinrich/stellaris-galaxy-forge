@@ -17,8 +17,8 @@ import { editResult, entityNode, entityView, scalar } from "../fixture";
 import { useGameDataStore } from "../gameDataStore";
 import { useInspectorStore } from "../inspectorStore";
 import { deleteMegastructure, removeRuin } from "./megastructureRemoval";
-import { confirm } from "@tauri-apps/plugin-dialog";
 import { openFixtureScenario } from "../editorFixture";
+import { askedTexts, goOn, questions } from "../../test/questions";
 
 const NEXUS = 359;
 const WORLD = 517;
@@ -42,13 +42,13 @@ function armRow(kind: string, planet: number | null, bypass: number | null = nul
 }
 
 const labels = () => useInspectorStore.getState().stack.map((e) => e.label);
-const asked = () => mockedIpc.confirm.mock.calls[0]?.[0];
+const asked = () => askedTexts()[0];
 
 beforeEach(async () => {
   await openFixtureSave();
   useGameDataStore.setState({ ...useGameDataStore.getInitialState() });
   rowSpan = [1200, 1480];
-  mockedIpc.confirm.mockResolvedValue(true);
+  questions.mockImplementation(goOn);
   mockedIpc.deleteMegastructure.mockResolvedValue(editResult());
 });
 
@@ -111,7 +111,7 @@ describe("deleting a megastructure", () => {
     await deleteMegastructure(NEXUS, "Arc Furnace", 0);
     expect(asked()).toBe("Delete Arc Furnace in Sol? It is removed from the save.");
 
-    mockedIpc.confirm.mockClear();
+    questions.mockClear();
     armRow("think_tank_3", null);
     await deleteMegastructure(NEXUS, "Science Nexus", 0);
     expect(asked()).toBe("Delete Science Nexus in Sol? It is removed from the save.");
@@ -130,13 +130,10 @@ describe("removeRuin", () => {
   });
 
   it("asks, then takes the ruin out with RemoveMegastructure and closes its page", async () => {
-    vi.mocked(confirm).mockResolvedValue(true);
+    questions.mockImplementation(goOn);
     mockedIpc.applyOp.mockResolvedValue(editResult());
     expect(await removeRuin(RUIN, "Ruined Dyson Sphere", null)).toBe(true);
-    expect(confirm).toHaveBeenCalledWith(
-      "Delete Ruined Dyson Sphere? It is removed from the scenario.",
-      expect.objectContaining({ kind: "warning" }),
-    );
+    expect(askedTexts()).toEqual(["Delete Ruined Dyson Sphere? It is removed from the scenario."]);
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({
       type: "RemoveMegastructure",
       megastructure: RUIN,
@@ -159,7 +156,7 @@ describe("removeRuin", () => {
     useDetailsStore.setState({
       details: new Map([[SYS, systemDetails({ id: SYS, megastructures: rows })]]),
     });
-    vi.mocked(confirm).mockResolvedValue(true);
+    questions.mockImplementation(goOn);
     mockedIpc.applyOp.mockResolvedValue(editResult());
     const pages = (...ids: number[]) =>
       useInspectorStore.setState({
@@ -182,7 +179,7 @@ describe("removeRuin", () => {
   });
 
   it("leaves the ruin when the player says no", async () => {
-    vi.mocked(confirm).mockResolvedValue(false);
+    questions.mockReturnValue(null);
     expect(await removeRuin(RUIN, "Ruined Dyson Sphere", null)).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });

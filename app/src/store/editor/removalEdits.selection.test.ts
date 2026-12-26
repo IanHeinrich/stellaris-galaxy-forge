@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { run } from "../commands";
 import { editor, openFixtureSave, openFixtureScenario, sessionError } from "../editorFixture";
 import { useEditorStore } from "../editorStore";
+import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
+import { useQuestionStore } from "../questionStore";
 import { SCENARIO_RESULT, SYSTEMS, editResult, node } from "../fixture";
 import { canDelete, deletableSelection, deleteSelection, removeSystems } from "./removalEdits";
 import { addSystemAt } from "./systemAddEdits";
@@ -11,6 +13,7 @@ import { mockedIpc } from "../../test/ipc";
 import { until } from "../../test/wait";
 import { described } from "../../test/builders";
 import { detail } from "../../test/builders";
+import { askedTexts, questions } from "../../test/questions";
 
 beforeEach(() => openFixtureScenario());
 
@@ -123,14 +126,22 @@ describe("adding and removing systems", () => {
     [0, "Delete Sol and its 1 lane?"],
     [5, "Delete Deneb?"],
   ])("removeSystems asks about %i and sends nothing when declined", async (id, question) => {
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
 
     await removeSystems([id]);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(
-      question,
-      expect.objectContaining({ kind: "warning" }),
-    );
+    expect(askedTexts()).toEqual([question]);
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("removes nothing once the file it asked about is closed", async () => {
+    questions.mockReset();
+    const removing = removeSystems([5]);
+    await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
+    await useFileSessionStore.getState().close();
+
+    expect(useQuestionStore.getState().asked).toBeNull();
+    expect(await removing).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 
@@ -159,7 +170,7 @@ describe("adding and removing systems", () => {
   it("removeSystems of an unknown id asks nothing", async () => {
     await removeSystems([99]);
 
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 });
@@ -192,10 +203,7 @@ describe("deleting a selection of systems", () => {
       await editor().setSelection(selection, "replace");
       run("deleteSelection", false, effects);
       await until(() => expect(mockedIpc.applyOp).toHaveBeenCalled());
-      expect(mockedIpc.confirm).toHaveBeenCalledWith(
-        question,
-        expect.objectContaining({ kind: "warning" }),
-      );
+      expect(askedTexts()).toEqual([question]);
       expect(mockedIpc.applyOp).toHaveBeenCalledWith(op);
     },
   );
@@ -209,7 +217,7 @@ describe("deleting a selection of systems", () => {
     await editor().setSelection([0, 1], "replace");
     expect(canDelete(editor())).toBe(false);
     await deleteSelection();
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
 });

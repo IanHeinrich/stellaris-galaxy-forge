@@ -1,8 +1,6 @@
 import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useT } from "../../store/app/languageStore";
-import { Dialog } from "../Dialog";
-import { dropRepeat } from "../keys";
-import "./overlays.css";
+import { QuestionDialog, QuestionText } from "../dialogs/QuestionDialog";
 
 /** What a save or a restore asks before it writes, and the choice to go on or cancel. */
 export function SaveAnywayDialog() {
@@ -13,23 +11,13 @@ export function SaveAnywayDialog() {
   const { title, question, more = [], args, ok, focus } = prompt;
 
   return (
-    <Dialog
-      className="notice-dialog"
-      scrim="launch over-window"
-      label={t(title, args)}
-      onClose={() => answer(false)}
-      onDismiss={() => answer(false)}
+    <QuestionDialog
+      title={t(title, args)}
+      onCancel={() => answer(false)}
+      answers={[{ label: t(ok), onPick: () => answer(true) }]}
+      focus={focus === "ok" ? "last" : "cancel"}
     >
-      <h1>{t(title, args)}</h1>
-      <p className="notice-lines">{[question, ...more].map((key) => t(key, args)).join("\n\n")}</p>
-      <div className="notice-actions" onKeyDown={dropRepeat}>
-        <button type="button" autoFocus={focus === "ok"} onClick={() => answer(true)}>
-          {t(ok)}
-        </button>
-        <button type="button" autoFocus={focus === "cancel"} onClick={() => answer(false)}>
-          {t("status.save_anyway.cancel")}
-        </button>
-      </div>
-    </Dialog>
+      <QuestionText text={[question, ...more].map((key) => t(key, args))} />
+    </QuestionDialog>
   );
 }

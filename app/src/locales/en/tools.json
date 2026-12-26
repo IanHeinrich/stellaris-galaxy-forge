@@ -82,7 +82,6 @@
   "tools.paint_mod.off_breaks": "The Paint a Galaxy mod isn't enabled in your playset, so this map will break in-game until it is.",
   "tools.paint_mod.open_mod_off": "This scenario is written for the Paint a Galaxy mod. The Paint a Galaxy mod isn't enabled in your playset, so this map will break in-game until it is.",
   "tools.paint_mod.open_for_mod_off": "You're opening this scenario for the Paint a Galaxy mod. The Paint a Galaxy mod isn't enabled in your playset, so this map will break in-game until it is.",
-  "tools.paint_mod.open_not_for": "This scenario isn't written for the Paint a Galaxy mod. With the box ticked, you edit it for the mod.",
   "tools.paint_mod.never_warn": "Don't warn me again",
   "tools.paint_mod.never_warn_why": "Scenarios that aren't for Paint a Galaxy will open as they are. Turn the warning back on in the Help menu.",
   "tools.paint_mod.warn_not_for": "Warn on plain scenarios",

@@ -2,7 +2,8 @@
 import * as ipc from "../api/ipc";
 import { arrivalPoint, deleteFleetOp, entryPoint, moveFleetOp } from "../lib/details/fleetMoves";
 import { deleteQuestion } from "../lib/details/systemRemoval";
-import { confirmDeletion } from "./confirmDeletion";
+import { t } from "../lib/i18n";
+import { confirmDeletion, onlyWay } from "./confirmDeletion";
 import { applyOp } from "./editor/editorEdits";
 import { sceneSystem, useSceneStore } from "./sceneStore";
 
@@ -32,9 +33,10 @@ export async function moveFleetToSystem(
 export function deleteFleet(id: number, name: string): Promise<boolean> {
   const op = deleteFleetOp(id);
   return confirmDeletion({
-    title: name,
+    name,
     read: () => ipc.describeOp(op),
     question: deleteQuestion,
+    answers: onlyWay(t("details.removal.delete_fleet")),
     apply: () => applyOp(op),
     gone: () => ({ fleets: [id] }),
   });

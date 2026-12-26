@@ -38,10 +38,8 @@ export function FleetMenu({
     if (inScene) useSceneStore.getState().clearBodies();
     open(fleetEntry(id, name));
   };
-  // The rows sit in the dock at the window's right edge, so the menu opens left of the pointer.
-  const style = inScene ? frame.style : { ...frame.style, transform: "translateX(-100%)" };
   return (
-    <MenuFrame {...frame} style={style} label={name}>
+    <MenuFrame {...frame} label={name}>
       {name !== undefined && <div className="context-menu-header">{name}</div>}
       {inScene && (
         <MenuItem disabled={name === undefined} run={() => show(openFromMap)}>

@@ -11,17 +11,21 @@ import {
 import type { Op } from "../generated/Op";
 import type { TombWorld } from "../generated/TombWorld";
 import { mockedIpc } from "../test/ipc";
+import { until } from "../test/wait";
 import { msg } from "../lib/i18n";
 import { openFixtureSave, sessionError } from "./editorFixture";
 import { deleteFleet } from "./fleetEdits";
-import { editResult, entityNode, entityView, scalar } from "./fixture";
+import { useFileSessionStore } from "./fileSessionStore";
+import { OPEN_RESULT, editResult, entityNode, entityView, scalar } from "./fixture";
 import { useGameDataStore } from "./gameDataStore";
 import { useInspectorStore, type Entry } from "./inspectorStore";
+import { useQuestionStore } from "./questionStore";
 import { deleteMegastructure } from "./megastructures/megastructureRemoval";
 import { deletePlanet, removeColony } from "./bodies/planetRemoval";
 import { removeCivilisation } from "./empires/preFtlEdits";
 import { deleteRingWorld } from "./megastructures/ringWorldRemoval";
 import { detail } from "../test/builders";
+import { askedButtons, askedTexts, goOn, questions } from "../test/questions";
 
 const FAILED = { kind: "entity", message: detail("nothing there") };
 
@@ -41,7 +45,6 @@ interface Deletion {
   stack: Entry[];
   /** The pages left once the deletion is applied. */
   left: string[];
-  title: string;
   asks: string;
   couldNotRead: string;
 }
@@ -79,7 +82,6 @@ const DELETIONS: Deletion[] = [
     args: [{ type: "DeleteBody", body: 1207 }],
     stack: planetStack,
     left: ["Sol"],
-    title: "Terra",
     asks: "Delete Terra? Its colony goes with it",
     couldNotRead: "Couldn't read Terra, so nothing was deleted: nothing there",
   },
@@ -92,7 +94,6 @@ const DELETIONS: Deletion[] = [
     args: [{ type: "RemoveColony", body: 1207 }],
     stack: planetStack,
     left: ["Sol", "Terra"],
-    title: "Terra",
     asks: "Remove the colony on Terra?",
     couldNotRead: "Couldn't read Terra, so nothing was removed: nothing there",
   },
@@ -117,7 +118,6 @@ const DELETIONS: Deletion[] = [
       { ref: { kind: "colony", id: 18 }, label: "Colony #18" },
     ],
     left: ["Ostiuq"],
-    title: "Science Nexus",
     asks: "Delete Science Nexus in Sol? It is removed from the save.",
     couldNotRead: "Couldn't read Science Nexus, so nothing was deleted: nothing there",
   },
@@ -136,7 +136,6 @@ const DELETIONS: Deletion[] = [
     args: [{ type: "DeleteFleet", fleet: 21 }],
     stack: [SOL, { ref: { kind: "fleet", id: 21 }, label: "Ether Drake" }],
     left: ["Sol"],
-    title: "Ether Drake",
     asks: "Delete Ether Drake #21, with 1 ship?",
     couldNotRead: "Couldn't read Ether Drake, so nothing was deleted: nothing there",
   },
@@ -156,7 +155,6 @@ const DELETIONS: Deletion[] = [
       { ref: { kind: "colony", id: 18 }, label: "Colony #18" },
     ],
     left: ["Sol"],
-    title: "Kel Tribes",
     asks: "Remove Kel Tribes from the galaxy? Its colonies, pops and fleets go with it. Its homeworld stays",
     couldNotRead: "Couldn't read Kel Tribes, so nothing was removed: nothing there",
   },
@@ -193,9 +191,26 @@ const DELETIONS: Deletion[] = [
       { ref: { kind: "colony", id: 47 }, label: "Colony #47" },
     ],
     left: ["Sol"],
-    title: "Sol",
     asks: "Delete the ring world in Sol?",
     couldNotRead: "Couldn't read the ring world in Sol, so nothing was deleted: nothing there",
+  },
+];
+
+/** Each way the open document stops being the one a question was asked of. */
+const LEAVINGS = [
+  { how: "closed", leave: () => useFileSessionStore.getState().close() },
+  {
+    how: "replaced",
+    leave: () => useFileSessionStore.getState().openSave("C:/saves/other.sav"),
+  },
+  {
+    how: "read again",
+    leave: async () => {
+      mockedIpc.reloadDocument.mockResolvedValue(OPEN_RESULT);
+      const { noteDiskChange, answerDiskChange } = useFileSessionStore.getState();
+      await noteDiskChange({ path: OPEN_RESULT.path, change: "changed", dirty: true });
+      await answerDiskChange("reload");
+    },
   },
 ];
 
@@ -204,7 +219,7 @@ const labels = () => useInspectorStore.getState().stack.map((e) => e.label);
 beforeEach(async () => {
   await openFixtureSave();
   useGameDataStore.setState({ ...useGameDataStore.getInitialState() });
-  mockedIpc.confirm.mockResolvedValue(true);
+  questions.mockImplementation(goOn);
   mockedIpc.applyOp.mockResolvedValue(editResult());
   mockedIpc.deleteMegastructure.mockResolvedValue(editResult());
   mockedIpc.deleteRingWorld.mockResolvedValue(editResult());
@@ -219,10 +234,7 @@ describe.each(DELETIONS)("deleting $subject", (deletion) => {
 
     expect(await deletion.run()).toBe(true);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(
-      expect.stringContaining(deletion.asks),
-      expect.objectContaining({ title: deletion.title, kind: "warning" }),
-    );
+    expect(askedTexts()).toEqual([expect.stringContaining(deletion.asks)]);
     expect(deletion.applied()).toHaveBeenCalledTimes(1);
     expect(deletion.applied()).toHaveBeenCalledWith(...deletion.args);
     expect(labels()).toEqual(deletion.left);
@@ -230,13 +242,26 @@ describe.each(DELETIONS)("deleting $subject", (deletion) => {
 
   it("writes nothing when the user declines", async () => {
     deletion.arm();
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     open();
 
     expect(await deletion.run()).toBe(false);
 
     expect(deletion.applied()).not.toHaveBeenCalled();
     expect(labels()).toEqual(deletion.stack.map((e) => e.label));
+  });
+
+  it.each(LEAVINGS)("writes nothing when the document is $how while it asks", async ({ leave }) => {
+    deletion.arm();
+    questions.mockReset();
+    const deleting = deletion.run();
+    await until(() => expect(useQuestionStore.getState().asked).not.toBeNull());
+
+    await leave();
+
+    expect(useQuestionStore.getState().asked).toBeNull();
+    expect(await deleting).toBe(false);
+    expect(deletion.applied()).not.toHaveBeenCalled();
   });
 
   it("says what it could not read, and asks nothing", async () => {
@@ -246,7 +271,7 @@ describe.each(DELETIONS)("deleting $subject", (deletion) => {
     expect(await deletion.run()).toBe(false);
 
     expect(sessionError()).toBe(deletion.couldNotRead);
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(deletion.applied()).not.toHaveBeenCalled();
   });
 
@@ -264,32 +289,25 @@ describe.each(DELETIONS)("deleting $subject", (deletion) => {
 
 describe("removing a civilisation whose planet can become a tomb world", () => {
   const TOMB = { class: { class: "pc_nuked", change: "any", models: 1 } } as const;
-  const KEEP = "Keep the planet";
-  const NUKE = "Leave a tomb world";
 
   it.each([
-    { picked: KEEP, sends: { ...nuked({}), leave: { kind: "planet" } } },
-    { picked: NUKE, sends: nuked(TOMB) },
+    { picked: "planet", sends: { ...nuked({}), leave: { kind: "planet" } } },
+    { picked: "tomb_world", sends: nuked(TOMB) },
   ])("asks which it should be, and does $picked as one edit", async ({ picked, sends }) => {
     armNuke(TOMB);
-    mockedIpc.message.mockResolvedValue(picked);
+    questions.mockReturnValue(picked);
     expect(await removeCivilisation(CIVILISATION, "Kel Tribes")).toBe(true);
 
-    expect(mockedIpc.message).toHaveBeenCalledExactlyOnceWith(
+    expect(askedTexts()).toEqual([
       expect.stringContaining("Its homeworld can stay as it is, or become a tomb world."),
-      {
-        title: "Kel Tribes",
-        kind: "warning",
-        buttons: { yes: KEEP, no: NUKE, cancel: "Cancel" },
-      },
-    );
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    ]);
+    expect(askedButtons()).toEqual([["Leave a tomb world", "Keep the planet"]]);
     expect(mockedIpc.applyOp).toHaveBeenCalledExactlyOnceWith(sends);
   });
 
   it("removes nothing on Cancel", async () => {
     armNuke(TOMB);
-    mockedIpc.message.mockResolvedValue("Cancel");
+    questions.mockReturnValue(null);
     expect(await removeCivilisation(CIVILISATION, "Kel Tribes")).toBe(false);
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
   });
@@ -297,9 +315,8 @@ describe("removing a civilisation whose planet can become a tomb world", () => {
   it("says game data is needed for a tomb world while none is loaded", async () => {
     expect(await removeCivilisation(CIVILISATION, "Kel Tribes")).toBe(true);
     expect(mockedIpc.nukePreFtlOp).not.toHaveBeenCalled();
-    expect(mockedIpc.confirm).toHaveBeenCalledWith(
+    expect(askedTexts()).toEqual([
       expect.stringContaining("To leave a tomb world instead, load game data first."),
-      expect.anything(),
-    );
+    ]);
   });
 });

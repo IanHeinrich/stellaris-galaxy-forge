@@ -1,15 +1,7 @@
-import {
-  useContext,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useContext, useId, useMemo, useRef, type ReactNode } from "react";
 import type { PickSummary } from "../../../generated/PickSummary";
 import { pickCard, type CardLine } from "../../../lib/addSystem";
-import { placeBeside } from "../../../lib/menuAim";
+import { usePlacedBeside } from "../usePlacedBeside";
 import { useStarNamedSummary } from "../../useStarClassLabel";
 import { MenuItem } from "./MenuItem";
 import { useMapChromeStore } from "../../../store/mapChromeStore";
@@ -66,29 +58,21 @@ function PickCard({
 }) {
   const side = useContext(MenuSide);
   const ref = useRef<HTMLDivElement>(null);
-  const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
-  useLayoutEffect(() => {
-    const card = ref.current;
-    if (!card) return;
-    const menu = row.closest(".context-menu") ?? row;
-    setPlace(
-      placeBeside(
-        menu.getBoundingClientRect(),
-        row.getBoundingClientRect().top,
-        { width: card.offsetWidth, height: card.offsetHeight },
-        { width: window.innerWidth, height: window.innerHeight },
-        -CARD_GAP_PX,
-        side,
-      ),
-    );
-  }, [row, content, side]);
+  const placed = usePlacedBeside(
+    row,
+    ref,
+    () => ({
+      rect: (row.closest(".context-menu") ?? row).getBoundingClientRect(),
+      top: row.getBoundingClientRect().top,
+    }),
+    { overlap: -CARD_GAP_PX, prefer: side },
+  );
+  const style =
+    placed === null
+      ? { left: 0, top: 0, visibility: "hidden" as const }
+      : { left: placed.left, top: placed.top };
   return (
-    <div
-      ref={ref}
-      role="tooltip"
-      className="map-tooltip pick-card"
-      style={place ?? { left: 0, top: 0, visibility: "hidden" }}
-    >
+    <div ref={ref} role="tooltip" className="map-tooltip pick-card" style={style}>
       {"summary" in content ? (
         <PickCardBody title={title} summary={content.summary} />
       ) : (

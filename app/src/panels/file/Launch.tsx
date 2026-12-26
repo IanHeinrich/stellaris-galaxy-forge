@@ -3,6 +3,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useT } from "../../store/app/languageStore";
 import { phaseLabel } from "../../lib/text";
 import { showFileBackups } from "../../store/file/openScreenStore";
+import { ProgressBar } from "../dialogs/ProgressBar";
 import { OpenSave } from "./OpenSave";
 import { Setup } from "./Setup";
 import "./open.css";
@@ -12,11 +13,7 @@ function StartScreen({ label, fraction }: { label: string; fraction: number | nu
     <div className="launch">
       <div className="start-card">
         <div className="progress-label">{label}</div>
-        {fraction !== null && (
-          <div className="progress-bar">
-            <div className="progress-fill" style={{ width: `${Math.round(fraction * 100)}%` }} />
-          </div>
-        )}
+        {fraction !== null && <ProgressBar label={label} fraction={fraction} />}
       </div>
     </div>
   );

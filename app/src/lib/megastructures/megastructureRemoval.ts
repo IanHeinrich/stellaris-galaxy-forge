@@ -9,6 +9,7 @@ import type { MegastructureDismantle } from "../../generated/MegastructureDisman
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { Op } from "../../generated/Op";
 import type { RowOrigin } from "../../generated/RowOrigin";
+import type { Asking } from "../asking";
 import { t, type MessageKey } from "../i18n";
 import { listing } from "../details/listing";
 
@@ -24,45 +25,23 @@ export function removeRuinOp(megastructure: number): Op {
 }
 
 /**
- * The confirm's opening for deleting the megastructure named `name` from the `document` ("save"
- * or "scenario"), in the system named `system`, or in no system read so far.
+ * The question before deleting the megastructure named `name`, in the system named `system`, or in
+ * no system read so far; `goes` says what the deletion takes.
  */
-function deleteOpening(
-  name: string,
-  system: string | null,
-  document: "save" | "scenario",
-  kept = false,
-): string {
-  const keys = OPENINGS[document];
-  const key = system === null ? (kept ? keys.hereKept : keys.here) : kept ? keys.inKept : keys.in;
-  return t(key, { name, system: system ?? "" });
+function deleteAsking(name: string, system: string | null, goes: MessageKey): Asking {
+  const title =
+    system === null
+      ? t("details.removal.ask.delete", { what: name })
+      : t("details.removal.ask.delete_in", { name, system });
+  return { title, text: [t(goes)] };
 }
 
-/** The opening's messages: `kept` adds that the modifiers from building it stay. */
-const OPENINGS: Record<
-  "save" | "scenario",
-  { here: MessageKey; in: MessageKey; hereKept: MessageKey; inKept: MessageKey }
-> = {
-  save: {
-    here: "details.removal.megastructure_save",
-    in: "details.removal.megastructure_save_in",
-    hereKept: "details.removal.megastructure_save_kept",
-    inKept: "details.removal.megastructure_save_in_kept",
-  },
-  scenario: {
-    here: "details.removal.megastructure_scenario",
-    in: "details.removal.megastructure_scenario_in",
-    hereKept: "details.removal.megastructure_scenario",
-    inKept: "details.removal.megastructure_scenario_in",
-  },
-};
-
 /**
- * The confirm for taking what the scenario's own block places, named `name`, out of the system
+ * The question before taking what the scenario's own block places, named `name`, out of the system
  * named `system`, or of no system read so far: a ruin or an ambient object.
  */
-export function removePlacedQuestion(name: string, system: string | null): string {
-  return deleteOpening(name, system, "scenario");
+export function removePlacedQuestion(name: string, system: string | null): Asking {
+  return deleteAsking(name, system, "details.removal.goes.from_scenario");
 }
 
 /**
@@ -131,13 +110,18 @@ export const EMPTY_DISMANTLE: MegastructureDismantle = {
 };
 
 /**
- * The confirm for deleting the megastructure named `name` in the system named `system`, or in
+ * The question before deleting the megastructure named `name` in the system named `system`, or in
  * no system read so far.
  */
 export function deleteMegastructureQuestion(
   name: string,
   system: string | null,
   { dismantle, added }: MegastructureLoss,
-): string {
-  return deleteOpening(name, system, "save", dismantle === null && !added);
+): Asking {
+  const kept = dismantle === null && !added;
+  return deleteAsking(
+    name,
+    system,
+    kept ? "details.removal.goes.from_save_kept" : "details.removal.goes.from_save",
+  );
 }

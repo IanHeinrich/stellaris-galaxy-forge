@@ -22,6 +22,7 @@ import { usePageStore } from "./pages/pageStore";
 import { usePlanetDataStore } from "./bodies/planetDataStore";
 import { usePlanetMoveStore } from "./bodies/planetMoveStore";
 import { useBugReportStore } from "./app/bugReportStore";
+import { useQuestionStore } from "./questionStore";
 import { useRecentsStore } from "./file/recentsStore";
 import { DOCUMENT_SCOPED, GAME_DATA_SCOPED } from "./resetScopes";
 import { useSceneStore } from "./sceneStore";
@@ -32,6 +33,7 @@ import { useUpdateStore } from "./app/updateStore";
 import { useWatchlistStore } from "./galaxy/watchlistStore";
 import { starClassesOf } from "../test/builders";
 import { mockedIpc } from "../test/ipc";
+import { goOn, questions } from "../test/questions";
 import { detail } from "../test/builders";
 
 const STORES: StoreApi<object>[] = [
@@ -52,6 +54,7 @@ const STORES: StoreApi<object>[] = [
   usePlanetDataStore,
   usePlanetMoveStore,
   useBugReportStore,
+  useQuestionStore,
   useRecentsStore,
   useSceneStore,
   useSpecialPickerStore,
@@ -88,7 +91,7 @@ export function armSession(): void {
   mockedIpc.warmDetails.mockResolvedValue([]);
   mockedIpc.saveIsUnfamiliar.mockResolvedValue(false);
   mockedIpc.getIssues.mockResolvedValue(OPEN_RESULT.issues);
-  mockedIpc.confirm.mockResolvedValue(true);
+  questions.mockImplementation(goOn);
   mockedIpc.checkOp.mockResolvedValue(null);
   mockedIpc.knownProblems.mockResolvedValue({ problems: [], unchecked_game: null });
   mockedIpc.turnedOffEdits.mockResolvedValue([]);

@@ -10,6 +10,7 @@ import { listShown, uncheckedShown, useKnownProblemsStore } from "./knownProblem
 import { moveNebula } from "../editor/nebulaEdits";
 import { PREF_KEYS } from "../app/prefKeys";
 import { answers, asked, edit, resetSession, session, stored, wording } from "../sessionFixture";
+import {} from "../../test/questions";
 
 const known = () => useKnownProblemsStore.getState();
 const shows = () => ({ listed: listShown(known()), unchecked: uncheckedShown(known()) });
@@ -152,9 +153,9 @@ describe("saving with an edit that has been turned off since", () => {
     expect(asked).toHaveLength(1);
     expect(asked[0].focus).toBe("cancel");
     expect(wording(asked[0])).toEqual({
-      title: "One of your edits is turned off",
+      title: "Save with an edit that is turned off?",
       question:
-        "One of your edits can make the save crash in Stellaris 4.7: Deleting a megastructure.\n\nSave anyway?",
+        "One of your edits can make the save crash in Stellaris 4.7: Deleting a megastructure.",
       ok: "Save anyway",
     });
     expect(mockedIpc.save).not.toHaveBeenCalled();
@@ -175,7 +176,7 @@ describe("saving with an edit that has been turned off since", () => {
     expect(wording(asked[1]).question).toContain(
       "2 of your edits can make the save crash in Stellaris 4.7: Deleting a megastructure.",
     );
-    expect(wording(asked[1]).title).toBe("Some of your edits are turned off");
+    expect(wording(asked[1]).title).toBe("Save with edits that are turned off?");
 
     inForce([CRASH, LEVEL]);
     await known().read();
@@ -190,8 +191,7 @@ describe("saving with an edit that has been turned off since", () => {
     await session().saveAs();
     expect(wording(asked[0]).question).toBe(
       "One of your edits can make the save crash in Stellaris 4.7: Deleting a megastructure.\n\n" +
-        "One of your edits hasn't been checked with Stellaris 4.7 yet: Deleting a megastructure.\n\n" +
-        "Save anyway?",
+        "One of your edits hasn't been checked with Stellaris 4.7 yet: Deleting a megastructure.",
     );
     expect(mockedIpc.saveDialog).not.toHaveBeenCalled();
   });

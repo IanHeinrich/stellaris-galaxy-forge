@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { buttonIn } from "../../test/elements";
+import { buttonIn, buttons } from "../../test/elements";
 
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
@@ -53,6 +53,19 @@ describe("an update the app can install itself", () => {
 
     buttonIn(tree, "Install and restart")!.props.onClick();
     expect(onInstall).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks with Later first and the yellow Install last", () => {
+    const html = renderToStaticMarkup(body({}));
+    expect(buttons(html).slice(-4)).toEqual([
+      "Later",
+      "Skip this version",
+      "Open releases page",
+      "Install and restart",
+    ]);
+    expect(html.match(/class="primary"[^>]*>[^<]*/g)).toEqual([
+      'class="primary">Install and restart',
+    ]);
   });
 
   it("formats notes written as the changelog writes them", () => {
@@ -169,6 +182,14 @@ describe("a copy that is replaced by hand", () => {
 });
 
 describe("the other answers a check can give", () => {
+  it("shows that it is still checking, in a window no wider than a question", () => {
+    useUpdateStore.setState({ status: "checking", update: null, dialog: true });
+    const html = renderToStaticMarkup(<UpdateDialog />);
+    expect(html).toContain('class="dialog question-dialog"');
+    expect(html).toMatch(/role="progressbar"[^>]*aria-label="Checking for updates"/);
+    expect(html).toContain("indeterminate");
+  });
+
   it("says the running copy is up to date, with nothing to do about it", () => {
     const tree = body({ status: "current", update: null });
 

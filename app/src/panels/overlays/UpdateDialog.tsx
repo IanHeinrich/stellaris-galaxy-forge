@@ -6,8 +6,8 @@ import { notesSince, type NoteSpan } from "../../lib/releaseNotes";
 import { useT } from "../../store/app/languageStore";
 import { updateBusy, useUpdateStore, type UpdateStatus } from "../../store/app/updateStore";
 import { formatSize, formatWhen } from "../../lib/text";
-import { Dialog } from "../Dialog";
-import "./loading.css";
+import { Dialog, DialogFrame } from "../Dialog";
+import { ProgressBar } from "../dialogs/ProgressBar";
 import "./overlays.css";
 
 export interface UpdateBodyProps {
@@ -103,19 +103,7 @@ function DownloadState({
   const fraction = total === null || total === 0 ? null : (progress?.downloaded ?? 0) / total;
   return (
     <div className="update-download">
-      {fraction === null ? (
-        <div
-          className="progress-bar indeterminate"
-          role="progressbar"
-          aria-label={t("overlays.update.downloading")}
-        >
-          <div className="progress-fill" />
-        </div>
-      ) : (
-        <div className="progress-bar">
-          <div className="progress-fill" style={{ width: `${Math.round(fraction * 100)}%` }} />
-        </div>
-      )}
+      <ProgressBar label={t("overlays.update.downloading")} fraction={fraction} />
       <div className="muted">
         {downloaded ? t("overlays.update.download_done") : downloadLabel(progress)}
       </div>
@@ -138,36 +126,49 @@ export function UpdateBody({
   onClose,
 }: UpdateBodyProps) {
   const t = useT();
+  const releases = (
+    <button type="button" onClick={onReleases}>
+      {t("overlays.update.releases")}
+    </button>
+  );
   if (status === "failed") {
     return (
-      <>
-        <h1>{t("overlays.update.failed")}</h1>
+      <DialogFrame
+        title={t("overlays.update.failed")}
+        bodyClassName="question-body"
+        actions={
+          <>
+            <button type="button" onClick={onClose}>
+              {t("overlays.update.close")}
+            </button>
+            {releases}
+          </>
+        }
+      >
         <p className="warn">{error ?? t("overlays.update.check_failed")}</p>
-        <div className="notice-actions">
-          <button type="button" onClick={onReleases}>
-            {t("overlays.update.releases")}
-          </button>
-          <button type="button" onClick={onClose}>
-            {t("overlays.update.close")}
-          </button>
-        </div>
-      </>
+      </DialogFrame>
     );
   }
 
   if (update === null) {
+    const current = status === "current";
+    const title = t(current ? "overlays.update.current" : "overlays.update.checking");
     return (
-      <>
-        <h1>{t(status === "current" ? "overlays.update.current" : "overlays.update.checking")}</h1>
-        {status === "current" && (
-          <p>{t("overlays.update.up_to_date", { version: version ?? "" })}</p>
-        )}
-        <div className="notice-actions">
+      <DialogFrame
+        title={title}
+        bodyClassName="question-body"
+        actions={
           <button type="button" onClick={onClose}>
             {t("overlays.update.close")}
           </button>
-        </div>
-      </>
+        }
+      >
+        {current ? (
+          <p>{t("overlays.update.up_to_date", { version: version ?? "" })}</p>
+        ) : (
+          <ProgressBar label={title} fraction={null} />
+        )}
+      </DialogFrame>
     );
   }
 
@@ -175,8 +176,32 @@ export function UpdateBody({
   const installing = status === "installing";
   const installs = update.install === "app";
   return (
-    <>
-      <h1>{t("overlays.update.available", { version: update.version })}</h1>
+    <DialogFrame
+      title={t("overlays.update.available", { version: update.version })}
+      bodyClassName="question-body"
+      actions={
+        <>
+          <button type="button" disabled={installing} onClick={onClose}>
+            {t("overlays.update.later")}
+          </button>
+          <button type="button" disabled={busy} onClick={onSkip}>
+            {t("overlays.update.skip")}
+          </button>
+          {installs ? (
+            <>
+              {releases}
+              <button type="button" className="primary" disabled={busy} onClick={onInstall}>
+                {t("overlays.update.install")}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="primary" onClick={onReleases}>
+              {t("overlays.update.releases")}
+            </button>
+          )}
+        </>
+      }
+    >
       <p className="muted">
         {update.date === null
           ? t("overlays.update.running", {
@@ -187,6 +212,9 @@ export function UpdateBody({
               date: published(update.date),
             })}
       </p>
+      {busy && <DownloadState progress={progress} downloaded={installing} />}
+      {error !== null && <p className="warn">{error}</p>}
+      {update.install === "manual" && <p>{t("overlays.update.manual")}</p>}
       {update.notes !== "" && <ReleaseNotes notes={update.notes} running={version} />}
       {update.notes !== "" && (
         <p className="update-rate">
@@ -196,32 +224,7 @@ export function UpdateBody({
           </button>
         </p>
       )}
-      {update.install === "manual" && <p>{t("overlays.update.manual")}</p>}
-      {busy && <DownloadState progress={progress} downloaded={installing} />}
-      {error !== null && <p className="warn">{error}</p>}
-      <div className="notice-actions">
-        {installs && (
-          <button type="button" className="primary" disabled={busy} onClick={onInstall}>
-            {t("overlays.update.install")}
-          </button>
-        )}
-        {installs ? (
-          <button type="button" onClick={onReleases}>
-            {t("overlays.update.releases")}
-          </button>
-        ) : (
-          <button type="button" className="primary" onClick={onReleases}>
-            {t("overlays.update.releases")}
-          </button>
-        )}
-        <button type="button" disabled={busy} onClick={onSkip}>
-          {t("overlays.update.skip")}
-        </button>
-        <button type="button" disabled={installing} onClick={onClose}>
-          {t("overlays.update.later")}
-        </button>
-      </div>
-    </>
+    </DialogFrame>
   );
 }
 
@@ -246,7 +249,8 @@ export function UpdateDialog() {
   const installing = status === "installing";
   const dialog = (
     <Dialog
-      className="notice-dialog update-dialog"
+      className={update === null ? "dialog question-dialog" : "dialog update-dialog"}
+      scrim="launch over-window"
       label={t("overlays.update.label")}
       onClose={dismissDialog}
       onDismiss={installing ? undefined : dismissDialog}
@@ -266,8 +270,8 @@ export function UpdateDialog() {
     </Dialog>
   );
   if (!installing) return dialog;
-  // `launch` alone covers only the map, and the dock and menus can edit too. The new parent also
-  // mounts the dialog afresh, so it takes the focus from any field outside it.
+  // Without a scrim that dismisses it, the dialog needs one of its own. The new parent also mounts
+  // it afresh, so it takes the focus from any field outside it.
   return (
     <div className="launch" style={COVERS_WINDOW}>
       {dialog}

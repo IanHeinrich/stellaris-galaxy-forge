@@ -5,6 +5,7 @@ import type { EditorChoices } from "../../generated/EditorChoices";
 import { escaped, shown } from "../../test/elements";
 import type { EditorChoice } from "../../store/scriptEditorStore";
 import { ChooserBody, type ChooserBodyProps } from "./EditorChooser";
+import {} from "../../test/questions";
 
 const FOUND: EditorChoices = {
   editors: [
@@ -93,7 +94,7 @@ describe("the editor chooser", () => {
     expect(shown(markup)).toContain("ed.exe Browse…");
     expect(markup).not.toContain('type="text" value="ed.exe"');
     expect(markup).toContain('value="-l {line} {file}"');
-    expect(markup).toMatch(/<button type="submit"[^>]*>Save</);
+    expect(markup).toMatch(/<button type="submit"[^>]*>Change editor</);
     expect(markup).not.toMatch(/<button type="submit"[^>]*disabled/);
   });
 
