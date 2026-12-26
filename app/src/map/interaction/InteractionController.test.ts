@@ -363,3 +363,17 @@ describe("a system drag whose document goes", () => {
     expect(applyOp).not.toHaveBeenCalled();
   });
 });
+
+describe("a press on a system that has not moved past the drag threshold", () => {
+  it("keeps the system hovered, and is dropped by an Esc that goes no further", () => {
+    const { cam, surface } = mapOver([systemNode({ id: 1 })]);
+    const star = cam.worldToScreen(0, 0);
+    surface.fire("pointermove", star.x, star.y, { buttons: 0 });
+    surface.fire("pointerdown", star.x, star.y, { buttons: 1 });
+    surface.fire("pointermove", star.x + 1, star.y, { buttons: 1 });
+    expect(useEditorStore.getState().hover).toBe(1);
+    expect(key("keydown", "Escape")()).toBe(true);
+    surface.fire("pointerup", star.x + 1, star.y, { buttons: 0 });
+    expect(useEditorStore.getState().selection).toEqual([]);
+  });
+});

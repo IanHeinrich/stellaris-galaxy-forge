@@ -50,6 +50,8 @@ import { TerritoryModel } from "./TerritoryModel";
 
 const editor = () => useEditorStore.getState();
 
+type Models = Record<Tool, MapModel> & { select: GestureModel };
+
 /**
  * One control model per tool, each over what it asks of the map; the brushes read the erase
  * target at the press, and the Shape tool whether Alt erases, as it does where the Erase brush
@@ -60,7 +62,7 @@ function models(
   strokes: BrushIntent,
   shapes: ShapeIntent,
   marks: TerritoryIntent,
-): Record<Tool, MapModel> {
+): Models {
   const eraseTarget = () => useToolStore.getState().eraseTarget;
   const brush = (tool: BrushTool) => new BrushModel(tool, strokes, eraseTarget);
   return {
@@ -102,7 +104,7 @@ const PICKS: Record<Tool, Picks> = {
  * (ADRs 0003 and 0005), and shows what the pointer rests on.
  */
 export class InteractionController {
-  private readonly models: Record<Tool, MapModel>;
+  private readonly models: Models;
   private readonly select: SelectEdits;
   private readonly brushes: BrushStrokes;
   private readonly shapes: ShapeDrags;
@@ -385,7 +387,7 @@ export class InteractionController {
 
   private moved(input: MapInput, panned: boolean): void {
     this.lastMove = input;
-    if (panned || this.model.busy() || PICKS[this.tool] !== "map") {
+    if (panned || this.models.select.dragging() || PICKS[this.tool] !== "map") {
       this.hover(null);
     } else {
       this.hover(input);
