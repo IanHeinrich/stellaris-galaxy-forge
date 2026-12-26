@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { valueOf } from "../../../../../lib/read";
 import { useCanEdit } from "../../../../../store/fileSessionStore";
 import { useShownRegistry } from "../../../../../store/registryReads";
@@ -9,11 +8,7 @@ import { useShownRegistry } from "../../../../../store/registryReads";
  */
 export function useInitializerFile(name: string): string | null {
   const scripted = useCanEdit("scripts");
-  const initializers = valueOf(useShownRegistry("initializers", scripted));
-
-  return useMemo(
-    () =>
-      scripted && name !== "" ? (initializers?.find((e) => e.name === name)?.source ?? null) : null,
-    [scripted, initializers, name],
-  );
+  const find = valueOf(useShownRegistry("initializers", scripted));
+  if (!scripted || name === "") return null;
+  return find?.((e) => e.name === name)?.source ?? null;
 }

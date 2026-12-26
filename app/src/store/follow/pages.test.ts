@@ -20,6 +20,7 @@ import { useDetailsStore } from "../detailsStore";
 import { editor, openFixtureSave, openFixtureScenario } from "../editorFixture";
 import { editResult, entityView } from "../fixture";
 import { loadGameData } from "../gameDataFixture";
+import { useGameDataStore } from "../gameDataStore";
 import {
   ambientObjectEntry,
   bodyEntry,
@@ -118,6 +119,19 @@ describe("a scenario body's page once its system is read again", () => {
     mockedIpc.getSystemDetails.mockResolvedValue([read(TARKIN + 1)]);
     await loadGameData();
     expect(stack()).toEqual([ROOT, page]);
+    await until(() => expect(stack()).toEqual([ROOT]));
+  });
+
+  it("closes once a load leaves the install without its system's initializer", async () => {
+    mockedIpc.getSystemDetails.mockResolvedValue([]);
+    await loadGameData();
+    expect(stack()).toEqual([ROOT, page]);
+    await until(() => expect(stack()).toEqual([ROOT]));
+  });
+
+  it("closes once the game data is unloaded", async () => {
+    mockedIpc.getSystemDetails.mockResolvedValue([]);
+    await useGameDataStore.getState().unload();
     await until(() => expect(stack()).toEqual([ROOT]));
   });
 });

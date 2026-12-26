@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { AmbientObjectView } from "../../generated/AmbientObjectView";
 import {
+  AMBIENT_OBJECTS_NEED_GAME_DATA,
   ambientObjectEntries,
   ambientObjectGroup,
   ambientObjectsUnread,
@@ -19,13 +20,13 @@ import {
   type AmbientObjectAddPrompt,
 } from "../../store/ambientObjectAdd";
 import { useSystemNames } from "../../store/browserRows";
+import { hasGameData, useGameDataStore } from "../../store/gameDataStore";
 import { useT, useTextMemo } from "../../store/languageStore";
-import { requestRegistry } from "../../store/registryReads";
+import { requestRegistry, useRegistry } from "../../store/registryReads";
 import { useSystemGeometry } from "../../store/systemGeometry";
 import { GameText } from "../GameText";
 import { Icon } from "../parts";
 import { ReadLine } from "../ReadLine";
-import { useAmbientObjectViews } from "../useAmbientObjectViews";
 import { PlaceDialog } from "./PlaceDialog";
 import { PortraitList } from "./PortraitList";
 
@@ -97,7 +98,8 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
   const cancel = useAmbientObjectAddStore((s) => s.cancel);
   const add = useAmbientObjectAddStore((s) => s.add);
   const last = useAmbientObjectAddStore((s) => s.last);
-  const { read, problem } = useAmbientObjectViews();
+  const ready = useGameDataStore(hasGameData);
+  const read = useRegistry("ambientObjects");
   const views = valueOf(read);
   const { frame } = useSystemGeometry(prompt.system);
   const [systemName] = useSystemNames([prompt.system]);
@@ -107,8 +109,17 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const visible = useMemo(() => matchingAmbientObjects(entries, query), [entries, query]);
-  const wanted = picked ?? last;
-  const found = visible.find((v) => v.key === wanted) ?? visible[0] ?? null;
+  const opening = visible.find((v) => v.key === last) ?? visible[0] ?? null;
+  const found = picked === null ? opening : (visible.find((v) => v.key === picked) ?? null);
+  const shown = found?.key ?? null;
+  // What the dialog opened on is a pick from then on: a reload that loses it picks no other.
+  if (picked === null && shown !== null) setPicked(shown);
+
+  const search = (typed: string) => {
+    setQuery(typed);
+    const matches = matchingAmbientObjects(entries, typed);
+    if (!matches.some((v) => v.key === shown)) setPicked(matches[0]?.key ?? null);
+  };
   const confirm = () => {
     if (found !== null) void add(found.key);
   };
@@ -123,10 +134,10 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
       onCancel={cancel}
       onConfirm={confirm}
     >
-      {problem !== null ? (
+      {!ready ? (
         <div className="field">
           <span>{t("overlays.ambient.type")}</span>
-          <output className="muted">{problem}</output>
+          <output className="muted">{t(AMBIENT_OBJECTS_NEED_GAME_DATA)}</output>
         </div>
       ) : read.kind === "failed" ? (
         <div className="field">
@@ -173,12 +184,16 @@ function AddAmbientObjectForm({ prompt }: { prompt: AmbientObjectAddPrompt }) {
             listLabel={t("overlays.ambient.list")}
             noMatch={t(NO_AMBIENT_OBJECT_MATCHES)}
             query={query}
-            onQuery={setQuery}
+            onQuery={search}
             onSelect={(view) => setPicked(view.key)}
             onConfirm={confirm}
           />
           {found === null ? (
-            <div className="muted">{t(NO_AMBIENT_OBJECT_MATCHES)}</div>
+            <div className="muted">
+              {t(
+                visible.length === 0 ? NO_AMBIENT_OBJECT_MATCHES : "overlays.ambient.none_selected",
+              )}
+            </div>
           ) : (
             <AmbientObjectPreview view={found} keyed={shared.has(found.key)} />
           )}

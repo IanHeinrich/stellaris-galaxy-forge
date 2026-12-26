@@ -67,4 +67,22 @@ describe("typeChoices", () => {
     );
     expect(sphere?.label).toMatch(/^Dyson Sphere.* — Stage 3 of 3: /);
   });
+
+  it("numbers a stage without a name of its own once, by its place", () => {
+    const named = new Map([...NAMES].filter(([key]) => key !== "dyson_sphere_1"));
+    const labels = (names: ReadonlyMap<string, string>) =>
+      typeChoices(KINDS, "dyson_sphere_2", TYPES, names).map((choice) => choice.label);
+    expect(labels(new Map())).toEqual([
+      "Dyson Sphere — Stage 1 of 3",
+      "Dyson Sphere — Stage 2 of 3",
+      "Dyson Sphere — Stage 3 of 3: Finished",
+      "Dyson Swarm — Stage 1 of 3",
+      "Dyson Swarm — Stage 2 of 3",
+      "Dyson Swarm — Stage 3 of 3: Finished",
+    ]);
+    expect(labels(named).slice(0, 2)).toEqual([
+      "Dyson Sphere: Initial — Stage 1 of 3: Site",
+      "Dyson Sphere: Initial — Stage 2 of 3",
+    ]);
+  });
 });

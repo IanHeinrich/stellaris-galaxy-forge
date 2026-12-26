@@ -17,6 +17,9 @@ export function valueOf<T>(read: Read<T>): T | null {
   return read.kind === "ready" ? read.value : null;
 }
 
+/** Looks up the first entry of a list that passes `is`. */
+export type Find<T> = (is: (entry: T) => boolean) => T | undefined;
+
 /** Two reads shown as one: failed where either did, and here once both are. */
 export function bothRead<A, B>(a: Read<A>, b: Read<B>): Read<[A, B]> {
   if (a.kind === "failed") return a;

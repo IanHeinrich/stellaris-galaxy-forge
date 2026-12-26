@@ -269,7 +269,6 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
   const setQuery = useSpecialPickerStore((s) => s.setQuery);
   const group = useSpecialPickerStore((s) => s.group);
   const setGroup = useSpecialPickerStore((s) => s.setGroup);
-  const highlighted = useSpecialPickerStore((s) => s.highlighted);
   const highlight = useSpecialPickerStore((s) => s.highlight);
   const pinnedKeys = useSpecialPickerStore((s) => s.pinned);
   const togglePin = useSpecialPickerStore((s) => s.togglePin);
@@ -291,11 +290,12 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
   const byKey = useMemo(() => new Map(visible.map((p) => [specialKey(p), p])), [visible]);
   const keys = useMemo(() => visible.map(specialKey), [visible]);
   const entry = useHighlightedSpecial(visible);
+  const lit = entry === null ? null : specialKey(entry);
   const cluster = entry?.kind === "cluster" ? entry.pick.cluster : null;
   const join = useSpecialPickerStore((s) => s.join);
   const added = useSpecialAdded(entry, roll, at, refusal?.reason ?? null);
   const { area } = useNewSystemPreview(added, join, at, anchor, perUnit);
-  const pinnedNow = highlighted !== null && pinnedKeys.includes(highlighted);
+  const pinnedNow = lit !== null && pinnedKeys.includes(lit);
   const blocked = cluster ? clusterRefusal(roll) : (refusal?.reason ?? null);
   const canPlace = entry !== null && blocked === null;
   const spot = `${at.x.toFixed(2)}, ${at.y.toFixed(2)}`;
@@ -338,7 +338,7 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
           />
         )
       }
-      highlighted={highlighted}
+      highlighted={lit}
       onHighlight={highlight}
       onChoose={choose}
       onPin={togglePin}
@@ -359,10 +359,10 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
           <button
             type="button"
             className={`sp-pin-button${pinnedNow ? " on" : ""}`}
-            disabled={highlighted === null}
+            disabled={lit === null}
             title="Ctrl+D"
             onClick={() => {
-              if (highlighted !== null) togglePin(highlighted);
+              if (lit !== null) togglePin(lit);
             }}
           >
             {t(

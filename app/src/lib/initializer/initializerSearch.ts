@@ -141,6 +141,12 @@ function matches(entry: SearchEntry, term: Term): boolean {
   return entry.planets === term.count;
 }
 
+/** Whether `query` finds `name`, which is all there is to search by. */
+export function findsName(name: string, query: string): boolean {
+  const text = name.toLowerCase();
+  return parseTerms(query).every((term) => term.kind === "text" && text.includes(term.text));
+}
+
 /** 0 for a key the query opens, 1 for a key it appears inside, 2 for a hit on any other field. */
 function rank(entry: SearchEntry, terms: readonly Term[]): number {
   let best = 2;

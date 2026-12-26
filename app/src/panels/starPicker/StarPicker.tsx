@@ -83,7 +83,7 @@ const ROLLED: StarOffer = { kind: "rolled" };
  * mod keeps for its scripts, unnamed and by the hundred, show only once their group is picked.
  */
 function useStarBrowse(offer: StarOffer) {
-  const { query, group } = useStarPickerStore();
+  const { query, group, highlighted } = useStarPickerStore();
   const rolledRead = useRegistry("rolledStarClasses", offer.kind === "rolled");
   const rolled = valueOf(rolledRead);
   const rolledKeys = useMemo(() => rolled?.map((c) => c.key) ?? NO_KEYS, [rolled]);
@@ -104,10 +104,14 @@ function useStarBrowse(offer: StarOffer) {
       inGroup(row) &&
       (row.label.toLowerCase().includes(needle) || row.key.toLowerCase().includes(needle)),
   );
+  const byKey = new Map(shown.map((row) => [row.key, row]));
   return {
+    offer,
     groups: [...groups.values()],
     total: every.filter((row) => !isInternal(row.view)).length,
-    byKey: new Map(shown.map((row) => [row.key, row])),
+    byKey,
+    /** The highlighted row, which every action is for; undefined while the list doesn't show it. */
+    row: highlighted === null ? undefined : byKey.get(highlighted),
     read: offer.kind === "rolled" ? rolledRead : ready(null),
   };
 }
@@ -144,7 +148,7 @@ function StarBrowser({
   foot: ReactNode;
 }) {
   const t = useT();
-  const { query, group, highlighted, setQuery, setGroup, highlight, close } = useStarPickerStore();
+  const { query, group, setQuery, setGroup, highlight, close } = useStarPickerStore();
   return (
     <BrowseDialog
       label={title}
@@ -180,7 +184,7 @@ function StarBrowser({
           />
         )
       }
-      highlighted={highlighted}
+      highlighted={browse.row?.key ?? null}
       onHighlight={highlight}
       onChoose={onChoose}
       detail={detail}
@@ -219,7 +223,7 @@ function StarDetail({ row }: { row: StarRow | undefined }) {
 
 /** Picks one star: `onPick` takes its key, unless `blocked` says why it can't, and the picker closes. */
 function OneStar({
-  offer,
+  browse,
   title,
   action,
   beside,
@@ -227,7 +231,7 @@ function OneStar({
   summary,
   onPick,
 }: {
-  offer: StarOffer;
+  browse: ReturnType<typeof useStarBrowse>;
   title: string;
   /** The button that picks the highlighted star. */
   action: string;
@@ -237,10 +241,8 @@ function OneStar({
   summary?: string;
   onPick: (star: string) => void;
 }) {
-  const highlighted = useStarPickerStore((s) => s.highlighted);
   const close = useStarPickerStore((s) => s.close);
-  const browse = useStarBrowse(offer);
-  const row = highlighted === null ? undefined : browse.byKey.get(highlighted);
+  const { offer, row } = browse;
   const choose = () => {
     if (row === undefined || blocked !== null) return;
     close();
@@ -276,7 +278,6 @@ function OneStar({
 /** Ticks the stars a shape's mix rolls among, each as it is pressed. */
 function MixStars() {
   const t = useT();
-  const highlighted = useStarPickerStore((s) => s.highlighted);
   const close = useStarPickerStore((s) => s.close);
   const stars = useToolStore((s) => s.pendingShape?.stars ?? s.shapeMemory.stars);
   const setShapeStars = useToolStore((s) => s.setShapeStars);
@@ -303,9 +304,8 @@ function MixStars() {
         </label>
       )}
       onChoose={() => {
-        if (highlighted !== null && browse.byKey.has(highlighted)) {
-          tick([highlighted], !ticked.includes(highlighted));
-        }
+        const { row } = browse;
+        if (row !== undefined) tick([row.key], !ticked.includes(row.key));
       }}
       foot={
         <>
@@ -334,16 +334,17 @@ function AddedStar({ picking }: { picking: Extract<StarPicking, { kind: "add" }>
   const t = useT();
   const { at, anchor, perUnit = NO_EXTENT } = picking;
   const { x, y } = at;
-  const highlighted = useStarPickerStore((s) => s.highlighted);
+  const browse = useStarBrowse(ROLLED);
+  const star = browse.row?.key ?? null;
   const refused = useAddSystemPreview(x, y)?.reason ?? null;
   const added = useMemo(
-    (): NewSystems => ({ places: [{ x, y, star_class: highlighted, refused }], lanes: [] }),
-    [x, y, highlighted, refused],
+    (): NewSystems => ({ places: [{ x, y, star_class: star, refused }], lanes: [] }),
+    [x, y, star, refused],
   );
   const { area } = useNewSystemPreview(added, false, at, anchor, perUnit);
   return (
     <OneStar
-      offer={ROLLED}
+      browse={browse}
       title={t("fields.star_picker.title_add")}
       action={t("fields.star_picker.place")}
       beside={area}
@@ -351,14 +352,26 @@ function AddedStar({ picking }: { picking: Extract<StarPicking, { kind: "add" }>
       summary={t("fields.special_picker.new_system_at", {
         spot: `${x.toFixed(2)}, ${y.toFixed(2)}`,
       })}
-      onPick={(star) => void addRandomSystemAt(x, y, star)}
+      onPick={(picked) => void addRandomSystemAt(x, y, picked)}
+    />
+  );
+}
+
+/** Picks one star of those `picking` offers, for the field or menu that opened the picker. */
+function PickedStar({ picking }: { picking: Extract<StarPicking, { kind: "one" }> }) {
+  const t = useT();
+  return (
+    <OneStar
+      browse={useStarBrowse(picking.offer)}
+      title={t("fields.star_picker.title_one")}
+      action={t("fields.star_picker.use")}
+      onPick={picking.onPick}
     />
   );
 }
 
 /** The star picker, over the map: what More stars… opens, wherever the app offers a star. */
 export function StarPicker() {
-  const t = useT();
   const picking = useStarPickerStore((s) => s.picking);
   switch (picking?.kind) {
     case undefined:
@@ -368,13 +381,6 @@ export function StarPicker() {
     case "add":
       return <AddedStar picking={picking} />;
     case "one":
-      return (
-        <OneStar
-          offer={picking.offer}
-          title={t("fields.star_picker.title_one")}
-          action={t("fields.star_picker.use")}
-          onPick={picking.onPick}
-        />
-      );
+      return <PickedStar picking={picking} />;
   }
 }

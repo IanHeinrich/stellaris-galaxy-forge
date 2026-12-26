@@ -5,12 +5,14 @@ import { useT } from "../../../../../store/languageStore";
 
 /**
  * Why a field picking from the list `read` can't be used: `needsGameData` without any, `reading`
- * while the list is on its way, or why it couldn't be read. Undefined once it is here.
+ * while the list is on its way, or why it couldn't be read. Undefined once it is here, and where
+ * the list can't be had but the body has a choice of its own to take off, as `clearable` says.
  */
 export function useUnread(
   read: Read<unknown>,
   needsGameData: MessageKey,
   reading: MessageKey,
+  clearable: boolean,
 ): string | undefined {
   const t = useT();
   const ready = useGameDataStore(hasGameData);
@@ -18,8 +20,9 @@ export function useUnread(
     case "ready":
       return undefined;
     case "failed":
-      return t("common.read.failed", { message: read.message });
+      return clearable ? undefined : t("common.read.failed", { message: read.message });
     case "waiting":
-      return t(ready ? reading : needsGameData);
+      if (ready) return t(reading);
+      return clearable ? undefined : t(needsGameData);
   }
 }

@@ -72,7 +72,8 @@ export const useAmbientObjectAddStore = create<AmbientObjectAddState>((set, get)
     const [id] = added.ambient_objects;
     set({ last: kind });
     useMapChromeStore.getState().showSceneLayer("megastructures");
-    const name = ambientObjectName(kind, valueOf(useGameDataStore.getState().ambientObjects));
+    const views = valueOf(useGameDataStore.getState().ambientObjects);
+    const name = ambientObjectName(kind, views?.get(kind));
     useInspectorStore.getState().openFromMap(ambientObjectEntry(system, id, name));
     return true;
   },

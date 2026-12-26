@@ -11,6 +11,7 @@ import { useDetailsStore } from "./detailsStore";
 import { applyOp } from "./editorEdits";
 import { useFileSessionStore } from "./fileSessionStore";
 import { hasGameData, useGameDataStore } from "./gameDataStore";
+import { namesRead } from "./gameDataStore.names";
 
 /**
  * The types megastructure `id`, now of type `kind`, may change to, its own included; empty until
@@ -49,6 +50,29 @@ export interface TypeField {
   choices: TypeChoice[];
 }
 
+const NO_NAMES: ReadonlyMap<string, string> = new Map();
+
+/**
+ * The names of `kinds`, asked for; none until all of them have been read, as some alone would word
+ * one megastructure two ways. Read again, they stay until the new ones are here.
+ */
+function useNamesOfAll(kinds: readonly string[]): ReadonlyMap<string, string> {
+  const names = useGameDataStore((s) => s.names);
+  const loaded = useGameDataStore((s) => `${s.status}/${s.version}`);
+  const [read, setRead] = useState<string | null>(null);
+  const list = kinds.join("|");
+  useEffect(() => {
+    if (list === "") return;
+    const asked = list.split("|");
+    // A kind the game data has no name for changes nothing in `names`.
+    void useGameDataStore
+      .getState()
+      .fetchNames(asked)
+      .then(() => setRead((before) => (namesRead(asked) ? list : before)));
+  }, [list, loaded]);
+  return read === list || namesRead(kinds) ? names : NO_NAMES;
+}
+
 /** The type megastructure `id` has, as its system's details read it; undefined until read. */
 function useMegastructureKind(id: number): string | undefined {
   return useDetailsStore((s) => {
@@ -66,10 +90,10 @@ function useMegastructureKind(id: number): string | undefined {
  */
 export function useMegastructureTypeField(id: number): TypeField | null {
   const kind = useMegastructureKind(id);
-  const names = useGameDataStore((s) => s.names);
   const types = useGameDataStore((s) => s.megastructureTypes);
   const editable = useFileSessionStore((s) => documentCapabilities(s).remove_megastructures);
   const kinds = useMegastructureTypeChoices(id, editable ? kind : undefined);
+  const names = useNamesOfAll(kinds);
   if (!editable || kind === undefined || kinds.length < 2) return null;
   return { kind, choices: typeChoices(kinds, kind, types, names) };
 }

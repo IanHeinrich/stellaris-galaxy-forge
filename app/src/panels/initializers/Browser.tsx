@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { currentKeys } from "../../lib/initializer/initializerBrowser";
 import { initializerCounts } from "../../lib/initializer/initializerLabels";
+import { findsName } from "../../lib/initializer/initializerSearch";
 import { valueOf } from "../../lib/read";
 import { useSystemNames } from "../../store/browserRows";
 import { useGalaxyStore } from "../../store/galaxyStore";
@@ -8,7 +9,6 @@ import { useT } from "../../store/languageStore";
 import {
   RANDOM_KEY,
   useBrowserGroups,
-  useHighlightedEntry,
   useInitializerBrowserStore,
   useVisibleEntries,
 } from "../../store/initializerBrowserStore";
@@ -52,10 +52,10 @@ function Browsing() {
   );
   const entries = useVisibleEntries(tree);
   const byKey = useMemo(() => new Map(entries.map((entry) => [entry.name, entry])), [entries]);
-  const keys = useMemo(() => {
-    const listed = entries.map((entry) => entry.name);
-    return group === null ? [RANDOM_KEY, ...listed] : listed;
-  }, [entries, group]);
+  const listed = useMemo(() => entries.map((entry) => entry.name), [entries]);
+  const keys = useMemo(() => (group === null ? [RANDOM_KEY, ...listed] : listed), [listed, group]);
+  // Random is listed whatever is typed, and picking it takes a system's initializer away.
+  const found = findsName(t("fields.initializers.random"), query) ? keys : listed;
   const lit = shownHighlight(keys, highlighted, read.kind !== "ready");
   const pinnedNow = lit !== null && pinnedKeys.includes(lit);
   const isDefault = lit !== null && lit === (defaultKey ?? RANDOM_KEY);
@@ -66,7 +66,7 @@ function Browsing() {
     [systems],
   );
   const current = useMemo(() => currentKeys(targets, systems), [targets, systems]);
-  const entry = useHighlightedEntry();
+  const entry = (lit === null ? undefined : byKey.get(lit)) ?? null;
 
   const pin = (key: string) => {
     if (key !== RANDOM_KEY) togglePin(key);
@@ -102,6 +102,7 @@ function Browsing() {
         onSelect: setGroup,
       }}
       keys={keys}
+      found={found}
       rows={{
         label: t("fields.initializers.list"),
         idPrefix: "ib-row-",
@@ -123,7 +124,7 @@ function Browsing() {
           />
         )
       }
-      highlighted={highlighted}
+      highlighted={lit}
       onHighlight={highlight}
       onChoose={(keepOpen) => void assign(keepOpen)}
       onPin={pin}

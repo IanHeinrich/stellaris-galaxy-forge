@@ -12,7 +12,7 @@ import { mockedIpc } from "../../../../../test/ipc";
 import { PickerField } from "../../../../EditField";
 import { land, open, resetStores } from "../../../inspectorFixture";
 import { STAR, WORLD, armStarClasses, landPage, render, stars } from "../bodyPageFixture";
-import { ready, failed } from "../../../../../lib/read";
+import { ready, failed, WAITING } from "../../../../../lib/read";
 
 bindStores();
 
@@ -86,6 +86,36 @@ describe("a body's landscape", () => {
       );
     }
   });
+
+  it.each([
+    ["Landscape", "Junkheap", ["", "pc_junkheap"]],
+    ["Model", "Wreck", ["", "wreck_entity"]],
+  ])(
+    "keeps the %s on show while its list is read again, and offers none of the old one",
+    async (label, name, offered) => {
+      const models = ready([
+        { entity: "wreck_entity", label: "Wreck", classes: [] },
+        { entity: "from_a_mod_entity", label: "Moon", classes: [] },
+      ]);
+      await arm({ landscape: "pc_junkheap", entity_name: "wreck_entity" });
+      useGameDataStore.setState({ planetModels: models });
+      const drawn = () => {
+        drawnBy(() => render(WORLD));
+        return drawnField(PickerField, label);
+      };
+      expect(drawn()).toMatchObject({ current: { label: name }, disabledReason: undefined });
+
+      useGameDataStore.setState({
+        planetLandscapes: WAITING,
+        planetModels: WAITING,
+        heldLists: { planetLandscapes: ready(LANDSCAPES), planetModels: models },
+      });
+      const { current, items, disabledReason } = drawn();
+      expect(current.label).toBe(name);
+      expect(items.map((item) => item.key)).toEqual(offered);
+      expect(disabledReason).toMatch(/^Reading/);
+    },
+  );
 
   it("shows the landscape a planet has, and the class's own takes it off", async () => {
     await arm({ landscape: "pc_junkheap" });

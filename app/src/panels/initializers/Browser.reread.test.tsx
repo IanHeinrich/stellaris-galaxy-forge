@@ -17,6 +17,7 @@ import { drawnBrowseKeys, drawnBy, drawnButton, lastDrawn } from "../../test/dra
 import { hookHost } from "../../test/hookHost";
 import { mockedIpc } from "../../test/ipc";
 import { stubPrefs } from "../../test/prefs";
+import { until } from "../../test/wait";
 import { ready, WAITING } from "../../lib/read";
 import { ListBox } from "../browseDialog/ListBox";
 import { InitializerBrowser } from "./Browser";
@@ -56,6 +57,14 @@ function opened() {
 function choice(): { row: unknown; assign: boolean } {
   const { highlighted } = lastDrawn(({ type }) => type === ListBox, "the list");
   return { row: highlighted, assign: drawnButton("Assign").disabled !== true };
+}
+
+/** The initializer the op sent writes. */
+async function sentInitializer(): Promise<string | null> {
+  await until(() => expect(mockedIpc.applyOp).toHaveBeenCalledOnce());
+  const [op] = mockedIpc.applyOp.mock.calls[0];
+  if (op.type !== "SetInitializer") throw new Error(op.type);
+  return op.initializer;
 }
 
 function press(key: string): void {
@@ -121,10 +130,51 @@ describe("the initializers read again with the browser open", () => {
 });
 
 describe("the highlight as the player searches", () => {
-  it("goes to the first row found when the search leaves its row out", () => {
+  it("goes to the first initializer found when the search leaves its row out", async () => {
     const { draw } = opened();
     browser().setQuery("empire_init");
     draw();
+    expect(choice()).toEqual({ row: HOME.name, assign: true });
+    press("Enter");
+    expect(await sentInitializer()).toBe(HOME.name);
+  });
+
+  it("leaves Random for the first initializer found, or for nothing", () => {
+    browser().highlight(RANDOM_KEY);
+    const { draw } = opened();
     expect(choice()).toEqual({ row: RANDOM_KEY, assign: true });
+    browser().setQuery("sol");
+    draw();
+    expect(choice()).toEqual({ row: SOL.name, assign: true });
+
+    browser().highlight(RANDOM_KEY);
+    browser().setQuery("no such name");
+    draw();
+    expect(choice()).toEqual({ row: null, assign: false });
+    expect(lastDrawn(({ type }) => type === ListBox, "the list").keys).toEqual([RANDOM_KEY]);
+    press("Enter");
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+  });
+
+  it("goes to Random only for its own name", () => {
+    const { draw } = opened();
+    browser().setQuery(" Rand");
+    draw();
+    expect(choice()).toEqual({ row: RANDOM_KEY, assign: true });
+  });
+
+  it("lists a highlighted row the first few hundred leave out", async () => {
+    const many = Array.from({ length: 400 }, (_, i) => initializerView({ name: `sys_${i}` }));
+    useGameDataStore.setState({ initializers: ready(many) });
+    browser().highlight("sys_350");
+    const { draw } = opened();
+    browser().setQuery("sys");
+    draw();
+    const { keys, more } = lastDrawn(({ type }) => type === ListBox, "the list");
+    expect((keys as string[]).slice(-2)).toEqual(["sys_298", "sys_350"]);
+    expect(more).toBe(100);
+    expect(choice()).toEqual({ row: "sys_350", assign: true });
+    press("Enter");
+    expect(await sentInitializer()).toBe("sys_350");
   });
 });

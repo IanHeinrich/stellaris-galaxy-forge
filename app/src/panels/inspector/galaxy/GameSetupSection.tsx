@@ -8,7 +8,7 @@ import { useFeZoneFitStore } from "../../../store/feZoneEdits";
 import { hasGameData, useGameDataStore } from "../../../store/gameDataStore";
 import { updateEmpireCounts } from "../../../store/headerEdits";
 import { useT } from "../../../store/languageStore";
-import { requestRegistry, useShownRegistry } from "../../../store/registryReads";
+import { requestRegistry, useRegistry } from "../../../store/registryReads";
 import { ReadLine } from "../../ReadLine";
 import { Section } from "../parts";
 import {
@@ -47,7 +47,7 @@ function SetupRow({ view }: { view: SetupView }) {
 function ShapesRow({ header }: { header: readonly HeaderField[] }) {
   const t = useT();
   const ready = useGameDataStore(hasGameData);
-  const read = useShownRegistry("galaxyShapes");
+  const read = useRegistry("galaxyShapes");
   const shapes = valueOf(read);
   const choices = shapeChoices(header, shapes);
   return (

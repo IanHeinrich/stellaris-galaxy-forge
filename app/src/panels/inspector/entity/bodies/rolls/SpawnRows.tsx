@@ -81,7 +81,7 @@ function ModelRow({ entity }: { entity: string }) {
   const models = valueOf(useShownRegistry("planetModels"));
   return (
     <HintedRow label={t("entity.model.label")} hint={<span className="mono">{entity}</span>}>
-      {modelLabel(models ?? [], entity)}
+      {modelLabel(models, entity)}
     </HintedRow>
   );
 }

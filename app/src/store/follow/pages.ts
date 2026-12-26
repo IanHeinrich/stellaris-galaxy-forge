@@ -221,14 +221,16 @@ export function followStaleDetails(): void {
 }
 
 // A wormhole's page and a scenario body's are drawn from their system's details, so each closes
-// once a fresh read of them no longer lists it: after the undo of an added pair, or a load of game
-// data that gives the system other bodies.
+// once a fresh read of them no longer lists it: after the undo of an added pair, or a change of the
+// game data that gives the system other bodies, or none.
 export function followListedPages(): void {
   useDetailsStore.subscribe((state, previous) => {
     if (state.details === previous.details) return;
     const gone = (list: "wormholes" | "planets") => (ref: { system: number; id: number }) => {
-      const listed = ({ details }: typeof state) =>
-        details.get(ref.system)?.[list].some(({ id }) => id === ref.id);
+      const listed = ({ details, missing }: typeof state) =>
+        missing.has(ref.system)
+          ? false
+          : details.get(ref.system)?.[list].some(({ id }) => id === ref.id);
       return listed(previous) === true && listed(state) === false;
     };
     // A save's planet can have moved, and its own read says when it is gone.

@@ -23,6 +23,13 @@ function unnamedNow(): Set<string> {
   return unnamed.keys;
 }
 
+/** Whether the game data has named each of `keys`, or has said that it names no such thing. */
+export function namesRead(keys: readonly string[]): boolean {
+  const { names } = useGameDataStore.getState();
+  const none = unnamedNow();
+  return keys.every((key) => names.has(key) || none.has(key));
+}
+
 /** The names the game data before this one gave, shown until this one's are here. */
 let staleNames = new Set<string>();
 /** The templates resolved so far by their `templateKey`, to resolve them again. */

@@ -17,7 +17,7 @@ vi.mock("../useTextureUrl", () => ({
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import { bindStores } from "../../store/bindStores";
-import { holdPage } from "../../store/pages/pageFixture";
+import { holdPage, readPage } from "../../store/pages/pageFixture";
 import { usePageStore } from "../../store/pages/pageStore";
 import {
   openPlanet,
@@ -26,6 +26,8 @@ import {
   type Entry,
 } from "../../store/inspectorStore";
 import { armSession, resetStores } from "../../store/storeFixture";
+import { detail } from "../../test/builders";
+import { mockedIpc } from "../../test/ipc";
 import { inSystem, openWith } from "../../test/session";
 import { Breadcrumb, Inspector } from "./Inspector";
 
@@ -109,6 +111,19 @@ describe("a page's heading", () => {
 });
 
 describe("the page of a planet no system lists", () => {
+  it("says so where the planet is gone", async () => {
+    await openWith(OPEN_RESULT);
+    const why = { kind: "not_found", message: detail("planet #141 not found") };
+    mockedIpc.getPlanetPage.mockRejectedValue(why);
+    mockedIpc.getEntity.mockRejectedValue(why);
+    openPlanet(141, "Pebble");
+    await readPage("view", { addr: { kind: "planet", id: 141 }, path: [] });
+
+    const html = renderToStaticMarkup(<Inspector />);
+    expect(html).toContain('<span class="here">Pebble</span>');
+    expect(html).toContain("planet #141 not found");
+  });
+
   it("is drawn from its own read, with no system to open", async () => {
     await openWith(OPEN_RESULT);
     const page = planetPage({ id: 141, system: null });

@@ -369,8 +369,8 @@ export function forgetPlanetOpens(): void {
 /**
  * Drills onto save planet `id` from a link that knows only its id. A planet that no fresh read
  * places yet opens once its page is read, on the system the page names, or on `NULL_ID` where it
- * names none or couldn't be read, to say why. It doesn't open for a planet that is gone, or once
- * another page or another such link was opened meanwhile.
+ * names none or couldn't be read, to say why. It doesn't open once another page or another such link
+ * was opened meanwhile.
  */
 export function openPlanet(id: number, label: string): void {
   const mine = planetOpens.next();
@@ -387,7 +387,6 @@ export function openPlanet(id: number, label: string): void {
     if (!planetOpens.is(mine)) return stop();
     if (page?.at.kind !== "fresh" && page?.at.kind !== "refused") return request("planet", id);
     stop();
-    if (page.at.kind === "refused" && page.at.gone) return;
     const system = page.answer?.value.system ?? NULL_ID;
     const { stack, open } = useInspectorStore.getState();
     if (stack[stack.length - 1] === top) open(bodyEntry(system, id, label));

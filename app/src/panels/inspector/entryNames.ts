@@ -39,7 +39,7 @@ export function useEntryName(): (entry: Entry) => string {
   const countries = useGalaxyStore((s) => s.countries);
   const systemName = useGalaxyStore((s) => s.systemName);
   const names = useGameDataStore((s) => s.names);
-  const objects = useShownRegistry("ambientObjects", false);
+  const findObject = valueOf(useShownRegistry("ambientObjects", false));
   const selectedBodies = useSceneStore((s) => s.bodySelection?.ids.length ?? 0);
 
   function nameNow(ref: EntityRef): string | undefined {
@@ -90,7 +90,8 @@ export function useEntryName(): (entry: Entry) => string {
       }
       case "ambient_object": {
         const object = placedAmbientObject(details.get(ref.system), ref.id);
-        return object && ambientObjectName(object.kind, valueOf(objects));
+        const view = object && findObject?.(({ key }) => key === object.kind);
+        return object && ambientObjectName(object.kind, view);
       }
       // The rest are named by what opened them, or, at the root, by the selection.
       case "galaxy":

@@ -4,6 +4,7 @@
  */
 import type { PlanetModelChoice } from "../../generated/PlanetModelChoice";
 import { t, type MessageKey } from "../i18n";
+import type { Find } from "../read";
 import type { GroupedRow } from "./picker";
 
 /** The row that takes the planet's own model off, back to its class's. */
@@ -17,9 +18,9 @@ export const MODEL_TITLE: MessageKey = "details.model.title";
 export const MODELS_NEED_GAME_DATA: MessageKey = "details.model.needs_game_data";
 
 /** The label the field shows for `current`: its model's, its key where no model matches, or Default. */
-export function modelLabel(models: readonly PlanetModelChoice[], current: string | null): string {
+export function modelLabel(find: Find<PlanetModelChoice> | null, current: string | null): string {
   if (current === null) return t(DEFAULT_MODEL_LABEL);
-  return models.find((m) => m.entity === current)?.label ?? current;
+  return find?.((m) => m.entity === current)?.label ?? current;
 }
 
 /**

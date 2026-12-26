@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { InitializerView } from "../../../../../generated/InitializerView";
 import {
   initializerNameKeys,
@@ -78,15 +78,11 @@ export function InitializerSpawn({ name }: { name: string }) {
   const t = useT();
   const [query, setQuery] = useState("");
   const read = useShownRegistry("initializers");
-  const initializers = valueOf(read);
   const classes = useGameDataStore((s) => s.planetClasses);
   const deposits = useGameDataStore((s) => s.deposits);
   const icons = useDetailsStore((s) => s.resourceIcons);
 
-  const entry = useMemo(
-    () => initializers?.find((e) => e.name === name) ?? null,
-    [initializers, name],
-  );
+  const entry = valueOf(read)?.((e) => e.name === name) ?? null;
   const rows = useTextMemo(
     () => (entry === null ? [] : initializerRows(entry, classes, deposits, icons)),
     [entry, classes, deposits, icons],

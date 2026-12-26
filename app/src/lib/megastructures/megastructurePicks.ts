@@ -5,7 +5,13 @@
  */
 import type { MegastructureView } from "../../generated/MegastructureView";
 import type { RingStage } from "../../generated/RingStage";
-import { cleanName, isRuin, megastructureLabel, megastructureName } from "./megastructureLabels";
+import {
+  cleanName,
+  isRuin,
+  megastructureLabel,
+  megastructureName,
+  megastructureParts,
+} from "./megastructureLabels";
 import { modelThumbKey } from "./structures";
 import { FINISHED, RING_WORLD_LABEL, RING_WORLD_SUMMARY } from "./megastructureCopy";
 import { t } from "../i18n";
@@ -70,6 +76,8 @@ export interface MegastructureStage {
   variant: string;
   /** Whether `short` is the Finished stand-in, the stage's name being the megastructure's. */
   finishedShort?: boolean;
+  /** Whether `short` is only its place, as `Stage 2`: its name says no more than the megastructure's. */
+  numberedShort?: boolean;
   /** The tile that adds a ring world whole, with each quadrant at its own stage. */
   ring?: boolean;
 }
@@ -196,6 +204,8 @@ export function megastructureEntries(
 ): MegastructureEntry[] {
   const named = (key: string) => cleanName(names.get(key) ?? "") !== "";
   const nameOf = (key: string) => megastructureName(key, names);
+  /** What the words of `key` call it, its stage number and state left out. */
+  const keyName = (key: string) => megastructureParts(key, types).name;
   const variantOf = (key: string) => types.get(key)!.variant;
   const fitting = [...types.values()].filter((type) => fits.has(type.key));
   const families = new Map<
@@ -242,11 +252,17 @@ export function megastructureEntries(
     return rows.map((row): MegastructureChain => {
       const working = row.keys.filter((k) => !isVariant(types.get(k)!)).length;
       const finishedAt = new Set<number>();
+      const numberedAt = new Set<number>();
       const shorts = row.keys.map((k, i) => {
-        const short = shortName(nameOf(k), label);
+        const short = named(k)
+          ? shortName(nameOf(k), label)
+          : shortName(keyName(k), keyName(rows[0].keys[rows[0].keys.length - 1]));
         if (short !== "") return short;
         if (isVariant(types.get(k)!)) return variantWords(variantOf(k));
-        if (i < row.keys.length - 1) return t("megastructures.stage_number", { n: i + 1 });
+        if (i < row.keys.length - 1) {
+          numberedAt.add(i);
+          return t("megastructures.stage_number", { n: i + 1 });
+        }
         finishedAt.add(i);
         return t(FINISHED);
       });
@@ -264,6 +280,7 @@ export function megastructureEntries(
           index: i + 1,
           count: row.keys.length,
           ...(finishedAt.has(i) ? { finishedShort: true } : {}),
+          ...(numberedAt.has(i) ? { numberedShort: true } : {}),
           refused: refusalOf(fits, k),
           variant: fits.get(k)?.variant ?? k,
         })),

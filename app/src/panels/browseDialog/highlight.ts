@@ -8,13 +8,12 @@ export function shownHighlight<K extends string>(
 }
 
 /**
- * Where a list moves its highlight as it opens or the player narrows it: to the first row when the
- * highlighted one is not listed.
+ * What a list highlights as it opens or the player narrows it to `keys`: the row `highlighted`
+ * where it is among them, else the first, or null for none.
  */
 export function fallbackHighlight<K extends string>(
   keys: readonly K[],
   highlighted: K | null,
 ): K | null {
-  if (keys.length === 0) return null;
-  return highlighted !== null && keys.includes(highlighted) ? null : keys[0];
+  return shownHighlight(keys, highlighted, false) ?? keys[0] ?? null;
 }

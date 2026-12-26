@@ -3,11 +3,12 @@ import { Dialog } from "../Dialog";
 import { GroupTree, type GroupTreeProps } from "./GroupTree";
 import { ListBox, type ListBoxProps } from "./ListBox";
 import "./browse.css";
-import { fallbackHighlight, shownHighlight } from "./highlight";
+import { fallbackHighlight } from "./highlight";
 import type { Rect } from "../../lib/menuAim";
 import { useT } from "../../store/languageStore";
 import { useBeside } from "./useBeside";
 import { useBrowserKeys } from "./useBrowserKeys";
+import { useKeptFocus } from "./useKeptFocus";
 
 /** How many rows are drawn before the list asks for a narrower search. */
 const MAX_ROWS = 300;
@@ -33,12 +34,17 @@ export interface BrowseDialogProps<K extends string> {
   tree: GroupTreeProps;
   /** Every row the search and the group leave, in order; the list draws the first few hundred. */
   keys: readonly K[];
+  /** The rows a search finds, where `keys` lists others beside them: it highlights only these. */
+  found?: readonly K[];
   rows: Pick<ListBoxProps<K>, "label" | "idPrefix" | "rowClassName" | "renderRow">;
   /** Shown in place of the list until its rows are here: what is read, or why it couldn't be. */
   unread?: ReactNode;
-  /** The row picked last, which stays the caller's while the list is read again without it. */
+  /**
+   * The row of `keys` shown highlighted, which every action is for; null for none, as while the
+   * rows are read. The caller keeps the row picked last meanwhile.
+   */
   highlighted: K | null;
-  onHighlight: (key: K) => void;
+  onHighlight: (key: K | null) => void;
   /** Picks the highlighted row, keeping the browser open when asked. */
   onChoose: (keepOpen: boolean) => void;
   /** Ctrl+D pins the highlighted row, in a browser that keeps pins. */
@@ -64,6 +70,7 @@ export function BrowseDialog<K extends string>({
   hint,
   tree,
   keys,
+  found = keys,
   rows,
   unread,
   highlighted,
@@ -76,17 +83,22 @@ export function BrowseDialog<K extends string>({
   const t = useT();
   const inner = useRef<HTMLDivElement>(null);
   const placed = useBeside(beside, inner, onClose);
-  const shown = useMemo(() => keys.slice(0, MAX_ROWS), [keys]);
+  const onFocus = useKeptFocus(inner);
+  // A highlighted row past the first few hundred is drawn after them: a choice is never out of sight.
+  const shown = useMemo(() => {
+    const first = keys.slice(0, MAX_ROWS);
+    return highlighted === null || first.includes(highlighted) ? first : [...first, highlighted];
+  }, [keys, highlighted]);
   const more = keys.length - shown.length;
   const waits = Boolean(unread);
-  const lit = shownHighlight(keys, highlighted, waits);
-  const { search, onKeyDown } = useBrowserKeys({
+  const choose = (keepOpen: boolean) => {
+    if (highlighted !== null) onChoose(keepOpen);
+  };
+  const { search, onKeyDown } = useBrowserKeys<K>({
     keys: shown,
-    highlighted: lit,
+    highlighted,
     onHighlight,
-    onChoose: (keepOpen) => {
-      if (lit !== null) onChoose(keepOpen);
-    },
+    onChoose: choose,
     onPin,
   });
 
@@ -97,9 +109,9 @@ export function BrowseDialog<K extends string>({
   useEffect(() => {
     if (waits || keys.length === 0 || settled.current === asked) return;
     settled.current = asked;
-    const to = fallbackHighlight(keys, highlighted);
-    if (to !== null) onHighlight(to);
-  }, [waits, keys, asked, highlighted, onHighlight]);
+    const to = fallbackHighlight(found, highlighted);
+    if (to !== highlighted) onHighlight(to);
+  }, [waits, keys, found, asked, highlighted, onHighlight]);
 
   return (
     <Dialog
@@ -110,7 +122,7 @@ export function BrowseDialog<K extends string>({
       onClose={onClose}
       onDismiss={beside === undefined ? onClose : undefined}
     >
-      <div ref={inner} className="browse-inner" onKeyDown={onKeyDown}>
+      <div ref={inner} className="browse-inner" onKeyDown={onKeyDown} onFocus={onFocus}>
         <div className="browse-head">
           <button
             type="button"
@@ -142,10 +154,10 @@ export function BrowseDialog<K extends string>({
             <ListBox
               {...rows}
               keys={shown}
-              highlighted={lit}
+              highlighted={highlighted}
               more={more}
               onHighlight={onHighlight}
-              onChoose={() => onChoose(false)}
+              onChoose={() => choose(false)}
             />
           )}
           {detail}

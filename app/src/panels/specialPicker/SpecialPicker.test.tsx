@@ -252,7 +252,10 @@ describe("the Special picker", () => {
     expect(html).toContain("Nothing highlighted.");
     expect(html).not.toContain("New system at");
     expect(drawnButton("Place").disabled).toBe(true);
+    expect(drawnButton("☆ Pin").disabled).toBe(true);
 
+    drawnButton("☆ Pin").onClick();
+    expect(picker().pinned).toEqual([]);
     press("Enter");
     expect(await picker().place()).toBe(false);
     expect(mockedIpc.addSpecialSystem).not.toHaveBeenCalled();

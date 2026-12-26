@@ -93,15 +93,16 @@ export const FINISHED: MessageKey = "megastructures.finished";
 const numbered = (stage: MegastructureStage, chain: MegastructureChain) =>
   chain.kind === "build" && stage.count > 1;
 
-/** `Stage 3 of 4: Maturity`; null for a chain of one, a ruins row or a variant's row. */
+/**
+ * `Stage 3 of 4: Maturity`, or `Stage 3 of 4` for one without a name of its own; null for a chain
+ * of one, a ruins row or a variant's row.
+ */
 export function stageLine(stage: MegastructureStage, chain: MegastructureChain): string | null {
-  return numbered(stage, chain)
-    ? t("megastructures.stage_line", {
-        index: stage.index,
-        count: stage.count,
-        short: stage.short,
-      })
-    : null;
+  if (!numbered(stage, chain)) return null;
+  const { index, count, short } = stage;
+  return stage.numberedShort === true
+    ? t("megastructures.stage_place", { index, count })
+    : t("megastructures.stage_line", { index, count, short });
 }
 
 /**

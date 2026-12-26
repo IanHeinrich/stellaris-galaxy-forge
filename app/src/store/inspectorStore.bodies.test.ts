@@ -212,14 +212,14 @@ describe("a save body's page", () => {
     await until(() => expect(refs()).toEqual([SOL.ref, EARTH.ref]));
   });
 
-  it("stays where it is for such a link to a planet that is gone", async () => {
+  it("opens from such a link to a planet that is gone, and stays open to say so", async () => {
     await openFixtureSave();
     inspector().setRoot(SOL);
-    mockedIpc.getPlanetPage.mockRejectedValueOnce({ kind: "not_found", message: detail("gone") });
+    mockedIpc.getPlanetPage.mockRejectedValue({ kind: "not_found", message: detail("gone") });
 
     openPlanet(1207, "Earth");
     await pagesSettled();
-    expect(refs()).toEqual([SOL.ref]);
+    expect(refs()).toEqual([SOL.ref, { ...EARTH.ref, system: NULL_ID }]);
   });
 
   it("opens the last of two such links, whichever page is read first", async () => {

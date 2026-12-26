@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../store/systemAddEdits", { spy: true });
+vi.mock("../useNewSystemPreview", { spy: true });
 
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
@@ -20,6 +21,7 @@ import { drawnBrowseKeys, drawnButton, drawnBy, lastDrawn } from "../../test/dra
 import { stubPrefs } from "../../test/prefs";
 import { openWith } from "../../test/session";
 import { GroupTree, type GroupTreeProps } from "../browseDialog/GroupTree";
+import { useNewSystemPreview } from "../useNewSystemPreview";
 import { StarPicker } from "./StarPicker";
 import { ready } from "../../lib/read";
 import { mockedIpc } from "../../test/ipc";
@@ -163,6 +165,21 @@ describe("the star picker", () => {
     expect(html()).toContain("New system at -50.00, -20.00");
     drawnButton("Place").onClick();
     expect(addRandomSystemAt).toHaveBeenCalledExactlyOnceWith(-50, -20, "sc_o");
+  });
+
+  it("shows on the map the star the list shows highlighted, and no star for none", async () => {
+    armSession();
+    await openWith(OPEN_RESULT);
+    load();
+    const shown = () => {
+      html();
+      return vi.mocked(useNewSystemPreview).mock.lastCall?.[0]?.places[0].star_class;
+    };
+    picker().open({ kind: "add", at: { x: -50, y: -20 }, anchor: { x: 400, y: 300 } }, "sc_o");
+    expect(shown()).toBe("sc_o");
+    picker().setQuery("nothing like it");
+    expect(shown()).toBeNull();
+    expect(drawnButton("Place").disabled).toBe(true);
   });
 
   it("ticks the mix's stars, and ticks or unticks all it lists", () => {

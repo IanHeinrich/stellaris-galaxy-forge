@@ -26,7 +26,7 @@ import {
 import { addHeaderField, DUPLICATE_KEY_TITLE, HEADER_KEY_NOTES, NAME_HINT } from "./header";
 import { mockedIpc } from "../../../test/ipc";
 import { until } from "../../../test/wait";
-import { ready } from "../../../lib/read";
+import { ready, WAITING } from "../../../lib/read";
 
 /** A header as a scenario writes one: a name, its shapes, and a key the file states twice. */
 const HEADER: HeaderField[] = [
@@ -332,6 +332,19 @@ describe("the shapes row", () => {
     expect(html).not.toContain(t(NO_SHAPES_HINT));
     expect(html).not.toContain('aria-label="supports_shape value"');
     expect(html).not.toContain('aria-label="Remove supports_shape"');
+  });
+
+  it("offers no shape of the old list while the game data's shapes are read again", async () => {
+    await open("scenario");
+    useGameDataStore.setState({
+      status: "ready",
+      galaxyShapes: WAITING,
+      heldLists: { galaxyShapes: ready(SHAPES) },
+    });
+    const html = galaxy();
+    expect(html).toContain(box("elliptical", true));
+    expect(html).toContain(box("ring", true));
+    expect(html).not.toContain("spiral_2 shape");
   });
 
   it("marks a shape the header lists that the game data lacks", async () => {

@@ -453,7 +453,7 @@ function ambientObjects({ src, base, editing, movedObjects }: StructureScene): S
       keptPlate,
       object,
       {
-        name: ambientObjectName(object.kind, src.ambientObjectTypes),
+        name: ambientObjectName(object.kind, view),
         named: true,
         on: null,
         resources: NOTHING,
