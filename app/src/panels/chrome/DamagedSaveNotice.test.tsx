@@ -13,7 +13,8 @@ import { appIssue, damagedPart } from "../../test/builders";
 import { buttonIn, shown } from "../../test/elements";
 import { mockedIpc } from "../../test/ipc";
 import { until } from "../../test/wait";
-import { OPEN_RESULT } from "../../store/fixture";
+import { applyOp } from "../../store/editorEdits";
+import { OPEN_RESULT, editResult } from "../../store/fixture";
 import { resetSession, session } from "../../store/sessionFixture";
 
 const BARS = (
@@ -92,6 +93,20 @@ describe("the notice for a save with a damaged part", () => {
     await reread([army]);
     await reread([DAMAGED, army]);
     expect(bars()).toBe("");
+  });
+
+  it("stays away when a damaged nebula gets another place in the save", async () => {
+    await opening([damagedPart("nebula 3", "Yothmore Shroud")]);
+    buttonIn(BARS, "Dismiss")!.props.onClick();
+    const nebulae = async (...issues: Issue[]) => {
+      mockedIpc.applyOp.mockResolvedValueOnce(editResult({ issues }));
+      await applyOp({ type: "RemoveNebula", index: 0 });
+      expect(useIssuesStore.getState().issues).toEqual(issues);
+    };
+    await nebulae(damagedPart("nebula 2", "Yothmore Shroud"));
+    expect(bars()).toBe("");
+    await nebulae(damagedPart("nebula 1", "Yothmore Shroud"), damagedPart("army 0", "Army #0"));
+    expect(bars()).toBe(TEXT);
   });
 
   it("stands before the notice for a save the editor doesn't recognise", async () => {

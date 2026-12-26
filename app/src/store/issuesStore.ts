@@ -7,6 +7,7 @@ import {
   type AppIssueCode,
   type NoteCode,
 } from "../lib/issues";
+import { useLayoutStore } from "./layoutStore";
 
 /** Which issues the tab lists: the ones an edit introduced, the ones the save arrived with, or both. */
 export type IssueFilter = "new" | "baseline" | "all";
@@ -213,4 +214,15 @@ export function filteredIssues(
         ? baselineIssues(issues, baseline)
         : issues;
   return code === null ? byFilter : byFilter.filter((issue) => issue.code === code);
+}
+
+/** Opens the Issues tab on the list `filter` shows, of one `code` or every code, and flashes it. */
+export function showIssues(filter: IssueFilter, code: AppIssueCode | null = null): void {
+  const layout = useLayoutStore.getState();
+  layout.setTab("issues");
+  layout.expandDock();
+  const issues = useIssuesStore.getState();
+  issues.setFilter(filter);
+  issues.setCode(code);
+  issues.flash();
 }

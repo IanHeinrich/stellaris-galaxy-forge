@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 use super::Relies;
 use crate::document::Document;
+use crate::entity::views::EntityKind;
 use crate::format::save::loaded;
 use crate::keys;
 use crate::message::Message;
@@ -25,7 +26,7 @@ pub(crate) fn check_read(s: &Session, op: &Op) -> Result<(), OpError> {
     let relies = op.relies();
     let repair = repairs(s, op);
     for skip in s.graph.skipped().all() {
-        if relies_on_part(&s.graph, relies, op, skip) {
+        if relies_on_part(s, relies, op, skip) {
             return Err(match unplaced(s, skip) {
                 Some(system) => systems::unplaced(&s.graph, system),
                 None => refused(unread::entry(&s.doc, &s.graph, skip)),
@@ -191,29 +192,31 @@ fn unread_lanes(s: &Session, op: &Op) -> Option<u32> {
 }
 
 /// Whether a line of `nebula` that names a system `op` takes away, or may, can't be read: a member
-/// line without an id or a key, or any when the nebula can't be read as a `whole`. Every removal but
-/// a deletion gives the systems after the first that goes new ids.
-fn names_one_that_goes(nebula: &Nebula, whole: bool, op: &Op) -> bool {
-    let named = op.names(Table::System);
-    let first = named.iter().min();
-    let goes = |id: &u32| match op {
-        Op::DeleteSystem { .. } => named.contains(id),
-        _ => first.is_none_or(|first| id >= first),
-    };
+/// line without an id or a key, or any when the nebula can't be read as a `whole`. The deletion of a
+/// system the save was opened with leaves its member lines to the game. Every other removal gives the
+/// systems after the first that goes new ids.
+fn names_one_that_goes(s: &Session, nebula: &Nebula, whole: bool, op: &Op) -> bool {
+    if let Op::DeleteSystem { system } = op
+        && s.doc.added().get(EntityKind::System, *system).is_none()
+    {
+        return false;
+    }
+    let first = op.names(Table::System).into_iter().min();
+    let goes = |&id: &u32| first.is_none_or(|first| id >= first);
     let unread = &nebula.unread_members;
     unread.any || unread.these.iter().any(goes) || (!whole && nebula.systems.iter().any(goes))
 }
 
 /// Whether `op`, which relies on `relies`, is held back by `skip`: a part of an entry, a section or
 /// a nebula. The rows of the tables have [`loaded::Loaded::unread_in`].
-fn relies_on_part(g: &GalaxyGraph, relies: Relies, op: &Op, skip: &Skip) -> bool {
+fn relies_on_part(s: &Session, relies: Relies, op: &Op, skip: &Skip) -> bool {
     let part = matches!(skip.error, ProjectionError::EntityField { .. });
     match skip.error.place() {
         (keys::PLAYER, _) => relies.player,
         (keys::NEBULA, id) => {
-            let nebula = id.and_then(|at| g.nebulae.get(usize::try_from(at).ok()?));
+            let nebula = id.and_then(|at| s.graph.nebulae.get(usize::try_from(at).ok()?));
             let whole = !matches!(skip.error, ProjectionError::Entity { .. });
-            relies.nebulae && nebula.is_none_or(|nebula| names_one_that_goes(nebula, whole, op))
+            relies.nebulae && nebula.is_none_or(|nebula| names_one_that_goes(s, nebula, whole, op))
         }
         (keys::GALACTIC_OBJECT, Some(id)) if part => {
             let named = op.names(Table::System);

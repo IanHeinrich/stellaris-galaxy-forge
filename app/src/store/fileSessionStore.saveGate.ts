@@ -12,9 +12,8 @@ import type {
   SaveAnywayPrompt,
   SaveIssuesAnswer,
 } from "./fileSessionStore";
-import { issueKey, issuesDocument, newIssues, useIssuesStore } from "./issuesStore";
+import { issueKey, issuesDocument, newIssues, showIssues, useIssuesStore } from "./issuesStore";
 import { useKnownProblemsStore } from "./knownProblemsStore";
-import { showIssues } from "./showIssues";
 
 export type SessionApi = Pick<StoreApi<FileSessionState>, "getState" | "setState" | "subscribe">;
 

@@ -1,6 +1,6 @@
 import { useDamagedSaveShown, useDamagedSaveStore } from "../../store/damagedSaveStore";
 import { useT } from "../../store/languageStore";
-import { showIssues } from "../../store/showIssues";
+import { showIssues } from "../../store/issuesStore";
 import { NoticeBar } from "./NoticeBar";
 
 /** Says part of the open save is damaged, until the player dismisses it. */

@@ -7,17 +7,21 @@ use sgf_core::session::Session;
 
 use crate::common;
 use common::damage::{row, section, spoil};
-use common::{SAMPLE_4_6, current, open_4_6, open_edited_sample};
+use common::spec::small;
+use common::{SAMPLE_4_6, current, free_spots, holds, open_4_6, open_edited_sample};
 
 const MEMBERS: [u32; 3] = [166, 182, 337];
 
 /// The sample with `from` in its first nebula written `to`.
 fn clouded(from: &str, to: &str) -> Session {
-    open_edited_sample(SAMPLE_4_6, |gamestate, _| {
-        let nebula = section(gamestate, "nebula");
-        let at = nebula.start + gamestate[nebula].find(from).expect("the text to rewrite");
-        gamestate.replace_range(at..at + from.len(), to);
-    })
+    open_edited_sample(SAMPLE_4_6, |gamestate, _| spoil_first(gamestate, from, to))
+}
+
+/// Write `from` in the first nebula of `gamestate` as `to`.
+fn spoil_first(gamestate: &mut String, from: &str, to: &str) {
+    let nebula = section(gamestate, "nebula");
+    let at = nebula.start + gamestate[nebula].find(from).expect("the text to rewrite");
+    gamestate.replace_range(at..at + from.len(), to);
 }
 
 /// The sample with the radius of its first nebula cut away, which leaves an `=` without a value.
@@ -212,37 +216,69 @@ fn a_member_line_that_cant_be_read_holds_back_the_edits_that_would_take_a_cloud(
     assert_eq!(dressed(&session, &[166]), [(true, "258".to_owned())]);
 }
 
-/// Its other members are all known, and none of these edits touches them.
+/// The members it could still have are known, and the removal touches none of them.
 #[test]
-fn a_damaged_nebula_holds_back_no_removal_of_what_it_cant_list() {
-    let delete = |system| Op::DeleteSystem { system };
+fn another_nebula_is_removed_beside_a_damaged_one() {
     let gone = Op::RemoveNebula { index: 1 };
-    let whole = |s: &mut Session, op: &Op| applied(s, op.clone());
     for (from, to) in [
         ("radius=30\n", "radius=\n"),
         ("radius=30\n", "radius=wide\n"),
         ("{\n", "{\nspoilt==yes\n"),
         ("galactic_object=166\n", "=166\n"),
     ] {
-        for op in [&gone, &delete(5)] {
+        let mut session = clouded(from, to);
+        let before = issues(&session);
+        assert_eq!(session.check_op(&gone), None, "{to:?}");
+        assert_eq!(
+            applied(&mut session, gone.clone()),
+            applied(&mut open_4_6(), gone.clone())
+        );
+        assert_eq!(issues(&session), before, "{to:?}");
+        session.undo().expect("undo").expect("an edit");
+        assert_eq!(issues(&session), before, "{to:?}");
+    }
+}
+
+/// The delete leaves the member lines for the game to clear, so it reads none of them. System 5 is
+/// in no nebula, and the damaged one lists the others or did.
+#[test]
+fn a_damaged_nebula_holds_back_no_deletion() {
+    let damage = [
+        ("galactic_object=166\n", "galactic_object=1x6\n"),
+        ("galactic_object=166\n", "galactic_object==166\n"),
+        ("galactic_object=166\n", "=166\n"),
+        ("radius=30\n", "radius=\n"),
+        ("{\n", "{\nspoilt==yes\n"),
+    ];
+    for system in [5, 166, 182] {
+        let delete = Op::DeleteSystem { system };
+        let mut whole = open_4_6();
+        let description = applied(&mut whole, delete.clone());
+        let whole = String::from_utf8(current(&whole)).expect("utf-8");
+        for (from, to) in damage {
             let mut session = clouded(from, to);
-            let before = issues(&session);
-            assert_eq!(session.check_op(op), None, "{to:?} {op:?}");
-            assert_eq!(
-                applied(&mut session, op.clone()),
-                whole(&mut open_4_6(), op)
-            );
-            assert_eq!(issues(&session), before, "{to:?} {op:?}");
+            let before = current(&session);
+            assert_eq!(session.check_op(&delete), None, "{to:?} {system}");
+            assert_eq!(applied(&mut session, delete.clone()), description);
+            let mut expected = whole.clone();
+            spoil_first(&mut expected, from, to);
+            assert!(holds(&session, expected.as_bytes()), "{to:?} {system}");
             session.undo().expect("undo").expect("an edit");
-            assert_eq!(issues(&session), before, "{to:?} {op:?}");
+            assert!(holds(&session, &before), "{to:?} {system} undone");
         }
     }
-    let held = damaged("Yothmore Shroud");
-    // It may be the member whose line gives no id, or its line can't be taken out.
-    let mut any = clouded("galactic_object=166\n", "galactic_object=1x6\n");
-    assert_eq!(refused(&mut any, delete(5)), held);
-    let mut one = clouded("galactic_object=166\n", "=166\n");
-    assert_eq!(refused(&mut one, delete(166)), held);
+}
+
+/// It goes as if it had never been added, so every line that may name it is looked at.
+#[test]
+fn an_added_system_waits_for_a_member_line_that_may_name_it() {
+    let mut session = clouded("galactic_object=166\n", "galactic_object=1x6\n");
+    let place = free_spots(&session, 1, 15.0)[0];
+    let spec = small("Added", place, vec![5]);
+    applied(&mut session, Op::AddSystemFromSpec { spec });
+    let system = session.graph().systems.keys().copied().max().expect("one");
+    let delete = Op::DeleteSystem { system };
+    assert_eq!(refused(&mut session, delete), damaged("Yothmore Shroud"));
 }
 
 /// The number is still there, so only that system may be the member.

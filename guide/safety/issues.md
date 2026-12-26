@@ -136,7 +136,8 @@ does is refused, and the message names the part:
 - You can't delete a system, a fleet or a planet while a part that could
   name it is damaged. The same goes for moving a fleet or giving
   something to another empire. You can't delete a fleet while a planet or
-  an empire is damaged, for example.
+  an empire is damaged, for example. A damaged nebula doesn't stop you
+  deleting a system that was there when you opened the save.
 - You can't move a system into or out of a nebula while its planets or
   its nebula cloud are damaged.
 - While one of a system's hyperlanes is damaged, you can't remove
