@@ -1,30 +1,33 @@
 //! A colony taken down as the game's `destroy_colony` takes it, and a station at a deleted
 //! body taken with it.
 
-use crate::format::save::read::planet_entry::{colony_kept, refused_on};
-use crate::format::save::read::table_rows::{Found, IdLines, live, some_id, some_ids};
-use crate::format::save::write::lists;
-use crate::validate::links::Table;
 use std::collections::BTreeMap;
 
 use crate::NULL_ID;
 use crate::Span;
 use crate::cst::Node;
 use crate::document::Document;
-use crate::emit::{Lines, inline};
-use crate::format::save::added::rows_where;
-use crate::format::save::read::colony::colony_of;
-use crate::format::save::write::fleets::fleet_teardown::{leave_systems, ships_of};
-use crate::format::save::write::id_list::{append, unlist};
-use crate::format::save::write::place::{self, insert_key};
+use crate::format::save::read::colony::{colony_of, posted};
+use crate::format::save::read::colony_loss::{district_records, doomed};
+use crate::format::save::read::holders::Holders;
+use crate::format::save::read::planet_entry::{colony_kept, refused_on};
+use crate::format::save::read::table_rows::{Found, live, some_id, some_ids};
+use crate::format::save::write::empires::holdings::{CountryHoldings, move_capital};
+use crate::format::save::write::empires::sectors;
+use crate::format::save::write::fleets::fleet_teardown::ships_of;
+use crate::format::save::write::fleets::presence::Presence;
+use crate::format::save::write::id_list::unlist;
+use crate::format::save::write::leaders::leave_post::{Leave, leave_places};
+use crate::format::save::write::lists;
 use crate::format::save::write::table_rows::{country_edit, tombstone_all};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{counted, with_parts};
-use crate::ops::{Edit, OpError, Plan};
+use crate::ops::{OpError, Plan};
 use crate::overlay::Anchor;
 use crate::projections::read;
 use crate::session::Session;
+use crate::validate::links::Table;
 
 /// The level every orbital ring's starbase has, whatever its tier.
 pub const ORBITAL_RING_LEVEL: &str = "starbase_level_orbital_ring";
@@ -61,46 +64,6 @@ fn queue_records(doc: &Document, queue: u32) -> Result<Vec<(Table, u32, Anchor)>
     Ok(records)
 }
 
-/// The live ones of rows `ids` of `table`, each put in `dead` as a tombstone to write.
-fn doomed<'d>(
-    doc: &'d Document,
-    dead: &mut Vec<(Table, u32, Anchor)>,
-    table: Table,
-    ids: &[u32],
-) -> Result<Vec<Found<'d>>, OpError> {
-    let mut out = Vec::new();
-    for &id in ids {
-        if let Some(found) = live(doc, table, id)? {
-            dead.push((table, id, found.anchor));
-            out.push(found);
-        }
-    }
-    Ok(out)
-}
-
-/// `districts` and the zone slots, zones and buildings on them, as tombstones to write.
-pub(crate) fn district_records(
-    doc: &Document,
-    districts: &[u32],
-) -> Result<Vec<(Table, u32, Anchor)>, OpError> {
-    let mut dead = Vec::new();
-    let mut slots = Vec::new();
-    let mut zones = Vec::new();
-    for district in doomed(doc, &mut dead, Table::District, districts)? {
-        slots.extend(some_ids(&district.node, keys::ZONE_SLOTS, district.src));
-        zones.extend(some_ids(&district.node, keys::ZONES, district.src));
-    }
-    for slot in doomed(doc, &mut dead, Table::ZoneSlot, &slots)? {
-        zones.extend(some_id(&slot.node, keys::ZONE, slot.src));
-    }
-    let mut buildings = Vec::new();
-    for zone in doomed(doc, &mut dead, Table::Zone, &zones)? {
-        buildings.extend(some_ids(&zone.node, keys::BUILDINGS, zone.src));
-    }
-    doomed(doc, &mut dead, Table::Building, &buildings)?;
-    Ok(dead)
-}
-
 /// A mining or research station at a deleted body: its fleet, which goes with the body.
 pub(crate) struct Stationed {
     pub(crate) planet: u32,
@@ -117,19 +80,21 @@ pub(crate) struct Stationed {
 impl Stationed {
     /// Tombstone the fleet and its ships, take the fleet out of its owner's and the
     /// controller's `owned_fleets` and `sensor_range_fleets`, and the body out of the
-    /// controller's `controlled_planets`. The system's
-    /// `fleet_presence` is the caller's, which takes every station of a deletion out of it at
-    /// once.
+    /// controller's `controlled_planets`. The system's lists are the caller's.
     pub(crate) fn write(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
         let doc = &s.doc;
         tombstone_all(plan, doc, &self.dead)?;
+        let (fleets, planets) = ([self.fleet], [self.planet]);
+        let fleet = CountryHoldings::fleets(&fleets);
         if let Some(owner) = self.owner.filter(|&owner| self.controller != Some(owner)) {
-            unlist_fleet(country_edit(plan, doc, owner)?, self.fleet)?;
+            fleet.leave(country_edit(plan, doc, owner)?)?;
         }
         if let Some(country) = self.controller {
-            let edit = country_edit(plan, doc, country)?;
-            unlist_fleet(edit, self.fleet)?;
-            unlist(edit, &lists::country::CONTROLLED_PLANETS, &[self.planet])?;
+            let worked = CountryHoldings {
+                planets: &planets,
+                ..fleet
+            };
+            worked.leave(country_edit(plan, doc, country)?)?;
         }
         Ok(())
     }
@@ -159,6 +124,8 @@ pub(crate) struct Teardown {
     pub(crate) orphaned: Vec<Anchor>,
     pub(crate) pops: usize,
     pub(crate) armies: Vec<u32>,
+    /// Its governor and its armies' commanders, who stay with their empires.
+    leaders: Vec<u32>,
     /// The orbital ring's starbase and fleet.
     pub(crate) ring: Option<(u32, u32)>,
 }
@@ -198,10 +165,9 @@ impl Teardown {
     ) -> Result<Self, OpError> {
         let doc = &s.doc;
         let refuse = |reason: Message| colony_kept(s, planet, reason);
-        let colony = colony_of(doc, node, src)
-            .ok_or_else(|| refused_on(s, "errors.op.no_colony", planet))?;
-        let owner = some_id(node, keys::OWNER, src);
-        if owner.is_none() && !whole {
+        let held = Holders::of(doc, node, src);
+        let colony = (held.colony).ok_or_else(|| refused_on(s, "errors.op.no_colony", planet))?;
+        if held.owner.is_none() && !whole {
             return Err(refuse(Message::new("errors.reason.no_owner")));
         }
         let entity = live(doc, Table::Colony, colony)?.ok_or_else(|| {
@@ -216,21 +182,19 @@ impl Teardown {
                 }
             }
         }
-        let holders = owner
-            .into_iter()
-            .chain(some_id(node, keys::CONTROLLER, src))
-            .collect();
+        let holders = held.owner.into_iter().chain(held.controller).collect();
         let carrier = Carrier::Planet { planet, system };
-        Self::of(doc, carrier, (node, src), (colony, &entity), holders)
+        Self::of(s, carrier, (node, src), (colony, &entity), holders)
     }
 
     /// The colony aboard ship `ship` of a fleet `owner` owns, as every arkship has one; `None`
     /// when the ship has none the save holds.
     pub(crate) fn aboard(
-        doc: &Document,
+        s: &Session,
         ship: u32,
         owner: Option<u32>,
     ) -> Result<Option<Self>, OpError> {
+        let doc = &s.doc;
         let Some(ship) = live(doc, Table::Ship, ship)? else {
             return Ok(None);
         };
@@ -242,18 +206,19 @@ impl Teardown {
         };
         let holders = owner.into_iter().collect();
         let on = (&ship.node, ship.src);
-        Self::of(doc, Carrier::Ship, on, (colony, &entity), holders).map(Some)
+        Self::of(s, Carrier::Ship, on, (colony, &entity), holders).map(Some)
     }
 
     /// What goes with colony `colony`, whose carrier's entity is `node` and which `countries`
     /// hold.
     fn of(
-        doc: &Document,
+        s: &Session,
         carrier: Carrier,
         (node, src): (&Node, &[u8]),
         (colony, entity): (u32, &Found<'_>),
         mut countries: Vec<u32>,
     ) -> Result<Self, OpError> {
+        let doc = &s.doc;
         let (col, csrc) = (&entity.node, entity.src);
         let mut dead = vec![(Table::Colony, colony, entity.anchor)];
         let mut found = |table: Table, ids: &[u32]| doomed(doc, &mut dead, table, ids);
@@ -292,12 +257,9 @@ impl Teardown {
         // that orbits the planet; only a ring goes with the colony.
         let mut ring = None;
         if let Some(fleet) = some_id(node, keys::ORBITAL_DEFENCE, src)
-            && let Some(entity) = live(doc, Table::Fleet, fleet)?
-            && let Some(station) =
-                station_of(doc, &some_ids(&entity.node, keys::SHIPS, entity.src))?
-            && station.level.starts_with(ORBITAL_RING_LEVEL)
+            && let Some(starbase) = StarbaseTeardown::of_fleet(s, fleet)?
+            && starbase.level.starts_with(ORBITAL_RING_LEVEL)
         {
-            let starbase = StarbaseTeardown::of(doc, station, Some(fleet))?;
             ring = Some((starbase.starbase, fleet));
             dead.extend(starbase.dead);
         }
@@ -308,6 +270,7 @@ impl Teardown {
             dead,
             orphaned,
             pops,
+            leaders: posted(doc, entity, &armies)?,
             armies,
             ring,
         })
@@ -361,9 +324,9 @@ impl Teardown {
         Ok(())
     }
 
-    /// The tombstones, the orphaned queues and the lists of each of the countries, and a new
-    /// capital for an owner that loses its own: one that is not in `going`, every colony the
-    /// edit removes.
+    /// The tombstones, the orphaned queues, the lists of each of the countries, the leaders posted
+    /// there free, as the game leaves them, and a new capital for an owner that loses its own: one
+    /// that is not in `going`, every colony the edit removes.
     pub(crate) fn write_dependents(
         &self,
         plan: &mut Plan,
@@ -376,62 +339,32 @@ impl Teardown {
             plan.edit_record(doc, anchor)?
                 .set_scalar(&[keys::OWNER], NULL_ID.to_string())?;
         }
+        let ring: Vec<u32> = self.ring.iter().map(|&(_, fleet)| fleet).collect();
+        let (colonies, planet) = ([self.colony], self.planet());
+        let holdings = CountryHoldings {
+            colonies: &colonies,
+            planets: planet.as_slice(),
+            armies: &self.armies,
+            fleets: &ring,
+        };
         for &country in &self.countries {
             let edit = country_edit(plan, doc, country)?;
             if some_id(edit.entity()?, keys::CAPITAL, &edit.buf) == Some(self.colony) {
                 move_capital(doc, edit, going)?;
             }
-            unlist(edit, &lists::country::OWNED_PLANETS, &[self.colony])?;
-            unlist(edit, &lists::country::CONTROLLED_COLONIES, &[self.colony])?;
-            if let Carrier::Planet { planet, .. } = self.carrier {
-                unlist(edit, &lists::country::CONTROLLED_PLANETS, &[planet])?;
-            }
-            unlist(edit, &lists::country::OWNED_ARMIES, &self.armies)?;
-            if let Some((_, fleet)) = self.ring {
-                unlist_fleet(edit, fleet)?;
-            }
+            holdings.leave(edit)?;
         }
-        Ok(())
+        leave_places(plan, doc, &self.leaders, Leave::POSTING)
     }
-}
-
-/// Give a country the colony with the most pops of those it keeps as its capital, as the game
-/// does, when the one it has is one of `going`, which its `owned_planets` still lists. One left
-/// with no colony names no capital, as no country without colonies does.
-pub(crate) fn move_capital(doc: &Document, edit: &mut Edit, going: &[u32]) -> Result<(), OpError> {
-    let entity = edit.entity()?;
-    let Some(line) = entity.find(keys::CAPITAL, &edit.buf).map(Node::span) else {
-        return Ok(());
-    };
-    if !some_id(entity, keys::CAPITAL, &edit.buf).is_some_and(|capital| going.contains(&capital)) {
-        return Ok(());
-    }
-    let owned = some_ids(entity, keys::OWNED_PLANETS, &edit.buf);
-    let mut kept: Option<(u32, u32)> = None;
-    for id in owned.into_iter().filter(|id| !going.contains(id)) {
-        let pops = live(doc, Table::Colony, id)?
-            .and_then(|colony| read::scalar_u32(&colony.node, keys::NUM_SAPIENT_POPS, colony.src))
-            .unwrap_or(0);
-        if kept.is_none_or(|(_, most)| pops > most) {
-            kept = Some((id, pops));
-        }
-    }
-    match kept {
-        Some((kept, _)) => edit.set_scalar(&[keys::CAPITAL], kept.to_string())?,
-        None => edit.bytes().remove_statement(line),
-    }
-    Ok(())
 }
 
 /// Write the removal of `colonies`, whose planets stay, and take them, their orbital rings and
-/// `fleets`, which go too with the ships and colonies `aboard` them, out of their systems' lists:
-/// each list once, so that one left with none goes as the game writes it.
+/// `with`, fleets that go too, out of their systems' lists and their sectors.
 pub(crate) fn remove_colonies(
     plan: &mut Plan,
     s: &Session,
     colonies: &[Teardown],
-    fleets: &[u32],
-    (ships, aboard): (&[u32], &[u32]),
+    mut with: Presence,
 ) -> Result<(), OpError> {
     let doc = &s.doc;
     let mut standing: BTreeMap<u32, Vec<&Teardown>> = BTreeMap::new();
@@ -447,12 +380,14 @@ pub(crate) fn remove_colonies(
         let rings: Vec<u32> = colonies.iter().filter_map(|t| Some(t.ring?.0)).collect();
         unlist(edit, &lists::system::STARBASES, &rings)?;
     }
-    let rings = colonies.iter().filter_map(|t| Some(t.ring?.1));
-    let fleets: Vec<u32> = rings.chain(fleets.iter().copied()).collect();
-    let mut gone = ships_of(colonies.iter().flat_map(|t| &t.dead));
-    gone.extend(ships);
-    leave_systems(plan, s, &fleets, (&gone, aboard), None)?;
+    with.fleets
+        .extend(colonies.iter().filter_map(|t| Some(t.ring?.1)));
+    with.ships
+        .extend(ships_of(colonies.iter().flat_map(|t| &t.dead)));
+    with.go(plan, s, None)?;
     let going: Vec<u32> = colonies.iter().map(|t| t.colony).collect();
+    let aboard = with.colonies.iter().chain(&going).copied();
+    sectors::lose(plan, s, &aboard.collect::<Vec<u32>>(), None)?;
     for colony in colonies {
         colony.write(plan, s, &going)?;
     }
@@ -463,6 +398,7 @@ pub(crate) fn remove_colonies(
 /// construction queues with the items they list.
 pub(crate) struct StarbaseTeardown {
     pub(crate) starbase: u32,
+    level: String,
     /// Its `type`, such as `sarkship_capital`; empty when it has none.
     pub(crate) kind: String,
     pub(crate) fleet: Option<u32>,
@@ -476,63 +412,47 @@ impl StarbaseTeardown {
         let Some(found) = live(doc, Table::Starbase, id)? else {
             return Ok(None);
         };
-        let station = Station::read(id, found.anchor, &found.node, found.src);
         let fleet = match some_id(&found.node, keys::STATION, found.src) {
             Some(ship) => live(doc, Table::Ship, ship)?
                 .and_then(|ship| some_id(&ship.node, keys::FLEET, ship.src)),
             None => None,
         };
-        Self::of(doc, station, fleet).map(Some)
+        Self::of(doc, id, &found, fleet).map(Some)
     }
 
     /// The starbase whose station is a ship of fleet `fleet`, wherever the starbase is listed;
     /// `None` when no starbase's station is in it.
-    pub(crate) fn of_fleet(doc: &Document, fleet: u32) -> Result<Option<Self>, OpError> {
+    pub(crate) fn of_fleet(s: &Session, fleet: u32) -> Result<Option<Self>, OpError> {
+        let doc = &s.doc;
         let Some(found) = live(doc, Table::Fleet, fleet)? else {
             return Ok(None);
         };
         let ships = some_ids(&found.node, keys::SHIPS, found.src);
-        match station_of(doc, &ships)? {
-            Some(station) => Self::of(doc, station, Some(fleet)).map(Some),
-            None => Ok(None),
-        }
+        let Some(id) = s.graph.owners.starbase_of(&ships) else {
+            return Ok(None);
+        };
+        let Some(found) = live(doc, Table::Starbase, id)? else {
+            return Ok(None);
+        };
+        Self::of(doc, id, &found, Some(fleet)).map(Some)
     }
 
-    fn of(doc: &Document, station: Station, fleet: Option<u32>) -> Result<Self, OpError> {
-        let mut dead = vec![(Table::Starbase, station.id, station.anchor)];
+    fn of(doc: &Document, id: u32, found: &Found, fleet: Option<u32>) -> Result<Self, OpError> {
+        let (node, src) = (&found.node, found.src);
+        let mut dead = vec![(Table::Starbase, id, found.anchor)];
         if let Some(fleet) = fleet {
             dead.extend(fleet_records(doc, fleet)?);
         }
-        for id in station.queues {
-            dead.extend(queue_records(doc, id)?);
+        for queue in starbase_queues(node, src) {
+            dead.extend(queue_records(doc, queue)?);
         }
         Ok(Self {
-            starbase: station.id,
-            kind: station.kind,
+            starbase: id,
+            level: read::text(node, keys::LEVEL, src),
+            kind: read::text(node, keys::TYPE, src),
             fleet,
             dead,
         })
-    }
-}
-
-/// A starbase: its id, statement, level, type and construction queues.
-struct Station {
-    id: u32,
-    anchor: Anchor,
-    level: String,
-    kind: String,
-    queues: Vec<u32>,
-}
-
-impl Station {
-    fn read(id: u32, anchor: Anchor, node: &Node, src: &[u8]) -> Self {
-        Self {
-            id,
-            anchor,
-            level: read::text(node, keys::LEVEL, src),
-            kind: read::text(node, keys::TYPE, src),
-            queues: starbase_queues(node, src),
-        }
     }
 }
 
@@ -542,80 +462,4 @@ pub(crate) fn starbase_queues(node: &Node, src: &[u8]) -> Vec<u32> {
         .into_iter()
         .filter_map(|key| some_id(node, key, src))
         .collect()
-}
-
-/// The starbase whose station is one of `ships`.
-fn station_of(doc: &Document, ships: &[u32]) -> Result<Option<Station>, OpError> {
-    let lines = IdLines::new(keys::STATION, ships);
-    let starbases = rows_where(doc, Table::Starbase, |bytes| lines.found_in(bytes))?;
-    Ok(starbases
-        .iter()
-        .find(|row| {
-            some_id(&row.node, keys::STATION, row.src).is_some_and(|ship| ships.contains(&ship))
-        })
-        .map(|row| Station::read(row.id, row.anchor, &row.node, row.src)))
-}
-
-/// Take fleet `fleet` out of the country's `fleets_manager.owned_fleets` and
-/// `sensor_range_fleets`.
-pub(crate) fn unlist_fleet(edit: &mut Edit, fleet: u32) -> Result<(), OpError> {
-    unlist(edit, &lists::country::SENSOR_RANGE_FLEETS, &[fleet])?;
-    let Some(list) = edit
-        .entity()?
-        .find(keys::FLEETS_MANAGER, &edit.buf)
-        .and_then(|manager| manager.find(keys::OWNED_FLEETS, &edit.buf))
-    else {
-        return Ok(());
-    };
-    let entries: Vec<Span> = list
-        .children()
-        .iter()
-        .filter(|entry| {
-            entry.key.is_none() && read::scalar_u32(entry, keys::FLEET, &edit.buf) == Some(fleet)
-        })
-        .map(Node::span)
-        .collect();
-    for span in entries {
-        edit.bytes().remove_lines(span);
-    }
-    Ok(())
-}
-
-/// Put `fleets`, and those of them in `sensed`, last in the country's
-/// `fleets_manager.owned_fleets` and `sensor_range_fleets`, writing a list it lacks.
-pub(crate) fn list_fleets(edit: &mut Edit, fleets: &[u32], sensed: &[u32]) -> Result<(), OpError> {
-    append(edit, &lists::country::SENSOR_RANGE_FLEETS, sensed)?;
-    if fleets.is_empty() {
-        return Ok(());
-    }
-    let entries = |indent: &[u8]| {
-        let mut w = Lines::new(indent);
-        for fleet in fleets {
-            w.line(0, "{");
-            w.pair(1, keys::FLEET, &fleet.to_string());
-            w.close(0);
-            w.separator();
-        }
-        w.into_bytes()
-    };
-    let list = edit
-        .entity()?
-        .find(keys::FLEETS_MANAGER, &edit.buf)
-        .and_then(|manager| manager.find(keys::OWNED_FLEETS, &edit.buf))
-        .cloned();
-    if let Some(list) = list {
-        edit.require_block_shape(&list)?;
-        let (at, indent) = edit.before_close(&list);
-        edit.insert(at, entries(&indent));
-        return Ok(());
-    }
-    let path = [keys::FLEETS_MANAGER];
-    insert_key(edit, &path, &place::country::OWNED_FLEETS, |indent| {
-        let mut w = Lines::new(indent);
-        w.open(0, keys::OWNED_FLEETS);
-        w.line(1, "");
-        w.bytes(&entries(w.indent(1).as_bytes()));
-        w.close(0);
-        inline(indent, &w.into_bytes())
-    })
 }

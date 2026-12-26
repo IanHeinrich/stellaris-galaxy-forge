@@ -15,7 +15,7 @@ use crate::format::save::write::bodies::remove_planet::{Deletion, Scope, dug};
 use crate::format::save::write::flags::{drop_flags, flag_spans};
 use crate::format::save::write::fleets::standing_fleets::present_fleets;
 use crate::format::save::write::megastructures::megastructure_links::unlink_all;
-use crate::format::save::write::table_rows::tombstoned;
+use crate::format::save::write::table_rows::tombstone;
 use crate::format::save::write::teardown::Teardown;
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
@@ -80,8 +80,13 @@ pub(crate) fn plan_delete(
     let deletion = Deletion::read(s, system, &frame, bodies, Scope::Ring, &going)?;
 
     for tied in &rows {
-        let bytes = tombstoned(doc, tied.anchor, tied.id)?;
-        plan.replace(doc, Subject::Record(tied.anchor), tied.anchor, bytes)?;
+        tombstone(
+            plan,
+            doc,
+            Subject::Record(tied.anchor),
+            tied.anchor,
+            tied.id,
+        )?;
     }
     unlink_all(plan, s, &rows)?;
     deletion.write(plan, s, &flags)?;

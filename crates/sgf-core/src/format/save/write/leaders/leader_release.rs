@@ -13,8 +13,7 @@ use crate::document::Document;
 use crate::entity::facts::paragon::{EventStory, stories_leaving};
 use crate::format::save::read::table_rows::{Found, IdLines, live_where, some_id, whole};
 use crate::format::save::write::flags;
-use crate::format::save::write::fleets::fleet_teardown::{explored, stop_exploring};
-use crate::format::save::write::fleets::move_fleet::bring_back;
+use crate::format::save::write::fleets::rifts;
 use crate::format::save::write::id_list::{
     drop_statements_naming, items, own_id, unlist, unlist_in,
 };
@@ -83,7 +82,7 @@ pub(crate) fn release(
         leave(plan, doc, &ids)?;
     }
     match going {
-        Going::Alone => leave_rifts(plan, s, &ids),
+        Going::Alone => rifts::lose_leaders(plan, s, &ids),
         Going::WithPost => Ok(()),
     }
 }
@@ -244,23 +243,6 @@ fn leave_ideologies(plan: &mut Plan, doc: &Document, leaders: &[u32]) -> Result<
         unlist(edit, &lists::other::ADVOCATES, leaders)?;
     }
     Ok(())
-}
-
-/// Leave each astral rift one of the leaders is exploring as one whose explorer left it halfway:
-/// it keeps its progress and waits for another, and the fleet comes back.
-fn leave_rifts(plan: &mut Plan, s: &Session, leaders: &[u32]) -> Result<(), OpError> {
-    let doc = &s.doc;
-    let mut back = Vec::new();
-    for (_, rift) in led(doc, Table::Rift, leaders)? {
-        if !explored(&rift.node, rift.src) {
-            continue;
-        }
-        let edit = plan.edit_record(doc, rift.anchor)?;
-        edit.set_scalar(&[keys::EXPLORER_FLEET], NULL_ID.to_string())?;
-        stop_exploring(edit)?;
-        back.extend(some_id(&rift.node, keys::EXPLORER_FLEET, rift.src));
-    }
-    bring_back(plan, s, &back, None)
 }
 
 /// The rows of `table` whose `leader` is one of `leaders`.

@@ -1,19 +1,20 @@
 //! `RemoveColony` and `DeleteBody`.
 //!
-//! A deleted body is left as the game's `remove_planet` leaves one: `<id>=none` in its slot
-//! and no `planet=` line in its system. Deposits, survey lists, fleets in orbit and orphaned
-//! construction queues are the game's to tidy, which it does at load or lets stand. A dig
-//! site on a deleted body goes as `RemoveDigSite` takes one: its entry alone. The body
-//! leaves each country's `events.anomalies` as `RemoveAnomaly` takes one out. A body added
-//! since the file was opened goes as if never added, its slots given back. One that goes with
-//! a body, a ring or a system the file held takes what names it along, because a later add
-//! can take its id.
+//! A deleted body is left as the game's `remove_planet` leaves one: `<id>=none` in its slot and no
+//! `planet=` line in its system. Deposits, survey lists, fleets in orbit and orphaned construction
+//! queues are the game's to tidy, which it does at load or lets stand. A dig site on a deleted body
+//! goes as `RemoveDigSite` takes one: its entry alone. The body leaves each country's
+//! `events.anomalies` as `RemoveAnomaly` takes one out, a special project under way there moves to
+//! its empire's capital planet and a patrol there starts its next step. A body added since the file
+//! was opened goes as if never added, its slots given back. One that goes with a body, a ring or a
+//! system the file held takes what names it along, because a later add can take its id.
 //!
 //! A colony goes as the game's `destroy_colony` takes it: the planet loses its owner, controller,
 //! colonisation date and orbital defence; the colony, its pops, jobs, districts, zones, buildings,
 //! defence armies and orbital ring become tombstones and leave the lists of the owner, of an
 //! occupier and of the armies' owners; and their queues at the planet are left with no owner. A
-//! country whose capital it was gets the colony with the most pops of those it keeps. A species'
+//! country whose capital it was gets the colony with the most pops of those it keeps, and so does
+//! its sector. Its governor and its armies' commanders lose their posting. A species'
 //! home planet and construction items naming the colony are left for the game. A colonised body is
 //! never deleted with its colony standing: the game crashes on load when a colony's planet is gone.
 
@@ -22,18 +23,21 @@ use crate::emit::system::MOON_FLAG;
 use crate::entity::views::EntityKind;
 use crate::format::save::dig_sites::{self, DigSite};
 use crate::format::save::read::bodies::frame_bodies;
-use crate::format::save::read::colony::colony_of;
+use crate::format::save::read::holders::Holders;
 use crate::format::save::read::megastructures::{check_megastructures, check_planet};
 use crate::format::save::read::planet_entry::{
     PlanetEntry, colony_kept, is_star, named_planet, named_planet_as, planet_kept, role,
     star_refused,
 };
-use crate::format::save::read::table_rows::some_id;
 use crate::format::save::ring_world;
 use crate::format::save::write::bodies::planet_entry::and_its_moons;
 use crate::format::save::write::bodies::{add_body, anomaly};
+use crate::format::save::write::empires::holdings::CountryHoldings;
+use crate::format::save::write::empires::{sectors, special_projects};
 use crate::format::save::write::flags::drop_flags;
-use crate::format::save::write::fleets::fleet_teardown::{leave_systems, ships_of};
+use crate::format::save::write::fleets::fleet_teardown::ships_of;
+use crate::format::save::write::fleets::orders;
+use crate::format::save::write::fleets::presence::Presence;
 use crate::format::save::write::fleets::standing_fleets::fleet_owners;
 use crate::format::save::write::forget;
 use crate::format::save::write::id_list::{unlist, unlist_planets};
@@ -69,7 +73,7 @@ pub(crate) fn plan_remove_colony(
     let teardown = Teardown::read(s, planet, system, &node, src)?;
     check_planet(s, planet, |reason| colony_kept(s, planet, reason))?;
     let colonies = std::slice::from_ref(&teardown);
-    remove_colonies(plan, s, colonies, &[], (&[], &[]))?;
+    remove_colonies(plan, s, colonies, Presence::default())?;
     let named = named_planet(s, planet)?;
     let description = teardown.what(
         Message::new("ops.removed_colony")
@@ -178,29 +182,29 @@ impl Deletion {
             {
                 return Err(star_refused(&node, src, id, StarEdit::Delete));
             }
-            let colonised = colony_of(&s.doc, &node, src).is_some();
+            let held = Holders::of(&s.doc, &node, src);
+            let colonised = held.colony.is_some();
             if colonised {
                 teardowns.push(match scope {
                     Scope::System => Teardown::read_whole(s, id, system, &node, src)?,
                     Scope::Body | Scope::Ring => Teardown::read(s, id, system, &node, src)?,
                 });
-            } else if scope == Scope::Body && some_id(&node, keys::ORBITAL_DEFENCE, src).is_some() {
+            } else if scope == Scope::Body && held.defence.is_some() {
                 return Err(refuse(Message::new("errors.reason.starbase_orbits")));
             }
             if scope == Scope::Body {
                 check_segment(&node, src, SEGMENT_GOES_WHOLE, refuse)?;
             }
             check_megastructures(&s.doc, id, going, refuse)?;
-            let controller = some_id(&node, keys::CONTROLLER, src);
-            if let Some(fleet) = some_id(&node, keys::SHIPCLASS_ORBITAL_STATION, src) {
+            if let Some(fleet) = held.station {
                 stations.push(Stationed {
                     planet: id,
                     fleet,
-                    controller,
+                    controller: held.controller,
                     owner: None,
                     dead: fleet_records(&s.doc, fleet)?,
                 });
-            } else if let Some(country) = controller
+            } else if let Some(country) = held.controller
                 && !colonised
             {
                 controlled.push((country, id));
@@ -246,9 +250,15 @@ impl Deletion {
         };
         forget::deleted(plan, s, self.system, gone)?;
         self.unlist_from_system(plan.edit(doc, self.system)?)?;
-        let ships = ships_of(self.dead());
-        let (fleets, but) = (self.gone_fleets(), Some(self.system));
-        leave_systems(plan, s, &fleets, (&ships, &[]), but)?;
+        let gone = Presence {
+            fleets: self.gone_fleets(),
+            ships: ships_of(self.dead()),
+            colonies: Vec::new(),
+        };
+        gone.leave(plan.edit(doc, self.system)?)?;
+        gone.go(plan, s, Some(self.system))?;
+        orders::next_step(plan, s, self.system, &self.bodies, &gone.fleets)?;
+        sectors::lose(plan, s, &self.colonies(), None)?;
         self.write_parents(plan, s)?;
         let last_habitat = self.last_habitat(s)?;
         drop_flags(plan.edit(doc, self.system)?, |flag| {
@@ -257,10 +267,11 @@ impl Deletion {
         tombstone_planets(plan, doc, self.system, &self.bodies)
     }
 
-    /// Write the colonies, the stations and the controllers' `controlled_planets`.
+    /// Write the colonies, the stations, the controllers' `controlled_planets` and the projects
+    /// under way at the bodies.
     pub(crate) fn write_dependents(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
         let doc = &s.doc;
-        let going: Vec<u32> = self.teardowns.iter().map(|t| t.colony).collect();
+        let going = self.colonies();
         for teardown in &self.teardowns {
             teardown.write_dependents(plan, s, &going)?;
         }
@@ -268,27 +279,23 @@ impl Deletion {
             station.write(plan, s)?;
         }
         for &(country, body) in &self.controlled {
-            let edit = country_edit(plan, doc, country)?;
-            unlist(edit, &lists::country::CONTROLLED_PLANETS, &[body])?;
+            CountryHoldings::planets(&[body]).leave(country_edit(plan, doc, country)?)?;
         }
+        special_projects::go_home(plan, doc, &self.bodies, &going)
+    }
+
+    /// Take the deleted bodies, their colonies and their orbital rings' starbases out of the
+    /// system's lists.
+    fn unlist_from_system(&self, edit: &mut Edit) -> Result<(), OpError> {
+        unlist_planets(edit, &self.bodies)?;
+        unlist(edit, &lists::system::COLONIES, &self.colonies())?;
+        unlist(edit, &lists::system::STARBASES, &self.ring_starbases())?;
         Ok(())
     }
 
-    /// Take the deleted bodies, their colonies, their orbital rings' starbases and fleets and
-    /// their stations' fleets out of the system's lists, each list once, so that a list
-    /// left with none goes as the game writes it.
-    fn unlist_from_system(&self, edit: &mut Edit) -> Result<(), OpError> {
-        unlist_planets(edit, &self.bodies)?;
-        let colonies: Vec<u32> = self.teardowns.iter().map(|t| t.colony).collect();
-        unlist(edit, &lists::system::COLONIES, &colonies)?;
-        let starbases: Vec<u32> = self
-            .teardowns
-            .iter()
-            .filter_map(|t| t.ring.map(|(starbase, _)| starbase))
-            .collect();
-        unlist(edit, &lists::system::STARBASES, &starbases)?;
-        unlist(edit, &lists::system::FLEET_PRESENCE, &self.gone_fleets())?;
-        Ok(())
+    /// The colonies that go.
+    pub(crate) fn colonies(&self) -> Vec<u32> {
+        self.teardowns.iter().map(|t| t.colony).collect()
     }
 
     /// The starbases of the orbital rings that go.

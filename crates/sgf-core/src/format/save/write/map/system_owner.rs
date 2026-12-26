@@ -8,21 +8,21 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::document::Document;
 use crate::format::save::galaxy::fleets::position;
-use crate::format::save::read::colony::colony_of;
+use crate::format::save::read::colony::{colony_of, posted};
+use crate::format::save::read::holders::Holders;
 use crate::format::save::read::table_rows::{is_live, live, locate, some_id, some_ids};
 use crate::format::save::read_spec::bodies as listed;
+use crate::format::save::write::empires::holdings::{CountryHoldings, move_capital, takes_more};
 use crate::format::save::write::fleets::delete_fleet::{FleetDeletion, remove};
 use crate::format::save::write::fleets::standing_fleets::stationed;
-use crate::format::save::write::id_list::{append, held, missing, unlist};
+use crate::format::save::write::id_list::held;
 use crate::format::save::write::leaders::leave_post::{Leave, unassign};
 use crate::format::save::write::lists;
 use crate::format::save::write::map::outpost::{Star, Yard};
 use crate::format::save::write::map::system_kept::CAPITAL;
 use crate::format::save::write::place::{self, write_key};
 use crate::format::save::write::table_rows::country_edit;
-use crate::format::save::write::teardown::{
-    list_fleets, move_capital, starbase_queues, unlist_fleet,
-};
+use crate::format::save::write::teardown::starbase_queues;
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::{Message, MessageList};
@@ -280,10 +280,12 @@ impl Run {
         if !joins {
             return Ok(false);
         }
-        if let Some(id) = gaining
-            && !takes_more(plan.edit_country(doc, id)?)?
-        {
-            return Ok(false);
+        if let Some(id) = gaining {
+            let edit = plan.edit_country(doc, id)?;
+            // One without a capital takes the first colony it is handed.
+            if edit.entity()?.find(keys::CAPITAL, &edit.buf).is_none() || !takes_more(edit)? {
+                return Ok(false);
+            }
         }
         self.written.extend(writes);
         self.losing.extend(losing);
@@ -292,36 +294,10 @@ impl Run {
     }
 }
 
-/// Whether the country has a capital and an id in each list a system adds to, so that whatever
-/// is added lands after the last one.
-fn takes_more(edit: &Edit) -> Result<bool, OpError> {
-    for list in [
-        &lists::country::SENSOR_RANGE_FLEETS,
-        &lists::country::OWNED_ARMIES,
-        &lists::country::OWNED_PLANETS,
-        &lists::country::CONTROLLED_COLONIES,
-        &lists::country::CONTROLLED_PLANETS,
-    ] {
-        if held(edit, list)?.is_empty() {
-            return Ok(false);
-        }
-    }
-    let country = edit.entity()?;
-    let fleets = country
-        .find(keys::FLEETS_MANAGER, &edit.buf)
-        .and_then(|manager| manager.find(keys::OWNED_FLEETS, &edit.buf));
-    let owns = fleets.is_some_and(|list| !list.children().is_empty());
-    Ok(owns && country.find(keys::CAPITAL, &edit.buf).is_some())
-}
-
 /// Take the `leaders` of systems handed over, who stay with their country, off their posts
 /// there.
 fn relieve(plan: &mut Plan, s: &Session, leaders: &[u32]) -> Result<(), OpError> {
-    let leave = Leave {
-        posting: true,
-        council: false,
-    };
-    unassign(plan, s, leaders, leave)
+    unassign(plan, s, leaders, Leave::POSTING)
 }
 
 /// Take system `system` from its owner, whose `held` starbases and stations there go. Returns
@@ -365,8 +341,7 @@ fn write_taken(
                 continue;
             }
             remove(plan.edit_planet(doc, planet, system)?, keys::CONTROLLER)?;
-            let edit = country_edit(plan, doc, held.owner)?;
-            unlist(edit, &lists::country::CONTROLLED_PLANETS, &[planet])?;
+            CountryHoldings::planets(&[planet]).leave(country_edit(plan, doc, held.owner)?)?;
         }
         plan.stale(Subject::System(system));
     }
@@ -442,14 +417,18 @@ impl Holdings {
 
         for planet in listed(doc, system)? {
             let (node, src) = planet_entity(doc, planet)?;
-            let station = some_id(&node, keys::SHIPCLASS_ORBITAL_STATION, src);
+            let Holders {
+                colony,
+                owner: ruler,
+                controller,
+                station,
+                ..
+            } = Holders::of(doc, &node, src);
             held.fleets
                 .extend(station.filter(|&f| owns(f) && stationed(s, f, system)));
-            let controller = some_id(&node, keys::CONTROLLER, src);
-            let colony = colony_of(doc, &node, src);
             let mut occupier = None;
             if let Some(colony) = colony {
-                if some_id(&node, keys::OWNER, src) != Some(owner) {
+                if ruler != Some(owner) {
                     continue;
                 }
                 occupier = controller.filter(|&c| c != owner);
@@ -482,18 +461,17 @@ impl Holdings {
         let Some(colony) = live(doc, Table::Colony, id)? else {
             return Ok(None);
         };
+        let mut armies = Vec::new();
         for army in some_ids(&colony.node, keys::ARMY, colony.src) {
             if let Some(found) = live(doc, Table::Army, army)?
                 && some_id(&found.node, keys::OWNER, found.src) == Some(self.owner)
                 && some_id(&found.node, keys::SHIP, found.src).is_none()
             {
-                self.armies.push(army);
-                self.leaders
-                    .extend(some_id(&found.node, keys::LEADER, found.src));
+                armies.push(army);
             }
         }
-        self.leaders
-            .extend(some_id(&colony.node, keys::GOVERNOR, colony.src));
+        self.leaders.extend(posted(doc, &colony, &armies)?);
+        self.armies.extend(armies);
         Ok(some_id(&colony.node, keys::ARMY_BUILD_QUEUE, colony.src))
     }
 
@@ -594,14 +572,17 @@ impl Holdings {
     fn leave(&self, plan: &mut Plan, s: &Session) -> Result<(), OpError> {
         let edit = country_edit(plan, &s.doc, self.owner)?;
         move_capital(&s.doc, edit, &self.colonies)?;
-        unlist(edit, &lists::country::OWNED_ARMIES, &self.armies)?;
-        unlist(edit, &lists::country::OWNED_PLANETS, &self.colonies)?;
-        unlist(edit, &lists::country::CONTROLLED_COLONIES, &self.colonies)?;
-        unlist(edit, &lists::country::CONTROLLED_PLANETS, &self.planets())?;
-        for &fleet in &self.fleets {
-            unlist_fleet(edit, fleet)?;
+        self.listed(&self.planets()).leave(edit)
+    }
+
+    /// The holdings, whose bodies are `planets`, as a country lists them.
+    fn listed<'h>(&'h self, planets: &'h [u32]) -> CountryHoldings<'h> {
+        CountryHoldings {
+            colonies: &self.colonies,
+            planets,
+            armies: &self.armies,
+            fleets: &self.fleets,
         }
-        Ok(())
     }
 
     /// Name `to` on the bodies, the armies, the construction queues and their items.
@@ -648,9 +629,12 @@ impl Holdings {
     fn arrive(&self, plan: &mut Plan, s: &Session, to: u32) -> Result<(), OpError> {
         let doc = &s.doc;
         for (&occupier, lists) in self.occupiers.iter().filter(|&(&o, _)| o != to) {
-            let edit = country_edit(plan, doc, occupier)?;
-            unlist(edit, &lists::country::CONTROLLED_COLONIES, &lists.colonies)?;
-            unlist(edit, &lists::country::CONTROLLED_PLANETS, &lists.planets)?;
+            let occupied = CountryHoldings {
+                colonies: &lists.colonies,
+                planets: &lists.planets,
+                ..CountryHoldings::default()
+            };
+            occupied.leave(country_edit(plan, doc, occupier)?)?;
         }
         let seen = held(
             country_edit(plan, doc, self.owner)?,
@@ -663,18 +647,7 @@ impl Holdings {
             .copied()
             .filter(|f| seen.contains(f))
             .collect();
-        let sensed = missing(edit, &lists::country::SENSOR_RANGE_FLEETS, &sensed)?;
-        list_fleets(edit, &self.fleets, &sensed)?;
-        // In file order, since those the country lacks are written one after another.
-        for (list, ids) in [
-            (&lists::country::OWNED_ARMIES, &self.armies),
-            (&lists::country::OWNED_PLANETS, &self.colonies),
-            (&lists::country::CONTROLLED_COLONIES, &self.colonies),
-            (&lists::country::CONTROLLED_PLANETS, &self.planets()),
-        ] {
-            let ids = missing(edit, list, ids)?;
-            append(edit, list, &ids)?;
-        }
+        self.listed(&self.planets()).join(edit, &sensed)?;
         if let Some(first) = self.colonies.first()
             && edit.entity()?.find(keys::CAPITAL, &edit.buf).is_none()
         {

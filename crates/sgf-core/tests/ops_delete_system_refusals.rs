@@ -1,6 +1,6 @@
-//! What refuses the deletion of a system a 4.6 save held: an empire's capital or starting
-//! system, a row added since the file was opened, and the save's version. What names the
-//! system from elsewhere refuses nothing.
+//! What refuses the deletion of a system a 4.6 save held: an empire's capital, a row
+//! added since the file was opened, and the save's version. What names the system from
+//! elsewhere refuses nothing.
 
 use std::collections::BTreeMap;
 
@@ -113,14 +113,12 @@ fn a_capital_arkship_is_refused() {
 }
 
 #[test]
-fn an_empires_starting_system_is_refused() {
-    let mut session = edited_where(
+fn an_empires_starting_system_takes_the_deletion() {
+    taken_where(
         &["\ncountry=\n"],
         "\t\tstarting_system=349\n",
         "\t\tstarting_system=516\n",
     );
-    let message = "Can't delete Occidan #516, because it is an empire's starting system, and that hasn't been tested in game.";
-    assert_refusals(&mut session, [(delete(OCCIDAN), message)]);
 }
 
 /// A cosmic storm over a system, in its own `storm` key or among a storm's systems, and one
@@ -275,8 +273,7 @@ fn what_the_sample_accepts() {
                 .split_once(&format!(" #{id}, because "))
                 .unwrap_or_else(|| panic!("{message}"));
             assert!(system.starts_with("Can't delete "), "{message}");
-            why.strip_suffix(", and that hasn't been tested in game.")
-                .or_else(|| why.strip_suffix('.'))
+            why.strip_suffix('.')
                 .unwrap_or_else(|| panic!("{message}"))
                 .to_owned()
         });

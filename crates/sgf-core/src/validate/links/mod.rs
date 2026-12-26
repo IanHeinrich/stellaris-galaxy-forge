@@ -47,8 +47,6 @@ pub enum After {
     Taken,
     /// Some edit leaves it, and the game was seen to clean it up or play on, as the reason says.
     Left(&'static str),
-    /// Some edit leaves it, and what the game makes of it is not known.
-    Unknown,
 }
 
 impl After {
@@ -56,7 +54,6 @@ impl After {
         match self {
             Self::Taken => "taken",
             Self::Left(_) => "left",
-            Self::Unknown => "unknown",
         }
     }
 }
@@ -66,7 +63,7 @@ const GAMES_OWN: &str = "the game's own saves name gone rows here (4.6.2)";
 const KEPT: &str = "the game keeps it, and played on for a month or a year without harm (4.6.2)";
 const ON_LOAD: &str = "the game drops it on load (4.6.2)";
 const WITHIN_A_MONTH: &str = "the game drops it within a month (4.6.2)";
-const WITHIN_A_DAY: &str = "the game drops the sector within a day (4.6.2)";
+const WITHIN_A_DAY: &str = "the game drops it within a day (4.6.2)";
 
 const PLACES: [&[Place]; 6] = [
     systems::PLACES,

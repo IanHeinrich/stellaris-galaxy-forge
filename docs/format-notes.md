@@ -581,9 +581,10 @@ for planets or deposits.
   `buildable_*` block, and its queues are the planet's `build_queue` and
   the colony's `army_build_queue`. A queue lists its items in `items`.
   When the capital's colony is destroyed the game makes the colony with
-  the highest `num_sapient_pops` the new `capital`, and gives its sector's
-  `local_capital` a live colony. A sector naming a dead one is rebuilt
-  within a day of loading. It does not repair a `capital` that
+  the highest `num_sapient_pops` the new `capital`, and the `local_capital`
+  of the sector it is in. What it does with a sector naming a dead one is
+  under [Ids of what is gone](#ids-of-what-is-gone). It does not repair a
+  `capital` that
   names a dead colony: two months later the key was unchanged (4.4 save in
   4.6.2). The editor leaves a species' `home_planet` and the items in queues
   it leaves without an owner for the game. In 4.6.2 the `home_planet` stayed
@@ -2524,27 +2525,71 @@ does with the id there. `sgf links <save>` prints the places a save uses.
     `origin` and `attach`, a system's `init_parent`, a leader's
     `background_planet` and `location`, a species' `home_planet` and a
     storm's `storm_influence_groups`.
-- What the game makes of the rest is not known. These are the places an
-  edit leaves an id at that no such save has shown:
-  - after a system is deleted: `rim_galactic_objects`,
-    `restricted_systems`, a cluster's `position`, a fleet's `mia_from` and
-    the `coordinate` of its combat or its order, a debris field's
-    `coordinate`, the starbase a construction item names, and the systems
-    in the events of a first contact;
-  - after a planet is deleted: a country's `location`, a special project's
-    `carrier` and `coordinate`, and the planet a fleet's order, action or
-    `auto_move_target` names;
-  - after a colony is removed: the `capital` of a country that doesn't own
-    it, the `battles` of a war, a situation's `target`, and the `scope` of
-    a mission, a special project, a fleet's action or a first contact;
-  - after a fleet or station is deleted: another fleet's
-    `incoming_merges`, the starbase an order names, a ship's `auras`, a
-    fleet template's `home_base`, and the `scope` of a mission or a
-    special project;
-  - after a pre-FTL civilisation is deleted: `ai.last_diplo_actions` and
-    a planet's `delayed_event`;
-  - `last_created_army`, `last_created_fleet` and `last_created_leader`
-    when the newest row goes.
+- Some ids do harm when a delete leaves them, so an edit clears them:
+  - a fleet's `current_order` that leads to a deleted system. The game
+    drops the order within a day and sends the fleet home. It takes out one
+    that has no home, with its country: the Champions Forge Arena went that
+    way, and lives when its order is gone.
+  - the step a patrol is in, `actions.repeat.current`, when the fleet is in
+    orbit of the deleted planet. With it the fleet stands still for good.
+    A fleet still on its way to the planet moves on within a month.
+  - the `carrier` and `coordinate` of a special project in progress or
+    completed. The project stays at the dead planet for ever. The game's
+    own delete moves both to the empire's capital planet, and takes the
+    project out when the capital is aboard an arkship. An empire that loses
+    its last colony has no capital to move it to, so an edit leaves the
+    project. It loses its `status` within a day and was still there after
+    six months. The game's own delete ends such an empire within a day.
+  - a deleted fleet in another fleet's `incoming_merges`. It stays there
+    without harm, but the game's own delete takes it out.
+  - the dead `local_capital` of a sector. The game keeps the sector only
+    when the empire's new capital is in it, and makes that its
+    `local_capital`. It drops any other within a day, whatever colonies are
+    left there: the row turns to `none`, the country's `sectors.owned` loses
+    the id, and the systems' `sector` holds the null id. Within the month it
+    makes a new `normal_sector` of the systems with colonies left, under the
+    most populous one. An empire whose capital moves out of its
+    `core_sector` still had none a year later.
+  - The editor keeps a `normal_sector` under its most populous colony. That
+    is the editor's choice, because the sector keeps its name and settings,
+    and the game played a year with one. A sector with no colony left goes,
+    and so does a `core_sector` the empire's new capital is not in. With
+    such a core sector left under another colony, the game kept it for a
+    month beside the capital's own sector.
+- The rest an edit leaves to the game. I played saves with 20 to 30
+  deletes each for a day and a month, and one for six months, in 4.6.2.
+  - Gone on load: a country's `location`, the `source` of a ship's `auras`
+    and the `home_base` of a fleet template.
+  - Gone within a day: the starbase a construction item or an order names,
+    the planet an order or `auto_move_target` names, the fleet, the system
+    or the colony an order is aimed at, and `ai.last_diplo_actions`. The
+    fleet stays and gets a new order, or goes on to the next in its queue.
+  - Gone within a day, in a fight: the deleted fleet in `in_combat_with`
+    and the deleted ship in a `targeting_module`. The other fleet fights on
+    against what is left. With nobody left it stops fighting.
+  - Gone within a day, with the row: a project whose `species` names a
+    removed colony, even one in progress.
+  - Gone within a day, with the row: a contract whose `location` is a deleted
+    system. It ends as it does after the game's own delete, and the operator's
+    event chain with it. A contract type that looks into the system, such as
+    `contract_clear_blockers`, logs `Wrong scope for trigger` once on load.
+  - Gone within a month: a special project nobody has begun.
+  - Kept, without harm: `rim_galactic_objects`, `restricted_systems`, a
+    cluster's `position`, a debris field's `coordinate`, a fleet's
+    `mia_from` and the `coordinate` of its combat until it is back, the
+    `battles` of a war, a situation's `target`, a planet's `delayed_event`,
+    the planet and the fleet a queued order names, a country's `astral_rifts`,
+    `detection_intel` and `decloaked_nonallied_fleets`, the `capital` of a
+    country that doesn't own the colony, and the `scope` of a mission, a
+    special project, a fleet's action, an astral rift's events or a first
+    contact. `last_created_army`, `last_created_fleet`,
+    `last_created_leader`, `last_created_ship` and `last_created_system`
+    stay until the next one is made.
+  - Kept, with a mark: the `orbital_line` of a deleted system. The game's own
+    delete adds `killed=yes` to it. An edit leaves it as it is, and the game
+    played on for a year without harm.
+- The game never hands out a deleted id again. The next thing made in the
+  slot of an `<id>=none` row gets the id plus 16777216, systems included.
 
 ## 4.5 (Cygnus)
 

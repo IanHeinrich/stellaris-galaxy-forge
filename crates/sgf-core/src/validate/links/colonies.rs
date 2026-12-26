@@ -1,7 +1,7 @@
 //! The colonies: their people, buildings, armies and what they build.
 
-use super::After::{Left, Taken, Unknown};
-use super::{GAMES_OWN, ON_LOAD, Place, Table, WITHIN_A_MONTH, by_type, one};
+use super::After::{Left, Taken};
+use super::{GAMES_OWN, ON_LOAD, Place, Table, WITHIN_A_DAY, WITHIN_A_MONTH, by_type, one};
 
 pub(super) const PLACES: &[Place] = &[
     by_type(
@@ -176,7 +176,7 @@ pub(super) const PLACES: &[Place] = &[
     one(
         "construction/item_mgr/items/#/../starbase",
         Table::Starbase,
-        Unknown,
+        Left(WITHIN_A_DAY),
     ),
     one("construction/item_mgr/items/#/../ship", Table::Ship, Taken),
     one(
