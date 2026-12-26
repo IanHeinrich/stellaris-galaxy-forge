@@ -8,7 +8,7 @@ use serde::Deserialize;
 use serde::de::{DeserializeOwned, IgnoredAny};
 use serde_json::{Value, json};
 use sgf_app_lib::state::document::held;
-use sgf_core::ops::{ClassChange, Op};
+use sgf_core::ops::{ClassChange, Op, PreFtlAgeStart, PreFtlRemains, TombWorld};
 use sgf_core::projections::galaxy::{CountryNode, GalaxyGraph, SystemNode};
 use sgf_core::session::Session;
 use sgf_core::views::details::{BodyRole, PlanetSummary, SystemDetails};
@@ -73,10 +73,10 @@ impl Edit {
         Self::Op(Box::new(op))
     }
 
-    /// The op an edit file gives for this edit.
+    /// The op an edit file gives for this edit, without what the install fills in.
     fn bare(&self) -> Option<Op> {
         let (kind, args) = match self {
-            Self::Op(op) => return Some(Op::clone(op)),
+            Self::Op(op) => return Some(without_filled(Op::clone(op))),
             Self::Command("delete_megastructure", args) => ("DeleteMegastructure", args),
             Self::Command("delete_ring_world", args) => ("DeleteRingWorld", args),
             Self::Command(..) => return None,
@@ -85,6 +85,26 @@ impl Edit {
         value["type"] = kind.into();
         Some(serde_json::from_value(value).expect("an op of the command's arguments"))
     }
+}
+
+/// `op` without the parts the app fills in from the install before it sends it.
+fn without_filled(mut op: Op) -> Op {
+    match &mut op {
+        Op::SetPreFtlAge { name, start, .. } => {
+            *name = None;
+            *start = PreFtlAgeStart::default();
+        }
+        Op::DeletePreFtl {
+            leave: PreFtlRemains::TombWorld(world),
+            ..
+        } => *world = TombWorld::default(),
+        Op::SetStoredResource { after, .. } => after.clear(),
+        Op::RemoveCivic { seat, .. } => *seat = None,
+        Op::SetLeaderLevel { offer, .. } => offer.clear(),
+        Op::AddLeaderTrait { replaces, .. } => replaces.clear(),
+        _ => {}
+    }
+    op
 }
 
 /// The op the app would send as `value`, without the fields only an undo or the shell fills.
@@ -171,7 +191,8 @@ pub struct Run {
     pub passed_over: Vec<String>,
     /// The op last sent, `None` after a command.
     pub sent: Option<&'static str>,
-    /// Each edit the editor took, oldest first, as an edit file gives it; `None` for a command
+    /// Each edit the editor took, oldest first, as an edit file gives it: with nothing the install
+    /// fills in. `None` for a command
     /// that builds more than its arguments name.
     pub ops: Vec<Option<Op>>,
 }

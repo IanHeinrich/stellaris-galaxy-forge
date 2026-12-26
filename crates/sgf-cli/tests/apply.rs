@@ -1,5 +1,9 @@
 //! `sgf apply`: the ops that edit files hold, applied to a save or scenario in order.
+use std::path::Path;
+use std::process::Command;
+
 use serde_json::{Value, json};
+use sgf_core::document::Document;
 use tempfile::TempPath;
 
 use crate::common::{
@@ -522,6 +526,46 @@ fn apply_fills_in_what_an_edit_needs_from_the_install() {
         "{text}"
     );
     assert!(text.contains(" to dyson_sphere_restored\n"), "{text}");
+}
+
+/// With no install found the edits go as their files give them, one by one or in a batch: a class
+/// change with the rules of both classes in it, and a type change with the types its row may take.
+#[test]
+fn apply_without_an_install_takes_what_the_files_give() {
+    let class = json!({ "type": "SetBodyClass", "body": 585,
+        "from": { "class": "pc_barren", "change": "any", "models": 0 },
+        "to": { "class": "pc_ocean", "change": "any", "models": 0 } });
+    let kinds = json!({ "type": "SetMegastructureType", "megastructure": 3,
+        "kind": "dyson_sphere_restored",
+        "kinds": ["dyson_sphere_ruined", "dyson_sphere_restored"] });
+    let batch = json!({ "type": "Batch", "description": "Both", "ops": [class, kinds] });
+    let nowhere = tempfile::tempdir().unwrap();
+    for ops in [vec![class, kinds], vec![batch]] {
+        let files = edits(&ops);
+        let out = nowhere.path().join("out.sav");
+        let ran = Command::new(env!("CARGO_BIN_EXE_sgf"))
+            .args(["apply", SAMPLE_4_5])
+            .args(files.iter().map(AsRef::<Path>::as_ref))
+            .arg("-o")
+            .arg(&out)
+            .env_remove("STEAM_PATH")
+            .env_remove("ProgramFiles")
+            .env_remove("ProgramFiles(x86)")
+            .env("HOME", nowhere.path())
+            .output()
+            .expect("run sgf");
+        ok(&ran);
+        let warned = String::from_utf8_lossy(&ran.stderr).into_owned();
+        assert!(warned.contains("without game data"), "{warned}");
+        let page = sgf(&["validate", out.to_str().unwrap()]);
+        assert_eq!(page.status.code(), Some(0));
+        let written = Document::load(&out).expect("open the written save");
+        let text = String::from_utf8_lossy(written.original()).into_owned();
+        assert!(text.contains("type=\"dyson_sphere_restored\""));
+        assert!(!text.contains("type=\"dyson_sphere_ruined\""));
+        let planet = text.find("\n\t\t585=\n").expect("planet 585");
+        assert!(text[planet..planet + 100].contains("planet_class=\"pc_ocean\""));
+    }
 }
 
 /// An install named and not there is an error, and nothing is written.

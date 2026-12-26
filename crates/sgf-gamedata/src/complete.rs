@@ -4,7 +4,7 @@
 use sgf_core::cst;
 use sgf_core::entity::{EntityAddr, EntityKind, get_entity_source, get_government};
 use sgf_core::message::Message;
-use sgf_core::ops::{Op, PlanetClassRule, PreFtlRemains, SystemRadii, TombWorld};
+use sgf_core::ops::{ClassChange, Op, PlanetClassRule, PreFtlRemains, SystemRadii, TombWorld};
 use sgf_core::session::Session;
 use sgf_core::views::{ErrorKind, SgfError};
 
@@ -22,6 +22,8 @@ pub enum CompleteError {
     /// A planet class change, whose rules only the install has.
     NoGameData,
     NoClass(String),
+    /// A batch with an edit filled in from the document after one that may change what it reads.
+    OneAtATime,
 }
 
 impl CompleteError {
@@ -31,6 +33,7 @@ impl CompleteError {
             Self::NoGameData => Message::new("errors.no_game_data")
                 .arg("action", Message::new("errors.action.change_planet_class")),
             Self::NoClass(class) => Message::new("errors.no_planet_class").arg("class", class),
+            Self::OneAtATime => Message::new("errors.batch_one_at_a_time"),
         }
     }
 }
@@ -54,23 +57,85 @@ impl From<CompleteError> for SgfError {
 
 impl GameData {
     /// `op`, an edit to `session`'s document, with what it needs from the install filled in from
-    /// `gd`, each op of a batch from the document as it stands before the batch. A planet class
-    /// change takes the install's word whatever the caller sent, and is refused without game
-    /// data. Any other op keeps what it names already, and without game data all it names.
+    /// `gd`. What the op names already is kept, but for the two class rules of a planet class
+    /// change, which are the install's whatever the caller sent. A megastructure type change that
+    /// names the types it may take is kept whole. Each op of a batch is filled in from the document
+    /// as it stands before the batch, so one that reads the document is refused unless it comes
+    /// first or after ops it is [`apart`] from. Without game data a planet class change is refused
+    /// and any other op is left as it is.
     pub fn complete(gd: Option<&Self>, session: &Session, op: Op) -> Result<Op, CompleteError> {
         match (op, gd) {
             (Op::Batch { description, ops }, gd) => Ok(Op::Batch {
                 description,
-                ops: ops
-                    .into_iter()
-                    .map(|op| Self::complete(gd, session, op))
-                    .collect::<Result<_, _>>()?,
+                ops: Self::members(gd, session, ops)?,
             }),
-            (Op::SetBodyClass { body, from, to, .. }, gd) => gd
-                .ok_or(CompleteError::NoGameData)?
-                .class_change(session, body, &from.class, &to.class),
+            (
+                Op::SetBodyClass {
+                    body,
+                    from,
+                    to,
+                    districts,
+                    model,
+                },
+                gd,
+            ) => {
+                let gd = gd.ok_or(CompleteError::NoGameData)?;
+                let (from, to) = (gd.class_rule(&from.class)?, gd.class_rule(&to.class)?);
+                Ok(Op::SetBodyClass {
+                    body,
+                    districts: match districts.is_empty() {
+                        true => gd.district_changes(&from.class, &to.class),
+                        false => districts,
+                    },
+                    model: model.or_else(|| model_built(gd, session, body, &to)),
+                    from,
+                    to,
+                })
+            }
             (op, Some(gd)) => Ok(gd.filled(session, op)),
             (op, None) => Ok(op),
+        }
+    }
+
+    /// The ops of a batch, each completed.
+    fn members(
+        gd: Option<&Self>,
+        session: &Session,
+        ops: Vec<Op>,
+    ) -> Result<Vec<Op>, CompleteError> {
+        let mut members = Vec::with_capacity(ops.len());
+        for op in ops {
+            let reads = gd.is_some_and(|gd| gd.reads_document(&op));
+            if reads && !members.iter().all(|earlier| apart(earlier, &op)) {
+                return Err(CompleteError::OneAtATime);
+            }
+            members.push(Self::complete(gd, session, op)?);
+        }
+        Ok(members)
+    }
+
+    /// Whether [`Self::complete`] fills `op` in from the document. A removed civic is left out: its
+    /// seat is looked up there, but no edit gives an empire a seat, and the op passes over one that
+    /// has gone.
+    fn reads_document(&self, op: &Op) -> bool {
+        match op {
+            Op::DeleteMegastructure {
+                dismantle, marks, ..
+            } => dismantle.is_none() || marks.is_empty(),
+            Op::MoveMegastructure { marks, .. } => marks.is_empty(),
+            Op::SetMegastructureType { kinds, .. } => kinds.is_empty(),
+            Op::SetBodyClass {
+                to, model: None, ..
+            } => self
+                .planet_class_rule(&to.class)
+                .is_some_and(|to| matches!(to.change, ClassChange::Structure(_))),
+            Op::SetPreFtlAge { start, .. } => start.is_empty(),
+            Op::DeletePreFtl {
+                leave: PreFtlRemains::TombWorld(world),
+                ..
+            } => *world == TombWorld::default(),
+            Op::SetLeaderLevel { offer, .. } => offer.is_empty(),
+            _ => false,
         }
     }
 
@@ -89,30 +154,14 @@ impl GameData {
         self.recruits();
     }
 
-    fn class_change(
-        &self,
-        session: &Session,
-        body: u32,
-        from: &str,
-        to: &str,
-    ) -> Result<Op, CompleteError> {
-        let rule = |class: &str| -> Result<PlanetClassRule, CompleteError> {
-            self.planet_class_rule(class)
-                .ok_or_else(|| CompleteError::NoClass(class.to_owned()))
-        };
-        let (from, to) = (rule(from)?, rule(to)?);
-        Ok(Op::SetBodyClass {
-            body,
-            districts: self.district_changes(&from.class, &to.class),
-            model: model_built(self, session, body, &to),
-            from,
-            to,
-        })
+    fn class_rule(&self, class: &str) -> Result<PlanetClassRule, CompleteError> {
+        self.planet_class_rule(class)
+            .ok_or_else(|| CompleteError::NoClass(class.to_owned()))
     }
 
     /// `op` with each part its caller left empty as the install has it.
     fn filled(&self, session: &Session, op: Op) -> Op {
-        match with_body_marks(Some(self), session, op) {
+        match with_body_marks(self, session, op) {
             Op::DeleteMegastructure {
                 megastructure,
                 dismantle: None,
@@ -216,6 +265,27 @@ impl GameData {
             CivicSeat::Picked { seat } => Some(seat),
             _ => None,
         }
+    }
+}
+
+/// Whether `op` reads nothing `earlier` changes: they are one kind of edit of two things, and that
+/// kind reads only what it is of. A megastructure's new type or place is not, since it says what
+/// the edit of another beside it leaves.
+fn apart(earlier: &Op, op: &Op) -> bool {
+    match (earlier, op) {
+        (
+            Op::DeleteMegastructure {
+                megastructure: a, ..
+            },
+            Op::DeleteMegastructure {
+                megastructure: b, ..
+            },
+        )
+        | (Op::SetBodyClass { body: a, .. }, Op::SetBodyClass { body: b, .. })
+        | (Op::SetPreFtlAge { country: a, .. }, Op::SetPreFtlAge { country: b, .. })
+        | (Op::DeletePreFtl { country: a, .. }, Op::DeletePreFtl { country: b, .. })
+        | (Op::SetLeaderLevel { leader: a, .. }, Op::SetLeaderLevel { leader: b, .. }) => a != b,
+        _ => false,
     }
 }
 

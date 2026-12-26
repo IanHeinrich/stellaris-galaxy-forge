@@ -151,7 +151,10 @@ pub enum Command {
     /// of several that apply as one, its description a key of app/src/locales/en/ops.json. A
     /// refused op names its file and writes nothing. What an op needs from the install and the
     /// file leaves out, such as what deleting a megastructure takes back, is filled in as the
-    /// app fills it in; without an install the op goes as the file gives it.
+    /// app fills it in, and what the file gives is kept. Only the rules of the two classes of a
+    /// SetBodyClass always come from the install, and a SetMegastructureType with its own kinds
+    /// goes whole as the file gives it. Without an install every op does. An op that takes values
+    /// from the install has to come first in its batch, or stand in a file of its own.
     #[command(verbatim_doc_comment)]
     Apply {
         sav: PathBuf,

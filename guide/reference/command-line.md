@@ -140,10 +140,21 @@ under `ops` and applies them as one step.
 needs from them, as the app does. A `DeleteMegastructure` with only its
 `megastructure` also takes back the modifiers and deposits that
 megastructure left. `--no-mods` reads the base game only, and
-`--install <folder>` points at Stellaris. If `apply` can't find
-Stellaris, it prints a warning and applies each edit as the file gives
-it. A planet's class and a megastructure's type can't be changed without
-the game data.
+`--install <folder>` points at Stellaris.
+
+A value your file gives itself is kept. There are two special cases:
+
+- The rules in a `SetBodyClass`'s `from` and `to` always come from your
+  game data. Its `districts` and `model` are kept.
+- A `SetMegastructureType` with its own `kinds` is applied exactly as the
+  file gives it, so include its `marks`, `from` and `to` as well.
+
+If `apply` can't find Stellaris, it prints a warning and applies every
+edit as the file gives it. A `SetBodyClass` then needs the rules of both
+classes, and a `SetMegastructureType` needs its own `kinds`.
+
+An edit that takes values from your game data has to come first in its
+`Batch`, or stand in a file of its own.
 
 `apply` saves in place with the same backup as the app, or writes
 elsewhere with `-o <file>`. If an edit is refused, `apply` names the

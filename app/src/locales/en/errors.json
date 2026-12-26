@@ -72,6 +72,7 @@
   "errors.at.record": "save statement",
   "errors.at.settings": "galaxy settings",
   "errors.at_byte": "{reason} at byte {offset}",
+  "errors.batch_one_at_a_time": "make these edits one at a time: an edit that takes values from the game data has to come first in its batch",
   "errors.check.batch": "a batch cannot be checked: check each of its ops",
   "errors.check.follow_up": "{op} cannot be checked: its second step needs its first applied",
   "errors.class_rolls.no_body": "body {body} does not exist",

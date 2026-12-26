@@ -9,10 +9,10 @@ use sgf_gamedata::{GameData, LoadOptions};
 
 use super::{Run, game_data, game_data_or_warn, mutate};
 
-/// Apply the op each of `edits` holds to the document at `sav`, completed from the install as the
-/// app completes it, then save it (to `out`, or in place with a backup). Nothing is written or
-/// reported when a file does not parse or an op is refused. An install `--install` names that
-/// cannot be read is an error, and with none found the ops go as the files give them.
+/// Apply the op each of `edits` holds to the document at `sav`, with what the file leaves out
+/// filled in from the install, then save it (to `out`, or in place with a backup). Nothing is
+/// written or reported when a file does not parse or an op is refused. An install `--install`
+/// names that cannot be read is an error, and with none found the ops go as the files give them.
 pub fn run(sav: &Path, out: Option<&Path>, edits: &[PathBuf], opts: &LoadOptions) -> Run {
     let ops = edits
         .iter()
@@ -29,7 +29,10 @@ pub fn run(sav: &Path, out: Option<&Path>, edits: &[PathBuf], opts: &LoadOptions
     for (path, op) in ops {
         let name = op.name();
         let refused = |e: &dyn Display| format!("{}: {name}: {e}", path.display());
-        let op = GameData::complete(gd.as_ref(), &session, op).map_err(|e| refused(&e))?;
+        let op = match &gd {
+            Some(gd) => GameData::complete(Some(gd), &session, op).map_err(|e| refused(&e))?,
+            None => op,
+        };
         let result = session.apply(op).map_err(|e| refused(&e))?;
         descriptions.push(result.entry.description);
         issues = result.issues;

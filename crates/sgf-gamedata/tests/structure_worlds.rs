@@ -180,37 +180,54 @@ fn districts_convert_to_the_first_entry_the_new_class_may_hold() {
     assert!(gd.district_changes("pc_ring", "pc_square").is_empty());
 }
 
-/// A completed class change takes its district changes from the install, whatever the caller
-/// sent, and only between structure worlds.
+/// A completed class change takes the rules of both classes from the install, whatever the caller
+/// sent, and its district changes and model only where the caller gave none.
 #[test]
-fn class_rules_fill_the_district_changes() {
+fn a_class_change_keeps_the_districts_and_model_it_is_given() {
     let (_dir, gd) = structures();
-    let op = |from: &str, to: &str| Op::SetBodyClass {
-        body: 7,
-        from: PlanetClassRule {
-            class: from.to_owned(),
-            change: ClassChange::Any,
-            models: 0,
-        },
-        to: PlanetClassRule {
-            class: to.to_owned(),
-            change: ClassChange::Any,
-            models: 0,
-        },
-        districts: vec![DistrictChange {
-            from: "district_city".to_owned(),
-            to: None,
-        }],
-        model: None,
+    let sent = |class: &str| PlanetClassRule {
+        class: class.to_owned(),
+        change: ClassChange::Any,
+        models: 9,
     };
+    let own = vec![DistrictChange {
+        from: "district_own".to_owned(),
+        to: None,
+    }];
     let session = common::open_4_5();
-    let filled = |from, to| match GameData::complete(Some(&gd), &session, op(from, to)) {
-        Ok(Op::SetBodyClass { districts, .. }) => districts,
-        other => panic!("{other:?}"),
+    let filled = |from: &str, to: &str, given: &[DistrictChange], model: Option<&str>| {
+        let op = Op::SetBodyClass {
+            body: 7,
+            from: sent(from),
+            to: sent(to),
+            districts: given.to_vec(),
+            model: model.map(str::to_owned),
+        };
+        match GameData::complete(Some(&gd), &session, op) {
+            Ok(Op::SetBodyClass {
+                from: old,
+                to: new,
+                districts,
+                model,
+                ..
+            }) => {
+                assert_eq!(Some(old), gd.planet_class_rule(from));
+                assert_eq!(Some(new), gd.planet_class_rule(to));
+                (districts, model)
+            }
+            other => panic!("{other:?}"),
+        }
     };
-    assert_eq!(filled("pc_ring", "pc_broken_ring").len(), 1);
-    assert!(filled("pc_ring", "pc_square").is_empty());
-    assert!(filled("pc_plain", "pc_ring").is_empty());
+    assert_eq!(
+        filled("pc_ring", "pc_broken_ring", &[], None),
+        (gd.district_changes("pc_ring", "pc_broken_ring"), None)
+    );
+    assert!(filled("pc_ring", "pc_square", &[], None).0.is_empty());
+    assert!(filled("pc_plain", "pc_ring", &[], None).0.is_empty());
+    assert_eq!(
+        filled("pc_ring", "pc_broken_ring", &own, Some("own_entity")),
+        (own.clone(), Some("own_entity".to_owned()))
+    );
 }
 
 /// Planets of the 4.5 sample: a colony of country 0, which builds in `mammalian_01`, a colony of
@@ -226,8 +243,7 @@ const OF_PRE_FTL: u32 = 58;
 /// A colony of country 16777226, in `fallen_empire_01`, which the game has no habitat of.
 const OF_FALLEN_EMPIRE: u32 = 385;
 
-/// The model the op that makes planet `body` of the 4.5 sample a `to` is given, whatever model the
-/// caller names.
+/// The model the op that makes planet `body` of the 4.5 sample a `to` is given.
 fn given(gd: &GameData, body: u32, from: &str, to: &str) -> Option<String> {
     let rule = |class: &str| PlanetClassRule {
         class: class.to_owned(),
@@ -239,7 +255,7 @@ fn given(gd: &GameData, body: u32, from: &str, to: &str) -> Option<String> {
         from: rule(from),
         to: rule(to),
         districts: Vec::new(),
-        model: Some("a_lie".to_owned()),
+        model: None,
     };
     match GameData::complete(Some(gd), &common::open_4_5(), op) {
         Ok(Op::SetBodyClass { model, .. }) => model,
