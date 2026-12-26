@@ -273,48 +273,48 @@ describe("the bodies of a system", () => {
     expect([undefined, 0, 1, 3, 4].map((entity) => drawnAs(entity))).toEqual([
       ["planet_disc:pc_continental"],
       ["planet_disc:pc_continental"],
-      ["planet_disc:pc_continental:model2"],
-      ["planet_disc:pc_continental:model4"],
+      ["planet_disc:pc_continental:model2", "planet_disc:pc_continental"],
+      ["planet_disc:pc_continental:model4", "planet_disc:pc_continental"],
       ["planet_disc:pc_continental"],
     ]);
   });
 
   it.each([
-    ["a shattered world", { shattered: true }, ["planet_disc_shattered:pc_x:2"]],
-    ["an asteroid", { asteroid: true }, []],
-    ["a class drawn from its icon", { flat_art: true }, []],
-  ])("draws the model a save names for %s as it draws any planet", (_, over, own) => {
+    ["a shattered world", { shattered: true }, { shattered: true }],
+    ["an asteroid", { asteroid: true }, { irregular: true }],
+    ["a class drawn from its icon", { flat_art: true }, { irregular: true, flat: true }],
+  ])("gives %s the model its save names over how its class is drawn", (_, over, own) => {
     const view = { ...planetClassView("pc_x", false), ...over };
     const planetClasses = new Map(sources.planetClasses).set(view.key, view);
     const planet = planetSummary({
       id: 2,
       class: "pc_x",
-      entity_name: "wreck_entity",
       layout: bodyLayout({ orbit: fixed(40), at: [40, 0], size: fixed(10) }),
     });
-    const { look } = save([sun, planet], { planetClasses }).bodyById.get(2)!;
-    const { surfaceKeys, model, irregular, flat, shattered } = look;
-    expect({ surfaceKeys, model, irregular, flat, shattered }).toEqual({
-      surfaceKeys: ["planet_model:wreck_entity", ...own],
-      model: null,
-      irregular: false,
-      flat: false,
-      shattered: false,
+    const look = (over: Partial<PlanetSummary>) =>
+      save([sun, { ...planet, ...over }], { planetClasses }).bodyById.get(2)!.look;
+    expect(look({})).toMatchObject({ named: null, ...own });
+    expect(look({ entity_name: "wreck_entity" })).toEqual({
+      ...look({}),
+      named: "planet_model:wreck_entity",
     });
   });
 
-  it("draws a save planet's own model before its class's disc, and draws it afresh when the model changes", () => {
+  it("names a save planet's own model beside its class's disc, and draws it afresh when the model changes", () => {
     const layout = bodyLayout({ orbit: fixed(40), at: [40, 0], size: fixed(10) });
     const plain = planetSummary({ id: 2, class: "pc_continental", layout });
     const paradise = { ...plain, entity_name: "ocean_paradise_planet_01_entity" };
-    const keys = (planet: PlanetSummary) => save([sun, planet]).bodyById.get(2)!.look.surfaceKeys;
+    const keys = (planet: PlanetSummary) => {
+      const { named, surfaceKeys } = save([sun, planet]).bodyById.get(2)!.look;
+      return [named, ...surfaceKeys];
+    };
     expect(keys(paradise)).toEqual([
       "planet_model:ocean_paradise_planet_01_entity",
       "planet_disc:pc_continental",
     ]);
-    expect(keys(plain)).toEqual(["planet_disc:pc_continental"]);
+    expect(keys(plain)).toEqual([null, "planet_disc:pc_continental"]);
     const star = save([{ ...sun, entity_name: "star_entity" }]).bodyById.get(1)!;
-    expect(star.look.surfaceKeys).toEqual(["star_disc:pc_g_star"]);
+    expect(star.look).toMatchObject({ named: null, surfaceKeys: ["star_disc:pc_g_star"] });
 
     const shown = save([sun, plain]);
     const given = systemContext({

@@ -8,7 +8,7 @@ vi.mock("../../useTextureUrl", () => ({
     const key = keys.find((each) => !unmade.has(each));
     return key && `tex:${key}`;
   },
-  useTextureFailed: (key: string) => unmade.has(key),
+  useFirstMakeable: (keys: readonly string[]) => keys.findIndex((each) => !unmade.has(each)),
 }));
 const { asked, unmade } = vi.hoisted(() => ({ asked: [] as string[], unmade: new Set<string>() }));
 
@@ -30,7 +30,7 @@ import { mockedIpc } from "../../../test/ipc";
 import { details, land, open, planet, resetStores, SYSTEM } from "../../inspector/inspectorFixture";
 import { landPage, WORLD } from "../../inspector/entity/bodies/bodyPageFixture";
 import { PlanetView } from "../../inspector/entity/bodies/PlanetView";
-import { modelThumb, planetPicture } from "./look";
+import { modelThumb, planetPictures } from "./look";
 import { LookWindow } from "./LookWindow";
 
 bindStores();
@@ -392,29 +392,33 @@ describe("a planet's pictures", () => {
   const DEFAULT = { model: null, ring: true };
   const WRECK = { model: "wreck_entity", ring: true };
 
-  it("show which of its class's models the planet has", () => {
-    const numbered = { ...view, models: 3 };
-    expect(modelThumb(world, numbered, null)).toEqual(["planet_disc:pc_x:model3"]);
-    expect(planetPicture(world, numbered, DEFAULT)).toEqual({
-      keys: ["planet_disc:pc_x:model3:ring:haze:pc_x:px512"],
-      framed: true,
-      ring: false,
-    });
+  /** A picture that has room for a ring and shows its own. */
+  const dressed = (key: string) => ({ key, framed: true, ring: false });
+  /** A picture the planet fills, with a ring drawn round it where `ring`. */
+  const bare = (key: string, ring = false) => ({ key, framed: false, ring });
+
+  it("show which of its class's models the planet has, then the class's first", () => {
+    const numbered = { ...view, models: 3, icon_sprite: "GFX_x" };
+    expect(modelThumb(world, numbered, null)).toEqual([
+      "planet_disc:pc_x:model3",
+      "planet_disc:pc_x",
+      "sprite:GFX_x",
+    ]);
+    expect(planetPictures(world, numbered, DEFAULT)).toEqual([
+      dressed("planet_disc:pc_x:model3:ring:haze:pc_x:px512"),
+      dressed("planet_disc:pc_x:ring:haze:pc_x:px512"),
+      bare("sprite:GFX_x", true),
+    ]);
   });
 
   it("break a shattered world as its id does, with a ring of their own", () => {
     const shattered = { ...view, shattered: true };
-    expect(planetPicture(world, shattered, DEFAULT)).toEqual({
-      keys: ["planet_disc_shattered:pc_x:7"],
-      framed: false,
-      ring: true,
-    });
-    expect(planetPicture(world, shattered, { ...DEFAULT, ring: false }).ring).toBe(false);
-    expect(planetPicture(world, shattered, WRECK)).toEqual({
-      keys: ["planet_model:wreck_entity:ring:haze:pc_x:px512"],
-      framed: true,
-      ring: false,
-    });
+    const shards = "planet_disc_shattered:pc_x:7";
+    expect(planetPictures(world, shattered, DEFAULT)).toEqual([bare(shards, true)]);
+    expect(planetPictures(world, shattered, { ...DEFAULT, ring: false })).toEqual([bare(shards)]);
+    expect(planetPictures(world, shattered, WRECK)).toEqual([
+      dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
+    ]);
   });
 
   it("show a habitat in its owner's culture, then its icon, and a ring world segment bare", () => {
@@ -424,23 +428,40 @@ describe("a planet's pictures", () => {
       icon_sprite: "GFX_habitat",
       body_model: "orbital_habitat_01_entity",
     };
-    expect(planetPicture(world, habitat, DEFAULT)).toEqual({
-      keys: ["model:avian_01:orbital_habitat_01_entity:px512", "sprite:GFX_habitat"],
-      framed: false,
-      ring: false,
-    });
-    expect(modelThumb(world, habitat, "habitat_phase_03_entity")).toEqual([
-      "planet_model:habitat_phase_03_entity",
-      "model:avian_01:habitat_phase_03_entity:px128",
+    expect(planetPictures(world, habitat, DEFAULT)).toEqual([
+      bare("model:avian_01:orbital_habitat_01_entity:px512"),
+      bare("sprite:GFX_habitat", true),
     ]);
-    expect(planetPicture(world, { ...habitat, ringworld: true }, DEFAULT).keys[0]).toBe(
-      "model:none:orbital_habitat_01_entity:px512",
+    expect(planetPictures(world, { ...habitat, ringworld: true }, DEFAULT)[0]).toEqual(
+      bare("model:none:orbital_habitat_01_entity:px512"),
     );
+  });
+
+  it("show a planet's model on a habitat as that planet, and one with no surface in 3D", () => {
+    const habitat = { ...view, flat_art: true, body_model: "orbital_habitat_01_entity" };
+    expect(modelThumb(world, habitat, "wreck_entity")).toEqual([
+      "planet_model:wreck_entity",
+      "model:avian_01:wreck_entity:px128",
+    ]);
+    expect(planetPictures(world, habitat, WRECK)).toEqual([
+      dressed("planet_model:wreck_entity:ring:haze:pc_x:px512"),
+      bare("model:avian_01:wreck_entity:px512"),
+    ]);
   });
 
   it("show the icon of a class drawn from it", () => {
     const flat = { ...view, flat_art: true, icon_sprite: "GFX_broken" };
-    const { keys, ring: ringed } = planetPicture(world, flat, DEFAULT);
-    expect({ keys, ringed }).toEqual({ keys: ["sprite:GFX_broken"], ringed: true });
+    expect(planetPictures(world, flat, DEFAULT)).toEqual([bare("sprite:GFX_broken", true)]);
+  });
+
+  it("ask for a model in 3D only once it has no surface to show", async () => {
+    const habitat = { ...view, key: "pc_arctic", body_model: "orbital_habitat_01_entity" };
+    useGameDataStore.setState({ planetClasses: new Map([["pc_arctic", habitat]]) });
+    unmade.add("planet_model:arctic_02_entity");
+    await openedLook({ entity_name: "wreck_entity" });
+    expect(asked).toContain("planet_model:wreck_entity");
+    expect(asked).not.toContain("model:none:wreck_entity:px128");
+    expect(asked).not.toContain("model:none:wreck_entity:px512");
+    expect(asked).toContain("model:none:arctic_02_entity:px128");
   });
 });

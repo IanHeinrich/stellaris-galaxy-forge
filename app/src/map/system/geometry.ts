@@ -182,14 +182,36 @@ export function dressModelSprite(
   );
 }
 
-/** Half the longer side of the landed model sprite `key`, in save units; null until it lands. */
-export function modelRadius(key: string): number | null {
-  return landedModel(key, 1)?.radius ?? null;
+/** What of a body's look says how far it is drawn. */
+export type DrawnLook = Pick<BodyLook, "flat" | "model" | "named">;
+
+/** The landed surface of the model a body names; null until it lands or where it has none. */
+export function namedSurface(look: Pick<BodyLook, "named">): Texture | null {
+  return look.named === null ? null : (getTexture(look.named) ?? null);
+}
+
+/** Whether the body names a model whose surface has neither landed nor failed. */
+export function awaitsNamed(look: Pick<BodyLook, "named">): boolean {
+  return look.named !== null && getTexture(look.named) === undefined;
 }
 
 /**
- * Calls `then` whenever the model of one of the bodies `bodies` gives lands or is dropped, which
- * changes how far that body reaches; returns the unsubscribe.
+ * The landed model a body is drawn from in place of its disc; null until it lands. The surface of
+ * the model it names goes before it, as a planet's model bakes to an empty sprite.
+ */
+export function bodyModel(look: Pick<BodyLook, "model" | "named">): LandedModel | null {
+  if (namedSurface(look) !== null || awaitsNamed(look)) return null;
+  return landedModel(look.model, 1);
+}
+
+/** The texture keys that change how far a body reaches as they land. */
+export function reachKeys({ model, named }: Pick<BodyLook, "model" | "named">): string[] {
+  return [model, named].filter((key) => key !== null);
+}
+
+/**
+ * Calls `then` whenever a model or a named surface of one of the bodies `bodies` gives lands or is
+ * dropped, which changes how far that body reaches; returns the unsubscribe.
  */
 export function onBodyModels(
   bodies: () => readonly Pick<SceneBody, "look">[],
@@ -197,25 +219,22 @@ export function onBodyModels(
 ): () => void {
   return onTextures((keys) => {
     const settled = new Set(keys);
-    if (bodies().some((b) => b.look.model !== null && settled.has(b.look.model))) then();
+    if (bodies().some(({ look }) => reachKeys(look).some((key) => settled.has(key)))) then();
   });
 }
 
 /**
  * A body's drawn disc radius in world units at `scale`: its own, or the screen-pixel floor, and
- * for a body of a flat `look` no more than half `FLAT_BODY_MAX_PX` on screen. A body drawn from
- * its model reaches half the model sprite's longer side once it lands.
+ * for a body of a flat `look` no more than half `FLAT_BODY_MAX_PX` on screen until the surface of
+ * the model it names lands. A body drawn from its model reaches half the model sprite's longer side
+ * once it lands.
  */
-export function drawnDisc(
-  disc: number,
-  scale: number,
-  look: Pick<BodyLook, "flat" | "model">,
-): number {
+export function drawnDisc(disc: number, scale: number, look: DrawnLook): number {
   const floor = (BODY_FLOOR_PX * markerScale(scale)) / scale;
-  const model = look.model ? modelRadius(look.model) : null;
-  if (model !== null) return Math.max(model, floor);
+  const model = bodyModel(look);
+  if (model !== null) return Math.max(model.radius, floor);
   const r = Math.max(disc, floor);
-  return look.flat ? Math.min(r, FLAT_BODY_MAX_PX / 2 / scale) : r;
+  return look.flat && namedSurface(look) === null ? Math.min(r, FLAT_BODY_MAX_PX / 2 / scale) : r;
 }
 
 /**
@@ -238,9 +257,10 @@ export function ringRound(
 }
 
 /** The look of a body drawn as a bare disc, with no model and no flat art: a rolled planet's. */
-export const DISC_ONLY: Pick<BodyLook, "flat" | "model"> = Object.freeze({
+export const DISC_ONLY: DrawnLook = Object.freeze({
   flat: false,
   model: null,
+  named: null,
 });
 
 /** A wormhole's drawn vortex radius in world units at `scale`: its own, or the screen-pixel floor. */

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // The star icons and deposit art come from the map's texture cache, which no test renderer can fill.
 vi.mock("../../../../useTextureUrl", () => ({
   useTextureUrl: () => undefined,
-  useTextureFailed: () => false,
+  useFirstMakeable: ({ length }: readonly string[]) => (length > 0 ? 0 : -1),
 }));
 vi.mock("zustand", () => import("../../../../../test/zustandSnapshot"));
 
