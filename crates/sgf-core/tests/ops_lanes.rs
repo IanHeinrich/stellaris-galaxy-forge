@@ -338,10 +338,13 @@ fn removing_a_lane_to_a_missing_system_is_refused_singly_and_goes_beside_a_real_
     );
     assert!(!session.graph().systems.contains_key(&999));
 
-    assert!(matches!(
-        session.apply(Op::RemoveLane { a: 0, b: 999 }),
-        Err(OpError::NoSuchLane(0, 999))
-    ));
+    assert_eq!(
+        session
+            .apply(Op::RemoveLane { a: 0, b: 999 })
+            .unwrap_err()
+            .message(),
+        "There's no lane between Gamma Refuge #0 and system #999."
+    );
     assert_eq!(current(&session), session.doc().original());
 
     session

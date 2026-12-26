@@ -52,6 +52,7 @@ pub(crate) fn plan_remove(
         return Err(OpError::NotAdded {
             kind: AddedKind::Megastructure,
             id,
+            name: Message::new("core.entity_hash.megastructure").arg("id", id.to_string()),
         });
     }
     let system = origin(&tied)?;

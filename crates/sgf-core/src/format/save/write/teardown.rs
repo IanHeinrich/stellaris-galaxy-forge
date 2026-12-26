@@ -1,6 +1,7 @@
 //! A colony taken down as the game's `destroy_colony` takes it, and a station at a deleted
 //! body taken with it.
 
+use crate::format::save::read::planet_entry::{colony_kept, refused_on};
 use crate::format::save::read::table_rows::{Found, IdLines, live, some_id, some_ids};
 use std::collections::BTreeMap;
 
@@ -200,11 +201,9 @@ impl Teardown {
         whole: bool,
     ) -> Result<Self, OpError> {
         let doc = &s.doc;
-        let refuse = |reason: Message| OpError::ColonyKept {
-            body: planet,
-            reason,
-        };
-        let colony = colony_of(doc, node, src).ok_or(OpError::NoColony(planet))?;
+        let refuse = |reason: Message| colony_kept(s, planet, reason);
+        let colony = colony_of(doc, node, src)
+            .ok_or_else(|| refused_on(s, "errors.op.no_colony", planet))?;
         let owner = some_id(node, keys::OWNER, src);
         if owner.is_none() && !whole {
             return Err(refuse(Message::new("errors.reason.no_owner")));

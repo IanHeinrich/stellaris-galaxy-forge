@@ -59,9 +59,9 @@ fn the_4_4_samples_star_body_grows() {
 fn a_planet_size_is_refused_for_an_unknown_planet_zero_or_no_change() {
     let mut session = open();
     let refusals = [
-        (set(99_999, 10), "planet 99999 does not exist"),
-        (set(748, 0), "a planet size may not be zero"),
-        (set(748, 25), "Grugmora #748 is already size 25"),
+        (set(99_999, 10), "Planet #99999 doesn't exist."),
+        (set(748, 0), "A planet's size can't be zero."),
+        (set(748, 25), "The size of Grugmora #748 is already 25."),
     ];
     common::assert_refusals(&mut session, refusals);
 }

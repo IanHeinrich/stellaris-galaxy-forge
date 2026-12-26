@@ -13,7 +13,7 @@ use crate::format::save::alloc::SlotTable;
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::dates::today;
 use crate::format::save::read::megastructures::MEGASTRUCTURES;
-use crate::format::save::read::planet_entry::{body_is_star, named_entity};
+use crate::format::save::read::planet_entry::{body_is_star, label_planet, named_entity};
 use crate::format::save::read::ring_world_clearing::clearing;
 use crate::format::save::ring_world::{RING_SLACK, is_segment};
 use crate::format::save::write::bodies::move_body::grow_past;
@@ -208,7 +208,7 @@ pub(crate) fn add_op(
     if let Some(&body) = cleared.starbase_bodies.first() {
         return Err(megastructure_links::refuse(RefusedStructure::RingWorld)(
             Message::new("errors.reason.starbase_in_the_way")
-                .arg("body", body.to_string())
+                .arg("body", label_planet(s, body))
                 .arg("system", named(&s.graph, system)),
         ));
     }

@@ -12,11 +12,23 @@ use crate::format::save::event_chains::chain_of;
 use crate::format::save::read::planet_entry::anomaly_on;
 use crate::format::save::{dig_sites, planet_entity};
 use crate::message::Message;
-use crate::ops::{Edit, OpError, Plan, PrecursorPlanet, PrecursorStart, PrecursorTaker};
+use crate::ops::{Edit, OpError, Plan, PrecursorPlanet, PrecursorStart};
 use crate::projections::name::NameTemplate;
 use crate::session::Session;
 use crate::views::Capabilities;
 use crate::{as_u32, keys};
+
+/// Who has a precursor whose global flag, which keeps it to one empire of a galaxy, the
+/// galaxy holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PrecursorTaker {
+    /// The empire holding its intro flag.
+    Given(u32),
+    /// The empire whose origin chose it before the survey, which the intro still goes to.
+    Reserved(u32),
+    /// No empire shows it.
+    Unknown,
+}
 
 /// Whether the galaxy of `session` holds one of `start`'s global flags, which keep its
 /// precursor to one empire of a galaxy, and then who has it: the empire holding one of its

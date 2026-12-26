@@ -137,22 +137,22 @@ fn a_document_without_the_capability_is_refused_every_add() {
                 "system": 0, "parent": null, "class": null, "size": null,
                 "radius": 170.0, "angle": 200.0, "seed": 7
             }),
-            "this document takes no added planet",
+            "Planets can't be added to this document.",
         ),
         (
             "add_habitat",
             json!({ "system": 0, "body": 0, "kind": "habitat_central_complex" }),
-            "this document takes no added habitat",
+            "Habitats can't be added to this document.",
         ),
         (
             "add_ring_world",
             json!({ "system": 0, "kind": "ring_world_1", "stages": [], "clear": false }),
-            "this document takes no added ring world",
+            "Ring worlds can't be added to this document.",
         ),
         (
             "get_ring_world_clearing",
             json!({ "system": 0 }),
-            "this document takes no added ring world",
+            "Ring worlds can't be added to this document.",
         ),
         (
             "add_megastructure",
@@ -161,7 +161,7 @@ fn a_document_without_the_capability_is_refused_every_add() {
                 "place": { "place": "free", "x": 0.0, "y": 0.0 },
                 "keepPlanet": false, "moons": "remove"
             }),
-            "this document takes no added megastructure",
+            "Megastructures can't be added to this document.",
         ),
     ];
     for (document, asked) in [(SCENARIO, &refusals[..4]), (SAMPLE_34, &refusals[..])] {

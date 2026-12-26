@@ -25,14 +25,20 @@ fn normalise_lane_length_is_refused_where_there_is_nothing_to_do() {
         session.apply(Op::NormaliseLaneLength { a: 0, b: 752 }),
         Err(OpError::AlreadyNormal)
     ));
-    assert!(matches!(
-        session.apply(Op::NormaliseLaneLength { a: 0, b: 1 }),
-        Err(OpError::NoSuchLane(0, 1))
-    ));
-    assert!(matches!(
-        session.apply(Op::NormaliseLaneLength { a: 0, b: 0 }),
-        Err(OpError::SelfLane(0))
-    ));
+    assert_eq!(
+        session
+            .apply(Op::NormaliseLaneLength { a: 0, b: 1 })
+            .unwrap_err()
+            .message(),
+        "There's no lane between Gamma Refuge #0 and Grugmora #1."
+    );
+    assert_eq!(
+        session
+            .apply(Op::NormaliseLaneLength { a: 0, b: 0 })
+            .unwrap_err()
+            .message(),
+        "Can't run a lane from Gamma Refuge #0 to itself."
+    );
     assert!(!session.is_dirty());
 }
 
@@ -129,10 +135,13 @@ fn a_lane_whose_ends_disagree_is_not_normalised() {
     });
     assert_eq!(session.graph().lane(0, 752).map(|l| l.length), Some(40.0));
     assert_eq!(session.graph().lane(752, 0).map(|l| l.length), Some(33.0));
-    assert!(matches!(
-        session.apply(Op::NormaliseLaneLength { a: 0, b: 752 }),
-        Err(OpError::LaneEndsDisagree(0, 752))
-    ));
+    assert_eq!(
+        session
+            .apply(Op::NormaliseLaneLength { a: 0, b: 752 })
+            .unwrap_err()
+            .message(),
+        "The lane between Gamma Refuge #0 and Mira #752 has a different length at each end."
+    );
     // The plural leaves the lane as it is and normalises the rest of system 0's.
     let normalised = session.apply(Op::NormaliseLaneLengths { systems: vec![0] });
     assert_eq!(session.graph().lane(0, 752).map(|l| l.length), Some(40.0));

@@ -1,10 +1,34 @@
-//! Why an add of a megastructure, a habitat or a ring world is refused.
+//! Why an edit of a megastructure, or an add of a habitat or a ring world, is refused.
 
 use std::fmt;
 
 use crate::message::Message;
-#[cfg(doc)]
 use crate::ops::OpError;
+
+/// An edit a megastructure turns away.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MegastructureEdit {
+    Delete,
+    Move,
+    SetType,
+}
+
+impl MegastructureEdit {
+    /// The refusal of this edit on megastructure `id` of type `kind`, for `reason`.
+    pub(crate) fn refused(self, id: u32, kind: &str, reason: Message) -> OpError {
+        let key = match self {
+            Self::Delete => "errors.op.megastructure_kept.delete",
+            Self::Move => "errors.op.megastructure_kept.move",
+            Self::SetType => "errors.op.megastructure_kept.set_type",
+        };
+        OpError::refused(
+            Message::new(key)
+                .arg("megastructure", id.to_string())
+                .arg("kind", kind)
+                .arg("reason", reason),
+        )
+    }
+}
 
 /// What [`OpError::MegastructureRefused`] turns away.
 #[derive(Debug, Clone, PartialEq, Eq)]

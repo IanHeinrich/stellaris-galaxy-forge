@@ -538,18 +538,21 @@ fn what_would_not_read_back_is_refused() {
         [
             (
                 set(999_999, "stone_age", None, stone()),
-                "country 999999 does not exist",
+                "Country #999999 doesn't exist.",
             ),
             (
                 set(STONE_4_4.0, "stone_age", Some("Stone Age"), stone()),
-                "empire #43 is already at Stone Age",
+                "The age of empire #43 is already Stone Age.",
             ),
             (
                 set(STONE_4_4.0, "stone age", None, stone()),
-                "\"stone age\" cannot be written as a pre-FTL age",
+                "Can't use \"stone age\" as a pre-FTL age, because the file can't hold it there.",
             ),
-            (remove(999_999), "country 999999 does not exist"),
-            (remove(PLAYER), "country 0 is not a pre-FTL civilisation"),
+            (remove(999_999), "Country #999999 doesn't exist."),
+            (
+                remove(PLAYER),
+                "Can't remove empire #0, because it isn't a pre-FTL civilisation.",
+            ),
         ],
     );
     let mut old = open_3_4();

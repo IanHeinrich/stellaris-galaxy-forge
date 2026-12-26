@@ -81,17 +81,19 @@ fn a_reveal_is_refused_only_for_what_is_not_there_or_is_so_already() {
     assert_refusals(
         &mut open_4_5(),
         [
-            (reveal(999_999, 12), "country 999999 does not exist"),
-            (reveal(PLAYER, 999_999), "system 999999 does not exist"),
+            (reveal(999_999, 12), "Country #999999 doesn't exist."),
+            (reveal(PLAYER, 999_999), "System #999999 doesn't exist."),
             (
                 reveal(PLAYER, 169),
-                &format!("{empire} has already visited Alari system #169"),
+                &format!(
+                    "No need to reveal Alari system #169, because {empire} has already been there."
+                ),
             ),
-            (several(&[]), "no entries given"),
-            (several(&[12, 999_999]), "system 999999 does not exist"),
+            (several(&[]), "Nothing was chosen to edit."),
+            (several(&[12, 999_999]), "System #999999 doesn't exist."),
             (
                 several(&[169, 59]),
-                &format!("{empire} has already visited 2 systems"),
+                &format!("No need to reveal 2 systems, because {empire} has already been there."),
             ),
         ],
     );

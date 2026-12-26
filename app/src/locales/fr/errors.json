@@ -767,14 +767,6 @@
     "text": "le rayon intérieur ne peut pas descendre sous {least}, valeur qu'atteignent les corps et les ceintures du système",
     "from": "f055a3da"
   },
-  "errors.op.invalid_length": {
-    "text": "la longueur {length} n'est pas valable : {reason}",
-    "from": "51cd04f1"
-  },
-  "errors.op.invalid_radius": {
-    "text": "le rayon {radius} n'est pas valable : {reason}",
-    "from": "23080570"
-  },
   "errors.op.invalid_seat_name": {
     "text": "une place réservée se nomme par une lettre de a à z ou par une lettre grecque, de Alpha à Omega, et non {name}",
     "from": "e97d632e"
@@ -782,10 +774,6 @@
   "errors.op.invalid_text": {
     "text": "{text} n'est pas valable comme {what}",
     "from": "f5b8908d"
-  },
-  "errors.op.invalid_weight": {
-    "text": "le poids d'apparition {weight} n'est pas valable : {reason}",
-    "from": "e836f1a4"
   },
   "errors.op.l_gate_opened": {
     "text": "la Porte-L s'est ouverte : l'issue est déjà apparue",

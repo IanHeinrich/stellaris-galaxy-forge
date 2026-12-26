@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 use crate::emit::coord;
 use crate::message::Message;
-use crate::ops::rules::{each_once, named, named_all};
+use crate::ops::rules::{each_once, named, named_all, refused_at};
 use crate::ops::{OpError, projected_lane};
 use crate::projections::galaxy::{Galaxy, GalaxyGraph, lane_length};
 
@@ -22,16 +22,14 @@ pub(crate) fn check_length(length: f64) -> Result<(), OpError> {
         return Err(OpError::NotFinite);
     }
     if length < 0.0 {
-        return Err(OpError::InvalidLength {
-            length,
-            reason: Message::new("errors.reason.negative_length"),
-        });
+        return Err(OpError::refused(Message::new(
+            "errors.reason.negative_length",
+        )));
     }
     if length > MAX_LENGTH {
-        return Err(OpError::InvalidLength {
-            length,
-            reason: Message::new("errors.reason.length_too_long").arg("most", coord(MAX_LENGTH)),
-        });
+        return Err(OpError::refused(
+            Message::new("errors.reason.length_too_long").arg("most", coord(MAX_LENGTH)),
+        ));
     }
     Ok(())
 }
@@ -41,14 +39,19 @@ pub(crate) fn check_length(length: f64) -> Result<(), OpError> {
 /// writes. Shared by both formats' add ops.
 pub(crate) fn check_new_lane(graph: &GalaxyGraph, a: u32, b: u32) -> Result<u32, OpError> {
     if a == b {
-        return Err(OpError::SelfLane(a));
+        return Err(OpError::SelfLane(named(graph, a)));
     }
     let sa = graph.systems.get(&a).ok_or(OpError::UnknownSystem(a))?;
     let sb = graph.systems.get(&b).ok_or(OpError::UnknownSystem(b))?;
     if projected_lane(graph, a, b).is_some() {
-        return Err(OpError::LaneExists(a, b));
+        return Err(OpError::LaneExists(named(graph, a), named(graph, b)));
     }
     Ok(lane_length(sa.position(), sb.position()) as u32)
+}
+
+/// The refusal of an edit to a lane from `a` to `b` that is not there.
+pub(crate) fn no_such_lane(galaxy: &Galaxy, a: u32, b: u32) -> OpError {
+    OpError::NoSuchLane(named(galaxy, a), named(galaxy, b))
 }
 
 /// "3 lanes from Ferragon #489 to Kel #2, …": the lanes an op runs from `from` to each of
@@ -77,7 +80,7 @@ pub(crate) fn decide_remove_pairs(
     }
     let mut seen = BTreeSet::new();
     for &(a, b) in pairs {
-        projected_lane(graph, a, b).ok_or(OpError::NoSuchLane(a, b))?;
+        projected_lane(graph, a, b).ok_or_else(|| no_such_lane(graph, a, b))?;
         if !seen.insert(undirected(a, b)) {
             return Err(OpError::DuplicateLane(a, b));
         }
@@ -94,7 +97,7 @@ pub(crate) fn decide_isolate(graph: &GalaxyGraph, ids: &[u32]) -> Result<Vec<Tou
     }
     let lanes = touching_lanes(graph, ids.iter().copied());
     if lanes.is_empty() {
-        return Err(OpError::NoLanes(ids[0]));
+        return Err(refused_at(graph, "errors.op.no_lanes", ids[0]));
     }
     Ok(lanes)
 }

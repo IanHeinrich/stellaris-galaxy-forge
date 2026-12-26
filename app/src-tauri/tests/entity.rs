@@ -617,7 +617,7 @@ fn a_wormhole_pair_the_game_numbered_is_not_renumbered() {
         .expect_err("ids of its own");
     assert_eq!(
         refused.message,
-        "the wormhole between Ferragon #489 and Aulderaan #152 already has ids the game does not share"
+        "The wormhole between Ferragon #489 and Aulderaan #152 already has ids the game doesn't share."
     );
     let w = opened(SCENARIO);
     let refused = invoke::<Op>(&w, "renumber_wormhole_op", json!({ "a": 0, "b": 1 }))

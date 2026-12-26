@@ -164,10 +164,11 @@ impl Shift {
     }
 
     fn refused(&self, reason: Message) -> OpError {
-        OpError::DateRefused {
-            date: self.to,
-            reason,
-        }
+        OpError::refused(
+            Message::new("errors.op.date_refused")
+                .arg("date", self.to.to_string())
+                .arg("reason", reason),
+        )
     }
 }
 

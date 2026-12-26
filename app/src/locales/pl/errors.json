@@ -773,14 +773,6 @@
     "text": "promień wewnętrzny nie może być mniejszy niż {least}, bo do tej wartości sięgają ciała niebieskie i pasy układu",
     "from": "f055a3da"
   },
-  "errors.op.invalid_length": {
-    "text": "nieprawidłowa długość {length}: {reason}",
-    "from": "51cd04f1"
-  },
-  "errors.op.invalid_radius": {
-    "text": "nieprawidłowy promień {radius}: {reason}",
-    "from": "23080570"
-  },
   "errors.op.invalid_seat_name": {
     "text": "miejsce zarezerwowane nazywa się literą od a do z albo nazwą greckiej litery od alpha do omega, a nie {name}",
     "from": "e97d632e"
@@ -788,10 +780,6 @@
   "errors.op.invalid_text": {
     "text": "nie można zapisać tekstu {text} jako: {what}",
     "from": "f5b8908d"
-  },
-  "errors.op.invalid_weight": {
-    "text": "nieprawidłowa waga startowa {weight}: {reason}",
-    "from": "e836f1a4"
   },
   "errors.op.l_gate_opened": {
     "text": "brama się otworzyła: wynik już się pojawił",

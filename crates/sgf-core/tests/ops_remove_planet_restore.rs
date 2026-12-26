@@ -72,31 +72,31 @@ fn what_is_refused() {
             "star",
             open_4_5,
             delete(0),
-            "Alari system #0 is a star: only a planet or moon can be deleted",
+            "Can't delete Alari system #0, because it's a star. Only a planet or moon can be deleted.",
         ),
         (
             "ring world",
             open_4_5,
             delete(2445),
-            "planet 2445 cannot be deleted: it is a ring world section, so delete the whole ring world instead",
+            "Can't delete Ring Section #2445, because it is a ring world section, so delete the whole ring world instead.",
         ),
         (
             "no colony",
             open_4_5,
             remove_colony(71),
-            "planet 71 has no colony",
+            "There's no colony on planet #71.",
         ),
         (
             "megastructure",
             open_4_5,
             delete(936),
-            "planet 936 cannot be deleted: it has a megastructure, so delete the megastructure first",
+            "Can't delete Sargas II #936, because it has a megastructure, so delete the megastructure first.",
         ),
         (
             "3.x",
             open_3_4,
             delete(1),
-            "this edit needs a save from Stellaris 4.0 or later, not Cepheus v3.4.5",
+            "This edit needs a save from Stellaris 4.0 or later. This save is from Cepheus v3.4.5.",
         ),
     ];
     for (name, session, op, expected) in cases {

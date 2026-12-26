@@ -31,7 +31,8 @@ use crate::session::Session;
 pub use crate::format::save::read::initializer_counter::initializer_counts;
 pub use crate::format::save::read::name_pool::{free_nebula_names, free_star_names};
 pub use crate::format::save::read::precursors::{
-    PrecursorPlanetRefusal, RegionPlanet, holds_precursor, precursor_taken, region_planets,
+    PrecursorPlanetRefusal, PrecursorTaker, RegionPlanet, holds_precursor, precursor_taken,
+    region_planets,
 };
 pub use crate::format::save::system_spec::{
     BeltSpec, BodyKind, BodySpec, PrimaryName, SpecAnomaly, SpecBody, SpecDigSite, SpecEventTarget,
@@ -46,9 +47,9 @@ pub use crate::projections::geometry::{
 };
 pub use edit::Subject;
 pub(crate) use edit::{BufEdit, Edit, blank_slot, replace_lengths};
+pub(crate) use error::MegastructureEdit;
 pub use error::{
-    AddedKind, MegastructureEdit, MegastructureRefusal, OpError, ParseAt, PrecursorTaker,
-    RefusedStructure, RingPart, StarEdit,
+    AddedKind, MegastructureRefusal, OpError, ParseAt, RefusedStructure, RingPart, StarEdit,
 };
 pub use op::Op;
 pub use payload::*;

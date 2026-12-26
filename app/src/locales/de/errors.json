@@ -761,14 +761,6 @@
     "text": "der innere Radius darf nicht unter {least} sinken; so weit reichen die Himmelskörper und Gürtel des Systems",
     "from": "f055a3da"
   },
-  "errors.op.invalid_length": {
-    "text": "Länge {length} ist ungültig: {reason}",
-    "from": "51cd04f1"
-  },
-  "errors.op.invalid_radius": {
-    "text": "Radius {radius} ist ungültig: {reason}",
-    "from": "23080570"
-  },
   "errors.op.invalid_seat_name": {
     "text": "ein reservierter Startplatz wird durch einen Buchstaben a bis z oder einen griechischen Buchstaben alpha bis omega benannt, nicht durch {name}",
     "from": "e97d632e"
@@ -776,10 +768,6 @@
   "errors.op.invalid_text": {
     "text": "{text} kann nicht als {what} geschrieben werden",
     "from": "f5b8908d"
-  },
-  "errors.op.invalid_weight": {
-    "text": "Startgewichtung {weight} ist ungültig: {reason}",
-    "from": "e836f1a4"
   },
   "errors.op.l_gate_opened": {
     "text": "ein Tor hat sich geöffnet: das Ergebnis ist bereits erschienen",

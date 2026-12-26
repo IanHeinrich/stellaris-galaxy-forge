@@ -79,8 +79,7 @@ pub enum Op {
         lanes: Vec<(u32, u32)>,
     },
     /// Every lane touching any of `systems`; a lane between two of them is removed once.
-    /// Systems without lanes are allowed, but the op refuses with
-    /// [`OpError::NoLanes`] (naming the first id) when no lane is removed at all.
+    /// Systems without lanes are allowed, but the op is refused when no lane is removed at all.
     IsolateSystems {
         systems: Vec<u32>,
     },
@@ -867,7 +866,7 @@ pub enum Op {
     /// region. A country that holds other precursors keeps them. Refused with
     /// [`OpError::Unchanged`] when the country holds one of the start's flags or chains, or a
     /// holder one of the planet's flags; when the galaxy holds one of the start's global flags,
-    /// unless the country holds one of `start.chosen_flags` ([`OpError::PrecursorTaken`]); when no
+    /// unless the country holds one of `start.chosen_flags`; when no
     /// system carries the region's flag; without a `body` when the start places something
     /// ([`OpError::PrecursorNeedsPlanet`]) and with one when it places nothing; and as
     /// [`Op::AddDigSite`] and [`Op::AddAnomaly`] refuse their planet. Save documents only.

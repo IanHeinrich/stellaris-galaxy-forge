@@ -112,7 +112,7 @@ fn a_galaxy_has_one_gray() {
     for country in [PLAYER, OTHER] {
         let mut session = open_4_6();
         let named = empire(&mut session, country);
-        let refusal = format!("Gray is already on the way to {named}");
+        let refusal = format!("Gray is already on the way to {named}.");
         assert_refusals(
             &mut session,
             [(add(PLAYER), &*refusal), (add(OTHER), &*refusal)],
@@ -127,8 +127,8 @@ fn a_galaxy_has_one_gray() {
         )
     };
     let named = empire(&mut open_4_6(), OTHER);
-    let joined = format!("Gray has already joined {named}");
-    let present = "the save already has Gray";
+    let joined = format!("Gray has already joined {named}.");
+    let present = "The save already has Gray.";
     let known = GrayPresence::Joined {
         country: Some(OTHER),
     };
@@ -157,7 +157,7 @@ fn two_grays_at_once_are_refused_whole() {
     session.undo().expect("undo").expect("a step");
     let empire = said.strip_prefix("Added Gray to ").expect("to whom");
     let empire = empire.strip_suffix(", arriving a day into play");
-    let refusal = format!("Gray is already on the way to {}", empire.expect("when"));
+    let refusal = format!("Gray is already on the way to {}.", empire.expect("when"));
     for second in [PLAYER, OTHER] {
         let both = Op::Batch {
             description: Message::text("Added Gray twice"),
@@ -188,16 +188,16 @@ fn a_country_without_events_is_refused() {
             leave: PreFtlRemains::Planet,
         })
         .expect("deleted");
-    let refusal = format!("country {PRE_FTL_4_6} does not exist");
+    let refusal = format!("Country #{PRE_FTL_4_6} doesn't exist.");
     assert_refusals(&mut deleted, [(add(PRE_FTL_4_6), &*refusal)]);
     assert_refusals(
         &mut open_4_6(),
         [
-            (add(999_999), "country 999999 does not exist"),
+            (add(999_999), "Country #999999 doesn't exist."),
             (
                 add(NO_MODULE_4_6),
                 &*format!(
-                    "country {NO_MODULE_4_6} has no events of its own, so none can be left waiting for it"
+                    "Can't leave an event waiting for Lone Defender country #{NO_MODULE_4_6}, because it has no events of its own."
                 ),
             ),
         ],

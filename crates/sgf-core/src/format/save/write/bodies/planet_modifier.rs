@@ -7,7 +7,9 @@
 use crate::cst::Node;
 use crate::emit::quoted;
 use crate::format::save::read::dates::today;
-use crate::format::save::read::planet_entry::{PlanetEntry, named_planet, star_refused};
+use crate::format::save::read::planet_entry::{
+    PlanetEntry, label_planet, named_planet, star_refused,
+};
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::flags::{add_flags, drop_flags};
 use crate::format::save::write::place::{self, insert_key};
@@ -63,12 +65,12 @@ pub(crate) fn plan_add(
     let (node, src, system) = planet(s, id, modifier, feature, flags)?;
     check_items(days, feature)?;
     if timed_days(&node, src, modifier).next().is_some() {
-        return Err(OpError::ModifierPresent(id, modifier.to_owned()));
+        return Err(refused(s, "errors.op.modifier_present", id, modifier));
     }
     let written = feature.filter(|f| feature_lines(&node, src, f).next().is_none());
     if days.is_empty() && written.is_none() {
         let feature = feature.unwrap_or(modifier);
-        return Err(OpError::ModifierPresent(id, feature.to_owned()));
+        return Err(refused(s, "errors.op.modifier_present", id, feature));
     }
     let lacked: Vec<&PlanetFlag> = flags
         .iter()
@@ -128,14 +130,12 @@ pub(crate) fn plan_remove(
         .collect::<Result<_, _>>()?;
     let held = u32::try_from(days.len()).unwrap_or(u32::MAX);
     if held > MAX_MODIFIER_COPIES {
-        return Err(OpError::ModifierCopies(held));
+        return Err(too_many_copies(held));
     }
     let taken = feature.filter(|f| feature_lines(&node, src, f).next().is_some());
     if days.is_empty() && taken.is_none() {
-        return Err(OpError::ModifierAbsent(
-            id,
-            feature.unwrap_or(modifier).to_owned(),
-        ));
+        let absent = feature.unwrap_or(modifier);
+        return Err(refused(s, "errors.op.modifier_absent", id, absent));
     }
     let taken_flags = held_flags(&node, src, flags);
     let edit = plan.edit_planet(&s.doc, id, system)?;
@@ -186,12 +186,29 @@ fn held_flags(node: &Node, src: &[u8], listed: &[PlanetFlag]) -> Vec<String> {
     held
 }
 
+/// The refusal `key` says about `modifier` on planet `id`.
+fn refused(s: &Session, key: &'static str, id: u32, modifier: &str) -> OpError {
+    OpError::refused(
+        Message::new(key)
+            .arg("body", label_planet(s, id))
+            .arg("modifier", modifier),
+    )
+}
+
+fn too_many_copies(copies: u32) -> OpError {
+    OpError::refused(
+        Message::new("errors.op.modifier_copies")
+            .arg("n", copies)
+            .arg("max", MAX_MODIFIER_COPIES),
+    )
+}
+
 /// Refuse a modifier added for `days`: more items than `MAX_MODIFIER_COPIES`, none without
 /// a feature, and an item [`check_days`] refuses.
 fn check_items(days: &[i32], feature: Option<&str>) -> Result<(), OpError> {
     let count = u32::try_from(days.len()).unwrap_or(u32::MAX);
     if count > MAX_MODIFIER_COPIES || (count == 0 && feature.is_none()) {
-        return Err(OpError::ModifierCopies(count));
+        return Err(too_many_copies(count));
     }
     days.iter().try_for_each(|&days| check_days(days.into()))
 }

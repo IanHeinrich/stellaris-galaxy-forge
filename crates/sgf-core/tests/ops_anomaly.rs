@@ -175,16 +175,16 @@ fn a_star_takes_an_anomaly_as_any_body_does() {
 fn an_anomaly_is_refused_for_a_held_one_none_or_a_bad_category() {
     let mut session = open_4_5();
     let refusals = [
-        (add(99_999, ASTEROID), "planet 99999 does not exist"),
+        (add(99_999, ASTEROID), "Planet #99999 doesn't exist."),
         (
             add(185, ASTEROID),
-            "planet 185 already has anomaly AIANOM_RESEARCHDEPO_CAT",
+            "There's already an anomaly on Epsilon Cygni V a #185 (AIANOM_RESEARCHDEPO_CAT). Remove it to add another.",
         ),
-        (remove(585), "planet 585 has no anomaly"),
-        (add(585, ""), "empty text for: an anomaly category"),
+        (remove(585), "There's no anomaly on Xu Nur I #585."),
+        (add(585, ""), "Nothing was entered for an anomaly category."),
         (
             add(585, "two words"),
-            "\"two words\" cannot be written as an anomaly category",
+            "Can't use \"two words\" as an anomaly category, because the file can't hold it there.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);

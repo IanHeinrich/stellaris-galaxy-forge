@@ -67,11 +67,7 @@ fn ruin(
         unreachable!("a ruin id names a spawn");
     };
     if !found.adopted {
-        return Err(OpError::MegastructureKept {
-            megastructure: id,
-            edit,
-            reason: Message::new("errors.reason.shape_kept"),
-        });
+        return Err(edit.refused(id, &spawn.kind, Message::new("errors.reason.shape_kept")));
     }
     Ok(spawn)
 }
@@ -192,10 +188,8 @@ pub(super) fn move_megastructure(
     let edit = plan.edit(&s.doc, system)?;
     let (_, placed) = read(edit, system)?;
     let spawn = ruin(&placed, id, MegastructureEdit::Move)?;
-    let kept = |reason: &'static str| OpError::MegastructureKept {
-        megastructure: id,
-        edit: MegastructureEdit::Move,
-        reason: Message::new(reason),
+    let kept = |reason: &'static str| {
+        MegastructureEdit::Move.refused(id, &spawn.kind, Message::new(reason))
     };
     let (orbit, x, y) = match (&spawn.place, at) {
         (SpawnPlace::Free(orbit), MegastructurePlace::Free { x, y }) => (orbit, x, y),

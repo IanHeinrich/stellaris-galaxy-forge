@@ -294,7 +294,7 @@ fn an_added_planet_a_megastructure_names_is_not_deleted() {
     let before = text(&session);
     let delete = Op::DeleteBody { body: planet };
     let error = session.apply(delete.clone()).expect_err("refused");
-    let OpError::PlanetKept { body, reason } = &error else {
+    let OpError::PlanetKept { body, reason, .. } = &error else {
         panic!("{error}");
     };
     assert_eq!(*body, planet);

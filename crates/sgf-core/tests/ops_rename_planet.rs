@@ -145,9 +145,12 @@ fn the_details_read_the_new_name() {
 fn what_a_rename_refuses() {
     let mut session = open_4_5();
     let refusals = [
-        (rename(99_999, "Nova Terra"), "planet 99999 does not exist"),
-        (rename(140, ""), "empty text for: a name"),
-        (rename(140, "Nova \"Terra\""), "cannot be written as a name"),
+        (rename(99_999, "Nova Terra"), "Planet #99999 doesn't exist."),
+        (rename(140, ""), "Nothing was entered for a name."),
+        (
+            rename(140, "Nova \"Terra\""),
+            "Can't use \"Nova \\\"Terra\\\"\" as a name, because the file can't hold it there.",
+        ),
     ];
     for (op, message) in refusals {
         let error = session.apply(op).expect_err(message);
@@ -170,7 +173,7 @@ fn what_a_rename_refuses() {
         .expect_err("unchanged");
     assert_eq!(
         error.to_string(),
-        "Nova Terra #140 is already named Nova Terra"
+        "That's already the name of Nova Terra #140."
     );
 
     let mut scenario = GRAMMAR.open();

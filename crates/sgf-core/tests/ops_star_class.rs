@@ -169,32 +169,32 @@ fn a_star_class_is_refused_where_it_names_no_body_of_the_system_or_changes_nothi
     let refusals = [
         (
             set(99_999, "sc_pulsar", &[(748, "pc_pulsar")]),
-            "system 99999 does not exist",
+            "System #99999 doesn't exist.",
         ),
         (
             set(1, "", &[(748, "pc_pulsar")]),
-            "empty text for: a star class",
+            "Nothing was entered for a star class.",
         ),
         (
             set(1, "sc_\"pulsar", &[(748, "pc_pulsar")]),
-            "\"sc_\\\"pulsar\" cannot be written as a star class",
+            "Can't use \"sc_\\\"pulsar\" as a star class, because the file can't hold it there.",
         ),
-        (set(1, "sc_pulsar", &[]), "no star bodies given"),
+        (set(1, "sc_pulsar", &[]), "No star was given to change."),
         (
             set(1, "sc_pulsar", &[(1063, "pc_pulsar")]),
-            "planet 1063 is not a body of system 1",
+            "Planet #1063 isn't in system #1.",
         ),
         (
             set(1, "sc_binary_1", &[(748, "pc_a_star"), (748, "pc_pulsar")]),
-            "planet 748 is listed more than once",
+            "Planet #748 is listed more than once.",
         ),
         (
             set(1, "sc_pulsar", &[(748, "")]),
-            "planet 748: empty text for: a planet class",
+            "On star Grugmora #748: Nothing was entered for a planet class.",
         ),
         (
             set(1, "sc_g", &[(748, "pc_g_star")]),
-            "system 1 is already sc_g with those star bodies",
+            "The star type of Grugmora #1 is already sc_g, with those star bodies.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);

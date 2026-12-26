@@ -85,25 +85,28 @@ fn what_an_add_refuses() {
         [
             (
                 add(3, habitat_at(9.899)),
-                "a habitat cannot be added there: planet #3 orbits Alari planet #2, and Galaxy Forge can't put a planet round anything that orbits a planet",
+                "Can't add a habitat there, because planet #3 orbits Alari planet #2, and Galaxy Forge can't put a planet round anything that orbits a planet.",
             ),
             (
                 add(6268, habitat_at(9.899)),
-                "a habitat cannot be added there: paradisiacal habitat science #6268 orbits Ithomes Gate I #6267, and Galaxy Forge can't put a planet round anything that orbits a planet",
+                "Can't add a habitat there, because paradisiacal habitat science #6268 orbits Ithomes Gate I #6267, and Galaxy Forge can't put a planet round anything that orbits a planet.",
             ),
             (
                 add(id, habitat_at(9.899)),
                 &format!(
-                    "a habitat cannot be added there: Alari system #{id} orbits planet #4, and Galaxy Forge can't put a planet round anything that orbits a planet"
+                    "Can't add a habitat there, because Alari system #{id} orbits planet #4, and Galaxy Forge can't put a planet round anything that orbits a planet."
                 ),
             ),
-            (add(5, no_size), "a planet size may not be zero"),
-            (add(5, twice), "\"habitat\" is listed twice as a flag"),
-            (add(5, nan), "value is not a finite number"),
-            (add(5, model), "\"two words\" cannot be written as a model"),
+            (add(5, no_size), "A planet's size can't be zero."),
+            (add(5, twice), "Can't use \"habitat\" twice as a flag."),
+            (add(5, nan), "Use a finite number."),
+            (
+                add(5, model),
+                "Can't use \"two words\" as a model, because the file can't hold it there.",
+            ),
             (
                 add(999_999, habitat_at(9.899)),
-                "planet 999999 does not exist",
+                "Planet #999999 doesn't exist.",
             ),
         ],
     );
@@ -396,7 +399,7 @@ fn an_unowned_orbital_is_written_in_its_own_culture() {
         &mut open_4_5(),
         [(
             restored_unowned(Some("two words")),
-            "\"two words\" cannot be written as a graphical culture",
+            "Can't use \"two words\" as a graphical culture, because the file can't hold it there.",
         )],
     );
 }

@@ -269,11 +269,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "Edits the text of one entry, with its unit tests; what tells a statement's lines apart can move out.",
     ),
     (
-        "crates/sgf-core/src/ops/error.rs",
-        1100,
-        "One enum of refusals with their messages; variants that no caller handles differently are to be merged.",
-    ),
-    (
         "crates/sgf-core/src/ops/op.rs",
         1300,
         "One enum with a variant for each op and its docs.",

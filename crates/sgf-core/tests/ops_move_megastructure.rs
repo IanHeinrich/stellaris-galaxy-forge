@@ -305,7 +305,7 @@ fn a_row_tied_to_a_planet_stands_at_a_point_of_its_own_and_back() {
         &mut session,
         [(
             to_body(ADDED_MEGASTRUCTURE, 6),
-            "megastructure 16 already stands at planet #6",
+            "Megastructure #16 (think_tank_3) already stands at planet #6.",
         )],
     );
 }
@@ -358,41 +358,35 @@ fn what_is_refused() {
     assert_refusals(
         &mut open_4_5(),
         [
-            (to_point(14, 30.0, 30.0), "megastructure 14 does not exist"),
-            (
-                to_point(999, 30.0, 30.0),
-                "megastructure 999 does not exist",
-            ),
+            (to_point(14, 30.0, 30.0), "There's no megastructure 14."),
+            (to_point(999, 30.0, 30.0), "There's no megastructure 999."),
             (
                 to_point(10, 30.0, 30.0),
-                "megastructure 10 cannot be moved: it is part of a ring world, which stays where it is",
+                "Can't move megastructure #10 (ring_world_ruined), because it is part of a ring world, which stays where it is.",
             ),
             (
                 to_body(6, 1646),
-                "megastructure 6 cannot be moved: it sits in empty space and can't go on a planet or star",
+                "Can't move megastructure #6 (gateway_ruined), because it sits in empty space and can't go on a planet or star.",
             ),
             (
                 to_point(4, 30.0, 30.0),
-                "megastructure 4 cannot be moved: it is built at Sargas II #936, so it has to stay at a planet or star",
+                "Can't move megastructure #4 (orbital_ring_ruined), because it is built at Sargas II #936, so it has to stay at a planet or star.",
             ),
-            (to_body(4, 517), "planet 517 is not a body of system 38"),
+            (to_body(4, 517), "Planet #517 isn't in system #38."),
             (
                 to_body(4, 936),
-                "megastructure 4 already stands at Sargas II #936",
+                "Megastructure #4 (orbital_ring_ruined) already stands at Sargas II #936.",
             ),
             (
                 to_point(6, 301.69487, 84.54792),
-                "megastructure 6 already stands there",
+                "Megastructure #6 (gateway_ruined) already stands there.",
             ),
-            (to_point(6, f64::NAN, 0.0), "value is not a finite number"),
+            (to_point(6, f64::NAN, 0.0), "Use a finite number."),
             (
                 beside(6, 1646, 10.0, 10.0),
-                "megastructure 6 cannot be moved: it sits in empty space and can't go on a planet or star",
+                "Can't move megastructure #6 (gateway_ruined), because it sits in empty space and can't go on a planet or star.",
             ),
-            (
-                beside(4, 933, f64::NAN, 0.0),
-                "value is not a finite number",
-            ),
+            (beside(4, 933, f64::NAN, 0.0), "Use a finite number."),
         ],
     );
 }
@@ -493,7 +487,7 @@ fn a_hidden_planet_without_the_furnace_flag_keeps_its_row_off_a_star() {
         &mut furnace(unflagged),
         [(
             to_body(16, 511),
-            "megastructure 16 cannot be moved: it hides Vinh III #517 without the Arc Furnace's flag, and only an Arc Furnace goes on a star such as Vinh #511",
+            "Can't move megastructure #16 (orbital_arc_furnace_4), because it hides Vinh III #517 without the Arc Furnace's flag, and only an Arc Furnace goes on a star such as Vinh #511.",
         )],
     );
     let mut session = furnace(unflagged);
@@ -591,7 +585,9 @@ fn a_structure_on_a_body_with_the_flag_is_refused() {
             .find(|row| row.id == 16)
             .expect("row 16");
         assert!(made.made_body, "{kind}: the details say it made its planet");
-        let refusal = "megastructure 16 cannot be moved: building it created Vinh III #517, so it stays with that planet";
+        let refusal = &*format!(
+            "Can't move megastructure #16 ({kind}), because building it created Vinh III #517, so it stays with that planet."
+        );
         assert_refusals(
             &mut session,
             [

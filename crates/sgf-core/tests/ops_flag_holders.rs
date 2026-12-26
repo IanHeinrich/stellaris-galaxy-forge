@@ -221,30 +221,36 @@ fn a_flag_already_held_or_not_held_and_a_name_that_is_not_one_key_are_refused() 
         [
             (
                 add(FlagHolder::Galaxy, "game_started"),
-                "flag game_started is already on the galaxy",
+                "The flag game_started is already on the galaxy.",
             ),
             (
                 add(body(TIMED_PLANET), "3_year_owner_change_flag"),
-                "flag 3_year_owner_change_flag is already on Alari planet #2",
+                "The flag 3_year_owner_change_flag is already on Alari planet #2.",
             ),
             (
                 remove(empire(0), "sgf_absent"),
-                "flag sgf_absent is not on Test Empire #0",
+                "The flag sgf_absent isn't on Test Empire #0.",
             ),
             (
                 remove(body(BARREN), "sgf_absent"),
-                "flag sgf_absent is not on Xu Nur I #585",
+                "The flag sgf_absent isn't on Xu Nur I #585.",
             ),
-            (add(system(0), ""), "empty text for: a flag"),
+            (add(system(0), ""), "Nothing was entered for a flag."),
             (
                 add(system(0), "two words"),
-                "\"two words\" cannot be written as a flag",
+                "Can't use \"two words\" as a flag, because the file can't hold it there.",
             ),
-            (add(system(0), "a=b"), "\"a=b\" cannot be written as a flag"),
-            (add(system(0), "{x}"), "\"{x}\" cannot be written as a flag"),
+            (
+                add(system(0), "a=b"),
+                "Can't use \"a=b\" as a flag, because the file can't hold it there.",
+            ),
+            (
+                add(system(0), "{x}"),
+                "Can't use \"{x}\" as a flag, because the file can't hold it there.",
+            ),
             (
                 remove(system(0), "\"precursor_3\""),
-                "\"\\\"precursor_3\\\"\" cannot be written as a flag",
+                "Can't use \"\\\"precursor_3\\\"\" as a flag, because the file can't hold it there.",
             ),
         ],
     );

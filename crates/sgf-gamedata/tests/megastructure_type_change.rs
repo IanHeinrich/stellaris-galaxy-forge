@@ -187,7 +187,7 @@ fn a_type_outside_the_linked_chains_gets_only_the_choices() {
     let refusal = session.apply(filled).expect_err("refused");
     assert_eq!(
         refusal.to_string(),
-        "megastructure 16 cannot be changed: fx_tank isn't a stage of fx_swarm_2's build chain or of one linked to it"
+        "Can't change megastructure #16 (fx_swarm_2), because fx_tank isn't a stage of fx_swarm_2's build chain or of one linked to it."
     );
 }
 

@@ -33,7 +33,8 @@ pub(crate) fn plan_rename(
     }
     if !changed {
         return Err(OpError::unchanged(
-            Message::new("errors.unchanged.empire_name").arg("country", country.to_string()),
+            Message::new("errors.unchanged.empire_name")
+                .arg("country", named_country(&s.graph, country)),
         ));
     }
     Ok(Message::new("ops.renamed")

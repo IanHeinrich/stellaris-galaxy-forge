@@ -283,14 +283,17 @@ fn a_scenario_takes_no_rolled_system() {
         .expect_err("a scenario has no picks");
     for refused in [added, rolled, picks] {
         assert_eq!(refused.kind, ErrorKind::Op, "{}", refused.message);
-        assert_eq!(refused.message, "this document takes no rolled system");
+        assert_eq!(
+            refused.message,
+            "Systems can't be rolled for this document."
+        );
     }
     let removed = invoke::<EditResult>(&w, "remove_added_systems", json!({ "ids": [0] }))
         .expect_err("a scenario has no added systems");
     assert_eq!(removed.kind, ErrorKind::Op);
     assert_eq!(
         removed.message,
-        "this document has no systems added this session"
+        "This document has no systems added since you opened it."
     );
 }
 
@@ -397,7 +400,10 @@ fn the_special_commands_refuse_a_document_that_takes_no_special_systems() {
     for refused in refusals {
         let refused = refused.expect_err("a 3.4 save is refused");
         assert_eq!(refused.kind, ErrorKind::Op, "{}", refused.message);
-        assert_eq!(refused.message, "this document takes no special systems");
+        assert_eq!(
+            refused.message,
+            "Special systems can't be added to this document."
+        );
     }
 }
 
@@ -680,6 +686,6 @@ fn adding_systems_together_needs_a_save_and_game_data() {
     assert_eq!(refused.kind, ErrorKind::Op, "{}", refused.message);
     assert_eq!(
         refused.message,
-        "not supported for a scenario document: adding systems"
+        "A scenario doesn't support this: adding systems."
     );
 }

@@ -215,15 +215,17 @@ fn a_survey_is_refused_only_for_what_is_not_there_or_is_so_already() {
     assert_refusals(
         &mut open_4_5(),
         [
-            (survey(999_999, 585), "country 999999 does not exist"),
-            (survey(PLAYER, 999_999), "planet 999999 does not exist"),
+            (survey(999_999, 585), "Country #999999 doesn't exist."),
+            (survey(PLAYER, 999_999), "Planet #999999 doesn't exist."),
             (
                 survey(PLAYER, 3),
-                &format!("{empire} has already surveyed planet #3"),
+                &format!("No need to survey planet #3, because {empire} already has."),
             ),
             (
                 unsurvey(PLAYER, 585),
-                &format!("{empire} has not surveyed Xu Nur I #585"),
+                &format!(
+                    "Can't take back a survey of Xu Nur I #585, because {empire} hasn't made one."
+                ),
             ),
         ],
     );
@@ -235,11 +237,11 @@ fn a_survey_is_refused_only_for_what_is_not_there_or_is_so_already() {
     assert_refusals(
         &mut open_4_5(),
         [
-            (bodies(&[]), "no entries given"),
-            (bodies(&[585, 999_999]), "planet 999999 does not exist"),
+            (bodies(&[]), "Nothing was chosen to edit."),
+            (bodies(&[585, 999_999]), "Planet #999999 doesn't exist."),
             (
                 bodies(&[3, 4]),
-                &format!("{empire} has already surveyed 2 bodies"),
+                &format!("No need to survey 2 bodies, because {empire} already has."),
             ),
         ],
     );
@@ -247,7 +249,7 @@ fn a_survey_is_refused_only_for_what_is_not_there_or_is_so_already() {
         &mut open_3_4(),
         [(
             survey(PLAYER, 3),
-            "this edit needs a save from Stellaris 3.10 or later, not Cepheus v3.4.5",
+            "This edit needs a save from Stellaris 3.10 or later. This save is from Cepheus v3.4.5.",
         )],
     );
 }
@@ -269,7 +271,7 @@ fn a_country_that_went_with_its_homeworld_is_refused() {
         .into_iter()
         .find(|id| !left.contains(id))
         .expect("the country went");
-    let gone = format!("country {country} does not exist");
+    let gone = format!("Country #{country} doesn't exist.");
     let reveal = Op::AddVisitedSystem {
         country,
         system: 12,

@@ -597,19 +597,19 @@ fn refusals() {
         [
             (
                 to("dyson_swarm_3", chains()),
-                "megastructure 16 is already dyson_swarm_3",
+                "Megastructure #16 is already dyson_swarm_3.",
             ),
             (
                 to("think_tank_3", chains()),
-                "megastructure 16 cannot be changed: think_tank_3 isn't a stage of dyson_swarm_3's build chain or of one linked to it",
+                "Can't change megastructure #16 (dyson_swarm_3), because think_tank_3 isn't a stage of dyson_swarm_3's build chain or of one linked to it.",
             ),
             (
                 to("dyson_sphere_2", names(&["dyson_sphere_2"])),
-                "megastructure 16 cannot be changed: the game data doesn't define dyson_swarm_3, so Galaxy Forge can't tell which types it can become",
+                "Can't change megastructure #16 (dyson_swarm_3), because the game data doesn't define dyson_swarm_3, so Galaxy Forge can't tell which types it can become.",
             ),
             (
                 to("dyson_sphere_2", Vec::new()),
-                "megastructure 16 cannot be changed: without the game data Galaxy Forge can't tell which types it can become",
+                "Can't change megastructure #16 (dyson_swarm_3), because without the game data Galaxy Forge can't tell which types it can become.",
             ),
             (
                 Op::SetMegastructureType {
@@ -620,7 +620,7 @@ fn refusals() {
                     from: MegastructureLeaves::default(),
                     to: MegastructureLeaves::default(),
                 },
-                "megastructure 999 does not exist",
+                "There's no megastructure 999.",
             ),
         ],
     );

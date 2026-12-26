@@ -11,7 +11,9 @@ use crate::format::save::event_chains::chain_of;
 use crate::format::save::marks::PrecursorMarks;
 use crate::format::save::read::dates::today;
 use crate::format::save::read::planet_entry::named_planet;
-use crate::format::save::read::precursors::{Held, holding, precursor_taken, region_systems};
+use crate::format::save::read::precursors::{
+    Held, PrecursorTaker, holding, precursor_taken, region_systems,
+};
 use crate::format::save::write::empires::precursor_planet::{self as planet, OnPlanet};
 use crate::format::save::write::event_target::target_named;
 use crate::format::save::write::flags::{self, add_flags, drop_flags};
@@ -19,9 +21,7 @@ use crate::format::save::write::place::{self, insert_key};
 use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, named_country};
-use crate::ops::{
-    Edit, EventTargetOf, FlagHolder, OpError, ParseAt, Plan, PrecursorStart, PrecursorTaker,
-};
+use crate::ops::{Edit, EventTargetOf, FlagHolder, OpError, ParseAt, Plan, PrecursorStart};
 use crate::session::Session;
 use crate::views::Capabilities;
 
@@ -41,7 +41,7 @@ impl Precursor<'_> {
     }
 
     /// "the Vultaum precursor", or the key in place of a name the payload does not give.
-    fn shown(&self) -> Message {
+    pub(super) fn shown(&self) -> Message {
         Message::new("core.the_precursor").arg("name", self.name.unwrap_or(self.precursor))
     }
 }
@@ -62,14 +62,18 @@ impl Precursor<'_> {
 pub(crate) fn plan_add(plan: &mut Plan, s: &Session, p: &Precursor) -> Result<Message, OpError> {
     let named = checked(s, p, "AddPrecursor")?;
     if region_systems(s, p.precursor).next().is_none() {
-        return Err(OpError::NoPrecursorRegion(p.precursor.to_owned()));
+        return Err(OpError::refused(
+            Message::new("errors.op.no_precursor_region")
+                .arg("precursor", p.shown())
+                .arg("flag", p.precursor),
+        ));
     }
     let edit = plan.edit_country(&s.doc, p.country)?;
     let held = Held::of(edit)?;
     if let Some(mark) = held.first_of(&p.start.country_flags, &p.start.event_chains) {
         return Err(OpError::unchanged(
             mark.held()
-                .arg("precursor", p.precursor)
+                .arg("precursor", p.shown())
                 .arg("empire", named.clone()),
         ));
     }
@@ -85,15 +89,12 @@ pub(crate) fn plan_add(plan: &mut Plan, s: &Session, p: &Precursor) -> Result<Me
                 .arg("empire", named_country(&s.graph, country)),
             PrecursorTaker::Unknown => Message::new("errors.op.precursor_taken.unknown"),
         };
-        return Err(OpError::PrecursorTaken {
-            holder,
-            refusal: refusal.arg("precursor", p.shown()),
-        });
+        return Err(OpError::refused(refusal.arg("precursor", p.shown())));
     }
     let on = match p.body {
         Some(body) => Some(OnPlanet::open(s, p, body)?),
         None if !p.start.planet.is_empty() => {
-            return Err(OpError::PrecursorNeedsPlanet(p.precursor.to_owned()));
+            return Err(OpError::PrecursorNeedsPlanet(p.shown()));
         }
         None => None,
     };
@@ -156,7 +157,7 @@ pub(crate) fn plan_remove(plan: &mut Plan, s: &Session, p: &Precursor) -> Result
     {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.precursor_not_held")
-                .arg("precursor", p.precursor)
+                .arg("precursor", p.shown())
                 .arg("empire", named.clone()),
         ));
     }
@@ -257,7 +258,9 @@ fn checked(s: &Session, p: &Precursor, op: &'static str) -> Result<Message, OpEr
         });
     }
     if p.body.is_some() && p.start.planet.is_empty() {
-        return Err(OpError::PrecursorPlacesNothing(p.precursor.to_owned()));
+        return Err(OpError::refused(
+            Message::new("errors.op.precursor_places_nothing").arg("precursor", p.shown()),
+        ));
     }
     check_text("errors.what.precursor", p.precursor, Form::Bare)?;
     let start = p.start;

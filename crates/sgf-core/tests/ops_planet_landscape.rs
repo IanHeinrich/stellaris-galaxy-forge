@@ -144,17 +144,20 @@ fn an_added_habitat_taken_out_comes_back_with_its_landscape() {
 fn a_landscape_is_refused_for_no_change_an_unknown_planet_or_text_that_breaks_the_file() {
     let mut session = open_4_5();
     let refusals = [
-        (set(99_999, Some(JUNK)), "planet 99999 does not exist"),
+        (set(99_999, Some(JUNK)), "Planet #99999 doesn't exist."),
         (
             set(RUINOUS_CORE, Some(JUNK)),
-            "Ruinous Core #4913 already has the landscape pc_junkheap",
+            "The landscape of Ruinous Core #4913 is already pc_junkheap.",
         ),
-        (set(585, None), "Xu Nur I #585 has no landscape of its own"),
+        (
+            set(585, None),
+            "Can't take the landscape off Xu Nur I #585, because it has none of its own.",
+        ),
         (
             set(585, Some("pc_junk\"heap")),
-            "\"pc_junk\\\"heap\" cannot be written as a landscape",
+            "Can't use \"pc_junk\\\"heap\" as a landscape, because the file can't hold it there.",
         ),
-        (set(585, Some("")), "empty text for: a landscape"),
+        (set(585, Some("")), "Nothing was entered for a landscape."),
     ];
     common::assert_refusals(&mut session, refusals);
 }

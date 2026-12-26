@@ -411,14 +411,17 @@ fn an_event_the_save_cannot_take_is_refused() {
     assert_refusals(
         &mut open_4_6(),
         [
-            (add(PLAYER, with("", 1)), "empty text for: an event"),
+            (
+                add(PLAYER, with("", 1)),
+                "Nothing was entered for an event.",
+            ),
             (
                 add(PLAYER, with("a\"b", 1)),
-                "\"a\\\"b\" cannot be written as an event",
+                "Can't use \"a\\\"b\" as an event, because the file can't hold it there.",
             ),
             (
                 add(PLAYER, with("nomads.1585", u32::MAX)),
-                "\"4294967295\" cannot be written as the days an event waits",
+                "Can't use \"4294967295\" as the days an event waits, because the file can't hold it there.",
             ),
         ],
     );

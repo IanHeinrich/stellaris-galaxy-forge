@@ -185,6 +185,25 @@ pub(crate) fn named(galaxy: &Galaxy, system: u32) -> Message {
     }
 }
 
+/// The refusal `key` says about `system`, named by [`named`].
+pub(crate) fn refused_at(galaxy: &Galaxy, key: &'static str, system: u32) -> OpError {
+    OpError::refused(Message::new(key).arg("system", named(galaxy, system)))
+}
+
+/// The refusal `key` says about `country`, named by [`named_country`].
+pub(crate) fn refused_of(graph: &GalaxyGraph, key: &'static str, country: u32) -> OpError {
+    OpError::refused(Message::new(key).arg("country", named_country(graph, country)))
+}
+
+/// The refusal `key` says about the pair of systems `a` and `b`, each named by [`named`].
+pub(crate) fn refused_between(galaxy: &Galaxy, key: &'static str, a: u32, b: u32) -> OpError {
+    OpError::refused(
+        Message::new(key)
+            .arg("a", named(galaxy, a))
+            .arg("b", named(galaxy, b)),
+    )
+}
+
 /// What a description calls country `country`: its name as the map shows it and its id
 /// ("United Nations of Earth #0"), or "empire #0" when no word of it reads as a name.
 pub(crate) fn named_country(graph: &GalaxyGraph, country: u32) -> Message {

@@ -397,38 +397,38 @@ fn what_an_add_and_a_removal_refuse() {
         [
             (
                 free(0, "hyper_relay", "relay_bypass", true),
-                "a hyper_relay cannot be added there: Dristmak #0 already has a relay_bypass",
+                "Can't add hyper_relay there, because Dristmak #0 already has a relay_bypass.",
             ),
             (
                 free(1, "shroud_seal", "shroud_tunnel", true),
-                "a shroud_seal cannot be added there: adding it hasn't been tested in game",
+                "Can't add shroud_seal there, because adding it hasn't been tested in game.",
             ),
             (
                 free(4, "lgate_base", "lgate", false),
-                "a lgate_base cannot be added there: Gaping Maw #4 already has a lgate",
+                "Can't add lgate_base there, because Gaping Maw #4 already has a lgate.",
             ),
-            (owned, "country 999 does not exist"),
+            (owned, "Country #999 doesn't exist."),
             (
                 two_words,
-                "\"two words\" cannot be written as a graphical culture",
+                "Can't use \"two words\" as a graphical culture, because the file can't hold it there.",
             ),
             (
                 on_body(1, "think_tank_3", 6),
-                "planet 6 is not a body of system 1",
+                "Planet #6 isn't in system #1.",
             ),
             (
                 other_flag,
-                "a think_tank_3 cannot be added there: foo is not a planet flag a megastructure leaves",
+                "Can't add think_tank_3 there, because foo is not a planet flag a megastructure leaves.",
             ),
-            (twice, "\"has_megastructure\" is listed twice as a flag"),
-            (nan, "value is not a finite number"),
+            (twice, "Can't use \"has_megastructure\" twice as a flag."),
+            (nan, "Use a finite number."),
             (
                 on_body(ALARI, "", 6),
-                "empty text for: a megastructure type",
+                "Nothing was entered for a megastructure type.",
             ),
             (
                 remove(4),
-                "megastructure 4 was in the save when it was opened: only a megastructure added since then can be removed or changed",
+                "Can't remove megastructure #4 this way, because it was in the save when you opened it.",
             ),
         ],
     );
@@ -453,10 +453,7 @@ fn deleting_an_added_row_removes_it() {
         assert_eq!(current(&session), session.doc().original(), "{op:?}");
     }
     let mut session = open_4_5();
-    assert_refusals(
-        &mut session,
-        [(remove(99), "megastructure 99 does not exist")],
-    );
+    assert_refusals(&mut session, [(remove(99), "There's no megastructure 99.")]);
 }
 
 /// The second relay's bypass, 24, is left with no connections when the first goes.
@@ -560,7 +557,7 @@ fn a_star_only_type_off_a_star_is_refused() {
         &mut session,
         [(
             sphere(585),
-            "a dyson_sphere_5 cannot be added there: it is built only around a star, and Xu Nur I #585 is not one",
+            "Can't add dyson_sphere_5 there, because it is built only around a star, and Xu Nur I #585 is not one.",
         )],
     );
     session.apply(sphere(584)).expect("the sphere on the star");

@@ -316,15 +316,23 @@ pub(crate) fn check(script: &SpawnScript) -> Result<(), OpError> {
         player,
     } = script;
     if *random_value >= SEAT_MODULO {
-        return Err(OpError::RandomValueOutOfRange(*random_value, SEAT_MODULO));
+        return Err(OpError::refused(
+            Message::new("errors.op.random_value_out_of_range")
+                .arg("value", random_value.to_string())
+                .arg("most", SEAT_MODULO.to_string()),
+        ));
     }
     if let PaintSpawnKind::Reserved(name) = kind
         && !RESERVED_SEAT_NAMES.contains(&name.as_str())
     {
-        return Err(OpError::InvalidSeatName(name.clone()));
+        return Err(OpError::refused(
+            Message::new("errors.op.invalid_seat_name").arg("name", format!("{name:?}")),
+        ));
     }
     if *player && matches!(kind, PaintSpawnKind::Enabled) {
-        return Err(OpError::EnabledSeatPlayer);
+        return Err(OpError::refused(Message::new(
+            "errors.op.enabled_seat_player",
+        )));
     }
     Ok(())
 }

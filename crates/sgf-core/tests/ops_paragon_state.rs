@@ -313,27 +313,27 @@ fn what_the_save_cannot_hold_is_refused() {
         [
             (
                 with(|p| p.variables[0].name.clear()),
-                "empty text for: a variable",
+                "Nothing was entered for a variable.",
             ),
             (
                 with(|p| p.variables[0].name = "a}b".to_owned()),
-                "\"a}b\" cannot be written as a variable",
+                "Can't use \"a}b\" as a variable, because the file can't hold it there.",
             ),
             (
                 with(|p| p.variables[0].value = f64::NAN),
-                "value is not a finite number",
+                "Use a finite number.",
             ),
             (
                 with(|p| p.variables[1].name = "revenant_oath".to_owned()),
-                "\"revenant_oath\" is listed twice as a variable",
+                "Can't use \"revenant_oath\" twice as a variable.",
             ),
             (
                 with(|p| p.capital_deposits.push(String::new())),
-                "empty text for: a deposit type",
+                "Nothing was entered for a deposit type.",
             ),
             (
                 with(|p| p.species = ParagonSpecies::Held { species: 999_999 }),
-                "species 999999 does not exist",
+                "Species #999999 doesn't exist.",
             ),
         ],
     );

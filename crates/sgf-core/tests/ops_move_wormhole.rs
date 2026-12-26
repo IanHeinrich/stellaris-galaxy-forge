@@ -82,7 +82,7 @@ fn a_shroud_tunnel_is_listed_but_not_moved() {
         .expect_err("a shroud tunnel");
     assert_eq!(
         error.to_string(),
-        "natural wormhole 0 has bypass type \"shroud_tunnel\": only a wormhole can be moved"
+        "Can't move the shroud_tunnel in Sasin #24. Only a wormhole can be moved."
     );
     assert!(!session.doc().is_dirty());
 }
@@ -93,19 +93,16 @@ fn wormhole_moves_are_refused() {
     let refusals = [
         (
             move_wormhole(99, 100.0, 0.0),
-            "natural wormhole 99 does not exist",
+            "Natural wormhole #99 doesn't exist.",
         ),
         (
             move_wormhole(1, 0.0, 0.0),
-            "radius 0 is invalid: a wormhole's distance from the star must be greater than zero",
+            "Use a number above 0 for a wormhole's distance from the star.",
         ),
-        (
-            move_wormhole(1, f64::NAN, 0.0),
-            "value is not a finite number",
-        ),
+        (move_wormhole(1, f64::NAN, 0.0), "Use a finite number."),
         (
             move_wormhole(1, 100.0, f64::INFINITY),
-            "value is not a finite number",
+            "Use a finite number.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
@@ -120,7 +117,10 @@ fn a_move_to_where_the_wormhole_stands_is_refused() {
     let error = session
         .apply(move_wormhole(1, 300.0, 405.0))
         .expect_err("already there");
-    assert_eq!(error.to_string(), "wormhole 1 already stands there");
+    assert_eq!(
+        error.to_string(),
+        "The wormhole in Ferragon #489 already stands there."
+    );
     assert_eq!(session.history().undo.len(), 1);
 }
 

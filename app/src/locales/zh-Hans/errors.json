@@ -755,14 +755,6 @@
     "text": "内半径不能小于{least}，恒星系的天体和小行星带已延伸到此处",
     "from": "f055a3da"
   },
-  "errors.op.invalid_length": {
-    "text": "长度{length}无效：{reason}",
-    "from": "51cd04f1"
-  },
-  "errors.op.invalid_radius": {
-    "text": "半径{radius}无效：{reason}",
-    "from": "23080570"
-  },
   "errors.op.invalid_seat_name": {
     "text": "预留出生位以字母a到z或希腊字母alpha到omega命名，而不是{name}",
     "from": "e97d632e"
@@ -770,10 +762,6 @@
   "errors.op.invalid_text": {
     "text": "{text}无法写成{what}",
     "from": "f5b8908d"
-  },
-  "errors.op.invalid_weight": {
-    "text": "出生权重{weight}无效：{reason}",
-    "from": "e836f1a4"
   },
   "errors.op.l_gate_opened": {
     "text": "已有L-星门开启：其结局已经生成",

@@ -32,7 +32,7 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::nebula::{Membership, describe_membership, prospective};
 use crate::ops::rules::systems::check_reach;
-use crate::ops::rules::{Form, check_name, check_text, labelled, with_clauses};
+use crate::ops::rules::{Form, check_name, check_text, labelled, named, with_clauses};
 use crate::ops::{Emitted, OpError, Plan, Subject, SystemMove};
 use crate::projections::galaxy::{GalaxyGraph, lane_length, nearest_prospective};
 use crate::projections::name::{NameTemplate, format, letter, literal, star_name_keys};
@@ -264,11 +264,15 @@ pub(crate) fn check_capped(
     if capped == spec.capped {
         return Ok(());
     }
-    Err(OpError::CappedMismatch {
-        initializer: spec.initializer.clone(),
-        other,
-        capped,
-    })
+    let key = match capped {
+        true => "errors.op.capped_mismatch.capped",
+        false => "errors.op.capped_mismatch.uncapped",
+    };
+    Err(OpError::refused(
+        Message::new(key)
+            .arg("initializer", &spec.initializer)
+            .arg("system", named(&s.graph, other)),
+    ))
 }
 
 /// Count one more of the spec's layout when it is capped.
@@ -576,7 +580,9 @@ pub(crate) fn check_contents(spec: &SystemSpec) -> Result<(), OpError> {
         return Err(OpError::AsteroidNotAllowed("errors.what.the_star"));
     }
     if spec.star.name.is_some() {
-        return Err(OpError::FixedStarName);
+        return Err(OpError::refused(Message::new(
+            "errors.op.fixed_name_not_allowed.star",
+        )));
     }
     if let PrimaryName::Fixed(name) = &spec.star_name {
         check_name(name)?;
@@ -616,6 +622,13 @@ fn check_satellites(star: &BodySpec) -> Result<(), OpError> {
     Ok(())
 }
 
+/// The refusal of a fixed name on `what`, the key of the message naming it.
+fn fixed_name_refused(what: &'static str) -> OpError {
+    OpError::refused(
+        Message::new("errors.op.fixed_name_not_allowed").arg("what", Message::new(what)),
+    )
+}
+
 /// A body about the centre or about a star.
 fn check_orbiter(body: &BodySpec) -> Result<(), OpError> {
     check_body(body)?;
@@ -623,7 +636,7 @@ fn check_orbiter(body: &BodySpec) -> Result<(), OpError> {
         return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
     }
     if body.kind == BodyKind::Asteroid && body.name.is_some() {
-        return Err(OpError::FixedNameNotAllowed("errors.what.pool_asteroid"));
+        return Err(fixed_name_refused("errors.what.pool_asteroid"));
     }
     Ok(())
 }
@@ -644,9 +657,9 @@ fn check_moon(moon: &BodySpec) -> Result<(), OpError> {
 /// No star orbits a star, or a star's planet.
 fn check_star_parent(body: &BodySpec) -> Result<(), OpError> {
     match body.kind {
-        BodyKind::Star => Err(OpError::InvalidParent {
-            reason: Message::new("errors.reason.star_round_star"),
-        }),
+        BodyKind::Star => Err(OpError::refused(Message::new(
+            "errors.reason.star_round_star",
+        ))),
         BodyKind::Planet | BodyKind::Asteroid => Ok(()),
     }
 }
@@ -685,6 +698,7 @@ pub(crate) fn check_body(body: &BodySpec) -> Result<(), OpError> {
 fn check_place(graph: &GalaxyGraph, x: f64, y: f64) -> Result<(), OpError> {
     check_reach(graph, x, y)?;
     check_apart(
+        graph,
         x,
         y,
         graph
@@ -730,7 +744,7 @@ pub(crate) fn place_refusals(
                 .zip(&points[..i])
                 .map(|(id, &(ox, oy))| (id, ox, oy));
             check_place(graph, x, y)
-                .and_then(|()| check_apart(x, y, earlier))
+                .and_then(|()| check_apart(graph, x, y, earlier))
                 .err()
         })
         .collect()
@@ -738,6 +752,7 @@ pub(crate) fn place_refusals(
 
 /// No nearer to any of `others`, each an id and a position, than the game spawns a system.
 fn check_apart(
+    graph: &GalaxyGraph,
     x: f64,
     y: f64,
     others: impl Iterator<Item = (u32, f64, f64)>,
@@ -746,7 +761,11 @@ fn check_apart(
         .map(|(id, ox, oy)| (id, (ox - x).hypot(oy - y)))
         .min_by(|a, b| a.1.total_cmp(&b.1));
     match nearest {
-        Some((id, distance)) if distance < SPAWN_BUFFER => Err(OpError::TooClose { id, distance }),
+        Some((id, distance)) if distance < SPAWN_BUFFER => Err(OpError::TooClose {
+            id,
+            name: named(graph, id),
+            distance,
+        }),
         _ => Ok(()),
     }
 }

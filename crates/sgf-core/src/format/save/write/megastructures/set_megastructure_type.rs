@@ -4,7 +4,7 @@
 
 use crate::cst::Node;
 use crate::format::save::read::dates::today;
-use crate::format::save::read::megastructures::{self, typed_rows_on, typed_rows_where};
+use crate::format::save::read::megastructures::{self, Tied, typed_rows_on, typed_rows_where};
 use crate::format::save::write::flags::{holder_edit, replace_flags};
 use crate::format::save::write::megastructures::construction::{change, check};
 use crate::format::save::write::megastructures::megastructure_links::leaves;
@@ -56,28 +56,28 @@ pub(crate) fn plan_set_type(
     }
     if s.ring_world_types().is_ring_row(&tied.kind) {
         return Err(refused(
-            id,
+            &tied,
             Message::new("errors.reason.ring_row_changes_whole"),
         ));
     }
     let system = tied
         .system
-        .ok_or_else(|| refused(id, Message::new("errors.reason.in_no_system")))?;
+        .ok_or_else(|| refused(&tied, Message::new("errors.reason.in_no_system")))?;
     if !kinds.is_empty() && !kinds.contains(&tied.kind) {
         return Err(refused(
-            id,
+            &tied,
             Message::new("errors.reason.type_undefined").arg("kind", &tied.kind),
         ));
     }
     if kinds.is_empty() {
         return Err(refused(
-            id,
+            &tied,
             Message::new("errors.reason.types_need_game_data"),
         ));
     }
     if !kinds.iter().any(|linked| linked == kind) {
         return Err(refused(
-            id,
+            &tied,
             Message::new("errors.reason.not_a_stage")
                 .arg("kind", kind)
                 .arg("of", &tied.kind),
@@ -190,12 +190,8 @@ pub(crate) fn plan_set_type(
         .arg("new", kind))
 }
 
-fn refused(megastructure: u32, reason: Message) -> OpError {
-    OpError::MegastructureKept {
-        megastructure,
-        edit: MegastructureEdit::SetType,
-        reason,
-    }
+fn refused(tied: &Tied, reason: Message) -> OpError {
+    MegastructureEdit::SetType.refused(tied.id, &tied.kind, reason)
 }
 
 /// Take each flag of `going` that `coming` does not hold off the entity `edit` holds, and give

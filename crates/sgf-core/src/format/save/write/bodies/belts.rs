@@ -55,6 +55,13 @@ pub(crate) fn plan_add(
     move_body::grow(plan, s, system, &before, radius, description)
 }
 
+fn unknown_belt(s: &Session, system: u32, index: usize) -> OpError {
+    OpError::UnknownBelt {
+        system: named(&s.graph, system),
+        index,
+    }
+}
+
 pub(crate) fn plan_remove(
     plan: &mut Plan,
     s: &Session,
@@ -65,11 +72,11 @@ pub(crate) fn plan_remove(
     let entity = edit.entity()?;
     let block = entity
         .find(keys::ASTEROID_BELTS, &edit.buf)
-        .ok_or(OpError::UnknownBelt { system, index })?;
+        .ok_or_else(|| unknown_belt(s, system, index))?;
     let list = entries(block);
     let entry = *list
         .get(index)
-        .ok_or(OpError::UnknownBelt { system, index })?;
+        .ok_or_else(|| unknown_belt(s, system, index))?;
     let radius: f64 = read::required(entry, keys::INNER_RADIUS, &edit.buf)
         .map_err(|reason| edit.parse_error(entry.span().start, reason))?;
     let alone = list.len() == 1;
@@ -98,10 +105,10 @@ pub(crate) fn plan_set_radius(
     let entity = edit.entity()?;
     let block = entity
         .find(keys::ASTEROID_BELTS, &edit.buf)
-        .ok_or(OpError::UnknownBelt { system, index })?;
+        .ok_or_else(|| unknown_belt(s, system, index))?;
     let entry = *entries(block)
         .get(index)
-        .ok_or(OpError::UnknownBelt { system, index })?;
+        .ok_or_else(|| unknown_belt(s, system, index))?;
     let span = entry
         .find(keys::INNER_RADIUS, &edit.buf)
         .and_then(Node::scalar_span)
@@ -115,7 +122,7 @@ pub(crate) fn plan_set_radius(
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.belt")
                 .arg("index", index.to_string())
-                .arg("system", system.to_string()),
+                .arg("system", named(&s.graph, system)),
         ));
     }
     edit.replace_span(span, new_text);
@@ -138,10 +145,10 @@ pub(crate) fn plan_set_kind(
     let entity = edit.entity()?;
     let block = entity
         .find(keys::ASTEROID_BELTS, &edit.buf)
-        .ok_or(OpError::UnknownBelt { system, index })?;
+        .ok_or_else(|| unknown_belt(s, system, index))?;
     let entry = *entries(block)
         .get(index)
-        .ok_or(OpError::UnknownBelt { system, index })?;
+        .ok_or_else(|| unknown_belt(s, system, index))?;
     let span = entry
         .find(keys::TYPE, &edit.buf)
         .and_then(Node::scalar_span)
@@ -152,7 +159,7 @@ pub(crate) fn plan_set_kind(
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.belt")
                 .arg("index", index.to_string())
-                .arg("system", system.to_string()),
+                .arg("system", named(&s.graph, system)),
         ));
     }
     let radius: f64 = read::required(entry, keys::INNER_RADIUS, &edit.buf)
@@ -188,12 +195,14 @@ pub(crate) fn plan_inner_radius(
     let new_text = coord(radius);
     if new_text == old_text {
         return Err(OpError::unchanged(
-            Message::new("errors.unchanged.inner_radius").arg("system", system.to_string()),
+            Message::new("errors.unchanged.inner_radius").arg("system", named(&s.graph, system)),
         ));
     }
     let least = radii.inner_floor(system_reach(&frame, &belt_radii(edit, entity)), current);
     if radius < least {
-        return Err(OpError::InnerRadiusTooSmall { least });
+        return Err(OpError::refused(
+            Message::new("errors.op.inner_radius_too_small").arg("least", format!("{least:.2}")),
+        ));
     }
     let outer = entity.find(keys::OUTER_RADIUS, &edit.buf).is_some();
     edit.replace_span(span, new_text);

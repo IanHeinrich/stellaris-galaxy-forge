@@ -34,9 +34,7 @@ pub(crate) fn plan_rename(
     let old = system.name.key.clone();
     if old == name {
         return Err(OpError::unchanged(
-            Message::new("errors.unchanged.system_name")
-                .arg("system", id.to_string())
-                .arg("name", old),
+            Message::new("errors.unchanged.system_name").arg("system", named(&s.graph, id)),
         ));
     }
     rename_entries(plan, s, id, &old, name)?;

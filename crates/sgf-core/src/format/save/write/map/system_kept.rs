@@ -14,6 +14,7 @@ use crate::format::save::write::teardown::StarbaseTeardown;
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::Message;
+use crate::ops::rules::named;
 use crate::ops::{OpError, SavedTable, Subject};
 use crate::projections::read;
 use crate::scan::{self, Value};
@@ -46,7 +47,11 @@ pub(crate) fn check(s: &Session, system: u32, planets: &[u32]) -> Result<(), OpE
         }
         None => return Ok(()),
     };
-    Err(OpError::SystemKept { system, reason })
+    Err(OpError::refused(
+        Message::new("errors.op.system_kept")
+            .arg("system", named(&s.graph, system))
+            .arg("reason", reason),
+    ))
 }
 
 /// What system `system` holds, or what names it, that keeps it.

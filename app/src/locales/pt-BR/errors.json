@@ -767,14 +767,6 @@
     "text": "o raio interno não pode ficar abaixo de {least}, que os corpos e cinturões do sistema alcançam",
     "from": "f055a3da"
   },
-  "errors.op.invalid_length": {
-    "text": "o comprimento {length} é inválido: {reason}",
-    "from": "51cd04f1"
-  },
-  "errors.op.invalid_radius": {
-    "text": "o raio {radius} é inválido: {reason}",
-    "from": "23080570"
-  },
   "errors.op.invalid_seat_name": {
     "text": "uma vaga reservada tem como nome uma letra de a a z ou uma letra grega de alpha a omega, não {name}",
     "from": "e97d632e"
@@ -782,10 +774,6 @@
   "errors.op.invalid_text": {
     "text": "{text} não pode ser escrito como {what}",
     "from": "f5b8908d"
-  },
-  "errors.op.invalid_weight": {
-    "text": "o peso de surgimento {weight} é inválido: {reason}",
-    "from": "e836f1a4"
   },
   "errors.op.l_gate_opened": {
     "text": "um portão foi aberto: o resultado já surgiu",

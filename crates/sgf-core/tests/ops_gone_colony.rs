@@ -91,7 +91,7 @@ impl Gone {
         assert!(holds(&changed, expected.as_bytes()), "only the class");
         self.assert_uncolonised(&changed);
 
-        let says = format!("planet {body} has no colony");
+        let says = format!("There's no colony on planet #{body}.");
         assert_refusals(
             &mut opened.clone(),
             [(Op::RemoveColony { body }, says.as_str())],

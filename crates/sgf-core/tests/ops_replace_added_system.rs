@@ -258,7 +258,7 @@ fn what_a_reroll_refuses() {
             .apply(reroll(sample.joiner, rerolled(spike.clone())))
             .expect_err("a system the file held");
         assert!(
-            matches!(error, OpError::NotAdded { kind: AddedKind::System, id } if id == sample.joiner),
+            matches!(error, OpError::NotAdded { kind: AddedKind::System, id, .. } if id == sample.joiner),
             "{error}"
         );
         let error = session
@@ -289,7 +289,7 @@ fn what_a_reroll_refuses() {
             .apply(reroll(first, rerolled(spike.clone())))
             .expect_err("added before the file was reopened");
         assert!(
-            matches!(error, OpError::NotAdded { kind: AddedKind::System, id } if id == first),
+            matches!(error, OpError::NotAdded { kind: AddedKind::System, id, .. } if id == first),
             "{error}"
         );
         assert!(!reopened.is_dirty());
@@ -313,9 +313,9 @@ fn a_reroll_refuses_a_system_a_planet_of_the_save_was_moved_into() {
     let error = session
         .apply(reroll(system, rerolled(spike)))
         .expect_err("planet 12 is the save's");
-    assert!(
-        matches!(error, OpError::HoldsBody { system: s, body: 12 } if s == system),
-        "{error}"
+    assert_eq!(
+        error.message(),
+        "Move planet #12 out of Mura #601 first. It was in the save when you opened it."
     );
     assert_eq!(current(&session), written, "a refusal writes nothing");
 }

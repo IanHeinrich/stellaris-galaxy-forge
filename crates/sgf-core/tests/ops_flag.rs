@@ -226,7 +226,7 @@ fn a_batch_is_refused_whole_when_a_later_member_fails() {
     };
     let error = session.apply(batch).unwrap_err();
     assert!(
-        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("country {AI}'s flag is already set that way")),
+        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("The flag of empire #{AI} is already set that way.")),
         "{error:?}"
     );
     assert_eq!(flag(&session.graph().countries, PLAYER), player_before);
@@ -246,7 +246,7 @@ fn a_flag_is_refused_where_nothing_would_change_or_a_name_cannot_be_written() {
     let unchanged = flag(&session.graph().countries, AI);
     let error = session.apply(set(AI, unchanged.clone())).unwrap_err();
     assert!(
-        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("country {AI}'s flag is already set that way")),
+        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("The flag of empire #{AI} is already set that way.")),
         "{error:?}"
     );
     assert!(matches!(

@@ -248,7 +248,7 @@ pub(crate) fn find(
             });
     }
     let Some(category) = &start.anomaly else {
-        return Err(OpError::PrecursorNeedsPlanet(p.precursor.to_owned()));
+        return Err(OpError::PrecursorNeedsPlanet(p.shown()));
     };
     let found = found.iter().copied().find(|&body| {
         PlanetEntry::open(s, body).is_ok_and(|entry| {

@@ -31,7 +31,7 @@ pub(crate) const OUTPOST: u32 = 15;
 
 /// What a 3.4 save says of an op it is too old for.
 pub(crate) const OLD: &str =
-    "this edit needs a save from Stellaris 4.0 or later, not Cepheus v3.4.5";
+    "This edit needs a save from Stellaris 4.0 or later. This save is from Cepheus v3.4.5.";
 
 pub(crate) fn go(fleet: u32, system: u32, at: (f64, f64), body: Option<u32>) -> Op {
     Op::MoveFleet {
@@ -191,7 +191,7 @@ fn it_can_be_edited_again() {
         &mut session,
         [(
             Op::RemoveSystem { system: 600 },
-            "system 600 holds fleet 170; move or delete it first",
+            "Move Ether Drake #170 out of Harbour #600 first, or delete it.",
         )],
     );
     consistent_step(
@@ -281,36 +281,36 @@ fn refusals() {
     assert_refusals(
         &mut session,
         [
-            (
-                go(9_999, HOME, (0.0, 0.0), None),
-                "fleet 9999 does not exist",
-            ),
+            (go(9_999, HOME, (0.0, 0.0), None), "There's no fleet 9999."),
             (
                 go(DRAKE, 9_999, (0.0, 0.0), None),
-                "system 9999 does not exist",
+                "System #9999 doesn't exist.",
             ),
             (
                 go(DRAKE, HOME, (f64::NAN, 0.0), None),
-                "value is not a finite number",
+                "Use a finite number.",
             ),
             (
                 go(DRAKE, HOME, (0.0, f64::INFINITY), None),
-                "value is not a finite number",
+                "Use a finite number.",
             ),
             (
                 go(DRAKE, HOME, (0.0, 0.0), Some(692)),
-                "planet 692 is not a body of system 459",
+                "Planet #692 isn't in system #459.",
             ),
             (
                 go(DRAKE, HOME, (0.0, 0.0), Some(999_999)),
-                "planet 999999 does not exist",
+                "Planet #999999 doesn't exist.",
             ),
         ],
     );
     consistent_step(&mut session, "parked", parked(None));
     assert_refusals(
         &mut session,
-        [(parked(None), "fleet 170 is already parked there")],
+        [(
+            parked(None),
+            "No need to move Ether Drake #170, because it's already there.",
+        )],
     );
     assert_refusals(&mut open_3_4(), [(go(0, 0, (0.0, 0.0), None), OLD)]);
 }

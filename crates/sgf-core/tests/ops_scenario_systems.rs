@@ -189,8 +189,7 @@ fn add_system_is_refused_when_the_id_is_taken() {
             spawn_script: None,
         })
         .expect_err("2 is Coruscant");
-    assert!(matches!(error, OpError::SystemExists(2)), "{error:?}");
-    assert_eq!(error.to_string(), "system 2 already exists");
+    assert_eq!(error.to_string(), "There's already a system #2.");
     assert!(!session.doc().is_dirty());
 }
 

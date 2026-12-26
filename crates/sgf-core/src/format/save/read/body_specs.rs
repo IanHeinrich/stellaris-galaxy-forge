@@ -9,7 +9,9 @@ use crate::format::save::added::row;
 use crate::format::save::read::asteroid_names;
 use crate::format::save::read::bodies::{frame, placement};
 use crate::format::save::read::megastructures::check_planet;
-use crate::format::save::read::planet_entry::{body_is_star, check_segment_stays, star_refused};
+use crate::format::save::read::planet_entry::{
+    body_is_star, check_segment_stays, label_planet, star_refused,
+};
 use crate::format::save::{planet_entity, planet_system};
 use crate::keys;
 use crate::ops::{
@@ -57,9 +59,11 @@ fn copy_one(s: &Session, body: u32) -> Result<NewBody, OpError> {
 /// and a habitat, whose flags name the megastructure it is.
 fn copyable(s: &Session, body: u32, node: &Node, src: &[u8]) -> Result<(), OpError> {
     check_segment_stays(node, src, body)?;
-    check_planet(s, body, |_| OpError::MegastructurePlanet(body))?;
+    check_planet(s, body, |_| {
+        OpError::MegastructurePlanet(label_planet(s, body))
+    })?;
     match read::has_flag(node, src, keys::MEGASTRUCTURE) {
-        true => Err(OpError::MegastructurePlanet(body)),
+        true => Err(OpError::MegastructurePlanet(label_planet(s, body))),
         false => Ok(()),
     }
 }

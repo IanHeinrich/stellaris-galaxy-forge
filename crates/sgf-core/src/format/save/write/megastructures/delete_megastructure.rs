@@ -68,11 +68,7 @@ pub(crate) fn plan_delete(
         table: SavedTable::Megastructure,
         id,
     })?;
-    let refuse = |reason: Message| OpError::MegastructureKept {
-        megastructure: id,
-        edit: MegastructureEdit::Delete,
-        reason,
-    };
+    let refuse = |reason: Message| MegastructureEdit::Delete.refused(id, &tied.kind, reason);
     if s.ring_world_types().is_ring_row(&tied.kind) {
         return Err(refuse(Message::new(RING_ROW)));
     }
@@ -165,10 +161,9 @@ fn log_deaths(plan: &mut Plan, doc: &Document, rows: &[&Tied], system: u32) -> R
         .index()
         .section(keys::DEAD_MEGA_STRUCTURE)
         .map(|section| Anchor::Original(section.stmt))
-        .ok_or_else(|| OpError::MegastructureKept {
-            megastructure: first.id,
-            edit: MegastructureEdit::Delete,
-            reason: Message::new("errors.reason.no_dead_megastructure_table"),
+        .ok_or_else(|| {
+            let reason = Message::new("errors.reason.no_dead_megastructure_table");
+            MegastructureEdit::Delete.refused(first.id, &first.kind, reason)
         })?;
     let edit = plan.edit_record(doc, anchor)?;
     let table = edit.entity()?.clone();

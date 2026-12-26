@@ -13,7 +13,9 @@ use crate::format::save::alloc::{Slot, SlotTable};
 use crate::format::save::read::asteroid_names::{self, Pool};
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::megastructures::check_planet;
-use crate::format::save::read::planet_entry::{body_is_star, named_entity, named_planet};
+use crate::format::save::read::planet_entry::{
+    body_is_star, named_entity, named_planet, planet_kept, refused_on,
+};
 use crate::format::save::system_spec::{BodyKind, BodySpec};
 use crate::format::save::write::bodies::move_body::grow_past;
 use crate::format::save::write::bodies::orbital_lines::remove_lines;
@@ -78,7 +80,7 @@ pub(crate) fn plan_add(
     }
     let stored = frame(s, system)?;
     if stored.is_empty() {
-        return Err(OpError::NoBodies(system));
+        return Err(OpError::NoBodies(named(&s.graph, system)));
     }
     let parent = match spec.moon_of {
         Some(parent) => Some(moon_parent(s, &stored, system, parent)?),
@@ -376,12 +378,9 @@ pub(crate) fn take_out(
             system,
         })?;
     if stored.iter().any(|b| b.body.parent == Some(planet)) {
-        return Err(OpError::BodyHasMoons(planet));
+        return Err(refused_on(s, "errors.op.body_has_moons", planet));
     }
-    check_planet(s, planet, |reason| OpError::PlanetKept {
-        body: planet,
-        reason,
-    })?;
+    check_planet(s, planet, |reason| planet_kept(s, planet, reason))?;
     let parent = own
         .body
         .parent
@@ -493,7 +492,7 @@ fn moon_parent(s: &Session, stored: &[Stored], system: u32, parent: u32) -> Resu
     } else {
         return Ok(host.body);
     };
-    Err(OpError::InvalidParent { reason })
+    Err(OpError::refused(reason))
 }
 
 /// A new planet's name: the system's next numeral after the highest its numbered planets

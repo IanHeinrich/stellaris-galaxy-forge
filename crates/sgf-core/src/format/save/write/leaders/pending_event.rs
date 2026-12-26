@@ -8,18 +8,25 @@ use crate::format::save::pending_events::{module, waiting};
 use crate::format::save::write::leaders::leader_edits::check_fits;
 use crate::format::save::write::place::{self, insert_key};
 use crate::keys;
-use crate::ops::rules::{Form, check_text};
+use crate::ops::rules::{Form, check_text, refused_of};
 use crate::ops::{Edit, OpError};
+use crate::session::Session;
 use crate::views::leader_roster::PendingEvent;
 
 /// Write each of `events` that is not waiting already in the country `country` that `edit` holds,
 /// after the last it has waiting, or ahead of all else in its event module.
-pub(crate) fn add(edit: &mut Edit, country: u32, events: &[PendingEvent]) -> Result<(), OpError> {
+pub(crate) fn add(
+    edit: &mut Edit,
+    s: &Session,
+    country: u32,
+    events: &[PendingEvent],
+) -> Result<(), OpError> {
     if events.is_empty() {
         return Ok(());
     }
     let (entity, src) = (edit.entity()?, &edit.buf);
-    let module = module(entity, src).ok_or(OpError::NoEventModule(country))?;
+    let module = module(entity, src)
+        .ok_or_else(|| refused_of(&s.graph, "errors.op.no_event_module", country))?;
     let waits = |new: &&PendingEvent| waiting(entity, src, &new.event).next().is_some();
     let new: Vec<&PendingEvent> = events.iter().filter(|new| !waits(new)).collect();
     if new.is_empty() {
