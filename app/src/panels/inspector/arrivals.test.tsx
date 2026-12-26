@@ -6,21 +6,27 @@ vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 
 import type { DepositTypeView } from "../../generated/DepositTypeView";
+import type { EditResult } from "../../generated/EditResult";
+import { DETAILS_DEBOUNCE_MS } from "../../store/batching";
 import { bindStores } from "../../store/bindStores";
 import { runOp } from "../../store/editor/editorEdits";
+import { useEditorStore } from "../../store/editorStore";
 import { depositTypeView, editResult, planetPage } from "../../store/fixture";
+import { useInspectorStore } from "../../store/inspectorStore";
 import { useSceneStore } from "../../store/sceneStore";
-import { hookHost } from "../../test/hookHost";
+import { hookHost, scrolledTo } from "../../test/hookHost";
 import { mockedIpc } from "../../test/ipc";
 import { later } from "../../test/wait";
 import { landPage, render } from "./entity/bodies/bodyPageFixture";
-import { open, resetStores, SYSTEM } from "./inspectorFixture";
+import { details, land, open, overview, planet, resetStores, SYSTEM } from "./inspectorFixture";
 import { BodySelectionView } from "./selection/BodySelectionView";
 
 bindStores();
 
 const [WORLD, OTHER] = [100, 101];
 const OP = { type: "AddDeposit", body: WORLD, kind: "d_blocker_9" } as const;
+
+const TOUCHED: Partial<EditResult> = { touched_entities: [{ kind: "planet", id: WORLD }] };
 
 const blocker = (key: string) => depositTypeView(key, { name: `Name of ${key}`, blocker: true });
 const blockers = (n: number) => Array.from({ length: n }, (_, i) => `d_blocker_${i + 1}`);
@@ -32,7 +38,7 @@ function listed(html: string): [deposits: string, blockers: string] {
   const rows = (part: string) =>
     [
       ...part.matchAll(
-        /(<div>)?<div class="pl-dep[^"]*">.*?(?:Name of )?(d_blocker_\d+)|Show \d+ more/g,
+        /(<span hidden=""><\/span>)?<div class="pl-dep[^"]*">.*?(?:Name of )?(d_blocker_\d+)|Show \d+ more/g,
       ),
     ]
       .map(([all, added, key]) => (key === undefined ? all : added ? `[${key}]` : key))
@@ -91,13 +97,34 @@ describe.each(PAGES)("%s", (_, opened) => {
     const type = later<DepositTypeView[]>();
     mockedIpc.getDepositTypes.mockReturnValue(type.promise);
     mockedIpc.getPlanetPage.mockResolvedValue(world(blockers(9)));
-    mockedIpc.applyOp.mockResolvedValue(
-      editResult({ touched_entities: [{ kind: "planet", id: WORLD }] }),
-    );
+    mockedIpc.applyOp.mockResolvedValue(editResult(TOUCHED));
     await runOp(OP);
     expect(await settle()).toEqual(["[9]", "1 2 3 4 5 6 7 8"]);
     type.land([blocker("d_blocker_9")]);
     expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8 [9]"]);
+  });
+
+  it("shows a row again that an edit adds another copy to, and goes on after an undo", async () => {
+    mockedIpc.getDepositTypes.mockImplementation(async (keys) => keys.map(blocker));
+    const settle = await drawn(blockers(9));
+    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8 Show 1 more"]);
+
+    mockedIpc.getPlanetPage.mockResolvedValue(world([...blockers(9), "d_blocker_9"]));
+    mockedIpc.applyOp.mockImplementation(async () => editResult(TOUCHED));
+    await runOp(OP);
+    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8 [9]"]);
+    expect(scrolledTo).toHaveBeenCalledTimes(1);
+
+    const three = [...blockers(9), "d_blocker_9", "d_blocker_9"];
+    mockedIpc.getPlanetPage.mockResolvedValue(world(three));
+    await runOp(OP);
+    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8 [9]"]);
+    expect(scrolledTo).toHaveBeenCalledTimes(2);
+
+    mockedIpc.getPlanetPage.mockResolvedValue(world(blockers(8)));
+    mockedIpc.undo.mockResolvedValue(editResult({ ...TOUCHED, history: { undo: [], redo: [] } }));
+    await useEditorStore.getState().undo();
+    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8"]);
   });
 
   it("counts no blocker as added when its type is read without an edit", async () => {
@@ -108,4 +135,38 @@ describe.each(PAGES)("%s", (_, opened) => {
     types.land(blockers(9).map(blocker));
     expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8 Show 1 more"]);
   });
+});
+
+it("a system's bodies are a list started afresh once an edit gives it others", async () => {
+  await open("scenario");
+  useInspectorStore.setState({ stack: [{ ref: { kind: "system", id: SYSTEM }, label: "" }] });
+  const bodies = (n: number) =>
+    details({ planets: Array.from({ length: n }, (_, i) => planet(i + 1, `Body_${i + 1}_`)) });
+  await land(bodies(14));
+  const host = hookHost(overview);
+  const settle = async () => {
+    for (let i = 0; i < 4; i++) {
+      host.render();
+      await vi.advanceTimersByTimeAsync(DETAILS_DEBOUNCE_MS);
+    }
+    return [...host.render().matchAll(/Body (\d+)<|Show \d+ more/g)].map((m) => m[1] ?? m[0]);
+  };
+  expect(await settle()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "Show 6 more"]);
+
+  mockedIpc.getSystemDetails.mockResolvedValue([bodies(24)]);
+  const landed = { details_stale: [SYSTEM], reclassifies: true };
+  mockedIpc.applyOp.mockResolvedValue(editResult(landed));
+  await runOp({ type: "SetInitializer", system: SYSTEM, initializer: "sol_system_initializer" });
+  expect(await settle()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "Show 16 more"]);
+
+  const { entry } = editResult();
+  const undone = { ...landed, history: { undo: [], redo: [entry] } };
+  mockedIpc.undo.mockResolvedValue(editResult(undone));
+  mockedIpc.getSystemDetails.mockResolvedValue([bodies(14)]);
+  await useEditorStore.getState().undo();
+  expect(await settle()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "Show 6 more"]);
+  mockedIpc.redo.mockResolvedValue(editResult(landed));
+  mockedIpc.getSystemDetails.mockResolvedValue([bodies(24)]);
+  await useEditorStore.getState().redo();
+  expect(await settle()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "Show 16 more"]);
 });
