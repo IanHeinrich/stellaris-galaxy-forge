@@ -235,9 +235,10 @@ impl DetailsProjection {
     /// Every cached overlap finding, of every system, and everything that can't be read and that
     /// `graph` doesn't list too: [`crate::session::Session::validate`] appends these once the
     /// details are built.
-    pub fn issues(&self, graph: &GalaxyGraph) -> Vec<Issue> {
-        let unread = self.skipped.beyond(graph.skipped()).map(unread_entry);
+    pub fn issues(&self, doc: &Document, graph: &GalaxyGraph) -> Vec<Issue> {
+        let unread = self.skipped.beyond(graph.skipped());
         unread
+            .map(|skip| unread_entry(doc, graph, skip))
             .chain(self.overlaps.values().flatten().cloned())
             .collect()
     }

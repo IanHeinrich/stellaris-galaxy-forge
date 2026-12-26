@@ -22,7 +22,7 @@ pub(crate) fn plan(
     let moved = decide_move(&s.graph, id, x, y)?;
     let moves = [SystemMove { system: id, x, y }];
     let updated = move_systems(plan, s, &moves)?;
-    let membership = plan_membership(plan, s, &moves)?;
+    let membership = plan_membership(plan, s, &moves, &[])?;
     let updated = Message::new("ops.clause.updated_lane_lengths").count(updated);
     Ok(with_clauses(
         moved.describe(),

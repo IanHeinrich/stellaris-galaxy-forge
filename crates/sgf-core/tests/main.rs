@@ -15,6 +15,8 @@ mod constants;
 mod cst;
 mod cst_lookup;
 mod cygnus;
+mod damage_found;
+mod damaged_nebulae;
 mod damaged_saves;
 mod details;
 mod details_fleets;

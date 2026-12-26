@@ -30,14 +30,34 @@ pub struct Nebula {
     #[serde(skip)]
     #[ts(skip)]
     pub unplaced: UnreadExtent,
+    /// The members of a save's nebula whose lines can't be read; none for a scenario.
+    #[serde(skip)]
+    #[ts(skip)]
+    pub unread_members: UnreadMembers,
 }
 
-/// Why a save's nebula has no centre or no radius that can be read. Either is 0 on the nebula
-/// then, and nobody knows what it covers, so its members stay as they are listed.
+/// Why a save's nebula has no centre or no radius that can be read. Nobody knows what it covers
+/// then, so its members stay as they are listed.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct UnreadExtent {
     pub centre: Option<String>,
     pub radius: Option<String>,
+}
+
+/// What the member lines of a save's nebula leave open where they can't be read.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UnreadMembers {
+    /// A line gives no id, so any system may be the member.
+    pub any: bool,
+    /// The systems whose ids stand behind an `=` without a key, which may have been a member's.
+    pub these: Vec<u32>,
+}
+
+impl UnreadMembers {
+    /// Whether system `id` may be one of them.
+    pub(crate) fn may_hold(&self, id: u32) -> bool {
+        self.any || self.these.contains(&id)
+    }
 }
 
 /// Whether all, some or none of a nebula's members are turbulent. A nebula with no

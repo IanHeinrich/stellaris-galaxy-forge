@@ -5,8 +5,9 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use sgf_app_lib::events::{
-    BUG_REPORT_EVENT, CRASHED_EVENT, DOCUMENT_CHANGED_EVENT, GAME_DATA_CHANGED_EVENT,
-    KNOWN_PROBLEMS_CHANGED_EVENT, LINK_EVENT, PROGRESS_EVENT, UPDATE_PROGRESS_EVENT,
+    BUG_REPORT_EVENT, CRASHED_EVENT, DAMAGE_FOUND_EVENT, DOCUMENT_CHANGED_EVENT,
+    GAME_DATA_CHANGED_EVENT, KNOWN_PROBLEMS_CHANGED_EVENT, LINK_EVENT, PROGRESS_EVENT,
+    UPDATE_PROGRESS_EVENT,
 };
 use sgf_app_lib::links::{
     BUG_REPORTS_URL, GUIDE_URL, ISSUES_URL, LOCALES_URL, RELEASES_URL, WORKSHOP_URL,
@@ -39,6 +40,11 @@ fn the_names_the_app_shares_are_exported_as_constants() {
             "Emitted when the open document's file changes on disk, other than by the app's own save.",
             "DOCUMENT_CHANGED_EVENT",
             DOCUMENT_CHANGED_EVENT,
+        ),
+        (
+            "Emitted when more of the open save turns out to be damaged than was known.",
+            "DAMAGE_FOUND_EVENT",
+            DAMAGE_FOUND_EVENT,
         ),
         (
             "Emitted when the edits known to be broken change: the list, the installed Stellaris version or the setting.",

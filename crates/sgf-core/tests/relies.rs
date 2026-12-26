@@ -312,9 +312,23 @@ impl Case {
         self.ops().flat_map(|op| op.names(table)).collect()
     }
 
-    /// The rows of `table` the op names or reads by following what it names, which its writer
-    /// refuses itself: the system a named body stands in, the bodies of a named system or of one a
-    /// nebula gains or loses, and the few an op follows further.
+    /// The systems with a lane to one the op names.
+    fn neighbours(&self) -> BTreeSet<u32> {
+        let systems = &self.session.graph().systems;
+        let named = self.names(Table::System);
+        let named = named.iter().filter_map(|id| systems.get(id));
+        named
+            .flat_map(|system| system.lanes.iter().map(|lane| lane.to))
+            .collect()
+    }
+
+    fn edits_nebula(&self) -> bool {
+        self.op.named_nebula().is_some() || matches!(self.op, Op::AddNebula { .. })
+    }
+
+    /// The rows of `table` the op names or reads by following what it names, or refuses itself: the
+    /// systems on a lane with a named one, the system a named body stands in, the bodies of a named
+    /// system or of one a nebula gains or loses, and the few an op follows further.
     fn reads(&self, table: Table, stands_in: &BTreeMap<u32, u32>) -> BTreeSet<u32> {
         let mut bodies = self.names(Table::Planet);
         let mut rows = self.names(table);
@@ -331,9 +345,17 @@ impl Case {
             _ => {}
         }
         let mut systems = self.names(Table::System);
-        if self.op.named_nebula().is_some() || matches!(self.op, Op::AddNebula { .. }) {
+        if self.edits_nebula() {
             let written = written(self, |table| table == Table::System);
             systems.extend(written.into_iter().map(|(_, system)| system));
+        }
+        if let Op::AddNebula { x, y, radius, .. } = self.op {
+            let near = self.session.graph().systems.values();
+            let near = near.filter(|at| (at.x - x).hypot(at.y - y) <= radius);
+            systems.extend(near.map(|system| system.id));
+        }
+        if self.ops().any(|op| op.relies().neighbours) {
+            systems.extend(self.neighbours());
         }
         systems.extend(bodies.iter().filter_map(|body| stands_in.get(body)));
         match table {
@@ -441,13 +463,15 @@ fn changed_line(case: &Case, table: Table, id: u32) -> Option<usize> {
 }
 
 /// With an entry an op names made unreadable, or one it writes in a table it doesn't say it relies
-/// on, the op is refused or writes what it does on the healthy save.
+/// on, the op is refused or writes what it does on the healthy save. A system that can't be read
+/// stays as it is when a nebula it stands in changes, which the game does too.
 #[test]
 fn an_op_is_refused_when_an_entry_it_names_or_writes_cant_be_read() {
     type Spoils = (usize, Table, u32, Option<usize>);
     let mut groups: BTreeMap<Spoils, Vec<Rc<Case>>> = BTreeMap::new();
     for case in cases().into_iter().map(Rc::new) {
-        let written = written(&case, |table| !case.relies_on(table));
+        let left = |table| case.edits_nebula() && table == Table::System;
+        let written = written(&case, |table| !case.relies_on(table) && !left(table));
         for table in Table::all() {
             let mut ids = case.names(table);
             let written = written
@@ -498,7 +522,8 @@ fn an_op_says_each_kind_of_row_it_takes_away() {
         let index = scan::scan(healthy).expect("scan");
         for table in Table::all() {
             let says = |relies: Relies| {
-                relies.takes(table) || relies.nebulae && table == Table::AmbientObject
+                let clouds = relies.neighbours || case.edits_nebula();
+                relies.takes(table) || clouds && table == Table::AmbientObject
             };
             if case.ops().any(|op| says(op.relies())) {
                 continue;
@@ -587,8 +612,8 @@ fn a_row_that_names_what_goes_away_holds_the_op_back() {
             let mut spoilt = spoilt(&session, damage, at, |t, row| (t, row) == (table, id));
             let applied = spoilt.apply(op.clone()).map(|_| "it is applied".to_owned());
             let refused = applied.unwrap_or_else(|refused| refused.to_string());
-            let held = "Can't do this while part of the save can't be read: ";
-            if !refused.starts_with(held) || !refused.ends_with(&format!(" {id}.")) {
+            let held = format!("#{id} is damaged, so this can't be done. See Issues.");
+            if !refused.ends_with(&held) {
                 wrong.push(format!(
                     "{op:?} with {table:?} {id} ({damage:?}): {refused}"
                 ));

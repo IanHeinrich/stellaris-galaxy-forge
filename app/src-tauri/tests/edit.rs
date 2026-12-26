@@ -1,13 +1,22 @@
 //! Edit / undo / redo IPC commands end to end, through the mock runtime, on the real sample save.
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use serde_json::json;
+use sgf_app_lib::events::DAMAGE_FOUND_EVENT;
+use sgf_app_lib::log::start_in;
+use sgf_core::archive;
 use sgf_core::entity::PlanetPage;
 use sgf_core::projections::galaxy::BypassLink;
 use sgf_core::validate::Issue;
 use sgf_core::views::details::SystemDetails;
 use sgf_core::views::{EditResult, ErrorKind, OpenResult, SystemDetail};
+use tauri::{Listener, Manager};
 
 use crate::common;
-use common::{SAMPLE, SAMPLE_34, SAMPLE_45, invoke, kind, opened, webview, with_game_data};
+use common::{
+    SAMPLE, SAMPLE_34, SAMPLE_45, SAMPLE_46, invoke, kind, open, opened, webview, with_game_data,
+};
 
 /// A 3.4 save has none of the capabilities that add systems, so the shell refuses the command
 /// before the core sees it.
@@ -21,6 +30,100 @@ fn a_3_4_save_is_refused_the_added_system_commands() {
         refused.message,
         "This document has no systems added since you opened it."
     );
+}
+
+/// The army is on no page, so only the refused edit reads it.
+#[test]
+fn damage_a_refused_edit_finds_is_told_of_logged_and_listed() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("damaged.sav");
+    let save = archive::read_sav(SAMPLE_46).expect("read");
+    let text = String::from_utf8(save.gamestate).expect("text");
+    let army = "\narmy=\n{\n\t0=\n\t{\n";
+    let spoilt = text.replacen(army, &format!("{army}spoilt==yes\n"), 1);
+    assert_ne!(spoilt, text);
+    archive::write_sav(&path, [spoilt.as_bytes()].into_iter(), &save.meta).expect("write");
+
+    let w = webview();
+    start_in(w.app_handle(), dir.path().join("logs"), None);
+    let told = Arc::new(AtomicUsize::new(0));
+    let heard = Arc::clone(&told);
+    w.app_handle().listen_any(DAMAGE_FOUND_EVENT, move |_| {
+        heard.fetch_add(1, Ordering::SeqCst);
+    });
+    open(&w, &path);
+    assert_eq!(damaged(&w), [""; 0]);
+    assert_eq!(told.load(Ordering::SeqCst), 0);
+
+    let delete = json!({ "op": { "type": "DeleteSystem", "system": 121 } });
+    for _ in 0..2 {
+        let refused = invoke::<EditResult>(&w, "apply_op", delete.clone()).expect_err("refused");
+        let said = "Army #0 is damaged, so this can't be done. See Issues.";
+        assert_eq!(refused.message, said);
+        assert_eq!(damaged(&w), ["Army #0 is damaged"]);
+        assert_eq!(told.load(Ordering::SeqCst), 1);
+    }
+    let log = std::fs::read_dir(dir.path().join("logs")).expect("the log folder");
+    let log = log.map(|file| std::fs::read_to_string(file.unwrap().path()).unwrap());
+    let line = "Damaged save: army 0: '=' after '=' at byte 13";
+    assert_eq!(log.collect::<String>().matches(line).count(), 1);
+}
+
+/// The map lists the system from the start, and removing a nebula looks through the systems.
+#[test]
+fn damage_listed_already_is_not_told_of_or_logged_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("damaged.sav");
+    let save = archive::read_sav(SAMPLE_46).expect("read");
+    let mut text = String::from_utf8(save.gamestate).expect("text");
+    for (section, head) in [
+        ("army", "\n\t0=\n\t{\n"),
+        ("galactic_object", "\n\t1=\n\t{\n"),
+    ] {
+        let start = text
+            .find(&format!("\n{section}=\n{{"))
+            .expect("the section");
+        let at = start + text[start..].find(head).expect("the row") + head.len();
+        text.insert_str(at, "spoilt==yes\n");
+    }
+    archive::write_sav(&path, [text.as_bytes()].into_iter(), &save.meta).expect("write");
+
+    let w = webview();
+    start_in(w.app_handle(), dir.path().join("logs"), None);
+    let told = Arc::new(AtomicUsize::new(0));
+    let heard = Arc::clone(&told);
+    w.app_handle().listen_any(DAMAGE_FOUND_EVENT, move |_| {
+        heard.fetch_add(1, Ordering::SeqCst);
+    });
+    let logged = || {
+        let log = std::fs::read_dir(dir.path().join("logs")).expect("the log folder");
+        let log = log.map(|file| std::fs::read_to_string(file.unwrap().path()).unwrap());
+        let log = log.collect::<String>();
+        let damaged = log
+            .lines()
+            .filter_map(|line| line.split_once("Damaged save: "));
+        damaged.map(|(_, said)| said.to_owned()).collect::<Vec<_>>()
+    };
+    open(&w, &path);
+    assert_eq!(damaged(&w), ["Elgerot #1 is damaged"]);
+
+    let nebula = json!({ "op": { "type": "RemoveNebula", "index": 1 } });
+    let _ = invoke::<serde_json::Value>(&w, "check_op", nebula);
+    assert_eq!(told.load(Ordering::SeqCst), 0);
+    assert_eq!(logged(), [""; 0]);
+
+    let delete = json!({ "op": { "type": "DeleteSystem", "system": 121 } });
+    let _ = invoke::<EditResult>(&w, "apply_op", delete);
+    assert_eq!(told.load(Ordering::SeqCst), 1);
+    assert_eq!(logged(), ["army 0: '=' after '=' at byte 13"]);
+}
+
+fn damaged(w: &tauri::WebviewWindow<tauri::test::MockRuntime>) -> Vec<String> {
+    let issues = invoke::<Vec<Issue>>(w, "get_issues", json!({})).expect("the issues");
+    let damaged = issues
+        .iter()
+        .filter(|issue| issue.code.as_str() == "entry_skipped");
+    damaged.map(|issue| issue.message.to_string()).collect()
 }
 
 #[test]

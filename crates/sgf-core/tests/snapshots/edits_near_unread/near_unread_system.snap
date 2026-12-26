@@ -22,7 +22,7 @@ MoveSystem { system: 1, x: 250.0, y: 10.0 }
   +    length=34
 
 MoveSystem { system: 121, x: 220.0, y: 25.0 }
-  refused: Can't do this while part of the save can't be read: system 1.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.
 
 MoveSystems { moves: [SystemMove { system: 1, x: 250.0, y: 10.0 }] }
   Moved 1 system; updated 6 lane lengths
@@ -44,31 +44,31 @@ MoveSystems { moves: [SystemMove { system: 1, x: 250.0, y: 10.0 }] }
   +    length=34
 
 MoveSystems { moves: [SystemMove { system: 1, x: 10.0, y: 10.0 }, SystemMove { system: 121, x: 220.0, y: 25.0 }] }
-  refused: Can't read system 1: coordinate.x is not a number at byte 0.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.
 
 RotateSystems { systems: [1, 121], pivot: (0.0, 0.0), degrees: 90.0, nebulae: false }
-  refused: Can't read system 1: coordinate.x is not a number at byte 0.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.
 
 RotateSystems { systems: [1], pivot: (0.0, 0.0), degrees: 90.0, nebulae: false }
-  refused: Can't read system 1: coordinate.x is not a number at byte 0.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.
 
 SwapSystems { system: 1, with: 162 }
-  refused: Can't read system 1: coordinate.x is not a number at byte 0.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.
 
 AddLane { a: 1, b: 162, bridge: false }
-  refused: Can't read system 1: coordinate.x is not a number at byte 0.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.
 
 AddLanes { from: 162, to: [(1, false), (100, false)] }
-  refused: Can't read system 1: coordinate.x is not a number at byte 0.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.
 
 AddLanes { from: 1, to: [(162, false), (573, false)] }
-  refused: Can't read system 1: coordinate.x is not a number at byte 0.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.
 
 AddLanePairs { lanes: [LanePair { a: 1, b: 162, bridge: false }, LanePair { a: 100, b: 162, bridge: false }] }
-  refused: Can't read system 1: coordinate.x is not a number at byte 0.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.
 
 AddLanePairs { lanes: [LanePair { a: 1, b: 162, bridge: false }] }
-  refused: Can't read system 1: coordinate.x is not a number at byte 0.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.
 
 RemoveLane { a: 1, b: 121 }
   Removed lane Elgerot #1 <-> Jarad #121 (2 entries)
@@ -84,4 +84,4 @@ RemoveLane { a: 1, b: 121 }
   - 
 
 NormaliseLaneLength { a: 1, b: 121 }
-  refused: Can't read system 1: coordinate.x is not a number at byte 0.
+  refused: Elgerot #1 has a damaged position. Move it to a new place first.

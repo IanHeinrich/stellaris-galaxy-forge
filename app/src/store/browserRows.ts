@@ -1,8 +1,16 @@
 import type { CountryNode } from "../generated/CountryNode";
 import * as rows from "../lib/browserRows";
+import { damagedName } from "../lib/issues";
 import { templateName } from "../lib/names";
-import { centralOwnedSystems, systemNameOf, useGalaxyStore, type Systems } from "./galaxyStore";
+import {
+  centralOwnedSystems,
+  missingName,
+  systemNameOf,
+  useGalaxyStore,
+  type Systems,
+} from "./galaxyStore";
 import { useGameDataStore } from "./gameDataStore";
+import { useIssuesStore } from "./issuesStore";
 import { currentOwnership, useOwnership } from "./ownership";
 import { useT, useTextMemo } from "./languageStore";
 
@@ -68,7 +76,7 @@ export function useSystemNames(ids: readonly number[]): string[] {
 /** Country `id`'s name among `countries`, or its id for one they don't have. */
 export function countryNameIn(countries: ReadonlyMap<number, CountryNode>, id: number): string {
   const country = countries.get(id);
-  return country ? templateName(country) : `#${id}`;
+  return country ? templateName(country) : missingName("country", id);
 }
 
 /** A country's name, re-rendered when the countries behind it change; `null` for no country. */
@@ -80,10 +88,10 @@ export function useCountryName(id: number | null): string | null {
 /** Country `id`'s name, or its kind and id for one the galaxy doesn't list. */
 export function useCountryLabel(id: number): string {
   const country = useGalaxyStore((s) => s.countries.get(id));
+  const damaged = useIssuesStore((s) => damagedName(s.issues, "country", id));
   const t = useT();
-  return country === undefined
-    ? t("core.entity_hash.country", { id: String(id) })
-    : templateName(country);
+  if (country !== undefined) return templateName(country);
+  return damaged ?? t("core.entity_hash.country", { id: String(id) });
 }
 
 /** What a panel that mirrors the whole galaxy reads: every load and every delta bumps it. */

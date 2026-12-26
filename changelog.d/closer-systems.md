@@ -5,3 +5,5 @@
   still refused.
 - A cluster from the Special list goes in where the galaxy is crowded. Its
   members keep 10 units from other systems where there is room.
+- A small dashed ring marks where a new system will go. The old ring showed
+  the 10 units that no longer matter.

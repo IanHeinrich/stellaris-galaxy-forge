@@ -94,7 +94,11 @@ pub fn print_issues(issues: &[Issue]) -> usize {
 }
 
 pub fn issue_line(issue: &Issue) -> String {
-    format!("{} {}: {}", issue.severity, issue.code, issue.message)
+    let detail = issue
+        .detail()
+        .map_or_else(String::new, |detail| format!(" ({detail})"));
+    let said = &issue.message;
+    format!("{} {}: {said}{detail}", issue.severity, issue.code)
 }
 
 pub fn errors(issues: &[Issue]) -> usize {

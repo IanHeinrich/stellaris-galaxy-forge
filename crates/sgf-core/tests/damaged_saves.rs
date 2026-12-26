@@ -16,10 +16,7 @@ fn refusal(path: &Path) -> String {
 }
 
 fn damaged(path: &Path) -> String {
-    format!(
-        "{} can't be opened. This save is damaged or incomplete.",
-        path.display()
-    )
+    format!("{} is damaged or incomplete.", path.display())
 }
 
 #[test]

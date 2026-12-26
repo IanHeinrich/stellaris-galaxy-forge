@@ -16,7 +16,7 @@ pub(crate) mod bypasses;
 mod countries;
 pub(crate) mod fleets;
 pub(crate) mod lgate;
-mod nebulae;
+pub(crate) mod nebulae;
 pub(super) mod starbases;
 pub(crate) mod systems;
 mod waylines;

@@ -64,7 +64,7 @@ fn a_damaged_save_is_refused_with_what_is_wrong_in_it() {
         assert_eq!(
             String::from_utf8_lossy(&out.stderr).trim_end(),
             format!(
-                "error: {} can't be opened. This save is damaged or incomplete. (gamestate: unterminated block at byte 7)",
+                "error: {} is damaged or incomplete. (gamestate: unterminated block at byte 7)",
                 cut.display()
             )
         );

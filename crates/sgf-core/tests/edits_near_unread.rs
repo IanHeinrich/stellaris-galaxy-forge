@@ -231,7 +231,7 @@ fn a_system_is_added_beside_one_whose_position_cant_be_read() {
         let refused = session.apply(near(lanes)).expect_err("a lane to 1");
         assert_eq!(
             refused.to_string(),
-            "Can't read system 1: coordinate.x is not a number at byte 0."
+            "Elgerot #1 has a damaged position. Move it to a new place first."
         );
     }
     let added = round_trip_step(&mut session, "add", near(&[84]));
@@ -247,36 +247,29 @@ fn a_system_is_added_beside_one_whose_position_cant_be_read() {
 fn an_edit_that_would_miss_an_entry_names_it() {
     let owner = |system, country| Op::SetSystemOwner { system, country };
     let to = |body, to| Op::MoveBodyToSystem { body, to, at: None };
-    let (x, y, radius) = (256.0, 10.0, 40.0);
-    let cloud = Op::AddNebula {
-        x,
-        y,
-        radius,
-        name: None,
-    };
     let cases = [
-        ("starbase_mgr", 24, owner(2, Some(0)), "starbase 24"),
-        ("starbase_mgr", 19, owner(277, Some(0)), "starbase 19"),
-        ("ships", 213, owner(2, Some(0)), "ship 213"),
-        ("fleet", 42, owner(2, None), "fleet 42"),
+        ("starbase_mgr", 24, owner(2, Some(0)), "Starbase #24"),
+        ("starbase_mgr", 19, owner(277, Some(0)), "Starbase #19"),
+        ("ships", 213, owner(2, Some(0)), "Ship #213"),
+        ("fleet", 42, owner(2, None), "Fleet #42"),
         (
             "country",
             234_881_028,
             owner(2, Some(0)),
-            "country 234881028",
+            "Empire #234881028",
         ),
-        ("fleet", 42, to(9, 56), "fleet 42"),
+        ("fleet", 42, to(9, 56), "Fleet #42"),
         (
             "galactic_object",
             1,
             Op::DeleteSystem { system: 121 },
-            "system 1",
+            "Elgerot #1",
         ),
         (
             "galactic_object",
             1,
             Op::IsolateSystem { system: 121 },
-            "system 1",
+            "Elgerot #1",
         ),
         (
             "galactic_object",
@@ -285,7 +278,7 @@ fn an_edit_that_would_miss_an_entry_names_it() {
                 from: 121,
                 to: vec![1],
             },
-            "system 1",
+            "Elgerot #1",
         ),
         (
             "galactic_object",
@@ -293,7 +286,7 @@ fn an_edit_that_would_miss_an_entry_names_it() {
             Op::RemoveLanePairs {
                 lanes: vec![(121, 1)],
             },
-            "system 1",
+            "Elgerot #1",
         ),
         (
             "galactic_object",
@@ -302,14 +295,14 @@ fn an_edit_that_would_miss_an_entry_names_it() {
                 system: 121,
                 with: 2,
             },
-            "system 1",
+            "Elgerot #1",
         ),
     ];
     for (section, id, op, entry) in cases {
         let mut session = open_edited_sample(SAMPLE_4_6, |gamestate, _| {
             spoil(gamestate, section, id);
         });
-        let refused = format!("Can't do this while part of the save can't be read: {entry}.");
+        let refused = damaged(entry);
         let checked = session.check_op(&op).map(|message| message.to_string());
         assert_eq!(checked.as_ref(), Some(&refused), "{op:?}");
         let batch = Op::Batch {
@@ -326,12 +319,6 @@ fn an_edit_that_would_miss_an_entry_names_it() {
         };
         session.apply(lane).expect("a lane");
     }
-    let mut session = clouded("x=-323.08", "x==-323.08");
-    let refused = session.apply(cloud).expect_err("refused").to_string();
-    assert_eq!(
-        refused,
-        "Can't do this while part of the save can't be read: nebula."
-    );
     // The player's empire is shown in `meta` too.
     let mut session = open_edited_sample(SAMPLE_4_6, |gamestate, _| {
         let player = section(gamestate, "player");
@@ -342,16 +329,19 @@ fn an_edit_that_would_miss_an_entry_names_it() {
     let refused = session.apply(Op::RenameEmpire { country, name });
     assert_eq!(
         refused.expect_err("refused").to_string(),
-        "Can't do this while part of the save can't be read: player."
+        damaged("The list of players")
     );
+}
+
+/// The refusal of an edit that `entry` holds back.
+fn damaged(entry: &str) -> String {
+    format!("{entry} is damaged, so this can't be done. See Issues.")
 }
 
 /// What `op` is refused with on the sample with `spoil` done to it.
 fn refusal(op: &Op, spoil: impl Fn(&mut String)) -> Option<String> {
     let mut session = open_edited_sample(SAMPLE_4_6, |gamestate, _| spoil(gamestate));
-    let refused = session.apply(op.clone()).err()?.to_string();
-    let entry = refused.strip_prefix("Can't do this while part of the save can't be read: ");
-    Some(entry.unwrap_or(&refused).trim_end_matches('.').to_owned())
+    Some(session.apply(op.clone()).err()?.to_string())
 }
 
 /// System 1's lane to 84 no longer says where it goes, and system 84's still does.
@@ -383,7 +373,7 @@ fn an_edit_that_takes_lanes_off_a_system_needs_each_of_them_read() {
     };
     for op in held {
         let refused = refusal(&op, spoil);
-        assert_eq!(refused.as_deref(), Some("system 1"), "{op:?}");
+        assert_eq!(refused, Some(damaged("Elgerot #1")), "{op:?}");
     }
     let lane = Op::AddLane {
         a: 1,
@@ -414,13 +404,13 @@ fn an_unreadable_planet_or_cloud_holds_back_its_own_system() {
         radius: 5.0,
     };
     for (section, id, name) in [
-        ("planets", star, "planet"),
-        ("ambient_object", cloud, "ambient_object"),
+        ("planets", star, "Star"),
+        ("ambient_object", cloud, "Space object"),
     ] {
         let spoil = |gamestate: &mut String| spoil(gamestate, section, id);
-        let entry = format!("{name} {id}");
+        let refused = damaged(&format!("{name} #{id}"));
         for op in [away(166, -200.0), shrink.clone()] {
-            assert_eq!(refusal(&op, spoil), Some(entry.clone()), "{op:?}");
+            assert_eq!(refusal(&op, spoil).as_ref(), Some(&refused), "{op:?}");
         }
         let swap = Op::SwapSystems { system: 1, with: 2 };
         let turn = Op::RotateSystems {
@@ -471,7 +461,7 @@ fn an_anomaly_is_added_once_the_save_says_who_plays() {
         let at = player.start + gamestate[player].find("country=").expect("a country");
         gamestate.insert(at + "country".len(), '=');
     });
-    assert_eq!(refused.as_deref(), Some("player"));
+    assert_eq!(refused, Some(damaged("The list of players")));
 }
 
 /// Two places that can't be read don't hold each other back: each is given a new one in turn, and
@@ -490,16 +480,94 @@ fn each_of_two_places_that_cant_be_read_is_given_a_new_one() {
     let place = |system, x, y| Op::MoveSystem { system, x, y };
     let held = |session: &Session, op: &Op| session.check_op(op).map(|refused| refused.to_string());
     let other = place(84, 200.0, 40.0);
-    let mut waits = |op: Op, entry: Option<&str>| {
+    let mut waits = |op: Op, refused: Option<&str>| {
         session.apply(op).expect("the repair");
-        let refused = entry
-            .map(|entry| format!("Can't do this while part of the save can't be read: {entry}."));
-        assert_eq!(held(&session, &other), refused);
+        assert_eq!(held(&session, &other).as_deref(), refused);
     };
-    waits(place(121, 220.0, 25.0), Some("system 1"));
-    waits(place(1, 256.0, 10.0), Some("nebula Yothmore Shroud"));
+    let first = "Elgerot #1 has a damaged position. Move it to a new place first.";
+    waits(place(121, 220.0, 25.0), Some(first));
+    waits(place(1, 256.0, 10.0), None);
     let (index, x, y) = (0, -323.08, -4.46);
     waits(Op::MoveNebula { index, x, y }, None);
+}
+
+/// A system that can't be read holds back an edit of one it has a lane with, and no other. A nebula
+/// that can't be read holds back no move, not even of a system it lists.
+#[test]
+fn a_damaged_system_or_nebula_holds_back_only_what_touches_it() {
+    let place = |system, x, y| Op::MoveSystem { system, x, y };
+    let turn = |system| Op::RotateSystems {
+        systems: vec![system],
+        pivot: (0.0, 0.0),
+        degrees: 90.0,
+        nebulae: false,
+    };
+    let isolate = |system| Op::IsolateSystem { system };
+    let swap = |system, with| Op::SwapSystems { system, with };
+    let resize = Op::SetNebulaRadius {
+        index: 0,
+        radius: 10.0,
+    };
+    let system = |gamestate: &mut String| spoil(gamestate, "galactic_object", 1);
+    for op in [
+        place(121, 220.0, 25.0),
+        Op::MoveSystems {
+            moves: vec![moved(162, 200.0, 0.0), moved(121, 220.0, 25.0)],
+        },
+        turn(121),
+        isolate(121),
+        swap(162, 121),
+    ] {
+        assert_eq!(refusal(&op, system), Some(damaged("Elgerot #1")), "{op:?}");
+    }
+    let cloud = Op::AddNebula {
+        x: 0.0,
+        y: 200.0,
+        radius: 20.0,
+        name: None,
+    };
+    let over = Op::MoveNebula {
+        index: 0,
+        x: -320.0,
+        y: 0.0,
+    };
+    for op in [
+        place(162, 200.0, 0.0),
+        turn(162),
+        isolate(162),
+        swap(162, 573),
+        resize,
+        cloud.clone(),
+        over,
+    ] {
+        assert_eq!(refusal(&op, system), None, "{op:?}");
+    }
+
+    let nebula = |gamestate: &mut String| {
+        let nebula = section(gamestate, "nebula");
+        let at = nebula.start + gamestate[nebula].find("radius=30").expect("its radius");
+        gamestate.replace_range(at..at + "radius=30".len(), "radius=");
+    };
+    for op in [
+        place(166, -200.0, 0.0),
+        turn(166),
+        isolate(166),
+        swap(166, 162),
+        cloud,
+    ] {
+        assert_eq!(refusal(&op, nebula), None, "{op:?}");
+    }
+    // The hull of these holds the galaxy's centre, where a nebula without one seems to stand.
+    let whole = open_4_6();
+    let every = Op::RotateSystems {
+        systems: whole.graph().systems.keys().copied().collect(),
+        pivot: (0.0, 0.0),
+        degrees: 90.0,
+        nebulae: true,
+    };
+    assert_eq!(refusal(&every, nebula), None);
+    let gone = Op::RemoveNebula { index: 1 };
+    assert_eq!(refusal(&gone, nebula), None);
 }
 
 /// The edits of a belt read all of its system's.

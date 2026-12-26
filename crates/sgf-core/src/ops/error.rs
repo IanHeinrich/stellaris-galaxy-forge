@@ -408,7 +408,7 @@ impl OpError {
                 .arg("body", name)
                 .arg("reason", reason),
             Self::UnknownEntity { table, id: entity } => {
-                let entry = unread::entry_of(table.section(), u64::from(*entity));
+                let entry = unread::kind_and_id(*table, *entity);
                 Message::new("errors.op.unknown_entity").arg("entity", entry)
             }
             Self::PrecursorProgressed { name, progress, .. } => {

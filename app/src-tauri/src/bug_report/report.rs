@@ -52,10 +52,13 @@ pub(crate) fn compose<R: Runtime>(app: &AppHandle<R>, language: &str) -> String 
             facts.push((format!("Language: {language}"), MAX_LINE));
         }
     }
-    let (document, problems, unfamiliar) = open_document_facts(app);
+    let (document, problems, [unfamiliar, damaged]) = open_document_facts(app);
     facts.push((format!("Document: {document}"), MAX_LINE));
     if !unfamiliar.is_empty() {
         facts.push((format!("Not recognised in it: {unfamiliar}"), MAX_LINE));
+    }
+    if !damaged.is_empty() {
+        facts.push((format!("Damaged in it: {damaged}"), MAX_LINE));
     }
     facts.push((format!("Known problems: {problems}"), MAX_LINE));
 
@@ -72,13 +75,14 @@ pub(crate) fn compose<R: Runtime>(app: &AppHandle<R>, language: &str) -> String 
     report + &quoted(&log.recent(), left)
 }
 
-/// The open document, the known problems in force for it and what of it the editor doesn't know.
-fn open_document_facts<R: Runtime>(app: &AppHandle<R>) -> (String, String, String) {
+/// The open document, the known problems in force for it, and what of it the editor doesn't know and
+/// what is damaged.
+fn open_document_facts<R: Runtime>(app: &AppHandle<R>) -> (String, String, [String; 2]) {
     let Some(held) = held_within(app, DOCUMENT_WAIT) else {
         return (
             "busy".to_owned(),
             known_problems::in_force(app),
-            String::new(),
+            Default::default(),
         );
     };
     let Some(session) = held.as_ref() else {
@@ -86,7 +90,7 @@ fn open_document_facts<R: Runtime>(app: &AppHandle<R>) -> (String, String, Strin
         return (
             "none open".to_owned(),
             known_problems::in_force(app),
-            String::new(),
+            Default::default(),
         );
     };
     let kind = session.kind();
@@ -106,7 +110,7 @@ fn open_document_facts<R: Runtime>(app: &AppHandle<R>) -> (String, String, Strin
     (
         format!("{kind}, {name}, {edits}{crashed}"),
         log::in_force(problems),
-        session.unfamiliar().join("; "),
+        [session.unfamiliar(), session.damaged()].map(|lines| lines.join("; ")),
     )
 }
 

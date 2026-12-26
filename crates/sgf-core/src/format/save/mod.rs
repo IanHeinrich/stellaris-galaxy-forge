@@ -249,7 +249,7 @@ impl Format for Save {
             Op::RemoveLane { a, b } => lanes::plan_remove(plan, s, *a, *b),
             Op::RemoveLanes { from, to } => lanes::plan_remove_many(plan, s, *from, to),
             Op::IsolateSystem { system } => lanes::plan_isolate(plan, s, *system),
-            Op::MoveSystems { moves } => bulk::plan_move_many(plan, s, moves),
+            Op::MoveSystems { moves } => bulk::plan_move_many(plan, s, moves, &[]),
             Op::SwapSystems { system, with } => swap_system::plan_swap(plan, s, *system, *with),
             Op::AddLanePairs { lanes } => bulk::plan_add_pairs(plan, s, lanes),
             Op::RemoveLanePairs { lanes } => bulk::plan_remove_pairs(plan, s, lanes),
@@ -585,7 +585,7 @@ impl Format for Save {
                 check_version(&s.doc)?;
                 system_owner::plan_run(plan, s, ops)
             }
-            _ => Ok(None),
+            _ => bulk::plan_turn(plan, s, ops),
         }
     }
 

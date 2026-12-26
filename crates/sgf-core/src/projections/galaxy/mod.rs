@@ -36,7 +36,7 @@ pub use bypasses::BypassLink;
 use connectivity::membership;
 pub use countries::{CountryNode, FlagRef};
 pub use lgate::{LGate, LGateOutcome};
-pub use nebulae::{Nebula, Turbulence, UnreadExtent};
+pub use nebulae::{Nebula, Turbulence, UnreadExtent, UnreadMembers};
 pub(crate) use nebulae::{covers, nearest_prospective};
 pub(crate) use owners::{Owners, Station};
 pub use skipped::{Skip, Skipped};
@@ -186,26 +186,50 @@ pub struct Galaxy {
 }
 
 type Resolve = dyn Fn(&str) -> Option<String> + Send + Sync;
+type Format = dyn Fn(&NameTemplate) -> String + Send + Sync;
 
 /// The localised text of a name key as the loaded install gives it, which is what the map
 /// shows; none is known without an install.
 #[derive(Clone, Default)]
-pub struct LocalisedNames(Option<Arc<Resolve>>);
+pub struct LocalisedNames {
+    resolve: Option<Arc<Resolve>>,
+    format: Option<Arc<Format>>,
+}
 
 impl LocalisedNames {
     pub fn new(resolve: impl Fn(&str) -> Option<String> + Send + Sync + 'static) -> Self {
-        Self(Some(Arc::new(resolve)))
+        Self {
+            resolve: Some(Arc::new(resolve)),
+            format: None,
+        }
+    }
+
+    /// These names, with whole templates filled in by `format`.
+    #[must_use]
+    pub fn with_format(
+        self,
+        format: impl Fn(&NameTemplate) -> String + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            format: Some(Arc::new(format)),
+            ..self
+        }
     }
 
     /// The text of `key`; `None` without an install or when it has no entry.
     pub fn get(&self, key: &str) -> Option<String> {
-        self.0.as_ref().and_then(|resolve| resolve(key))
+        self.resolve.as_ref().and_then(|resolve| resolve(key))
+    }
+
+    /// `name` as the install fills it in; `None` without an install.
+    pub(crate) fn filled(&self, name: &NameTemplate) -> Option<String> {
+        self.format.as_ref().map(|format| format(name))
     }
 }
 
 impl fmt::Debug for LocalisedNames {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self.0 {
+        f.write_str(match self.resolve {
             Some(_) => "LocalisedNames(install)",
             None => "LocalisedNames(none)",
         })

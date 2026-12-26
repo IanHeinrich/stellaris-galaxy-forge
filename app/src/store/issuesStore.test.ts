@@ -8,7 +8,7 @@ import { bindStores } from "./bindStores";
 import { useFileSessionStore } from "./fileSessionStore";
 import { filteredIssues, newIssues, useIssuesStore } from "./issuesStore";
 import { armSession, resetStores } from "./storeFixture";
-import { detail } from "../test/builders";
+import { damagedPart, detail } from "../test/builders";
 import { until } from "../test/wait";
 
 const AT_LOAD = OPEN_RESULT.issues[0];
@@ -112,15 +112,27 @@ describe("issuesStore", () => {
   });
 
   it("lists each part that can't be read, though none names a system", async () => {
-    const unread = ["country 3 can't be read", "bypasses 10 can't be read"].map((text) =>
-      appIssue({ severity: "warning", code: "entry_skipped", message: detail(text), systems: [] }),
-    );
+    const unread = [
+      damagedPart("country 3", "Empire #3"),
+      damagedPart("bypasses 10", "Wormhole or gateway #10"),
+    ];
     mockedIpc.warmDetails.mockResolvedValue(unread);
     await open();
     await until(() => expect(useIssuesStore.getState().issues).toEqual([...unread, AT_LOAD]));
     const { issues, baseline } = useIssuesStore.getState();
     expect(baseline.size).toBe(3);
     expect(newIssues(issues, baseline)).toEqual([]);
+  });
+
+  it("takes damage an edit comes upon as what the save arrived with", async () => {
+    const army = damagedPart("army 0", "Army #0");
+    await open();
+    mockedIpc.applyOp.mockResolvedValue(editResult({ issues: [army, AT_LOAD, SPLIT] }));
+    await applyOp({ type: "RemoveLane", a: 1, b: 2 });
+
+    const { issues, baseline } = useIssuesStore.getState();
+    expect(newIssues(issues, baseline)).toEqual([SPLIT]);
+    expect(filteredIssues(issues, baseline, "baseline", null)).toEqual([army, AT_LOAD]);
   });
 
   it("clears the baseline and the filters when the save closes", async () => {

@@ -10,8 +10,6 @@ import { listed } from "./text";
 import type { Span } from "../generated/Span";
 import { versionNumber } from "./version";
 
-export { SPAWN_BUFFER } from "../generated/constants";
-
 export const NEEDS_GAME_DATA: MessageKey = "edits.add_system.needs_game_data";
 export const NEEDS_STELLARIS_4: MessageKey = "edits.add_system.needs_stellaris_4";
 export const ADDED_THIS_SESSION: MessageKey = "edits.add_system.added_this_session";

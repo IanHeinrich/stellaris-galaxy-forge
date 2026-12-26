@@ -36,6 +36,8 @@ use crate::ops::{OpError, Subject, SystemRadii};
 use crate::projections::galaxy::{
     BypassLink, GalaxyGraph, ProjectionError, StarClasses, SystemNode, Wayline, Waystation,
 };
+pub use crate::validate::unread::Looked;
+use crate::validate::unread::found;
 use crate::validate::{self, Issue, validate};
 use crate::views::{DocumentKind, ErrorKind, HistoryEntry, HistoryView, SgfError};
 use file::DiskStamp;
@@ -203,12 +205,45 @@ impl Session {
     /// Once the details are built, their cached overlap findings are appended too: a plain
     /// open validates before anything has read the details, so it never shows one.
     pub fn validate(&self) -> Vec<Issue> {
+        let mut issues = self.shown_issues();
+        let looked = Looked::so_far(&self.doc);
+        issues.extend(found(&self.doc, &self.graph, &issues, &looked));
+        validate::sort(&mut issues);
+        issues
+    }
+
+    /// The issues of the galaxy and of the details as far as they are built.
+    fn shown_issues(&self) -> Vec<Issue> {
         let mut issues = validate_document(&self.doc, &self.graph);
         if let Some(details) = self.details.get() {
-            issues.extend(details.issues(&self.graph));
-            validate::sort(&mut issues);
+            issues.extend(details.issues(&self.doc, &self.graph));
         }
         issues
+    }
+
+    /// Each entry of the save that can't be read, a line each in English for the log: where it
+    /// stands in the file and why it can't be read. The details add theirs once they are built, and
+    /// an edit what it came upon.
+    pub fn damaged(&self) -> Vec<String> {
+        self.validate().iter().filter_map(Issue::detail).collect()
+    }
+
+    /// How much of the save has been looked through, for [`Self::damaged_since`].
+    pub fn looked(&self) -> Looked {
+        Looked::so_far(&self.doc)
+    }
+
+    /// Those of [`Self::damaged`] that this session or a copy of it came upon since `then`, and
+    /// that no issue named before.
+    pub fn damaged_since(&self, then: &Looked) -> Vec<String> {
+        let looked = self.looked();
+        if looked == *then {
+            return Vec::new();
+        }
+        let mut listed = self.shown_issues();
+        listed.extend(found(&self.doc, &self.graph, &listed, then));
+        let news = found(&self.doc, &self.graph, &listed, &looked);
+        news.iter().filter_map(Issue::detail).collect()
     }
 
     pub fn history(&self) -> HistoryView {

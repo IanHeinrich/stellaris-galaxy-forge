@@ -17,9 +17,11 @@ import { isLClusterSystem } from "../lib/guides";
 import type { MeshPoint } from "../lib/geometry/mesh";
 import { meshWithin } from "../lib/placement/lanes";
 import { nodeName, stripped, templateName } from "../lib/names";
+import { damagedName } from "../lib/issues";
 import { SpatialGrid } from "../lib/spatialGrid";
 import { blankName, systemLabel, unnamedSystem } from "../lib/systemLabel";
 import { useGameDataStore } from "./gameDataStore";
+import { useIssuesStore } from "./issuesStore";
 
 export interface GalaxyState {
   galaxy: GalaxyView | null;
@@ -197,12 +199,12 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
 
   countryName(id) {
     const country = get().countries.get(id);
-    return country ? templateName(country) : `#${id}`;
+    return country ? templateName(country) : missingName("country", id);
   },
 
   systemName(id) {
     const system = get().systems.get(id);
-    if (system === undefined) return `#${id}`;
+    if (system === undefined) return missingName("galactic_object", id);
     const name = nodeName(system.name);
     return blankName(name) ? unnamedSystem(id) : name;
   },
@@ -326,6 +328,11 @@ export function galaxyIslandCount(systems: Systems): number {
   return topology.islands;
 }
 
+/** What a country or system the galaxy doesn't hold is called: its name where it is only damaged. */
+export function missingName(section: "country" | "galactic_object", id: number): string {
+  return damagedName(useIssuesStore.getState().issues, section, id) ?? `#${id}`;
+}
+
 /**
  * What `systemName` answers, from a galaxy and a localisation handed in rather than read. A system
  * whose name shows nothing is `Unnamed system #591`.
@@ -336,7 +343,7 @@ export function systemNameOf(
   id: number,
 ): string {
   const node = systems.get(id);
-  if (node === undefined) return `#${id}`;
+  if (node === undefined) return missingName("galactic_object", id);
   const name = node.name.literal
     ? node.name.key
     : (names.get(node.name.key) ?? stripped(node.name.key));

@@ -214,19 +214,6 @@ fn applied(session: &mut Session, op: Op) -> Result<EditResult, SgfError> {
     Ok(session.edit_result(result))
 }
 
-/// [`with_open`] for a command that writes to the open session and makes no edit.
-async fn with_open_without_edits<R: Runtime, T: Send + 'static>(
-    app: AppHandle<R>,
-    f: impl FnOnce(&mut Session) -> Result<T, SgfError> + Send + 'static,
-) -> Result<T, SgfError> {
-    with_session(app, move |mut guard| {
-        f(guard
-            .as_mut_without_edits()
-            .ok_or_else(SgfError::no_session)?)
-    })
-    .await
-}
-
 /// The open session, for a command that lets the lock go before it is done with the document.
 fn opened<'a>(guard: &'a Held<'_>) -> Result<&'a Session, SgfError> {
     guard.as_ref().ok_or_else(SgfError::no_session)

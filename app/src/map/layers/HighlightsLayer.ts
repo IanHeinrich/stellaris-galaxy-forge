@@ -2,10 +2,9 @@ import { Container, Graphics } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { LaneRef } from "../../store/editorStore";
 import type { AddSystemPreview } from "../../store/mapChromeStore";
-import { SPAWN_BUFFER } from "../../lib/addSystem";
 import type { Camera } from "../Camera";
 import { edgeEnds, sameEdge, sameLane, type MapEdge } from "../picking/edges";
-import { MIDPOINT_HIT_PX } from "../picking/zones";
+import { MIDPOINT_HIT_PX, PICK_RADIUS_PX } from "../picking/zones";
 import { rotateGizmo } from "../rotateGizmo";
 import { portCapable as portsAt } from "../../lib/visual/labels";
 import type { Pt } from "../../lib/geometry/pt";
@@ -64,10 +63,11 @@ const MARQUEE = { color: ACCENT_COLOR, strokeAlpha: 0.9, fillAlpha: 0.08 };
 const GHOST_RING = { color: NEBULA_COLOR, alpha: 0.9 };
 const GHOST_RING_DASHES = 48;
 const ORIGIN_MARK = { color: 0xffffff, alpha: 0.3, armPx: 7 };
-/** Where a system is being added: the spawn buffer, clear or not, and how far out a system may stand when it is past it. */
+/** Where a system is being added, and how far out a system may stand when it is past it. */
 const ADD_CLEAR = { color: ALLOWED_COLOR, alpha: 0.9 };
 const ADD_REFUSED = { color: REFUSED_COLOR, alpha: 0.9 };
-const ADD_BUFFER_DASHES = 24;
+const ADD_MARKER_DASHES = 12;
+const ADD_MARKER_WIDTH = 1.5;
 const ADD_EDGE_DASHES = 160;
 /** The system planets were cut from, until they are pasted: dashed, past the selection ring. */
 const CUT_SOURCE = { color: ACCENT_COLOR, radius: RING_RADIUS.target, width: 1.5, alpha: 0.9 };
@@ -177,7 +177,9 @@ export class HighlightsLayer implements MapLayer {
   private readonly ghostRing = new Graphics();
   private readonly origin = originCross();
   private readonly coreRing = new Graphics();
-  private readonly addPreviewLines = new Graphics({ label: "addSystemPreview" });
+  /** Where the system will stand, the size of a star's click area on screen, and the galaxy's reach. */
+  private readonly addMarker = new Graphics({ label: "addSystemMarker" });
+  private readonly addEdge = new Graphics({ label: "addSystemEdge" });
   private readonly rotateStalk = new Graphics({ label: "rotateStalk" });
   private readonly pivotMark = pivotMark();
   private readonly rotateKnob = rotateKnob();
@@ -231,7 +233,8 @@ export class HighlightsLayer implements MapLayer {
       this.laneLines,
       this.previewLines,
       this.laneDrag.lines,
-      this.addPreviewLines,
+      this.addEdge,
+      this.addMarker,
       this.marqueeBox,
       this.feZoneDrag.container,
       this.ghostRing,
@@ -305,6 +308,7 @@ export class HighlightsLayer implements MapLayer {
     this.added.setScale(this.scale);
     cam.childScale(1, this.pixelScale);
     this.midpoint.scale.set(this.pixelScale.x, this.pixelScale.y);
+    this.addMarker.scale.set(this.pixelScale.x, this.pixelScale.y);
     this.pivotMark.scale.set(this.pixelScale.x, this.pixelScale.y);
     this.rotateKnob.scale.set(this.pixelScale.x, this.pixelScale.y);
     this.origin.scale.set(this.pixelScale.x, this.pixelScale.y);
@@ -572,15 +576,17 @@ export class HighlightsLayer implements MapLayer {
   }
 
   private drawAddPreview(): void {
-    const g = this.addPreviewLines;
-    g.clear();
+    this.addMarker.clear();
+    this.addEdge.clear();
     const p = this.addPreview;
+    this.placeAt(this.addMarker, p);
     if (!p) return;
-    dashedCircle(g, p.x, p.y, SPAWN_BUFFER, ADD_BUFFER_DASHES);
-    g.stroke({ ...(p.tooClose ? ADD_REFUSED : ADD_CLEAR), pixelLine: true });
+    const refused = p.tooClose || p.edge !== null;
+    dashedCircle(this.addMarker, 0, 0, PICK_RADIUS_PX, ADD_MARKER_DASHES);
+    this.addMarker.stroke({ ...(refused ? ADD_REFUSED : ADD_CLEAR), width: ADD_MARKER_WIDTH });
     if (p.edge !== null) {
-      dashedCircle(g, 0, 0, p.edge, ADD_EDGE_DASHES);
-      g.stroke({ ...ADD_REFUSED, pixelLine: true });
+      dashedCircle(this.addEdge, 0, 0, p.edge, ADD_EDGE_DASHES);
+      this.addEdge.stroke({ ...ADD_REFUSED, pixelLine: true });
     }
   }
 
