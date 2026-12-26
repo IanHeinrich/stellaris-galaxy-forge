@@ -375,6 +375,7 @@ fn a_dig_site_start_refuses_a_planet_holding_a_site() {
             body: free.body,
             site_type: "fx_other_site".to_owned(),
             difficulty: 1,
+            days: None,
         })
         .expect("a site");
     let after = gd

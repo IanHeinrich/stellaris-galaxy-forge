@@ -10,6 +10,8 @@ vi.mock("react/jsx-dev-runtime", () => import("../../../../../test/drawn"));
 import { bindStores } from "../../../../../store/bindStores";
 import { useEntityStore, viewKey } from "../../../../../store/entityStore";
 import {
+  ALL_DISTRICTS,
+  districtCap,
   depositTypeView,
   entityView,
   editResult,
@@ -83,6 +85,7 @@ describe("an unowned world's deposits", () => {
       name: label,
       blocker: true,
       effects: [districts("planet_max_districts_add", -lost, "Max Districts")],
+      district_caps: [ALL_DISTRICTS],
       clearing: {
         cost: [resourceAmount("energy", 500 * lost, "Energy Credits")],
         days,
@@ -101,6 +104,7 @@ describe("an unowned world's deposits", () => {
           depositTypeView("d_frozen_gas_lake", {
             name: "Frozen Gas Lake",
             effects: [districts("district_generator_max_add", 2, "Max Generator Districts")],
+            district_caps: [districtCap("district_generator")],
           }),
           depositTypeView("d_crystalline_caverns", { name: "Crystalline Caverns" }),
         ].map((v) => [v.key, v]),
@@ -287,6 +291,7 @@ describe("an unowned world's deposits", () => {
           "d_open_plains",
           depositTypeView("d_open_plains", {
             effects: [districts("planet_max_districts_add", 1, "Max Districts")],
+            district_caps: [ALL_DISTRICTS],
           }),
         ],
       ]),

@@ -33,6 +33,7 @@ export function gameDataSummary(over: Partial<GameDataSummary> = {}): GameDataSu
     setting_ranges: {},
     belt_kinds: [],
     localisation_keys: 1000,
+    top_leader_level: 10,
     diagnostics: [],
     largest_galaxy: { name: "huge", label: "Huge", num_stars: 1000 },
     generation: 0,

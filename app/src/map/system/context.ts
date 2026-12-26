@@ -514,6 +514,7 @@ const BODY_KEYS = [
   "givenNames",
   "ownership",
   "countries",
+  "megastructureTypes",
   "resourceIcons",
   "scales",
 ] as const;
@@ -558,7 +559,7 @@ function sceneBodies(
         ring: !placement.star && (planet.ring === true || (planet.ring === null && !drawn)),
         chance: chanceOf(placement, planet, drawn),
         resources: rowsOf(planet, src.resourceIcons),
-        marks: bodyMarks(planet, src.countries, marked, src.names),
+        marks: bodyMarks(planet, src.countries, marked, src.names, src.megastructureTypes),
         readout: readoutOf(placement, discs),
         ...artOf(
           {

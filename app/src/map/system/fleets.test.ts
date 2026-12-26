@@ -14,6 +14,7 @@ import {
   fleetSummary,
   megastructureSummary,
   placedNode,
+  shipSizeView,
   starbaseSummary,
   systemDetails,
 } from "../../test/builders";
@@ -40,8 +41,8 @@ afterEach(resetTextures);
 const OWNER = countryNode({ id: 3 });
 const SHIP_SIZES = new Map(
   [
-    { key: "corvette", icon: "ship_size_military_1" },
-    { key: "ether_drake", icon: "ship_size_space_monster" },
+    shipSizeView("corvette", { icon: "ship_size_military_1", role: "military" }),
+    shipSizeView("ether_drake", { icon: "ship_size_space_monster" }),
   ].map((view) => [view.key, view]),
 );
 

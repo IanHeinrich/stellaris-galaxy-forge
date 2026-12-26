@@ -380,7 +380,8 @@ impl Format for Save {
                 body,
                 site_type,
                 difficulty,
-            } => dig_site::plan_add(plan, s, *body, site_type, *difficulty),
+                days,
+            } => dig_site::plan_add(plan, s, *body, site_type, *difficulty, *days),
             Op::RemoveDigSite { site } => dig_site::plan_remove(plan, s, *site),
             Op::DeleteMegastructure {
                 megastructure,
@@ -512,7 +513,8 @@ impl Format for Save {
                 leader,
                 level,
                 offer,
-            } => leader_edits::plan_level(plan, s, *leader, *level, offer),
+                top_level,
+            } => leader_edits::plan_level(plan, s, *leader, *level, offer, *top_level),
             Op::SetLeaderAge { leader, age } => leader_edits::plan_age(plan, s, *leader, *age),
             Op::RenameLeader { leader, name } => leader_edits::plan_rename(plan, s, *leader, name),
             Op::AddLeaderTrait {

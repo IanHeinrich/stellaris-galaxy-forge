@@ -145,6 +145,7 @@ describe("a fleet's page", () => {
       generate_borders: false,
       is_enclave: false,
       fallen_empire: false,
+      awakened: false,
       playable: false,
       leviathan: false,
     };

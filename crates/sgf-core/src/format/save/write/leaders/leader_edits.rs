@@ -24,7 +24,7 @@ use crate::session::Session;
 
 /// A living leader's `level`. Lowering it takes out the leader's `experience`, which counts within
 /// a level; raising it keeps that. In a Stellaris 4.x save, and but for an envoy, each level up to
-/// `crate::ops::rules::TOP_LEADER_LEVEL` is a trait pick. A raise adds them to the ones waiting: an
+/// `top_level`, else [`TOP_LEADER_LEVEL`], is a trait pick. A raise adds them to the ones waiting: an
 /// offer is on the table as `available_trait` lines, and `available_trait_selections` counts the
 /// picks after it. With no offer there it writes `offer` as the first of the picks, and none of
 /// them when `offer` is empty. Lowering takes as many of the waiting picks back, the offer last.
@@ -34,6 +34,7 @@ pub(crate) fn plan_level(
     leader: u32,
     level: u32,
     offer: &[String],
+    top_level: Option<u32>,
 ) -> Result<Message, OpError> {
     let (edit, named) = open(plan, s, leader)?;
     // Before Stellaris 4.0 the levels bring other picks, and an envoy has no traits.
@@ -42,7 +43,8 @@ pub(crate) fn plan_level(
     offer.iter().try_for_each(|key| check_trait(key))?;
     let old = write_level(edit, leader, level)?;
     if picks {
-        write_picks(edit, old, level, offer)?;
+        let top = top_level.unwrap_or(TOP_LEADER_LEVEL);
+        write_picks(edit, old.min(top), level.min(top), offer)?;
     }
     let key = match level > old {
         true => "ops.raised_leader",
@@ -186,9 +188,8 @@ fn write_level(edit: &mut Edit, leader: u32, level: u32) -> Result<u32, OpError>
 }
 
 /// Give the leader the trait picks that going from level `old` to `level` brings, or take them
-/// back, as [`plan_level`] says.
+/// back, as [`plan_level`] says. Neither level is past the top one.
 fn write_picks(edit: &mut Edit, old: u32, level: u32, offer: &[String]) -> Result<(), OpError> {
-    let (old, level) = (old.min(TOP_LEADER_LEVEL), level.min(TOP_LEADER_LEVEL));
     let offered = trait_lines(edit, &[], keys::AVAILABLE_TRAIT)?;
     let queued = match edit
         .entity()?

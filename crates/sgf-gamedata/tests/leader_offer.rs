@@ -90,6 +90,7 @@ fn set_level(session: &mut Session, leader: u32, level: u32) {
         leader,
         level,
         offer,
+        top_level: None,
     };
     session.apply(set).expect("set the level");
 }
@@ -100,6 +101,7 @@ fn offer_of(gd: &GameData, session: &Session, id: u32, to: u32) -> Vec<String> {
         leader,
         level,
         offer,
+        ..
     } = op
     else {
         panic!("a level, not {op:?}");

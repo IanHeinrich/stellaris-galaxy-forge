@@ -4,19 +4,19 @@
 //! Keys, never paths, cross the IPC boundary:
 //! `star_class:<icon>`, `deposit:<icon>`, `icon:<path under gfx/interface/icons>`,
 //! `flag:<category>/<file>`, `sprite:<GFX_name>[#<frame>]`,
-//! `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>` (an empty emblem draws the background alone), `planet_disc:<class>`,
-//! `planet_disc_shattered:<class>:<seed>`, `planet_model:<entity>`, `landscape:<key>`,
+//! `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>` (an empty emblem draws the background alone), `planet_disc:<class>[:model<n>]<dress>`,
+//! `planet_disc_shattered:<class>:<seed>`, `planet_model:<entity><dress>`, `landscape:<key>[:px<pixels>]`,
 //! `star_disc:<class>`, `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]`,
 //! `leader_trait:<key>`, `leader_tier:<name>`,
-//! `portrait:<name>[:tex<i>][:clothes<i>][:attach<i>][:px<pixels>]` and `planet_ring`.
+//! `portrait:<name>[:tex<i>][:clothes<i>][:attach<i>][:px<pixels>]` and `planet_ring`, where a
+//! dress is `[:ring][:haze:<class>][:px<pixels>]`.
 
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::UNIX_EPOCH;
 
 use base64::prelude::*;
 use image::imageops::{self, FilterType};
@@ -27,6 +27,7 @@ use ts_rs::TS;
 use crate::install::layers::Layout;
 use crate::registries::flags::{background_path, emblem_path};
 
+mod cache;
 mod dds;
 mod flag;
 mod key;
@@ -38,8 +39,9 @@ pub(crate) mod planet_disc;
 mod shatter;
 mod sphere;
 mod star_disc;
+mod surroundings;
 
-pub use key::TextureKey;
+pub use key::{Dress, TextureKey};
 pub(crate) use landscape::LANDSCAPES_DIR;
 pub(crate) use lookups::Lookups;
 pub use lookups::StarBody;
@@ -52,12 +54,6 @@ pub(crate) use star_disc::{WORLDGFX, Worlds};
 /// disc, a composed flag, a cropped frame) is baked afresh rather than served stale from a
 /// user's disk cache.
 const BAKE: u32 = 5;
-
-/// A cached PNG nobody has asked for in this long is deleted at start-up.
-const CACHE_MAX_AGE: Duration = Duration::from_secs(30 * 24 * 60 * 60);
-
-/// A cache hit renews the file once it is this old, so a texture in use is never pruned.
-const CACHE_RENEW_AFTER: Duration = Duration::from_secs(24 * 60 * 60);
 
 impl TextureKey {
     /// Whether a layer of `layout` has the file this key names.
@@ -209,7 +205,7 @@ impl Textures {
                 .join("stellaris-galaxy-forge")
                 .join("textures")
         });
-        prune(&cache_dir);
+        cache::prune(&cache_dir);
         Self { cache_dir }
     }
 
@@ -247,11 +243,11 @@ impl Textures {
         let job = Job::plan(&key, layout, lookups)?;
         let cache_file = self.cache_dir.join(job.cache_name(&key));
         if let Ok(png) = fs::read(&cache_file) {
-            renew(&cache_file);
+            cache::renew(&cache_file);
             return Ok(png);
         }
         let png = job.encode()?;
-        write_atomically(&cache_file, &png);
+        cache::write_atomically(&cache_file, &png);
         Ok(png)
     }
 }
@@ -334,7 +330,15 @@ enum Job {
         frame: Input,
         colours: [Option<[u8; 3]>; 4],
     },
-    PlanetDisc(Input),
+    PlanetDisc {
+        input: Input,
+        px: Option<u32>,
+        /// The ring's texture, for a planet drawn with one.
+        ring: Option<Input>,
+        haze: Option<StarAtmosphere>,
+        /// Drawn with room for a ring and a haze, whether there is any or not.
+        surrounded: bool,
+    },
     ShatteredDisc {
         input: Input,
         seed: u32,
@@ -343,6 +347,7 @@ enum Job {
         sky: Input,
         /// The ground layers the install has, the furthest back first.
         layers: Vec<Input>,
+        px: Option<u32>,
     },
     StarSurface(Input),
     StarLava {
@@ -404,10 +409,14 @@ impl Job {
                 [*texture, *clothes, *attachment],
                 *px,
             )?)),
-            TextureKey::PlanetDisc { class } => {
+            TextureKey::PlanetDisc {
+                class,
+                model,
+                dress,
+            } => {
                 let no_disc = || TextureError::NoDisc(class.clone());
-                let rel = (lookups.planet_surface)(class).ok_or_else(no_disc)?;
-                Ok(Self::PlanetDisc(Input::resolve(layout, &rel)?))
+                let rel = (lookups.planet_surface)(class, *model).ok_or_else(no_disc)?;
+                Self::plan_disc(&rel, dress, layout, lookups)
             }
             TextureKey::ShatteredDisc { class, seed } => {
                 let no_disc = || TextureError::NoDisc(class.clone());
@@ -417,17 +426,18 @@ impl Job {
                     seed: *seed,
                 })
             }
-            TextureKey::PlanetModel { entity } => {
+            TextureKey::PlanetModel { entity, dress } => {
                 let no_disc = || TextureError::NoModelDisc(entity.clone());
                 let rel = (lookups.model_surface)(entity).ok_or_else(no_disc)?;
-                Ok(Self::PlanetDisc(Input::resolve(layout, &rel)?))
+                Self::plan_disc(&rel, dress, layout, lookups)
             }
-            TextureKey::Landscape { landscape } => Ok(Self::Landscape {
+            TextureKey::Landscape { landscape, px } => Ok(Self::Landscape {
                 sky: Input::resolve(layout, &landscape::sky(landscape))?,
                 layers: landscape::layers(landscape)
                     .filter_map(|rel| layout.resolve_file(&rel))
                     .map(Input::at)
                     .collect::<Result<_, _>>()?,
+                px: *px,
             }),
             TextureKey::Sprite { name, frame } => {
                 let (rel, frame) = sprites
@@ -470,6 +480,22 @@ impl Job {
             TextureKey::Symbol { .. } => Ok(Self::White(Input::resolve(layout, &key.rel_path()?)?)),
             _ => Ok(Self::Whole(Input::resolve(layout, &key.rel_path()?)?)),
         }
+    }
+
+    fn plan_disc(
+        rel: &str,
+        dress: &Dress,
+        layout: &Layout,
+        lookups: &Lookups<'_>,
+    ) -> Result<Self, TextureError> {
+        let ring = dress.ring.then(|| Input::resolve(layout, PLANET_RING));
+        Ok(Self::PlanetDisc {
+            input: Input::resolve(layout, rel)?,
+            px: dress.px,
+            ring: ring.transpose()?,
+            haze: (dress.haze.as_deref()).and_then(lookups.planet_haze),
+            surrounded: dress.ring || dress.haze.is_some(),
+        })
     }
 
     /// A star's own surface map when its entity names one, else the star shader in its
@@ -597,22 +623,32 @@ impl Job {
                 &frame.decode()?,
                 colours,
             )),
-            Self::PlanetDisc(input) => Ok(planet_disc::bake(
-                &input.decode_near(planet_disc::SOURCE_WIDTH)?,
-            )),
+            Self::PlanetDisc {
+                input,
+                px,
+                ring,
+                haze,
+                surrounded,
+            } => {
+                let map = input.decode_near(planet_disc::source_width(*px))?;
+                let disc = planet_disc::bake(&map, *px);
+                if !surrounded {
+                    return Ok(disc);
+                }
+                let ring = ring.as_ref().map(Input::decode).transpose()?;
+                Ok(surroundings::surround(&disc, ring.as_ref(), *haze))
+            }
             Self::ShatteredDisc { input, seed } => Ok(shatter::shatter(
-                &planet_disc::bake(&input.decode_near(planet_disc::SOURCE_WIDTH)?),
+                &planet_disc::bake(&input.decode_near(planet_disc::source_width(None))?, None),
                 u64::from(*seed),
             )),
-            Self::Landscape { sky, layers } => {
+            Self::Landscape { sky, layers, px } => {
+                let width = px.unwrap_or(landscape::WIDTH);
                 let layers: Vec<RgbaImage> = layers
                     .iter()
-                    .map(|layer| layer.decode_near(landscape::WIDTH))
+                    .map(|layer| layer.decode_near(width))
                     .collect::<Result<_, _>>()?;
-                Ok(landscape::compose(
-                    sky.decode_near(landscape::WIDTH)?,
-                    &layers,
-                ))
+                Ok(landscape::compose(sky.decode_near(width)?, &layers, *px))
             }
             Self::StarSurface(input) => Ok(star_disc::bake_surface(
                 &input.decode_near(star_disc::SURFACE_WIDTH)?,
@@ -667,65 +703,6 @@ fn png_size(png: &[u8]) -> (u32, u32) {
     (field(16), field(20))
 }
 
-/// Deletes the `.png` files directly inside `dir` that were last used more than [`CACHE_MAX_AGE`] ago.
-fn prune(dir: &Path) {
-    let Ok(entries) = fs::read_dir(dir) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let unused_since = entry
-            .metadata()
-            .ok()
-            .filter(|meta| meta.is_file())
-            .and_then(|meta| meta.modified().ok())
-            .and_then(|modified| SystemTime::now().duration_since(modified).ok());
-        if path.extension().is_some_and(|ext| ext == "png")
-            && unused_since.is_some_and(|age| age > CACHE_MAX_AGE)
-        {
-            let _ = fs::remove_file(path);
-        }
-    }
-}
-
-/// Stamps a cache file as used now when its last stamp is a day old.
-fn renew(path: &Path) {
-    let stale = fs::metadata(path)
-        .and_then(|meta| meta.modified())
-        .ok()
-        .and_then(|modified| SystemTime::now().duration_since(modified).ok())
-        .is_some_and(|age| age > CACHE_RENEW_AFTER);
-    if stale {
-        let _ = fs::File::options()
-            .write(true)
-            .open(path)
-            .and_then(|file| file.set_modified(SystemTime::now()));
-    }
-}
-
-/// A cache write that fails leaves nothing behind and is not an error. Each write has a
-/// temporary file of its own, so two threads baking one key never write into the same file.
-fn write_atomically(path: &Path, bytes: &[u8]) {
-    static WRITES: AtomicU64 = AtomicU64::new(0);
-    let Some(dir) = path.parent() else {
-        return;
-    };
-    if fs::create_dir_all(dir).is_err() {
-        return;
-    }
-    let tmp = dir.join(format!(
-        ".{}.{}.{}.tmp",
-        path.file_name()
-            .map(|n| n.to_string_lossy())
-            .unwrap_or_default(),
-        std::process::id(),
-        WRITES.fetch_add(1, Ordering::Relaxed)
-    ));
-    if fs::write(&tmp, bytes).is_ok() && fs::rename(&tmp, path).is_err() {
-        let _ = fs::remove_file(&tmp);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -758,7 +735,13 @@ mod tests {
                 frame: input(),
                 colours: [None, None, None, None],
             },
-            Job::PlanetDisc(input()),
+            Job::PlanetDisc {
+                input: input(),
+                px: None,
+                ring: None,
+                haze: None,
+                surrounded: false,
+            },
             Job::ShatteredDisc {
                 input: input(),
                 seed: 1,
@@ -766,6 +749,7 @@ mod tests {
             Job::Landscape {
                 sky: input(),
                 layers: vec![input()],
+                px: None,
             },
             Job::StarSurface(input()),
             Job::StarLava {

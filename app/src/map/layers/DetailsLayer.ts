@@ -122,6 +122,7 @@ export class DetailsLayer implements MapLayer {
       ctx.planetClasses !== prev.planetClasses ||
       ctx.starbaseLevels !== prev.starbaseLevels ||
       ctx.shipSizes !== prev.shipSizes ||
+      ctx.megastructureTypes !== prev.megastructureTypes ||
       ctx.bypassKinds !== prev.bypassKinds ||
       ctx.countryTypes !== prev.countryTypes ||
       ctx.mapColors !== prev.mapColors ||
@@ -261,7 +262,12 @@ export class DetailsLayer implements MapLayer {
     const first = half + NAME_ROW.gap;
     let x = first;
     x = withIcons ? this.starbaseIcon(row, d, x, y) : this.starbaseText(row, d, x, y);
-    const subject = systemIcons(d, this.bypassesOf.get(d.id), ctx.shipSizes);
+    const subject = systemIcons(
+      d,
+      ctx.megastructureTypes,
+      this.bypassesOf.get(d.id),
+      ctx.shipSizes,
+    );
     const icons = nameIcons(ctx, tex, subject);
     x = drawNameIcons(row, tex, icons, x, y);
     if (x > first && plateKey(d) === null) this.underline(row, plateBox(half, y.row));
@@ -276,7 +282,7 @@ export class DetailsLayer implements MapLayer {
   }
 
   private starbaseIcon(row: Row, d: SystemDetails, x: number, y: RowY): number {
-    if (!d.starbase || !starbaseShown(d.starbase.level)) return x;
+    if (!d.starbase || !starbaseShown(d.starbase.level, this.ctx.starbaseLevels)) return x;
     const owner = d.starbase.owner === null ? undefined : this.ctx.countries.get(d.starbase.owner);
     const keys = starbaseKeys(d.starbase.level, this.ctx.starbaseLevels, owner);
     if (keys.length === 0) return this.starbaseText(row, d, x, y);
@@ -285,13 +291,13 @@ export class DetailsLayer implements MapLayer {
       keys,
       glyph: "⬢",
       label: tip.title,
-      frame: starbaseFrame(d.starbase.level),
+      frame: starbaseFrame(d.starbase.level, this.ctx.starbaseLevels),
     };
     return icon(row, this.tex, starbase, x, y, tip.lines);
   }
 
   private starbaseText(row: Row, d: SystemDetails, x: number, y: RowY): number {
-    if (!d.starbase || !starbaseShown(d.starbase.level)) return x;
+    if (!d.starbase || !starbaseShown(d.starbase.level, this.ctx.starbaseLevels)) return x;
     const tip = this.starbaseTip(d.starbase);
     return x + row.text(tip.title, x, y.row + 2, tip) + NAME_ROW.gap;
   }

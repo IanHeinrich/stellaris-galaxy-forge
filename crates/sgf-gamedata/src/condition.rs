@@ -15,6 +15,9 @@ use crate::install::walk::Script;
 use crate::registries::scripted_triggers::ScriptedTriggers;
 use crate::scripts::scope::{FlagVerb, planet_flag};
 
+const IF: &str = "if";
+const LIMIT: &str = "limit";
+
 /// How deep scripted triggers may call each other before the answer is unknown.
 pub(crate) const MAX_DEPTH: usize = 16;
 
@@ -41,7 +44,7 @@ const EMPIRE_SCOPES: [&str; 2] = ["owner", "from"];
 /// The scope of a leader that leads to its species.
 const SPECIES_SCOPE: &str = "species";
 /// The scope of a leader that leads to the planet it is on.
-const PLANET_SCOPE: &str = "planet";
+pub(crate) const PLANET_SCOPE: &str = "planet";
 
 /// Whether `key` is one of [`EMPIRE_SCOPES`].
 pub(crate) fn is_empire_scope(key: &str) -> bool {
@@ -110,6 +113,13 @@ pub enum Condition {
     Not(Box<Condition>),
     All(Vec<Condition>),
     Any(Vec<Condition>),
+    /// `if = { limit = { … } … }`: what `then` asks where `limit` holds, else what `other` asks,
+    /// which is the next `else_if` or `else`, or nothing when there is none.
+    If {
+        limit: Box<Condition>,
+        then: Box<Condition>,
+        other: Box<Condition>,
+    },
     /// Any other condition, by its key: a cluster, the galaxy's setup, a neighbour.
     Unknown(String),
 }
@@ -226,6 +236,13 @@ impl Condition {
             Self::Not(inner) => inner.judge(s, depth).map(|holds| !holds),
             Self::All(items) => settle(items, s, depth, false),
             Self::Any(items) => settle(items, s, depth, true),
+            Self::If { limit, then, other } => match limit.judge(s, depth) {
+                Some(true) => then.judge(s, depth),
+                Some(false) => other.judge(s, depth),
+                None => then
+                    .judge(s, depth)
+                    .filter(|holds| other.judge(s, depth) == Some(*holds)),
+            },
             Self::Call(name, want) => {
                 if let Some(holds) = s.known_trigger(name) {
                     return Some(holds == *want);
@@ -267,6 +284,11 @@ impl Condition {
             Self::All(items) | Self::Any(items) => {
                 for item in items {
                     item.collect_unknown(subject, seen, out);
+                }
+            }
+            Self::If { limit, then, other } => {
+                for part in [limit, then, other] {
+                    part.collect_unknown(subject, seen, out);
                 }
             }
             Self::Call(name, _) if subject.triggers().is_some() => {
@@ -314,6 +336,11 @@ impl Condition {
             Self::All(items) | Self::Any(items) => items
                 .iter()
                 .any(|item| item.reads(leaf, holding, triggers, depth)),
+            Self::If { limit, then, other } => {
+                limit.reads(leaf, holding, triggers, depth)
+                    || then.reads(leaf, holding, triggers, depth)
+                    || other.reads(leaf, holding, triggers, depth)
+            }
             Self::Scoped(_, inner) => inner.reads(leaf, holding, triggers, depth),
             Self::Call(name, want) if depth < MAX_DEPTH => {
                 triggers.get(name).is_some_and(|called| {
@@ -321,6 +348,42 @@ impl Condition {
                 })
             }
             read => holding && read == leaf,
+        }
+    }
+
+    /// Hand every condition in it that is no connective to `each`, and those of the scripted
+    /// triggers it calls, each trigger once. A [`Self::Scoped`] block is handed over whole.
+    pub(crate) fn leaves(&self, triggers: &ScriptedTriggers, each: &mut dyn FnMut(&Condition)) {
+        self.visit(triggers, &mut BTreeSet::new(), each);
+    }
+
+    fn visit(
+        &self,
+        triggers: &ScriptedTriggers,
+        seen: &mut BTreeSet<String>,
+        each: &mut dyn FnMut(&Condition),
+    ) {
+        match self {
+            Self::Not(inner) => inner.visit(triggers, seen, each),
+            Self::All(items) | Self::Any(items) => {
+                for item in items {
+                    item.visit(triggers, seen, each);
+                }
+            }
+            Self::If { limit, then, other } => {
+                for part in [limit, then, other] {
+                    part.visit(triggers, seen, each);
+                }
+            }
+            Self::Call(name, _) => {
+                each(self);
+                if seen.insert(name.clone())
+                    && let Some(called) = triggers.get(name)
+                {
+                    called.condition.visit(triggers, seen, each);
+                }
+            }
+            leaf => each(leaf),
         }
     }
 
@@ -333,6 +396,11 @@ impl Condition {
             Self::Not(inner) => return inner.dlcs(triggers, out),
             Self::All(items) | Self::Any(items) => {
                 return items.iter().for_each(|c| c.dlcs(triggers, out));
+            }
+            Self::If { limit, then, other } => {
+                return [limit, then, other]
+                    .iter()
+                    .for_each(|c| c.dlcs(triggers, out));
             }
             _ => None,
         };
@@ -378,6 +446,7 @@ impl Condition {
             Self::Not(_) => "NOT",
             Self::All(_) => "AND",
             Self::Any(_) => "OR",
+            Self::If { .. } => IF,
         }
     }
 }
@@ -438,30 +507,80 @@ impl Compiler<'_> {
         Condition::All(self.group(node, skip))
     }
 
-    /// A block's keyed children but those keyed `skip`; in a walk, those its `[[PARAM] … ]`
-    /// blocks keep.
+    /// What a block's keyed children but those keyed `skip` ask, an `if` and the `else_if` and
+    /// `else` right after it as one.
     fn group(&self, node: &Node, skip: &[&str]) -> Vec<Condition> {
         let items = node.children();
-        let keyed = |at: &usize| {
-            items[*at]
-                .key_str(self.src)
-                .is_some_and(|key| !skip.contains(&key))
+        let kept: Vec<(usize, usize)> = self
+            .kept(node)
+            .into_iter()
+            .filter(|(at, _)| {
+                (items[*at].key_str(self.src)).is_some_and(|key| !skip.contains(&key))
+            })
+            .collect();
+        let mut out = Vec::new();
+        let mut rest = kept.as_slice();
+        while let [(at, closes), after @ ..] = rest {
+            rest = after;
+            out.push(if self.is_block(&items[*at], IF) {
+                self.branches(items, *at, &mut rest)
+            } else {
+                self.condition(items, *at, *closes)
+            });
+        }
+        out
+    }
+
+    /// The places of a block's children, each with how many brackets end its value; in a walk,
+    /// of those its `[[PARAM] … ]` blocks keep.
+    fn kept(&self, node: &Node) -> Vec<(usize, usize)> {
+        let items = node.children();
+        let Some(walk) = self.walk else {
+            return (0..items.len()).map(|at| (at, 0)).collect();
         };
-        match self.walk {
-            None => (0..items.len())
-                .filter(keyed)
-                .map(|at| self.condition(items, at, 0))
-                .collect(),
-            Some(walk) => walk
-                .children(node)
-                .iter()
-                .filter_map(|kept| {
-                    let at = items
-                        .iter()
-                        .position(|item| std::ptr::eq(item, kept.node))?;
-                    keyed(&at).then(|| self.condition(items, at, kept.closes))
-                })
-                .collect(),
+        let kept = walk.children(node);
+        kept.iter()
+            .filter_map(|kept| {
+                let at = items
+                    .iter()
+                    .position(|item| std::ptr::eq(item, kept.node))?;
+                Some((at, kept.closes))
+            })
+            .collect()
+    }
+
+    /// Whether `node` is a block keyed `key`, its case as the game ignores it.
+    fn is_block(&self, node: &Node, key: &str) -> bool {
+        node.scalar_span().is_none()
+            && (node.key_str(self.src)).is_some_and(|written| written.eq_ignore_ascii_case(key))
+    }
+
+    /// The branch `items[at]` writes and those of `rest` that follow it, which are taken off.
+    fn branches(&self, items: &[Node], at: usize, rest: &mut &[(usize, usize)]) -> Condition {
+        let node = &items[at];
+        let limit = node.find(LIMIT, self.src);
+        let next = rest.split_first().filter(|((next, _), _)| {
+            let is = |key| self.is_block(&items[*next], key);
+            is("else_if") || is("else")
+        });
+        let other = match next {
+            Some((&(next, _), after)) => {
+                *rest = after;
+                if self.is_block(&items[next], "else") {
+                    self.block(&items[next], &[])
+                } else {
+                    self.branches(items, next, rest)
+                }
+            }
+            None => Condition::All(Vec::new()),
+        };
+        Condition::If {
+            limit: Box::new(limit.map_or_else(
+                || Condition::All(Vec::new()),
+                |limit| self.block(limit, &[]),
+            )),
+            then: Box::new(self.block(node, &[LIMIT])),
+            other: Box::new(other),
         }
     }
 

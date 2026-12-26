@@ -1,6 +1,6 @@
 import type { MegastructureSummary } from "../../../generated/MegastructureSummary";
 import { t } from "../../../lib/i18n";
-import { megastructureName, shownMegastructures, siteName } from "../../../lib/details/labels";
+import { megastructureName, siteName } from "../../../lib/details/labels";
 import {
   type NameIconKind,
   type NameIconSlot,
@@ -49,7 +49,7 @@ function slotLines(
     case "guardians":
       return s.guardians?.fleets.map((f) => ctx.templateName(f)) ?? [];
     case "megastructures":
-      return megastructureLines(ctx, shownMegastructures(s.megastructures));
+      return megastructureLines(ctx, s.megastructures);
     case "bypass":
       return [];
     case "sites":

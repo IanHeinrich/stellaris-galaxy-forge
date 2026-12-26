@@ -17,8 +17,11 @@ use crate::registries::traits::IconLayer;
 pub(crate) type ColourLookup<'a> = &'a dyn Fn(&str) -> Option<[u8; 3]>;
 
 /// The surface map, relative to a layer root, of a planet class that is drawn as a disc:
-/// neither a star nor an asteroid.
-pub(crate) type SurfaceLookup<'a> = &'a dyn Fn(&str) -> Option<String>;
+/// neither a star nor an asteroid. With a number, that of its model of that number.
+pub(crate) type SurfaceLookup<'a> = &'a dyn Fn(&str, Option<u16>) -> Option<String>;
+
+/// A planet class's atmosphere.
+pub(crate) type HazeLookup<'a> = &'a dyn Fn(&str) -> Option<StarAtmosphere>;
 
 /// What a star planet class's disc is baked from.
 #[derive(Debug, Clone, PartialEq)]
@@ -54,6 +57,7 @@ pub(crate) struct Lookups<'a> {
     pub sprites: &'a Sprites,
     pub colour: ColourLookup<'a>,
     pub planet_surface: SurfaceLookup<'a>,
+    pub planet_haze: HazeLookup<'a>,
     pub planet_pieces: PiecesLookup<'a>,
     pub model_surface: ModelLookup<'a>,
     pub star_body: StarLookup<'a>,
@@ -85,7 +89,8 @@ impl GameData {
     /// This install's own lookups, built once and handed to `use_lookups`.
     fn with_lookups<T>(&self, use_lookups: impl FnOnce(&Lookups<'_>) -> T) -> T {
         let colour = |name: &str| self.colors.entries.get(name).map(|c| c.flag);
-        let surface = |class: &str| self.planet_surface(class);
+        let surface = |class: &str, model| self.planet_surface(class, model);
+        let haze = |class: &str| self.planet_classes.get(class)?.atmosphere.map(Into::into);
         let pieces = |class: &str| self.planet_pieces(class);
         let model = |entity: &str| self.entity_surface(entity);
         let star = |class: &str| self.star_disc_inputs(class);
@@ -94,6 +99,7 @@ impl GameData {
             sprites: &self.sprites,
             colour: &colour,
             planet_surface: &surface,
+            planet_haze: &haze,
             planet_pieces: &pieces,
             model_surface: &model,
             star_body: &star,
@@ -115,15 +121,10 @@ impl GameData {
 
     fn star_disc_inputs(&self, class: &str) -> Option<StarBody> {
         let def = self.planet_classes.get(class).filter(|c| c.star)?;
-        let atmosphere = def.atmosphere.map(|a| StarAtmosphere {
-            colour: a.colour,
-            intensity: a.intensity,
-            width: a.width,
-        });
         Some(StarBody {
             surface: def.entity.as_deref().and_then(|e| self.entity_surface(e)),
             lighting: self.star_lighting(class),
-            atmosphere,
+            atmosphere: def.atmosphere.map(Into::into),
         })
     }
 
@@ -143,8 +144,12 @@ impl GameData {
             .or_else(|| classes().find_map(lit_as))
     }
 
-    fn planet_surface(&self, class: &str) -> Option<String> {
-        self.entity_surface(self.planet_entity(class)?)
+    fn planet_surface(&self, class: &str, model: Option<u16>) -> Option<String> {
+        let entity = self.planet_entity(class)?;
+        let Some(n) = model else {
+            return self.entity_surface(entity);
+        };
+        planet_disc::numbered_diffuse(&self.layout, &self.models, entity, n.into())
     }
 
     fn planet_pieces(&self, class: &str) -> Option<String> {

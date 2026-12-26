@@ -41,6 +41,11 @@ impl Swap {
             && self.not_classes.is_empty()
     }
 
+    /// Whether the swap tests the star's class.
+    pub fn by_class(&self) -> bool {
+        self.classes.is_some() || !self.not_classes.is_empty()
+    }
+
     /// Whether the completion makes this swap in a save with the global `flags`, the row
     /// standing at the clicked body of class `class`: a star's class for a swap that tests it,
     /// `None` in empty space or where the class is not known.

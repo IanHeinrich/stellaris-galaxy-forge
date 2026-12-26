@@ -1,6 +1,7 @@
 /** The fleets present: how they group by owner, their power and icon, and their owners' flags. */
 import type { CountryNode } from "../../generated/CountryNode";
 import type { FleetSummary } from "../../generated/FleetSummary";
+import type { ShipRole } from "../../generated/ShipRole";
 import type { ShipSizeView } from "../../generated/ShipSizeView";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import { type CountryTypes, isFauna } from "../empires/countryKinds";
@@ -138,32 +139,37 @@ export function fleetIcon(
   f: FleetSummary,
   shipSizes: ReadonlyMap<string, ShipSizeView>,
 ): string | null {
-  let best: string | null = null;
+  return badgeSize(f, shipSizes)?.icon ?? null;
+}
+
+/** The ship size whose icon is the fleet's badge. */
+function badgeSize(
+  f: FleetSummary,
+  shipSizes: ReadonlyMap<string, ShipSizeView>,
+): ShipSizeView | null {
+  let best: ShipSizeView | null = null;
   let bestRank = 0;
-  let first: string | null = null;
+  let first: ShipSizeView | null = null;
   for (const { key } of f.ship_sizes) {
-    const icon = shipSizes.get(key)?.icon;
-    if (!icon) continue;
-    first ??= icon;
-    const rank = MILITARY_RANK.exec(icon);
+    const size = shipSizes.get(key);
+    if (!size?.icon) continue;
+    first ??= size;
+    const rank = MILITARY_RANK.exec(size.icon);
     if (rank && Number(rank[1]) > bestRank) {
       bestRank = Number(rank[1]);
-      best = icon;
+      best = size;
     }
   }
   return best ?? first;
 }
 
-/** The vanilla station ship sizes, which name no ship-size icon or only the one every starbase shares. */
-const STATION_ICON_KEYS = new Map<string, string>([
-  ["mining_station", MINING_STATION_ICON_KEY],
-  ["research_station", RESEARCH_STATION_ICON_KEY],
-  ["starbase_outpost", starbaseTileKey(1)],
-  ["starbase_starport", starbaseTileKey(2)],
-  ["starbase_starhold", starbaseTileKey(3)],
-  ["starbase_starfortress", starbaseTileKey(4)],
-  ["starbase_citadel", starbaseTileKey(5)],
-]);
+/** The game's picture of a station of `size`; null for a hull that is no station. */
+function stationIcon(size: ShipSizeView | undefined): string | null {
+  if (size === undefined) return null;
+  if (size.role === "mining_station") return MINING_STATION_ICON_KEY;
+  if (size.role === "research_station") return RESEARCH_STATION_ICON_KEY;
+  return size.icon_frame === null ? null : starbaseTileKey(size.icon_frame);
+}
 
 /**
  * The texture keys a fleet row draws: the first resource a station works, then the station's own
@@ -174,7 +180,7 @@ export function fleetIconKeys(
   shipSizes: ReadonlyMap<string, ShipSizeView>,
   resourceIcons: ReadonlyMap<string, string> = new Map(),
 ): string[] {
-  const station = STATION_ICON_KEYS.get(f.ship_sizes[0]?.key ?? "");
+  const station = stationIcon(shipSizes.get(f.ship_sizes[0]?.key ?? ""));
   if (station) {
     const worked = f.works[0];
     if (worked === undefined) return [station];
@@ -184,14 +190,17 @@ export function fleetIconKeys(
   return icon ? [`sprite:GFX_${icon}`] : [];
 }
 
+const ROLE_GLYPHS: Readonly<Partial<Record<ShipRole, string>>> = {
+  military: "⋀",
+  constructor: "🔧",
+  science: "⚛",
+  colonizer: "⌂",
+};
+
 /** The glyph drawn when the ship-size sprite is unavailable. */
-export function fleetGlyph(icon: string | null): string {
-  if (icon === null) return "✶";
-  if (MILITARY_RANK.test(icon)) return "⋀";
-  if (icon.includes("constructor")) return "🔧";
-  if (icon.includes("science")) return "⚛";
-  if (icon.includes("colon")) return "⌂";
-  return "✶";
+export function fleetGlyph(f: FleetSummary, shipSizes: ReadonlyMap<string, ShipSizeView>): string {
+  const role = badgeSize(f, shipSizes)?.role ?? null;
+  return (role !== null && ROLE_GLYPHS[role]) || "✶";
 }
 
 export function empireFlagKey(country: CountryNode | undefined): string | null {

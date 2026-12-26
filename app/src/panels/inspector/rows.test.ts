@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { FleetSummary } from "../../generated/FleetSummary";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { ShipSizeView } from "../../generated/ShipSizeView";
-import { fleetSummary, planetSummary } from "../../test/builders";
-import { fleetIcon, fleetIconKeys, formatPops, orderedPlanets } from "./rows";
+import { fleetSummary, planetSummary, shipSizeView } from "../../test/builders";
+import { fleetGlyph, fleetIcon, fleetIconKeys, formatPops, orderedPlanets } from "./rows";
 
 const planet = (p: Partial<PlanetSummary> & { id: number }): PlanetSummary =>
   planetSummary({ class: "pc_barren", habitable: false, ...p });
@@ -11,18 +11,20 @@ const planet = (p: Partial<PlanetSummary> & { id: number }): PlanetSummary =>
 const fleet = (sizes: Array<[string, number]>): FleetSummary =>
   fleetSummary({ ships: 0, ship_sizes: sizes.map(([key, count]) => ({ key, count })) });
 
-const SHIP_SIZES = new Map<string, ShipSizeView>([
-  ["corvette", { key: "corvette", icon: "ship_size_military_1" }],
-  ["cruiser", { key: "cruiser", icon: "ship_size_military_8" }],
-  ["battleship", { key: "battleship", icon: "ship_size_military_16" }],
-  ["constructor", { key: "constructor", icon: "ship_size_constructor" }],
-  ["mining_station", { key: "mining_station", icon: null }],
-  ["research_station", { key: "research_station", icon: null }],
-  ["starbase_outpost", { key: "starbase_outpost", icon: "ship_size_military_station" }],
-  ["starbase_citadel", { key: "starbase_citadel", icon: "ship_size_military_station" }],
-  ["juggernaut", { key: "juggernaut", icon: "ship_size_military_station" }],
-  ["unknown_hull", { key: "unknown_hull", icon: null }],
-]);
+const SHIP_SIZES = new Map<string, ShipSizeView>(
+  [
+    shipSizeView("corvette", { icon: "ship_size_military_1", role: "military" }),
+    shipSizeView("cruiser", { icon: "ship_size_military_8", role: "military" }),
+    shipSizeView("battleship", { icon: "ship_size_military_16", role: "military" }),
+    shipSizeView("constructor", { icon: "ship_size_constructor", role: "constructor" }),
+    shipSizeView("mining_station", { role: "mining_station" }),
+    shipSizeView("research_station", { role: "research_station" }),
+    shipSizeView("starbase_outpost", { icon: "ship_size_military_station", icon_frame: 1 }),
+    shipSizeView("starbase_citadel", { icon: "ship_size_military_station", icon_frame: 5 }),
+    shipSizeView("juggernaut", { icon: "ship_size_military_station", role: "military" }),
+    shipSizeView("unknown_hull"),
+  ].map((size) => [size.key, size]),
+);
 
 describe("formatPops", () => {
   it("writes pop counts as the game does", () => {
@@ -125,5 +127,17 @@ describe("fleetIconKeys", () => {
     ).toEqual(["sprite:GFX_ship_size_military_8"]);
     expect(keys("unknown_hull")).toEqual([]);
     expect(keys("modded_mining_station")).toEqual([]);
+  });
+});
+
+describe("fleetGlyph", () => {
+  const glyph = (size: string) => fleetGlyph(fleet([[size, 1]]), SHIP_SIZES);
+
+  it("stands for what the hull whose icon is shown is for, and a star for any other", () => {
+    expect(glyph("corvette")).toBe("⋀");
+    expect(glyph("constructor")).toBe("🔧");
+    expect(glyph("mining_station")).toBe("✶");
+    expect(glyph("unknown_hull")).toBe("✶");
+    expect(glyph("not_in_the_data")).toBe("✶");
   });
 });

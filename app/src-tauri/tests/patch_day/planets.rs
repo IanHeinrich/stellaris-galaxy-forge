@@ -557,6 +557,7 @@ pub fn add_dig_site(run: &mut Run) -> Tried {
             body: body.id,
             site_type: pick.key.clone(),
             difficulty: pick.difficulty,
+            days: None,
         })
     })
 }

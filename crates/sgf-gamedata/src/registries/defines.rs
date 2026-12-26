@@ -3,18 +3,108 @@
 //! ones that set how many deposits a new body rolls, how far out a system's inner and outer
 //! radii lie and what the setup screen's sliders run between.
 
-use std::collections::BTreeMap;
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use sgf_core::cst::Node;
+use sgf_core::emit::OUTPOST_LEVEL;
+use sgf_core::format::save::DISCOVERY_DAYS;
 use sgf_core::ops::SystemRadii;
+use sgf_core::ops::rules::TOP_LEADER_LEVEL;
 use ts_rs::TS;
 
+use crate::Diagnostic;
 use crate::install::script::{ParsedDir, whole};
 use crate::registries::species_classes::LeaderAges;
 
 /// Vanilla's `NCamera.SYSTEM_SPACE_SCALE_MULT`: game world units per save unit.
 pub const VANILLA_SPACE_SCALE_MULT: f64 = 10.0;
+
+const CAMERA: &str = "NCamera";
+const GRAPHICS: &str = "NGraphics";
+const GAMEPLAY: &str = "NGameplay";
+
+/// The defines of every file under `common/defines`, a later value replacing an earlier one,
+/// since a mod changes a define by writing it again in a file of its own; and the ones read that no file gives or that hold no value of their kind.
+pub(crate) struct Defines<'a> {
+    files: &'a ParsedDir,
+    missing: RefCell<BTreeSet<String>>,
+}
+
+impl<'a> Defines<'a> {
+    pub(crate) fn new(files: &'a ParsedDir) -> Self {
+        Self {
+            files,
+            missing: RefCell::default(),
+        }
+    }
+
+    /// The defines read so far that fell back to vanilla's value, when some did.
+    pub(crate) fn report(self) -> Option<Diagnostic> {
+        let keys = self.missing.into_inner();
+        (!keys.is_empty()).then(|| Diagnostic::DefinesMissing {
+            keys: keys.into_iter().collect(),
+        })
+    }
+
+    /// The last value `read` takes from `<group>.<key>`.
+    fn last<T>(
+        &self,
+        group: &str,
+        key: &str,
+        read: impl Fn(&Node, &[u8]) -> Option<T>,
+    ) -> Option<T> {
+        let mut found = None;
+        for (root, src) in self.files.roots() {
+            for block in root.find_all(group, src) {
+                let value = block.find(key, src).and_then(|node| read(node, src));
+                found = value.or(found);
+            }
+        }
+        found
+    }
+
+    /// `<group>.<key>` as `read` takes it, else `vanilla`, which is reported.
+    fn or<T>(
+        &self,
+        group: &str,
+        key: &str,
+        vanilla: T,
+        read: impl Fn(&Node, &[u8]) -> Option<T>,
+    ) -> T {
+        self.last(group, key, read).unwrap_or_else(|| {
+            self.missing.borrow_mut().insert(format!("{group}.{key}"));
+            vanilla
+        })
+    }
+
+    fn number(&self, group: &str, key: &str, vanilla: f64) -> f64 {
+        self.or(group, key, vanilla, number)
+    }
+
+    fn above_zero(&self, group: &str, key: &str, vanilla: f64) -> f64 {
+        self.or(group, key, vanilla, |node, src| {
+            number(node, src).filter(|n| *n > 0.0)
+        })
+    }
+
+    fn count(&self, key: &str, vanilla: usize) -> usize {
+        self.or(GAMEPLAY, key, vanilla, |node, src| {
+            number(node, src).map(floor)
+        })
+    }
+
+    fn whole(&self, key: &str, vanilla: u32) -> u32 {
+        self.or(GAMEPLAY, key, vanilla, |node, src| {
+            number(node, src).map(whole)
+        })
+    }
+}
+
+fn number(node: &Node, src: &[u8]) -> Option<f64> {
+    node.scalar_str(src)?.parse().ok()
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, rename = "BorderDefines")]
@@ -61,75 +151,54 @@ impl Default for GraphicsDefines {
 }
 
 impl GraphicsDefines {
-    /// Every file under `common/defines` in order, a later value replacing an earlier one.
-    pub(crate) fn load(files: &ParsedDir) -> Self {
-        let mut out = Self::default();
-        let mut space_scale = VANILLA_SPACE_SCALE_MULT;
-        for (root, src) in files.roots() {
-            for camera in root.find_all("NCamera", src) {
-                if let Some(mult) =
-                    field(camera, "SYSTEM_SPACE_SCALE_MULT", src).filter(|m| *m > 0.0)
-                {
-                    space_scale = mult;
-                }
-            }
-            for graphics in root.find_all("NGraphics", src) {
-                for (target, key) in [
-                    (&mut out.system_radius, "BORDER_SYSTEM_RADIUS"),
-                    (&mut out.hyperlane_thickness, "BORDER_HYPERLANE_THICKNESS"),
-                    (
-                        &mut out.influence_max_distance_factor,
-                        "BORDER_INFLUENCE_MAX_DISTANCE_FACTOR",
-                    ),
-                    (
-                        &mut out.ownerless_system_radius,
-                        "BORDER_OWNERLESS_SYSTEM_RADIUS",
-                    ),
-                    (
-                        &mut out.ownerless_hyperlane_thickness,
-                        "BORDER_OWNERLESS_HYPERLANE_THICKNESS",
-                    ),
-                    (
-                        &mut out.ownerless_influence_max_distance_factor,
-                        "BORDER_OWNERLESS_INFLUENCE_MAX_DISTANCE_FACTOR",
-                    ),
-                    (&mut out.moon_scale, "MOON_SCALE"),
-                ] {
-                    if let Some(n) = field(graphics, key, src) {
-                        *target = n;
-                    }
-                }
-                if let Some(width) =
-                    field(graphics, "MAPNAME_BORDER_MIN_SIZE", src).filter(|w| *w > 0.0)
-                {
-                    out.name_min_width = width;
-                }
-            }
+    pub(crate) fn load(defines: &Defines<'_>) -> Self {
+        let vanilla = Self::default();
+        let graphics = |key, vanilla| defines.number(GRAPHICS, key, vanilla);
+        let space_scale =
+            defines.above_zero(CAMERA, "SYSTEM_SPACE_SCALE_MULT", VANILLA_SPACE_SCALE_MULT);
+        Self {
+            system_radius: graphics("BORDER_SYSTEM_RADIUS", vanilla.system_radius),
+            hyperlane_thickness: graphics(
+                "BORDER_HYPERLANE_THICKNESS",
+                vanilla.hyperlane_thickness,
+            ),
+            influence_max_distance_factor: graphics(
+                "BORDER_INFLUENCE_MAX_DISTANCE_FACTOR",
+                vanilla.influence_max_distance_factor,
+            ),
+            ownerless_system_radius: graphics(
+                "BORDER_OWNERLESS_SYSTEM_RADIUS",
+                vanilla.ownerless_system_radius,
+            ),
+            ownerless_hyperlane_thickness: graphics(
+                "BORDER_OWNERLESS_HYPERLANE_THICKNESS",
+                vanilla.ownerless_hyperlane_thickness,
+            ),
+            ownerless_influence_max_distance_factor: graphics(
+                "BORDER_OWNERLESS_INFLUENCE_MAX_DISTANCE_FACTOR",
+                vanilla.ownerless_influence_max_distance_factor,
+            ),
+            moon_scale: graphics("MOON_SCALE", vanilla.moon_scale),
+            name_min_width: defines.above_zero(
+                GRAPHICS,
+                "MAPNAME_BORDER_MIN_SIZE",
+                vanilla.name_min_width,
+            ),
+            body_scale: VANILLA_SPACE_SCALE_MULT / space_scale,
         }
-        out.body_scale = VANILLA_SPACE_SCALE_MULT / space_scale;
-        out
     }
 }
 
 /// `NGameplay`'s `SYSTEM_MIN_INNER_RADIUS`, `SYSTEM_INNER_RADIUS_OFFSET` and
-/// `SYSTEM_OUTER_RADIUS_OFFSET`, a later value replacing an earlier one and vanilla's
-/// standing for any no file gives.
-pub(crate) fn system_radii(files: &ParsedDir) -> SystemRadii {
-    let mut out = SystemRadii::VANILLA;
-    for (root, src) in files.roots() {
-        for gameplay in root.find_all("NGameplay", src) {
-            for (target, key) in [
-                (&mut out.min_inner, "SYSTEM_MIN_INNER_RADIUS"),
-                (&mut out.inner_offset, "SYSTEM_INNER_RADIUS_OFFSET"),
-                (&mut out.outer_offset, "SYSTEM_OUTER_RADIUS_OFFSET"),
-            ] {
-                if let Some(n) = field(gameplay, key, src) {
-                    *target = n;
-                }
-            }
-        }
+/// `SYSTEM_OUTER_RADIUS_OFFSET`.
+pub(crate) fn system_radii(defines: &Defines<'_>) -> SystemRadii {
+    let vanilla = SystemRadii::VANILLA;
+    let radius = |key, vanilla| defines.number(GAMEPLAY, key, vanilla);
+    SystemRadii {
+        min_inner: radius("SYSTEM_MIN_INNER_RADIUS", vanilla.min_inner),
+        inner_offset: radius("SYSTEM_INNER_RADIUS_OFFSET", vanilla.inner_offset),
+        outer_offset: radius("SYSTEM_OUTER_RADIUS_OFFSET", vanilla.outer_offset),
     }
-    out
 }
 
 /// The lowest and highest value the game's setup screen offers for a setting.
@@ -193,22 +262,15 @@ const RANGED_SETTINGS: [(&str, &str); 23] = [
 ];
 
 /// Each setting's range by the key a save writes it under, from `NGameplay`'s `*_MIN` and
-/// `*_MAX`, a later value replacing an earlier one. One whose range no file gives has none.
-pub(crate) fn setting_ranges(files: &ParsedDir) -> BTreeMap<String, SettingRange> {
-    let last = |key: &str| {
-        files
-            .roots()
-            .flat_map(|(root, src)| {
-                root.find_all("NGameplay", src)
-                    .filter_map(move |gameplay| field(gameplay, key, src))
-            })
-            .last()
-    };
+/// `*_MAX`. One whose range no file gives has none, as in a version that has no such setting.
+pub(crate) fn setting_ranges(defines: &Defines<'_>) -> BTreeMap<String, SettingRange> {
+    let bound =
+        |prefix: &str, end: &str| defines.last(GAMEPLAY, &format!("{prefix}_{end}"), number);
     RANGED_SETTINGS
         .iter()
         .filter_map(|(setting, prefix)| {
-            let min = last(&format!("{prefix}_MIN"))?;
-            let max = last(&format!("{prefix}_MAX"))?;
+            let min = bound(prefix, "MIN")?;
+            let max = bound(prefix, "MAX")?;
             Some(((*setting).to_owned(), SettingRange { min, max }))
         })
         .collect()
@@ -218,29 +280,32 @@ pub(crate) fn setting_ranges(files: &ParsedDir) -> BTreeMap<String, SettingRange
 pub const VANILLA_ETHIC_POINTS: u32 = 3;
 
 /// `NGameplay.ETHOS_MAX_POINTS`: the points an empire's ethics take together.
-pub(crate) fn ethic_points(files: &ParsedDir) -> u32 {
-    gameplay(files, "ETHOS_MAX_POINTS").map_or(VANILLA_ETHIC_POINTS, |points| points as u32)
+pub(crate) fn ethic_points(defines: &Defines<'_>) -> u32 {
+    defines.whole("ETHOS_MAX_POINTS", VANILLA_ETHIC_POINTS)
 }
 
 /// `NGameplay.LEADER_AGE_MIN` and `LEADER_AGE_MAX`: how old a new leader is whose species sets no
 /// ages.
-pub(crate) fn leader_ages(files: &ParsedDir) -> LeaderAges {
-    let age = |key, vanilla| gameplay(files, key).map_or(vanilla, whole);
+pub(crate) fn leader_ages(defines: &Defines<'_>) -> LeaderAges {
     LeaderAges {
-        min: age("LEADER_AGE_MIN", 25),
-        max: age("LEADER_AGE_MAX", 45),
+        min: defines.whole("LEADER_AGE_MIN", 25),
+        max: defines.whole("LEADER_AGE_MAX", 45),
     }
 }
 
-/// The last value the files give `NGameplay.<key>`.
-fn gameplay(files: &ParsedDir, key: &str) -> Option<f64> {
-    let read = |(root, src): (&Node, &[u8])| {
-        let values = root
-            .find_all("NGameplay", src)
-            .filter_map(|gameplay| field(gameplay, key, src));
-        values.last()
-    };
-    files.roots().filter_map(read).last()
+/// `NGameplay.ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS`: the days a dig site nobody has touched holds.
+pub(crate) fn dig_site_days(defines: &Defines<'_>) -> u32 {
+    defines.whole("ARCHAEOLOGICAL_SITE_DISCOVERY_DAYS", DISCOVERY_DAYS)
+}
+
+/// `NGameplay.STARBASE_BASE_LEVEL`: the level an empire's new starbase starts at.
+pub(crate) fn starbase_base_level(defines: &Defines<'_>) -> String {
+    defines.or(
+        GAMEPLAY,
+        "STARBASE_BASE_LEVEL",
+        OUTPOST_LEVEL.to_owned(),
+        |node, src| node.text(src).map(|text| text.into_owned()),
+    )
 }
 
 /// `NGameplay`: how many traits a leader's level offers, and the levels that offer other ones.
@@ -255,6 +320,11 @@ pub struct LeaderPicks {
     pub subclass_level: u32,
     /// The level that offers destiny traits.
     pub destiny_level: u32,
+    /// The highest level the game gives a leader, and the last that brings a trait pick.
+    pub top_level: u32,
+    /// How many of `LEADER_TRAIT_SELECTION_LEVELS` are the first: the traits a leader is hired
+    /// with.
+    pub first_traits: usize,
 }
 
 impl Default for LeaderPicks {
@@ -265,50 +335,40 @@ impl Default for LeaderPicks {
             destiny_options: 3,
             subclass_level: 4,
             destiny_level: 8,
+            top_level: TOP_LEADER_LEVEL,
+            first_traits: 1,
         }
     }
 }
 
 impl LeaderPicks {
-    /// Every file under `common/defines` in order, a later value replacing an earlier one.
-    pub(crate) fn load(files: &ParsedDir) -> Self {
-        let mut out = Self::default();
-        for (root, src) in files.roots() {
-            for gameplay in root.find_all("NGameplay", src) {
-                let count = |key| field(gameplay, key, src).map(floor);
-                let level = |key| field(gameplay, key, src).map(|n| n as u32);
-                for (target, read) in [
-                    (&mut out.options, count("DEFAULT_TRAIT_OPTIONS_ON_LEVEL_UP")),
-                    (
-                        &mut out.options_without_paragons,
-                        count("NON_PARAGON_TRAIT_OPTIONS_ON_LEVEL_UP"),
-                    ),
-                    (&mut out.destiny_options, count("NUM_DESTINY_TRAIT_OPTIONS")),
-                ] {
-                    *target = read.unwrap_or(*target);
-                }
-                for (target, read) in [
-                    (
-                        &mut out.subclass_level,
-                        level("LEADER_SUBCLASS_CHOICE_LEVEL"),
-                    ),
-                    (&mut out.destiny_level, level("LEADER_DESTINY_CHOICE_LEVEL")),
-                ] {
-                    *target = read.unwrap_or(*target);
-                }
-            }
+    pub(crate) fn load(defines: &Defines<'_>) -> Self {
+        let vanilla = Self::default();
+        Self {
+            options: defines.count("DEFAULT_TRAIT_OPTIONS_ON_LEVEL_UP", vanilla.options),
+            options_without_paragons: defines.count(
+                "NON_PARAGON_TRAIT_OPTIONS_ON_LEVEL_UP",
+                vanilla.options_without_paragons,
+            ),
+            destiny_options: defines.count("NUM_DESTINY_TRAIT_OPTIONS", vanilla.destiny_options),
+            subclass_level: defines.whole("LEADER_SUBCLASS_CHOICE_LEVEL", vanilla.subclass_level),
+            destiny_level: defines.whole("LEADER_DESTINY_CHOICE_LEVEL", vanilla.destiny_level),
+            top_level: defines.whole("LEADER_MAX_SKILL_CAP", vanilla.top_level),
+            first_traits: defines.or(
+                GAMEPLAY,
+                "LEADER_TRAIT_SELECTION_LEVELS",
+                vanilla.first_traits,
+                |levels, src| {
+                    let first = |level: &&Node| level.scalar_str(src) == Some("1");
+                    (levels.scalar_span().is_none())
+                        .then(|| levels.children().iter().filter(first).count())
+                },
+            ),
         }
-        out
     }
 }
 
-fn field(node: &Node, key: &str, src: &[u8]) -> Option<f64> {
-    node.find(key, src)?.scalar_str(src)?.parse().ok()
-}
-
 /// `NGameplay`: how many deposits a new body rolls, and the Resource Abundance range.
-/// Every file under `common/defines` is read in order, a later value replacing an earlier
-/// one, since a mod changes a define by writing it again in a file of its own.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DepositDefines {
     pub min_blocked: f64,
@@ -372,51 +432,30 @@ impl Default for DepositDefines {
 }
 
 impl DepositDefines {
-    pub(crate) fn load(files: &ParsedDir) -> Self {
-        let mut out = Self::default();
-        for (root, src) in files.roots() {
-            for gameplay in root.find_all("NGameplay", src) {
-                out.read(gameplay, src);
+    pub(crate) fn load(defines: &Defines<'_>) -> Self {
+        let vanilla = Self::default();
+        let gameplay = |key: &str, vanilla| defines.number(GAMEPLAY, key, vanilla);
+        let counts = |prefix: &str, vanilla: DepositCounts| {
+            let of = |end: &str, vanilla| gameplay(&format!("{prefix}_DEPOSITS_{end}"), vanilla);
+            DepositCounts {
+                fixed_base: of("FIXED_BASE", vanilla.fixed_base),
+                random_base: of("RANDOM_BASE", vanilla.random_base),
+                fixed_from_size: of("FIXED_FROM_SIZE", vanilla.fixed_from_size),
+                random_from_size: of("RANDOM_FROM_SIZE", vanilla.random_from_size),
             }
+        };
+        Self {
+            min_blocked: gameplay("MIN_BLOCKED_DEPOSITS", vanilla.min_blocked),
+            min_unblocked: gameplay("MIN_UNBLOCKED_DEPOSITS", vanilla.min_unblocked),
+            colony: counts("COLONY", vanilla.colony),
+            non_colony: counts("NON_COLONY", vanilla.non_colony),
+            abundance_default: gameplay("RESOURCE_ABUNDANCE_DEFAULT", vanilla.abundance_default),
+            abundance_max: gameplay("RESOURCE_ABUNDANCE_MAX", vanilla.abundance_max),
         }
-        out
     }
 
     /// The factor a save's `galaxy.resource_abundance` gives, the default when it has none.
     pub fn abundance(&self, saved: Option<f64>) -> f64 {
         saved.unwrap_or(self.abundance_default)
-    }
-
-    fn read(&mut self, node: &Node, src: &[u8]) {
-        let set = |target: &mut f64, key: &str| {
-            if let Some(n) = field(node, key, src) {
-                *target = n;
-            }
-        };
-        set(&mut self.min_blocked, "MIN_BLOCKED_DEPOSITS");
-        set(&mut self.min_unblocked, "MIN_UNBLOCKED_DEPOSITS");
-        for (counts, prefix) in [
-            (&mut self.colony, "COLONY"),
-            (&mut self.non_colony, "NON_COLONY"),
-        ] {
-            set(
-                &mut counts.fixed_base,
-                &format!("{prefix}_DEPOSITS_FIXED_BASE"),
-            );
-            set(
-                &mut counts.random_base,
-                &format!("{prefix}_DEPOSITS_RANDOM_BASE"),
-            );
-            set(
-                &mut counts.fixed_from_size,
-                &format!("{prefix}_DEPOSITS_FIXED_FROM_SIZE"),
-            );
-            set(
-                &mut counts.random_from_size,
-                &format!("{prefix}_DEPOSITS_RANDOM_FROM_SIZE"),
-            );
-        }
-        set(&mut self.abundance_default, "RESOURCE_ABUNDANCE_DEFAULT");
-        set(&mut self.abundance_max, "RESOURCE_ABUNDANCE_MAX");
     }
 }

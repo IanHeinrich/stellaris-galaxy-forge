@@ -284,6 +284,27 @@ fn a_raise_adds_a_trait_pick_a_level_behind_the_offer() {
 }
 
 #[test]
+fn the_top_level_an_edit_brings_counts_the_picks() {
+    let to = |level, top_level| {
+        let mut op = level_offering(SCIENTIST_4_6, level, &[GENIUS]);
+        if let Op::SetLeaderLevel { top_level: top, .. } = &mut op {
+            *top = top_level;
+        }
+        op
+    };
+    let waiting = |session: &Session| picks(session, SCIENTIST_4_6).1;
+    for (top_level, raised, lowered) in [(None, 9, 9), (Some(12), 11, 9), (Some(5), 4, 4)] {
+        let mut session = open_4_6();
+        session.apply(to(12, top_level)).expect("raise");
+        assert_eq!(waiting(&session), raised, "{top_level:?}");
+        session.apply(to(10, top_level)).expect("lower");
+        assert_eq!(waiting(&session), lowered, "{top_level:?}");
+        session.apply(to(1, top_level)).expect("lower to the first");
+        assert!(holds(&session, session.doc().original()), "{top_level:?}");
+    }
+}
+
+#[test]
 fn a_lowered_leader_gives_the_picks_back_and_a_raise_or_undo_the_offer() {
     // The 4.6 ruler is level 1 with an offer of its own.
     let mut session = open_4_6();

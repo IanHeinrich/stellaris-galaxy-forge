@@ -66,7 +66,7 @@ fn vanilla_only_load_ignores_mods() {
     let init = gd.initializers.get("basic_init_01").expect("basic_init_01");
     assert_eq!(init.class.as_deref(), Some("sc_sun"));
     assert!(gd.star_classes.get("sc_vanilla_only").is_some());
-    assert!(gd.diagnostics.is_empty(), "{:?}", gd.diagnostics);
+    assert_eq!(common::reported(gd), Vec::<&Diagnostic>::new());
 }
 
 #[test]

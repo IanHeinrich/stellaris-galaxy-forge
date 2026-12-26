@@ -1,29 +1,69 @@
 import { describe, expect, it } from "vitest";
 import type { PlanetPage } from "../../generated/PlanetPage";
 import type { PlanetPageColony } from "../../generated/PlanetPageColony";
-import { depositTypeView, modifierLine } from "../../store/fixtures/planet";
+import {
+  ALL_DISTRICTS,
+  depositTypeView,
+  districtCap,
+  modifierLine,
+} from "../../store/fixtures/planet";
 import { planetPage } from "../../test/builders";
 import { addWarnings, removalTarget, removalWarnings, warningNameKeys } from "./depositWarnings";
+
+const GENERATORS = districtCap(
+  "district_generator",
+  ["district_geothermal"],
+  ["pc_volcanic", "pc_shattered_ring_habitable"],
+);
+
+const CRYSTALS = ["d_crystal_forest", "d_crystalline_caverns"];
+const need = (key: string, deposits: string[], classes = ["pc_continental"]) => ({
+  key,
+  deposits,
+  classes,
+});
+const CRYSTAL_NEEDS = [
+  need("zone_rare_crystals", CRYSTALS),
+  need("building_crystal_mines", CRYSTALS),
+];
 
 const VIEWS = new Map(
   [
     depositTypeView("d_waterfalls", {
       name: "Rushing Waterfalls",
       effects: [modifierLine("district_generator_max_add", 2, "+2 Max Generator Districts")],
+      district_caps: [GENERATORS],
     }),
     depositTypeView("d_hot_springs", {
       name: "Hot Springs",
       effects: [modifierLine("district_generator_max_add", 1, "+1 Max Generator Districts")],
+      district_caps: [GENERATORS],
     }),
     depositTypeView("d_mountain_range", {
       name: "Mountain Range",
       blocker: true,
       effects: [modifierLine("planet_max_districts_add", -1, "-1 Max Districts")],
+      district_caps: [ALL_DISTRICTS],
     }),
-    depositTypeView("d_crystal_forest", { name: "Crystal Forest" }),
-    depositTypeView("d_crystalline_caverns", { name: "Crystalline Caverns" }),
-    depositTypeView("d_crashed_slaver_ship", { name: "Crashed Slaver Ship" }),
-    depositTypeView("d_alien_pets_deposit", { name: "Alien Pets" }),
+    depositTypeView("d_crystal_forest", { name: "Crystal Forest", needed_by: CRYSTAL_NEEDS }),
+    depositTypeView("d_crystalline_caverns", {
+      name: "Crystalline Caverns",
+      needed_by: CRYSTAL_NEEDS,
+    }),
+    depositTypeView("d_crashed_slaver_ship", {
+      name: "Crashed Slaver Ship",
+      needed_by: [
+        need("building_low_tech_farm", ["d_crashed_slaver_ship"]),
+        need("building_low_tech_capital", [
+          "d_crashed_slaver_ship",
+          "d_crashed_slaver_ship_memorial",
+        ]),
+      ],
+    }),
+    depositTypeView("d_alien_pets_deposit", {
+      name: "Alien Pets",
+      needed_by: [need("building_xeno_zoo", ["d_alien_pets_deposit"])],
+    }),
   ].map((v) => [v.key, v]),
 );
 

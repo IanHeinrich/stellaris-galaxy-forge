@@ -22,6 +22,7 @@ fn dig_site(body: u32) -> Op {
         body,
         site_type: SITE.to_owned(),
         difficulty: 1,
+        days: None,
     }
 }
 

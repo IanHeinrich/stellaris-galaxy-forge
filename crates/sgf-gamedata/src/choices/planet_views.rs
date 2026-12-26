@@ -7,7 +7,9 @@ use ts_rs::TS;
 
 use crate::GameData;
 use crate::loc::localisation::Localisation;
+use crate::registries::colony_needs::ColonyNeed;
 use crate::registries::deposits::DepositDef;
+use crate::registries::districts::DistrictCap;
 use crate::registries::static_modifiers::StaticModifierDef;
 use crate::textures::{ICONS, TextureKey};
 
@@ -60,6 +62,26 @@ pub struct DepositClearingView {
     pub techs: Vec<TechView>,
 }
 
+/// A zone or building the game takes away with the last of `deposits` on its planet.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct DepositNeedView {
+    pub key: String,
+    pub deposits: Vec<String>,
+    /// The planet classes where it needs them.
+    pub classes: Vec<String>,
+}
+
+impl From<&ColonyNeed> for DepositNeedView {
+    fn from(need: &ColonyNeed) -> Self {
+        Self {
+            key: need.key.clone(),
+            deposits: need.deposits.iter().cloned().collect(),
+            classes: need.classes.iter().cloned().collect(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct DepositTypeView {
@@ -82,6 +104,10 @@ pub struct DepositTypeView {
     pub side_effects: Vec<DepositSideEffectView>,
     /// Blockers only.
     pub clearing: Option<DepositClearingView>,
+    /// The district caps its `effects` change.
+    pub district_caps: Vec<DistrictCap>,
+    /// The zones and buildings that need it, or another deposit in its place.
+    pub needed_by: Vec<DepositNeedView>,
 }
 
 /// A planet modifier (`pm_*`) or a static modifier a `timed_modifier` names.
@@ -145,6 +171,12 @@ impl GameData {
                 })
                 .collect(),
             clearing,
+            district_caps: (def.planet_modifier.iter())
+                .filter_map(|(key, _)| self.district_cap(key))
+                .collect(),
+            needed_by: (self.colony_needs.of_deposit(&def.key))
+                .map(DepositNeedView::from)
+                .collect(),
         })
     }
 

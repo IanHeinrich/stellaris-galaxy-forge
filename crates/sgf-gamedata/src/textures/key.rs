@@ -38,9 +38,13 @@ pub enum TextureKey {
         icon: Option<(String, String)>,
         colours: [String; 4],
     },
-    /// A planet class's surface map baked into a lit disc.
+    /// A planet class's surface map baked into a lit disc, that of its `model`-th numbered model
+    /// counted from 1 as the entity's name counts them; the first without one
+    /// (`planet_disc:<class>[:model<n>]`, then what [`Dress`] writes).
     PlanetDisc {
         class: String,
+        model: Option<u16>,
+        dress: Dress,
     },
     /// A planet class whose model is in pieces: its pieces' map baked as [`Self::PlanetDisc`]
     /// bakes a class's, then broken apart as `seed`, a planet's id, says.
@@ -52,10 +56,13 @@ pub enum TextureKey {
     /// planet whose save names a model of its own.
     PlanetModel {
         entity: String,
+        dress: Dress,
     },
-    /// The landscape behind a planet in the planet view, its ground layers over its sky.
+    /// The landscape behind a planet in the planet view, its ground layers over its sky, `px`
+    /// pixels wide and no wider than its sky.
     Landscape {
         landscape: String,
+        px: Option<u32>,
     },
     /// The texture of the game's gas giant ring mesh.
     PlanetRing,
@@ -99,6 +106,58 @@ pub enum TextureKey {
         attachment: u16,
         px: Option<u32>,
     },
+}
+
+/// What a planet's disc is baked with (`[:ring][:haze:<class>][:px<pixels>]`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Dress {
+    /// The game's ring about it.
+    pub ring: bool,
+    /// The atmosphere of this planet class about it; a class without one adds nothing.
+    pub haze: Option<String>,
+    /// The disc's side in pixels, and no more than its map can fill. With a ring or a haze the
+    /// picture is as wide as a ring is, `RING_ART.major` times the disc.
+    pub px: Option<u32>,
+}
+
+impl Dress {
+    /// What the parts left of a key ask for; `None` for any other part.
+    fn parse<'a>(mut parts: impl Iterator<Item = &'a str>) -> Option<Self> {
+        let mut dress = Self::default();
+        let mut next = parts.next();
+        if next == Some("ring") {
+            dress.ring = true;
+            next = parts.next();
+        }
+        if next == Some("haze") {
+            dress.haze = Some(component(parts.next()?)?);
+            next = parts.next();
+        }
+        if let Some(px) = next {
+            dress.px = Some(pixels(px)?);
+        }
+        parts.next().is_none().then_some(dress)
+    }
+}
+
+impl fmt::Display for Dress {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.ring {
+            f.write_str(":ring")?;
+        }
+        if let Some(class) = &self.haze {
+            write!(f, ":haze:{class}")?;
+        }
+        size(f, self.px)
+    }
+}
+
+/// `:px<pixels>` for a key with a size of its own.
+fn size(f: &mut fmt::Formatter<'_>, px: Option<u32>) -> fmt::Result {
+    match px {
+        Some(px) => write!(f, ":px{px}"),
+        None => Ok(()),
+    }
 }
 
 impl TextureKey {
@@ -216,9 +275,19 @@ impl FromStr for TextureKey {
                     colours: colours.try_into().map_err(|_| bad())?,
                 }
             }
-            "planet_disc" => Self::PlanetDisc {
-                class: component(rest).ok_or_else(bad)?,
-            },
+            "planet_disc" => {
+                let mut parts = rest.split(':').peekable();
+                let class = parts.next().and_then(component).ok_or_else(bad)?;
+                let model = parts.peek().and_then(|part| index(part, "model"));
+                if model.is_some() {
+                    parts.next();
+                }
+                Self::PlanetDisc {
+                    class,
+                    model,
+                    dress: Dress::parse(parts).ok_or_else(bad)?,
+                }
+            }
             "planet_disc_shattered" => {
                 let (class, seed) = rest.rsplit_once(':').ok_or_else(bad)?;
                 let digits = !seed.is_empty() && seed.bytes().all(|b| b.is_ascii_digit());
@@ -227,12 +296,23 @@ impl FromStr for TextureKey {
                     seed: seed.parse().ok().filter(|_| digits).ok_or_else(bad)?,
                 }
             }
-            "planet_model" => Self::PlanetModel {
-                entity: component(rest).ok_or_else(bad)?,
-            },
-            "landscape" => Self::Landscape {
-                landscape: component(rest).ok_or_else(bad)?,
-            },
+            "planet_model" => {
+                let mut parts = rest.split(':');
+                Self::PlanetModel {
+                    entity: parts.next().and_then(component).ok_or_else(bad)?,
+                    dress: Dress::parse(parts).ok_or_else(bad)?,
+                }
+            }
+            "landscape" => {
+                let (landscape, px) = match rest.split_once(':') {
+                    Some((landscape, px)) => (landscape, Some(pixels(px).ok_or_else(bad)?)),
+                    None => (rest, None),
+                };
+                Self::Landscape {
+                    landscape: component(landscape).ok_or_else(bad)?,
+                    px,
+                }
+            }
             "star_disc" => Self::StarDisc {
                 class: component(rest).ok_or_else(bad)?,
             },
@@ -321,12 +401,25 @@ impl fmt::Display for TextureKey {
                 });
                 write!(f, "empire_flag:{background}:{icon}:{}", colours.join(","))
             }
-            Self::PlanetDisc { class } => write!(f, "planet_disc:{class}"),
+            Self::PlanetDisc {
+                class,
+                model,
+                dress,
+            } => {
+                write!(f, "planet_disc:{class}")?;
+                if let Some(model) = model {
+                    write!(f, ":model{model}")?;
+                }
+                write!(f, "{dress}")
+            }
             Self::ShatteredDisc { class, seed } => {
                 write!(f, "planet_disc_shattered:{class}:{seed}")
             }
-            Self::PlanetModel { entity } => write!(f, "planet_model:{entity}"),
-            Self::Landscape { landscape } => write!(f, "landscape:{landscape}"),
+            Self::PlanetModel { entity, dress } => write!(f, "planet_model:{entity}{dress}"),
+            Self::Landscape { landscape, px } => {
+                write!(f, "landscape:{landscape}")?;
+                size(f, *px)
+            }
             Self::PlanetRing => f.write_str("planet_ring"),
             Self::StarDisc { class } => write!(f, "star_disc:{class}"),
             Self::LeaderTrait { trait_key } => write!(f, "leader_trait:{trait_key}"),
@@ -345,10 +438,7 @@ impl fmt::Display for TextureKey {
                 if let Some(tilt) = tilt {
                     write!(f, ":tilt{tilt}")?;
                 }
-                match px {
-                    Some(px) => write!(f, ":px{px}"),
-                    None => Ok(()),
-                }
+                size(f, *px)
             }
             Self::Portrait {
                 name,
@@ -367,10 +457,7 @@ impl fmt::Display for TextureKey {
                         write!(f, ":{prefix}{i}")?;
                     }
                 }
-                match px {
-                    Some(px) => write!(f, ":px{px}"),
-                    None => Ok(()),
-                }
+                size(f, *px)
             }
         }
     }

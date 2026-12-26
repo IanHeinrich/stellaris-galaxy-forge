@@ -2,12 +2,13 @@
 import type { ArchaeologySite } from "../../generated/ArchaeologySite";
 import type { FleetSummary } from "../../generated/FleetSummary";
 import type { MegastructureSummary } from "../../generated/MegastructureSummary";
+import type { MegastructureView } from "../../generated/MegastructureView";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { ShipSizeView } from "../../generated/ShipSizeView";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { Names } from "../names";
 import { t } from "../i18n";
-import { FLEET_KINDS, fleetGlyph, fleetIcon, fleetIconKeys, guardians } from "./fleets";
+import { FLEET_KINDS, fleetGlyph, fleetIconKeys, guardians } from "./fleets";
 import { type Icon, preFtlIcon } from "./icons";
 import {
   anomalyIcon,
@@ -21,6 +22,7 @@ import {
 export interface NameIconSubject {
   /** The bodies they speak for, whose pre-FTL worlds get an icon and which the tooltips name. */
   readonly planets: readonly PlanetSummary[];
+  /** Those with an icon of their own: a bypass has one in `bypasses`. */
   readonly megastructures: readonly MegastructureSummary[];
   readonly bypasses: readonly Icon[];
   readonly sites: readonly ArchaeologySite[];
@@ -63,10 +65,9 @@ export function nameIconSlots(s: NameIconSubject, names: Names): NameIconSlot[] 
     const { icon, fleets } = s.guardians;
     slots.push({ kind: "guardians", icon, count: fleets.length });
   }
-  const structures = shownMegastructures(s.megastructures);
-  const megastructures = megastructureIcon(structures, names);
+  const megastructures = megastructureIcon(s.megastructures, names);
   if (megastructures) {
-    slots.push({ kind: "megastructures", icon: megastructures, count: structures.length });
+    slots.push({ kind: "megastructures", icon: megastructures, count: s.megastructures.length });
   }
   for (const icon of s.bypasses) slots.push({ kind: "bypass", icon, count: 1 });
   const sites = siteIcon(
@@ -94,7 +95,7 @@ function guardianIcon(d: SystemDetails, shipSizes: ShipSizes): GuardianIcon | nu
   if (fleets.length === 0) return null;
   const icon: Icon = {
     keys: fleetIconKeys(fleets[0], shipSizes),
-    glyph: fleetGlyph(fleetIcon(fleets[0], shipSizes)),
+    glyph: fleetGlyph(fleets[0], shipSizes),
     label: t(FLEET_KINDS.guardian),
     frame: "poi",
   };
@@ -102,17 +103,19 @@ function guardianIcon(d: SystemDetails, shipSizes: ShipSizes): GuardianIcon | nu
 }
 
 type ShipSizes = ReadonlyMap<string, ShipSizeView>;
+type MegastructureTypes = ReadonlyMap<string, MegastructureView>;
 const NO_SHIP_SIZES: ShipSizes = new Map();
 
 /** A system's icons, from its details and the bypasses touching it. */
 export function systemIcons(
   d: SystemDetails,
+  types: MegastructureTypes,
   bypasses: readonly Icon[] = NONE,
   shipSizes = NO_SHIP_SIZES,
 ): NameIconSubject {
   return {
     planets: d.planets,
-    megastructures: d.megastructures,
+    megastructures: shownMegastructures(d.megastructures, types),
     bypasses,
     sites: d.sites,
     anomaly: null,
@@ -125,10 +128,14 @@ export function bodyIcons(
   p: PlanetSummary,
   d: Pick<SystemDetails, "megastructures" | "sites">,
   names: Names,
+  types: MegastructureTypes,
 ): NameIconSubject {
   return {
     planets: [p],
-    megastructures: d.megastructures.filter((m) => m.planet === p.id),
+    megastructures: shownMegastructures(
+      d.megastructures.filter((m) => m.planet === p.id),
+      types,
+    ),
     bypasses: NONE,
     sites: d.sites.filter((site) => site.planet === p.id),
     anomaly: p.anomaly ? anomalyName(p.anomaly, names) : null,

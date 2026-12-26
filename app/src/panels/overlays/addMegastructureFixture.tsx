@@ -12,6 +12,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { useMegastructureAddStore } from "../../store/megastructureAdd";
 import { armSession, resetStores } from "../../store/storeFixture";
 import {
+  inRows,
   megastructureFits,
   megastructureSwap,
   megastructureTypeView,
@@ -25,12 +26,12 @@ export const SYSTEM = 0;
 export const OWNER = 3;
 export const star: MegastructureSpot = { kind: "body", body: 1, star: true };
 export const space: MegastructureSpot = { kind: "space", x: 10, y: 10 };
-export const LOOM = ["loom_0", "loom_1", "loom_2", "loom_3", "loom_4", "loom_5"];
+export const LOOM = ["loom_0", "loom_1", "loom_2", "loom_3", "loom_4", "loom_5"] as const;
 
 /** The types the shell offers in space; it offers every other one on a body. */
 const IN_SPACE = new Set(["hyper_relay", "mod_beacon"]);
 /** The types it offers on a star and not on a planet. */
-const STAR_ONLY = new Set(["dyson_sphere_0", "dyson_sphere_5", "dyson_b_star", ...LOOM]);
+const STAR_ONLY = new Set<string>(["dyson_sphere_0", "dyson_sphere_5", "dyson_b_star", ...LOOM]);
 
 /** What a test changes of the shell's fits, by type. */
 export type FitsOver = Readonly<Record<string, Partial<MegastructureFit>>>;
@@ -117,7 +118,11 @@ export async function setUpDialog(): Promise<void> {
   ];
   useGameDataStore.setState({
     status: "ready",
-    megastructureTypes: new Map(types.map((t) => [t.key, t])),
+    megastructureTypes: inRows(
+      new Map(types.map((t) => [t.key, t])),
+      [[["build", "dyson_sphere_0", "dyson_sphere_5"]], [["build", ...LOOM]]],
+      ["dyson_b_star"],
+    ),
     names: new Map([
       ["dyson_sphere_0", "Dyson Sphere Site"],
       ["dyson_sphere_5", "Dyson Sphere"],

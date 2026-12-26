@@ -2,7 +2,7 @@ import type { FlagIcon } from "../../generated/FlagIcon";
 import type { MegastructureSummary } from "../../generated/MegastructureSummary";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { SpecialSystem } from "../../generated/SpecialSystem";
-import { megastructureName, shownMegastructures } from "../details/labels";
+import { megastructureName } from "../details/labels";
 import { displayNameIn, type Names } from "../names";
 import { KIND_ORDER, kindColor, kindIcon, kindLabel, kindNotable } from "../special";
 import { titleCase } from "../text";
@@ -139,7 +139,7 @@ function hidesGeneratedName(initializer: string): boolean {
 
 /**
  * The badge text, always saying what the system is: a leviathan by the country the classifier
- * found, a landmark by the megastructure standing there, an enclave by the classifier's name
+ * found, a landmark by the first of `shown`, the megastructures it stands for, an enclave by the classifier's name
  * unless that name is a generated one this map hides, hidden content by its kind alone, else
  * the classifier's name; a humanised initializer before the kind alone.
  */
@@ -148,7 +148,7 @@ export function badgeLabel(
   special: SpecialSystem | undefined,
   systemName: string,
   names: ReadonlyMap<string, string>,
-  megastructures: readonly MegastructureSummary[] = [],
+  shown: readonly MegastructureSummary[] = [],
 ): string {
   switch (kind) {
     case "leviathan": {
@@ -162,7 +162,7 @@ export function badgeLabel(
       );
     }
     case "landmark": {
-      const megastructure = shownMegastructures(megastructures)[0];
+      const [megastructure] = shown;
       return (
         (megastructure && megastructureName(megastructure.kind, names)) ??
         initializerLabel(special, names) ??

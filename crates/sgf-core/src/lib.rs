@@ -21,6 +21,7 @@ pub mod ops;
 pub mod overlay;
 pub mod paths;
 pub mod placements;
+pub mod planet_art;
 pub mod prepare;
 pub mod projections;
 pub mod rng;

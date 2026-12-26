@@ -224,6 +224,7 @@ pub(super) fn examples() -> Vec<Example> {
             body: 749,
             site_type: "site_lost_moments".to_owned(),
             difficulty: 1,
+            days: None,
         }),
         Example::save(Op::RemoveDigSite { site: 0 }),
     ]

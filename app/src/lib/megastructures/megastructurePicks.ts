@@ -8,7 +8,6 @@ import type { RingStage } from "../../generated/RingStage";
 import { cleanName, megastructureLabel, megastructureName } from "../details/labels";
 import { FINISHED, RING_WORLD_LABEL, RING_WORLD_SUMMARY } from "./megastructureCopy";
 import { t } from "../i18n";
-import { swappedTypes, swapsByStarClass } from "./megastructureVariants";
 import { offeredStages } from "./ringWorldAdd";
 import {
   isRingWorld,
@@ -20,13 +19,11 @@ import {
 import {
   isVariant,
   type MegastructureRowKind,
-  linked,
-  stem,
-  bareStem,
   type Row,
+  familyRows,
   isInternal,
-  groupRows,
   shownRows,
+  stem,
 } from "./megastructureRows";
 import {
   qualified,
@@ -142,19 +139,14 @@ function cardOf(
   };
 }
 
-/** How many stages come before `key` in its chain, by the longest way back through `upgrade_from`. */
-function stageOf(
-  key: string,
+/** Whether some stage of `keys` swaps its row by the star's class. */
+function swapsByStarClass(
+  keys: readonly string[],
   types: ReadonlyMap<string, MegastructureView>,
-  known: Map<string, number>,
-): number {
-  const found = known.get(key);
-  if (found !== undefined) return found;
-  known.set(key, 0);
-  const earlier = (types.get(key)?.upgrade_from ?? []).filter((from) => types.has(from));
-  const stage = Math.max(-1, ...earlier.map((from) => stageOf(from, types, known))) + 1;
-  known.set(key, stage);
-  return stage;
+): boolean {
+  return keys.some((key) =>
+    types.get(key)!.swaps.some((swap) => swap.classes !== null || swap.not_classes.length > 0),
+  );
 }
 
 /**
@@ -185,25 +177,14 @@ export function megastructureEntries(
 ): MegastructureEntry[] {
   const named = (key: string) => cleanName(names.get(key) ?? "") !== "";
   const nameOf = (key: string) => megastructureName(key, names);
-  const swapped = swappedTypes(types);
-  const classStems = new Set([...swappedTypes(types, true)].map(stem));
-  const listed = (type: MegastructureView) =>
-    fits.has(type.key) &&
-    !swapped.has(type.key) &&
-    !(isVariant(type) && classStems.has(bareStem(type.key)));
-  const fitting = new Map([...types].filter(([, type]) => listed(type)));
-  const known = new Map<string, number>();
-  const order = new Map([...types.keys()].map((key, i) => [key, i]));
-  const byStage = (a: MegastructureView, b: MegastructureView) =>
-    stageOf(a.key, types, known) - stageOf(b.key, types, known) ||
-    order.get(a.key)! - order.get(b.key)!;
+  const variantOf = (key: string) => types.get(key)!.variant;
+  const fitting = [...types.values()].filter((type) => fits.has(type.key));
   const families = new Map<
     string,
     { label: string; section: string | null; unnamed: boolean; byClass: boolean; rows: Row[] }
   >();
   const rings: RingGroup[] = [];
-  for (const group of linked(fitting)) {
-    const built = groupRows(group, byStage, order);
+  for (const built of familyRows(fitting)) {
     const shown = shownRows(built, types);
     if (shown === null) continue;
     const byClass = swapsByStarClass(built[0].keys, types);
@@ -219,10 +200,11 @@ export function megastructureEntries(
     const rows = [mainRow, ...otherRows.filter((row) => !isInternal(row, types, named))];
     const main = rows[0].keys;
     const finished = main[main.length - 1];
-    const unnamed = !group.some((type) => named(type.key));
-    const namedStage = [...main].reverse().find(named) ?? group.map((t) => t.key).find(named);
+    const unnamed = !built.some((row) => row.keys.some(named));
+    const namedStage =
+      [...main].reverse().find(named) ?? built.flatMap((row) => row.keys).find(named);
     const label = unnamed ? megastructureLabel(stem(finished)) : nameOf(namedStage ?? finished);
-    const top = fitting.get(finished)!;
+    const top = types.get(finished)!;
     const section = top.base_game ? null : top.source;
     const key = `${section ?? ""}/${unnamed ? `?${stem(finished)}` : label}`;
     const family = families.get(key);
@@ -236,15 +218,15 @@ export function megastructureEntries(
     family.rows.sort((a, b) => Number(a.kind === "ruins") - Number(b.kind === "ruins"));
   }
   const chainsOf = (rows: Row[], label: string): MegastructureChain[] => {
-    labelRows(rows, label, nameOf, named);
-    const titles = stageTitles(rows, nameOf);
+    labelRows(rows, label, nameOf, named, variantOf);
+    const titles = stageTitles(rows, nameOf, variantOf);
     return rows.map((row): MegastructureChain => {
       const working = row.keys.filter((k) => !isVariant(types.get(k)!)).length;
       const finishedAt = new Set<number>();
       const shorts = row.keys.map((k, i) => {
         const short = shortName(nameOf(k), label);
         if (short !== "") return short;
-        if (isVariant(types.get(k)!)) return variantWords(k);
+        if (isVariant(types.get(k)!)) return variantWords(variantOf(k));
         if (i < row.keys.length - 1) return t("megastructures.stage_number", { n: i + 1 });
         finishedAt.add(i);
         return t(FINISHED);

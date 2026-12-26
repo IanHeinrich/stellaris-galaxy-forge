@@ -16,6 +16,7 @@ use super::sphere::{self, Plane, Wrap};
 use crate::install::layers::Layout;
 use crate::install::script::{self, last_scalar};
 use crate::registries::colors;
+use crate::registries::planet_classes::Atmosphere;
 
 pub(crate) const WORLDGFX: &str = "gfx/worldgfx";
 /// The settings the game falls back on, whose maps a lighting class without its own settings
@@ -97,12 +98,22 @@ impl Hash for Lava {
     }
 }
 
-/// A star planet class's `atmosphere_color`, `atmosphere_intensity` and `atmosphere_width`.
+/// A planet class's `atmosphere_color`, `atmosphere_intensity` and `atmosphere_width`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StarAtmosphere {
     pub colour: [u8; 3],
     pub intensity: f64,
     pub width: f64,
+}
+
+impl From<Atmosphere> for StarAtmosphere {
+    fn from(a: Atmosphere) -> Self {
+        Self {
+            colour: a.colour,
+            intensity: a.intensity,
+            width: a.width,
+        }
+    }
 }
 
 impl Hash for StarAtmosphere {

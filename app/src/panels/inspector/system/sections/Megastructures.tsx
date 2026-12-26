@@ -32,6 +32,7 @@ function MegastructureRowView({
   const owner = useCountryName(megastructure.owner);
   const bypasses = useGalaxyStore((s) => s.bypasses);
   const names = useGameDataStore((s) => s.names);
+  const types = useGameDataStore((s) => s.megastructureTypes);
   const opener = useOpenEntity();
   const orbits = useDetailsStore((s) =>
     megastructure.planet === null
@@ -43,9 +44,9 @@ function MegastructureRowView({
   const opens = useFileSessionStore(
     (s) => needs !== null && supports(documentCapabilities(s), needs),
   );
-  const parsed = megastructureParts(megastructure.kind);
+  const parsed = megastructureParts(megastructure.kind, types);
   const name = names.get(megastructure.kind) ?? parsed.name;
-  const gateway = isGatewayMegastructure(megastructure.kind);
+  const gateway = isGatewayMegastructure(megastructure.kind, types);
   const state = gateway
     ? gatewayActive(bypasses, system)
       ? t("system.megastructures.active")

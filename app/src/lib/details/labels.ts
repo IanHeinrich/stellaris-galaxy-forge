@@ -4,6 +4,8 @@ import type { BypassLink } from "../../generated/BypassLink";
 import type { Bounds } from "../../generated/Bounds";
 import type { CountryNode } from "../../generated/CountryNode";
 import type { MegastructureSummary } from "../../generated/MegastructureSummary";
+import type { MegastructureVariant } from "../../generated/MegastructureVariant";
+import type { MegastructureView } from "../../generated/MegastructureView";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { StarbaseLevelView } from "../../generated/StarbaseLevelView";
 import type { SystemDetails } from "../../generated/SystemDetails";
@@ -218,9 +220,11 @@ export function givenBodyName(
   return given?.text ?? bodyName(planet, names);
 }
 
-/** A plain outpost earns no icon: the border already says the system is held. */
-export function starbaseShown(level: string): boolean {
-  return level !== `${STARBASE_LEVEL_PREFIX}outpost`;
+type StarbaseLevels = ReadonlyMap<string, StarbaseLevelView>;
+
+/** Whether the map shows an icon for a level: a plain outpost has none, as the border says it. */
+export function starbaseShown(level: string, levels: StarbaseLevels): boolean {
+  return levels.get(level)?.map_icon ?? level !== `${STARBASE_LEVEL_PREFIX}outpost`;
 }
 
 export function starbaseKeys(
@@ -248,13 +252,14 @@ export function empireShield(
 }
 
 /** Owner-built levels get the station ring; enclaves, marauders and the like the point-of-interest one. */
-export function starbaseFrame(level: string): IconFrame {
-  return ORDINARY_STARBASE_LEVELS.has(level) ? "station" : "poi";
+export function starbaseFrame(level: string, levels: StarbaseLevels): IconFrame {
+  const ownerBuilt = levels.get(level)?.owner_built ?? ORDINARY_STARBASE_LEVELS.has(level);
+  return ownerBuilt ? "station" : "poi";
 }
 
-/** Whether a level is one of the three a wayline network's stations wear. */
-export function isWaystationLevel(level: string): boolean {
-  return level.startsWith(WAYSTATION_LEVEL_PREFIX);
+/** Whether a level is one a wayline network's stations wear. */
+export function isWaystationLevel(level: string, levels: StarbaseLevels): boolean {
+  return levels.get(level)?.waystation ?? level.startsWith(WAYSTATION_LEVEL_PREFIX);
 }
 
 /** `swaystation_research` → `research`; null for a plain or unknown one. */
@@ -266,7 +271,7 @@ export function waystationType(kind: string): string | null {
 
 /** `starbase_level_starport` → `Starport`, `starbase_level_waystation_2` → `Wayport`. */
 export function starbaseLabel(level: string): string {
-  if (isWaystationLevel(level)) {
+  if (level.startsWith(WAYSTATION_LEVEL_PREFIX)) {
     const tier = Number(level.slice(WAYSTATION_LEVEL_PREFIX.length).replace(/^_/, ""));
     return WAYSTATION_LEVEL_WORDS[tier - 1] ?? WAYSTATION_LEVEL_WORDS[0];
   }
@@ -286,14 +291,48 @@ export function starbaseName(
   return (size !== null && names.get(size)) || starbaseLabel(level);
 }
 
+type MegastructureTypes = ReadonlyMap<string, MegastructureView>;
+
+/** What a variant's state is called, and whether the structure is a ruin rather than a working one. */
+const VARIANT_STATES: Readonly<Record<MegastructureVariant, { key: MessageKey; warn: boolean }>> = {
+  ruined: { key: "details.megastructure.state.ruined", warn: true },
+  permanently_ruined: { key: "details.megastructure.state.ruined", warn: true },
+  destroyed: { key: "details.megastructure.state.ruined", warn: true },
+  derelict: { key: "details.megastructure.state.derelict", warn: true },
+  restored: { key: "details.megastructure.state.restored", warn: false },
+};
+
+/** How far built a row of `type` is, and whether it is a ruin. */
+function typeState(type: MegastructureView): { state: StateMessage; warn: boolean } {
+  if (type.variant !== null) {
+    const { key, warn } = VARIANT_STATES[type.variant];
+    return { state: { key }, warn };
+  }
+  const { progress } = type;
+  switch (progress.progress) {
+    case "site":
+      return { state: { key: "details.megastructure.state.under_construction" }, warn: false };
+    case "stage":
+      return {
+        state: { key: "details.megastructure.state.stage", args: { stage: `${progress.stage}` } },
+        warn: false,
+      };
+    case "finished":
+      return { state: { key: "details.megastructure.state.complete" }, warn: false };
+    default:
+      return progress satisfies never;
+  }
+}
+
 /**
- * `ring_world_ruined` → Ring World, ruined; `dyson_sphere_2` → Dyson Sphere, stage 2; a type
- * with no state suffix is complete. The number of stages lives in game data, so a stage says
- * only which one it is.
+ * A megastructure's name from its key, and its state as the game data says, else as its key does:
+ * `ring_world_ruined` → Ring World, ruined; `dyson_sphere_2` → Dyson Sphere, stage 2.
  */
-export function megastructureParts(kind: string): MegastructureParts {
-  const { name, state, warn } = readMegastructure(kind);
-  return { name, state: t(state.key, state.args), warn };
+export function megastructureParts(kind: string, types: MegastructureTypes): MegastructureParts {
+  const read = readMegastructure(kind);
+  const type = types.get(kind);
+  const { state, warn } = type === undefined ? read : typeState(type);
+  return { name: read.name, state: t(state.key, state.args), warn };
 }
 
 function readMegastructure(kind: string): { name: string; state: StateMessage; warn: boolean } {
@@ -348,31 +387,34 @@ export function randomlyPlacedLabel(name: string): string {
 }
 
 /**
- * Gateways, L-Gates and hyper relays are megastructures the save also lists as bypasses, where
- * their icon belongs.
+ * Whether a megastructure is also one of the save's bypasses, as a gateway or a hyper relay is,
+ * where its icon belongs.
  */
-export function isBypassMegastructure(kind: string): boolean {
-  return /^(gateway|lgate|hyper_relay)/.test(kind);
+export function isBypassMegastructure(kind: string, types: MegastructureTypes): boolean {
+  const type = types.get(kind);
+  return type === undefined ? /^(gateway|lgate|hyper_relay)/.test(kind) : type.bypass_type !== null;
 }
 
-/** A gateway, whose open or closed state the save keeps in the bypass list, not in the type name. */
-export function isGatewayMegastructure(kind: string): boolean {
-  return kind.startsWith("gateway");
+/** A gateway, whose open or closed state the save keeps in the bypass list. */
+export function isGatewayMegastructure(kind: string, types: MegastructureTypes): boolean {
+  const type = types.get(kind);
+  return type === undefined ? kind.startsWith("gateway") : type.bypass_type === "gateway";
 }
 
 export function shownMegastructures(
   megastructures: readonly MegastructureSummary[],
+  types: MegastructureTypes,
 ): MegastructureSummary[] {
-  return megastructures.filter((m) => !isBypassMegastructure(m.kind));
+  return megastructures.filter((m) => !isBypassMegastructure(m.kind, types));
 }
 
-/** One icon for all the megastructures here, titled by the one or their count; null without any. */
+/** One icon for all of `megastructures`, titled by the one or their count; null without any. */
 export function megastructureIcon(
   megastructures: readonly MegastructureSummary[],
   names: Names,
 ): Icon | null {
   return collapsedIcon(
-    shownMegastructures(megastructures).map((m) => megastructureName(m.kind, names)),
+    megastructures.map((m) => megastructureName(m.kind, names)),
     "counts.megastructure",
     [MEGASTRUCTURE_ICON_KEY],
     "◈",

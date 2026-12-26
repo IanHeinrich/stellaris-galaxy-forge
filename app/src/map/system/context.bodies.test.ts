@@ -104,7 +104,7 @@ describe("the bodies of a system", () => {
       ]),
     ).toEqual([
       [[], [], null],
-      [[50, 51], [], "Research Depot"],
+      [[50], [], "Research Depot"],
       [[], [60], null],
     ]);
     expect(ctx.bodies[1].marks.slots.map((slot) => slot.kind)).toEqual([

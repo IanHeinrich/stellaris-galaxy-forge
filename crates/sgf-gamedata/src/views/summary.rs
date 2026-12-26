@@ -15,7 +15,7 @@ use crate::registries::defines::{GraphicsDefines, SettingRange};
 #[ts(export)]
 pub struct DiagnosticView {
     /// `"override"`, `"parse_error"`, `"unreadable"`, `"mod_missing"`, `"rebuild_failed"`,
-    /// `"no_playset"` or `"game_data_path_ignored"`.
+    /// `"no_playset"`, `"defines_missing"` or `"game_data_path_ignored"`.
     pub kind: String,
     pub message: Message,
 }
@@ -56,6 +56,8 @@ pub struct GameDataSummary {
     pub border: GraphicsDefines,
     /// How far out a system's inner and outer radii lie, from `NGameplay`.
     pub system_radii: SystemRadii,
+    /// The highest level the game gives a leader, from `NGameplay`.
+    pub top_leader_level: u32,
     /// What the game's setup screen offers for each galaxy setting with a slider, by the key a
     /// save writes, from `NGameplay`.
     pub setting_ranges: BTreeMap<String, SettingRange>,
@@ -133,6 +135,7 @@ impl From<&GameData> for GameDataSummary {
             starbase_levels: count(gd.starbase_levels.len()),
             border: *gd.border,
             system_radii: gd.system_radii,
+            top_leader_level: gd.leader_picks.top_level,
             setting_ranges: (*gd.setting_ranges).clone(),
             belt_kinds: gd
                 .asteroid_belts

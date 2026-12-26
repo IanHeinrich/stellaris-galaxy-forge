@@ -156,7 +156,8 @@ export class WaylinesLayer implements MapLayer {
   private levelOf(station: Waystation): string {
     const starbase = this.details.get(station.system)?.starbase;
     const level = starbase?.id === station.starbase ? starbase.level : "";
-    return starbaseName(isWaystationLevel(level) ? level : UNREAD_LEVEL, this.levels, this.names);
+    const shown = isWaystationLevel(level, this.levels) ? level : UNREAD_LEVEL;
+    return starbaseName(shown, this.levels, this.names);
   }
 
   private place(): void {

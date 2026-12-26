@@ -1,5 +1,6 @@
 /** Where the details bar puts the name row, the plate behind it and the planets beside the star. */
 import type { CountryNode } from "../../generated/CountryNode";
+import type { MegastructureView } from "../../generated/MegastructureView";
 import type { PlanetSummary } from "../../generated/PlanetSummary";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import { isMarauder } from "../empires/countryKinds";
@@ -149,8 +150,9 @@ export function bodyMarks(
   countries: ReadonlyMap<number, CountryNode>,
   d: Pick<SystemDetails, "megastructures" | "sites">,
   names: Names,
+  types: ReadonlyMap<string, MegastructureView>,
 ): BodyMarks {
-  const icons = bodyIcons(p, d, names);
+  const icons = bodyIcons(p, d, names, types);
   return { emblem: nameEmblem([p], countries), icons, slots: nameIconSlots(icons, names) };
 }
 

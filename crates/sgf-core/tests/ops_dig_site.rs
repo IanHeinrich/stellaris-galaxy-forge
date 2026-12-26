@@ -27,6 +27,7 @@ fn add(planet: u32, site_type: &str, difficulty: i32) -> Op {
         body: planet,
         site_type: site_type.to_owned(),
         difficulty,
+        days: None,
     }
 }
 
@@ -101,6 +102,26 @@ fn a_site_is_added_last_with_the_next_id_and_the_page_and_details_read_it() {
     assert_eq!(site(&session, BARREN).map(|s| s.id), Some(4));
     session.undo().expect("undo").expect("the add");
     assert_eq!(current(&session), session.doc().original());
+}
+
+#[test]
+fn a_site_waits_the_days_the_edit_brings() {
+    let added = |days| {
+        let mut session = open_4_5();
+        let op = Op::AddDigSite {
+            body: BARREN,
+            site_type: LOST_MOMENTS.to_owned(),
+            difficulty: 1,
+            days,
+        };
+        session.apply(op).expect("add the site");
+        String::from_utf8(current(&session).to_vec()).expect("text")
+    };
+    let usual = added(None);
+    assert_eq!(added(Some(90)), usual);
+    let (before, site) = usual.split_at(usual.rfind(LOST_MOMENTS).expect("the site"));
+    let site = site.replacen("days_left=90", "days_left=30", 1);
+    assert_eq!(added(Some(30)), format!("{before}{site}"));
 }
 
 #[test]

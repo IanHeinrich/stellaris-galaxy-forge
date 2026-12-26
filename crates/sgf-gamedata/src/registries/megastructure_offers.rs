@@ -15,6 +15,7 @@ use crate::install::script::{self, Def};
 use crate::install::walk::{self, CONDITIONAL, Scan, Script};
 pub use crate::mod_compatibility::NOT_OFFERED_YET;
 use crate::registries::megastructure_families::{Placed, closure, is_ruin, variant_stem};
+use crate::registries::megastructure_rows;
 use crate::registries::megastructures::{
     ADDED_BYPASSES, MegastructureDef, MegastructureRead, MegastructureTypes, ReadTypes,
 };
@@ -87,7 +88,7 @@ impl Build {
                 !found.is_empty()
                     || called.iter().any(|name| {
                         let call = Condition::Call(name.clone(), true);
-                        technology(&call, triggers, &mut BTreeSet::new())
+                        technology(&call, triggers)
                     })
             })
         };
@@ -111,25 +112,12 @@ impl Build {
 }
 
 /// Whether `condition` asks for a technology, through the scripted triggers it calls.
-fn technology(
-    condition: &Condition,
-    triggers: &ScriptedTriggers,
-    seen: &mut BTreeSet<String>,
-) -> bool {
-    match condition {
-        Condition::Unknown(key) => key == "has_technology",
-        Condition::Not(inner) => technology(inner, triggers, seen),
-        Condition::All(items) | Condition::Any(items) => {
-            items.iter().any(|item| technology(item, triggers, seen))
-        }
-        Condition::Call(name, _) => {
-            seen.insert(name.clone())
-                && triggers
-                    .get(name)
-                    .is_some_and(|called| technology(&called.condition, triggers, seen))
-        }
-        _ => false,
-    }
+fn technology(condition: &Condition, triggers: &ScriptedTriggers) -> bool {
+    let mut asks = false;
+    condition.leaves(triggers, &mut |leaf| {
+        asks |= matches!(leaf, Condition::Unknown(key) if key == "has_technology");
+    });
+    asks
 }
 
 /// Whether a `from` block below `node` asks `is_<x>_fleet = yes`.
@@ -209,6 +197,8 @@ impl Subject for Player<'_> {
 /// The types `placed` resolved, each with its [`Offer`] decided.
 pub(crate) fn offered(placed: Placed, triggers: &ScriptedTriggers) -> MegastructureTypes {
     let mut offers = offers(&placed, triggers);
+    let mut rows = megastructure_rows::rows(&placed);
+    let mut progress = megastructure_rows::progress(&placed, &rows);
     let Placed {
         types,
         mut resolved,
@@ -218,9 +208,11 @@ pub(crate) fn offered(placed: Placed, triggers: &ScriptedTriggers) -> Megastruct
         .filter_map(|read| {
             let own = resolved.remove(&read.key)?;
             let offer = offers.remove(&read.key)?;
+            let row = rows.remove(&read.key);
+            let progress = progress.remove(&read.key)?;
             Some((
                 read.key.clone(),
-                MegastructureDef::resolved(read, own, offer),
+                MegastructureDef::resolved(read, own, offer, row, progress),
             ))
         })
         .collect()

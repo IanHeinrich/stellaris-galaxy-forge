@@ -33,11 +33,16 @@ const DRAWS: [&str; 5] = ["pdxmesh", "meshsettings", "attach", "particle", "stat
 const CLONE_DEPTH: usize = 4;
 /// How many `attach` steps down from an entity its surface is looked for.
 const ATTACH_DEPTH: usize = 4;
-/// The disc's side, in pixels.
+/// The disc's side in pixels when none is asked for.
 const DISC: u32 = 128;
-/// How wide a map the disc is sampled from: a mip level of about this width, or the map
-/// scaled down to it.
-pub(super) const SOURCE_WIDTH: u32 = 256;
+/// How many pixels of the map are sampled for each of the disc's side, whose face is half of it.
+const MAP_PER_DISC: u32 = 2;
+
+/// How wide a map a disc of `px` pixels is sampled from: a mip level of about this width, or
+/// the map scaled down to it.
+pub(super) fn source_width(px: Option<u32>) -> u32 {
+    px.unwrap_or(DISC).saturating_mul(MAP_PER_DISC)
+}
 
 /// What one `entity` block has for a planet surface.
 #[derive(Debug, Clone)]
@@ -221,6 +226,23 @@ fn mesh_surface(layout: &Layout, assets: &Assets, mesh: &str) -> Surface {
     }
 }
 
+/// The surface map of the `n`-th of `entity`'s numbered models, counted from 1, relative to a
+/// layer root; `None` past the last of them. An entity with one model has it under no number.
+pub(crate) fn numbered_diffuse(
+    layout: &Layout,
+    assets: &Assets,
+    entity: &str,
+    n: u32,
+) -> Option<String> {
+    if n == 0 || n > model_count(assets, entity) {
+        return None;
+    }
+    match n {
+        1 => diffuse(layout, assets, entity),
+        _ => diffuse(layout, assets, &format!("{entity}_{n:02}")),
+    }
+}
+
 /// The surface map of `entity` in `maps`, relative to a layer root.
 pub(crate) fn diffuse(layout: &Layout, assets: &Assets, entity: &str) -> Option<String> {
     match surface(layout, assets, entity) {
@@ -338,11 +360,15 @@ fn mesh_map<'a>(entity: &Node, shape: &str, src: &'a [u8]) -> Option<&'a str> {
 }
 
 /// `map`, an equirectangular projection, seen from far away as a sphere lit by a light
-/// to the left of the viewer, at 45°. Outside the disc is transparent black.
-pub(super) fn bake(map: &RgbaImage) -> RgbaImage {
+/// to the left of the viewer, at 45°, `px` pixels a side and no more than the map can fill.
+/// Outside the disc is transparent black.
+pub(super) fn bake(map: &RgbaImage, px: Option<u32>) -> RgbaImage {
+    let fills = (map.width() / MAP_PER_DISC).max(1);
+    let side = px.map_or(DISC, |px| px.min(fills));
+    let wide = source_width(Some(side));
     let scaled;
-    let map = if map.width() > SOURCE_WIDTH {
-        scaled = imageops::resize(map, SOURCE_WIDTH, SOURCE_WIDTH / 2, FilterType::Triangle);
+    let map = if map.width() > wide {
+        scaled = imageops::resize(map, wide, wide / 2, FilterType::Triangle);
         &scaled
     } else {
         map
@@ -353,7 +379,7 @@ pub(super) fn bake(map: &RgbaImage) -> RgbaImage {
         0.0,
         std::f64::consts::FRAC_1_SQRT_2,
     ];
-    sphere::render(DISC, 1, 1.0, |x, y, z| {
+    sphere::render(side, 1, 1.0, |x, y, z| {
         let (u, v) = sphere::equirect(x, y, z);
         let shade = (x * light[0] + y * light[1] + z * light[2]).max(0.0);
         plane.sample(u, v).map(|c| c * shade)

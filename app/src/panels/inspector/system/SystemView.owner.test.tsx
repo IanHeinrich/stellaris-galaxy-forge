@@ -144,6 +144,7 @@ describe("the Owner row", () => {
             generate_borders: false,
             is_enclave: false,
             fallen_empire: false,
+            awakened: false,
             playable: true,
             leviathan: false,
           },

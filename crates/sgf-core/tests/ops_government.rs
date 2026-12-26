@@ -222,6 +222,7 @@ fn a_seat_goes_after_other_edits_and_each_undoes_in_turn() {
         leader,
         level: 7,
         offer: Vec::new(),
+        top_level: None,
     };
     session.apply(level).expect("raise");
     let edited = current(&session);

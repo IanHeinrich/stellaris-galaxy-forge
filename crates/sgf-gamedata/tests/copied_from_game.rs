@@ -19,14 +19,12 @@ use sgf_core::format::save::{
     HALL_FLAGS, HAS_HABITAT, ORBITAL_RING_LEVEL, ORBITAL_TYPES, OUTPOST_SIZE, SHROUD_TUNNEL,
     START_YEAR,
 };
-use sgf_core::ops::rules::TOP_LEADER_LEVEL;
 use sgf_core::ops::{NewParagon, SPAWN_BUFFER, TECH_PROGRESS_SITUATION};
 use sgf_core::prepare::RANDOM_START_DISTANCE;
 use sgf_core::views::government::{RULER_SEAT, STANDARD_SEATS, standard_seat};
 use sgf_gamedata::GameData;
 use sgf_gamedata::construction::layout::CLEARING_NOOPS;
 use sgf_gamedata::construction::scenario_megastructure_fits::SHROUD_SEAL;
-use sgf_gamedata::empires::leader_roll::FIRST_TRAITS;
 use sgf_gamedata::empires::paragons::{COUNTERS, ParagonOffer};
 use sgf_gamedata::generate::body_effects::HOME_EFFECTS;
 use sgf_gamedata::install::discovery::find_install;
@@ -216,6 +214,8 @@ fn the_defines_the_editor_copies_are_the_games() {
         destiny_options,
         subclass_level,
         destiny_level,
+        top_level,
+        first_traits,
     } = LeaderPicks::default();
     let DepositDefines {
         min_blocked,
@@ -325,7 +325,7 @@ fn the_defines_the_editor_copies_are_the_games() {
             "LEADER_DESTINY_CHOICE_LEVEL",
             destiny_level.into(),
         ),
-        ("NGameplay", "LEADER_MAX_SKILL_CAP", TOP_LEADER_LEVEL.into()),
+        ("NGameplay", "LEADER_MAX_SKILL_CAP", top_level.into()),
         ("NGameplay", "ETHOS_MAX_POINTS", VANILLA_ETHIC_POINTS.into()),
         ("NGameplay", "START_YEAR", START_YEAR.into()),
         ("NGameplay", "RANDOM_START_DISTANCE", RANDOM_START_DISTANCE),
@@ -357,7 +357,7 @@ fn the_defines_the_editor_copies_are_the_games() {
     let at_first = levels.filter(|level| level.scalar_str(&script.src) == Some("1"));
     found.same(
         "LEADER_TRAIT_SELECTION_LEVELS at level 1",
-        &FIRST_TRAITS,
+        &first_traits,
         &at_first.count(),
     );
     found.none();

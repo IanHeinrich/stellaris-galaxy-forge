@@ -12,7 +12,7 @@ use crate::install::layers::VANILLA;
 use crate::registries::megastructure_offers::NOT_OFFERED_YET;
 use crate::registries::megastructures::{MegastructureDef, Placement, Unsupported};
 use crate::registries::planet_classes::PlanetClassDef;
-use crate::textures::{TextureKey, Textures};
+use crate::textures::{Dress, TextureKey, Textures};
 use crate::{Diagnostic, GameData};
 
 /// The seed a shattered class is baked with where no planet gives one, as the app's class
@@ -446,7 +446,11 @@ fn disc_key(gd: &GameData, pc: &PlanetClassDef, rings: &BTreeSet<&str>) -> Optio
             seed: SHATTERED_SEED,
         }
     } else {
-        TextureKey::PlanetDisc { class }
+        TextureKey::PlanetDisc {
+            class,
+            model: None,
+            dress: Dress::default(),
+        }
     };
     Some(key.to_string())
 }
@@ -503,7 +507,9 @@ fn diagnostic_source(gd: &GameData, d: &Diagnostic) -> String {
         | Diagnostic::GameDataPathIgnored { file, .. } => layer_name(gd, file),
         Diagnostic::ModMissing { name, .. } => name.clone(),
         Diagnostic::Override { to, .. } => layer_name(gd, to),
-        Diagnostic::RebuildFailed { .. } | Diagnostic::NoPlayset { .. } => "-".to_owned(),
+        Diagnostic::DefinesMissing { .. }
+        | Diagnostic::RebuildFailed { .. }
+        | Diagnostic::NoPlayset { .. } => "-".to_owned(),
     }
 }
 

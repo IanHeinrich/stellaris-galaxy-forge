@@ -5,6 +5,7 @@ use crate::common;
 
 use sgf_core::format::save::details::DetailsResolver;
 use sgf_core::views::details::{ClassPool, SpawnClass};
+use sgf_gamedata::Diagnostic;
 use sgf_gamedata::views::{MapColor, ShipSizeView, StarbaseLevelView, TerraformCandidateView};
 
 #[test]
@@ -193,7 +194,7 @@ fn a_planet_list_is_no_planet_class_and_two_files_writing_lists_override_nothing
     let classes: Vec<&str> = gd.planet_classes.iter().map(|c| c.key.as_str()).collect();
     assert_eq!(classes, ["pc_ice", "pc_rock"]);
     assert_eq!(gd.planet_lists.len(), 2);
-    assert!(gd.diagnostics.is_empty(), "{:?}", gd.diagnostics);
+    assert_eq!(common::reported(&gd), Vec::<&Diagnostic>::new());
 }
 
 #[test]
@@ -274,7 +275,7 @@ pc_b_star = {
         },
         "the star is drawn from the list, not stood in by the fallback"
     );
-    assert!(gd.diagnostics.is_empty(), "{:?}", gd.diagnostics);
+    assert_eq!(common::reported(&gd), Vec::<&Diagnostic>::new());
 }
 
 #[test]

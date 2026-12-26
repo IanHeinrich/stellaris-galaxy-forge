@@ -12,7 +12,7 @@ import { useEntityStore } from "../../../../store/entityStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry, type InspectorTab } from "../../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
-import { name } from "../../../../test/builders";
+import { empireSpecies } from "../../../../test/builders";
 import { shown } from "../../../../test/elements";
 import { openWith } from "../../../../test/session";
 import { drawnBy, drawnField } from "../../../../test/drawn";
@@ -117,7 +117,7 @@ beforeEach(() => {
 describe("an empire's Overview", () => {
   it("lists the species of its pops", async () => {
     await openSaveWith(EMPIRE);
-    const korinth = { id: 5, name: name("SPEC_Korinth"), pops: 30, founder: true };
+    const korinth = empireSpecies({ pops: 30 });
     useEntityStore.setState({ empireSpecies: new Map([[EMPIRE.id, [korinth]]]) });
     expect(shown(page("overview"))).toContain("Species · 1 Korinth Founder species 30 pops");
   });

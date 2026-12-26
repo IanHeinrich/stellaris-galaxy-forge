@@ -956,6 +956,11 @@ impl At {
             Condition::Any(items) => {
                 Condition::Any(items.into_iter().map(|c| self.resolved(c)).collect())
             }
+            Condition::If { limit, then, other } => Condition::If {
+                limit: Box::new(self.resolved(*limit)),
+                then: Box::new(self.resolved(*then)),
+                other: Box::new(self.resolved(*other)),
+            },
             other => other,
         }
     }
@@ -1079,6 +1084,11 @@ fn leaf_keys(condition: &Condition, out: &mut Vec<String>) {
             items.iter().for_each(|item| leaf_keys(item, out));
         }
         Condition::Not(inner) => leaf_keys(inner, out),
+        Condition::If { limit, then, other } => {
+            [limit, then, other]
+                .iter()
+                .for_each(|part| leaf_keys(part, out));
+        }
         Condition::Always(_) => {}
         leaf => {
             let key = leaf.key().to_owned();

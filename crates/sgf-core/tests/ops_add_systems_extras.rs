@@ -132,6 +132,7 @@ fn the_extras_name_the_ids_the_new_bodies_take() {
             body: bodies[5],
             site_type: "site_lost_moments".to_owned(),
             difficulty: 1,
+            days: None,
         },
         Op::AddAnomaly {
             body: seconds[0],

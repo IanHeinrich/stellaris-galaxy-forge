@@ -14,6 +14,7 @@ import type { PlanetClassView } from "../generated/PlanetClassView";
 import type { ScenarioOwners } from "../generated/ScenarioOwners";
 import type { SpecialSystem } from "../generated/SpecialSystem";
 import type { StarClassView } from "../generated/StarClassView";
+import type { MegastructureView } from "../generated/MegastructureView";
 import type { ShipSizeView } from "../generated/ShipSizeView";
 import type { StarbaseLevelView } from "../generated/StarbaseLevelView";
 import type { SystemDetails } from "../generated/SystemDetails";
@@ -111,6 +112,7 @@ export interface RenderContext {
   readonly starbaseLevels: ReadonlyMap<string, StarbaseLevelView>;
   /** Ship size → its map icon, for the icon a guardian shows. */
   readonly shipSizes: ReadonlyMap<string, ShipSizeView>;
+  readonly megastructureTypes: ReadonlyMap<string, MegastructureView>;
   /** Bypass kind → what `common/bypass` says about it, for the frame a bypass badge wears. */
   readonly bypassKinds: ReadonlyMap<string, BypassView>;
   readonly countryTypes: CountryTypes;
@@ -171,6 +173,7 @@ export const sameContext = sameFields<RenderContext>({
   planetClasses: true,
   starbaseLevels: true,
   shipSizes: true,
+  megastructureTypes: true,
   bypassKinds: true,
   countryTypes: true,
   special: true,
@@ -280,6 +283,7 @@ export const EMPTY_CONTEXT: RenderContext = Object.freeze({
   planetClasses: new Map<string, PlanetClassView>(),
   starbaseLevels: new Map<string, StarbaseLevelView>(),
   shipSizes: new Map<string, ShipSizeView>(),
+  megastructureTypes: new Map<string, MegastructureView>(),
   bypassKinds: new Map<string, BypassView>(),
   countryTypes: new Map<string, CountryTypeView>(),
   special: new Map<number, SpecialSystem>(),
@@ -354,6 +358,7 @@ export function renderContext(): RenderContext {
     planetClasses: data.planetClasses,
     starbaseLevels: data.starbaseLevels,
     shipSizes: data.shipSizes,
+    megastructureTypes: data.megastructureTypes,
     bypassKinds: data.bypasses,
     countryTypes: data.countryTypes,
     special: shown.special,
