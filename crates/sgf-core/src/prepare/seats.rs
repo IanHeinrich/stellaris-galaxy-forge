@@ -6,9 +6,10 @@ use std::collections::{BTreeSet, HashMap};
 use super::plan::{KEPT_FROM_SEATS, Plan, Stream, in_row, nodes};
 use super::{PlainDraw, PrepareChoice, PrepareError, PrepareRow, RANDOM_START_DISTANCE};
 use super::{initializer, plain_system};
+use crate::format::scenario::ScenarioProfile;
 use crate::format::scenario::fe_zone;
 use crate::format::scenario::header_counts::{SeatCounts, is_seat};
-use crate::format::scenario::{ScenarioProfile, is_seat_initializer};
+use crate::format::scenario::home::is_seat_initializer;
 use crate::ops::Op;
 use crate::projections::galaxy::{GalaxyGraph, PaintSpawnKind, SpawnScript, SystemNode};
 use crate::rng::unit;
@@ -277,20 +278,11 @@ pub(super) fn seat_counts_after(graph: &GalaxyGraph, ops: &[Op]) -> SeatCounts {
             _ => {}
         }
     }
-    let mut seats: u32 = 0;
-    let mut held = Vec::new();
-    for system in graph.systems.values() {
+    SeatCounts::among(graph.systems.values().map(|system| {
         let script = scripts.get(&system.id).unwrap_or(&system.spawn_script);
-        let weight = weights
-            .get(&system.id)
-            .copied()
-            .unwrap_or(system.spawn_weight);
-        if script.is_some() || weight.is_some_and(|w| w > 0.0) {
-            seats += 1;
-            held.extend(script.as_ref());
-        }
-    }
-    SeatCounts::from_scripts(seats, held)
+        let weight = weights.get(&system.id).copied();
+        (script.as_ref(), weight.unwrap_or(system.spawn_weight))
+    }))
 }
 
 /// The initializer a new random seat `system` gets: one of the dialect's generic starts,

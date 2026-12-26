@@ -9,6 +9,7 @@ pub mod edit;
 pub mod examples;
 pub mod export;
 pub mod fixture;
+pub mod gone;
 pub mod leftovers;
 pub mod line_diff;
 pub mod paint;

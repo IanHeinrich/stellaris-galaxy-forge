@@ -2,7 +2,7 @@
 //! what linking systems to a zone writes and takes away, the odd states the flag op
 //! reaches and the refusals.
 
-use sgf_core::format::scenario::fe_link::{self, FeLinkFlags};
+use sgf_core::format::scenario::{FeLinkFlags, fe_link};
 use sgf_core::ops::{Op, OpError};
 use sgf_core::validate::{Issue, IssueCode};
 
@@ -177,10 +177,11 @@ fn a_link_needs_a_zone_anchor_other_systems_that_exist_and_ids_the_mod_reads() {
     let mut session = PAINTED.open();
     let cases: Vec<Refused<Op>> = vec![
         (set_links(10, &[3]), |e| {
-            matches!(e, OpError::FeLinkNoZone(10))
+            e.message() == "There's no fallen empire zone at Void #10 to link."
         }),
         (set_links(9, &[3, 9]), |e| {
-            matches!(e, OpError::FeLinkSelf(9))
+            e.message()
+                == "The fallen empire zone at Old Seat #9 can't be linked to Old Seat #9 itself."
         }),
         (set_links(9, &[99]), |e| {
             matches!(e, OpError::UnknownSystem(99))
@@ -197,10 +198,16 @@ fn a_link_needs_a_zone_anchor_other_systems_that_exist_and_ids_the_mod_reads() {
             |e| matches!(e, OpError::DuplicateSystem(3)),
         ),
         (set_flags(vec![(9, link(true, Some(100), &[]))]), |e| {
-            matches!(e, OpError::FeLinkIdOutOfRange(100, 100))
+            {
+                e.message()
+                    == "Fallen empire connection id 100 is too high. The mod reads ids below 100."
+            }
         }),
         (set_flags(vec![(3, link(false, None, &[0, 200]))]), |e| {
-            matches!(e, OpError::FeLinkIdOutOfRange(200, 100))
+            {
+                e.message()
+                    == "Fallen empire connection id 200 is too high. The mod reads ids below 100."
+            }
         }),
     ];
     for (op, expected) in cases {
@@ -213,7 +220,7 @@ fn a_link_needs_a_zone_anchor_other_systems_that_exist_and_ids_the_mod_reads() {
             .apply(set_links(10, &[3]))
             .expect_err("no zone")
             .to_string(),
-        "system 10 anchors no fallen empire zone"
+        "There's no fallen empire zone at Void #10 to link."
     );
     assert!(!session.is_dirty());
 
@@ -236,10 +243,9 @@ fn a_link_needs_a_zone_anchor_other_systems_that_exist_and_ids_the_mod_reads() {
     let error = all_taken
         .apply(set_links(100, &[0]))
         .expect_err("no id left");
-    assert!(matches!(error, OpError::FeLinkIdsExhausted), "{error}");
     assert_eq!(
         error.to_string(),
-        "every fallen empire connection id is taken"
+        "Every fallen empire connection id is taken. Remove a connection to make another."
     );
 }
 

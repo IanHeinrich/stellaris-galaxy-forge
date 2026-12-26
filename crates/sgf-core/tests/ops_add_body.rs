@@ -239,31 +239,31 @@ fn adds_and_removals_are_refused() {
     let refusals = [
         (
             add(99_999, body("pc_desert", 12), 50.0, 0.0),
-            "system 99999 does not exist",
+            "System #99999 doesn't exist.",
         ),
         (
             add(408, moon("pc_barren", 5, 134), 20.0, 0.0),
-            "Meissa #134 is a star: a moon needs a planet to orbit",
+            "Can't add a moon to Meissa #134, because it's a star. A moon needs a planet to orbit.",
         ),
         (
             add(169, moon("pc_barren", 5, 3), 10.0, 0.0),
-            "planet #3 is a moon, and a moon cannot have moons",
+            "Can't add a moon to planet #3, because it's a moon itself.",
         ),
         (
             add(408, moon("pc_barren", 5, 2), 10.0, 0.0),
-            "planet 2 is not a body of system 408",
+            "Planet #2 isn't in system #408.",
         ),
         (
             add(216, moon("pc_barren", 5, 29), 10.0, 0.0),
-            "an asteroid cannot have moons",
+            "There can't be moons round an asteroid.",
         ),
         (
             add(408, body("pc_desert", 0), 50.0, 0.0),
-            "a planet size may not be zero",
+            "A planet's size can't be zero.",
         ),
         (
             add(408, body("", 10), 50.0, 0.0),
-            "empty text for: a planet class",
+            "Nothing was entered for a planet class.",
         ),
         (
             add(
@@ -275,11 +275,11 @@ fn adds_and_removals_are_refused() {
                 15.0,
                 0.0,
             ),
-            "a moon cannot have a ring",
+            "Can't give a moon a ring.",
         ),
         (
             add(408, body("pc_desert", 10), 0.0, 0.0),
-            "radius 0 is invalid: a body's orbit must be greater than zero",
+            "Use a number above 0 for a body's orbit.",
         ),
         (
             add(
@@ -291,7 +291,7 @@ fn adds_and_removals_are_refused() {
                 50.0,
                 0.0,
             ),
-            "\"harvested_resources_mining\" is listed twice as a modifier",
+            "Can't use \"harvested_resources_mining\" twice as a modifier.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
@@ -304,9 +304,9 @@ fn adds_and_removals_are_refused() {
     let error = session
         .apply(Op::DeleteBody { body: id })
         .expect_err("it has a moon");
-    assert!(
-        matches!(error, OpError::BodyHasMoons(p) if p == id),
-        "{error}"
+    assert_eq!(
+        error.message(),
+        "Can't delete Meissa V #16777273 yet, because it has moons. Delete its moons first."
     );
 }
 

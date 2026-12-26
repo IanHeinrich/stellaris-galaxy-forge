@@ -25,7 +25,8 @@ use crate::format::save::read::bodies::frame_bodies;
 use crate::format::save::read::colony::colony_of;
 use crate::format::save::read::megastructures::{check_megastructures, check_planet};
 use crate::format::save::read::planet_entry::{
-    PlanetEntry, is_star, named_planet, named_planet_as, role, star_refused,
+    PlanetEntry, colony_kept, is_star, named_planet, named_planet_as, planet_kept, role,
+    star_refused,
 };
 use crate::format::save::read::table_rows::some_id;
 use crate::format::save::ring_world;
@@ -64,11 +65,7 @@ pub(crate) fn plan_remove_colony(
 ) -> Result<Message, OpError> {
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, planet)?;
     let teardown = Teardown::read(s, planet, system, &node, src)?;
-    let refuse = |reason: Message| OpError::ColonyKept {
-        body: planet,
-        reason,
-    };
-    check_planet(s, planet, refuse)?;
+    check_planet(s, planet, |reason| colony_kept(s, planet, reason))?;
     let colonies = std::slice::from_ref(&teardown);
     remove_colonies(plan, s, colonies, &[], (&[], &[]))?;
     let named = named_planet(s, planet)?;
@@ -172,7 +169,7 @@ impl Deletion {
         let sites = sites_on(s, &bodies)?;
         for &id in &bodies {
             let (node, src) = planet_entity(&s.doc, id)?;
-            let refuse = |reason: Message| OpError::PlanetKept { body: id, reason };
+            let refuse = |reason: Message| planet_kept(s, id, reason);
             let primary = frame.first().is_some_and(|primary| primary.id == id);
             if scope != Scope::System
                 && is_star(role(&s.doc, &node, src, primary, s.star_classes()))

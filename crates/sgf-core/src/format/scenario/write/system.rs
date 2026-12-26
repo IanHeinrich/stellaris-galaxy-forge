@@ -117,10 +117,14 @@ fn emit_system(
     let scenario = index(&s.doc);
     let id = id.unwrap_or_else(|| scenario.next_id());
     if id == NULL_ID {
-        return Err(OpError::NullSystemId(id));
+        return Err(OpError::refused(
+            Message::new("errors.op.null_system_id").arg("id", id.to_string()),
+        ));
     }
     if scenario.system(id).is_some() {
-        return Err(OpError::SystemExists(id));
+        return Err(OpError::refused(
+            Message::new("errors.op.system_exists").arg("system", id.to_string()),
+        ));
     }
     let initializer = match (initializer, spawn_script) {
         (None, Some(_)) => Some(paint::random_empire_start(id)),
@@ -159,7 +163,7 @@ fn emit_system(
     Ok(match spawn_script {
         Some(script) => Message::new("ops.as_spawn")
             .arg("edit", added)
-            .arg("seat", paint::label(script)),
+            .arg("seat", paint::script::label(script)),
         None => added,
     })
 }
@@ -169,13 +173,15 @@ fn check_fields(new: &SystemFields) -> Result<(), OpError> {
         return Err(OpError::NotFinite);
     }
     if new.spawn_weight.is_some() && new.spawn_script.is_some() {
-        return Err(OpError::WeightAndScript);
+        return Err(OpError::refused(Message::new(
+            "errors.op.weight_and_script",
+        )));
     }
     if let Some(weight) = new.spawn_weight {
         super::spawn::check_weight(weight)?;
     }
     if let Some(script) = new.spawn_script {
-        paint::check(script)?;
+        paint::script::check(script)?;
     }
     if let Some(name) = new.name {
         check_name(name)?;

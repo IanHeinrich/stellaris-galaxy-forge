@@ -218,7 +218,7 @@ fn a_construction_the_add_cannot_write_is_refused() {
                     "prosp_uni_mod",
                     None,
                 )),
-                "a orbital_arc_furnace_4 cannot be added there: planet 2 already has modifier prosp_uni_mod",
+                "Can't add orbital_arc_furnace_4 there, because Alari planet #2 already has the modifier prosp_uni_mod.",
             ),
             (
                 built(modifiers(
@@ -226,7 +226,7 @@ fn a_construction_the_add_cannot_write_is_refused() {
                     "shroud_seal_modifier",
                     Some(0),
                 )),
-                "a modifier cannot last 0 days, or longer than a save can hold: -1 keeps it for ever",
+                "A modifier can't last 0 days, or longer than a save can hold. Use -1 for one that never ends.",
             ),
             (
                 built(modifiers(
@@ -234,15 +234,15 @@ fn a_construction_the_add_cannot_write_is_refused() {
                     "dyson_swarm_3_mod",
                     None,
                 )),
-                "planet 584 is not a body of system 169",
+                "Planet #584 isn't in system #169.",
             ),
             (
                 unowned,
-                "a dyson_swarm_3 cannot be added there: variable dyson_swarm_counter needs an owner to count it",
+                "Can't add dyson_swarm_3 there, because variable dyson_swarm_counter needs an owner to count it.",
             ),
             (
                 built(twice),
-                "\"shroud_seal_modifier\" is listed twice as a modifier",
+                "Can't use \"shroud_seal_modifier\" twice as a modifier.",
             ),
         ],
     );

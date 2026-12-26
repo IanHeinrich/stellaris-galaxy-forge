@@ -29,11 +29,12 @@ use crate::format::save::alloc;
 use crate::format::save::galaxy::bypasses::natural_wormholes;
 use crate::format::save::read::asteroid_names::{self, Pool};
 use crate::format::save::read::initializer_counter::counted;
+use crate::format::save::read::planet_entry::label_planet;
 use crate::format::save::read_spec::bodies;
 use crate::format::save::write::bodies::orbital_lines::{remove_lines, renumber_lines};
 use crate::format::save::write::empires::visited;
 use crate::format::save::write::fleets::standing_fleets::{
-    move_fleet, present_fleets, renumber_build_orders,
+    label_fleet, move_fleet, present_fleets, renumber_build_orders,
 };
 use crate::format::save::write::map::added_contents::{self, Taken};
 use crate::format::save::write::map::footprint::Footprints;
@@ -46,7 +47,7 @@ use crate::format::save::{check_version, entity, system_statement};
 use crate::keys;
 use crate::message::MessageArg;
 use crate::message::{Message, MessageList};
-use crate::ops::rules::{each_once, named, systems, with_clauses};
+use crate::ops::rules::{each_once, named, refused_at, systems, with_clauses};
 use crate::ops::{AddedKind, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
@@ -129,6 +130,7 @@ pub(crate) fn check_added(s: &Session, id: u32) -> Result<(), OpError> {
         Err(OpError::NotAdded {
             kind: AddedKind::System,
             id,
+            name: named(&s.graph, id),
         })
     } else {
         Err(OpError::UnknownSystem(id))
@@ -142,10 +144,11 @@ pub(crate) fn check_own_bodies(s: &Session, id: u32) -> Result<(), OpError> {
         .into_iter()
         .find(|&planet| s.doc.added().get(EntityKind::Planet, planet).is_none());
     match held {
-        Some(planet) => Err(OpError::HoldsBody {
-            system: id,
-            body: planet,
-        }),
+        Some(planet) => Err(OpError::refused(
+            Message::new("errors.op.holds_body")
+                .arg("system", named(&s.graph, id))
+                .arg("body", label_planet(s, planet)),
+        )),
         None => Ok(()),
     }
 }
@@ -155,7 +158,7 @@ pub(crate) fn check_own_bodies(s: &Session, id: u32) -> Result<(), OpError> {
 pub(crate) fn check_outpost(s: &Session, id: u32) -> Result<(), OpError> {
     let first = s.graph.systems.get(&id).and_then(|s| s.first_starbase);
     match first.is_some_and(|starbase| s.graph.owners.stations.contains_key(&starbase)) {
-        true => Err(OpError::HoldsOutpost(named(&s.graph, id))),
+        true => Err(refused_at(&s.graph, "errors.op.holds_outpost", id)),
         false => Ok(()),
     }
 }
@@ -164,7 +167,11 @@ pub(crate) fn check_outpost(s: &Session, id: u32) -> Result<(), OpError> {
 /// in no system.
 fn check_own_fleets(s: &Session, id: u32) -> Result<(), OpError> {
     match present_fleets(s, id)?.first() {
-        Some(&fleet) => Err(OpError::HoldsFleet { system: id, fleet }),
+        Some(&fleet) => Err(OpError::refused(
+            Message::new("errors.op.holds_fleet")
+                .arg("system", named(&s.graph, id))
+                .arg("fleet", label_fleet(&s.doc, fleet)),
+        )),
         None => Ok(()),
     }
 }
@@ -175,7 +182,7 @@ fn check_wormholes<'a>(s: &Session, ids: impl Iterator<Item = &'a u32>) -> Resul
     let standing = natural_wormholes(&s.doc, &s.graph.systems)?;
     for &id in ids {
         if standing.iter().any(|wormhole| wormhole.system == id) {
-            return Err(OpError::HoldsWormhole(id));
+            return Err(refused_at(&s.graph, "errors.op.holds_wormhole", id));
         }
     }
     Ok(())

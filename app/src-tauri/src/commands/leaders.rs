@@ -156,6 +156,10 @@ pub async fn roll_new_leader<R: Runtime>(
     seed: u64,
 ) -> Result<Option<NewLeader>, SgfError> {
     let gd = game_data(&app, "errors.action.add_leader");
+    if let Ok(gd) = &gd {
+        let reading = Arc::clone(gd);
+        blocking(move || reading.read_recruits()).await?;
+    }
     with_open(app, move |session| {
         Ok(leader_roll::roll_new_leader(
             &*gd?, session, id, &class, seed,

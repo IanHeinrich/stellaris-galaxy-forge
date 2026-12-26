@@ -9,26 +9,21 @@ use crate::cst::Node;
 use crate::document::scan_inner;
 use crate::emit::megastructure::MEGASTRUCTURE_OWNER;
 use crate::emit::system::{NATURAL_WORMHOLE_OWNER, PLANET_HOLDER};
-use crate::entity::address;
-use crate::entity::views::EntityKind;
 use crate::format::save::galaxy::fleets::IDLE;
 use crate::projections::galaxy::ProjectionError;
 use crate::projections::read;
 use crate::scan::{self, Entity, Index, Value};
+use crate::validate::links;
 use crate::{NULL_ID, keys};
 
 /// `carrier.type` of a colony on a planet.
 const PLANET_CARRIER: &str = "planet";
 
-/// A table a finding names an entry of.
+/// What a finding names one of.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Kind {
-    Entity(EntityKind),
-    Bypass,
-    AmbientObject,
-    OrbitalLine,
-    Leader,
-    Army,
+    /// A row of a table.
+    Row(links::Table),
     /// A top-level `nebula` section, by its place among them.
     Nebula,
     /// A `clusters` entry, by its place in the block.
@@ -36,33 +31,27 @@ pub(super) enum Kind {
 }
 
 impl Kind {
-    pub(super) const SYSTEM: Self = Self::Entity(EntityKind::System);
-    pub(super) const PLANET: Self = Self::Entity(EntityKind::Planet);
-    pub(super) const DEPOSIT: Self = Self::Entity(EntityKind::Deposit);
-    pub(super) const FLEET: Self = Self::Entity(EntityKind::Fleet);
-    pub(super) const SHIP: Self = Self::Entity(EntityKind::Ship);
-    pub(super) const STARBASE: Self = Self::Entity(EntityKind::Starbase);
-    pub(super) const COLONY: Self = Self::Entity(EntityKind::Colony);
-    pub(super) const MEGASTRUCTURE: Self = Self::Entity(EntityKind::Megastructure);
-    pub(super) const WORMHOLE: Self = Self::Entity(EntityKind::Wormhole);
-    pub(super) const SECTOR: Self = Self::Entity(EntityKind::Sector);
-    pub(super) const COUNTRY: Self = Self::Entity(EntityKind::Country);
+    pub(super) const SYSTEM: Self = Self::Row(links::Table::System);
+    pub(super) const PLANET: Self = Self::Row(links::Table::Planet);
+    pub(super) const DEPOSIT: Self = Self::Row(links::Table::Deposit);
+    pub(super) const FLEET: Self = Self::Row(links::Table::Fleet);
+    pub(super) const SHIP: Self = Self::Row(links::Table::Ship);
+    pub(super) const STARBASE: Self = Self::Row(links::Table::Starbase);
+    pub(super) const COLONY: Self = Self::Row(links::Table::Colony);
+    pub(super) const MEGASTRUCTURE: Self = Self::Row(links::Table::Megastructure);
+    pub(super) const WORMHOLE: Self = Self::Row(links::Table::Wormhole);
+    pub(super) const SECTOR: Self = Self::Row(links::Table::Sector);
+    pub(super) const COUNTRY: Self = Self::Row(links::Table::Country);
+    pub(super) const BYPASS: Self = Self::Row(links::Table::Bypass);
+    pub(super) const AMBIENT_OBJECT: Self = Self::Row(links::Table::AmbientObject);
+    pub(super) const ORBITAL_LINE: Self = Self::Row(links::Table::OrbitalLine);
+    pub(super) const LEADER: Self = Self::Row(links::Table::Leader);
+    pub(super) const ARMY: Self = Self::Row(links::Table::Army);
 
-    /// The table's path in the save: `planets.planet`, `fleet`.
+    /// Its path in the save: `planets.planet`, `fleet`.
     pub(super) fn path(self) -> String {
         match self {
-            Self::Entity(kind) => {
-                let table = address(kind);
-                match table.inner {
-                    Some(inner) => format!("{}.{inner}", table.section),
-                    None => table.section.to_owned(),
-                }
-            }
-            Self::Bypass => keys::BYPASSES.to_owned(),
-            Self::AmbientObject => keys::AMBIENT_OBJECT.to_owned(),
-            Self::OrbitalLine => keys::ORBITAL_LINE.to_owned(),
-            Self::Leader => keys::LEADERS.to_owned(),
-            Self::Army => keys::ARMY.to_owned(),
+            Self::Row(table) => table.path().replace('/', "."),
             Self::Nebula => keys::NEBULA.to_owned(),
             Self::Cluster => keys::CLUSTERS.to_owned(),
         }
@@ -354,12 +343,12 @@ impl Save {
             (Kind::DEPOSIT, &self.deposits.entries),
             (Kind::MEGASTRUCTURE, &self.megastructures.entries),
             (Kind::WORMHOLE, &self.wormholes.entries),
-            (Kind::AmbientObject, &self.ambient_objects.entries),
+            (Kind::AMBIENT_OBJECT, &self.ambient_objects.entries),
             (Kind::FLEET, &self.fleets.entries),
             (Kind::SHIP, &self.ships.entries),
             (Kind::STARBASE, &self.starbases.entries),
-            (Kind::Leader, &self.leaders.entries),
-            (Kind::Army, &self.armies.entries),
+            (Kind::LEADER, &self.leaders.entries),
+            (Kind::ARMY, &self.armies.entries),
             (Kind::COUNTRY, &self.countries.entries),
         ];
         if let Some(colonies) = &self.colonies {
@@ -391,9 +380,9 @@ impl Save {
             }
             Kind::MEGASTRUCTURE => self.megastructures.get(id)?.origin,
             Kind::WORMHOLE => self.wormholes.get(id)?.origin,
-            Kind::AmbientObject => self.ambient_objects.get(id)?.origin,
+            Kind::AMBIENT_OBJECT => self.ambient_objects.get(id)?.origin,
             Kind::STARBASE => self.lister(|s| &s.starbases, id),
-            Kind::Bypass => self.lister(|s| &s.bypasses, id),
+            Kind::BYPASS => self.lister(|s| &s.bypasses, id),
             _ => None,
         };
         system.filter(|&s| self.systems.has(s))

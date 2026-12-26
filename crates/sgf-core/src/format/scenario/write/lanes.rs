@@ -11,7 +11,7 @@ use crate::format::scenario::index::LaneStmt;
 use crate::keys::scenario as keys;
 use crate::message::Message;
 use crate::ops::rules::lanes as lane_rules;
-use crate::ops::rules::{named, systems};
+use crate::ops::rules::{named, refused_between, systems};
 use crate::ops::{Emitted, LanePair, OpError, Plan, projected_lane};
 use crate::session::Session;
 use crate::views::DocumentKind;
@@ -204,7 +204,7 @@ fn erase_lanes(plan: &mut Plan, s: &Session, pairs: &[(u32, u32)]) -> Result<usi
     }
     if erased == 0 {
         let (a, b) = pairs[0];
-        return Err(OpError::NoSuchLane(a, b));
+        return Err(lane_rules::no_such_lane(&s.graph, a, b));
     }
     Ok(erased)
 }
@@ -223,7 +223,7 @@ pub(super) fn prevent_lane(
     b: u32,
 ) -> Result<Message, OpError> {
     if a == b {
-        return Err(OpError::SelfLane(a));
+        return Err(OpError::SelfLane(named(&s.graph, a)));
     }
     for id in [a, b] {
         if !s.graph.systems.contains_key(&id) {
@@ -231,10 +231,10 @@ pub(super) fn prevent_lane(
         }
     }
     if !prevented(s, a, b).is_empty() {
-        return Err(OpError::PreventExists(a, b));
+        return Err(refused_between(&s.graph, "errors.op.prevent_exists", a, b));
     }
     if projected_lane(&s.graph, a, b).is_some() {
-        return Err(OpError::PreventLinked(a, b));
+        return Err(refused_between(&s.graph, "errors.op.prevent_linked", a, b));
     }
     let scenario = index(&s.doc);
     let indent = lane_indent(&s.doc, scenario);
@@ -261,7 +261,7 @@ pub(super) fn unprevent_lane(
 ) -> Result<Message, OpError> {
     let statements = prevented(s, a, b);
     if statements.is_empty() {
-        return Err(OpError::NotPrevented(a, b));
+        return Err(refused_between(&s.graph, "errors.op.not_prevented", a, b));
     }
     for stmt in &statements {
         erase(plan, &s.doc, stmt)?;

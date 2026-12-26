@@ -16,6 +16,7 @@ use image::RgbaImage;
 use tempfile::TempDir;
 
 use sgf_core::document::Document;
+use sgf_core::message::Message;
 use sgf_core::ops::Op;
 use sgf_core::overlay::Anchor;
 use sgf_core::session::Session;
@@ -487,4 +488,26 @@ pub fn written(session: &Session) -> String {
         }
     }
     out
+}
+
+/// `ops` in one batch, filled in together, write to the save `open` gives what they write when
+/// each is filled in and applied by itself.
+pub fn assert_batch_as_alone(gd: &GameData, open: impl Fn() -> Session, ops: &[Op]) {
+    let complete = |session: &Session, op: Op| {
+        GameData::complete(Some(gd), session, op).unwrap_or_else(|e| panic!("{e}: {ops:?}"))
+    };
+    let (mut alone, mut together) = (open(), open());
+    for op in ops {
+        let op = complete(&alone, op.clone());
+        alone.apply(op).expect("apply");
+    }
+    let op = complete(
+        &together,
+        Op::Batch {
+            description: Message::text("a batch"),
+            ops: ops.to_vec(),
+        },
+    );
+    together.apply(op).expect("apply the batch");
+    assert!(written(&alone) == written(&together), "{ops:?}");
 }

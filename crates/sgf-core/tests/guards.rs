@@ -56,10 +56,8 @@ const KIND_SEAM: &[&str] = &[
 ];
 
 /// Today's kind checks, each with what replaces it.
-const KIND_OFFENDERS: &[(&str, &str)] = &[
-    ("crates/sgf-core/src/export/mod.rs", "a capability"),
-    ("crates/sgf-cli/src/commands/prepare.rs", "a capability"),
-];
+const KIND_OFFENDERS: &[(&str, &str)] =
+    &[("crates/sgf-cli/src/commands/prepare.rs", "a capability")];
 
 /// `source` up to its inline `#[cfg(test)] mod tests`, if it has one.
 fn production(source: &str) -> &str {

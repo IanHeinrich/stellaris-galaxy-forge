@@ -7,7 +7,7 @@
 use crate::NULL_ID;
 use crate::format::save::read::dates::today;
 use crate::format::save::read::megastructures::check_planet;
-use crate::format::save::read::planet_entry::PlanetEntry;
+use crate::format::save::read::planet_entry::{PlanetEntry, colony_kept};
 use crate::format::save::read::pre_ftl::colony_planets;
 use crate::format::save::read::table_rows::{live, some_id, some_ids};
 use crate::format::save::write::bodies::deposits;
@@ -20,7 +20,7 @@ use crate::format::save::write::place;
 use crate::format::save::write::teardown::{Teardown, remove_colonies};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, named_country};
+use crate::ops::rules::{Form, check_text, named_country, refused_of};
 use crate::ops::{OpError, Plan, PreFtlRemains, SavedTable, TombWorld};
 use crate::projections::read;
 use crate::session::Session;
@@ -43,7 +43,7 @@ pub(crate) fn plan_delete(
     let doc = &s.doc;
     let found = live(doc, SavedTable::Country, country)?.ok_or(OpError::UnknownCountry(country))?;
     if read::text(&found.node, keys::TYPE, found.src) != PRIMITIVE {
-        return Err(OpError::NotPreFtl(country));
+        return Err(refused_of(&s.graph, "errors.op.not_pre_ftl", country));
     }
     let owned = some_ids(&found.node, keys::OWNED_PLANETS, found.src);
     let capital = some_id(&found.node, keys::CAPITAL, found.src);
@@ -58,11 +58,7 @@ pub(crate) fn plan_delete(
     for &(_, planet) in &colonies {
         let PlanetEntry { node, src, system } = PlanetEntry::open(s, planet)?;
         let teardown = Teardown::read(s, planet, system, &node, src)?;
-        let refuse = |reason: Message| OpError::ColonyKept {
-            body: planet,
-            reason,
-        };
-        check_planet(s, planet, refuse)?;
+        check_planet(s, planet, |reason| colony_kept(s, planet, reason))?;
         teardowns.push(teardown);
     }
     let rings: Vec<u32> = teardowns.iter().filter_map(|t| Some(t.ring?.1)).collect();

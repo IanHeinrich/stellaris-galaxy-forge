@@ -305,22 +305,22 @@ fn an_add_refuses_what_a_scenarios_ruin_cannot_carry() {
 #[test]
 fn a_ruin_the_editor_does_not_write_is_neither_moved_nor_removed() {
     let owned = ruin(1, 1);
-    for op in [
-        Op::MoveMegastructure {
-            megastructure: owned,
-            at: MegastructurePlace::Body { body: STAR_BODY },
-            marks: Default::default(),
-        },
-        Op::RemoveMegastructure {
-            megastructure: owned,
-        },
-    ] {
-        let error = refusal(op.clone());
-        assert!(
-            matches!(error, OpError::MegastructureKept { .. }),
-            "{op:?}: {error}"
-        );
-    }
+    let moved = refusal(Op::MoveMegastructure {
+        megastructure: owned,
+        at: MegastructurePlace::Body { body: STAR_BODY },
+        marks: Default::default(),
+    });
+    assert_eq!(
+        moved.message(),
+        "Can't move Dyson sphere ruined #1476395073, because the scenario writes it in a way the editor can't change."
+    );
+    let removed = refusal(Op::RemoveMegastructure {
+        megastructure: owned,
+    });
+    assert_eq!(
+        removed.message(),
+        "Can't delete Dyson sphere ruined #1476395073, because the scenario writes it in a way the editor can't change."
+    );
 }
 
 #[test]
@@ -331,9 +331,9 @@ fn a_move_refuses_what_does_not_fit() {
         at: MegastructurePlace::Body { body: STAR_BODY },
         marks: Default::default(),
     });
-    assert!(
-        matches!(error, OpError::MegastructureKept { .. }),
-        "{error}"
+    assert_eq!(
+        error.message(),
+        "Can't move Gateway ruined #1476395072, because a ruin at a point of its own goes to another point."
     );
     let same = refusal(Op::MoveMegastructure {
         megastructure: held,
@@ -532,9 +532,9 @@ fn a_statement_holding_a_comment_stays_as_written() {
         at: MegastructurePlace::Free { x: 0.0, y: 50.0 },
         marks: Default::default(),
     });
-    assert!(
-        matches!(moved, Err(OpError::MegastructureKept { .. })),
-        "{moved:?}"
+    assert_eq!(
+        moved.unwrap_err().message(),
+        "Can't move Gateway ruined #1476395072, because the scenario writes it in a way the editor can't change."
     );
     let moved = session.apply(Op::MoveAmbientObject {
         ambient_object: ambient_object(1, 0),

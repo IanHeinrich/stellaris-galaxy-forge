@@ -25,7 +25,8 @@ pub(crate) fn plan_set(
 ) -> Result<Message, OpError> {
     if !write(plan, s, country, flag)? {
         return Err(OpError::unchanged(
-            Message::new("errors.unchanged.empire_flag").arg("country", country.to_string()),
+            Message::new("errors.unchanged.empire_flag")
+                .arg("country", named_country(&s.graph, country)),
         ));
     }
     Ok(Message::new("ops.set_empire_flag").arg("empire", named_country(&s.graph, country)))

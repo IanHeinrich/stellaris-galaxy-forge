@@ -156,52 +156,52 @@ fn a_class_change_is_refused_for_stars_fixed_classes_and_colonies() {
     let refusals = [
         (
             set(99_999, "pc_barren", "pc_ocean"),
-            "planet 99999 does not exist",
+            "Planet #99999 doesn't exist.",
         ),
         (
             set(584, "pc_g_star", "pc_barren"),
-            "Xu Nur #584 is a star; its star type is changed on the star's page",
+            "Can't change the planet class of Xu Nur #584, because it's a star. Change its star type on the star's page.",
         ),
         (
             set(585, "pc_barren", "pc_g_star"),
-            "pc_g_star is a class no planet is changed to or from",
+            "No planet can be changed to or from pc_g_star.",
         ),
         (
             set(585, "pc_barren", "pc_ringworld_tech"),
-            "pc_ringworld_tech is a class no planet is changed to or from",
+            "No planet can be changed to or from pc_ringworld_tech.",
         ),
         (
             set(585, "pc_barren", "pc_habitat"),
-            "pc_barren can't become pc_habitat. A built world changes only to another of its \
-             shape.",
+            "Can't turn pc_barren into pc_habitat. A built world changes only to another of its shape.",
         ),
         (
             set(6268, "pc_habitat", "pc_barren"),
-            "pc_habitat can't become pc_barren. A built world changes only to another of its \
-             shape.",
+            "Can't turn pc_habitat into pc_barren. A built world changes only to another of its shape.",
         ),
         (
             set(2447, "pc_shattered_ring_habitable", "pc_habitat"),
-            "pc_shattered_ring_habitable can't become pc_habitat. A built world changes only to \
-             another of its shape.",
+            "Can't turn pc_shattered_ring_habitable into pc_habitat. A built world changes only to another of its shape.",
         ),
         (
             set(2, "pc_continental", "pc_barren"),
-            "planet 2 is a colony, and a colony cannot be changed to or from pc_barren",
+            "Can't change Alari planet #2 to or from pc_barren while it has a colony.",
         ),
         (
             set(2, "pc_continental", "pc_city"),
-            "planet 2 is a colony, and a colony cannot be changed to or from pc_city",
+            "Can't change Alari planet #2 to or from pc_city while it has a colony.",
         ),
         (
             set(585, "pc_desert", "pc_ocean"),
-            "planet 585 is pc_barren, not pc_desert",
+            "Can't change Xu Nur I #585 from pc_desert, because its class is pc_barren.",
         ),
         (
             set(585, "pc_barren", "pc_barren"),
-            "Xu Nur I #585 is already pc_barren",
+            "The class of Xu Nur I #585 is already pc_barren.",
         ),
-        (set(585, "pc_barren", ""), "empty text for: a planet class"),
+        (
+            set(585, "pc_barren", ""),
+            "Nothing was entered for a planet class.",
+        ),
     ];
     common::assert_refusals(&mut session, refusals);
 }
@@ -239,7 +239,7 @@ fn a_planet_with_a_megastructure_keeps_its_class() {
         .expect_err("a megastructure");
     assert_eq!(
         error.to_string(),
-        "planet 936 has a megastructure, so it keeps its class"
+        "Can't change the class of Sargas II #936 while it has a megastructure."
     );
     assert!(!session.doc().is_dirty());
 }
@@ -456,8 +456,11 @@ fn a_built_world_takes_the_model_it_is_given() {
 #[test]
 fn a_model_that_is_no_identifier_is_refused() {
     let refusals = [
-        ("", "empty text for: a planet model"),
-        ("a\"b", "\"a\\\"b\" cannot be written as a planet model"),
+        ("", "Nothing was entered for a planet model."),
+        (
+            "a\"b",
+            "Can't use \"a\\\"b\" as a planet model. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
+        ),
     ];
     common::assert_refusals(
         &mut open_4_5(),

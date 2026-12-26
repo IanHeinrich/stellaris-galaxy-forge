@@ -229,13 +229,16 @@ fn a_fleet_another_system_lists_changes_hands_there() {
 #[test]
 fn a_batch_with_a_refused_member_writes_nothing() {
     let refused = [
-        (hand(9999, 1), "system 9999 does not exist"),
-        (hand(718, 9999), "country 9999 does not exist"),
+        (hand(9999, 1), "System #9999 doesn't exist."),
+        (hand(718, 9999), "Country #9999 doesn't exist."),
         (
             leave(718),
-            "Roschon #718 can't be made unowned: it has a colony",
+            "Can't make Roschon #718 unowned while it has a colony.",
         ),
-        (hand(718, 3), "Roschon #718 is already empire #3's"),
+        (
+            hand(718, 3),
+            "No need to give Roschon #718 to empire #3, which already owns it.",
+        ),
     ];
     let mut session = warm(open());
     let graph = session.graph().clone();
@@ -261,7 +264,7 @@ fn a_batch_leaves_no_system_with_a_capital_arkship() {
             "\t\t\ttype=\"sarkship_capital\"\n",
         );
     });
-    let message = "Yillion #402 can't change hands: it holds an empire's capital";
+    let message = "Can't change the owner of Yillion #402, because it holds an empire's capital.";
     for ops in [[leave(67), leave(402)], [leave(402), leave(67)]] {
         assert_refusals(&mut session, [(batch(ops.into()), message)]);
     }

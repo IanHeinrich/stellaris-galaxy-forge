@@ -62,6 +62,36 @@ pub(crate) fn named_planet(s: &Session, id: u32) -> Result<Message, OpError> {
     )
 }
 
+/// What a refusal calls body `id`: [`named_planet`], or the id alone when the save cannot say
+/// what it is.
+pub(crate) fn label_planet(s: &Session, id: u32) -> Message {
+    named_planet(s, id)
+        .unwrap_or_else(|_| Message::new("core.entity_hash.planet").arg("id", id.to_string()))
+}
+
+/// The refusal to delete body `id`, for `reason`.
+pub(crate) fn planet_kept(s: &Session, id: u32, reason: Message) -> OpError {
+    OpError::PlanetKept {
+        body: id,
+        name: label_planet(s, id),
+        reason,
+    }
+}
+
+/// The refusal to remove the colony on body `id`, for `reason`.
+pub(crate) fn colony_kept(s: &Session, id: u32, reason: Message) -> OpError {
+    OpError::ColonyKept {
+        body: id,
+        name: label_planet(s, id),
+        reason,
+    }
+}
+
+/// The refusal `key` says about body `id`, named by [`label_planet`].
+pub(crate) fn refused_on(s: &Session, key: &'static str, id: u32) -> OpError {
+    OpError::refused(Message::new(key).arg("body", label_planet(s, id)))
+}
+
 /// What a description calls the body whose entity is `node`: [`named_body`] over its name.
 pub(crate) fn named_entity(node: &Node, src: &[u8], id: u32) -> Message {
     named_body(&read::name(node, src), id)
@@ -115,7 +145,9 @@ pub(crate) fn anomaly_on<'s>(node: &Node, src: &'s [u8]) -> Option<&'s str> {
 /// Refuse moving or copying ring world segment `body` on its own.
 pub(crate) fn check_segment_stays(node: &Node, src: &[u8], body: u32) -> Result<(), OpError> {
     if ring_world::is_segment(&read::text(node, keys::PLANET_CLASS, src)) {
-        return Err(OpError::RingSegment(body));
+        return Err(OpError::refused(
+            Message::new("errors.op.ring_segment").arg("body", named_entity(node, src, body)),
+        ));
     }
     Ok(())
 }

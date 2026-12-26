@@ -236,7 +236,7 @@ fn a_scenario_takes_no_built_system() {
         ),
     ] {
         let said = message(invoke(&w, command, args));
-        assert!(said.contains("binary or trinary"), "{command}: {said}");
+        assert!(said.contains("Binary and trinary"), "{command}: {said}");
     }
 }
 

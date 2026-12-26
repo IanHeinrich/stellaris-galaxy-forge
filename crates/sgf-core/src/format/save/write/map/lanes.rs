@@ -51,7 +51,10 @@ pub(crate) fn plan_add_many(
     let mut entries = Vec::with_capacity(to.len());
     for (i, &(other, bridge)) in to.iter().enumerate() {
         if to[..i].iter().any(|&(seen, _)| seen == other) {
-            return Err(OpError::LaneExists(from, other));
+            return Err(OpError::LaneExists(
+                named(&s.graph, from),
+                named(&s.graph, other),
+            ));
         }
         let length = rules::check_new_lane(&s.graph, from, other)?;
         entries.push((other, length, bridge));
@@ -69,7 +72,7 @@ pub(crate) fn plan_remove(
 ) -> Result<Message, OpError> {
     rules::decide_remove_pairs(&s.graph, &[(a, b)])?;
     if [a, b].iter().any(|id| !s.graph.systems.contains_key(id)) {
-        return Err(OpError::NoSuchLane(a, b));
+        return Err(rules::no_such_lane(&s.graph, a, b));
     }
     let mut removed = remove_entries(plan.edit(&s.doc, a)?, &[b])?;
     if b != a {
@@ -113,7 +116,7 @@ pub(crate) fn plan_normalise_length(
     b: u32,
 ) -> Result<Message, OpError> {
     if a == b {
-        return Err(OpError::SelfLane(a));
+        return Err(OpError::SelfLane(named(&s.graph, a)));
     }
     let sa = s.graph.systems.get(&a).ok_or(OpError::UnknownSystem(a))?;
     let sb = s.graph.systems.get(&b).ok_or(OpError::UnknownSystem(b))?;

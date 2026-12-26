@@ -9,6 +9,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::format::save::read::planet_entry::label_planet;
 use crate::format::save::write::megastructures::construction_deposits::{
     Written, find_deposits, swap_deposits, take_back_deposits,
 };
@@ -168,9 +169,8 @@ pub(crate) fn write_modifiers(
         {
             let held = match host {
                 ModifierHost::System => Message::new("errors.reason.system_has_modifier"),
-                ModifierHost::Body { body } => {
-                    Message::new("errors.reason.planet_has_modifier").arg("body", body.to_string())
-                }
+                ModifierHost::Body { body } => Message::new("errors.reason.planet_has_modifier")
+                    .arg("body", label_planet(s, body)),
             };
             return Err(megastructure_links::refuse(RefusedStructure::Type(
                 kind.to_owned(),

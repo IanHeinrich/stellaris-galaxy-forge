@@ -167,11 +167,9 @@ pub fn get_entity(
 /// planets, so there every id is [`EntityError::NotFound`].
 pub fn get_planet_page(doc: &Document, id: u32) -> Result<PlanetPage, EntityError> {
     let addr = EntityAddr::new(EntityKind::Planet, id);
-    let located = address::locate(doc, addr)?;
-    let current = doc.current(located.anchor)?;
-    let root = parse(doc, addr, current)?;
-    let statement = first_statement(addr, &root)?;
-    Ok(facts::planet::page(doc, id, statement, current))
+    read_entity(doc, addr, |node, src| {
+        facts::planet::page(doc, id, node, src)
+    })
 }
 
 /// What save country `id` has of each resource, in file order, read from its current bytes;
@@ -181,14 +179,7 @@ pub fn get_stored_resources(
     doc: &Document,
     id: u32,
 ) -> Result<Option<Vec<ResourceAmount>>, EntityError> {
-    let addr = EntityAddr::new(EntityKind::Country, id);
-    let located = address::locate(doc, addr)?;
-    let current = doc.current(located.anchor)?;
-    let root = parse(doc, addr, current)?;
-    Ok(stored_resources::read(
-        first_statement(addr, &root)?,
-        current,
-    ))
+    read_country(doc, id, stored_resources::read)
 }
 
 /// The living leaders save country `id` owns, read from their current bytes: the ruler, the
@@ -305,15 +296,9 @@ fn read_entity<T>(
 /// country without them, such as a space creature. A scenario holds no countries, so there
 /// every id is [`EntityError::NotFound`].
 pub fn get_government(doc: &Document, id: u32) -> Result<Option<EmpireGovernment>, EntityError> {
-    let addr = EntityAddr::new(EntityKind::Country, id);
-    let located = address::locate(doc, addr)?;
-    let current = doc.current(located.anchor)?;
-    let root = parse(doc, addr, current)?;
-    Ok(facts::government::of_country(
-        doc,
-        first_statement(addr, &root)?,
-        current,
-    ))
+    read_country(doc, id, |node, src| {
+        facts::government::of_country(doc, node, src)
+    })
 }
 
 /// What `leaders`, those [`get_leaders`] lists for country `id`, dress by beside what each says.

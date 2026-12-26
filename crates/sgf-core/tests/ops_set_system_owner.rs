@@ -523,16 +523,19 @@ fn a_handover_that_cannot_be_written_is_refused() {
     assert_refusals(
         &mut open(),
         [
-            (hand(9999, 1), "system 9999 does not exist"),
-            (hand(718, 9999), "country 9999 does not exist"),
-            (hand(718, 3), "Roschon #718 is already empire #3's"),
+            (hand(9999, 1), "System #9999 doesn't exist."),
+            (hand(718, 9999), "Country #9999 doesn't exist."),
+            (
+                hand(718, 3),
+                "No need to give Roschon #718 to empire #3, which already owns it.",
+            ),
         ],
     );
     assert_refusals(
         &mut common::open_3_4(),
         [(
             hand(0, 1),
-            "this edit needs a save from Stellaris 4.0 or later, not Cepheus v3.4.5",
+            "This edit needs a save from Stellaris 4.0 or later. This save is from Cepheus v3.4.5.",
         )],
     );
 }

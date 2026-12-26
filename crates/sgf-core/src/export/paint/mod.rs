@@ -20,9 +20,9 @@ use crate::export::{
 use crate::format::scenario::emit::ScenarioOptions;
 use crate::format::scenario::fe_zone::SET_STAR_FLAG;
 use crate::format::scenario::header_counts::{SeatCounts, is_seat};
+use crate::format::scenario::paint::script::{SEAT_MODULO, UNE_FLAG};
 use crate::format::scenario::paint::{
-    AUTOMATIC_INITIALIZER_FLAG, EMPIRE_CLUSTER, RL_BASIC, SEAT_MODULO, UNE_FLAG,
-    WORMHOLE_FLAG_PREFIX,
+    AUTOMATIC_INITIALIZER_FLAG, EMPIRE_CLUSTER, RL_BASIC, WORMHOLE_FLAG_PREFIX,
 };
 use crate::projections::galaxy::{BypassLink, Galaxy, GalaxyGraph, PaintSpawnKind, SpawnScript};
 use crate::search::NameResolver;
@@ -62,18 +62,11 @@ pub(super) fn decorate(
             _ => None,
         });
     let seats = SeatCounts::from_scripts(as_u32(spawns.len()), scripts);
-    let all_zones = as_u32(typed.len());
+    let zones = as_u32(typed.len());
     let clans = clan_count(&draft.systems);
     let counts = match &graph.setup {
-        Some(setup) => HeaderCounts::from_setup(
-            setup,
-            draft.systems.len(),
-            seats,
-            as_u32(typed.len()),
-            all_zones,
-            clans,
-        ),
-        None => HeaderCounts::sized(draft.systems.len(), seats, all_zones, clans),
+        Some(setup) => HeaderCounts::from_setup(setup, draft.systems.len(), seats, zones, clans),
+        None => HeaderCounts::sized(draft.systems.len(), seats, zones, clans),
     };
     draft.header = header(options, &counts.with_crisis(crises(graph)));
 }

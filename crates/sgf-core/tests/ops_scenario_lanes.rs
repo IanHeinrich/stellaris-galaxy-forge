@@ -1,7 +1,7 @@
 //! Lanes on the grammar fixture: the diff each op produces is snapshotted, and both
 //! ends of every pair are checked.
 
-use sgf_core::ops::{LanePair, Op, OpError};
+use sgf_core::ops::{LanePair, Op};
 
 use crate::common;
 use common::diff::snapshot;
@@ -30,7 +30,10 @@ fn add_lane_is_refused_when_the_pair_is_already_linked() {
             bridge: false,
         })
         .expect_err("1 and 16 are linked twice over");
-    assert!(matches!(error, OpError::LaneExists(1, 16)), "{error:?}");
+    assert_eq!(
+        error.message(),
+        "There's already a lane between Galactic Center #1 and system #16."
+    );
     assert!(!session.doc().is_dirty());
 }
 
@@ -71,7 +74,10 @@ fn remove_lane_pairs_is_refused_when_one_pair_is_not_linked() {
             lanes: vec![(1, 2), (9, 512)],
         })
         .expect_err("9 and 512 are not linked");
-    assert!(matches!(error, OpError::NoSuchLane(9, 512)), "{error:?}");
+    assert_eq!(
+        error.message(),
+        "There's no lane between Lonely #9 and Flagged #512."
+    );
     assert!(!session.doc().is_dirty());
 }
 

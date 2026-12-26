@@ -2,8 +2,9 @@
 //! seat name or random value, and a spawn weight that holds script this editor keeps
 //! byte for byte.
 
-use sgf_core::ops::{Op, OpError, ParseAt};
+use sgf_core::ops::Op;
 use sgf_core::projections::galaxy::PaintSpawnKind;
+use sgf_core::views::ErrorKind;
 
 use crate::common;
 use common::batch::{spawn_scripts, spawn_weights};
@@ -28,14 +29,15 @@ fn with_spawn_weight(spawn_weight: &str) -> String {
 
 fn bad_name(name: &str) -> String {
     format!(
-        "a reserved seat is named by a letter a to z or a Greek letter alpha to omega, not {name:?}"
+        "A reserved seat is named by a letter from a to z or a Greek letter from alpha to omega, not {name:?}."
     )
 }
 
 #[test]
 fn each_bad_seat_is_refused_and_nothing_is_written() {
-    let enabled_seat = "an enabled seat has no marker to make it the player's; choose a 1st Player, Sol or reserved seat";
-    let scripted = "system 1's spawn weight is script; change its spawn kind instead";
+    let enabled_seat =
+        "An enabled seat can't be the player's. Choose a 1st Player, Sol or reserved seat.";
+    let scripted = "Can't set the spawn weight of Beta #1 to a number, because a script sets it. Change its spawn kind instead.";
     let add = |spawn_weight, spawn_script| Op::AddSystem {
         system: None,
         x: 60.0,
@@ -70,7 +72,7 @@ fn each_bad_seat_is_refused_and_nothing_is_written() {
         ),
         (
             add(Some(1.0), script(PaintSpawnKind::Enabled, 5)),
-            "a system takes a spawn weight or a spawn script, not both".to_owned(),
+            "A system takes a spawn weight or a spawn script, not both.".to_owned(),
         ),
         (add(None, script(reserved("ab"), 0)), bad_name("ab")),
     ];
@@ -88,7 +90,7 @@ fn each_bad_seat_is_refused_and_nothing_is_written() {
     ] {
         refusals.push((
             set(10, script(kind, 37)),
-            "random value 37 is beyond the 10 a Paint a Galaxy seat is drawn from".to_owned(),
+            "Random value 37 is too high. A Paint a Galaxy seat takes one below 10.".to_owned(),
         ));
     }
     common::assert_refusals(
@@ -106,22 +108,11 @@ fn a_block_of_modifiers_is_neither_written_over_nor_cleared() {
     let mut session = GRAMMAR.open();
     for script in [script(PaintSpawnKind::Enabled, 2), None] {
         let error = session.apply(set(2, script)).expect_err("modifiers");
-        assert!(
-            matches!(
-                error,
-                OpError::Parse {
-                    at: ParseAt::System(2),
-                    ..
-                }
-            ),
-            "{error}"
+        assert_eq!(
+            error.message(),
+            "Can't change the spawn weight of Coruscant #2, because its script has modifiers that the app can't rewrite. Edit the block by hand."
         );
-        assert!(
-            error.to_string().contains(
-                "spawn_weight carries modifiers this editor does not rewrite; edit the block by hand"
-            ),
-            "{error}"
-        );
+        assert_eq!(error.kind(), ErrorKind::Format);
     }
     assert!(!session.is_dirty());
 }
@@ -133,7 +124,6 @@ fn a_block_of_modifiers_is_neither_written_over_nor_cleared() {
 /// alone would leave `add` and the modifier, a block no op puts back.
 #[test]
 fn a_scripted_seat_with_a_modifier_beside_it_is_neither_cleared_nor_written_over() {
-    let mut refused = Vec::new();
     for (spawn_weight, reads_as, rewrite) in [
         (
             "{ base = 0 add = value:painted_galaxy_spawn_weight|RANDOM_MODULO|10|RANDOM_VALUE|7| modifier = { factor = 0 has_country_flag = keep_out } }",
@@ -168,21 +158,14 @@ fn a_scripted_seat_with_a_modifier_beside_it_is_neither_cleared_nor_written_over
         ] {
             let name = op.name();
             let error = session.apply(op).expect_err(name);
-            assert!(
-                matches!(
-                    error,
-                    OpError::Parse {
-                        at: ParseAt::System(7),
-                        ..
-                    }
-                ),
-                "{spawn_weight}: {name}: {error}"
+            assert_eq!(
+                error.message(),
+                "Can't change the spawn weight of system #7, because its script has modifiers that the app can't rewrite. Edit the block by hand.",
+                "{spawn_weight}: {name}"
             );
-            refused.push(error.to_string());
         }
         assert_eq!(common::current(&session), text.as_bytes(), "{spawn_weight}");
     }
-    common::snapshot("clear_7_modifier_refused", &refused[0]);
 }
 
 /// A plain weight beside the marker's shape is not the player's seat: without the
@@ -194,15 +177,9 @@ fn a_plain_weight_with_the_markers_shape_is_still_a_block_of_modifiers() {
     assert_eq!(session.graph().systems[&7].spawn_script, None);
     assert_eq!(session.graph().systems[&7].spawn_weight, Some(10.0));
     let error = session.apply(set(7, player(7))).expect_err("seat");
-    assert!(
-        matches!(
-            error,
-            OpError::Parse {
-                at: ParseAt::System(7),
-                ..
-            }
-        ),
-        "{error}"
+    assert_eq!(
+        error.message(),
+        "Can't change the spawn weight of system #7, because its script has modifiers that the app can't rewrite. Edit the block by hand."
     );
     assert_eq!(common::current(&session), text.as_bytes());
 

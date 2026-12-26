@@ -309,15 +309,18 @@ fn what_cannot_be_written_is_refused() {
     assert_refusals(
         &mut session,
         [
-            (leave(0), "Haftorang #0 already has no owner"),
-            (leave(9999), "system 9999 does not exist"),
+            (
+                leave(0),
+                "No need to make Haftorang #0 unowned, because nobody owns it.",
+            ),
+            (leave(9999), "System #9999 doesn't exist."),
             (
                 hand(0, 1),
-                "empire #1 can't be given Haftorang #0: it has no design to build an outpost from",
+                "Can't give Haftorang #0 to empire #1, because the empire has no design to build an outpost from.",
             ),
             (
                 leave(196),
-                "Jor Mon Dir #196 can't be made unowned: it has a colony",
+                "Can't make Jor Mon Dir #196 unowned while it has a colony.",
             ),
         ],
     );
@@ -326,7 +329,7 @@ fn what_cannot_be_written_is_refused() {
         &mut session,
         [(
             leave(718),
-            "Roschon #718 can't be made unowned: it has a colony",
+            "Can't make Roschon #718 unowned while it has a colony.",
         )],
     );
 }
@@ -349,7 +352,7 @@ fn a_system_with_an_occupied_colony_is_kept() {
         &mut session,
         [(
             leave(718),
-            "Roschon #718 can't be made unowned: it has a colony",
+            "Can't make Roschon #718 unowned while it has a colony.",
         )],
     );
 }
@@ -449,7 +452,7 @@ fn a_system_with_a_capital_arkship_is_not_left() {
         &mut session,
         [(
             leave(402),
-            "Yillion #402 can't change hands: it holds an empire's capital",
+            "Can't change the owner of Yillion #402, because it holds an empire's capital.",
         )],
     );
 }
@@ -536,7 +539,7 @@ fn an_added_system_with_an_outpost_is_neither_rolled_again_nor_removed() {
     let added = Op::AddSystemFromSpec { spec: spec.clone() };
     session.apply(added).expect("add");
     consistent_step(&mut session, "an added system", hand(NEXT, OWNER));
-    let held = "Harbour #600 has an empire's outpost: make it unowned first";
+    let held = "Make Harbour #600 unowned first, because it has an empire's outpost.";
     let refused = || {
         let spec = spec.clone();
         [

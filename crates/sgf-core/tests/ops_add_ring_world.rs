@@ -232,11 +232,11 @@ fn what_an_add_refuses() {
         [
             (
                 add(LACHIUM, finished_ring()),
-                "a ring world cannot be added there: Ring Section #2445 of Lachium #203 is a segment of the ring world at orbit 45.01",
+                "Can't add a ring world there, because Ring Section #2445 of Lachium #203 is a segment of the ring world at orbit 45.01.",
             ),
             (
                 add(TUZHIK, finished_ring()),
-                "a ring world cannot be added there: Tuzhik #5 has 2 stars, and a ring world can only go round a single star",
+                "Can't add a ring world there, because Tuzhik #5 has 2 stars, and a ring world can only go round a single star.",
             ),
             (
                 Op::AddRingWorld {
@@ -244,24 +244,24 @@ fn what_an_add_refuses() {
                     owner: Some(99_999),
                     ring: finished_ring(),
                 },
-                "country 99999 does not exist",
+                "Country #99999 doesn't exist.",
             ),
             (
                 add(HABRAQ, empty),
-                "a ring world cannot be added there: it has no quadrants",
+                "Can't add a ring world there, because it has no quadrants.",
             ),
             (
                 add(HABRAQ, no_planets),
-                "a ring world cannot be added there: a quadrant with no planets",
+                "Can't add a ring world there, because one of its quadrants has no planets.",
             ),
-            (add(HABRAQ, sizeless), "a planet size may not be zero"),
+            (add(HABRAQ, sizeless), "A planet's size can't be zero."),
             (
                 add(HABRAQ, twice),
-                "\"ring_world_built\" is listed twice as a flag",
+                "Can't use \"ring_world_built\" twice as a flag.",
             ),
             (
                 add(999_999, finished_ring()),
-                "system 999999 does not exist",
+                "System #999999 doesn't exist.",
             ),
         ],
     );
@@ -272,7 +272,7 @@ fn what_an_add_refuses() {
         &mut session,
         [(
             chors_ring(None),
-            "a ring world cannot be added there: Ring Section #16777273 of Chors Compass #23 is a segment of the ring world at orbit 45.21",
+            "Can't add a ring world there, because Ring Section #16777273 of Chors Compass #23 is a segment of the ring world at orbit 45.21.",
         )],
     );
 }
@@ -296,7 +296,7 @@ fn clearing_a_planet_a_starbase_orbits_is_refused() {
         .expect_err("a starbase's planet");
     assert_eq!(
         refused.to_string(),
-        "a ring world cannot be added there: a starbase orbits planet 484, which clearing Plessis #298 would delete; add the ring with the planets left in place"
+        "Can't add a ring world there, because a starbase orbits Plessis III #484, and clearing Plessis #298 would delete it. Add the ring with the planets left in place."
     );
     let op = session
         .save("errors.doing.add_ring_world")
@@ -528,7 +528,7 @@ fn a_titanic_ring_beside_a_ring_the_file_holds() {
                 owner: None,
                 ring: titanic_ring(),
             },
-            "a ring world cannot be added there: Ring Section #16777273 of Lachium #203 is a segment of the ring world at orbit 90.43",
+            "Can't add a ring world there, because Ring Section #16777273 of Lachium #203 is a segment of the ring world at orbit 90.43.",
         )],
     );
     session.undo().expect("undo").expect("an op to undo");
@@ -603,15 +603,15 @@ fn what_a_segments_modifiers_refuse() {
         [
             (
                 with(&[Some(0)]),
-                "a modifier cannot last 0 days, or longer than a save can hold: -1 keeps it for ever",
+                "A modifier can't last 0 days, or longer than a save can hold. Use -1 for one that never ends.",
             ),
             (
                 with(&[Some(u32::MAX)]),
-                "a modifier cannot last 0 days, or longer than a save can hold: -1 keeps it for ever",
+                "A modifier can't last 0 days, or longer than a save can hold. Use -1 for one that never ends.",
             ),
             (
                 with(&[None, Some(360)]),
-                "\"giga_titanic_housing\" is listed twice as a modifier",
+                "Can't use \"giga_titanic_housing\" twice as a modifier.",
             ),
         ],
     );

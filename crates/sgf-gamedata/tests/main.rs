@@ -4,6 +4,7 @@ mod common;
 
 mod ambient_objects;
 mod anomaly_choices;
+mod batches;
 mod belt_kinds;
 mod condition_branches;
 mod converted_layouts;

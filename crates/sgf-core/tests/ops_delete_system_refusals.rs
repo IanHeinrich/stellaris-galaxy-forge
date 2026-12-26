@@ -48,14 +48,14 @@ fn edited_where(anchors: &[&str], from: &str, to: &str) -> sgf_core::session::Se
 /// megastructure refuses.
 #[test]
 fn what_is_refused() {
-    let capital = "system 459 cannot be deleted: it holds an empire's capital";
-    let fallen = "system 196 cannot be deleted: it holds an empire's capital";
+    let capital = "Can't delete Korinth system #459, because it holds an empire's capital.";
+    let fallen = "Can't delete Jor Mon Dir #196, because it holds an empire's capital.";
     assert_refusals(
         &mut open_4_6(),
         [
             (delete(459), capital),
             (delete(196), fallen),
-            (delete(NEXT), "system 600 does not exist"),
+            (delete(NEXT), "System #600 doesn't exist."),
         ],
     );
 
@@ -67,14 +67,14 @@ fn what_is_refused() {
             at: None,
         })
         .expect("add a pair");
-    let added = "system 516 cannot be deleted: it has a wormhole added since the file was opened, so remove the wormhole first";
+    let added = "Can't delete Occidan #516, because it has a wormhole added since the file was opened. Remove the wormhole first.";
     assert_refusals(&mut paired, [(delete(OCCIDAN), added)]);
 
     let mut built = open_4_6();
     built
         .apply(on_body(OCCIDAN, "think_tank_3", 5440))
         .expect("add a megastructure");
-    let added = "system 516 cannot be deleted: it has a megastructure added since the file was opened, so remove it first";
+    let added = "Can't delete Occidan #516, because it has a megastructure added since the file was opened. Remove it first.";
     assert_refusals(&mut built, [(delete(OCCIDAN), added)]);
 }
 
@@ -82,7 +82,7 @@ fn what_is_refused() {
 /// lists its starbase or only its station's fleet stands there.
 #[test]
 fn a_capital_arkship_is_refused() {
-    let message = "system 478 cannot be deleted: it holds an empire's capital";
+    let message = "Can't delete Zowod #478, because it holds an empire's capital.";
     let mut listed = open_4_6_edited(|text| {
         insert_after(
             text,
@@ -119,7 +119,7 @@ fn an_empires_starting_system_is_refused() {
         "\t\tstarting_system=349\n",
         "\t\tstarting_system=516\n",
     );
-    let message = "system 516 cannot be deleted: it is an empire's starting system, and that hasn't been tested in game";
+    let message = "Can't delete Occidan #516, because it is an empire's starting system, and that hasn't been tested in game.";
     assert_refusals(&mut session, [(delete(OCCIDAN), message)]);
 }
 
@@ -268,11 +268,13 @@ fn what_the_sample_accepts() {
     for &id in &session.graph().order {
         let why = session.check_op(&delete(id)).map(|message| {
             let message = message.to_string();
-            let why = message
-                .strip_prefix(&format!("system {id} cannot be deleted: "))
+            let (system, why) = message
+                .split_once(&format!(" #{id}, because "))
                 .unwrap_or_else(|| panic!("{message}"));
-            why.strip_suffix(", and that hasn't been tested in game")
-                .unwrap_or(why)
+            assert!(system.starts_with("Can't delete "), "{message}");
+            why.strip_suffix(", and that hasn't been tested in game.")
+                .or_else(|| why.strip_suffix('.'))
+                .unwrap_or_else(|| panic!("{message}"))
                 .to_owned()
         });
         *counts.entry(why.unwrap_or_default()).or_default() += 1;
@@ -291,9 +293,11 @@ fn what_the_sample_accepts() {
 fn a_save_before_4_6_refuses_the_deletion() {
     let mut session = open_4_5();
     assert!(!Capabilities::of(session.doc()).delete_systems);
-    let message = "this edit needs a save from Stellaris 4.6 or later, not Cygnus v4.5.0";
+    let message =
+        "This edit needs a save from Stellaris 4.6 or later. This save is from Cygnus v4.5.0.";
     assert_refusals(&mut session, [(delete(0), message)]);
-    let message = "this edit needs a save from Stellaris 4.6 or later, not Cepheus v3.4.5";
+    let message =
+        "This edit needs a save from Stellaris 4.6 or later. This save is from Cepheus v3.4.5.";
     assert_refusals(&mut common::open_3_4(), [(delete(0), message)]);
     let with_version = |version: &str| {
         open_edited_sample(SAMPLE_4_6, |_, meta| {

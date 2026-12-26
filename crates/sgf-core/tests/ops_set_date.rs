@@ -562,14 +562,14 @@ fn the_date_it_has_and_a_move_that_makes_a_date_mean_never_are_refused() {
     assert_refusals(
         &mut open_4_6(),
         [
-            (set("2200.01.01"), "the date is already 2200.01.01"),
+            (set("2200.01.01"), "The date is already 2200.01.01."),
             (
                 set("0.01.01"),
-                "the date can't move to 0.01.01: a date in the save would become 0.01.01, which the game reads as never",
+                "Can't move the date to 0.01.01, because a date in the save would become 0.01.01, which the game reads as never.",
             ),
             (
                 set("2147483647.12.30"),
-                "the date can't move to 2147483647.12.30: a date in the save would pass the years the editor can write",
+                "Can't move the date to 2147483647.12.30, because a date in the save would pass the years the editor can write.",
             ),
         ],
     );

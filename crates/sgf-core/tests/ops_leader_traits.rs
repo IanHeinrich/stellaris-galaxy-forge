@@ -231,7 +231,7 @@ fn a_trait_that_cannot_be_written_or_taken_out_is_refused() {
             .apply(add_trait(SCIENTIST, ROAMER, &[]))
             .unwrap_err()
             .to_string(),
-        "leader 687865873 already has trait leader_trait_roamer"
+        "Can't add Roamer, because leader #687865873 already has it."
     );
 
     let mut session = open_3_4();

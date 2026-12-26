@@ -100,31 +100,31 @@ fn a_colony_moves_between_two_colonised_systems() {
 fn moves_are_refused() {
     let mut session = open_4_5();
     let refusals = [
-        (move_planet(99_999, 216), "planet 99999 does not exist"),
-        (move_planet(99, 99_999), "system 99999 does not exist"),
+        (move_planet(99_999, 216), "Planet #99999 doesn't exist."),
+        (move_planet(99, 99_999), "System #99999 doesn't exist."),
         (
             move_planet(99, 140),
-            "planet 99 is already a body of system 140",
+            "Can't move planet #99 to Tharbarite system #140, because it's already there.",
         ),
         (
             move_planet(86, 216),
-            "Trenacca #86 is a star: only a planet can move to another system",
+            "Can't move Trenacca #86 to another system, because it's a star. Only a planet can be moved.",
         ),
         (
             move_planet(807, 216),
-            "Scorom #807 is a star: only a planet can move to another system",
+            "Can't move Scorom #807 to another system, because it's a star. Only a planet can be moved.",
         ),
         (
             move_planet(936, 216),
-            "planet 936 has a megastructure, so it cannot be moved or copied",
+            "Can't move or copy Sargas II #936, because it has a megastructure.",
         ),
         (
             move_planet(619, 216),
-            "Tuzhik #619 is a star: only a planet can move to another system",
+            "Can't move Tuzhik #619 to another system, because it's a star. Only a planet can be moved.",
         ),
         (
             move_planet(1140, 216),
-            "Subspace Rupture 1 #1140 is a star: only a planet can move to another system",
+            "Can't move Subspace Rupture 1 #1140 to another system, because it's a star. Only a planet can be moved.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
@@ -150,10 +150,9 @@ fn an_occupied_planet_is_refused() {
         entity.replace("controller=16777226", "controller=11")
     });
     let error = session.apply(move_planet(402, 378)).expect_err("occupied");
-    assert!(matches!(error, OpError::PlanetOccupied { .. }), "{error:?}");
     assert_eq!(
         error.to_string(),
-        "planet 402 is owned by country 16777226 but controlled by country 11"
+        "Can't move Linkirk I #402 while it's occupied. It belongs to empire #16777226, but empire #11 controls it."
     );
 }
 
@@ -197,7 +196,7 @@ fn a_system_without_bodies_is_refused() {
     let error = session.apply(move_planet(99, 216)).expect_err("no bodies");
     assert_eq!(
         error.to_string(),
-        "system 216 lists no bodies, so a planet cannot join it"
+        "Can't put a planet in Kazam system #216, because the save lists nothing there."
     );
 }
 
@@ -216,7 +215,7 @@ fn an_added_system_holding_a_planet_from_the_save_is_not_removed() {
         let error = session.apply(op).expect_err("it holds 99");
         assert_eq!(
             error.to_string(),
-            "system 601 holds planet 99 from the save; move it out first"
+            "Move planet #99 out of Mura #601 first. It was in the save when you opened it, and an added system can only be removed or rerolled once nothing from the save is in it."
         );
     }
     assert_eq!(session.history().undo.len(), 2);
@@ -332,7 +331,7 @@ fn a_planet_goes_where_it_is_placed() {
 
     let mut session = open_4_5();
     let error = session.apply(place(0.0, 90.0)).expect_err("radius 0");
-    assert!(matches!(error, OpError::InvalidRadius { .. }), "{error:?}");
+    assert_eq!(error.message(), "Use a number above 0 for a body's orbit.");
     let error = session.apply(place(120.0, f64::NAN)).expect_err("no angle");
     assert!(matches!(error, OpError::NotFinite), "{error:?}");
 }

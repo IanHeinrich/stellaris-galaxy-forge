@@ -16,7 +16,7 @@ pub(super) fn set_pair(
     pair: Option<u32>,
 ) -> Result<Message, OpError> {
     if a == b {
-        return Err(OpError::WormholeSelf(a));
+        return Err(OpError::WormholeSelf(named(&s.graph, a)));
     }
     for id in [a, b] {
         if !s.graph.systems.contains_key(&id) {
@@ -29,7 +29,9 @@ pub(super) fn set_pair(
             .values()
             .any(|other| other.id != a && other.id != b && other.wormhole_pair == Some(n))
     {
-        return Err(OpError::WormholePairInUse(n));
+        return Err(OpError::refused(
+            Message::new("errors.op.wormhole_pair_in_use").arg("pair", n.to_string()),
+        ));
     }
     let description = match pair {
         Some(n) => Message::new("ops.joined_wormhole_pair").arg("pair", n.to_string()),

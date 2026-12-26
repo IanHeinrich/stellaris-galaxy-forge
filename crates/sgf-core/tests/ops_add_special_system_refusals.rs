@@ -33,12 +33,11 @@ fn a_layout_added_capped_and_uncapped_in_one_session_is_refused() {
             capped: false,
             ..at_spot(trappist(&at), spots[1], "Sgf_Uncapped")
         };
-        let refused = |error: &OpError| {
-            matches!(error, OpError::CappedMismatch { initializer, other, capped: true }
-                if initializer == "trappist_initializer" && *other == id)
-        };
+        let refused = format!(
+            "A system with the layout trappist_initializer has to be capped, because Trappist #{id} is."
+        );
         let error = session.apply(add(uncapped.clone())).expect_err("refused");
-        assert!(refused(&error), "{error:?}");
+        assert_eq!(error.message(), refused.as_str());
         assert_eq!(current(&session), written, "a refusal writes nothing");
 
         session
@@ -54,7 +53,7 @@ fn a_layout_added_capped_and_uncapped_in_one_session_is_refused() {
                 },
             })
             .expect_err("refused");
-        assert!(refused(&error), "{error:?}");
+        assert_eq!(error.message(), refused.as_str());
         assert_eq!(current(&session), written, "a refusal writes nothing");
 
         session
@@ -77,11 +76,14 @@ fn what_the_op_refuses_of_the_new_fields() {
     let cases: Vec<Case> = vec![
         (
             |s| s.star.name = Some("NAME_Star".to_owned()),
-            |e| matches!(e, OpError::FixedStarName),
+            |e| {
+                e.message()
+                    == "The star's body takes the star's name, so it can't have a fixed name."
+            },
         ),
         (
             |s| s.planets[1].name = Some("NAME_Rock".to_owned()),
-            |e| matches!(e, OpError::FixedNameNotAllowed(_)),
+            |e| e.message() == "Can't give an asteroid named from the pool a fixed name.",
         ),
         (
             |s| s.planets[0].name = Some(String::new()),

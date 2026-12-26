@@ -256,7 +256,7 @@ fn an_extra_on_a_missing_body_is_refused() {
         .expect_err("refused");
     assert_eq!(
         error.to_string(),
-        "Extras #601 has no moon 6 of planet 1 for what its layout plants there"
+        "There's no moon 6 of planet 1 in Extras #601 for what its layout puts there."
     );
     assert!(!session.doc().is_dirty());
 }

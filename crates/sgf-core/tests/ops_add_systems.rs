@@ -114,13 +114,13 @@ fn what_the_builder_refuses() {
     let system = open_4_5().system(held).expect("the held system").clone();
     let error = refused(specs(&[(system.x + 9.9, system.y)]), &[]);
     assert!(
-        matches!(error, OpError::TooClose { id, distance } if id == held && (distance - 9.9).abs() < 1e-9),
+        matches!(error, OpError::TooClose { id, distance, .. } if id == held && (distance - 9.9).abs() < 1e-9),
         "{error}"
     );
 
     let error = refused(specs(&[a, (a.0 - 9.9, a.1)]), &[]);
     assert!(
-        matches!(error, OpError::TooClose { id, distance } if id == SAMPLE_4_5.id && (distance - 9.9).abs() < 1e-9),
+        matches!(error, OpError::TooClose { id, name: None, distance } if id == SAMPLE_4_5.id && (distance - 9.9).abs() < 1e-9),
         "{error}"
     );
 

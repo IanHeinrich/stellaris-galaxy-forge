@@ -276,7 +276,7 @@ fn a_clusters_only_system_takes_its_list_with_it() {
 fn a_deleted_system_is_gone_for_the_next_edit() {
     let mut session = open_4_6();
     session.apply(delete(OCCIDAN)).expect("delete");
-    let gone = "system 516 does not exist";
+    let gone = "System #516 doesn't exist.";
     let lane = Op::AddLane {
         a: OCCIDAN,
         b: BESIDE,

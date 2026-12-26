@@ -237,47 +237,50 @@ fn a_modifier_round_trips_from_the_file_as_opened() {
 fn a_modifier_is_refused_for_a_star_an_unknown_planet_or_no_change() {
     let mut session = open_4_5();
     let refusals = [
-        (add(99_999, CANDIDATE, &[-1]), "planet 99999 does not exist"),
+        (
+            add(99_999, CANDIDATE, &[-1]),
+            "Planet #99999 doesn't exist.",
+        ),
         (
             add(584, CANDIDATE, &[-1]),
-            "Xu Nur #584 is its system's star, which takes no planet modifiers",
+            "Can't change the planet modifiers of Xu Nur #584, because it's a star.",
         ),
         (
             remove(584, CANDIDATE, None),
-            "Xu Nur #584 is its system's star, which takes no planet modifiers",
+            "Can't change the planet modifiers of Xu Nur #584, because it's a star.",
         ),
         (
             remove(585, CANDIDATE, None),
-            "planet 585 does not have terraforming_candidate",
+            "There's no modifier terraforming_candidate on Xu Nur I #585.",
         ),
         (
             remove(585, "mineral_poor", Some("pm_mineral_poor")),
-            "planet 585 does not have pm_mineral_poor",
+            "There's no modifier pm_mineral_poor on Xu Nur I #585.",
         ),
         (
             add(40, HARVESTED, &[-1]),
-            "planet 40 already has harvested_resources_mining",
+            "The modifier harvested_resources_mining is already on planet #40.",
         ),
         (
             add_feature(GAS_GIANT, MOONS, &[], PM_MOONS),
-            "planet 10 already has pm_extensive_moon_system",
+            "The modifier pm_extensive_moon_system is already on planet #10.",
         ),
-        (add(585, "", &[-1]), "empty text for: a modifier"),
+        (add(585, "", &[-1]), "Nothing was entered for a modifier."),
         (
             add(585, "two words", &[-1]),
-            "\"two words\" cannot be written as a modifier",
+            "Can't use \"two words\" as a modifier. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (
             add(585, CANDIDATE, &[0]),
-            "a modifier cannot last 0 days, or longer than a save can hold: -1 keeps it for ever",
+            "A modifier can't last 0 days, or longer than a save can hold. Use -1 for one that never ends.",
         ),
         (
             add(585, CANDIDATE, &[]),
-            "0 copies of a modifier: an op adds or restores 1 to 16",
+            "An edit takes 1 to 16 copies of a modifier, not 0.",
         ),
         (
             add(585, CANDIDATE, &[-1; 17]),
-            "17 copies of a modifier: an op adds or restores 1 to 16",
+            "An edit takes 1 to 16 copies of a modifier, not 17.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);
@@ -436,15 +439,15 @@ fn a_flag_is_refused_when_it_cannot_be_written() {
     let refusals = [
         (
             with_flags(add(585, CANDIDATE, &[-1]), &["two words"]),
-            "\"two words\" cannot be written as a planet flag",
+            "Can't use \"two words\" as a planet flag. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
         (
             with_flags(add(585, CANDIDATE, &[-1]), &[MARKER, MARKER]),
-            "\"candidate_marker\" is listed twice as a flag",
+            "Can't use \"candidate_marker\" twice as a flag.",
         ),
         (
             with_flags(remove(40, HARVESTED, None), &[""]),
-            "empty text for: a planet flag",
+            "Nothing was entered for a planet flag.",
         ),
     ];
     common::assert_refusals(&mut session, refusals);

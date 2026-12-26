@@ -240,17 +240,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         700,
         FIRST_DAY,
     ),
-    (
-        "crates/sgf-core/src/format/scenario/index.rs",
-        700,
-        FIRST_DAY,
-    ),
-    ("crates/sgf-core/src/format/scenario/mod.rs", 700, FIRST_DAY),
-    (
-        "crates/sgf-core/src/format/scenario/paint.rs",
-        600,
-        FIRST_DAY,
-    ),
     ("crates/sgf-core/src/keys.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/keys/paths.rs",
@@ -263,11 +252,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         "Edits the text of one entry, with its unit tests; what tells a statement's lines apart can move out.",
     ),
     (
-        "crates/sgf-core/src/ops/error.rs",
-        1100,
-        "One enum of refusals with their messages; variants that no caller handles differently are to be merged.",
-    ),
-    (
         "crates/sgf-core/src/ops/op.rs",
         1300,
         "One enum with a variant for each op and its docs.",
@@ -275,7 +259,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ("crates/sgf-core/src/overlay.rs", 600, FIRST_DAY),
     (
         "crates/sgf-core/src/validate/references/read.rs",
-        800,
+        700,
         "Reads what the reference rules need, table by table.",
     ),
     (
@@ -317,7 +301,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "crates/sgf-gamedata/src/generate/save.rs",
-        800,
+        700,
         "Rolls for a save; the types that say what to roll can move out.",
     ),
     (

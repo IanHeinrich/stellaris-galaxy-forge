@@ -176,8 +176,11 @@ describe("the megastructures the Add megastructure dialog lists", () => {
     expect(stage("alderson_disk_1")?.refused).toBe(
       "Galaxy Forge can't add this yet, because building it also creates other planets or sections.",
     );
-    const held = msg("errors.refusal.holds_megastructure", { planet: "planet 3", row: "1" });
-    expect(refusalSentence(held)).toBe("Planet 3 already has megastructure 1.");
+    const held = msg("errors.refusal.holds_megastructure", {
+      planet: "planet 3",
+      megastructure: "Gateway #1",
+    });
+    expect(refusalSentence(held)).toBe("Planet 3 already has Gateway #1.");
     showText("zh-Hans", new Map([["errors.megastructure.ring_world_binary", "双星系不行。"]]));
     expect(refusalSentence(msg("errors.megastructure.ring_world_binary"))).toBe("双星系不行。");
     showText(ENGLISH_TAG, null);

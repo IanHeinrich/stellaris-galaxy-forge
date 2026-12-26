@@ -29,11 +29,8 @@ pub fn body_marks<'k>(gd: &GameData, kinds: impl IntoIterator<Item = &'k str>) -
 /// the moved or deleted row's type and those of the rows on its body and its new body. A
 /// [`Op::SetMegastructureType`] that names no types gets them, the marks of its old and new type
 /// and of the rows on its body, and what each type leaves, as [`type_change`] fills them. Any
-/// other op, and every op without game data, passes through.
-pub fn with_body_marks(gd: Option<&GameData>, session: &Session, op: Op) -> Op {
-    let Some(gd) = gd else {
-        return op;
-    };
+/// other op passes through.
+pub(crate) fn with_body_marks(gd: &GameData, session: &Session, op: Op) -> Op {
     let around = |id: u32, onto: Option<u32>| {
         let kinds = session
             .save("errors.doing.read_body_megastructures")
@@ -85,13 +82,6 @@ pub fn with_body_marks(gd: Option<&GameData>, session: &Session, op: Op) -> Op {
                 to,
             })
         }
-        Op::Batch { description, ops } => Op::Batch {
-            description,
-            ops: ops
-                .into_iter()
-                .map(|op| with_body_marks(Some(gd), session, op))
-                .collect(),
-        },
         op => op,
     }
 }

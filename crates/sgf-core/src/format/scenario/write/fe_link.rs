@@ -6,8 +6,7 @@ use std::collections::BTreeSet;
 use super::flags::rewrite_flags;
 use crate::format::scenario::fe_link::{self, MOST_IDS, flags, is_link_flag};
 use crate::message::Message;
-use crate::ops::rules::each_once;
-use crate::ops::rules::{named, systems};
+use crate::ops::rules::{each_once, named, refused_at, systems};
 use crate::ops::{OpError, Plan};
 use crate::projections::galaxy::FeLinkFlags;
 use crate::projections::galaxy::SystemNode;
@@ -25,12 +24,12 @@ pub(super) fn set_links(
         .get(&anchor)
         .ok_or(OpError::UnknownSystem(anchor))?;
     if system.fe_zone.is_none() {
-        return Err(OpError::FeLinkNoZone(anchor));
+        return Err(refused_at(&s.graph, "errors.op.fe_link_no_zone", anchor));
     }
     let mut wanted: BTreeSet<u32> = BTreeSet::new();
     for &id in linked {
         if id == anchor {
-            return Err(OpError::FeLinkSelf(id));
+            return Err(refused_at(&s.graph, "errors.op.fe_link_self", id));
         }
         if !s.graph.systems.contains_key(&id) {
             return Err(OpError::UnknownSystem(id));
@@ -41,7 +40,10 @@ pub(super) fn set_links(
     let id = match (system.fe_link.id, wanted.is_empty()) {
         (Some(n), _) => Some(n),
         (None, true) => None,
-        (None, false) => Some(fe_link::next_free_id(&s.graph).ok_or(OpError::FeLinkIdsExhausted)?),
+        (None, false) => Some(
+            fe_link::next_free_id(&s.graph)
+                .ok_or_else(|| OpError::refused(Message::new("errors.op.fe_link_ids_exhausted")))?,
+        ),
     };
     let description = match wanted.len() {
         0 => Message::new("ops.fe_zone_links_nearest"),
@@ -83,7 +85,11 @@ pub(super) fn set_flags(
             .chain(link.to.iter().copied())
             .find(|&n| n >= MOST_IDS)
         {
-            return Err(OpError::FeLinkIdOutOfRange(n, MOST_IDS));
+            return Err(OpError::refused(
+                Message::new("errors.op.fe_link_id_out_of_range")
+                    .arg("id", n.to_string())
+                    .arg("most", MOST_IDS.to_string()),
+            ));
         }
     }
     for (id, link) in entries {

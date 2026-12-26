@@ -44,9 +44,7 @@ pub(crate) fn plan_rename(
     let written = literal_name_value(&edit.indent(value.start), name);
     if written == edit.text(value).as_bytes() {
         return Err(OpError::unchanged(
-            Message::new("errors.unchanged.planet_name")
-                .arg("body", named_entity(&node, src, id))
-                .arg("name", name),
+            Message::new("errors.unchanged.planet_name").arg("body", named_entity(&node, src, id)),
         ));
     }
     edit.replace_span(value, written);

@@ -9,7 +9,7 @@ use crate::format::scenario::placed::{
     self, PER_SYSTEM, Placed, STAR_BODY, SYSTEMS, ambient_object_id, ruin_id,
 };
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, named, polar};
+use crate::ops::rules::{Form, check_text, named, named_megastructure, polar};
 use crate::ops::{
     Edit, MegastructureEdit, MegastructurePlace, MegastructureRefusal, NewMegastructure,
     NewMegastructurePlace, OpError, Plan, RefusedStructure, SavedTable,
@@ -51,11 +51,12 @@ fn ruin_system(s: &Session, id: u32) -> Result<u32, OpError> {
 }
 
 /// The ruin `id` names in `placed`, refused when it is in a shape the editor does not write.
-fn ruin(
-    placed: &[Placed],
+fn ruin<'a>(
+    s: &Session,
+    placed: &'a [Placed],
     id: u32,
     edit: MegastructureEdit,
-) -> Result<&SpawnMegastructure, OpError> {
+) -> Result<&'a SpawnMegastructure, OpError> {
     let found = placed
         .iter()
         .find(|p| p.id == Some(id))
@@ -67,11 +68,10 @@ fn ruin(
         unreachable!("a ruin id names a spawn");
     };
     if !found.adopted {
-        return Err(OpError::MegastructureKept {
-            megastructure: id,
-            edit,
-            reason: Message::new("errors.reason.shape_kept"),
-        });
+        return Err(edit.refused(
+            named_megastructure(&s.graph.names, &spawn.kind, id),
+            Message::new("errors.reason.shape_kept"),
+        ));
     }
     Ok(spawn)
 }
@@ -152,9 +152,14 @@ pub(super) fn add_megastructure(
         .filter(|p| matches!(p.statement, Statement::SpawnMegastructure(_)))
         .collect();
     if on_star
-        && let Some(held) = ruins.iter().find(|p| {
-            matches!(&p.statement, Statement::SpawnMegastructure(spawn)
-                if matches!(&spawn.place, SpawnPlace::OnBody { target, .. } if target == placements::STAR))
+        && let Some((id, held)) = ruins.iter().find_map(|p| match &p.statement {
+            Statement::SpawnMegastructure(spawn) => match &spawn.place {
+                SpawnPlace::OnBody { target, .. } if target == placements::STAR => {
+                    Some((p.id, spawn))
+                }
+                _ => None,
+            },
+            _ => None,
         })
     {
         return Err(OpError::MegastructureRefused {
@@ -162,7 +167,7 @@ pub(super) fn add_megastructure(
             reason: Box::new(MegastructureRefusal::HoldsMegastructure {
                 body: STAR_BODY,
                 planet: Message::new("errors.reason.star_of").arg("system", name),
-                row: held.id,
+                held: id.map(|id| named_megastructure(&s.graph.names, &held.kind, id)),
             }),
         });
     }
@@ -191,11 +196,10 @@ pub(super) fn move_megastructure(
     let name = named(&s.graph, system);
     let edit = plan.edit(&s.doc, system)?;
     let (_, placed) = read(edit, system)?;
-    let spawn = ruin(&placed, id, MegastructureEdit::Move)?;
-    let kept = |reason: &'static str| OpError::MegastructureKept {
-        megastructure: id,
-        edit: MegastructureEdit::Move,
-        reason: Message::new(reason),
+    let spawn = ruin(s, &placed, id, MegastructureEdit::Move)?;
+    let kept = |reason: &'static str| {
+        let shown = named_megastructure(&s.graph.names, &spawn.kind, id);
+        MegastructureEdit::Move.refused(shown, Message::new(reason))
     };
     let (orbit, x, y) = match (&spawn.place, at) {
         (SpawnPlace::Free(orbit), MegastructurePlace::Free { x, y }) => (orbit, x, y),
@@ -244,7 +248,7 @@ pub(super) fn remove_megastructure(
     let name = named(&s.graph, system);
     let edit = plan.edit(&s.doc, system)?;
     let (block, placed) = read(edit, system)?;
-    let spawn = ruin(&placed, id, MegastructureEdit::Delete)?;
+    let spawn = ruin(s, &placed, id, MegastructureEdit::Delete)?;
     let (span, kind) = (spawn.span, spawn.kind.clone());
     effect_block::splice(edit, block.as_ref(), &[span], &[])?;
     let description = Message::new("ops.removed_ruin")

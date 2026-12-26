@@ -151,7 +151,7 @@ fn a_rename_is_refused_where_nothing_would_change_or_the_name_cannot_be_written(
         .apply(rename(PLAYER, "Test Empire"))
         .expect_err("unchanged");
     assert!(
-        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == format!("country {PLAYER} already has that name")),
+        matches!(error, OpError::Unchanged(ref unchanged) if *unchanged == "That's already the name of Test Empire #0."),
         "{error:?}"
     );
     assert!(matches!(

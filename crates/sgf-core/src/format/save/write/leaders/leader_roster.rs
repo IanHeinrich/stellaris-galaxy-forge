@@ -30,7 +30,7 @@ use crate::format::save::write::variables;
 use crate::format::save::{event_targets, pending_events};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text, named_country, named_leader};
+use crate::ops::rules::{Form, check_text, named_country, named_leader, refused_of};
 use crate::ops::{Edit, Emitted, NewLeader, OpError, Plan, SavedTable, ScriptVariable};
 use crate::overlay::Anchor;
 use crate::projections::name::NameTemplate;
@@ -46,12 +46,12 @@ pub(crate) fn plan_recruit(plan: &mut Plan, s: &Session, leader: u32) -> Result<
             let listed = pool(node, src).map(Node::children).unwrap_or_default();
             listed.iter().any(|item| own_id(item, src) == Some(leader))
         })?
-        .ok_or_else(|| kept(leader, "errors.reason.no_candidate"))?;
+        .ok_or_else(|| kept(&candidate.named, "errors.reason.no_candidate"))?;
     let today = quoted(&today(doc)?.to_string());
 
     let edit = country_edit(plan, doc, country)?;
     leave_pool(edit, leader)?;
-    join(edit, country, leader)?;
+    join(edit, s, country, leader)?;
     plan.edit_record(doc, candidate.found.anchor)?
         .set_scalar(&[keys::RECRUITMENT_DATE], today)?;
 
@@ -71,7 +71,7 @@ pub(crate) fn plan_add(
 ) -> Result<Message, OpError> {
     check_new(leader)?;
     check_origin(&s.doc, leader)?;
-    let id = write_new(plan, &s.doc, country, leader, None)?;
+    let id = write_new(plan, s, country, leader, None)?;
     Ok(Message::new("ops.added_leader")
         .arg("leader", named_leader(&s.graph.names, &leader.name, id))
         .arg("empire", named_country(&s.graph, country)))
@@ -81,11 +81,12 @@ pub(crate) fn plan_add(
 /// gives them. Returns their id.
 pub(crate) fn write_new(
     plan: &mut Plan,
-    doc: &Document,
+    s: &Session,
     country: u32,
     leader: &NewLeader,
     paragon: Option<ParagonLines>,
 ) -> Result<u32, OpError> {
+    let doc = &s.doc;
     if live(doc, SavedTable::Country, country)?.is_none() {
         return Err(OpError::UnknownCountry(country));
     }
@@ -95,7 +96,7 @@ pub(crate) fn write_new(
     let id = slot.id();
     let entry = |indent: &[u8]| leader_entry(indent, id, country, today, leader, paragon);
     write_slot(plan, doc, slot, &mut table, Emitted::Record, entry)?;
-    join(plan.edit_country(doc, country)?, country, id)?;
+    join(plan.edit_country(doc, country)?, s, country, id)?;
     alloc::counter(doc, keys::LAST_CREATED_LEADER)?.set(plan, doc, id)?;
     Ok(id)
 }
@@ -174,7 +175,7 @@ pub(crate) fn plan_set_empire(
     release(plan, s, &[(leader, Some(from))], Going::Alone)?;
     let Found { anchor, node, src } = &moved.found;
     let edit = country_edit(plan, doc, country)?;
-    join(edit, country, leader)?;
+    join(edit, s, country, leader)?;
     let held: Vec<&str> = (node.find_all(keys::TRAITS, src))
         .filter_map(|line| line.scalar_str(src))
         .collect();
@@ -192,7 +193,7 @@ pub(crate) fn plan_set_empire(
                 event: story.event.to_owned(),
                 days: read::scalar_u32(event, keys::DAYS, old.src).unwrap_or_default(),
             };
-            pending_event::add(edit, country, &[event])?;
+            pending_event::add(edit, s, country, &[event])?;
             carried.push(story.country_flag);
         }
         let counted = progress.and_then(|progress| {
@@ -278,21 +279,22 @@ impl<'d> Leader<'d> {
         self.of_country(doc, |node, src| {
             some_ids(node, keys::OWNED_LEADERS, src).contains(&self.id)
         })?
-        .ok_or_else(|| kept(self.id, "errors.reason.no_leaders_empire"))
+        .ok_or_else(|| kept(&self.named, "errors.reason.no_leaders_empire"))
     }
 }
 
-fn kept(leader: u32, reason: &'static str) -> OpError {
-    OpError::LeaderKept {
-        leader,
-        reason: Message::new(reason),
-    }
+fn kept(leader: &Message, reason: &'static str) -> OpError {
+    OpError::refused(
+        Message::new("errors.op.leader_kept")
+            .arg("leader", leader)
+            .arg("reason", Message::new(reason)),
+    )
 }
 
 /// Put `leader` last among the leaders of country `country`, which `edit` holds.
-fn join(edit: &mut Edit, country: u32, leader: u32) -> Result<(), OpError> {
+fn join(edit: &mut Edit, s: &Session, country: u32, leader: u32) -> Result<(), OpError> {
     let list = edit.entity()?.find(keys::OWNED_LEADERS, &edit.buf).cloned();
-    let list = list.ok_or(OpError::NoOwnedLeaders(country))?;
+    let list = list.ok_or_else(|| refused_of(&s.graph, "errors.op.no_owned_leaders", country))?;
     append_in(edit, &list, keys::OWNED_LEADERS, &[leader])
 }
 

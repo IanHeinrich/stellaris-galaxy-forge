@@ -1,0 +1,191 @@
+//! The planets, and what stands on them or beside them.
+
+use super::After::{Left, Taken, Unknown};
+use super::{GAMES_OWN, KEPT, ON_LOAD, Place, Table, by_type, key, one};
+
+pub(super) const PLACES: &[Place] = &[
+    one("planets/planet/#/coordinate/origin", Table::System, Taken),
+    one("planets/planet/#/moon_of", Table::Planet, Left(GAMES_OWN)),
+    one("planets/planet/#/moons", Table::Planet, Taken),
+    one("planets/planet/#/deposits", Table::Deposit, Taken),
+    one("planets/planet/#/colony", Table::Colony, Taken),
+    one("planets/planet/#/owner", Table::Country, Taken),
+    one("planets/planet/#/controller", Table::Country, Taken),
+    one(
+        "planets/planet/#/original_owner",
+        Table::Country,
+        Left(GAMES_OWN),
+    ),
+    one("planets/planet/#/surveyed_by", Table::Country, Taken),
+    one("planets/planet/#/terraformed_by", Table::Country, Taken),
+    one(
+        "planets/planet/#/terraform_process/who",
+        Table::Country,
+        Taken,
+    ),
+    one(
+        "planets/planet/#/shipclass_orbital_station",
+        Table::Fleet,
+        Taken,
+    ),
+    one("planets/planet/#/orbital_defence", Table::Fleet, Taken),
+    one(
+        "planets/planet/#/planet_orbitals/#",
+        Table::Fleet,
+        Left(GAMES_OWN),
+    ),
+    one(
+        "planets/planet/#/megastructure",
+        Table::Megastructure,
+        Taken,
+    ),
+    one(
+        "planets/planet/#/megastructures",
+        Table::Megastructure,
+        Taken,
+    ),
+    one("planets/planet/#/build_queue", Table::Queue, Taken),
+    one("planets/planet/#/army_build_queue", Table::Queue, Taken),
+    one(
+        "planets/planet/#/externally_owned_build_queues/[]/key",
+        Table::Country,
+        Taken,
+    ),
+    one(
+        "planets/planet/#/externally_owned_build_queues/[]/value",
+        Table::Queue,
+        Taken,
+    ),
+    one(
+        "planets/planet/#/externally_owned_buildings/[]/building_owner",
+        Table::Country,
+        Taken,
+    ),
+    one(
+        "planets/planet/#/externally_owned_buildings/[]/buildings",
+        Table::Building,
+        Taken,
+    ),
+    one("planets/planet/#/army", Table::Army, Taken),
+    one("planets/planet/#/buildings", Table::Building, Taken),
+    one("planets/planet/#/pop", Table::Pop, Taken),
+    one(
+        "planets/planet/#/pop_to_kill_from_devastation",
+        Table::Pop,
+        Taken,
+    ),
+    one("planets/planet/#/declining_pop", Table::Pop, Taken),
+    one("planets/planet/#/governor", Table::Leader, Taken),
+    one("planets/planet/#/species_refs", Table::Species, Taken),
+    one(
+        "planets/planet/#/enslaved_species_refs",
+        Table::Species,
+        Taken,
+    ),
+    key(
+        "planets/planet/#/species_information/#",
+        Table::Species,
+        Taken,
+    ),
+    one("planets/planet/#/growth_species_ref", Table::Species, Taken),
+    one(
+        "planets/planet/#/assembling_species_ref",
+        Table::Species,
+        Taken,
+    ),
+    one(
+        "planets/planet/#/declining_species_ref",
+        Table::Species,
+        Taken,
+    ),
+    by_type(
+        "deposit/#/deposit_holder/id",
+        &[("0", Table::Planet), ("1", Table::Rift)],
+        Left(ON_LOAD),
+    ),
+    one("deposit/#/planet", Table::Planet, Taken),
+    one(
+        "ambient_object/#/coordinate/origin",
+        Table::System,
+        Left(KEPT),
+    ),
+    one(
+        "ambient_object/#/properties/coordinate/origin",
+        Table::System,
+        Left(KEPT),
+    ),
+    by_type(
+        "ambient_object/#/properties/attach/id",
+        &[("2", Table::Planet), ("0", Table::Ship)],
+        Left(KEPT),
+    ),
+    one("orbital_line/#/coordinate/origin", Table::System, Taken),
+    one("orbital_line/#/moon_of", Table::Planet, Left(GAMES_OWN)),
+    one("megastructures/#/coordinate/origin", Table::System, Taken),
+    one("megastructures/#/planet", Table::Planet, Taken),
+    one("megastructures/#/owner", Table::Country, Taken),
+    one("megastructures/#/bypass", Table::Bypass, Taken),
+    one("megastructures/#/build_queue", Table::Queue, Taken),
+    one("debris/#/coordinate/origin", Table::System, Unknown),
+    one("debris/#/country", Table::Country, Taken),
+    one("debris/#/from_country", Table::Country, Left(GAMES_OWN)),
+    by_type(
+        "archaeological_sites/sites/#/location/id",
+        &[("2", Table::Planet)],
+        Taken,
+    ),
+    one(
+        "archaeological_sites/sites/#/excavator_fleet",
+        Table::Fleet,
+        Taken,
+    ),
+    one(
+        "archaeological_sites/sites/#/last_excavator_country",
+        Table::Country,
+        Taken,
+    ),
+    one(
+        "archaeological_sites/sites/#/visible_to",
+        Table::Country,
+        Taken,
+    ),
+    one(
+        "archaeological_sites/sites/#/completed/[]/country",
+        Table::Country,
+        Taken,
+    ),
+    one(
+        "archaeological_sites/sites/#/events/[]/fleet",
+        Table::Fleet,
+        Left(GAMES_OWN),
+    ),
+    one(
+        "archaeological_sites/sites/#/events/[]/owner",
+        Table::Country,
+        Taken,
+    ),
+    one(
+        "astral_rifts/rifts/#/coordinate/origin",
+        Table::System,
+        Taken,
+    ),
+    one("astral_rifts/rifts/#/owner", Table::Country, Taken),
+    one("astral_rifts/rifts/#/explorer", Table::Country, Taken),
+    one("astral_rifts/rifts/#/explorer_fleet", Table::Fleet, Taken),
+    one(
+        "astral_rifts/rifts/#/leader",
+        Table::Leader,
+        Left(GAMES_OWN),
+    ),
+    one("astral_rifts/rifts/#/explorable_by", Table::Country, Taken),
+    one(
+        "astral_rifts/rifts/#/interactable_by",
+        Table::Country,
+        Taken,
+    ),
+    one(
+        "astral_rifts/rifts/#/shipclass_orbital_station",
+        Table::Fleet,
+        Taken,
+    ),
+];

@@ -5,6 +5,7 @@
 use sgf_core::entity::{PlanetPageDigSite, get_planet_page};
 use sgf_core::ops::Op;
 use sgf_core::session::Session;
+use sgf_core::views::ErrorKind;
 
 use crate::common;
 use common::diff::{plain_report, round_trip, snapshot_step};
@@ -221,27 +222,32 @@ fn a_site_round_trips_from_the_file_as_opened() {
 fn a_site_is_refused_for_a_star_a_planet_with_one_or_an_unknown_id() {
     let mut session = open_4_5();
     let refusals = [
-        (add(99_999, LOST_MOMENTS, 1), "planet 99999 does not exist"),
+        (add(99_999, LOST_MOMENTS, 1), "Planet #99999 doesn't exist."),
         (
             add(STAR, LOST_MOMENTS, 1),
-            "Xu Nur #584 is a star, which takes no dig site",
+            "Can't add a dig site to Xu Nur #584, because it's a star.",
         ),
         (
             add(COMPANION_STAR, LOST_MOMENTS, 1),
-            "Tuzhik #619 is a star, which takes no dig site",
+            "Can't add a dig site to Tuzhik #619, because it's a star.",
         ),
         (
             add(GRAVEYARD_PLANET, LOST_MOMENTS, 1),
-            "planet 1019 already has dig site 1",
+            "There's already a dig site on Orek Vuul #1019 (site_tiyanki_graveyard). Remove it to add another.",
         ),
-        (add(BARREN, "", 1), "empty text for: a dig site type"),
+        (
+            add(BARREN, "", 1),
+            "Nothing was entered for a dig site type.",
+        ),
         (
             add(BARREN, "two words", 1),
-            "\"two words\" cannot be written as a dig site type",
+            "Can't use \"two words\" as a dig site type. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         ),
-        (remove(99), "dig site 99 does not exist"),
+        (remove(99), "Dig site #99 doesn't exist."),
     ];
     common::assert_refusals(&mut session, refusals);
+    let missing = session.apply(remove(99)).expect_err("no such site");
+    assert_eq!(missing.kind(), ErrorKind::NotFound);
 }
 
 #[test]
@@ -293,6 +299,9 @@ fn a_section_without_a_sites_block_is_refused() {
     let error = session
         .apply(add(BARREN, LOST_MOMENTS, 1))
         .expect_err("no sites block");
-    assert_eq!(error.to_string(), "the save has no `sites`");
+    assert_eq!(
+        error.to_string(),
+        "Can't make this edit, because the save has no `sites`."
+    );
     assert!(!session.doc().is_dirty());
 }

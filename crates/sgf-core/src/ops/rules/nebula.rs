@@ -284,17 +284,14 @@ fn check_radius(radius: f64) -> Result<(), OpError> {
         return Err(OpError::NotFinite);
     }
     if radius <= 0.0 {
-        return Err(OpError::InvalidRadius {
-            radius,
-            reason: Message::new("errors.reason.nebula_radius"),
-        });
+        return Err(OpError::refused(Message::new(
+            "errors.reason.nebula_radius",
+        )));
     }
     if radius > MAX_RADIUS {
-        return Err(OpError::InvalidRadius {
-            radius,
-            reason: Message::new("errors.reason.nebula_radius_too_large")
-                .arg("most", coord(MAX_RADIUS)),
-        });
+        return Err(OpError::refused(
+            Message::new("errors.reason.nebula_radius_too_large").arg("most", coord(MAX_RADIUS)),
+        ));
     }
     Ok(())
 }

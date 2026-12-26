@@ -15,10 +15,9 @@ pub(crate) fn check_radius(radius: f64, what: &'static str) -> Result<(), OpErro
         return Err(OpError::NotFinite);
     }
     if radius <= 0.0 {
-        return Err(OpError::InvalidRadius {
-            radius,
-            reason: Message::new("errors.reason.radius_positive").arg("what", Message::new(what)),
-        });
+        return Err(OpError::refused(
+            Message::new("errors.reason.radius_positive").arg("what", Message::new(what)),
+        ));
     }
     Ok(())
 }
@@ -33,12 +32,19 @@ pub(crate) fn check_placement(radius: f64, angle: f64) -> Result<(), OpError> {
 }
 
 /// Body `id`, refused when the frame does not list it or it stands at the system's centre,
-/// with no orbit about its parent to move along.
-pub fn movable(bodies: &[Body], system: u32, id: u32) -> Result<&Body, OpError> {
+/// with no orbit about its parent to move along. `named` says what a refusal calls a body.
+pub(crate) fn movable(
+    bodies: &[Body],
+    system: u32,
+    id: u32,
+    named: impl Fn(u32) -> Message,
+) -> Result<&Body, OpError> {
     let body = find(bodies, id).ok_or(OpError::NotABody { body: id, system })?;
     let about = centre(bodies, body).unwrap_or((0.0, 0.0));
     if drawn_radius(body.at, about, Some(body.orbit)) <= STORED_ORBIT_SLACK {
-        return Err(OpError::AtCentre(id));
+        return Err(OpError::refused(
+            Message::new("errors.op.at_centre").arg("body", named(id)),
+        ));
     }
     Ok(body)
 }
@@ -47,22 +53,23 @@ pub fn movable(bodies: &[Body], system: u32, id: u32) -> Result<&Body, OpError> 
 /// of its moons, a body `is_moon` says holds the moon bit, a body at the system's centre,
 /// or the parent it has. The primary orbits nothing, a body with moons may become a
 /// planet of a `star` but not a moon, and only a star parent may be the primary. A body
-/// whose parent stands at the centre already orbits the centre.
-pub fn check_parent(
+/// whose parent stands at the centre already orbits the centre. `named` is as in
+/// [`movable`].
+pub(crate) fn check_parent(
     bodies: &[Body],
     system: u32,
     id: u32,
     parent: Option<u32>,
     star: bool,
     is_moon: impl Fn(u32) -> bool,
+    named: impl Fn(u32) -> Message,
 ) -> Result<(), OpError> {
-    let body = movable(bodies, system, id)?;
+    let body = movable(bodies, system, id, &named)?;
     let is_primary = |id| bodies.first().is_some_and(|primary| primary.id == id);
     if is_primary(id) {
-        return Err(OpError::InvalidParent {
-            reason: Message::new("errors.reason.primary_orbits_nothing")
-                .arg("body", id.to_string()),
-        });
+        return Err(OpError::refused(
+            Message::new("errors.reason.primary_orbits_nothing").arg("body", named(id)),
+        ));
     }
     if let Some(parent) = parent {
         let host = find(bodies, parent).ok_or(OpError::NotABody {
@@ -83,21 +90,23 @@ pub fn check_parent(
             None
         };
         if let Some(reason) = reason {
-            return Err(OpError::InvalidParent {
-                reason: Message::new(reason)
-                    .arg("body", id.to_string())
-                    .arg("parent", parent.to_string()),
-            });
+            return Err(OpError::refused(
+                Message::new(reason)
+                    .arg("body", named(id))
+                    .arg("parent", named(parent)),
+            ));
         }
         if !star && bodies.iter().any(|b| b.parent == Some(id)) {
-            return Err(OpError::HasMoons(id));
+            return Err(OpError::refused(
+                Message::new("errors.op.has_moons").arg("body", named(id)),
+            ));
         }
     }
     let orbits_centre =
         |parent: Option<u32>| parent.is_none_or(|p| find(bodies, p).is_some_and(stands_at_centre));
     if body.parent == parent || (orbits_centre(body.parent) && orbits_centre(parent)) {
         return Err(OpError::unchanged(
-            Message::new("errors.unchanged.parent").arg("body", id.to_string()),
+            Message::new("errors.unchanged.parent").arg("body", named(id)),
         ));
     }
     Ok(())
@@ -111,20 +120,27 @@ fn stands_at_centre(body: &Body) -> bool {
 /// at `angle` degrees, and every body under it moved by the same step. Its `orbit` becomes
 /// the radius, unless it keeps its parent and the radius is the one it is drawn at, so a
 /// move along its ring keeps the orbit the game stored. A moon whose parent the frame lacks
-/// is refused.
-pub fn placed(
+/// is refused. `named` is as in [`movable`].
+pub(crate) fn placed(
     bodies: &[Body],
     id: u32,
     parent: Option<u32>,
     radius: f64,
     angle: f64,
+    named: impl Fn(u32) -> Message,
 ) -> Result<Vec<Body>, OpError> {
     let body = *find(bodies, id).ok_or(OpError::UnknownPlanet(id))?;
     let centre = match parent {
         None => (0.0, 0.0),
         Some(parent) => {
             find(bodies, parent)
-                .ok_or(OpError::ParentMissing { body: id, parent })?
+                .ok_or_else(|| {
+                    OpError::refused(
+                        Message::new("errors.op.parent_missing")
+                            .arg("body", named(id))
+                            .arg("parent", parent.to_string()),
+                    )
+                })?
                 .at
         }
     };

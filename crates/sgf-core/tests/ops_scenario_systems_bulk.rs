@@ -107,16 +107,16 @@ fn bulk_system_ops_refuse_a_repeated_taken_or_unknown_id_and_leave_the_file_alon
     let error = session
         .apply(Op::AddSystems { systems: taken })
         .expect_err("2 is Coruscant");
-    assert!(matches!(error, OpError::SystemExists(2)), "{error:?}");
+    assert_eq!(error.message(), "There's already a system #2.");
 
     let mut null = three_new_systems();
     null[0].system = u32::MAX;
     let error = session
         .apply(Op::AddSystems { systems: null })
         .expect_err("the null id");
-    assert!(
-        matches!(error, OpError::NullSystemId(u32::MAX)),
-        "{error:?}"
+    assert_eq!(
+        error.message(),
+        "No system can have the id 4294967295, because the game reads it as no system."
     );
 
     let mut unplaced = three_new_systems();

@@ -13,8 +13,8 @@ use sgf_core::session::{OpResult, Session};
 use sgf_core::views::{GalaxyDelta, GalaxyView};
 
 use crate::common;
-use common::diff::{consistent_step, snapshot_step};
-use common::references::assert_consistent;
+use common::diff::{consistent_step, round_trip_step, snapshot_step};
+use common::references::{assert_consistent, introduced};
 use common::{
     SAMPLE_4_5, entity_text, holds, names, open, open_3_4, open_4_5, open_4_6, open_edited_sample,
 };
@@ -476,7 +476,11 @@ fn a_civilisation_of_several_colonies_leaves_no_empty_list() {
         gamestate.replace_range(at..at + kind.len(), "\n\t\ttype=\"primitive\"");
     });
     let mut session = common::warm(session);
-    let result = consistent_step(&mut session, "several colonies", remove(EMPIRE));
+    let result = round_trip_step(&mut session, "several colonies", remove(EMPIRE));
+    // An empire stands in the market, a sector and its patrons' rows, which a civilisation doesn't.
+    let mut left = introduced(&session);
+    left.retain(|(_, what, _)| !what.contains("names country 53, which is gone"));
+    assert!(left.is_empty(), "{left:#?}");
     let session = settled(
         session,
         "several colonies",
@@ -538,18 +542,21 @@ fn what_would_not_read_back_is_refused() {
         [
             (
                 set(999_999, "stone_age", None, stone()),
-                "country 999999 does not exist",
+                "Country #999999 doesn't exist.",
             ),
             (
                 set(STONE_4_4.0, "stone_age", Some("Stone Age"), stone()),
-                "empire #43 is already at Stone Age",
+                "The age of empire #43 is already Stone Age.",
             ),
             (
                 set(STONE_4_4.0, "stone age", None, stone()),
-                "\"stone age\" cannot be written as a pre-FTL age",
+                "Can't use \"stone age\" as a pre-FTL age. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
-            (remove(999_999), "country 999999 does not exist"),
-            (remove(PLAYER), "country 0 is not a pre-FTL civilisation"),
+            (remove(999_999), "Country #999999 doesn't exist."),
+            (
+                remove(PLAYER),
+                "Can't remove empire #0, because it isn't a pre-FTL civilisation.",
+            ),
         ],
     );
     let mut old = open_3_4();

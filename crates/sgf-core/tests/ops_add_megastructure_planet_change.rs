@@ -95,7 +95,7 @@ fn a_megastructure_that_changes_its_planet_is_added_with_the_change_in_one_edit(
         &mut open_4_5(),
         [(
             batch(vec![add, change]),
-            "planet 6 has a megastructure, so it keeps its class",
+            "Can't change the class of planet #6 while it has a megastructure.",
         )],
     );
 }

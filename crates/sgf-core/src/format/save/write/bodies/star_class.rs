@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 
 use crate::emit::quoted;
 use crate::format::save::galaxy::bodies::planet_ids;
+use crate::format::save::read::planet_entry::label_planet;
 use crate::format::save::write::bodies::planet_entry::write_class;
 use crate::keys;
 use crate::message::Message;
@@ -28,7 +29,7 @@ pub(crate) fn plan_set(
     }
     check_text("errors.what.star_class", class, Form::Bare)?;
     if bodies.is_empty() {
-        return Err(OpError::NoStarBodies);
+        return Err(OpError::refused(Message::new("errors.op.no_star_bodies")));
     }
     let edit = plan.edit(&s.doc, id)?;
     let entity = edit.entity()?;
@@ -37,7 +38,9 @@ pub(crate) fn plan_set(
     let mut seen = BTreeSet::new();
     for body in bodies {
         if !seen.insert(body.body) {
-            return Err(OpError::DuplicatePlanet(body.body));
+            return Err(OpError::refused(
+                Message::new("errors.op.duplicate_planet").arg("body", body.body.to_string()),
+            ));
         }
         if !listed.contains(&body.body) {
             return Err(OpError::NotABody {
@@ -45,9 +48,12 @@ pub(crate) fn plan_set(
                 system: id,
             });
         }
-        let on_body = |error| OpError::OnBody {
-            body: body.body,
-            error: Box::new(error),
+        let on_body = |error: OpError| {
+            OpError::refused(
+                Message::new("errors.op.on_body")
+                    .arg("body", label_planet(s, body.body))
+                    .arg("error", error.message()),
+            )
         };
         check_text("errors.what.planet_class", &body.class, Form::Bare).map_err(on_body)?;
     }
@@ -67,7 +73,7 @@ pub(crate) fn plan_set(
     if !changed {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.star_class")
-                .arg("system", id.to_string())
+                .arg("system", named(&s.graph, id))
                 .arg("class", old_class),
         ));
     }

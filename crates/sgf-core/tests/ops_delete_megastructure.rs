@@ -47,7 +47,7 @@ fn a_ruined_orbital_ring_leaves_its_planet_free() {
     assert_eq!(
         refused.as_deref(),
         Some(
-            "planet 936 cannot be deleted: it has a megastructure, so delete the megastructure first"
+            "Can't delete Sargas II #936, because it has a megastructure. Delete the megastructure first."
         )
     );
     snapshot_step(&mut session, "orbital_ring_ruined", delete(4));
@@ -292,8 +292,8 @@ fn what_is_refused() {
     assert_refusals(
         &mut open_4_5(),
         [
-            (delete(14), "megastructure 14 does not exist"),
-            (delete(999), "megastructure 999 does not exist"),
+            (delete(14), "There's no megastructure 14."),
+            (delete(999), "There's no megastructure 999."),
         ],
     );
 }
@@ -316,7 +316,7 @@ fn a_ring_world_quadrant_is_refused() {
         &mut session,
         [(
             delete(4),
-            "megastructure 4 cannot be deleted: it is part of a ring world, so delete the whole ring world instead",
+            "Can't delete Ring world ruined #4, because it is part of a ring world. Delete the whole ring world instead.",
         )],
     );
 }
@@ -625,7 +625,7 @@ fn a_dismantle_names_identifiers() {
                 }),
                 marks: Default::default(),
             },
-            "\"two words\" cannot be written as a modifier",
+            "Can't use \"two words\" as a modifier. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
         )],
     );
 }

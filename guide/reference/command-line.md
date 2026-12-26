@@ -136,6 +136,19 @@ moves system 123:
 they're applied in the order listed. A `Batch` holds a list of edits
 under `ops` and applies them as one step.
 
+`apply` reads your game data and enabled mods, and fills in what your file
+leaves out, as the app does. `--no-mods` reads the base game only, and
+`--install <folder>` points at Stellaris. If `apply` can't find Stellaris,
+it prints a warning and applies each edit as the file gives it.
+
+A value your file gives is kept, but the rules in a `SetBodyClass`'s `from`
+and `to` always come from your game data. If you give a
+`SetMegastructureType` its own `kinds`, give its `marks`, `from` and `to`
+as well.
+
+An edit that takes values from your game data has to come first in its
+`Batch`, or stand in a file of its own.
+
 `apply` saves in place with the same backup as the app, or writes
 elsewhere with `-o <file>`. If an edit is refused, `apply` names the
 file and the edit, and writes nothing.

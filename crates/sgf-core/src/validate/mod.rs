@@ -3,6 +3,7 @@
 pub(crate) mod bodies;
 pub(crate) mod bypasses;
 mod issue;
+pub mod links;
 mod paint;
 pub mod references;
 mod scenario;

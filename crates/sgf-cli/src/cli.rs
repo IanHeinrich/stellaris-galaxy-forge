@@ -119,6 +119,9 @@ pub enum Command {
         #[arg(long, value_enum, default_value_t = Profile::Plain)]
         profile: Profile,
     },
+    /// Print every place in a save that names something by its id, with how many ids it holds,
+    /// how many of them are gone, and what an edit does with them.
+    Links { sav: PathBuf },
     /// Print every key path of a save with its count, or the paths it adds to and drops
     /// from other saves.
     Shape {
@@ -149,12 +152,19 @@ pub enum Command {
     /// Each file holds one op as JSON, such as {"type":"MoveSystem","system":0,"x":-150,"y":60},
     /// or a {"type":"Batch","description":{"key":"ops.added","args":{"what":"..."}},"ops":[...]}
     /// of several that apply as one, its description a key of app/src/locales/en/ops.json. A
-    /// refused op names its file and writes nothing.
+    /// refused op names its file and writes nothing. What an op needs from the install and the
+    /// file leaves out, such as what deleting a megastructure takes back, is filled in as the
+    /// app fills it in, and what the file gives is kept. Only the rules of the two classes of a
+    /// SetBodyClass always come from the install, and a SetMegastructureType with its own kinds
+    /// goes whole as the file gives it. Without an install every op does. An op that takes values
+    /// from the install has to come first in its batch, or stand in a file of its own.
     #[command(verbatim_doc_comment)]
     Apply {
         sav: PathBuf,
         #[arg(required = true, value_name = "EDIT")]
         edits: Vec<PathBuf>,
+        #[command(flatten)]
+        install: InstallArg,
         #[command(flatten)]
         out: OutArg,
     },

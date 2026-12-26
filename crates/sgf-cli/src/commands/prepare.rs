@@ -8,8 +8,8 @@ use sgf_core::prepare::{
 };
 use sgf_core::session::Session;
 use sgf_core::views::DocumentKind;
-use sgf_gamedata::LoadOptions;
 use sgf_gamedata::prepare::preview;
+use sgf_gamedata::{GameData, LoadOptions};
 
 use super::{Outcome, Run, game_data, mutate};
 
@@ -25,7 +25,7 @@ pub fn run(
     options: &PrepareOptions,
     opts: &LoadOptions,
 ) -> Run {
-    let session = Session::open(scenario)?;
+    let mut session = Session::open(scenario)?;
     if session.kind() != DocumentKind::Scenario {
         println!(
             "prepare: {} is a save; this command reads scenarios only",
@@ -34,6 +34,7 @@ pub fn run(
         return Ok(Outcome::Failed);
     }
     let gd = game_data(opts)?;
+    GameData::fit(Some(&gd), &mut session);
     let mut choices: Vec<RowChoice> = preset
         .choices(prepare::profile(&session))
         .into_iter()

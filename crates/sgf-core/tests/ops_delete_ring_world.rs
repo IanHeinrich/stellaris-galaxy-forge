@@ -198,7 +198,7 @@ fn a_radius_picks_one_ring() {
         &mut open_4_5(),
         [(
             delete_at(TER_MEKU, 45.0),
-            "system 100 has no ring world at orbit 45",
+            "There's no ring world at orbit 45 in Ter Meku Black Hole #100.",
         )],
     );
     let mut session = open_4_5();
@@ -439,7 +439,7 @@ fn the_last_ring_takes_every_section_flag() {
 
 /// Segment 2446 of Lachium names no megastructure row of its own.
 const SEGMENT_2446_STAYS: &str =
-    "planet 2446 is part of a ring world, so it cannot be moved or copied on its own";
+    "Can't move or copy Ring Section #2446 on its own, because it's part of a ring world.";
 
 #[test]
 fn what_is_refused() {
@@ -453,25 +453,25 @@ fn what_is_refused() {
         &mut ownerless,
         [(
             delete(LACHIUM),
-            "the colony on planet 2447 cannot be removed: the planet has no owner",
+            "Can't remove the colony on Lachium I #2447, because the planet has no owner.",
         )],
     );
     assert_refusals(
         &mut open_4_5(),
         [
-            (delete(38), "system 38 has no ring world"),
-            (delete(99999), "system 99999 does not exist"),
+            (delete(38), "There's no ring world in Sargas #38."),
+            (delete(99999), "System #99999 doesn't exist."),
             (
                 delete_at(LACHIUM, 0.0),
-                "radius 0 is invalid: a ring's radius is a number above 0",
+                "Use a number above 0 for a ring's radius.",
             ),
             (
                 delete_at(LACHIUM, f64::NAN),
-                "radius NaN is invalid: a ring's radius is a number above 0",
+                "Use a number above 0 for a ring's radius.",
             ),
             (
                 Op::DeleteBody { body: 2445 },
-                "planet 2445 cannot be deleted: it is a ring world section, so delete the whole ring world instead",
+                "Can't delete Ring Section #2445, because it is a ring world section. Delete the whole ring world instead.",
             ),
             (
                 Op::DeleteMegastructure {
@@ -479,7 +479,7 @@ fn what_is_refused() {
                     dismantle: None,
                     marks: Default::default(),
                 },
-                "megastructure 10 cannot be deleted: it is part of a ring world, so delete the whole ring world instead",
+                "Can't delete Ring world ruined #10, because it is part of a ring world. Delete the whole ring world instead.",
             ),
             (move_body(LACHIUM, 2446, 45.0, 10.0), SEGMENT_2446_STAYS),
             (
@@ -597,7 +597,7 @@ fn the_installs_ring_world_types_decide_which_rows_are_rings() {
         [
             (
                 alone.clone(),
-                "megastructure 16 cannot be deleted: it is part of a ring world, so delete the whole ring world instead",
+                "Can't delete My ring frame #16, because it is part of a ring world. Delete the whole ring world instead.",
             ),
             (
                 Op::MoveMegastructure {
@@ -605,7 +605,7 @@ fn the_installs_ring_world_types_decide_which_rows_are_rings() {
                     at: MegastructurePlace::Free { x: 5.0, y: 5.0 },
                     marks: Default::default(),
                 },
-                "megastructure 16 cannot be moved: it is part of a ring world, which stays where it is",
+                "Can't move My ring frame #16, because it is part of a ring world, which stays where it is.",
             ),
         ],
     );
