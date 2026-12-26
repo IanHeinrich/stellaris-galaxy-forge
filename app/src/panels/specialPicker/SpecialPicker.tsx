@@ -22,6 +22,7 @@ import {
   useSpecialTree,
   useVisibleSpecials,
 } from "../../store/pickers/specialPickerStore";
+import type { PlacePoint } from "../../store/pickers/placePoint";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import { LockGlyph } from "../Glyph";
 import { useAddSystemPreview } from "../useAddSystemPreview";
@@ -31,6 +32,7 @@ import { useNamed } from "../useNamed";
 import { useStarNamedSummary } from "../useStarClassLabel";
 import { BrowseFact, PickNotes } from "./PickNotes";
 import { PinButton, PinStar } from "./Pin";
+import "../panels.css";
 import "./specialPicker.css";
 import { listed } from "../../lib/text";
 import { ReadLine } from "../ReadLine";
@@ -204,12 +206,12 @@ function Detail({
       ) : (
         refusal && <div className="pick-note warn">{refusal.reason}</div>
       )}
-      <label className="sp-extras">
+      <label className="check-row">
         <input type="checkbox" checked={join} onChange={(e) => setJoin(e.currentTarget.checked)} />
         {t("fields.special_picker.join")}
       </label>
       {how === "built" && (summary.comes_with ?? []).length > 0 && (
-        <label className="sp-extras">
+        <label className="check-row">
           <input
             type="checkbox"
             checked={extras}
@@ -237,7 +239,7 @@ function useSpecialAdded(
   }, [entry, roll, x, y, refused]);
 }
 
-function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) {
+function Browsing({ at, anchor, perUnit }: PlacePoint) {
   const t = useT();
   const close = useSpecialPickerStore((s) => s.close);
   const query = useSpecialPickerStore((s) => s.query);
@@ -280,7 +282,7 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
 
   return (
     <BrowseDialog
-      label={t("fields.special_picker.dialog_label")}
+      title={t("fields.special_picker.dialog_label")}
       className="sp"
       beside={area}
       onClose={close}
@@ -357,11 +359,6 @@ function Browsing({ at, anchor, perUnit }: { at: Pt; anchor: Pt; perUnit: Pt }) 
  * point of a save, the highlighted one placed there.
  */
 export function SpecialPicker() {
-  const open = useSpecialPickerStore((s) => s.open);
-  const at = useSpecialPickerStore((s) => s.at);
-  const anchor = useSpecialPickerStore((s) => s.anchor);
-  const perUnit = useSpecialPickerStore((s) => s.perUnit);
-  return open && at !== null && anchor !== null ? (
-    <Browsing at={at} anchor={anchor} perUnit={perUnit} />
-  ) : null;
+  const point = useSpecialPickerStore((s) => s.point);
+  return point === null ? null : <Browsing {...point} />;
 }

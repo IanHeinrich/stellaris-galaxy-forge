@@ -1,23 +1,16 @@
-/* The star picker: a browse dialog, with no detail pane where it ticks a mix. */
+/* The star picker: a browse dialog, narrower where it has no detail pane, as where it ticks a mix. */
 .star-picker:not(.browse-beside) {
-  width: min(840px, 94vw);
-  height: min(640px, 92%);
+  width: min(840px, 100%);
+  height: min(640px, 100%);
 }
 
 .star-picker:not(.browse-beside) .browse-cols {
-  grid-template-columns: 160px minmax(0, 1fr) 280px;
+  --groups: min(180px, 30%);
+  --detail: min(280px, 40%);
 }
 
-.browse.star-picker:not(:has(.browse-detail)) {
-  width: min(640px, 94vw);
-}
-
-.star-picker:not(:has(.browse-detail)) .browse-cols {
-  grid-template-columns: 180px minmax(0, 1fr);
-}
-
-.star-picker:not(:has(.browse-detail)) .browse-list {
-  border-right: none;
+.browse.star-picker:has(.no-detail) {
+  width: min(640px, 100%);
 }
 
 .star-picker-row,

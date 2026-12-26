@@ -446,7 +446,7 @@ describe("the system scene's labels layer", () => {
     layer.destroy();
   });
 
-  it("dresses the icons again for a change in the names, and not for a name lookup the sources made anew", async () => {
+  it("dresses the icons again for a change in the names, and not for a body that only moved", async () => {
     const textureFor = decodeAll();
     const empire = countryNode({
       id: 9,
@@ -471,15 +471,10 @@ describe("the system scene's labels layer", () => {
     const preview = { override, marks: null };
 
     sprite.texture = Texture.EMPTY;
-    const remade = {
-      ...sources,
-      templateName: (...args: Parameters<typeof sources.templateName>) =>
-        sources.templateName(...args),
-    };
-    layer.rebuild(systemContext(remade, preview));
+    layer.rebuild(systemContext(sources, preview));
     expect(sprite.texture).toBe(Texture.EMPTY);
 
-    layer.rebuild(systemContext({ ...remade, names: new Map(remade.names) }, preview));
+    layer.rebuild(systemContext({ ...sources, names: new Map(sources.names) }, preview));
     expect(sprite.texture).toBe(flag);
     layer.destroy();
   });

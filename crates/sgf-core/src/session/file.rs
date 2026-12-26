@@ -104,7 +104,18 @@ impl Session {
         consent: SaveConsent,
         progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, document::Error> {
-        let path = path.as_ref();
+        self.write(path.as_ref(), None, consent, progress)
+    }
+
+    /// Write to `path`, whose backups make room for the new one without the one this is a copy
+    /// of or the one at `wanted`.
+    fn write(
+        &mut self,
+        path: &Path,
+        wanted: Option<&Path>,
+        consent: SaveConsent,
+        progress: impl FnMut(f64),
+    ) -> Result<SaveOutcome, document::Error> {
         // Another file is never checked for a change on disk: the file dialog already asked
         // about it. The session's own file is no conflict once it is gone.
         let own = self.path().is_some_and(|own| same_file(own, path));
@@ -141,9 +152,9 @@ impl Session {
             .doc
             .is_dirty()
             .then(|| Box::new(review) as Box<Review<'_>>);
-        let spare = self.copied_backup();
-        let spare = spare.as_deref();
-        let place = Place::over(path, stood).sparing(spare.as_slice());
+        let spare = [self.copied_backup(), wanted.map(backup::standing)];
+        let spare: Vec<&Path> = spare.iter().flatten().map(PathBuf::as_path).collect();
+        let place = Place::over(path, stood).sparing(&spare);
         let mut outcome =
             self.doc
                 .save_reviewed(&place, review, progress)
@@ -178,11 +189,23 @@ impl Session {
         consent: SaveConsent,
         progress: impl FnMut(f64),
     ) -> Result<SaveOutcome, document::Error> {
+        self.save_sparing(path, None, consent, progress)
+    }
+
+    /// [`Self::save_to_with`], making room for the new backup without the one at `wanted`, which
+    /// is about to be opened.
+    pub fn save_sparing(
+        &mut self,
+        path: Option<&Path>,
+        wanted: Option<&Path>,
+        consent: SaveConsent,
+        progress: impl FnMut(f64),
+    ) -> Result<SaveOutcome, document::Error> {
         let path = path
             .or(self.path())
             .ok_or(document::Error::NoPath)?
             .to_path_buf();
-        self.save_as_with(path, consent, progress)
+        self.write(&path, wanted, consent, progress)
     }
 
     /// Write a copy to `path`, whatever is wrong with it, reporting write progress as a

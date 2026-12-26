@@ -63,7 +63,7 @@ describe("the cards", () => {
     expect(html).toContain("1 (Rocky Asteroid Belt)");
     expect(html).toContain("Wenkwort Gardens");
     expect(html).toContain(
-      '<div class="pick-card-note warn">One per galaxy. Already in this galaxy (1). You can still place it.</div>',
+      '<div class="pick-note warn">One per galaxy. Already in this galaxy (1). You can still place it.</div>',
     );
   });
 
@@ -99,7 +99,7 @@ describe("the cards", () => {
     expect(html).toContain("Tiyanki Graveyard");
     expect(html).toContain("fleets and guardians, debris, wrecks and storms");
     expect(html).toContain(
-      '<div class="pick-card-note warn">Tiyun Ort is already in this galaxy, so its event chain stays with that one.</div>',
+      '<div class="pick-note warn">Tiyun Ort is already in this galaxy, so its event chain stays with that one.</div>',
     );
   });
 });

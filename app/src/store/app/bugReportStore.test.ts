@@ -16,6 +16,7 @@ import {
   wording,
 } from "../sessionFixture";
 import { useUpdateStore } from "./updateStore";
+import {} from "../../test/questions";
 
 const report = () => useBugReportStore.getState();
 
@@ -259,7 +260,7 @@ describe("saving a document a crash may have left half changed", () => {
     await session().save();
     expect(asked).toHaveLength(1);
     expect(asked[0].focus).toBe("cancel");
-    expect(wording(asked[0]).title).toBe("One of your changes may be incomplete");
+    expect(wording(asked[0]).title).toBe("Save over this file?");
     expect(mockedIpc.save).not.toHaveBeenCalled();
   });
 

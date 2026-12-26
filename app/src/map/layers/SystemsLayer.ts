@@ -11,7 +11,7 @@ import { STAR_BASE_PX, starDiameterPx } from "../../lib/visual/starSize";
 import { FILTERED_ALPHA, ORIGIN_ALPHA } from "../../lib/visual/style";
 import { getTexture, onTextures, requestTextures } from "../../lib/visual/textures";
 import { destroyChildren } from "./destroyChildren";
-import { markerScale, type DragState, type MapLayer } from "./MapLayer";
+import { markerScale, type MapLayer } from "./MapLayer";
 import { STAR_ART_BLEND, StarClusters } from "./StarClusters";
 
 /** Radius of the generated glow texture in pixels; sprites are scaled from it. */
@@ -180,8 +180,8 @@ export class SystemsLayer implements MapLayer {
   }
 
   /** A drag in progress: each star's glyph at its destination, the originals dimmed. */
-  setDragState(drag: DragState | null): void {
-    const ghosts = drag?.ghosts ?? [];
+  private previewDrag(): void {
+    const ghosts = this.drawn.drag?.ghosts ?? [];
     for (const id of this.faded) this.applyFade(id, 1);
     this.faded = new Set(ghosts.map((g) => g.id));
     for (const id of this.faded) this.applyFade(id, ORIGIN_ALPHA);
@@ -193,14 +193,15 @@ export class SystemsLayer implements MapLayer {
     }
     this.previews.forEach((preview, i) => {
       const ghost = ghosts[i];
+      const node = ghost && this.nodes.get(ghost.id);
       const source = ghost && this.sprites.get(ghost.id);
       preview.visible = source !== undefined;
-      if (!source) return;
+      if (!node || !source) return;
       preview.texture = source.texture;
       preview.blendMode = source.blendMode;
       preview.tint = source.tint;
       preview.scale.copyFrom(source.scale);
-      preview.position.set(ghost.x, ghost.y);
+      this.drawn.stand(preview, node);
     });
   }
 
@@ -224,7 +225,11 @@ export class SystemsLayer implements MapLayer {
   }
 
   /** Moves only the stars drawn somewhere else now. */
-  onDrawn({ moved }: DrawnChange): void {
+  onDrawn({ moved, drag }: DrawnChange): void {
+    if (drag) {
+      this.previewDrag();
+      return;
+    }
     for (const id of moved) {
       this.lift(id);
       this.rescale(id);

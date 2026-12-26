@@ -4,6 +4,7 @@ import { useFileSessionStore } from "../../store/fileSessionStore";
 import { documentLoading } from "../../store/file/fileSessionStore.saveGate";
 import { useT } from "../../store/app/languageStore";
 import { Dialog } from "../Dialog";
+import { ProgressBar } from "../dialogs/ProgressBar";
 import "./loading.css";
 
 const PHASE: Record<string, MessageKey> = {
@@ -47,29 +48,10 @@ export function LoadingOverlay() {
               ? t("overlays.loading.working")
               : phaseLabel(progress)}
         </div>
-        {!settling && progress !== null ? (
-          <div
-            className="progress-bar"
-            role="progressbar"
-            aria-label={t("overlays.loading.opening")}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progress.fraction * 100)}
-          >
-            <div
-              className="progress-fill"
-              style={{ width: `${Math.round(progress.fraction * 100)}%` }}
-            />
-          </div>
-        ) : (
-          <div
-            className="progress-bar indeterminate"
-            role="progressbar"
-            aria-label={t("overlays.loading.opening")}
-          >
-            <div className="progress-fill" />
-          </div>
-        )}
+        <ProgressBar
+          label={t("overlays.loading.opening")}
+          fraction={settling ? null : (progress?.fraction ?? null)}
+        />
       </Dialog>
     </div>
   );

@@ -29,7 +29,7 @@ import {
 } from "../../test/builders";
 import { systemContext, type SystemContext } from "./context";
 import { EARTH, fixed, LUNA, MARS, SUN, SYSTEM } from "./fixture";
-import type { SceneStructure } from "./structures";
+import type { SceneStructure } from "./structures/structure";
 import { NO_SOURCES, placeIn, type SceneSubject, type SystemSources } from "./sources";
 
 export const INITIALIZER = "context_init";

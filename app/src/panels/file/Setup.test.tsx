@@ -16,6 +16,11 @@ beforeEach(() => {
   useGameDataStore.setState({ ...useGameDataStore.getInitialState() });
 });
 
+it("has one yellow button, which goes on", () => {
+  expect(markup().match(/class="primary"[^>]*>[^<]*/g)).toEqual(['class="primary">Continue']);
+  expect(markup()).not.toContain('class="link"');
+});
+
 describe("Setup mods and saves row", () => {
   it("says the folder is found on Continue before game data loads", () => {
     const html = card();

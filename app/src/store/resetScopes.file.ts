@@ -21,6 +21,7 @@ import { useLeaderPickerStore } from "./leaders/leaderPickerStore";
 import { usePageStore } from "./pages/pageStore";
 import { usePlanetMoveStore } from "./bodies/planetMoveStore";
 import { useResourcePickerStore } from "./empires/resourcePickerStore";
+import { useQuestionStore } from "./questionStore";
 import { useSceneStore } from "./sceneStore";
 import { useSpecialPickerStore } from "./pickers/specialPickerStore";
 import { useStarBuilderStore } from "./pickers/starBuilderStore";
@@ -60,6 +61,7 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   () => useMegastructureAddStore.getState().cancel(),
   () => useAmbientObjectAddStore.getState().cancel(),
   () => useFeZoneFitStore.getState().cancel(),
+  () => useQuestionStore.getState().forgetDocument(),
   () => usePageStore.getState().clear(),
   () => useEmpirePrecursorStore.getState().clear(),
   () => useLeaderEditsStore.getState().clear(),

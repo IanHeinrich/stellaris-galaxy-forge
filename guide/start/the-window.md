@@ -70,8 +70,8 @@ On a Mac, read <kbd>Cmd</kbd> wherever this guide says <kbd>Ctrl</kbd>.
   [Make a scenario](../scenario/make-a-scenario.md).
 - "Open…" (<kbd>Ctrl</kbd>+<kbd>O</kbd>) brings back the
   [Open screen](open.md).
-- "Reload from disk" reads the file again. It asks first if you have
-  unsaved edits. A scenario with no unsaved edits reloads by itself when
+- "Reload from disk" reads the file again. It asks about unsaved edits
+  first. A scenario with no unsaved edits reloads by itself when
   another program saves it. See
   [When the file changes on disk](../safety/saving.md#when-the-file-changes-on-disk).
 - "Backups…" lists the earlier versions of the open file, so you can go

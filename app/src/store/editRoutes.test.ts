@@ -149,6 +149,95 @@ it("sends every edit through applyOp, runEdit or runAnswered", () => {
   expect(strays, `Send an op with applyOp from ${SENDER}`).toEqual([]);
 });
 
+/** What asks for an edit, which counts as asked for only once one of these runs. */
+const ASKERS = new Set([
+  ...RUNNERS,
+  "applyOp",
+  "runOp",
+  "applySymmetric",
+  "applyGeometry",
+  "applyGeometryFrom",
+]);
+
+/** Whether `node` is in a branch that returns before `later`, which it doesn't hold. */
+function branchedOff(node: ts.Node, later: ts.Node): boolean {
+  for (let at = node.parent; at; at = at.parent) {
+    if (later.pos >= at.pos && later.end <= at.end) return false;
+    if (!ts.isIfStatement(at)) continue;
+    const { thenStatement: then } = at;
+    if (node.pos < then.pos || node.end > then.end) continue;
+    const last = ts.isBlock(then) ? then.statements.at(-1) : then;
+    if (last !== undefined && ts.isReturnStatement(last)) return true;
+  }
+  return false;
+}
+
+/** Each edit `source` asks for only after waiting for something, when no save or close sees it. */
+function lateEdits(path: string, source: string): string[] {
+  const file = parse(path, source);
+  const late: string[] = [];
+  const note = (node: ts.Node, what: string) => {
+    const { line } = file.getLineAndCharacterOfPosition(node.getStart());
+    late.push(`app/src/${path}:${line + 1}: ${what}`);
+  };
+  type Body = { waits: ts.Node[]; asks: ts.CallExpression[] };
+  const visit = (node: ts.Node, body: Body | null) => {
+    const own: Body | null = ts.isFunctionLike(node) ? { waits: [], asks: [] } : body;
+    ts.forEachChild(node, (child) => visit(child, own));
+    if (own === null) return;
+    if (ts.isAwaitExpression(node)) own.waits.push(node);
+    if (ts.isCallExpression(node) && ASKERS.has(node.expression.getText())) own.asks.push(node);
+    if (own === body) return;
+    const chained =
+      ts.isCallExpression(node.parent) &&
+      /\.(then|finally)$/.test(node.parent.expression.getText());
+    for (const ask of own.asks) {
+      const waited = own.waits.some((wait) => wait.end <= ask.pos && !branchedOff(wait, ask));
+      if (chained || waited) note(ask, ask.expression.getText());
+    }
+  };
+  visit(file, null);
+  for (const statement of file.statements.filter(ts.isVariableStatement)) {
+    if (!(statement.declarationList.flags & ts.NodeFlags.Let)) continue;
+    if (/= Promise\.resolve\(/.test(statement.getText())) note(statement, "a queue of its own");
+  }
+  return late;
+}
+
+it("sees an edit asked for after a wait, chained to a promise or kept in a second queue", () => {
+  const source = [
+    "let queue: Promise<unknown> = Promise.resolve();",
+    "async function read() {",
+    "  const page = await ipc.getPage();",
+    "  return applyOp(page.op);",
+    "}",
+    "async function agreed() {",
+    "  if (!(await asked())) return false;",
+    "  return applyOp(op);",
+    "}",
+    "void ready.then(() => applyOp(op));",
+    "const now = () => applyOp(async () => (await ipc.getPage()).op);",
+    "async function either() {",
+    "  if (one) return (await runEdit(edit)) !== null;",
+    "  return applyOp(op);",
+    "}",
+  ];
+  expect(lateEdits("store/bad.ts", source.join("\n"))).toEqual([
+    "app/src/store/bad.ts:4: applyOp",
+    "app/src/store/bad.ts:8: applyOp",
+    "app/src/store/bad.ts:10: applyOp",
+    "app/src/store/bad.ts:1: a queue of its own",
+  ]);
+});
+
+it("asks for every edit at once, in the one queue that saving and leaving wait for", () => {
+  const late = Object.entries(SOURCES)
+    .filter(([path]) => !path.startsWith("generated/") && path !== "store/editor/editQueue.ts")
+    .filter(([, source]) => /\b(apply|run)[A-Z]|= Promise\.resolve\(/.test(source))
+    .flatMap(([path, source]) => lateEdits(path, source));
+  expect(late, "Read what the edit needs in the builder given to applyOp").toEqual([]);
+});
+
 it("keeps edits out of the editor store", () => {
   const actions = Object.entries(useEditorStore.getInitialState())
     .filter(([, value]) => typeof value === "function")

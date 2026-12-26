@@ -104,9 +104,9 @@ function MasterPill({ group, dead }: { group: Group; dead?: string }) {
   return (
     <button
       type="button"
-      role="menuitem"
+      role="menuitemcheckbox"
       className={sourced("master-pill", group.source)}
-      aria-pressed={pressed}
+      aria-checked={pressed}
       aria-label={t(MASTER_LAYERS_LABEL[group.source])}
       disabled={dead !== undefined}
       title={
@@ -171,9 +171,9 @@ function PrecursorRow({ region }: { region: PrecursorRegion }) {
     <div className="menu-row menu-eye-row">
       <button
         type="button"
-        role="menuitem"
+        role="menuitemcheckbox"
         className="menu-item"
-        aria-pressed={on}
+        aria-checked={on}
         aria-label={t(on ? "chrome.layers.hide_region" : "chrome.layers.show_region", { name })}
         title={t(on ? "chrome.layers.hide_region" : "chrome.layers.show_region", { name })}
         onClick={() => togglePrecursor(key)}
@@ -182,9 +182,9 @@ function PrecursorRow({ region }: { region: PrecursorRegion }) {
       </button>
       <button
         type="button"
-        role="menuitem"
+        role="menuitemcheckbox"
         className="menu-item"
-        aria-pressed={soloed}
+        aria-checked={soloed}
         title={
           soloed
             ? t("chrome.layers.show_every_region")

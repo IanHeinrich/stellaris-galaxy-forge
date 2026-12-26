@@ -6,13 +6,14 @@ import * as ipc from "../../api/ipc";
 import { bodyName } from "../../lib/details/labels";
 import { t } from "../../lib/i18n/index";
 import {
+  DELETE_RING_WORLD,
   deleteRingWorldQuestion,
   ringWorldParts,
   type RingColony,
   type RingWorldParts,
 } from "../../lib/megastructures/ringWorldRemoval";
-import { confirmDeletion } from "../confirmDeletion";
-import { runEdit } from "../editor/editorEdits";
+import { confirmDeletion, onlyWay } from "../confirmDeletion";
+import { runEdit, settledSystems } from "../editor/editorEdits";
 import { useGalaxyStore } from "../galaxyStore";
 import { useGameDataStore } from "../gameDataStore";
 
@@ -26,15 +27,18 @@ async function lossOf(system: number): Promise<{ parts: RingWorldParts; colonies
   return { parts, colonies };
 }
 
-/** Deletes every ring world of `system` once the user confirms, then shows the system's page. */
-export function deleteRingWorld(system: number): Promise<boolean> {
+/** Deletes every ring world of system `pressed` once the user confirms, then shows the system's page. */
+export async function deleteRingWorld(pressed: number): Promise<boolean> {
+  const [system] = (await settledSystems([pressed])) ?? [];
+  if (system === undefined) return false;
   const name = useGalaxyStore.getState().systemName(system);
   return confirmDeletion({
-    title: name,
+    name,
     unreadable: t("status.deletion.unreadable_ring_world", { name }),
     read: () => lossOf(system),
     question: ({ parts, colonies }) =>
       deleteRingWorldQuestion(name, parts.planets.length, colonies),
+    answers: onlyWay(t(DELETE_RING_WORLD)),
     apply: async () => (await runEdit(() => ipc.deleteRingWorld(system))) !== null,
     gone: ({ parts, colonies }) => ({
       planets: parts.planets,

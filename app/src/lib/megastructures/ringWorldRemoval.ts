@@ -7,6 +7,7 @@ import type { MegastructureView } from "../../generated/MegastructureView";
 import type { Op } from "../../generated/Op";
 import type { PlanetPage } from "../../generated/PlanetPage";
 import type { SystemDetails } from "../../generated/SystemDetails";
+import type { Asking } from "../asking";
 import { t, type MessageKey } from "../i18n";
 import { listed } from "../text";
 import { colonyParts } from "../details/planetRemoval";
@@ -74,22 +75,23 @@ export interface RingColony {
 }
 
 /**
- * The confirm for deleting the ring world in the system named `system`, whose `planets`
+ * The question before deleting the ring world in the system named `system`, whose `planets`
  * planets go with `colonies` on them.
  */
 export function deleteRingWorldQuestion(
   system: string,
   planets: number,
   colonies: readonly RingColony[],
-): string {
+): Asking {
   const removed =
     planets === 0
       ? t("details.removal.ring_removed_none")
       : t("details.removal.ring_removed", { n: planets });
   const colony = settled(colonies);
-  return colony === null
-    ? t("details.removal.ring_question", { system, removed })
-    : t("details.removal.ring_question_settled", { system, removed, settled: colony });
+  return {
+    title: t("details.removal.ask.delete_ring_world", { system }),
+    text: colony === null ? [removed] : [removed, colony],
+  };
 }
 
 /** What the confirm says of the colonies that go first; `null` for none. */

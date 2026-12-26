@@ -7,6 +7,7 @@ import { barShows } from "./lib/visual/barMode";
 import { MapCanvas } from "./map/MapCanvas";
 import { Loading, Overlays } from "./panels/overlays/Overlays";
 import { AreaBoundary } from "./panels/Boundary";
+import { ProgressBar } from "./panels/dialogs/ProgressBar";
 import { browseInitializers } from "./panels/initializerEntry";
 import { CopyNotice } from "./panels/chrome/CopyNotice";
 import { CrashNotice } from "./panels/chrome/CrashNotice";
@@ -41,6 +42,7 @@ import { useT } from "./store/app/languageStore";
 import { useLayoutStore } from "./store/app/layoutStore";
 import { usePaintModStore } from "./store/file/paintModStore";
 import { useBugReportStore } from "./store/app/bugReportStore";
+import { closeWindow } from "./store/app/closeWindow";
 import { useBarMode, useSceneSystem } from "./store/sceneStore";
 import { useUpdateStore } from "./store/app/updateStore";
 
@@ -57,9 +59,7 @@ function FileState() {
     return (
       <div className="save-progress" title={t("chrome.top_bar.saving_title")}>
         <span>{t("chrome.top_bar.saving", { percent: String(percent) })}</span>
-        <div className="progress-bar">
-          <div className="progress-fill" style={{ width: `${percent}%` }} />
-        </div>
+        <ProgressBar label={t("chrome.top_bar.saving_title")} fraction={progress?.fraction ?? 0} />
       </div>
     );
   }
@@ -177,11 +177,10 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const unlisten = getCurrentWindow().onCloseRequested(async (e) => {
-      const stay =
-        !(await useBugReportStore.getState().confirmLeave()) ||
-        !(await useFileSessionStore.getState().confirmDiscard());
-      if (stay) e.preventDefault();
+    const window = getCurrentWindow();
+    const unlisten = window.onCloseRequested(async (e) => {
+      e.preventDefault();
+      await closeWindow(() => window.destroy());
     });
     return () => void unlisten.then((f) => f());
   }, []);
@@ -212,8 +211,10 @@ function App() {
             {status === "ready" && tools && <ToolOptions />}
             {status === "ready" && shown !== null && <SceneCrumb system={shown} />}
             {status === "ready" && <CutBar />}
-            {status === "ready" && <PrepareLegend />}
-            <TiltControl />
+            <div className="map-corner">
+              {status === "ready" && <PrepareLegend />}
+              <TiltControl />
+            </div>
           </AreaBoundary>
           {status !== "ready" && (
             <AreaBoundary place="map">

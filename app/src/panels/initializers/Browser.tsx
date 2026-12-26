@@ -85,7 +85,7 @@ function Browsing() {
 
   return (
     <BrowseDialog
-      label={t("fields.initializers.dialog_label")}
+      title={t("fields.initializers.dialog_label")}
       className="ib"
       onClose={close}
       searchLabel={t("fields.initializers.search")}

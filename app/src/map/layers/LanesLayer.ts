@@ -7,13 +7,12 @@ import { pairKey } from "../../lib/geometry/pairs";
 import { cellKey } from "../../lib/spatialGrid";
 import type { Camera } from "../Camera";
 import { DETAIL_SCALE } from "../../lib/visual/labels";
-import type { MoveGhost } from "../moveGhosts";
 import { LaneTable } from "../laneTable";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
 import { DrawnPositions, type DrawnChange } from "../drawnPositions";
 import { ORIGIN_LANE_ALPHA } from "../../lib/visual/style";
 import { evenDashedLine } from "./dashes";
-import { sameKeys, type DragState, type MapLayer } from "./MapLayer";
+import { sameKeys, type MapLayer } from "./MapLayer";
 import { regionsShown } from "../../lib/empires/precursors";
 
 export interface LaneStyle {
@@ -43,8 +42,6 @@ const RELAY_STEPS = 8;
 /** Pixels per world unit at which the lanes start easing from the far look to the near one. */
 const EASE_FROM_SCALE = 1;
 const EASE_STEPS = 16;
-
-const NO_DRAG: ReadonlyMap<number, MoveGhost> = new Map();
 
 function mixChannel(a: number, b: number, shift: number, t: number): number {
   const ca = (a >> shift) & 0xff;
@@ -133,7 +130,6 @@ export class LanesLayer implements MapLayer {
   private systems: Systems = EMPTY_CONTEXT.systems;
   private bypasses = EMPTY_CONTEXT.bypasses;
   private relays: ReadonlySet<number> = new Set();
-  private dragged: ReadonlyMap<number, MoveGhost> = NO_DRAG;
   private ease = 0;
   private relayStep = 0;
 
@@ -169,19 +165,6 @@ export class LanesLayer implements MapLayer {
     for (const tile of dirty) this.drawTile(tile);
   }
 
-  /** Dims the lanes of the systems being dragged; their ghost lanes take their place. */
-  setDragState(drag: DragState | null): void {
-    const dragged = drag?.byId ?? NO_DRAG;
-    const same = sameKeys(dragged, this.dragged);
-    if (same) return;
-    const dirty = new Set<number>();
-    for (const ids of [this.dragged.keys(), dragged.keys()]) {
-      for (const id of ids) for (const entry of this.table.of(id)) dirty.add(entry.tile);
-    }
-    this.dragged = dragged;
-    for (const tile of dirty) this.drawTile(tile);
-  }
-
   onViewport(cam: Camera): void {
     const ease = laneEase(cam.scale);
     const relayStep = Math.round(Math.log2(cam.scale) * RELAY_STEPS);
@@ -195,8 +178,12 @@ export class LanesLayer implements MapLayer {
     }
   }
 
-  /** Redraws only the tiles holding a lane of a system drawn somewhere else now. */
-  onDrawn({ moved }: DrawnChange): void {
+  /**
+   * Redraws only the tiles holding a lane of a system drawn somewhere else now. A drag dims the
+   * lanes of its systems where they were, and their ghost lanes take their place.
+   */
+  onDrawn({ moved, drag }: DrawnChange): void {
+    if (drag && !drag.regrabbed) return;
     const dirty = new Set<number>();
     for (const id of moved) for (const entry of this.table.of(id)) dirty.add(entry.tile);
     for (const tile of dirty) this.drawTile(tile);
@@ -342,8 +329,8 @@ export class LanesLayer implements MapLayer {
       const a = this.systems.get(entry.ends[0]);
       const b = this.systems.get(entry.ends[1]);
       if (!a || !b) continue;
-      const from = this.drawn.at(a);
-      const to = this.drawn.at(b);
+      const from = this.drawn.restAt(a);
+      const to = this.drawn.restAt(b);
       g.moveTo(from.x, from.y).lineTo(to.x, to.y);
       any = true;
     }
@@ -365,7 +352,7 @@ export class LanesLayer implements MapLayer {
         const a = this.systems.get(entry.ends[0]);
         const b = this.systems.get(entry.ends[1]);
         if (!a || !b) continue;
-        evenDashedLine(g, this.drawn.at(a), this.drawn.at(b), DASH, GAP);
+        evenDashedLine(g, this.drawn.restAt(a), this.drawn.restAt(b), DASH, GAP);
         any = true;
       }
       if (any) {
@@ -379,6 +366,6 @@ export class LanesLayer implements MapLayer {
   }
 
   private faded(entry: LaneEntry): boolean {
-    return entry.ends.some((id) => this.dragged.has(id));
+    return entry.ends.some((id) => this.drawn.isDragged(id));
   }
 }

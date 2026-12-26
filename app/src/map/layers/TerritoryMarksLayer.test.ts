@@ -26,7 +26,7 @@ class DeferredClient extends InlineTerritoryClient {
 }
 
 function layerWith(marks: Marks, client = new InlineTerritoryClient()): TerritoryMarksLayer {
-  const layer = new TerritoryMarksLayer(client);
+  const layer = new TerritoryMarksLayer(() => client);
   layer.rebuild(mapContext(NODES));
   viewport(layer, 1);
   layer.setTerritoryMarks(marks);
@@ -102,6 +102,20 @@ describe("the marks on the map", () => {
     layer.setTerritoryMarks(new Map([[2, 7]]));
     client.answer();
     expect(painted(layer, "given").minX).toBeGreaterThan(200);
+  });
+
+  it("start no worker until something is marked, and only the one", () => {
+    let started = 0;
+    const layer = new TerritoryMarksLayer(() => {
+      started++;
+      return new InlineTerritoryClient();
+    });
+    layer.rebuild(mapContext(NODES));
+    layer.applyDelta({ systems: [mapNode(0, 5, "A")] });
+    expect(started).toBe(0);
+    layer.setTerritoryMarks(new Map([[0, 7]]));
+    layer.setTerritoryMarks(new Map([[1, 7]]));
+    expect(started).toBe(1);
   });
 
   it("keep their stripes between 24 and 48 pixels at every zoom", () => {

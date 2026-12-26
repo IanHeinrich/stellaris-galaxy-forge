@@ -16,6 +16,7 @@ import {
   type PickerSection,
   type PickRow,
 } from "../details/picker";
+import type { Asking } from "../asking";
 import { t, type MessageKey } from "../i18n";
 import { classWords, ENVOY, leaderRole, leaderStanding, type LeaderData } from "./leaders";
 import { traitWords } from "./leaderTraits";
@@ -39,14 +40,20 @@ export function addGrayOp(country: number): Op {
   return { type: "AddGray", country };
 }
 
-/** The confirm for dismissing `leader` of the empire named `empire`, with the post they leave. */
-export function dismissQuestion(leader: LeaderView, empire: string, data: LeaderData): string {
+/** The question before dismissing `leader` of the empire named `empire`, with the post they leave. */
+export function dismissQuestion(leader: LeaderView, empire: string, data: LeaderData): Asking {
   const name = leaderName(leader);
-  if (leader.ruler) return t("entity.leader.dismiss_ruler_question", { name, empire });
+  if (leader.ruler) {
+    return {
+      title: t("entity.leader.ask_ruler", { name, empire }),
+      text: [t("entity.leader.goes_ruler")],
+    };
+  }
   const posted = leader.heir || leader.council_seat !== null || leader.posting !== null;
-  return posted
-    ? t("entity.leader.dismiss_posted_question", { name, empire, role: leaderRole(leader, data) })
-    : t("entity.leader.dismiss_question", { name, empire });
+  return {
+    title: t("entity.leader.dismiss_question", { name, empire }),
+    text: posted ? [t("entity.leader.goes_posted", { role: leaderRole(leader, data) })] : [],
+  };
 }
 
 /** A paragon in the picker, and what their row does. */

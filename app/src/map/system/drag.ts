@@ -1,5 +1,5 @@
 import { DRAG_HINTS, type GeometryIntent } from "../../lib/details/orbitIntent";
-import { near, polar, polarAbout, wrapDegrees } from "../../lib/details/orbits";
+import { polar, polarAbout, wrapDegrees } from "../../lib/details/orbits";
 import { t, type MessageKey } from "../../lib/i18n";
 import type { Pt } from "../../lib/geometry/pt";
 import type { SystemContext } from "./context";
@@ -108,6 +108,11 @@ export interface Drag {
 }
 
 export const ORIGIN: Pt = { x: 0, y: 0 };
+
+/** From the pointer at `from`, where it was grabbed, to a thing's point at `at`. */
+export function grabOf(at: Pt, from: Pt): Pt {
+  return { x: at.x - from.x, y: at.y - from.y };
+}
 
 /** `angle` in whole degrees, or in Shift's steps. */
 export function snapAngle(angle: number, shift: boolean): number {
@@ -232,35 +237,4 @@ export function nearestWithin<T>(
     }
   }
   return best;
-}
-
-/** A thing held freely about the centre: its radius and angle, point, readout and whether it moved. */
-export interface FreeStep extends Polar {
-  readonly point: Pt;
-  readonly readout: DragReadout;
-  readonly changed: boolean;
-}
-
-/**
- * Where a thing held at `held` lands about `centre`, the system's centre unless given, freely: at a
- * whole radius of at least 1 and an angle in whole degrees or Shift's steps, read against where it
- * stood at `was`. Its point is about the system's centre.
- */
-export function freeStep(held: Pt, was: Pt, shift: boolean, centre: Pt = ORIGIN): FreeStep {
-  const radius = Math.max(1, Math.round(Math.hypot(held.x - centre.x, held.y - centre.y)));
-  const angle = snapAngle(polarAbout(held, centre).angle, shift);
-  const from = polarAbout(was, centre);
-  const same = near(radius, from.radius) && near(wrapDegrees(angle - from.angle + 180), 180);
-  return {
-    radius,
-    angle,
-    point: polar(centre.x, centre.y, radius, angle),
-    readout: {
-      text: t("map.drag.free_readout", {
-        radius: change(from.radius, radius),
-        angle: degrees(angle),
-      }),
-    },
-    changed: !same,
-  };
 }

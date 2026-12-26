@@ -218,15 +218,9 @@
   text-align: left;
 }
 
-.pick-card-note {
-  margin-top: 5px;
-}
-
-/* The notes take the height left over and scroll, so the title and the buttons stay in view. */
-.notice-dialog.update-dialog {
+.dialog.update-dialog {
   width: min(720px, 100%);
   max-height: min(86vh, 800px);
-  overflow-y: auto;
 }
 
 .update-rate {
@@ -239,10 +233,7 @@
 }
 
 .update-notes {
-  flex: 0 1 auto;
-  min-height: 0;
   padding: 8px 10px;
-  overflow-y: auto;
   overflow-wrap: anywhere;
   font-size: var(--text-control);
   background: var(--bg);
@@ -310,55 +301,81 @@
   text-align: right;
 }
 
-/* A fixed height, so the dialog keeps its size as the selection and the filter change the tiles. */
-.dialog.megastructure-add-dialog {
-  width: min(1040px, 100%);
-  height: min(86vh, 800px);
-  max-height: min(86vh, 800px);
-  container-type: inline-size;
+/* The windows that add to a system: a picture, a name and lines to a row, and what the row is
+   beside them. */
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px;
 }
 
-.megastructure-add-body {
+.add-portrait {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  background: var(--bg-panel);
+  border-radius: 3px;
+}
+
+.add-portrait img,
+.add-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.add-entry {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
-.megastructure-add-body > .field {
-  margin: 6px 0;
+.add-name {
+  overflow-wrap: anywhere;
 }
 
-.megastructure-add-browse {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 220px minmax(0, 1fr) 260px;
-  gap: 12px;
-  min-height: 0;
-  margin: 6px 0 10px;
+.add-category,
+.add-summary {
+  font-size: var(--text-hint);
+  overflow-wrap: anywhere;
 }
 
-@container (max-width: 860px) {
-  .megastructure-add-browse {
-    grid-template-columns: 200px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) 220px;
-  }
-
-  .megastructure-add-preview {
-    grid-column: 1 / -1;
-  }
+.add-category {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Ambient objects have no stages, so their list sits beside the preview at any width. */
-.dialog.megastructure-add-dialog.ambient-object-add-dialog {
-  width: min(780px, 100%);
+/* Room beside the megastructures for the stages' tiles and a ring world's picks. */
+.megastructure-window .browse-cols {
+  --detail: min(560px, 50%);
 }
 
-.megastructure-add-browse.ambient-object-add-browse {
-  grid-template-rows: none;
-  grid-template-columns: 260px minmax(0, 1fr);
+.add-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.ambient-object-add-browse > .megastructure-add-preview {
-  grid-column: auto;
+.add-detail > * {
+  flex: none;
+}
+
+.add-detail > .field {
+  margin: 0;
+}
+
+.add-detail h2 {
+  font-size: 14px;
+}
+
+.add-picture {
+  align-self: center;
+  width: 200px;
+  height: 200px;
 }
 
 /* An object with no model to show, such as a cloud or a particle effect. */
@@ -368,144 +385,72 @@
   border-radius: 3px;
 }
 
-/* Holds the browse area's room while the shell reads what fits, so the dialog doesn't jump. */
-.megastructure-add-loading {
+/* The game's construction card pictures are 570 by 222. */
+.add-banner {
+  width: 100%;
+  aspect-ratio: 570 / 222;
+  overflow: hidden;
+  border-radius: 3px;
+}
+
+.add-refusal {
+  margin: 0;
+  color: var(--warn);
+}
+
+.add-produces ul {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.add-produces li {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  margin: 6px 0 10px;
-  color: var(--fg-muted);
+  gap: 3px;
 }
 
-.spinner {
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--border);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spinner-turn 0.8s linear infinite;
+.add-produces img {
+  width: 16px;
+  height: 16px;
 }
 
-@keyframes spinner-turn {
-  to {
-    transform: rotate(360deg);
-  }
+.add-lines ul {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 2.4s;
-  }
+.add-lines li {
+  overflow-wrap: anywhere;
 }
 
-.megastructure-add-list-column {
+.add-description {
+  margin: 0;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+/* The stages of a megastructure as tiles, a row to a chain. */
+.stage-grid {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-height: 0;
-}
-
-.megastructure-add-list-column > .filter-input {
-  margin: 0;
-}
-
-.megastructure-add-list,
-.megastructure-add-grid {
-  flex: 1;
-  min-height: 0;
-  margin: 0;
-  overflow-y: auto;
+  gap: 8px;
+  padding: 6px;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 4px;
 }
 
-.megastructure-add-list {
-  padding: 2px 0;
-  list-style: none;
-}
-
-.megastructure-add-list > [role="option"] {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 10px;
-  cursor: pointer;
-}
-
-.megastructure-add-portrait {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-  background: var(--bg-panel);
-  border-radius: 3px;
-}
-
-.megastructure-add-portrait img,
-.megastructure-add-banner img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.megastructure-add-entry {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.megastructure-add-name {
-  overflow-wrap: anywhere;
-}
-
-.megastructure-add-category,
-.megastructure-add-summary {
-  font-size: var(--text-hint);
-  overflow-wrap: anywhere;
-}
-
-.megastructure-add-category {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.megastructure-add-section {
-  padding: 6px 10px 2px;
-  color: var(--fg-muted);
-  font-size: var(--text-hint);
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.megastructure-add-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 6px;
-}
-
-.megastructure-add-list:focus,
-.megastructure-add-grid:focus {
+.stage-grid:focus {
   outline: none;
 }
 
-.megastructure-add-list:focus-visible,
-.megastructure-add-grid:focus-visible {
+.stage-grid:focus-visible {
   border-color: var(--fg-muted);
-}
-
-.megastructure-add-middle {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  min-height: 0;
 }
 
 /* A whole ring world's picks under its tiles: a radio per quadrant and stage, and the planets. */
@@ -551,6 +496,7 @@
 .ring-world-quadrants th {
   font-size: var(--text-note);
   font-weight: normal;
+  overflow-wrap: anywhere;
 }
 
 .ring-world-quadrants thead th:first-child,
@@ -571,18 +517,37 @@
   font-size: var(--text-note);
 }
 
+.radio-choice.stacked {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.radio-choice.stacked label {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.radio-choice.stacked label > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.45;
+}
+
 .radio-choice label {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 
-.megastructure-add-row-label {
+.stage-row-label {
   margin: 0 0 2px 2px;
   font-size: var(--text-note);
 }
 
-.megastructure-add-row {
+.stage-row {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   grid-auto-rows: max-content;
@@ -592,7 +557,7 @@
   list-style: none;
 }
 
-.megastructure-add-tile {
+.stage-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -601,40 +566,35 @@
   padding: 4px;
 }
 
-.megastructure-add-refused {
+.stage-tile.refused {
   opacity: 0.5;
 }
 
-.megastructure-add-mark,
-.megastructure-add-count {
+.stage-mark,
+.stage-count {
   font-size: var(--text-small);
 }
 
-.megastructure-add-refusal {
-  margin: 0;
-  color: var(--warn);
-}
-
-.megastructure-add-thumb,
-.megastructure-add-picture {
+.stage-thumb,
+.add-picture {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.megastructure-add-thumb {
+.stage-thumb {
   width: 80px;
   height: 80px;
 }
 
-.megastructure-add-thumb img,
-.megastructure-add-picture img {
+.stage-thumb img,
+.add-picture img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.megastructure-add-caption {
+.stage-caption {
   display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
@@ -645,123 +605,71 @@
   -webkit-line-clamp: 2;
 }
 
-.megastructure-add-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 8px 10px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-}
-
-.megastructure-add-picture {
-  flex: none;
-  align-self: center;
-  width: 200px;
-  height: 200px;
-}
-
-/* The game's construction card pictures are 570 by 222. */
-.megastructure-add-banner {
-  flex: none;
-  width: 100%;
-  aspect-ratio: 570 / 222;
-  overflow: hidden;
-  border-radius: 3px;
-}
-
-.megastructure-add-preview h2 {
-  margin: 0;
-  font-size: 14px;
-}
-
-.megastructure-add-produces ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  margin: 2px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.megastructure-add-produces li {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.megastructure-add-produces img {
-  width: 16px;
-  height: 16px;
-}
-
-.megastructure-add-lines ul {
-  margin: 2px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.megastructure-add-lines li {
-  overflow-wrap: anywhere;
-}
-
-.megastructure-add-description {
-  margin: 0;
-  line-height: 1.45;
-  white-space: pre-line;
-}
-
 /* Over the bars and the dock too, so nothing is edited or opened while a save or a restore is asking. */
 .launch.over-window {
   position: fixed;
   z-index: 9;
 }
 
+/* Over every other window: a question about leaving comes up while the update has the whole of it. */
+.launch.question-scrim {
+  z-index: 11;
+}
+
 /* A short dialog: a title, a few lines and a row of buttons. */
-.notice-dialog {
-  width: min(420px, 100%);
+.dialog.question-dialog {
+  width: min(460px, 100%);
+  max-height: min(86vh, 640px);
+}
+
+.question-dialog h1,
+.question-body p {
+  overflow-wrap: anywhere;
+}
+
+.dialog-body.question-body {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: var(--shadow-dialog);
+  padding: 12px 14px;
+  line-height: 1.45;
 }
 
-.notice-dialog h1 {
-  font-size: 15px;
+.dialog-body.question-body:empty {
+  display: none;
+}
+
+/* A scrolling column would squeeze what is in it first. */
+.question-body > * {
+  flex: none;
   margin: 0;
 }
 
-.notice-dialog p {
-  margin: 0;
-}
-
-.notice-dialog .notice-lines {
+.question-lines {
   white-space: pre-line;
 }
 
-.problems-dialog {
-  max-height: 80vh;
-  overflow-y: auto;
-}
-
-.problems-dialog p {
+.problem-group p {
+  margin: 0;
   color: var(--fg-muted);
 }
 
-.problems-dialog ul {
+.save-issues p {
+  margin: 2px 0 0;
+}
+
+.save-issues span {
+  display: block;
+  color: var(--fg-muted);
+}
+
+.problem-group ul {
   margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.problems-dialog li {
+.problem-group li {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -769,7 +677,7 @@
   padding: 3px 0;
 }
 
-.problems-dialog li button.link {
+.problem-group li button.link {
   flex: none;
   padding: 0;
 }
@@ -859,18 +767,19 @@
   font-size: var(--text-control);
 }
 
-.notice-actions {
+.question-answers {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 8px 10px;
 }
 
 /* :focus, because a dialog opened with the mouse gives its first focus no :focus-visible. */
-.notice-actions button:focus {
+.question-answers button:not(.link):focus {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 /* An entry set apart from the rest of the menu by a rule under it. */
@@ -905,14 +814,7 @@
   white-space: normal;
 }
 
-/* The editor chooser: a radio a row, and the program the user picked under Other…. */
-.editor-chooser {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.editor-chooser-list,
+/* The editor chooser's program, picked under Other…. */
 .editor-chooser-other {
   display: flex;
   flex-direction: column;

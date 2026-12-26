@@ -22,7 +22,7 @@ describe("opening a save as a scenario", () => {
 
   it("asks the Paint a Galaxy question", () => {
     expect(shown(dialog())).toContain(t(PAINT_CHECK));
-    expect(buttons(dialog())).toEqual(["?", "Cancel", "Continue"]);
+    expect(buttons(dialog())).toEqual(["?", "Cancel", "Open"]);
   });
 
   it("leaves the question without a way to stop asking", () => {
@@ -35,13 +35,13 @@ describe("opening a picked save", () => {
     expect(renderToStaticMarkup(<OpenModeDialog />)).toBe("");
   });
 
-  it("offers it as a save or as a scenario, with the same Paint a Galaxy question", () => {
+  it("offers it as a save or as a scenario, one pick and one button that opens it", () => {
     useFileSessionStore.setState({ pendingOpen: saveFile().path });
     const html = renderToStaticMarkup(<OpenModeDialog />);
     expect(shown(html)).toContain("Open 2206.11.16.sav");
     expect(shown(html)).toContain("Edit as save");
     expect(shown(html)).toContain("Take its galaxy into a new static galaxy scenario.");
-    expect(shown(html)).toContain(t(PAINT_CHECK));
-    expect(buttons(html).slice(-1)).toEqual(["Cancel"]);
+    expect(buttons(html)).toEqual(["Cancel", "Open"]);
+    expect(html).toMatch(/<button type="submit" class="primary"[^>]*>Open</);
   });
 });

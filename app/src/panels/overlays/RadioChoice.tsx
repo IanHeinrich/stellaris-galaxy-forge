@@ -9,21 +9,30 @@ export interface RadioOption {
   onPick: () => void;
 }
 
-/** A labelled row of radio buttons, `name` grouping them; `after` goes at the end of the row. */
+/**
+ * Labelled radio buttons, `name` grouping them: a row after its `label`, or, `stacked`, one under
+ * another with the label for a screen reader alone. `after` goes at the end.
+ */
 export function RadioChoice({
   label,
   name,
   options,
   after,
+  stacked = false,
 }: {
   label: string;
   name: string;
   options: readonly RadioOption[];
   after?: ReactNode;
+  stacked?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="radio-choice">
-      <span className="muted">{label}</span>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={stacked ? "radio-choice stacked" : "radio-choice"}
+    >
+      {!stacked && <span className="muted">{label}</span>}
       {options.map((option) => (
         <label key={option.key}>
           <input

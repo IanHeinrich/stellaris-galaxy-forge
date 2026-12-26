@@ -30,11 +30,11 @@ read. For a save, try an earlier one from the same campaign.
 
 Pick one of the dialog's three choices:
 
-- "Save As…" saves your edits to another file and leaves the game's
+- "Cancel" writes nothing.
+- "Save as…" saves your edits to another file and leaves the game's
   version alone.
 - "Overwrite" saves over it. The game's newer version is kept beside it
   as a backup.
-- "Cancel" writes nothing.
 
 The file has changed on disk since you opened or last saved it, often
 because Stellaris saved over it. You see this after choosing "Keep my
@@ -74,19 +74,22 @@ Save can also stop for one of these reasons. Fix it and save again:
 
 Before you play the map, turn the mod on in your playset in the
 launcher. If the mod isn't installed, subscribe to it on the Workshop
-first. Continue opens the file anyway. The warning means the scenario is
+first. Open opens the file anyway. The warning means the scenario is
 for the Paint a Galaxy mod, and the mod isn't in your playset. See
 [Export and play](../scenario/play.md#play-a-paint-a-galaxy-map).
 
 ## Open warns that a scenario isn't for Paint a Galaxy
 
-![The Open dialog for a plain scenario, with the For the Paint a Galaxy mod checkbox ticked](../images/scenario/plain-scenario-warning.png)
+![The question for a plain scenario, with Open as it is and Open for the mod](../images/scenario/plain-scenario-warning.png)
 
-Keep "For the Paint a Galaxy mod" ticked to edit the scenario for the
-mod, which most maps need. Untick it only for a map that belongs to a
-mod of your own. Open shows this warning when the scenario was written
-without Paint a Galaxy. "Don't warn me again" stops the question. "Warn
-on plain scenarios" in the Help menu turns it back on. See [Paint a Galaxy](../scenario/paint-a-galaxy.md).
+Click "Open for the mod" to edit the scenario for Paint a Galaxy, which
+most maps need. Click "Open as it is" only for a map that belongs to a
+mod of your own. Open shows this warning for a plain scenario, one that
+was written without Paint a Galaxy.
+
+"Don't warn me again" stops the question, and such scenarios then open as
+they are. "Warn on plain scenarios" in the Help menu turns it back on. See
+[Paint a Galaxy](../scenario/paint-a-galaxy.md).
 
 ## Stars look plain and names look wrong
 

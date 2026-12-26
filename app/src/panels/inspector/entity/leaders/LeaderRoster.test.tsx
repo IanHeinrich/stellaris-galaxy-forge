@@ -38,6 +38,7 @@ import { until } from "../../../../test/wait";
 import { ComboField } from "../../../ComboField";
 import { Inspector } from "../../Inspector";
 import { failed, ready } from "../../../../lib/read";
+import { askedTexts, questions } from "../../../../test/questions";
 
 bindStores();
 
@@ -616,7 +617,7 @@ describe("Dismiss", () => {
     drawnButton("Dismiss").onClick();
     await until(() => expect(stack()).toEqual([HOME_PAGE]));
     expect(mockedIpc.applyOp).toHaveBeenCalledWith({ type: "RemoveLeader", leader: ADA.id });
-    expect(mockedIpc.confirm.mock.calls[0][0]).toBe("Dismiss Ada from Home Empire?");
+    expect(askedTexts()[0]).toBe("Dismiss Ada from Home Empire?");
   });
 
   it("opens the empire's page when they were reached from another", async () => {
@@ -629,11 +630,11 @@ describe("Dismiss", () => {
 
   it("says who follows a ruler, and does nothing when declined", async () => {
     await dismissable(RULER);
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     drawnButton("Dismiss").onClick();
-    await until(() => expect(mockedIpc.confirm).toHaveBeenCalled());
-    expect(mockedIpc.confirm.mock.calls[0][0]).toBe(
-      "Dismiss Linntyla, the ruler of Home Empire? The heir takes over, or Stellaris makes a new ruler.",
+    await until(() => expect(questions).toHaveBeenCalled());
+    expect(askedTexts()[0]).toBe(
+      "Dismiss Linntyla, the ruler of Home Empire? The heir takes over, or the game makes a new ruler.",
     );
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(stack()).toHaveLength(2);

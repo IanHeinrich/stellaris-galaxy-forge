@@ -449,6 +449,45 @@ fn the_backup_of_the_open_copy_is_restored_under_the_name_it_has_by_then() {
 }
 
 #[test]
+fn a_save_in_place_or_over_the_file_leaves_the_backup_about_to_be_opened() {
+    for as_named in [false, true] {
+        let app = Opened::new();
+        let path = app.beside(SCENARIO, "map.txt");
+        // The third is a second after the one before it, so the first to go when room is made.
+        let backups = [
+            (1, 0),
+            (5, 0),
+            (5, 1),
+            (8, 0),
+            (11, 0),
+            (14, 0),
+            (17, 0),
+            (20, 0),
+        ];
+        let backups = backups.map(|(day, second)| {
+            let name = format!("map.txt.bak-202601{day:02}-00000{second}");
+            let backup = path.with_file_name(name);
+            std::fs::copy(SCENARIO, &backup).unwrap();
+            backup.to_string_lossy().into_owned()
+        });
+        assert_eq!(backups.len(), BACKUP_CAP);
+        open(&app.w, &path);
+        let op = json!({ "type": "MoveSystem", "system": 1, "x": 5.0, "y": 60.0 });
+        let _: EditResult = invoke(&app.w, "apply_op", json!({ "op": op })).expect("move system 1");
+
+        let mut args = json!({ "force": false, "acceptMismatches": false, "spare": backups[2] });
+        let command = if as_named { "save_as" } else { "save" };
+        if as_named {
+            args["path"] = json!(path);
+        }
+        app.write(command, args).expect("a backup");
+
+        assert_eq!(app.backups(&path).len(), BACKUP_CAP, "another made room");
+        app.copy(&path, &backups[2]).expect("open a copy");
+    }
+}
+
+#[test]
 fn restoring_another_backup_leaves_the_one_the_open_copy_came_from() {
     let app = Opened::new();
     let path = app.beside(SCENARIO, "map.txt");

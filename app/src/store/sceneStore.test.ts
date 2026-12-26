@@ -28,6 +28,7 @@ import { GALAXY_SCENE, currentBarMode, useSceneStore } from "./sceneStore";
 import { useToolStore } from "./toolStore";
 import { mockedIpc } from "../test/ipc";
 import { until } from "../test/wait";
+import { questions } from "../test/questions";
 
 const SOL: Entry = { ref: { kind: "system", id: 0 }, label: "Sol" };
 const EARTH: Entry = { ref: { kind: "body", system: 452, id: 1207 }, label: "Earth" };
@@ -317,7 +318,7 @@ describe("the galaxy's keys while a system is up", () => {
     expect(chrome().layers).toBe(layers);
     for (const id of SCENE_LAYER_IDS) expect(chrome().sceneLayers[id]).toBe(!scenic[id]);
 
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(mockedIpc.applyOp).not.toHaveBeenCalled();
     expect(effects.browseInitializers).not.toHaveBeenCalled();
     expect(editor().selection).toEqual([6]);

@@ -19,19 +19,16 @@ import { browseSlice, type BrowseState } from "./browseSlice";
 import { PREF_KEYS } from "../app/prefKeys";
 import { isBoolean, prefField } from "../app/prefs";
 import { heldRead } from "./heldRead";
+import { placePoint, type PlacePoint } from "./placePoint";
 import { latest } from "../reads";
 import { useTextMemo } from "../app/languageStore";
+import { hasGameData, loadedNow, useGameDataStore } from "../gameDataStore";
 import { addSpecialClusterAt, addSpecialSystemAt } from "../editor/systemAddEdits";
 
 /** The Special picker, whose `highlighted` is a row's `specialKey`. */
 export interface SpecialPickerState extends BrowseState {
-  open: boolean;
-  /** The world point the picked layout goes at, or a cluster's home. */
-  at: Pt | null;
-  /** The same point in the map area's pixels, which the dialog opens beside. */
-  anchor: Pt | null;
-  /** The map area's pixels per world unit about the point, which places the dialog clear of the preview. */
-  perUnit: Pt;
+  /** Where the picked layout goes, or a cluster's home; null while the picker is closed. */
+  point: PlacePoint | null;
   /** The rows the open document offers, read each time the picker opens. */
   entries: Read<SpecialEntry[]>;
   /** Whether the layout comes with its anomalies, dig sites and megastructures; remembered. */
@@ -51,6 +48,11 @@ export interface SpecialPickerState extends BrowseState {
   close(): void;
   /** Reads the rows again after a read that failed. */
   readEntries(): void;
+  /**
+   * The game data changed: an open picker reads its rows again, the old ones and the row picked
+   * staying meanwhile, and closes where there is none left to read.
+   */
+  noteGameData(): void;
   setExtras(extras: boolean): void;
   setJoin(join: boolean): void;
   /** Rolls the highlighted cluster's places again from a new seed. */
@@ -65,7 +67,6 @@ export interface SpecialPickerState extends BrowseState {
 const EXTRAS = prefField(PREF_KEYS.specialExtras, true, isBoolean);
 const JOIN = prefField(PREF_KEYS.specialJoin, false, isBoolean);
 const NO_ENTRIES: SpecialEntry[] = [];
-const NO_EXTENT: Pt = { x: 0, y: 0 };
 
 /** The row `key` names among `entries`, or null. */
 function entryOf(entries: readonly SpecialEntry[] | null, key: string | null): SpecialEntry | null {
@@ -97,22 +98,27 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
 
   /** Reads the rows the open document offers, then rolls a cluster left highlighted. */
   async function readEntries() {
-    await entries.read("");
+    await entries.read(loadedNow(), true);
     void rollCluster();
   }
 
   /** Rolls the highlighted cluster at the point, dropping an answer a newer roll overtook. */
   async function rollCluster() {
     const token = rolls.next();
-    const { open, at, seed, highlighted } = get();
+    const { point, seed, highlighted } = get();
     const entry = entryNow(highlighted);
-    if (!open || at === null || entry?.kind !== "cluster") {
+    if (point === null || entry?.kind !== "cluster") {
       if (get().roll !== null) set({ roll: null });
       return;
     }
     set({ roll: { kind: "rolling" } });
     try {
-      const roll = await ipc.rollSpecialCluster(seed, at.x, at.y, entry.pick.cluster.key);
+      const roll = await ipc.rollSpecialCluster(
+        seed,
+        point.at.x,
+        point.at.y,
+        entry.pick.cluster.key,
+      );
       if (rolls.is(token)) set({ roll: { kind: "rolled", roll } });
     } catch (e) {
       if (rolls.is(token)) set({ roll: { kind: "failed", reason: ipc.errorMessage(e) } });
@@ -126,10 +132,7 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
 
   return {
     ...browse,
-    open: false,
-    at: null,
-    anchor: null,
-    perUnit: NO_EXTENT,
+    point: null,
     entries: WAITING,
     extras: EXTRAS.read(),
     join: JOIN.read(),
@@ -142,14 +145,11 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
       void rollCluster();
     },
 
-    openAt(at, anchor, perUnit = NO_EXTENT) {
+    openAt(at, anchor, perUnit) {
       rolls.next();
       entries.clear();
       set({
-        open: true,
-        at: { ...at },
-        anchor: { ...anchor },
-        perUnit: { ...perUnit },
+        point: placePoint(at, anchor, perUnit),
         seed: newSeed(),
         roll: null,
       });
@@ -159,11 +159,17 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
     close() {
       entries.clear();
       rolls.next();
-      set({ open: false, roll: null });
+      set({ point: null, roll: null });
     },
 
     readEntries() {
       void readEntries();
+    },
+
+    noteGameData() {
+      if (get().point === null) return;
+      if (hasGameData(useGameDataStore.getState())) void readEntries();
+      else get().close();
     },
 
     setExtras(extras) {
@@ -182,9 +188,10 @@ export const useSpecialPickerStore = create<SpecialPickerState>((set, get) => {
     },
 
     async place() {
-      const { at, highlighted, extras, join, seed, roll } = get();
+      const { point, highlighted, extras, join, seed, roll } = get();
       const entry = shownNow();
-      if (at === null || highlighted === null || entry === null) return false;
+      if (point === null || highlighted === null || entry === null) return false;
+      const { at } = point;
       let added: boolean;
       switch (entry.kind) {
         case "layout":

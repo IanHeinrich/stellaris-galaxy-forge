@@ -3,7 +3,7 @@ import { onKnownProblemsChanged, onUpdateProgress } from "../../api/events";
 import * as ipc from "../../api/ipc";
 import type { UpdateProgress } from "../../generated/UpdateProgress";
 import type { UpdateView } from "../../generated/UpdateView";
-import { applyOp } from "../editor/editorEdits";
+import { enqueue } from "../editor/editQueue";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useKnownProblemsStore } from "../file/knownProblemsStore";
 import { useOpCheckStore } from "./opCheckStore";
@@ -60,34 +60,6 @@ export const updateBusy = (status: UpdateStatus) =>
 const SKIPPED = prefField(PREF_KEYS.skippedUpdate, "", isString);
 const NOTICED = prefField(PREF_KEYS.noticedUpdate, "", isString);
 const CHECK_AT_START = prefField(PREF_KEYS.checkAtStart, true, isBoolean);
-
-/** Resolves once no write of the open document is in flight. */
-function saveSettled(): Promise<void> {
-  return new Promise((resolve) => {
-    if (!useFileSessionStore.getState().saving) {
-      resolve();
-      return;
-    }
-    const unsubscribe = useFileSessionStore.subscribe((s) => {
-      if (s.saving) return;
-      unsubscribe();
-      resolve();
-    });
-  });
-}
-
-/** Whether the session as it stands can go: every edit and save has landed, and any changes left may be discarded. */
-async function readyToClose(): Promise<boolean> {
-  // The dialog has to mount first: it takes the focus, and a field that loses it commits its text.
-  await new Promise((resolve) => setTimeout(resolve));
-  // An edit that builds no op changes nothing, and lands after every edit queued before it.
-  await applyOp(() => null);
-  do {
-    await saveSettled();
-    if (!(await useFileSessionStore.getState().confirmDiscard())) return false;
-  } while (useFileSessionStore.getState().saving);
-  return true;
-}
 
 /** Opens `url` in the user's browser; a refusal shows in the dialog. */
 async function openPage(url: string): Promise<void> {
@@ -203,11 +175,16 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
       unlisten = await onUpdateProgress((progress) => set({ progress }));
       await ipc.downloadUpdate();
       // On Windows the installer ends this process from inside the command and the window's close
-      // hook never runs, so this is where discarding is asked. The dialog holds the whole window
-      // from here, so nothing can be edited after the answer.
+      // hook never runs, so this is where discarding is asked.
       set({ status: "installing", dialog: true });
-      if (await readyToClose()) await ipc.installUpdate();
-      else set({ status: "available" });
+      // The dialog has to mount first: it takes the focus, and a field that loses it commits its text.
+      await new Promise((resolve) => setTimeout(resolve));
+      const { leave, pausedSave: before } = useFileSessionStore.getState();
+      if ((await leave(() => enqueue(() => ipc.installUpdate()))) !== null) return;
+      // A save left waiting on its issues shows them in the dock, which the dialog would cover.
+      const { saveError, pausedSave } = useFileSessionStore.getState();
+      const waits = pausedSave !== null && pausedSave !== before;
+      set({ status: "available", error: saveError, dialog: !waits });
     } catch (e) {
       // The backend keeps the update parked, so the dialog comes back with the error over a retry.
       set({ status: "available", error: ipc.errorMessage(e), dialog: true });

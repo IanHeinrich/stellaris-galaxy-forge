@@ -22,6 +22,7 @@ import { useFileSessionStore } from "../fileSessionStore";
 import { linked, useGalaxyStore } from "../galaxyStore";
 import { useGameDataStore } from "../gameDataStore";
 import { refHome, useInspectorStore } from "../inspectorStore";
+import { issuesDocument } from "../issuesStore";
 import { useKnownProblemsStore } from "../file/knownProblemsStore";
 import { useMapChromeStore } from "../mapChromeStore";
 import { useOpCheckStore } from "../app/opCheckStore";
@@ -70,7 +71,7 @@ export function dropWaitingEdits(): void {
  */
 function inDocument<T>(run: () => Promise<T>): Promise<T | null> {
   const mine = restores.current();
-  let left = false;
+  let left = useFileSessionStore.getState().status === "loading";
   const unsubscribe = useFileSessionStore.subscribe((state, before) => {
     left ||= before.status === "ready" && state.status !== "ready";
   });
@@ -249,20 +250,22 @@ async function stepEdit(step: () => Promise<EditResult | null>): Promise<boolean
 }
 
 /**
- * Repeats `step` until `done`, or until a step is dropped or leaves the history unchanged; the
- * run re-classifies once.
+ * Repeats `step` in one turn of the queue until `done`, or until a step leaves the history
+ * unchanged; the run re-classifies once.
  */
 async function stepHistory(
   step: () => Promise<EditResult | null>,
   done: () => boolean,
 ): Promise<void> {
-  let reclassifies = false;
-  while (!done()) {
-    const before = useEditorStore.getState().history;
-    const stepped = await inDocument(() => stepEdit(step));
-    if (stepped) reclassifies = true;
-    if (stepped === null || useEditorStore.getState().history === before) break;
-  }
+  const reclassifies = await inDocument(async () => {
+    let any = false;
+    while (!done()) {
+      const before = useEditorStore.getState().history;
+      if (await stepEdit(step)) any = true;
+      if (useEditorStore.getState().history === before) break;
+    }
+    return any;
+  });
   if (reclassifies) await reclassify();
 }
 
@@ -314,6 +317,18 @@ export async function withTrackedSystems<T>(
   } finally {
     for (const t of tracked) trackers.delete(t);
   }
+}
+
+/**
+ * What the edits on their way leave of `ids`, by the ids they have then; null when the document
+ * they are of was closed, replaced or read again first.
+ */
+export async function settledSystems(ids: readonly number[]): Promise<number[] | null> {
+  const opened = issuesDocument();
+  return withTrackedSystems(ids, async (tracked) => {
+    await editsSettled();
+    return opened === issuesDocument() ? tracked.flatMap((t) => t.id ?? []) : null;
+  });
 }
 
 /**

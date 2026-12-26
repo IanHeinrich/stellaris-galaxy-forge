@@ -27,6 +27,7 @@ import {
   withPaintMod,
   wording,
 } from "./sessionFixture";
+import { askedTitles, goOn, questions } from "../test/questions";
 
 const FILE = OPEN_RESULT.path;
 const BACKUP = backupRow(["Moved Sol"]);
@@ -63,25 +64,23 @@ describe("a copy of a backup", () => {
     expect(documentName(session())).toMatch(/^2206\.11\.16\.sav, replaced .*2020, /);
     expect(recents()).toEqual([]);
     await session().close();
-    expect(mockedIpc.confirm).not.toHaveBeenCalled();
+    expect(questions).not.toHaveBeenCalled();
     expect(session()).toMatchObject({ status: "empty", copy: null });
   });
 
   it("asks before it replaces unsaved edits, and before its own are replaced", async () => {
     await session().openSave(FILE);
     await edit();
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     expect(await openCopy()).toBe(false);
     expect(session()).toMatchObject({ path: FILE, dirty: true });
 
-    mockedIpc.confirm.mockResolvedValueOnce(true);
+    questions.mockImplementationOnce(goOn);
     expect(await openCopy()).toBe(true);
     await edit();
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     await session().close();
-    const [question, options] = mockedIpc.confirm.mock.calls.at(-1)!;
-    expect(question).toBe("Discard unsaved changes?");
-    expect(options).toMatchObject({ title: documentName(session()) });
+    expect(askedTitles().at(-1)).toBe(`Save your changes to ${documentName(session())}?`);
     expect(session().copy).not.toBeNull();
   });
 
@@ -123,7 +122,7 @@ describe("a copy that can't be opened", () => {
     mockedIpc.openBackupCopy.mockRejectedValueOnce(why);
     await expect(session().openCopy(FILE, BACKUP)).rejects.toBe(why);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledOnce();
+    expect(questions).toHaveBeenCalledOnce();
     expect(mockedIpc.closeDocument).not.toHaveBeenCalled();
     expect({ ...session() }).toEqual(before);
     expect(useEditorStore.getState().history).toBe(history);
@@ -243,7 +242,7 @@ describe("saving a copy", () => {
     });
 
     await withPaintMod(paintModView({ scenarios_dir: "C:/mods/pag" }));
-    mockedIpc.confirm.mockResolvedValueOnce(true);
+    questions.mockImplementationOnce(goOn);
     await openCopy(SCENARIO_RESULT);
     mockedIpc.saveDialog.mockResolvedValueOnce(null);
     await session().saveIntoPaintMod();
@@ -336,14 +335,14 @@ describe("Restore this version…", () => {
     const restoring = restoreCopy();
     await until(() => expect(mockedIpc.restoreBackup).toHaveBeenCalled());
     const editing = applyOp(MOVE);
-    mockedIpc.confirm.mockResolvedValueOnce(false);
+    questions.mockReturnValueOnce(null);
     // The shell answers the edit only once the restore lets go of the session.
     restored.land({ written: true, opened: null });
     await until(() => expect(session().saving).toBe(false));
     applied.land(editResult());
     await Promise.all([restoring, editing]);
 
-    expect(mockedIpc.confirm).toHaveBeenCalledOnce();
+    expect(questions).toHaveBeenCalledOnce();
     expect(mockedIpc.openDocument).not.toHaveBeenCalled();
     expect(session()).toMatchObject({ path: null, dirty: true });
     expect(session().notice).toMatch(/^Restored /);

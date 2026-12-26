@@ -2,64 +2,102 @@
  * Giving save systems to an empire or making them unowned, one from the Inspector or several the
  * Territory tool has marked, asking first when an empire would have no colony left.
  */
-import { confirm } from "@tauri-apps/plugin-dialog";
 import * as ipc from "../../api/ipc";
+import type { Op } from "../../generated/Op";
 import { t } from "../../lib/i18n/index";
 import { coloniesOf, emptiedEmpires, marksOp, type Marks } from "../../lib/territoryMarks";
 import { listed } from "../../lib/text";
-import { applyOp } from "../editor/editorEdits";
+import type { Asking } from "../../lib/asking";
+import { applyOp, withTrackedSystem } from "../editor/editorEdits";
 import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
+import { issuesDocument } from "../issuesStore";
+import { askToGoOn, documentMark } from "../questionStore";
 import { useToolStore } from "../toolStore";
 
 /**
- * Asks before `marks` take an empire's last colonies, and answers whether to go on. It runs in the
- * edit queue, so it counts what the edits before it left. The colonies are read afresh, and a reading that fails answers no with the reason. Systems becoming unowned
- * ask nothing, since the core refuses to make one with a colony unowned.
+ * The empires `marks` leave with no colony, whose colonies are read afresh; null when a reading
+ * fails, with the reason shown. Systems becoming unowned take none, since the core refuses to
+ * make one with a colony unowned.
  */
-async function mayTakeColonies(marks: Marks): Promise<boolean> {
-  const { systems, countries, systemName, countryName } = useGalaxyStore.getState();
-  const [one] = marks.size === 1 ? marks.keys() : [];
+async function emptiedBy(marks: Marks): Promise<number[] | null> {
+  const { systems, countries, systemName } = useGalaxyStore.getState();
   const held = [...marks].flatMap(([id, to]) => {
     const owner = systems.get(id)?.owner ?? null;
     const colonies = owner === null ? undefined : countries.get(owner)?.colony_count;
     return to !== "unowned" && colonies ? [id] : [];
   });
-  if (held.length === 0) return true;
-  let emptied: number[];
+  if (held.length === 0) return [];
   try {
     const read = await ipc.getSystemDetails(held);
     const colonies = new Map(read.map((system) => [system.id, coloniesOf(system.planets)]));
-    emptied = emptiedEmpires(marks, systems, countries, (id) => colonies.get(id));
+    return emptiedEmpires(marks, systems, countries, (id) => colonies.get(id));
   } catch (e) {
+    const [one] = marks.size === 1 ? marks.keys() : [];
     const stem =
       one === undefined
         ? t("status.handover.unreadable_systems")
         : t("status.handover.unreadable", { name: systemName(one) });
     const why = ipc.errorMessage(e);
     useFileSessionStore.getState().setError(t("status.deletion.failed", { stem, why }));
-    return false;
+    return null;
   }
-  if (emptied.length === 0) return true;
-  const empires = listed(emptied.map(countryName), "and");
-  const [title, question] =
-    one === undefined
-      ? [
-          t("tools.tool.territory"),
-          t("status.handover.last_colonies", { empires, n: emptied.length }),
-        ]
-      : [
-          systemName(one),
-          t("status.handover.last_colony", { system: systemName(one), empire: empires }),
-        ];
-  return confirm(question, { title, kind: "warning" });
 }
 
-/** Gives `system` to `country`, or makes it unowned for null, and answers whether it was done. */
-export async function giveSystem(system: number, country: number | null): Promise<boolean> {
-  const marks: Marks = new Map([[system, country ?? "unowned"]]);
-  return applyOp(async () =>
-    (await mayTakeColonies(marks)) ? { type: "SetSystemOwner", system, country } : null,
+/** What to ask before `marks` take the last colonies of `emptied`. */
+function emptying(marks: Marks, emptied: readonly number[]): Asking {
+  const { systemName, countryName } = useGalaxyStore.getState();
+  const [one] = marks.size === 1 ? marks.keys() : [];
+  const empires = listed(emptied.map(countryName), "and");
+  return one === undefined
+    ? {
+        title: t("status.handover.ask_systems"),
+        text: [t("status.handover.last_colonies", { empires, n: emptied.length })],
+      }
+    : {
+        title: t("status.handover.ask_system", { system: systemName(one) }),
+        text: [t("status.handover.last_colony", { system: systemName(one), empire: empires })],
+      };
+}
+
+/**
+ * Sends the edit `build` makes of the marks `read` answers, asking first about the empires they
+ * empty. What they empty is read in the edit's own turn, which sends it at once when that is none.
+ * Otherwise the turn ends without it, so nothing waits behind the question, and the player's yes
+ * sends it. Nothing is asked or sent when the document was closed, replaced or read again since.
+ */
+async function give(
+  read: () => Marks | null,
+  build: (marks: Marks) => Op | null,
+): Promise<boolean> {
+  const pressedOn = issuesDocument();
+  let ask = null as { marks: Marks; emptied: readonly number[]; mark: number } | null;
+  const given = await applyOp(async () => {
+    const marks = pressedOn === issuesDocument() ? read() : null;
+    const emptied = marks && (await emptiedBy(marks));
+    if (marks === null || emptied === null) return null;
+    if (emptied.length === 0) return build(marks);
+    ask = { marks, emptied, mark: documentMark() };
+    return null;
+  });
+  if (ask === null) return given;
+  const { marks, emptied, mark } = ask;
+  if (mark !== documentMark()) return false;
+  return askToGoOn(emptying(marks, emptied), t("status.handover.give"), () =>
+    applyOp(() => build(marks)),
+  );
+}
+
+/**
+ * Gives `system` to `country`, or makes it unowned for null, and answers whether it was done. The
+ * system is followed through the edits asked for before this one.
+ */
+export function giveSystem(system: number, country: number | null): Promise<boolean> {
+  return withTrackedSystem(system, (tracked) =>
+    give(
+      () => (tracked.id === null ? null : new Map([[tracked.id, country ?? "unowned"]])),
+      (marks) => ({ type: "SetSystemOwner", system: [...marks.keys()][0], country }),
+    ),
   );
 }
 
@@ -74,12 +112,10 @@ export async function giveMarkedSystems(): Promise<boolean> {
   useToolStore.setState({ givingMarks: true });
   let given = false;
   try {
-    // Built in the queue, from the marks an edit sent before it leaves.
-    given = await applyOp(async () => {
-      const { marks } = useToolStore.getState();
-      const go = await mayTakeColonies(marks);
-      return go ? marksOp(marks, useGalaxyStore.getState().countryName) : null;
-    });
+    given = await give(
+      () => useToolStore.getState().marks,
+      (marks) => marksOp(marks, useGalaxyStore.getState().countryName),
+    );
     return given;
   } finally {
     useToolStore.setState({ givingMarks: false });
