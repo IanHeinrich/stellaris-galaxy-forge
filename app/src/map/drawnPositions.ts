@@ -4,15 +4,25 @@ import { SAVE_Y_SIGN } from "../lib/geometry/geometry";
 import type { Pt } from "../lib/geometry/pt";
 import { isFlat, NO_HEIGHT_PREVIEW, relativeHeight, type HeightPreview } from "../lib/height";
 import { SpatialGrid } from "../lib/spatialGrid";
+import { GHOST_ALPHA } from "../lib/visual/style";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { Camera } from "./Camera";
+import type { MoveGhost } from "./moveGhosts";
 import type { Systems } from "./RenderContext";
 import type { Tilt } from "./tilt";
 
 /** The game's own scale: it lifts a star by half its visual_height. */
 export const LIFT_SCALE = 0.5;
 
-/** What one change of the lean or of the previewed heights did to where systems draw. */
+/** The systems being dragged: where each is previewed, and the same ghosts by system id. */
+export interface DragState {
+  readonly ghosts: readonly MoveGhost[];
+  readonly byId: ReadonlyMap<number, MoveGhost>;
+  /** The degrees a rotate drag turns the ghosts by, clockwise on screen; null for a move. */
+  readonly turn: number | null;
+}
+
+/** What one change of the lean, of the previewed heights or of a drag did to where systems draw. */
 export interface DrawnChange {
   /** Systems that draw somewhere else now. */
   readonly moved: ReadonlySet<number>;
@@ -20,9 +30,21 @@ export interface DrawnChange {
   readonly heights: ReadonlySet<number>;
   /** Whether the lean changed, which moves every system as the pointer finds it. */
   readonly leaned: boolean;
+  /**
+   * Set when a drag did it, which leaves where the systems rest as it was; `regrabbed` when the
+   * drag holds other systems than before, as it starts and as it ends.
+   */
+  readonly drag: { readonly regrabbed: boolean } | null;
+}
+
+/** What `DrawnPositions.stand` places: any PixiJS container. */
+interface Mark {
+  readonly position: { set(x: number, y: number): void };
+  alpha: number;
 }
 
 const NONE: ReadonlySet<number> = new Set();
+const NO_GHOSTS: ReadonlyMap<number, MoveGhost> = new Map();
 
 /** Whether any of `ids` is among `moved`. */
 export function movedAny(moved: ReadonlySet<number>, ids: Iterable<number>): boolean {
@@ -93,9 +115,11 @@ class PlacedGrid implements SweptGround {
  * Where every system of the galaxy map draws: on the plane while the map lies flat, and lifted
  * by its height, or the height the map previews for it, while the map leans. The lift is a
  * constant per star, `height · LIFT_SCALE · tan θ` up the world container, which the camera
- * squashes in y by `cos θ` so the star rises `height · LIFT_SCALE · sin θ` on screen.
+ * squashes in y by `cos θ` so the star rises `height · LIFT_SCALE · sin θ` on screen. A system
+ * being dragged draws at its ghost.
  *
- * Layers draw systems where `at` says, and redraw what a `DrawnChange` names. The pointer finds
+ * Layers draw systems where `at` says, and redraw what a `DrawnChange` names, which is all it
+ * takes to follow a drag. What a drag leaves behind draws where `restAt` says. The pointer finds
  * systems and lanes in pick space, the world container with y squashed as the screen squashes
  * it, so a pick radius in pixels stays round. A brush sweeps the systems where they draw.
  */
@@ -106,7 +130,9 @@ export class DrawnPositions {
   private rise = 0;
   /** How much the screen squashes world y. */
   private squash = 1;
+  private held: DragState | null = null;
   private readonly listeners = new Set<(change: DrawnChange) => void>();
+  private readonly dragListeners = new Set<(change: DrawnChange) => void>();
   private readonly picked = new PlacedGrid((s) => ({ ...s, y: this.y(s) * this.squash }));
   private readonly swept = new PlacedGrid((s) => ({ ...s, y: this.y(s) }));
   private highest: { systems: Systems; preview: HeightPreview; height: number } | null = null;
@@ -135,7 +161,7 @@ export class DrawnPositions {
     this.readTilt();
     this.picked.forget();
     this.swept.forget();
-    this.emit({ moved, heights: NONE, leaned: true });
+    this.emit({ moved, heights: NONE, leaned: true, drag: null });
   }
 
   /** Shows `preview`'s heights in place of the stored ones of its systems. */
@@ -148,13 +174,53 @@ export class DrawnPositions {
       this.picked.moved(heights);
       this.swept.moved(heights);
     }
-    this.emit({ moved: this.leans ? heights : NONE, heights, leaned: false });
+    this.emit({ moved: this.leans ? heights : NONE, heights, leaned: false, drag: null });
   }
 
-  /** Calls `listener` with every change until the returned call. */
+  /** The drag being previewed, its ghosts where their systems would draw; null for none. */
+  get drag(): DragState | null {
+    return this.held;
+  }
+
+  /** Previews `drag` in place of the one before it; null ends it. */
+  setDrag(drag: DragState | null): void {
+    const before = this.held?.byId ?? NO_GHOSTS;
+    const after = drag?.byId ?? NO_GHOSTS;
+    this.held = drag;
+    const moved = new Set([...before.keys(), ...after.keys()]);
+    if (moved.size === 0) return;
+    const regrabbed = moved.size !== before.size || moved.size !== after.size;
+    const change = { moved, heights: NONE, leaned: false, drag: { regrabbed } };
+    for (const listener of this.dragListeners) listener(change);
+  }
+
+  /** Whether system `id` is being dragged. */
+  isDragged(id: number): boolean {
+    return this.held?.byId.has(id) ?? false;
+  }
+
+  /** How strongly a badge or name of system `id` draws: `resting`, or dimmed while it is dragged. */
+  markAlpha(id: number, resting = 1): number {
+    return this.isDragged(id) ? GHOST_ALPHA : resting;
+  }
+
+  /** Puts `mark` where system `s` draws, dimmed while it is dragged. */
+  stand(mark: Mark, s: SystemNode, resting = 1): void {
+    const { x, y } = this.at(s);
+    mark.position.set(x, y);
+    mark.alpha = this.markAlpha(s.id, resting);
+  }
+
+  /** Calls `listener` with every change of where systems rest, until the returned call. */
   onChange(listener: (change: DrawnChange) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /** Calls `listener` with every step of a drag, until the returned call. */
+  onDrag(listener: (change: DrawnChange) => void): () => void {
+    this.dragListeners.add(listener);
+    return () => this.dragListeners.delete(listener);
   }
 
   /** System `s`'s height above the game's default plane, or the one previewed for it. */
@@ -162,13 +228,22 @@ export class DrawnPositions {
     return this.shown.get(s.id) ?? relativeHeight(s.height);
   }
 
-  /** The world-container y at which system `s` draws. */
+  /** The world-container y at which system `s` draws at rest. */
   y(s: SystemNode): number {
     return this.rise === 0 ? s.y : s.y - this.rise * this.height(s);
   }
 
-  /** Where system `s` draws in the world container: `s` itself while it draws on the plane. */
-  readonly at = (s: SystemNode): Pt => {
+  /** Where system `s` draws in the world container: at its ghost while it is dragged. */
+  readonly at = (s: SystemNode): Pt => this.held?.byId.get(s.id) ?? this.restAt(s);
+
+  /** The point of the plane under where system `s` draws. */
+  foot(s: SystemNode): Pt {
+    const { x, y } = this.at(s);
+    return { x, y: y - (this.y(s) - s.y) };
+  }
+
+  /** Where system `s` draws when nothing drags it: `s` itself while it draws on the plane. */
+  readonly restAt = (s: SystemNode): Pt => {
     const y = this.y(s);
     return y === s.y ? s : { x: s.x, y };
   };

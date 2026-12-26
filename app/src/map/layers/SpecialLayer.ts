@@ -6,10 +6,8 @@ import type { SpecialSystem } from "../../generated/SpecialSystem";
 import type { SystemNode } from "../../generated/SystemNode";
 import { onTextChange } from "../../lib/i18n";
 import { kindLabel } from "../../lib/special";
-import { OwnedTooltip } from "../ownedTooltip";
 import type { Camera } from "../Camera";
 import { labelTier, type LabelTier } from "../../lib/visual/labels";
-import type { MoveGhost } from "../moveGhosts";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
 import { DrawnPositions, type DrawnChange } from "../drawnPositions";
 import {
@@ -21,10 +19,10 @@ import {
   badgeVisible,
   KIND_STYLE,
 } from "../../lib/visual/specialStyle";
-import { GHOST_ALPHA } from "../../lib/visual/style";
 import { onTextures } from "../../lib/visual/textures";
 import { Badge, badgeTexture, BADGE_RING_RADIUS } from "./badge";
-import { markerScale, type DragState, type MapLayer } from "./MapLayer";
+import { HoverTips, type Tip } from "./HoverTips";
+import { markerScale, type MapLayer } from "./MapLayer";
 
 /** What the badge's tooltip says beyond the kind: the classifier's label, its countries, its initializer. */
 function tooltipLines(special: SpecialSystem, displayName: (key: string) => string): string[] {
@@ -35,8 +33,6 @@ function tooltipLines(special: SpecialSystem, displayName: (key: string) => stri
   ];
   return [...new Set(lines.filter((line) => line !== ""))];
 }
-
-const NO_GHOSTS: ReadonlyMap<number, MoveGhost> = new Map();
 
 /**
  * The editor's own overlay, switched on to find the systems that matter: each special system
@@ -56,9 +52,7 @@ export class SpecialLayer implements MapLayer {
   private ctx: RenderContext = EMPTY_CONTEXT;
   private systems: Systems = EMPTY_CONTEXT.systems;
   private shown: ReadonlySet<SpecialKind> = new Set();
-  private ghosts: ReadonlyMap<number, MoveGhost> = NO_GHOSTS;
-  private hovered: number | null = null;
-  private readonly tip = new OwnedTooltip();
+  private readonly hover = new HoverTips();
   private readonly pxScale = { x: 1, y: 1 };
   private ringScale = 1;
   private tier: LabelTier = "none";
@@ -79,8 +73,6 @@ export class SpecialLayer implements MapLayer {
       this.badges.clear();
       this.iconKeys.clear();
       this.landmarks.clear();
-      this.hovered = null;
-      this.tip.hide();
       for (const s of ctx.systems.values()) this.place(s);
       return;
     }
@@ -101,17 +93,6 @@ export class SpecialLayer implements MapLayer {
     this.replaceAll();
   }
 
-  /** The dragged systems' badges follow their ghosts, dimmed. */
-  setDragState(drag: DragState | null): void {
-    const byId = drag?.byId ?? NO_GHOSTS;
-    const affected = new Set([...this.ghosts.keys(), ...byId.keys()]);
-    this.ghosts = byId;
-    for (const id of affected) {
-      const s = this.systems.get(id);
-      if (s) this.place(s);
-    }
-  }
-
   onViewport(cam: Camera): void {
     cam.childScale(1, this.pxScale);
     this.ringScale = markerScale(cam.scale);
@@ -126,7 +107,8 @@ export class SpecialLayer implements MapLayer {
   onDrawn({ moved }: DrawnChange): void {
     for (const id of moved) {
       const s = this.systems.get(id);
-      if (s) this.place(s);
+      const badge = this.badges.get(id);
+      if (s && badge) this.drawn.stand(badge.root, s);
     }
   }
 
@@ -182,10 +164,7 @@ export class SpecialLayer implements MapLayer {
       badge = this.makeBadge(s.id, geo);
       this.badges.set(s.id, badge);
     }
-    const ghost = this.ghosts.get(s.id);
-    const at = ghost ?? this.drawn.at(s);
-    badge.root.position.set(at.x, at.y);
-    badge.root.alpha = ghost ? GHOST_ALPHA : 1;
+    this.drawn.stand(badge.root, s);
     badge.setScale(this.pxScale, this.ringScale);
     badge.setLabel(geo, this.labelFor(s, kind, special));
 
@@ -219,31 +198,19 @@ export class SpecialLayer implements MapLayer {
 
   private makeBadge(id: number, geo: BadgeGeometry): Badge {
     const badge = new Badge(geo);
-    badge.onPlateHover(
-      (at) => this.hover(id, at),
-      () => this.unhover(id),
-    );
+    badge.onPlateHover(this.hover, () => this.tip(id));
     this.container.addChild(badge.root);
     return badge;
   }
 
-  private hover(id: number, at: { x: number; y: number }): void {
+  private tip(id: number): Tip | null {
     const s = this.systems.get(id);
     const special = s && this.classify(s);
-    if (!special) return;
-    this.hovered = id;
-    this.tip.show({
-      x: at.x,
-      y: at.y,
+    if (!special) return null;
+    return {
       title: kindLabel(special.primary),
       lines: tooltipLines(special, this.ctx.displayName),
-    });
-  }
-
-  private unhover(id: number): void {
-    if (this.hovered !== id) return;
-    this.hovered = null;
-    this.tip.hide();
+    };
   }
 
   private remove(id: number): void {
@@ -251,7 +218,6 @@ export class SpecialLayer implements MapLayer {
     this.landmarks.delete(id);
     const badge = this.badges.get(id);
     if (!badge) return;
-    this.unhover(id);
     badge.destroy();
     this.badges.delete(id);
   }

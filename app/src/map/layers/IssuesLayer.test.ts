@@ -18,9 +18,11 @@ const ISOLATED: Issue = appIssue({
 
 /** The ring drawn on the system at `x`, as the pointer would find it. */
 function ringAt(layer: IssuesLayer, x: number): Graphics {
-  const ring = layer.container.children.find(
-    (child): child is Graphics => child instanceof Graphics && child.x === x,
-  );
+  const ring = layer.container.children
+    .flatMap((batch) => batch.children)
+    .find(
+      (child): child is Graphics => child instanceof Graphics && child.visible && child.x === x,
+    );
   if (!ring) throw new Error(`no ring at ${x}`);
   return ring;
 }

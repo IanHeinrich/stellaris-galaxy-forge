@@ -6,11 +6,11 @@ import { onTextChange, t, type MessageKey } from "../../lib/i18n";
 import type { LayerId } from "../../lib/visual/layerIds";
 import { ACCENT_COLOR, MAP_FONT } from "../../lib/visual/style";
 import { useLGateStore } from "../../store/galaxy/lgateStore";
-import { OwnedTooltip } from "../ownedTooltip";
 import type { Camera } from "../Camera";
 import { lgateOutcomeLine } from "../../lib/lgate";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
 import { dashedCircle, dashedLine } from "./dashes";
+import { HoverTips } from "./HoverTips";
 import type { MapLayer } from "./MapLayer";
 
 /** A neutral grey no other layer draws in, faint enough to sit under everything. */
@@ -180,8 +180,7 @@ export class LClusterLayer extends GuideLayer {
   private lgate: LGate | null = null;
   private revealed = useLGateStore.getState().revealed;
   private readonly link: BitmapText;
-  private linkHovered = false;
-  private readonly tip = new OwnedTooltip();
+  private readonly hover = new HoverTips();
 
   constructor() {
     super(L_CLUSTER_LABEL);
@@ -194,8 +193,12 @@ export class LClusterLayer extends GuideLayer {
     this.link.eventMode = "static";
     this.link.cursor = "pointer";
     this.link.on("pointerdown", (e: FederatedPointerEvent) => this.clickLink(e));
-    this.link.on("pointerover", (e: FederatedPointerEvent) => this.hoverLink(e));
-    this.link.on("pointerout", () => this.unhoverLink());
+    this.link.on("pointerover", () => (this.link.alpha = 1));
+    this.link.on("pointerout", () => (this.link.alpha = LINK_ALPHA));
+    this.hover.watch(this.link, () => ({
+      title: t(L_CLUSTER_LABEL),
+      lines: [t(this.revealed ? "map.guides.hide_tooltip" : "map.guides.reveal_tooltip")],
+    }));
     this.container.addChild(this.link);
   }
 
@@ -232,11 +235,6 @@ export class LClusterLayer extends GuideLayer {
     this.placeLink();
   }
 
-  destroy(): void {
-    this.unhoverLink();
-    super.destroy();
-  }
-
   protected override retext(): void {
     super.retext();
     this.placeLink();
@@ -262,24 +260,7 @@ export class LClusterLayer extends GuideLayer {
     if (e.nativeEvent instanceof Event) e.nativeEvent.stopImmediatePropagation();
     if (this.revealed) useLGateStore.getState().hide();
     else useLGateStore.getState().reveal();
-    this.unhoverLink();
-  }
-
-  private hoverLink(e: FederatedPointerEvent): void {
-    this.linkHovered = true;
-    this.link.alpha = 1;
-    this.tip.show({
-      x: e.global.x,
-      y: e.global.y,
-      title: t(L_CLUSTER_LABEL),
-      lines: [t(this.revealed ? "map.guides.hide_tooltip" : "map.guides.reveal_tooltip")],
-    });
-  }
-
-  private unhoverLink(): void {
-    if (!this.linkHovered) return;
-    this.linkHovered = false;
     this.link.alpha = LINK_ALPHA;
-    this.tip.hide();
+    this.hover.leave(this.link);
   }
 }

@@ -14,8 +14,10 @@ import { MAP_FONT, RING_RADIUS } from "../../lib/visual/style";
 import type { Camera } from "../Camera";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
 import { DrawnPositions, type DrawnChange } from "../drawnPositions";
-import { RingBatches, type RingSpec, type WantedRings } from "./highlights/RingBatch";
+import type { RingSpec } from "./highlights/RingBatch";
+import { KeyedPool } from "./KeyedPool";
 import { markerScale, type MapLayer } from "./MapLayer";
+import { type RingsRound, SystemRings } from "./SystemRings";
 
 /** How many steps a ring's weight takes from barely off the plane to a full height. */
 const LEVELS = 4;
@@ -95,10 +97,9 @@ export class HeightsLayer implements MapLayer {
   private readonly previewPlane = new Graphics({ label: "previewPlane" });
   private readonly previewRings = new Container({ label: "previewRings" });
   private readonly values = new Container({ label: "values" });
-  private readonly batches = new RingBatches(this.rings, "height.");
+  private readonly settledRings: SystemRings;
   private readonly groups = new Map<string, Group>();
-  private readonly shown = new Map<number, BitmapText>();
-  private readonly free: BitmapText[] = [];
+  private readonly written = new KeyedPool<number, BitmapText>(() => this.make());
   private galaxy = EMPTY_CONTEXT.galaxy;
   private systems: Systems = EMPTY_CONTEXT.systems;
   /** Every system off the plane at its stored height. */
@@ -118,6 +119,7 @@ export class HeightsLayer implements MapLayer {
   private readonly bounds = [0, 0, 0, 0];
 
   constructor(private readonly drawn: DrawnPositions) {
+    this.settledRings = new SystemRings(this.rings, "height.", drawn);
     this.container.addChild(
       this.plane,
       this.previewPlane,
@@ -131,6 +133,7 @@ export class HeightsLayer implements MapLayer {
     if (ctx.galaxy === this.galaxy && ctx.systems === this.systems) return;
     this.galaxy = ctx.galaxy;
     this.systems = ctx.systems;
+    this.settledRings.rebuild(ctx);
     this.stored = new Map();
     for (const node of ctx.systems.values()) {
       const entry = liftedOf(node, relativeHeight(node.height));
@@ -141,15 +144,21 @@ export class HeightsLayer implements MapLayer {
     for (const id of this.preview.keys()) this.readPreview(id);
     this.regroup();
     this.drawPreview();
-    this.releaseValues();
+    this.written.clear();
   }
 
   applyDelta(): void {
     // A delta comes with a fresh context, and `rebuild` reads the heights from that.
   }
 
-  /** A new lean moves every ring and drop; a preview redraws only what it changed. */
-  onDrawn({ heights, leaned }: DrawnChange): void {
+  /** A new lean moves every ring and drop; a preview or a drag redraws only what it changed. */
+  onDrawn(change: DrawnChange): void {
+    const { moved, heights, leaned, drag } = change;
+    this.settledRings.onDrawn(change);
+    if (drag) {
+      this.follow(moved);
+      return;
+    }
     const before = this.preview;
     this.preview = this.drawn.preview;
     const regrouped = new Set<string>();
@@ -158,14 +167,31 @@ export class HeightsLayer implements MapLayer {
       const stored = this.stored.get(id);
       if (stored && before.has(id) !== this.preview.has(id)) regrouped.add(groupKey(stored));
     }
-    for (const key of leaned ? this.groups.keys() : regrouped) this.drawGroup(key);
+    for (const key of regrouped) this.drawGroup(key);
+    if (leaned) for (const group of this.groups.values()) this.drawDrops(group);
     this.drawPreview(leaned ? undefined : heights);
     for (const id of heights) this.placeValue(id);
   }
 
+  /** Redraws what the dragged systems `ids` have beside their rings. */
+  private follow(ids: ReadonlySet<number>): void {
+    const groups = new Set<Group>();
+    const previewed: number[] = [];
+    for (const id of ids) {
+      const entry = this.entryOf(id);
+      if (!entry) continue;
+      const group = this.groups.get(groupKey(entry));
+      if (this.preview.has(id)) previewed.push(id);
+      else if (group) groups.add(group);
+      if (this.written.has(id)) this.write(entry, this.at(entry));
+    }
+    for (const group of groups) this.drawDrops(group);
+    if (previewed.length > 0) this.drawPreview(previewed);
+  }
+
   onViewport(cam: Camera): void {
     cam.childScale(markerScale(cam.scale), this.scale);
-    this.batches.setScale(this.scale);
+    this.settledRings.onViewport(cam);
     for (const mark of this.previewMarks.values()) mark.scale.set(this.scale.x, this.scale.y);
     cam.childScale(1, this.valueScale);
     if (cam.scale !== this.camScale) {
@@ -182,8 +208,8 @@ export class HeightsLayer implements MapLayer {
   }
 
   destroy(): void {
+    this.settledRings.destroy();
     this.container.destroy({ children: true });
-    this.batches.destroy();
   }
 
   /** Reads the height the preview shows for system `id`, kept while it is off the plane. */
@@ -221,14 +247,9 @@ export class HeightsLayer implements MapLayer {
       if (entries) entries.push(entry);
       else wanted.set(key, [entry]);
     }
-    const rings = new Map<string, WantedRings>();
-    for (const [key, entries] of wanted) {
-      rings.set(key, {
-        spec: ringSpec(entries[0].tint, levelOf(entries[0].height)),
-        points: this.settledPoints(entries),
-      });
-    }
-    this.batches.sync(rings);
+    this.settledRings.sync(
+      new Map([...wanted].map(([key, entries]) => [key, this.ringsOf(entries)])),
+    );
     for (const [key, group] of this.groups) {
       if (wanted.has(key)) continue;
       this.plane.removeChild(group.drops);
@@ -256,12 +277,16 @@ export class HeightsLayer implements MapLayer {
   private drawGroup(key: string): void {
     const group = this.groups.get(key);
     if (!group) return;
-    this.batches.place(key, this.settledPoints(group.entries));
+    this.settledRings.set(key, this.ringsOf(group.entries));
     this.drawDrops(group);
   }
 
-  private settledPoints(entries: Iterable<Lifted>): Pt[] {
-    return [...this.settled(entries)].map((entry) => this.at(entry));
+  /** The rings of `entries`, all of one tint and weight. */
+  private ringsOf(entries: readonly Lifted[]): RingsRound {
+    return {
+      spec: ringSpec(entries[0].tint, levelOf(entries[0].height)),
+      systems: [...this.settled(entries)].map((entry) => entry.node.id),
+    };
   }
 
   /** The tilted map's drop lines from a group's systems, and the hexagons on the plane they fall to. */
@@ -277,12 +302,12 @@ export class HeightsLayer implements MapLayer {
     const drawn = [...entries];
     if (drawn.length === 0) return;
     for (const entry of drawn) {
-      const { x, y } = entry.node;
-      g.moveTo(x, y).lineTo(x, this.drawn.y(entry.node));
+      const { x, y } = this.drawn.foot(entry.node);
+      g.moveTo(x, y).lineTo(x, this.at(entry).y);
     }
     g.stroke({ color: tint, alpha: DROP_ALPHA, pixelLine: true });
     for (const entry of drawn) {
-      const { x, y } = entry.node;
+      const { x, y } = this.drawn.foot(entry.node);
       g.moveTo(x + r, y);
       for (let k = 1; k <= 6; k++) {
         const a = (k * Math.PI) / 3;
@@ -339,7 +364,7 @@ export class HeightsLayer implements MapLayer {
   private placeValues(cam: Camera): void {
     this.named = this.visible && labelTier(cam.scale) !== "none";
     if (!this.named) {
-      this.releaseValues();
+      this.written.clear();
       return;
     }
     const pad = VIEW_PAD_PX / cam.scale;
@@ -357,33 +382,18 @@ export class HeightsLayer implements MapLayer {
     };
     for (const entry of this.previewed.values()) consider(entry);
     for (const entry of this.settled()) consider(entry);
-    for (const [id, value] of this.shown) {
-      if (wanted.has(id)) continue;
-      this.shown.delete(id);
-      this.release(value);
-    }
+    this.written.keep(wanted);
   }
 
   /** System `id`'s value alone, after its previewed height moved. */
   private placeValue(id: number): void {
     const entry = this.named ? this.entryOf(id) : null;
-    if (entry) {
-      this.write(entry, this.at(entry));
-      return;
-    }
-    const value = this.shown.get(id);
-    if (!value) return;
-    this.shown.delete(id);
-    this.release(value);
+    if (entry) this.write(entry, this.at(entry));
+    else this.written.release(id);
   }
 
   private write(entry: Lifted, at: Pt): void {
-    let value = this.shown.get(entry.node.id);
-    if (!value) {
-      value = this.free.pop() ?? this.make();
-      value.visible = true;
-      this.shown.set(entry.node.id, value);
-    }
+    const value = this.written.take(entry.node.id);
     const text = heightText(entry.height);
     if (value.text !== text) value.text = text;
     value.tint = entry.tint;
@@ -397,15 +407,5 @@ export class HeightsLayer implements MapLayer {
     value.anchor.set(0, 1);
     this.values.addChild(value);
     return value;
-  }
-
-  private release(value: BitmapText): void {
-    value.visible = false;
-    this.free.push(value);
-  }
-
-  private releaseValues(): void {
-    for (const value of this.shown.values()) this.release(value);
-    this.shown.clear();
   }
 }

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { SpawnScript } from "../../generated/SpawnScript";
 import { useMapChromeStore } from "../../store/mapChromeStore";
+import { DrawnPositions } from "../drawnPositions";
 import { SpawnsLayer } from "./SpawnsLayer";
 import { childByLabel, drawnText, mapContext, mapNode, strokes, viewport } from "./fixture";
 
@@ -79,7 +80,7 @@ function marks(layer: SpawnsLayer): number[] {
 }
 
 function drawn(nodes: readonly SystemNode[]): SpawnsLayer {
-  const layer = new SpawnsLayer();
+  const layer = new SpawnsLayer(new DrawnPositions());
   layer.rebuild(mapContext(nodes));
   viewport(layer, 1);
   return layer;
@@ -107,7 +108,7 @@ describe("the spawn points layer", () => {
 
   it("leaves the systems unwalked for a context change that cannot touch a seat", () => {
     const ctx = mapContext([START, PLAIN]);
-    const layer = new SpawnsLayer();
+    const layer = new SpawnsLayer(new DrawnPositions());
     layer.rebuild(ctx);
     viewport(layer, 1);
     let walks = 0;

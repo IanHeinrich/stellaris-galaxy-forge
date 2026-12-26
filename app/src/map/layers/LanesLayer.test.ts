@@ -8,7 +8,15 @@ import { DrawnPositions, LIFT_SCALE } from "../drawnPositions";
 import { EMPTY_CONTEXT } from "../RenderContext";
 import { LanesLayer, PREVENTED_LANE, RELAY_LANE_PX } from "./LanesLayer";
 import type { MapLayer } from "./MapLayer";
-import { childByLabel, type DrawOp, mapContext, mapNode, strokes, viewport } from "./fixture";
+import {
+  childByLabel,
+  dragOf,
+  type DrawOp,
+  mapContext,
+  mapNode,
+  strokes,
+  viewport,
+} from "./fixture";
 
 /** Every tile's graphics, the prevented pairs' under the lanes'. */
 function tileGraphics(layer: MapLayer): Graphics[] {
@@ -46,6 +54,7 @@ const SIRIUS: SystemNode = {
 function drawn(nodes: readonly SystemNode[], positions = new DrawnPositions()): MapLayer {
   const layer = new LanesLayer(positions);
   positions.onChange((change) => layer.onDrawn?.(change));
+  positions.onDrag((change) => layer.onDrawn?.(change));
   layer.rebuild(mapContext(nodes));
   return layer;
 }
@@ -69,19 +78,16 @@ describe("a prevented pair", () => {
   });
 
   it("dims to a ghost while either end is being dragged", () => {
-    const layer = drawn([SOL, ALPHA]);
-    layer.setDragState?.({
-      ghosts: [],
-      byId: new Map([[ALPHA.id, { id: ALPHA.id, x: 40, y: 0 }]]),
-      turn: null,
-    });
+    const positions = new DrawnPositions();
+    const layer = drawn([SOL, ALPHA], positions);
+    positions.setDrag(dragOf({ id: ALPHA.id, x: 40, y: 0 }));
 
     expect(dashes(layer)).toEqual([]);
     const ghosted = laneStrokes(layer).find((s) => s.color === PREVENTED_LANE.color);
     expect(ghosted?.alpha).toBe(ORIGIN_LANE_ALPHA);
     expect(ghosted?.segments).toHaveLength(5);
 
-    layer.setDragState?.(null);
+    positions.setDrag(null);
     expect(dashes(layer)).toHaveLength(5);
   });
 

@@ -1,16 +1,9 @@
-import {
-  BitmapText,
-  Container,
-  Graphics,
-  Sprite,
-  type FederatedPointerEvent,
-  Texture,
-  TextStyle,
-} from "pixi.js";
+import { BitmapText, Container, Graphics, Sprite, Texture, TextStyle } from "pixi.js";
 import type { Pt } from "../../lib/geometry/pt";
 import type { BadgeGeometry, BadgeSide } from "../../lib/visual/specialStyle";
 import { MAP_FONT, PLATE_COLOR, RING_RADIUS } from "../../lib/visual/style";
 import { getTexture, requestTextures } from "../../lib/visual/textures";
+import type { HoverTips, Tip } from "./HoverTips";
 
 export const BADGE_RING_RADIUS = RING_RADIUS.joining;
 const RING_WIDTH = 1.5;
@@ -95,10 +88,9 @@ export class Badge {
     );
   }
 
-  /** Calls `over` with the pointer's canvas point as it comes onto the plate, and `out` as it leaves. */
-  onPlateHover(over: (at: Pt) => void, out: () => void): void {
-    this.plate.on("pointerover", (e: FederatedPointerEvent) => over(e.global));
-    this.plate.on("pointerout", out);
+  /** Shows what `tip` says through `hover` while the pointer is on the plate. */
+  onPlateHover(hover: HoverTips, tip: () => Tip | null): void {
+    hover.watch(this.plate, tip);
   }
 
   /** The zoom's scales: `root` for the whole badge, `ring` for the ring on the star. */

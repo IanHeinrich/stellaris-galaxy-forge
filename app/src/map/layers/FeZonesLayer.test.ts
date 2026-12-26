@@ -7,9 +7,10 @@ import { newFeZone } from "../../lib/scenario/feZone";
 import { t } from "../../lib/i18n";
 import { GHOST_ALPHA } from "../../lib/visual/style";
 import { useMapChromeStore } from "../../store/mapChromeStore";
+import { DrawnPositions } from "../drawnPositions";
 import { AUTOMATIC_NOTE, FeZonesLayer } from "./FeZonesLayer";
 import { laneStyleAt, tinted } from "./LanesLayer";
-import { childByLabel, drawOps, mapContext, mapNode, viewport } from "./fixture";
+import { childByLabel, dragOf, drawOps, mapContext, mapNode, viewport } from "./fixture";
 
 /** An anchor at `x` whose ring lies east at 40: centred at (x - 40, 0) unless `over` says otherwise. */
 function anchored(id: number, x: number, over: Partial<FeZone> = {}): SystemNode {
@@ -76,8 +77,13 @@ function fills(ring: Graphics): number {
   return drawOps(ring).filter((op) => op.action === "fill").length;
 }
 
-function drawn(nodes: readonly SystemNode[], paintLayer = true): FeZonesLayer {
-  const layer = new FeZonesLayer();
+function drawn(
+  nodes: readonly SystemNode[],
+  paintLayer = true,
+  positions = new DrawnPositions(),
+): FeZonesLayer {
+  const layer = new FeZonesLayer(positions);
+  positions.onDrag((change) => layer.onDrawn(change));
   layer.rebuild(mapContext(nodes, { paintLayer }));
   viewport(layer, 1);
   return layer;
@@ -189,11 +195,11 @@ describe("the fallen empire zones layer", () => {
   });
 
   it("moves the ring with its anchor's ghost while it is dragged, and back when the drag ends", () => {
-    const layer = drawn([ZONED]);
-    const ghost = { id: 0, x: 100, y: 50 };
-    layer.setDragState({ ghosts: [ghost], byId: new Map([[0, ghost]]), turn: null });
+    const positions = new DrawnPositions();
+    const layer = drawn([ZONED], true, positions);
+    positions.setDrag(dragOf({ id: 0, x: 100, y: 50 }));
     expect(rings(layer).map((g) => [g.x, g.y, g.alpha])).toEqual([[60, 50, GHOST_ALPHA]]);
-    layer.setDragState(null);
+    positions.setDrag(null);
     expect(rings(layer).map((g) => [g.x, g.y, g.alpha])).toEqual([[-40, 0, 1]]);
   });
 
@@ -296,11 +302,11 @@ describe("the fallen empire zones layer", () => {
   });
 
   it("moves a line's end with the linked system's ghost while it is dragged", () => {
-    const layer = drawn([taking(2, ZONED), linked(PLAIN, 2)]);
-    const ghost = { id: 1, x: 100, y: 0 };
-    layer.setDragState({ ghosts: [ghost], byId: new Map([[1, ghost]]), turn: null });
+    const positions = new DrawnPositions();
+    const layer = drawn([taking(2, ZONED), linked(PLAIN, 2)], true, positions);
+    positions.setDrag(dragOf({ id: 1, x: 100, y: 0 }));
     expect(dashes(linksAt(layer, -40)).pop()![2]).toBeCloseTo(140);
-    layer.setDragState(null);
+    positions.setDrag(null);
     expect(dashes(linksAt(layer, -40)).pop()![2]).toBeCloseTo(240);
   });
 });

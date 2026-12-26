@@ -5,14 +5,13 @@ import type { Waystation } from "../../generated/Waystation";
 import { isWaystationLevel, starbaseName } from "../../lib/details/starbaseLabels";
 import { labelTier } from "../../lib/visual/labels";
 import { badgeGeometry, badgeSide } from "../../lib/visual/specialStyle";
-import { OwnedTooltip } from "../ownedTooltip";
 import type { Camera } from "../Camera";
-import type { MoveGhost } from "../moveGhosts";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
-import { DrawnPositions, type DrawnChange } from "../drawnPositions";
+import { DrawnPositions, movedAny, type DrawnChange } from "../drawnPositions";
 import { Badge, BADGE_RING_RADIUS } from "./badge";
 import { evenDashedLine } from "./dashes";
-import { markerScale, type DragState, type MapLayer } from "./MapLayer";
+import { HoverTips, type Tip } from "./HoverTips";
+import { markerScale, type MapLayer } from "./MapLayer";
 import { msg, onTextChange, t } from "../../lib/i18n";
 
 /** The band the game lays over the lane: broad, translucent grey, its dashes twice their gaps. */
@@ -21,7 +20,6 @@ const BAND = { color: 0xd6dde3, alpha: 0.35, width: 3, dash: 6, gap: 3 };
 /** The level a badge wears until the system's details say which one its station has reached. */
 const UNREAD_LEVEL = "starbase_level_waystation_1";
 
-const NO_DRAG: ReadonlyMap<number, MoveGhost> = new Map();
 const NO_STATIONS: ReadonlyMap<number, Waystation> = new Map();
 
 interface StationBadge {
@@ -38,6 +36,8 @@ export class WaylinesLayer implements MapLayer {
   readonly id = "waylines" as const;
   readonly container = new Container();
   private readonly bands = new Graphics({ label: "bands" });
+  /** The bands of the systems being dragged, apart so a move draws no others again. */
+  private readonly draggedBands = new Graphics({ label: "draggedBands" });
   private readonly badgeLayer = new Container({ label: "badges" });
   private readonly badges: StationBadge[] = [];
   /** Network → how many stations stand in it, for what a badge's tooltip says. */
@@ -50,16 +50,14 @@ export class WaylinesLayer implements MapLayer {
   private nodeName = EMPTY_CONTEXT.nodeName;
   private names = EMPTY_CONTEXT.names;
   private levels = EMPTY_CONTEXT.starbaseLevels;
-  private dragged: ReadonlyMap<number, MoveGhost> = NO_DRAG;
   private readonly badgeScale = { x: 1, y: 1 };
   private ringScale = 1;
   private tier = labelTier(0);
-  private hovered: Waystation | null = null;
-  private readonly tip = new OwnedTooltip();
+  private readonly hover = new HoverTips();
   private readonly unsubscribeText = onTextChange(() => this.place());
 
   constructor(private readonly drawn: DrawnPositions) {
-    this.container.addChild(this.bands, this.badgeLayer);
+    this.container.addChild(this.bands, this.draggedBands, this.badgeLayer);
   }
 
   rebuild(ctx: RenderContext): void {
@@ -91,13 +89,6 @@ export class WaylinesLayer implements MapLayer {
     this.draw();
   }
 
-  /** The bands and the badges of the systems being dragged follow their ghosts. */
-  setDragState(drag: DragState | null): void {
-    this.dragged = drag?.byId ?? NO_DRAG;
-    this.place();
-    this.draw();
-  }
-
   onViewport(cam: Camera): void {
     cam.childScale(1, this.badgeScale);
     this.ringScale = markerScale(cam.scale);
@@ -109,10 +100,12 @@ export class WaylinesLayer implements MapLayer {
     }
   }
 
-  onDrawn({ moved }: DrawnChange): void {
-    if (moved.size === 0) return;
-    this.place();
-    this.draw();
+  onDrawn({ moved, drag }: DrawnChange): void {
+    for (const { station, badge } of this.badges) {
+      if (moved.has(station.system)) this.stand(badge, station.system);
+    }
+    if (drag && !drag.regrabbed) this.drawBands(this.draggedBands, true);
+    else if (this.waylines.some(({ a, b }) => movedAny(moved, [a, b]))) this.draw();
   }
 
   setVisible(v: boolean): void {
@@ -128,8 +121,6 @@ export class WaylinesLayer implements MapLayer {
     this.badgeLayer.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.badges.length = 0;
     this.counts.clear();
-    this.hovered = null;
-    this.tip.hide();
     for (const station of this.stations.values()) {
       this.counts.set(station.network, (this.counts.get(station.network) ?? 0) + 1);
       this.badges.push({ station, badge: this.makeBadge(station) });
@@ -138,18 +129,22 @@ export class WaylinesLayer implements MapLayer {
 
   private makeBadge(station: Waystation): Badge {
     const badge = new Badge(badgeGeometry(this.tier));
-    badge.onPlateHover(
-      (at) => this.hover(station, at),
-      () => this.unhover(station),
-    );
+    badge.onPlateHover(this.hover, () => this.tip(station));
     this.badgeLayer.addChild(badge.root);
     return badge;
   }
 
-  /** Where a system is drawn: its ghost while it is dragged, else where it stands. */
   private point(id: number): { x: number; y: number } | undefined {
     const s = this.systems.get(id);
-    return this.dragged.get(id) ?? (s && this.drawn.at(s));
+    return s && this.drawn.at(s);
+  }
+
+  /** Puts a badge where `system` draws; whether the document still holds it. */
+  private stand({ root }: Badge, system: number): boolean {
+    const s = this.systems.get(system);
+    root.visible = s !== undefined;
+    if (s) this.drawn.stand(root, s);
+    return s !== undefined;
   }
 
   /** The station's own level, a plain waystation until the system's details have been read. */
@@ -163,10 +158,7 @@ export class WaylinesLayer implements MapLayer {
   private place(): void {
     const geo = badgeGeometry(this.tier);
     for (const { station, badge } of this.badges) {
-      const at = this.point(station.system);
-      badge.root.visible = at !== undefined;
-      if (!at) continue;
-      badge.root.position.set(at.x, at.y);
+      if (!this.stand(badge, station.system)) continue;
       badge.setScale(this.badgeScale, this.ringScale);
       badge.setLabel(geo, this.levelOf(station));
       badge.setIcon(null, geo.icon, BAND.color);
@@ -177,9 +169,15 @@ export class WaylinesLayer implements MapLayer {
   }
 
   private draw(): void {
-    const g = this.bands;
+    this.drawBands(this.bands, false);
+    this.drawBands(this.draggedBands, true);
+  }
+
+  /** The bands with a dragged system at an end, or those with none. */
+  private drawBands(g: Graphics, dragged: boolean): void {
     g.clear();
     for (const line of this.waylines) {
+      if ((this.drawn.isDragged(line.a) || this.drawn.isDragged(line.b)) !== dragged) continue;
       const a = this.point(line.a);
       const b = this.point(line.b);
       if (!a || !b) continue;
@@ -188,14 +186,11 @@ export class WaylinesLayer implements MapLayer {
     }
   }
 
-  private hover(station: Waystation, at: { x: number; y: number }): void {
+  private tip(station: Waystation): Tip | null {
     const s = this.systems.get(station.system);
-    if (!s) return;
-    this.hovered = station;
+    if (!s) return null;
     const stations = this.counts.get(station.network) ?? 0;
-    this.tip.show({
-      x: at.x,
-      y: at.y,
+    return {
       title: this.levelOf(station),
       lines: [
         this.nodeName(s.name),
@@ -204,12 +199,6 @@ export class WaylinesLayer implements MapLayer {
           stations: msg("counts.waystation", { n: stations }),
         }),
       ],
-    });
-  }
-
-  private unhover(station: Waystation): void {
-    if (this.hovered !== station) return;
-    this.hovered = null;
-    this.tip.hide();
+    };
   }
 }

@@ -33,11 +33,13 @@ describe("a delta that removes a system", () => {
     const layer = new IssuesLayer(new DrawnPositions());
     layer.rebuild(mapContext(NODES));
     layer.setIssues([ISSUE]);
-    expect(layer.container.children).toHaveLength(2);
+    const rings = () =>
+      layer.container.children.flatMap((batch) => batch.children).filter((ring) => ring.visible);
+    expect(rings()).toHaveLength(2);
 
     layer.rebuild(mapContext([NODES[0]]));
     layer.applyDelta({ systems: [], removed: [1] });
-    expect(layer.container.children).toHaveLength(1);
+    expect(rings()).toHaveLength(1);
   });
 });
 

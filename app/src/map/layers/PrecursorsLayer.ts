@@ -3,10 +3,7 @@ import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { PieceScan } from "../../lib/geometry/labelFit";
 import type { Region } from "../../lib/geometry/polygon";
 import type { Pt } from "../../lib/geometry/pt";
-import type { Reply } from "../../lib/geometry/territories";
-import { territoryParams } from "../../lib/geometry/territory";
 import { InlineTerritoryClient, type TerritoryClient } from "../../lib/geometry/territoryClient";
-import type { BorderDefines } from "../../generated/BorderDefines";
 import {
   precursorGroups,
   samePrecursorSystems,
@@ -22,7 +19,7 @@ import { OwnedTooltip } from "../ownedTooltip";
 import { regionsAt } from "../picking/regions";
 import type { MapLayer } from "./MapLayer";
 import { PieceLabels } from "./PieceLabels";
-import { groundMoved, groundOf, type Ground } from "./regionGround";
+import { RegionTracer, type Traced } from "./RegionTracer";
 import {
   boundsOf,
   desaturate,
@@ -107,19 +104,13 @@ export class PrecursorsLayer implements MapLayer {
   private point: Pt | null = null;
   private fronted: readonly string[] = [];
   private shown = true;
-  /** The precursors the regions were last asked for, and the defines and systems as they were. */
+  /** The precursors the regions were last asked for. */
   private asked: PrecursorRegions | null = null;
-  private askedBorder: BorderDefines | null = null;
-  private ground: Ground = new Map();
-  /** Systems moved or reconnected while there were no precursors to ask about. */
-  private stale = false;
-  /** Bumped with every request so an answer to an earlier one is told apart and dropped. */
-  private epoch = 0;
-  private destroyed = false;
+  private readonly tracer: RegionTracer;
 
   constructor(
     private readonly drawn: DrawnPositions,
-    private readonly client: TerritoryClient = new InlineTerritoryClient(),
+    connect: () => TerritoryClient = () => new InlineTerritoryClient(),
   ) {
     this.labels = new PieceLabels<string>({
       text: (key) => this.shapes.get(key)?.region.name ?? "",
@@ -129,7 +120,7 @@ export class PrecursorsLayer implements MapLayer {
     });
     this.overlay = this.labels.container;
     this.container.addChild(this.fills, this.edges);
-    client.onReply((reply) => this.onReply(reply));
+    this.tracer = new RegionTracer(connect, (regions) => this.onTraced(regions));
   }
 
   rebuild(ctx: RenderContext): void {
@@ -142,9 +133,8 @@ export class PrecursorsLayer implements MapLayer {
     if (filtered) this.listed = listedKeys(precursors, ctx.hiddenPrecursors);
     if (precursors.legend.length > 0) {
       if (
-        this.stale ||
         this.asked === null ||
-        this.askedBorder !== ctx.border ||
+        this.tracer.isStale(ctx) ||
         !samePrecursorSystems(this.asked, precursors)
       ) {
         this.ask();
@@ -160,8 +150,7 @@ export class PrecursorsLayer implements MapLayer {
 
   /** A delta that moves, reconnects, adds or removes a system traces the regions again. */
   applyDelta(d: GalaxyDelta): void {
-    if (this.asked === null || !groundMoved(this.ground, d)) return;
-    this.stale = true;
+    if (this.asked === null || !this.tracer.applyDelta(d)) return;
     if (this.ctx.precursors.legend.length > 0) this.ask();
   }
 
@@ -207,8 +196,7 @@ export class PrecursorsLayer implements MapLayer {
   }
 
   destroy(): void {
-    this.destroyed = true;
-    this.client.destroy();
+    this.tracer.destroy();
     Ticker.shared.remove(this.restrokeTick, this);
     this.tip.hide();
     this.labels.destroy();
@@ -264,30 +252,20 @@ export class PrecursorsLayer implements MapLayer {
 
   /** Drops every region of the galaxy that was open, and any answer still to come for it. */
   private forget(): void {
-    this.epoch++;
+    this.tracer.forget();
     this.asked = null;
-    this.askedBorder = null;
-    this.ground = new Map();
-    this.stale = false;
     for (const key of [...this.shapes.keys()]) this.remove(key);
   }
 
   private ask(): void {
-    this.epoch++;
     this.asked = this.ctx.precursors;
-    this.askedBorder = this.ctx.border;
-    this.stale = false;
-    this.ground = groundOf(this.ctx.systems.values());
-    const params = territoryParams(this.ctx.border);
-    const groups = precursorGroups(this.asked);
-    this.client.regions(this.ground.values(), params, groups, this.epoch);
+    this.tracer.trace(this.ctx, precursorGroups(this.asked));
   }
 
-  private onReply(reply: Reply): void {
-    if (this.destroyed || reply.kind !== "regions" || reply.epoch !== this.epoch) return;
+  private onTraced(regions: Traced): void {
     const byIndex = new Map(this.asked?.legend.map((region) => [region.index, region]));
     const kept = new Set<string>();
-    for (const [index, { outline, scans }] of reply.outlines) {
+    for (const [index, { outline, scans }] of regions) {
       const region = byIndex.get(index);
       if (!region) continue;
       kept.add(region.key);

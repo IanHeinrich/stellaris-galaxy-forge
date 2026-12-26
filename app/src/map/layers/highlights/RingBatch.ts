@@ -1,10 +1,10 @@
-import { Container, Graphics, GraphicsContext } from "pixi.js";
-import { FE_ZONE_RADIUS, feZoneCentre } from "../../../lib/scenario/feZone";
+import { type Circle, Container, Graphics, GraphicsContext } from "pixi.js";
+import { FE_ZONE_RADIUS } from "../../../lib/scenario/feZone";
 import type { Pt } from "../../../lib/geometry/pt";
 import { ORIGIN_ALPHA } from "../../../lib/visual/style";
-import type { SystemNode } from "../../../generated/SystemNode";
-import type { Systems } from "../../RenderContext";
 import { destroyChildren } from "../destroyChildren";
+import { HoverTips, type Tip } from "../HoverTips";
+import { KeyedPool } from "../KeyedPool";
 import { markerScale } from "../MapLayer";
 
 /** One kind of ring: its colour, its radius in marker units, and its stroke. */
@@ -15,6 +15,17 @@ export interface RingSpec {
   alpha: number;
   /** The part of the ring drawn, in radians as `arc` takes them; the whole ring without it. */
   arc?: { start: number; end: number };
+}
+
+/** One ring of a batch: what it stands for, and where. */
+export interface RingAt extends Pt {
+  readonly id: number;
+}
+
+/** What the pointer finds on a ring: the area that answers it, and what the ring of `id` says. */
+export interface RingHover {
+  readonly area: Circle;
+  tip(id: number): Tip | null;
 }
 
 function ringShape(spec: RingSpec): GraphicsContext {
@@ -40,132 +51,68 @@ const SPARE_RINGS = 256;
 export class RingBatch {
   readonly container: Container;
   private readonly shape: GraphicsContext;
-  private readonly rings: Graphics[] = [];
-  private shown = 0;
+  private readonly tips = new HoverTips();
+  private readonly rings = new KeyedPool<number, Graphics>(
+    () => this.make(),
+    (ring) => this.tips.leave(ring),
+  );
   private readonly scale: Pt = { x: 1, y: 1 };
 
-  constructor(spec: RingSpec, label: string) {
+  constructor(
+    look: RingSpec | GraphicsContext,
+    label: string,
+    private readonly hover: RingHover | null = null,
+  ) {
     this.container = new Container({ label });
-    this.shape = ringShape(spec);
+    this.shape = look instanceof GraphicsContext ? look : ringShape(look);
   }
 
-  place(bright: readonly Pt[], dimmed: readonly Pt[] = []): void {
-    const count = bright.length + dimmed.length;
-    while (this.rings.length < count) {
-      const g = new Graphics(this.shape);
-      this.rings.push(g);
-      this.container.addChild(g);
-    }
-    for (let i = 0; i < count; i++) {
-      const g = this.rings[i];
-      const at = i < bright.length ? bright[i] : dimmed[i - bright.length];
-      g.position.set(at.x, at.y);
-      g.scale.set(this.scale.x, this.scale.y);
-      g.alpha = i < bright.length ? 1 : ORIGIN_ALPHA;
-      g.visible = true;
-    }
-    for (let i = count; i < this.shown; i++) this.rings[i].visible = false;
-    this.shown = count;
-    if (this.rings.length - count > SPARE_RINGS) {
-      destroyChildren(this.container, new Set(this.rings.splice(count + SPARE_RINGS)));
-    }
+  place(bright: readonly RingAt[], dimmed: readonly RingAt[] = []): void {
+    this.rings.keep(new Set([...bright, ...dimmed].map((at) => at.id)));
+    for (const at of bright) this.put(at, 1);
+    for (const at of dimmed) this.put(at, ORIGIN_ALPHA);
+    destroyChildren(this.container, new Set(this.rings.takeSpares(SPARE_RINGS)));
+  }
+
+  /** Moves the ring of `id` alone, if there is one. */
+  move(id: number, to: Pt): void {
+    this.rings.get(id)?.position.set(to.x, to.y);
   }
 
   setScale(scale: Pt): void {
     if (scale.x === this.scale.x && scale.y === this.scale.y) return;
     this.scale.x = scale.x;
     this.scale.y = scale.y;
-    for (let i = 0; i < this.shown; i++) this.rings[i].scale.set(scale.x, scale.y);
+    for (const ring of this.rings.values()) ring.scale.set(scale.x, scale.y);
   }
 
   destroy(): void {
     this.container.destroy({ children: true });
     this.shape.destroy();
   }
-}
 
-/** The rings one batch of `RingBatches` draws: their look and the points they go round. */
-export interface WantedRings {
-  spec: RingSpec;
-  points: readonly Pt[];
-}
+  private put(at: RingAt, alpha: number): void {
+    const ring = this.rings.take(at.id);
+    ring.position.set(at.x, at.y);
+    ring.scale.set(this.scale.x, this.scale.y);
+    ring.alpha = alpha;
+  }
 
-/** `RingBatch`es by kind of ring, added to one container and kept in step with what is wanted. */
-export class RingBatches {
-  private readonly batches = new Map<string, RingBatch>();
-  private readonly scale: Pt = { x: 1, y: 1 };
-
-  constructor(
-    private readonly parent: Container,
-    private readonly labelPrefix: string,
-  ) {}
-
-  /** Destroys the batches `wanted` lacks, makes the ones it adds, and places every batch's points. */
-  sync(wanted: ReadonlyMap<string, WantedRings>): void {
-    for (const [key, batch] of this.batches) {
-      if (wanted.has(key)) continue;
-      batch.destroy();
-      this.batches.delete(key);
+  private make(): Graphics {
+    const ring = new Graphics(this.shape);
+    this.container.addChild(ring);
+    const { hover } = this;
+    if (hover) {
+      ring.eventMode = "static";
+      ring.cursor = "help";
+      ring.hitArea = hover.area;
+      this.tips.watch(ring, () => {
+        const id = this.rings.keyOf(ring);
+        return id === undefined ? null : hover.tip(id);
+      });
     }
-    for (const [key, { spec, points }] of wanted) this.batchFor(key, spec).place(points);
+    return ring;
   }
-
-  /** Places `points` alone, in the batch for `key` if there is one. */
-  place(key: string, points: readonly Pt[]): void {
-    this.batches.get(key)?.place(points);
-  }
-
-  setScale(scale: Pt): void {
-    this.scale.x = scale.x;
-    this.scale.y = scale.y;
-    for (const batch of this.batches.values()) batch.setScale(scale);
-  }
-
-  destroy(): void {
-    for (const batch of this.batches.values()) batch.destroy();
-    this.batches.clear();
-  }
-
-  private batchFor(key: string, spec: RingSpec): RingBatch {
-    let batch = this.batches.get(key);
-    if (!batch) {
-      batch = new RingBatch(spec, `${this.labelPrefix}${key}`);
-      batch.setScale(this.scale);
-      this.batches.set(key, batch);
-      this.parent.addChild(batch.container);
-    }
-    return batch;
-  }
-}
-
-/** Where the systems of `ids` the map holds draw, as `at` says, skipping the rest. */
-export function pointsOf(systems: Systems, ids: Iterable<number>, at: (s: SystemNode) => Pt): Pt[] {
-  const points: Pt[] = [];
-  for (const id of ids) {
-    const s = systems.get(id);
-    if (s) points.push(at(s));
-  }
-  return points;
-}
-
-/**
- * Where the marks round the systems of `ids` the map holds go: the centre of the fallen empire
- * zone a system anchors, else the system as `at` draws it.
- */
-export function zoneMarksOf(
-  systems: Systems,
-  ids: Iterable<number>,
-  at: (s: SystemNode) => Pt,
-): { zones: Pt[]; points: Pt[] } {
-  const zones: Pt[] = [];
-  const points: Pt[] = [];
-  for (const id of ids) {
-    const s = systems.get(id);
-    if (!s) continue;
-    if (s.fe_zone) zones.push(feZoneCentre(s, s.fe_zone));
-    else points.push(at(s));
-  }
-  return { zones, points };
 }
 
 /** How far outside a zone's own ring its mark sits, in marker units. */

@@ -4,7 +4,7 @@ import { NO_HEIGHT_PREVIEW, type HeightPreview } from "../lib/height";
 import { useEditorStore } from "../store/editorStore";
 import { useFileSessionStore } from "../store/fileSessionStore";
 import { Camera } from "./Camera";
-import { DrawnPositions } from "./drawnPositions";
+import { DrawnPositions, type DrawnChange } from "./drawnPositions";
 import { InteractionController } from "./interaction/InteractionController";
 import { HighlightsLayer } from "./layers/HighlightsLayer";
 import type { MapLayer } from "./layers/MapLayer";
@@ -57,11 +57,10 @@ export class GalaxyScene implements Scene, MapView {
         this.drawn,
       );
       this.cleanups.push(() => this.interaction.dispose());
-      this.cleanups.push(
-        this.drawn.onChange((change) => {
-          for (const layer of this.layers) layer.onDrawn?.(change);
-        }),
-      );
+      const redraw = (change: DrawnChange) => {
+        for (const layer of this.layers) layer.onDrawn?.(change);
+      };
+      this.cleanups.push(this.drawn.onChange(redraw), this.drawn.onDrag(redraw));
       this.cleanups.push(bindViewState(this));
     } catch (error) {
       this.dispose();

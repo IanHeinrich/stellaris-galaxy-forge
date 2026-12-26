@@ -2,23 +2,16 @@ import type { Container } from "pixi.js";
 import type { GalaxyDelta } from "../../generated/GalaxyDelta";
 import type { SpecialKind } from "../../generated/SpecialKind";
 import type { Camera } from "../Camera";
-import type { DrawnChange } from "../drawnPositions";
+import type { DragState, DrawnChange } from "../drawnPositions";
 import type { Pt } from "../../lib/geometry/pt";
 import type { AppIssue } from "../../lib/issues";
 import type { Outcome } from "../../lib/scenario/prepareCopy";
 import type { Marks } from "../../lib/territoryMarks";
 import type { MapLayerId } from "../../lib/visual/layerIds";
 import type { WatchRings } from "../../lib/watchlist";
-import type { MoveGhost } from "../moveGhosts";
 import type { RenderContext } from "../RenderContext";
 
-/** The systems being dragged: where each is previewed, and the same ghosts by system id. */
-export interface DragState {
-  readonly ghosts: readonly MoveGhost[];
-  readonly byId: ReadonlyMap<number, MoveGhost>;
-  /** The degrees a rotate drag turns the ghosts by, clockwise on screen; null for a move. */
-  readonly turn: number | null;
-}
+export type { DragState };
 
 /** Whether two sets, or the keys of two maps, hold the same ids. */
 export function sameKeys(
@@ -45,7 +38,7 @@ export interface MapLayer {
   applyDelta(d: GalaxyDelta): void;
   onViewport(cam: Camera, ctx: RenderContext): void;
   setVisible(v: boolean): void;
-  /** A drag in progress: preview every ghost, fade what it leaves behind. `null` ends it. */
+  /** Takes the map tools' drag to `DrawnPositions`, for the highlights alone; `null` ends it. */
   setDragState?(drag: DragState | null): void;
   /** The point-of-interest kinds switched on in the Layers menu. */
   setShownKinds?(kinds: ReadonlySet<SpecialKind>): void;
@@ -79,8 +72,8 @@ export interface MapLayer {
   /** Whether the L-Cluster guide's chip shows the L-Gate outcome, for `LClusterLayer`. */
   setLGateRevealed?(revealed: boolean): void;
   /**
-   * Systems draw somewhere else, as the map leans or a height is previewed; a layer redraws only
-   * what the change names.
+   * Systems draw somewhere else, as the map leans, a height is previewed or a drag moves them; a
+   * layer redraws only what the change names.
    */
   onDrawn?(change: DrawnChange): void;
   destroy(): void;

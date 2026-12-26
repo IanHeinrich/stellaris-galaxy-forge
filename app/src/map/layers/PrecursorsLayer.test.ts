@@ -65,7 +65,7 @@ function drawn(
   scale = CLOSE,
 ): { layer: PrecursorsLayer; client: CountingClient } {
   const client = new CountingClient();
-  const layer = new PrecursorsLayer(new DrawnPositions(), client);
+  const layer = new PrecursorsLayer(new DrawnPositions(), () => client);
   layer.rebuild(context(regions, hidden));
   viewport(layer, scale);
   return { layer, client };
@@ -158,7 +158,7 @@ function bothRegions(): { owners: OwnersLayer; precursors: PrecursorsLayer } {
     countryName: () => "Vultaum",
   });
   const owners = new OwnersLayer(new InlineTerritoryClient());
-  const precursors = new PrecursorsLayer(new DrawnPositions(), new InlineTerritoryClient());
+  const precursors = new PrecursorsLayer(new DrawnPositions());
   for (const layer of [owners, precursors]) {
     layer.rebuild(ctx);
     viewport(layer, FAR);
@@ -219,7 +219,7 @@ describe("the precursors layer", () => {
 
   it("names a soloed region whose outline arrives after it was soloed", () => {
     const client = new DeferredClient();
-    const layer = new PrecursorsLayer(new DrawnPositions(), client);
+    const layer = new PrecursorsLayer(new DrawnPositions(), () => client);
     layer.rebuild(context(REGIONS));
     viewport(layer, FAR);
     layer.setSoloPrecursor("precursor_1");

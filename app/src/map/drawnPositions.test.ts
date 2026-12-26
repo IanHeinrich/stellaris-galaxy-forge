@@ -3,9 +3,11 @@ import { OPEN_RESULT } from "../store/fixture";
 import { systemNode } from "../test/builders";
 
 import { absoluteHeight } from "../lib/height";
+import { GHOST_ALPHA } from "../lib/visual/style";
 import { useGalaxyStore } from "../store/galaxyStore";
 import { Camera } from "./Camera";
 import { DrawnPositions, LIFT_SCALE, type DrawnChange } from "./drawnPositions";
+import { dragOf } from "./layers/fixture";
 
 const RAISED = systemNode({ id: 1, x: 40, y: 30, height: absoluteHeight(100) });
 const FLAT = systemNode({ id: 2, x: -40, y: 30 });
@@ -54,16 +56,58 @@ describe("drawn positions", () => {
   it("name only the systems a change moves", () => {
     const { drawn, changes } = over();
     drawn.setPreview(new Map([[2, 50]]));
-    expect(changes).toEqual([{ moved: new Set(), heights: new Set([2]), leaned: false }]);
+    expect(changes).toEqual([
+      { moved: new Set(), heights: new Set([2]), leaned: false, drag: null },
+    ]);
 
     drawn.setTilt(30);
-    expect(changes[1]).toEqual({ moved: new Set([1, 2]), heights: new Set(), leaned: true });
+    expect(changes[1]).toEqual({
+      moved: new Set([1, 2]),
+      heights: new Set(),
+      leaned: true,
+      drag: null,
+    });
 
     drawn.setPreview(new Map([[2, 50]]));
     drawn.setPreview(new Map([[1, 10]]));
-    expect(changes[2]).toEqual({ moved: new Set([1, 2]), heights: new Set([1, 2]), leaned: false });
+    expect(changes[2]).toEqual({
+      moved: new Set([1, 2]),
+      heights: new Set([1, 2]),
+      leaned: false,
+      drag: null,
+    });
     drawn.setTilt(30);
     expect(changes).toHaveLength(3);
+  });
+
+  it("follow a drag, and still say where the system rests and what stands under it", () => {
+    const { drawn, changes } = over();
+    drawn.setTilt(30);
+    changes.length = 0;
+    const drags: DrawnChange[] = [];
+    drawn.onDrag((change) => drags.push(change));
+    const lift = drawn.y(RAISED) - RAISED.y;
+    const rest = drawn.at(RAISED);
+
+    const ghost = { id: 1, ...drawn.atPoint(RAISED, { x: 70, y: 50 }) };
+    drawn.setDrag(dragOf(ghost));
+    expect(drawn.at(RAISED)).toEqual({ id: 1, x: 70, y: 50 + lift });
+    expect(drawn.foot(RAISED)).toEqual({ x: 70, y: 50 });
+    expect(drawn.restAt(RAISED)).toEqual(rest);
+    expect([drawn.markAlpha(1), drawn.markAlpha(2)]).toEqual([GHOST_ALPHA, 1]);
+
+    drawn.setDrag(dragOf({ ...ghost, x: 80 }));
+    drawn.setDrag(dragOf({ id: 2, x: 0, y: 0 }));
+    drawn.setDrag(null);
+    drawn.setDrag(null);
+    expect(drags.map(({ moved, drag }) => [[...moved], drag])).toEqual([
+      [[1], { regrabbed: true }],
+      [[1], { regrabbed: false }],
+      [[1, 2], { regrabbed: true }],
+      [[2], { regrabbed: true }],
+    ]);
+    expect(drawn.at(RAISED)).toEqual(rest);
+    expect(changes).toEqual([]);
   });
 
   it("find systems in pick space where they draw, squashed as the screen squashes them", () => {

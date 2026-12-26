@@ -63,11 +63,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         40,
         "The layers of the galaxy map, one file each, and the drawing helpers they share.",
     ),
-    (
-        "app/src/map/layers/HighlightsLayer.ts",
-        700,
-        "To be split: the rotate handle, the nebula ghost and the new system's preview move to layers/highlights/.",
-    ),
     ("app/src/map/system/SystemInteraction.ts", 600, FIRST_DAY),
     (
         "app/src/map/system/context.ts",
