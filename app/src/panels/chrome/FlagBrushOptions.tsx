@@ -9,7 +9,7 @@ import { useFlagPickerStore, type FlagChoiceTarget } from "../../store/flagPicke
 import { useOpenedPrecursors } from "../../store/precursors";
 import { useToolStore } from "../../store/toolStore";
 import { FLAG_CHOICE_PICKER } from "../inspector/flags/FlagPicker";
-import { PlanetPicker } from "../inspector/entity/PlanetPicker";
+import { EntityPicker } from "../inspector/entity/picker/EntityPicker";
 
 /** The picker choosing the flag the brush paints, which adds to no holder. */
 const BRUSH_TARGET: FlagChoiceTarget = {
@@ -88,7 +88,7 @@ export function FlagChoice() {
         )}
       </span>
       <div style={open ? { flexBasis: "100%" } : undefined}>
-        <PlanetPicker kind={FLAG_CHOICE_PICKER} target={BRUSH_TARGET} />
+        <EntityPicker kind={FLAG_CHOICE_PICKER} target={BRUSH_TARGET} />
       </div>
     </>
   );

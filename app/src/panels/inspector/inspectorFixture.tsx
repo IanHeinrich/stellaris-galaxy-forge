@@ -28,7 +28,7 @@ import {
   SCENARIO_RESULT,
   systemDetails,
 } from "../../store/fixture";
-import { PlanetView } from "./entity/PlanetView";
+import { PlanetView } from "./entity/bodies/PlanetView";
 import { RolledMark } from "./states";
 import { SystemView } from "./system/SystemView";
 import { mockedIpc } from "../../test/ipc";

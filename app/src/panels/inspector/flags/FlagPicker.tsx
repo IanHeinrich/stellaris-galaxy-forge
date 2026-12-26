@@ -27,8 +27,8 @@ import { flagKey, useFlagStore } from "../../../store/flagStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { useOpCheck } from "../../useOpCheck";
 import type { CardItem } from "../HoverCard";
-import type { PickerItem } from "../entity/PickerMenu";
-import type { PickerKind } from "../entity/PlanetPicker";
+import type { PickerItem } from "../entity/picker/PickerMenu";
+import type { PickerKind } from "../entity/picker/EntityPicker";
 import { useTextMemo } from "../../../store/languageStore";
 
 /** How long the search rests on a name before the core is asked whether it takes it. */
