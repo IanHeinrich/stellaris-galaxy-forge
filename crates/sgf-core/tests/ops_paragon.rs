@@ -482,38 +482,47 @@ fn what_the_save_cannot_take_is_refused() {
     assert_refusals(
         &mut session,
         [
-            (add(999_999, jariden()), "country 999999 does not exist"),
+            (add(999_999, jariden()), "Country #999999 doesn't exist."),
             (
                 add(18, jariden()),
-                "country 18 has no leaders of its own, so it takes none",
+                "Can't give Placid Leviathans #18 a leader, because it has none of its own.",
             ),
-            (with(|p| p.level = 0), "a leader's level may not be zero"),
-            (with(|p| p.class.clear()), "empty text for: a leader class"),
-            (with(|p| p.tier.clear()), "empty text for: a leader tier"),
-            (with(|p| p.name.key.clear()), "empty text for: a name"),
+            (with(|p| p.level = 0), "A leader's level can't be zero."),
+            (
+                with(|p| p.class.clear()),
+                "Nothing was entered for a leader class.",
+            ),
+            (
+                with(|p| p.tier.clear()),
+                "Nothing was entered for a leader tier.",
+            ),
+            (
+                with(|p| p.name.key.clear()),
+                "Nothing was entered for a name.",
+            ),
             (
                 with(|p| made_for(p).class.clear()),
-                "empty text for: a species class",
+                "Nothing was entered for a species class.",
             ),
             (
                 with(|p| made_for(p).name_list = Some(String::new())),
-                "empty text for: a species' name list",
+                "Nothing was entered for a species' name list.",
             ),
             (
                 with(|p| made_for(p).traits.push(String::new())),
-                "empty text for: a species' trait",
+                "Nothing was entered for a species' trait.",
             ),
             (
                 with(|p| p.event_target = Some(String::new())),
-                "empty text for: an event target name",
+                "Nothing was entered for an event target name.",
             ),
             (
                 with(|p| p.global_flags.push(String::new())),
-                "empty text for: a flag",
+                "Nothing was entered for a flag.",
             ),
             (
                 with(|p| p.country_flags.push(String::new())),
-                "empty text for: a flag",
+                "Nothing was entered for a flag.",
             ),
         ],
     );
@@ -536,7 +545,9 @@ fn what_the_save_cannot_take_is_refused() {
             (flag, "a flag"),
             (country_flag, "a flag"),
         ] {
-            let message = format!("{shown:?} cannot be written as {what}");
+            let message = format!(
+                "Can't use {shown:?} as {what}. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol."
+            );
             assert_refusals(&mut session, [(add(PLAYER, paragon), &*message)]);
         }
     }
@@ -548,7 +559,7 @@ fn what_the_save_cannot_take_is_refused() {
         .and_then(|rest| rest.split(" to ").next())
         .expect("who was added");
     let empire = name.split(" to ").nth(1).expect("to whom");
-    let refusal = format!("{named} already serves {empire}");
+    let refusal = format!("Can't add {named}, who already serves {empire}.");
     assert_refusals(&mut session, [(add(PLAYER, jariden()), &*refusal)]);
 
     // Every save the game writes has global flags.
@@ -559,7 +570,7 @@ fn what_the_save_cannot_take_is_refused() {
     });
     assert_refusals(
         &mut session,
-        [(add(PLAYER, jariden()), "the document has no global flags")],
+        [(add(PLAYER, jariden()), "The file has no global flags.")],
     );
     let no_flags = NewParagon {
         global_flags: Vec::new(),

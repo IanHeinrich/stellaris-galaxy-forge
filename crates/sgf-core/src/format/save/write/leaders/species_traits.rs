@@ -23,7 +23,7 @@ pub(crate) fn plan_add(
 ) -> Result<Message, OpError> {
     check_trait(added)?;
     let (edit, named) = open(plan, s, species)?;
-    write_trait(edit, species, added)?;
+    write_trait(edit, s, &named, added)?;
     Ok(Message::new("ops.gave_species_trait")
         .arg("species", named)
         .arg("trait", named_trait(&s.graph.names, added)))
@@ -37,7 +37,7 @@ pub(crate) fn plan_remove(
 ) -> Result<Message, OpError> {
     check_trait(removed)?;
     let (edit, named) = open(plan, s, species)?;
-    drop_trait(edit, species, removed)?;
+    drop_trait(edit, s, &named, removed)?;
     Ok(Message::new("ops.removed_species_trait")
         .arg("species", named)
         .arg("trait", named_trait(&s.graph.names, removed)))
@@ -65,11 +65,16 @@ fn check_trait(key: &str) -> Result<(), OpError> {
 
 /// Write trait `added` last in the species' `traits`, and the block where the row has none, as
 /// the species of a paragon whose script gives it no traits.
-fn write_trait(edit: &mut Edit, species: u32, added: &str) -> Result<(), OpError> {
+fn write_trait(
+    edit: &mut Edit,
+    s: &Session,
+    species: &Message,
+    added: &str,
+) -> Result<(), OpError> {
     let held = traits::trait_lines(edit, &[keys::TRAITS], keys::TRAIT)?;
     if held.iter().any(|each| each.key == added) {
         let how = "errors.unchanged.species_trait_present";
-        return Err(unchanged_trait(how, species, added));
+        return Err(unchanged_trait(s, how, species, added));
     }
     if edit.entity()?.find(keys::TRAITS, &edit.buf).is_none() {
         return insert_key(edit, &[], &place::species::TRAITS, |indent| {
@@ -86,20 +91,25 @@ fn write_trait(edit: &mut Edit, species: u32, added: &str) -> Result<(), OpError
 }
 
 /// Take every line naming trait `removed` out of the species' `traits`.
-fn drop_trait(edit: &mut Edit, species: u32, removed: &str) -> Result<(), OpError> {
+fn drop_trait(
+    edit: &mut Edit,
+    s: &Session,
+    species: &Message,
+    removed: &str,
+) -> Result<(), OpError> {
     match traits::drop_trait(edit, &[keys::TRAITS], keys::TRAIT, removed)? {
         true => Ok(()),
         false => {
             let how = "errors.unchanged.species_trait_absent";
-            Err(unchanged_trait(how, species, removed))
+            Err(unchanged_trait(s, how, species, removed))
         }
     }
 }
 
-fn unchanged_trait(how: &'static str, species: u32, key: &str) -> OpError {
+fn unchanged_trait(s: &Session, how: &'static str, species: &Message, key: &str) -> OpError {
     OpError::unchanged(
         Message::new(how)
-            .arg("species", species.to_string())
-            .arg("trait", key),
+            .arg("species", species)
+            .arg("trait", named_trait(&s.graph.names, key)),
     )
 }

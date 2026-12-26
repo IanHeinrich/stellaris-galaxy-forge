@@ -25,7 +25,7 @@ use crate::format::save::write::teardown::{
 use crate::format::save::{entity, planet_entity, system_statement};
 use crate::keys;
 use crate::message::{Message, MessageList};
-use crate::ops::rules::{named, named_country, systems, with_parts};
+use crate::ops::rules::{named, named_country, refused_at, systems, with_parts};
 use crate::ops::{Edit, Op, OpError, Plan, SavedTable, Subject};
 use crate::overlay::Anchor;
 use crate::session::Session;
@@ -177,7 +177,7 @@ impl Change {
             (Some(from), None) => {
                 let held = Holdings::read(s, system, from)?;
                 if !held.colonies.is_empty() {
-                    return Err(OpError::SystemHasColony(named(&s.graph, system)));
+                    return Err(refused_at(&s.graph, "errors.op.system_has_colony", system));
                 }
                 Ok(Self::Take { system, held })
             }
@@ -350,10 +350,11 @@ fn write_taken(
     let going = FleetDeletion::read(s, fleets.collect(), &[])?;
     if going.carries_capital(doc)? {
         let system = taken.first().map_or(crate::NULL_ID, |&(system, _)| system);
-        return Err(OpError::SystemOwnerKept {
-            system: named(&s.graph, system),
-            reason: Message::new(CAPITAL),
-        });
+        return Err(OpError::refused(
+            Message::new("errors.op.system_owner_kept")
+                .arg("system", named(&s.graph, system))
+                .arg("reason", Message::new(CAPITAL)),
+        ));
     }
     let freed = going.write(plan, s)?;
     for &(system, held) in taken {

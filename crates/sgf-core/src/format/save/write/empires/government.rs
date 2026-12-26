@@ -15,7 +15,7 @@ use crate::format::save::write::table_rows::{country_edit, tombstone_all};
 use crate::keys;
 use crate::message::{Message, MessageList};
 use crate::ops::rules::modifiers::listed_once;
-use crate::ops::rules::{Form, check_text, named_country};
+use crate::ops::rules::{Form, check_text, named_country, refused_of};
 use crate::ops::{Edit, OpError, Plan, PreFtlGovernment, SavedTable};
 use crate::projections::read;
 use crate::session::Session;
@@ -38,7 +38,7 @@ pub(crate) fn plan_ethics(
     ethics: &[String],
 ) -> Result<Message, OpError> {
     let edit = plan.edit_country(&s.doc, country)?;
-    let old = write_ethics(edit, country, ethics)?;
+    let old = write_ethics(edit, s, country, ethics)?;
     let names = |keys: &[String]| MessageList::and(keys.iter().map(|key| named(s, key)));
     Ok(Message::new("ops.set_ethics")
         .arg("empire", named_country(&s.graph, country))
@@ -48,23 +48,29 @@ pub(crate) fn plan_ethics(
 
 /// Write `ethics` over the ones the country has, each in the place of one of them, returning
 /// those.
-fn write_ethics(edit: &mut Edit, country: u32, ethics: &[String]) -> Result<Vec<String>, OpError> {
+fn write_ethics(
+    edit: &mut Edit,
+    s: &Session,
+    country: u32,
+    ethics: &[String],
+) -> Result<Vec<String>, OpError> {
     const WHAT: &str = "errors.what.ethic";
     if ethics.is_empty() {
-        return Err(OpError::NoEthics);
+        return Err(OpError::refused(Message::new("errors.op.no_ethics")));
     }
     for ethic in ethics {
         check_text(WHAT, ethic, Form::Bare)?;
     }
     listed_once(WHAT, ethics, String::clone)?;
-    let none = || OpError::NoEthos(country);
+    let none = || refused_of(&s.graph, "errors.op.no_ethos", country);
     let entity = edit.entity()?.clone();
     let ethos = ethos(&entity, &edit.buf).ok_or_else(none)?;
     let (held, keyed) = held_ethics(ethos, &edit.buf);
     let last = held.last().ok_or_else(none)?.statement;
     if held.len() == ethics.len() && held.iter().all(|held| ethics.contains(&held.key)) {
         return Err(OpError::unchanged(
-            Message::new("errors.unchanged.ethics").arg("country", country.to_string()),
+            Message::new("errors.unchanged.ethics")
+                .arg("country", named_country(&s.graph, country)),
         ));
     }
     for (held, ethic) in held.iter().zip(ethics) {
@@ -93,20 +99,21 @@ pub(crate) fn plan_add_civic(
 ) -> Result<Message, OpError> {
     check_text("errors.what.civic", civic, Form::Bare)?;
     let edit = plan.edit_country(&s.doc, country)?;
-    write_civic(edit, country, civic)?;
+    write_civic(edit, s, country, civic)?;
     Ok(Message::new("ops.added_civic")
         .arg("civic", named(s, civic))
         .arg("empire", named_country(&s.graph, country)))
 }
 
 /// Write `civic` last among the country's, in a list of its own when it has none.
-fn write_civic(edit: &mut Edit, country: u32, civic: &str) -> Result<(), OpError> {
+fn write_civic(edit: &mut Edit, s: &Session, country: u32, civic: &str) -> Result<(), OpError> {
     let entity = edit.entity()?.clone();
-    let government = government(&entity, &edit.buf).ok_or(OpError::NoGovernment(country))?;
+    let government = government(&entity, &edit.buf)
+        .ok_or_else(|| refused_of(&s.graph, "errors.op.no_government", country))?;
     let list = block(government, keys::CIVICS, &edit.buf);
     let held = list.map_or_else(Vec::new, |list| items(list, &edit.buf));
     if held.iter().any(|held| held.key == civic) {
-        return Err(OpError::CivicPresent(country, civic.to_owned()));
+        return Err(civic_refused(s, "errors.op.civic_present", country, civic));
     }
     let text = quoted(civic);
     match (held.last(), list) {
@@ -189,12 +196,14 @@ pub(crate) fn plan_remove_civic(
     if let Some(seat) = seat {
         check_text("errors.what.council_seat", seat, Form::Bare)?;
         if standard_seat(seat) {
-            return Err(OpError::StandardSeat(seat.to_owned()));
+            return Err(OpError::refused(
+                Message::new("errors.op.standard_seat").arg("seat", seat),
+            ));
         }
     }
     let doc = &s.doc;
     let edit = country_edit(plan, doc, country)?;
-    take_civic(edit, country, civic)?;
+    take_civic(edit, s, country, civic)?;
     let seated = match seat {
         Some(seat) => take_seat(edit, doc, country, seat)?,
         None => None,
@@ -213,13 +222,23 @@ pub(crate) fn plan_remove_civic(
 
 /// Take `civic` out of the country's list, and the list with its last, as the game writes the
 /// other lists of a government only when they hold something.
-fn take_civic(edit: &mut Edit, country: u32, civic: &str) -> Result<(), OpError> {
+fn take_civic(edit: &mut Edit, s: &Session, country: u32, civic: &str) -> Result<(), OpError> {
     let entity = edit.entity()?.clone();
-    let government = government(&entity, &edit.buf).ok_or(OpError::NoGovernment(country))?;
+    let government = government(&entity, &edit.buf)
+        .ok_or_else(|| refused_of(&s.graph, "errors.op.no_government", country))?;
     match take_text(edit, government, keys::CIVICS, civic) {
         true => Ok(()),
-        false => Err(OpError::CivicAbsent(country, civic.to_owned())),
+        false => Err(civic_refused(s, "errors.op.civic_absent", country, civic)),
     }
+}
+
+/// The refusal `key` says about civic `civic` of country `country`.
+fn civic_refused(s: &Session, key: &'static str, country: u32, civic: &str) -> OpError {
+    OpError::refused(
+        Message::new(key)
+            .arg("civic", named(s, civic))
+            .arg("country", named_country(&s.graph, country)),
+    )
 }
 
 /// Take every `text` out of the list `key` of `node`, and the list with its last item. Returns

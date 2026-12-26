@@ -22,7 +22,7 @@ pub(crate) fn plan_add(plan: &mut Plan, s: &Session, country: u32) -> Result<Mes
         event: GRAY.event.to_owned(),
         days: DAYS,
     };
-    pending_event::add(edit, country, &[event])?;
+    pending_event::add(edit, s, country, &[event])?;
     let description =
         Message::new("ops.added_gray").arg("empire", named_country(&s.graph, country));
     Ok(description)

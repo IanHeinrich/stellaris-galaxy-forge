@@ -83,7 +83,8 @@ pub(crate) fn plan_move(
     let listed = present_fleets(s, to)?.contains(&fleet);
     if stays && listed && !parked && !left {
         return Err(OpError::Unchanged(
-            Message::new("errors.unchanged.fleet_there").arg("fleet", fleet.to_string()),
+            Message::new("errors.unchanged.fleet_there")
+                .arg("fleet", named_fleet(&found.node, found.src, fleet)),
         ));
     }
 

@@ -310,8 +310,8 @@ fn class_and_system() -> [Op; 2] {
 }
 
 const STAYS: [&str; 2] = [
-    "planet 514 has a megastructure, so it keeps its class",
-    "planet 514 has a megastructure, so it cannot be moved or copied",
+    "Can't change the class of Trabano I #514 while it has a megastructure.",
+    "Can't move or copy Trabano I #514, because it has a megastructure.",
 ];
 
 /// The 4.6 sample with `keys` written where planet 514 names its rows.

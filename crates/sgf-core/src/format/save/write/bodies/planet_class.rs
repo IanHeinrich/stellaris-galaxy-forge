@@ -19,7 +19,9 @@ use crate::entity::ColonyLoss;
 use crate::format::save::planet_entity;
 use crate::format::save::read::colony::colony_of;
 use crate::format::save::read::megastructures::names_holder;
-use crate::format::save::read::planet_entry::{PlanetEntry, named_entity, named_planet};
+use crate::format::save::read::planet_entry::{
+    PlanetEntry, named_entity, named_planet, refused_on,
+};
 use crate::format::save::read::table_rows::{Found, live, some_id, some_ids};
 use crate::format::save::write::bodies::body_model::write_entity_name;
 use crate::format::save::write::bodies::planet_entry::write_class;
@@ -85,11 +87,12 @@ pub(crate) fn plan_set(
     let PlanetEntry { node, src, system } = PlanetEntry::open_unless_star(s, id, StarEdit::Class)?;
     let class = read::text(&node, keys::PLANET_CLASS, src);
     if from.class != class {
-        return Err(OpError::PlanetClassMismatch {
-            body: id,
-            class,
-            from: from.class.clone(),
-        });
+        return Err(OpError::refused(
+            Message::new("errors.op.planet_class_mismatch")
+                .arg("body", named_entity(&node, src, id))
+                .arg("class", class)
+                .arg("from", &from.class),
+        ));
     }
     if to.class == class {
         return Err(OpError::unchanged(
@@ -100,21 +103,24 @@ pub(crate) fn plan_set(
     }
     for rule in [from, to] {
         if rule.change == ClassChange::Never || s.star_classes().is_star_body(&rule.class) {
-            return Err(OpError::FixedPlanetClass(rule.class.clone()));
+            return Err(OpError::refused(
+                Message::new("errors.op.fixed_planet_class").arg("class", &rule.class),
+            ));
         }
     }
     let built = match (&from.change, &to.change) {
         (ClassChange::Structure(old), ClassChange::Structure(new)) if old.same_shape(new) => true,
         (ClassChange::Structure(_), _) | (_, ClassChange::Structure(_)) => {
-            return Err(OpError::StructureShape {
-                class,
-                to: to.class.clone(),
-            });
+            return Err(OpError::refused(
+                Message::new("errors.op.structure_shape")
+                    .arg("class", class)
+                    .arg("to", &to.class),
+            ));
         }
         _ => false,
     };
     if names_holder(&s.doc, id, &node, src)? {
-        return Err(OpError::MegastructureClass(id));
+        return Err(refused_on(s, "errors.op.megastructure_class", id));
     }
     let colonised = colony_of(&s.doc, &node, src).is_some();
     if colonised
@@ -123,10 +129,11 @@ pub(crate) fn plan_set(
             .into_iter()
             .find(|r| r.change != ClassChange::Any)
     {
-        return Err(OpError::ColonyPlanetClass {
-            body: id,
-            class: rule.class.clone(),
-        });
+        return Err(OpError::refused(
+            Message::new("errors.op.colony_planet_class")
+                .arg("body", named_entity(&node, src, id))
+                .arg("class", &rule.class),
+        ));
     }
 
     let edit = plan.edit_planet(&s.doc, id, system)?;

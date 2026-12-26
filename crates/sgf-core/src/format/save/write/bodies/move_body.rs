@@ -8,7 +8,7 @@ use crate::entity::views::EntityKind;
 use crate::format::save::added::{Table, rows};
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::planet_entry::{
-    body_is_star, check_segment_stays, named_planet, named_planet_as,
+    body_is_star, check_segment_stays, label_planet, named_planet, named_planet_as,
 };
 use crate::format::save::read_spec::{bodies as listed, written_angle};
 use crate::format::save::write::bodies::belts;
@@ -52,8 +52,10 @@ pub(crate) fn plan_move(
 ) -> Result<Message, OpError> {
     let stored = frame_of(s, system, body, radius, angle)?;
     let before: Vec<Body> = stored.iter().map(|b| b.body).collect();
-    let old = *movable(&before, system, body)?;
-    let after = placed(&before, body, old.parent, radius, angle)?;
+    let old = *movable(&before, system, body, |id| label_planet(s, id))?;
+    let after = placed(&before, body, old.parent, radius, angle, |id| {
+        label_planet(s, id)
+    })?;
     let moved = find(&after, body);
     if stored.iter().any(|b| b.body.id == body && b.holds(moved)) {
         return Err(OpError::unchanged(
@@ -102,9 +104,10 @@ pub(crate) fn plan_parent(
     };
     let before: Vec<Body> = stored.iter().map(|b| b.body).collect();
     let is_moon = |id| stored.iter().any(|b| b.body.id == id && b.moon);
-    check_parent(&before, system, body, parent, star, is_moon)?;
+    let label = |id| label_planet(s, id);
+    check_parent(&before, system, body, parent, star, is_moon, label)?;
     let old = *find(&before, body);
-    let after = placed(&before, body, parent, radius, angle)?;
+    let after = placed(&before, body, parent, radius, angle, label)?;
 
     let edit = plan.edit_planet(&s.doc, body, system)?;
     set_moon_of(edit, parent)?;

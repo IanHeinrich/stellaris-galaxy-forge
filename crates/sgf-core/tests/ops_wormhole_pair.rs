@@ -122,29 +122,29 @@ fn a_wormhole_pair_the_game_wrote_removed() {
 fn wormhole_pairs_are_refused() {
     let mut session = open_4_5();
     let refusals = [
-        (add(1, 1), "system 1 cannot be paired with itself"),
-        (add(1, 99_999), "system 99999 does not exist"),
+        (add(1, 1), "Can't pair Xu Nur #1 with itself."),
+        (add(1, 99_999), "System #99999 doesn't exist."),
         (
             add(1, 489),
-            "system 489 already has a natural wormhole of bypass type \"wormhole\", and a system holds one at most",
+            "There's already a natural wormhole or shroud tunnel in Ferragon #489, and a system can only hold one.",
         ),
         (
             add(24, 1),
-            "system 24 already has a natural wormhole of bypass type \"shroud_tunnel\", and a system holds one at most",
+            "There's already a natural wormhole or shroud tunnel in Sasin #24, and a system can only hold one.",
         ),
         (
             remove(1, 140),
-            "systems 1 and 140 are not the two ends of a wormhole",
+            "There's no wormhole between Xu Nur #1 and Tharbarite system #140.",
         ),
         (
             remove(489, 163),
-            "systems 489 and 163 are not the two ends of a wormhole",
+            "There's no wormhole between Ferragon #489 and Oscurn #163.",
         ),
         (
             remove(24, 1),
-            "systems 24 and 1 are not the two ends of a wormhole",
+            "There's no wormhole between Sasin #24 and Xu Nur #1.",
         ),
-        (remove(99_999, 1), "system 99999 does not exist"),
+        (remove(99_999, 1), "System #99999 doesn't exist."),
     ];
     common::assert_refusals(&mut session, refusals);
 }
@@ -172,7 +172,7 @@ fn an_added_system_with_a_wormhole_is_not_removed() {
         .expect_err("a wormhole in the way");
     assert_eq!(
         error.to_string(),
-        "system 791 has a wormhole: remove the wormhole pair first"
+        "Remove the wormhole pair of Dorellion #791 first."
     );
     session.apply(remove(0, 791)).expect("the removal");
     session

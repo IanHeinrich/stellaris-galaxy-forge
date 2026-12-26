@@ -288,23 +288,23 @@ fn stars_megastructures_and_empty_pastes_are_refused() {
     let refusals = [
         (
             86,
-            "Trenacca #86 is a star: only a planet or moon can be copied",
+            "Can't copy Trenacca #86, because it's a star. Only a planet or moon can be copied.",
         ),
         (
             936,
-            "planet 936 has a megastructure, so it cannot be moved or copied",
+            "Can't move or copy Sargas II #936, because it has a megastructure.",
         ),
         (
             6268,
-            "planet 6268 has a megastructure, so it cannot be moved or copied",
+            "Can't move or copy paradisiacal habitat science #6268, because it has a megastructure.",
         ),
         (
             6267,
-            "planet 6268 has a megastructure, so it cannot be moved or copied",
+            "Can't move or copy paradisiacal habitat science #6268, because it has a megastructure.",
         ),
         (
             2445,
-            "planet 2445 is part of a ring world, so it cannot be moved or copied on its own",
+            "Can't move or copy Ring Section #2445 on its own, because it's part of a ring world.",
         ),
     ];
     for (body, message) in refusals {
@@ -321,13 +321,13 @@ fn stars_megastructures_and_empty_pastes_are_refused() {
         .expect("a save")
         .paste_bodies_op(KAZAM, &[], None)
         .expect_err("none");
-    assert_eq!(error.to_string(), "no entries given");
+    assert_eq!(error.to_string(), "Nothing was chosen to edit.");
     let error = session
         .save("errors.doing.paste_planets")
         .expect("a save")
         .paste_bodies_op(99_999, &copies, None)
         .expect_err("no system");
-    assert_eq!(error.to_string(), "system 99999 does not exist");
+    assert_eq!(error.to_string(), "System #99999 doesn't exist.");
 }
 
 /// Planet `id`'s `binary_flags`, 0 when it writes none.
@@ -538,6 +538,6 @@ fn a_star_its_system_does_not_list_is_refused() {
         .expect_err("a star");
     assert_eq!(
         error.to_string(),
-        "Proxima Centauri #327 is a star: only a planet or moon can be copied"
+        "Can't copy Proxima Centauri #327, because it's a star. Only a planet or moon can be copied."
     );
 }

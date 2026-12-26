@@ -49,7 +49,7 @@ pub(crate) fn plan_add(
     check_rest(doc, paragon)?;
     check_absent(s, paragon)?;
 
-    let id = write_new(plan, doc, country, &leader, Some(lines(paragon)))?;
+    let id = write_new(plan, s, country, &leader, Some(lines(paragon)))?;
     if let ParagonSpecies::New(new) = &paragon.species {
         let entry = |indent: &[u8]| species_entry(indent, slot.id(), new, &paragon.portrait);
         write_slot(plan, doc, slot, &mut species, Emitted::Record, entry)?;
@@ -74,7 +74,7 @@ pub(crate) fn plan_add(
     }
     let edit = plan.edit_country(doc, country)?;
     variables::add_missing(edit, &paragon.variables)?;
-    pending_event::add(edit, country, &paragon.events)?;
+    pending_event::add(edit, s, country, &paragon.events)?;
     deposits::add_to_capital(plan, doc, country, &paragon.capital_deposits)?;
 
     Ok(Message::new("ops.added_paragon")

@@ -287,23 +287,26 @@ fn what_the_ops_refuse() {
     let cases: Vec<(Op, &str)> = vec![
         (
             add(45, 100.0, None),
-            "Stewarts Resolve #45 already has an orbit line at orbit 100",
+            "There's already an orbit line at orbit 100 round Stewarts Resolve #45.",
         ),
         (
             add(45, 100.004, None),
-            "Stewarts Resolve #45 already has an orbit line at orbit 100",
+            "There's already an orbit line at orbit 100 round Stewarts Resolve #45.",
         ),
         (
             add(45, 0.0, None),
-            "radius 0 is invalid: an orbit line's orbit must be greater than zero",
+            "Use a number above 0 for an orbit line's orbit.",
         ),
-        (add(45, f64::NAN, None), "value is not a finite number"),
+        (add(45, f64::NAN, None), "Use a finite number."),
         (
             add(45, 10.0, Some(2793)),
-            "planet 2793 is not a body of system 45",
+            "Planet #2793 isn't in system #45.",
         ),
-        (add(99_999, 10.0, None), "system 99999 does not exist"),
-        (remove(45, 3), "Stewarts Resolve #45 lists no orbit line 3"),
+        (add(99_999, 10.0, None), "System #99999 doesn't exist."),
+        (
+            remove(45, 3),
+            "There's no orbit line 3 in Stewarts Resolve #45.",
+        ),
     ];
     common::assert_refusals(&mut session, cases);
 

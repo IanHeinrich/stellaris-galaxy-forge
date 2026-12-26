@@ -755,25 +755,9 @@
     "text": "안쪽 반경은 성계의 천체와 소행성대가 닿는 {least} 아래로 내릴 수 없습니다",
     "from": "f055a3da"
   },
-  "errors.op.invalid_length": {
-    "text": "길이 {length}(이)가 올바르지 않음: {reason}",
-    "from": "51cd04f1"
-  },
-  "errors.op.invalid_radius": {
-    "text": "반경 {radius}(이)가 올바르지 않음: {reason}",
-    "from": "23080570"
-  },
   "errors.op.invalid_seat_name": {
     "text": "예약 자리 이름은 a~z 문자 또는 alpha~omega 그리스 문자여야 합니다: {name}",
     "from": "e97d632e"
-  },
-  "errors.op.invalid_text": {
-    "text": "{what}(으)로 쓸 수 없는 텍스트: {text}",
-    "from": "f5b8908d"
-  },
-  "errors.op.invalid_weight": {
-    "text": "시작 가중치 {weight}(이)가 올바르지 않음: {reason}",
-    "from": "e836f1a4"
   },
   "errors.op.l_gate_opened": {
     "text": "게이트가 열렸습니다: 결과가 이미 생성됨",

@@ -14,12 +14,12 @@ use crate::format::save::write::map::move_system::splice_coordinate;
 use crate::format::save::write::map::nebula::plan_membership;
 use crate::message::Message;
 use crate::ops::rules::lanes::{
-    Touching, check_length, check_new_lane, decide_isolate, decide_remove_pairs, touching_lanes,
-    undirected,
+    Touching, check_length, check_new_lane, decide_isolate, decide_remove_pairs, no_such_lane,
+    touching_lanes, undirected,
 };
 use crate::ops::rules::nebula::describe_membership;
 use crate::ops::rules::systems::decide_moves;
-use crate::ops::rules::{each_once, systems, with_clauses};
+use crate::ops::rules::{each_once, refused_between, systems, with_clauses};
 use crate::ops::{LanePair, OpError, Plan, SystemMove, replace_lengths};
 use crate::projections::galaxy::lane_length;
 use crate::session::Session;
@@ -207,10 +207,15 @@ pub(crate) fn agreed_length(s: &Session, a: u32, b: u32) -> Result<f64, OpError>
             .map(|lane| lane.length)
     };
     let mut lengths = entries(a, b).chain(entries(b, a));
-    let first = lengths.next().ok_or(OpError::NoSuchLane(a, b))?;
+    let first = lengths.next().ok_or_else(|| no_such_lane(&s.graph, a, b))?;
     match lengths.all(|length| length == first) {
         true => Ok(first),
-        false => Err(OpError::LaneEndsDisagree(a, b)),
+        false => Err(refused_between(
+            &s.graph,
+            "errors.op.lane_ends_disagree",
+            a,
+            b,
+        )),
     }
 }
 

@@ -200,17 +200,17 @@ fn a_pair_with_ids_of_its_own_is_not_renumbered() {
     assert_eq!(
         renumber(&session, 489, 152),
         Err(
-            "the wormhole between Ferragon #489 and Aulderaan #152 already has ids the game does not share"
+            "The wormhole between Ferragon #489 and Aulderaan #152 already has ids the game doesn't share."
                 .to_owned()
         )
     );
     assert_eq!(
         renumber(&session, 1, 2),
-        Err("systems 1 and 2 are not the two ends of a wormhole".to_owned())
+        Err("There's no wormhole between Xu Nur #1 and Millistamu #2.".to_owned())
     );
     assert_eq!(
         renumber(&session, 1, 99_999),
-        Err("system 99999 does not exist".to_owned())
+        Err("System #99999 doesn't exist.".to_owned())
     );
 }
 
@@ -268,7 +268,7 @@ fn a_gateway_beside_a_live_slot_is_an_error() {
     );
     assert_eq!(
         renumber(&session, 0, 1),
-        Err("systems 0 and 1 are not the two ends of a wormhole".to_owned())
+        Err("There's no wormhole between Dristmak #0 and Xu Nur #1.".to_owned())
     );
 
     let applied = session

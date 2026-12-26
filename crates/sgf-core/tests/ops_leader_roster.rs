@@ -275,8 +275,8 @@ fn a_new_leader_may_take_the_slot_of_one_dismissed() {
     assert_refusals(
         &mut session,
         [
-            (level(gone), "leader 85 does not exist"),
-            (dismiss(gone), "leader 85 does not exist"),
+            (level(gone), "There's no leader 85."),
+            (dismiss(gone), "There's no leader 85."),
         ],
     );
     session.apply(level(id)).expect("the new one is edited");
@@ -444,51 +444,60 @@ fn what_the_save_cannot_take_is_refused() {
         add(PLAYER, new)
     };
     let none = 18;
-    let no_leaders = "country 18 has no leaders of its own, so it takes none";
+    let no_leaders = "Can't give Placid Leviathans #18 a leader, because it has none of its own.";
     let defaults = get_new_leader_defaults(session.doc(), none);
     assert_eq!(defaults.expect("the country"), None);
     assert_refusals(
         &mut session,
         [
-            (recruit(DEAD), "leader 178 does not exist"),
-            (recruit(999_999), "leader 999999 does not exist"),
+            (recruit(DEAD), "There's no leader 178."),
+            (recruit(999_999), "There's no leader 999999."),
             (
                 recruit(RULER),
-                "leader 671088662 cannot change: no empire has them as a candidate",
+                "Can't change leader #671088662, because no empire has them as a candidate.",
             ),
-            (dismiss(DEAD), "leader 178 does not exist"),
+            (dismiss(DEAD), "There's no leader 178."),
             (
                 dismiss(CANDIDATE),
-                "leader 16777268 cannot change: no empire has them as a leader",
+                "Can't change leader #16777268, because no empire has them as a leader.",
             ),
-            (move_to(DEAD, OTHER), "leader 178 does not exist"),
+            (move_to(DEAD, OTHER), "There's no leader 178."),
             (
                 move_to(CANDIDATE, OTHER),
-                "leader 16777268 cannot change: no empire has them as a leader",
+                "Can't change leader #16777268, because no empire has them as a leader.",
             ),
-            (move_to(SCIENTIST, 999_999), "country 999999 does not exist"),
+            (
+                move_to(SCIENTIST, 999_999),
+                "Country #999999 doesn't exist.",
+            ),
             (move_to(SCIENTIST, none), no_leaders),
             (
                 move_to(SCIENTIST, PLAYER),
-                "leader #687865873 is already empire #0's",
+                "No need to move leader #687865873, who already serves empire #0.",
             ),
-            (add(999_999, new.clone()), "country 999999 does not exist"),
+            (add(999_999, new.clone()), "Country #999999 doesn't exist."),
             (add(none, new.clone()), no_leaders),
-            (with(|l| l.level = 0), "a leader's level may not be zero"),
+            (with(|l| l.level = 0), "A leader's level can't be zero."),
             (
                 with(|l| l.species = 999_999),
-                "species 999999 does not exist",
+                "Species #999999 doesn't exist.",
             ),
             (
                 with(|l| l.background = Some(LeaderBackground::Planet { planet: 999_999 })),
-                "planet 999999 does not exist",
+                "Planet #999999 doesn't exist.",
             ),
             (
                 with(|l| l.background = Some(LeaderBackground::Ship { ship: 999_999 })),
-                "ship 999999 does not exist",
+                "There's no ship 999999.",
             ),
-            (with(|l| l.class.clear()), "empty text for: a leader class"),
-            (with(|l| l.name.key.clear()), "empty text for: a name"),
+            (
+                with(|l| l.class.clear()),
+                "Nothing was entered for a leader class.",
+            ),
+            (
+                with(|l| l.name.key.clear()),
+                "Nothing was entered for a name.",
+            ),
         ],
     );
 }
@@ -500,7 +509,7 @@ fn a_leader_kept_as_dead_is_refused() {
         let died = format!("{head}\t\tdeath_date=\t\t\"2206.01.01\"\n");
         *gamestate = gamestate.replacen(&head, &died, 1);
     });
-    let gone = "leader 687865873 does not exist";
+    let gone = "There's no leader 687865873.";
     assert_refusals(
         &mut session,
         [

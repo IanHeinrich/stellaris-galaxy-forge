@@ -66,47 +66,47 @@ fn what_an_add_with_a_planet_refuses() {
         [
             (
                 free,
-                "a eq_shipyard_2 cannot be added there: it spawns a planet round the body it stands at, and it stands at none",
+                "Can't add eq_shipyard_2 there, because it spawns a planet round the body it stands at, and it stands at none.",
             ),
             (
                 round_a_moon,
-                "a eq_shipyard_2 cannot be added there: planet #3 orbits Alari planet #2, and Galaxy Forge can't put a planet round anything that orbits a planet",
+                "Can't add eq_shipyard_2 there, because planet #3 orbits Alari planet #2, and Galaxy Forge can't put a planet round anything that orbits a planet.",
             ),
             (
                 with_planet(|planet| planet.size = 0),
-                "a planet size may not be zero",
+                "A planet's size can't be zero.",
             ),
             (
                 with_planet(|planet| planet.at.radius = 0.0),
-                "radius 0 is invalid: a body's orbit must be greater than zero",
+                "Use a number above 0 for a body's orbit.",
             ),
             (
                 with_planet(|planet| planet.at.angle = f64::INFINITY),
-                "value is not a finite number",
+                "Use a finite number.",
             ),
             (
                 with_planet(|planet| planet.class = "two words".to_owned()),
-                "\"two words\" cannot be written as a planet class",
+                "Can't use \"two words\" as a planet class. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 with_planet(|planet| planet.name = "a \"quoted\" name".to_owned()),
-                r#""a \"quoted\" name" cannot be written as a name key"#,
+                r#"Can't use "a \"quoted\" name" as a name key. Take out any quotation marks, backslashes and line breaks."#,
             ),
             (
                 with_planet(|planet| planet.model = Some("two words".to_owned())),
-                "\"two words\" cannot be written as a model",
+                "Can't use \"two words\" as a model. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 with_planet(|planet| planet.flags = vec!["two words".to_owned()]),
-                "\"two words\" cannot be written as a planet flag",
+                "Can't use \"two words\" as a planet flag. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
             (
                 timed(&[Some(0)]),
-                "a modifier cannot last 0 days, or longer than a save can hold: -1 keeps it for ever",
+                "A modifier can't last 0 days, or longer than a save can hold. Use -1 for one that never ends.",
             ),
             (
                 timed(&[None, Some(30)]),
-                "\"ringyard_alloys\" is listed twice as a modifier",
+                "Can't use \"ringyard_alloys\" twice as a modifier.",
             ),
         ],
     );

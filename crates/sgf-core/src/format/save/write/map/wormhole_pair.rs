@@ -21,7 +21,7 @@ use crate::format::save::write::place;
 use crate::format::save::write::table_rows::Gone;
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::named;
+use crate::ops::rules::{named, refused_at, refused_between};
 use crate::ops::{Emitted, Op, OpError, PairPoints, Plan, Subject};
 use crate::projections::geometry::point;
 use crate::session::Session;
@@ -47,7 +47,7 @@ pub(crate) fn plan_add(
     at: Option<PairPoints>,
 ) -> Result<Message, OpError> {
     if a == b {
-        return Err(OpError::WormholeSelf(a));
+        return Err(OpError::WormholeSelf(named(&s.graph, a)));
     }
     for system in [a, b] {
         if !s.graph.systems.contains_key(&system) {
@@ -64,11 +64,12 @@ pub(crate) fn plan_add(
     }
     let standing = natural_wormholes(&s.doc, &s.graph.systems)?;
     for system in [a, b] {
-        if let Some(found) = standing.iter().find(|w| w.system == system) {
-            return Err(OpError::HasNaturalWormhole {
+        if standing.iter().any(|w| w.system == system) {
+            return Err(refused_at(
+                &s.graph,
+                "errors.op.has_natural_wormhole",
                 system,
-                kind: found.kind.clone(),
-            });
+            ));
         }
     }
 
@@ -157,14 +158,24 @@ fn ends<'w>(
     let (first, (a, b)) = match (end_in(a, b), end_in(b, a)) {
         (Some(end), _) => (end, (a, b)),
         (None, Some(end)) => (end, (b, a)),
-        (None, None) => return Err(OpError::NotAWormholePair(a, b)),
+        (None, None) => {
+            return Err(refused_between(
+                &s.graph,
+                "errors.op.not_a_wormhole_pair",
+                a,
+                b,
+            ));
+        }
     };
     let second = standing
         .iter()
         .find(|w| w.system == b && Some(w.bypass) == first.linked_to)
-        .ok_or(OpError::WormholeEndMissing {
-            system: a,
-            partner: b,
+        .ok_or_else(|| {
+            OpError::refused(
+                Message::new("errors.op.wormhole_end_missing")
+                    .arg("system", named(&s.graph, a))
+                    .arg("partner", named(&s.graph, b)),
+            )
         })?;
     Ok((first, second))
 }

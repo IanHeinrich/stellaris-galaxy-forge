@@ -171,7 +171,7 @@ fn a_preview_describes_without_deleting() {
     );
     assert_eq!(
         session.describe_op(&delete(459)).map_err(|m| m.to_string()),
-        Err("system 459 cannot be deleted: it holds an empire's capital".to_owned())
+        Err("Can't delete Korinth system #459, because it holds an empire's capital.".to_owned())
     );
     assert!(session.system(478).is_some());
     assert!(!session.is_dirty());

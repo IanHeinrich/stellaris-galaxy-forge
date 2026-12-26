@@ -13,7 +13,7 @@ use crate::format::save::alloc::SlotTable;
 use crate::format::save::read::bodies::{Stored, frame};
 use crate::format::save::read::dates::today;
 use crate::format::save::read::megastructures::MEGASTRUCTURES;
-use crate::format::save::read::planet_entry::{body_is_star, named_entity};
+use crate::format::save::read::planet_entry::{body_is_star, label_planet, named_entity};
 use crate::format::save::read::ring_world_clearing::clearing;
 use crate::format::save::ring_world::{RING_SLACK, is_segment};
 use crate::format::save::write::bodies::move_body::grow_past;
@@ -29,7 +29,7 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::bodies::check_placement;
 use crate::ops::rules::modifiers::check_flags;
-use crate::ops::rules::{Form, check_text, listed, named, with_parts};
+use crate::ops::rules::{Form, check_text, listed, named, named_megastructure, with_parts};
 use crate::ops::{
     BodyMarks, MegastructureRefusal, NewRingWorld, Op, OpError, Plan, RefusedStructure, RingPart,
     RingQuadrant, RingRow, Subject,
@@ -208,7 +208,7 @@ pub(crate) fn add_op(
     if let Some(&body) = cleared.starbase_bodies.first() {
         return Err(megastructure_links::refuse(RefusedStructure::RingWorld)(
             Message::new("errors.reason.starbase_in_the_way")
-                .arg("body", body.to_string())
+                .arg("body", label_planet(s, body))
                 .arg("system", named(&s.graph, system)),
         ));
     }
@@ -420,7 +420,7 @@ fn check_room(
         {
             let part = RingPart::Row {
                 megastructure: row.id,
-                kind: facts.kind,
+                name: named_megastructure(&s.graph.names, &facts.kind, row.id),
             };
             return Err(overlap(part, x.hypot(y)));
         }

@@ -320,10 +320,13 @@ fn an_edit_that_changes_nothing_or_cannot_be_written_is_refused() {
         session.apply(set(999_999, "energy", 1.0, &[])),
         Err(OpError::UnknownCountry(999_999))
     ));
-    assert!(matches!(
-        session.apply(set(PRIMITIVE, "energy", 1.0, &[])),
-        Err(OpError::NoStoredResources(PRIMITIVE))
-    ));
+    assert_eq!(
+        session
+            .apply(set(PRIMITIVE, "energy", 1.0, &[]))
+            .unwrap_err()
+            .message(),
+        "Can't set the resources of empire #34, because it doesn't store any."
+    );
     assert!(stored(session.doc(), PRIMITIVE).is_none());
     for amount in [f64::NAN, f64::INFINITY] {
         assert!(matches!(

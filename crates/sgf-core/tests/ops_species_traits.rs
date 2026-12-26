@@ -358,11 +358,11 @@ fn a_trait_that_cannot_be_written_or_taken_out_is_refused() {
     for (op, message) in [
         (
             add(HUMANS, ORGANIC),
-            "species 2868903937 already has trait trait_organic",
+            "Can't add Organic, because species #2868903937 already has it.",
         ),
         (
             remove(HUMANS, INTELLIGENT),
-            "species 2868903937 does not have trait trait_intelligent",
+            "Can't remove Intelligent, because species #2868903937 doesn't have it.",
         ),
     ] {
         assert_eq!(session.apply(op).unwrap_err().to_string(), message);

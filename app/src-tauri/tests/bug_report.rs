@@ -352,7 +352,7 @@ fn a_failure_and_an_app_error_are_one_entry_each() {
     let entries = app.entries("add_random_system failed");
     assert_eq!(entries.len(), 1, "a repeat is dropped: {entries:?}");
     assert!(
-        entries[0].ends_with("Op, errors.app.no_rolls: this document takes no rolled system"),
+        entries[0].ends_with("Op, errors.app.no_rolls: Systems can't be rolled for this document."),
         "{entries:?}"
     );
 

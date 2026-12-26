@@ -145,15 +145,19 @@ fn a_start_that_places_something_needs_a_planet_free_of_a_site_or_anomaly() {
         [
             (
                 baol(None),
-                "precursor_baol_1's intro places its start on a planet, so it needs one",
+                "Choose a planet for the Baol precursor, because its story starts on one.",
             ),
             (
                 baol(Some(WITH_SITE)),
-                &*format!("planet {WITH_SITE} already has dig site 0"),
+                &*format!(
+                    "There's already a dig site on Orek Vuul #{WITH_SITE} (site_tiyanki_graveyard). Remove it to add another."
+                ),
             ),
             (
                 jinxon(Some(WITH_ANOMALY)),
-                &*format!("planet {WITH_ANOMALY} already has anomaly DISTAR_LIVING_CAT"),
+                &*format!(
+                    "There's already an anomaly on Parsax III #{WITH_ANOMALY} (DISTAR_LIVING_CAT). Remove it to add another."
+                ),
             ),
         ],
     );
@@ -167,7 +171,7 @@ fn a_precursor_kept_to_one_empire_is_refused_once_the_galaxy_has_given_it() {
         &mut session,
         [(
             add_on(1, "precursor_baol_1", "Baol", baol_start(), Some(PLANET)),
-            "the Baol precursor is already Red Giant Empire #0's, and only one empire of a galaxy can have it",
+            "Only one empire of a galaxy can have the Baol precursor, and Red Giant Empire #0 already does.",
         )],
     );
 
@@ -182,7 +186,7 @@ fn a_precursor_kept_to_one_empire_is_refused_once_the_galaxy_has_given_it() {
         &mut flagged,
         [(
             baol(Some(PLANET)),
-            "the Baol precursor is already taken, and only one empire of a galaxy can have it",
+            "Only one empire of a galaxy can have the Baol precursor, and it's already taken.",
         )],
     );
 }
@@ -210,7 +214,9 @@ fn baol_held(site: &str, events: &str) -> Session {
 /// The refusal of a removal from the 4.6 sample's country 0 whose start has gone on as
 /// `how` says.
 fn progressed(how: &str) -> String {
-    format!("Red Giant Empire #0's precursor chain has gone on ({how}), so its precursor stays")
+    format!(
+        "Can't remove the precursor of Red Giant Empire #0, because its story has gone on: {how}."
+    )
 }
 
 #[test]
@@ -225,13 +231,10 @@ fn a_start_whose_site_or_anomaly_has_gone_on_is_not_taken_out() {
         .expect_err("progressed")
         .to_string();
     assert!(
-        error.contains("(the anomaly STORMS_PREC_WM_ONE on "),
+        error.contains("its story has gone on: the anomaly STORMS_PREC_WM_ONE on "),
         "{error}"
     );
-    assert!(
-        error.ends_with(" is gone), so its precursor stays"),
-        "{error}"
-    );
+    assert!(error.ends_with(" is gone."), "{error}");
     assert_refusals(
         &mut session,
         [(
@@ -247,10 +250,10 @@ fn a_start_whose_site_or_anomaly_has_gone_on_is_not_taken_out() {
         .expect_err("dug")
         .to_string();
     assert!(
-        error.contains("(the dig site grunur_digsite_1 on "),
+        error.contains("its story has gone on: the dig site grunur_digsite_1 on "),
         "{error}"
     );
-    assert!(error.contains(" has been dug)"), "{error}");
+    assert!(error.contains(" has been dug."), "{error}");
     let mut begun = baol_held(fresh, "\n\t\t\tcompleted_event_chain=\"baol_chain\"");
     assert_refusals(
         &mut begun,
@@ -430,7 +433,7 @@ fn the_empire_whose_origin_chose_a_precursor_can_be_given_it_and_one_more() {
         &mut others,
         [(
             add_on(1, "precursor_baol_1", "Baol", baol_start(), Some(PLANET)),
-            "the Baol precursor is already reserved by Red Giant Empire #0, and only one empire of a galaxy can have it",
+            "Only one empire of a galaxy can have the Baol precursor, and it's reserved for Red Giant Empire #0.",
         )],
     );
     let opened = current(&others);
@@ -457,7 +460,7 @@ fn the_empire_whose_origin_chose_a_precursor_can_be_given_it_and_one_more() {
         .expect_err("taken")
         .to_string();
     assert!(
-        refused.starts_with("the Baol precursor is already Red Giant Empire #0's"),
+        refused.starts_with("Only one empire of a galaxy can have the Baol precursor, and Red Giant Empire #0 already does."),
         "the empire given it is named before the one that chose it: {refused}"
     );
 }

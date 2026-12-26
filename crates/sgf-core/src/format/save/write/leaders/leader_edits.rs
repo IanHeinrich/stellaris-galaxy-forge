@@ -18,7 +18,7 @@ use crate::message::Message;
 use crate::ops::rules::{
     Form, TOP_LEADER_LEVEL, check_name, check_text, listed, named_leader, named_trait,
 };
-use crate::ops::{Edit, OpError, Plan, SavedTable, Subject};
+use crate::ops::{Edit, OpError, Plan, SavedTable, Subject, TextFault};
 use crate::projections::read;
 use crate::session::Session;
 
@@ -40,7 +40,7 @@ pub(crate) fn plan_level(
     let picks = check_version(&s.doc).is_ok()
         && read::text(edit.entity()?, keys::CLASS, &edit.buf) != ENVOY;
     offer.iter().try_for_each(|key| check_trait(key))?;
-    let old = write_level(edit, leader, level)?;
+    let old = write_level(edit, &named, level)?;
     if picks {
         write_picks(edit, old, level, offer)?;
     }
@@ -67,7 +67,7 @@ pub(crate) fn plan_age(
 ) -> Result<Message, OpError> {
     let today = today(&s.doc)?;
     let (edit, named) = open(plan, s, leader)?;
-    let old = write_age(edit, leader, today, age)?;
+    let old = write_age(edit, &named, today, age)?;
     Ok(Message::new("ops.set_leader_age")
         .arg("leader", named)
         .arg("old", old as f64)
@@ -81,7 +81,7 @@ pub(crate) fn plan_rename(
     name: &str,
 ) -> Result<Message, OpError> {
     let (edit, named) = open(plan, s, leader)?;
-    write_name(edit, &s.doc, leader, name)?;
+    write_name(edit, &s.doc, &named, name)?;
     Ok(Message::new("ops.renamed")
         .arg("old", named)
         .arg("new", name))
@@ -102,7 +102,7 @@ pub(crate) fn plan_add_trait(
         check_trait(lower)?;
     }
     let (edit, named) = open(plan, s, leader)?;
-    let taken = write_trait(edit, leader, added, replaces)?;
+    let taken = write_trait(edit, s, &named, added, replaces)?;
     let names = &s.graph.names;
     let replaced = listed(taken.iter().map(|key| named_trait(names, key)).collect());
     Ok(match replaced {
@@ -121,7 +121,7 @@ pub(crate) fn plan_remove_trait(
 ) -> Result<Message, OpError> {
     check_trait(removed)?;
     let (edit, named) = open(plan, s, leader)?;
-    drop_trait(edit, leader, removed)?;
+    drop_trait(edit, s, &named, removed)?;
     Ok(Message::new("ops.removed_leader_trait")
         .arg("leader", named)
         .arg("trait", named_trait(&s.graph.names, removed)))
@@ -157,12 +157,13 @@ pub(crate) fn check_fits(what: &'static str, number: i64) -> Result<(), OpError>
         .map_err(|_| OpError::InvalidText {
             what,
             text: number.to_string(),
+            fault: TextFault::Number,
         })
 }
 
 /// Write `level`, returning the old one. Experience counts within a level, and what counted
 /// in a higher one may be more than a lower one holds.
-fn write_level(edit: &mut Edit, leader: u32, level: u32) -> Result<u32, OpError> {
+fn write_level(edit: &mut Edit, leader: &Message, level: u32) -> Result<u32, OpError> {
     if level == 0 {
         return Err(OpError::ZeroLeaderLevel);
     }
@@ -171,7 +172,7 @@ fn write_level(edit: &mut Edit, leader: u32, level: u32) -> Result<u32, OpError>
     if level == old {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.leader_level")
-                .arg("leader", leader.to_string())
+                .arg("leader", leader)
                 .arg("level", level),
         ));
     }
@@ -247,7 +248,7 @@ fn write_queue(edit: &mut Edit, queued: u32, count: u32) -> Result<(), OpError> 
 /// years from the leader's `date` on, so one younger than those is given a birthday instead,
 /// `age=0` on that `date`, as the game writes a leader it hired. The days it did not age stay,
 /// and put the birthday as much further back.
-fn write_age(edit: &mut Edit, leader: u32, today: GameDate, age: u32) -> Result<i64, OpError> {
+fn write_age(edit: &mut Edit, leader: &Message, today: GameDate, age: u32) -> Result<i64, OpError> {
     const WHAT: &str = "errors.what.leader_age";
     let stored: i64 = scalar(edit, keys::AGE)?;
     let since: GameDate = scalar(edit, keys::DATE)?;
@@ -262,7 +263,7 @@ fn write_age(edit: &mut Edit, leader: u32, today: GameDate, age: u32) -> Result<
     if age == old {
         return Err(OpError::unchanged(
             Message::new("errors.unchanged.leader_age")
-                .arg("leader", leader.to_string())
+                .arg("leader", leader)
                 .arg("age", age as f64),
         ));
     }
@@ -287,7 +288,12 @@ fn write_age(edit: &mut Edit, leader: u32, today: GameDate, age: u32) -> Result<
 
 /// Write `name` as the leader's name, and as the copy of it a leader made in the empire
 /// creator has in its `design`.
-fn write_name(edit: &mut Edit, doc: &Document, leader: u32, name: &str) -> Result<(), OpError> {
+fn write_name(
+    edit: &mut Edit,
+    doc: &Document,
+    leader: &Message,
+    name: &str,
+) -> Result<(), OpError> {
     check_name(name)?;
     let entity = edit.entity()?.clone();
     let names = match full_names(&entity, &edit.buf) {
@@ -308,7 +314,7 @@ fn write_name(edit: &mut Edit, doc: &Document, leader: u32, name: &str) -> Resul
     match changed {
         true => Ok(()),
         false => Err(OpError::unchanged(
-            Message::new("errors.unchanged.leader_name").arg("leader", leader.to_string()),
+            Message::new("errors.unchanged.leader_name").arg("leader", leader),
         )),
     }
 }
@@ -321,13 +327,15 @@ pub(crate) fn check_trait(key: &str) -> Result<(), OpError> {
 /// out, else after its last trait. Returns the traits it took out, in file order.
 fn write_trait(
     edit: &mut Edit,
-    leader: u32,
+    s: &Session,
+    leader: &Message,
     added: &str,
     replaces: &[String],
 ) -> Result<Vec<String>, OpError> {
     let held = trait_lines(edit, &[], keys::TRAITS)?;
     if held.iter().any(|each| each.key == added) {
         return Err(unchanged_trait(
+            s,
             "errors.unchanged.leader_trait_present",
             leader,
             added,
@@ -353,10 +361,16 @@ fn write_trait(
 }
 
 /// Take every line naming trait `removed` out of the leader.
-fn drop_trait(edit: &mut Edit, leader: u32, removed: &str) -> Result<(), OpError> {
+fn drop_trait(
+    edit: &mut Edit,
+    s: &Session,
+    leader: &Message,
+    removed: &str,
+) -> Result<(), OpError> {
     match traits::drop_trait(edit, &[], keys::TRAITS, removed)? {
         true => Ok(()),
         false => Err(unchanged_trait(
+            s,
             "errors.unchanged.leader_trait_absent",
             leader,
             removed,
@@ -364,11 +378,11 @@ fn drop_trait(edit: &mut Edit, leader: u32, removed: &str) -> Result<(), OpError
     }
 }
 
-fn unchanged_trait(how: &'static str, leader: u32, key: &str) -> OpError {
+fn unchanged_trait(s: &Session, how: &'static str, leader: &Message, key: &str) -> OpError {
     OpError::unchanged(
         Message::new(how)
-            .arg("leader", leader.to_string())
-            .arg("trait", key),
+            .arg("leader", leader)
+            .arg("trait", named_trait(&s.graph.names, key)),
     )
 }
 

@@ -234,7 +234,7 @@ fn a_system_is_added_up_to_half_again_past_the_galaxy_radius() {
     assert!(matches!(error, OpError::OutsideGalaxy { .. }), "{error:?}");
     assert_eq!(
         error.to_string(),
-        "(800, 0) is too far outside the galaxy: systems can be placed up to 749.89 from the centre, and the galaxy's radius is 499.93"
+        "The point (800, 0) is too far outside the galaxy. Systems can be placed up to 749.89 from the centre, and the galaxy's radius is 499.93."
     );
 }
 

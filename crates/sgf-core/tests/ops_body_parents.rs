@@ -103,7 +103,7 @@ fn a_moon_of_a_missing_planet_is_made_a_planet() {
         .expect_err("no parent to move about");
     assert_eq!(
         error.to_string(),
-        "planet 58 is a moon of planet 57, which the save does not hold: make it a planet first"
+        "Can't move Mantle #58, because the save doesn't hold planet #57 that it orbits. Make it a planet first."
     );
     let result = snapshot_step(
         &mut session,
@@ -201,7 +201,7 @@ fn the_stars_of_a_binary_system_move() {
         .expect_err("the primary stays a planet of the centre");
     assert_eq!(
         error.to_string(),
-        "planet 325 is the system's primary body, which orbits no other body"
+        "Can't make star #325 orbit anything, because the whole system orbits it."
     );
 }
 
@@ -330,11 +330,11 @@ fn what_a_star_parent_refuses() {
         [
             (
                 set_parent(278, 330, Some(328), 15.0, 0.0),
-                "planet 330 has moons, so it cannot become a moon",
+                "Can't make Alpha Centauri I #330 a moon, because it has moons of its own.",
             ),
             (
                 orbit_star(278, 328, 327, 90.0, 0.0),
-                "planet 328 already has that parent",
+                "No need to change what Proxima Centauri b #328 orbits, because it's already that way.",
             ),
         ],
     );
@@ -344,11 +344,11 @@ fn what_a_star_parent_refuses() {
         [
             (
                 set_parent(76, 1271, None, 40.0, 0.0),
-                "planet 1271 already has that parent",
+                "No need to change what QI778- 66 #1271 orbits, because it's already that way.",
             ),
             (
                 orbit_star(76, 1271, 1270, 40.0, 0.0),
-                "planet 1270 is the system's primary body: to make planet 1271 a planet, give it no parent",
+                "Can't make QI778- 66 #1271 a moon of star Mesembria #1270, which the whole system orbits. Make it a planet instead.",
             ),
         ],
     );

@@ -116,19 +116,28 @@ fn ethics_are_refused_for_what_would_not_read_back() {
     common::assert_refusals(
         &mut session,
         [
-            (ethics(999_999, &held), "country 999999 does not exist"),
-            (ethics(CREATURES, &held), "country 45 has no ethics"),
-            (ethics(PLAYER, &held), "country 0 already has those ethics"),
-            (ethics(PLAYER, &[]), "an empire keeps at least one ethic"),
+            (ethics(999_999, &held), "Country #999999 doesn't exist."),
+            (
+                ethics(CREATURES, &held),
+                "Can't change the ethics of Placid Leviathans #45, because it has none.",
+            ),
+            (
+                ethics(PLAYER, &held),
+                "Those are already the ethics of empire #0.",
+            ),
+            (
+                ethics(PLAYER, &[]),
+                "An empire has to keep at least one ethic.",
+            ),
             (
                 ethics(PLAYER, &["ethic_xenophile", "ethic_xenophile"]),
-                "\"ethic_xenophile\" is listed twice as an ethic",
+                "Can't use \"ethic_xenophile\" twice as an ethic.",
             ),
             (
                 ethics(PLAYER, &["ethic xenophile"]),
-                "\"ethic xenophile\" cannot be written as an ethic",
+                "Can't use \"ethic xenophile\" as an ethic. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
-            (ethics(PLAYER, &[""]), "empty text for: an ethic"),
+            (ethics(PLAYER, &[""]), "Nothing was entered for an ethic."),
         ],
     );
 }
@@ -259,7 +268,7 @@ fn a_seat_every_council_has_stays() {
         "councilor_ruler_democratic",
         "councilor_ruler_imperial_transcendent",
     ] {
-        let message = format!("{seat} is a council seat no civic brings, so it stays");
+        let message = format!("Can't remove the council seat {seat}, because no civic brings it.");
         let op = remove(PLAYER, civic, Some(seat));
         common::assert_refusals(&mut session, [(op, message.as_str())]);
     }
@@ -308,28 +317,34 @@ fn civics_are_refused_for_what_would_not_read_back() {
     common::assert_refusals(
         &mut session,
         [
-            (add(999_999, held), "country 999999 does not exist"),
-            (add(CREATURES, held), "country 45 has no government"),
+            (add(999_999, held), "Country #999999 doesn't exist."),
+            (
+                add(CREATURES, held),
+                "Can't change the civics of Placid Leviathans #45, because it has no government.",
+            ),
             (
                 add(PLAYER, held),
-                "country 0 already has the civic civic_beacon_of_liberty",
+                "Can't add the civic civic_beacon_of_liberty, because empire #0 already has it.",
             ),
-            (add(PLAYER, "a b"), "\"a b\" cannot be written as a civic"),
+            (
+                add(PLAYER, "a b"),
+                "Can't use \"a b\" as a civic. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
+            ),
             (
                 remove(PLAYER, "civic_technocracy", None),
-                "country 0 does not have the civic civic_technocracy",
+                "Can't remove the civic civic_technocracy, because empire #0 doesn't have it.",
             ),
             (
                 remove(CREATURES, held, None),
-                "country 45 has no government",
+                "Can't change the civics of Placid Leviathans #45, because it has no government.",
             ),
             (
                 remove(PLAYER, held, Some("councilor_research")),
-                "councilor_research is a council seat no civic brings, so it stays",
+                "Can't remove the council seat councilor_research, because no civic brings it.",
             ),
             (
                 remove(PLAYER, held, Some("a b")),
-                "\"a b\" cannot be written as a council seat",
+                "Can't use \"a b\" as a council seat. Take out any spaces, quotation marks, curly brackets, backslashes, = and # signs, and anything that isn't an English letter, a digit or a plain symbol.",
             ),
         ],
     );
