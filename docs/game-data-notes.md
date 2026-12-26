@@ -751,11 +751,23 @@ less.
   and 0.82 zoomed out, about a world unit apart, so the editor keeps one
   level. The border shader's `vMid` of 0.47 to 0.53 times the 1.88 reach
   would give 0.88 to 1.0, which the screenshots do not show.
-- The fill deepens as the camera pulls back. Measured against the `map`
-  rgb, it is about 0.27 opaque close up and 0.64 zoomed right out. The
-  band widens in world units the same way, from about 2.3 to 5.4, so it
-  is about 16 px wide close up and 7 px zoomed out. The shader blends
-  both by camera distance over 1600.
+- The fill deepens as the camera pulls back. The band widens in world
+  units the same way, from about 2.3 to 5.4, so it is about 16 px wide
+  close up and 7 px zoomed out. The shader blends both by camera distance
+  over 1600.
+- The map takes the `map` rgb as light. On screen a channel is
+  255 · (k · a · c / 255 + h) ^ (1 / 2.2), with k 0.455, 0.495 and 0.545
+  for red, green and blue. So `black` (27) reads about 64 and `white`
+  about 185, and vivid colours look greyer than their rgb. The opacity a
+  is 1 for a band at every distance. For a fill it climbs from about 0.15
+  close up to 1 at 0.57 of the shader's distance, on a smoothstep. The
+  haze h is light from the dust clouds over a territory. It is about 0.03
+  at 0.61 of the distance and close to 0 at both ends. This was fitted to
+  all 72 colours of `flags/colors.txt`, most on two empires or more, in
+  screenshots of 4.6.2 at five distances. It lands within about 6 in rgb
+  distance on average. The clouds themselves move a spot by about 6,
+  and the glow of the galactic core brightens everything within 150 units
+  of the centre.
 - `flags/colors.txt` names the `flag`, `map` and `ship` rgb of each
   empire colour, and the map uses the `map` rgb. The map outlines a
   territory in the country's first flag colour. It fills it with the
@@ -788,14 +800,15 @@ less.
   star sits off-centre. The holes, the enclaves of one empire inside
   another, the rounded one-system pockets and the corridors along lanes
   all come out of the influence field. None of them is a special case.
-- The bands show no tint of the fill under them, so they are close to
-  opaque, but they are not their `map` rgb. Chimm's `black` (27) band
-  reads 59 and Hissman's `dark_grey` (62) reads 86. Chinorr's
-  `red_orange` (224 64 64) reads about 190 115 118, and Sirgogg's
-  `green` (46 102 41) about 38 70 41. Coloured bands lose about 40% of
-  their saturation. No one rule fits every empire, which may come from
-  `COUNTRY_BORDER_COLOR_RANDOM_SATURATION_OFFSETS` and `_VALUE_OFFSETS`
-  in `NGraphics`.
+- The bands show no tint of the fill under them, so they are opaque.
+- A border in a flag colour is sometimes shifted in saturation and value,
+  by steps from `COUNTRY_BORDER_COLOR_RANDOM_SATURATION_OFFSETS` and
+  `_VALUE_OFFSETS` in `NGraphics`. On a 4.6.2 save where 45 empires had a
+  first flag colour each, 14 borders were shifted. They included all eight
+  whose colour was also the first of a hidden country, such as an enclave,
+  `black` aside. What picks the other six and the steps is unknown. No
+  fill was shifted, and neither was any border with `use_map_color=yes`,
+  even with 47 empires in one colour.
 - The fill colour's line along the inside of the band is a hairline,
   1 px at every zoom. Over Chimm's fill it reads about half way between
   the fill and the `map` rgb.
@@ -804,7 +817,8 @@ less.
   the camera distance over 1600, capped at 1. So the band widens in
   world units as the camera rises and stops widening at 1600. The
   shader also darkens the outer quarter of the band by up to a quarter,
-  more so the further out the camera is.
+  more so the further out the camera is. On screen that quarter is about
+  14% darker than the rest of the band.
 - The band's inner edge comes from the influence field too. Take φ as
   the owner's influence less the nearest other owner's, or less the
   0.80 edge, whichever is larger, so φ is 0 on the outline and negative
@@ -828,6 +842,11 @@ less.
   two empires and an unowned system meet. A tighter radius read as a
   point beside the game's zoomed-out band. Two neighbours both near the
   edge of their influence then leave a hairline gap between them.
+- Where three empires meet, the game leaves a soft dark spot. On a 4.6.2
+  save with 75 empires, mostly in `black` borders, its darkest point reads
+  about 37 and the border 64. The editor's rounder corners leave a larger
+  gap, so it draws a rim of the darkened border colour under every
+  territory to fill it.
 - A sparse ring of one empire's systems can leave the band's inner
   edge closing round a patch that is still territory. The editor drops
   any such band piece unless it surrounds a real hole, as the game

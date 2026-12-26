@@ -11,16 +11,19 @@ import type { Camera } from "../Camera";
 import type { OwnerColors } from "../../lib/visual/ownerColors";
 import { regionsShown } from "../../lib/empires/precursors";
 import { EMPTY_CONTEXT, type RenderContext } from "../RenderContext";
+import { mixColor } from "../../lib/visual/color";
 import { EMPHASIS_COLOR } from "../../lib/visual/specialStyle";
 import { EmpireLabels } from "./EmpireLabels";
 import { sameKeys, type MapLayer } from "./MapLayer";
 import {
   boundsOf,
-  desaturate,
   fillBand,
   fillRegion,
+  inGameColor,
+  onScreen,
   pointsOf,
   restrokeStale,
+  seenThrough,
   strokeInside,
   strokeUnit,
   type Stroked,
@@ -32,9 +35,20 @@ import {
  */
 const CAMERA_DISTANCE_PER_SCALE = 720 / Math.tan((17.5 * Math.PI) / 180);
 const CAMERA_DISTANCE_FULL = 1600;
-/** The game's fill deepens as the camera pulls back: about 0.27 close up and 0.64 zoomed out. */
-const FILL_ALPHA_NEAR = 0.18;
-const FILL_ALPHA_FAR = 0.67;
+/**
+ * The game's fill deepens as the camera pulls back, from 0.15 opaque in light close up to solid
+ * at 0.57 of the shader's distance.
+ */
+const FILL_OPACITY_NEAR = 0.15;
+const FILL_SOLID_AT = 0.57;
+/** The alpha of a solid fill, which leaves the nebulae and zones beneath it visible. */
+const FILL_ALPHA = 0.78;
+/** The map's background, which the fill's colour allows for. */
+const SPACE = 0x05070d;
+/** The dust's white haze over a territory is thickest at 0.61 of the shader's distance. */
+const HAZE = 0.03;
+const HAZE_AT = 0.61;
+const HAZE_SPREAD = 0.2;
 /**
  * The border band lies inside its own territory, so neighbours' bands sit side by side. The
  * game's widens in world units as the camera pulls back, from about 2.3 close up to 5.4 zoomed out.
@@ -42,18 +56,18 @@ const FILL_ALPHA_FAR = 0.67;
  */
 const BAND_NEAR_WORLD = 1.6;
 const BAND_FAR_WORLD = 5.9;
-/**
- * The game's bands keep their hue and brightness at about 60% of the saturation, and are close
- * to opaque: a grey band shows no tint of the blue fill under it.
- */
-const BAND_ALPHA = 0.9;
-const BAND_SATURATION = 0.6;
 /** A faint hairline of the fill colour just inside the band, 1 px at every zoom. */
 const RIM_PX = 1;
 const RIM_ALPHA = 0.5;
 /** The outer quarter of the band is darkened, the seam between two neighbours: a band of its own. */
 const SEAM_SHARE = 0.25;
-const SEAM_DARKEN = 0.25;
+const SEAM_DARKEN = 0.14;
+/**
+ * How far a darker rim of the border colour reaches past the outline, in world units. It shows
+ * where three rounded corners meet, which the game leaves a soft dark spot rather than empty.
+ */
+const GAP_WORLD = 1.4;
+const GAP_DARKEN = 0.4;
 const EMPHASIS_PX = 3;
 const EMPHASIS_GLOW_PX = 18;
 const EMPHASIS_GLOW_ALPHA = 0.3;
@@ -71,6 +85,7 @@ interface CountryShape extends Stroked {
   seam: Region;
   inner: Region;
   colors: OwnerColors;
+  gap: Graphics;
   fill: Graphics;
   edge: Graphics;
   emphasis: Graphics;
@@ -81,6 +96,16 @@ function cameraFar(unitsPerPixel: number): number {
   return Math.min(1, (CAMERA_DISTANCE_PER_SCALE * unitsPerPixel) / CAMERA_DISTANCE_FULL);
 }
 
+/** How opaque the game's fill is at camera factor `far`, in the light the game blends in. */
+function fillOpacity(far: number): number {
+  const t = Math.min(1, far / FILL_SOLID_AT);
+  return FILL_OPACITY_NEAR + (1 - FILL_OPACITY_NEAR) * t * t * (3 - 2 * t);
+}
+
+function haze(far: number): number {
+  return HAZE * Math.exp(-(((far - HAZE_AT) / HAZE_SPREAD) ** 2));
+}
+
 /** Every point of the shape's outline and band: what drawing its edge costs. */
 function pointCount({ outline, band, seam, inner }: CountryShape): number {
   return pointsOf(outline, band, seam, inner);
@@ -88,10 +113,10 @@ function pointCount({ outline, band, seam, inner }: CountryShape): number {
 
 /**
  * The game's territories: each owner's region from the composed ownership, its corners rounded,
- * filled with its second flag colour and outlined with its first in a chunky screen-stable
- * stroke over a soft halo. Each separate piece of a region shows the empire's flag symbol over
- * its name, in world units, in the widest room the piece has; they fade out a moment after
- * system names appear. A marauder clan's badge shows a skull in place of a flag. The regions
+ * filled with its second flag colour and outlined with its first, both as they look on the
+ * game's map at the camera's distance. Each separate piece of a region shows the empire's flag
+ * symbol over its name, in world units, in the widest room the piece has; they fade out a moment
+ * after system names appear. A marauder clan's badge shows a skull in place of a flag. The regions
  * come from the client, a beat later when it is a worker; a delta recomputes only the owners it
  * can have changed.
  */
@@ -100,6 +125,7 @@ export class OwnersLayer implements MapLayer {
   readonly container = new Container();
   /** The painted regions, hidden with the layer; the emphasis between them and the badges stays. */
   private readonly territories = new Container({ label: "territories" });
+  private readonly gaps = new Container({ label: "gaps" });
   private readonly fills = new Container({ label: "fills" });
   private readonly edges = new Container({ label: "edges" });
   private readonly emphases = new Container({ label: "emphases" });
@@ -125,9 +151,10 @@ export class OwnersLayer implements MapLayer {
   private destroyed = false;
 
   constructor(private readonly client: TerritoryClient = new InlineTerritoryClient()) {
+    this.fills.alpha = this.fillAlpha();
     this.labels = new EmpireLabels();
     this.overlay = this.labels.container;
-    this.territories.addChild(this.fills, this.edges);
+    this.territories.addChild(this.gaps, this.fills, this.edges);
     this.container.addChild(this.territories, this.emphases);
     client.onReply((reply) => this.onReply(reply));
   }
@@ -141,6 +168,7 @@ export class OwnersLayer implements MapLayer {
     this.labels.setDim(under ? UNDER_PRECURSORS_ALPHA : 1);
     if (under !== this.underPrecursors) {
       this.underPrecursors = under;
+      this.gaps.visible = !under;
       for (const [id, shape] of this.shapes) this.paint(id, shape);
     }
     if (
@@ -189,11 +217,11 @@ export class OwnersLayer implements MapLayer {
 
   onViewport(cam: Camera): void {
     this.view = cam.worldBounds();
-    const far = cameraFar(1 / cam.scale);
-    this.fills.alpha = FILL_ALPHA_NEAR + (FILL_ALPHA_FAR - FILL_ALPHA_NEAR) * far;
     const unit = strokeUnit(cam.scale);
     if (unit !== this.unit) {
       this.unit = unit;
+      this.fills.alpha = this.fillAlpha();
+      for (const shape of this.shapes.values()) this.tint(shape);
       const widths = this.bandWidths();
       if (widths.band !== this.widths.band || widths.seam !== this.widths.seam) {
         this.widths = widths;
@@ -305,6 +333,7 @@ export class OwnersLayer implements MapLayer {
         seam: [],
         inner: [],
         colors: { outline: 0, fill: 0 },
+        gap: new Graphics(),
         fill: new Graphics(),
         edge: new Graphics(),
         emphasis: new Graphics(),
@@ -312,6 +341,7 @@ export class OwnersLayer implements MapLayer {
         bounds: [0, 0, 0, 0],
         points: 0,
       };
+      this.gaps.addChild(shape.gap);
       this.fills.addChild(shape.fill);
       this.edges.addChild(shape.edge);
       this.emphases.addChild(shape.emphasis);
@@ -338,6 +368,7 @@ export class OwnersLayer implements MapLayer {
   private applyHidden(id: number, shape: CountryShape): void {
     const listed = !this.ctx.hiddenCountries.has(id);
     const painted = listed && (this.isClan(id) ? this.clansShown : this.shown);
+    shape.gap.visible = painted;
     shape.fill.visible = painted;
     shape.edge.visible = painted;
     shape.emphasis.visible = listed;
@@ -350,6 +381,7 @@ export class OwnersLayer implements MapLayer {
   private remove(id: number): void {
     const shape = this.shapes.get(id);
     if (!shape) return;
+    shape.gap.destroy();
     shape.fill.destroy();
     shape.edge.destroy();
     shape.emphasis.destroy();
@@ -365,14 +397,31 @@ export class OwnersLayer implements MapLayer {
     this.drawEdge(shape);
   }
 
-  private drawFill({ fill, outline, colors }: CountryShape): void {
+  private drawFill(shape: CountryShape): void {
+    const { gap, fill, outline } = shape;
+    gap.clear();
+    for (const ring of outline.flat()) gap.poly(ring, true);
+    gap.stroke({ color: 0xffffff, width: 2 * GAP_WORLD, join: "round" });
     fill.clear();
-    fillRegion(fill, outline, { color: this.tint(colors.fill) });
+    fillRegion(fill, outline, { color: 0xffffff });
+    this.tint(shape);
   }
 
-  /** `color`, or one grey for every empire while the precursor regions show. */
-  private tint(color: number): number {
-    return this.underPrecursors ? UNDER_PRECURSORS_GREY : color;
+  /** Recolours the white rim and fill for the camera's distance without tessellating them again. */
+  private tint({ gap, fill, colors }: CountryShape): void {
+    gap.tint = mixColor(this.shownColor(colors.outline), 0x000000, GAP_DARKEN);
+    const target = this.shownColor(colors.fill, fillOpacity(cameraFar(this.unit)));
+    fill.tint = this.underPrecursors ? target : seenThrough(target, this.fillAlpha(), SPACE);
+  }
+
+  private fillAlpha(): number {
+    return FILL_ALPHA * onScreen(fillOpacity(cameraFar(this.unit)));
+  }
+
+  /** `color` as in the game, or one grey for every empire while the precursor regions show. */
+  private shownColor(color: number, opacity = 1): number {
+    if (this.underPrecursors) return UNDER_PRECURSORS_GREY;
+    return inGameColor(color, opacity, haze(cameraFar(this.unit)));
   }
 
   private bandWidths(): BandWidths {
@@ -388,11 +437,11 @@ export class OwnersLayer implements MapLayer {
     const { edge, colors } = shape;
     edge.clear();
     shape.unit = this.unit;
-    const color = this.tint(desaturate(colors.outline, BAND_SATURATION));
-    fillBand(edge, shape, { color, alpha: BAND_ALPHA, seamDarken: SEAM_DARKEN });
+    const color = this.shownColor(colors.outline);
+    fillBand(edge, shape, { color, alpha: 1, seamDarken: SEAM_DARKEN });
     if (shape.inner.length === 0) return;
     strokeInside(edge, shape.inner, {
-      color: this.tint(colors.fill),
+      color: this.shownColor(colors.fill),
       width: RIM_PX * this.unit,
       alpha: RIM_ALPHA,
     });
