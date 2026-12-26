@@ -10,9 +10,11 @@ use sgf_core::views::OrbitPlacement;
 use sgf_core::views::details::SystemDetails;
 
 use crate::common;
-use common::diff::{report, round_trip};
+use crate::ops_move_planet::{body as planet, move_planet};
+use common::diff::{consistent_step, report, round_trip};
+use common::edit::{replace_once, system_text};
 use common::spec::{SAMPLE_4_5, rerolled, small};
-use common::{open, open_3_4, open_4_5, open_4_6, planet_ids, text};
+use common::{SAMPLE_4_5_LATE, open, open_3_4, open_4_5, open_4_6, planet_ids, text};
 
 fn add(system: u32, orbit: f64, around: Option<u32>) -> Op {
     Op::AddOrbitalLine {
@@ -456,4 +458,37 @@ fn a_planet_moved_to_another_system_takes_the_line_at_its_orbit() {
     let moved = taken.apply(to(30.0)).expect("move onto Immutharan's line");
     assert!(!moved.entry.description.to_string().contains("orbit line"));
     assert!(lines(&taken, 248).contains(&line(11, 115.0, None)));
+}
+
+/// Helito's planet 1884 has lines 1, 2 and 3 about it, and Zevox has no lines: the move leaves
+/// one list, with the line at the planet's own orbit in it when there is one.
+#[test]
+fn every_line_a_moved_planet_takes_goes_into_one_new_list() {
+    const HELITO: u32 = 134;
+    const ZEVOX: u32 = 87;
+    let list = |ids: &str| format!("\t\torbital_line=\n\t\t{{\n\t\t\t{ids} \n\t\t}}\n");
+    for own_line in [false, true] {
+        let mut session = Session::open(SAMPLE_4_5_LATE).expect("open the late sample");
+        let mut taken = String::from("1 2 3");
+        if own_line {
+            let orbit = planet(&session, HELITO, 1884).orbit.expect("its orbit");
+            session.apply(add(HELITO, orbit, None)).expect("a line");
+            let added = lines(&session, HELITO).last().expect("the line").0;
+            taken = format!("{taken} {added}");
+        }
+        let [helito, zevox] = [HELITO, ZEVOX].map(|id| system_text(&session, id));
+        consistent_step(&mut session, "lines", move_planet(1884, ZEVOX));
+        let left = system_text(&session, HELITO);
+        assert!(helito.contains("\t\t\t0 1 2 3 4 5 6 7 "), "{helito}");
+        assert!(left.contains(&list("0 4 5 6 7")), "{left}");
+
+        let last = "\t\tplanet=1434\n";
+        let mut expected = zevox.replace(last, &format!("{last}\t\tplanet=1884\n{}", list(&taken)));
+        replace_once(&mut expected, "inner_radius=373.81", "inner_radius=405");
+        replace_once(&mut expected, "outer_radius=473.81", "outer_radius=505");
+        assert_eq!(system_text(&session, ZEVOX), expected);
+        session.undo().expect("undo").expect("the move");
+        assert_eq!(system_text(&session, HELITO), helito);
+        assert_eq!(system_text(&session, ZEVOX), zevox);
+    }
 }

@@ -71,7 +71,7 @@ pub(crate) fn plan_move(
         .arg("radius", number(radius))
         .arg("angle", number(normalised(angle)));
     let (moved, with_moons) = carrying(s, &before, body, label, moved)?;
-    let description = match (carried, with_moons) {
+    let description = match (!carried.is_empty(), with_moons) {
         (false, _) => moved,
         (true, false) => Message::new("ops.with_orbit_line").arg("edit", moved),
         (true, true) => Message::new("ops.and_orbit_line").arg("edit", moved),

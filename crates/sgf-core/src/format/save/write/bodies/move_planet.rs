@@ -25,7 +25,7 @@ use crate::format::save::read_spec::bodies as listed;
 use crate::format::save::write::bodies::ambient_objects::carry_ambient_objects;
 use crate::format::save::write::bodies::belts;
 use crate::format::save::write::bodies::move_body::grow;
-use crate::format::save::write::bodies::orbital_lines::{carry_lines, move_lines};
+use crate::format::save::write::bodies::orbital_lines::{carry_lines, list_lines, move_lines};
 use crate::format::save::write::bodies::planet_entry::{
     and_its_moons, set_flag, set_moon_of, unlist_moon,
 };
@@ -178,12 +178,13 @@ pub(crate) fn plan_move(
     }
     let new_point = |id| after.iter().find(|b| b.id == id).map(|b| b.at);
     carry_rows(plan, s, &megastructures, [from, to], step, new_point)?;
-    move_lines(plan, &s.doc, [from, to], &moved, step)?;
+    let about = move_lines(plan, &s.doc, [from, to], &moved, step)?;
     // A moon's line is about the planet it leaves behind.
     let carried = match body.parent {
         None => carry_lines(plan, &s.doc, [from, to], &source, &body, orbit)?,
-        Some(_) => false,
+        Some(_) => Vec::new(),
     };
+    list_lines(plan.edit(&s.doc, to)?, &[&about[..], &carried].concat())?;
     carry_ambient_objects(plan, s, [from, to], &steps)?;
     let reach = moved
         .iter()
@@ -204,9 +205,9 @@ pub(crate) fn plan_move(
         }
         (n, _) => (subject, Some(Message::new("counts.station").count(n))),
     };
-    let subject: MessageArg = match carried {
-        false => subject,
-        true => Message::new("ops.subject_with_orbit_line")
+    let subject: MessageArg = match carried.is_empty() {
+        true => subject,
+        false => Message::new("ops.subject_with_orbit_line")
             .arg("subject", subject)
             .into(),
     };

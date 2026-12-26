@@ -19,5 +19,8 @@
 
 - Moving a planet takes the debris round its ruined Orbital Ring along,
   so repairing the ring clears the debris.
+- A planet with more than one orbit line round it moves cleanly to a
+  system without orbit lines. The lines used to be saved as separate
+  lists in the new system.
 - Deleting a megastructure no longer fails in a save that has no list of
   destroyed megastructures.
