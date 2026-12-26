@@ -87,7 +87,7 @@ describe("the Add megastructure dialog", () => {
 
   it("shows a tile's place in its row above its short name, and a list option's summary under its name", () => {
     let html = dialog();
-    expect(html).toContain('<span class="megastructure-add-summary muted">6 stages</span>');
+    expect(html).toContain('<span class="add-summary muted">6 stages</span>');
     expect(html).toContain(">2 stages · by star class</span>");
 
     useMegastructureAddStore.setState({ last: "loom_1" });
@@ -105,17 +105,17 @@ describe("the Add megastructure dialog", () => {
     const html = dialog();
 
     expect(html).toContain(
-      '<span class="megastructure-add-portrait"><img src="tex:sprite:GFX_dyson" alt=""/></span>' +
-        '<span class="megastructure-add-entry"><span class="megastructure-add-name">Dyson Sphere</span>' +
-        `<span class="megastructure-add-category muted" title="${category}">${category}</span>`,
+      '<span class="add-portrait"><img src="tex:sprite:GFX_dyson" alt=""/></span>' +
+        '<span class="add-entry"><span class="add-name">Dyson Sphere</span>' +
+        `<span class="add-category muted" title="${category}">${category}</span>`,
     );
     expect(html).toContain(
-      '<span class="megastructure-add-portrait"></span>' +
-        '<span class="megastructure-add-entry"><span class="megastructure-add-name">Loom</span>' +
-        '<span class="megastructure-add-summary muted">',
+      '<span class="add-portrait"></span>' +
+        '<span class="add-entry"><span class="add-name">Loom</span>' +
+        '<span class="add-summary muted">',
     );
     expect(html).toContain(
-      '<span class="megastructure-add-banner"><img src="tex:sprite:GFX_dyson" alt=""/></span>' +
+      '<span class="add-banner"><img src="tex:sprite:GFX_dyson" alt=""/></span>' +
         "<h2>Dyson Sphere</h2>",
     );
   });
@@ -147,7 +147,7 @@ describe("the Add megastructure dialog", () => {
     expect(html).not.toContain("Produces each month");
     expect(html).not.toContain("Empire effects");
     expect(html).not.toContain("It also adds");
-    expect(html).not.toContain("megastructure-add-description");
+    expect(html).not.toContain("add-description");
   });
 
   it("reads Add as the stage and its place, and names the type the star swaps it for", () => {
@@ -207,15 +207,14 @@ describe("the Add megastructure dialog", () => {
     expect(html).toContain("<h2>Hyper Relay</h2>");
     expect(html).toContain('aria-disabled="true"');
     expect(html).toContain("The system already has a Hyper Relay.");
-    expect(html).toContain('type="submit" class="primary" disabled=""');
+    expect(html).toContain('type="button" class="primary" disabled=""');
   });
 
   it("says what goes at the spot is being read until the shell answers, and why it couldn't be", () => {
     useMegastructureAddStore.setState({ fits: null, fitsError: null });
     let html = renderToStaticMarkup(<AddMegastructureDialog />);
     expect(html).toContain(t(READING_FITS));
-    expect(html).toContain('aria-busy="true"');
-    expect(html).toContain('type="submit" class="primary" disabled=""');
+    expect(html).toContain('type="button" class="primary" disabled=""');
     useMegastructureAddStore.setState({ fitsError: "no such system" });
     html = renderToStaticMarkup(<AddMegastructureDialog />).replace(/&#x27;/g, "'");
     expect(html).toContain(fitsUnread("no such system"));
@@ -226,6 +225,6 @@ describe("the Add megastructure dialog", () => {
     openAt(space);
     const html = dialog();
     expect(html).toContain("No megastructure can go here.");
-    expect(html).toContain('type="submit" class="primary" disabled=""');
+    expect(html).toContain('type="button" class="primary" disabled=""');
   });
 });

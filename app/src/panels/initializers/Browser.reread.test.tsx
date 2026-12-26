@@ -39,11 +39,11 @@ function run(element: ReactElement): ReactElement {
   return (element.type as (props: unknown) => ReactElement)(element.props);
 }
 
-/** The open browser, its own effects and the dialog's run after each render. */
+/** The open browser, its own effects, the dialog's and its frame's run after each render. */
 function opened() {
   const host = hookHost(() =>
     drawnBy(() => {
-      run(run(run(<InitializerBrowser />)));
+      run(run(run(run(<InitializerBrowser />))));
       return "";
     }),
   );

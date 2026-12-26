@@ -4,7 +4,14 @@ vi.mock("../../api/gamedata", () => import("../../test/textures"));
 
 import type { PreparePreview } from "../../generated/PreparePreview";
 import type { PreparedMap } from "../../generated/PreparedMap";
-import { byId, countryNode, gameDataSummary, placedNode, systemDetails } from "../../test/builders";
+import {
+  byId,
+  countryNode,
+  gameDataSummary,
+  name,
+  placedNode,
+  systemDetails,
+} from "../../test/builders";
 import { systemRoll } from "../../test/rolls";
 import { SCENARIO_CAPABILITIES } from "../../lib/capabilities";
 import { systemContext } from "./context";
@@ -137,6 +144,33 @@ describe("the store fields the scene reads", () => {
       }
     }
     expect(unfollowed).toEqual([]);
+  });
+});
+
+describe("the names the scene reads", () => {
+  const read = () => {
+    const { nodeName, templateName } = readSystemSources(SYSTEM, documentSubject());
+    return { nodeName, templateName };
+  };
+
+  it("are looked up alike until the names or the game data they are made from change", () => {
+    const kept = useGameDataStore.getState();
+    const first = read();
+    useMapChromeStore.setState({ sceneLayers: { ...NO_SOURCES.sceneLayers } });
+    expect(read().nodeName).toBe(first.nodeName);
+    expect(read().templateName).toBe(first.templateName);
+
+    useGameDataStore.setState({ status: "ready" });
+    const ready = read();
+    expect(ready.nodeName).toBe(first.nodeName);
+    expect(ready.templateName).not.toBe(first.templateName);
+
+    useGameDataStore.setState({ names: new Map([["NAME_Kel", "Kel"]]) });
+    const named = read();
+    expect(named.nodeName).not.toBe(ready.nodeName);
+    expect(named.templateName).not.toBe(ready.templateName);
+    expect(named.nodeName(name("NAME_Kel"))).toBe("Kel");
+    useGameDataStore.setState(kept, true);
   });
 });
 

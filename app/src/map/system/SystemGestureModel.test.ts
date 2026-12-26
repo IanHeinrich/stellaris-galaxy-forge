@@ -61,16 +61,13 @@ describe("SystemGestureModel", () => {
     ]);
   });
 
-  it("pans on a drag from empty space or with the middle button", () => {
+  it("pans on a drag from empty space", () => {
     const model = new SystemGestureModel();
     const intent = recorder();
     model.handle(at("down", 10, 10), intent);
     expect(model.handle(at("move", 11, 11), intent)).toBe("consumed");
     expect(model.handle(at("move", 40, 40), intent)).toBe("pan");
     model.handle(at("up", 40, 40), intent);
-    model.handle(at("down", 10, 10, { button: 1 }), intent);
-    expect(model.handle(at("move", 11, 10), intent)).toBe("pan");
-    model.handle(at("up", 11, 10, { button: 1 }), intent);
     expect(without(intent.calls, "hover")).toEqual([]);
   });
 
@@ -130,13 +127,12 @@ describe("SystemGestureModel", () => {
     ]);
   });
 
-  it("opens nothing on a drag that starts on a body that cannot move, or a middle click on one", () => {
+  it("opens nothing on a drag that starts on a body that cannot move", () => {
     const model = new SystemGestureModel();
     const intent = recorder();
     model.handle(at("down", 10, 10, { target: over("body", 3) }), intent);
     expect(model.handle(at("move", 40, 40, { target: over("body", 3) }), intent)).toBe("pan");
     model.handle(at("up", 40, 40, { target: over("body", 3) }), intent);
-    tap(model, intent, 2000, { target: over("body", 3), button: 1 });
     expect(without(intent.calls, "hover")).toEqual([]);
   });
 

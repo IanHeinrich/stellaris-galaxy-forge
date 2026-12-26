@@ -24,9 +24,9 @@ const BODIES = [
 /** The same measured box for every name: the test is about the slots, not the metrics. */
 const MEASURED = { w: 64, h: 16 };
 
-function at(scale: number): LabelItem[] {
+function at(scale: number): LabelItem<number>[] {
   return BODIES.map((b) => ({
-    id: b.id,
+    of: b.id,
     x: 400 + b.x * scale,
     y: 300 + b.y * scale,
     r: Math.max(3, b.r * scale),
@@ -34,16 +34,16 @@ function at(scale: number): LabelItem[] {
   }));
 }
 
-/** A screen box's position and size, with or without the id a placed label carries too. */
+/** A screen box's position and size, with or without what a placed label names. */
 type Rect = { x: number; y: number; w: number; h: number };
 
-function pairwiseClear(boxes: readonly LabelBox[]): boolean {
+function pairwiseClear(boxes: readonly LabelBox<number>[]): boolean {
   return boxes.every((a, i) => boxes.slice(i + 1).every((b) => !overlaps(a, b)));
 }
 
 /** A zero-sized item whose own label lands on `box`, taking it first. */
-function taker(id: number, box: Rect): LabelItem {
-  return { id, x: box.x + box.w / 2, y: box.y - GAP_PX, r: 0, w: box.w, h: box.h };
+function taker(id: number, box: Rect): LabelItem<number> {
+  return { of: id, x: box.x + box.w / 2, y: box.y - GAP_PX, r: 0, w: box.w, h: box.h };
 }
 
 /** The four boxes a label of size `w` by `h` may take about a body at `x, y, r`. */
@@ -75,20 +75,20 @@ describe("the system scene's label slots", () => {
     const placed = placeLabels(at(0.6));
     expect(pairwiseClear(placed)).toBe(true);
     expect(placed.length).toBeLessThan(BODIES.length);
-    expect(placed[0].id).toBe(1);
+    expect(placed[0].of).toBe(1);
   });
 
   it("centres a label under its body, then above, right and left as the ones placed before take each", () => {
     const body = { x: 400, y: 300, r: 10, ...MEASURED };
     const r = body.r + GAP_PX;
     const slot = {
-      below: { id: 9, x: 368, y: 300 + r, w: 64, h: 16 },
-      above: { id: 9, x: 368, y: 300 - r - 16, w: 64, h: 16 },
-      right: { id: 9, x: 400 + r, y: 292, w: 64, h: 16 },
-      left: { id: 9, x: 400 - r - 64, y: 292, w: 64, h: 16 },
+      below: { of: 9, x: 368, y: 300 + r, w: 64, h: 16 },
+      above: { of: 9, x: 368, y: 300 - r - 16, w: 64, h: 16 },
+      right: { of: 9, x: 400 + r, y: 292, w: 64, h: 16 },
+      left: { of: 9, x: 400 - r - 64, y: 292, w: 64, h: 16 },
     };
-    const labelled = (takers: LabelItem[]) =>
-      placeLabels([...takers, { id: 9, ...body }]).find((box) => box.id === 9);
+    const labelled = (takers: LabelItem<number>[]) =>
+      placeLabels([...takers, { of: 9, ...body }]).find((box) => box.of === 9);
 
     expect(labelled([])).toEqual(slot.below);
     expect(labelled([taker(1, slot.below)])).toEqual(slot.above);
@@ -98,37 +98,37 @@ describe("the system scene's label slots", () => {
   });
 
   it("stands a plate clear of the selected ring", () => {
-    const body: LabelItem = { id: 1, x: 400, y: 300, r: 10, ...MEASURED };
+    const body: LabelItem<number> = { of: 1, x: 400, y: 300, r: 10, ...MEASURED };
     const [box] = placeLabels([body]);
     expect(box.y).toBeGreaterThan(body.y + body.r + SELECTED_GAP_PX + SELECTED_WIDTH_PX);
   });
 
   /** A planet with four moons in a row out from it, `spacing` screen pixels apart, outermost first. */
-  function jupiter(spacing: number): LabelItem {
+  function jupiter(spacing: number): LabelItem<number> {
     const moons = [4, 3, 2, 1].map((n) => ({
-      id: 30 + n,
+      of: 30 + n,
       x: 400 + n * spacing,
       y: 300,
       r: 2,
       ...MEASURED,
     }));
-    return { id: 30, x: 400, y: 300, r: 6, ...MEASURED, moons };
+    return { of: 30, x: 400, y: 300, r: 6, ...MEASURED, moons };
   }
 
   it("puts each moon's plate under the moon while that slot is clear", () => {
     const placed = placeLabels([jupiter(80)]);
-    expect(placed.map((box) => box.id).sort()).toEqual([30, 31, 32, 33, 34]);
+    expect(placed.map((box) => box.of).sort()).toEqual([30, 31, 32, 33, 34]);
     for (const box of placed) {
-      const x = box.id === 30 ? 400 : 400 + (box.id - 30) * 80;
-      const r = box.id === 30 ? 6 : 2;
-      expect(box).toEqual({ id: box.id, x: x - 32, y: 300 + r + GAP_PX, w: 64, h: 16 });
+      const x = box.of === 30 ? 400 : 400 + (box.of - 30) * 80;
+      const r = box.of === 30 ? 6 : 2;
+      expect(box).toEqual({ of: box.of, x: x - 32, y: 300 + r + GAP_PX, w: 64, h: 16 });
     }
   });
 
   it("stacks crowded moons' plates down from their planet's, the outermost furthest down", () => {
     const placed = placeLabels([jupiter(8)]);
     expect(pairwiseClear(placed)).toBe(true);
-    const top = (id: number) => placed.find((box) => box.id === id)?.y;
+    const top = (id: number) => placed.find((box) => box.of === id)?.y;
     const plate = 300 + 6 + GAP_PX;
     const step = 16 + 1;
     expect([34, 33, 32, 31, 30].map(top)).toEqual([4, 3, 2, 1, 0].map((n) => plate + n * step));
@@ -139,7 +139,7 @@ describe("the system scene's label slots", () => {
     // Exactly the below slot's own box, so the planet's plate cannot take it.
     const placed = placeLabels([taker(1, headSlots(400, 300, 6).below), jupiter(8)]);
     expect(pairwiseClear(placed)).toBe(true);
-    const top = (id: number) => placed.find((box) => box.id === id)?.y;
+    const top = (id: number) => placed.find((box) => box.of === id)?.y;
     const plate = 300 - 6 - GAP_PX - 16;
     const step = 16 + 1;
     expect([34, 33, 32, 31, 30].map(top)).toEqual([4, 3, 2, 1, 0].map((n) => plate - n * step));
@@ -148,16 +148,16 @@ describe("the system scene's label slots", () => {
 
   it("drops a planet's plate and its moon column together when no slot clears both", () => {
     // Spans every slot's box, so neither the plate nor its column can land anywhere.
-    const shelf: LabelItem = { id: 1, x: 400, y: 256, r: 0, w: 162, h: 66 };
+    const shelf: LabelItem<number> = { of: 1, x: 400, y: 256, r: 0, w: 162, h: 66 };
     const placed = placeLabels([shelf, jupiter(8)]);
     expect(pairwiseClear(placed)).toBe(true);
-    expect(placed.map((box) => box.id)).toEqual([1]);
+    expect(placed.map((box) => box.of)).toEqual([1]);
   });
 
   it("never lets a crowded planet's plate or its moon column cross the planet's own disc, in any slot", () => {
-    const planet = { id: 30, x: 400, y: 300, r: 25, ...MEASURED };
+    const planet = { of: 30, x: 400, y: 300, r: 25, ...MEASURED };
     const moons = [4, 3, 2, 1].map((n) => ({
-      id: 30 + n,
+      of: 30 + n,
       x: 400 + n * 8,
       y: 300,
       r: 2,
@@ -175,7 +175,7 @@ describe("the system scene's label slots", () => {
       const blockers = boxes.map((box, i) => taker(100 + i, box));
       const placed = placeLabels([...blockers, { ...planet, moons }]);
       expect(pairwiseClear(placed)).toBe(true);
-      const own = placed.filter((box) => box.id >= 30 && box.id <= 34);
+      const own = placed.filter((box) => box.of >= 30 && box.of <= 34);
       expect(own.length).toBe(5);
       for (const box of own) {
         expect(distance(box, planet.x, planet.y)).toBeGreaterThanOrEqual(ring);
@@ -186,7 +186,7 @@ describe("the system scene's label slots", () => {
   it("keeps each label clear of its own body", () => {
     const items = at(3);
     for (const box of placeLabels(items)) {
-      const body = items.find((item) => item.id === box.id);
+      const body = items.find((item) => item.of === box.of);
       if (!body) throw new Error("placed a label for no body");
       expect(distance(box, body.x, body.y)).toBeGreaterThanOrEqual(body.r);
     }

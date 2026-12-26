@@ -79,7 +79,7 @@ describe("the Add ambient object browser", () => {
       ),
     });
     const line = (text: string) =>
-      `<span class="megastructure-add-name">Wreck</span><span class="megastructure-add-summary muted">${text}</span>`;
+      `<span class="add-name">Wreck</span><span class="add-summary muted">${text}</span>`;
     expect(dialog()).toContain(line(escaped("No name shown · Can't be selected")));
     expect(dialog()).toContain(line("Visible by name · Can be selected"));
     expect(dialog()).toContain("<code>ship_1</code>");
@@ -129,13 +129,14 @@ describe("the Add ambient object browser", () => {
     expect(html).toContain("Add an ambient object in");
     expect(html).toContain("At orbit 112 · 90°");
     expect(html).toContain('aria-label="Filter ambient objects"');
+    const list = html.slice(html.indexOf('aria-label="Ambient objects"'));
     const order = [t(PLACED_IN_SYSTEMS), "Derelict Ship", t(OTHER_OBJECTS), "Ion Storm"].map(
-      (text) => html.indexOf(text),
+      (text) => list.indexOf(text),
     );
     expect(order.every((at) => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html).toContain("tex:model:none:derelict_ship_object_entity");
-    expect(html).toMatch(/<span class="megastructure-add-portrait"><\/span>/);
+    expect(html).toMatch(/<span class="add-portrait"><\/span>/);
     const preview = html.slice(html.indexOf('aria-label="Selected ambient object"'));
     expect(preview).toContain("Derelict Ship");
     expect(preview).toContain("A ship adrift.");

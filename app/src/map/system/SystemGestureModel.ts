@@ -1,15 +1,13 @@
 import type { GeometryIntent } from "../../lib/details/orbitIntent";
-import type { Pt } from "../../lib/geometry/pt";
 import type { ContextTarget } from "../../store/mapChromeStore";
 import type { InputKind } from "../interaction/MapIntent";
 import { doubles, pastThreshold, type Tap } from "../interaction/press";
-import { BodyDrag } from "./bodyDrag";
 import type { SystemContext } from "./context";
 import type { Drag, DragPointer, DragStep } from "./drag";
-import type { StructureKind } from "./structures";
-import { HandleDrag, WormholeDrag } from "./drags";
 import type { SceneTarget } from "./picking";
-import { isStructure, STRUCTURE_KINDS } from "./structureKinds";
+import { isStructure, STRUCTURE_KINDS } from "./structures/kinds";
+import type { StructureKind } from "./structures/structure";
+import { dragOf } from "./targets";
 
 /** One pointer event in the system scene, with the body, wormhole, handle or arrow under it. */
 export interface SystemInput {
@@ -19,7 +17,7 @@ export interface SystemInput {
   /** The pointer in the scene's own coordinates. */
   wx: number;
   wy: number;
-  /** 0 left, 1 middle, 2 right; -1 on a move. */
+  /** 0 left, 2 right; -1 on a move. */
   button: number;
   shift: boolean;
   ctrl: boolean;
@@ -96,29 +94,10 @@ function menuTarget(system: number, { target, wx, wy }: SystemInput): ContextTar
   return { kind: "systemSpace", system, x: wx, y: wy };
 }
 
-/** The drag of what `target` names, pressed at `from`, or null where it may not move. */
-function dragOf(target: SceneTarget, frame: SystemContext, from: Pt): Drag | null {
-  switch (target.kind) {
-    case "body":
-      return BodyDrag.start(frame, target.id, from);
-    case "wormhole":
-      return WormholeDrag.start(frame, target.id, from);
-    case "handle":
-      return HandleDrag.start(frame, target.ref, from);
-    case "megastructure":
-    case "starbase":
-    case "ambient_object":
-    case "fleet":
-    case "fleet_group":
-      return STRUCTURE_KINDS[target.kind].drag(frame, target.id, from);
-    case "exit":
-      return null;
-  }
-}
-
 /**
- * The system scene's pointer gestures: pans, hover, body and wormhole clicks, the hyperlane arrows' clicks, and
- * drags of a body, a wormhole, a megastructure or a handle, previewed as they move and sent on release.
+ * The system scene's pointer gestures: a pan from empty space, hover, body and wormhole clicks, the
+ * hyperlane arrows' clicks, and drags of a body, a wormhole, a megastructure or a handle, previewed
+ * as they move and sent on release.
  */
 export class SystemGestureModel {
   private state: State = IDLE;
@@ -171,8 +150,6 @@ export class SystemGestureModel {
     if (input.button === 2) {
       if (input.system === null) return;
       intent.contextMenu(menuTarget(input.system, input), input.sx, input.sy);
-    } else if (input.button === 1) {
-      this.state = { kind: "panning" };
     } else if (input.button === 0) {
       const { sx, sy, wx, wy, time, system, target, draggable } = input;
       const press = { sx, sy, wx, wy, time, system, target, draggable };

@@ -32,6 +32,7 @@ import { useNamed } from "../useNamed";
 import { useStarNamedSummary } from "../useStarClassLabel";
 import { BrowseFact, PickNotes } from "./PickNotes";
 import { PinButton, PinStar } from "./Pin";
+import "../panels.css";
 import "./specialPicker.css";
 import { listed } from "../../lib/text";
 import { ReadLine } from "../ReadLine";
@@ -205,12 +206,12 @@ function Detail({
       ) : (
         refusal && <div className="pick-note warn">{refusal.reason}</div>
       )}
-      <label className="sp-extras">
+      <label className="check-row">
         <input type="checkbox" checked={join} onChange={(e) => setJoin(e.currentTarget.checked)} />
         {t("fields.special_picker.join")}
       </label>
       {how === "built" && (summary.comes_with ?? []).length > 0 && (
-        <label className="sp-extras">
+        <label className="check-row">
           <input
             type="checkbox"
             checked={extras}
@@ -281,7 +282,7 @@ function Browsing({ at, anchor, perUnit }: PlacePoint) {
 
   return (
     <BrowseDialog
-      label={t("fields.special_picker.dialog_label")}
+      title={t("fields.special_picker.dialog_label")}
       className="sp"
       beside={area}
       onClose={close}

@@ -24,10 +24,8 @@ import { onTextChange } from "../../lib/i18n";
 import { resourceRows } from "../../lib/details/resources";
 import { nameHalf } from "./nameWidth";
 import type { Camera } from "../Camera";
-import type { MoveGhost } from "../moveGhosts";
 import { EMPTY_CONTEXT, type RenderContext, type Systems } from "../RenderContext";
 import { DrawnPositions, type DrawnChange } from "../drawnPositions";
-import { GHOST_ALPHA } from "../../lib/visual/style";
 import { onTextures, requestTextures } from "../../lib/visual/textures";
 import { queuedTextures, rowY, type RowY } from "./details/cell";
 import { fleets } from "./details/fleets";
@@ -38,7 +36,8 @@ import { ownerFlag } from "./details/ownerFlag";
 import { planetDots, planetIcons } from "./details/planets";
 import { resourceIcons, resourceText } from "./details/resources";
 import { Row } from "./details/Row";
-import type { DragState, MapLayer } from "./MapLayer";
+import { KeyedPool } from "./KeyedPool";
+import type { MapLayer } from "./MapLayer";
 
 const UNDERLINE_ALPHA = 0.7;
 /** How far beyond the viewport, in screen pixels, rows are still laid out. */
@@ -66,15 +65,16 @@ export class DetailsLayer implements MapLayer {
   private grid = EMPTY_CONTEXT.grid;
   private bypassesOf = new Map<number, Icon[]>();
   private readonly hover = new Hover();
-  private readonly shown = new Map<number, Row>();
+  private readonly shown = new KeyedPool<number, Row>(
+    () => this.make(),
+    (_row, id) => this.laidOut.delete(id),
+  );
   private readonly laidOut = new Map<number, LaidOut>();
-  private readonly free: Row[] = [];
   private readonly inView: number[] = [];
   private readonly bounds = [0, 0, 0, 0];
   private readonly scale = { x: 1, y: 1 };
   private readonly keys = new Set<string>();
   private readonly tex = queuedTextures(this.keys);
-  private ghosts: ReadonlyMap<number, MoveGhost> = new Map();
   private cam: Camera | null = null;
   private visible = true;
   /** Bumped whenever anything a row is drawn from moves, so its layout no longer stands. */
@@ -112,7 +112,7 @@ export class DetailsLayer implements MapLayer {
     const relinked = ctx.galaxy !== prev.galaxy || ctx.bypasses !== prev.bypasses;
     if (relinked || ctx.bypassKinds !== prev.bypassKinds) this.readBypasses();
     if (relinked) {
-      this.releaseAll();
+      this.shown.clear();
       this.scheduleRefresh();
       return;
     }
@@ -138,10 +138,7 @@ export class DetailsLayer implements MapLayer {
     this.layoutRev++;
     for (const id of d.removed ?? []) {
       this.bypassesOf.delete(id);
-      const row = this.shown.get(id);
-      if (!row) continue;
-      this.shown.delete(id);
-      this.release(id, row);
+      this.shown.release(id);
     }
     for (const s of d.systems) {
       const row = this.shown.get(s.id);
@@ -159,7 +156,7 @@ export class DetailsLayer implements MapLayer {
     this.visible = v;
     this.container.visible = v;
     if (v) this.scheduleRefresh();
-    else this.releaseAll();
+    else this.shown.clear();
   }
 
   /** Moves only the rows of the systems drawn somewhere else now. */
@@ -168,14 +165,6 @@ export class DetailsLayer implements MapLayer {
       const row = this.shown.get(id);
       const s = this.systems.get(id);
       if (row && s) this.place(row, s);
-    }
-  }
-
-  setDragState(drag: DragState | null): void {
-    this.ghosts = drag?.byId ?? new Map();
-    for (const [id, row] of this.shown) {
-      const s = this.systems.get(id);
-      if (s) this.place(row, s);
     }
   }
 
@@ -205,7 +194,7 @@ export class DetailsLayer implements MapLayer {
 
   private refresh(cam: Camera): void {
     if (cam.scale < DETAILS_MIN_SCALE) {
-      this.releaseAll();
+      this.shown.clear();
       return;
     }
     const pad = CULL_MARGIN_PX / cam.scale;
@@ -217,24 +206,14 @@ export class DetailsLayer implements MapLayer {
     this.ctx.requestDetails(this.inView);
 
     const wanted = new Set(this.inView.filter((id) => details.has(id)));
-    for (const [id, row] of this.shown) {
-      if (!wanted.has(id)) {
-        this.shown.delete(id);
-        this.release(id, row);
-      }
-    }
+    this.shown.keep(wanted);
     cam.childScale(1, this.scale);
     this.keys.clear();
     for (const id of wanted) {
       const s = this.systems.get(id);
       const d = details.get(id);
       if (!s || !d) continue;
-      let row = this.shown.get(id);
-      if (!row) {
-        row = this.free.pop() ?? this.make();
-        row.root.visible = true;
-        this.shown.set(id, row);
-      }
+      const row = this.shown.take(id);
       this.place(row, s);
       row.root.scale.set(this.scale.x, this.scale.y);
       const drawn = this.laidOut.get(id);
@@ -246,10 +225,7 @@ export class DetailsLayer implements MapLayer {
   }
 
   private place(row: Row, s: SystemNode): void {
-    const ghost = this.ghosts.get(s.id);
-    const at = ghost ?? this.drawn.at(s);
-    row.root.position.set(at.x, at.y);
-    row.root.alpha = ghost ? GHOST_ALPHA : 1;
+    this.drawn.stand(row.root, s);
   }
 
   private layout(row: Row, s: SystemNode, d: SystemDetails, camScale: number): void {
@@ -319,16 +295,5 @@ export class DetailsLayer implements MapLayer {
     const row = new Row(this.hover);
     this.container.addChild(row.root);
     return row;
-  }
-
-  private release(id: number, row: Row): void {
-    this.laidOut.delete(id);
-    row.release();
-    this.free.push(row);
-  }
-
-  private releaseAll(): void {
-    for (const [id, row] of this.shown) this.release(id, row);
-    this.shown.clear();
   }
 }

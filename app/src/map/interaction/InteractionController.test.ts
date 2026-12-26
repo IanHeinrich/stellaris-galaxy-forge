@@ -18,7 +18,6 @@ import { useGalaxyStore } from "../../store/galaxyStore";
 import { useMapChromeStore } from "../../store/mapChromeStore";
 import { useToolStore } from "../../store/toolStore";
 import { strokes } from "../layers/fixture";
-import type { DragState, MapLayer } from "../layers/MapLayer";
 import {
   current,
   effects,
@@ -74,15 +73,13 @@ describe("the middle button pressed during a system drag", () => {
   /** A system at the origin pressed and dragged 20 pixels right, its moves recorded. */
   function dragged() {
     vi.mocked(applyOp).mockReset().mockResolvedValue(true);
-    const drags: Array<DragState | null> = [];
-    const layer = { setDragState: (d: DragState | null) => drags.push(d) } as unknown as MapLayer;
-    const { cam, surface } = mapOver([systemNode({ id: 1 })], [layer]);
+    const { cam, surface, positions } = mapOver([systemNode({ id: 1 })]);
     const from = cam.worldToScreen(0, 0);
     const at = { x: from.x + 20, y: from.y };
     const held = cam.screenToWorld(at.x, at.y);
     surface.fire("pointerdown", from.x, from.y);
     surface.fire("pointermove", at.x, at.y, { buttons: 1 });
-    const ghost = () => drags[drags.length - 1]?.ghosts[0];
+    const ghost = () => positions.drag?.ghosts[0];
     return { cam, surface, at, held: { x: held.x, y: held.y }, ghost };
   }
 
@@ -137,19 +134,17 @@ describe("the middle button pressed during a system drag", () => {
 describe("a drag under symmetry", () => {
   it("previews each counterpart moving by the image of the drag", () => {
     useToolStore.setState({ tool: "select", symmetry: { kind: "mirror", axis: "x" } });
-    const drags: Array<DragState | null> = [];
-    const layer = { setDragState: (d: DragState | null) => drags.push(d) } as unknown as MapLayer;
-    const { cam, surface } = mapOver(
-      [systemNode({ id: 1, x: 100, y: 50 }), systemNode({ id: 2, x: 100, y: -50 })],
-      [layer],
-    );
+    const { cam, surface, positions } = mapOver([
+      systemNode({ id: 1, x: 100, y: 50 }),
+      systemNode({ id: 2, x: 100, y: -50 }),
+    ]);
 
     const from = cam.worldToScreen(100, 50);
     const to = cam.worldToScreen(110, 60);
     surface.fire("pointerdown", from.x, from.y);
     surface.fire("pointermove", to.x, to.y);
 
-    const ghosts = drags[drags.length - 1]?.ghosts.map(({ id, x, y }) => ({ id, x, y }));
+    const ghosts = positions.drag?.ghosts.map(({ id, x, y }) => ({ id, x, y }));
     expect(ghosts).toHaveLength(2);
     expect(ghosts![0]).toEqual({ id: 1, x: expect.closeTo(110), y: expect.closeTo(60) });
     expect(ghosts![1]).toEqual({ id: 2, x: expect.closeTo(110), y: expect.closeTo(-60) });
@@ -346,20 +341,32 @@ describe("a system drag whose document goes", () => {
     ["is closed", () => useGalaxyStore.getState().clear()],
   ])("ends when it %s, and moves nothing on release", (_, go) => {
     vi.mocked(applyOp).mockReset().mockResolvedValue(true);
-    const drags: Array<DragState | null> = [];
-    const layer = { setDragState: (d: DragState | null) => drags.push(d) } as unknown as MapLayer;
-    const { cam, surface } = mapOver([systemNode({ id: 1 })], [layer]);
+    const { cam, surface, positions } = mapOver([systemNode({ id: 1 })]);
     const from = cam.worldToScreen(0, 0);
     surface.fire("pointerdown", from.x, from.y);
     surface.fire("pointermove", from.x + 20, from.y, { buttons: 1 });
-    expect(drags.at(-1)?.byId.has(1)).toBe(true);
+    expect(positions.drag?.byId.has(1)).toBe(true);
 
     go();
-    expect(drags.at(-1)).toBeNull();
+    expect(positions.drag).toBeNull();
 
     surface.fire("pointermove", from.x + 30, from.y, { buttons: 1 });
     surface.fire("pointerup", from.x + 30, from.y);
-    expect(drags.at(-1)).toBeNull();
+    expect(positions.drag).toBeNull();
     expect(applyOp).not.toHaveBeenCalled();
+  });
+});
+
+describe("a press on a system that has not moved past the drag threshold", () => {
+  it("keeps the system hovered, and is dropped by an Esc that goes no further", () => {
+    const { cam, surface } = mapOver([systemNode({ id: 1 })]);
+    const star = cam.worldToScreen(0, 0);
+    surface.fire("pointermove", star.x, star.y, { buttons: 0 });
+    surface.fire("pointerdown", star.x, star.y, { buttons: 1 });
+    surface.fire("pointermove", star.x + 1, star.y, { buttons: 1 });
+    expect(useEditorStore.getState().hover).toBe(1);
+    expect(key("keydown", "Escape")()).toBe(true);
+    surface.fire("pointerup", star.x + 1, star.y, { buttons: 0 });
+    expect(useEditorStore.getState().selection).toEqual([]);
   });
 });
