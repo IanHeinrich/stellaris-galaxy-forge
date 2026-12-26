@@ -22,11 +22,21 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 /** Whether `type` on what `matches` a selector goes on to it; `detail` counts the clicks. */
-function reaches(type: "mousedown" | "click" | "dblclick", matches = "", detail = 1): boolean {
+function reaches(
+  type: "pointerdown" | "mousedown" | "click" | "dblclick",
+  matches = "",
+  detail = 1,
+): boolean {
   const event = new Event(type, { cancelable: true });
   const closest = (selector: string) => (selector.split(", ").includes(matches) ? {} : null);
   Object.defineProperties(event, { target: { value: { closest } }, detail: { value: detail } });
   return page.dispatchEvent(event);
+}
+
+/** Presses what `matches` a selector: the `nth` press of a run, as the browser counts them. */
+function pressOn(matches = "", nth = 1): void {
+  expect(reaches("pointerdown", matches, 0)).toBe(true);
+  expect(reaches("mousedown", matches, nth)).toBe(true);
 }
 
 /** The field on `value`, with what the player does to it; `inWindow` puts it in one. */
@@ -151,8 +161,9 @@ describe("a number field", () => {
     const field = fieldOn(1, { min: 0 });
     field.type("5");
     expect(field.shows()).toBe("5");
-    expect(reaches("mousedown")).toBe(true);
+    expect(reaches("pointerdown", "", 0)).toBe(true);
     expect(onApply.mock.calls).toEqual([[5]]);
+    reaches("mousedown");
     expect(reaches("click", "button.primary")).toBe(true);
     expect(reaches("dblclick", "", 2)).toBe(true);
   });
@@ -160,7 +171,7 @@ describe("a number field", () => {
   it("stops the action a press is for when it can't take the number, and only that press", () => {
     const field = fieldOn(400, { min: 1, max: 460 });
     const press = (matches: string) => {
-      reaches("mousedown", matches);
+      pressOn(matches);
       return reaches("click", matches);
     };
     for (const action of ["button.primary", 'button[type="submit"]']) {
@@ -179,9 +190,21 @@ describe("a number field", () => {
     field.type("900");
     field.shows();
     press("");
-    reaches("mousedown", "", 2);
+    pressOn("", 2);
     expect(reaches("dblclick", "", 2)).toBe(false);
     expect(reaches("click", "button.primary", 0)).toBe(true);
+    expect(onApply).not.toHaveBeenCalled();
+  });
+
+  it("lets a press on the map draw with the last number it took, and shows why", () => {
+    const size = fieldOn(40, { min: 5, max: 400 });
+    let drawnAt = "";
+    size.type("9999");
+    expect(size.shows()).toBe("9999");
+    page.addEventListener("pointerdown", () => (drawnAt = size.shows()));
+    pressOn("canvas");
+    expect(drawnAt).toBe("40");
+    expect(size.note()).toBe("Enter 5 to 400");
     expect(onApply).not.toHaveBeenCalled();
   });
 });

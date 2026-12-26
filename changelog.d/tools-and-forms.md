@@ -23,5 +23,5 @@
   showing empty headings.
 - The Shape tool's panel stays the same width when it says why it can't place
   or arrange the systems.
-- Holding Enter in the window that fits fallen empire zones no longer opens it
-  again.
+- Pressing Enter to fit the fallen empire zones no longer opens the window again
+  straight after.

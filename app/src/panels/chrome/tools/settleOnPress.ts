@@ -10,14 +10,20 @@ interface Typing {
 }
 
 let typing: Typing | null = null;
-/** Whether the press under way was made on a number its field couldn't take. */
+/** Whether the last press was made on a number its field couldn't take. */
+let refused = false;
+/** Whether what that press sets going is stopped, through the presses of one double click. */
 let stopped = false;
 
+/** The map acts on this, before any mousedown. */
+function onPointerDown(e: PointerEvent): void {
+  const elsewhere = typing !== null && !typing.input.current?.contains(e.target as Node);
+  refused = elsewhere && typing?.settle() === false;
+}
+
+/** Only this counts the presses of a double click, whose second belongs to the first. */
 function onMouseDown(e: MouseEvent): void {
-  // The second press of a double click belongs to the first.
-  if (e.detail <= 1) stopped = false;
-  if (typing === null || typing.input.current?.contains(e.target as Node)) return;
-  stopped = !typing.settle();
+  stopped = refused || (stopped && e.detail > 1);
 }
 
 function onAction(e: MouseEvent): void {
@@ -32,7 +38,8 @@ function onAction(e: MouseEvent): void {
  * Settles the number typed into `input` as soon as the pointer is pressed anywhere else, before
  * that press does anything: a row that keeps the focus where it is would otherwise act on the
  * number from before. When `settle` can't take the number, the press's own button or double click
- * does nothing, so the player sees why. Returns what ends the watch.
+ * does nothing, so the player sees why; a press on the map still draws, with the last number
+ * taken. Returns what ends the watch.
  */
 export function settleOnPress(
   input: RefObject<HTMLElement | null>,
@@ -40,6 +47,7 @@ export function settleOnPress(
 ): () => void {
   const mine: Typing = { input, settle };
   typing = mine;
+  document.addEventListener("pointerdown", onPointerDown, { capture: true });
   document.addEventListener("mousedown", onMouseDown, { capture: true });
   document.addEventListener("click", onAction, { capture: true });
   document.addEventListener("dblclick", onAction, { capture: true });

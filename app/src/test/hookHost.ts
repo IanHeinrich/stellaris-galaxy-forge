@@ -11,6 +11,8 @@ type React = typeof import("react");
 export interface HookHost<T> {
   /** Renders again, with the state set since, then runs each effect whose deps changed. */
   render(): T;
+  /** Runs what each effect left to clean up, as taking it off the screen does. */
+  unmount(): void;
 }
 
 interface Slot {
@@ -69,6 +71,9 @@ export function hookHost<T>(body: () => T): HookHost<T> {
       const result = body();
       for (const run of effects) run();
       return result;
+    },
+    unmount() {
+      for (const effect of mine) effect.cleanup?.();
     },
   };
 }
