@@ -1,7 +1,7 @@
 //! Putting a finished file in place of the player's: the backup of what stood there, the swap,
 //! and why one did not happen.
 
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, File};
 use std::io::{self, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::thread;
@@ -298,6 +298,7 @@ pub(crate) fn refuses_replacing(path: &Path) -> bool {
 /// player's file and our own new ones, and Windows names neither, so each is asked for.
 #[cfg(windows)]
 fn held(path: &Path, ours: Option<&Path>, source: &io::Error) -> Option<Stopped> {
+    use std::fs::OpenOptions;
     use std::os::windows::fs::OpenOptionsExt;
 
     const DELETE: u32 = 0x0001_0000;

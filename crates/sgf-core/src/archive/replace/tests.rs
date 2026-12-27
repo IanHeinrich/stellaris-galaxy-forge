@@ -117,6 +117,7 @@ fn a_file_gone_before_it_is_copied_makes_no_backup() {
 #[cfg(windows)]
 #[test]
 fn a_held_copy_is_waited_for_and_never_blamed_on_the_players_file() {
+    use std::fs::OpenOptions;
     use std::os::windows::fs::OpenOptionsExt;
 
     let dir = tempfile::tempdir().unwrap();
