@@ -1122,6 +1122,12 @@ button.ins-group-head .tri {
   margin-top: 0;
 }
 
+.dp-card-warn {
+  margin-top: 4px;
+  color: var(--warn);
+  white-space: pre-line;
+}
+
 .dp-card-note {
   margin-top: 4px;
   white-space: pre-line;

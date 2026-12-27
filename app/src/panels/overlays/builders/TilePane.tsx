@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { firstTextureUrl, onTextures } from "../../../lib/visual/textures";
 import { useT } from "../../../store/app/languageStore";
 import { BuilderChoice } from "../../browseDialog/BuilderDialog";
@@ -78,15 +71,6 @@ export function TilePane({
   const list = useRef<HTMLDivElement>(null);
   const words = query.trim().toLowerCase();
   const shown = tiles.filter((tile) => tile.label.toLowerCase().includes(words));
-
-  // Scrolls the pane alone: where the panes scroll as one column, that starts at its top.
-  useEffect(() => {
-    const box = list.current;
-    const tile = box?.querySelector('[aria-selected="true"]');
-    if (!box || !tile) return;
-    const below = tile.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
-    if (below > 0) box.scrollTop += below;
-  }, [tiles.length]);
 
   const onSearchKey = (e: KeyboardEvent) => {
     if (e.key !== ENTER && e.key !== "ArrowDown") return;

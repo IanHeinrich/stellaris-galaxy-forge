@@ -36,10 +36,13 @@ import { hover } from "../../../../test/hoverCard";
 import { mockedIpc } from "../../../../test/ipc";
 import { openWith } from "../../../../test/session";
 import { flush } from "../../../../test/flush";
+import { RadioButtons } from "../../../chrome/tools/RadioButtons";
+import { PickerWindows } from "../../../../test/pickerWindows";
+import { offeredRows, windowList } from "../../../../test/windowText";
 import { until } from "../../../../test/wait";
 import { TextField } from "../../../EditField";
 import { FilterField } from "../../../parts";
-import { HoverCard } from "../../HoverCard";
+import { HoverCard, HoverCardBody } from "../../HoverCard";
 import { Inspector } from "../../Inspector";
 import { DrillRow } from "../../parts";
 
@@ -173,7 +176,14 @@ const LEADERS = [RULER, COUNCILLOR, ENVOY];
 
 /** The Inspector with `stack` open on its Overview. */
 function draw(): string {
-  return drawnBy(() => renderToStaticMarkup(<Inspector />));
+  return drawnBy(() =>
+    renderToStaticMarkup(
+      <>
+        <Inspector />
+        <PickerWindows />
+      </>,
+    ),
+  );
 }
 
 /** Lands `leaders` as the empire's fresh read, with its page open. */
@@ -484,7 +494,6 @@ describe("a leader's traits", () => {
     await until(() => expect(useTraitPickerStore.getState().choices.kind).toBe("ready"));
     return draw();
   }
-  const offered = (html: string) => html.match(/(?<=aria-label="Add )[^"]+(?=")/g);
 
   it("are taken off by the button on each, one the game data doesn't define too", async () => {
     await reads(LEADERS);
@@ -501,32 +510,36 @@ describe("a leader's traits", () => {
   it("are offered by class, then by mod, without those they have, and say what matters", async () => {
     await reads(LEADERS);
     const html = await openPicker();
-    expect(offered(html)).toEqual([
-      "traits",
+    expect(offeredRows(html)).toEqual([
       "Resilient II",
       "Stubborn",
-      "Stubborn II",
       "Shipwright",
       "Zealous Botanist",
       "Gardener",
     ]);
-    const text = shown(html);
-    expect(text).toMatch(/Scientist traits · 3 Resilient II Replaces Resilient Add/);
-    expect(text).toMatch(/Stubborn Excludes Resilient Add Stubborn II Add/);
-    expect(text).toMatch(/Other classes · 1 Shipwright Official Add/);
-    expect(text).toMatch(/More Traits · 2 Zealous Botanist Add Gardener Official Add/);
+    const text = windowList(html);
+    expect(text).toMatch(/Scientist traits Resilient II /);
+    expect(text).toMatch(/Stubborn Excludes Resilient Levels 1 to 2 /);
+    expect(text).toMatch(/Other classes Shipwright Official /);
+    expect(text).toMatch(/More Traits Zealous Botanist .*Add Gardener Official /);
     expect(html).not.toContain("No effect");
-    expect(lastDrawn((el) => el.type === HoverCard, "the first row's card").item).toMatchObject({
-      label: "Resilient II",
-      category: "Veteran trait",
-      effects: ["Excludes Stubborn", "The game offers it only with Galactic Paragons"],
-      note:
-        "Has other effects that depend on the empire or the game.\n" +
-        "Adding it here skips what the game does when a leader gains this trait.",
-    });
+    expect(lastDrawn((el) => el.type === HoverCardBody, "the first row's card").item).toMatchObject(
+      {
+        label: "Resilient II",
+        category: "Veteran trait",
+        warn: [
+          "Replaces Resilient",
+          "Excludes Stubborn",
+          "The game offers it only with Galactic Paragons",
+        ],
+        note:
+          "Has other effects that depend on the empire or the game.\n" +
+          "Adding it here skips what the game does when a leader gains this trait.",
+      },
+    );
 
     useTraitPickerStore.getState().setChip("negative");
-    expect(offered(draw())).toEqual(["traits", "Stubborn", "Stubborn II"]);
+    expect(offeredRows(draw())).toEqual(["Stubborn"]);
   });
 
   it("gain a tier in place of the lower one, and the picker stays open", async () => {
@@ -542,7 +555,35 @@ describe("a leader's traits", () => {
       replaces: [RESILIENT.key],
     });
     await rereads([{ ...COUNCILLOR, traits: ["leader_trait_resilient_2"] }]);
-    expect(offered(draw())).not.toContain("Resilient");
+    expect(offeredRows(draw())).not.toContain("Resilient");
+  });
+
+  it("add the level picked on the right, whose row then says so", async () => {
+    await reads(LEADERS);
+    await openPicker();
+    const { setLevel } = useTraitPickerStore.getState();
+    setLevel("leader_trait_stubborn", "leader_trait_stubborn_2");
+    useTraitPickerStore.getState().setQuery("stubborn");
+    draw();
+    const levels = lastDrawn((el) => el.type === RadioButtons, "the levels");
+    expect(levels).toMatchObject({
+      value: "leader_trait_stubborn_2",
+      choices: [{ label: "Level 1" }, { label: "Level 2" }],
+    });
+    mockedIpc.applyOp.mockResolvedValueOnce(editResult());
+    drawnButton("Add Stubborn II").onClick();
+    await until(() => expect(useTraitPickerStore.getState().added).toBe("Added Stubborn II"));
+    expect(mockedIpc.applyOp).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: "AddLeaderTrait", trait: "leader_trait_stubborn_2" }),
+    );
+
+    const { target, open } = useTraitPickerStore.getState();
+    void open({ ...target!, leader: { ...COUNCILLOR, traits: ["leader_trait_stubborn_2"] } });
+    expect(draw()).toMatch(
+      /aria-label="Add Stubborn II" disabled="" title="This leader already has it"/,
+    );
+    setLevel("leader_trait_stubborn", "leader_trait_stubborn");
+    expect(draw()).toContain("This leader already has a higher level of it");
   });
 
   it("can't be changed in a save from before Stellaris 4.0", async () => {

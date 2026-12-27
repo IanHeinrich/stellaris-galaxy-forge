@@ -347,6 +347,9 @@ function escape(inInput: boolean): void {
 function mapHasFocus(): boolean {
   const active = document.activeElement;
   if (active === null || active === document.body) return true;
+  // A control over the map that went may have left the focus to what held it, which has no keys.
+  if (active.hasAttribute("data-lent-focus"))
+    return active.closest('.dock, [role="menu"]') === null;
   return active instanceof HTMLCanvasElement && active.closest(".map-host") !== null;
 }
 
@@ -460,10 +463,12 @@ export function run(action: KeyAction, inInput: boolean, effects: CommandEffects
  * press was the app's to keep.
  */
 export function pressKey(
-  e: KeyLike & { target: EventTarget | null },
+  e: KeyLike & { target: EventTarget | null; repeat?: boolean },
   effects: CommandEffects,
 ): boolean {
   if (modalDialogOpen()) return false;
+  // Enter may be held since it closed a dialog, whose edit selects what it added.
+  if (e.repeat && e.key === "Enter") return false;
   const inInput = takesKey(e.target, e);
   const step = radiusStepOf(e, inInput);
   if (step !== null && (resizeBrush(step) || resizeNebula(step))) return true;

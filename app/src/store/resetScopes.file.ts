@@ -26,6 +26,7 @@ import { useResourcePickerStore } from "./empires/resourcePickerStore";
 import { useQuestionStore } from "./questionStore";
 import { useSceneStore } from "./sceneStore";
 import { useAddBodyStore } from "./pickers/addBodyStore";
+import type { PickerState } from "./pickers/pickerSlice";
 import { useAddSystemStore } from "./pickers/addSystemStore";
 import { useStarBuilderStore } from "./pickers/starBuilderStore";
 import { useStarPickerStore } from "./pickers/starPickerStore";
@@ -36,20 +37,25 @@ import {
 import { useSpeciesTraitPickerStore, useTraitPickerStore } from "./leaders/traitPickerStore";
 import { useUnfamiliarSaveStore } from "./file/unfamiliarSaveStore";
 
-/** The pages' pickers: what each read and where each is open. */
-export const PICKERS: readonly (() => void)[] = [
-  () => useAnomalyPickerStore.getState().reset(),
-  () => useCivicPickerStore.getState().reset(),
-  () => useDepositPickerStore.getState().reset(),
-  () => useDigSitePickerStore.getState().reset(),
-  () => useEthicPickerStore.getState().reset(),
-  () => useFlagPickerStore.getState().reset(),
-  () => useLeaderPickerStore.getState().reset(),
-  () => useModifierPickerStore.getState().reset(),
-  () => useResourcePickerStore.getState().reset(),
-  () => useSpeciesTraitPickerStore.getState().reset(),
-  () => useSystemModifierPickerStore.getState().reset(),
-  () => useTraitPickerStore.getState().reset(),
+/**
+ * The pages' pickers: what each read and where each is open. A list made on asking, because the
+ * stores import each other and one may not be here yet as this file loads.
+ */
+export const pickers = (): readonly {
+  getState(): Pick<PickerState<string, unknown>, "reset" | "noteGameData">;
+}[] => [
+  useAnomalyPickerStore,
+  useCivicPickerStore,
+  useDepositPickerStore,
+  useDigSitePickerStore,
+  useEthicPickerStore,
+  useFlagPickerStore,
+  useLeaderPickerStore,
+  useModifierPickerStore,
+  useResourcePickerStore,
+  useSpeciesTraitPickerStore,
+  useSystemModifierPickerStore,
+  useTraitPickerStore,
 ];
 
 /**
@@ -82,5 +88,5 @@ export const FILE_SCOPED: readonly (() => void)[] = [
   forgetReclassify,
   forgetPlanetOpens,
   forgetShownSystemModifiers,
-  ...PICKERS,
+  () => pickers().forEach((picker) => picker.getState().reset()),
 ];

@@ -24,6 +24,7 @@ import { OpenModeDialog } from "../file/OpenModeDialog";
 import { OpenSheet } from "../file/OpenSheet";
 import { OpenScenarioDialog } from "../file/OpenScenarioDialog";
 import { InitializerBrowser } from "../initializers/Browser";
+import { PICKER_WINDOWS } from "../inspector/entity/picker/pickerWindows";
 import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
 import { AddBodyWindow } from "./add/AddBodyWindow";
@@ -178,6 +179,7 @@ export const OVERLAYS: readonly Overlay[] = [
     useOpen: () => useStarPickerStore((s) => s.picking),
     close: () => useStarPickerStore.getState().close(),
   },
+  ...PICKER_WINDOWS,
   {
     Shown: EditorChooser,
     useOpen: () => useScriptEditorStore((s) => s.chooser),

@@ -293,8 +293,8 @@
   cursor: pointer;
 }
 
-/* An empire's choices fill the side together, the emblems taking what the others leave. Where that
-   is too little, the choices scroll as one column. */
+/* An empire's choices fill the side together, the emblems taking what the others leave. In a short
+   window the colours give way first, and then the choices scroll as one column. */
 .empire-panes {
   display: flex;
   flex-direction: column;
@@ -309,18 +309,25 @@
 }
 
 .empire-panes > .look-emblems {
-  flex: 1 0 200px;
+  flex: 1 0 160px;
 }
 
 .empire-panes > .look-backgrounds {
   height: 150px;
 }
 
+.empire-panes > .look-colours {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 160px;
+}
+
 .empire-panes > :is(.look-emblems, .look-backgrounds) > .builder-choice {
   height: 100%;
 }
 
-.empire-panes > :is(.look-emblems, .look-backgrounds) .look-list {
+.empire-panes .look-list {
   overflow-y: auto;
 }
 
@@ -337,11 +344,13 @@
 }
 
 .look-colours > .builder-choice {
+  flex: 1 1 auto;
   height: auto;
+  min-height: 0;
 }
 
 .look-colours .look-list {
-  overflow: visible;
+  min-height: 40px;
 }
 
 :is(.look-emblems, .look-backgrounds, .look-colours) .look-tiles {

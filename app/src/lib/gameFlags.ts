@@ -178,6 +178,17 @@ export function systemsWithFlag(systems: Iterable<SystemNode>, name: string): nu
   return ids;
 }
 
+/** How many of `systems` have each flag any of them has. */
+export function systemsPerFlag(systems: Iterable<SystemNode>): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const system of systems) {
+    for (const name of new Set(system.flags.map((flag) => flag.name))) {
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
 const { origin: FLAG_ORIGIN, month_days: MONTH_DAYS, year_days: YEAR_DAYS } = FLAG_DATES;
 const DAY_HOURS = 24;
 

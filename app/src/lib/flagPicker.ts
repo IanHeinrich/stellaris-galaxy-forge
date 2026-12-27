@@ -90,6 +90,10 @@ export interface FlagPickRow {
   label: string | null;
   /** Under the name: its group, its label and where it comes from. */
   line: string;
+  /** Where the catalogue found it: "base game", or the mods. Empty for a name it does not list. */
+  from: string;
+  /** How many systems of the open galaxy have it; `null` for a flag of anything else. */
+  systems: number | null;
   /** The holder has it, so an add would change nothing. */
   held: boolean;
   /** Typed in the search, and not one the catalogue lists. */
@@ -108,20 +112,17 @@ export function addableFlag(row: FlagRow): boolean {
   return row.template === null;
 }
 
-/** How many rows the picker lists before it asks for a search. */
-export const FLAG_ROWS_SHOWN = 200;
-
 /** Where a flag comes from, as a player names it. */
 function sourceName(source: string): string {
   return source === "vanilla" ? t("edits.flag_picker.base_game") : source;
 }
 
 /** The line under a catalogue row's name: "Spawn marker · base game". */
-function rowLine(row: FlagRow, group: FlagGroupKind | undefined): string {
+function rowLine(row: FlagRow, group: FlagGroupKind | undefined, from: string): string {
   return [
     group === undefined ? null : t(GROUP_ROW_WORDS[group]),
     row.label === row.name ? null : row.label,
-    listed(row.sources.map(sourceName), "comma"),
+    from,
   ]
     .filter((part) => part !== null && part !== "")
     .join(" · ");
@@ -133,6 +134,8 @@ export interface FlagRowsFor {
   query: string;
   chip: FlagChip;
   regions: ReadonlyMap<string, number>;
+  /** How many systems have each flag, for a system's flags; `null` for any other's. */
+  systems: ReadonlyMap<string, number> | null;
   /** The group each name is in, as `groupsByName` reads them. */
   groups: ReadonlyMap<string, FlagGroupKind>;
   /** Why the core would refuse the typed name, `null` where it takes it, unknown until it answers. */
@@ -149,19 +152,25 @@ export function flagPickRows(
   rows: readonly FlagRow[] | null,
   at: FlagRowsFor,
 ): FlagPickRow[] {
-  const listed = (rows ?? []).filter(addableFlag).map((row): FlagPickRow => ({
-    key: row.name,
-    level,
-    name: row.name,
-    label: row.label === row.name ? null : row.label,
-    line: rowLine(row, at.groups.get(row.name)),
-    held: at.held.has(row.name),
-    free: false,
-    refusal: null,
-    region: at.regions.get(row.name) ?? null,
-  }));
+  const systems = (name: string) => at.systems && (at.systems.get(name) ?? 0);
+  const known = (rows ?? []).filter(addableFlag).map((row): FlagPickRow => {
+    const from = listed(row.sources.map(sourceName), "comma");
+    return {
+      key: row.name,
+      level,
+      name: row.name,
+      label: row.label === row.name ? null : row.label,
+      line: rowLine(row, at.groups.get(row.name), from),
+      from,
+      systems: systems(row.name),
+      held: at.held.has(row.name),
+      free: false,
+      refusal: null,
+      region: at.regions.get(row.name) ?? null,
+    };
+  });
   const name = at.query.trim();
-  if (at.chip !== "All" || name === "" || rows?.some((row) => row.name === name)) return listed;
+  if (at.chip !== "All" || name === "" || rows?.some((row) => row.name === name)) return known;
   const refusal = at.held.has(name) ? null : at.freeRefusal;
   const free: FlagPickRow = {
     key: `free:${name}`,
@@ -169,24 +178,19 @@ export function flagPickRows(
     name,
     label: null,
     line: refusal ?? (rows === null ? "" : t(NOTHING_SETS_IT)),
+    from: "",
+    systems: systems(name),
     held: at.held.has(name),
     free: true,
     refusal,
     region: null,
   };
-  return [free, ...listed];
+  return [free, ...known];
 }
 
-/** The rows the list shows, as one list: the first `FLAG_ROWS_SHOWN`. */
+/** The rows the list shows, as one list. */
 export function flagSections(rows: readonly FlagPickRow[]): PickerSection<FlagPickRow>[] {
-  return rows.length === 0 ? [] : [{ title: "", rows: rows.slice(0, FLAG_ROWS_SHOWN) }];
-}
-
-/** The line over a list cut short, or `null` for one shown whole. */
-export function flagsShownLine(count: number): string | null {
-  return count > FLAG_ROWS_SHOWN
-    ? t("edits.flag_picker.shown_line", { shown: FLAG_ROWS_SHOWN, n: count })
-    : null;
+  return rows.length === 0 ? [] : [{ title: "", rows: [...rows] }];
 }
 
 export const CHECKING: MessageKey = "edits.flag_picker.checking";

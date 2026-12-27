@@ -110,9 +110,7 @@ function Browsing({ system }: { system: number }) {
         }
         highlighted={lit}
         onHighlight={highlight}
-        onChoose={(_keepOpen, repeat) => {
-          if (!repeat) add();
-        }}
+        onChoose={() => add()}
         detail={
           lit === null ? (
             <div className="browse-detail muted">
