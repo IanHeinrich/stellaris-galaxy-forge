@@ -2,7 +2,8 @@
 //! index of its class's random variant, which stays. The game draws the named model on any
 //! class, whatever bit 2 of `binary_flags` says. That bit marks a model an initializer set,
 //! so a model is written without it, as `set_planet_entity` writes one, and goes with the
-//! model it marked. An ordinary star given a planet's model can't be seen in the game.
+//! model it marked. A star not drawn as a planet doesn't show a
+//! planet's model: the game shows nothing, a blank disc or a glassy ball.
 
 use crate::emit::system::ENTITY_NAME_FLAG;
 use crate::format::save::read::planet_entry::{
@@ -28,7 +29,7 @@ pub(crate) fn plan_set(
     }
     let PlanetEntry { node, src, system } = PlanetEntry::open(s, id)?;
     let class = read::text(&node, keys::PLANET_CLASS, src);
-    if entity.is_some_and(|entity| s.star_classes().vanishes(&class, entity)) {
+    if entity.is_some_and(|entity| s.star_classes().hides(&class, entity)) {
         return Err(star_refused(&node, src, id, StarEdit::Model));
     }
     let held = read::scalar(&node, keys::ENTITY_NAME, src).map(str::to_owned);

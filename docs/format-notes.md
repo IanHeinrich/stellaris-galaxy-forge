@@ -755,17 +755,24 @@ for planets or deposits.
   leaves bit 2 set. Checked in game on 4.5.1.
 - A star takes an `entity_name` as a planet does. The game loads it,
   shows it and saves it again. The star's class still sets its colour and
-  its light. Checked in game on 4.6.2, on `pc_g_star` and `pc_t_star`
-  stars alone, one star to a model:
+  its light. Checked in game on 4.6.2:
   - The models of a black hole, a neutron star, a pulsar, a toxoid star
     and the Infernal crisis (`infernal_system_crisis_star_entity`) show
-    on a G star. In the `.asset` files these are the star models with an
-    `attach`.
-  - Another ordinary star's model changes only the star's size.
-  - A planet's model or a brown dwarf's leaves nothing to see of a G
-    star. A brown dwarf shows a planet's model as a planet does. The
-    editor refuses these on every star class drawn with the star shader,
-    so not on one with `star_gfx = no`.
+    on a star of another class. In the `.asset` files these are the star
+    models with an `attach`. All five show on a G star, and one or two on
+    each of A, B, F, K, M, a pulsar, a neutron star and a black hole. A
+    black hole's model is larger than the star it goes on. I haven't
+    tried any on an Astral Scar (`pc_rift_star`).
+  - Another ordinary star's model changes only the star's size, on a G
+    star.
+  - A brown dwarf (`pc_t_star`) and a protostar show a planet's model as a
+    planet does. Both have `star_gfx = no`.
+  - Other stars don't show a planet's model. A G star can't be seen with
+    one. An M star is a flat pale disc, and a B star and a neutron star
+    are glassy balls with a white cap. An Astral Scar is a flat grey disc.
+    It has `star_gfx = no` too, with `astral_rift_gfx = yes`. The editor
+    refuses a planet's model on every star but one with `star_gfx = no`
+    and no `astral_rift_gfx`.
   - The Infernals' events give stars such models. The 4.6 day-one
     sample's star 553648128 has `red_giant_tunnel_faint_class_star_entity`.
 - The effect `set_planet_entity = { picture = pc_junkheap }` writes

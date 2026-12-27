@@ -463,12 +463,14 @@ fn install_star_models_are_those_that_show_on_a_star() {
         "gas_giant_01_entity",
         "t_star_class_star_entity",
     ] {
-        assert!(stars.vanishes("pc_g_star", hiding), "{hiding}");
-        assert!(!stars.vanishes("pc_t_star", hiding), "{hiding}");
-        assert!(!stars.vanishes("pc_of_a_mod_off", hiding), "{hiding}");
+        assert!(stars.hides("pc_g_star", hiding), "{hiding}");
+        assert!(stars.hides("pc_rift_star", hiding), "{hiding}");
+        assert!(!stars.hides("pc_t_star", hiding), "{hiding}");
+        assert!(!stars.hides("pc_protostar", hiding), "{hiding}");
+        assert!(!stars.hides("pc_of_a_mod_off", hiding), "{hiding}");
     }
     for shown in ["pulsar_entity", "m_star_class_star_entity", "from_a_mod"] {
-        assert!(!stars.vanishes("pc_g_star", shown), "{shown}");
+        assert!(!stars.hides("pc_g_star", shown), "{shown}");
     }
 }
 
@@ -487,6 +489,11 @@ fn a_star_model_is_one_that_attaches_something() {
             "dim_star_entity",
             "star = yes\n\tstar_gfx = no",
         ),
+        class(
+            "pc_torn_star",
+            "torn_star_entity",
+            "star = yes\n\tstar_gfx = no\n\tastral_rift_gfx = yes",
+        ),
         class("pc_rock", "rock", "colonizable = yes"),
     ]
     .concat();
@@ -498,6 +505,7 @@ fn a_star_model_is_one_that_attaches_something() {
         entity("plain_star_entity", ""),
         entity("ringing_star_entity", rays),
         entity("dim_star_entity", rays),
+        entity("torn_star_entity", rays),
         entity("crisis_star_entity", rays),
         entity("small_star_entity", ""),
         entity("rock_01_entity", ""),
@@ -541,14 +549,23 @@ fn a_star_model_is_one_that_attaches_something() {
             own_of("pc_dim_star", None),
             own_of("pc_plain_star", None),
             own_of("pc_ringing_star", Some("ringing_star_entity")),
+            own_of("pc_torn_star", None),
         ]
     );
     let stars = gd.session_star_classes();
     for hiding in ["rock_01_entity", "painted_rock_entity"] {
-        assert!(stars.vanishes("pc_plain_star", hiding), "{hiding}");
-        assert!(!stars.vanishes("pc_dim_star", hiding), "{hiding}");
+        assert!(stars.hides("pc_plain_star", hiding), "{hiding}");
+        assert!(stars.hides("pc_torn_star", hiding), "{hiding}");
+        assert!(!stars.hides("pc_dim_star", hiding), "{hiding}");
     }
-    assert!(!stars.vanishes("pc_plain_star", "crisis_star_entity"));
+    assert!(!stars.hides("pc_plain_star", "crisis_star_entity"));
+    assert!(!stars.hides("pc_torn_star", "torn_star_entity"));
+
+    let as_planets: Vec<String> = (gd.planet_class_views().into_iter())
+        .filter(|class| class.draws_as_planet == Some(true))
+        .map(|class| class.key)
+        .collect();
+    assert_eq!(as_planets, ["pc_dim_star"]);
 }
 
 /// Which save planets each class may be given to, from the install's flags, and how many

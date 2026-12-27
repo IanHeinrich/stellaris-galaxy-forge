@@ -262,7 +262,8 @@ YAML**.
   `a_star`, has a pulsar lit as `pulsar`.
 - A star class whose planet class says `star_gfx = no` is not drawn
   with the star shader. In vanilla that is `pc_t_star` (the brown
-  dwarf), `pc_rift_star` and `pc_protostar`.
+  dwarf), `pc_rift_star` and `pc_protostar`. `pc_rift_star` also says
+  `astral_rift_gfx = yes` and has a drawing of its own.
 - The brown dwarf is drawn as a planet is. Its entity,
   `t_star_class_star_entity`, is in
   `gfx/models/planets/distant_stars_planets/_distant_stars_star_entities.asset`

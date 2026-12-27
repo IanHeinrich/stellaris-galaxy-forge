@@ -189,13 +189,13 @@ impl GameData {
         let entity = class
             .entity
             .as_deref()
-            .filter(|_| class.is_ordinary_star())?;
+            .filter(|_| class.star && class.star_gfx)?;
         let models = planet_disc::numbered_models(&self.models, entity);
         models.into_iter().find(|model| self.models.attaches(model))
     }
 
-    /// The models that leave nothing to see of an ordinary star: those the install gives planets,
-    /// and those of a star drawn from a surface map as a planet is.
+    /// The models a star not drawn as a planet doesn't show: those the install gives planets, and
+    /// those of a star drawn from a surface map as a planet is.
     pub(crate) fn models_hiding_stars(&self) -> HashSet<String> {
         let offered = self.planet_model_choices().into_iter();
         let mut hiding: HashSet<String> = offered
@@ -207,7 +207,7 @@ impl GameData {
                 continue;
             };
             let planet = match class.star {
-                true => !class.star_gfx && self.entity_surface(entity).is_some(),
+                true => class.draws_as_planet() && self.entity_surface(entity).is_some(),
                 false => !(class.asteroid || class.artificial || class.hidden_model),
             };
             if planet {

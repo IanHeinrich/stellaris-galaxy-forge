@@ -38,8 +38,8 @@ impl GameData {
     }
 
     /// What the install says of stars, for a session: the planet classes flagged `star`, the
-    /// star class each initializer that names one gives a scenario system, and the models that
-    /// leave nothing to see of a star.
+    /// star class each initializer that names one gives a scenario system, and which stars
+    /// don't show which models.
     pub fn session_star_classes(&self) -> StarClasses {
         StarClasses {
             bodies: Some(
@@ -60,7 +60,7 @@ impl GameData {
             ordinary: self
                 .planet_classes
                 .iter()
-                .filter(|c| c.is_ordinary_star())
+                .filter(|c| c.star && !c.draws_as_planet())
                 .map(|c| c.key.clone())
                 .collect(),
             hiding: self.models_hiding_stars(),

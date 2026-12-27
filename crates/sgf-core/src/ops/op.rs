@@ -444,9 +444,9 @@ pub enum Op {
     /// model sets when `None`. A star takes one as any body does and keeps its class's colour and
     /// light. The model is written as given, on any class: one that is not an identifier and a
     /// model already as asked are refused, and so is one the install gives planets, on a star the
-    /// install says would vanish with it. With no install, or on a star of a class it lacks, that
-    /// is not known and no such model is refused. A class change drops the model. Stellaris 4.x
-    /// save documents only.
+    /// install says doesn't show it: any but one drawn as a planet, as a brown dwarf is. With no
+    /// install, or on a star of a class it lacks, that is not known and no such model is refused.
+    /// A class change drops the model. Stellaris 4.x save documents only.
     SetBodyModel {
         body: u32,
         entity: Option<String>,

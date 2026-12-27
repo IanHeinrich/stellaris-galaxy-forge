@@ -55,6 +55,9 @@ pub struct PlanetClassDef {
     /// `star_gfx = no`: this class is not drawn with the star shader (vanilla: `pc_t_star`,
     /// `pc_rift_star`, `pc_protostar`). Meaningless off a star class.
     pub star_gfx: bool,
+    /// `astral_rift_gfx = yes`: a star class with a drawing of its own in place of the star
+    /// shader (vanilla: `pc_rift_star`).
+    pub astral_rift_gfx: bool,
     /// Whether a random draw may make it a moon; `can_be_moon = no` says it may not.
     pub can_be_moon: bool,
     /// Whether the game draws a line along a body's orbit; `orbit_lines = no` says it does
@@ -111,9 +114,10 @@ impl PlanetClassDef {
         }
     }
 
-    /// Whether it is a star drawn with the star shader, as every star but a brown dwarf is.
-    pub fn is_ordinary_star(&self) -> bool {
-        self.star && self.star_gfx
+    /// Whether it is a star drawn as a planet is, as a brown dwarf is: neither with the star
+    /// shader nor with a drawing of its own.
+    pub fn draws_as_planet(&self) -> bool {
+        self.star && !self.star_gfx && !self.astral_rift_gfx
     }
 
     /// Whether a random body can be drawn as this class: not a star, an asteroid, an
@@ -226,6 +230,7 @@ impl FromDef for PlanetClassDef {
             astral_scar: def.flag("astral_scar"),
             district_set: def.scalar("district_set").map(str::to_owned),
             star_gfx: def.scalar("star_gfx") != Some("no"),
+            astral_rift_gfx: def.flag("astral_rift_gfx"),
             can_be_moon: def.scalar("can_be_moon") != Some("no"),
             orbit_lines: !def.flag("star") && def.scalar("orbit_lines") != Some("no"),
             climate: def.scalar("climate").map(str::to_owned),

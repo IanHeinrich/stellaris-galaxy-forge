@@ -101,7 +101,7 @@ fn a_brown_dwarf_takes_a_planets_model() {
 /// With no install nothing says which models hide a star, so none is refused, and neither is
 /// one on a star of a class the install lacks.
 #[test]
-fn a_star_not_known_to_vanish_takes_any_model() {
+fn a_star_not_known_to_hide_a_model_takes_it() {
     let lacks_its_class = StarClasses {
         ordinary: ["pc_a_star".to_owned()].into(),
         ..hides_g_stars()

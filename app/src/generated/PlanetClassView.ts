@@ -24,8 +24,8 @@ asteroid?: boolean,
  */
 ringworld?: boolean, 
 /**
- * `Some(true)` for a star class not drawn with the star shader (`star_gfx = no`; vanilla:
- * `pc_t_star`, `pc_rift_star`, `pc_protostar`); `None` otherwise.
+ * `Some(true)` for a star class drawn as a planet is, with neither the star shader nor a
+ * drawing of its own (vanilla: `pc_t_star` and `pc_protostar`); `None` otherwise.
  */
 draws_as_planet?: boolean, 
 /**

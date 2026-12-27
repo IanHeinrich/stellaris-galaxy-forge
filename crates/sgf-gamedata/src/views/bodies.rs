@@ -150,8 +150,8 @@ pub struct PlanetClassView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub ringworld: Option<bool>,
-    /// `Some(true)` for a star class not drawn with the star shader (`star_gfx = no`; vanilla:
-    /// `pc_t_star`, `pc_rift_star`, `pc_protostar`); `None` otherwise.
+    /// `Some(true)` for a star class drawn as a planet is, with neither the star shader nor a
+    /// drawing of its own (vanilla: `pc_t_star` and `pc_protostar`); `None` otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub draws_as_planet: Option<bool>,
@@ -251,7 +251,7 @@ impl GameData {
                     .candidate(&pc.key, &self.static_modifiers),
                 asteroid: marker(pc.asteroid),
                 ringworld: marker(pc.ringworld),
-                draws_as_planet: marker(pc.star && !pc.is_ordinary_star()),
+                draws_as_planet: marker(pc.draws_as_planet()),
                 flat_art: marker(self.flat_art(&pc.key)),
                 shattered: marker(self.shattered(&pc.key)),
                 moonless: marker(!pc.can_be_moon),

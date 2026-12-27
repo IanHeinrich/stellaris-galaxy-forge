@@ -101,7 +101,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "app/src/panels/panels.css",
-        1200,
+        1100,
         "To be split: the script colours, the game's text colours and the field styles move out.",
     ),
     (
