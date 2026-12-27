@@ -1,5 +1,5 @@
-//! The shell's own IPC view types: what the updater, add and prepare commands answer with,
-//! and what the document watcher reports.
+//! The shell's own IPC view types: what the updater, add, prepare and My systems commands answer
+//! with, and what the document watcher reports.
 //!
 //! Each type derives `TS`; `cargo test -p sgf-app` writes the TypeScript
 //! declarations to `app/src/generated/` (directory set in `.cargo/config.toml`).
@@ -8,12 +8,15 @@
 use serde::{Deserialize, Serialize};
 use sgf_core::export::ScenarioProfile;
 use sgf_core::format::scenario::FeZone;
-use sgf_core::ops::Created;
+use sgf_core::message::Message;
+use sgf_core::ops::{BodyName, Created};
 use sgf_core::prepare::RowSystems;
 use sgf_core::projections::galaxy::SystemNode;
+use sgf_core::saved_system::LeftBehind;
 use sgf_core::session::{OpResult, Session};
 use sgf_core::views::{EditResult, OpenResult};
 use sgf_gamedata::empires::empire_precursor::{EmpirePrecursor, PrecursorOffer, TakenPrecursor};
+use sgf_gamedata::generate::summary::PickSummary;
 use sgf_gamedata::scripts::{ScenarioBypasses, ScenarioOwners};
 use sgf_gamedata::special::SpecialSystem;
 use ts_rs::TS;
@@ -343,4 +346,23 @@ pub struct EmpirePrecursors {
     /// Each precursor kept to one empire that the galaxy has given, in definition order;
     /// empty without game data.
     pub taken: Vec<TakenPrecursor>,
+}
+
+/// What saving a system of the open save to My systems would keep.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct SavedSystemPreview {
+    pub name: BodyName,
+    pub summary: PickSummary,
+    /// What stands there that is not kept.
+    pub left: Vec<LeftBehind>,
+}
+
+/// What became of one file imported to My systems, `file` being its name.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ImportedSystem {
+    Added { file: String, id: String },
+    Refused { file: String, reason: Message },
 }

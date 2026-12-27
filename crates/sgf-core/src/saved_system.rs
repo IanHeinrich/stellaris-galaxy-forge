@@ -3,9 +3,16 @@
 //!
 //! [`keep_system`]: crate::session::SaveQueries::keep_system
 
+pub mod library;
+mod naming;
+
 use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::{self, Read};
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
+use time::OffsetDateTime;
 use ts_rs::TS;
 
 use crate::format::save::read::planet_entry::is_habitat_class;
@@ -14,7 +21,7 @@ use crate::format::save::spec_checks::check_contents;
 use crate::format::save::system_spec::{BeltSpec, BodySpec, PrimaryName, SystemSpec};
 use crate::message::Message;
 use crate::ops::rules::check_name;
-use crate::ops::{BodyName, OpError};
+use crate::ops::{BodyName, GivenName, OpError};
 
 /// The [`SavedSystem::format`] this version writes. A file with a field its reader does not know
 /// is refused, so any new field, in [`KeptSystem`] or a type it holds, raises this. Every older
@@ -66,6 +73,18 @@ pub struct KeptSystem {
 }
 
 impl KeptSystem {
+    /// Name the system `name` as typed, and its star too when the star has the system's name as
+    /// its own.
+    pub fn rename(&mut self, name: String) {
+        let name = BodyName::Typed(name);
+        if let PrimaryName::Named(GivenName { name: star, .. }) = &mut self.star_name
+            && star.text() == self.name.text()
+        {
+            *star = name.clone();
+        }
+        self.name = name;
+    }
+
     /// The spec that adds the system at `at`. `capped` says whether the layout has
     /// `max_instances` in the install, as [`SystemSpec::capped`] does.
     pub fn into_spec(self, (x, y): (f64, f64), capped: bool) -> SystemSpec {
@@ -207,8 +226,10 @@ pub struct SavedSystem {
 }
 
 /// Why a file can't be opened as a saved system.
-#[derive(Debug, Clone, PartialEq, thiserror::Error)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum SavedSystemError {
+    /// The system could not read it, for this reason.
+    Unreadable(String),
     TooLarge,
     NotASystem,
     /// Its format is above [`FORMAT`].
@@ -218,28 +239,46 @@ pub enum SavedSystemError {
 }
 
 impl SavedSystemError {
-    /// The refusal as the player reads it; `Display` is its English.
-    pub fn message(&self) -> Message {
-        match self {
+    /// The refusal of the file `file`, a name or a path, as the player reads it.
+    pub fn message(&self, file: &str) -> Message {
+        let message = match self {
+            Self::Unreadable(detail) => {
+                Message::new("errors.saved_system.unreadable").arg("detail", detail)
+            }
             Self::TooLarge => Message::new("errors.saved_system.too_large"),
             Self::NotASystem => Message::new("errors.saved_system.not_a_system"),
             Self::Newer => Message::new("errors.saved_system.newer"),
             Self::Contents(reason) => {
-                Message::new("errors.saved_system.contents").arg("reason", reason.clone())
+                Message::new("errors.saved_system.contents").arg("reason", reason)
             }
-        }
+        };
+        message.arg("file", file)
     }
 }
 
-impl std::fmt::Display for SavedSystemError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.message().fmt(f)
-    }
+/// Today where the player is, as [`SavedSystem::saved`] holds it.
+pub fn today() -> String {
+    let now = OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
+    now.date().to_string()
 }
 
 impl SavedSystem {
     pub fn to_json(&self) -> String {
         serde_json::to_string_pretty(self).expect("every key is text")
+    }
+
+    /// The system in the file at `path`, of which no more is read than shows it to be too large.
+    pub fn read(path: &Path) -> Result<Self, SavedSystemError> {
+        let unreadable = |e: io::Error| SavedSystemError::Unreadable(e.to_string());
+        let file = File::open(path).map_err(unreadable)?;
+        if file.metadata().map_err(unreadable)?.len() > MAX_BYTES as u64 {
+            return Err(SavedSystemError::TooLarge);
+        }
+        let mut bytes = Vec::new();
+        file.take(MAX_BYTES as u64 + 1)
+            .read_to_end(&mut bytes)
+            .map_err(unreadable)?;
+        Self::from_json(&bytes)
     }
 
     /// The system in the file `bytes`, refused when the add would refuse it anywhere.

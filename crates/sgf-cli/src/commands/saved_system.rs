@@ -1,16 +1,13 @@
 //! `sgf save-system`, a system of a save written to a file of its own, and `sgf add-system
 //! --file`, which adds that system to a save.
 
-use std::fs::File;
-use std::io::Read;
 use std::path::Path;
 
 use sgf_core::ops::{BodyKind, BodySpec, LaneEnd};
-use sgf_core::saved_system::{KeptSystem, LeftBehind, LeftKind, MAX_BYTES, SavedSystem};
+use sgf_core::saved_system::{KeptSystem, LeftBehind, LeftKind, SavedSystem, today};
 use sgf_core::session::Session;
-use sgf_gamedata::saved_systems::{self, MissingContent, MissingKind};
+use sgf_gamedata::saved_systems::{self, MissingContent, MissingKind, is_asteroid};
 use sgf_gamedata::{GameData, LoadOptions};
-use time::OffsetDateTime;
 
 use super::add_system::{added_spec, print_summary, remove_added};
 use super::{Outcome, Run, mutate, named_or_found, saves_only};
@@ -26,8 +23,7 @@ pub fn save(sav: &Path, system: u32, out: &Path, opts: &LoadOptions) -> Run {
         "keeping what megastructures added to the bodies, and naming no mods",
     )?;
     GameData::fit(gd.as_ref(), &mut session);
-    let now = OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
-    let (saved, left) = saved_systems::keep(gd.as_ref(), &session, system, now.date().to_string())?;
+    let (saved, left) = saved_systems::keep(gd.as_ref(), &session, system, today())?;
     std::fs::write(out, saved.to_json()).map_err(|e| format!("{}: {e}", out.display()))?;
     println!("kept {}", contents(&saved.system, gd.as_ref()));
     for left in &left {
@@ -54,7 +50,8 @@ pub fn add(
     then_remove: &[u32],
     opts: &LoadOptions,
 ) -> Run {
-    let saved = read(adding.file)?;
+    let saved = SavedSystem::read(adding.file)
+        .map_err(|e| e.message(&adding.file.display().to_string()).to_string())?;
     let mut session = Session::open(sav)?;
     let gd = named_or_found(opts, "adding the system as its file has it")?;
     GameData::fit(gd.as_ref(), &mut session);
@@ -81,16 +78,6 @@ pub fn add(
     let mut issues = mutate::apply(&mut session, vec![op])?;
     remove_added(&mut session, then_remove, &mut issues)?;
     mutate::save(session, out, &issues)
-}
-
-/// The system in the file at `path`, of which no more is read than shows it to be too large.
-fn read(path: &Path) -> Result<SavedSystem, String> {
-    let named = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
-    let mut bytes = Vec::new();
-    File::open(path)
-        .and_then(|file| file.take(MAX_BYTES as u64 + 1).read_to_end(&mut bytes))
-        .map_err(|e| named(&e))?;
-    SavedSystem::from_json(&bytes).map_err(|e| named(&e))
 }
 
 /// `Lachium sc_g (basic_init_01): 1 star, 5 planets, 2 moons, 0 asteroids, 1 belt`.
@@ -125,12 +112,6 @@ fn contents(system: &KeptSystem, gd: Option<&GameData>) -> String {
         counted(asteroids, "asteroid", "asteroids"),
         counted(as_count(system.belts.len()), "belt", "belts"),
     )
-}
-
-/// Whether the install makes planet class `class` an asteroid, or by its key where it can't say.
-fn is_asteroid(gd: Option<&GameData>, class: &str) -> bool {
-    gd.and_then(|gd| gd.planet_classes.get(class))
-        .map_or(class.starts_with("pc_asteroid"), |def| def.asteroid)
 }
 
 fn as_count(n: usize) -> u32 {

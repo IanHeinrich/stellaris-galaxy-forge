@@ -26,6 +26,10 @@ fn saved() -> SavedSystem {
     }
 }
 
+fn text(error: &SavedSystemError) -> String {
+    error.message("Emberfall.json").to_string()
+}
+
 fn edited(edit: impl FnOnce(&mut Value)) -> Result<SavedSystem, SavedSystemError> {
     let mut json = serde_json::from_slice(FIRST).expect("json");
     edit(&mut json);
@@ -59,8 +63,9 @@ fn a_file_of_a_newer_format_says_so_whatever_else_it_holds() {
     let error = SavedSystem::from_json(newer.as_bytes()).expect_err("newer");
     assert!(matches!(error, SavedSystemError::Newer), "{error:?}");
     assert_eq!(
-        error.to_string(),
-        "This system was saved by a newer version of Galaxy Forge."
+        text(&error),
+        "\"Emberfall.json\" was saved by a newer version of Galaxy Forge. Update the app to \
+         import it."
     );
 }
 
@@ -78,7 +83,10 @@ fn a_file_that_is_no_saved_system_is_refused() {
     ] {
         let error = SavedSystem::from_json(junk).expect_err("junk");
         assert!(matches!(error, SavedSystemError::NotASystem), "{error:?}");
-        assert_eq!(error.to_string(), "This file isn't a saved system.");
+        assert_eq!(
+            text(&error),
+            "\"Emberfall.json\" isn't a Galaxy Forge system."
+        );
     }
     for unknown in ["/system", "/system/star", "/system/planets/0/name"] {
         let error = edited(|json| {
@@ -185,7 +193,7 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
     ];
     for (at, value, why) in edits {
         let error = edited(|json| set(json, at, value)).expect_err(at);
-        assert!(error.to_string().contains(why), "{at}: {error}");
+        assert!(text(&error).contains(why), "{at}: {error:?}");
     }
     // The fixture's star is 1 of 2.
     let letters = [
@@ -199,8 +207,8 @@ fn what_would_make_a_save_huge_or_break_its_numbers_is_refused() {
     for (at, value) in letters {
         let error = edited(|json| set(json, at, value)).expect_err(at);
         assert!(
-            error.to_string().contains("No star here can be star"),
-            "{at}: {error}"
+            text(&error).contains("No star here can be star"),
+            "{at}: {error:?}"
         );
     }
     for (at, value) in [
@@ -225,8 +233,8 @@ fn what_no_kept_system_holds_is_refused() {
     ] {
         let error = edited(|json| set(json, at, value)).expect_err(at);
         assert!(
-            error.to_string().contains("can't be saved with a system"),
-            "{at}: {error}"
+            text(&error).contains("can't be saved with a system"),
+            "{at}: {error:?}"
         );
     }
 }

@@ -75,22 +75,29 @@ impl Placing {
         at: (f64, f64),
         extras: bool,
     ) -> Result<Vec<PlacedSystem>, ForSaveError> {
-        let trial = session.trial(self.op(gd, session, seed, at, extras, &[])?)?;
-        if runs_scripts(session) {
-            return Ok(scripted(gd, &trial));
-        }
-        let details = trial.details().map_err(OpError::from)?;
-        let systems = trial.systems().iter().filter_map(|&id| {
-            let node = trial.session().system(id)?.clone();
-            let details = gd.save_system_details(&details, id, &node.star_class)?;
-            Some(PlacedSystem {
-                node,
-                details,
-                roll: None,
-            })
-        });
-        Ok(systems.collect())
+        let op = self.op(gd, session, seed, at, extras, &[])?;
+        Ok(shown(gd, session, op)?)
     }
+}
+
+/// The systems `op` adds to `session`'s document, in the order it adds them, as the document
+/// shows each once they are added. Nothing is written.
+pub fn shown(gd: &GameData, session: &Session, op: Op) -> Result<Vec<PlacedSystem>, OpError> {
+    let trial = session.trial(op)?;
+    if runs_scripts(session) {
+        return Ok(scripted(gd, &trial));
+    }
+    let details = trial.details()?;
+    let systems = trial.systems().iter().filter_map(|&id| {
+        let node = trial.session().system(id)?.clone();
+        let details = gd.save_system_details(&details, id, &node.star_class)?;
+        Some(PlacedSystem {
+            node,
+            details,
+            roll: None,
+        })
+    });
+    Ok(systems.collect())
 }
 
 /// The systems `trial` adds to a scenario, as their initializers roll them.

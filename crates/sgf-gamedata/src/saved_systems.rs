@@ -1,6 +1,6 @@
 //! What the install adds to a system kept in a file: what the megastructures of its save put on
-//! its bodies, the mods its classes and layout come from, what of it an install lacks, and the
-//! layout it is added under.
+//! its bodies, the mods its classes and layout come from, what of it an install lacks, the star
+//! class and layout it is added under, and how a list shows it.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -8,9 +8,9 @@ use serde::{Deserialize, Serialize};
 use sgf_core::archive;
 use sgf_core::ops::rules::FURNACE_ENTITY;
 use sgf_core::ops::{
-    BodyName, BodySpec, GivenName, LaneEnd, MegastructureDismantle, Op, OpError, PrimaryName,
-    SystemAdd,
+    BodyKind, BodyName, BodySpec, LaneEnd, MegastructureDismantle, Op, OpError, SystemAdd,
 };
+use sgf_core::projections::name::NameTemplate;
 use sgf_core::saved_system::{FORMAT, KeptSystem, LeftBehind, SavedSystem};
 use sgf_core::session::Session;
 use ts_rs::TS;
@@ -19,6 +19,8 @@ use crate::GameData;
 use crate::construction::body_marks::marks;
 use crate::construction::{Effect, Target};
 use crate::generate::layouts_for;
+use crate::generate::multi_star::file_star_class;
+use crate::generate::summary::{PickSummary, kept_summary};
 use crate::initializers::Initializer;
 use crate::install::walk::once;
 use crate::registries::megastructures::MegastructureDef;
@@ -44,6 +46,57 @@ pub enum MissingKind {
     Modifier,
     PlanetFeature,
     AsteroidBelt,
+}
+
+/// A saved system as the Add a system window lists it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SavedSystemPick {
+    /// Which of the saved systems it is, whatever its name.
+    pub id: String,
+    pub name: BodyName,
+    /// The day it was saved, `YYYY-MM-DD`.
+    pub saved: String,
+    /// The game version of the save it is from.
+    pub game: String,
+    pub summary: PickSummary,
+    /// What of it the install does not define; empty without an install.
+    pub missing: Vec<MissingContent>,
+}
+
+impl SavedSystemPick {
+    pub fn of(gd: Option<&GameData>, id: String, saved: &SavedSystem) -> Self {
+        Self {
+            id,
+            name: saved.system.name.clone(),
+            saved: saved.saved.clone(),
+            game: saved.game.clone(),
+            summary: summary(gd, &saved.system),
+            missing: gd.map_or_else(Vec::new, |gd| missing(gd, saved)),
+        }
+    }
+}
+
+/// The card of `system`, under the star class [`add_op`] files it under.
+pub fn summary(gd: Option<&GameData>, system: &KeptSystem) -> PickSummary {
+    let refiled = gd.and_then(|gd| refiled(gd, system));
+    let star_class = refiled.as_deref().unwrap_or(&system.star_class);
+    kept_summary(gd, star_class, system)
+}
+
+/// `name` as the player reads it; a key stands for itself without an install.
+pub fn name_text(gd: Option<&GameData>, name: &BodyName) -> String {
+    match (name, gd) {
+        (BodyName::Typed(name), _) => name.clone(),
+        (BodyName::Fixed(key), Some(gd)) => gd.loc.resolve_template(&NameTemplate::plain(key)),
+        (BodyName::Fixed(key), None) => NameTemplate::plain(key).stand_in(),
+    }
+}
+
+/// Whether the install makes planet class `class` an asteroid, or by its key where it can't say.
+pub fn is_asteroid(gd: Option<&GameData>, class: &str) -> bool {
+    gd.and_then(|gd| gd.planet_classes.get(class))
+        .map_or(class.starts_with("pc_asteroid"), |def| def.asteroid)
 }
 
 /// What the megastructures standing in `system` left on its bodies: the modifiers and deposits
@@ -153,7 +206,7 @@ fn sources(gd: &GameData, system: &KeptSystem) -> BTreeMap<String, String> {
 }
 
 /// What `saved` holds that the install does not define, each once, by kind and key. Its
-/// initializer is not listed, because [`add_op`] replaces it.
+/// initializer is not listed, nor a star class that [`add_op`] replaces.
 pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
     let system = &saved.system;
     let mut missing: BTreeSet<(MissingKind, &str)> = BTreeSet::new();
@@ -163,7 +216,7 @@ pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
         }
     };
     let star_class = system.star_class.as_str();
-    let known = gd.star_classes.get(star_class).is_some();
+    let known = gd.star_classes.get(star_class).is_some() || refiled(gd, system).is_some();
     check(known, MissingKind::StarClass, star_class);
     for belt in &system.belts {
         let known = gd.asteroid_belts.get(&belt.kind).is_some();
@@ -201,8 +254,9 @@ pub fn missing(gd: &GameData, saved: &SavedSystem) -> Vec<MissingContent> {
 
 /// The op that adds `saved` to `session`'s save at `at`, named `name` as typed when given, with
 /// `lanes` laid between it, `LaneEnd::New { index: 0 }`, and the systems the save holds. An
-/// empire's start and a layout the install lacks give way to a plain layout, and without an
-/// install the system keeps its layout, uncounted. What the install lacks otherwise is no
+/// empire's start and a layout the install lacks give way to a plain layout, and a star class it
+/// lacks to the one its stars are filed under, when they can be. Without an install the system
+/// keeps both, its layout uncounted. What the install lacks otherwise is no
 /// refusal: [`missing`] lists it.
 pub fn add_op(
     gd: Option<&GameData>,
@@ -215,7 +269,10 @@ pub fn add_op(
     let save = session.save("errors.doing.add_system")?;
     let mut system = saved.system.clone();
     if let Some(name) = name {
-        rename(&mut system, name);
+        system.rename(name);
+    }
+    if let Some(star_class) = gd.and_then(|gd| refiled(gd, &system)) {
+        system.star_class = star_class;
     }
     let layout = gd.and_then(|gd| layout(gd, &system));
     if let Some(layout) = layout {
@@ -226,15 +283,20 @@ pub fn add_op(
     save.add_systems_op(vec![add], lanes, false, None)
 }
 
-/// Name `system` `name`, and its star too when the star has the system's name as its own.
-fn rename(system: &mut KeptSystem, name: String) {
-    let name = BodyName::Typed(name);
-    if let PrimaryName::Named(GivenName { name: star, .. }) = &mut system.star_name
-        && star.text() == system.name.text()
-    {
-        *star = name.clone();
+/// The star class `system` is added under in place of one the install lacks, which the game would
+/// turn into a brown dwarf's on the galaxy map: the one its stars are filed under. `None` when the
+/// install has its own class, or has not every star of it.
+fn refiled(gd: &GameData, system: &KeptSystem) -> Option<String> {
+    if gd.star_classes.get(&system.star_class).is_some() {
+        return None;
     }
-    system.name = name;
+    let companions = system.planets.iter().filter(|b| b.kind == BodyKind::Star);
+    let stars: Vec<String> = std::iter::once(&system.star)
+        .chain(companions)
+        .map(|star| star.class.clone())
+        .collect();
+    let filed = file_star_class(gd, &stars, None).ok()?;
+    Some(filed.class)
 }
 
 /// The layout `system` is added under: its own, or in place of an empire's start or one the
