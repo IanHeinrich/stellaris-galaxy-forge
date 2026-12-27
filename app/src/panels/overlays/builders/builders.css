@@ -71,9 +71,21 @@
   overflow-wrap: anywhere;
 }
 
-.look-pane .filter-input {
+.look-find {
+  display: flex;
   flex: none;
+  gap: 6px;
+}
+
+.look-pane .filter-input {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+}
+
+.look-find > select {
+  flex: 0 1 50%;
+  min-width: 0;
 }
 
 .look-note:empty {
@@ -279,4 +291,167 @@
   align-items: center;
   gap: 6px;
   cursor: pointer;
+}
+
+/* An empire's choices fill the side together, the emblems taking what the others leave. In a short
+   window the colours give way first, and then the choices scroll as one column. */
+.empire-panes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.empire-panes > * {
+  flex: none;
+  margin-top: 0;
+}
+
+.empire-panes > .look-emblems {
+  flex: 1 0 160px;
+}
+
+.empire-panes > .look-backgrounds {
+  height: 150px;
+}
+
+.empire-panes > .look-colours {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 160px;
+}
+
+.empire-panes > :is(.look-emblems, .look-backgrounds) > .builder-choice {
+  height: 100%;
+}
+
+.empire-panes .look-list {
+  overflow-y: auto;
+}
+
+.look-emblems {
+  --look-tile: 48px;
+}
+
+.look-backgrounds {
+  --look-tile: 40px;
+}
+
+.look-colours {
+  --look-tile: 26px;
+}
+
+.look-colours > .builder-choice {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.look-colours .look-list {
+  min-height: 40px;
+}
+
+:is(.look-emblems, .look-backgrounds, .look-colours) .look-tiles {
+  --look-gap: 3px;
+}
+
+:is(.look-emblems, .look-backgrounds, .look-colours) .look-tile {
+  padding: 3px;
+}
+
+:is(.look-emblems, .look-backgrounds) .look-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.look-swatch {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.look-targets,
+.look-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.look-parts > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.look-parts .look-swatch {
+  width: 14px;
+}
+
+.look-shown {
+  gap: 4px 14px;
+  font-size: var(--text-note);
+}
+
+/* The flag takes the height its name and the borders leave, up to the width of its side, and gives
+   way first as the window gets shorter. */
+.empire-flag {
+  flex: 1 1 210px;
+  width: 100%;
+  min-height: 72px;
+  max-height: 400px;
+}
+
+.empire-flag img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.empire-flag.none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empire-name {
+  flex: none;
+  align-self: center;
+  width: min(280px, 100%);
+}
+
+.empire-name input {
+  text-align: center;
+}
+
+.empire-borders {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.empire-borders figure {
+  margin: 0;
+}
+
+.empire-borders figcaption {
+  margin-top: 4px;
+  font-size: var(--text-note);
+}
+
+.empire-border {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
 }

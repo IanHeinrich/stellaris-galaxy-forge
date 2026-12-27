@@ -213,7 +213,7 @@ describe.each(KINDS)("a $kind body's shared fields", ({ kind, edits }) => {
     expect(html, "deposit type").toContain('<span class="l1 mono">d_mineral_fields</span>');
     expect(html, "deposit multiple").toContain("×2");
     expect(html.includes('aria-label="Remove d_mineral_fields"'), "deposit remove").toBe(edits);
-    expect(html.includes("+ Add deposit…"), "Add deposit").toBe(edits);
+    expect(html.includes("+ Add deposit or blocker…"), "Add deposit").toBe(edits);
 
     expect(html, "moon count").toContain("Moons · 1");
     expect(html, "moon name").toContain("Nekkar I a");

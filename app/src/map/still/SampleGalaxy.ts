@@ -6,6 +6,7 @@ import type { Pt } from "../../lib/geometry/pt";
 import type { Segment } from "../../lib/geometry/segments";
 import { InlineTerritoryClient } from "../../lib/geometry/territoryClient";
 import { SpatialGrid } from "../../lib/spatialGrid";
+import { EMPIRE_LABEL_MAX_SCALE } from "../../lib/visual/labels";
 import { ACCENT_COLOR } from "../../lib/visual/style";
 import { onTextures } from "../../lib/visual/textures";
 import { Camera } from "../Camera";
@@ -47,12 +48,16 @@ export interface GalaxySample {
   readonly planned: readonly Segment[];
   /** Where new systems go, each ringed as the map rings one being added. */
   readonly marked?: readonly Pt[];
+  /** Systems to pick out, each under a dot in the accent colour. */
+  readonly spots?: readonly Pt[];
   readonly layers: readonly SampleLayerId[];
   /** What the layers read of a made-up galaxy in place of the open one's, such as its owners. */
   readonly over?: Partial<RenderContext>;
   /** The world point in the middle, and the pixels to a world unit. */
   readonly centre: Pt;
   readonly scale: number;
+  /** The world units across that a frame too narrow for them at `scale` shows smaller instead. */
+  readonly across?: number;
 }
 
 const UNNAMED: NameTemplate = { key: "", literal: true, variables: [] };
@@ -60,6 +65,8 @@ const UNNAMED: NameTemplate = { key: "", literal: true, variables: [] };
 const PLANNED = { dash: 4, gap: 3, width: 1.5 };
 /** The radius of a new system's ring, in screen pixels. */
 const RING_PX = 7;
+/** The radius of a spot, in screen pixels. */
+const SPOT_PX = 4;
 
 /** What the layers draw `sample` from: the open document's game data and names, and only its systems. */
 export function sampleContext({ systems, named, over }: GalaxySample): RenderContext {
@@ -104,6 +111,9 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
   private readonly root = new Container();
   private readonly planned = new Graphics();
   private readonly marks = new Graphics({ label: "newSystems" });
+  private readonly spots = new Graphics({ label: "spots" });
+  /** The empires' names and emblems, over every layer. */
+  private readonly names = new Container({ label: "names" });
   private readonly layers: { id: SampleLayerId; layer: MapLayer }[];
   private shown: StillFrame | null = null;
   private due = false;
@@ -115,7 +125,9 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
       if (id === "systems") this.root.addChild(this.planned, this.marks);
       this.root.addChild(layer.container);
     }
-    for (const { layer } of this.layers) if (layer.overlay) this.root.addChild(layer.overlay);
+    for (const { layer } of this.layers) if (layer.overlay) this.names.addChild(layer.overlay);
+    this.root.addChild(this.names);
+    this.root.addChild(this.spots);
     // After the layers' own, which dress their systems in the art that landed.
     onTextures(() => this.drawSoon());
   }
@@ -124,7 +136,9 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
     this.shown = frame;
     const { cam } = this;
     cam.setViewport(frame.width, frame.height);
-    cam.easeTo(sample.centre.x, sample.centre.y, sample.scale, 0);
+    const { centre, scale, across } = sample;
+    const fitted = across === undefined ? scale : Math.min(scale, frame.width / across);
+    cam.easeTo(centre.x, centre.y, fitted, 0);
     const ctx = sampleContext(sample);
     for (const { id, layer } of this.layers) {
       const asked = sample.layers.includes(id);
@@ -135,6 +149,8 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
       layer.rebuild(ctx);
       layer.onViewport(cam, ctx);
     }
+    // The map fades them out over a moment, which a still would catch halfway.
+    this.names.visible = cam.scale < EMPIRE_LABEL_MAX_SCALE;
     const px = 1 / cam.scale;
     this.planned.clear();
     for (const { a, b } of sample.planned) {
@@ -145,6 +161,9 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
     }
     this.marks.clear();
     for (const at of sample.marked ?? []) ringNew(this.marks, at, { radius: RING_PX, px });
+    this.spots.clear();
+    for (const { x, y } of sample.spots ?? []) this.spots.circle(x, y, SPOT_PX * px);
+    if (sample.spots?.length) this.spots.fill(ACCENT_COLOR);
     this.draw();
   }
 

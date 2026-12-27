@@ -23,6 +23,7 @@ const holder = { kind: "system", system: 3 } as const;
 const PAGE: FlagTarget = {
   key: "system:3",
   holders: [{ holder, names: [] }],
+  name: null,
   level: "system",
   system: 3,
   sends: null,
@@ -41,6 +42,7 @@ function typed(name: string) {
     query: name,
     chip: "All",
     regions: new Map(),
+    systems: null,
     groups: new Map(),
     freeRefusal: null,
   });

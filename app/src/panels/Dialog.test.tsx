@@ -45,7 +45,7 @@ it("takes the focus a control had when that is taken away, so its keys go on wor
 });
 
 it("submits its form once for Enter, and keeps that Enter from the button that gets the focus back", () => {
-  const button = { isConnected: true, focus: vi.fn() };
+  const button = { isConnected: true, parentElement: null, focus: vi.fn() };
   const page = Object.assign(new EventTarget(), { activeElement: button });
   vi.stubGlobal("document", page);
   const { render, unmount } = hookHost(

@@ -1,5 +1,4 @@
 import type { StrategicResourceView } from "../../../../generated/StrategicResourceView";
-import { t } from "../../../../lib/i18n";
 import {
   resourcePickRows,
   resourcePickSections,
@@ -10,19 +9,19 @@ import {
   useResourcePickerStore,
   type ResourceTarget,
 } from "../../../../store/empires/resourcePickerStore";
+import { addButton } from "../picker/pickerItem";
 import type { PickerItem } from "../picker/PickerMenu";
 import type { PickerKind } from "../picker/EntityPicker";
 import { ResourceIcon } from "../ResourceIcon";
 
 function resourceItem(row: ResourcePickRow): PickerItem {
-  const add = t("entity.picker.add_named", { name: row.name });
   return {
     key: row.resource,
     label: row.name,
     effects: [],
     line: "",
     art: <ResourceIcon amount={row} />,
-    buttons: [{ text: t("entity.picker.add"), label: add, title: add }],
+    buttons: [addButton(row.name)],
   };
 }
 
@@ -31,7 +30,6 @@ export const RESOURCE_PICKER: PickerKind<
   ResourcePickRow,
   "All",
   StrategicResourceView,
-  undefined,
   ResourceTarget
 > = {
   store: useResourcePickerStore,
@@ -50,8 +48,6 @@ export const RESOURCE_PICKER: PickerKind<
   },
   chips: [],
   idPrefix: (target) => `resource-pick-${target.key}`,
-  useIsOpen: (target) => useResourcePickerStore((s) => s.target?.key === target.key),
-  open: (target) => useResourcePickerStore.getState().open(target),
   useRows: (choices, target) =>
     useTextMemo(
       () => (choices === null ? null : resourcePickRows(choices, target.shown)),

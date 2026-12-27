@@ -2,7 +2,6 @@ import { create } from "zustand";
 import type { StrategicResourceView } from "../../generated/StrategicResourceView";
 import type { PickTarget } from "../../lib/details/picker";
 import type { ResourcePickRow } from "../../lib/empires/storedResources";
-import { useGameDataStore } from "../gameDataStore";
 import { pickerSlice, type PickerState } from "../pickers/pickerSlice";
 
 /** The empire page a picked resource gets a row on. */
@@ -24,8 +23,7 @@ export interface ResourcePickerState extends PickerState<
 
 export const useResourcePickerStore = create<ResourcePickerState>((set, get) => ({
   ...pickerSlice<"All", StrategicResourceView, ResourceTarget>(set, get, {
-    keyOf: () => "",
-    read: () => Promise.resolve(useGameDataStore.getState().strategicResources),
+    registry: (data) => data.strategicResources,
   }),
 
   pick(row) {

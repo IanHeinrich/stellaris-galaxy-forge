@@ -399,6 +399,33 @@ fn bypass_icon_frame_and_always_active_are_read_and_an_absent_frame_is_none() {
 }
 
 #[test]
+fn a_flag_colour_has_the_games_name_without_the_code_under_it() {
+    let colour = "= { flag = rgb { 1 2 3 } map = rgb { 4 5 6 } ship = rgb { 7 8 9 } }";
+    let (_dir, gd) = common::hand_written(&[
+        ("common/defines/00_fx.txt", ""),
+        (
+            "flags/colors.txt",
+            &format!("colors = {{ named {colour}\nmod_red {colour} }}"),
+        ),
+        (
+            "localisation/english/colours_l_english.yml",
+            "\u{feff}l_english:\n FLAG_COLOR_named: \"Volatile Mote Orange\\n§g#A73900§!\"\n",
+        ),
+    ]);
+    let labels: Vec<(String, Option<String>)> = (gd.colors.entries.iter())
+        .map(|c| MapColor::new(c, &gd.loc))
+        .map(|view| (view.name, view.label))
+        .collect();
+    assert_eq!(
+        labels,
+        [
+            ("mod_red".to_owned(), None),
+            ("named".to_owned(), Some("Volatile Mote Orange".to_owned())),
+        ]
+    );
+}
+
+#[test]
 fn defines_survive_trailing_comments() {
     let gd = common::cached_fixture();
     assert_eq!(gd.border.system_radius, 40.0);
@@ -492,11 +519,9 @@ fn vanilla_registries() {
 
     let blue = gd.colors.entries.get("blue").expect("blue");
     assert_eq!(blue.map, [46, 63, 153]);
-    assert_eq!(
-        MapColor::from(blue).map,
-        "#2e3f99",
-        "the view writes it as hex"
-    );
+    let view = MapColor::new(blue, &gd.loc);
+    assert_eq!(view.map, "#2e3f99", "the view writes it as hex");
+    assert_eq!(view.label.as_deref(), Some("UNE Blue"));
 
     let continental = gd
         .planet_classes

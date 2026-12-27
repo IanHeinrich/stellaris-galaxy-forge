@@ -13,6 +13,7 @@ import { useQuestionStore } from "../../store/questionStore";
 import { useScriptEditorStore } from "../../store/scriptEditorStore";
 import { useSavedSystemsStore } from "../../store/pickers/savedSystemsStore";
 import { useSaveSystemStore } from "../../store/pickers/saveSystemStore";
+import { useEmpireLookStore } from "../../store/pickers/empireLookStore";
 import { usePlanetLookStore } from "../../store/pickers/planetLookStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useStarPickerStore } from "../../store/pickers/starPickerStore";
@@ -26,8 +27,10 @@ import { OpenScenarioDialog } from "../file/OpenScenarioDialog";
 import { InitializerBrowser } from "../initializers/Browser";
 import { RenameSystemDialog } from "../savedSystems/RenameSystemDialog";
 import { SaveSystemDialog } from "../savedSystems/SaveSystemDialog";
+import { PICKER_WINDOWS } from "../inspector/entity/picker/pickerWindows";
 import { StarBuilder } from "../starBuilder/StarBuilder";
 import { StarPicker } from "../starPicker/StarPicker";
+import { EmpireLookWindow } from "./builders/EmpireLookWindow";
 import { LookWindow } from "./builders/LookWindow";
 import { AddAmbientObjectDialog } from "./AddAmbientObjectDialog";
 import { AddMegastructureDialog } from "./AddMegastructureDialog";
@@ -154,6 +157,11 @@ export const OVERLAYS: readonly Overlay[] = [
     close: () => usePlanetLookStore.getState().close(),
   },
   {
+    Shown: EmpireLookWindow,
+    useOpen: () => useEmpireLookStore((s) => s.country),
+    close: () => useEmpireLookStore.getState().close(),
+  },
+  {
     Shown: AddSystemWindow,
     useOpen: () => useAddSystemStore((s) => s.point),
     close: () => useAddSystemStore.getState().close(),
@@ -178,6 +186,7 @@ export const OVERLAYS: readonly Overlay[] = [
     useOpen: () => useStarPickerStore((s) => s.picking),
     close: () => useStarPickerStore.getState().close(),
   },
+  ...PICKER_WINDOWS,
   {
     Shown: EditorChooser,
     useOpen: () => useScriptEditorStore((s) => s.chooser),

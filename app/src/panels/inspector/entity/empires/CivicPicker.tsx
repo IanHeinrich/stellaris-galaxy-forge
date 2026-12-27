@@ -9,42 +9,40 @@ import {
 import { t } from "../../../../lib/i18n";
 import { useCivicPickerStore } from "../../../../store/empires/civicPickerStore";
 import type { GovernmentTarget } from "../../../../store/empires/governmentPicker";
-import { useTextMemo } from "../../../../store/app/languageStore";
+import { useT, useTextMemo } from "../../../../store/app/languageStore";
+import { useCountryName } from "../../../../store/browserRows";
 import { Icon } from "../../../parts";
 import { civicCard } from "./civicCard";
+import { addButton } from "../picker/pickerItem";
 import type { PickerItem } from "../picker/PickerMenu";
 import type { PickerKind } from "../picker/EntityPicker";
 
-/**
- * A civic's row: under its name what it needs, else that no reform can add it. The card has all
- * of that and what the civic does.
- */
-function civicItem({ def, label, reasons }: CivicPickRow): PickerItem {
-  const add = t("entity.picker.add_named", { name: label });
+/** A civic's row: what it does, and what it needs, else that no reform can add it. */
+function civicItem({ def, label, reasons, brief, held }: CivicPickRow): PickerItem {
   const locked = def.locked ? [t("entity.civic_picker.locked")] : [];
-  const line = reasons.length > 0 ? reasons.join(" · ") : locked[0];
-  const start = def.start_effects ? [t("entity.civics.start_effects")] : [];
-  const notes = [...reasons, ...locked, ...start];
+  const line = brief.length > 0 ? brief.join(" · ") : locked[0];
   return {
     ...civicCard(def),
     key: def.key,
-    note: notes.length === 0 ? undefined : notes.join("\n"),
+    unsure: true,
+    warn: [...reasons, ...locked],
+    note: def.start_effects ? t("entity.civics.start_effects") : undefined,
     description: def.description,
-    line: line !== undefined && <span className="dp-line">{line}</span>,
+    tags: line === undefined ? [] : [line],
     art: <Icon keys={def.icon === null ? [] : [def.icon]} lazy />,
-    buttons: [{ text: t("entity.picker.add"), label: add, title: add }],
+    buttons: [addButton(label, { held: held ? t("entity.civic_picker.has_it") : null })],
   };
 }
 
 /** The Add civic picker: the civics that fit the empire, then the rest with what they need. */
-export const CIVIC_PICKER: PickerKind<
-  CivicPickRow,
-  CivicChip,
-  CivicView,
-  undefined,
-  GovernmentTarget
-> = {
+export const CIVIC_PICKER: PickerKind<CivicPickRow, CivicChip, CivicView, GovernmentTarget> = {
   store: useCivicPickerStore,
+  window: "stay",
+  useTitle({ country }) {
+    const t = useT();
+    const empire = useCountryName(country) ?? `#${country}`;
+    return t("entity.civic_picker.title", { name: empire });
+  },
   words: {
     name: "entity.civic_picker.name",
     searchName: "entity.civic_picker.search_name",
@@ -60,8 +58,6 @@ export const CIVIC_PICKER: PickerKind<
   },
   chips: CIVIC_CHIPS,
   idPrefix: (target) => `civic-pick-${target.key}`,
-  useIsOpen: (target) => useCivicPickerStore((s) => s.target?.key === target.key),
-  open: (target) => useCivicPickerStore.getState().open(target),
   useRows: (choices, target) =>
     useTextMemo(
       () =>

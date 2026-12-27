@@ -67,8 +67,8 @@ function Browsing({ at }: { at: Pt }) {
   // What is saved holds nothing random.
   const shuffles = entry !== null && entry.kind !== "saved" && (varies || failed !== null);
   const spot = `${at.x.toFixed(2)}, ${at.y.toFixed(2)}`;
-  const choose = (repeat = false) => {
-    if (canPlace && !repeat) void place();
+  const choose = () => {
+    if (canPlace) void place();
   };
 
   return (
@@ -134,7 +134,7 @@ function Browsing({ at }: { at: Pt }) {
       }
       highlighted={lit}
       onHighlight={highlight}
-      onChoose={(_keepOpen, repeat) => choose(repeat)}
+      onChoose={choose}
       onPin={togglePin}
       detail={<AddDetail entry={entry} at={at} how={how} keys={keys} refused={refused} />}
       foot={

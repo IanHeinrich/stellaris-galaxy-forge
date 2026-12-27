@@ -1,7 +1,12 @@
 import type { GovernmentView } from "../../generated/GovernmentView";
 import type { PickRow, PickTarget } from "../../lib/details/picker";
 import { t, type MessageKey } from "../../lib/i18n/index";
-import { pickerSlice, stillOn, type PickerState } from "../pickers/pickerSlice";
+import {
+  pickerSlice,
+  stillOn,
+  type PickerState,
+  type RegistrySource,
+} from "../pickers/pickerSlice";
 
 /** The empire page a picked ethic or civic goes to. */
 export interface GovernmentTarget extends PickTarget {
@@ -21,26 +26,24 @@ export interface GovernmentPickerState<
 }
 
 /**
- * The state and actions of a picker over the definitions `defs` gives. `addTo` sends the add and answers whether it was made; `added` is what is said then.
+ * The state and actions of a picker over the definitions of `registry`. `addTo` sends the add and
+ * answers whether it was made; `added` is what is said then.
  */
 export function governmentPicker<C extends string, T, Row extends PickRow>(
   set: (partial: Partial<GovernmentPickerState<C, T, Row>>) => void,
   get: () => GovernmentPickerState<C, T, Row>,
-  defs: () => Iterable<T>,
+  registry: RegistrySource<T>["registry"],
   addTo: (country: number, row: Row) => Promise<boolean>,
   added: MessageKey,
 ): GovernmentPickerState<C, T, Row> {
   return {
-    ...pickerSlice<C, T, GovernmentTarget>(set, get, {
-      keyOf: () => "",
-      read: () => Promise.resolve([...defs()]),
-    }),
+    ...pickerSlice<C, T, GovernmentTarget>(set, get, { registry }),
 
     async add(row) {
       const target = get().target;
       if (target === null) return;
       if ((await addTo(target.country, row)) && stillOn(get(), target)) {
-        get().say(t(added, { name: row.label }));
+        get().say(t(added, { name: row.label }), row.label);
       }
     },
   };

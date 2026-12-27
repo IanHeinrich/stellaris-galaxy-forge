@@ -26,8 +26,9 @@ folder, and `overlays/usePlacedBeside.ts` places a menu, a submenu or a card in 
 opened it. `browseDialog/WindowFrame` is the frame of
 every large window over the map: it alone says where one sits and what the keyboard does in it.
 `BrowseDialog` there is the browser, with a search, groups, a list and a detail pane, `KindBrowser` that
-browser for any `PickerKind`, `BuilderDialog` the builder, with its choices on the left and the
-result on the right (`overlays/builders/` holds those that aren't a folder of their own), and `WindowFoot` the foot of a window that does one thing. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
+browser for any `PickerKind` with a `window`, `BuilderDialog` the builder, with its choices on the left
+and the result on the right (`overlays/builders/` holds those that aren't a folder of their own), and
+`WindowFoot` the foot of a window that does one thing. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
 `gridStep`) and `scrollParents.ts` the walk up to the boxes that scroll.
 `inspector/HoverCard.tsx` is the Inspector's hover card and
 `inspector/useHoverCard.ts` its wiring.
@@ -91,8 +92,13 @@ moves cut planets, and so changes the system a planet page's System field shows.
 
 - A planet's look is another. Its Look row says what is set, and Edit look opens a builder window
   over the map, because a model and a landscape are chosen by eye. Save changes writes it as one edit.
+- So is an empire's name, flag and colours, from the button under the flag on its page.
 
-`overlays/builders/` holds that window. `LookPanes` (the model and landscape tiles, with the line that
+`overlays/builders/` holds both windows. What they share is `TilePane` (a search over a `TileList`),
+`Picture` (the large picture, which keeps the last one up until the next lands), `useRested` and
+`chosen`, which drops from a draft what is as it was.
+
+For a planet, `LookPanes` (the model and landscape tiles, with the line that
 only the look changes) and `LookResult` (the large pictures and the ring) take a `LookPlanet` and a
 `PlanetLook` and give back the part that was chosen. They send no edit, so a window for a planet that
 isn't there yet can show them too. `LookField` is the page's row, which opens `LookWindow` through
@@ -100,6 +106,11 @@ isn't there yet can show them too. `LookField` is the page's row, which opens `L
 so an edit made meanwhile shows in it and Save changes doesn't take that edit back. It closes when
 the planet or the document goes. Its pictures come from `planetLook` in `map/system/look.ts`, the
 rule the system view draws by. A star's page still has a Landscape field.
+
+For an empire, `EmpireLookWindow` opens through `empireLookStore`. `lib/empires/empireLook.ts` says
+what a draft makes of the empire and which edit saves it. The borders beside the flag are the galaxy
+map's own layers over the made-up galaxy in `map/still/borderSample.ts`, so the window sets no
+border width, strength or colour of its own.
 
 ## Entity pages
 
@@ -170,7 +181,12 @@ initializer and delete. Each section takes the same
 `PlanetSectionProps`, and leaves itself out where it has nothing to show.
 `planetOffers` says which edits the page offers. The deposit, modifier, anomaly
 and dig site pickers are each a `PickerKind` (its store, its words and its
-chips) given to one `EntityPicker`.
+chips) given to one `EntityPicker`, which draws the button. A kind with a
+`window` lists in a large window over the map, which stays open for more adds
+or takes one choice. `picker/pickerWindows.tsx` lists those windows for
+`overlays/overlayList.ts`, and a new kind goes there too. A kind without one,
+such as ethics and resources, lists in a `PickerMenu` in place of its button.
+Every row's button is made by `addButton` in `picker/pickerItem.ts`.
 
 The sections are in folders of `bodies/`: `deposits/`, `modifiers/`, `sites/`
 (anomaly and dig site), `class/` (class, size, look and star), `orbit/` (orbit,

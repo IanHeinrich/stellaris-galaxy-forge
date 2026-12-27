@@ -171,10 +171,6 @@
   "edits.flag_picker.mod_any": "Any",
   "edits.flag_picker.chip_all": "All",
   "edits.flag_picker.base_game": "base game",
-  "edits.flag_picker.shown_line": {
-    "one": "Showing {shown} of {n} flag. Search to find the rest.",
-    "other": "Showing {shown} of {n} flags. Search to find the rest."
-  },
   "edits.flag_picker.checking": "Checking the name…",
   "edits.flag_picker.has_it": "Has it",
   "edits.flag_picker.has_it_title": "It has this flag already",
@@ -200,6 +196,9 @@
   "edits.flag_card.blocks": "Blocks",
   "edits.flag_card.weights": "Weights",
   "edits.flag_card.set_by": "Set by",
+  "edits.flag_card.on": "On",
+  "edits.flag_card.on_none": "no system in this galaxy",
+  "edits.flag_card.from": "From",
   "edits.flag_card.effect_line": "{what}: {names}",
   "edits.ambient.add_here": "Add ambient object here…",
   "edits.ambient.needs_game_data": "Load game data to add an ambient object.",
@@ -384,7 +383,8 @@
   "edits.flags.palette_stellaris": "Palette: Stellaris",
   "edits.flags.palette_mod": "Palette: {source}",
   "edits.flags.palette_needs_mod": "The save needs this mod to show these colours.",
-  "edits.flags.from_mods": "From mods",
+  "edits.flags.category": "{name} ({count})",
+  "edits.flags.category_from_mod": "{name} ({count}), from {mod}",
   "edits.issues.duplicate_name": "Another file in the mod lists the same name \"{name}\": {file}. The game shows one size per name.",
   "edits.issues.reserved_spawns": "Reserved seats need the Reserved Spawns submod, which is not enabled. Subscribe to it and enable it in your playset, or these seats spawn at random.",
   "edits.issues.galaxy_size": {

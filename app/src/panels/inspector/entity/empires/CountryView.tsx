@@ -20,7 +20,7 @@ import { FoldBlock } from "../../FoldBlock";
 import { PageHead } from "../../PageHead";
 import { Dotted, LinkRow, Properties, PropertyRow } from "../../parts";
 import { EntityView } from "../EntityView";
-import { EditLook, LookFields } from "./EmpireLook";
+import { EditLook } from "./EmpireLook";
 import { GovernmentBlock } from "./GovernmentBlock";
 import { LeadersBlock } from "../leaders/LeadersBlock";
 import { MapKnowledgeBlock } from "./MapKnowledgeBlock";
@@ -135,12 +135,11 @@ function EmpireOverview({ country }: { country: CountryNode }) {
               style={{ background: color }}
             />
           ),
-          foot: <EditLook />,
+          foot: <EditLook country={country.id} />,
         }}
         name={entityName("country", country)}
         sub={<Facts country={country} />}
       />
-      <LookFields country={country} />
       <PreFtlBlock country={country} />
       <StoredResourcesBlock key={country.id} country={country.id} />
       <LeadersBlock key={`leaders:${country.id}`} country={country.id} />
@@ -149,6 +148,7 @@ function EmpireOverview({ country }: { country: CountryNode }) {
       <PrecursorBlock country={country} />
       <FlagsBlock
         holder={{ kind: "country", country: country.id }}
+        name={entityName("country", country)}
         flags={country.flags}
         system={null}
         section="country.flags"

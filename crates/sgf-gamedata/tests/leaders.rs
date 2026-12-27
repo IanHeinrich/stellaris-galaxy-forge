@@ -268,6 +268,7 @@ fn traits_are_read_through_their_scripts_with_names_and_descriptions_from_the_lo
         kind: LeaderTraitKind::Veteran,
         tier: None,
         replaces: Vec::new(),
+        family: "leader_trait_wrecker".to_owned(),
         opposites: Vec::new(),
         dlcs: Vec::new(),
         effects: Vec::new(),
@@ -280,6 +281,7 @@ fn traits_are_read_through_their_scripts_with_names_and_descriptions_from_the_lo
     let bare = |key: &str, name: &str, kind, classes: &[&str], icon: bool| LeaderTraitView {
         key: key.to_owned(),
         name: name.to_owned(),
+        family: key.to_owned(),
         description: None,
         classes: classes.iter().map(|&class| class.to_owned()).collect(),
         kind,

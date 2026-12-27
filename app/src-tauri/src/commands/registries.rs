@@ -105,7 +105,11 @@ pub fn get_precursors(game_data: State<'_, GameDataState>) -> Vec<PrecursorView>
 #[tauri::command(async)]
 pub fn get_map_colors(game_data: State<'_, GameDataState>) -> Vec<MapColor> {
     listed(&game_data, |gd| {
-        gd.colors.entries.iter().map(MapColor::from).collect()
+        gd.colors
+            .entries
+            .iter()
+            .map(|c| MapColor::new(c, &gd.loc))
+            .collect()
     })
 }
 

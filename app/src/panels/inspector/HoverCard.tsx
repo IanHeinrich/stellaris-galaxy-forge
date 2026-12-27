@@ -32,7 +32,9 @@ export interface CardItem {
   /** What it gives, a line each; empty for nothing. */
   effects: readonly string[];
   /** What kind of thing it is, under its name. */
-  category?: string;
+  category?: ReactNode;
+  /** What stands in its way or goes with it, a line each: what it needs, or why it can't be added. */
+  warn?: readonly string[];
   /** A line under its effects, such as how long it lasts. */
   note?: string;
   /**
@@ -56,8 +58,8 @@ export function EffectSummary({ effects }: { effects: readonly string[] }) {
 }
 
 /**
- * What the card says of a row: its name, its category, its sections, every effect, its note, then its
- * description where it has a place for one. `children` go under the category.
+ * What the card says of a row: its name, its category, its sections, every effect, what stands in its
+ * way, its note, then its description where it has a place for one. `children` go under the category.
  */
 export function HoverCardBody({
   item,
@@ -101,6 +103,9 @@ export function HoverCardBody({
             <li key={i}>{effect}</li>
           ))}
         </ul>
+      )}
+      {item.warn !== undefined && item.warn.length > 0 && (
+        <span className="dp-card-warn">{item.warn.join("\n")}</span>
       )}
       {item.note !== undefined && <span className="dp-card-note muted">{item.note}</span>}
       {item.description !== undefined && (

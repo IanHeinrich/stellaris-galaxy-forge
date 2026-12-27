@@ -103,7 +103,8 @@ the window is drawn from which slice.
   the `*PickerStore.ts` files, each in the folder of what it picks, and
   `empires/governmentPicker.ts` for the ethic and civic ones.
   `pickers/heldRead.ts` keeps one answer for the ask last made, as an open
-  picker does.
+  picker does. A picker over a registry read with the game data gives
+  `pickerSlice` the registry, and lists it again when it lands.
 - `pickers/browseSlice.ts` is what every large browse dialog keeps, for
   `pickers/initializerBrowserStore.ts`, `pickers/addSystemStore.ts` and
   `pickers/starPickerStore.ts`. `pickers/starBuilderStore.ts` keeps the stars of

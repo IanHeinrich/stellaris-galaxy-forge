@@ -1,8 +1,9 @@
 /**
  * The anomaly picker on a planet's page: one row per category the game data offers, the chips
- * that narrow the rows to a level, and the search by name.
+ * that narrow the rows to a level, and the search by name and description.
  */
 import type { AnomalyChoice } from "../../generated/AnomalyChoice";
+import { plainGameText } from "../gameText";
 import { t } from "../i18n";
 import {
   byLabel,
@@ -30,12 +31,12 @@ export interface AnomalyPickRow {
   choice: AnomalyChoice;
   key: string;
   label: string;
-  /** "Level 3"; empty for a category without one. */
-  effects: string[];
+  /** "Level 3"; `null` for a category without one. */
+  level: string | null;
   description: string | null;
   /** Its spawn chance is above zero for the planet. */
   usual: boolean;
-  /** What the search matches, lower case: name and key. */
+  /** What the search matches, lower case: name, description and key. */
   search: string;
 }
 
@@ -45,11 +46,11 @@ export function anomalyPickRows(choices: readonly AnomalyChoice[]): AnomalyPickR
     choice,
     key: choice.key,
     label: choice.name || choice.key,
-    effects:
-      choice.level === null ? [] : [t("details.anomaly.level", { level: String(choice.level) })],
+    level:
+      choice.level === null ? null : t("details.anomaly.level", { level: String(choice.level) }),
     description: choice.description,
     usual: choice.usual,
-    search: searchText([choice.name, choice.key]),
+    search: searchText([choice.name, plainGameText(choice.description ?? ""), choice.key]),
   }));
   return byLabel(rows);
 }

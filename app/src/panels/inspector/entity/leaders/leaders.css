@@ -91,13 +91,7 @@
   gap: 6px;
 }
 
-.pl-mod-icon .leader-pick-face img {
-  height: 35px;
-  object-fit: cover;
-}
-
-.leader-pick-lines {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+/* A portrait is taller than the class's icon that stands in for one. */
+.dp-art .leader-pick-face img {
+  height: 42px;
 }

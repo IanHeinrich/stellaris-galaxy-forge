@@ -31,7 +31,10 @@ export function classWords(key: string, classes: ReadonlyMap<string, LeaderClass
   return classes.get(key)?.name ?? readableKey(key);
 }
 
-export function leaderClassName(leader: LeaderView, { classes }: LeaderData): string {
+export function leaderClassName(
+  leader: Pick<LeaderView, "class">,
+  { classes }: Pick<LeaderData, "classes">,
+): string {
   return classWords(leader.class, classes);
 }
 
@@ -45,7 +48,10 @@ export function leaderRank(
 }
 
 /** A leader's class with their rank, as "Renowned Scientist", or their class alone. */
-export function rankedClass(leader: LeaderView, data: LeaderData): string {
+export function rankedClass(
+  leader: Pick<LeaderView, "class" | "tier">,
+  data: Pick<LeaderData, "classes" | "tiers">,
+): string {
   const name = leaderClassName(leader, data);
   const rank = leaderRank(leader, data);
   return rank === null ? name : t("entity.leader.ranked_class", { rank: rank.rank, class: name });

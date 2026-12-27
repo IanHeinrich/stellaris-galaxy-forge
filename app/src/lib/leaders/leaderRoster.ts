@@ -1,6 +1,7 @@
 /** Leaders coming and going: the rows of the picker that hires or adds one, and dismissing one. */
 import type { EmpireKind } from "../../generated/EmpireKind";
 import type { LeaderClassView } from "../../generated/LeaderClassView";
+import type { LeaderTierView } from "../../generated/LeaderTierView";
 import type { LeaderTraitView } from "../../generated/LeaderTraitView";
 import type { LeaderView } from "../../generated/LeaderView";
 import type { NewParagon } from "../../generated/NewParagon";
@@ -13,12 +14,20 @@ import {
   messageChip,
   searchText,
   type ChipItem,
+  type ChipMenu,
   type PickerSection,
   type PickRow,
 } from "../details/picker";
 import type { Asking } from "../asking";
 import { t, type MessageKey } from "../i18n";
-import { classWords, ENVOY, leaderRole, leaderStanding, type LeaderData } from "./leaders";
+import {
+  ENVOY,
+  leaderRank,
+  leaderRole,
+  leaderStanding,
+  rankedClass,
+  type LeaderData,
+} from "./leaders";
 import { traitWords } from "./leaderTraits";
 import { leaderName } from "../names";
 
@@ -82,7 +91,11 @@ export type LeaderPickRow = PickRow & {
   pick: LeaderPick;
   /** The class's key, which the chips narrow by. */
   class: string;
-  /** What stands under its name: a candidate's or a paragon's class, level and age. */
+  /** A candidate's or a paragon's rank above a new leader's; `null` for none. */
+  rank: LeaderTierView | null;
+  /** What stands under its name: a candidate's or a paragon's class, after any rank. */
+  role: string;
+  /** Their level and age, where the row knows them. */
   standing: string;
   /** The keys of the traits a candidate or a paragon has. */
   traits: readonly string[];
@@ -97,21 +110,37 @@ const GROUPS: Readonly<Record<LeaderPick["kind"], MessageKey>> = {
   paragon: "entity.leader_picker.paragons",
 };
 
-type LeaderClasses = ReadonlyMap<string, LeaderClassView>;
+/** What the rows read of the game's classes and ranks. */
+type LeaderKinds = Pick<LeaderData, "classes" | "tiers">;
 type LeaderTraits = ReadonlyMap<string, LeaderTraitView>;
 
 /** What a row says of a leader. */
-type LeaderWords = Pick<LeaderPickRow, "standing" | "traits">;
+type LeaderWords = Pick<LeaderPickRow, "rank" | "role" | "standing" | "traits">;
 
-function leaderStandingWords(
-  leader: Pick<LeaderView, "class" | "level" | "age"> & { traits?: readonly string[] },
-  classes: LeaderClasses,
-  standing = leaderStanding(leader),
+function leaderWords(
+  leader: Pick<LeaderView, "class" | "tier"> & { traits?: readonly string[] },
+  kinds: LeaderKinds,
+  standing: string,
 ): LeaderWords {
   return {
-    standing: `${classWords(leader.class, classes)} · ${standing}`,
+    rank: leaderRank(leader, kinds),
+    role: rankedClass(leader, kinds),
+    standing,
     traits: leader.traits ?? [],
   };
+}
+
+/** What a search finds the row of `label` by: also its rank's names, and that it is a paragon's. */
+function rowSearch(label: string, words: LeaderWords, traits: LeaderTraits, paragon = false) {
+  const { rank, role, standing } = words;
+  return searchText([
+    label,
+    role,
+    standing,
+    ...(rank === null ? [] : [rank.name]),
+    ...(paragon ? [t("entity.leader_picker.paragons")] : []),
+    ...traitNames(words.traits, traits),
+  ]);
 }
 
 /** The names of a row's traits, which it shows as icons and the search matches. */
@@ -223,17 +252,17 @@ function paragonPick({ state, version }: ParagonChoice, place: ParagonPlace): Pa
 }
 
 /** What the script or the save says of the leader `choice` is. */
-function paragonWords({ state, version }: ParagonChoice, classes: LeaderClasses): LeaderWords {
-  if (state.kind === "alive") return leaderStandingWords(state.leader, classes);
-  const { offer } = version;
-  if (offer.kind !== "add") {
-    return { standing: classWords(version.class, classes), traits: [] };
+function paragonWords({ state, version }: ParagonChoice, kinds: LeaderKinds): LeaderWords {
+  if (state.kind === "alive") {
+    return leaderWords(state.leader, kinds, leaderStanding(state.leader));
   }
+  const { offer } = version;
+  if (offer.kind !== "add") return leaderWords(version, kinds, "");
   const { paragon } = offer;
   const standing = paragon.hide_age
     ? t("entity.leaders.level", { level: String(paragon.level) })
     : leaderStanding(paragon);
-  return leaderStandingWords(paragon, classes, standing);
+  return leaderWords(paragon, kinds, standing);
 }
 
 /**
@@ -243,12 +272,12 @@ function paragonWords({ state, version }: ParagonChoice, classes: LeaderClasses)
 export function paragonPickRows(
   choices: readonly ParagonChoice[],
   place: ParagonPlace,
-  classes: LeaderClasses,
+  kinds: LeaderKinds,
   traits: LeaderTraits,
 ): LeaderPickRow[] {
   const rows = choices.map((choice) => {
     const pick: ParagonPick = { kind: "paragon", choice, ...paragonPick(choice, place) };
-    const words = paragonWords(choice, classes);
+    const words = paragonWords(choice, kinds);
     return {
       pick,
       class: choice.state.kind === "alive" ? choice.state.leader.class : choice.version.class,
@@ -256,7 +285,7 @@ export function paragonPickRows(
       usual: true,
       empire: place.empire,
       ...words,
-      search: searchText([choice.name, words.standing, ...traitNames(words.traits, traits)]),
+      search: rowSearch(choice.name, words, traits, true),
     };
   });
   return byLabel(rows).sort(
@@ -268,12 +297,12 @@ export function paragonPickRows(
 export function leaderPickRows(
   candidates: readonly LeaderView[],
   empire: EmpireKind | null,
-  classes: LeaderClasses,
+  kinds: LeaderKinds,
   traits: LeaderTraits,
 ): LeaderPickRow[] {
   const hires = candidates.map((leader): LeaderPickRow => {
     const label = leaderName(leader);
-    const words = leaderStandingWords(leader, classes);
+    const words = leaderWords(leader, kinds, leaderStanding(leader));
     return {
       pick: { kind: "candidate", leader },
       class: leader.class,
@@ -281,15 +310,17 @@ export function leaderPickRows(
       usual: true,
       empire,
       ...words,
-      search: searchText([label, words.standing, ...traitNames(words.traits, traits)]),
+      search: rowSearch(label, words, traits),
     };
   });
-  const hireable = [...classes.values()].filter(({ key }) => key !== ENVOY);
+  const hireable = [...kinds.classes.values()].filter(({ key }) => key !== ENVOY);
   const added = hireable.map((view): LeaderPickRow => ({
     pick: { kind: "new", view },
     class: view.key,
     label: view.name,
     usual: true,
+    rank: null,
+    role: "",
     standing: "",
     traits: [],
     empire,
@@ -298,24 +329,41 @@ export function leaderPickRows(
   return [...byLabel(added), ...hires];
 }
 
-/** The chip that leaves the paragons, which no leader class is called. */
+/** The chip that leaves the paragons and anyone of their ranks, which no leader class is called. */
 const PARAGON_CHIP = "Paragons";
+const PARAGONS: ChipMenu<string> = {
+  label: "entity.leader_picker.paragons",
+  any: messageChip("All", "details.picker.chip_all"),
+};
 
-/** A chip for every leader, one for each class a new leader can be of, and one for any paragons. */
+/** The chip of one rank, by its key. */
+const rankChip = (key: string) => `rank:${key}`;
+
+const isParagon = ({ pick, rank }: LeaderPickRow) => pick.kind === "paragon" || rank !== null;
+
+/**
+ * A chip for every leader and one for each class a new leader can be of, then, where there are any
+ * paragons, one for them all and one for each rank among them, the highest first.
+ */
 export function leaderPickChips(rows: readonly LeaderPickRow[]): ChipItem<string>[] {
   const classes = rows.flatMap(({ pick }) => (pick.kind === "new" ? [pick.view] : []));
+  const ranks = new Map(rows.flatMap(({ rank }) => (rank === null ? [] : [[rank.key, rank]])));
   return [
     messageChip("All", "details.picker.chip_all"),
     ...classes.map(({ key, name }) => ({ chip: key, text: name })),
-    ...(rows.some(({ pick }) => pick.kind === "paragon")
-      ? [messageChip(PARAGON_CHIP, "entity.leader_picker.paragons")]
+    ...(rows.some(isParagon)
+      ? [messageChip(PARAGON_CHIP, "entity.leader_picker.all_paragons", PARAGONS)]
       : []),
+    ...[...ranks.values()]
+      .sort((a, b) => b.tier - a.tier)
+      .map(({ key, rank }) => ({ chip: rankChip(key), text: rank, menu: PARAGONS })),
   ];
 }
 
 function inChip(row: LeaderPickRow, chip: string): boolean {
   if (chip === "All") return true;
-  return chip === PARAGON_CHIP ? row.pick.kind === "paragon" : row.class === chip;
+  if (chip === PARAGON_CHIP) return isParagon(row);
+  return row.class === chip || (row.rank !== null && chip === rankChip(row.rank.key));
 }
 
 /** The rows `chip` and `query` leave, under their headings. */

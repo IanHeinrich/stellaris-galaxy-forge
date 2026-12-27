@@ -36,6 +36,8 @@ import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
 /** What the flag picker adds to: one holder, or several of one kind, each that lacks the flag. */
 export interface FlagTarget extends PickTarget {
   holders: readonly HeldFlags[];
+  /** What the one holder is called; `null` for several and for the galaxy. */
+  name: string | null;
   level: FlagLevel;
   /** The system whose details a check of an add is staled by; `null` for none. */
   system: number | null;
@@ -148,11 +150,12 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
     versioned,
     (groups: Read<readonly FlagGroupCount[]>) => set({ groups }),
   );
-  const readGroups = async ({ level }: FlagPickTarget): Promise<void> => {
-    await groupReads.read(level);
+  /** Reads the groups of `target`'s level; with `keep`, those held stay until the new ones land. */
+  const readGroups = async ({ level }: FlagPickTarget, keep = false): Promise<void> => {
+    await groupReads.read(level, keep);
     const { target, groups } = get();
     if (target?.level === level && groups.kind === "ready") {
-      await groupings.read({ level, groups: groups.value });
+      await groupings.read({ level, groups: groups.value }, keep);
     }
   };
   return {
@@ -198,8 +201,18 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
                 name: row.name,
                 holders: msg(HOLDER_COUNTS[lacking[0].kind], { n: lacking.length }),
               });
-        get().say(added);
+        get().say(added, row.name);
       }
+    },
+
+    noteGameData() {
+      const { target } = get();
+      if (target === null) {
+        groupReads.clear();
+        groupings.clear();
+      }
+      slice.noteGameData();
+      if (get().target !== null) void readGroups(get().target!, true);
     },
 
     close() {
