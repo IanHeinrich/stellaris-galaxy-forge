@@ -2,7 +2,6 @@ import type { ComponentProps, ReactElement } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
-vi.mock("../browseDialog/useBeside", () => ({ useBeside: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 vi.mock("react", async () => ({
   ...(await (await import("../../test/hookHost")).hostedReact()),

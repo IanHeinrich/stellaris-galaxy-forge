@@ -87,6 +87,35 @@ impl DetailsProjection {
         details
     }
 
+    /// Project only `systems`, which an op added with the bodies `planets`, as [`Self::build`]
+    /// projects every system. What the countries are is taken from `before`, the details the
+    /// document had before the op, and read from `doc` without them.
+    pub(crate) fn of_added(
+        doc: &Document,
+        graph: &GalaxyGraph,
+        stars: Arc<StarClasses>,
+        before: Option<&Self>,
+        systems: &[u32],
+        planets: &HashSet<u32>,
+    ) -> Result<Self, ProjectionError> {
+        let mut skipped = Skipped::default();
+        let countries = match before {
+            Some(before) => before.countries.clone(),
+            None => extract::countries(&read::countries(doc, &mut skipped)),
+        };
+        let mut details = Self {
+            by_system: HashMap::new(),
+            overlaps: HashMap::new(),
+            stars,
+            countries,
+            skipped,
+        };
+        let mut statements = planet_statements(doc)?;
+        statements.retain(|(id, _)| planets.contains(id));
+        details.read(doc, graph, systems.iter().copied(), statements);
+        Ok(details)
+    }
+
     /// Read `systems` whole, `planets` being the statements of at least their bodies in file
     /// order.
     fn read(

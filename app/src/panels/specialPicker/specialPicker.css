@@ -1,42 +1,4 @@
-/* The Special picker's rows, detail pane and actions, inside the browse dialog, and the pin and notes the other pickers share. */
-.sp-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 22px;
-  align-items: center;
-  column-gap: 8px;
-  padding: 3px 10px;
-}
-
-.sp-label {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.sp-marks {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.sp-dlc {
-  padding: 0 4px;
-  font-size: var(--text-fine);
-  line-height: 14px;
-  color: var(--fg-muted);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-}
-
-.sp-lock,
-.sp-count {
-  color: var(--fg-muted);
-}
-
-.sp-count {
-  font-size: var(--text-fine);
-  white-space: nowrap;
-}
-
+/* The pin at the end of a row and the notes on a pick, which the large browsers share. */
 .pin-star {
   padding: 0;
   opacity: 0.45;
@@ -58,27 +20,6 @@
   font-size: var(--text-note);
 }
 
-.sp-summary {
-  white-space: nowrap;
-}
-
-.sp-hints {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--text-small);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pin-button,
-.sp-shuffle,
-.sp-place {
+.pin-button {
   flex: none;
-}
-
-.sp-diagram {
-  display: flex;
-  justify-content: center;
-  padding: 4px 0;
 }

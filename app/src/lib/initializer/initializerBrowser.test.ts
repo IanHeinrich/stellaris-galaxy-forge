@@ -163,9 +163,9 @@ describe("notedRecent", () => {
 });
 
 describe("newSystemRows", () => {
-  it("offers the default alone, naming random when there is none", () => {
+  it("offers the default alone, a random system when there is none", () => {
     expect(newSystemRows(null, null)).toEqual([
-      { label: "New system", key: null, detail: "random" },
+      { label: "Random system", key: null, detail: "Picked when the game starts" },
     ]);
     expect(newSystemRows("sol_system", null)).toEqual([
       { label: "New system", key: "sol_system", detail: "sol_system" },

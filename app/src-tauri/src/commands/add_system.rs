@@ -8,7 +8,8 @@ use sgf_gamedata::generate::multi_star::{self, Arrangement, StarType};
 use sgf_gamedata::generate::picks::StarClassPick;
 use sgf_gamedata::generate::summary::{self, AddSystemPicks, ClusterPick, SpecialPick};
 use sgf_gamedata::generate::{
-    self, BuiltSystem, ClusterRoll, ForSaveError, Pick, SystemAsk, SystemPick,
+    self, BuiltSystem, ClusterRoll, ForSaveError, Pick, PlacedSystem, Placing, SystemAsk,
+    SystemPick,
 };
 use tauri::{AppHandle, Runtime, State};
 
@@ -24,7 +25,8 @@ const NONE_ADDED: &str = "errors.app.none_added";
 const NO_BUILT: &str = "errors.app.no_built";
 
 /// Roll a system at (`x`, `y`) from `seed` as `pick` asks, named from the save's pool of unused
-/// star names, and add it to the open save as one `AddSystemFromSpec`.
+/// star names, and add it to the open save in one step, joined by a lane to each of `links`,
+/// systems the save holds. An id naming no system refuses the add with nothing applied.
 #[tauri::command]
 pub async fn add_random_system<R: Runtime>(
     app: AppHandle<R>,
@@ -32,6 +34,7 @@ pub async fn add_random_system<R: Runtime>(
     x: f64,
     y: f64,
     pick: SystemPick,
+    links: Vec<u32>,
 ) -> Result<EditResult, SgfError> {
     let gd = game_data(&app, ADD_A_SYSTEM)?;
     with_capable(
@@ -39,11 +42,37 @@ pub async fn add_random_system<R: Runtime>(
         |c| c.added_systems,
         NO_ROLLS,
         move |mut session| {
-            let pick = pick.for_add()?;
-            let spec = generate::for_save(&gd, &session, seed, (x, y), &pick)?;
-            applied(&mut session, Op::AddSystemFromSpec { spec })
+            let placing = Placing::System { pick };
+            let op = placing.op(&gd, &session, seed, (x, y), false, &of_one(links))?;
+            applied(&mut session, op)
         },
     )
+    .await
+}
+
+/// `links` as lanes from the one system an add makes.
+fn of_one(links: Vec<u32>) -> Vec<(usize, u32)> {
+    links.into_iter().map(|system| (0, system)).collect()
+}
+
+/// The systems the Add a system window's choice `placing` adds at (`x`, `y`) from `seed`, a
+/// cluster's home first, as the document shows each once they are added: what
+/// `add_random_system`, `add_special_system` and `add_special_cluster` add from the same
+/// arguments. Nothing is written.
+#[tauri::command]
+pub async fn show_new_systems<R: Runtime>(
+    app: AppHandle<R>,
+    seed: u64,
+    x: f64,
+    y: f64,
+    placing: Placing,
+    extras: bool,
+) -> Result<Vec<PlacedSystem>, SgfError> {
+    let gd = game_data(&app, ADD_A_SYSTEM)?;
+    with_session(app, move |guard| {
+        let session = require(guard.as_ref(), |c| c.bulk_add_systems, NO_SPECIAL)?;
+        Ok(placing.shown(&gd, session, seed, (x, y), extras)?)
+    })
     .await
 }
 
@@ -95,7 +124,9 @@ pub async fn add_special_system<R: Runtime>(
         |c| c.bulk_add_systems,
         NO_SPECIAL,
         move |mut session| {
-            let op = generate::special_op(&gd, &session, seed, (x, y), &layout, extras, &links)?;
+            let pick = SystemPick::Layout { layout };
+            let placing = Placing::System { pick };
+            let op = placing.op(&gd, &session, seed, (x, y), extras, &of_one(links))?;
             applied(&mut session, op)
         },
     )
@@ -146,7 +177,8 @@ pub async fn add_special_cluster<R: Runtime>(
         |c| c.bulk_add_systems,
         NO_SPECIAL,
         move |mut session| {
-            let op = generate::cluster_op(&gd, &session, seed, (x, y), &cluster, extras, &links)?;
+            let placing = Placing::Cluster { cluster };
+            let op = placing.op(&gd, &session, seed, (x, y), extras, &links)?;
             applied(&mut session, op)
         },
     )

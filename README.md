@@ -47,14 +47,15 @@ to continue the same campaign.
   you can reroll it, choose its star, or rename it. The Shape tool adds
   a whole shape of systems at once (see
   [Shapes, brushes and symmetry](#shapes-brushes-and-symmetry)).
-- **Add binary and trinary systems.** In the same menu, "Binary or
-  trinary" adds a random binary or trinary. "Build one…" lets you pick
-  the stars and one of the game's four arrangements.
-- **Add special systems.** "Special…" in the same menu opens a searchable
-  list of the game's unique and special systems, such as Zevox or
-  Federation's End, with their anomalies, dig sites and ruined
-  megastructures. Clusters such as Sol and its neighbours are placed as
-  one edit.
+- **Add binary and trinary systems.** In the same menu, "More systems…"
+  opens a list of every star, with a random binary and a random trinary.
+  "Build a multi-star system…" lets you pick the stars and one of the
+  game's four arrangements.
+- **Add special systems.** "Special systems…" in the same menu lists the
+  game's unique and special systems, such as Zevox or Federation's End,
+  with their anomalies, dig sites and ruined megastructures. You see a
+  picture of each before you place it. Clusters such as Sol and its
+  neighbours are placed as one edit.
 - **Delete systems.** Delete systems you added, one by one or as a
   selection. In a save from Stellaris 4.6 or later, you can also delete
   systems the save already had, one at a time, along with their
@@ -151,8 +152,8 @@ unchanged.
 Systems, hyperlanes and nebulae work the same way as they do when editing
 a save. Scenarios also let you:
 
-- Add systems by right-clicking. "New special system…" opens the same
-  Special list as in a save, clusters included.
+- Add systems by right-clicking. "Special systems…" opens the same list
+  as in a save, clusters included.
 - See in the system view what each system's initializer places and what
   the game can roll for its planets.
 - Choose what each system spawns using the initializer browser. It lists
@@ -282,7 +283,7 @@ keys.
 | Hyperlanes: add, cut, isolate | editable | editable |
 | Lane lengths | editable | not in the file |
 | Systems: add, rename, remove | add, then reroll, rename or delete the ones you added until you reopen the file. On a save from 4.6 or later, delete ones it already had, apart from capitals and empires' starting systems | editable |
-| The game's unique and special systems and clusters | add, with their anomalies, dig sites and ruins | add from the Special list, or set as a system's initializer |
+| The game's unique and special systems and clusters | add, with their anomalies, dig sites and ruins | add from the "Add a system" window, or set as a system's initializer |
 | Binary and trinary systems | add, rolled or built from the stars you choose | from the initializer |
 | System heights | editable | not in the file |
 | Stars: type and size | editable | from the initializer |

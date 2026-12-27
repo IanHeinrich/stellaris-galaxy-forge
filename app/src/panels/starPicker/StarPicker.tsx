@@ -2,16 +2,9 @@ import { useMemo, type ReactNode } from "react";
 import type { StarClassView } from "../../generated/StarClassView";
 import { pickCard } from "../../lib/addSystem";
 import { isOrdinaryStarBody, starTypeRows } from "../../lib/details/starBody";
-import {
-  crisisVariantKeys,
-  isInternalStarClass,
-  starClassNameKeys,
-  starClassRows,
-} from "../../lib/details/starClass";
-import type { Rect } from "../../lib/menuAim";
+import { crisisVariantKeys, isInternalStarClass, starClassRows } from "../../lib/details/starClass";
 import { ready, valueOf } from "../../lib/read";
 import { chosenStars, withTicks } from "../../lib/shapes/starList";
-import type { NewSystems } from "../../lib/specialPicks";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useGeneratorStore } from "../../store/gameData/generatorStore";
 import { useT } from "../../store/app/languageStore";
@@ -21,18 +14,16 @@ import {
   type StarOffer,
   type StarPicking,
 } from "../../store/pickers/starPickerStore";
-import { addRandomSystemAt } from "../../store/editor/systemAddEdits";
 import { useToolStore } from "../../store/toolStore";
 import { BrowseDialog } from "../browseDialog/BrowseDialog";
 import type { TreeGroup } from "../browseDialog/GroupTree";
 import { ReadLine } from "../ReadLine";
 import { BrowseFact } from "../specialPicker/PickNotes";
 import { StarRowIcon } from "../StarIcon";
-import { useAddSystemPreview } from "../useAddSystemPreview";
 import { useNamed } from "../useNamed";
-import { useNewSystemPreview } from "../useNewSystemPreview";
 import { useSingleStarClasses } from "../useSingleStarClasses";
 import { useStarNamedSummary } from "../useStarClassLabel";
+import { useStarNames } from "./useStarNames";
 import "./starPicker.css";
 
 /** One star the picker lists, in the group `groupId` names whatever language `group` is in. */
@@ -48,16 +39,8 @@ interface StarRow {
 /** Star classes as rows, each multiple star named by its bodies, in groups by star count. */
 function useClassRows(keys: readonly string[]): StarRow[] {
   const views = useGameDataStore((s) => s.starClasses);
-  const classes = valueOf(useRegistry("rolledStarClasses"));
   const choices = useMemo(() => keys.flatMap((key) => views.get(key) ?? []), [keys, views]);
-  const named = useNamed(starClassNameKeys(choices));
-  // Two classes of one name are told apart by the generator, as "Class O Star (sc_o)".
-  const names = new Map(classes?.map((c) => [c.key, c.label]));
-  const rows = starClassRows(
-    choices,
-    (key) => names.get(key) ?? named(key),
-    crisisVariantKeys(views.values()),
-  );
+  const rows = starClassRows(choices, useStarNames(choices), crisisVariantKeys(views.values()));
   return rows.map(({ view, label, group, rank }) => ({
     key: view.key,
     label,
@@ -79,8 +62,6 @@ function useTypeRows(keys: readonly string[]): StarRow[] {
 }
 
 const NO_KEYS: readonly string[] = [];
-/** The map's scale where the opener gives none, so the dialog clears only the point. */
-const NO_EXTENT = { x: 0, y: 0 };
 const ROLLED: StarOffer = { kind: "rolled" };
 
 /**
@@ -137,7 +118,6 @@ function StarName({ row }: { row: StarRow }) {
 /** The dialog's frame: the groups, the rows and what the caller puts beside and under them. */
 function StarBrowser({
   title,
-  beside,
   browse,
   renderRow,
   onChoose,
@@ -145,7 +125,6 @@ function StarBrowser({
   foot,
 }: {
   title: string;
-  beside?: Rect;
   browse: ReturnType<typeof useStarBrowse>;
   renderRow: (row: StarRow) => ReactNode;
   onChoose: () => void;
@@ -158,7 +137,6 @@ function StarBrowser({
     <BrowseDialog
       title={title}
       className="star-picker"
-      beside={beside}
       onClose={close}
       searchLabel={t("fields.star_picker.search")}
       query={query}
@@ -225,53 +203,36 @@ function StarDetail({ row }: { row: StarRow | undefined }) {
   );
 }
 
-/** Picks one star: `onPick` takes its key, unless `blocked` says why it can't, and the picker closes. */
+/** Picks one star: `onPick` takes its key, and the picker closes. */
 function OneStar({
   browse,
   title,
-  action,
-  beside,
-  blocked = null,
-  summary,
   onPick,
 }: {
   browse: ReturnType<typeof useStarBrowse>;
   title: string;
-  /** The button that picks the highlighted star. */
-  action: string;
-  beside?: Rect;
-  blocked?: string | null;
-  /** The foot's text in place of the highlighted star's name. */
-  summary?: string;
   onPick: (star: string) => void;
 }) {
+  const t = useT();
   const close = useStarPickerStore((s) => s.close);
   const { offer, row } = browse;
   const choose = () => {
-    if (row === undefined || blocked !== null) return;
+    if (row === undefined) return;
     close();
     onPick(row.key);
   };
   return (
     <StarBrowser
       title={title}
-      beside={beside}
       browse={browse}
       renderRow={(shown) => <StarName row={shown} />}
       onChoose={choose}
       detail={offer.kind === "rolled" ? <StarDetail row={row} /> : undefined}
       foot={
         <>
-          <span className={`star-picker-summary ${blocked === null ? "muted" : "warn"}`}>
-            {blocked ?? summary ?? row?.label}
-          </span>
-          <button
-            type="button"
-            className="primary"
-            disabled={row === undefined || blocked !== null}
-            onClick={choose}
-          >
-            {action}
+          <span className="star-picker-summary muted">{row?.label}</span>
+          <button type="button" className="primary" disabled={row === undefined} onClick={choose}>
+            {t("fields.star_picker.use")}
           </button>
         </>
       }
@@ -333,34 +294,6 @@ function MixStars() {
   );
 }
 
-/** Picks the star of a new system beside the right-clicked point, which the map shows in that star's colour. */
-function AddedStar({ picking }: { picking: Extract<StarPicking, { kind: "add" }> }) {
-  const t = useT();
-  const { at, anchor, perUnit = NO_EXTENT } = picking;
-  const { x, y } = at;
-  const browse = useStarBrowse(ROLLED);
-  const star = browse.row?.key ?? null;
-  const refused = useAddSystemPreview(x, y)?.reason ?? null;
-  const added = useMemo(
-    (): NewSystems => ({ places: [{ x, y, star_class: star, refused }], lanes: [] }),
-    [x, y, star, refused],
-  );
-  const { area } = useNewSystemPreview(added, false, at, anchor, perUnit);
-  return (
-    <OneStar
-      browse={browse}
-      title={t("fields.star_picker.title_add")}
-      action={t("fields.star_picker.place")}
-      beside={area}
-      blocked={refused}
-      summary={t("fields.special_picker.new_system_at", {
-        spot: `${x.toFixed(2)}, ${y.toFixed(2)}`,
-      })}
-      onPick={(picked) => void addRandomSystemAt(x, y, picked)}
-    />
-  );
-}
-
 /** Picks one star of those `picking` offers, for the field or menu that opened the picker. */
 function PickedStar({ picking }: { picking: Extract<StarPicking, { kind: "one" }> }) {
   const t = useT();
@@ -368,7 +301,6 @@ function PickedStar({ picking }: { picking: Extract<StarPicking, { kind: "one" }
     <OneStar
       browse={useStarBrowse(picking.offer)}
       title={t("fields.star_picker.title_one")}
-      action={t("fields.star_picker.use")}
       onPick={picking.onPick}
     />
   );
@@ -382,8 +314,6 @@ export function StarPicker() {
       return null;
     case "mix":
       return <MixStars />;
-    case "add":
-      return <AddedStar picking={picking} />;
     case "one":
       return <PickedStar picking={picking} />;
   }

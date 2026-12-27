@@ -73,14 +73,15 @@ export function initializerTotals(
   return [...totals].sort((a, b) => compareResources(a[0], b[0]));
 }
 
-/** What the menu calls the absent initializer, which leaves the new system to the game. */
-export const RANDOM_DETAIL: MessageKey = "edits.initializers.random";
+/** What the menu calls a new system with no initializer, and the line under it: the game picks one. */
+const RANDOM_SYSTEM: MessageKey = "overlays.menu.random";
+const PICKED_AT_START: MessageKey = "overlays.menu.random_at_start";
 
 export interface NewSystemRow {
   label: string;
   /** The initializer the row spawns the system from, `null` for random. */
   key: string | null;
-  /** The key as the row shows it, on the right. */
+  /** The key, shown on the right, or for random what that means, shown under it. */
   detail: string;
 }
 
@@ -90,11 +91,9 @@ export interface NewSystemRow {
  */
 export function newSystemRows(defaultKey: string | null, lastUsed: string | null): NewSystemRow[] {
   const rows: NewSystemRow[] = [
-    {
-      label: t("edits.initializers.new_system"),
-      key: defaultKey,
-      detail: defaultKey ?? t(RANDOM_DETAIL),
-    },
+    defaultKey === null
+      ? { label: t(RANDOM_SYSTEM), key: null, detail: t(PICKED_AT_START) }
+      : { label: t("edits.initializers.new_system"), key: defaultKey, detail: defaultKey },
   ];
   if (lastUsed !== null && lastUsed !== defaultKey) {
     rows.push({ label: t("edits.initializers.new_system_last"), key: lastUsed, detail: lastUsed });

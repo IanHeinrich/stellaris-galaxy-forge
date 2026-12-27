@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import type { Pt } from "../../lib/geometry/pt";
 import { useGeneratorStore } from "../gameData/generatorStore";
 import { hasGameData, useGameDataStore } from "../gameDataStore";
 
@@ -17,12 +16,7 @@ export type StarPicking =
   /** One star of `offer`, which `onPick` takes by its key. */
   | { kind: "one"; offer: StarOffer; onPick: (key: string) => void }
   /** The stars a shape's mix rolls among. */
-  | { kind: "mix" }
-  /**
-   * A new system at the world point `at`, right-clicked at `anchor` in the map area, where the map
-   * shows `perUnit` pixels to a world unit.
-   */
-  | { kind: "add"; at: Pt; anchor: Pt; perUnit?: Pt };
+  | { kind: "mix" };
 
 /** The star picker More stars… opens, for every field and menu that offers stars. */
 export interface StarPickerState {
@@ -49,7 +43,7 @@ export const useStarPickerStore = create<StarPickerState>((set, get) => ({
   highlighted: null,
   open(picking, highlighted = null) {
     set({ picking, highlighted, query: "", group: null });
-    // An add changes what the galaxy holds. The menu that adds a system has read it by now.
+    // An add changes what the galaxy holds.
     if (picking.kind === "one" && picking.offer.kind === "rolled") {
       useGeneratorStore.getState().refreshPicks();
     }
@@ -59,7 +53,7 @@ export const useStarPickerStore = create<StarPickerState>((set, get) => ({
     const { picking, close } = get();
     if (picking === null) return;
     if (!hasGameData(useGameDataStore.getState())) close();
-    else if (picking.kind === "add" || (picking.kind === "one" && picking.offer.kind === "rolled"))
+    else if (picking.kind === "one" && picking.offer.kind === "rolled")
       useGeneratorStore.getState().refreshPicks();
   },
   setQuery: (query) => set({ query }),

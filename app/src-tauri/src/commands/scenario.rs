@@ -150,15 +150,11 @@ fn details_for(
         .filter_map(|&id| Some((id, session.system(id)?.star_class.clone())))
         .collect();
     drop(guard);
-    let resolver = sgf_gamedata::resolver(gd.as_deref());
     Ok(stars
         .iter()
-        .filter_map(|(id, star)| {
-            let mut resolved = details.resolve(*id, resolver, gd.is_some())?;
-            if let Some(gd) = gd.as_deref() {
-                gd.resolve_save_bodies(&mut resolved, star);
-            }
-            Some(resolved)
+        .filter_map(|(id, star)| match gd.as_deref() {
+            Some(gd) => gd.save_system_details(&details, *id, star),
+            None => details.resolve(*id, sgf_gamedata::resolver(None), false),
         })
         .collect())
 }

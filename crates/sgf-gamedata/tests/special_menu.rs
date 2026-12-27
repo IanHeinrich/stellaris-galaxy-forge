@@ -397,8 +397,8 @@ fn a_hand_written_install_summarises_each_pick_from_its_layouts() {
     assert_eq!(haven.star_classes[0].name, "Sun");
     assert_eq!(
         haven.planets,
-        Span { min: 5, max: 5 },
-        "the black hole body counts"
+        Span { min: 4, max: 4 },
+        "the black hole among them is a star"
     );
     assert_eq!((haven.max_moons, haven.moons), (1, Presence::Every));
     assert_eq!(haven.belts, Span { min: 1, max: 1 });
