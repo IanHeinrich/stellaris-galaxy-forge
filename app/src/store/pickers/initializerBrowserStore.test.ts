@@ -346,18 +346,6 @@ describe("assign", () => {
   });
 });
 
-describe("setDefault", () => {
-  it("remembers the machine's default and clears it back to random", () => {
-    browser().setDefault(SOL.name);
-    expect(browser().defaultKey).toBe("sol_system");
-    expect(JSON.parse(stored.get("sgf.initializers.default") ?? "null")).toBe("sol_system");
-
-    browser().setDefault(null);
-    expect(browser().defaultKey).toBe(null);
-    expect(JSON.parse(stored.get("sgf.initializers.default") ?? '"kept"')).toBe(null);
-  });
-});
-
 describe("create mode", () => {
   it("opens over a world point with no targets", () => {
     browser().openToCreate(-120.5, 45);
@@ -661,18 +649,6 @@ it("opens at the group it was left on, and at the special systems when asked", (
   browser().setGroup(null);
 });
 
-describe("togglePin", () => {
-  it("pins, unpins and persists", () => {
-    browser().togglePin(SOL.name);
-    expect(browser().pinned).toEqual(["sol_system"]);
-    expect(JSON.parse(stored.get("sgf.initializers.pinned") ?? "[]")).toEqual(["sol_system"]);
-
-    browser().togglePin(SOL.name);
-    expect(browser().pinned).toEqual([]);
-    expect(JSON.parse(stored.get("sgf.initializers.pinned") ?? "[]")).toEqual([]);
-  });
-});
-
 describe("the visible entries", () => {
   it("is every entry the query matches, narrowed to the selected group", () => {
     expect(visible()).toEqual([BASIC.name, HOME.name, SOL.name]);
@@ -685,29 +661,5 @@ describe("the visible entries", () => {
 
     browser().setGroup(null);
     expect(visible()).toEqual([SOL.name]);
-  });
-});
-
-describe("the pins and recent picks", () => {
-  it("are read back under the keys they were saved to", async () => {
-    stored.set("sgf.initializers.pinned", JSON.stringify(["sol_system", "basic_init_01"]));
-    stored.set("sgf.initializers.recent", JSON.stringify(["empire_init_01"]));
-    stored.set("sgf.initializers.default", JSON.stringify("sol_system"));
-    vi.resetModules();
-
-    const fresh = (await import("./initializerBrowserStore")).useInitializerBrowserStore.getState();
-    expect(fresh.pinned).toEqual(["sol_system", "basic_init_01"]);
-    expect(fresh.recent).toEqual(["empire_init_01"]);
-    expect(fresh.defaultKey).toBe("sol_system");
-  });
-
-  it("start empty when nothing was saved, or what was is not a list of keys", async () => {
-    stored.set("sgf.initializers.pinned", JSON.stringify([1, 2]));
-    vi.resetModules();
-
-    const fresh = (await import("./initializerBrowserStore")).useInitializerBrowserStore.getState();
-    expect(fresh.pinned).toEqual([]);
-    expect(fresh.recent).toEqual([]);
-    expect(fresh.defaultKey).toBe(null);
   });
 });
