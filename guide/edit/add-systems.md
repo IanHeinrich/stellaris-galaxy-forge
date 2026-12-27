@@ -111,7 +111,8 @@ They have these groups:
 Some rows have a tag:
 
 - "In this galaxy" means the galaxy already has that system and the game
-  normally places only one. You can still add another.
+  normally places only one, or that another system there already has its
+  events. You can still add another.
 - "DLC" is for a system that belongs to a DLC. Hover it to see which.
 - A lock means the save doesn't have the DLC the system belongs to. You
   can still add the system, but its events won't run.
@@ -151,8 +152,8 @@ Some of what the game gives a special system is missing:
 - Planets the game's script spawns there, such as Seddom's
   Huanghun. The pane lists these as "some of its planets".
 
-If the galaxy already has the system, the game's events about it stay
-with the one that is there. The pane says so.
+If the galaxy already has a system with the same events, they stay with
+that one. The pane names it.
 
 In a scenario, right-click empty space and select "Special systems…". The
 same window opens with the special systems and clusters. The game builds

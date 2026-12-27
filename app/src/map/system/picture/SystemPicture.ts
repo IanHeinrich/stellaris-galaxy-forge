@@ -12,13 +12,12 @@ import {
   type StillFrame,
   type StillMount,
 } from "../../still/stillRenderer";
-import { fitScale } from "../camera";
 import { EMPTY_SYSTEM_CONTEXT, systemContext, type SystemContext } from "../context";
 import { addDrawnLayers } from "../drawnLayers";
 import type { SystemLayer } from "../layers/SystemLayer";
 import { bakeSceneTextures } from "../layers/textures";
 import { readSystemSources } from "../sources";
-import { enlarged } from "./enlarge";
+import { framed } from "./framing";
 
 /** A picture is of what stands in the system, whatever the map's own switches say. */
 const SHOWN: Readonly<Record<SceneLayerId, boolean>> = Object.freeze({
@@ -94,12 +93,11 @@ export class SystemPicture implements StillMount<PlacedSystem> {
     if (this.shown === null) return;
     const { system, frame } = this.shown;
     const { width, height } = frame;
-    const ctx = pictured(system);
+    const { ctx, scale } = framed(pictured(system), width, height);
     this.cam.setViewport(width, height);
-    this.cam.easeTo(0, 0, fitScale(ctx.viewRadius, width, height), 0);
-    const drawn = enlarged(ctx, this.cam.scale);
+    this.cam.easeTo(0, 0, scale, 0);
     for (const layer of this.layers) {
-      layer.rebuild(drawn);
+      layer.rebuild(ctx);
       layer.onViewport?.(this.cam);
     }
     lookThrough(this.root, this.cam);

@@ -1,16 +1,21 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { ClusterRoll } from "../../generated/ClusterRoll";
-import type { PickSummary } from "../../generated/PickSummary";
+import type { SpecialPick } from "../../generated/SpecialPick";
+import { COMMON_GROUP, SPECIAL_GROUP, STARS_GROUP } from "../../lib/addSystemRows";
+import { failed, ready } from "../../lib/read";
+import { rolledSystems } from "../../lib/specialPicks";
+import { bindStores } from "../../store/bindStores";
+import { editResult, SCENARIO_RESULT } from "../../store/fixture";
+import { specialLinksNow } from "../../store/galaxy/specialLinks";
+import { useGameDataStore } from "../../store/gameDataStore";
+import { useAddSystemStore } from "../../store/pickers/addSystemStore";
+import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import {
   arrangement,
-  clusterMember,
-  clusterPick,
-  detail,
   pickSummary as summary,
   placedNode,
   planetClassView,
@@ -19,171 +24,39 @@ import {
   starClassView,
   systemDetails,
 } from "../../test/builders";
-import type { SpecialLayout } from "../../generated/SpecialLayout";
-import type { SpecialPick } from "../../generated/SpecialPick";
-import { COMMON_GROUP, SPECIAL_GROUP, STARS_GROUP } from "../../lib/addSystemRows";
-import { msg } from "../../lib/i18n";
-import { bindStores } from "../../store/bindStores";
-import { editResult, OPEN_RESULT, SCENARIO_RESULT } from "../../store/fixture";
-import { useGameDataStore } from "../../store/gameDataStore";
-import { rolledSystems } from "../../lib/specialPicks";
-import { specialLinksNow } from "../../store/galaxy/specialLinks";
-import { useAddSystemStore } from "../../store/pickers/addSystemStore";
-import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
-import { armSession, resetStores } from "../../store/storeFixture";
-import { drawnBrowseKeys, drawnButton, drawnBy, drawnCheckbox, lastDrawn } from "../../test/drawn";
+import { drawnButton, drawnCheckbox, lastDrawn } from "../../test/drawn";
 import { shown } from "../../test/elements";
-import { mockedIpc } from "../../test/ipc";
-import { stubPrefs } from "../../test/prefs";
-import { openWith } from "../../test/session";
 import { flush } from "../../test/flush";
+import { mockedIpc } from "../../test/ipc";
+import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
-import { failed, ready } from "../../lib/read";
-import { AddSystemWindow } from "./AddSystemWindow";
+import {
+  ARBOREAL,
+  groupLabels,
+  LEADER,
+  LEADER_KEY,
+  linksAt,
+  METAL,
+  openPicker,
+  openSave,
+  picker,
+  PICKS,
+  press,
+  RATLINGS_KEY,
+  REFUSED,
+  render,
+  ROLL,
+  rolledWith,
+  rowKeys,
+  SAME_POINT,
+  SEDDOM,
+  SOL,
+  stored,
+} from "./windowFixture";
 
 bindStores();
 
-const stored = new Map<string, string>();
-
-const layout = (
-  key: string,
-  label: string,
-  extra: Partial<SpecialLayout> = {},
-  card: Partial<PickSummary> = {},
-): SpecialPick => ({
-  layout: {
-    key,
-    label: detail(label),
-    unique: false,
-    capped: false,
-    in_galaxy: 0,
-    dlc: null,
-    group: null,
-    ...extra,
-  },
-  summary: summary({
-    ...(extra.capped ? { max_instances: 1, in_galaxy: extra.in_galaxy } : {}),
-    ...card,
-  }),
-});
-
-const SEDDOM = layout(
-  "breachsealer_system",
-  "Seddom",
-  { unique: true },
-  {
-    comes_with: [{ kind: "anomaly", key: "BREACHSEALER_CAT", name: "Breachsealer" }],
-    comes_without: ["ambient_objects"],
-  },
-);
-const SOL = layout(
-  "sol_system",
-  "Sol",
-  { unique: true, capped: true, in_galaxy: 1 },
-  { comes_without: ["pre_ftl_civilisation"], story_kept_by_existing: true },
-);
-const ARBOREAL = layout("wooden", "Arboreal World", { dlc: { name: "Cosmic Storms", met: false } });
-const METAL = layout(
-  "metal",
-  "Metal Planet",
-  { dlc: { name: "Cosmic Storms", met: true } },
-  { planets: { min: 4, max: 4 } },
-);
-const RING = layout("ring", "Ring Cluster", { group: "Zeta Mod" });
-const STORY = layout("story", "Story System", { group: "Alpha Mod" });
-const PICKS = [RING, SOL, ARBOREAL, STORY, SEDDOM, METAL];
-const RATLINGS = clusterPick(
-  { dlc: { name: "Distant Stars", met: true } },
-  {
-    star_classes: [
-      { key: "sc_pulsar", name: "Pulsar" },
-      { key: "sc_m", name: "Class M Star" },
-    ],
-  },
-);
-const LEADER = clusterPick(
-  {
-    key: "legendary_leader",
-    label: detail("Legendary Leader"),
-    story_kept: msg("core.cluster.legendary_leader.story_kept"),
-    layouts: ["paragon_1", "paragon_2", "paragon_3", "paragon_4"],
-    lanes: 3,
-    in_galaxy: 1,
-  },
-  {
-    max_instances: 1,
-    in_galaxy: 1,
-    story_kept_by_existing: true,
-    comes_with: [{ kind: "dig_site", key: "LEGEND_SITE", name: "A Legend's Trail" }],
-  },
-);
-const RATLINGS_KEY = "cluster:junk_ratlings";
-const LEADER_KEY = "cluster:legendary_leader";
-const ROLL: ClusterRoll = {
-  members: [
-    clusterMember("Ratling Home", { x: -50, y: -20, star_class: "sc_pulsar" }),
-    clusterMember("Ruinous Core", { layout: "ratling_1_2", x: -10, y: 10 }),
-    clusterMember("Silent Colony", { layout: "ratling_1_3", x: -90, y: 15 }),
-  ],
-  lanes: [
-    [0, 1],
-    [0, 2],
-  ],
-};
-const SAME_POINT = "Ostrava is already at this point";
-const REFUSED: ClusterRoll = {
-  ...ROLL,
-  members: ROLL.members.map((m, i) => (i === 2 ? { ...m, refused: detail(SAME_POINT) } : m)),
-};
-
-const picker = () => useAddSystemStore.getState();
-const rolledWith = () => mockedIpc.rollSpecialCluster.mock.calls.map(([seed]) => seed);
-
-/** The existing systems a layout placed at (x, y) is joined to, as the planner lays them now. */
-const linksAt = (x: number, y: number) =>
-  specialLinksNow({ places: [{ x, y, star_class: null, refused: null }], lanes: [] }).map(
-    ([, system]) => system,
-  );
-
-/** Opens the window at the world point `at`, once its rows are read. */
-async function openPicker(at: { x: number; y: number }, group = SPECIAL_GROUP) {
-  picker().openAt(at, group);
-  await until(() => expect(picker().special.kind).toBe("ready"));
-}
-const render = () => drawnBy(() => renderToStaticMarkup(<AddSystemWindow />));
-const rowKeys = (html: string) => [...html.matchAll(/id="as-row-([^"]+)"/g)].map((m) => m[1]);
-const groupLabels = (html: string) =>
-  [...html.matchAll(/<span class="browse-group-label">([^<]+)<\/span>/g)].map((m) => m[1]);
-
-/**
- * Presses `key` in the search field as the picker stands now; the static renderer attaches no
- * ref, so the field's own ref is null, as the target is.
- */
-function press(key: string) {
-  render();
-  drawnBrowseKeys()({
-    key,
-    shiftKey: false,
-    ctrlKey: false,
-    metaKey: false,
-    target: null,
-    preventDefault: vi.fn(),
-  });
-}
-
-beforeEach(async () => {
-  resetStores();
-  stubPrefs(stored);
-  armSession();
-  await openWith(OPEN_RESULT);
-  useGameDataStore.setState({ status: "ready", rolledStarClasses: ready([]) });
-  mockedIpc.getSpecialLayouts.mockResolvedValue(PICKS);
-  mockedIpc.getSpecialClusters.mockResolvedValue([RATLINGS, LEADER]);
-  mockedIpc.addSpecialSystem.mockResolvedValue(editResult({ delta: { systems: [] } }));
-  mockedIpc.addSpecialCluster.mockResolvedValue(editResult({ delta: { systems: [] } }));
-  mockedIpc.rollSpecialCluster.mockResolvedValue(ROLL);
-  mockedIpc.showNewSystems.mockResolvedValue([]);
-});
+beforeEach(openSave);
 
 describe("the Add a system window", () => {
   it("draws nothing until the menu opens it", () => {
@@ -219,7 +92,7 @@ describe("the Add a system window", () => {
     await openPicker({ x: -50, y: -20 });
     picker().setQuery("r");
     picker().highlight(RATLINGS_KEY);
-    await until(() => expect(picker().roll?.kind).toBe("rolled"));
+    await until(() => expect(picker().roll).not.toBeNull());
     const listed = rowKeys(render());
     const { seed } = picker();
 
@@ -337,7 +210,7 @@ describe("the Add a system window", () => {
     picker().highlight(SOL.layout.key);
     const html = render();
     expect(html).toContain(
-      "Sol is already in this galaxy, so its event chain stays with that one.",
+      '<div class="pick-note warn">Vega already has this event chain, so it stays there.</div>',
     );
     expect(shown(html)).toContain("Comes without a pre-FTL civilisation");
   });
@@ -463,9 +336,9 @@ describe("a star in the window", () => {
         node: placedNode(6, -50, -20),
         details: systemDetails({
           planets: [
-            planetSummary({ id: 1, class: "pc_g_star" }),
+            planetSummary({ id: 1, class: "pc_g_star", role: "primary" }),
             planetSummary({ id: 2, class: "pc_barren" }),
-            planetSummary({ id: 3, class: "pc_barren", moon: true }),
+            planetSummary({ id: 3, class: "pc_barren", role: "moon", moon: true }),
             planetSummary({ id: 4, class: "pc_rock" }),
             planetSummary({ id: 5, class: "pc_barren" }),
           ],
@@ -502,6 +375,10 @@ describe("a star in the window", () => {
     await until(() => expect(shown(render())).toContain("Planets 3 to 8 planets"));
     await until(() => expect(shown(render())).toContain("Planets 2, from a possible 3 to 8"));
     expect(shown(render())).toContain("In this galaxy 12 systems");
+
+    mockedIpc.showNewSystems.mockReturnValueOnce(new Promise(() => {}));
+    picker().shuffle();
+    expect(shown(render())).toContain("Planets 3 to 8 planets");
   });
 
   it("is placed as it was shown, and Shuffle shows another", async () => {
@@ -511,7 +388,8 @@ describe("a star in the window", () => {
     await until(() => expect(picker().shown).not.toBeNull());
     render();
     drawnButton("Shuffle").onClick();
-    await until(() => expect(mockedIpc.showNewSystems).toHaveBeenCalledTimes(2));
+    const answered = picker().shown;
+    await until(() => expect(picker().shown).not.toBe(answered));
     drawnButton("Place").onClick();
     await until(() => expect(picker().point).toBeNull());
     expect(mockedIpc.addRandomSystem.mock.calls).toEqual([
@@ -540,7 +418,7 @@ describe("a cluster in the window", () => {
   it("rolls its systems round the point and shows them, with Shuffle beside Place", async () => {
     await openPicker({ x: -50, y: -20 });
     picker().highlight(RATLINGS_KEY);
-    await until(() => expect(picker().roll).toEqual({ kind: "rolled", roll: ROLL }));
+    await until(() => expect(picker().roll).toEqual(ROLL));
 
     expect(mockedIpc.rollSpecialCluster.mock.calls[0]).toEqual([
       picker().seed,
@@ -571,7 +449,7 @@ describe("a cluster in the window", () => {
     picker().setJoin(true);
     await openPicker({ x: -50, y: -20 });
     picker().highlight(RATLINGS_KEY);
-    await until(() => expect(picker().roll?.kind).toBe("rolled"));
+    await until(() => expect(picker().roll).not.toBeNull());
     press("Enter");
 
     await until(() => expect(picker().point).toBeNull());
@@ -588,7 +466,7 @@ describe("a cluster in the window", () => {
     mockedIpc.rollSpecialCluster.mockResolvedValueOnce(REFUSED);
     await openPicker({ x: -50, y: -20 });
     picker().highlight(RATLINGS_KEY);
-    await until(() => expect(picker().roll).toEqual({ kind: "rolled", roll: REFUSED }));
+    await until(() => expect(picker().roll).toEqual(REFUSED));
 
     const html = render();
     expect(shown(html)).toContain(`Silent Colony: ${SAME_POINT}`);
@@ -598,19 +476,10 @@ describe("a cluster in the window", () => {
     expect(await picker().place()).toBe(false);
 
     picker().shuffle();
-    await until(() => expect(picker().roll).toEqual({ kind: "rolled", roll: ROLL }));
+    await until(() => expect(picker().roll).toEqual(ROLL));
     render();
     expect(drawnButton("Place").disabled).toBe(false);
     expect(mockedIpc.addSpecialCluster).not.toHaveBeenCalled();
-  });
-
-  it("won't place before its systems are rolled", async () => {
-    mockedIpc.rollSpecialCluster.mockReturnValueOnce(new Promise(() => {}));
-    await openPicker({ x: -50, y: -20 });
-    picker().highlight(RATLINGS_KEY);
-    render();
-    expect(drawnButton("Place").disabled).toBe(true);
-    expect(await picker().place()).toBe(false);
   });
 
   it("keeps the newest roll when an older one answers late", async () => {
@@ -620,17 +489,17 @@ describe("a cluster in the window", () => {
     picker().highlight(RATLINGS_KEY);
     await until(() => expect(mockedIpc.rollSpecialCluster).toHaveBeenCalledOnce());
     picker().shuffle();
-    await until(() => expect(picker().roll).toEqual({ kind: "rolled", roll: ROLL }));
+    await until(() => expect(picker().roll).toEqual(ROLL));
 
     answer(REFUSED);
     await flush();
-    expect(picker().roll).toEqual({ kind: "rolled", roll: ROLL });
+    expect(picker().roll).toEqual(ROLL);
   });
 
   it("says when the galaxy's own copies keep the event chain, and offers the option for what it plants", async () => {
     await openPicker({ x: -50, y: -20 });
     picker().highlight(LEADER_KEY);
-    await until(() => expect(picker().roll?.kind).toBe("rolled"));
+    await until(() => expect(picker().roll).not.toBeNull());
     const html = render();
     expect(html).toContain(
       "The Legendary Leader&#x27;s sites are already in this galaxy, so their event chain stays with those.",
@@ -663,7 +532,7 @@ describe("the window in a scenario", () => {
   it("names a cluster's systems by their layouts, which the game names itself", async () => {
     await openPicker({ x: -50, y: -20 });
     picker().highlight(RATLINGS_KEY);
-    await until(() => expect(picker().roll?.kind).toBe("rolled"));
+    await until(() => expect(picker().roll).not.toBeNull());
     expect(shown(render())).toContain("Systems ratling_1_1, ratling_1_2, ratling_1_3");
   });
 

@@ -3,7 +3,7 @@ import type { ClusterPick } from "../generated/ClusterPick";
 import type { ClusterRoll } from "../generated/ClusterRoll";
 import type { SpecialPick } from "../generated/SpecialPick";
 import type { LayoutAdd } from "./addSystem";
-import { messageText, t, type MessageKey, type MessageRef } from "./i18n";
+import { messageText, t, type MessageRef } from "./i18n";
 import { initializerLabel } from "./initializer/initializerLabels";
 import { FollowGround, type ImageOfNew, type PlacementGround } from "./placement/ground";
 import { placedLanes, provisionalId, provisionalIndex } from "./placement/lanes";
@@ -34,12 +34,6 @@ export function specialEntries(
   ];
 }
 
-/** A highlighted cluster's places: being rolled, rolled, or why they could not be. */
-export type ClusterRollState =
-  { kind: "rolling" } | { kind: "rolled"; roll: ClusterRoll } | { kind: "failed"; reason: string };
-
-export const CLUSTER_ROLLING: MessageKey = "edits.special_picks.rolling";
-
 /**
  * What the window calls a member: the name the add writes, or where the game names the system
  * itself, as a scenario's statement leaves it to, its layout as the initializer browser lists it.
@@ -48,26 +42,12 @@ export function memberName(member: ClusterMember, how: LayoutAdd["kind"]): strin
   return how === "built" ? member.name : initializerLabel(member.layout);
 }
 
-/**
- * Why the cluster rolled as `state` cannot be placed: the first refused member, by name; null when
- * it can. With no roll yet, it is still being rolled.
- */
-export function clusterRefusal(state: ClusterRollState | null): string | null {
-  switch (state?.kind) {
-    case undefined:
-    case "rolling":
-      return t(CLUSTER_ROLLING);
-    case "failed":
-      return state.reason;
-    case "rolled": {
-      for (const { name, refused } of state.roll.members) {
-        if (refused !== null) {
-          return t("edits.special_picks.member_refused", { name, why: refused });
-        }
-      }
-      return null;
-    }
+/** Why the cluster rolled as `roll` cannot be placed: the first refused member, by name; null when it can. */
+export function clusterRefusal(roll: ClusterRoll): string | null {
+  for (const { name, refused } of roll.members) {
+    if (refused !== null) return t("edits.special_picks.member_refused", { name, why: refused });
   }
+  return null;
 }
 
 /** A system an add would make: where it stands, its star class once rolled, and why its place is refused. */

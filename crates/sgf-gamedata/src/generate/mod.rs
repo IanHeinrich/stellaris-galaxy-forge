@@ -19,7 +19,8 @@ use crate::initializers::Initializer;
 use crate::rng::Rng;
 use bodies::{Deposits, rolled_belt};
 use choose::roll_star;
-use roller::{Planets, Roller};
+use roller::Roller;
+use walker::Planets;
 
 mod bodies;
 pub mod body_effects;
@@ -37,6 +38,8 @@ mod roller;
 mod ruin;
 mod save;
 pub mod summary;
+mod varies;
+mod walker;
 
 pub(crate) use bodies::belt;
 pub use bodies::{BodyRoll, DEPOSIT_EFFECTS, body_classes, roll_body};

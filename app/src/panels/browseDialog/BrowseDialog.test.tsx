@@ -2,7 +2,6 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 
-vi.mock("./useBeside", () => ({ useBeside: () => undefined }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact());
 

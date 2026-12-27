@@ -14,7 +14,6 @@
   justify-content: center;
   width: 54px;
   height: 40px;
-  isolation: isolate;
 }
 
 .as-star {
@@ -62,10 +61,28 @@
   white-space: normal;
 }
 
+/* What is seen of the system and its place stays put, and what is said of it scrolls under that. */
+.as-detail {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.as-detail > * {
+  flex: none;
+}
+
+.as-more {
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+
 .as-picture {
   display: block;
   width: 100%;
-  height: min(300px, 40vh);
+  height: clamp(150px, 100vh - 520px, 300px);
   margin-bottom: 8px;
   background: var(--star-ground);
   border-radius: 4px;
@@ -87,6 +104,6 @@
 }
 
 .as-key {
-  margin-top: 8px;
+  margin-top: 6px;
   overflow-wrap: anywhere;
 }

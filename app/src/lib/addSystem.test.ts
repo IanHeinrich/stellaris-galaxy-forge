@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import type { Feature } from "../generated/Feature";
 import type { LeftOut } from "../generated/LeftOut";
+import type { PickSummary } from "../generated/PickSummary";
 import type { SystemNode } from "../generated/SystemNode";
 import { pickSummary, systemNode } from "../test/builders";
-import { addedAmong, deleteAddedLabel, pickCard } from "./addSystem";
+import { addedAmong, deleteAddedLabel, pickCard, specialMarks } from "./addSystem";
 import { msg } from "./i18n";
 
 describe("the Delete added systems entry", () => {
@@ -97,11 +99,61 @@ describe("a special layout's card", () => {
     expect(pickCard(pickSummary(), "Home").clusterSystems).toBeNull();
   });
 
-  it("warns that the galaxy's own copy keeps the event chain, naming the layout", () => {
-    expect(pickCard(pickSummary({ story_kept_by_existing: true }), "Tiyun Ort").storyKept).toBe(
-      "Tiyun Ort is already in this galaxy, so its event chain stays with that one.",
-    );
+  it("names the system that keeps the event chain as the map does, whatever the layout is called", () => {
+    const kept = { story_kept: { system: 5 }, max_instances: 1, in_galaxy: 0 };
+    const card = pickCard(pickSummary(kept), "Sol", undefined, { storyAt: "Helios" });
+    expect(card.storyKept).toBe("Helios already has this event chain, so it stays there.");
+    expect(card.unique).toBeNull();
+    const unplaced = pickCard(pickSummary({ story_kept: { system: null } }), "Tiyun Ort");
+    expect(unplaced.storyKept).toBe("Tiyun Ort already has this event chain, so it stays there.");
     expect(pickCard(pickSummary(), "Tiyun Ort").storyKept).toBeNull();
+  });
+
+  it("marks a layout in the galaxy exactly when its card says it is there", () => {
+    const pick = { in_galaxy: 0, dlc: null };
+    const marked = (over: Partial<PickSummary>) => {
+      const summary = pickSummary(over);
+      const card = pickCard(summary, "Sol");
+      const said = card.unique?.warn === true || card.storyKept !== null;
+      const { inGalaxy } = specialMarks({ ...pick, in_galaxy: over.in_galaxy ?? 0 }, summary);
+      expect(inGalaxy).toBe(said);
+      return inGalaxy;
+    };
+    expect(marked({})).toBe(false);
+    expect(marked({ max_instances: 2, in_galaxy: 1 })).toBe(false);
+    expect(marked({ max_instances: 1, in_galaxy: 1 })).toBe(true);
+    expect(marked({ in_galaxy: 0, story_kept: { system: 5 } })).toBe(true);
+    expect(marked({ max_instances: 1, in_galaxy: 0, story_kept: { system: 5 } })).toBe(true);
+  });
+
+  const feature = (name: string, every = true): Feature => ({ key: name, name, every });
+
+  it("leaves out of Notable what the planets already name, and what it said once", () => {
+    const summary = pickSummary({
+      named_bodies: [feature("Earth"), feature("Luna"), feature("Mars"), feature("Vault", false)],
+      notable_classes: [feature("Luna"), feature("Broken World")],
+    });
+    const card = pickCard(summary, "Sol", undefined, { planets: ["Earth", "Mars"] });
+    expect(line(card, "Notable")).toBe("Luna, Vault (sometimes), Broken World");
+    const every = pickSummary({ named_bodies: [feature("Earth")] });
+    expect(line(pickCard(every, "Sol", undefined, { planets: ["Earth"] }), "Notable")).toBe(
+      undefined,
+    );
+  });
+
+  it("keeps what a cluster's systems hold to a few names", () => {
+    const names = ["Ratling Prime", "Tar", "Husk", "Shard", "Vault", "Broken World"];
+    const cluster = { storyKept: msg("core.cluster.junk_ratlings.story_kept") };
+    const notable = (count: number) =>
+      line(
+        pickCard(
+          pickSummary({ named_bodies: names.slice(0, count).map((n) => feature(n)) }),
+          cluster,
+        ),
+        "Notable",
+      );
+    expect(notable(4)).toBe("Ratling Prime, Tar, Husk, Shard");
+    expect(notable(6)).toBe("Ratling Prime, Tar, Husk and 3 more");
   });
 
   it("speaks of a cluster's systems together", () => {
@@ -111,7 +163,7 @@ describe("a special layout's card", () => {
       { key: "sc_k", name: "Class K Star" },
       { key: "sc_g", name: "Class G Star" },
     ];
-    const card = pickCard(pickSummary({ star_classes: stars, story_kept_by_existing: true }), {
+    const card = pickCard(pickSummary({ star_classes: stars, story_kept: { system: null } }), {
       storyKept: msg("core.cluster.junk_ratlings.story_kept"),
     });
     expect(line(card, "Stars")).toBe("Pulsar, Class M Star, Class K Star and Class G Star");

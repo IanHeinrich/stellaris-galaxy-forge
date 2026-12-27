@@ -119,6 +119,13 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
+.context-menu button.menu-item.hinted {
+  flex-direction: column;
+  gap: 0;
+  align-items: flex-start;
+  padding-block: 2px;
+}
+
 .context-menu button.context-menu-separated {
   border-top: 1px solid var(--border);
   margin-top: 2px;

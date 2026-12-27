@@ -73,23 +73,6 @@ function searched(entry: AddEntry): string {
   return words.join("\n").toLowerCase();
 }
 
-/** Whether another roll of the row can give other stars, planets or places. */
-export function hasRandomParts(entry: AddEntry): boolean {
-  if (entry.kind !== "layout") return true;
-  const { summary } = entry.pick;
-  return (
-    summary.star_classes.length > 1 ||
-    [summary.planets, summary.belts, summary.asteroids].some(({ min, max }) => min !== max) ||
-    [summary.moons, summary.rings].includes("some_layouts") ||
-    [
-      ...summary.belt_kinds,
-      ...summary.named_bodies,
-      ...summary.notable_classes,
-      ...summary.modifiers,
-    ].some((feature) => !feature.every)
-  );
-}
-
 export const COMMON_GROUP = "common";
 export const STARS_GROUP = "stars";
 export const SPECIAL_GROUP = "special";

@@ -45,7 +45,14 @@ describe("the Add a system window's picture", () => {
     expect(mockedIpc.showNewSystems).not.toHaveBeenCalled();
     await rest();
     expect(askedFor()).toEqual([{ kind: "system", pick: { kind: "class", star_class: "sc_299" } }]);
-    expect(window().shown).toEqual({ key: "star:sc_299", systems: [system(6)] });
+    expect(window().shown).toEqual({
+      key: "star:sc_299",
+      seed: window().seed,
+      extras: true,
+      gameData: "ready/0",
+      cluster: null,
+      systems: [system(6)],
+    });
   });
 
   it("keeps the last one until the next is here, and drops one that answers late", async () => {
@@ -62,7 +69,14 @@ describe("the Add a system window's picture", () => {
     await rest();
     answer([system(7)]);
     await vi.advanceTimersByTimeAsync(0);
-    expect(window().shown).toEqual({ key: "star:sc_k", systems: [system(8)] });
+    expect(window().shown).toEqual({
+      key: "star:sc_k",
+      seed: window().seed,
+      extras: true,
+      gameData: "ready/0",
+      cluster: null,
+      systems: [system(8)],
+    });
   });
 
   it("is of the seed that Place sends, and Shuffle rolls another", async () => {

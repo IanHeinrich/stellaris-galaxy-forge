@@ -28,7 +28,7 @@ export interface NewPlaceInGalaxy {
 
 /**
  * The part of the galaxy round new systems, for a still `width` by `height`: every new one in view,
- * the nearest standing one about `NEAREST_PX` off, and the name of a single new one.
+ * the nearest standing one about `NEAREST_PX` off, a ring round each new one and the name of a single one.
  */
 export function surroundings(
   { at, added, systems, grid, planned }: NewPlaceInGalaxy,
@@ -63,6 +63,7 @@ export function surroundings(
     systems: [...shown.values()],
     named: new Set(added.length === 1 && nodeName(only.name) !== "" ? [only.id] : []),
     planned,
+    marked: added.length > 0 ? added.map(({ x, y }) => ({ x, y })) : [at],
     layers: ["lanes", "systems", "labels"],
     centre,
     scale,

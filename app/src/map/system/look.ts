@@ -72,6 +72,10 @@ export interface BodyLook {
    * in unturned. Its disc and icon still show where the model cannot be baked.
    */
   readonly waitsForModel: boolean;
+  /** The smallest its disc radius is drawn, in place of `BODY_FLOOR_PX`. */
+  readonly floorPx?: number;
+  /** The least its haze reaches past the limb, in place of `HAZE_FLOOR_PX`. */
+  readonly hazePx?: number;
 }
 
 function classTint(

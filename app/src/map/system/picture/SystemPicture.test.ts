@@ -14,8 +14,9 @@ import { resetStores } from "../../../store/storeFixture";
 import { placedNode, saveBody, systemDetails } from "../../../test/builders";
 import { sources } from "../contextFixture";
 import { blankSceneTextures, stubTextMeasurement } from "../drawFixture";
-import { drawnDisc } from "../geometry";
-import { enlarged } from "./enlarge";
+import { hazy } from "../layers/bodiesFixture";
+import { drawnDisc, drawnHaze } from "../geometry";
+import { framed } from "./framing";
 import { pictured, SystemPicture } from "./SystemPicture";
 
 stubTextMeasurement();
@@ -23,7 +24,6 @@ vi.stubGlobal("requestAnimationFrame", vi.fn());
 
 const SUN = saveBody(1, "pc_g_star", [0, 0], 0, 20);
 const FAR = saveBody(2, "pc_barren", [200, 0], 200, 12, SUN);
-const NEXT = saveBody(3, "pc_barren", [208, 0], 208, 12, SUN);
 const system = (...planets: PlanetSummary[]): PlacedSystem => ({
   node: { ...placedNode(6, -50, -20), star_class: "sc_g" },
   details: systemDetails({ id: 6, planets }),
@@ -47,23 +47,39 @@ it("shows a system's bodies with no exits, radius tags or locks, whatever the ma
   expect(ctx.sceneLayers).toMatchObject({ labels: false, orbitRadii: false, details: false });
 });
 
-it("draws bodies twice as large, less where that would lay one over another", () => {
-  // Near enough that no body is held at its least or its most pixels.
-  const scale = 4;
-  const discs = (...planets: PlanetSummary[]) => {
-    const ctx = pictured(system(...planets));
-    const reach = (of: typeof ctx) =>
-      of.bodies.map((b) => drawnDisc(b.placement.disc, scale, { ...b.look, flat: false }));
-    return { own: reach(ctx), larger: reach(enlarged(ctx, scale)) };
-  };
-  const alone = discs(SUN, FAR);
-  expect(alone.larger[0]).toBeCloseTo(alone.own[0] * 2);
-  expect(alone.larger[1]).toBeCloseTo(alone.own[1] * 2);
+/** The picture of a system of `planets`, 300 by 300: its bodies' points and drawn radii, in pixels. */
+const drawnIn = (...planets: PlanetSummary[]) => {
+  const { ctx, scale } = framed(pictured(system(...planets)), 300, 300);
+  return ctx.bodies.map(({ placement: { x, y, disc }, look, atmosphere }) => ({
+    x: x * scale,
+    y: y * scale,
+    own: disc * scale,
+    r: drawnDisc(disc, scale, look) * scale,
+    haze: drawnHaze({ atmosphere, look }, drawnDisc(disc, scale, look), scale) * scale,
+  }));
+};
+const gap = (a: { x: number; y: number; r: number }, b: { x: number; y: number; r: number }) =>
+  Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r;
 
-  const { own, larger } = discs(SUN, FAR, NEXT);
-  expect(larger[0]).toBeCloseTo(own[0] * 2);
-  expect(larger[1]).toBeGreaterThan(own[1]);
-  expect(larger[1] + larger[2]).toBeCloseTo(8);
+it("shows bodies in proportion to each other, with the farthest at the picture's edge", () => {
+  const [sun, far] = drawnIn(SUN, saveBody(2, "pc_barren", [200, 0], 200, 30, SUN));
+  expect(sun.r).toBeCloseTo(sun.own);
+  expect(far.r).toBeCloseTo(far.own);
+  expect(Math.abs(far.x) + far.r).toBeCloseTo(144);
+});
+
+it("draws a small body and its haze at the system view's least size only where that leaves a gap", () => {
+  useGameDataStore.setState({ planetClasses: new Map([["pc_barren", hazy("pc_barren")]]) });
+  const LONE = saveBody(3, "pc_barren", [300, 0], 300, 1, SUN);
+  const PLANET = saveBody(4, "pc_barren", [0, 300], 300, 12, SUN);
+  const MOON = { ...saveBody(5, "pc_barren", [0, 308], 8, 1, PLANET), moon: true };
+  const [, lone, planet, moon] = drawnIn(SUN, LONE, PLANET, MOON);
+  expect(lone.r).toBeCloseTo(2.1);
+  expect(moon.r).toBeLessThan(2.1);
+  expect(moon.r).toBeGreaterThanOrEqual(moon.own);
+  expect(planet.r).toBeCloseTo(planet.own);
+  expect(lone.haze).toBeCloseTo(2);
+  expect(gap(planet, moon) - planet.haze - moon.haze).toBeGreaterThanOrEqual(1.5);
 });
 
 it("keeps its layers between pictures, and draws each once", () => {

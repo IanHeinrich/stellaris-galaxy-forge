@@ -13,6 +13,7 @@ import { DrawnPositions } from "../drawnPositions";
 import { dashedLine } from "../layers/dashes";
 import { LabelsLayer } from "../layers/LabelsLayer";
 import { LanesLayer } from "../layers/LanesLayer";
+import { ringNew } from "../layers/highlights/AddSystemMark";
 import type { MapLayer } from "../layers/MapLayer";
 import { OwnersLayer } from "../layers/OwnersLayer";
 import { SystemsLayer } from "../layers/SystemsLayer";
@@ -44,6 +45,8 @@ export interface GalaxySample {
   readonly named: ReadonlySet<number>;
   /** Lanes that don't stand yet, each dashed in the accent colour. */
   readonly planned: readonly Segment[];
+  /** Where new systems go, each ringed as the map rings one being added. */
+  readonly marked?: readonly Pt[];
   readonly layers: readonly SampleLayerId[];
   /** What the layers read of a made-up galaxy in place of the open one's, such as its owners. */
   readonly over?: Partial<RenderContext>;
@@ -55,6 +58,8 @@ export interface GalaxySample {
 const UNNAMED: NameTemplate = { key: "", literal: true, variables: [] };
 /** A planned lane's dashes and the gaps between them, and its width, in screen pixels. */
 const PLANNED = { dash: 4, gap: 3, width: 1.5 };
+/** The radius of a new system's ring, in screen pixels. */
+const RING_PX = 7;
 
 /** What the layers draw `sample` from: the open document's game data and names, and only its systems. */
 export function sampleContext({ systems, named, over }: GalaxySample): RenderContext {
@@ -98,6 +103,7 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
   private readonly drawn = new DrawnPositions(this.cam);
   private readonly root = new Container();
   private readonly planned = new Graphics();
+  private readonly marks = new Graphics({ label: "newSystems" });
   private readonly layers: { id: SampleLayerId; layer: MapLayer }[];
   private shown: StillFrame | null = null;
   private due = false;
@@ -106,7 +112,7 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
     this.layers = LAYERS.map(({ id, make }) => ({ id, layer: make(renderer, this.drawn) }));
     for (const { id, layer } of this.layers) {
       // Under the stars its lanes run between.
-      if (id === "systems") this.root.addChild(this.planned);
+      if (id === "systems") this.root.addChild(this.planned, this.marks);
       this.root.addChild(layer.container);
     }
     for (const { layer } of this.layers) if (layer.overlay) this.root.addChild(layer.overlay);
@@ -137,6 +143,8 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
     if (sample.planned.length > 0) {
       this.planned.stroke({ color: ACCENT_COLOR, width: PLANNED.width * px });
     }
+    this.marks.clear();
+    for (const at of sample.marked ?? []) ringNew(this.marks, at, { radius: RING_PX, px });
     this.draw();
   }
 

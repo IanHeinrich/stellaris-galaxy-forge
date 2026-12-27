@@ -2,14 +2,15 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("../../api/gamedata", () => import("../../test/textures"));
 
-import { Texture, type Container, type Renderer } from "pixi.js";
+import { Texture, type Container, type Graphics, type Renderer } from "pixi.js";
 import type { OwnerEntry } from "../../lib/empires/ownership";
 import { useGalaxyStore } from "../../store/galaxyStore";
 import { openWith } from "../../test/session";
 import { OPEN_RESULT } from "../../store/fixture";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { lanesTo, name, placedNode } from "../../test/builders";
-import { drawnText, stubTextMeasurement } from "../layers/fixture";
+import { ALLOWED_COLOR } from "../../lib/visual/style";
+import { childByLabel, drawnText, strokes, stubTextMeasurement } from "../layers/fixture";
 import { SampleGalaxy, type GalaxySample } from "./SampleGalaxy";
 import type { StillFrame } from "./stillRenderer";
 
@@ -94,6 +95,18 @@ it("draws only the layers asked for, and the next sample in place of the last", 
   expect(render.mock.calls[0][0].container).toBe(container);
   expect(named(container)).toEqual([]);
   expect(fills(container)).toEqual([]);
+});
+
+it("rings each point marked, in place of the last sample's", () => {
+  const { still, frame, render } = mounted();
+  const rings = () => {
+    const marks = childByLabel(render.mock.lastCall![0].container, "newSystems") as Graphics;
+    return strokes(marks).map(({ color }) => color);
+  };
+  still.show({ ...MADE_UP, marked: [{ x: 0, y: 0 }] }, frame);
+  expect(rings()).toEqual([ALLOWED_COLOR]);
+  still.show(MADE_UP, frame);
+  expect(rings()).toEqual([]);
 });
 
 it("draws an empire whose id is that of one the map has hidden", () => {

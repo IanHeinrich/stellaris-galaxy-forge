@@ -26,8 +26,7 @@ opened it. `browseDialog/WindowFrame` is the frame of
 every large window over the map: it alone says where one sits and what the keyboard does in it.
 `BrowseDialog` there is the browser, with a search, groups, a list and a detail pane, `KindBrowser` that
 browser for any `PickerKind`, `BuilderDialog` the builder, with its choices on the left and the
-result on the right, and `WindowFoot` the foot of a window that does one thing. `useBeside` places
-a window beside a point of the map. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
+result on the right, and `WindowFoot` the foot of a window that does one thing. `gridKeys.ts` holds the list and grid keyboards (`listStep`,
 `gridStep`) and `scrollParents.ts` the walk up to the boxes that scroll.
 `inspector/HoverCard.tsx` is the Inspector's hover card and
 `inspector/useHoverCard.ts` its wiring.

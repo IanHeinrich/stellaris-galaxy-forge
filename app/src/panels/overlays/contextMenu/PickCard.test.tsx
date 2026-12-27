@@ -91,7 +91,7 @@ describe("the cards", () => {
         summary={pickSummary({
           comes_with: [{ kind: "dig_site", key: "site_graveyard", name: "Tiyanki Graveyard" }],
           comes_without: ["fleets", "ambient_objects"],
-          story_kept_by_existing: true,
+          story_kept: { system: null },
         })}
       />,
     );
@@ -99,7 +99,7 @@ describe("the cards", () => {
     expect(html).toContain("Tiyanki Graveyard");
     expect(html).toContain("fleets and guardians, debris, wrecks and storms");
     expect(html).toContain(
-      '<div class="pick-note warn">Tiyun Ort is already in this galaxy, so its event chain stays with that one.</div>',
+      '<div class="pick-note warn">Tiyun Ort already has this event chain, so it stays there.</div>',
     );
   });
 });

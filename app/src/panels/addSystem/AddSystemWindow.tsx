@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { LayoutAdd } from "../../lib/addSystem";
-import { allEntries, entryKey, hasRandomParts, visibleEntries } from "../../lib/addSystemRows";
+import { allEntries, entryKey, visibleEntries } from "../../lib/addSystemRows";
 import type { Pt } from "../../lib/geometry/pt";
 import { clusterRefusal } from "../../lib/specialPicks";
 import { useT } from "../../store/app/languageStore";
@@ -50,14 +50,17 @@ function Browsing({ at }: { at: Pt }) {
   const lit = entry === null ? null : highlighted;
   const pinned = lit !== null && pinnedKeys.includes(lit);
   const cluster = entry?.kind === "cluster" ? entry.pick.cluster : null;
-  const refused = refusal?.reason ?? failed;
-  const blocked = cluster ? clusterRefusal(roll) : refused;
+  // A cluster's own systems say why their places are refused.
+  const refused = (cluster ? null : refusal?.reason) ?? failed;
+  const blocked = refused ?? (roll && clusterRefusal(roll));
   const canPlace = entry !== null && blocked === null;
   // A scenario's system is one statement, which the game rolls: another seed changes nothing in it.
-  const shuffles = entry !== null && (how === "script" ? cluster !== null : hasRandomParts(entry));
+  const varies =
+    how === "script" ? cluster !== null : entry?.kind !== "layout" || entry.pick.varies;
+  const shuffles = entry !== null && (varies || failed !== null);
   const spot = `${at.x.toFixed(2)}, ${at.y.toFixed(2)}`;
-  const choose = () => {
-    if (canPlace) void place();
+  const choose = (repeat = false) => {
+    if (canPlace && !repeat) void place();
   };
 
   return (
@@ -106,9 +109,9 @@ function Browsing({ at }: { at: Pt }) {
       }
       highlighted={lit}
       onHighlight={highlight}
-      onChoose={choose}
+      onChoose={(_keepOpen, repeat) => choose(repeat)}
       onPin={togglePin}
-      detail={<AddDetail entry={entry} at={at} how={how} refused={cluster ? null : refused} />}
+      detail={<AddDetail entry={entry} at={at} how={how} refused={refused} />}
       foot={
         <>
           <span className="muted browse-note">
@@ -132,7 +135,7 @@ function Browsing({ at }: { at: Pt }) {
             className="primary"
             disabled={!canPlace}
             title={blocked ?? undefined}
-            onClick={choose}
+            onClick={() => choose()}
           >
             {t("fields.special_picker.place")}
           </button>

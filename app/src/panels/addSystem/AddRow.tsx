@@ -18,7 +18,7 @@ function Tags({
 }) {
   const t = useT();
   const owner = entry.kind === "layout" ? entry.pick.layout : entry.pick.cluster;
-  const marks = specialMarks(owner, entry.pick.summary.max_instances, how);
+  const marks = specialMarks(owner, entry.pick.summary, how);
   const dlc = owner.dlc?.name ?? "";
   return (
     <span className="as-tags">

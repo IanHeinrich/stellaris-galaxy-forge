@@ -13,7 +13,6 @@ import {
   addGroups,
   allEntries,
   entryKey,
-  hasRandomParts,
   placingOf,
   visibleEntries,
   type AddEntry,
@@ -47,6 +46,7 @@ const layout = (
       ...over,
     },
     summary: pickSummary(card),
+    varies: false,
   },
 });
 
@@ -117,13 +117,5 @@ describe("the rows of the window", () => {
       { kind: "cluster", cluster: "junk_ratlings" },
       { kind: "system", pick: { kind: "layout", layout: "Sol" } },
     ]);
-  });
-
-  it("have random parts unless a layout is the same each time", () => {
-    const fixed = { planets: { min: 3, max: 3 } };
-    expect(hasRandomParts(G)).toBe(true);
-    expect(hasRandomParts(layout("a", {}, fixed))).toBe(false);
-    expect(hasRandomParts(layout("a", {}, { planets: { min: 3, max: 4 } }))).toBe(true);
-    expect(hasRandomParts(layout("a", {}, { ...fixed, moons: "some_layouts" }))).toBe(true);
   });
 });

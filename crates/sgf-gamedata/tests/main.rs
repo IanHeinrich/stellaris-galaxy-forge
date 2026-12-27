@@ -84,6 +84,7 @@ mod paragon_refusals;
 mod paragon_state;
 mod paragon_stories;
 mod paragons;
+mod pick_facts;
 mod picks;
 mod placing;
 mod planet_disc_shapes;

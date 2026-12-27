@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import * as ipc from "../../api/ipc";
+import type { ClusterRoll } from "../../generated/ClusterRoll";
 import type { PlacedSystem } from "../../generated/PlacedSystem";
 import { COMMON_GROUP, placingOf } from "../../lib/addSystemRows";
 import { detailNameKeys } from "../../lib/details/labels";
@@ -10,7 +11,6 @@ import {
   clusterRefusal,
   rolledSystems,
   specialEntries,
-  type ClusterRollState,
   type SpecialEntry,
 } from "../../lib/specialPicks";
 import { PREF_KEYS } from "../app/prefKeys";
@@ -32,8 +32,13 @@ export const REST_MS = 100;
 
 /** The systems a row would add, as they would stand once added. */
 export interface ShownSystems {
-  /** The row they are of. */
+  /** The row they are of, and what else they were rolled from. */
   key: string;
+  seed: number;
+  extras: boolean;
+  gameData: string;
+  /** The places and lanes of a cluster's systems; null for one system. */
+  cluster: ClusterRoll | null;
   systems: PlacedSystem[];
 }
 
@@ -49,8 +54,8 @@ export interface AddSystemState extends BrowseState {
   join: boolean;
   /** What the shown system is rolled from, and the placed one: a new one on opening and on Shuffle. */
   seed: number;
-  /** The highlighted cluster rolled at the point from `seed`; null while no cluster is highlighted. */
-  roll: ClusterRollState | null;
+  /** The highlighted cluster rolled at the point from `seed`; null until it is, and for one system. */
+  roll: ClusterRoll | null;
   /** The systems last rolled, which stay until the next ones are here. */
   shown: ShownSystems | null;
   /** Why the highlighted row can't be added, as rolled from `seed`. */
@@ -70,7 +75,11 @@ export interface AddSystemState extends BrowseState {
   setJoin(join: boolean): void;
   /** Rolls the highlighted row again from a new seed. */
   shuffle(): void;
-  /** Adds the highlighted row at the point, as rolled from `seed`, and closes; false when nothing was added. */
+  /**
+   * Adds the highlighted row at the point as it is shown, and closes; false when nothing was added.
+   * With its roll still on the way, it is added once that is shown, unless the player asks for
+   * another one or closes the window first.
+   */
   place(): Promise<boolean>;
 }
 
@@ -78,6 +87,17 @@ const EXTRAS = prefField(PREF_KEYS.specialExtras, true, isBoolean);
 const JOIN = prefField(PREF_KEYS.specialJoin, false, isBoolean);
 /** "" for All, which is no group. */
 const GROUP = prefField(PREF_KEYS.addSystemGroup, COMMON_GROUP, isString);
+
+/** The systems shown, where they are the ones asked for now and not the last ones asked for. */
+export function shownNow(state: AddSystemState): ShownSystems | null {
+  const { shown, highlighted, seed, extras } = state;
+  return shown?.key === highlighted &&
+    shown.seed === seed &&
+    shown.extras === extras &&
+    shown.gameData === loadedNow()
+    ? shown
+    : null;
+}
 
 export const useAddSystemStore = create<AddSystemState>((set, get) => {
   const special = heldRead<string, SpecialEntry[]>(
@@ -93,6 +113,11 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
   );
   const rolls = latest();
   let resting: ReturnType<typeof setTimeout> | undefined;
+  /** The roll last asked for, until it has landed. */
+  let rolling: { token: number; landed: Promise<void> } | null = null;
+  const wanted = latest();
+  /** The opening of the window whose system is being added. */
+  let adding: Pt | null = null;
 
   /** Drops the roll on its way or still to be asked for. */
   function drop() {
@@ -103,33 +128,42 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
   /** Takes `key` as the row to roll, once it has rested. */
   function rest(key: string | null) {
     drop();
-    const cluster = key !== null && placingOf(key).kind === "cluster";
-    set({ roll: cluster ? { kind: "rolling" } : null, failed: null });
+    wanted.next();
+    set({ roll: null, failed: null });
     if (key !== null) resting = setTimeout(() => void roll(), REST_MS);
   }
 
   /** Rolls the highlighted row at the point, dropping an answer a newer roll overtook. */
-  async function roll() {
+  function roll(): Promise<void> {
     drop();
     const token = rolls.current();
+    const landed = rollAs(token).finally(() => {
+      if (rolling?.token === token) rolling = null;
+    });
+    rolling = { token, landed };
+    return landed;
+  }
+
+  async function rollAs(token: number) {
     const { point, seed, highlighted: key, extras } = get();
     if (point === null || key === null) return;
     const { x, y } = point;
     const placing = placingOf(key);
+    const gameData = loadedNow();
+    let cluster: ClusterRoll | null = null;
     try {
       if (placing.kind === "cluster") {
-        const roll = await ipc.rollSpecialCluster(seed, x, y, placing.cluster);
+        cluster = await ipc.rollSpecialCluster(seed, x, y, placing.cluster);
         if (!rolls.is(token)) return;
-        const rolled: ClusterRollState = { kind: "rolled", roll };
-        set({ roll: rolled });
-        if (clusterRefusal(rolled) !== null) {
+        set({ roll: cluster });
+        if (clusterRefusal(cluster) !== null) {
           set({ shown: null });
           return;
         }
       }
       const systems = await ipc.showNewSystems(seed, x, y, placing, extras);
       if (!rolls.is(token)) return;
-      set({ shown: { key, systems }, failed: null });
+      set({ shown: { key, seed, extras, gameData, cluster, systems }, failed: null });
       const names = systems.flatMap(({ node, details }) => [
         ...(node.name.literal ? [] : [node.name.key]),
         ...detailNameKeys(details),
@@ -137,14 +171,27 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
       void useGameDataStore.getState().fetchNames(names);
     } catch (e) {
       if (!rolls.is(token)) return;
-      const reason = ipc.errorMessage(e);
-      const unrolled = get().roll?.kind === "rolling";
-      set({
-        shown: null,
-        failed: reason,
-        ...(unrolled && { roll: { kind: "failed" as const, reason } }),
-      });
+      set({ shown: null, failed: ipc.errorMessage(e) });
     }
+  }
+
+  /** Waits for the systems asked for now, asking for them at once where they still rest. */
+  async function land() {
+    if (rolling === null || !rolls.is(rolling.token)) void roll();
+    while (rolling !== null && rolls.is(rolling.token)) await rolling.landed;
+  }
+
+  /** Adds `shown` at the point, as it was rolled. */
+  function add({ x, y }: Pt, { key, seed, extras, cluster }: ShownSystems): Promise<boolean> {
+    const { join } = get();
+    const placing = placingOf(key);
+    if (placing.kind === "cluster") {
+      const near = join && cluster !== null ? rolledSystems(cluster) : null;
+      return addSpecialClusterAt(seed, x, y, placing.cluster, extras, near);
+    }
+    return placing.pick.kind === "layout"
+      ? addSpecialSystemAt(seed, x, y, placing.pick.layout, extras, join)
+      : addRolledSystemAt(seed, x, y, placing.pick, join);
   }
 
   async function readSpecial() {
@@ -196,6 +243,7 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
     close() {
       special.clear();
       drop();
+      wanted.next();
       set({ point: null, roll: null, shown: null, failed: null });
     },
 
@@ -214,6 +262,7 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
     },
 
     setExtras(extras) {
+      wanted.next();
       set({ extras });
       EXTRAS.save(extras);
       void roll();
@@ -232,23 +281,21 @@ export const useAddSystemStore = create<AddSystemState>((set, get) => {
     },
 
     async place() {
-      const { point, highlighted: key, extras, join, seed, roll } = get();
-      if (point === null || key === null) return false;
-      const { x, y } = point;
-      const placing = placingOf(key);
-      let added: boolean;
-      if (placing.kind === "cluster") {
-        if (roll?.kind !== "rolled" || clusterRefusal(roll) !== null) return false;
-        const near = join ? rolledSystems(roll.roll) : null;
-        added = await addSpecialClusterAt(seed, x, y, placing.cluster, extras, near);
-      } else if (placing.pick.kind === "layout") {
-        added = await addSpecialSystemAt(seed, x, y, placing.pick.layout, extras, join);
-      } else {
-        added = await addRolledSystemAt(seed, x, y, placing.pick, join);
+      const { point, highlighted, roll, failed } = get();
+      if (point === null || highlighted === null || adding === point) return false;
+      if (failed !== null || (roll !== null && clusterRefusal(roll) !== null)) return false;
+      const want = wanted.next();
+      if (shownNow(get()) === null) await land();
+      const shown = shownNow(get());
+      if (!wanted.is(want) || shown === null) return false;
+      adding = point;
+      try {
+        if (!(await add(point, shown))) return false;
+      } finally {
+        adding = null;
       }
-      if (!added) return false;
-      get().noteRecent(key);
-      get().close();
+      get().noteRecent(shown.key);
+      if (get().point === point) get().close();
       return true;
     },
   };
