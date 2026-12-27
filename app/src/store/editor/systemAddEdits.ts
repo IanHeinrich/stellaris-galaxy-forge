@@ -1,6 +1,5 @@
 /** Adding systems to the open document, and changing the ones added this session. */
 import * as ipc from "../../api/ipc";
-import type { EditResult } from "../../generated/EditResult";
 import type { SaveMeta } from "../../generated/SaveMeta";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { SystemPick } from "../../generated/SystemPick";
@@ -190,8 +189,8 @@ function spot(x: number, y: number): EditShown {
 }
 
 /**
- * Adds a system of `pick` at a world point of the open save and its images under the global
- * symmetry in one edit, by `alone` where it makes no copies, and says so when some had no room.
+ * Adds a system of `pick`, or of the stars `built`, at a world point of the open save and its
+ * images under the global symmetry in one edit, and says so when some had no room.
  */
 async function addRepeated(
   seed: number,
@@ -199,7 +198,7 @@ async function addRepeated(
   y: number,
   pick: SystemPick,
   join: boolean,
-  alone: () => Promise<EditResult>,
+  built: ipc.BuiltStars | null = null,
 ): Promise<boolean> {
   let leftOut = 0;
   const added = await runEdit(
@@ -207,7 +206,11 @@ async function addRepeated(
       const repeats = repeatedNow(x, y);
       leftOut = repeats.leftOut;
       const repeated = repeatedAdd(seed, repeats.points, pick, join);
-      return repeated === null ? alone() : ipc.addRandomSystems(repeated);
+      if (repeated !== null) return ipc.addRandomSystems(repeated);
+      const links = linksAt(x, y, join);
+      return built === null
+        ? ipc.addRandomSystem(seed, x, y, pick, links)
+        : ipc.addBuiltSystem(seed, x, y, built, links);
     },
     {
       ...spot(x, y),
@@ -268,9 +271,7 @@ export async function addRolledSystemAt(
   pick: SystemPick,
   join: boolean,
 ): Promise<boolean> {
-  return addRepeated(seed, x, y, pick, join, () =>
-    ipc.addRandomSystem(seed, x, y, pick, linksAt(x, y, join)),
-  );
+  return addRepeated(seed, x, y, pick, join);
 }
 
 /**
@@ -283,12 +284,9 @@ export async function addBuiltSystemAt(
   built: ipc.BuiltStars,
   join: boolean,
 ): Promise<boolean> {
-  const seed = newSeed();
   const { layout, stars, starClass, planets } = built;
   const pick: SystemPick = { kind: "built", layout, stars, star_class: starClass, planets };
-  return addRepeated(seed, x, y, pick, join, () =>
-    ipc.addBuiltSystem(seed, x, y, built, linksAt(x, y, join)),
-  );
+  return addRepeated(newSeed(), x, y, pick, join, built);
 }
 
 /**
