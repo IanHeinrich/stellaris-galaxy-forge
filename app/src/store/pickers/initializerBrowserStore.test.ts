@@ -276,6 +276,40 @@ describe("assign", () => {
     ]);
   });
 
+  it("makes no edit of what the systems already have, and closes all the same", async () => {
+    const before = useGalaxyStore.getState().systems.get(2)!.initializer;
+    expect(before).toBe(BASIC.name);
+    browser().openFor([2]);
+    expect(await browser().assign()).toBe(true);
+    expect(browser().open).toBe(false);
+
+    const systems = new Map(useGalaxyStore.getState().systems);
+    for (const id of [0, 3]) systems.set(id, { ...systems.get(id)!, initializer: "" });
+    useGalaxyStore.setState({ systems });
+    browser().openFor([0, 3]);
+    browser().highlight(RANDOM_KEY);
+    expect(await browser().assign()).toBe(true);
+    expect(appliedOps()).toEqual([]);
+
+    browser().openFor([0, 2, 3]);
+    browser().highlight(BASIC.name);
+    await browser().assign();
+    browser().openFor([0, 2]);
+    browser().highlight(BASIC.name);
+    await browser().assign();
+    expect(appliedOps()).toEqual([
+      {
+        type: "Batch",
+        description: described("Set the initializer of 2 systems"),
+        ops: [
+          { type: "SetInitializer", system: 0, initializer: "basic_init_01" },
+          { type: "SetInitializer", system: 3, initializer: "basic_init_01" },
+        ],
+      },
+      { type: "SetInitializer", system: 0, initializer: "basic_init_01" },
+    ]);
+  });
+
   it("closes unless it is asked to stay open", async () => {
     browser().openFor([2]);
     browser().highlight(SOL.name);

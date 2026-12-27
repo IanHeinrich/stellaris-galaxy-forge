@@ -144,6 +144,19 @@ export function sameSeat(
   return { paint_a_galaxy: { ...script.paint_a_galaxy, random_value: own } };
 }
 
+/** Whether `system` is written with `initializer` already, null for none. */
+export function hasInitializer(system: SystemNode, initializer: string | null): boolean {
+  return system.initializer === (initializer ?? "");
+}
+
+/** `initializer` on a counterpart that doesn't have it already. */
+export function sameInitializer(
+  initializer: string | null,
+  counterpart: SystemNode,
+): string | null | undefined {
+  return hasInitializer(counterpart, initializer) ? undefined : initializer;
+}
+
 export const initializers = (all: Array<[number, string | null]>): Op => initializersOp(all);
 export const weights = (all: Array<[number, number | null]>): Op => spawnWeightsOp(all);
 export const scripts = (all: Array<[number, SpawnScript | null]>): Op => spawnScriptsOp(all);

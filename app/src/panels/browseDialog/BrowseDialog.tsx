@@ -39,6 +39,8 @@ export interface BrowseDialogProps<K extends string> {
    */
   highlighted: K | null;
   onHighlight: (key: K | null) => void;
+  /** In place of `onHighlight` for the row a search or a group lights, not the player. */
+  onFound?: (key: K | null) => void;
   /** Picks the highlighted row, keeping the browser open when asked. */
   onChoose: BrowserKeys<K>["onChoose"];
   onStep?: BrowserKeys<K>["onStep"];
@@ -71,6 +73,7 @@ export function BrowseDialog<K extends string>({
   unread,
   highlighted,
   onHighlight,
+  onFound = onHighlight,
   onChoose,
   onStep,
   onPin,
@@ -96,8 +99,8 @@ export function BrowseDialog<K extends string>({
     if (waits || keys.length === 0 || settled.current === asked) return;
     settled.current = asked;
     const to = fallbackHighlight(found, highlighted);
-    if (to !== highlighted) onHighlight(to);
-  }, [waits, keys, found, asked, highlighted, onHighlight]);
+    if (to !== highlighted) onFound(to);
+  }, [waits, keys, found, asked, highlighted, onFound]);
 
   // The pane stays as the row changes, so it would open the next one as far down as the last.
   const cols = useRef<HTMLDivElement>(null);

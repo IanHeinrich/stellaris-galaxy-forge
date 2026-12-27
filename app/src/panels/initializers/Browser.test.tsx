@@ -135,6 +135,8 @@ describe("the dialog", () => {
       return render().includes(WEIGHT);
     };
     expect(await shownFor(false, () => openToCreate(0, 0))).toBe(true);
+    expect(shown(render())).toContain("Spawn weight");
+    expect(shown(render())).not.toContain("spawn_weight");
     expect(await shownFor(true, () => openToCreate(0, 0))).toBe(false);
     expect(await shownFor(false, () => openFor([0]))).toBe(false);
   });
@@ -322,13 +324,14 @@ describe("the buttons", () => {
   });
 
   it("assign the highlighted row", async () => {
+    browser().highlight(HOME.name);
     render();
     drawnButton("Use this system").onClick();
     await until(() =>
       expect(mockedIpc.applyOp).toHaveBeenCalledWith({
         type: "SetInitializer",
         system: 2,
-        initializer: SOL.name,
+        initializer: HOME.name,
       }),
     );
   });

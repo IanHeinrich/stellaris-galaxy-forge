@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- Choosing the initializer a system already has no longer adds a change to undo.
 - The initializers legend no longer has a sideways scrollbar. Long script names
   go onto a second line.
 - With symmetry on, adding a system to a scenario no longer puts a copy on top

@@ -23,6 +23,7 @@ import { useTextMemo } from "../app/languageStore";
 import { PREF_KEYS } from "../app/prefKeys";
 import { isBoolean, isString, prefField } from "../app/prefs";
 import { applySymmetric, withTrackedSystems } from "../editor/editorEdits";
+import { hasInitializer } from "../editor/symmetricEdits";
 import { addSpecialClusterAt, addSystemAt } from "../editor/systemAddEdits";
 import { useGalaxyStore } from "../galaxyStore";
 import { requestRegistry } from "../gameData/registryReads";
@@ -227,11 +228,12 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
     return addSpecialClusterAt(shown.seed, point.x, point.y, cluster, true, near);
   }
 
-  function write(key: string, writes: () => void): Promise<boolean> {
+  /** Writes `key` as chosen; true too where every system has it already, which makes no edit. */
+  async function write(key: string, writes: () => void): Promise<boolean> {
     const { mode, targets, pending, spawnWeight, join } = get();
     const initializer = key === RANDOM_KEY ? null : key;
     if (mode === "create") {
-      if (pending === null) return Promise.resolve(false);
+      if (pending === null) return false;
       const placing = browserPlacing(key);
       if (placing.kind === "cluster") return addCluster(placing.cluster, pending, writes);
       writes();
@@ -239,15 +241,20 @@ export const useInitializerBrowserStore = create<InitializerBrowserState>((set, 
       return addSystemAt(pending.x, pending.y, initializer, weight, join);
     }
     if (targets.length === 0 || browserPlacing(key).kind === "cluster") {
-      return Promise.resolve(false);
+      return false;
     }
     writes();
-    return withTrackedSystems(targets, (tracked) =>
+    let had = false;
+    const applied = await withTrackedSystems(targets, (tracked) =>
       applySymmetric(() => {
-        const ids = tracked.flatMap((t) => t.id ?? []);
+        const { systems } = useGalaxyStore.getState();
+        const held = tracked.flatMap((t) => (t.id === null ? [] : (systems.get(t.id) ?? [])));
+        const ids = held.filter((s) => !hasInitializer(s, initializer)).map((s) => s.id);
+        had = held.length > 0 && ids.length === 0;
         return ids.length === 0 ? null : assignOp(ids, initializer);
       }),
     );
+    return applied || had;
   }
 
   /** Writes `key`, then closes its window, or shows again what one that is open offers now. */

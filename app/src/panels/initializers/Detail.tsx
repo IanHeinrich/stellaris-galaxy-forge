@@ -32,7 +32,6 @@ import { rolledPlanets, usePlanets } from "../addSystem/rowFacts";
 import { NumberField } from "../chrome/tools/NumberField";
 import { Pills } from "../inspector/system/sections/bodies";
 import { InitializerSpawn } from "../inspector/system/sections/scenario/Initializer";
-import { richMessage } from "../richMessage";
 import { BrowseFact } from "../specialPicker/PickNotes";
 import { SymmetryNote } from "../SymmetryNote";
 import { useAddSystemPreview } from "../useAddSystemPreview";
@@ -53,14 +52,9 @@ function SpawnWeight() {
   if (usePaintLayer()) return null;
   return (
     <div className="ib-weight">
-      <span>
-        {richMessage("fields.initializers.spawn_weight", {
-          // eslint-disable-next-line local/no-raw-text -- the script the game reads
-          code: <span className="mono">spawn_weight = &#123; base = N &#125;</span>,
-        })}
-      </span>
+      <span>{t("system.spawn.weight_label")}</span>
       <NumberField
-        label={t("fields.initializers.spawn_weight_label")}
+        label={t("system.spawn.weight_label")}
         range={{ min: 0 }}
         value={spawnWeight ?? 1}
         onApply={setSpawnWeight}

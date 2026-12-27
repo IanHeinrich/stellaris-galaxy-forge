@@ -17,6 +17,7 @@ import {
   plannedMoveOp,
   preventOp,
   remove,
+  sameInitializer,
   sameSeat,
   scripts,
   weights,
@@ -76,7 +77,13 @@ const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
   SetInitializer: {
     systems: ({ system }) => [system],
     wide: (op) =>
-      entriesOp(op, [[op.system, op.initializer]], initializers, "ops.set_initializer_of"),
+      entriesOp(
+        op,
+        [[op.system, op.initializer]],
+        initializers,
+        "ops.set_initializer_of",
+        sameInitializer,
+      ),
   },
   SetSpawnWeight: {
     systems: ({ system }) => [system],
@@ -208,7 +215,7 @@ function widenBatch(op: Extract<Op, { type: "Batch" }>): Op {
   const initializerOps = members("SetInitializer");
   if (initializerOps) {
     const entries = initializerOps.map((m) => [m.system, m.initializer] as const);
-    return entriesOp(op, entries, initializers, "ops.set_initializer_of");
+    return entriesOp(op, entries, initializers, "ops.set_initializer_of", sameInitializer);
   }
   const weightOps = members("SetSpawnWeight");
   if (weightOps) {

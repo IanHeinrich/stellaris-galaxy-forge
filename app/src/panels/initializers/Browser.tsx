@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   browserKey,
   browserPlacing,
@@ -65,6 +65,8 @@ function Browsing() {
   const specialRead = useInitializerBrowserStore((s) => s.special);
   const roll = useInitializerBrowserStore((s) => s.roll);
   const failed = useInitializerBrowserStore((s) => s.failed);
+  /** The row a search or a group lit, which the player hasn't picked. */
+  const [offered, setOffered] = useState<string | null>(null);
 
   const initializers = useRegistry("initializers");
   const read = bothRead(initializers, specialRead);
@@ -92,11 +94,14 @@ function Browsing() {
   const keys = useMemo(() => (random ? [RANDOM_KEY, ...listed] : listed), [listed, random]);
   const creating = mode === "create";
   // Picking Random takes a system's initializer away, so a search goes to it only where it finds
-  // no initializer. Systems that differ open on none, and so does one whose initializer the install
-  // lacks, so Enter alone never changes them.
+  // no initializer. With no search, only the player lights a row other than the one in use: systems
+  // that differ have none, nor has one whose initializer the install lacks, so Enter alone never
+  // changes them.
   const lit = shownHighlight(keys, highlighted, read.kind !== "ready");
-  const unpicked = !creating && lit === null && group === null && !searching;
-  const found = unpicked ? [] : searching && listed.length > 0 ? listed : keys;
+  const current = useMemo(() => currentKeys(targets, systems), [targets, systems]);
+  const unpicked = !creating && (lit === null || lit === offered) && group === null && !searching;
+  const inUse = current.size === 1 ? keys.filter((key) => current.has(key)) : [];
+  const found = unpicked ? inUse : searching && listed.length > 0 ? listed : keys;
   const pinnedNow = lit !== null && pinnedKeys.includes(lit);
   const entry = (lit === null ? undefined : byKey.get(lit)) ?? null;
   const cluster = entry?.kind === "cluster" ? entry.special.pick.cluster : null;
@@ -113,7 +118,6 @@ function Browsing() {
     const held = byKey.get(key);
     return held?.kind === "cluster" ? held.special.pick.cluster.in_galaxy : 0;
   };
-  const current = useMemo(() => currentKeys(targets, systems), [targets, systems]);
 
   const blocked = cluster === null ? null : (failed ?? (roll && clusterRefusal(roll)));
   const pin = (key: string) => {
@@ -169,7 +173,14 @@ function Browsing() {
         )
       }
       highlighted={lit}
-      onHighlight={highlight}
+      onHighlight={(key) => {
+        setOffered(null);
+        highlight(key);
+      }}
+      onFound={(key) => {
+        setOffered(key);
+        highlight(key);
+      }}
       onChoose={(keepOpen, repeat) => {
         if (!repeat) choose(keepOpen);
       }}

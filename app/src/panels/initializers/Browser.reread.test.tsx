@@ -174,6 +174,41 @@ it("opens on no row over a system whose initializer turns out to be missing once
   expect(mockedIpc.applyOp).not.toHaveBeenCalled();
 });
 
+describe("the highlight once the search is cleared", () => {
+  const searchAndClear = (draw: () => void, then?: () => void) => {
+    browser().setQuery("empire_init");
+    draw();
+    expect(choice()).toEqual({ row: HOME.name, use: true });
+    then?.();
+    draw();
+    browser().setQuery("");
+    draw();
+  };
+
+  it("is on nothing over systems that differ, unless the player lit a row", async () => {
+    browser().openFor([1, 2]);
+    await until(() => expect(browser().special.kind).toBe("ready"));
+    const { draw } = opened();
+    searchAndClear(draw);
+    expect(choice()).toEqual({ row: null, use: false });
+    press("Enter");
+    expect(mockedIpc.applyOp).not.toHaveBeenCalled();
+
+    const list = () => lastDrawn(({ type }) => type === ListBox, "the list") as unknown;
+    searchAndClear(draw, () =>
+      (list() as { onHighlight: (key: string) => void }).onHighlight(HOME.name),
+    );
+    expect(choice()).toEqual({ row: HOME.name, use: true });
+  });
+
+  it("is on the initializer in use where the systems share one", () => {
+    const { draw } = opened();
+    expect(choice()).toEqual({ row: SOL.name, use: true });
+    searchAndClear(draw);
+    expect(choice()).toEqual({ row: SOL.name, use: true });
+  });
+});
+
 describe("the highlight as the player searches", () => {
   it("goes to the first initializer found when the search leaves its row out", async () => {
     const { draw } = opened();

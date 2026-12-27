@@ -41,8 +41,6 @@
   "fields.initializers.pin_named": "Pin {name}",
   "fields.initializers.unpin_titled": "Unpin (Ctrl+D)",
   "fields.initializers.pin_titled": "Pin (Ctrl+D)",
-  "fields.initializers.spawn_weight": "Empire spawn — writes {code}",
-  "fields.initializers.spawn_weight_label": "Spawn weight",
   "fields.initializers.example": "This is an example. The game rolls its own when it creates the galaxy.",
   "fields.initializers.resources": "Resources",
   "fields.initializers.spawns": "Spawns",
