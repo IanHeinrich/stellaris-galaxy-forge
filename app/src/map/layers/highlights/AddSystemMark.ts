@@ -12,6 +12,16 @@ const MARKER_DASHES = 12;
 const MARKER_WIDTH = 1.5;
 const EDGE_DASHES = 160;
 
+/** Traces and strokes on `g` the dashed ring of a new system at (x, y), `px` world units to a pixel. */
+export function ringNew(
+  g: Graphics,
+  { x, y }: Pt,
+  { radius = PICK_RADIUS_PX, px = 1, refused = false } = {},
+): void {
+  dashedCircle(g, x, y, radius * px, MARKER_DASHES);
+  g.stroke({ ...(refused ? REFUSED : CLEAR), width: MARKER_WIDTH * px });
+}
+
 /**
  * Where a system is being added: a mark the size of a star's click area on screen, and how far
  * out a system may stand when the point is past it.
@@ -31,8 +41,7 @@ export class AddSystemMark {
     placeAt(this.marker, preview);
     if (!preview) return;
     const refused = preview.tooClose || preview.edge !== null;
-    dashedCircle(this.marker, 0, 0, PICK_RADIUS_PX, MARKER_DASHES);
-    this.marker.stroke({ ...(refused ? REFUSED : CLEAR), width: MARKER_WIDTH });
+    ringNew(this.marker, { x: 0, y: 0 }, { refused });
     if (preview.edge !== null) {
       dashedCircle(this.edge, 0, 0, preview.edge, EDGE_DASHES);
       this.edge.stroke({ ...REFUSED, pixelLine: true });

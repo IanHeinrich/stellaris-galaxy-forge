@@ -1,10 +1,10 @@
 /* The star picker: a browse dialog, narrower where it has no detail pane, as where it ticks a mix. */
-.star-picker:not(.browse-beside) {
+.browse.star-picker {
   width: min(840px, 100%);
   height: min(640px, 100%);
 }
 
-.star-picker:not(.browse-beside) .browse-cols {
+.star-picker .browse-cols {
   --groups: min(180px, 30%);
   --detail: min(280px, 40%);
 }

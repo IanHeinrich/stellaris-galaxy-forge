@@ -14,6 +14,7 @@ import {
   bodyModel,
   bodyTier,
   drawnDisc,
+  drawnHaze,
   dressModelSprite,
   namedSurface,
   UPRIGHT,
@@ -44,8 +45,6 @@ const CHANCE_RING_ALPHA = 0.4;
 const CUT_ALPHA = 0.3;
 /** A body the game never places shows faint, behind its dashed halo. */
 const NEVER_ALPHA = 0.4;
-/** The atmosphere haze never reaches less than this far past the limb, in pixels. */
-const RIM_MIN_PX = 2;
 /** The game's ring texture, a radial strip wrapped round the ring. */
 const RING_KEY = "planet_ring";
 /** The baked ring's warm neutral, and how far it leans towards the body's own tint. */
@@ -466,7 +465,8 @@ export class BodiesLayer implements SystemLayer {
       sized(art, artWidth);
       if (glaze) sized(glaze, artWidth);
       if (shade) sized(shade, d);
-      if (rim && body.atmosphere) this.drawRim(rim, body.atmosphere, d / 2);
+      if (rim && body.atmosphere)
+        this.drawRim(rim, body.atmosphere, d / 2, drawnHaze(body, d / 2, this.scale));
       if (ring) sizeRing(ring, d / 2);
       if (glyph) glyph.scale.set((d * GLYPH_SCALE) / GLYPH_FONT_PX);
       if (halo) drawHalo(halo, d / 2, this.scale);
@@ -477,9 +477,8 @@ export class BodiesLayer implements SystemLayer {
    * Concentric strokes added over the limb, brightest on it and fading both ways, so the haze
    * glows out of the disc's edge instead of outlining it.
    */
-  private drawRim(rim: Graphics, atmosphere: Atmosphere, radius: number): void {
+  private drawRim(rim: Graphics, atmosphere: Atmosphere, radius: number, width: number): void {
     rim.clear();
-    const width = Math.max(HAZE_ART.width * atmosphere.width * radius, RIM_MIN_PX / this.scale);
     const step = width / HAZE_ART.steps;
     const inset = Math.round(HAZE_ART.steps * HAZE_ART.inset);
     const peak = Math.min(1, HAZE_ART.alpha * atmosphere.intensity);

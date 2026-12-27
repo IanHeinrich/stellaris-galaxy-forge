@@ -3,7 +3,7 @@ import { useMapChromeStore } from "../../../store/mapChromeStore";
 
 /**
  * One entry of a menu: closes the menu, then runs `run`, as the menu bar's items do. A `shortcut`
- * shows on the right of its first line. A `refusal` disables the item, and shows its reason below
+ * shows on the right of its first line, and a `hint` in grey under it. A `refusal` disables the item, and shows its reason below
  * the label and as the tooltip. It is the menu's active row while it has the pointer or the
  * focus, showing the pick card `card` names.
  */
@@ -14,6 +14,7 @@ export function MenuItem({
   disabled,
   title,
   shortcut,
+  hint,
   refusal,
   children,
 }: {
@@ -23,6 +24,7 @@ export function MenuItem({
   disabled?: boolean;
   title?: string;
   shortcut?: string;
+  hint?: string;
   refusal?: string | null;
   children: ReactNode;
 }) {
@@ -30,7 +32,8 @@ export function MenuItem({
   const enterMenuRow = useMapChromeStore((s) => s.enterMenuRow);
   const leaveMenuRow = useMapChromeStore((s) => s.leaveMenuRow);
   const enter = (el: HTMLElement) => enterMenuRow({ el, card: card ?? null });
-  const classes = [className, shortcut && "keyed", refusal && "hinted"].filter(Boolean).join(" ");
+  const under = refusal || hint;
+  const classes = [className, shortcut && "keyed", under && "hinted"].filter(Boolean).join(" ");
   return (
     <button
       type="button"
@@ -48,7 +51,7 @@ export function MenuItem({
       }}
     >
       {children}
-      {refusal && <span className="muted">{refusal}</span>}
+      {under && <span className="muted">{under}</span>}
       {shortcut && <kbd>{shortcut}</kbd>}
     </button>
   );

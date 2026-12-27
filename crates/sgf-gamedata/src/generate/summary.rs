@@ -16,9 +16,10 @@ use crate::generate::menu::{
     SpecialCluster, SpecialLayout, cluster_row, document_clusters, special_layouts,
 };
 use crate::generate::multi_star::{LayoutDiagram, diagram};
+use crate::generate::varies::varies;
 use crate::generate::{GenerateError, layout_structures, layouts_for, star_classes};
+use crate::initializers::spawn_rolls::BodySpans;
 use crate::initializers::{BodyClass, InitPlanet, Initializer};
-use crate::install::script::{Range, whole};
 use crate::loc::localisation::Localisation;
 
 /// The smallest and largest number a pick can give.
@@ -65,14 +66,15 @@ pub struct PickSummary {
     pub star_classes: Vec<Named>,
     /// The star's own description, when the pick has one star class the install describes.
     pub star_description: Option<String>,
-    /// Planets beside the star, asteroids aside.
+    /// The fewest and most planets a roll gives about all its stars; a star, a moon or an asteroid
+    /// is none. A cluster's are of all its systems.
     pub planets: Span,
     /// The most moons any one planet can have.
     pub max_moons: u32,
     pub moons: Presence,
     pub belts: Span,
     pub belt_kinds: Vec<Feature>,
-    /// Asteroids on the belts, moons aside.
+    /// The fewest and most bodies of an asteroid class, moons aside.
     pub asteroids: Span,
     /// Bodies the layouts name: `Vermilion`, `The Cabin`.
     pub named_bodies: Vec<Feature>,
@@ -93,10 +95,18 @@ pub struct PickSummary {
     /// What a special layout's script makes that the add leaves out.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub comes_without: Vec<LeftOut>,
-    /// A global event target the layout's script saves is one the save holds already, so
-    /// the add leaves it, and the story it starts, with the system that has it.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub story_kept_by_existing: bool,
+    /// Set when a global event target the layout's script saves is one the save holds already,
+    /// so the add leaves it, and the story it starts, where it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub story_kept: Option<StoryKept>,
+}
+
+/// Where the story of a layout already is in the galaxy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct StoryKept {
+    /// The system its event targets stand in; `None` when they name neither a system nor a body.
+    pub system: Option<u32>,
 }
 
 /// What a layout's script plants on one of its bodies.
@@ -134,6 +144,8 @@ pub struct StarPick {
 pub struct SpecialPick {
     pub layout: SpecialLayout,
     pub summary: PickSummary,
+    /// Another seed gives another name, body, place, size or ring, its deposits aside.
+    pub varies: bool,
     /// Its layout with each range at its middle, as the builder draws an arrangement.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -194,6 +206,7 @@ pub fn special_picks(gd: &GameData, session: &Session) -> Vec<SpecialPick> {
             Some(SpecialPick {
                 layout,
                 summary,
+                varies: varies(gd, init),
                 diagram: Some(diagram(gd, init)),
             })
         })
@@ -243,7 +256,14 @@ fn special_summary(
     save: &SaveFacts,
     session: &Session,
 ) -> PickSummary {
-    let mut summary = layouts_summary(gd, init, &[init], save, session);
+    let mut summary = layouts_summary(
+        gd,
+        init,
+        merge(gd, &[init], Drawn::One),
+        &[init],
+        save,
+        session,
+    );
     let heads_more = document_clusters(gd, session)
         .iter()
         .any(|(cluster, _)| cluster.home == init.name);
@@ -267,23 +287,30 @@ fn cluster_summary(
         .filter_map(|layout| gd.initializers.get(layout))
         .collect();
     match layouts.first() {
-        Some(home) => layouts_summary(gd, home, &layouts, save, session),
-        None => merge(gd, &[]),
+        Some(home) => layouts_summary(
+            gd,
+            home,
+            merge(gd, &layouts, Drawn::All),
+            &layouts,
+            save,
+            session,
+        ),
+        None => merge(gd, &[], Drawn::All),
     }
 }
 
 /// The card for the systems of `layouts` added together, `home` the one whose DLC, cap and
-/// count in the galaxy it shows: what they give, merged, the anomalies, dig sites and
+/// count in the galaxy it shows: `summary`, what they give, with the anomalies, dig sites and
 /// megastructures each comes with and what each comes without, and whether the save holds a
 /// global event target any of them saves.
 fn layouts_summary(
     gd: &GameData,
     home: &Initializer,
+    mut summary: PickSummary,
     layouts: &[&Initializer],
     save: &SaveFacts,
     session: &Session,
 ) -> PickSummary {
-    let mut summary = merge(gd, layouts);
     summary.dlc = save.dlc_need(gd, home);
     summary.max_instances = home.max_instances;
     summary.in_galaxy = Some(save.in_galaxy(&home.name));
@@ -300,15 +327,16 @@ fn layouts_summary(
     }
     summary.comes_without.sort_unstable();
     summary.comes_without.dedup();
-    summary.story_kept_by_existing =
-        session
-            .save("errors.doing.read_event_targets")
-            .is_ok_and(|save| {
-                layouts
-                    .iter()
-                    .flat_map(|init| saved_targets(init))
-                    .any(|name| save.holds_event_target(&name))
-            });
+    if let Ok(save) = session.save("errors.doing.read_event_targets") {
+        let held: Vec<String> = layouts
+            .iter()
+            .flat_map(|init| saved_targets(init))
+            .filter(|name| save.holds_event_target(name))
+            .collect();
+        summary.story_kept = (!held.is_empty()).then(|| StoryKept {
+            system: held.iter().find_map(|name| save.event_target_system(name)),
+        });
+    }
     summary
 }
 
@@ -404,7 +432,7 @@ pub fn star_pick_summary(
     if layouts.is_empty() {
         return Err(GenerateError::NoLayoutFor(class.to_owned()));
     }
-    let mut summary = merge(gd, &layouts);
+    let mut summary = merge(gd, &layouts, Drawn::One);
     summary.star_classes = vec![named(gd, class)];
     summary.star_description = description(gd, class);
     let systems = session.graph().systems.values();
@@ -414,7 +442,7 @@ pub fn star_pick_summary(
 
 /// The card for Random: the plain layouts, merged.
 pub fn random_summary(gd: &GameData) -> PickSummary {
-    merge(gd, &plain_initializers(gd))
+    merge(gd, &plain_initializers(gd), Drawn::One)
 }
 
 /// What one layout can give, before merging.
@@ -432,16 +460,17 @@ struct Reach {
 }
 
 fn reach(gd: &GameData, init: &Initializer) -> Reach {
+    let BodySpans { planets, asteroids } = gd.body_spans(init);
     let mut out = Reach {
         stars: layout_stars(gd, init)
             .iter()
             .map(|s| s.key.clone())
             .collect(),
-        planets: Span { min: 0, max: 0 },
+        planets,
         max_moons: 0,
         belts: init.asteroid_belts.len() as u32,
         belt_kinds: Vec::new(),
-        asteroids: Span { min: 0, max: 0 },
+        asteroids,
         named: Vec::new(),
         notable: Vec::new(),
         modifiers: Vec::new(),
@@ -451,23 +480,19 @@ fn reach(gd: &GameData, init: &Initializer) -> Reach {
         push(&mut out.belt_kinds, &belt.kind);
     }
     let star = init.planets.iter().position(|p| star_body(gd, &p.class));
+    let orbiters = init
+        .planets
+        .iter()
+        .flat_map(|block| match star_body(gd, &block.class) {
+            true => block.moons.as_slice(),
+            false => std::slice::from_ref(block),
+        });
+    for planet in orbiters.filter(|planet| planet.copies().max > 0) {
+        let moons: u32 = planet.moons.iter().map(|moon| moon.copies().max).sum();
+        out.max_moons = out.max_moons.max(moons);
+        out.rings |= can_ring(gd, planet);
+    }
     for (i, block) in init.planets.iter().enumerate() {
-        let count = span(block.count);
-        let count = match Some(i) == star {
-            true => Span { min: 0, max: 0 },
-            false => count,
-        };
-        let total = match asteroids_only(gd, &block.class) {
-            true => &mut out.asteroids,
-            false => &mut out.planets,
-        };
-        total.min += count.min;
-        total.max += count.max;
-        if count.max > 0 {
-            let moons: u32 = block.moons.iter().map(|m| span(m.count).max).sum();
-            out.max_moons = out.max_moons.max(moons);
-            out.rings |= can_ring(gd, block);
-        }
         let bodies: Vec<&InitPlanet> = match Some(i) == star {
             true => block.moons.iter().collect(),
             false => std::iter::once(block).chain(&block.moons).collect(),
@@ -498,25 +523,6 @@ fn push(list: &mut Vec<String>, item: &str) {
     }
 }
 
-fn span(count: Range) -> Span {
-    Span {
-        min: whole(count.min),
-        max: whole(count.max),
-    }
-}
-
-/// A class, or every class of a list, that is an asteroid.
-pub(crate) fn asteroids_only(gd: &GameData, class: &BodyClass) -> bool {
-    let Some(class) = class.named() else {
-        return false;
-    };
-    let asteroid = |key: &str| gd.planet_classes.get(key).is_some_and(|c| c.asteroid);
-    match gd.planet_lists.get(class) {
-        Some(list) => !list.is_empty() && list.iter().all(|key| asteroid(key)),
-        None => asteroid(class),
-    }
-}
-
 /// The layout's `has_ring`, else whether any class the block can be has a chance of one.
 fn can_ring(gd: &GameData, block: &InitPlanet) -> bool {
     if let Some(ring) = block.has_ring {
@@ -540,11 +546,30 @@ fn can_ring(gd: &GameData, block: &InitPlanet) -> bool {
     }
 }
 
-fn merge(gd: &GameData, layouts: &[&Initializer]) -> PickSummary {
+/// Which of the layouts a pick merges one add makes.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Drawn {
+    One,
+    All,
+}
+
+fn merge(gd: &GameData, layouts: &[&Initializer], drawn: Drawn) -> PickSummary {
     let reaches: Vec<Reach> = layouts.iter().map(|init| reach(gd, init)).collect();
-    let spanned = |pick: fn(&Reach) -> Span| Span {
-        min: reaches.iter().map(|r| pick(r).min).min().unwrap_or(0),
-        max: reaches.iter().map(|r| pick(r).max).max().unwrap_or(0),
+    let spanned = |pick: fn(&Reach) -> Span| {
+        let (fewest, most) = (
+            reaches.iter().map(|r| pick(r).min),
+            reaches.iter().map(|r| pick(r).max),
+        );
+        match drawn {
+            Drawn::One => Span {
+                min: fewest.min().unwrap_or(0),
+                max: most.max().unwrap_or(0),
+            },
+            Drawn::All => Span {
+                min: fewest.sum(),
+                max: most.sum(),
+            },
+        }
     };
     let features = |pick: fn(&Reach) -> &Vec<String>, name: &dyn Fn(&str) -> String| {
         let mut keys: Vec<String> = Vec::new();
@@ -555,7 +580,7 @@ fn merge(gd: &GameData, layouts: &[&Initializer]) -> PickSummary {
         }
         keys.into_iter()
             .map(|key| Feature {
-                every: reaches.iter().all(|r| pick(r).contains(&key)),
+                every: drawn == Drawn::All || reaches.iter().all(|r| pick(r).contains(&key)),
                 name: name(&key),
                 key,
             })
@@ -563,7 +588,7 @@ fn merge(gd: &GameData, layouts: &[&Initializer]) -> PickSummary {
     };
     let presence = |has: fn(&Reach) -> bool| match reaches.iter().filter(|r| has(r)).count() {
         0 => Presence::Never,
-        n if n == reaches.len() => Presence::Every,
+        n if n == reaches.len() || drawn == Drawn::All => Presence::Every,
         _ => Presence::SomeLayouts,
     };
     let loc = |key: &str| gd.loc.name_or_readable(key);
@@ -598,7 +623,7 @@ fn merge(gd: &GameData, layouts: &[&Initializer]) -> PickSummary {
         in_galaxy: None,
         comes_with: Vec::new(),
         comes_without: Vec::new(),
-        story_kept_by_existing: false,
+        story_kept: None,
     }
 }
 

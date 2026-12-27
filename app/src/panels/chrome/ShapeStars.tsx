@@ -152,6 +152,9 @@ export function StarsRow({ stars }: { stars: StarChoice }) {
           }}
         />
       </label>
+      {stars.kind === "random" && (
+        <div className="muted tool-hint shape-odds">{t("overlays.menu.random_odds")}</div>
+      )}
       {stars.kind === "mix" && <MixBoxes classes={classes} ticked={stars.classes} />}
     </>
   );

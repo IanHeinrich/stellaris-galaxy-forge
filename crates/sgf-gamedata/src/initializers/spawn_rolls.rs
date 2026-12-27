@@ -27,6 +27,10 @@ use crate::install::script::{Range, whole};
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::star_classes::StarClass;
 
+mod spans;
+
+pub(crate) use spans::BodySpans;
+
 const PLANET_NAME: &str = "PLANET_NAME_FORMAT";
 const SATELLITE_NAME: &str = "SUBPLANET_NAME_FORMAT";
 /// `satellite_naming_policy` values, and how each numbers the bodies around its body.

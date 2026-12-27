@@ -1,18 +1,15 @@
-import { useRef, type FormEvent, type ReactNode } from "react";
-import type { Rect } from "../../lib/menuAim";
+import type { FormEvent, ReactNode } from "react";
 import { useT } from "../../store/app/languageStore";
 import { Dialog } from "../Dialog";
 import "./browse.css";
-import { useBeside } from "./useBeside";
 import { useBrowserKeys, type BrowserKeys } from "./useBrowserKeys";
 
 /**
- * Where a large window sits over the map: centred on a scrim, whose press closes it; filling the
- * map, where only its buttons and Escape close it, so a stray press loses no choices; or beside an
- * area of the map, in its pixels, which stays in view, where a press or a wheel turn outside closes
- * it. None can be dragged.
+ * Where a large window sits over the map: centred on a scrim, whose press closes it, or filling the
+ * map, where only its buttons and Escape close it, so a stray press loses no choices. Neither can be
+ * dragged.
  */
-export type WindowPlace = { kind: "centre" } | { kind: "fill" } | { kind: "beside"; area: Rect };
+export type WindowPlace = "centre" | "fill";
 
 /**
  * What the keyboard does in a window besides `Dialog`'s Escape and Tab: moves over and picks from
@@ -37,10 +34,9 @@ const NO_LIST: BrowserKeys<never> = {
   onChoose: () => undefined,
 };
 
-const CLASSES: Record<WindowPlace["kind"], string> = {
+const CLASSES: Record<WindowPlace, string> = {
   centre: "browse",
   fill: "browse browse-fill",
-  beside: "browse browse-beside",
 };
 
 /**
@@ -70,8 +66,6 @@ export function WindowFrame<K extends string = never>({
   children: ReactNode;
 }) {
   const t = useT();
-  const inner = useRef<HTMLDivElement>(null);
-  const placed = useBeside(place.kind === "beside" ? place.area : undefined, inner, onClose);
   const form = keyboard.kind === "form";
   const { search: searchRef, onKeyDown } = useBrowserKeys<K>(
     keyboard.kind === "list" ? keyboard.list : NO_LIST,
@@ -111,17 +105,14 @@ export function WindowFrame<K extends string = never>({
   );
   const dialog = (
     <Dialog
-      className={
-        className === undefined ? CLASSES[place.kind] : `${CLASSES[place.kind]} ${className}`
-      }
-      style={placed}
+      className={className === undefined ? CLASSES[place] : `${CLASSES[place]} ${className}`}
       scrim="browse-scrim"
       label={title}
       onClose={onClose}
-      onDismiss={place.kind === "centre" ? onClose : undefined}
+      onDismiss={place === "centre" ? onClose : undefined}
       onKeyDown={form ? undefined : onKeyDown}
     >
-      <div ref={inner} className="browse-inner">
+      <div className="browse-inner">
         {form ? (
           <form
             className="browse-form"
@@ -138,5 +129,5 @@ export function WindowFrame<K extends string = never>({
       </div>
     </Dialog>
   );
-  return place.kind === "fill" ? <div className="browse-scrim">{dialog}</div> : dialog;
+  return place === "fill" ? <div className="browse-scrim">{dialog}</div> : dialog;
 }

@@ -11,11 +11,11 @@ use ts_rs::TS;
 
 use crate::GameData;
 use crate::generate::layouts::{star_blocks, star_body};
-use crate::generate::summary::{Span, asteroids_only};
+use crate::generate::summary::Span;
 use crate::generate::{GenerateError, layouts_for};
 use crate::initializers::orbit_walk::{self, Placed, Walk};
 use crate::initializers::{InitPlanet, Initializer};
-use crate::install::script::{Range, whole};
+use crate::install::script::Range;
 use crate::registries::star_classes::StarClass;
 
 /// How far from the centre a star stands and still makes a close group.
@@ -336,7 +336,10 @@ pub struct Arrangement {
     pub odds: f64,
     /// Its share of the draw among the plain layouts of as many stars: 0.6 for six in ten.
     pub share: f64,
-    /// The fewest and most planets a roll gives about all its stars, asteroids and moons aside.
+    /// The fewest and most planets a roll gives about all its stars, as [`PickSummary::planets`]
+    /// counts them.
+    ///
+    /// [`PickSummary::planets`]: super::summary::PickSummary::planets
     pub planets: Span,
     pub diagram: LayoutDiagram,
 }
@@ -387,34 +390,13 @@ pub fn arrangements(gd: &GameData) -> Vec<Arrangement> {
                 name: shape.name().to_owned(),
                 odds,
                 share: odds / total,
-                planets: planet_span(gd, init),
+                planets: gd.body_spans(init).planets,
                 diagram: LayoutDiagram {
                     stars: walked.into_iter().map(|(star, _)| star).collect(),
                 },
             }
         })
         .collect()
-}
-
-/// The fewest and most planets `init` places about its centre and its stars: each block's
-/// count, a star's own planets for a star, asteroids and spacers aside. A planet no class
-/// fits at its orbit is not spawned, so a roll can give fewer than the fewest.
-fn planet_span(gd: &GameData, init: &Initializer) -> Span {
-    let counted = |block: &InitPlanet| !block.spacer() && !asteroids_only(gd, &block.class);
-    let mut span = Span { min: 0, max: 0 };
-    let blocks = init
-        .planets
-        .iter()
-        .flat_map(|block| match star_body(gd, &block.class) {
-            true => block.moons.iter().collect::<Vec<_>>(),
-            false => vec![block],
-        });
-    for block in blocks.filter(|block| counted(block)) {
-        let count = block.count();
-        span.min += whole(count.min);
-        span.max += whole(count.max);
-    }
-    span
 }
 
 /// `init` walked with each range, count and turn at its middle.

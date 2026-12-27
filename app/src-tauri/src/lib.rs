@@ -64,6 +64,7 @@ pub fn configure<R: Runtime>(builder: Builder<R>) -> Builder<R> {
             commands::get_megastructure_type_choices,
             commands::add_random_system,
             commands::add_random_systems,
+            commands::show_new_systems,
             commands::add_special_system,
             commands::roll_special_cluster,
             commands::add_special_cluster,

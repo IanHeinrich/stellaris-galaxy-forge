@@ -53,7 +53,7 @@ fn added(result: &EditResult) -> &SystemNode {
 #[test]
 fn adding_a_system_needs_game_data_and_a_save() {
     let w = webview();
-    let args = json!({ "seed": 7, "x": 0.0, "y": 0.0, "pick": { "kind": "random" } });
+    let args = json!({ "seed": 7, "x": 0.0, "y": 0.0, "pick": { "kind": "random" }, "links": [] });
     let classes: Vec<StarClassPick> =
         invoke(&w, "get_generator_star_classes", json!({})).expect("star classes");
     assert!(classes.is_empty(), "no game data, no classes: {classes:?}");
@@ -99,7 +99,7 @@ fn add_reroll_rename_delete_and_undo() {
     let result: EditResult = invoke(
         &w,
         "add_random_system",
-        json!({ "seed": 42, "x": x, "y": y, "pick": { "kind": "class", "star_class": "sc_g" } }),
+        json!({ "seed": 42, "x": x, "y": y, "pick": { "kind": "class", "star_class": "sc_g" }, "links": [] }),
     )
     .expect("add a system");
     let system = added(&result).clone();
@@ -186,7 +186,7 @@ fn deleting_added_systems_in_bulk_skips_the_files_own_and_undoes_in_one_step() {
         let result: EditResult = invoke(
             &w,
             "add_random_system",
-            json!({ "seed": seed, "x": x, "y": y, "pick": { "kind": "random" } }),
+            json!({ "seed": seed, "x": x, "y": y, "pick": { "kind": "random" }, "links": [] }),
         )
         .expect("add a system");
         ids.push(added(&result).id);
@@ -270,7 +270,7 @@ fn a_scenario_takes_no_rolled_system() {
     let added = invoke::<EditResult>(
         &w,
         "add_random_system",
-        json!({ "seed": 1, "x": 0.0, "y": 0.0, "pick": { "kind": "random" } }),
+        json!({ "seed": 1, "x": 0.0, "y": 0.0, "pick": { "kind": "random" }, "links": [] }),
     )
     .expect_err("a scenario is refused");
     let rolled = invoke::<EditResult>(

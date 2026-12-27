@@ -4,7 +4,6 @@ import type { SaveMeta } from "../../generated/SaveMeta";
 import type { SystemNode } from "../../generated/SystemNode";
 import type { SystemPick } from "../../generated/SystemPick";
 import { addSystemRefusal, type AddRefusal } from "../../lib/addSystem";
-import type { StarCount } from "../../lib/multiStar";
 import { newSeed } from "../../lib/random";
 import { enabledScriptFor, nextSystemId } from "../../lib/scenario/paint";
 import type { NewSystems } from "../../lib/specialPicks";
@@ -134,14 +133,24 @@ export async function addRandomSystemAt(
 ): Promise<boolean> {
   const pick: SystemPick =
     starClass === null ? { kind: "random" } : { kind: "class", star_class: starClass };
-  const added = await runEdit(() => ipc.addRandomSystem(newSeed(), x, y, pick), spot(x, y));
-  return added !== null;
+  return addRolledSystemAt(newSeed(), x, y, pick, false);
 }
 
-/** Rolls a random binary (2) or trinary (3) at a world point, as `addRandomSystemAt` does. */
-export async function addRandomStarsAt(x: number, y: number, count: StarCount): Promise<boolean> {
-  const pick: SystemPick = { kind: "stars", count };
-  const added = await runEdit(() => ipc.addRandomSystem(newSeed(), x, y, pick), spot(x, y));
+/**
+ * Rolls the system of `pick` from `seed` at a world point of the open save, joined to the systems
+ * near it when `join`, as `addRandomSystemAt` does.
+ */
+export async function addRolledSystemAt(
+  seed: number,
+  x: number,
+  y: number,
+  pick: SystemPick,
+  join: boolean,
+): Promise<boolean> {
+  const added = await runEdit(
+    () => ipc.addRandomSystem(seed, x, y, pick, linksAt(x, y, join)),
+    spot(x, y),
+  );
   return added !== null;
 }
 
@@ -163,11 +172,12 @@ export async function addBuiltSystemAt(
 }
 
 /**
- * Builds a system of the special layout `layout` at a world point of the open document in one
- * edit, with its anomalies and dig sites when `extras`, joined to the systems near it when
+ * Builds a system of the special layout `layout` from `seed` at a world point of the open document
+ * in one edit, with its anomalies and dig sites when `extras`, joined to the systems near it when
  * `join`, and selects it, as `addRandomSystemAt` does.
  */
 export async function addSpecialSystemAt(
+  seed: number,
   x: number,
   y: number,
   layout: string,
@@ -175,7 +185,7 @@ export async function addSpecialSystemAt(
   join: boolean,
 ): Promise<boolean> {
   const added = await runEdit(
-    () => ipc.addSpecialSystem(newSeed(), x, y, layout, extras, linksAt(x, y, join)),
+    () => ipc.addSpecialSystem(seed, x, y, layout, extras, linksAt(x, y, join)),
     spot(x, y),
   );
   return added !== null;
