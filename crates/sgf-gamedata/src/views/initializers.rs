@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sgf_core::message::Message;
-use sgf_core::views::details::SourceLine;
+use sgf_core::views::details::{CountRange, SourceLine};
 use ts_rs::TS;
 
 use crate::GameData;
@@ -24,7 +24,8 @@ pub struct InitPlanetView {
     pub orbit_distance: Option<f64>,
     /// `None` when the game rolls the ring: the block states none and its class can roll one.
     pub has_ring: Option<bool>,
-    pub count: u32,
+    /// How many the game can place.
+    pub count: CountRange,
     pub home_planet: bool,
     pub deposits: Vec<String>,
     pub moons: Vec<InitPlanetView>,
@@ -42,7 +43,7 @@ impl InitPlanetView {
             size: body_size(Some(p), class, moon).map(|range| (whole(range.min), whole(range.max))),
             orbit_distance: p.orbit(),
             has_ring: gd.ring(p, moon),
-            count: p.instances(),
+            count: p.copies(),
             home_planet: p.home_planet,
             deposits: p.deposits.clone(),
             moons: bodies(&p.moons).map(|m| Self::new(m, true, gd)).collect(),

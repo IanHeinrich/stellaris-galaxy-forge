@@ -5,7 +5,7 @@ import {
   starClassLabel,
   type InitializerRow,
 } from "../../../../../lib/initializer/initializerRows";
-import { countWords } from "../../../../../lib/details/spawnFacts";
+import { countWords, isAsteroidClass } from "../../../../../lib/details/spawnFacts";
 import { valueOf } from "../../../../../lib/read";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { useGameDataStore } from "../../../../../store/gameDataStore";
@@ -18,15 +18,18 @@ import { InspectorList } from "../../../InspectorList";
 import { byText } from "../../../listFilter";
 import { Section } from "../../../parts";
 import { INLINE_RESOURCES } from "../../../rows";
-import { Rolled } from "../../../states";
+import { NeverPlaced, Rolled } from "../../../states";
 import { PlanetIcon } from "../../../PlanetIcon";
-import { Pills, PlanetSize } from "../bodies";
+import { BlockCount, Pills, PlanetSize } from "../bodies";
 
 function BodyRow({ row }: { row: InitializerRow }) {
   const t = useT();
   const names = useGameDataStore((s) => s.names);
   const wide = row.resources.length > INLINE_RESOURCES;
   const classText = (row.classKey && names.get(row.classKey)) ?? row.classLabel;
+  const { min, max } = row.count;
+  const once = min === 1 && max === 1;
+  const asteroid = useGameDataStore((s) => isAsteroidClass(row.planetClass, s.planetClasses));
   const name = (row.nameKey && names.get(row.nameKey)) ?? row.nameKey ?? "—";
   return (
     <div className={`ins-prow static${row.moon ? " moon" : ""}${wide ? " wide" : ""}`}>
@@ -34,7 +37,6 @@ function BodyRow({ row }: { row: InitializerRow }) {
       <span>
         <span className="l1">
           {name}
-          {row.count > 1 && <Chip>×{row.count}</Chip>}
           {row.homePlanet && <Chip>{t("system.initializer_spawn.home_planet")}</Chip>}
         </span>
         <span className="l2">
@@ -51,9 +53,11 @@ function BodyRow({ row }: { row: InitializerRow }) {
           </span>
         )}
       </span>
-      {!wide && (
+      {(!wide || !once) && (
         <span className="rs">
-          <Pills rows={row.resources} />
+          {max === 0 && <NeverPlaced />}
+          {max > 0 && !once && <BlockCount count={row.count} moon={row.moon} asteroid={asteroid} />}
+          {!wide && <Pills rows={row.resources} />}
         </span>
       )}
     </div>

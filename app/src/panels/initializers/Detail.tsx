@@ -17,6 +17,7 @@ import {
 } from "../../lib/initializer/initializerGroups";
 import { displayName } from "../../lib/names";
 import { resourceSprite } from "../../lib/resources";
+import { isSpawnWeight } from "../../lib/scenario/spawn";
 import { StillCanvas } from "../../map/still/StillCanvas";
 import { systemPicture } from "../../map/system/picture/SystemPicture";
 import { useDetailsStore } from "../../store/detailsStore";
@@ -30,6 +31,7 @@ import {
 import { SpecialFacts, WhereMap } from "../addSystem/AddDetail";
 import { rolledPlanets, usePlanets } from "../addSystem/rowFacts";
 import { NumberField } from "../chrome/tools/NumberField";
+import type { NumberRange } from "../chrome/tools/typedInto";
 import { Pills } from "../inspector/system/sections/bodies";
 import { InitializerSpawn } from "../inspector/system/sections/scenario/Initializer";
 import { BrowseFact } from "../specialPicker/PickNotes";
@@ -39,6 +41,11 @@ import { useNamed } from "../useNamed";
 import { entryFacts } from "./entryFacts";
 
 const NO_SYSTEMS: readonly PlacedSystem[] = [];
+
+const WEIGHTS: NumberRange = {
+  min: 0,
+  rule: { takes: isSpawnWeight, refusal: "system.spawn.weight_refused" },
+};
 
 /**
  * The weight an empire spawn is written with, which is the only number the browser sets. Only a new
@@ -55,7 +62,7 @@ function SpawnWeight() {
       <span>{t("system.spawn.weight_label")}</span>
       <NumberField
         label={t("system.spawn.weight_label")}
-        range={{ min: 0 }}
+        range={WEIGHTS}
         value={spawnWeight ?? 1}
         onApply={setSpawnWeight}
       />

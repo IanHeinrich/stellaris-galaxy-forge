@@ -22,7 +22,7 @@ function star(name: string | null) {
     size: null,
     orbit_distance: null,
     has_ring: false,
-    count: 1,
+    count: { min: 1, max: 1 },
     home_planet: false,
     deposits: [],
     moons: [],

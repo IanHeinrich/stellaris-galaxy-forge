@@ -35,6 +35,8 @@ import {
 import { mockedIpc } from "../../test/ipc";
 import { stubPrefs } from "../../test/prefs";
 import { until } from "../../test/wait";
+import { NumberField } from "../chrome/tools/NumberField";
+import { typedInto, type NumberRange } from "../chrome/tools/typedInto";
 import { InitializerBrowser } from "./Browser";
 import { ready, WAITING } from "../../lib/read";
 
@@ -135,6 +137,11 @@ describe("the dialog", () => {
       return render().includes(WEIGHT);
     };
     expect(await shownFor(false, () => openToCreate(0, 0))).toBe(true);
+    const field = lastDrawn(({ type }) => type === NumberField, "the weight") as {
+      range: NumberRange;
+    };
+    expect(typedInto("0", field.range)).toEqual({ kind: "refused" });
+    expect(typedInto("0.5", field.range)).toEqual({ kind: "taken", value: 0.5 });
     expect(shown(render())).toContain("Spawn weight");
     expect(shown(render())).not.toContain("spawn_weight");
     expect(await shownFor(true, () => openToCreate(0, 0))).toBe(false);
@@ -561,6 +568,23 @@ describe("the bodies an initializer places", () => {
       "4 to 10 planets · 1 asteroid",
     );
     expect(await heading(["pc_arid"], [1, 1], [0, 0])).toBe("1 planet");
+  });
+
+  it("each say how many there are, as a range where the game rolls it", async () => {
+    useInspectorStore.setState({ sections: {} });
+    useInspectorStore.getState().toggleSection("initializer_bodies", true);
+    const body = (min: number, max: number, name: string) =>
+      initPlanetView({ name, class: "pc_arid", count: { min, max } });
+    const planets = [body(1, 4, "A"), body(3, 3, "B"), body(1, 1, "C"), body(0, 1, "D")];
+    useGameDataStore.setState({ initializers: ready([{ ...SOL, planets }]) });
+    await openToCreate(0, 0);
+    browser().highlight(SOL.name);
+    const counts = render().split("ins-block-count").slice(1);
+    expect(counts.map((html) => /([^<>]+)<\/span>/.exec(html)?.[1])).toEqual([
+      "1 to 4",
+      "×3",
+      "0 to 1",
+    ]);
   });
 
   it("are folded under how many there are, and stay open once opened", async () => {

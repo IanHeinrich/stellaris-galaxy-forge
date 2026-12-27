@@ -45,7 +45,7 @@ const VIEW: InitializerView = initializerView({
   planet_count: 5,
   planets: [
     initPlanetView({ class: "star", size: [20, 30] }),
-    initPlanetView({ class: "pc_barren", count: 3, size: [10, 20] }),
+    initPlanetView({ class: "pc_barren", count: { min: 3, max: 3 }, size: [10, 20] }),
     initPlanetView({
       name: "NAME_Earth",
       class: "pc_continental",
@@ -116,9 +116,9 @@ describe("initializerRows", () => {
   });
 
   it("carries the count, the home planet and the ring", () => {
-    expect(rows[0].count).toBe(3);
+    expect(rows[0].count).toEqual({ min: 3, max: 3 });
     expect(rows[1]).toMatchObject({
-      count: 1,
+      count: { min: 1, max: 1 },
       homePlanet: true,
       ring: true,
       nameKey: "NAME_Earth",

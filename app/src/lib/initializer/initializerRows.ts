@@ -1,3 +1,4 @@
+import type { CountRange } from "../../generated/CountRange";
 import type { DepositView } from "../../generated/DepositView";
 import type { InitPlanetView } from "../../generated/InitPlanetView";
 import type { InitializerView } from "../../generated/InitializerView";
@@ -19,7 +20,8 @@ export interface InitializerRow {
   /** The localisation key of the body's own name; null when the initializer leaves it to the game. */
   nameKey: string | null;
   size: string | null;
-  count: number;
+  /** How many the game places. */
+  count: CountRange;
   homePlanet: boolean;
   /** `null` when the game rolls the ring. */
   ring: boolean | null;
