@@ -13,7 +13,14 @@ import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useStarPickerStore } from "../../store/pickers/starPickerStore";
 import { armSession, resetStores } from "../../store/storeFixture";
-import { arrangement, starClassesOf, starClassView, starType } from "../../test/builders";
+import {
+  arrangement,
+  placedNode,
+  starClassesOf,
+  starClassView,
+  starType,
+  systemDetails,
+} from "../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../test/drawn";
 import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
@@ -44,6 +51,11 @@ const TYPES = ["pc_a_star", "pc_black_hole", "pc_m_star", "pc_k_star"].map((key)
 const builder = () => useStarBuilderStore.getState();
 const slots = () => useStarBuilderStore.getState().stars;
 const render = () => drawnBy(() => renderToStaticMarkup(<StarBuilder />));
+/** The name and the planets of each arrangement listed. */
+const tiles = (html: string) =>
+  [
+    ...html.matchAll(/class="sb-tile-name">([^<]+)<\/span><span class="muted">([^<]+)<\/span>/g),
+  ].map(([, name, planets]) => [name, planets]);
 
 /**
  * Submits the builder's form, as Place and Enter do: Place is its submit button, and the dialog
@@ -93,22 +105,46 @@ beforeEach(async () => {
   mockedIpc.getStarTypes.mockResolvedValue(TYPES);
   mockedIpc.fileStarClass.mockResolvedValue("sc_a");
   mockedIpc.addBuiltSystem.mockResolvedValue(editResult({ delta: { systems: [] } }));
+  mockedIpc.showNewSystems.mockResolvedValue([
+    { node: placedNode(600, -50, -20), details: systemDetails({ id: 600 }), roll: null },
+  ]);
 });
 
 describe("the builder", () => {
-  it("draws nothing until Build one… opens it, then fills the map over a scrim", async () => {
+  it("draws nothing until Build a multi-star system… opens it, then fills the map over a scrim", async () => {
     expect(render()).toBe("");
     await openBuilder();
     const html = render();
     expect(html).toMatch(/role="dialog" aria-modal="true" aria-label="Build a multi-star system"/);
     expect(html).toContain('<div class="browse-scrim"><div class="browse browse-fill sb"');
-    expect(html).toContain("Planets are generated to suit the stars you choose.");
     expect(html).toContain("New system at -50.00, -20.00");
-    const numbers = [...html.matchAll(/class="star-diagram-label"[^>]*>([^<]+)</g)].map(
-      (m) => m[1],
-    );
-    expect(numbers).toEqual(["1", "2"]);
-    expect(html).not.toContain("browse-detail-name");
+    expect(html).toContain('aria-label="What Close pair looks like"');
+    expect(html).toContain('aria-label="Where it goes on the galaxy map"');
+  });
+
+  it("asks how many stars first, and lists only that many's arrangements, each with its own name", async () => {
+    mockedIpc.getStarArrangements.mockResolvedValue([
+      arrangement("six_1", 6, "Other", 1, { shape: "other" }),
+      ...[PAIR, COMPANION, TRIO],
+    ]);
+    await openBuilder();
+    builder().setLayout(PAIR.layout);
+    const html = render();
+    const counts = [...html.matchAll(/aria-label="(\d) stars" aria-pressed="(\w+)">(\d)</g)];
+    expect(counts.map(([, , pressed, n]) => [n, pressed])).toEqual([
+      ["2", "true"],
+      ["3", "false"],
+      ["6", "false"],
+    ]);
+    expect(html.indexOf("How many stars")).toBeLessThan(html.indexOf(">Arrangement<"));
+    expect(tiles(html)).toEqual([
+      ["Close pair", "3 to 11 planets"],
+      ["Distant companion", "3 to 11 planets"],
+    ]);
+
+    drawnButton("3").onClick();
+    expect(tiles(render())).toEqual([["Close trio", "3 to 11 planets"]]);
+    expect(builder().layout).toBe(TRIO.layout);
   });
 
   it("says how many systems symmetry adds", async () => {
@@ -123,38 +159,25 @@ describe("the builder", () => {
     expect(slots()).toHaveLength(3);
     builder().setStar(0, "pc_black_hole");
     builder().setStar(2, "pc_k_star");
-    expect(slots()).toEqual(["pc_black_hole", "pc_a_star", "pc_k_star"]);
+    expect(slots()).toEqual(["pc_black_hole", "pc_m_star", "pc_k_star"]);
 
     builder().setLayout(COMPANION.layout);
-    expect(slots().slice(0, 2)).toEqual(["pc_black_hole", "pc_a_star"]);
-    expect(JSON.parse(stored.get("sgf.starBuilder.last") ?? "null")).toEqual({
+    expect(slots().slice(0, 2)).toEqual(["pc_black_hole", "pc_m_star"]);
+    expect(JSON.parse(stored.get("sgf.starBuilder.chosen") ?? "null")).toEqual({
       layout: COMPANION.layout,
-      stars: ["pc_black_hole", "pc_a_star", "pc_k_star"],
+      stars: ["pc_black_hole", "pc_m_star", "pc_k_star"],
     });
   });
 
-  it("shows a pair's third slot greyed and disabled, the third star kept for a trio again", async () => {
+  it("starts with different ordinary stars, and keeps the stars picked when their number changes", async () => {
     await openBuilder();
-    builder().setLayout(TRIO.layout);
-    builder().setStar(2, "pc_k_star");
-    expect(render()).not.toContain("sb-slot off");
-
-    builder().setLayout(PAIR.layout);
-    const pair = render();
-    expect(pair).toContain('class="sb-slot off"');
-    expect(pair).toMatch(/<button[^>]*aria-label="Star 3: Named pc_k_star"[^>]*disabled=""/);
-    expect(pair).not.toMatch(/<button[^>]*aria-label="Star 2: [^"]*"[^>]*disabled=""/);
-
-    builder().setStar(0, "pc_m_star");
-    builder().setLayout(TRIO.layout);
-    expect(render()).not.toContain("sb-slot off");
-    expect(builder().stars).toEqual(["pc_m_star", "pc_a_star", "pc_k_star"]);
-  });
-
-  it("shows the first star in a pair's third slot where there never was a third", async () => {
-    useStarBuilderStore.setState({ layout: PAIR.layout, stars: ["pc_m_star", "pc_k_star"] });
-    await openBuilder();
-    expect(render()).toMatch(/aria-label="Star 3: Named pc_m_star"[^>]*disabled=""/);
+    builder().setCount(3);
+    expect(slots()).toEqual(["pc_a_star", "pc_m_star", "pc_k_star"]);
+    builder().setStar(2, "pc_black_hole");
+    builder().setCount(2);
+    expect(render()).not.toContain('aria-label="Star 3:');
+    builder().setCount(3);
+    expect(slots()).toEqual(["pc_a_star", "pc_m_star", "pc_black_hole"]);
   });
 
   it("sends only a pair's two stars on Place and to be filed", async () => {
@@ -167,18 +190,17 @@ describe("the builder", () => {
     await until(() => expect(builder().point).toBeNull());
     expect(mockedIpc.addBuiltSystem.mock.calls[0][3]).toMatchObject({
       layout: PAIR.layout,
-      stars: ["pc_a_star", "pc_a_star"],
+      stars: ["pc_a_star", "pc_m_star"],
     });
     const asked = mockedIpc.fileStarClass.mock.calls.map(([stars]) => stars);
-    expect(asked[asked.length - 1]).toEqual(["pc_a_star", "pc_a_star"]);
+    expect(asked[asked.length - 1]).toEqual(["pc_a_star", "pc_m_star"]);
   });
 
   it("fills the slots from one of the game's own sets, offered for as many stars", async () => {
     await openBuilder();
     builder().setLayout(PAIR.layout);
     const html = render();
-    expect(html).toContain("The game&#x27;s pairs");
-    expect(html).not.toContain("The game&#x27;s trios");
+    expect(html).toContain("Or use one of the game&#x27;s");
     const chips = [...html.matchAll(/class="sb-chip"[^>]*>([^<]+)</g)].map((m) => m[1]);
     expect(chips).toEqual(["pc_m_star + pc_k_star"]);
     expect(html).toContain('title="Named pc_m_star + Named pc_k_star"');
@@ -186,28 +208,42 @@ describe("the builder", () => {
     expect(slots()).toEqual(["pc_m_star", "pc_k_star"]);
   });
 
-  it("lists the base game's sets as chips, and leaves a mod's to More stars…, which fills the slots", async () => {
+  it("lists the base game's sets as chips, and leaves a mod's to More sets…, which fills the slots", async () => {
     const { starClasses } = useGameDataStore.getState();
     const modded = starClassView("sc_modded_pair", "pc_a_star", "pc_black_hole");
     useGameDataStore.setState({ starClasses: new Map([...starClasses, [modded.key, modded]]) });
     await openBuilder();
     builder().setLayout(PAIR.layout);
     const chips = [...render().matchAll(/class="sb-chip[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]);
-    expect(chips).toEqual([
-      "pc_m_star + pc_k_star",
-      "More stars… (1)",
-      "pc_a_star + pc_m_star + pc_k_star",
-    ]);
+    expect(chips).toEqual(["pc_m_star + pc_k_star", "More sets… (1)"]);
 
-    drawnButton("More stars… (1)").onClick();
+    drawnButton("More sets… (1)").onClick();
     const { picking } = useStarPickerStore.getState();
     if (picking?.kind !== "one") throw new Error("the star picker is not open");
-    expect(picking.offer).toEqual({ kind: "classes", keys: ["sc_pair_mk", "sc_modded_pair"] });
+    expect(picking.offer).toEqual({ kind: "sets", keys: ["sc_pair_mk", "sc_modded_pair"] });
     picking.onPick("sc_modded_pair");
     expect(slots()).toEqual(["pc_a_star", "pc_black_hole"]);
   });
 
-  it("names the map icon by its class alone, the automatic one clearing the choice and another setting it", async () => {
+  it("says what the map shows by itself: its own stars where a class has them all, else the closest class", async () => {
+    mockedIpc.fileStarClass.mockImplementation(([first]) =>
+      Promise.resolve(first === "pc_m_star" ? "sc_pair_mk" : "sc_a"),
+    );
+    await openBuilder();
+    const label = "Shows on the galaxy map as";
+    const first = () => {
+      render();
+      const { items } = lastDrawn(({ props }) => props.label === label && "items" in props, label);
+      return (items as { label: string }[])[0].label;
+    };
+    builder().fillStars(["pc_a_star", "pc_m_star"]);
+    expect(first()).toBe("…");
+    await until(() => expect(first()).toBe("pc_a_star (closest match)"));
+    builder().fillStars(["pc_m_star", "pc_k_star"]);
+    await until(() => expect(first()).toBe("As its own stars"));
+  });
+
+  it("lists the class the stars are filed under until one is chosen, their own class clearing the choice", async () => {
     const { starClasses } = useGameDataStore.getState();
     useGameDataStore.setState({
       starClasses: new Map(
@@ -233,13 +269,17 @@ describe("the builder", () => {
       label,
     ) as { items: { key: string }[]; current: { key: string }; onPick(key: string): void };
     expect(pick.items.map((i) => i.key)).toEqual([
+      "__own_stars__",
       "sc_a",
       "sc_black_hole",
       "sc_pair_mk",
       "sc_trio",
     ]);
-    expect(pick.current.key).toBe("sc_a");
-    expect(pick.current).not.toHaveProperty("note", expect.anything());
+    // A and M are filed under A alone, the class nearest them.
+    expect(pick.current).toMatchObject({
+      key: "__own_stars__",
+      label: "pc_a_star (closest match)",
+    });
     expect(html).not.toContain("Sublight Speed Reduction");
     expect(pick.items.find((i) => i.key === "sc_a")).toHaveProperty("note");
 
@@ -252,6 +292,9 @@ describe("the builder", () => {
     ) as { current: { key: string }; onPick(key: string): void };
     expect(again.current.key).toBe("sc_black_hole");
     again.onPick("sc_a");
+    expect(builder().starClass).toBeNull();
+    again.onPick("sc_black_hole");
+    again.onPick("__own_stars__");
     expect(builder().starClass).toBeNull();
   });
 
@@ -278,32 +321,19 @@ describe("the builder", () => {
       ({ props }) => props.label === label && typeof props.onPick === "function",
       label,
     ) as { items: { key: string; label: string; fullLabel?: string }[] };
-    expect(pick.items.map((i) => [i.key, i.label])).toEqual([
+    expect(pick.items.slice(1).map((i) => [i.key, i.label])).toEqual([
       ["sc_a", "A Star"],
       ["sc_black_hole", "Black Hole"],
       ["sc_pair_mk", "M Star + K Star"],
       ["sc_trio", "A Star + M Star + K Star"],
     ]);
-    expect(pick.items[0].fullLabel).toBe("sc_a");
-    expect(html).toContain('aria-label="Shows on the galaxy map as: sc_a"');
+    expect(pick.items[1].fullLabel).toBe("sc_a");
     expect(html).toContain('<span class="icon-picker-label">A Star</span>');
     expect(html).not.toMatch(/icon-picker-label">Class/);
     expect(html).toContain('aria-label="Star 1: Class A Star" title="Class A Star"');
     expect(html).toContain(
       '<span class="icon-picker-label">A Star</span></span><span class="icon-picker-caret">',
     );
-  });
-
-  it("holds the room of the other count's chips, empty, so a pair and a trio are as tall", async () => {
-    await openBuilder();
-    builder().setLayout(PAIR.layout);
-    const pair = render();
-    expect(pair.match(/class="sb-chip held"/g)).toHaveLength(1);
-    builder().setLayout(TRIO.layout);
-    const trio = render();
-    expect(trio.match(/class="sb-chip held"/g)).toHaveLength(1);
-    expect(trio).toContain("The game&#x27;s trios");
-    expect(trio).not.toContain("The game&#x27;s pairs");
   });
 
   it("asks which class the stars are filed under each time they change", async () => {
@@ -321,7 +351,7 @@ describe("the builder", () => {
     });
   });
 
-  it("adds the stars on Place with a fresh seed, no class of its own unless chosen, and planets", async () => {
+  it("adds the system it shows on Place, with no class of its own unless chosen, and planets", async () => {
     await openBuilder();
     builder().setLayout(COMPANION.layout);
     builder().fillStars(["pc_black_hole", "pc_k_star"]);
@@ -329,7 +359,22 @@ describe("the builder", () => {
     await until(() => expect(builder().point).toBeNull());
 
     const [seed, x, y, built, links] = mockedIpc.addBuiltSystem.mock.calls[0];
-    expect(Number.isSafeInteger(seed)).toBe(true);
+    expect(mockedIpc.showNewSystems).toHaveBeenCalledExactlyOnceWith(
+      seed,
+      -50,
+      -20,
+      {
+        kind: "system",
+        pick: {
+          kind: "built",
+          layout: COMPANION.layout,
+          stars: ["pc_black_hole", "pc_k_star"],
+          star_class: null,
+          planets: true,
+        },
+      },
+      false,
+    );
     expect([x, y]).toEqual([-50, -20]);
     expect(built).toEqual({
       layout: COMPANION.layout,
@@ -369,7 +414,7 @@ describe("the builder", () => {
     await openBuilder();
     const html = render();
     expect(html).toContain('aria-label="Star 1: Named pc_m_star"');
-    expect(html).toContain('aria-label="Star 2: Named pc_m_star"');
+    expect(html).toContain('aria-label="Star 2: Named pc_a_star"');
   });
 
   it("stays open as it was while the game data is read again, less a map icon that is gone", async () => {

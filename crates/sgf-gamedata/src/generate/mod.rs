@@ -22,6 +22,7 @@ use choose::roll_star;
 use roller::Roller;
 use walker::Planets;
 
+mod apart;
 mod bodies;
 pub mod body_effects;
 mod choose;
@@ -196,7 +197,7 @@ pub fn generate(
 
 /// A system of `stars` stars named `name` at `at`, rolled from `seed` as [`generate`] rolls one
 /// of no class, drawn among the plain layouts that place that many stars at their odds, its
-/// class drawn from the layout's list.
+/// class drawn from the layout's list. No star stands over another or against it.
 pub fn generate_stars(
     gd: &GameData,
     seed: u64,
@@ -205,20 +206,22 @@ pub fn generate_stars(
     stars: usize,
     abundance: f64,
 ) -> Result<SystemAdd, GenerateError> {
-    let layouts = layouts_for(gd, None)
+    let layouts: Vec<_> = layouts_for(gd, None)
         .into_iter()
         .filter(|(init, _)| star_blocks(init) == stars)
         .collect();
-    let draw = Draw {
-        seed,
-        star_class: None,
-        stars: None,
-        stars_only: false,
-        abundance,
-        save: None,
-    };
-    draw_among(gd, layouts, &draw, name, at, || {
-        GenerateError::NoArrangement(stars)
+    apart::apart(gd, seed, |seed| {
+        let draw = Draw {
+            seed,
+            star_class: None,
+            stars: None,
+            stars_only: false,
+            abundance,
+            save: None,
+        };
+        draw_among(gd, layouts.clone(), &draw, name, at, || {
+            GenerateError::NoArrangement(stars)
+        })
     })
 }
 
@@ -245,7 +248,8 @@ fn draw_among(
 /// else the one [`file_star_class`] files the stars under. Without `built.planets` it holds its
 /// stars alone; with them, each star keeps as many of its planets as its own class's range draws
 /// and draws their classes at that class's odds. Each star rolls its deposits as its
-/// own class. Refused for a layout that is not plain, a count of stars other than its star blocks, and as [`file_star_class`] refuses.
+/// own class. No star stands over another or against it. Refused for a layout that is not plain, a
+/// count of stars other than its star blocks, and as [`file_star_class`] refuses.
 pub fn generate_built(
     gd: &GameData,
     seed: u64,
@@ -270,15 +274,17 @@ pub fn generate_built(
         });
     }
     let filed = file_star_class(gd, &built.stars, built.star_class.as_deref())?;
-    let draw = Draw {
-        seed,
-        star_class: Some(&filed.class),
-        stars: Some(&built.stars),
-        stars_only: !built.planets,
-        abundance,
-        save: None,
-    };
-    let add = build(gd, init, Rng::new(seed), &draw, name, at)?;
+    let add = apart::apart(gd, seed, |seed| {
+        let draw = Draw {
+            seed,
+            star_class: Some(&filed.class),
+            stars: Some(&built.stars),
+            stars_only: !built.planets,
+            abundance,
+            save: None,
+        };
+        build(gd, init, Rng::new(seed), &draw, name, at)
+    })?;
     Ok((add, filed))
 }
 

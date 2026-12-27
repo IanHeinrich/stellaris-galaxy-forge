@@ -125,7 +125,7 @@ describe("adding a system to a save under symmetry", () => {
   it("builds the player's own stars at each image too", async () => {
     turn(2);
     const built = { layout: "pair", stars: ["pc_g_star", "pc_m_star"], starClass: null };
-    expect(await addBuiltSystemAt(-50, -20, { ...built, planets: false }, false)).toBe(true);
+    expect(await addBuiltSystemAt(7, -50, -20, { ...built, planets: false }, false)).toBe(true);
     const pick = {
       kind: "built",
       layout: "pair",

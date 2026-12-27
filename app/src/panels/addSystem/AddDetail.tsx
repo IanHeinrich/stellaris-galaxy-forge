@@ -200,11 +200,18 @@ function SpecialFacts({
 }
 
 /** Where the systems go on the galaxy map, with the lanes that would join them to the ones near. */
-function WhereMap({ at, shown }: { at: Pt; shown: readonly PlacedSystem[] }) {
+export function WhereMap({
+  at,
+  shown,
+  join,
+}: {
+  at: Pt;
+  shown: readonly PlacedSystem[];
+  join: boolean;
+}) {
   const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
   const grid = useGalaxyStore((s) => s.grid);
-  const join = useAddSystemStore((s) => s.join);
   const added = useMemo(() => placesOf(shown), [shown]);
   const links = useSpecialLinks(join && shown.length > 0 ? added : null);
   const sample = useMemo(() => {
@@ -271,7 +278,7 @@ export function AddDetail({
           : specialFacts(special).filter(Boolean).join(" · ")}
       </div>
       <div className="as-where">
-        <WhereMap at={at} shown={systems} />
+        <WhereMap at={at} shown={systems} join={join} />
         <div>
           <label className="check-row">
             <input

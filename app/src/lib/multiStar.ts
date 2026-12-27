@@ -15,29 +15,24 @@ const STAR_COUNTS = [2, 3, 4] as const;
 export type StarCount = (typeof STAR_COUNTS)[number];
 
 /** The words for a system of each star count. */
-const COUNT_WORDS: Readonly<
-  Record<StarCount, { random: MessageKey; sets: MessageKey; any: MessageKey }>
-> = {
+const COUNT_WORDS: Readonly<Record<StarCount, { random: MessageKey; any: MessageKey }>> = {
   2: {
     random: "edits.multi_star.random_binary",
-    sets: "edits.multi_star.game_pairs",
     any: "edits.multi_star.any_pairs",
   },
   3: {
     random: "edits.multi_star.random_trinary",
-    sets: "edits.multi_star.game_trios",
     any: "edits.multi_star.any_trios",
   },
   4: {
     random: "edits.multi_star.random_quaternary",
-    sets: "edits.multi_star.game_quartets",
     any: "edits.multi_star.any_quartets",
   },
 };
 
 /**
- * The star counts the builder and the random rolls offer: pairs and trios, which the base game
- * has, and four stars once `arrangements` has a layout for them, as Real Space does.
+ * The star counts the random rolls offer: pairs and trios, which the base game has, and four stars
+ * once `arrangements` has a layout for them, as Real Space does.
  */
 export function offeredCounts(arrangements: readonly Arrangement[] | null): StarCount[] {
   return STAR_COUNTS.filter((n) => n < 4 || arrangements?.some((a) => a.stars === n));
@@ -46,11 +41,6 @@ export function offeredCounts(arrangements: readonly Arrangement[] | null): Star
 /** The menu's item that adds a system of `count` stars drawn at random: "Random binary". */
 export function randomStarsLabel(count: StarCount): string {
   return t(COUNT_WORDS[count].random);
-}
-
-/** The heading over the game's own sets of `count` stars: "The game's pairs". */
-export function gameSetsLabel(count: StarCount): string {
-  return t(COUNT_WORDS[count].sets);
 }
 
 /** The arrangements of `count` stars, in the order the core lists them. */
@@ -117,7 +107,7 @@ function shareText(share: number): string {
   return tenths === 0 ? t("edits.multi_star.share_under") : t("edits.multi_star.share", { tenths });
 }
 
-/** What the builder calls each shape: as a line starts, and later in a list. */
+/** What each shape is called: as a line starts, and later in a list. */
 const SHAPE_NAMES: Readonly<Record<Shape, { first: MessageKey; later: MessageKey }>> = {
   close_pair: {
     first: "edits.multi_star.shape_name.close_pair",
@@ -144,11 +134,6 @@ const SHAPE_NAMES: Readonly<Record<Shape, { first: MessageKey; later: MessageKey
     later: "edits.multi_star.shape_name_later.other",
   },
 };
-
-/** What the builder calls a shape: "Close pair". */
-export function shapeName(shape: Shape): string {
-  return t(SHAPE_NAMES[shape].first);
-}
 
 /** Each shape's share of the draw: "Close pair 6 in 10, distant companion 4 in 10". */
 export function shapeShares(arrangements: readonly Arrangement[]): string {
@@ -431,7 +416,7 @@ export function shortStarNames(
     }
   }
   const common = new Set(
-    [...counts].filter(([, n]) => usual.length > 1 && n * 2 >= usual.length).map(([w]) => w),
+    [...counts].filter(([, n]) => n > 1 && n * 2 >= usual.length).map(([w]) => w),
   );
   const short = new Map(
     starTypes.map((t) => {

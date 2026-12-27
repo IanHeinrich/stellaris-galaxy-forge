@@ -1,4 +1,4 @@
-import type { Renderer } from "pixi.js";
+import { Sprite, type Renderer } from "pixi.js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
@@ -9,14 +9,17 @@ vi.mock("../layers/textures", async (actual) => ({
 
 import type { PlacedSystem } from "../../../generated/PlacedSystem";
 import type { PlanetSummary } from "../../../generated/PlanetSummary";
+import { VANILLA_BODY_SCALES } from "../../../lib/details/discs";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { resetStores } from "../../../store/storeFixture";
 import { placedNode, saveBody, systemDetails } from "../../../test/builders";
 import { sources } from "../contextFixture";
-import { blankSceneTextures, stubTextMeasurement } from "../drawFixture";
+import { blankSceneTextures, stubTextMeasurement, viewport } from "../drawFixture";
+import { BodiesLayer } from "../layers/BodiesLayer";
 import { hazy } from "../layers/bodiesFixture";
 import { drawnDisc, drawnHaze } from "../geometry";
 import { framed } from "./framing";
+import { starAlone } from "./starAlone";
 import { pictured, SystemPicture } from "./SystemPicture";
 
 stubTextMeasurement();
@@ -47,12 +50,12 @@ it("shows a system's bodies with no exits, radius tags or locks, whatever the ma
   expect(ctx.sceneLayers).toMatchObject({ labels: false, orbitRadii: false, details: false });
 });
 
-/** The picture of a system of `planets`, 300 by 300: its bodies' points and drawn radii, in pixels. */
+/** The picture of a system of `planets`, 300 by 300: its bodies' points from the middle and drawn radii, in pixels. */
 const drawnIn = (...planets: PlanetSummary[]) => {
-  const { ctx, scale } = framed(pictured(system(...planets)), 300, 300);
+  const { ctx, centre, scale } = framed(pictured(system(...planets)), 300, 300);
   return ctx.bodies.map(({ placement: { x, y, disc }, look, atmosphere }) => ({
-    x: x * scale,
-    y: y * scale,
+    x: (x - centre.x) * scale,
+    y: (y - centre.y) * scale,
     own: disc * scale,
     r: drawnDisc(disc, scale, look) * scale,
     haze: drawnHaze({ atmosphere, look }, drawnDisc(disc, scale, look), scale) * scale,
@@ -82,18 +85,53 @@ it("draws a small body and its haze at the system view's least size only where t
   expect(gap(planet, moon) - planet.haze - moon.haze).toBeGreaterThanOrEqual(1.5);
 });
 
-it("leaves a star with nothing about it room for its light, and a neutron star for its jets", () => {
-  const [sun] = drawnIn(SUN);
-  expect(sun.r).toBeCloseTo(144 / 2.6);
-  const jets = saveBody(1, "pc_neutron_star", [0, 0], 0, 20);
-  const [neutron] = drawnIn({ ...jets, star_class: "sc_neutron_star" });
-  expect(neutron.r).toBeCloseTo(144 / 6);
+/** Each star's own light as the picture of `system` draws it: its middle and how far it reaches, in pixels. */
+const lightIn = (placed: PlacedSystem, width = 300, height = 300) => {
+  const { ctx, centre, scale } = framed(pictured(placed), width, height);
+  const layer = new BodiesLayer(blankSceneTextures());
+  layer.rebuild(ctx);
+  viewport(layer, scale);
+  const ends = layer.container.children.map((holder) =>
+    Math.max(
+      ...holder.children
+        .filter((part) => part instanceof Sprite)
+        .map((part) => Math.hypot(part.x, part.y) + Math.max(part.width, part.height) / 2),
+    ),
+  );
+  layer.destroy();
+  return ctx.bodies.map(({ placement: { x, y } }, i) => ({
+    x: (x - centre.x) * scale,
+    y: (y - centre.y) * scale,
+    reach: ends[i] * scale,
+  }));
+};
+const lone = (planetClass: string, starClass: string) =>
+  starAlone({ planetClass, starClass, view: undefined }, VANILLA_BODY_SCALES);
+
+it.each([
+  ["pc_g_star", "sc_g"],
+  ["pc_black_hole", "sc_black_hole"],
+  ["pc_pulsar", "sc_pulsar"],
+  ["pc_neutron_star", "sc_neutron_star"],
+])("shows %s alone with all of its light, out to the picture's edge", (planetClass, starClass) => {
+  const [light] = lightIn(lone(planetClass, starClass));
+  expect(light).toMatchObject({ x: 0, y: 0 });
+  expect(light.reach).toBeCloseTo(144);
 });
 
-it("keeps the light of a star far out in the picture", () => {
-  const jets = saveBody(2, "pc_neutron_star", [200, 0], 200, 20, SUN);
-  const [, neutron] = drawnIn(SUN, { ...jets, star_class: "sc_neutron_star" });
-  expect(neutron.x + 6 * neutron.r).toBeCloseTo(144);
+it("fits two stars far apart to the picture, the system's centre or not, with all of their light", () => {
+  const pulsar = {
+    ...saveBody(2, "pc_pulsar", [200, -60], 209, 20, SUN),
+    star_class: "sc_pulsar",
+    own_line: false,
+  };
+  const lights = lightIn(system(SUN, pulsar), 400, 300);
+  const edge = (side: (light: (typeof lights)[number]) => number) => Math.max(...lights.map(side));
+  const [left, right] = [edge((l) => l.reach - l.x), edge((l) => l.reach + l.x)];
+  const [top, bottom] = [edge((l) => l.reach - l.y), edge((l) => l.reach + l.y)];
+  expect(left).toBeCloseTo(right);
+  expect(top).toBeCloseTo(bottom);
+  expect(Math.max(left / 194, top / 144)).toBeCloseTo(1);
 });
 
 it("keeps its layers between pictures, and draws each once", () => {
