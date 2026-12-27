@@ -42,7 +42,6 @@ export function RemovalConfirm({
   if (removal === null || !removal.confirming) return null;
   return (
     <ConfirmLine
-      className="pl-dep-confirm"
       warnings={removal.warnings}
       confirmLabel={t("entity.deposits.remove_anyway")}
       onConfirm={removal.confirm}
@@ -140,7 +139,7 @@ function RowEnd({ count, removal }: { count: number; removal: Removal | null }) 
   return (
     <span className="pl-dep-end">
       <Count count={count} />
-      {removal !== null && <RemoveButton remove={removal} className="pl-dep-remove" />}
+      {removal !== null && <RemoveButton remove={removal} />}
     </span>
   );
 }

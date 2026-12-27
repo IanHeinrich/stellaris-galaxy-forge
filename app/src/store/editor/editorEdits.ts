@@ -16,6 +16,7 @@ import {
 import type { GalaxyLayerId } from "../../lib/visual/layerIds";
 import { useDetailsStore } from "../detailsStore";
 import { editsSettled, enqueue } from "./editQueue";
+import { askedAt, noteLanding } from "./landing";
 import { selectSystems, useEditorStore } from "../editorStore";
 import { useEmpirePrecursorStore } from "../empires/empirePrecursorStore";
 import { useFileSessionStore } from "../fileSessionStore";
@@ -27,6 +28,7 @@ import { useKnownProblemsStore } from "../file/knownProblemsStore";
 import { useMapChromeStore } from "../mapChromeStore";
 import { useOpCheckStore } from "../app/opCheckStore";
 import { latest } from "../reads";
+import { shownPlace } from "../pages/pagePlace";
 import { usePageStore } from "../pages/pageStore";
 import { useSceneStore } from "../sceneStore";
 import { symmetricOp, symmetricSeat } from "./symmetricEdits";
@@ -71,13 +73,14 @@ export function dropWaitingEdits(): void {
  */
 function inDocument<T>(run: () => Promise<T>): Promise<T | null> {
   const mine = restores.current();
+  const from = shownPlace();
   let left = useFileSessionStore.getState().status === "loading";
   const unsubscribe = useFileSessionStore.subscribe((state, before) => {
     left ||= before.status === "ready" && state.status !== "ready";
   });
   return enqueue(async () => {
     unsubscribe();
-    if (!left && restores.is(mine)) return run();
+    if (!left && restores.is(mine)) return askedAt(from, run);
     useFileSessionStore.getState().setNotice(t("status.edit_dropped"));
     return null;
   });
@@ -89,6 +92,7 @@ async function built(source: OpSource): Promise<Op | null> {
 
 /** Lands an applied edit or history step on every store that holds what it changed. */
 function applyEdit(result: EditResult): void {
+  noteLanding(result);
   useGalaxyStore.getState().applyDelta(result.delta);
   const { issues, dirty, title, meta } = result;
   const { meta: held, noteEdit } = useFileSessionStore.getState();

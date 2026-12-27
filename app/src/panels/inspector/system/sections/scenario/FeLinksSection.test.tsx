@@ -53,7 +53,7 @@ describe("a scenario system's fallen empire links", () => {
     expect(html.indexOf("Fallen empire zone")).toBeLessThan(html.indexOf("Fallen empire links"));
     expect(html.indexOf("Fallen empire links")).toBeLessThan(html.indexOf("basic_init_01"));
     expect(html).toMatch(
-      /Linked to the zone of <button[^>]*>Sirius<\/button><button[^>]*aria-label="Unlink from Sirius&#x27;s zone"[^>]*>×<\/button>/,
+      /Linked to the zone of <button[^>]*>Sirius<\/button><button[^>]*aria-label="Unlink from Sirius&#x27;s zone"[^>]*>✕<\/button>/,
     );
     expect(html).toMatch(/Linked to the zone of <button[^>]*>Deneb<\/button>/);
     expect(html.indexOf(">Sirius</button>")).toBeLessThan(html.indexOf(">Deneb</button>"));

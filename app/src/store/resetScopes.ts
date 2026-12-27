@@ -2,6 +2,7 @@ import { useEmpirePrecursorStore } from "./empires/empirePrecursorStore";
 import { useFlagStore } from "./flagStore";
 import { useGeneratorStore } from "./gameData/generatorStore";
 import { useInspectorStore } from "./inspectorStore";
+import { useLandedEdits } from "./pages/landedEditsStore";
 import { usePageStore } from "./pages/pageStore";
 import { usePlanetDataStore } from "./bodies/planetDataStore";
 import { usePrepareStore } from "./prepareStore";
@@ -21,6 +22,7 @@ export const DOCUMENT_SCOPED: readonly (() => void)[] = [
   () => useToolStore.getState().setTilt(0),
   () => useToolStore.getState().dropShape(),
   () => useToolStore.getState().resetTerritory(),
+  () => useLandedEdits.setState({ brought: 0 }),
   () => useInspectorStore.setState({ groups: {}, classPicks: {}, reveal: null }),
 ];
 

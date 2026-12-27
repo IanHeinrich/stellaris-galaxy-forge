@@ -29,6 +29,11 @@ The dock on the right has the Inspector, Empires, Points of interest,
 Pinned searches, Issues and Changes tabs. With nothing selected, the
 Inspector shows the whole galaxy. <kbd>Ctrl+B</kbd> hides or shows the dock.
 
+A long list in the Inspector shows its first few rows. Click "Show N more"
+below it to see the rest, and "Show fewer" to fold it again. A list of 10 or
+more rows usually has a filter above it. Type part of a name to find a row,
+including one that is folded away.
+
 ## Star art and names
 
 When the app finds your Stellaris install, the map uses the game's star

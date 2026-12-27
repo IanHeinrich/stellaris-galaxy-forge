@@ -21,7 +21,6 @@ function Surveyor({ body, id }: { body: number; id: number }) {
       <Emblem flagKey={flagKey} color={color} />
       <CountryLink id={id} />
       <RemoveButton
-        className="flag-remove"
         remove={{
           title: t("entity.surveys.remove_title"),
           label: t("entity.surveys.remove_label", { name }),

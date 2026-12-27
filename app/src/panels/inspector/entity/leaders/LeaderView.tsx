@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { TOP_LEADER_LEVEL } from "../../../../generated/constants";
 import type { LeaderView as LeaderData } from "../../../../generated/LeaderView";
 import type { Op } from "../../../../generated/Op";
-import { ENTITY_MESSAGES } from "../../../../lib/entityMessages";
 import {
   isEnvoy,
   leaderBackdrop,
@@ -18,31 +17,32 @@ import {
 import { moveLeaderOp } from "../../../../lib/leaders/leaderRoster";
 import { removeLeaderTraitOp } from "../../../../lib/leaders/leaderTraits";
 import { leaderName } from "../../../../lib/names";
-import { valueOf, WAITING } from "../../../../lib/read";
+import { ready, valueOf, WAITING } from "../../../../lib/read";
 import { useCountryName } from "../../../../store/browserRows";
 import { openCountry } from "../../../../store/commands";
 import { applyOp } from "../../../../store/editor/editorEdits";
 import { useCanEdit } from "../../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { hasGameData, useGameDataStore } from "../../../../store/gameDataStore";
-import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
+import type { Entry } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/app/languageStore";
 import { useLeaderEditsStore } from "../../../../store/leaders/leaderEdits";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
 import type { TraitTarget } from "../../../../store/leaders/traitPickerStore";
 import { EditBlock, EditKey, EditNote, EditRow, TextField } from "../../../EditField";
 import { Chip, Icon } from "../../../parts";
-import { ReadLine } from "../../../ReadLine";
 import { useOpCheck } from "../../../useOpCheck";
 import { EmpireField } from "../../EmpireField";
-import { Empty, LinkRow, PageHead, Properties, PropertyRow } from "../../parts";
+import { PageHead } from "../../PageHead";
+import { BlockTitle, LinkRow, Properties, PropertyRow } from "../../parts";
 import { useEmpireChoice, useEveryEmpire } from "../../useEmpireChoices";
 import { EntityView } from "../EntityView";
 import { EntityPicker } from "../picker/EntityPicker";
+import { ReadPage } from "../ReadPage";
 import { RemovalAction } from "../RemovalAction";
 import { TRAIT_PICKER } from "./TraitPicker";
 import { traitCard } from "./traitCard";
-import { TraitRow } from "./TraitRow";
+import { TraitList } from "./TraitList";
 import { useEmpireKind } from "../useEntity";
 import { useLeaderData } from "./useLeaderData";
 import "../entity.css";
@@ -66,27 +66,30 @@ function Head({ leader, name }: { leader: LeaderData; name: string }) {
     <PageHead
       name={name}
       id={leader.id}
-      backdrop={leaderBackdrop(leader, data)}
-      portrait={
-        leader.face && {
+      badges={tier?.raised && <Chip kind>{tier.view.name}</Chip>}
+      card={{
+        backdrop: leaderBackdrop(leader, data),
+        portrait: leader.face && {
           art: leader.face.key,
           title: leader.face.exact ? undefined : t("entity.leader.face_varies"),
-        }
-      }
-      bar={tier?.view.bar}
-      badges={tier?.raised && <Chip kind>{tier.view.name}</Chip>}
-    >
-      <span>
-        <GameIcon icon={data.classes.get(leader.class)?.icon} />
-        {leaderClassName(leader, data)}
-      </span>
-      {office !== null && (
-        <span>
-          <GameIcon icon={seat?.icon} />
-          {office}
-        </span>
-      )}
-    </PageHead>
+        },
+        bar: tier?.view.bar,
+        lines: (
+          <>
+            <span>
+              <GameIcon icon={data.classes.get(leader.class)?.icon} />
+              {leaderClassName(leader, data)}
+            </span>
+            {office !== null && (
+              <span>
+                <GameIcon icon={seat?.icon} />
+                {office}
+              </span>
+            )}
+          </>
+        ),
+      }}
+    />
   );
 }
 
@@ -189,21 +192,18 @@ function Traits({ leader, country }: { leader: LeaderData; country: number }) {
   const { id, traits } = leader;
   return (
     <>
-      <div className="edit-block-title ins-about">{t("entity.leader.traits")}</div>
-      {traits.length === 0 && <Empty>{t("entity.leader.no_traits")}</Empty>}
-      {traits.map((trait, i) => {
-        const view = views.get(trait);
-        return (
-          <TraitRow
-            key={`${trait}-${i}`}
-            trait={trait}
-            known={
-              view === undefined ? null : { view, card: traitCard(view, leader.class, empire) }
-            }
-            onRemove={editable ? () => applyOp(removeLeaderTraitOp(id, trait)) : null}
-          />
-        );
-      })}
+      <BlockTitle>{t("entity.leader.traits")}</BlockTitle>
+      <TraitList
+        traits={traits}
+        rowOf={(trait) => {
+          const view = views.get(trait);
+          return {
+            known:
+              view === undefined ? null : { view, card: traitCard(view, leader.class, empire) },
+            onRemove: editable ? () => applyOp(removeLeaderTraitOp(id, trait)) : null,
+          };
+        }}
+      />
       {editable && <EntityPicker kind={TRAIT_PICKER} target={target} />}
     </>
   );
@@ -216,7 +216,7 @@ function About({ leader, country }: { leader: LeaderData; country: number }) {
   const movable = useMovable(leader);
   return (
     <>
-      <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
+      <BlockTitle>{t("entity.common.about")}</BlockTitle>
       <Properties>
         <PropertyRow label={t("core.field.class")}>{leaderClassName(leader, data)}</PropertyRow>
         {isEnvoy(leader) && (
@@ -264,26 +264,20 @@ function LeaderOverview({
 }
 
 function LeaderPage({ entry, country, id }: { entry: Entry; country: number; id: number }) {
-  const t = useT();
-  const tab = useInspectorStore((s) => s.tab);
   useLeaderData();
   const leaders = usePage("leaders", country);
   const leader = valueOf(leaders)?.find((each) => each.id === id);
-  if (tab !== "overview") return <EntityView entry={entry} />;
-  if (leader !== undefined) {
-    return <LeaderOverview key={id} leader={leader} name={entry.label} country={country} />;
-  }
+  const read = leaders.kind !== "ready" ? leaders : leader === undefined ? WAITING : ready(leader);
   return (
-    <>
-      <PageHead name={entry.label} id={id} />
-      <ReadLine
-        read={leaders.kind === "ready" ? WAITING : leaders}
-        waiting={t(ENTITY_MESSAGES.reading.leader)}
-        failed={(error) => t(ENTITY_MESSAGES.unreadable.leader, { error })}
-        className="muted ins-empty"
-        onRetry={retryPage("leaders", country)}
-      />
-    </>
+    <ReadPage
+      entry={entry}
+      kind="leader"
+      read={read}
+      head={<PageHead name={entry.label} id={id} card={{}} />}
+      onRetry={retryPage("leaders", country)}
+    >
+      {(leader) => <LeaderOverview key={id} leader={leader} name={entry.label} country={country} />}
+    </ReadPage>
   );
 }
 

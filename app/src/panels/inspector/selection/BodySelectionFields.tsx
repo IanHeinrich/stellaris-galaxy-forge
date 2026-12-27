@@ -22,6 +22,7 @@ import type { PickerTarget } from "../../../lib/details/picker";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
 import { BLOCKER_ICON } from "../../../lib/details/planetPage";
 import { t as translate } from "../../../lib/i18n";
+import { failed } from "../../../lib/read";
 import { useDetailsStore } from "../../../store/detailsStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import type { FlagSends } from "../../../store/flagStore";
@@ -43,6 +44,9 @@ import { DepositRow, RemovalConfirm } from "../entity/bodies/deposits/DepositRow
 import { ModifierRowView } from "../entity/bodies/modifiers/ModifierRowView";
 import { EntityPicker } from "../entity/picker/EntityPicker";
 import { SpreadActions } from "../entity/RowParts";
+import { SystemContentsLine } from "../entity/SystemContentsLine";
+import { InspectorList } from "../InspectorList";
+import { byText } from "../listFilter";
 import { SizeField } from "../entity/bodies/class/SizeField";
 import {
   useSelectedBodies,
@@ -240,12 +244,22 @@ function DepositsSection({
   const extra = (key: string) => addDepositWarnings(bodies, key);
   const row = (spread: DepositSpread) => (
     <SpreadDepositRow
-      key={spread.group.kind}
       bodies={bodies}
       spread={spread}
       edits={edits}
       confirming={confirming === spread.group.kind}
       setConfirming={setConfirming}
+    />
+  );
+  const among = bodies.flatMap(({ held }) => held.deposits);
+  const list = (id: string, items: readonly DepositSpread[]) => (
+    <InspectorList
+      id={id}
+      items={items}
+      itemKey={({ group }) => group.kind}
+      among={among}
+      filter={{ pick: byText(({ group }) => [group.view?.name ?? group.kind]) }}
+      row={row}
     />
   );
   const summary = [
@@ -254,13 +268,13 @@ function DepositsSection({
   ].join(" · ");
   return (
     <Section id="bodies.deposits" title={t("entity.deposits.title")} summary={summary}>
-      {features.map(row)}
+      {list("bodies.deposits", features)}
       <EntityPicker kind={DEPOSIT_PICKERS.deposits} target={target} extra={extra} />
       <div className="pl-sub-head">
         <Icon className="gi" keys={[BLOCKER_ICON]} glyph="" />
         {t("entity.deposits.blockers_heading", { count: String(blockers.length) })}
       </div>
-      {blockers.map(row)}
+      {list("bodies.blockers", blockers)}
       <EntityPicker kind={DEPOSIT_PICKERS.blockers} target={target} extra={extra} />
       {note !== null && <div className="muted ins-hint">{note}</div>}
     </Section>
@@ -285,29 +299,35 @@ function ModifiersSection({
   const skipped = skipLine(bodies, "modifiers");
   return (
     <Section id="bodies.modifiers" title={t("entity.modifiers.title")} count={rows.length}>
-      {rows.map(({ row, holders }) => {
-        const lacking = planets.length - holders.length;
-        const name = row.view?.name ?? row.key;
-        const actions = (
-          <SpreadActions
-            lacking={lacking}
-            holders={holders.length}
-            addTitle={t("selection.modifiers.add_hint", { name })}
-            removeTitle={t("selection.modifiers.remove_hint", { name })}
-            onAdd={() => void edits.fillModifier(row)}
-            onRemove={() => void edits.removeModifier(row)}
-          />
-        );
-        return (
-          <ModifierRowView
-            key={row.key}
-            row={row}
-            onRemove={null}
-            spread={{ line: spreadLine(holders, planets.length), actions }}
-          />
-        );
-      })}
-      <EntityPicker kind={MODIFIER_PICKER} target={target} />
+      <InspectorList
+        id="bodies.modifiers"
+        items={rows}
+        itemKey={({ row }) => row.key}
+        among={rows.flatMap(({ row, holders }) => holders.map(() => row.key))}
+        filter={{ pick: byText(({ row }) => [row.view?.name ?? row.key]) }}
+        row={({ row, holders }) => {
+          const lacking = planets.length - holders.length;
+          const name = row.view?.name ?? row.key;
+          const actions = (
+            <SpreadActions
+              lacking={lacking}
+              holders={holders.length}
+              addTitle={t("selection.modifiers.add_hint", { name })}
+              removeTitle={t("selection.modifiers.remove_hint", { name })}
+              onAdd={() => void edits.fillModifier(row)}
+              onRemove={() => void edits.removeModifier(row)}
+            />
+          );
+          return (
+            <ModifierRowView
+              row={row}
+              onRemove={null}
+              spread={{ line: spreadLine(holders, planets.length), actions }}
+            />
+          );
+        }}
+        add={<EntityPicker kind={MODIFIER_PICKER} target={target} />}
+      />
       {skipped !== null && (
         <div className="muted ins-hint" title={skipped.title}>
           {skipped.text}
@@ -364,16 +384,15 @@ export function BodySelectionFields({
 }) {
   const t = useT();
   const listing = useSelectionListing(selection, read);
-  const failed = useDetailsStore((s) => s.failed.get(selection.system));
+  const refused = useDetailsStore((s) => s.failed.get(selection.system));
   // Held here: the fields below remount whenever the selection's size changes.
   const [lock] = useState(() => ({ sending: false }));
   const [note, setNote] = useState<Note | null>(null);
+  if (refused !== undefined) {
+    return <SystemContentsLine system={selection.system} read={failed(refused)} />;
+  }
   if (listing === null || read === undefined) {
-    return (
-      <Empty>
-        {read === undefined && failed !== undefined ? failed : t("selection.fields.reading")}
-      </Empty>
-    );
+    return <Empty>{t("selection.fields.reading")}</Empty>;
   }
   const fields = (answers: readonly BodyAnswer[]) => (
     <SelectedFields

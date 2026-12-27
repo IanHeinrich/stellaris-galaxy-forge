@@ -24,6 +24,7 @@ import { SurveyBlock } from "../system/SurveyBlock";
 import { PreFtlAgesBlock } from "../entity/empires/PreFtlBlock";
 import { useAgedCivilisations } from "../entity/empires/useAgedCivilisations";
 import { Chip, FILTER_MIN, FilterField } from "../../parts";
+import { HeadClose, PageHead } from "../PageHead";
 import { Section, Swatch } from "../parts";
 import { shortcutLabel } from "../../../lib/keys";
 
@@ -47,16 +48,19 @@ export function SelectionView() {
   const isolated = selection.length - linkedSystems(systems, selection).length;
   return (
     <>
-      <div className="ins-head">
-        <span className="name">{t("selection.view.title", { n: selection.length })}</span>
-        <button
-          className="link ins-close"
-          onClick={() => void select(null)}
-          title={t("selection.view.clear_shortcut", { shortcut: shortcutLabel("clearSelection") })}
-        >
-          {t("selection.view.clear")}
-        </button>
-      </div>
+      <PageHead
+        name={t("selection.view.title", { n: selection.length })}
+        action={
+          <HeadClose
+            title={t("selection.view.clear_shortcut", {
+              shortcut: shortcutLabel("clearSelection"),
+            })}
+            onClose={() => void select(null)}
+          >
+            {t("selection.view.clear")}
+          </HeadClose>
+        }
+      />
       <div className="ins-line muted">
         <span>
           {t("selection.view.summary", {

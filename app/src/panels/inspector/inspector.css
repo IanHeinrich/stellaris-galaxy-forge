@@ -261,6 +261,10 @@
   height: 100%;
 }
 
+.ins-about {
+  margin: 10px 0 4px;
+}
+
 .ins-close {
   margin-left: auto;
 }
@@ -490,6 +494,14 @@ button.chip.jump:hover {
   display: block;
   padding: 2px;
   font-size: var(--text-hint);
+}
+
+/* A plain heading over some of a list's rows. */
+.ins-spawn-head {
+  padding: 6px 4px 2px;
+  font-size: var(--text-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .ins-actions {
@@ -1114,6 +1126,10 @@ button.ins-group-head .tri {
   gap: 1px;
 }
 
+.flag-list > .ins-more {
+  align-self: flex-start;
+}
+
 .flag-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 20px;
@@ -1143,7 +1159,7 @@ button.ins-group-head .tri {
   color: var(--warn);
 }
 
-.flag-remove {
+.row-remove {
   padding: 0 4px;
   font-size: var(--text-hint);
   line-height: 16px;
@@ -1154,7 +1170,7 @@ button.ins-group-head .tri {
   cursor: pointer;
 }
 
-.flag-remove:hover {
+.row-remove:hover {
   color: var(--warn);
   border-color: var(--border);
 }

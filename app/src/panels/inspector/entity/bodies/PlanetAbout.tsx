@@ -7,15 +7,13 @@ import { rangeText } from "./bodyFields";
 import { ANY_ANGLE } from "../../../../lib/details/orbits";
 import { listedNameValue } from "../../../../lib/details/scenarioValues";
 import { setsOrbitStep, valueSources } from "../../../../lib/details/spawnFacts";
-import { openSystem } from "../../../../store/commands";
 import { useSystemRoll } from "../../../../store/detailsStore";
-import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore } from "../../../../store/inspectorStore";
 import { useT } from "../../../../store/app/languageStore";
 import { useSceneStore } from "../../../../store/sceneStore";
 import { useSystemGeometry } from "../../../../store/galaxy/systemGeometry";
-import { DrillLink, LinkRow, Properties, PropertyRow } from "../../parts";
+import { BlockTitle, DrillLink, Properties, PropertyRow, SystemLinkRow } from "../../parts";
 import { richMessage } from "../../../richMessage";
 import { openBody } from "./openBody";
 import { AnomalyRow } from "./sites/PlanetAnomaly";
@@ -146,7 +144,6 @@ function Steps({
 /** Where the body is, and what a save knows of who found, surveyed and holds it. */
 export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
   const t = useT();
-  const systemName = useGalaxyStore((s) => s.systemName);
   const { details, summary, page, parent } = read;
   const anomaly = read.rows.anomaly;
   const orbit = summary.layout?.orbit ?? null;
@@ -154,17 +151,9 @@ export function PlanetAbout({ read, offers, orbitEdited }: PlanetSectionProps) {
   const occupied = page !== null && page.controller !== null && page.controller !== page.owner;
   return (
     <>
-      <div className="edit-block-title ins-about">{t("entity.common.about")}</div>
+      <BlockTitle>{t("entity.common.about")}</BlockTitle>
       <Properties>
-        {details.id !== NULL_ID && (
-          <LinkRow
-            label={t("core.field.system")}
-            title={t("entity.common.open_system_page")}
-            onOpen={() => openSystem(details.id)}
-          >
-            {systemName(details.id)}
-          </LinkRow>
-        )}
+        {details.id !== NULL_ID && <SystemLinkRow system={details.id} />}
         {parent !== null && (
           <Orbits
             system={details.id}

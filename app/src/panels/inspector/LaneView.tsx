@@ -5,6 +5,7 @@ import { useGalaxyStore } from "../../store/galaxyStore";
 import { useT } from "../../store/app/languageStore";
 import { deleteSelection } from "../../store/editor/removalEdits";
 import { Chip } from "../parts";
+import { PageHead } from "./PageHead";
 import { Empty, Properties, PropertyRow } from "./parts";
 
 /** One hyperlane: its length against the distance it spans, and the two edits it allows. */
@@ -26,25 +27,27 @@ export function LaneView({ a, b }: { a: number; b: number }) {
   const mismatch = lane?.stale ?? false;
   return (
     <>
-      <div className="ins-head">
-        <span className="name">
-          <button
-            className="link"
-            onClick={() => void select(a)}
-            title={t("inspector.lane.jump_to", { id: String(a) })}
-          >
-            {nameA}
-          </button>
-          {" — "}
-          <button
-            className="link"
-            onClick={() => void select(b)}
-            title={t("inspector.lane.jump_to", { id: String(b) })}
-          >
-            {nameB}
-          </button>
-        </span>
-      </div>
+      <PageHead
+        name={
+          <>
+            <button
+              className="link"
+              onClick={() => void select(a)}
+              title={t("inspector.lane.jump_to", { id: String(a) })}
+            >
+              {nameA}
+            </button>
+            {" — "}
+            <button
+              className="link"
+              onClick={() => void select(b)}
+              title={t("inspector.lane.jump_to", { id: String(b) })}
+            >
+              {nameB}
+            </button>
+          </>
+        }
+      />
       <Properties>
         <PropertyRow label={t("inspector.lane.length")}>
           {length ?? "—"}

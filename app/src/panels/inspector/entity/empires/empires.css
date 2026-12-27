@@ -31,13 +31,3 @@
   gap: 6px;
   min-width: 0;
 }
-
-/* The Precursors block's choice a link or the picker made, waiting on one click. */
-.precursor-confirm {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px 8px;
-  font-size: var(--text-hint);
-  border-left: 2px solid var(--accent);
-}

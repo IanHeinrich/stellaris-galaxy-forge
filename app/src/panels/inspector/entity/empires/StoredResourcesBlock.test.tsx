@@ -26,7 +26,7 @@ import { mockedIpc } from "../../../../test/ipc";
 import { openWith } from "../../../../test/session";
 import { until } from "../../../../test/wait";
 import { TextField } from "../../../EditField";
-import { FILTER_MIN, FilterField } from "../../../parts";
+import { FilterField } from "../../../parts";
 import { CountryView } from "./CountryView";
 import { RESOURCE_PICKER } from "./ResourcePicker";
 import { StoredResourcesBlock } from "./StoredResourcesBlock";
@@ -195,9 +195,7 @@ function filterBy(query: string) {
   (filter as ComponentProps<typeof FilterField>).onChange(query);
 }
 
-const many = Array.from({ length: FILTER_MIN + 1 }, (_, i) =>
-  define(`ore_${i}`, `Ore ${i}`, null, "Ores"),
-);
+const many = Array.from({ length: 10 }, (_, i) => define(`ore_${i}`, `Ore ${i}`, null, "Ores"));
 const manyHeld = many.map((def) => ({ resource: def.key, amount: 1 }));
 
 describe("resources from mods", () => {
@@ -253,6 +251,16 @@ describe("resources from mods", () => {
     const html = draw();
     expect(html).toContain('aria-label="Zro"');
     expect(html).not.toContain('aria-label="Dilithium"');
+  });
+
+  it("have no filter below ten", async () => {
+    useGameDataStore.setState({ strategicResources: many });
+    const draw = await blockWith(manyHeld.slice(1));
+    draw();
+    toggleGroup("country.mod_resources");
+    const html = draw();
+    expect(html).toContain('aria-label="Ore 9"');
+    expect(html).not.toContain('type="search"');
   });
 
   it("narrow to the filter when there are many, and clear it for an added one", async () => {
