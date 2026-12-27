@@ -17,8 +17,9 @@ use crate::format::save::write::text_list;
 use crate::format::save::write::timed_modifiers::{self, End, ItemEdit};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::modifiers::MAX_MODIFIER_COPIES;
-use crate::ops::rules::modifiers::{check_days, check_flags, check_modifier};
+use crate::ops::rules::modifiers::{
+    MAX_MODIFIER_COPIES, check_flags, check_items, check_modifier, too_many_copies,
+};
 use crate::ops::rules::{Form, check_text};
 use crate::ops::{Edit, OpError, ParseAt, Plan, PlanetFlag, StarEdit};
 use crate::projections::read;
@@ -188,38 +189,6 @@ fn refused(s: &Session, key: &'static str, id: u32, modifier: &str) -> OpError {
             .arg("body", label_planet(s, id))
             .arg("modifier", modifier),
     )
-}
-
-fn too_many_copies(copies: u32) -> OpError {
-    OpError::refused(
-        Message::new("errors.op.modifier_copies")
-            .arg("n", copies)
-            .arg("max", MAX_MODIFIER_COPIES),
-    )
-}
-
-/// Refuse a modifier added for `days`: more items than `MAX_MODIFIER_COPIES`, none without
-/// a feature, and an item [`check_days`] refuses.
-fn check_items(days: &[i32], feature: Option<&str>) -> Result<(), OpError> {
-    let count = u32::try_from(days.len()).unwrap_or(u32::MAX);
-    if count > MAX_MODIFIER_COPIES || (count == 0 && feature.is_none()) {
-        return Err(too_many_copies(count));
-    }
-    days.iter().try_for_each(|&days| check_days(days.into()))
-}
-
-/// Refuse a modifier a new body is written with, as [`plan_add`] refuses one for a planet
-/// the save holds.
-pub(crate) fn check_new(
-    modifier: &str,
-    days: &[i32],
-    feature: Option<&str>,
-) -> Result<(), OpError> {
-    check_modifier(modifier)?;
-    if let Some(feature) = feature {
-        check_text("errors.what.planet_feature", feature, Form::Bare)?;
-    }
-    check_items(days, feature)
 }
 
 fn add_description(named: Message, modifier: &str, days: &[i32], feature: Option<&str>) -> Message {

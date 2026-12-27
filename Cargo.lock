@@ -3816,6 +3816,7 @@ dependencies = [
  "sgf-core",
  "sgf-gamedata",
  "tempfile",
+ "time",
 ]
 
 [[package]]

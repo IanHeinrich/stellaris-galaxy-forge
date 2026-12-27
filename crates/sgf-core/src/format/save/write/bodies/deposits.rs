@@ -25,7 +25,7 @@ use crate::format::save::write::shared::write_slot;
 use crate::format::save::{entity_at, planet_entity, planet_system};
 use crate::keys;
 use crate::message::Message;
-use crate::ops::rules::{Form, check_text};
+use crate::ops::rules::bodies::check_deposit_kind;
 use crate::ops::{Emitted, OpError, Plan, Subject};
 use crate::overlay::Anchor;
 use crate::projections::read;
@@ -154,11 +154,6 @@ pub(crate) fn last_of_kind(
         }
     }
     Ok(None)
-}
-
-/// A deposit type as the game names one: `d_minerals_3`.
-pub(crate) fn check_deposit_kind(kind: &str) -> Result<(), OpError> {
-    check_text("errors.what.deposit_type", kind, Form::Bare)
 }
 
 /// Planet `id`'s system and what its entry says.

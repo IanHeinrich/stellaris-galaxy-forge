@@ -2,7 +2,7 @@
 //! once, naming what was asked and its kind, before any of them reads the document.
 
 use sgf_core::message::Message;
-use sgf_core::ops::OpError;
+use sgf_core::ops::{MegastructureDismantle, OpError};
 use sgf_core::session::{SaveQueries, Session};
 use sgf_core::views::DocumentKind;
 
@@ -11,7 +11,7 @@ use crate::common;
 type Query = fn(SaveQueries<'_>) -> Result<(), OpError>;
 
 /// Each save query, what a caller asks it for, and the query asked of system 4 or of body 1.
-const QUERIES: [(&str, &str, Query); 10] = [
+const QUERIES: [(&str, &str, Query); 11] = [
     (
         "megastructure_kind",
         "errors.doing.read_megastructure_type",
@@ -56,6 +56,10 @@ const QUERIES: [(&str, &str, Query); 10] = [
     }),
     ("paste_bodies_op", "errors.doing.paste_planets", |q| {
         q.paste_bodies_op(4, &[], None).map(drop)
+    }),
+    ("keep_system", "errors.doing.keep_system", |q| {
+        q.keep_system(4, &MegastructureDismantle::default())
+            .map(drop)
     }),
 ];
 

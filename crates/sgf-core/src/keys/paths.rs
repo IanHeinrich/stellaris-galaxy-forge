@@ -749,6 +749,7 @@ key_paths! {
     "planets/planet/#/timed_modifier/items" => sampled(),
     "planets/planet/#/timed_modifier/items/[]/days" => sampled(),
     "planets/planet/#/timed_modifier/items/[]/modifier" => sampled(),
+    "planets/planet/#/timed_modifier/items/[]/multiplier" => rare("only on a modifier the game holds a multiple of"),
     "planets/planet/#/trigger_megastructure_icon" => unsampled("only on a planet that shows a megastructure's icon").from(3, 10).until(3, 14),
     "planets/planet/#/variables" => rare("only on a planet a script has set a variable on"),
     "player" => sampled(),

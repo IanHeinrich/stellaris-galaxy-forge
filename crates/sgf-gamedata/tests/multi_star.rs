@@ -6,7 +6,9 @@ use crate::common;
 
 use std::collections::BTreeSet;
 
-use sgf_core::ops::{BodyKind, Op, PrimaryName, SpecAnomaly, SpecBody, SpecStar};
+use sgf_core::ops::{
+    BodyKind, GivenName, NewModifier, Op, PrimaryName, SpecAnomaly, SpecBody, SpecStar,
+};
 use sgf_core::session::Session;
 use sgf_gamedata::GameData;
 use sgf_gamedata::generate::layouts::{Eligibility, SaveFacts, Unsupported, eligibility};
@@ -15,7 +17,7 @@ use sgf_gamedata::generate::{
     Pick, cluster_op, for_save, layout_system_for, roll_cluster, special_op,
 };
 
-use common::layouts::{by_name, of, stars};
+use common::layouts::{by_name, fixed_key, of, stars};
 use common::prepare::current;
 use common::{ABUNDANCE, INSTALL, SPOT, hand_written, open_4_5};
 
@@ -135,7 +137,7 @@ fn alpha_centauri_rolls_its_three_named_stars_and_proxima_b() {
         assert_eq!(spec.star_class, "sc_trinary_1");
         assert_eq!(
             spec.star_name,
-            PrimaryName::Fixed("NAME_Alpha_Centauri_A".to_owned())
+            PrimaryName::Named(GivenName::fixed("NAME_Alpha_Centauri_A"))
         );
         assert_eq!(
             spec.star.name, None,
@@ -143,7 +145,7 @@ fn alpha_centauri_rolls_its_three_named_stars_and_proxima_b() {
         );
         let placed: Vec<(&str, f64, Option<&str>)> = stars(spec)
             .iter()
-            .map(|s| (s.class.as_str(), s.orbit, s.name.as_deref()))
+            .map(|s| (s.class.as_str(), s.orbit, fixed_key(s)))
             .collect();
         assert_eq!(
             placed,
@@ -161,19 +163,19 @@ fn alpha_centauri_rolls_its_three_named_stars_and_proxima_b() {
         let proxima = spec
             .planets
             .iter()
-            .position(|p| p.name.as_deref() == Some("NAME_Proxima_Centauri"))
+            .position(|p| fixed_key(p) == Some("NAME_Proxima_Centauri"))
             .expect("Proxima");
         let [b, c] = &spec.planets[proxima].moons[..] else {
             panic!("seed {seed}: two planets about Proxima");
         };
         assert_eq!(
-            (b.class.as_str(), b.orbit, b.name.as_deref()),
+            (b.class.as_str(), b.orbit, fixed_key(b)),
             ("pc_barren_cold", 35.0, Some("NAME_Proxima_Centauri_b"))
         );
         assert!(b.prevent_anomaly);
-        assert_eq!(b.modifiers, ["tidal_locked"]);
+        assert_eq!(b.modifiers, [NewModifier::permanent("tidal_locked")]);
         assert_eq!(
-            (c.class.as_str(), c.orbit, c.name.as_deref()),
+            (c.class.as_str(), c.orbit, fixed_key(c)),
             ("pc_gas_giant", 60.0, Some("NAME_Proxima_Centauri_c"))
         );
         assert_eq!(
@@ -231,9 +233,9 @@ fn procyon_and_sirius_keep_the_stars_their_layouts_write() {
                 .iter()
                 .map(|s| {
                     let name = match &s.name {
-                        Some(name) => name.clone(),
+                        Some(given) => given.name.text().to_owned(),
                         None => match &spec.star_name {
-                            PrimaryName::Fixed(name) => name.clone(),
+                            PrimaryName::Named(given) => given.name.text().to_owned(),
                             other => format!("{other:?}"),
                         },
                     };
@@ -629,7 +631,7 @@ fn a_fractional_fixed_distance_is_taken_as_written() {
         let jupiter = sol
             .planets
             .iter()
-            .find(|p| p.name.as_deref() == Some("NAME_Jupiter"))
+            .find(|p| fixed_key(p) == Some("NAME_Jupiter"))
             .expect("Jupiter");
         let orbits: Vec<f64> = jupiter.moons.iter().take(3).map(|m| m.orbit).collect();
         assert_eq!(orbits, [16.0, 18.5, 21.0], "seed {seed}");
