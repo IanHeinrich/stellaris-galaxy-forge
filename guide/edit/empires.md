@@ -12,8 +12,8 @@ the top of one of its systems.
 
 ## Rename an empire
 
-Click Edit name, flag and colours at the top of an empire's page and type a
-new name. Renaming your own empire also renames the save on the load game
+Click Edit name, flag and colours at the top of an empire's page, type a
+new name under the flag and click Save changes. Renaming your own empire also renames the save on the load game
 screen.
 
 ![An empire's page, with its flag, stored resources, leaders and species](../images/edit/empire-page.png)
@@ -240,17 +240,23 @@ hive mind or machine intelligence, or stop being one.
 
 ## Change an empire's flag
 
-Click Edit name, flag and colours at the top of an empire's page. Pick its
-emblem, its background, and its primary and secondary colours. For your own
-empire, the load game screen shows the new flag too.
+Click Edit name, flag and colours at the top of an empire's page. Pick an
+emblem and a background, searching by name or choosing an emblem category.
+Under Colours, click Flag primary or Flag secondary, then pick its colour.
 
-![The Emblem list open on an empire's page, showing the emblems of one category](../images/edit/emblem-picker.png)
+The flag on the right shows your choices. Below it is the empire's border on
+the map, zoomed in and zoomed out. Click Save changes to keep them. One Undo
+takes them all back.
+
+For your own empire, the load game screen shows the new flag too.
+
+![The window for an empire's name, flag and colours, with emblems, backgrounds and colours on the left, and the flag and its border on the map on the right](../images/edit/emblem-picker.png)
 
 ## Change an empire's map colours
 
 In a save from Stellaris 4.5 or later, click Edit name, flag and colours at
-the top of an empire's page. Tick "Independent map colour" to pick separate
-border and fill colours. Untick it to use the flag's primary and secondary
+the top of an empire's page. Tick "Independent map colour", click Map border
+or Map fill, then pick its colour. Untick it to use the flag's primary and secondary
 colours.
 
 ## Give a system to another empire

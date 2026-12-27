@@ -6,6 +6,7 @@ import type { Pt } from "../../lib/geometry/pt";
 import type { Segment } from "../../lib/geometry/segments";
 import { InlineTerritoryClient } from "../../lib/geometry/territoryClient";
 import { SpatialGrid } from "../../lib/spatialGrid";
+import { EMPIRE_LABEL_MAX_SCALE } from "../../lib/visual/labels";
 import { ACCENT_COLOR } from "../../lib/visual/style";
 import { onTextures } from "../../lib/visual/textures";
 import { Camera } from "../Camera";
@@ -104,6 +105,8 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
   private readonly root = new Container();
   private readonly planned = new Graphics();
   private readonly marks = new Graphics({ label: "newSystems" });
+  /** The empires' names and emblems, over every layer. */
+  private readonly names = new Container({ label: "names" });
   private readonly layers: { id: SampleLayerId; layer: MapLayer }[];
   private shown: StillFrame | null = null;
   private due = false;
@@ -115,7 +118,8 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
       if (id === "systems") this.root.addChild(this.planned, this.marks);
       this.root.addChild(layer.container);
     }
-    for (const { layer } of this.layers) if (layer.overlay) this.root.addChild(layer.overlay);
+    for (const { layer } of this.layers) if (layer.overlay) this.names.addChild(layer.overlay);
+    this.root.addChild(this.names);
     // After the layers' own, which dress their systems in the art that landed.
     onTextures(() => this.drawSoon());
   }
@@ -135,6 +139,8 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
       layer.rebuild(ctx);
       layer.onViewport(cam, ctx);
     }
+    // The map fades them out over a moment, which a still would catch halfway.
+    this.names.visible = cam.scale < EMPIRE_LABEL_MAX_SCALE;
     const px = 1 / cam.scale;
     this.planned.clear();
     for (const { a, b } of sample.planned) {

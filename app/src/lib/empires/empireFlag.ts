@@ -3,13 +3,19 @@ import type { EmpireFlag } from "../../generated/EmpireFlag";
 import type { FlagParts } from "../../generated/FlagParts";
 import type { FlagRef } from "../../generated/FlagRef";
 import type { MapColor } from "../../generated/MapColor";
-import type { Swatch } from "../../panels/EditField";
-import type { TileGroup, TileItem } from "../../panels/TilePicker";
 import { flagKey } from "./flagKey";
 import { t, type MessageKey } from "../i18n";
+import { keyWords, numberedWords } from "../text";
 
 /** Which of a palette colour's looks a swatch shows: on the map, or in the flag. */
 export type PaletteUse = "map" | "flag";
+
+/** One colour of the palette; one with no `color` is named without a swatch. */
+export interface Swatch {
+  key: string;
+  label: string;
+  color?: string;
+}
 
 /** A palette colour as a swatch: its colour for `use`, and its name, or a note that it is not there. */
 export function paletteSwatch(
@@ -19,7 +25,7 @@ export function paletteSwatch(
 ): Swatch {
   const color = palette.get(name);
   if (color === undefined) return { key: name, label: t("edits.flags.unknown_color", { name }) };
-  return { key: name, label: name, color: color[use] };
+  return { key: name, label: keyWords(name), color: color[use] };
 }
 
 /** Why the flag is read-only until the install's emblems and backgrounds are read. */
@@ -61,57 +67,77 @@ export function sameFlag(a: EmpireFlag, b: EmpireFlag): boolean {
   );
 }
 
-/** A flag file's name as the pickers show it. */
-function fileLabel(file: string): string {
-  return file.replace(/\.dds$/i, "");
+/** An emblem or a background to choose, by the words of its file's name. */
+export interface FlagTile {
+  key: string;
+  label: string;
+  /** The texture keys of its picture. */
+  art: readonly string[];
 }
 
-export function emblemItem(category: string, file: string): TileItem {
-  return {
-    key: `${category}/${file}`,
-    label: fileLabel(file),
-    textures: [`flag:${category}/${file}`],
-  };
+/** `flag_pointy_02.dds` as `Pointy 2`, `flag_BG_3.dds` as `Background 3` and `00_solid.dds` as `Solid`. */
+export function flagWords(file: string): string {
+  const name = file
+    .replace(/\.dds$/i, "")
+    .replace(/^(?:flag|\d+)_/i, "")
+    .replace(/^bg(?=_)/i, "background");
+  return numberedWords(name);
 }
 
-/**
- * The emblem categories as the dropdown lists them, each with its count: the game's first, in
- * alphabetical order, then those only mods add, under a heading and named with their mods.
- */
-export function emblemGroups(parts: FlagParts): TileGroup[] {
-  const groups = parts.emblems.map((category): TileGroup => {
-    const name = `${category.name.replace(/_/g, " ")} ${category.files.length}`;
-    const mods = [...new Set(category.files.map((f) => f.source))];
+/** The key of an emblem's tile, which names its category and file. */
+export function emblemKey(category: string, file: string): string {
+  return `${category}/${file}`;
+}
+
+export function emblemTile(key: string): FlagTile {
+  return { key, label: flagWords(key.slice(key.indexOf("/") + 1)), art: [`flag:${key}`] };
+}
+
+/** A folder of emblems, its label saying how many it holds and which mods they are from. */
+export interface EmblemCategory {
+  key: string;
+  label: string;
+  tiles: FlagTile[];
+}
+
+/** The install's emblem categories, the game's by name, then those only mods add. */
+export function emblemCategories(parts: FlagParts): EmblemCategory[] {
+  const categories = parts.emblems.map(({ name, files }) => {
+    const mods = [...new Set(files.map((f) => f.source))];
     const modded = mods.every((mod) => mod !== null);
+    const said = { name: keyWords(name), count: files.length };
+    const from = mods.length === 1 ? mods[0] : t("counts.mod", { n: mods.length });
     return {
-      key: category.name,
-      label: name,
-      section: modded ? t("edits.flags.from_mods") : undefined,
-      note: modded
-        ? mods.length === 1
-          ? mods[0]
-          : t("counts.mod", { n: mods.length })
-        : undefined,
-      items: category.files.map((f) => emblemItem(category.name, f.file)),
+      key: name,
+      label:
+        modded && from !== null
+          ? t("edits.flags.category_from_mod", { ...said, mod: from })
+          : t("edits.flags.category", said),
+      tiles: files.map((f) => emblemTile(emblemKey(name, f.file))),
+      modded,
     };
   });
-  const game = groups.filter((g) => g.section === undefined);
-  const mods = groups.filter((g) => g.section !== undefined);
-  const byLabel = (a: TileGroup, b: TileGroup) => a.label.localeCompare(b.label);
-  return [...game.sort(byLabel), ...mods.sort(byLabel)];
+  return categories
+    .sort((a, b) => Number(a.modded) - Number(b.modded) || a.label.localeCompare(b.label))
+    .map(({ key, label, tiles }) => ({ key, label, tiles }));
 }
 
-/** A background in the empire's colours, without the emblem. */
-export function backgroundItem(
+/** A background in the colours `colors`, without the emblem. */
+export function backgroundTile(
   file: string,
   background: FlagRef,
   colors: readonly string[],
-): TileItem {
+): FlagTile {
   return {
     key: file,
-    label: fileLabel(file),
-    textures: [flagKey({ ...background, file }, null, colors)],
+    label: flagWords(file),
+    art: [flagKey({ ...background, file }, null, colors)],
   };
+}
+
+/** `tiles` with `own`, what the empire has now, first where the install lacks it. */
+export function withOwn<T extends { key: string }>(tiles: readonly T[], own: T): readonly T[] {
+  return tiles.some((tile) => tile.key === own.key) ? tiles : [own, ...tiles];
 }
 
 /** The mods the flag's emblem and background come from, each once. */

@@ -120,7 +120,7 @@ export function ownerTerritoryKind(
 let indexes: { countries: unknown; byId: Map<number, number> } | null = null;
 
 /** File order, the order the owners layer's fallback palette follows. */
-function countryIndex(countries: ReadonlyMap<number, CountryNode>, id: number): number {
+export function countryIndex(countries: ReadonlyMap<number, CountryNode>, id: number): number {
   if (indexes?.countries !== countries) {
     indexes = { countries, byId: new Map([...countries.keys()].map((key, i) => [key, i])) };
   }
