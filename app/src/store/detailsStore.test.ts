@@ -15,7 +15,9 @@ import type { SystemRoll } from "../generated/SystemRoll";
 import { systemRoll } from "../test/rolls";
 import { setRollWithin, shownRoll, useDetailsStore } from "./detailsStore";
 import { planetSummary, systemDetails } from "./fixture";
+import { resourceRows } from "../lib/resources";
 import { detail } from "../test/builders";
+import { mockedIpc } from "../test/ipc";
 
 bindStores();
 
@@ -281,6 +283,25 @@ describe("clear", () => {
 });
 
 describe("loadResourceIcons", () => {
+  beforeEach(() => mockedIpc.getStrategicResources.mockResolvedValue([]));
+
+  it("has the icon a planet's page shows for one that no deposit's sprite is named for", async () => {
+    const define = { name: "Nanites", max: null, source: null };
+    getResourceIcons.mockResolvedValueOnce([{ resource: "energy", sprite: "GFX_energy" }]);
+    mockedIpc.getStrategicResources.mockResolvedValueOnce([
+      { ...define, key: "nanites", icon: "icon:resources/nanites.dds" },
+      { ...define, key: "menace", icon: null },
+    ]);
+    await useDetailsStore.getState().loadResourceIcons();
+    const { resourceIcons } = useDetailsStore.getState();
+    expect([...resourceIcons]).toEqual([
+      ["energy", "sprite:GFX_energy"],
+      ["nanites", "icon:resources/nanites.dds"],
+    ]);
+    const rows = resourceRows(new Map([["nanites", 2]]), resourceIcons);
+    expect(rows[0].sprite).toBe("icon:resources/nanites.dds");
+  });
+
   it("maps each resource to its sprite and bumps the version", async () => {
     getResourceIcons.mockResolvedValueOnce([
       { resource: "energy", sprite: "GFX_energy" },
@@ -290,8 +311,8 @@ describe("loadResourceIcons", () => {
     await useDetailsStore.getState().loadResourceIcons();
     const state = useDetailsStore.getState();
     expect([...state.resourceIcons]).toEqual([
-      ["energy", "GFX_energy"],
-      ["minerals", "GFX_minerals"],
+      ["energy", "sprite:GFX_energy"],
+      ["minerals", "sprite:GFX_minerals"],
     ]);
     expect(state.version).toBe(before + 1);
   });
@@ -306,7 +327,7 @@ describe("loadResourceIcons", () => {
     getResourceIcons.mockResolvedValueOnce([{ resource: "energy", sprite: "GFX_energy" }]);
     await useDetailsStore.getState().loadResourceIcons();
     const state = useDetailsStore.getState();
-    expect([...state.resourceIcons]).toEqual([["energy", "GFX_energy"]]);
+    expect([...state.resourceIcons]).toEqual([["energy", "sprite:GFX_energy"]]);
     expect(state.resourceIconsError).toBeNull();
   });
 });

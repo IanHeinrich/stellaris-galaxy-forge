@@ -26,6 +26,7 @@ pub(crate) mod reload;
 pub mod report;
 pub(crate) mod resolver;
 pub mod rng;
+pub mod saved_systems;
 pub mod scripts;
 pub mod special;
 pub mod textures;
@@ -80,7 +81,7 @@ pub use registries::districts::Districts;
 pub use registries::ethics::Ethics;
 pub use registries::flags::Flags;
 pub use registries::galaxy_shapes::GalaxyShapes;
-pub use registries::gfx::Sprites;
+pub use registries::gfx::{Sprites, TextColors};
 pub use registries::governments::Governments;
 pub use registries::graphical_cultures::GraphicalCultures;
 pub use registries::leader_classes::LeaderClasses;
@@ -136,6 +137,8 @@ pub struct GameData {
     /// `common/random_names`: every name a galaxy can give a black hole, in file order.
     pub black_hole_names: Arc<Vec<String>>,
     pub sprites: Arc<Sprites>,
+    /// `interface/*.gfx`: the colours of `§X` in the game's texts.
+    pub text_colors: Arc<TextColors>,
     pub colors: Arc<Colors>,
     /// `flags/`: the emblem and background `.dds` files a flag can use.
     pub flags: Arc<Flags>,
@@ -620,7 +623,7 @@ impl GameData {
         meter.step("flag_catalogue");
         let flag_catalogue = FlagCatalogue::load(&layout, &vars, &precursors, meter);
         meter.step("sprites");
-        let sprites = gfx::load(&layout, &mut diagnostics, meter);
+        let (sprites, text_colors) = gfx::load(&layout, &mut diagnostics, meter);
         meter.step("colors");
         let colors = colors::load(&layout, &mut diagnostics);
         meter.step("flags");
@@ -643,6 +646,7 @@ impl GameData {
             nebula_names: Arc::new(nebula_names),
             black_hole_names: Arc::new(black_hole_names),
             sprites: Arc::new(sprites),
+            text_colors: Arc::new(text_colors),
             colors: Arc::new(colors),
             flags: Arc::new(flags),
             deposits: Arc::new(deposits),

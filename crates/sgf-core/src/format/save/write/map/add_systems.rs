@@ -9,9 +9,8 @@ use crate::format::save::alloc;
 use crate::format::save::event_targets;
 use crate::format::save::system_spec::{SpecMegastructurePlace, SpecTarget, SystemAdd, SystemSpec};
 use crate::format::save::write::map::add_system::{
-    add_description, body_ids, body_place, check_places,
+    add_description, body_ids, body_place, check_places, shown_literal,
 };
-use crate::format::save::write::map::nebula::written_literal;
 use crate::message::Message;
 use crate::ops::rules::{Form, check_text, counted, labelled, listed, systems as counted_systems};
 use crate::ops::{
@@ -124,8 +123,8 @@ fn planted(
             body_place(&add.spec, at)
                 .map(|place| bodies[place])
                 .ok_or_else(|| {
-                    let name = &add.spec.name;
-                    let system = labelled(&s.graph, name, written_literal(name), system);
+                    let literal = shown_literal(&add.spec);
+                    let system = labelled(&s.graph, &add.spec.name, literal, system);
                     OpError::refused(
                         Message::new("errors.op.no_spec_body")
                             .arg("system", system)
@@ -231,12 +230,7 @@ fn describe(
         parts.push(Message::new("counts.lane").count(lanes));
     }
     let added = match systems {
-        [one] => labelled(
-            &s.graph,
-            &one.spec.name,
-            written_literal(&one.spec.name),
-            first,
-        ),
+        [one] => labelled(&s.graph, &one.spec.name, shown_literal(&one.spec), first),
         many => counted_systems(many.len()),
     };
     match listed(parts) {

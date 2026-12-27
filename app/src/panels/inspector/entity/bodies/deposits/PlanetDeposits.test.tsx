@@ -67,7 +67,7 @@ describe("a colony's deposits", () => {
     expect(html).toContain("+3 Max Agriculture Districts each");
     expect(html).toContain("+2 Max Mining Districts<");
     expect(html).toContain("+0.05 Farmer Exotic Gases with Exotic Gas Extraction");
-    expect(html).toContain("Blockers · 0");
+    expect(html).not.toContain("Blocker ·");
     expect(html).not.toContain(t(TERRAFORMING_NOTE));
   });
 
@@ -94,7 +94,7 @@ describe("an unowned world's deposits", () => {
       },
     });
 
-  it("lists its blockers apart, with their clearing and the feature one hides", async () => {
+  it("lists its blockers last, each marked as one, with their clearing and the feature one hides", async () => {
     await open("save");
     await landPage(OLBERS);
     usePlanetDataStore.setState({
@@ -114,9 +114,11 @@ describe("an unowned world's deposits", () => {
 
     const html = render(WORLD);
     expect(html).toContain("Deposits · 3 · 2 blockers");
-    expect(html).toContain("Blockers · 2");
-    expect(html.indexOf("Frozen Gas Lake")).toBeLessThan(html.indexOf("Blockers · 2"));
-    expect(html.indexOf("Blockers · 2")).toBeLessThan(html.indexOf("Massive Glacier"));
+    expect(html.match(/(?<=class="l1">)(Frozen Gas Lake|Massive Glacier|Active Volcano)/g)).toEqual(
+      ["Frozen Gas Lake", "Massive Glacier", "Active Volcano"],
+    );
+    expect(html).toContain('<span class="l2 neg">Blocker · -1 Max Districts</span>');
+    expect(html.match(/Blocker · /g)).toHaveLength(2);
     expect(html).toContain('<span class="l3 pl-hides">Hides Crystalline Caverns</span>');
     expect(html).toContain("Clears for");
     expect(html).toContain("1,000");
@@ -127,6 +129,23 @@ describe("an unowned world's deposits", () => {
     );
     expect(html).toContain('<div class="pl-dep blocker">');
     expect(html).not.toContain("Colony");
+  });
+
+  it("says how many of the rows it hides are blockers", async () => {
+    await open("save");
+    const kinds = Array.from({ length: 10 }, (_, i) => `d_kind_${i}`);
+    await landPage(
+      planetPage({
+        id: WORLD,
+        deposits: kinds.map((kind, id) => ({ id, kind, swap_type: null })),
+      }),
+    );
+    usePlanetDataStore.setState({
+      depositTypes: new Map([
+        ["d_kind_0", blocker("d_kind_0", "Massive Glacier", 1, 180, "Climate Control Network")],
+      ]),
+    });
+    expect(render(WORLD)).toContain("Show 2 more, 1 blocker</button>");
   });
 
   it("offers its size, a remove button per deposit type and a picker to add one", async () => {
@@ -206,7 +225,7 @@ describe("an unowned world's deposits", () => {
     });
   });
 
-  it("puts Add deposit under the deposits and Add blocker under the blockers, even with none", async () => {
+  it("puts Add deposit and Add blocker under the list, even without a blocker", async () => {
     await open("save");
     await landPage(
       planetPage({ id: WORLD, deposits: [{ id: 1, kind: "d_open_plains", swap_type: null }] }),
@@ -214,8 +233,7 @@ describe("an unowned world's deposits", () => {
 
     const html = render(WORLD);
     expect(html.indexOf("d_open_plains")).toBeLessThan(html.indexOf("+ Add deposit…"));
-    expect(html.indexOf("+ Add deposit…")).toBeLessThan(html.indexOf("Blockers · 0"));
-    expect(html.indexOf("Blockers · 0")).toBeLessThan(html.indexOf("+ Add blocker…"));
+    expect(html.indexOf("+ Add deposit…")).toBeLessThan(html.indexOf("+ Add blocker…"));
 
     useDepositPickerStore.setState({
       target: pickerTarget(planetPage({ id: WORLD })),

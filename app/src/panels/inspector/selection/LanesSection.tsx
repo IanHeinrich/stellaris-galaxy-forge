@@ -32,7 +32,7 @@ import { EditBlock, EditRow, ToggleField } from "../../EditField";
 import { LaneDensitySlider } from "../../LaneDensitySlider";
 import { Section } from "../parts";
 
-/** Several systems selected: the lanes to add among them, the ones to take away, and their lengths. */
+/** Several systems selected: the lanes to add among them, and what to do with those they have. */
 export function LanesSection() {
   const selection = useEditorStore((s) => s.selection);
   const lanes = useBulkLanes();
@@ -40,7 +40,7 @@ export function LanesSection() {
   return (
     <Section id="selection.lanes" title={t("selection.lanes.title")}>
       <AddLanesBlock />
-      <EditBlock title={t("selection.lanes.remove")}>
+      <EditBlock title={t("selection.lanes.existing")}>
         <CountedButton
           className="edit-wide"
           label={t(CUT_BETWEEN)}
@@ -53,17 +53,15 @@ export function LanesSection() {
           count={lanes.laned}
           run={isolateSelected}
         />
-      </EditBlock>
-      {lanes.stale !== null && (
-        <EditBlock title={t("selection.lanes.lengths")}>
+        {lanes.stale !== null && (
           <CountedButton
             className="edit-wide"
             label={t(RESET_LENGTHS)}
             count={lanes.stale}
             run={resetSelectedLaneLengths}
           />
-        </EditBlock>
-      )}
+        )}
+      </EditBlock>
       {selection.length === 2 && <WormholeBlock a={selection[0]} b={selection[1]} />}
     </Section>
   );

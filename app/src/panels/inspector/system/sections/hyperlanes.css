@@ -1,0 +1,78 @@
+.ins-lane,
+.ins-lane-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px 56px 18px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+/* Over the number columns alone. A heading is a word where a number is a few digits, so it
+   reaches back over the room before its column. */
+.ins-lane-head {
+  font-size: var(--text-fine);
+}
+
+.ins-lane-head > .num {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.ins-lane-head > .num:first-child {
+  grid-column: 2;
+}
+
+.ins-lane {
+  height: 22px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.ins-lane:hover {
+  background: var(--bg-elevated);
+}
+
+.ins-lane .num {
+  text-align: right;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-lane-cut {
+  width: 18px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--fg-muted);
+  line-height: 1;
+}
+
+.ins-lane-cut:hover {
+  color: var(--warn);
+}
+
+.ins-lane-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.ins-lane-name > .chip {
+  flex: none;
+}
+
+.ins-lane-name > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ins-prevented {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 4px;
+}

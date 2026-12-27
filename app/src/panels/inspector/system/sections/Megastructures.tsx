@@ -11,7 +11,7 @@ import {
   originOf,
 } from "../../../../lib/megastructures/placedRows";
 import { documentCapabilities, supports } from "../../../../lib/capabilities";
-import { templateName } from "../../../../lib/names";
+import { entityName } from "../../../../lib/names";
 import { useDetailsStore } from "../../../../store/detailsStore";
 import { useCountryName } from "../../../../store/browserRows";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
@@ -24,6 +24,7 @@ import { InspectorList } from "../../InspectorList";
 import { byText } from "../../listFilter";
 import { DrillRow, Empty, FocusButton, Section, Swatch } from "../../parts";
 import { gatewayActive } from "../../rows";
+import { openOnOverview } from "../openOnOverview";
 
 function MegastructureRowView({
   megastructure,
@@ -61,7 +62,9 @@ function MegastructureRowView({
     <DrillRow
       requires={needs ?? undefined}
       inert={needs === null}
-      onOpen={() => opener.open({ kind: "megastructure", id: megastructure.id }, name)}
+      onOpen={() =>
+        openOnOverview(() => opener.open({ kind: "megastructure", id: megastructure.id }, name))
+      }
     >
       <Icon className="pi mega" keys={[MEGASTRUCTURE_ICON_KEY]} glyph="◈" />
       <span>
@@ -76,7 +79,8 @@ function MegastructureRowView({
           {megastructure.planet !== null && (
             <span>
               {t("system.megastructures.around", {
-                name: orbits === undefined ? `#${megastructure.planet}` : templateName(orbits),
+                name:
+                  orbits === undefined ? `#${megastructure.planet}` : entityName("planet", orbits),
               })}
             </span>
           )}

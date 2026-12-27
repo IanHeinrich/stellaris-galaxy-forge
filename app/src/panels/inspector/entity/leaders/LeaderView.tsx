@@ -8,7 +8,7 @@ import {
   leaderClassName,
   leaderOffice,
   leaderPosting,
-  leaderTier,
+  leaderRank,
   renameLeaderOp,
   setLeaderAgeOp,
   changesLevel,
@@ -30,7 +30,7 @@ import { useLeaderEditsStore } from "../../../../store/leaders/leaderEdits";
 import { retryPage, usePage } from "../../../../store/pages/usePage";
 import type { TraitTarget } from "../../../../store/leaders/traitPickerStore";
 import { EditBlock, EditKey, EditNote, EditRow, TextField } from "../../../EditField";
-import { Chip, Icon } from "../../../parts";
+import { Icon } from "../../../parts";
 import { useOpCheck } from "../../../useOpCheck";
 import { EmpireField } from "../../EmpireField";
 import { PageHead } from "../../PageHead";
@@ -42,6 +42,7 @@ import { ReadPage } from "../ReadPage";
 import { RemovalAction } from "../RemovalAction";
 import { TRAIT_PICKER } from "./TraitPicker";
 import { traitCard } from "./traitCard";
+import { RankedClass, RankMark } from "./LeaderRank";
 import { TraitList } from "./TraitList";
 import { useEmpireKind } from "../useEntity";
 import { useLeaderData } from "./useLeaderData";
@@ -51,34 +52,29 @@ function GameIcon({ icon }: { icon: string | null | undefined }) {
   return icon == null ? null : <Icon className="gi" keys={[icon]} />;
 }
 
-/**
- * The leader's card: their portrait, class and office over their class's background, their tier
- * under it.
- */
+/** The leader's card: their portrait, class and office over their class's background. */
 function Head({ leader, name }: { leader: LeaderData; name: string }) {
   const t = useT();
   const data = useLeaderData();
-  const tiers = useGameDataStore((s) => s.leaderTiers);
-  const tier = leaderTier(leader, tiers);
+  const rank = leaderRank(leader, data);
   const office = leaderOffice(leader, data);
   const seat = leader.council_seat === null ? undefined : data.seats.get(leader.council_seat);
   return (
     <PageHead
       name={name}
       id={leader.id}
-      badges={tier?.raised && <Chip kind>{tier.view.name}</Chip>}
       card={{
         backdrop: leaderBackdrop(leader, data),
         portrait: leader.face && {
           art: leader.face.key,
           title: leader.face.exact ? undefined : t("entity.leader.face_varies"),
         },
-        bar: tier?.view.bar,
+        mark: rank !== null && <RankMark rank={rank} />,
         lines: (
           <>
             <span>
               <GameIcon icon={data.classes.get(leader.class)?.icon} />
-              {leaderClassName(leader, data)}
+              <RankedClass leader={leader} data={data} />
             </span>
             {office !== null && (
               <span>

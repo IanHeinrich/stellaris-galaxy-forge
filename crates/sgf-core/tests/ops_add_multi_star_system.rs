@@ -7,8 +7,8 @@
 
 use sgf_core::entity::get_planet_page;
 use sgf_core::ops::{
-    BodyKind, BodySpec, Op, OpError, PrimaryName, SpecAnomaly, SpecBody, SpecStar, SystemAdd,
-    SystemExtras, SystemSpec, initializer_counts,
+    BodyKind, BodySpec, GivenName, Op, OpError, PrimaryName, SpecAnomaly, SpecBody, SpecStar,
+    SystemAdd, SystemExtras, SystemSpec, initializer_counts,
 };
 use sgf_core::projections::name::NameTemplate;
 use sgf_core::session::Session;
@@ -109,7 +109,7 @@ fn alpha_centauri(at: &SystemSpec) -> SystemSpec {
         name: "NAME_Alpha_Centauri".to_owned(),
         star_class: "sc_trinary_1".to_owned(),
         initializer: "sol_neighbor_t1_first_colony".to_owned(),
-        star_name: PrimaryName::Fixed("NAME_Alpha_Centauri_A".to_owned()),
+        star_name: PrimaryName::Named(GivenName::fixed("NAME_Alpha_Centauri_A")),
         star: star(body("pc_g_star", 32, 15.0, 170.0, 0)),
         planets: vec![
             named(
@@ -487,14 +487,14 @@ fn no_star_orbits_a_star_and_a_stars_planets_follow_the_planet_rules() {
             |e| matches!(e, OpError::RingNotAllowed("errors.what.moon")),
         ),
         (
-            |s| s.star.name = Some("NAME_Star".to_owned()),
+            |s| s.star.name = Some(GivenName::fixed("NAME_Star")),
             |e| {
                 e.message()
                     == "The star's body takes the star's name, so it can't have a fixed name."
             },
         ),
         (
-            |s| s.star_name = PrimaryName::Fixed(String::new()),
+            |s| s.star_name = PrimaryName::Named(GivenName::fixed("")),
             |e| {
                 matches!(
                     e,

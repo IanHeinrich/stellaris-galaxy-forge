@@ -11,3 +11,12 @@
   height: 100%;
   object-fit: contain;
 }
+
+/* A stage's name wraps, so the field shows it whole at any width. */
+.ins-mega-type {
+  display: flex;
+}
+
+.ins-mega-type .icon-picker-trigger.edit-field .icon-picker-label {
+  white-space: normal;
+}

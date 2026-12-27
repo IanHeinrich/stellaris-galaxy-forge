@@ -40,7 +40,7 @@ export function empireName(countries: ReadonlyMap<number, CountryNode>, id: numb
   const node = countries.get(id);
   return node === undefined
     ? t("edits.precursors.empire_fallback", { id: String(id) })
-    : templateName(node);
+    : templateName(node, t("edits.precursors.empire_fallback", { id: String(id) }));
 }
 
 /** One line of the Add precursor picker: a precursor with a region here, or why it can't be chosen. */

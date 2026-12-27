@@ -25,6 +25,7 @@ pub mod planet_art;
 pub mod prepare;
 pub mod projections;
 pub mod rng;
+pub mod saved_system;
 pub mod scan;
 pub mod search;
 pub mod session;

@@ -4,17 +4,14 @@ import { NULL_ID } from "../../../../generated/constants";
 import type { DocumentKind } from "../../../../generated/DocumentKind";
 import type { ClassLoss } from "../../../../generated/ClassLoss";
 import type { PlanetSummary } from "../../../../generated/PlanetSummary";
-import { bodyClassName, bodyName, shownBodyName } from "../../../../lib/details/labels";
-import { isStar } from "../../../../lib/details/starBody";
-import type { PlanetEditAdapter } from "../../../../lib/details/picker";
-import { overviewParts, planetPageOffers } from "../../../../lib/details/planetOffers";
-import { hasRingCheckbox } from "../../../../lib/details/ring";
+import { bodyClassName, bodyName } from "../../../../lib/details/labels";
+import type { PlanetEditAdapter, PlanetLook } from "../../../../lib/details/picker";
+import { overviewParts } from "../../../../lib/details/planetOffers";
 import { ringValue } from "../../../../lib/details/scenarioValues";
 import { neverSpawns } from "../../../../lib/details/spawnFacts";
 import { COLONY_SIZE } from "../../../../lib/details/planetEdits";
 import { ENTITY_MESSAGES } from "../../../../lib/entityMessages";
 import type { Read } from "../../../../lib/read";
-import { documentCapabilities } from "../../../../lib/capabilities";
 import { bodyOrbit } from "../../../../lib/details/orbitIntent";
 import { hasLineOrbit } from "../../../../lib/details/orbitLines";
 import { useFileSessionStore } from "../../../../store/fileSessionStore";
@@ -26,23 +23,26 @@ import { useT } from "../../../../store/app/languageStore";
 import { usePage } from "../../../../store/pages/usePage";
 import { useSystemGeometry } from "../../../../store/galaxy/systemGeometry";
 import { Chip } from "../../../parts";
-import { EditBlock, EditKey, EditRow, TextField, ToggleField } from "../../../EditField";
+import { EditBlock, EditKey, EditRow, TextField } from "../../../EditField";
 import { ReadLine } from "../../../ReadLine";
 import { useNamed } from "../../../useNamed";
 import { PageHead } from "../../PageHead";
 import { Empty, Properties, PropertyRow } from "../../parts";
 import { StarRowIcon } from "../../../StarIcon";
 import { NeverPlaced, StateValue } from "../../states";
+import { LookField } from "../../../overlays/builders/LookField";
 import { READING_STARS } from "../../system/StarClassLine";
 import { PlanetIcon } from "../../PlanetIcon";
 import { PlanetSize } from "../../system/sections/bodies";
 import { BodyChips } from "./BodyChips";
+import { lookOf, useBodyOffers, useIsStar } from "./bodyOffers";
 import { BODY_SOURCES, type BodyRead } from "./bodySources";
 import { EntityView } from "../EntityView";
 import { InitializerSource } from "../InitializerSource";
 import { OrbitBlock } from "./orbit/OrbitBlock";
 import { OrbitLineBlock } from "./orbit/OrbitLineBlock";
 import { PlanetAbout } from "./PlanetAbout";
+import { SurveyedBy } from "./SurveyedBy";
 import { bodySize, rangeText } from "./bodyFields";
 import { PlanetAnomaly } from "./sites/PlanetAnomaly";
 import { PlanetColony } from "./PlanetColony";
@@ -54,8 +54,6 @@ import { PlanetModifiers } from "./modifiers/PlanetModifiers";
 import { PlanetMoons } from "./orbit/PlanetMoons";
 import { RemovalAction } from "../RemovalAction";
 import { SystemContentsLine } from "../SystemContentsLine";
-import { PlanetLandscapeField } from "./class/PlanetLandscapeField";
-import { PlanetModelField } from "./class/PlanetModelField";
 import type { PlanetSectionProps } from "./planetSection";
 import { PlanetSystemField } from "./orbit/PlanetSystemField";
 import {
@@ -67,7 +65,6 @@ import {
 } from "./rolls/SpawnRows";
 import { SizeField } from "./class/SizeField";
 import { StarBlock } from "./class/StarBlock";
-import { useGivenNames } from "../../../useBodyName";
 import { usePlanetData } from "./usePlanetData";
 import { useListed } from "./useListed";
 import { useClassPreview } from "./class/useClassPreview";
@@ -78,14 +75,6 @@ function usePageData(read: BodyRead): void {
   usePlanetData(read.dataKeys);
   const moons = read.details.planets.filter((p) => p.parent === read.summary.id);
   useNamed([read.summary.class, ...moons.map((m) => m.class)]);
-}
-
-/** Whether `body` is a star: drawn as a star class, or of a class the game flags a star. */
-function useIsStar(body: PlanetSummary | null): boolean {
-  const planetClasses = useGameDataStore((s) => s.planetClasses);
-  const starClasses = useGameDataStore((s) => s.starClasses);
-  if (body === null) return false;
-  return isStar(body, { planetClasses, starClasses });
 }
 
 /** Opens the system view on body `body` of `system`, unless it can't open or already shows the body selected. */
@@ -164,12 +153,8 @@ interface PlanetFields {
     moon: boolean;
     losses: readonly ClassLoss[];
   } | null;
-  /** Its class and the model it has in place of the class's own. */
-  model: { planetClass: string; current: string | null } | null;
-  /** Its class and the landscape it has in place of the class's own. */
-  landscape: { planetClass: string; current: string | null } | null;
-  /** Whether it has a ring. */
-  ring: boolean | null;
+  /** The system and class its Look row reads, and how it looks. */
+  look: { system: number; planetClass: string; current: PlanetLook } | null;
   /** The system it moves from. */
   system: number | null;
 }
@@ -183,7 +168,7 @@ function hasFields(fields: PlanetFields): boolean {
 function PlanetBlock({
   id,
   edits,
-  fields: { name, size, planetClass, model, landscape, ring, system },
+  fields: { name, size, planetClass, look, system },
 }: {
   id: number;
   edits: PlanetEditAdapter;
@@ -223,24 +208,7 @@ function PlanetBlock({
           losses={planetClass.losses}
         />
       )}
-      {model !== null && (
-        <PlanetModelField edits={edits} planetClass={model.planetClass} current={model.current} />
-      )}
-      {landscape !== null && (
-        <PlanetLandscapeField
-          edits={edits}
-          planetClass={landscape.planetClass}
-          current={landscape.current}
-        />
-      )}
-      {ring !== null && (
-        <ToggleField
-          label={t("entity.common.ring")}
-          title={t("entity.body_page.ring_hint")}
-          checked={ring}
-          onChange={(on) => void edits.setRing(on)}
-        />
-      )}
+      {look !== null && <LookField body={id} {...look} />}
       {system !== null && <PlanetSystemField id={id} system={system} />}
     </EditBlock>
   );
@@ -277,6 +245,7 @@ const SECTIONS: readonly {
   { id: "modifiers", Component: PlanetModifiers, pooled: true },
   { id: "anomaly", Component: PlanetAnomaly },
   { id: "digSite", Component: PlanetDigSite },
+  { id: "surveyors", Component: SurveyedBy },
   { id: "planetFlags", Component: PlanetFlags },
   { id: "colony", Component: PlanetColony },
   { id: "about", Component: PlanetAbout },
@@ -296,25 +265,9 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
   usePageData(read);
   const t = useT();
   const names = useGameDataStore((s) => s.names);
-  const planetClasses = useGameDataStore((s) => s.planetClasses);
-  const starClasses = useGameDataStore((s) => s.starClasses);
-  const capabilities = useFileSessionStore((s) => documentCapabilities(s));
   const { details, summary, target } = read;
   const system = useGalaxyStore((s) => s.systems.get(details.id));
-  const given = useGivenNames(details);
-  const star = useIsStar(summary);
-  const offers = planetPageOffers(capabilities, {
-    star,
-    ringable:
-      read.listed &&
-      hasRingCheckbox(
-        { class: summary.class, moon: summary.moon, ring: summary.ring === true },
-        planetClasses,
-        starClasses,
-      ),
-    moonHost: false,
-  });
-  const name = shownBodyName(summary, given, names);
+  const { name, star, offers } = useBodyOffers(read);
   const size = bodySize(summary);
   const parts = overviewParts(offers, {
     star,
@@ -322,6 +275,7 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
     sized: size !== null,
     systemRead: system !== undefined,
   });
+  const look = lookOf(read, offers);
   const fields: PlanetFields = {
     name: offers.planetFields ? name : null,
     size: offers.planetFields
@@ -335,14 +289,7 @@ function BodyOverview({ read: listedRead }: { read: BodyRead }) {
           losses: read.page?.class_losses ?? [],
         }
       : null,
-    model: offers.planetClass
-      ? { planetClass: summary.class, current: summary.entity_name ?? null }
-      : null,
-    landscape:
-      offers.planetFields && read.page !== null
-        ? { planetClass: summary.class, current: read.page.landscape }
-        : null,
-    ring: offers.ring ? summary.ring === true : null,
+    look: look && { system: details.id, planetClass: summary.class, current: look.current },
     system: offers.move && details.id !== NULL_ID ? details.id : null,
   };
   const editsAny =

@@ -742,7 +742,10 @@ for planets or deposits.
   alone.
 - A layout's `entity = "…"` is written as `entity_name="…"` after
   `entity=`, and `entity=` is still written. `entity=N` is the index of
-  the class's random variant.
+  the class's random variant, from 0: `entity=1` draws
+  `<model>_02_entity`. On load the game puts a valid index in place of
+  one past the class's last model. I found no rule for which it picks.
+  Checked in game on 4.6.2 with `pc_toxic` and `pc_molten`.
 - Bit 2 of `binary_flags` marks a model an initializer set, not every
   `entity_name`. The effect `set_planet_entity` writes `entity_name`
   without it, as on habitats and arc furnace worlds. The game draws
@@ -822,6 +825,11 @@ for planets or deposits.
     to 10 and its nexus to level 1, which the editor leaves alone.
   - A ring segment made a shattered ring keeps no district either way, and
     the game builds none. It had no housing a month on, and no jobs.
+  - A colony left with no district and no building loses its defence armies,
+    which come from its guard jobs. After `change_pc` in a running game the
+    pops keep those jobs until the next month turn, and the armies went at
+    the second. Loading a save clears the jobs, so there they went at the
+    first, both in the game's own save and in an edited one.
   - The old district's `conversion_ratio`, 1 where it has none, multiplies
     the level of the new one. The result is the nearest whole level, a half
     going up, and never less than 1. With `change_pc = pc_ark` and
@@ -2590,6 +2598,22 @@ does with the id there. `sgf links <save>` prints the places a save uses.
     played on for a year without harm.
 - The game never hands out a deleted id again. The next thing made in the
   slot of an `<id>=none` row gets the id plus 16777216, systems included.
+
+## Content the game doesn't have
+
+What 4.6.2 does on load with a key from a mod that is no longer there. Each
+was tested in an added system, in a save of its own, played for a month:
+
+- A deposit type or a modifier: the game drops it, with a planet feature
+  the same way, and logs it (`Repaired savegame, cleared 1 invalid
+  deposits!`, `Invalid timed modifier found`).
+- A planet class: the body stays in its place with no class and no model,
+  so it can't be seen. The game's own save writes it back without a class.
+  A star's body goes the same way, and its light with it.
+- A star class: the system becomes `sc_t`. Its star keeps its own model,
+  but the galaxy map shows a brown dwarf.
+- An asteroid belt type: the belt shows as a rocky one, and is saved with
+  `type=""`.
 
 ## 4.5 (Cygnus)
 

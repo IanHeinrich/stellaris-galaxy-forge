@@ -21,6 +21,10 @@ pub const SCENARIO: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../testdata/4.4-early.scenario.txt"
 );
+pub const SAMPLE_4_5_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.5-late.sav");
+pub const SAMPLE_4_6_LATE: &str =
+    concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/4.6-late.sav");
 /// The system the in-game spike added to the 4.5 sample, as an `add-system` spec.
 pub const MURA: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/mura.json");
 /// The system the in-game spike added to the 4.4 sample, as an `add-system` spec.
@@ -38,8 +42,8 @@ pub fn sgf(args: &[&str]) -> Output {
         .expect("run sgf")
 }
 
-/// An install that defines nothing, so what `sgf apply` writes is the same on every machine.
-static BARE_INSTALL: LazyLock<PathBuf> = LazyLock::new(|| {
+/// An install that defines nothing, so what a command writes is the same on every machine.
+pub static BARE_INSTALL: LazyLock<PathBuf> = LazyLock::new(|| {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("bare-install");
     let names = dir.join("localisation/english");
     std::fs::create_dir_all(dir.join("common")).expect("the common folder");

@@ -199,10 +199,32 @@ export function radiusStepOf(e: KeyLike, inInput: boolean): number | null {
   return null;
 }
 
+/** The types of input that hold no text. */
+const UNTYPED = new Set(["checkbox", "radio", "range", "color", "button", "file"]);
+
+/** Whether `target` holds text being typed, which every key but a shortcut's own goes to. */
 export function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+  if (target.tagName === "INPUT") return !UNTYPED.has((target as HTMLInputElement).type);
+  return target.tagName === "TEXTAREA" || target.isContentEditable;
+}
+
+/** The keys that move a slider, or go from one radio button to the next. */
+const STEP_KEYS: Readonly<Record<string, readonly string[]>> = {
+  radio: Object.keys(ARROW_UNIT),
+  range: [...Object.keys(ARROW_UNIT), "Home", "End", "PageUp", "PageDown"],
+};
+
+/**
+ * Whether the control `target` answers `e` itself: a text field any key, a list of choices the ones
+ * that open it or find a choice in it, and a slider or a radio button the ones that move it.
+ */
+export function takesKey(target: EventTarget | null, e: KeyLike): boolean {
+  if (isEditableTarget(target)) return true;
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.tagName === "SELECT") return !e.ctrlKey && !e.metaKey && e.key !== "Escape";
+  if (target.tagName !== "INPUT") return false;
+  return STEP_KEYS[(target as HTMLInputElement).type]?.includes(e.key) === true;
 }
 
 /**

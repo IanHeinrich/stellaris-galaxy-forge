@@ -3,6 +3,7 @@
 
 use sgf_core::entity::EntityKind;
 use sgf_core::ops::Op;
+use sgf_core::projections::galaxy::LocalisedNames;
 use sgf_core::session::Session;
 
 use crate::common;
@@ -77,4 +78,21 @@ fn a_ring_is_refused_for_an_unknown_planet_a_moon_or_no_change() {
         (set(586, true), "Can't give a moon a ring."),
     ];
     common::assert_refusals(&mut session, refusals);
+}
+
+#[test]
+fn a_ring_names_the_planet_as_the_install_does() {
+    let mut session = open_4_5();
+    let installed = LocalisedNames::new(|key| Some(key.to_owned()));
+    let mut described = |text: &'static str| {
+        session.set_names(installed.clone().with_format(move |_| text.to_owned()));
+        let op = set(585, true);
+        session.describe_op(&op).expect("a description").to_string()
+    };
+    assert_eq!(described("C'Knoor"), "Gave C'Knoor #585 a ring");
+    // One the install's text leaves unreadable goes by what the save holds.
+    assert_eq!(
+        described("HUMAN2_PLANET_CKnoor"),
+        "Gave Xu Nur I #585 a ring"
+    );
 }

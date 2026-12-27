@@ -17,6 +17,7 @@ import { useGalaxyStore } from "../../../../store/galaxyStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { colonyPage, detail } from "../../../../test/builders";
+import { openGroups } from "../../../../test/groups";
 import { drawnBy, drawnField } from "../../../../test/drawn";
 import { mockedIpc } from "../../../../test/ipc";
 import { PickerField } from "../../../EditField";
@@ -140,9 +141,9 @@ describe("a pre-FTL civilisation's page", () => {
     useFileSessionStore.setState({
       capabilities: { ...SAVE_CAPABILITIES, remove_pre_ftl: false, pre_ftl_ages: false },
     });
-    const html = overview(KEL);
-    expect(html).not.toContain(NOTE);
-    expect(html).toContain('<span class="k">Age</span>');
+    expect(overview(KEL)).not.toContain(NOTE);
+    openGroups("country.about");
+    expect(overview(KEL)).toContain('<span class="k">Age</span>');
   });
 
   it("shows why the core refuses its removal", async () => {

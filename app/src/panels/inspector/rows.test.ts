@@ -126,7 +126,7 @@ describe("fleetIconKeys", () => {
       fleetIconKeys(
         station("research_station", ["engineering", "physics"]),
         SHIP_SIZES,
-        new Map([["engineering_research", "GFX_resource_engineering_alt"]]),
+        new Map([["engineering_research", "sprite:GFX_resource_engineering_alt"]]),
       ),
     ).toEqual(["sprite:GFX_resource_engineering_alt", "sprite:GFX_research_icon"]);
     expect(fleetIconKeys(station("research_station", []), SHIP_SIZES)).toEqual([

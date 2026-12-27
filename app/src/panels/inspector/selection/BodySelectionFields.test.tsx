@@ -230,6 +230,7 @@ describe("several selected bodies' deposits", () => {
     expect(text).toContain("Deposits · 1 type · 1 blocker");
     expect(text).toContain("on 2 of 5 · Meissa I, Meissa III");
     expect(text).toContain("on 1 of 5 · Meissa I");
+    expect(text.match(/Blocker/g), "the one blocker, marked as one").toHaveLength(1);
 
     drawnButton("Add one Dense Jungle to each body without one").onClick();
     await vi.advanceTimersByTimeAsync(0);

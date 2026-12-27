@@ -5,7 +5,8 @@ import { countryNode, OPEN_RESULT } from "../../../../store/fixture";
 
 vi.mock("../../../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
 vi.mock("zustand", () => import("../../../../test/zustandSnapshot"));
-vi.mock("react", async () => (await import("../../../../test/hookHost")).hostedReact());
+vi.mock("react", async () => (await import("../../../../test/hookHost")).hostedReact("place"));
+vi.mock("./amountColumns", () => ({ useAmountColumns: () => [{ current: null }, 1] }));
 
 import type { ResourceAmount } from "../../../../generated/ResourceAmount";
 import type { StrategicResourceView } from "../../../../generated/StrategicResourceView";
@@ -96,13 +97,29 @@ describe("an empire's stored resources", () => {
   it("lists the usual resources the install defines after the name, 0 where it has none", async () => {
     const html = await pageWith(HELD);
 
-    expect(html.indexOf("Empire name")).toBeLessThan(html.indexOf("Stored resources"));
-    expect(html.indexOf("Stored resources")).toBeLessThan(html.indexOf('aria-label="Flag"'));
+    expect(html.indexOf("Edit name")).toBeLessThan(html.indexOf("Stored resources"));
+    expect(html.indexOf("Stored resources")).toBeLessThan(html.indexOf("Script flags"));
     expect(field("Energy Credits")).toMatchObject({ value: 1073 });
     expect(field("Minerals")).toMatchObject({ value: 0 });
     expect(field("Unity").value).toBe(0);
     expect(html).not.toContain('aria-label="Food"');
     expect(html).not.toContain('aria-label="Zro"');
+  });
+
+  it("shows eight in one column, the rest behind a button, and one added past them", async () => {
+    const ten = Array.from({ length: 10 }, (_, i) => define(`sr_${i}`, `Crystal ${i}`));
+    useGameDataStore.setState({ strategicResources: [...ten, define("sr_x", "Zro")] });
+    const draw = await blockWith(ten.map((def) => ({ resource: def.key, amount: 1 })));
+    let html = draw();
+    expect(html).toContain("Show 2 more");
+    expect(html).toContain('aria-label="Crystal 7"');
+    expect(html).not.toContain('aria-label="Crystal 8"');
+
+    pickerTarget().choose("sr_x");
+    html = draw();
+    expect(html).toContain('aria-label="Crystal 8"');
+    expect(field("Zro").autoFocus).toBe(true);
+    expect(html).toContain("Show fewer");
   });
 
   it("says once, at its foot, what the game does with amounts over the base limit", async () => {
@@ -259,7 +276,8 @@ describe("resources from mods", () => {
     draw();
     toggleGroup("country.mod_resources");
     const html = draw();
-    expect(html).toContain('aria-label="Ore 9"');
+    expect(html).toContain('aria-label="Ore 8"');
+    expect(html).toContain("Show 1 more");
     expect(html).not.toContain('type="search"');
   });
 
@@ -280,6 +298,6 @@ describe("resources from mods", () => {
     pickerTarget().choose("dilithium");
     html = draw();
     expect(html).toContain('aria-label="Dilithium"');
-    expect(html).toContain('aria-label="Ore 8"');
+    expect(html).toContain('aria-label="Ore 6"');
   });
 });

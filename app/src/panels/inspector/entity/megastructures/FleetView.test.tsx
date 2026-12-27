@@ -26,6 +26,7 @@ import {
 import { SAVE_CAPABILITIES } from "../../../../lib/capabilities";
 import { countryNode, name } from "../../../../test/builders";
 import { drawnBy, drawnField, lastDrawn } from "../../../../test/drawn";
+import { shown } from "../../../../test/elements";
 import { mockedIpc } from "../../../../test/ipc";
 import { PickerField, TextField } from "../../../EditField";
 import { ComboEditRow, ComboField } from "../../../ComboField";
@@ -52,7 +53,11 @@ const IN_SYSTEM = {
 const IN_HYPERSPACE = { ...fact("System", "In hyperspace"), path: PLACE_PATH };
 
 /** Fleet `DRAKE`'s page on `tab`, the core saying it is at `place`, or nothing of that for null. */
-function render(tab: InspectorTab, place: Fact | null = IN_SYSTEM): string {
+function render(
+  tab: InspectorTab,
+  place: Fact | null = IN_SYSTEM,
+  more: readonly Fact[] = [],
+): string {
   const view = entityView("fleet", {
     addr: { kind: "fleet", id: DRAKE },
     overview: [
@@ -62,6 +67,7 @@ function render(tab: InspectorTab, place: Fact | null = IN_SYSTEM): string {
       written("Hit points", "100000", "hit_points"),
       written("Order", "orbit_planet_order", "current_order"),
       written("Stance", "aggressive", "fleet_stance"),
+      ...more,
     ],
   });
   holdPage("view", { addr: view.addr, path: view.path }, view);
@@ -135,6 +141,17 @@ describe("a fleet's page", () => {
     expect(render("overview")).toContain("Offensiv");
     // A station's page, which the core gives no system, reads the same words.
     expect(render("overview", null)).toContain("Military Ship");
+  });
+
+  it("names the systems its ids stand for while its own system is still being read", () => {
+    const from = {
+      ...written("Missing from", "2", "mia_from"),
+      link: { kind: "system" as const, id: 2 },
+    };
+    const named = shown(render("overview", { ...IN_SYSTEM, value: from.value }, [from]));
+    expect(named).toContain(`System ${useGalaxyStore.getState().systemName(SYSTEM)}`);
+    expect(named).toContain(`Missing from ${useGalaxyStore.getState().systemName(2)}`);
+    expect(named).not.toMatch(/(System|Missing from) \d/);
   });
 
   it("calls a fleet of a country of space creatures a monster, and an empire's neither", async () => {
@@ -245,6 +262,29 @@ describe("editing a fleet on its page", () => {
     const old = render("overview", IN_HYPERSPACE);
     expect(old).toContain("In hyperspace");
     expect(old).not.toMatch(/<input|Delete fleet/);
+  });
+
+  it("goes to the system it is moved to, whose page is under its own", async () => {
+    const TO = 2;
+    await drawn();
+    mockedIpc.getSystemDetails.mockResolvedValue([
+      details({ fleets_present: [fleet(DRAKE, "Ether Drake", { at: [0, 250] })] }),
+    ]);
+    const field = drawnField(ComboField, "System");
+    field.onPick(String(TO));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent()).toMatchObject({ type: "MoveFleet", fleet: DRAKE, system: TO });
+    expect(useEditorStore.getState()).toMatchObject({ selection: [TO], focus: { id: TO } });
+    expect(useInspectorStore.getState().stack.map(({ ref }) => ref)).toEqual([
+      { kind: "system", id: TO },
+      { kind: "fleet", id: DRAKE },
+    ]);
+
+    // One the core refuses to move leaves everything where it was.
+    mockedIpc.applyOp.mockRejectedValue(new Error("no"));
+    field.onPick("3");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(useEditorStore.getState().selection).toEqual([TO]);
   });
 
   it("keeps its fields while an edit has it read again", async () => {

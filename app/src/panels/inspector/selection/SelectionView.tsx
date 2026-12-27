@@ -33,7 +33,7 @@ const CHIPS_SHOWN = 60;
 
 /**
  * Several systems selected: what they have in common, then their lanes, their positions, what is
- * set for all of them, the list of them and their removal.
+ * set for all of them, their precursors and flags, the list of them and their removal.
  */
 export function SelectionView() {
   const selection = useEditorStore((s) => s.selection);
@@ -78,6 +78,7 @@ export function SelectionView() {
       <LanesSection />
       <PositionSection />
       <SetForAllSection />
+      <FlagsSection />
       <SelectedChips />
       <DeleteSelection />
     </>
@@ -85,8 +86,8 @@ export function SelectionView() {
 }
 
 /**
- * What every selected system is given: the star class, flags, surveys and pre-FTL age in a save,
- * the initializer in a scenario.
+ * What every selected system is given: the star class, surveys and pre-FTL age in a save, the
+ * initializer in a scenario.
  */
 function SetForAllSection() {
   const t = useT();
@@ -94,12 +95,11 @@ function SetForAllSection() {
   const gameData = useGameDataStore(hasGameData);
   const canAssign = useCanEdit("create_systems");
   const bodies = useCanEdit("bodies");
-  const flags = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "system"));
   const surveys = useCanEdit("surveys");
   const reveals = useCanEdit("reveal_systems");
   const civilisations = useAgedCivilisations(selection);
   const ages = civilisations.length > 0;
-  if (!bodies && !canAssign && !flags && !surveys && !reveals && !ages) return null;
+  if (!bodies && !canAssign && !surveys && !reveals && !ages) return null;
   return (
     <Section
       id="selection.setAll"
@@ -110,7 +110,6 @@ function SetForAllSection() {
           <BulkStarClass ids={selection} />
         </EditBlock>
       )}
-      {flags && <SelectionFlags />}
       <SurveyBlock systems={selection} />
       <PreFtlAgesBlock civilisations={civilisations} />
       {canAssign && (
@@ -127,6 +126,18 @@ function SetForAllSection() {
           {selection.length === 3 && <MarauderClanButton className="edit-wide" ids={selection} />}
         </EditBlock>
       )}
+    </Section>
+  );
+}
+
+/** The selected systems' precursor regions and flags, folded: each is a list of its own. */
+function FlagsSection() {
+  const t = useT();
+  const flags = useFileSessionStore((s) => editsFlags(documentCapabilities(s), "system"));
+  if (!flags) return null;
+  return (
+    <Section id="selection.flags" title={t("selection.flags.title")} startClosed>
+      <SelectionFlags />
     </Section>
   );
 }

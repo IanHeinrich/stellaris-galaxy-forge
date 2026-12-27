@@ -197,9 +197,7 @@ describe.each(KINDS)("a $kind body's shared fields", ({ kind, edits }) => {
       "size row",
     ).toBe(!edits);
 
-    expect(html.includes('<input type="checkbox" checked=""/>Ring</label>'), "ring box").toBe(
-      edits,
-    );
+    expect(html.includes('<span class="look-set">Ring</span>'), "look field").toBe(edits);
     expect(html.includes('<span class="k">Ring</span><span>Yes</span>'), "ring row").toBe(!edits);
 
     expect(
@@ -296,34 +294,6 @@ describe("a save body its system's details can't list", () => {
     const html = render(WORLD);
     expect(html).toContain("Reading the planet…");
     expect(html).toContain(`#${WORLD}`);
-  });
-});
-
-describe("a save moon's ring", () => {
-  const MOON = 745;
-  const RING_BOX = /<input type="checkbox"[^>]*\/>Ring<\/label>/;
-
-  async function arm(ring: boolean): Promise<void> {
-    await open("save");
-    await land(
-      details({
-        planets: [
-          planet(WORLD, "Nekkar_I"),
-          planet(MOON, "Nekkar_I_a", { moon: true, parent: WORLD, ring }),
-        ],
-      }),
-    );
-    await answerPage(planetPage({ id: MOON, parent: WORLD }));
-  }
-
-  it("has no Ring checkbox on a moon without one, since the game draws no ring round a moon", async () => {
-    await arm(false);
-    expect(render(MOON)).not.toMatch(RING_BOX);
-  });
-
-  it("keeps the Ring checkbox on a moon with a ring, so it can be taken off", async () => {
-    await arm(true);
-    expect(render(MOON)).toContain('<input type="checkbox" checked=""/>Ring</label>');
   });
 });
 

@@ -176,7 +176,7 @@ pub(crate) fn open_quote(node: &Node, src: &[u8]) -> bool {
 /// Whether `text` can be written between quotes as it is. The game writes a quote as `\"`, but
 /// no name typed with one has been checked in the game, so a new name holds none.
 fn quotable(text: &str) -> bool {
-    !text.contains(['"', '\\', '\n', '\r'])
+    !text.contains(|c: char| matches!(c, '"' | '\\') || c.is_control())
 }
 
 /// A point about a system's centre as a description names it: `100 at 180°`.
@@ -293,6 +293,29 @@ pub(crate) fn named_trait(names: &LocalisedNames, key: &str) -> String {
             .unwrap_or(key);
         capitalised(&display_name(bare))
     })
+}
+
+/// `name` as `names`, the loaded install's text, fills it in, when it has every text the name
+/// needs and all of it reads as a name.
+pub(crate) fn filled_name(names: &LocalisedNames, name: &NameTemplate) -> Option<String> {
+    names
+        .filled(name)
+        .filter(|_| has_every_text(names, name))
+        .filter(|shown| !shown.is_empty() && !shown.contains(['%', '$', '[', ']', '_']))
+}
+
+/// Whether `names` has the text of `name`'s key and of every variable's. Without it the install
+/// fills in the key made readable, which passes for a name. A `%…%` key is the game's own format,
+/// and a plain word such as `Allied` is its own text.
+fn has_every_text(names: &LocalisedNames, name: &NameTemplate) -> bool {
+    let key = name.key.as_str();
+    let needs_text =
+        !name.literal && !key.starts_with('%') && (key.contains('_') || looks_like_key(key));
+    (!needs_text || names.get(key).is_some())
+        && name
+            .variables
+            .iter()
+            .all(|variable| has_every_text(names, &variable.value))
 }
 
 /// The text of `key` in `names`, when it has one that reads as a name.

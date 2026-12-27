@@ -12,8 +12,8 @@ name, size and class.
 
 Deposits show with the game's own art, one row per type. Each row says
 what the deposit yields, or what it does while unworked. The top of the
-section shows the district capacity they add up to. A blocked deposit
-shows a blocker mark, the tech and resources needed to clear it, and
+section shows the district capacity they add up to. Blockers come last,
+each marked Blocker, with the tech and resources needed to clear it and
 how long clearing takes.
 
 Remove a deposit with the ✕ on its row. To add one, click Add deposit
@@ -26,10 +26,9 @@ Energy, share a row: click an amount to add that one.
 
 ![The Add deposit list open, with its search box, category buttons and the deposits usual for this planet](../images/system/deposit-picker.png)
 
-To add a blocker, click Add blocker under the Blockers heading. The
-heading shows even when the body has none. Its buttons pick the blockers
-a tech clears, the ones that need no tech or can't be cleared, and
-Special for blockers that do more than take away districts.
+To add a blocker, click Add blocker under the deposits. Its buttons pick
+the blockers a tech clears, the ones that need no tech or can't be
+cleared, and Special for blockers that do more than take away districts.
 
 Both lists stay open until you click Done or press <kbd>Esc</kbd>.
 

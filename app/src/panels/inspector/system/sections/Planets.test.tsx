@@ -8,7 +8,16 @@ import { useInspectorStore } from "../../../../store/inspectorStore";
 import { useMapChromeStore } from "../../../../store/mapChromeStore";
 import { bodyLayout } from "../../../../test/builders";
 import { drawnBy, lastDrawn } from "../../../../test/drawn";
-import { details, land, open, overview, planet, resetStores, SYSTEM } from "../../inspectorFixture";
+import {
+  details,
+  land,
+  open,
+  overview,
+  planet,
+  resetStores,
+  sections,
+  SYSTEM,
+} from "../../inspectorFixture";
 import { DrillRow } from "../../parts";
 
 bindStores();
@@ -56,8 +65,29 @@ describe("the Planets section", () => {
     expect(line).not.toContain("–");
   });
 
-  it("opens a save body's page on the system that lists it", async () => {
+  it("says how to add one in a save, and that a scenario's initializer decides them", async () => {
+    const add = "Right-click in the system view to add a planet or moon.";
+    const decided = "The initializer decides this system&#x27;s planets.";
     await open("save");
+    await land(details({ planets: [planet(100, "Tarkin")] }));
+    expect(overview()).toContain(add);
+    expect(overview()).not.toContain(decided);
+
+    await open("scenario");
+    await land(details({ planets: [planet(100, "Tarkin")] }));
+    expect(overview()).toContain(decided);
+    expect(overview()).not.toContain(add);
+
+    await open("scenario");
+    expect(overview()).not.toContain(decided);
+    await land(details());
+    expect(overview()).toContain(decided);
+    expect(sections(overview())).toContain("Planets");
+  });
+
+  it("opens a save body's page on its Overview, on the system that lists it", async () => {
+    await open("save");
+    useInspectorStore.setState({ tab: "contents" });
     await land(details({ planets: [planet(100, "Tarkin")] }));
 
     drawnBy(overview);
@@ -67,8 +97,9 @@ describe("the Planets section", () => {
     ) as { onOpen(): void };
     row.onOpen();
 
-    const { stack } = useInspectorStore.getState();
+    const { stack, tab } = useInspectorStore.getState();
     expect(stack[stack.length - 1].ref).toEqual({ kind: "body", system: SYSTEM, id: 100 });
+    expect(tab).toBe("overview");
   });
 
   it("opens a body row's menu at the pointer on a right-click", async () => {

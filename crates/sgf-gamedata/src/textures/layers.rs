@@ -28,3 +28,8 @@ pub(super) fn stack(layers: Vec<(RgbaImage, Option<[u8; 4]>)>) -> RgbaImage {
     }
     icon
 }
+
+/// Whether every pixel of `image` is transparent.
+pub(super) fn is_clear(image: &RgbaImage) -> bool {
+    image.pixels().all(|px| px.0[3] == 0)
+}

@@ -133,6 +133,7 @@ describe("a scenario system's overview", () => {
     const html = overview();
     expect(sections(html)).toEqual([
       "Spawn point",
+      "Planets",
       "Resources · 2",
       "Megastructures · 0",
       "Ambient objects · 0",

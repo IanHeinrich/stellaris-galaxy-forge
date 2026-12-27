@@ -33,19 +33,16 @@ const blockers = (n: number) => Array.from({ length: n }, (_, i) => `d_blocker_$
 const world = (kinds: readonly string[]) =>
   planetPage({ id: WORLD, deposits: kinds.map((kind, id) => ({ id, kind, swap_type: null })) });
 
-/** What `html` lists, a row an edit added in brackets: the deposits, then the blockers. */
-function listed(html: string): [deposits: string, blockers: string] {
-  const rows = (part: string) =>
-    [
-      ...part.matchAll(
-        /(<span hidden=""><\/span>)?<div class="pl-dep[^"]*">.*?(?:Name of )?(d_blocker_\d+)|Show \d+ more/g,
-      ),
-    ]
-      .map(([all, added, key]) => (key === undefined ? all : added ? `[${key}]` : key))
-      .join(" ")
-      .replace(/d_blocker_/g, "");
-  const [before, after] = html.split("Blockers · ");
-  return [rows(before), rows(after)];
+/** What `html` lists, a row an edit added in brackets. */
+function listed(html: string): string {
+  return [
+    ...html.matchAll(
+      /(<span hidden=""><\/span>)?<div class="pl-dep[^"]*">.*?(?:Name of )?(d_blocker_\d+)|Show \d+ more(?:, \d+ blockers?)?/g,
+    ),
+  ]
+    .map(([all, added, key]) => (key === undefined ? all : added ? `[${key}]` : key))
+    .join(" ")
+    .replace(/d_blocker_/g, "");
 }
 
 const PAGES: [string, () => Promise<() => string>][] = [
@@ -92,48 +89,48 @@ describe.each(PAGES)("%s", (_, opened) => {
   it("shows an added blocker where it ends up once its type has been read", async () => {
     mockedIpc.getDepositTypes.mockImplementation(async (keys) => keys.map(blocker));
     const settle = await drawn(blockers(8));
-    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8"]);
+    expect(await settle()).toEqual("1 2 3 4 5 6 7 8");
 
     const type = later<DepositTypeView[]>();
     mockedIpc.getDepositTypes.mockReturnValue(type.promise);
     mockedIpc.getPlanetPage.mockResolvedValue(world(blockers(9)));
     mockedIpc.applyOp.mockResolvedValue(editResult(TOUCHED));
     await runOp(OP);
-    expect(await settle()).toEqual(["[9]", "1 2 3 4 5 6 7 8"]);
+    expect(await settle()).toEqual("[9] 1 2 3 4 5 6 7 Show 1 more, 1 blocker");
     type.land([blocker("d_blocker_9")]);
-    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8 [9]"]);
+    expect(await settle()).toEqual("1 2 3 4 5 6 7 8 [9]");
   });
 
   it("shows a row again that an edit adds another copy to, and goes on after an undo", async () => {
     mockedIpc.getDepositTypes.mockImplementation(async (keys) => keys.map(blocker));
     const settle = await drawn(blockers(9));
-    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8 Show 1 more"]);
+    expect(await settle()).toEqual("1 2 3 4 5 6 7 8 Show 1 more, 1 blocker");
 
     mockedIpc.getPlanetPage.mockResolvedValue(world([...blockers(9), "d_blocker_9"]));
     mockedIpc.applyOp.mockImplementation(async () => editResult(TOUCHED));
     await runOp(OP);
-    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8 [9]"]);
+    expect(await settle()).toEqual("1 2 3 4 5 6 7 8 [9]");
     expect(scrolledTo).toHaveBeenCalledTimes(1);
 
     const three = [...blockers(9), "d_blocker_9", "d_blocker_9"];
     mockedIpc.getPlanetPage.mockResolvedValue(world(three));
     await runOp(OP);
-    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8 [9]"]);
+    expect(await settle()).toEqual("1 2 3 4 5 6 7 8 [9]");
     expect(scrolledTo).toHaveBeenCalledTimes(2);
 
     mockedIpc.getPlanetPage.mockResolvedValue(world(blockers(8)));
     mockedIpc.undo.mockResolvedValue(editResult({ ...TOUCHED, history: { undo: [], redo: [] } }));
     await useEditorStore.getState().undo();
-    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8"]);
+    expect(await settle()).toEqual("1 2 3 4 5 6 7 8");
   });
 
   it("counts no blocker as added when its type is read without an edit", async () => {
     const types = later<DepositTypeView[]>();
     mockedIpc.getDepositTypes.mockReturnValue(types.promise);
     const settle = await drawn(blockers(9));
-    expect(await settle()).toEqual(["1 2 3 4 5 6 7 8 Show 1 more", ""]);
+    expect(await settle()).toEqual("1 2 3 4 5 6 7 8 Show 1 more");
     types.land(blockers(9).map(blocker));
-    expect(await settle()).toEqual(["", "1 2 3 4 5 6 7 8 Show 1 more"]);
+    expect(await settle()).toEqual("1 2 3 4 5 6 7 8 Show 1 more, 1 blocker");
   });
 });
 

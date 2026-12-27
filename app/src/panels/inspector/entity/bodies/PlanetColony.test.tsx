@@ -55,14 +55,13 @@ describe("a colony's page", () => {
     expect(html.match(/class="edit-field [^"]*"/g)).toEqual([
       'class="edit-field edit-text"',
       'class="edit-field edit-text"',
-      'class="edit-field edit-toggle"',
+      'class="edit-field look-edit"',
       'class="edit-field edit-text combo-box disabled"',
       'class="edit-field dp-open"',
       'class="edit-field dp-open"',
       'class="edit-field dp-open"',
       'class="edit-field dp-open"',
       'class="edit-field dp-open"',
-      'class="edit-field edit-text combo-box"',
       'class="edit-field edit-key-sample"',
     ]);
     expect(html).toMatch(/<input type="text" aria-label="Name"/);

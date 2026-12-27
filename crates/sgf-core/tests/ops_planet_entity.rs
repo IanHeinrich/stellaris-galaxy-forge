@@ -10,7 +10,7 @@ use sgf_core::session::Session;
 
 use crate::common;
 use common::diff::snapshot_step;
-use common::{current, open_4_5};
+use common::{current, open_4_5, open_4_6};
 
 const PARADISE: &str = "ocean_paradise_planet_01_entity";
 
@@ -28,8 +28,8 @@ fn model(session: &Session, id: u32) -> Option<String> {
 }
 
 /// Planet `id`'s model as its system's details read it, from the projection built before the
-/// edit.
-fn drawn_model(session: &Session, id: u32) -> Option<String> {
+/// edit, and which of its class's models it has.
+fn drawn_model(session: &Session, id: u32) -> (Option<String>, Option<u32>) {
     let page = get_planet_page(session.doc(), id).unwrap_or_else(|e| panic!("planet {id}: {e}"));
     let system = page.system.expect("the planet's system");
     let details = session.built_details().expect("the details kept");
@@ -39,7 +39,7 @@ fn drawn_model(session: &Session, id: u32) -> Option<String> {
         .into_iter()
         .find(|p| p.id == id)
         .expect("the planet");
-    planet.entity_name
+    (planet.entity_name, planet.entity)
 }
 
 /// Planet `id`'s `binary_flags`, as the session's bytes now hold it.
@@ -123,27 +123,49 @@ fn a_scripted_model_is_taken_off_and_the_flags_stay() {
 }
 
 /// The system view draws from the details: they read a model given and one taken off in
-/// place, through undo too, and the op names the planet's system as stale.
+/// place, through undo too, and the op names the planet's system as stale. Which of its class's
+/// models the planet has stays as it was.
 #[test]
 fn the_system_details_read_the_model_in_place() {
     let mut session = open_4_5();
     session.warm_details().expect("build details");
-    assert_eq!(drawn_model(&session, 585), None);
+    assert_eq!(drawn_model(&session, 585), (None, Some(2)));
     let given = session
         .apply(set(585, Some(PARADISE)))
         .expect("give 585 a model");
     assert_eq!(given.details_stale, [1]);
-    assert_eq!(drawn_model(&session, 585).as_deref(), Some(PARADISE));
+    let paradise = Some(PARADISE.to_owned());
+    assert_eq!(drawn_model(&session, 585), (paradise, Some(2)));
     session.undo().expect("undo").expect("something to undo");
-    assert_eq!(drawn_model(&session, 585), None);
+    assert_eq!(drawn_model(&session, 585), (None, Some(2)));
 
-    let held = drawn_model(&session, 1415);
+    let (held, own) = drawn_model(&session, 1415);
     assert_eq!(held.as_deref(), Some("gas_giant_02_entity"));
     let taken = session
         .apply(set(1415, None))
         .expect("take 1415's model off");
     assert_eq!(taken.details_stale.len(), 1);
-    assert_eq!(drawn_model(&session, 1415), None);
+    assert_eq!(drawn_model(&session, 1415), (None, own));
+}
+
+/// 2,986 of the 4.6 day-one sample's 6,348 bodies hold an `entity` past 0, counted in the save's text.
+#[test]
+fn the_system_details_say_which_of_its_classs_models_each_body_has() {
+    let session = open_4_6();
+    let details = session.details().expect("the details");
+    let models: Vec<Option<u32>> = session
+        .graph()
+        .order
+        .iter()
+        .filter_map(|&system| details.resolve(system, &HeuristicResolver, false))
+        .flat_map(|system| system.planets)
+        .map(|planet| planet.entity)
+        .collect();
+    assert_eq!(models.len(), 6348);
+    assert_eq!(
+        models.iter().filter(|m| m.is_some_and(|n| n > 0)).count(),
+        2986
+    );
 }
 
 #[test]

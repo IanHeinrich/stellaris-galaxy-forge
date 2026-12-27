@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use sgf_core::ops::{Op, OpError, SystemSpec, initializer_counts};
+use sgf_core::ops::{GivenName, NewModifier, Op, OpError, SystemSpec, initializer_counts};
 
 use crate::common;
 use crate::ops_add_special_system::{add, black_hole, free_spots, larionessi, opened, trappist};
@@ -74,18 +74,18 @@ type Case = Refused<fn(&mut SystemSpec)>;
 fn what_the_op_refuses_of_the_new_fields() {
     let cases: Vec<Case> = vec![
         (
-            |s| s.star.name = Some("NAME_Star".to_owned()),
+            |s| s.star.name = Some(GivenName::fixed("NAME_Star")),
             |e| {
                 e.message()
                     == "The star's body takes the star's name, so it can't have a fixed name."
             },
         ),
         (
-            |s| s.planets[1].name = Some("NAME_Rock".to_owned()),
+            |s| s.planets[1].name = Some(GivenName::fixed("NAME_Rock")),
             |e| e.message() == "Can't give an asteroid named from the pool a fixed name.",
         ),
         (
-            |s| s.planets[0].name = Some(String::new()),
+            |s| s.planets[0].name = Some(GivenName::fixed("")),
             |e| {
                 matches!(
                     e,
@@ -96,7 +96,7 @@ fn what_the_op_refuses_of_the_new_fields() {
             },
         ),
         (
-            |s| s.planets[0].modifiers = vec![String::new()],
+            |s| s.planets[0].modifiers = vec![NewModifier::permanent("")],
             |e| {
                 matches!(
                     e,
@@ -107,7 +107,7 @@ fn what_the_op_refuses_of_the_new_fields() {
             },
         ),
         (
-            |s| s.planets[0].modifiers = vec!["a\"b".to_owned()],
+            |s| s.planets[0].modifiers = vec![NewModifier::permanent("a\"b")],
             |e| matches!(e, OpError::InvalidText { .. }),
         ),
         (
