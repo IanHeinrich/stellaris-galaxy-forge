@@ -40,7 +40,7 @@ import {
   type MegastructurePreview,
 } from "../../lib/megastructures/megastructurePreview";
 import { documentCapabilities } from "../../lib/capabilities";
-import { templateName } from "../../lib/names";
+import { entityName } from "../../lib/names";
 import { failed, WAITING } from "../../lib/read";
 import { useSystemNames } from "../../store/browserRows";
 import { useT, useTextMemo } from "../../store/app/languageStore";
@@ -174,7 +174,7 @@ function AddMegastructureForm({ prompt }: { prompt: MegastructureAddPrompt }) {
   const owning = ownerLine(
     type?.habitat === true,
     owner,
-    ownerCountry === undefined ? null : templateName(ownerCountry),
+    ownerCountry === undefined ? null : entityName("country", ownerCountry),
     orbitHosted,
   );
   const kind = {

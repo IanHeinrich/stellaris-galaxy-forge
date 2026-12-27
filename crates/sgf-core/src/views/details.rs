@@ -141,6 +141,12 @@ pub struct PlanetSummary {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub flags: Option<Vec<Flag>>,
+    /// A save's `entity`: which of its class's numbered models the planet has, from 0, kept
+    /// while it has one of its own. Past the class's `models` after some class changes. `None`
+    /// for a scenario's bodies.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub entity: Option<u32>,
     /// A save's `entity_name`: the model the planet is drawn as, in place of its class's.
     /// `None` for a planet with none, and for a scenario's bodies.
     #[serde(default, skip_serializing_if = "Option::is_none")]

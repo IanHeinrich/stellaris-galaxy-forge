@@ -47,6 +47,9 @@ const refStandIn = {
   ...elementStandIn(),
   nextElementSibling: { scrollIntoView: scrolledTo },
   closest: () => scroller,
+  contains: () => false,
+  querySelector: () => null,
+  focus: () => undefined,
 };
 
 /** The slots the last render came by. */

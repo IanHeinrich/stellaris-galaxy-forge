@@ -136,8 +136,8 @@ fn open_4_5_edited(edit: impl FnOnce(&mut String)) -> Session {
 /// The founders of the 4.5 sample's player: human, communal and nomadic, made from no other.
 const FOUNDERS: u32 = 1_627_389_953;
 
-/// The traits the player's founders gained and lost once `base` is what they were made from.
-fn changed_since(base: Option<u32>) -> (Vec<String>, Vec<String>) {
+/// The player's founders once `base` is what they were made from.
+fn founders_made_from(base: Option<u32>) -> EmpireSpecies {
     let session = open_4_5_edited(|gamestate| {
         let start = format!("\n\t{FOUNDERS}=\n\t{{\n");
         let made = base.map(|base| format!("\t\tbase_ref={base}\n"));
@@ -148,12 +148,42 @@ fn changed_since(base: Option<u32>) -> (Vec<String>, Vec<String>) {
     let founders = founders.into_iter().find(|s| s.id == FOUNDERS);
     let founders = founders.expect("the founders");
     assert_eq!(founders.face, None);
+    founders
+}
+
+fn traits(list: &[&str]) -> Vec<String> {
+    list.iter().map(|&key| key.to_owned()).collect()
+}
+
+/// The traits the player's founders gained and lost once `base` is what they were made from.
+fn changed_since(base: Option<u32>) -> (Vec<String>, Vec<String>) {
+    let founders = founders_made_from(base);
+    let own = [
+        "trait_organic",
+        "trait_communal",
+        "trait_nomadic",
+        "trait_pc_continental_preference",
+    ];
+    assert_eq!(founders.traits, own);
     (founders.gained, founders.lost)
+}
+
+/// The base is named by the first species of the family, which the empire has no pops of.
+#[test]
+fn an_empires_species_name_the_one_their_family_comes_from() {
+    let base = |of: Option<u32>| founders_made_from(of).base.map(|b| (b.id, b.name.key));
+    let robots = Some((14, "NAME_Robot".to_owned()));
+    assert_eq!(base(Some(14)), robots);
+    assert_eq!(base(Some(15)), robots);
+    assert_eq!(base(None), None, "made from no other");
+    assert_eq!(base(Some(FOUNDERS)), None, "its own base");
+    assert_eq!(base(Some(0)), None, "row 0 is no species");
+    let gone = Some((4_000_000, String::new()));
+    assert_eq!(base(Some(4_000_000)), gone, "no row of that id");
 }
 
 #[test]
 fn an_empires_species_say_how_their_traits_differ_from_their_bases() {
-    let traits = |list: &[&str]| -> Vec<String> { list.iter().map(|&t| t.to_owned()).collect() };
     let robots = (
         traits(&[
             "trait_organic",
@@ -171,6 +201,23 @@ fn an_empires_species_say_how_their_traits_differ_from_their_bases() {
     assert_eq!(changed_since(Some(FOUNDERS)), none, "its own base");
     assert_eq!(changed_since(Some(0)), none, "row 0 is no species");
     assert_eq!(changed_since(Some(4_000_000)), none, "no row of that id");
+}
+
+#[test]
+fn a_familys_species_say_how_their_traits_differ_from_its_first() {
+    let changes = |id: u32| -> Vec<(u32, Vec<String>, Vec<String>)> {
+        let view = species(&open_4_5(), id);
+        let rest = view.relatives.into_iter();
+        rest.map(|r| (r.id, r.gained, r.lost)).collect()
+    };
+    let none = |id: u32| (id, Vec::new(), Vec::new());
+    let wet = |id: u32| {
+        let gained = traits(&["trait_wet_planet_preference"]);
+        (id, gained, traits(&["trait_dry_planet_preference"]))
+    };
+    assert_eq!(changes(14), [wet(15), wet(19), none(27), none(30)]);
+    // Not from the species whose page it is.
+    assert_eq!(changes(19), [none(14), wet(15), none(27), none(30)]);
 }
 
 #[test]

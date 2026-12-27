@@ -4,7 +4,9 @@ import type { FleetSummary } from "../../../../generated/FleetSummary";
 import type { SystemDetails } from "../../../../generated/SystemDetails";
 import {
   FLEET_KINDS,
+  FLEET_SYSTEM_FACT,
   fleetKind,
+  fleetPlace,
   formatPower,
   standsAlone,
   systemOfFleet,
@@ -32,10 +34,9 @@ import { openBody } from "../bodies/openBody";
 import { CountryRow } from "../RowParts";
 import { RemovalAction } from "../RemovalAction";
 import { SystemContentsLine } from "../SystemContentsLine";
+import { useLinkName } from "../useEntity";
 import { useSystemContents } from "../useSystemContents";
 
-/** The path of a fleet's `System` fact among its Overview facts, joined with `/`. */
-const SYSTEM_FACT = "movement_manager/coordinate/origin";
 const ROOT: readonly string[] = [];
 
 /** A fleet in no system: on its way between two, or missing in action. */
@@ -56,7 +57,7 @@ function useFleetPlace(id: number): number | Hyperspace | null {
   const value = valueOf(usePage("view", { addr, path: ROOT }));
   const held = useDetailsStore((s) => systemOfFleet(s.details, id));
   if (value === null) return held;
-  const fact = value.overview.find((f) => f.path?.join("/") === SYSTEM_FACT);
+  const fact = fleetPlace(value);
   if (fact === undefined) return null;
   if (fact.link !== null) return fact.link.id;
   const busy = value.overview.some((f) => f.path?.[0] === "current_order");
@@ -131,7 +132,7 @@ const shipClassWords = (key: string) => keyWords(key.replace(/^shipclass_/, ""))
 /** The key the game names the fleet stance `key` by. */
 const stanceName = (key: string) => `FLEET_STANCE_${key.toUpperCase()}`;
 
-/** Words for the facts the core gives of fleet `id` as the save's own keys and long numbers. */
+/** Words for the facts the core gives of fleet `id` as the save's own keys, ids and long numbers. */
 function useFleetWords(id: number): (fact: Fact) => string {
   const addr = useMemo(() => ({ kind: "fleet" as const, id }), [id]);
   const view = valueOf(usePage("view", { addr, path: ROOT }));
@@ -140,6 +141,7 @@ function useFleetWords(id: number): (fact: Fact) => string {
     return fact === undefined ? "" : messageText(fact.value);
   };
   const [shipClass, stance] = [textAt("ship_class"), textAt("fleet_stance")];
+  const linkName = useLinkName(null);
   const named = useNamed([shipClass, stance && stanceName(stance)], () => "");
   const words = new Map<string, (text: string) => string>([
     ["ship_class", (text) => named(text) || shipClassWords(text)],
@@ -150,7 +152,8 @@ function useFleetWords(id: number): (fact: Fact) => string {
   ]);
   return (fact) => {
     const text = messageText(fact.value);
-    return words.get(fact.path?.[0] ?? "")?.(text) ?? text;
+    const worded = words.get(fact.path?.[0] ?? "")?.(text);
+    return worded ?? (fact.link && linkName(fact.link)) ?? text;
   };
 }
 
@@ -167,7 +170,7 @@ function FleetOverview({ entry, id }: { entry: Entry; id: number }) {
         <EntityView
           entry={entry}
           fields={<SystemBlock fleet={id} system={null} name={entry.label} {...place} />}
-          hidden={[SYSTEM_FACT]}
+          hidden={[FLEET_SYSTEM_FACT]}
           read={read}
         />
         <RemovalAction target={{ kind: "fleet", system: null, id, name: entry.label }} />
@@ -200,7 +203,7 @@ function FleetOverview({ entry, id }: { entry: Entry; id: number }) {
             <FleetFacts fleet={fleet} details={details} placed={edits} />
           </>
         }
-        hidden={[SYSTEM_FACT]}
+        hidden={[FLEET_SYSTEM_FACT]}
         read={read}
       />
       {edits && (

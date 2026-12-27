@@ -1,3 +1,4 @@
+import { kindAndId } from "../../../lib/names";
 import type { FleetSummary } from "../../../generated/FleetSummary";
 import {
   FLEET_KINDS,
@@ -67,7 +68,7 @@ function fleets({ src, bodyById, base, editing, movedFleets }: StructureScene): 
       chance: NO_STRUCTURE_CHANCE,
     });
     const plate = plateOf(fleet, {
-      name: src.templateName(fleet),
+      name: src.templateName(fleet, kindAndId("fleet", fleet.id)),
       named: boss,
       on: null,
       resources: NOTHING,
@@ -113,11 +114,10 @@ function fleetGroupTip(ctx: SystemContext, ids: readonly number[]): Tip | null {
   if (fleets.length === 0) return null;
   const { owner } = fleets[0];
   const name = owner === null ? t("details.fleets.neutral") : ctx.countryName(owner);
-  const lines: MapTooltipLine[] = fleets
-    .slice(0, TIP_FLEETS)
-    .map((f) =>
-      f.military ? { label: ctx.templateName(f), value: fleetPower(f) } : ctx.templateName(f),
-    );
+  const lines: MapTooltipLine[] = fleets.slice(0, TIP_FLEETS).map((f) => {
+    const label = ctx.templateName(f, kindAndId("fleet", f.id));
+    return f.military ? { label, value: fleetPower(f) } : label;
+  });
   const left = fleets.length - lines.length;
   if (left > 0) lines.push(t("map.system.more_fleets", { count: String(left) }));
   return {

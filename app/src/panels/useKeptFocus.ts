@@ -1,5 +1,5 @@
-import { useEffect, useRef, type FocusEvent, type RefObject } from "react";
-import { focusLeft } from "./focusLeft";
+import { useEffect, useLayoutEffect, useRef, type FocusEvent, type RefObject } from "react";
+import { around, focusLeft } from "./focusLeft";
 
 /**
  * Keeps the focus in the dialog `inner` when the control that has it is taken away, as a list is
@@ -17,4 +17,23 @@ export function useKeptFocus(inner: RefObject<HTMLElement | null>): (e: FocusEve
   return (e) => {
     focused.current = e.target;
   };
+}
+
+/**
+ * Hands the focus of a pressed button on to what it stood in as the button is taken away, however
+ * long after the press that is. `beyond` skips the nearest of those, which go with it. Returns the
+ * button's ref, and what a press calls first.
+ */
+export function useFocusHandedOn(beyond = 0): [RefObject<HTMLButtonElement | null>, () => void] {
+  const ref = useRef<HTMLButtonElement>(null);
+  const pressed = useRef(false);
+  useLayoutEffect(() => {
+    const button = ref.current;
+    return () => {
+      if (button === null || !pressed.current || document.activeElement !== button) return;
+      const places = around(button).slice(beyond);
+      queueMicrotask(() => focusLeft(places));
+    };
+  }, [beyond]);
+  return [ref, () => void (pressed.current = true)];
 }

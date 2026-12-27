@@ -1,3 +1,4 @@
+import { kindAndId } from "../../../lib/names";
 import type { SystemDetails } from "../../../generated/SystemDetails";
 import {
   type FleetGroup,
@@ -83,7 +84,8 @@ function fleetLines(ctx: RenderContext, groups: FleetGroup[]): MapTooltipLine[] 
       value: formatPower(g.power),
     });
     for (const f of g.fleets) {
-      lines.push({ label: ctx.templateName(f), value: fleetPower(f), indent: true });
+      const label = ctx.templateName(f, kindAndId("fleet", f.id));
+      lines.push({ label, value: fleetPower(f), indent: true });
     }
   }
   return lines;

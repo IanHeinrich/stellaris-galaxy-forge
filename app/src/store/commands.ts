@@ -2,7 +2,6 @@
 import type { DocumentKind } from "../generated/DocumentKind";
 import { documentCapabilities } from "../lib/capabilities";
 import {
-  isEditableTarget,
   isToolAction,
   keyAction,
   layerKeyOf,
@@ -10,6 +9,7 @@ import {
   nudgeOf,
   orbitNudge,
   radiusStepOf,
+  takesKey,
   toolOfAction,
   type KeyAction,
   type KeyLike,
@@ -461,7 +461,7 @@ export function pressKey(
   effects: CommandEffects,
 ): boolean {
   if (modalDialogOpen()) return false;
-  const inInput = isEditableTarget(e.target);
+  const inInput = takesKey(e.target, e);
   const step = radiusStepOf(e, inInput);
   if (step !== null && (resizeBrush(step) || resizeNebula(step))) return true;
   const nudge = nudgeOf(e, inInput);

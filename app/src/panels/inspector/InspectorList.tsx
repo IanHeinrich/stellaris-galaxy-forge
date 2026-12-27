@@ -41,9 +41,8 @@ export interface ListProps<T> {
   items: readonly T[];
   itemKey(item: NoInfer<T>, index: number): Key;
   /**
-   * The keys of this list and of those a row can move to it from as more is read of what the row
-   * is. A row an edit added to any of them is an added one here too. A row that stands for several
-   * things has its key here once for each, so an edit that adds another adds to the row.
+   * The keys of the rows, for a list whose rows can stand for several things: once for each thing,
+   * so an edit that adds another adds to the row.
    */
   among?: readonly Key[];
   row(item: NoInfer<T>): ReactNode;
@@ -64,7 +63,7 @@ interface Keyed<T> {
   item: T;
 }
 
-/** The keys a list and those it shares rows with had, and those an edit brought them. */
+/** The keys a list had, and those an edit brought it. */
 interface Held {
   keys: readonly Key[];
   /** What was selected on its page. */

@@ -52,6 +52,11 @@ export async function sendAgreed<T>(
   }
 }
 
+/** Whether `field` makes its edit once it loses the focus, as a slider does too. */
+function editsOnBlur(field: HTMLElement): boolean {
+  return isEditableTarget(field) || (field as Partial<HTMLInputElement>).type === "range";
+}
+
 /**
  * Asks for the edit a field with the caret makes once it loses it. One in a dialog is the
  * dialog's own, and gives the document nothing until its button is pressed.
@@ -59,7 +64,7 @@ export async function sendAgreed<T>(
 export function commitTyped(): void {
   if (typeof document === "undefined") return;
   const field = document.activeElement as HTMLElement | null | undefined;
-  if (field == null || !isEditableTarget(field) || field.closest('[role="dialog"]')) return;
+  if (field == null || !editsOnBlur(field) || field.closest('[role="dialog"]')) return;
   field.blur();
   if (field.isConnected) field.focus({ preventScroll: true });
 }

@@ -3,7 +3,9 @@
 
 use crate::common;
 
-use sgf_core::ops::{BeltSpec, BodyKind, BodySpec, PrimaryName, SystemSpec};
+use sgf_core::ops::{
+    BeltSpec, BodyKind, BodySpec, GivenName, NewModifier, PrimaryName, SystemSpec,
+};
 use sgf_gamedata::generate::generate;
 
 use common::layouts::{self, by_name};
@@ -16,6 +18,7 @@ use common::{ABUNDANCE, INSTALL, SPOT};
 fn pinned(name: &str, spec: &SystemSpec) {
     let SystemSpec {
         name: system,
+        literal,
         x,
         y,
         star_class,
@@ -29,13 +32,16 @@ fn pinned(name: &str, spec: &SystemSpec) {
         lanes,
     } = spec;
     let mut out = format!("{system} at {x} {y} {star_class} {initializer}");
+    if *literal {
+        out.push_str(" literal");
+    }
     if *capped {
         out.push_str(" capped");
     }
     match star_name {
         PrimaryName::Lettered => {}
         PrimaryName::System => out.push_str(" star_named_by_class"),
-        PrimaryName::Fixed(name) => out.push_str(&format!(" star_name {name}")),
+        PrimaryName::Named(given) => out.push_str(&format!(" star_name {}", given_name(given))),
     }
     if !flags.is_empty() {
         out.push_str(&format!(" flags {flags:?}"));
@@ -56,6 +62,14 @@ fn pinned(name: &str, spec: &SystemSpec) {
     });
 }
 
+/// The key of a name its layout fixes, or the whole of any other.
+fn given_name(given: &GivenName) -> String {
+    match given.name.text() {
+        key if *given == GivenName::fixed(key) => key.to_owned(),
+        _ => format!("{given:?}"),
+    }
+}
+
 /// `body` on a line of its own below `indent`, then its moons one level further in.
 fn body_line(out: &mut String, indent: &str, body: &BodySpec) {
     let BodySpec {
@@ -68,6 +82,7 @@ fn body_line(out: &mut String, indent: &str, body: &BodySpec) {
         moons,
         kind,
         name,
+        star_letter,
         entity_name,
         picture,
         prevent_anomaly,
@@ -90,8 +105,11 @@ fn body_line(out: &mut String, indent: &str, body: &BodySpec) {
             line.push_str(word);
         }
     }
-    if let Some(name) = name {
-        line.push_str(&format!(" name {name}"));
+    if let Some(given) = name {
+        line.push_str(&format!(" name {}", given_name(given)));
+    }
+    if let Some(letter) = star_letter {
+        line.push_str(&format!(" {letter:?}"));
     }
     if let Some(entity) = entity_name {
         line.push_str(&format!(" entity_name {entity}"));
@@ -103,6 +121,11 @@ fn body_line(out: &mut String, indent: &str, body: &BodySpec) {
         line.push_str(" prevent_anomaly");
     }
     if !modifiers.is_empty() {
+        let modifiers = modifiers.iter().map(|m| match &m.modifier {
+            name if *m == NewModifier::permanent(name) => name.clone(),
+            _ => format!("{m:?}"),
+        });
+        let modifiers: Vec<String> = modifiers.collect();
         line.push_str(&format!(" modifiers {modifiers:?}"));
     }
     if !flags.is_empty() {

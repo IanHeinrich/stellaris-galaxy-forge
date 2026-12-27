@@ -138,8 +138,8 @@ candidate. See
 
 ## Model
 
-The field on a planet page that sets which art the game uses for a
-planet or moon, such as the Earth look. It doesn't change the class.
+Which art the game uses for a planet or moon, such as the Earth look.
+You choose it with Edit look on the planet's page. It doesn't change the class.
 See [Planet pages](../system/planet-pages.md#change-a-planet-s-look).
 
 ## Landscape

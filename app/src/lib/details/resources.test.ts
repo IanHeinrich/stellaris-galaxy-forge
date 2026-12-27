@@ -30,8 +30,8 @@ describe("resourceRows", () => {
 
   it("prefers the sprite the game's resource definitions name, under the game's own id", () => {
     const icons = new Map([
-      ["energy", "GFX_energy"],
-      ["trade", "GFX_text_trade_value"],
+      ["energy", "sprite:GFX_energy"],
+      ["trade", "sprite:GFX_text_trade_value"],
     ]);
     const d = details({
       resources: [
@@ -71,7 +71,7 @@ describe("planetResourceRows", () => {
         { resource: "energy", amount: 1.5 },
       ],
     });
-    const rows = planetResourceRows(planet, new Map([["energy", "GFX_energy"]]));
+    const rows = planetResourceRows(planet, new Map([["energy", "sprite:GFX_energy"]]));
     expect(rows).toEqual([
       { resource: "energy", amount: 1.5, sprite: "sprite:GFX_energy" },
       { resource: "minerals", amount: 3, sprite: "sprite:GFX_resource_minerals" },

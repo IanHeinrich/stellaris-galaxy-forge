@@ -9,17 +9,20 @@
 use std::collections::BTreeMap;
 
 use crate::document::Document;
-use crate::emit::system::{Orbiting, PlanetEntry, SystemEntry, planet_entry, system_entry};
+use crate::emit::system::{
+    Orbiting, PlanetEntry, SystemEntry, TimedItem, planet_entry, system_entry,
+};
 use crate::emit::{coord, roman, rounded};
 use crate::entity::views::EntityKind;
 use crate::format::save::alloc::{self, Slot, SlotTable, TableEnd};
 use crate::format::save::read::asteroid_names::Pool;
 use crate::format::save::read::dates::day_one;
 use crate::format::save::read::initializer_counter::{anchor, counted};
+use crate::format::save::spec_checks::check_contents;
 use crate::format::save::system_spec::{
-    BodyKind, BodySpec, PrimaryName, SpecBody, SpecStar, SystemSpec, polar,
+    BodyKind, BodySpec, PrimaryName, SpecBody, SpecStar, StarLetter, SystemSpec, polar,
 };
-use crate::format::save::write::bodies::deposits::{check_deposit_kind, write_deposit};
+use crate::format::save::write::bodies::deposits::write_deposit;
 use crate::format::save::write::map::initializer_counter;
 use crate::format::save::write::map::lanes::insert_entries;
 use crate::format::save::write::map::nebula::{plan_membership, written_literal};
@@ -29,14 +32,14 @@ use crate::keys;
 use crate::message::Message;
 use crate::ops::rules::nebula::{Membership, describe_membership, prospective};
 use crate::ops::rules::systems::{check_place_known, check_reach};
-use crate::ops::rules::{Form, check_name, check_text, labelled, named, with_clauses};
+use crate::ops::rules::{labelled, named, with_clauses};
 use crate::ops::{Emitted, OpError, Plan, Subject, SystemMove};
 use crate::projections::galaxy::{GalaxyGraph, lane_length, nearest_prospective};
-use crate::projections::name::{NameTemplate, format, letter, literal, star_name_keys};
+use crate::projections::name::{
+    MOON_NAME, NameTemplate, PLANET_NAME, format, letter, literal, star_name_keys,
+};
 use crate::session::Session;
 
-pub(crate) const PLANET_NAME: &str = "PLANET_NAME_FORMAT";
-pub(crate) const MOON_NAME: &str = "SUBPLANET_NAME_FORMAT";
 pub(crate) const NAME_VAR: &str = "NAME";
 pub(crate) const PARENT_VAR: &str = "PARENT";
 pub(crate) const NUMERAL_VAR: &str = "NUMERAL";
@@ -86,13 +89,26 @@ pub(crate) fn add_description(s: &Session, id: u32, spec: &SystemSpec, lanes: us
     let added = Message::new("ops.added_system")
         .arg(
             "system",
-            labelled(&s.graph, &spec.name, written_literal(&spec.name), id),
+            labelled(&s.graph, &spec.name, shown_literal(spec), id),
         )
         .arg("x", coord(x))
         .arg("y", coord(y))
         .arg("bodies", bodies(spec, order(spec).len()))
         .arg("lanes", Message::new("counts.lane").count(lanes));
     with_clauses(added, joins)
+}
+
+/// The system's name as its entry holds it.
+pub(crate) fn system_name(spec: &SystemSpec) -> NameTemplate {
+    match spec.literal {
+        true => literal(&spec.name),
+        false => NameTemplate::plain(&spec.name),
+    }
+}
+
+/// Whether a description shows the system's name as it is written.
+pub(crate) fn shown_literal(spec: &SystemSpec) -> bool {
+    spec.literal || written_literal(&spec.name)
 }
 
 /// The second step of an add, once the graph holds the new system: it joins the nebula
@@ -156,8 +172,6 @@ pub(crate) fn write_bodies(
                 .filter(|(_, moon)| moon.parent == Some(i))
                 .map(|(m, _)| ids[m])
                 .collect(),
-            timed: Vec::new(),
-            features: Vec::new(),
         };
         write_body(
             plan,
@@ -202,7 +216,7 @@ pub(crate) fn system_text(
             id,
             x,
             y,
-            name: &spec.name,
+            name: &system_name(spec),
             planets: &written.ids,
             star_class: &spec.star_class,
             lanes,
@@ -304,17 +318,13 @@ pub(crate) struct Body<'a> {
     pub spec: &'a BodySpec,
     pub star: bool,
     pub name: &'a NameTemplate,
-    /// The name is the layout's own, and takes the fixed-name bit.
+    /// The name takes the fixed-name bit.
     pub fixed_name: bool,
     /// Relative to the system's centre.
     pub x: f64,
     pub y: f64,
     pub moon_of: Option<Orbiting>,
     pub moons: Vec<u32>,
-    /// Timed modifiers with their days, written after the spec's permanent ones.
-    pub timed: Vec<(&'a str, i32)>,
-    /// Planet features, each a `planet_modifier` line.
-    pub features: Vec<&'a str>,
 }
 
 /// Write one body of `system` into planet `slot`: a deposit per key into the slots
@@ -337,12 +347,23 @@ pub(crate) fn write_body(
             .ok_or(OpError::MissingKey(keys::DEPOSIT))?;
         held.push(write_deposit(plan, doc, deposits, kind, planet)?);
     }
-    let modifiers: Vec<(&str, i32)> = body
+    let modifiers: Vec<TimedItem<'_>> = body
         .spec
         .modifiers
         .iter()
-        .map(|m| (m.as_str(), -1))
-        .chain(body.timed.iter().copied())
+        .flat_map(|m| {
+            m.days.iter().map(|&days| TimedItem {
+                modifier: &m.modifier,
+                days,
+                multiplier: m.multiplier,
+            })
+        })
+        .collect();
+    let features: Vec<&str> = body
+        .spec
+        .modifiers
+        .iter()
+        .filter_map(|m| m.feature.as_deref())
         .collect();
     let flag_date = flag_date(doc, &body.spec.flags)?;
     let entry = PlanetEntry {
@@ -360,7 +381,7 @@ pub(crate) fn write_body(
         fixed_name: body.fixed_name,
         ring: body.spec.ring,
         modifiers: &modifiers,
-        features: &body.features,
+        features: &features,
         entity: body.spec.entity,
         entity_name: body.spec.entity_name.as_deref(),
         picture: body.spec.picture.as_deref(),
@@ -376,14 +397,14 @@ pub(crate) fn write_body(
 
 /// A body of the spec with its name and position, in the order the system lists them:
 /// the star, then each body about the centre followed by what orbits it. An asteroid takes
-/// the next of `asteroid_names` and no numeral, and a body with a fixed name takes that and
-/// none.
+/// the next of `asteroid_names` and no numeral, a body with a fixed name of its own takes that
+/// and none, and one with another name leaves the numeral it stood for unused.
 struct Placed<'a> {
     spec: &'a BodySpec,
     /// Of a star class: the system's star, a companion, or a star written as a moon.
     star: bool,
     name: NameTemplate,
-    /// The name is the layout's own.
+    /// The name takes the fixed-name bit.
     fixed: bool,
     x: f64,
     y: f64,
@@ -461,11 +482,11 @@ pub(crate) fn satellite_name(parent: &NameTemplate, of_star: bool, n: usize) -> 
 }
 
 /// Each body of `spec` placed and named. When the star is lettered, each star about the
-/// centre without a fixed name is lettered with it; otherwise such a star is numbered as a
-/// planet is.
+/// centre without a name of its own is lettered with it; otherwise such a star is numbered as a
+/// planet is, unless it has a letter of its own.
 fn layout(spec: &SystemSpec, asteroid_names: Vec<NameTemplate>) -> Vec<Placed<'_>> {
     let order = order(spec);
-    let system = NameTemplate::plain(&spec.name);
+    let system = system_name(spec);
     let lettered = spec.star_name == PrimaryName::Lettered;
     // The stars a lettered system names `STAR_NAME_k_OF_n`: its own and those about the centre.
     let lettering = |at: SpecBody, body: &BodySpec| match at {
@@ -500,17 +521,22 @@ fn layout(spec: &SystemSpec, asteroid_names: Vec<NameTemplate>) -> Vec<Placed<'_
             true => star_keys.next().flatten(),
             false => None,
         };
-        let fixed = match at {
-            SpecBody::Star => matches!(spec.star_name, PrimaryName::Fixed(_)),
-            _ => body.name.is_some(),
+        let key = body.star_letter.map(StarLetter::key).or(key);
+        let given = match (at, &spec.star_name) {
+            (SpecBody::Star, PrimaryName::Named(given)) => Some(given),
+            (SpecBody::Star, PrimaryName::Lettered | PrimaryName::System) => None,
+            _ => body.name.as_ref(),
         };
-        let name = match (at, key, &body.name, body.kind) {
+        let name = match (at, key, given, body.kind) {
             (_, Some(key), _, _) => format(&key, vec![(NAME_VAR, system.clone())]),
-            (SpecBody::Star, None, _, _) => match &spec.star_name {
-                PrimaryName::Fixed(name) => NameTemplate::plain(name),
-                PrimaryName::Lettered | PrimaryName::System => system.clone(),
-            },
-            (_, None, Some(fixed), _) => NameTemplate::plain(fixed),
+            (_, None, Some(given), kind) => {
+                // A star's was given in place of a letter.
+                if at != SpecBody::Star && kind != BodyKind::Star && !given.fixed {
+                    *parent.map_or(&mut about_centre, |p| &mut numbered[p]) += 1;
+                }
+                given.name.written()
+            }
+            (SpecBody::Star, None, None, _) => system.clone(),
             (_, None, None, BodyKind::Asteroid) => asteroid_names.next().unwrap_or_default(),
             (_, None, None, _) => match parent {
                 None => {
@@ -543,7 +569,7 @@ fn layout(spec: &SystemSpec, asteroid_names: Vec<NameTemplate>) -> Vec<Placed<'_
             spec: body,
             star,
             name,
-            fixed,
+            fixed: given.is_some_and(|given| given.fixed),
             x,
             y,
             parent,
@@ -558,131 +584,6 @@ fn check_spec(spec: &SystemSpec) -> Result<(), OpError> {
         return Err(OpError::NotFinite);
     }
     check_contents(spec)
-}
-
-/// Everything of the spec but where it stands and its lanes.
-pub(crate) fn check_contents(spec: &SystemSpec) -> Result<(), OpError> {
-    check_name(&spec.name)?;
-    check_text("errors.what.star_class", &spec.star_class, Form::Bare)?;
-    check_text("errors.what.initializer", &spec.initializer, Form::Bare)?;
-    for flag in &spec.flags {
-        check_text("errors.what.star_flag", flag, Form::Bare)?;
-    }
-    if spec.star.kind == BodyKind::Asteroid {
-        return Err(OpError::AsteroidNotAllowed("errors.what.the_star"));
-    }
-    if spec.star.name.is_some() {
-        return Err(OpError::refused(Message::new(
-            "errors.op.fixed_name_not_allowed.star",
-        )));
-    }
-    if let PrimaryName::Fixed(name) = &spec.star_name {
-        check_name(name)?;
-    }
-    check_body(&spec.star)?;
-    check_satellites(&spec.star)?;
-    for belt in &spec.belts {
-        check_text("errors.what.belt_type", &belt.kind, Form::Bare)?;
-        if !belt.inner_radius.is_finite() {
-            return Err(OpError::NotFinite);
-        }
-    }
-    for planet in &spec.planets {
-        check_orbiter(planet)?;
-        match planet.kind {
-            BodyKind::Star => check_satellites(planet)?,
-            BodyKind::Planet | BodyKind::Asteroid => {
-                for moon in &planet.moons {
-                    check_moon(moon)?;
-                }
-            }
-        }
-    }
-    Ok(())
-}
-
-/// The planets of `star` and their moons, none of them a star.
-fn check_satellites(star: &BodySpec) -> Result<(), OpError> {
-    for satellite in &star.moons {
-        check_star_parent(satellite)?;
-        check_orbiter(satellite)?;
-        for moon in &satellite.moons {
-            check_star_parent(moon)?;
-            check_moon(moon)?;
-        }
-    }
-    Ok(())
-}
-
-/// The refusal of a fixed name on `what`, the key of the message naming it.
-fn fixed_name_refused(what: &'static str) -> OpError {
-    OpError::refused(
-        Message::new("errors.op.fixed_name_not_allowed").arg("what", Message::new(what)),
-    )
-}
-
-/// A body about the centre or about a star.
-fn check_orbiter(body: &BodySpec) -> Result<(), OpError> {
-    check_body(body)?;
-    if body.kind == BodyKind::Asteroid && !body.moons.is_empty() {
-        return Err(OpError::MoonsNotAllowed("errors.what.asteroid"));
-    }
-    if body.kind == BodyKind::Asteroid && body.name.is_some() {
-        return Err(fixed_name_refused("errors.what.pool_asteroid"));
-    }
-    Ok(())
-}
-
-fn check_moon(moon: &BodySpec) -> Result<(), OpError> {
-    if !moon.moons.is_empty() {
-        return Err(OpError::MoonsNotAllowed("errors.what.moon"));
-    }
-    if moon.kind == BodyKind::Asteroid {
-        return Err(OpError::AsteroidNotAllowed("errors.what.moon"));
-    }
-    if moon.ring {
-        return Err(OpError::RingNotAllowed("errors.what.moon"));
-    }
-    check_body(moon)
-}
-
-/// No star orbits a star, or a star's planet.
-fn check_star_parent(body: &BodySpec) -> Result<(), OpError> {
-    match body.kind {
-        BodyKind::Star => Err(OpError::refused(Message::new(
-            "errors.reason.star_round_star",
-        ))),
-        BodyKind::Planet | BodyKind::Asteroid => Ok(()),
-    }
-}
-
-pub(crate) fn check_body(body: &BodySpec) -> Result<(), OpError> {
-    check_text("errors.what.planet_class", &body.class, Form::Bare)?;
-    if body.size == 0 {
-        return Err(OpError::ZeroPlanetSize);
-    }
-    if !body.orbit.is_finite() || !body.angle.is_finite() {
-        return Err(OpError::NotFinite);
-    }
-    for deposit in &body.deposits {
-        check_deposit_kind(deposit)?;
-    }
-    if let Some(name) = &body.name {
-        check_name(name)?;
-    }
-    if let Some(entity) = &body.entity_name {
-        check_text("errors.what.entity_name", entity, Form::Bare)?;
-    }
-    if let Some(picture) = &body.picture {
-        check_text("errors.what.landscape", picture, Form::Bare)?;
-    }
-    for modifier in &body.modifiers {
-        check_text("errors.what.modifier", modifier, Form::Bare)?;
-    }
-    for flag in &body.flags {
-        check_text("errors.what.planet_flag", flag, Form::Bare)?;
-    }
-    Ok(())
 }
 
 /// Within the galaxy's reach (see [`check_reach`]) and on no other system's point, where the two

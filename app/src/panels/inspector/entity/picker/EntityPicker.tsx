@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type {
   ChipItem,
   PickerSection,
@@ -7,6 +7,7 @@ import type {
 } from "../../../../lib/details/picker";
 import type { MessageKey } from "../../../../lib/i18n";
 import type { Read } from "../../../../lib/read";
+import { focusBack } from "../../../dialogs/focusBack";
 import type { CardItem } from "../../HoverCard";
 import {
   PickerMenu,
@@ -90,10 +91,12 @@ function PickerOpen<R, C extends string, T, X, G extends PickTarget>({
   kind,
   target,
   extra,
+  onLeave,
 }: {
   kind: PickerKind<R, C, T, X, G>;
   target: G;
   extra?: X;
+  onLeave: () => void;
 }) {
   const { chips, sections, controls, notice } = usePickerKind(kind, target);
   return (
@@ -105,11 +108,15 @@ function PickerOpen<R, C extends string, T, X, G extends PickTarget>({
       idPrefix={kind.idPrefix(target)}
       controls={controls}
       notice={notice}
+      onLeave={onLeave}
     />
   );
 }
 
-/** A picker's button, and its menu below it while open on `target`. */
+/**
+ * A picker's button, and its menu in its place while open on `target`. The button has the focus
+ * again once the menu is left.
+ */
 export function EntityPicker<
   R,
   C extends string,
@@ -118,6 +125,20 @@ export function EntityPicker<
   G extends PickTarget = PickerTarget,
 >({ kind, target, extra }: { kind: PickerKind<R, C, T, X, G>; target: G; extra?: X }) {
   const open = kind.useIsOpen(target);
-  if (open) return <PickerOpen kind={kind} target={target} extra={extra} />;
-  return <PickerOpener words={kind.words.opener} onOpen={() => kind.open(target)} />;
+  const button = useRef<HTMLButtonElement>(null);
+  const left = useRef(false);
+  useEffect(() => {
+    if (open || !left.current) return;
+    left.current = false;
+    if (document.activeElement === document.body) focusBack(button.current);
+  }, [open]);
+  if (open) {
+    const onLeave = () => {
+      left.current = true;
+    };
+    return <PickerOpen kind={kind} target={target} extra={extra} onLeave={onLeave} />;
+  }
+  return (
+    <PickerOpener words={kind.words.opener} button={button} onOpen={() => kind.open(target)} />
+  );
 }

@@ -7,7 +7,7 @@ use sgf_core::ops::Op;
 use sgf_core::session::Session;
 use sgf_gamedata::{GameData, LoadOptions};
 
-use super::{Run, game_data, game_data_or_warn, mutate};
+use super::{Run, mutate, named_or_found};
 
 /// Apply the op each of `edits` holds to the document at `sav`, with what the file leaves out
 /// filled in from the install, then save it (to `out`, or in place with a backup). Nothing is
@@ -19,10 +19,7 @@ pub fn run(sav: &Path, out: Option<&Path>, edits: &[PathBuf], opts: &LoadOptions
         .map(|path| read(path).map(|op| (path, op)))
         .collect::<Result<Vec<_>, _>>()?;
     let mut session = Session::open(sav)?;
-    let gd = match &opts.install {
-        Some(_) => Some(game_data(opts)?),
-        None => game_data_or_warn(opts, "applying the edits without game data"),
-    };
+    let gd = named_or_found(opts, "applying the edits without game data")?;
     GameData::fit(gd.as_ref(), &mut session);
     let mut descriptions = Vec::new();
     let mut issues = Vec::new();

@@ -53,6 +53,8 @@ fn waystation_network(text: &str) -> Result<Vec<u32>, String> {
         .collect()
 }
 
+// One is parsed for each run, so its size costs nothing.
+#[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 pub enum Command {
     /// Print the save header, section sizes and entity counts.
@@ -222,6 +224,7 @@ pub enum Command {
     /// between them, as one edit. --arrangement binary_init_02 --stars pc_black_hole,pc_t_star
     /// builds a binary or trinary of those stars, filed under the class the builder's rule
     /// gives or --filed-as; --random-binary and --random-trinary roll one of the game's.
+    /// --file reach.json adds the system `sgf save-system` wrote there and rolls nothing.
     #[command(verbatim_doc_comment)]
     AddSystem {
         sav: PathBuf,
@@ -231,8 +234,19 @@ pub enum Command {
         #[arg(long, value_name = "ID")]
         then_remove: Vec<u32>,
         /// What the system is rolled from; the same seed gives the same system.
-        #[arg(long)]
-        seed: u64,
+        #[arg(long, required_unless_present = "file")]
+        seed: Option<u64>,
+        /// Add the system this file holds, as `sgf save-system` wrote it, in place of a rolled
+        /// one, named as it was unless --name is given.
+        #[arg(
+            long,
+            conflicts_with_all = [
+                "seed", "star_class", "layout", "cluster", "no_extras", "print_spec",
+                "then_reroll", "keep_special", "arrangement", "stars", "filed_as", "no_planets",
+                "random_binary", "random_trinary",
+            ]
+        )]
+        file: Option<PathBuf>,
         /// Where the system stands, as `X,Y`.
         #[arg(long, value_parser = point, allow_hyphen_values = true)]
         at: (f64, f64),
@@ -299,6 +313,21 @@ pub enum Command {
         install: InstallArg,
         #[command(flatten)]
         out: OutArg,
+    },
+    /// Write a system of a Stellaris 4.x save to a file of its own, which `sgf add-system --file`
+    /// adds to any save: its stars, planets, moons and belts, without its colonies, starbases,
+    /// fleets, megastructures and the like, which are listed:
+    ///   sgf save-system game.sav --system 123 -o reach.json
+    #[command(verbatim_doc_comment)]
+    SaveSystem {
+        sav: PathBuf,
+        #[arg(long, value_name = "ID")]
+        system: u32,
+        /// The file to write; one already there is replaced.
+        #[arg(short, long)]
+        out: PathBuf,
+        #[command(flatten)]
+        install: InstallArg,
     },
     /// Roll a planet, or a moon of --moon-of, from the install's rules and add it to a system
     /// of a Stellaris 4.x save, --radius from what it orbits at --angle degrees. Its deposits

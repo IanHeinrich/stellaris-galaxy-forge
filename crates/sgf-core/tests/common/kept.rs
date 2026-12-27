@@ -1,0 +1,189 @@
+//! Systems kept from a save and added back, compared through the save's own text.
+use std::collections::BTreeSet;
+
+use sgf_core::cst::{self, Node};
+use sgf_core::entity::EntityKind;
+use sgf_core::ops::{MegastructureDismantle, Op, OpError, SystemAdd, SystemSpec};
+use sgf_core::saved_system::{Kept, KeptSystem, LeftKind};
+use sgf_core::session::Session;
+
+use super::entity_text;
+
+pub const FIXED_NAME: u32 = 1;
+pub const PREVENT_ANOMALY: u32 = 8;
+pub const RING: u32 = 256;
+pub const MOON: u32 = 512;
+
+pub fn try_keep(
+    session: &Session,
+    system: u32,
+    gone: &MegastructureDismantle,
+) -> Result<Kept, OpError> {
+    session
+        .save("errors.doing.keep_system")
+        .expect("a save")
+        .keep_system(system, gone)
+}
+
+#[track_caller]
+pub fn keep(session: &Session, system: u32) -> Kept {
+    try_keep(session, system, &MegastructureDismantle::default())
+        .unwrap_or_else(|e| panic!("system {system}: {e}"))
+}
+
+/// How many of `kind` the copy leaves behind.
+pub fn left(kept: &Kept, kind: LeftKind) -> u32 {
+    let counts: Vec<u32> = kept
+        .left
+        .iter()
+        .filter(|left| left.kind == kind)
+        .map(|left| left.count)
+        .collect();
+    assert!(counts.len() <= 1, "{kind:?} is listed once: {counts:?}");
+    counts.first().copied().unwrap_or(0)
+}
+
+pub fn add_op(session: &Session, specs: Vec<SystemSpec>) -> Result<Op, OpError> {
+    let systems = specs.into_iter().map(SystemAdd::from).collect();
+    session
+        .save("errors.doing.add_systems")
+        .expect("a save")
+        .add_systems_op(systems, &[], false, None)
+}
+
+/// Add `system` at `at` and return its id.
+#[track_caller]
+pub fn add(session: &mut Session, system: KeptSystem, at: (f64, f64)) -> u32 {
+    let op = add_op(session, vec![system.into_spec(at, false)]).expect("an op");
+    session.apply(op).expect("the add").created.systems[0]
+}
+
+/// A planet as its entry in the save's text reads.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Entry {
+    pub keys: BTreeSet<String>,
+    pub class: String,
+    pub size: String,
+    pub at: (String, String),
+    pub entity: String,
+    pub entity_name: Option<String>,
+    pub picture: Option<String>,
+    /// Each item of `timed_modifier` as its keys and values.
+    pub timed: Vec<Vec<(String, String)>>,
+    pub features: Vec<String>,
+    /// The types of the deposits the save holds live.
+    pub deposits: Vec<String>,
+    pub orbit: String,
+    pub flags: u32,
+    pub name: String,
+    pub name_key: String,
+    /// The numeral or letter of a name built from its parent's.
+    pub numeral: Option<String>,
+    pub moon_of: Option<u32>,
+}
+
+fn scalar(node: &Node, key: &str, src: &[u8]) -> Option<String> {
+    Some(node.find(key, src)?.text(src)?.into_owned())
+}
+
+/// The ids in the list `key` of `node`.
+fn listed(node: &Node, key: &str, src: &[u8]) -> Vec<u32> {
+    let ids = node.find(key, src).map_or(&[][..], Node::children);
+    ids.iter()
+        .filter_map(|id| id.scalar_str(src)?.parse().ok())
+        .collect()
+}
+
+/// The value of `node` as the text holds it, its white space aside.
+fn on_one_line(node: &Node, src: &[u8]) -> String {
+    let text = std::str::from_utf8(node.value_span().slice(src)).expect("utf-8");
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Each of `keys` with its value in system `id`'s entry, as the save's text holds it.
+#[track_caller]
+pub fn system_lines<const N: usize>(
+    session: &Session,
+    id: u32,
+    keys: [&'static str; N],
+) -> [(&'static str, Option<String>); N] {
+    let text = entity_text(session, EntityKind::System, id);
+    let src = text.as_bytes();
+    let root = cst::parse(src, 0).expect("the entry parses");
+    let node = &root.children()[0];
+    keys.map(|key| (key, node.find(key, src).map(|line| on_one_line(line, src))))
+}
+
+/// Planet `id`'s entry as the save's text holds it.
+#[track_caller]
+pub fn entry(session: &Session, id: u32) -> Entry {
+    let text = entity_text(session, EntityKind::Planet, id);
+    let src = text.as_bytes();
+    let root = cst::parse(src, 0).expect("the entry parses");
+    let node = &root.children()[0];
+    let coordinate = node.find("coordinate", src).expect("a coordinate");
+    let axis = |key| scalar(coordinate, key, src).expect("a number");
+    let items = node
+        .find("timed_modifier", src)
+        .and_then(|timed| timed.find("items", src))
+        .map_or(&[][..], Node::children);
+    let pairs = |item: &Node| {
+        let pair = |line: &Node| {
+            let key = line.key_str(src)?.to_owned();
+            Some((key, line.text(src)?.into_owned()))
+        };
+        item.children().iter().filter_map(pair).collect()
+    };
+    let name = node.find("name", src).expect("a name");
+    let numeral = name.find("variables", src).and_then(|variables| {
+        let mut variables = variables.children().iter();
+        let held = variables.find(|v| scalar(v, "key", src).as_deref() == Some("NUMERAL"))?;
+        scalar(held.find("value", src)?, "key", src)
+    });
+    Entry {
+        keys: node
+            .children()
+            .iter()
+            .filter_map(|line| line.key_str(src).map(str::to_owned))
+            .collect(),
+        class: scalar(node, "planet_class", src).expect("a class"),
+        size: scalar(node, "planet_size", src).expect("a size"),
+        at: (axis("x"), axis("y")),
+        entity: scalar(node, "entity", src).expect("an entity"),
+        entity_name: scalar(node, "entity_name", src),
+        picture: scalar(node, "picture", src),
+        timed: items.iter().map(pairs).collect(),
+        features: node
+            .find_all("planet_modifier", src)
+            .filter_map(|line| Some(line.text(src)?.into_owned()))
+            .collect(),
+        deposits: listed(node, "deposits", src)
+            .into_iter()
+            .filter_map(|id| deposit(session, id))
+            .collect(),
+        orbit: scalar(node, "orbit", src).expect("an orbit"),
+        flags: scalar(node, "binary_flags", src).map_or(0, |flags| flags.parse().expect("flags")),
+        name: on_one_line(name, src),
+        name_key: scalar(name, "key", src).unwrap_or_default(),
+        numeral,
+        moon_of: scalar(node, "moon_of", src).map(|id| id.parse().expect("an id")),
+    }
+}
+
+fn deposit(session: &Session, id: u32) -> Option<String> {
+    use sgf_core::entity::{EntityAddr, get_entity_source};
+    let text = get_entity_source(session.doc(), EntityAddr::new(EntityKind::Deposit, id))
+        .ok()?
+        .text;
+    let src = text.as_bytes();
+    let root = cst::parse(src, 0).expect("the deposit parses");
+    scalar(&root.children()[0], "type", src)
+}
+
+/// The bodies the save's text lists for `system`.
+pub fn bodies(session: &Session, system: u32) -> Vec<u32> {
+    let text = entity_text(session, EntityKind::System, system);
+    text.lines()
+        .filter_map(|line| line.trim().strip_prefix("planet=")?.parse().ok())
+        .collect()
+}

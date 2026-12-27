@@ -32,6 +32,7 @@ import { Chip, Icon, SourceChip } from "../../../parts";
 import { InspectorList } from "../../InspectorList";
 import { byText } from "../../listFilter";
 import { DrillLink, DrillRow, Empty, Section } from "../../parts";
+import "./hyperlanes.css";
 
 /** Where a scenario's prevented pairs are made, since the inspector makes none. */
 export const PREVENT_HINT: MessageKey = "system.lanes.prevent_hint";
@@ -40,6 +41,7 @@ export const PREVENT_HINT: MessageKey = "system.lanes.prevent_hint";
 function LaneRow({
   className,
   name,
+  marks,
   title,
   onOpen,
   onPointerEnter,
@@ -47,7 +49,9 @@ function LaneRow({
   children,
 }: {
   className: string;
-  name: ReactNode;
+  name: string;
+  /** Drawn after the name, which gives way to them. */
+  marks?: ReactNode;
   title?: string;
   onOpen?: () => void;
   onPointerEnter?: () => void;
@@ -56,7 +60,10 @@ function LaneRow({
 }) {
   const body = (
     <>
-      <span className="ins-lane-name">{name}</span>
+      <span className="ins-lane-name">
+        <span>{name}</span>
+        {marks}
+      </span>
       {children}
     </>
   );
@@ -144,6 +151,17 @@ function Prevented({ system, prevented }: { system: number; prevented: readonly 
   );
 }
 
+/** The headings of the number columns of the lanes under it. */
+function LaneHeadings() {
+  const t = useT();
+  return (
+    <div className="ins-lane-head muted">
+      <span className="num">{t("inspector.lane.length")}</span>
+      <span className="num">{t("inspector.lane.distance")}</span>
+    </div>
+  );
+}
+
 /** The hyperlanes leaving a system, the first `limit` of them; hovering a row ghosts that lane on the map. */
 export function HyperlaneSection({
   detail,
@@ -175,6 +193,7 @@ export function HyperlaneSection({
       count={neighbours.length}
       startClosed={startClosed}
     >
+      {neighbours.length > 0 && <LaneHeadings />}
       <InspectorList
         id="system.hyperlanes"
         items={neighbours}
@@ -195,24 +214,23 @@ export function HyperlaneSection({
               onOpen={missing ? undefined : () => void jumpTo(n.id)}
               onPointerEnter={() => setLanePreview([[system.id, n.id]])}
               onPointerLeave={() => setLanePreview(null)}
-              name={
+              name={nameOf(n)}
+              marks={
                 <>
-                  {nameOf(n)} {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}{" "}
+                  {n.bridge && <Chip>{t("system.lanes.bridge")}</Chip>}
                   {wayline(n.id) && (
                     <Chip title={t("system.lanes.wayline_title")}>{t("system.lanes.wayline")}</Chip>
+                  )}
+                  {mismatch && (
+                    <Chip warn title={t("system.lanes.length_differs")}>
+                      !
+                    </Chip>
                   )}
                 </>
               }
             >
               <span className="num">{n.length}</span>
               <span className="num">{n.distance === null ? "—" : n.distance.toFixed(1)}</span>
-              <span className="num">
-                {mismatch && (
-                  <Chip warn title={t("system.lanes.length_differs")}>
-                    !
-                  </Chip>
-                )}
-              </span>
               <CutLane a={system.id} b={n.id} missing={missing} />
             </LaneRow>
           );

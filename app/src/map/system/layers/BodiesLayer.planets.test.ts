@@ -299,9 +299,9 @@ describe("the planets of the system scene's bodies layer", () => {
     layer.destroy();
   });
 
-  it("draws a planet's own model as its lit disc, and its class's disc when the model has none", async () => {
+  it("draws a planet's own model as its lit disc, and its class's disc when the model has no picture", async () => {
     const textureFor = decodeByKey();
-    textureFetch.fails = (key) => key === "planet_model:modded_planet_entity";
+    textureFetch.fails = (key) => key.endsWith("modded_planet_entity");
     const layer = new BodiesLayer(blankSceneTextures());
     const paradise = { ...EARTH, entity_name: "ocean_paradise_planet_01_entity" };
     const modded = { ...MARS, entity_name: "modded_planet_entity" };
@@ -318,6 +318,7 @@ describe("the planets of the system scene's bodies layer", () => {
     expect(sprite(earth, "lit").texture).toBe(model);
     expect(sprite(mars, "lit").visible).toBe(false);
 
+    await answerFetch();
     await answerFetch();
     await until(() => expect(sprite(mars, "lit").visible).toBe(true));
     expect(sprite(mars, "lit").texture).toBe(textureFor("planet_disc:pc_arid"));

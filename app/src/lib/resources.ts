@@ -55,12 +55,9 @@ export function compareResources(a: string, b: string): number {
   return orderKey(a) - orderKey(b) || a.localeCompare(b);
 }
 
-/**
- * The icon key for a resource: the sprite the game's resource definitions name when `icons`
- * knows it, else the conventional `GFX_resource_*`.
- */
+/** The icon key for a resource: the one `icons` has for it, else the conventional `GFX_resource_*`. */
 export function resourceSprite(resource: string, icons: ReadonlyMap<string, string>): string {
-  return `sprite:${icons.get(resource) ?? `GFX_resource_${resource}`}`;
+  return icons.get(resource) ?? `sprite:GFX_resource_${resource}`;
 }
 
 /** Totals per resource in the game's display order, with the icon key for each. */

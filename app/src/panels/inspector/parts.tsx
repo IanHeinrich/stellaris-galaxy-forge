@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import type { CapabilityFlag } from "../../lib/capabilities";
 import { documentCapabilities, supports } from "../../lib/capabilities";
 import { openSystem } from "../../store/commands";
@@ -133,6 +133,7 @@ export function Group({
   tail,
   hint,
   folded = false,
+  className,
   children,
 }: {
   id: string;
@@ -142,11 +143,12 @@ export function Group({
   hint?: ReactNode;
   /** It starts folded until the user opens it. */
   folded?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   const [collapsed, toggle] = usePageFold(id, folded);
   return (
-    <div className="ins-group">
+    <div className={className === undefined ? "ins-group" : `ins-group ${className}`}>
       <button type="button" className="ins-group-head" aria-expanded={!collapsed} onClick={toggle}>
         <Twisty open={!collapsed} />
         <span className="ins-group-title">
@@ -190,6 +192,20 @@ export function BlockTitle({ children }: { children: ReactNode }) {
   return <div className="edit-block-title ins-about">{children}</div>;
 }
 
+/** What a line says, one part after another with a dot between. */
+export function Dotted({ parts }: { parts: readonly ReactNode[] }) {
+  return (
+    <span>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && " · "}
+          {part}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
 export function Empty({ children }: { children: ReactNode }) {
   return <div className="muted ins-empty">{children}</div>;
 }
@@ -200,7 +216,8 @@ export function Placeholder({ children }: { children: ReactNode }) {
 }
 
 /**
- * A row that drills into what it names: the whole row is the target, by click or Enter. A row
+ * A row that drills into what it names: the whole row is the target, by click or Enter. One with
+ * `expanded` shows or hides the rows under it instead, and says which. A row
  * whose entity the open document cannot answer for, or that is `inert`, is plain text instead.
  */
 export function DrillRow({
@@ -208,6 +225,7 @@ export function DrillRow({
   title,
   requires,
   inert = false,
+  expanded,
   onOpen,
   onPointerEnter,
   onPointerLeave,
@@ -219,6 +237,8 @@ export function DrillRow({
   requires?: CapabilityFlag;
   /** It opens nothing: its entity has no page that shows more. */
   inert?: boolean;
+  /** Whether the rows under it show, for a row that opens them in place. */
+  expanded?: boolean;
   onOpen: () => void;
   onPointerEnter?: () => void;
   onPointerLeave?: () => void;
@@ -244,6 +264,7 @@ export function DrillRow({
       className={className}
       role="button"
       tabIndex={0}
+      aria-expanded={expanded}
       title={title}
       onClick={onOpen}
       onKeyDown={(e) => {

@@ -16,7 +16,7 @@ import { PairSet } from "../lib/geometry/pairs";
 import { isLClusterSystem } from "../lib/guides";
 import type { MeshPoint } from "../lib/geometry/mesh";
 import { meshWithin } from "../lib/placement/lanes";
-import { nodeName, stripped, templateName } from "../lib/names";
+import { nodeName, stripped, entityName } from "../lib/names";
 import { damagedName } from "../lib/issues";
 import { SpatialGrid } from "../lib/spatialGrid";
 import { blankName, systemLabel, unnamedSystem } from "../lib/systemLabel";
@@ -199,7 +199,7 @@ export const useGalaxyStore = create<GalaxyState>((set, get) => ({
 
   countryName(id) {
     const country = get().countries.get(id);
-    return country ? templateName(country) : missingName("country", id);
+    return country ? entityName("country", country) : missingName("country", id);
   },
 
   systemName(id) {

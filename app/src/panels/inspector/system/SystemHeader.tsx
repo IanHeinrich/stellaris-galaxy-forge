@@ -152,6 +152,9 @@ export function Header({ detail }: { detail: SystemDetail }) {
           />
         }
       />
+      {!renames && !system.added && (
+        <div className="ins-sub muted">{t("system.head.name_kept")}</div>
+      )}
       {system.name.key === "" && (
         <div className="ins-sub muted">{t("system.head.random_name_note")}</div>
       )}

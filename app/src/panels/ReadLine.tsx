@@ -1,31 +1,14 @@
-import { useLayoutEffect, useRef } from "react";
 import type { Read } from "../lib/read";
 import { useT } from "../store/app/languageStore";
 import { EditNote } from "./EditField";
-import { focusLeft } from "./focusLeft";
 import { ENTER } from "./keys";
-
-/** Every element around `el`, the nearest first. */
-function around(el: HTMLElement): HTMLElement[] {
-  const places: HTMLElement[] = [];
-  for (let up = el.parentElement; up !== null; up = up.parentElement) places.push(up);
-  return places;
-}
+import { useFocusHandedOn } from "./useKeptFocus";
 
 /** The button that reads again. It goes as the read starts, and hands the focus on as it does. */
 function RetryButton({ onRetry }: { onRetry: () => void }) {
   const t = useT();
-  const ref = useRef<HTMLButtonElement>(null);
-  const pressed = useRef(false);
-  useLayoutEffect(() => {
-    const button = ref.current;
-    return () => {
-      if (button === null || !pressed.current || document.activeElement !== button) return;
-      // The line goes too once the read lands, so the focus goes to what the line stands in.
-      const places = around(button).slice(1);
-      queueMicrotask(() => focusLeft(places));
-    };
-  }, []);
+  // The line goes too once the read lands, so the focus goes to what the line stands in.
+  const [ref, pressed] = useFocusHandedOn(1);
   return (
     <button
       ref={ref}
@@ -36,7 +19,7 @@ function RetryButton({ onRetry }: { onRetry: () => void }) {
         if (e.key === ENTER) e.stopPropagation();
       }}
       onClick={() => {
-        pressed.current = true;
+        pressed();
         onRetry();
       }}
     >

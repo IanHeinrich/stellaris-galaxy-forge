@@ -1,4 +1,5 @@
 import type { EmpireSpecies } from "../../generated/EmpireSpecies";
+import type { LeaderTierView } from "../../generated/LeaderTierView";
 import type { LeaderTraitView } from "../../generated/LeaderTraitView";
 import type { LeaderView } from "../../generated/LeaderView";
 import type { SpeciesTraitView } from "../../generated/SpeciesTraitView";
@@ -28,6 +29,24 @@ export function leaderView(over: Partial<LeaderView> = {}): LeaderView {
     council_seat: null,
     posting: null,
     flags: [],
+    ...over,
+  };
+}
+
+/** The tier `leader_tier_<word>`, the game's mark for it frame `tier` of its sheet. */
+export function leaderTierView(
+  word: string,
+  tier: number,
+  over: Partial<LeaderTierView> = {},
+): LeaderTierView {
+  const rank = word[0].toUpperCase() + word.slice(1);
+  return {
+    key: `leader_tier_${word}`,
+    name: `${rank} Paragon`,
+    rank,
+    color: null,
+    tier,
+    mark: `sprite:rank#${tier}`,
     ...over,
   };
 }
@@ -108,6 +127,8 @@ export function empireSpecies(over: Partial<EmpireSpecies> = {}): EmpireSpecies 
     name: name("SPEC_Korinth"),
     pops: 0,
     founder: true,
+    base: null,
+    traits: [],
     gained: [],
     lost: [],
     face: null,

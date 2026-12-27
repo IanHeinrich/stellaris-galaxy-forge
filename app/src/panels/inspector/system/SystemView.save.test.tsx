@@ -10,6 +10,7 @@ import { SAVE_CAPABILITIES } from "../../../lib/capabilities";
 import { NO_MEGASTRUCTURES } from "../../../lib/megastructures/placedRows";
 import { t } from "../../../lib/i18n";
 import { bindStores } from "../../../store/bindStores";
+import { useEditorStore } from "../../../store/editorStore";
 import { useFileSessionStore } from "../../../store/fileSessionStore";
 import { useGalaxyStore } from "../../../store/galaxyStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
@@ -153,6 +154,23 @@ describe("a save system's overview", () => {
     );
     expect(html).not.toContain("Change…");
     expect(html).not.toContain("ins-group");
+  });
+
+  it("says under its name that a system the save came with keeps it, and not on one added", async () => {
+    const kept = "You can&#x27;t rename a system that was already in the save.";
+    await open("save");
+    const html = overview();
+    const underName = html.slice(html.indexOf("</div>"));
+    expect(underName.startsWith(`</div><div class="ins-sub muted">${kept}`)).toBe(true);
+    mockedIpc.getSystem.mockResolvedValue({
+      ...detailOf(SYSTEM),
+      system: { ...detailOf(SYSTEM).system, added: true },
+    });
+    await useEditorStore.getState().select(SYSTEM);
+    expect(overview()).not.toContain(kept);
+
+    await open("scenario");
+    expect(overview()).not.toContain(kept);
   });
 
   it("says it is still reading until the record arrives", async () => {

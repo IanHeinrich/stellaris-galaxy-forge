@@ -11,9 +11,10 @@ happened, or switch a mod's game rule on.
 
 ## Edit flags
 
-The Galaxy page, a system's page, a planet's page and an empire's page
-each have a Flags section. Clear the selection to see the Galaxy page,
-whose flags apply to the whole galaxy.
+The Galaxy page, a system's page and a planet's page each have a Flags
+section. On an empire's page it is called Script flags, and you click it to
+open it. Clear the selection to see the Galaxy page, whose flags apply to
+the whole galaxy.
 
 Each row shows the flag's name and the date it was set. A flag that runs
 out shows how many days it has left. Hover over a row to see what the
@@ -42,8 +43,8 @@ take the system out.
 
 ## Several systems or planets
 
-With several systems selected, the Inspector shows Precursor regions and
-Flags under "Set for all". With several planets selected in the system
+With several systems selected, click "Precursors and flags" in the
+Inspector to open Precursor regions and Flags. With several planets selected in the system
 view, the Inspector shows Flags below Modifiers. See
 [Edit several planets at once](../system/edit-several-planets.md).
 
@@ -68,7 +69,8 @@ with that flag. With several systems selected, the button on each row is
 
 Next to each precursor's checkbox, click Select to select every system in
 that precursor's region. You can then change all of them at once,
-for example to move the region with the checkboxes under "Set for all".
+for example to move the region with the checkboxes under "Precursors and
+flags".
 
 ## What needs game data
 

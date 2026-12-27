@@ -22,7 +22,7 @@ Version 1.0 completes save editing. These are built and being tested:
 - Go back to a backup without leaving the app. Saving also checks the new
   file before it replaces your save.
 
-## After 1.0
+This one is still being built:
 
 - Reuse your own systems. Save a system you have edited to a list in the
   app, then add it to any other save. You can export a system to share it.

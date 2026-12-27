@@ -756,6 +756,7 @@ impl GameData {
             permanent_modifiers: None,
             anomaly: None,
             flags: None,
+            entity: None,
             entity_name: None,
             culture: None,
             spawn: None,

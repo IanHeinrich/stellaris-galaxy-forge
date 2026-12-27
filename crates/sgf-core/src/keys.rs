@@ -283,6 +283,7 @@ save_keys! {
     MOONS = "moons",
     MOON_OF = "moon_of",
     MOVEMENT_MANAGER = "movement_manager",
+    MULTIPLIER = "multiplier",
     NAME = "name",
     NAME_LIST = "name_list",
     NATURAL_WORMHOLES = "natural_wormholes",

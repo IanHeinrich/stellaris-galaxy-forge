@@ -253,7 +253,13 @@ export function EditRow({
     <>
       <span className={classes("edit-label", lead !== undefined && "led")}>
         {lead}
-        {label}
+        {lead === undefined ? (
+          label
+        ) : (
+          <span className="label-text" title={label}>
+            {label}
+          </span>
+        )}
       </span>
       <span className="edit-cell">{children}</span>
     </>

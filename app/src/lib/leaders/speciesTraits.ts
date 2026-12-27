@@ -26,6 +26,11 @@ export const SPECIES_TRAIT_KINDS: Readonly<Record<SpeciesTraitKind, MessageKey>>
   other: "entity.leader.trait.basic",
 };
 
+/** The name of species trait `key`, or its key's words. */
+export function speciesTraitName(key: string, views: TraitViews): string {
+  return views.get(key)?.name ?? traitWords(key);
+}
+
 export function addSpeciesTraitOp(species: number, trait: string): Op {
   return { type: "AddSpeciesTrait", species, trait };
 }

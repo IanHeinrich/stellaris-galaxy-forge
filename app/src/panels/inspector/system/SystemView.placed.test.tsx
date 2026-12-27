@@ -144,6 +144,20 @@ describe("the Megastructures and Ambient objects sections", () => {
     );
   });
 
+  it("give ambient objects that read the same one row with their number", async () => {
+    await open("scenario");
+    const debris = (x: number) =>
+      object({ kind: "large_debris_object", place: { place: "point", x, y: 0 } });
+    const own = (id: number) => object({ kind: "abandoned_ship_object", origin: rowOrigin(id) });
+    const objects = [debris(1), debris(2), own(60), debris(3), own(61)];
+    await land(details({ spawn: systemSpawn({ ambient_objects: objects }) }));
+    const html = overview();
+    expect(sections(html)).toContain("Ambient objects · 5");
+    expect(html.match(/Large Debris Object/g)).toHaveLength(1);
+    expect(rowOf(html, "Large Debris Object")).toContain(">×3<");
+    expect(html.match(/Abandoned Ship Object/g), "each opens its own page").toHaveLength(2);
+  });
+
   it("mark no row of a save, which has one source", async () => {
     await open("save");
     await land(

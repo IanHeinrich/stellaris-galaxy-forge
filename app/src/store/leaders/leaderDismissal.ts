@@ -14,8 +14,13 @@ export async function dismissLeader(
   country: number,
   empire: string,
 ): Promise<boolean> {
-  const { status, leaderClasses, councilPositions } = useGameDataStore.getState();
-  const data = { ready: status === "ready", classes: leaderClasses, seats: councilPositions };
+  const { status, leaderClasses, councilPositions, leaderTiers } = useGameDataStore.getState();
+  const data = {
+    ready: status === "ready",
+    classes: leaderClasses,
+    seats: councilPositions,
+    tiers: leaderTiers,
+  };
   const dismissed = await confirmDeletion({
     name: leaderName(leader),
     read: () => Promise.resolve(),
