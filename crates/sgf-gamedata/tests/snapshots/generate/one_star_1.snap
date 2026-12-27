@@ -1,0 +1,18 @@
+---
+source: crates/sgf-gamedata/tests/generate_pinned.rs
+expression: out
+---
+Gen at -292.23404 -137.62265 sc_g basic_init_02
+belt rocky_asteroid_belt 95
+pc_g_star 20 orbit 0 angle 181 deposits ["d_energy_2"] star
+  pc_barren_cold 25 orbit 50 angle 350.98
+  pc_barren_cold 20 orbit 70 angle 238.91
+  pc_asteroid 5 orbit 95 angle 41.65 deposits ["d_trade_value_2"] asteroid
+  pc_asteroid 5 orbit 95 angle 240.63 deposits ["d_trade_value_2"] asteroid
+  pc_asteroid 5 orbit 95 angle 52.52 asteroid
+  pc_barren 21 orbit 120 angle 220.99 deposits ["d_minerals_4"]
+    pc_frozen 7 orbit 15 angle 32.71
+  pc_barren_cold 19 orbit 145 angle 325.65
+    pc_barren_cold 7 orbit 15 angle 278.62
+  pc_gas_giant 21 orbit 170 angle 63.52 deposits ["d_energy_5"]
+  pc_barren_cold 30 orbit 195 angle 225.01

@@ -5,7 +5,7 @@ vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact()
 
 import { hookHost } from "../../test/hookHost";
 import { Dialog } from "../Dialog";
-import { followFocus, focusReturning, useFocusKept } from "./focusBack";
+import { followFocus, focusReturning, useFocusThroughOff } from "./focusBack";
 
 interface Control {
   name: string;
@@ -125,7 +125,7 @@ describe("the focus as a question closes", () => {
 
   it("comes back to a button that what was picked in the question turns off for a while", () => {
     const star = control("Star 2");
-    const slot = hookHost(() => useFocusKept({ current: star as never }, star.disabled));
+    const slot = hookHost(() => useFocusThroughOff({ current: star as never }, star.disabled));
     slot.render();
     star.focus();
     question()();
@@ -141,7 +141,7 @@ describe("the focus as a question closes", () => {
 
   it("stays where the player went while the button was off", () => {
     const star = control("Star 2");
-    const slot = hookHost(() => useFocusKept({ current: star as never }, star.disabled));
+    const slot = hookHost(() => useFocusThroughOff({ current: star as never }, star.disabled));
     slot.render();
     star.focus();
     star.disabled = true;

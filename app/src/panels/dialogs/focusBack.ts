@@ -80,7 +80,7 @@ function give(el: HTMLElement): boolean {
  * Keeps the focus of the control in `ref` through a spell of being `off`, as while the change it
  * made is worked out: it has it again once it is on, unless the player has gone elsewhere.
  */
-export function useFocusKept(ref: RefObject<HTMLElement | null>, off: boolean): void {
+export function useFocusThroughOff(ref: RefObject<HTMLElement | null>, off: boolean): void {
   useEffect(() => {
     if (off && ref.current !== null && last === ref.current) focusBack(ref.current);
   }, [ref, off]);

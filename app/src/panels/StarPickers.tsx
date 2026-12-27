@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { StarClassView } from "../generated/StarClassView";
 import type { StarType } from "../generated/StarType";
-import { eachStarKeys, joinStarNames, starMismatch } from "../lib/details/starBody";
+import { eachStarKeys, joinStarNames, sameBodies } from "../lib/details/starBody";
 import { shortStarNames, starTypeName } from "../lib/multiStar";
 import { valueOf } from "../lib/read";
 import { useGameDataStore } from "../store/gameDataStore";
@@ -161,10 +161,11 @@ export function MapIconPicker({
     if (automatic === undefined) return { ...PENDING, key: OWN_STARS };
     const view = starClasses.get(automatic);
     const row = shortened({ key: automatic, label: named(automatic) }, view, starTypes, short);
-    const label =
-      starMismatch(stars ?? [], view) === null
-        ? t("fields.star_builder.own_stars")
-        : t("fields.star_builder.closest", { name: row.label });
+    const exact =
+      view !== undefined && view.alternatives !== true && sameBodies(stars ?? [], view.planet_keys);
+    const label = exact
+      ? t("fields.star_builder.own_stars")
+      : t("fields.star_builder.closest", { name: row.label });
     return { key: OWN_STARS, label, icon: view && <StarRowIcon view={view} /> };
   };
   const own = stars === undefined ? [] : [ownRow()];

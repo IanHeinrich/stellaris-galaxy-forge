@@ -158,7 +158,7 @@
   "fields.star_builder.more_sets": "More sets… ({count})",
   "fields.star_builder.map_icon": "Shows on the galaxy map as",
   "fields.star_builder.own_stars": "As its own stars",
-  "fields.star_builder.closest": "{name} (closest match)",
+  "fields.star_builder.closest": "Closest: {name}",
   "fields.star_builder.no_planets": "No planets",
   "fields.star_builder.join": "Join to nearby systems",
   "fields.spawn.flag": "flag: {flag}"

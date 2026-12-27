@@ -98,8 +98,9 @@ worlds. Tick "No planets" to add the stars alone.
 "Shows on the galaxy map as" sets the star class the save records for
 the system. "As its own stars" means the game has a class with exactly
 your stars. Otherwise the first choice names the closest class, such as
-"Pulsar (closest match)". You can pick another. Stellaris shows that class's icon on its galaxy map and
-gives the system that class's effects, such as a pulsar's on shields.
+"Closest: Pulsar". You can pick another. Stellaris shows that class's icon
+on its galaxy map and gives the system that class's effects, such as a
+pulsar's on shields.
 
 "Join to nearby systems" connects the new system to its neighbours.
 
