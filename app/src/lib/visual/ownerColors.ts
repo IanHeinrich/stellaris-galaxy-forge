@@ -46,34 +46,33 @@ function mapColor(
   return map === undefined ? undefined : parseHex(map);
 }
 
-function distance(a: number, b: number): number {
+/** How far apart two colours are, each `0xrrggbb`. */
+export function distance(a: number, b: number): number {
   const channel = (shift: number): number => ((a >> shift) & 0xff) - ((b >> shift) & 0xff);
   return Math.hypot(channel(16), channel(8), channel(0));
 }
 
 /**
- * The game fills a territory with whichever of the secondary and tertiary flag colours has the
- * map colour furthest from the border's, the secondary on a tie. Independent map colours fill
- * with the chosen one.
+ * The palette colour the game fills a territory with: whichever of the secondary and tertiary flag
+ * colours has the map colour furthest from the border's, the secondary on a tie. Independent map
+ * colours fill with the chosen one.
  */
-function fillColor(
-  country: CountryNode | undefined,
-  border: number | undefined,
+export function fillName(
+  country: CountryNode,
   palette: ReadonlyMap<string, MapColor>,
-): number | undefined {
-  const painted = mapColor(country?.painted_fill, palette);
-  if (!country || border === undefined || (country.use_map_color && country.fill_color)) {
-    return painted;
+): string | null | undefined {
+  const border = mapColor(country.painted_border, palette);
+  if (border === undefined || (country.use_map_color && country.fill_color)) {
+    return country.painted_fill;
   }
-  let best: number | undefined;
+  let best: { name: string; away: number } | undefined;
   for (const name of country.colors.slice(1, 3)) {
     const candidate = mapColor(name, palette);
     if (candidate === undefined) continue;
-    if (best === undefined || distance(candidate, border) > distance(best, border)) {
-      best = candidate;
-    }
+    const away = distance(candidate, border);
+    if (best === undefined || away > best.away) best = { name, away };
   }
-  return best ?? painted;
+  return best?.name ?? country.painted_fill;
 }
 
 export function ownerColors(
@@ -82,7 +81,7 @@ export function ownerColors(
   palette: ReadonlyMap<string, MapColor>,
 ): OwnerColors {
   const border = mapColor(country?.painted_border, palette);
-  const fill = fillColor(country, border, palette);
+  const fill = mapColor(country && fillName(country, palette), palette);
   const fallback = paletteColor(index);
   return { outline: border ?? fallback, fill: fill ?? darken(fallback, FILL_DARKEN) };
 }

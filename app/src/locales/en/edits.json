@@ -371,7 +371,8 @@
   "edits.flags.palette_stellaris": "Palette: Stellaris",
   "edits.flags.palette_mod": "Palette: {source}",
   "edits.flags.palette_needs_mod": "The save needs this mod to show these colours.",
-  "edits.flags.from_mods": "From mods",
+  "edits.flags.category": "{name} ({count})",
+  "edits.flags.category_from_mod": "{name} ({count}), from {mod}",
   "edits.issues.duplicate_name": "Another file in the mod lists the same name \"{name}\": {file}. The game shows one size per name.",
   "edits.issues.reserved_spawns": "Reserved seats need the Reserved Spawns submod, which is not enabled. Subscribe to it and enable it in your playset, or these seats spawn at random.",
   "edits.issues.galaxy_size": {

@@ -66,6 +66,7 @@
   "ops.as_spawn": "{edit} as a Paint a Galaxy spawn ({seat})",
   "ops.bodies_and_belts": "{bodies}, {belts}",
   "ops.bypass": "bypass {bypass}",
+  "ops.changed_empire_flag_and_colours": "Changed {empire}'s flag and map colours",
   "ops.changed_fe_zone": "Changed fallen empire zone of {system}",
   "ops.changed_look": "Changed the look of {body}",
   "ops.changed_megastructure_type": "Changed megastructure #{id} ({old}) in {system} to {new}",
@@ -297,6 +298,7 @@
     "other": "{edit}, removing its {n} moons"
   },
   "ops.renamed": "Renamed {old} to {new}",
+  "ops.renamed_empire_and_changed_look": "Renamed {empire} to {name} and changed its look",
   "ops.renamed_nebula": "Renamed nebula {index} from \"{old}\" to \"{new}\"",
   "ops.renumbered_to": "{old} to {new}",
   "ops.renumbered_wormhole": "Renumbered the wormhole between {a} and {b}",

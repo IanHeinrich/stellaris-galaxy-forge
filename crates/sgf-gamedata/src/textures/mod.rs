@@ -4,7 +4,7 @@
 //! Keys, never paths, cross the IPC boundary:
 //! `star_class:<icon>`, `deposit:<icon>`, `icon:<path under gfx/interface/icons>`,
 //! `flag:<category>/<file>`, `sprite:<GFX_name>[#<frame>]`,
-//! `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>` (an empty emblem draws the background alone), `planet_disc:<class>[:model<n>]<dress>`,
+//! `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>[:px<pixels>]` (an empty emblem draws the background alone), `planet_disc:<class>[:model<n>]<dress>`,
 //! `planet_disc_shattered:<class>:<seed>`, `planet_model:<entity><dress>`, `landscape:<key>[:px<pixels>]`,
 //! `star_disc:<class>`, `model:<culture>:<entity>[:yaw<degrees>][:tilt<degrees>][:px<pixels>]`,
 //! `leader_trait:<key>`,
@@ -338,6 +338,7 @@ enum Job {
         mask: Input,
         frame: Input,
         colours: [Option<[u8; 3]>; 4],
+        px: Option<u32>,
     },
     PlanetDisc {
         input: Input,
@@ -475,15 +476,17 @@ impl Job {
                 background,
                 icon,
                 colours,
+                px,
             } => Ok(Self::EmpireFlag {
                 background: Input::resolve(layout, &background_path(background))?,
                 icon: icon
                     .as_ref()
                     .map(|(category, file)| Input::resolve(layout, &emblem_path(category, file)))
                     .transpose()?,
-                mask: Input::resolve(layout, flag::EMPIRE_FLAG_MASK)?,
-                frame: Input::resolve(layout, flag::EMPIRE_FLAG_FRAME)?,
+                mask: Input::resolve(layout, flag::sprite(*px).mask)?,
+                frame: Input::resolve(layout, flag::sprite(*px).frame)?,
                 colours: flag::resolve_colours(colours, colour)?,
+                px: *px,
             }),
             TextureKey::Symbol { .. } => Ok(Self::White(Input::resolve(layout, &key.rel_path()?)?)),
             _ => Ok(Self::Whole(Input::resolve(layout, &key.rel_path()?)?)),
@@ -634,12 +637,14 @@ impl Job {
                 mask,
                 frame,
                 colours,
+                px,
             } => Ok(flag::compose_empire_flag(
                 &background.decode()?,
                 icon.as_ref().map(Input::decode).transpose()?.as_ref(),
                 &mask.decode()?,
                 &frame.decode()?,
                 colours,
+                *px,
             )),
             Self::PlanetDisc {
                 input,
@@ -752,6 +757,7 @@ mod tests {
                 mask: input(),
                 frame: input(),
                 colours: [None, None, None, None],
+                px: None,
             },
             Job::PlanetDisc {
                 input: input(),

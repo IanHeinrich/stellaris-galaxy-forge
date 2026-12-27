@@ -480,7 +480,7 @@ pub enum Command {
         install: InstallArg,
     },
     /// Decode a game texture by key (`star_class:g_star`, `flag:human/flag_human_9.dds`,
-    /// `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>`) to a PNG.
+    /// `empire_flag:<bg>:<category>/<file>:<c0>,<c1>,<c2>,<c3>[:px<pixels>]`) to a PNG.
     Texture {
         key: String,
         #[arg(short, long)]

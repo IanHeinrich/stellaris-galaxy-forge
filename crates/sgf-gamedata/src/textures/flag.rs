@@ -7,8 +7,68 @@ use image::{Rgba, RgbaImage};
 use super::TextureError;
 use super::lookups::ColourLookup;
 
-pub(super) const EMPIRE_FLAG_MASK: &str = "gfx/interface/flags/empire_flag_64_mask.dds";
-pub(super) const EMPIRE_FLAG_FRAME: &str = "gfx/interface/flags/empire_flag_64_frame.dds";
+/// A flag sprite of `interface/game_setup/customization.gfx`: its art, and where the background
+/// and the symbol go in it.
+pub(super) struct Sprite {
+    pub(super) mask: &'static str,
+    pub(super) frame: &'static str,
+    /// How wide the frame is, which the places are given in.
+    side: u32,
+    background: Square,
+    symbol: Square,
+}
+
+/// A square as far from the left as from the top.
+struct Square {
+    origin: u32,
+    size: u32,
+}
+
+impl Square {
+    /// This square in a sprite drawn `px` wide instead of `side`.
+    fn scaled(&self, px: u32, side: u32) -> Self {
+        let scale = |n: u32| (f64::from(n) * f64::from(px) / f64::from(side)).round() as u32;
+        Self {
+            origin: scale(self.origin),
+            size: scale(self.size).max(1),
+        }
+    }
+}
+
+/// The game's `GFX_empire_flag_64`.
+const SMALL: Sprite = Sprite {
+    mask: "gfx/interface/flags/empire_flag_64_mask.dds",
+    frame: "gfx/interface/flags/empire_flag_64_frame.dds",
+    side: 70,
+    background: Square {
+        origin: 5,
+        size: 60,
+    },
+    symbol: Square {
+        origin: 12,
+        size: 46,
+    },
+};
+
+/// The game's `GFX_empire_flag_200`.
+const LARGE: Sprite = Sprite {
+    mask: "gfx/interface/flags/empire_flag_200_mask.dds",
+    frame: "gfx/interface/flags/empire_flag_200_frame.dds",
+    side: 212,
+    background: Square {
+        origin: 13,
+        size: 186,
+    },
+    symbol: Square {
+        origin: 41,
+        size: 130,
+    },
+};
+
+/// The sprite a flag is composed from: the large one for a flag with a size of its own.
+pub(super) fn sprite(px: Option<u32>) -> &'static Sprite {
+    if px.is_some() { &LARGE } else { &SMALL }
+}
 
 /// `null` contributes nothing; `#rrggbb` is literal; anything else is looked up. A name the
 /// lookup lacks (a mod's `customcolor1951`, which the game decodes rather than defines) tints
@@ -39,28 +99,30 @@ fn parse_hex(hex: &str) -> Option<[u8; 3]> {
     Some([channel(0)?, channel(2)?, channel(4)?])
 }
 
-/// The game's `GFX_empire_flag_64` (`interface/game_setup/customization.gfx`):
-/// background at (5,5) 60×60, symbol at (12,12) 46×46, inside the 70×70 frame.
-const BG_ORIGIN: u32 = 5;
-const BG_SIZE: u32 = 60;
-const SYMBOL_ORIGIN: u32 = 12;
-const SYMBOL_SIZE: u32 = 46;
-
 /// `gfx/FX/flag_sprite.shader`: the background's R, G and B channels each
 /// weight one colour; the symbol is lerped in by its alpha, untinted; the
-/// mask's alpha cuts the shape; the frame is lerped on top by its alpha.
+/// mask's alpha cuts the shape; the frame is lerped on top by its alpha. The flag is as wide as
+/// `px`, or as `frame`.
 pub(super) fn compose_empire_flag(
     background: &RgbaImage,
     icon: Option<&RgbaImage>,
     mask: &RgbaImage,
     frame: &RgbaImage,
     colours: &[Option<[u8; 3]>; 4],
+    px: Option<u32>,
 ) -> RgbaImage {
-    let (width, height) = frame.dimensions();
-    let background = imageops::resize(background, BG_SIZE, BG_SIZE, FilterType::Triangle);
-    let icon =
-        icon.map(|icon| imageops::resize(icon, SYMBOL_SIZE, SYMBOL_SIZE, FilterType::Triangle));
-    let mask = imageops::resize(mask, width, height, FilterType::Triangle);
+    let sprite = sprite(px);
+    let (width, height) = px.map_or(frame.dimensions(), |px| (px, px));
+    let side = px.unwrap_or(sprite.side);
+    let bg_at = sprite.background.scaled(side, sprite.side);
+    let symbol_at = sprite.symbol.scaled(side, sprite.side);
+    let fit = |image: &RgbaImage, width, height| {
+        imageops::resize(image, width, height, FilterType::Triangle)
+    };
+    let background = fit(background, bg_at.size, bg_at.size);
+    let icon = icon.map(|icon| fit(icon, symbol_at.size, symbol_at.size));
+    let mask = fit(mask, width, height);
+    let frame = fit(frame, width, height);
     let tint: Vec<[f32; 3]> = colours
         .iter()
         .take(3)
@@ -69,8 +131,8 @@ pub(super) fn compose_empire_flag(
     RgbaImage::from_fn(width, height, |x, y| {
         let bg = clamped(
             &background,
-            x as i64 - BG_ORIGIN as i64,
-            y as i64 - BG_ORIGIN as i64,
+            i64::from(x) - i64::from(bg_at.origin),
+            i64::from(y) - i64::from(bg_at.origin),
         );
         let mut rgb = [0.0f32; 3];
         for (weight, colour) in bg.0.iter().zip(&tint) {
@@ -80,8 +142,10 @@ pub(super) fn compose_empire_flag(
         }
         if let (Some(icon), Some(sx), Some(sy)) = (
             &icon,
-            x.checked_sub(SYMBOL_ORIGIN).filter(|s| *s < SYMBOL_SIZE),
-            y.checked_sub(SYMBOL_ORIGIN).filter(|s| *s < SYMBOL_SIZE),
+            x.checked_sub(symbol_at.origin)
+                .filter(|s| *s < symbol_at.size),
+            y.checked_sub(symbol_at.origin)
+                .filter(|s| *s < symbol_at.size),
         ) {
             let symbol = icon.get_pixel(sx, sy).0;
             let a = unit(symbol[3]);
