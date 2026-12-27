@@ -9,23 +9,11 @@ import { WindowFoot } from "../../browseDialog/WindowFoot";
 import { BODY_SOURCES, type BodyRead } from "../../inspector/entity/bodies/bodySources";
 import { lookOf, useBodyOffers } from "../../inspector/entity/bodies/bodyOffers";
 import { useListed } from "../../inspector/entity/bodies/useListed";
+import { chosen } from "./draft";
 import { LookPanes } from "./LookPanes";
 import { LookResult } from "./LookResult";
 import { RaysNote } from "./RaysNote";
 import { StarPicture } from "./StarPicture";
-
-/** `draft` with `part` chosen, less what is as `current` has it. */
-function chosen(
-  draft: Partial<PlanetLook>,
-  part: Partial<PlanetLook>,
-  current: PlanetLook,
-): Partial<PlanetLook> {
-  const next = { ...draft, ...part };
-  for (const key of ["model", "landscape", "ring"] as const) {
-    if (next[key] === current[key]) delete next[key];
-  }
-  return next;
-}
 
 /**
  * The window on the planet of `read`, as it is now with what the player has chosen over it, so an

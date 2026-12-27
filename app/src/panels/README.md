@@ -90,8 +90,13 @@ moves cut planets, and so changes the system a planet page's System field shows.
 
 - A planet's or a star's look is another. Its Look row says what is set, and Edit look opens a builder window
   over the map, because a model and a landscape are chosen by eye. Save changes writes it as one edit.
+- So is an empire's name, flag and colours, from the button under the flag on its page.
 
-`overlays/builders/` holds that window. `LookPanes` (the model and landscape tiles, with the line that
+`overlays/builders/` holds both windows. What they share is `TilePane` (a search over a `TileList`),
+`Picture` (the large picture, which keeps the last one up until the next lands), `useRested` and
+`chosen`, which drops from a draft what is as it was.
+
+For a planet, `LookPanes` (the model and landscape tiles, with the line that
 only the look changes) and `LookResult` (the large pictures and the ring) take a `LookPlanet` and a
 `PlanetLook` and give back the part that was chosen. They send no edit, so a window for a planet that
 isn't there yet can show them too. `LookField` is the page's row, which opens `LookWindow` through
@@ -100,6 +105,11 @@ so an edit made meanwhile shows in it and Save changes doesn't take that edit ba
 the planet or the document goes. Its pictures come from `planetLook` in `map/system/look.ts`, the
 rule the system view draws by. A star has the same window. Its large picture is the system view's own,
 of that star alone (`StarPicture`), since its lights are drawn by the view and not baked.
+
+For an empire, `EmpireLookWindow` opens through `empireLookStore`. `lib/empires/empireLook.ts` says
+what a draft makes of the empire and which edit saves it. The borders beside the flag are the galaxy
+map's own layers over the made-up galaxy in `map/still/borderSample.ts`, so the window sets no
+border width, strength or colour of its own.
 
 ## Entity pages
 
