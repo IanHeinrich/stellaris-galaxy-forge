@@ -8,7 +8,7 @@ import { SEGMENT_CELL, type Segment } from "../geometry/segments";
 import { copies, COUNTERPART_REACH, images, type Symmetry } from "../geometry/symmetry";
 import { insideExtent } from "../guides";
 import type { ImageOfNew } from "../placement/ground";
-import { FollowGround, PlacementGround } from "../placement/ground";
+import { blockerWithin, FollowGround, PlacementGround } from "../placement/ground";
 import { LEAST_SPACING, MOST_SPACING, ON_TOP } from "../placement/limits";
 import { placedLanes, provisionalId, provisionalIndex } from "../placement/lanes";
 import { PointGrid } from "../placement/pointGrid";
@@ -507,20 +507,27 @@ interface LaneGround {
 interface RowStandIns {
   /** Whether row point `i` is among the base points; one dropped from them, as for crowding, is passed over. */
   laid(i: number): boolean;
-  /** The id standing for row point `i`: a new point, the system it was left out for, or null. */
-  standIn(i: number): number | null;
+  /** The id standing for row point `i` in `copy`: a new point, the system it was left out for, or null. */
+  standIn(i: number, copy: number): number | null;
 }
 
 /**
- * `wanted`, each with its images under symmetry. As with the paint brush, a lane goes in with
- * all its images or not at all: dropped when one would cross an existing lane or one taken
- * before it, join two systems already linked or kept apart, or is one `keep` refuses.
+ * The lanes `byCopy` asks for in each copy, each with its images under symmetry, as the paint
+ * brush lays them: each where it has a system at both ends, crosses no existing lane or one taken
+ * before it, joins no two systems already linked or kept apart, and is one `keep` takes.
  */
 function chainedLanes(
-  wanted: readonly Pair[],
+  [first, ...others]: ReadonlyArray<readonly Pair[]>,
   { at, ground, imageOfNew }: LaneGround,
   keep: (a: number, b: number) => boolean = () => true,
 ): Pair[] {
+  // An image's length is off its original's by rounding, which would put lanes of one length in
+  // another order, so a later copy asks only for the lanes that repeat none of the first's.
+  const repeated = new PairSet();
+  for (const pair of first) {
+    for (const [a, b] of ground.imagesOf(pair, imageOfNew)) repeated.add(a, b);
+  }
+  const wanted = [...first, ...others.flat().filter(([a, b]) => !repeated.has(a, b))];
   const samples: Pt[] = [];
   for (const [a, b] of wanted) {
     const p = at(a);
@@ -535,11 +542,16 @@ function chainedLanes(
   return ground.symmetricLanes(wanted, imageOfNew, at, existing, linkable);
 }
 
+/** An empty list of lanes for each copy the symmetry makes, the first copy's first. */
+function everyCopy({ ground }: LaneGround): Pair[][] {
+  return Array.from({ length: copies(ground.symmetry) }, () => []);
+}
+
 /**
  * Lanes joining each run's row points in order, round to its first when the run is closed and
  * the cap took all of it, passing over a point dropped from the base points. A run's `gaps`
- * openings take out the lanes across them, and every image of those, so symmetry's copies open
- * where the shape does. A point left out for a system has that system stand in for it.
+ * openings take out the lanes across them in every copy, so symmetry's copies open where the shape
+ * does. A point left out for a system has that system stand in for it, in each copy its own.
  */
 function followLanes(
   { runs, places, gaps }: Layout,
@@ -547,7 +559,7 @@ function followLanes(
   row: RowStandIns,
   lanes: LaneGround,
 ): Pair[] {
-  const wanted: Pair[] = [];
+  const wanted = everyCopy(lanes);
   const opened = new PairSet();
   for (const [r, run] of runs.entries()) {
     const place = places[r];
@@ -559,24 +571,30 @@ function followLanes(
     const whole = rowEnd >= run.start + run.count;
     if (run.closed && whole && kept.length >= 3) steps.push([kept[kept.length - 1], kept[0]]);
     for (const [i, j] of steps) {
-      const a = row.standIn(i);
-      const b = row.standIn(j);
-      if (a === null || b === null || a === b) continue;
-      if (crossesGapAt(laidAlong, gaps, at(i), at(j), "onward")) opened.add(a, b);
-      else wanted.push([a, b]);
+      const gap = crossesGapAt(laidAlong, gaps, at(i), at(j), "onward");
+      for (const [copy, own] of wanted.entries()) {
+        const a = row.standIn(i, copy);
+        const b = row.standIn(j, copy);
+        if (a === null || b === null || a === b) continue;
+        if (gap) opened.add(a, b);
+        else own.push([a, b]);
+      }
     }
   }
   return chainedLanes(wanted, lanes, (a, b) => !opened.has(a, b));
 }
 
-/** Lanes from the system at the centre to each row point its spokes name, laid as follow lanes are. */
+/** Lanes from the system at each copy's centre to each row point its spokes name, laid as follow lanes are. */
 function spokeLanes(hub: Hub, row: RowStandIns, lanes: LaneGround): Pair[] {
-  const centre = row.laid(hub.index) ? row.standIn(hub.index) : null;
-  if (centre === null) return [];
-  const wanted: Pair[] = [];
-  for (const i of hub.spokes) {
-    const end = row.laid(i) ? row.standIn(i) : null;
-    if (end !== null && end !== centre) wanted.push([centre, end]);
+  if (!row.laid(hub.index)) return [];
+  const wanted = everyCopy(lanes);
+  for (const [copy, own] of wanted.entries()) {
+    const centre = row.standIn(hub.index, copy);
+    if (centre === null) continue;
+    for (const i of hub.spokes) {
+      const end = row.laid(i) ? row.standIn(i, copy) : null;
+      if (end !== null && end !== centre) own.push([centre, end]);
+    }
   }
   return chainedLanes(wanted, lanes);
 }
@@ -595,8 +613,7 @@ function lanesAcross(points: readonly Pt[], ground: PlacementGround): Array<Segm
 /**
  * Lanes joining every piece of the new systems into one network, shortest first, crossing no
  * lane: a piece with a lane to an existing system already belongs to the galaxy's network. They
- * are laid as follow lanes are, so under symmetry a bridge goes in with all its images or not at
- * all, and a piece no bridge can reach that way stays apart.
+ * are laid as follow lanes are, so a piece whose bridge would cross its own image stays apart.
  */
 function bridgeLanes(
   points: readonly Pt[],
@@ -614,7 +631,7 @@ function bridgeLanes(
   const blocked = [...lanesAcross(points, lanes.ground), ...outward.map(segment)];
   const wanted = joinIslands(fresh, among, { blocked, joined });
   if (wanted.length === 0) return [];
-  return chainedLanes(wanted, { ...lanes, ground: around(laid.map(segment)) });
+  return chainedLanes([wanted], { ...lanes, ground: around(laid.map(segment)) });
 }
 
 /** How many of `points` sit closer than `LEAST_SPACING` to another of them or to an existing system. */
@@ -697,10 +714,7 @@ export function shapePlacement(
   const sym = placement.symmetry;
   const shown = layout(pending, sym, rules, spacing);
   const reach = Math.max(pending.skipNear ? shown.skip : 0, rules.minGap, clear);
-  const blockerOf = (p: Pt) => {
-    const near = reach > 0 ? placement.grid.nearestSystem(p.x, p.y, reach) : null;
-    return near && Math.hypot(near.x - p.x, near.y - p.y) < reach ? near : null;
-  };
+  const blockerOf = (p: Pt) => blockerWithin(placement.grid, p, reach);
   const inside = (p: Pt) => insideExtent(extent, p);
   const { base, ordinals, rowCount, rowEnd, crowded, capped } = basePoints(shown, sym, rules, {
     inside,
@@ -746,9 +760,10 @@ export function shapePlacement(
   for (let k = 0; k < rowCount; k++) baseOfRow.set(ordinals[k], k);
   const row: RowStandIns = {
     laid: (i) => baseOfRow.has(i),
-    standIn(i) {
+    standIn(i, copy) {
       const k = baseOfRow.get(i);
-      const fate = k === undefined ? null : fates[k];
+      const j = k === undefined ? null : all.imageOfNew(k, copy);
+      const fate = j === null ? null : fates[j];
       if (fate?.kind === "kept") return provisionalId(fate.index);
       return fate?.kind === "left" ? fate.blocker : null;
     },
