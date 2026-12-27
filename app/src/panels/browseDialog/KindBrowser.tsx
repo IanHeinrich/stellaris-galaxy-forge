@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { chipLine, type PickTarget } from "../../lib/details/picker";
+import { chipLine, type CommonChip, type PickTarget } from "../../lib/details/picker";
 import { wordingText } from "../../lib/i18n";
-import { useT } from "../../store/app/languageStore";
+import { useT, useTextMemo } from "../../store/app/languageStore";
 import { HoverCardBody } from "../inspector/HoverCard";
 import type { PickerKind } from "../inspector/entity/picker/EntityPicker";
 import { pickerCard } from "../inspector/entity/picker/pickerItem";
@@ -36,6 +36,9 @@ interface Cursor {
 const NONE_PICKED: ReadonlySet<string> = new Set();
 const NO_TITLE = (): string | null => null;
 
+/** The group of what is usual where the picker adds, left out where nothing is. */
+const USUAL: CommonChip = "Usual";
+
 const START: Cursor = { key: null, at: 0, button: 0 };
 
 /** `item` with `text` on each button an add turned off. */
@@ -68,7 +71,6 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
   const chip = usePicker((s) => s.chip);
   const added = usePicker((s) => s.added);
   const choices = usePicker((s) => s.choices);
-  const addsOnce = usePicker((s) => s.addsOnce);
   const readChoices = usePicker((s) => s.readChoices);
   const setQuery = usePicker((s) => s.setQuery);
   const setChip = usePicker((s) => s.setChip);
@@ -91,22 +93,26 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
     }
   }, [isOpen, done, target.key, onClose]);
 
-  const listed = new Map(
-    (sections ?? []).flatMap(({ title, rows }) =>
-      rows.map((row) => {
-        let item: PickerItem | undefined;
-        const listing = {
-          row,
-          title,
-          get item() {
-            return (item ??= kind.item(row));
-          },
-        };
-        return [kind.keyOf?.(row) ?? listing.item.key, listing] as const;
-      }),
-    ),
+  const listed = useTextMemo(
+    () =>
+      new Map(
+        (sections ?? []).flatMap(({ title, rows }) =>
+          rows.map((row) => {
+            let item: PickerItem | undefined;
+            const listing = {
+              row,
+              title,
+              get item() {
+                return (item ??= kind.item(row));
+              },
+            };
+            return [kind.keyOf?.(row) ?? listing.item.key, listing] as const;
+          }),
+        ),
+      ),
+    [kind, sections],
   );
-  const keys = [...listed.keys()];
+  const keys = useMemo(() => [...listed.keys()], [listed]);
   const lit =
     shownHighlight(keys, cursor.key, false) ?? keys[Math.min(cursor.at, keys.length - 1)] ?? null;
   const shown = lit === null ? undefined : listed.get(lit);
@@ -119,6 +125,15 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
   const off = pressed === undefined || pressed.disabled === true;
 
   const move = (key: string, by = 0) => setCursor({ key, at: keys.indexOf(key), button: by });
+  /** Goes to a row or a button as the player does, which leaves a question about another behind. */
+  const stand = (key: string, by = 0) => {
+    if (key !== lit || by !== button) takeBack?.();
+    move(key, by);
+  };
+  const restart = () => {
+    takeBack?.();
+    setCursor(START);
+  };
   const act = (key: string, by: number) => {
     const row = listed.get(key);
     const add = row?.item.buttons[by];
@@ -132,6 +147,27 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
     kind.onAdd(row.row, by);
     move(key, by);
   };
+
+  const latestAct = useRef(act);
+  useEffect(() => {
+    latestAct.current = act;
+  });
+  const several = mode.kind === "stay";
+  const renderRow = useTextMemo(
+    () => (key: string, active: boolean, at: number) => {
+      const { item } = listed.get(key)!;
+      return (
+        <PickerRowCells
+          item={picked.has(key) ? saidAdded(item, t("entity.picker.added")) : item}
+          cursor={active ? at : null}
+          buttons={several || item.buttons.length > 1 ? "pointer" : "none"}
+          onPart={(of) => setPart(of === null ? null : { row: key, key: of })}
+          onAdd={(by) => latestAct.current(key, by)}
+        />
+      );
+    },
+    [listed, picked, several, t],
+  );
 
   const all = "All" as C;
   const own = chips.some((each) => each.count !== undefined);
@@ -150,7 +186,8 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
         label: wordingText(each),
         count: each.count ?? counts?.get(each.chip) ?? null,
         heading,
-      }));
+      }))
+      .filter(({ id, count }) => id !== USUAL || count !== 0 || rows === null || chip === id);
   });
   const waits = choices.kind !== "ready" && (
     <ReadLine
@@ -171,7 +208,7 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
       query={query}
       onQuery={(text) => {
         setQuery(text);
-        setCursor(START);
+        restart();
       }}
       hint={controls || undefined}
       tree={
@@ -184,7 +221,7 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
               selected: chip === all ? null : chip,
               onSelect: (id) => {
                 setChip((id as C | null) ?? all);
-                setCursor(START);
+                restart();
               },
             }
       }
@@ -195,19 +232,8 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
         rowClassName: (key) => pickerRowClass(listed.get(key)!.item),
         heading: (key) => listed.get(key)!.title,
         none: t(words.noneMatch),
-        renderRow: (key, active) => {
-          const { item } = listed.get(key)!;
-          const several = mode.kind === "stay" || item.buttons.length > 1;
-          return (
-            <PickerRowCells
-              item={picked.has(key) ? saidAdded(item, t("entity.picker.added")) : item}
-              cursor={active ? button : null}
-              buttons={several ? "pointer" : "none"}
-              onPart={(at) => setPart(at === null ? null : { row: key, key: at })}
-              onAdd={(by) => act(key, by)}
-            />
-          );
-        },
+        renderRow,
+        button,
         after: (
           <>
             {waits}
@@ -229,16 +255,16 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
       unread={keys.length === 0 && waits}
       highlighted={lit}
       onHighlight={(key) => {
-        if (key !== null) move(key);
+        if (key !== null) stand(key);
       }}
-      onChoose={(_keepOpen, repeat) => {
-        if (lit !== null && !(repeat && (addsOnce || mode.kind !== "stay"))) act(lit, button);
+      onChoose={() => {
+        if (lit !== null) act(lit, button);
       }}
       onStep={
         kind.variants
           ? (by) => {
               const last = (shown?.item.buttons.length ?? 1) - 1;
-              if (lit !== null) move(lit, Math.max(0, Math.min(button + by, last)));
+              if (lit !== null) stand(lit, Math.max(0, Math.min(button + by, last)));
             }
           : kind.step && ((by) => shown !== undefined && kind.step?.(shown.row, by))
       }

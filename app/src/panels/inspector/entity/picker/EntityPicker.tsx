@@ -8,6 +8,7 @@ import type {
 import type { MessageKey } from "../../../../lib/i18n";
 import type { Read } from "../../../../lib/read";
 import { focusBack } from "../../../dialogs/focusBack";
+import { useFocusHandedOn } from "../../../useKeptFocus";
 import type { CardItem } from "../../HoverCard";
 import {
   PickerMenu,
@@ -146,13 +147,14 @@ export function EntityPicker<R, C extends string, T, G extends PickTarget = Pick
 }) {
   const { store } = kind;
   const open = store((s) => s.target?.key === target.key);
-  const button = useRef<HTMLButtonElement>(null);
+  // An add may take the button's place, as the one anomaly a planet holds does.
+  const [button, pressed] = useFocusHandedOn();
   const left = useRef(false);
   useEffect(() => {
     if (open || !left.current) return;
     left.current = false;
     if (document.activeElement === document.body) focusBack(button.current);
-  }, [open]);
+  }, [open, button]);
   if (open && kind.window === undefined) {
     const onLeave = () => {
       left.current = true;
@@ -164,7 +166,10 @@ export function EntityPicker<R, C extends string, T, G extends PickTarget = Pick
       <PickerOpener
         words={kind.words.opener}
         button={button}
-        onOpen={() => void store.getState().open(target)}
+        onOpen={() => {
+          if (kind.window !== undefined) pressed();
+          void store.getState().open(target);
+        }}
       />
       {open && <WindowTarget store={store} target={target} />}
     </>

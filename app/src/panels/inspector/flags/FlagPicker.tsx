@@ -29,7 +29,7 @@ import { useOpCheck } from "../../useOpCheck";
 import type { CardItem } from "../HoverCard";
 import type { PickerItem } from "../entity/picker/PickerMenu";
 import type { PickerKind, PickerRead } from "../entity/picker/EntityPicker";
-import { useTextMemo } from "../../../store/app/languageStore";
+import { useT, useTextMemo } from "../../../store/app/languageStore";
 import { FlagMap } from "./FlagMap";
 import { useSettled } from "./useSettled";
 import "./flags.css";
@@ -159,6 +159,11 @@ type FlagPickerKind = PickerKind<FlagPickRow, FlagChip, FlagRow, FlagPickTarget>
 export const FLAG_PICKER: FlagPickerKind = {
   store: useFlagPickerStore,
   window: "stay",
+  useTitle(target) {
+    const t = useT();
+    if (choosesOnly(target) || target.name === null) return null;
+    return t("flags.picker.title", { name: target.name });
+  },
   words: {
     name: "flags.picker.name",
     searchName: "flags.picker.search_name",
@@ -183,7 +188,9 @@ export const FLAG_PICKER: FlagPickerKind = {
   useMore: useGroupReads,
   useCard: useFlagCard,
   useRowControls: (row) => ({
-    underName: row?.systems ? <FlagMap name={row.name} count={row.systems} /> : null,
+    underName: row !== undefined && row.systems !== null && (
+      <FlagMap name={row.name} count={row.systems} />
+    ),
   }),
 };
 

@@ -129,7 +129,7 @@ describe("a planet's archaeological site", () => {
     const html = window();
     expect(html).toContain("<h1>Add an archaeological site to Planet</h1>");
     expect(html).toContain('aria-label="Search archaeological sites"');
-    expect(windowGroups(html)).toEqual(["All", "Found by surveys", "Event only"]);
+    expect(windowGroups(html)).toEqual(["All", "Found by surveys", "From events only"]);
     expect(windowList(html)).toBe("⚱ Repowered Complex From events only 1 stage, Difficulty 2");
     expect(html).toContain("A complex that has come back to life.");
 

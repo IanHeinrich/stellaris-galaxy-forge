@@ -120,6 +120,7 @@ export function FlagSpreadBlock({
     (): FlagTarget => ({
       key: `${kind}s:${held.map((each) => holderKey(each.holder)).join(",")}`,
       holders: held,
+      name: null,
       level,
       system,
       sends,

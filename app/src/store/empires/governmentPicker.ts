@@ -37,7 +37,7 @@ export function governmentPicker<C extends string, T, Row extends PickRow>(
   added: MessageKey,
 ): GovernmentPickerState<C, T, Row> {
   return {
-    ...pickerSlice<C, T, GovernmentTarget>(set, get, { registry, addsOnce: true }),
+    ...pickerSlice<C, T, GovernmentTarget>(set, get, { registry }),
 
     async add(row) {
       const target = get().target;

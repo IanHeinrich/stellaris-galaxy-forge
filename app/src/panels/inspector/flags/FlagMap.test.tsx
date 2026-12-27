@@ -99,13 +99,21 @@ it("marks every system that has the flag, once the player rests on it", async ()
   expect(map().given!.subject).toEqual(marked([SECOND]));
 });
 
-it("says in words that no system has the flag, with no map", async () => {
+it("says in words that no system has the flag, and hides the map until one has", async () => {
   const { map, light } = await opened("system");
   expect(map().html).toContain("On: 3 systems");
   light("unused");
   const { html, given } = map();
-  expect(given).toBeUndefined();
   expect(html).toContain("On: no system in this galaxy");
+  expect(html).toContain('<div class="flag-map-none">');
+  expect(given, "the same map, so the next is there at once").toBeDefined();
+  vi.advanceTimersByTime(150);
+  expect(map().given!.subject).toEqual(marked([]));
+
+  light("nest");
+  const next = map();
+  expect(next.html).not.toContain("flag-map-none");
+  expect(next.given!.subject, "an unmarked galaxy, not an empty box").toEqual(marked([]));
 });
 
 it("draws no map for a flag that goes on empires", async () => {

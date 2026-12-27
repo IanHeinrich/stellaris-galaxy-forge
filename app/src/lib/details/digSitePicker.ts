@@ -23,7 +23,7 @@ export type DigSiteChip = "All" | "Surveys" | "Events";
 export const DIG_SITE_CHIPS: readonly ChipItem<DigSiteChip>[] = [
   messageChip("All", "details.dig_site.chip_all"),
   messageChip("Surveys", "details.dig_site.chip_surveys"),
-  messageChip("Events", "details.dig_site.chip_events"),
+  messageChip("Events", "details.dig_site.event_only"),
 ];
 
 /** One site type the picker offers. */

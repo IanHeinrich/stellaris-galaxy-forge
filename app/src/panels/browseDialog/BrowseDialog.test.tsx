@@ -64,7 +64,7 @@ it("takes its list's keys with the focus on the window itself", () => {
   press("ArrowDown");
   expect(onHighlight.mock.calls).toEqual([["b"]]);
   press("Enter");
-  expect(onChoose.mock.calls).toEqual([[false, false]]);
+  expect(onChoose.mock.calls).toEqual([[false]]);
 });
 
 it("scrolls to the highlight as it moves, and not as the same rows or more are drawn", () => {
@@ -91,6 +91,36 @@ it("scrolls to the highlight as it moves, and not as the same rows or more are d
   highlighted = "b";
   host.render();
   expect(scrolled).toHaveBeenCalledTimes(1);
+});
+
+it("draws again only the rows the highlight leaves and reaches", () => {
+  const renderRow = (key: string) => key;
+  let highlighted = "a";
+  let button = 1;
+  const host = hookHost(() =>
+    ListBox({
+      label: "Stars",
+      idPrefix: "star-",
+      keys: ["a", "b", "c", "d"],
+      highlighted,
+      button,
+      renderRow,
+      onHighlight: () => undefined,
+      onChoose: () => undefined,
+    }),
+  );
+  const rows = () => {
+    const { children } = (host.render() as ReactElement<{ children: unknown[] }>).props;
+    return children[1] as ReactElement<Record<string, unknown>>[];
+  };
+  const before = rows();
+  highlighted = "c";
+  button = 0;
+  const after = rows();
+  const changed = after.filter(({ props }, i) =>
+    Object.keys(props).some((name) => !Object.is(props[name], before[i].props[name])),
+  );
+  expect(changed.map(({ key }) => key)).toEqual(["a", "c"]);
 });
 
 describe("a list of more rows than are drawn at first", () => {

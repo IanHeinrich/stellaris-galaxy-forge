@@ -10,6 +10,7 @@ import {
   type TraitPickRow,
 } from "../../../../lib/leaders/leaderTraits";
 import { leaderName } from "../../../../lib/names";
+import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useT, useTextMemo } from "../../../../store/app/languageStore";
 import { useTraitPickerStore, type TraitTarget } from "../../../../store/leaders/traitPickerStore";
@@ -52,6 +53,8 @@ export const TRAIT_WORDS: PickerWords = {
   },
 };
 
+const NO_DLCS: readonly string[] = [];
+
 const HELD: Readonly<Record<"this" | "higher", MessageKey>> = {
   this: "entity.trait_picker.has_it",
   higher: "entity.trait_picker.has_higher",
@@ -83,9 +86,11 @@ export const TRAIT_PICKER: PickerKind<TraitPickRow, TraitChip, LeaderTraitView, 
     const empire = useEmpireKind(country);
     const classes = useGameDataStore((s) => s.leaderClasses);
     const levels = useTraitPickerStore((s) => s.levels);
+    const dlcs = useFileSessionStore((s) => s.meta?.required_dlcs ?? NO_DLCS);
     return useTextMemo(
-      () => (choices === null ? null : traitPickRows(choices, leader, empire, classes, levels)),
-      [choices, leader, empire, classes, levels],
+      () =>
+        choices === null ? null : traitPickRows(choices, leader, empire, classes, levels, dlcs),
+      [choices, leader, empire, classes, levels, dlcs],
     );
   },
   sections: traitPickSections,

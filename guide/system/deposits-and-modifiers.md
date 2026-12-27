@@ -184,8 +184,8 @@ If a science ship is excavating it, the ship stops on the game's first
 day and waits in orbit.
 
 On a planet without a site, click Add archaeological site. Search by
-name or description, or pick Found by surveys or Event only. Select one
-and click Add site. A planet holds one site, so the window closes after
+name or description, or pick Found by surveys or From events only. Select
+one and click Add site. A planet holds one site, so the window closes after
 you add one. Sites that run a script when the game
 creates them, such as Ruined Station and The Library, aren't listed,
 because the game wouldn't run that script for an added site.

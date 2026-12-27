@@ -1,5 +1,6 @@
 import type { DepositChoice } from "../../../../../generated/DepositChoice";
 import {
+  addedName,
   amountText,
   amountTitle,
   depositCategory,
@@ -61,7 +62,10 @@ function usePendingConfirm() {
   return (
     <ConfirmLine
       className="dp-confirm"
-      warnings={pending.warnings}
+      warnings={[
+        t("entity.deposit_picker.ask", { name: addedName(pending.row, pending.amount) }),
+        ...pending.warnings,
+      ]}
       confirmLabel={t("entity.deposit_picker.add_anyway")}
       onConfirm={() => void store.confirm()}
       onCancel={() => store.cancel()}

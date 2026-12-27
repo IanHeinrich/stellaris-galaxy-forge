@@ -12,10 +12,10 @@ export interface BrowserKeys<K extends string> {
   highlighted: K | null;
   onHighlight(key: K): void;
   /**
-   * Enter picks the highlighted row, and Shift+Enter picks it and keeps the browser open; `repeat`
-   * for a held key's repeats.
+   * Enter picks the highlighted row, and Shift+Enter picks it and keeps the browser open. A held
+   * key picks once.
    */
-  onChoose(keepOpen: boolean, repeat: boolean): void;
+  onChoose(keepOpen: boolean): void;
   /** Left and Right step between the highlighted row's buttons, except in a search being typed. */
   onStep?(by: 1 | -1): void;
   /** Ctrl+D on the highlighted row, where the browser keeps pins. */
@@ -34,9 +34,9 @@ const isField = (target: EventTarget | null) =>
 
 /**
  * The keyboard of a browser dialog: the arrows, Home, End, PgUp and PgDn move the highlight, Enter
- * picks and Ctrl+D pins. The search field keeps Home and End, any other control the keys
- * `takesKey` gives it, save Enter in a field of one line, and a button outside the list and the
- * groups Enter.
+ * picks and Ctrl+D pins. Any control but the search keeps the keys `takesKey` gives it, save Enter
+ * in a field of one line, and a button outside the list and the groups keeps Enter. The repeats of
+ * an Enter held down press nothing, so it can't answer a question it opened.
  */
 export function useBrowserKeys<K extends string>({
   keys,
@@ -59,9 +59,13 @@ export function useBrowserKeys<K extends string>({
       return;
     }
     if (e.key === ENTER) {
+      if (e.repeat) {
+        e.preventDefault();
+        return;
+      }
       if (!fromSearch && pressesOnEnter(e.target)) return;
       e.preventDefault();
-      onChoose(e.shiftKey, e.repeat);
+      onChoose(e.shiftKey);
       return;
     }
     if (onStep !== undefined && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
@@ -70,7 +74,6 @@ export function useBrowserKeys<K extends string>({
       onStep(e.key === "ArrowLeft" ? -1 : 1);
       return;
     }
-    if (fromSearch && (e.key === "Home" || e.key === "End")) return;
     const at = highlighted === null ? -1 : keys.indexOf(highlighted);
     const to = listStep(e.key, at, keys.length, { page: PAGE });
     if (to === null) return;

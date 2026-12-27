@@ -50,7 +50,6 @@ export const useSystemModifierPickerStore = create<SystemModifierPickerState>((s
   ...pickerSlice<ModifierChip, ModifierChoice, SystemModifierTarget>(set, get, {
     keyOf: (target) => target.key,
     read: (target) => ipc.getSystemModifierChoices(shownOn(target)),
-    addsOnce: true,
   }),
 
   async add(row) {

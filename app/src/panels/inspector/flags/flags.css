@@ -53,3 +53,10 @@
   background: var(--star-ground);
   border-radius: 4px;
 }
+
+/* The map keeps its size in here, as it is drawn at that. */
+.flag-map-none {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}

@@ -6,12 +6,14 @@ vi.mock("react", async () => (await import("../../../../test/hookHost")).hostedR
 
 import type { LeaderTraitView } from "../../../../generated/LeaderTraitView";
 import { bindStores } from "../../../../store/bindStores";
+import { useFileSessionStore } from "../../../../store/fileSessionStore";
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useTraitPickerStore } from "../../../../store/leaders/traitPickerStore";
 import { resetStores } from "../../../../store/storeFixture";
 import {
   leaderTraitView as trait,
   leaderView,
+  saveMeta,
   speciesTraitView,
   speciesView,
 } from "../../../../test/builders";
@@ -59,14 +61,15 @@ function rows(...args: Parameters<typeof listed>) {
   );
 }
 
-/** What the details say of the row `label` of a commander's list. */
-function card(defs: readonly LeaderTraitView[], label: string) {
+/** What the details say of the row `label` of a commander's list, in a save that has `dlcs`. */
+function card(defs: readonly LeaderTraitView[], label: string, dlcs: readonly string[] = []) {
   const row = traitPickRows(
     defs,
     leaderView({ class: "commander", traits: [] }),
     null,
     new Map(),
     useTraitPickerStore.getState().levels,
+    dlcs,
   ).find((each) => each.label === label);
   return hookHost(() => usePickerDetail(TRAIT_PICKER, row)).render().card;
 }
@@ -122,6 +125,23 @@ it("says whose level a row under the leader's own class offers", () => {
   useTraitPickerStore.getState().setLevel(MANIACAL, `${MANIACAL}_3`);
   expect(card(MANIACS, "Maniacal III")).toMatchObject({ category: "Trait" });
   expect(forCommander()).toMatchObject({ label: "Maniacal III", tags: ["Levels 1 to 3"] });
+});
+
+it("warns of the DLC a trait needs only where the save lacks it, as a civic does", () => {
+  const defs = [trait("bold", "Bold", { dlcs: ["Galactic Paragons", "Overlord"] })];
+  const warned = (dlcs: string[]) => card(defs, "Bold", dlcs)?.warn;
+  expect(warned(["Galactic Paragons"])).toEqual(["The game offers it only with Overlord"]);
+  expect(warned([])).toEqual(["The game offers it only with Galactic Paragons and Overlord"]);
+  expect(warned(["Overlord", "Galactic Paragons"])).toEqual([]);
+
+  void useTraitPickerStore.getState().open({ key: "l", leader: leaderView({}), country: 0 });
+  useGameDataStore.setState({ leaderTraits: new Map(defs.map((view) => [view.key, view])) });
+  useFileSessionStore.setState({ meta: saveMeta({ required_dlcs: ["Overlord"] }) });
+  const target = { key: "l", leader: leaderView({}), country: 0 };
+  const listOf = () => hookHost(() => usePickerKind(TRAIT_PICKER, target)).render().rows;
+  expect(listOf()?.map(({ facts }) => facts)).toEqual([
+    ["The game offers it only with Galactic Paragons"],
+  ]);
 });
 
 it("says on a species trait's row which of the species' own it clashes with", () => {

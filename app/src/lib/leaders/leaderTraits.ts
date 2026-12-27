@@ -106,7 +106,7 @@ export interface TraitPickRow extends PickRow {
   otherClasses: string | null;
   /** Those classes, and the traits they have against it. */
   tags: string[];
-  /** What the card warns of: the level it replaces, every trait it excludes, and its DLC. */
+  /** What the card warns of: the level it replaces, every trait it excludes, and the DLC the save lacks. */
   facts: string[];
 }
 
@@ -124,7 +124,8 @@ function traitFamilies(defs: readonly LeaderTraitView[]): Map<string, LeaderTrai
 
 /**
  * Every trait as a row, by its lowest level's name. Each shows the level `picked` holds for its family, else the one
- * after those `leader` has or has in a trait that replaces them.
+ * after those `leader` has or has in a trait that replaces them. `dlcs` are the save's, by the names
+ * a trait gives those it needs.
  */
 export function traitPickRows(
   defs: readonly LeaderTraitView[],
@@ -132,6 +133,7 @@ export function traitPickRows(
   empire: EmpireKind | null,
   classes: ReadonlyMap<string, LeaderClassView>,
   picked: ReadonlyMap<string, string>,
+  dlcs: readonly string[],
 ): TraitPickRow[] {
   const views: TraitViews = new Map(defs.map((view) => [view.key, view]));
   const has = new Set(leader.traits);
@@ -165,12 +167,13 @@ export function traitPickRows(
       otherClasses ?? "",
       against.length === 0 ? "" : t("entity.trait_picker.excludes", { names: names(against) }),
     ];
+    const missing = view.dlcs.filter((dlc) => !dlcs.includes(dlc));
     const facts = [
       lower.length === 0 ? "" : t("entity.trait_picker.replaces", { names: names(lower) }),
       excluded.length === 0 ? "" : t("entity.trait_picker.excludes", { names: names(excluded) }),
-      view.dlcs.length === 0
+      missing.length === 0
         ? ""
-        : t("entity.trait_picker.needs_dlc", { dlc: listed(view.dlcs, "and") }),
+        : t("entity.trait_picker.needs_dlc", { dlc: listed(missing, "and") }),
     ];
     return {
       family,

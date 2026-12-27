@@ -53,7 +53,6 @@ function traitPicker<C extends string, V extends { key: string }, G extends Pick
   return create<TraitPickerState<C, V, G>>((set, get) => {
     const slice = pickerSlice<C, V, G>(set, get, {
       registry: source.registry,
-      addsOnce: true,
     });
     return {
       ...slice,

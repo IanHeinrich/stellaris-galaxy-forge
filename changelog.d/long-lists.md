@@ -27,3 +27,5 @@
 - Choose a flag lists every flag as you scroll. It used to stop at 200.
 - Add modifier starts at Permanent each time you open it. It used to keep the
   number of days from the last planet.
+- Holding Enter in one of these lists adds one thing. It used to keep adding,
+  and to answer the question about a warning by itself.

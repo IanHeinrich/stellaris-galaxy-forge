@@ -63,6 +63,26 @@ describe("a Flags block", () => {
     expect(html).toContain("Add flag…");
   });
 
+  it("names the empire the window adds to, and only what it does for the galaxy's own", () => {
+    const title = () => /<h1>([^<]*)<\/h1>/.exec(renderToStaticMarkup(<PickerWindows />))?.[1];
+    const open = () =>
+      (lastDrawn(({ type }) => type === PickerOpener, "the opener").onOpen as () => void)();
+    renderToStaticMarkup(
+      <FlagsBlock
+        holder={{ kind: "country", country: 0 }}
+        name="Ti Zru Conservers"
+        flags={FLAGS}
+        system={null}
+      />,
+    );
+    open();
+    expect(title()).toBe("Add a flag to Ti Zru Conservers");
+    useFlagPickerStore.getState().close();
+    renderToStaticMarkup(<FlagsBlock holder={{ kind: "galaxy" }} flags={FLAGS} system={null} />);
+    open();
+    expect(title()).toBe("Add a flag");
+  });
+
   it.each([
     ["is being read", WAITING, "Reading the flags…"],
     ["couldn't be read", failed("busy"), "Couldn&#x27;t read this list: busy"],

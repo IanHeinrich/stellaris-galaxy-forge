@@ -279,6 +279,10 @@
   max-height: min(200px, 26vh);
 }
 
+.browse-card-art > .swatch {
+  display: block;
+}
+
 .browse-card .browse-card-art .gi {
   width: auto;
   height: auto;

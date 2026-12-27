@@ -9,7 +9,10 @@ import { useSettled } from "./useSettled";
 /** How long the player rests on a flag before the galaxy is drawn for it. */
 const DRAW_DELAY_MS = 150;
 
-/** The open galaxy with the `count` systems that have flag `name` marked. */
+/**
+ * The open galaxy with the `count` systems that have flag `name` marked. With none it is out of
+ * sight but still drawn, so that the next flag's shows at once.
+ */
 export function FlagMap({ name, count }: { name: string; count: number }) {
   const t = useT();
   const systems = useGalaxyStore((s) => s.systems);
@@ -24,11 +27,13 @@ export function FlagMap({ name, count }: { name: string; count: number }) {
     };
   }, [systems, settled]);
   return (
-    <StillCanvas
-      subject={galaxy}
-      mount={flaggedGalaxy}
-      className="flag-map"
-      label={t("flags.picker.map_picture", { n: count })}
-    />
+    <div className={count === 0 ? "flag-map-none" : undefined}>
+      <StillCanvas
+        subject={galaxy}
+        mount={flaggedGalaxy}
+        className="flag-map"
+        label={t("flags.picker.map_picture", { n: count })}
+      />
+    </div>
   );
 }

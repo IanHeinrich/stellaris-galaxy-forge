@@ -199,7 +199,6 @@ export function PickerMenu<R, C extends string, T, G extends PickTarget>({
   const added = usePicker((s) => s.added);
   const choices = usePicker((s) => s.choices);
   const readChoices = usePicker((s) => s.readChoices);
-  const addsOnce = usePicker((s) => s.addsOnce);
   const setQuery = usePicker((s) => s.setQuery);
   const setChip = usePicker((s) => s.setChip);
   const close = usePicker((s) => s.close);
@@ -250,7 +249,7 @@ export function PickerMenu<R, C extends string, T, G extends PickTarget>({
     else if (e.key === "ArrowRight" && stepping) step(1);
     else if (e.key === "ArrowLeft" && stepping) step(-1);
     else if (e.key === ENTER && inSearch && row !== undefined) {
-      if (!e.repeat || !addsOnce) onAdd(row, cursor.button);
+      if (!e.repeat) onAdd(row, cursor.button);
     } else {
       const typed = e.key.length === 1 && !e.ctrlKey && !e.metaKey;
       const inField = e.target instanceof HTMLInputElement;

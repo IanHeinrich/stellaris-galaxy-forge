@@ -53,6 +53,13 @@ beforeEach(async () => {
   vi.useFakeTimers();
   vi.clearAllMocks();
   resetStores();
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe = () => undefined;
+      disconnect = () => undefined;
+    },
+  );
   asked.length = 0;
   unmade.clear();
   baking.clear();

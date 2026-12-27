@@ -61,7 +61,6 @@
   "details.modifier.added_for": "Added {name} for {days}",
   "details.dig_site.chip_all": "All",
   "details.dig_site.chip_surveys": "Found by surveys",
-  "details.dig_site.chip_events": "Event only",
   "details.dig_site.event_only": "From events only",
   "details.dig_site.difficulty": "Difficulty {difficulty}",
   "details.dig_site.finished": "Finished",

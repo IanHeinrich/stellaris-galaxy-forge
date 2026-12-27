@@ -76,6 +76,24 @@ describe("the deposit picker", () => {
     });
   });
 
+  it("counts a deposit added more than once in a run, and names it once", async () => {
+    const store = useDepositPickerStore.getState();
+    store.open(pickerTarget(PAGE));
+    mockedIpc.applyOp.mockResolvedValue(editResult());
+    const [row] = depositRows(CHOICES, new Map());
+    const said = [];
+    for (const at of [1, 1, 0, 1]) {
+      await store.add(row, row.amounts[at]);
+      said.push(useDepositPickerStore.getState().added);
+    }
+    expect(said).toEqual([
+      "Added +3 d_energy_1",
+      "Added 2: +3 d_energy_1 ×2",
+      "Added 3: +3 d_energy_1 ×2, +1 d_energy_1",
+      "Added 4: +3 d_energy_1 ×3, +1 d_energy_1",
+    ]);
+  });
+
   it("stays open with its search after an add, and says what it added", async () => {
     const store = useDepositPickerStore.getState();
     store.open(pickerTarget(PAGE));

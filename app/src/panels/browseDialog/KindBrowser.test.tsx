@@ -16,6 +16,7 @@ import { addButton } from "../inspector/entity/picker/pickerItem";
 import { t } from "../../lib/i18n";
 import { bindStores } from "../../store/bindStores";
 import { useAnomalyPickerStore } from "../../store/bodies/anomalyPickerStore";
+import { useDepositPickerStore } from "../../store/bodies/depositPickerStore";
 import { useModifierPickerStore } from "../../store/bodies/modifierPickerStore";
 import { usePlanetDataStore } from "../../store/bodies/planetDataStore";
 import { depositTypeView, modifierChoice } from "../../store/fixtures/planet";
@@ -110,9 +111,13 @@ const list = () =>
     "the window",
   ) as unknown as BrowseDialogProps<string>;
 const details = () => html(<>{list().detail}</>);
-const press = (key: string, repeat = false, target: object = {}) =>
-  drawnBrowseKeys()({ key, repeat, preventDefault: () => undefined, target });
-/** Presses Escape in the window drawn last. */
+/** Presses `key` in the window drawn last; says whether it kept the key from what has the focus. */
+function press(key: string, repeat = false, target: object = {}): boolean {
+  const preventDefault = vi.fn();
+  drawnBrowseKeys()({ key, repeat, preventDefault, target });
+  return preventDefault.mock.calls.length > 0;
+}
+/** Presses Escape in the window drawn last; says whether the search was kept from clearing itself. */
 function escape() {
   const props = lastDrawn(({ type }) => type === Dialog, "the dialog");
   hookHost(() =>
@@ -122,14 +127,18 @@ function escape() {
     }),
   ).render();
   const window = lastDrawn(({ props }) => props.role === "dialog", "the window");
+  const preventDefault = vi.fn();
   (window as unknown as { onKeyDown(e: unknown): void }).onKeyDown({
     key: "Escape",
     stopPropagation: () => undefined,
+    preventDefault,
   });
+  return preventDefault.mock.calls.length > 0;
 }
 const html = (of: ReactElement) => drawnBy(() => renderToStaticMarkup(of));
 
 beforeEach(() => {
+  vi.clearAllMocks();
   resetStores();
   vi.stubGlobal("HTMLElement", class {});
   vi.stubGlobal("document", { activeElement: null, addEventListener: () => undefined });
@@ -191,6 +200,46 @@ describe("a picker's kind in the browser", () => {
     expect(item.mock.calls.length).toBeLessThan(10);
   });
 
+  it("keeps the rows as they are while the highlight moves", async () => {
+    const { target } = body();
+    const { draw } = await opened(MODIFIER_PICKER, target, { kind: "stay" });
+    const { renderRow } = list().rows;
+    press("ArrowDown");
+    draw();
+    expect(list().highlighted).toBe("mineral_poor");
+    expect(list().rows.renderRow).toBe(renderRow);
+    list().onQuery("lush");
+    draw();
+    expect(list().rows.renderRow).not.toBe(renderRow);
+  });
+
+  it("goes to the ends by Home and End in the search, whatever is typed there", async () => {
+    const { target } = body();
+    const { draw } = await opened(MODIFIER_PICKER, target, { kind: "stay" });
+    list().onQuery("l");
+    draw();
+    const search = lastDrawn(({ props }) => props.type === "search", "the search");
+    const field = { tagName: "INPUT", value: "l" };
+    (search.ref as { current: unknown }).current = field;
+    press("End", false, field);
+    draw();
+    expect(list().highlighted).toBe("mineral_poor");
+    press("Home", false, field);
+    draw();
+    expect(list().highlighted).toBe("lush");
+  });
+
+  it("leaves out the usual group where nothing is usual", async () => {
+    mockedIpc.getAnomalyChoices.mockResolvedValue([ANOMALIES[1]]);
+    const { target } = body();
+    await opened(ANOMALY_PICKER, target, { kind: "one" });
+    expect(list().tree?.groups.map(({ id, count }) => [id, count])).toEqual([
+      ["Low", 0],
+      ["Middle", 0],
+      ["High", 1],
+    ]);
+  });
+
   it("adds and stays open until Done", async () => {
     const { target, addModifier } = body();
     const { draw, onClose } = await opened(MODIFIER_PICKER, target, { kind: "stay" });
@@ -220,16 +269,20 @@ describe("a picker's kind in the browser", () => {
     const kind: typeof MODIFIER_PICKER = {
       ...MODIFIER_PICKER,
       useRowControls: undefined,
-      item: (row) => {
+      useRows: (choices, target) => {
         const added = addModifier.mock.calls.length > 0;
-        const held = added || row.label !== "Lush" ? "This planet already has it" : null;
+        const rows = MODIFIER_PICKER.useRows(choices, target);
+        return rows?.map((row) => ({ ...row, held: added || row.label !== "Lush" })) ?? null;
+      },
+      item: (row) => {
+        const held = row.held ? "This planet already has it" : null;
         return { ...MODIFIER_PICKER.item(row), buttons: [addButton(row.label, { held })] };
       },
     };
     const { draw } = await opened(kind, target, { kind: "stay" });
     const texts = () => {
       const { keys, rows } = list();
-      const drawn = keys.map((key) => html(<>{rows.renderRow(key, false)}</>));
+      const drawn = keys.map((key) => html(<>{rows.renderRow(key, false, 0)}</>));
       return drawn.map((row) => /<button[^>]*>([^<]*)</.exec(row)?.[1]);
     };
     expect(texts()).toEqual(["Add", "Has it"]);
@@ -278,9 +331,19 @@ describe("a picker's kind in the browser", () => {
       press("Enter", false, field);
       const { detail, rows } = list();
       expect(html(<>{detail}</>).split(wrong), text).toHaveLength(2);
-      expect(html(<>{rows.renderRow("lush", true)}</>)).toContain(`title="${wrong}"`);
+      expect(html(<>{rows.renderRow("lush", true, 0)}</>)).toContain(`title="${wrong}"`);
       draw();
     }
+    type("2147483648");
+    press("Enter", false, field);
+    expect(details()).not.toContain(wrong);
+    draw();
+    expect(details().split("Enter 2147483647 days or fewer")).toHaveLength(2);
+    draw();
+    expect(html(<>{list().rows.renderRow("lush", true, 0)}</>)).toContain(
+      'title="Enter 2147483647 days or fewer"',
+    );
+    draw();
     await useModifierPickerStore.getState().add(modifierPickRows(MODIFIERS, [], null, () => "")[0]);
     expect(addModifier).not.toHaveBeenCalled();
     type("90");
@@ -289,36 +352,106 @@ describe("a picker's kind in the browser", () => {
     expect(addModifier.mock.calls).toEqual([[MODIFIERS[0], 90]]);
   });
 
-  it("takes back a warning by Escape, and closes by the next", async () => {
-    const { target } = body();
-    mockedIpc.getDepositChoices.mockResolvedValue([
-      {
-        key: "d_energy_1",
-        family: "d_energy_1",
-        amount: null,
-        category: "Energy",
-        usual: true,
-        description: null,
-        event_only: false,
-      },
-    ]);
-    const addWarnings = () => ["The game will remove another"];
-    const { draw, onClose } = await opened(
-      DEPOSIT_PICKER,
-      { ...target, addWarnings },
-      { kind: "stay" },
-    );
-    press("Enter");
-    draw();
-    expect(html(<>{list().foot}</>)).toContain("The game will remove another");
-    draw();
-    escape();
-    draw();
-    expect(html(<>{list().foot}</>)).not.toContain("The game will remove another");
-    expect(onClose).not.toHaveBeenCalled();
-    draw();
-    escape();
-    expect(onClose).toHaveBeenCalledTimes(1);
+  describe("a deposit with a warning", () => {
+    const deposit = (key: string): DepositChoice => ({
+      key,
+      family: key,
+      amount: null,
+      category: "Energy",
+      usual: true,
+      description: null,
+      event_only: false,
+    });
+    const addDeposit = vi.fn<PickerTarget["edits"]["addDeposit"]>(async () => true);
+    const foot = () => html(<>{list().foot}</>);
+    const WARNING = "The game will remove another";
+
+    /** The deposits' window with its first deposit asking whether to add it anyway. */
+    async function asked() {
+      mockedIpc.getDepositChoices.mockResolvedValue(["d_a", "d_b"].map(deposit));
+      usePlanetDataStore.setState({
+        depositTypes: new Map(
+          ["d_a", "d_b"].map((key) => [
+            key,
+            depositTypeView(key, { name: `Named ${key}`, yields: [] }),
+          ]),
+        ),
+      });
+      const { target } = body();
+      const window = await opened(
+        DEPOSIT_PICKER,
+        {
+          ...target,
+          edits: { ...target.edits, addDeposit },
+          addWarnings: (key: string) => (key === "d_a" ? [WARNING] : []),
+        },
+        { kind: "stay" },
+      );
+      press("Enter");
+      window.draw();
+      expect(foot()).toContain(WARNING);
+      window.draw();
+      return window;
+    }
+
+    it("isn't added by the Enter that asked, however long it is held", async () => {
+      const { draw } = await asked();
+      expect(press("Enter", true)).toBe(true);
+      const answer = {
+        closest: (of: string) => (of === "button" ? { closest: () => null } : null),
+      };
+      expect(press("Enter", true, answer), "with the focus on Add anyway").toBe(true);
+      draw();
+      expect(foot()).toContain(WARNING);
+      expect(addDeposit).not.toHaveBeenCalled();
+      draw();
+      expect(press("Enter", false, answer), "a press of its own is the button's").toBe(false);
+    });
+
+    it("is added once by an Enter held on a deposit without one", async () => {
+      const { draw } = await asked();
+      press("ArrowDown");
+      draw();
+      for (const repeat of [false, true, true]) press("Enter", repeat);
+      await until(() => expect(useDepositPickerStore.getState().added).not.toBeNull());
+      expect(addDeposit.mock.calls).toEqual([["d_b"]]);
+    });
+
+    it("names what it is about", async () => {
+      await asked();
+      expect(foot()).toContain("Add Named d_a?");
+    });
+
+    it("is taken back by Escape, which leaves the search alone, and the next closes", async () => {
+      const { draw, onClose } = await asked();
+      expect(escape()).toBe(true);
+      draw();
+      expect(foot()).not.toContain(WARNING);
+      expect(onClose).not.toHaveBeenCalled();
+      draw();
+      escape();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ["another row is lit", () => press("ArrowDown")],
+      ["another row is pressed", () => list().onHighlight("d_b")],
+      ["the search changes", () => list().onQuery("named")],
+      ["another group is picked", () => list().tree?.onSelect("Energy")],
+    ])("is taken back once %s", async (_, move) => {
+      const { draw } = await asked();
+      move();
+      draw();
+      expect(foot()).not.toContain(WARNING);
+      expect(addDeposit).not.toHaveBeenCalled();
+    });
+
+    it("stays as its own row is pressed again", async () => {
+      const { draw } = await asked();
+      list().onHighlight("d_a");
+      draw();
+      expect(foot()).toContain(WARNING);
+    });
   });
 
   it("picks one, and closes once it is there", async () => {
@@ -365,7 +498,7 @@ describe("a picker's kind in the browser", () => {
     };
     await opened(kind, target, { kind: "stay" });
     press("Enter");
-    list().onChoose(false, false);
+    list().onChoose(false);
     expect(addAnomaly).not.toHaveBeenCalled();
   });
 
@@ -389,6 +522,7 @@ describe("a picker's kind in the browser", () => {
     const target: FlagPickTarget = {
       key: "system:3",
       holders: [{ holder: { kind: "system", system: 3 }, names: [] }],
+      name: null,
       level: "system",
       system: 3,
       sends: null,
@@ -427,12 +561,8 @@ describe("a picker's kind in the browser", () => {
     const kind: typeof ANOMALY_PICKER = {
       ...ANOMALY_PICKER,
       useControls: () => false,
-      sections: (rows, chip, query) =>
-        ANOMALY_PICKER.sections(
-          rows.filter(({ key }) => !gone.has(key)),
-          chip,
-          query,
-        ),
+      useRows: (choices, target) =>
+        ANOMALY_PICKER.useRows(choices, target)?.filter(({ key }) => !gone.has(key)) ?? null,
     };
     const { draw } = await opened(kind, target, { kind: "stay" });
     expect(list().hint, "a kind without controls just now has no line for them").toBeUndefined();

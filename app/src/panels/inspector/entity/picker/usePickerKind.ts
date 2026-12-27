@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { nameFirst, type PickTarget } from "../../../../lib/details/picker";
 import { valueOf } from "../../../../lib/read";
+import { useTextMemo } from "../../../../store/app/languageStore";
 import type { CardItem } from "../../HoverCard";
 import type { PickerKind, PickerRead, RowControls } from "./EntityPicker";
 
@@ -35,11 +36,16 @@ export function usePickerKind<R, C extends string, T, G extends PickTarget>(
   const given = kind.chips;
   const useChips = typeof given === "function" ? given : () => given;
   const chips = useChips(rows ?? NO_ROWS);
-  const names = (row: R) => kind.names?.(row) ?? [kind.item(row).label];
+  // An arrow key in a window draws it anew, and its rows go by whether these are the same.
+  const sections = useTextMemo(() => {
+    if (rows === null) return null;
+    const names = (row: R) => kind.names?.(row) ?? [kind.item(row).label];
+    return nameFirst(kind.sections(rows, chip, query), query, names);
+  }, [kind, rows, chip, query]);
   return {
     rows,
     chips,
-    sections: rows === null ? null : nameFirst(kind.sections(rows, chip, query), query, names),
+    sections,
     controls,
     notice,
     takeBack,

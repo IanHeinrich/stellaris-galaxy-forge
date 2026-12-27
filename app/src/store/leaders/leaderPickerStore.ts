@@ -67,7 +67,6 @@ export const useLeaderPickerStore = create<LeaderPickerState>((set, get) => {
   const slice = pickerSlice<string, LeaderView, LeaderTarget>(set, get, {
     keyOf: ({ country, edits }) => `${country}|${edits}`,
     read: async ({ country }) => (await ipc.getLeaderCandidates(country)).leaders,
-    addsOnce: true,
   });
 
   const paragons = heldRead(

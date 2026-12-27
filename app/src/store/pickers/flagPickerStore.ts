@@ -36,6 +36,8 @@ import { pickerSlice, stillOn, type PickerState } from "./pickerSlice";
 /** What the flag picker adds to: one holder, or several of one kind, each that lacks the flag. */
 export interface FlagTarget extends PickTarget {
   holders: readonly HeldFlags[];
+  /** What the one holder is called; `null` for several and for the galaxy. */
+  name: string | null;
   level: FlagLevel;
   /** The system whose details a check of an add is staled by; `null` for none. */
   system: number | null;
@@ -135,7 +137,6 @@ export const useFlagPickerStore = create<FlagPickerState>((set, get) => {
   const slice = pickerSlice<FlagChip, FlagRow, FlagPickTarget>(set, get, {
     keyOf: (target) => `${target.level}|${get().chip}|${get().query.trim()}`,
     read: (target) => readRows(target.level, get().chip, get().query.trim()),
-    addsOnce: true,
   });
   const versioned = (level: FlagLevel) => `${useGameDataStore.getState().version}|${level}`;
   const groupings = heldRead(

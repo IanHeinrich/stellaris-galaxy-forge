@@ -1,10 +1,12 @@
 import { useMemo } from "react";
 import type { ModifierChoice } from "../../../../../generated/ModifierChoice";
 import {
+  daysFaultText,
   MODIFIER_CHIPS,
   modifierPickRows,
   modifierSections,
   systemModifierChips,
+  type DaysFault,
   type ModifierChip,
   type ModifierPickRow,
 } from "../../../../../lib/details/modifierPicker";
@@ -25,16 +27,15 @@ import { useT, useTextMemo } from "../../../../../store/app/languageStore";
 
 /** A modifier a planet's picker offers. */
 interface BodyModifierPickRow extends ModifierPickRow {
-  /** It can't be added yet, as the days it is to last are wrong. */
-  waits?: boolean;
+  /** What is wrong with the days it is to last, until when it can't be added. */
+  waits?: DaysFault;
 }
 
 /** A row's Add button, for one planet or for several, which says how many it reaches. */
 function modifierButton(row: BodyModifierPickRow): PickerButton {
   const button = heldOrAdd(row);
-  if (row.held || !row.waits) return button;
-  const title = t("entity.modifier_duration.wrong_days");
-  return { ...button, title, disabled: true, saidByField: true };
+  if (row.held || row.waits === undefined) return button;
+  return { ...button, title: daysFaultText(row.waits), disabled: true, saidByField: true };
 }
 
 function heldOrAdd(row: ModifierPickRow): PickerButton {
@@ -82,7 +83,7 @@ function useModifierRows(
     target.planetClass === null
       ? null
       : (planetClasses.get(target.planetClass)?.terraform_candidate ?? null);
-  const waits = useModifierPickerStore((s) => s.days === "wrong");
+  const waits = useModifierPickerStore((s) => (typeof s.days === "string" ? s.days : undefined));
   const rows = useTextMemo(
     () =>
       choices === null

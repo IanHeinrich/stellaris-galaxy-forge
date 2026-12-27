@@ -24,6 +24,7 @@ bindStores();
 const TARGET: FlagPickTarget = {
   key: "system:3",
   holders: [{ holder: { kind: "system", system: 3 }, names: [] }],
+  name: null,
   level: "system",
   system: 3,
   sends: null,

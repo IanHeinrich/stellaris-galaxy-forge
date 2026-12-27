@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { focusBack, openerNow } from "./dialogs/focusBack";
+import { around } from "./focusLeft";
 import { dropHeldKey, ENTER, ESCAPE } from "./keys";
 import { useKeptFocus } from "./useKeptFocus";
 
@@ -58,18 +59,23 @@ export function Dialog({
   const onFocus = useKeptFocus(ref);
 
   // Read as it first renders: a field that takes focus itself has it by the time an effect runs.
-  const [previous] = useState(openerNow);
+  const [opener] = useState(() => {
+    const el = openerNow();
+    return { el, places: el === null ? [] : around(el) };
+  });
 
   useEffect(() => {
     if (ref.current && !ref.current.contains(document.activeElement)) ref.current.focus();
     // The key that opened it may still be down.
     dropHeldKey();
-    return () => focusBack(previous);
-  }, [previous]);
+    return () => focusBack(opener.el, opener.places);
+  }, [opener]);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === ESCAPE) {
       e.stopPropagation();
+      // A search field would clear itself too.
+      e.preventDefault();
       onEscape();
       return;
     }

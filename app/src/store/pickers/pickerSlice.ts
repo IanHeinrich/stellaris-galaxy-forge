@@ -20,8 +20,6 @@ export interface PickerState<C extends string, T, G extends PickTarget = PickerT
   added: string | null;
   /** What the picker offers its target. While the same one's is read again, the last list stays. */
   choices: Read<T[]>;
-  /** A row is added once, so a held Enter adds one and stops. */
-  addsOnce: boolean;
   setQuery(query: string): void;
   setChip(chip: C): void;
   /**
@@ -33,7 +31,7 @@ export interface PickerState<C extends string, T, G extends PickTarget = PickerT
   readChoices(): Promise<void>;
   /**
    * Says what was added, until another edit, undo or redo. Adds one after another are said as one
-   * line of their names.
+   * line of their names, each with how often it was added.
    */
   say(added: string, name: string): void;
   close(): void;
@@ -51,8 +49,6 @@ export interface ChoicesSource<T, G extends PickTarget = PickerTarget> {
   /** What the list depends on in a target, besides the game data. */
   keyOf(target: G): string;
   read(target: G): Promise<T[]>;
-  /** See `PickerState.addsOnce`; false when left out. */
-  addsOnce?: boolean;
 }
 
 /** A registry the game data store has read already, as it holds it. */
@@ -61,8 +57,6 @@ type HeldRegistry<T> = ReadonlyMap<string, T> | readonly T[];
 /** A picker's list that is all of one registry read with the game data. */
 export interface RegistrySource<T> {
   registry(data: GameDataState): HeldRegistry<T>;
-  /** See `PickerState.addsOnce`; false when left out. */
-  addsOnce?: boolean;
 }
 
 /** What `registry` holds as a picker's list, which changes when a registry read again lands. */
@@ -98,6 +92,16 @@ interface Run {
 }
 const NO_RUN: Run = { names: [], edits: -1 };
 
+/** `names` for the line a run says, each once: "Hot Springs ×2, Rich Mountains". */
+function countedNames(names: readonly string[]): string {
+  const times = new Map<string, number>();
+  for (const name of names) times.set(name, (times.get(name) ?? 0) + 1);
+  const each = [...times].map(([name, count]) =>
+    count === 1 ? name : t("entity.picker.added_times", { name, count: String(count) }),
+  );
+  return listed(each, "comma");
+}
+
 /** The closed state and the actions every picker's store shares; each store adds its `add`. */
 export function pickerSlice<C extends string, T, G extends PickTarget = PickerTarget>(
   set: (partial: Partial<PickerState<C, T, G>>) => void,
@@ -118,7 +122,6 @@ export function pickerSlice<C extends string, T, G extends PickTarget = PickerTa
   return {
     ...closed,
     choices: WAITING,
-    addsOnce: source.addsOnce === true,
     setQuery: (query) => set({ query }),
     setChip: (chip) => set({ chip }),
 
@@ -146,7 +149,7 @@ export function pickerSlice<C extends string, T, G extends PickTarget = PickerTa
           ? line
           : t("entity.picker.added_run", {
               count: String(names.length),
-              names: listed(names, "comma"),
+              names: countedNames(names),
             });
       set({ added });
       const stop = useOpCheckStore.subscribe((now) => {

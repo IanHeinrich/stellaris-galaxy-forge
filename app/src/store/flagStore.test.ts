@@ -200,6 +200,7 @@ describe("the Add flag picker", () => {
   const target = {
     key: "country:0",
     holders: [{ holder, names: [] }],
+    name: null,
     level: "country" as const,
     system: null,
     sends: null,
@@ -255,6 +256,7 @@ describe("the Add flag picker", () => {
         holder: { kind: "body" as const, body },
         names: body === 13 ? ["sgf_probe"] : [],
       })),
+      name: null,
       level: "planet" as const,
       system: 1,
       sends: { lock: { sending: false }, where: "Sol", report: () => undefined },

@@ -15,6 +15,8 @@ interface Control {
   contains(other: unknown): boolean;
   closest(): Control | null;
   getAttribute(name: string): string | null;
+  parentElement: object | null;
+  previousElementSibling: null;
 }
 
 type Drawn = ReactElement<{
@@ -56,6 +58,8 @@ function control(name: string, inside: Control | null = null): Control {
     contains: (other) => other === el,
     closest: () => inside,
     getAttribute: () => null,
+    parentElement: null,
+    previousElementSibling: null,
   };
   return el;
 }
@@ -121,6 +125,24 @@ describe("the focus as a question closes", () => {
     setDisabled(restore, false);
     expect(focused()).toBe("Restore…");
     expect(changes.size).toBe(0);
+  });
+
+  it("goes to the row that took the button's place while the window was open", () => {
+    const add = control("+ Add anomaly…");
+    const row = Object.assign(control("Time Loop"), { hasAttribute: () => true });
+    const section = {
+      isConnected: true,
+      closest: () => null,
+      firstElementChild: add,
+      parentElement: null,
+    };
+    add.parentElement = section;
+    add.focus();
+    const close = question();
+    add.isConnected = false;
+    section.firstElementChild = row;
+    close();
+    expect(focused()).toBe("Time Loop");
   });
 
   it("goes back to the button once a second question closes too", () => {

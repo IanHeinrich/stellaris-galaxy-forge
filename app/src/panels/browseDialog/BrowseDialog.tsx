@@ -31,7 +31,7 @@ export interface BrowseDialogProps<K extends string> {
   found?: readonly K[];
   rows: Pick<
     ListBoxProps<K>,
-    "label" | "idPrefix" | "rowClassName" | "heading" | "none" | "after" | "renderRow"
+    "label" | "idPrefix" | "rowClassName" | "heading" | "none" | "after" | "renderRow" | "button"
   >;
   /** Shown in place of the list until its rows are here: what is read, or why it couldn't be. */
   unread?: ReactNode;
@@ -91,8 +91,8 @@ export function BrowseDialog<K extends string>({
   if (drawn > before) setScrolled({ asked, rows: drawn });
   const shown = useMemo(() => keys.slice(0, drawn), [keys, drawn]);
   const waits = Boolean(unread);
-  const choose = (keepOpen: boolean, repeat: boolean) => {
-    if (highlighted !== null) onChoose(keepOpen, repeat);
+  const choose = (keepOpen: boolean) => {
+    if (highlighted !== null) onChoose(keepOpen);
   };
 
   // Only the player's own search or group moves the highlight: rows that change under it, as when
@@ -146,7 +146,7 @@ export function BrowseDialog<K extends string>({
                 : undefined
             }
             onHighlight={onHighlight}
-            onChoose={() => choose(false, false)}
+            onChoose={() => choose(false)}
           />
         )}
         {detail}
