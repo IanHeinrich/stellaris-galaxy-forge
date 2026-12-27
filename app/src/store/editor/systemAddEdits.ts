@@ -8,8 +8,11 @@ import type { Pair } from "../../lib/geometry/pairs";
 import type { Pt } from "../../lib/geometry/pt";
 import { SegmentIndex } from "../../lib/geometry/segments";
 import type { Symmetry } from "../../lib/geometry/symmetry";
+import { insideExtent } from "../../lib/guides";
 import { msg } from "../../lib/i18n/index";
+import { blockerWithin } from "../../lib/placement/ground";
 import { provisionalId } from "../../lib/placement/lanes";
+import { placementBounds, type PlacementBounds } from "../../lib/placement/rules";
 import { symmetricCopies } from "../../lib/placement/symmetricCopies";
 import { newSeed } from "../../lib/random";
 import type { SpatialGrid } from "../../lib/spatialGrid";
@@ -31,6 +34,7 @@ import { useGameDataStore } from "../gameDataStore";
 import { specialLinksNow } from "../galaxy/specialLinks";
 import { useToolStore } from "../toolStore";
 import { rolledArgs } from "./placeSystems";
+import { placementBoundsNow } from "./toolStore.shape";
 
 /**
  * What a refusal at a spot reads: the open save, whether game data is loaded and the galaxy, and
@@ -96,16 +100,35 @@ function linksAt(x: number, y: number, join: boolean): number[] {
   return specialLinksNow(join ? here : null).map(([, system]) => system);
 }
 
-/** Where a new system at (x, y) goes under `symmetry`: there first, then at each image with no system. */
-function repeatedAt(x: number, y: number, symmetry: Symmetry, grid: SpatialGrid | null): Pt[] {
-  return symmetricCopies([{ x, y }], symmetry, grid ?? undefined).points;
+/**
+ * Where a new system at (x, y) goes under `symmetry`: there first, then at each image a shape
+ * could place a point at, inside the edge and clear of every other system by the gap.
+ */
+function repeatedAt(
+  x: number,
+  y: number,
+  symmetry: Symmetry,
+  grid: SpatialGrid | null,
+  { edge, gap }: PlacementBounds,
+): Pt[] {
+  const [asked, ...images] = symmetricCopies([{ x, y }], symmetry, grid ?? undefined).points;
+  const placed = [asked];
+  for (const p of images) {
+    if (edge !== null && !insideExtent(edge, p)) continue;
+    if (grid !== null && blockerWithin(grid, p, gap) !== null) continue;
+    if (placed.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < gap)) continue;
+    placed.push(p);
+  }
+  return placed;
 }
 
 /** How many systems the global symmetry makes of one added at (x, y), itself included. */
 export function useRepeats(x: number, y: number): number {
   const symmetry = useToolStore((s) => s.symmetry);
   const grid = useGalaxyStore((s) => s.grid);
-  return repeatedAt(x, y, symmetry, grid).length;
+  const capabilities = useFileSessionStore((s) => s.capabilities);
+  const radius = useGalaxyStore((s) => s.galaxy?.galaxy_radius ?? 0);
+  return repeatedAt(x, y, symmetry, grid, placementBounds(capabilities, radius)).length;
 }
 
 /**
@@ -133,7 +156,7 @@ function repeatedAdd(
   join: boolean,
 ): ipc.RandomSystems | null {
   const { grid } = useGalaxyStore.getState();
-  const points = repeatedAt(x, y, useToolStore.getState().symmetry, grid);
+  const points = repeatedAt(x, y, useToolStore.getState().symmetry, grid, placementBoundsNow());
   if (points.length === 1) return null;
   const pairs = join ? linksOfEach(points) : [];
   const edit = msg("ops.added", { what: msg("counts.system", { n: points.length }) });

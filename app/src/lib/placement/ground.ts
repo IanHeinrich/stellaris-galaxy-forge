@@ -57,13 +57,20 @@ export class PlacementGround {
     const length = ([a, b]: Pair) => Math.hypot(at(a).x - at(b).x, at(a).y - at(b).y);
     const lanes = new SegmentIndex();
     for (const { a, b } of existing) lanes.add(a, b);
+    // Lanes that just touch cross in some copies and not in others, by the rounding of their ends,
+    // so one that crosses a lane laid at every copy is left out of every copy.
+    const everywhere = new SegmentIndex();
     const seen = new PairSet();
     const out: Pair[] = [];
     for (const pair of [...pairs].sort((p, q) => length(p) - length(q))) {
       if (seen.has(...pair)) continue;
       const orbit = this.imagesOf(pair, imageOfNew);
       for (const [a, b] of orbit) seen.add(a, b);
-      out.push(...this.taken(orbit, at, lanes, keep));
+      if (orbit.some(([a, b]) => everywhere.crosses(at(a), at(b)))) continue;
+      const taken = this.taken(orbit, at, lanes, keep);
+      out.push(...taken);
+      if (taken.length < copies(this.symmetry)) continue;
+      for (const [a, b] of taken) everywhere.add(at(a), at(b));
     }
     return out.sort(comparePairs);
   }
@@ -133,6 +140,12 @@ export class FollowGround extends PlacementGround {
   override lanesNear(points: readonly Pt[], d: number): Array<Segment<MeshPoint>> {
     return [...this.inner.lanesNear(points, d), ...this.follow];
   }
+}
+
+/** The system that keeps a new one from standing at `p`, nearer to it than `gap`; null for none. */
+export function blockerWithin(grid: SpatialGrid, p: Pt, gap: number): SystemNode | null {
+  const near = gap > 0 ? grid.nearestSystem(p.x, p.y, gap) : null;
+  return near && Math.hypot(near.x - p.x, near.y - p.y) < gap ? near : null;
 }
 
 /** The last ground `groundFor` built. */

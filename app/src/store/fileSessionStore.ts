@@ -151,6 +151,8 @@ export interface FileSessionState {
   failedOpen: FailedOpen | null;
   /** A plain status message, such as what a save into the Paint a Galaxy mod says to do next. */
   notice: string | null;
+  /** The notice about the last edit, which the next edit, undo or redo takes down; null for none. */
+  editNotice: string | null;
   path: string | null;
   /** The backup the open document is a copy of, until it is saved; null for any other. */
   copy: BackupCopy | null;
@@ -313,6 +315,8 @@ export interface FileSessionState {
   }): void;
   setError(message: string | null): void;
   setNotice(message: string | null): void;
+  /** Says `message` until the next edit, undo or redo. */
+  setEditNotice(message: string): void;
 }
 
 const INITIAL = {
@@ -325,6 +329,7 @@ const INITIAL = {
   saveError: null as string | null,
   failedOpen: null as FailedOpen | null,
   notice: null as string | null,
+  editNotice: null as string | null,
   path: null as string | null,
   copy: null as BackupCopy | null,
   kind: null as DocumentKind | null,
@@ -503,6 +508,7 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
   },
 
   noteEdit({ issues, dirty, title, meta }) {
+    const { notice, editNotice } = get();
     useQuestionStore.getState().forgetDocument();
     get().answerSaveIssues("cancel");
     get().answerChangedOnDisk("cancel");
@@ -511,6 +517,9 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
       dirty,
       error: null,
       errorKind: null,
+      // A notice that has taken the place of the last edit's stays.
+      notice: notice === editNotice ? null : notice,
+      editNotice: null,
       ...(title === undefined ? {} : { title }),
       ...(meta == null ? {} : { meta }),
     });
@@ -523,6 +532,10 @@ export const useFileSessionStore = create<FileSessionState>((set, get, session) 
 
   setNotice(message) {
     set({ notice: message });
+  },
+
+  setEditNotice(message) {
+    set({ notice: message, editNotice: message });
   },
 }));
 

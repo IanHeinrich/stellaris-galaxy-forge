@@ -114,7 +114,7 @@ describe("the builder", () => {
   it("says how many systems symmetry adds", async () => {
     useToolStore.setState({ symmetry: { kind: "rotate", n: 2 } });
     await openBuilder();
-    expect(render()).toContain("Symmetry adds 2 systems, each rolled on its own.");
+    expect(render()).toContain("Symmetry places 2 systems in all, each rolled on its own.");
   });
 
   it("gives the arrangement as many slots as it has stars, keeping the first two from a trio", async () => {

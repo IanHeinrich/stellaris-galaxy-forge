@@ -144,7 +144,7 @@ describe("adding a system to a save under symmetry", () => {
 
   it("joins each to the systems near it", async () => {
     const { applyDelta } = useGalaxyStore.getState();
-    applyDelta({ systems: [placedNode(20, 60, 60), placedNode(21, -60, -60)] });
+    applyDelta({ systems: [placedNode(20, 60, 45), placedNode(21, -60, -45)] });
     turn(2);
     await addRolledSystemAt(7, 55, 60, { kind: "random" }, true);
     const [{ lanes, description }] = added();
@@ -172,6 +172,25 @@ describe("adding a system to a save under symmetry", () => {
     await addRolledSystemAt(8, 0.1, 40, { kind: "random" }, false);
     expect(mockedIpc.addRandomSystems).toHaveBeenCalledTimes(1);
     expect(addRandomSystem.mock.calls).toEqual([[8, 0.1, 40, { kind: "random" }, []]]);
+  });
+
+  it("keeps a copy the shape's gap from other systems, the one pointed at going where it was put", async () => {
+    useGalaxyStore.getState().applyDelta({
+      systems: [placedNode(20, 20.5, -50.5), placedNode(21, 50, 29), placedNode(22, -50.7, -20)],
+    });
+    turn(4);
+    await addRolledSystemAt(7, -50, -20, { kind: "random" }, false);
+    expect(added().map(({ systems }) => systems.map(({ x, y }) => [x, y]))).toEqual([
+      [
+        [-50, -20],
+        [-20, 50],
+      ],
+    ]);
+
+    useToolStore.setState({ symmetry: { kind: "mirror", axis: "y" } });
+    await addRolledSystemAt(8, 4, 40, { kind: "random" }, false);
+    expect(mockedIpc.addRandomSystems).toHaveBeenCalledTimes(1);
+    expect(addRandomSystem.mock.calls).toEqual([[8, 4, 40, { kind: "random" }, []]]);
   });
 
   it("adds a special system once", async () => {

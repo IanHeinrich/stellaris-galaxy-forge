@@ -60,7 +60,7 @@ take it alike, and it stays as it was left when another document opens.
 
 A save's galaxy is rarely symmetric, so an image often has no counterpart. A lane goes in at every image that
 has a system at both ends and room for it, rather than only where every image does. An edit that finds no
-system at an image changes the others and says at how many places it found none. In a save, a system added
+system at an image changes the others and says that some places had none. In a save, a system added
 under symmetry is rolled again for each image, and a removal reaches only counterparts added this session.
 Deleting a system the save came with, changing a system's owner, and adding a special system or a cluster
 each happen once.

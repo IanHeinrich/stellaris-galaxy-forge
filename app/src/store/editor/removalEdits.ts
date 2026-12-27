@@ -13,7 +13,6 @@ import {
   applyOp,
   applySymmetric,
   applyWidened,
-  noteUnmatched,
   refused,
   runEdit,
   settledSystems,
@@ -24,7 +23,7 @@ import { useFileSessionStore } from "../fileSessionStore";
 import { useGalaxyStore } from "../galaxyStore";
 import { askToGoOn, documentMark } from "../questionStore";
 import { removeNebula } from "./nebulaEdits";
-import { symmetricIds, unmatchedPlaces } from "./symmetricEdits";
+import { symmetricIds, unmatchedNotice } from "./symmetricEdits";
 
 /**
  * What Delete removes: the selected nebula, the selected lane, the selected systems, the
@@ -104,10 +103,8 @@ function repeated(target: Extract<Deletable, { ids: number[] }>): number[] {
 
 /** Removes the systems `ids`, all added to the save this session. */
 async function removeAdded(ids: number[]): Promise<boolean> {
-  const unmatched = unmatchedPlaces(ids);
-  if ((await runEdit(() => ipc.removeAddedSystems(ids))) === null) return false;
-  noteUnmatched(unmatched);
-  return true;
+  const notice = unmatchedNotice(ids);
+  return (await runEdit(() => ipc.removeAddedSystems(ids), { notice: () => notice })) !== null;
 }
 
 /**

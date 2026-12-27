@@ -11,6 +11,7 @@ import { rolledSystems } from "../../lib/specialPicks";
 import { bindStores } from "../../store/bindStores";
 import { editResult, SCENARIO_RESULT } from "../../store/fixture";
 import { specialLinksNow } from "../../store/galaxy/specialLinks";
+import { useGalaxyStore } from "../../store/galaxyStore";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
@@ -391,11 +392,13 @@ describe("a star in the window", () => {
     expect(shown(render())).toContain("Planets 3 to 8 planets");
   });
 
-  it("says what symmetry does with it: how many it adds, and nothing on the axis or with it off", async () => {
+  it("says what symmetry does with it: how many it places, and nothing on the axis or with it off", async () => {
     useToolStore.setState({ symmetry: { kind: "rotate", n: 4 } });
     await openPicker({ x: -50, y: -20 }, COMMON_GROUP);
     picker().highlight("star:sc_g");
-    expect(shown(render())).toContain("Symmetry adds 4 systems, each rolled on its own.");
+    expect(shown(render())).toContain("Symmetry places 4 systems in all, each rolled on its own.");
+    useGalaxyStore.getState().applyDelta({ systems: [placedNode(40, 20, -52)] });
+    expect(shown(render())).toContain("Symmetry places 3 systems in all, each rolled on its own.");
 
     useToolStore.setState({ symmetry: { kind: "mirror", axis: "y" } });
     await openPicker({ x: 0, y: -20 }, COMMON_GROUP);

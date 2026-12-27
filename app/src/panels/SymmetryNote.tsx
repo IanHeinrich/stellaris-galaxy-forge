@@ -3,7 +3,7 @@ import { useT } from "../store/app/languageStore";
 import { useRepeats } from "../store/editor/systemAddEdits";
 
 /**
- * What the global symmetry does with a system added at `at`: how many it adds, or that it leaves a
+ * What the global symmetry does with a system added at `at`: how many it places in all, or that it leaves a
  * `special` one alone. Nothing where it makes no copies.
  */
 export function SymmetryNote({

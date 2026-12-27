@@ -119,8 +119,8 @@
   "fields.add_system.planets_rolled": "{count}, from a possible {min} to {max}",
   "fields.add_system.in_this_galaxy": "In this galaxy",
   "fields.add_system.symmetry_adds": {
-    "one": "Symmetry adds {n} system, each rolled on its own.",
-    "other": "Symmetry adds {n} systems, each rolled on its own."
+    "one": "Symmetry places {n} system in all, each rolled on its own.",
+    "other": "Symmetry places {n} systems in all, each rolled on its own."
   },
   "fields.add_system.symmetry_special": "Symmetry doesn't copy special systems.",
   "fields.star_picker.more": "More stars… ({count})",

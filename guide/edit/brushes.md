@@ -148,4 +148,4 @@ inside a system.
 A move or a cut needs a system in the matching place on the other side. In
 a save there often isn't one, because the game's galaxies aren't
 symmetric. The edit then changes only the systems it finds, and a message
-says how many places had none.
+says that some places had none.

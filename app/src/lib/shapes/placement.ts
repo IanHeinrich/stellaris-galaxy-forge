@@ -8,7 +8,7 @@ import { SEGMENT_CELL, type Segment } from "../geometry/segments";
 import { copies, COUNTERPART_REACH, images, type Symmetry } from "../geometry/symmetry";
 import { insideExtent } from "../guides";
 import type { ImageOfNew } from "../placement/ground";
-import { FollowGround, PlacementGround } from "../placement/ground";
+import { blockerWithin, FollowGround, PlacementGround } from "../placement/ground";
 import { LEAST_SPACING, MOST_SPACING, ON_TOP } from "../placement/limits";
 import { placedLanes, provisionalId, provisionalIndex } from "../placement/lanes";
 import { PointGrid } from "../placement/pointGrid";
@@ -512,15 +512,22 @@ interface RowStandIns {
 }
 
 /**
- * `wanted`, each with its images under symmetry, as the paint brush lays them: each where it has a
- * system at both ends, crosses no existing lane or one taken before it, joins no two systems
- * already linked or kept apart, and is one `keep` takes.
+ * The lanes `byCopy` asks for in each copy, each with its images under symmetry, as the paint
+ * brush lays them: each where it has a system at both ends, crosses no existing lane or one taken
+ * before it, joins no two systems already linked or kept apart, and is one `keep` takes.
  */
 function chainedLanes(
-  wanted: readonly Pair[],
+  [first, ...others]: ReadonlyArray<readonly Pair[]>,
   { at, ground, imageOfNew }: LaneGround,
   keep: (a: number, b: number) => boolean = () => true,
 ): Pair[] {
+  // An image's length is off its original's by rounding, which would put lanes of one length in
+  // another order, so a later copy asks only for the lanes that repeat none of the first's.
+  const repeated = new PairSet();
+  for (const pair of first) {
+    for (const [a, b] of ground.imagesOf(pair, imageOfNew)) repeated.add(a, b);
+  }
+  const wanted = [...first, ...others.flat().filter(([a, b]) => !repeated.has(a, b))];
   const samples: Pt[] = [];
   for (const [a, b] of wanted) {
     const p = at(a);
@@ -535,6 +542,11 @@ function chainedLanes(
   return ground.symmetricLanes(wanted, imageOfNew, at, existing, linkable);
 }
 
+/** An empty list of lanes for each copy the symmetry makes, the first copy's first. */
+function everyCopy({ ground }: LaneGround): Pair[][] {
+  return Array.from({ length: copies(ground.symmetry) }, () => []);
+}
+
 /**
  * Lanes joining each run's row points in order, round to its first when the run is closed and
  * the cap took all of it, passing over a point dropped from the base points. A run's `gaps`
@@ -547,7 +559,7 @@ function followLanes(
   row: RowStandIns,
   lanes: LaneGround,
 ): Pair[] {
-  const wanted: Pair[] = [];
+  const wanted = everyCopy(lanes);
   const opened = new PairSet();
   for (const [r, run] of runs.entries()) {
     const place = places[r];
@@ -560,12 +572,12 @@ function followLanes(
     if (run.closed && whole && kept.length >= 3) steps.push([kept[kept.length - 1], kept[0]]);
     for (const [i, j] of steps) {
       const gap = crossesGapAt(laidAlong, gaps, at(i), at(j), "onward");
-      for (let copy = 0; copy < copies(lanes.ground.symmetry); copy++) {
+      for (const [copy, own] of wanted.entries()) {
         const a = row.standIn(i, copy);
         const b = row.standIn(j, copy);
         if (a === null || b === null || a === b) continue;
         if (gap) opened.add(a, b);
-        else wanted.push([a, b]);
+        else own.push([a, b]);
       }
     }
   }
@@ -575,13 +587,13 @@ function followLanes(
 /** Lanes from the system at each copy's centre to each row point its spokes name, laid as follow lanes are. */
 function spokeLanes(hub: Hub, row: RowStandIns, lanes: LaneGround): Pair[] {
   if (!row.laid(hub.index)) return [];
-  const wanted: Pair[] = [];
-  for (let copy = 0; copy < copies(lanes.ground.symmetry); copy++) {
+  const wanted = everyCopy(lanes);
+  for (const [copy, own] of wanted.entries()) {
     const centre = row.standIn(hub.index, copy);
     if (centre === null) continue;
     for (const i of hub.spokes) {
       const end = row.laid(i) ? row.standIn(i, copy) : null;
-      if (end !== null && end !== centre) wanted.push([centre, end]);
+      if (end !== null && end !== centre) own.push([centre, end]);
     }
   }
   return chainedLanes(wanted, lanes);
@@ -619,7 +631,7 @@ function bridgeLanes(
   const blocked = [...lanesAcross(points, lanes.ground), ...outward.map(segment)];
   const wanted = joinIslands(fresh, among, { blocked, joined });
   if (wanted.length === 0) return [];
-  return chainedLanes(wanted, { ...lanes, ground: around(laid.map(segment)) });
+  return chainedLanes([wanted], { ...lanes, ground: around(laid.map(segment)) });
 }
 
 /** How many of `points` sit closer than `LEAST_SPACING` to another of them or to an existing system. */
@@ -702,10 +714,7 @@ export function shapePlacement(
   const sym = placement.symmetry;
   const shown = layout(pending, sym, rules, spacing);
   const reach = Math.max(pending.skipNear ? shown.skip : 0, rules.minGap, clear);
-  const blockerOf = (p: Pt) => {
-    const near = reach > 0 ? placement.grid.nearestSystem(p.x, p.y, reach) : null;
-    return near && Math.hypot(near.x - p.x, near.y - p.y) < reach ? near : null;
-  };
+  const blockerOf = (p: Pt) => blockerWithin(placement.grid, p, reach);
   const inside = (p: Pt) => insideExtent(extent, p);
   const { base, ordinals, rowCount, rowEnd, crowded, capped } = basePoints(shown, sym, rules, {
     inside,
