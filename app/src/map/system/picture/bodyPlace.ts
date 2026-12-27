@@ -3,8 +3,11 @@ import type { Ring } from "../../../lib/details/orbits";
 import type { SceneBody } from "../bodies";
 import type { SystemContext } from "../context";
 import { NO_MARKS } from "../drag";
+import { BODY_FLOOR_PX } from "../geometry";
 
 const NO_BELTS: never[] = [];
+/** The smallest the new body's disc radius is drawn, twice any other's, as the picture is of it. */
+const NEW_BODY_FLOOR_PX = 2 * BODY_FLOOR_PX;
 
 /** `ctx` with only `bodies`, and the orbit lines `lines` of the system's own. */
 function withBodies(ctx: SystemContext, bodies: SceneBody[], lines: Ring[]): SystemContext {
@@ -50,6 +53,11 @@ function aboutPlanet(ctx: SystemContext, planet: SceneBody): SystemContext {
   };
 }
 
+const large = (body: SceneBody): SceneBody => ({
+  ...body,
+  look: { ...body.look, floorPx: NEW_BODY_FLOOR_PX },
+});
+
 /**
  * `ctx`, the system with the new `body` in it, as the picture of where that goes shows it: a planet
  * among the system's others, a moon about its planet, with its own orbit marked.
@@ -58,6 +66,7 @@ export function bodyPlace(ctx: SystemContext, body: PlacedBody["body"]): SystemC
   const placement = ctx.bodyById.get(body)?.placement;
   if (placement === undefined) return ctx;
   const host = placement.moon ? ctx.bodyById.get(placement.parent ?? -1) : undefined;
-  const placed = host === undefined ? aboutStar(ctx, body) : aboutPlanet(ctx, host);
+  const shown = { ...ctx, bodies: ctx.bodies.map((b) => (b.placement.id === body ? large(b) : b)) };
+  const placed = host === undefined ? aboutStar(shown, body) : aboutPlanet(shown, host);
   return { ...placed, drag: { ...NO_MARKS, body } };
 }

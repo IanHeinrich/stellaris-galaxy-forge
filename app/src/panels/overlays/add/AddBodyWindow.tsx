@@ -15,6 +15,7 @@ import { useSystemBodyNamer } from "../../useBodyName";
 import { AddBodyDetail } from "./AddBodyDetail";
 import { AddBodyRow } from "./AddBodyRow";
 import { LookPage } from "./LookPage";
+import { useCentreName } from "./useCentreName";
 import "../../panels.css";
 import "../builders/builders.css";
 import "./add.css";
@@ -25,7 +26,8 @@ function Where({ system }: { system: number }) {
   const around = useAddBodyStore((s) => s.around);
   const later = useAddBodyStore(placedLater);
   const { radius } = useAddBodyStore((s) => s.at);
-  const [name] = useSystemNames([system]);
+  const [systemName] = useSystemNames([system]);
+  const name = useCentreName(system) ?? systemName;
   const nameOf = useSystemBodyNamer(system);
   if (later) return null;
   return around === null

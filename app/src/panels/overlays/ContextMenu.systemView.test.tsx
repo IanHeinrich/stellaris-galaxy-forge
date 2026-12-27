@@ -467,7 +467,7 @@ describe("adding a planet or moon in the system view", () => {
     expect(useAddBodyStore.getState()).toMatchObject({
       system: 0,
       around: 2,
-      at: { radius: 25, angle: 0 },
+      at: { radius: 25, angle: 325 },
     });
   });
 
@@ -489,7 +489,7 @@ describe("adding a planet or moon in the system view", () => {
     expect(buttons(html)).toContain("Add moon ▸");
     await row("Barren").run();
     expect(ipc.addBody).toHaveBeenCalledWith(
-      asked({ parent: 2, class: "pc_barren", radius: 25, angle: 0 }),
+      asked({ parent: 2, class: "pc_barren", radius: 25, angle: 325 }),
     );
 
     for (const id of [1, 3, 6]) expect(menuOn(body(id))).not.toContain("Add moon");

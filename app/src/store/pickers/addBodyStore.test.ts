@@ -181,7 +181,7 @@ it("goes round a planet on its next free moon orbit, and back to where it was ab
     parent: PLANET,
     class: null,
     radius: 25,
-    angle: 0,
+    angle: 325,
     look: { ring: null },
   });
   window().highlight("pc_barren");
@@ -270,16 +270,22 @@ it("waits on where the click was refused, and drops the planet on Escape or in a
     expect(window().waiting?.ask.class).toBe("pc_desert");
   };
   await wait();
-  // The very centre goes to the core as any other place does, and it says why it can't be.
-  mockedIpc.addBody.mockRejectedValueOnce({ kind: "op", message: detail("no room") });
   expect(await window().placeAt({ radius: 0, angle: 0 })).toBe(false);
+  expect(window().centreClicked).toBe(true);
+  expect(sessionError()).toBeNull();
+  expect(mockedIpc.addBody).not.toHaveBeenCalled();
+  mockedIpc.addBody.mockRejectedValueOnce({ kind: "op", message: detail("no room") });
+  expect(await window().placeAt({ radius: 80, angle: 45 })).toBe(false);
+  expect(window().centreClicked).toBe(false);
   expect(sessionError()).toBe("no room");
   expect(await window().placeAt({ radius: 90, angle: 45 })).toBe(true);
   expect(mockedIpc.addBody.mock.lastCall?.[0]).toMatchObject({ class: "pc_desert", size: null });
   expect(window().recent).toEqual(["pc_desert"]);
 
   await wait();
+  await window().placeAt({ radius: 0, angle: 0 });
   expect(window().dropWaiting()).toBe(true);
+  expect(window().centreClicked).toBe(false);
   expect(window().dropWaiting()).toBe(false);
   expect(await window().placeAt({ radius: 88, angle: 45 })).toBe(false);
 

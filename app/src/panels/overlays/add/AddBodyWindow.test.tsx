@@ -23,6 +23,7 @@ import {
   placedNode,
   planetClassView,
   planetSummary,
+  saveBody,
   systemDetails,
 } from "../../../test/builders";
 import { drawnBrowseKeys, drawnBy, drawnButton, drawnField, lastDrawn } from "../../../test/drawn";
@@ -191,6 +192,35 @@ it("goes round the star or any planet that takes moons, with a moon's classes an
   expect(html).toContain("Moon of P2");
   window().highlight("pc_barren");
   expect(draw()).not.toContain("Give it a ring");
+});
+
+it("names the star a planet goes round where the system has several", async () => {
+  const around = () =>
+    (
+      drawnField(SelectField as never, "Around") as unknown as {
+        choices: { value: string; label?: string; text?: string }[];
+      }
+    ).choices[0];
+  const show = (...stars: PlanetSummary[]) => {
+    const list = namedPlanets([...stars, ...orbitSystem({ id: 0 }).planets.slice(1)]);
+    useDetailsStore.setState({
+      details: new Map([[0, systemDetails({ id: 0, planets: list })]]),
+    });
+    return draw();
+  };
+  const [star] = orbitSystem({ id: 0 }).planets;
+  const second = saveBody(7, "pc_g_star", [0, 150], 150, 20);
+  window().openAt(0, { at: { radius: 148, angle: 0 } });
+  await settled();
+  expect(show(star)).toContain("Orbit 148 around Sol");
+  expect(around()).toEqual({ value: "star", label: "entity.orbit.the_star" });
+  expect(show(star, second)).toContain("Orbit 148 around P1");
+  expect(around()).toEqual({ value: "star", text: "P1" });
+  // With every star off the centre, what it goes round is the system itself.
+  expect(show(saveBody(1, "pc_g_star", [0, -90], 90, 30), second)).toContain(
+    "Orbit 148 around Sol",
+  );
+  expect(around()).toEqual({ value: "star", text: "Sol" });
 });
 
 it("chooses a look on a second page, which Back leaves unchanged and Confirm look keeps", async () => {

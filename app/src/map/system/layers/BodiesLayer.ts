@@ -145,7 +145,7 @@ function sized(sprite: Sprite, diameter: number): void {
  * and so are its moons.
  */
 export class BodiesLayer implements SystemLayer {
-  readonly container = new Container();
+  readonly container = new Container({ label: "bodies" });
   private bodies: readonly SceneBody[] = EMPTY_SYSTEM_CONTEXT.bodies;
   private drawn: Drawn[] = [];
   private cut: readonly number[] = [];

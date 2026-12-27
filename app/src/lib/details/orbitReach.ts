@@ -8,6 +8,7 @@
  * what a move carries, has no counterpart in the core, and no case pins it or `grownInner`'s
  * measure of the reach.
  */
+import type { OrbitPlacement } from "../../generated/OrbitPlacement";
 import type { SystemDetails } from "../../generated/SystemDetails";
 import type { SystemRadii } from "../../generated/SystemRadii";
 import {
@@ -45,6 +46,31 @@ export function nextMoonRing(
   const moons = frame.layout.bodies.filter((b) => b.parent === host && b.ring);
   if (moons.length === 0) return MOON_RING_FIRST;
   return Math.max(...moons.map((b) => storedRadius(frame, b))) + MOON_RING_STEP;
+}
+
+/** How far from a new moon's orbit another moon's is for the new one to stand clear of it. */
+const NEAR_MOON_RINGS = 2 * MOON_RING_STEP;
+
+/**
+ * Where a new moon of `host` goes when no spot is chosen for it: on its next free orbit, in the
+ * middle of the widest gap between the moons on the orbits near that one.
+ */
+export function nextMoonPlace(
+  frame: Pick<GeometryFrame, "layout" | "details">,
+  host: number,
+): OrbitPlacement {
+  const radius = nextMoonRing(frame, host);
+  const near = frame.layout.bodies.filter(
+    (b) =>
+      b.parent === host &&
+      b.ring &&
+      radius - storedRadius(frame, b) <= NEAR_MOON_RINGS + STORED_ORBIT_SLACK,
+  );
+  const angles = near.map((b) => Math.round(b.angle) % 360).sort((a, b) => a - b);
+  if (angles.length === 0) return { radius, angle: 0 };
+  const gapAfter = (i: number) => (angles[i + 1] ?? angles[0] + 360) - angles[i];
+  const widest = angles.reduce((best, _, i) => (gapAfter(i) > gapAfter(best) ? i : best), 0);
+  return { radius, angle: Math.round(angles[widest] + gapAfter(widest) / 2) % 360 };
 }
 
 /** The orbit a new planet of a star takes when none orbits it yet. */

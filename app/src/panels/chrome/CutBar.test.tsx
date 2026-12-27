@@ -9,6 +9,7 @@ import { useDetailsStore } from "../../store/detailsStore";
 import { OPEN_RESULT, name, planetSummary, systemDetails } from "../../store/fixture";
 import { usePlanetMoveStore } from "../../store/bodies/planetMoveStore";
 import { useAddBodyStore } from "../../store/pickers/addBodyStore";
+import { useFileSessionStore } from "../../store/fileSessionStore";
 import { useSceneStore } from "../../store/sceneStore";
 import { armSession, resetStores } from "../../store/storeFixture";
 import { shown } from "../../test/elements";
@@ -91,6 +92,12 @@ describe("the cut bar", () => {
     const line = "Barren · click where it goes · Esc cancels";
     expect(shown(renderToStaticMarkup(<CutBar />))).toBe(line);
     expect(renderToStaticMarkup(<StatusBar />)).toContain(`<span class="muted">${line}</span>`);
+
+    await useAddBodyStore.getState().placeAt({ radius: 0, angle: 0 });
+    expect(shown(renderToStaticMarkup(<CutBar />))).toBe(
+      "Barren · too close to the centre, click further out · Esc cancels",
+    );
+    expect(useFileSessionStore.getState().error).toBeNull();
     useSceneStore.getState().exitScene();
     expect(useAddBodyStore.getState().waiting).toBeNull();
     expect(shown(renderToStaticMarkup(<CutBar />))).toContain("Moving Earth from Sol");

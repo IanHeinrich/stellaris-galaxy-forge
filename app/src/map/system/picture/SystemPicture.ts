@@ -15,6 +15,7 @@ import {
 } from "../../still/stillRenderer";
 import { EMPTY_SYSTEM_CONTEXT, systemContext, type SystemContext } from "../context";
 import { addDrawnLayers } from "../drawnLayers";
+import { BodiesLayer } from "../layers/BodiesLayer";
 import { HighlightLayer } from "../layers/HighlightLayer";
 import { NO_HIGHLIGHT, type SystemLayer } from "../layers/SystemLayer";
 import { bakeSceneTextures } from "../layers/textures";
@@ -82,7 +83,11 @@ export class SystemPicture implements StillMount<Pictured> {
       this.layers.push(layer);
       this.root.addChild(layer.container);
     };
-    addDrawnLayers(bakeSceneTextures(renderer), add);
+    addDrawnLayers(bakeSceneTextures(renderer), (layer) => {
+      // The dashed orbit would hide a small body drawn under it.
+      if (layer instanceof BodiesLayer) this.root.addChild(this.marks.dragMarks);
+      add(layer);
+    });
     add(this.marks);
     // After the layers' own, which dress their bodies in the art that landed.
     onTextures(() => this.drawSoon());

@@ -1,4 +1,4 @@
-import type { Renderer } from "pixi.js";
+import type { Container, Graphics, Renderer } from "pixi.js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("../../../api/gamedata", () => import("../../../test/textures"));
@@ -112,7 +112,30 @@ it("shows where a new moon goes about its planet, in the middle and large enough
   expect(ctx.belts).toEqual([]);
 });
 
-it("keeps its layers between pictures, and draws each once", () => {
+it("draws a small new body larger than the others' least size, as long as it touches nothing", () => {
+  const small = (id: number, x: number, y: number) =>
+    saveBody(id, "pc_barren", [x, y], Math.hypot(x, y), 1, SUN);
+  const radii = (...planets: PlanetSummary[]) => {
+    const { ctx, scale } = placeOf(9, SUN, small(2, 300, 0), ...planets);
+    return new Map(
+      ctx.bodies.map(({ placement: { id, disc }, look }) => [
+        id,
+        drawnDisc(disc, scale, look) * scale,
+      ]),
+    );
+  };
+  const alone = radii(small(9, 0, 150));
+  expect(alone.get(2)).toBeCloseTo(2.1);
+  expect(alone.get(9)).toBeCloseTo(4.2);
+
+  const beside = radii(small(3, 18, 150), small(9, 0, 150));
+  const { scale } = placeOf(9, SUN, small(2, 300, 0), small(3, 18, 150), small(9, 0, 150));
+  expect(beside.get(9)).toBeLessThan(4.2);
+  expect(18 * scale - beside.get(3)! - beside.get(9)!).toBeGreaterThanOrEqual(1.99);
+});
+
+/** A picture's own objects: what it draws with, and the canvas it draws into. */
+const drawing = () => {
   const render = vi.fn();
   const renderer = {
     resolution: 1,
@@ -127,7 +150,21 @@ it("keeps its layers between pictures, and draws each once", () => {
     height: 0,
     getContext: () => ({ drawImage: copied }),
   } as unknown as HTMLCanvasElement;
-  const picture = new SystemPicture(renderer);
+  return { render, copied, canvas, picture: new SystemPicture(renderer) };
+};
+
+it("draws a new body over its dashed orbit, and the orbit over the rest", () => {
+  const { render, canvas, picture } = drawing();
+  picture.show({ system: system(SUN, FAR, NEW), body: 9 }, { canvas, width: 150, height: 132 });
+  const { children } = render.mock.calls[0][0].container as Container;
+  const at = (label: string) => children.findIndex((child) => child.label === label);
+  expect(at("drag")).toBeGreaterThan(at("orbits"));
+  expect(at("bodies")).toBe(at("drag") + 1);
+  expect((children[at("drag")] as Graphics).context.instructions).not.toEqual([]);
+});
+
+it("keeps its layers between pictures, and draws each once", () => {
+  const { render, copied, canvas, picture } = drawing();
   picture.show(system(SUN, FAR), { canvas, width: 300, height: 200 });
   picture.show(system(SUN, FAR), { canvas, width: 300, height: 200 });
   expect(render).toHaveBeenCalledTimes(2);

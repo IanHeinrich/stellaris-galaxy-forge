@@ -44,13 +44,14 @@ function drawnReach(ctx: SystemContext, scale: number): number {
  * it stands clear of.
  */
 function keptApart(ctx: SystemContext, scale: number): SceneBody[] {
-  const least = leastDisc(scale);
   const drawn = ctx.bodies.map(({ placement, look, atmosphere }) => {
+    const { floorPx = BODY_FLOOR_PX } = look;
+    const least = leastDisc(scale, floorPx);
     const reach = drawnDisc(placement.disc, scale, look);
     const own = reach > least ? reach : Math.min(placement.disc, reach);
     // As its class's haze stands to its disc, with no least width.
     const haze = drawnHaze({ atmosphere, look: { ...look, hazePx: 0 } }, own, scale);
-    return { reach, own, clear: own + haze };
+    return { reach, own, clear: own + haze, floorPx, least };
   });
   const apart = ({ placement: a }: SceneBody, { placement: b }: SceneBody) =>
     Math.hypot(a.x - b.x, a.y - b.y);
@@ -71,7 +72,7 @@ function keptApart(ctx: SystemContext, scale: number): SceneBody[] {
     ctx.bodies.forEach((other, j) => {
       if (i !== j) room = Math.min(room, apart(body, other) - sizes[i] - sizes[j]);
     });
-    const floorPx = BODY_FLOOR_PX * Math.min(1, sizes[i] / least);
+    const floorPx = drawn[i].floorPx * Math.min(1, sizes[i] / drawn[i].least);
     const hazePx = Math.min(HAZE_FLOOR_PX, Math.max(0, room * scale - GAP_PX) / 2);
     return { ...body, look: { ...body.look, floorPx, hazePx } };
   });

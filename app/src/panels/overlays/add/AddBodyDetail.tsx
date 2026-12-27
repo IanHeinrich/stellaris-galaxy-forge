@@ -27,6 +27,7 @@ import { BrowseFact } from "../../specialPicker/PickNotes";
 import { useSystemBodyNamer } from "../../useBodyName";
 import { landscapePicture, planetPictures } from "../builders/look";
 import { Picture } from "../builders/Picture";
+import { useCentreName } from "./useCentreName";
 
 /** The value of the star among the bodies a new one can go round. */
 const STAR = "star";
@@ -49,6 +50,11 @@ function AroundField({ system, around }: { system: number; around: number | null
   const planetClasses = useGameDataStore((s) => s.planetClasses);
   const starClasses = useGameDataStore((s) => s.starClasses);
   const nameOf = useSystemBodyNamer(system);
+  const centre = useCentreName(system);
+  const star =
+    centre === null
+      ? { value: STAR, label: "entity.orbit.the_star" as const }
+      : { value: STAR, text: centre };
   const hosts = moonHosts(planets ?? [], { planetClasses, starClasses });
   return (
     <BrowseFact label={t("edits.add_body.around")}>
@@ -56,7 +62,7 @@ function AroundField({ system, around }: { system: number; around: number | null
         label={t("edits.add_body.around")}
         value={around === null ? STAR : String(around)}
         choices={[
-          { value: STAR, label: "entity.orbit.the_star" as const },
+          star,
           ...hosts.map(({ id }) => ({ value: String(id), text: nameOf(id) ?? `#${id}` })),
         ]}
         onChange={(value) => setAround(value === STAR ? null : Number(value))}

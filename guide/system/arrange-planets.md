@@ -87,7 +87,8 @@ mods.
 In a Stellaris 4.x save, right-click empty space in the system view and
 select Add planet here. The planet goes where you right-clicked. To add
 a moon, right-click a planet and select Add moon. The moon goes on the
-next free moon orbit of its planet.
+next free moon orbit of its planet, clear of the moons on the orbits
+beside it.
 
 Select Random or one of the classes you added last to add it at once.
 Select Choose a planet… or Choose a moon… to see every class first.
@@ -101,7 +102,9 @@ The highlighted class is shown as it would be placed: a large picture of
 it, and under that a small one of where it goes, with its orbit marked.
 
 - Around puts it around the star, or around a planet as a moon. The list
-  leaves out the classes a moon can't have.
+  leaves out the classes a moon can't have. In a binary or trinary system a
+  new planet goes around the star at the centre. Drag it to another star
+  once it is added.
 - Size takes any size the class comes in.
 - Give it a ring adds a ring to a planet or takes it away.
 - Choose look… opens a second page with every model and landscape, as

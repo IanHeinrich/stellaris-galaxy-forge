@@ -14,6 +14,8 @@
 
 - "Add planet here" and "Add moon" list Random and the classes you added
   last. The full list of classes is in the new window.
+- A new moon stands clear of its planet's other moons. Moons added one after
+  another used to stand in a row.
 
 ### Fixed
 

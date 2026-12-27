@@ -695,6 +695,10 @@ button.badge.paint-badge:hover {
   border-radius: 6px;
 }
 
+.cut-bar.warn {
+  color: var(--warn);
+}
+
 .cut-bar b {
   font-weight: 500;
   color: var(--accent);

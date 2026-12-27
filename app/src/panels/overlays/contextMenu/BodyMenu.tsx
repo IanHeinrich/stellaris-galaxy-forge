@@ -1,6 +1,6 @@
 import { ADD_MOON_LABEL, moonHosts } from "../../../lib/addBody";
 import { lockedToName } from "../../../lib/details/orbitIntent";
-import { nextMoonRing, orbitParent } from "../../../lib/details/orbitReach";
+import { nextMoonPlace, orbitParent } from "../../../lib/details/orbitReach";
 import { planetPageOffers } from "../../../lib/details/planetOffers";
 import { isRingSegment } from "../../../lib/megastructures/ringWorldRemoval";
 import { documentCapabilities } from "../../../lib/capabilities";
@@ -64,12 +64,7 @@ export function BodyMenu({
     ),
   });
   const addMoon = (planetClass: string | null) =>
-    addBodyAt(
-      target.system,
-      { radius: nextMoonRing(geometry, target.id), angle: 0 },
-      target.id,
-      planetClass,
-    );
+    addBodyAt(target.system, nextMoonPlace(geometry, target.id), target.id, planetClass);
   const lockTo = placed === undefined ? null : lockedToName(orbitParent(layout, placed), nameOf);
   return (
     <MenuFrame {...frame} label={name}>

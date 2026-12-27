@@ -11,7 +11,7 @@ import { RANDOM_ROW } from "../../lib/addBodyRows";
 import { notedRecent } from "../../lib/browsePicks";
 import { detailNameKeys } from "../../lib/details/labels";
 import { hasRingCheckbox } from "../../lib/details/ring";
-import { nextMoonRing, nextStarRing } from "../../lib/details/orbitReach";
+import { nextMoonPlace, nextStarRing } from "../../lib/details/orbitReach";
 import type { PlanetLook } from "../../lib/details/picker";
 import { newSeed } from "../../lib/random";
 import { valueOf } from "../../lib/read";
@@ -74,6 +74,8 @@ export interface AddBodyState {
   failed: string | null;
   /** The planet a click on the map is to place, once the window has closed on it. */
   waiting: ShownBody | null;
+  /** The last click for it was at the system's centre, where nothing can orbit. */
+  centreClicked: boolean;
 
   /**
    * Opens the window for system `system`: for a moon of `around`, or for a planet at `at` about the
@@ -119,7 +121,14 @@ export interface AddBodyState {
 
 const RECENT = prefField(PREF_KEYS.addBodyRecent, [], isStringArray);
 const NOWHERE: OrbitPlacement = Object.freeze({ radius: 0, angle: 0 });
-const CLOSED = { system: null, draft: null, shown: null, failed: null, waiting: null } as const;
+const CLOSED = {
+  system: null,
+  draft: null,
+  shown: null,
+  failed: null,
+  waiting: null,
+  centreClicked: false,
+} as const;
 
 const detailsOf = (system: number) => useDetailsStore.getState().details.get(system);
 
@@ -243,8 +252,8 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
   function placeAbout(system: number, around: number | null, spot: OrbitPlacement | null) {
     if (around === null && spot !== null) return spot;
     const { frame } = systemGeometry(system);
-    const next = around === null ? nextStarRing(frame, null) : nextMoonRing(frame, around);
-    return { radius: next, angle: 0 };
+    if (around !== null) return nextMoonPlace(frame, around);
+    return { radius: nextStarRing(frame, null), angle: 0 };
   }
 
   /** Adds `ask`'s body for the window's `mine`th opening, once at a time, noting its `picked` class. */
@@ -294,6 +303,7 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
         seed: newSeed(),
         shown: null,
         waiting: null,
+        centreClicked: false,
       });
     },
 
@@ -368,7 +378,7 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
 
     noteScene() {
       const { waiting } = get();
-      if (waiting !== null && sceneSystem() !== waiting.ask.system) set({ waiting: null });
+      if (waiting !== null && sceneSystem() !== waiting.ask.system) get().dropWaiting();
     },
 
     noteRecent(key) {
@@ -394,12 +404,14 @@ export const useAddBodyStore = create<AddBodyState>((set, get) => {
     async placeAt(at) {
       const { waiting } = get();
       if (waiting === null || adding === opening) return false;
+      set({ centreClicked: at.radius <= 0 });
+      if (at.radius <= 0) return false;
       return add(opening, askedAt(waiting, at), waiting.ask.class);
     },
 
     dropWaiting() {
       if (get().waiting === null) return false;
-      set({ waiting: null });
+      set({ waiting: null, centreClicked: false });
       return true;
     },
   };
