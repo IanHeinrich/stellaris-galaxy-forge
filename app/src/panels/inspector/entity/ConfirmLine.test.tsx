@@ -29,8 +29,14 @@ class Drawn {
   isConnected = true;
   tabIndex = 0;
   parentElement: Drawn | null = null;
-  constructor(readonly name: string) {}
-  focus = () => void (page.activeElement = this);
+  /** Without a `box` of its own, as `display: contents` leaves it, it takes no focus. */
+  constructor(
+    readonly name: string,
+    readonly box = true,
+  ) {}
+  focus = () => {
+    if (this.box) page.activeElement = this;
+  };
   closest = () => null as unknown;
   contains = () => false;
   querySelector = () => null;
@@ -98,6 +104,15 @@ describe("the focus once an edit's warnings are answered", () => {
     expect(focused()).toBe("Deposits");
   });
 
+  it("goes past a block with no box of its own", async () => {
+    const remove = new Drawn("Remove");
+    remove.isConnected = false;
+    const block = new Drawn("the class's rows", false);
+    block.parentElement = new Drawn("the body's rows");
+    await answered(remove, block, "Add anyway");
+    expect(focused()).toBe("the body's rows");
+  });
+
   it("stays where the player moved it", async () => {
     const other = new Drawn("Size");
     const move = () => void (page.activeElement = other);
@@ -143,9 +158,12 @@ describe("the focus once a removed deposit's row goes", () => {
   it.each([
     ["at once", []],
     ["after its warnings", clearing],
-  ])("goes to its block, for one taken off %s", async (_, cleared) => {
-    const [block, remove, line] = ["Deposits", "✕", "the warnings"].map((name) => new Drawn(name));
-    remove.parentElement = line.parentElement = block;
+  ])("goes to the nearest block with a box, for one taken off %s", async (_, cleared) => {
+    const [rows, remove, line] = ["the body's rows", "✕", "the warnings"].map((n) => new Drawn(n));
+    // The rows a class decides stand in a wrapper that has no box.
+    const wrapper = new Drawn("the class's rows", false);
+    wrapper.parentElement = rows;
+    remove.parentElement = line.parentElement = wrapper;
     await landPage(world({ deposits: [JUNGLE, ROCKS], clearing: cleared }));
     let landed: () => void = () => undefined;
     mockedIpc.getPlanetPage.mockImplementation(
@@ -175,7 +193,7 @@ describe("the focus once a removed deposit's row goes", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(host.render()).not.toContain("Remove d_dense_jungle");
     await takenOff(remove);
-    expect(focused()).toBe("Deposits");
+    expect(focused()).toBe("the body's rows");
   });
 });
 
