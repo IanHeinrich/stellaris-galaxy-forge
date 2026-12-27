@@ -17,6 +17,7 @@ mod query;
 mod report;
 mod save;
 mod surveys;
+mod trial;
 
 use std::cell::OnceCell;
 use std::path::{Path, PathBuf};
@@ -44,6 +45,7 @@ use file::DiskStamp;
 pub use file::{DiskChange, SaveConsent};
 use journal::Journal;
 pub use save::{MegastructureStanding, SaveQueries};
+pub use trial::Trial;
 
 #[derive(Debug, thiserror::Error)]
 pub enum SessionError {

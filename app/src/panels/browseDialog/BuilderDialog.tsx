@@ -30,7 +30,7 @@ export function BuilderDialog({
     <WindowFrame
       title={title}
       className={className}
-      place={{ kind: "fill" }}
+      place="fill"
       onClose={onClose}
       keyboard={{ kind: "form", onSubmit }}
       foot={foot}

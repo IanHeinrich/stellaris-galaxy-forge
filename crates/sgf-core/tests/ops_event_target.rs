@@ -159,3 +159,24 @@ fn a_save_without_targets_or_flags_still_takes_one() {
         }
     }
 }
+
+#[test]
+fn a_target_stands_in_the_system_it_names_or_the_one_of_its_body() {
+    let mut session = open_4_5();
+    session
+        .apply(add("sgf_body", EventTargetOf::Body { body: BARREN }))
+        .expect("the body's");
+    session
+        .apply(add("sgf_country", EventTargetOf::Country { country: 0 }))
+        .expect("the country's");
+    let save = session
+        .save("errors.doing.read_event_targets")
+        .expect("a 4.x save");
+    assert_eq!(
+        save.event_target_system("tiyanki_graveyard_system"),
+        Some(46)
+    );
+    assert_eq!(save.event_target_system("sgf_body"), Some(1));
+    assert_eq!(save.event_target_system("sgf_country"), None);
+    assert_eq!(save.event_target_system("sgf_unheld"), None);
+}

@@ -5,9 +5,11 @@ use crate::format::save::read::{
 use crate::format::save::write::bodies::{copy_bodies, move_planet};
 use crate::format::save::write::map::{add_system, add_systems, wormhole_pair};
 use crate::format::save::write::megastructures::{add_megastructure, add_ring_world};
-use crate::format::save::{alloc, event_targets, site};
+use crate::format::save::{alloc, event_targets, planet_entity, planet_system, site};
 use crate::message::Message;
-use crate::ops::{LaneEnd, MegastructureDismantle, NewBody, NewRingWorld, Op, OpError, SystemAdd};
+use crate::ops::{
+    EventTargetOf, LaneEnd, MegastructureDismantle, NewBody, NewRingWorld, Op, OpError, SystemAdd,
+};
 use crate::saved_system::Kept;
 use crate::views::details::ConstructionSite;
 use crate::views::{OrbitPlacement, PlanetMoveCheck, PlanetMoveTargets, RingWorldClearing};
@@ -201,6 +203,20 @@ impl SaveQueries<'_> {
     /// whose script saves it leaves to the one there.
     pub fn holds_event_target(&self, name: &str) -> bool {
         event_targets::find(&self.session.doc, name).is_some()
+    }
+
+    /// The system the global event target named `name` stands in: the one it names, or that of
+    /// the body it names. `None` for a target of another kind, or that the save doesn't hold.
+    pub fn event_target_system(&self, name: &str) -> Option<u32> {
+        let doc = &self.session.doc;
+        match event_targets::find(doc, name)?.1.target? {
+            EventTargetOf::System { system } => Some(system),
+            EventTargetOf::Body { body } => {
+                let (node, src) = planet_entity(doc, body).ok()?;
+                planet_system(&node, src, body).ok()
+            }
+            EventTargetOf::Country { .. } => None,
+        }
     }
 
     /// Where the save planets `planets` may move together, and which of them cannot move.

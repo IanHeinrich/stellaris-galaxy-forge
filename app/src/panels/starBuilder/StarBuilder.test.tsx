@@ -9,7 +9,7 @@ import { editResult, OPEN_RESULT } from "../../store/fixture";
 import { useGameDataStore } from "../../store/gameDataStore";
 import { useGeneratorStore } from "../../store/gameData/generatorStore";
 import { specialLinksNow } from "../../store/galaxy/specialLinks";
-import { useSpecialPickerStore } from "../../store/pickers/specialPickerStore";
+import { useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { useStarBuilderStore } from "../../store/pickers/starBuilderStore";
 import { useStarPickerStore } from "../../store/pickers/starPickerStore";
 import { armSession, resetStores } from "../../store/storeFixture";
@@ -336,7 +336,7 @@ describe("the builder", () => {
     builder().setStarClass("sc_black_hole");
     builder().setNoPlanets(true);
     expect(stored.get("sgf.starBuilder.noPlanets")).toBe("true");
-    useSpecialPickerStore.getState().setJoin(true);
+    useAddSystemStore.getState().setJoin(true);
     submit();
     await until(() => expect(mockedIpc.addBuiltSystem).toHaveBeenCalledTimes(2));
     const [, , , second, joined] = mockedIpc.addBuiltSystem.mock.calls[1];
@@ -387,11 +387,11 @@ describe("the builder", () => {
     });
   });
 
-  it("starts with Join unticked, shared with the Special picker", async () => {
-    expect(useSpecialPickerStore.getState().join).toBe(false);
+  it("starts with Join unticked, shared with the Add a system window", async () => {
+    expect(useAddSystemStore.getState().join).toBe(false);
     expect(builder().noPlanets).toBe(false);
     await openBuilder();
-    useSpecialPickerStore.getState().setJoin(true);
+    useAddSystemStore.getState().setJoin(true);
     expect(stored.get("sgf.special.join")).toBe("true");
   });
 });

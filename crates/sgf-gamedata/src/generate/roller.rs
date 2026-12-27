@@ -1,16 +1,15 @@
 //! The bodies of one system, rolled where its layout's walk places them.
 
-use sgf_core::ops::{BodyKind, BodySpec, GivenName};
+use sgf_core::ops::{BodyKind, BodySpec};
 
 use super::GenerateError;
 use super::bodies::body;
+use super::walker::{Moons, Planets, Satellites, Walker};
 use crate::GameData;
-use crate::generate::layouts::star_body;
 use crate::generate::multi_star::own_class;
-use crate::initializers::orbit_walk::{self, Placed, Walk, draw};
+use crate::initializers::orbit_walk::{self, Placed};
 use crate::initializers::rolls::{ClassDraw, RingRoll, list_members, ring_roll};
 use crate::initializers::{BodyClass, InitPlanet, body_size};
-use crate::install::script::Range;
 use crate::registries::planet_classes::PlanetClassDef;
 use crate::registries::star_classes::StarClass;
 use crate::rng::Rng;
@@ -214,8 +213,16 @@ impl<'g> Roller<'g> {
         let Some(class) = self.class(star, &block.class, orbit, false)? else {
             return Ok(None);
         };
-        let size = self.size(block, class, false)?;
+        let mut class = class;
+        let mut size = self.size(block, class, false)?;
         let moons = self.moons(star, &block.moons, orbit)?;
+        if class.asteroid
+            && !moons.is_empty()
+            && let Some(planet) = self.with_moons(block)
+        {
+            class = planet;
+            size = self.size(block, class, false)?;
+        }
         let ring = self.ring(block, class);
         Ok(Some(RolledPlanet {
             spec: BodySpec {
@@ -225,6 +232,15 @@ impl<'g> Roller<'g> {
             block,
             moons,
         }))
+    }
+
+    /// The class of a planet of `block` that rolled as an asteroid and has moons: another of its
+    /// list's, `None` where that has no other. Whether the game leaves such a planet an asteroid
+    /// is unknown, and no save we have holds one with moons.
+    fn with_moons(&mut self, block: &InitPlanet) -> Option<&'g PlanetClassDef> {
+        let listed = list_members(self.gd, block.class.named()?, false)?;
+        let planets: Vec<&PlanetClassDef> = listed.into_iter().filter(|c| !c.asteroid).collect();
+        self.rng.pick(&planets).copied()
     }
 
     pub(super) fn moons(
@@ -275,16 +291,10 @@ impl<'g> Roller<'g> {
         }
         let draw = ClassDraw::of(self.gd, star, class, moon).ok_or_else(unknown)?;
         let mut weighted = draw.at(orbit).0;
-        // Both samples' orbital ring systems hold their random_colonizable world at 125, past
-        // the habitable classes' 60 to 100, while example.txt says one too near the star fails.
         // A moon no class fits is still not spawned.
         let colonizable = *class == BodyClass::Random(Some(true)) && !moon;
         if colonizable && weighted.iter().all(|(_, w)| *w <= 0.0) {
-            weighted = draw
-                .0
-                .into_iter()
-                .filter(|(c, _)| c.distance_from_sun.is_none_or(|band| band.min <= orbit))
-                .collect();
+            weighted = draw.begun(orbit).0;
         }
         Ok(self.rng.weighted(&weighted).copied())
     }
@@ -353,140 +363,5 @@ pub(super) fn draw_ring(
     match ring_roll(block.and_then(|b| b.has_ring), class) {
         RingRoll::Fixed(ring) => ring,
         RingRoll::Chance(chance) => roll < chance,
-    }
-}
-
-/// The roller walking a list of blocks, drawing each count, distance and angle from its
-/// stream, with what it does with each placed body left to `P`.
-struct Walker<'r, 'g, P> {
-    pub(super) roller: &'r mut Roller<'g>,
-    pub(super) bodies: P,
-}
-
-/// What a [`Walker`] does with each body it places.
-trait Bodies<'g> {
-    fn body(
-        &mut self,
-        roller: &mut Roller<'g>,
-        block: &'g InitPlanet,
-        placed: Placed<f64>,
-    ) -> Result<(), GenerateError>;
-}
-
-impl<'g, P: Bodies<'g>> Walk<'g> for Walker<'_, 'g, P> {
-    type Number = f64;
-    type Error = GenerateError;
-
-    fn count(&mut self, block: &'g InitPlanet) -> u32 {
-        self.roller.count(block)
-    }
-
-    fn distance(&mut self, distance: Range) -> f64 {
-        draw::distance(&mut self.roller.rng, distance)
-    }
-
-    fn angle(&mut self, angle: Range) -> f64 {
-        draw::angle(&mut self.roller.rng, angle)
-    }
-
-    fn no_angle(&mut self) -> f64 {
-        draw::any_angle(&mut self.roller.rng)
-    }
-
-    /// The orbit to the two decimals the game writes, without the noise of summing its steps.
-    fn body(&mut self, block: &'g InitPlanet, placed: Placed<f64>) -> Result<(), GenerateError> {
-        let orbit = (placed.orbit * 100.0).round() / 100.0;
-        self.bodies
-            .body(self.roller, block, Placed { orbit, ..placed })
-    }
-}
-
-/// The system's own bodies: its star `S`, the fixed name its block gives it, and what orbits
-/// the centre. The first block whose class is a star's gives the star.
-pub(super) struct Planets<'g, S> {
-    pub(super) star: S,
-    pub(super) star_name: Option<GivenName>,
-    pub(super) planets: Vec<Orbiter<'g>>,
-}
-
-impl Default for Planets<'_, Option<RolledStar<'_>>> {
-    fn default() -> Self {
-        Self {
-            star: None,
-            star_name: None,
-            planets: Vec::new(),
-        }
-    }
-}
-
-impl<'g> Bodies<'g> for Planets<'g, Option<RolledStar<'g>>> {
-    fn body(
-        &mut self,
-        roller: &mut Roller<'g>,
-        block: &'g InitPlanet,
-        placed: Placed<f64>,
-    ) -> Result<(), GenerateError> {
-        if star_body(roller.gd, &block.class) {
-            let primary = self.star.is_none();
-            let mut star = roller.star(block, placed, primary)?;
-            if primary {
-                self.star_name = star.spec.name.take();
-                self.star = Some(star);
-            } else {
-                self.planets.push(Orbiter::Star(star));
-            }
-            return Ok(());
-        }
-        if roller.stars_only {
-            return Ok(());
-        }
-        if let Some(planet) = roller.planet(block, placed)? {
-            self.planets.push(Orbiter::Planet(planet));
-        }
-        Ok(())
-    }
-}
-
-/// A star's planets, each class drawn at its orbit about the star.
-struct Satellites<'g>(pub(super) Vec<RolledPlanet<'g>>);
-
-impl<'g> Bodies<'g> for Satellites<'g> {
-    fn body(
-        &mut self,
-        roller: &mut Roller<'g>,
-        block: &'g InitPlanet,
-        placed: Placed<f64>,
-    ) -> Result<(), GenerateError> {
-        if let Some(planet) = roller.planet(block, placed)? {
-            self.0.push(planet);
-        }
-        Ok(())
-    }
-}
-
-/// A planet's moons, each class drawn for the planet's orbit about a star of `star`.
-pub(super) struct Moons<'g> {
-    pub(super) star: &'g StarClass,
-    planet_orbit: f64,
-    pub(super) moons: Vec<Rolled<'g>>,
-}
-
-impl<'g> Bodies<'g> for Moons<'g> {
-    fn body(
-        &mut self,
-        roller: &mut Roller<'g>,
-        block: &'g InitPlanet,
-        placed: Placed<f64>,
-    ) -> Result<(), GenerateError> {
-        let Some(class) = roller.class(self.star, &block.class, self.planet_orbit, true)? else {
-            return Ok(());
-        };
-        let size = roller.size(block, class, true)?;
-        let mut spec = body(class, size, placed.orbit, placed.angle, block);
-        if spec.kind == BodyKind::Asteroid {
-            spec.kind = BodyKind::Planet;
-        }
-        self.moons.push(Rolled { spec, block });
-        Ok(())
     }
 }

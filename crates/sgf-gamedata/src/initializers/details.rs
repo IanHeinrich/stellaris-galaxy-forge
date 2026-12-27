@@ -46,8 +46,8 @@ use crate::views::{PlaceholderBody, RolledBody, RolledStructure, SystemRoll};
 /// The planets and moons one initializer spawns, with the dig sites they carry and the
 /// ambient objects their effects create.
 #[derive(Debug, Default)]
-struct Bodies {
-    planets: Vec<PlanetSummary>,
+pub(super) struct Bodies {
+    pub(super) planets: Vec<PlanetSummary>,
     sites: Vec<ArchaeologySite>,
     ambient_objects: Vec<AmbientObject>,
 }
@@ -649,7 +649,7 @@ impl GameData {
 
     /// The bodies `init` places, each with what its block states, before what the game can
     /// roll for them is filled in; and the bodies they were expanded from, in the same order.
-    fn unrolled<'i>(&self, init: &'i Initializer) -> (Vec<Body<'i>>, Bodies) {
+    pub(super) fn unrolled<'i>(&self, init: &'i Initializer) -> (Vec<Body<'i>>, Bodies) {
         let mut out = Bodies::default();
         let system = star_class_of(Some(init));
         let expanded: Vec<Body<'_>> = initializers::expand(&init.planets).collect();

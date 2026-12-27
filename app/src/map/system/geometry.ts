@@ -1,5 +1,6 @@
 import type { Graphics, Sprite, Texture } from "pixi.js";
 import type { Bounds } from "../../generated/Bounds";
+import { HAZE_ART } from "../../generated/constants";
 import { WORMHOLE_RADIUS } from "../../lib/details/discs";
 import type { BodyPlacement, Ring, SystemLayout } from "../../lib/details/orbits";
 import { modelSize } from "../../lib/megastructures/structures";
@@ -13,8 +14,10 @@ import type { SceneBody } from "./bodies";
 import type { Exit } from "./context";
 import type { BodyLook } from "./look";
 
+/** The atmosphere haze never reaches less than this far past the limb, in pixels. */
+export const HAZE_FLOOR_PX = 2;
 /** The smallest a body's disc radius is drawn, in screen pixels, before the marker factor. */
-const BODY_FLOOR_PX = 3;
+export const BODY_FLOOR_PX = 3;
 /** The smallest a wormhole's vortex is drawn, in screen pixels, before the marker factor. */
 const WORMHOLE_FLOOR_PX = 8;
 /**
@@ -201,6 +204,11 @@ export function onBodyModels(
   });
 }
 
+/** The screen-pixel floor of a disc radius at `scale`, in world units. */
+export function leastDisc(scale: number, floorPx = BODY_FLOOR_PX): number {
+  return (floorPx * markerScale(scale)) / scale;
+}
+
 /**
  * A body's drawn disc radius in world units at `scale`: its own, or the screen-pixel floor, and
  * for a body of a flat `look` no more than half `FLAT_BODY_MAX_PX` on screen. A body drawn from
@@ -209,13 +217,24 @@ export function onBodyModels(
 export function drawnDisc(
   disc: number,
   scale: number,
-  look: Pick<BodyLook, "flat" | "model">,
+  look: Pick<BodyLook, "flat" | "model" | "floorPx">,
 ): number {
-  const floor = (BODY_FLOOR_PX * markerScale(scale)) / scale;
+  const floor = leastDisc(scale, look.floorPx);
   const model = look.model ? modelRadius(look.model) : null;
   if (model !== null) return Math.max(model, floor);
   const r = Math.max(disc, floor);
   return look.flat ? Math.min(r, FLAT_BODY_MAX_PX / 2 / scale) : r;
+}
+
+/** How far past the limb of a body drawn `radius` across its middle its haze reaches, in world units. */
+export function drawnHaze(
+  { atmosphere, look }: Pick<SceneBody, "atmosphere" | "look">,
+  radius: number,
+  scale: number,
+): number {
+  if (atmosphere === null) return 0;
+  const floor = (look.hazePx ?? HAZE_FLOOR_PX) / scale;
+  return Math.max(HAZE_ART.width * atmosphere.width * radius, floor);
 }
 
 /**
