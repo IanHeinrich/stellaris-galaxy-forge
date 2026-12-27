@@ -1,9 +1,13 @@
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { useGameDataStore } from "../../store/gameDataStore";
+import { resetStores } from "../../store/storeFixture";
 import { countryNode } from "../../test/builders";
 import { ownerColors } from "../visual/ownerColors";
 import { draftedCountry, empireLookOp, independentPart, lookWith } from "./empireLook";
 
 const NO_PALETTE = new Map();
+
+afterEach(resetStores);
 
 /** An empire of a 4.5 save whose map uses the flag's two colours, which its last two repeat. */
 const FLAGGED = countryNode({
@@ -55,6 +59,20 @@ it("renames only where the player typed another name", () => {
     type: "RenameEmpire",
     country: 7,
     name: "Kell",
+  });
+});
+
+it("calls an empire whose name is still being read by its id", () => {
+  const key = "EMPIRE_NAME_FORMAT";
+  const value = { key: "NAME_Kel", literal: false, variables: [] };
+  const name = { key, literal: false, variables: [{ name: "1", value }] };
+  useGameDataStore.setState({ status: "ready", names: new Map(), requestName: vi.fn() });
+  const op = empireLookOp(countryNode({ ...OWN_COLOURS, name, name_key: key }), {
+    primary: "gold",
+    fill: "red",
+  });
+  expect(op).toMatchObject({
+    description: { key: "ops.changed_empire_flag_and_colours", args: { empire: "country #7" } },
   });
 });
 
@@ -115,7 +133,7 @@ it("starts the map fill from the flag colour the map fills with, the third where
   );
   const three = countryNode({
     ...FLAGGED,
-    colors: ["dark_brown", "green", "black", "null", "null", "null"],
+    colors: ["dark_brown", "green", "black"],
     painted_border: "dark_brown",
     painted_fill: "green",
   });

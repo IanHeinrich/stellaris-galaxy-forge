@@ -64,6 +64,14 @@ const EMPIRE = countryNode({
   flag_icon: { category: "pointy", file: "flag_pointy_2.dds" },
   flag_background: { category: "backgrounds", file: "00_solid.dds" },
 });
+/** The palette of an empire whose map fill is its flag's third colour. */
+const THREE_COLOURS = new Map(
+  [
+    colour("dark_brown", "#6b4428", "#3a2617"),
+    colour("green", "#2e6629", "#2e6629"),
+    colour("black", "#1b1b1b", "#1b1b1b"),
+  ].map((c) => [c.name, c]),
+);
 /** The same with a map border and fill of its own. */
 const OWN_COLOURS: CountryNode = {
   ...EMPIRE,
@@ -187,13 +195,22 @@ const tilesIn = (html: string, label: string) => {
   );
 };
 const headings = (html: string) => [...html.matchAll(/<h2>([^<]*)<\/h2>/g)].map(([, h]) => h);
+/** The colours the map takes from the flag, each with its swatch. */
+const painted = (html: string) =>
+  [
+    ...html.matchAll(
+      /<span class="look-swatch" style="background:([^"]*)"><\/span>([^<]*: [^<]*)</g,
+    ),
+  ].map(([, color, said]) => `${said} ${color}`);
 const flag = (html: string) => /class="empire-flag"><img src="tex:([^"]*)"/.exec(html)?.[1];
 
 describe("the window for an empire's name, flag and colours", () => {
   it("shows every choice in words, with the flag and both borders beside them", async () => {
     const draw = await opened();
     const html = draw();
-    expect(html).toMatch(/role="dialog" aria-modal="true" aria-label="Name, flag and colours"/);
+    expect(html).toMatch(
+      /role="dialog" aria-modal="true" aria-label="Edit name, flag and colours · Test Empire"/,
+    );
     expect(headings(html).slice(-3)).toEqual([
       "Emblem · Pointy 2",
       "Background · Solid",
@@ -283,15 +300,10 @@ describe("the window for an empire's name, flag and colours", () => {
   });
 
   it("starts the map fill from the flag colour the map fills with", async () => {
-    const three = [
-      colour("dark_brown", "#6b4428", "#3a2617"),
-      colour("green", "#2e6629", "#2e6629"),
-      colour("black", "#1b1b1b", "#1b1b1b"),
-    ];
-    useGameDataStore.setState({ mapColors: new Map(three.map((c) => [c.name, c])) });
+    useGameDataStore.setState({ mapColors: THREE_COLOURS });
     const draw = await opened({
       ...EMPIRE,
-      colors: ["dark_brown", "green", "black", "null", "null", "null"],
+      colors: ["dark_brown", "green", "black"],
       painted_border: "dark_brown",
       painted_fill: "green",
     });
@@ -307,6 +319,36 @@ describe("the window for an empire's name, flag and colours", () => {
         setMap({ border: "dark_brown", fill: "black" }),
       ),
     );
+  });
+
+  it("says which of the flag's colours the map's border and fill take", async () => {
+    useGameDataStore.setState({ mapColors: THREE_COLOURS });
+    const draw = await opened({
+      ...EMPIRE,
+      colors: ["dark_brown", "green", "black"],
+      painted_border: "dark_brown",
+      painted_fill: "green",
+      has_map_colors: false,
+    });
+    const html = draw();
+    expect(html).toContain("The map uses the flag&#x27;s colours.");
+    expect(painted(html)).toEqual(["Map border: Dark Brown #6b4428", "Map fill: Black #1b1b1b"]);
+    choose("Black");
+    expect(painted(draw())).toEqual(["Map border: Black #1b1b1b", "Map fill: Green #2e6629"]);
+  });
+
+  it("lists none of them while the map has colours of its own", async () => {
+    const html = (await opened(OWN_COLOURS))();
+    expect(html).not.toContain("The map uses the flag");
+    expect(painted(html)).toEqual([]);
+  });
+
+  it("starts in the name, and keeps the saved name in its title", async () => {
+    const draw = await opened();
+    const field = lastDrawn(({ props }) => props["aria-label"] === "Empire name", "the name");
+    expect(field.autoFocus).toBe(true);
+    type("Kel");
+    expect(draw()).toContain("<h1>Edit name, flag and colours · Test Empire</h1>");
   });
 
   it("names a colour as the game does, and in words of its own where the game has no name", async () => {
@@ -522,6 +564,26 @@ describe("an empire that can't take every change", () => {
         setFlag({ icon_category: "extra_shapes", icon_file: "star.dds" }),
       ),
     );
+  });
+
+  it("shows the colours without letting them change until game data is loaded", async () => {
+    useGameDataStore.setState({
+      flagParts: { emblems: [], backgrounds: [] },
+      mapColors: new Map(),
+    });
+    const html = (await opened(OWN_COLOURS))();
+    expect(html).not.toContain("unknown:");
+    expect(html).not.toContain('role="radio"');
+    for (const said of [
+      "Flag primary: Intense Red",
+      "Flag secondary: Light Pink",
+      "Map border: Light Pink",
+      "Map fill: Dark Teal",
+      "Load game data to pick from the game&#x27;s palette.",
+    ]) {
+      expect(html).toContain(said);
+    }
+    expect(drawnCheckbox().disabled).toBe(true);
   });
 
   it("opens for an empire with no systems", async () => {

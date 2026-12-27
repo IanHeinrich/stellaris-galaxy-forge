@@ -16,7 +16,7 @@ import { useGameDataStore } from "../../../store/gameDataStore";
 import { Picture } from "./Picture";
 import { useRested } from "./useRested";
 
-/** How wide the flag is baked: twice the most it is shown at, for a scaled screen. */
+/** How wide the flag is baked: a little more than it is ever shown at, twice the game's own art. */
 const FLAG_PX = 420;
 
 const SAMPLES = [
@@ -88,6 +88,7 @@ export function EmpireLookResult({
           aria-label={t("entity.country.empire_name")}
           value={name}
           placeholder={unread}
+          autoFocus
           onChange={(e) => onRename(e.currentTarget.value)}
         />
         <span className="edit-field-icon" aria-hidden="true">

@@ -374,7 +374,7 @@
   gap: 6px;
 }
 
-.look-parts button {
+.look-parts > * {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -384,11 +384,18 @@
   width: 14px;
 }
 
-/* The flag gives way first: its name and the borders stay in view as the window gets shorter. */
+.look-shown {
+  gap: 4px 14px;
+  font-size: var(--text-note);
+}
+
+/* The flag takes the height its name and the borders leave, up to the width of its side, and gives
+   way first as the window gets shorter. */
 .empire-flag {
-  flex: 0 1 210px;
+  flex: 1 1 210px;
   width: 100%;
   min-height: 72px;
+  max-height: 400px;
 }
 
 .empire-flag img {

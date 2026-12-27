@@ -17,13 +17,17 @@ export interface Swatch {
   color?: string;
 }
 
-/** A palette colour as a swatch: its colour for `use`, and its name, or a note that it is not there. */
+/**
+ * A palette colour as a swatch: its colour for `use`, and its name, or a note that it is not there.
+ * Until a palette is read, its name in words alone.
+ */
 export function paletteSwatch(
   name: string,
   palette: ReadonlyMap<string, MapColor>,
   use: PaletteUse,
 ): Swatch {
   const color = palette.get(name);
+  if (palette.size === 0) return { key: name, label: keyWords(name) };
   if (color === undefined) return { key: name, label: t("edits.flags.unknown_color", { name }) };
   return { key: name, label: color.label ?? keyWords(name), color: color[use] };
 }

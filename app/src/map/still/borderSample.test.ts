@@ -22,7 +22,7 @@ import { countryNode } from "../../test/builders";
 import { openWith } from "../../test/session";
 import { getTextures, resetTextureFetch, textureFetch } from "../../test/textures";
 import { until } from "../../test/wait";
-import { childByLabel, drawnText, stubTextMeasurement } from "../layers/fixture";
+import { childByLabel, drawnLabels, drawnText, stubTextMeasurement } from "../layers/fixture";
 import * as regionPainter from "../layers/regionPainter";
 import { TerritoryLook } from "../layers/territoryLook";
 import { BORDER_STILLS, borderSample, type BorderView, type SampleEmpire } from "./borderSample";
@@ -50,8 +50,8 @@ const EMPIRE: SampleEmpire = {
   colors: ownerColors(COUNTRY, 0, PALETTE),
 };
 
-/** What the map's own layers draw of `EMPIRE` seen from `view`. */
-function drawnFrom(view: BorderView): Container {
+/** What the map's own layers draw of `empire` seen from `view`, in a frame `width` across. */
+function drawnFrom(view: BorderView, empire = EMPIRE, width = 190): Container {
   const render = vi.fn<(options: { container: Container }) => void>();
   const renderer = {
     resolution: 1,
@@ -62,8 +62,8 @@ function drawnFrom(view: BorderView): Container {
     generateTexture: () => Texture.EMPTY,
   } as unknown as Renderer;
   const canvas = { width: 0, height: 0, getContext: () => ({ drawImage: vi.fn() }) };
-  const frame = { canvas, width: 190, height: 143 } as unknown as StillFrame;
-  new SampleGalaxy(renderer).show(borderSample(EMPIRE, view), frame);
+  const frame = { canvas, width, height: width * 0.75 } as unknown as StillFrame;
+  new SampleGalaxy(renderer).show(borderSample(empire, view), frame);
   return render.mock.lastCall![0].container;
 }
 
@@ -125,6 +125,29 @@ it("names the empire over its territory only from afar, as the map does", () => 
   expect(shownIn(names("far")).flatMap(drawnText)).toContain("Test Empire");
   expect(names("near").visible).toBe(false);
 });
+
+it("gives a long name the same part of a narrow sample as of a wide one", () => {
+  const share = (width: number) => {
+    const long = { ...EMPIRE, label: "Valmennax Consciousness" };
+    const names = childByLabel(drawnFrom("far", long, width), "names");
+    return shownIn(names).flatMap(drawnLabels)[0].getBounds().width / width;
+  };
+  expect(share(163)).toBeCloseTo(share(190), 1);
+  expect(share(120)).toBeCloseTo(share(190), 1);
+});
+
+/** How far `a` is from `b`, both `0xrrggbb`. */
+const apart = (a: number, b: number) =>
+  Math.hypot(...[16, 8, 0].map((shift) => ((a >> shift) & 0xff) - ((b >> shift) & 0xff)));
+
+it.each([0x808080, 0x3e3e3e, 0xffffff, 0x1b1b1b, 0xd76423, 0x2e6629, 0x4771b1, 0xc02020, 0xe0d62e])(
+  "gives the neighbour a colour that can be told from a border of %i",
+  (outline) => {
+    const empire = { ...EMPIRE, colors: { outline, fill: outline } };
+    const [, neighbour] = [...borderSample(empire, "near").over!.table!.values()];
+    expect(apart(neighbour.colors.outline, outline)).toBeGreaterThan(100);
+  },
+);
 
 it("puts the empire's emblem over its territory", async () => {
   const emblem = new Texture({ source: new Texture().source });

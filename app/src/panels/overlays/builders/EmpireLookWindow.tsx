@@ -38,7 +38,8 @@ function Shown({ country, onClose }: { country: CountryNode; onClose: () => void
   const { name } = lookWith(country, draft);
   const onChange = (part: LookDraft) => setDraft((held) => chosen(held, part, empireLook(country)));
   useGameDataStore((s) => s.names);
-  const unread = templateName(country).trim() === "" ? entityName("country", country) : "";
+  const heading = entityName("country", country);
+  const unread = templateName(country).trim() === "" ? heading : "";
   const unnamed = draft.name !== undefined && name.trim() === "";
   const unchanged = !unnamed && empireLookOp(country, draft) === null;
   const blocked = unnamed
@@ -54,7 +55,11 @@ function Shown({ country, onClose }: { country: CountryNode; onClose: () => void
   };
   return (
     <BuilderDialog
-      title={t("entity.country.look_title")}
+      title={
+        heading === ""
+          ? t("entity.country.edit_look")
+          : t("entity.country.look_title", { name: heading })
+      }
       className="look-window"
       onClose={onClose}
       onSubmit={() => void submit()}

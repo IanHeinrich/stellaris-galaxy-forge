@@ -46,7 +46,8 @@ function mapColor(
   return map === undefined ? undefined : parseHex(map);
 }
 
-function distance(a: number, b: number): number {
+/** How far apart two colours are, each `0xrrggbb`. */
+export function distance(a: number, b: number): number {
   const channel = (shift: number): number => ((a >> shift) & 0xff) - ((b >> shift) & 0xff);
   return Math.hypot(channel(16), channel(8), channel(0));
 }

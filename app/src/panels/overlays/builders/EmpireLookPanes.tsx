@@ -22,6 +22,7 @@ import {
   type LookDraft,
 } from "../../../lib/empires/empireLook";
 import type { MessageKey } from "../../../lib/i18n";
+import { fillName } from "../../../lib/visual/ownerColors";
 import { useT } from "../../../store/app/languageStore";
 import { useGameDataStore } from "../../../store/gameDataStore";
 import { BuilderChoice } from "../../browseDialog/BuilderDialog";
@@ -151,7 +152,37 @@ const swatchOf = (color: string | undefined) => (
   <span className="look-swatch" style={{ background: color }} />
 );
 
-/** The flag's two colours and the map's, one of them at a time chosen from the palette. */
+/** Colours that are only read: each with its swatch, where the palette has it, and its name. */
+function ShownColours({
+  parts,
+  names,
+}: {
+  parts: readonly ColourChoice[];
+  names: Partial<Record<ColourPart, string | null>>;
+}) {
+  const t = useT();
+  const palette = useGameDataStore((s) => s.mapColors);
+  return (
+    <div className="look-parts look-shown">
+      {parts.map(({ part, use, label }) => {
+        const name = names[part];
+        if (!name) return null;
+        const { label: said, color } = paletteSwatch(name, palette, use);
+        return (
+          <span key={part}>
+            {color !== undefined && swatchOf(color)}
+            {t("entity.country.colour_is", { part: t(label), name: said })}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * The flag's two colours and the map's, one of them at a time chosen from the palette. Without a
+ * palette they are only read, as are the map's while it takes them from the flag.
+ */
 function ColoursPane({ country, draft, onChange }: PanesProps) {
   const t = useT();
   const palette = useGameDataStore((s) => s.mapColors);
@@ -160,18 +191,18 @@ function ColoursPane({ country, draft, onChange }: PanesProps) {
   const [picked, setPicked] = useState<ColourPart>("primary");
   const look = lookWith(country, draft);
   const own: EmpireLook = empireLook(country);
-  const choices = [
-    ...(flagBlocked === null ? FLAG_COLOURS : []),
-    ...(look.independent ? MAP_COLOURS : []),
-  ];
+  const unread = palette.size === 0;
+  const mapChoices = look.independent ? MAP_COLOURS : [];
+  const choices = unread ? [] : [...(flagBlocked === null ? FLAG_COLOURS : []), ...mapChoices];
   const choice = choices.find(({ part }) => part === picked) ?? choices.at(0);
   const swatch = (name: string, use: PaletteUse) => paletteSwatch(name, palette, use);
   const mapBlocked = country.has_map_colors ? undefined : t("entity.country.map_colors_need_4_5");
-  const lines = [
+  const notes = [
     ...(mapBlocked === undefined ? [] : [mapBlocked]),
-    ...(mapBlocked === undefined && !look.independent ? [t("entity.country.map_uses_flag")] : []),
-    ...(choice === undefined ? [] : paletteLines(palette, source)),
+    ...(look.independent ? [] : [t("entity.country.map_uses_flag")]),
   ];
+  const drafted = draftedCountry(country, draft);
+  const painted = { border: drafted.painted_border, fill: fillName(drafted, palette) };
   const heading =
     choice === undefined
       ? t("entity.country.colours")
@@ -205,14 +236,19 @@ function ColoursPane({ country, draft, onChange }: PanesProps) {
             label={t("entity.country.independent_map_colour")}
             title={t("entity.country.independent_hint")}
             checked={look.independent}
-            disabledReason={mapBlocked}
+            disabledReason={
+              mapBlocked ?? (unread ? t("edits.flags.palette_needs_game_data") : undefined)
+            }
             onChange={(on) => {
               onChange(independentPart(country, draft, on, palette));
               setPicked(on ? "border" : "primary");
             }}
           />
         </div>
-        {choice !== undefined && palette.size > 0 && (
+        {unread && <ShownColours parts={[...FLAG_COLOURS, ...mapChoices]} names={look} />}
+        <Notes lines={notes} />
+        {!unread && !look.independent && <ShownColours parts={MAP_COLOURS} names={painted} />}
+        {choice !== undefined && (
           <TileList
             label={t(choice.label)}
             tiles={withOwn(
@@ -225,15 +261,18 @@ function ColoursPane({ country, draft, onChange }: PanesProps) {
             onChoose={(name) => onChange({ [choice.part]: name })}
           />
         )}
-        {lines.map((line) => (
-          <p key={line} className="muted look-only">
-            {line}
-          </p>
-        ))}
+        {(unread || choice !== undefined) && <Notes lines={paletteLines(palette, source)} />}
       </BuilderChoice>
     </div>
   );
 }
+
+const Notes = ({ lines }: { lines: readonly string[] }) =>
+  lines.map((line) => (
+    <p key={line} className="muted look-only">
+      {line}
+    </p>
+  ));
 
 /** The mods the chosen flag needs, one line each. */
 function FlagMods({ country, draft }: PanesProps) {
@@ -241,11 +280,7 @@ function FlagMods({ country, draft }: PanesProps) {
   const parts = useGameDataStore((s) => s.flagParts);
   const flag = empireFlag(draftedCountry(country, draft));
   const mods = flag === null ? [] : flagMods(flag, parts);
-  return mods.map((mod) => (
-    <p key={mod} className="muted look-only">
-      {t("entity.country.flag_needs_mod", { mod })}
-    </p>
-  ));
+  return <Notes lines={mods.map((mod) => t("entity.country.flag_needs_mod", { mod }))} />;
 }
 
 /** The choices of an empire's flag and colours, all in view. */

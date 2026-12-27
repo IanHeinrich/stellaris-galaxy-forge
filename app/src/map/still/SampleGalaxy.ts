@@ -54,6 +54,8 @@ export interface GalaxySample {
   /** The world point in the middle, and the pixels to a world unit. */
   readonly centre: Pt;
   readonly scale: number;
+  /** The world units across that a frame too narrow for them at `scale` shows smaller instead. */
+  readonly across?: number;
 }
 
 const UNNAMED: NameTemplate = { key: "", literal: true, variables: [] };
@@ -128,7 +130,9 @@ export class SampleGalaxy implements StillMount<GalaxySample> {
     this.shown = frame;
     const { cam } = this;
     cam.setViewport(frame.width, frame.height);
-    cam.easeTo(sample.centre.x, sample.centre.y, sample.scale, 0);
+    const { centre, scale, across } = sample;
+    const fitted = across === undefined ? scale : Math.min(scale, frame.width / across);
+    cam.easeTo(centre.x, centre.y, fitted, 0);
     const ctx = sampleContext(sample);
     for (const { id, layer } of this.layers) {
       const asked = sample.layers.includes(id);

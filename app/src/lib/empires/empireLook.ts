@@ -4,7 +4,7 @@ import type { EmpireFlag } from "../../generated/EmpireFlag";
 import type { MapColor } from "../../generated/MapColor";
 import type { Op } from "../../generated/Op";
 import { msg } from "../i18n";
-import { entityName, templateName } from "../names";
+import { entityName, kindAndId, templateName } from "../names";
 import { oneStep } from "../systemsBatch";
 import { fillName } from "../visual/ownerColors";
 import { emblemKey, empireFlag, sameFlag } from "./empireFlag";
@@ -139,7 +139,8 @@ export function empireLookOp(country: CountryNode, draft: LookDraft): Op | null 
     ops.push({ type: "SetEmpireMapColors", country: country.id, colors });
   }
   if (ops.length === 0) return null;
-  const empire = entityName("country", country);
+  // The name can still be on its way, which the edit's sentence can't wait for.
+  const empire = entityName("country", country) || kindAndId("country", country.id);
   return oneStep(
     ops,
     renamed
