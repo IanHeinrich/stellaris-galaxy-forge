@@ -38,7 +38,7 @@ pub struct PlanetClassDef {
     /// not at all.
     pub atmosphere: Option<Atmosphere>,
     pub colonizable: bool,
-    /// `initial = yes`: a species may start on it.
+    /// `initial = yes`: an empire can start on it.
     pub initial: bool,
     pub star: bool,
     /// `asteroid = yes`: named outside the planet numbering and never given moons.

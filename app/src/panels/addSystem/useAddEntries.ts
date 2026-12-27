@@ -7,7 +7,6 @@ import { offeredCounts, randomStarsLabel } from "../../lib/multiStar";
 import { bothRead, valueOf, type Read } from "../../lib/read";
 import type { SpecialEntry } from "../../lib/specialPicks";
 import { useTextMemo } from "../../store/app/languageStore";
-import { useCanEdit } from "../../store/fileSessionStore";
 import { useGeneratorStore } from "../../store/gameData/generatorStore";
 import { requestRegistry, useRegistry } from "../../store/gameData/registryReads";
 import { useGameDataStore } from "../../store/gameDataStore";
@@ -34,16 +33,16 @@ function starNamed(entry: SpecialEntry, label: ReturnType<typeof useStarClassLab
     : { kind: "cluster", pick: { ...entry.pick, summary } };
 }
 
-/** The stars a save's new system can have, and a random system of each star count; none in a scenario. */
-function useStarEntries(offered: boolean): readonly AddEntry[] {
+/** The stars a new system can have, and a random system of each star count. */
+function useStarEntries(): readonly AddEntry[] {
   const views = useGameDataStore((s) => s.starClasses);
-  const rolled = valueOf(useRegistry("rolledStarClasses", offered));
-  const arrangements = valueOf(useRegistry("arrangements", offered));
+  const rolled = valueOf(useRegistry("rolledStarClasses"));
+  const arrangements = valueOf(useRegistry("arrangements"));
   const picks = valueOf(useGeneratorStore((s) => s.picks));
   const isRegular = useRegularStar("rolled");
   const choices = useMemo(
-    () => (offered ? rolled?.flatMap((c) => views.get(c.key) ?? []) : undefined) ?? NO_VIEWS,
-    [offered, rolled, views],
+    () => rolled?.flatMap((c) => views.get(c.key) ?? []) ?? NO_VIEWS,
+    [rolled, views],
   );
   const named = useStarNames(choices);
   const labels = choices.map((view) => starClassLabel(view, named(view.key), named));
@@ -72,8 +71,8 @@ function useStarEntries(offered: boolean): readonly AddEntry[] {
 }
 
 /** The special systems, once read. */
-function useSpecialEntries(): readonly SpecialEntry[] {
-  const entries = valueOf(useAddSystemStore((s) => s.special)) ?? NO_SPECIAL;
+export function useSpecialEntries(read: Read<SpecialEntry[]>): readonly SpecialEntry[] {
+  const entries = valueOf(read) ?? NO_SPECIAL;
   const keys = useMemo(
     () => [...new Set(entries.flatMap((e) => e.pick.summary.star_classes.map((c) => c.key)))],
     [entries],
@@ -89,15 +88,14 @@ function useSpecialEntries(): readonly SpecialEntry[] {
 }
 
 /**
- * The window's groups with their rows: a save's stars and special systems, and a scenario's special
- * systems alone. `read` says whether both lists are here, and `retry` asks again for one that isn't.
+ * The window's groups with their rows, the stars and the special systems. `read` says whether both
+ * lists are here, and `retry` asks again for one that isn't.
  */
 export function useAddGroups(): { groups: AddGroup[]; read: Read<unknown>; retry: () => void } {
-  const offered = useCanEdit("added_systems");
-  const stars = useStarEntries(offered);
-  const special = useSpecialEntries();
-  const rolled = useRegistry("rolledStarClasses", offered);
+  const stars = useStarEntries();
   const read = useAddSystemStore((s) => s.special);
+  const special = useSpecialEntries(read);
+  const rolled = useRegistry("rolledStarClasses");
   const readSpecial = useAddSystemStore((s) => s.readSpecial);
   const pinned = useAddSystemStore((s) => s.pinned);
   const recent = useAddSystemStore((s) => s.recent);
@@ -108,7 +106,7 @@ export function useAddGroups(): { groups: AddGroup[]; read: Read<unknown>; retry
   );
   return {
     groups,
-    read: offered ? bothRead(rolled, read) : read,
+    read: bothRead(rolled, read),
     retry: () => {
       if (rolled.kind === "failed") requestRegistry("rolledStarClasses");
       if (read.kind === "failed") readSpecial();

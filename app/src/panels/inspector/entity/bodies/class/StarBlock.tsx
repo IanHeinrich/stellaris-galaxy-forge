@@ -4,6 +4,7 @@ import type { SystemNode } from "../../../../../generated/SystemNode";
 import type { PlanetEditAdapter } from "../../../../../lib/details/picker";
 import { starTypeChoices, starTypeRows } from "../../../../../lib/details/starBody";
 import { currentStarBodies, STARS_NEED_GAME_DATA } from "../../../../../lib/details/starClass";
+import { nodeName } from "../../../../../lib/names";
 import { useDetailsStore } from "../../../../../store/detailsStore";
 import { hasGameData, useGameDataStore } from "../../../../../store/gameDataStore";
 import { useT } from "../../../../../store/app/languageStore";
@@ -15,6 +16,7 @@ import { useNamed } from "../../../../useNamed";
 import { PlanetLandscapeField } from "./PlanetLandscapeField";
 import { SizeField } from "./SizeField";
 import { useShortStarItems } from "../../../../starPicker/useMoreStars";
+import { useShortStarNames } from "../../../../starPicker/useShortStarNames";
 import { useSingleStarClasses } from "../../../../useSingleStarClasses";
 
 /**
@@ -39,7 +41,8 @@ function StarTypeField({
   const read = useDetailsStore((s) => s.details.get(system.id));
   const fresh = currentStarBodies(read, stale, planetClasses, starClasses);
   const choices = starTypeChoices(planet.class, planetClasses);
-  const label = useNamed([planet.class, ...choices]);
+  const named = useNamed([planet.class, ...choices]);
+  const label = useShortStarNames([planet.class, ...choices], named);
 
   const icon = (key: string, Icon: typeof StarRowIcon) => {
     const view = singles.get(key);
@@ -47,16 +50,21 @@ function StarTypeField({
   };
   const items: IconPickerItem[] = starTypeRows(choices, label).map((row) => ({
     ...row,
+    fullLabel: named(row.key),
     icon: icon(row.key, StarRowIcon),
   }));
   const current: IconPickerItem = {
     key: planet.class,
     label: label(planet.class),
+    fullLabel: named(planet.class),
     icon: icon(planet.class, StarTriggerIcon),
   };
-  const listed = useShortStarItems(items, null, { kind: "types", keys: choices }, (key) => {
-    if (fresh) void edits.setStarType(key, { ...system, bodies: fresh }, starClasses);
-  });
+  const pick = (key: string) => {
+    if (fresh && key !== planet.class)
+      void edits.setStarType(key, { ...system, bodies: fresh }, starClasses);
+  };
+  const offer = { kind: "types", keys: [planet.class, ...choices] } as const;
+  const listed = useShortStarItems(items, planet.class, offer, pick, nodeName(system.name));
   const reason = !gameData
     ? t(STARS_NEED_GAME_DATA)
     : fresh === null

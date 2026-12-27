@@ -67,12 +67,7 @@ pub fn get_bypasses(game_data: State<'_, GameDataState>) -> Vec<BypassDef> {
 
 #[tauri::command(async)]
 pub fn get_initializers(game_data: State<'_, GameDataState>) -> Vec<InitializerView> {
-    listed(&game_data, |gd| {
-        gd.initializers
-            .iter()
-            .map(|i| InitializerView::new(i, gd))
-            .collect()
-    })
+    listed(&game_data, InitializerView::all)
 }
 
 /// Initializer `name`'s definition as the file that won it writes it, with its file and line.

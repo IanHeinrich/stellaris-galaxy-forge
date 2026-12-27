@@ -1,4 +1,5 @@
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { searchText } from "../../../lib/text";
 import { firstTextureUrl, onTextures } from "../../../lib/visual/textures";
 import { useT } from "../../../store/app/languageStore";
 import { BuilderChoice } from "../../browseDialog/BuilderDialog";
@@ -69,8 +70,8 @@ export function TilePane({
   const t = useT();
   const [query, setQuery] = useState("");
   const list = useRef<HTMLDivElement>(null);
-  const words = query.trim().toLowerCase();
-  const shown = tiles.filter((tile) => tile.label.toLowerCase().includes(words));
+  const words = searchText(query.trim());
+  const shown = tiles.filter((tile) => searchText(tile.label).includes(words));
 
   const onSearchKey = (e: KeyboardEvent) => {
     if (e.key !== ENTER && e.key !== "ArrowDown") return;

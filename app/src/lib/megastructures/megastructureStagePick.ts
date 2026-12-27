@@ -4,6 +4,7 @@ import type {
   MegastructureChain,
   MegastructureEntry,
 } from "./megastructurePicks";
+import { searchText } from "../text";
 
 /** Every stage of `entry`, row by row. */
 export function entryStages(entry: MegastructureEntry): MegastructureStage[] {
@@ -38,8 +39,8 @@ export function matchingEntries(
   entries: readonly MegastructureEntry[],
   query: string,
 ): MegastructureEntry[] {
-  const needle = query.trim().toLowerCase();
-  const holds = (text: string) => text.toLowerCase().includes(needle);
+  const needle = searchText(query.trim());
+  const holds = (text: string) => searchText(text).includes(needle);
   return entries.filter((entry) => {
     if (entry.unnamed) return needle !== "" && entryStages(entry).some((s) => holds(s.key));
     return (

@@ -9,6 +9,7 @@ import { usePrepareStore } from "./prepareStore";
 import { FILE_SCOPED, pickers } from "./resetScopes.file";
 import { useAddBodyStore } from "./pickers/addBodyStore";
 import { useAddSystemStore } from "./pickers/addSystemStore";
+import { useInitializerBrowserStore } from "./pickers/initializerBrowserStore";
 import { useStarBuilderStore } from "./pickers/starBuilderStore";
 import { useStarPickerStore } from "./pickers/starPickerStore";
 import { useToolStore } from "./toolStore";
@@ -36,6 +37,7 @@ export const GAME_DATA_SCOPED: readonly (() => void)[] = [
   () => useGeneratorStore.getState().clear(),
   () => useAddBodyStore.getState().noteGameData(),
   () => useAddSystemStore.getState().noteGameData(),
+  () => useInitializerBrowserStore.getState().noteGameData(),
   () => useStarBuilderStore.getState().noteGameData(),
   () => useStarPickerStore.getState().noteGameData(),
   () => useInspectorStore.getState().dropClassPicks(),

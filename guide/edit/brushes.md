@@ -137,7 +137,8 @@ These edits repeat:
 - moving systems
 - adding and cutting lanes
 - every brush stroke, and [shapes](shapes.md#use-symmetry-with-a-shape)
-- [adding a system](add-systems.md), except a special system or a cluster
+- [adding a system](add-systems.md), except a cluster or, in a save, a
+  special system
 - deleting systems. In a save, only the systems you added since you opened
   the file are deleted with the one you picked.
 - in a scenario, setting initializers and spawn points

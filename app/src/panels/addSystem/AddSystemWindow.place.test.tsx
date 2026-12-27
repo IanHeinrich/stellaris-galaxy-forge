@@ -1,18 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined }));
+vi.mock("../useTextureUrl", () => ({ useTextureUrl: () => undefined, useFirstMakeable: () => 0 }));
 vi.mock("zustand", () => import("../../test/zustandSnapshot"));
 
 import type { ClusterRoll } from "../../generated/ClusterRoll";
 import type { EditResult } from "../../generated/EditResult";
 import type { PlacedSystem } from "../../generated/PlacedSystem";
 import { bindStores } from "../../store/bindStores";
-import { editResult, SCENARIO_RESULT } from "../../store/fixture";
+import { editResult } from "../../store/fixture";
 import { drawnButton } from "../../test/drawn";
 import { shown } from "../../test/elements";
 import { flush } from "../../test/flush";
 import { mockedIpc } from "../../test/ipc";
-import { openWith } from "../../test/session";
 import { until } from "../../test/wait";
 import {
   METAL,
@@ -162,8 +161,7 @@ describe("Place while a roll is on its way", () => {
 
 describe("Place pressed twice", () => {
   it("adds one system, and a held Enter none", async () => {
-    await openWith(SCENARIO_RESULT);
-    await openPicker({ x: 3, y: 0 });
+    await openPicker({ x: -50, y: -20 });
     picker().highlight(METAL.layout.key);
     await until(() => expect(picker().shown).not.toBeNull());
     press("Enter", true);

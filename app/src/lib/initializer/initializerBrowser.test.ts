@@ -1,21 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { initializerView, initPlanetView } from "../../test/builders";
+import {
+  clusterPick,
+  detail,
+  initializerView,
+  initPlanetView,
+  pickSummary,
+} from "../../test/builders";
 import type { DepositView } from "../../generated/DepositView";
 import type { InitializerView } from "../../generated/InitializerView";
-import type { ModRef } from "./initializerGroups";
 import { notedRecent, pinToggle } from "../browsePicks";
+import type { SpecialEntry } from "../specialPicks";
 import {
+  browserEntries,
   browserGroups,
+  browserKey,
   initializerTotals,
-  newSystemRows,
   type BrowserGroup,
 } from "./initializerBrowser";
 
 const INSTALL = "C:/Stellaris";
 const VANILLA = `${INSTALL}/common/solar_system_initializers`;
 const MOD_A = "C:/Users/someone/Documents/Paradox Interactive/Stellaris/mod/more_stars";
-
-const MODS: ModRef[] = [{ name: "More Stars", path: MOD_A }];
 
 const entry = (
   name: string,
@@ -44,71 +49,144 @@ const LIST: InitializerView[] = [
     usage: "empire_init",
     empire_spawn: true,
   }),
+  entry("lost_colony", `${VANILLA}/federations_initializers.txt`, { usage: "origin" }),
   entry("misc_init_03", `${VANILLA}/misc_system_initializers.txt`, { usage: "misc_system_init" }),
-  entry("hostile_init_01", `${VANILLA}/hostile_system_initializers.txt`, {
-    usage: "misc_system_init",
-  }),
+  entry("hostile_init_01", `${VANILLA}/hostile_system_initializers.txt`),
+  entry("prethoryn_init", `${VANILLA}/crisis_initializers.txt`),
+  entry("dragon_init", `${VANILLA}/leviathans_system_initializers.txt`),
   entry("marauder_init_01", `${VANILLA}/marauder_initializers.txt`, { usage: "nomad_init" }),
-  entry("dyson_sphere_init_01", `${VANILLA}/misc_system_initializers.txt`, {
-    usage: "misc_system_init",
-  }),
+  entry("dyson_sphere_init_01", `${VANILLA}/misc_system_initializers.txt`),
   entry("more_stars_init", `${MOD_A}/common/solar_system_initializers/stars.txt`, {
-    usage: "misc_system_init",
+    mod_name: "More Stars",
+  }),
+  entry("more_empire", `${MOD_A}/common/solar_system_initializers/stars.txt`, {
+    mod_name: "More Stars",
+    empire_spawn: true,
+  }),
+  entry("other_mod_init", "D:/other/common/solar_system_initializers/a.txt", {
+    mod_name: "Another Mod",
   }),
 ];
 
-const COUNTS = new Map([
-  ["sol_system", 3],
-  ["more_stars_init", 1],
-  ["not_in_the_game_data", 7],
-]);
-
-const GAME_DATA_GROUPS = [
-  "Empire spawn",
-  "Marauder",
-  "Hostile",
-  "Megastructures",
-  "More Stars",
-  "Misc",
-  "Sol",
+/** The special systems the document offers: a unique one, one a mod adds and a cluster. */
+const layout = (key: string, unique: boolean, group: string | null): SpecialEntry => ({
+  kind: "layout",
+  pick: {
+    layout: {
+      key,
+      label: detail(key),
+      unique,
+      capped: false,
+      in_galaxy: 0,
+      dlc: null,
+      group,
+    },
+    summary: pickSummary(),
+    varies: false,
+  },
+});
+const SPECIAL: SpecialEntry[] = [
+  { kind: "cluster", pick: clusterPick({ key: "ratlings", label: detail("Ratlings") }) },
+  layout("dyson_sphere_init_01", true, null),
+  layout("other_mod_init", false, "Another Mod"),
 ];
 
-const names = (group: BrowserGroup | undefined) => group?.entries.map((e) => e.entry.name) ?? [];
+const names = (group: BrowserGroup | undefined) => group?.entries.map(browserKey) ?? [];
+const groupsOf = (
+  special: SpecialEntry[] = SPECIAL,
+  clusters = true,
+  pinned: string[] = [],
+  recent: string[] = [],
+) => browserGroups(browserEntries(LIST, special, clusters), pinned, recent, new Map());
+/** Each group's name, a part's set in, and the rows it holds. */
+const tree = (groups: BrowserGroup[]) =>
+  groups.map((g) => [`${g.apart ? "| " : g.part ? "  " : ""}${g.label}`, ...names(g)]);
+
+const OWN = [
+  ["| Empire starts", "empire_init_01", "more_empire"],
+  ["Origins", "lost_colony"],
+  ["Marauders", "marauder_init_01"],
+  ["Guardians and crises", "dragon_init", "hostile_init_01", "prethoryn_init"],
+];
+const MODS = [
+  ["| From mods", "more_empire", "more_stars_init", "other_mod_init"],
+  ["  Another Mod", "other_mod_init"],
+  ["  More Stars", "more_empire", "more_stars_init"],
+];
 
 describe("browserGroups", () => {
-  const groups = browserGroups(
-    LIST,
-    MODS,
-    ["hostile_init_01", "long_gone_init", "sol_system"],
-    ["more_stars_init", "also_gone"],
-    COUNTS,
-  );
-
-  it("offers the pinned and recent picks before the game data's own groups", () => {
-    expect(groups.map((g) => g.label)).toEqual(["Pinned", "Recent", ...GAME_DATA_GROUPS]);
-    expect(groups.map((g) => g.id).slice(0, 2)).toEqual(["pinned", "recent"]);
-  });
-
-  it("keeps the order the pins were given and drops keys the game data has not got", () => {
-    expect(names(groups[0])).toEqual(["hostile_init_01", "sol_system"]);
-    expect(names(groups[1])).toEqual(["more_stars_init"]);
-  });
-
-  it("leaves the game data's groups as they are", () => {
-    expect(names(groups.find((g) => g.label === "Megastructures"))).toEqual([
-      "dyson_sphere_init_01",
+  it("lists the kinds, the special systems, each mod's, then the game's other files", () => {
+    expect(tree(groupsOf())).toEqual([
+      ...OWN,
+      ["| Special systems", "dyson_sphere_init_01", "other_mod_init", "cluster:ratlings"],
+      ["  Unique", "dyson_sphere_init_01"],
+      ["  Clusters", "cluster:ratlings"],
+      ["  From mods", "other_mod_init"],
+      ...MODS,
+      ["| Other systems", "misc_init_03", "sol_system"],
+      ["  Ordinary systems", "misc_init_03"],
+      ["  Sol", "sol_system"],
     ]);
-    expect(names(groups.find((g) => g.label === "More Stars"))).toEqual(["more_stars_init"]);
   });
 
-  it("counts the systems in the document that already use each entry", () => {
-    expect(groups.find((g) => g.label === "Sol")?.entries).toEqual([{ entry: SOL, uses: 3 }]);
-    expect(groups.find((g) => g.label === "Marauder")?.entries[0].uses).toBe(0);
+  it("offers no cluster to a system that stands, and holds every row without special systems", () => {
+    expect(names(groupsOf(SPECIAL, false).find((g) => g.id === "special"))).toEqual([
+      "dyson_sphere_init_01",
+      "other_mod_init",
+    ]);
+    expect(tree(groupsOf([]))).toEqual([
+      ...OWN,
+      ...MODS,
+      ["| Other systems", "dyson_sphere_init_01", "misc_init_03", "sol_system"],
+      ["  Ordinary systems", "dyson_sphere_init_01", "misc_init_03"],
+      ["  Sol", "sol_system"],
+    ]);
   });
 
-  it("leaves out a synthetic group with nothing to show", () => {
-    expect(browserGroups(LIST, MODS, [], [], COUNTS).map((g) => g.label)).toEqual(GAME_DATA_GROUPS);
-    expect(browserGroups(LIST, MODS, ["long_gone_init"], [], COUNTS)[0].label).toBe("Empire spawn");
+  it("says in plain words what a file of the game's holds, and names any other after it", () => {
+    const files = [
+      "megacorp_intializers",
+      "pre_ftl_initializers",
+      "prescripted_species_systems",
+      "empire_initializers",
+      "ancient_relics_initializers",
+      "infernals_system_initializers",
+    ];
+    const list = files.map((file, i) => entry(`init_${i}`, `${VANILLA}/${file}.txt`));
+    const groups = browserGroups(browserEntries(list, [], true), [], [], new Map());
+    expect(tree(groups)).toEqual([
+      ["| Other systems", "init_0", "init_1", "init_2", "init_3", "init_4", "init_5"],
+      ["  Ancient relics", "init_4"],
+      ["  Infernals", "init_5"],
+      ["  Megacorp", "init_0"],
+      ["  Near empire starts", "init_3"],
+      ["  Near premade empires", "init_2"],
+      ["  Pre-FTL systems", "init_1"],
+    ]);
+  });
+
+  it("puts the pinned and recent rows first, in the order given, less those it hasn't got", () => {
+    const groups = groupsOf(
+      SPECIAL,
+      true,
+      ["sol_system", "long_gone_init", "cluster:ratlings"],
+      ["more_stars_init", "also_gone"],
+    );
+    expect(tree(groups).slice(0, 3)).toEqual([
+      ["Pinned", "sol_system", "cluster:ratlings"],
+      ["Recent", "more_stars_init"],
+      OWN[0],
+    ]);
+  });
+});
+
+describe("browserEntries", () => {
+  it("go by the name a player reads, not by the key", () => {
+    const list = [
+      entry("a_init", `${VANILLA}/a.txt`, { label: detail("Zanaam") }),
+      entry("z_init", `${VANILLA}/a.txt`, { label: detail("Arcadia") }),
+    ];
+    expect(browserEntries(list, [], true).map(browserKey)).toEqual(["z_init", "a_init"]);
   });
 });
 
@@ -159,29 +237,5 @@ describe("notedRecent", () => {
   it("keeps at most the cap it is given", () => {
     expect(notedRecent(["b", "c", "d"], "a", 3)).toEqual(["a", "b", "c"]);
     expect(notedRecent(["a", "b"], "c", 0)).toEqual([]);
-  });
-});
-
-describe("newSystemRows", () => {
-  it("offers the default alone, a random system when there is none", () => {
-    expect(newSystemRows(null, null)).toEqual([
-      { label: "Random system", key: null, detail: "Picked when the game starts" },
-    ]);
-    expect(newSystemRows("sol_system", null)).toEqual([
-      { label: "New system", key: "sol_system", detail: "sol_system" },
-    ]);
-  });
-
-  it("adds the last used only where it differs from the default", () => {
-    expect(newSystemRows("sol_system", "sol_system")).toHaveLength(1);
-    expect(newSystemRows("sol_system", "empire_init_01")).toEqual([
-      { label: "New system", key: "sol_system", detail: "sol_system" },
-      { label: "New system, last used", key: "empire_init_01", detail: "empire_init_01" },
-    ]);
-    expect(newSystemRows(null, "empire_init_01")[1]).toEqual({
-      label: "New system, last used",
-      key: "empire_init_01",
-      detail: "empire_init_01",
-    });
   });
 });

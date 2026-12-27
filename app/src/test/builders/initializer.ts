@@ -1,5 +1,6 @@
 import type { InitPlanetView } from "../../generated/InitPlanetView";
 import type { InitializerView } from "../../generated/InitializerView";
+import { detail } from "./common";
 
 /** The one `InitializerView` builder: a nameless key that places nothing. */
 export function initializerView(over: Partial<InitializerView> = {}): InitializerView {
@@ -17,6 +18,12 @@ export function initializerView(over: Partial<InitializerView> = {}): Initialize
     spawns: [],
     planets: [],
     planet_count: 0,
+    label: detail(over.name ?? "init_01"),
+    mod_name: null,
+    planet_span: { min: 0, max: 0 },
+    asteroid_span: { min: 0, max: 0 },
+    belts: 0,
+    varies: false,
     ...over,
   };
 }
@@ -28,7 +35,7 @@ export function initPlanetView(over: Partial<InitPlanetView> & { class: string }
     size: null,
     orbit_distance: null,
     has_ring: false,
-    count: 1,
+    count: { min: 1, max: 1 },
     home_planet: false,
     deposits: [],
     moons: [],

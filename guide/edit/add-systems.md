@@ -28,7 +28,7 @@ draw a [shape](shapes.md#in-a-save).
 With [symmetry](brushes.md#use-symmetry) on, a new system is added in
 every matching place as one edit. Each one gets its own planets and its
 own lanes. A copy that would land within 10 units of another system is
-left out. Special systems and clusters are added once.
+left out. A cluster is added once, and so is a special system in a save.
 
 ### Preview a new system
 
@@ -74,26 +74,33 @@ To choose the stars yourself, right-click empty space and select "Add
 system here", then "Build a multi-star system…". The same button is under
 the groups of the "Add a system" window.
 
-![The binary and trinary builder, with Two distant companions chosen, three star slots, the preview of where each star goes and the map icon the system will show](../images/edit/star-builder.png)
+![The multi-star system builder, with three stars and Two distant companions chosen, a star for each slot, the picture of the system and the small map of where it goes](../images/edit/star-builder.png)
 
-1. Pick an arrangement. In a close pair or close trio the stars sit near
+1. Pick the number of stars. The builder offers each number the game and
+   your mods have an arrangement for.
+2. Pick an arrangement. In a close pair or close trio the stars sit near
    the middle. A distant companion is a star far out with planets of its
    own.
-2. Pick each star. Any star type can go in any slot, and you can use one
-   more than once. "The game's pairs" fills the slots with one of the
-   game's own combinations. More stars… beside them has the combinations
-   your mods add.
-3. Press Place or <kbd>Enter</kbd>.
+3. Pick each star. Any star type can go in any slot, and you can use one
+   more than once. More stars… at the end of a slot's list opens "Choose a
+   star", with a large picture of each. "Or use one of the game's" fills
+   the slots with one of the game's own combinations, and More sets…
+   there has the combinations your mods add.
+4. Press Place or <kbd>Enter</kbd>.
 
-The preview shows where each star goes, numbered as the slots are.
-Planets are generated to suit each star, so a black hole gets few
-planets and no habitable worlds. Tick "No planets" to add the stars
-alone.
+The picture on the right is the system Place adds, with its planets.
+Shuffle rolls other planets around the same stars. The small map under the
+picture shows where the system goes.
+
+Planets suit each star, so a black hole gets few planets and no habitable
+worlds. Tick "No planets" to add the stars alone.
 
 "Shows on the galaxy map as" sets the star class the save records for
-the system. The picker chooses a class that fits your stars, and you can
-pick another. Stellaris shows that class's icon on its galaxy map and
-gives the system that class's effects, such as a pulsar's on shields.
+the system. "As its own stars" means the game has a class with exactly
+your stars. Otherwise the first choice names the closest class, such as
+"Closest: Pulsar". You can pick another. Stellaris shows that class's icon
+on its galaxy map and gives the system that class's effects, such as a
+pulsar's on shields.
 
 "Join to nearby systems" connects the new system to its neighbours.
 
@@ -160,12 +167,13 @@ If the galaxy already has a system with the same events, they stay with
 that one. The pane says which it is, where it can tell.
 
 In a scenario, right-click empty space and select "Special systems…". The
-same window opens with the special systems and clusters. The game builds
-each system from its initializer when the galaxy is made, so the picture
-is an example of what you may get. For the same reason there is no option to leave anything out and no "Comes with" or "Comes without"
-list. A DLC shows as a tag only: the game you start decides. The game
-also names the systems, so the pane lists a cluster's systems by their
-initializers.
+special systems and clusters are a group in
+[the scenario's own list](#add-a-system-to-a-scenario). The game builds
+each one from its initializer when the galaxy is made, so the picture is
+an example of what you may get. For the same reason there is no option to
+leave anything out and no "Comes with" or "Comes without" list. A DLC
+shows as a tag only: the game you start decides. The game also names the
+systems, so the pane lists a cluster's members by their initializers.
 
 ## Systems outside the galaxy edge
 
@@ -193,8 +201,9 @@ Megastructures you have added in the system go with the old planets.
 Reroll is refused while the system holds a planet you moved in from another
 system. Move it out first.
 
-An added multi-star system also has Arrangement, Stars and Map icon on its
-page. Changing one builds the system again around your choice. Pick
+An added binary, or any other added multi-star system, also has
+Arrangement, Stars and Map icon on its page. Change the stars or another
+of these, and the system is built again around your choice. Pick
 "One star" under Arrangement to turn it back into a single star.
 
 <Annotated :marks="[
@@ -222,9 +231,16 @@ picks one when the game starts.
 
 ## Add a system to a scenario <Badge type="info" text="Scenario" />
 
-Right-click empty space to add a system. "Random system" adds one the game
-picks when it starts. "New system from…" adds one that spawns from the
-[initializer](../scenario/initializers.md) you pick.
+Right-click empty space. "Random system" places one the game picks when
+it starts. If you've set a
+[default initializer](../scenario/initializers.md#choose-a-system-s-initializer),
+it is first in the menu.
+
+"More systems…" lists everything the game and your mods define. Click a
+row to see an example, then press Place. "Join to nearby systems" gives
+it lanes to its neighbours. An empire start also has a spawn weight,
+except on a map for Paint a Galaxy.
+
 To add many at once, use the [Paint systems brush](brushes.md#paint-and-erase-systems).
 
 ## Delete systems

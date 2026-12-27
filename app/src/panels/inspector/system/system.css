@@ -252,6 +252,13 @@
   box-shadow: none;
 }
 
+/* A star's art is light on black, which adds to its row, so no circle is cut from it. */
+.ins-prow .pi.star-art,
+.pl-pool-list .pi.star-art {
+  border-radius: 0;
+  overflow: visible;
+}
+
 .ins-prow .pi img,
 .pl-pool-list .pi img,
 .pl-class-strip .pi img {

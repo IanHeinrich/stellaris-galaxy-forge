@@ -46,7 +46,7 @@ export function describeInitializer(entry: InitializerView): InitializerDescript
 }
 
 /** The defining file without its extension: `misc_system_initializers.txt` → `misc_system_initializers`. */
-function fileStem(source: string): string {
+export function fileStem(source: string): string {
   return lastSegment(source).replace(/\.[^.]*$/, "");
 }
 
@@ -110,7 +110,25 @@ const CATEGORIES: Category[] = [
   },
 ];
 
-function stemLabel(stem: string): string {
+/** The category that owns the entry, or null for one filed by its mod or its file. */
+export function categoryOf(entry: InitializerView): string | null {
+  const stem = fileStem(entry.source);
+  return CATEGORIES.find((category) => category.match(entry, stem))?.id ?? null;
+}
+
+/** The game's files whose names don't say what they hold. */
+const FILES: Readonly<Record<string, MessageKey>> = {
+  empire_initializers: "edits.initializers.file_empire",
+  megacorp_intializers: "edits.initializers.file_megacorp",
+  misc_system_initializers: "edits.initializers.file_misc",
+  pre_ftl_initializers: "edits.initializers.file_pre_ftl",
+  prescripted_species_systems: "edits.initializers.file_premade",
+};
+
+/** What a file of the game's holds, else its name as words, without what every one ends in. */
+export function stemLabel(stem: string): string {
+  const known = FILES[stem];
+  if (known !== undefined) return t(known);
   const base = stem
     .replace(/_?(solar_)?system_initializers$/, "")
     .replace(/_?initializers$/, "")

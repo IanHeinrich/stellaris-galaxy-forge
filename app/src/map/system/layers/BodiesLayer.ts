@@ -21,7 +21,7 @@ import {
 } from "../geometry";
 import { drawHalo } from "./halo";
 import { RING_TILT, ringStrip, sizeRing, type RingParts } from "./ring";
-import { flareParts, STAR_ART, type FlareShape } from "./starLight";
+import { flareParts, HOLE_ART_SCALE, STAR_ART, type FlareShape } from "./starLight";
 import type { SceneHighlight, SystemLayer } from "./SystemLayer";
 import type { SceneTextures } from "./textures";
 
@@ -30,8 +30,6 @@ const GLOW_SCALE = 2.4;
 const GLOW_ALPHA = 0.55;
 /** How strongly an asteroid's icon shows glazed over itself in its kind's colour. */
 const GLAZE_ALPHA = 0.6;
-/** A black hole's swirl, in disc diameters. */
-const HOLE_ART_SCALE = 2.6;
 /** A planet's class icon, in disc diameters. */
 const PLANET_ART_SCALE = 1;
 /** The glow behind a flat body's icon, in icon widths, and how strongly. */

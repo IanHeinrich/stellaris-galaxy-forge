@@ -82,7 +82,7 @@ to continue the same campaign.
 
 ![The Special list with Federation's End selected, showing its star, planets and what it comes without](docs/media/special-picker.png)
 
-![Build a binary or trinary: the four arrangements, a star for each slot and the game's trios](docs/media/star-builder.png)
+![Building a multi-star system: the number of stars, an arrangement and a star for each slot on the left, and the system they make on the right](docs/media/star-builder.png)
 
 ![The Height brush on a tilted map, raising one group of systems above the galaxy plane and sinking another below it](docs/media/heights.gif)
 
@@ -153,13 +153,13 @@ unchanged.
 Systems, hyperlanes and nebulae work the same way as they do when editing
 a save. Scenarios also let you:
 
-- Add systems by right-clicking. "Special systems…" opens the same list
-  as in a save, clusters included.
+- Add systems by right-clicking. "More systems…" lists every system, and
+  "Special systems…" the special ones, clusters included.
 - See in the system view what each system's initializer places and what
   the game can roll for its planets.
 - Choose what each system spawns using the initializer browser. It lists
   everything defined by your Stellaris installation and enabled mods, and
-  shows what each initializer places.
+  shows an example of each system.
 - Add ruined megastructures, ambient objects such as derelict ships, and
   system modifiers to a system. Drag a ruin or an ambient object to move
   it, or type its Distance and Angle.
