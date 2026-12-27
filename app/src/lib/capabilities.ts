@@ -8,12 +8,9 @@ export interface CapabilitySource {
   capabilities: Capabilities | null;
 }
 
-/** What the app assumes before a document reports: a save's set, with symmetry left as the user set it. */
-const NO_DOCUMENT: Capabilities = { ...SAVE_CAPABILITIES, symmetry: true };
-
-/** What the open document supports, as the session reports it; `NO_DOCUMENT` until it reports any. */
+/** What the open document supports, as the session reports it; a save's set until it reports any. */
 export function documentCapabilities(session: CapabilitySource): Capabilities {
-  return session.capabilities ?? NO_DOCUMENT;
+  return session.capabilities ?? SAVE_CAPABILITIES;
 }
 
 /** The capabilities that are on or off, which a part of the app can require. */

@@ -155,6 +155,7 @@ const ASKERS = new Set([
   "applyOp",
   "runOp",
   "applySymmetric",
+  "applyWidened",
   "applyGeometry",
   "applyGeometryFrom",
 ]);

@@ -66,8 +66,9 @@ the window is drawn from which slice.
   `editRoutes.test.ts` fails on one.
 - `editorStore.ts`: the selection, hover, search rings and history, with undo
   and redo. `editor/editorStore.search.ts` runs the search.
-- `editor/symmetricEdits.ts` widens an edit under symmetry, and
-  `editor/placeSystems.ts` words and sends a placement.
+- `editor/symmetricOps.ts` says which edits symmetry widens,
+  `editor/symmetricEdits.ts` widens them, and `editor/placeSystems.ts` words
+  and sends a placement.
 - `commands.ts`: what a key press does.
 - `bodies/planetEditAdapter.ts`: how a body's page and menus edit it in either
   kind of document. `bodies/planetEditAdapter.save.ts` is the save's row.

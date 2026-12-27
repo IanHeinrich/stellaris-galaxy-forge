@@ -2,6 +2,7 @@
 import * as ipc from "../../api/ipc";
 import type { EditResult } from "../../generated/EditResult";
 import type { Op } from "../../generated/Op";
+import type { SystemPick } from "../../generated/SystemPick";
 import { shapePath } from "../../lib/placement/rules";
 import { shapePlacement } from "../../lib/shapes/placement";
 import { arrangeDescription, placeLead } from "../../lib/shapes/shapeCopy";
@@ -55,8 +56,9 @@ function sendShape(pending: PendingShape): Promise<EditResult | null> {
         const refusal = shapeRefusal(placement, path);
         if (refusal !== null) throw new Error(refusal);
         const description = placeDescription(lead, placement.points, placement.pairs);
-        const rolled = { ...placement, classes: placement.classes! };
-        return ipc.addRandomSystems(rolledArgs(rolled, pending.seed, description));
+        const classes = placement.classes!;
+        const pickOf = (i: number): SystemPick => ({ kind: "class", star_class: classes[i] });
+        return ipc.addRandomSystems(rolledArgs(placement, pickOf, pending.seed, description));
       });
   }
 }

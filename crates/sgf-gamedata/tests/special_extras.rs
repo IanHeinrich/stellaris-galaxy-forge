@@ -9,7 +9,7 @@ use sgf_core::ops::{EventTargetOf, Op};
 use sgf_core::session::Session;
 use sgf_gamedata::generate::body_effects::LeftOut;
 use sgf_gamedata::generate::summary::{Planting, PlantingKind, StoryKept, layout_summary};
-use sgf_gamedata::generate::{SystemAsk, special_op, systems_op};
+use sgf_gamedata::generate::{SystemAsk, SystemPick, special_op, systems_op};
 
 use common::generate::FILES;
 use common::layouts::fixed_key;
@@ -300,7 +300,7 @@ fn random_and_shape_adds_plant_nothing() {
     let session = open_4_5();
     let star_class = "sc_sun".to_owned();
     let asks = [SystemAsk {
-        star_class,
+        pick: SystemPick::Class { star_class },
         x: SPOT.0,
         y: SPOT.1,
     }];

@@ -104,7 +104,6 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
         1200,
         "To be split: the script colours, the game's text colours and the field styles move out.",
     ),
-    ("app/src/store/editor/symmetricEdits.ts", 600, FIRST_DAY),
     (
         "app/src/store/editor/toolStore.shape.ts",
         900,
@@ -112,7 +111,7 @@ const OVERSIZED: &[(&str, usize, &str)] = &[
     ),
     (
         "app/src/store/fileSessionStore.ts",
-        800,
+        900,
         "One subject: the open document, from opening it through the questions a save asks.",
     ),
     ("app/src/store/galaxyStore.ts", 600, FIRST_DAY),

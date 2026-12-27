@@ -76,9 +76,9 @@ pub async fn show_new_systems<R: Runtime>(
     .await
 }
 
-/// Roll a system at each of `systems` around its star class, all from `seed`, named from one
-/// draw so no two share a name, and add them with `lanes` to the open save as one `Batch`
-/// described as `description`.
+/// Roll a system at each of `systems` as its pick asks, all from `seed`, named from one draw so
+/// no two share a name, and add them with `lanes` to the open save as one `Batch` described as
+/// `description`. The first is the system `add_random_system` rolls from the same seed.
 #[tauri::command]
 pub async fn add_random_systems<R: Runtime>(
     app: AppHandle<R>,
