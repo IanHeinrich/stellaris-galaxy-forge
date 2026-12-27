@@ -48,6 +48,7 @@ mod layering;
 mod leader_faces;
 mod leader_offer;
 mod leader_roll;
+mod leader_trait_families;
 mod leaders;
 mod load_progress;
 mod localisation;

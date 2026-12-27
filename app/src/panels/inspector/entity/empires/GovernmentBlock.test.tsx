@@ -19,6 +19,7 @@ import { useEthicPickerStore } from "../../../../store/empires/ethicPickerStore"
 import { useGameDataStore } from "../../../../store/gameDataStore";
 import { useInspectorStore, type Entry } from "../../../../store/inspectorStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
+import { PickerWindows } from "../../../../test/pickerWindows";
 import { governmentView } from "../../../../test/builders";
 import { drawnBy, drawnButton, lastDrawn } from "../../../../test/drawn";
 import { shown } from "../../../../test/elements";
@@ -129,7 +130,14 @@ const holding = (over: Partial<EmpireGovernment>): GovernmentView => ({
 
 function page(): string {
   useInspectorStore.setState({ stack: [PAGE], tab: "overview" });
-  return drawnBy(() => renderToStaticMarkup(<CountryView entry={PAGE} />));
+  return drawnBy(() =>
+    renderToStaticMarkup(
+      <>
+        <CountryView entry={PAGE} />
+        <PickerWindows />
+      </>,
+    ),
+  );
 }
 
 /** Lands `view` as every read of the government, and draws the page. */
@@ -323,6 +331,12 @@ describe("the Add ethic picker", () => {
     expect(fanatic.disabled).toBe(true);
     expect(fanatic.title).toBe("This would take 4 of 3 points. Remove an ethic first.");
     expect(drawnButton("Add Materialist").disabled).toBe(true);
+    useEthicPickerStore.getState().setQuery("fanatic militarist");
+    expect(page()).toContain(
+      '<span class="dp-card-warn">This would take 4 of 3 points. Remove an ethic first.</span>',
+    );
+    useEthicPickerStore.getState().setQuery("");
+    page();
 
     drawnButton("Add Pacifist").onClick();
     await sends({
@@ -375,33 +389,53 @@ describe("the Add civic picker", () => {
   it("lists what fits, then what nobody can tell, then the rest with what it needs", async () => {
     const html = await civicPicker();
     const order = [
-      "Fits this empire · 1",
+      "Fits this empire</div>",
       "Add Parade",
-      "Might not fit · 1",
+      "Might not fit</div>",
       "Add Riddle",
-      "Doesn&#x27;t fit this empire · 1",
+      "Doesn&#x27;t fit this empire</div>",
       "Needs one of Corporate, Guild",
       "Add Shop",
     ].map((text) => html.indexOf(text));
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(order).not.toContain(-1);
-    expect(html).toContain("Its start-of-game effects won&#x27;t happen.");
-    expect(html).not.toContain('aria-label="Add Beacon"');
+    expect(html).toMatch(/aria-label="Add Beacon" disabled="" title="This empire already has it"/);
+    useCivicPickerStore.getState().setQuery("parade");
+    expect(page()).toContain("Its start-of-game effects won&#x27;t happen.");
     expect(html).not.toContain("Add Prosperous Unification");
   });
 
-  it("says under a name only what the civic needs, else that no reform can add it", async () => {
+  it("says beside a name only what the civic needs, else that no reform can add it", async () => {
     const html = await civicPicker();
     const line = (name: string) =>
-      html.match(
-        new RegExp(
-          `class="l1">${name}</span><span class="l2">(.*?)</span></span><span class="dp-amounts">`,
-        ),
-      )?.[1];
-    expect(line("Parade")).toBe('<span class="dp-line">No reform can add this</span>');
+      html.match(new RegExp(`class="l1"><span>${name}</span>(.*?)</span><span class="l2">`))?.[1];
+    expect(line("Parade")).toBe('<span class="dp-tag">No reform can add this</span>');
     expect(line("Riddle")).toBe("");
-    expect(line("Shop")).toBe('<span class="dp-line">Needs one of Corporate, Guild</span>');
+    expect(line("Shop")).toBe('<span class="dp-tag">Needs one of Corporate, Guild</span>');
     expect(html).toContain("<li>+1 Fun</li>");
+  });
+
+  it("leaves the civic's own name out of what it needs, and a long list to its details", async () => {
+    const needs = (...names: string[]) =>
+      fits("civic_shop", { fit: "fails", reasons: [{ kind: "needs", names }] });
+    const said = async (civic: ReturnType<typeof fits>) => {
+      await pageWith({ ...VIEW, civics: [civic] });
+      drawnButton("+ Add civic…").onClick();
+      await until(() => expect(page()).toContain("Add Shop"));
+      const html = page();
+      return [
+        html.match(/class="dp-tag">([^<]*)</)?.[1],
+        html.match(/class="dp-card-warn">([^<]*)</)?.[1],
+      ];
+    };
+    expect(await said(needs("Shop", "Guild"))).toEqual(["Needs Guild", "Needs Guild"]);
+    useCivicPickerStore.getState().close();
+    expect(await said(needs("Shop"))).toEqual([undefined, undefined]);
+    useCivicPickerStore.getState().close();
+    expect(await said(needs("Shop", "Guild", "Corporate", "Beacon", "Riddle"))).toEqual([
+      "Needs one of 4",
+      "Needs one of Guild, Corporate, Beacon, Riddle",
+    ]);
   });
 
   it("finds a civic by an effect its row leaves to the card", async () => {

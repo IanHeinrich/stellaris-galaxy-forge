@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { focusLeft, type Place } from "../focusLeft";
 import { dropHeldKey } from "../keys";
 
 /**
@@ -89,10 +90,15 @@ export function useFocusThroughOff(ref: RefObject<HTMLElement | null>, off: bool
 /**
  * Gives the focus back to `opener`. While that is turned off the window it is in has the focus,
  * so its keys work, and `opener` gets it once it is on, unless the player has gone elsewhere.
+ * Where it has gone, what took its place in `places`, those it stood in, gets the focus.
  */
-export function focusBack(opener: HTMLElement | null): void {
+export function focusBack(opener: HTMLElement | null, places: readonly Place[] = []): void {
   stopWaiting();
-  if (opener === null || !opener.isConnected) return;
+  if (opener === null) return;
+  if (!opener.isConnected) {
+    focusLeft(places);
+    return;
+  }
   // The key that closed the dialog may still be down.
   dropHeldKey();
   if (give(opener)) return;

@@ -21,6 +21,8 @@ import { useInspectorStore, type Entry } from "../../../../store/inspectorStore"
 import { useLeaderPickerStore } from "../../../../store/leaders/leaderPickerStore";
 import { useOpCheckStore } from "../../../../store/app/opCheckStore";
 import { armSession, resetStores } from "../../../../store/storeFixture";
+import { PickerWindows } from "../../../../test/pickerWindows";
+import { windowList } from "../../../../test/windowText";
 import { leaderView, name } from "../../../../test/builders";
 import { drawnBy, drawnButton } from "../../../../test/drawn";
 import { shown } from "../../../../test/elements";
@@ -61,8 +63,16 @@ const gray = (): ParagonChoice => ({
   state,
 });
 
-const draw = () => drawnBy(() => renderToStaticMarkup(<Inspector />));
-const row = () => shown(draw()).split("Paragons · 1 ")[1];
+const draw = () =>
+  drawnBy(() =>
+    renderToStaticMarkup(
+      <>
+        <Inspector />
+        <PickerWindows />
+      </>,
+    ),
+  );
+const row = () => windowList(draw()).split("Paragons ")[1];
 
 /** Opens the picker on empire `country`, with the save's Gray as `at` says. */
 async function openOn(country: number, at: ParagonState = ABSENT): Promise<void> {

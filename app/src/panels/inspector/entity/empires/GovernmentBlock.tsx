@@ -97,7 +97,7 @@ function CivicRow({ country, held }: { country: number; held: CivicFitView }) {
             className: "l3",
             text: (
               <span className="warn">
-                {[t("entity.civics.inactive"), ...reasonLines(held.reasons)].join("\n")}
+                {[t("entity.civics.inactive"), ...reasonLines(held.reasons, name)].join("\n")}
               </span>
             ),
           },

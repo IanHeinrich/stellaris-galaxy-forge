@@ -12,7 +12,7 @@ export function useKeptFocus(inner: RefObject<HTMLElement | null>): (e: FocusEve
   useEffect(() => {
     if (inner.current === null || focused.current?.isConnected !== false) return;
     focused.current = null;
-    focusLeft([inner.current]);
+    focusLeft([{ el: inner.current }]);
   });
   return (e) => {
     focused.current = e.target;

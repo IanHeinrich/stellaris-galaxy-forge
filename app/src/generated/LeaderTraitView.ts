@@ -29,6 +29,12 @@ tier: number | null,
  */
 replaces: Array<string>, 
 /**
+ * The lowest of the traits it is a level of; its own key for one that starts a family.
+ * Where several traits replace the same one, only one of them is its next level, and each of
+ * the others starts a family.
+ */
+family: string, 
+/**
  * The leader traits that stop the game offering it to a leader who has one.
  */
 opposites: Array<string>, 

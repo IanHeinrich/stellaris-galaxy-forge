@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import type { EthicView } from "../../generated/EthicView";
 import type { EthicPickRow } from "../../lib/empires/government";
-import { useGameDataStore } from "../gameDataStore";
 import { addEthic } from "./governmentEdits";
 import { governmentPicker, type GovernmentPickerState } from "./governmentPicker";
 
@@ -11,7 +10,7 @@ export const useEthicPickerStore = create<GovernmentPickerState<"All", EthicView
     governmentPicker(
       set,
       get,
-      () => useGameDataStore.getState().ethics.values(),
+      (data) => data.ethics,
       (country, row) => addEthic(country, row.def.key),
       "entity.government.added",
     ),

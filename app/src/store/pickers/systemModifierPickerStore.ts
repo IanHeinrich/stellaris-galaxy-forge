@@ -57,7 +57,7 @@ export const useSystemModifierPickerStore = create<SystemModifierPickerState>((s
     if (target === null) return;
     const op = addSystemModifierOp(target.system, row.choice.modifier);
     if ((await applyOp(op)) && stillOn(get(), target)) {
-      get().say(addedModifierLine(row, null));
+      get().say(addedModifierLine(row, null), row.label);
     }
   },
 }));

@@ -7,7 +7,13 @@ import { useKeptFocus } from "./useKeptFocus";
 
 const search = { focus: vi.fn(), tabIndex: 0 };
 const dialog = { querySelector: () => search };
-const inner = { current: { isConnected: true, closest: () => dialog } as unknown as HTMLElement };
+const inner = {
+  current: {
+    isConnected: true,
+    closest: () => dialog,
+    querySelector: () => null,
+  } as unknown as HTMLElement,
+};
 
 /** The dialog with its focus on a group, which the page then loses when `gone`. */
 function withGroupFocused() {

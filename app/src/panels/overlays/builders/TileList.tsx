@@ -1,4 +1,11 @@
-import { useId, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { useT } from "../../../store/app/languageStore";
 import { columnsOf, groupedGridStep } from "../../gridKeys";
 import { ENTER } from "../../keys";
@@ -29,9 +36,19 @@ function runsOf<T extends ListTile>(tiles: readonly T[]): TileRun<T>[] {
   return runs;
 }
 
+/** Scrolls `box` alone, by the least that shows its chosen tile; what it stands in stays put. */
+function showChosen(box: HTMLElement): void {
+  const tile = box.querySelector('[aria-selected="true"]')?.getBoundingClientRect();
+  if (tile === undefined) return;
+  const { top, bottom } = box.getBoundingClientRect();
+  if (tile.bottom > bottom) box.scrollTop += tile.bottom - bottom;
+  if (tile.top < top) box.scrollTop -= top - tile.top;
+}
+
 /**
  * Tiles to choose one of by eye, under their headings. A press or an arrow key chooses, and Enter
- * presses the window's button.
+ * presses the window's button. The chosen one is in view as the list opens, as its size changes and
+ * once another is chosen.
  */
 export function TileList<T extends ListTile>({
   ref,
@@ -58,6 +75,15 @@ export function TileList<T extends ListTile>({
   const runs = runsOf(tiles);
   const inView = tiles.some((tile) => tile.key === chosen);
   const tileId = (key: string) => `${id}-tile-${key}`;
+
+  useEffect(() => {
+    const box = list.current;
+    if (box === null) return undefined;
+    // It calls back once as it starts to watch, which is the first time.
+    const sized = new ResizeObserver(() => showChosen(box));
+    sized.observe(box);
+    return () => sized.disconnect();
+  }, [list, chosen, tiles.length]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === ENTER) {
