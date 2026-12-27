@@ -71,12 +71,14 @@ function giveNext({ el, held }: Place): boolean {
  * Gives the focus a removed control had to what is left of `places`, those it stood in: the search
  * of the picker, dialog or menu there, else its first item or itself, and on a page what took its
  * place in the block, else the block. A place that can't take it, as one with `display: contents`
- * can't, leaves it to the next.
+ * can't, leaves it to the next. What has the map in it doesn't take it: the page keeps the focus
+ * there, as the map's keys work from the page.
  */
 export function focusLeft(places: readonly Place[]): void {
   if (document.activeElement !== document.body) return;
   places.some((place) => {
     if (!place.el.isConnected) return false;
+    if (place.el.querySelector(".map-host") !== null) return true;
     const holder = place.el.closest<HTMLElement>(HOLDS_KEYS);
     if (holder === null && giveNext(place)) return true;
     return give(

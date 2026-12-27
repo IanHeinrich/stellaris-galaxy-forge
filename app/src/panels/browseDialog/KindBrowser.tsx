@@ -130,6 +130,16 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
     if (key !== lit || by !== button) takeBack?.();
     move(key, by);
   };
+  /**
+   * Goes to a row the pointer is down on. A question about another stays until it is let go: the
+   * list grows as the question leaves, which could take the row from under the pointer.
+   */
+  const press = (key: string) => {
+    if (key !== lit || button !== 0) {
+      window.addEventListener("mouseup", () => takeBack?.(), { once: true });
+    }
+    move(key);
+  };
   const restart = () => {
     takeBack?.();
     setCursor(START);
@@ -254,8 +264,10 @@ export function KindBrowser<R, C extends string, T, G extends PickTarget>({
       }}
       unread={keys.length === 0 && waits}
       highlighted={lit}
-      onHighlight={(key) => {
-        if (key !== null) stand(key);
+      onHighlight={(key, held) => {
+        if (key === null) return;
+        if (held) press(key);
+        else stand(key);
       }}
       onChoose={() => {
         if (lit !== null) act(lit, button);

@@ -40,7 +40,8 @@ export interface BrowseDialogProps<K extends string> {
    * rows are read. The caller keeps the row picked last meanwhile.
    */
   highlighted: K | null;
-  onHighlight: (key: K | null) => void;
+  /** `held` while the pointer is still down on the row, whose click is yet to come. */
+  onHighlight: (key: K | null, held?: boolean) => void;
   /** Picks the highlighted row, keeping the browser open when asked. */
   onChoose: BrowserKeys<K>["onChoose"];
   onStep?: BrowserKeys<K>["onStep"];

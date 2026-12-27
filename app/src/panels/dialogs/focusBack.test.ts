@@ -3,8 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react", async () => (await import("../../test/hookHost")).hostedReact());
 
+import { pressKey } from "../../store/commands";
+import { openFixtureSave } from "../../store/editorFixture";
+import { useEditorStore } from "../../store/editorStore";
+import { useSceneStore } from "../../store/sceneStore";
+import { resetStores } from "../../store/storeFixture";
 import { hookHost } from "../../test/hookHost";
 import { Dialog } from "../Dialog";
+import { focusLeft, type Place } from "../focusLeft";
 import { followFocus, focusReturning } from "./focusBack";
 
 interface Control {
@@ -112,6 +118,71 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** An element that takes the focus only where it is lent, within what `inside` names. */
+function block(name: string, inside: readonly string[], holdsMap = false) {
+  const lent = new Set<string>();
+  const el = Object.assign(control(name), {
+    tabIndex: -1,
+    firstElementChild: null,
+    hasAttribute: (attribute: string) => lent.has(attribute),
+    setAttribute: (attribute: string) => void lent.add(attribute),
+    removeAttribute: (attribute: string) => void lent.delete(attribute),
+    addEventListener: () => undefined,
+    closest: (of: string) => (inside.some((each) => of.includes(each)) ? el : null),
+    querySelector: (of: string) => (holdsMap && of === ".map-host" ? {} : null),
+  });
+  return el;
+}
+
+describe("Enter on the map with a system selected", () => {
+  beforeEach(async () => {
+    resetStores();
+    vi.stubGlobal("HTMLElement", class {});
+    vi.stubGlobal("Element", class {});
+    vi.stubGlobal("HTMLCanvasElement", class {});
+    Object.assign(page, { querySelector: () => null });
+    await openFixtureSave();
+    await useEditorStore.getState().select(1);
+  });
+  const enter = () => {
+    const held = { ctrlKey: false, metaKey: false, altKey: false, shiftKey: false };
+    const target = page.activeElement as unknown as EventTarget;
+    pressKey(
+      { key: "Enter", ...held, target },
+      { focusSearch: () => undefined, browseInitializers: () => undefined },
+    );
+    return useSceneStore.getState().scene;
+  };
+
+  it.each([
+    ["cancelled", async () => undefined],
+    ["left with its system added", () => useEditorStore.getState().select(2)],
+  ])("shows it after a window from the map's menu is %s", async (_, leave) => {
+    const area = block("the map's area", [], true);
+    const item = control("Add a system…");
+    item.parentElement = area;
+    item.focus();
+    const close = question();
+    item.isConnected = false;
+    await leave();
+    close();
+    expect(focused()).toBe("page");
+    expect(enter()).toEqual({ kind: "system", id: useEditorStore.getState().selection[0] });
+  });
+
+  it("shows it from what a control over the map left the focus to, but not from the dock's", () => {
+    const lendTo = (inside: string[]) => {
+      page.activeElement = body;
+      const el = block(`in ${inside.join()}`, inside);
+      focusLeft([{ el } as unknown as Place]);
+      expect(focused()).toBe(el.name);
+      return enter();
+    };
+    expect(lendTo([".dock"])).toEqual({ kind: "galaxy" });
+    expect(lendTo([])).toEqual({ kind: "system", id: 1 });
+  });
+});
+
 describe("the focus as a question closes", () => {
   it("goes back to a button that was off meanwhile, and to its window until it is on again", () => {
     const open = control("Open");
@@ -133,6 +204,7 @@ describe("the focus as a question closes", () => {
     const section = {
       isConnected: true,
       closest: () => null,
+      querySelector: () => null,
       firstElementChild: add,
       parentElement: null,
     };

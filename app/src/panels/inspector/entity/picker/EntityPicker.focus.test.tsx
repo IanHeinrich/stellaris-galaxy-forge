@@ -43,6 +43,7 @@ it("gives the focus to the row an add puts in place of its button", async () => 
   const section = {
     isConnected: true,
     closest: () => null,
+    querySelector: () => null,
     firstElementChild: row,
     parentElement: null,
   };

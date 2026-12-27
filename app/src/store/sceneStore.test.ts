@@ -74,13 +74,17 @@ function removeSix(seven: SystemNode) {
 
 /** The map's canvas, as far as Enter asks about it. */
 class Canvas {
+  hasAttribute = () => false;
   closest(selector: string): object | null {
     return selector === ".map-host" ? {} : null;
   }
 }
 
 /** A button inside `.map-area`, such as a context menu item or a dialog's. */
-const BUTTON = { closest: (selector: string) => (selector === ".map-area" ? {} : null) };
+const BUTTON = {
+  hasAttribute: () => false,
+  closest: (selector: string) => (selector === ".map-area" ? {} : null),
+};
 const BODY = {};
 
 function focus(active: object | null): void {

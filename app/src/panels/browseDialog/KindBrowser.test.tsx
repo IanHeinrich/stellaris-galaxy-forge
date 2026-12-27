@@ -227,6 +227,13 @@ describe("a picker's kind in the browser", () => {
     press("Home", false, field);
     draw();
     expect(list().highlighted).toBe("lush");
+    for (const key of ["End", "Home"]) {
+      const preventDefault = vi.fn();
+      drawnBrowseKeys()({ key, shiftKey: true, preventDefault, target: field });
+      expect(preventDefault, `Shift+${key} selects what is typed`).not.toHaveBeenCalled();
+      draw();
+      expect(list().highlighted).toBe("lush");
+    }
   });
 
   it("leaves out the usual group where nothing is usual", async () => {
@@ -435,12 +442,26 @@ describe("a picker's kind in the browser", () => {
 
     it.each([
       ["another row is lit", () => press("ArrowDown")],
-      ["another row is pressed", () => list().onHighlight("d_b")],
       ["the search changes", () => list().onQuery("named")],
       ["another group is picked", () => list().tree?.onSelect("Energy")],
     ])("is taken back once %s", async (_, move) => {
       const { draw } = await asked();
       move();
+      draw();
+      expect(foot()).not.toContain(WARNING);
+      expect(addDeposit).not.toHaveBeenCalled();
+    });
+
+    it("stands until the pointer lets go of the row pressed, so the rows are under it for the click", async () => {
+      const release = vi.fn<(type: string, let_go: () => void) => void>();
+      vi.stubGlobal("window", { addEventListener: release });
+      const { draw } = await asked();
+      list().onHighlight("d_b", true);
+      draw();
+      expect(list().highlighted).toBe("d_b");
+      expect(foot()).toContain(WARNING);
+      expect(release).toHaveBeenCalledWith("mouseup", expect.any(Function), { once: true });
+      release.mock.calls[0][1]();
       draw();
       expect(foot()).not.toContain(WARNING);
       expect(addDeposit).not.toHaveBeenCalled();

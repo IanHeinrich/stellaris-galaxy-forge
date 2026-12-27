@@ -36,6 +36,7 @@ class El {
   removeAttribute = (name: string) => void this.attributes.delete(name);
   addEventListener = () => undefined;
   closest = () => null;
+  querySelector = () => null;
   focus = () => void (page.activeElement = this);
   /** Takes the element off the page, and puts `instead` in its place. */
   leave(...instead: El[]) {

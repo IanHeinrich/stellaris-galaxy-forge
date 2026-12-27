@@ -344,6 +344,9 @@ function escape(inInput: boolean): void {
 function mapHasFocus(): boolean {
   const active = document.activeElement;
   if (active === null || active === document.body) return true;
+  // A control over the map that went may have left the focus to what held it, which has no keys.
+  if (active.hasAttribute("data-lent-focus"))
+    return active.closest('.dock, [role="menu"]') === null;
   return active instanceof HTMLCanvasElement && active.closest(".map-host") !== null;
 }
 

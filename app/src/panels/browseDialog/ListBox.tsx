@@ -26,7 +26,8 @@ export interface ListBoxProps<K extends string> {
   button?: number;
   /** The player has scrolled to within a screen of the last row, where there are more to draw. */
   onNearEnd?: () => void;
-  onHighlight: (key: K) => void;
+  /** `held` while the pointer is still down on the row, whose click is yet to come. */
+  onHighlight: (key: K, held: boolean) => void;
   /** A double click picks the row. */
   onChoose: () => void;
 }
@@ -59,7 +60,7 @@ const Row = memo(function Row({
       className={active ? `${className} active` : className}
       onMouseDown={(e) => {
         e.preventDefault();
-        events.current.onHighlight(rowKey);
+        events.current.onHighlight(rowKey, true);
       }}
       onDoubleClick={() => events.current.onChoose()}
     >

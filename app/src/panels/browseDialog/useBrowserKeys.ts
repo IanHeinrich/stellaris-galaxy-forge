@@ -74,6 +74,8 @@ export function useBrowserKeys<K extends string>({
       onStep(e.key === "ArrowLeft" ? -1 : 1);
       return;
     }
+    // They select what is typed there.
+    if (fromSearch && e.shiftKey && (e.key === "Home" || e.key === "End")) return;
     const at = highlighted === null ? -1 : keys.indexOf(highlighted);
     const to = listStep(e.key, at, keys.length, { page: PAGE });
     if (to === null) return;
