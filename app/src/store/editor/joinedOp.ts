@@ -5,7 +5,7 @@ import { nextSystemId } from "../../lib/scenario/paint";
 import { specialLinksNow } from "../galaxy/specialLinks";
 import { systems } from "./editorEdits";
 import { placeDescription } from "./placeSystems";
-import { symmetricOp } from "./symmetricEdits";
+import { symmetricOp } from "./symmetricOps";
 
 type AddSystem = Extract<Op, { type: "AddSystem" }>;
 

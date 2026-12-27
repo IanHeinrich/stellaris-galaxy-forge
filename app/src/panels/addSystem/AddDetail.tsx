@@ -26,6 +26,7 @@ import { useGameDataStore } from "../../store/gameDataStore";
 import { shownNow, useAddSystemStore } from "../../store/pickers/addSystemStore";
 import { ReadLine } from "../ReadLine";
 import { BrowseFact, PickNotes, PickWarnings } from "../specialPicker/PickNotes";
+import { SymmetryNote } from "../SymmetryNote";
 import { useNameFormats } from "../useBodyName";
 import { rolledPlanets, specialFacts, usePlanets, useRandomPlanets } from "./rowFacts";
 
@@ -277,6 +278,7 @@ export function AddDetail({
       </div>
       <div key={entryKey(entry)} className="as-more">
         {refused !== null && <div className="pick-note warn">{refused}</div>}
+        <SymmetryNote at={at} special={special !== null} className="pick-note muted" />
         {entry.kind === "star" && <StarFacts entry={entry} planets={planets?.length ?? null} />}
         {entry.kind === "stars" && (
           <RandomStarsFacts entry={entry} planets={planets?.length ?? null} />

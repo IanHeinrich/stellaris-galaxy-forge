@@ -13,13 +13,7 @@ import { useLayoutStore } from "../app/layoutStore";
 import { useMapChromeStore } from "../mapChromeStore";
 import { usePlanetMoveStore } from "../bodies/planetMoveStore";
 import { currentBarMode, sceneSystem, useSceneStore } from "../sceneStore";
-import {
-  flagBrushPaintsRegion,
-  symmetryAllowed,
-  SYMMETRY_OFF,
-  toolAllowed,
-  useToolStore,
-} from "../toolStore";
+import { flagBrushPaintsRegion, toolAllowed, useToolStore } from "../toolStore";
 
 // A derived section is closed by default while nothing of its source draws, so a group crossing
 // that line drops the overrides that would otherwise fight the new default.
@@ -111,17 +105,6 @@ export function followTool(): void {
     const { tool } = useToolStore.getState();
     if (tool !== "select" && !toolAllowed(tool, currentBarMode())) {
       useToolStore.getState().setTool("select");
-    }
-  });
-}
-
-// Opening a document that takes no symmetry turns off any symmetry left on from the last one,
-// for this session only: the preference keeps the user's pick for the next launch.
-export function followSymmetry(): void {
-  useFileSessionStore.subscribe((state, previous) => {
-    if (state.capabilities === previous.capabilities) return;
-    if (!symmetryAllowed() && useToolStore.getState().symmetry.kind !== "off") {
-      useToolStore.setState({ symmetry: SYMMETRY_OFF });
     }
   });
 }

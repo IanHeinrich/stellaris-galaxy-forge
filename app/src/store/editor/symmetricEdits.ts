@@ -11,7 +11,7 @@ import { copies, counterpartAt, imageOf, type Symmetry } from "../../lib/geometr
 import { enabledScriptFor, nextSystemId } from "../../lib/scenario/paint";
 import { symmetricCopies } from "../../lib/placement/symmetricCopies";
 import { initializersOp, spawnScriptsOp, spawnWeightsOp } from "../../lib/systemsBatch";
-import { msg, type MessageKey, type MessageRef } from "../../lib/i18n/index";
+import { msg, t, type MessageKey, type MessageRef } from "../../lib/i18n/index";
 import { isPrevented, linked, systemLabelOf, useGalaxyStore } from "../galaxyStore";
 import { useToolStore } from "../toolStore";
 
@@ -37,6 +37,16 @@ export function symmetricIds(ids: readonly number[]): number[] {
     }
   }
   return [...out];
+}
+
+/** What to say when the symmetry repeats one of `ids` at a place with no system to change; null when it doesn't. */
+export function unmatchedNotice(ids: readonly number[]): string | null {
+  const n = copies(symmetry());
+  // A system on a mirror's axis or at the centre is its own image, so it has fewer places.
+  const lacking = movePlan(ids).orbits.some(
+    ({ fixedBy, members }) => members.length < Math.round(n / fixedBy.length),
+  );
+  return lacking ? t("status.symmetry.unmatched") : null;
 }
 
 /** Which systems a move carries, and by which image of whose displacement. */
@@ -124,7 +134,7 @@ function reservedSeat(script: SpawnScript | null): boolean {
 }
 
 /** `script`'s seat on a counterpart, with the counterpart's own random value. */
-function sameSeat(
+export function sameSeat(
   script: SpawnScript | null,
   counterpart: SystemNode,
 ): SpawnScript | null | undefined {
@@ -134,9 +144,9 @@ function sameSeat(
   return { paint_a_galaxy: { ...script.paint_a_galaxy, random_value: own } };
 }
 
-const initializers = (all: Array<[number, string | null]>): Op => initializersOp(all);
-const weights = (all: Array<[number, number | null]>): Op => spawnWeightsOp(all);
-const scripts = (all: Array<[number, SpawnScript | null]>): Op => spawnScriptsOp(all);
+export const initializers = (all: Array<[number, string | null]>): Op => initializersOp(all);
+export const weights = (all: Array<[number, number | null]>): Op => spawnWeightsOp(all);
+export const scripts = (all: Array<[number, SpawnScript | null]>): Op => spawnScriptsOp(all);
 
 /** `op` widened alone, or as one Batch named `description` when symmetry adds to it. */
 function widened(op: Op, grew: boolean, wide: Op, description: MessageRef): Op {
@@ -144,7 +154,7 @@ function widened(op: Op, grew: boolean, wide: Op, description: MessageRef): Op {
   return { type: "Batch", description, ops: wide.type === "Batch" ? wide.ops : [wide] };
 }
 
-function addSystems(op: Extract<Op, { type: "AddSystem" }>): Op {
+export function addSystems(op: Extract<Op, { type: "AddSystem" }>): Op {
   const { systems: all, grid } = useGalaxyStore.getState();
   const kept = symmetricCopies([op], symmetry(), grid ?? undefined).points;
   if (kept.length === 1) return op;
@@ -188,7 +198,7 @@ export function plannedMoveOp(plan: MovePlan, op: MoveOp): Op {
   return op.type === "MoveSystem" ? op : wide;
 }
 
-function addLanes(op: Op, lanes: readonly LanePair[]): Op {
+export function addLanes(op: Op, lanes: readonly LanePair[]): Op {
   const all = counterpartLanes(lanes, (a, b) => !joined(a, b) && !barred(a, b));
   const wide: Op = { type: "AddLanePairs", lanes: all };
   return widened(
@@ -199,7 +209,7 @@ function addLanes(op: Op, lanes: readonly LanePair[]): Op {
   );
 }
 
-function cutLanes(op: Op, pairs: readonly Pair[]): Op {
+export function cutLanes(op: Op, pairs: readonly Pair[]): Op {
   const lanes = pairs.map(([a, b]) => ({ a, b, bridge: false }));
   const all = counterpartLanes(lanes, joined).map(({ a, b }) => pairOf(a, b));
   const wide: Op = { type: "RemoveLanePairs", lanes: all };
@@ -279,7 +289,7 @@ export function allowOp(pairs: readonly Pair[]): Op | null {
   return oneEdit(ops, msg("ops.allowed_lanes", { lanes: lanes_(all.length) }));
 }
 
-function isolate(op: Op, ids: readonly number[]): Op {
+export function isolate(op: Op, ids: readonly number[]): Op {
   const asked = new Set(ids);
   const all = symmetricIds(ids).filter(
     (id) => asked.has(id) || (useGalaxyStore.getState().systems.get(id)?.lanes.length ?? 0) > 0,
@@ -293,7 +303,7 @@ function isolate(op: Op, ids: readonly number[]): Op {
   );
 }
 
-function remove(op: Op, ids: readonly number[]): Op {
+export function remove(op: Op, ids: readonly number[]): Op {
   const all = symmetricIds(ids);
   const wide: Op = { type: "RemoveSystems", systems: all };
   return widened(
@@ -304,7 +314,7 @@ function remove(op: Op, ids: readonly number[]): Op {
   );
 }
 
-function entriesOp<T>(
+export function entriesOp<T>(
   op: Op,
   entries: ReadonlyArray<readonly [number, T]>,
   build: (all: Array<[number, T]>) => Op,
@@ -313,184 +323,6 @@ function entriesOp<T>(
 ): Op {
   const all = symmetricEntries(entries, counterpartValue);
   return widened(op, all.length > entries.length, build(all), msg(key, { n: all.length }));
-}
-
-type Widen<T extends Op["type"]> = (op: Extract<Op, { type: T }>) => Op;
-
-/**
- * How the global symmetry widens each kind of op: adding, moving, deleting or isolating
- * systems, adding, cutting, preventing or allowing lanes and setting an initializer or spawn
- * reach every counterpart too, the system at each image of the one edited. Null for an op
- * symmetry leaves as it is.
- */
-const WIDEN: { [T in Op["type"]]: Widen<T> | null } = {
-  AddSystem: addSystems,
-  MoveSystem: (op) => plannedMoveOp(movePlan(movedIds(op)), op),
-  MoveSystems: (op) => plannedMoveOp(movePlan(movedIds(op)), op),
-  SwapSystems: null,
-  AddLane: (op) => addLanes(op, [{ a: op.a, b: op.b, bridge: op.bridge }]),
-  AddLanes: (op) =>
-    addLanes(
-      op,
-      op.to.map(([to, bridge]) => ({ a: op.from, b: to, bridge })),
-    ),
-  AddLanePairs: (op) => addLanes(op, op.lanes),
-  RemoveLane: (op) => cutLanes(op, [[op.a, op.b]]),
-  RemoveLanes: (op) =>
-    cutLanes(
-      op,
-      op.to.map((to): Pair => [op.from, to]),
-    ),
-  RemoveLanePairs: (op) => cutLanes(op, op.lanes),
-  IsolateSystem: (op) => isolate(op, [op.system]),
-  IsolateSystems: (op) => isolate(op, op.systems),
-  RemoveSystem: (op) => remove(op, [op.system]),
-  RemoveSystems: (op) => remove(op, op.systems),
-  DeleteSystem: null,
-  SetSystemOwner: null,
-  SetInitializer: (op) =>
-    entriesOp(op, [[op.system, op.initializer]], initializers, "ops.set_initializer_of"),
-  SetSpawnWeight: (op) => entriesOp(op, [[op.system, op.base]], weights, "ops.set_spawn_weights"),
-  SetSpawnScript: (op) =>
-    entriesOp(op, [[op.system, op.script]], scripts, "ops.set_seat_of", sameSeat),
-  NormaliseLaneLength: null,
-  NormaliseLaneLengths: null,
-  MoveNebula: null,
-  RotateSystems: null,
-  AddNebula: null,
-  RemoveNebula: null,
-  SetNebulaRadius: null,
-  RenameNebula: null,
-  AddSystems: null,
-  SetHeaderField: null,
-  SetHeaderKeys: null,
-  SetHeaderList: null,
-  SetFeZone: null,
-  SetWormholePair: null,
-  SetWormholeEnds: null,
-  SetFeLinks: null,
-  SetFeLinkFlags: null,
-  SetHomeSystem: null,
-  PreventLane: (op) => preventOp([[op.a, op.b]], false) ?? op,
-  AllowLane: (op) => allowOp([[op.a, op.b]]) ?? op,
-  SetLGateOutcome: null,
-  SetGalaxySetting: null,
-  SetDate: null,
-  AddFlag: null,
-  RemoveFlag: null,
-  AddPrecursor: null,
-  RemovePrecursor: null,
-  SetStarClass: null,
-  SetBodySize: null,
-  AddBodyModifier: null,
-  RemoveBodyModifier: null,
-  AddAnomaly: null,
-  RemoveAnomaly: null,
-  SetSurveyed: null,
-  SetSurveyedBodies: null,
-  AddVisitedSystem: null,
-  AddVisitedSystems: null,
-  AddDigSite: null,
-  RemoveDigSite: null,
-  AddEventTarget: null,
-  SetEmpireMapColors: null,
-  SetEmpireFlag: null,
-  RenameEmpire: null,
-  SetStoredResource: null,
-  SetLeaderLevel: null,
-  SetLeaderAge: null,
-  RenameLeader: null,
-  SetEmpireEthics: null,
-  AddCivic: null,
-  RemoveCivic: null,
-  AddLeaderTrait: null,
-  RemoveLeaderTrait: null,
-  AddSpeciesTrait: null,
-  RemoveSpeciesTrait: null,
-  RecruitLeader: null,
-  AddLeader: null,
-  AddParagon: null,
-  AddGray: null,
-  RemoveLeader: null,
-  SetLeaderEmpire: null,
-  AddSystemFromSpec: null,
-  AddDeposit: null,
-  RemoveDeposit: null,
-  AddOrbitalLine: null,
-  RemoveOrbitalLine: null,
-  ReplaceSystemFromSpec: null,
-  RenameSystem: null,
-  SetNebulaTurbulent: null,
-  MoveBody: null,
-  SetBodyParent: null,
-  MoveWormhole: null,
-  AddWormholePair: null,
-  RemoveWormholePair: null,
-  SetBodyRing: null,
-  SetBodyModel: null,
-  SetBodyLandscape: null,
-  SetBodyClass: null,
-  AddBelt: null,
-  RemoveBelt: null,
-  SetBeltRadius: null,
-  SetBeltKind: null,
-  SetInnerRadius: null,
-  SetSystemHeights: null,
-  MoveBodyToSystem: null,
-  MoveFleet: null,
-  DeleteFleet: null,
-  RenameBody: null,
-  RemoveColony: null,
-  SetPreFtlAge: null,
-  DeletePreFtl: null,
-  DeleteBody: null,
-  AddBody: null,
-  AddHabitat: null,
-  AddRingWorld: null,
-  AddMegastructure: null,
-  RemoveMegastructure: null,
-  MoveMegastructure: null,
-  DeleteMegastructure: null,
-  SetMegastructureType: null,
-  DeleteRingWorld: null,
-  AddAmbientObject: null,
-  MoveAmbientObject: null,
-  RemoveAmbientObject: null,
-  AddSystemModifier: null,
-  RemoveSystemModifier: null,
-  Batch: widenBatch,
-};
-
-/**
- * A batch of one entry op per system, initializers, weights or seats, widened as the op for
- * one system is: one member per system, a counterpart the batch already sets keeping its own
- * value. Any other batch is left as it is.
- */
-function widenBatch(op: Extract<Op, { type: "Batch" }>): Op {
-  const members = <T extends Op["type"]>(type: T) =>
-    op.ops.every((m) => m.type === type) ? (op.ops as Array<Extract<Op, { type: T }>>) : null;
-  const initializerOps = members("SetInitializer");
-  if (initializerOps) {
-    const entries = initializerOps.map((m) => [m.system, m.initializer] as const);
-    return entriesOp(op, entries, initializers, "ops.set_initializer_of");
-  }
-  const weightOps = members("SetSpawnWeight");
-  if (weightOps) {
-    const entries = weightOps.map((m) => [m.system, m.base] as const);
-    return entriesOp(op, entries, weights, "ops.set_spawn_weights");
-  }
-  const scriptOps = members("SetSpawnScript");
-  if (scriptOps) {
-    const entries = scriptOps.map((m) => [m.system, m.script] as const);
-    return entriesOp(op, entries, scripts, "ops.set_seat_of", sameSeat);
-  }
-  return op;
-}
-
-/** `op` as the global symmetry makes it; an op symmetry adds nothing to is returned as it is. */
-export function symmetricOp(op: Op): Op {
-  const widen = WIDEN[op.type] as ((op: Op) => Op) | null;
-  return widen && copies(symmetry()) > 1 ? widen(op) : op;
 }
 
 /**

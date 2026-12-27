@@ -2,6 +2,7 @@ import type { RandomSystems } from "../../api/addSystem";
 import type { LaneEnd } from "../../generated/LaneEnd";
 import type { NewSystem } from "../../generated/NewSystem";
 import type { Op } from "../../generated/Op";
+import type { SystemPick } from "../../generated/SystemPick";
 import type { Pair } from "../../lib/geometry/pairs";
 import type { Pt } from "../../lib/geometry/pt";
 import { provisionalIndex } from "../../lib/placement/lanes";
@@ -64,17 +65,18 @@ function laneEnd(id: number): LaneEnd {
 }
 
 /**
- * What rolling a placement's systems into a save sends: each point with the star class rolled
- * for it, and its lanes, a new point's end by its index.
+ * What rolling a placement's systems into a save sends: each point with what `pickOf` its index
+ * says it is built from, and its lanes, a new point's end by its index.
  */
 export function rolledArgs(
-  { points, pairs, classes }: Placement & { classes: readonly string[] },
+  { points, pairs }: Placement,
+  pickOf: (index: number) => SystemPick,
   seed: number,
   description: MessageRef,
 ): RandomSystems {
   return {
     seed,
-    systems: points.map((p, i) => ({ x: p.x, y: p.y, star_class: classes[i] })),
+    systems: points.map((p, i) => ({ x: p.x, y: p.y, pick: pickOf(i) })),
     lanes: pairs.map(([a, b]) => [laneEnd(a), laneEnd(b)]),
     description,
   };

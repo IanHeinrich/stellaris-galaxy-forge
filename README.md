@@ -204,7 +204,7 @@ using the size and density you choose. Erase removes them again.
 Connect brushes. New lanes then form small clusters of systems with a
 few lanes between them, as the game's galaxies do.
 
-In a scenario, with symmetry enabled, every system, hyperlane and brush
+With symmetry enabled, every system you add or move, hyperlane and brush
 stroke is mirrored around the centre of the galaxy or repeated 2 to 8
 times around it.
 

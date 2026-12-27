@@ -35,6 +35,10 @@ The Height brush (<kbd>H</kbd>) on the tool strip has four modes:
   lowered rings. Start from the Ripples, Waves, Dome or Crater preset. The
   graph shows the shape before you click.
 
+With [symmetry](brushes.md#use-symmetry) on, the brush works on every side
+of the galaxy at once. A height you type or set with the slider changes
+only the systems you selected.
+
 ![The Height brush options in Raise mode, with Size and Strength](../images/edit/height-brush-options.png)
 
 ![The Height brush in Ripple mode, with its presets, the shape graph, Height, Wave spacing and Fade out](../images/edit/height-ripple-options.png)
